@@ -29,6 +29,7 @@ import (
 
 var version = "dev"
 var authorityLog = logger.New("cao:webhook-gateway:authority")
+var optionsLog = logger.New("cao:webhook-gateway:options")
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -110,16 +111,10 @@ func run(ctx context.Context, args []string) error {
 	}
 	var incompatible bool
 	flags.Visit(func(f *flag.Flag) {
-		if *role == "discover" {
-			incompatible = incompatible || f.Name != "role" && f.Name != "workflow"
-			return
-		}
-		productionOption := f.Name == "policy" || f.Name == "listen" || f.Name == "tls-cert" || f.Name == "tls-key"
-		if f.Name == "workflow" || *role == "local" && productionOption || *role != "local" && f.Name != "role" && !productionOption {
-			incompatible = true
-		}
+		incompatible = incompatible || incompatibleRoleOptions(*role, f.Name)
 	})
 	if incompatible {
+		optionsLog.PrintfContext(ctx, "incompatible options for role %s", *role)
 		return errors.New("gateway discovery, local simulation, and production options cannot be combined")
 	}
 	if *role == "discover" {
@@ -171,6 +166,14 @@ func run(ctx context.Context, args []string) error {
 			webhookgatewayhost.ReceiveAuthority{Loader: loader, Queue: queue, State: store})
 	}
 	return dispatch(ctx, policy, loader, baseLoader, queue, store)
+}
+
+func incompatibleRoleOptions(role, name string) bool {
+	if role == "discover" {
+		return name != "role" && name != "workflow"
+	}
+	productionOption := name == "policy" || name == "listen" || name == "tls-cert" || name == "tls-key"
+	return name == "workflow" || role == "local" && productionOption || role != "local" && name != "role" && !productionOption
 }
 
 func validateRoleCredentials(role string) error {
