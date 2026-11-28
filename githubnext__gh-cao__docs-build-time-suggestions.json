@@ -1,6 +1,6 @@
 {
   "source_sha": "f3a4f68b3eea9f209e59c16b2baae7264c9ed074",
-  "next_category": "scheduling, concurrency, and avoidable rebuilds",
+  "next_category": "dependency installation and caching",
   "evaluations": [
     {
       "evaluated_at": "2026-11-28T09:19:00Z",
@@ -751,6 +751,36 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Correlation 46168826396-5024; worker run 46169299826. Window 46112002022 (schedule, f3a4f68, 2026-11-28T05:24:56Z) .. 45562958524 (push, 779b82f, 2026-11-25T06:45:23Z); 17 push, 3 schedule, 20 success, 0 failed, 0 cancelled; live docs.yml list unchanged. Stored transfer_model rows recomputed: handoff+configure+upload+deploy setup median 9 s, p90 10, max 12 = 11.7 pct of exec median 77 s; full-removal ceiling 9 s; 15 pct gate 11.55 s and 60 s gate unmet. Live Jobs spot check of 46112002022 matched its row. Next: scheduling, concurrency, and avoidable rebuilds."
+    },
+    {
+      "evaluated_at": "2026-11-28T17:32:19Z",
+      "worker_run_id": "46170640332",
+      "correlation_id": "46170244357-5025",
+      "category": "scheduling, concurrency, and avoidable rebuilds",
+      "evidence_run_ids": [
+        "46112002022",
+        "46096092127",
+        "46087985290",
+        "46084274322",
+        "46083736881",
+        "46079202906",
+        "46063977690",
+        "46039371250",
+        "46035260702",
+        "46032342667",
+        "45945806016",
+        "45897897785",
+        "45897824716",
+        "45897525384",
+        "45762538888",
+        "45762476442",
+        "45762342616",
+        "45761522067",
+        "45625202695",
+        "45562958524"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "not actionable (scheduling, concurrency, and avoidable rebuilds). Window 46112002022..45562958524 (17 push, 3 schedule, 20 success, 0 failed, 0 cancelled); live run list re-confirmed at 17:3xZ, main f3a4f68 unchanged. queue_s median 3, p90 4, max 45 (45897897785) and 36 (45762538888), both queued behind an active predecessor; queue share 3.9 pct of exec median 77. Build-to-deploy handoff median 5 (4-6). cancel-in-progress false kept; 0 cancelled/overlaps superseded. Avoidable push rebuilds 0 of 17 (all build-consumed). Schedule runs kept for synthetic-date freshness. Gates 60 s or 15 pct (11.55 s) unmet; no fingerprint."
     }
   ],
   "docs_cache_model": {
@@ -2096,12 +2126,12 @@
     "note": "compare API 19f2ae6...6a6cfda returns 7 files (ahead_by 3): dashboard safe-output-lifecycle.js and test, normalize.generated.js.gz, server/ files, marketplace; no package.json, package-lock.json, or docs.yml; supersedes earlier 403 DIFC note"
   },
   "scheduling_last_checked": {
-    "evaluated_at": "2026-11-28T15:52:12Z",
-    "worker_run_id": "46161869328",
-    "correlation_id": "46161398791-5020",
+    "evaluated_at": "2026-11-28T17:32:19Z",
+    "worker_run_id": "46170640332",
+    "correlation_id": "46170244357-5025",
     "source_sha": "f3a4f68b3eea9f209e59c16b2baae7264c9ed074",
     "window": "46112002022..45562958524 (17 push, 3 schedule, 20 success)",
-    "verdict": "not actionable (unchanged, re-checked 2026-11-28T15:52:12Z): queue median 3 p90 4 max 45; queue share 3.9 pct of exec median 77; avoidable push rebuilds 0 of 17; schedule runs required for synthetic-date freshness; 60 s and 15 pct (11.55 s) gates unmet"
+    "verdict": "not actionable (unchanged, re-checked 2026-11-28T17:32:19Z): queue median 3 p90 4 max 45; queue share 3.9 pct of exec median 77; handoff median 5; avoidable push rebuilds 0 of 17; schedule runs required for synthetic-date freshness; 60 s and 15 pct (11.55 s) gates unmet"
   },
   "scheduling_correction": {
     "observed_at": "2026-11-27T17:53:45Z",
