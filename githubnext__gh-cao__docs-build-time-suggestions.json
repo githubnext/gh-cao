@@ -1,6 +1,6 @@
 {
  "source_sha": "f3a4f68b3eea9f209e59c16b2baae7264c9ed074",
- "next_category": "artifact transfer and Pages packaging",
+ "next_category": "scheduling, concurrency, and avoidable rebuilds",
  "evaluations": [
   {
    "evaluated_at": "2026-11-28T09:19:00Z",
@@ -421,6 +421,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 46112002022 (schedule, f3a4f68, 2026-11-28T05:24:56Z) .. 45562958524 (push, 779b82f, 2026-11-25T06:45:23Z); 17 push, 3 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list at 13:31Z: same 20 IDs, no newer docs.yml run; f3a4f68 unchanged. Stored run_timings recomputed: demo_s median 1, p90 2, max 3 = 1.3 pct of exec median 77 s; 15 pct gate 11.55 s and 60 s gate unreachable even at full removal. Live Jobs spot-check 46112002022: Build synthetic enterprise demo 1 s (row matched). Reuse still blocked: scripts/simulate-dashboard-pages.mjs:67 (Date.now) and :76 (generatedAt) pin synthetic dates. Next category: artifact transfer and Pages packaging."
+  },
+  {
+   "evaluated_at": "2026-11-28T13:51:11Z",
+   "worker_run_id": "46151369259",
+   "correlation_id": "46151043763-5014",
+   "category": "artifact transfer and Pages packaging",
+   "evidence_run_ids": [
+    "46112002022",
+    "46096092127",
+    "46087985290",
+    "46084274322",
+    "46083736881",
+    "46079202906",
+    "46063977690",
+    "46039371250",
+    "46035260702",
+    "46032342667",
+    "45945806016",
+    "45897897785",
+    "45897824716",
+    "45897525384",
+    "45762538888",
+    "45762476442",
+    "45762342616",
+    "45761522067",
+    "45625202695",
+    "45562958524"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Correlation 46151043763-5014; worker run 46151369259. Window 46112002022 (schedule, f3a4f68, 2026-11-28T05:24:56Z) .. 45562958524 (push, 779b82f, 2026-11-25T06:45:23Z); 17 push, 3 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list at 13:50Z returns the same 20 IDs (no newer docs.yml run); main f3a4f68 unchanged; no open issue with label self-care:docs-build-time-investigator. Stored transfer_model and run_timings rows recomputed locally (nearest-rank p90, n=20; no API or log reads): handoff 5 s, configure 1 s, upload 2.5 s, deploy setup 1 s; removable median 9 s, p90 10, max 12 = 11.7 pct of exec median 77 s; 15 pct gate 11.55 s unmet even at full removal (ceiling 9 s); 60 s gate unmet. Merge-deploy-into-build still rejected (saves about 6 s and would grant id-token to the job that runs third-party installs). Next category: scheduling, concurrency, and avoidable rebuilds."
   }
  ],
  "docs_cache_model": {
@@ -1656,11 +1686,11 @@
   "note": "docs/*.md reference specs/ only via absolute GitHub URLs; astro.config.mjs, scripts/, dashboard/site/src, dashboard/report have no specs/ refs"
  },
  "artifact_transfer_last_checked": {
-  "evaluated_at": "2026-11-28T12:22:23Z",
-  "worker_run_id": "46144036360",
-  "correlation_id": "46143600010-5009",
+  "evaluated_at": "2026-11-28T13:51:11Z",
+  "worker_run_id": "46151369259",
+  "correlation_id": "46151043763-5014",
   "source_sha": "f3a4f68b3eea9f209e59c16b2baae7264c9ed074",
-  "result": "not actionable (unchanged): window 46112002022..45562958524 (17 push, 3 schedule, 20 success); removable median 9 s, p90 10, max 12 = 11.7 pct of exec median 77 s; gates unmet; live run list and main unchanged at 12:21Z; live Jobs spot-check of 46096092127 matched; github-pages artifact 7508207 B; next_category advanced to scheduling"
+  "result": "not actionable (unchanged): window 46112002022..45562958524 (17 push, 3 schedule, 20 success) re-confirmed live at 13:50Z; removable median 9 s, p90 10, max 12 = 11.7 pct of exec median 77 s; 15 pct gate 11.55 s and 60 s gate unmet; next_category advanced to scheduling, concurrency, and avoidable rebuilds"
  },
  "checkout_watch": {
   "observed_at": "2026-11-28T00:33:55Z",
