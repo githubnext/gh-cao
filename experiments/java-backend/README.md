@@ -42,6 +42,34 @@ SELECT/INSERT on `cao_operational_audit_events` for audit (see `server/postgres/
 `sslmode=verify-full`. `CAO_OPERATIONAL_NAMESPACE` defaults to `CAO_DATABASE_NAMESPACE`, then `hosted-dashboard`.
 Startup fails (non-zero) for an invalid, insecure or unprovisioned store.
 
+## Read-only rebuild audit check
+
+After `verify`, use a pre-provisioned operational namespace and inject
+`CAO_AUDIT_READER_POSTGRES_URL` from the secret store. Use an **independent
+SELECT-only evidence role**, not the runtime or schema owner (see
+[`server/POSTGRES.md`](../../server/POSTGRES.md)). There is no fallback to
+`CAO_POSTGRES_URL`. Non-loopback connections require `sslmode=verify-full`.
+Namespace selection is the same as for the runtime above.
+
+```sh
+CP="experiments/java-backend/target/cao-java-backend-0.1.0-SNAPSHOT.jar:experiments/java-backend/target/lib/*"
+java -cp "$CP" org.cao.backend.operational.AuditLifecyclesMain \
+  --grace 1h --max-events 10000 --timeout 2m
+```
+
+The command writes JSON to stdout after opening the reader and exits zero only
+for `ok` (`--help` is not a scan). `attention` means an overdue observed rebuild
+or inconsistent evidence; `incomplete` means the reader or coverage could not
+support a complete observation. Open/configuration failures produce no scan
+result. `--after SEQUENCE` selects a suffix, which always reports incomplete
+history. Do not use `last_sequence` as a checkpoint: rerun from the same start
+to revisit unresolved IDs. `pending` does not prove liveness and
+`missing_terminal` does not prove failure. The command does not verify audit
+integrity, append events, repair state, or replay work; see the
+[operator runbook](../../server/README.md#missing-rebuild-terminal-evidence).
+
+## HTTP server and container
+
 Run without storage (after `verify`): `CAO_PORT=8080 java -cp "experiments/java-backend/target/cao-java-backend-0.1.0-SNAPSHOT.jar:experiments/java-backend/target/lib/*" org.cao.backend.http.Main`.
 Env: `CAO_BIND` (default `127.0.0.1`, numeric IP; non-loopback requires `CAO_ALLOW_NON_LOOPBACK=true`),
 `CAO_PORT` (default 8080), `CAO_SHUTDOWN_GRACE_SECONDS` (default 10).
