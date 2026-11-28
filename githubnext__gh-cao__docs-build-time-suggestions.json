@@ -1,37 +1,7 @@
 {
  "source_sha": "f3a4f68b3eea9f209e59c16b2baae7264c9ed074",
- "next_category": "dependency installation and caching",
+ "next_category": "Astro documentation generation",
  "evaluations": [
-  {
-   "evaluated_at": "2026-11-28T09:33:49Z",
-   "worker_run_id": "46130703219",
-   "correlation_id": "46130327280-5001",
-   "category": "dependency installation and caching",
-   "evidence_run_ids": [
-    "46112002022",
-    "46096092127",
-    "46087985290",
-    "46084274322",
-    "46083736881",
-    "46079202906",
-    "46063977690",
-    "46039371250",
-    "46035260702",
-    "46032342667",
-    "45945806016",
-    "45897897785",
-    "45897824716",
-    "45897525384",
-    "45762538888",
-    "45762476442",
-    "45762342616",
-    "45761522067",
-    "45625202695",
-    "45562958524"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Correlation 46130327280-5001; worker run 46130703219. Window 46112002022 (schedule, f3a4f68, 2026-11-28T05:24:56Z) .. ... [compacted]"
-  },
   {
    "evaluated_at": "2026-11-28T09:53:34Z",
    "worker_run_id": "46132331183",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Correlation 46179529115-5030; worker run 46179961673. Window 46112002022 (schedule, f3a4f68, 2026-11-28T05:24:56Z) .. 45562958524 (push, 779b82f, 2026-11-25T06:45:23Z); 17 push, 3 schedule, 20 success, 0 failed, 0 cancelled. Live docs.yml list at 2026-11-28T19:16:40Z re-confirmed the same 20 IDs (no run after 46112002022); main f3a4f68 unchanged. Stored job queue_s recomputed (nearest-rank p90, n=20): median 3, p90 4, max 45; waits 36 s (45762538888) and 45 s (45897897785) were behind an in-progress predecessor; live run-level startedAt precedes predecessor updatedAt only for these two (run-level artifact of the same queue waits; 0 concurrent executions). Queue share 3.9 pct of exec median 77 s; 15 pct gate 11.55 s and 60 s gate unmet even if all queue time were removed (max 3 s). Window push heads: 17 of 17 build-consumed in stored path map (0 avoidable). Schedule runs 46112002022, 45945806016, 45761522067 kept for synthetic-date refresh (scripts/simulate-dashboard-pages.mjs now=Date.now()); the only same-commit schedule (45761522067 at 16a88ce) has no median effect. Next category: dependency installation and caching."
+  },
+  {
+   "evaluated_at": "2026-11-28T19:33:03Z",
+   "worker_run_id": "46181387229",
+   "correlation_id": "46180993296-5031",
+   "category": "dependency installation and caching",
+   "evidence_run_ids": [
+    "46112002022",
+    "46096092127",
+    "46087985290",
+    "46084274322",
+    "46083736881",
+    "46079202906",
+    "46063977690",
+    "46039371250",
+    "46035260702",
+    "46032342667",
+    "45945806016",
+    "45897897785",
+    "45897824716",
+    "45897525384",
+    "45762538888",
+    "45762476442",
+    "45762342616",
+    "45761522067",
+    "45625202695",
+    "45562958524"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Correlation 46180993296-5031; worker run 46181387229. Window 46112002022..45562958524 (17 push, 3 schedule, 20 success, 0 failed, 0 cancelled); 20 IDs match stored rows; main f3a4f68 unchanged; live run list unchanged; cache 7808ecf8 live (lastAccessed 19:28Z, 263412733 B). setup_node 4/8, install 9/11, post 0; setup+install+post 13 (p90 18) = 16.9 pct of exec median 77; push 13 (n=17) vs schedule 11 (n=3); install ceiling 9 s = 11.7 pct, below 11.55 s gate and 60 s; node_modules cache est. net 3-6 s; no actionable path."
   }
  ],
  "docs_cache_model": {
@@ -1999,12 +1999,12 @@
   "last_reverified_note": "Window 45483718747..44567910334 re-summed at 2026-11-25T04:21:51Z: removable median 9 p90 10 max 11 (12.2 pct of exec median 74); 15 pct gate 11.1 s and 60 s gate unmet; live Jobs spot check 45333239050 matched; not actionable."
  },
  "dependency_phase_last_checked": {
-  "evaluated_at": "2026-11-28T17:52:56Z",
-  "worker_run_id": "46172531253",
-  "correlation_id": "46172053274-5026",
+  "evaluated_at": "2026-11-28T19:33:03Z",
+  "worker_run_id": "46181387229",
+  "correlation_id": "46180993296-5031",
   "source_sha": "f3a4f68b3eea9f209e59c16b2baae7264c9ed074",
-  "window": "46112002022..45562958524 (17 push, 3 schedule, 20 success, 0 failed, 0 cancelled); recomputed from stored run_timings rows (nearest-rank p90, n=20); live run list and main head unchanged",
-  "verdict": "not actionable (unchanged, re-checked 2026-11-28T17:52:56Z): setup_node 4 (p90 8), install 9 (p90 11), post 0; setup+install+post 13 (p90 18) = 16.9 pct of exec median 77; 15 pct gate 11.55 s; install-removal ceiling 9 s = 11.7 pct; node_modules cache est. net 3-6 s; no 60 s path"
+  "window": "46112002022..45562958524 (17 push, 3 schedule, 20 success, 0 failed, 0 cancelled); recomputed from stored run_timings rows (nearest-rank p90, n=20); live run list and main f3a4f68 unchanged",
+  "verdict": "not actionable (unchanged, re-checked 2026-11-28T19:33:03Z): setup_node 4 (p90 8), install 9 (p90 11), post 0; setup+install+post 13 (p90 18) = 16.9 pct of exec median 77; push 13 (n=17) vs schedule 11 (n=3); 15 pct gate 11.55 s; install-removal ceiling 9 s = 11.7 pct; node_modules cache est. net 3-6 s; main exact cache 7808ecf8 lastAccessed 2026-11-28T19:28Z; no 60 s path"
  },
  "job_topology_note": {
   "verified_at": "2026-11-18T22:20:34Z",
