@@ -1,6 +1,6 @@
 {
   "source_sha": "f3a4f68b3eea9f209e59c16b2baae7264c9ed074",
-  "next_category": "reusable dashboard generation",
+  "next_category": "artifact transfer and Pages packaging",
   "evaluations": [
     {
       "evaluated_at": "2026-11-28T09:19:00Z",
@@ -691,6 +691,36 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 46112002022 (schedule, f3a4f68, 2026-11-28T05:24:56Z) .. 45562958524 (push, 779b82f, 2026-11-25T06:45:23Z); 17 push, 3 schedule, 20 success, 0 failed, 0 cancelled. Live docs.yml list at 16:32Z unchanged (no run after 46112002022); main f3a4f68 unchanged. Stored rows recomputed nearest-rank, n=20: Build documentation median 12 s, p90 15, min 9, max 15; exec median 77 s, p90 98; 15 pct gate 11.55 s. Full removal of the step (15.6 pct) is the only Astro-only ceiling that clears the gate, but deploy requires dist/ from the build job. A 50 pct Astro speedup saves about 6 s (8 pct). PUBLIC_PAGES_BUILD_COMMIT blocks cross-commit output reuse; same-commit schedule reuse nets below the gate. Sub-step split unmeasured (build job logs 403 DIFC; not bypassed). No issue created; next_category advanced to reusable dashboard generation."
+    },
+    {
+      "evaluated_at": "2026-11-28T16:51:54Z",
+      "worker_run_id": "46167124264",
+      "correlation_id": "46166700938-5023",
+      "category": "reusable dashboard generation",
+      "evidence_run_ids": [
+        "46112002022",
+        "46096092127",
+        "46087985290",
+        "46084274322",
+        "46083736881",
+        "46079202906",
+        "46063977690",
+        "46039371250",
+        "46035260702",
+        "46032342667",
+        "45945806016",
+        "45897897785",
+        "45897824716",
+        "45897525384",
+        "45762538888",
+        "45762476442",
+        "45762342616",
+        "45761522067",
+        "45625202695",
+        "45562958524"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Correlation 46166700938-5023; worker run 46167124264. Window 46112002022 (schedule, f3a4f68, 2026-11-28T05:24:56Z) .. 45562958524 (push, 779b82f, 2026-11-25T06:45:23Z); 17 push, 3 schedule, 20 success, 0 failed, 0 cancelled. Live docs.yml top-20 list at 2026-11-28T16:51:54Z unchanged (no run after 46112002022); main f3a4f68 unchanged. Stored rows recomputed nearest-rank, n=20: Build synthetic enterprise demo step median 1 s, p90 2 s, max 3 s; 1.3 pct of exec median 77 s; 15 pct gate 11.55 s and 60 s gate unmet even at full removal. No issue created; next_category advanced to artifact transfer and Pages packaging."
     }
   ],
   "docs_cache_model": {
@@ -1970,12 +2000,12 @@
     "verdict": "not actionable; re-open only if Pages reuse can be proven commit-correct or build_docs median exceeds about 13 s with repeated runs"
   },
   "dashboard_generation_last_checked": {
-    "evaluated_at": "2026-11-28T15:18:31Z",
-    "worker_run_id": "46158856265",
-    "correlation_id": "46158331311-5018",
+    "evaluated_at": "2026-11-28T16:51:54Z",
+    "worker_run_id": "46167124264",
+    "correlation_id": "46166700938-5023",
     "source_sha": "f3a4f68b3eea9f209e59c16b2baae7264c9ed074",
     "window": "46112002022 (schedule, f3a4f68, 2026-11-28T05:24:56Z) .. 45562958524 (push, 779b82f, 2026-11-25T06:45:23Z); 17 push, 3 schedule, 20 success, 0 failed, 0 cancelled",
-    "verdict": "not actionable (unchanged; window unchanged at 2026-11-28T15:18:31Z): demo step median 1 s, p90 2 s, max 3 s; 1.3 pct of exec median 77 s; 15 pct gate 11.55 s and 60 s gate unmet even at full removal"
+    "verdict": "not actionable (unchanged; window unchanged at 2026-11-28T16:51:54Z): demo step median 1 s, p90 2 s, max 3 s; 1.3 pct of exec median 77 s; 15 pct gate 11.55 s and 60 s gate unmet even at full removal"
   },
   "superseding_builds": {
     "evaluated_at": "2026-11-26T21:32:19Z",
