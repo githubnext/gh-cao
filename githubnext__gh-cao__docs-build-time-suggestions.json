@@ -1,6 +1,6 @@
 {
   "source_sha": "f3a4f68b3eea9f209e59c16b2baae7264c9ed074",
-  "next_category": "Astro documentation generation",
+  "next_category": "reusable dashboard generation",
   "evaluations": [
     {
       "evaluated_at": "2026-11-28T09:19:00Z",
@@ -811,6 +811,36 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Correlation 46172053274-5026; worker run 46172531253. Window 46112002022..45562958524 (17 push, 3 schedule, 20 success, 0 failed, 0 cancelled); main f3a4f68 and live run list unchanged; lock files last changed 7c8faf4 (2026-11-13); cache 7808ecf8 live (lastAccessed 17:43Z). setup_node 4/8, install 9/11, post 0; setup+install+post 13 (p90 18) = 16.9 pct of exec median 77; install ceiling 9 s = 11.7 pct, below 11.55 s gate and 60 s; no actionable path."
+    },
+    {
+      "evaluated_at": "2026-11-28T18:20:30Z",
+      "worker_run_id": "46174992392",
+      "correlation_id": "46174510921-5027",
+      "category": "Astro documentation generation",
+      "evidence_run_ids": [
+        "46112002022",
+        "46096092127",
+        "46087985290",
+        "46084274322",
+        "46083736881",
+        "46079202906",
+        "46063977690",
+        "46039371250",
+        "46035260702",
+        "46032342667",
+        "45945806016",
+        "45897897785",
+        "45897824716",
+        "45897525384",
+        "45762538888",
+        "45762476442",
+        "45762342616",
+        "45761522067",
+        "45625202695",
+        "45562958524"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 46112002022 (schedule, f3a4f68, 2026-11-28T05:24:56Z) .. 45562958524 (push, 779b82f, 2026-11-25T06:45:23Z); 17 push, 3 schedule, 20 success, 0 failed, 0 cancelled. Live docs.yml list re-confirmed at 18:19Z (no run after 46112002022); main f3a4f68 unchanged; no open self-care:docs-build-time-investigator issue. Stored run_timings recomputed nearest-rank: build_docs_s median 12 p90 15 (15.6 pct of exec median 77; exec p90 98); 15 pct gate 11.55 s needs 96 pct of the step removed. docs:build = astro build + validate-agent-docs + node --test integration; the validators read dist/ and deploy gates on them, so moving them off the build job would weaken deployment safety. dist/ still required by deploy; PUBLIC_PAGES_BUILD_COMMIT blocks cross-commit reuse. Next category: reusable dashboard generation."
     }
   ],
   "docs_cache_model": {
@@ -2227,11 +2257,11 @@
     "verdict": "Astro category cannot be actionable without removing dist/ production; re-open only if exec median or build step median changes materially"
   },
   "astro_step_last_checked": {
-    "evaluated_at": "2026-11-28T16:32:53Z",
-    "worker_run_id": "46165437291",
-    "correlation_id": "46164985325-5022",
+    "evaluated_at": "2026-11-28T18:20:30Z",
+    "worker_run_id": "46174992392",
+    "correlation_id": "46174510921-5027",
     "source_sha": "f3a4f68b3eea9f209e59c16b2baae7264c9ed074",
-    "window": "46112002022..45562958524 (17 push, 3 schedule, 20 success, 0 failed, 0 cancelled); live docs.yml run list unchanged at 16:32Z",
+    "window": "46112002022..45562958524 (17 push, 3 schedule, 20 success, 0 failed, 0 cancelled)",
     "build_docs_s": {
       "median": 12,
       "p90": 15,
@@ -2243,14 +2273,19 @@
       "median": 77,
       "p90": 98
     },
-    "live_check": "live gh run list only; no Jobs API reads (stored rows immutable)",
-    "verdict": "not actionable (unchanged): 15 pct gate 11.55 s needs full removal of Build documentation; 50 pct Astro speedup saves about 6 s; deploy depends on dist/; PUBLIC_PAGES_BUILD_COMMIT blocks cross-commit reuse",
-    "method": "stored immutable run_timings rows recomputed locally (nearest-rank p90)"
+    "verdict": "not actionable (unchanged); live run list and main unchanged; stored rows recomputed locally",
+    "method": "stored immutable run_timings rows recomputed locally (nearest-rank p90); no Jobs API or log reads"
   },
   "manifest_change_e895f23": {
     "verified_at": "2026-11-28T11:18:11Z",
     "worker_run_id": "46138894147",
     "method": "git/trees blob diff of package.json at parent 9823794 vs e895f23",
     "finding": "package.json changed only compile and compile:locks scripts (adds --action-mode action); no dependency or lock change; setup-node cache key is root package-lock.json only, so unaffected"
+  },
+  "astro_step_composition": {
+    "verified_at": "2026-11-28T18:20:30Z",
+    "worker_run_id": "46174992392",
+    "correlation_id": "46174510921-5027",
+    "finding": "package.json docs:build = astro build && node scripts/validate-agent-docs.mjs && node --test tests/integration/agent-docs-discovery.test.mjs; the Build documentation step (build_docs_s) therefore includes two dist/-reading validators. Sub-step split still unmeasured (job logs HTTP 403 DIFC). Validators gate deploy; moving them off the build job would weaken deployment safety and cannot save the 11.55 s gate without removing Astro build output that deploy needs."
   }
 }
