@@ -1,37 +1,7 @@
 {
  "source_sha": "f3a4f68b3eea9f209e59c16b2baae7264c9ed074",
- "next_category": "Astro documentation generation",
+ "next_category": "reusable dashboard generation",
  "evaluations": [
-  {
-   "evaluated_at": "2026-11-28T09:53:34Z",
-   "worker_run_id": "46132331183",
-   "correlation_id": "46131842371-5002",
-   "category": "Astro documentation generation",
-   "evidence_run_ids": [
-    "46112002022",
-    "46096092127",
-    "46087985290",
-    "46084274322",
-    "46083736881",
-    "46079202906",
-    "46063977690",
-    "46039371250",
-    "46035260702",
-    "46032342667",
-    "45945806016",
-    "45897897785",
-    "45897824716",
-    "45897525384",
-    "45762538888",
-    "45762476442",
-    "45762342616",
-    "45761522067",
-    "45625202695",
-    "45562958524"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Correlation 46131842371-5002; worker run 46132331183. Window 46112002022 (schedule, f3a4f68, 2026-11-28T05:24:56Z) .. 4556 ... [compacted]"
-  },
   {
    "evaluated_at": "2026-11-28T10:17:17Z",
    "worker_run_id": "46134175981",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Correlation 46180993296-5031; worker run 46181387229. Window 46112002022..45562958524 (17 push, 3 schedule, 20 success, 0 failed, 0 cancelled); 20 IDs match stored rows; main f3a4f68 unchanged; live run list unchanged; cache 7808ecf8 live (lastAccessed 19:28Z, 263412733 B). setup_node 4/8, install 9/11, post 0; setup+install+post 13 (p90 18) = 16.9 pct of exec median 77; push 13 (n=17) vs schedule 11 (n=3); install ceiling 9 s = 11.7 pct, below 11.55 s gate and 60 s; node_modules cache est. net 3-6 s; no actionable path."
+  },
+  {
+   "evaluated_at": "2026-11-28T19:52:25Z",
+   "worker_run_id": "46183123827",
+   "correlation_id": "46182728708-5032",
+   "category": "Astro documentation generation",
+   "evidence_run_ids": [
+    "46112002022",
+    "46096092127",
+    "46087985290",
+    "46084274322",
+    "46083736881",
+    "46079202906",
+    "46063977690",
+    "46039371250",
+    "46035260702",
+    "46032342667",
+    "45945806016",
+    "45897897785",
+    "45897824716",
+    "45897525384",
+    "45762538888",
+    "45762476442",
+    "45762342616",
+    "45761522067",
+    "45625202695",
+    "45562958524"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Correlation 46182728708-5032; worker run 46183123827. Window 46112002022 (schedule, f3a4f68, 2026-11-28T05:24:56Z) .. 45562958524 (push, 779b82f, 2026-11-25T06:45:23Z); 17 push, 3 schedule, 20 success, 0 failed, 0 cancelled. Live docs.yml list at 19:51Z returns the same 20 IDs, nothing queued or in progress; main f3a4f68 unchanged; no open self-care:docs-build-time-investigator issue. Stored run_timings recomputed (nearest-rank p90, n=20, no log reads): build_docs 12/15 s (push 12, schedule 11), exec 77/98 s, build share 15.6 pct; 15 pct gate 11.55 s needs 96 pct removal of the Build documentation step; 50 pct Astro speedup saves 6 s (7.8 pct). Full removal blocked: deploy consumes dist/ from the same run and PUBLIC_PAGES_BUILD_COMMIT blocks cross-commit reuse. Next category: reusable dashboard generation."
   }
  ],
  "docs_cache_model": {
@@ -2317,9 +2317,9 @@
   "verdict": "Astro category cannot be actionable without removing dist/ production; re-open only if exec median or build step median changes materially"
  },
  "astro_step_last_checked": {
-  "evaluated_at": "2026-11-28T18:20:30Z",
-  "worker_run_id": "46174992392",
-  "correlation_id": "46174510921-5027",
+  "evaluated_at": "2026-11-28T19:52:25Z",
+  "worker_run_id": "46183123827",
+  "correlation_id": "46182728708-5032",
   "source_sha": "f3a4f68b3eea9f209e59c16b2baae7264c9ed074",
   "window": "46112002022..45562958524 (17 push, 3 schedule, 20 success, 0 failed, 0 cancelled)",
   "build_docs_s": {
@@ -2333,8 +2333,7 @@
    "median": 77,
    "p90": 98
   },
-  "verdict": "not actionable (unchanged); live run list and main unchanged; stored rows recomputed locally",
-  "method": "stored immutable run_timings rows recomputed locally (nearest-rank p90); no Jobs API or log reads"
+  "verdict": "not actionable (unchanged, re-checked 2026-11-28T19:52:25Z): window and main unchanged; stored rows recomputed locally; 15 pct gate 11.55 s needs 96 pct removal of Build documentation"
  },
  "manifest_change_e895f23": {
   "verified_at": "2026-11-28T11:18:11Z",
