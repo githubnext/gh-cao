@@ -14,6 +14,7 @@ import { createDebug, diagnosticErrorName } from '../../debug.js';
 
 const debug = createDebug('data:retention');
 const debugShards = createDebug('shards');
+const debugMaintenance = createDebug('shards:maintenance');
 export const STORAGE_SHARD_STORE = 'storageShards';
 const TOTALS_ID = 'totals';
 const BATCH_SIZE = 1000;
@@ -548,13 +549,19 @@ export async function maintainStorageShards(database, options) {
   const usageTarget = Number.isFinite(options.usageBytes) && Number(options.usageBytes) > options.maxDatabaseBytes
     ? Math.floor(totals.bytes * options.maxDatabaseBytes / Number(options.usageBytes) * 0.9) : target;
   const effectiveTarget = Math.min(target, usageTarget);
+  const bytesBefore = totals.bytes;
+  let evictedRuns = 0;
   while (totals.bytes > effectiveTarget) {
     options.signal?.throwIfAborted();
     const runs = await result(database.transaction('runs').objectStore('runs')
       .index('byStorageTimestamp').getAll(undefined, 1));
     if (runs.length === 0) break;
     deletedRecords += await deleteRun(database, runs[0], options);
+    evictedRuns += 1;
     totals = await readTotals();
+  }
+  if (evictedRuns > 0) {
+    debugMaintenance({ event: 'quota-eviction', evictedRuns, targetBytes: effectiveTarget, bytesBefore, bytesAfter: totals.bytes });
   }
   options.signal?.throwIfAborted();
   const receipt = database.transaction('transactions', 'readwrite');
