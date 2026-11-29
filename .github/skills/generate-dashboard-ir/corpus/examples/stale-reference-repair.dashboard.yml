@@ -1,0 +1,206 @@
+language-version: "0.1.0"
+dashboard:
+  id: stale-reference-repair
+  title: Stale reference repair
+  defaults:
+    scope:
+      repositories:
+        - githubnext/gh-cao
+      workflows:
+        - .github/workflows/stale-doc-reference-repair.md
+    time:
+      range: 30d
+  pages:
+    - id: stale-reference-repair
+      kind: custom
+      title: Stale reference repair
+      description: Shows whether stale workflow-path references in the repository documentation are resolved at matured cutoffs, which repair proposals still await a human decision, and whether the documentation scan completed.
+      views:
+        - id: reference-repair-attainment
+          title: Stale-reference resolution attainment
+          description: Native attainment observations for the stale-reference repair workflow, with interim and matured values kept distinct and unavailable periods left as gaps.
+          subject: Native stale-reference-resolution-attainment observations for the stale-doc reference repair workflow.
+          objective: Show whether documented workflow-path references are resolved by accepted repository state, without treating proposals as resolution.
+          acceptance: Plots each native ratio observation without averaging; interim and unavailable periods stay distinct from matured values and never appear as zero.
+          data:
+            source: operational-values
+            filters:
+              workflow: .github/workflows/stale-doc-reference-repair.md
+              operational-value-definition: stale-reference-resolution-attainment
+          mark: chart
+          chart: dot
+          layout: half
+          disclosure: essential
+          encoding:
+            x:
+              field: observed-at
+              type: temporal
+              title: Observed
+            y:
+              field: operational-value
+              type: quantitative
+              title: Attainment (ratio)
+            color:
+              field: maturity-status
+              type: nominal
+              title: Maturity
+        - id: reference-repair-lineage
+          title: Repair proposal lineage
+          description: Pull-request proposals from the workflow by lifecycle state over publication time. Lineage is shown separately from attainment.
+          subject: Pull-request outputs proposed by the stale-doc reference repair workflow and their outcome state.
+          objective: Show when repair proposals were published and whether each one is still pending, accepted, or rejected by a human decision.
+          acceptance: Each pull-request output appears once in the lane for its outcome state at its publication time; the lanes never imply attainment.
+          data:
+            source: outcomes
+            filters:
+              workflow: .github/workflows/stale-doc-reference-repair.md
+              outcome-category: pull-request
+          mark: chart
+          chart: swimlane
+          layout: half
+          disclosure: essential
+          encoding:
+            x:
+              field: published-at
+              type: temporal
+              title: Published
+            y:
+              field: outcome-state
+              type: nominal
+              title: Outcome state
+        - id: reference-repair-review-queue
+          title: Pending repair proposals
+          description: Pull-request proposals still awaiting a human decision, oldest first, with the run that published each one.
+          subject: Pending pull-request outputs proposed by the stale-doc reference repair workflow.
+          objective: Give the operator the oldest unreviewed repair proposals with direct links so each can be merged, closed, or rerouted.
+          acceptance: Lists only pending pull-request outputs for the selected workflow, oldest published first, with pull-request and run links; accepted and rejected proposals do not appear.
+          data:
+            source: outcomes
+            filters:
+              workflow: .github/workflows/stale-doc-reference-repair.md
+              outcome-category: pull-request
+              outcome-state: pending
+            order-by:
+              - field: published-at
+                direction: asc
+              - field: outcome-number
+                direction: asc
+            limit: 50
+          mark: table
+          controls: interactive
+          layout: full
+          disclosure: essential
+          empty-message: No repair proposals are pending human review in the selected horizon.
+          encoding:
+            href:
+              field: pull-request-link
+              type: nominal
+            columns:
+              - field: outcome-title
+                type: nominal
+                title: Proposal
+                display: outcome-link
+              - field: outcome-number
+                type: quantitative
+                title: Number
+              - field: outcome-state
+                type: ordinal
+                title: State
+                display: status
+              - field: published-at
+                type: temporal
+                title: Published
+              - field: run
+                type: nominal
+                title: Run
+                display: run-link
+        - id: reference-repair-attainment-evidence
+          disclosure: supplemental
+          disclosure-label: Attainment evidence
+          description: Each native attainment observation with its period, rollup terms, maturity, coverage, and missing reason.
+          subject: Native stale-reference-resolution-attainment observations and their rollup terms for the stale-doc reference repair workflow.
+          objective: Let the operator verify that each attainment value rests on its resolved and eligible counts, and see why a period is unavailable.
+          acceptance: Shows the native value and maturity exactly as published; a null value keeps its missing reason and has no rollup terms, and no ratio is recomputed or averaged here.
+          data:
+            source: operational-values
+            filters:
+              workflow: .github/workflows/stale-doc-reference-repair.md
+              operational-value-definition: stale-reference-resolution-attainment
+            order-by:
+              - field: observed-at
+                direction: desc
+            limit: 20
+          mark: table
+          controls: interactive
+          layout: full
+          encoding:
+            columns:
+              - field: window-end
+                type: temporal
+                title: Period end
+              - field: operational-value
+                type: quantitative
+                title: Attainment
+              - field: maturity-status
+                type: ordinal
+                title: Maturity
+                display: status
+              - field: coverage-status
+                type: ordinal
+                title: Coverage
+                display: status
+              - field: missing-reason
+                type: nominal
+                title: Missing reason
+              - field: rollup-numerator
+                type: quantitative
+                title: Resolved
+              - field: rollup-denominator
+                type: quantitative
+                title: Eligible
+              - field: observed-at
+                type: temporal
+                title: Observed
+        - id: reference-repair-scan-runs
+          disclosure: supplemental
+          disclosure-label: Scan runs
+          description: Recent runs of the stale-reference scan with their conclusions. A failed run marks the scan evidence for its period as incomplete.
+          subject: Workflow runs of the stale-doc reference repair workflow in the selected horizon.
+          objective: Let the operator tell a scan that found no stale references apart from a scan that did not complete.
+          acceptance: Lists only runs of the selected workflow, newest first, with conclusion, failure step, failure message, and run link; a missing run is not proof that the scan did not execute.
+          data:
+            source: runs
+            filters:
+              workflow: .github/workflows/stale-doc-reference-repair.md
+            order-by:
+              - field: started-at
+                direction: desc
+              - field: run
+                direction: asc
+            limit: 20
+          mark: table
+          controls: interactive
+          layout: full
+          empty-message: No scan runs of this workflow were observed in the selected horizon; this does not confirm that the documentation was scanned.
+          encoding:
+            href:
+              field: run-link
+              type: nominal
+            columns:
+              - field: run
+                type: nominal
+                title: Run
+                display: run-link
+              - field: run-conclusion
+                type: ordinal
+                title: Conclusion
+                display: status
+              - field: started-at
+                type: temporal
+                title: Started
+              - field: failure-step
+                type: nominal
+                title: Failure step
+              - field: failure-message
+                type: nominal
+                title: Failure message

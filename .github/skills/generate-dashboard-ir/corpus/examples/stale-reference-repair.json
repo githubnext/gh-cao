@@ -1,0 +1,430 @@
+{
+  "schemaVersion": 1,
+  "id": "stale-reference-repair",
+  "task": {
+    "actor": "Repository operator",
+    "subject": "Stale workflow-path references in the githubnext/gh-cao documentation (docs/ and README.md) and the repair pull requests that the stale-doc reference repair workflow proposes for them",
+    "intent": "Show whether documented references to workflow files that no longer exist are resolved by the accepted repository state at matured cutoffs, which repair proposals still await a human decision, and whether the scan that drives the workflow completed, so an operator can merge, close, or reroute proposals without mistaking a proposal for a resolved reference.",
+    "activationConditions": [
+      "The githubnext/gh-cao repository declares the standalone workflow .github/workflows/stale-doc-reference-repair.md in review mode on a weekly schedule.",
+      "A scan finds at least one Markdown reference under docs/ or README.md that names a .github/workflows/ file which does not exist at the scanned revision; each such reference is one stable opportunity identified by its documentation path and missing workflow path.",
+      "A run of the workflow for that scan is observed in the dashboard horizon."
+    ],
+    "requiredEffects": [
+      "For each eligible opportunity, the workflow proposes at most one pull request that corrects the reference to an existing workflow path or removes it, and that proposal touches only its own documentation path.",
+      "Each delivered pull request appears as lineage with its publication time, outcome state, pull-request link, and publishing run, so a pending human decision stays visible.",
+      "Each published attainment observation appears once per cadence period with its native ratio value, maturity status, coverage status, missing reason, and rollup terms, so interim, matured, and unavailable periods remain distinguishable."
+    ],
+    "noopConditions": [
+      "No stale workflow-path reference is found in the horizon; the workflow proposes nothing and the empty queue does not prove that the scan covered every documentation path.",
+      "A human fixes a reference before the workflow scans it; the opportunity is never created, and the workflow proposes nothing for it, while the repository condition still counts as resolved for any already-created opportunity.",
+      "The documentation scan or revision read is unavailable; the dashboard must report an unavailable attainment state rather than a zero value or an empty pending queue."
+    ],
+    "successConditions": [
+      "At each matured cutoff, the native attainment value is preserved with its rollup numerator and denominator, and no lineage count or run count is presented as attainment.",
+      "The pending review queue lists only pull-request outputs whose outcome state is pending, oldest publication first, with pull-request and run links.",
+      "Missing or partial attainment periods remain explicit gaps with a missing reason and never appear as zero attainment."
+    ],
+    "uncertainties": [
+      "A merged repair pull request is lineage evidence; an opportunity counts as resolved only when the repository-native condition holds at the accepted revision, whichever actor made the change.",
+      "Deleting or moving a documentation page also clears its stale reference; that clearance counts as resolved only through an accepted merged change, and an unexplained disappearance excludes the opportunity from the comparable population instead of counting it as resolved.",
+      "An interim period inside its maturation delay is not final attainment and must not be compared with a matured period.",
+      "Absence of a stale reference from a partial scan is not evidence that the reference was resolved."
+    ]
+  },
+  "operationalValue": {
+    "upstream": "gh-aw",
+    "orderedMetrics": [
+      {
+        "id": "stale-reference-resolution-attainment",
+        "unit": "ratio",
+        "direction": "higher_is_better"
+      }
+    ],
+    "preservation": "Preserve the metric identity, order, native finite value or explicit null, ratio unit, higher-is-better direction, maturity status, coverage status, missing reason, and rollup numerator and denominator exactly as gh-aw publishes them. The dashboard does not compute, clamp, average, or replay this value. Pull-request lineage states and scan run conclusions are separate sources and are never combined into the attainment value.",
+    "contract": {
+      "stableOpportunity": "One opportunity per stale reference, identified by its documentation path, the missing workflow path it names, and the revision where it was first observed. Later scans of the same reference bind to the same opportunity until it is resolved.",
+      "eligiblePopulation": "Stale workflow-path references under docs/ and README.md observed at a weekly cadence boundary. An opportunity first observed within the maturation delay before a boundary is not yet eligible for that period.",
+      "acceptedEvidence": [
+        "At the accepted revision after the maturation delay, the documentation path no longer contains the stale reference, or the reference names an existing workflow file.",
+        "A deletion or move of the documentation path counts as resolved only when an accepted merged change made it; an unmerged change, or one reverted before the cutoff, does not count."
+      ],
+      "lineageOnly": [
+        "Pull requests proposed by the workflow, their review states, and their publishing runs are lineage evidence and are never accepted attainment by themselves."
+      ],
+      "repositories": [
+        "githubnext/gh-cao"
+      ],
+      "primaryMetric": {
+        "id": "stale-reference-resolution-attainment",
+        "role": "primary",
+        "unit": "ratio",
+        "range": [
+          0,
+          1
+        ],
+        "numerator": "eligible opportunities whose repository-native condition holds by accepted evidence at the state cutoff",
+        "denominator": "eligible opportunities at the state cutoff",
+        "directness": "measures the repository condition itself, not proposal, merge, or run counts"
+      },
+      "measurement": {
+        "kind": "snapshot",
+        "cadenceDays": 7,
+        "maturationDays": 2,
+        "windowMeaning": "windowEnd is the state cutoff and windowStart is the preceding comparison cutoff"
+      },
+      "zeroRule": "An observed zero requires at least one eligible opportunity, complete coverage, and no resolved opportunity at the cutoff. A period with zero eligible opportunities yields null, never 1 or 0.",
+      "missingEvidenceRule": "An incomplete documentation scan, unreadable revision, or unavailable reference inventory yields a null value with maturity unavailable, coverage partial or missing, and a non-empty missing reason. A numeric value computed from partial coverage stays marked partial and is never presented as complete.",
+      "maturationRule": "A cutoff is matured only after its maturation delay has elapsed. Interim values stay visible with their maturity status and do not establish comparable movement.",
+      "baseline": {
+        "evaluationMode": "attainment-only",
+        "value": null,
+        "cutoff": null,
+        "reason": "The synthetic design has no immutable pre-adoption evidence, so no comparable baseline is claimed; history begins after adoption and every observation stands as attainment alone."
+      }
+    }
+  },
+  "logicalSources": {
+    "workflows": {
+      "rows": [
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/stale-doc-reference-repair.md",
+          "workflow-name": "Stale doc reference repair",
+          "workflow-role": "standalone",
+          "workflow-active": "true",
+          "rollout-mode": "review",
+          "observed-at": "2026-09-01T00:00:00Z",
+          "workflow-link": {
+            "relation": "workflow",
+            "href": "https://github.com/githubnext/gh-cao/blob/HEAD/.github/workflows/stale-doc-reference-repair.md",
+            "label": "Stale doc reference repair"
+          }
+        }
+      ]
+    },
+    "operational-values": {
+      "rows": [
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/stale-doc-reference-repair.md",
+          "operational-value-definition": "stale-reference-resolution-attainment",
+          "operational-value-role": "primary",
+          "operational-value-name": "Stale reference resolution attainment",
+          "operational-value-unit": "ratio",
+          "operational-value-direction": "higher_is_better",
+          "operational-value": 0.25,
+          "evaluation-mode": "attainment-only",
+          "measurement-kind": "snapshot",
+          "cadence-days": 7,
+          "window-start": "2026-08-01T00:00:00Z",
+          "window-end": "2026-08-08T00:00:00Z",
+          "rollup-numerator": 1,
+          "rollup-denominator": 4,
+          "maturity-status": "matured",
+          "coverage-status": "complete",
+          "observed-at": "2026-08-10T00:00:00Z",
+          "repository-link": {
+            "relation": "repository",
+            "href": "https://github.com/githubnext/gh-cao",
+            "label": "githubnext/gh-cao"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/stale-doc-reference-repair.md",
+          "operational-value-definition": "stale-reference-resolution-attainment",
+          "operational-value-role": "primary",
+          "operational-value-name": "Stale reference resolution attainment",
+          "operational-value-unit": "ratio",
+          "operational-value-direction": "higher_is_better",
+          "operational-value": 0.5,
+          "evaluation-mode": "attainment-only",
+          "measurement-kind": "snapshot",
+          "cadence-days": 7,
+          "window-start": "2026-08-08T00:00:00Z",
+          "window-end": "2026-08-15T00:00:00Z",
+          "rollup-numerator": 2,
+          "rollup-denominator": 4,
+          "maturity-status": "matured",
+          "coverage-status": "complete",
+          "observed-at": "2026-08-17T00:00:00Z",
+          "repository-link": {
+            "relation": "repository",
+            "href": "https://github.com/githubnext/gh-cao",
+            "label": "githubnext/gh-cao"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/stale-doc-reference-repair.md",
+          "operational-value-definition": "stale-reference-resolution-attainment",
+          "operational-value-role": "primary",
+          "operational-value-name": "Stale reference resolution attainment",
+          "operational-value-unit": "ratio",
+          "operational-value-direction": "higher_is_better",
+          "operational-value": 0.6,
+          "evaluation-mode": "attainment-only",
+          "measurement-kind": "snapshot",
+          "cadence-days": 7,
+          "window-start": "2026-08-15T00:00:00Z",
+          "window-end": "2026-08-22T00:00:00Z",
+          "rollup-numerator": 3,
+          "rollup-denominator": 5,
+          "maturity-status": "interim",
+          "coverage-status": "complete",
+          "observed-at": "2026-08-23T00:00:00Z",
+          "repository-link": {
+            "relation": "repository",
+            "href": "https://github.com/githubnext/gh-cao",
+            "label": "githubnext/gh-cao"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/stale-doc-reference-repair.md",
+          "operational-value-definition": "stale-reference-resolution-attainment",
+          "operational-value-role": "primary",
+          "operational-value-name": "Stale reference resolution attainment",
+          "operational-value-unit": "ratio",
+          "operational-value-direction": "higher_is_better",
+          "operational-value": null,
+          "evaluation-mode": "attainment-only",
+          "measurement-kind": "snapshot",
+          "cadence-days": 7,
+          "window-start": "2026-08-22T00:00:00Z",
+          "window-end": "2026-08-29T00:00:00Z",
+          "maturity-status": "unavailable",
+          "coverage-status": "missing",
+          "missing-reason": "documentation-scan-incomplete",
+          "observed-at": "2026-08-29T00:00:00Z",
+          "repository-link": {
+            "relation": "repository",
+            "href": "https://github.com/githubnext/gh-cao",
+            "label": "githubnext/gh-cao"
+          }
+        }
+      ]
+    },
+    "outcomes": {
+      "rows": [
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/stale-doc-reference-repair.md",
+          "workflow-name": "Stale doc reference repair",
+          "run": "9301",
+          "safe-output": "9301-create-pull-request-1",
+          "safe-output-type": "create_pull_request",
+          "outcome-category": "pull-request",
+          "outcome-number": 1201,
+          "outcome-title": "Correct stale workflow path in docs/guides/triage.md",
+          "outcome-state": "accepted",
+          "rollout-mode": "review",
+          "published-at": "2026-08-03T06:30:00Z",
+          "observed-at": "2026-08-12T09:00:00Z",
+          "pull-request-link": {
+            "relation": "pull-request",
+            "href": "https://github.com/githubnext/gh-cao/pull/1201",
+            "label": "PR #1201"
+          },
+          "run-link": {
+            "relation": "run",
+            "href": "https://github.com/githubnext/gh-cao/actions/runs/9301",
+            "label": "Run 9301"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/stale-doc-reference-repair.md",
+          "workflow-name": "Stale doc reference repair",
+          "run": "9302",
+          "safe-output": "9302-create-pull-request-1",
+          "safe-output-type": "create_pull_request",
+          "outcome-category": "pull-request",
+          "outcome-number": 1202,
+          "outcome-title": "Point README workflow table at renamed release workflow",
+          "outcome-state": "rejected",
+          "rollout-mode": "review",
+          "published-at": "2026-08-10T06:30:00Z",
+          "observed-at": "2026-08-13T15:00:00Z",
+          "pull-request-link": {
+            "relation": "pull-request",
+            "href": "https://github.com/githubnext/gh-cao/pull/1202",
+            "label": "PR #1202"
+          },
+          "run-link": {
+            "relation": "run",
+            "href": "https://github.com/githubnext/gh-cao/actions/runs/9302",
+            "label": "Run 9302"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/stale-doc-reference-repair.md",
+          "workflow-name": "Stale doc reference repair",
+          "run": "9304",
+          "safe-output": "9304-create-pull-request-1",
+          "safe-output-type": "create_pull_request",
+          "outcome-category": "pull-request",
+          "outcome-number": 1204,
+          "outcome-title": "Correct stale workflow path in docs/guides/dependency-updates.md",
+          "outcome-state": "pending",
+          "rollout-mode": "review",
+          "published-at": "2026-08-24T06:30:00Z",
+          "observed-at": "2026-08-29T00:00:00Z",
+          "pull-request-link": {
+            "relation": "pull-request",
+            "href": "https://github.com/githubnext/gh-cao/pull/1204",
+            "label": "PR #1204"
+          },
+          "run-link": {
+            "relation": "run",
+            "href": "https://github.com/githubnext/gh-cao/actions/runs/9304",
+            "label": "Run 9304"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/stale-doc-reference-repair.md",
+          "workflow-name": "Stale doc reference repair",
+          "run": "9304",
+          "safe-output": "9304-create-pull-request-2",
+          "safe-output-type": "create_pull_request",
+          "outcome-category": "pull-request",
+          "outcome-number": 1205,
+          "outcome-title": "Correct stale workflow path in README.md",
+          "outcome-state": "pending",
+          "rollout-mode": "review",
+          "published-at": "2026-08-24T06:31:00Z",
+          "observed-at": "2026-08-29T00:00:00Z",
+          "pull-request-link": {
+            "relation": "pull-request",
+            "href": "https://github.com/githubnext/gh-cao/pull/1205",
+            "label": "PR #1205"
+          },
+          "run-link": {
+            "relation": "run",
+            "href": "https://github.com/githubnext/gh-cao/actions/runs/9304",
+            "label": "Run 9304"
+          }
+        }
+      ]
+    },
+    "runs": {
+      "rows": [
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/stale-doc-reference-repair.md",
+          "run": "9301",
+          "started-at": "2026-08-03T06:00:00Z",
+          "run-status": "completed",
+          "run-conclusion": "success",
+          "rollout-mode": "review",
+          "run-link": {
+            "relation": "run",
+            "href": "https://github.com/githubnext/gh-cao/actions/runs/9301",
+            "label": "Run 9301"
+          },
+          "workflow-link": {
+            "relation": "workflow",
+            "href": "https://github.com/githubnext/gh-cao/blob/HEAD/.github/workflows/stale-doc-reference-repair.md",
+            "label": "Stale doc reference repair"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/stale-doc-reference-repair.md",
+          "run": "9302",
+          "started-at": "2026-08-10T06:00:00Z",
+          "run-status": "completed",
+          "run-conclusion": "success",
+          "rollout-mode": "review",
+          "run-link": {
+            "relation": "run",
+            "href": "https://github.com/githubnext/gh-cao/actions/runs/9302",
+            "label": "Run 9302"
+          },
+          "workflow-link": {
+            "relation": "workflow",
+            "href": "https://github.com/githubnext/gh-cao/blob/HEAD/.github/workflows/stale-doc-reference-repair.md",
+            "label": "Stale doc reference repair"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/stale-doc-reference-repair.md",
+          "run": "9303",
+          "started-at": "2026-08-17T06:00:00Z",
+          "run-status": "completed",
+          "run-conclusion": "success",
+          "rollout-mode": "review",
+          "run-link": {
+            "relation": "run",
+            "href": "https://github.com/githubnext/gh-cao/actions/runs/9303",
+            "label": "Run 9303"
+          },
+          "workflow-link": {
+            "relation": "workflow",
+            "href": "https://github.com/githubnext/gh-cao/blob/HEAD/.github/workflows/stale-doc-reference-repair.md",
+            "label": "Stale doc reference repair"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/stale-doc-reference-repair.md",
+          "run": "9304",
+          "started-at": "2026-08-24T06:00:00Z",
+          "run-status": "completed",
+          "run-conclusion": "success",
+          "rollout-mode": "review",
+          "run-link": {
+            "relation": "run",
+            "href": "https://github.com/githubnext/gh-cao/actions/runs/9304",
+            "label": "Run 9304"
+          },
+          "workflow-link": {
+            "relation": "workflow",
+            "href": "https://github.com/githubnext/gh-cao/blob/HEAD/.github/workflows/stale-doc-reference-repair.md",
+            "label": "Stale doc reference repair"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/stale-doc-reference-repair.md",
+          "run": "9305",
+          "started-at": "2026-08-29T06:00:00Z",
+          "run-status": "completed",
+          "run-conclusion": "failure",
+          "failure-step": "Scan documentation references",
+          "failure-message": "Documentation scan did not complete",
+          "rollout-mode": "review",
+          "run-link": {
+            "relation": "run",
+            "href": "https://github.com/githubnext/gh-cao/actions/runs/9305",
+            "label": "Run 9305"
+          },
+          "workflow-link": {
+            "relation": "workflow",
+            "href": "https://github.com/githubnext/gh-cao/blob/HEAD/.github/workflows/stale-doc-reference-repair.md",
+            "label": "Stale doc reference repair"
+          }
+        }
+      ]
+    }
+  },
+  "dashboard": "stale-reference-repair.dashboard.yml"
+}
