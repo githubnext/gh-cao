@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"regexp"
 	"slices"
 	"strconv"
@@ -167,7 +168,7 @@ func offerWorkflowFirstRun(cmd *cobra.Command, gh ghExecutor, prompt nativeSetup
 	if err != nil {
 		return nil, err
 	}
-	frontmatter, err := workflowFrontmatter(content)
+	frontmatter, err := workflowFrontmatter(cmd.Context(), gh, content, filepath.Join(".github", "workflows", name+".md"))
 	if err != nil {
 		return nil, err
 	}

@@ -47,6 +47,9 @@ func TestAddStandaloneRegistersReviewPolicy(t *testing.T) {
 	writeTestFile(t, policyPath, standalonePolicy)
 	var calls [][]string
 	gh := func(_ context.Context, args ...string) (string, string, error) {
+		if args[1] == "parse" {
+			return fakeWorkflowParse(t, args)
+		}
 		calls = append(calls, args)
 		installWorkflowFixture(t, standaloneFixture)
 		return "", "", nil
@@ -91,7 +94,10 @@ func TestAddStandalonePreservesExistingRegistrationOnRepeat(t *testing.T) {
 			original := strings.Replace(standalonePolicy, `"campaigns":`, `"workflows":{"daily-repo-status":`+entry+`},"campaigns":`, 1)
 			writeTestFile(t, policyPath, original)
 			for range 2 {
-				root, _, _ := testCommand(t, func(context.Context, ...string) (string, string, error) {
+				root, _, _ := testCommand(t, func(_ context.Context, args ...string) (string, string, error) {
+					if args[1] == "parse" {
+						return fakeWorkflowParse(t, args)
+					}
 					installWorkflowFixture(t, standaloneFixture)
 					return "", "", nil
 				}, nil)
@@ -129,6 +135,8 @@ func TestAddStandaloneCreatesPolicyOnlyAfterInstall(t *testing.T) {
 					return "", "", nil
 				case "aw compile":
 					return "", "", nil
+				case "aw parse":
+					return fakeWorkflowParse(t, args)
 				default:
 					t.Fatalf("unexpected gh call: %q", args)
 					return "", "", nil
@@ -165,6 +173,7 @@ func TestAddStandaloneFailurePreservesPolicy(t *testing.T) {
 	for _, tt := range []struct{ name, source, want string }{
 		{"install", standaloneFixture, "installation denied"},
 		{"compile", standaloneFixture, "compilation rejected"},
+		{"parse unavailable", standaloneFixture, "v1.4.2"},
 		{"missing source", "", "no such file"},
 		{"missing lock", standaloneFixture, "no compiled lock"},
 		{"not CAO", "---\nif: needs.pre_activation.outputs.cao_authorized == 'true'\nname: Other\n---\n", "not a standalone"},
@@ -180,6 +189,12 @@ func TestAddStandaloneFailurePreservesPolicy(t *testing.T) {
 			t.Chdir(t.TempDir())
 			writeTestFile(t, policyPath, standalonePolicy)
 			root, stdout, _ := testCommand(t, func(_ context.Context, args ...string) (string, string, error) {
+				if args[1] == "parse" {
+					if tt.name == "parse unavailable" {
+						return "", "unknown command parse", errors.New("exit 1")
+					}
+					return fakeWorkflowParse(t, args)
+				}
 				if tt.name == "install" {
 					return "", tt.want, errors.New("exit 1")
 				}

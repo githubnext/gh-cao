@@ -1,50 +1,81 @@
 package cli
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io"
+	"os"
+	"path/filepath"
 	"strings"
 
 	"gopkg.in/yaml.v3"
 )
 
-// workflowFrontmatter extracts metadata only; gh aw compile validates the workflow.
-func workflowFrontmatter(content string) (map[string]any, error) {
+// workflowFrontmatter uses gh-aw for metadata; the YAML check only rejects
+// ambiguous input before invoking the parser.
+func workflowFrontmatter(ctx context.Context, gh ghExecutor, content, workflowPath string) (map[string]any, error) {
+	if err := validateWorkflowFrontmatter(content); err != nil {
+		return nil, err
+	}
+	file, err := os.CreateTemp(".", ".cao-workflow-*.md")
+	if err != nil {
+		return nil, fmt.Errorf("create private workflow parse file: %w", err)
+	}
+	defer os.Remove(file.Name())
+	if _, err := io.WriteString(file, content); err != nil {
+		file.Close()
+		return nil, fmt.Errorf("write workflow parse file: %w", err)
+	}
+	if err := file.Close(); err != nil {
+		return nil, fmt.Errorf("close workflow parse file: %w", err)
+	}
+	stdout, stderr, err := gh(ctx, "aw", "parse", file.Name(), "--base-dir", filepath.Dir(workflowPath))
+	if err != nil {
+		return nil, commandError("gh aw parse failed; install github/gh-aw v1.4.2 or newer with parse support and ensure workflow imports are available", stderr, err)
+	}
+	value, err := nativeDecodeJSON([]byte(stdout))
+	if err != nil {
+		return nil, fmt.Errorf("gh aw parse returned invalid JSON: %w", err)
+	}
+	result, ok := value.(map[string]any)
+	if !ok {
+		return nil, errors.New("gh aw parse returned invalid metadata: expected a JSON object")
+	}
+	return result, nil
+}
+
+func validateWorkflowFrontmatter(content string) error {
 	lines := strings.Split(content, "\n")
 	if len(lines) == 0 || strings.TrimSuffix(lines[0], "\r") != "---" {
-		return nil, errors.New("failed to parse frontmatter: missing opening delimiter")
+		return errors.New("failed to parse frontmatter: missing opening delimiter")
 	}
 	end := 1
 	for end < len(lines) && strings.TrimSuffix(lines[end], "\r") != "---" {
 		end++
 	}
 	if end == len(lines) {
-		return nil, errors.New("failed to parse frontmatter: missing closing delimiter")
+		return errors.New("failed to parse frontmatter: missing closing delimiter")
 	}
 	decoder := yaml.NewDecoder(strings.NewReader(strings.Join(lines[1:end], "\n")))
 	var doc yaml.Node
 	if err := decoder.Decode(&doc); err != nil {
-		return nil, fmt.Errorf("failed to parse frontmatter: %w", err)
+		return fmt.Errorf("failed to parse frontmatter: %w", err)
 	}
 	var extra yaml.Node
 	if err := decoder.Decode(&extra); err != io.EOF {
 		if err == nil {
 			err = errors.New("multiple YAML documents")
 		}
-		return nil, fmt.Errorf("failed to parse frontmatter: %w", err)
+		return fmt.Errorf("failed to parse frontmatter: %w", err)
 	}
 	if len(doc.Content) != 1 || doc.Content[0].Kind != yaml.MappingNode {
-		return nil, errors.New("failed to parse frontmatter: expected a YAML mapping")
+		return errors.New("failed to parse frontmatter: expected a YAML mapping")
 	}
 	if err := validateWorkflowYAMLNode(doc.Content[0]); err != nil {
-		return nil, fmt.Errorf("failed to parse frontmatter: %w", err)
+		return fmt.Errorf("failed to parse frontmatter: %w", err)
 	}
-	var result map[string]any
-	if err := doc.Decode(&result); err != nil {
-		return nil, fmt.Errorf("failed to parse frontmatter: %w", err)
-	}
-	return result, nil
+	return nil
 }
 
 func validateWorkflowYAMLNode(node *yaml.Node) error {

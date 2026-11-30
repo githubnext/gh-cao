@@ -185,7 +185,7 @@ func installStandaloneWorkflow(ctx context.Context, gh ghExecutor, spec, name st
 	if _, stderr, err := gh(ctx, "aw", "compile", workflowPath, "--strict", "--schedule-seed", catalogRepository, "--no-check-update"); err != nil {
 		return nil, commandError("gh aw compile failed; CAO policy was not changed (inspect installed files; prepare the shared runtime with gh cao setup)", stderr, err)
 	}
-	if err := verifyStandaloneWorkflow(workflowPath, name); err != nil {
+	if err := verifyStandaloneWorkflow(ctx, gh, workflowPath, name); err != nil {
 		return nil, fmt.Errorf("workflow installation could not be registered; CAO policy was not changed (inspect installed files): %w", err)
 	}
 	// Re-read after installation so registration never replaces an install-time policy change.
@@ -218,12 +218,12 @@ func installStandaloneWorkflow(ctx context.Context, gh ghExecutor, spec, name st
 	return map[string]any{"command": "add", "workflow": name, "policy": policyPath, "registration": workflows[name]}, nil
 }
 
-func verifyStandaloneWorkflow(workflowPath, name string) error {
+func verifyStandaloneWorkflow(ctx context.Context, gh ghExecutor, workflowPath, name string) error {
 	content, err := os.ReadFile(workflowPath)
 	if err != nil {
 		return err
 	}
-	frontmatter, err := workflowFrontmatter(string(content))
+	frontmatter, err := workflowFrontmatter(ctx, gh, string(content), workflowPath)
 	if err != nil {
 		return err
 	}
