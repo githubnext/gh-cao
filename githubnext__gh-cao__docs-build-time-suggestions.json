@@ -1,37 +1,7 @@
 {
  "source_sha": "96683619ebfe7b73b98c0fcf637d79493b8e38a2",
- "next_category": "scheduling, concurrency, and avoidable rebuilds",
+ "next_category": "dependency installation and caching",
  "evaluations": [
-  {
-   "evaluated_at": "2026-11-30T04:55:02Z",
-   "worker_run_id": "46355816075",
-   "correlation_id": "46355201666-5129",
-   "category": "scheduling, concurrency, and avoidable rebuilds",
-   "evidence_run_ids": [
-    "46311517795",
-    "46229060065",
-    "46112002022",
-    "46096092127",
-    "46087985290",
-    "46084274322",
-    "46083736881",
-    "46079202906",
-    "46063977690",
-    "46039371250",
-    "46035260702",
-    "46032342667",
-    "45945806016",
-    "45897897785",
-    "45897824716",
-    "45897525384",
-    "45762538888",
-    "45762476442",
-    "45762342616",
-    "45761522067"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 46311517795 (push, 30ccfb4, 2026-11-29T21:19:43Z) .. 45761522067 (schedule, 16a88ce, 2026-11-26T05:25:39Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list at 04:53Z: same 20 IDs, nothing newer; main 30ccfb4 = source_sha. Stored rows recomputed (no refetch): queue median 3, p90 4, max 45 (2 runs over 10 s, 45897897785 45 s and 45762538888 36 s, both behind documentation-pages predecessors); handoff median 5, p90 6; 15 pct gate 11.25 s and 60 s gate unmet. Avoidable rebuilds: 0 of 16 push heads; 30ccfb4 file list (gh api) = dashboard/site/src/data/storage/shards.js, build-consumed; no shared-only push. Schedule runs (4 of 20; median exec 72.5 vs push 77) kept for synthetic-date freshness (scripts/simulate-dashboard-pages.mjs:67,:76 Date.now). Cancel-in-progress candidate remains rejected (burst_analysis, superseding_builds). Open worker issues: none (label search []). Next category: dependency installation and caching."
-  },
   {
    "evaluated_at": "2026-11-30T05:22:06Z",
    "worker_run_id": "46358727033",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 46417342589 (push, 0a129cb, 2026-11-30T12:18:23Z) .. 45762476442 (push, 098f44c, 2026-11-26T05:34:22Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list at 14:52Z: same 20 IDs, nothing queued or in progress; main 96683619 = source_sha; no open worker issue (label search []). Stored immutable rows recomputed (nearest-rank, no refetch): removable (handoff+configure+upload+deploy setup) median 9, p90 10, max 10 = 11.7 pct of exec median 77 (p90 95); 15 pct gate 11.55 s and 60 s gate unmet even at full removal; Deploy Pages GitHub-managed (median 6.5 s, p90 7). github-pages artifact 7509105 B (12:19Z run). Merge-deploy still rejected (github-pages environment and id-token boundary). No suggestion. next_category advanced to scheduling, concurrency, and avoidable rebuilds."
+  },
+  {
+   "evaluated_at": "2026-11-30T15:19:14Z",
+   "worker_run_id": "46448372002",
+   "correlation_id": "46447271097-5159",
+   "category": "scheduling, concurrency, and avoidable rebuilds",
+   "evidence_run_ids": [
+    "46417342589",
+    "46359803508",
+    "46311517795",
+    "46229060065",
+    "46112002022",
+    "46096092127",
+    "46087985290",
+    "46084274322",
+    "46083736881",
+    "46079202906",
+    "46063977690",
+    "46039371250",
+    "46035260702",
+    "46032342667",
+    "45945806016",
+    "45897897785",
+    "45897824716",
+    "45897525384",
+    "45762538888",
+    "45762476442"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 46417342589 (push, 0a129cb, 2026-11-30T12:18:23Z) .. 45762476442 (push, 098f44c, 2026-11-26T05:34:22Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled. Live at 15:19Z: gh run list shows the same 20 IDs, nothing newer, none queued or in progress; main 96683619 = source_sha; compare 0a129cb...96683619 = 2 commits (21f0e53 server/internal/admission, 9668361 specs/data-acquisition-audit*) outside docs.yml paths, no run expected or seen; open self-care:docs-build-time-investigator issues: none. Stored rows recomputed (nearest-rank, n=20, immutable): queue median 3 p90 4 max 45 (45897897785 45 s and 45762538888 36 s, both behind a documentation-pages predecessor); queue = 3.9 pct of exec median 77 s; 15 pct gate 11.55 s and 60 s gate unmet even at zero queue. Avoidable push heads 0 of 16: 0a129cb (134 files, gh-aw upgrade) matches docs.yml paths only via docs/*.md (4) and */aw.yml (16), both build-consumed; no shared/** file in the commit. Schedule runs (n=4, exec median 75.5 s, queue 3-4 s) kept for synthetic-date freshness (scripts/simulate-dashboard-pages.mjs Date.now). Rejected and unchanged: cancel-in-progress (expected about 3.8 s per run, below gates); build-only concurrency split (median saving 0, deploy-ordering risk); shared/** path narrowing (no shared-only push in window, saving 0). No suggestion; next_category advanced to dependency installation and caching."
   }
  ],
  "docs_cache_model": {
@@ -1814,12 +1814,12 @@
   }
  },
  "scheduling_last_checked": {
-  "evaluated_at": "2026-11-30T13:37:24Z",
-  "worker_run_id": "46429496474",
-  "correlation_id": "46428417316-5154",
+  "evaluated_at": "2026-11-30T15:19:14Z",
+  "worker_run_id": "46448372002",
+  "correlation_id": "46447271097-5159",
   "source_sha": "96683619ebfe7b73b98c0fcf637d79493b8e38a2",
-  "window": "46417342589 (push, 0a129cb, 2026-11-30T12:18:23Z) .. 45762476442 (push, 098f44c, 2026-11-26T05:34:22Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled",
-  "verdict": "not actionable (unchanged): queue median 3 p90 4 max 45; queue+handoff median 8 p90 10 = 10.4 pct vs 15 pct gate 11.55 s and 60 s gate; 0 of 16 push heads avoidable (0a129cb build-consumed); 21f0e53 and 9668361 non-trigger, no run expected; schedule kept for synthetic-date freshness; cancel-in-progress rejected (about 3.8 s per run)"
+  "window": "46417342589 .. 45762476442; 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled",
+  "verdict": "not actionable (unchanged): queue median 3 p90 4 max 45 (3.9 pct of exec median); 0 of 16 push heads avoidable (0a129cb trigger matches only docs/*.md and */aw.yml, build-consumed); schedule kept for synthetic-date freshness; cancel-in-progress rejected (about 3.8 s per run)"
  },
  "checkout_issue_status": {
   "observed_at": "2026-11-27T18:55:00Z",
@@ -1892,14 +1892,14 @@
   "finding": "main exact key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 07:16:28Z; no save since creation, so every window run restored it; lock files last changed 7c8faf4 (2026-11-13)"
  },
  "window_current": {
-  "set_at": "2026-11-30T14:21:00Z",
+  "set_at": "2026-11-30T15:19:14Z",
   "window": "46417342589 (push, 0a129cb, 2026-11-30T12:18:23Z) .. 45762476442 (push, 098f44c, 2026-11-26T05:34:22Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled",
-  "note": "window unchanged since 2026-11-30T13:53:00Z; no docs.yml run newer than 46417342589",
+  "note": "window unchanged; no docs.yml run newer than 46417342589 at 15:19Z",
   "last_verified": {
-   "at": "2026-11-30T14:52:57Z",
-   "worker_run_id": "46443200300",
-   "correlation_id": "46442240505-5158",
-   "note": "live gh run list: 46417342589 newest completed; main 96683619 = source_sha; no run queued or in progress; window unchanged"
+   "at": "2026-11-30T15:19:14Z",
+   "worker_run_id": "46448372002",
+   "correlation_id": "46447271097-5159",
+   "note": "live gh run list (limit 40): same 20 IDs, nothing queued or in progress; main 96683619 = source_sha; no open worker issue"
   }
  },
  "scheduling_live_check": {
@@ -1923,5 +1923,18 @@
   "worker_run_id": "46429496474",
   "method": "gh api compare 0a129cb...96683619 (2 commits, 4 files); rg over astro.config.mjs, scripts, docs, package.json for specs/ references",
   "finding": "21f0e53 touches server/internal/admission/*; 9668361 touches specs/data-acquisition-audit*.md; neither matches docs.yml on.push.paths; docs build has no specs/ input"
- }
+ },
+ "commit_paths_0a129cb": {
+  "verified_at": "2026-11-30T15:19:14Z",
+  "method": "gh api commits/0a129cb (name route, explicit ?page=2 per_page=100; Link-follow via --paginate returned HTTP 403 numeric-repository-route denial)",
+  "files": 134,
+  "trigger_matches": {
+   "docs/*.md": 4,
+   "*/aw.yml": 16,
+   "shared/**": 0,
+   "docs.yml": 0
+  },
+  "verdict": "build-consumed; not avoidable"
+ },
+ "api_note": "For commit file lists with more than 100 files, do not rely on gh api --paginate (Link-follow can hit a 403 numeric-repository-route denial); request explicit name-based ?per_page=100&page=N pages."
 }
