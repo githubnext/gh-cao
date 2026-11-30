@@ -1,37 +1,7 @@
 {
   "source_sha": "30ccfb4005baefa435b8928854022a49eb1a2d9c",
-  "next_category": "scheduling, concurrency, and avoidable rebuilds",
+  "next_category": "dependency installation and caching",
   "evaluations": [
-    {
-      "evaluated_at": "2026-11-29T23:32:50Z",
-      "worker_run_id": "46323560344",
-      "correlation_id": "46323105159-5114",
-      "category": "scheduling, concurrency, and avoidable rebuilds",
-      "evidence_run_ids": [
-        "46311517795",
-        "46229060065",
-        "46112002022",
-        "46096092127",
-        "46087985290",
-        "46084274322",
-        "46083736881",
-        "46079202906",
-        "46063977690",
-        "46039371250",
-        "46035260702",
-        "46032342667",
-        "45945806016",
-        "45897897785",
-        "45897824716",
-        "45897525384",
-        "45762538888",
-        "45762476442",
-        "45762342616",
-        "45761522067"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 46311517795 (push, 30ccfb4, 2026-11-29T21:19:43Z) .. 45761522067 (schedule, 16a88ce, 2026-11-26T05:25:39Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled; source_sha 30ccfb4 unchanged. Stored queue_s median 3 p90 4 max 45; handoff median 5 p90 6; scheduling overhead ceiling 8 s = 10.7 pct of exec median 75 (15 pct gate 11.25 s and 60 s gate unmet even at full removal). Live check: no queued or in-progress docs.yml run; stale queued 37642403569 (created 2026-10-07, 0 jobs, outside window) unchanged. Head 30ccfb4 touched shards.js and shards-debug.test.js (dashboard/site/** trigger): build-consumed, so 0 of 16 push heads avoidable. Superseded-while-building 2 of 20, median change 0 s. No proposal. next_category advanced to dependency installation and caching."
-    },
     {
       "evaluated_at": "2026-11-29T23:52:39Z",
       "worker_run_id": "46325344024",
@@ -901,6 +871,36 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 46359803508 (schedule, 30ccfb4, 2026-11-30T05:28:21Z) .. 45762342616 (push, a9c67cb, 2026-11-26T05:33:09Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list at 2026-11-30T09:55:07Z: same 20 IDs, no docs.yml run newer than 46359803508, none queued or in progress; main 30ccfb4 = source_sha. Live Jobs API re-read of all 20 runs (step timestamps): all 20 stored transfer_model rows match exactly. Recomputed (nearest-rank p90, n=20): handoff median 5 p90 6; configure 0.5 median; upload median 2 p90 3; deploy setup median 1; Deploy Pages median 6.5 p90 7 (GitHub-managed); removable (handoff+configure+upload+deploy setup) median 9, p90 10, max 10 = 11.7 pct of exec median 77 s (p90 13.0 pct). 15 pct gate 11.55 s and 60 s gate unmet even if all removable time vanished (ceiling 9 s). Merging deploy into build would still keep upload (needed by deploy-pages) and save only about 6-7 s, and would move github-pages environment and id-token: write into a job running root npm ci; rejected. Per-trigger removable median: push 9, schedule 8.5. No suggestion; no open issue under self-care:docs-build-time-investigator. next_category advanced to scheduling, concurrency, and avoidable rebuilds."
+    },
+    {
+      "evaluated_at": "2026-11-30T10:21:00Z",
+      "worker_run_id": "46398715029",
+      "correlation_id": "46397679319-5144",
+      "category": "scheduling, concurrency, and avoidable rebuilds",
+      "evidence_run_ids": [
+        "46359803508",
+        "46311517795",
+        "46229060065",
+        "46112002022",
+        "46096092127",
+        "46087985290",
+        "46084274322",
+        "46083736881",
+        "46079202906",
+        "46063977690",
+        "46039371250",
+        "46035260702",
+        "46032342667",
+        "45945806016",
+        "45897897785",
+        "45897824716",
+        "45897525384",
+        "45762538888",
+        "45762476442",
+        "45762342616"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 46359803508 (schedule, 30ccfb4, 2026-11-30T05:28:21Z) .. 45762342616 (push, a9c67cb, 2026-11-26T05:33:09Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list at 10:20Z: same 20 IDs, nothing newer; 22-run boundary check puts 45761522067 outside the window; main 30ccfb4 = source_sha; no open issue under this worker label. Queue median 3 s, p90 4 s, max 45 s; only 45897897785 (45 s) and 45762538888 (36 s) exceed 10 s, both behind the documentation-pages concurrency group. Gate: 15 pct of exec median 77 s = 11.55 s, plus 60 s. Rejected: build-only cancel-in-progress (2 superseding events in window, expected 3.8 s per run, deploy-safety review open); skipping same-commit schedule runs (schedule refreshes synthetic dates; median unchanged); 0 avoidable push heads in window. No suggestion emitted."
     }
   ],
   "docs_cache_model": {
@@ -1813,9 +1813,9 @@
     }
   },
   "scheduling_last_checked": {
-    "evaluated_at": "2026-11-30T08:41:00Z",
-    "worker_run_id": "46383006640",
-    "correlation_id": "46382362560-5139",
+    "evaluated_at": "2026-11-30T10:21:00Z",
+    "worker_run_id": "46398715029",
+    "correlation_id": "46397679319-5144",
     "source_sha": "30ccfb4005baefa435b8928854022a49eb1a2d9c",
     "window": "46359803508 (schedule, 30ccfb4, 2026-11-30T05:28:21Z) .. 45762342616 (push, a9c67cb, 2026-11-26T05:33:09Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled",
     "verdict": "not actionable (unchanged): queue median 3 p90 4 max 45; queue+handoff median 8 p90 10 vs 15 pct gate 11.55 s and 60 s gate; 0 of 16 push heads avoidable; schedule runs kept for synthetic-date freshness; cancel-in-progress rejected (expected 3.8 s per run)"
@@ -1894,9 +1894,9 @@
     "window": "46359803508 (schedule, 30ccfb4, 2026-11-30T05:28:21Z) .. 45762342616 (push, a9c67cb, 2026-11-26T05:33:09Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled",
     "note": "run_timings window unchanged since 05:37Z; other category summaries keep their historical windows until their pass recomputes them from run_timings",
     "last_verified": {
-      "at": "2026-11-30T09:55:07Z",
-      "worker_run_id": "46394378103",
-      "note": "same 20 IDs; no docs.yml run newer than 46359803508; no open issue under self-care:docs-build-time-investigator"
+      "at": "2026-11-30T10:20:53Z",
+      "worker_run_id": "46398715029",
+      "note": "same 20 IDs; 22-run boundary check; no docs.yml run newer than 46359803508; no open issue under self-care:docs-build-time-investigator"
     }
   },
   "scheduling_live_check": {
