@@ -62,7 +62,8 @@ Example: the Repository maintenance (`#page-maintenance`) view filters `upgrade-
 - Keep specialized views declarative: they select sources and an element but do not directly query, create, replace, or mutate DOM nodes.
 - Reuse `dashboard/site/src/dom.js`, shared UI primitives, chart elements, badges, formatters, Octicons, and view chrome instead of duplicating markup or behavior.
 - Return one owned root element. Keep selectors and events scoped to that root, preserve semantic HTML and keyboard operation, and expose accessible names and state.
-- Add the element to `EMPTY_AWARE_ELEMENTS` only when it renders honest empty or unavailable states itself.
+- Classify source lifecycle in `ui-elements.js` when applicable: `ASYNC_SOURCE_ELEMENTS` identifies elements that load declared sources independently; `PAGE_BOUND_ELEMENTS` identifies elements that retain their DOM while subscribed page results update. These sets can overlap. The presenter uses `elementLoadsSourcesAsync`, `elementBindsPageSources`, and `elementPageSubscriptionSourceNames`; page-bound elements normally subscribe all declared sources, while factory header and floor subscribe only their first setup-state source.
+- Add an element to `EMPTY_AWARE_ELEMENTS` only when it handles empty rows itself, and to `UNAVAILABLE_AWARE_ELEMENTS` only when it handles unavailable sources itself. The presenter uses `elementHandlesEmptyRows` and `elementHandlesUnavailableSource` to decide whether to render its own source state instead.
 - Use lazy registration for substantial elements that are not needed on every page.
 
 ## Reactive state
@@ -75,6 +76,7 @@ Use `dashboard/site/src/reactive.js` for state-driven updates:
 - `render(root, update, { signal }?)` renders reactive output into an isolated shadow tree and morphs it into an owned root with the fewest mutations, preserving focus, scroll position, and control state without hand-written diffing. Prefer it over a raw `effect` plus `replaceChildren` whenever a component's entire visible output is a function of its reactive state, as in `dashboard/site/src/components/animated-number.js`, `factory-station.js`, and `factory-header.js`.
 - `onCleanup` removes listeners, observers, timers, and other resources created by an effect.
 - `batch` groups related writes so dependents observe one consistent final state.
+- `untracked` reads reactive state without registering it as a dependency of the running effect. Use it for incidental bookkeeping reads, not to hide dependencies needed for updates.
 - Pass an `AbortSignal` to effects whose lifetime follows a page, view, request, or asynchronous operation. Use `createFactoryScope()` from `dashboard/site/src/components/factory-elements.js` to obtain that signal and bind it to detachment of an owned root instead of writing a bespoke `MutationObserver`/`wasConnected` pair; every new element should stop its effects and requests once its root leaves the document.
 - Use stable keyed rendering from `dashboard/site/src/dom.js` for changing collections; do not rebuild an entire view when only state or list membership changed.
 - Do not put source derivation, querying, or business rules in effects. Perform those operations in Dashboard Language or the data worker and react only to their results.
@@ -91,6 +93,7 @@ Use `dashboard/site/src/reactive.js` for state-driven updates:
 ## Styles and Primer
 
 - Put dashboard component styles in the focused `dashboard/site/src/styles-*.js` modules composed by `styles-primer.js`; `styles.js` remains the shared minified stylesheet entry point. Preserve composition order and keep responsive and accessibility overrides last. Do not add inline styles or element-local style injection for ordinary views.
+- Preserve the built-site split in `styles-primer.js`: `eagerPrimerStyles` supplies startup styles, while `deferredFeatureStyles` supplies chart and feature styles and `deferredPrimerStyles` repeats responsive and accessibility overrides after them. The build derives deferred selector classes from `deferredFeatureStyles`; `deferred-styles.js` requests the stylesheet when matching content renders or during idle prefetch. Unbuilt pages inline the complete stylesheet.
 - Reuse existing classes and CSS custom properties before adding selectors or tokens.
 - Follow the established Primer visual language: system font stack, semantic canvas/foreground/border/accent/status tokens, Octicons, six-pixel control radii, restrained elevation, compact spacing, and visible focus rings.
 - Support light, dark, and explicit dashboard themes through existing semantic tokens. Do not hard-code a color where a token exists.
