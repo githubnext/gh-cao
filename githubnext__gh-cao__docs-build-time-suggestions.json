@@ -1,37 +1,7 @@
 {
   "source_sha": "30ccfb4005baefa435b8928854022a49eb1a2d9c",
-  "next_category": "artifact transfer and Pages packaging",
+  "next_category": "scheduling, concurrency, and avoidable rebuilds",
   "evaluations": [
-    {
-      "evaluated_at": "2026-11-30T01:20:55Z",
-      "worker_run_id": "46333932602",
-      "correlation_id": "46333445091-5118",
-      "category": "artifact transfer and Pages packaging",
-      "evidence_run_ids": [
-        "46311517795",
-        "46229060065",
-        "46112002022",
-        "46096092127",
-        "46087985290",
-        "46084274322",
-        "46083736881",
-        "46079202906",
-        "46063977690",
-        "46039371250",
-        "46035260702",
-        "46032342667",
-        "45945806016",
-        "45897897785",
-        "45897824716",
-        "45897525384",
-        "45762538888",
-        "45762476442",
-        "45762342616",
-        "45761522067"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 46311517795 (push, 30ccfb4, 2026-11-29T21:19:43Z) .. 45761522067 (schedule, 16a88ce, 2026-11-26T05:25:39Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled. Live docs.yml list unchanged (no run newer than 46311517795); main 30ccfb4 equals source_sha. Live Jobs spot-check of 46311517795 matched stored rows (build 59, install 10, build docs 15, upload 2, configure 0, deploy job 10, exec 74). Removable (handoff+configure+upload+deploy setup) median 9 s, p90 10, max 10 = 12.0 pct of exec median 75; 15 pct gate 11.25 s unmet even at full removal; 60 s gate unmet; Deploy Pages (median 6 s) is GitHub-managed. No open worker issues (REST). Next category: scheduling, concurrency, and avoidable rebuilds."
-    },
     {
       "evaluated_at": "2026-11-30T01:36:19Z",
       "worker_run_id": "46335451531",
@@ -901,6 +871,36 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 46359803508 (schedule, 30ccfb4, 2026-11-30T05:28:21Z) .. 45762342616 (push, a9c67cb, 2026-11-26T05:33:09Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled; live gh run list at 11:19Z: same 20 IDs, nothing newer; main 30ccfb4 = source_sha. Recomputed stored run_timings (n=20, nearest-rank): demo_s median 1, p90 2, max 3 = 1.3 pct of exec median 77 s; 15 pct gate 11.55 s and 60 s gate unmet even at full removal (ceiling 1 s). Live Jobs spot-check of 46359803508 matched stored row (demo 2 s, build 62 s, deploy job 11 s). Only dashboard generation is the Build synthetic enterprise demo step inside the build job (docs.yml has build and deploy only). Cross-run reuse still blocked by Date.now (scripts/simulate-dashboard-pages.mjs:67) and generatedAt (:76) under the synthetic freshness contract. No open worker issue. Next: artifact transfer and Pages packaging."
+    },
+    {
+      "evaluated_at": "2026-11-30T11:32:30Z",
+      "worker_run_id": "46409861014",
+      "correlation_id": "46409208388-5148",
+      "category": "artifact transfer and Pages packaging",
+      "evidence_run_ids": [
+        "46359803508",
+        "46311517795",
+        "46229060065",
+        "46112002022",
+        "46096092127",
+        "46087985290",
+        "46084274322",
+        "46083736881",
+        "46079202906",
+        "46063977690",
+        "46039371250",
+        "46035260702",
+        "46032342667",
+        "45945806016",
+        "45897897785",
+        "45897824716",
+        "45897525384",
+        "45762538888",
+        "45762476442",
+        "45762342616"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 46359803508 (schedule, 30ccfb4, 2026-11-30T05:28:21Z) .. 45762342616 (push, a9c67cb, 2026-11-26T05:33:09Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list at 11:32Z: same 20 IDs, nothing newer; main 30ccfb4 = source_sha. Recomputed transfer_model rows (handoff+configure+upload+deploy setup): removable median 9, p90 10, max 10 = 11.7 pct of exec median 77; 15 pct gate 11.55 s unmet even at full removal; 60 s gate unmet; Deploy Pages (median 6.5) GitHub-managed. No open worker issues (label filter, []). Next category: scheduling, concurrency, and avoidable rebuilds."
     }
   ],
   "docs_cache_model": {
@@ -1643,8 +1643,8 @@
       "ceiling_full_removal_s": 9,
       "decision": "not actionable (evaluated 2026-11-30T06:34:58Z worker 46366948773): removable median 9 s, p90 10, max 10; 15 pct gate 11.55 s unmet even at full removal; 60 s gate unmet; merge-deploy-into-build still not proposed (github-pages environment and id-token boundary)"
     },
-    "reverified_at": "2026-11-30T08:24:32Z",
-    "reverified_note": "worker 46380920547: live Jobs spot-check 46359803508 matched stored row; github-pages artifact 7508337 B; window unchanged; no new rows"
+    "reverified_at": "2026-11-30T11:32:30Z",
+    "reverified_note": "worker 46409861014: window unchanged per live gh run list; stored rows reconciled (removable = handoff+configure+upload+deploy setup); no new rows"
   },
   "commit_paths": {
     "verified_at": "2026-11-16T02:26:27Z",
@@ -1709,9 +1709,9 @@
     "live_entry": "node-cache-Linux-x64-npm-7808ecf86239c1f0dd62fe1dd5b43da3171aacadfae45b42e96254e33cb16e03"
   },
   "issue_search_note": {
-    "observed_at": "2026-11-30T10:36:46Z",
-    "worker_run_id": "46400886485",
-    "note": "gh issue list --label self-care:docs-build-time-investigator --state open returned [] at this check"
+    "observed_at": "2026-11-30T11:32:30Z",
+    "worker_run_id": "46409861014",
+    "note": "gh issue list --repo githubnext/gh-cao --state open --label self-care:docs-build-time-investigator returned [] at this check"
   },
   "stale_queued_run": {
     "observed_at": "2026-11-27T12:53:22Z",
@@ -1730,11 +1730,11 @@
     "status": "build job logs for 45562958524 (job 139030808661) return HTTP 403 DIFC (difc_forbidden) again; sub-step split remains unmeasured; not retried or bypassed"
   },
   "artifact_transfer_last_checked": {
-    "evaluated_at": "2026-11-30T09:55:07Z",
-    "worker_run_id": "46394378103",
-    "correlation_id": "46393343244-5143",
+    "evaluated_at": "2026-11-30T11:32:30Z",
+    "worker_run_id": "46409861014",
+    "correlation_id": "46409208388-5148",
     "source_sha": "30ccfb4005baefa435b8928854022a49eb1a2d9c",
-    "result": "not actionable (unchanged): removable median 9 s = 11.7 pct of exec median 77 s; 15 pct gate 11.55 s and 60 s gate unmet even at full removal; Deploy Pages GitHub-managed (median 6.5 s); all 20 transfer_model rows re-verified against live Jobs API"
+    "result": "not actionable (unchanged): removable median 9 s = 11.7 pct of exec median 77 s; 15 pct gate 11.55 s and 60 s gate unmet even at full removal; Deploy Pages GitHub-managed (median 6.5 s); window unchanged; transfer_model rows arithmetic re-verified from stored rows, no new Jobs reads"
   },
   "astro_same_commit_schedule_reuse": {
     "verified_at": "2026-11-26T02:22:57Z",
@@ -1895,10 +1895,10 @@
     "window": "46359803508 (schedule, 30ccfb4, 2026-11-30T05:28:21Z) .. 45762342616 (push, a9c67cb, 2026-11-26T05:33:09Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled",
     "note": "run_timings window unchanged since 05:37Z; other category summaries keep their historical windows until their pass recomputes them from run_timings",
     "last_verified": {
-      "at": "2026-11-30T11:19:57Z",
-      "worker_run_id": "46407720151",
-      "correlation_id": "46406802536-5147",
-      "note": "same 20 IDs; no docs.yml run newer than 46359803508; main 30ccfb4 = source_sha"
+      "at": "2026-11-30T11:32:30Z",
+      "worker_run_id": "46409861014",
+      "correlation_id": "46409208388-5148",
+      "note": "same 20 IDs as live gh run list at 11:32Z; main 30ccfb4 = source_sha"
     }
   },
   "scheduling_live_check": {
