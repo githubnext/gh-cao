@@ -1,37 +1,7 @@
 {
   "source_sha": "30ccfb4005baefa435b8928854022a49eb1a2d9c",
-  "next_category": "reusable dashboard generation",
+  "next_category": "artifact transfer and Pages packaging",
   "evaluations": [
-    {
-      "evaluated_at": "2026-11-29T22:52:22Z",
-      "worker_run_id": "46319849799",
-      "correlation_id": "46319388946-5112",
-      "category": "reusable dashboard generation",
-      "evidence_run_ids": [
-        "46311517795",
-        "46229060065",
-        "46112002022",
-        "46096092127",
-        "46087985290",
-        "46084274322",
-        "46083736881",
-        "46079202906",
-        "46063977690",
-        "46039371250",
-        "46035260702",
-        "46032342667",
-        "45945806016",
-        "45897897785",
-        "45897824716",
-        "45897525384",
-        "45762538888",
-        "45762476442",
-        "45762342616",
-        "45761522067"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 46311517795 (push, 30ccfb4, 2026-11-29T21:19:43Z) .. 45761522067 (schedule, 16a88ce, 2026-11-26T05:25:39Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list at 22:51Z: same 20 IDs; main 30ccfb4 = source_sha. Demo step (Build synthetic enterprise demo -> scripts/simulate-dashboard-pages.mjs -> dashboard/site/scripts/build.mjs) median 1 s, p90 2, max 3 = 1.3 pct of exec median 75 s; 15 pct gate 11.25 s and 60 s gate unmet even at full removal (ceiling 1-2 s). Live Jobs read of 46311517795: demo 2 s, build docs 15 s, checkout 25 s, install 10 s. Reuse blocked: generator stamps Date.now (simulate-dashboard-pages.mjs:67,:76) and the daily schedule exists to refresh synthetic dates (docs.yml:6). docs.yml has no dashboard job; the dashboard step is inside build. Next category: artifact transfer and Pages packaging."
-    },
     {
       "evaluated_at": "2026-11-29T23:18:41Z",
       "worker_run_id": "46322264814",
@@ -901,6 +871,36 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 46359803508 (schedule, 30ccfb4, 2026-11-30T05:28:21Z) .. 45762342616 (push, a9c67cb, 2026-11-26T05:33:09Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled; live gh run list at 09:23Z: same 20 IDs, nothing newer or queued; main 30ccfb4 = source_sha; no open issue under this worker label. Stored run_timings recomputed nearest-rank: build_docs_s median 12, p90 15, min 9, max 15; exec median 76, p90 95; step share 15.8 pct. 15 pct gate 11.4 s needs about 95 pct of the step removed; halving the step saves about 6 s (8 pct). Live Jobs read of 46359803508: Build documentation 14 s (05:29:05-05:29:19Z) matches stored row. Validators gate deploy and deploy consumes dist/, so relocating them cannot shorten the serial build-to-deploy path; Pages output reuse blocked by PUBLIC_PAGES_BUILD_COMMIT provenance. Next: reusable dashboard generation."
+    },
+    {
+      "evaluated_at": "2026-11-30T09:39:40Z",
+      "worker_run_id": "46392069276",
+      "correlation_id": "46391141614-5142",
+      "category": "reusable dashboard generation",
+      "evidence_run_ids": [
+        "46359803508",
+        "46311517795",
+        "46229060065",
+        "46112002022",
+        "46096092127",
+        "46087985290",
+        "46084274322",
+        "46083736881",
+        "46079202906",
+        "46063977690",
+        "46039371250",
+        "46035260702",
+        "46032342667",
+        "45945806016",
+        "45897897785",
+        "45897824716",
+        "45897525384",
+        "45762538888",
+        "45762476442",
+        "45762342616"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 46359803508 (schedule, 30ccfb4, 2026-11-30T05:28:21Z) .. 45762342616 (push, a9c67cb, 2026-11-26T05:33:09Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list at 2026-11-30T09:39:40Z: same 20 IDs, no docs.yml run newer than 46359803508; main 30ccfb4 = source_sha. Stored run_timings recomputed: demo_s median 1, p90 2, max 3 = 1.3 pct of exec median 77 s; 15 pct gate 11.55 s and 60 s gate unmet even at full removal (ceiling 2-3 s). Live Jobs spot-check 46359803508: Build synthetic enterprise demo 2 s (05:29:19-05:29:21). Reuse still blocked: generator stamps Date.now (scripts/simulate-dashboard-pages.mjs:67) and the daily schedule refreshes synthetic dates. Open issues with self-care:docs-build-time-investigator: none. Next category: artifact transfer and Pages packaging."
     }
   ],
   "docs_cache_model": {
@@ -1762,9 +1762,9 @@
     "verdict": "not actionable; re-open only if Pages reuse can be proven commit-correct or build_docs median exceeds about 13 s with repeated runs"
   },
   "dashboard_generation_last_checked": {
-    "evaluated_at": "2026-11-30T07:52:31Z",
-    "worker_run_id": "46376595053",
-    "correlation_id": "46376027505-5137",
+    "evaluated_at": "2026-11-30T09:39:40Z",
+    "worker_run_id": "46392069276",
+    "correlation_id": "46391141614-5142",
     "source_sha": "30ccfb4005baefa435b8928854022a49eb1a2d9c",
     "result": "not actionable (unchanged): demo_s median 1 s, p90 2, max 3 = 1.3 pct of exec median 77 s; 15 pct gate 11.55 s and 60 s gate unmet; reuse blocked by Date.now (scripts/simulate-dashboard-pages.mjs:67) and synthetic freshness contract"
   },
@@ -1894,9 +1894,9 @@
     "window": "46359803508 (schedule, 30ccfb4, 2026-11-30T05:28:21Z) .. 45762342616 (push, a9c67cb, 2026-11-26T05:33:09Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled",
     "note": "run_timings window unchanged since 05:37Z; other category summaries keep their historical windows until their pass recomputes them from run_timings",
     "last_verified": {
-      "at": "2026-11-30T09:24:51Z",
-      "worker_run_id": "46389643943",
-      "note": "same 20 IDs; nothing queued or in progress; no open issue under self-care:docs-build-time-investigator"
+      "at": "2026-11-30T09:39:40Z",
+      "worker_run_id": "46392069276",
+      "note": "same 20 IDs; no docs.yml run newer than 46359803508; no open issue under self-care:docs-build-time-investigator"
     }
   },
   "scheduling_live_check": {
