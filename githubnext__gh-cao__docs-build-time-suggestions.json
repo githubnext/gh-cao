@@ -1,37 +1,7 @@
 {
   "source_sha": "30ccfb4005baefa435b8928854022a49eb1a2d9c",
-  "next_category": "scheduling, concurrency, and avoidable rebuilds",
+  "next_category": "dependency installation and caching",
   "evaluations": [
-    {
-      "evaluated_at": "2026-11-29T20:19:05Z",
-      "worker_run_id": "46305447583",
-      "correlation_id": "46304950482-5104",
-      "category": "scheduling, concurrency, and avoidable rebuilds",
-      "evidence_run_ids": [
-        "46229060065",
-        "46112002022",
-        "46096092127",
-        "46087985290",
-        "46084274322",
-        "46083736881",
-        "46079202906",
-        "46063977690",
-        "46039371250",
-        "46035260702",
-        "46032342667",
-        "45945806016",
-        "45897897785",
-        "45897824716",
-        "45897525384",
-        "45762538888",
-        "45762476442",
-        "45762342616",
-        "45761522067",
-        "45625202695"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 46229060065 (schedule, 908af25, 2026-11-29T05:25:04Z) .. 45625202695 (push, 16a88ce, 2026-11-25T13:35:48Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled; live gh run list at 20:18Z shows no docs.yml run newer than 46229060065; main 0e04c1d equals source_sha. Recomputed from stored immutable run_timings (no refetch): queue_s median 3 p90 4 max 45 (45897897785; 45762538888 at 36 s, both waited behind a predecessor); deploy_job_s median 9; exec_s median 77 p90 97. Scheduling overhead ceiling median about 8 s (queue 3 + handoff 0 + deploy pickup 5), below the 11.5 s 15-percent gate and the 60 s gate even if fully removed. Avoidable push rebuilds 0 of 16: d7200f9 matches */aw.yml, which docs/lib/catalog.ts import.meta.glob reads at build time. Schedule runs kept for synthetic-date freshness (scripts/simulate-dashboard-pages.mjs now=Date.now()). documentation-pages cancel-in-progress false unchanged. next_category advanced to dependency installation and caching."
-    },
     {
       "evaluated_at": "2026-11-29T20:34:27Z",
       "worker_run_id": "46306907292",
@@ -901,6 +871,36 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 46359803508 (schedule, 30ccfb4, 2026-11-30T05:28:21Z) .. 45762342616 (push, a9c67cb, 2026-11-26T05:33:09Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled; live gh run list at 06:33Z: no newer or in-progress docs.yml run; main 30ccfb4 = source_sha. Live Jobs read of 46359803508: handoff 5, configure 0, upload 2, deploy setup 1, Deploy Pages 7, deploy job 11, build 62, exec 78 (matches stored run_timings). Recomputed (n=20, rolled window, 45761522067 dropped): removable (handoff+configure+upload+deploy setup) median 9, p90 10, max 10 = 11.7 pct of exec median 77; 15 pct gate 11.55 s unmet even at full removal (ceiling 9 s); 60 s gate unmet; Deploy Pages median 6.5 GitHub-managed; merge-deploy still rejected (github-pages environment and id-token boundary). Open label issues: none. No suggestion. next_category advanced to scheduling, concurrency, and avoidable rebuilds."
+    },
+    {
+      "evaluated_at": "2026-11-30T07:09:06Z",
+      "worker_run_id": "46371045972",
+      "correlation_id": "46370212633-5134",
+      "category": "scheduling, concurrency, and avoidable rebuilds",
+      "evidence_run_ids": [
+        "46359803508",
+        "46311517795",
+        "46229060065",
+        "46112002022",
+        "46096092127",
+        "46087985290",
+        "46084274322",
+        "46083736881",
+        "46079202906",
+        "46063977690",
+        "46039371250",
+        "46035260702",
+        "46032342667",
+        "45945806016",
+        "45897897785",
+        "45897824716",
+        "45897525384",
+        "45762538888",
+        "45762476442",
+        "45762342616"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 46359803508 (schedule, 30ccfb4, 2026-11-30T05:28:21Z) .. 45762342616 (push, a9c67cb, 2026-11-26T05:33:09Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled; live gh run list at 07:08Z: same 20 IDs, nothing newer, none queued or in progress; main 30ccfb4 = source_sha. Nearest-rank from stored run_timings: queue_s median 3 p90 4 max 45; handoff median 5 p90 6; queue+handoff median 8 = 10.5 pct of exec median 76 s; 15 pct gate 11.4 s and 60 s gate unmet even at full removal. Push head set unchanged (0 of 16 avoidable; 30ccfb4 build-consumed). Schedule runs (4 of 20; exec median 73 vs push 76) kept for synthetic-date freshness (Date.now in simulate-dashboard-pages.mjs). cancel-in-progress false kept; superseding evidence unchanged (2 of 20, median 0 s). No proposal. next_category advanced to dependency installation and caching."
     }
   ],
   "docs_cache_model": {
@@ -1813,13 +1813,13 @@
     }
   },
   "scheduling_last_checked": {
-    "evaluated_at": "2026-11-30T04:55:02Z",
-    "worker_run_id": "46355816075",
-    "correlation_id": "46355201666-5129",
+    "evaluated_at": "2026-11-30T07:09:06Z",
+    "worker_run_id": "46371045972",
+    "correlation_id": "46370212633-5134",
     "source_sha": "30ccfb4005baefa435b8928854022a49eb1a2d9c",
-    "window": "46311517795 (push, 30ccfb4) .. 45761522067 (schedule, 16a88ce); 16 push, 4 schedule, 20 success",
-    "verdict": "not actionable (unchanged): queue median 3 p90 4 max 45; handoff median 5 p90 6; 15 pct gate 11.25 s and 60 s gate unmet; 0 of 16 push heads avoidable (30ccfb4 checked via gh api); schedule runs kept for synthetic-date freshness",
-    "stale_queued": "37642403569 (2026-10-07, workflow_run, 0 jobs) still outside window; no effect observed"
+    "window": "46359803508 (schedule, 30ccfb4, 2026-11-30T05:28:21Z) .. 45762342616 (push, a9c67cb, 2026-11-26T05:33:09Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled",
+    "verdict": "not actionable (unchanged): queue median 3 p90 4 max 45; handoff median 5 p90 6; queue+handoff 8 s vs 15 pct gate 11.4 s and 60 s gate; 0 of 16 push heads avoidable; schedule runs kept for synthetic-date freshness",
+    "stale_queued": "37642403569 (2026-10-07, workflow_run, 0 jobs) outside window; not in the 30 most recent runs"
   },
   "checkout_issue_status": {
     "observed_at": "2026-11-27T18:55:00Z",
@@ -1899,12 +1899,12 @@
     "finding": "main exact key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 07:16:28Z; no save since creation, so every window run restored it; lock files last changed 7c8faf4 (2026-11-13)"
   },
   "window_current": {
-    "set_at": "2026-11-30T05:37:24Z",
+    "set_at": "2026-11-30T07:09:06Z",
     "window": "46359803508 (schedule, 30ccfb4, 2026-11-30T05:28:21Z) .. 45762342616 (push, a9c67cb, 2026-11-26T05:33:09Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled",
-    "note": "run_timings rolled to this window; other category summaries keep their historical windows until their pass recomputes them from run_timings",
+    "note": "run_timings window unchanged since 05:37Z; other category summaries keep their historical windows until their pass recomputes them from run_timings",
     "last_verified": {
-      "at": "2026-11-30T05:53:38Z",
-      "worker_run_id": "46362238266",
+      "at": "2026-11-30T07:09:06Z",
+      "worker_run_id": "46371045972",
       "note": "same 20 IDs; nothing newer or in progress in gh run list; main 30ccfb4 identical to source_sha"
     }
   },
