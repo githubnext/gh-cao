@@ -36,12 +36,19 @@ export function renderRouteBreadcrumbs(options) {
   const boundParameters = new URLSearchParams();
   /** @type {HTMLElement[]} */
   const nodes = [];
+  let truncated = false;
   for (const breadcrumb of options.breadcrumbs) {
     const page = options.pages.find(candidate => candidate.id === breadcrumb.page);
-    if (!page) throw new Error(`Unknown breadcrumb page: ${breadcrumb.page}`);
+    if (!page) {
+      debugDashboardHeader({ event: 'breadcrumbs-rejected', reason: 'unknown-page', declaredCount: options.breadcrumbs.length, resolvedCount: nodes.length });
+      throw new Error(`Unknown breadcrumb page: ${breadcrumb.page}`);
+    }
     const names = breadcrumb.parameters ?? [];
     const values = names.map(name => options.parameters.get(name)?.trim() ?? '');
-    if (values.some(value => !value)) break;
+    if (values.some(value => !value)) {
+      truncated = true;
+      break;
+    }
     for (const [index, name] of names.entries()) boundParameters.set(name, values[index]);
     const label = values.length > 0 ? values.join('/') : page.title;
     const formattedLabel = page.titleFormat === 'title-case' && values.length > 0 ? titleCase(label) : label;
@@ -56,7 +63,15 @@ export function renderRouteBreadcrumbs(options) {
       }, formattedLabel));
   }
   // An active-only chain would just repeat the page heading.
-  return nodes.some(node => node instanceof HTMLAnchorElement) ? nodes : [];
+  const linked = nodes.some(node => node instanceof HTMLAnchorElement);
+  debugDashboardHeader({
+    event: 'breadcrumbs-resolved',
+    status: linked ? 'shown' : 'hidden',
+    declaredCount: options.breadcrumbs.length,
+    resolvedCount: nodes.length,
+    truncated
+  });
+  return linked ? nodes : [];
 }
 
 /**

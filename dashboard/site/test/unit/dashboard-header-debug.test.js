@@ -98,4 +98,87 @@ describe('dashboard-header debug logging', () => {
       expect(JSON.stringify(call[1])).not.toContain(dashboardRepository);
     }
   });
+
+  const pages = [
+    { id: 'overview', title: 'Overview' },
+    { id: 'workflow', title: 'Workflow' }
+  ];
+
+  it('emits no breadcrumb diagnostics unless its category is selected', async () => {
+    const output = { debug: vi.fn() };
+    const { renderRouteBreadcrumbs } = await importDashboardHeaderWithDebug({ search: '?debug=other', output });
+
+    renderRouteBreadcrumbs({
+      breadcrumbs: [{ page: 'overview' }, { page: 'workflow', parameters: ['workflow'] }],
+      pages,
+      parameters: new URLSearchParams('workflow=secret-name'),
+      activePage: 'workflow'
+    });
+
+    expect(output.debug).not.toHaveBeenCalled();
+  });
+
+  it('logs resolved breadcrumb counts without route parameter values', async () => {
+    const output = { debug: vi.fn() };
+    const { renderRouteBreadcrumbs } = await importDashboardHeaderWithDebug({ search: '?debug=dashboard-header', output });
+
+    const nodes = renderRouteBreadcrumbs({
+      breadcrumbs: [{ page: 'overview' }, { page: 'workflow', parameters: ['workflow'] }],
+      pages,
+      parameters: new URLSearchParams('workflow=secret-name'),
+      activePage: 'workflow'
+    });
+
+    expect(nodes).toHaveLength(2);
+    expect(output.debug).toHaveBeenCalledTimes(1);
+    expect(output.debug).toHaveBeenCalledWith('[cao:dashboard-header]', {
+      event: 'breadcrumbs-resolved',
+      status: 'shown',
+      declaredCount: 2,
+      resolvedCount: 2,
+      truncated: false
+    });
+    expect(JSON.stringify(output.debug.mock.calls)).not.toContain('secret-name');
+  });
+
+  it('reports truncation when a bound route parameter is missing', async () => {
+    const output = { debug: vi.fn() };
+    const { renderRouteBreadcrumbs } = await importDashboardHeaderWithDebug({ search: '?debug=dashboard-header', output });
+
+    const nodes = renderRouteBreadcrumbs({
+      breadcrumbs: [{ page: 'overview' }, { page: 'workflow', parameters: ['workflow'] }],
+      pages,
+      parameters: new URLSearchParams(),
+      activePage: 'workflow'
+    });
+
+    expect(nodes).toHaveLength(1);
+    expect(output.debug).toHaveBeenCalledWith('[cao:dashboard-header]', {
+      event: 'breadcrumbs-resolved',
+      status: 'shown',
+      declaredCount: 2,
+      resolvedCount: 1,
+      truncated: true
+    });
+  });
+
+  it('logs rejected breadcrumbs without the page identifier and still throws', async () => {
+    const output = { debug: vi.fn() };
+    const { renderRouteBreadcrumbs } = await importDashboardHeaderWithDebug({ search: '?debug=dashboard-header', output });
+
+    expect(() => renderRouteBreadcrumbs({
+      breadcrumbs: [{ page: 'overview' }, { page: 'private-page' }],
+      pages,
+      parameters: new URLSearchParams(),
+      activePage: 'overview'
+    })).toThrow('Unknown breadcrumb page: private-page');
+
+    expect(output.debug).toHaveBeenCalledWith('[cao:dashboard-header]', {
+      event: 'breadcrumbs-rejected',
+      reason: 'unknown-page',
+      declaredCount: 2,
+      resolvedCount: 1
+    });
+    expect(JSON.stringify(output.debug.mock.calls)).not.toContain('private-page');
+  });
 });
