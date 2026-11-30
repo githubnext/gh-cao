@@ -1,37 +1,7 @@
 {
   "source_sha": "96683619ebfe7b73b98c0fcf637d79493b8e38a2",
-  "next_category": "Astro documentation generation",
+  "next_category": "reusable dashboard generation",
   "evaluations": [
-    {
-      "evaluated_at": "2026-11-30T05:37:24Z",
-      "worker_run_id": "46360332349",
-      "correlation_id": "46359762459-5131",
-      "category": "Astro documentation generation",
-      "evidence_run_ids": [
-        "46359803508",
-        "46311517795",
-        "46229060065",
-        "46112002022",
-        "46096092127",
-        "46087985290",
-        "46084274322",
-        "46083736881",
-        "46079202906",
-        "46063977690",
-        "46039371250",
-        "46035260702",
-        "46032342667",
-        "45945806016",
-        "45897897785",
-        "45897824716",
-        "45897525384",
-        "45762538888",
-        "45762476442",
-        "45762342616"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 46359803508 (schedule, 30ccfb4, 2026-11-30T05:28:21Z) .. 45762342616 (push, a9c67cb, 2026-11-26T05:33:09Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled. Live: main 30ccfb4 = source_sha; no docs.yml run queued or in progress; new run read via Jobs API (Build documentation 14 s, exec 78 s); 45761522067 dropped. Nearest-rank n=20: build_docs median 12, p90 15, min 9, max 15 (push 12 n=16; schedule 14 n=4); exec median 76, p90 95; build_docs 15.8 pct of exec median. 15 pct gate 11.4 s needs 95 pct of the step removed; deploy needs dist/ and validators gate the artifact; PUBLIC_PAGES_BUILD_COMMIT blocks cross-commit reuse; docs.yml has no Astro cache (N/A); 60 s gate unreachable; sub-step split unmeasured (job logs 403 DIFC, not retried). No suggestion; next_category advanced to reusable dashboard generation."
-    },
     {
       "evaluated_at": "2026-11-30T05:53:38Z",
       "worker_run_id": "46362238266",
@@ -901,6 +871,36 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window 46417342589 (push, 0a129cb, 2026-11-30T12:18:23Z) .. 45762476442 (push, 098f44c, 2026-11-26T05:34:22Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list at 2026-11-30T15:33:57Z: same 20 IDs, nothing newer or queued; main 96683619 = source_sha (unchanged); cache node-cache-Linux-x64-npm-7808ecf8 present (created 2026-11-13T20:57:12Z, no save since, lastAccessed 2026-11-30T15:28:30Z; exact-key hit inferred). Recomputed stored run_timings (nearest-rank, n=20): install_s median 9 p90 11 max 11 = 11.7 pct of exec median 77 s; 15 pct gate 11.55 s unmet even at full removal (ceiling 9 s); 60 s gate unmet. setup+install+post median 13 p90 18 (16.9 pct) not removable without dropping Node provisioning and npm cache restore. Checkout median 25.5 p90 37 max 52 = 33.1 pct of exec: not re-proposed; fingerprint docs-checkout-blobless-history-v1 duplicates CLOSED NOT_PLANNED #20815 (closedAt 2026-11-27T18:38:02Z); no material timing change; open self-care:docs-build-time-investigator issues: none (label search []). Next: Astro documentation generation."
+    },
+    {
+      "evaluated_at": "2026-11-30T15:51:55Z",
+      "worker_run_id": "46454484494",
+      "correlation_id": "46453648528-5161",
+      "category": "Astro documentation generation",
+      "evidence_run_ids": [
+        "46417342589",
+        "46359803508",
+        "46311517795",
+        "46229060065",
+        "46112002022",
+        "46096092127",
+        "46087985290",
+        "46084274322",
+        "46083736881",
+        "46079202906",
+        "46063977690",
+        "46039371250",
+        "46035260702",
+        "46032342667",
+        "45945806016",
+        "45897897785",
+        "45897824716",
+        "45897525384",
+        "45762538888",
+        "45762476442"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 46417342589 (push, 0a129cb, 2026-11-30T12:18:23Z) .. 45762476442 (push, 098f44c, 2026-11-26T05:34:22Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list at 2026-11-30T15:51:55Z: same 20 IDs, nothing newer, none queued or in progress; main 96683619 = source_sha; no open self-care:docs-build-time-investigator issue. Stored build_docs_s nearest-rank median 12, p90 15, min 9, max 15 (push 12 n=16; schedule 14 n=4); exec median 76, p90 95; step share 15.8 pct. Live Jobs spot-check of 46417342589: Build documentation 11 s (12:19:05-12:19:16Z) matches stored row. 15 pct gate 11.40 s needs about 89-95 pct of the step removed; validators and dist/ gate deploy, so they cannot leave the build path; Pages output reuse blocked by PUBLIC_PAGES_BUILD_COMMIT provenance; no Astro cache to restore; 60 s gate unreachable. No suggestion. next_category advanced to reusable dashboard generation."
     }
   ],
   "docs_cache_model": {
@@ -1860,24 +1860,24 @@
     "verdict": "Astro category cannot be actionable without removing dist/ production; re-open only if exec median or build step median changes materially"
   },
   "astro_step_last_checked": {
-    "evaluated_at": "2026-11-30T14:21:00Z",
-    "worker_run_id": "46437118106",
-    "correlation_id": "46436300556-5156",
+    "evaluated_at": "2026-11-30T15:51:55Z",
+    "worker_run_id": "46454484494",
+    "correlation_id": "46453648528-5161",
     "source_sha": "96683619ebfe7b73b98c0fcf637d79493b8e38a2",
     "window": "46417342589 (push, 0a129cb, 2026-11-30T12:18:23Z) .. 45762476442 (push, 098f44c, 2026-11-26T05:34:22Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled",
     "build_docs_s": {
-      "median": 13,
+      "median": 12,
       "median_nearest_rank": 12,
       "p90": 15,
       "min": 9,
       "max": 15,
       "n": 20
     },
-    "exec_s_median": 77,
-    "gate_15pct_s": 11.55,
+    "exec_s_median": 76,
+    "gate_15pct_s": 11.4,
     "required_step_removal_pct_for_15pct_gate": 89,
     "live_spot_checks": "46417342589 Build documentation 11 s (12:19:05Z-12:19:16Z) matches stored row",
-    "verdict": "not actionable (unchanged): Astro step is the 13-s median ceiling; 15 pct gate needs about 89 pct removed; deploy needs dist/ from this step; no Astro cache exists to restore"
+    "verdict": "not actionable (unchanged): Astro step is the 12-s median ceiling; 15 pct gate needs about 89 pct removed; deploy needs dist/ from this step; no Astro cache exists to restore"
   },
   "astro_step_composition": {
     "verified_at": "2026-11-28T18:20:30Z",
@@ -1894,11 +1894,11 @@
   "window_current": {
     "set_at": "2026-11-30T15:19:14Z",
     "window": "46417342589 (push, 0a129cb, 2026-11-30T12:18:23Z) .. 45762476442 (push, 098f44c, 2026-11-26T05:34:22Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled",
-    "note": "window unchanged; no docs.yml run newer than 46417342589 at 15:19Z",
+    "note": "window unchanged; no docs.yml run newer than 46417342589 at 2026-11-30T15:51:55Z",
     "last_verified": {
-      "at": "2026-11-30T15:33:57Z",
-      "worker_run_id": "46450950153",
-      "correlation_id": "46449957526-5160",
+      "at": "2026-11-30T15:51:55Z",
+      "worker_run_id": "46454484494",
+      "correlation_id": "46453648528-5161",
       "note": "live gh run list (limit 40): same 20 IDs, nothing queued or in progress; main 96683619 = source_sha; no open worker issue"
     }
   },
