@@ -19,29 +19,7 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	ghaw "github.com/github/gh-aw/pkg/cli"
-	"github.com/spf13/cobra"
 )
-
-func dashboardActionCommand() *cobra.Command {
-	cmd := &cobra.Command{Use: "__dashboard_aw", Hidden: true}
-	validateEngine := func(string) error { return nil }
-	cmd.AddCommand(ghaw.NewUpgradeCommand(validateEngine), ghaw.NewUpdateCommand(validateEngine))
-	disable := &cobra.Command{Use: "disable [workflow]", Args: cobra.MaximumNArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
-		repository, _ := cmd.Flags().GetString("repo")
-		return ghaw.DisableWorkflowsByNames(cmd.Context(), args, repository)
-	}}
-	disable.Flags().String("repo", "", "Exact target repository")
-	cmd.AddCommand(disable)
-	enable := &cobra.Command{Use: "enable [workflow]", Args: cobra.MaximumNArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
-		repository, _ := cmd.Flags().GetString("repo")
-		return ghaw.EnableWorkflowsByNames(cmd.Context(), args, repository)
-	}}
-	enable.Flags().String("repo", "", "Exact target repository")
-	cmd.AddCommand(enable)
-	return cmd
-}
 
 var dashboardWorkflowTarget = regexp.MustCompile(`^(?:\.github/workflows/)?[A-Za-z0-9][A-Za-z0-9_.-]*(?:\.md)?$`)
 var dashboardSourceTarget = regexp.MustCompile(`^https://github\.com/[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*$`)
@@ -315,12 +293,14 @@ func startDashboardActionAdapterWithExecutable(ctx context.Context, repositories
 		if err := send(dashboardActionEvent{Stream: "stdout", Data: "Executing queued command using the local GitHub CLI identity.\n"}); err != nil {
 			return
 		}
-		childArgs := append([]string{"__dashboard_aw"}, args...)
+		program := "gh"
+		childArgs := append([]string{"aw"}, args...)
 		if dashboardEnrollmentArgs(args) || dashboardSetupArgs(args) {
 			// Native CAO commands update only the dashboard's control checkout.
+			program = executable
 			childArgs = slices.Clone(args)
 		}
-		child := exec.CommandContext(executionCtx, executable, childArgs...)
+		child := exec.CommandContext(executionCtx, program, childArgs...)
 		if args[0] == "disable" || args[0] == "enable" {
 			directory, prepareErr := prepareDashboardDisableCheckout(executionCtx, cache, args)
 			if prepareErr != nil {

@@ -67,6 +67,8 @@ func TestWorkflowAddPublicationAndFirstRun(t *testing.T) {
 					return "", "", nil
 				case args[0] == "aw" && args[1] == "compile":
 					return "", "", nil
+				case args[0] == "aw" && args[1] == "parse":
+					return fakeWorkflowParse(t, args)
 				case args[0] == "aw" && args[1] == "run":
 					runs = append(runs, args)
 					return `[{"workflow":"daily-repo-status","lock_file":"daily-repo-status.lock.yml","status":"triggered"}]`,
@@ -174,6 +176,9 @@ func TestWorkflowAddCIDoesNotPromptOrPublish(t *testing.T) {
 	writeTestFile(t, policyPath, standalonePolicy)
 	prompt := &workflowAddPrompt{publish: true, run: true}
 	root, stdout, _ := testCommand(t, func(_ context.Context, args ...string) (string, string, error) {
+		if args[0] == "aw" && args[1] == "parse" {
+			return fakeWorkflowParse(t, args)
+		}
 		if args[0] != "aw" || (args[1] != "add" && args[1] != "compile") {
 			t.Fatalf("noninteractive add attempted publication or dispatch: %q", args)
 		}
@@ -274,6 +279,8 @@ func TestWorkflowFirstRunFailsClosed(t *testing.T) {
 		{"outside scope", "other/target", "outside explicit CAO scope"},
 		{"disabled", "acme/target", "disabled"},
 		{"unavailable", "acme/target", "not available"},
+		{"parse unavailable", "acme/target", "v1.4.2"},
+		{"parse missing import", "acme/target", "import not found"},
 		{"remote moved", "acme/target", "remote branch changed"},
 		{"moves after approval", "acme/target", "remote branch changed"},
 		{"unknown dispatch", "acme/target", "dispatch result is unknown"},
@@ -288,6 +295,7 @@ func TestWorkflowFirstRunFailsClosed(t *testing.T) {
 			if tt.name == "disabled" {
 				policy = strings.Replace(policy, `"daily-repo-status":{}`, `"daily-repo-status":{"enabled":false}`, 1)
 			}
+
 			reads := 0
 			cmd.SetContext(context.WithValue(cmd.Context(), setupGitKey{}, setupGitFunc(func(_ *cobra.Command, _ string, args ...string) (string, error) {
 				switch args[0] {
@@ -312,6 +320,12 @@ func TestWorkflowFirstRunFailsClosed(t *testing.T) {
 			})))
 			apiCalls, runs := 0, 0
 			gh := func(_ context.Context, args ...string) (string, string, error) {
+				if args[0] == "aw" && args[1] == "parse" {
+					if tt.name == "parse unavailable" || tt.name == "parse missing import" {
+						return "", map[string]string{"parse unavailable": "unknown command", "parse missing import": "import not found"}[tt.name], errors.New("exit 1")
+					}
+					return fakeWorkflowParse(t, args)
+				}
 				if args[0] == "api" {
 					apiCalls++
 					if strings.Contains(args[len(args)-1], "/actions/runs/") {
@@ -362,6 +376,102 @@ func TestWorkflowFirstRunFailsClosed(t *testing.T) {
 			}
 			if runs != wantRuns || apiCalls > maxAPICalls {
 				t.Fatalf("unsafe dispatch or retry: api=%d runs=%d", apiCalls, runs)
+			}
+		})
+	}
+}
+
+func TestWorkflowFirstRunParsesPublishedContent(t *testing.T) {
+	t.Chdir(t.TempDir())
+	writeTestFile(t, ".github/workflows/daily-repo-status.md", "---\non: {}\n---\n")
+	cmd := nativeSetupTestCommand()
+	cmd.SetContext(context.WithValue(cmd.Context(), setupGitKey{}, setupGitFunc(func(_ *cobra.Command, _ string, args ...string) (string, error) {
+		switch args[0] {
+		case "remote":
+			return "https://github.com/acme/control.git\n", nil
+		case "ls-remote":
+			return testCampaignSHA + "\trefs/heads/main\n", nil
+		case "show":
+			if args[1] != testCampaignSHA+":.github/workflows/daily-repo-status.md" {
+				t.Fatalf("unexpected git show: %q", args)
+			}
+			return workflowDispatchFixture, nil
+		default:
+			t.Fatalf("unexpected git: %q", args)
+			return "", nil
+		}
+	})))
+	parsed := false
+	gh := func(_ context.Context, args ...string) (string, string, error) {
+		if args[0] == "api" {
+			return `{"path":".github/workflows/daily-repo-status.lock.yml","state":"active"}`, "", nil
+		}
+		if len(args) != 5 || args[0] != "aw" || args[1] != "parse" || args[3] != "--base-dir" || args[4] != ".github/workflows" {
+			t.Fatalf("unexpected gh: %q", args)
+		}
+		content, err := os.ReadFile(args[2])
+		if err != nil || string(content) != workflowDispatchFixture {
+			t.Fatalf("not published content: %q %v", content, err)
+		}
+		parsed = true
+		return `{"on":{}}`, "", nil
+	}
+	result, err := offerWorkflowFirstRun(cmd, gh, &workflowAddPrompt{}, "daily-repo-status", map[string]any{
+		"repository": "acme/control", "commit": testCampaignSHA, "branch": "main",
+	})
+	if err != nil || !parsed || result["status"] != "unavailable" {
+		t.Fatalf("result=%v parsed=%v error=%v", result, parsed, err)
+	}
+}
+
+func TestWorkflowFirstRunRejectsAmbiguousFrontmatter(t *testing.T) {
+	for _, tt := range []struct {
+		name, source string
+		unavailable  bool
+	}{
+		{"duplicate trigger", strings.Replace(workflowDispatchFixture, "on:\n", "on: {}\non:\n", 1), false},
+		{"duplicate required", strings.Replace(workflowDispatchFixture, "required: true", "required: true\n        required: false", 1), false},
+		{"nonboolean required", strings.Replace(workflowDispatchFixture, "required: true", `required: "true"`, 1), false},
+		{"invalid input definition", strings.Replace(workflowDispatchFixture, "target_repo:\n        required: true\n        type: string", "target_repo: true", 1), false},
+		{"invalid inputs", "---\non: {workflow_dispatch: {inputs: [safe_output_mode]}}\n---\n", false},
+		{"invalid trigger", "---\non: [workflow_dispatch, 42]\n---\n", false},
+		{"missing delimiter", strings.TrimPrefix(workflowDispatchFixture, "---\n"), false},
+		{"shorthand trigger", "---\non: workflow_dispatch\n---\n", true},
+		{"shorthand trigger list", "---\non: [workflow_dispatch, push]\n---\n", true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			cmd := nativeSetupTestCommand()
+			cmd.SetContext(context.WithValue(cmd.Context(), setupGitKey{}, setupGitFunc(func(_ *cobra.Command, _ string, args ...string) (string, error) {
+				switch args[0] {
+				case "remote":
+					return "https://github.com/acme/control.git\n", nil
+				case "ls-remote":
+					return testCampaignSHA + "\trefs/heads/main\n", nil
+				case "show":
+					return tt.source, nil
+				default:
+					t.Fatalf("unexpected git: %q", args)
+					return "", nil
+				}
+			})))
+			gh := func(_ context.Context, args ...string) (string, string, error) {
+				if args[0] == "aw" && args[1] == "parse" {
+					return fakeWorkflowParse(t, args)
+				}
+				if args[0] != "api" {
+					t.Fatalf("unexpected dispatch: %q", args)
+				}
+				return `{"path":".github/workflows/daily-repo-status.lock.yml","state":"active"}`, "", nil
+			}
+			result, err := offerWorkflowFirstRun(cmd, gh, &workflowAddPrompt{run: true, target: "acme/target"}, "daily-repo-status", map[string]any{
+				"repository": "acme/control", "commit": testCampaignSHA, "branch": "main",
+			})
+			if tt.unavailable {
+				if err != nil || result["status"] != "unavailable" {
+					t.Fatalf("result=%v error=%v", result, err)
+				}
+			} else if err == nil {
+				t.Fatal("invalid frontmatter accepted")
 			}
 		})
 	}

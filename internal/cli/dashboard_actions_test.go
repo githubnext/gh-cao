@@ -23,6 +23,39 @@ func dashboardTestActionExecutable(t *testing.T) string {
 	if err := os.WriteFile(executable, []byte("#!/bin/sh\nprintf 'Native command executed without terminal input\\n'\nprintf '%s\\n' \"$@\"\n"), 0o700); err != nil {
 		t.Fatal(err)
 	}
+	gh := filepath.Join(".", "gh")
+	content, err := os.ReadFile(gh)
+	if err != nil {
+		t.Fatal(err)
+	}
+	replacement := `  "repo clone "*)
+    printf '%s\n' "$3" > "$CAO_TEST_CLONE_RECORD"
+    mkdir -p "$4"
+    ;;
+  "aw "*)
+    printf 'gh argument: %s\n' "$@"
+    printf 'working directory: %s\n' "$PWD"
+    printf 'host: %s\n' "$GH_HOST"
+    printf 'repo override: %s\n' "$GH_REPO"
+    printf 'workflow directory: %s\n' "$GH_AW_WORKFLOWS_DIR"
+    printf 'git prompt: %s\n' "$GIT_TERMINAL_PROMPT"
+    printf 'git identity: %s\n' "$GIT_AUTHOR_NAME"
+    if [ -n "$CAO_TEST_SECRET_OUTPUT" ]; then
+      printf 'secret: %s\n' "$GH_TOKEN"
+      printf 'error secret: %s\n' "$GH_TOKEN" >&2
+    fi
+    if [ -n "$CAO_TEST_WAIT" ]; then
+      printf 'ready\n'
+      exec sleep 30
+    fi
+    exit "${CAO_TEST_AW_EXIT:-0}"
+    ;;
+  *) exit 99 ;;
+`
+	if err := os.WriteFile(gh, []byte(strings.Replace(string(content), "  *) exit 99 ;;\n", replacement, 1)), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("CAO_TEST_CLONE_RECORD", filepath.Join(t.TempDir(), "clone-record"))
 	return executable
 }
 
@@ -198,10 +231,6 @@ func TestDashboardDisableEnvironmentConfinesAmbientRepository(t *testing.T) {
 			t.Fatalf("required authentication or confinement missing: %s", entry)
 		}
 	}
-	command, _, err := dashboardActionCommand().Find([]string{"disable"})
-	if err != nil || command.Name() != "disable" || command.Flags().Lookup("repo") == nil {
-		t.Fatal("native disable command is not registered")
-	}
 }
 
 func TestDashboardActionOutputRedactsSplitCredentials(t *testing.T) {
@@ -271,6 +300,218 @@ func TestDashboardActionAdapterRequiresScopeAndPrivateCapability(t *testing.T) {
 	_ = response.Body.Close()
 	if response.StatusCode != http.StatusNotFound {
 		t.Fatalf("ingestion trigger without a serve loop must be unavailable: %d", response.StatusCode)
+	}
+}
+
+func TestDashboardMaintenanceUsesGhAwAndScopedCheckout(t *testing.T) {
+	executable := dashboardTestActionExecutable(t)
+	t.Setenv("GH_REPO", "octo/other")
+	t.Setenv("GH_AW_WORKFLOWS_DIR", "other/workflows")
+	t.Setenv("GH_TOKEN", "private-test-value")
+	t.Setenv("GIT_AUTHOR_NAME", "Dashboard Tester")
+	t.Setenv("CAO_TEST_SECRET_OUTPUT", "1")
+	cache := t.TempDir()
+	filename, cleanup, err := startDashboardActionAdapterWithExecutable(t.Context(), []string{"octo/control"}, cache, executable, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer cleanup()
+	data, err := os.ReadFile(filename)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var config struct{ AdapterURL string }
+	if err := json.Unmarshal(data, &config); err != nil {
+		t.Fatal(err)
+	}
+	controlDir, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for index, args := range [][]string{
+		{"update", "review.md", "--repo", "octo/control", "--create-pull-request"},
+		{"upgrade", "--repo", "octo/control", "--create-pull-request", "--pre-releases"},
+		{"disable", "review", "--repo", "octo/control"},
+		{"enable", "--repo", "octo/control"},
+	} {
+		body, err := json.Marshal(args)
+		if err != nil {
+			t.Fatal(err)
+		}
+		request, err := http.NewRequestWithContext(t.Context(), http.MethodPost, config.AdapterURL+"/execute", bytes.NewReader(body))
+		if err != nil {
+			t.Fatal(err)
+		}
+		request.Header.Set("X-Command-ID", string(rune('1'+index)))
+		response, err := http.DefaultClient.Do(request)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var output strings.Builder
+		var complete bool
+		decoder := json.NewDecoder(response.Body)
+		for {
+			var event dashboardActionEvent
+			if err := decoder.Decode(&event); err != nil {
+				if err != io.EOF {
+					t.Fatal(err)
+				}
+				break
+			}
+			output.WriteString(event.Data)
+			if event.Complete {
+				complete = event.ExitCode != nil && *event.ExitCode == 0
+			}
+		}
+		_ = response.Body.Close()
+		got := output.String()
+		if response.StatusCode != http.StatusOK || !complete || strings.Contains(got, "private-test-value") ||
+			strings.Count(got, "[REDACTED]") != 2 || !strings.Contains(got, "gh argument: aw\n") ||
+			!strings.Contains(got, "host: github.com\n") || !strings.Contains(got, "git prompt: 0\n") {
+			t.Fatalf("%v: incorrect execution or redaction: %s", args, got)
+		}
+		for _, arg := range args {
+			if !strings.Contains(got, "gh argument: "+arg+"\n") {
+				t.Fatalf("%v: missing exact argument %q: %s", args, arg, got)
+			}
+		}
+		if args[0] == "disable" || args[0] == "enable" {
+			if !strings.Contains(got, "working directory: "+cache+"/.disable-checkout-") ||
+				!strings.Contains(got, "/repository\n") || !strings.Contains(got, "repo override: \n") ||
+				!strings.Contains(got, "workflow directory: \n") {
+				t.Fatalf("%v: checkout or environment not confined: %s", args, got)
+			}
+			cloned, err := os.ReadFile(os.Getenv("CAO_TEST_CLONE_RECORD"))
+			if err != nil || string(cloned) != "octo/control\n" {
+				t.Fatalf("wrong checkout: %q, %v", cloned, err)
+			}
+		} else if !strings.Contains(got, "working directory: "+controlDir+"\n") ||
+			!strings.Contains(got, "git identity: Dashboard Tester\n") {
+			t.Fatalf("%v: missing control checkout or git readiness: %s", args, got)
+		}
+	}
+}
+
+func TestDashboardMaintenanceStreamsAndCancels(t *testing.T) {
+	executable := dashboardTestActionExecutable(t)
+	t.Setenv("CAO_TEST_WAIT", "1")
+	filename, cleanup, err := startDashboardActionAdapterWithExecutable(t.Context(), []string{"octo/control"}, t.TempDir(), executable, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer cleanup()
+	data, err := os.ReadFile(filename)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var config struct{ AdapterURL string }
+	if err := json.Unmarshal(data, &config); err != nil {
+		t.Fatal(err)
+	}
+	client := &http.Client{Timeout: 10 * time.Second}
+	request, err := http.NewRequestWithContext(t.Context(), http.MethodPost, config.AdapterURL+"/execute",
+		strings.NewReader(`["disable","review","--repo","octo/control"]`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	request.Header.Set("X-Command-ID", "10")
+	response, err := client.Do(request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = response.Body.Close() }()
+	decoder := json.NewDecoder(response.Body)
+	for {
+		var event dashboardActionEvent
+		if err := decoder.Decode(&event); err != nil {
+			t.Fatal(err)
+		}
+		if event.Complete {
+			t.Fatal("command completed before its streamed output")
+		}
+		if event.Data == "ready\n" {
+			break
+		}
+	}
+	cancel, err := http.NewRequestWithContext(t.Context(), http.MethodPost, config.AdapterURL+"/cancel", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cancel.Header.Set("X-Command-ID", "10")
+	canceled, err := client.Do(cancel)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = canceled.Body.Close()
+	if canceled.StatusCode != http.StatusAccepted {
+		t.Fatalf("cancel returned %d", canceled.StatusCode)
+	}
+	for {
+		var event dashboardActionEvent
+		if err := decoder.Decode(&event); err != nil {
+			t.Fatal(err)
+		}
+		if event.Complete {
+			if event.ExitCode == nil || *event.ExitCode != 130 {
+				t.Fatalf("unexpected canceled exit: %+v", event)
+			}
+			break
+		}
+	}
+}
+
+func TestDashboardMaintenanceReportsFailureAndPreCancellation(t *testing.T) {
+	executable := dashboardTestActionExecutable(t)
+	t.Setenv("CAO_TEST_AW_EXIT", "42")
+	filename, cleanup, err := startDashboardActionAdapterWithExecutable(t.Context(), []string{"octo/control"}, t.TempDir(), executable, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer cleanup()
+	data, err := os.ReadFile(filename)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var config struct{ AdapterURL string }
+	if err := json.Unmarshal(data, &config); err != nil {
+		t.Fatal(err)
+	}
+	cancel, err := http.NewRequestWithContext(t.Context(), http.MethodPost, config.AdapterURL+"/cancel", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cancel.Header.Set("X-Command-ID", "12")
+	response, err := http.DefaultClient.Do(cancel)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = response.Body.Close()
+	if response.StatusCode != http.StatusAccepted {
+		t.Fatalf("cancel returned %d", response.StatusCode)
+	}
+	for _, test := range []struct {
+		id, code string
+		started  bool
+	}{
+		{"11", `"complete":true,"exitCode":42`, true},
+		{"12", `"complete":true,"exitCode":130`, false},
+	} {
+		request, err := http.NewRequestWithContext(t.Context(), http.MethodPost, config.AdapterURL+"/execute",
+			strings.NewReader(`["disable","review","--repo","octo/control"]`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		request.Header.Set("X-Command-ID", test.id)
+		response, err := http.DefaultClient.Do(request)
+		if err != nil {
+			t.Fatal(err)
+		}
+		body, err := io.ReadAll(response.Body)
+		_ = response.Body.Close()
+		if err != nil || response.StatusCode != http.StatusOK || !strings.Contains(string(body), test.code) ||
+			strings.Contains(string(body), "gh argument: aw") != test.started {
+			t.Fatalf("id %s: unexpected response %s: %v", test.id, body, err)
+		}
 	}
 }
 

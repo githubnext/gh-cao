@@ -6,12 +6,12 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"regexp"
 	"slices"
 	"strconv"
 	"strings"
 
-	"github.com/github/gh-aw/pkg/parser"
 	"github.com/spf13/cobra"
 )
 
@@ -168,18 +168,38 @@ func offerWorkflowFirstRun(cmd *cobra.Command, gh ghExecutor, prompt nativeSetup
 	if err != nil {
 		return nil, err
 	}
-	frontmatter, err := parser.ExtractFrontmatterFromContent(content)
+	frontmatter, err := workflowFrontmatter(cmd.Context(), gh, content, filepath.Join(".github", "workflows", name+".md"))
 	if err != nil {
 		return nil, err
 	}
-	triggers, _ := frontmatter.Frontmatter["on"].(map[string]any)
+	triggers, ok := frontmatter["on"].(map[string]any)
+	if frontmatter["on"] != nil && !ok {
+		switch value := frontmatter["on"].(type) {
+		case string:
+			// Shorthand events cannot declare the required review-mode input.
+		case []any:
+			for _, event := range value {
+				if _, ok := event.(string); !ok {
+					return nil, errors.New("workflow triggers must be event names; no first run requested")
+				}
+			}
+		default:
+			return nil, errors.New("workflow triggers must be a mapping or event names; no first run requested")
+		}
+	}
 	dispatch, manual := triggers["workflow_dispatch"]
 	if !manual {
 		err := nativeSetupNote(cmd, "No first run offered: the workflow does not declare workflow_dispatch.\n")
 		return map[string]any{"status": "unavailable"}, err
 	}
-	config, _ := dispatch.(map[string]any)
-	inputs, _ := config["inputs"].(map[string]any)
+	config, ok := dispatch.(map[string]any)
+	if dispatch != nil && !ok {
+		return nil, errors.New("workflow_dispatch must be a mapping; no first run requested")
+	}
+	inputs, ok := config["inputs"].(map[string]any)
+	if config["inputs"] != nil && !ok {
+		return nil, errors.New("workflow_dispatch inputs must be a mapping; no first run requested")
+	}
 	if _, explicitReview := inputs["safe_output_mode"]; !explicitReview {
 		err := nativeSetupNote(cmd, "No first run offered: this workflow has no explicit safe_output_mode input; review and run it manually.\n")
 		return map[string]any{"status": "unavailable"}, err
@@ -191,7 +211,15 @@ func offerWorkflowFirstRun(cmd *cobra.Command, gh ghExecutor, prompt nativeSetup
 	}
 	slices.Sort(keys)
 	for _, key := range keys {
-		definition, _ := inputs[key].(map[string]any)
+		definition, ok := inputs[key].(map[string]any)
+		if !ok {
+			return nil, fmt.Errorf("workflow input %s must be a mapping; no first run requested", key)
+		}
+		if required, exists := definition["required"]; exists {
+			if _, ok := required.(bool); !ok {
+				return nil, fmt.Errorf("workflow input %s required must be a boolean; no first run requested", key)
+			}
+		}
 		switch key {
 		case "safe_output_mode":
 			values[key] = "review"

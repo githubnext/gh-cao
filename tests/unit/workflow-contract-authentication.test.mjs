@@ -29,6 +29,27 @@ test("deterministic workflows pin third-party actions by commit SHA", () => {
   }
 });
 
+test("generated workflows pin gh-aw actions to the policy version's immutable revisions", () => {
+  const policy = JSON.parse(readFileSync(join(workflowsDirectory, "cao.json"), "utf8"));
+  const cache = JSON.parse(readFileSync(join(root, ".github", "aw", "actions-lock.json"), "utf8"));
+  const version = policy["gh-aw-version"];
+  const files = readdirSync(workflowsDirectory).filter((name) =>
+    name.endsWith(".lock.yml") || ["agentic-auto-upgrade.yml", "agentics-maintenance.yml", "agentic_commands.yml"].includes(name));
+  let count = 0;
+  for (const name of files) {
+    for (const match of workflow(name).matchAll(/^\s*uses:\s+github\/gh-aw-actions\/(setup(?:-cli)?)@([^\s#]+)\s*#\s*(\S+)/gm)) {
+      count++;
+      const [, action, sha, comment] = match;
+      assert.equal(comment, version, `${name}: action version`);
+      assert.match(sha, /^[0-9a-f]{40}$/, `${name}: mutable action`);
+      assert.equal(sha, cache.entries[`github/gh-aw-actions/${action}@${version}`]?.sha, `${name}: action pin`);
+    }
+    assert.doesNotMatch(workflow(name), /^\s*uses:\s+github\/gh-aw-actions\/(?:setup|setup-cli)@[^\s#]+(?![^\n]*#)/gm,
+      `${name}: gh-aw action is missing a version comment`);
+  }
+  assert.ok(count > 0, "expected generated gh-aw action references");
+});
+
 test("Copilot setup uses Node 24", () => {
   const source = readFileSync(join(root, ".github", "workflows", "copilot-setup-steps.yml"), "utf8");
 
