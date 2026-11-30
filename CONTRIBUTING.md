@@ -295,11 +295,9 @@ On Windows, build `gh-cao.exe` with
 | `.golangci.yml` | Root-module standard linters and gofmt/goimports formatting, separate from the server configuration. |
 | `.github/workflows/go-extension.yml` | Path-scoped extension formatting, golangci-lint (including tagged auth tests), vet, tests, build, smoke checks, and separate authenticated integration tests. |
 
-Reuse `github.com/github/gh-aw/pkg/logger` rather than implementing another
-logger. Enable its namespaces with `DEBUG=cao:*` and disable debug colors with
-`DEBUG_COLORS=0`. Log only non-sensitive metadata, never credentials, raw
-arguments, or subprocess payloads. Import small shared gh-aw utility packages
-as needed rather than its full CLI command implementation.
+Use the extension's namespace logger and enable its output with `DEBUG=cao:*`.
+Log only non-sensitive metadata, never credentials, raw arguments, or subprocess
+payloads. Invoke gh-aw through its CLI rather than importing its Go packages.
 
 Help for every operator command and version work offline without GitHub authentication.
 Guided onboarding runs as `gh cao setup`; independent authentication profiles

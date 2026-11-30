@@ -10,7 +10,6 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/github/gh-aw/pkg/parser"
 	"github.com/spf13/cobra"
 )
 
@@ -224,25 +223,35 @@ func verifyStandaloneWorkflow(workflowPath, name string) error {
 	if err != nil {
 		return err
 	}
-	frontmatter, err := parser.ExtractFrontmatterFromContent(string(content))
+	frontmatter, err := workflowFrontmatter(string(content))
 	if err != nil {
 		return err
 	}
-	gate, _ := frontmatter.Frontmatter["if"].(string)
-	gate = strings.TrimSpace(strings.TrimSuffix(strings.TrimPrefix(gate, "${{"), "}}"))
+	gate, _ := frontmatter["if"].(string)
+	gate = strings.TrimSpace(gate)
+	if strings.HasPrefix(gate, "${{") && strings.HasSuffix(gate, "}}") {
+		gate = strings.TrimSpace(strings.TrimSuffix(strings.TrimPrefix(gate, "${{"), "}}"))
+	}
 	if gate != "needs.pre_activation.outputs.cao_authorized == 'true'" {
 		return fmt.Errorf("%s must retain the CAO pre-activation gate", workflowPath)
 	}
-	imports, _ := frontmatter.Frontmatter["imports"].([]any)
+	imports, _ := frontmatter["imports"].([]any)
+	found := false
 	for _, value := range imports {
 		entry, _ := value.(map[string]any)
 		if entry["uses"] != "shared/control.md" {
 			continue
 		}
+		if found {
+			return fmt.Errorf("%s must not declare multiple shared/control.md imports", workflowPath)
+		}
+		found = true
 		inputs, _ := entry["with"].(map[string]any)
 		if inputs["role"] != "standalone" || inputs["workflow"] != name {
 			return fmt.Errorf("%s must declare role: standalone and workflow: %s in its shared/control.md import", workflowPath, name)
 		}
+	}
+	if found {
 		lock := strings.TrimSuffix(workflowPath, ".md") + ".lock.yml"
 		info, err := os.Stat(lock)
 		if err != nil {

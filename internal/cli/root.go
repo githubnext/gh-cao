@@ -4,13 +4,13 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/github/gh-aw/pkg/logger"
 	"github.com/spf13/cobra"
 
 	"github.com/githubnext/gh-cao/internal/ghcli"
+	"github.com/githubnext/gh-cao/internal/logging"
 )
 
-var log = logger.New("cao:cli")
+var log = logging.New("cao:cli")
 
 func NewRootCommand(version string) *cobra.Command {
 	return newRootCommand(version, ghcli.Version)
@@ -68,6 +68,5 @@ Help, version, and catalog discovery work offline.`,
 	root.AddCommand(deployCommand())
 	root.AddCommand(evidenceCommand(defaultEvidenceDeps(version)))
 	root.AddCommand(dashboardCommand(version, boundedDashboardGH, installedDashboardLogs))
-	root.AddCommand(dashboardActionCommand())
 	return root
 }

@@ -1043,7 +1043,7 @@ the container and cache persist across dashboard sessions.
 The acquisition profile runs
 for investigations lasting at most 48 hours per invocation, retaining up to seven
 days of evidence. It resolves the current repository
-or up to 20 exact `--repo` selections, calls the embedded pinned gh-aw log collector
+or up to 20 exact `--repo` selections, calls the installed gh-aw log collector
 with all available artifact sets, audit evidence and its normal artifact/JSONL
 cache semantics, and combines that evidence with fresh
 bounded GitHub workflow/run reads. It publishes verified canonical JSONL in the
@@ -1136,7 +1136,7 @@ The existing operational PostgreSQL command queue owns IDs, idempotency, output,
 cancel/retry and fail-closed recovery, separately from canonical evidence.
 The ordinary bearer-authenticated server owns that queue, requires same-origin
 mutation requests, and proxies validated execution plans to
-the native CLI; only the CLI holds credentials and invokes the embedded gh-aw
+the native CLI; only the CLI holds credentials and invokes the installed gh-aw
 maintenance commands. Subprocess completion must be confirmed before settlement.
 Execution does not require an interactive terminal. Cancellation remains scoped
 to the owned process tree; unsupported platforms fail closed. Ordinary local
@@ -1667,8 +1667,8 @@ and removal remain authenticated and never hydrate notification payloads.
 The extension's root `go.mod` is separate from `server/go.mod`.
 `cmd/gh-cao/` owns process lifecycle and depends on `internal/cli/`, which
 depends on `internal/ghcli/` and the declarative assets embedded by
-`dashboard/catalog.go`. Shared logging comes from
-`github.com/github/gh-aw/pkg/logger`; GitHub CLI execution uses
+`dashboard/catalog.go`. Namespace-based logging uses the standard Go logger;
+GitHub CLI execution uses
 `github.com/cli/go-gh/v2`, the same helper used by gh-aw. The Go command layer
 owns all extension implementation, argument validation and help. Campaign installation, policy
 initialization, campaign mode changes, and workflow enablement run natively in Go.

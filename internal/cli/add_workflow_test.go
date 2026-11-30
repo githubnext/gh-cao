@@ -172,6 +172,9 @@ func TestAddStandaloneFailurePreservesPolicy(t *testing.T) {
 		{"campaign", strings.Replace(standaloneFixture, "standalone", "worker", 1), "role: standalone"},
 		{"identity", strings.Replace(standaloneFixture, "workflow: daily-repo-status", "workflow: other", 1), "workflow: daily-repo-status"},
 		{"invalid YAML", "---\nimports: [\n---\n", "failed to parse frontmatter"},
+		{"duplicate gate", strings.Replace(standaloneFixture, "imports:", "if: true\nimports:", 1), "duplicate mapping key"},
+		{"missing closing delimiter", strings.TrimSuffix(standaloneFixture, "---\nReport.\n"), "missing closing delimiter"},
+		{"duplicate control import", strings.Replace(standaloneFixture, "---\nReport.", "  - uses: shared/control.md\n    with: {role: worker, workflow: other}\n---\nReport.", 1), "multiple shared/control.md imports"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Chdir(t.TempDir())

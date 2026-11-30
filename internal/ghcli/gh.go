@@ -10,10 +10,10 @@ import (
 	"time"
 
 	gh "github.com/cli/go-gh/v2"
-	"github.com/github/gh-aw/pkg/logger"
+	"github.com/githubnext/gh-cao/internal/logging"
 )
 
-var log = logger.New("cao:gh")
+var log = logging.New("cao:gh")
 
 type directoryKey struct{}
 
