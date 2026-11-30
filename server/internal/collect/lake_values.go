@@ -23,35 +23,52 @@ func (l Lake) filterOperationalValues(keep func(string) bool) error {
 	// independent evidence. Drop an affected file as a unit and let compaction
 	// regenerate it from the preserved raw sources, rather than editing hashes,
 	// metadata, or unrelated records in a published snapshot.
+	discarded := 0
 	for _, directory := range []string{
 		l.RunsDirectory(), l.RecordsDirectory(),
 		filepath.Join(l.RunsDirectory(), ".payloads"),
 		filepath.Join(l.RecordsDirectory(), ".payloads"),
 	} {
-		entries, err := os.ReadDir(directory)
-		if errors.Is(err, os.ErrNotExist) {
-			continue
-		}
+		removed, err := discardWithdrawnValueFiles(directory, keep)
+		discarded += removed
 		if err != nil {
 			return err
 		}
-		for _, entry := range entries {
-			if !entry.Type().IsRegular() || !strings.HasSuffix(entry.Name(), ".jsonl") {
-				continue
-			}
-			path := filepath.Join(directory, entry.Name())
-			discard, err := containsWithdrawnValue(path, keep)
-			if err != nil {
-				return err
-			}
-			if discard {
-				if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
-					return fmt.Errorf("remove derived operational values: %w", err)
-				}
-			}
-		}
 	}
+	lakeLog.Printf("filtered operational values: derived_files_discarded=%d", discarded)
 	return nil
+}
+
+// discardWithdrawnValueFiles removes each normalized JSONL file in directory
+// that holds a withdrawn operational value and returns how many it removed. A
+// missing directory is empty.
+func discardWithdrawnValueFiles(directory string, keep func(string) bool) (int, error) {
+	entries, err := os.ReadDir(directory)
+	if errors.Is(err, os.ErrNotExist) {
+		return 0, nil
+	}
+	if err != nil {
+		return 0, err
+	}
+	removed := 0
+	for _, entry := range entries {
+		if !entry.Type().IsRegular() || !strings.HasSuffix(entry.Name(), ".jsonl") {
+			continue
+		}
+		path := filepath.Join(directory, entry.Name())
+		discard, err := containsWithdrawnValue(path, keep)
+		if err != nil {
+			return removed, err
+		}
+		if !discard {
+			continue
+		}
+		if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return removed, fmt.Errorf("remove derived operational values: %w", err)
+		}
+		removed++
+	}
+	return removed, nil
 }
 
 func containsWithdrawnValue(path string, keep func(string) bool) (bool, error) {
