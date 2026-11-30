@@ -1,37 +1,7 @@
 {
   "source_sha": "96683619ebfe7b73b98c0fcf637d79493b8e38a2",
-  "next_category": "Astro documentation generation",
+  "next_category": "reusable dashboard generation",
   "evaluations": [
-    {
-      "evaluated_at": "2026-11-30T10:54:00Z",
-      "worker_run_id": "46403628061",
-      "correlation_id": "46402724372-5146",
-      "category": "Astro documentation generation",
-      "evidence_run_ids": [
-        "46311517795",
-        "46229060065",
-        "46112002022",
-        "46096092127",
-        "46087985290",
-        "46084274322",
-        "46083736881",
-        "46079202906",
-        "46063977690",
-        "46039371250",
-        "46035260702",
-        "46032342667",
-        "45945806016",
-        "45897897785",
-        "45897824716",
-        "45897525384",
-        "45762538888",
-        "45762476442",
-        "45762342616",
-        "46359803508"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 46359803508 (schedule, 30ccfb4, 2026-11-30T05:28:21Z) .. 45762342616 (push, a9c67cb, 2026-11-26T05:33:09Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list at 10:52Z: same 20 IDs, nothing newer; main 30ccfb4 = source_sha. Recomputed stored run_timings (nearest-rank, n=20): build_docs_s median 12, p90 15, min 9, max 15; exec median 76, p90 95; build_docs share 15.8 pct; 15 pct gate 11.4 s needs about 95 pct of the step removed; 60 s gate unmet. Live Jobs spot-check of 46096092127: Build documentation 15 s (02:03:42-02:03:57Z) matches stored row. docs.yml has no Astro output cache (only setup-node npm cache). Output reuse still blocked by PUBLIC_PAGES_BUILD_COMMIT provenance; deploy needs dist/ from this step; sub-step split unmeasured (job logs 403 DIFC, not retried). No open worker issue. Next: reusable dashboard generation."
-    },
     {
       "evaluated_at": "2026-11-30T11:19:57Z",
       "worker_run_id": "46407720151",
@@ -900,6 +870,36 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window 46417342589 (push, 0a129cb, 2026-11-30T12:18:23Z) .. 45762476442 (push, 098f44c, 2026-11-26T05:34:22Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled. Live at 20:35Z: gh run list same 20 IDs, nothing newer or queued; main 9668361 = source_sha (2 commits since 0a129cb touch server/internal/admission and specs/, not docs.yml triggers); docs.yml last changed 063cbe9 (2026-11-12); root and dashboard/site package-lock.json last changed 7c8faf4 (2026-11-13). Main cache node-cache-Linux-x64-npm-7808ecf8 created 2026-11-13, no re-save, lastAccessed 20:28Z (restore inferred each run). Recomputed stored rows (n=20, nearest-rank): install median 9 p90 11 max 11 = 11.7 pct of exec median 77 s; 15 pct gate 11.55 s and 60 s gate unmet even at full removal (ceiling 9 s). setup+install+post median 13 p90 18 (not removable: Node provisioning and npm cache restore still required; node_modules caching would still pay restore time near npm ci 9 s). Open worker issues: none (label search []). No suggestion; next_category advanced to Astro documentation generation."
+    },
+    {
+      "evaluated_at": "2026-11-30T20:53:36Z",
+      "worker_run_id": "46510087501",
+      "correlation_id": "46509206909-5176",
+      "category": "Astro documentation generation",
+      "evidence_run_ids": [
+        "46417342589",
+        "46359803508",
+        "46311517795",
+        "46229060065",
+        "46112002022",
+        "46096092127",
+        "46087985290",
+        "46084274322",
+        "46083736881",
+        "46079202906",
+        "46063977690",
+        "46039371250",
+        "46035260702",
+        "46032342667",
+        "45945806016",
+        "45897897785",
+        "45897824716",
+        "45897525384",
+        "45762538888",
+        "45762476442"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 46417342589 (push, 0a129cb, 2026-11-30T12:18:23Z) .. 45762476442 (push, 098f44c, 2026-11-26T05:34:22Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list at 2026-11-30T20:53:36Z: same 20 IDs, nothing newer or queued; main 96683619 = source_sha; docs.yml last changed 063cbe9 (2026-11-12). Recomputed stored build_docs_s (immutable rows, n=20): median 13 (average of middle pair; nearest-rank 12), p90 15, min 9, max 15; exec median 77. 15 pct gate 11.55 s needs about 89 pct of Build documentation removed; full removal is blocked because deploy consumes dist/ from the same step and PUBLIC_PAGES_BUILD_COMMIT blocks cross-commit reuse. Live Jobs spot-check of 46063977690: Build documentation 10 s (20:30:13Z-20:30:23Z) matches stored row. e895f23 (window run 46096092127) changed package.json +2/-2; astro still 7.4.2 and package-lock.json unchanged since 7c8faf4, so no Astro toolchain change. No Astro output cache in docs.yml; no open self-care:docs-build-time-investigator issue. No suggestion; next_category advanced to reusable dashboard generation."
     }
   ],
   "docs_cache_model": {
@@ -1858,18 +1858,19 @@
     "verdict": "Astro category cannot be actionable without removing dist/ production; re-open only if exec median or build step median changes materially"
   },
   "astro_step_last_checked": {
-    "evaluated_at": "2026-11-30T19:18:48Z",
-    "worker_run_id": "46493097834",
-    "correlation_id": "46491940182-5171",
+    "evaluated_at": "2026-11-30T20:53:36Z",
+    "worker_run_id": "46510087501",
+    "correlation_id": "46509206909-5176",
     "source_sha": "96683619ebfe7b73b98c0fcf637d79493b8e38a2",
     "window": "46417342589 (push, 0a129cb) .. 45762476442 (push, 098f44c); 16 push, 4 schedule, 20 success",
     "build_docs_s": {
-      "median": 12,
+      "median": 13,
+      "nearest_rank_median": 12,
       "p90": 15,
       "n": 20
     },
-    "exec_s_median": 76,
-    "gate_15pct_s": 11.4,
+    "exec_s_median": 77,
+    "gate_15pct_s": 11.55,
     "verdict": "not actionable (unchanged)"
   },
   "astro_step_composition": {
@@ -1885,9 +1886,9 @@
     "finding": "main exact key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 07:16:28Z; no save since creation, so every window run restored it; lock files last changed 7c8faf4 (2026-11-13)"
   },
   "window_current": {
-    "set_at": "2026-11-30T20:35:11Z",
+    "set_at": "2026-11-30T20:53:36Z",
     "window": "46417342589 (push, 0a129cb, 2026-11-30T12:18:23Z) .. 45762476442 (push, 098f44c, 2026-11-26T05:34:22Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled",
-    "note": "window unchanged; no docs.yml run newer than 46417342589 at 2026-11-30T20:35Z"
+    "note": "window unchanged; no docs.yml run newer than 46417342589 at 2026-11-30T20:53:36Z"
   },
   "scheduling_live_check": {
     "observed_at": "2026-11-29T17:18:00Z",
