@@ -1,37 +1,7 @@
 {
   "source_sha": "96683619ebfe7b73b98c0fcf637d79493b8e38a2",
-  "next_category": "scheduling, concurrency, and avoidable rebuilds",
+  "next_category": "dependency installation and caching",
   "evaluations": [
-    {
-      "evaluated_at": "2026-11-30T08:41:00Z",
-      "worker_run_id": "46383006640",
-      "correlation_id": "46382362560-5139",
-      "category": "scheduling, concurrency, and avoidable rebuilds",
-      "evidence_run_ids": [
-        "46311517795",
-        "46229060065",
-        "46112002022",
-        "46096092127",
-        "46087985290",
-        "46084274322",
-        "46083736881",
-        "46079202906",
-        "46063977690",
-        "46039371250",
-        "46035260702",
-        "46032342667",
-        "45945806016",
-        "45897897785",
-        "45897824716",
-        "45897525384",
-        "45762538888",
-        "45762476442",
-        "45762342616",
-        "46359803508"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 46359803508 (schedule, 30ccfb4, 2026-11-30T05:28:21Z) .. 45762342616 (push, a9c67cb, 2026-11-26T05:33:09Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list 08:39Z: same 20 IDs; no in-progress docs.yml run; only queued run 37642403569 (2026-10-07, outside window); main 30ccfb4 = source_sha; no open self-care:docs-build-time-investigator issue. Recomputed from stored run_timings and transfer_model: queue_s median 3, p90 4, max 45; only 45897897785 (45 s) and 45762538888 (36 s) waited behind an in-flight predecessor. queue+handoff median 8 p90 10 = 10.4 pct of exec median 77 s (15 pct gate 11.55 s and 60 s gate unmet). cancel-in-progress false kept; superseding_builds verdict stands (2 events, 33-42 s compute each, 3.8 s expected per run). Avoidable push rebuilds 0 of 16 (path_filter_verified). Schedule runs 4 of 20, exec median 75.5 vs push 77: kept for synthetic-date refresh (scripts/simulate-dashboard-pages.mjs Date.now; docs.yml cron). No suggestion. next_category advanced to dependency installation and caching."
-    },
     {
       "evaluated_at": "2026-11-30T08:56:06Z",
       "worker_run_id": "46385344820",
@@ -900,6 +870,36 @@
         "45762476442"
       ],
       "outcome": "not actionable (unchanged): same 20 IDs (16 push, 4 schedule; 20 success, 0 failed, 0 cancelled); source_sha 96683619 unchanged; completed-run transfer_model reused; removable median 9 s p90 10 = 11.7 pct of exec median 77 s; 15 pct gate 11.55 s unmet even at full removal; 60 s gate unmet; deploy-into-build not proposed (github-pages environment and id-token boundary)"
+    },
+    {
+      "evaluated_at": "2026-11-30T18:41:00Z",
+      "worker_run_id": "46486078733",
+      "correlation_id": "46484839196-5169",
+      "category": "scheduling, concurrency, and avoidable rebuilds",
+      "evidence_run_ids": [
+        "46417342589",
+        "46359803508",
+        "46311517795",
+        "46229060065",
+        "46112002022",
+        "46096092127",
+        "46087985290",
+        "46084274322",
+        "46083736881",
+        "46079202906",
+        "46063977690",
+        "46039371250",
+        "46035260702",
+        "46032342667",
+        "45945806016",
+        "45897897785",
+        "45897824716",
+        "45897525384",
+        "45762538888",
+        "45762476442"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 46417342589 (push, 0a129cb, 2026-11-30T12:18:23Z) .. 45762476442 (push, 098f44c, 2026-11-26T05:34:22Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list 18:39Z: same 20 IDs, nothing newer, none queued or in progress; main 96683619 = source_sha; no open self-care:docs-build-time-investigator issue. Recomputed from stored run_timings: queue_s median 3, p90 4, max 45 (3.9 pct of exec median 77 s); only 45897897785 (45 s) and 45762538888 (36 s) waited behind the documentation-pages group. Even full queue removal (3 s median) misses the 11.55 s (15 pct) and 60 s gates. Avoidable push heads 0 of 16. Superseded builds: 2 events (45762476442 by 45762538888; 45897824716 by 45897897785), cancel-in-progress saving 3.8 s per run: rejected. Schedule kept for synthetic-date refresh. next_category advanced to dependency installation and caching."
     }
   ],
   "docs_cache_model": {
@@ -1813,12 +1813,12 @@
     }
   },
   "scheduling_last_checked": {
-    "evaluated_at": "2026-11-30T16:53:00Z",
-    "worker_run_id": "46466275316",
-    "correlation_id": "46465218102-5164",
+    "evaluated_at": "2026-11-30T18:41:00Z",
+    "worker_run_id": "46486078733",
+    "correlation_id": "46484839196-5169",
     "source_sha": "96683619ebfe7b73b98c0fcf637d79493b8e38a2",
-    "window": "46417342589 .. 45762476442; 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled",
-    "verdict": "not actionable (unchanged): queue median 3 p90 4 max 45 (3.9 pct of exec median 76 s); 0 of 16 push heads avoidable; schedule kept for synthetic-date freshness; cancel-in-progress rejected (about 3.8 s per run)"
+    "window": "46417342589 (push, 0a129cb, 2026-11-30T12:18:23Z) .. 45762476442 (push, 098f44c, 2026-11-26T05:34:22Z)",
+    "verdict": "not actionable (unchanged): queue median 3 p90 4 max 45 (3.9 pct of exec median 77 s); 0 of 16 push heads avoidable; schedule kept for synthetic-date freshness; cancel-in-progress rejected (about 3.8 s per run)"
   },
   "checkout_issue_status": {
     "observed_at": "2026-11-27T18:55:00Z",
@@ -1895,10 +1895,10 @@
     "window": "46417342589 (push, 0a129cb, 2026-11-30T12:18:23Z) .. 45762476442 (push, 098f44c, 2026-11-26T05:34:22Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled",
     "note": "window unchanged; no docs.yml run newer than 46417342589 at 2026-11-30T15:51:55Z",
     "last_verified": {
-      "at": "2026-11-30T18:22:57Z",
-      "worker_run_id": "46483139058",
-      "correlation_id": "46481992053-5168",
-      "note": "live gh run list at 18:22Z: same 20 IDs, nothing newer; main 96683619 = source_sha"
+      "at": "2026-11-30T18:41:00Z",
+      "worker_run_id": "46486078733",
+      "correlation_id": "46484839196-5169",
+      "note": "live gh run list at 18:39Z: same 20 IDs, nothing newer; main 96683619 = source_sha"
     }
   },
   "scheduling_live_check": {
