@@ -443,6 +443,24 @@ contract. It MUST NOT be represented as expanded-profile equivalence, nor waive
 unsupported intelligence rejection, source ownership, inventory readiness,
 approved trace admission or selected-feature dependency checks.
 
+### 2.5 Local serving
+
+The local `cao-dashboard serve` command is an HTTP host for the same
+acquisition profiles and MUST NOT define a separate profile.
+
+- When collector configuration is absent, local serving MUST NOT select the
+  collector profile; snapshot ingestion remains governed by Section 2.1.
+- When collector configuration is present, local serving MUST fail startup if a
+  snapshot source directory is selected by flag or by `CAO_SOURCE_DIRECTORY`.
+- Local serving MUST also fail startup when `CAO_GITHUB_WEBHOOK_SECRET` contains
+  fewer than 32 characters, and MUST pass that secret to webhook verification.
+- Unless the configuration selects admission-only operation or sets
+  `CAO_COLLECT_WORKERS`, local serving MUST run exactly one collection worker so
+  that startup acquisition and periodic repository reconciliation proceed
+  without separate worker configuration. An explicit `CAO_COLLECT_WORKERS`
+  value MUST be honored, and an admission-only configuration MUST NOT receive a
+  default worker.
+
 ## 3. Enrollment
 
 In the collector profile the ingestion scope is the set of repositories on which
