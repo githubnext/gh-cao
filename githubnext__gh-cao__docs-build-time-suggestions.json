@@ -1,37 +1,7 @@
 {
   "source_sha": "30ccfb4005baefa435b8928854022a49eb1a2d9c",
-  "next_category": "artifact transfer and Pages packaging",
+  "next_category": "scheduling, concurrency, and avoidable rebuilds",
   "evaluations": [
-    {
-      "evaluated_at": "2026-11-29T23:18:41Z",
-      "worker_run_id": "46322264814",
-      "correlation_id": "46321731304-5113",
-      "category": "artifact transfer and Pages packaging",
-      "evidence_run_ids": [
-        "46311517795",
-        "46229060065",
-        "46112002022",
-        "46096092127",
-        "46087985290",
-        "46084274322",
-        "46083736881",
-        "46079202906",
-        "46063977690",
-        "46039371250",
-        "46035260702",
-        "46032342667",
-        "45945806016",
-        "45897897785",
-        "45897824716",
-        "45897525384",
-        "45762538888",
-        "45762476442",
-        "45762342616",
-        "45761522067"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 46311517795 (push, 30ccfb4, 2026-11-29T21:19:43Z) .. 45761522067 (schedule, 16a88ce, 2026-11-26T05:25:39Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list at 23:18Z: same 20 IDs, nothing newer; main 30ccfb4 = source_sha. Live Jobs reads of 46311517795, 46229060065, 45761522067 matched stored transfer_model rows. Recomputed from stored rows (nearest-rank p90, n=20): removable (handoff+configure+upload+deploy setup) median 9, p90 10, max 10 = 12.0 pct of exec median 75 s; Deploy Pages median 6 (GitHub-managed); 15 pct gate 11.25 s and 60 s gate unmet even at full removal (ceiling 9 s); merge-deploy still rejected (github-pages environment and id-token boundary). No suggestion. next_category advanced to scheduling, concurrency, and avoidable rebuilds."
-    },
     {
       "evaluated_at": "2026-11-29T23:32:50Z",
       "worker_run_id": "46323560344",
@@ -901,6 +871,36 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 46359803508 (schedule, 30ccfb4, 2026-11-30T05:28:21Z) .. 45762342616 (push, a9c67cb, 2026-11-26T05:33:09Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list at 2026-11-30T09:39:40Z: same 20 IDs, no docs.yml run newer than 46359803508; main 30ccfb4 = source_sha. Stored run_timings recomputed: demo_s median 1, p90 2, max 3 = 1.3 pct of exec median 77 s; 15 pct gate 11.55 s and 60 s gate unmet even at full removal (ceiling 2-3 s). Live Jobs spot-check 46359803508: Build synthetic enterprise demo 2 s (05:29:19-05:29:21). Reuse still blocked: generator stamps Date.now (scripts/simulate-dashboard-pages.mjs:67) and the daily schedule refreshes synthetic dates. Open issues with self-care:docs-build-time-investigator: none. Next category: artifact transfer and Pages packaging."
+    },
+    {
+      "evaluated_at": "2026-11-30T09:55:07Z",
+      "worker_run_id": "46394378103",
+      "correlation_id": "46393343244-5143",
+      "category": "artifact transfer and Pages packaging",
+      "evidence_run_ids": [
+        "46359803508",
+        "46311517795",
+        "46229060065",
+        "46112002022",
+        "46096092127",
+        "46087985290",
+        "46084274322",
+        "46083736881",
+        "46079202906",
+        "46063977690",
+        "46039371250",
+        "46035260702",
+        "46032342667",
+        "45945806016",
+        "45897897785",
+        "45897824716",
+        "45897525384",
+        "45762538888",
+        "45762476442",
+        "45762342616"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 46359803508 (schedule, 30ccfb4, 2026-11-30T05:28:21Z) .. 45762342616 (push, a9c67cb, 2026-11-26T05:33:09Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list at 2026-11-30T09:55:07Z: same 20 IDs, no docs.yml run newer than 46359803508, none queued or in progress; main 30ccfb4 = source_sha. Live Jobs API re-read of all 20 runs (step timestamps): all 20 stored transfer_model rows match exactly. Recomputed (nearest-rank p90, n=20): handoff median 5 p90 6; configure 0.5 median; upload median 2 p90 3; deploy setup median 1; Deploy Pages median 6.5 p90 7 (GitHub-managed); removable (handoff+configure+upload+deploy setup) median 9, p90 10, max 10 = 11.7 pct of exec median 77 s (p90 13.0 pct). 15 pct gate 11.55 s and 60 s gate unmet even if all removable time vanished (ceiling 9 s). Merging deploy into build would still keep upload (needed by deploy-pages) and save only about 6-7 s, and would move github-pages environment and id-token: write into a job running root npm ci; rejected. Per-trigger removable median: push 9, schedule 8.5. No suggestion; no open issue under self-care:docs-build-time-investigator. next_category advanced to scheduling, concurrency, and avoidable rebuilds."
     }
   ],
   "docs_cache_model": {
@@ -1369,9 +1369,9 @@
     ]
   },
   "transfer_model": {
-    "verified_at": "2026-11-30T06:34:58Z",
-    "worker_run_id": "46366948773",
-    "correlation_id": "46366211083-5133",
+    "verified_at": "2026-11-30T09:55:07Z",
+    "worker_run_id": "46394378103",
+    "correlation_id": "46393343244-5143",
     "window": "46359803508 (schedule, 30ccfb4, 2026-11-30T05:28:21Z) .. 45762342616 (push, a9c67cb, 2026-11-26T05:33:09Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled",
     "method": "Jobs API step timestamps; handoff = deploy started_at minus build completed_at; removable = handoff + Configure Pages + Upload Pages artifact + deploy Set up job; Deploy Pages excluded (GitHub-managed); exec = build job duration + handoff + deploy job duration. Live Jobs reads this run: 46087985290, 46084274322, 46083736881, 46079202906 (last three backfilled; exec matched run_timings).",
     "columns": [
@@ -1730,11 +1730,11 @@
     "status": "build job logs for 45562958524 (job 139030808661) return HTTP 403 DIFC (difc_forbidden) again; sub-step split remains unmeasured; not retried or bypassed"
   },
   "artifact_transfer_last_checked": {
-    "evaluated_at": "2026-11-30T08:24:32Z",
-    "worker_run_id": "46380920547",
-    "correlation_id": "46380284185-5138",
+    "evaluated_at": "2026-11-30T09:55:07Z",
+    "worker_run_id": "46394378103",
+    "correlation_id": "46393343244-5143",
     "source_sha": "30ccfb4005baefa435b8928854022a49eb1a2d9c",
-    "result": "not actionable (unchanged verdict): removable median 9 s, p90 10, max 10 = 11.7 pct of exec median 77; 15 pct (11.55 s) and 60 s gates unmet; next_category scheduling, concurrency, and avoidable rebuilds"
+    "result": "not actionable (unchanged): removable median 9 s = 11.7 pct of exec median 77 s; 15 pct gate 11.55 s and 60 s gate unmet even at full removal; Deploy Pages GitHub-managed (median 6.5 s); all 20 transfer_model rows re-verified against live Jobs API"
   },
   "astro_same_commit_schedule_reuse": {
     "verified_at": "2026-11-26T02:22:57Z",
@@ -1894,8 +1894,8 @@
     "window": "46359803508 (schedule, 30ccfb4, 2026-11-30T05:28:21Z) .. 45762342616 (push, a9c67cb, 2026-11-26T05:33:09Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled",
     "note": "run_timings window unchanged since 05:37Z; other category summaries keep their historical windows until their pass recomputes them from run_timings",
     "last_verified": {
-      "at": "2026-11-30T09:39:40Z",
-      "worker_run_id": "46392069276",
+      "at": "2026-11-30T09:55:07Z",
+      "worker_run_id": "46394378103",
       "note": "same 20 IDs; no docs.yml run newer than 46359803508; no open issue under self-care:docs-build-time-investigator"
     }
   },
