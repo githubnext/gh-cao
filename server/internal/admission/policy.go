@@ -2,6 +2,7 @@ package admission
 
 import (
 	"context"
+	"errors"
 	"io"
 	"os"
 	"slices"
@@ -120,27 +121,43 @@ func (f FilePolicy) ValidateCurrent(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	enabled := 0
+	return validateReadiness(ctx, snapshot, time.Now())
+}
+
+// validateReadiness evaluates one representative identity for every workflow
+// of every enabled enrollment at now and stops at the first failure. A
+// snapshot without any enabled workflow is denied rather than ready.
+func validateReadiness(ctx context.Context, snapshot Snapshot, now time.Time) error {
+	checked := 0
 	for _, entry := range snapshot.Repositories {
 		if !entry.Enabled {
 			continue
 		}
 		for _, policy := range entry.Workflows {
-			identity := Identity{
-				Repository: entry.Repository, RepositoryID: entry.RepositoryID, OwnerID: entry.OwnerID,
-				Subject: entry.Subjects[0], WorkflowRef: policy.WorkflowRef, WorkflowSHA: policy.WorkflowSHA,
-				Event: policy.Events[0], ActorID: policy.ActorIDs[0],
-			}
-			if _, err := evaluateSnapshot(ctx, snapshot, identity); err != nil {
+			if _, err := evaluateSnapshotAt(ctx, snapshot, readinessIdentity(entry, policy), now); err != nil {
+				admissionLog.Printf("policy readiness failed: checked=%d denied=%t", checked, errors.Is(err, ErrDenied))
 				return err
 			}
-			enabled++
+			checked++
 		}
 	}
-	if enabled == 0 {
+	if checked == 0 {
+		admissionLog.Printf("policy readiness rejected: reason=no_enabled_workflows")
 		return ErrDenied
 	}
+	admissionLog.Printf("policy readiness validated: workflows=%d", checked)
 	return nil
+}
+
+// readinessIdentity builds the identity a workflow policy admits first: its
+// enrollment's first subject plus the policy's first event and actor. The
+// snapshot validator guarantees those lists are nonempty.
+func readinessIdentity(entry Enrollment, policy Policy) Identity {
+	return Identity{
+		Repository: entry.Repository, RepositoryID: entry.RepositoryID, OwnerID: entry.OwnerID,
+		Subject: entry.Subjects[0], WorkflowRef: policy.WorkflowRef, WorkflowSHA: policy.WorkflowSHA,
+		Event: policy.Events[0], ActorID: policy.ActorIDs[0],
+	}
 }
 
 func (f FilePolicy) Evaluate(ctx context.Context, identity Identity) (Allowances, error) {
@@ -155,11 +172,15 @@ func (f FilePolicy) Evaluate(ctx context.Context, identity Identity) (Allowances
 }
 
 func evaluateSnapshot(ctx context.Context, snapshot Snapshot, identity Identity) (Allowances, error) {
+	return evaluateSnapshotAt(ctx, snapshot, identity, time.Now())
+}
+
+func evaluateSnapshotAt(ctx context.Context, snapshot Snapshot, identity Identity, now time.Time) (Allowances, error) {
 	usage, allowances, err := enrolledPolicy(ctx, snapshot, identity)
 	if err != nil {
 		return Allowances{}, err
 	}
-	if err := checkUsage(usage, time.Now()); err != nil {
+	if err := checkUsage(usage, now); err != nil {
 		return Allowances{}, err
 	}
 	return allowances, nil
