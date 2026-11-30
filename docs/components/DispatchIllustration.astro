@@ -109,7 +109,8 @@ const organizationNodes = [
 ];
 ---
 
-<div class="dispatch-illustration" aria-hidden="true">
+<div class="dispatch-illustration-frame">
+  <div class="dispatch-illustration" aria-hidden="true">
   <section class="control-plane">
     <header class="control-plane-heading">
       <span>Central Agentic Ops (CAO)</span>
@@ -406,8 +407,56 @@ const organizationNodes = [
     </div>
   </section>
 </div>
+  <button type="button" class="dispatch-animation-toggle" hidden>Pause animation</button>
+</div>
 
 <style>
+  .dispatch-illustration-frame {
+    width: min(100%, 1270px);
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+
+  .dispatch-animation-toggle {
+    display: block;
+    min-height: 44px;
+    margin: 8px 8px 0 auto;
+    padding: 8px 12px;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 6px;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-white);
+    font: inherit;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    cursor: pointer;
+  }
+
+  .dispatch-animation-toggle[hidden] {
+    display: none;
+  }
+
+  .dispatch-animation-toggle:hover {
+    border-color: var(--sl-color-text-accent);
+  }
+
+  .dispatch-animation-toggle:focus-visible {
+    outline: 2px solid var(--sl-color-text-accent);
+    outline-offset: 2px;
+  }
+
+  .dispatch-illustration-frame[data-paused] .dispatch-illustration *,
+  .dispatch-illustration-frame[data-paused] .dispatch-illustration *::before,
+  .dispatch-illustration-frame[data-paused] .dispatch-illustration *::after {
+    animation-play-state: paused !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dispatch-animation-toggle {
+      display: none;
+    }
+  }
+
   .dispatch-illustration {
     --line: color-mix(in srgb, var(--sl-color-gray-4) 72%, transparent);
     --muted: var(--sl-color-gray-3);
@@ -1287,3 +1336,28 @@ const organizationNodes = [
     }
   }
 </style>
+
+<script>
+  function initDispatchAnimationControls() {
+    for (const frame of document.querySelectorAll<HTMLElement>(".dispatch-illustration-frame")) {
+      if (frame.dataset.animationReady === "true") continue;
+      const toggle = frame.querySelector<HTMLButtonElement>(".dispatch-animation-toggle");
+      const illustration = frame.querySelector<HTMLElement>(".dispatch-illustration");
+      if (!toggle || !illustration) throw new Error("Dispatch illustration animation controls are incomplete.");
+
+      toggle.addEventListener("click", () => {
+        const paused = frame.toggleAttribute("data-paused");
+        for (const svg of illustration.querySelectorAll<SVGSVGElement>("svg")) {
+          if (paused) svg.pauseAnimations();
+          else svg.unpauseAnimations();
+        }
+        toggle.textContent = paused ? "Resume animation" : "Pause animation";
+      });
+      frame.dataset.animationReady = "true";
+      toggle.hidden = false;
+    }
+  }
+
+  initDispatchAnimationControls();
+  document.addEventListener("astro:page-load", initDispatchAnimationControls);
+</script>
