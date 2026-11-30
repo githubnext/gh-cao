@@ -14,7 +14,7 @@ import (
 
 // workflowFrontmatter uses gh-aw for metadata; the YAML check only rejects
 // ambiguous input before invoking the parser.
-func workflowFrontmatter(ctx context.Context, gh ghExecutor, content, workflowPath string) (map[string]any, error) {
+func workflowFrontmatter(ctx context.Context, gh ghExecutor, content, workflowPath string) (_ map[string]any, resultErr error) {
 	if err := validateWorkflowFrontmatter(content); err != nil {
 		return nil, err
 	}
@@ -22,10 +22,13 @@ func workflowFrontmatter(ctx context.Context, gh ghExecutor, content, workflowPa
 	if err != nil {
 		return nil, fmt.Errorf("create private workflow parse file: %w", err)
 	}
-	defer os.Remove(file.Name())
+	defer func() {
+		if err := os.Remove(file.Name()); err != nil {
+			resultErr = errors.Join(resultErr, fmt.Errorf("remove private workflow parse file: %w", err))
+		}
+	}()
 	if _, err := io.WriteString(file, content); err != nil {
-		file.Close()
-		return nil, fmt.Errorf("write workflow parse file: %w", err)
+		return nil, errors.Join(fmt.Errorf("write workflow parse file: %w", err), file.Close())
 	}
 	if err := file.Close(); err != nil {
 		return nil, fmt.Errorf("close workflow parse file: %w", err)

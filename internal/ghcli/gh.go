@@ -10,6 +10,7 @@ import (
 	"time"
 
 	gh "github.com/cli/go-gh/v2"
+
 	"github.com/githubnext/gh-cao/internal/logging"
 )
 

@@ -142,6 +142,34 @@ func TestWorkflowFrontmatterCLI(t *testing.T) {
 	}
 }
 
+func TestWorkflowFrontmatterCleanupFailure(t *testing.T) {
+	t.Chdir(t.TempDir())
+	for _, parseFailure := range []bool{false, true} {
+		t.Run(map[bool]string{false: "successful parse", true: "failed parse"}[parseFailure], func(t *testing.T) {
+			gh := func(_ context.Context, args ...string) (string, string, error) {
+				if err := os.Remove(args[2]); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.Mkdir(args[2], 0o700); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(filepath.Join(args[2], "child"), []byte("block removal"), 0o600); err != nil {
+					t.Fatal(err)
+				}
+				if parseFailure {
+					return "", "parse failed", errors.New("exit 1")
+				}
+				return `{}`, "", nil
+			}
+			_, err := workflowFrontmatter(context.Background(), gh, standaloneFixture, ".github/workflows/test.md")
+			if err == nil || !strings.Contains(err.Error(), "remove private workflow parse file") ||
+				(parseFailure && !strings.Contains(err.Error(), "parse failed")) {
+				t.Fatalf("expected cleanup error and any parse error, got %v", err)
+			}
+		})
+	}
+}
+
 func TestWorkflowFrontmatterRealCLI(t *testing.T) {
 	binary := os.Getenv("GH_AW_PARSE_TEST_BINARY")
 	if binary == "" {
