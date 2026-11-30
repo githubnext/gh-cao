@@ -45,6 +45,7 @@ case "$1 $2" in
   "auth status") ;;
   "aw version") IFS= read -r version < "$CAO_TEST_TOOLS/version"; printf '%s\n' "$version" >&2 ;;
   "aw add"|"aw update"|"aw upgrade"|"aw compile"|"workflow enable"|"workflow disable") ;;
+  "aw parse") printf '%s\n' '{"if":"needs.pre_activation.outputs.cao_authorized == '\''true'\''","imports":[{"uses":"shared/control.md","with":{"role":"standalone","workflow":"daily-repo-status"}}]}' ;;
   "extension install") printf '%s\n' "$5" > "$CAO_TEST_TOOLS/version" ;;
   "repo view")
     case "$*" in
@@ -139,6 +140,9 @@ esac
 	calls, err := os.ReadFile(filepath.Join(tools, "calls"))
 	if err != nil {
 		t.Fatal(err)
+	}
+	if !strings.Contains(string(calls), "<aw><parse>") {
+		t.Fatal("standalone installation did not parse workflow metadata")
 	}
 	for _, expected := range []string{
 		"<aw><add><githubnext/gh-cao/.github/workflows/daily-repo-status.md><--dir><.github/workflows><--force>",

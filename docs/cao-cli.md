@@ -773,10 +773,9 @@ under `campaigns`. Workflow and campaign installation use `gh cao add`.
 Repository enrollment uses `gh cao repos add OWNER/REPO`; root-level `add`
 installs standalone workflows or campaign packages, not repositories.
 Standalone workflow registration and its optional first run require
-`github/gh-aw` v1.4.2 or newer for `gh aw parse`. The policy's compiler pin
-may still be v1.4.1 and does not guarantee this command is installed. Install
-a compatible extension separately before retrying; CAO does not change policy
-or fall back to a local metadata parser if parsing or import resolution fails.
+`github/gh-aw` v1.4.2 or newer for `gh aw parse`. Install a compatible
+extension before retrying if parsing fails; CAO does not change policy or fall
+back to a local metadata parser if parsing or import resolution fails.
 First-run metadata comes from the published commit, while imports resolve from
 the local workflow directory; unavailable imports prevent the offer.
 Authentication is grouped under `gh cao setup auth`; there is no root-level
