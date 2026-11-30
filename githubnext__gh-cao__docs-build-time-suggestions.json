@@ -1,37 +1,7 @@
 {
  "source_sha": "30ccfb4005baefa435b8928854022a49eb1a2d9c",
- "next_category": "reusable dashboard generation",
+ "next_category": "artifact transfer and Pages packaging",
  "evaluations": [
-  {
-   "evaluated_at": "2026-11-29T17:52:37Z",
-   "worker_run_id": "46291711300",
-   "correlation_id": "46291254608-5097",
-   "category": "Astro documentation generation",
-   "evidence_run_ids": [
-    "46229060065",
-    "46112002022",
-    "46096092127",
-    "46087985290",
-    "46084274322",
-    "46083736881",
-    "46079202906",
-    "46063977690",
-    "46039371250",
-    "46035260702",
-    "46032342667",
-    "45945806016",
-    "45897897785",
-    "45897824716",
-    "45897525384",
-    "45762538888",
-    "45762476442",
-    "45762342616",
-    "45761522067",
-    "45625202695"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 46229060065 (schedule, 908af25, 2026-11-29T05:25:04Z) .. 45625202695 (push, 16a88ce, 2026-11-25T13:35:48Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled; live gh run list unchanged at 17:51Z. Build documentation median 12 s, p90 15 s (n=20, recomputed from run_timings); exec median 77 s; share 15.6 pct; 15 pct gate 11.55 s needs 96 pct of the step removed. main 0e04c1d is ahead of 908af25 by eu-cra-compliance/implementation-status.md only (no docs.yml trigger). Blockers unchanged: deploy needs dist/, PUBLIC_PAGES_BUILD_COMMIT blocks output reuse, same-commit schedule skip does not move the mixed-trigger median, sub-step logs HTTP 403 DIFC (not bypassed)."
-  },
   {
    "evaluated_at": "2026-11-29T18:20:58Z",
    "worker_run_id": "46294337986",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 46311517795 (push, 30ccfb4, 2026-11-29T21:19:43Z) .. 45761522067 (schedule, 16a88ce, 2026-11-26T05:25:39Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled; gh run list unchanged; main 30ccfb4 identical to source_sha. Build documentation step (docs:build = astro build + validate-agent-docs + node --test) from stored run_timings: median 12 s, p90 15, min 9, max 15 (n=20) = 16 pct of exec median 75 s; push median 12 (n=16), schedule 13 (n=4). 15 pct gate 11.25 s would need 94 pct of the step removed, and deploy requires dist/. Live Jobs spot-checks matched (46311517795 = 15 s; 45762476442 = 11 s). No Astro bump in window (astro 7.4.2; #20877 still OPEN). docs.yml has no Astro cache, so cache verification is not applicable. Rejected: restoring .astro caches (validators and node --test still run, so the gate is unreachable); cross-commit dist reuse (PUBLIC_PAGES_BUILD_COMMIT provenance); moving validators off the build job (weakens deploy gate). No suggestion; next_category advanced to reusable dashboard generation."
+  },
+  {
+   "evaluated_at": "2026-11-30T04:21:40Z",
+   "worker_run_id": "46352412421",
+   "correlation_id": "46351909669-5127",
+   "category": "reusable dashboard generation",
+   "evidence_run_ids": [
+    "46311517795",
+    "46229060065",
+    "46112002022",
+    "46096092127",
+    "46087985290",
+    "46084274322",
+    "46083736881",
+    "46079202906",
+    "46063977690",
+    "46039371250",
+    "46035260702",
+    "46032342667",
+    "45945806016",
+    "45897897785",
+    "45897824716",
+    "45897525384",
+    "45762538888",
+    "45762476442",
+    "45762342616",
+    "45761522067"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 46311517795 (push, 30ccfb4, 2026-11-29T21:19:43Z) .. 45761522067 (schedule, 16a88ce, 2026-11-26T05:25:39Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled. Live docs.yml list at 04:21Z: same 20 IDs, nothing newer; main 30ccfb4 = source_sha; no open worker issues. Recomputed stored run_timings: demo_s median 1, p90 2 (nearest-rank), min 1, max 3, n=20; share 1.3 pct of exec median 75; 15 pct gate 11.25 s and 60 s gate unmet even at full removal. Only dashboard-generation step is Build synthetic enterprise demo (npm run dashboard:pages:build = scripts/simulate-dashboard-pages.mjs). Cross-run reuse still blocked by Date.now (scripts/simulate-dashboard-pages.mjs:67,:76). Next: artifact transfer and Pages packaging."
   }
  ],
  "docs_cache_model": {
@@ -1762,9 +1762,9 @@
   "verdict": "not actionable; re-open only if Pages reuse can be proven commit-correct or build_docs median exceeds about 13 s with repeated runs"
  },
  "dashboard_generation_last_checked": {
-  "evaluated_at": "2026-11-30T02:38:25Z",
-  "worker_run_id": "46341783914",
-  "correlation_id": "46341225084-5122",
+  "evaluated_at": "2026-11-30T04:21:40Z",
+  "worker_run_id": "46352412421",
+  "correlation_id": "46351909669-5127",
   "source_sha": "30ccfb4005baefa435b8928854022a49eb1a2d9c",
   "result": "not actionable (unchanged): demo_s median 1 s, p90 2, max 3 = 1.3 pct of exec median 75 s; 15 pct gate 11.25 s and 60 s gate unmet; reuse blocked by Date.now (scripts/simulate-dashboard-pages.mjs:67,:76)"
  },
@@ -1903,8 +1903,8 @@
   "window": "46311517795 (push, 30ccfb4, 2026-11-29T21:19:43Z) .. 45761522067 (schedule, 16a88ce, 2026-11-26T05:25:39Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled",
   "note": "run_timings and transfer_model rolled to this window; other category summaries keep their historical windows until their pass recomputes them from run_timings",
   "last_verified": {
-   "at": "2026-11-30T03:56:06Z",
-   "worker_run_id": "46349503420",
+   "at": "2026-11-30T04:21:40Z",
+   "worker_run_id": "46352412421",
    "note": "unchanged: same 20 IDs, nothing newer in gh run list; main 30ccfb4 identical to source_sha"
   }
  },
