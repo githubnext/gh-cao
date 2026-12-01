@@ -1,37 +1,7 @@
 {
  "source_sha": "770af9d9aab3ee4f01b6d94722433edd67a699ab",
- "next_category": "scheduling, concurrency, and avoidable rebuilds",
+ "next_category": "dependency installation and caching",
  "evaluations": [
-  {
-   "evaluated_at": "2026-11-30T23:33:53Z",
-   "worker_run_id": "46536982316",
-   "correlation_id": "46536276911-5184",
-   "category": "scheduling, concurrency, and avoidable rebuilds",
-   "evidence_run_ids": [
-    "46535513602",
-    "46535469746",
-    "46417342589",
-    "46359803508",
-    "46311517795",
-    "46229060065",
-    "46112002022",
-    "46096092127",
-    "46087985290",
-    "46084274322",
-    "46083736881",
-    "46079202906",
-    "46063977690",
-    "46039371250",
-    "46035260702",
-    "46032342667",
-    "45945806016",
-    "45897897785",
-    "45897824716",
-    "45897525384"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged, new burst evidence below gates). Window 46535513602 (push, 30899fb, 2026-11-30T23:19:05Z) .. 45897525384 (push, 9503d6a, 2026-11-26T21:21:05Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list (25 newest) showed two new completed push runs since the prior window: 46535469746 (130f96f, docs/components/DispatchIllustration.astro) and 46535513602 (30899fb, dashboard/site/src/components/dashboard-header.js plus a test); nothing queued. Jobs API: 46535469746 queue 5 s, exec 70; 46535513602 queue 62 s (created 23:19:05Z, build started 23:20:07Z; waited behind 46535469746 build plus deploy in the workflow-level documentation-pages group, cancel-in-progress false), exec 80. Both triggering commits are build-consumed, so 0 of 16 push heads avoidable. Compare 96683619...770af9d: 5 commits, 3 with no docs.yml trigger (326214a, ca90aa9, 770af9d; no runs). Recomputed nearest-rank n=20: queue median 3, p90 5, max 62 (3.9 pct of exec median 77); the 36 s event (45762538888) left the window. Median saving 0 s; mean queue wait ~5 s per run ((62+45)/20). 60 s per-run gate and 15 pct (11.55 s) unmet. Rejected again: build-only cancel-in-progress (cancels in-flight builds, deploy-safety cost, median saving 0); deploy-only concurrency with parallel builds (up to about 60 s per burst but lets an older build deploy after a newer one; mean saving ~5 s); schedule kept (same-commit schedule refreshes synthetic dates by design). No open self-care:docs-build-time-investigator issues. No suggestion. next_category advanced to dependency installation and caching."
-  },
   {
    "evaluated_at": "2026-11-30T23:55:29Z",
    "worker_run_id": "46540200345",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 46583838322 (schedule, 770af9d, 2026-12-01T05:33:37Z) .. 45897824716 (push, a794462, 2026-11-26T21:23:37Z); 15 push, 5 schedule, 20 success, 0 failed, 0 cancelled; source 770af9d = stored source_sha (HEAD unchanged). Live docs.yml run list at 10:40Z: same 20 IDs, nothing newer or queued. Jobs spot-check 46583838322: handoff 5, configure 0, upload 2, deploy setup 1, Deploy Pages 6, deploy job 9, exec 75 (matches row). Recomputed nearest-rank n=20 from immutable transfer_model rows: removable median 9 p90 10 max 10 = 11.9 pct of exec median 75.5 (p90 95); 15 pct gate 11.33 s unmet even at full removal (ceiling 10 s); 60 s gate unmet. Deploy Pages median 7 max 8 GitHub-managed. Open self-care:docs-build-time-investigator issues: none (gh issue list label filter returned []). No suggestion. next_category advanced to scheduling, concurrency, and avoidable rebuilds."
+  },
+  {
+   "evaluated_at": "2026-12-01T10:57:17Z",
+   "worker_run_id": "46630882916",
+   "correlation_id": "46630052466-5214",
+   "category": "scheduling, concurrency, and avoidable rebuilds",
+   "evidence_run_ids": [
+    46583838322,
+    46535513602,
+    46535469746,
+    46417342589,
+    46359803508,
+    46311517795,
+    46229060065,
+    46112002022,
+    46096092127,
+    46087985290,
+    46084274322,
+    46083736881,
+    46079202906,
+    46063977690,
+    46039371250,
+    46035260702,
+    46032342667,
+    45945806016,
+    45897897785,
+    45897824716
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 46583838322 (schedule, 770af9d, 2026-12-01T05:33:37Z) .. 45897824716 (push, a794462, 2026-11-26T21:23:37Z); 15 push, 5 schedule, 20 success, 0 failed, 0 cancelled in the 14-day window (no exclusions). Live at 10:55Z: HEAD 770af9d = source_sha; no docs.yml run queued or in progress; open self-care:docs-build-time-investigator issues none. Stale queued 37642403569 (2026-10-07) is outside the window and did not block later runs. Recomputed from live Jobs API, matching stored run_timings: total queue (run created to build start) median 3, p90 5, max 62; build concurrency wait median 1 s, max 59 s (burst 46535513602 behind 46535469746; 45897897785 waited 43 s); exec median 75.5 (p90 95). Burst removal median saving 0 s; 15 pct gate 11.32 s and 60 s gate unmet. Avoidable rebuilds: 0 of 15 push heads (carried forward from commit_paths; all build-consumed). Schedule kept for Date.now() synthetic-date freshness. Rejected unchanged: build-stage cancel-in-progress, build/deploy concurrency split, same-commit schedule skip. No suggestion. next_category advanced to dependency installation and caching."
   }
  ],
  "docs_cache_model": {
@@ -1808,12 +1808,12 @@
   }
  },
  "scheduling_last_checked": {
-  "evaluated_at": "2026-12-01T09:26:36Z",
-  "worker_run_id": "46615927542",
-  "correlation_id": "46614751818-5209",
+  "evaluated_at": "2026-12-01T10:57:17Z",
+  "worker_run_id": "46630882916",
+  "correlation_id": "46630052466-5214",
   "source_sha": "770af9d9aab3ee4f01b6d94722433edd67a699ab",
   "window": "46583838322 .. 45897824716 (same 20 IDs as window_current)",
-  "verdict": "not actionable (unchanged): queue median 3 p90 5 max 62 (median saving 3 s; mean 8.35 s), 15 pct of exec median 75.5 s = 11.32 s not met; 0 of 15 push heads avoidable (all build-consumed); cancel-in-progress and build/deploy split rejected; schedule kept for synthetic-date freshness"
+  "verdict": "not actionable (unchanged): total queue median 3 p90 5 max 62; build concurrency wait median 1 s, bursts 43-59 s; burst removal median saving 0 s; 15 pct gate 11.32 s and 60 s gate unmet; 0 of 15 push heads avoidable; schedule kept for synthetic-date freshness"
  },
  "checkout_issue_status": {
   "observed_at": "2026-11-30T22:20:48Z",
@@ -1892,7 +1892,7 @@
  "window_current": {
   "set_at": "2026-12-01T07:58:52Z",
   "window": "46583838322 (schedule, 770af9d, 2026-12-01T05:33:37Z) .. 45897824716 (push, a794462, 2026-11-26T21:23:37Z); 15 push, 5 schedule, 20 success, 0 failed, 0 cancelled",
-  "re_verified": "2026-12-01T10:41:26Z by worker 46628426191 (live docs.yml run list: no run newer than 46583838322; HEAD = source_sha; no open tracking issue)"
+  "re_verified": "2026-12-01T10:57:17Z by worker 46630882916 (live docs.yml run list: no run newer than 46583838322; HEAD = source_sha; no queued/in-progress runs; no open tracking issue)"
  },
  "scheduling_live_check": {
   "observed_at": "2026-11-29T17:18:00Z",
