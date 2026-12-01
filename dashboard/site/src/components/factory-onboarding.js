@@ -74,32 +74,41 @@ function renderOnboardingStep(step) {
  * @param {{ signal: AbortSignal }} scope
  */
 export function renderFactoryOnboarding(source, scope) {
-  const setup = createCopyControl({
-    getContent: () => 'gh cao setup',
-    label: 'Copy gh cao setup',
-    buttonClassName: 'factory-onboarding-action',
-    statusClassName: 'factory-onboarding-copy-status',
-    successText: 'Command copied.',
-    trackState: true
-  });
-  const setupAction = renderDeclaredCliAction('setup-cao')
-    ?? h('div', { className: 'factory-onboarding-action-row' }, setup.button, setup.status);
+  /** @param {string} id @param {string} command @param {string} label */
+  const commandAction = (id, command, label) => {
+    const declared = renderDeclaredCliAction(id);
+    if (declared) return h('div', { className: 'factory-onboarding-action-row' }, declared);
+    const copy = createCopyControl({
+      getContent: () => command,
+      label,
+      buttonClassName: 'factory-onboarding-action',
+      statusClassName: 'factory-onboarding-copy-status',
+      successText: 'Command copied.',
+      trackState: true
+    });
+    return h('div', { className: 'factory-onboarding-action-row' }, copy.button, copy.status);
+  };
   const steps = {
     setup: renderOnboardingStep({
       id: 'setup',
       title: 'Set up CAO',
-      description: 'Run gh cao setup in this checkout to create the monitoring policy and configure access. It does not add automation.',
-      action: h('div', { className: 'factory-onboarding-action-row' }, setupAction)
+      description: 'Run gh cao init to create a local policy in this checkout. It does not select target repositories or configure credentials.',
+      action: commandAction('setup-cao', 'gh cao init', 'Copy gh cao init')
     }),
     repositories: renderOnboardingStep({
       id: 'repositories',
       title: 'Choose repositories to monitor',
-      description: 'Select target repositories with existing Agentic Workflows. CAO collects their evidence without moving or changing those workflows.',
+      description: 'Choose exact targets to monitor their existing Agentic Workflows. CAO collects evidence without moving or changing those workflows. Adding automation is optional.',
       action: h(
-        'a',
-        { className: 'factory-onboarding-action', href: '#page-repositories' },
-        'Choose repositories',
-        renderIconSpan('factory-onboarding-action-icon', 'arrow-right', { ariaHidden: true })
+        'div',
+        { className: 'factory-onboarding-action-group' },
+        commandAction('add-repository', 'gh cao repos add OWNER/REPO', 'Copy repository enrollment command'),
+        h(
+          'a',
+          { className: 'factory-onboarding-action', href: '#page-repositories' },
+          'Choose repositories',
+          renderIconSpan('factory-onboarding-action-icon', 'arrow-right', { ariaHidden: true })
+        )
       )
     })
   };

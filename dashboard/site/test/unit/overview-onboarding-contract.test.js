@@ -28,7 +28,8 @@ for (const testCase of contract.cases) {
       transactions: input('transactions', testCase.transactions),
       repositories: input('repositories', testCase.repositories),
       workflows: input('workflows', testCase.workflows),
-      campaigns: input('campaigns', testCase.campaigns)
+      campaigns: input('campaigns', testCase.campaigns ?? []),
+      runs: input('runs', testCase.runs)
     }, ['overview-onboarding-state']);
 
     expect(result['overview-onboarding-state'].rows).toEqual([testCase.expected]);

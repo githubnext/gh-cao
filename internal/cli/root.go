@@ -62,6 +62,7 @@ Help, version, and catalog discovery work offline.`,
 	)
 	addPolicyCommands(root, gh)
 	root.AddCommand(addCommand(gh))
+	root.AddCommand(runWorkflowCommand(gh))
 	root.AddCommand(admissionCommands(gh))
 	root.AddCommand(repositoryCommands(gh))
 	addOperatorCommands(root, runtime, gh)

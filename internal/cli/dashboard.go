@@ -21,6 +21,7 @@ const dashboardMaximumDuration = 48 * time.Hour
 const dashboardMaximumWindow = 7 * 24 * time.Hour
 
 type dashboardOptions struct {
+	uiManaged        bool
 	repositories     []string
 	cache            string
 	logs             string
@@ -93,6 +94,9 @@ captured into a private Parquet archive. --no-session-archive disables it;
 the dashboard cache; read them through the loopback session-archive API.`,
 	}
 	dashboardCollectionFlags(cmd, options)
+	cmd.Flags().BoolVar(&options.uiManaged, "ui-managed", false, "Start with an empty persisted monitoring list; collect only repositories approved through the dashboard Add action")
+	cmd.MarkFlagsMutuallyExclusive("ui-managed", "repo")
+	cmd.MarkFlagsMutuallyExclusive("ui-managed", "logs-dir")
 	cmd.Flags().StringVar(&options.listen, "listen", "127.0.0.1:0", "Numeric loopback listener; port 0 selects an available port")
 	cmd.Flags().DurationVar(&options.duration, "duration", dashboardMaximumDuration, "Server lifetime (positive, at most 48h)")
 	cmd.Flags().DurationVar(&options.refresh, "refresh", 5*time.Minute, "Refresh interval (at least 1m)")
@@ -102,6 +106,7 @@ the dashboard cache; read them through the loopback session-archive API.`,
 	cmd.Flags().BoolVar(&options.noSessionArchive, "no-session-archive", false, "Disable the session archive even when DuckDB and a policy are found")
 	cmd.Flags().StringVar(&options.sessionArchivePolicy, "session-archive-policy", "", "Approved closed session archive content policy JSON (default "+dashboardSessionArchiveDefaultPolicy+")")
 	cmd.Flags().StringVar(&options.duckDB, "duckdb", "", "DuckDB "+dashboardDuckDBVersion+"+ CLI for the session archive (default: duckdb on PATH)")
+	cmd.MarkFlagsMutuallyExclusive("ui-managed", "session-archive")
 	cmd.RunE = func(cmd *cobra.Command, _ []string) error {
 		if options.duration <= 0 || options.duration > dashboardMaximumDuration {
 			return errors.New("--duration must be positive and at most 48h")
@@ -117,6 +122,9 @@ the dashboard cache; read them through the loopback session-archive API.`,
 		}
 		if err := validateDashboardSessionArchiveOptions(*options); err != nil {
 			return err
+		}
+		if options.uiManaged {
+			options.noSessionArchive = true
 		}
 		repositories, cache, err := resolveDashboardOptions(cmd, options, gh)
 		if err != nil {
@@ -184,7 +192,7 @@ func resolveDashboardOptions(cmd *cobra.Command, options *dashboardOptions, gh g
 			return nil, "", errors.New("--repo requires an exact OWNER/REPO on github.com")
 		}
 	}
-	if len(repositories) == 0 {
+	if len(repositories) == 0 && !options.uiManaged {
 		current, err := currentDashboardRepository(cmd.Context(), gh)
 		if err != nil {
 			return nil, "", err
@@ -215,8 +223,14 @@ func resolveDashboardOptions(cmd *cobra.Command, options *dashboardOptions, gh g
 		}
 		digest := sha256.Sum256([]byte("github.com\x00" + strings.Join(repositories, "\x00")))
 		cache = filepath.Join(root, ".github", "cao", "dashboard", hex.EncodeToString(digest[:12]))
+		if options.uiManaged {
+			cache = filepath.Join(root, ".github", "cao", "dashboard", "ui-managed")
+		}
 	}
 	cache, err := filepath.Abs(cache)
+	if err == nil && options.uiManaged {
+		repositories, err = readDashboardMonitoring(dashboardMonitoringPath(cache))
+	}
 	return repositories, cache, err
 }
 

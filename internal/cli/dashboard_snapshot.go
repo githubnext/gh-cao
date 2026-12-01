@@ -68,7 +68,7 @@ func readDashboardStatus(ctx context.Context, cache string, repositories []strin
 		}
 		scope = append(scope, repository)
 	}
-	if !slices.Equal(scope, repositories) {
+	if !slices.Equal(scope, repositories) && !dashboardScopeMayExpand(ctx, scope, repositories) {
 		return nil, errors.New("dashboard cache repository scope differs from the requested scope; select a separate --cache-dir")
 	}
 	return metadata, nil

@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -15,6 +16,8 @@ import (
 // dashboardCampaign is one campaign declared by a checked-in <campaign>/cao.json.
 type dashboardCampaign struct {
 	Slug, Name, Description, Icon string
+	// Mode is the local policy's descriptive review/live mode, or empty when unset.
+	Mode string
 	// Roles maps lowercase workflow IDs to "orchestrator" or "worker".
 	Roles map[string]string
 }
@@ -26,6 +29,10 @@ var dashboardCampaignIcon = regexp.MustCompile(`^:([a-z0-9]+(?:-[a-z0-9]+)*):$`)
 // campaign membership; declared standalone workflows stay standalone.
 func detectDashboardCampaigns(root string) ([]dashboardCampaign, error) {
 	entries, err := os.ReadDir(root)
+	if err != nil {
+		return nil, err
+	}
+	modes, err := readDashboardCampaignModes(filepath.Join(root, policyPath))
 	if err != nil {
 		return nil, err
 	}
@@ -45,7 +52,7 @@ func detectDashboardCampaigns(root string) ([]dashboardCampaign, error) {
 		if err != nil {
 			return nil, err
 		}
-		campaign := dashboardCampaign{Slug: declaration.Campaign, Name: declaration.Campaign,
+		campaign := dashboardCampaign{Slug: declaration.Campaign, Name: declaration.Campaign, Mode: modes[declaration.Campaign],
 			Roles: map[string]string{declaration.Orchestrator: "orchestrator"}}
 		for _, worker := range declaration.Workers {
 			campaign.Roles[worker.Workflow] = "worker"
@@ -63,6 +70,35 @@ func detectDashboardCampaigns(root string) ([]dashboardCampaign, error) {
 	}
 	slices.SortFunc(campaigns, func(a, b dashboardCampaign) int { return strings.Compare(a.Slug, b.Slug) })
 	return campaigns, nil
+}
+
+// readDashboardCampaignModes reads descriptive campaign modes from local policy.
+// Missing or unrecognized modes stay unknown; they never imply live work.
+func readDashboardCampaignModes(path string) (map[string]string, error) {
+	content, err := os.ReadFile(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var policy struct {
+		ControlPlane struct {
+			Campaigns map[string]struct {
+				Mode string `json:"mode"`
+			} `json:"campaigns"`
+		} `json:"control-plane"`
+	}
+	if err := json.Unmarshal(content, &policy); err != nil {
+		return nil, fmt.Errorf("%s is not valid JSON: %w", path, err)
+	}
+	modes := map[string]string{}
+	for slug, campaign := range policy.ControlPlane.Campaigns {
+		if campaign.Mode == "review" || campaign.Mode == "live" {
+			modes[slug] = campaign.Mode
+		}
+	}
+	return modes, nil
 }
 
 // readDashboardCampaignManifest copies optional display metadata from aw.yml.

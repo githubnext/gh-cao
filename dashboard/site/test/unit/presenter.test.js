@@ -2926,7 +2926,16 @@ describe('presenter built-in and custom pages', () => {
   it('exposes the same ordered view modes on production chart and table pages', async () => {
     const rendered = renderDashboard({
       document: authoritativeDashboardDocument,
-      sources: {}
+      sources: {
+        repositories: {
+          source: 'repositories',
+          rows: [{ organization: 'org', repository: 'alpha' }],
+          metadata: {
+            'source-id': 'repositories', 'source-kind': 'fixture', 'as-of': '2026-11-15T02:00:00Z',
+            'retrieved-at': '2026-11-15T02:01:00Z', availability: 'available', completeness: 'complete', freshness: 'fresh'
+          }
+        }
+      }
     });
 
     for (const pageId of ['repositories', 'mcps', 'firewall', 'runs']) {

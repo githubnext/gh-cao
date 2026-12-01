@@ -804,6 +804,29 @@ describe('CLI actions', () => {
     expect(rendered.querySelector('.table-cli-action-button .octicon-sync')).not.toBeNull();
   });
 
+  it('requires confirmation before installing a marketplace package locally', async () => {
+    const action = dashboardDocument.dashboard['cli-actions'].find(
+      candidate => candidate.id === 'add-marketplace-package'
+    );
+    if (!action) throw new Error('Missing Marketplace package action.');
+    setDeclaredCliActions([{
+      id: action.id, label: action.label, icon: action.icon, command: action.command, placement: 'row'
+    }], { canExecute: true });
+    const source = `octo/packages/demo@${'a'.repeat(40)}`;
+    const rendered = renderRowCliAction(action.id, { 'package-source': source });
+    if (!rendered) throw new Error('Missing Marketplace action control.');
+    document.body.append(rendered);
+    rendered.querySelector('button')?.click();
+    expect(rendered.querySelector('.cli-action-command')?.textContent).toBe(`gh cao add ${source}`);
+    expect(queue.enqueue).not.toHaveBeenCalled();
+    rendered.querySelector('.cli-action-confirm')?.dispatchEvent(new MouseEvent('click'));
+    await vi.waitFor(() => expect(queue.enqueue).toHaveBeenCalledWith(
+      expect.objectContaining({ id: action.id, values: { 'package-source': source } }),
+      expect.any(AbortSignal)
+    ));
+    rendered.remove();
+  });
+
   it('never executes a copy-only row action', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', {
@@ -822,7 +845,7 @@ describe('CLI actions', () => {
       icon: action.icon,
       command: action.command,
       placement: 'row',
-      'copy-only': action['copy-only']
+      'copy-only': true
     }], { canExecute: true });
     const rendered = renderRowCliAction('add-marketplace-package', {
       'package-source': 'octo/packages/demo@abc123'

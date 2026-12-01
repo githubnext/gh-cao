@@ -14,8 +14,8 @@ import (
 )
 
 func addCommand(gh ghExecutor) *cobra.Command {
-	var force bool
-	var engine string
+	var force, publish bool
+	var engine, reviewRun string
 	cmd := &cobra.Command{
 		Use:                "add WORKFLOW_OR_CAMPAIGN [OPTIONS...]",
 		Short:              "Install a standalone CAO workflow or campaign",
@@ -40,11 +40,17 @@ and its exact workflow identity. Prepare the shared runtime with gh cao setup.
 Review and publish the workflow, generated lock and policy together.
 Interactive additions separately offer commit/push
 and an opt-in first review run after publication. Both default to No.
-Noninteractive and unchanged workflow additions never publish or run.`,
+Noninteractive and unchanged workflow additions never publish or run.
+
+--publish gives the same consent as answering Yes to the commit/push prompt.
+--review-run OWNER/REPO additionally approves the first review run against that
+exact in-scope target. Both apply only to standalone workflows and are refused
+when CI is set.`,
 		Example: `  gh cao add daily-repo-status
   gh cao add daily-repo-status@v1.2.3
   gh cao add githubnext/gh-cao/.github/workflows/daily-repo-status.md@main
   gh cao add ./my-report.md --force
+  gh cao add daily-repo-status --publish --review-run octo/service
   gh cao add githubnext/gh-cao/dependabot@v1.2.3
   gh cao add ./dependabot --force`,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -65,6 +71,11 @@ Noninteractive and unchanged workflow additions never publish or run.`,
 					return err
 				}
 				if campaign {
+					for _, option := range args[1:] {
+						if option == "--publish" || option == "--review-run" || strings.HasPrefix(option, "--publish=") || strings.HasPrefix(option, "--review-run=") {
+							return errors.New("--publish and --review-run apply only to standalone workflows")
+						}
+					}
 					result, err := installCampaign(cmd.Context(), gh, args[0], args[1:])
 					if err != nil {
 						return err
@@ -91,6 +102,18 @@ Noninteractive and unchanged workflow additions never publish or run.`,
 				options = append(options, "--engine", engine)
 			}
 			prompt := nativeSetupGetPrompt(cmd)
+			if reviewRun != "" && !publish {
+				return errors.New("--review-run requires --publish")
+			}
+			if reviewRun != "" && !repositoryPattern.MatchString(reviewRun) {
+				return errors.New("--review-run requires an exact OWNER/REPO")
+			}
+			if publish {
+				if os.Getenv("CI") != "" {
+					return errors.New("--publish is unavailable when CI is set")
+				}
+				prompt = &approvedWorkflowPrompt{publish: true, target: reviewRun}
+			}
 			if os.Getenv("CI") != "" {
 				prompt = nil
 			}
@@ -115,6 +138,8 @@ Noninteractive and unchanged workflow additions never publish or run.`,
 	}
 	cmd.Flags().BoolVarP(&force, "force", "f", false, "Overwrite installed workflow files without resetting their CAO policy")
 	cmd.Flags().StringVarP(&engine, "engine", "e", "", "Override the gh-aw AI engine")
+	cmd.Flags().BoolVar(&publish, "publish", false, "Approve committing and pushing the workflow, lock and policy to the control repository's default branch")
+	cmd.Flags().StringVar(&reviewRun, "review-run", "", "After publication, approve one review-mode run against this exact OWNER/REPO target")
 	return cmd
 }
 

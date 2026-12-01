@@ -323,8 +323,14 @@ An interactive terminal is not required. Native execution
 is currently supported on Unix. On Windows these actions are copy-only: the
 dashboard shows each command for you to paste into the terminal.
 No maintenance command runs merely because the dashboard starts, and this mode
-does not mutate remote runs, dispatch workflows, change rollout policy or enable
-hosted execution.
+does not mutate remote runs, dispatch workflows or enable hosted execution.
+Campaign row controls run the native `gh cao campaigns mode live|preview CAMPAIGN`
+and `gh cao campaigns enable|disable CAMPAIGN` commands for exactly one declared
+campaign after dashboard confirmation. Mode changes edit only the local
+`.github/workflows/cao.json` and are never committed or pushed; review and commit
+them like any other policy change. Enable and disable act on the control
+repository's own campaign workflows through the operator's GitHub CLI identity
+and never reach target repositories.
 The native adapter uses the ordinary local server. Its
 endpoints require bearer authentication and same-origin mutation requests in
 addition to explicit dashboard confirmation.
@@ -698,7 +704,8 @@ to invoke it as `gh cao`.
 | Surface | Commands | Execution |
 | --- | --- | --- |
 | Policy and workflow controls | `init`, `campaigns mode`, `campaigns enable`, `campaigns disable` | Native Go; `init` is optional local policy-only preparation, not runtime, Pages, or credential setup. |
-| Standalone workflow installation | `add WORKFLOW [--force] [--engine ENGINE]` | gh-aw installs and compiles; CAO registers the standalone workflow in policy. Interactive publication and first run require separate default-No approvals. |
+| Standalone workflow installation | `add WORKFLOW [--force] [--engine ENGINE] [--publish]` | gh-aw installs and compiles; CAO registers the standalone workflow in policy. Interactive publication and first run require separate approvals. |
+| Standalone review dispatch | `run WORKFLOW --target OWNER/REPO` | Native Go verifies published workflow and current policy, then dispatches one exact target in review mode. |
 | Campaign installation | `add CAMPAIGN [GH_AW_ADD_OPTIONS...]` | Native Go; gh-aw owns installation records and workflow generation, Go materializes campaign resources and merges policy. No Node runtime required. |
 | Onboarding and authentication | `setup`, `setup auth github-app\|enterprise-app\|hosted-cli\|token` | Native Go; setup prepares missing monitoring runtime and policy, scope, and authentication, preserving separate read/write and hosted-executor credentials. It does not configure Pages. |
 | Issue-service webhook setup | `setup linear`, `setup jira`, `setup ado` (alias `setup azure-devops`) | Native Go; offline enrollment preparation and provider instructions, with separate receive secrets and outbound safe-output credentials. |
@@ -763,6 +770,7 @@ gh cao setup auth token --help
 gh cao add daily-repo-status
 gh cao add githubnext/gh-cao/dependabot
 gh cao repos add acme/example-service
+gh cao run daily-repo-status --target acme/example-service
 gh cao campaigns mode preview dependabot
 gh cao campaigns enable dependabot
 gh cao campaigns disable dependabot
@@ -844,7 +852,15 @@ The native JSON result for authentication retains `command: "setup-auth"`.
 `add` and package updates through `update` retain gh-aw option passthrough.
 JSON output, repeatable query parameters, stdin queries, interactive
 secret prompts, and command exit codes retain their existing contracts.
-There is no `gh cao run`: workflow execution still belongs to gh-aw.
+`gh cao run WORKFLOW --target OWNER/REPO` is a bounded native route for a
+published standalone workflow. It requires the control checkout's local
+default-branch HEAD to match the remote, an active `workflow_dispatch` workflow with an
+explicit `safe_output_mode` input, and an exact target inside current CAO
+policy. It dispatches one target in `review` mode with safe outputs routed to
+the control repository. Each additional target requires a separate explicit
+command; campaigns and bulk fleet dispatch are not accepted by this command.
+The dashboard action additionally requires a clean checkout before invoking the
+command. The run can spend Actions minutes and AI credits.
 
 ### `gh cao add WORKFLOW_OR_CAMPAIGN`
 
@@ -856,7 +872,7 @@ declared campaign workers without widening policy.
 
 | Operation | Command |
 | --- | --- |
-| Install one standalone workflow | `gh cao add WORKFLOW [--force] [--engine ENGINE]` |
+| Install one standalone workflow | `gh cao add WORKFLOW [--force] [--engine ENGINE] [--publish]` |
 | Install a campaign package | `gh cao add CAMPAIGN [GH_AW_ADD_OPTIONS...]` |
 | Enroll one exact repository | `gh cao repos add OWNER/REPO` |
 
@@ -922,6 +938,12 @@ reinstall the control-plane runtime or plugin. Missing policy is initialized for
 the exact current control repository. Campaign installation never commits, pushes
 or dispatches work. Prepare the root runtime with `gh cao setup`, not `gh cao add`;
 review and commit generated workflows and policy together.
+
+The optional `--publish` flag is a separate, explicit consent to commit and
+push the standalone workflow, generated lock, and policy to the control
+repository's default branch. It is unavailable in CI. The dashboard starter
+action uses this flag only for `daily-repo-status` and presents a confirmation
+before execution; its first review run remains a separate action.
 
 an unsupported file-database repair operation. Neither Activity nor
 Dashboard Actions is switched to the Go executable.

@@ -239,7 +239,7 @@ describe('Overview component boundaries', () => {
     expect(rendered.querySelector('.factory-stations')?.hasAttribute('hidden')).toBe(true);
     expect(rendered.querySelector('.factory-onboarding')?.hasAttribute('hidden')).toBe(false);
     expect(rendered.querySelector('.factory-onboarding-step:not([hidden]) h3')?.textContent).toBe('Set up CAO');
-    expect(rendered.querySelector('.factory-onboarding-step:not([hidden]) button')?.textContent).toContain('Copy gh cao setup');
+    expect(rendered.querySelector('.factory-onboarding-step:not([hidden]) button')?.textContent).toContain('Copy gh cao init');
     expect(rendered.querySelector('.factory-onboarding-step-icon')).toBeNull();
 
     onboardingRows.set([{
@@ -249,8 +249,8 @@ describe('Overview component boundaries', () => {
       'has-artifacts': false
     }]);
     expect(rendered.querySelector('.factory-onboarding-step:not([hidden]) h3')?.textContent).toBe('Choose repositories to monitor');
+    expect(rendered.querySelector('.factory-onboarding-step:not([hidden]) button')?.textContent).toContain('Copy repository enrollment command');
     expect(rendered.querySelector('.factory-onboarding-step:not([hidden]) a')?.getAttribute('href')).toBe('#page-repositories');
-
     onboardingRows.set([{
       'show-onboarding': false,
       'current-step': 'complete',

@@ -1,6 +1,6 @@
 ---
 title: Browse Campaigns and Workflows
-description: Configure registries and browse campaigns and individual workflows without granting the dashboard installation authority.
+description: Browse campaigns and workflows, then confirm a commit-pinned local installation from the dashboard.
 ---
 
 The **Marketplace** page appears under **Updates** in the CAO dashboard. It
@@ -16,22 +16,41 @@ package without one simply shows no README preview.
 Agentics workflow previews use their matching `docs/NAME.md` documentation, or
 the workflow prompt body when no documentation is available.
 
-The browser never contacts registries, and the dashboard never installs
-packages. Local and hosted resolvers read registries only through their trusted
-server-side adapters; the local dashboard's web server receives only normalized
-catalog metadata. Its **Add** action only copies the canonical command:
+The browser never contacts registries. Local and hosted resolvers read registries
+only through their trusted server-side adapters; the local dashboard's web server
+receives only normalized catalog metadata.
+
+In the authorized local dashboard, **Add** opens an approval dialog showing the
+exact command. Confirm it to install into the checkout where `gh cao dashboard`
+is running. CAO packages use:
 
 ```sh
 gh cao add OWNER/REPOSITORY[/PATH]@COMMIT
 ```
 
-Individual workflow entries instead copy:
+Individual workflow entries instead use:
 
 ```sh
 gh aw add githubnext/agentics/workflows/WORKFLOW.md@COMMIT
 ```
 
-Review the command and run it separately from a trusted checkout.
+Only one GitHub source pinned to a full commit can execute through this local
+action. It accepts no extra options, including overwrite, publication, or
+auto-merge flags. The native CLI performs installation and validation. Existing
+file conflicts and missing runtime requirements are reported, not bypassed.
+Follow the result in **Maintenance > Commands**.
+
+Installation may download sources and compile workflows. It does **not** commit,
+push, enable workflows, or dispatch a run. Review the installed sources, generated
+files, triggers, credentials, and CAO policy before publishing through your normal
+review process. Publishing a scheduled workflow can start future executions.
+An ordinary Agentics workflow installed with `gh aw add` is **not** automatically
+registered as a CAO-governed standalone workflow; that requires the CAO control
+import and policy registration described in [Configuration](configuration.md).
+
+Other dashboard modes retain command copying; this local action does not extend
+hosted installation permissions. When copying, run the reviewed command separately
+from the intended trusted checkout.
 `gh cao add` and `gh aw add` install packages without using AI. AI is used only
 when installed agentic workflows run; copying or running an add command does
 not start those workflows.

@@ -3,8 +3,71 @@ title: Set Up CAO
 description: Open a local dashboard with authenticated GitHub CLI and no cloud deployment, or set up shared monitoring.
 ---
 
-Start with existing GitHub Agentic Workflow evidence on your own machine.
-Shared monitoring and automation are separate, optional steps.
+Start the dashboard in UI-managed local-development mode. Its target list begins
+empty; you add exact repositories before their workflow evidence is collected.
+Policy, monitoring, credentials, installation, publication, and execution are
+separate decisions.
+
+## Golden path
+
+Each dashboard action runs the canonical command it shows, usually `gh cao`,
+only after you confirm it. Local policy and target selection do not configure
+GitHub Actions credentials or publish workflows.
+
+| Step | Dashboard | Canonical command | Access |
+| --- | --- | --- | --- |
+| 1. Open CAO | Start the dashboard from the control checkout | `gh cao dashboard --ui-managed` | Local server and private cache. Starts with no monitored targets. |
+| 2. Initialize policy | Welcome, **Create local policy** | `gh cao init` | Writes only `.github/workflows/cao.json` in the local checkout. No credentials or remote changes. |
+| 3. Add target scope | **Repositories**, **Add** | `gh cao repos add OWNER/REPO` | Adds the exact repository to local CAO policy and the UI-managed monitoring list after confirmation. A wildcard resolves once to current exact matches. |
+| 4. Monitor | Overview | Local collection | Read-only, limited to approved targets and the local `gh` identity's access. |
+| 5. Add a workflow | Marketplace, **Add** | `gh cao add <source>@<full-sha>` | Installs and registers the pinned workflow locally. Does not publish, enable, or run it. |
+| 6. Publish the starter workflow | Welcome, **Add and publish daily-repo-status** | `gh cao add daily-repo-status --publish` | Separate confirmation; commits and pushes workflow, generated lock, and review-mode policy to the control repository's default branch. Does not write to targets or dispatch a run. |
+| 7. Run a standalone workflow | Welcome, select an approved repository, **Run in review** | `gh cao run daily-repo-status --target OWNER/REPO` | One explicit review-mode dispatch. Reads that target; proposes outputs in the control repository. Repeat per target; no implicit bulk dispatch. |
+| 8. Add a campaign | Marketplace, **Add** | `gh cao add <source>@<full-sha>` | Installs campaign files locally; does not publish, enable, or run it. Campaign dispatch is not yet exposed in this dashboard. |
+
+Steps 1 to 5 are local and reviewable. Publishing and dispatch are separate,
+explicitly confirmed remote actions. Campaign execution and interactive
+authentication setup remain CLI handoffs, not dashboard actions.
+
+### Read and write are separate
+
+- **Read** for local monitoring comes from your signed-in `gh` identity and is
+  limited to repositories that identity can read. A hosted workflow's read
+  credential is configured separately after targets and workflow permissions
+  are known. Public-only workflows may use the built-in `GITHUB_TOKEN`; private
+  or internal targets may require an App or a fine-grained token pair.
+- **Write** covers only the safe outputs a workflow declares, such as an issue,
+  comment, or pull request. It uses a separate write App, or a separate write
+  token. The write App covers only the control repository unless you add exact
+  repositories with `--write-repository`.
+- **Credential preference:** enterprise-owned Apps first, then
+  organization-owned Apps, then fine-grained token pairs. Setup never falls
+  back silently. Repository access does not imply rights to create or install
+  an enterprise or organization App. The dashboard does not collect secrets or
+  private keys; use the canonical interactive command
+  `gh cao setup auth <method>` when credential setup is needed. See
+  [Authentication](authentication.md#choose-cross-repository-authentication).
+
+### When each boundary is decided
+
+| Boundary | Decided when | Based on | Stored in |
+| --- | --- | --- | --- |
+| Dashboard reach | Each collection | Your local `gh` sign-in. It can never exceed what you can read. | Nothing (it is your session) |
+| Dashboard monitoring list | Each confirmed **Repositories > Add** in `--ui-managed` mode | Exact repositories approved through `gh cao repos add`; wildcards expand once | Private local cache (`monitoring-scope.json`) |
+| CAO repository scope | `gh cao repos add` | Exact repository identities and current policy bounds | `control-plane.scope` in `cao.json` |
+| Monitoring collection | Each local collection pass | Approved monitoring list intersected with local `gh` access | Local session; no new credential |
+| Authentication profile | After target and workflow requirements are known | Visibility, declared permissions, and the operator's App/token administration rights | Actions variables and secrets |
+| Read credential reach | `gh cao setup auth` | Control repository and exact policy allowlist | App installation or token pair |
+| Per-run read token | Each run, before the agent starts | The workflow's declared `read_*` permissions, narrowed to the resolved repository | Short-lived and never stored |
+| Write credential reach | `setup auth` | Control repository plus each `--write-repository` | Write App installation or token |
+| Per-output write token | Each safe output | That handler's permissions, at the admitted target only | Short-lived and never stored |
+| Enablement and mode | Your reviewed commit | Policy. `review` is the default; `live` needs explicit policy. | `cao.json` at the exact workflow SHA |
+| Run admission | Each run | Policy at the exact workflow SHA, revalidated by every worker | Run evidence |
+
+A credential never widens policy, and policy never grants a capability that the
+compiled workflow does not declare. Anything missing, whether policy,
+credential, access, or evidence, stops the step. CAO does not assume broader
+access to fill the gap.
 
 ## Open a local dashboard (no deployment)
 

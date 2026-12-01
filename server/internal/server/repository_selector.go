@@ -39,9 +39,10 @@ func (a *App) repositorySelector(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
 	defer cancel()
 	payload, err := json.Marshal(struct {
+		ID    string `json:"id"`
 		Text  string `json:"text"`
 		Limit int    `json:"limit"`
-	}{input.Text, selector.Query.Limit})
+	}{input.ID, input.Text, selector.Query.Limit})
 	if err != nil {
 		writeError(r.Context(), w, http.StatusBadRequest, "Invalid repository search.")
 		return

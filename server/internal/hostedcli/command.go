@@ -18,6 +18,16 @@ const (
 	KindCaoSetup Kind = "cao-setup"
 	// KindCaoReposAdd stages local policy enrollment through the native CLI.
 	KindCaoReposAdd Kind = "cao-repos-add"
+	// KindCaoCampaignMode stages one campaign's local policy mode through the native CLI.
+	KindCaoCampaignMode Kind = "cao-campaign-mode"
+	// KindCaoCampaignWorkflows enables or disables one campaign's control-repository workflows.
+	KindCaoCampaignWorkflows Kind = "cao-campaign-workflows"
+	// KindLocalPackageAdd installs an immutable marketplace source in the local checkout only.
+	KindLocalPackageAdd Kind = "local-package-add"
+	// KindLocalWorkflowPublish adds one pinned standalone workflow and publishes it to the control repository.
+	KindLocalWorkflowPublish Kind = "local-workflow-publish"
+	// KindCaoWorkflowRun dispatches one review-mode run of a published standalone workflow for one target.
+	KindCaoWorkflowRun Kind = "cao-workflow-run"
 )
 
 // ErrNotHosted reports a declared command that hosted execution refuses.

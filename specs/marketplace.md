@@ -1,7 +1,17 @@
 # CAO Campaign and Workflow Marketplace
 
-The marketplace is a read-only catalog projection. It does not install packages
-or grant control-plane authority.
+The marketplace is a read-only catalog projection. Discovery does not install
+packages or grant control-plane authority.
+
+The separately authorized local operator queue MAY expose confirmed installation
+actions. The dashboard MUST select `gh cao add` for a resolver-produced CAO
+package command and `gh aw add` for a resolver-produced individual workflow
+command, without interpreting a generic workflow as CAO-governed. Queue admission
+and native execution MUST independently require one GitHub source coordinate
+pinned to a full commit and reject extra options. Installation MUST run
+noninteractively in the local control checkout, without publication, workflow
+enablement, or dispatch. Hosted execution MUST continue to reject these actions.
+Installation failures MUST be exposed through the normal command queue.
 
 ## Registry configuration
 

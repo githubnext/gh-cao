@@ -60,6 +60,7 @@ func TestDashboardRepositoryLookupIsPrivateReadOnlyAndBounded(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("POSIX GitHub CLI fixture")
 	}
+
 	directory := t.TempDir()
 	argsPath := filepath.Join(directory, "arguments")
 	executable := filepath.Join(directory, "gh")
@@ -146,6 +147,41 @@ fi
 	_ = response.Body.Close()
 	if response.StatusCode != http.StatusNotFound {
 		t.Fatal("lookup was reachable without the native adapter capability")
+	}
+}
+
+func TestDashboardReviewRepositorySearchOnlyReturnsApprovedTargets(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("POSIX GitHub CLI fixture")
+	}
+	cache := t.TempDir()
+	configuration := &dashboardConfiguration{
+		path:           filepath.Join(cache, "cao.json"),
+		monitoringPath: dashboardMonitoringPath(cache),
+	}
+	dashboardConfigurationTestPolicy(t, configuration.path, "octo/approved", "octo/not-approved")
+	if err := writeDashboardFileAtomic(configuration.monitoringPath, []byte(`["octo/approved"]`)); err != nil {
+		t.Fatal(err)
+	}
+	executable := filepath.Join(cache, "gh")
+	if err := os.WriteFile(executable, []byte("#!/bin/sh\nprintf '%s' '[{\"fullName\":\"octo/approved\"},{\"fullName\":\"octo/not-approved\"}]'\n"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("GH_PATH", executable)
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/",
+		strings.NewReader(`{"id":"run-daily-repo-status","text":"octo/re","limit":20}`))
+	response := httptest.NewRecorder()
+	scopeContext := context.WithValue(t.Context(), dashboardConfigurationKey{}, configuration)
+	dashboardRepositorySearchScoped(response, request, "", scopeContext, nil)
+	if response.Code != http.StatusOK {
+		t.Fatalf("scoped lookup failed: %d %s", response.Code, response.Body)
+	}
+	var rows []map[string]any
+	if err := json.Unmarshal(response.Body.Bytes(), &rows); err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != 1 || rows[0]["fullName"] != "octo/approved" {
+		t.Fatalf("review selector returned unapproved repositories: %#v", rows)
 	}
 }
 

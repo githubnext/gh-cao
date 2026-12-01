@@ -203,6 +203,12 @@
       "objective": "Present a stable alphabetical directory that can be loaded in bounded pages.",
       "acceptance": "Preserve resolver-produced provenance and package metadata. Order by package name and immutable source so continuation pages neither skip nor duplicate entries; discovery grants no installation authority.",
       "from": "marketplace-packages",
+      "compute": [
+        { "as": "_cao-add-command", "function": "concat", "args": [{ "value": "gh cao add " }, { "field": "package-source" }] },
+        { "as": "_aw-add-command", "function": "concat", "args": [{ "value": "gh aw add " }, { "field": "package-source" }] },
+        { "as": "cao-package", "function": "equals-any", "args": [{ "field": "add-command" }, { "field": "_cao-add-command" }] },
+        { "as": "aw-workflow", "function": "equals-any", "args": [{ "field": "add-command" }, { "field": "_aw-add-command" }] }
+      ],
       "order-by": [
         { "field": "package-name", "direction": "asc" },
         { "field": "package-source", "direction": "asc" }
@@ -213,7 +219,7 @@
       "subject": "Expose normalized marketplace package records for source-coordinate lookup by the detail view.",
       "objective": "Locate the resolver-produced package record for a source coordinate supplied by the consuming view.",
       "acceptance": "Use the returned package-source, registry, ref, and resolved-commit fields when inspecting a matching record; the query itself does not filter by coordinate, and an absent match is not proof of package nonexistence or approval.",
-      "from": "marketplace-packages"
+      "from": "marketplace-directory"
     },
     {
       "name": "friction-by-workflow",

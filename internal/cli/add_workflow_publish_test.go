@@ -482,3 +482,81 @@ func TestWorkflowFirstRunRejectsAmbiguousFrontmatter(t *testing.T) {
 		})
 	}
 }
+
+func TestWorkflowAddFlagsApproveAndRunPublishedWorkflow(t *testing.T) {
+	cmd, baseGH, _, _ := setupPublishFixture(t, true)
+	writeTestFile(t, policyPath, strings.ReplaceAll(standalonePolicy, "acme", "org"))
+	setupPublishTestGit(t, cmd, "add", policyPath)
+	setupPublishTestGit(t, cmd, "commit", "--quiet", "-m", "Review scoped policy")
+	setupPublishTestGit(t, cmd, "push", "--quiet", "origin", "main")
+	var runs [][]string
+	gh := func(ctx context.Context, args ...string) (string, string, error) {
+		switch {
+		case args[0] == "aw" && args[1] == "add":
+			installWorkflowFixture(t, workflowDispatchFixture)
+			return "", "", nil
+		case args[0] == "aw" && args[1] == "compile":
+			return "", "", nil
+		case args[0] == "aw" && args[1] == "parse":
+			return fakeWorkflowParse(t, args)
+		case args[0] == "aw" && args[1] == "run":
+			runs = append(runs, args)
+			return `[{"workflow":"daily-repo-status","lock_file":"daily-repo-status.lock.yml","status":"triggered"}]`,
+				"To see the workflow run, visit: https://github.com/org/control/actions/runs/42\nTriggered workflow: daily-repo-status.lock.yml\n", nil
+		case args[0] == "repo" && strings.Contains(strings.Join(args, " "), "defaultBranchRef"):
+			return `{"nameWithOwner":"org/control","defaultBranchRef":{"name":"main"}}`, "", nil
+		case args[0] == "repo":
+			return "org/control", "", nil
+		case strings.Contains(strings.Join(args, " "), "/actions/workflows/"):
+			return `{"path":".github/workflows/daily-repo-status.lock.yml","state":"active"}`, "", nil
+		case strings.Contains(strings.Join(args, " "), "/actions/runs/"):
+			commit := setupPublishTestGit(t, cmd, "rev-parse", "HEAD")
+			return `{"head_sha":"` + commit + `","path":".github/workflows/daily-repo-status.lock.yml","event":"workflow_dispatch","html_url":"https://github.com/org/control/actions/runs/42"}`, "", nil
+		default:
+			return baseGH(ctx, args...)
+		}
+	}
+	execute := func(args ...string) (map[string]any, error) {
+		root, stdout, _ := testCommand(t, gh, nil)
+		root.SetContext(cmd.Context())
+		root.SetArgs(args)
+		if err := root.Execute(); err != nil {
+			return nil, err
+		}
+		var result map[string]any
+		return result, json.Unmarshal(stdout.Bytes(), &result)
+	}
+	if _, err := execute("add", "daily-repo-status", "--review-run", "org/target"); err == nil || !strings.Contains(err.Error(), "requires --publish") {
+		t.Fatalf("review run without publish: %v", err)
+	}
+	result, err := execute("add", "daily-repo-status", "--publish")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result["publication"].(map[string]any)["status"] != "published" || result["firstRun"].(map[string]any)["status"] != "not-requested" || len(runs) != 0 {
+		t.Fatalf("publish-only result=%v runs=%q", result, runs)
+	}
+	if _, err := execute("run", "daily-repo-status"); err == nil {
+		t.Fatal("run without target was accepted")
+	}
+	result, err = execute("run", "daily-repo-status", "--target", "org/target")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"aw", "run", ".github/workflows/daily-repo-status.md", "--ref", "main", "--json",
+		"--raw-field", "max_repos=1", "--raw-field", "safe_output_mode=review",
+		"--raw-field", "safe_output_repo=org/control", "--raw-field", "target_repo=org/target"}
+	if len(runs) != 1 || !reflect.DeepEqual(runs[0], want) || result["mode"] != "review" || result["run"].(map[string]any)["status"] != "requested" {
+		t.Fatalf("run result=%v runs=%q", result, runs)
+	}
+	if _, err := execute("run", "daily-repo-status", "--target", "other/target"); err == nil || !strings.Contains(err.Error(), "outside explicit CAO scope") {
+		t.Fatalf("out-of-scope target: %v", err)
+	}
+	t.Setenv("CI", "true")
+	if _, err := execute("add", "daily-repo-status", "--publish"); err == nil {
+		t.Fatal("CI publish was accepted")
+	}
+	if _, err := execute("run", "daily-repo-status", "--target", "org/target"); err == nil {
+		t.Fatal("CI run was accepted")
+	}
+}
