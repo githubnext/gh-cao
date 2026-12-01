@@ -47,7 +47,10 @@ describe('entity card templates', () => {
       'icon-field': 'package-icon',
       title: { field: 'package-name' },
       subtitle: { field: 'package-description' },
-      actions: [{ action: 'add-marketplace-package', context: ['package-source'] }]
+      actions: [
+        { action: 'add-marketplace-package', context: ['package-source'], when: { field: 'cao-package', equals: true } },
+        { action: 'add-marketplace-workflow', context: ['package-source'], when: { field: 'aw-workflow', equals: true } }
+      ]
     });
   });
 
@@ -94,16 +97,21 @@ describe('entity card templates', () => {
     expect(pages.indexing.experimental).toBe(false);
   });
 
-  it('declares the marketplace action as copy-only', () => {
+  it('declares local marketplace installation actions with distinct native commands', () => {
     expect(dashboard['cli-actions'].find(
       (/** @type {Record<string, any>} */ action) => action.id === 'add-marketplace-package'
     )).toMatchObject({
       label: 'Add',
       icon: 'plus',
       command: 'gh cao add {{package-source}}',
-      placement: 'row',
-      'copy-only': true
+      placement: 'row'
     });
+    expect(dashboard['cli-actions'].find(
+      (/** @type {Record<string, any>} */ action) => action.id === 'add-marketplace-package'
+    )?.['copy-only']).not.toBe(true);
+    expect(dashboard['cli-actions'].find(
+      (/** @type {Record<string, any>} */ action) => action.id === 'add-marketplace-workflow'
+    )).toMatchObject({ command: 'gh aw add {{package-source}}', placement: 'row' });
   });
 
   it('declares the factory campaign cards in JSON', () => {

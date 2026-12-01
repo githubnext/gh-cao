@@ -65,6 +65,30 @@ func TestLocalMaintenanceExactTargetsAndHostedSeparation(t *testing.T) {
 	}
 }
 
+func TestLocalPackageInstallationIsPinnedAndNeverHosted(t *testing.T) {
+	source := "octo/catalog/reports@" + strings.Repeat("a", 40)
+	workflow := "octo/catalog/workflows/report.md@" + strings.Repeat("b", 40)
+	for _, command := range []string{"gh cao add " + source, "gh aw add " + workflow} {
+		plan, err := PlanLocalMaintenance(command)
+		if err != nil || plan.Kind != KindLocalPackageAdd || plan.Repository != "" {
+			t.Fatalf("local install rejected: %+v %v", plan, err)
+		}
+		if _, err := PlanCommand(command, "octo/control"); err == nil {
+			t.Fatalf("local installation expanded hosted execution: %s", command)
+		}
+	}
+	for _, command := range []string{
+		"gh cao add octo/catalog/reports@main", "gh cao add " + source + " --force",
+		"gh cao add " + source + " --create-pull-request", "gh cao add " + source + " " + source,
+		"gh cao add octo/catalog/../reports@" + strings.Repeat("a", 40),
+		"gh aw add " + source, "gh aw add " + workflow + " --dir /tmp", "gh aw add ./report.md",
+	} {
+		if _, err := PlanLocalMaintenance(command); err == nil {
+			t.Fatalf("unsafe local installation admitted: %s", command)
+		}
+	}
+}
+
 func TestLocalCampaignControlAcceptsOneDeclaredCampaign(t *testing.T) {
 	for command, kind := range map[string]Kind{
 		"gh cao campaigns mode live security":    KindCaoCampaignMode,

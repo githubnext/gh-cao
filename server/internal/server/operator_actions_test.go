@@ -80,6 +80,18 @@ func TestOperatorProductionMaintenanceCatalogAdmission(t *testing.T) {
 			}
 		}
 	}
+	for id, source := range map[string]string{
+		"add-marketplace-package":  "octo/catalog/reports@" + strings.Repeat("a", 40),
+		"add-marketplace-workflow": "octo/catalog/workflows/report.md@" + strings.Repeat("b", 40),
+	} {
+		invocation, err := app.admitOperatorAction(t.Context(), hostedcli.Request{ID: id, Values: map[string]string{"package-source": source}})
+		if err != nil || invocation.Repository != "" {
+			t.Fatalf("local marketplace install failed admission: %+v %v", invocation, err)
+		}
+		if _, err := app.admitOperatorAction(t.Context(), hostedcli.Request{ID: id, Values: map[string]string{"package-source": "octo/catalog/reports@main"}}); err == nil {
+			t.Fatal("mutable marketplace source admitted")
+		}
+	}
 }
 
 func TestOperatorEnrollmentReachesNativeAdapterOutsideMaintenanceScope(t *testing.T) {
@@ -122,6 +134,17 @@ func TestOperatorEnrollmentReachesNativeAdapterOutsideMaintenanceScope(t *testin
 	}
 	if args := <-calls; strings.Join(args, " ") != "campaigns mode live security" {
 		t.Fatalf("unexpected native argv: %v", args)
+	}
+	code, err = app.callOperatorAdapter(t.Context(), operational.CLICommand{
+		ID: 4, CLICommandInvocation: operational.CLICommandInvocation{
+			Command: "gh cao setup --repository octo/new-target", Repository: "octo/new-target",
+		},
+	}, func(string, []byte) {})
+	if err != nil || code == nil || *code != 0 {
+		t.Fatalf("first setup incorrectly required existing maintenance scope: %v %v", code, err)
+	}
+	if args := <-calls; strings.Join(args, " ") != "setup --repository octo/new-target" {
+		t.Fatalf("unexpected setup argv: %v", args)
 	}
 }
 

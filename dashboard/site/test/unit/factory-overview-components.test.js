@@ -238,8 +238,8 @@ describe('Overview component boundaries', () => {
     expect(rendered.classList.contains('factory-floor-onboarding')).toBe(true);
     expect(rendered.querySelector('.factory-stations')?.hasAttribute('hidden')).toBe(true);
     expect(rendered.querySelector('.factory-onboarding')?.hasAttribute('hidden')).toBe(false);
-    expect(rendered.querySelector('.factory-onboarding-step:not([hidden]) h3')?.textContent).toBe('Set up CAO');
-    expect(rendered.querySelector('.factory-onboarding-step:not([hidden]) button')?.textContent).toContain('Copy gh cao setup');
+    expect(rendered.querySelector('.factory-onboarding-step:not([hidden]) h3')?.textContent).toBe('Choose repositories');
+    expect(rendered.querySelector('.factory-onboarding-step:not([hidden]) button')?.textContent).toContain('Copy setup command');
     expect(rendered.querySelector('.factory-onboarding-step-icon')).toBeNull();
 
     onboardingRows.set([{
@@ -248,8 +248,8 @@ describe('Overview component boundaries', () => {
       'has-repositories': false,
       'has-artifacts': false
     }]);
-    expect(rendered.querySelector('.factory-onboarding-step:not([hidden]) h3')?.textContent).toBe('Choose repositories');
-    expect(rendered.querySelector('.factory-onboarding-step:not([hidden]) a')?.getAttribute('href')).toBe('#page-repositories');
+    expect(rendered.querySelector('.factory-onboarding-step:not([hidden]) h3')?.textContent).toBe('Add repositories');
+    expect(rendered.querySelector('.factory-onboarding-step:not([hidden]) button')?.textContent).toContain('Copy repository enrollment command');
 
     onboardingRows.set([{
       'show-onboarding': true,
@@ -257,7 +257,7 @@ describe('Overview component boundaries', () => {
       'has-repositories': true,
       'has-artifacts': false
     }]);
-    expect(rendered.querySelector('.factory-onboarding-step:not([hidden]) h3')?.textContent).toBe('Add workflows or campaigns');
+    expect(rendered.querySelector('.factory-onboarding-step:not([hidden]) h3')?.textContent).toBe('Add an Agentic Workflow');
     expect(rendered.querySelector('.factory-onboarding-step:not([hidden]) a')?.getAttribute('href')).toBe('#page-marketplace');
 
     onboardingRows.set([{
@@ -329,7 +329,7 @@ describe('Overview component boundaries', () => {
 
     expect(rendered.querySelector('h2')?.textContent).toBe('Welcome to CAO!');
     expect(rendered.querySelector('.factory-intro-copy > p')?.textContent)
-      .toBe('Set up CAO in this checkout before choosing what it should operate.');
+      .toBe('Start read-only: choose the repositories CAO should monitor.');
     expect(rendered.querySelector('.factory-rhythm')?.hasAttribute('hidden')).toBe(true);
     expect(rendered.classList.contains('factory-intro-onboarding')).toBe(true);
 
@@ -340,7 +340,7 @@ describe('Overview component boundaries', () => {
       'has-artifacts': false
     }]);
     expect(rendered.querySelector('.factory-intro-copy > p')?.textContent)
-      .toBe('Choose the repositories this control plane should include.');
+      .toBe('Choose the repositories CAO should monitor.');
 
     onboardingRows.set([{
       'show-onboarding': true,
@@ -349,7 +349,7 @@ describe('Overview component boundaries', () => {
       'has-artifacts': false
     }]);
     expect(rendered.querySelector('.factory-intro-copy > p')?.textContent)
-      .toBe('Add an Agentic Workflow or campaign.');
+      .toBe('CAO is monitoring your repositories. Add an Agentic Workflow to put them to work.');
 
     onboardingRows.set([{
       'show-onboarding': false,

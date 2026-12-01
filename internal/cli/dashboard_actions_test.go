@@ -2,11 +2,13 @@ package cli
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"io"
 	"net/http"
 	"os"
 	"path/filepath"
+	"reflect"
 	"runtime"
 	"strings"
 	"testing"
@@ -65,6 +67,7 @@ func TestDashboardEnrollmentExecutesWithoutTerminalApproval(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+
 	defer cleanup()
 	data, err := os.ReadFile(filename)
 	if err != nil {
@@ -94,6 +97,108 @@ func TestDashboardEnrollmentExecutesWithoutTerminalApproval(t *testing.T) {
 		!bytes.Contains(body, []byte(`"data":"octo/new-repository\n"`)) ||
 		!bytes.Contains(body, []byte(`"complete":true,"exitCode":0`)) {
 		t.Fatalf("enrollment did not execute through the native queue adapter: %s %v", body, err)
+	}
+}
+
+func TestDashboardSetupApprovesUIManagedMonitoring(t *testing.T) {
+	dashboardTestActionExecutable(t)
+	executable := filepath.Join(t.TempDir(), "native-setup")
+	script := "#!/bin/sh\n[ \"$*\" = 'setup --repository octo/* --json' ] || exit 3\nprintf '{\"command\":\"setup\",\"repositories\":[\"octo/public\"]}\\n'\n"
+	if err := os.WriteFile(executable, []byte(script), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	cache := t.TempDir()
+	configuration := &dashboardConfiguration{path: filepath.Join(cache, "cao.json"), monitoringPath: dashboardMonitoringPath(cache)}
+	ctx := context.WithValue(t.Context(), dashboardConfigurationKey{}, configuration)
+	filename, cleanup, err := startDashboardActionAdapterWithExecutable(ctx, nil, cache, executable, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer cleanup()
+	data, err := os.ReadFile(filename)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var config struct{ AdapterURL string }
+	if err := json.Unmarshal(data, &config); err != nil {
+		t.Fatal(err)
+	}
+	request, err := http.NewRequestWithContext(t.Context(), http.MethodPost, config.AdapterURL+"/execute", strings.NewReader(`["setup","--repository","octo/*"]`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	request.Header.Set("X-Command-ID", "1")
+	response, err := (&http.Client{Timeout: 5 * time.Second}).Do(request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = response.Body.Close() }()
+	body, err := io.ReadAll(response.Body)
+	if err != nil || !bytes.Contains(body, []byte(`"complete":true,"exitCode":0`)) {
+		t.Fatalf("setup did not complete: %s %v", body, err)
+	}
+	repositories, err := readDashboardMonitoring(configuration.monitoringPath)
+	if err != nil || !reflect.DeepEqual(repositories, []string{"octo/public"}) {
+		t.Fatalf("setup scope was not approved for monitoring: %v %v", repositories, err)
+	}
+}
+
+func TestDashboardInstallArguments(t *testing.T) {
+	source := "octo/catalog/reports@" + strings.Repeat("a", 40)
+	workflow := "octo/catalog/workflows/report.md@" + strings.Repeat("b", 40)
+	for _, args := range [][]string{{"add", source}, {"aw", "add", workflow}} {
+		if !dashboardInstallArgs(args) || dashboardActionArgs(args, nil) != nil {
+			t.Fatalf("pinned installation rejected: %v", args)
+		}
+	}
+	for _, args := range [][]string{
+		{"add", "octo/catalog/reports@main"}, {"add", source, "--force"},
+		{"add", source, "--create-pull-request"}, {"aw", "add", source},
+		{"aw", "add", workflow, "--repo", "octo/remote"}, {"add", "./report.md"},
+		{"add", "octo/catalog/../reports@" + strings.Repeat("a", 40)},
+	} {
+		if dashboardInstallArgs(args) || dashboardActionArgs(args, nil) == nil {
+			t.Fatalf("unsafe installation admitted: %v", args)
+		}
+	}
+}
+
+func TestDashboardInstallExecutesCanonicalCommand(t *testing.T) {
+	for _, test := range []struct {
+		name, args, output string
+	}{
+		{"campaign", `["add","octo/catalog/reports@` + strings.Repeat("a", 40) + `"]`, `"data":"add\n"`},
+		{"workflow", `["aw","add","octo/catalog/workflows/report.md@` + strings.Repeat("b", 40) + `"]`, "gh argument: add"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			filename, cleanup, err := startDashboardActionAdapterWithExecutable(t.Context(), nil, t.TempDir(), dashboardTestActionExecutable(t), nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer cleanup()
+			data, err := os.ReadFile(filename)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var config struct{ AdapterURL string }
+			if err := json.Unmarshal(data, &config); err != nil {
+				t.Fatal(err)
+			}
+			request, err := http.NewRequestWithContext(t.Context(), http.MethodPost, config.AdapterURL+"/execute", strings.NewReader(test.args))
+			if err != nil {
+				t.Fatal(err)
+			}
+			request.Header.Set("X-Command-ID", "1")
+			response, err := (&http.Client{Timeout: 5 * time.Second}).Do(request)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer func() { _ = response.Body.Close() }()
+			body, err := io.ReadAll(response.Body)
+			if err != nil || response.StatusCode != 200 || !bytes.Contains(body, []byte(test.output)) || !bytes.Contains(body, []byte(`"complete":true,"exitCode":0`)) {
+				t.Fatalf("canonical install did not execute: %d %s %v", response.StatusCode, body, err)
+			}
+		})
 	}
 }
 

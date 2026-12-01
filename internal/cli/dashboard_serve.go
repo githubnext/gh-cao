@@ -122,18 +122,23 @@ func serveDashboard(cmd *cobra.Command, _ string, repositories []string, cache s
 	defer cleanup()
 	namespace := dashboardPostgresNamespace(repositories)
 	configuration := &dashboardConfiguration{path: policyPath, builtins: slices.Clone(repositories)}
+	if options.uiManaged {
+		namespace = dashboardPostgresNamespace([]string{"ui-managed:" + cache})
+		configuration.monitoringPath = dashboardMonitoringPath(cache)
+		configuration.builtins = nil
+	}
 	localRepository := options.localRepository
 	if localRepository == "" {
 		localRepository = dashboardCheckoutRepository(ctx)
 	}
-	if localRepository != "" && !slices.Contains(configuration.builtins, localRepository) {
+	if !options.uiManaged && localRepository != "" && !slices.Contains(configuration.builtins, localRepository) {
 		configuration.builtins = append(configuration.builtins, localRepository)
 	}
 	configuration.owner, _, _ = strings.Cut(localRepository, "/")
-	if configuration.owner == "" {
+	if configuration.owner == "" && len(repositories) > 0 {
 		configuration.owner, _, _ = strings.Cut(repositories[0], "/")
 	}
-	initialConfiguration, err := readDashboardConfiguration(configuration.path)
+	initialConfiguration, err := configuration.read()
 	if err != nil {
 		return err
 	}
@@ -209,7 +214,16 @@ func serveDashboard(cmd *cobra.Command, _ string, repositories []string, cache s
 			if err := refreshDashboardConfigurationSnapshot(ctx, cache); err != nil {
 				return err
 			}
-			return ingest()
+			if err := ingest(); err != nil {
+				return err
+			}
+			if options.uiManaged {
+				select {
+				case ingestRequests <- struct{}{}:
+				default:
+				}
+			}
+			return nil
 		}, cmd.ErrOrStderr())
 	}()
 	defer func() { cancel(); <-configurationDone }()
@@ -230,7 +244,14 @@ func serveDashboard(cmd *cobra.Command, _ string, repositories []string, cache s
 		return nil
 	}
 	collect := func() {
-		if _, err := collectDashboard(ctx, repositories, cache, options, gh, logs); err != nil && ctx.Err() == nil {
+		scope := repositories
+		if options.uiManaged {
+			scope = configuration.current.Load().monitored
+		}
+		if len(scope) == 0 {
+			return
+		}
+		if _, err := collectDashboard(ctx, scope, cache, options, gh, logs); err != nil && ctx.Err() == nil {
 			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Dashboard refresh failed; previous snapshot retained: %v\n", err)
 		}
 		if ctx.Err() == nil {

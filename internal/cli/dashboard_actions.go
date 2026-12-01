@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
 	"encoding/hex"
@@ -25,6 +26,18 @@ var dashboardWorkflowTarget = regexp.MustCompile(`^(?:\.github/workflows/)?[A-Za
 var dashboardSourceTarget = regexp.MustCompile(`^https://github\.com/[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*$`)
 
 var dashboardEnrollmentPattern = regexp.MustCompile(`^[A-Za-z0-9_.*-]+/[A-Za-z0-9_.*-]+$`)
+var dashboardPinnedPackage = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*@[a-f0-9]{40}$`)
+
+func dashboardInstallArgs(args []string) bool {
+	source := ""
+	switch {
+	case len(args) == 2 && args[0] == "add":
+		source = args[1]
+	case len(args) == 3 && args[0] == "aw" && args[1] == "add" && strings.Contains(args[2], ".md@"):
+		source = args[2]
+	}
+	return len(source) <= 200 && !strings.Contains(source, "..") && dashboardPinnedPackage.MatchString(source)
+}
 
 func nativeRepositoryOperationsAllowed(repository string) bool {
 	return !strings.EqualFold(repository, "github/gh-aw")
@@ -53,11 +66,11 @@ func dashboardCampaignArgs(args []string) bool {
 }
 
 func dashboardActionArgs(args, repositories []string) error {
-	if dashboardCampaignArgs(args) {
+	if dashboardCampaignArgs(args) || dashboardInstallArgs(args) {
 		return nil
 	}
 	if dashboardSetupArgs(args) {
-		if !nativeRepositoryOperationsAllowed(args[2]) {
+		if len(args) == 3 && !nativeRepositoryOperationsAllowed(args[2]) {
 			return errors.New("github/gh-aw is excluded from CAO operations")
 		}
 		return nil
@@ -308,7 +321,12 @@ func startDashboardActionAdapterWithExecutable(ctx context.Context, repositories
 		}
 		program := "gh"
 		childArgs := append([]string{"aw"}, args...)
-		if dashboardEnrollmentArgs(args) || dashboardSetupArgs(args) || dashboardCampaignArgs(args) {
+		if dashboardInstallArgs(args) {
+			childArgs = slices.Clone(args)
+			if args[0] == "add" {
+				program = executable
+			}
+		} else if dashboardEnrollmentArgs(args) || dashboardSetupArgs(args) || dashboardCampaignArgs(args) {
 			// Native CAO commands update only the dashboard's control checkout.
 			program = executable
 			childArgs = slices.Clone(args)
@@ -326,6 +344,9 @@ func startDashboardActionAdapterWithExecutable(ctx context.Context, repositories
 		}
 		configureDashboardProcess(child)
 		child.Env = append(os.Environ(), "GH_HOST=github.com")
+		if dashboardInstallArgs(args) {
+			child.Env = append(dashboardDisableEnvironment(os.Environ()), "CI=true")
+		}
 		if args[0] == "update" || args[0] == "upgrade" {
 			environment, readinessErr := dashboardGitEnvironment(executionCtx, child.Env)
 			if readinessErr != nil {
@@ -348,6 +369,16 @@ func startDashboardActionAdapterWithExecutable(ctx context.Context, repositories
 		stdout := &dashboardActionWriter{stream: "stdout", send: send, secrets: secrets}
 		stderr := &dashboardActionWriter{stream: "stderr", send: send, secrets: secrets}
 		child.Stdout, child.Stderr = stdout, stderr
+		var enrollment bytes.Buffer
+		configuration, _ := executionCtx.Value(dashboardConfigurationKey{}).(*dashboardConfiguration)
+		monitorEnrollment := (dashboardEnrollmentArgs(args) || dashboardSetupArgs(args)) && configuration != nil && configuration.monitoringPath != ""
+		if monitorEnrollment {
+			child.Stdout = io.MultiWriter(stdout, &enrollment)
+			if dashboardSetupArgs(args) {
+				// Setup reports its resolved scope only in its JSON result.
+				child.Args = append(child.Args, "--json")
+			}
+		}
 		err := child.Run()
 		if len(stdout.buffer) > 0 || stdout.suppressed {
 			_ = stdout.flush()
@@ -363,6 +394,14 @@ func startDashboardActionAdapterWithExecutable(ctx context.Context, repositories
 		}
 		if err != nil && child.ProcessState == nil {
 			_ = send(dashboardActionEvent{Stream: "stderr", Data: "Native maintenance process could not start.\n"})
+		}
+		if err == nil && monitorEnrollment {
+			if scopeErr := approveDashboardMonitoring(configuration.monitoringPath, enrollment.Bytes()); scopeErr != nil {
+				code = 1
+				_ = send(dashboardActionEvent{Stream: "stderr", Data: "Local enrollment completed, but monitoring approval could not be saved: " + scopeErr.Error() + "\n"})
+			} else {
+				_ = send(dashboardActionEvent{Stream: "stdout", Data: "Monitoring approved repositories; the dashboard refreshes automatically.\n"})
+			}
 		}
 		_ = send(dashboardActionEvent{Complete: true, ExitCode: &code})
 	})

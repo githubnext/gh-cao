@@ -22,6 +22,8 @@ const (
 	KindCaoCampaignMode Kind = "cao-campaign-mode"
 	// KindCaoCampaignWorkflows enables or disables one campaign's control-repository workflows.
 	KindCaoCampaignWorkflows Kind = "cao-campaign-workflows"
+	// KindLocalPackageAdd installs an immutable marketplace source in the local checkout only.
+	KindLocalPackageAdd Kind = "local-package-add"
 )
 
 // ErrNotHosted reports a declared command that hosted execution refuses.

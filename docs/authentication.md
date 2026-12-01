@@ -22,6 +22,18 @@ GHE.com data residency, and the distinction between simulator and live evidence.
 
 ## Choose Cross-Repository Authentication
 
+Prefer **enterprise-owned GitHub Apps**, then **organization-owned GitHub Apps**,
+then **fine-grained token pairs**. Enterprise-owned Apps are preferred even for a
+single organization when an approved installation is available and the operator
+has the required rights. The order is a recommendation, not an access grant:
+repository read/write access does not prove permission to create or install Apps,
+configure Actions secrets, or manage enterprise credentials. Guided setup requires
+an explicit choice and never silently falls back to another method.
+
+Choose targets and workflows first, then review their required permissions before
+configuring runtime credentials. Local `gh` sign-in, runtime credential reach, model
+authentication, and CAO rollout policy remain separate boundaries.
+
 | Your run | Use |
 | --- | --- |
 | Monitor the control repository or confirmed public remote targets | Built-in Actions `GITHUB_TOKEN`, with explicit public-only policy for remote targets |

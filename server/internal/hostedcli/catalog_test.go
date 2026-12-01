@@ -59,6 +59,7 @@ func TestResolveDeclaredUpgradeProducesHostedPlan(t *testing.T) {
 
 func TestResolveRejectsInvalidRequests(t *testing.T) {
 	catalog := loadTestCatalog(t)
+	catalog.actions["copy-example"] = Action{ID: "copy-example", Command: "gh cao add {{package-source}}", CopyOnly: true}
 	context := testContext(t)
 	cases := []struct {
 		name    string
@@ -66,7 +67,7 @@ func TestResolveRejectsInvalidRequests(t *testing.T) {
 		status  int
 	}{
 		{"unknown", Request{ID: "missing-action"}, 404},
-		{"copy-only", Request{ID: "add-marketplace-package", Values: map[string]string{"package-source": "a/b"}}, 403},
+		{"copy-only", Request{ID: "copy-example", Values: map[string]string{"package-source": "a/b"}}, 403},
 		{"undeclared argument", Request{ID: "upgrade-target-repository", Values: map[string]string{"repository": "o/r"}, Arguments: map[string]bool{"force": true}}, 400},
 		{"missing value", Request{ID: "upgrade-target-repository"}, 400},
 		{"extra value", Request{ID: "upgrade-target-repository", Values: map[string]string{"repository": "o/r", "x": "y"}}, 400},

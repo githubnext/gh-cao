@@ -6834,7 +6834,7 @@
         }
       ],
       "sources": [
-        "marketplace-packages"
+        "marketplace-directory"
       ],
       "used-by-pages": [
         "marketplace",

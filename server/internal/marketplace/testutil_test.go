@@ -37,7 +37,6 @@ type fakeGitHubConfig struct {
 	installationToken string
 	repositoryPayload map[string]any
 	repositoryStatus  int
-	commitDate        string
 }
 
 // fakeGitHubServer is a self-signed HTTPS test double for the GitHub REST
@@ -82,11 +81,13 @@ func newFakeGitHubServer(t *testing.T, cfg fakeGitHubConfig) *fakeGitHubServer {
 			}
 			writeJSON(w, map[string]any{"token": cfg.installationToken})
 		case strings.Contains(r.URL.Path, "/commits/"):
-			commit := map[string]any{"sha": fakeCommitSHA}
-			if cfg.commitDate != "" {
-				commit["commit"] = map[string]any{"committer": map[string]any{"date": cfg.commitDate}}
+			// The JSON commit representation embeds the full diff, so ref
+			// resolution must request only the SHA.
+			if r.Header.Get("Accept") != "application/vnd.github.sha" {
+				w.WriteHeader(http.StatusNotAcceptable)
+				return
 			}
-			writeJSON(w, commit)
+			_, _ = w.Write([]byte(fakeCommitSHA))
 		case strings.HasSuffix(r.URL.Path, "/repos/example/packages"):
 			if cfg.repositoryStatus != 0 {
 				w.WriteHeader(cfg.repositoryStatus)

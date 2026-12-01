@@ -61,11 +61,15 @@ func pathEscape(value string) string {
 }
 
 func githubRequest(ctx context.Context, opts Options, method, requestURL, token string) (*http.Response, error) {
+	return githubRequestAccept(ctx, opts, method, requestURL, token, "application/vnd.github+json")
+}
+
+func githubRequestAccept(ctx context.Context, opts Options, method, requestURL, token, accept string) (*http.Response, error) {
 	request, err := http.NewRequestWithContext(ctx, method, requestURL, nil)
 	if err != nil {
 		return nil, err
 	}
-	request.Header.Set("Accept", "application/vnd.github+json")
+	request.Header.Set("Accept", accept)
 	request.Header.Set("X-GitHub-Api-Version", "2022-11-28")
 	if token != "" {
 		request.Header.Set("Authorization", "Bearer "+token)
@@ -79,6 +83,23 @@ func githubRequest(ctx context.Context, opts Options, method, requestURL, token 
 		return nil, fmt.Errorf("GitHub API request failed with status %d", response.StatusCode)
 	}
 	return response, nil
+}
+
+// githubCommitSHA resolves a ref with the SHA media type; the JSON commit
+// representation embeds the full diff and can exceed the JSON size limit.
+func githubCommitSHA(ctx context.Context, opts Options, requestURL, token string) (string, error) {
+	response, err := githubRequestAccept(ctx, opts, http.MethodGet, requestURL, token, "application/vnd.github.sha")
+	if err != nil {
+		return "", err
+	}
+	defer func() {
+		_ = response.Body.Close()
+	}()
+	body, err := io.ReadAll(io.LimitReader(response.Body, 129))
+	if err != nil {
+		return "", fmt.Errorf("read GitHub API response: %w", err)
+	}
+	return strings.TrimSpace(string(body)), nil
 }
 
 func githubJSON(ctx context.Context, opts Options, method, requestURL, token string) (map[string]any, error) {
@@ -404,12 +425,11 @@ func ResolveRegistry(ctx context.Context, registry Registry, precedence int, opt
 	}
 	repositoryPath := pathEscape(owner) + "/" + pathEscape(name)
 
-	commitPayload, err := githubJSON(ctx, opts, http.MethodGet,
+	commit, err := githubCommitSHA(ctx, opts,
 		fmt.Sprintf("%s/repos/%s/commits/%s", base, repositoryPath, pathEscape(registry.Ref)), token)
 	if err != nil {
 		return nil, err
 	}
-	commit, _ := commitPayload["sha"].(string)
 	if !commitPattern.MatchString(commit) {
 		return nil, fmt.Errorf("registry ref did not resolve to a commit")
 	}

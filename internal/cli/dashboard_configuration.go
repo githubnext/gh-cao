@@ -26,14 +26,16 @@ type dashboardConfigurationSnapshot struct {
 	repositories []map[string]any
 	owners       map[string]bool
 	bounds       map[string]bool
+	monitored    []string
 }
 
 type dashboardConfiguration struct {
-	path        string
-	builtins    []string
-	owner       string
-	publication sync.Mutex
-	current     atomic.Pointer[dashboardConfigurationSnapshot]
+	path           string
+	builtins       []string
+	owner          string
+	monitoringPath string
+	publication    sync.Mutex
+	current        atomic.Pointer[dashboardConfigurationSnapshot]
 }
 
 func dashboardCheckoutRepository(ctx context.Context) string {
@@ -60,11 +62,17 @@ func dashboardCheckoutRepository(ctx context.Context) string {
 
 func (c *dashboardConfiguration) repositoryRows() []map[string]any {
 	repositories := map[string]bool{}
-	for _, row := range c.current.Load().repositories {
-		repositories[nativeText(row["organization"])+"/"+nativeText(row["repository"])] = true
-	}
-	for _, repository := range c.builtins {
-		repositories[strings.ToLower(repository)] = true
+	if c.monitoringPath != "" {
+		for _, repository := range c.current.Load().monitored {
+			repositories[repository] = true
+		}
+	} else {
+		for _, row := range c.current.Load().repositories {
+			repositories[nativeText(row["organization"])+"/"+nativeText(row["repository"])] = true
+		}
+		for _, repository := range c.builtins {
+			repositories[strings.ToLower(repository)] = true
+		}
 	}
 	rows := make([]map[string]any, 0, len(repositories))
 	for _, repository := range slices.Sorted(maps.Keys(repositories)) {
@@ -201,7 +209,7 @@ func (c *dashboardConfiguration) watch(ctx context.Context, changed func() error
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
-			snapshot, err := readDashboardConfiguration(c.path)
+			snapshot, err := c.read()
 			if err == nil && snapshot.digest != appliedDigest {
 				c.current.Store(snapshot)
 				err = changed()
@@ -254,7 +262,7 @@ func refreshDashboardConfigurationSnapshot(ctx context.Context, cache string) er
 
 func dashboardConfigurationTransaction(snapshot *dashboardConfigurationSnapshot, observedAt time.Time) map[string]any {
 	records := int64(0)
-	if snapshot != nil && snapshot.digest != "not-configured" {
+	if snapshot != nil && !strings.HasPrefix(snapshot.digest, "not-configured") {
 		records = 1
 	}
 	return map[string]any{

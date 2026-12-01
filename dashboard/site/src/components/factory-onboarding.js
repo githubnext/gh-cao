@@ -7,9 +7,9 @@ import { createCopyControl, renderIconSpan } from './ui-primitives.js';
 const debugFactoryOnboarding = createDebug('factory-onboarding');
 const ONBOARDING_STEPS = new Set(['setup', 'repositories', 'artifacts']);
 const ONBOARDING_SUMMARIES = {
-  setup: 'Set up CAO in this checkout before choosing what it should operate.',
-  repositories: 'Choose the repositories this control plane should include.',
-  artifacts: 'Add an Agentic Workflow or campaign.'
+  setup: 'Start read-only: choose the repositories CAO should monitor.',
+  repositories: 'Choose the repositories CAO should monitor.',
+  artifacts: 'CAO is monitoring your repositories. Add an Agentic Workflow to put them to work.'
 };
 
 /**
@@ -75,38 +75,37 @@ function renderOnboardingStep(step) {
  * @param {{ signal: AbortSignal }} scope
  */
 export function renderFactoryOnboarding(source, scope) {
-  const setup = createCopyControl({
-    getContent: () => 'gh cao setup',
-    label: 'Copy gh cao setup',
-    buttonClassName: 'factory-onboarding-action',
-    statusClassName: 'factory-onboarding-copy-status',
-    successText: 'Command copied.',
-    trackState: true
-  });
-  const setupAction = renderDeclaredCliAction('setup-cao')
-    ?? h('div', { className: 'factory-onboarding-action-row' }, setup.button, setup.status);
+  /** @param {string} id @param {string} command @param {string} label */
+  const commandAction = (id, command, label) => {
+    const declared = renderDeclaredCliAction(id);
+    if (declared) return h('div', { className: 'factory-onboarding-action-row' }, declared);
+    const copy = createCopyControl({
+      getContent: () => command,
+      label,
+      buttonClassName: 'factory-onboarding-action',
+      statusClassName: 'factory-onboarding-copy-status',
+      successText: 'Command copied.',
+      trackState: true
+    });
+    return h('div', { className: 'factory-onboarding-action-row' }, copy.button, copy.status);
+  };
   const steps = {
     setup: renderOnboardingStep({
       id: 'setup',
-      title: 'Set up CAO',
-      description: 'Run gh cao setup in this checkout to create the control policy and configure access.',
-      action: h('div', { className: 'factory-onboarding-action-row' }, setupAction)
+      title: 'Choose repositories',
+      description: 'Enter a repository or an owner/* pattern. CAO saves it as monitoring scope in local policy and reads Agentic Workflow runs with your GitHub CLI sign-in. Nothing is committed, pushed, enabled, or run.',
+      action: commandAction('setup-cao', 'gh cao setup --repository OWNER/*', 'Copy setup command')
     }),
     repositories: renderOnboardingStep({
       id: 'repositories',
-      title: 'Choose repositories',
-      description: 'Review or add the repositories this control plane should include.',
-      action: h(
-        'a',
-        { className: 'factory-onboarding-action', href: '#page-repositories' },
-        'Choose repositories',
-        renderIconSpan('factory-onboarding-action-icon', 'arrow-right', { ariaHidden: true })
-      )
+      title: 'Add repositories',
+      description: 'Your control plane has no repositories yet. Added repositories are staged in review mode, so CAO only reads them until you approve more.',
+      action: commandAction('add-repository', 'gh cao repos add OWNER/REPO', 'Copy repository enrollment command')
     }),
     artifacts: renderOnboardingStep({
       id: 'artifacts',
-      title: 'Add workflows or campaigns',
-      description: 'Browse the Marketplace and add an Agentic Workflow or campaign.',
+      title: 'Add an Agentic Workflow',
+      description: 'No Agentic Workflows were found in your repositories yet. Add one from the Marketplace. New workflows start in review mode: results stay in this control repository until you approve live mode.',
       action: h(
         'a',
         { className: 'factory-onboarding-action', href: '#page-marketplace' },

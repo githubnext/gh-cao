@@ -10,6 +10,7 @@ import (
 var maintenanceWorkflow = regexp.MustCompile(`^(?:\.github/workflows/)?[A-Za-z0-9][A-Za-z0-9_.-]*\.md$`)
 var enrollmentPattern = regexp.MustCompile(`^[A-Za-z0-9_.*-]+/[A-Za-z0-9_.*-]+$`)
 var campaignPattern = regexp.MustCompile(`^[a-z0-9]+(?:-[a-z0-9]+)*$`)
+var pinnedPackageSource = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*@[a-f0-9]{40}$`)
 
 func LocalRepositoryOperationsAllowed(repository string) bool {
 	return !strings.EqualFold(repository, "github/gh-aw")
@@ -30,6 +31,19 @@ func PlanLocalMaintenance(command string) (Plan, error) {
 	}
 	if hasPrefix(tokens, "gh", "cao", "campaigns") {
 		return planCampaign(tokens[3:])
+	}
+	if hasPrefix(tokens, "gh", "cao", "add") || hasPrefix(tokens, "gh", "aw", "add") {
+		if len(tokens) != 4 || len(tokens[3]) > 200 || strings.Contains(tokens[3], "..") || !pinnedPackageSource.MatchString(tokens[3]) {
+			return Plan{}, errors.New("local installation requires one GitHub package coordinate pinned to a full commit, without options")
+		}
+		if tokens[2] == "add" && tokens[1] == "aw" && !strings.Contains(tokens[3], ".md@") {
+			return Plan{}, errors.New("local gh aw add requires an exact Markdown workflow")
+		}
+		plan := Plan{Kind: KindLocalPackageAdd, Program: "gh-cao", Args: tokens[2:]}
+		if tokens[1] == "aw" {
+			plan.Program, plan.Args = "gh-aw", tokens[1:]
+		}
+		return plan, nil
 	}
 	if hasPrefix(tokens, "gh", "aw", "upgrade") {
 		return planUpgrade(tokens[3:])
