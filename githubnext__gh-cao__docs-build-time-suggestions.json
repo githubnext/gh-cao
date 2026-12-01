@@ -1,37 +1,7 @@
 {
  "source_sha": "770af9d9aab3ee4f01b6d94722433edd67a699ab",
- "next_category": "scheduling, concurrency, and avoidable rebuilds",
+ "next_category": "dependency installation and caching",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-01T03:47:41Z",
-   "worker_run_id": "46570570129",
-   "correlation_id": "46569985985-5194",
-   "category": "scheduling, concurrency, and avoidable rebuilds",
-   "evidence_run_ids": [
-    "46535513602",
-    "46535469746",
-    "46417342589",
-    "46359803508",
-    "46311517795",
-    "46229060065",
-    "46112002022",
-    "46096092127",
-    "46087985290",
-    "46084274322",
-    "46083736881",
-    "46079202906",
-    "46063977690",
-    "46039371250",
-    "46035260702",
-    "46032342667",
-    "45945806016",
-    "45897897785",
-    "45897824716",
-    "45897525384"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 46535513602 (push, 30899fb, 2026-11-30T23:19:05Z) .. 45897525384 (push, 9503d6a, 2026-11-26T21:21:05Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list at 2026-12-01T03:47:41Z: same 20 IDs, newest 46535513602 unchanged, none queued or in progress; main 770af9d = source_sha; no open self-care:docs-build-time-investigator issue. Recomputed stored run_timings (nearest-rank, n=20): queue_s median 3, p90 5, max 62 (3.9 pct of exec median 77 s); burst waits only 46535513602 (62 s) and 45897897785 (45 s); mean queue 8.35 s per run; 15 pct gate 11.55 s and 60 s gate unmet even at full queue removal. Push heads 0 of 16 avoidable: .github/workflows/shared/** is build-consumed (dashboard/site/scripts/build.mjs:8 imports shared/policy.mjs). Schedule runs (4 of 20) kept for synthetic-date freshness (scripts/simulate-dashboard-pages.mjs:67 Date.now). Watch (freshness, not speed, not proposed): build.mjs:187 embeds gh-aw-version from .github/workflows/cao.json, which no docs.yml path matches, so a cao.json-only bump waits for the next daily schedule. next_category advanced to dependency installation and caching."
-  },
   {
    "evaluated_at": "2026-12-01T04:04:02Z",
    "worker_run_id": "46572455580",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 46583838322 (schedule, 770af9d, 2026-12-01T05:33:37Z) .. 45897824716 (push, a794462, 2026-11-26T21:23:37Z); 15 push, 5 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list at 14:22Z: same 20 IDs, none queued or in progress, nothing newer; main = 770af9d = source_sha. Live Jobs spot-check 46535513602 matched stored transfer_model row (handoff 5, configure 0, upload 3, deploy setup 0, deploy job 10, exec 80). Stored removable median 9 p90 10 max 10 = about 12 pct of exec median 75.5 s; 15 pct gate 11.33 s unmet even at full removal; 60 s gate unmet; Deploy Pages (GitHub-managed) excluded. No suggestion. next_category advanced to scheduling, concurrency, and avoidable rebuilds."
+  },
+  {
+   "evaluated_at": "2026-12-01T14:37:54Z",
+   "worker_run_id": "46669016830",
+   "correlation_id": "46668041330-5224",
+   "category": "scheduling, concurrency, and avoidable rebuilds",
+   "evidence_run_ids": [
+    "46583838322",
+    "46535513602",
+    "46535469746",
+    "46417342589",
+    "46359803508",
+    "46311517795",
+    "46229060065",
+    "46112002022",
+    "46096092127",
+    "46087985290",
+    "46084274322",
+    "46083736881",
+    "46079202906",
+    "46063977690",
+    "46039371250",
+    "46035260702",
+    "46032342667",
+    "45945806016",
+    "45897897785",
+    "45897824716"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 46583838322 (schedule, 770af9d, 2026-12-01T05:33:37Z) .. 45897824716 (push, a794462, 2026-11-26T21:23:37Z); 15 push, 5 schedule, 20 success, 0 failed, 0 cancelled. Live at 2026-12-01T14:37:54Z: docs.yml run list same 20 IDs, none queued or newer; main 770af9d = source_sha; open self-care:docs-build-time-investigator issues: none (label and title search []). Live Jobs spot-check of 46583838322 matches run_timings (build created 05:33:38, started 05:33:40, build 61 s; handoff 5 s; deploy 9 s; exec 75 s). Recomputed queue (n=20, nearest-rank): median 3, p90 5, max 62, mean 8.35 s = 11.1 pct of exec median 75.5 s; 15 pct gate 11.32 s unmet even at zero queue; 60 s gate unmet. Serialization waits: 46535513602 62 s behind 46535469746; 45897897785 45 s behind 45897824716 = 2 of 20 runs, mean about 5 s per run. Cancel-in-progress and build/deploy split still rejected (deploy safety; 5 s per-run saving). 0 of 15 push heads avoidable (build-consumed). Schedule kept for synthetic-date freshness (Date.now). No suggestion; next_category advanced to dependency installation and caching."
   }
  ],
  "docs_cache_model": {
@@ -1807,12 +1807,12 @@
   }
  },
  "scheduling_last_checked": {
-  "evaluated_at": "2026-12-01T12:50:23Z",
-  "worker_run_id": "46649508390",
-  "correlation_id": "46648806135-5219",
+  "evaluated_at": "2026-12-01T14:37:54Z",
+  "worker_run_id": "46669016830",
+  "correlation_id": "46668041330-5224",
   "source_sha": "770af9d9aab3ee4f01b6d94722433edd67a699ab",
   "window": "46583838322 .. 45897824716 (same 20 IDs as window_current)",
-  "verdict": "not actionable (unchanged): total queue median 3 p90 5 max 62; 2 of 20 runs waited 45-62 s behind in-flight same-group builds, median saving 0 s; 15 pct gate 11.32 s and 60 s gate unmet; 0 of 15 push heads avoidable; schedule kept for synthetic-date freshness"
+  "verdict": "not actionable (unchanged): queue median 3 p90 5 max 62, mean 8.35 s = 11.1 pct of exec median; 15 pct gate 11.32 s and 60 s gate unmet; 0 of 15 push heads avoidable; schedule kept for synthetic-date freshness"
  },
  "checkout_issue_status": {
   "observed_at": "2026-11-30T22:20:48Z",
@@ -1886,7 +1886,7 @@
  "window_current": {
   "set_at": "2026-12-01T13:57:44Z",
   "window": "46583838322 (schedule, 770af9d, 2026-12-01T05:33:37Z) .. 45897824716 (push, a794462, 2026-11-26T21:23:37Z); 15 push, 5 schedule, 20 success, 0 failed, 0 cancelled",
-  "re_verified": "2026-12-01T14:22:55Z by worker 46666056879: live docs.yml run list same 20 IDs, all completed, none newer or queued, HEAD = source_sha"
+  "re_verified": "2026-12-01T14:37:54Z by worker 46669016830: live docs.yml run list same 20 IDs, none newer or queued, HEAD = source_sha"
  },
  "scheduling_live_check": {
   "observed_at": "2026-11-29T17:18:00Z",
