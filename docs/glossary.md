@@ -198,6 +198,10 @@ unless a connection is supplied. Its separate provisioning process owns DDL;
 the query server uses non-owner runtime credentials. Verified canonical JSONL
 is ingested explicitly, and there is no database-file conversion or fallback.
 
+## Local serving
+
+The `cao-dashboard serve` HTTP host for dashboard data from an explicitly configured local PostgreSQL connection. It serves the same acquisition profiles and never defines a separate one: without collector configuration it does not select the collector profile, and with collector configuration it fails startup if a snapshot source directory is selected. Unless the configuration selects admission-only operation or sets `CAO_COLLECT_WORKERS`, it runs exactly one collection worker. See the [server ingestion specification](https://github.com/githubnext/gh-cao/blob/main/specs/server-ingestion.md#25-local-serving).
+
 ## Maintenance Governance
 
 The dashboard page for gh-aw compiler defaults at organization, enterprise, or repository scope. It is visible only to an authorized hosted administrator with a current, assured session. Editing stays disabled because hosted repository installation tokens cannot administer organization or enterprise variables; use `gh aw env` with suitable administrative credentials outside the dashboard. It does not change CAO rollout policy or control-plane authority.
@@ -205,6 +209,10 @@ The dashboard page for gh-aw compiler defaults at organization, enterprise, or r
 ## Marketplace
 
 The read-only dashboard catalog of campaign packages resolved from an operator-ordered list of registries declared in `control-plane.marketplace.registries`. It shows normalized package metadata, provenance, and an immutable source coordinate, and only ever offers a copy-only `gh cao add` command; it never installs a package or contacts a registry from the browser. Package rows carry declaratively sorted and filtered verification, maintenance, popularity, installation, and adoption signals, each reported as a known value with its provenance source or `unknown`; these signals describe discovery only and never grant or infer control-plane authority. See [Browse Campaign Packages](marketplace.md).
+
+## Native inventory sync
+
+The administrator-triggered `POST /api/admin/collection/sync` action, which pages committed repository scopes and admits one coalesced `inventory-sync` task per enrolled repository. Admission acquires no GitHub evidence inline, and each admitted task then performs the per-repository inventory read set, so admission is not completion. See the [data acquisition audit](https://github.com/githubnext/gh-cao/blob/main/specs/data-acquisition-audit.md).
 
 ## Operator
 
