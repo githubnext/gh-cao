@@ -107,7 +107,7 @@ import {
  */
 
 /**
- * @typedef {{ languageVersion: string, dashboard: PresentableDashboard & { ['data-status']?: import('./dashboard-data-status.js').DashboardStatusConfiguration } }} PresentationDocument
+ * @typedef {{ languageVersion: string, dashboard: PresentableDashboard & { ['data-status']?: import('./dashboard-data-status.js').DashboardStatusConfiguration, scope?: import('./components/dashboard-scope.js').DashboardScopeConfiguration } }} PresentationDocument
  */
 
 /**

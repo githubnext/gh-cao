@@ -1,7 +1,7 @@
 import { state } from './validator-state.js';
 import { parseAllDocuments } from 'yaml';
 import { isReadOnlyCliAction, parseCliActionTokens, validateActionLevel, validWorkflowDispatchArguments } from './action-validator.js';
-import { CARD_TEMPLATE_ACTION_KEYS, CARD_DETAIL_LABEL_VALUES, CARD_STATUS_KEYS, CARD_TEMPLATE_KEYS, CARD_TIMING_FIELD_KEYS, DASHBOARD_KEYS, DASHBOARD_HORIZON_KEYS, DEFAULTS_KEYS, CLI_ACTION_KEYS, CLI_ACTION_ARGUMENT_KEYS, CLI_ACTION_ARGUMENT_TYPE_VALUES, CLI_ACTION_PLACEMENT_VALUES, ERROR_CODES, FIELD_DEFINITION_KEYS, FIELD_DISPLAY_VALUES, FIELD_FORMAT_VALUES, IDENTIFIER_PATTERN, LANGUAGE_VERSION, MAX_CLI_ACTIONS, MAX_CLI_ACTION_ARGUMENTS, MAX_CLI_ACTION_COMMAND_LENGTH, PAGE_ICON_VALUES, SITE_CALLOUT_KEYS, SITE_CALLOUT_VISIBILITY_KEYS, QUERY_SOURCE_VALUES, TABLE_ACTION_WHEN_KEYS, UNIT_DEFINITION_KEYS, UNIT_FORMAT_VALUES } from './specification.js';
+import { CARD_TEMPLATE_ACTION_KEYS, CARD_DETAIL_LABEL_VALUES, CARD_STATUS_KEYS, CARD_TEMPLATE_KEYS, CARD_TIMING_FIELD_KEYS, DASHBOARD_KEYS, DASHBOARD_HORIZON_KEYS, DASHBOARD_SCOPE_KEYS, DEFAULTS_KEYS, CLI_ACTION_KEYS, CLI_ACTION_ARGUMENT_KEYS, CLI_ACTION_ARGUMENT_TYPE_VALUES, CLI_ACTION_PLACEMENT_VALUES, ERROR_CODES, FIELD_DEFINITION_KEYS, FIELD_DISPLAY_VALUES, FIELD_FORMAT_VALUES, IDENTIFIER_PATTERN, LANGUAGE_VERSION, MAX_CLI_ACTIONS, MAX_CLI_ACTION_ARGUMENTS, MAX_CLI_ACTION_COMMAND_LENGTH, PAGE_ICON_VALUES, SITE_CALLOUT_KEYS, SITE_CALLOUT_VISIBILITY_KEYS, QUERY_SOURCE_VALUES, TABLE_ACTION_WHEN_KEYS, UNIT_DEFINITION_KEYS, UNIT_FORMAT_VALUES } from './specification.js';
 import { cliActionTemplateFields } from './cli-action-template.js';
 import { assertDialogSelector } from './dialog-selector.js';
 import { compileDashboardQueryTypes } from './query-type-checker.js';
@@ -408,7 +408,7 @@ export function validateDashboard(dashboard, dashboardNode, errors) {
   for (const query of findDeadDashboardQueries(dashboard)) {
     errors.push(createError(
       ERROR_CODES.unusedQuery,
-      `query "${query.name}" is not used by a view, callout, data status, or another retained query.`,
+      `query "${query.name}" is not used by a view, callout, data status, scope, or another retained query.`,
       query.path
     ));
   }
@@ -431,6 +431,7 @@ export function validateDashboard(dashboard, dashboardNode, errors) {
   const unitIds = validateUnits(dashboard.units, getValueNodeByKey(dashboardNode, 'units'), errors);
   validateSiteCallouts(dashboard.callouts, getValueNodeByKey(dashboardNode, 'callouts'), errors);
   validateDataStatus(dashboard['data-status'], getValueNodeByKey(dashboardNode, 'data-status'), errors);
+  validateDashboardScope(dashboard.scope, getValueNodeByKey(dashboardNode, 'scope'), errors);
 
   if (!Array.isArray(dashboard.pages) || dashboard.pages.length === 0) {
     errors.push(createError(
@@ -975,6 +976,40 @@ export function validateDashboard(dashboard, dashboardNode, errors) {
     if (typeof status['stale-after-hours'] !== 'number' || !Number.isFinite(status['stale-after-hours']) || status['stale-after-hours'] <= 0) {
       errors.push(createError(ERROR_CODES.missingOrInvalidRequiredField, 'stale-after-hours must be positive and finite.', `${path}.stale-after-hours`));
     }
+  }
+
+  /**
+   * @param {unknown} scope
+   * @param {unknown} scopeNode
+   * @param {ValidationError[]} errors
+   */
+  function validateDashboardScope(scope, scopeNode, errors) {
+    if (scope === undefined) return;
+    const path = '$.dashboard.scope';
+    if (!isPlainObject(scope)) {
+      errors.push(createError(ERROR_CODES.missingOrInvalidRequiredField, 'scope must be a mapping.', path));
+      return;
+    }
+    validateObjectKeys(scopeNode, DASHBOARD_SCOPE_KEYS, path, errors);
+    validateStringField(scope.label, `${path}.label`, true, errors);
+    validateStringField(scope['empty-message'], `${path}.empty-message`, true, errors);
+    const source = scope.source;
+    validateSource(source, `${path}.source`, errors);
+    if (typeof source === 'string' && !state.declaredQueries.has(source)) {
+      errors.push(createError(ERROR_CODES.invalidScopeFilterTimeAggregationOrOrderReference, 'scope source must reference a declared query.', `${path}.source`));
+    } else if (typeof source === 'string' && ['repository', 'href'].some((field) => !sourceFieldNames(source)?.includes(field))) {
+      errors.push(createError(ERROR_CODES.invalidScopeFilterTimeAggregationOrOrderReference, 'scope source must expose repository, href.', `${path}.source`));
+    }
+    if (scope.actions === undefined) return;
+    if (!Array.isArray(scope.actions)) {
+      errors.push(createError(ERROR_CODES.missingOrInvalidRequiredField, 'scope actions must be a sequence of CLI action ids.', `${path}.actions`));
+      return;
+    }
+    scope.actions.forEach((actionId, index) => {
+      if (typeof actionId !== 'string' || !state.declaredCliActions.has(actionId)) {
+        errors.push(createError(ERROR_CODES.missingOrInvalidRequiredField, 'scope actions must reference declared cli-actions.', `${path}.actions[${index}]`));
+      }
+    });
   }
 
   /**

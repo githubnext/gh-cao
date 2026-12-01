@@ -107,6 +107,13 @@ export function buildDashboardQueryUsageGraph(dashboard) {
     addQueryEdges(node, [dashboard['data-status']['freshness-source'], dashboard['data-status']['health-source'], dashboard['data-status']['ingestion-source']]);
   }
 
+  if (isRecord(dashboard.scope)) {
+    const node = addNode('scope:$.dashboard.scope');
+    labels.set(node, 'Dashboard repository scope');
+    roots.add(node);
+    addQueryEdges(node, [dashboard.scope.source]);
+  }
+
   if (Array.isArray(dashboard.callouts)) {
     dashboard.callouts.forEach((callout, index) => {
       if (!isRecord(callout) || !isRecord(callout['visible-when'])) return;

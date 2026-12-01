@@ -242,6 +242,14 @@ export const shellStyles = `.app-shell { height: 100vh; min-height: 0; display: 
 .cli-actions-toggle .octicon { width: 14px; height: 14px; }
 .cli-actions-add-menu > .cli-actions-toggle { min-height: 32px; }
 .cli-actions-list { width: min(320px, calc(100vw - 28px)); display: grid; gap: 4px; position: absolute; z-index: 50; top: calc(100% + 8px); right: 0; padding: 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--canvas); box-shadow: 0 8px 24px color-mix(in srgb, var(--canvas-inset) 45%, transparent); }
+.dashboard-scope-heading { margin: 0; padding: 4px 9px; color: var(--muted); font-size: .75rem; font-weight: 600; }
+.dashboard-scope-repositories { max-height: min(320px, 50vh); margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.dashboard-scope-repository { display: flex; align-items: center; gap: 8px; padding: 6px 9px; border-radius: 6px; color: var(--fg); font-size: .8125rem; text-decoration: none; overflow-wrap: anywhere; }
+.dashboard-scope-repository:hover { background: var(--neutral-muted); }
+.dashboard-scope-repository:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.dashboard-scope-repository > .octicon { width: 16px; height: 16px; flex: 0 0 16px; color: var(--muted); }
+.dashboard-scope-message { margin: 0; padding: 6px 9px; color: var(--muted); font-size: .8125rem; }
+.dashboard-scope-actions { display: grid; gap: 4px; padding-top: 4px; border-top: 1px solid var(--border); }
 .cli-action-trigger { width: 100%; min-width: 0; display: flex; align-items: flex-start; gap: 9px; padding: 9px; border: 0; border-radius: 6px; background: transparent; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
 .cli-action-trigger:hover { background: var(--neutral-muted); }
 .cli-action-trigger:focus-visible, .cli-action-cancel:focus-visible, .cli-action-confirm:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }

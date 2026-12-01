@@ -413,11 +413,14 @@ export function splitDashboardDocument(source, options = {}) {
   });
   const status = isPlainObject(document.dashboard['data-status']) ? document.dashboard['data-status'] : {};
   const statusSources = [status['freshness-source'], status['health-source'], status['ingestion-source']].filter((name) => typeof name === 'string');
+  const scopeSource = isPlainObject(document.dashboard.scope) && typeof document.dashboard.scope.source === 'string'
+    ? [document.dashboard.scope.source]
+    : [];
   const prerequisiteSources = (document.dashboard.pages ?? []).filter(pageCapabilityAvailable).flatMap((page) => {
     const source = pageRequiredSource(page);
     return source ? [source] : [];
   });
-  const shellQueries = new Set(resolveDashboardQuerySources(queryDefinitions, [...calloutSources, ...statusSources, ...prerequisiteSources]));
+  const shellQueries = new Set(resolveDashboardQuerySources(queryDefinitions, [...calloutSources, ...statusSources, ...scopeSource, ...prerequisiteSources]));
   const shellDefinitions = queryDefinitions.filter((query) => shellQueries.has(query.name ?? ''));
   if (shellDefinitions.length) dashboard.queries = shellDefinitions;
   else delete dashboard.queries;
