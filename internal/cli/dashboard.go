@@ -30,6 +30,7 @@ type dashboardOptions struct {
 	site             string
 	postgresURL      string
 	containerEngine  string
+	postgresEngine   *dashboardEngine
 	window           time.Duration
 	duration         time.Duration
 	refresh          time.Duration
@@ -119,14 +120,24 @@ the dashboard cache; read them through the loopback session-archive API.`,
 		if err := resolveDashboardStorageOptions(cmd, options); err != nil {
 			return err
 		}
+<<<<<<< HEAD
 		if options.uiManaged {
 			options.noSessionArchive = true
 		}
 		if err := resolveDashboardSessionArchiveOptions(options, cmd.ErrOrStderr()); err != nil {
+=======
+		if err := validateDashboardSessionArchiveOptions(*options); err != nil {
+>>>>>>> origin/main
 			return err
 		}
 		repositories, cache, err := resolveDashboardOptions(cmd, options, gh)
 		if err != nil {
+			return err
+		}
+		if err := preflightDashboardPostgres(cmd.Context(), options); err != nil {
+			return err
+		}
+		if err := resolveDashboardSessionArchiveOptions(options, cmd.ErrOrStderr()); err != nil {
 			return err
 		}
 		if err := ensureDashboardLogs(cmd.Context(), gh); err != nil {

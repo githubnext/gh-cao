@@ -73,8 +73,24 @@ describe('declarative external dialog selector', () => {
     expect(input.getAttribute('autocorrect')).toBe('off');
   });
 
-  it('offers only declared wildcard patterns without GitHub lookup and clears selection on edits', async () => {
-    const fetch = vi.fn();
+  it('preloads a bounded repository list when the picker opens', async () => {
+    const fetch = vi.fn().mockResolvedValue(response());
+    vi.stubGlobal('fetch', fetch);
+    const control = picker();
+    control.reset();
+    expect(control.root.textContent).toContain('Loading repositories...');
+    await vi.advanceTimersByTimeAsync(300);
+    expect(fetch).toHaveBeenCalledWith('./__cli_commands/selector', expect.objectContaining({
+      body: JSON.stringify({ id: action.id, text: '' })
+    }));
+    expect(control.root.textContent).toContain('octo/repo');
+    expect(control.root.textContent).toContain('Select a repository below or search by owner/repository.');
+  });
+
+  it('previews exact wildcard matches while preserving one reviewed pattern selection', async () => {
+    const fetch = vi.fn().mockResolvedValue(response([
+      { value: 'octo/service-api', label: 'octo/service-api', description: 'Exact wildcard match' }
+    ]));
     vi.stubGlobal('fetch', fetch);
     const control = picker({ ...definition, 'allow-patterns': true, mapping: { ...definition.mapping, target: 'repository-pattern' } });
     for (const value of ['octo/service-*', 'octo/*']) {
@@ -82,13 +98,21 @@ describe('declarative external dialog selector', () => {
       expect(control.select).toHaveBeenLastCalledWith(null);
       control.root.querySelector('button')?.click();
       expect(control.select).toHaveBeenLastCalledWith(value);
+      expect(control.input.value).toBe(value);
+      await vi.advanceTimersByTimeAsync(300);
+      expect(fetch).toHaveBeenLastCalledWith('./__cli_commands/selector', expect.objectContaining({
+        body: JSON.stringify({ id: action.id, text: value })
+      }));
+      expect(control.root.textContent).toContain('Exact wildcard match');
+      expect(control.root.textContent).toContain('exact wildcard match');
     }
+    const calls = fetch.mock.calls.length;
     control.type('octo/*;echo');
     expect(control.select).toHaveBeenLastCalledWith(null);
     expect(control.root.querySelector('button')).toBeNull();
     expect(control.root.textContent).toContain('Enter an owner/repository pattern');
     await vi.advanceTimersByTimeAsync(500);
-    expect(fetch).not.toHaveBeenCalled();
+    expect(fetch).toHaveBeenCalledTimes(calls);
     control.reset();
     expect(control.input.value).toBe('');
     expect(control.root.querySelector('button')).toBeNull();
@@ -112,7 +136,10 @@ describe('declarative external dialog selector', () => {
   it('aborts in-flight search when switching to a wildcard and ignores its late results', async () => {
     /** @type {((value: ReturnType<typeof response>) => void) | undefined} */
     let resolveSearch;
-    const fetch = vi.fn().mockImplementation(() => new Promise((resolve) => { resolveSearch = resolve; }));
+    const fetch = vi.fn().mockImplementationOnce(() => new Promise((resolve) => { resolveSearch = resolve; }))
+      .mockResolvedValueOnce(response([
+        { value: 'octo/service', label: 'octo/service', description: 'Exact wildcard match' }
+      ]));
     vi.stubGlobal('fetch', fetch);
     const control = picker({ ...definition, 'allow-patterns': true, mapping: { ...definition.mapping, target: 'repository-pattern' } });
     control.type('octo/repo');
@@ -121,7 +148,7 @@ describe('declarative external dialog selector', () => {
     expect(fetch.mock.calls[0][1].signal.aborted).toBe(true);
     resolveSearch?.(response());
     await vi.advanceTimersByTimeAsync(3000);
-    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenCalledTimes(2);
     expect(control.root.textContent).toContain('octo/*');
     expect(control.root.textContent).not.toContain('octo/repo');
     expect(vi.getTimerCount()).toBe(0);
@@ -147,7 +174,8 @@ describe('declarative external dialog selector', () => {
     expect(control.root.querySelector('input')?.getAttribute('aria-label')).toBe('Repository');
     control.root.querySelector('button')?.click();
     expect(control.select).toHaveBeenLastCalledWith('octo/repo');
-    expect(control.root.querySelector('button')?.getAttribute('aria-pressed')).toBe('true');
+    expect(control.input.value).toBe('octo/repo');
+    expect(control.root.querySelector('button')?.getAttribute('aria-selected')).toBe('true');
     control.type('different');
     expect(control.select).toHaveBeenLastCalledWith(null);
     expect(control.root.querySelector('button')).toBeNull();
@@ -185,7 +213,7 @@ describe('declarative external dialog selector', () => {
     expect(control.root.textContent).toContain('Showing the first 50 repositories. Refine your search');
     control.root.querySelectorAll('button')[limit - 1]?.click();
     expect(control.select).toHaveBeenLastCalledWith('octo/repo-49');
-    expect(control.root.querySelectorAll('button')[limit - 1]?.getAttribute('aria-pressed')).toBe('true');
+    expect(control.root.querySelectorAll('button')[limit - 1]?.getAttribute('aria-selected')).toBe('true');
     expect(control.root.querySelector('.dialog-selector-options')?.getAttribute('aria-busy')).toBe('false');
   });
 

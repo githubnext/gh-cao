@@ -70,6 +70,10 @@ func TestRepositorySelectorUsesDeclaredGitHubLookupAndLocalCapability(t *testing
 			t.Errorf("unexpected lookup request: %+v %v", input, err)
 		}
 		switch input.Text {
+		case "":
+			_, _ = io.WriteString(w, `[{"fullName":"Octo/Listed","description":"Initial GitHub repository"}]`)
+		case "octo/*":
+			_, _ = io.WriteString(w, `[{"fullName":"Octo/Matched","description":"Wildcard GitHub repository"}]`)
 		case "octo/failed":
 			http.Error(w, "private upstream diagnostics", http.StatusBadGateway)
 		case "octo/malformed":
@@ -100,6 +104,7 @@ func TestRepositorySelectorUsesDeclaredGitHubLookupAndLocalCapability(t *testing
 		status                         int
 		calls                          bool
 	}{
+		{"initial list", `{"id":"add-repository","text":""}`, "http://127.0.0.1:8080", "cookie", 200, true},
 		{"cookie", `{"id":"add-repository","text":"octo/ser"}`, "http://127.0.0.1:8080", "cookie", 200, true},
 		{"bearer", `{"id":"add-repository","text":"octo/ser"}`, "http://127.0.0.1:8080", "bearer", 200, true},
 		{"scoped header", `{"id":"add-repository","text":"octo/ser"}`, "http://127.0.0.1:8080", "header", 200, true},
@@ -111,7 +116,7 @@ func TestRepositorySelectorUsesDeclaredGitHubLookupAndLocalCapability(t *testing
 		{"cross origin", `{"id":"add-repository","text":"octo/ser"}`, "https://evil.example", "cookie", 403, false},
 		{"missing origin", `{"id":"add-repository","text":"octo/ser"}`, "", "cookie", 403, false},
 		{"unknown action", `{"id":"other","text":"octo/ser"}`, "http://127.0.0.1:8080", "cookie", 404, false},
-		{"wildcard", `{"id":"add-repository","text":"octo/*"}`, "http://127.0.0.1:8080", "cookie", 400, false},
+		{"wildcard", `{"id":"add-repository","text":"octo/*"}`, "http://127.0.0.1:8080", "cookie", 200, true},
 		{"short text", `{"id":"add-repository","text":"o"}`, "http://127.0.0.1:8080", "cookie", 400, false},
 		{"org only", `{"id":"add-repository","text":"octo"}`, "http://127.0.0.1:8080", "cookie", 400, false},
 		{"no repo character", `{"id":"add-repository","text":"octo/"}`, "http://127.0.0.1:8080", "cookie", 400, false},
@@ -161,6 +166,12 @@ func TestRepositorySelectorUsesDeclaredGitHubLookupAndLocalCapability(t *testing
 			}
 			if test.name == "cookie" && response.Body.String() != "{\"options\":[{\"value\":\"Octo/Service\",\"label\":\"Octo/Service\",\"description\":\"GitHub suggestion\"}]}\n" {
 				t.Fatalf("unexpected options: %s", response.Body.String())
+			}
+			if test.name == "initial list" && response.Body.String() != "{\"options\":[{\"value\":\"Octo/Listed\",\"label\":\"Octo/Listed\",\"description\":\"Initial GitHub repository\"}]}\n" {
+				t.Fatalf("unexpected initial options: %s", response.Body.String())
+			}
+			if test.name == "wildcard" && response.Body.String() != "{\"options\":[{\"value\":\"Octo/Matched\",\"label\":\"Octo/Matched\",\"description\":\"Wildcard GitHub repository\"}]}\n" {
+				t.Fatalf("unexpected wildcard options: %s", response.Body.String())
 			}
 			if test.name == "no matches" && response.Body.String() != "{\"options\":[]}\n" {
 				t.Fatal("empty search results were replaced with unverified input")

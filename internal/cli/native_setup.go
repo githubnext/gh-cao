@@ -13,7 +13,6 @@ import (
 	"sort"
 	"strings"
 
-	ghterm "github.com/cli/go-gh/v2/pkg/term"
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 )
@@ -260,10 +259,7 @@ func nativeSetupStyled(cmd *cobra.Command) bool {
 }
 
 func nativeSetupColorEnabled(writer io.Writer) bool {
-	output, ok := writer.(*os.File)
-	return ok && term.IsTerminal(int(output.Fd())) &&
-		os.Getenv("NO_COLOR") == "" && os.Getenv("ACCESSIBLE") == "" && os.Getenv("CI") == "" &&
-		ghterm.FromEnv().IsColorEnabled()
+	return TerminalColorEnabled(writer)
 }
 
 func nativeSetup(cmd *cobra.Command, gh ghExecutor) error {

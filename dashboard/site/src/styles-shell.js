@@ -37,7 +37,7 @@ export const shellStyles = `.app-shell { height: 100vh; min-height: 0; display: 
 .dialog-selector-status { color: var(--muted); font-size: .8125rem; }
 .dialog-selector-options { display: grid; min-height: 0; gap: 6px; max-height: min(280px, 35vh); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; scroll-padding: 4px; }
 .dialog-selector-option { display: grid; gap: 4px; min-height: 44px; padding: 10px; border: 1px solid var(--border); border-radius: 6px; text-align: left; overflow-wrap: anywhere; background: var(--canvas); color: var(--fg); cursor: pointer; }
-.dialog-selector-option[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-muted); }
+.dialog-selector-option[aria-selected="true"] { border-color: var(--accent); background: var(--accent-muted); }
 .dialog-selector-option small { color: var(--muted); }
 .org-sidebar { min-width: 0; height: 100vh; display: flex; flex-direction: column; gap: 8px; overflow: visible; padding: 24px 16px 16px; border-right: 1px solid var(--border); background: var(--canvas-subtle); }
 .dashboard-offline-status:not([hidden]) { display: inline-flex; align-items: center; gap: 8px; padding: 6px 8px; color: var(--muted); font-size: .75rem; }

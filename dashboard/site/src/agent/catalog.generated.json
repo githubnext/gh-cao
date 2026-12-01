@@ -13668,8 +13668,8 @@
     {
       "id": "overview-onboarding-workflow-summary",
       "subject": "Count declared workflows retained in the canonical control-plane inventory.",
-      "objective": "Determine whether the control repository has an Agentic Workflow to operate.",
-      "acceptance": "Count canonical workflow identities only; incomplete or unavailable workflow inventory cannot establish an unconfigured control repository.",
+      "objective": "Retain observed workflow inventory for onboarding diagnostics without making automation a prerequisite.",
+      "acceptance": "Count canonical workflow identities only; incomplete or unavailable inventory cannot establish workflow coverage.",
       "description": "",
       "parameters": [],
       "sources": [
@@ -13687,8 +13687,8 @@
     {
       "id": "overview-onboarding-campaign-summary",
       "subject": "Count installed campaigns retained in the canonical control-plane inventory.",
-      "objective": "Determine whether the control repository has a campaign to operate.",
-      "acceptance": "Count canonical campaign identities independently of execution; incomplete or unavailable campaign inventory cannot establish an unconfigured control repository.",
+      "objective": "Retain installed campaign inventory for onboarding diagnostics without making automation a prerequisite.",
+      "acceptance": "Count canonical campaign identities independently of execution; incomplete or unavailable inventory cannot establish campaign coverage.",
       "description": "",
       "parameters": [],
       "sources": [
@@ -13878,9 +13878,15 @@
     },
     {
       "id": "overview-onboarding-state",
+<<<<<<< HEAD
       "subject": "Local setup, exact repository scope, installed workflows and campaigns, and retained daily-repo-status runs.",
       "objective": "Show only the next local setup, scope, workflow, or starter-run action.",
       "acceptance": "Order setup, repositories, artifacts, then first-run. Offer first-run when daily-repo-status is installed and no matching retained run exists, regardless of other workflows or campaigns. Complete hides onboarding; this guidance grants no authority.",
+=======
+      "subject": "Classify whether Overview should show initial CAO monitoring setup.",
+      "objective": "Replace operational factory statistics with the next required setup or repository-selection action.",
+      "acceptance": "Show setup only when the local CLI observed missing cao.json; otherwise show repository selection. Any configured repository completes onboarding even with no workflow or campaign because observe-only monitoring is valid and automation is optional. Do not imply evidence coverage or rollout authority.",
+>>>>>>> origin/main
       "description": "",
       "parameters": [],
       "sources": [

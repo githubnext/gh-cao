@@ -32,11 +32,11 @@ const dashboardSessionArchiveDefaultPolicy = ".github/cao/session-archive-policy
 // --session-archive-policy or --duckdb make a missing prerequisite fatal;
 // --no-session-archive disables it.
 func resolveDashboardSessionArchiveOptions(options *dashboardOptions, diagnostics io.Writer) error {
+	if err := validateDashboardSessionArchiveOptions(*options); err != nil {
+		return err
+	}
 	explicit := options.sessionArchive || options.sessionArchivePolicy != "" || options.duckDB != ""
 	if options.noSessionArchive {
-		if explicit {
-			return errors.New("--no-session-archive cannot be combined with --session-archive, --session-archive-policy or --duckdb")
-		}
 		return nil
 	}
 	err := resolveDashboardSessionArchivePrerequisites(options)
@@ -50,6 +50,14 @@ func resolveDashboardSessionArchiveOptions(options *dashboardOptions, diagnostic
 	options.sessionArchive, options.sessionArchivePolicy, options.duckDB = false, "", ""
 	if !errors.Is(err, errDashboardSessionArchiveUnavailable) {
 		_, _ = fmt.Fprintf(diagnostics, "Session archive disabled: %v (pass --no-session-archive to silence)\n", err)
+	}
+	return nil
+}
+
+func validateDashboardSessionArchiveOptions(options dashboardOptions) error {
+	explicit := options.sessionArchive || options.sessionArchivePolicy != "" || options.duckDB != ""
+	if options.noSessionArchive && explicit {
+		return errors.New("--no-session-archive cannot be combined with --session-archive, --session-archive-policy or --duckdb")
 	}
 	return nil
 }

@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const VERSION_PATTERN = /^v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 const POLICY_PATH = ".github/workflows/cao.json";
+const KUBERNETES_POLICY_PATH = "server/kubernetes/policy.json";
 const WORKFLOW_DIRECTORY = ".github/workflows/";
 const LOCK_SUFFIX = ".lock.yml";
 
@@ -50,6 +51,19 @@ function checkManifest(root, relativePath, expectedVersion) {
     return [`${relativePath}: min-version is ${JSON.stringify(actualVersion)}, expected ${expectedVersion}`];
   }
   return [];
+}
+
+function checkKubernetesPolicy(root, expectedVersion) {
+  let policy;
+  try {
+    policy = JSON.parse(read(root, KUBERNETES_POLICY_PATH));
+  } catch (error) {
+    throw new Error(`Unable to parse ${KUBERNETES_POLICY_PATH}: ${error.message}`);
+  }
+  const actualVersion = policy?.["gh-aw-version"];
+  return actualVersion === expectedVersion
+    ? []
+    : [`${KUBERNETES_POLICY_PATH}: gh-aw-version is ${JSON.stringify(actualVersion)}, expected ${expectedVersion}`];
 }
 
 function checkLock(root, relativePath, expectedVersion) {
@@ -134,6 +148,11 @@ export function checkGhAwVersionConsistency(root, files = repositoryFiles(root))
   const issues = [];
 
   for (const relativePath of files) {
+    if (relativePath === KUBERNETES_POLICY_PATH) {
+      issues.push(...checkKubernetesPolicy(root, expectedVersion));
+      continue;
+    }
+
     if (path.basename(relativePath) === "aw.yml") {
       issues.push(...checkManifest(root, relativePath, expectedVersion));
       continue;

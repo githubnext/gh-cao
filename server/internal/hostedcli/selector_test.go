@@ -48,3 +48,17 @@ func TestRepositorySelectorExcludesUpstreamOperationTarget(t *testing.T) {
 		t.Fatalf("upstream exclusion filtered the wrong repository: %+v %v", options, err)
 	}
 }
+
+func TestRepositoryPatternValidation(t *testing.T) {
+	for value, valid := range map[string]bool{
+		"octo/service":   true,
+		"octo/service-*": true,
+		"octo/*":         true,
+		"octo/":          false,
+		"octo/*;echo":    false,
+	} {
+		if got := ValidRepositoryPattern(value); got != valid {
+			t.Fatalf("ValidRepositoryPattern(%q) = %v, want %v", value, got, valid)
+		}
+	}
+}

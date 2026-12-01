@@ -58,6 +58,10 @@ If neither engine is usable, the CLI reports each failed check and gives
 OS-specific installation and startup guidance. These checks only suggest
 commands; they do not download or install dependencies. **A separate PostgreSQL
 installation is not needed** with Docker or Podman.
+The engine preflight runs before the command creates dashboard cache files or
+prints startup status. Interactive terminals receive a compact colored status,
+actionable per-engine recovery commands, and a scannable ready summary. Pipes,
+`NO_COLOR`, `ACCESSIBLE`, and CI receive the same content without ANSI escapes.
 
 | OS | Install a container engine with a package manager | Start/check it |
 | --- | --- | --- |
@@ -146,7 +150,7 @@ stays in the foreground, selects an available loopback port, prints the access
 URL, and collects in background passes separated by five minutes.
 The server starts without waiting for artifact downloads. Startup displays a clearly
 labelled browser URL, repository scope, canonical cache path, refresh interval, and
-session lifetime. The ready message also reminds you that Ctrl-C stops the
+session lifetime using human-readable durations. The ready message also reminds you that Ctrl-C stops the
 server without deleting the cache. If repository access fails, check
 `gh auth status --hostname github.com` in the same terminal that runs the command.
 Ctrl-C closes its server and stops collection. `--listen 127.0.0.1:8443`,

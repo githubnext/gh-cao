@@ -311,3 +311,9 @@ func clonePermissions(permissions map[string]string) map[string]string {
 func ValidRepository(value string) bool {
 	return len(value) <= 256 && targetRepository.MatchString(value)
 }
+
+// ValidRepositoryPattern reports whether value is an OWNER/REPOSITORY pattern
+// accepted by the reviewed repository-enrollment command.
+func ValidRepositoryPattern(value string) bool {
+	return len(value) <= 200 && repositoryPattern.MatchString(value)
+}
