@@ -428,20 +428,22 @@ func TestWorkflowFirstRunParsesPublishedContent(t *testing.T) {
 
 func TestWorkflowFirstRunRejectsAmbiguousFrontmatter(t *testing.T) {
 	for _, tt := range []struct {
-		name, source string
-		unavailable  bool
+		name, source, wantError string
+		unavailable             bool
 	}{
-		{"duplicate trigger", strings.Replace(workflowDispatchFixture, "on:\n", "on: {}\non:\n", 1), false},
-		{"duplicate required", strings.Replace(workflowDispatchFixture, "required: true", "required: true\n        required: false", 1), false},
-		{"nonboolean required", strings.Replace(workflowDispatchFixture, "required: true", `required: "true"`, 1), false},
-		{"invalid input definition", strings.Replace(workflowDispatchFixture, "target_repo:\n        required: true\n        type: string", "target_repo: true", 1), false},
-		{"invalid inputs", "---\non: {workflow_dispatch: {inputs: [safe_output_mode]}}\n---\n", false},
-		{"invalid trigger", "---\non: [workflow_dispatch, 42]\n---\n", false},
-		{"missing delimiter", strings.TrimPrefix(workflowDispatchFixture, "---\n"), false},
-		{"shorthand trigger", "---\non: workflow_dispatch\n---\n", true},
-		{"shorthand trigger list", "---\non: [workflow_dispatch, push]\n---\n", true},
+		{"duplicate trigger", strings.Replace(workflowDispatchFixture, "on:\n", "on: {}\non:\n", 1), "", false},
+		{"duplicate required", strings.Replace(workflowDispatchFixture, "required: true", "required: true\n        required: false", 1), "", false},
+		{"nonboolean required", strings.Replace(workflowDispatchFixture, "required: true", `required: "true"`, 1), "workflow input target_repo required must be a boolean", false},
+		{"invalid input definition", strings.Replace(workflowDispatchFixture, "target_repo:\n        required: true\n        type: string", "target_repo: true", 1), "workflow input target_repo must be a mapping", false},
+		{"invalid inputs", "---\non: {workflow_dispatch: {inputs: [safe_output_mode]}}\n---\n", "", false},
+		{"invalid trigger", "---\non: [workflow_dispatch, 42]\n---\n", "", false},
+		{"missing delimiter", strings.TrimPrefix(workflowDispatchFixture, "---\n"), "", false},
+		{"shorthand trigger", "---\non: workflow_dispatch\n---\n", "", true},
+		{"shorthand trigger list", "---\non: [workflow_dispatch, push]\n---\n", "", true},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Chdir(t.TempDir())
+			installSharedControlFixture(t)
 			cmd := nativeSetupTestCommand()
 			cmd.SetContext(context.WithValue(cmd.Context(), setupGitKey{}, setupGitFunc(func(_ *cobra.Command, _ string, args ...string) (string, error) {
 				switch args[0] {
@@ -474,6 +476,8 @@ func TestWorkflowFirstRunRejectsAmbiguousFrontmatter(t *testing.T) {
 				}
 			} else if err == nil {
 				t.Fatal("invalid frontmatter accepted")
+			} else if tt.wantError != "" && !strings.Contains(err.Error(), tt.wantError) {
+				t.Fatalf("error=%v want substring=%q", err, tt.wantError)
 			}
 		})
 	}
