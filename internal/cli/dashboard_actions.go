@@ -240,17 +240,13 @@ func startDashboardActionAdapterWithExecutable(ctx context.Context, repositories
 	if len(catalogServer) > 0 {
 		mux.HandleFunc("GET "+adapterPrefix+"/marketplace", dashboardMarketplaceHandler(catalogServer[0], policyPath))
 	}
-<<<<<<< HEAD
-	mux.HandleFunc("POST "+adapterPrefix+"/repositories/search", func(w http.ResponseWriter, r *http.Request) {
-		dashboardRepositorySearchScoped(w, r, adapterCtx, repositories)
-	})
-=======
 	defaultOwner := ""
 	if len(repositories) > 0 {
 		defaultOwner, _, _ = strings.Cut(repositories[0], "/")
 	}
-	mux.HandleFunc("POST "+adapterPrefix+"/repositories/search", dashboardRepositorySearch(defaultOwner))
->>>>>>> origin/main
+	mux.HandleFunc("POST "+adapterPrefix+"/repositories/search", func(w http.ResponseWriter, r *http.Request) {
+		dashboardRepositorySearchScoped(w, r, defaultOwner, adapterCtx, repositories)
+	})
 	mux.HandleFunc("GET "+adapterPrefix+"/repositories/{owner}/{repo}/update-access", func(w http.ResponseWriter, r *http.Request) {
 		repository := strings.ToLower(r.PathValue("owner") + "/" + r.PathValue("repo"))
 		if !repositoryPattern.MatchString(repository) || strings.Contains(repository, "..") || len(repository) > 200 {

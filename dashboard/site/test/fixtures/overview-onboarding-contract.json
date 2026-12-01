@@ -23,7 +23,6 @@
         "has-setup": false,
         "has-repositories": true,
         "has-artifacts": false,
-        "needs-first-run": false,
         "repository-count": 1,
         "workflow-count": 0,
         "campaign-count": 0
@@ -49,7 +48,6 @@
         "has-setup": true,
         "has-repositories": false,
         "has-artifacts": false,
-        "needs-first-run": false,
         "repository-count": 0,
         "workflow-count": 0,
         "campaign-count": 0
@@ -79,7 +77,6 @@
         "has-setup": true,
         "has-repositories": true,
         "has-artifacts": false,
-        "needs-first-run": false,
         "repository-count": 1,
         "workflow-count": 0,
         "campaign-count": 0
@@ -113,7 +110,6 @@
         "has-setup": true,
         "has-repositories": true,
         "has-artifacts": true,
-        "needs-first-run": false,
         "repository-count": 1,
         "workflow-count": 0,
         "campaign-count": 1
@@ -141,7 +137,6 @@
         "has-setup": false,
         "has-repositories": true,
         "has-artifacts": true,
-        "needs-first-run": false,
         "repository-count": 1,
         "workflow-count": 1,
         "campaign-count": 0
@@ -149,7 +144,7 @@
       "runs": []
     },
     {
-      "name": "onboarding workflow installed without retained runs",
+      "name": "starter workflow is optional without retained runs",
       "transactions": [
         {
           "id": "local-dashboard-configuration",
@@ -170,13 +165,12 @@
       ],
       "runs": [],
       "expected": {
-        "show-onboarding": true,
-        "current-step": "first-run",
+        "show-onboarding": false,
+        "current-step": "complete",
         "has-setup-observation": true,
         "has-setup": true,
         "has-repositories": true,
         "has-artifacts": true,
-        "needs-first-run": true,
         "repository-count": 1,
         "workflow-count": 1,
         "campaign-count": 0
@@ -216,14 +210,13 @@
         "has-setup": true,
         "has-repositories": true,
         "has-artifacts": true,
-        "needs-first-run": false,
         "repository-count": 1,
         "workflow-count": 1,
         "campaign-count": 0
       }
     },
     {
-      "name": "onboarding workflow beside other workflows",
+      "name": "starter workflow remains optional beside other workflows",
       "transactions": [
         {
           "id": "local-dashboard-configuration",
@@ -254,13 +247,12 @@
       ],
       "runs": [],
       "expected": {
-        "show-onboarding": true,
-        "current-step": "first-run",
+        "show-onboarding": false,
+        "current-step": "complete",
         "has-setup-observation": true,
         "has-setup": true,
         "has-repositories": true,
         "has-artifacts": true,
-        "needs-first-run": true,
         "repository-count": 1,
         "workflow-count": 2,
         "campaign-count": 1

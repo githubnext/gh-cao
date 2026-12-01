@@ -150,7 +150,6 @@ fi
 	}
 }
 
-<<<<<<< HEAD
 func TestDashboardReviewRepositorySearchOnlyReturnsApprovedTargets(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("POSIX GitHub CLI fixture")
@@ -173,7 +172,7 @@ func TestDashboardReviewRepositorySearchOnlyReturnsApprovedTargets(t *testing.T)
 		strings.NewReader(`{"id":"run-daily-repo-status","text":"octo/re","limit":20}`))
 	response := httptest.NewRecorder()
 	scopeContext := context.WithValue(t.Context(), dashboardConfigurationKey{}, configuration)
-	dashboardRepositorySearchScoped(response, request, scopeContext, nil)
+	dashboardRepositorySearchScoped(response, request, "", scopeContext, nil)
 	if response.Code != http.StatusOK {
 		t.Fatalf("scoped lookup failed: %d %s", response.Code, response.Body)
 	}
@@ -183,7 +182,9 @@ func TestDashboardReviewRepositorySearchOnlyReturnsApprovedTargets(t *testing.T)
 	}
 	if len(rows) != 1 || rows[0]["fullName"] != "octo/approved" {
 		t.Fatalf("review selector returned unapproved repositories: %#v", rows)
-=======
+	}
+}
+
 func TestDashboardRepositoryInitialListRequiresDefaultOwner(t *testing.T) {
 	request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/", strings.NewReader(`{"text":"","limit":20}`))
 	response := httptest.NewRecorder()
@@ -200,6 +201,5 @@ func TestDashboardRepositoryListNormalizationFiltersWildcardMatches(t *testing.T
 	)
 	if err != nil || output != `[{"description":"API","fullName":"octo/service-api"}]` {
 		t.Fatalf("wildcard normalization = %q, %v", output, err)
->>>>>>> origin/main
 	}
 }

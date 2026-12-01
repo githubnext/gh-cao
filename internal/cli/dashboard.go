@@ -120,15 +120,11 @@ the dashboard cache; read them through the loopback session-archive API.`,
 		if err := resolveDashboardStorageOptions(cmd, options); err != nil {
 			return err
 		}
-<<<<<<< HEAD
+		if err := validateDashboardSessionArchiveOptions(*options); err != nil {
+			return err
+		}
 		if options.uiManaged {
 			options.noSessionArchive = true
-		}
-		if err := resolveDashboardSessionArchiveOptions(options, cmd.ErrOrStderr()); err != nil {
-=======
-		if err := validateDashboardSessionArchiveOptions(*options); err != nil {
->>>>>>> origin/main
-			return err
 		}
 		repositories, cache, err := resolveDashboardOptions(cmd, options, gh)
 		if err != nil {

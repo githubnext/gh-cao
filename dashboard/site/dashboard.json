@@ -1388,9 +1388,9 @@
         "id": "setup-cao",
         "level": "operate",
         "label": "Set up local CAO",
-        "description": "Create the minimal CAO policy file in this checkout only. No target repositories, Actions variables or secrets, commits, or pushes are changed.",
+        "description": "Prepare the control checkout and guide monitoring scope and authentication. This does not add workflow automation.",
         "icon": "gear",
-        "command": "gh cao init",
+        "command": "gh cao setup",
         "placement": "view"
       },
       {

@@ -5,19 +5,10 @@ import { renderDeclaredCliAction } from './cli-actions.js';
 import { createCopyControl, renderIconSpan } from './ui-primitives.js';
 
 const debugFactoryOnboarding = createDebug('factory-onboarding');
-<<<<<<< HEAD
-const ONBOARDING_STEPS = new Set(['setup', 'repositories', 'artifacts', 'first-run']);
-const ONBOARDING_SUMMARIES = {
-  setup: 'Create local CAO policy first. No repositories or credentials are added.',
-  repositories: 'Choose the repositories CAO should monitor.',
-  artifacts: 'CAO is monitoring your repositories. Add an Agentic Workflow to put them to work.',
-  'first-run': 'daily-repo-status is installed. Run it once in review mode to see a result.'
-=======
 const ONBOARDING_STEPS = new Set(['setup', 'repositories']);
 const ONBOARDING_SUMMARIES = {
   setup: 'Set up CAO monitoring in this checkout before choosing target repositories.',
   repositories: 'Choose target repositories to monitor their existing Agentic Workflows. Adding automation is optional.'
->>>>>>> origin/main
 };
 
 /**
@@ -54,11 +45,7 @@ export function factoryOnboardingSummary(step) {
 
 /**
  * @param {{
-<<<<<<< HEAD
- *   id: 'setup'|'repositories'|'artifacts'|'first-run',
-=======
  *   id: 'setup'|'repositories',
->>>>>>> origin/main
  *   title: string,
  *   description: string,
  *   action: Node
@@ -104,54 +91,25 @@ export function renderFactoryOnboarding(source, scope) {
   const steps = {
     setup: renderOnboardingStep({
       id: 'setup',
-<<<<<<< HEAD
-      title: 'Set up local CAO',
-      description: 'Create the control repository policy file locally. This does not select target repositories, configure Actions credentials, commit, or push.',
-      action: commandAction('setup-cao', 'gh cao init', 'Create local policy')
-    }),
-    repositories: renderOnboardingStep({
-      id: 'repositories',
-      title: 'Add repositories',
-      description: 'Add exact targets to local CAO policy and this dashboard’s monitoring list. A wildcard resolves to current accessible matches only; it does not enroll future repositories. Credentials are separate.',
-      action: commandAction('add-repository', 'gh cao repos add OWNER/REPO', 'Copy repository enrollment command')
-    }),
-    artifacts: renderOnboardingStep({
-      id: 'artifacts',
-      title: 'Add your first Agentic Workflow',
-      description: 'Add daily-repo-status to the control repository. Publishing commits and pushes its workflow, lock file, and review-mode policy to the control repository’s default branch. It reads targets but does not write to them.',
-      action: h(
-        'div',
-        { className: 'factory-onboarding-action-group' },
-        commandAction('add-daily-repo-status', 'gh cao add daily-repo-status --publish', 'Copy workflow install command'),
-        h(
-          'a',
-          { className: 'factory-onboarding-action', href: '#page-marketplace' },
-          'Browse Marketplace',
-          renderIconSpan('factory-onboarding-action-icon', 'arrow-right', { ariaHidden: true })
-        )
-      )
-    }),
-    'first-run': renderOnboardingStep({
-      id: 'first-run',
-      title: 'Run it in review',
-      description: 'Run once for one repository already in your monitoring scope. It reads that target and proposes the report in the control repository for review; it cannot write to the target. Each run uses Actions minutes and AI credits.',
-      action: commandAction('run-daily-repo-status', 'gh cao run daily-repo-status --target OWNER/REPO', 'Copy review run command')
-=======
       title: 'Set up CAO',
       description: 'Run gh cao setup in this checkout to create the monitoring policy and configure access. It does not add automation.',
-      action: h('div', { className: 'factory-onboarding-action-row' }, setupAction)
+      action: commandAction('setup-cao', 'gh cao setup', 'Copy gh cao setup')
     }),
     repositories: renderOnboardingStep({
       id: 'repositories',
       title: 'Choose repositories to monitor',
-      description: 'Select target repositories with existing Agentic Workflows. CAO collects their evidence without moving or changing those workflows.',
+      description: 'Choose exact targets to monitor their existing Agentic Workflows. CAO collects evidence without moving or changing those workflows. Adding automation is optional.',
       action: h(
-        'a',
-        { className: 'factory-onboarding-action', href: '#page-repositories' },
-        'Choose repositories',
-        renderIconSpan('factory-onboarding-action-icon', 'arrow-right', { ariaHidden: true })
+        'div',
+        { className: 'factory-onboarding-action-group' },
+        commandAction('add-repository', 'gh cao repos add OWNER/REPO', 'Copy repository enrollment command'),
+        h(
+          'a',
+          { className: 'factory-onboarding-action', href: '#page-repositories' },
+          'Choose repositories',
+          renderIconSpan('factory-onboarding-action-icon', 'arrow-right', { ariaHidden: true })
+        )
       )
->>>>>>> origin/main
     })
   };
   const root = h(
@@ -161,13 +119,7 @@ export function renderFactoryOnboarding(source, scope) {
       'ol',
       { className: 'factory-onboarding-steps' },
       steps.setup,
-<<<<<<< HEAD
-      steps.repositories,
-      steps.artifacts,
-      steps['first-run']
-=======
       steps.repositories
->>>>>>> origin/main
     )
   );
   effect(() => {

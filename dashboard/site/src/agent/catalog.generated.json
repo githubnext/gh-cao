@@ -13878,15 +13878,9 @@
     },
     {
       "id": "overview-onboarding-state",
-<<<<<<< HEAD
-      "subject": "Local setup, exact repository scope, installed workflows and campaigns, and retained daily-repo-status runs.",
-      "objective": "Show only the next local setup, scope, workflow, or starter-run action.",
-      "acceptance": "Order setup, repositories, artifacts, then first-run. Offer first-run when daily-repo-status is installed and no matching retained run exists, regardless of other workflows or campaigns. Complete hides onboarding; this guidance grants no authority.",
-=======
       "subject": "Classify whether Overview should show initial CAO monitoring setup.",
       "objective": "Replace operational factory statistics with the next required setup or repository-selection action.",
       "acceptance": "Show setup only when the local CLI observed missing cao.json; otherwise show repository selection. Any configured repository completes onboarding even with no workflow or campaign because observe-only monitoring is valid and automation is optional. Do not imply evidence coverage or rollout authority.",
->>>>>>> origin/main
       "description": "",
       "parameters": [],
       "sources": [

@@ -396,16 +396,6 @@ test('renders setup guidance instead of factory statistics for a fresh control r
 
   const overview = page.locator('[data-page-id="overview"]');
   await expect(overview.getByRole('heading', { name: 'Welcome to CAO!' })).toBeVisible();
-<<<<<<< HEAD
-  await expect(overview.getByText('Start read-only: choose the repositories CAO should monitor.')).toBeVisible();
-  await expect(overview.locator('.factory-rhythm')).toBeHidden();
-  await expect(overview.locator('.factory-stations')).toBeHidden();
-  await expect(overview.locator('.factory-onboarding')).toBeVisible();
-  await expect(overview.getByRole('heading', { name: 'Choose repositories' })).toBeVisible();
-  await expect(overview.getByRole('heading', { name: 'Add repositories' })).toBeHidden();
-  await expect(overview.getByRole('heading', { name: 'Add an Agentic Workflow' })).toBeHidden();
-  await expect(overview.getByRole('button', { name: /Copy setup command/ })).toBeVisible();
-=======
   await expect(overview.getByText('Set up CAO monitoring in this checkout before choosing target repositories.')).toBeVisible();
   await expect(overview.locator('.factory-rhythm')).toBeHidden();
   await expect(overview.locator('.factory-stations')).toBeHidden();
@@ -413,7 +403,6 @@ test('renders setup guidance instead of factory statistics for a fresh control r
   await expect(overview.getByRole('heading', { name: 'Set up CAO' })).toBeVisible();
   await expect(overview.getByRole('heading', { name: 'Choose repositories to monitor' })).toBeHidden();
   await expect(overview.getByRole('button', { name: /Copy gh cao setup/ })).toBeVisible();
->>>>>>> origin/main
   await expect(overview.locator('.factory-onboarding-step-icon')).toHaveCount(0);
 
   await page.setViewportSize({ width: 390, height: 844 });
