@@ -158,8 +158,7 @@ import SlideshowSnippet from "./SlideshowSnippet.astro";
   dialog :global([data-slideshow-slide]) {
     box-sizing: border-box;
     width: 100%;
-    aspect-ratio: 16 / 9;
-    min-height: 0;
+    min-height: calc(100cqi * 9 / 16);
     margin: 0;
     padding: 2rem;
     border: 0;
