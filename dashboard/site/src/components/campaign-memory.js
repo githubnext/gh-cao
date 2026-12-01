@@ -290,11 +290,23 @@ function renderCampaignTree(campaigns, signal) {
     false
   );
 
-  // Owns the selected file's aria-current marker, focus, header, and
-  // abort-scoped content fetch as one reactive sink: re-running on a new
-  // selection cleans up the previous button's marker and in-flight fetch
-  // before applying the next one, replacing the manual controller/DOM
-  // bookkeeping the imperative version repeated at every selection site.
+  // Selection owns the aria-current marker and the abort-scoped file fetch; the
+  // content pane is a pure render of the selection and its load state.
+  const fileState = state(/** @type {MemoryFileState} */ ({ status: 'idle', view: null, error: '' }));
+  render(content, () => {
+    const selected = selectedFile.get();
+    if (!selected) return renderEmptyMessage('Select a memory file to view it.');
+    const file = fileState.get();
+    return [
+      renderMemoryFileHeader(selected.entry.path),
+      h('div', { className: 'memory-file-body' },
+        file.status === 'ready' ? file.view
+          : file.status === 'error'
+            ? renderEmptyMessage(`Unable to load this memory file. ${file.error}`, { role: 'alert' })
+            : renderLoadingMessage('Loading file...'))
+    ];
+  }, { signal });
+
   /** @type {HTMLButtonElement | null} */
   let markedButton = null;
   effect(() => {
@@ -302,14 +314,13 @@ function renderCampaignTree(campaigns, signal) {
     markedButton?.removeAttribute('aria-current');
     markedButton = selected?.button ?? null;
     if (!selected) {
-      content.replaceChildren(renderEmptyMessage('Select a memory file to view it.'));
+      fileState.set({ status: 'idle', view: null, error: '' });
       return;
     }
     selected.button.setAttribute('aria-current', 'true');
     layout.dataset.memoryView = 'file';
     content.focus();
-    const fileBody = h('div', { className: 'memory-file-body' }, renderLoadingMessage('Loading file...'));
-    content.replaceChildren(renderMemoryFileHeader(selected.entry.path), fileBody);
+    fileState.set({ status: 'loading', view: null, error: '' });
     const controller = new AbortController();
     const abort = () => controller.abort();
     signal.addEventListener('abort', abort, { once: true });
@@ -319,17 +330,11 @@ function renderCampaignTree(campaigns, signal) {
     });
     readRepositoryMemoryFile(selected.campaign, selected.entry.path, controller.signal).then(async (result) => {
       const view = await renderMemoryFileContent(selected.entry.path, result.content, controller.signal);
-      if (!controller.signal.aborted) {
-        fileBody.replaceChildren(view);
-      }
+      if (!controller.signal.aborted) fileState.set({ status: 'ready', view, error: '' });
     }).catch((error) => {
-      if (error?.name !== 'AbortError') {
-        debugCampaignMemory({ operation: 'read-file', status: 'error', scope: 'all-campaigns', errorName: diagnosticErrorName(error) });
-        fileBody.replaceChildren(renderEmptyMessage(
-          `Unable to load this memory file. ${errorMessage(error)}`,
-          { role: 'alert' }
-        ));
-      }
+      if (controller.signal.aborted || error?.name === 'AbortError') return;
+      debugCampaignMemory({ operation: 'read-file', status: 'error', scope: 'all-campaigns', errorName: diagnosticErrorName(error) });
+      fileState.set({ status: 'error', view: null, error: errorMessage(error) });
     });
   }, { signal });
 
