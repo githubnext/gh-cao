@@ -92,8 +92,8 @@ export function renderFactoryOnboarding(source, scope) {
     setup: renderOnboardingStep({
       id: 'setup',
       title: 'Set up CAO',
-      description: 'Run gh cao setup in this checkout to create the monitoring policy and configure access. It does not add automation.',
-      action: commandAction('setup-cao', 'gh cao setup', 'Copy gh cao setup')
+      description: 'Run gh cao init to create a local policy in this checkout. It does not select target repositories or configure credentials.',
+      action: commandAction('setup-cao', 'gh cao init', 'Copy gh cao init')
     }),
     repositories: renderOnboardingStep({
       id: 'repositories',

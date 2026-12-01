@@ -1388,9 +1388,9 @@
         "id": "setup-cao",
         "level": "operate",
         "label": "Set up local CAO",
-        "description": "Prepare the control checkout and guide monitoring scope and authentication. This does not add workflow automation.",
+        "description": "Create a minimal local CAO policy in this checkout only. This does not select repositories, configure credentials, commit, or push.",
         "icon": "gear",
-        "command": "gh cao setup",
+        "command": "gh cao init",
         "placement": "view"
       },
       {

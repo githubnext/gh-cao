@@ -97,7 +97,7 @@ describe('entity card templates', () => {
     expect(pages.indexing.experimental).toBe(false);
   });
 
-  it('declares local marketplace installation actions with distinct native commands', () => {
+  it('declares local marketplace installation actions through CAO commands', () => {
     expect(dashboard['cli-actions'].find(
       (/** @type {Record<string, any>} */ action) => action.id === 'add-marketplace-package'
     )).toMatchObject({
@@ -111,7 +111,7 @@ describe('entity card templates', () => {
     )?.['copy-only']).not.toBe(true);
     expect(dashboard['cli-actions'].find(
       (/** @type {Record<string, any>} */ action) => action.id === 'add-marketplace-workflow'
-    )).toMatchObject({ command: 'gh aw add {{package-source}}', placement: 'row' });
+    )).toMatchObject({ command: 'gh cao add {{package-source}}', placement: 'row' });
   });
 
   it('declares the factory campaign cards in JSON', () => {
