@@ -483,6 +483,12 @@ function renderLocalDataActions() {
 export function renderConfigurationView(context) {
   const row = context.sources['configuration-policy']?.rows?.[0];
   const policyDocument = policyDocumentFromRow(row);
+  debugConfigurationView('policy document resolved', {
+    hasRow: row !== undefined,
+    hasDocument: isPlainObject(row?.document),
+    hasRaw: typeof row?.raw === 'string',
+    editable: isPlainObject(policyDocument)
+  });
   const headingId = `${context.pageId}-configuration-heading`;
   const root = h('section', { className: 'configuration-view', 'aria-labelledby': headingId },
     renderSectionHeading({

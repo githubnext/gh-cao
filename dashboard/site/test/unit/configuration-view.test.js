@@ -1022,6 +1022,34 @@ describe('Configuration dashboard view', () => {
       expect(debug).not.toHaveBeenCalled();
     });
 
+    it('logs only scalar policy availability metadata when the category is enabled', async () => {
+      window.history.replaceState(null, '', '/?debug=configuration-view');
+      const debug = vi.spyOn(console, 'debug').mockImplementation(() => {});
+      vi.resetModules();
+      const { renderConfigurationView: renderWithDebug } = await import('../../src/components/configuration-view.js');
+
+      renderWithDebug(context({ document: null, raw: '{"secret-marker": ', diagnostics: [] }));
+      renderWithDebug(context({ document: null, raw: '{"version": 1}', diagnostics: [] }));
+      renderWithDebug(context({ document: { version: 1, 'secret-marker': true }, raw: '', diagnostics: [] }));
+
+      const policyCalls = debug.mock.calls.filter((call) => call[1] === 'policy document resolved');
+      expect(policyCalls.map((call) => [call[0], call[2]])).toEqual([
+        ['[cao:configuration-view]', { hasRow: true, hasDocument: false, hasRaw: true, editable: false }],
+        ['[cao:configuration-view]', { hasRow: true, hasDocument: false, hasRaw: true, editable: true }],
+        ['[cao:configuration-view]', { hasRow: true, hasDocument: true, hasRaw: true, editable: true }]
+      ]);
+      expect(JSON.stringify(debug.mock.calls)).not.toContain('secret-marker');
+    });
+
+    it('stays silent about policy resolution when the category is not enabled', async () => {
+      window.history.replaceState(null, '', '/?debug=render');
+      const debug = vi.spyOn(console, 'debug').mockImplementation(() => {});
+      vi.resetModules();
+      const { renderConfigurationView: renderWithDebug } = await import('../../src/components/configuration-view.js');
+      renderWithDebug(context({ document: { version: 1 }, raw: '', diagnostics: [] }));
+      expect(debug).not.toHaveBeenCalled();
+    });
+
     it('logs sanitized draft and diagnostics metadata when the category is enabled', async () => {
       window.history.replaceState(null, '', '/?debug=configuration-view');
       Object.defineProperty(navigator, 'clipboard', {
