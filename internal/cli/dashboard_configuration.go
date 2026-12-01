@@ -190,6 +190,26 @@ func dashboardUpdateRepositories(ctx context.Context, selected []string) ([]stri
 	return slices.Sorted(maps.Keys(allowed)), nil
 }
 
+func dashboardReviewRepositories(ctx context.Context, selected []string) ([]string, error) {
+	configuration, _ := ctx.Value(dashboardConfigurationKey{}).(*dashboardConfiguration)
+	if configuration != nil && configuration.monitoringPath != "" {
+		monitored, err := readDashboardMonitoring(configuration.monitoringPath)
+		if err != nil {
+			return nil, err
+		}
+		policyScope, err := dashboardUpdateRepositories(ctx, selected)
+		if err != nil {
+			return nil, err
+		}
+		allowed := make(map[string]bool, len(policyScope))
+		for _, repository := range policyScope {
+			allowed[repository] = true
+		}
+		return slices.DeleteFunc(monitored, func(repository string) bool { return !allowed[repository] }), nil
+	}
+	return dashboardUpdateRepositories(ctx, selected)
+}
+
 func dashboardSnapshotGuard(ctx context.Context) func() {
 	configuration, _ := ctx.Value(dashboardConfigurationKey{}).(*dashboardConfiguration)
 	if configuration == nil {

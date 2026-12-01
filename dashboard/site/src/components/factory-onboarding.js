@@ -5,11 +5,12 @@ import { renderDeclaredCliAction } from './cli-actions.js';
 import { createCopyControl, renderIconSpan } from './ui-primitives.js';
 
 const debugFactoryOnboarding = createDebug('factory-onboarding');
-const ONBOARDING_STEPS = new Set(['setup', 'repositories', 'artifacts']);
+const ONBOARDING_STEPS = new Set(['setup', 'repositories', 'artifacts', 'first-run']);
 const ONBOARDING_SUMMARIES = {
-  setup: 'Start read-only: choose the repositories CAO should monitor.',
+  setup: 'Create local CAO policy first. No repositories or credentials are added.',
   repositories: 'Choose the repositories CAO should monitor.',
-  artifacts: 'CAO is monitoring your repositories. Add an Agentic Workflow to put them to work.'
+  artifacts: 'CAO is monitoring your repositories. Add an Agentic Workflow to put them to work.',
+  'first-run': 'daily-repo-status is installed. Run it once in review mode to see a result.'
 };
 
 /**
@@ -46,7 +47,7 @@ export function factoryOnboardingSummary(step) {
 
 /**
  * @param {{
- *   id: 'setup'|'repositories'|'artifacts',
+ *   id: 'setup'|'repositories'|'artifacts'|'first-run',
  *   title: string,
  *   description: string,
  *   action: Node
@@ -92,26 +93,37 @@ export function renderFactoryOnboarding(source, scope) {
   const steps = {
     setup: renderOnboardingStep({
       id: 'setup',
-      title: 'Choose repositories',
-      description: 'Enter a repository or an owner/* pattern. CAO saves it as monitoring scope in local policy and reads Agentic Workflow runs with your GitHub CLI sign-in. Nothing is committed, pushed, enabled, or run.',
-      action: commandAction('setup-cao', 'gh cao setup --repository OWNER/*', 'Copy setup command')
+      title: 'Set up local CAO',
+      description: 'Create the control repository policy file locally. This does not select target repositories, configure Actions credentials, commit, or push.',
+      action: commandAction('setup-cao', 'gh cao init', 'Create local policy')
     }),
     repositories: renderOnboardingStep({
       id: 'repositories',
       title: 'Add repositories',
-      description: 'Your control plane has no repositories yet. Added repositories are staged in review mode, so CAO only reads them until you approve more.',
+      description: 'Add exact targets to local CAO policy and this dashboard’s monitoring list. A wildcard resolves to current accessible matches only; it does not enroll future repositories. Credentials are separate.',
       action: commandAction('add-repository', 'gh cao repos add OWNER/REPO', 'Copy repository enrollment command')
     }),
     artifacts: renderOnboardingStep({
       id: 'artifacts',
-      title: 'Add an Agentic Workflow',
-      description: 'No Agentic Workflows were found in your repositories yet. Add one from the Marketplace. New workflows start in review mode: results stay in this control repository until you approve live mode.',
+      title: 'Add your first Agentic Workflow',
+      description: 'Add daily-repo-status to the control repository. Publishing commits and pushes its workflow, lock file, and review-mode policy to the control repository’s default branch. It reads targets but does not write to them.',
       action: h(
-        'a',
-        { className: 'factory-onboarding-action', href: '#page-marketplace' },
-        'Browse Marketplace',
-        renderIconSpan('factory-onboarding-action-icon', 'arrow-right', { ariaHidden: true })
+        'div',
+        { className: 'factory-onboarding-action-group' },
+        commandAction('add-daily-repo-status', 'gh cao add daily-repo-status --publish', 'Copy workflow install command'),
+        h(
+          'a',
+          { className: 'factory-onboarding-action', href: '#page-marketplace' },
+          'Browse Marketplace',
+          renderIconSpan('factory-onboarding-action-icon', 'arrow-right', { ariaHidden: true })
+        )
       )
+    }),
+    'first-run': renderOnboardingStep({
+      id: 'first-run',
+      title: 'Run it in review',
+      description: 'Run once for one repository already in your monitoring scope. It reads that target and proposes the report in the control repository for review; it cannot write to the target. Each run uses Actions minutes and AI credits.',
+      action: commandAction('run-daily-repo-status', 'gh cao run daily-repo-status --target OWNER/REPO', 'Copy review run command')
     })
   };
   const root = h(
@@ -122,7 +134,8 @@ export function renderFactoryOnboarding(source, scope) {
       { className: 'factory-onboarding-steps' },
       steps.setup,
       steps.repositories,
-      steps.artifacts
+      steps.artifacts,
+      steps['first-run']
     )
   );
   effect(() => {

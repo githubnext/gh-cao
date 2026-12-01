@@ -13780,14 +13780,112 @@
       }
     },
     {
+      "id": "overview-onboarding-first-workflow-summary",
+      "subject": "The installed .github/workflows/daily-repo-status.md workflow in canonical inventory.",
+      "objective": "Determine whether to offer its first explicit review-mode run.",
+      "acceptance": "Match only the exact workflow path; unrelated workflows and campaigns do not affect its count.",
+      "description": "",
+      "parameters": [],
+      "sources": [
+        "workflows"
+      ],
+      "used-by-pages": [],
+      "execution": {
+        "local": true,
+        "backend": "postgres",
+        "requirements": [
+          "workflows"
+        ]
+      }
+    },
+    {
+      "id": "overview-onboarding-first-run-summary",
+      "subject": "Retained canonical runs of .github/workflows/daily-repo-status.md in the current dashboard scope.",
+      "objective": "Avoid repeating the starter-run invitation after a matching run is observed.",
+      "acceptance": "Count only the exact workflow path. Runs outside retention are absent; absence means no retained run is observed, not that it never ran.",
+      "description": "",
+      "parameters": [],
+      "sources": [
+        "runs"
+      ],
+      "used-by-pages": [],
+      "execution": {
+        "local": true,
+        "backend": "postgres",
+        "requirements": [
+          "runs"
+        ]
+      }
+    },
+    {
+      "id": "overview-onboarding-first-workflow-key",
+      "subject": "Key the installed onboarding workflow count for the onboarding workflow join.",
+      "objective": "Carry the onboarding workflow count into overview-onboarding-first-workflow-input.",
+      "acceptance": "The presentation join key adds no evidence and the count matches overview-onboarding-first-workflow-summary.",
+      "description": "",
+      "parameters": [],
+      "sources": [
+        "overview-onboarding-first-workflow-summary"
+      ],
+      "used-by-pages": [],
+      "execution": {
+        "local": true,
+        "backend": "postgres",
+        "requirements": [
+          "workflows"
+        ]
+      }
+    },
+    {
+      "id": "overview-onboarding-first-run-key",
+      "subject": "Key retained onboarding workflow runs for the onboarding workflow join.",
+      "objective": "Carry the onboarding workflow run count into overview-onboarding-first-workflow-input.",
+      "acceptance": "The presentation join key adds no evidence and the count matches overview-onboarding-first-run-summary.",
+      "description": "",
+      "parameters": [],
+      "sources": [
+        "overview-onboarding-first-run-summary"
+      ],
+      "used-by-pages": [],
+      "execution": {
+        "local": true,
+        "backend": "postgres",
+        "requirements": [
+          "runs"
+        ]
+      }
+    },
+    {
+      "id": "overview-onboarding-first-workflow-input",
+      "subject": "Prepare onboarding workflow evidence for the Overview onboarding decision.",
+      "objective": "Carry the onboarding workflow and retained run counts into the readiness join.",
+      "acceptance": "The presentation join key adds no evidence and the counts match overview-onboarding-first-workflow-summary and overview-onboarding-first-run-summary.",
+      "description": "",
+      "parameters": [],
+      "sources": [
+        "overview-onboarding-first-run-key",
+        "overview-onboarding-first-workflow-key"
+      ],
+      "used-by-pages": [],
+      "execution": {
+        "local": true,
+        "backend": "postgres",
+        "requirements": [
+          "runs",
+          "workflows"
+        ]
+      }
+    },
+    {
       "id": "overview-onboarding-state",
-      "subject": "Classify whether the Overview should invite initial control-plane setup.",
-      "objective": "Replace operational factory statistics with only the next required setup, repository, or workflow and campaign action.",
-      "acceptance": "current-step is setup only when the local CLI observed a missing cao.json; otherwise it advances through repositories and artifacts from resolved canonical inventory. complete removes onboarding. This is guidance, not a claim of operational coverage or rollout authority.",
+      "subject": "Local setup, exact repository scope, installed workflows and campaigns, and retained daily-repo-status runs.",
+      "objective": "Show only the next local setup, scope, workflow, or starter-run action.",
+      "acceptance": "Order setup, repositories, artifacts, then first-run. Offer first-run when daily-repo-status is installed and no matching retained run exists, regardless of other workflows or campaigns. Complete hides onboarding; this guidance grants no authority.",
       "description": "",
       "parameters": [],
       "sources": [
         "overview-onboarding-campaign-input",
+        "overview-onboarding-first-workflow-input",
         "overview-onboarding-repository-input",
         "overview-onboarding-setup-input",
         "overview-onboarding-workflow-input"
@@ -13801,6 +13899,7 @@
         "requirements": [
           "campaigns",
           "repositories",
+          "runs",
           "transactions",
           "workflows"
         ]

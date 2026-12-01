@@ -146,7 +146,7 @@ func TestDashboardSetupApprovesUIManagedMonitoring(t *testing.T) {
 func TestDashboardInstallArguments(t *testing.T) {
 	source := "octo/catalog/reports@" + strings.Repeat("a", 40)
 	workflow := "octo/catalog/workflows/report.md@" + strings.Repeat("b", 40)
-	for _, args := range [][]string{{"add", source}, {"aw", "add", workflow}} {
+	for _, args := range [][]string{{"add", source}, {"add", workflow}} {
 		if !dashboardInstallArgs(args) || dashboardActionArgs(args, nil) != nil {
 			t.Fatalf("pinned installation rejected: %v", args)
 		}
@@ -154,11 +154,39 @@ func TestDashboardInstallArguments(t *testing.T) {
 	for _, args := range [][]string{
 		{"add", "octo/catalog/reports@main"}, {"add", source, "--force"},
 		{"add", source, "--create-pull-request"}, {"aw", "add", source},
-		{"aw", "add", workflow, "--repo", "octo/remote"}, {"add", "./report.md"},
+		{"aw", "add", workflow}, {"aw", "add", workflow, "--repo", "octo/remote"}, {"add", "./report.md"},
 		{"add", "octo/catalog/../reports@" + strings.Repeat("a", 40)},
 	} {
 		if dashboardInstallArgs(args) || dashboardActionArgs(args, nil) == nil {
 			t.Fatalf("unsafe installation admitted: %v", args)
+		}
+	}
+	if !dashboardInitArgs([]string{"init"}) || dashboardActionArgs([]string{"init"}, nil) != nil {
+		t.Fatal("local CAO init was not admitted")
+	}
+	if dashboardInitArgs([]string{"init", "--force"}) || dashboardActionArgs([]string{"init", "--force"}, nil) == nil {
+		t.Fatal("unsupported CAO init options were admitted")
+	}
+}
+
+func TestDashboardPublishAndReviewRunArguments(t *testing.T) {
+	scope := []string{"octo/service", "github/gh-aw"}
+	for _, args := range [][]string{
+		{"add", "daily-repo-status", "--publish"}, {"run", "daily-repo-status", "--target", "Octo/Service"},
+	} {
+		if err := dashboardActionArgs(args, scope); err != nil {
+			t.Fatalf("onboarding publish or review run rejected: %v %v", args, err)
+		}
+	}
+	workflow := "octo/catalog/workflows/report.md@" + strings.Repeat("b", 40)
+	for _, args := range [][]string{
+		{"add", workflow, "--publish"}, {"add", "report", "--publish"},
+		{"run", "report", "--target", "octo/service"}, {"run", "daily-repo-status", "--target", "octo/other"},
+		{"run", "daily-repo-status", "--target", "github/gh-aw"}, {"run", "daily-repo-status"},
+		{"run", "daily-repo-status", "--target", "octo/service", "--live"},
+	} {
+		if dashboardActionArgs(args, scope) == nil {
+			t.Fatalf("unsafe publish or review run admitted: %v", args)
 		}
 	}
 }
@@ -168,7 +196,8 @@ func TestDashboardInstallExecutesCanonicalCommand(t *testing.T) {
 		name, args, output string
 	}{
 		{"campaign", `["add","octo/catalog/reports@` + strings.Repeat("a", 40) + `"]`, `"data":"add\n"`},
-		{"workflow", `["aw","add","octo/catalog/workflows/report.md@` + strings.Repeat("b", 40) + `"]`, "gh argument: add"},
+		{"workflow", `["add","octo/catalog/workflows/report.md@` + strings.Repeat("b", 40) + `"]`, `"data":"add\n"`},
+		{"init", `["init"]`, `"data":"init\n"`},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			filename, cleanup, err := startDashboardActionAdapterWithExecutable(t.Context(), nil, t.TempDir(), dashboardTestActionExecutable(t), nil)
@@ -199,6 +228,36 @@ func TestDashboardInstallExecutesCanonicalCommand(t *testing.T) {
 				t.Fatalf("canonical install did not execute: %d %s %v", response.StatusCode, body, err)
 			}
 		})
+	}
+}
+
+func TestDashboardReviewRunScopeFollowsCurrentUIManagedMonitoring(t *testing.T) {
+	cache := t.TempDir()
+	configuration := &dashboardConfiguration{
+		path:           filepath.Join(cache, "cao.json"),
+		monitoringPath: dashboardMonitoringPath(cache),
+	}
+	dashboardConfigurationTestPolicy(t, configuration.path, "octo/control", "octo/service")
+	ctx := context.WithValue(t.Context(), dashboardConfigurationKey{}, configuration)
+	run := []string{"run", "daily-repo-status", "--target", "octo/service"}
+	scope, err := dashboardReviewRepositories(ctx, []string{"octo/control"})
+	if err != nil || len(scope) != 0 || dashboardActionArgs(run, scope) == nil {
+		t.Fatalf("empty UI-managed scope admitted a review run: %v %v", scope, err)
+	}
+	if err := writeDashboardFileAtomic(configuration.monitoringPath, []byte(`["octo/service"]`)); err != nil {
+		t.Fatal(err)
+	}
+	scope, err = dashboardReviewRepositories(ctx, []string{"octo/control"})
+	if err != nil || !reflect.DeepEqual(scope, []string{"octo/service"}) || dashboardActionArgs(run, scope) != nil {
+		t.Fatalf("current UI-managed target was not admitted: %v %v", scope, err)
+	}
+	if dashboardActionArgs([]string{"run", "daily-repo-status", "--target", "octo/unapproved"}, scope) == nil {
+		t.Fatal("review run admitted a target outside current UI-managed monitoring scope")
+	}
+	dashboardConfigurationTestPolicy(t, configuration.path, "octo/control")
+	scope, err = dashboardReviewRepositories(ctx, []string{"octo/control"})
+	if err != nil || len(scope) != 0 {
+		t.Fatalf("run scope retained a repository no longer in CAO policy: %v %v", scope, err)
 	}
 }
 
@@ -440,6 +499,10 @@ func TestDashboardMaintenanceUsesGhAwAndScopedCheckout(t *testing.T) {
 	t.Setenv("GIT_AUTHOR_NAME", "Dashboard Tester")
 	t.Setenv("CAO_TEST_SECRET_OUTPUT", "1")
 	cache := t.TempDir()
+	resolvedCache, err := filepath.EvalSymlinks(cache)
+	if err != nil {
+		t.Fatal(err)
+	}
 	filename, cleanup, err := startDashboardActionAdapterWithExecutable(t.Context(), []string{"octo/control"}, cache, executable, nil)
 	if err != nil {
 		t.Fatal(err)
@@ -505,7 +568,7 @@ func TestDashboardMaintenanceUsesGhAwAndScopedCheckout(t *testing.T) {
 			}
 		}
 		if args[0] == "disable" || args[0] == "enable" {
-			if !strings.Contains(got, "working directory: "+cache+"/.disable-checkout-") ||
+			if !strings.Contains(got, "working directory: "+resolvedCache+"/.disable-checkout-") ||
 				!strings.Contains(got, "/repository\n") || !strings.Contains(got, "repo override: \n") ||
 				!strings.Contains(got, "workflow directory: \n") {
 				t.Fatalf("%v: checkout or environment not confined: %s", args, got)

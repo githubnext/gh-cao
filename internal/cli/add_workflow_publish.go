@@ -361,3 +361,31 @@ func workflowFirstRunPolicy(policy map[string]any, name, repository, target stri
 	}
 	return nil
 }
+
+// approvedWorkflowPrompt records explicit flag consent for the same questions
+// the interactive prompt asks; it never approves anything it was not given.
+type approvedWorkflowPrompt struct {
+	publish bool
+	target  string
+}
+
+func (p *approvedWorkflowPrompt) Confirm(label string, _ bool) (bool, error) {
+	switch label {
+	case "Commit and push these CAO workflow changes?":
+		return p.publish, nil
+	case "Run this published workflow now?":
+		return p.target != "", nil
+	default:
+		return false, nil
+	}
+}
+
+func (p *approvedWorkflowPrompt) Text(label, fallback string) (string, error) {
+	if p.target == "" {
+		return "", errNativeSetupCancelled
+	}
+	if label == "First run input target_repo" {
+		return p.target, nil
+	}
+	return fallback, nil
+}

@@ -24,6 +24,10 @@ const (
 	KindCaoCampaignWorkflows Kind = "cao-campaign-workflows"
 	// KindLocalPackageAdd installs an immutable marketplace source in the local checkout only.
 	KindLocalPackageAdd Kind = "local-package-add"
+	// KindLocalWorkflowPublish adds one pinned standalone workflow and publishes it to the control repository.
+	KindLocalWorkflowPublish Kind = "local-workflow-publish"
+	// KindCaoWorkflowRun dispatches one review-mode run of a published standalone workflow for one target.
+	KindCaoWorkflowRun Kind = "cao-workflow-run"
 )
 
 // ErrNotHosted reports a declared command that hosted execution refuses.

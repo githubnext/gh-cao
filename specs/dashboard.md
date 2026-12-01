@@ -1,7 +1,7 @@
 ---
 title: Central Agentic Ops Dashboard Specification
 description: Normative product, information-architecture, interaction, evidence, and conformance requirements for the Central Agentic Ops dashboard.
-version: 2.0.0
+version: 2.1.0
 status: Working Draft
 editors:
   - GitHub Next
@@ -9,7 +9,7 @@ editors:
 
 # Central Agentic Ops Dashboard Specification
 
-**Version:** 2.0.0
+**Version:** 2.1.0
 **Status:** Working Draft  
 **Latest Version:** https://github.com/githubnext/gh-cao/blob/main/specs/dashboard.md
 **Editors:** GitHub Next
@@ -371,28 +371,33 @@ The shell contains:
 
 ### 6.3 Guided Onboarding and Access Boundaries
 
-Onboarding follows one golden path. Each step reads before it writes, and widens access only as far as the next step needs:
+The local-development golden path starts in UI-managed mode with no monitored
+repositories. Each transition is a canonical CAO command, and each step reads
+before it writes:
 
-1. open the dashboard (`gh cao dashboard`);
-2. choose exact repositories (`gh cao setup --repository`);
-3. monitor those repositories, read only;
-4. grant read access for private or internal targets (`gh cao setup auth <method>`);
-5. add an agentic workflow from the Marketplace (`gh aw add` at a pinned SHA);
-6. add a campaign from the Marketplace (`gh cao add` at a pinned SHA);
-7. grant write access for declared safe outputs (`gh cao setup auth <method> --write-repository`); and
-8. publish one reviewed commit.
+1. open the local dashboard (`gh cao dashboard --ui-managed`);
+2. initialize local CAO policy (`gh cao init`);
+3. add exact repositories (`gh cao repos add OWNER/REPO`) and approve them for monitoring;
+4. collect workflow evidence read-only within that approved list;
+5. add a pinned standalone workflow or campaign from the Marketplace (`gh cao add`);
+6. separately confirm publication of the named starter workflow when requested;
+7. dispatch a published standalone workflow for one exact approved target in review mode (`gh cao run`); and
+8. configure remote read or write credentials only when a selected operation requires them.
 
-Steps 1 to 3 are monitoring only; steps 4 to 8 are optional.
+Campaign installation remains local and does not enable or dispatch the
+campaign. The dashboard does not yet expose campaign dispatch or interactive
+credential setup. A standalone workflow run is one explicit target per
+dispatch; the operator may repeat it for another approved target.
 
 Each boundary is decided at a fixed time, from fixed inputs:
 
 | Boundary | Decided when | Based on |
 | --- | --- | --- |
-| Dashboard reach | Each collection | The operator's local `gh` sign-in |
-| Dashboard monitoring list (`--ui-managed`) | Each approved dashboard Add | The repositories the operator approved |
-| Repository scope | Setup or `repos add` | Exact names; wildcards expand once |
-| Monitoring scope | Setup | Repository scope, optionally narrowed by `activity.repositories` |
-| Authentication profile | Setup | Target visibility; public targets use `public-only` |
+| Dashboard reach | Each collection | The operator's local `gh` sign-in and GitHub's repository access |
+| Dashboard monitoring list (`--ui-managed`) | Each confirmed **Repositories > Add** | Exact repositories approved by `gh cao repos add`; wildcards expand once |
+| Repository scope | `gh cao repos add` | Exact names and current CAO policy bounds |
+| Monitoring scope | Each collection | The approved local monitoring list intersected with current policy |
+| Authentication profile | After target and workflow requirements are known | Target visibility, declared permissions, and operator App/token administration rights |
 | Read credential reach | `setup auth` | Control repository and the exact policy allowlist |
 | Per-run read token | Each run, before agent start | The workflow's declared read permissions, narrowed to the resolved target |
 | Write credential reach | `setup auth` | Control repository and each `--write-repository` |
@@ -406,6 +411,9 @@ Each boundary is decided at a fixed time, from fixed inputs:
 - **CAOD-ONBOARD-005:** Authentication guidance **MUST** present the preference order: enterprise-owned Apps, then organization-owned Apps, then fine-grained token pairs. It **MUST NOT** silently fall back to another method, or treat repository access as proof of credential-management rights.
 - **CAOD-ONBOARD-006:** Before each step, onboarding **MUST** explain what the step reads, what it writes, its scope, and the permissions it needs. A step that needs a secret or a private key **MUST** hand off to the canonical interactive command, and **MUST NOT** collect or log the secret in the dashboard.
 - **CAOD-ONBOARD-007:** Marketplace additions **MUST** use a source pinned to an exact commit, and **MUST NOT** commit, push, enable, or run the added workflow or campaign.
+- **CAOD-ONBOARD-008:** UI-managed local development **MUST** start with an empty monitoring list and **MUST NOT** collect target evidence until the operator explicitly approves repositories through the canonical enrollment command.
+- **CAOD-ONBOARD-009:** A dashboard review-run selector **MUST** return only repositories in the current approved monitoring scope. The native command **MUST** revalidate current policy at execution time and dispatch no more than one explicit target per run action.
+- **CAOD-ONBOARD-010:** Publication of a built-in starter workflow **MUST** be a distinct, explicitly confirmed action that identifies the control repository, default branch, and commit/push effect. The resulting commit **MUST** be reported after publication. It **MUST NOT** be conflated with a local Marketplace install or implicitly dispatch a run.
 
 ---
 
@@ -1199,13 +1207,17 @@ This specification defines what the CAO dashboard must communicate and how users
 
 ## 23. Change Log
 
-### Version 2.0.0 (Working Draft)
+### Version 2.1.0 (Working Draft)
 
 - **Changed:** Primary navigation is Home, Work, Agents, Insights, and Settings; evidence remains mandatory through contextual and subordinate investigation routes.
 - **Changed:** Home leads with a bounded catch-up and operational pulse followed by cause-grouped Needs attention work.
 - **Added:** Board, sortable Tasks, and UTC Roadmap presentations over one Work inventory, including Day, Week, Month, Quarter, and Year zoom levels, a current-date marker, truthful safe-output primitives, and evidence-bounded actor identity.
 - **Added:** Policy-scoped Agents Marketplace and retained campaign README detail, composed Insights overview, collapsed multi-series selection, policy Settings, locked authored-view guidance, and responsive global-control containment.
 - **Added:** Guided onboarding golden path (Section 6.3), with one-to-one command mapping, read/write separation, and requirements on when and from what each access boundary is decided.
+- **Updated:** The local-development path now separates empty UI-managed monitoring, local policy initialization, target enrollment, pinned package installation, starter publication, and one-target review dispatch.
+- **Added:** Requirements for approved-scope run selection and separately confirmed starter publication.
+
+### Version 2.0.0 (Working Draft)
 
 ### Version 1.0.0
 

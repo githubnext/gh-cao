@@ -16,7 +16,12 @@ import (
 // Only this native adapter holds the CLI identity. Lookup does not enqueue a
 // command or require confirmation; enrollment requires dashboard confirmation.
 func dashboardRepositorySearch(w http.ResponseWriter, r *http.Request) {
+	dashboardRepositorySearchScoped(w, r, r.Context(), nil)
+}
+
+func dashboardRepositorySearchScoped(w http.ResponseWriter, r *http.Request, scopeContext context.Context, selected []string) {
 	var input struct {
+		ID    string `json:"id"`
 		Text  string `json:"text"`
 		Limit int    `json:"limit"`
 	}
@@ -50,6 +55,35 @@ func dashboardRepositorySearch(w http.ResponseWriter, r *http.Request) {
 		}
 		http.Error(w, "GitHub repository search failed", status)
 		return
+	}
+	if input.ID == "run-daily-repo-status" {
+		scope, err := dashboardReviewRepositories(scopeContext, selected)
+		if err != nil {
+			http.Error(w, "review-run scope is unavailable", http.StatusServiceUnavailable)
+			return
+		}
+		allowed := make(map[string]bool, len(scope))
+		for _, repository := range scope {
+			allowed[strings.ToLower(repository)] = true
+		}
+		var rows []map[string]any
+		if json.Unmarshal([]byte(output), &rows) != nil || rows == nil {
+			http.Error(w, "GitHub repository search returned invalid results", http.StatusBadGateway)
+			return
+		}
+		filtered := make([]map[string]any, 0, len(rows))
+		for _, row := range rows {
+			repository, _ := row["fullName"].(string)
+			if allowed[strings.ToLower(repository)] {
+				filtered = append(filtered, row)
+			}
+		}
+		outputBytes, err := json.Marshal(filtered)
+		if err != nil {
+			http.Error(w, "GitHub repository search could not be filtered", http.StatusBadGateway)
+			return
+		}
+		output = string(outputBytes)
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-store")

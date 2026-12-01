@@ -62,10 +62,11 @@ func TestRepositorySelectorUsesDeclaredGitHubLookupAndLocalCapability(t *testing
 			t.Errorf("unexpected adapter request: %s %s", r.Method, r.URL.Path)
 		}
 		var input struct {
+			ID    string `json:"id"`
 			Text  string `json:"text"`
 			Limit int    `json:"limit"`
 		}
-		if err := json.NewDecoder(r.Body).Decode(&input); err != nil || input.Limit != 2 {
+		if err := json.NewDecoder(r.Body).Decode(&input); err != nil || input.ID != "add-repository" || input.Limit != 2 {
 			t.Errorf("unexpected lookup request: %+v %v", input, err)
 		}
 		switch input.Text {

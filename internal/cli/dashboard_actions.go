@@ -30,13 +30,28 @@ var dashboardPinnedPackage = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za
 
 func dashboardInstallArgs(args []string) bool {
 	source := ""
-	switch {
-	case len(args) == 2 && args[0] == "add":
+	if len(args) == 2 && args[0] == "add" {
 		source = args[1]
-	case len(args) == 3 && args[0] == "aw" && args[1] == "add" && strings.Contains(args[2], ".md@"):
-		source = args[2]
 	}
 	return len(source) <= 200 && !strings.Contains(source, "..") && dashboardPinnedPackage.MatchString(source)
+}
+
+// dashboardOnboardingWorkflow is the only standalone workflow the dashboard
+// onboarding may publish or run; other workflows use the CLI directly.
+const dashboardOnboardingWorkflow = "daily-repo-status"
+
+// dashboardPublishArgs reports whether args add the onboarding workflow and
+// publish it to the control repository's default branch.
+func dashboardPublishArgs(args []string) bool {
+	return slices.Equal(args, []string{"add", dashboardOnboardingWorkflow, "--publish"})
+}
+
+// dashboardRunArgs reports whether args dispatch one review-mode run of the
+// onboarding workflow for one exact repository in the selected scope.
+func dashboardRunArgs(args, repositories []string) bool {
+	return len(args) == 4 && args[0] == "run" && args[1] == dashboardOnboardingWorkflow &&
+		args[2] == "--target" && repositoryPattern.MatchString(args[3]) && !strings.Contains(args[3], "..") &&
+		nativeRepositoryOperationsAllowed(args[3]) && slices.Contains(repositories, strings.ToLower(args[3]))
 }
 
 func nativeRepositoryOperationsAllowed(repository string) bool {
@@ -55,6 +70,10 @@ func dashboardSetupArgs(args []string) bool {
 		!strings.Contains(args[2], "..") && dashboardEnrollmentPattern.MatchString(args[2])
 }
 
+func dashboardInitArgs(args []string) bool {
+	return slices.Equal(args, []string{"init"})
+}
+
 // dashboardCampaignArgs reports whether args control one declared campaign.
 // The native command validates the campaign against the local policy.
 func dashboardCampaignArgs(args []string) bool {
@@ -66,7 +85,13 @@ func dashboardCampaignArgs(args []string) bool {
 }
 
 func dashboardActionArgs(args, repositories []string) error {
-	if dashboardCampaignArgs(args) || dashboardInstallArgs(args) {
+	if dashboardCampaignArgs(args) || dashboardInstallArgs(args) || dashboardPublishArgs(args) || dashboardInitArgs(args) {
+		return nil
+	}
+	if len(args) > 0 && args[0] == "run" {
+		if !dashboardRunArgs(args, repositories) {
+			return errors.New("dashboard review runs require daily-repo-status and one exact repository in the selected scope")
+		}
 		return nil
 	}
 	if dashboardSetupArgs(args) {
@@ -215,7 +240,9 @@ func startDashboardActionAdapterWithExecutable(ctx context.Context, repositories
 	if len(catalogServer) > 0 {
 		mux.HandleFunc("GET "+adapterPrefix+"/marketplace", dashboardMarketplaceHandler(catalogServer[0], policyPath))
 	}
-	mux.HandleFunc("POST "+adapterPrefix+"/repositories/search", dashboardRepositorySearch)
+	mux.HandleFunc("POST "+adapterPrefix+"/repositories/search", func(w http.ResponseWriter, r *http.Request) {
+		dashboardRepositorySearchScoped(w, r, adapterCtx, repositories)
+	})
 	mux.HandleFunc("GET "+adapterPrefix+"/repositories/{owner}/{repo}/update-access", func(w http.ResponseWriter, r *http.Request) {
 		repository := strings.ToLower(r.PathValue("owner") + "/" + r.PathValue("repo"))
 		if !repositoryPattern.MatchString(repository) || strings.Contains(repository, "..") || len(repository) > 200 {
@@ -263,9 +290,16 @@ func startDashboardActionAdapterWithExecutable(ctx context.Context, repositories
 		scope := repositories
 		if len(args) > 0 && (args[0] == "update" || args[0] == "upgrade") {
 			var err error
-			scope, err = dashboardUpdateRepositories(r.Context(), repositories)
+			scope, err = dashboardUpdateRepositories(adapterCtx, repositories)
 			if err != nil {
 				http.Error(w, "managed update scope is unavailable; no command was started", http.StatusForbidden)
+				return
+			}
+		} else if len(args) > 0 && args[0] == "run" {
+			var err error
+			scope, err = dashboardReviewRepositories(adapterCtx, repositories)
+			if err != nil {
+				http.Error(w, "review-run scope is unavailable; no command was started", http.StatusForbidden)
 				return
 			}
 		}
@@ -326,7 +360,8 @@ func startDashboardActionAdapterWithExecutable(ctx context.Context, repositories
 			if args[0] == "add" {
 				program = executable
 			}
-		} else if dashboardEnrollmentArgs(args) || dashboardSetupArgs(args) || dashboardCampaignArgs(args) {
+		} else if dashboardEnrollmentArgs(args) || dashboardSetupArgs(args) || dashboardInitArgs(args) || dashboardCampaignArgs(args) ||
+			dashboardPublishArgs(args) || args[0] == "run" {
 			// Native CAO commands update only the dashboard's control checkout.
 			program = executable
 			childArgs = slices.Clone(args)
@@ -347,7 +382,9 @@ func startDashboardActionAdapterWithExecutable(ctx context.Context, repositories
 		if dashboardInstallArgs(args) {
 			child.Env = append(dashboardDisableEnvironment(os.Environ()), "CI=true")
 		}
-		if args[0] == "update" || args[0] == "upgrade" {
+		// Publishing and review runs push to and dispatch in the control
+		// repository, so they need the same git readiness as pull requests.
+		if args[0] == "update" || args[0] == "upgrade" || dashboardPublishArgs(args) || args[0] == "run" {
 			environment, readinessErr := dashboardGitEnvironment(executionCtx, child.Env)
 			if readinessErr != nil {
 				_ = send(dashboardActionEvent{Stream: "stderr", Data: readinessErr.Error() + "; no maintenance command was started.\n"})

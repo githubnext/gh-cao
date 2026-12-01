@@ -16,6 +16,10 @@ func LocalRepositoryOperationsAllowed(repository string) bool {
 	return !strings.EqualFold(repository, "github/gh-aw")
 }
 
+// onboardingWorkflow is the only standalone workflow the dashboard may publish
+// or run in review mode.
+const onboardingWorkflow = "daily-repo-status"
+
 // PlanLocalMaintenance is for the private, queue-authorized native adapter.
 // It deliberately does not extend PlanCommand or hosted credential grants.
 func PlanLocalMaintenance(command string) (Plan, error) {
@@ -26,11 +30,28 @@ func PlanLocalMaintenance(command string) (Plan, error) {
 	if hasPrefix(tokens, "gh", "cao", "setup") {
 		return planCAOSetup(tokens[3:])
 	}
+	if hasPrefix(tokens, "gh", "cao", "init") && len(tokens) == 3 {
+		return Plan{Kind: KindCaoSetup, Program: "gh-cao", Args: []string{"init"}}, nil
+	}
 	if hasPrefix(tokens, "gh", "cao", "repos", "add") {
 		return planRepositoryEnrollment(tokens[4:])
 	}
 	if hasPrefix(tokens, "gh", "cao", "campaigns") {
 		return planCampaign(tokens[3:])
+	}
+	if hasPrefix(tokens, "gh", "cao", "add") && len(tokens) == 5 && tokens[4] == "--publish" {
+		if tokens[3] != onboardingWorkflow {
+			return Plan{}, errors.New("dashboard publishing is limited to the daily-repo-status onboarding workflow")
+		}
+		return Plan{Kind: KindLocalWorkflowPublish, Program: "gh-cao", Args: []string{"add", tokens[3], "--publish"}}, nil
+	}
+	if hasPrefix(tokens, "gh", "cao", "run") {
+		args := tokens[3:]
+		if len(args) != 3 || args[0] != onboardingWorkflow || args[1] != "--target" ||
+			!ValidRepository(args[2]) || strings.Contains(args[2], "..") {
+			return Plan{}, errors.New("dashboard review runs require daily-repo-status and --target OWNER/REPO")
+		}
+		return Plan{Kind: KindCaoWorkflowRun, Program: "gh-cao", Args: []string{"run", args[0], "--target", args[2]}, Repository: strings.ToLower(args[2])}, nil
 	}
 	if hasPrefix(tokens, "gh", "cao", "add") || hasPrefix(tokens, "gh", "aw", "add") {
 		if len(tokens) != 4 || len(tokens[3]) > 200 || strings.Contains(tokens[3], "..") || !pinnedPackageSource.MatchString(tokens[3]) {

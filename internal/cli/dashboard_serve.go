@@ -174,7 +174,11 @@ func serveDashboard(cmd *cobra.Command, _ string, repositories []string, cache s
 	ctx, cancel := context.WithTimeout(ctx, options.duration)
 	defer cancel()
 	ingestRequests := make(chan struct{}, 1)
-	actionsConfig, stopActions, err := startDashboardActionAdapter(ctx, repositories, cache, ingestRequests, server)
+	actionRepositories := repositories
+	if options.uiManaged && len(actionRepositories) == 0 && localRepository != "" {
+		actionRepositories = []string{localRepository}
+	}
+	actionsConfig, stopActions, err := startDashboardActionAdapter(ctx, actionRepositories, cache, ingestRequests, server)
 	if err != nil {
 		return err
 	}

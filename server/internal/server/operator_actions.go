@@ -93,7 +93,7 @@ var campaignActionIDs = map[string]string{
 
 func (a *App) admitOperatorAction(ctx context.Context, request hostedcli.Request) (operational.CLICommandInvocation, error) {
 	switch request.ID {
-	case "upgrade-repository", "upgrade-target-repository", "update-campaign", "update-workflow-source", "update-workflows", "update-repository", "update-repository-sources", "enable-repository-workflows", "enable-workflow", "disable-repository-workflows", "disable-workflow", "add-repository", "setup-cao", "set-campaign-live", "set-campaign-preview", "enable-campaign", "disable-campaign", "add-marketplace-package", "add-marketplace-workflow":
+	case "upgrade-repository", "upgrade-target-repository", "update-campaign", "update-workflow-source", "update-workflows", "update-repository", "update-repository-sources", "enable-repository-workflows", "enable-workflow", "disable-repository-workflows", "disable-workflow", "add-repository", "setup-cao", "set-campaign-live", "set-campaign-preview", "enable-campaign", "disable-campaign", "add-marketplace-package", "add-marketplace-workflow", "add-daily-repo-status", "run-daily-repo-status":
 	default:
 		return operational.CLICommandInvocation{}, cliFailure(http.StatusForbidden, "Only declared setup, repository maintenance, enrollment, and campaign control actions are available.")
 	}
@@ -109,10 +109,25 @@ func (a *App) admitOperatorAction(ctx context.Context, request hostedcli.Request
 		return invocation, cliFailure(http.StatusForbidden, "github/gh-aw is excluded from CAO operations.")
 	}
 	if plan.Kind == hostedcli.KindLocalPackageAdd {
+		isWorkflowSource := strings.Contains(invocation.Command, ".md@")
 		if request.ID != "add-marketplace-package" && request.ID != "add-marketplace-workflow" ||
-			(request.ID == "add-marketplace-workflow") != (plan.Program == "gh-aw") {
+			(request.ID == "add-marketplace-workflow") != (plan.Program == "gh-cao" && isWorkflowSource) ||
+			(request.ID == "add-marketplace-package") != (plan.Program == "gh-cao" && !isWorkflowSource) {
 			return invocation, cliFailure(http.StatusForbidden, "Only the declared marketplace action may install this package type.")
 		}
+		return invocation, nil
+	}
+	if plan.Kind == hostedcli.KindLocalWorkflowPublish {
+		if request.ID != "add-daily-repo-status" {
+			return invocation, cliFailure(http.StatusForbidden, "Only the declared publish action may push a workflow to the control repository.")
+		}
+		return invocation, nil
+	}
+	if plan.Kind == hostedcli.KindCaoWorkflowRun {
+		if request.ID != "run-daily-repo-status" {
+			return invocation, cliFailure(http.StatusForbidden, "Only the declared review-run action may dispatch a workflow.")
+		}
+		invocation.Repository = plan.Repository
 		return invocation, nil
 	}
 	if plan.Kind == hostedcli.KindCaoSetup {
@@ -280,7 +295,8 @@ func (a *App) callOperatorAdapter(ctx context.Context, command operational.CLICo
 	}
 	// Campaign control has no target repository; admission already bound the
 	// declared action ID to this exact command family.
-	if plan.Kind != hostedcli.KindCaoSetup && plan.Kind != hostedcli.KindCaoReposAdd && plan.Kind != hostedcli.KindCaoCampaignMode && plan.Kind != hostedcli.KindCaoCampaignWorkflows && plan.Kind != hostedcli.KindLocalPackageAdd {
+	if plan.Kind != hostedcli.KindCaoSetup && plan.Kind != hostedcli.KindCaoReposAdd && plan.Kind != hostedcli.KindCaoCampaignMode && plan.Kind != hostedcli.KindCaoCampaignWorkflows && plan.Kind != hostedcli.KindLocalPackageAdd &&
+		plan.Kind != hostedcli.KindLocalWorkflowPublish && plan.Kind != hostedcli.KindCaoWorkflowRun {
 		allowed, err := a.operatorAllows(ctx, connection.OperatorActions, plan)
 		if err != nil {
 			return &rejected, err

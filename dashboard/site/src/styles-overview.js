@@ -44,6 +44,9 @@ ${overviewGridStyles}
 .factory-onboarding-action-row .declared-cli-action > .cli-action-trigger:hover { filter: brightness(1.08); }
 .factory-onboarding-action-row .cli-action-trigger-copy small { display: none; }
 .factory-onboarding-action:hover { color: var(--canvas); text-decoration: none; filter: brightness(1.08); }
+.factory-onboarding-action-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.factory-onboarding-action-group > .factory-onboarding-action { margin-top: 4px; background: transparent; color: var(--accent); }
+.factory-onboarding-action-group > .factory-onboarding-action:hover { color: var(--accent); background: var(--subtle, transparent); }
 .factory-onboarding-action:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .factory-onboarding-action-icon { display: inline-flex; }
 .factory-onboarding-copy-status { color: var(--muted); font-size: .75rem; }
