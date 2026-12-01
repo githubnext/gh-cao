@@ -208,6 +208,23 @@ func loadHostPolicyFromEnv() (*resolvedHostPolicy, error) {
 	return policy.resolve(os.LookupEnv)
 }
 
+// readBoundedHostPolicy reads at most one byte past the policy limit so an
+// oversized file is rejected without being materialized.
+func readBoundedHostPolicy(path string) ([]byte, error) {
+	// #nosec G304,G703 -- the operator explicitly configures the reviewed policy path,
+	// and imported paths are constrained to its directory.
+	file, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	data, readErr := io.ReadAll(io.LimitReader(file, maxHostPolicyBytes+1))
+	closeErr := file.Close()
+	if readErr != nil {
+		return nil, readErr
+	}
+	return data, closeErr
+}
+
 func loadComposedHostPolicy(path string) (map[string]any, error) {
 	entryPath, err := filepath.Abs(path)
 	if err != nil {
@@ -241,9 +258,7 @@ func loadComposedHostPolicy(path string) (map[string]any, error) {
 		loading[canonicalPath] = true
 		defer delete(loading, canonicalPath)
 
-		// #nosec G304,G703 -- the operator explicitly configures the reviewed policy path,
-		// and imported paths are constrained to its directory.
-		data, err := os.ReadFile(canonicalPath)
+		data, err := readBoundedHostPolicy(canonicalPath)
 		if err != nil {
 			return nil, errors.New("read CAO host policy")
 		}

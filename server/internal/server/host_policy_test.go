@@ -3,6 +3,7 @@ package server
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"sort"
 	"strings"
@@ -450,5 +451,59 @@ func mapLookup(values map[string]string) func(string) (string, bool) {
 	return func(name string) (string, bool) {
 		value, ok := values[name]
 		return value, ok
+	}
+}
+
+func TestHostPolicyRejectsOversizedFileWithoutMaterializingIt(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "cao.json")
+	file, err := os.Create(path) // #nosec G304 -- test-owned temporary path.
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A sparse file costs no disk but would cost its full size in memory if it
+	// were read before the limit check.
+	const fileBytes = 128 << 20
+	if err := file.Truncate(fileBytes); err != nil {
+		_ = file.Close()
+		t.Fatal(err)
+	}
+	if err := file.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	var before, after runtime.MemStats
+	runtime.GC()
+	runtime.ReadMemStats(&before)
+	_, err = loadComposedHostPolicy(path)
+	runtime.ReadMemStats(&after)
+
+	if err == nil || !strings.Contains(err.Error(), "exceeds 4 MiB") {
+		t.Fatalf("expected an oversized policy rejection, got: %v", err)
+	}
+	if allocated := after.TotalAlloc - before.TotalAlloc; allocated > fileBytes/4 {
+		t.Fatalf("oversized policy was materialized: allocated %d bytes for a %d byte limit", allocated, maxHostPolicyBytes)
+	}
+}
+
+func TestHostPolicyAcceptsFileAtTheSizeLimit(t *testing.T) {
+	prefix, suffix := `{"padding":"`, `"}`
+	padding := strings.Repeat("x", maxHostPolicyBytes-len(prefix)-len(suffix))
+	path := filepath.Join(t.TempDir(), "cao.json")
+	if err := os.WriteFile(path, []byte(prefix+padding+suffix), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	document, err := loadComposedHostPolicy(path)
+	if err != nil {
+		t.Fatalf("a policy exactly at the limit must be accepted: %v", err)
+	}
+	if len(document["padding"].(string)) != len(padding) {
+		t.Fatal("policy content was truncated")
+	}
+
+	if err := os.WriteFile(path, []byte(prefix+padding+"x"+suffix), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := loadComposedHostPolicy(path); err == nil || !strings.Contains(err.Error(), "exceeds 4 MiB") {
+		t.Fatalf("a policy one byte over the limit must be rejected, got: %v", err)
 	}
 }
