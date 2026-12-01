@@ -15,7 +15,7 @@ Build dashboard experiences declaratively first. Use JavaScript only for interac
 2. Express data shaping under `dashboard.queries`; keep joins, projections, aggregates, filters, ordering, and computed fields out of view-specific JavaScript.
 3. Prefer an existing Dashboard Language mark, encoding, layout, section, route, control, or named UI element. For lists of items that may grow large, prefer a full-view lazy card list (`lazy-list: true`, `layout: full-view`, a declared card template) over eager tables or custom list rendering.
 4. Extend a shared declarative renderer when the missing behavior applies to an existing mark.
-5. Add a named UI element only when the experience requires reusable interaction or presentation that the declarative vocabulary cannot represent. Record a concise `intent` and declare every source it consumes.
+5. Add a named UI element only when the experience requires reusable interaction or presentation that the declarative vocabulary cannot represent. Record concise `subject`, `objective`, and `acceptance` semantic annotations on the view (views reject `intent`, which is a page-level field), keep their combined length within 512 characters, and declare every source it consumes.
 6. Do not infer specialized behavior from page IDs, view IDs, source names, or source contents.
 
 ## Filters on full-view lazy lists
