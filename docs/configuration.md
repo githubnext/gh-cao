@@ -26,7 +26,7 @@ This minimal policy enables the installed Dependabot campaign and its workers in
 {
   "$schema": "https://raw.githubusercontent.com/githubnext/gh-cao/main/.github/workflows/shared/cao.schema.json",
   "version": 1,
-  "gh-aw-version": "v1.4.2",
+  "gh-aw-version": "v1.4.4",
   "control-plane": {
     "scope": {
       "allowed-owners": ["acme"]
@@ -48,7 +48,7 @@ Commit the file before running an installed campaign. A missing or invalid docum
 
 Control repositories must declare `gh-aw-version` at the document root. Campaign infrastructure reads this exact release when installing the CLI, and fleet maintenance can compare it with the expected release to identify repositories that need an upgrade. The field remains optional for target-authority-only documents.
 
-`cao.json` is the canonical gh-aw version pin for a control repository. Do not duplicate the pin in `.github/workflows/aw.json`; that file configures repository-wide compiler behavior such as strict mode, maintenance, and automatic upgrades. `npm run check:gh-aw-versions` verifies that campaign `min-version` fields, generated workflow compiler versions, and documentation examples match the control policy.
+`cao.json` is the canonical gh-aw version pin for a control repository. Do not duplicate the pin in `.github/workflows/aw.json`; that file configures repository-wide compiler behavior such as strict mode, maintenance, and automatic upgrades. `npm run check:gh-aw-versions` verifies that campaign `min-version` fields, generated workflow compiler versions, documentation examples, and the checked-in local Kubernetes evaluation policy match the control policy.
 
 ### Local dashboard Git readiness
 
@@ -258,7 +258,7 @@ workflow slug under `control-plane.workflows`:
 ```json
 {
   "version": 1,
-  "gh-aw-version": "v1.4.2",
+  "gh-aw-version": "v1.4.4",
   "control-plane": {
     "scope": {
       "allowed-owners": ["acme"],

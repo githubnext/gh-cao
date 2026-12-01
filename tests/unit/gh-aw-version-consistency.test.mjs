@@ -21,7 +21,7 @@ test("repository gh-aw version declarations match the control policy", () => {
   assert.deepEqual(issues, []);
 });
 
-test("checker reports inconsistent manifests, locks, and documentation", () => {
+test("checker reports inconsistent manifests, locks, documentation, and Kubernetes policy", () => {
   const fixtureRoot = path.join(tmpdir(), `cao-gh-aw-version-${process.pid}-${Date.now()}`);
   const files = [
     ".github/workflows/cao.json",
@@ -30,6 +30,7 @@ test("checker reports inconsistent manifests, locks, and documentation", () => {
     "aw.yml",
     "campaign/aw.yml",
     "docs/configuration.md",
+    "server/kubernetes/policy.json",
   ];
 
   try {
@@ -61,6 +62,7 @@ test("checker reports inconsistent manifests, locks, and documentation", () => {
       "docs/configuration.md",
       '```json\n{"gh-aw-version": "v1.2.0"}\n```\n',
     );
+    write(fixtureRoot, "server/kubernetes/policy.json", '{"gh-aw-version":"v1.1.9"}\n');
 
     const { issues } = checkGhAwVersionConsistency(fixtureRoot, files);
 
@@ -70,6 +72,7 @@ test("checker reports inconsistent manifests, locks, and documentation", () => {
       ".github/workflows/example.lock.yml: generated version is \"v1.2.1\", expected v1.2.3",
       "campaign/aw.yml: min-version is \"v1.2.2\", expected v1.2.3",
       "docs/configuration.md: documented gh-aw-version is v1.2.0, expected v1.2.3",
+      "server/kubernetes/policy.json: gh-aw-version is \"v1.1.9\", expected v1.2.3",
     ]);
   } finally {
     rmSync(fixtureRoot, { recursive: true, force: true });
