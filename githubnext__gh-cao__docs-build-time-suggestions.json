@@ -1,37 +1,7 @@
 {
   "source_sha": "770af9d9aab3ee4f01b6d94722433edd67a699ab",
-  "next_category": "artifact transfer and Pages packaging",
+  "next_category": "scheduling, concurrency, and avoidable rebuilds",
   "evaluations": [
-    {
-      "evaluated_at": "2026-12-01T04:58:44Z",
-      "worker_run_id": "46579204195",
-      "correlation_id": "46578556561-5198",
-      "category": "artifact transfer and Pages packaging",
-      "evidence_run_ids": [
-        "46535513602",
-        "46535469746",
-        "46417342589",
-        "46359803508",
-        "46311517795",
-        "46229060065",
-        "46112002022",
-        "46096092127",
-        "46087985290",
-        "46084274322",
-        "46083736881",
-        "46079202906",
-        "46063977690",
-        "46039371250",
-        "46035260702",
-        "46032342667",
-        "45945806016",
-        "45897897785",
-        "45897824716",
-        "45897525384"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 46535513602 (push, 30899fb, 2026-11-30T23:19:05Z) .. 45897525384 (push, 9503d6a, 2026-11-26T21:21:05Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list at 04:58Z: same 20 IDs, nothing newer or queued; source_sha 770af9d unchanged; gh issue list (self-care:docs-build-time-investigator and title search) returned none open. Recomputed from stored transfer_model rows (n=20, nearest-rank): removable median 9 s, p90 10, max 10 = 11.7 pct of exec median 77 s; 15 pct gate 11.55 s unmet even at full removal; 60 s gate unmet. Live Jobs spot-check 46535469746 matches stored row (handoff 6, configure 0, upload 3, deploy setup 0, removable 9, exec 70); github-pages artifact of 46535513602 = 7509337 B. Merging deploy into build would save only handoff 5 + deploy setup 1 s median and remains rejected (github-pages environment and id-token boundary). Next category: scheduling, concurrency, and avoidable rebuilds."
-    },
     {
       "evaluated_at": "2026-12-01T05:26:09Z",
       "worker_run_id": "46582246847",
@@ -901,6 +871,36 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 46583838322 (schedule, 770af9d, 2026-12-01T05:33:37Z) .. 45897824716 (push, a794462, 2026-11-26T21:23:37Z); 15 push, 5 schedule, 20 success, 0 failed, 0 cancelled. Live run list 15:39Z: same 20 IDs, all completed; HEAD 770af9d = source_sha; one queued stale run 37642403569 (created 2026-10-07, outside window). Jobs spot-check 46583838322: Build synthetic enterprise demo 2 s (05:34:35-05:34:37Z) matches row. Stored demo_s median 1.5 (p90 2, max 3) = 2.0 pct of exec median 75.5 s; 15 pct gate 11.32 s and 60 s gate unmet even at full removal. Reuse still blocked by Date.now freshness (scripts/simulate-dashboard-pages.mjs:67, generatedAt at :76). Open self-care:docs-build-time-investigator issues: none. No suggestion. next_category advanced to artifact transfer and Pages packaging."
+    },
+    {
+      "evaluated_at": "2026-12-01T15:59:33Z",
+      "worker_run_id": "46684457018",
+      "correlation_id": "46683321707-5228",
+      "category": "artifact transfer and Pages packaging",
+      "evidence_run_ids": [
+        "46583838322",
+        "46535513602",
+        "46535469746",
+        "46417342589",
+        "46359803508",
+        "46311517795",
+        "46229060065",
+        "46112002022",
+        "46096092127",
+        "46087985290",
+        "46084274322",
+        "46083736881",
+        "46079202906",
+        "46063977690",
+        "46039371250",
+        "46035260702",
+        "46032342667",
+        "45945806016",
+        "45897897785",
+        "45897824716"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 46583838322 (schedule, 770af9d, 2026-12-01T05:33:37Z) .. 45897824716 (push, a794462, 2026-11-26T21:23:37Z); 15 push, 5 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list at 2026-12-01T15:59:33Z: same 20 IDs, none queued or newer; main 770af9d = source_sha; open self-care:docs-build-time-investigator issues: none (label and title searches). Recomputed transfer_model rows (n=20, nearest-rank): removable median 9 p90 10 max 10 = 11.9 pct of exec median 75.5 s; 15 pct gate 11.32 s and 60 s gate unmet even at full removal. Live Jobs spot-check 46583838322 matched (handoff 5, configure 0, upload 2, deploy setup 1, removable 8, exec 75). Merge-deploy-into-build stays rejected (github-pages environment and id-token: write boundary). No suggestion; next_category advanced to scheduling, concurrency, and avoidable rebuilds."
     }
   ],
   "docs_cache_model": {
@@ -1643,8 +1643,8 @@
       "ceiling_full_removal_s": 9,
       "decision": "not actionable (evaluated 2026-12-01T07:10:30Z worker 46595738515): removable median 9.0 s, p90 10, max 10; 15 pct gate 11.32 s unmet even at full removal; 60 s gate unmet; merge-deploy-into-build still not proposed (github-pages environment and id-token boundary)"
     },
-    "reverified_at": "2026-12-01T12:28:55Z",
-    "reverified_note": "worker 46645850912 (2026-12-01T12:28:55Z): live run list unchanged (same 20 IDs); Jobs spot-check 46583838322 matched row; rows immutable"
+    "reverified_at": "2026-12-01T15:59:33Z",
+    "reverified_note": "worker 46684457018 (2026-12-01T15:59:33Z): live run list unchanged (same 20 IDs); Jobs spot-check 46583838322 matched row; rows immutable"
   },
   "commit_paths": {
     "verified_at": "2026-11-16T02:26:27Z",
@@ -1886,7 +1886,7 @@
   "window_current": {
     "set_at": "2026-12-01T13:57:44Z",
     "window": "46583838322 (schedule, 770af9d, 2026-12-01T05:33:37Z) .. 45897824716 (push, a794462, 2026-11-26T21:23:37Z); 15 push, 5 schedule, 20 success, 0 failed, 0 cancelled",
-    "re_verified": "2026-12-01T15:39:55Z by worker 46681167887: live docs.yml run list same 20 IDs, all completed; HEAD = source_sha"
+    "re_verified": "2026-12-01T15:59:33Z by worker 46684457018: live docs.yml run list same 20 IDs, all completed; HEAD = source_sha"
   },
   "scheduling_live_check": {
     "observed_at": "2026-11-29T17:18:00Z",
