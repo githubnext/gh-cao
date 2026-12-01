@@ -268,6 +268,13 @@ test("Go extension keeps authenticated doctor integration separate from unit and
   assert.ok(smoke.run.split("\n").includes("./gh-cao doctor --help"));
   assert.equal(smoke.run.split("\n").includes("./gh-cao doctor"), false);
 
+  const parseJob = jobs["extension-gh-aw-parse"];
+  const parseInstall = parseJob.steps.findIndex((step) => step.uses === "./.github/actions/setup-gh-aw");
+  const parseTests = parseJob.steps.findIndex((step) => step.name === "Run gh aw parse consumer tests");
+  assert.ok(parseInstall >= 0 && parseInstall < parseTests, "parse tests require the policy-pinned gh-aw installation");
+  assert.deepEqual(parseJob.steps[parseTests].env, { CAO_REQUIRE_GH_AW_PARSE: "1" });
+  assert.match(parseJob.steps[parseTests].run, /^go test \.\/internal\/cli /);
+  assert.equal(parseJob.env?.GH_TOKEN, undefined);
   const job = jobs["extension-authtests"];
   const steps = job.steps;
   const go = steps.find((step) => step.uses?.startsWith("actions/setup-go@"));

@@ -2,41 +2,44 @@ package cli
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
-
-	"gopkg.in/yaml.v3"
 )
 
-// fakeWorkflowParse simulates the CLI response for tests of its consumers.
-func fakeWorkflowParse(t *testing.T, args []string) (string, string, error) {
+var ghAWParseAvailable = sync.OnceValue(func() error {
+	return exec.Command("gh", "aw", "parse", "--help").Run()
+})
+
+// runWorkflowParse delegates to the installed `gh aw parse` so consumers are
+// tested against real gh-aw metadata and import resolution.
+func runWorkflowParse(t *testing.T, args []string) (string, string, error) {
 	t.Helper()
 	if len(args) != 5 || args[0] != "aw" || args[1] != "parse" || args[3] != "--base-dir" {
 		t.Fatalf("unexpected parse call: %q", args)
 	}
-	content, err := os.ReadFile(args[2])
-	if err != nil {
-		t.Fatal(err)
+	if err := ghAWParseAvailable(); err != nil {
+		if os.Getenv("CAO_REQUIRE_GH_AW_PARSE") == "1" {
+			t.Fatalf("gh aw parse is required: %v", err)
+		}
+		t.Skipf("gh aw parse unavailable; install github/gh-aw %s or newer: %v", minimumGHAWParseVersion, err)
 	}
-	lines := strings.Split(string(content), "\n")
-	end := 1
-	for end < len(lines) && strings.TrimSuffix(lines[end], "\r") != "---" {
-		end++
-	}
-	var result map[string]any
-	if err := yaml.Unmarshal([]byte(strings.Join(lines[1:end], "\n")), &result); err != nil {
-		t.Fatal(err)
-	}
-	data, err := json.Marshal(result)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(data), "", nil
+	cmd := exec.Command("gh", args...)
+	var stdout, stderr strings.Builder
+	cmd.Stdout, cmd.Stderr = &stdout, &stderr
+	err := cmd.Run()
+	return stdout.String(), stderr.String(), err
+}
+
+// installSharedControlFixture provides the import that standalone fixtures
+// reference so gh aw parse can resolve it.
+func installSharedControlFixture(t *testing.T) {
+	t.Helper()
+	writeTestFile(t, ".github/workflows/shared/control.md", "---\npermissions:\n  contents: read\n---\n")
 }
 
 func TestWorkflowFrontmatter(t *testing.T) {
@@ -84,7 +87,7 @@ func TestVerifyStandaloneFrontmatterFailsClosed(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Chdir(t.TempDir())
 			installWorkflowFixture(t, tt.source)
-			gh := func(_ context.Context, args ...string) (string, string, error) { return fakeWorkflowParse(t, args) }
+			gh := func(_ context.Context, args ...string) (string, string, error) { return runWorkflowParse(t, args) }
 			err := verifyStandaloneWorkflow(context.Background(), gh, ".github/workflows/daily-repo-status.md", "daily-repo-status")
 			if (err == nil) != tt.valid {
 				t.Fatalf("valid=%v error=%v", tt.valid, err)
@@ -100,7 +103,7 @@ func TestWorkflowFrontmatterCLI(t *testing.T) {
 		failure                    bool
 	}{
 		{"metadata comes from CLI", `{"if":"cli"}`, "", "", false},
-		{"unavailable", "", "unknown command parse", "v1.4.2", true},
+		{"unavailable", "", "unknown command parse", minimumGHAWParseVersion, true},
 		{"missing import", "", "import not found", "import not found", true},
 		{"invalid JSON", `oops`, "", "invalid JSON", false},
 		{"duplicate JSON", `{"on":{},"on":{}}`, "", "duplicate", false},
@@ -171,22 +174,9 @@ func TestWorkflowFrontmatterCleanupFailure(t *testing.T) {
 }
 
 func TestWorkflowFrontmatterRealCLI(t *testing.T) {
-	binary := os.Getenv("GH_AW_PARSE_TEST_BINARY")
-	if binary == "" {
-		t.Skip("set GH_AW_PARSE_TEST_BINARY to a gh-aw v1.4.2 binary")
-	}
 	t.Chdir(t.TempDir())
-	writeTestFile(t, ".github/workflows/shared/control.md", "---\npermissions:\n  contents: read\n---\n")
-	gh := func(ctx context.Context, args ...string) (string, string, error) {
-		if len(args) < 2 || args[0] != "aw" {
-			t.Fatalf("unexpected gh call: %q", args)
-		}
-		cmd := exec.CommandContext(ctx, binary, args[1:]...)
-		var stderr strings.Builder
-		cmd.Stderr = &stderr
-		output, err := cmd.Output()
-		return string(output), stderr.String(), err
-	}
+	installSharedControlFixture(t)
+	gh := func(_ context.Context, args ...string) (string, string, error) { return runWorkflowParse(t, args) }
 	result, err := workflowFrontmatter(context.Background(), gh, workflowDispatchFixture, ".github/workflows/test.md")
 	if err != nil || result["if"] != "needs.pre_activation.outputs.cao_authorized == 'true'" {
 		t.Fatalf("result=%v error=%v", result, err)

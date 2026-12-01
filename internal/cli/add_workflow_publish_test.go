@@ -68,7 +68,7 @@ func TestWorkflowAddPublicationAndFirstRun(t *testing.T) {
 				case args[0] == "aw" && args[1] == "compile":
 					return "", "", nil
 				case args[0] == "aw" && args[1] == "parse":
-					return fakeWorkflowParse(t, args)
+					return runWorkflowParse(t, args)
 				case args[0] == "aw" && args[1] == "run":
 					runs = append(runs, args)
 					return `[{"workflow":"daily-repo-status","lock_file":"daily-repo-status.lock.yml","status":"triggered"}]`,
@@ -177,7 +177,7 @@ func TestWorkflowAddCIDoesNotPromptOrPublish(t *testing.T) {
 	prompt := &workflowAddPrompt{publish: true, run: true}
 	root, stdout, _ := testCommand(t, func(_ context.Context, args ...string) (string, string, error) {
 		if args[0] == "aw" && args[1] == "parse" {
-			return fakeWorkflowParse(t, args)
+			return runWorkflowParse(t, args)
 		}
 		if args[0] != "aw" || (args[1] != "add" && args[1] != "compile") {
 			t.Fatalf("noninteractive add attempted publication or dispatch: %q", args)
@@ -279,7 +279,7 @@ func TestWorkflowFirstRunFailsClosed(t *testing.T) {
 		{"outside scope", "other/target", "outside explicit CAO scope"},
 		{"disabled", "acme/target", "disabled"},
 		{"unavailable", "acme/target", "not available"},
-		{"parse unavailable", "acme/target", "v1.4.2"},
+		{"parse unavailable", "acme/target", minimumGHAWParseVersion},
 		{"parse missing import", "acme/target", "import not found"},
 		{"remote moved", "acme/target", "remote branch changed"},
 		{"moves after approval", "acme/target", "remote branch changed"},
@@ -290,6 +290,8 @@ func TestWorkflowFirstRunFailsClosed(t *testing.T) {
 		{"unavailable run", "acme/target", "revision could not be verified"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Chdir(t.TempDir())
+			installSharedControlFixture(t)
 			cmd := nativeSetupTestCommand()
 			policy := strings.Replace(standalonePolicy, `"campaigns":`, `"workflows":{"daily-repo-status":{}},"campaigns":`, 1)
 			if tt.name == "disabled" {
@@ -324,7 +326,7 @@ func TestWorkflowFirstRunFailsClosed(t *testing.T) {
 					if tt.name == "parse unavailable" || tt.name == "parse missing import" {
 						return "", map[string]string{"parse unavailable": "unknown command", "parse missing import": "import not found"}[tt.name], errors.New("exit 1")
 					}
-					return fakeWorkflowParse(t, args)
+					return runWorkflowParse(t, args)
 				}
 				if args[0] == "api" {
 					apiCalls++
@@ -456,7 +458,7 @@ func TestWorkflowFirstRunRejectsAmbiguousFrontmatter(t *testing.T) {
 			})))
 			gh := func(_ context.Context, args ...string) (string, string, error) {
 				if args[0] == "aw" && args[1] == "parse" {
-					return fakeWorkflowParse(t, args)
+					return runWorkflowParse(t, args)
 				}
 				if args[0] != "api" {
 					t.Fatalf("unexpected dispatch: %q", args)

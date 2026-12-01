@@ -151,6 +151,27 @@ jobs:
           ./gh-cao setup auth token --help
           ./gh-cao pages --json > /dev/null
 
+  extension-gh-aw-parse:
+    name: Workflow metadata through gh aw parse
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@0a12ed9d6a96ab950c8f026ed9f722fe0da7ef32 # v5.0.2
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+      - name: Install policy-pinned gh-aw
+        uses: ./.github/actions/setup-gh-aw # zizmor: ignore[self-repository] - Local actions use the syntax accepted by GitHub Actions and actionlint.
+      - name: Run gh aw parse consumer tests
+        env:
+          CAO_REQUIRE_GH_AW_PARSE: "1"
+        run: go test ./internal/cli -count=1 -run '^(TestWorkflowFrontmatter|TestVerifyStandalone|TestAddStandalone|TestWorkflowAdd|TestWorkflowFirstRun)'
   extension-setup-simulator:
     name: Setup against local GitHub simulators
     # Keep the full external-tool topology matrix off the PR critical path.

@@ -18,6 +18,7 @@ func installWorkflowFixture(t *testing.T, source string) {
 	t.Helper()
 	writeTestFile(t, ".github/workflows/daily-repo-status.md", source)
 	writeTestFile(t, ".github/workflows/daily-repo-status.lock.yml", "name: Daily Repo Status\n")
+	installSharedControlFixture(t)
 }
 
 func TestStandaloneWorkflowSpecs(t *testing.T) {
@@ -48,7 +49,7 @@ func TestAddStandaloneRegistersReviewPolicy(t *testing.T) {
 	var calls [][]string
 	gh := func(_ context.Context, args ...string) (string, string, error) {
 		if args[1] == "parse" {
-			return fakeWorkflowParse(t, args)
+			return runWorkflowParse(t, args)
 		}
 		calls = append(calls, args)
 		installWorkflowFixture(t, standaloneFixture)
@@ -96,7 +97,7 @@ func TestAddStandalonePreservesExistingRegistrationOnRepeat(t *testing.T) {
 			for range 2 {
 				root, _, _ := testCommand(t, func(_ context.Context, args ...string) (string, string, error) {
 					if args[1] == "parse" {
-						return fakeWorkflowParse(t, args)
+						return runWorkflowParse(t, args)
 					}
 					installWorkflowFixture(t, standaloneFixture)
 					return "", "", nil
@@ -136,7 +137,7 @@ func TestAddStandaloneCreatesPolicyOnlyAfterInstall(t *testing.T) {
 				case "aw compile":
 					return "", "", nil
 				case "aw parse":
-					return fakeWorkflowParse(t, args)
+					return runWorkflowParse(t, args)
 				default:
 					t.Fatalf("unexpected gh call: %q", args)
 					return "", "", nil
@@ -173,7 +174,7 @@ func TestAddStandaloneFailurePreservesPolicy(t *testing.T) {
 	for _, tt := range []struct{ name, source, want string }{
 		{"install", standaloneFixture, "installation denied"},
 		{"compile", standaloneFixture, "compilation rejected"},
-		{"parse unavailable", standaloneFixture, "v1.4.2"},
+		{"parse unavailable", standaloneFixture, minimumGHAWParseVersion},
 		{"missing source", "", "no such file"},
 		{"missing lock", standaloneFixture, "no compiled lock"},
 		{"not CAO", "---\nif: needs.pre_activation.outputs.cao_authorized == 'true'\nname: Other\n---\n", "not a standalone"},
@@ -183,7 +184,8 @@ func TestAddStandaloneFailurePreservesPolicy(t *testing.T) {
 		{"invalid YAML", "---\nimports: [\n---\n", "failed to parse frontmatter"},
 		{"duplicate gate", strings.Replace(standaloneFixture, "imports:", "if: true\nimports:", 1), "duplicate mapping key"},
 		{"missing closing delimiter", strings.TrimSuffix(standaloneFixture, "---\nReport.\n"), "missing closing delimiter"},
-		{"duplicate control import", strings.Replace(standaloneFixture, "---\nReport.", "  - uses: shared/control.md\n    with: {role: worker, workflow: other}\n---\nReport.", 1), "multiple shared/control.md imports"},
+		{"duplicate control import", strings.Replace(standaloneFixture, "---\nReport.", "  - uses: shared/control.md\n    with: {role: worker, workflow: other}\n---\nReport.", 1), "imported more than once"},
+		{"identical duplicate control import", strings.Replace(standaloneFixture, "---\nReport.", "  - uses: shared/control.md\n    with:\n      role: standalone\n      workflow: daily-repo-status\n---\nReport.", 1), "multiple shared/control.md imports"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Chdir(t.TempDir())
@@ -193,7 +195,7 @@ func TestAddStandaloneFailurePreservesPolicy(t *testing.T) {
 					if tt.name == "parse unavailable" {
 						return "", "unknown command parse", errors.New("exit 1")
 					}
-					return fakeWorkflowParse(t, args)
+					return runWorkflowParse(t, args)
 				}
 				if tt.name == "install" {
 					return "", tt.want, errors.New("exit 1")
