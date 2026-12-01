@@ -53,7 +53,7 @@
       }
     },
     {
-      "name": "configured repository without workflows or campaigns",
+      "name": "configured repository for observe-only monitoring",
       "transactions": [
         {
           "id": "local-dashboard-configuration",
@@ -69,8 +69,8 @@
       "workflows": [],
       "campaigns": [],
       "expected": {
-        "show-onboarding": true,
-        "current-step": "artifacts",
+        "show-onboarding": false,
+        "current-step": "complete",
         "has-setup-observation": true,
         "has-setup": true,
         "has-repositories": true,
