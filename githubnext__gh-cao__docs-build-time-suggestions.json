@@ -1,37 +1,7 @@
 {
  "source_sha": "770af9d9aab3ee4f01b6d94722433edd67a699ab",
- "next_category": "reusable dashboard generation",
+ "next_category": "artifact transfer and Pages packaging",
  "evaluations": [
-  {
-   "evaluated_at": "2026-11-30T22:53:27Z",
-   "worker_run_id": "46530883765",
-   "correlation_id": "46529935032-5182",
-   "category": "reusable dashboard generation",
-   "evidence_run_ids": [
-    "46417342589",
-    "46311517795",
-    "46229060065",
-    "46112002022",
-    "46096092127",
-    "46087985290",
-    "46084274322",
-    "46083736881",
-    "46079202906",
-    "46063977690",
-    "46039371250",
-    "46035260702",
-    "46032342667",
-    "45945806016",
-    "45897897785",
-    "45897824716",
-    "45897525384",
-    "45762538888",
-    "45762476442",
-    "46359803508"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 46417342589 (push, 0a129cb, 2026-11-30T12:18:23Z) .. 45762476442 (push, 098f44c, 2026-11-26T05:34:22Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled; source_sha 96683619 unchanged; no docs.yml run newer than 46417342589 at 2026-11-30T22:53:27Z (live gh run list, 5 newest); open self-care:docs-build-time-investigator issues []. Build synthetic enterprise demo step (demo_s) median 1 s, p90 2, max 3 = 1.3 pct of exec median 77 s; 15 pct gate 11.55 s and 60 s gate unmet even at full removal. Stats recomputed from run_timings rows (no API reads)."
-  },
   {
    "evaluated_at": "2026-11-30T23:18:29Z",
    "worker_run_id": "46534794735",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 46583838322 (schedule, 770af9d, 2026-12-01T05:33:37Z) .. 45897824716 (push, a794462, 2026-11-26T21:23:37Z); 15 push, 5 schedule, 20 success, 0 failed, 0 cancelled. Live at 09:57Z: docs.yml run list (12 newest) has no run newer than 46583838322, none queued; HEAD 770af9d = source_sha; open self-care:docs-build-time-investigator issues []. Stored rows recomputed (nearest-rank, n=20): build_docs_s median 14, p90 15, min 9, max 15; exec median 75.5, p90 95; step share 18.5 pct. 15 pct gate 11.32 s needs 81 pct of the Build documentation step removed; full removal blocked (deploy consumes dist/, validators gate deploy, PUBLIC_PAGES_BUILD_COMMIT blocks output reuse; no Astro cache evidenced). No suggestion. next_category advanced to reusable dashboard generation."
+  },
+  {
+   "evaluated_at": "2026-12-01T10:22:12Z",
+   "worker_run_id": "46625269845",
+   "correlation_id": "46624473381-5212",
+   "category": "reusable dashboard generation",
+   "evidence_run_ids": [
+    "46583838322",
+    "46535513602",
+    "46535469746",
+    "46417342589",
+    "46359803508",
+    "46311517795",
+    "46229060065",
+    "46112002022",
+    "46096092127",
+    "46087985290",
+    "46084274322",
+    "46083736881",
+    "46079202906",
+    "46063977690",
+    "46039371250",
+    "46035260702",
+    "46032342667",
+    "45945806016",
+    "45897897785",
+    "45897824716"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 46583838322 (schedule, 770af9d, 2026-12-01T05:33:37Z) .. 45897824716 (push, a794462, 2026-11-26T21:23:37Z); 15 push, 5 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list at 2026-12-01T10:22:12Z: same 20 IDs, none queued or in progress, nothing newer; HEAD 770af9d = source_sha; open self-care:docs-build-time-investigator issues: none (label and title searches []). Live Jobs read of 46583838322: Build synthetic enterprise demo 2 s, matches stored row. Stored run_timings recomputed (n=20, nearest-rank p90): demo_s median 1.5, p90 2, max 3 = 2.0 pct of exec median 75.5 s; 15 pct gate 11.32 s and 60 s gate unmet even at full removal (ceiling 3 s). Dashboard generation is still scripts/simulate-dashboard-pages.mjs:67 now = Date.now() (freshness contract), so reuse is blocked. No suggestion. next_category advanced to artifact transfer and Pages packaging."
   }
  ],
  "docs_cache_model": {
@@ -1629,7 +1629,7 @@
    ]
   ],
   "summary": {
-   "removable_median_s": 9.0,
+   "removable_median_s": 9,
    "removable_p90_s": 10,
    "removable_max_s": 10,
    "exec_median_s": 75.5,
@@ -1637,10 +1637,10 @@
    "removable_pct_of_exec_median": 11.9,
    "gate_15pct_s": 11.32,
    "gate_60s_absolute": "not met",
-   "handoff_median_s": 5.0,
-   "upload_median_s": 2.0,
-   "deploy_pages_median_s": 7.0,
-   "ceiling_full_removal_s": 9.0,
+   "handoff_median_s": 5,
+   "upload_median_s": 2,
+   "deploy_pages_median_s": 7,
+   "ceiling_full_removal_s": 9,
    "decision": "not actionable (evaluated 2026-12-01T07:10:30Z worker 46595738515): removable median 9.0 s, p90 10, max 10; 15 pct gate 11.32 s unmet even at full removal; 60 s gate unmet; merge-deploy-into-build still not proposed (github-pages environment and id-token boundary)"
   },
   "reverified_at": "2026-12-01T09:00:06Z",
@@ -1761,9 +1761,9 @@
   "verdict": "not actionable; re-open only if Pages reuse can be proven commit-correct or build_docs median exceeds about 13 s with repeated runs"
  },
  "dashboard_generation_last_checked": {
-  "evaluated_at": "2026-12-01T08:46:50Z",
-  "worker_run_id": "46609501258",
-  "correlation_id": "46608647553-5207",
+  "evaluated_at": "2026-12-01T10:22:12Z",
+  "worker_run_id": "46625269845",
+  "correlation_id": "46624473381-5212",
   "source_sha": "770af9d9aab3ee4f01b6d94722433edd67a699ab",
   "window": "same 20 IDs as run_timings",
   "result": "not actionable (unchanged): demo_s median 1.5 s, p90 2, max 3 = 2.0 pct of exec median 75.5 s; 15 pct gate 11.32 s and 60 s gate unmet even at full removal; reuse blocked by Date.now (scripts/simulate-dashboard-pages.mjs:67)"
@@ -1892,7 +1892,7 @@
  "window_current": {
   "set_at": "2026-12-01T07:58:52Z",
   "window": "46583838322 (schedule, 770af9d, 2026-12-01T05:33:37Z) .. 45897824716 (push, a794462, 2026-11-26T21:23:37Z); 15 push, 5 schedule, 20 success, 0 failed, 0 cancelled",
-  "re_verified": "2026-12-01T09:57:58Z by worker 46621221954 (live docs.yml run list: no run newer than 46583838322; HEAD = source_sha; no open tracking issue)"
+  "re_verified": "2026-12-01T10:22:12Z by worker 46625269845 (live docs.yml run list: no run newer than 46583838322; HEAD = source_sha; no open tracking issue)"
  },
  "scheduling_live_check": {
   "observed_at": "2026-11-29T17:18:00Z",
