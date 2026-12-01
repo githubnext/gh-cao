@@ -140,6 +140,23 @@ the original lease, in one atomic transition. Delay MUST NOT block unrelated
 ready work. Enrollment changes MUST serialize and preserve current ownership
 when repositories transfer between installations.
 
+The legacy rate-limit governor operations `ReserveRateLimit`,
+`ObserveRateLimit`, and `ParkRateLimit` MUST validate their arguments
+identically in the memory, PostgreSQL, and Redis adapters, and MUST reject an
+invalid call with an invalid-argument error before reading or changing stored
+state:
+
+- The budget name and field MUST each be non-blank, within the adapter's name
+  bound (1024 bytes by default), and free of NUL bytes.
+- `ReserveRateLimit` MUST reject a negative floor, a cost that is not positive
+  or exceeds 2^40, and a non-positive `now`.
+- `ObserveRateLimit` MUST reject a negative remaining count, a remaining count
+  above 2^40, and a negative reset time.
+- `ParkRateLimit` MUST reject a negative parking time.
+
+Shared adapter conformance MUST include a case that submits each rejected form
+and verifies that the stored budget is unchanged.
+
 The PostgreSQL adapter also provides the `AuditLog` service in
 `cao_operational_audit_events`. Appends MUST serialize on the namespace row,
 assign a gap-free per-namespace sequence, and chain
