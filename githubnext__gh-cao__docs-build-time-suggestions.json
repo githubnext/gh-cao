@@ -1,37 +1,7 @@
 {
  "source_sha": "770af9d9aab3ee4f01b6d94722433edd67a699ab",
- "next_category": "reusable dashboard generation",
+ "next_category": "artifact transfer and Pages packaging",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-01T01:18:34Z",
-   "worker_run_id": "46551813275",
-   "correlation_id": "46551182587-5187",
-   "category": "reusable dashboard generation",
-   "evidence_run_ids": [
-    "46535513602",
-    "46535469746",
-    "46417342589",
-    "46359803508",
-    "46311517795",
-    "46229060065",
-    "46112002022",
-    "46096092127",
-    "46087985290",
-    "46084274322",
-    "46083736881",
-    "46079202906",
-    "46063977690",
-    "46039371250",
-    "46035260702",
-    "46032342667",
-    "45945806016",
-    "45897897785",
-    "45897824716",
-    "45897525384"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 46535513602 (push, 30899fb, 2026-11-30T23:19:05Z) .. 45897525384 (push, 9503d6a, 2026-11-26T21:21:05Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list at 2026-12-01T01:18:34Z: same 20 IDs, nothing newer or queued; source_sha 770af9d = HEAD. Dashboard generation = step 'Build synthetic enterprise demo' (npm run dashboard:pages:build -> scripts/simulate-dashboard-pages.mjs); no separate dashboard job. Live Jobs read of 46535513602: demo step 2 s (23:21:05Z-23:21:07Z) matches stored row. Recomputed from stored run_timings (n=20, nearest-rank p90): demo_s median 1 s, p90 2, max 3 = 1.3 pct of exec median 77 s; 15 pct gate 11.55 s and 60 s gate unmet even at full removal (ceiling 3 s). Open self-care:docs-build-time-investigator issues: none. No suggestion. next_category advanced to artifact transfer and Pages packaging."
-  },
   {
    "evaluated_at": "2026-12-01T01:49:13Z",
    "worker_run_id": "46555726229",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 46583838322 (schedule, 770af9d, 2026-12-01T05:33:37Z) .. 45897824716 (push, a794462, 2026-11-26T21:23:37Z); 15 push, 5 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list: same 20 IDs, none newer or queued; HEAD 770af9d = source_sha; open self-care:docs-build-time-investigator issues []; main cache 7808ecf8 created 2026-11-13T20:57:12Z, no save since. Live Jobs spot-check 46583838322: Build documentation 15 s (05:34:20-05:34:35Z) matches stored row. Recomputed from stored build_docs_s (n=20, nearest-rank): median 14, p90 15, min 9, max 15; push median 12 (n=15), schedule median 15 (n=5); exec median 75.5 (p90 95). 15 pct gate 11.32 s needs 81 pct of the step removed; 60 s gate exceeds the whole step. Full removal blocked: deploy consumes dist/, validators gate deploy, PUBLIC_PAGES_BUILD_COMMIT blocks cross-commit reuse. Sub-step split unmeasured (job logs HTTP 403 DIFC; not bypassed). No suggestion. next_category advanced to reusable dashboard generation."
+  },
+  {
+   "evaluated_at": "2026-12-01T11:53:25Z",
+   "worker_run_id": "46640370863",
+   "correlation_id": "46639539463-5217",
+   "category": "reusable dashboard generation",
+   "evidence_run_ids": [
+    "46583838322",
+    "46535513602",
+    "46535469746",
+    "46417342589",
+    "46359803508",
+    "46311517795",
+    "46229060065",
+    "46112002022",
+    "46096092127",
+    "46087985290",
+    "46084274322",
+    "46083736881",
+    "46079202906",
+    "46063977690",
+    "46039371250",
+    "46035260702",
+    "46032342667",
+    "45945806016",
+    "45897897785",
+    "45897824716"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 46583838322 (schedule, 770af9d, 2026-12-01T05:33:37Z) .. 45897824716 (push, a794462, 2026-11-26T21:23:37Z); 15 push, 5 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list at 2026-12-01T11:53Z: same 20 IDs, nothing newer or queued; HEAD 770af9d = source_sha, workspace clean. Dashboard generation = step Build synthetic enterprise demo (npm run dashboard:pages:build -> scripts/simulate-dashboard-pages.mjs, then cp -R); no separate dashboard job. Live Jobs read of 46583838322: demo step 2 s (05:34:35Z-05:34:37Z) matches stored row. Recomputed from stored run_timings (n=20, nearest-rank p90): demo_s median 1.5 s (push 1, schedule 2), p90 2, max 3 = 2.0 pct of exec median 75.5 s; 15 pct gate 11.32 s and 60 s gate unmet even at full removal (ceiling 1.5 s). Reuse still blocked by Date.now (scripts/simulate-dashboard-pages.mjs:67). Open self-care:docs-build-time-investigator issues: [] (11:53Z). No suggestion. next_category advanced to artifact transfer and Pages packaging."
   }
  ],
  "docs_cache_model": {
@@ -1761,12 +1761,11 @@
   "verdict": "not actionable; re-open only if Pages reuse can be proven commit-correct or build_docs median exceeds about 13 s with repeated runs"
  },
  "dashboard_generation_last_checked": {
-  "evaluated_at": "2026-12-01T10:22:12Z",
-  "worker_run_id": "46625269845",
-  "correlation_id": "46624473381-5212",
+  "evaluated_at": "2026-12-01T11:53:25Z",
+  "worker_run_id": "46640370863",
+  "correlation_id": "46639539463-5217",
   "source_sha": "770af9d9aab3ee4f01b6d94722433edd67a699ab",
-  "window": "same 20 IDs as run_timings",
-  "result": "not actionable (unchanged): demo_s median 1.5 s, p90 2, max 3 = 2.0 pct of exec median 75.5 s; 15 pct gate 11.32 s and 60 s gate unmet even at full removal; reuse blocked by Date.now (scripts/simulate-dashboard-pages.mjs:67)"
+  "result": "not actionable (unchanged): demo_s median 1.5 s, p90 2, max 3 = 2.0 pct of exec median 75.5 s; 15 pct gate 11.32 s and 60 s gate unmet even at full removal (ceiling 1.5 s); reuse blocked by Date.now (scripts/simulate-dashboard-pages.mjs:67)"
  },
  "superseding_builds": {
   "evaluated_at": "2026-11-30T23:33:53Z",
@@ -1887,7 +1886,7 @@
  "window_current": {
   "set_at": "2026-12-01T07:58:52Z",
   "window": "46583838322 (schedule, 770af9d, 2026-12-01T05:33:37Z) .. 45897824716 (push, a794462, 2026-11-26T21:23:37Z); 15 push, 5 schedule, 20 success, 0 failed, 0 cancelled",
-  "re_verified": "2026-12-01T11:39:40Z by worker 46637828022: live docs.yml run list same 20 IDs, none newer, HEAD = source_sha"
+  "re_verified": "2026-12-01T11:53Z by worker 46640370863: live docs.yml run list same 20 IDs, none newer, HEAD = source_sha"
  },
  "scheduling_live_check": {
   "observed_at": "2026-11-29T17:18:00Z",
