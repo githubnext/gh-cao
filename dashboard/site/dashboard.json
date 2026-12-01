@@ -11,12 +11,6 @@
       "ingestion-source": "local-ingestion-progress",
       "stale-after-hours": 24
     },
-    "scope": {
-      "label": "Repository scope",
-      "source": "dashboard-scope-repositories",
-      "empty-message": "No repositories are in scope. Add repositories to start monitoring.",
-      "actions": ["add-repository", "setup-cao"]
-    },
     "callouts": [
       {
         "id": "stale-data",

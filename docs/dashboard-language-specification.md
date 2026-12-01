@@ -292,7 +292,7 @@ Language keys and enumerated values use canonical kebab-case. Human-readable tit
 | Mapping | Allowed keys |
 |---|---|
 | Root | `language-version`, `dashboard` |
-| `dashboard` | `id`, `title`, `description`, `github-url-base`, `repository`, `callouts`, `cli-actions`, `horizon`, `data-status`, `scope`, `defaults`, `units`, `queries`, `card-templates`, `views`, `pages`, `navigation` |
+| `dashboard` | `id`, `title`, `description`, `github-url-base`, `repository`, `callouts`, `cli-actions`, `horizon`, `data-status`, `defaults`, `units`, `queries`, `card-templates`, `views`, `pages`, `navigation` |
 | Card template | `id`, `icon`, `icon-field`, `title`, `labels`, `details`, `drill` |
 | Site-wide callout | `id`, `title`, `description`, `icon`, `navigation-page`, `visible-when` |
 | Callout `visible-when` | `source`, `field`, `equals`, `older-than-hours` |
@@ -1154,15 +1154,6 @@ and `health`; optional `ingestion-source` exposes the tooltip presentation contr
 in the canonical dashboard data specification. All bindings survive page chunking.
 Only server-backed dashboards request health and ingestion, with normal authorization.
 
-`dashboard.scope` declares the header repository-scope menu with a required
-`label`, `empty-message` and `source`, plus optional `actions`. The source must be a
-declared query exposing `repository` and `href`; it is a validation root and is
-retained in the shell chunk. Each action must reference a declared `cli-actions`
-id and keeps that action's confirmation. The menu presents source rows unchanged,
-distinguishes loading, empty, partial and unavailable inventory, and does not
-filter other views. Inventory membership is configured scope, not execution,
-credential or rollout authority.
-
 Abort-scoped subscriptions last while mounted; evidence age is reevaluated each
 minute. Fresh evidence with configured `healthy` collection is green; stale evidence
 or `recovering` collection is amber. Degraded health, refresh failure and rate
@@ -1988,7 +1979,7 @@ Validation proceeds conceptually through YAML syntax, document count, structural
 - **DLS-VAL-003:** A Level 2 or Level 3 validator **MUST** reject incompatible source fields, filters, aggregates, encodings, links, or data relationships. A validator **MUST** reject an `href` reference to a non-link field or an ambiguous multi-link field with link-specific error code `DLS-E009`, and **MUST** reject ambiguous or invalid aggregate-order references with `DLS-E010`. A valid custom view **MUST NOT** be rejected merely because its runtime result is `empty` or `unavailable`; `DLS-E012` applies only when required external source metadata needed to determine those states is missing.
 - **DLS-VAL-004:** Error reporting **MUST NOT** expose credentials, secret values, or sensitive source payloads.
 - **DLS-VAL-005:** A validator **MUST** reject a page that uses `disclosure` and has zero or more than four effective essential views using `DLS-E013`.
-- **DLS-VAL-006:** A validator **MUST** build the dependency graph from rendered views, callouts, data-status, and scope bindings through declarative query inputs and reject every declared query that is unreachable from that graph using `DLS-E015`.
+- **DLS-VAL-006:** A validator **MUST** build the dependency graph from rendered views, callouts, and data-status bindings through declarative query inputs and reject every declared query that is unreachable from that graph using `DLS-E015`.
 
 Error codes are listed in Appendix B.
 

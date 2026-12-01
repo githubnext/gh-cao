@@ -3710,25 +3710,6 @@
       }
     },
     {
-      "id": "dashboard-scope-repositories",
-      "subject": "List repositories in the configured CAO repository scope for the header scope menu.",
-      "objective": "Show which repositories the dashboard covers and link each one to its repository dashboard.",
-      "acceptance": "Return active repository inventory ordered by owner/name with a repository-detail route; inventory membership is configured scope, not execution, credential access or rollout authority, and partial inventory does not imply complete coverage.",
-      "description": "",
-      "parameters": [],
-      "sources": [
-        "repositories"
-      ],
-      "used-by-pages": [],
-      "execution": {
-        "local": true,
-        "backend": "postgres",
-        "requirements": [
-          "repositories"
-        ]
-      }
-    },
-    {
       "id": "repository-navigation-availability",
       "subject": "Detect a configured repository scope for dashboard navigation.",
       "objective": "Show repository views only when at least one repository is in the collected inventory.",

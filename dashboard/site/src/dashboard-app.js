@@ -1,5 +1,4 @@
-      import { renderDashboardScope } from "./components/dashboard-scope.js";
-import { dashboardPagePaginatedSourceBindings, dashboardPageSourceNames, disposeDashboard, renderDashboard } from "./presenter.js";
+      import { dashboardPagePaginatedSourceBindings, dashboardPageSourceNames, disposeDashboard, renderDashboard } from "./presenter.js";
       import { setLoadingProgressState } from "./loading-progress.js";
       import { observeDeferredStyles, prefetchDeferredStylesWhenIdle } from "./deferred-styles.js";
       import { isDataProcessingCancellation, offerCancelCommand, offerStartupRecovery } from "./cancel-command.js";
@@ -309,10 +308,6 @@ import { dashboardPagePaginatedSourceBindings, dashboardPageSourceNames, dispose
           context: cliContext,
           canExecute: canExecuteCliActions
         });
-        const scopeConfiguration = dashboardDocument.dashboard.scope;
-        if (scopeConfiguration) {
-          dashboard.querySelector(".report-actions")?.prepend(renderDashboardScope(scopeConfiguration, { sources, loadPageSources }));
-        }
         const previousDashboard = root.firstElementChild;
         if (previousDashboard instanceof HTMLElement) disposeDashboard(previousDashboard);
         root.replaceChildren(dashboard);
