@@ -6,6 +6,60 @@ description: Open a local dashboard with authenticated GitHub CLI and no cloud d
 Start with existing GitHub Agentic Workflow evidence on your own machine.
 Shared monitoring and automation are separate, optional steps.
 
+## Golden path
+
+Every step reads before it writes, and each step widens access only as far as
+the next step needs. The dashboard follows the same path: each dashboard action
+runs exactly the `gh cao` or `gh aw` command it shows, only after you confirm it.
+
+| Step | Dashboard | Command | Access |
+| --- | --- | --- | --- |
+| 1. Open CAO | Start the dashboard | `gh cao dashboard` | Local only. Your `gh` sign-in reads evidence; nothing remote changes. |
+| 2. Choose repositories | **Set up CAO** | `gh cao setup --repository OWNER/REPO` | Writes the local policy scope. Public targets use the built-in `GITHUB_TOKEN`. |
+| 3. Monitor | Overview | (collection) | Read only, within the exact repositories you chose. |
+| 4. Grant read access | Authentication | `gh cao setup auth <method>` | Only for private or internal targets. Creates or reuses a **read** credential. |
+| 5. Add a workflow | Marketplace, **Add** | `gh aw add <source>@<sha>` | Local files only. Nothing commits, enables, or runs. |
+| 6. Add a campaign | Marketplace, **Add** | `gh cao add <source>@<sha>` | Local files only. Workers merge without widening rollout. Nothing commits, enables, or runs. |
+| 7. Grant write access | Authentication | `gh cao setup auth <method> --write-repository OWNER/REPO` | A separate **write** credential, limited to declared safe outputs. |
+| 8. Publish | Review the diff | `git commit` and `git push` | Your reviewed commit is the only thing that activates policy. |
+
+Steps 1 to 3 are monitoring only, so you can stop after them. Steps 4 to 8 are
+optional, and each one shows its command and asks for confirmation first.
+
+### Read and write are separate
+
+- **Read** covers monitoring and agent context. It comes from your local `gh`
+  sign-in (steps 1 to 3), the built-in Actions `GITHUB_TOKEN` (public targets),
+  or a read-only App or token pair (private targets). It never writes.
+- **Write** covers only the safe outputs a workflow declares, such as an issue,
+  comment, or pull request. It uses a separate write App, or a separate write
+  token. The write App covers only the control repository unless you add exact
+  repositories with `--write-repository`.
+- **Credential preference:** enterprise-owned Apps first, then
+  organization-owned Apps, then fine-grained token pairs. Setup never falls
+  back silently. See [Authentication](authentication.md#choose-cross-repository-authentication).
+
+### When each boundary is decided
+
+| Boundary | Decided when | Based on | Stored in |
+| --- | --- | --- | --- |
+| Dashboard reach | Each collection | Your local `gh` sign-in. It can never exceed what you can read. | Nothing (it is your session) |
+| Dashboard monitoring list | Each dashboard **Add**, when started with `--ui-managed` | The repositories you approve | Private local cache (`monitoring-scope.json`) |
+| Repository scope | Setup, or `gh cao repos add` | The exact names you enter. `OWNER/*` expands once into exact names, so future repositories are never enrolled automatically. | `control-plane.scope` in `cao.json` |
+| Monitoring scope | Setup | Repository scope, optionally narrowed | `control-plane.activity.repositories` |
+| Authentication profile | Setup | Target visibility. Public targets use `public-only`; private or internal targets need an App or token pair that you choose. | Actions variables and secrets |
+| Read credential reach | `setup auth` | Control repository plus the exact policy allowlist | App installation or token pair |
+| Per-run read token | Each run, before the agent starts | The workflow's declared `read_*` permissions, narrowed to the resolved repository | Short-lived and never stored |
+| Write credential reach | `setup auth` | Control repository plus each `--write-repository` | Write App installation or token |
+| Per-output write token | Each safe output | That handler's permissions, at the admitted target only | Short-lived and never stored |
+| Enablement and mode | Your reviewed commit | Policy. `review` is the default; `live` needs explicit policy. | `cao.json` at the exact workflow SHA |
+| Run admission | Each run | Policy at the exact workflow SHA, revalidated by every worker | Run evidence |
+
+A credential never widens policy, and policy never grants a capability that the
+compiled workflow does not declare. Anything missing, whether policy,
+credential, access, or evidence, stops the step. CAO does not assume broader
+access to fill the gap.
+
 ## Open a local dashboard (no deployment)
 
 Use an installed CAO release, your **locally authenticated GitHub CLI**, and a
