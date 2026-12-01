@@ -1,37 +1,7 @@
 {
  "source_sha": "770af9d9aab3ee4f01b6d94722433edd67a699ab",
- "next_category": "Astro documentation generation",
+ "next_category": "reusable dashboard generation",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-01T02:47:30Z",
-   "worker_run_id": "46563241414",
-   "correlation_id": "46562617929-5191",
-   "category": "Astro documentation generation",
-   "evidence_run_ids": [
-    "46535513602",
-    "46535469746",
-    "46417342589",
-    "46359803508",
-    "46311517795",
-    "46229060065",
-    "46112002022",
-    "46096092127",
-    "46087985290",
-    "46084274322",
-    "46083736881",
-    "46079202906",
-    "46063977690",
-    "46039371250",
-    "46035260702",
-    "46032342667",
-    "45945806016",
-    "45897897785",
-    "45897824716",
-    "45897525384"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 46535513602 (push, 30899fb, 2026-11-30T23:19:05Z) .. 45897525384 (push, 9503d6a, 2026-11-26T21:21:05Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list at 2026-12-01T02:47:30Z: same 20 IDs, none queued or in progress; main 770af9d = source_sha; open self-care:docs-build-time-investigator issues: []. Immutable run_timings reused (no new runs since 02:27Z pass); recomputed nearest-rank n=20: build_docs_s median 14, p90 15, min 9, max 15; exec median 77, p90 95. 15 pct gate 11.55 s needs about 83 pct of the Build documentation step removed; full removal blocked (deploy consumes dist/, validators gate deploy, PUBLIC_PAGES_BUILD_COMMIT blocks output reuse); no Astro cache evidenced. No suggestion. next_category advanced to reusable dashboard generation."
-  },
   {
    "evaluated_at": "2026-12-01T03:01:24Z",
    "worker_run_id": "46564995909",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window 46583838322..45897824716 (2026-11-26T21:23Z..2026-12-01T05:33Z; 15 push, 5 schedule, 20 success, 0 failed, 0 cancelled) re-verified live at 2026-12-01T13:24:29Z (same 20 IDs, none queued, HEAD 770af9d). Medians: setup-node 4 s (p90 7), install 9.5 s (p90 11), post-setup 0 s; setup+install+post about 13.5 s = 17.9 pct of exec median 75.5 s. Install alone (9.5 s) = 12.6 pct, below the 11.33 s 15 pct gate and the 60 s gate; removing setup+install entirely would need a node_modules cache restore costing about 0 s, which is unmeasured. Cache: exact key node-cache-Linux-x64-npm-7808ecf8 restored by every window run (created 2026-11-13T20:57:12Z, no save since, lastAccessed 13:01:38Z); root and dashboard/site package-lock.json last changed 7c8faf4 (2026-11-13), so key unchanged. Root-vs-dashboard install split unmeasurable (job logs HTTP 403 DIFC; not retried). Checkout gate: median 25 s, 33 pct share, unchanged since 09:43Z; fingerprint docs-checkout-blobless-history-v1 duplicates CLOSED NOT_PLANNED #20815; not re-proposed. Next category: Astro documentation generation."
+  },
+  {
+   "evaluated_at": "2026-12-01T13:41:42Z",
+   "worker_run_id": "46658214422",
+   "correlation_id": "46657371127-5221",
+   "category": "Astro documentation generation",
+   "evidence_run_ids": [
+    "46583838322",
+    "46535513602",
+    "46535469746",
+    "46417342589",
+    "46359803508",
+    "46311517795",
+    "46229060065",
+    "46112002022",
+    "46096092127",
+    "46087985290",
+    "46084274322",
+    "46083736881",
+    "46079202906",
+    "46063977690",
+    "46039371250",
+    "46035260702",
+    "46032342667",
+    "45945806016",
+    "45897897785",
+    "45897824716"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 46583838322 (schedule, 770af9d, 2026-12-01T05:33:37Z) .. 45897824716 (push, a794462, 2026-11-26T21:23:37Z); 15 push, 5 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list at 13:40Z: same 20 IDs, none queued or newer; HEAD 770af9d = source_sha. Open self-care:docs-build-time-investigator issues: none (label and title search). Live Jobs spot-check 46583838322: Build documentation 15 s (05:34:20-05:34:35Z) matches stored row. Recomputed from stored build_docs_s (n=20, nearest-rank): median 14, p90 15, min 9, max 15; push median 12 (n=15), schedule median 15 (n=5); exec median 75.5 (p90 95). Build step = 18.5 pct of exec median; 15 pct gate 11.32 s needs about 81 pct of the step removed; 60 s gate exceeds the whole step. Full removal blocked: deploy consumes dist/, validators gate deploy, PUBLIC_PAGES_BUILD_COMMIT blocks cross-commit reuse. Job logs not re-read (prior HTTP 403 DIFC; not retried), so sub-step split remains unmeasured. No suggestion. next_category advanced to reusable dashboard generation."
   }
  ],
  "docs_cache_model": {
@@ -1854,9 +1854,9 @@
   "verdict": "Astro category cannot be actionable without removing dist/ production; re-open only if exec median or build step median changes materially"
  },
  "astro_step_last_checked": {
-  "evaluated_at": "2026-12-01T11:39:40Z",
-  "worker_run_id": "46637828022",
-  "correlation_id": "46637072457-5216",
+  "evaluated_at": "2026-12-01T13:41:42Z",
+  "worker_run_id": "46658214422",
+  "correlation_id": "46657371127-5221",
   "source_sha": "770af9d9aab3ee4f01b6d94722433edd67a699ab",
   "build_docs_s": {
    "median": 14,
@@ -1868,7 +1868,7 @@
   "exec_s_median": 75.5,
   "gate_15pct_s": 11.32,
   "gate_share_of_build_docs_needed_pct": 81,
-  "spot_check": "46583838322 Jobs API: Build documentation 15 s (05:34:20-05:34:35Z)",
+  "spot_check": "46583838322 Jobs API: Build documentation 15 s (05:34:20-05:34:35Z); recomputed stored rows 13:41Z",
   "verdict": "not actionable (unchanged); needs about 81 pct of the Build documentation step removed; 60 s gate exceeds the step; re-open only if build_docs median rises materially or a commit-correct Pages reuse is proven"
  },
  "astro_step_composition": {
