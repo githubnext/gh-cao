@@ -29,7 +29,13 @@ for (const { width, empty = false } of [{ width: 1440 }, { width: 390 }, { width
           return;
         }
         response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(
-          input.text === 'octo/e' ? [{ fullName: 'Octo/Example', description: 'Repository returned by GitHub' }] : []));
+          input.text === ''
+            ? [{ fullName: 'Acme/Available', description: 'Repository listed by GitHub' }]
+            : input.text === 'octo/e'
+            ? [{ fullName: 'Octo/Example', description: 'Repository returned by GitHub' }]
+            : input.text === 'octo/service-*'
+            ? [{ fullName: 'Octo/Service-API', description: 'Exact wildcard match' }]
+            : []));
       } else if (request.url?.endsWith('/execute')) {
         executions += 1;
         response.writeHead(200, { 'Content-Type': 'application/x-ndjson' })
@@ -92,23 +98,26 @@ for (const { width, empty = false } of [{ width: 1440 }, { width: 390 }, { width
       await expect(add).toBeVisible({ timeout: 30_000 });
       await add.click();
       const dialog = page.getByRole('dialog', { name: 'Approve Add repository' });
-      const input = dialog.getByRole('searchbox', { name: 'Repository', exact: true });
+      const input = dialog.getByRole('combobox', { name: 'Repository', exact: true });
       const confirm = dialog.getByRole('button', { name: 'Add repository', exact: true });
       await expect(input).toBeFocused();
       await expect(input).toHaveAttribute('spellcheck', 'false');
       await expect(input).toHaveAttribute('autocapitalize', 'none');
       await expect(input).toHaveAttribute('autocorrect', 'off');
       await expect(confirm).toBeDisabled();
+      await expect(dialog.getByRole('option', { name: /Acme\/Available Repository listed by GitHub/ })).toBeVisible();
+      expect(lookups).toEqual([{ text: '', limit: 20 }]);
       await input.fill('octo');
       await page.waitForTimeout(400);
-      expect(lookups).toHaveLength(0);
+      expect(lookups).toHaveLength(1);
       await input.fill('octo/');
       await page.waitForTimeout(400);
-      expect(lookups).toHaveLength(0);
+      expect(lookups).toHaveLength(1);
       await input.pressSequentially('e', { delay: 30 });
       await expect(confirm).toBeDisabled();
-      await dialog.getByRole('button', { name: /Octo\/Example Repository returned by GitHub/ }).click();
-      expect(lookups).toEqual([{ text: 'octo/e', limit: 20 }]);
+      await dialog.getByRole('option', { name: /Octo\/Example Repository returned by GitHub/ }).click();
+      expect(lookups).toEqual([{ text: '', limit: 20 }, { text: 'octo/e', limit: 20 }]);
+      await expect(input).toHaveValue('Octo/Example');
       await expect(dialog.locator('.cli-action-command')).toHaveText('gh cao repos add Octo/Example');
       await expect(confirm).toBeEnabled();
       await input.fill('octo/missing');
@@ -119,11 +128,13 @@ for (const { width, empty = false } of [{ width: 1440 }, { width: 390 }, { width
       await expect.poll(() => lookups.at(-1)?.text).toBe('octo/slow-switch');
       await input.fill('octo/service-*');
       await expect(confirm).toBeDisabled();
-      await dialog.getByRole('button', { name: /octo\/service-\* Use wildcard/ }).click();
+      await expect(dialog.getByRole('option', { name: /Octo\/Service-API Exact wildcard match/ })).toBeVisible();
+      await dialog.getByRole('option', { name: /octo\/service-\* Use wildcard/ }).click();
+      await expect(input).toHaveValue('octo/service-*');
       await expect(dialog.locator('.cli-action-command')).toHaveText("gh cao repos add 'octo/service-*'");
       expect(executions).toBe(0);
       await expect.poll(() => canceledLookups).toContain('octo/slow-switch');
-      expect(lookups).toHaveLength(3);
+      expect(lookups).toHaveLength(5);
       await page.screenshot({ path: testInfo.outputPath(`repository-pattern-${width}.png`), fullPage: true });
       await testInfo.attach(`repository-pattern-${width}`, { path: testInfo.outputPath(`repository-pattern-${width}.png`), contentType: 'image/png' });
       await expect(confirm).toBeInViewport();
@@ -136,7 +147,7 @@ for (const { width, empty = false } of [{ width: 1440 }, { width: 390 }, { width
       await addToggle.click();
       await add.click();
       await input.fill('octo/service-*');
-      await dialog.getByRole('button', { name: /octo\/service-\* Use wildcard/ }).click();
+      await dialog.getByRole('option', { name: /octo\/service-\* Use wildcard/ }).click();
       const queued = page.waitForResponse((response) =>
         new URL(response.url()).pathname === '/__cli_commands' && response.request().method() === 'POST');
       await confirm.click();

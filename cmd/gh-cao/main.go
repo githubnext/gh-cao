@@ -44,6 +44,10 @@ func run() int {
 }
 
 func reportError(err error, stderr io.Writer) int {
+	return reportErrorStyled(err, stderr, cli.TerminalColorEnabled(stderr))
+}
+
+func reportErrorStyled(err error, stderr io.Writer, styled bool) int {
 	if err == nil {
 		return 0
 	}
@@ -54,7 +58,7 @@ func reportError(err error, stderr io.Writer) int {
 	if errors.Is(err, context.Canceled) {
 		return 130
 	}
-	if _, writeErr := fmt.Fprintln(stderr, "error:", err); writeErr != nil {
+	if _, writeErr := fmt.Fprintln(stderr, cli.FormatTerminalError(err, styled)); writeErr != nil {
 		return 1
 	}
 	return 1

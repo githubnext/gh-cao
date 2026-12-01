@@ -115,6 +115,9 @@ func serveDashboard(cmd *cobra.Command, _ string, repositories []string, cache s
 			stopOwner()
 		}()
 	}
+	if err := preflightDashboardPostgres(ctx, &options); err != nil {
+		return err
+	}
 	server, site, cleanup, err := dashboardServerAssets(options)
 	if err != nil {
 		return err
@@ -139,12 +142,7 @@ func serveDashboard(cmd *cobra.Command, _ string, repositories []string, cache s
 	}
 	configuration.current.Store(initialConfiguration)
 	ctx = context.WithValue(ctx, dashboardConfigurationKey{}, configuration)
-	_, _ = fmt.Fprintf(cmd.ErrOrStderr(),
-		"Starting local CAO dashboard for %s...\n"+
-			"Collecting up to %s of recent activity; cached artifacts are reused.\n"+
-			"History fills in bounded background passes. The dashboard shows progress and quota pauses.\n"+
-			"PostgreSQL namespace: %s.\n",
-		strings.Join(repositories, ", "), options.window, namespace)
+	printDashboardStartup(cmd.ErrOrStderr(), repositories, namespace, options.window)
 	if err := ensureDashboardCacheIgnored(cache); err != nil {
 		return err
 	}
@@ -154,7 +152,8 @@ func serveDashboard(cmd *cobra.Command, _ string, repositories []string, cache s
 	if err := refreshDashboardConfigurationSnapshot(ctx, cache); err != nil {
 		return err
 	}
-	options.postgresURL, err = configureDashboardPostgres(ctx, server, cache, namespace, options.postgresURL, options.containerEngine)
+	options.postgresURL, err = configureDashboardPostgresPrepared(ctx, server, cache, namespace,
+		options.postgresURL, options.containerEngine, options.postgresEngine)
 	if err != nil {
 		return err
 	}
@@ -482,31 +481,6 @@ func dashboardSnapshotHasRuns(cache string) bool {
 func dashboardPostgresNamespace(repositories []string) string {
 	digest := sha256.Sum256([]byte(strings.Join(repositories, "\n")))
 	return fmt.Sprintf("dashboard-%x", digest[:12])
-}
-
-func printDashboardReady(output io.Writer, address string, repositories []string, cache string, options dashboardOptions) {
-	maintenance := "dashboard-confirmed commands execute through the local queue; no terminal prompt."
-	if runtime.GOOS == "windows" {
-		maintenance = "copy-only on Windows; copy confirmed commands from the dashboard into this terminal."
-	}
-	_, _ = fmt.Fprintf(output,
-		"\nCAO dashboard is ready. Open this URL in your browser:\n\n"+
-			"  Dashboard: %s\n\n"+
-			"  Repositories: %s\n"+
-			"  Canonical artifact cache: %s\n"+
-			"  Refresh: every %s\n"+
-			"  Session: %s; press Ctrl+C to stop. Cached data is kept.\n"+
-			"  Maintenance: %s\n"+
-			"  Ingestion: resumable history discovery; status and quota are shown in the data tooltip.\n"+
-			"  Coverage: partial recent activity; uncollected evidence is unavailable.\n\n",
-		address, strings.Join(repositories, ", "), cache,
-		options.refresh, options.duration, maintenance)
-	if options.sessionArchive {
-		_, _ = fmt.Fprintf(output,
-			"  Session archive: %s (DuckDB %s); query with POST /api/v1/session-archive/query\n"+
-				"    and the dashboard bearer token. Archived session content follows the approved policy.\n\n",
-			filepath.Join(cache, "session-archive"), options.duckDB)
-	}
 }
 
 func dashboardServerEnvironment() []string {
