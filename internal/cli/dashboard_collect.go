@@ -751,6 +751,9 @@ func projectDashboardEvidence(evidence []dashboardRepositoryEvidence, cutoff, no
 			if campaign.Icon != "" {
 				record["icon"] = campaign.Icon
 			}
+			if campaign.Mode != "" {
+				record["mode"] = campaign.Mode
+			}
 			batch["campaigns"] = append(batch["campaigns"], record)
 			for workflow := range campaign.Roles {
 				membership[workflow] = campaign

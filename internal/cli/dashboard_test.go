@@ -412,6 +412,7 @@ func TestDashboardDetectsCheckedInCampaigns(t *testing.T) {
 	write("care/cao.json", `{"campaign":"care","orchestrator":"care","workers":{"lint":"care-lint"},"standalone-workflows":["care-solo"]}`)
 	write("care/aw.yml", "name: Care\nicon: \":check-circle:\"\ndescription: Keeps things tidy.\n")
 	write("docs/readme.md", "not a campaign")
+	write(policyPath, `{"control-plane":{"campaigns":{"care":{"mode":"live"},"other":{"mode":"widened"}}}}`)
 	campaigns, err := detectDashboardCampaigns(root)
 	if err != nil {
 		t.Fatal(err)
@@ -433,7 +434,7 @@ func TestDashboardDetectsCheckedInCampaigns(t *testing.T) {
 	}
 	campaign := batch["campaigns"][0]
 	if campaign["id"] != "campaign:dashboard-sources:care" || campaign["slug"] != "care" || campaign["name"] != "Care" ||
-		campaign["icon"] != "check-circle" || campaign["description"] != "Keeps things tidy." || campaign["workerCount"] != 1 {
+		campaign["icon"] != "check-circle" || campaign["description"] != "Keeps things tidy." || campaign["workerCount"] != 1 || campaign["mode"] != "live" {
 		t.Fatalf("unexpected campaign record: %v", campaign)
 	}
 	got := map[string][2]any{}

@@ -82,11 +82,20 @@ func (a *App) enableOperatorActions(ctx context.Context) error {
 	return nil
 }
 
+// campaignActionIDs binds each declared campaign control action to its exact
+// native command family so one action cannot be repurposed for another.
+var campaignActionIDs = map[string]string{
+	"set-campaign-live":    "campaigns mode live",
+	"set-campaign-preview": "campaigns mode preview",
+	"enable-campaign":      "campaigns enable",
+	"disable-campaign":     "campaigns disable",
+}
+
 func (a *App) admitOperatorAction(ctx context.Context, request hostedcli.Request) (operational.CLICommandInvocation, error) {
 	switch request.ID {
-	case "upgrade-repository", "upgrade-target-repository", "update-campaign", "update-workflow-source", "update-workflows", "update-repository", "update-repository-sources", "enable-repository-workflows", "enable-workflow", "disable-repository-workflows", "disable-workflow", "add-repository", "setup-cao":
+	case "upgrade-repository", "upgrade-target-repository", "update-campaign", "update-workflow-source", "update-workflows", "update-repository", "update-repository-sources", "enable-repository-workflows", "enable-workflow", "disable-repository-workflows", "disable-workflow", "add-repository", "setup-cao", "set-campaign-live", "set-campaign-preview", "enable-campaign", "disable-campaign":
 	default:
-		return operational.CLICommandInvocation{}, cliFailure(http.StatusForbidden, "Only declared setup, repository maintenance, and enrollment actions are available.")
+		return operational.CLICommandInvocation{}, cliFailure(http.StatusForbidden, "Only declared setup, repository maintenance, enrollment, and campaign control actions are available.")
 	}
 	invocation, err := a.hostedCLI.catalog.Resolve(request, a.hostedCLI.context)
 	if err != nil {
@@ -111,6 +120,12 @@ func (a *App) admitOperatorAction(ctx context.Context, request hostedcli.Request
 			return invocation, cliFailure(http.StatusForbidden, "Only the declared enrollment action may stage repository policy.")
 		}
 		invocation.Repository = plan.Repository
+		return invocation, nil
+	}
+	if plan.Kind == hostedcli.KindCaoCampaignMode || plan.Kind == hostedcli.KindCaoCampaignWorkflows {
+		if campaignActionIDs[request.ID] != strings.Join(plan.Args[:len(plan.Args)-1], " ") {
+			return invocation, cliFailure(http.StatusForbidden, "Only the declared campaign control action may run this command.")
+		}
 		return invocation, nil
 	}
 	allowed, err := a.operatorAllows(ctx, a.hostedCLI.local, plan)
@@ -256,7 +271,9 @@ func (a *App) callOperatorAdapter(ctx context.Context, command operational.CLICo
 	if !strings.EqualFold(plan.Repository, command.Repository) || connection.OperatorActions == nil {
 		return &rejected, cliFailure(http.StatusForbidden, "Queued command does not match the approved repository; no command was started.")
 	}
-	if plan.Kind != hostedcli.KindCaoReposAdd {
+	// Campaign control has no target repository; admission already bound the
+	// declared action ID to this exact command family.
+	if plan.Kind != hostedcli.KindCaoReposAdd && plan.Kind != hostedcli.KindCaoCampaignMode && plan.Kind != hostedcli.KindCaoCampaignWorkflows {
 		allowed, err := a.operatorAllows(ctx, connection.OperatorActions, plan)
 		if err != nil {
 			return &rejected, err

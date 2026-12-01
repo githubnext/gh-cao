@@ -319,8 +319,14 @@ An interactive terminal is not required. Native execution
 is currently supported on Unix. On Windows these actions are copy-only: the
 dashboard shows each command for you to paste into the terminal.
 No maintenance command runs merely because the dashboard starts, and this mode
-does not mutate remote runs, dispatch workflows, change rollout policy or enable
-hosted execution.
+does not mutate remote runs, dispatch workflows or enable hosted execution.
+Campaign row controls run the native `gh cao campaigns mode live|preview CAMPAIGN`
+and `gh cao campaigns enable|disable CAMPAIGN` commands for exactly one declared
+campaign after dashboard confirmation. Mode changes edit only the local
+`.github/workflows/cao.json` and are never committed or pushed; review and commit
+them like any other policy change. Enable and disable act on the control
+repository's own campaign workflows through the operator's GitHub CLI identity
+and never reach target repositories.
 The native adapter uses the ordinary local server. Its
 endpoints require bearer authentication and same-origin mutation requests in
 addition to explicit dashboard confirmation.

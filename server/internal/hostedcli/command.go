@@ -18,6 +18,10 @@ const (
 	KindCaoSetup Kind = "cao-setup"
 	// KindCaoReposAdd stages local policy enrollment through the native CLI.
 	KindCaoReposAdd Kind = "cao-repos-add"
+	// KindCaoCampaignMode stages one campaign's local policy mode through the native CLI.
+	KindCaoCampaignMode Kind = "cao-campaign-mode"
+	// KindCaoCampaignWorkflows enables or disables one campaign's control-repository workflows.
+	KindCaoCampaignWorkflows Kind = "cao-campaign-workflows"
 )
 
 // ErrNotHosted reports a declared command that hosted execution refuses.

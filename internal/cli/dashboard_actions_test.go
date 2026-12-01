@@ -97,6 +97,30 @@ func TestDashboardEnrollmentExecutesWithoutTerminalApproval(t *testing.T) {
 	}
 }
 
+func TestDashboardCampaignControlArguments(t *testing.T) {
+	for _, args := range [][]string{
+		{"campaigns", "mode", "live", "security"},
+		{"campaigns", "mode", "preview", "repo-assist"},
+		{"campaigns", "enable", "security"},
+		{"campaigns", "disable", "security"},
+	} {
+		if !dashboardCampaignArgs(args) || dashboardActionArgs(args, nil) != nil {
+			t.Fatalf("campaign control rejected: %v", args)
+		}
+	}
+	for _, args := range [][]string{
+		{"campaigns", "mode", "review", "security"},
+		{"campaigns", "mode", "live", "security", "other"},
+		{"campaigns", "enable", "Security"},
+		{"campaigns", "enable", "../security"},
+		{"campaigns", "remove", "security"},
+	} {
+		if dashboardCampaignArgs(args) || dashboardActionArgs(args, nil) == nil {
+			t.Fatalf("invalid campaign control admitted: %v", args)
+		}
+	}
+}
+
 func TestDashboardSetupExecutesWithoutTerminalInput(t *testing.T) {
 	filename, cleanup, err := startDashboardActionAdapterWithExecutable(t.Context(), []string{"octo/control"}, t.TempDir(),
 		dashboardTestActionExecutable(t), nil)

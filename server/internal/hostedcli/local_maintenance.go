@@ -9,6 +9,7 @@ import (
 
 var maintenanceWorkflow = regexp.MustCompile(`^(?:\.github/workflows/)?[A-Za-z0-9][A-Za-z0-9_.-]*\.md$`)
 var enrollmentPattern = regexp.MustCompile(`^[A-Za-z0-9_.*-]+/[A-Za-z0-9_.*-]+$`)
+var campaignPattern = regexp.MustCompile(`^[a-z0-9]+(?:-[a-z0-9]+)*$`)
 
 func LocalRepositoryOperationsAllowed(repository string) bool {
 	return !strings.EqualFold(repository, "github/gh-aw")
@@ -26,6 +27,9 @@ func PlanLocalMaintenance(command string) (Plan, error) {
 	}
 	if hasPrefix(tokens, "gh", "cao", "repos", "add") {
 		return planRepositoryEnrollment(tokens[4:])
+	}
+	if hasPrefix(tokens, "gh", "cao", "campaigns") {
+		return planCampaign(tokens[3:])
 	}
 	if hasPrefix(tokens, "gh", "aw", "upgrade") {
 		return planUpgrade(tokens[3:])
@@ -91,4 +95,19 @@ func planRepositoryEnrollment(args []string) (Plan, error) {
 		plan.Repository = strings.ToLower(args[0])
 	}
 	return plan, nil
+}
+
+// planCampaign accepts exactly one campaign per command. Mode changes edit only
+// the control checkout's local policy; enable/disable act on the control
+// repository's own campaign workflows, never on targets.
+func planCampaign(args []string) (Plan, error) {
+	if len(args) == 3 && args[0] == "mode" && (args[1] == "live" || args[1] == "preview") &&
+		len(args[2]) <= 100 && campaignPattern.MatchString(args[2]) {
+		return Plan{Kind: KindCaoCampaignMode, Program: "gh-cao", Args: []string{"campaigns", "mode", args[1], args[2]}}, nil
+	}
+	if len(args) == 2 && (args[0] == "enable" || args[0] == "disable") &&
+		len(args[1]) <= 100 && campaignPattern.MatchString(args[1]) {
+		return Plan{Kind: KindCaoCampaignWorkflows, Program: "gh-cao", Args: []string{"campaigns", args[0], args[1]}}, nil
+	}
+	return Plan{}, errors.New("campaign commands require mode live|preview or enable|disable with one campaign")
 }

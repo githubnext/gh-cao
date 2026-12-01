@@ -64,6 +64,22 @@ func TestOperatorProductionMaintenanceCatalogAdmission(t *testing.T) {
 	if err != nil || invocation.Command != "gh cao setup --repository 'octo/service-*'" || invocation.Repository != "" {
 		t.Fatalf("wildcard setup failed admission: %+v %v", invocation, err)
 	}
+	for id, command := range map[string]string{
+		"set-campaign-live":    "gh cao campaigns mode live security",
+		"set-campaign-preview": "gh cao campaigns mode preview security",
+		"enable-campaign":      "gh cao campaigns enable security",
+		"disable-campaign":     "gh cao campaigns disable security",
+	} {
+		invocation, err = app.admitOperatorAction(t.Context(), hostedcli.Request{ID: id, Values: map[string]string{"campaign": "security"}})
+		if err != nil || invocation.Command != command || invocation.Repository != "" {
+			t.Fatalf("campaign control %s failed admission: %+v %v", id, invocation, err)
+		}
+		for _, name := range []string{"Security", "security other", "../security", "security --all", ""} {
+			if _, err := app.admitOperatorAction(t.Context(), hostedcli.Request{ID: id, Values: map[string]string{"campaign": name}}); err == nil {
+				t.Fatalf("invalid campaign %q admitted for %s", name, id)
+			}
+		}
+	}
 }
 
 func TestOperatorEnrollmentReachesNativeAdapterOutsideMaintenanceScope(t *testing.T) {
@@ -97,6 +113,15 @@ func TestOperatorEnrollmentReachesNativeAdapterOutsideMaintenanceScope(t *testin
 		},
 	}, func(string, []byte) {}); err == nil {
 		t.Fatal("enrollment with a forged queue repository executed")
+	}
+	code, err = app.callOperatorAdapter(t.Context(), operational.CLICommand{
+		ID: 3, CLICommandInvocation: operational.CLICommandInvocation{Command: "gh cao campaigns mode live security"},
+	}, func(string, []byte) {})
+	if err != nil || code == nil || *code != 0 {
+		t.Fatalf("campaign control did not execute: %v %v", code, err)
+	}
+	if args := <-calls; strings.Join(args, " ") != "campaigns mode live security" {
+		t.Fatalf("unexpected native argv: %v", args)
 	}
 }
 

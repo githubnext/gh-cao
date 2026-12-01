@@ -64,3 +64,32 @@ func TestLocalMaintenanceExactTargetsAndHostedSeparation(t *testing.T) {
 		}
 	}
 }
+
+func TestLocalCampaignControlAcceptsOneDeclaredCampaign(t *testing.T) {
+	for command, kind := range map[string]Kind{
+		"gh cao campaigns mode live security":    KindCaoCampaignMode,
+		"gh cao campaigns mode preview security": KindCaoCampaignMode,
+		"gh cao campaigns enable security":       KindCaoCampaignWorkflows,
+		"gh cao campaigns disable repo-assist":   KindCaoCampaignWorkflows,
+	} {
+		plan, err := PlanLocalMaintenance(command)
+		if err != nil || plan.Kind != kind || plan.Repository != "" || "gh cao "+strings.Join(plan.Args, " ") != command {
+			t.Fatalf("campaign control rejected or rewritten: %s: %+v %v", command, plan, err)
+		}
+		if _, err := PlanCommand(command, "octo/control"); err == nil {
+			t.Fatalf("local campaign control expanded hosted authority: %s", command)
+		}
+	}
+	for _, command := range []string{
+		"gh cao campaigns mode live security other",
+		"gh cao campaigns mode review security",
+		"gh cao campaigns mode live Security",
+		"gh cao campaigns enable",
+		"gh cao campaigns enable security --repo octo/x",
+		"gh cao campaigns remove security",
+	} {
+		if _, err := PlanLocalMaintenance(command); err == nil {
+			t.Fatalf("invalid campaign control admitted: %s", command)
+		}
+	}
+}
