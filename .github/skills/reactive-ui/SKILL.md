@@ -15,7 +15,7 @@ Build dashboard experiences declaratively first. Use JavaScript only for interac
 2. Express data shaping under `dashboard.queries`; keep joins, projections, aggregates, filters, ordering, and computed fields out of view-specific JavaScript.
 3. Prefer an existing Dashboard Language mark, encoding, layout, section, route, control, or named UI element. For lists of items that may grow large, prefer a full-view lazy card list (`lazy-list: true`, `layout: full-view`, a declared card template) over eager tables or custom list rendering.
 4. Extend a shared declarative renderer when the missing behavior applies to an existing mark.
-5. Add a named UI element only when the experience requires reusable interaction or presentation that the declarative vocabulary cannot represent. Record a concise `intent` and declare every source it consumes.
+5. Add a named UI element only when the experience requires reusable interaction or presentation that the declarative vocabulary cannot represent. Declare every source it consumes in the view's `data.sources` (an empty list for interaction-only elements) and record its purpose in the view's `subject`, `objective`, and `acceptance` annotations; `intent` is a page field, not a view or element key.
 6. Do not infer specialized behavior from page IDs, view IDs, source names, or source contents.
 
 ## Filters on full-view lazy lists
@@ -57,7 +57,7 @@ Example: the Repository maintenance (`#page-maintenance`) view filters `upgrade-
 
 ## Named UI elements
 
-- Register elements in `dashboard/site/src/components/ui-elements.js` and render only from the supplied `ElementRenderContext`.
+- Register elements in `dashboard/site/src/components/ui-elements.js` and render only from the supplied `ElementRenderContext`. The validator rejects an element name missing from `VIEW_ELEMENT_VALUES` in `dashboard/site/src/specification.js`, and `dashboard/site/test/unit/dashboard-view-catalog.test.js` requires a matching row in `docs/dashboard-view-catalog.md`. Add a new `view.config` key to `VIEW_ELEMENT_CONFIG_KEYS` in the same file.
 - Put element-specific DOM creation, updates, event handling, accessibility, loading, empty, partial, unavailable, and error states inside the UI element or reusable component it delegates to.
 - Keep specialized views declarative: they select sources and an element but do not directly query, create, replace, or mutate DOM nodes.
 - Reuse `dashboard/site/src/dom.js`, shared UI primitives, chart elements, badges, formatters, Octicons, and view chrome instead of duplicating markup or behavior.
@@ -90,7 +90,7 @@ Use `dashboard/site/src/reactive.js` for state-driven updates:
 
 ## Styles and Primer
 
-- Put dashboard component styles in the focused `dashboard/site/src/styles-*.js` modules composed by `styles-primer.js`; `styles.js` remains the shared minified stylesheet entry point. Preserve composition order and keep responsive and accessibility overrides last. Do not add inline styles or element-local style injection for ordinary views.
+- Put dashboard component styles in the focused `dashboard/site/src/styles-*.js` modules composed by `styles-primer.js`; `styles.js` remains the shared minified stylesheet entry point. `styles-primer.js` composes `primerStyles` plus the built-site `eagerPrimerStyles` and `deferredFeatureStyles` lists, so add a new module to the list that matches when it must paint. Every selector in a deferred module must name at least one class because `scripts/build.mjs` derives the deferred stylesheet's load trigger from those classes. Preserve composition order and keep responsive and accessibility overrides last. Do not add inline styles or element-local style injection for ordinary views; when a value is computed per render, pass it as a CSS custom property, as the chart and animated-number elements do.
 - Reuse existing classes and CSS custom properties before adding selectors or tokens.
 - Follow the established Primer visual language: system font stack, semantic canvas/foreground/border/accent/status tokens, Octicons, six-pixel control radii, restrained elevation, compact spacing, and visible focus rings.
 - Support light, dark, and explicit dashboard themes through existing semantic tokens. Do not hard-code a color where a token exists.
