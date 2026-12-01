@@ -29,6 +29,70 @@ type dashboardEngine struct {
 	run  func(context.Context, ...string) ([]byte, error)
 }
 
+type dashboardEngineState string
+
+const (
+	dashboardEngineMissing     dashboardEngineState = "missing"
+	dashboardEngineNotRunning  dashboardEngineState = "not-running"
+	dashboardEngineUnavailable dashboardEngineState = "unavailable"
+)
+
+type dashboardEngineFailure struct {
+	name  string
+	state dashboardEngineState
+	err   error
+}
+
+type dashboardEngineCommandError struct {
+	engine  string
+	command string
+	cause   error
+}
+
+func (failure *dashboardEngineCommandError) Error() string {
+	return fmt.Sprintf("%s %s failed: %v", failure.engine, failure.command, failure.cause)
+}
+
+func (failure *dashboardEngineCommandError) Unwrap() error {
+	return failure.cause
+}
+
+type dashboardEngineSelectionError struct {
+	selected string
+	goos     string
+	failures []dashboardEngineFailure
+}
+
+func (failure *dashboardEngineSelectionError) Error() string {
+	details := make([]string, 0, len(failure.failures))
+	for _, engine := range failure.failures {
+		details = append(details, engine.err.Error()+"\n"+
+			dashboardEngineHelp(failure.goos, engine.name, engine.state == dashboardEngineMissing))
+	}
+	if failure.selected != "" {
+		alternative := "podman"
+		if failure.selected == "podman" {
+			alternative = "docker"
+		}
+		return fmt.Sprintf("%s is not usable for managed PostgreSQL; select --container-engine %s or supply a pre-provisioned --postgres-url: %s\n%s",
+			failure.selected, alternative, strings.Join(details, "\n"), dashboardPostgresHelp(failure.goos))
+	}
+	return fmt.Sprintf("no usable local container engine for managed PostgreSQL: %s\n%s",
+		strings.Join(details, "\n"), dashboardPostgresHelp(failure.goos))
+}
+
+func (failure *dashboardEngineSelectionError) Unwrap() []error {
+	causes := make([]error, 0, len(failure.failures))
+	for _, engine := range failure.failures {
+		causes = append(causes, engine.err)
+	}
+	return causes
+}
+
+func (failure *dashboardEngineSelectionError) terminalMessage(styled bool) string {
+	return formatDashboardEngineSelectionError(failure, styled)
+}
+
 type dashboardPostgresState struct {
 	Version         int    `json:"version"`
 	Engine          string `json:"engine"`
@@ -72,7 +136,7 @@ func newDashboardEngine(name string) (dashboardEngine, error) {
 		command := exec.CommandContext(ctx, binary, args...)
 		command.Stdout, command.Stderr = &output, &diagnostic
 		if err := command.Run(); err != nil {
-			return nil, fmt.Errorf("%s %s failed: %w", name, args[0], err)
+			return nil, &dashboardEngineCommandError{engine: name, command: args[0], cause: err}
 		}
 		return output.Bytes(), nil
 	}}, nil
@@ -178,7 +242,7 @@ func selectDashboardEngine(ctx context.Context, name string) (dashboardEngine, e
 	if name != "" {
 		names = []string{name}
 	}
-	var failures []error
+	failures := make([]dashboardEngineFailure, 0, len(names))
 	for _, candidate := range names {
 		engine, err := newDashboardEngine(candidate)
 		if err == nil {
@@ -189,17 +253,26 @@ func selectDashboardEngine(ctx context.Context, name string) (dashboardEngine, e
 		if err == nil {
 			return engine, nil
 		}
-		failures = append(failures, fmt.Errorf("%w\n%s", err,
-			dashboardEngineHelp(runtime.GOOS, candidate, errors.Is(err, exec.ErrNotFound))))
+		failures = append(failures, dashboardEngineFailure{
+			name: candidate, state: classifyDashboardEngineFailure(err), err: err,
+		})
 	}
-	if name != "" {
-		alternative := "podman"
-		if name == "podman" {
-			alternative = "docker"
-		}
-		return dashboardEngine{}, fmt.Errorf("%s is not usable for managed PostgreSQL; select --container-engine %s or supply a pre-provisioned --postgres-url: %w\n%s", name, alternative, errors.Join(failures...), dashboardPostgresHelp(runtime.GOOS))
+	return dashboardEngine{}, &dashboardEngineSelectionError{
+		selected: name,
+		goos:     runtime.GOOS,
+		failures: failures,
 	}
-	return dashboardEngine{}, fmt.Errorf("no usable local container engine for managed PostgreSQL: %w\n%s", errors.Join(failures...), dashboardPostgresHelp(runtime.GOOS))
+}
+
+func classifyDashboardEngineFailure(err error) dashboardEngineState {
+	if errors.Is(err, exec.ErrNotFound) {
+		return dashboardEngineMissing
+	}
+	var command *dashboardEngineCommandError
+	if errors.As(err, &command) && command.command == "info" {
+		return dashboardEngineNotRunning
+	}
+	return dashboardEngineUnavailable
 }
 
 func dashboardEngineHelp(goos, engine string, missing bool) string {
@@ -607,15 +680,39 @@ func writeDashboardPrivateFile(filename string, content []byte) error {
 	return errors.Join(err, file.Close())
 }
 
+func preflightDashboardPostgres(ctx context.Context, options *dashboardOptions) error {
+	if strings.TrimSpace(options.postgresURL) != "" || options.postgresEngine != nil {
+		return nil
+	}
+	probe, cancel := context.WithTimeout(ctx, 30*time.Second)
+	defer cancel()
+	engine, err := selectDashboardEngine(probe, options.containerEngine)
+	if err != nil {
+		return err
+	}
+	options.postgresEngine = &engine
+	return nil
+}
+
 func configureDashboardPostgres(ctx context.Context, server, cache, namespace, supplied, engineName string) (string, error) {
+	return configureDashboardPostgresPrepared(ctx, server, cache, namespace, supplied, engineName, nil)
+}
+
+func configureDashboardPostgresPrepared(ctx context.Context, server, cache, namespace, supplied, engineName string, selected *dashboardEngine) (string, error) {
 	if strings.TrimSpace(supplied) != "" {
 		return supplied, nil
 	}
 	setup, cancel := context.WithTimeout(ctx, 5*time.Minute)
 	defer cancel()
-	engine, err := selectDashboardEngine(setup, engineName)
-	if err != nil {
-		return "", err
+	var engine dashboardEngine
+	if selected == nil {
+		var err error
+		engine, err = selectDashboardEngine(setup, engineName)
+		if err != nil {
+			return "", err
+		}
+	} else {
+		engine = *selected
 	}
 	directory := filepath.Join(cache, "postgres")
 	if err := os.MkdirAll(directory, 0o700); err != nil {

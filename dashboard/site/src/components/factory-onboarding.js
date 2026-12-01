@@ -5,11 +5,10 @@ import { renderDeclaredCliAction } from './cli-actions.js';
 import { createCopyControl, renderIconSpan } from './ui-primitives.js';
 
 const debugFactoryOnboarding = createDebug('factory-onboarding');
-const ONBOARDING_STEPS = new Set(['setup', 'repositories', 'artifacts']);
+const ONBOARDING_STEPS = new Set(['setup', 'repositories']);
 const ONBOARDING_SUMMARIES = {
-  setup: 'Set up CAO in this checkout before choosing what it should operate.',
-  repositories: 'Choose the repositories this control plane should include.',
-  artifacts: 'Add an Agentic Workflow or campaign.'
+  setup: 'Set up CAO monitoring in this checkout before choosing target repositories.',
+  repositories: 'Choose target repositories to monitor their existing Agentic Workflows. Adding automation is optional.'
 };
 
 /**
@@ -46,7 +45,7 @@ export function factoryOnboardingSummary(step) {
 
 /**
  * @param {{
- *   id: 'setup'|'repositories'|'artifacts',
+ *   id: 'setup'|'repositories',
  *   title: string,
  *   description: string,
  *   action: Node
@@ -89,28 +88,17 @@ export function renderFactoryOnboarding(source, scope) {
     setup: renderOnboardingStep({
       id: 'setup',
       title: 'Set up CAO',
-      description: 'Run gh cao setup in this checkout to create the control policy and configure access.',
+      description: 'Run gh cao setup in this checkout to create the monitoring policy and configure access. It does not add automation.',
       action: h('div', { className: 'factory-onboarding-action-row' }, setupAction)
     }),
     repositories: renderOnboardingStep({
       id: 'repositories',
-      title: 'Choose repositories',
-      description: 'Review or add the repositories this control plane should include.',
+      title: 'Choose repositories to monitor',
+      description: 'Select target repositories with existing Agentic Workflows. CAO collects their evidence without moving or changing those workflows.',
       action: h(
         'a',
         { className: 'factory-onboarding-action', href: '#page-repositories' },
         'Choose repositories',
-        renderIconSpan('factory-onboarding-action-icon', 'arrow-right', { ariaHidden: true })
-      )
-    }),
-    artifacts: renderOnboardingStep({
-      id: 'artifacts',
-      title: 'Add workflows or campaigns',
-      description: 'Browse the Marketplace and add an Agentic Workflow or campaign.',
-      action: h(
-        'a',
-        { className: 'factory-onboarding-action', href: '#page-marketplace' },
-        'Browse Marketplace',
         renderIconSpan('factory-onboarding-action-icon', 'arrow-right', { ariaHidden: true })
       )
     })
@@ -122,8 +110,7 @@ export function renderFactoryOnboarding(source, scope) {
       'ol',
       { className: 'factory-onboarding-steps' },
       steps.setup,
-      steps.repositories,
-      steps.artifacts
+      steps.repositories
     )
   );
   effect(() => {

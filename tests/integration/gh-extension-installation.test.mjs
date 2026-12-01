@@ -85,11 +85,11 @@ async function standaloneDashboard(t, directory, env, requests) {
     assert.ok(!exited && Date.now() < deadline, `standalone dashboard did not start:\n${output}\n${requests.join("\n")}`);
     await setTimeout(25);
   }
-  assert.match(output, /Starting local CAO dashboard for octo\/api/);
-  assert.match(output, /Open this URL in your browser/);
-  assert.match(output, /Refresh: every 5m0s/);
-  assert.match(output, /press Ctrl\+C to stop\. Cached data is kept/);
-  assert.ok(output.includes(`Canonical artifact cache: ${cache}`));
+  assert.match(output, /◆ CAO dashboard · octo\/api/);
+  assert.match(output, /✓ CAO dashboard is ready/);
+  assert.match(output, /Refresh: every 5 min/);
+  assert.match(output, /Session: 48 hours · Ctrl\+C to stop · cache kept/);
+  assert.ok(output.includes(`Cache: ${cache}`));
   assert.ok(existsSync(join(cache, "postgres", "state.json")));
   assert.equal((output.match(/Dashboard: http:\/\//g) ?? []).length, 1);
   const url = new URL(match[1]);
