@@ -142,6 +142,17 @@ Switching sibling tabs, including browser back and forward, cross-fades only the
 tab content. The shared navigation and tab bar stay outside the full-page
 transition used when opening a different dashboard view.
 
+The **Sync inventory** control on the Updates pages requests a server-side
+refresh of repository and campaign inventory through
+`POST /api/admin/collection/sync`. It sends no body, acquires no GitHub
+evidence inline, and changes no enrollment, rollout, or workflow state. A `202`
+response with `queued: true` confirms admission only; results appear as
+collection publishes them. Outstanding requests for the same repository scope
+coalesce until that task settles. A `503` response means live collection is
+unavailable or admission failed, and the static demo never offers the control.
+The periodic repository-list reconciliation defaults to one hour and cannot be
+configured above 24 hours through `CAO_COLLECT_REPOSITORY_REFRESH_INTERVAL`.
+
 These records do not constitute an inventory of vendored agents or project
 skills. Runtime skill calls are retained as Skill records, but a call
 observation does not prove
