@@ -8,10 +8,16 @@ next:
 ---
 
 After launching the dashboard, use it to set up local CAO, add repositories to
-monitor, and inspect workflow evidence. The setup and repository actions run
-only after you approve them. Use the confirmation dialog's info icon to see
-what will run. Onboarding does not configure credentials, publish workflows,
-or dispatch runs.
+monitor, and inspect workflow evidence. **Monitoring is read-only.** The
+dashboard runs on your machine and reads only repositories you select and
+already have access to. Setup and repository selection change only local files
+after you approve them. The confirmation dialog's info icon shows exactly what
+will run.
+
+You don't need to set up new credentials or run automation to start monitoring.
+Onboarding doesn't publish workflows, trigger runs, or write to GitHub. If you
+enable automation later, it runs in the control repository and keeps reads
+separate from writes. See [Where CAO runs and what it can access](setup-reference.md#where-cao-runs-and-what-it-can-access).
 
 ## Before you start
 

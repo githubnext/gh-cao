@@ -6,6 +6,21 @@ prev:
 next: false
 ---
 
+## Where CAO runs and what it can access
+
+- **On your machine:** The dashboard uses your existing GitHub CLI sign-in to
+  read workflow evidence from the repositories you choose. It stores that
+  evidence in a local database by default. Approved setup actions update your
+  local checkout or monitoring list; they don't change anything on GitHub.
+- **In the control repository:** If you publish and enable CAO automation,
+  GitHub Actions runs it in the control repository, where its workflows,
+  policy, and credentials are managed. This is separate from dashboard
+  monitoring.
+- **In monitored repositories:** Adding a repository to monitoring doesn't
+  install anything or start a workflow there. A centrally run workflow may
+  read an approved target, but only a declared, authorized output can write to
+  it. Workflows already in that repository continue to run as before.
+
 ## Optional - add a workflow
 
 Monitoring is enough to start. To add automation, open **Marketplace** and
@@ -25,20 +40,24 @@ yet. Continue with the [Daily Repo Status quickstart](setup/quickstart.md) and
 | Overview | Local collection | Read-only, limited to approved repositories and your `gh` sign-in. |
 | Marketplace, **Add** | `gh cao add <source>@<full-sha>` | Installs and registers the pinned workflow or campaign locally. Does not publish, enable, or run it. |
 
-Every action is local and reviewable. Commit and push the policy yourself when
-you are ready to share it.
+These dashboard actions are local and reviewable. Commit and push the policy
+yourself when you are ready to share it.
 
 ### Read and write are separate
 
-- **Read** for local monitoring comes from your signed-in `gh` identity and is
-  limited to repositories that identity can read. A hosted workflow's read
-  credential is configured separately after targets and workflow permissions
-  are known. Public-only workflows may use the built-in `GITHUB_TOKEN`; private
-  or internal targets may require an App or a fine-grained token pair.
-- **Write** covers only the safe outputs a workflow declares, such as an issue,
-  comment, or pull request. It uses a separate write App, or a separate write
-  token. The write App covers only the control repository unless you add exact
-  repositories with `--write-repository`.
+- **Reads:** Local monitoring uses your signed-in `gh` identity. In GitHub
+  Actions, agents also get read-only GitHub tools, scoped to approved
+  repositories and the workflow's declared permissions. Public-only profiles
+  can use the built-in `GITHUB_TOKEN`; private or internal remote targets may
+  need separately configured credentials.
+- **Writes:** Agents cannot write directly through their GitHub tools. A
+  separate GitHub Actions step checks and delivers only the workflow's declared
+  *safe outputs*, such as an issue, comment, or pull request. Review mode is the
+  default and routes those outputs to the configured review repository. Live
+  outputs to targets require explicit policy and write access. When you
+  configure cross-repository credentials, use separate read and write Apps or
+  tokens. The write App covers only the control repository unless you add exact
+  destinations with `--write-repository`.
 - **Credential preference:** enterprise-owned Apps first, then
   organization-owned Apps, then fine-grained token pairs. Setup never falls
   back silently. Repository access does not imply rights to create or install
@@ -70,7 +89,7 @@ access to fill the gap.
 
 ## Open a local dashboard (no deployment)
 
-This section is reference for [Step 1](#step-1---open-the-dashboard). Without
+This section is reference for [Step 1](setup-quickstarts.md#step-1---open-the-dashboard). Without
 `--repo`, the dashboard collects only repositories you approve in the UI.
 To monitor fixed repositories without UI onboarding, pass
 `--repo OWNER/REPOSITORY` instead, as shown below.
