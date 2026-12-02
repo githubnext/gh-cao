@@ -1879,7 +1879,7 @@ settings:
 | Variable | Purpose |
 | --- | --- |
 | `CAO_ALLOWED_HOSTS` | Required comma-separated trusted public host names. |
-| `CAO_TRUSTED_PROXY_CIDRS` | Required when a non-loopback `serve-hosted` listener relies on a TLS proxy. Only private CIDRs are accepted, and forwarded headers are rejected unless the direct peer is in one of them. |
+| `CAO_TRUSTED_PROXY_CIDRS` | Required when a non-loopback `serve-hosted` listener relies on a TLS proxy. Only private, loopback, or Azure Container Apps reserved CIDRs are accepted, and forwarded headers are rejected unless the direct peer is in one of them. |
 | `CAO_GITHUB_CLIENT_ID`, `CAO_GITHUB_CLIENT_SECRET`, `CAO_GITHUB_REDIRECT_URL` | GitHub OAuth application. |
 | `CAO_SESSION_SECRET` | Current session encryption/signing secret of at least 32 characters. |
 | `CAO_SESSION_SECRET_PREVIOUS` | Optional previous session secret retained only during controlled rotation. |
@@ -1891,7 +1891,7 @@ settings:
 | `CAO_EXTERNAL_INGESTION` | Explicit `true` for [separate jobs](../docs/deployment-topology.md#azure-container-apps); excludes source/collector. Default `false`. |
 
 Hosted HTTPS is mandatory. Direct TLS validates `Host`; forwarded headers
-require loopback or explicitly trusted private proxy CIDRs. Use the platform
+require loopback or explicitly trusted proxy CIDRs. Use the platform
 secret manager, never policy or command-line secrets.
 
 ### Administrator step-up

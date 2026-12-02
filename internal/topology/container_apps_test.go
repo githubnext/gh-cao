@@ -51,6 +51,11 @@ func TestContainerAppsValidation(t *testing.T) {
 		{"missing-location", func(r *Requirements) { delete(r.Azure.Parameters, "location") }, "dependency missing: location"},
 		{"missing-proxy-policy", func(r *Requirements) { delete(r.Azure.Parameters, "trustedProxyCidrs") }, "reviewed trustedProxyCidrs"},
 		{"public-proxy", func(r *Requirements) { r.Azure.Parameters["trustedProxyCidrs"] = []string{"0.0.0.0/0"} }, "private IPv4 or loopback"},
+		{"documentation-proxy", func(r *Requirements) { r.Azure.Parameters["trustedProxyCidrs"] = []string{"203.0.113.0/24"} }, "private IPv4 or loopback"},
+		{"cgnat-proxy", func(r *Requirements) { r.Azure.Parameters["trustedProxyCidrs"] = []string{"100.64.0.0/10"} }, "private IPv4 or loopback"},
+		{"overbroad-platform-proxy", func(r *Requirements) { r.Azure.Parameters["trustedProxyCidrs"] = []string{"100.0.0.0/8"} }, "private IPv4 or loopback"},
+		{"overbroad-reserved-proxy", func(r *Requirements) { r.Azure.Parameters["trustedProxyCidrs"] = []string{"100.100.0.0/16"} }, "private IPv4 or loopback"},
+		{"unreserved-platform-proxy", func(r *Requirements) { r.Azure.Parameters["trustedProxyCidrs"] = []string{"100.100.224.0/19"} }, "private IPv4 or loopback"},
 		{"overbroad-proxy", func(r *Requirements) { r.Azure.Parameters["trustedProxyCidrs"] = []string{"10.0.0.0/7"} }, "private IPv4 or loopback"},
 		{"malformed-proxy", func(r *Requirements) { r.Azure.Parameters["trustedProxyCidrs"] = []string{"not-a-cidr"} }, "private IPv4 or loopback"},
 		{"no-oauth-allowlist", func(r *Requirements) { r.Azure.Parameters["githubAllowedOrganizations"] = []string{} }, "at least one allowed"},
@@ -79,6 +84,18 @@ func TestContainerAppsValidation(t *testing.T) {
 			test.change(&input)
 			if _, err := Solve(context.Background(), input); err == nil || !strings.Contains(err.Error(), test.want) {
 				t.Fatalf("wanted %q, got %v", test.want, err)
+			}
+		})
+	}
+}
+
+func TestContainerAppsPlatformProxyCIDRs(t *testing.T) {
+	for _, cidr := range []string{"100.100.0.0/17", "100.100.128.0/19", "100.100.160.0/19", "100.100.192.0/19", "100.100.0.40/32"} {
+		t.Run(cidr, func(t *testing.T) {
+			input := containerAppsRequirements(t)
+			input.Azure.Parameters["trustedProxyCidrs"] = []string{cidr}
+			if _, err := Solve(context.Background(), input); err != nil {
+				t.Fatalf("rejected supported trusted proxy CIDR %q: %v", cidr, err)
 			}
 		})
 	}

@@ -314,7 +314,7 @@ func parseTrustedProxyPrefixes(value string) ([]netip.Prefix, error) {
 	for _, item := range splitCSV(value) {
 		prefix, err := netip.ParsePrefix(item)
 		if err != nil || !privateProxyPrefix(prefix) {
-			return nil, errors.New("CAO_TRUSTED_PROXY_CIDRS must contain only private network CIDR prefixes")
+			return nil, errors.New("CAO_TRUSTED_PROXY_CIDRS must contain only private, loopback, or Azure Container Apps reserved CIDR prefixes")
 		}
 		prefixes = append(prefixes, prefix.Masked())
 	}
@@ -327,6 +327,10 @@ func privateProxyPrefix(prefix netip.Prefix) bool {
 		netip.MustParsePrefix("172.16.0.0/12"),
 		netip.MustParsePrefix("192.168.0.0/16"),
 		netip.MustParsePrefix("127.0.0.0/8"),
+		netip.MustParsePrefix("100.100.0.0/17"),
+		netip.MustParsePrefix("100.100.128.0/19"),
+		netip.MustParsePrefix("100.100.160.0/19"),
+		netip.MustParsePrefix("100.100.192.0/19"),
 		netip.MustParsePrefix("fc00::/7"),
 		netip.MustParsePrefix("::1/128"),
 	} {

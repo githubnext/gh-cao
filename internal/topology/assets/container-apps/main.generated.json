@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.49.2.45890",
-      "templateHash": "2246340296626484006"
+      "templateHash": "4438590814747222826"
     }
   },
   "parameters": {
@@ -46,7 +46,7 @@
       "type": "array",
       "minLength": 1,
       "metadata": {
-        "description": "Independently verified private IPv4/loopback ingress peer CIDRs; not client CIDRs."
+        "description": "Independently verified ingress peer CIDRs (private IPv4, loopback, or Azure Container Apps reserved ranges); not client CIDRs."
       }
     },
     "githubClientId": {

@@ -91,10 +91,16 @@ contain the operator's reviewed `cao.json` with `target.module: container`,
 
 The fixed VNet is `10.45.0.0/16`, with separate Container Apps and PostgreSQL
 delegated subnets and private database DNS. `trustedProxyCidrs` must identify
-independently verified private IPv4/loopback ingress peers, not clients; sample
-CIDRs are not live peer evidence. Managed ingress requires HTTPS, forwarding
-privately to HTTP port 8080. No trust bypass or alternate public container port
-is provided. Verify platform proxy behavior and revision-stream reconnection.
+independently verified ingress peers, not clients. Azure reserves
+`100.100.0.0/17`, `100.100.128.0/19`, `100.100.160.0/19` and
+`100.100.192.0/19` for workload-profile environments; ingress peers have been
+observed in `100.100.0.0/17`, as illustrated by the sample. See
+[Azure subnet restrictions](https://learn.microsoft.com/azure/container-apps/custom-virtual-networks#restrictions-for-subnet-address-ranges).
+Sample CIDRs are not live peer evidence: trust only verified ranges needed and
+ensure untrusted sources cannot reach the listener from those ranges. Verify
+peer behavior and spoofed-header rejection. Managed ingress requires HTTPS,
+forwarding privately to HTTP port 8080. No trust bypass or alternate public
+container port is provided. Verify revision-stream reconnection.
 
 The default `runtimeEnabled: false` stages infrastructure and manual job
 definitions without creating the web app. Separately bootstrap ACR and build

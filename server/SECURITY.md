@@ -485,7 +485,8 @@ Hosted mode has no developer override for public transport protections:
 - direct TLS uses the actual TLS transport without requiring forwarded headers,
   unless `CAO_TRUSTED_PROXY_CIDRS` explicitly configures a trusted proxy; and
 - a non-loopback bind requires an operator-supplied TLS certificate and key,
-  or explicit private `CAO_TRUSTED_PROXY_CIDRS`. Forwarded headers are accepted
+  or explicit `CAO_TRUSTED_PROXY_CIDRS` (private, loopback, or Azure Container
+  Apps reserved ranges). Forwarded headers are accepted
   only from a direct peer in those CIDRs and must identify an allow-listed host
   over HTTPS.
 

@@ -14,7 +14,7 @@ azure:
     ingestionImage: examplecaoacr.azurecr.io/cao-ingest@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
     runtimeEnabled: false
     # Illustrative only: verify actual ingress peers, not client addresses.
-    trustedProxyCidrs: [10.45.0.0/23]
+    trustedProxyCidrs: [100.100.0.0/17]
     githubClientId: example-client-id
     githubAllowedOrganizations: [example-org]
     githubAdminUsers: [example-admin]
