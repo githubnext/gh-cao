@@ -206,19 +206,97 @@ test("Setup navigation separates onboarding from gallery examples and authentica
     .toHaveAttribute("href", "/gh-cao/authentication/");
 });
 
-test("getting started leads from monitoring to a separate optional campaign guide", async ({ page }, testInfo) => {
-  expect((await page.goto("setup-quickstarts/"))?.ok()).toBe(true);
-  await expect(page.locator("main h2")).toHaveText([
-    "Prerequisites",
-    "Step 1 - Install CAO",
-    "Step 2 - Connect one repository",
-    "Step 3 - Publish and open your dashboard",
-    "Optional: add automation later",
-    "Continue learning",
-  ]);
+test("getting started uses Starlight pagination without loading later steps", async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  try {
+    expect((await page.goto("setup-quickstarts/"))?.ok()).toBe(true);
+    const content = page.locator(".sl-markdown-content");
+    await expect(content.getByRole("heading", { name: "Before you start" })).toBeVisible();
+    await expect(content).not.toContainText("gh extension install");
+    const next = page.locator("main a[rel=next]");
+    const previous = page.locator("main a[rel=prev]");
+    await expect(previous).toHaveCount(0);
+    for (const [slug, heading, bodyText] of [
+      ["onboarding-open-dashboard", "Step 1 - Open the dashboard", "A first launch has no monitored repositories"],
+      ["onboarding-set-up-local-cao", "Step 2 - Set up local CAO", "The confirmation dialog describes the effect."],
+      ["onboarding-add-repositories", "Step 3 - Add repositories to monitor", "The picker suggests your current checkout first"],
+      ["onboarding-overview", "Step 4 - Watch the Overview", "Collection starts after you approve."],
+      ["onboarding-explore", "Explore what CAO found", "Explore a monitored repository"],
+      ["onboarding-first-automation", "Try your first automation (optional)", "Pick and add from Marketplace"],
+      ["setup-reference", "Optional CAO setup and reference", "What each dashboard action does"],
+    ]) {
+      await expect(content).not.toContainText(bodyText);
+      await expect(next).toHaveAttribute("href", `/gh-cao/${slug}/`);
+      await next.click();
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
+      await expect(content).toContainText(bodyText);
+    }
+    await expect(next).toHaveCount(0);
+    await previous.click();
+    await expect(page).toHaveURL(/\/onboarding-first-automation\/$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/setup-reference\/$/);
+  } finally {
+    await page.close();
+  }
+});
+
+test("onboarding screenshots sit beside instructions when there is room", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  expect((await page.goto("onboarding-add-repositories/"))?.ok()).toBe(true);
+  const example = page.locator(".onboarding-example");
+  const instruction = example.locator(":scope > :first-child");
+  const dark = example.locator('img[src*="-dialog-dark."]');
+  const light = example.locator('img[src*="-dialog-light."]');
+  await expect(instruction).toContainText("The picker suggests your current checkout first");
+  await expect(instruction).toContainText("Repositories are added to local CAO policy");
+  await expect(page.locator(".sl-markdown-content img:visible")).toHaveCount(1);
+  await expect(dark).toBeVisible();
+  await expect(light).toBeHidden();
+  await dark.scrollIntoViewIfNeeded();
+  await dark.evaluate(image => image.decode());
+  const desktopText = await instruction.boundingBox();
+  const desktopImage = await dark.boundingBox();
+  expect(desktopImage.x).toBeGreaterThan(desktopText.x + desktopText.width);
+  expect(desktopImage.y).toBeCloseTo(desktopText.y, 0);
+  expect(desktopImage.width).toBeLessThan(250);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.reload();
+  await expect(light).toBeVisible();
+  await expect(dark).toBeHidden();
+  await light.scrollIntoViewIfNeeded();
+  await light.evaluate(image => image.decode());
+  const mobileText = await instruction.boundingBox();
+  const mobileImage = await light.boundingBox();
+  expect(mobileImage.y).toBeGreaterThan(mobileText.y + mobileText.height);
+  expect(mobileImage.width).toBeLessThan(250);
+});
+
+test("first automation links to standalone and campaign review walkthroughs", async ({ page }) => {
+  expect((await page.goto("onboarding-first-automation/"))?.ok()).toBe(true);
   const content = page.locator(".sl-markdown-content");
+  await expect(content).toContainText("commit, push, enable, or run the item.");
+  for (const [label, path, anchor] of [
+    ["Daily Repo Status quickstart", "setup/quickstart/", "step-2---request-one-bounded-review"],
+    ["Repo Assist walkthrough", "repo-assist-quickstart/", "1-install-the-campaign"],
+  ]) {
+    const href = await content.getByRole("link", { name: label }).getAttribute("href");
+    expect(new URL(href, page.url()).pathname).toBe(`/gh-cao/${path}`);
+    const response = await page.request.get(href);
+    expect(response.ok(), href).toBe(true);
+    expect(await response.text()).toContain(`id="${anchor}"`);
+  }
+});
+
+test("getting started leads from monitoring to a separate optional campaign guide", async ({ page }, testInfo) => {
+  expect((await page.goto("setup-reference/"))?.ok()).toBe(true);
+  const content = page.locator(".sl-markdown-content");
+  await expect(content.getByRole("heading", { name: "Optional - add a workflow", exact: true })).toBeVisible();
+  await expect(content.getByRole("heading", { name: "Set up shared monitoring (optional)", exact: true })).toBeVisible();
   await expect(content).toContainText("Monitoring only: no campaign installation or new agentic work.");
-  await expect(content).toContainText("An empty dashboard is expected.");
   await expect(content).not.toContainText("gh aw run");
   await expect(content).toContainText("gh cao GitHub CLI extension");
   await expect(content).toContainText("baseline monitoring runtime and policy");
@@ -247,9 +325,9 @@ test("getting started leads from monitoring to a separate optional campaign guid
     await page.screenshot({ path: screenshot, fullPage: true });
     await testInfo.attach(`Getting started (${name})`, { path: screenshot, contentType: "image/png" });
   }
-  await content.getByRole("link", { name: "Daily Repo Status quickstart", exact: true }).click();
-  await expect(page).toHaveURL(/\/setup\/quickstart\/$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Daily Repo Status quickstart");
+  await content.getByRole("link", { name: "Try your first automation", exact: true }).click();
+  await expect(page).toHaveURL(/\/onboarding-first-automation\/$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Try your first automation (optional)");
 });
 
 test("CAO introduction combines purpose and operating flow and leads to architecture", async ({ page }, testInfo) => {
@@ -995,7 +1073,7 @@ for (const { name, viewport } of [
         const actions = await page.locator(".actions").boundingBox();
         expect(actions.y + actions.height).toBeLessThan(viewport.height);
       } else if (name === "mobile") {
-        expect((await page.locator(".phone-preview").boundingBox())?.width).toBeLessThanOrEqual(240);
+        expect((await page.locator(".hierarchy-hero .phone-preview").boundingBox())?.width).toBeLessThanOrEqual(240);
       }
       expect(await page.locator("html").evaluate((element) => element.scrollWidth))
         .toBeLessThanOrEqual(viewport.width);
@@ -1005,18 +1083,13 @@ for (const { name, viewport } of [
         await expect.poll(() => page.locator(".maintenance-image, .phone-image").evaluateAll(
           (images) => images.every((image) => image.complete && image.naturalWidth > 0),
         )).toBe(true);
-        const rolloutStory = page.locator(".terminal-story");
-        await rolloutStory.scrollIntoViewIfNeeded();
-        await expect(rolloutStory).toContainText("The example adds the Dependabot campaign");
-        await expect(rolloutStory).toContainText("a central orchestrator with one-target workers");
-        await expect(rolloutStory.locator(".terminal")).toContainText("Install githubnext/gh-cao/dependabot");
-        await expect(rolloutStory.locator(".terminal code").last()).toHaveText("Add the Dependabot campaign to CAO");
-        await expect(rolloutStory.locator('[data-terminal-request="integration"]')).toContainText("Keep policy disabled, review-only");
-        await expect(rolloutStory).toHaveCSS("opacity", "1");
-        const rolloutScreenshot = testInfo.outputPath(`rollout-story-${name}-${colorScheme}.png`);
-        await rolloutStory.screenshot({ path: rolloutScreenshot });
-        await testInfo.attach(`Rollout story (${name}, ${colorScheme})`, {
-          path: rolloutScreenshot, contentType: "image/png",
+        const onboarding = page.locator(".onboarding-story");
+        await onboarding.scrollIntoViewIfNeeded();
+        await expect(onboarding).toHaveCSS("opacity", "1");
+        const onboardingScreenshot = testInfo.outputPath(`onboarding-story-${name}-${colorScheme}.png`);
+        await onboarding.screenshot({ path: onboardingScreenshot });
+        await testInfo.attach(`Getting started (${name}, ${colorScheme})`, {
+          path: onboardingScreenshot, contentType: "image/png",
         });
         await page.evaluate(() => window.scrollTo(0, 0));
         const screenshot = testInfo.outputPath(`homepage-${name}-${colorScheme}.png`);
@@ -1040,13 +1113,10 @@ for (const { name, viewport } of [
       await expect(page.getByRole("heading", { name: "Shared workflows. Clear ownership.", exact: true })).toBeAttached();
       await expect(page.getByRole("heading", { name: "Easy upkeep", exact: true })).toBeAttached();
       await expect(page.locator(".runs-story, .value-story")).toHaveCount(0);
-      await expect(page.getByRole("heading", { name: "Roll out with confidence.", exact: true })).toBeAttached();
-      await expect(page.locator(".terminal-story .section-eyebrow")).toHaveText("Setup, authentication, and rollout");
-      await expect(page.locator(".terminal-story .product-story-copy > p:not(.section-eyebrow)")).toHaveText(
-        "Start with monitoring. Describe the outcome, target scope, and execution requirements; derive the simplest structure. The example adds the Dependabot campaign, pairing a central orchestrator with one-target workers. Keep repository scope, read/write credentials and review/live policy explicit. From outcome to execution.",
-      );
-      await expect(page.locator(".terminal-story").getByRole("link", { name: "From outcome to execution." }))
-        .toHaveAttribute("href", "/gh-cao/operation-patterns/");
+      const getStarted = page.locator(".actions").getByRole("link", { name: "Get started", exact: true });
+      await expect(getStarted).toHaveClass(/(?:^|\s)primary(?:\s|$)/);
+      await expect(getStarted).toHaveAttribute("href", "/gh-cao/setup-quickstarts/");
+      await expect(page.getByRole("heading", { name: "Start in the dashboard.", exact: true })).toBeAttached();
       await expect(page.locator('.product-story a[href^="https://github.github.com/gh-aw/practices/"]'))
         .toHaveCount(0);
       await expect(page.locator(".dispatch-story")).not.toContainText(/campaign/i);
@@ -1061,30 +1131,22 @@ for (const { name, viewport } of [
       expect((await page.goto("./"))?.ok()).toBe(true);
 
       const pageCanvas = page.locator(".content-panel").first();
-      const phone = page.locator(".phone-preview");
+      const phone = page.locator(".hierarchy-hero .phone-preview");
       await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
       await expect(phone).toBeVisible();
-      await expect(page.locator(".terminal")).toBeAttached();
-      await expect(page.locator(".terminal code")).toHaveText([
-        "gh extension install githubnext/gh-cao",
-        "gh cao setup",
-        "Add the Dependabot campaign to CAO",
+      const onboarding = page.locator(".onboarding-story");
+      await expect(onboarding.locator("code")).toHaveText("gh cao dashboard");
+      await expect(onboarding.locator("li")).toHaveText([
+        "Select Set up local CAO and approve.",
+        "Select Add repositories, choose what to monitor, and approve.",
+        "Watch Overview as workflow evidence arrives.",
       ]);
-      await expect(page.locator(".terminal a")).toHaveCount(0);
-      await expect(page.locator('[data-terminal-output="install"]')).toHaveText("Installed extension githubnext/gh-cao");
-      await expect(page.locator('[data-terminal-output="setup"]')).toHaveText(
-        "Monitoring configured locally. No commit or push was performed.\nNext: gh cao doctor, then review, commit and push the installed files.\nOptional automation: https://githubnext.github.io/gh-cao/operation-patterns/",
-      );
-      await expect(page.locator(".terminal-label")).toHaveText([
-        "In an existing control repository checkout",
-        "Setup can separately offer reviewed publication; declining leaves files local.",
-        "Example agent request — not a CLI command",
-      ]);
-      await expect(page.locator('[data-terminal-request="integration"]')).toHaveText(
-        "Install githubnext/gh-cao/dependabot.\nUse its central orchestrator and one-target workers.\nKeep policy disabled, review-only, and scoped to one repo.\nReview the campaign files and policy. Do not enable or run.",
-      );
-      await expect(page.locator('[data-terminal-output="rollout"]')).toHaveCount(0);
-      await expect(page.locator(".phone-image")).toHaveCount(1);
+      await expect(onboarding.getByRole("link", { name: "Follow the Getting started guide" }))
+        .toHaveAttribute("href", "/gh-cao/setup-quickstarts/");
+      const onboardingImage = onboarding.getByRole("img", { name: /CAO repository picker/ });
+      await onboardingImage.scrollIntoViewIfNeeded();
+      await expect.poll(() => onboardingImage.evaluate(image => image.currentSrc))
+        .toContain(`onboarding-add-repositories-dialog-${colorScheme}.`);
       await expect(page.locator(".product-shot-mobile")).toHaveCount(0);
       const maintenance = page.locator(".maintenance-story");
       await expect(maintenance.locator(".section-eyebrow")).toHaveText("One control plane");

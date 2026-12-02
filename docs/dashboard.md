@@ -27,7 +27,8 @@ With an installed release and locally authenticated GitHub CLI, run:
 gh cao dashboard --repo OWNER/REPOSITORY
 ```
 
-Or run `gh cao dashboard` in an existing repository checkout. Open the full
+Or run `gh cao dashboard` in an existing checkout to
+[choose repositories in the UI](setup-quickstarts.md). Open the full
 **Dashboard:** URL printed in the terminal. The bundled Go server serves on
 loopback and queries a private PostgreSQL namespace on your machine.
 No CAO cloud deployment, Azure setup, hosted dashboard, Redis, or separate
@@ -44,7 +45,7 @@ window defaults to seven days, with resumable historical discovery; the server
 lifetime remains capped at 48 hours per invocation. The data-status tooltip shows ingestion
 progress and quota pauses. Acquisition preserves API headroom and does not
 promise complete upstream or artifact coverage. Press **Ctrl-C** to stop while retaining
-the cache. See the [local quickstart](setup-quickstarts.md#open-a-local-dashboard-no-deployment)
+the cache. See the [local quickstart](setup-reference.md#open-a-local-dashboard-no-deployment)
 for installation, optional cache reuse, and evidence limits.
 
 ### Cross-platform serving tests

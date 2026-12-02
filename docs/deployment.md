@@ -26,7 +26,7 @@ is required. GitHub remains the online, authenticated evidence source.
 
 Open the printed **Dashboard:** URL and stop with **Ctrl-C**; the cache remains.
 Collection is bounded, not a complete historical backfill. Start with the
-[local quickstart](setup-quickstarts.md#open-a-local-dashboard-no-deployment);
+[local quickstart](setup-reference.md#open-a-local-dashboard-no-deployment);
 the hosted choices below are optional, not prerequisites.
 
 ## Comparing the options
@@ -40,7 +40,7 @@ PostgreSQL also provides separate operational state by default.
 | Option | Dashboard host | Where queries run | Who can sign in | Infrastructure you operate |
 | --- | --- | --- | --- | --- |
 | [Synthetic enterprise demo](deployment-actions.md#building-the-synthetic-pages-demo) | GitHub Pages | Web Worker over isolated browser IndexedDB | No operational sign-in or live services | Documentation/demo workflow only; no operational artifacts |
-| [On-demand local dashboard](setup-quickstarts.md#open-a-local-dashboard-no-deployment) | Bundled loopback Go server | Go over a private PostgreSQL cache | Local capability URL; collection uses authenticated `gh` | Docker/Podman, or an explicitly configured provisioned database |
+| [On-demand local dashboard](setup-reference.md#open-a-local-dashboard-no-deployment) | Bundled loopback Go server | Go over a private PostgreSQL cache | Local capability URL; collection uses authenticated `gh` | Docker/Podman, or an explicitly configured provisioned database |
 | [Local development](dashboard-data-ingestion.md#use-local-postgresql) | Loopback Go server | Go over canonical PostgreSQL | Private local capability URL | Explicitly acquired operational snapshot |
 | [Azure Container Apps](deployment-azure.md) | Container Apps Consumption, one hosted Go replica | On the server, over PostgreSQL | Explicitly allowed GitHub users, organizations or teams | Container Apps environment, PostgreSQL, Key Vault, ACR, jobs and Log Analytics; offline review bundle and separate operator-run deployment |
 

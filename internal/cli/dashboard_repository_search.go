@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"path"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -48,6 +49,15 @@ func dashboardRepositorySearchScoped(w http.ResponseWriter, r *http.Request, def
 	var output string
 	var err error
 	if input.Text == "" {
+		var suggestion string
+		if input.ID == "add-repository" {
+			if configuration, _ := scopeContext.Value(dashboardConfigurationKey{}).(*dashboardConfiguration); configuration != nil {
+				suggestion = configuration.suggestedRepository
+				if suggestion != "" {
+					defaultOwner, _, _ = strings.Cut(suggestion, "/")
+				}
+			}
+		}
 		if !nativeOwner.MatchString(defaultOwner) {
 			http.Error(w, "repository list owner is unavailable", http.StatusServiceUnavailable)
 			return
@@ -59,6 +69,9 @@ func dashboardRepositorySearchScoped(w http.ResponseWriter, r *http.Request, def
 			"--no-archived")
 		if err == nil {
 			output, err = normalizeDashboardRepositoryList(output, input.Limit, input.Limit, "")
+			if err == nil && suggestion != "" {
+				output, err = prioritizeDashboardCheckout(output, suggestion, input.Limit)
+			}
 		}
 	} else {
 		owner, query, qualified := strings.Cut(input.Text, "/")
@@ -124,6 +137,23 @@ func dashboardRepositorySearchScoped(w http.ResponseWriter, r *http.Request, def
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-store")
 	_, _ = io.WriteString(w, output)
+}
+
+func prioritizeDashboardCheckout(output, repository string, limit int) (string, error) {
+	var rows []map[string]string
+	if err := json.Unmarshal([]byte(output), &rows); err != nil {
+		return "", err
+	}
+	suggestion := map[string]string{"fullName": repository, "description": "Current checkout"}
+	if index := slices.IndexFunc(rows, func(row map[string]string) bool {
+		return strings.EqualFold(row["fullName"], repository)
+	}); index >= 0 {
+		suggestion["fullName"] = rows[index]["fullName"]
+		rows = slices.Delete(rows, index, index+1)
+	}
+	rows = append([]map[string]string{suggestion}, rows...)
+	content, err := json.Marshal(rows[:min(len(rows), limit)])
+	return string(content), err
 }
 
 func normalizeDashboardRepositoryList(output string, scanLimit, resultLimit int, pattern string) (string, error) {

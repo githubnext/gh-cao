@@ -4,10 +4,20 @@ import test from "node:test";
 
 const docs = readFileSync("docs/cao-cli.md", "utf8");
 const help = readFileSync("internal/cli/root.go", "utf8");
-const gettingStarted = readFileSync("docs/setup-quickstarts.md", "utf8");
+const gettingStarted = readFileSync("docs/setup-reference.md", "utf8");
 const walkthrough = readFileSync("docs/repo-assist-quickstart.md", "utf8");
 const installation = "gh extension install githubnext/gh-cao";
 const fallback = "curl -fsSL https://raw.githubusercontent.com/githubnext/gh-cao/main/install-gh-cao.sh | bash";
+
+test("local onboarding uses the dashboard UI after launch", () => {
+  const [launch, setup, repositories, overview] = [
+    "onboarding-open-dashboard", "onboarding-set-up-local-cao", "onboarding-add-repositories", "onboarding-overview",
+  ].map(name => readFileSync(`docs/${name}.md`, "utf8"));
+  assert.match(launch, /```bash\ngh extension install githubnext\/gh-cao\ngh cao dashboard\n```/);
+  assert.doesNotMatch([setup, repositories, overview].join("\n"), /^```/m, "no terminal steps after launch");
+  assert.match(setup, /Select \*\*Set up local CAO\*\*/);
+  assert.match(repositories, /Select \*\*Add repositories\*\*/);
+});
 
 test("getting started opens a local dashboard before optional shared monitoring", () => {
   const localStart = gettingStarted.indexOf("## Open a local dashboard (no deployment)");

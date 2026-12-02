@@ -50,7 +50,7 @@ control repository or selecting a non-public target.
 ## Preferred human flow
 
 Prefer interactive setup for a separate control repository; see the
-[setup guide](https://github.com/githubnext/gh-cao/blob/main/docs/setup-quickstarts.md#guided-setup-instead).
+[setup guide](https://github.com/githubnext/gh-cao/blob/main/docs/setup-reference.md#guided-setup-instead).
 
 ```bash
 # From an existing control checkout's root:

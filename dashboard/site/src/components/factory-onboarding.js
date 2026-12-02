@@ -2,7 +2,7 @@ import { createDebug } from '../debug.js';
 import { h } from '../dom.js';
 import { effect } from '../reactive.js';
 import { renderDeclaredCliAction } from './cli-actions.js';
-import { createCopyControl, renderIconSpan } from './ui-primitives.js';
+import { createCopyControl } from './ui-primitives.js';
 
 const debugFactoryOnboarding = createDebug('factory-onboarding');
 const ONBOARDING_STEPS = new Set(['setup', 'repositories']);
@@ -97,19 +97,9 @@ export function renderFactoryOnboarding(source, scope) {
     }),
     repositories: renderOnboardingStep({
       id: 'repositories',
-      title: 'Choose repositories to monitor',
+      title: 'Add repositories to monitor',
       description: 'Choose exact targets to monitor their existing Agentic Workflows. CAO collects evidence without moving or changing those workflows. Adding automation is optional.',
-      action: h(
-        'div',
-        { className: 'factory-onboarding-action-group' },
-        commandAction('add-repository', 'gh cao repos add OWNER/REPO', 'Copy repository enrollment command'),
-        h(
-          'a',
-          { className: 'factory-onboarding-action', href: '#page-repositories' },
-          'Choose repositories',
-          renderIconSpan('factory-onboarding-action-icon', 'arrow-right', { ariaHidden: true })
-        )
-      )
+      action: commandAction('add-repository', 'gh cao repos add OWNER/REPO', 'Copy repository enrollment command')
     })
   };
   const root = h(

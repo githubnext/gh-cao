@@ -442,3 +442,43 @@ button[data-open-modal]:focus-visible {
   }
 
 }
+
+.sl-markdown-content .onboarding-example {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1rem 1.5rem;
+}
+
+.sl-markdown-content .onboarding-example > * {
+  min-width: 0;
+  margin: 0;
+}
+
+.sl-markdown-content .onboarding-example > :first-child {
+  flex: 1 1 14rem;
+}
+
+.sl-markdown-content .onboarding-example > :last-child {
+  flex: 0 1 13rem;
+  margin-inline: auto;
+}
+
+.sl-markdown-content .onboarding-example img[src*="onboarding-"] {
+  margin: 0;
+}
+
+/* Onboarding screenshots ship as -light/-dark pairs; show only the active theme. */
+/* Astro emits a hashed asset URL in builds and an encoded image URL in dev. */
+.sl-markdown-content img[src*="onboarding-"] {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 12px;
+}
+:root[data-theme="light"] .sl-markdown-content img[src*="onboarding-"][src*="-dark."],
+:root:not([data-theme="light"]) .sl-markdown-content img[src*="onboarding-"][src*="-light."] {
+  display: none;
+}

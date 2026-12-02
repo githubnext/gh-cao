@@ -7,7 +7,7 @@ const slideTitles = [
   "Monitor and govern GitHub Agentic Workflows at scale.",
   "Shared workflows. Clear ownership.",
   "Easy upkeep",
-  "Roll out with confidence.",
+  "Start in the dashboard.",
   "Understand your factory",
   "Use evidence to decide what scales.",
   "Repos that clean themselves",
@@ -137,12 +137,13 @@ test("keeps drawings per slide, supports shapes and undo, and resets them on exi
 
 test("expands and edits code locally without changing the original commands or navigating slides", async ({ page }) => {
   await page.goto("./");
-  const original = await page.locator(".terminal code").allTextContents();
+  const command = page.locator(".onboarding-story code");
+  const original = await command.textContent();
   await openSlideshow(page);
-  const setupSlide = slideTitles.indexOf("Roll out with confidence.");
+  const setupSlide = slideTitles.indexOf("Start in the dashboard.");
   for (let index = 0; index < setupSlide; index++) await page.keyboard.press("ArrowRight");
   await expectSlide(page, setupSlide);
-  const snippet = presentation(page).getByRole("button", { name: "Expand gh cao setup", exact: true });
+  const snippet = presentation(page).getByRole("button", { name: "Expand gh cao dashboard", exact: true });
   await snippet.focus();
   await page.keyboard.press("Enter");
   const expanded = page.getByRole("dialog", { name: "Expanded snippet", exact: true });
@@ -154,9 +155,9 @@ test("expands and edits code locally without changing the original commands or n
   await page.keyboard.press("Escape");
   await expect(expanded).not.toBeVisible();
   await expect(snippet).toBeFocused();
-  expect(await page.locator(".terminal code").allTextContents()).toEqual(original);
+  expect(await command.textContent()).toEqual(original);
   await snippet.click();
-  await expect(editor).toHaveText("gh cao setup");
+  await expect(editor).toHaveText("gh cao dashboard");
   await page.getByRole("button", { name: "Close expanded snippet", exact: true }).click();
   await page.keyboard.press("ArrowLeft");
   await expectSlide(page, slideTitles.indexOf("Easy upkeep"));
@@ -169,7 +170,7 @@ test("expands and edits code locally without changing the original commands or n
   await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
   await expect(page.locator("[data-snippet-trigger]")).toHaveCount(0);
-  expect(await page.locator(".terminal code").allTextContents()).toEqual(original);
+  expect(await command.textContent()).toEqual(original);
 });
 
 test("expands the workflow snippet without changing its Markdown", async ({ page }) => {
@@ -273,7 +274,7 @@ for (const theme of ["light", "dark"]) {
         }).toBe(true);
         expect(await slide.evaluate(element => {
           const bounds = element.getBoundingClientRect();
-          return [...element.querySelectorAll("h1, h2, .docs-hero-intro, .hero-visual, .phone-preview, .product-story-copy, .terminal, .dispatch-illustration, .product-shot, .workflow-example, .control-diagram, .decision-loop, .factory-dashboard, .enterprise-evolution, .repo-assist-chart, .backend-diagram, .safety-diagram")]
+          return [...element.querySelectorAll("h1, h2, .docs-hero-intro, .hero-visual, .phone-preview, .product-story-copy, .dispatch-illustration, .product-shot, .workflow-example, .control-diagram, .decision-loop, .factory-dashboard, .enterprise-evolution, .repo-assist-chart, .backend-diagram, .safety-diagram")]
             .filter(child => child.checkVisibility())
             .every(child => {
               const content = child.getBoundingClientRect();

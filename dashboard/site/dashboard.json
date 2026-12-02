@@ -1397,7 +1397,7 @@
         "id": "add-repository",
         "level": "operate",
         "verb": "add",
-        "label": "Add repository",
+        "label": "Add repositories",
         "description": "Stage individual repositories or wildcard matches in local CAO policy in review mode. Wildcards resolve to exact accessible repositories now, not future matches. Review and commit the policy change before activation; credential access is configured separately.",
         "icon": "plus",
         "command": "gh cao repos add {{repository-pattern}}",

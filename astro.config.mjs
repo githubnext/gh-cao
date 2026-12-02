@@ -79,6 +79,7 @@ export default defineConfig({
             "glossary",
             "local-debugging",
             "marketplace",
+            "onboarding-first-automation",
             "operational-*",
             "operations",
             "orchestrators-*",

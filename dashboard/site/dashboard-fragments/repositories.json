@@ -4,7 +4,7 @@
       "name": "repository-navigation-availability",
       "subject": "Detect a configured repository scope for dashboard navigation.",
       "objective": "Show repository views only when at least one repository is in the collected inventory.",
-      "acceptance": "Return at most one active repository identity; missing or empty inventory hides repository views and leaves only Add repository, and partial inventory does not imply complete coverage.",
+      "acceptance": "Return at most one active repository identity; missing or empty inventory hides repository views and leaves only Add repositories, and partial inventory does not imply complete coverage.",
       "from": "repositories",
       "select": [
         {

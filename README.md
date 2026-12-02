@@ -48,8 +48,9 @@ if the streaming log command is unavailable.
 No CAO cloud deployment, Azure setup, hosted dashboard, Redis, or separate
 Node.js or gh-aw installation is required. A running Docker or Podman engine
 provides PostgreSQL automatically unless a connection is specified. From an
-existing repository checkout, use `gh cao dashboard` without `--repo`.
-No `gh cao setup` or control-repository configuration is needed.
+existing repository checkout, use `gh cao dashboard` and
+[pick repositories in the UI](docs/setup-quickstarts.md). To monitor a known
+repository without local setup, pass `--repo OWNER/REPOSITORY`.
 
 Open the **Dashboard:** URL printed in the terminal. The bundled Go server
 serves on loopback and queries local PostgreSQL. Private state lives under the
@@ -63,7 +64,7 @@ automatically every five minutes: **no cloud deployment does not mean offline**.
 The recent evidence window and session lifetime default to, and cannot exceed,
 48 hours; collection is bounded, not a complete historical backfill.
 Press **Ctrl-C** to stop serving and collection while retaining the cache.
-See the [local dashboard quickstart](docs/setup-quickstarts.md#open-a-local-dashboard-no-deployment)
+See the [local dashboard quickstart](docs/setup-reference.md#open-a-local-dashboard-no-deployment)
 for scope, cache reuse, and evidence limits.
 
 ## Set up shared monitoring when ready
