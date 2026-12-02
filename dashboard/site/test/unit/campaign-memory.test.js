@@ -356,6 +356,71 @@ describe('campaign repository memory', () => {
     expect(rendered.querySelector('pre')?.textContent).toBe('# Second');
   });
 
+  it('keeps the all-campaign file header node stable while its content loads, fails, and recovers', async () => {
+    memoryApi.listAll.mockResolvedValue([{
+      branch: 'memory/ambient-context',
+      commit: 'a'.repeat(40),
+      files: [
+        { path: 'notes/first.md', oid: 'b'.repeat(40), size: 9 },
+        { path: 'notes/second.md', oid: 'c'.repeat(40), size: 9 },
+      ],
+      omitted: {},
+    }]);
+    /** @type {(value: { content: string }) => void} */
+    let finishFirstRead = () => {};
+    memoryApi.read
+      .mockImplementationOnce(() => new Promise((resolve) => { finishFirstRead = resolve; }))
+      .mockRejectedValueOnce(new Error('network down'));
+
+    const rendered = renderAllCampaignMemory({
+      pageId: 'memory',
+      title: 'Campaign memory',
+      sourceNames: ['campaign-memory-campaigns'],
+      sources: {
+        'campaign-memory-campaigns': {
+          source: 'campaign-memory-campaigns',
+          rows: [{ campaign: 'ambient-context', 'campaign-name': 'Ambient Context' }],
+          metadata: {
+            'source-id': 'campaign-memory-test',
+            'source-kind': 'fixture',
+            'as-of': '2026-09-26T00:00:00Z',
+            'retrieved-at': '2026-09-26T00:00:00Z',
+            completeness: 'complete',
+            freshness: 'fresh',
+            availability: 'available',
+          },
+        },
+      },
+      contextDetails: [],
+      headingTag: 'h3',
+    });
+    document.body.append(rendered);
+    await vi.waitFor(() => expect(rendered.querySelectorAll('.campaign-memory-file')).toHaveLength(2));
+    /** @type {HTMLDetailsElement} */ (rendered.querySelector('.cao-memory-campaign-branch')).open = true;
+    const [firstButton, secondButton] = [...rendered.querySelectorAll('.campaign-memory-file')];
+
+    const content = /** @type {HTMLElement} */ (rendered.querySelector('.cao-memory-file-content'));
+    expect(content.textContent).toContain('Select a memory file to view it.');
+
+    /** @type {HTMLButtonElement} */ (firstButton).click();
+    await vi.waitFor(() => expect(content.querySelector('.memory-file-body')?.textContent).toContain('Loading file...'));
+    const header = content.querySelector('.memory-file-header');
+    expect(header?.textContent).toBe('notes/first.md');
+
+    finishFirstRead({ content: '# First' });
+    await vi.waitFor(() => expect(content.querySelector('pre')?.textContent).toBe('# First'));
+    expect(content.querySelector('.memory-file-header')).toBe(header);
+
+    /** @type {HTMLButtonElement} */ (secondButton).click();
+    await vi.waitFor(() => expect(content.querySelector('[role="alert"]')?.textContent)
+      .toBe('Unable to load this memory file. network down'));
+    expect(content.querySelector('.memory-file-header')).toBe(header);
+    expect(header?.textContent).toBe('notes/second.md');
+    expect(content.querySelector('pre')).toBeNull();
+    expect(secondButton.getAttribute('aria-current')).toBe('true');
+    expect(firstButton.hasAttribute('aria-current')).toBe(false);
+  });
+
   it('shows campaigns without memory entries as non-interactive disabled rows', async () => {
     memoryApi.listAll.mockResolvedValue([null,
       { branch: 'memory/empty', commit: 'a'.repeat(40), files: [], omitted: {} },
