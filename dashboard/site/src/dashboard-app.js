@@ -30,6 +30,22 @@
       /** @typedef {{ name?: string } & Record<string, unknown>} DashboardQueryDefinition */
       /** @typedef {{ 'language-version': string, dashboard: import('./presenter.js').PresentableDashboard }} DashboardSchema */
 
+      /**
+       * @param {HTMLElement} dashboard
+       * @param {{ createdAt: string } | null} snapshot
+       * @param {Omit<NonNullable<Parameters<typeof renderDashboardCurrentStatus>[1]>, "mobileHeader">} [options]
+       */
+      export function attachDashboardCurrentStatus(dashboard, snapshot, options = {}) {
+        const horizon = dashboard.querySelector(".dashboard-horizon");
+        const currentStatus = renderDashboardCurrentStatus(snapshot, {
+          ...options,
+          mobileHeader: dashboard,
+        });
+        horizon?.after(currentStatus);
+        if (horizon instanceof HTMLElement) bindStatusToHorizon(currentStatus, horizon);
+        return currentStatus;
+      }
+
       export async function startDashboardApp() {
       const debugDashboardApp = createDebug("dashboard-app");
       const modelContext = /** @type {{ modelContext?: { registerTool?: unknown } }} */ (document).modelContext;
@@ -286,17 +302,13 @@
           dashboard.classList.add("dashboard-stale");
         }
         if (snapshot || usesRemoteDataBackend(document) || dashboardDocument.dashboard["data-status"]) {
-          const horizon = dashboard.querySelector(".dashboard-horizon");
-          const currentStatus = renderDashboardCurrentStatus(snapshot, {
+          attachDashboardCurrentStatus(dashboard, snapshot, {
             refreshing: state === "cached",
             failed: state === "stale" || Boolean(retryRefresh && state === "loading"),
             configuration: dashboardDocument.dashboard["data-status"],
             sources,
             loadPageSources,
-            mobileHeader: dashboard
           });
-          horizon?.after(currentStatus);
-          if (horizon instanceof HTMLElement) bindStatusToHorizon(currentStatus, horizon);
         }
         if (retryRefresh && (state === "stale" || (state === "loading" && !snapshot))) {
           notifyRefreshError(retryRefresh, { snapshot });

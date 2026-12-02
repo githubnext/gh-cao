@@ -141,6 +141,7 @@ test('Campaigns uses the shared page binding and refreshes its charts, table, an
   await expect(root.locator('[data-view-state="unavailable"]')).toHaveCount(0);
   expect(await page.evaluate(() => Reflect.get(window, '__campaignPageBindings'))).toBe(1);
   await selectViewMode(page, 'table');
+  expect(await page.evaluate(() => Reflect.get(window, '__campaignPageBindings'))).toBe(3);
   const row = root.locator('[data-view-id="campaigns-inventory"] tbody > tr').filter({ hasText: 'alpha' });
   await expect(row.locator('[data-field="runs"]')).toHaveText('1');
   await expect(row.locator('[data-field="dispatches"]')).toHaveText('1');
@@ -170,6 +171,7 @@ test('Campaigns uses the shared page binding and refreshes its charts, table, an
   await expect(row.locator('[data-field="delivered"]')).toHaveText('2');
   await expect(row.locator('[data-field="accepted"]')).toHaveText('1');
   await expect(row.locator('[data-field="aic"]')).toHaveText('$0.06');
+  expect(await page.evaluate(() => Reflect.get(window, '__campaignPageBindings'))).toBe(3);
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(row.locator('a').first()).toBeVisible();
   await page.getByRole('button', { name: 'Switch to Chart view', exact: true }).click();
@@ -177,5 +179,5 @@ test('Campaigns uses the shared page binding and refreshes its charts, table, an
   await expect(root.locator('[data-view-id="campaigns-adoption-evidence"]')).toContainText('alpha');
   await expect(root.locator('[data-view-id="campaigns-dispatches"]')).toContainText('alpha');
   await expect(root.locator('[data-view-state="unavailable"]')).toHaveCount(0);
-  expect(await page.evaluate(() => Reflect.get(window, '__campaignPageBindings'))).toBe(3);
+  expect(await page.evaluate(() => Reflect.get(window, '__campaignPageBindings'))).toBe(4);
 });

@@ -1247,8 +1247,8 @@ function renderCustomPage(page, title, sources, units, dashboardDefaults, cardTe
         if (target.classList.contains('custom-view')) replacement.classList.add('custom-view');
         const active = target.ownerDocument.activeElement;
         const focusedId = active instanceof HTMLElement && target.contains(active) ? active.id : '';
-        if (target.parentNode) target.replaceWith(replacement);
         restoreCardListPagination(target, replacement);
+        if (target.parentNode) target.replaceWith(replacement);
         restoreCardFilterState(replacement, filterState);
         if (disclosure !== 'supplemental') rendered = replacement;
         if (focusedId) {
@@ -1920,8 +1920,8 @@ export function enableDashboardPageNavigation(root, dashboardTitle = '', renderP
             || (active instanceof HTMLElement && currentPage.contains(active) ? active.id : '');
           pendingQueryFocusId = '';
           renderedPage.dataset.routeValue = currentPage.dataset.routeValue ?? '';
-          currentPage.replaceWith(renderedPage);
           restoreCardListPagination(currentPage, renderedPage);
+          currentPage.replaceWith(renderedPage);
           restoreCardFilterState(renderedPage, filterState);
           pages[pageIndex] = renderedPage;
           currentPage = renderedPage;

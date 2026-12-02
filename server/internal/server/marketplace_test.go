@@ -139,7 +139,12 @@ func newFakeMarketplaceGitHubServer(t *testing.T, manifest string) *httptest.Ser
 		w.Header().Set("Content-Type", "application/json")
 		switch {
 		case strings.Contains(r.URL.Path, "/commits/"):
-			_ = json.NewEncoder(w).Encode(map[string]any{"sha": commitSHA})
+			if r.Header.Get("Accept") != "application/vnd.github.sha" {
+				t.Errorf("unexpected commit Accept header: %q", r.Header.Get("Accept"))
+				w.WriteHeader(http.StatusNotAcceptable)
+				return
+			}
+			_, _ = w.Write([]byte(commitSHA))
 		case strings.Contains(r.URL.Path, "/git/trees/"):
 			_ = json.NewEncoder(w).Encode(map[string]any{
 				"tree": []map[string]any{{"type": "blob", "path": "demo/aw.yml", "sha": "blob-sha"}},
