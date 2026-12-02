@@ -499,13 +499,13 @@ test('full-view content fills the available width without outer gutters', async 
   });
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.locator('.org-sidebar')).toHaveCSS('margin-bottom', '8px');
+  await expect(page.locator('.org-sidebar')).toHaveCSS('margin-bottom', '0px');
   expect(await page.locator('.app-shell').evaluate((shell) => {
     const sidebar = shell.querySelector('.org-sidebar');
     const main = shell.querySelector('.app-main');
     if (!sidebar || !main) throw new Error('Expected sidebar and main content.');
     return main.getBoundingClientRect().top - sidebar.getBoundingClientRect().bottom;
-  })).toBe(8);
+  })).toBe(0);
   await expect.poll(contentLayout).toEqual({
     left: 0,
     right: 0,
@@ -632,6 +632,46 @@ test('full-view chart mode scrolls without shrinking or overlapping chart sectio
   await expect(grid).toHaveCSS('overflow-y', 'hidden');
   await expect(charts.first()).toBeHidden();
   await expect(page.locator('.table-scroll')).toBeVisible();
+});
+
+test('parameter-form full-view layout adjustments apply only on mobile', async ({ page }) => {
+  const styles = await page.evaluate(async (stylesUrl) => {
+    const { getPrimerStyles } = await import(stylesUrl);
+    return getPrimerStyles();
+  }, 'http://dashboard.test/src/styles.js');
+  await page.setContent(`
+    <style>${styles}</style>
+    <div class="dashboard-root dashboard-full-view">
+      <main class="dashboard-prototype">
+        <section class="dashboard-page" data-view-mode="table">
+          <form class="dashboard-parameter-form"></form>
+          <div class="custom-view-grid">
+            <section class="custom-view" data-view-layout="full-view">
+              <div class="table-region"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+  `);
+
+  const dashboardPage = page.locator('.dashboard-page');
+  const grid = page.locator('.custom-view-grid');
+  const fullView = page.locator('.custom-view[data-view-layout="full-view"]');
+
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await expect(dashboardPage).toHaveCSS('overflow-y', 'visible');
+  await expect(grid).toHaveCSS('flex-grow', '1');
+  await expect(grid).toHaveCSS('overflow-y', 'hidden');
+  await expect(fullView).toHaveCSS('flex-grow', '1');
+  await expect(fullView).toHaveCSS('min-height', '0px');
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(dashboardPage).toHaveCSS('overflow-y', 'auto');
+  await expect(grid).toHaveCSS('flex-grow', '0');
+  await expect(grid).toHaveCSS('overflow-y', 'visible');
+  await expect(fullView).toHaveCSS('flex-grow', '0');
+  await expect(fullView).toHaveCSS('min-height', '320px');
 });
 
 test('mobile table and card modes use the full viewport width', async ({ page }) => {

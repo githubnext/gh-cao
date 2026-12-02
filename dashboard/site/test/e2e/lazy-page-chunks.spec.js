@@ -267,10 +267,15 @@ test('core dashboard stays small and page chunks load on demand with in-memory c
   // Query definitions stay in page chunks; core keeps each page stub's source index so sources can
   // load before the chunk arrives. Page descriptions and analysis contracts stay in their chunks.
   // Shell prerequisites execute before any page chunk can enable navigation.
-  const shellQueryLength = JSON.stringify(core.value.dashboard.queries).length;
-  expect(shellQueryLength).toBeLessThan(5000);
-  // Three maintenance pages retain their scoped action declarations in the shell.
-  expect(core.textLength - shellQueryLength).toBeLessThan(85000);
+  const shellQueries = core.value.dashboard.queries;
+  const repositoryPrerequisite = shellQueries.find((/** @type {{ name: string }} */ query) =>
+    query.name === 'repository-navigation-availability');
+  expect(repositoryPrerequisite).toBeDefined();
+  expect(JSON.stringify(repositoryPrerequisite).length).toBeLessThan(600);
+  const shellQueryLength = JSON.stringify(shellQueries).length;
+  expect(shellQueryLength).toBeLessThan(5600);
+  // The shell also retains onboarding and maintenance action declarations.
+  expect(core.textLength - shellQueryLength).toBeLessThan(88000);
   expect(core.value.dashboard.pages.some((/** @type {Record<string, unknown>} */ entry) =>
     ['description', 'intent', 'subject', 'objective', 'acceptance'].some((field) => field in entry))).toBe(false);
   expect(core.value.dashboard.pages.some((/** @type {{ views?: unknown[] }} */ entry) => Array.isArray(entry.views))).toBe(false);

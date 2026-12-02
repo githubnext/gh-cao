@@ -513,7 +513,10 @@ for (const width of [1200, 390]) {
       await storage.upsertCanonicalBatch(indexedDB, batch);
       const processor = await import(`${location.origin}/src/data-processor.js`);
       const chunks = await import(`${location.origin}/src/dashboard-chunks.js`);
-      let sources = {};
+      const { navigationIndicatorSourceNames } = await import(`${location.origin}/src/navigation-indicator.js`);
+      let sources = await processor.loadCanonicalDashboardPage(
+        navigationIndicatorSourceNames(input.dashboard.pages), input.dashboard
+      );
       for (const selected of input.dashboard.pages.filter((/** @type {{ id?: string }} */ page) => ['overview', 'repositories', 'workflows', 'runs', 'cost'].includes(page.id ?? ''))) {
         const names = chunks.dashboardPageAllSourceNames({
           languageVersion: input['language-version'], dashboard: input.dashboard

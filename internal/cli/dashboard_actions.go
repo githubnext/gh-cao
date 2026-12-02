@@ -285,6 +285,10 @@ func startDashboardActionAdapterWithExecutable(ctx context.Context, repositories
 			w.WriteHeader(http.StatusAccepted)
 		})
 	}
+	updater, _ := ctx.Value(dashboardExtensionUpdaterKey{}).(*extensionUpdater)
+	if updater != nil {
+		updater.register(mux, adapterPrefix)
+	}
 	mux.HandleFunc("POST "+adapterPrefix+"/execute", func(w http.ResponseWriter, r *http.Request) {
 		var args []string
 		if json.NewDecoder(http.MaxBytesReader(w, r.Body, 8192)).Decode(&args) != nil {
@@ -463,6 +467,9 @@ func startDashboardActionAdapterWithExecutable(ctx context.Context, repositories
 		settings := map[string]any{
 			"adapterUrl":  "http://" + listener.Addr().String() + adapterPrefix,
 			"marketplace": len(catalogServer) > 0,
+		}
+		if updater != nil {
+			settings["extensionUpdates"] = true
 		}
 		if runtime.GOOS != "windows" {
 			settings["operatorActions"] = map[string]any{

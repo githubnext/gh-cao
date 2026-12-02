@@ -82,7 +82,7 @@ test('campaign repository topology stays subscribed without run/import inputs an
   await expect(table.locator('a[href="#page-repository-detail?repository=octo%2Fcontrol"]').first()).toBeVisible();
 
   await page.evaluate(() => { location.hash = '#page-campaign-repositories?campaign=empty'; });
-  await expect(page.getByText('No repositories are associated with this campaign.', { exact: true })).toBeVisible();
+  await expect(table.locator('tbody').getByText('No repositories are associated with this campaign.', { exact: true })).toBeVisible();
   await expect(table.locator('tbody')).toHaveText('No repositories are associated with this campaign.');
   await expect(table.locator('tbody a')).toHaveCount(0);
   await expect(page.locator('.campaign-tabs a').first()).toHaveAttribute('href', '#page-campaign-insights?campaign=empty');
