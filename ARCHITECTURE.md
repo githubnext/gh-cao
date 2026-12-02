@@ -1042,8 +1042,8 @@ the container and cache persist across dashboard sessions.
 
 The acquisition profile runs
 for investigations lasting at most 48 hours per invocation, retaining up to seven
-days of evidence. It resolves the current repository
-or up to 20 exact `--repo` selections, calls the installed gh-aw log collector
+days of evidence. The dashboard collects only repositories approved in the UI
+or up to 20 exact `--repo` selections. It calls the installed gh-aw log collector
 with all available artifact sets, audit evidence and its normal artifact/JSONL
 cache semantics, and combines that evidence with fresh
 bounded GitHub workflow/run reads. It publishes verified canonical JSONL in the

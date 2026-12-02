@@ -27,7 +27,8 @@ With an installed release and locally authenticated GitHub CLI, run:
 gh cao dashboard --repo OWNER/REPOSITORY
 ```
 
-Or run `gh cao dashboard` in an existing repository checkout. Open the full
+Or run `gh cao dashboard` in an existing checkout to
+[choose repositories in the UI](setup-quickstarts.md). Open the full
 **Dashboard:** URL printed in the terminal. The bundled Go server serves on
 loopback and queries a private PostgreSQL namespace on your machine.
 No CAO cloud deployment, Azure setup, hosted dashboard, Redis, or separate

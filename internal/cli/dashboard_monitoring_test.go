@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/spf13/cobra"
@@ -19,6 +20,30 @@ func TestDashboardUIManagedStartsEmptyWithoutCheckoutDiscovery(t *testing.T) {
 	repositories, _, err := resolveDashboardOptions(&cobra.Command{}, options, gh)
 	if err != nil || len(repositories) != 0 || options.localRepository != "" {
 		t.Fatalf("UI-managed mode did not start empty: %v %v", repositories, err)
+	}
+	if err := approveDashboardMonitoring(dashboardMonitoringPath(options.cache), []byte(`{"repositories":["octo/approved"]}`)); err != nil {
+		t.Fatal(err)
+	}
+	repositories, _, err = resolveDashboardOptions(&cobra.Command{}, options, gh)
+	if err != nil || !reflect.DeepEqual(repositories, []string{"octo/approved"}) {
+		t.Fatalf("dashboard did not restore approved repositories: %v %v", repositories, err)
+	}
+}
+
+func TestDashboardWithoutRepoReadsMonitoringScopeBeforeCollection(t *testing.T) {
+	cache := t.TempDir()
+	path := dashboardMonitoringPath(cache)
+	if err := os.WriteFile(path, []byte(`["octo/unfinished"`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	cmd := dashboardCommand("test", func(context.Context, ...string) (string, string, error) {
+		t.Fatal("startup must not look up a default repository or collect with invalid saved scope")
+		return "", "", nil
+	}, nil)
+	cmd.SilenceErrors, cmd.SilenceUsage = true, true
+	cmd.SetArgs([]string{"--cache-dir", cache})
+	if err := cmd.ExecuteContext(t.Context()); err == nil || !strings.Contains(err.Error(), "monitoring scope") {
+		t.Fatalf("dashboard did not validate the saved monitoring scope: %v", err)
 	}
 }
 

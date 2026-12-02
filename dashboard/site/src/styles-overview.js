@@ -38,17 +38,15 @@ ${overviewGridStyles}
 .factory-onboarding-step h3 { margin: 0; font-size: 1rem; line-height: 1.3; }
 .factory-onboarding-step p { margin: 0; color: var(--muted); font-size: .8125rem; line-height: 1.5; }
 .factory-onboarding-action-row { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
-.factory-onboarding-action { width: fit-content; min-height: 32px; display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; padding: 5px 10px; border: 1px solid var(--accent); border-radius: 6px; background: var(--accent); color: var(--canvas); font: inherit; font-size: .75rem; font-weight: 600; text-decoration: none; cursor: pointer; }
+.factory-onboarding-action { width: fit-content; min-height: 32px; display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; padding: 5px 10px; border: 1px solid; border-radius: 6px; font: inherit; font-size: .75rem; font-weight: 600; text-decoration: none; cursor: pointer; }
 .factory-onboarding-action-row .factory-onboarding-action { margin-top: 0; }
-.factory-onboarding-action-row .declared-cli-action > .cli-action-trigger { width: fit-content; min-height: 32px; padding: 5px 10px; border: 1px solid var(--accent); border-radius: 6px; background: var(--accent); color: var(--canvas); font-size: .75rem; font-weight: 600; }
-.factory-onboarding-action-row .declared-cli-action > .cli-action-trigger:hover { filter: brightness(1.08); }
+.factory-onboarding-action-row .declared-cli-action > .cli-action-trigger { width: fit-content; min-height: 32px; align-items: center; padding: 5px 10px; border: 1px solid; border-radius: 6px; font-size: .75rem; font-weight: 600; }
+.factory-onboarding :is(.factory-onboarding-action, .declared-cli-action > .cli-action-trigger, .cli-action-dialog-footer > .cli-action-confirm) { border-color: var(--primary-button-border); background: var(--primary-button-bg) padding-box; color: var(--on-emphasis); }
+.factory-onboarding :is(.factory-onboarding-action, .declared-cli-action > .cli-action-trigger, .cli-action-dialog-footer > .cli-action-confirm):hover:not(:disabled) { background-color: var(--primary-button-hover); filter: none; text-decoration: none; }
+.factory-onboarding :is(.factory-onboarding-action, .declared-cli-action > .cli-action-trigger, .cli-action-dialog-footer > .cli-action-confirm):active:not(:disabled) { background-color: var(--primary-button-active); }
+.factory-onboarding-action-row .cli-action-trigger > .octicon { margin-top: 0; color: inherit; }
 .factory-onboarding-action-row .cli-action-trigger-copy small { display: none; }
-.factory-onboarding-action:hover { color: var(--canvas); text-decoration: none; filter: brightness(1.08); }
-.factory-onboarding-action-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.factory-onboarding-action-group > .factory-onboarding-action { margin-top: 4px; background: transparent; color: var(--accent); }
-.factory-onboarding-action-group > .factory-onboarding-action:hover { color: var(--accent); background: var(--subtle, transparent); }
 .factory-onboarding-action:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.factory-onboarding-action-icon { display: inline-flex; }
 .factory-onboarding-copy-status { color: var(--muted); font-size: .75rem; }
 .factory-stations { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; margin: 0; padding: 0; list-style: none; }
 .factory-stations[hidden] { display: none; }
@@ -120,7 +118,7 @@ ${overviewGridStyles}
   .factory-floor { min-height: 0; padding: 28px 20px; }
   .factory-floor-onboarding { min-height: 0; }
   .factory-onboarding-step { padding: 18px; }
-  .factory-onboarding-action { min-height: 44px; justify-content: center; }
+  .factory-onboarding-action, .factory-onboarding-action-row .declared-cli-action > .cli-action-trigger { min-height: 44px; justify-content: center; padding-inline: 14px; }
   .factory-stations { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; }
   .factory-station-icon { width: 48px; height: 48px; margin-bottom: 10px; }
   .factory-station strong { font-size: 1.5rem; }

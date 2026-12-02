@@ -248,9 +248,9 @@ describe('Overview component boundaries', () => {
       'has-repositories': false,
       'has-artifacts': false
     }]);
-    expect(rendered.querySelector('.factory-onboarding-step:not([hidden]) h3')?.textContent).toBe('Choose repositories to monitor');
+    expect(rendered.querySelector('.factory-onboarding-step:not([hidden]) h3')?.textContent).toBe('Add repositories to monitor');
     expect(rendered.querySelector('.factory-onboarding-step:not([hidden]) button')?.textContent).toContain('Copy repository enrollment command');
-    expect(rendered.querySelector('.factory-onboarding-step:not([hidden]) a')?.getAttribute('href')).toBe('#page-repositories');
+    expect(rendered.querySelector('.factory-onboarding-step:not([hidden]) a')).toBeNull();
     onboardingRows.set([{
       'show-onboarding': false,
       'current-step': 'complete',

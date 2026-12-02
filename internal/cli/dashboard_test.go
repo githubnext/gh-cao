@@ -97,9 +97,9 @@ func TestDashboardValidationBeforeCollection(t *testing.T) {
 		{"--repo", "octo/api", "--listen", "0.0.0.0:8080"}, {"--repo", "octo/api", "--refresh", "1s"},
 		{"--repo", "octo/api", "--repo", "octo/web", "--logs-dir", "."},
 		{"--server-executable", "server"},
-		{"--ui-managed", "--repo", "octo/api"},
-		{"--ui-managed", "--logs-dir", "."},
-		{"--ui-managed", "--session-archive"},
+		{"--ui-managed"},
+		{"--logs-dir", "."},
+		{"--session-archive"},
 	} {
 		t.Run(strings.Join(args, " "), func(t *testing.T) {
 			gh := func(context.Context, ...string) (string, string, error) {

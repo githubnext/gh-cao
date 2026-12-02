@@ -371,11 +371,13 @@ The shell contains:
 
 ### 6.3 Guided Onboarding and Access Boundaries
 
-The local-development golden path starts in UI-managed mode with no monitored
-repositories. Each transition is a canonical CAO command, and each step reads
+On first launch without explicit repositories, the local-development golden
+path starts with no monitored repositories. The current checkout is a picker
+suggestion, not a selection. Later launches restore the approved monitoring list.
+Each transition is a canonical CAO command, and each step reads
 before it writes:
 
-1. open the local dashboard (`gh cao dashboard --ui-managed`);
+1. open the local dashboard (`gh cao dashboard`);
 2. initialize local CAO policy (`gh cao init`);
 3. add exact repositories (`gh cao repos add OWNER/REPO`) and approve them for monitoring;
 4. collect workflow evidence read-only within that approved list;
@@ -394,7 +396,7 @@ Each boundary is decided at a fixed time, from fixed inputs:
 | Boundary | Decided when | Based on |
 | --- | --- | --- |
 | Dashboard reach | Each collection | The operator's local `gh` sign-in and GitHub's repository access |
-| Dashboard monitoring list (`--ui-managed`) | Each confirmed **Repositories > Add** | Exact repositories approved by `gh cao repos add`; wildcards expand once |
+| Dashboard monitoring list (no `--repo`) | Each confirmed **Add repositories** | Exact repositories approved by `gh cao repos add`; wildcards expand once |
 | Repository scope | `gh cao repos add` | Exact names and current CAO policy bounds |
 | Monitoring scope | Each collection | The approved local monitoring list intersected with current policy |
 | Authentication profile | After target and workflow requirements are known | Target visibility, declared permissions, and operator App/token administration rights |
@@ -404,7 +406,7 @@ Each boundary is decided at a fixed time, from fixed inputs:
 | Per-output write token | Each safe output | That handler's permissions, at the admitted target |
 | Enablement and output mode | Reviewed policy commit | `cao.json` at the exact workflow SHA; `review` by default |
 
-- **CAOD-ONBOARD-001:** Every dashboard onboarding control **MUST** map one-to-one to a declared canonical `gh cao` or `gh aw` command, and **MUST** display the exact command before execution. The dashboard **MUST NOT** implement setup, enrollment, installation, or authentication semantics that bypass or diverge from that command.
+- **CAOD-ONBOARD-001:** Every dashboard onboarding control **MUST** map one-to-one to a declared canonical `gh cao` or `gh aw` command, and **MUST** make the exact command available before execution. An executable confirmation **MAY** disclose it through a keyboard- and pointer-accessible info control; copy-only actions and command errors **MUST** show it inline. The dashboard **MUST NOT** implement setup, enrollment, installation, or authentication semantics that bypass or diverge from that command.
 - **CAOD-ONBOARD-002:** An onboarding control that changes local files **MUST** require explicit confirmation. A control that changes remote state, such as Actions secrets or variables, App creation or installation, push, enablement, or dispatch, **MUST** identify the remote change in its confirmation. It **MUST NOT** run merely because the dashboard is running locally.
 - **CAOD-ONBOARD-003:** Monitoring **MUST** use read-only access, within the exact repository scope only. Adding repositories **MUST NOT** enroll future matches, enable workflows, or grant write access.
 - **CAOD-ONBOARD-004:** Read and write credentials **MUST** remain separate. Write reach **MUST** default to the control repository, and widen only to the exact repositories that the operator names.

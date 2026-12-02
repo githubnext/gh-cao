@@ -84,10 +84,10 @@ may prefer a local session to investigate a specific repository.
 
 Use a local server to inspect workflow activity, cost, and outcomes without
 deploying a shared service. Run `gh cao dashboard` in a repository checkout,
-or select repositories with `--repo OWNER/REPOSITORY`, then open the printed
-dashboard URL. The usual prerequisites are an authenticated GitHub CLI and
-Docker or Podman. No control-repository setup or campaign installation is
-required.
+open the printed dashboard URL, and choose repositories in the UI. To monitor
+known repositories without setting up local CAO, pass `--repo OWNER/REPOSITORY`.
+The usual prerequisites are an authenticated GitHub CLI and Docker or Podman.
+Neither path requires installing a campaign.
 
 The command serves the dashboard on your machine and manages a private
 PostgreSQL cache. A local bearer token—the dev token—controls dashboard

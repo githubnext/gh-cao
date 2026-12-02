@@ -1,7 +1,7 @@
 import { h } from '../dom.js';
 import { octicon } from '../octicons.js';
 import { cliActionTemplateFields, renderCliActionCommand } from '../cli-action-template.js';
-import { createCopyControl, createModalDialog, renderCloseButton, renderLiveRegion } from './ui-primitives.js';
+import { createCopyControl, createModalDialog, renderCloseButton, renderLiveRegion, renderTooltip } from './ui-primitives.js';
 import { createDebug, diagnosticErrorName } from '../debug.js';
 import { createFactoryScope } from './factory-elements.js';
 import { effect, state } from '../reactive.js';
@@ -17,6 +17,7 @@ const debugCliActions = createDebug('cli-actions');
 /** @type {Array<{ id: string, level?: import('../action-model.js').ActionLevel, verb?: string, label: string, description?: string, icon: string, command: string, 'preview-command'?: string, placement?: 'toolbar'|'settings'|'view'|'row', 'copy-only'?: boolean, selector?: import('../dialog-selector.js').DialogSelector, arguments?: Array<{ id: string, label: string, description?: string, type: 'boolean', flag: string, default?: boolean }> }>} */
 let declaredCliActions = [];
 let declaredCliActionsCanExecute = true;
+let cliActionCommandTooltipCount = 0;
 /** @type {Record<string, string>} */
 let declaredCliActionTemplateValues = {};
 /** @type {Record<string, string>} */
@@ -442,6 +443,27 @@ function renderCliActionControl(action, options = {}) {
     h('summary', null, `Show all ${templateTargets.length} full commands`),
     command
   ) : null;
+  // Executable actions keep the exact command one hover or focus away; copy-only
+  // actions and errors stay visible because the user must read or copy them.
+  const commandTooltip = canExecute && !commandError && !compactCommand
+    ? renderTooltip({
+      id: `cli-action-command-${++cliActionCommandTooltipCount}`,
+      label: templateTargets.length > 1 ? 'Show commands' : 'Show command',
+      icon: octicon('info'),
+      content: command,
+      className: 'cli-action-command-tooltip',
+      viewportAnchored: true,
+      signal: scope.signal
+    })
+    : null;
+  const closeButton = renderCloseButton({
+    className: 'cli-action-dialog-close',
+    label: 'Close action approval',
+    onClick: close
+  });
+  // showModal() focuses the first focusable control; keep initial focus off the
+  // info trigger so the command stays collapsed until the user asks for it.
+  closeButton.autofocus = true;
   effect(() => {
     command.textContent = commandPreviewText.get();
     if (compactCommand) {
@@ -455,12 +477,8 @@ function renderCliActionControl(action, options = {}) {
     h(
       'header',
       { className: 'cli-action-dialog-header' },
-      h('h2', null, presentation.label),
-      renderCloseButton({
-        className: 'cli-action-dialog-close',
-        label: 'Close action approval',
-        onClick: close
-      })
+      h('div', { className: 'cli-action-dialog-title' }, h('h2', null, presentation.label), commandTooltip),
+      closeButton
     ),
     h(
       'div',
@@ -476,7 +494,9 @@ function renderCliActionControl(action, options = {}) {
       action.selector ? null : h('p', null, canExecute
         ? presentation.confirmation
           ? [
-            `Confirm the exact effect of ${presentation.label} on the selected targets. Each listed command will execute once after approval. Actions that use `,
+            `Confirm the exact effect of ${presentation.label} on the selected targets. ${commandTooltip
+              ? 'Each command will execute once after approval; use the info icon to review it.'
+              : 'Each listed command will execute once after approval.'} Actions that use `,
             h('code', null, 'gh aw'),
             ' may install the pinned extension first.'
           ]
@@ -484,7 +504,7 @@ function renderCliActionControl(action, options = {}) {
         : compactCommand ? 'Copy all commands and run them in your terminal.' : 'Copy this command and run it in your terminal.'),
       compactCommand ? h('p', null, `Preview for the first of ${templateTargets.length} targets:`) : null,
       compactCommand,
-      commandDetails ?? command
+      commandTooltip ? null : commandDetails ?? command
     ),
     h('footer', { className: 'cli-action-dialog-footer' }, status, cancel, confirm)
   );

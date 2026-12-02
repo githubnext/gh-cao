@@ -76,6 +76,16 @@ fi
 	}
 	t.Setenv("GH_PATH", executable)
 	t.Setenv("CAO_TEST_SEARCH_ARGS", argsPath)
+	t.Run("suggest checkout even when it is outside the list", func(t *testing.T) {
+		scope := context.WithValue(t.Context(), dashboardConfigurationKey{}, &dashboardConfiguration{suggestedRepository: "octo/checkout"})
+		request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/", strings.NewReader(`{"id":"add-repository","text":"","limit":2}`))
+		response := httptest.NewRecorder()
+		dashboardRepositorySearchScoped(response, request, "", scope, nil)
+		want := `[{"description":"Current checkout","fullName":"octo/checkout"},{"description":"Wildcard match","fullName":"octo/service-api"}]`
+		if response.Code != http.StatusOK || response.Body.String() != want {
+			t.Fatalf("checkout suggestion = %d %s; want %s", response.Code, response.Body.String(), want)
+		}
+	})
 	filename, cleanup, err := startDashboardActionAdapter(t.Context(), []string{"octo/control"}, directory, nil)
 	if err != nil {
 		t.Fatal(err)
