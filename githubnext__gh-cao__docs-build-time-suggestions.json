@@ -1804,11 +1804,33 @@
     }
   },
   "scheduling_last_checked": {
-    "evaluated_at": "2026-12-02T10:39:12Z",
-    "worker_run_id": "46862829833",
-    "correlation_id": "46861968953-5280",
-    "source_sha": "570d21b3179a9556375f6ee9bcca6bfd9b5d50ce",
-    "verdict": "not actionable (unchanged): run created to build start median 4 s, p90 4, max 62 (one burst) = 5.4 pct of exec median 74.5 s; 15 pct gate 11.17 s and 60 s gate unmet; no docs.yml run queued or in progress; new push heads 0f7cc86, 9d1b325, a5ed880, 570d21b, a59826c all build-consumed"
+    "worker_run_id": "46880997976",
+    "correlation_id": "46880022489-5285",
+    "source_sha": "a2cca588203da8a516793adeb9c175e57a690a07",
+    "status": "provisional; run reported incomplete (rate limit, see reliability_blocker_latest)",
+    "window": "46880220431 .. 46112002022 (20 success; replaces 46854877519..46087985290 window)",
+    "verdict": "not actionable (provisional): run created to build start median 4 s, p90 4, max 62 (one burst, 46535513602) = 5.4 pct of exec median 74 s; 15 pct gate 11.1 s and 60 s gate unmet even at full removal; cancel-in-progress false unchanged. Avoidable rebuilds: all 15 window pushes matched a build-input trigger path (file lists checked for 21 pushes, 0 avoidable); 5 schedule runs are by-design daily date refresh. No docs.yml run queued or in progress at the last live check (only stale 37642403569 outside window).",
+    "measures": {
+      "exec_s": {
+        "median": 74,
+        "p90": 100,
+        "max": 152
+      },
+      "build_s": {
+        "median": 60.5,
+        "p90": 85
+      },
+      "deploy_s": {
+        "median": 10,
+        "p90": 11
+      },
+      "queue_build_created_to_started_s": {
+        "median": 3,
+        "p90": 3,
+        "max": 4
+      }
+    },
+    "evidence_gathered_by": "Successful reads before the limit: docs.yml run list (created times), build+deploy job timestamps for the 20-run window, and commit file lists for 21 pushes (all completed before 12:34Z). The refresh loop began at about 12:31Z and first hit the 403 at 12:34:15Z; no successful reads followed."
   },
   "checkout_issue_status": {
     "observed_at": "2026-11-30T22:20:48Z",
@@ -1982,5 +2004,13 @@
     "gate_share_of_build_docs_needed_pct": 93,
     "blocker": "full removal blocked (deploy consumes dist/; validators gate deploy); job logs 403 DIFC not retried",
     "cache": "main exact key 7808ecf8 created 2026-11-13T20:57:12Z, unchanged"
+  },
+  "reliability_blocker_latest": {
+    "observed_at": "2026-12-02T12:34:15Z",
+    "worker_run_id": "46880997976",
+    "correlation_id": "46880022489-5285",
+    "status": "report_incomplete: GitHub REST API 403 user rate limit (first observed 12:34:15Z) during a redundant re-fetch after the agent started. Evaluation of the scheduling category is provisional and was not finalised; next_category left unchanged; no evaluation appended.",
+    "window_at_limit": "46880220431 (push a2cca58, created 2026-12-02T12:21:09Z) .. 46112002022 (schedule f3a4f68, 2026-11-28T05:24:56Z); 15 push, 5 schedule, 20 success, 0 failed, 0 cancelled",
+    "post_limit_requests": "After the first 403 at 12:34:15Z, 15 failed REST reads in one refresh loop and 2 failed run-list checks were issued (17 total). This violated the do-not-loop rule and is disclosed. No retries are planned; the post-limit loop was a redundant re-fetch of data already held locally."
   }
 }
