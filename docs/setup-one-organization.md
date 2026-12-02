@@ -13,7 +13,7 @@ organization policy permits; new installations still need appropriate approval.
 
 ## Install
 
-Complete [Step 1 of Set Up CAO](setup-quickstarts.md#step-1---install-cao):
+Complete [Step 1 of Set Up CAO](setup-reference.md#step-1---install-cao):
 install the extension and enter a clean default-branch control checkout.
 That guide also covers creating versus cloning the repository and the
 [SAML installer fallback](cao-cli.md#control-plane-installer).
@@ -69,7 +69,7 @@ gh aw doctor --repo "$CONTROL_REPO" --dir .
 git diff --check
 ```
 
-Follow [Publish and open your dashboard](setup-quickstarts.md#step-3---publish-and-open-your-dashboard).
+Follow [Publish and open your dashboard](setup-reference.md#step-3---publish-and-open-your-dashboard).
 Guided publication requires separate approval; declining or unattended setup
 leaves files local. Review and stage only CAO files, never unrelated changes or
 secrets. Publication is not proof that collection or deployment has completed.

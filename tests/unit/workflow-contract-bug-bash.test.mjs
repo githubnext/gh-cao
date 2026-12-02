@@ -143,7 +143,7 @@ test("bug bash installs as a complete, self-describing campaign package", () => 
 });
 
 test("bug bash remains available while campaign onboarding is optional after monitoring", () => {
-  const quickstarts = readFileSync(join(root, "docs", "setup-quickstarts.md"), "utf8");
+  const quickstarts = readFileSync(join(root, "docs", "setup-reference.md"), "utf8");
   const catalogIndex = readFileSync(join(root, "docs", "pages", "catalog", "index.astro"), "utf8");
   const authentication = readFileSync(join(root, "docs", "authentication.md"), "utf8");
 

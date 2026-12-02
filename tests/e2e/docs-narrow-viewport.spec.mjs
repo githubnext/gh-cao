@@ -206,72 +206,77 @@ test("Setup navigation separates onboarding from gallery examples and authentica
     .toHaveAttribute("href", "/gh-cao/authentication/");
 });
 
-test("getting started supports one-step navigation and direct links", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  expect((await page.goto("setup-quickstarts/"))?.ok()).toBe(true);
-  const steps = page.locator(".onboarding-step-panel:not([hidden])");
-  const controls = page.getByRole("navigation", { name: "Onboarding steps" }).first();
-  await expect(controls).toContainText("Step 1 of 4");
-  await expect(steps).toHaveCount(1);
-  await controls.getByRole("link", { name: "Next", exact: true }).click();
-  await expect(page).toHaveURL(/#step-2---set-up-local-cao$/);
-  await expect(page.getByRole("heading", { name: "Step 2 - Set up local CAO" })).toBeFocused();
-  await expect(steps).toHaveCount(1);
-  await page.reload();
-  await expect(controls).toContainText("Step 2 of 4");
-  await controls.getByRole("link", { name: "Back", exact: true }).click();
-  await expect(controls).toContainText("Step 1 of 4");
-  await page.goBack();
-  await expect(controls).toContainText("Step 2 of 4");
-  await controls.getByRole("button", { name: "Show all steps", exact: true }).click();
-  await expect(steps).toHaveCount(4);
-  await controls.getByRole("button", { name: "Show one step at a time", exact: true }).click();
-  await expect(steps).toHaveCount(1);
-  for (const step of [3, 4]) {
-    await controls.getByRole("link", { name: "Next", exact: true }).click();
-    await expect(controls).toContainText(`Step ${step} of 4`);
-  }
-  await controls.getByRole("link", { name: "Optional: Add a workflow", exact: true }).click();
-  await expect(page).toHaveURL(/#optional---add-a-workflow$/);
-  await expect(page.getByRole("heading", { name: "Optional - add a workflow" })).toBeInViewport();
-});
-
-test("getting started keeps revealed steps in reach and prints the full guide", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("setup-quickstarts/");
-  const panels = page.locator(".onboarding-step-panel");
-  const bottom = page.getByRole("navigation", { name: "Onboarding steps" }).last();
-  await bottom.getByRole("button", { name: "Show all steps" }).press("Enter");
-  await expect(page.getByRole("heading", { name: "Step 2 - Set up local CAO" })).toBeFocused();
-  await bottom.getByRole("button", { name: "Show one step at a time" }).click();
-  const thirdStep = panels.nth(2);
-  await expect(thirdStep).toHaveAttribute("hidden", "until-found");
-  await thirdStep.dispatchEvent("beforematch");
-  await expect(page).toHaveURL(/#step-3---add-repositories-to-monitor$/);
-  await expect(thirdStep).not.toHaveAttribute("hidden");
-  await page.emulateMedia({ media: "print" });
-  await expect(panels.first()).toHaveCSS("content-visibility", "visible");
-  await expect(bottom).toBeHidden();
-});
-
-test("getting started remains readable without JavaScript", async ({ browser, baseURL }) => {
-  const page = await browser.newPage({ baseURL, javaScriptEnabled: false });
+test("getting started uses Starlight pagination without loading later steps", async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   try {
-    expect((await page.goto("setup-quickstarts/#step-3---add-repositories-to-monitor"))?.ok()).toBe(true);
-    await expect(page.locator("main").getByRole("heading", { name: /^Step [1-4] - / }).filter({ visible: true }))
-      .toHaveCount(4);
+    expect((await page.goto("setup-quickstarts/"))?.ok()).toBe(true);
+    await expect(page.locator("main")).toContainText("A first launch has no monitored repositories");
+    const content = page.locator(".sl-markdown-content");
+    const next = page.locator("main a[rel=next]");
+    const previous = page.locator("main a[rel=prev]");
+    await expect(previous).toHaveCount(0);
+    for (const [slug, heading, bodyText] of [
+      ["onboarding-set-up-local-cao", "Step 2 - Set up local CAO", "The confirmation dialog describes the effect."],
+      ["onboarding-add-repositories", "Step 3 - Add repositories to monitor", "The picker suggests your current checkout first"],
+      ["onboarding-overview", "Step 4 - Watch the Overview", "Collection starts after you approve."],
+      ["setup-reference", "Optional CAO setup and reference", "What each dashboard action does"],
+    ]) {
+      await expect(content).not.toContainText(bodyText);
+      await expect(next).toHaveAttribute("href", `/gh-cao/${slug}/`);
+      await next.click();
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
+      await expect(content).toContainText(bodyText);
+    }
+    await expect(next).toHaveCount(0);
+    await previous.click();
+    await expect(page).toHaveURL(/\/onboarding-overview\/$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/setup-reference\/$/);
   } finally {
     await page.close();
   }
 });
 
+test("onboarding screenshots sit beside instructions when there is room", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  expect((await page.goto("onboarding-add-repositories/"))?.ok()).toBe(true);
+  const example = page.locator(".onboarding-example");
+  const instruction = example.locator(":scope > :first-child");
+  const dark = example.locator('img[src*="-dialog-dark."]');
+  const light = example.locator('img[src*="-dialog-light."]');
+  await expect(instruction).toContainText("The picker suggests your current checkout first");
+  await expect(instruction).toContainText("Repositories are added to local CAO policy");
+  await expect(page.locator(".sl-markdown-content img:visible")).toHaveCount(1);
+  await expect(dark).toBeVisible();
+  await expect(light).toBeHidden();
+  await dark.scrollIntoViewIfNeeded();
+  await dark.evaluate(image => image.decode());
+  const desktopText = await instruction.boundingBox();
+  const desktopImage = await dark.boundingBox();
+  expect(desktopImage.x).toBeGreaterThan(desktopText.x + desktopText.width);
+  expect(desktopImage.y).toBeCloseTo(desktopText.y, 0);
+  expect(desktopImage.width).toBeLessThan(250);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.reload();
+  await expect(light).toBeVisible();
+  await expect(dark).toBeHidden();
+  await light.scrollIntoViewIfNeeded();
+  await light.evaluate(image => image.decode());
+  const mobileText = await instruction.boundingBox();
+  const mobileImage = await light.boundingBox();
+  expect(mobileImage.y).toBeGreaterThan(mobileText.y + mobileText.height);
+  expect(mobileImage.width).toBeLessThan(250);
+});
+
 test("getting started leads from monitoring to a separate optional campaign guide", async ({ page }, testInfo) => {
-  expect((await page.goto("setup-quickstarts/"))?.ok()).toBe(true);
+  expect((await page.goto("setup-reference/"))?.ok()).toBe(true);
   const content = page.locator(".sl-markdown-content");
   await expect(content.getByRole("heading", { name: "Optional - add a workflow", exact: true })).toBeVisible();
   await expect(content.getByRole("heading", { name: "Set up shared monitoring (optional)", exact: true })).toBeVisible();
   await expect(content).toContainText("Monitoring only: no campaign installation or new agentic work.");
-  await expect(content).toContainText("A first launch has no monitored repositories");
   await expect(content).not.toContainText("gh aw run");
   await expect(content).toContainText("gh cao GitHub CLI extension");
   await expect(content).toContainText("baseline monitoring runtime and policy");
