@@ -2,12 +2,14 @@ package main
 
 import (
 	"context"
+	"errors"
 	"reflect"
 	"strings"
 	"testing"
 
 	"github.com/githubnext/gh-cao/internal/dashboardquery"
 
+	"github.com/githubnext/gh-cao/server/internal/model"
 	"github.com/githubnext/gh-cao/server/internal/query"
 )
 
@@ -114,5 +116,76 @@ func TestReadCanonicalRejectsBeforeReading(t *testing.T) {
 	if _, err := readCanonical(context.Background(), nil, dashboardquery.CanonicalReadRequest{Kind: "bogus"}); err == nil ||
 		err.Error() != "unsupported canonical read kind" {
 		t.Fatalf("error = %v", err)
+	}
+}
+
+func TestCanonicalReadResultCopiesRowsAndAvailability(t *testing.T) {
+	value := model.Source{
+		Rows:     []model.Row{{"id": "a"}, {"id": "b"}},
+		Metadata: model.Metadata{"availability": "complete"},
+	}
+	got, err := canonicalReadResult(dashboardquery.CanonicalReadRequest{Kind: "collection", Collection: "runs"}, value)
+	if err != nil || !got.Available || len(got.Rows) != 2 || got.Rows[1]["id"] != "b" {
+		t.Fatalf("result = %#v, %v", got, err)
+	}
+	unavailable, err := canonicalReadResult(dashboardquery.CanonicalReadRequest{Kind: "collection", Collection: "runs"},
+		model.Source{Metadata: model.Metadata{"availability": "unavailable"}})
+	if err != nil || unavailable.Available || len(unavailable.Rows) != 0 {
+		t.Fatalf("unavailable result = %#v, %v", unavailable, err)
+	}
+}
+
+func TestCanonicalReadResultRequiresDailyRunCountExclusionEvidence(t *testing.T) {
+	for _, kind := range []string{"daily-run-counts", "daily-run-count-records"} {
+		t.Run(kind, func(t *testing.T) {
+			request := dashboardquery.CanonicalReadRequest{Kind: kind}
+			_, err := canonicalReadResult(request, model.Source{Metadata: model.Metadata{}})
+			if err == nil || err.Error() != "daily run-count exclusion evidence is unavailable" {
+				t.Fatalf("missing evidence error = %v", err)
+			}
+			_, err = canonicalReadResult(request, model.Source{Metadata: model.Metadata{"undated-run-count": "many"}})
+			if err == nil {
+				t.Fatal("non-numeric exclusion evidence was accepted")
+			}
+			got, err := canonicalReadResult(request, model.Source{Metadata: model.Metadata{"undated-run-count": 7}})
+			if err != nil || got.Undated != 7 {
+				t.Fatalf("result = %#v, %v", got, err)
+			}
+		})
+	}
+}
+
+func TestCanonicalReadResultSkipsExclusionEvidenceWhenUnavailable(t *testing.T) {
+	got, err := canonicalReadResult(dashboardquery.CanonicalReadRequest{Kind: "daily-run-counts"},
+		model.Source{Metadata: model.Metadata{"availability": "unavailable"}})
+	if err != nil || got.Available {
+		t.Fatalf("result = %#v, %v", got, err)
+	}
+}
+
+func TestCanonicalReadResultEnforcesBudgets(t *testing.T) {
+	value := model.Source{
+		Rows:     []model.Row{{"id": "a"}, {"id": "b"}, {"id": "c"}},
+		Metadata: model.Metadata{},
+	}
+	if _, err := canonicalReadResult(dashboardquery.CanonicalReadRequest{Kind: "collection", MaxRows: 2}, value); !errors.Is(err, dashboardquery.ErrSnapshotInputBudget) {
+		t.Fatalf("row budget error = %v", err)
+	}
+	if _, err := canonicalReadResult(dashboardquery.CanonicalReadRequest{Kind: "collection", MaxRows: 3}, value); err != nil {
+		t.Fatalf("row budget at limit rejected: %v", err)
+	}
+	got, err := canonicalReadResult(dashboardquery.CanonicalReadRequest{Kind: "collection", MaxBytes: 10}, value)
+	if !errors.Is(err, dashboardquery.ErrSnapshotInputBudget) || got.Rows != nil {
+		t.Fatalf("byte budget = %#v, %v", got, err)
+	}
+	if _, err := canonicalReadResult(dashboardquery.CanonicalReadRequest{Kind: "collection", MaxBytes: 1 << 20}, value); err != nil {
+		t.Fatalf("generous byte budget rejected: %v", err)
+	}
+}
+
+func TestCanonicalReadResultRejectsUnencodableRows(t *testing.T) {
+	value := model.Source{Rows: []model.Row{{"bad": make(chan int)}}, Metadata: model.Metadata{}}
+	if _, err := canonicalReadResult(dashboardquery.CanonicalReadRequest{Kind: "collection"}, value); err == nil {
+		t.Fatal("unencodable row was accepted")
 	}
 }
