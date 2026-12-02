@@ -157,6 +157,8 @@ model ExtensionUpdateStatus {
   updatable: boolean;
   /** Why in-place update is unavailable, for example a development build, Windows or a symlinked executable. */
   reason?: string;
+  /** Why published releases could not be read, for example while offline; the status then reports no release and no update. */
+  checkError?: string;
   checkedAt: string;
 }
 
@@ -217,7 +219,7 @@ namespace Operations {
     { @statusCode code: 202; @body body: { requested: true } } |
     Unauthorized | NotFound | Failure<502>;
 
-  /** Local `gh cao dashboard` only: asks the owning CLI process which gh cao release is newest on the selected channel (default `latest`). Requires the local bearer capability; not registered for hosted OAuth deployments. Release lists come from github.com/githubnext/gh-cao through the CLI's gh credentials and are cached briefly. Returns 404 when the owning process does not expose update control and 502 when it cannot list releases. */
+  /** Local `gh cao dashboard` only: asks the owning CLI process which gh cao release is newest on the selected channel (default `latest`). Requires the local bearer capability; not registered for hosted OAuth deployments. Release lists come from github.com/githubnext/gh-cao through the CLI's gh credentials and are cached briefly. When releases cannot be listed, for example while offline, it still returns 200 with `checkError` set and no release or update. Returns 404 when the owning process does not expose update control and 502 when the owning process is unavailable or returns an invalid status. */
   @useAuth(BearerAuth)
   @route("/api/v1/extension/update")
   @get op extensionUpdateStatus(@query channel?: ExtensionUpdateChannel):

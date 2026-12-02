@@ -16,7 +16,7 @@ export const EXTENSION_UPDATE_CHANNEL_KEY = 'cao-extension-update-channel';
 export const EXTENSION_UPDATE_CHECK_INTERVAL_MS = 60 * 60 * 1000;
 
 /** @typedef {'latest' | 'prerelease'} ExtensionUpdateChannel */
-/** @typedef {{ current: string, channel: ExtensionUpdateChannel, latest?: string, latestUrl?: string, prerelease?: boolean, updateAvailable: boolean, updatable: boolean, reason?: string }} ExtensionUpdateStatus */
+/** @typedef {{ current: string, channel: ExtensionUpdateChannel, latest?: string, latestUrl?: string, prerelease?: boolean, updateAvailable: boolean, updatable: boolean, reason?: string, checkError?: string }} ExtensionUpdateStatus */
 
 /** @returns {ExtensionUpdateChannel} */
 function storedChannel() {
@@ -119,6 +119,8 @@ export function renderExtensionUpdateControl({ reload = () => globalThis.locatio
       action = result.latestUrl
         ? h('a', { href: result.latestUrl, title: result.reason ?? '' }, `${result.latest} available`)
         : h('span', { title: result.reason ?? '' }, `${result.latest} available`);
+    } else if (result?.checkError) {
+      action = h('span', { className: 'report-footer-extension-current', title: result.checkError }, 'Release check unavailable');
     } else if (result) {
       action = h('span', { className: 'report-footer-extension-current', title: `Newest ${result.channel} release` }, 'Up to date');
     }

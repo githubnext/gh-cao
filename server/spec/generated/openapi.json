@@ -1763,7 +1763,7 @@
     "/api/v1/extension/update": {
       "get": {
         "operationId": "Operations_extensionUpdateStatus",
-        "description": "Local `gh cao dashboard` only: asks the owning CLI process which gh cao release is newest on the selected channel (default `latest`). Requires the local bearer capability; not registered for hosted OAuth deployments. Release lists come from github.com/githubnext/gh-cao through the CLI's gh credentials and are cached briefly. Returns 404 when the owning process does not expose update control and 502 when it cannot list releases.",
+        "description": "Local `gh cao dashboard` only: asks the owning CLI process which gh cao release is newest on the selected channel (default `latest`). Requires the local bearer capability; not registered for hosted OAuth deployments. Release lists come from github.com/githubnext/gh-cao through the CLI's gh credentials and are cached briefly. When releases cannot be listed, for example while offline, it still returns 200 with `checkError` set and no release or update. Returns 404 when the owning process does not expose update control and 502 when the owning process is unavailable or returns an invalid status.",
         "parameters": [
           {
             "name": "channel",
@@ -4719,6 +4719,10 @@
           "reason": {
             "type": "string",
             "description": "Why in-place update is unavailable, for example a development build, Windows or a symlinked executable."
+          },
+          "checkError": {
+            "type": "string",
+            "description": "Why published releases could not be read, for example while offline; the status then reports no release and no update."
           },
           "checkedAt": {
             "type": "string"

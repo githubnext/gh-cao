@@ -56,6 +56,7 @@ type extensionUpdateStatus struct {
 	UpdateAvailable bool   `json:"updateAvailable"`
 	Updatable       bool   `json:"updatable"`
 	Reason          string `json:"reason,omitempty"`
+	CheckError      string `json:"checkError,omitempty"`
 	CheckedAt       string `json:"checkedAt"`
 }
 
@@ -226,11 +227,7 @@ func (u *extensionUpdater) Check(ctx context.Context, channel string) (extension
 	if err != nil {
 		return extensionUpdateStatus{}, err
 	}
-	status := extensionUpdateStatus{
-		Current: u.version, Channel: channel,
-		Updatable: u.executable != "", Reason: u.reason,
-		CheckedAt: u.now().UTC().Format(time.RFC3339),
-	}
+	status := u.baseStatus(channel)
 	release, found := selectExtensionRelease(releases, channel)
 	if !found {
 		return status, nil
@@ -240,6 +237,14 @@ func (u *extensionUpdater) Check(ctx context.Context, channel string) (extension
 	latest, _ := parseExtensionVersion(release.Tag)
 	status.UpdateAvailable = ok && compareExtensionVersions(latest, current) > 0
 	return status, nil
+}
+
+func (u *extensionUpdater) baseStatus(channel string) extensionUpdateStatus {
+	return extensionUpdateStatus{
+		Current: u.version, Channel: channel,
+		Updatable: u.executable != "", Reason: u.reason,
+		CheckedAt: u.now().UTC().Format(time.RFC3339),
+	}
 }
 
 // Update installs the expected release for the channel and requests a restart.
@@ -370,14 +375,17 @@ func (u *extensionUpdater) register(mux *http.ServeMux, prefix string) {
 	mux.HandleFunc("GET "+prefix+"/extension", func(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
 		defer cancel()
-		status, err := u.Check(ctx, r.URL.Query().Get("channel"))
+		channel, err := normalizeExtensionChannel(r.URL.Query().Get("channel"))
 		if err != nil {
-			code := http.StatusBadGateway
-			if _, channelErr := normalizeExtensionChannel(r.URL.Query().Get("channel")); channelErr != nil {
-				code = http.StatusBadRequest
-			}
-			http.Error(w, err.Error(), code)
+			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
+		}
+		status, err := u.Check(ctx, channel)
+		if err != nil {
+			// Release lookup is advisory: offline or rate-limited dashboards
+			// report an unknown release instead of failing the request.
+			status = u.baseStatus(channel)
+			status.CheckError = "published gh cao releases could not be read"
 		}
 		writeExtensionJSON(w, http.StatusOK, status)
 	})

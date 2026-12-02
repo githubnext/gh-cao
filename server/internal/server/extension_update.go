@@ -21,6 +21,7 @@ type ExtensionUpdateStatus struct {
 	UpdateAvailable bool   `json:"updateAvailable"`
 	Updatable       bool   `json:"updatable"`
 	Reason          string `json:"reason,omitempty"`
+	CheckError      string `json:"checkError,omitempty"`
 	CheckedAt       string `json:"checkedAt"`
 }
 

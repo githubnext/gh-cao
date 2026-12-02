@@ -66,6 +66,16 @@ describe('gh cao extension update control', () => {
     expect(control.textContent).toContain('Up to date');
   });
 
+  it('reports an unavailable release check without claiming the extension is current', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse(200, { current: 'v0.2.5', channel: 'latest', updateAvailable: false, updatable: true, checkError: 'published gh cao releases could not be read', checkedAt: '2026-12-01T00:00:00Z' })));
+    const control = /** @type {HTMLElement} */ (renderExtensionUpdateControl());
+    document.body.append(control);
+    await settle();
+    expect(control.querySelector('button')).toBeNull();
+    expect(control.textContent).toContain('Release check unavailable');
+    expect(control.textContent).not.toContain('Up to date');
+  });
+
   it('links to the release when this installation cannot update in place', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => jsonResponse(200, { ...available, channel: 'latest', updatable: false, reason: 'development build' })));
     const control = /** @type {HTMLElement} */ (renderExtensionUpdateControl());

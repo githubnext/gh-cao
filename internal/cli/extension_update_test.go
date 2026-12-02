@@ -209,3 +209,24 @@ func TestDashboardRestartPreservesListenerAndToken(t *testing.T) {
 		t.Fatalf("generated = %q, %v", generated, err)
 	}
 }
+
+func TestExtensionUpdateStatusReportsUnavailableReleaseList(t *testing.T) {
+	updater, _, _ := fakeExtensionUpdater(t, "v0.2.5", nil, "")
+	updater.list = func(context.Context) ([]extensionRelease, error) { return nil, errors.New("offline") }
+	mux := http.NewServeMux()
+	updater.register(mux, "/api")
+	recorder := httptest.NewRecorder()
+	mux.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/api/extension?channel=prerelease", nil))
+	var status extensionUpdateStatus
+	if recorder.Code != http.StatusOK || json.Unmarshal(recorder.Body.Bytes(), &status) != nil {
+		t.Fatalf("status = %d %s", recorder.Code, recorder.Body)
+	}
+	if status.CheckError == "" || status.Latest != "" || status.UpdateAvailable || status.Channel != "prerelease" {
+		t.Fatalf("unavailable release list = %#v", status)
+	}
+	recorder = httptest.NewRecorder()
+	mux.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/api/extension?channel=nightly", nil))
+	if recorder.Code != http.StatusBadRequest {
+		t.Fatalf("unknown channel status = %d", recorder.Code)
+	}
+}
