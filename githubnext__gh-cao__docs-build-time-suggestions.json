@@ -1,37 +1,7 @@
 {
  "source_sha": "86a40106d9b23696acab1c041dc931f0ae2c6e84",
- "next_category": "scheduling, concurrency, and avoidable rebuilds",
+ "next_category": "dependency installation and caching",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-01T14:37:54Z",
-   "worker_run_id": "46669016830",
-   "correlation_id": "46668041330-5224",
-   "category": "scheduling, concurrency, and avoidable rebuilds",
-   "evidence_run_ids": [
-    "46583838322",
-    "46535513602",
-    "46535469746",
-    "46417342589",
-    "46359803508",
-    "46311517795",
-    "46229060065",
-    "46112002022",
-    "46096092127",
-    "46087985290",
-    "46084274322",
-    "46083736881",
-    "46079202906",
-    "46063977690",
-    "46039371250",
-    "46035260702",
-    "46032342667",
-    "45945806016",
-    "45897897785",
-    "45897824716"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 46583838322 (schedule, 770af9d, 2026-12-01T05:33:37Z) .. 45897824716 (push, a794462, 2026-11-26T21:23:37Z); 15 push, 5 schedule, 20 success, 0 failed, 0 cancelled. Live at 2026-12-01T14:37:54Z: docs.yml run list same 20 IDs, none queued or newer; main 770af9d = source_sha; open self-care:docs-build-time-investigator issues: none (label and title search []). Live Jobs spot-check of 46583838322 matches run_timings (build created 05:33:38, started 05:33:40, build 61 s; handoff 5 s; deploy 9 s; exec 75 s). Recomputed queue (n=20, nearest-rank): median 3, p90 5, max 62, mean 8.35 s = 11.1 pct of exec median 75.5 s; 15 pct gate 11.32 s unmet even at zero queue; 60 s gate unmet. Serialization waits: 46535513602 62 s behind 46535469746; 45897897785 45 s behind 45897824716 = 2 of 20 runs, mean about 5 s per run. Cancel-in-progress and build/deploy split still rejected (deploy safety; 5 s per-run saving). 0 of 15 push heads avoidable (build-consumed). Schedule kept for synthetic-date freshness (Date.now). No suggestion; next_category advanced to dependency installation and caching."
-  },
   {
    "evaluated_at": "2026-12-01T14:54:42Z",
    "worker_run_id": "46672188637",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 46772169212 (push, 10596da, 2026-12-01T23:41:34Z) .. 46035260702 (push, 53b944e, 2026-11-27T16:38:06Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list at 2026-12-02T00:45:16Z: same 20 IDs, none queued or newer; main 86a4010 = release-only commit (file list excludes docs.yml and docs paths), so source_sha advanced to 86a4010 with docs.yml unchanged since 063cbe9. Live Jobs spot-check 46772169212 matched run_timings (queue 4, build 52, deploy 11, exec 68). Recomputed removable (handoff+configure+upload+deploy setup, Deploy Pages excluded): median 8 (interp 8.5), p90 10, max 10 = about 11 pct of exec median 74.5 s; 15 pct gate 11.2 s and 60 s gate unmet even at full removal. Open self-care:docs-build-time-investigator issues: none. No suggestion; next_category advanced to scheduling, concurrency, and avoidable rebuilds."
+  },
+  {
+   "evaluated_at": "2026-12-02T01:20:00Z",
+   "worker_run_id": "46785444237",
+   "correlation_id": "46784503720-5254",
+   "category": "scheduling, concurrency, and avoidable rebuilds",
+   "evidence_run_ids": [
+    "46772169212",
+    "46750875205",
+    "46722430627",
+    "46719644633",
+    "46583838322",
+    "46535513602",
+    "46535469746",
+    "46417342589",
+    "46359803508",
+    "46311517795",
+    "46229060065",
+    "46112002022",
+    "46096092127",
+    "46087985290",
+    "46084274322",
+    "46083736881",
+    "46079202906",
+    "46063977690",
+    "46039371250",
+    "46035260702"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 46772169212 (push, 10596da, 2026-12-01T23:41:34Z) .. 46035260702 (push, 53b944e, 2026-11-27T16:38:06Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled. Live at 2026-12-02T01:17Z: docs.yml 20 newest completed = same IDs; no queued or in-progress docs.yml runs except stale 37642403569 (created 2026-10-07). main 86a4010 = source_sha. Open self-care:docs-build-time-investigator issues: none. Recomputed queue from run_timings (n=20): median 3, p90 nearest-rank 4, max 62, mean 6.35 s = 8.5 pct of exec median 74.5 s; 15 pct gate 11.17 s and 60 s gate unmet even at zero queue. Live Jobs spot-check 46535513602: run created 23:19:05Z, build created 23:20:04Z (queued behind 46535469746, 62 s). New push heads since last scheduling pass: 6a658eb (*/aw.yml and docs/** matched, build-consumed), 5df056a (dashboard/site/** matched), 10596da (docs/** and dashboard/site/** matched); 0 of 16 push heads avoidable. Serialization waits in 2 of 20 runs (mean about 5.35 s per run). Cancel-in-progress and build/deploy split remain rejected (deploy safety; no repeated superseding evidence). Schedule kept for synthetic-date freshness. No suggestion, no issue; next_category advanced to dependency installation and caching."
   }
  ],
  "docs_cache_model": {
@@ -1804,11 +1804,11 @@
   }
  },
  "scheduling_last_checked": {
-  "evaluated_at": "2026-12-01T22:54:37Z",
-  "worker_run_id": "46763741524",
-  "correlation_id": "46762853755-5249",
-  "source_sha": "3b5cad9fff993887539f2f2d821d905dc198b289",
-  "verdict": "not actionable (unchanged): queue median 3 p90 4 max 62, mean 6.35 s = 8.3 pct of exec median 76.5; 15 pct gate 11.47 s and 60 s gate unmet; 0 of 16 push heads avoidable (3b5cad9 build-consumed via docs/ input); schedule kept for synthetic-date freshness"
+  "evaluated_at": "2026-12-02T01:20:00Z",
+  "worker_run_id": "46785444237",
+  "correlation_id": "46784503720-5254",
+  "source_sha": "86a40106d9b23696acab1c041dc931f0ae2c6e84",
+  "verdict": "not actionable (unchanged): queue median 3 p90 4 max 62, mean 6.35 s = 8.5 pct of exec median 74.5; 15 pct gate 11.17 s and 60 s gate unmet; 0 of 16 push heads avoidable (6a658eb, 5df056a, 10596da build-consumed); schedule kept for synthetic-date freshness"
  },
  "checkout_issue_status": {
   "observed_at": "2026-11-30T22:20:48Z",
