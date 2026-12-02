@@ -103,7 +103,7 @@ policy.
 
 **Documentation priorities**
 
-- Start with the [local quickstart](setup-quickstarts.md#open-a-local-dashboard-no-deployment),
+- Start with the [local quickstart](setup-reference.md#open-a-local-dashboard-no-deployment),
   not hosted deployment instructions.
 - Explain how to open and stop a session, protect the token and cache, and
   recognize incomplete or stale evidence.

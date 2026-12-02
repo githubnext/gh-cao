@@ -64,7 +64,7 @@ automatically every five minutes: **no cloud deployment does not mean offline**.
 The recent evidence window and session lifetime default to, and cannot exceed,
 48 hours; collection is bounded, not a complete historical backfill.
 Press **Ctrl-C** to stop serving and collection while retaining the cache.
-See the [local dashboard quickstart](docs/setup-quickstarts.md#open-a-local-dashboard-no-deployment)
+See the [local dashboard quickstart](docs/setup-reference.md#open-a-local-dashboard-no-deployment)
 for scope, cache reuse, and evidence limits.
 
 ## Set up shared monitoring when ready

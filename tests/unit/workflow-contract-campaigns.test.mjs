@@ -354,7 +354,7 @@ test("root campaign resolves the single CAO bootstrap runtime", () => {
   const rootManifest = readFileSync(join(root, "aw.yml"), "utf8");
   const controlPlaneManifest = parse(rootManifest);
   const setupSkill = caoTaskGuide("setup");
-  const quickstart = readFileSync(join(root, "docs", "setup-quickstarts.md"), "utf8");
+  const quickstart = readFileSync(join(root, "docs", "setup-reference.md"), "utf8");
   const operations = readFileSync(join(root, "docs", "operations.md"), "utf8");
   const authentication = readFileSync(join(root, "docs", "authentication.md"), "utf8");
   const admission = readFileSync(join(root, "docs", "admission.md"), "utf8");
@@ -433,7 +433,7 @@ test("authentication setup guides link shared onboarding and retain profile boun
     ["setup-fine-grained-pat.md", "token"],
   ]) {
     const document = readFileSync(join(root, "docs", guide), "utf8");
-    assert.match(document, /setup-quickstarts\.md#step-1---install-cao/, guide);
+    assert.match(document, /setup-reference\.md#step-1---install-cao/, guide);
     assert.match(document, /cao-cli\.md#control-plane-installer/, guide);
     assert.match(document, /\ngh cao setup\n/, guide);
     assert.ok(document.includes(`**\`${profile}\`**`), guide);
@@ -442,7 +442,7 @@ test("authentication setup guides link shared onboarding and retain profile boun
     assert.match(document, /credential-only changes after setup/, guide);
     assert.match(document, /gh cao setup auth/, guide);
     assert.match(document, /gh cao doctor/, guide);
-    assert.match(document, /setup-quickstarts\.md#step-3---publish-and-open-your-dashboard/, guide);
+    assert.match(document, /setup-reference\.md#step-3---publish-and-open-your-dashboard/, guide);
     assert.match(document, /publication requires separate approval/, guide);
     assert.match(document, /declining or unattended setup\s+leaves files local/, guide);
     assert.match(document, /Publication is not proof that collection or deployment has completed/, guide);
@@ -584,7 +584,7 @@ test("README routes zero-to-CAO requests to the setup guide", () => {
   const readme = readFileSync(join(root, "README.md"), "utf8");
   const setupSkillPath = join(root, ".github", "cao", "instructions", "setup.md");
   const setupSkill = readFileSync(setupSkillPath, "utf8");
-  const setupQuickstart = readFileSync(join(root, "docs", "setup-quickstarts.md"), "utf8");
+  const setupQuickstart = readFileSync(join(root, "docs", "setup-reference.md"), "utf8");
   const setupReferences = Object.fromEntries([
     "authentication",
     "implementation-details",

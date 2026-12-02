@@ -45,7 +45,7 @@ window defaults to seven days, with resumable historical discovery; the server
 lifetime remains capped at 48 hours per invocation. The data-status tooltip shows ingestion
 progress and quota pauses. Acquisition preserves API headroom and does not
 promise complete upstream or artifact coverage. Press **Ctrl-C** to stop while retaining
-the cache. See the [local quickstart](setup-quickstarts.md#open-a-local-dashboard-no-deployment)
+the cache. See the [local quickstart](setup-reference.md#open-a-local-dashboard-no-deployment)
 for installation, optional cache reuse, and evidence limits.
 
 ### Cross-platform serving tests
