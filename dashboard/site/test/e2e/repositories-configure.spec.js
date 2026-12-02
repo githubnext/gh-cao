@@ -14,7 +14,7 @@ for (const { width, empty = false } of [{ width: 1440 }, { width: 390 }, { width
     await mkdir(temporaryRoot, { recursive: true });
     const directory = await mkdtemp(join(temporaryRoot, 'repository-configure-'));
     let executions = 0;
-    /** @type {Array<{ text: string, limit: number }>} */
+    /** @type {Array<{ id: string, text: string, limit: number }>} */
     const lookups = [];
     /** @type {string[]} */
     const canceledLookups = [];
@@ -87,7 +87,10 @@ for (const { width, empty = false } of [{ width: 1440 }, { width: 390 }, { width
       await expect(add).toBeVisible({ timeout: 30_000 });
       await page.screenshot({ path: testInfo.outputPath(`repositories-${width}.png`), fullPage: true });
       await testInfo.attach(`repositories-${width}`, { path: testInfo.outputPath(`repositories-${width}.png`), contentType: 'image/png' });
-      if (width <= 700) {
+      if (empty) {
+        await expect(page.locator('[data-page-id="repositories"]')).toHaveAttribute('data-page-prerequisite-unavailable', 'true');
+        await addToggle.click();
+      } else if (width <= 700) {
         await page.getByRole('button', { name: 'Switch to Cards view', exact: true }).click();
         await page.getByRole('button', { name: 'Switch to Table view', exact: true }).click();
       } else {
@@ -106,7 +109,7 @@ for (const { width, empty = false } of [{ width: 1440 }, { width: 390 }, { width
       await expect(input).toHaveAttribute('autocorrect', 'off');
       await expect(confirm).toBeDisabled();
       await expect(dialog.getByRole('option', { name: /Acme\/Available Repository listed by GitHub/ })).toBeVisible();
-      expect(lookups).toEqual([{ text: '', limit: 20 }]);
+      expect(lookups).toEqual([{ id: 'add-repository', text: '', limit: 20 }]);
       await input.fill('octo');
       await page.waitForTimeout(400);
       expect(lookups).toHaveLength(1);
@@ -116,7 +119,10 @@ for (const { width, empty = false } of [{ width: 1440 }, { width: 390 }, { width
       await input.pressSequentially('e', { delay: 30 });
       await expect(confirm).toBeDisabled();
       await dialog.getByRole('option', { name: /Octo\/Example Repository returned by GitHub/ }).click();
-      expect(lookups).toEqual([{ text: '', limit: 20 }, { text: 'octo/e', limit: 20 }]);
+      expect(lookups).toEqual([
+        { id: 'add-repository', text: '', limit: 20 },
+        { id: 'add-repository', text: 'octo/e', limit: 20 }
+      ]);
       await expect(input).toHaveValue('Octo/Example');
       await expect(dialog.locator('.cli-action-command')).toHaveText('gh cao repos add Octo/Example');
       await expect(confirm).toBeEnabled();

@@ -489,14 +489,30 @@ test('phone Workflows page cycles through chart, table, and card-list views', as
 test('production chart and table pages expose consistent desktop and mobile view controls', async ({ page }) => {
   const documentModel = authoritativeDashboard;
   await page.setViewportSize({ width: 1200, height: 900 });
+  await page.route('http://dashboard.test/navigation-inventory.json', (route) => route.fulfill({
+    contentType: 'application/json',
+    body: JSON.stringify({
+      repositories: {
+        rows: [{ organization: 'octo', repository: 'repo' }],
+        metadata: { 'as-of': new Date().toISOString(), completeness: 'complete', freshness: 'fresh' }
+      }
+    })
+  }));
   await page.setContent(`
     <div id="root"></div>
     <script type="module">
       import { renderDashboard } from ${JSON.stringify(buildPresenterModuleUrl())};
+      import { loadCanonicalDashboardSources } from 'http://dashboard.test/src/data-processor.js';
+      const documentModel = ${JSON.stringify(documentModel)};
+      const sources = await loadCanonicalDashboardSources(
+        'http://dashboard.test/navigation-inventory.json',
+        ['repository-navigation-availability'],
+        documentModel.dashboard
+      );
       window.location.hash = '#page-repositories';
       document.querySelector('#root').append(renderDashboard({
-        document: ${JSON.stringify(documentModel)},
-        sources: {}
+        document: documentModel,
+        sources
       }));
     </script>
   `);

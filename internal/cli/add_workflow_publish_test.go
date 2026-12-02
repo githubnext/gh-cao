@@ -498,7 +498,7 @@ func TestWorkflowAddFlagsApproveAndRunPublishedWorkflow(t *testing.T) {
 		case args[0] == "aw" && args[1] == "compile":
 			return "", "", nil
 		case args[0] == "aw" && args[1] == "parse":
-			return fakeWorkflowParse(t, args)
+			return runWorkflowParse(t, args)
 		case args[0] == "aw" && args[1] == "run":
 			runs = append(runs, args)
 			return `[{"workflow":"daily-repo-status","lock_file":"daily-repo-status.lock.yml","status":"triggered"}]`,

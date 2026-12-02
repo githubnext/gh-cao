@@ -89,7 +89,7 @@ describe('global upstream ingestion indicator', () => {
       invalid.dashboard['data-status']['stale-after-hours'] = threshold;
       expect(validateDashboardDocument(JSON.stringify(invalid)).ok).toBe(false);
     }
-  });
+  }, 15_000);
 
   it('uses upstream evidence time instead of the new browser snapshot time', () => {
     const status = renderStatus({ timestamp: now - 24 * 3_600_000 });

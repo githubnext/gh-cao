@@ -1563,6 +1563,8 @@ test('DLS-DOC-014 horizon details are available in the expanded window picker', 
     <div id="root"></div>
     <script type="module">
       import { renderDashboard } from ${JSON.stringify(presenterModuleUrl)};
+      import { renderDashboardCurrentStatus } from 'http://dashboard.test/src/components/refresh-error.js';
+      import { bindStatusToHorizon } from 'http://dashboard.test/src/components/dashboard-horizon.js';
       const documentModel = {
         languageVersion: '0.1.0',
         dashboard: {
@@ -1594,24 +1596,30 @@ test('DLS-DOC-014 horizon details are available in the expanded window picker', 
           }
         }
       };
-      document.querySelector('#root').append(renderDashboard({ document: documentModel, sources }));
+      const dashboard = renderDashboard({ document: documentModel, sources });
+      const horizon = dashboard.querySelector('.dashboard-horizon');
+      const status = renderDashboardCurrentStatus(
+        { createdAt: '2026-09-01T12:00:00Z' }, { refreshing: true, mobileHeader: dashboard }
+      );
+      horizon.after(status);
+      bindStatusToHorizon(status, horizon);
+      document.querySelector('#root').append(dashboard);
     </script>
   `);
 
-  const trigger = page.getByRole('button', { name: /Horizon 1 week/ });
+  const trigger = page.locator('.dashboard-current-status .tooltip-trigger');
   const details = page.getByRole('group', { name: 'Horizon details' });
   await expect(page.getByRole('button', { name: 'Horizon details', exact: true })).toHaveCount(0);
   await expect(details).toBeHidden();
   await trigger.click();
   await expect(details).toBeVisible();
+  await details.locator('summary').click();
   await expect(details).toContainText('StartAug 25, 2026, 12:00 PM UTC');
   await expect(details).toContainText('EndSep 1, 2026, 12:00 PM UTC');
   await expect(details).toContainText('Duration1 week');
 
   await page.setViewportSize({ width: 393, height: 852 });
   await page.locator('.mobile-nav-menu > summary').click();
-  await expect(details).toBeHidden();
-  await trigger.click();
   await expect(details).toBeVisible();
   await expect(page.locator('.report-footer .refresh-button')).toHaveCount(0);
   const actionBoxes = await page.locator('.report-actions > *').evaluateAll((items) => items.map((item) => {

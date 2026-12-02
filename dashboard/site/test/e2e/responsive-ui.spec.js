@@ -453,13 +453,13 @@ test('full-view content fills the available width without outer gutters', async 
   });
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.locator('.org-sidebar')).toHaveCSS('margin-bottom', '8px');
+  await expect(page.locator('.org-sidebar')).toHaveCSS('margin-bottom', '0px');
   expect(await page.locator('.app-shell').evaluate((shell) => {
     const sidebar = shell.querySelector('.org-sidebar');
     const main = shell.querySelector('.app-main');
     if (!sidebar || !main) throw new Error('Expected sidebar and main content.');
     return main.getBoundingClientRect().top - sidebar.getBoundingClientRect().bottom;
-  })).toBe(8);
+  })).toBe(0);
   await expect.poll(contentLayout).toEqual({
     left: 0,
     right: 0,
