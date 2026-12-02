@@ -13,14 +13,6 @@ const ecosystemModel = readFileSync("docs/lib/workflow-ecosystem.mjs", "utf8");
 const workflowRun = readFileSync("docs/components/WorkflowRun.astro", "utf8");
 const illustrationIcons = readFileSync("docs/components/workflow-illustration-icons.mjs", "utf8");
 const campaignPage = readFileSync("docs/pages/catalog/index.astro", "utf8");
-const terminal = readFileSync("docs/components/TerminalDemo.astro", "utf8");
-let terminalText = terminal;
-let previousTerminalText;
-do {
-  previousTerminalText = terminalText;
-  terminalText = terminalText.replaceAll(/<[^>]+>/g, "");
-} while (terminalText !== previousTerminalText);
-terminalText = terminalText.replaceAll(/[<>]/g, "");
 const headerLinks = readFileSync("docs/components/HeaderLinks.astro", "utf8");
 const catalog = readFileSync("docs/lib/catalog.ts", "utf8");
 const astroConfig = readFileSync("astro.config.mjs", "utf8");
@@ -38,37 +30,9 @@ test("landing page presents the product through real operational surfaces", () =
   assert.doesNotMatch(hero, /cao-dashboard-(?:run-history|campaign-value)|runs-story/);
   assert.match(hero, /ThemeImage/);
   assert.doesNotMatch(hero, /hero-callout|phone-float/);
-  assert.match(hero, /Setup, authentication, and rollout/);
-  assert.match(hero, /\.terminal-story \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
-  assert.match(hero, /Roll out with confidence\./);
-  assert.match(hero, /Start with monitoring\./);
-  assert.match(hero, /derive the simplest structure/);
-  assert.match(hero, /outcome, target scope, and execution requirements/);
-  assert.match(hero, /Dependabot campaign, pairing a central orchestrator with one-target workers/);
-  assert.match(hero, /repository scope, read\/write credentials and review\/live policy explicit/);
-  assert.match(hero, /href="\/gh-cao\/operation-patterns\/"/);
-  assert.match(terminalText, /gh extension install githubnext\/gh-cao/);
-  assert.equal([...terminal.matchAll(/<code>/g)].length, 3);
-  assert.match(terminalText, /gh cao setup/);
-  assert.match(terminalText, /Add the Dependabot campaign to CAO/);
-  assert.match(terminalText, /Installed extension githubnext\/gh-cao/);
-  assert.match(terminalText, /Next: gh cao doctor/);
-  assert.match(terminalText, /then review, commit and push the installed files/);
-  assert.match(terminalText, /Monitoring configured locally\. No commit or push was performed/);
-  assert.match(terminalText, /Example agent request — not a CLI command/);
-  assert.match(terminal, /data-terminal-request="integration"/);
-  assert.match(terminalText, /Keep policy disabled, review-only, and scoped to one repo/);
-  assert.match(terminalText, /Install githubnext\/gh-cao\/dependabot/);
-  assert.match(terminalText, /Use its central orchestrator and one-target workers/);
-  assert.match(terminalText, /Review the campaign files and policy\. Do not enable or run/);
-  assert.doesNotMatch(terminal, /data-terminal-output="rollout"|\bjq\b/);
-  assert.doesNotMatch(terminalText, /Daily Repo Status|as standalone/);
-  assert.doesNotMatch(terminal, /<a\b|href=/);
-  assert.doesNotMatch(terminal, /result-mark|Ready to review and publish/);
-  assert.doesNotMatch(terminalText, /(?<![\w-])cao\.sh|gh cao validate|gh aw run|--raw-field|integrate-cao-workflow/);
   assert.deepEqual(
     [...hero.matchAll(/<section class="product-story ([^"]+)"/g)].map(([, classes]) => classes),
-    ["dispatch-story", "maintenance-story", "terminal-story", "factory-story", "decision-story", "repo-assist-story", "snippet-story evolution-story", "snippet-story backend-story", "snippet-story webhook-story", "snippet-story agentic-workflows-story", "safety-story"],
+    ["dispatch-story", "maintenance-story", "onboarding-story", "factory-story", "decision-story", "repo-assist-story", "snippet-story evolution-story", "snippet-story backend-story", "snippet-story webhook-story", "snippet-story agentic-workflows-story", "safety-story"],
   );
   assert.match(hero, /aria-labelledby="maintenance-title" data-reveal data-slideshow-slide/);
   assert.match(hero, /One control plane/);
@@ -131,10 +95,8 @@ test("landing page keeps the hero and supporting copy concise", () => {
   assert.ok(tagline && wordCount(tagline) <= 40, "hero tagline should stay within forty words");
   const paragraphs = [...hero.matchAll(/<p>\s*([\s\S]*?)<\/p>/g)];
   assert.equal(paragraphs.length, 15);
-  const terminalParagraph = hero.match(/id="terminal-title"[\s\S]*?<p>\s*([\s\S]*?)<\/p>/)?.[1];
   for (const [, paragraph] of paragraphs) {
-    const budget = paragraph === terminalParagraph ? 60 : 30;
-    assert.ok(wordCount(paragraph) <= budget, `supporting paragraph should stay within ${budget} words`);
+    assert.ok(wordCount(paragraph) <= 30, "supporting paragraph should stay within 30 words");
   }
   assert.doesNotMatch(hero, /<ul class="story-points">/);
 });
@@ -285,7 +247,6 @@ test("landing keeps real snapshots without a duplicate fictional evidence board"
   assert.match(hero, /Example snapshot\. Dashboard maintenance/);
   assert.match(hero, /id="evidence-title"/);
   assert.match(hero, /id="decision-title"/);
-  assert.match(hero, /review\/live policy explicit/);
   assert.match(hero, /Reviewed policy controls scope, enablement, and review\/live mode/);
 });
 
@@ -347,21 +308,12 @@ test("gateway hero diagram shows service logos and approved dispatch without an 
   assert.doesNotMatch(diagrams, /<script|data-slideshow-snippet/);
 });
 
-test("terminal prefers GitHub CLI installation and matches the production CLI", () => {
-  const setup = readFileSync("internal/cli/native_setup.go", "utf8");
+test("installation and optional integration retain their operator guidance", () => {
   const installation = "gh extension install githubnext/gh-cao";
-  assert.ok(terminalText.includes(installation));
-  assert.ok(readFileSync("README.md", "utf8").includes(installation));
-  assert.doesNotMatch(terminal, /install-gh-cao\.sh|\bgh cao init\b/);
   const readme = readFileSync("README.md", "utf8");
+  assert.ok(readme.includes(installation));
   assert.ok(readme.indexOf(installation) < readme.indexOf("curl -fsSL"));
   assert.match(readme, /> \*\*SAML-token installation failure:\*\*/);
-  assert.match(terminal, /existing control repository checkout/);
-  assert.match(terminal, /separately offer reviewed publication; declining leaves files local/);
-  const setupExcerpt = terminal.match(/data-terminal-output="setup">([^<]+)<\/pre>/)?.[1];
-  assert.ok(setupExcerpt, "terminal demo must include setup completion output");
-  assert.ok(setup.includes(`${setupExcerpt.replaceAll("\n", "\\n")}\\n`),
-    "setup excerpt must match the production CLI completion output");
   const integration = readFileSync("docs/configuration.md", "utf8");
   for (const requirement of [
     "Daily Repo Status from Agentics", "role: standalone", "enabled: false", "max-mode: review", "max-repositories: 1",
@@ -369,8 +321,6 @@ test("terminal prefers GitHub CLI installation and matches the production CLI", 
   assert.match(integration, /does not automatically add CAO\nadmission or redirect its writes/);
   assert.match(integration, /including closing older reports/);
   assert.match(integration, /additional explicitly enrolled targets through reviewed policy changes/);
-  assert.match(hero, /From outcome to execution\./);
-  assert.match(hero, /Describe the outcome, target scope, and execution requirements/);
   assert.doesNotMatch(hero, /Choose direct operations|Choose an operation pattern/);
 });
 
@@ -686,16 +636,12 @@ test("landing product name uses an accessible GitHub-style cursor typing animati
   assert.match(heroIntro, /@media \(prefers-reduced-motion: reduce\)/);
 });
 
-test("landing terminal uses accessible CSS motion without a JavaScript player", () => {
-  assert.doesNotMatch(terminal, /<script>|lottie/i);
-  assert.match(terminal, /animation: terminal-line-enter/);
-  assert.match(terminal, /@keyframes terminal-line-enter/);
-  assert.match(terminal, /@media \(prefers-reduced-motion: reduce\)/);
-  assert.match(terminal, /animation: none/);
-  assert.match(terminal, /--terminal-bg: #ffffff/);
-  assert.match(terminal, /:global\(:root\[data-theme="dark"\]\) \.terminal/);
-  assert.match(terminal, /--terminal-bg: #0d1117/);
-  assert.match(terminal, /background: var\(--terminal-bg\)/);
-  assert.match(terminal, /class="syntax-command"/);
-  assert.match(terminal, /class="syntax-command">gh<\/span> extension install githubnext\/gh-cao/);
+test("the homepage makes dashboard onboarding the primary getting started path", () => {
+  assert.match(landingPage, /actions:\n    - text: Get started\n      link: \/gh-cao\/setup-quickstarts\/\n      icon: right-arrow\n    - text:/);
+  const story = hero.match(/class="product-story onboarding-story"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(story, "the homepage includes an onboarding section");
+  assert.match(story, /<code>gh cao dashboard<\/code>[\s\S]*?Set up local CAO[\s\S]*?Add repositories[\s\S]*?Overview/);
+  assert.match(story, /href="\/gh-cao\/setup-quickstarts\/"/);
+  assert.match(story, /<ThemeImage[\s\S]*?dark=\{onboardingPickerDark\}[\s\S]*?light=\{onboardingPickerLight\}/);
+  assert.doesNotMatch(`${landingPage}\n${hero}`, /gh cao setup\b|gh cao dashboard --repo|TerminalDemo/);
 });

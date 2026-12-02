@@ -39,6 +39,8 @@ const buildCommitShort = buildCommit.slice(0, 7);
 <ImageZoom />
 
 <script>
+  import { enableOnboardingSteps } from "../scripts/onboarding-steps";
+
   function enableSkipLinkFocus() {
     const skipLink = document.querySelector(".sl-skip-link");
     if (!(skipLink instanceof HTMLAnchorElement)) return;
@@ -74,7 +76,9 @@ const buildCommitShort = buildCommit.slice(0, 7);
   }
 
   enableSkipLinkFocus();
+  enableOnboardingSteps();
   document.addEventListener("astro:page-load", enableSkipLinkFocus);
+  document.addEventListener("astro:page-load", enableOnboardingSteps);
 </script>
 
 <style>
