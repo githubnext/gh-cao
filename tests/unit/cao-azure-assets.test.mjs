@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -74,9 +74,12 @@ test("Azure asset bundle contains exactly the allowlisted Docker build inputs", 
     ".github/workflows/shared/policy.mjs",
     ".github/workflows/shared/actions-log.mjs",
     ".github/workflows/shared/value-acquisition.mjs",
+    "dashboard/lib/version.mjs",
     "dashboard/report/bundle-dashboards.mjs",
     "dashboard/report/compose-dashboard-documents.mjs",
     "dashboard/report/configure-site.mjs",
+    "dashboard/report/inventory-sources.mjs",
+    "dashboard/report/package-manifest.mjs",
     "dashboard/site/apple-touch-icon.png",
     "dashboard/site/dashboard-fragments/",
     "dashboard/site/dashboard.json",
@@ -157,6 +160,37 @@ test("Azure asset manifest records the source revision and every file digest", (
     const blob = spawnSync("git", ["-C", root, "show", `${revision}:${entry.path}`], { maxBuffer: 64 * 1024 * 1024 }).stdout;
     assert.ok(blob.equals(entry.content), `${entry.path} must match the source revision`);
   }
+});
+
+test("Azure asset dashboard builds from the extracted bundle and detects missing imports", () => {
+  const bundle = path.join(workspace, "extracted");
+  mkdirSync(bundle);
+  const extracted = spawnSync("tar", ["-xzf", first.archive, "-C", bundle], { encoding: "utf8" });
+  assert.equal(extracted.status, 0, extracted.stderr);
+
+  const manifest = JSON.parse(readFileSync(path.join(bundle, AZURE_ASSET_MANIFEST), "utf8"));
+  for (const file of ["dashboard/report/inventory-sources.mjs", "dashboard/report/package-manifest.mjs", "dashboard/lib/version.mjs"]) {
+    assert.ok(existsSync(path.join(bundle, file)), `${file} missing from archive`);
+    assert.ok(Object.hasOwn(manifest.files, file), `${file} missing from manifest`);
+  }
+
+  symlinkSync(path.join(root, "dashboard/site/node_modules"), path.join(bundle, "dashboard/site/node_modules"), "dir");
+  const policy = path.join(workspace, "control-settings.json");
+  writeFileSync(policy, "{}\n");
+  const env = { ...process.env };
+  delete env.CAO_DASHBOARD_PROFILE;
+  const build = () => spawnSync(process.execPath, [
+    "dashboard/site/scripts/build.mjs", "dashboard/site/dist", policy, revision,
+  ], { cwd: bundle, encoding: "utf8", env, maxBuffer: 16 * 1024 * 1024 });
+  const complete = build();
+  assert.equal(complete.status, 0, complete.stderr);
+
+  const missing = "dashboard/report/inventory-sources.mjs";
+  assert.ok(existsSync(path.join(root, missing)), "regression must leave the source checkout intact");
+  rmSync(path.join(bundle, missing));
+  const incomplete = build();
+  assert.notEqual(incomplete.status, 0, "missing bundled import must fail the dashboard build");
+  assert.match(incomplete.stderr, /Could not resolve .*report\/inventory-sources\.mjs/);
 });
 
 test("Azure asset selection preserves runtime model aliases while excluding test fixtures", () => {
