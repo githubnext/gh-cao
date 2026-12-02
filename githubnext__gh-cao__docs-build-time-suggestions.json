@@ -1,37 +1,7 @@
 {
   "source_sha": "230fd03260b816eb78308b1ca8b9ddbbab82fe2c",
-  "next_category": "dependency installation and caching",
+  "next_category": "Astro documentation generation",
   "evaluations": [
-    {
-      "evaluated_at": "2026-12-02T05:01:38Z",
-      "worker_run_id": "46813539315",
-      "correlation_id": "46812768142-5265",
-      "category": "dependency installation and caching",
-      "evidence_run_ids": [
-        "46772169212",
-        "46750875205",
-        "46722430627",
-        "46719644633",
-        "46583838322",
-        "46535513602",
-        "46535469746",
-        "46417342589",
-        "46359803508",
-        "46311517795",
-        "46229060065",
-        "46112002022",
-        "46096092127",
-        "46087985290",
-        "46084274322",
-        "46083736881",
-        "46079202906",
-        "46063977690",
-        "46039371250",
-        "46035260702"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window 46772169212 (push, 10596da, 2026-12-01T23:41:34Z) .. 46035260702 (push, 53b944e, 2026-11-27T16:38:06Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled. Live docs.yml list at 2026-12-02T05:01Z: same 20 IDs, none queued or newer; main 86a4010 = source_sha. Trusted gh cache list: main key 7808ecf8 present (created 2026-11-13T20:57:12Z, no save since); exact-key hit inferred (post setup-node 0-1 s in all 20). Lock files last changed 7c8faf4 (2026-11-13T20:56:33Z); no dashboard-only lock change. Recomputed from stored run_timings (nearest-rank, n=20): install_s median 8 p90 11 = 10.7 pct of exec median 74.5 s; full install removal caps saving at 8 s (15 pct gate 11.17 s and 60 s gate unmet); setup+install+post median 13 s needs whole-phase removal, not a cache change. Checkout (median 25 s) not re-proposed: fingerprint docs-checkout-blobless-history-v1 duplicates CLOSED NOT_PLANNED #20815; no open issue; no material change. Open self-care:docs-build-time-investigator issues: none. next_category advanced to Astro documentation generation."
-    },
     {
       "evaluated_at": "2026-12-02T05:25:00Z",
       "worker_run_id": "46816195086",
@@ -901,6 +871,36 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 46918862451 (push, 230fd03, 2026-12-02T15:47:20Z) .. 46359803508 (schedule, 30ccfb4, 2026-11-30T05:28:21Z); 17 push, 3 schedule, 20 success, 0 failed, 0 cancelled. Live at 2026-12-02T16:44:09Z: same 20 IDs, none queued or in progress; source_sha 230fd03 = HEAD; no open self-care:docs-build-time-investigator issue. Build-job created/started timestamps re-read for all 20 runs: total wait (run created to build started) median 4, p90 5, max 62 (46535513602), mean 8.2 = 5.4 pct of exec median 74 s; 15 pct gate 11.1 s unmet even at zero wait. All 17 push heads re-checked by commit file lists and each touches a build-consumed path (docs/**, dashboard/site/**, astro.config.mjs, */aw.yml); no avoidable push. cancel-in-progress stays rejected (deploy safety; median saving 0). No suggestion; next_category advanced to dependency installation and caching."
+    },
+    {
+      "evaluated_at": "2026-12-02T16:58:04Z",
+      "worker_run_id": "46929617202",
+      "correlation_id": "46928851520-5298",
+      "category": "dependency installation and caching",
+      "evidence_run_ids": [
+        "46918862451",
+        "46903923619",
+        "46903804636",
+        "46880220431",
+        "46877038801",
+        "46854877519",
+        "46849646961",
+        "46840465938",
+        "46824588841",
+        "46821493848",
+        "46817846701",
+        "46772169212",
+        "46750875205",
+        "46722430627",
+        "46719644633",
+        "46583838322",
+        "46535513602",
+        "46535469746",
+        "46417342589",
+        "46359803508"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window 46918862451 (push, 230fd03, 2026-12-02T15:47:20Z) .. 46359803508 (schedule, 30ccfb4, 2026-11-30T05:28:21Z); 17 push, 3 schedule, 20 success, 0 failed, 0 cancelled. Live docs.yml list at 16:56Z: same 20 IDs, none queued or in progress; source_sha 230fd03 = HEAD. Recomputed from stored run_timings (nearest-rank p90, n=20): setup_node median 3 (p90 6), install median 8 (p90 11) = 10.7 pct of exec median 74.5 s, post-cache median 0 (p90 1); median of per-run setup+install+post sums 13 s = 17.4 pct, but removing it needs full elimination of dependency installation because the build consumes node_modules; no partial change (cache tuning or lock-file keying) clears the 11.17 s gate because the measured install step is only 8 s median. Spot check 46918862451 Jobs API: Set up Node 4 s, Install dependencies 10 s, matches stored row. Trusted gh cache list: main key 7808ecf8 live (created 2026-11-13T20:57:12Z, lastAccessed 16:48Z, no save since creation); root and dashboard lock last changed 7c8faf4 (2026-11-13T20:56:33Z), so no lock change in window. Open self-care:docs-build-time-investigator issues: none. next_category advanced to Astro documentation generation."
     }
   ],
   "docs_cache_model": {
@@ -1689,11 +1689,11 @@
     "window_classification_note": "Window 46112002022..45562958524: 17 push heads, all build-consumed (verified 2026-11-28 by commit file lists; earlier note for 3a1cef8 retained). Push heads with no trigger-matching files would be avoidable; none in window."
   },
   "dependency_phase_last_checked": {
-    "evaluated_at": "2026-12-02T15:22:30Z",
-    "worker_run_id": "46912956016",
-    "correlation_id": "46911736587-5293",
-    "source_sha": "5fa7f9be09a775a4c56ff22a5a86819f5fc1d6cd",
-    "verdict": "not actionable (unchanged): install median 8 s p90 11 (10.8 pct of exec median 74 s); 15 pct gate 11.1 s unmet at full install removal; setup+install+post median 12.5 s needs whole-phase removal; cache 7808ecf8 live, locks unchanged since 7c8faf4"
+    "evaluated_at": "2026-12-02T16:58:04Z",
+    "worker_run_id": "46929617202",
+    "correlation_id": "46928851520-5298",
+    "source_sha": "230fd03260b816eb78308b1ca8b9ddbbab82fe2c",
+    "verdict": "not actionable (unchanged): install median 8 s p90 11 (10.7 pct of exec median 74.5 s); 15 pct gate 11.17 s unmet without whole-phase removal (setup+install+post per-run median 13 s); cache 7808ecf8 live, locks unchanged since 7c8faf4"
   },
   "job_topology_note": {
     "verified_at": "2026-11-18T22:20:34Z",
