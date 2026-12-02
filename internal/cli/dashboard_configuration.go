@@ -22,17 +22,20 @@ type dashboardConfigurationKey struct{}
 
 type dashboardConfigurationSnapshot struct {
 	digest       string
+	git          dashboardGitIdentity
 	repositories []map[string]any
 	owners       map[string]bool
 	bounds       map[string]bool
+	monitored    []string
 }
 
 type dashboardConfiguration struct {
-	path        string
-	builtins    []string
-	owner       string
-	publication sync.Mutex
-	current     atomic.Pointer[dashboardConfigurationSnapshot]
+	path           string
+	builtins       []string
+	owner          string
+	monitoringPath string
+	publication    sync.Mutex
+	current        atomic.Pointer[dashboardConfigurationSnapshot]
 }
 
 func dashboardCheckoutRepository(ctx context.Context) string {
@@ -59,11 +62,17 @@ func dashboardCheckoutRepository(ctx context.Context) string {
 
 func (c *dashboardConfiguration) repositoryRows() []map[string]any {
 	repositories := map[string]bool{}
-	for _, row := range c.current.Load().repositories {
-		repositories[nativeText(row["organization"])+"/"+nativeText(row["repository"])] = true
-	}
-	for _, repository := range c.builtins {
-		repositories[strings.ToLower(repository)] = true
+	if c.monitoringPath != "" {
+		for _, repository := range c.current.Load().monitored {
+			repositories[repository] = true
+		}
+	} else {
+		for _, row := range c.current.Load().repositories {
+			repositories[nativeText(row["organization"])+"/"+nativeText(row["repository"])] = true
+		}
+		for _, repository := range c.builtins {
+			repositories[strings.ToLower(repository)] = true
+		}
 	}
 	rows := make([]map[string]any, 0, len(repositories))
 	for _, repository := range slices.Sorted(maps.Keys(repositories)) {
@@ -106,6 +115,9 @@ func readDashboardConfiguration(path string) (*dashboardConfigurationSnapshot, e
 	}
 	digest := sha256.Sum256(canonical)
 	snapshot := &dashboardConfigurationSnapshot{digest: hex.EncodeToString(digest[:])}
+	if git, ok := document["git"].(map[string]any); ok {
+		snapshot.git = dashboardGitIdentity{Name: nativeText(git["name"]), Email: nativeText(git["email"])}
+	}
 	control, _ := document["control-plane"].(map[string]any)
 	scope, _ := control["scope"].(map[string]any)
 	repositories := map[string]bool{}
@@ -178,6 +190,26 @@ func dashboardUpdateRepositories(ctx context.Context, selected []string) ([]stri
 	return slices.Sorted(maps.Keys(allowed)), nil
 }
 
+func dashboardReviewRepositories(ctx context.Context, selected []string) ([]string, error) {
+	configuration, _ := ctx.Value(dashboardConfigurationKey{}).(*dashboardConfiguration)
+	if configuration != nil && configuration.monitoringPath != "" {
+		monitored, err := readDashboardMonitoring(configuration.monitoringPath)
+		if err != nil {
+			return nil, err
+		}
+		policyScope, err := dashboardUpdateRepositories(ctx, selected)
+		if err != nil {
+			return nil, err
+		}
+		allowed := make(map[string]bool, len(policyScope))
+		for _, repository := range policyScope {
+			allowed[repository] = true
+		}
+		return slices.DeleteFunc(monitored, func(repository string) bool { return !allowed[repository] }), nil
+	}
+	return dashboardUpdateRepositories(ctx, selected)
+}
+
 func dashboardSnapshotGuard(ctx context.Context) func() {
 	configuration, _ := ctx.Value(dashboardConfigurationKey{}).(*dashboardConfiguration)
 	if configuration == nil {
@@ -197,7 +229,7 @@ func (c *dashboardConfiguration) watch(ctx context.Context, changed func() error
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
-			snapshot, err := readDashboardConfiguration(c.path)
+			snapshot, err := c.read()
 			if err == nil && snapshot.digest != appliedDigest {
 				c.current.Store(snapshot)
 				err = changed()
@@ -250,7 +282,7 @@ func refreshDashboardConfigurationSnapshot(ctx context.Context, cache string) er
 
 func dashboardConfigurationTransaction(snapshot *dashboardConfigurationSnapshot, observedAt time.Time) map[string]any {
 	records := int64(0)
-	if snapshot != nil && snapshot.digest != "not-configured" {
+	if snapshot != nil && !strings.HasPrefix(snapshot.digest, "not-configured") {
 		records = 1
 	}
 	return map[string]any{

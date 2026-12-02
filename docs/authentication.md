@@ -22,6 +22,18 @@ GHE.com data residency, and the distinction between simulator and live evidence.
 
 ## Choose Cross-Repository Authentication
 
+Prefer **enterprise-owned GitHub Apps**, then **organization-owned GitHub Apps**,
+then **fine-grained token pairs**. Enterprise-owned Apps are preferred even for a
+single organization when an approved installation is available and the operator
+has the required rights. The order is a recommendation, not an access grant:
+repository read/write access does not prove permission to create or install Apps,
+configure Actions secrets, or manage enterprise credentials. Guided setup requires
+an explicit choice and never silently falls back to another method.
+
+Choose targets and workflows first, then review their required permissions before
+configuring runtime credentials. Local `gh` sign-in, runtime credential reach, model
+authentication, and CAO rollout policy remain separate boundaries.
+
 | Your run | Use |
 | --- | --- |
 | Monitor the control repository or confirmed public remote targets | Built-in Actions `GITHUB_TOKEN`, with explicit public-only policy for remote targets |
@@ -518,7 +530,9 @@ For this reason, verifying it up front is completely optional: most user tokens 
 
 A hosted CAO server can optionally broker organization-billed model inference instead of granting `permissions.copilot-requests: write`. The broker is disabled unless `CAO_TOKEN_BROKER_ENABLED=true`. `POST /api/token-broker` exchanges a GitHub Actions OIDC token for a dedicated organization GitHub App installation token that carries only `organization_copilot_requests: read`, as documented for [server-to-server authentication](https://docs.github.com/en/copilot/how-tos/copilot-sdk/auth/server-to-server-tokens?apiVersion=2026-03-10). That permission authorizes billable AI requests despite its name. The endpoint's authority is separate from dashboard sessions, API bearers, admission, rollout mode, and repository writes.
 
-Enroll each workflow in `control-plane.token-broker.copilot-requests.workflows` in `.github/workflows/cao.json`. The checked-in list is empty, so no workflow is authorized. An entry pins exact `repository-id`, `owner-id`, `workflow-ref`, and 40-character `workflow-sha` strings; wildcards are unsupported. Only trusted push, schedule, and manual-dispatch runs with signed job evidence qualify. Pull requests, forks, and reusable workflows are denied.
+Enroll each workflow in `control-plane.token-broker.copilot-requests.workflows` in `.github/workflows/cao.json`. The checked-in list is empty, so no workflow is authorized. An entry pins exact `repository-id`, `owner-id`, `workflow-ref`, and 40-character `workflow-sha` strings; wildcards are unsupported. Only trusted push, schedule, and manual-dispatch runs with signed job evidence, matching signed `ref_type`, and `runner_environment: github-hosted` qualify. Missing runner evidence, self-hosted runners (no ephemeral-runner attestation is supported), pull requests, forks, and reusable workflows are denied.
+
+The exchange and invalidation envelopes accept the optional diagnostic string `job_id` from gh-aw's [Token Broker Specification v2.0.0 (2026-11-19)](https://github.com/github/gh-aw/blob/main/docs/src/content/docs/specs/token-broker-specification.md). Its original value is not percent-encoded and never selects credentials or grants authority; signed `check_run_id` still isolates jobs. Requests without `job_id` remain valid. The supported capability set remains `copilot-request` only: known `copilot-task` and `github-app` requests return 501 after identity and enrollment checks, without credential fallback. This does not enable broker authentication for GitHub tools or safe outputs.
 
 The broker uses those OIDC and enrollment checks directly; a prior activation-admission decision is not required. Identity checks, enrollment, issuance and revocation produce OpenTelemetry spans and correlated outcome logs through the server's configured providers, independently of `DEBUG`. Credentials, identities, policy contents and upstream diagnostics are never recorded.
 

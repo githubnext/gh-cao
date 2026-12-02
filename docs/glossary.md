@@ -14,6 +14,10 @@ human operator
 		  └─ performs one bounded task using an AI agent and engine
 ```
 
+## Acquisition profile
+
+One of the two mutually exclusive ways a deployment acquires operational evidence into the canonical dataset. A deployment MUST select exactly one. The **snapshot ingestion profile** ingests an explicitly acquired, verified operational snapshot and implies no snapshot publisher or automatic download. The optional **collector profile** acquires evidence directly from a GitHub App through native Go acquisition and fenced publication. Both must produce identical canonical records for the same observation window and underlying GitHub activity. The former default Actions profile is retired. See the [server ingestion specification](https://github.com/githubnext/gh-cao/blob/main/specs/server-ingestion.md#2-profiles).
+
 ## Acquisition requirement
 
 A reviewed declaration of a GitHub data source, native Core, Search, or GraphQL quota pool, versioned primitive, exact population scope, and cache lifetime. Workflow registrations for one repository may union identical requirements, and Value collection requests must name one. An exact-response cache hit is valid only for a request that identifies its reviewed requirement and pool; unknown or mismatched identities remain metered. See the [GitHub API capacity specification](https://github.com/githubnext/gh-cao/blob/main/specs/github-api-capacity.md).
@@ -98,6 +102,10 @@ The checked-in Value evidence packet that recurring collection uses as its start
 
 The `collection-health` registered runtime source: a bounded, read-only snapshot of the server-side webhook and collection profile's queue depth, pending tasks, dead letters, backfill state, and recent webhook and collection outcomes. It is exposed only through the authorized Dashboard Language query boundary, never stored in browser IndexedDB, and returns no raw error messages or credentials. See the Dashboard Language Specification, Section 5.4.
 
+## Commit identity override
+
+The optional root `git` object in a CAO policy document (`cao.json`) that sets the author and committer `name` and `email` for local `gh cao dashboard` maintenance commits. When present, it takes precedence over `GIT_AUTHOR_*` and `GIT_COMMITTER_*` environment variables and Git `user.name` and `user.email` configuration. It is non-secret execution metadata: it configures no authentication, grants no repository access, and changes no rollout policy or workflow authority. See CAO-CFG-008 in the [Control Architecture Specification](https://github.com/githubnext/gh-cao/blob/main/specs/control-architecture.md).
+
 ## Coordinator
 
 The CAO operator-facing name for the workflow that selects and dispatches work for a campaign. The canonical gh-aw term is [Orchestrator Workflow](https://github.github.com/gh-aw/reference/glossary/#orchestrator-workflow). Workflow source, policy, campaign manifests, and other technical contracts use the role name `orchestrator`.
@@ -108,7 +116,7 @@ The repository that hosts CAO workflows and policy. It coordinates work across e
 
 ## Copilot requests token broker
 
-A separately opt-in, single-replica server endpoint (`POST /api/token-broker`) that exchanges a GitHub Actions OIDC identity for a dedicated organization App installation token limited to `organization_copilot_requests: read`. The control repository's `control-plane.token-broker.copilot-requests.workflows` policy must pin the exact owner and repository IDs, workflow reference, and workflow revision; an empty list authorizes nothing. It grants credential authorization only, never rollout, admission, or repository-write authority.
+A separately opt-in, single-replica server endpoint (`POST /api/token-broker`) that exchanges a GitHub Actions OIDC identity for a dedicated organization App installation token limited to `organization_copilot_requests: read`. Only the `copilot-request` capability is issued; known `copilot-task` and `github-app` requests return 501 after identity and enrollment checks. The control repository's `control-plane.token-broker.copilot-requests.workflows` policy must pin the exact owner and repository IDs, workflow reference, and workflow revision; an empty list authorizes nothing. Issuance also requires signed `github-hosted` runner evidence and a signed `ref_type` matching the enrolled branch or tag. The diagnostic `job_id` never selects credentials. The broker grants credential authorization only, never rollout, admission, or repository-write authority.
 
 ## Daily partition
 
@@ -149,6 +157,10 @@ The explicit `generic` HTTP target with `listener: external` that lets a separat
 ## gh cao
 
 The operator-facing `gh cao` extension, installed with `gh extension install githubnext/gh-cao`. The curl installer is a fallback for SAML-token installation failures. It is built from the independent Go module under `cmd/gh-cao/` and `internal/cli/` and published as versioned `gh-cao-OS-ARCH` binaries with SHA-256 checksums. All extension commands, including policy initialization and modes, workflow enablement, campaign installation, onboarding and authentication, lifecycle, read-only analysis, and diagnostics, run natively in Go without Node.js, npm, or the installed CAO runtime. Repository-local maintenance tools use their declared entry points; onboarding and lifecycle commands, including hosted-executor App setup, are not available in Node. No shell launcher is installed. See [GitHub CLI extension](cao-cli.md#github-cli-extension).
+
+## Git readiness
+
+The fail-before-start check that local `gh cao dashboard` `update` and `upgrade` maintenance runs before starting any maintenance command. It verifies that Git is available and that the active `github.com` GitHub CLI authentication is usable, resolves the author and committer identity from the `cao.json` `git` override, `GIT_AUTHOR_*` and `GIT_COMMITTER_*`, existing Git `user.name` and `user.email`, or the authenticated user's public profile, and supplies that identity, the GitHub CLI credential helper, and HTTPS rewrites of GitHub SSH remotes only to the maintenance command tree. A failed check reports an actionable diagnostic and starts nothing. Git readiness is local execution metadata and grants no repository, rollout, or hosted authority. See `specs/dashboard-data.md` §5.2 and [Local dashboard Git readiness](configuration.md#local-dashboard-git-readiness).
 
 ## GitHub quota service
 
@@ -213,6 +225,10 @@ The degree to which a workflow's intended repository outcome is attained across 
 ## Operational grader
 
 The run-scoped result produced by gh-aw's upstream `operational-value` grader protocol. The protocol identifier remains `operational-value` for compatibility, but CAO refers to the resulting grader evidence as an operational grader so it is not confused with campaign-defined repository operational value.
+
+## Operational snapshot
+
+A bounded, read-only canonical JSONL dataset with its inventory and `payload-hashes.json` manifest, which an operator explicitly acquires and verifies before ingesting into canonical PostgreSQL for local or hosted analysis. No Actions workflow publishes an operational snapshot, and the synthetic Pages demo is never a snapshot source. Ingestion requires an explicitly selected source; no default or directory-discovery source exists. See the [Dashboard data specification](https://github.com/githubnext/gh-cao/blob/main/specs/dashboard-data.md).
 
 ## Operational store
 

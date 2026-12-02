@@ -32,3 +32,13 @@ func TestReportError(t *testing.T) {
 		})
 	}
 }
+
+func TestReportErrorStyled(t *testing.T) {
+	var stderr bytes.Buffer
+	if got := reportErrorStyled(errors.New("invalid argument"), &stderr, true); got != 1 {
+		t.Fatalf("status = %d, want 1", got)
+	}
+	if want := "\x1b[1;31m✗ invalid argument\x1b[0m\n"; stderr.String() != want {
+		t.Fatalf("stderr = %q, want %q", stderr.String(), want)
+	}
+}

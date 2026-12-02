@@ -10,6 +10,7 @@ import (
 	"io"
 	"io/fs"
 	"net"
+	"net/url"
 	"os"
 	"os/exec"
 	"os/signal"
@@ -18,6 +19,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"syscall"
 	"time"
 
@@ -56,11 +58,11 @@ func dashboardServerAssets(options dashboardOptions) (server, site string, clean
 		if _, err := fs.Stat(bundle, "site/index.html"); err != nil {
 			return "", "", nil, errors.New("source build has no local server bundle; use a release binary or pass --server-executable and --site")
 		}
-		directory, err := os.MkdirTemp(".", ".gh-cao-dashboard-")
+		directory, err := os.MkdirTemp(dashboardExtractionParent(runtime.GOOS), ".gh-cao-dashboard-")
 		if err != nil {
 			return "", "", nil, err
 		}
-		cleanup = func() { _ = os.RemoveAll(directory) }
+		cleanup = func() { removeDashboardExtraction(directory) }
 		err = fs.WalkDir(bundle, ".", func(name string, entry fs.DirEntry, err error) error {
 			if err != nil {
 				return err
@@ -104,7 +106,7 @@ func dashboardServerAssets(options dashboardOptions) (server, site string, clean
 	return server, site, cleanup, nil
 }
 
-func serveDashboard(cmd *cobra.Command, _ string, repositories []string, cache string, options dashboardOptions, gh ghExecutor, logs dashboardLogsCollector) error {
+func serveDashboard(cmd *cobra.Command, version string, repositories []string, cache string, options dashboardOptions, gh ghExecutor, logs dashboardLogsCollector) error {
 	ctx, stop := signal.NotifyContext(cmd.Context(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	ctx, stopOwner := context.WithCancel(ctx)
@@ -115,6 +117,9 @@ func serveDashboard(cmd *cobra.Command, _ string, repositories []string, cache s
 			stopOwner()
 		}()
 	}
+	if err := preflightDashboardPostgres(ctx, &options); err != nil {
+		return err
+	}
 	server, site, cleanup, err := dashboardServerAssets(options)
 	if err != nil {
 		return err
@@ -122,29 +127,29 @@ func serveDashboard(cmd *cobra.Command, _ string, repositories []string, cache s
 	defer cleanup()
 	namespace := dashboardPostgresNamespace(repositories)
 	configuration := &dashboardConfiguration{path: policyPath, builtins: slices.Clone(repositories)}
+	if options.uiManaged {
+		namespace = dashboardPostgresNamespace([]string{"ui-managed:" + cache})
+		configuration.monitoringPath = dashboardMonitoringPath(cache)
+		configuration.builtins = nil
+	}
 	localRepository := options.localRepository
 	if localRepository == "" {
 		localRepository = dashboardCheckoutRepository(ctx)
 	}
-	if localRepository != "" && !slices.Contains(configuration.builtins, localRepository) {
+	if !options.uiManaged && localRepository != "" && !slices.Contains(configuration.builtins, localRepository) {
 		configuration.builtins = append(configuration.builtins, localRepository)
 	}
 	configuration.owner, _, _ = strings.Cut(localRepository, "/")
-	if configuration.owner == "" {
+	if configuration.owner == "" && len(repositories) > 0 {
 		configuration.owner, _, _ = strings.Cut(repositories[0], "/")
 	}
-	initialConfiguration, err := readDashboardConfiguration(configuration.path)
+	initialConfiguration, err := configuration.read()
 	if err != nil {
 		return err
 	}
 	configuration.current.Store(initialConfiguration)
 	ctx = context.WithValue(ctx, dashboardConfigurationKey{}, configuration)
-	_, _ = fmt.Fprintf(cmd.ErrOrStderr(),
-		"Starting local CAO dashboard for %s...\n"+
-			"Collecting up to %s of recent activity; cached artifacts are reused.\n"+
-			"History fills in bounded background passes. The dashboard shows progress and quota pauses.\n"+
-			"PostgreSQL namespace: %s.\n",
-		strings.Join(repositories, ", "), options.window, namespace)
+	printDashboardStartup(cmd.ErrOrStderr(), repositories, namespace, options.window)
 	if err := ensureDashboardCacheIgnored(cache); err != nil {
 		return err
 	}
@@ -154,7 +159,8 @@ func serveDashboard(cmd *cobra.Command, _ string, repositories []string, cache s
 	if err := refreshDashboardConfigurationSnapshot(ctx, cache); err != nil {
 		return err
 	}
-	options.postgresURL, err = configureDashboardPostgres(ctx, server, cache, namespace, options.postgresURL, options.containerEngine)
+	options.postgresURL, err = configureDashboardPostgresPrepared(ctx, server, cache, namespace,
+		options.postgresURL, options.containerEngine, options.postgresEngine)
 	if err != nil {
 		return err
 	}
@@ -169,7 +175,17 @@ func serveDashboard(cmd *cobra.Command, _ string, repositories []string, cache s
 	ctx, cancel := context.WithTimeout(ctx, options.duration)
 	defer cancel()
 	ingestRequests := make(chan struct{}, 1)
-	actionsConfig, stopActions, err := startDashboardActionAdapter(ctx, repositories, cache, ingestRequests)
+	actionRepositories := repositories
+	if options.uiManaged && len(actionRepositories) == 0 && localRepository != "" {
+		actionRepositories = []string{localRepository}
+	}
+	updater := newExtensionUpdater(version, gh)
+	ctx = context.WithValue(ctx, dashboardExtensionUpdaterKey{}, updater)
+	accessToken, err := dashboardAccessToken()
+	if err != nil {
+		return err
+	}
+	actionsConfig, stopActions, err := startDashboardActionAdapter(ctx, actionRepositories, cache, ingestRequests, server)
 	if err != nil {
 		return err
 	}
@@ -209,7 +225,16 @@ func serveDashboard(cmd *cobra.Command, _ string, repositories []string, cache s
 			if err := refreshDashboardConfigurationSnapshot(ctx, cache); err != nil {
 				return err
 			}
-			return ingest()
+			if err := ingest(); err != nil {
+				return err
+			}
+			if options.uiManaged {
+				select {
+				case ingestRequests <- struct{}{}:
+				default:
+				}
+			}
+			return nil
 		}, cmd.ErrOrStderr())
 	}()
 	defer func() { cancel(); <-configurationDone }()
@@ -230,7 +255,14 @@ func serveDashboard(cmd *cobra.Command, _ string, repositories []string, cache s
 		return nil
 	}
 	collect := func() {
-		if _, err := collectDashboard(ctx, repositories, cache, options, gh, logs); err != nil && ctx.Err() == nil {
+		scope := repositories
+		if options.uiManaged {
+			scope = configuration.current.Load().monitored
+		}
+		if len(scope) == 0 {
+			return
+		}
+		if _, err := collectDashboard(ctx, scope, cache, options, gh, logs); err != nil && ctx.Err() == nil {
 			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Dashboard refresh failed; previous snapshot retained: %v\n", err)
 		}
 		if ctx.Err() == nil {
@@ -245,7 +277,8 @@ func serveDashboard(cmd *cobra.Command, _ string, repositories []string, cache s
 		"--dashboard-queries", filepath.Join(site, "src/agent/queries.generated.json"),
 		"--agent-catalog", filepath.Join(site, "src/agent/catalog.generated.json"),
 		"--mcp-contract", filepath.Join(site, "src/agent/mcp-contract.json")}
-	serveEnvironment := append(dashboardServerEnvironment(), "CAO_POSTGRES_URL="+options.postgresURL, "CAO_OPERATIONAL_NAMESPACE="+namespace)
+	serveEnvironment := append(dashboardServerEnvironment(), "CAO_POSTGRES_URL="+options.postgresURL, "CAO_OPERATIONAL_NAMESPACE="+namespace,
+		dashboardAccessTokenEnvironment+"="+accessToken)
 	if archive != nil {
 		// The server checks archive scope against the canonical repository
 		// inventory at startup, so collect it before the archive owner starts.
@@ -270,7 +303,11 @@ func serveDashboard(cmd *cobra.Command, _ string, repositories []string, cache s
 	defer func() { _ = serverOutput.Close(); _ = serverOutputWriter.Close() }()
 	addressDone := make(chan error, 1)
 	serverReady := make(chan struct{}, 1)
+	var boundListen atomic.Value
 	announceReady := func(address string) error {
+		if parsed, err := url.Parse(address); err == nil && parsed.Host != "" {
+			boundListen.Store(parsed.Host)
+		}
 		address += "#page-overview"
 		if options.json {
 			if err := json.NewEncoder(cmd.OutOrStdout()).Encode(map[string]string{"url": address}); err != nil {
@@ -396,6 +433,25 @@ func serveDashboard(cmd *cobra.Command, _ string, repositories []string, cache s
 			}
 		case result := <-serverDone:
 			return finish(result)
+		case <-updater.restart:
+			// Let the server relay the accepted update before it stops.
+			select {
+			case <-time.After(500 * time.Millisecond):
+			case <-ctx.Done():
+				// Shutdown wins; the installed binary is used on the next start.
+				_ = stdin.Close()
+				return finish(<-serverDone)
+			}
+			cancel()
+			_ = stdin.Close()
+			if err := finish(<-serverDone); err != nil {
+				return err
+			}
+			listen, _ := boundListen.Load().(string)
+			if listen == "" {
+				listen = options.listen
+			}
+			return &dashboardRestart{executable: updater.executable, listen: listen, accessToken: accessToken}
 		case <-ctx.Done():
 			_ = stdin.Close()
 			return finish(<-serverDone)
@@ -484,31 +540,6 @@ func dashboardPostgresNamespace(repositories []string) string {
 	return fmt.Sprintf("dashboard-%x", digest[:12])
 }
 
-func printDashboardReady(output io.Writer, address string, repositories []string, cache string, options dashboardOptions) {
-	maintenance := "dashboard-confirmed commands execute through the local queue; no terminal prompt."
-	if runtime.GOOS == "windows" {
-		maintenance = "copy-only; native command execution is unavailable on Windows."
-	}
-	_, _ = fmt.Fprintf(output,
-		"\nCAO dashboard is ready. Open this URL in your browser:\n\n"+
-			"  Dashboard: %s\n\n"+
-			"  Repositories: %s\n"+
-			"  Canonical artifact cache: %s\n"+
-			"  Refresh: every %s\n"+
-			"  Session: %s; press Ctrl+C to stop. Cached data is kept.\n"+
-			"  Maintenance: %s\n"+
-			"  Ingestion: resumable history discovery; status and quota are shown in the data tooltip.\n"+
-			"  Coverage: partial recent activity; uncollected evidence is unavailable.\n\n",
-		address, strings.Join(repositories, ", "), cache,
-		options.refresh, options.duration, maintenance)
-	if options.sessionArchive {
-		_, _ = fmt.Fprintf(output,
-			"  Session archive: %s (DuckDB %s); query with POST /api/v1/session-archive/query\n"+
-				"    and the dashboard bearer token. Archived session content follows the approved policy.\n\n",
-			filepath.Join(cache, "session-archive"), options.duckDB)
-	}
-}
-
 func dashboardServerEnvironment() []string {
 	result := []string{}
 	for _, value := range os.Environ() {
@@ -521,4 +552,27 @@ func dashboardServerEnvironment() []string {
 		result = append(result, value)
 	}
 	return append(result, "OTEL_SDK_DISABLED=true")
+}
+
+// dashboardExtractionParent keeps POSIX extraction beside the working tree,
+// avoiding noexec temporary mounts. Windows has no noexec temporary folder and
+// a working-tree folder would be left in the user's project if the console is
+// closed, so it uses the per-user temporary directory.
+func dashboardExtractionParent(goos string) string {
+	if goos == "windows" {
+		return ""
+	}
+	return "."
+}
+
+// removeDashboardExtraction retries briefly because Windows keeps an exited
+// executable locked until the process handle is released.
+func removeDashboardExtraction(directory string) {
+	for attempt := 0; ; attempt++ {
+		err := os.RemoveAll(directory)
+		if err == nil || runtime.GOOS != "windows" || attempt == 20 {
+			return
+		}
+		time.Sleep(250 * time.Millisecond)
+	}
 }

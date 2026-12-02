@@ -69,6 +69,63 @@ func TestGatewayRejectsMissingRoleWithoutInfrastructure(t *testing.T) {
 	}
 }
 
+func TestIncompatibleRoleOptions(t *testing.T) {
+	tests := []struct {
+		name              string
+		discover, local   bool
+		receive, dispatch bool
+	}{
+		{"role", false, false, false, false},
+		{"workflow", false, true, true, true},
+		{"policy", true, true, false, false},
+		{"listen", true, true, false, false},
+		{"tls-cert", true, true, false, false},
+		{"tls-key", true, true, false, false},
+		{"repository", true, false, true, true},
+		{"namespace", true, false, true, true},
+		{"events", true, false, true, true},
+		{"poll-interval", true, false, true, true},
+		{"once", true, false, true, true},
+		{"api-url", true, false, true, true},
+		{"unknown", true, false, true, true},
+	}
+	for _, tt := range tests {
+		for role, want := range map[string]bool{
+			"discover": tt.discover, "local": tt.local, "receive": tt.receive, "dispatch": tt.dispatch,
+		} {
+			t.Run(role+"/"+tt.name, func(t *testing.T) {
+				if got := incompatibleRoleOptions(role, tt.name); got != want {
+					t.Errorf("incompatibleRoleOptions(%q, %q) = %t, want %t", role, tt.name, got, want)
+				}
+			})
+		}
+	}
+}
+
+func TestGatewayRejectsExplicitIncompatibleOptions(t *testing.T) {
+	for _, entry := range os.Environ() {
+		name, _, _ := strings.Cut(entry, "=")
+		if strings.HasPrefix(name, "CAO_GATEWAY_SOURCE_") {
+			t.Setenv(name, "")
+		}
+	}
+	for _, name := range []string{"CAO_GATEWAY_RECEIVE_KEY_FILE", "CAO_GATEWAY_DISPATCH_KEY_FILE",
+		"CAO_GATEWAY_WEBHOOK_SECRET", "CAO_GATEWAY_PREVIOUS_WEBHOOK_SECRET"} {
+		t.Setenv(name, "")
+	}
+	for _, args := range [][]string{
+		{"--role=discover", "--listen=127.0.0.1:8081"},
+		{"--role=local", "--policy="},
+		{"--role=receive", "--workflow=example"},
+		{"--role=dispatch", "--once=false"},
+	} {
+		err := run(t.Context(), args)
+		if err == nil || err.Error() != "gateway discovery, local simulation, and production options cannot be combined" {
+			t.Errorf("run(%q) = %v, want incompatible options error", args, err)
+		}
+	}
+}
+
 func TestIngressConcurrencyIsBoundedAndSlotsRecover(t *testing.T) {
 	entered := make(chan struct{}, 2)
 	release := make(chan struct{})

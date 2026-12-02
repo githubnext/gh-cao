@@ -8,6 +8,12 @@ import { observeLoadMoreBoundary } from './ui-primitives.js';
 const debug = createDebug('card-list-pagination');
 /** @type {WeakMap<HTMLElement, (count: number) => Promise<void>>} */
 const restorers = new WeakMap();
+/** @type {WeakMap<HTMLElement, { top: number, bottom: boolean, changed: boolean }>} */
+const restoringScroll = new WeakMap();
+
+/** @param {HTMLElement} list */
+const scrolledToBoundary = list => list.clientHeight > 0 && list.scrollTop > 0
+  && list.scrollHeight - list.clientHeight - list.scrollTop <= 200;
 
 /**
  * Progressively appends already-ordered query pages without rebuilding existing cards.
@@ -20,17 +26,41 @@ const restorers = new WeakMap();
  */
 export function enableCardListPagination(section, { rows, renderItems, continuation }) {
   const list = section.querySelector('.entity-card-list');
-  if (!list || (rows.length <= CONTINUATION_PAGE_SIZE && !continuation?.token)) return;
+  if (!list) return;
   const scope = createFactoryScope();
   scope.bind(section);
   const button = /** @type {HTMLButtonElement} */ (h('button', { type: 'button', className: 'entity-card-list-load-more' }, 'Load more'));
   const status = h('span', { className: 'entity-card-list-load-status', role: 'status' });
   const boundary = h('li', { className: 'entity-card-list-boundary', 'data-card-list-boundary': '' }, button, status);
-  list.append(boundary);
-  let buffer = rows;
+  if (rows.length > CONTINUATION_PAGE_SIZE || continuation?.token) list.append(boundary);
+  const buffer = [...rows];
   let offset = Math.min(rows.length, CONTINUATION_PAGE_SIZE);
   let token = continuation?.token;
   const total = continuation ? continuation.totalRows : rows.length;
+  /** @type {Promise<void> | undefined} */
+  let fetching;
+  const consumed = new Set();
+  const fetchNext = () => {
+    if (fetching) return fetching;
+    if (!token || !continuation) return Promise.resolve();
+    const requested = token;
+    fetching = (async () => {
+      if (consumed.has(requested)) throw new Error('The query returned a repeated continuation token.');
+      const next = await continuation.load(requested);
+      if (scope.signal.aborted) throw new DOMException('The list was detached.', 'AbortError');
+      if (next.metadata && (next.metadata.availability !== 'available'
+        || !['complete', 'partial'].includes(next.metadata.completeness))) {
+        throw new Error('The next query page is unavailable or has unknown completeness.');
+      }
+      if (next.continuationToken === requested || next.rows.length === 0 && next.continuationToken) {
+        throw new Error('The query continuation made no progress.');
+      }
+      consumed.add(requested);
+      buffer.push(...next.rows);
+      token = next.continuationToken;
+    })().finally(() => { fetching = undefined; });
+    return fetching;
+  };
   const progress = state({
     phase: /** @type {'idle'|'loading'|'error'|'complete'} */ ('idle'),
     count: offset
@@ -53,16 +83,17 @@ export function enableCardListPagination(section, { rows, renderItems, continuat
   const appendNext = async () => {
     const current = progress.get();
     if (scope.signal.aborted || current.phase === 'loading' || current.phase === 'complete') return;
+    const requestedCount = Number.isSafeInteger(total)
+      ? Math.min(current.count + CONTINUATION_PAGE_SIZE, /** @type {number} */ (total))
+      : current.count + CONTINUATION_PAGE_SIZE;
+    section.dataset.cardListRestoreCount = String(Math.max(requestedCount, Number(section.dataset.cardListRestoreCount) || 0));
     progress.set({ ...current, phase: 'loading' });
     let fetchedPage = false;
     try {
       if (offset >= buffer.length && token && continuation) {
         fetchedPage = true;
-        const next = await continuation.load(token);
+        await fetchNext();
         if (scope.signal.aborted) return;
-        buffer = next.rows;
-        offset = 0;
-        token = next.continuationToken;
       }
       const nextRows = buffer.slice(offset, offset + CONTINUATION_PAGE_SIZE);
       boundary.before(...renderItems(nextRows, current.count));
@@ -74,6 +105,9 @@ export function enableCardListPagination(section, { rows, renderItems, continuat
     } catch (error) {
       if (scope.signal.aborted) return;
       debug({ event: 'continuation-failed', errorName: error instanceof Error ? error.name : 'unknown' });
+      if (Number(section.dataset.cardListRestoreCount) === requestedCount) {
+        section.dataset.cardListRestoreCount = String(current.count);
+      }
       progress.set({ ...current, phase: 'error' });
     }
   };
@@ -98,6 +132,18 @@ export function enableCardListPagination(section, { rows, renderItems, continuat
     observer?.disconnect();
     restorers.delete(section);
   }, { once: true });
+  return {
+    async collectAll() {
+      while (token) {
+        if (scope.signal.aborted) throw new DOMException('The list was detached.', 'AbortError');
+        await fetchNext();
+      }
+      if (total !== undefined && buffer.length !== total) {
+        throw new Error('The complete query result count changed. Refresh the list before selecting all.');
+      }
+      return [...buffer];
+    }
+  };
 }
 
 /**
@@ -108,6 +154,7 @@ export function enableCardListPagination(section, { rows, renderItems, continuat
 export function restoreCardListPagination(previous, replacement) {
   const candidates = [replacement, ...replacement.querySelectorAll('[data-view-id]')];
   for (const view of [previous, ...previous.querySelectorAll('[data-view-id]')]) {
+    if (!(view instanceof HTMLElement)) continue;
     const viewId = view.getAttribute('data-view-id');
     const count = Number(view.getAttribute('data-card-list-restore-count'));
     if (!viewId || !Number.isSafeInteger(count) || count <= CONTINUATION_PAGE_SIZE) continue;
@@ -115,7 +162,28 @@ export function restoreCardListPagination(previous, replacement) {
     if (next instanceof HTMLElement) {
       debug({ event: 'restore-requested', restoreCount: count, restorable: restorers.has(next) });
       next.dataset.cardListRestoreCount = String(count);
-      void restorers.get(next)?.(count);
+      const restore = restorers.get(next);
+      const list = next.querySelector('.entity-card-list');
+      if (!restore || !(list instanceof HTMLElement)) continue;
+      const previousList = view.querySelector('.entity-card-list');
+      const currentTop = previousList instanceof HTMLElement ? previousList.scrollTop : 0;
+      const prior = restoringScroll.get(view);
+      const inherit = prior && !prior.changed && currentTop === 0;
+      const saved = {
+        top: inherit ? prior.top : currentTop,
+        bottom: inherit ? prior.bottom : previousList instanceof HTMLElement && scrolledToBoundary(previousList),
+        changed: false
+      };
+      restoringScroll.set(next, saved);
+      const onScroll = () => { saved.changed = true; saved.bottom = scrolledToBoundary(list); };
+      list.addEventListener('scroll', onScroll);
+      void restore(count).then(() => {
+        if (restoringScroll.get(next) === saved && next.isConnected && (!saved.changed || saved.bottom)) {
+          list.scrollTop = saved.bottom ? list.scrollHeight : saved.top;
+        }
+        list.removeEventListener('scroll', onScroll);
+        if (restoringScroll.get(next) === saved) restoringScroll.delete(next);
+      });
     }
   }
 }

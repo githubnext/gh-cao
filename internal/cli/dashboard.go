@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -21,6 +22,7 @@ const dashboardMaximumDuration = 48 * time.Hour
 const dashboardMaximumWindow = 7 * 24 * time.Hour
 
 type dashboardOptions struct {
+	uiManaged        bool
 	repositories     []string
 	cache            string
 	logs             string
@@ -29,6 +31,7 @@ type dashboardOptions struct {
 	site             string
 	postgresURL      string
 	containerEngine  string
+	postgresEngine   *dashboardEngine
 	window           time.Duration
 	duration         time.Duration
 	refresh          time.Duration
@@ -69,8 +72,12 @@ CAO_POSTGRES_URL is supplied, a local PostgreSQL container is pulled, started
 and provisioned automatically using Docker or Podman (Docker is tried first).
 Pass --container-engine docker|podman (or set CAO_CONTAINER_ENGINE) to use only
 that engine. Data stays in the ignored local dashboard cache.
-GitHub CLI authentication and an installed gh-aw extension supporting
-'gh aw logs --format jsonl' are required for collection. Existing
+Missing or unusable container engines produce OS-specific package-manager
+and startup guidance for Windows 11+, macOS, and Linux; these checks do not
+install dependencies. A separate PostgreSQL installation is not required
+when using Docker or Podman.
+Authenticate the GitHub CLI before starting. Before collection, the dashboard
+checks for 'gh aw logs --format jsonl' support and installs gh-aw ` + dashboardLogsVersion + ` if needed. Existing
 gh-aw artifact caches are reused. The evidence window defaults to seven days;
 the server lifetime defaults to 48 hours. Bounded background passes resume
 historical discovery while reserving GitHub API quota for other work.
@@ -88,6 +95,9 @@ captured into a private Parquet archive. --no-session-archive disables it;
 the dashboard cache; read them through the loopback session-archive API.`,
 	}
 	dashboardCollectionFlags(cmd, options)
+	cmd.Flags().BoolVar(&options.uiManaged, "ui-managed", false, "Start with an empty persisted monitoring list; collect only repositories approved through the dashboard Add action")
+	cmd.MarkFlagsMutuallyExclusive("ui-managed", "repo")
+	cmd.MarkFlagsMutuallyExclusive("ui-managed", "logs-dir")
 	cmd.Flags().StringVar(&options.listen, "listen", "127.0.0.1:0", "Numeric loopback listener; port 0 selects an available port")
 	cmd.Flags().DurationVar(&options.duration, "duration", dashboardMaximumDuration, "Server lifetime (positive, at most 48h)")
 	cmd.Flags().DurationVar(&options.refresh, "refresh", 5*time.Minute, "Refresh interval (at least 1m)")
@@ -97,6 +107,7 @@ the dashboard cache; read them through the loopback session-archive API.`,
 	cmd.Flags().BoolVar(&options.noSessionArchive, "no-session-archive", false, "Disable the session archive even when DuckDB and a policy are found")
 	cmd.Flags().StringVar(&options.sessionArchivePolicy, "session-archive-policy", "", "Approved closed session archive content policy JSON (default "+dashboardSessionArchiveDefaultPolicy+")")
 	cmd.Flags().StringVar(&options.duckDB, "duckdb", "", "DuckDB "+dashboardDuckDBVersion+"+ CLI for the session archive (default: duckdb on PATH)")
+	cmd.MarkFlagsMutuallyExclusive("ui-managed", "session-archive")
 	cmd.RunE = func(cmd *cobra.Command, _ []string) error {
 		if options.duration <= 0 || options.duration > dashboardMaximumDuration {
 			return errors.New("--duration must be positive and at most 48h")
@@ -110,14 +121,34 @@ the dashboard cache; read them through the loopback session-archive API.`,
 		if err := resolveDashboardStorageOptions(cmd, options); err != nil {
 			return err
 		}
-		if err := resolveDashboardSessionArchiveOptions(options, cmd.ErrOrStderr()); err != nil {
+		if err := validateDashboardSessionArchiveOptions(*options); err != nil {
 			return err
+		}
+		if options.uiManaged {
+			options.noSessionArchive = true
 		}
 		repositories, cache, err := resolveDashboardOptions(cmd, options, gh)
 		if err != nil {
 			return err
 		}
-		return serveDashboard(cmd, version, repositories, cache, *options, gh, logs)
+		if err := preflightDashboardPostgres(cmd.Context(), options); err != nil {
+			return err
+		}
+		if err := resolveDashboardSessionArchiveOptions(options, cmd.ErrOrStderr()); err != nil {
+			return err
+		}
+		if err := ensureDashboardLogs(cmd.Context(), gh); err != nil {
+			return err
+		}
+		err = serveDashboard(cmd, version, repositories, cache, *options, gh, logs)
+		var restart *dashboardRestart
+		if errors.As(err, &restart) {
+			_, _ = fmt.Fprintln(cmd.ErrOrStderr(), "gh cao was updated; restarting the local dashboard...")
+			if err := execDashboardRestart(restart); err != nil {
+				return fmt.Errorf("gh cao was updated, but the dashboard could not restart; run gh cao dashboard again: %w", err)
+			}
+		}
+		return err
 	}
 	cmd.AddCommand(dashboardCollectCommand(gh, logs))
 	return cmd
@@ -170,7 +201,7 @@ func resolveDashboardOptions(cmd *cobra.Command, options *dashboardOptions, gh g
 			return nil, "", errors.New("--repo requires an exact OWNER/REPO on github.com")
 		}
 	}
-	if len(repositories) == 0 {
+	if len(repositories) == 0 && !options.uiManaged {
 		current, err := currentDashboardRepository(cmd.Context(), gh)
 		if err != nil {
 			return nil, "", err
@@ -201,8 +232,14 @@ func resolveDashboardOptions(cmd *cobra.Command, options *dashboardOptions, gh g
 		}
 		digest := sha256.Sum256([]byte("github.com\x00" + strings.Join(repositories, "\x00")))
 		cache = filepath.Join(root, ".github", "cao", "dashboard", hex.EncodeToString(digest[:12]))
+		if options.uiManaged {
+			cache = filepath.Join(root, ".github", "cao", "dashboard", "ui-managed")
+		}
 	}
 	cache, err := filepath.Abs(cache)
+	if err == nil && options.uiManaged {
+		repositories, err = readDashboardMonitoring(dashboardMonitoringPath(cache))
+	}
 	return repositories, cache, err
 }
 
@@ -230,6 +267,11 @@ func currentDashboardRepository(ctx context.Context, gh ghExecutor) (string, err
 }
 
 func boundedDashboardGH(ctx context.Context, args ...string) (string, string, error) {
+	// gh-aw can print successful help on stderr. Keep diagnostics withheld
+	// for all repository reads; only the local capability probe needs them.
+	if slices.Equal(args, []string{"aw", "logs", "--help"}) {
+		return ghcli.Exec(ctx, args...)
+	}
 	value, err := ghcli.ExecBounded(ctx, 32<<20, args...)
 	return value, "", err
 }

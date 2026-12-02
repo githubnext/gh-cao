@@ -33,7 +33,7 @@ func TestDashboardRepositoryLookupCancellationStopsGitHubCLI(t *testing.T) {
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
-		dashboardRepositorySearch(response, request)
+		dashboardRepositorySearch("octo")(response, request)
 	}()
 	deadline := time.Now().Add(5 * time.Second)
 	for {
@@ -60,10 +60,18 @@ func TestDashboardRepositoryLookupIsPrivateReadOnlyAndBounded(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("POSIX GitHub CLI fixture")
 	}
+
 	directory := t.TempDir()
 	argsPath := filepath.Join(directory, "arguments")
 	executable := filepath.Join(directory, "gh")
-	if err := os.WriteFile(executable, []byte("#!/bin/sh\nprintf '%s\\n' \"$@\" > \"$CAO_TEST_SEARCH_ARGS\"\nprintf '%s' '[{\"fullName\":\"octo/service\",\"description\":\"GitHub suggestion\"}]'\n"), 0o700); err != nil {
+	if err := os.WriteFile(executable, []byte(`#!/bin/sh
+printf '%s\n' "$@" > "$CAO_TEST_SEARCH_ARGS"
+if [ "$1" = "repo" ]; then
+  printf '%s' '[{"nameWithOwner":"octo/service-api","description":"Wildcard match"},{"nameWithOwner":"octo/other","description":"Not a match"}]'
+else
+  printf '%s' '[{"fullName":"octo/service","description":"GitHub suggestion"}]'
+fi
+`), 0o700); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("GH_PATH", executable)
@@ -85,11 +93,13 @@ func TestDashboardRepositoryLookupIsPrivateReadOnlyAndBounded(t *testing.T) {
 		body string
 		code int
 	}{
+		{`{"text":"","limit":20}`, 200},
+		{`{"text":"octo/service-*","limit":20}`, 200},
 		{`{"text":"octo/ser","limit":20}`, 200},
 		{`{"text":"octo/-repo","limit":2}`, 200},
 		{`{"text":"octo","limit":20}`, 400},
 		{`{"text":"octo/","limit":20}`, 400},
-		{`{"text":"octo/*","limit":20}`, 400},
+		{`{"text":"octo/*","limit":20}`, 200},
 		{`{"text":"octo","limit":51}`, 400},
 		{`{"text":"o","limit":20}`, 400},
 		{`{"text":"octo","limit":20,"command":"delete"}`, 400},
@@ -105,10 +115,23 @@ func TestDashboardRepositoryLookupIsPrivateReadOnlyAndBounded(t *testing.T) {
 		}
 		if test.code == 200 {
 			args, err := os.ReadFile(argsPath)
-			if err != nil || !strings.HasPrefix(string(args), "search\nrepos\n--json\nfullName,description,") {
+			if err != nil {
 				t.Fatalf("unexpected lookup argv: %s %v", args, err)
 			}
-			if strings.Contains(test.body, "octo/ser") && !strings.HasSuffix(string(args), "--limit\n20\n--owner\nocto\n--\nser\n") {
+			if strings.Contains(test.body, `"text":""`) &&
+				string(args) != "repo\nlist\nocto\n--json\nnameWithOwner,description\n--limit\n20\n--no-archived\n" {
+				t.Fatalf("initial repository list did not use bounded gh repo list: %s", args)
+			}
+			if strings.Contains(test.body, "*") &&
+				string(args) != "repo\nlist\nocto\n--json\nnameWithOwner,description\n--limit\n100\n--no-archived\n" {
+				t.Fatalf("wildcard preview did not use bounded gh repo list: %s", args)
+			}
+			if strings.Contains(test.body, "octo/") && !strings.Contains(test.body, "*") &&
+				!strings.HasPrefix(string(args), "search\nrepos\n--json\nfullName,description,") {
+				t.Fatalf("typed lookup did not use gh search repos: %s", args)
+			}
+			if strings.Contains(test.body, "octo/ser") && !strings.Contains(test.body, "*") &&
+				!strings.HasSuffix(string(args), "--limit\n20\n--owner\nocto\n--\nser\n") {
 				t.Fatalf("qualified partial repository was not scoped to its owner: %s", args)
 			}
 			if strings.Contains(test.body, "octo/-repo") && !strings.HasSuffix(string(args), "--limit\n2\n--owner\nocto\n--\n-repo\n") {
@@ -124,5 +147,59 @@ func TestDashboardRepositoryLookupIsPrivateReadOnlyAndBounded(t *testing.T) {
 	_ = response.Body.Close()
 	if response.StatusCode != http.StatusNotFound {
 		t.Fatal("lookup was reachable without the native adapter capability")
+	}
+}
+
+func TestDashboardReviewRepositorySearchOnlyReturnsApprovedTargets(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("POSIX GitHub CLI fixture")
+	}
+	cache := t.TempDir()
+	configuration := &dashboardConfiguration{
+		path:           filepath.Join(cache, "cao.json"),
+		monitoringPath: dashboardMonitoringPath(cache),
+	}
+	dashboardConfigurationTestPolicy(t, configuration.path, "octo/approved", "octo/not-approved")
+	if err := writeDashboardFileAtomic(configuration.monitoringPath, []byte(`["octo/approved"]`)); err != nil {
+		t.Fatal(err)
+	}
+	executable := filepath.Join(cache, "gh")
+	if err := os.WriteFile(executable, []byte("#!/bin/sh\nprintf '%s' '[{\"fullName\":\"octo/approved\"},{\"fullName\":\"octo/not-approved\"}]'\n"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("GH_PATH", executable)
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/",
+		strings.NewReader(`{"id":"run-daily-repo-status","text":"octo/re","limit":20}`))
+	response := httptest.NewRecorder()
+	scopeContext := context.WithValue(t.Context(), dashboardConfigurationKey{}, configuration)
+	dashboardRepositorySearchScoped(response, request, "", scopeContext, nil)
+	if response.Code != http.StatusOK {
+		t.Fatalf("scoped lookup failed: %d %s", response.Code, response.Body)
+	}
+	var rows []map[string]any
+	if err := json.Unmarshal(response.Body.Bytes(), &rows); err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != 1 || rows[0]["fullName"] != "octo/approved" {
+		t.Fatalf("review selector returned unapproved repositories: %#v", rows)
+	}
+}
+
+func TestDashboardRepositoryInitialListRequiresDefaultOwner(t *testing.T) {
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/", strings.NewReader(`{"text":"","limit":20}`))
+	response := httptest.NewRecorder()
+	dashboardRepositorySearch("")(response, request)
+	if response.Code != http.StatusServiceUnavailable {
+		t.Fatalf("missing default owner got %d: %s", response.Code, response.Body.String())
+	}
+}
+
+func TestDashboardRepositoryListNormalizationFiltersWildcardMatches(t *testing.T) {
+	output, err := normalizeDashboardRepositoryList(
+		`[{"nameWithOwner":"octo/service-api","description":"API"},{"nameWithOwner":"octo/other","description":"Other"}]`,
+		100, 20, "service-*",
+	)
+	if err != nil || output != `[{"description":"API","fullName":"octo/service-api"}]` {
+		t.Fatalf("wildcard normalization = %q, %v", output, err)
 	}
 }

@@ -158,7 +158,7 @@ Run-scoped Audit facts remain for request, attribution and resolution drill-down
 inventory and generic proxy events are discarded. Complete paired main-request
 costs can be compared to a named, explicitly estimated baseline, separately from
 total accounting. Missing costs remain unknown; partial runs do not
-enter cost quantiles. The canonical model is version 37; IndexedDB version 50
+enter cost quantiles. The canonical model is version 38; IndexedDB version 51
 preserves versions 44, 45, and 46 through an additive upgrade because Campaign
 and Workflow source-maintenance provenance is optional enrichment. Hosted PostgreSQL
 requires a fresh generated schema.
@@ -187,10 +187,13 @@ Operational artifacts feed local PostgreSQL or hosted PostgreSQL, not Pages.
 
 Observations can arrive at different times and enrich an existing entity. Explicit source precedence and observation time resolve conflicting fields; arrival order alone never decides the result.
 
-The demo manifest uses the same normalized transport contract as operational
-artifacts, with synthetic-only content under `demo-data/`. Normalized
+The demo generates raw synthetic samples on demand in the browser data worker,
+then uses production normalization and bounded canonical IndexedDB ingestion.
+It retains the isolated `demo-data/` source namespace without publishing a
+pregenerated enterprise snapshot, and reuses compatible completed browser data.
+For operational artifacts and adapter conformance, normalized
 run-information and record shards are JSONL streams: a metadata envelope is
-followed by one canonical record envelope per line. The worker imports every
+followed by one canonical record envelope per line. The normalized importer processes every
 run-information stream before downloading larger record streams and writes
 bounded batches as bytes arrive; it never parses a normalized shard as one JSON
 object. Run records include immutable agent, model, duration, firewall, MCP,
@@ -205,8 +208,8 @@ schema versions fail explicitly.
 
 The complete normative [cached gh-aw JSONL mapping](https://github.com/githubnext/gh-cao/blob/main/specs/dashboard-gh-aw-jsonl-mapping.md) describes source fields, canonical entities, identity, ownership, and accounting.
 
-The canonical model is version 37. The browser database is
-`gh-aw-cao-dashboard-data`, IndexedDB version 50. Its canonical stores are
+The canonical model is version 38. The browser database is
+`gh-aw-cao-dashboard-data`, IndexedDB version 51. Its canonical stores are
 `campaigns`, `repositories`, `workflows`, `runs`, `domains`, `tools`, `skills`,
 `friction`, `audits`, `issues`, `outputLifecycles`, `operationalValues`, `operationalValueEvidence`, `workflowValueCollections`, `marketplacePackages`,
 `experiments`, `experimentAssignments`, `graders`, `graderObservations`,

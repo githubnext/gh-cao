@@ -36,15 +36,87 @@ Release binaries embed the existing Go server and built dashboard. Collection
 uses the installed gh-aw extension with `gh aw logs --format jsonl` support
 (v1.2.3 or newer). `install-gh-cao.sh` installs gh-aw when missing and asks before
 upgrading an older version; an older campaign manifest cannot lower this minimum.
-Before acquiring artifacts, the dashboard also checks streaming support and installs v1.2.3 if unavailable,
-without changing workflows or CAO policy. Use an authenticated GitHub CLI and
+Both `gh cao dashboard` and `gh cao dashboard collect` check streaming support
+before workflow discovery and install v1.2.3 if needed, without changing workflows
+or CAO policy. If installation fails, check `gh auth status --hostname github.com`,
+run `gh extension install github/gh-aw --pin v1.2.3 --force`, then retry.
+Use an authenticated GitHub CLI and
 Docker or Podman; no Node.js, npm, or Redis setup is needed. Without an explicit
 `--postgres-url` or `CAO_POSTGRES_URL`, the command pulls and starts an owned
-PostgreSQL container and provisions separate owner/runtime roles. Its data is
-bind-mounted under the ignored `.github/cao/dashboard/<scope>/postgres/` cache.
+PostgreSQL container and provisions separate owner/runtime roles. Its private
+state lives under the ignored `.github/cao/dashboard/<scope>/postgres/` cache.
+On macOS and Linux its data is bind-mounted there; on Windows it is kept in an
+owner-labelled engine volume, `gh-cao-postgres-<id>-data`, because Windows file
+sharing cannot preserve PostgreSQL's ownership and permission requirements.
+Windows restricts the cache's state and credential files to the current user
+with an access-control list.
 Docker is tried first, then Podman; `--container-engine docker|podman` (or
 `CAO_CONTAINER_ENGINE`) selects one engine exclusively. An explicit
 connection bypasses container management and requires pre-provisioned storage.
+
+If neither engine is usable, the CLI reports each failed check and gives
+OS-specific installation and startup guidance. These checks only suggest
+commands; they do not download or install dependencies. **A separate PostgreSQL
+installation is not needed** with Docker or Podman.
+The engine preflight runs before the command creates dashboard cache files or
+prints startup status. Interactive terminals receive a compact colored status,
+actionable per-engine recovery commands, and a scannable ready summary. Pipes,
+`NO_COLOR`, `ACCESSIBLE`, and CI receive the same content without ANSI escapes.
+
+| OS | Install a container engine with a package manager | Start/check it |
+| --- | --- | --- |
+| Windows 11+ (Command Prompt or PowerShell) | `winget install --exact --id Docker.DockerDesktop` or `winget install --exact --id RedHat.Podman` | Start Docker Desktop with the WSL 2 backend and Linux containers; check `docker info`. For Podman, initialize a machine once with `podman machine init`, then `podman machine start` and `podman info`. |
+| macOS | `brew install --cask docker-desktop` or `brew install podman` | Start Docker Desktop and check `docker info`; or initialize/start a Podman machine as above. |
+| Linux | Debian/Ubuntu: `sudo apt update && sudo apt install podman`; Fedora/RHEL: `sudo dnf install podman`; Arch: `sudo pacman -S podman`; openSUSE: `sudo zypper install podman` | Check `podman info`. Docker users should follow their distribution's [package-repository installation instructions](https://docs.docker.com/engine/install/), start the daemon, and check `docker info` without running CAO as root. |
+
+**Windows 11+ has two routes; it does not include Docker or a Linux container
+engine by default.** The native route is the shortest from Command Prompt.
+Docker Desktop requires a paid subscription for larger organizations; Podman is
+a free alternative. If WinGet is unavailable, update **App Installer** through
+Microsoft Store. Both routes require hardware virtualization enabled and may
+require administrator approval. In **Turn Windows features on or off**, enable
+**Windows Subsystem for Linux** and **Virtual Machine Platform**, then restart
+Windows. Enable hardware virtualization in BIOS/UEFI if it is disabled.
+
+1. **Run CAO natively in Windows with a configured engine.** Use the
+   WinGet Docker Desktop or Podman commands in the table above. Install WSL
+   with `winget install --exact --id Microsoft.WSL` if missing, and restart
+   if prompted. Start Docker Desktop, enable its WSL 2 backend, select
+   **Linux containers**, and wait until `docker info` succeeds. For Podman,
+   use its WSL provider, initialize a machine once, start it, and check
+   `podman info`. Then rerun the original command in Command Prompt or PowerShell, using
+   `--container-engine podman` if selecting Podman.
+2. **Run CAO inside WSL 2.** In Command Prompt or PowerShell, install WSL and Ubuntu with
+   `winget install --exact --id Microsoft.WSL` and
+   `winget install --exact --id Canonical.Ubuntu.2404`. Restart if prompted,
+   run `wsl --set-default-version 2` before launching Ubuntu, then complete
+   Ubuntu's first-run setup. In the Ubuntu terminal, run
+   `sudo apt update && sudo apt install gh podman`,
+   `gh auth login`, then `gh extension install githubnext/gh-cao`.
+   Run `gh cao dashboard --container-engine podman --repo OWNER/REPO`
+   from your Linux home directory. This route needs neither Docker Desktop
+   nor a separate PostgreSQL installation. Inside WSL, use the Linux
+   GitHub CLI and CAO extension installed there, not the Windows `.exe` files.
+
+After installing an engine, reopen the terminal to refresh `PATH` and rerun the
+original dashboard command. An installed engine that is stopped, inaccessible,
+using Windows containers, or pointed at a remote endpoint needs configuration,
+not reinstallation; the CLI retains the underlying check failure.
+
+For Podman, inspect `podman system connection list`: managed PostgreSQL accepts
+`unix://`, `npipe://`, or endpoints using numeric loopback addresses
+(`127.0.0.1` or `[::1]`). Hostnames, including `ssh://localhost`, are rejected
+even when a local Podman machine reports them. Configure that local machine's
+connection to use its numeric loopback address, preserving the connection's
+port, identity and socket path; do not substitute a remote endpoint.
+
+To deliberately use native PostgreSQL instead, install it through a package
+manager: Windows `winget install --exact --id PostgreSQL.PostgreSQL.16`,
+macOS `brew install postgresql@16`, or your Linux distribution's PostgreSQL
+packages. Start its service and follow the [database provisioning instructions](https://github.com/githubnext/gh-cao/blob/main/server/POSTGRES.md)
+before supplying `--postgres-url` or `CAO_POSTGRES_URL`; installing the
+server alone is not sufficient.
+
 By default, all dashboard code, static assets, query contracts, and the canonical
 artifact normalizer come from the installed extension binary, not a CAO checkout
 or separately installed runtime files. Existing GitHub CLI configuration and
@@ -78,7 +150,7 @@ stays in the foreground, selects an available loopback port, prints the access
 URL, and collects in background passes separated by five minutes.
 The server starts without waiting for artifact downloads. Startup displays a clearly
 labelled browser URL, repository scope, canonical cache path, refresh interval, and
-session lifetime. The ready message also reminds you that Ctrl-C stops the
+session lifetime using human-readable durations. The ready message also reminds you that Ctrl-C stops the
 server without deleting the cache. If repository access fails, check
 `gh auth status --hostname github.com` in the same terminal that runs the command.
 Ctrl-C closes its server and stops collection. `--listen 127.0.0.1:8443`,
@@ -92,6 +164,20 @@ reaching GitHub's 1000-result filtered-search ceiling. Earlier pages remain in
 PostgreSQL until they age out of the selected window; restarting reuses the saved
 checkpoint. Discovery completion is not a guarantee of complete artifacts or
 upstream coverage.
+
+The local dashboard footer checks hourly whether a newer `gh cao` release is
+published. Choose **Latest** for full releases or **Pre-release** to also accept
+newer prereleases; the choice is remembered in the browser. When an update is
+available, **Update to vX.Y.Z** downloads the platform binary and
+`checksums.txt` from that release. It verifies the SHA-256 checksum and the
+binary's reported version, then replaces the installed extension atomically.
+After that, the dashboard restarts on the same address and access token, and the
+page reloads once the server is healthy. Updates never downgrade. A failed
+download or verification leaves the installed extension unchanged. In-place
+update is unavailable on Windows, in development builds and for symlinked or
+source-checkout executables; the footer then links to the release instead.
+When releases cannot be listed, for example while offline, the footer shows
+**Release check unavailable** and offers no update. Hosted dashboards never offer this control.
 
 The header's **data-status card** uses one status label and offers its start
 action only while idle. It shows a history progress bar, compact API
@@ -248,10 +334,17 @@ native CLI using the operator's GitHub CLI identity; credentials never reach the
 read-only Go dashboard host. Closing output only detaches; canceling a command
 terminates its owned process tree. Retries require fresh dashboard confirmation.
 An interactive terminal is not required. Native execution
-is currently supported on Unix; Windows cannot execute these actions.
+is currently supported on Unix. On Windows these actions are copy-only: the
+dashboard shows each command for you to paste into the terminal.
 No maintenance command runs merely because the dashboard starts, and this mode
-does not mutate remote runs, dispatch workflows, change rollout policy or enable
-hosted execution.
+does not mutate remote runs, dispatch workflows or enable hosted execution.
+Campaign row controls run the native `gh cao campaigns mode live|preview CAMPAIGN`
+and `gh cao campaigns enable|disable CAMPAIGN` commands for exactly one declared
+campaign after dashboard confirmation. Mode changes edit only the local
+`.github/workflows/cao.json` and are never committed or pushed; review and commit
+them like any other policy change. Enable and disable act on the control
+repository's own campaign workflows through the operator's GitHub CLI identity
+and never reach target repositories.
 The native adapter uses the ordinary local server. Its
 endpoints require bearer authentication and same-origin mutation requests in
 addition to explicit dashboard confirmation.
@@ -625,7 +718,8 @@ to invoke it as `gh cao`.
 | Surface | Commands | Execution |
 | --- | --- | --- |
 | Policy and workflow controls | `init`, `campaigns mode`, `campaigns enable`, `campaigns disable` | Native Go; `init` is optional local policy-only preparation, not runtime, Pages, or credential setup. |
-| Standalone workflow installation | `add WORKFLOW [--force] [--engine ENGINE]` | gh-aw installs and compiles; CAO registers the standalone workflow in policy. Interactive publication and first run require separate default-No approvals. |
+| Standalone workflow installation | `add WORKFLOW [--force] [--engine ENGINE] [--publish]` | gh-aw installs and compiles; CAO registers the standalone workflow in policy. Interactive publication and first run require separate approvals. |
+| Standalone review dispatch | `run WORKFLOW --target OWNER/REPO` | Native Go verifies published workflow and current policy, then dispatches one exact target in review mode. |
 | Campaign installation | `add CAMPAIGN [GH_AW_ADD_OPTIONS...]` | Native Go; gh-aw owns installation records and workflow generation, Go materializes campaign resources and merges policy. No Node runtime required. |
 | Onboarding and authentication | `setup`, `setup auth github-app\|enterprise-app\|hosted-cli\|token` | Native Go; setup prepares missing monitoring runtime and policy, scope, and authentication, preserving separate read/write and hosted-executor credentials. It does not configure Pages. |
 | Issue-service webhook setup | `setup linear`, `setup jira`, `setup ado` (alias `setup azure-devops`) | Native Go; offline enrollment preparation and provider instructions, with separate receive secrets and outbound safe-output credentials. |
@@ -690,6 +784,7 @@ gh cao setup auth token --help
 gh cao add daily-repo-status
 gh cao add githubnext/gh-cao/dependabot
 gh cao repos add acme/example-service
+gh cao run daily-repo-status --target acme/example-service
 gh cao campaigns mode preview dependabot
 gh cao campaigns enable dependabot
 gh cao campaigns disable dependabot
@@ -703,6 +798,12 @@ All help works offline, including `gh cao setup --help` and
 under `campaigns`. Workflow and campaign installation use `gh cao add`.
 Repository enrollment uses `gh cao repos add OWNER/REPO`; root-level `add`
 installs standalone workflows or campaign packages, not repositories.
+Standalone workflow registration and its optional first run require
+`github/gh-aw` v1.4.4 or newer for `gh aw parse`. Install a compatible
+extension before retrying if parsing fails; CAO does not change policy or fall
+back to a local metadata parser if parsing or import resolution fails.
+First-run metadata comes from the published commit, while imports resolve from
+the local workflow directory; unavailable imports prevent the offer.
 Authentication is grouped under `gh cao setup auth`; there is no root-level
 `gh cao setup-auth` command. Run `gh cao setup` without a subcommand for guided
 control-plane setup, or configure credentials independently with
@@ -765,7 +866,15 @@ The native JSON result for authentication retains `command: "setup-auth"`.
 `add` and package updates through `update` retain gh-aw option passthrough.
 JSON output, repeatable query parameters, stdin queries, interactive
 secret prompts, and command exit codes retain their existing contracts.
-There is no `gh cao run`: workflow execution still belongs to gh-aw.
+`gh cao run WORKFLOW --target OWNER/REPO` is a bounded native route for a
+published standalone workflow. It requires the control checkout's local
+default-branch HEAD to match the remote, an active `workflow_dispatch` workflow with an
+explicit `safe_output_mode` input, and an exact target inside current CAO
+policy. It dispatches one target in `review` mode with safe outputs routed to
+the control repository. Each additional target requires a separate explicit
+command; campaigns and bulk fleet dispatch are not accepted by this command.
+The dashboard action additionally requires a clean checkout before invoking the
+command. The run can spend Actions minutes and AI credits.
 
 ### `gh cao add WORKFLOW_OR_CAMPAIGN`
 
@@ -777,7 +886,7 @@ declared campaign workers without widening policy.
 
 | Operation | Command |
 | --- | --- |
-| Install one standalone workflow | `gh cao add WORKFLOW [--force] [--engine ENGINE]` |
+| Install one standalone workflow | `gh cao add WORKFLOW [--force] [--engine ENGINE] [--publish]` |
 | Install a campaign package | `gh cao add CAMPAIGN [GH_AW_ADD_OPTIONS...]` |
 | Enroll one exact repository | `gh cao repos add OWNER/REPO` |
 
@@ -843,6 +952,12 @@ reinstall the control-plane runtime or plugin. Missing policy is initialized for
 the exact current control repository. Campaign installation never commits, pushes
 or dispatches work. Prepare the root runtime with `gh cao setup`, not `gh cao add`;
 review and commit generated workflows and policy together.
+
+The optional `--publish` flag is a separate, explicit consent to commit and
+push the standalone workflow, generated lock, and policy to the control
+repository's default branch. It is unavailable in CI. The dashboard starter
+action uses this flag only for `daily-repo-status` and presents a confirmation
+before execution; its first review run remains a separate action.
 
 an unsupported file-database repair operation. Neither Activity nor
 Dashboard Actions is switched to the Go executable.

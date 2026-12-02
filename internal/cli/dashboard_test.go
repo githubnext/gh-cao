@@ -36,6 +36,11 @@ func dashboardTestGH(t *testing.T, now time.Time) ghExecutor {
 			return encode(map[string]any{"nameWithOwner": repository, "url": "https://github.com/" + repository, "id": "R_" + repository})
 		}
 		switch args[0] + " " + args[1] {
+		case "aw logs":
+			if !reflect.DeepEqual(args, []string{"aw", "logs", "--help"}) {
+				t.Fatalf("unexpected gh-aw command: %v", args)
+			}
+			return "", "--format jsonl", nil
 		case "api --hostname":
 			if args[len(args)-1] == "rate_limit" {
 				return encode(map[string]any{"resources": map[string]any{"core": dashboardQuota{
@@ -92,6 +97,9 @@ func TestDashboardValidationBeforeCollection(t *testing.T) {
 		{"--repo", "octo/api", "--listen", "0.0.0.0:8080"}, {"--repo", "octo/api", "--refresh", "1s"},
 		{"--repo", "octo/api", "--repo", "octo/web", "--logs-dir", "."},
 		{"--server-executable", "server"},
+		{"--ui-managed", "--repo", "octo/api"},
+		{"--ui-managed", "--logs-dir", "."},
+		{"--ui-managed", "--session-archive"},
 	} {
 		t.Run(strings.Join(args, " "), func(t *testing.T) {
 			gh := func(context.Context, ...string) (string, string, error) {
@@ -407,6 +415,7 @@ func TestDashboardDetectsCheckedInCampaigns(t *testing.T) {
 	write("care/cao.json", `{"campaign":"care","orchestrator":"care","workers":{"lint":"care-lint"},"standalone-workflows":["care-solo"]}`)
 	write("care/aw.yml", "name: Care\nicon: \":check-circle:\"\ndescription: Keeps things tidy.\n")
 	write("docs/readme.md", "not a campaign")
+	write(policyPath, `{"control-plane":{"campaigns":{"care":{"mode":"live"},"other":{"mode":"widened"}}}}`)
 	campaigns, err := detectDashboardCampaigns(root)
 	if err != nil {
 		t.Fatal(err)
@@ -428,7 +437,7 @@ func TestDashboardDetectsCheckedInCampaigns(t *testing.T) {
 	}
 	campaign := batch["campaigns"][0]
 	if campaign["id"] != "campaign:dashboard-sources:care" || campaign["slug"] != "care" || campaign["name"] != "Care" ||
-		campaign["icon"] != "check-circle" || campaign["description"] != "Keeps things tidy." || campaign["workerCount"] != 1 {
+		campaign["icon"] != "check-circle" || campaign["description"] != "Keeps things tidy." || campaign["workerCount"] != 1 || campaign["mode"] != "live" {
 		t.Fatalf("unexpected campaign record: %v", campaign)
 	}
 	got := map[string][2]any{}

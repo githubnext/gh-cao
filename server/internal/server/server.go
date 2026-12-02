@@ -835,6 +835,8 @@ func (a *App) Handler() http.Handler {
 	register("POST /api/v1/refresh", a.refresh)
 	if a.oauth == nil {
 		register("POST /api/v1/ingestion/start", a.startIngestion)
+		register("GET /api/v1/extension/update", a.extensionUpdateStatus)
+		register("POST /api/v1/extension/update", a.installExtensionUpdate)
 		if a.hostedCLI != nil && a.hostedCLI.local != nil {
 			register("POST /__cli_commands/selector", a.repositorySelector)
 		}
@@ -847,6 +849,7 @@ func (a *App) Handler() http.Handler {
 	register("POST /api/admin/rebuild", a.rebuild)
 	register("GET /api/admin/rebuild/status", a.rebuildStatus)
 	register("GET /api/admin/collection/status", a.collectionStatus)
+	register("POST /api/admin/collection/sync", a.collectionSync)
 	if a.logs != nil {
 		register("GET /api/admin/logs", a.serverLogs)
 	}
@@ -1956,7 +1959,12 @@ func (loader *databaseLoader) runtimeSource(ctx context.Context, name string, de
 		return loader.app.valueCollectionCostsSource(ctx, loader.allowCollectionHealth)
 	}
 	if name == "$marketplacePackages" {
-		source := marketplaceSource(ctx, loader.operational, loader.dataRevision)
+		var source model.Source
+		if loader.app != nil && loader.app.operatorConnection() != nil && loader.app.operatorConnection().Marketplace {
+			source = loader.app.localMarketplaceSource(ctx)
+		} else {
+			source = marketplaceSource(ctx, loader.operational, loader.dataRevision)
+		}
 		for index, input := range source.Rows {
 			row := model.Row{}
 			for _, definition := range definitions {

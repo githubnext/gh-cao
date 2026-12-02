@@ -47,6 +47,14 @@ No campaign or agent execution is
 enabled. Logs/artifacts may be unavailable; evidence is marked partial.`
 	auth := &cobra.Command{
 		Use: "auth", Short: "Configure Actions and hosted-executor authentication", Args: cobra.NoArgs,
+		Long: `For workflow runtime credentials, prefer enterprise-owned GitHub Apps when
+approved and you have the required rights, then organization-owned GitHub Apps,
+then explicitly scoped fine-grained token pairs when Apps are unavailable and
+the required APIs support PATs. There is no automatic fallback.
+
+Your local gh sign-in, runtime credentials, and CAO rollout policy are separate.
+Repository access alone does not prove permission to create or install Apps,
+configure Actions secrets, or use enterprise-approved credentials.`,
 		RunE: func(*cobra.Command, []string) error {
 			return fmt.Errorf("setup auth requires github-app, enterprise-app, hosted-cli, or token")
 		},

@@ -48,8 +48,8 @@
     {
       "name": "overview-onboarding-workflow-summary",
       "subject": "Count declared workflows retained in the canonical control-plane inventory.",
-      "objective": "Determine whether the control repository has an Agentic Workflow to operate.",
-      "acceptance": "Count canonical workflow identities only; incomplete or unavailable workflow inventory cannot establish an unconfigured control repository.",
+      "objective": "Retain observed workflow inventory for onboarding diagnostics without making automation a prerequisite.",
+      "acceptance": "Count canonical workflow identities only; incomplete or unavailable inventory cannot establish workflow coverage.",
       "from": "workflows",
       "aggregate": {
         "values": [
@@ -64,8 +64,8 @@
     {
       "name": "overview-onboarding-campaign-summary",
       "subject": "Count installed campaigns retained in the canonical control-plane inventory.",
-      "objective": "Determine whether the control repository has a campaign to operate.",
-      "acceptance": "Count canonical campaign identities independently of execution; incomplete or unavailable campaign inventory cannot establish an unconfigured control repository.",
+      "objective": "Retain installed campaign inventory for onboarding diagnostics without making automation a prerequisite.",
+      "acceptance": "Count canonical campaign identities independently of execution; incomplete or unavailable inventory cannot establish campaign coverage.",
       "from": "campaigns",
       "aggregate": {
         "values": [
@@ -197,10 +197,152 @@
       ]
     },
     {
+      "name": "overview-onboarding-first-workflow-summary",
+      "subject": "The installed .github/workflows/daily-repo-status.md workflow in canonical inventory.",
+      "objective": "Determine whether to offer its first explicit review-mode run.",
+      "acceptance": "Match only the exact workflow path; unrelated workflows and campaigns do not affect its count.",
+      "from": "workflows",
+      "filter": {
+        "predicates": [
+          {
+            "field": "workflow",
+            "equals": ".github/workflows/daily-repo-status.md"
+          }
+        ]
+      },
+      "aggregate": {
+        "values": [
+          {
+            "field": "id",
+            "as": "first-workflow-count",
+            "reducer": "count"
+          }
+        ]
+      }
+    },
+    {
+      "name": "overview-onboarding-first-run-summary",
+      "subject": "Retained canonical runs of .github/workflows/daily-repo-status.md in the current dashboard scope.",
+      "objective": "Avoid repeating the starter-run invitation after a matching run is observed.",
+      "acceptance": "Count only the exact workflow path. Runs outside retention are absent; absence means no retained run is observed, not that it never ran.",
+      "from": "runs",
+      "filter": {
+        "predicates": [
+          {
+            "field": "workflow",
+            "equals": ".github/workflows/daily-repo-status.md"
+          }
+        ]
+      },
+      "aggregate": {
+        "values": [
+          {
+            "field": "id",
+            "as": "first-run-count",
+            "reducer": "count"
+          }
+        ]
+      }
+    },
+    {
+      "name": "overview-onboarding-first-workflow-key",
+      "subject": "Key the installed onboarding workflow count for the onboarding workflow join.",
+      "objective": "Carry the onboarding workflow count into overview-onboarding-first-workflow-input.",
+      "acceptance": "The presentation join key adds no evidence and the count matches overview-onboarding-first-workflow-summary.",
+      "from": "overview-onboarding-first-workflow-summary",
+      "compute": [
+        {
+          "as": "onboarding-key",
+          "function": "concat",
+          "args": [
+            {
+              "value": "overview"
+            },
+            {
+              "value": "-onboarding"
+            }
+          ]
+        }
+      ],
+      "select": [
+        {
+          "field": "onboarding-key"
+        },
+        {
+          "field": "first-workflow-count"
+        }
+      ]
+    },
+    {
+      "name": "overview-onboarding-first-run-key",
+      "subject": "Key retained onboarding workflow runs for the onboarding workflow join.",
+      "objective": "Carry the onboarding workflow run count into overview-onboarding-first-workflow-input.",
+      "acceptance": "The presentation join key adds no evidence and the count matches overview-onboarding-first-run-summary.",
+      "from": "overview-onboarding-first-run-summary",
+      "compute": [
+        {
+          "as": "onboarding-key",
+          "function": "concat",
+          "args": [
+            {
+              "value": "overview"
+            },
+            {
+              "value": "-onboarding"
+            }
+          ]
+        }
+      ],
+      "select": [
+        {
+          "field": "onboarding-key"
+        },
+        {
+          "field": "first-run-count"
+        }
+      ]
+    },
+    {
+      "name": "overview-onboarding-first-workflow-input",
+      "subject": "Prepare onboarding workflow evidence for the Overview onboarding decision.",
+      "objective": "Carry the onboarding workflow and retained run counts into the readiness join.",
+      "acceptance": "The presentation join key adds no evidence and the counts match overview-onboarding-first-workflow-summary and overview-onboarding-first-run-summary.",
+      "from": "overview-onboarding-first-workflow-key",
+      "select": [
+        {
+          "field": "onboarding-key"
+        },
+        {
+          "field": "first-workflow-count"
+        },
+        {
+          "field": "first-run-count"
+        }
+      ],
+      "joins": [
+        {
+          "source": "overview-onboarding-first-run-key",
+          "type": "left",
+          "on": [
+            {
+              "left": "onboarding-key",
+              "right": "onboarding-key"
+            }
+          ],
+          "fields": [
+            {
+              "field": "first-run-count",
+              "as": "first-run-count"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "overview-onboarding-state",
-      "subject": "Classify whether the Overview should invite initial control-plane setup.",
-      "objective": "Replace operational factory statistics with only the next required setup, repository, or workflow and campaign action.",
-      "acceptance": "current-step is setup only when the local CLI observed a missing cao.json; otherwise it advances through repositories and artifacts from resolved canonical inventory. complete removes onboarding. This is guidance, not a claim of operational coverage or rollout authority.",
+      "subject": "Classify whether Overview should show initial CAO monitoring setup.",
+      "objective": "Replace operational factory statistics with the next required setup or repository-selection action.",
+      "acceptance": "Show setup only when the local CLI observed missing cao.json; otherwise show repository selection. Any configured repository completes onboarding even with no workflow or campaign because observe-only monitoring is valid and automation is optional. Do not imply evidence coverage or rollout authority.",
       "from": "overview-onboarding-repository-input",
       "joins": [
         {
@@ -252,6 +394,26 @@
             {
               "field": "campaign-count",
               "as": "campaign-count"
+            }
+          ]
+        },
+        {
+          "source": "overview-onboarding-first-workflow-input",
+          "type": "left",
+          "on": [
+            {
+              "left": "onboarding-key",
+              "right": "onboarding-key"
+            }
+          ],
+          "fields": [
+            {
+              "field": "first-workflow-count",
+              "as": "first-workflow-count"
+            },
+            {
+              "field": "first-run-count",
+              "as": "first-run-count"
             }
           ]
         }
@@ -318,21 +480,6 @@
           ]
         },
         {
-          "as": "repository-step",
-          "function": "if",
-          "args": [
-            {
-              "field": "has-artifacts"
-            },
-            {
-              "value": "complete"
-            },
-            {
-              "value": "artifacts"
-            }
-          ]
-        },
-        {
           "as": "inventory-step",
           "function": "if",
           "args": [
@@ -340,7 +487,7 @@
               "field": "has-repositories"
             },
             {
-              "field": "repository-step"
+              "value": "complete"
             },
             {
               "value": "repositories"
@@ -2291,7 +2438,7 @@
           "data": {
             "source": "overview-needs-attention"
           },
-          "mark": "list",
+          "mark": "list", "lazy-list": true,
           "list": {
             "style": "entity-cards",
             "appearance": "grouped",

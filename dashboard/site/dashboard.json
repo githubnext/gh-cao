@@ -755,7 +755,13 @@
         "actions": [
           {
             "action": "add-marketplace-package",
-            "context": ["package-source"]
+            "context": ["package-source"],
+            "when": { "field": "cao-package", "equals": true }
+          },
+          {
+            "action": "add-marketplace-workflow",
+            "context": ["package-source"],
+            "when": { "field": "aw-workflow", "equals": true }
           }
         ]
       },
@@ -981,20 +987,12 @@
           { "field": "repository-coordinate", "title": "Repository" },
           { "field": "workflow", "title": "Exact workflow" },
           {
-            "field": "workflow-source",
-            "title": "Source"
-          },
-          {
             "field": "workflow-source-version",
             "title": "Installed"
           },
           {
             "field": "workflow-source-current-version",
             "title": "Latest"
-          },
-          {
-            "field": "workflow-update-status-reason",
-            "title": "Evidence"
           }
         ],
         "actions": [
@@ -1009,12 +1007,18 @@
               "equals": true
             }
           },
+          { "action": "enable-workflow", "context": ["workflow", "repository-coordinate"] },
           { "action": "disable-workflow", "context": ["workflow", "repository-coordinate"] }
         ],
         "labels": [
           {
             "field": "workflow-source-kind",
             "title": "Source kind",
+            "display": "status"
+          },
+          {
+            "field": "workflow-state",
+            "title": "State",
             "display": "status"
           }
         ]
@@ -1039,14 +1043,11 @@
           {
             "field": "gh-aw-current-version",
             "title": "Latest"
-          },
-          {
-            "field": "upgrade-status-reason",
-            "title": "Evidence"
           }
         ],
         "actions": [
           { "action": "update-repository-sources", "context": ["repository"] },
+          { "action": "enable-repository-workflows", "context": ["repository"] },
           { "action": "disable-repository-workflows", "context": ["repository"] },
           {
             "action": "upgrade-target-repository",
@@ -1063,6 +1064,11 @@
           {
             "field": "upgrade-state",
             "title": "Upgrade",
+            "display": "status"
+          },
+          {
+            "field": "workflow-state",
+            "title": "Agentic Workflows",
             "display": "status"
           }
         ]
@@ -1225,6 +1231,24 @@
         "placement": "row"
       },
       {
+        "id": "enable-repository-workflows",
+        "level": "operate",
+        "label": "Enable",
+        "description": "Enable Agentic Workflows in this exact repository. This does not change CAO rollout policy or authorize live execution.",
+        "icon": "play",
+        "command": "gh aw enable --repo {{repository}}",
+        "placement": "row"
+      },
+      {
+        "id": "enable-workflow",
+        "level": "operate",
+        "label": "Enable",
+        "description": "Enable this exact workflow in its repository. CAO policy and admission remain independent requirements.",
+        "icon": "play",
+        "command": "gh aw enable {{workflow}} --repo {{repository-coordinate}}",
+        "placement": "row"
+      },
+      {
         "id": "disable-repository-workflows",
         "level": "operate",
         "label": "Disable",
@@ -1282,7 +1306,7 @@
       {
         "id": "enable-campaign",
         "level": "operate",
-        "label": "Activate campaign",
+        "label": "Activate",
         "description": "Activate this campaign's orchestrator and worker workflows.",
         "icon": "play",
         "command": "gh cao campaigns enable {{campaign}}",
@@ -1310,24 +1334,42 @@
         "id": "add-marketplace-package",
         "level": "operate",
         "label": "Add",
-        "description": "Copy the canonical CAO add command for this package. The dashboard does not install packages.",
+        "description": "Install this commit-pinned CAO package in the local control checkout. This may download and compile workflow sources. It does not commit, push, enable workflows, or run work. Review the installed files and policy before publication.",
         "icon": "plus",
         "command": "gh cao add {{package-source}}",
-        "placement": "row",
-        "copy-only": true
+        "placement": "row"
       },
       {
-        "id": "setup-cao",
+        "id": "add-marketplace-workflow",
         "level": "operate",
-        "label": "Set up CAO",
-        "description": "Prepare local CAO policy and public monitoring scope for an exact repository or owner wildcard. Private or internal targets require separate credential setup.",
-        "icon": "gear",
-        "command": "gh cao setup --repository {{repository-pattern}}",
+        "label": "Add",
+        "description": "Install this commit-pinned Agentic Workflow in the local control checkout and register it in CAO policy. This does not commit, push, enable, or run it. Review its triggers, permissions, credentials, and generated files before publication.",
+        "icon": "plus",
+        "command": "gh cao add {{package-source}}",
+        "placement": "row"
+      },
+      {
+        "id": "add-daily-repo-status",
+        "level": "operate",
+        "verb": "publish",
+        "label": "Add daily-repo-status",
+        "description": "Remote change: install daily-repo-status, then commit and push its workflow, lock file, and review-mode policy to the control repository's default branch. It reads one target per run and proposes reports only in the control repository; it cannot write to targets. Requires a clean checkout matching the default branch.",
+        "icon": "upload",
+        "command": "gh cao add daily-repo-status --publish",
+        "placement": "view"
+      },
+      {
+        "id": "run-daily-repo-status",
+        "level": "operate",
+        "verb": "run",
+        "label": "Run in review",
+        "description": "Run once from the control repository against one repository in your monitoring scope. It reads that target and proposes its report in the control repository for review; it cannot write to the target. Uses Actions minutes and AI credits.",
+        "icon": "play",
+        "command": "gh cao run daily-repo-status --target {{target}}",
         "placement": "view",
         "selector": {
-          "label": "Repository",
-          "placeholder": "Search owner/repository or enter owner/*",
-          "allow-patterns": true,
+          "label": "Repository to review",
+          "placeholder": "Search approved repositories",
           "debounce-ms": 300,
           "query": {
             "command": "gh search repos",
@@ -1338,18 +1380,28 @@
             "value": "fullName",
             "label": "fullName",
             "description": "description",
-            "target": "repository-pattern"
+            "target": "target"
           }
         }
       },
       {
+        "id": "setup-cao",
+        "level": "operate",
+        "label": "Set up local CAO",
+        "description": "Create a minimal local CAO policy in this checkout only. This does not select repositories, configure credentials, commit, or push.",
+        "icon": "gear",
+        "command": "gh cao init",
+        "placement": "view"
+      },
+      {
         "id": "add-repository",
         "level": "operate",
+        "verb": "add",
         "label": "Add repository",
         "description": "Stage individual repositories or wildcard matches in local CAO policy in review mode. Wildcards resolve to exact accessible repositories now, not future matches. Review and commit the policy change before activation; credential access is configured separately.",
         "icon": "plus",
         "command": "gh cao repos add {{repository-pattern}}",
-        "placement": "view",
+        "placement": "toolbar",
         "selector": {
           "label": "Repository",
           "placeholder": "Search owner/repository or enter owner/*",

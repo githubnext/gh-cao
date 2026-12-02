@@ -69,6 +69,11 @@ model CollectionStatus {
   lastSuccessAt?: string;
   rateLimits?: { installationId: int64; remaining: int32; parkedUntil?: string }[];
 }
+@example(#{queued: true})
+model CollectionSyncAccepted {
+  /** Durable admission succeeded or an inventory refresh is already pending; not collection completion. */
+  queued: true;
+}
 model QuotaBucket { app: string; installation: int64; resource: string; }
 model QuotaPoint {
   time: utcDateTime;
@@ -134,6 +139,42 @@ model RepositorySelectorResult {
 /** Scoped HttpOnly, SameSite=Strict local browser capability. Secure on TLS; plain loopback HTTP omits Secure for WebKit. Never a GitHub credential. */
 model LocalCLIResourceSession is ApiKeyAuth<ApiKeyLocation.cookie, "cao_cli_local">;
 
+/** Release channel offered for local gh cao updates. `latest` follows full releases; `prerelease` also offers newer prereleases. Drafts and non-semantic tags are never offered. */
+union ExtensionUpdateChannel { "latest", "prerelease" }
+
+@example(#{current: "v0.2.5", channel: "prerelease", latest: "v0.2.14", latestUrl: "https://github.com/githubnext/gh-cao/releases/tag/v0.2.14", prerelease: true, updateAvailable: true, updatable: true, checkedAt: "2026-12-01T12:00:00Z"})
+model ExtensionUpdateStatus {
+  /** Version of the running gh cao extension. */
+  current: string;
+  channel: ExtensionUpdateChannel;
+  /** Newest published release on the channel, when one exists. */
+  latest?: string;
+  latestUrl?: url;
+  prerelease?: boolean;
+  /** True only when `latest` is strictly newer than `current`; development builds never report an update. */
+  updateAvailable: boolean;
+  /** Whether the owning process can replace its own executable. */
+  updatable: boolean;
+  /** Why in-place update is unavailable, for example a development build, Windows or a symlinked executable. */
+  reason?: string;
+  /** Why published releases could not be read, for example while offline; the status then reports no release and no update. */
+  checkError?: string;
+  checkedAt: string;
+}
+
+@example(#{channel: "prerelease", version: "v0.2.14"})
+model ExtensionUpdateRequest {
+  channel: ExtensionUpdateChannel;
+  /** Exact release the user confirmed; rejected when the channel now offers a different release. */
+  @maxLength(64) version: string;
+}
+
+@example(#{version: "v0.2.14", restarting: true})
+model ExtensionUpdateAccepted {
+  version: string;
+  restarting: true;
+}
+
 @tag("Ingestion and administration")
 namespace Operations {
   /** Local native dashboard only. Resolves a declared repository selector through GitHub search using the owning CLI's credentials, without terminal approval or writes. Requires the local bearer capability or scoped HttpOnly CLI cookie and an exact same-origin Origin header. The action declaration owns the fields, mapping and result limit (1–50); lookup takes at most 15 seconds. Wildcards are rejected here and remain explicitly selectable patterns in the UI. Search failures are reported, never replaced with an unverified typed repository. Not registered for hosted OAuth or a dashboard without native operator actions. Responses are not cached. */
@@ -178,10 +219,30 @@ namespace Operations {
     { @statusCode code: 202; @body body: { requested: true } } |
     Unauthorized | NotFound | Failure<502>;
 
+  /** Local `gh cao dashboard` only: asks the owning CLI process which gh cao release is newest on the selected channel (default `latest`). Requires the local bearer capability; not registered for hosted OAuth deployments. Release lists come from github.com/githubnext/gh-cao through the CLI's gh credentials and are cached briefly. When releases cannot be listed, for example while offline, it still returns 200 with `checkError` set and no release or update. Returns 404 when the owning process does not expose update control and 502 when the owning process is unavailable or returns an invalid status. */
+  @useAuth(BearerAuth)
+  @route("/api/v1/extension/update")
+  @get op extensionUpdateStatus(@query channel?: ExtensionUpdateChannel):
+    ExtensionUpdateStatus | BadRequest | Unauthorized | NotFound | Failure<502>;
+
+  /** Local `gh cao dashboard` only: installs the confirmed gh cao release in place and restarts the dashboard on the same listener and bearer capability. Requires the local bearer capability; not registered for hosted OAuth deployments. The owning process downloads the platform asset and checksums.txt from the release, verifies the SHA-256 checksum and the binary's reported version, then atomically replaces its executable; any failure leaves the installed extension unchanged. Updates never downgrade, are serialized, and may take several minutes. Returns 409 when the confirmed release is current or no longer offered, 503 when this installation cannot be updated in place (development build, Windows, symlinked or source-checkout executable), and 502 for download or verification failures. Acceptance means the new binary is installed; the dashboard is briefly unavailable while it restarts. */
+  @useAuth(BearerAuth)
+  @route("/api/v1/extension/update")
+  @post op installExtensionUpdate(@body body: ExtensionUpdateRequest):
+    { @statusCode code: 202; @header cacheControl: "no-store"; @body body: ExtensionUpdateAccepted } |
+    BadRequest | Unauthorized | NotFound | Conflict | Failure<502> | Unavailable;
+
   /** Administrator-only; returns not-configured when no collector is active. */
   @useAuth(DashboardAuth)
   @route("/api/admin/collection/status")
   @get op collectionStatus(): CollectionStatus | Unauthorized | Forbidden | Unavailable;
+
+  /** Administrator-only asynchronous repository and campaign metadata refresh within committed enrollment. Takes no request body. Local bearer or a freshly assured hosted administrator session with CSRF is required. Admits inventory-only tasks to the durable collection queue, coalescing repeated pending requests; does not query GitHub inline, reconcile enrollment, collect run history or execute Value. Admission-only frontends may queue work for separate workers. Uses the explicitly provisioned reviewed inventory, never replaces policy or widens authority. Native workers also refresh existing inventory automatically on their repository repair schedule: one hour by default, with configured intervals limited to at most 24 hours. Acceptance does not mean refresh has completed. Missing native collection, unavailable scope/queue capability or admission backpressure returns 503; partial admission may already have queued bounded work and retries coalesce it. */
+  @useAuth(DashboardAuth)
+  @route("/api/admin/collection/sync")
+  @post op collectionSync(@header("X-CSRF-Token") csrfToken?: string):
+    { @statusCode code: 202; @header cacheControl: "no-store"; @body body: CollectionSyncAccepted } |
+    BadRequest | Unauthorized | Forbidden | TooManyRequests | Unavailable;
 
   /** Alias for the administrative collection status endpoint. */
   @useAuth(DashboardAuth)

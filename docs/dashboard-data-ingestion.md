@@ -100,8 +100,8 @@ target repository receives daily repair even when deliveries are missed. Queue
 capacity remains 200,000 outstanding tasks, and the private outcome cache
 remains bounded to 20,000 rows and 16 MiB per target repository.
 
-The Actions profile has no inbound receiver and remains complete for universal
-delivery plus registry-derived adoption. Hosted authoritative adoption covers
+Without hosted webhook collection, available evidence supports delivery and
+registry-derived adoption. Hosted authoritative adoption covers
 same-repository and cross-repository `create_issue` and `create_pull_request`
 only when the exact target repository is currently enrolled. URLs, producer
 credentials, and producer authority never widen that scope. Target withdrawal
@@ -215,8 +215,19 @@ with shared Dashboard Language accounting, retains request evidence needed by
 run-page views, and drops unused inventory and generic proxy events.
 
 The activity shard manifest describes operational artifact input. The Pages
-demo generates equivalent synthetic input through the production normalizer;
-it never downloads that operational manifest. The canonical ingestion expression
+demo instead generates synthetic raw input on demand in the browser data worker,
+using the production normalizer and bounded canonical ingestion.
+Its default population is 1,000 repositories, exactly 5,000 runs, three campaigns, and 4,000
+installed agentic workflows across all repositories. Log-normal repository rates
+allocate the run budget with at least one run per repository. Fleet inventory
+precedes seeded, activity-weighted ingestion without replacement. Randomly positioned
+coverage reservations put every repository into the first 3,000 runs, while
+busier repositories can recur naturally in partial results.
+Interrupted samples resume committed inventory, installation, and activity batches.
+The build publishes
+no pregenerated enterprise inventory or run/detail snapshot; compatible completed
+browser-local samples are reused. It never downloads an operational manifest.
+The canonical ingestion expression
 maps raw `workflow_runs` rows to Repository, Workflow, and Run observations.
 Enriched `run` envelopes update the same Run identities and create deterministic
 Domain, Tool, Audit, and Issue records owned by those Runs.
@@ -226,10 +237,10 @@ ownership. Unknown kinds and unsupported non-empty schema versions fail explicit
 
 The complete normative [cached gh-aw JSONL mapping](https://github.com/githubnext/gh-cao/blob/main/specs/dashboard-gh-aw-jsonl-mapping.md) describes source fields, canonical entities, identity, ownership, and accounting.
 
-The canonical model is version 37. The browser database is
-logically `gh-aw-cao-dashboard-data`, IndexedDB version 50. Pages storage keys
+The canonical model is version 38. The browser database is
+logically `gh-aw-cao-dashboard-data`, IndexedDB version 51. Pages storage keys
 carry the `synthetic-demo` suffix and deployment scope; service-worker caches
-use `demo`. Demo payloads live under `demo-data/`, not the old root
+use `demo`. The demo source namespace remains under `demo-data/`, not the old root
 manifest URL, preventing old same-origin cached real data from being reused.
 Its canonical stores are
 `campaigns`, `repositories`, `workflows`, `runs`, `domains`, `tools`, `skills`,

@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
 	"encoding/hex"
@@ -19,28 +20,39 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	ghaw "github.com/github/gh-aw/pkg/cli"
-	"github.com/spf13/cobra"
 )
-
-func dashboardActionCommand() *cobra.Command {
-	cmd := &cobra.Command{Use: "__dashboard_aw", Hidden: true}
-	validateEngine := func(string) error { return nil }
-	cmd.AddCommand(ghaw.NewUpgradeCommand(validateEngine), ghaw.NewUpdateCommand(validateEngine))
-	disable := &cobra.Command{Use: "disable [workflow]", Args: cobra.MaximumNArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
-		repository, _ := cmd.Flags().GetString("repo")
-		return ghaw.DisableWorkflowsByNames(cmd.Context(), args, repository)
-	}}
-	disable.Flags().String("repo", "", "Exact target repository")
-	cmd.AddCommand(disable)
-	return cmd
-}
 
 var dashboardWorkflowTarget = regexp.MustCompile(`^(?:\.github/workflows/)?[A-Za-z0-9][A-Za-z0-9_.-]*(?:\.md)?$`)
 var dashboardSourceTarget = regexp.MustCompile(`^https://github\.com/[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*$`)
 
 var dashboardEnrollmentPattern = regexp.MustCompile(`^[A-Za-z0-9_.*-]+/[A-Za-z0-9_.*-]+$`)
+var dashboardPinnedPackage = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*@[a-f0-9]{40}$`)
+
+func dashboardInstallArgs(args []string) bool {
+	source := ""
+	if len(args) == 2 && args[0] == "add" {
+		source = args[1]
+	}
+	return len(source) <= 200 && !strings.Contains(source, "..") && dashboardPinnedPackage.MatchString(source)
+}
+
+// dashboardOnboardingWorkflow is the only standalone workflow the dashboard
+// onboarding may publish or run; other workflows use the CLI directly.
+const dashboardOnboardingWorkflow = "daily-repo-status"
+
+// dashboardPublishArgs reports whether args add the onboarding workflow and
+// publish it to the control repository's default branch.
+func dashboardPublishArgs(args []string) bool {
+	return slices.Equal(args, []string{"add", dashboardOnboardingWorkflow, "--publish"})
+}
+
+// dashboardRunArgs reports whether args dispatch one review-mode run of the
+// onboarding workflow for one exact repository in the selected scope.
+func dashboardRunArgs(args, repositories []string) bool {
+	return len(args) == 4 && args[0] == "run" && args[1] == dashboardOnboardingWorkflow &&
+		args[2] == "--target" && repositoryPattern.MatchString(args[3]) && !strings.Contains(args[3], "..") &&
+		nativeRepositoryOperationsAllowed(args[3]) && slices.Contains(repositories, strings.ToLower(args[3]))
+}
 
 func nativeRepositoryOperationsAllowed(repository string) bool {
 	return !strings.EqualFold(repository, "github/gh-aw")
@@ -58,9 +70,32 @@ func dashboardSetupArgs(args []string) bool {
 		!strings.Contains(args[2], "..") && dashboardEnrollmentPattern.MatchString(args[2])
 }
 
+func dashboardInitArgs(args []string) bool {
+	return slices.Equal(args, []string{"init"})
+}
+
+// dashboardCampaignArgs reports whether args control one declared campaign.
+// The native command validates the campaign against the local policy.
+func dashboardCampaignArgs(args []string) bool {
+	if len(args) == 4 && args[0] == "campaigns" && args[1] == "mode" && (args[2] == "live" || args[2] == "preview") {
+		return len(args[3]) <= 100 && slugPattern.MatchString(args[3])
+	}
+	return len(args) == 3 && args[0] == "campaigns" && (args[1] == "enable" || args[1] == "disable") &&
+		len(args[2]) <= 100 && slugPattern.MatchString(args[2])
+}
+
 func dashboardActionArgs(args, repositories []string) error {
+	if dashboardCampaignArgs(args) || dashboardInstallArgs(args) || dashboardPublishArgs(args) || dashboardInitArgs(args) {
+		return nil
+	}
+	if len(args) > 0 && args[0] == "run" {
+		if !dashboardRunArgs(args, repositories) {
+			return errors.New("dashboard review runs require daily-repo-status and one exact repository in the selected scope")
+		}
+		return nil
+	}
 	if dashboardSetupArgs(args) {
-		if !nativeRepositoryOperationsAllowed(args[2]) {
+		if len(args) == 3 && !nativeRepositoryOperationsAllowed(args[2]) {
 			return errors.New("github/gh-aw is excluded from CAO operations")
 		}
 		return nil
@@ -71,8 +106,8 @@ func dashboardActionArgs(args, repositories []string) error {
 		}
 		return nil
 	}
-	if len(args) == 0 || !slices.Contains([]string{"upgrade", "update", "disable"}, args[0]) {
-		return errors.New("only CAO setup, repository enrollment, and gh-aw maintenance commands are supported")
+	if len(args) == 0 || !slices.Contains([]string{"upgrade", "update", "disable", "enable"}, args[0]) {
+		return errors.New("only CAO setup, repository enrollment, campaign control, and gh-aw maintenance commands are supported")
 	}
 	options := args[1:]
 	if args[0] != "upgrade" && len(options) > 0 && !strings.HasPrefix(options[0], "--") {
@@ -99,8 +134,8 @@ func dashboardActionArgs(args, repositories []string) error {
 			index++
 			repository = strings.ToLower(options[index])
 		case "--create-pull-request":
-			if args[0] == "disable" {
-				return errors.New("disable does not publish a pull request")
+			if args[0] == "disable" || args[0] == "enable" {
+				return errors.New("enable/disable does not publish a pull request")
 			}
 			publish = true
 		case "--pre-releases":
@@ -114,7 +149,7 @@ func dashboardActionArgs(args, repositories []string) error {
 	if !nativeRepositoryOperationsAllowed(repository) {
 		return errors.New("github/gh-aw is excluded from CAO operations")
 	}
-	if (args[0] != "disable" && !publish) || !slices.Contains(repositories, repository) || repository == "" {
+	if (args[0] != "disable" && args[0] != "enable" && !publish) || !slices.Contains(repositories, repository) || repository == "" {
 		return errors.New("maintenance requires pull-request publication within the selected repository scope")
 	}
 	return nil
@@ -172,17 +207,17 @@ func (w *dashboardActionWriter) flush() error {
 	return w.send(dashboardActionEvent{Stream: w.stream, Data: data + "\n"})
 }
 
-func startDashboardActionAdapter(ctx context.Context, repositories []string, cache string, ingest chan<- struct{}) (string, func(), error) {
+func startDashboardActionAdapter(ctx context.Context, repositories []string, cache string, ingest chan<- struct{}, server ...string) (string, func(), error) {
 	executable, err := os.Executable()
 	if err != nil {
 		return "", nil, err
 	}
-	return startDashboardActionAdapterWithExecutable(ctx, repositories, cache, executable, ingest)
+	return startDashboardActionAdapterWithExecutable(ctx, repositories, cache, executable, ingest, server...)
 }
 
 // ingest, when non-nil, receives coalesced operator requests to start an
 // ingestion pass now. It must be buffered; requests never block the adapter.
-func startDashboardActionAdapterWithExecutable(ctx context.Context, repositories []string, cache, executable string, ingest chan<- struct{}) (string, func(), error) {
+func startDashboardActionAdapterWithExecutable(ctx context.Context, repositories []string, cache, executable string, ingest chan<- struct{}, catalogServer ...string) (string, func(), error) {
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		return "", nil, err
@@ -202,7 +237,16 @@ func startDashboardActionAdapterWithExecutable(ctx context.Context, repositories
 	active := map[string]context.CancelFunc{}
 	canceled := map[string]bool{}
 	mux := http.NewServeMux()
-	mux.HandleFunc("POST "+adapterPrefix+"/repositories/search", dashboardRepositorySearch)
+	if len(catalogServer) > 0 {
+		mux.HandleFunc("GET "+adapterPrefix+"/marketplace", dashboardMarketplaceHandler(catalogServer[0], policyPath))
+	}
+	defaultOwner := ""
+	if len(repositories) > 0 {
+		defaultOwner, _, _ = strings.Cut(repositories[0], "/")
+	}
+	mux.HandleFunc("POST "+adapterPrefix+"/repositories/search", func(w http.ResponseWriter, r *http.Request) {
+		dashboardRepositorySearchScoped(w, r, defaultOwner, adapterCtx, repositories)
+	})
 	mux.HandleFunc("GET "+adapterPrefix+"/repositories/{owner}/{repo}/update-access", func(w http.ResponseWriter, r *http.Request) {
 		repository := strings.ToLower(r.PathValue("owner") + "/" + r.PathValue("repo"))
 		if !repositoryPattern.MatchString(repository) || strings.Contains(repository, "..") || len(repository) > 200 {
@@ -241,6 +285,10 @@ func startDashboardActionAdapterWithExecutable(ctx context.Context, repositories
 			w.WriteHeader(http.StatusAccepted)
 		})
 	}
+	updater, _ := ctx.Value(dashboardExtensionUpdaterKey{}).(*extensionUpdater)
+	if updater != nil {
+		updater.register(mux, adapterPrefix)
+	}
 	mux.HandleFunc("POST "+adapterPrefix+"/execute", func(w http.ResponseWriter, r *http.Request) {
 		var args []string
 		if json.NewDecoder(http.MaxBytesReader(w, r.Body, 8192)).Decode(&args) != nil {
@@ -250,9 +298,16 @@ func startDashboardActionAdapterWithExecutable(ctx context.Context, repositories
 		scope := repositories
 		if len(args) > 0 && (args[0] == "update" || args[0] == "upgrade") {
 			var err error
-			scope, err = dashboardUpdateRepositories(r.Context(), repositories)
+			scope, err = dashboardUpdateRepositories(adapterCtx, repositories)
 			if err != nil {
 				http.Error(w, "managed update scope is unavailable; no command was started", http.StatusForbidden)
+				return
+			}
+		} else if len(args) > 0 && args[0] == "run" {
+			var err error
+			scope, err = dashboardReviewRepositories(adapterCtx, repositories)
+			if err != nil {
+				http.Error(w, "review-run scope is unavailable; no command was started", http.StatusForbidden)
 				return
 			}
 		}
@@ -306,16 +361,24 @@ func startDashboardActionAdapterWithExecutable(ctx context.Context, repositories
 		if err := send(dashboardActionEvent{Stream: "stdout", Data: "Executing queued command using the local GitHub CLI identity.\n"}); err != nil {
 			return
 		}
-		childArgs := append([]string{"__dashboard_aw"}, args...)
-		if dashboardEnrollmentArgs(args) || dashboardSetupArgs(args) {
+		program := "gh"
+		childArgs := append([]string{"aw"}, args...)
+		if dashboardInstallArgs(args) {
+			childArgs = slices.Clone(args)
+			if args[0] == "add" {
+				program = executable
+			}
+		} else if dashboardEnrollmentArgs(args) || dashboardSetupArgs(args) || dashboardInitArgs(args) || dashboardCampaignArgs(args) ||
+			dashboardPublishArgs(args) || args[0] == "run" {
 			// Native CAO commands update only the dashboard's control checkout.
+			program = executable
 			childArgs = slices.Clone(args)
 		}
-		child := exec.CommandContext(executionCtx, executable, childArgs...)
-		if args[0] == "disable" {
+		child := exec.CommandContext(executionCtx, program, childArgs...)
+		if args[0] == "disable" || args[0] == "enable" {
 			directory, prepareErr := prepareDashboardDisableCheckout(executionCtx, cache, args)
 			if prepareErr != nil {
-				_ = send(dashboardActionEvent{Stream: "stderr", Data: "Exact target checkout could not be prepared; no workflows were disabled.\n"})
+				_ = send(dashboardActionEvent{Stream: "stderr", Data: "Exact target checkout could not be prepared; no workflows were enabled or disabled.\n"})
 				_ = send(dashboardActionEvent{Complete: true, ExitCode: &code})
 				return
 			}
@@ -324,7 +387,21 @@ func startDashboardActionAdapterWithExecutable(ctx context.Context, repositories
 		}
 		configureDashboardProcess(child)
 		child.Env = append(os.Environ(), "GH_HOST=github.com")
-		if args[0] == "disable" {
+		if dashboardInstallArgs(args) {
+			child.Env = append(dashboardDisableEnvironment(os.Environ()), "CI=true")
+		}
+		// Publishing and review runs push to and dispatch in the control
+		// repository, so they need the same git readiness as pull requests.
+		if args[0] == "update" || args[0] == "upgrade" || dashboardPublishArgs(args) || args[0] == "run" {
+			environment, readinessErr := dashboardGitEnvironment(executionCtx, child.Env)
+			if readinessErr != nil {
+				_ = send(dashboardActionEvent{Stream: "stderr", Data: readinessErr.Error() + "; no maintenance command was started.\n"})
+				_ = send(dashboardActionEvent{Complete: true, ExitCode: &code})
+				return
+			}
+			child.Env = environment
+		}
+		if args[0] == "disable" || args[0] == "enable" {
 			child.Env = dashboardDisableEnvironment(os.Environ())
 		}
 		child.WaitDelay = 5 * time.Second
@@ -337,6 +414,16 @@ func startDashboardActionAdapterWithExecutable(ctx context.Context, repositories
 		stdout := &dashboardActionWriter{stream: "stdout", send: send, secrets: secrets}
 		stderr := &dashboardActionWriter{stream: "stderr", send: send, secrets: secrets}
 		child.Stdout, child.Stderr = stdout, stderr
+		var enrollment bytes.Buffer
+		configuration, _ := executionCtx.Value(dashboardConfigurationKey{}).(*dashboardConfiguration)
+		monitorEnrollment := (dashboardEnrollmentArgs(args) || dashboardSetupArgs(args)) && configuration != nil && configuration.monitoringPath != ""
+		if monitorEnrollment {
+			child.Stdout = io.MultiWriter(stdout, &enrollment)
+			if dashboardSetupArgs(args) {
+				// Setup reports its resolved scope only in its JSON result.
+				child.Args = append(child.Args, "--json")
+			}
+		}
 		err := child.Run()
 		if len(stdout.buffer) > 0 || stdout.suppressed {
 			_ = stdout.flush()
@@ -352,6 +439,14 @@ func startDashboardActionAdapterWithExecutable(ctx context.Context, repositories
 		}
 		if err != nil && child.ProcessState == nil {
 			_ = send(dashboardActionEvent{Stream: "stderr", Data: "Native maintenance process could not start.\n"})
+		}
+		if err == nil && monitorEnrollment {
+			if scopeErr := approveDashboardMonitoring(configuration.monitoringPath, enrollment.Bytes()); scopeErr != nil {
+				code = 1
+				_ = send(dashboardActionEvent{Stream: "stderr", Data: "Local enrollment completed, but monitoring approval could not be saved: " + scopeErr.Error() + "\n"})
+			} else {
+				_ = send(dashboardActionEvent{Stream: "stdout", Data: "Monitoring approved repositories; the dashboard refreshes automatically.\n"})
+			}
 		}
 		_ = send(dashboardActionEvent{Complete: true, ExitCode: &code})
 	})
@@ -370,7 +465,11 @@ func startDashboardActionAdapterWithExecutable(ctx context.Context, repositories
 	config, err := os.CreateTemp(cache, ".operator-actions-*.json")
 	if err == nil {
 		settings := map[string]any{
-			"adapterUrl": "http://" + listener.Addr().String() + adapterPrefix,
+			"adapterUrl":  "http://" + listener.Addr().String() + adapterPrefix,
+			"marketplace": len(catalogServer) > 0,
+		}
+		if updater != nil {
+			settings["extensionUpdates"] = true
 		}
 		if runtime.GOOS != "windows" {
 			settings["operatorActions"] = map[string]any{

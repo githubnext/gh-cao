@@ -32,7 +32,7 @@
     },
     {
       "id": "command",
-      "title": "Command output",
+      "title": "Command",
       "description": "Decide whether the selected command needs an explicit retry.",
       "intent": "Inspect the selected command's execution and retained output before deciding whether to retry.",
       "subject": "One command selected by the command route parameter.",
@@ -1145,8 +1145,7 @@
       "experimental": false,
       "parameters": [],
       "queries": [
-        "maintenance-campaign-packages",
-        "maintenance-campaign-sweep"
+        "maintenance-campaign-packages"
       ]
     },
     {
@@ -1160,7 +1159,6 @@
       "experimental": false,
       "parameters": [],
       "queries": [
-        "maintenance-workflow-sweep",
         "maintenance-workflows"
       ]
     },
@@ -2370,18 +2368,35 @@
       }
     },
     {
-      "id": "maintenance-campaign-sweep",
-      "subject": "All installed campaign packages with exact retained upstream coordinates.",
-      "objective": "Let gh-aw refresh every sourced package without requiring cached update or revision evidence.",
-      "acceptance": "Exclude absent or unknown source coordinates, preserve package identities, and return the complete ordered target set without pagination or limits.",
+      "id": "maintenance-campaign-update-options",
+      "subject": "List observed update-availability values for the campaign maintenance Update filter.",
+      "objective": "Choose campaigns with or without a newer upstream revision without scanning presented cards.",
+      "acceptance": "Return distinct observed values in ascending order; unknown update evidence is grouped with no update available and never presented as available.",
       "description": "",
       "parameters": [],
       "sources": [
         "maintenance-campaign-packages"
       ],
-      "used-by-pages": [
-        "maintenance-campaigns"
+      "used-by-pages": [],
+      "execution": {
+        "local": true,
+        "backend": "postgres",
+        "requirements": [
+          "campaigns"
+        ]
+      }
+    },
+    {
+      "id": "maintenance-campaign-activity-options",
+      "subject": "List observed registration states for the campaign maintenance Status filter.",
+      "objective": "Choose active or inactive campaigns from retained registration evidence.",
+      "acceptance": "Return distinct observed Active and Inactive values in ascending order; registration is not inferred from run activity.",
+      "description": "",
+      "parameters": [],
+      "sources": [
+        "maintenance-campaign-packages"
       ],
+      "used-by-pages": [],
       "execution": {
         "local": true,
         "backend": "postgres",
@@ -2488,18 +2503,16 @@
       }
     },
     {
-      "id": "maintenance-workflow-sweep",
-      "subject": "All source-managed Markdown workflows with retained upstream coordinates.",
-      "objective": "Let gh-aw refresh exact workflow targets without requiring cached update or revision evidence.",
-      "acceptance": "Exclude local, registry and unknown-source workflows, preserve exact canonical repository and workflow identities, and return every target without pagination or limits.",
+      "id": "maintenance-workflow-state-options",
+      "subject": "List observed workflow enablement states for the workflow maintenance State filter.",
+      "objective": "Narrow Markdown workflows to enabled, disabled, or unknown registry state.",
+      "acceptance": "Return distinct workflow-state values in ascending order; Unknown remains distinct from Enabled and Disabled.",
       "description": "",
       "parameters": [],
       "sources": [
         "maintenance-workflows"
       ],
-      "used-by-pages": [
-        "maintenance-workflows"
-      ],
+      "used-by-pages": [],
       "execution": {
         "local": true,
         "backend": "postgres",
@@ -2605,6 +2618,66 @@
         "maintenance",
         "repository-settings"
       ],
+      "execution": {
+        "local": true,
+        "backend": "postgres",
+        "requirements": [
+          "repositories",
+          "workflows"
+        ]
+      }
+    },
+    {
+      "id": "maintenance-repository-upgrade-options",
+      "subject": "List observed upgrade states for the repository maintenance Update filter.",
+      "objective": "Narrow repositories to those with an available compiler update, current compilers, or unavailable evidence.",
+      "acceptance": "Return distinct upgrade-state values in ascending order; unavailable evidence remains distinct from Current.",
+      "description": "",
+      "parameters": [],
+      "sources": [
+        "maintenance-repositories"
+      ],
+      "used-by-pages": [],
+      "execution": {
+        "local": true,
+        "backend": "postgres",
+        "requirements": [
+          "repositories",
+          "workflows"
+        ]
+      }
+    },
+    {
+      "id": "maintenance-repository-workflow-state-options",
+      "subject": "List observed Agentic Workflow enablement states for the repository maintenance State filter.",
+      "objective": "Narrow repositories to those with enabled, disabled, or unknown Agentic Workflow registration.",
+      "acceptance": "Return distinct workflow-state values in ascending order; Unknown remains distinct from Enabled and Disabled.",
+      "description": "",
+      "parameters": [],
+      "sources": [
+        "maintenance-repositories"
+      ],
+      "used-by-pages": [],
+      "execution": {
+        "local": true,
+        "backend": "postgres",
+        "requirements": [
+          "repositories",
+          "workflows"
+        ]
+      }
+    },
+    {
+      "id": "maintenance-repository-version-options",
+      "subject": "List observed installed gh-aw compiler version labels for the repository maintenance Version filter.",
+      "objective": "Narrow repositories to an exact installed compiler version label.",
+      "acceptance": "Return distinct installed gh-aw-version labels in descending order; mixed version lists and unknown remain distinct labels.",
+      "description": "",
+      "parameters": [],
+      "sources": [
+        "maintenance-repositories"
+      ],
+      "used-by-pages": [],
       "execution": {
         "local": true,
         "backend": "postgres",
@@ -3633,6 +3706,25 @@
         "requirements": [
           "audits",
           "workflows"
+        ]
+      }
+    },
+    {
+      "id": "repository-navigation-availability",
+      "subject": "Detect a configured repository scope for dashboard navigation.",
+      "objective": "Show repository views only when at least one repository is in the collected inventory.",
+      "acceptance": "Return at most one active repository identity; missing or empty inventory hides repository views and leaves only Add repository, and partial inventory does not imply complete coverage.",
+      "description": "",
+      "parameters": [],
+      "sources": [
+        "repositories"
+      ],
+      "used-by-pages": [],
+      "execution": {
+        "local": true,
+        "backend": "postgres",
+        "requirements": [
+          "repositories"
         ]
       }
     },
@@ -6742,7 +6834,7 @@
         }
       ],
       "sources": [
-        "marketplace-packages"
+        "marketplace-directory"
       ],
       "used-by-pages": [
         "marketplace",
@@ -13576,8 +13668,8 @@
     {
       "id": "overview-onboarding-workflow-summary",
       "subject": "Count declared workflows retained in the canonical control-plane inventory.",
-      "objective": "Determine whether the control repository has an Agentic Workflow to operate.",
-      "acceptance": "Count canonical workflow identities only; incomplete or unavailable workflow inventory cannot establish an unconfigured control repository.",
+      "objective": "Retain observed workflow inventory for onboarding diagnostics without making automation a prerequisite.",
+      "acceptance": "Count canonical workflow identities only; incomplete or unavailable inventory cannot establish workflow coverage.",
       "description": "",
       "parameters": [],
       "sources": [
@@ -13595,8 +13687,8 @@
     {
       "id": "overview-onboarding-campaign-summary",
       "subject": "Count installed campaigns retained in the canonical control-plane inventory.",
-      "objective": "Determine whether the control repository has a campaign to operate.",
-      "acceptance": "Count canonical campaign identities independently of execution; incomplete or unavailable campaign inventory cannot establish an unconfigured control repository.",
+      "objective": "Retain installed campaign inventory for onboarding diagnostics without making automation a prerequisite.",
+      "acceptance": "Count canonical campaign identities independently of execution; incomplete or unavailable inventory cannot establish campaign coverage.",
       "description": "",
       "parameters": [],
       "sources": [
@@ -13688,14 +13780,112 @@
       }
     },
     {
+      "id": "overview-onboarding-first-workflow-summary",
+      "subject": "The installed .github/workflows/daily-repo-status.md workflow in canonical inventory.",
+      "objective": "Determine whether to offer its first explicit review-mode run.",
+      "acceptance": "Match only the exact workflow path; unrelated workflows and campaigns do not affect its count.",
+      "description": "",
+      "parameters": [],
+      "sources": [
+        "workflows"
+      ],
+      "used-by-pages": [],
+      "execution": {
+        "local": true,
+        "backend": "postgres",
+        "requirements": [
+          "workflows"
+        ]
+      }
+    },
+    {
+      "id": "overview-onboarding-first-run-summary",
+      "subject": "Retained canonical runs of .github/workflows/daily-repo-status.md in the current dashboard scope.",
+      "objective": "Avoid repeating the starter-run invitation after a matching run is observed.",
+      "acceptance": "Count only the exact workflow path. Runs outside retention are absent; absence means no retained run is observed, not that it never ran.",
+      "description": "",
+      "parameters": [],
+      "sources": [
+        "runs"
+      ],
+      "used-by-pages": [],
+      "execution": {
+        "local": true,
+        "backend": "postgres",
+        "requirements": [
+          "runs"
+        ]
+      }
+    },
+    {
+      "id": "overview-onboarding-first-workflow-key",
+      "subject": "Key the installed onboarding workflow count for the onboarding workflow join.",
+      "objective": "Carry the onboarding workflow count into overview-onboarding-first-workflow-input.",
+      "acceptance": "The presentation join key adds no evidence and the count matches overview-onboarding-first-workflow-summary.",
+      "description": "",
+      "parameters": [],
+      "sources": [
+        "overview-onboarding-first-workflow-summary"
+      ],
+      "used-by-pages": [],
+      "execution": {
+        "local": true,
+        "backend": "postgres",
+        "requirements": [
+          "workflows"
+        ]
+      }
+    },
+    {
+      "id": "overview-onboarding-first-run-key",
+      "subject": "Key retained onboarding workflow runs for the onboarding workflow join.",
+      "objective": "Carry the onboarding workflow run count into overview-onboarding-first-workflow-input.",
+      "acceptance": "The presentation join key adds no evidence and the count matches overview-onboarding-first-run-summary.",
+      "description": "",
+      "parameters": [],
+      "sources": [
+        "overview-onboarding-first-run-summary"
+      ],
+      "used-by-pages": [],
+      "execution": {
+        "local": true,
+        "backend": "postgres",
+        "requirements": [
+          "runs"
+        ]
+      }
+    },
+    {
+      "id": "overview-onboarding-first-workflow-input",
+      "subject": "Prepare onboarding workflow evidence for the Overview onboarding decision.",
+      "objective": "Carry the onboarding workflow and retained run counts into the readiness join.",
+      "acceptance": "The presentation join key adds no evidence and the counts match overview-onboarding-first-workflow-summary and overview-onboarding-first-run-summary.",
+      "description": "",
+      "parameters": [],
+      "sources": [
+        "overview-onboarding-first-run-key",
+        "overview-onboarding-first-workflow-key"
+      ],
+      "used-by-pages": [],
+      "execution": {
+        "local": true,
+        "backend": "postgres",
+        "requirements": [
+          "runs",
+          "workflows"
+        ]
+      }
+    },
+    {
       "id": "overview-onboarding-state",
-      "subject": "Classify whether the Overview should invite initial control-plane setup.",
-      "objective": "Replace operational factory statistics with only the next required setup, repository, or workflow and campaign action.",
-      "acceptance": "current-step is setup only when the local CLI observed a missing cao.json; otherwise it advances through repositories and artifacts from resolved canonical inventory. complete removes onboarding. This is guidance, not a claim of operational coverage or rollout authority.",
+      "subject": "Classify whether Overview should show initial CAO monitoring setup.",
+      "objective": "Replace operational factory statistics with the next required setup or repository-selection action.",
+      "acceptance": "Show setup only when the local CLI observed missing cao.json; otherwise show repository selection. Any configured repository completes onboarding even with no workflow or campaign because observe-only monitoring is valid and automation is optional. Do not imply evidence coverage or rollout authority.",
       "description": "",
       "parameters": [],
       "sources": [
         "overview-onboarding-campaign-input",
+        "overview-onboarding-first-workflow-input",
         "overview-onboarding-repository-input",
         "overview-onboarding-setup-input",
         "overview-onboarding-workflow-input"
@@ -13709,6 +13899,7 @@
         "requirements": [
           "campaigns",
           "repositories",
+          "runs",
           "transactions",
           "workflows"
         ]

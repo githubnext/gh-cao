@@ -331,6 +331,7 @@ func newRootCommand() *cobra.Command {
 	// documented interface, so keep the command surface as-is.
 	root.CompletionOptions.DisableDefaultCmd = true
 	root.AddCommand(
+		newMarketplaceResolveCommand(),
 		newADXCommand(),
 		newAdmissionCommand(),
 		newAppKeyCheckCommand(),
@@ -667,6 +668,31 @@ func (e actionsEnvironment) present() string {
 		e.Token != "", e.Actor != "", e.Repository != "", e.APIURL != "")
 }
 
+func configureLocalCollection(config *server.Config) error {
+	collector, err := server.CollectorConfigFromEnv()
+	if err != nil {
+		return err
+	}
+	if collector == nil {
+		return nil
+	}
+	if strings.TrimSpace(config.SourceDirectory) != "" || strings.TrimSpace(os.Getenv("CAO_SOURCE_DIRECTORY")) != "" {
+		return errors.New("collection and snapshot ingestion are alternatives; configure only one")
+	}
+	webhookSecret := os.Getenv("CAO_GITHUB_WEBHOOK_SECRET")
+	if len(webhookSecret) < 32 {
+		return errors.New("CAO_GITHUB_WEBHOOK_SECRET must contain at least 32 characters")
+	}
+	// Local serving owns its acquisition loop unless workers were explicitly
+	// configured or this process was selected as an admission-only gateway.
+	if !collector.AdmitOnly && strings.TrimSpace(os.Getenv("CAO_COLLECT_WORKERS")) == "" {
+		collector.Workers = 1
+	}
+	config.Collector = collector
+	config.WebhookSecret = webhookSecret
+	return nil
+}
+
 func newServeCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "serve",
@@ -680,7 +706,7 @@ func newServeCommand() *cobra.Command {
 	listen := cmd.Flags().String("listen", "127.0.0.1:8443", "loopback HTTP listen address; HTTPS when --cert and --key are set")
 	cert := cmd.Flags().String("cert", "", "optional TLS certificate PEM file")
 	key := cmd.Flags().String("key", "", "optional TLS private key PEM file")
-	accessToken := cmd.Flags().String("access-token", "", "dashboard access token (generated when omitted)")
+	accessToken := cmd.Flags().String("access-token", "", "dashboard access token (default CAO_DASHBOARD_ACCESS_TOKEN; generated when both are omitted)")
 	source := cmd.Flags().String("source", "", "deployed dashboard directory to ingest before serving")
 	databaseQueries := cmd.Flags().String("database-queries", "", "canonical database projection queries (default: selected dashboard resources)")
 	dashboardQueries := cmd.Flags().String("dashboard-queries", "", "materialized dashboard query definitions (default: selected dashboard resources)")
@@ -750,7 +776,7 @@ func newServeCommand() *cobra.Command {
 				SiteDirectory:        *siteDirectory,
 				CertFile:             *cert,
 				KeyFile:              *key,
-				AccessToken:          *accessToken,
+				AccessToken:          resolveAccessToken(*accessToken, os.Getenv("CAO_DASHBOARD_ACCESS_TOKEN")),
 				SourceDirectory:      *source,
 				DatabaseQueriesPath:  *databaseQueries,
 				DashboardQueries:     definitions,
@@ -770,6 +796,9 @@ func newServeCommand() *cobra.Command {
 				// Ambient local credentials are not an Actions identity
 				// admitted through the MCP endpoint.
 				config.GitHubActionsToken, config.GitHubActionsActor = "", ""
+			}
+			if err := configureLocalCollection(&config); err != nil {
+				return server.Config{}, err
 			}
 			return config, nil
 		}
@@ -1067,4 +1096,13 @@ func newBackfillCommand() *cobra.Command {
 		return nil
 	}
 	return cmd
+}
+
+// resolveAccessToken prefers the explicit flag; the environment lets a parent
+// process keep the capability out of argv and stable across restarts.
+func resolveAccessToken(flagValue, environment string) string {
+	if flagValue != "" {
+		return flagValue
+	}
+	return environment
 }

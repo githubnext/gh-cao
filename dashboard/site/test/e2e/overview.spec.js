@@ -396,14 +396,13 @@ test('renders setup guidance instead of factory statistics for a fresh control r
 
   const overview = page.locator('[data-page-id="overview"]');
   await expect(overview.getByRole('heading', { name: 'Welcome to CAO!' })).toBeVisible();
-  await expect(overview.getByText('Set up CAO in this checkout before choosing what it should operate.')).toBeVisible();
+  await expect(overview.getByText('Set up CAO monitoring in this checkout before choosing target repositories.')).toBeVisible();
   await expect(overview.locator('.factory-rhythm')).toBeHidden();
   await expect(overview.locator('.factory-stations')).toBeHidden();
   await expect(overview.locator('.factory-onboarding')).toBeVisible();
   await expect(overview.getByRole('heading', { name: 'Set up CAO' })).toBeVisible();
-  await expect(overview.getByRole('heading', { name: 'Choose repositories' })).toBeHidden();
-  await expect(overview.getByRole('heading', { name: 'Add workflows or campaigns' })).toBeHidden();
-  await expect(overview.getByRole('button', { name: /Copy gh cao setup/ })).toBeVisible();
+  await expect(overview.getByRole('heading', { name: 'Choose repositories to monitor' })).toBeHidden();
+  await expect(overview.getByRole('button', { name: /Copy gh cao init/ })).toBeVisible();
   await expect(overview.locator('.factory-onboarding-step-icon')).toHaveCount(0);
 
   await page.setViewportSize({ width: 390, height: 844 });

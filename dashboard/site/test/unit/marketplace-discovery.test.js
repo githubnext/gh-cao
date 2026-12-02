@@ -36,11 +36,25 @@ function resolve() {
 }
 
 describe('marketplace discovery', () => {
-  it('explains that add commands do not use AI in list and detail contracts', () => {
+  it('routes package and workflow actions from the resolver command without fabricating installability', () => {
+    const source = `octo/catalog/reports@${'a'.repeat(40)}`;
+    const workflow = `octo/catalog/workflows/report.md@${'b'.repeat(40)}`;
+    const results = executeDashboardQueries(dashboard.queries, {
+      'marketplace-packages': { source: 'marketplace-packages', rows: [
+        { id: 'campaign', 'package-source': source, 'add-command': `gh cao add ${source}` },
+        { id: 'workflow', 'package-source': workflow, 'add-command': `gh aw add ${workflow}` },
+        { id: 'unknown', 'package-source': source }
+      ], metadata }
+    });
+    expect(results['marketplace-package-detail'].rows).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: 'campaign', 'cao-package': true, 'aw-workflow': false }),
+      expect.objectContaining({ id: 'workflow', 'cao-package': false, 'aw-workflow': true }),
+      expect.objectContaining({ id: 'unknown', 'cao-package': false, 'aw-workflow': false })
+    ]));
+  });
+  it('omits the directory introduction and retains the no-AI add contract in package details', () => {
     const detail = dashboard.pages.find((/** @type {{id: string}} */ candidate) => candidate.id === 'marketplace-package');
-    expect(page.views[0].description).toContain('gh cao add');
-    expect(page.views[0].description).not.toContain('gh aw add');
-    expect(page.views[0].description).toContain('does not use AI');
+    expect(page.views[0].description).toBeUndefined();
     expect(page.acceptance).toContain('use no AI');
     expect(detail.acceptance).toContain('use no AI');
   });
@@ -63,6 +77,7 @@ describe('marketplace discovery', () => {
       id: contract.view,
       mark: 'list', data: { source: contract.source, 'query-context': false },
       'lazy-list': contract['lazy-list'],
+      layout: contract.layout,
       list: { style: 'entity-cards', card: contract.card }
     });
     expect(dashboard.queries.find((/** @type {{name: string}} */ query) => query.name === 'marketplace-directory')).toMatchObject({

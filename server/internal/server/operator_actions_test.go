@@ -22,9 +22,9 @@ func TestOperatorProductionMaintenanceCatalogAdmission(t *testing.T) {
 		t.Fatal(err)
 	}
 	app := &App{hostedCLI: &hostedCLI{catalog: catalog, local: &LocalOperatorActionsConfig{Repositories: []string{"octo/service", "octo/other"}}}}
-	for _, id := range []string{"update-repository-sources", "disable-repository-workflows", "update-workflow-source", "update-workflows", "disable-workflow"} {
+	for _, id := range []string{"update-repository-sources", "enable-repository-workflows", "disable-repository-workflows", "update-workflow-source", "update-workflows", "enable-workflow", "disable-workflow"} {
 		values := map[string]string{"repository": "octo/service"}
-		if id == "update-workflow-source" || id == "update-workflows" || id == "disable-workflow" {
+		if id == "update-workflow-source" || id == "update-workflows" || id == "disable-workflow" || id == "enable-workflow" {
 			values = map[string]string{"workflow": ".github/workflows/review.md", "repository-coordinate": "octo/service"}
 		}
 		invocation, err := app.admitOperatorAction(t.Context(), hostedcli.Request{ID: id, Values: values})
@@ -56,13 +56,40 @@ func TestOperatorProductionMaintenanceCatalogAdmission(t *testing.T) {
 			t.Fatalf("invalid enrollment pattern %q admitted", pattern)
 		}
 	}
-	invocation, err = app.admitOperatorAction(t.Context(), hostedcli.Request{ID: "setup-cao", Values: map[string]string{"repository-pattern": "octo/service"}})
-	if err != nil || invocation.Command != "gh cao setup --repository octo/service" || invocation.Repository != "octo/service" {
-		t.Fatalf("exact setup failed admission: %+v %v", invocation, err)
+	invocation, err = app.admitOperatorAction(t.Context(), hostedcli.Request{ID: "setup-cao"})
+	if err != nil || invocation.Command != "gh cao init" || invocation.Repository != "" {
+		t.Fatalf("local setup failed admission: %+v %v", invocation, err)
 	}
-	invocation, err = app.admitOperatorAction(t.Context(), hostedcli.Request{ID: "setup-cao", Values: map[string]string{"repository-pattern": "octo/service-*"}})
-	if err != nil || invocation.Command != "gh cao setup --repository 'octo/service-*'" || invocation.Repository != "" {
-		t.Fatalf("wildcard setup failed admission: %+v %v", invocation, err)
+	if _, err := app.admitOperatorAction(t.Context(), hostedcli.Request{ID: "setup-cao", Values: map[string]string{"repository-pattern": "octo/service"}}); err == nil {
+		t.Fatal("local setup accepted repository scope; enrollment must remain a separate action")
+	}
+	for id, command := range map[string]string{
+		"set-campaign-live":    "gh cao campaigns mode live security",
+		"set-campaign-preview": "gh cao campaigns mode preview security",
+		"enable-campaign":      "gh cao campaigns enable security",
+		"disable-campaign":     "gh cao campaigns disable security",
+	} {
+		invocation, err = app.admitOperatorAction(t.Context(), hostedcli.Request{ID: id, Values: map[string]string{"campaign": "security"}})
+		if err != nil || invocation.Command != command || invocation.Repository != "" {
+			t.Fatalf("campaign control %s failed admission: %+v %v", id, invocation, err)
+		}
+		for _, name := range []string{"Security", "security other", "../security", "security --all", ""} {
+			if _, err := app.admitOperatorAction(t.Context(), hostedcli.Request{ID: id, Values: map[string]string{"campaign": name}}); err == nil {
+				t.Fatalf("invalid campaign %q admitted for %s", name, id)
+			}
+		}
+	}
+	for id, source := range map[string]string{
+		"add-marketplace-package":  "octo/catalog/reports@" + strings.Repeat("a", 40),
+		"add-marketplace-workflow": "octo/catalog/workflows/report.md@" + strings.Repeat("b", 40),
+	} {
+		invocation, err := app.admitOperatorAction(t.Context(), hostedcli.Request{ID: id, Values: map[string]string{"package-source": source}})
+		if err != nil || invocation.Repository != "" {
+			t.Fatalf("local marketplace install failed admission: %+v %v", invocation, err)
+		}
+		if _, err := app.admitOperatorAction(t.Context(), hostedcli.Request{ID: id, Values: map[string]string{"package-source": "octo/catalog/reports@main"}}); err == nil {
+			t.Fatal("mutable marketplace source admitted")
+		}
 	}
 }
 
@@ -97,6 +124,26 @@ func TestOperatorEnrollmentReachesNativeAdapterOutsideMaintenanceScope(t *testin
 		},
 	}, func(string, []byte) {}); err == nil {
 		t.Fatal("enrollment with a forged queue repository executed")
+	}
+	code, err = app.callOperatorAdapter(t.Context(), operational.CLICommand{
+		ID: 3, CLICommandInvocation: operational.CLICommandInvocation{Command: "gh cao campaigns mode live security"},
+	}, func(string, []byte) {})
+	if err != nil || code == nil || *code != 0 {
+		t.Fatalf("campaign control did not execute: %v %v", code, err)
+	}
+	if args := <-calls; strings.Join(args, " ") != "campaigns mode live security" {
+		t.Fatalf("unexpected native argv: %v", args)
+	}
+	code, err = app.callOperatorAdapter(t.Context(), operational.CLICommand{
+		ID: 4, CLICommandInvocation: operational.CLICommandInvocation{
+			Command: "gh cao setup --repository octo/new-target", Repository: "octo/new-target",
+		},
+	}, func(string, []byte) {})
+	if err != nil || code == nil || *code != 0 {
+		t.Fatalf("first setup incorrectly required existing maintenance scope: %v %v", code, err)
+	}
+	if args := <-calls; strings.Join(args, " ") != "setup --repository octo/new-target" {
+		t.Fatalf("unexpected setup argv: %v", args)
 	}
 }
 

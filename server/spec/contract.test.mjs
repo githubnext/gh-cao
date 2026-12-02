@@ -51,7 +51,7 @@ test('agent discovery describes public GET and body-free HEAD responses', () => 
 
 test('the generated contract describes the implemented security and wire formats', () => {
   assert.equal(openapi.openapi, '3.1.0')
-  assert.equal(openapi.info.version, '4.3.0')
+  assert.equal(openapi.info.version, '4.4.0')
   for (const path of ['/api/runs/{id}/jobs', '/api/runs/{id}/sessions', '/api/sessions/{id}/events']) {
     assert.equal(openapi.paths[path], undefined)
   }
@@ -111,6 +111,22 @@ test('the generated contract describes the implemented security and wire formats
   )
 })
 
+test('collection sync admits body-free inventory work with administrator authentication', () => {
+  const operation = openapi.paths['/api/admin/collection/sync'].post
+  assert.ok(operation.security.some(entry => 'BearerAuth' in entry))
+  assert.ok(operation.security.some(entry => 'ApiKeyAuth' in entry))
+  assert.ok(operation.parameters.some(parameter => parameter.name === 'X-CSRF-Token'))
+  assert.equal(operation.requestBody, undefined)
+  const response = operation.responses['202']
+  assert.equal(response.content['application/json'].schema.$ref, '#/components/schemas/CollectionSyncAccepted')
+  assert.deepEqual(response.headers['cache-control'].schema.enum, ['no-store'])
+  assert.deepEqual(openapi.components.schemas.CollectionSyncAccepted.required, ['queued'])
+  assert.deepEqual(openapi.components.schemas.CollectionSyncAccepted.properties.queued.enum, [true])
+  for (const status of ['400', '401', '403', '429', '503']) assert.ok(operation.responses[status])
+  assert.match(operation.description, /does not query GitHub inline/)
+  assert.match(operation.description, /at most 24 hours/)
+})
+
 test('repository suggestions use the bounded local native selector contract', () => {
   const operation = openapi.paths['/__cli_commands/selector'].post
   assert.ok(operation.security.some(entry => 'BearerAuth' in entry))
@@ -151,6 +167,14 @@ test('token broker exposes only the OIDC exchange and exact credential response'
   assert.equal(openapi.components.schemas.CopilotRequestExchange.properties.token_type.enum[0], 'copilot-request')
   assert.equal(openapi.components.schemas.CopilotRequestExchange.properties.provider.enum[0], 'github')
   assert.equal(openapi.components.schemas.TokenBrokerInvalidation.properties.operation.enum[0], 'invalidate')
+  assert.equal(openapi.components.schemas.UnsupportedGitHubAppExchange.properties.token_type.enum[0], 'github-app')
+  for (const name of ['CopilotRequestExchange', 'UnsupportedCopilotTaskExchange', 'UnsupportedGitHubAppExchange', 'TokenBrokerInvalidation']) {
+    const schema = openapi.components.schemas[name]
+    assert.equal(schema.properties.job_id.type, 'string')
+    assert.equal(schema.required.includes('job_id'), false)
+    assert.deepEqual(schema.unevaluatedProperties, { not: {} })
+  }
+  assert.equal(openapi.components.schemas.UnsupportedGitHubAppExchange.properties.provider, undefined)
 })
 
 test('private archive queries preserve explicit full-content authority and the shared event contract', () => {
@@ -552,6 +576,18 @@ test('local WebSocket updates are explicitly separate from hosted SSE and canoni
   assert.match(operation.description, /does not advance the query revision or trigger queries/)
   const event = JSON.parse(readFileSync(join(directory, 'generated/schemas/LocalIngestionProgressEvent.json'), 'utf8'))
   assert.ok(event.properties.progress.anyOf.some(branch => branch.type === 'null'))
+})
+
+test('local gh cao update control is bearer-only and verified before restart', () => {
+  const path = openapi.paths['/api/v1/extension/update']
+  for (const operation of [path.get, path.post]) {
+    assert.deepEqual(operation.security, [{ BearerAuth: [] }])
+    assert.ok(operation.responses['404'])
+    assert.match(operation.description, /not registered for hosted OAuth/)
+  }
+  for (const status of ['202', '400', '409', '502', '503']) assert.ok(path.post.responses[status])
+  assert.match(path.post.description, /verifies the SHA-256 checksum/)
+  assert.match(path.post.description, /never downgrade/)
 })
 
 test('local ingestion start is a bearer-only coalesced request', () => {

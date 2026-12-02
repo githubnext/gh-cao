@@ -190,7 +190,10 @@ starlight-toc h2,
   color: var(--sl-color-text-invert);
   background-color: var(--sl-color-text-accent);
   box-shadow: var(--sl-shadow-lg);
-  outline: 3px solid #1f6feb;
+  /* The skip link's shadow fills the gap between the element and its 3px offset
+     outline, so the outline needs 3:1 against that shadowed edge (WCAG 1.4.11).
+     #1f6feb measured 2.41:1 there; #0a57c7 measures 3.41:1. */
+  outline: 3px solid #0a57c7;
   outline-offset: 3px;
   border-radius: 0.5rem;
 }
@@ -227,6 +230,21 @@ starlight-toc h2,
 
 :root[data-theme="dark"] .catalog-search input:focus-visible {
   outline-color: #79c0ff !important;
+}
+
+/* The catalog search field's default border uses gray-4, which measured 2.53:1
+   against the dark page background (WCAG 1.4.11 needs 3:1 for a text input
+   boundary). gray-3 is the dark theme's 5.27:1 boundary tone. */
+:root[data-theme="dark"] .catalog-search input {
+  border-color: var(--sl-color-gray-3);
+}
+
+/* The site search dialog's Pagefind input boundary measured 1.52:1 in the light
+   theme and 1.29:1 in the dark theme, below the 3:1 WCAG 1.4.11 requires for a
+   text input boundary. gray-3 keeps the boundary at or above 3:1 in both themes.
+   The dialog selector outranks Pagefind's scoped input rule. */
+dialog[aria-label="Search"] .pagefind-ui__search-input {
+  border-color: var(--sl-color-gray-3);
 }
 
 :root[data-theme="dark"] :where(a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"]), .sl-markdown-content table, .sl-markdown-content pre):focus-visible,

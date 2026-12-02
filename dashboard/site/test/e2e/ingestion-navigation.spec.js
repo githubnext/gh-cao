@@ -1,3 +1,4 @@
+import { selectViewMode } from './helpers/smoke-fixtures.js';
 import { expect, test } from '@playwright/test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -84,7 +85,7 @@ async function selectTable(page, mobile) {
     await page.getByRole('button', { name: 'Switch to Cards view' }).click();
     await page.getByRole('button', { name: 'Switch to Table view' }).click();
   } else {
-    await page.getByRole('button', { name: 'Table', exact: true }).click();
+    await selectViewMode(page, 'table');
   }
 }
 
@@ -311,6 +312,10 @@ async function exerciseFirstImport({ context, page }, mobile, upgrade = false, c
 
   for (let cycle = 0; cycle < 4; cycle += 1) {
     for (const [id, title] of pageDefinitions) {
+      if (id === 'repositories') {
+        await expect(page.locator('[data-nav-page-id="repositories"]')).toHaveAttribute('aria-disabled', 'true');
+        continue;
+      }
       await navigateToPage(page, id);
       await expect(page.locator('#page-title')).toHaveText(title);
     }
@@ -325,6 +330,9 @@ async function exerciseFirstImport({ context, page }, mobile, upgrade = false, c
   await expect(page.locator('#agent-factory-heading')).not.toHaveText('Your dashboard is taking shape.');
   await expect(page.getByRole('button', { name: 'Show import progress' })).toHaveCount(0);
   await expect(importScreen).toHaveCount(0);
+  await expect(page.locator('[data-nav-page-id="repositories"]')).not.toHaveAttribute('aria-disabled', 'true');
+  await navigateToPage(page, 'repositories');
+  await expect(page.locator('#page-title')).toHaveText('Repositories');
   await navigateToPage(page, 'runs');
   await selectTable(page, mobile);
   expect(requestedShards).toBe(shardCount);

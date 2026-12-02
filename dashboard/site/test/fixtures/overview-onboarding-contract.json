@@ -26,7 +26,8 @@
         "repository-count": 1,
         "workflow-count": 0,
         "campaign-count": 0
-      }
+      },
+      "runs": []
     },
     {
       "name": "configured policy without repositories",
@@ -50,10 +51,11 @@
         "repository-count": 0,
         "workflow-count": 0,
         "campaign-count": 0
-      }
+      },
+      "runs": []
     },
     {
-      "name": "configured repository without workflows or campaigns",
+      "name": "configured repository for observe-only monitoring",
       "transactions": [
         {
           "id": "local-dashboard-configuration",
@@ -69,8 +71,8 @@
       "workflows": [],
       "campaigns": [],
       "expected": {
-        "show-onboarding": true,
-        "current-step": "artifacts",
+        "show-onboarding": false,
+        "current-step": "complete",
         "has-setup-observation": true,
         "has-setup": true,
         "has-repositories": true,
@@ -78,7 +80,8 @@
         "repository-count": 1,
         "workflow-count": 0,
         "campaign-count": 0
-      }
+      },
+      "runs": []
     },
     {
       "name": "configured repository and campaign",
@@ -110,7 +113,8 @@
         "repository-count": 1,
         "workflow-count": 0,
         "campaign-count": 1
-      }
+      },
+      "runs": []
     },
     {
       "name": "configured static dashboard without local setup evidence",
@@ -136,6 +140,122 @@
         "repository-count": 1,
         "workflow-count": 1,
         "campaign-count": 0
+      },
+      "runs": []
+    },
+    {
+      "name": "starter workflow is optional without retained runs",
+      "transactions": [
+        {
+          "id": "local-dashboard-configuration",
+          "kind": "local-dashboard-configuration",
+          "records": 1
+        }
+      ],
+      "repositories": [
+        {
+          "repository": "control"
+        }
+      ],
+      "workflows": [
+        {
+          "id": "w1",
+          "workflow": ".github/workflows/daily-repo-status.md"
+        }
+      ],
+      "runs": [],
+      "expected": {
+        "show-onboarding": false,
+        "current-step": "complete",
+        "has-setup-observation": true,
+        "has-setup": true,
+        "has-repositories": true,
+        "has-artifacts": true,
+        "repository-count": 1,
+        "workflow-count": 1,
+        "campaign-count": 0
+      }
+    },
+    {
+      "name": "onboarding workflow with a retained run",
+      "transactions": [
+        {
+          "id": "local-dashboard-configuration",
+          "kind": "local-dashboard-configuration",
+          "records": 1
+        }
+      ],
+      "repositories": [
+        {
+          "repository": "control"
+        }
+      ],
+      "campaigns": [],
+      "workflows": [
+        {
+          "id": "w1",
+          "workflow": ".github/workflows/daily-repo-status.md"
+        }
+      ],
+      "runs": [
+        {
+          "id": "r1",
+          "workflow": ".github/workflows/daily-repo-status.md"
+        }
+      ],
+      "expected": {
+        "show-onboarding": false,
+        "current-step": "complete",
+        "has-setup-observation": true,
+        "has-setup": true,
+        "has-repositories": true,
+        "has-artifacts": true,
+        "repository-count": 1,
+        "workflow-count": 1,
+        "campaign-count": 0
+      }
+    },
+    {
+      "name": "starter workflow remains optional beside other workflows",
+      "transactions": [
+        {
+          "id": "local-dashboard-configuration",
+          "kind": "local-dashboard-configuration",
+          "records": 1
+        }
+      ],
+      "repositories": [
+        {
+          "repository": "control"
+        }
+      ],
+      "campaigns": [],
+      "workflows": [
+        {
+          "id": "w1",
+          "workflow": ".github/workflows/daily-repo-status.md"
+        },
+        {
+          "id": "w2",
+          "workflow": ".github/workflows/triage.md"
+        }
+      ],
+      "campaigns": [
+        {
+          "campaign": "dependabot"
+        }
+      ],
+      "runs": [],
+      "expected": {
+        "show-onboarding": false,
+        "current-step": "complete",
+        "has-setup-observation": true,
+        "has-setup": true,
+        "has-repositories": true,
+        "has-artifacts": true,
+        "repository-count": 1,
+        "workflow-count": 2,
+        "campaign-count": 1
       }
     }
   ]

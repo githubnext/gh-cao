@@ -29,10 +29,12 @@ export class DashboardServerError extends Error {
    * @param {string} [boundary]
    * @param {string} [traceId]
    * @param {string} [spanId]
+   * @param {number} [status]
    */
-  constructor(message, code, queryId, boundary = "", traceId = "", spanId = "") {
+  constructor(message, code, queryId, boundary = "", traceId = "", spanId = "", status = 0) {
     super(message);
     this.name = "DashboardServerError";
+    this.status = status;
     this.code = code;
     this.queryId = queryId;
     this.boundary = boundary;
@@ -76,6 +78,18 @@ let stopRemoteRevisionStream;
 /** @param {AbortSignal} [signal] */
 export function fetchServerLogs(signal) {
   return apiRequest("/api/admin/logs", {}, signal);
+}
+
+/**
+ * Requests inventory-only collection, not workflow execution or query-cache refresh.
+ * Admission is not completion; later canonical revisions refresh subscribed views.
+ * @param {AbortSignal} [signal]
+ */
+export async function syncRemoteInventory(signal) {
+  if (!usesRemoteDataBackend()) throw new Error("Inventory sync requires a configured dashboard server.");
+  const result = await apiRequest("/api/admin/collection/sync", { method: "POST" }, signal);
+  if (result?.queued !== true) throw new Error("The server did not confirm that inventory sync was queued.");
+  return result;
 }
 
 
@@ -181,7 +195,8 @@ async function apiRequest(path, init = {}, signal) {
       typeof payload?.queryId === "string" ? payload.queryId : "",
       typeof payload?.boundary === "string" ? payload.boundary : "",
       traceId,
-      spanId
+      spanId,
+      response.status
     );
   }
   const result = await response.json();
@@ -307,6 +322,46 @@ export async function refreshRemoteDashboard(sourceNames, context, pagination, o
  */
 export function requestLocalIngestion(signal) {
   return apiRequest("/api/v1/ingestion/start", { method: "POST" }, signal);
+}
+
+/**
+ * Asks the owning local `gh cao dashboard` process for the newest gh cao
+ * release on a channel. Hosted deployments return 404.
+ * @param {"latest" | "prerelease"} channel
+ * @param {AbortSignal} [signal]
+ */
+export function checkExtensionUpdate(channel, signal) {
+  return apiRequest(`/api/v1/extension/update?channel=${encodeURIComponent(channel)}`, {}, signal);
+}
+
+/**
+ * Installs the confirmed gh cao release; the local dashboard then restarts.
+ * @param {"latest" | "prerelease"} channel
+ * @param {string} version
+ * @param {AbortSignal} [signal]
+ */
+export function installExtensionUpdate(channel, version, signal) {
+  return apiRequest("/api/v1/extension/update", { method: "POST", body: JSON.stringify({ channel, version }) }, signal);
+}
+
+/**
+ * Resolves once the dashboard server answers health checks again.
+ * @param {AbortSignal} [signal]
+ * @param {{ intervalMs?: number, timeoutMs?: number }} [options]
+ */
+export async function waitForDashboardServer(signal, { intervalMs = 1000, timeoutMs = 120000 } = {}) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, intervalMs));
+    if (signal?.aborted) return false;
+    try {
+      const response = await fetch(apiUrl("/api/health"), { cache: "no-store", credentials: "omit", signal });
+      if (response.ok) return true;
+    } catch {
+      // The server is restarting.
+    }
+  }
+  return false;
 }
 
 /** @param {AbortSignal} [signal] */

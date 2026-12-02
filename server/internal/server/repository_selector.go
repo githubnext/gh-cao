@@ -27,8 +27,8 @@ func (a *App) repositorySelector(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	input.Text = strings.TrimSpace(input.Text)
-	if len(input.Text) > 200 || !hostedcli.ValidRepository(input.Text) {
-		writeError(r.Context(), w, http.StatusBadRequest, "Repository search requires an organization followed by / and at least one repository character, without wildcards.")
+	if len(input.Text) > 200 || input.Text != "" && !hostedcli.ValidRepositoryPattern(input.Text) {
+		writeError(r.Context(), w, http.StatusBadRequest, "Repository lookup requires an organization followed by / and at least one repository character, with optional * wildcards.")
 		return
 	}
 	selector, err := a.hostedCLI.catalog.ResolveRepositorySelector(input.ID)
@@ -39,9 +39,10 @@ func (a *App) repositorySelector(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
 	defer cancel()
 	payload, err := json.Marshal(struct {
+		ID    string `json:"id"`
 		Text  string `json:"text"`
 		Limit int    `json:"limit"`
-	}{input.Text, selector.Query.Limit})
+	}{input.ID, input.Text, selector.Query.Limit})
 	if err != nil {
 		writeError(r.Context(), w, http.StatusBadRequest, "Invalid repository search.")
 		return

@@ -1,3 +1,4 @@
+import { selectViewMode } from './helpers/smoke-fixtures.js';
 import { test, expect } from '@playwright/test';
 import { cp, mkdtemp, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -63,7 +64,7 @@ async function showTables(page, width) {
         if (await activePage.getAttribute('data-view-mode') === 'table') break;
         await page.locator('.mobile-view-mode-toggle').click();
       }
-    } else await page.getByRole('button', { name: 'Table', exact: true }).click();
+    } else await selectViewMode(page, 'table');
     await expect(activePage).toHaveAttribute('data-view-mode', 'table', { timeout: 1000 });
   }).toPass();
 }
@@ -197,7 +198,7 @@ async function inTables(page, width, check) {
         await testInfo.attach(`model-routing-go-${width}-table`, { path: tableScreenshot, contentType: 'image/png' });
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
         await inTables(page, width, () => runs.locator('a[href*="routing-run="]:visible').first().click({ timeout: 1000 }));
-        await expect(page.getByRole('heading', { name: 'Agent-phase accounting coverage', exact: true })).toBeVisible();
+        await expect(page.getByRole('region', { name: 'Agent-phase accounting coverage', exact: true })).toBeVisible();
         await expect(page.locator('[data-view-id="routing-run-attribution"]')).toContainText('main_agent');
         await expect(page.locator('[data-view-id="routing-run-requests"]')).toContainText('as_selected');
         await expect(page.locator('[data-view-id="routing-run-timeline"]')).toContainText('firewall.model_routing');

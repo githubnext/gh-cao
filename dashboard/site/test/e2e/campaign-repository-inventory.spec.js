@@ -1,4 +1,4 @@
-import { authoritativeDashboard, expect, registerSmokeRoutes, test } from './helpers/smoke-fixtures.js';
+import { authoritativeDashboard, expect, registerSmokeRoutes, selectViewMode, test } from './helpers/smoke-fixtures.js';
 
 registerSmokeRoutes();
 
@@ -75,14 +75,14 @@ test('campaign repository topology stays subscribed without run/import inputs an
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(chart.getByRole('img', { name: 'octo/control: 3', exact: true })).toBeVisible();
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.locator('[data-page-id="campaign-repositories"] [data-view-mode-value="table"]:visible').first().click();
+  await selectViewMode(page, 'table');
   const table = page.locator('[data-view-id="campaign-repository-table"]');
   await expect(table.locator('tbody > tr')).toHaveCount(3);
   await expect(table).toContainText('second-worker');
   await expect(table.locator('a[href="#page-repository-detail?repository=octo%2Fcontrol"]').first()).toBeVisible();
 
   await page.evaluate(() => { location.hash = '#page-campaign-repositories?campaign=empty'; });
-  await expect(page.getByText('No repositories are associated with this campaign.', { exact: true })).toBeVisible();
+  await expect(table.locator('tbody').getByText('No repositories are associated with this campaign.', { exact: true })).toBeVisible();
   await expect(table.locator('tbody')).toHaveText('No repositories are associated with this campaign.');
   await expect(table.locator('tbody a')).toHaveCount(0);
   await expect(page.locator('.campaign-tabs a').first()).toHaveAttribute('href', '#page-campaign-insights?campaign=empty');

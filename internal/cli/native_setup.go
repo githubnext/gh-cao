@@ -13,7 +13,6 @@ import (
 	"sort"
 	"strings"
 
-	ghterm "github.com/cli/go-gh/v2/pkg/term"
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 )
@@ -260,10 +259,7 @@ func nativeSetupStyled(cmd *cobra.Command) bool {
 }
 
 func nativeSetupColorEnabled(writer io.Writer) bool {
-	output, ok := writer.(*os.File)
-	return ok && term.IsTerminal(int(output.Fd())) &&
-		os.Getenv("NO_COLOR") == "" && os.Getenv("ACCESSIBLE") == "" && os.Getenv("CI") == "" &&
-		ghterm.FromEnv().IsColorEnabled()
+	return TerminalColorEnabled(writer)
 }
 
 func nativeSetup(cmd *cobra.Command, gh ghExecutor) error {
@@ -451,10 +447,6 @@ func nativeSetupControl(cmd *cobra.Command, gh ghExecutor, prompt nativeSetupPro
 			owners = append(owners, strings.Split(inspectedRepo.Repository, "/")[0])
 		}
 		owners = nativeSetupUnique(owners, false)
-		appProfile := "github-app"
-		if len(owners) != 1 {
-			appProfile = "enterprise-app"
-		}
 		publicTargets := controlRepo.Visibility == "public" || controlRepo.Visibility == "private" || controlRepo.Visibility == "internal"
 		for _, candidate := range inspected {
 			if !strings.EqualFold(candidate.Repository, repo) && candidate.Visibility != "public" {
@@ -467,11 +459,18 @@ func nativeSetupControl(cmd *cobra.Command, gh ghExecutor, prompt nativeSetupPro
 				return nil, err
 			}
 		} else {
-			profile, e = prompt.Text("Authentication ("+appProfile+", approved-app, token)", appProfile)
+			if err := nativeSetupNote(cmd, "Authentication preference: enterprise-owned Apps, then organization-owned Apps, then fine-grained tokens. Choose only an approved option you have rights to configure; repository access alone does not establish those rights. No automatic fallback.\n"); err != nil {
+				return nil, err
+			}
+			choices := "enterprise-app, token"
+			if len(owners) == 1 {
+				choices = "enterprise-app, github-app, token"
+			}
+			profile, e = prompt.Text("Authentication ("+choices+")", "")
 			if e != nil {
 				return nil, e
 			}
-			if profile != appProfile && profile != "approved-app" && profile != "token" {
+			if profile != "enterprise-app" && (profile != "github-app" || len(owners) != 1) && profile != "approved-app" && profile != "token" {
 				return nil, fmt.Errorf("authentication profile is not available for this repository scope: %s", profile)
 			}
 		}

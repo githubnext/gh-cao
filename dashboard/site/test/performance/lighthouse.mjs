@@ -53,7 +53,7 @@ async function startServer(retentionAsOf) {
       const [, state, ...segments] = decodeURIComponent(url.pathname).split('/');
       if (!['empty', 'full'].includes(state)) { response.writeHead(404).end(); return; }
       const relative = segments.join('/') || 'index.html';
-      const root = state === 'empty' && relative.startsWith('demo-data/') ? emptyRoot : siteRoot;
+      const root = state === 'empty' ? emptyRoot : siteRoot;
       const path = resolve(root, relative);
       if (!path.startsWith(`${root}${sep}`)) { response.writeHead(403).end(); return; }
       const details = await stat(path);
@@ -112,17 +112,16 @@ const routeUrl = (origin, state, route, eager = false) => (
 async function ready(page, route, state) {
   const active = page.locator(`[data-page-id="${route}"]`);
   await active.waitFor({ state: 'visible', timeout: 180_000 });
-  await page.waitForFunction((selector) => {
+  const readiness = await page.waitForFunction(({ selector, state }) => {
     const active = document.querySelector(selector);
-    return active && (active.querySelector('[data-view-id]')
-      || active.getAttribute('data-page-prerequisite-unavailable') === 'true');
-  }, `[data-page-id="${route}"]`, { timeout: 180_000 });
-  // Empty-data scenarios preserve unavailable prerequisites rather than
-  // claiming population; full-data scenarios include campaign evidence.
-  if (await active.getAttribute('data-page-prerequisite-unavailable') === 'true') {
-    await active.locator('[data-view-state="unavailable"]').waitFor({ state: 'visible' });
-    return 'unavailable';
-  }
+    if (!active) return false;
+    if (active.getAttribute('data-page-prerequisite-unavailable') === 'true') {
+      const placeholder = active.querySelector('[data-view-state="unavailable"]');
+      return state === 'empty' && placeholder?.getClientRects().length ? 'unavailable' : false;
+    }
+    return active.querySelector('[data-view-id]') ? 'ready' : false;
+  }, { selector: `[data-page-id="${route}"]`, state }, { timeout: 180_000 });
+  if (await readiness.jsonValue() === 'unavailable') return 'unavailable';
   await active.locator('[data-view-id]').first().waitFor({ state: 'attached' });
   await scrollRenderedViewsIntoView(active);
   await page.waitForFunction((selector) => {
@@ -239,9 +238,12 @@ async function main() {
         ), null, { timeout: 900_000 });
         const refresh = await page.evaluate(() => Reflect.get(window, '__dashboardPerformanceRefresh'));
         if (refresh.status !== 'completed') throw new Error(`${state} ingestion failed: ${JSON.stringify(refresh)}`);
-        const counts = await canonicalCounts(page);
+        const counts = await canonicalCounts(page, state === 'full' ? {
+          repositories: dataset.expected.repositories,
+          sampleVersion: dataset.sampleVersion, retentionAsOf
+        } : undefined);
         states[state] = { ingestionMs: performance.now() - started, counts, refresh, journeys: [] };
-        assertCanonicalCounts(state, counts, state === 'full' ? dataset.shards : 2, dataset.expected);
+        assertCanonicalCounts(state, counts, state === 'full' ? 1 : 2, dataset.expected);
         await page.evaluate(() => navigator.serviceWorker.ready);
         for (const profile of ['desktop', 'mobile']) {
           await page.setViewportSize(profile === 'desktop' ? { width: 1440, height: 900 } : { width: 390, height: 844 });

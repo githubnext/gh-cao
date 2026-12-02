@@ -44,6 +44,9 @@ ${overviewGridStyles}
 .factory-onboarding-action-row .declared-cli-action > .cli-action-trigger:hover { filter: brightness(1.08); }
 .factory-onboarding-action-row .cli-action-trigger-copy small { display: none; }
 .factory-onboarding-action:hover { color: var(--canvas); text-decoration: none; filter: brightness(1.08); }
+.factory-onboarding-action-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.factory-onboarding-action-group > .factory-onboarding-action { margin-top: 4px; background: transparent; color: var(--accent); }
+.factory-onboarding-action-group > .factory-onboarding-action:hover { color: var(--accent); background: var(--subtle, transparent); }
 .factory-onboarding-action:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .factory-onboarding-action-icon { display: inline-flex; }
 .factory-onboarding-copy-status { color: var(--muted); font-size: .75rem; }
@@ -104,7 +107,7 @@ ${overviewGridStyles}
 }
 .factory-rhythm-bar-pair .factory-rhythm-baseline { width: 58%; border: 1px solid var(--border); background: var(--canvas-subtle); }
 .factory-rhythm-bar-pair .factory-rhythm-current { z-index: 1; width: 58%; background: color-mix(in srgb, var(--success) 72%, var(--accent)); }
-.factory-rhythm-bars small { color: var(--muted); font-size: .625rem; font-style: normal; }
+.factory-rhythm-bars small { color: var(--muted); font-size: .75rem; font-style: normal; }
 .factory-rhythm-pending .factory-rhythm-bars { border-radius: 6px; background: linear-gradient(90deg, var(--canvas-subtle) 25%, var(--neutral-muted) 50%, var(--canvas-subtle) 75%); background-size: 200% 100%; animation: dashboard-skeleton-pulse 1.5s ease-in-out infinite; }
 .factory-rhythm-pending .factory-rhythm-bars > * { visibility: hidden; }
 @media (max-width: 900px) {

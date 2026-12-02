@@ -426,11 +426,11 @@ func TestNativeSetupGuidedAuthenticationByVisibility(t *testing.T) {
 					t.Fatal("failed or declined setup changed policy or credentials")
 				}
 				if test.wantAuth {
-					appProfile := "github-app"
+					choices := "enterprise-app, github-app, token"
 					if strings.HasPrefix(test.scope, "other/") {
-						appProfile = "enterprise-app"
+						choices = "enterprise-app, token"
 					}
-					if prompt.labels[1] != "Authentication ("+appProfile+", approved-app, token)" {
+					if prompt.labels[1] != "Authentication ("+choices+")" {
 						t.Fatalf("wrong authentication choices: %s", prompt.labels[1])
 					}
 				}

@@ -29,6 +29,27 @@ func (d jsonResponseDoer) Do(*http.Request) (*http.Response, error) {
 	return &http.Response{StatusCode: http.StatusOK, Body: d.body, ContentLength: d.contentLength}, nil
 }
 
+// manifestBlobDoer resolves the commit and tree, then serves body for the
+// required manifest blob read.
+type manifestBlobDoer struct {
+	body io.ReadCloser
+}
+
+func (d manifestBlobDoer) Do(request *http.Request) (*http.Response, error) {
+	var body io.ReadCloser
+	switch {
+	case strings.Contains(request.URL.Path, "/commits/"):
+		body = io.NopCloser(strings.NewReader(fakeCommitSHA))
+	case strings.HasSuffix(request.URL.Path, "/repos/example/packages"):
+		body = io.NopCloser(strings.NewReader(`{}`))
+	case strings.Contains(request.URL.Path, "/git/trees/"):
+		body = io.NopCloser(strings.NewReader(`{"tree":[{"path":"pkg/aw.yml","type":"blob","sha":"` + fakeCommitSHA + `"}]}`))
+	default:
+		body = d.body
+	}
+	return &http.Response{StatusCode: http.StatusOK, Body: body, ContentLength: -1}, nil
+}
+
 type trackedJSONBody struct {
 	io.Reader
 	read   int
@@ -227,6 +248,9 @@ func TestGitHubJSONOversizeCallerBehavior(t *testing.T) {
 				`{}` + strings.Repeat(" ", maxGitHubJSONBytes),
 			)}
 			opts := Options{HTTPClient: jsonResponseDoer{body: body, contentLength: -1}}
+			if !optional {
+				opts.HTTPClient = manifestBlobDoer{body: body}
+			}
 			if optional {
 				if content := fetchReadme(t.Context(), opts, "https://api.github.com", "example/packages", "", "blob"); content != "" {
 					t.Fatal("oversized optional README was published")

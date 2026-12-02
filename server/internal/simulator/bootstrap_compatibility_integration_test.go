@@ -68,6 +68,25 @@ func testBootstrapInstallerCompatibility(t *testing.T, ctx context.Context, cata
 		t.Fatal(err)
 	}
 	installer := setupRead(t, filepath.Join(catalog, "install-gh-cao.sh"))
+	var major, minor, patch int
+	var minimum string
+	for _, line := range strings.Split(string(setupRead(t, filepath.Join(catalog, "aw.yml"))), "\n") {
+		if value, ok := strings.CutPrefix(line, "min-version: "); ok {
+			minimum = strings.TrimSpace(value)
+			break
+		}
+	}
+	if count, err := fmt.Sscanf(minimum, "v%d.%d.%d", &major, &minor, &patch); err != nil || count != 3 {
+		t.Fatalf("invalid catalog gh-aw minimum %q: %v", minimum, err)
+	}
+	nextMajor := major + 1
+	channels := []struct {
+		name, manifest, required, outdated, newer string
+	}{
+		{"floor", "v0.0.0", minimum, "v0.0.0", fmt.Sprintf("v%d.3.0", nextMajor)},
+		{"stable", fmt.Sprintf("v%d.2.3", nextMajor), fmt.Sprintf("v%d.2.3", nextMajor), fmt.Sprintf("v%d.2.2", nextMajor), fmt.Sprintf("v%d.3.0", nextMajor)},
+		{"prerelease", fmt.Sprintf("v%d.2.4-rc.1", nextMajor), fmt.Sprintf("v%d.2.4-rc.1", nextMajor), fmt.Sprintf("v%d.2.2", nextMajor), fmt.Sprintf("v%d.3.0", nextMajor)},
+	}
 	t.Run("installer rejects a non-checkout before distribution", func(t *testing.T) {
 		directory := t.TempDir()
 		api.mu.Lock()
@@ -93,15 +112,13 @@ func testBootstrapInstallerCompatibility(t *testing.T, ctx context.Context, cata
 			}
 		}
 	})
-	for _, channel := range []string{"stable", "prerelease"} {
-		required := "v1.2.3"
-		if channel == "prerelease" {
-			required += "-rc.1"
-		}
+	var installRequests strings.Builder
+	for _, channel := range channels {
+		fmt.Fprintln(&installRequests, channel.required)
 		for _, scenario := range []string{"missing", "current", "outdated", "newer"} {
-			t.Run("installer compatibility/"+channel+"/"+scenario, func(t *testing.T) {
-				setupWrite(t, manifest, []byte("min-version: "+required+"\n"))
-				version := required
+			t.Run("installer compatibility/"+channel.name+"/"+scenario, func(t *testing.T) {
+				setupWrite(t, manifest, []byte("min-version: "+channel.manifest+"\n"))
+				version := channel.required
 				switch scenario {
 				case "missing":
 					if err := os.Remove(extension); err != nil {
@@ -115,9 +132,9 @@ func testBootstrapInstallerCompatibility(t *testing.T, ctx context.Context, cata
 						t.Fatalf("missing extension resolved an ambient installation: %s", output)
 					}
 				case "outdated":
-					version = "v1.2.2"
+					version = channel.outdated
 				case "newer":
-					version = "v1.3.0"
+					version = channel.newer
 				}
 				var before []byte
 				if scenario != "missing" {
@@ -134,7 +151,7 @@ func testBootstrapInstallerCompatibility(t *testing.T, ctx context.Context, cata
 				output, err := command.CombinedOutput()
 				if scenario == "outdated" {
 					if err == nil || !strings.Contains(string(output), "gh-aw was not upgraded.") ||
-						!strings.Contains(string(output), "bash -s -- "+required) ||
+						!strings.Contains(string(output), "bash -s -- "+channel.required) ||
 						strings.Contains(string(output), "CAO installed and verified.") {
 						t.Fatalf("outdated extension did not fail with exact upgrade guidance: %v\n%s", err, output)
 					}
@@ -142,7 +159,7 @@ func testBootstrapInstallerCompatibility(t *testing.T, ctx context.Context, cata
 					t.Fatalf("compatible installer failed: %v\n%s", err, output)
 				}
 				if scenario == "missing" {
-					if got := bootstrapRun(t, ctx, consumer, environment, "gh", "aw", "version"); strings.TrimSpace(got) != "gh aw version "+required {
+					if got := bootstrapRun(t, ctx, consumer, environment, "gh", "aw", "version"); strings.TrimSpace(got) != "gh aw version "+channel.required {
 						t.Fatalf("fresh install ignored requested version: %s", got)
 					}
 				} else if !bytes.Equal(before, setupRead(t, extension)) {
@@ -181,8 +198,8 @@ func testBootstrapInstallerCompatibility(t *testing.T, ctx context.Context, cata
 			})
 		}
 	}
-	if got := string(setupRead(t, filepath.Join(data, "gh-aw-install-requests"))); got != "v1.2.3\nv1.2.3-rc.1\n" {
-		t.Fatalf("fresh installs did not forward exact stable/prerelease versions: %q", got)
+	if got := string(setupRead(t, filepath.Join(data, "gh-aw-install-requests"))); got != installRequests.String() {
+		t.Fatalf("fresh installs forwarded versions %q, want %q", got, installRequests.String())
 	}
 	if err := os.Remove(manifest); err != nil {
 		t.Fatal(err)

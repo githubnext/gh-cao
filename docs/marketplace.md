@@ -1,6 +1,6 @@
 ---
 title: Browse Campaigns and Workflows
-description: Configure registries and browse campaigns and individual workflows without granting the dashboard installation authority.
+description: Browse campaigns and workflows, then confirm a commit-pinned local installation from the dashboard.
 ---
 
 The **Marketplace** page appears under **Updates** in the CAO dashboard. It
@@ -16,20 +16,41 @@ package without one simply shows no README preview.
 Agentics workflow previews use their matching `docs/NAME.md` documentation, or
 the workflow prompt body when no documentation is available.
 
-The dashboard does not contact registries or install packages. Its **Add**
-action only copies the canonical command:
+The browser never contacts registries. Local and hosted resolvers read registries
+only through their trusted server-side adapters; the local dashboard's web server
+receives only normalized catalog metadata.
+
+In the authorized local dashboard, **Add** opens an approval dialog showing the
+exact command. Confirm it to install into the checkout where `gh cao dashboard`
+is running. CAO packages use:
 
 ```sh
 gh cao add OWNER/REPOSITORY[/PATH]@COMMIT
 ```
 
-Individual workflow entries instead copy:
+Individual workflow entries instead use:
 
 ```sh
 gh aw add githubnext/agentics/workflows/WORKFLOW.md@COMMIT
 ```
 
-Review the command and run it separately from a trusted checkout.
+Only one GitHub source pinned to a full commit can execute through this local
+action. It accepts no extra options, including overwrite, publication, or
+auto-merge flags. The native CLI performs installation and validation. Existing
+file conflicts and missing runtime requirements are reported, not bypassed.
+Follow the result in **Maintenance > Commands**.
+
+Installation may download sources and compile workflows. It does **not** commit,
+push, enable workflows, or dispatch a run. Review the installed sources, generated
+files, triggers, credentials, and CAO policy before publishing through your normal
+review process. Publishing a scheduled workflow can start future executions.
+An ordinary Agentics workflow installed with `gh aw add` is **not** automatically
+registered as a CAO-governed standalone workflow; that requires the CAO control
+import and policy registration described in [Configuration](configuration.md).
+
+Other dashboard modes retain command copying; this local action does not extend
+hosted installation permissions. When copying, run the reviewed command separately
+from the intended trusted checkout.
 `gh cao add` and `gh aw add` install packages without using AI. AI is used only
 when installed agentic workflows run; copying or running an add command does
 not start those workflows.
@@ -112,7 +133,7 @@ Registry authentication is scoped to that registry:
   `installation-id-secret`.
 
 Configuration contains secret names, never secret values. Make those referenced
-secrets available only to the trusted Activity or hosted resolver. Credentials,
+secrets available only to the trusted Activity, local, or hosted resolver. Credentials,
 installation tokens, and authentication headers are excluded from marketplace
 rows, browser storage, dashboard state, and diagnostics.
 
@@ -121,10 +142,20 @@ GitHub API override.
 
 ## Resolution modes
 
-Both dashboard backends expose the same package fields through the data worker:
+All dashboard backends expose the same package fields through the data worker:
 
 - The Activity backend resolves registries during data collection and retains
   normalized rows in the dashboard's IndexedDB database.
+- The local `gh cao dashboard` server resolves registries on demand through a
+  private operator adapter. A short-lived `__marketplace` resolver subprocess
+  receives the configured registry environment; the web server receives only
+  normalized packages and diagnostics. The adapter caches the whole resolver
+  output for `cache-ttl-seconds` (five minutes when unset) and drops it when the
+  policy file changes. The web server calls this adapter only over plain `http`
+  on a numeric loopback address with an explicit port. The request does not use
+  an ambient proxy, does not follow redirects, and has a two-minute deadline. Any
+  status other than `200`, an oversized or malformed response, or a transport
+  failure shows the local marketplace as unavailable without failing the page.
 - The hosted Go backend resolves registries at runtime and caches safe,
   normalized results in Redis. Cache entries are isolated by registry and
   source generation.

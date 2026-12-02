@@ -105,6 +105,29 @@ test("campaign summaries are deterministic and preserve evidence counts", () => 
   }
 });
 
+test("priority summaries include original and numbered orchestrator log segments", () => {
+  const priority = (txnId, recordedAt, decision) => transaction({
+    txn_id: txnId,
+    recorded_at: recordedAt,
+    worker: "orchestrator",
+    kind: "repository-priority",
+    rule_key: undefined,
+    payload: { decision },
+  });
+  const memory = memoryFixture({
+    "orchestrator__octo__app.jsonl": [priority("first", "2025-01-01T00:00:00Z", "skipped")],
+    "orchestrator__octo__app__000001.jsonl": [priority("second", "2025-01-02T00:00:00Z", "selected")],
+  });
+  try {
+    const summary = summarizeMemory(memory);
+    assert.equal(summary.transactions, 2);
+    assert.equal(summary.priorities[0].txnId, "second");
+    assert.equal(summary.priorities[0].payload, '{"decision":"selected"}');
+  } finally {
+    rmSync(memory, { recursive: true, force: true });
+  }
+});
+
 const malformedCases = [
   ["invalid json", "{not json"],
   ["unknown schema", transaction({ schema: "cao.other" })],

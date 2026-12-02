@@ -1,7 +1,17 @@
 # CAO Campaign and Workflow Marketplace
 
-The marketplace is a read-only catalog projection. It does not install packages
-or grant control-plane authority.
+The marketplace is a read-only catalog projection. Discovery does not install
+packages or grant control-plane authority.
+
+The separately authorized local operator queue MAY expose confirmed installation
+actions. The dashboard MUST select `gh cao add` for a resolver-produced CAO
+package command and `gh aw add` for a resolver-produced individual workflow
+command, without interpreting a generic workflow as CAO-governed. Queue admission
+and native execution MUST independently require one GitHub source coordinate
+pinned to a full commit and reject extra options. Installation MUST run
+noninteractively in the local control checkout, without publication, workflow
+enablement, or dispatch. Hosted execution MUST continue to reject these actions.
+Installation failures MUST be exposed through the normal command queue.
 
 ## Registry configuration
 
@@ -38,6 +48,29 @@ registered source when a runtime provider is configured. Without a runtime
 provider, snapshot-only readers continue to read retained package inventory.
 Registry resolution remains read-only and MUST NOT write to canonical
 snapshot.
+
+The on-demand local dashboard resolves registries through its private native
+operator adapter. A short-lived resolver subprocess receives the configured
+registry environment; the web server receives only normalized package metadata
+and diagnostics. GitHub credentials remain excluded from the web server.
+The adapter caches safe results for the configured registry TTL and invalidates
+them when the local policy changes or becomes unavailable.
+
+The web server MUST call the private adapter only when its configured URL is
+plain `http` on a numeric loopback address with an explicit port and a
+48-character lowercase hexadecimal path prefix, and has no user information,
+query, or fragment. The request MUST NOT use an ambient proxy and MUST NOT
+follow redirects; a redirect response is not a successful resolution. The
+request has a two-minute deadline. The response MUST be a `200` containing one
+complete JSON document read within a 32 MiB bound; any other status, an
+undecodable or oversized document, trailing content, a transport failure, or an invalid
+adapter URL MUST degrade to an empty source whose availability is
+`unavailable` and whose completeness and freshness are `unknown`, without
+failing the enclosing query.
+
+Canonical package queries preserve the published inventory's completeness,
+freshness, and timestamps on every lazy page, including when its logical source
+name differs from the canonical store name. Unknown completeness remains unknown.
 
 ## Package contract
 
@@ -109,4 +142,6 @@ card list without search, filters, or derived rankings. The directory loads
 canonical query pages of 25 packages as the user scrolls, with an accessible
 manual load/retry control. Summary cards show the package name, description,
 publisher, and registry; version and public repository statistics remain on
-the detail page. Mobile introductory text has a 16-pixel horizontal gutter.
+the detail page. The directory uses full-view lazy-list layout without introductory
+text. Its scrollable grid sizes rows to their content, preventing package cards
+from collapsing or overlapping on narrow viewports.

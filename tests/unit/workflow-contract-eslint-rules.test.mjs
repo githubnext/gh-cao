@@ -63,6 +63,12 @@ test("ESLint Factory orchestrator owns discovery and dispatches only its declare
   assert.match(source, new RegExp(memoryBranch));
   assert.match(source, /kind `repository-priority`/);
   assert.match(source, /transactions\/orchestrator__<owner>__<repository>\.jsonl/);
+  assert.match(source, /transactions\/orchestrator__<owner>__<repository>__<segment>\.jsonl/);
+  assert.match(source, /highest numbered segment/);
+  assert.match(source, /complete serialized JSON line including its newline in UTF-8 bytes/);
+  assert.match(source, /1,048,576 bytes/);
+  assert.match(source, /400-file repo-memory limit/);
+  assert.match(source, /stop with `report_incomplete` without dispatching/);
   assert.match(
     source,
     /node eslint-rules\/rules-db\.mjs verify --memory "\$GH_AW_MEMORY_DIR"/,
