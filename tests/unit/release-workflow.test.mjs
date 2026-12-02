@@ -366,14 +366,20 @@ test("publication refuses incomplete or unusable extension release assets", asyn
   for (const [name, assets] of scenarios) {
     await t.test(name, async () => {
       const updates = [];
+      const logs = [];
       const published = { ...release, draft: false, prerelease: true, immutable: true };
+      const listReleases = () => {};
       const execute = () => runInNewContext(`(async () => { ${step.with.script} })()`, {
         process: { env: { RELEASE_ID: "123", RELEASE_TAG: "v1.2.3", RUNTIME_ARCHIVE: archive, AZURE_ARCHIVE: azureArchive, REVISION: revision } },
         context: { repo: { owner: "acme", repo: "gh-cao" } },
         github: {
-          paginate: async () => assets,
+          paginate: async (method) => method === listReleases
+            ? [{ id: 9, tag_name: "v1.2.4", draft: true }, published]
+            : assets,
           rest: {
             repos: {
+              listReleases,
+              getLatestRelease: async () => ({ data: { tag_name: "v1.2.0" } }),
               getRelease: async () => ({ data: updates.length ? published : release }),
               getReleaseByTag: async () => ({ data: published }),
               listReleaseAssets() {},
@@ -383,6 +389,8 @@ test("publication refuses incomplete or unusable extension release assets", asyn
           },
         },
         core: {
+          info: (message) => logs.push(message),
+          warning: (message) => logs.push(`warning: ${message}`),
           setOutput() {},
           summary: {
             addHeading() { return this; }, addRaw() { return this; },
@@ -392,6 +400,9 @@ test("publication refuses incomplete or unusable extension release assets", asyn
       });
       if (name === "complete") {
         await execute();
+        assert.ok(logs.some((line) => line.includes("v1.2.3 is at position 2")), logs.join("\n"));
+        assert.ok(logs.some((line) => line.startsWith("warning: 1 draft releases are listed ahead of v1.2.3") && line.includes("v1.2.4")), logs.join("\n"));
+        assert.ok(logs.some((line) => line.includes("Latest release remains v1.2.0")), logs.join("\n"));
         assert.equal(updates.length, 1);
         assert.equal(updates[0].prerelease, true);
         assert.equal(updates[0].make_latest, "false");
