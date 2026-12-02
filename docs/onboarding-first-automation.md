@@ -2,8 +2,8 @@
 title: Try your first automation (optional)
 description: Pick a workflow or campaign in the CAO Marketplace and run a bounded review without writing to the target repository.
 prev:
-  link: /gh-cao/onboarding-overview/
-  label: Watch the Overview
+  link: /gh-cao/onboarding-explore/
+  label: Explore what CAO found
 next:
   link: /gh-cao/setup-reference/
   label: Optional setup and reference
@@ -12,10 +12,9 @@ next:
 ## Pick and add from Marketplace
 
 1. In your **local CAO dashboard**, open **Updates > Marketplace**. Pick a
-   standalone **workflow** for one workflow run, or a **campaign** when you
-   need an orchestrator and independent workers. You don't need to author
-   either from scratch if a catalog item fits.
-2. Open the item and check what it reads, what it can produce, whether it
+   listing that fits your goal, such as a recurring status report or a
+   maintenance review. You don't need to author anything if a listing fits.
+2. Open the item and check what it reads, where its outputs go, whether it
    has a schedule, and what credentials it needs.
 3. Select **Add** and confirm. The dialog's info icon shows
    `gh cao add <source>@<commit>`. CAO calls `gh aw add` underneath and

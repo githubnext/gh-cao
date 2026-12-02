@@ -11,7 +11,7 @@ const fallback = "curl -fsSL https://raw.githubusercontent.com/githubnext/gh-cao
 
 test("local onboarding uses the dashboard UI after launch", () => {
   const [launch, setup, repositories, overview] = [
-    "setup-quickstarts", "onboarding-set-up-local-cao", "onboarding-add-repositories", "onboarding-overview",
+    "onboarding-open-dashboard", "onboarding-set-up-local-cao", "onboarding-add-repositories", "onboarding-overview",
   ].map(name => readFileSync(`docs/${name}.md`, "utf8"));
   assert.match(launch, /```bash\ngh extension install githubnext\/gh-cao\ngh cao dashboard\n```/);
   assert.doesNotMatch([setup, repositories, overview].join("\n"), /^```/m, "no terminal steps after launch");
