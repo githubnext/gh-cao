@@ -2,7 +2,6 @@
 import WorkflowEcosystem from "./WorkflowEcosystem.astro";
 import HeroIntro from "./HeroIntro.astro";
 import LandingSlideshow from "./LandingSlideshow.astro";
-import TerminalDemo from "./TerminalDemo.astro";
 import ThemeImage from "./ThemeImage.astro";
 import HeroWorkflowSnippet from "./HeroWorkflowSnippet.astro";
 import HeroControlDiagram from "./HeroControlDiagram.astro";
@@ -14,6 +13,8 @@ import HeroBackendDiagram from "./HeroBackendDiagram.astro";
 import HeroSafetyDiagram from "./HeroSafetyDiagram.astro";
 import dashboardMobileOverview from "../assets/product/cao-dashboard-mobile-overview.png";
 import dashboardMobileOverviewLight from "../assets/product/cao-dashboard-mobile-overview-light.png";
+import onboardingPickerDark from "../assets/onboarding/onboarding-add-repositories-dialog-dark.png";
+import onboardingPickerLight from "../assets/onboarding/onboarding-add-repositories-dialog-light.png";
 ---
 
 <div data-slideshow-slides>
@@ -117,18 +118,38 @@ import dashboardMobileOverviewLight from "../assets/product/cao-dashboard-mobile
   </figure>
 </section>
 
-<section class="product-story terminal-story" aria-labelledby="terminal-title" data-reveal data-slideshow-slide>
+<section class="product-story onboarding-story" id="getting-started" aria-labelledby="terminal-title" data-reveal data-slideshow-slide>
   <div class="product-story-copy">
-    <p class="section-eyebrow">Setup, authentication, and rollout</p>
-    <h2 id="terminal-title">Roll out with confidence.</h2>
+    <p class="section-eyebrow">Getting started</p>
+    <h2 id="terminal-title">Start in the dashboard.</h2>
     <p>
-      Start with monitoring. Describe the outcome, target scope, and execution requirements; derive the simplest structure.
-      The example adds the Dependabot campaign, pairing a central orchestrator with one-target workers.
-      Keep repository scope, read/write credentials and review/live policy explicit.{" "}
-      <a href="/gh-cao/operation-patterns/">From outcome to execution.</a>
+      Launch the local dashboard with <code>gh cao dashboard</code>. After launch, finish setup in the dashboard:
     </p>
+    <ol>
+      <li>Select <strong>Set up local CAO</strong> and approve.</li>
+      <li>Select <strong>Add repositories</strong>, choose what to monitor, and approve.</li>
+      <li>Watch <strong>Overview</strong> as workflow evidence arrives.</li>
+    </ol>
+    <a class="hero-story-link" href="/gh-cao/setup-quickstarts/">
+      Follow the Getting started guide <span aria-hidden="true">→</span>
+    </a>
   </div>
-  <TerminalDemo />
+  <div class="hero-visual">
+    <figure class="phone-preview" aria-labelledby="onboarding-preview-caption">
+      <div class="phone-shell">
+        <span class="phone-speaker" aria-hidden="true"></span>
+        <ThemeImage
+          dark={onboardingPickerDark}
+          light={onboardingPickerLight}
+          alt="CAO repository picker with the current checkout checked and the Add repositories button ready for approval."
+          widths={[390, 585]}
+          sizes="(max-width: 42rem) 15rem, (min-width: 90rem) 16rem, 21vw"
+          class="phone-image"
+        />
+      </div>
+      <figcaption id="onboarding-preview-caption">Collection starts only after you approve your selection.</figcaption>
+    </figure>
+  </div>
 </section>
 
 <section class="product-story factory-story" aria-labelledby="factory-title" data-reveal data-slideshow-slide>
@@ -612,8 +633,13 @@ Open an issue with proposed fixes for human review.`}
       outline-offset: 4px;
     }
 
-    .terminal-story {
+    .onboarding-story {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .onboarding-story ol {
+      padding-inline-start: 1.5rem;
+      color: var(--cao-story-text);
     }
 
     .maintenance-story {
@@ -759,19 +785,6 @@ Open an issue with proposed fixes for human review.`}
       margin: 0.5rem 0 0;
       font-size: 0.875rem;
       line-height: 1.6;
-    }
-
-    .terminal-story :global(.terminal) {
-      transition:
-        transform 350ms cubic-bezier(0.22, 1, 0.36, 1),
-        box-shadow 350ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .terminal-story :global(.terminal:hover) {
-      transform: translateY(-0.3rem);
-      box-shadow:
-        0 2rem 5rem rgba(31, 35, 40, 0.25),
-        0 0 0 1px color-mix(in srgb, var(--section-accent) 30%, transparent);
     }
 
     .product-story-copy {
@@ -978,15 +991,13 @@ Open an issue with proposed fixes for human review.`}
       }
 
       .product-story::before,
-      .product-shot,
-      .terminal-story :global(.terminal) {
+      .product-shot {
         animation: none;
         transition: none;
         translate: none;
       }
 
-      .product-shot:hover,
-      .terminal-story :global(.terminal:hover) {
+      .product-shot:hover {
         transform: none;
       }
 

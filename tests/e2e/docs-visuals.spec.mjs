@@ -152,8 +152,8 @@ for (const colorScheme of ["light", "dark"]) {
       expect((await page.goto("./"))?.ok()).toBe(true);
       await expect(page.locator(".product-story")).toHaveCount(11);
       await expect(page.locator(".hero-callout, .evidence-storyboard")).toHaveCount(0);
-      await expect(page.locator(".phone-preview figcaption")).toBeVisible();
-      await expect(page.locator(".phone-preview figcaption")).toContainText("not verified improvements");
+      await expect(page.locator(".hierarchy-hero .phone-preview figcaption")).toBeVisible();
+      await expect(page.locator(".hierarchy-hero .phone-preview figcaption")).toContainText("not verified improvements");
       await expect(page.locator(".maintenance-story figcaption")).toContainText("Example snapshot");
       await expect(page.locator(".maintenance-story figcaption")).toContainText("Unknown version evidence stays explicit");
       const value = page.locator(".decision-loop");
@@ -175,7 +175,7 @@ for (const colorScheme of ["light", "dark"]) {
       await testInfo.attach("Operational value storyboard", { path: valueScreenshot, contentType: "image/png" });
       await page.setViewportSize({ width, height: 900 });
       const images = page.locator(".phone-image, .maintenance-image");
-      await expect(images).toHaveCount(2);
+      await expect(images).toHaveCount(3);
       for (const image of await images.all()) {
         await image.scrollIntoViewIfNeeded();
         await expect.poll(() => image.evaluate((element) => element.complete && element.naturalWidth > 0)).toBe(true);

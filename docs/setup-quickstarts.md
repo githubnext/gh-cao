@@ -9,6 +9,8 @@ only after you approve them. Use the confirmation dialog's info icon to see
 what will run. Onboarding does not configure credentials, publish workflows,
 or dispatch runs.
 
+<div data-onboarding-steps></div>
+
 ## Before you start
 
 - [GitHub CLI](https://cli.github.com) signed in to GitHub.com
