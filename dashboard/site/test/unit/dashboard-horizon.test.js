@@ -79,6 +79,37 @@ describe('dashboard horizon', () => {
     window.localStorage.clear();
   });
 
+  it('uses the app status attachment to wire its trigger to the horizon', async () => {
+    const { attachDashboardCurrentStatus } = await import('../../src/dashboard-app.js');
+    const dashboard = document.createElement('main');
+    const horizonControl = renderDashboardHorizon({
+      dashboard: makeDashboard(),
+      initialValue: {
+        available: true, evaluatedAt: '2026-09-01T12:00:00Z', duration: '1 week',
+        start: '2026-08-25T12:00:00Z', end: '2026-09-01T12:00:00Z'
+      },
+      formatDate: (value) => value
+    });
+    const horizon = horizonControl.element;
+    const toggles = vi.fn();
+    horizon.addEventListener('dashboard-horizon-toggle', toggles);
+    dashboard.append(horizon);
+
+    const status = attachDashboardCurrentStatus(
+      dashboard,
+      { createdAt: '2026-09-01T12:00:00Z' },
+      { refreshing: true }
+    );
+    const trigger = /** @type {HTMLButtonElement} */ (status.querySelector('.tooltip-trigger'));
+
+    expect(horizon.nextElementSibling).toBe(status);
+    expect(trigger.dataset.horizonTrigger).toBe('');
+    trigger.click();
+    expect(toggles).toHaveBeenCalledOnce();
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    horizonControl.dispose();
+  });
+
   it('stays silent by default and logs only scalar metadata under its predictable category', async () => {
     const output = { debug: vi.fn() };
     vi.doMock('../../src/debug.js', async () => {

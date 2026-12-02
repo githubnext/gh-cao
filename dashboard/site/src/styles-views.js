@@ -100,16 +100,6 @@ export const viewStyles = `.dashboard-pages { display: flex; flex-direction: col
 .dashboard-full-view :is(.report-body, .dashboard-pages, .dashboard-page:not([hidden]), .custom-view-grid) { height: 100%; min-height: 0; }
 .dashboard-full-view .dashboard-page[data-view-mode]:not([hidden]) { display: flex; flex-direction: column; }
 .dashboard-full-view .dashboard-page > :is(.custom-view-grid, .page-layout-grid) { flex: 1; min-height: 0; }
-.dashboard-full-view .dashboard-page:has(> .dashboard-parameter-form) { overflow-y: auto; }
-.dashboard-full-view .dashboard-page:has(> .dashboard-parameter-form) > .custom-view-grid {
-  flex: none;
-  height: auto;
-  overflow: visible;
-}
-.dashboard-full-view .dashboard-page:has(> .dashboard-parameter-form) > .custom-view-grid > .custom-view[data-view-layout="full-view"] {
-  flex: none;
-  min-height: 320px;
-}
 .dashboard-full-view .dashboard-page > :is(.page-chrome, .route-tab-navigation, [data-route-tabs]) { flex: none; }
 .dashboard-full-view .dashboard-page[data-view-mode] > .page-chrome { padding-top: 12px; margin-bottom: 0; }
 .dashboard-full-view .dashboard-pages,
@@ -187,5 +177,17 @@ export const viewStyles = `.dashboard-pages { display: flex; flex-direction: col
 .view-disclosure[open] .view-disclosure-hint::after { content: "Hide details"; font-size: .75rem; }
 .view-disclosure > .page-section { padding: 0 14px 14px; }
 .dashboard-full-view .custom-view-grid > .custom-view { padding-inline: var(--dashboard-page-padding-inline); }
+@media (max-width: 700px) {
+  .dashboard-full-view .dashboard-page:has(> .dashboard-parameter-form) { overflow-y: auto; }
+  .dashboard-full-view .dashboard-page:has(> .dashboard-parameter-form) > .custom-view-grid {
+    flex: none;
+    height: auto;
+    overflow: visible;
+  }
+  .dashboard-full-view .dashboard-page:has(> .dashboard-parameter-form) > .custom-view-grid > .custom-view[data-view-layout="full-view"] {
+    flex: none;
+    min-height: 320px;
+  }
+}
 .chart-view-pie { display: grid; gap: 16px; }
 `;

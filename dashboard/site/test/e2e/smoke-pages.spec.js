@@ -1563,8 +1563,7 @@ test('DLS-DOC-014 horizon details are available in the expanded window picker', 
     <div id="root"></div>
     <script type="module">
       import { renderDashboard } from ${JSON.stringify(presenterModuleUrl)};
-      import { renderDashboardCurrentStatus } from 'http://dashboard.test/src/components/refresh-error.js';
-      import { bindStatusToHorizon } from 'http://dashboard.test/src/components/dashboard-horizon.js';
+      import { attachDashboardCurrentStatus } from 'http://dashboard.test/src/dashboard-app.js';
       const documentModel = {
         languageVersion: '0.1.0',
         dashboard: {
@@ -1597,12 +1596,7 @@ test('DLS-DOC-014 horizon details are available in the expanded window picker', 
         }
       };
       const dashboard = renderDashboard({ document: documentModel, sources });
-      const horizon = dashboard.querySelector('.dashboard-horizon');
-      const status = renderDashboardCurrentStatus(
-        { createdAt: '2026-09-01T12:00:00Z' }, { refreshing: true, mobileHeader: dashboard }
-      );
-      horizon.after(status);
-      bindStatusToHorizon(status, horizon);
+      attachDashboardCurrentStatus(dashboard, { createdAt: '2026-09-01T12:00:00Z' }, { refreshing: true });
       document.querySelector('#root').append(dashboard);
     </script>
   `);
@@ -1617,10 +1611,17 @@ test('DLS-DOC-014 horizon details are available in the expanded window picker', 
   await expect(details).toContainText('StartAug 25, 2026, 12:00 PM UTC');
   await expect(details).toContainText('EndSep 1, 2026, 12:00 PM UTC');
   await expect(details).toContainText('Duration1 week');
+  await details.locator('summary').click();
+  await expect(details.locator('.horizon-details-values')).toBeHidden();
 
   await page.setViewportSize({ width: 393, height: 852 });
   await page.locator('.mobile-nav-menu > summary').click();
   await expect(details).toBeVisible();
+  await expect(details.locator('.horizon-details-values')).toBeHidden();
+  await details.locator('summary').click();
+  await expect(details.locator('.horizon-details-values')).toBeVisible();
+  await details.locator('summary').click();
+  await expect(details.locator('.horizon-details-values')).toBeHidden();
   await expect(page.locator('.report-footer .refresh-button')).toHaveCount(0);
   const actionBoxes = await page.locator('.report-actions > *').evaluateAll((items) => items.map((item) => {
     const bounds = item.getBoundingClientRect();
@@ -1636,4 +1637,10 @@ test('DLS-DOC-014 horizon details are available in the expanded window picker', 
   expect(detailsBox).not.toBeNull();
   expect(detailsBox?.x).toBeGreaterThanOrEqual(0);
   expect((detailsBox?.x ?? 0) + (detailsBox?.width ?? 0)).toBeLessThanOrEqual(393);
+
+  // On mobile the status trigger opens its dialog and closes the navigation menu;
+  // horizon details remain available from the menu's own disclosure control.
+  await trigger.click();
+  await expect(page.locator('#dashboard-current-status-tooltip')).toBeVisible();
+  await expect(details).toBeHidden();
 });
