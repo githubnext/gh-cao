@@ -3,11 +3,11 @@ title: Set Up CAO
 description: Open the local dashboard once, then onboard from the UI by setting up local CAO, adding repositories to monitor, and inspecting evidence.
 ---
 
-Onboard from the dashboard. After one launch command, every onboarding step is
-a dashboard button with a confirmation dialog. Nothing runs until you approve
-it, and each approval runs exactly one canonical command, which you can review
-with the dialog's info icon. Onboarding stays local: it does not configure
-credentials, publish workflows, or dispatch runs.
+After launching the dashboard, use it to set up local CAO, add repositories to
+monitor, and inspect workflow evidence. The setup and repository actions run
+only after you approve them. Use the confirmation dialog's info icon to see
+what will run. Onboarding does not configure credentials, publish workflows,
+or dispatch runs.
 
 ## Before you start
 
@@ -278,7 +278,7 @@ See the [command reference](cao-cli.md#on-demand-local-dashboard) for all flags,
 acquisition limits, and separately approved maintenance actions. Starting the
 dashboard does not change policy, workflows, or remote repository state.
 
-## Set up shared monitoring (optional, CLI)
+## Set up shared monitoring (optional)
 
 The remaining walkthrough prepares a control repository for monitoring in
 GitHub Actions. It uses the terminal because publishing and credential setup
