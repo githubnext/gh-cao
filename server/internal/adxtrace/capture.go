@@ -195,73 +195,102 @@ func readCandidates(ctx context.Context, reader io.Reader, repository, logs stri
 		if err := decoder.Decode(&item); err != nil {
 			return errors.New("invalid collection shard for trace frame")
 		}
-		r := item.Run
-		if item.Kind != "run" || scalar(r["status"]) != "completed" {
+		key, value, ok, err := parseRunCandidate(item.Kind, item.Run, repository, logs)
+		if err != nil {
+			return err
+		}
+		if !ok {
 			continue
 		}
-		repo := strings.ToLower(scalar(r["repository"]))
-		if !strings.Contains(repo, "/") {
-			repo = strings.ToLower(scalar(r["organization"])) + "/" + repo
-		}
-		if repo != repository {
-			return errors.New("out-of-scope run in trace frame")
-		}
-		id := scalar(r["run_id"])
-		if id == "" {
-			id = scalar(r["database_id"])
-		}
-		if _, err := strconv.ParseUint(id, 10, 64); err != nil {
-			return errors.New("invalid trace run identity")
-		}
-		attempt, err := strconv.ParseInt(scalar(r["run_attempt"]), 10, 64)
-		if err != nil || attempt < 1 {
-			return errors.New("trace frame requires an exact run attempt")
-		}
-		completed := scalar(r["completed_at"])
-		if completed == "" {
-			completed = scalar(r["updated_at"])
-		}
-		closed, err := time.Parse(time.RFC3339Nano, completed)
+		stored, err := mergeCandidate(out, key, value)
 		if err != nil {
-			return errors.New("trace frame requires a recorded completed-run timestamp")
+			return err
 		}
-		directory := "run-" + id
-		if location, present := r["logs_path"]; present {
-			value, ok := location.(string)
-			if !ok || strings.TrimSpace(value) == "" {
-				return errors.New("invalid trace source directory")
-			}
-			directory = value
-			if filepath.IsAbs(directory) {
-				directory, err = filepath.Rel(logs, directory)
-				if err != nil {
-					return err
-				}
-			}
-		}
-		directory = filepath.Clean(directory)
-		if directory == ".." || strings.HasPrefix(directory, ".."+string(filepath.Separator)) {
-			directory = ""
-		}
-		key := id + ":" + strconv.FormatInt(attempt, 10)
-		value := candidate{id, directory, closed.UTC().Format(time.DateOnly), attempt}
-		if old, ok := out[key]; ok && old != value {
-			if old.directory != "" && value.directory == "" {
-				continue
-			}
-			if old.directory == value.directory && old.day == value.day {
-				continue
-			}
-			if old.directory != "" && value.directory != "" {
-				return errors.New("ambiguous run attempt in trace frame")
-			}
-		}
-		out[key] = value
-		if len(out) > limit {
+		if stored && len(out) > limit {
+			cacheLog.Printf("trace candidates rejected: reason=capacity limit=%d", limit)
 			return ErrCapacity
 		}
 	}
-	return scanner.Err()
+	if err := scanner.Err(); err != nil {
+		return err
+	}
+	cacheLog.Printf("read trace candidates: candidates=%d", len(out))
+	return nil
+}
+
+// parseRunCandidate validates one collection shard record and derives its
+// candidate key. ok is false for records that are not completed runs.
+func parseRunCandidate(kind string, r map[string]any, repository, logs string) (key string, c candidate, ok bool, err error) {
+	if kind != "run" || scalar(r["status"]) != "completed" {
+		return "", candidate{}, false, nil
+	}
+	repo := strings.ToLower(scalar(r["repository"]))
+	if !strings.Contains(repo, "/") {
+		repo = strings.ToLower(scalar(r["organization"])) + "/" + repo
+	}
+	if repo != repository {
+		return "", candidate{}, false, errors.New("out-of-scope run in trace frame")
+	}
+	id := scalar(r["run_id"])
+	if id == "" {
+		id = scalar(r["database_id"])
+	}
+	if _, err := strconv.ParseUint(id, 10, 64); err != nil {
+		return "", candidate{}, false, errors.New("invalid trace run identity")
+	}
+	attempt, err := strconv.ParseInt(scalar(r["run_attempt"]), 10, 64)
+	if err != nil || attempt < 1 {
+		return "", candidate{}, false, errors.New("trace frame requires an exact run attempt")
+	}
+	completed := scalar(r["completed_at"])
+	if completed == "" {
+		completed = scalar(r["updated_at"])
+	}
+	closed, err := time.Parse(time.RFC3339Nano, completed)
+	if err != nil {
+		return "", candidate{}, false, errors.New("trace frame requires a recorded completed-run timestamp")
+	}
+	directory := "run-" + id
+	if location, present := r["logs_path"]; present {
+		value, ok := location.(string)
+		if !ok || strings.TrimSpace(value) == "" {
+			return "", candidate{}, false, errors.New("invalid trace source directory")
+		}
+		directory = value
+		if filepath.IsAbs(directory) {
+			directory, err = filepath.Rel(logs, directory)
+			if err != nil {
+				return "", candidate{}, false, err
+			}
+		}
+	}
+	directory = filepath.Clean(directory)
+	if directory == ".." || strings.HasPrefix(directory, ".."+string(filepath.Separator)) {
+		directory = ""
+	}
+	key = id + ":" + strconv.FormatInt(attempt, 10)
+	return key, candidate{id, directory, closed.UTC().Format(time.DateOnly), attempt}, true, nil
+}
+
+// mergeCandidate reconciles a repeated run attempt with the candidate already
+// recorded for key. stored reports whether out now holds value; a candidate
+// without a source directory never replaces one that has it, and two distinct
+// source directories for one attempt are ambiguous.
+func mergeCandidate(out map[string]candidate, key string, value candidate) (stored bool, err error) {
+	if old, ok := out[key]; ok && old != value {
+		if old.directory != "" && value.directory == "" {
+			return false, nil
+		}
+		if old.directory == value.directory && old.day == value.day {
+			return false, nil
+		}
+		if old.directory != "" && value.directory != "" {
+			cacheLog.Printf("trace candidates rejected: reason=ambiguous_attempt")
+			return false, errors.New("ambiguous run attempt in trace frame")
+		}
+	}
+	out[key] = value
+	return true, nil
 }
 
 func artifactPath(root *os.Root, directory string) (string, map[string]any, string, error) {
