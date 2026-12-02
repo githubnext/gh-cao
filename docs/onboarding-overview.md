@@ -4,8 +4,8 @@ prev:
   link: /gh-cao/onboarding-add-repositories/
   label: Add repositories
 next:
-  link: /gh-cao/onboarding-first-automation/
-  label: Try your first automation (optional)
+  link: /gh-cao/onboarding-explore/
+  label: Explore what CAO found
 ---
 
 <span id="step-4---watch-the-overview"></span>
@@ -23,8 +23,7 @@ Missing evidence is shown as unavailable, not as zero cost or success. CAO
 monitors Agentic Workflows, not every ordinary Actions job. See
 [Explore the dashboard](dashboard.md).
 
-**You're done if you only want monitoring.** Continue only if you want to
-install and try automation.
+**Monitoring is set up.** Next, look at the evidence CAO has collected.
 
 </div>
 

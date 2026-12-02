@@ -89,7 +89,7 @@ access to fill the gap.
 
 ## Open a local dashboard (no deployment)
 
-This section is reference for [Step 1](setup-quickstarts.md#step-1---open-the-dashboard). Without
+This section is reference for [Step 1](onboarding-open-dashboard.md). Without
 `--repo`, the dashboard collects only repositories you approve in the UI.
 To monitor fixed repositories without UI onboarding, pass
 `--repo OWNER/REPOSITORY` instead, as shown below.

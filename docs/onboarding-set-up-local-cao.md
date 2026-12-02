@@ -1,7 +1,7 @@
 ---
 title: Step 2 - Set up local CAO
 prev:
-  link: /gh-cao/setup-quickstarts/
+  link: /gh-cao/onboarding-open-dashboard/
   label: Open the dashboard
 next:
   link: /gh-cao/onboarding-add-repositories/

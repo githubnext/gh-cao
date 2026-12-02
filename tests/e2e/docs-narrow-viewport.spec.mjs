@@ -210,15 +210,18 @@ test("getting started uses Starlight pagination without loading later steps", as
   const page = await browser.newPage({ baseURL, javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   try {
     expect((await page.goto("setup-quickstarts/"))?.ok()).toBe(true);
-    await expect(page.locator("main")).toContainText("A first launch has no monitored repositories");
     const content = page.locator(".sl-markdown-content");
+    await expect(content.getByRole("heading", { name: "Before you start" })).toBeVisible();
+    await expect(content).not.toContainText("gh extension install");
     const next = page.locator("main a[rel=next]");
     const previous = page.locator("main a[rel=prev]");
     await expect(previous).toHaveCount(0);
     for (const [slug, heading, bodyText] of [
+      ["onboarding-open-dashboard", "Step 1 - Open the dashboard", "A first launch has no monitored repositories"],
       ["onboarding-set-up-local-cao", "Step 2 - Set up local CAO", "The confirmation dialog describes the effect."],
       ["onboarding-add-repositories", "Step 3 - Add repositories to monitor", "The picker suggests your current checkout first"],
       ["onboarding-overview", "Step 4 - Watch the Overview", "Collection starts after you approve."],
+      ["onboarding-explore", "Explore what CAO found", "Explore a monitored repository"],
       ["onboarding-first-automation", "Try your first automation (optional)", "Pick and add from Marketplace"],
       ["setup-reference", "Optional CAO setup and reference", "What each dashboard action does"],
     ]) {
