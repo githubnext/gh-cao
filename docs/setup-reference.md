@@ -1,8 +1,8 @@
 ---
 title: Optional CAO setup and reference
 prev:
-  link: /gh-cao/onboarding-overview/
-  label: Watch the Overview
+  link: /gh-cao/onboarding-first-automation/
+  label: Try your first automation (optional)
 next: false
 ---
 
@@ -27,9 +27,9 @@ Monitoring is enough to start. To add automation, open **Marketplace** and
 select **Add** on a workflow or campaign. After confirmation, it is installed
 and pinned in the local checkout only; it is not published, enabled, or run.
 
-Publishing, running workflows, and credential setup are not dashboard actions
-yet. Continue with the [Daily Repo Status quickstart](setup/quickstart.md) and
-[Authentication](authentication.md#choose-cross-repository-authentication).
+For the first run, follow [Try your first automation](onboarding-first-automation.md).
+Marketplace **Add** does not publish or dispatch; the walkthrough links to
+the separate review and execution steps.
 
 ## What each dashboard action does
 

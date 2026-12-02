@@ -219,6 +219,7 @@ test("getting started uses Starlight pagination without loading later steps", as
       ["onboarding-set-up-local-cao", "Step 2 - Set up local CAO", "The confirmation dialog describes the effect."],
       ["onboarding-add-repositories", "Step 3 - Add repositories to monitor", "The picker suggests your current checkout first"],
       ["onboarding-overview", "Step 4 - Watch the Overview", "Collection starts after you approve."],
+      ["onboarding-first-automation", "Try your first automation (optional)", "Pick and add from Marketplace"],
       ["setup-reference", "Optional CAO setup and reference", "What each dashboard action does"],
     ]) {
       await expect(content).not.toContainText(bodyText);
@@ -229,7 +230,7 @@ test("getting started uses Starlight pagination without loading later steps", as
     }
     await expect(next).toHaveCount(0);
     await previous.click();
-    await expect(page).toHaveURL(/\/onboarding-overview\/$/);
+    await expect(page).toHaveURL(/\/onboarding-first-automation\/$/);
     await page.goBack();
     await expect(page).toHaveURL(/\/setup-reference\/$/);
   } finally {
@@ -271,6 +272,22 @@ test("onboarding screenshots sit beside instructions when there is room", async 
   expect(mobileImage.width).toBeLessThan(250);
 });
 
+test("first automation links to standalone and campaign review walkthroughs", async ({ page }) => {
+  expect((await page.goto("onboarding-first-automation/"))?.ok()).toBe(true);
+  const content = page.locator(".sl-markdown-content");
+  await expect(content).toContainText("commit, push, enable, or run the item.");
+  for (const [label, path, anchor] of [
+    ["Daily Repo Status quickstart", "setup/quickstart/", "step-2---request-one-bounded-review"],
+    ["Repo Assist walkthrough", "repo-assist-quickstart/", "1-install-the-campaign"],
+  ]) {
+    const href = await content.getByRole("link", { name: label }).getAttribute("href");
+    expect(new URL(href, page.url()).pathname).toBe(`/gh-cao/${path}`);
+    const response = await page.request.get(href);
+    expect(response.ok(), href).toBe(true);
+    expect(await response.text()).toContain(`id="${anchor}"`);
+  }
+});
+
 test("getting started leads from monitoring to a separate optional campaign guide", async ({ page }, testInfo) => {
   expect((await page.goto("setup-reference/"))?.ok()).toBe(true);
   const content = page.locator(".sl-markdown-content");
@@ -305,9 +322,9 @@ test("getting started leads from monitoring to a separate optional campaign guid
     await page.screenshot({ path: screenshot, fullPage: true });
     await testInfo.attach(`Getting started (${name})`, { path: screenshot, contentType: "image/png" });
   }
-  await content.getByRole("link", { name: "Daily Repo Status quickstart", exact: true }).filter({ visible: true }).click();
-  await expect(page).toHaveURL(/\/setup\/quickstart\/$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Daily Repo Status quickstart");
+  await content.getByRole("link", { name: "Try your first automation", exact: true }).click();
+  await expect(page).toHaveURL(/\/onboarding-first-automation\/$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Try your first automation (optional)");
 });
 
 test("CAO introduction combines purpose and operating flow and leads to architecture", async ({ page }, testInfo) => {
