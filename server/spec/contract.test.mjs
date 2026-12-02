@@ -578,6 +578,18 @@ test('local WebSocket updates are explicitly separate from hosted SSE and canoni
   assert.ok(event.properties.progress.anyOf.some(branch => branch.type === 'null'))
 })
 
+test('local gh cao update control is bearer-only and verified before restart', () => {
+  const path = openapi.paths['/api/v1/extension/update']
+  for (const operation of [path.get, path.post]) {
+    assert.deepEqual(operation.security, [{ BearerAuth: [] }])
+    assert.ok(operation.responses['404'])
+    assert.match(operation.description, /not registered for hosted OAuth/)
+  }
+  for (const status of ['202', '400', '409', '502', '503']) assert.ok(path.post.responses[status])
+  assert.match(path.post.description, /verifies the SHA-256 checksum/)
+  assert.match(path.post.description, /never downgrade/)
+})
+
 test('local ingestion start is a bearer-only coalesced request', () => {
   const operation = openapi.paths['/api/v1/ingestion/start'].post
   assert.deepEqual(operation.security, [{ BearerAuth: [] }])

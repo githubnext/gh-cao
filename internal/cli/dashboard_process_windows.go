@@ -12,3 +12,7 @@ func configureDashboardProcess(cmd *exec.Cmd) {
 		return exec.Command("taskkill", "/F", "/T", "/PID", strconv.Itoa(cmd.Process.Pid)).Run()
 	}
 }
+
+func execDashboardRestart(*dashboardRestart) error {
+	return errExtensionUnsupported
+}

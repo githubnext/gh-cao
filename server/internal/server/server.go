@@ -835,6 +835,8 @@ func (a *App) Handler() http.Handler {
 	register("POST /api/v1/refresh", a.refresh)
 	if a.oauth == nil {
 		register("POST /api/v1/ingestion/start", a.startIngestion)
+		register("GET /api/v1/extension/update", a.extensionUpdateStatus)
+		register("POST /api/v1/extension/update", a.installExtensionUpdate)
 		if a.hostedCLI != nil && a.hostedCLI.local != nil {
 			register("POST /__cli_commands/selector", a.repositorySelector)
 		}

@@ -10,6 +10,7 @@ import (
 	"io"
 	"io/fs"
 	"net"
+	"net/url"
 	"os"
 	"os/exec"
 	"os/signal"
@@ -18,6 +19,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"syscall"
 	"time"
 
@@ -104,7 +106,7 @@ func dashboardServerAssets(options dashboardOptions) (server, site string, clean
 	return server, site, cleanup, nil
 }
 
-func serveDashboard(cmd *cobra.Command, _ string, repositories []string, cache string, options dashboardOptions, gh ghExecutor, logs dashboardLogsCollector) error {
+func serveDashboard(cmd *cobra.Command, version string, repositories []string, cache string, options dashboardOptions, gh ghExecutor, logs dashboardLogsCollector) error {
 	ctx, stop := signal.NotifyContext(cmd.Context(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	ctx, stopOwner := context.WithCancel(ctx)
@@ -176,6 +178,12 @@ func serveDashboard(cmd *cobra.Command, _ string, repositories []string, cache s
 	actionRepositories := repositories
 	if options.uiManaged && len(actionRepositories) == 0 && localRepository != "" {
 		actionRepositories = []string{localRepository}
+	}
+	updater := newExtensionUpdater(version, gh)
+	ctx = context.WithValue(ctx, dashboardExtensionUpdaterKey{}, updater)
+	accessToken, err := dashboardAccessToken()
+	if err != nil {
+		return err
 	}
 	actionsConfig, stopActions, err := startDashboardActionAdapter(ctx, actionRepositories, cache, ingestRequests, server)
 	if err != nil {
@@ -269,7 +277,8 @@ func serveDashboard(cmd *cobra.Command, _ string, repositories []string, cache s
 		"--dashboard-queries", filepath.Join(site, "src/agent/queries.generated.json"),
 		"--agent-catalog", filepath.Join(site, "src/agent/catalog.generated.json"),
 		"--mcp-contract", filepath.Join(site, "src/agent/mcp-contract.json")}
-	serveEnvironment := append(dashboardServerEnvironment(), "CAO_POSTGRES_URL="+options.postgresURL, "CAO_OPERATIONAL_NAMESPACE="+namespace)
+	serveEnvironment := append(dashboardServerEnvironment(), "CAO_POSTGRES_URL="+options.postgresURL, "CAO_OPERATIONAL_NAMESPACE="+namespace,
+		dashboardAccessTokenEnvironment+"="+accessToken)
 	if archive != nil {
 		// The server checks archive scope against the canonical repository
 		// inventory at startup, so collect it before the archive owner starts.
@@ -294,7 +303,11 @@ func serveDashboard(cmd *cobra.Command, _ string, repositories []string, cache s
 	defer func() { _ = serverOutput.Close(); _ = serverOutputWriter.Close() }()
 	addressDone := make(chan error, 1)
 	serverReady := make(chan struct{}, 1)
+	var boundListen atomic.Value
 	announceReady := func(address string) error {
+		if parsed, err := url.Parse(address); err == nil && parsed.Host != "" {
+			boundListen.Store(parsed.Host)
+		}
 		address += "#page-overview"
 		if options.json {
 			if err := json.NewEncoder(cmd.OutOrStdout()).Encode(map[string]string{"url": address}); err != nil {
@@ -420,6 +433,25 @@ func serveDashboard(cmd *cobra.Command, _ string, repositories []string, cache s
 			}
 		case result := <-serverDone:
 			return finish(result)
+		case <-updater.restart:
+			// Let the server relay the accepted update before it stops.
+			select {
+			case <-time.After(500 * time.Millisecond):
+			case <-ctx.Done():
+				// Shutdown wins; the installed binary is used on the next start.
+				_ = stdin.Close()
+				return finish(<-serverDone)
+			}
+			cancel()
+			_ = stdin.Close()
+			if err := finish(<-serverDone); err != nil {
+				return err
+			}
+			listen, _ := boundListen.Load().(string)
+			if listen == "" {
+				listen = options.listen
+			}
+			return &dashboardRestart{executable: updater.executable, listen: listen, accessToken: accessToken}
 		case <-ctx.Done():
 			_ = stdin.Close()
 			return finish(<-serverDone)

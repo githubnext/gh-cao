@@ -19,3 +19,9 @@ func configureDashboardProcess(cmd *exec.Cmd) {
 		return err
 	}
 }
+
+func execDashboardRestart(restart *dashboardRestart) error {
+	args := dashboardRestartArguments(restart.executable, os.Args[1:], restart.listen)
+	env := dashboardRestartEnvironment(os.Environ(), restart.accessToken)
+	return syscall.Exec(restart.executable, args, env) // #nosec G204 -- checksum-verified release installed over this executable.
+}

@@ -3,6 +3,7 @@ import { createDebug } from '../debug.js';
 import { dashboardAppUpdateDownloading } from '../dashboard-app-update-state.js';
 import { octicon } from '../octicons.js';
 import { render } from '../reactive.js';
+import { renderExtensionUpdateControl } from './extension-update-control.js';
 import { createFactoryScope } from './factory-elements.js';
 
 const debugDashboardFooter = createDebug('dashboard-footer');
@@ -38,6 +39,7 @@ export function renderDashboardFooter({ commitSha, caoVersion, ghAwVersion, gith
       'span',
       { className: 'report-footer-versions' },
       caoVersion ? h('span', { className: 'report-footer-cao-version' }, 'CAO ', caoVersion) : null,
+      renderExtensionUpdateControl(),
       ghAwVersion ? h('span', { className: 'report-footer-gh-aw-version' }, 'gh-aw ', ghAwVersion) : null,
       hasVersion
         ? h(

@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -139,7 +140,15 @@ the dashboard cache; read them through the loopback session-archive API.`,
 		if err := ensureDashboardLogs(cmd.Context(), gh); err != nil {
 			return err
 		}
-		return serveDashboard(cmd, version, repositories, cache, *options, gh, logs)
+		err = serveDashboard(cmd, version, repositories, cache, *options, gh, logs)
+		var restart *dashboardRestart
+		if errors.As(err, &restart) {
+			_, _ = fmt.Fprintln(cmd.ErrOrStderr(), "gh cao was updated; restarting the local dashboard...")
+			if err := execDashboardRestart(restart); err != nil {
+				return fmt.Errorf("gh cao was updated, but the dashboard could not restart; run gh cao dashboard again: %w", err)
+			}
+		}
+		return err
 	}
 	cmd.AddCommand(dashboardCollectCommand(gh, logs))
 	return cmd
