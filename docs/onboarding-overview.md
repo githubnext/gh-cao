@@ -4,8 +4,8 @@ prev:
   link: /gh-cao/onboarding-add-repositories/
   label: Add repositories
 next:
-  link: /gh-cao/setup-reference/
-  label: Optional setup and reference
+  link: /gh-cao/onboarding-first-automation/
+  label: Try your first automation (optional)
 ---
 
 <span id="step-4---watch-the-overview"></span>
@@ -22,6 +22,9 @@ Collection uses your own `gh` sign-in, so it reads only what you can read.
 Missing evidence is shown as unavailable, not as zero cost or success. CAO
 monitors Agentic Workflows, not every ordinary Actions job. See
 [Explore the dashboard](dashboard.md).
+
+**You're done if you only want monitoring.** Continue only if you want to
+install and try automation.
 
 </div>
 

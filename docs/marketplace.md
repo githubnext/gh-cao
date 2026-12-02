@@ -22,16 +22,17 @@ receives only normalized catalog metadata.
 
 In the authorized local dashboard, **Add** opens an approval dialog showing the
 exact command. Confirm it to install into the checkout where `gh cao dashboard`
-is running. CAO packages use:
+is running. Both CAO packages and individual workflow entries use `gh cao add`,
+which calls `gh aw add` for installation:
 
 ```sh
 gh cao add OWNER/REPOSITORY[/PATH]@COMMIT
 ```
 
-Individual workflow entries instead use:
+For an individual workflow, the coordinate points to its Markdown source:
 
 ```sh
-gh aw add githubnext/agentics/workflows/WORKFLOW.md@COMMIT
+gh cao add OWNER/REPOSITORY/PATH/WORKFLOW.md@COMMIT
 ```
 
 Only one GitHub source pinned to a full commit can execute through this local
@@ -44,9 +45,10 @@ Installation may download sources and compile workflows. It does **not** commit,
 push, enable workflows, or dispatch a run. Review the installed sources, generated
 files, triggers, credentials, and CAO policy before publishing through your normal
 review process. Publishing a scheduled workflow can start future executions.
-An ordinary Agentics workflow installed with `gh aw add` is **not** automatically
-registered as a CAO-governed standalone workflow; that requires the CAO control
-import and policy registration described in [Configuration](configuration.md).
+A workflow listed in Marketplace is not necessarily ready for CAO-governed
+cross-repository execution. `gh cao add` requires the CAO standalone control
+import before registering an individual workflow. See [Configuration](configuration.md)
+and [Try your first automation](onboarding-first-automation.md).
 
 Other dashboard modes retain command copying; this local action does not extend
 hosted installation permissions. When copying, run the reviewed command separately
