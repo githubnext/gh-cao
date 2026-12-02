@@ -31,7 +31,14 @@ export function enableOnboardingSteps() {
 
   let active = Math.max(0, stepIds.indexOf(location.hash.slice(1)));
   let showAll = false;
-  const makeNav = () => {
+  const focusHeading = (index: number) => {
+    const heading = headings[index];
+    if (!heading) return;
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView();
+  };
+  const makeNav = (atEnd = false) => {
     const nav = document.createElement("nav");
     nav.className = "onboarding-steps-nav";
     nav.setAttribute("aria-label", "Onboarding steps");
@@ -45,17 +52,21 @@ export function enableOnboardingSteps() {
     toggle.addEventListener("click", () => {
       showAll = !showAll;
       render();
+      if (atEnd) focusHeading(showAll ? (active + 1) % panels.length : active);
     });
     nav.append(progress, back, next, toggle);
     return { nav, progress, back, next, toggle };
   };
   const top = makeNav();
-  const bottom = makeNav();
+  const bottom = makeNav(true);
   panels[0].before(top.nav);
   end.before(bottom.nav);
 
   const render = () => {
-    panels.forEach((panel, index) => { panel.hidden = !showAll && index !== active; });
+    panels.forEach((panel, index) => {
+      if (showAll || index === active) panel.removeAttribute("hidden");
+      else panel.setAttribute("hidden", "until-found");
+    });
     for (const { progress, back, next, toggle } of [top, bottom]) {
       progress.textContent = showAll ? "All steps" : `Step ${active + 1} of ${panels.length}`;
       back.hidden = showAll || active === 0;
@@ -74,12 +85,16 @@ export function enableOnboardingSteps() {
     render();
     const heading = headings[active];
     if (index < 0 || !heading) return;
-    heading.scrollIntoView();
-    if (focus) {
-      heading.tabIndex = -1;
-      heading.focus({ preventScroll: true });
-    }
+    if (focus) focusHeading(active);
+    else heading.scrollIntoView();
   };
+
+  panels.forEach((panel, index) => panel.addEventListener("beforematch", () => {
+    if (showAll || index === active) return;
+    active = index;
+    history.replaceState(history.state, "", `#${stepIds[index]}`);
+    render();
+  }));
 
   render();
   if (stepIds.includes(location.hash.slice(1))) requestAnimationFrame(() => followHash(false));

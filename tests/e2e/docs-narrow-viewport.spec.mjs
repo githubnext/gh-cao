@@ -209,14 +209,14 @@ test("Setup navigation separates onboarding from gallery examples and authentica
 test("getting started supports one-step navigation and direct links", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   expect((await page.goto("setup-quickstarts/"))?.ok()).toBe(true);
-  const steps = page.locator(".onboarding-step-panel");
+  const steps = page.locator(".onboarding-step-panel:not([hidden])");
   const controls = page.getByRole("navigation", { name: "Onboarding steps" }).first();
   await expect(controls).toContainText("Step 1 of 4");
-  await expect(steps.filter({ visible: true })).toHaveCount(1);
+  await expect(steps).toHaveCount(1);
   await controls.getByRole("link", { name: "Next", exact: true }).click();
   await expect(page).toHaveURL(/#step-2---set-up-local-cao$/);
   await expect(page.getByRole("heading", { name: "Step 2 - Set up local CAO" })).toBeFocused();
-  await expect(steps.filter({ visible: true })).toHaveCount(1);
+  await expect(steps).toHaveCount(1);
   await page.reload();
   await expect(controls).toContainText("Step 2 of 4");
   await controls.getByRole("link", { name: "Back", exact: true }).click();
@@ -224,9 +224,9 @@ test("getting started supports one-step navigation and direct links", async ({ p
   await page.goBack();
   await expect(controls).toContainText("Step 2 of 4");
   await controls.getByRole("button", { name: "Show all steps", exact: true }).click();
-  await expect(steps.filter({ visible: true })).toHaveCount(4);
+  await expect(steps).toHaveCount(4);
   await controls.getByRole("button", { name: "Show one step at a time", exact: true }).click();
-  await expect(steps.filter({ visible: true })).toHaveCount(1);
+  await expect(steps).toHaveCount(1);
   for (const step of [3, 4]) {
     await controls.getByRole("link", { name: "Next", exact: true }).click();
     await expect(controls).toContainText(`Step ${step} of 4`);
@@ -234,6 +234,24 @@ test("getting started supports one-step navigation and direct links", async ({ p
   await controls.getByRole("link", { name: "Optional: Add a workflow", exact: true }).click();
   await expect(page).toHaveURL(/#optional---add-a-workflow$/);
   await expect(page.getByRole("heading", { name: "Optional - add a workflow" })).toBeInViewport();
+});
+
+test("getting started keeps revealed steps in reach and prints the full guide", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("setup-quickstarts/");
+  const panels = page.locator(".onboarding-step-panel");
+  const bottom = page.getByRole("navigation", { name: "Onboarding steps" }).last();
+  await bottom.getByRole("button", { name: "Show all steps" }).press("Enter");
+  await expect(page.getByRole("heading", { name: "Step 2 - Set up local CAO" })).toBeFocused();
+  await bottom.getByRole("button", { name: "Show one step at a time" }).click();
+  const thirdStep = panels.nth(2);
+  await expect(thirdStep).toHaveAttribute("hidden", "until-found");
+  await thirdStep.dispatchEvent("beforematch");
+  await expect(page).toHaveURL(/#step-3---add-repositories-to-monitor$/);
+  await expect(thirdStep).not.toHaveAttribute("hidden");
+  await page.emulateMedia({ media: "print" });
+  await expect(panels.first()).toHaveCSS("content-visibility", "visible");
+  await expect(bottom).toBeHidden();
 });
 
 test("getting started remains readable without JavaScript", async ({ browser, baseURL }) => {
