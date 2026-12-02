@@ -48,8 +48,9 @@ if the streaming log command is unavailable.
 No CAO cloud deployment, Azure setup, hosted dashboard, Redis, or separate
 Node.js or gh-aw installation is required. A running Docker or Podman engine
 provides PostgreSQL automatically unless a connection is specified. From an
-existing repository checkout, use `gh cao dashboard` without `--repo`.
-No `gh cao setup` or control-repository configuration is needed.
+existing repository checkout, use `gh cao dashboard` and
+[pick repositories in the UI](docs/setup-quickstarts.md). To monitor a known
+repository without local setup, pass `--repo OWNER/REPOSITORY`.
 
 Open the **Dashboard:** URL printed in the terminal. The bundled Go server
 serves on loopback and queries local PostgreSQL. Private state lives under the

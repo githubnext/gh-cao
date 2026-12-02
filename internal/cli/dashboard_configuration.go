@@ -30,12 +30,13 @@ type dashboardConfigurationSnapshot struct {
 }
 
 type dashboardConfiguration struct {
-	path           string
-	builtins       []string
-	owner          string
-	monitoringPath string
-	publication    sync.Mutex
-	current        atomic.Pointer[dashboardConfigurationSnapshot]
+	path                string
+	builtins            []string
+	owner               string
+	suggestedRepository string
+	monitoringPath      string
+	publication         sync.Mutex
+	current             atomic.Pointer[dashboardConfigurationSnapshot]
 }
 
 func dashboardCheckoutRepository(ctx context.Context) string {

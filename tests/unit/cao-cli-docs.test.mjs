@@ -18,7 +18,7 @@ test("local onboarding uses the dashboard UI after launch", () => {
   const repositories = onboarding.indexOf("## Step 3 - Add repositories to monitor\n");
   const overview = onboarding.indexOf("## Step 4 - Watch the Overview\n");
   assert.ok(setup > 0 && repositories > setup && overview > repositories);
-  assert.match(onboarding.slice(0, setup), /```bash\ngh extension install githubnext\/gh-cao\ngh cao dashboard --ui-managed\n```/);
+  assert.match(onboarding.slice(0, setup), /```bash\ngh extension install githubnext\/gh-cao\ngh cao dashboard\n```/);
   assert.doesNotMatch(onboarding.slice(setup), /^```/m, "no terminal steps after launch");
   assert.match(onboarding.slice(setup, repositories), /Select \*\*Set up local CAO\*\*/);
   assert.match(onboarding.slice(repositories, overview), /Select \*\*Add repositories\*\*/);

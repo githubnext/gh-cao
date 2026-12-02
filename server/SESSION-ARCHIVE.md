@@ -118,9 +118,9 @@ the ordinary loopback bearer capability. Treat that capability as granting
 the explicitly reviewed archive content scope; do not share it as a
 metadata-only dashboard token.
 
-### Local dashboard (`gh cao dashboard --session-archive`)
+### Local dashboard (`gh cao dashboard --repo OWNER/REPO --session-archive`)
 
-`gh cao dashboard` is the local producer. It enables the archive automatically
+`gh cao dashboard` with explicit `--repo` targets is the local producer. It enables the archive automatically
 when DuckDB v2.0.0 or newer is on `PATH` and an approved policy exists at
 `.github/cao/session-archive-policy.json` (or `--session-archive-policy`);
 `--no-session-archive` disables it and `--session-archive` requires it. The CLI copies the approved policy to a private file,

@@ -82,21 +82,19 @@ the server lifetime defaults to 48 hours. Bounded background passes resume
 historical discovery while reserving GitHub API quota for other work.
 Ctrl-C stops the server; the private local snapshot is retained for reuse.
 Collection never changes policy, workflows, or remote repository state.
-The current checkout and explicitly selected repositories are built in. Local
-.github/workflows/cao.json changes refresh configured repository identities
-without restarting the browser or widening the selected collection scope.
+Without --repo, choose repositories in the dashboard. Nothing is collected
+until you approve a repository, and the dashboard remembers your selection.
+Use --repo to collect exact repositories immediately.
 
 When DuckDB v2.0.0 or newer is on PATH and an approved, versioned closed content
 policy exists (--session-archive-policy, or ` + dashboardSessionArchiveDefaultPolicy + `),
 agentic session logs (aw_session.jsonl) from cached gh-aw run artifacts are also
-captured into a private Parquet archive. --no-session-archive disables it;
+captured into a private Parquet archive for explicit --repo sessions. --no-session-archive disables it;
 --session-archive fails if a prerequisite is missing. Archive files stay under
 the dashboard cache; read them through the loopback session-archive API.`,
 	}
 	dashboardCollectionFlags(cmd, options)
-	cmd.Flags().BoolVar(&options.uiManaged, "ui-managed", false, "Start with an empty persisted monitoring list; collect only repositories approved through the dashboard Add action")
-	cmd.MarkFlagsMutuallyExclusive("ui-managed", "repo")
-	cmd.MarkFlagsMutuallyExclusive("ui-managed", "logs-dir")
+	cmd.Flags().Lookup("repo").Usage = "Exact OWNER/REPO (repeatable; omit to choose in the dashboard)"
 	cmd.Flags().StringVar(&options.listen, "listen", "127.0.0.1:0", "Numeric loopback listener; port 0 selects an available port")
 	cmd.Flags().DurationVar(&options.duration, "duration", dashboardMaximumDuration, "Server lifetime (positive, at most 48h)")
 	cmd.Flags().DurationVar(&options.refresh, "refresh", 5*time.Minute, "Refresh interval (at least 1m)")
@@ -106,7 +104,6 @@ the dashboard cache; read them through the loopback session-archive API.`,
 	cmd.Flags().BoolVar(&options.noSessionArchive, "no-session-archive", false, "Disable the session archive even when DuckDB and a policy are found")
 	cmd.Flags().StringVar(&options.sessionArchivePolicy, "session-archive-policy", "", "Approved closed session archive content policy JSON (default "+dashboardSessionArchiveDefaultPolicy+")")
 	cmd.Flags().StringVar(&options.duckDB, "duckdb", "", "DuckDB "+dashboardDuckDBVersion+"+ CLI for the session archive (default: duckdb on PATH)")
-	cmd.MarkFlagsMutuallyExclusive("ui-managed", "session-archive")
 	cmd.RunE = func(cmd *cobra.Command, _ []string) error {
 		if options.duration <= 0 || options.duration > dashboardMaximumDuration {
 			return errors.New("--duration must be positive and at most 48h")
@@ -120,11 +117,15 @@ the dashboard cache; read them through the loopback session-archive API.`,
 		if err := resolveDashboardStorageOptions(cmd, options); err != nil {
 			return err
 		}
+		options.uiManaged = len(options.repositories) == 0
+		if options.uiManaged {
+			if options.sessionArchive || options.sessionArchivePolicy != "" || options.duckDB != "" {
+				return errors.New("session archive options require explicit --repo")
+			}
+			options.noSessionArchive = true
+		}
 		if err := validateDashboardSessionArchiveOptions(*options); err != nil {
 			return err
-		}
-		if options.uiManaged {
-			options.noSessionArchive = true
 		}
 		repositories, cache, err := resolveDashboardOptions(cmd, options, gh)
 		if err != nil {

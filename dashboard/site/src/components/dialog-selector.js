@@ -5,6 +5,7 @@ import { effect, render, state } from '../reactive.js';
 import { renderLiveRegion } from './ui-primitives.js';
 import { REPOSITORY_PATTERN, REPOSITORY_SEARCH_PATTERN } from '../dialog-selector.js';
 import { localCliQueueCapability } from '../backend-mode.js';
+import { octicon } from '../octicons.js';
 
 const debugSelector = createDebug('components:dialog-selector');
 
@@ -148,7 +149,8 @@ export function createDialogSelector(actionId, definition, { signal, select }) {
         selected.set(option.value);
         select(option.value);
       }
-    }, h('strong', null, option.label), option.description ? h('small', null, option.description) : null)), { signal });
+    }, h('span', null, h('strong', null, option.label),
+      option.description ? h('small', null, option.description) : null), octicon('check'))), { signal });
   signal.addEventListener('abort', invalidate, { once: true });
   return {
     root,

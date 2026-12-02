@@ -134,6 +134,9 @@ func serveDashboard(cmd *cobra.Command, _ string, repositories []string, cache s
 	if localRepository == "" {
 		localRepository = dashboardCheckoutRepository(ctx)
 	}
+	if options.uiManaged && nativeRepositoryOperationsAllowed(localRepository) {
+		configuration.suggestedRepository = localRepository
+	}
 	if !options.uiManaged && localRepository != "" && !slices.Contains(configuration.builtins, localRepository) {
 		configuration.builtins = append(configuration.builtins, localRepository)
 	}

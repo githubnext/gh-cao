@@ -28,6 +28,10 @@ export const baseStyles = `:root {
   --neutral-muted: #6e768166;
   --focus: #58a6ff;
   --on-emphasis: #ffffff;
+  --primary-button-bg: #238636;
+  --primary-button-hover: #1c8139;
+  --primary-button-active: #197935;
+  --primary-button-border: #ffffff26;
 }
 @media (prefers-color-scheme: light) {
   :root {
@@ -57,6 +61,8 @@ export const baseStyles = `:root {
     --attention-muted: #fff8c5;
     --neutral-muted: #afb8c133;
     --focus: #0969da;
+    --primary-button-bg: #1f883d;
+    --primary-button-border: #1f232826;
   }
 }
 :is(.dashboard-root, .first-load-overlay, .dashboard-notifications)[data-theme="dark"] {
@@ -87,6 +93,8 @@ export const baseStyles = `:root {
   --neutral-muted: #6e768166;
   --focus: #58a6ff;
   --on-emphasis: #ffffff;
+  --primary-button-bg: #238636;
+  --primary-button-border: #ffffff26;
 }
 :is(.dashboard-root, .first-load-overlay, .dashboard-notifications)[data-theme="light"] {
   color-scheme: light;
@@ -116,6 +124,8 @@ export const baseStyles = `:root {
   --neutral-muted: #afb8c133;
   --focus: #0969da;
   --on-emphasis: #ffffff;
+  --primary-button-bg: #1f883d;
+  --primary-button-border: #1f232826;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }

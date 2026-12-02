@@ -23,8 +23,9 @@ Failures exit nonzero without substituting a retired runtime.
 
 ### On-demand local dashboard
 
-For a short investigation, use the installed extension without running setup,
-installing Actions, or creating CAO policy:
+Use the installed extension to choose repositories in the dashboard or name
+them explicitly. The explicit `--repo` path does not require local CAO setup
+or an Actions installation:
 
 ```bash
 gh cao dashboard
@@ -127,11 +128,14 @@ to a private temporary directory and removes them on shutdown; only the local
 evidence cache is retained. Release installation checks start the dashboard from
 an empty directory with the required native executables and exercise its
 installed collector, HTTP assets, and PostgreSQL queries.
-The command resolves the current repository when `--repo` is omitted and
-supports up to 20 explicitly named GitHub.com repositories.
+Without `--repo`, the dashboard starts with no monitored repositories on first
+launch. Pick repositories in the UI; the current checkout is suggested but
+not monitored without confirmation. Later launches reuse approved selections.
+Pass `--repo` to start collecting immediately for up to 20 exact GitHub.com
+repositories.
 
 The private DuckDB/Parquet [session archive](https://github.com/githubnext/gh-cao/blob/main/server/SESSION-ARCHIVE.md)
-for agentic session logs is enabled automatically when DuckDB v2.0.0 or newer
+for agentic session logs requires explicit `--repo` targets. It is enabled automatically when DuckDB v2.0.0 or newer
 is on `PATH` and an explicitly approved, versioned content policy exists at
 `.github/cao/session-archive-policy.json` (or `--session-archive-policy`); the
 command never fabricates approval. If DuckDB is found but the version or policy
@@ -212,10 +216,10 @@ Successful executions are not verified outcomes.
 Canonical artifacts and per-repository caches are retained under the ignored
 `.github/cao/dashboard/` directory, keyed by exact repository scope. `--cache-dir PATH` selects another private
 directory; do not point it at an existing Activity database. `--repo` may target
-any accessible github.com repository from any folder. When the single selected
+any accessible github.com repository from any folder. When the single explicitly selected
 repository is the current checkout's repository, an existing `.github/aw/logs`
 artifact cache is reused automatically; other targets use a profile-owned
-cache. Select an external cache explicitly with `--logs-dir PATH`. Existing gh-aw artifacts and matching cached JSONL
+cache. Select an external cache explicitly with `--logs-dir PATH` and one `--repo` target. Existing gh-aw artifacts and matching cached JSONL
 records are reused by the same gh-aw collector. Only profile-owned artifact
 caches receive the 256 MiB storage budget; existing external gh-aw caches are
 not pruned by this command.
@@ -345,11 +349,13 @@ and sibling repositories such as `github/gh-aw-actions` are not excluded.
 The local dashboard watches `.github/workflows/cao.json` for configuration
 changes. Valid exact repository entries refresh through canonical inventory
 ingestion and the existing revision subscription, including after **Add repositories**.
-The current checkout and explicitly selected repositories remain built in even
-when omitted from the policy. Configured repositories with no collected workflows
+In explicit `--repo` sessions, the current checkout and selected repositories
+remain in the inventory even when omitted from policy. In the interactive
+session, the monitoring list contains only repositories approved in the dashboard.
+Configured repositories with no collected workflows
 remain visible with unavailable compiler evidence. Invalid changes retain the
-last validated configuration and report a reload error. Collection and destructive
-disable scope remain selected with `--repo`. Update/upgrade admission and native
+last validated configuration and report a reload error. Editing policy does not
+widen collection scope. Update/upgrade admission and native
 execution each recheck the current validated CAO configuration: exact configured
 repositories and explicit campaign/workflow/operation targets must satisfy owner
 and repository bounds. Owner-wide bounds alone grant no discovery or arbitrary

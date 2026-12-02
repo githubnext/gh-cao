@@ -21,11 +21,12 @@ or dispatch runs.
 ## Step 1 - Open the dashboard
 
 At the root of the control checkout, install the extension and start the
-dashboard with an empty, UI-managed monitoring list:
+dashboard. A first launch has no monitored repositories; later launches
+reuse your selections:
 
 ```bash
 gh extension install githubnext/gh-cao
-gh cao dashboard --ui-managed
+gh cao dashboard
 ```
 
 Open the **Dashboard:** URL the command prints. Keep the terminal open while
@@ -60,13 +61,14 @@ them. Select **Add repositories**.
 ![Add repositories to monitor card with the Add repositories button.](./assets/onboarding/onboarding-add-repositories-light.png)
 ![Add repositories to monitor card with the Add repositories button.](./assets/onboarding/onboarding-add-repositories-dark.png)
 
-Type an exact `OWNER/REPOSITORY`, or a wildcard such as `OWNER/*`, and select
+The picker suggests your current checkout first, but does not select it.
+Choose it, or type an exact `OWNER/REPOSITORY` or wildcard such as `OWNER/*` and select
 the matching repositories. Wildcards resolve once to the repositories you can
 access now; future repositories are not added. Select **Add repositories** to
 approve. The info icon shows the `gh cao repos add` command that will run.
 
-![Add repositories dialog with githubnext/agentics selected.](./assets/onboarding/onboarding-add-repositories-dialog-light.png)
-![Add repositories dialog with githubnext/agentics selected.](./assets/onboarding/onboarding-add-repositories-dialog-dark.png)
+![Add repositories dialog with a checkmark beside the selected current checkout.](./assets/onboarding/onboarding-add-repositories-dialog-light.png)
+![Add repositories dialog with a checkmark beside the selected current checkout.](./assets/onboarding/onboarding-add-repositories-dialog-dark.png)
 
 Repositories are added to local CAO policy in **review** mode and to the
 dashboard's monitoring list. Add more at any time from the **+** menu in the
@@ -133,7 +135,7 @@ you are ready to share it.
 | Boundary | Decided when | Based on | Stored in |
 | --- | --- | --- | --- |
 | Dashboard reach | Each collection | Your local `gh` sign-in. It can never exceed what you can read. | Nothing (it is your session) |
-| Dashboard monitoring list | Each confirmed **Add repositories** in `--ui-managed` mode | Exact repositories approved through `gh cao repos add`; wildcards expand once | Private local cache (`monitoring-scope.json`) |
+| Dashboard monitoring list | Each confirmed **Add repositories** when launched without `--repo` | Exact repositories approved through `gh cao repos add`; wildcards expand once | Private local cache (`monitoring-scope.json`) |
 | CAO repository scope | `gh cao repos add` | Exact repository identities and current policy bounds | `control-plane.scope` in `cao.json` |
 | Monitoring collection | Each local collection pass | Approved monitoring list intersected with local `gh` access | Local session; no new credential |
 | Authentication profile | After target and workflow requirements are known | Visibility, declared permissions, and the operator's App/token administration rights | Actions variables and secrets |
@@ -151,9 +153,9 @@ access to fill the gap.
 
 ## Open a local dashboard (no deployment)
 
-This section is reference for [Step 1](#step-1---open-the-dashboard). With
-`--ui-managed`, the dashboard starts with an empty monitoring list that you fill
-from the UI. To monitor fixed repositories without UI onboarding, pass
+This section is reference for [Step 1](#step-1---open-the-dashboard). Without
+`--repo`, the dashboard collects only repositories you approve in the UI.
+To monitor fixed repositories without UI onboarding, pass
 `--repo OWNER/REPOSITORY` instead, as shown below.
 
 Use an installed CAO release, your **locally authenticated GitHub CLI**, and a
@@ -223,8 +225,7 @@ winget install --exact --id Docker.DockerDesktop
 - The bundled server is extracted to your user temporary folder and removed
   when the command stops.
 
-In an existing repository checkout, `gh cao dashboard` resolves the current
-repository instead. Repeat `--repo OWNER/REPOSITORY` to select up to **20 exact
+Repeat `--repo OWNER/REPOSITORY` to select up to **20 exact
 GitHub.com repositories**. A checkout is unnecessary when `--repo` is explicit.
 No `gh cao setup`, policy file, repository enrollment, campaign, or CAO Actions
 installation is required.
@@ -266,9 +267,9 @@ ordinary Actions jobs and missing evidence must not look like healthy zeros.
 A failed refresh reports the error and retains the last accepted PostgreSQL revision.
 
 **Optional reuse:** Existing local setup can stay in place; the command does
-not adopt its CAO policy as collection scope. Use the current repository or
-explicit `--repo` selections naming any accessible remote repository. When the
-only selection is the current checkout, its `.github/aw/logs` artifact cache is
+not adopt its CAO policy as collection scope. Choose repositories in the UI or
+pass explicit `--repo` selections naming any accessible remote repository. When the
+only explicit selection is the current checkout, its `.github/aw/logs` artifact cache is
 reused, or select one with `--logs-dir PATH`. Otherwise caches live in your user
 cache directory, keyed by repository scope. `--cache-dir PATH` selects a separate private dashboard cache;
 do not point it at an existing Activity database. Cache files can contain

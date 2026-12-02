@@ -371,11 +371,13 @@ The shell contains:
 
 ### 6.3 Guided Onboarding and Access Boundaries
 
-The local-development golden path starts in UI-managed mode with no monitored
-repositories. Each transition is a canonical CAO command, and each step reads
+On first launch without explicit repositories, the local-development golden
+path starts with no monitored repositories. The current checkout is a picker
+suggestion, not a selection. Later launches restore the approved monitoring list.
+Each transition is a canonical CAO command, and each step reads
 before it writes:
 
-1. open the local dashboard (`gh cao dashboard --ui-managed`);
+1. open the local dashboard (`gh cao dashboard`);
 2. initialize local CAO policy (`gh cao init`);
 3. add exact repositories (`gh cao repos add OWNER/REPO`) and approve them for monitoring;
 4. collect workflow evidence read-only within that approved list;
@@ -394,7 +396,7 @@ Each boundary is decided at a fixed time, from fixed inputs:
 | Boundary | Decided when | Based on |
 | --- | --- | --- |
 | Dashboard reach | Each collection | The operator's local `gh` sign-in and GitHub's repository access |
-| Dashboard monitoring list (`--ui-managed`) | Each confirmed **Repositories > Add** | Exact repositories approved by `gh cao repos add`; wildcards expand once |
+| Dashboard monitoring list (no `--repo`) | Each confirmed **Add repositories** | Exact repositories approved by `gh cao repos add`; wildcards expand once |
 | Repository scope | `gh cao repos add` | Exact names and current CAO policy bounds |
 | Monitoring scope | Each collection | The approved local monitoring list intersected with current policy |
 | Authentication profile | After target and workflow requirements are known | Target visibility, declared permissions, and operator App/token administration rights |

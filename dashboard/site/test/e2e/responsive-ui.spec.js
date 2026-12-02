@@ -137,11 +137,57 @@ test('mobile prompt actions are accessible icon buttons with usable approval', a
     await expect(dialog).toBeVisible();
     await expect(dialog.getByText(/Confirm the exact effect/)).toHaveCount(0);
     await expect(dialog.locator('.cli-action-command')).toHaveText('gh aw compile');
-    await expect(dialog.locator('.cli-action-confirm')).toBeVisible();
+    await expect(dialog.locator('.cli-action-confirm')).toHaveCSS('min-height', '44px');
+    await expect(dialog.locator('.cli-action-dialog-close')).toHaveCSS('width', '44px');
     await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
     await triggers.last().click();
     await expect(page.locator('.table-intent-dialog[open]')).toContainText('Proposal request preview');
     await page.locator('.table-intent-dialog-close').click();
+  }
+});
+
+test('onboarding uses a themed primary action without recoloring Cancel', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(async (moduleUrls) => {
+    const [{ getPrimerStyles }, { setDeclaredCliActions }, { renderFactoryOnboarding }] = await Promise.all(
+      moduleUrls.map((url) => import(url))
+    );
+    const styles = document.createElement('style');
+    styles.textContent = getPrimerStyles();
+    document.head.append(styles);
+    Reflect.set(globalThis, '__CLI_QUEUE__', true);
+    setDeclaredCliActions([{ id: 'setup-cao', label: 'Set up local CAO', command: 'gh cao init', icon: 'gear', level: 'operate' }]);
+    const root = document.getElementById('root');
+    if (!root) throw new Error('Expected the dashboard root');
+    root.className = 'dashboard-root';
+    root.append(renderFactoryOnboarding({
+      rows: () => [{ 'current-step': 'setup', 'show-onboarding': true }],
+      pending: () => false,
+      unavailable: () => false
+    }, { signal: new AbortController().signal }));
+  }, [
+    'http://dashboard.test/src/styles.js',
+    'http://dashboard.test/src/components/cli-actions.js',
+    'http://dashboard.test/src/components/factory-onboarding.js'
+  ]);
+  const trigger = page.getByRole('button', { name: 'Set up local CAO', exact: true });
+  const dialog = page.getByRole('dialog', { name: 'Approve Set up local CAO' });
+  for (const [theme, green, canvas] of [
+    ['light', 'rgb(31, 136, 61)', 'rgb(255, 255, 255)'],
+    ['dark', 'rgb(35, 134, 54)', 'rgb(13, 17, 23)']
+  ]) {
+    await page.emulateMedia({ colorScheme: theme === 'light' ? 'dark' : 'light' });
+    await page.locator('#root').evaluate((root, mode) => root.setAttribute('data-theme', mode), theme);
+    await page.mouse.move(389, 843);
+    await expect(trigger).toHaveCSS('background-color', green);
+    await expect(trigger.locator('.octicon')).toHaveCSS('color', 'rgb(255, 255, 255)');
+    await trigger.click();
+    const confirm = dialog.getByRole('button', { name: 'Set up local CAO', exact: true });
+    await expect(confirm).toHaveCSS('background-color', green);
+    await expect(confirm).toHaveCSS('color', 'rgb(255, 255, 255)');
+    const cancel = dialog.getByRole('button', { name: 'Cancel' });
+    await expect(cancel).toHaveCSS('background-color', canvas);
+    await cancel.click();
   }
 });
 
