@@ -675,6 +675,34 @@ jobs:
             ) {
               throw new Error(`Published release ${releaseId} failed exact tag, revision, or immutability verification`);
             }
+            core.info(`Published ${releaseTag} (ID ${releaseId}) at ${published.published_at}: draft=${published.draft}, prerelease=${published.prerelease}, immutable=${published.immutable}, url=${published.html_url}`);
+
+            // Diagnostics only: explain where the prerelease appears without affecting publication.
+            try {
+              const listed = await github.paginate(github.rest.repos.listReleases, {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                per_page: 100,
+              });
+              const position = listed.findIndex(({ id }) => id === releaseId);
+              const draftsAhead = listed.slice(0, Math.max(position, 0)).filter(({ draft }) => draft);
+              core.info(`Release list: ${listed.length} releases; ${releaseTag} is at position ${position + 1}${position < 0 ? ' (not listed)' : ''}.`);
+              if (draftsAhead.length > 0) {
+                core.warning(`${draftsAhead.length} draft releases are listed ahead of ${releaseTag} for maintainers: ${draftsAhead.slice(0, 10).map(({ tag_name }) => tag_name).join(', ')}${draftsAhead.length > 10 ? ', ...' : ''}`);
+              }
+              let latestTag = 'none';
+              try {
+                latestTag = (await github.rest.repos.getLatestRelease({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                })).data.tag_name;
+              } catch (error) {
+                if (error.status !== 404) throw error;
+              }
+              core.info(`Latest release remains ${latestTag}; ${releaseTag} is a prerelease and is not marked latest until promoted.`);
+            } catch (error) {
+              core.warning(`Unable to inspect the release list after publishing ${releaseTag}: ${error.message}`);
+            }
 
             core.setOutput('release_id', String(releaseId));
             core.setOutput('release_tag', releaseTag);
