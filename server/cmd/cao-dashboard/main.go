@@ -706,7 +706,7 @@ func newServeCommand() *cobra.Command {
 	listen := cmd.Flags().String("listen", "127.0.0.1:8443", "loopback HTTP listen address; HTTPS when --cert and --key are set")
 	cert := cmd.Flags().String("cert", "", "optional TLS certificate PEM file")
 	key := cmd.Flags().String("key", "", "optional TLS private key PEM file")
-	accessToken := cmd.Flags().String("access-token", "", "dashboard access token (generated when omitted)")
+	accessToken := cmd.Flags().String("access-token", "", "dashboard access token (default CAO_DASHBOARD_ACCESS_TOKEN; generated when both are omitted)")
 	source := cmd.Flags().String("source", "", "deployed dashboard directory to ingest before serving")
 	databaseQueries := cmd.Flags().String("database-queries", "", "canonical database projection queries (default: selected dashboard resources)")
 	dashboardQueries := cmd.Flags().String("dashboard-queries", "", "materialized dashboard query definitions (default: selected dashboard resources)")
@@ -776,7 +776,7 @@ func newServeCommand() *cobra.Command {
 				SiteDirectory:        *siteDirectory,
 				CertFile:             *cert,
 				KeyFile:              *key,
-				AccessToken:          *accessToken,
+				AccessToken:          resolveAccessToken(*accessToken, os.Getenv("CAO_DASHBOARD_ACCESS_TOKEN")),
 				SourceDirectory:      *source,
 				DatabaseQueriesPath:  *databaseQueries,
 				DashboardQueries:     definitions,
@@ -1096,4 +1096,13 @@ func newBackfillCommand() *cobra.Command {
 		return nil
 	}
 	return cmd
+}
+
+// resolveAccessToken prefers the explicit flag; the environment lets a parent
+// process keep the capability out of argv and stable across restarts.
+func resolveAccessToken(flagValue, environment string) string {
+	if flagValue != "" {
+		return flagValue
+	}
+	return environment
 }

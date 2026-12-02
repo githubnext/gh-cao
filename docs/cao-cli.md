@@ -165,6 +165,20 @@ PostgreSQL until they age out of the selected window; restarting reuses the save
 checkpoint. Discovery completion is not a guarantee of complete artifacts or
 upstream coverage.
 
+The local dashboard footer checks hourly whether a newer `gh cao` release is
+published. Choose **Latest** for full releases or **Pre-release** to also accept
+newer prereleases; the choice is remembered in the browser. When an update is
+available, **Update to vX.Y.Z** downloads the platform binary and
+`checksums.txt` from that release. It verifies the SHA-256 checksum and the
+binary's reported version, then replaces the installed extension atomically.
+After that, the dashboard restarts on the same address and access token, and the
+page reloads once the server is healthy. Updates never downgrade. A failed
+download or verification leaves the installed extension unchanged. In-place
+update is unavailable on Windows, in development builds and for symlinked or
+source-checkout executables; the footer then links to the release instead.
+When releases cannot be listed, for example while offline, the footer shows
+**Release check unavailable** and offers no update. Hosted dashboards never offer this control.
+
 The header's **data-status card** uses one status label and offers its start
 action only while idle. It shows a history progress bar, compact API
 headroom and a retry countdown. On mobile, tap the labeled menu button to open

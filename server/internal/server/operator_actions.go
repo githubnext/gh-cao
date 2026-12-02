@@ -29,6 +29,9 @@ type LocalOperatorConfig struct {
 	OperatorActions *LocalOperatorActionsConfig `json:"operatorActions,omitempty"`
 	ManagedUpdates  bool                        `json:"managedUpdates,omitempty"`
 	Marketplace     bool                        `json:"marketplace,omitempty"`
+	// ExtensionUpdates reports that the owning CLI can check and install
+	// gh cao releases and restart the local dashboard.
+	ExtensionUpdates bool `json:"extensionUpdates,omitempty"`
 }
 
 func (c *LocalOperatorActionsConfig) allows(repository string) bool {

@@ -1760,6 +1760,189 @@
         ]
       }
     },
+    "/api/v1/extension/update": {
+      "get": {
+        "operationId": "Operations_extensionUpdateStatus",
+        "description": "Local `gh cao dashboard` only: asks the owning CLI process which gh cao release is newest on the selected channel (default `latest`). Requires the local bearer capability; not registered for hosted OAuth deployments. Release lists come from github.com/githubnext/gh-cao through the CLI's gh credentials and are cached briefly. When releases cannot be listed, for example while offline, it still returns 200 with `checkError` set and no release or update. Returns 404 when the owning process does not expose update control and 502 when the owning process is unavailable or returns an invalid status.",
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ExtensionUpdateChannel"
+            },
+            "explode": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExtensionUpdateStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "An error response. The message is diagnostic, not a stable error code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "An error response. The message is diagnostic, not a stable error code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "An error response. The message is diagnostic, not a stable error code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureBody"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "An error response. The message is diagnostic, not a stable error code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Ingestion and administration"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "Operations_installExtensionUpdate",
+        "description": "Local `gh cao dashboard` only: installs the confirmed gh cao release in place and restarts the dashboard on the same listener and bearer capability. Requires the local bearer capability; not registered for hosted OAuth deployments. The owning process downloads the platform asset and checksums.txt from the release, verifies the SHA-256 checksum and the binary's reported version, then atomically replaces its executable; any failure leaves the installed extension unchanged. Updates never downgrade, are serialized, and may take several minutes. Returns 409 when the confirmed release is current or no longer offered, 503 when this installation cannot be updated in place (development build, Windows, symlinked or source-checkout executable), and 502 for download or verification failures. Acceptance means the new binary is installed; the dashboard is briefly unavailable while it restarts.",
+        "parameters": [],
+        "responses": {
+          "202": {
+            "description": "The request has been accepted for processing, but processing has not yet completed.",
+            "headers": {
+              "cache-control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExtensionUpdateAccepted"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "An error response. The message is diagnostic, not a stable error code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "An error response. The message is diagnostic, not a stable error code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "An error response. The message is diagnostic, not a stable error code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "An error response. The message is diagnostic, not a stable error code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureBody"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "An error response. The message is diagnostic, not a stable error code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "An error response. The message is diagnostic, not a stable error code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Ingestion and administration"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExtensionUpdateRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/github-quota/usage": {
       "get": {
         "operationId": "Operations_quotaUsage",
@@ -4441,6 +4624,122 @@
             "description": "Authoritative source time of the active canonical dataset, when available."
           }
         }
+      },
+      "ExtensionUpdateAccepted": {
+        "type": "object",
+        "required": [
+          "version",
+          "restarting"
+        ],
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "restarting": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "examples": [
+          {
+            "version": "v0.2.14",
+            "restarting": true
+          }
+        ]
+      },
+      "ExtensionUpdateChannel": {
+        "type": "string",
+        "enum": [
+          "latest",
+          "prerelease"
+        ],
+        "description": "Release channel offered for local gh cao updates. `latest` follows full releases; `prerelease` also offers newer prereleases. Drafts and non-semantic tags are never offered."
+      },
+      "ExtensionUpdateRequest": {
+        "type": "object",
+        "required": [
+          "channel",
+          "version"
+        ],
+        "properties": {
+          "channel": {
+            "$ref": "#/components/schemas/ExtensionUpdateChannel"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Exact release the user confirmed; rejected when the channel now offers a different release."
+          }
+        },
+        "examples": [
+          {
+            "channel": "prerelease",
+            "version": "v0.2.14"
+          }
+        ]
+      },
+      "ExtensionUpdateStatus": {
+        "type": "object",
+        "required": [
+          "current",
+          "channel",
+          "updateAvailable",
+          "updatable",
+          "checkedAt"
+        ],
+        "properties": {
+          "current": {
+            "type": "string",
+            "description": "Version of the running gh cao extension."
+          },
+          "channel": {
+            "$ref": "#/components/schemas/ExtensionUpdateChannel"
+          },
+          "latest": {
+            "type": "string",
+            "description": "Newest published release on the channel, when one exists."
+          },
+          "latestUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "prerelease": {
+            "type": "boolean"
+          },
+          "updateAvailable": {
+            "type": "boolean",
+            "description": "True only when `latest` is strictly newer than `current`; development builds never report an update."
+          },
+          "updatable": {
+            "type": "boolean",
+            "description": "Whether the owning process can replace its own executable."
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why in-place update is unavailable, for example a development build, Windows or a symlinked executable."
+          },
+          "checkError": {
+            "type": "string",
+            "description": "Why published releases could not be read, for example while offline; the status then reports no release and no update."
+          },
+          "checkedAt": {
+            "type": "string"
+          }
+        },
+        "examples": [
+          {
+            "current": "v0.2.5",
+            "channel": "prerelease",
+            "latest": "v0.2.14",
+            "latestUrl": "https://github.com/githubnext/gh-cao/releases/tag/v0.2.14",
+            "prerelease": true,
+            "updateAvailable": true,
+            "updatable": true,
+            "checkedAt": "2026-12-01T12:00:00Z"
+          }
+        ]
       },
       "Facet": {
         "type": "object",

@@ -134,6 +134,13 @@ footer { min-height: 44px; display: flex; flex: none; align-items: center; justi
 .report-footer-app-update { display: inline-flex; margin-inline-start: 6px; vertical-align: middle; color: var(--accent); }
 .report-footer-app-update:empty { display: none; }
 .report-footer-app-update > span { display: inline-flex; }
+.report-footer-extension-update:empty { display: none; }
+.report-footer-extension-update-body { display: inline-flex; align-items: center; gap: 6px; }
+.report-footer-extension-update-body > span, .report-footer-extension-install { display: inline-flex; align-items: center; gap: 4px; }
+.report-footer-extension-channel { padding: 0 4px; border: 1px solid var(--border); border-radius: 6px; background: var(--canvas); color: var(--muted); font: inherit; }
+.report-footer-extension-install { padding: 1px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--canvas-subtle); color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+.report-footer-extension-install:hover { background: var(--neutral-muted); }
+.report-footer-extension-update .octicon { width: 12px; height: 12px; }
 .empty, .page-placeholder { margin: 0; padding: 28px 16px; color: var(--muted); text-align: center; }
 .page-load-error { display: flex; align-items: flex-start; gap: 12px; width: min(100% - 32px, 560px); margin: 32px auto; padding: 20px; border: 1px solid var(--border); border-radius: 6px; background: var(--canvas-subtle); color: var(--fg); }
 .page-load-error > .octicon { flex: none; color: var(--attention); }
