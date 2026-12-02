@@ -344,7 +344,7 @@ and sibling repositories such as `github/gh-aw-actions` are not excluded.
 
 The local dashboard watches `.github/workflows/cao.json` for configuration
 changes. Valid exact repository entries refresh through canonical inventory
-ingestion and the existing revision subscription, including after **Add repository**.
+ingestion and the existing revision subscription, including after **Add repositories**.
 The current checkout and explicitly selected repositories remain built in even
 when omitted from the policy. Configured repositories with no collected workflows
 remain visible with unavailable compiler evidence. Invalid changes retain the
@@ -1124,7 +1124,7 @@ wildcard pattern such as `gh cao repos add 'owner/service-*'` or
 `gh cao repos add 'owner/*'`. Patterns resolve current accessible matches to exact
 policy entries, not future matches. Incomplete discovery, no matches, more than
 100 matches, or any failed exact access check leaves policy unchanged.
-Repositories and Updates declare an **Add repository** selector, but a selector
+Repositories and Updates declare an **Add repositories** selector, but a selector
 does not grant command authority. The native dashboard's maintenance service
 does not execute enrollment; run the reviewed command explicitly at the CLI.
 No canvas execution or search server is provided. Enrollment

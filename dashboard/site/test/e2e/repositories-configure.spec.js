@@ -72,11 +72,11 @@ for (const { width, empty = false } of [{ width: 1440 }, { width: 390 }, { width
       await page.goto(`${preview.url}/?access_token=${preview.headers.Authorization.slice('Bearer '.length)}#page-repositories`);
       await page.setExtraHTTPHeaders({});
       await page.context().clearCookies();
-      const add = page.getByRole('button', { name: 'Add repository', exact: true });
+      const add = page.getByRole('button', { name: 'Add repositories', exact: true });
       const addMenu = page.locator('.cli-actions-add-menu');
       const addToggle = addMenu.locator('summary');
       await expect(addToggle).toBeVisible({ timeout: 30_000 });
-      await expect(page.locator('.custom-view').getByRole('button', { name: 'Add repository', exact: true })).toHaveCount(0);
+      await expect(page.locator('.custom-view').getByRole('button', { name: 'Add repositories', exact: true })).toHaveCount(0);
       if (width <= 700) await expect(page.locator('.sidebar-header > .cli-actions-add-menu')).toBeVisible();
       else await expect(page.locator('.report-actions > .cli-actions-add-menu')).toBeVisible();
       expect(await addMenu.evaluate((menu) => {
@@ -97,9 +97,9 @@ for (const { width, empty = false } of [{ width: 1440 }, { width: 390 }, { width
       await addToggle.click();
       await expect(add).toBeVisible({ timeout: 30_000 });
       await add.click();
-      const dialog = page.getByRole('dialog', { name: 'Approve Add repository' });
+      const dialog = page.getByRole('dialog', { name: 'Approve Add repositories' });
       const input = dialog.getByRole('combobox', { name: 'Repository', exact: true });
-      const confirm = dialog.getByRole('button', { name: 'Add repository', exact: true });
+      const confirm = dialog.getByRole('button', { name: 'Add repositories', exact: true });
       await expect(input).toBeFocused();
       await expect(input).toHaveAttribute('spellcheck', 'false');
       await expect(input).toHaveAttribute('autocapitalize', 'none');

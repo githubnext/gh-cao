@@ -401,7 +401,7 @@ test('renders setup guidance instead of factory statistics for a fresh control r
   await expect(overview.locator('.factory-stations')).toBeHidden();
   await expect(overview.locator('.factory-onboarding')).toBeVisible();
   await expect(overview.getByRole('heading', { name: 'Set up CAO' })).toBeVisible();
-  await expect(overview.getByRole('heading', { name: 'Choose repositories to monitor' })).toBeHidden();
+  await expect(overview.getByRole('heading', { name: 'Add repositories to monitor' })).toBeHidden();
   await expect(overview.getByRole('button', { name: /Copy gh cao init/ })).toBeVisible();
   await expect(overview.locator('.factory-onboarding-step-icon')).toHaveCount(0);
 

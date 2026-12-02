@@ -307,6 +307,9 @@ export const shellStyles = `.app-shell { height: 100vh; min-height: 0; display: 
 .cli-action-dialog::backdrop { background: color-mix(in srgb, var(--canvas-inset) 72%, transparent); }
 .cli-action-dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; border-bottom: 1px solid var(--border); background: var(--canvas-subtle); }
 .cli-action-dialog-header h2 { margin: 0; font-size: 1rem; }
+.cli-action-dialog-title { min-width: 0; display: flex; align-items: center; gap: 6px; }
+.cli-action-command-tooltip .tooltip-content { width: min(420px, calc(100vw - 28px)); }
+.cli-action-command-tooltip .cli-action-command { display: block; max-height: 40vh; }
 .command-terminal { position: relative; min-height: 0; flex: 1; display: flex; flex-direction: column; overflow: hidden; }
 .command-terminal-header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--canvas-subtle); }
 .command-terminal-command { min-width: 0; flex: 1 1 320px; margin: 0; }

@@ -450,6 +450,8 @@ describe('CLI actions', () => {
     }], { canExecute: true });
 
     rendered?.querySelector('.cli-action-trigger')?.dispatchEvent(new MouseEvent('click'));
+    expect(rendered?.querySelector('.cli-action-command-tooltip')).toBeNull();
+    expect(rendered?.querySelector('.cli-action-command')?.textContent).toBe('gh cao add octo/packages/demo@abc123');
     rendered?.querySelector('.cli-action-confirm')?.dispatchEvent(new MouseEvent('click'));
 
     await vi.waitFor(() => expect(writeText).toHaveBeenCalledWith(
@@ -686,7 +688,7 @@ describe('CLI actions', () => {
     /** @type {HTMLButtonElement} */ (root.querySelector('.cli-action-confirm')).click();
     await vi.waitFor(() => expect(queue.enqueue).toHaveBeenCalledTimes(1));
     expect(approval.open).toBe(true);
-    expect(approval.querySelector('header button')?.getAttribute('aria-label')).toBe('Close action approval');
+    expect(approval.querySelector('header > button')?.getAttribute('aria-label')).toBe('Close action approval');
     finish({ id: 'command-1', status: 'queued' });
     await vi.waitFor(() => expect(approval.open).toBe(false));
     expect(window.location.hash).toBe('#page-maintenance');
@@ -818,6 +820,10 @@ describe('CLI actions', () => {
     document.body.append(rendered);
     rendered.querySelector('button')?.click();
     expect(rendered.querySelector('.cli-action-command')?.textContent).toBe(`gh cao add ${source}`);
+    const tooltip = rendered.querySelector('.cli-action-dialog-title .cli-action-command-tooltip');
+    expect(tooltip?.querySelector('[role="tooltip"] .cli-action-command')?.textContent).toBe(`gh cao add ${source}`);
+    expect(tooltip?.querySelector('button')?.getAttribute('aria-label')).toBe('Show command');
+    expect(rendered.querySelector('.cli-action-dialog > .cli-action-command')).toBeNull();
     expect(queue.enqueue).not.toHaveBeenCalled();
     rendered.querySelector('.cli-action-confirm')?.dispatchEvent(new MouseEvent('click'));
     await vi.waitFor(() => expect(queue.enqueue).toHaveBeenCalledWith(

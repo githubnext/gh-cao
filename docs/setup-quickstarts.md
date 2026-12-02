@@ -1,33 +1,113 @@
 ---
 title: Set Up CAO
-description: Open a local dashboard with authenticated GitHub CLI and no cloud deployment, or set up shared monitoring.
+description: Open the local dashboard once, then onboard from the UI by setting up local CAO, adding repositories to monitor, and inspecting evidence.
 ---
 
-Start the dashboard in UI-managed local-development mode. Its target list begins
-empty; you add exact repositories before their workflow evidence is collected.
-Policy, monitoring, credentials, installation, publication, and execution are
-separate decisions.
+Onboard from the dashboard. After one launch command, every onboarding step is
+a dashboard button with a confirmation dialog. Nothing runs until you approve
+it, and each approval runs exactly one canonical command, which you can review
+with the dialog's info icon. Onboarding stays local: it does not configure
+credentials, publish workflows, or dispatch runs.
 
-## Golden path
+## Before you start
 
-Each dashboard action runs the canonical command it shows, usually `gh cao`,
-only after you confirm it. Local policy and target selection do not configure
-GitHub Actions credentials or publish workflows.
+- [GitHub CLI](https://cli.github.com) signed in to GitHub.com
+  (`gh auth status`; run `gh auth login` if needed).
+- Docker or Podman running. The dashboard starts and manages its own local
+  PostgreSQL container.
+- A local checkout of your **control repository**: any repository you can
+  write, including a new private one. CAO keeps its policy there.
 
-| Step | Dashboard | Canonical command | Access |
-| --- | --- | --- | --- |
-| 1. Open CAO | Start the dashboard from the control checkout | `gh cao dashboard --ui-managed` | Local server and private cache. Starts with no monitored targets. |
-| 2. Initialize policy | Welcome, **Create local policy** | `gh cao init` | Writes only `.github/workflows/cao.json` in the local checkout. No credentials or remote changes. |
-| 3. Add target scope | **Repositories**, **Add** | `gh cao repos add OWNER/REPO` | Adds the exact repository to local CAO policy and the UI-managed monitoring list after confirmation. A wildcard resolves once to current exact matches. |
-| 4. Monitor | Overview | Local collection | Read-only, limited to approved targets and the local `gh` identity's access. |
-| 5. Add a workflow | Marketplace, **Add** | `gh cao add <source>@<full-sha>` | Installs and registers the pinned workflow locally. Does not publish, enable, or run it. |
-| 6. Publish the starter workflow | Welcome, **Add and publish daily-repo-status** | `gh cao add daily-repo-status --publish` | Separate confirmation; commits and pushes workflow, generated lock, and review-mode policy to the control repository's default branch. Does not write to targets or dispatch a run. |
-| 7. Run a standalone workflow | Welcome, select an approved repository, **Run in review** | `gh cao run daily-repo-status --target OWNER/REPO` | One explicit review-mode dispatch. Reads that target; proposes outputs in the control repository. Repeat per target; no implicit bulk dispatch. |
-| 8. Add a campaign | Marketplace, **Add** | `gh cao add <source>@<full-sha>` | Installs campaign files locally; does not publish, enable, or run it. Campaign dispatch is not yet exposed in this dashboard. |
+## Step 1 - Open the dashboard
 
-Steps 1 to 5 are local and reviewable. Publishing and dispatch are separate,
-explicitly confirmed remote actions. Campaign execution and interactive
-authentication setup remain CLI handoffs, not dashboard actions.
+At the root of the control checkout, install the extension and start the
+dashboard with an empty, UI-managed monitoring list:
+
+```bash
+gh extension install githubnext/gh-cao
+gh cao dashboard --ui-managed
+```
+
+Open the **Dashboard:** URL the command prints. Keep the terminal open while
+you work; press **Ctrl-C** to stop. This is the only terminal step. See
+[Open a local dashboard](#open-a-local-dashboard-no-deployment) for storage,
+refresh, and platform details.
+
+## Step 2 - Set up local CAO
+
+The **Welcome to CAO!** page appears while the checkout has no CAO policy.
+Select **Set up local CAO**.
+
+![Welcome to CAO! page with the Set up CAO card and its Set up local CAO button.](./assets/onboarding/onboarding-welcome-light.png)
+![Welcome to CAO! page with the Set up CAO card and its Set up local CAO button.](./assets/onboarding/onboarding-welcome-dark.png)
+
+The confirmation dialog describes the effect. Hover or focus the info icon
+beside the title to review the command, `gh cao init`. Select
+**Set up local CAO** to approve.
+
+![Set up local CAO confirmation dialog with the info icon, Cancel, and Set up local CAO buttons.](./assets/onboarding/onboarding-setup-light.png)
+![Set up local CAO confirmation dialog with the info icon, Cancel, and Set up local CAO buttons.](./assets/onboarding/onboarding-setup-dark.png)
+
+This writes only `.github/workflows/cao.json` in the local checkout. It does
+not select repositories, configure credentials, commit, or push.
+
+## Step 3 - Add repositories to monitor
+
+The Welcome page now shows **Add repositories to monitor**. CAO monitors the
+existing Agentic Workflows in these repositories without moving or changing
+them. Select **Add repositories**.
+
+![Add repositories to monitor card with the Add repositories button.](./assets/onboarding/onboarding-add-repositories-light.png)
+![Add repositories to monitor card with the Add repositories button.](./assets/onboarding/onboarding-add-repositories-dark.png)
+
+Type an exact `OWNER/REPOSITORY`, or a wildcard such as `OWNER/*`, and select
+the matching repositories. Wildcards resolve once to the repositories you can
+access now; future repositories are not added. Select **Add repositories** to
+approve. The info icon shows the `gh cao repos add` command that will run.
+
+![Add repositories dialog with githubnext/agentics selected.](./assets/onboarding/onboarding-add-repositories-dialog-light.png)
+![Add repositories dialog with githubnext/agentics selected.](./assets/onboarding/onboarding-add-repositories-dialog-dark.png)
+
+Repositories are added to local CAO policy in **review** mode and to the
+dashboard's monitoring list. Add more at any time from the **+** menu in the
+header or from **Repositories**.
+
+## Step 4 - Watch the Overview
+
+Collection starts after you approve. The **Overview** fills in as workflow
+runs, health, and grader evidence arrive, and refreshes about every five
+minutes. The header's data-status tooltip shows ingestion progress, quota
+headroom, and errors.
+
+![Overview with workflow health, runs, and repository metrics.](./assets/onboarding/onboarding-overview-light.png)
+![Overview with workflow health, runs, and repository metrics.](./assets/onboarding/onboarding-overview-dark.png)
+
+Collection uses your own `gh` sign-in, so it reads only what you can read.
+Missing evidence is shown as unavailable, not as zero cost or success. CAO
+monitors Agentic Workflows, not every ordinary Actions job. See
+[Explore the dashboard](dashboard.md).
+
+## Optional - add a workflow
+
+Monitoring is enough to start. To add automation, open **Marketplace** and
+select **Add** on a workflow or campaign. After confirmation, it is installed
+and pinned in the local checkout only; it is not published, enabled, or run.
+
+Publishing, running workflows, and credential setup are not dashboard actions
+yet. Continue with the [Daily Repo Status quickstart](setup/quickstart.md) and
+[Authentication](authentication.md#choose-cross-repository-authentication).
+
+## What each dashboard action does
+
+| Dashboard action | Command (info icon) | Effect |
+| --- | --- | --- |
+| Welcome, **Set up local CAO** | `gh cao init` | Writes only `.github/workflows/cao.json` in the local checkout. No credentials or remote changes. |
+| **Add repositories** | `gh cao repos add OWNER/REPO` | Adds exact repositories to local CAO policy in review mode and to the monitoring list. A wildcard resolves once to current matches. |
+| Overview | Local collection | Read-only, limited to approved repositories and your `gh` sign-in. |
+| Marketplace, **Add** | `gh cao add <source>@<full-sha>` | Installs and registers the pinned workflow or campaign locally. Does not publish, enable, or run it. |
+
+Every action is local and reviewable. Commit and push the policy yourself when
+you are ready to share it.
 
 ### Read and write are separate
 
@@ -53,7 +133,7 @@ authentication setup remain CLI handoffs, not dashboard actions.
 | Boundary | Decided when | Based on | Stored in |
 | --- | --- | --- | --- |
 | Dashboard reach | Each collection | Your local `gh` sign-in. It can never exceed what you can read. | Nothing (it is your session) |
-| Dashboard monitoring list | Each confirmed **Repositories > Add** in `--ui-managed` mode | Exact repositories approved through `gh cao repos add`; wildcards expand once | Private local cache (`monitoring-scope.json`) |
+| Dashboard monitoring list | Each confirmed **Add repositories** in `--ui-managed` mode | Exact repositories approved through `gh cao repos add`; wildcards expand once | Private local cache (`monitoring-scope.json`) |
 | CAO repository scope | `gh cao repos add` | Exact repository identities and current policy bounds | `control-plane.scope` in `cao.json` |
 | Monitoring collection | Each local collection pass | Approved monitoring list intersected with local `gh` access | Local session; no new credential |
 | Authentication profile | After target and workflow requirements are known | Visibility, declared permissions, and the operator's App/token administration rights | Actions variables and secrets |
@@ -70,6 +150,11 @@ credential, access, or evidence, stops the step. CAO does not assume broader
 access to fill the gap.
 
 ## Open a local dashboard (no deployment)
+
+This section is reference for [Step 1](#step-1---open-the-dashboard). With
+`--ui-managed`, the dashboard starts with an empty monitoring list that you fill
+from the UI. To monitor fixed repositories without UI onboarding, pass
+`--repo OWNER/REPOSITORY` instead, as shown below.
 
 Use an installed CAO release, your **locally authenticated GitHub CLI**, and a
 running Docker or Podman engine. The command automatically pulls PostgreSQL,
@@ -193,10 +278,12 @@ See the [command reference](cao-cli.md#on-demand-local-dashboard) for all flags,
 acquisition limits, and separately approved maintenance actions. Starting the
 dashboard does not change policy, workflows, or remote repository state.
 
-## Set up shared monitoring (optional)
+## Set up shared monitoring (optional, CLI)
 
 The remaining walkthrough prepares a control repository for monitoring in
-GitHub Actions. It is **not a prerequisite** for `gh cao dashboard`.
+GitHub Actions. It uses the terminal because publishing and credential setup
+are not dashboard actions yet. It is **not a prerequisite** for the
+UI onboarding above.
 
 **Estimated time: 15 minutes**; approval and deployment vary.
 
