@@ -73,17 +73,21 @@ export function renderExtensionUpdateControl({ reload = () => globalThis.locatio
     const current = status.get();
     if (!current?.latest || phase.get() !== 'idle') return;
     phase.set('updating');
+    debugExtensionUpdate({ event: 'install-started', channel: channel.get() });
     try {
       await installExtensionUpdate(channel.get(), current.latest, scope.signal);
       phase.set('restarting');
       publishNotification({ message: `gh cao ${current.latest} installed. Restarting the dashboard…`, tone: 'success' });
-      if (await waitForDashboardServer(scope.signal)) reload();
+      const restarted = await waitForDashboardServer(scope.signal);
+      debugExtensionUpdate({ event: 'restart-wait', status: restarted ? 'ready' : scope.signal.aborted ? 'aborted' : 'timed-out' });
+      if (restarted) reload();
       else if (!scope.signal.aborted) {
         phase.set('idle');
         publishNotification({ message: 'The dashboard did not restart. Run gh cao dashboard again.', tone: 'error' });
       }
     } catch (error) {
       phase.set('idle');
+      debugExtensionUpdate({ event: 'install-failed', aborted: scope.signal.aborted, errorName: diagnosticErrorName(error) });
       if (scope.signal.aborted) return;
       publishNotification({ message: error instanceof Error ? error.message : 'gh cao update failed.', tone: 'error' });
       void check();
