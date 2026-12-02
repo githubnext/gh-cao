@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { gunzipSync } from "node:zlib";
+import { Linter } from "eslint";
 
 import {
   AZURE_ASSET_ALLOWLIST,
@@ -53,6 +54,93 @@ const second = buildCaoAzureAssets(root, path.join(workspace, "second"), revisio
 const entries = readTar(readFileSync(first.archive));
 const files = entries.map((entry) => entry.path);
 
+function localJavaScriptImports(archiveEntries) {
+  const sources = archiveEntries.filter((entry) => /\.[cm]?js$/.test(entry.path));
+  const imports = [];
+  const linter = new Linter({ configType: "eslintrc" });
+  linter.defineRule("archive-imports", {
+    create(context) {
+      function record(node, kind) {
+        const specifier = node?.type === "Literal" ? node.value
+          : node?.type === "TemplateLiteral" && node.expressions.length === 0 ? node.quasis[0].value.cooked : null;
+        if (typeof specifier === "string" && (specifier.startsWith("./") || specifier.startsWith("../"))) {
+          imports.push({ importer: context.filename, specifier, kind });
+        }
+      }
+      return {
+        ImportDeclaration: (node) => record(node.source, "import"),
+        ExportNamedDeclaration: (node) => record(node.source, "import"),
+        ExportAllDeclaration: (node) => record(node.source, "import"),
+        ImportExpression: (node) => record(node.source, "import"),
+        CallExpression: (node) => {
+          if (node.callee.type === "Identifier" && node.callee.name === "require") record(node.arguments[0], "require-call");
+        },
+      };
+    },
+  });
+  for (const { path: file, content } of sources) {
+    const errors = linter.verify(content.toString("utf8"), {
+      parserOptions: { ecmaVersion: "latest", sourceType: "module" },
+      rules: { "archive-imports": "error" },
+    }, { filename: file });
+    assert.deepEqual(errors, [], `Could not parse ${file}`);
+  }
+  return imports.toSorted((a, b) => `${a.importer}:${a.specifier}`.localeCompare(`${b.importer}:${b.specifier}`));
+}
+
+function missingJavaScriptImports(imports, archiveEntries, manifest) {
+  const archived = new Set(archiveEntries.map((entry) => entry.path));
+  return imports.flatMap(({ importer, specifier, kind }) => {
+    const target = path.posix.normalize(path.posix.join(path.posix.dirname(importer), specifier));
+    const candidates = kind === "require-call"
+      ? [target, `${target}.js`, `${target}.json`, `${target}.node`, `${target}/index.js`, `${target}/index.json`, `${target}/index.node`]
+      : [target];
+    if (candidates.some((file) => archived.has(file) && Object.hasOwn(manifest.files, file))) return [];
+    return [`${importer}: ${specifier} (${target}) is missing from the archive or manifest`];
+  });
+}
+
+test("Azure asset JavaScript imports are present in the archive and manifest", () => {
+  const manifest = JSON.parse(entries.find((entry) => entry.path === AZURE_ASSET_MANIFEST).content.toString("utf8"));
+  const imports = localJavaScriptImports(entries);
+  assert.ok(imports.some(({ specifier }) => specifier.endsWith("/report/inventory-sources.mjs")));
+  assert.deepEqual(missingJavaScriptImports(imports, entries, manifest), []);
+
+  const missing = "dashboard/report/inventory-sources.mjs";
+  assert.ok(existsSync(path.join(root, missing)));
+  assert.ok(missingJavaScriptImports(imports, entries.filter((entry) => entry.path !== missing), manifest)
+    .some((message) => message.includes(missing)));
+  const { [missing]: removed, ...remaining } = manifest.files;
+  assert.ok(removed);
+  assert.ok(missingJavaScriptImports(imports, entries, { files: remaining })
+    .some((message) => message.includes(missing)));
+});
+
+test("Azure JavaScript import parser handles literal imports and requires", () => {
+  const fixture = [{
+    path: "example/main.mjs",
+    content: Buffer.from(`
+      import "./static.mjs";
+      export { value } from "../shared/export.mjs";
+      import("./dynamic.mjs");
+      require("./common");
+      if (false) require("./unreachable.cjs");
+      require("external-package");
+      // import "./comment.mjs";
+      const text = 'require("./string.mjs")';
+    `),
+  }];
+  const imports = localJavaScriptImports(fixture);
+  assert.deepEqual(imports.map(({ specifier }) => specifier).toSorted(), [
+    "../shared/export.mjs", "./common", "./dynamic.mjs", "./static.mjs", "./unreachable.cjs",
+  ]);
+  const dependencies = ["example/static.mjs", "shared/export.mjs", "example/dynamic.mjs", "example/unreachable.cjs", "example/common.js"];
+  const archive = [...fixture, ...dependencies.map((file) => ({ path: file }))];
+  const manifest = { files: Object.fromEntries(dependencies.map((file) => [file, "digest"])) };
+  assert.deepEqual(missingJavaScriptImports(imports, archive, manifest), []);
+  assert.match(missingJavaScriptImports(imports, archive.slice(0, -1), manifest).join("\n"), /example\/common/);
+});
+
 test("Azure asset bundle is byte-for-byte reproducible", () => {
   assert.equal(path.basename(first.archive), `cao-azure-${revision}.tgz`);
   assert.equal(first.digest, second.digest);
@@ -74,9 +162,12 @@ test("Azure asset bundle contains exactly the allowlisted Docker build inputs", 
     ".github/workflows/shared/policy.mjs",
     ".github/workflows/shared/actions-log.mjs",
     ".github/workflows/shared/value-acquisition.mjs",
+    "dashboard/lib/version.mjs",
     "dashboard/report/bundle-dashboards.mjs",
     "dashboard/report/compose-dashboard-documents.mjs",
     "dashboard/report/configure-site.mjs",
+    "dashboard/report/inventory-sources.mjs",
+    "dashboard/report/package-manifest.mjs",
     "dashboard/site/apple-touch-icon.png",
     "dashboard/site/dashboard-fragments/",
     "dashboard/site/dashboard.json",
@@ -157,6 +248,40 @@ test("Azure asset manifest records the source revision and every file digest", (
     const blob = spawnSync("git", ["-C", root, "show", `${revision}:${entry.path}`], { maxBuffer: 64 * 1024 * 1024 }).stdout;
     assert.ok(blob.equals(entry.content), `${entry.path} must match the source revision`);
   }
+});
+
+test("Azure asset dashboard builds from the extracted bundle and detects missing imports", () => {
+  const bundle = path.join(workspace, "extracted");
+  mkdirSync(bundle);
+  const extracted = spawnSync("tar", ["-xzf", first.archive, "-C", bundle], { encoding: "utf8" });
+  assert.equal(extracted.status, 0, extracted.stderr);
+
+  const manifest = JSON.parse(readFileSync(path.join(bundle, AZURE_ASSET_MANIFEST), "utf8"));
+  for (const file of ["dashboard/report/inventory-sources.mjs", "dashboard/report/package-manifest.mjs", "dashboard/lib/version.mjs"]) {
+    assert.ok(existsSync(path.join(bundle, file)), `${file} missing from archive`);
+    assert.ok(Object.hasOwn(manifest.files, file), `${file} missing from manifest`);
+  }
+
+  const install = spawnSync(process.platform === "win32" ? "npm.cmd" : "npm", [
+    "ci", "--omit=dev", "--ignore-scripts", "--userconfig", path.join(root, ".npmrc"),
+  ], { cwd: path.join(bundle, "dashboard/site"), encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
+  assert.equal(install.status, 0, install.stderr);
+  const policy = path.join(workspace, "control-settings.json");
+  writeFileSync(policy, "{}\n");
+  const env = { ...process.env };
+  delete env.CAO_DASHBOARD_PROFILE;
+  const build = () => spawnSync(process.execPath, [
+    "dashboard/site/scripts/build.mjs", "dashboard/site/dist", policy, revision,
+  ], { cwd: bundle, encoding: "utf8", env, maxBuffer: 16 * 1024 * 1024 });
+  const complete = build();
+  assert.equal(complete.status, 0, complete.stderr);
+
+  const missing = "dashboard/report/inventory-sources.mjs";
+  assert.ok(existsSync(path.join(root, missing)), "regression must leave the source checkout intact");
+  rmSync(path.join(bundle, missing));
+  const incomplete = build();
+  assert.notEqual(incomplete.status, 0, "missing bundled import must fail the dashboard build");
+  assert.match(incomplete.stderr, /Could not resolve .*report\/inventory-sources\.mjs/);
 });
 
 test("Azure asset selection preserves runtime model aliases while excluding test fixtures", () => {
