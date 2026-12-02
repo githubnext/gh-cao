@@ -1,37 +1,7 @@
 {
  "source_sha": "570d21b3179a9556375f6ee9bcca6bfd9b5d50ce",
- "next_category": "artifact transfer and Pages packaging",
+ "next_category": "scheduling, concurrency, and avoidable rebuilds",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-01T22:38:11Z",
-   "worker_run_id": "46760961595",
-   "correlation_id": "46760143501-5248",
-   "category": "artifact transfer and Pages packaging",
-   "evidence_run_ids": [
-    "46750875205",
-    "46722430627",
-    "46719644633",
-    "46583838322",
-    "46535513602",
-    "46535469746",
-    "46417342589",
-    "46359803508",
-    "46311517795",
-    "46229060065",
-    "46112002022",
-    "46096092127",
-    "46087985290",
-    "46084274322",
-    "46083736881",
-    "46079202906",
-    "46063977690",
-    "46039371250",
-    "46035260702",
-    "46032342667"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 46750875205 (push, 3b5cad9, 2026-12-01T21:37:18Z) .. 46032342667 (push, 6a6cfda, 2026-11-27T16:17:27Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled. Live docs.yml list at 2026-12-01T22:38:11Z: same 20 IDs, none queued or in progress (only stale 37642403569); main 3b5cad9 = source_sha (compare identical). Removable (handoff+configure+upload+deploy setup) median 9 s, p90 10, max 10 = 11.8 pct of exec median 76.5 s; 15 pct gate 11.5 s and 60 s gate unmet even at full removal (ceiling 10 s). Live Jobs spot-check 46750875205: build 88 s, handoff 5 s, deploy 10 s, exec 103 s matched stored row. Deploy Pages (GitHub-managed) excluded. next_category -> scheduling, concurrency, and avoidable rebuilds."
-  },
   {
    "evaluated_at": "2026-12-01T22:54:37Z",
    "worker_run_id": "46763741524",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 46854877519 (push, 570d21b, 2026-12-02T09:49:26Z) .. 46087985290 (push, 2073f1a, 2026-11-28T00:27:34Z); 15 push, 5 schedule, 20 success, 0 failed, 0 cancelled; live completed list at 2026-12-02T09:55Z: none queued or in progress. Live Jobs read (n=20, nearest-rank): Build synthetic enterprise demo median 1 s, p90 2, max 3 = 1.4 pct of exec median 74 s (exec = build+handoff+deploy; push 1, schedule 2); 15 pct gate 11.10 s and 60 s gate unmet even at full removal. Newest run 46854877519 (570d21b, docs/CLI/test files only, no dashboard/ or scripts/simulate-dashboard-pages.mjs change) has an 83 s checkout outlier; kept in sample and disclosed, does not affect this category. Reuse still blocked by Date.now default at scripts/simulate-dashboard-pages.mjs:67 (freshness contract). Open self-care:docs-build-time-investigator issues: none. No suggestion; next_category advanced to artifact transfer and Pages packaging."
+  },
+  {
+   "evaluated_at": "2026-12-02T10:21:00Z",
+   "worker_run_id": "46859757716",
+   "correlation_id": "46858966420-5279",
+   "category": "artifact transfer and Pages packaging",
+   "evidence_run_ids": [
+    "46854877519",
+    "46849646961",
+    "46840465938",
+    "46824588841",
+    "46821493848",
+    "46817846701",
+    "46772169212",
+    "46750875205",
+    "46722430627",
+    "46719644633",
+    "46583838322",
+    "46535513602",
+    "46535469746",
+    "46417342589",
+    "46359803508",
+    "46311517795",
+    "46229060065",
+    "46112002022",
+    "46096092127",
+    "46087985290"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 46854877519 (push, 570d21b, 2026-12-02T09:49:26Z) .. 46087985290 (push, 2073f1a, 2026-11-28T00:27:34Z); 15 push, 5 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list: same 20 IDs, none in progress; 37642403569 stale queued (outside window); main 570d21b = source_sha. Two new Jobs API reads (46854877519, 46849646961) added to transfer model. Removable median 9, p90 10, max 11 = 12.1 pct of exec median 74.5 s; 15 pct gate 11.17 s and 60 s gate unmet even at full removal. Outlier disclosed: 46854877519 exec 151 s (build 129 s, checkout 83 s), retained. Open self-care:docs-build-time-investigator issues: none. No suggestion; next_category advanced to scheduling, concurrency, and avoidable rebuilds."
   }
  ],
  "docs_cache_model": {
@@ -1370,11 +1370,11 @@
   ]
  },
  "transfer_model": {
-  "verified_at": "2026-12-02T08:46:57Z",
-  "worker_run_id": "46843628289",
-  "correlation_id": "46842921239-5274",
-  "window": "46840465938 (push, 0f7cc86, 2026-12-02T08:21:03Z) .. 46083736881 (push, d7200f9, 2026-11-27T23:39:53Z); 15 push, 5 schedule, 20 success, 0 failed, 0 cancelled",
-  "method": "Jobs API step timestamps; handoff = deploy started_at minus build completed_at; removable = handoff + Configure Pages + Upload Pages artifact + deploy Set up job; Deploy Pages excluded (GitHub-managed); exec = build job duration + handoff + deploy job duration. Live Jobs reads this run: 46087985290, 46084274322, 46083736881, 46079202906 (last three backfilled; exec matched run_timings).",
+  "verified_at": "2026-12-02T10:21:00Z",
+  "worker_run_id": "46859757716",
+  "correlation_id": "46858966420-5279",
+  "window": "46854877519 (push, 570d21b, 2026-12-02T09:49:26Z) .. 46087985290 (push, 2073f1a, 2026-11-28T00:27:34Z); 15 push, 5 schedule, 20 success, 0 failed, 0 cancelled",
+  "method": "Jobs API step timestamps; handoff = deploy started_at minus build completed_at; removable = handoff + Configure Pages + Upload Pages artifact + deploy Set up job; Deploy Pages excluded (GitHub-managed); exec = run_timings exec column",
   "columns": [
    "run",
    "event",
@@ -1388,6 +1388,66 @@
    "exec_s"
   ],
   "rows": [
+   [
+    "46854877519",
+    "push",
+    6,
+    1,
+    3,
+    1,
+    15,
+    17,
+    11,
+    152
+   ],
+   [
+    "46849646961",
+    "push",
+    5,
+    1,
+    2,
+    1,
+    8,
+    11,
+    9,
+    70
+   ],
+   [
+    "46840465938",
+    "push",
+    7,
+    1,
+    2,
+    1,
+    7,
+    9,
+    11,
+    71
+   ],
+   [
+    "46824588841",
+    "push",
+    5,
+    1,
+    1,
+    1,
+    5,
+    8,
+    8,
+    74
+   ],
+   [
+    "46821493848",
+    "push",
+    5,
+    0,
+    2,
+    1,
+    6,
+    10,
+    8,
+    63
+   ],
    [
     "46817846701",
     "schedule",
@@ -1567,79 +1627,21 @@
     10,
     8,
     99
-   ],
-   [
-    "46084274322",
-    "push",
-    5,
-    1,
-    1,
-    1,
-    6,
-    10,
-    8,
-    61
-   ],
-   [
-    "46083736881",
-    "push",
-    5,
-    0,
-    3,
-    1,
-    6,
-    8,
-    9,
-    74
-   ],
-   [
-    "46840465938",
-    "push",
-    7,
-    1,
-    2,
-    1,
-    7,
-    9,
-    11,
-    71
-   ],
-   [
-    "46824588841",
-    "push",
-    5,
-    1,
-    1,
-    1,
-    5,
-    8,
-    8,
-    74
-   ],
-   [
-    "46821493848",
-    "push",
-    5,
-    0,
-    2,
-    1,
-    6,
-    10,
-    8,
-    63
    ]
   ],
   "summary": {
-   "removable_median_s": 8.5,
+   "removable_median_s": 9.0,
    "removable_p90_s": 10,
    "removable_max_s": 11,
-   "exec_median_s": 74,
-   "exec_p90_s": 99,
-   "removable_pct_of_exec_median": 11.5,
-   "gate_15pct_s": 11.1,
+   "exec_median_s": 74.5,
+   "exec_p90_s": 100,
+   "exec_max_s": 151,
+   "removable_pct_of_exec_median": 12.1,
+   "gate_15pct_s": 11.17,
    "gate_60s_absolute": "not met",
-   "decision": "not actionable (evaluated 2026-12-02T08:46:57Z worker 46843628289): removable median 8.5 s, p90 10, max 11; ceiling below the 15 pct gate and the 60 s gate; merge-deploy-into-build not proposed (github-pages environment and id-token boundary)"
-  }
+   "decision": "not actionable (evaluated 2026-12-02T10:21Z worker 46859757716): removable median 9 s, p90 10, max 11 = 12.1 pct of exec median 74.5 s; 15 pct gate 11.17 s and 60 s gate unmet even at full removal; merge-deploy-into-build not proposed (github-pages environment and id-token boundary)"
+  },
+  "outlier_disclosure": "46854877519 (exec 151 s) is a retained window sample: build 129 s with Checkout 83 s (window checkout median 25 s); checkout is outside this category and the median is unaffected"
  },
  "commit_paths": {
   "verified_at": "2026-11-16T02:26:27Z",
@@ -1724,11 +1726,11 @@
   "status": "build job logs for 45562958524 (job 139030808661) return HTTP 403 DIFC (difc_forbidden) again; sub-step split remains unmeasured; not retried or bypassed"
  },
  "artifact_transfer_last_checked": {
-  "evaluated_at": "2026-12-02T08:46:57Z",
-  "worker_run_id": "46843628289",
-  "correlation_id": "46842921239-5274",
-  "source_sha": "0f7cc86306beb7fb37ce640382b600a64facc597",
-  "result": "not actionable (unchanged): removable median 8.5 s (p90 10, max 11) = 11.5 pct of exec median 74 s; 15 pct gate 11.10 s and 60 s gate unmet even at full removal; window rolled to 46840465938 (same source 0f7cc86)"
+  "evaluated_at": "2026-12-02T10:21:00Z",
+  "worker_run_id": "46859757716",
+  "correlation_id": "46858966420-5279",
+  "source_sha": "570d21b3179a9556375f6ee9bcca6bfd9b5d50ce",
+  "result": "not actionable (unchanged): removable median 9 s (p90 10, max 11) = 12.1 pct of exec median 74.5 s; 15 pct gate 11.17 s and 60 s gate unmet even at full removal; window rolled to 46854877519 (same source 570d21b)"
  },
  "astro_same_commit_schedule_reuse": {
   "verified_at": "2026-11-26T02:22:57Z",
@@ -1878,9 +1880,9 @@
   "finding": "main exact key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 07:16:28Z; no save since creation, so every window run restored it; lock files last changed 7c8faf4 (2026-11-13)"
  },
  "window_current": {
-  "set_at": "2026-12-02T09:55:55Z",
+  "set_at": "2026-12-02T10:21:00Z",
   "window": "46854877519 (push, 570d21b, 2026-12-02T09:49:26Z) .. 46087985290 (push, 2073f1a, 2026-11-28T00:27:34Z); 15 push, 5 schedule, 20 success, 0 failed, 0 cancelled",
-  "re_verified": "2026-12-02T09:55:55Z (worker 46855472826): live docs.yml completed list, 20 IDs; none queued or in progress"
+  "re_verified": "2026-12-02T10:21:00Z (worker 46859757716): live docs.yml completed list, same 20 IDs; 1 queued stale run 37642403569 (outside window); no docs.yml run in progress"
  },
  "scheduling_live_check": {
   "observed_at": "2026-11-29T17:18:00Z",
