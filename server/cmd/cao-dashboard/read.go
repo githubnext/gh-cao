@@ -13,6 +13,7 @@ import (
 
 	"github.com/githubnext/gh-cao/server/internal/dashboardstore"
 	debuglogger "github.com/githubnext/gh-cao/server/internal/logger"
+	"github.com/githubnext/gh-cao/server/internal/model"
 	"github.com/githubnext/gh-cao/server/internal/postgresx"
 	"github.com/githubnext/gh-cao/server/internal/query"
 )
@@ -129,15 +130,35 @@ func readCanonical(ctx context.Context, reader dashboardstore.Reader, request da
 	}
 	value := sources[definition.Name]
 	readLog.Printf("canonical read executed: kind=%s rows=%d", request.Kind, len(value.Rows))
+	result, err := canonicalReadResult(request, value)
+	if err != nil {
+		return result, err
+	}
+	if request.Kind == "statistical-runs" {
+		result.Watermark = dashboardquery.CanonicalStatisticalWatermark(result.Rows)
+	} else if state, err := reader.State(ctx); err != nil {
+		return result, err
+	} else {
+		result.Watermark = state.EvaluatedAt.UTC().Format("2006-01-02T15:04:05.999999Z07:00")
+	}
+	return result, nil
+}
+
+// canonicalReadResult converts one executed source into the native read
+// result, requiring exclusion evidence for daily run-count reads and enforcing
+// the request's row and byte budgets.
+func canonicalReadResult(request dashboardquery.CanonicalReadRequest, value model.Source) (dashboardquery.CanonicalReadResult, error) {
 	result := dashboardquery.CanonicalReadResult{Rows: make([]map[string]any, len(value.Rows)), Metadata: map[string]any(value.Metadata),
 		Available: value.Metadata["availability"] != "unavailable"}
 	if result.Available && (request.Kind == "daily-run-counts" || request.Kind == "daily-run-count-records") {
 		excluded, err := json.Marshal(value.Metadata["undated-run-count"])
 		if value.Metadata["undated-run-count"] == nil || err != nil || json.Unmarshal(excluded, &result.Undated) != nil {
+			readLog.Printf("canonical read rejected: kind=%s reason=missing_exclusion_evidence", request.Kind)
 			return result, errors.New("daily run-count exclusion evidence is unavailable")
 		}
 	}
 	if request.MaxRows > 0 && len(value.Rows) > request.MaxRows {
+		readLog.Printf("canonical read rejected: kind=%s reason=row_budget rows=%d max_rows=%d", request.Kind, len(value.Rows), request.MaxRows)
 		return result, dashboardquery.ErrSnapshotInputBudget
 	}
 	var bytes int64
@@ -149,15 +170,9 @@ func readCanonical(ctx context.Context, reader dashboardstore.Reader, request da
 		}
 		bytes += int64(len(content))
 		if request.MaxBytes > 0 && bytes > request.MaxBytes {
+			readLog.Printf("canonical read rejected: kind=%s reason=byte_budget max_bytes=%d", request.Kind, request.MaxBytes)
 			return dashboardquery.CanonicalReadResult{}, dashboardquery.ErrSnapshotInputBudget
 		}
-	}
-	if request.Kind == "statistical-runs" {
-		result.Watermark = dashboardquery.CanonicalStatisticalWatermark(result.Rows)
-	} else if state, err := reader.State(ctx); err != nil {
-		return result, err
-	} else {
-		result.Watermark = state.EvaluatedAt.UTC().Format("2006-01-02T15:04:05.999999Z07:00")
 	}
 	return result, nil
 }
