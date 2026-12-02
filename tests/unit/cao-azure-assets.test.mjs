@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -174,7 +174,10 @@ test("Azure asset dashboard builds from the extracted bundle and detects missing
     assert.ok(Object.hasOwn(manifest.files, file), `${file} missing from manifest`);
   }
 
-  symlinkSync(path.join(root, "dashboard/site/node_modules"), path.join(bundle, "dashboard/site/node_modules"), "dir");
+  const install = spawnSync(process.platform === "win32" ? "npm.cmd" : "npm", [
+    "ci", "--omit=dev", "--ignore-scripts", "--userconfig", path.join(root, ".npmrc"),
+  ], { cwd: path.join(bundle, "dashboard/site"), encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
+  assert.equal(install.status, 0, install.stderr);
   const policy = path.join(workspace, "control-settings.json");
   writeFileSync(policy, "{}\n");
   const env = { ...process.env };
