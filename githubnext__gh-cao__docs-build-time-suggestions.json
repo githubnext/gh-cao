@@ -1,37 +1,7 @@
 {
  "source_sha": "86a40106d9b23696acab1c041dc931f0ae2c6e84",
- "next_category": "Astro documentation generation",
+ "next_category": "reusable dashboard generation",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-01T16:57:00Z",
-   "worker_run_id": "46696506033",
-   "correlation_id": "46695348606-5231",
-   "category": "Astro documentation generation",
-   "evidence_run_ids": [
-    "46583838322",
-    "46535513602",
-    "46535469746",
-    "46417342589",
-    "46359803508",
-    "46311517795",
-    "46229060065",
-    "46112002022",
-    "46096092127",
-    "46087985290",
-    "46084274322",
-    "46083736881",
-    "46079202906",
-    "46063977690",
-    "46039371250",
-    "46035260702",
-    "46032342667",
-    "45945806016",
-    "45897897785",
-    "45897824716"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged; new Astro build-cache candidate rejected). Window 46583838322 (schedule, 770af9d, 2026-12-01T05:33:37Z) .. 45897824716 (push, a794462, 2026-11-26T21:23:37Z); 15 push, 5 schedule, 20 success, 0 failed, 0 cancelled; live run list re-verified at 2026-12-01T16:57:00Z (same 20 IDs). Build documentation step: median 14 s, nearest-rank p90 15, min 9, max 15 = 18.5 pct of exec median 75.5 s; push median 12 (n=15), schedule median 15 (n=5). Live Jobs spot-check 46583838322: Build documentation 05:34:20-05:34:35Z (15 s). 15 pct gate 11.32 s needs 76 pct (schedule) to 94 pct (push) of the step removed; 60 s gate unmet. Candidate: restore an Astro persistent build cache (.astro directory) - no hit evidence (job logs HTTP 403 DIFC; sub-step cost unmeasurable), and restore/save overhead plus partial incremental savings cannot reach the gate; not proposed. Previously rejected: cross-commit output reuse (PUBLIC_PAGES_BUILD_COMMIT provenance), same-commit schedule reuse (not actionable), validator split (weakens deploy safety). Next category: reusable dashboard generation."
-  },
   {
    "evaluated_at": "2026-12-01T17:22:46Z",
    "worker_run_id": "46701761905",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window 46772169212 (push, 10596da, 2026-12-01T23:41:34Z) .. 46035260702 (push, 53b944e, 2026-11-27T16:38:06Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled. Live docs.yml list and Jobs API re-read at 03:26Z: same 20 IDs, none queued or in progress; source_sha 86a4010 = HEAD. Install median 8 p90 11 (push median 8 n=16; schedule median 10 n=4) = 10.7 pct of exec median 74.5 s; 15 pct gate 11.2 s unmet even at full install removal. setup+install+post median 13 (17.4 pct) needs an unevidenced whole-phase replacement. Exact-key cache node-cache-Linux-x64-npm-7808ecf8 live (created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 02:59:33Z, no save since); post-setup-node 0-1 s consistent with hit. Locks last changed 7c8faf4 (2026-11-13). Checkout median 25 p90 48 (33 pct) not re-proposed: NOT_PLANNED #20815 with no material median change; no open issue. No suggestion; next_category advanced to Astro documentation generation."
+  },
+  {
+   "evaluated_at": "2026-12-02T03:45:37Z",
+   "worker_run_id": "46804406620",
+   "correlation_id": "46803683418-5261",
+   "category": "Astro documentation generation",
+   "evidence_run_ids": [
+    "46772169212",
+    "46750875205",
+    "46722430627",
+    "46719644633",
+    "46583838322",
+    "46535513602",
+    "46535469746",
+    "46417342589",
+    "46359803508",
+    "46311517795",
+    "46229060065",
+    "46112002022",
+    "46096092127",
+    "46087985290",
+    "46084274322",
+    "46083736881",
+    "46079202906",
+    "46063977690",
+    "46039371250",
+    "46035260702"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 46772169212 (push, 10596da, 2026-12-01T23:41:34Z) .. 46035260702 (push, 53b944e, 2026-11-27T16:38:06Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled. Live docs.yml list at evaluation: same 20 IDs; main 86a4010 = source_sha. Build documentation step: median 11.5 s (interp), nearest-rank p90 15, min 9, max 16 = 15.4 pct of exec median 74.5 s; 15 pct gate 11.2 s needs about all of the step removed; 60 s gate unmet. Live job spot-check 46772169212: Build documentation 23:42:14-23:42:25Z (11 s). Job log read for build job 143088225530 returned HTTP 403 DIFC (single attempt, not retried); sub-step split and cache-hit effect unmeasurable. gh cache main exact key 7808ecf8 unchanged (created 2026-11-13T20:57:12Z, 263412733 B); no .astro cache in docs.yml. Full removal blocked (deploy consumes dist/; validators gate deploy). Rejected candidates unchanged: Astro .astro persistent cache (no hit evidence, overhead cannot reach gate); cross-commit output reuse (PUBLIC_PAGES_BUILD_COMMIT); same-commit schedule reuse (net below gate). No open self-care:docs-build-time-investigator issues. Next category: reusable dashboard generation."
   }
  ],
  "docs_cache_model": {
@@ -1880,9 +1880,9 @@
   "finding": "main exact key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 07:16:28Z; no save since creation, so every window run restored it; lock files last changed 7c8faf4 (2026-11-13)"
  },
  "window_current": {
-  "set_at": "2026-12-02T03:26:12Z",
+  "set_at": "2026-12-02T03:45:37Z",
   "window": "46772169212 (push, 10596da, 2026-12-01T23:41:34Z) .. 46035260702 (push, 53b944e, 2026-11-27T16:38:06Z); 16 push, 4 schedule, 20 success, 0 failed, 0 cancelled",
-  "re_verified": "2026-12-02T03:26:12Z (worker 46801961736): live docs.yml completed list returns the same 20 IDs"
+  "re_verified": "2026-12-02T03:45:37Z (worker 46804406620): live docs.yml completed list returns the same 20 IDs"
  },
  "scheduling_live_check": {
   "observed_at": "2026-11-29T17:18:00Z",
@@ -1961,27 +1961,26 @@
   "spot_check": "46583838322 Build documentation 05:34:20-05:34:35Z"
  },
  "astro_category_last_checked": {
-  "evaluated_at": "2026-12-02T02:04:00Z",
-  "worker_run_id": "46791501940",
-  "correlation_id": "46790900953-5256",
+  "evaluated_at": "2026-12-02T03:45:37Z",
+  "worker_run_id": "46804406620",
+  "correlation_id": "46803683418-5261",
   "source_sha": "86a40106d9b23696acab1c041dc931f0ae2c6e84",
   "verdict": "not actionable (unchanged)",
   "build_docs_s": {
-   "median_nr": 11,
    "median_interp": 11.5,
-   "p90": 15,
+   "p90_nr": 15,
    "min": 9,
    "max": 16,
    "n": 20,
-   "push_median": 11,
    "push_n": 16,
-   "schedule_median": 14.5,
-   "schedule_n": 4
+   "push_median": 11,
+   "schedule_n": 4,
+   "schedule_median": 14.5
   },
-  "exec_median_s": 74,
-  "gate_15pct_s": 11.1,
-  "gate_share_of_build_docs_needed_pct": 100,
-  "blocker": "full removal blocked (deploy consumes dist/; validators gate deploy; PUBLIC_PAGES_BUILD_COMMIT); job logs HTTP 403 DIFC again (job 143088225530), cache-hit and sub-step split unmeasurable",
-  "cache": "main exact key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 2026-12-02T02:01:44Z; both lock files last changed 7c8faf4 (2026-11-13); astro 7.4.2 unchanged"
+  "exec_median_s": 74.5,
+  "gate_15pct_s": 11.2,
+  "gate_share_of_build_docs_needed_pct": 97,
+  "blocker": "full removal blocked (deploy consumes dist/; validators gate deploy); job log 403 DIFC again (job 143088225530, single attempt); cache-hit and sub-step split unmeasurable",
+  "cache": "main exact key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 2026-12-02T03:40:34Z; no .astro cache"
  }
 }
