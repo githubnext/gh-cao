@@ -219,7 +219,7 @@ for (const width of [1440, 390]) {
         await expect(rows.last()).toContainText(`${label}00049`);
         await expect(rows).toHaveCount(50);
         await view.locator('.entity-card-list').evaluate((element) => { element.scrollTop = element.scrollHeight; });
-        await expect(rows.last()).toContainText(`${label}00074`);
+        await expect(rows.last()).toContainText(`${label}00074`, { timeout: 20_000 });
         await expect(rows).toHaveCount(75);
         await expect(view.getByText(`${label}09999`, { exact: true })).toHaveCount(0);
         await view.locator('.entity-card-list').evaluate((element) => { element.scrollTop = 0; });

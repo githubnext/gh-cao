@@ -80,6 +80,99 @@ describe('lazy entity-card pagination', () => {
     expect(next.list.textContent).toContain('Package 60 updated');
   });
 
+  it('preserves scroll position through overlapping refresh restorations', async () => {
+    vi.stubGlobal('IntersectionObserver', undefined);
+    const previous = fixture();
+    enableCardListPagination(previous.section, { rows, renderItems });
+    /** @type {HTMLButtonElement} */ (previous.section.querySelector('button')).click();
+    await vi.waitFor(() => expect(previous.list.querySelectorAll('.entity-card-list-card')).toHaveLength(50));
+    previous.list.scrollTop = 500;
+
+    /** @type {(page: { rows: Record<string, unknown>[] }) => void} */
+    let finish = () => {};
+    const middle = fixture();
+    enableCardListPagination(middle.section, {
+      rows: rows.slice(0, 25), renderItems,
+      continuation: { token: 'first', totalRows: 60, load: () => new Promise(resolve => { finish = resolve; }) }
+    });
+    restoreCardListPagination(previous.section, middle.section);
+    expect(middle.list.querySelectorAll('.entity-card-list-card')).toHaveLength(25);
+    middle.section.remove();
+
+    const next = fixture();
+    enableCardListPagination(next.section, { rows, renderItems });
+    restoreCardListPagination(middle.section, next.section);
+    await vi.waitFor(() => expect(next.list.querySelectorAll('.entity-card-list-card')).toHaveLength(50));
+    await vi.waitFor(() => expect(next.list.scrollTop).toBe(500));
+    finish({ rows: rows.slice(25, 50) });
+  });
+
+  it('restores a page requested just before the view refreshes', async () => {
+    vi.stubGlobal('IntersectionObserver', undefined);
+    /** @type {(page: { rows: Record<string, unknown>[] }) => void} */
+    let finish = () => {};
+    const previous = fixture();
+    enableCardListPagination(previous.section, {
+      rows: rows.slice(0, 25), renderItems,
+      continuation: { token: 'first', totalRows: 60, load: () => new Promise(resolve => { finish = resolve; }) }
+    });
+    /** @type {HTMLButtonElement} */ (previous.section.querySelector('button')).click();
+    expect(previous.section.dataset.cardListRestoreCount).toBe('50');
+
+    const next = fixture();
+    enableCardListPagination(next.section, { rows, renderItems });
+    restoreCardListPagination(previous.section, next.section);
+    previous.section.remove();
+    await vi.waitFor(() => expect(next.list.querySelectorAll('.entity-card-list-card')).toHaveLength(50));
+    finish({ rows: rows.slice(25, 50) });
+  });
+
+  it('does not overwrite scrolling performed while a refresh is restoring', async () => {
+    vi.stubGlobal('IntersectionObserver', undefined);
+    const previous = fixture();
+    enableCardListPagination(previous.section, { rows, renderItems });
+    /** @type {HTMLButtonElement} */ (previous.section.querySelector('button')).click();
+    await vi.waitFor(() => expect(previous.list.querySelectorAll('.entity-card-list-card')).toHaveLength(50));
+    previous.list.scrollTop = 500;
+    /** @type {(page: { rows: Record<string, unknown>[] }) => void} */
+    let finish = () => {};
+    const next = fixture();
+    enableCardListPagination(next.section, {
+      rows: rows.slice(0, 25), renderItems,
+      continuation: { token: 'first', totalRows: 60, load: () => new Promise(resolve => { finish = resolve; }) }
+    });
+    restoreCardListPagination(previous.section, next.section);
+    previous.section.remove();
+    next.list.scrollTop = 100;
+    next.list.dispatchEvent(new Event('scroll'));
+    finish({ rows: rows.slice(25, 50) });
+    await vi.waitFor(() => expect(next.list.querySelectorAll('.entity-card-list-card')).toHaveLength(50));
+    expect(next.list.scrollTop).toBe(100);
+  });
+
+  it('keeps the boundary visible when scrolling to the bottom during restoration', async () => {
+    vi.stubGlobal('IntersectionObserver', undefined);
+    const previous = fixture();
+    enableCardListPagination(previous.section, { rows, renderItems });
+    /** @type {HTMLButtonElement} */ (previous.section.querySelector('button')).click();
+    await vi.waitFor(() => expect(previous.list.querySelectorAll('.entity-card-list-card')).toHaveLength(50));
+    /** @type {(page: { rows: Record<string, unknown>[] }) => void} */
+    let finish = () => {};
+    const next = fixture();
+    Object.defineProperties(next.list, { clientHeight: { value: 100 }, scrollHeight: { value: 1000 } });
+    enableCardListPagination(next.section, {
+      rows: rows.slice(0, 25), renderItems,
+      continuation: { token: 'first', totalRows: 60, load: () => new Promise(resolve => { finish = resolve; }) }
+    });
+    restoreCardListPagination(previous.section, next.section);
+    previous.section.remove();
+    next.list.scrollTop = 900;
+    next.list.dispatchEvent(new Event('scroll'));
+    finish({ rows: rows.slice(25, 50) });
+    await vi.waitFor(() => expect(next.list.querySelectorAll('.entity-card-list-card')).toHaveLength(50));
+    await vi.waitFor(() => expect(next.list.scrollTop).toBe(1000));
+  });
+
   it('disconnects its observer and ignores a pending page after detachment', async () => {
     const disconnect = vi.fn();
     /** @type {IntersectionObserverCallback | undefined} */

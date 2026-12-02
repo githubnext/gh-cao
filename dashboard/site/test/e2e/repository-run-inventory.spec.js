@@ -52,7 +52,9 @@ test('repository run chart loads without imported events and stays subscribed ac
       pages: documentModel.dashboard.pages, queries: documentModel.dashboard.queries,
       views: documentModel.dashboard.views, githubUrlBase: 'https://github.com'
     };
-    await loadCanonicalDashboardSources(`${location.origin}/repository-sources.json`, [], context);
+    const sources = await loadCanonicalDashboardSources(
+      `${location.origin}/repository-sources.json`, ['repository-navigation-availability'], context
+    );
     /** @type {import('../../src/presenter.js').PageSourceLoader} */
     const loader = (pageId, options) => new Promise((resolve, reject) => {
       let initial = true;
@@ -70,7 +72,7 @@ test('repository run chart loads without imported events and stays subscribed ac
     });
     location.hash = '#page-repositories';
     document.querySelector('#root')?.replaceChildren(renderDashboard({
-      document: documentModel, sources: {}, loadPageSources: loader
+      document: documentModel, sources, loadPageSources: loader
     }));
   }, model);
 

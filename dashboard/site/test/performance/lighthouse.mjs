@@ -112,17 +112,16 @@ const routeUrl = (origin, state, route, eager = false) => (
 async function ready(page, route, state) {
   const active = page.locator(`[data-page-id="${route}"]`);
   await active.waitFor({ state: 'visible', timeout: 180_000 });
-  await page.waitForFunction((selector) => {
+  const readiness = await page.waitForFunction(({ selector, state }) => {
     const active = document.querySelector(selector);
-    return active && (active.querySelector('[data-view-id]')
-      || active.getAttribute('data-page-prerequisite-unavailable') === 'true');
-  }, `[data-page-id="${route}"]`, { timeout: 180_000 });
-  // Empty-data scenarios preserve unavailable prerequisites rather than
-  // claiming population; full-data scenarios include campaign evidence.
-  if (await active.getAttribute('data-page-prerequisite-unavailable') === 'true') {
-    await active.locator('[data-view-state="unavailable"]').waitFor({ state: 'visible' });
-    return 'unavailable';
-  }
+    if (!active) return false;
+    if (active.getAttribute('data-page-prerequisite-unavailable') === 'true') {
+      const placeholder = active.querySelector('[data-view-state="unavailable"]');
+      return state === 'empty' && placeholder?.getClientRects().length ? 'unavailable' : false;
+    }
+    return active.querySelector('[data-view-id]') ? 'ready' : false;
+  }, { selector: `[data-page-id="${route}"]`, state }, { timeout: 180_000 });
+  if (await readiness.jsonValue() === 'unavailable') return 'unavailable';
   await active.locator('[data-view-id]').first().waitFor({ state: 'attached' });
   await scrollRenderedViewsIntoView(active);
   await page.waitForFunction((selector) => {
