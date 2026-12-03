@@ -35,6 +35,7 @@ type BootstrapRepository struct {
 	Internal              bool
 	ServerURL             string
 	Secrets               []string
+	OrganizationSecrets   []string
 	Variables             map[string]string
 	OrganizationVariables map[string]string
 }
@@ -157,9 +158,13 @@ func (a *BootstrapAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			write(http.StatusOK, repo.rest())
 			return
 		}
-		if len(parts) == 5 && parts[3] == "actions" && parts[4] == "secrets" && r.Method == http.MethodGet {
-			secrets := make([]map[string]string, 0, len(repo.Secrets))
-			for _, name := range repo.Secrets {
+		if len(parts) == 5 && parts[3] == "actions" && (parts[4] == "secrets" || parts[4] == "organization-secrets") && r.Method == http.MethodGet {
+			names := repo.Secrets
+			if parts[4] == "organization-secrets" {
+				names = repo.OrganizationSecrets
+			}
+			secrets := make([]map[string]string, 0, len(names))
+			for _, name := range names {
 				secrets = append(secrets, map[string]string{"name": name})
 			}
 			write(http.StatusOK, map[string]any{"total_count": len(secrets), "secrets": secrets})

@@ -151,7 +151,7 @@ export function systemContext() {
   const precompute = read("/tmp/gh-aw/agent/control-precompute.json");
   const requested = read(process.env.GITHUB_EVENT_PATH).inputs.target_repos;
   const { admitted, ...scope } = systemReadScope(precompute, requested, process.env.CAO_AUTH_MODE || "app",
-    JSON.parse(process.env.CAO_READ_PAT_REPOSITORIES || "{}"));
+    JSON.parse(process.env.CAO_READ_PAT_SLOTS || "{}"));
   save("system.json", {
     phase: existsSync(planPath()) ? "verify" : "assess",
     plan: existsSync(planPath()) ? approvedPlan(admitted) : null,

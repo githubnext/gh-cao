@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -68,15 +69,14 @@ func testSetupTopology(t *testing.T, ctx context.Context, root, catalog, binary 
 						if !private && visibility != "public" {
 							failure = "public control repository cannot be configured for non-public"
 						} else {
+							prompts := []string{}
 							if visibility != "public" {
 								steps = append(steps, [2]string{"Authentication (", "token"})
-								setupExistingPATs(f, targets)
+								prompts = setupExistingPATs(f, targets)
 							}
 							steps = append(steps, [2]string{"Apply this setup?", "y"})
-							if visibility != "public" {
-								for _, secret := range f.api.Repositories["platform/control"].Secrets {
-									steps = append(steps, [2]string{"Repository secret " + secret + " already exists.", "y"})
-								}
+							for _, prompt := range prompts {
+								steps = append(steps, [2]string{prompt, "y"})
 							}
 						}
 						// Capture fixture credentials only as names, before setup.
@@ -146,7 +146,9 @@ func setupSaveFixturePolicy(t *testing.T, f *setupFixture) {
 	setupWrite(t, f.policyPath(), body)
 }
 
-func setupExistingPATs(f *setupFixture, targets []string) {
+// setupExistingPATs stores existing PAT slot secrets, one slot per owner with
+// the control owner in slot 1, returning the keep prompts in setup order.
+func setupExistingPATs(f *setupFixture, targets []string) []string {
 	owners := []string{"platform"}
 	for _, target := range targets {
 		owner, _, _ := strings.Cut(target, "/")
@@ -155,10 +157,14 @@ func setupExistingPATs(f *setupFixture, targets []string) {
 		}
 	}
 	control := f.api.Repositories["platform/control"]
-	for _, owner := range owners {
-		control.Secrets = append(control.Secrets, "GH_AW_GITHUB_READ_PAT_"+strings.ToUpper(owner))
+	prompts := []string{}
+	for slot := range owners {
+		secret := "CAO_READ_PAT_" + strconv.Itoa(slot+1)
+		control.Secrets = append(control.Secrets, secret)
+		prompts = append(prompts, "Repository secret "+secret+" already exists.")
 	}
-	control.Secrets = append(control.Secrets, "GH_AW_GITHUB_WRITE_PAT_PLATFORM")
+	control.Secrets = append(control.Secrets, "CAO_WRITE_PAT_1")
+	return append(prompts, "Repository secret CAO_WRITE_PAT_1 already exists.")
 }
 
 func setupWalkTerminal(t *testing.T, ctx context.Context, f *setupFixture, catalog string, steps [][2]string, failure string) string {
@@ -221,13 +227,13 @@ func setupAssertTopology(t *testing.T, f *setupFixture, targets []string, pat bo
 	read := map[string]string{}
 	for _, repository := range repositories {
 		owner, _, _ := strings.Cut(repository, "/")
-		read[repository] = "GH_AW_GITHUB_READ_PAT_" + strings.ToUpper(owner)
+		read[repository] = strconv.Itoa(slices.Index(owners, owner) + 1)
 	}
 	for role, want := range map[string]map[string]string{
-		"READ": read, "WRITE": {"platform/control": "GH_AW_GITHUB_WRITE_PAT_PLATFORM"},
+		"READ": read, "WRITE": {"platform/control": "1"},
 	} {
 		var got map[string]string
-		if err := json.Unmarshal([]byte(remote.Variables["GH_AW_GITHUB_"+role+"_PAT_REPOSITORIES"]), &got); err != nil {
+		if err := json.Unmarshal([]byte(remote.Variables["GH_AW_GITHUB_"+role+"_PAT_SLOTS"]), &got); err != nil {
 			t.Fatal(err)
 		}
 		setupAssertJSON(t, got, want)
@@ -310,12 +316,13 @@ func testSetupQuickstartPublication(t *testing.T, ctx context.Context, root, cat
 		t.Run("recorded quickstart publication/"+host, func(t *testing.T) {
 			f := newSetupFixture(t, ctx, root, catalog, binary, runtimeFiles, host)
 			enterprise := host != "github.com"
+			prompts := []string{}
 			if enterprise {
 				f.api.Repositories["platform/control"].Private = true
 				f.api.Repositories["platform/alpha"].Private = true
 				f.api.Repositories["platform/zeta"].Private = true
 				f.api.Repositories["platform/zeta"].Internal = true
-				setupExistingPATs(f, []string{"platform/alpha", "platform/zeta"})
+				prompts = setupExistingPATs(f, []string{"platform/alpha", "platform/zeta"})
 			}
 			setupSaveFixturePolicy(t, f)
 			git, err := exec.LookPath("git")
@@ -348,10 +355,8 @@ func testSetupQuickstartPublication(t *testing.T, ctx context.Context, root, cat
 				steps = append(steps, [2]string{"Authentication (", "token"})
 			}
 			steps = append(steps, [2]string{"Apply this setup?", "y"})
-			if enterprise {
-				for _, secret := range f.api.Repositories["platform/control"].Secrets {
-					steps = append(steps, [2]string{"Repository secret " + secret + " already exists.", "y"})
-				}
+			for _, prompt := range prompts {
+				steps = append(steps, [2]string{prompt, "y"})
 			}
 			steps = append(steps, [2]string{"Commit and push these CAO monitoring changes?", "y"})
 			output := setupWalkTerminal(t, ctx, f, catalog, steps, "")

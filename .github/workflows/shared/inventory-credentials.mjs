@@ -85,22 +85,34 @@ export function readProfile(env) {
   return mode;
 }
 
-function patMap(env) {
+export const PAT_SLOT_COUNT = 4;
+const PAT_SETUP_HINT = "Run 'gh cao setup auth token' to write the GH_AW_GITHUB_{READ,WRITE}_PAT_SLOTS variables and CAO_{READ,WRITE}_PAT_<n> secrets.";
+
+function patMap(env, kind = "READ") {
   try {
-    const mapping = JSON.parse(env.CAO_READ_PAT_REPOSITORIES || "{}");
+    const mapping = JSON.parse(env[`CAO_${kind}_PAT_SLOTS`] || "{}");
     if (!mapping || typeof mapping !== "object" || Array.isArray(mapping)) throw new Error();
     return mapping;
   } catch {
-    throw new InventoryError("pat-enrollment-invalid", "GH_AW_GITHUB_READ_PAT_REPOSITORIES must be a repository-to-secret-name object.");
+    throw new InventoryError("pat-enrollment-invalid", `GH_AW_GITHUB_${kind}_PAT_SLOTS must be a repository-to-slot object.`);
   }
 }
 
-function patSecret(mapping, repository) {
-  const entries = Object.entries(mapping).filter(([name]) => name.toLowerCase() === repository.toLowerCase());
-  if (entries.length !== 1 || !/^[A-Z_][A-Z0-9_]*$/.test(String(entries[0][1]))) {
-    throw new InventoryError("pat-mapping-missing", "The selected PAT profile needs one unambiguous read-secret mapping for every required repository.");
+function patSecret(mapping, repository, kind = "READ") {
+  const entries = Object.entries(mapping).filter(([name]) => name.toLowerCase() === String(repository).toLowerCase());
+  const slot = entries.length === 1 ? String(entries[0][1]) : "";
+  if (!/^[1-9][0-9]*$/.test(slot) || Number(slot) > PAT_SLOT_COUNT) {
+    throw new InventoryError("pat-mapping-missing",
+      `The selected PAT profile needs one exact GH_AW_GITHUB_${kind}_PAT_SLOTS entry (1-${PAT_SLOT_COUNT}) for ${repository}. ${PAT_SETUP_HINT} No other owner's or ambient credential is used.`);
   }
-  return entries[0][1];
+  return slot;
+}
+
+export function requirePatWriteSlot(env, controlRepository) {
+  const destination = env.CAO_WRITE_PAT_REPOSITORY || "";
+  if (!destination) return "";
+  if (env.CAO_ROLE === "orchestrator" && destination.toLowerCase() === String(controlRepository).toLowerCase()) return "";
+  return patSecret(patMap(env, "WRITE"), destination, "WRITE");
 }
 
 function appJwt(id, key) {
@@ -255,7 +267,7 @@ export async function withInventoryCredentials({
         const conflictingRepository = repositories.find(repository => patSecret(mapping, repository) !== selected);
         if (conflictingRepository) {
           throw new InventoryError("pat-fleet-unsupported",
-            `PAT inventory spans multiple PAT secrets: the read-secret mappings for ${selectedRepository} (selected credential) and ${conflictingRepository} differ in GH_AW_GITHUB_READ_PAT_REPOSITORIES. `
+            `PAT inventory spans multiple PAT secrets: the PAT slots for ${selectedRepository} (selected credential) and ${conflictingRepository} differ in GH_AW_GITHUB_READ_PAT_SLOTS. `
             + "Precompute receives only the selected inventory PAT and cannot read the entire enrolled fleet with it. "
             + "Configure the App profile (GH_AW_GITHUB_AUTH_MODE=app) with access to every enrolled repository, or dispatch with an explicit in-scope target_repo. "
             + `Run 'gh cao setup --repo ${controlRepository}' to configure approved Apps, then 'gh workflow run cao-validate.yml --repo ${controlRepository} -f verify-credentials=true' and inspect the credential-verification job before retrying. `
@@ -272,6 +284,7 @@ export async function withInventoryCredentials({
     let controlToken = env.CAO_CONTROL_READ_TOKEN;
     if (profile === "pat") {
       patSecret(patMap(env), controlRepository);
+      requirePatWriteSlot(env, controlRepository);
       controlToken = env.CAO_CONTROL_READ_PAT;
     } else if (profile !== "app") {
       controlToken = profile === "legacy-token" ? env.CAO_LEGACY_READ_TOKEN : env.CAO_WORKFLOW_TOKEN;

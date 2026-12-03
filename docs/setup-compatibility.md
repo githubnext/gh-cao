@@ -66,10 +66,12 @@ default branch, empty index, and permission to push workflow files under current
 rulesets. A blocked publication leaves configuration local; it never bypasses
 protection.
 
-[Fine-grained PAT setup](setup-fine-grained-pat.md) stores only secret **names**
-in repository maps. One owner-scoped read credential covers that owner's exact
-repositories; write credentials cover only approved output repositories, normally
-the control. Keeping an existing secret verifies its presence, **not** its value,
+[Fine-grained PAT setup](setup-fine-grained-pat.md) stores control-owner tokens
+and up to three other owners' tokens in fixed `CAO_{READ,WRITE}_PAT_<n>`
+repository secrets; repository maps hold only slot **numbers**. One owner-scoped
+read credential covers that owner's exact repositories; write credentials cover
+only approved output repositories, normally the control. Keeping an existing
+secret verifies its presence, **not** its value,
 approval, expiry, API access, or effective permissions. Verify those independently
 before collection or execution. Classic PATs are not a supported automation
 profile. Target authentication and model-provider authentication are separate.
@@ -126,7 +128,7 @@ repositories, credentials, campaigns, or workflow dispatches are created.
 | Installer compatibility | Stable/prerelease minimums with missing, current, outdated and newer gh-aw; exact fresh-install version forwarding, byte-preserved existing extensions, noninteractive upgrade refusal, unchanged policy/index/HEAD, and rejection outside a checkout before distribution |
 | Recorded low-friction path | Public control, organization wildcard saved as exact names, no App/PAT prompt or Pages configuration, separately approved Git publication and monitoring-pending result |
 | Visibility and owner combinations | Public/private controls on GitHub.com; private/internal controls on GHE.com; same, cross, and mixed owners; public/private/internal/mixed targets as allowed by the host; public controls reject non-public evidence |
-| PAT path | Interactive retention of simulated existing secret names, exact owner read maps, control-only write map, and PAT-mode selection; no token issuance, decryption, or live approval |
+| PAT path | Interactive retention of simulated existing slot secrets, exact owner read maps, control-only write map, and PAT-mode selection; no token issuance, decryption, or live approval |
 | App path | Native CLI previews on both hosts, separate read/write permissions and installation targets, reuse plans, rejection of new cross-owner organization Apps and invalid App-ID combinations; browser consent and real key/installation verification are not exercised by this suite |
 | Capability boundaries | No Pages calls, denied secret lookup, denied authentication-mode override, protected consumer/index state; not a simulation of every GitHub role or custom-role policy |
 | Enterprise host | Real CLI/API and HTTPS Git routing to the simulated GHE.com host, private/internal scope and publication; not a public-repository scenario or cross-host federation |

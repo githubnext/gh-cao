@@ -37,11 +37,11 @@ on:
 
 checkout:
   - repository: ${{ inputs.central_repo || github.repository }}
-    github-token: ${{ vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets[fromJSON(vars.GH_AW_GITHUB_READ_PAT_REPOSITORIES || '{}')[inputs.central_repo || github.repository]] || vars.GH_AW_GITHUB_AUTH_MODE != 'pat' && secrets.GH_AW_GITHUB_READ_PAT || vars.GH_AW_GITHUB_AUTH_MODE != 'pat' && secrets.GH_AW_GITHUB_TOKEN || secrets.GITHUB_TOKEN }}
+    github-token: ${{ vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && (fromJSON(vars.GH_AW_GITHUB_READ_PAT_SLOTS || '{}')[inputs.central_repo || github.repository] == '1' && secrets.CAO_READ_PAT_1 || fromJSON(vars.GH_AW_GITHUB_READ_PAT_SLOTS || '{}')[inputs.central_repo || github.repository] == '2' && secrets.CAO_READ_PAT_2 || fromJSON(vars.GH_AW_GITHUB_READ_PAT_SLOTS || '{}')[inputs.central_repo || github.repository] == '3' && secrets.CAO_READ_PAT_3 || fromJSON(vars.GH_AW_GITHUB_READ_PAT_SLOTS || '{}')[inputs.central_repo || github.repository] == '4' && secrets.CAO_READ_PAT_4) || vars.GH_AW_GITHUB_AUTH_MODE != 'pat' && secrets.GH_AW_GITHUB_READ_PAT || vars.GH_AW_GITHUB_AUTH_MODE != 'pat' && secrets.GH_AW_GITHUB_TOKEN || secrets.GITHUB_TOKEN }}
     fetch-depth: 1
     current: true
   - repository: ${{ inputs.target_repo }}
-    github-token: ${{ vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets[fromJSON(vars.GH_AW_GITHUB_READ_PAT_REPOSITORIES || '{}')[inputs.target_repo]] || vars.GH_AW_GITHUB_AUTH_MODE != 'pat' && secrets.GH_AW_GITHUB_READ_PAT || vars.GH_AW_GITHUB_AUTH_MODE != 'pat' && secrets.GH_AW_GITHUB_TOKEN || secrets.GITHUB_TOKEN }}
+    github-token: ${{ vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && (fromJSON(vars.GH_AW_GITHUB_READ_PAT_SLOTS || '{}')[inputs.target_repo] == '1' && secrets.CAO_READ_PAT_1 || fromJSON(vars.GH_AW_GITHUB_READ_PAT_SLOTS || '{}')[inputs.target_repo] == '2' && secrets.CAO_READ_PAT_2 || fromJSON(vars.GH_AW_GITHUB_READ_PAT_SLOTS || '{}')[inputs.target_repo] == '3' && secrets.CAO_READ_PAT_3 || fromJSON(vars.GH_AW_GITHUB_READ_PAT_SLOTS || '{}')[inputs.target_repo] == '4' && secrets.CAO_READ_PAT_4) || vars.GH_AW_GITHUB_AUTH_MODE != 'pat' && secrets.GH_AW_GITHUB_READ_PAT || vars.GH_AW_GITHUB_AUTH_MODE != 'pat' && secrets.GH_AW_GITHUB_TOKEN || secrets.GITHUB_TOKEN }}
     path: target
     fetch-depth: 0
 

@@ -99,6 +99,31 @@ coverage after installation; browser approval does not change CAO policy.
 		boolFlag("replace-existing", "Replace existing token secrets"),
 	), authenticate)
 	token.MarkFlagsMutuallyExclusive("keep-existing", "replace-existing")
+	token.Long = `Configure owner-scoped fine-grained PAT pairs when Apps are unavailable.
+
+Groups the control repository and exact policy allowlist by resource owner and
+guides one read token per owner. The write token covers only the control
+repository by default; --write-repository replaces that default.
+
+Workflows reference only fixed, static repository secrets, never a dynamic
+secrets lookup or a deployment environment:
+  CAO_READ_PAT_1..4, CAO_WRITE_PAT_1..4
+Each owner receives one slot (the control owner uses slot 1), so PAT mode
+supports at most four owners; use a GitHub App for broader fleets.
+GH_AW_GITHUB_READ_PAT_SLOTS and GH_AW_GITHUB_WRITE_PAT_SLOTS map each exact
+repository to its owner's slot. Workflows fail closed before the agent runs
+when a repository has no slot.
+
+Setup inspects existing secrets before changing anything and refuses
+organization secrets with slot names that this repository would inherit. It
+accepts each token only at an interactive gh secret set prompt and selects PAT
+mode after every secret and map is stored.
+
+Upgrades are staged: setup leaves the earlier GH_AW_GITHUB_*_PAT_REPOSITORIES
+variables and their token secrets untouched, so earlier workflow revisions keep
+working and rollback only reverts workflows. Delete the listed earlier secrets
+after the updated workflows pass validation. --dry-run is offline when --repo is
+supplied.`
 	hosted := operatorCommand("hosted-cli", "Create the dedicated hosted-executor GitHub App", cobra.NoArgs, []operatorFlag{
 		textFlag("repo", "Control repository OWNER/REPO"),
 		{name: "target-repository", description: "Additional exact OWNER/REPO under the control owner (repeatable)", repeat: true},

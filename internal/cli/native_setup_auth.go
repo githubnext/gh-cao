@@ -137,8 +137,12 @@ func nativeSetupAuth(cmd *cobra.Command, gh ghExecutor) error {
 		if len(repositories["read"]) == 1 {
 			noun = "repository"
 		}
-		_, err := fmt.Fprintf(cmd.OutOrStdout(), "✓ Fine-grained PAT authentication configured for %s.\n  Read scope: %d %s across %s\n  Write scope: %s\n  Authentication mode: pat\n\nExisting GitHub App credentials, if present, are inactive while PAT mode is selected.\nNext: review and publish policy changes, then run gh workflow run cao-validate.yml and a bounded review workflow before removing App credentials.\n",
+		_, err := fmt.Fprintf(cmd.OutOrStdout(), "✓ Fine-grained PAT authentication configured for %s.\n  Read scope: %d %s across %s\n  Write scope: %s\n  Authentication mode: pat\n",
 			options.repo, len(repositories["read"]), noun, strings.Join(nativeSetupUnique(owners, false), ", "), strings.Join(writeRepositories, ", "))
+		if err != nil {
+			return err
+		}
+		_, err = fmt.Fprintf(cmd.OutOrStdout(), "\nExisting GitHub App credentials, if present, are inactive while PAT mode is selected.\nNext: review and publish policy changes, then run gh workflow run cao-validate.yml and a bounded review workflow before removing App credentials.\n")
 		return err
 	}
 	return printJSON(cmd, result)
@@ -347,21 +351,32 @@ func nativeSetupTokens(cmd *cobra.Command, gh ghExecutor, options nativeSetupAut
 	}
 	type setup struct {
 		nativeSetupCredential
-		owner, secret, address string
-		repositories           []string
+		owner, secret, slot, address string
+		repositories                 []string
 	}
 	setups := []setup{}
 	secrets := []map[string]any{}
 	maps := map[string]map[string]string{"read": {}, "write": {}}
 	controlName := strings.Split(options.repo, "/")[1]
 	controlName = regexp.MustCompile(`(?i)-token$`).ReplaceAllString(controlName, "")
+	// Each owner receives one fixed slot so workflows reference only static
+	// secret names; the control owner always uses slot 1.
+	slots := map[string]int{strings.ToLower(strings.Split(options.repo, "/")[0]): 1}
 	for _, profile := range nativeSetupCredentials(true) {
 		repos := read
 		if profile.Role == "write" {
 			repos = options.write
 		}
 		for _, group := range nativeSetupGroups(repos, options.repo, false) {
-			secret := "GH_AW_GITHUB_" + strings.ToUpper(profile.Role) + "_PAT_" + strings.ReplaceAll(strings.ToUpper(group.Owner), "-", "_")
+			owner := strings.ToLower(group.Owner)
+			if _, exists := slots[owner]; !exists {
+				if len(slots) >= nativeSetupPATSlots {
+					return nil, fmt.Errorf("fine-grained PAT mode supports at most %d repository owners; use GitHub App authentication for broader fleets", nativeSetupPATSlots)
+				}
+				slots[owner] = len(slots) + 1
+			}
+			slot := strconv.Itoa(slots[owner])
+			secret := nativeSetupPATSlotSecret(profile.Role, slots[owner])
 			name := strings.ToUpper("CAO-" + group.Owner + "-" + controlName + "-PAT-" + profile.Role)
 			if len(name) > 40 {
 				name = name[:40]
@@ -373,10 +388,10 @@ func nativeSetupTokens(cmd *cobra.Command, gh ghExecutor, options nativeSetupAut
 			for permission, level := range profile.Permissions {
 				params.Set(permission, level)
 			}
-			setups = append(setups, setup{nativeSetupCredential: profile, owner: group.Owner, secret: secret, address: server + "/settings/personal-access-tokens/new?" + params.Encode(), repositories: group.Repositories})
-			secrets = append(secrets, map[string]any{"owner": group.Owner, "role": profile.Role, "secret": secret})
+			setups = append(setups, setup{nativeSetupCredential: profile, owner: group.Owner, secret: secret, slot: slot, address: server + "/settings/personal-access-tokens/new?" + params.Encode(), repositories: group.Repositories})
+			secrets = append(secrets, map[string]any{"owner": group.Owner, "role": profile.Role, "secret": secret, "slot": slot})
 			for _, repo := range group.Repositories {
-				maps[profile.Role][repo] = secret
+				maps[profile.Role][repo] = slot
 			}
 		}
 	}
@@ -387,33 +402,109 @@ func nativeSetupTokens(cmd *cobra.Command, gh ghExecutor, options nativeSetupAut
 	if _, err := nativeSetupGH(cmd, gh, "auth", "status"); err != nil {
 		return nil, err
 	}
+	// Inspect before mutating so a denied capability leaves repository state unchanged.
+	var entries []struct{ Name string }
+	if err := nativeSetupJSON(cmd, gh, &entries, "secret", "list", "--repo", options.repo, "--json", "name"); err != nil {
+		return nil, err
+	}
+	if entries == nil {
+		return nil, errors.New("existing token lookup returned invalid secret data")
+	}
+	// An organization secret with a slot name would be inherited by any slot
+	// whose repository secret is missing, so setup fails closed instead.
+	inherited, err := nativeSetupGH(cmd, gh, "api", "repos/"+options.repo+"/actions/organization-secrets", "--paginate", "--jq", ".secrets[].name")
+	if err != nil && !strings.Contains(err.Error(), "404") {
+		return nil, fmt.Errorf("inherited organization secret lookup failed: %w", err)
+	}
+	for _, name := range strings.Fields(inherited) {
+		if nativeSetupPATSlotSecretName.MatchString(name) {
+			return nil, fmt.Errorf("organization secret %s is visible to %s; CAO PAT slots must be repository secrets only. Remove its access to this repository, then rerun setup", name, options.repo)
+		}
+	}
 	existing := map[string]bool{}
-	if !options.replace {
-		var entries []struct{ Name string }
-		if err := nativeSetupJSON(cmd, gh, &entries, "secret", "list", "--repo", options.repo, "--json", "name"); err != nil {
-			return nil, err
+	legacy := []string{}
+	for _, entry := range entries {
+		existing[entry.Name] = true
+		if nativeSetupLegacyTokenSecret.MatchString(entry.Name) && !nativeSetupPATSlotSecretName.MatchString(entry.Name) {
+			legacy = append(legacy, entry.Name)
 		}
-		if entries == nil {
-			return nil, errors.New("existing token lookup returned invalid secret data")
+	}
+	sort.Strings(legacy)
+	if len(legacy) > 0 {
+		result["legacySecrets"] = legacy
+	}
+	// attested records, per role, the owner whose token each kept slot secret
+	// holds according to the previous slot map.
+	attested := map[string]map[string]string{"read": {}, "write": {}}
+	if options.replace {
+		existing = map[string]bool{}
+	} else {
+		// Kept slot secrets hold the token of the owner they were created for, so
+		// a changed owner-to-slot assignment must re-enter tokens, never reuse them.
+		// Check both directions: an owner moving slots, and a slot freed by a
+		// removed owner being taken over by a different owner.
+		owners := map[string]string{}
+		for owner, slot := range slots {
+			owners[strconv.Itoa(slot)] = owner
 		}
-		for _, entry := range entries {
-			existing[entry.Name] = true
+		for _, role := range []string{"read", "write"} {
+			name := "GH_AW_GITHUB_" + strings.ToUpper(role) + "_PAT_SLOTS"
+			raw, err := nativeSetupGH(cmd, gh, "api", "repos/"+options.repo+"/actions/variables/"+name, "--jq", ".value")
+			if err != nil && !strings.Contains(err.Error(), "404") {
+				return nil, fmt.Errorf("existing %s lookup failed: %w", name, err)
+			}
+			raw = strings.TrimSpace(raw)
+			if err != nil || raw == "" {
+				continue
+			}
+			previous := map[string]string{}
+			if json.Unmarshal([]byte(raw), &previous) != nil {
+				return nil, fmt.Errorf("existing %s is not a repository-to-slot object; rerun with --replace-existing", name)
+			}
+			repos := make([]string, 0, len(previous))
+			for repo := range previous {
+				repos = append(repos, repo)
+			}
+			sort.Strings(repos)
+			for _, repo := range repos {
+				slot := previous[repo]
+				owner := strings.ToLower(strings.Split(repo, "/")[0])
+				if want, ok := slots[owner]; ok && strconv.Itoa(want) != slot {
+					return nil, fmt.Errorf("%s now uses PAT slot %d instead of %s; rerun with --replace-existing so each slot secret holds its owner's token", owner, want, slot)
+				}
+				if next, ok := owners[slot]; ok && next != owner {
+					return nil, fmt.Errorf("PAT slot %s previously held a token for %s and is now assigned to %s; rerun with --replace-existing so each slot secret holds its owner's token", slot, owner, next)
+				}
+				if prior, ok := attested[role][slot]; ok && prior != owner {
+					return nil, fmt.Errorf("existing %s assigns PAT slot %s to both %s and %s; rerun with --replace-existing", name, slot, prior, owner)
+				}
+				attested[role][slot] = owner
+			}
+		}
+	}
+	// A slot secret not attested for this owner by the previous map may hold a
+	// removed owner's token, so it is never reused. Check before any mutation.
+	for _, setup := range setups {
+		if existing[setup.secret] && attested[setup.Role][setup.slot] != strings.ToLower(setup.owner) {
+			return nil, fmt.Errorf("repository secret %s exists but the previous %s map does not assign slot %s to %s; rerun with --replace-existing so the slot holds this owner's token", setup.secret, setup.Role, setup.slot, setup.owner)
 		}
 	}
 	for _, setup := range setups {
 		keep := options.keep
-		if existing[setup.secret] && !keep {
+		scope := "repository secret " + setup.secret
+		found := existing[setup.secret]
+		if found && !keep {
 			prompt := nativeSetupGetPrompt(cmd)
 			if prompt == nil {
-				return nil, fmt.Errorf("%s already exists; rerun with --keep-existing or --replace-existing in a non-interactive environment", setup.secret)
+				return nil, fmt.Errorf("%s already exists; rerun with --keep-existing or --replace-existing in a non-interactive environment", scope)
 			}
 			keep, err = prompt.Confirm("Repository secret "+setup.secret+" already exists. Keep it?", true)
 			if err != nil {
 				return nil, err
 			}
 		}
-		if existing[setup.secret] && keep {
-			if err := nativeSetupNote(cmd, "Skipping existing repository secret %s.\n", setup.secret); err != nil {
+		if found && keep {
+			if err := nativeSetupNote(cmd, "Skipping existing %s.\n", scope); err != nil {
 				return nil, err
 			}
 			continue
@@ -442,21 +533,48 @@ func nativeSetupTokens(cmd *cobra.Command, gh ghExecutor, options nativeSetupAut
 		if err := nativeSetupOpen(cmd, gh, setup.address, options.noOpen); err != nil {
 			return nil, err
 		}
-		if err := nativeSetupNote(cmd, "Generate the token, then paste it only into the secure prompt for %s.\n", setup.secret); err != nil {
+		if err := nativeSetupNote(cmd, "Generate the token, then paste it only into the secure prompt for %s.\n", scope); err != nil {
 			return nil, err
 		}
 		if _, err := nativeSetupExec(cmd, "gh", nil, "secret", "set", setup.secret, "--repo", options.repo); err != nil {
 			return nil, fmt.Errorf("%s fine-grained token setup failed", setup.Role)
 		}
 	}
+	// Slot maps are new, versioned variables. Earlier workflow revisions keep
+	// reading GH_AW_GITHUB_*_PAT_REPOSITORIES, which setup leaves untouched so
+	// either workflow revision can run during rollout or rollback.
 	for _, role := range []string{"read", "write"} {
 		body, _ := json.Marshal(maps[role])
-		if _, err := nativeSetupGH(cmd, gh, "variable", "set", "GH_AW_GITHUB_"+strings.ToUpper(role)+"_PAT_REPOSITORIES", "--repo", options.repo, "--body", string(body)); err != nil {
+		if _, err := nativeSetupGH(cmd, gh, "variable", "set", "GH_AW_GITHUB_"+strings.ToUpper(role)+"_PAT_SLOTS", "--repo", options.repo, "--body", string(body)); err != nil {
 			return nil, err
 		}
 	}
 	if _, err := nativeSetupGH(cmd, gh, "variable", "set", "GH_AW_GITHUB_AUTH_MODE", "--repo", options.repo, "--body", "pat"); err != nil {
 		return nil, err
 	}
+	if len(legacy) > 0 {
+		if err := nativeSetupNote(cmd, "Earlier workflow revisions still read these token secrets and GH_AW_GITHUB_*_PAT_REPOSITORIES. Keep them for rollback until the updated workflows pass validation, then delete them:\n"); err != nil {
+			return nil, err
+		}
+		for _, name := range legacy {
+			if err := nativeSetupNote(cmd, "  gh secret delete %s --repo %s\n", name, options.repo); err != nil {
+				return nil, err
+			}
+		}
+	}
 	return result, nil
 }
+
+// nativeSetupPATSlots is the fixed number of static PAT secret slots per role
+// that compiled workflows reference.
+const nativeSetupPATSlots = 4
+
+var nativeSetupPATSlotSecretName = regexp.MustCompile(`^CAO_(READ|WRITE)_PAT_[0-9]+$`)
+
+func nativeSetupPATSlotSecret(role string, slot int) string {
+	return "CAO_" + strings.ToUpper(role) + "_PAT_" + strconv.Itoa(slot)
+}
+
+// nativeSetupLegacyTokenSecret matches token secrets from earlier setups that
+// only earlier workflow revisions reference.
+var nativeSetupLegacyTokenSecret = regexp.MustCompile(`^(GH_AW_GITHUB_(READ|WRITE)_PAT_[A-Z0-9_]+|CAO_(CONTROL|TARGET)_(READ|WRITE)_PAT)$`)

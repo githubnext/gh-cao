@@ -33,7 +33,7 @@ on:
     actions: read
 checkout:
   - repository: ${{ inputs.target_repo }}
-    github-token: ${{ github.job == 'agent' && steps.cao_target_read_credential.outputs.token || github.job == 'safe_outputs' && steps.safe-outputs-app-token.outputs.token || github.job == 'safe_outputs' && vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets[fromJSON(vars.GH_AW_GITHUB_WRITE_PAT_REPOSITORIES || '{}')[inputs.target_repo]] || github.job == 'safe_outputs' && vars.GH_AW_GITHUB_AUTH_MODE == '' && (secrets.GH_AW_GITHUB_WRITE_PAT || secrets.GH_AW_GITHUB_TOKEN || secrets.GITHUB_TOKEN) || github.job == 'safe_outputs' && vars.GH_AW_GITHUB_AUTH_MODE == 'workflow-token' && secrets.GITHUB_TOKEN }}
+    github-token: ${{ github.job == 'agent' && steps.cao_target_read_credential.outputs.token || github.job == 'safe_outputs' && steps.safe-outputs-app-token.outputs.token || github.job == 'safe_outputs' && vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && (fromJSON(vars.GH_AW_GITHUB_READ_PAT_SLOTS || '{}')[inputs.target_repo] == '1' && secrets.CAO_READ_PAT_1 || fromJSON(vars.GH_AW_GITHUB_READ_PAT_SLOTS || '{}')[inputs.target_repo] == '2' && secrets.CAO_READ_PAT_2 || fromJSON(vars.GH_AW_GITHUB_READ_PAT_SLOTS || '{}')[inputs.target_repo] == '3' && secrets.CAO_READ_PAT_3 || fromJSON(vars.GH_AW_GITHUB_READ_PAT_SLOTS || '{}')[inputs.target_repo] == '4' && secrets.CAO_READ_PAT_4) || github.job == 'safe_outputs' && vars.GH_AW_GITHUB_AUTH_MODE == '' && (secrets.GH_AW_GITHUB_TOKEN || secrets.GITHUB_TOKEN) || github.job == 'safe_outputs' && vars.GH_AW_GITHUB_AUTH_MODE == 'workflow-token' && secrets.GITHUB_TOKEN }}
     current: true
     fetch-depth: 0
 env:

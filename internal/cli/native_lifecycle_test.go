@@ -55,7 +55,7 @@ func TestNativeSetupAuthenticationFrozenCommandContracts(t *testing.T) {
 		method, expected string
 		extra            []string
 	}{
-		{"token", `{"command":"setup-auth","profile":"fine-grained-token","repo":"owner/repo","secrets":[{"owner":"owner","role":"read","secret":"GH_AW_GITHUB_READ_PAT_OWNER"},{"owner":"owner","role":"write","secret":"GH_AW_GITHUB_WRITE_PAT_OWNER"}],"repositories":{"read":{"owner/repo":"GH_AW_GITHUB_READ_PAT_OWNER"},"write":{"owner/target":"GH_AW_GITHUB_WRITE_PAT_OWNER"}}}`, nil},
+		{"token", `{"command":"setup-auth","profile":"fine-grained-token","repo":"owner/repo","secrets":[{"owner":"owner","role":"read","secret":"CAO_READ_PAT_1","slot":"1"},{"owner":"owner","role":"write","secret":"CAO_WRITE_PAT_1","slot":"1"}],"repositories":{"read":{"owner/repo":"1"},"write":{"owner/target":"1"}}}`, nil},
 		{"enterprise-app", `{"command":"setup-auth","profile":"enterprise-app","repo":"owner/repo","repositories":{"read":["owner/repo"],"write":["owner/target"]},"credentials":[{"role":"read","clientId":"read","variable":"GH_AW_GITHUB_READ_APP_ID","secret":"GH_AW_GITHUB_READ_APP_PRIVATE_KEY"},{"role":"write","clientId":"write","variable":"GH_AW_GITHUB_WRITE_APP_ID","secret":"GH_AW_GITHUB_WRITE_APP_PRIVATE_KEY"}]}`, []string{"--read-client-id", "read", "--write-client-id", "write"}},
 	} {
 		t.Run(test.method, func(t *testing.T) {

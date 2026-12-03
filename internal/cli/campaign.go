@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -169,19 +170,21 @@ func checkLiveAuthentication(cmd *cobra.Command, gh ghExecutor) {
 			configured = value != ""
 		}
 	case "pat":
-		if has(variables, "GH_AW_GITHUB_WRITE_PAT_REPOSITORIES") {
-			value, err := variable("GH_AW_GITHUB_WRITE_PAT_REPOSITORIES")
+		if has(variables, "GH_AW_GITHUB_WRITE_PAT_SLOTS") {
+			value, err := variable("GH_AW_GITHUB_WRITE_PAT_SLOTS")
 			if err != nil {
-				log.Print("Live authentication PAT-map inspection unavailable")
+				log.Print("Live authentication PAT-slot inspection unavailable")
 				return
 			}
 			var repositories map[string]string
 			if err := json.Unmarshal([]byte(value), &repositories); err != nil {
-				log.Print("Live authentication PAT-map metadata is invalid")
+				log.Print("Live authentication PAT-slot metadata is invalid")
 				return
 			}
-			for _, secret := range repositories {
-				configured = configured || (strings.HasPrefix(secret, "GH_AW_GITHUB_WRITE_PAT_") && has(secrets, secret))
+			for _, slot := range repositories {
+				if n, err := strconv.Atoi(slot); err == nil && n >= 1 && n <= nativeSetupPATSlots {
+					configured = configured || has(secrets, nativeSetupPATSlotSecret("write", n))
+				}
 			}
 		}
 	}

@@ -237,14 +237,58 @@ gh cao setup auth token \
 ```
 
 The command groups the exact repositories by resource owner and creates one
-owner-scoped read secret and, where needed, one owner-scoped write secret. For
-example, owner `acme` uses `GH_AW_GITHUB_READ_PAT_ACME` and
-`GH_AW_GITHUB_WRITE_PAT_ACME`. It stores non-secret repository-to-secret-name
-maps in `GH_AW_GITHUB_READ_PAT_REPOSITORIES` and
-`GH_AW_GITHUB_WRITE_PAT_REPOSITORIES`, then sets
+owner-scoped read token and, where needed, one owner-scoped write token. Each
+owner receives one fixed slot: the control repository owner uses slot 1 and up
+to three other owners use slots 2 through 4. Tokens are repository secrets
+named `CAO_READ_PAT_<n>` and `CAO_WRITE_PAT_<n>`. The command stores non-secret
+exact repository-to-slot maps, such as `{"acme/service":"2"}`, in
+`GH_AW_GITHUB_READ_PAT_SLOTS` and `GH_AW_GITHUB_WRITE_PAT_SLOTS`, then sets
 `GH_AW_GITHUB_AUTH_MODE=pat` only after every secret and map has been stored.
 Existing App credentials may remain during validation; they are inactive while
 the mode is `pat`.
+
+Workflows reference only these eight static secret names, never a dynamic
+`secrets[...]` lookup that would pass every repository secret to the runner,
+and never a deployment environment. A read slot resolves from the dispatched
+target repository; a write slot resolves from the exact admitted safe-output
+destination. Write slots are referenced only by safe-output and conclusion
+jobs, never by agent, detection, activation or read-only jobs. This design has
+these constraints:
+
+- PAT mode supports at most four resource owners. Use App mode for broader
+  fleets; setup refuses a fifth owner before changing anything.
+- A repository without an exact map entry fails closed before the agent runs
+  with `pat-mapping-missing`. CAO never substitutes another owner's or an
+  ambient write credential.
+- Slot secrets must be repository secrets. Setup refuses to continue, before
+  changing anything, while an organization secret named `CAO_READ_PAT_<n>` or
+  `CAO_WRITE_PAT_<n>` is visible to the control repository, because a missing
+  repository secret would otherwise inherit it.
+- Setup keeps an existing slot secret only when the previous `*_PAT_SLOTS` map
+  assigns that slot to the same owner. It refuses when an owner's slot number
+  changed, when a removed owner's slot is assigned to a different owner, or
+  when no previous map vouches for the secret; rerun with `--replace-existing`
+  so each slot holds its owner's token.
+- A job that uses a slot receives all four slot tokens of that role. Each token
+  still reaches only the repositories selected for it.
+- In PAT mode the modernization task's safe-output checkout uses the target's
+  read token; signed-commit pull requests are created through the write token,
+  and unsigned push fallbacks fail closed.
+
+### Upgrade and rollback
+
+Upgrades from the earlier `CAO_CONTROL_*`, `CAO_TARGET_*` or
+`GH_AW_GITHUB_{READ,WRITE}_PAT_<OWNER>` layouts are staged so a mixed rollout
+is safe:
+
+1. Run `gh cao setup auth token` before merging the updated workflows. It adds
+   the slot secrets and `*_PAT_SLOTS` maps next to the earlier secrets and
+   `GH_AW_GITHUB_*_PAT_REPOSITORIES` maps, which it leaves unchanged, so runs at
+   earlier workflow revisions keep working.
+2. Merge and validate the updated workflows.
+3. To roll back, revert the workflows; the earlier credentials are still
+   present. After validation, run the `gh secret delete` commands that setup
+   printed for the earlier secrets and delete the earlier maps.
 
 The command reads `.github/workflows/cao.json`, opens one host-aware
 fine-grained-token form for each owner and role with a 30-day expiration and
@@ -257,17 +301,18 @@ command arguments.
 
 Use `--write-repository OWNER/REPO` one or more times to replace the default
 write scope of the control repository. Use `--dry-run` to review every owner,
-secret name, and repository selection before prompting; `--no-open` to print
-URLs without opening a browser; `--keep-existing` to retain all existing
-repository secrets non-interactively; `--replace-existing` to rotate and
-replace them; `--expires-in DAYS` for a shorter approved lifetime; or `--policy
+secret name, slot, and repository selection offline before
+prompting; `--no-open` to print URLs without opening a browser;
+`--keep-existing` to retain all existing slot token secrets
+non-interactively; `--replace-existing` to rotate and replace them; `--expires-in DAYS` for a shorter approved lifetime; or `--policy
 PATH` for a non-default policy path. By default, setup asks whether to keep
 each existing secret before continuing. It still writes both repository maps
 and selects PAT mode only after every missing or replaced secret has been
 configured.
 
 If setup is interrupted after storing some tokens, rerun the same command.
-The helper checks secret names without reading their values, prompts for
+The helper checks repository secret names without reading
+their values, prompts for
 missing or replaced tokens, and selects PAT mode only after completing both maps.
 
 The two tokens intentionally have different repository selections:

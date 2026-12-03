@@ -88,9 +88,13 @@ test("native system credentials narrow to the complete requested admitted set an
   assert.throws(() => systemReadScope(precompute, "octodemo/api,octodemo/api", "app"), /invalid explicit/);
   assert.throws(() => systemReadScope(precompute, "octodemo/api", "workflow-token"), /credentials/);
   assert.throws(() => systemReadScope(precompute, "octodemo/api,octodemo/web", "pat",
-    { "octodemo/api": "API_READ", "octodemo/web": "WEB_READ" }), /one explicitly mapped/);
+    { "octodemo/api": "1", "octodemo/web": "2" }), /one explicitly mapped/);
+  assert.throws(() => systemReadScope(precompute, "octodemo/api,octodemo/web", "pat",
+    { "octodemo/api": "5", "octodemo/web": "5" }), /one explicitly mapped/);
+  assert.throws(() => systemReadScope(precompute, "octodemo/api,octodemo/web", "pat",
+    { "octodemo/api": "2" }), /one explicitly mapped/);
   assert.equal(systemReadScope(precompute, "octodemo/api,octodemo/web", "pat",
-    { "octodemo/api": "FLEET_READ", "octodemo/web": "FLEET_READ" }).secret, "FLEET_READ");
+    { "octodemo/api": "2", "octodemo/web": "2" }).slot, "2");
 });
 
 test("merge completion requires current-head independent approval and successful complete check evidence", () => {

@@ -404,10 +404,10 @@ collection policy described above; unavailable evidence remains partial.
 | `GH_AW_GITHUB_WRITE_APP_ID` | With write-capable App authentication | Repository variable containing the safe-output and API-gate GitHub App client ID. |
 | `GH_AW_GITHUB_WRITE_APP_PRIVATE_KEY` | With write-capable App authentication | Repository secret containing the safe-output and API-gate App private key. |
 | `GH_AW_GITHUB_AUTH_MODE` | Optional for repository-local Activity; required for broader Activity scopes | Repository variable selecting `app`, `pat`, or `workflow-token`. Unset Activity mode uses `GITHUB_TOKEN` only for an exact control-repository scope. App setup writes `app` after the read App is verified, while PAT setup writes `pat` after the selected profile is complete. |
-| `GH_AW_GITHUB_READ_PAT_REPOSITORIES` | With owner-scoped PAT authentication | Non-secret JSON repository variable mapping each exact readable repository to its owner-scoped secret name. |
-| `GH_AW_GITHUB_WRITE_PAT_REPOSITORIES` | With owner-scoped PAT authentication | Non-secret JSON repository variable mapping each approved output repository to its owner-scoped secret name. |
-| `GH_AW_GITHUB_READ_PAT_<OWNER>` | With owner-scoped PAT authentication | Read-only fine-grained token for one resource owner; hyphens in the owner are encoded as underscores. |
-| `GH_AW_GITHUB_WRITE_PAT_<OWNER>` | With owner-scoped PAT authentication | Write-capable fine-grained token for one resource owner, used only by safe-output processing. |
+| `GH_AW_GITHUB_READ_PAT_SLOTS` | With owner-scoped PAT authentication | Non-secret JSON repository variable mapping each exact readable repository to its owner's slot, `"1"` through `"4"`. A repository without an entry fails closed. |
+| `GH_AW_GITHUB_WRITE_PAT_SLOTS` | With owner-scoped PAT authentication | Non-secret JSON repository variable mapping each approved output repository to its owner's slot. |
+| `CAO_READ_PAT_1` … `CAO_READ_PAT_4` | With owner-scoped PAT authentication | Repository secrets containing one owner's read-only fine-grained token each; slot 1 is the control repository owner. Never define them as organization secrets. |
+| `CAO_WRITE_PAT_1` … `CAO_WRITE_PAT_4` | With owner-scoped PAT authentication | Repository secrets containing one owner's write-capable token each, referenced only by safe-output and conclusion jobs. Never define them as organization secrets. |
 | `GH_AW_GITHUB_READ_PAT` | PAT fallback | Read-only fine-grained token for control and target repository access. |
 | `GH_AW_GITHUB_WRITE_PAT` | PAT fallback | Write-capable fine-grained token used only by safe-output processing. |
 | `GH_AW_GITHUB_TOKEN` | Deprecated PAT fallback | Legacy combined token retained for backward compatibility. |
