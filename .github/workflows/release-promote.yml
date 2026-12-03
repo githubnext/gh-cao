@@ -11,7 +11,9 @@ on:
 permissions:
   contents: read
 
-# GitHub.com enforces read-only cache tokens, including for candidate validation.
+# GitHub.com enforces read-only cache tokens. Jobs that execute the candidate
+# revision receive no cache token at all, so they can neither save nor restore
+# entries in the default-branch cache scope.
 cache-mode: read
 
 concurrency:
@@ -55,6 +57,7 @@ jobs:
     name: Validate release contracts
     needs: preflight
     runs-on: ubuntu-latest
+    cache-mode: none
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -72,6 +75,7 @@ jobs:
     name: Validate release dashboard
     needs: preflight
     runs-on: ubuntu-latest
+    cache-mode: none
     timeout-minutes: 20
     defaults:
       run:
@@ -91,6 +95,7 @@ jobs:
     name: Validate release server
     needs: preflight
     runs-on: ubuntu-latest
+    cache-mode: none
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6

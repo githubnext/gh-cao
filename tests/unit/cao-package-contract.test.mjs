@@ -160,7 +160,7 @@ test("workflow linters allow read-only cache authority unsupported by the pinned
     );
     assert.ok(step, `${workflow.name} must run actionlint`);
     assert.ok(
-      step.run.includes(`-ignore '^unexpected key "cache-mode" for "workflow" section\\.'`),
+      step.run.includes(`-ignore '^unexpected key "cache-mode" for "(workflow|job)" section\\.'`),
       `${workflow.name} must allow the cache-mode syntax checked by release promotion contracts`,
     );
   }

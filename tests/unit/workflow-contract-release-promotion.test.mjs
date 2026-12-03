@@ -221,6 +221,10 @@ test("promotion jobs cannot publish shared caches while executing the candidate"
     assert.ok(["read", "none"].includes(job["cache-mode"] ?? workflow["cache-mode"]),
       `${name} must not override read-only cache authority with write access`);
   }
+  for (const name of ["contracts", "dashboard", "server"]) {
+    assert.equal(workflow.jobs[name]["cache-mode"], "none",
+      `${name} executes the candidate revision and must hold no cache token`);
+  }
 });
 
 test("only promotion is approval-gated; automated prerelease publication and PR filters are unchanged", () => {
