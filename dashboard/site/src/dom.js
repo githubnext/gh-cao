@@ -66,8 +66,6 @@ export function keyed(items, renderItem, key) {
       for (const node of nextNodes) {
         if (node !== anchor) {
           parent.insertBefore(node, anchor ?? end);
-        } else {
-          anchor = anchor?.nextSibling ?? end;
         }
         anchor = node.nextSibling;
       }

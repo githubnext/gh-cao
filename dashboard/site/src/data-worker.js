@@ -595,7 +595,7 @@ async function executeLiveDashboardQuery(
       ...viewPayload.aliases
     ]);
     /** @type {{ databaseMs: number, projectionMs: number, totalMs: number, recordsRead: number, stores: string[] } | undefined} */
-    let databaseMetrics;
+    let databaseMetrics; // eslint-disable-line no-unassigned-vars -- Query sources do not yet expose these metrics.
     const querySources = dashboard.hosted
       ? executeDashboardQueries(
         executionQueries,

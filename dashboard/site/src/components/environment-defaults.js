@@ -62,13 +62,12 @@ export function renderEnvironmentDefaults(context) {
     if (busy.get() || !available || !validTarget() || lifetime.signal.aborted) return;
     if (update && !loaded.get()) return;
     if (update && !dryRun && previewed.get() !== snapshot()) return;
-    let startedAt = 0;
     try {
       if (update) parseEnvironmentDefaults(draft.get());
       const text = command(update, dryRun);
       const reviewed = snapshot();
       busy.set(true);
-      startedAt = Date.now();
+      const startedAt = Date.now();
       debugDefaults({ event: 'execute-started', operation: update ? 'update' : 'get', scope: scope.get(), dryRun: update ? dryRun : null });
       output.set(`$ ${text}\n`);
       previewed.set('');

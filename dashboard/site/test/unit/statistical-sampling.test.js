@@ -190,7 +190,10 @@ describe('independent frozen statistical sampling', () => {
       const digest = vi.fn(async (/** @type {AlgorithmIdentifier} */ algorithm, /** @type {BufferSource} */ data) => {
         peak = Math.max(peak, ++pending);
         if (phase === 'priority' || digest.mock.calls.length === rows.length + 1) cancelled = true;
-        try { return await webcrypto.subtle.digest(algorithm, data); }
+        const bytes = data instanceof ArrayBuffer
+          ? new Uint8Array(data)
+          : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+        try { return await webcrypto.subtle.digest(algorithm, bytes); }
         finally { pending--; }
       });
       vi.stubGlobal('crypto', { subtle: { digest } });
