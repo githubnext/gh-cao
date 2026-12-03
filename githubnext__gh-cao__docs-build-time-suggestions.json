@@ -1,37 +1,7 @@
 {
- "source_sha": "a67ce0378cbb9127791ffcbfc805890ef876fafa",
- "next_category": "Astro documentation generation",
+ "source_sha": "8fa906a66805a396fbcf885bdd9430b2a20d3433",
+ "next_category": "reusable dashboard generation",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-02T19:44:35Z",
-   "worker_run_id": "46954803891",
-   "correlation_id": "46952495836-5306",
-   "category": "Astro documentation generation",
-   "evidence_run_ids": [
-    "46918862451",
-    "46903923619",
-    "46903804636",
-    "46880220431",
-    "46877038801",
-    "46854877519",
-    "46849646961",
-    "46840465938",
-    "46824588841",
-    "46821493848",
-    "46817846701",
-    "46772169212",
-    "46750875205",
-    "46722430627",
-    "46719644633",
-    "46583838322",
-    "46535513602",
-    "46535469746",
-    "46417342589",
-    "46359803508"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 46918862451 (push, 230fd03, 2026-12-02T15:47:20Z) .. 46359803508 (schedule, 30ccfb4, 2026-11-30T05:28:21Z); 17 push, 3 schedule, 20 success, 0 failed, 0 cancelled. Live completed list at 19:44Z: same 20 IDs, none queued or in progress; source_sha 230fd03 = HEAD. Build documentation median 12 s, nearest-rank p90 15, min 9, max 16 = 16 pct of exec median 74.5 s; 15 pct gate 11.17 s needs about 93 pct of that step removed; 60 s gate unmet. Full removal still blocked (deploy consumes dist/; validators gate deploy). Open [aw] issues 22090 (push_repo_memory DNS failure) and 22108 (rate-limit incomplete) are failure reports, not improvement proposals. Job logs not read (prior 403 DIFC). Rejected candidates unchanged. Next category: reusable dashboard generation."
-  },
   {
    "evaluated_at": "2026-12-02T19:56:29Z",
    "worker_run_id": "46956589547",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window 47043803124 (push, 05e3856, 2026-12-03T05:36:21Z) .. 46583838322 (schedule, 770af9d, 2026-12-01T05:33:37Z); 17 push, 3 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list at 2026-12-03T06:34:21Z: same 20 IDs, all completed. main = a67ce03 = source_sha; commits API since 2026-11-19 returned no commit for package-lock.json, dashboard/site/package-lock.json, or docs.yml. Stored run_timings recomputed (n=20, nearest-rank p90): setup_node median 3.0 p90 6; install median 9.0 p90 11 = 11.6 pct of exec median 77.5 s; setup+install+post median 13.0 p90 15 = 16.8 pct. 15 pct gate 11.62 s unmet by install alone (max saving 9.0 s); clearing it needs setup and install both removed at near-zero replacement cost, and build consumes node_modules. Push-only install median 8, schedule 10. Jobs API spot checks: 47043803124 setup 3 s, install 10 s, post 0 s; 47009412346 setup 6 s, install 7 s, post 0 s; both match stored rows. Cache main exact key 7808ecf8 live (created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 2026-12-03T05:59:52Z, no save since creation; post step 0-1 s in all 20 runs = exact-key hit). Dashboard lock still not in cache-dependency-path; watch unchanged (no dashboard lock change since 7c8faf4). Open self-care:docs-build-time-investigator issues: none. No suggestion; next_category advanced to Astro documentation generation."
+  },
+  {
+   "evaluated_at": "2026-12-03T07:12:00Z",
+   "worker_run_id": "47055287344",
+   "correlation_id": "47054620498-5336",
+   "category": "Astro documentation generation",
+   "evidence_run_ids": [
+    "47055341711",
+    "47043803124",
+    "47043533501",
+    "47009412346",
+    "46962434585",
+    "46918862451",
+    "46903923619",
+    "46903804636",
+    "46880220431",
+    "46877038801",
+    "46854877519",
+    "46849646961",
+    "46840465938",
+    "46824588841",
+    "46821493848",
+    "46817846701",
+    "46772169212",
+    "46750875205",
+    "46722430627",
+    "46719644633"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 47055341711 (push, 38d3810, 2026-12-03T07:07:12Z) .. 46719644633 (push, 5df056a, 2026-12-01T18:51:40Z); 18 push, 2 schedule, 20 success, 0 failed, 0 cancelled; excluded 47055428820 (cancelled) and 47055487601 (in progress). Source HEAD 8fa906a; a67ce03..8fa906a touched dashboard/site/src/**, docs/components/DispatchIllustration.astro, server/**, specs/** only; no docs.yml, package/lock, astro.config, or docs:build composition change. Build documentation median 12.5, nearest-rank p90 15, min 9, max 16 (n 20); exec median 80.5 s; 15 pct gate 12.07 s needs about 97 pct of that step removed; 60 s gate exceeds the step. Full removal still blocked: deploy consumes dist/ and validators gate deploy. Job logs not read (403 DIFC not bypassed); Jobs API step timings used. Open self-care:docs-build-time-investigator issues: none. No suggestion; next_category advanced to reusable dashboard generation."
   }
  ],
  "docs_cache_model": {
@@ -1009,9 +1009,9 @@
   }
  ],
  "run_timings": {
-  "evaluated_at": "2026-12-03T05:46:00Z",
-  "worker_run_id": "47044139147",
-  "window": "47043803124 (push, 05e3856, 2026-12-03T05:36:21Z) .. 46583838322 (schedule, 770af9d, 2026-12-01T05:33:37Z); 17 push, 3 schedule, 20 success, 0 failed, 0 cancelled",
+  "evaluated_at": "2026-12-03T07:12:00Z",
+  "worker_run_id": "47055287344",
+  "window": "47055341711 (push, 38d3810, 2026-12-03T07:07:12Z) .. 46719644633 (push, 5df056a, 2026-12-01T18:51:40Z); 18 push, 2 schedule, 20 success, 0 failed, 0 cancelled (47055428820 cancelled and 47055487601 in progress excluded)",
   "columns": [
    "run",
    "event",
@@ -1031,6 +1031,23 @@
   ],
   "note": "Rebuilt at worker 46890481959 from Jobs API step timings. queue_s = build job created to started. exec = build + handoff + deploy. Rolled at worker 46962492329 (new run 46962434585 appended; 46359803508 dropped). Outlier kept (successful, not excluded): 46854877519 checkout 83 s, build 129 s. Rolled at worker 47044139147: added 47043803124 (checkout 126 s outlier, build 165 s, exec 183 s; retained and disclosed) and 47043533501; dropped 46535513602 and 46535469746.",
   "rows": [
+   [
+    "47055341711",
+    "push",
+    "success",
+    "38d3810",
+    3,
+    75,
+    28,
+    10,
+    10,
+    0,
+    14,
+    3,
+    3,
+    11,
+    91
+   ],
    [
     "47043803124",
     "push",
@@ -1081,6 +1098,23 @@
     2,
     12,
     69
+   ],
+   [
+    "46962434585",
+    "push",
+    "success",
+    "db31c6c",
+    4,
+    61,
+    25,
+    3,
+    11,
+    0,
+    15,
+    1,
+    2,
+    14,
+    81
    ],
    [
     "46918862451",
@@ -1336,40 +1370,6 @@
     3,
     10,
     100
-   ],
-   [
-    "46583838322",
-    "schedule",
-    "success",
-    "770af9d",
-    2,
-    61,
-    25,
-    3,
-    10,
-    0,
-    15,
-    2,
-    2,
-    9,
-    75
-   ],
-   [
-    "46962434585",
-    "push",
-    "success",
-    "db31c6c",
-    4,
-    61,
-    25,
-    3,
-    11,
-    0,
-    15,
-    1,
-    2,
-    14,
-    81
    ]
   ]
  },
@@ -1884,9 +1884,9 @@
   "finding": "main exact key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 07:16:28Z; no save since creation, so every window run restored it; lock files last changed 7c8faf4 (2026-11-13)"
  },
  "window_current": {
-  "set_at": "2026-12-03T05:46:00Z",
-  "window": "47043803124 (push, 05e3856, 2026-12-03T05:36:21Z) .. 46583838322 (schedule, 770af9d, 2026-12-01T05:33:37Z); 17 push, 3 schedule, 20 success, 0 failed, 0 cancelled",
-  "worker_run_id": "47044139147"
+  "set_at": "2026-12-03T07:12:00Z",
+  "window": "47055341711 (push, 38d3810, 2026-12-03T07:07:12Z) .. 46719644633 (push, 5df056a, 2026-12-01T18:51:40Z); 18 push, 2 schedule, 20 success, 0 failed, 0 cancelled (47055428820 cancelled and 47055487601 in progress excluded)",
+  "worker_run_id": "47055287344"
  },
  "scheduling_live_check": {
   "observed_at": "2026-11-29T17:18:00Z",
@@ -1966,20 +1966,21 @@
   "spot_check": "46583838322 Build documentation 05:34:20-05:34:35Z"
  },
  "astro_category_last_checked": {
-  "evaluated_at": "2026-12-03T04:59:23Z",
-  "worker_run_id": "47038813596",
-  "correlation_id": "47038188992-5331",
-  "source_sha": "cbd9ba2fe7bc179d9f30a19c9cf34da813586c9f",
+  "evaluated_at": "2026-12-03T07:12:00Z",
+  "worker_run_id": "47055287344",
+  "correlation_id": "47054620498-5336",
+  "source_sha": "8fa906a66805a396fbcf885bdd9430b2a20d3433",
   "build_docs_s": {
-   "median": 12,
+   "median": 12.5,
    "p90": 15,
    "min": 9,
    "max": 16,
    "n": 20
   },
-  "exec_s_median": 74.5,
-  "gate_15pct_s": 11.17,
-  "verdict": "not actionable (unchanged): same window and source sha cbd9ba2; build_docs median 12, p90 15, n 20; 15 pct gate needs about 93 pct of the step removed; full removal blocked (deploy consumes dist/; PUBLIC_PAGES_BUILD_COMMIT blocks cross-commit reuse); job logs 403 DIFC not retried"
+  "exec_s_median": 80.5,
+  "gate_15pct_s": 12.07,
+  "gate_share_of_build_docs_needed_pct": 96.6,
+  "verdict": "not actionable (unchanged): build_docs median 12.5 p90 15 n 20; exec median 80.5 s; 15 pct gate 12.07 s needs about 97 pct of Build documentation removed; 60 s gate exceeds the whole step; full removal blocked (deploy consumes dist/; PUBLIC_PAGES_BUILD_COMMIT blocks cross-commit reuse)"
  },
  "reliability_blocker_latest": {
   "observed_at": "2026-12-02T12:34:15Z",
