@@ -32,7 +32,12 @@ ${code}
   const env = { ...process.env, PATH: directory, TRACE: trace };
   delete env.CAO_CONTAINER_ENGINE;
   if (selection !== undefined) env.CAO_CONTAINER_ENGINE = selection;
-  const run = (body, args = []) => execute("/bin/bash", ["-c", `source "$1"; shift; ${body}`, "test", helper, ...args], { env });
+  let runs = 0;
+  const run = async (body, args = []) => {
+    const script = join(directory, `run-${runs++}.sh`);
+    await writeFile(script, `source "$1"\nshift\n${body}\n`, { mode: 0o600 });
+    return execute("/bin/bash", [script, helper, ...args], { env });
+  };
   return { directory, env, run, commands: async () => (await readFile(trace, "utf8")).split("\0").slice(0, -1) };
 }
 
