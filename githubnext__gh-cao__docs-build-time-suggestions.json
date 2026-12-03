@@ -1,37 +1,7 @@
 {
   "source_sha": "cbd9ba2fe7bc179d9f30a19c9cf34da813586c9f",
-  "next_category": "reusable dashboard generation",
+  "next_category": "artifact transfer and Pages packaging",
   "evaluations": [
-    {
-      "evaluated_at": "2026-12-02T15:57:00Z",
-      "worker_run_id": "46918809160",
-      "correlation_id": "46918809160-5295",
-      "category": "reusable dashboard generation",
-      "evidence_run_ids": [
-        "46918862451",
-        "46903923619",
-        "46903804636",
-        "46880220431",
-        "46877038801",
-        "46854877519",
-        "46849646961",
-        "46840465938",
-        "46824588841",
-        "46821493848",
-        "46817846701",
-        "46772169212",
-        "46750875205",
-        "46722430627",
-        "46719644633",
-        "46583838322",
-        "46535513602",
-        "46535469746",
-        "46417342589",
-        "46359803508"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 46918862451 (push, 230fd03, 2026-12-02T15:47:20Z) .. 46359803508 (schedule, 30ccfb4, 2026-11-30T05:28:21Z); 17 push, 3 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list at 15:55Z: same 20 IDs, none queued or in progress; source_sha 230fd03 = HEAD (one docs/** file, build-consumed). Stored immutable run_timings (19 rows) plus Jobs API read of new run 46918862451: Build synthetic enterprise demo median 1 s, p90 2, max 3 = 1.3 pct of exec median 74.5 s; 15 pct gate 11.17 s and 60 s gate unmet even at full removal. Reuse still blocked: scripts/simulate-dashboard-pages.mjs prepareDashboardPages defaults now=Date.now(). New-run checkout 35 s is outside this category. Open self-care:docs-build-time-investigator issues: none (label search empty; 22090 and 22108 are gh-aw failure reports). No suggestion; next_category advanced to artifact transfer and Pages packaging."
-    },
     {
       "evaluated_at": "2026-12-02T16:25:10Z",
       "worker_run_id": "46924586325",
@@ -901,6 +871,36 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 47009412346 (push, cbd9ba2, 2026-12-03T01:11:04Z) .. 46535469746 (push, 130f96f, 2026-11-30T23:18:48Z); 18 push, 2 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list at 03:24Z: same 20 IDs, all completed, none queued or in progress; main HEAD cbd9ba2 = source_sha (unchanged since 01:20Z Astro check). Stored run_timings recomputed (n=20): Build documentation median 12 s, p90 nearest-rank 15, min 9, max 16 = 16.1 pct of exec median 74.5 s; 15 pct gate 11.17 s needs about 93 pct of that step removed; halving saves 6 s (8 pct); 60 s gate exceeds the step. Full removal blocked (deploy consumes dist/; validators gate deploy; PUBLIC_PAGES_BUILD_COMMIT blocks cross-commit reuse). Job-log sub-step split last observed 403 DIFC, not retried. Open self-care:docs-build-time-investigator issues: none (gh issue list label search returned []). No suggestion; next_category advanced to reusable dashboard generation."
+    },
+    {
+      "evaluated_at": "2026-12-03T03:44:21Z",
+      "worker_run_id": "47029452224",
+      "correlation_id": "47028909588-5327",
+      "category": "reusable dashboard generation",
+      "evidence_run_ids": [
+        "47009412346",
+        "46962434585",
+        "46918862451",
+        "46903923619",
+        "46903804636",
+        "46880220431",
+        "46877038801",
+        "46854877519",
+        "46849646961",
+        "46840465938",
+        "46824588841",
+        "46821493848",
+        "46817846701",
+        "46772169212",
+        "46750875205",
+        "46722430627",
+        "46719644633",
+        "46583838322",
+        "46535513602",
+        "46535469746"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 47009412346 (push, cbd9ba2, 2026-12-03T01:11:04Z) .. 46535469746 (push, 130f96f, 2026-11-30T23:18:48Z); 18 push, 2 schedule, 20 success, 0 failed, 0 cancelled. Live docs.yml list at 03:43Z: same 20 IDs, none queued or in progress; source_sha cbd9ba2 = HEAD; no open self-care:docs-build-time-investigator issue. Demo step median 1 s, p90 2, max 3 = 1.3 pct of exec median 74.5 s; 15 pct gate 11.17 s and 60 s gate unmet even at full removal. Spot check 47009412346 Jobs API: demo step 1 s matches stored demo_s. Reuse still blocked by now = Date.now() default (scripts/simulate-dashboard-pages.mjs:67). No suggestion; next_category advanced to artifact transfer and Pages packaging."
     }
   ],
   "docs_cache_model": {
@@ -1758,11 +1758,11 @@
     "verdict": "not actionable; re-open only if Pages reuse can be proven commit-correct or build_docs median exceeds about 13 s with repeated runs"
   },
   "dashboard_generation_last_checked": {
-    "evaluated_at": "2026-12-03T01:49:19Z",
-    "worker_run_id": "47014211306",
-    "correlation_id": "47013445612-5322",
+    "evaluated_at": "2026-12-03T03:44:21Z",
+    "worker_run_id": "47029452224",
+    "correlation_id": "47028909588-5327",
     "source_sha": "cbd9ba2fe7bc179d9f30a19c9cf34da813586c9f",
-    "result": "not actionable (unchanged): demo step median 1 s, p90 2, max 3 = 1.3 pct of exec median 74.5 s; 15 pct gate 11.2 s and 60 s gate unmet; reuse blocked by Date.now default (scripts/simulate-dashboard-pages.mjs:67); source delta bd22c44..cbd9ba2 touches no demo-builder path"
+    "result": "not actionable (unchanged): demo step median 1 s, p90 2, max 3 = 1.3 pct of exec median 74.5 s; 15 pct gate 11.17 s and 60 s gate unmet even at full removal; reuse blocked by Date.now default (scripts/simulate-dashboard-pages.mjs:67); window unchanged at 03:43Z"
   },
   "superseding_builds": {
     "evaluated_at": "2026-11-30T23:33:53Z",
