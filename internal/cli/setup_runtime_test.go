@@ -78,6 +78,8 @@ func setupBootstrapGH(t *testing.T, failure string, calls *[]string) ghExecutor 
 				return "", "invalid attestation", errors.New("rejected")
 			}
 			return "", "", nil
+		case call == "api repos/org/control --jq .owner.type":
+			return "Organization", "", nil
 		case strings.HasPrefix(call, "api repos/org/control/actions/"):
 			return "", "", nil
 		case call == "variable set GH_AW_GITHUB_AUTH_MODE --repo org/control --body workflow-token":

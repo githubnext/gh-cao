@@ -34,6 +34,19 @@ func nativeSetupWorkflowToken(cmd *cobra.Command, gh ghExecutor, repo string) er
 		return err
 	}
 	for _, source := range []string{"variables", "organization-variables"} {
+		if source == "organization-variables" {
+			ownerType, err := nativeSetupGH(cmd, gh, "api", "repos/"+repo, "--jq", ".owner.type")
+			if err != nil {
+				return err
+			}
+			switch ownerType {
+			case "User":
+				return nil
+			case "Organization":
+			default:
+				return errors.New("unable to verify the repository owner type for Actions authentication")
+			}
+		}
 		out, err := nativeSetupGH(cmd, gh, "api", "repos/"+repo+"/actions/"+source+"?per_page=30",
 			"--paginate", "--jq", `.variables[] | select(.name == "GH_AW_GITHUB_AUTH_MODE") | {value}`)
 		if err != nil {

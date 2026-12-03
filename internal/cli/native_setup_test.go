@@ -154,6 +154,8 @@ func TestNativeSetupNonInteractive(t *testing.T) {
 					return "org/control", "", nil
 				case call == "repo view org/control --json nameWithOwner,visibility":
 					return `{"nameWithOwner":"org/control","visibility":"PUBLIC"}`, "", nil
+				case call == "api repos/org/control --jq .owner.type":
+					return "Organization", "", nil
 				case strings.HasPrefix(call, "api repos/org/control/actions/"):
 					if failure == "mode" {
 						return `{"value":"app"}`, "", nil
@@ -224,6 +226,8 @@ func TestNativeSetupPublicMonitoring(t *testing.T) {
 					return `[{"nameWithOwner":"other/public","visibility":"PUBLIC"},{"nameWithOwner":"other/private","visibility":"PRIVATE"},{"nameWithOwner":"other/internal","visibility":"INTERNAL"}]`, "", nil
 				case call == "repo view other/public --json nameWithOwner,visibility":
 					return `{"nameWithOwner":"other/public","visibility":"PUBLIC"}`, "", nil
+				case call == "api repos/org/control --jq .owner.type":
+					return "Organization", "", nil
 				case call == `api repos/org/control/actions/variables?per_page=30 --paginate --jq .variables[] | select(.name == "GH_AW_GITHUB_AUTH_MODE") | {value}`,
 					call == `api repos/org/control/actions/organization-variables?per_page=30 --paginate --jq .variables[] | select(.name == "GH_AW_GITHUB_AUTH_MODE") | {value}`:
 					return "", "", nil
@@ -400,6 +404,8 @@ func TestNativeSetupGuidedAuthenticationByVisibility(t *testing.T) {
 						document = "[" + document + "]"
 					}
 					return document, "", nil
+				case call == "api repos/org/control --jq .owner.type":
+					return "Organization", "", nil
 				case strings.HasPrefix(call, "api repos/org/control/actions/"):
 					return "", "", nil
 				case call == "variable set GH_AW_GITHUB_AUTH_MODE --repo org/control --body workflow-token":
@@ -470,6 +476,8 @@ func TestNativeSetupDoesNotUsePages(t *testing.T) {
 					return "org/control", "", nil
 				case call == "repo view org/control --json nameWithOwner,visibility":
 					return fmt.Sprintf(`{"nameWithOwner":"org/control","visibility":%q}`, visibility), "", nil
+				case call == "api repos/org/control --jq .owner.type":
+					return "Organization", "", nil
 				case call == `api repos/org/control/actions/variables?per_page=30 --paginate --jq .variables[] | select(.name == "GH_AW_GITHUB_AUTH_MODE") | {value}`,
 					call == `api repos/org/control/actions/organization-variables?per_page=30 --paginate --jq .variables[] | select(.name == "GH_AW_GITHUB_AUTH_MODE") | {value}`:
 					return "", "", nil
