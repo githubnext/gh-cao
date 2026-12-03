@@ -153,6 +153,42 @@ it('updates disabled labels on refreshed campaign rows without replacing their l
   expect(rendered?.querySelector('.link-button-list-item a')).toBe(link);
 });
 
+it('keeps link nodes stable across refreshed link button list rows and stops after detachment', async () => {
+  const name = 'overview-campaign-links';
+  const row = (/** @type {string} */ id) => ({
+    'campaign-name': id,
+    'campaign-dashboard-link': {
+      'dashboard-href': `#page-campaign-insights?campaign=${id}`,
+      'dashboard-label': `View ${id}`
+    }
+  });
+  const rendered = /** @type {HTMLElement} */ (renderUiElement('link-button-list', context('link-button-list', {
+    [name]: source(name, [row('alpha'), row('beta')])
+  }, { 'label-field': 'campaign-name', 'link-field': 'campaign-dashboard-link' })));
+  document.body.append(rendered);
+  const bindingKey = dashboardViewAliasName('overview', { id: 'overview-campaigns' }, 2, name, 0);
+  const [alpha, beta] = Array.from(rendered.querySelectorAll('.link-button-list-item a'));
+
+  publishSource(name, source(name, [row('beta'), row('gamma'), row('alpha')]), bindingKey);
+  const refreshed = Array.from(rendered.querySelectorAll('.link-button-list-item a'));
+  expect(refreshed.map((link) => link.getAttribute('data-route-title'))).toEqual(['beta', 'gamma', 'alpha']);
+  expect(refreshed[0]).toBe(beta);
+  expect(refreshed[2]).toBe(alpha);
+
+  publishSource(name, source(name, [row('gamma')]), bindingKey);
+  expect(rendered.querySelectorAll('.link-button-list-item')).toHaveLength(1);
+  expect(alpha.isConnected).toBe(false);
+
+  publishSource(name, source(name, []), bindingKey);
+  expect(rendered.querySelectorAll('.link-button-list-item')).toHaveLength(0);
+  expect(/** @type {HTMLElement} */ (rendered.querySelector('.link-button-list-empty')).hidden).toBe(false);
+
+  rendered.remove();
+  await Promise.resolve();
+  publishSource(name, source(name, [row('late')]), bindingKey);
+  expect(rendered.querySelectorAll('.link-button-list-item')).toHaveLength(0);
+});
+
 it('renders a link button list skeleton until its source resolves', async () => {
   /** @type {(value: import('../../src/presenter.js').LogicalSourceInput) => void} */
   let resolveSource = () => {};
