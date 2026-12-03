@@ -1,37 +1,7 @@
 {
  "source_sha": "a67ce0378cbb9127791ffcbfc805890ef876fafa",
- "next_category": "scheduling, concurrency, and avoidable rebuilds",
+ "next_category": "dependency installation and caching",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-02T19:06:26Z",
-   "worker_run_id": "46946411678",
-   "correlation_id": "46944854642-5304",
-   "category": "scheduling, concurrency, and avoidable rebuilds",
-   "evidence_run_ids": [
-    "46918862451",
-    "46903923619",
-    "46903804636",
-    "46880220431",
-    "46877038801",
-    "46854877519",
-    "46849646961",
-    "46840465938",
-    "46824588841",
-    "46821493848",
-    "46817846701",
-    "46772169212",
-    "46750875205",
-    "46722430627",
-    "46719644633",
-    "46583838322",
-    "46535513602",
-    "46535469746",
-    "46417342589",
-    "46359803508"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 46918862451 (push, 230fd03, 2026-12-02T15:47:20Z) .. 46359803508 (schedule, 30ccfb4, 2026-11-30T05:28:21Z); 17 push, 3 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list at evaluation: same 20 IDs, none queued or in progress (only stale 37642403569, outside window); HEAD 230fd03 = source_sha; no push since window. Stored Jobs-API rows (completed runs, immutable) recomputed: queue created-to-started median 3, p90 3, max 4; total wait median 4 s = 5.4 pct of exec median 74.5 s; 15 pct gate 11.17 s unmet even with zero wait; burst outlier 46535513602 (62 s) not a median effect. Avoidable rebuilds: none (window push heads build-consumed). Schedule kept for Date.now synthetic freshness. Rejected candidates unchanged (build-stage cancel-in-progress, same-commit schedule skip, build/deploy concurrency split). Open self-care:docs-build-time-investigator issues: none (title-search hits 22090 and 22108 are gh-aw [aw] reports with a different label). Checkout gate recheck remains owed to the dependency installation and caching pass. next_category advanced to dependency installation and caching."
-  },
   {
    "evaluated_at": "2026-12-02T19:23:48Z",
    "worker_run_id": "46950336565",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 47043803124 (push, 05e3856, 2026-12-03T05:36:21Z) .. 46583838322 (schedule, 770af9d, 2026-12-01T05:33:37Z); 17 push, 3 schedule, 20 success, 0 failed, 0 cancelled. Rolled: added 47043803124 (checkout 126 s outlier, exec 183 s, retained and disclosed) and 47043533501 (schedule, cbd9ba2); dropped 46535513602 and 46535469746. Source HEAD a67ce03; cbd9ba2..a67ce03 (2 commits) touches no docs.yml, lock, package, astro, or cao.json file; 05e3856 touches docs/release-controls.md (docs/** build input, build-consumed). Removable (handoff + Configure Pages + Upload + deploy setup) median 9, p90 11, max 11 = 11.6 pct of exec median 77.5 s; 15 pct gate 11.63 s and 60 s gate unmet even at full removal. Jobs API spot checks of 47043803124 and 47043533501 recomputed to stored rows. Open self-care:docs-build-time-investigator issues: none. Next category: scheduling, concurrency, and avoidable rebuilds."
+  },
+  {
+   "evaluated_at": "2026-12-03T05:58:00Z",
+   "worker_run_id": "47046098919",
+   "correlation_id": "47045412396-5334",
+   "category": "scheduling, concurrency, and avoidable rebuilds",
+   "evidence_run_ids": [
+    "47043803124",
+    "47043533501",
+    "47009412346",
+    "46962434585",
+    "46918862451",
+    "46903923619",
+    "46903804636",
+    "46880220431",
+    "46877038801",
+    "46854877519",
+    "46849646961",
+    "46840465938",
+    "46824588841",
+    "46821493848",
+    "46817846701",
+    "46772169212",
+    "46750875205",
+    "46722430627",
+    "46719644633",
+    "46583838322"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 47043803124 (push, 05e3856, 2026-12-03T05:36:21Z) .. 46583838322 (schedule, 770af9d, 2026-12-01T05:33:37Z); 17 push, 3 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list at 05:57Z: same 20 IDs, all completed; none in progress; only queued run is stale 37642403569 (outside window, 0 jobs). main HEAD a67ce03 = source_sha; no docs.yml run for a67ce03 (its paths are not trigger-matched). Stored Jobs-API rows recomputed (n 20): build job created-to-started median 3 s, p90 3, max 4 s; 15 pct gate 11.63 s on exec median 77.5 s unmet even at zero wait (max saving 3 s). Spot checks 47043803124 and 47043533501 match stored rows. No overlapping runs in window (schedule 47043533501 completed 05:35:38Z before push 47043803124 created 05:36:21Z); cancel-in-progress rejected (median saving 0). Avoidable rebuilds: 0; 05e3856 touches docs/** (build-consumed). Watch added: validator-only change at a67ce03 (scripts/validate-agent-docs.mjs, a docs:build gate step) is not in on.push.paths; freshness gap, adding trigger adds builds and saves no time. Open self-care:docs-build-time-investigator issues: none. Next category: dependency installation and caching."
   }
  ],
  "docs_cache_model": {
@@ -1002,6 +1002,10 @@
   {
    "observed_at": "2026-11-29T17:18:00Z",
    "note": "Watch (scheduling): the docs build reads .github/workflows/shared/policy.mjs (imported by dashboard/site/scripts/build.mjs); other shared/** files are not build inputs. A shared-only push that does not touch policy.mjs would be an avoidable rebuild; none in the current window."
+  },
+  {
+   "observed_at": "2026-12-03T05:58:00Z",
+   "note": "Watch (trigger coverage, freshness not speed): scripts/validate-agent-docs.mjs (docs:build gate step, deploy-gating) and tests/integration/agent-docs-discovery.test.mjs are docs:build inputs but are not in docs.yml on.push.paths. a67ce03 changed the validator without a docs.yml run. Adding them would add rebuilds and save no time; re-open only if a validator-only change is shown to ship unvalidated docs."
   }
  ],
  "run_timings": {
@@ -1804,11 +1808,11 @@
   }
  },
  "scheduling_last_checked": {
-  "evaluated_at": "2026-12-03T04:23:41Z",
-  "worker_run_id": "47034395874",
-  "correlation_id": "47033842072-5329",
-  "source_sha": "cbd9ba2fe7bc179d9f30a19c9cf34da813586c9f",
-  "verdict": "not actionable (unchanged): same 20-run window and source sha cbd9ba2; reused immutable run values from worker 47019859235; run-created to build-started wait median 4, p90 5, max 62; 15 pct gate 11.17 s unmet even at zero wait; 0 avoidable push heads; cancel-in-progress rejected"
+  "evaluated_at": "2026-12-03T05:58:00Z",
+  "worker_run_id": "47046098919",
+  "correlation_id": "47045412396-5334",
+  "source_sha": "a67ce0378cbb9127791ffcbfc805890ef876fafa",
+  "verdict": "not actionable (unchanged): same 20-run window as window_current; build job queue median 3 s, p90 3, max 4; 15 pct gate 11.63 s unmet even at zero wait; 0 avoidable push heads; cancel-in-progress rejected"
  },
  "checkout_issue_status": {
   "observed_at": "2026-11-30T22:20:48Z",
