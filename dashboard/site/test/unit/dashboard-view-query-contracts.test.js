@@ -542,6 +542,15 @@ describe('dashboard view query contracts', () => {
     });
   });
 
+  it('counts campaign issue statuses in a declarative worker query', () => {
+    const page = dashboard.pages.find((/** @type {Record<string, unknown>} */ candidate) => candidate.id === 'campaign-issues');
+    const status = /** @type {Record<string, any>} */ (viewsOf(page).find((view) => view.id === 'campaign-issue-status'));
+
+    expect(status.data).toEqual({ source: 'campaign-issue-status-counts', 'route-field': 'campaign' });
+    expect(status.encoding.x.field).toBe('issue-status-detail');
+    expect(status.encoding.y).toEqual({ field: 'issues', type: 'quantitative', title: 'Issues' });
+  });
+
   it('keeps campaign content data-driven through reusable views and templates', () => {
     const insights = dashboard.pages.find((/** @type {Record<string, unknown>} */ candidate) => candidate.id === 'campaign-insights');
     const problems = dashboard.pages.find((/** @type {Record<string, unknown>} */ candidate) => candidate.id === 'campaign-problems');

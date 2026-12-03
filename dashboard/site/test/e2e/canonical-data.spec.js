@@ -1431,7 +1431,7 @@ test('campaign Reports retains producing-worker attribution after Activity inges
     );
     return loadCanonicalDashboardSources(
       `${location.origin}/payload-hashes.json`,
-      ['campaign-worker-issues', 'campaign-issue-tab-counts'], context
+      ['campaign-worker-issues', 'campaign-issue-tab-counts', 'campaign-issue-status-counts'], context
     );
   });
   expect(result['campaign-worker-issues']).toMatchObject({
@@ -1444,6 +1444,9 @@ test('campaign Reports retains producing-worker attribution after Activity inges
     }]
   });
   expect(result['campaign-issue-tab-counts'].rows).toEqual([{ campaign: 'dashboard', items: 1 }]);
+  expect(result['campaign-issue-status-counts'].rows).toEqual([
+    expect.objectContaining({ campaign: 'dashboard', issues: 1 })
+  ]);
 });
 
 test('data worker derives work items and refuses retired report sources', async ({ page }) => {
