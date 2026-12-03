@@ -1,6 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { expect, test as baseTest } from "@playwright/test";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { startDashboardPagesPreview, waitForSyntheticPopulation } from "../helpers/dashboard-pages-preview.mjs";
+import { configureDeployedStorageQuota, deployedStorageContext } from "./dashboard-deployed-refresh-helpers.mjs";
 import { captureMobileDashboardScreenshot } from "./dashboard-screenshot.mjs";
 import {
   summarizeAccessibilityTree,
@@ -10,6 +11,19 @@ import {
 
 const maximumDomNodes = 6_000;
 let preview;
+const test = baseTest.extend({
+  context: deployedStorageContext,
+  page: async ({ page, browserName }, use) => {
+    const storageSession = browserName === "chromium"
+      ? await configureDeployedStorageQuota(page, preview.url)
+      : null;
+    try {
+      await use(page);
+    } finally {
+      await storageSession?.detach();
+    }
+  },
+});
 
 function metricValues(metrics) {
   return Object.fromEntries(metrics.map(({ name, value }) => [name, value]));
