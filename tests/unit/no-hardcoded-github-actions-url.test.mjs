@@ -5,11 +5,11 @@ import { Linter } from "eslint";
 import rule from "../../eslint-rules/no-hardcoded-github-actions-url.mjs";
 
 function lint(source) {
-  const linter = new Linter({ configType: "eslintrc" });
-  linter.defineRule("no-hardcoded-github-actions-url", rule);
+  const linter = new Linter();
   return linter.verify(source, {
-    parserOptions: { ecmaVersion: "latest", sourceType: "module" },
-    rules: { "no-hardcoded-github-actions-url": "error" },
+    languageOptions: { ecmaVersion: "latest", sourceType: "module" },
+    plugins: { cao: { rules: { "no-hardcoded-github-actions-url": rule } } },
+    rules: { "cao/no-hardcoded-github-actions-url": "error" },
   });
 }
 

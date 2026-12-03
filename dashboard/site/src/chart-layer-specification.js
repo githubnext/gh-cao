@@ -31,7 +31,7 @@ function isObject(value) {
 export function resolveChartLayers(view) {
   /** @type {ChartLayer[]} */
   const result = [];
-  /** @param {string} message @param {string} path @returns {never} */
+  /** @type {(message: string, path: string) => never} */
   const fail = (message, path) => {
     debugChartLayerSpecification({ operation: 'resolve-chart-layers', status: 'rejected', path });
     throw new ChartLayerError(message, path);

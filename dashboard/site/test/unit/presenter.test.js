@@ -3415,7 +3415,7 @@ describe('presenter built-in and custom pages', () => {
       expect(window.location.hash).toBe('#page-overview');
       expect(back?.hidden).toBe(true);
     } finally {
-      delete /** @type {Window & { navigation?: unknown }} */ (window).navigation;
+      Reflect.deleteProperty(window, 'navigation');
       window.history.replaceState(null, '', '/');
     }
   });
@@ -3480,6 +3480,7 @@ describe('presenter built-in and custom pages', () => {
     const menu = /** @type {HTMLDetailsElement | null} */ (rendered.querySelector('.mobile-nav-menu'));
     const summary = menu?.querySelector('summary');
 
+    menu?.style.setProperty('display', 'block');
     menu?.setAttribute('open', '');
     menu?.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 
