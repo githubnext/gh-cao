@@ -83,7 +83,7 @@ function localJavaScriptImports(archiveEntries) {
       languageOptions: { ecmaVersion: "latest", sourceType: "module" },
       plugins: { archive: { rules: { imports: rule } } },
       rules: { "archive/imports": "error" },
-    }, { filename: file });
+    }, { filename: file, allowInlineConfig: false });
     assert.deepEqual(errors, [], `Could not parse ${file}`);
   }
   return imports.toSorted((a, b) => `${a.importer}:${a.specifier}`.localeCompare(`${b.importer}:${b.specifier}`));

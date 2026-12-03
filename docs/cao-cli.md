@@ -34,13 +34,21 @@ gh cao dashboard --repo octo/api --repo octo/web
 ```
 
 Release binaries embed the existing Go server and built dashboard. Collection
-uses the installed gh-aw extension with `gh aw logs --format jsonl` support
-(v1.2.3 or newer). `install-gh-cao.sh` installs gh-aw when missing and asks before
-upgrading an older version; an older campaign manifest cannot lower this minimum.
-Both `gh cao dashboard` and `gh cao dashboard collect` check streaming support
-before workflow discovery and install v1.2.3 if needed, without changing workflows
-or CAO policy. If installation fails, check `gh auth status --hostname github.com`,
-run `gh extension install github/gh-aw --pin v1.2.3 --force`, then retry.
+uses the installed gh-aw extension with `gh aw logs --format jsonl` support.
+`gh cao` requires GitHub CLI v2.68.0 or newer and gh-aw v1.4.4 or newer;
+`install-gh-cao.sh` installs gh-aw when missing and asks before upgrading an
+older version, and an older campaign manifest or policy pin cannot lower these
+minimums. Both `gh cao dashboard` and `gh cao dashboard collect` validate the
+GitHub CLI version, then check gh-aw before workflow discovery. In a control
+repository they install the exact `gh-aw-version` pinned in
+`.github/workflows/cao.json` (raised to v1.4.4 if the pin is older); elsewhere
+they install this build's minimum, v1.4.4, when gh-aw is missing, older, or lacks
+streaming support. They never change workflows or CAO policy. If installation
+fails, check `gh auth status --hostname github.com`, run
+`gh extension install github/gh-aw --pin VERSION --force` with the reported
+version, then retry. The dashboard server requires PostgreSQL 16 or newer and
+DuckDB v2.0.0 or newer for session archives; it fails closed at startup when an
+older server or binary is selected.
 Use an authenticated GitHub CLI and
 Docker or Podman; no Node.js, npm, or Redis setup is needed. Without an explicit
 `--postgres-url` or `CAO_POSTGRES_URL`, the command pulls and starts an owned

@@ -32,7 +32,7 @@ This guide creates a review-ready campaign. Production rollout comes later.
 
 Complete [Set Up CAO](setup-quickstarts.md) so you have a validated control repository. Use a private control repository when the target or required evidence is non-public.
 
-You also need GitHub Agentic Workflows `v1.2.3` or newer:
+You also need GitHub CLI `v2.68.0` and GitHub Agentic Workflows `v1.4.4` or newer:
 
 ```bash
 gh aw version

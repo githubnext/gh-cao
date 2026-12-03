@@ -225,6 +225,7 @@ func nativeEnsureGhAw(ctx context.Context, gh ghExecutor, policy map[string]any)
 	if !ok || !nativeExactVersion.MatchString(required) {
 		return nil, fmt.Errorf("%s gh-aw-version must be a v-prefixed semantic version", policyPath)
 	}
+	required = requiredGHAWVersion(required)
 	current, _ := nativeVersion(ctx, gh)
 	var previous any
 	if current != "" {
@@ -250,6 +251,9 @@ func nativeEnsureGhAw(ctx context.Context, gh ghExecutor, policy map[string]any)
 func nativeUpgrade(cmd *cobra.Command, version string, gh ghExecutor) error {
 	if !nativeExactVersion.MatchString(version) {
 		return nativeErrorf("Invalid gh-aw version: %s", version)
+	}
+	if nativeCompareVersions(version, minimumGHAWVersion) < 0 {
+		return nativeErrorf("gh-aw %s is older than the minimum %s supported by gh cao", version, minimumGHAWVersion)
 	}
 	policy, err := nativeReadValidatedPolicy()
 	if err != nil {

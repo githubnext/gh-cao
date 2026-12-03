@@ -12,12 +12,13 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-const minimumGHAWParseVersion = "v1.4.4"
-
 // workflowFrontmatter uses gh-aw for metadata; the YAML check only rejects
 // ambiguous input before invoking the parser.
 func workflowFrontmatter(ctx context.Context, gh ghExecutor, content, workflowPath string) (_ map[string]any, resultErr error) {
 	if err := validateWorkflowFrontmatter(content); err != nil {
+		return nil, err
+	}
+	if _, err := requireGHAW(ctx, gh); err != nil {
 		return nil, err
 	}
 	file, err := os.CreateTemp(".", ".cao-workflow-*.md")
@@ -37,7 +38,7 @@ func workflowFrontmatter(ctx context.Context, gh ghExecutor, content, workflowPa
 	}
 	stdout, stderr, err := gh(ctx, "aw", "parse", file.Name(), "--base-dir", filepath.Dir(workflowPath))
 	if err != nil {
-		return nil, commandError("gh aw parse failed; install github/gh-aw "+minimumGHAWParseVersion+" or newer with parse support and ensure workflow imports are available", stderr, err)
+		return nil, commandError("gh aw parse failed; install github/gh-aw "+minimumGHAWVersion+" or newer with parse support and ensure workflow imports are available", stderr, err)
 	}
 	value, err := nativeDecodeJSON([]byte(stdout))
 	if err != nil {

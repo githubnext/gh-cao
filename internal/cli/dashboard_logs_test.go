@@ -462,48 +462,98 @@ func TestDashboardProgressPreservesQuotaPause(t *testing.T) {
 }
 
 func TestDashboardLogsPrerequisite(t *testing.T) {
-	for _, mode := range []string{"installed", "stderr-help", "missing", "outdated", "install-fails", "still-unsupported", "canceled"} {
-		t.Run(mode, func(t *testing.T) {
-			calls := 0
+	for _, test := range []struct {
+		name        string
+		policy      string
+		gh          string
+		aw          string
+		help        string
+		stderrHelp  bool
+		installed   string
+		installFail bool
+		cancel      bool
+		install     string
+		wantError   string
+	}{
+		{name: "installed", aw: minimumGHAWVersion, help: "--format jsonl"},
+		{name: "stderr-help", aw: minimumGHAWVersion, help: "--format jsonl", stderrHelp: true},
+		{name: "newer installed is kept", aw: "v9.0.0", help: "--format jsonl"},
+		{name: "missing", installed: minimumGHAWVersion, install: minimumGHAWVersion},
+		{name: "outdated", aw: "v1.2.3", help: "--format jsonl", installed: minimumGHAWVersion, install: minimumGHAWVersion},
+		{name: "unsupported", aw: minimumGHAWVersion, help: "--format tsv", installed: minimumGHAWVersion, install: minimumGHAWVersion},
+		{name: "policy pin", policy: `{"version":1,"gh-aw-version":"v1.5.0"}`, aw: minimumGHAWVersion, help: "--format jsonl", installed: "v1.5.0", install: "v1.5.0"},
+		{name: "policy pin replaces newer install", policy: `{"version":1,"gh-aw-version":"v1.5.0"}`, aw: "v9.0.0", help: "--format jsonl", installed: "v1.5.0", install: "v1.5.0"},
+		{name: "policy pin already installed", policy: `{"version":1,"gh-aw-version":"v1.5.0"}`, aw: "v1.5.0", help: "--format jsonl"},
+		{name: "policy pin mismatch after install", policy: `{"version":1,"gh-aw-version":"v1.5.0"}`, installed: "v1.6.0", install: "v1.5.0", wantError: "installed gh-aw v1.6.0 does not match the required v1.5.0"},
+		{name: "missing policy pin", policy: `{"version":1}`, wantError: "gh-aw-version must be"},
+		{name: "policy pin below minimum", policy: `{"version":1,"gh-aw-version":"v0.93.1"}`, installed: minimumGHAWVersion, install: minimumGHAWVersion},
+		{name: "invalid policy pin", policy: `{"version":1,"gh-aw-version":"latest"}`, wantError: "gh-aw-version must be"},
+		{name: "unreadable policy", policy: `{`, wantError: "cao.json"},
+		{name: "old gh", gh: "2.40.0", wantError: "GitHub CLI v2.40.0 is older than the required " + minimumGitHubCLIVersion},
+		{name: "install-fails", installFail: true, install: minimumGHAWVersion, wantError: "gh extension install github/gh-aw --pin " + minimumGHAWVersion + " --force"},
+		{name: "still-older", installed: "v1.3.0", install: minimumGHAWVersion, wantError: "installed gh-aw v1.3.0 is older than the required " + minimumGHAWVersion},
+		{name: "still-unsupported", aw: minimumGHAWVersion, help: "--format tsv", installed: minimumGHAWVersion, install: minimumGHAWVersion, wantError: "does not support"},
+		{name: "canceled", aw: minimumGHAWVersion, help: "--format tsv", cancel: true, wantError: "context canceled"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			t.Chdir(t.TempDir())
+			if test.policy != "" {
+				if err := os.MkdirAll(filepath.Dir(policyPath), 0o755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(policyPath, []byte(test.policy), 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			ghVersion := test.gh
+			if ghVersion == "" {
+				ghVersion = strings.TrimPrefix(minimumGitHubCLIVersion, "v")
+			}
+			aw, help, installed := test.aw, test.help, ""
 			ctx, cancel := context.WithCancel(t.Context())
 			defer cancel()
 			err := ensureDashboardLogs(ctx, func(_ context.Context, args ...string) (string, string, error) {
-				calls++
-				if calls == 1 || calls == 3 {
-					if !slices.Equal(args, []string{"aw", "logs", "--help"}) {
-						t.Fatalf("unexpected prerequisite check: %v", args)
+				switch strings.Join(args, " ") {
+				case "--version":
+					return "gh version " + ghVersion + " (2025-03-06)", "", nil
+				case "aw version":
+					if aw == "" {
+						return "", "unknown command", errors.New("missing")
 					}
-					if mode == "installed" || calls == 3 && mode != "still-unsupported" {
-						return "--format jsonl", "", nil
-					}
-					if mode == "stderr-help" {
-						return "", "--format jsonl", nil
-					}
-					if mode == "canceled" {
+					return "gh aw version " + aw, "", nil
+				case "aw logs --help":
+					if test.cancel {
 						cancel()
 					}
-					if mode == "outdated" || mode == "still-unsupported" {
-						return "--format tsv", "", nil
+					if test.stderrHelp {
+						return "", help, nil
 					}
-					return "", "", errors.New("unavailable")
+					return help, "", nil
 				}
-				if !slices.Equal(args, []string{"extension", "install", "github/gh-aw", "--pin", dashboardLogsVersion, "--force"}) {
+				if !slices.Equal(args[:4], []string{"extension", "install", "github/gh-aw", "--pin"}) || len(args) != 6 || args[5] != "--force" {
 					t.Fatalf("prerequisite installation changed workflows or policy: %v", args)
 				}
-				if mode == "install-fails" {
+				if installed != "" {
+					t.Fatalf("repeated installation: %v", args)
+				}
+				installed = args[4]
+				if test.installFail {
 					return "", "PRIVATE_DIAGNOSTIC", errors.New("install failed")
+				}
+				aw = test.installed
+				if test.name != "still-unsupported" {
+					help = "--format jsonl"
 				}
 				return "", "", nil
 			})
-			wantError := mode == "install-fails" || mode == "still-unsupported" || mode == "canceled"
-			if mode == "install-fails" && (err == nil || !strings.Contains(err.Error(), "gh extension install github/gh-aw --pin "+dashboardLogsVersion+" --force")) {
-				t.Fatalf("missing manual recovery command: %v", err)
+			if test.wantError == "" && err != nil || test.wantError != "" && (err == nil || !strings.Contains(err.Error(), test.wantError)) {
+				t.Fatalf("error = %v, want %q", err, test.wantError)
 			}
-			if (err != nil) != wantError || err != nil && strings.Contains(err.Error(), "PRIVATE_DIAGNOSTIC") {
-				t.Fatalf("unexpected prerequisite result: %v", err)
+			if err != nil && strings.Contains(err.Error(), "PRIVATE_DIAGNOSTIC") {
+				t.Fatalf("diagnostics leaked: %v", err)
 			}
-			if (mode == "installed" || mode == "stderr-help" || mode == "canceled") && calls != 1 {
-				t.Fatalf("unnecessary installation: %d calls", calls)
+			if installed != test.install {
+				t.Fatalf("installed %q, want %q", installed, test.install)
 			}
 		})
 	}
