@@ -1,7 +1,4 @@
 ---
-environment:
-  name: ${{ vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && !startsWith(inputs.target_repo || github.repository, format('{0}/', github.repository_owner)) && fromJSON(vars.GH_AW_GITHUB_READ_PAT_REPOSITORIES || '{}')[inputs.target_repo || github.repository] || '' }}
-  deployment: false
 emoji: ":rainbow:"
 description: "Selects repositories and focused workers for bounded, evidence-led repository maintenance."
 intent: Help maintainers make steady repository progress by routing current, actionable work to focused workers without duplicating existing issues or pull requests.

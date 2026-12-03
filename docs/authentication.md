@@ -388,8 +388,8 @@ mints a fresh installation token for that owner and its exact repository
 selection, which supports both organization-owned Apps and enterprise-owned
 Apps installed in each enrolled organization. PAT mode requires a non-empty
 exact `allowed-repositories` scope, validates every
-`GH_AW_GITHUB_READ_PAT_REPOSITORIES` entry against the expected
-`CAO_PAT_<OWNER>` credential environment, and exposes only that owner's token to its
+`GH_AW_GITHUB_READ_PAT_SLOTS` entry against the expected owner slot, and
+exposes only that slot's token to its
 collection job. Logs, inventory, issue status, and operational-value evidence
 are collected in owner-scoped fragments and merged before the unchanged
 snapshot and cache publication stages. Repository-local workflow-token mode
@@ -550,9 +550,8 @@ The explicit [runtime mode](#runtime-credential-selection) selects the profile.
 | `GH_AW_GITHUB_AUTH_MODE` | Actions variable | `app`, `pat`, or `workflow-token` |
 | `GH_AW_GITHUB_READ_APP_ID`, `GH_AW_GITHUB_WRITE_APP_ID` | Actions variables | Separate App client IDs |
 | `GH_AW_GITHUB_READ_APP_PRIVATE_KEY`, `GH_AW_GITHUB_WRITE_APP_PRIVATE_KEY` | Actions secrets | Corresponding PEM private keys |
-| `CAO_CONTROL_READ_PAT`, `CAO_CONTROL_WRITE_PAT` | Repository Actions secrets | Fine-grained tokens for repositories owned by the control repository owner |
-| `CAO_TARGET_READ_PAT`, `CAO_TARGET_WRITE_PAT` | Secrets in the `CAO_PAT_<OWNER>` environment | Fine-grained tokens for one other resource owner |
-| `GH_AW_GITHUB_READ_PAT_REPOSITORIES`, `GH_AW_GITHUB_WRITE_PAT_REPOSITORIES` | Actions variables | Exact repository-to-credential-environment JSON maps |
+| `CAO_READ_PAT_1`…`4`, `CAO_WRITE_PAT_1`…`4` | Repository Actions secrets | One owner's fine-grained tokens per slot; slot 1 is the control repository owner |
+| `GH_AW_GITHUB_READ_PAT_SLOTS`, `GH_AW_GITHUB_WRITE_PAT_SLOTS` | Actions variables | Exact repository-to-slot JSON maps |
 | `GITHUB_TOKEN` | Provided by Actions | Bounded repository-local access and approved public-only monitoring |
 | `GH_AW_GITHUB_READ_PAT`, `GH_AW_GITHUB_WRITE_PAT`, `GH_AW_GITHUB_TOKEN` | Legacy Actions secrets | Compatibility only for shared-control workflows with no explicit mode; not used by Activity |
 

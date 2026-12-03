@@ -1,7 +1,4 @@
 ---
-environment:
-  name: ${{ vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && !startsWith(inputs.target_repo || github.repository, format('{0}/', github.repository_owner)) && fromJSON(vars.GH_AW_GITHUB_READ_PAT_REPOSITORIES || '{}')[inputs.target_repo || github.repository] || '' }}
-  deployment: false
 name: Modernization / System
 description: Assess or verify one bounded multi-repository modernization engagement with the actual Squad.
 intent: Produce an evidence-backed coordinated modernization proposal, or independently verify the approved system-wide acceptance criteria.
@@ -73,7 +70,7 @@ pre-agent-steps:
     env:
       MODERNIZATION_SOURCE: ${{ github.workspace }}/.modernization-team
       CAO_AUTH_MODE: ${{ vars.GH_AW_GITHUB_AUTH_MODE }}
-      CAO_READ_PAT_REPOSITORIES: ${{ vars.GH_AW_GITHUB_READ_PAT_REPOSITORIES }}
+      CAO_READ_PAT_SLOTS: ${{ vars.GH_AW_GITHUB_READ_PAT_SLOTS }}
     with:
       script: |
         const { pathToFileURL } = require('node:url');
@@ -102,7 +99,7 @@ pre-agent-steps:
     env:
       PROFILE: ${{ steps.modernization_system_scope.outputs.mode }}
       APP_TOKEN: ${{ steps.modernization_system_app.outputs.token }}
-      PAT_TOKEN: ${{ vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && steps.modernization_system_scope.outputs.mode == 'pat' && secrets.CAO_CONTROL_READ_PAT || '' }}
+      PAT_TOKEN: ${{ vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && steps.modernization_system_scope.outputs.mode == 'pat' && (steps.modernization_system_scope.outputs.slot == '1' && secrets.CAO_READ_PAT_1 || steps.modernization_system_scope.outputs.slot == '2' && secrets.CAO_READ_PAT_2 || steps.modernization_system_scope.outputs.slot == '3' && secrets.CAO_READ_PAT_3 || steps.modernization_system_scope.outputs.slot == '4' && secrets.CAO_READ_PAT_4) || '' }}
     with:
       script: |
         const token = process.env.PROFILE === 'app' ? process.env.APP_TOKEN : process.env.PAT_TOKEN;

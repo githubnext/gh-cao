@@ -1,7 +1,4 @@
 ---
-environment:
-  name: ${{ vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && !startsWith(inputs.target_repo || github.repository, format('{0}/', github.repository_owner)) && fromJSON(vars.GH_AW_GITHUB_READ_PAT_REPOSITORIES || '{}')[inputs.target_repo || github.repository] || '' }}
-  deployment: false
 name: "Bug Bash"
 
 description: "Selects one repository and dispatches one bounded, separately verified investigation of the explicit-zero-default hypothesis."

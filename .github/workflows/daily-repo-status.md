@@ -1,7 +1,4 @@
 ---
-environment:
-  name: ${{ vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && !startsWith(inputs.target_repo || github.repository, format('{0}/', github.repository_owner)) && fromJSON(vars.GH_AW_GITHUB_READ_PAT_REPOSITORIES || '{}')[inputs.target_repo || github.repository] || '' }}
-  deployment: false
 name: "Daily Repo Status"
 description: "Summarizes one repository's previous complete UTC day in one bounded status issue."
 intent: Give maintainers an evidence-backed view of repository progress and the most useful next action, without duplicate reports or unsupported health claims.

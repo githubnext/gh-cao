@@ -42,14 +42,14 @@ func testSetupOptions(t *testing.T, ctx context.Context, root, catalog, binary s
 				}
 				setupAssertJSON(t, result["repositories"], map[string]any{
 					"read": map[string]string{
-						"platform/control": "CAO_PAT_PLATFORM",
-						"platform/alpha":   "CAO_PAT_PLATFORM",
+						"platform/control": "1",
+						"platform/alpha":   "1",
 					},
-					"write": map[string]string{"platform/control": "CAO_PAT_PLATFORM"},
+					"write": map[string]string{"platform/control": "1"},
 				})
 				setupAssertJSON(t, result["secrets"], []map[string]string{
-					{"owner": "platform", "role": "read", "secret": "CAO_CONTROL_READ_PAT"},   // #nosec G101 -- Actions secret name, not a credential value.
-					{"owner": "platform", "role": "write", "secret": "CAO_CONTROL_WRITE_PAT"}, // #nosec G101 -- Actions secret name, not a credential value.
+					{"owner": "platform", "role": "read", "secret": "CAO_READ_PAT_1", "slot": "1"},   // #nosec G101 -- Actions secret name, not a credential value.
+					{"owner": "platform", "role": "write", "secret": "CAO_WRITE_PAT_1", "slot": "1"}, // #nosec G101 -- Actions secret name, not a credential value.
 				})
 			case "github-app":
 				setupAssertJSON(t, result["installationTargets"], map[string]any{

@@ -234,7 +234,7 @@ func TestModeRejectsMalformedPolicy(t *testing.T) {
 }
 
 func TestModeLiveAuthentication(t *testing.T) {
-	for _, profile := range []string{"app", "pat", "pat-target", "none", "unavailable"} {
+	for _, profile := range []string{"app", "pat", "pat-target", "pat-missing", "none", "unavailable"} {
 		t.Run(profile, func(t *testing.T) {
 			t.Chdir(t.TempDir())
 			t.Setenv("CI", "true")
@@ -249,20 +249,21 @@ func TestModeLiveAuthentication(t *testing.T) {
 				endpoint := args[1]
 				switch {
 				case strings.Contains(endpoint, "variables?"):
-					return "GH_AW_GITHUB_AUTH_MODE\nGH_AW_GITHUB_WRITE_APP_ID\nGH_AW_GITHUB_WRITE_PAT_REPOSITORIES", "", nil
-				case strings.Contains(endpoint, "/environments/CAO_PAT_OTHER/secrets?"):
-					return "CAO_TARGET_WRITE_PAT", "", nil
+					return "GH_AW_GITHUB_AUTH_MODE\nGH_AW_GITHUB_WRITE_APP_ID\nGH_AW_GITHUB_WRITE_PAT_SLOTS", "", nil
 				case strings.Contains(endpoint, "secrets?"):
-					return "GH_AW_GITHUB_WRITE_APP_PRIVATE_KEY\nCAO_CONTROL_WRITE_PAT", "", nil
+					return "GH_AW_GITHUB_WRITE_APP_PRIVATE_KEY\nCAO_WRITE_PAT_1\nCAO_WRITE_PAT_3", "", nil
 				case strings.HasSuffix(endpoint, "GH_AW_GITHUB_AUTH_MODE"):
-					return strings.TrimSuffix(profile, "-target"), "", nil
+					return strings.SplitN(profile, "-", 2)[0], "", nil
 				case strings.HasSuffix(endpoint, "GH_AW_GITHUB_WRITE_APP_ID"):
 					return "client-id", "", nil
-				case strings.HasSuffix(endpoint, "GH_AW_GITHUB_WRITE_PAT_REPOSITORIES"):
-					if profile == "pat-target" {
-						return `{"other/target":"CAO_PAT_OTHER"}`, "", nil
+				case strings.HasSuffix(endpoint, "GH_AW_GITHUB_WRITE_PAT_SLOTS"):
+					switch profile {
+					case "pat-target":
+						return `{"other/target":"3"}`, "", nil
+					case "pat-missing":
+						return `{"other/target":"2"}`, "", nil
 					}
-					return `{"owner/repo":"CAO_PAT_OWNER"}`, "", nil
+					return `{"owner/repo":"1"}`, "", nil
 				default:
 					t.Fatalf("unexpected GitHub command: %q", args)
 					return "", "", nil
@@ -273,7 +274,7 @@ func TestModeLiveAuthentication(t *testing.T) {
 				t.Fatal(err)
 			}
 			warning := strings.Contains(stderr.String(), "Live write authentication is not configured")
-			if warning != (profile == "none") {
+			if warning != (profile == "none" || profile == "pat-missing") {
 				t.Fatalf("unexpected authentication warning: %q", stderr)
 			}
 			policy, _ := readPolicy()

@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -145,9 +146,8 @@ func setupSaveFixturePolicy(t *testing.T, f *setupFixture) {
 	setupWrite(t, f.policyPath(), body)
 }
 
-// setupExistingPATs stores existing PATs as the control owner's repository
-// secrets and other owners' environment secrets, returning the keep prompts in
-// setup order.
+// setupExistingPATs stores existing PAT slot secrets, one slot per owner with
+// the control owner in slot 1, returning the keep prompts in setup order.
 func setupExistingPATs(f *setupFixture, targets []string) []string {
 	owners := []string{"platform"}
 	for _, target := range targets {
@@ -157,15 +157,14 @@ func setupExistingPATs(f *setupFixture, targets []string) []string {
 		}
 	}
 	control := f.api.Repositories["platform/control"]
-	control.Secrets = append(control.Secrets, "CAO_CONTROL_READ_PAT")
-	prompts := []string{"Repository secret CAO_CONTROL_READ_PAT already exists."}
-	for _, owner := range owners[1:] {
-		environment := "CAO_PAT_" + strings.ToUpper(owner)
-		control.Environments[environment] = append(control.Environments[environment], "CAO_TARGET_READ_PAT")
-		prompts = append(prompts, "Environment "+environment+" secret CAO_TARGET_READ_PAT already exists.")
+	prompts := []string{}
+	for slot := range owners {
+		secret := "CAO_READ_PAT_" + strconv.Itoa(slot+1)
+		control.Secrets = append(control.Secrets, secret)
+		prompts = append(prompts, "Repository secret "+secret+" already exists.")
 	}
-	control.Secrets = append(control.Secrets, "CAO_CONTROL_WRITE_PAT")
-	return append(prompts, "Repository secret CAO_CONTROL_WRITE_PAT already exists.")
+	control.Secrets = append(control.Secrets, "CAO_WRITE_PAT_1")
+	return append(prompts, "Repository secret CAO_WRITE_PAT_1 already exists.")
 }
 
 func setupWalkTerminal(t *testing.T, ctx context.Context, f *setupFixture, catalog string, steps [][2]string, failure string) string {
@@ -228,13 +227,13 @@ func setupAssertTopology(t *testing.T, f *setupFixture, targets []string, pat bo
 	read := map[string]string{}
 	for _, repository := range repositories {
 		owner, _, _ := strings.Cut(repository, "/")
-		read[repository] = "CAO_PAT_" + strings.ToUpper(owner)
+		read[repository] = strconv.Itoa(slices.Index(owners, owner) + 1)
 	}
 	for role, want := range map[string]map[string]string{
-		"READ": read, "WRITE": {"platform/control": "CAO_PAT_PLATFORM"},
+		"READ": read, "WRITE": {"platform/control": "1"},
 	} {
 		var got map[string]string
-		if err := json.Unmarshal([]byte(remote.Variables["GH_AW_GITHUB_"+role+"_PAT_REPOSITORIES"]), &got); err != nil {
+		if err := json.Unmarshal([]byte(remote.Variables["GH_AW_GITHUB_"+role+"_PAT_SLOTS"]), &got); err != nil {
 			t.Fatal(err)
 		}
 		setupAssertJSON(t, got, want)
@@ -257,7 +256,6 @@ func setupAssertTopologyRequests(t *testing.T, f *setupFixture) {
 			continue
 		}
 		if request == "POST /repos/platform/control/actions/variables" ||
-			strings.HasPrefix(request, "PUT /repos/platform/control/environments/CAO_PAT_") ||
 			strings.HasPrefix(request, "PATCH /repos/platform/control/actions/variables/GH_AW_GITHUB_") {
 			continue
 		}

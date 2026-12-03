@@ -94,8 +94,8 @@ coverage after installation; browser approval does not change CAO policy.
 	token := operatorCommand("token", "Configure explicitly scoped fine-grained PAT pairs", cobra.NoArgs, appendFlags(common,
 		textFlag("expires-in", "Token expiration in days, 1 through 366 (default 30)"),
 		boolFlag("no-open", "Print token-creation URLs instead of opening them"),
-		boolFlag("keep-existing", "Preserve existing repository and environment token secrets"),
-		boolFlag("replace-existing", "Replace existing repository and environment token secrets"),
+		boolFlag("keep-existing", "Preserve existing token secrets"),
+		boolFlag("replace-existing", "Replace existing token secrets"),
 	), authenticate)
 	token.MarkFlagsMutuallyExclusive("keep-existing", "replace-existing")
 	token.Long = `Configure owner-scoped fine-grained PAT pairs when Apps are unavailable.
@@ -104,23 +104,25 @@ Groups the control repository and exact policy allowlist by resource owner and
 guides one read token per owner. The write token covers only the control
 repository by default; --write-repository replaces that default.
 
-Workflows reference only static secret names, never a dynamic secrets lookup:
-  CAO_CONTROL_READ_PAT, CAO_CONTROL_WRITE_PAT
-      repository secrets for repositories owned by the control repository owner
-  CAO_TARGET_READ_PAT, CAO_TARGET_WRITE_PAT
-      secrets in GitHub Environment CAO_PAT_<OWNER> for each other owner
-      (for example, octo-labs uses CAO_PAT_OCTO_LABS)
-GH_AW_GITHUB_READ_PAT_REPOSITORIES and GH_AW_GITHUB_WRITE_PAT_REPOSITORIES map
-each exact repository to its owner's CAO_PAT_<OWNER> environment name.
+Workflows reference only fixed, static repository secrets, never a dynamic
+secrets lookup or a deployment environment:
+  CAO_READ_PAT_1..4, CAO_WRITE_PAT_1..4
+Each owner receives one slot (the control owner uses slot 1), so PAT mode
+supports at most four owners; use a GitHub App for broader fleets.
+GH_AW_GITHUB_READ_PAT_SLOTS and GH_AW_GITHUB_WRITE_PAT_SLOTS map each exact
+repository to its owner's slot. Workflows fail closed before the agent runs
+when a repository has no slot.
 
-Setup inspects existing secrets before changing anything, refuses repository-level
-CAO_TARGET_* secrets, creates missing credential environments, and accepts each
-token only at an interactive gh secret set prompt. It selects PAT mode after
-every secret and map is stored. Rerun it after upgrading from the earlier
-GH_AW_GITHUB_{READ,WRITE}_PAT_<OWNER> secrets; setup lists them for deletion.
+Setup inspects existing secrets before changing anything and refuses
+organization secrets with slot names that this repository would inherit. It
+accepts each token only at an interactive gh secret set prompt and selects PAT
+mode after every secret and map is stored.
 
-Do not add required reviewers, wait timers, or custom deployment protection rules
-to CAO_PAT_* environments. --dry-run is offline when --repo is supplied.`
+Upgrades are staged: setup leaves the earlier GH_AW_GITHUB_*_PAT_REPOSITORIES
+variables and their token secrets untouched, so earlier workflow revisions keep
+working and rollback only reverts workflows. Delete the listed earlier secrets
+after the updated workflows pass validation. --dry-run is offline when --repo is
+supplied.`
 	hosted := operatorCommand("hosted-cli", "Create the dedicated hosted-executor GitHub App", cobra.NoArgs, []operatorFlag{
 		textFlag("repo", "Control repository OWNER/REPO"),
 		{name: "target-repository", description: "Additional exact OWNER/REPO under the control owner (repeatable)", repeat: true},

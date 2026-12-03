@@ -35,7 +35,7 @@ type BootstrapRepository struct {
 	Internal              bool
 	ServerURL             string
 	Secrets               []string
-	Environments          map[string][]string
+	OrganizationSecrets   []string
 	Variables             map[string]string
 	OrganizationVariables map[string]string
 }
@@ -158,37 +158,10 @@ func (a *BootstrapAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			write(http.StatusOK, repo.rest())
 			return
 		}
-		if len(parts) == 5 && parts[3] == "environments" {
-			switch r.Method {
-			case http.MethodGet:
-				if _, exists := repo.Environments[parts[4]]; !exists {
-					writeNotFound(w)
-					return
-				}
-			case http.MethodPut:
-				if !bootstrapName.MatchString(parts[4]) {
-					write(http.StatusBadRequest, map[string]string{"message": "Invalid environment"})
-					return
-				}
-				if _, exists := repo.Environments[parts[4]]; !exists {
-					repo.Environments[parts[4]] = []string{}
-				}
-			default:
-				writeNotFound(w)
-				return
-			}
-			write(http.StatusOK, map[string]string{"name": parts[4]})
-			return
-		}
-		environmentSecrets := len(parts) == 6 && parts[3] == "environments" && parts[5] == "secrets"
-		if (len(parts) == 5 && parts[3] == "actions" && parts[4] == "secrets" || environmentSecrets) && r.Method == http.MethodGet {
+		if len(parts) == 5 && parts[3] == "actions" && (parts[4] == "secrets" || parts[4] == "organization-secrets") && r.Method == http.MethodGet {
 			names := repo.Secrets
-			if environmentSecrets {
-				var exists bool
-				if names, exists = repo.Environments[parts[4]]; !exists {
-					writeNotFound(w)
-					return
-				}
+			if parts[4] == "organization-secrets" {
+				names = repo.OrganizationSecrets
 			}
 			secrets := make([]map[string]string, 0, len(names))
 			for _, name := range names {
@@ -267,7 +240,7 @@ func (a *BootstrapAPI) create(owner, name string, private bool) (*BootstrapRepos
 	}
 	repo := &BootstrapRepository{
 		ID: int64(len(a.Repositories) + 1), Owner: owner, Name: name,
-		Private: private, Environments: map[string][]string{}, Variables: map[string]string{}, ServerURL: a.ServerURL,
+		Private: private, Variables: map[string]string{}, ServerURL: a.ServerURL,
 	}
 	a.Repositories[key] = repo
 	return repo, nil

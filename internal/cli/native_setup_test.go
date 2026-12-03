@@ -519,7 +519,7 @@ func TestNativeSetupTokenDryRun(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	expected := `{"command":"setup-auth","profile":"fine-grained-token","secrets":[{"owner":"org","role":"read","secret":"CAO_CONTROL_READ_PAT"},{"environment":"CAO_PAT_OTHER","owner":"other","role":"read","secret":"CAO_TARGET_READ_PAT"},{"environment":"CAO_PAT_THIRD","owner":"third","role":"write","secret":"CAO_TARGET_WRITE_PAT"}],"repo":"org/control","repositories":{"read":{"org/control":"CAO_PAT_ORG","org/read-only":"CAO_PAT_ORG","other/target":"CAO_PAT_OTHER"},"write":{"third/reviews":"CAO_PAT_THIRD"}}}`
+	expected := `{"command":"setup-auth","profile":"fine-grained-token","secrets":[{"owner":"org","role":"read","secret":"CAO_READ_PAT_1","slot":"1"},{"owner":"other","role":"read","secret":"CAO_READ_PAT_2","slot":"2"},{"owner":"third","role":"write","secret":"CAO_WRITE_PAT_3","slot":"3"}],"repo":"org/control","repositories":{"read":{"org/control":"1","org/read-only":"1","other/target":"2"},"write":{"third/reviews":"3"}}}`
 	actual, _ := json.Marshal(result)
 	var actualValue, expectedValue any
 	if err := json.Unmarshal(actual, &actualValue); err != nil {
@@ -624,15 +624,26 @@ func TestNativeSetupTokenModeOnlyAfterAllSecretsAndMaps(t *testing.T) {
 	}
 }
 
-func TestNativeSetupTokenRejectsRepositoryTargetSecretsAndReportsLegacy(t *testing.T) {
+func TestNativeSetupTokenSlotsFailClosedAndStageMigration(t *testing.T) {
 	nativeSetupTestDirectory(t)
+	t.Run("more owners than slots", func(t *testing.T) {
+		policy := nativeSetupTestPolicy()
+		nativeSetupMap(nativeSetupMap(policy["control-plane"])["scope"])["allowed-repositories"] = []string{"org/control", "a/one", "b/two", "c/three", "d/four"}
+		_, err := nativeSetupAuthenticate(nativeSetupTestCommand(), nil, "token", nativeSetupAuthOptions{repo: "org/control", expires: "30", dryRun: true}, policy)
+		if err == nil || !strings.Contains(err.Error(), "at most 4 repository owners") {
+			t.Fatalf("fifth owner accepted: %v", err)
+		}
+	})
 	for _, test := range []struct {
-		name    string
-		secrets string
-		replace bool
+		name, secrets, inherited, slots string
+		inheritedErr                    error
+		failure                         string
 	}{
-		{name: "repository target secret", secrets: `[{"name":"CAO_TARGET_READ_PAT"}]`, replace: true},
-		{name: "legacy owner secrets", secrets: `[{"name":"CAO_CONTROL_READ_PAT"},{"name":"CAO_CONTROL_WRITE_PAT"},{"name":"GH_AW_GITHUB_WRITE_PAT_ORG"},{"name":"GH_AW_GITHUB_READ_PAT_ORG"},{"name":"GH_AW_GITHUB_READ_PAT"}]`},
+		{name: "kept slot reassigned to another owner", secrets: `[{"name":"CAO_READ_PAT_1"},{"name":"CAO_WRITE_PAT_1"}]`, slots: `{"other/control":"1","org/control":"2"}`, inheritedErr: errors.New("HTTP 404"), failure: "org now uses PAT slot 1 instead of 2"},
+		{name: "malformed existing slot map", secrets: `[]`, slots: `{"org/control":`, inheritedErr: errors.New("HTTP 404"), failure: "is not a repository-to-slot object"},
+		{name: "inherited organization slot secret", secrets: `[]`, inherited: "OTHER\nCAO_WRITE_PAT_2", failure: "organization secret CAO_WRITE_PAT_2 is visible"},
+		{name: "organization secret lookup denied", secrets: `[]`, inheritedErr: errors.New("HTTP 403"), failure: "inherited organization secret lookup failed"},
+		{name: "legacy secrets kept for rollback", secrets: `[{"name":"CAO_READ_PAT_1"},{"name":"CAO_WRITE_PAT_1"},{"name":"CAO_CONTROL_READ_PAT"},{"name":"GH_AW_GITHUB_WRITE_PAT_ORG"},{"name":"GH_AW_GITHUB_READ_PAT_ORG"},{"name":"GH_AW_GITHUB_READ_PAT"}]`, inheritedErr: errors.New("HTTP 404")},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			cmd := nativeSetupTestCommand()
@@ -642,31 +653,43 @@ func TestNativeSetupTokenRejectsRepositoryTargetSecretsAndReportsLegacy(t *testi
 				t.Fatalf("unexpected secret mutation: %v", args)
 				return "", nil
 			})))
-			mutated := false
+			variables := map[string]string{}
 			gh := func(_ context.Context, args ...string) (string, string, error) {
-				switch strings.Join(args[:2], " ") {
-				case "secret list":
+				switch {
+				case strings.Join(args[:2], " ") == "secret list":
 					return test.secrets, "", nil
-				case "variable set":
-					mutated = true
+				case args[0] == "api" && strings.HasSuffix(args[1], "/actions/organization-secrets"):
+					return test.inherited, "", test.inheritedErr
+				case args[0] == "api" && strings.Contains(args[1], "/actions/variables/"):
+					if test.slots == "" {
+						return "", "", errors.New("HTTP 404")
+					}
+					return test.slots, "", nil
+				case strings.Join(args[:2], " ") == "variable set":
+					variables[args[2]] = args[len(args)-1]
 				}
 				return "", "", nil
 			}
-			result, err := nativeSetupAuthenticate(cmd, gh, "token", nativeSetupAuthOptions{repo: "org/control", keep: !test.replace, replace: test.replace, noOpen: true}, nativeSetupTestPolicy())
-			if test.replace {
-				if err == nil || !strings.Contains(err.Error(), "gh secret delete CAO_TARGET_READ_PAT --repo org/control") || mutated {
-					t.Fatalf("repository target secret accepted: err=%v mutated=%v", err, mutated)
+			result, err := nativeSetupAuthenticate(cmd, gh, "token", nativeSetupAuthOptions{repo: "org/control", keep: true, noOpen: true}, nativeSetupTestPolicy())
+			if test.failure != "" {
+				if err == nil || !strings.Contains(err.Error(), test.failure) || len(variables) != 0 {
+					t.Fatalf("setup did not fail closed: err=%v variables=%v", err, variables)
 				}
 				return
 			}
 			if err != nil {
 				t.Fatal(err)
 			}
-			if legacy := result["legacySecrets"]; !reflect.DeepEqual(legacy, []string{"GH_AW_GITHUB_READ_PAT_ORG", "GH_AW_GITHUB_WRITE_PAT_ORG"}) {
+			if legacy := result["legacySecrets"]; !reflect.DeepEqual(legacy, []string{"CAO_CONTROL_READ_PAT", "GH_AW_GITHUB_READ_PAT_ORG", "GH_AW_GITHUB_WRITE_PAT_ORG"}) {
 				t.Fatalf("legacy secrets: %#v", legacy)
 			}
-			if !strings.Contains(stderr.String(), "gh secret delete GH_AW_GITHUB_READ_PAT_ORG --repo org/control") || strings.Contains(stderr.String(), "delete GH_AW_GITHUB_READ_PAT --repo") {
-				t.Fatalf("legacy deletion guidance: %s", stderr.String())
+			// Mixed rollout: earlier workflow revisions keep their maps untouched.
+			want := map[string]string{"GH_AW_GITHUB_READ_PAT_SLOTS": `{"org/control":"1"}`, "GH_AW_GITHUB_WRITE_PAT_SLOTS": `{"org/control":"1"}`, "GH_AW_GITHUB_AUTH_MODE": "pat"}
+			if !reflect.DeepEqual(variables, want) {
+				t.Fatalf("variables: %v", variables)
+			}
+			if !strings.Contains(stderr.String(), "Keep them for rollback") || !strings.Contains(stderr.String(), "gh secret delete GH_AW_GITHUB_READ_PAT_ORG --repo org/control") || strings.Contains(stderr.String(), "delete GH_AW_GITHUB_READ_PAT --repo") {
+				t.Fatalf("staged migration guidance: %s", stderr.String())
 			}
 		})
 	}
@@ -990,14 +1013,13 @@ func TestNativeSetupGuidedTokenAppliesOnlyConsentedScope(t *testing.T) {
 			t.Fatalf("unexpected secure invocation: %s %v", name, args)
 		}
 		call := strings.Join(args, " ")
-		if call != "secret set CAO_CONTROL_READ_PAT --repo org/control" && call != "secret set CAO_CONTROL_WRITE_PAT --repo org/control" && call != "secret set CAO_TARGET_READ_PAT --env CAO_PAT_OTHER --repo org/control" {
+		if call != "secret set CAO_READ_PAT_1 --repo org/control" && call != "secret set CAO_WRITE_PAT_1 --repo org/control" && call != "secret set CAO_READ_PAT_2 --repo org/control" {
 			t.Fatalf("unexpected secret scope: %s", call)
 		}
 		secretCalls++
 		return "", nil
 	})))
 	writeMap := ""
-	environmentCreated := false
 	gh := func(_ context.Context, args ...string) (string, string, error) {
 		call := strings.Join(args, " ")
 		switch {
@@ -1011,13 +1033,12 @@ func TestNativeSetupGuidedTokenAppliesOnlyConsentedScope(t *testing.T) {
 			return `{"nameWithOwner":"other/target","visibility":"PRIVATE"}`, "", nil
 		case call == "secret list --repo org/control --json name":
 			return "[]", "", nil
-		case call == "api repos/org/control/environments/CAO_PAT_OTHER":
-			return "", "", errors.New("not found")
-		case call == "api --method PUT repos/org/control/environments/CAO_PAT_OTHER":
-			environmentCreated = true
+		case strings.HasPrefix(call, "api repos/org/control/actions/organization-secrets "):
 			return "", "", nil
+		case strings.HasPrefix(call, "api repos/org/control/actions/variables/GH_AW_GITHUB_"):
+			return "", "", errors.New("HTTP 404")
 		case strings.HasPrefix(call, "variable set "):
-			if args[2] == "GH_AW_GITHUB_WRITE_PAT_REPOSITORIES" {
+			if args[2] == "GH_AW_GITHUB_WRITE_PAT_SLOTS" {
 				writeMap = args[len(args)-1]
 			}
 			return "", "", nil
@@ -1034,10 +1055,7 @@ func TestNativeSetupGuidedTokenAppliesOnlyConsentedScope(t *testing.T) {
 	if result["profile"] != "token" || secretCalls != 3 {
 		t.Fatalf("guided result=%#v secrets=%d", result, secretCalls)
 	}
-	if !environmentCreated {
-		t.Fatal("target credential environment was not created")
-	}
-	if writeMap != `{"org/control":"CAO_PAT_ORG"}` {
+	if writeMap != `{"org/control":"1"}` {
 		t.Fatalf("read target was granted write credentials: %s", writeMap)
 	}
 	policy, err := readPolicy()
