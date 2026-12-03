@@ -12,7 +12,7 @@ param provisioningImage string
 param ingestionImage string
 @description('Enable only after successful provisioning, explicit ingestion and independent runtime approval.')
 param runtimeEnabled bool = false
-@description('Independently verified private IPv4/loopback ingress peer CIDRs; not client CIDRs.')
+@description('Independently verified ingress peer CIDRs (private IPv4, loopback, or Azure Container Apps reserved ranges); not client CIDRs.')
 @minLength(1)
 param trustedProxyCidrs array
 param githubClientId string

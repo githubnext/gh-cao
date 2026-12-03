@@ -16,13 +16,17 @@ replica is not scale-to-zero or a claim that the deployment is free.
 The public environment has a dedicated delegated subnet; PostgreSQL has a
 separate delegated subnet and linked private DNS, with public access disabled.
 Review the fixed 10.45.0.0/16 network for overlap. Set trustedProxyCidrs to
-independently verified private IPv4/loopback ingress peers, NOT client networks.
-The sample's 10.45.0.0/23 is illustrative, not evidence that the platform uses
-those peers. Never trust all private networks to work around rejected requests.
-Verify actual peers and spoofed-header rejection before admitting users; an
-unsupported platform peer range is a blocker, not permission to bypass the
-hosted trust policy. The platform terminates HTTPS; the private hop to port
-8080 uses HTTP. No direct public container port or alternate frontend is added.
+independently verified ingress peers, NOT client networks. Azure reserves
+100.100.0.0/17, 100.100.128.0/19, 100.100.160.0/19 and 100.100.192.0/19
+for workload-profile environments; ingress peers have been observed in
+100.100.0.0/17, as illustrated by the sample. This is not evidence of your
+actual peers. See [Azure subnet restrictions](https://learn.microsoft.com/azure/container-apps/custom-virtual-networks#restrictions-for-subnet-address-ranges).
+Trust only the verified ranges needed, and ensure untrusted sources cannot
+reach the listener from those ranges. Verify actual peers and spoofed-header
+rejection before admitting users; an unsupported platform peer range is a
+blocker, not permission to bypass the hosted trust policy. The platform
+terminates HTTPS; the private hop to port 8080 uses HTTP. No direct public
+container port or alternate frontend is added.
 
 ## Ordered deployment and activation
 

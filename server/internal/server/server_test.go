@@ -149,7 +149,12 @@ func TestHostedProxyCIDRsFailClosed(t *testing.T) {
 	if len(prefixes) != 2 {
 		t.Fatalf("got %d proxy prefixes, want 2", len(prefixes))
 	}
-	for _, value := range []string{"0.0.0.0/0", "203.0.113.0/24", "not-a-cidr"} {
+	for _, value := range []string{"100.100.0.0/17", "100.100.128.0/19", "100.100.160.0/19", "100.100.192.0/19", "100.100.0.40/32"} {
+		if _, err := parseTrustedProxyPrefixes(value); err != nil {
+			t.Errorf("rejected supported trusted proxy CIDR %q: %v", value, err)
+		}
+	}
+	for _, value := range []string{"0.0.0.0/0", "203.0.113.0/24", "100.64.0.0/10", "100.0.0.0/8", "100.100.0.0/16", "100.100.224.0/19", "10.0.0.0/7", "not-a-cidr"} {
 		if _, err := parseTrustedProxyPrefixes(value); err == nil {
 			t.Fatalf("accepted unsafe trusted proxy CIDR %q", value)
 		}

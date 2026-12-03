@@ -58,8 +58,9 @@ Keep GitHub user/organization/team authorization explicit. The browser never
 receives database credentials or GitHub tokens and never falls back to Pages,
 static operational shards or IndexedDB when hosted services fail. Keep the
 dashboard and OAuth on the same origin. Configure independently verified
-private ingress proxy CIDRs; do not treat sample CIDRs or forwarded headers as
-proof of trusted peers.
+ingress proxy CIDRs, including Azure's reserved workload-profile ranges where
+applicable; do not treat sample CIDRs or forwarded headers as proof of trusted
+peers.
 
 ## Operator-run activation
 
