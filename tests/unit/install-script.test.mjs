@@ -148,7 +148,8 @@ test("installer fixture archive contains every tracked runtime source and no gen
 const fakeGh = `#!/usr/bin/env bash
 set -euo pipefail
 if [[ "$*" == "--version" ]]; then
-  echo "gh version \${FAKE_GH_VERSION:-${supportedGh}} (fake)"
+  version="\${FAKE_GH_VERSION:-${supportedGh}}"
+  echo "gh version \${version#v} (fake)"
   exit 0
 fi
 if [[ "\${1:-}" == cao ]]; then

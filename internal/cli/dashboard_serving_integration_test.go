@@ -464,7 +464,7 @@ func runDashboardServingCLIProcess(t *testing.T, parent context.Context, cli, bi
 	command.Env = append(dashboardServerEnvironment(), "PATH="+directory, "HOME="+directory,
 		"USERPROFILE="+directory, "GH_PATH=", "CAO_POSTGRES_URL="+postgresURL)
 	failed, err := command.CombinedOutput()
-	if err == nil || !bytes.Contains(failed, []byte("automatic gh-aw installation failed")) {
+	if err == nil || !bytes.Contains(failed, []byte("GitHub CLI is unavailable")) {
 		t.Fatalf("native gh-cao did not fail its missing-gh preflight: %v\n%s", err, failed)
 	}
 	if bytes.Contains(failed, []byte("access_token=")) {
