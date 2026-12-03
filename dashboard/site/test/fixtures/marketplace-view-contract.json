@@ -3,6 +3,7 @@
   "view": "marketplace-packages",
   "source": "marketplace-directory",
   "card": "marketplace-package-summary",
+  "runtime-action": { "id": "prepare-marketplace-runtime", "command": "gh cao setup runtime" },
   "lazy-list": true,
   "layout": "full-view",
   "summary-fields": ["package-name", "package-description", "registry-name", "publisher"],

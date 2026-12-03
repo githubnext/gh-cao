@@ -7,6 +7,8 @@ const maximumSize = 256 * 1024;
 const maximumGeneratedWorkflowSize = 500 * 1024;
 // Keep the authoritative dashboard data contract in one bounded document.
 const maximumDashboardDataSpecSize = 300 * 1024;
+// OpenAPI is generated from independently maintained TypeSpec sources.
+const maximumGeneratedOpenApiSize = 300 * 1024;
 const maximumLines = 3000;
 const imageExtensions = new Set([".avif", ".gif", ".ico", ".jpeg", ".jpg", ".png", ".svg", ".webp"]);
 const sourceExtensions = new Set([".js", ".jsx", ".mjs", ".ts", ".tsx"]);
@@ -59,12 +61,14 @@ const oversizedFiles = trackedFiles.filter((file) => {
     ? maximumGeneratedWorkflowSize
     : file === "specs/dashboard-data.md"
       ? maximumDashboardDataSpecSize
-      : maximumSize;
+      : file === "server/spec/generated/openapi.json"
+        ? maximumGeneratedOpenApiSize
+        : maximumSize;
   return size > limit ? [{ file, size, limit }] : [];
 });
 
 if (oversizedFiles.length > 0) {
-  console.error(`Tracked files must not exceed 256 KiB (${maximumSize} bytes), except specs/dashboard-data.md (300 KiB, ${maximumDashboardDataSpecSize} bytes) and generated .github/workflows/*.lock.yml files (500 KiB, ${maximumGeneratedWorkflowSize} bytes):`);
+  console.error(`Tracked files must not exceed 256 KiB (${maximumSize} bytes), except specs/dashboard-data.md (300 KiB, ${maximumDashboardDataSpecSize} bytes), server/spec/generated/openapi.json (300 KiB, ${maximumGeneratedOpenApiSize} bytes), and generated .github/workflows/*.lock.yml files (500 KiB, ${maximumGeneratedWorkflowSize} bytes):`);
   for (const { file, size, limit } of oversizedFiles) {
     console.error(`- ${file} (${size} bytes, limit ${limit} bytes)`);
   }

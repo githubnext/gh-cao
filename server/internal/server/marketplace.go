@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/githubnext/gh-cao/server/internal/hostedcli"
 	"github.com/githubnext/gh-cao/server/internal/logger"
 	"github.com/githubnext/gh-cao/server/internal/marketplace"
 	"github.com/githubnext/gh-cao/server/internal/model"
@@ -18,6 +19,34 @@ import (
 )
 
 var marketplaceLog = logger.New("cao:marketplace")
+
+func (a *App) marketplaceRuntimeStatus(response http.ResponseWriter, request *http.Request) {
+	connection := a.operatorConnection()
+	ctx, cancel := context.WithTimeout(request.Context(), 5*time.Second)
+	defer cancel()
+	response.Header().Set("Cache-Control", "no-store")
+	if a.oauth != nil || a.hostedCLI == nil || a.hostedCLI.local == nil ||
+		connection == nil || !validOperatorAdapterURL(connection.AdapterURL) {
+		writeError(ctx, response, http.StatusNotFound, "Local Marketplace runtime control is unavailable")
+		return
+	}
+	status, content, err := forwardLocalOperator(ctx, http.MethodGet, connection.AdapterURL+"/marketplace/runtime", nil)
+	if err == nil && status == http.StatusServiceUnavailable {
+		writeError(ctx, response, status, "CAO runtime state could not be verified in the local control checkout")
+		return
+	}
+	var result struct {
+		Repository string `json:"repository"`
+		State      string `json:"state"`
+	}
+	if err != nil || status != http.StatusOK || json.Unmarshal(content, &result) != nil ||
+		!hostedcli.ValidRepository(result.Repository) || strings.Contains(result.Repository, "..") ||
+		!hostedcli.LocalRepositoryOperationsAllowed(result.Repository) || (result.State != "ready" && result.State != "missing") {
+		writeError(ctx, response, http.StatusBadGateway, "Local Marketplace runtime status is unavailable")
+		return
+	}
+	writeJSON(response, http.StatusOK, result)
+}
 
 // marketplacePolicyPathEnv overrides the CAO policy path marketplace
 // registries are read from. It is intentionally configurable per spec, since

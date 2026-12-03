@@ -649,6 +649,19 @@ export function validateDashboard(dashboard, dashboardNode, errors) {
         errors
       );
     });
+    actions.forEach((action, index) => {
+      if (!isPlainObject(action) || action['runtime-preparation'] === undefined) return;
+      const id = action['runtime-preparation'];
+      const prepare = typeof id === 'string' ? state.declaredCliActions.get(id) : undefined;
+      if (action.placement !== 'row' || action.level !== 'operate' || action['copy-only'] === true ||
+          !prepare || prepare.placement !== 'row' || prepare.level !== 'operate' ||
+          prepare.command !== 'gh cao setup runtime' || prepare.arguments !== undefined ||
+          prepare['copy-only'] === true || prepare['runtime-preparation'] !== undefined) {
+        errors.push(createError(ERROR_CODES.missingOrInvalidRequiredField,
+          'An executable row action runtime-preparation must reference an unconditional row action for gh cao setup runtime.',
+          `$.dashboard.cli-actions[${index}].runtime-preparation`));
+      }
+    });
   }
 
   /**

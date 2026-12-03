@@ -35,7 +35,7 @@ Use a catalog name such as daily-repo-status[@REF], an explicit OWNER/REPO/PATH.
 a GitHub blob URL, or a local .md file. Catalog names resolve to
 githubnext/gh-cao/.github/workflows/, not the upstream workflows/ shorthand.
 The installed workflow must import shared/control.md with role: standalone
-and its exact workflow identity. Prepare the shared runtime with gh cao setup.
+and its exact workflow identity. Prepare the shared runtime with gh cao setup runtime.
 
 Review and publish the workflow, generated lock and policy together.
 Interactive additions separately offer commit/push

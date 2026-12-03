@@ -4,14 +4,20 @@ The marketplace is a read-only catalog projection. Discovery does not install
 packages or grant control-plane authority.
 
 The separately authorized local operator queue MAY expose confirmed installation
-actions. The dashboard MUST select `gh cao add` for a resolver-produced CAO
-package command and `gh aw add` for a resolver-produced individual workflow
-command, without interpreting a generic workflow as CAO-governed. Queue admission
-and native execution MUST independently require one GitHub source coordinate
-pinned to a full commit and reject extra options. Installation MUST run
+actions. The dashboard MUST preserve the resolver's distinction between CAO
+packages and individual workflows; both install through `gh cao add` in the
+local operator queue, where native validation applies before policy registration.
+Queue admission and native execution MUST independently require one GitHub
+source coordinate pinned to a full commit and reject extra options. Installation MUST run
 noninteractively in the local control checkout, without publication, workflow
 enablement, or dispatch. Hosted execution MUST continue to reject these actions.
 Installation failures MUST be exposed through the normal command queue.
+
+When the local adapter verifies missing runtime files, the dashboard MAY offer
+`gh cao setup runtime` as a separate approval. An unverifiable checkout MUST
+block both actions. A successful preparation MUST trigger a fresh readiness
+check, not installation. Hosted and static dashboards provide terminal
+instructions without inspecting or writing the checkout.
 
 ## Registry configuration
 

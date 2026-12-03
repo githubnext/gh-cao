@@ -225,6 +225,13 @@ namespace Operations {
   @get op extensionUpdateStatus(@query channel?: ExtensionUpdateChannel):
     ExtensionUpdateStatus | BadRequest | Unauthorized | NotFound | Failure<502>;
 
+  /** Local native dashboard only. Checks bare runtime files in the owning CLI's control checkout without changing them. Requires the local bearer capability and native operator actions. Hosted dashboards cannot inspect an operator checkout. A missing runtime and an unverifiable checkout are distinct. Responses are not cached. */
+  @useAuth(BearerAuth)
+  @route("/api/v1/marketplace/runtime")
+  @get op marketplaceRuntime():
+    { @statusCode code: 200; @header cacheControl: "no-store"; @body body: { repository: string; state: "ready" | "missing" } } |
+    Unauthorized | NotFound | Unavailable | Failure<502>;
+
   /** Local `gh cao dashboard` only: installs the confirmed gh cao release in place and restarts the dashboard on the same listener and bearer capability. Requires the local bearer capability; not registered for hosted OAuth deployments. The owning process downloads the platform asset and checksums.txt from the release, verifies the SHA-256 checksum and the binary's reported version, then atomically replaces its executable; any failure leaves the installed extension unchanged. Updates never downgrade, are serialized, and may take several minutes. Returns 409 when the confirmed release is current or no longer offered, 503 when this installation cannot be updated in place (development build, Windows, symlinked or source-checkout executable), and 502 for download or verification failures. Acceptance means the new binary is installed; the dashboard is briefly unavailable while it restarts. */
   @useAuth(BearerAuth)
   @route("/api/v1/extension/update")

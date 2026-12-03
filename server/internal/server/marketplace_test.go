@@ -56,6 +56,47 @@ func TestLocalMarketplaceUsesNativeResolverWithoutServerCredentials(t *testing.T
 	}
 }
 
+func TestMarketplaceRuntimeRequiresNativeCheckoutStatus(t *testing.T) {
+	prefix := "/" + strings.Repeat("a", 48)
+	for _, test := range []struct {
+		name, body string
+		status     int
+		want       int
+	}{
+		{"verified missing", `{"repository":"octo/control","state":"missing"}`, 200, 200},
+		{"unverified", "", 503, 503},
+		{"malformed", `{"repository":"octo/control","state":"unknown"}`, 200, 502},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			adapter := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.Method != http.MethodGet || r.URL.Path != prefix+"/marketplace/runtime" || r.Header.Get("Authorization") != "" {
+					t.Errorf("unexpected adapter request: %s %s", r.Method, r.URL.Path)
+				}
+				w.WriteHeader(test.status)
+				_, _ = w.Write([]byte(test.body))
+			}))
+			defer adapter.Close()
+			local := &LocalOperatorActionsConfig{}
+			app := &App{
+				config:    Config{OperatorActions: &LocalOperatorConfig{AdapterURL: adapter.URL + prefix, OperatorActions: local}},
+				hostedCLI: &hostedCLI{local: local},
+			}
+			request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/v1/marketplace/runtime", nil)
+			response := httptest.NewRecorder()
+			app.marketplaceRuntimeStatus(response, request)
+			if response.Code != test.want || response.Header().Get("Cache-Control") != "no-store" {
+				t.Fatalf("unexpected status response: %d %s", response.Code, response.Body.String())
+			}
+			app.hostedCLI.local = nil
+			response = httptest.NewRecorder()
+			app.marketplaceRuntimeStatus(response, request)
+			if response.Code != http.StatusNotFound {
+				t.Fatalf("non-local status was exposed: %d", response.Code)
+			}
+		})
+	}
+}
+
 func TestLocalMarketplaceRejectsAdapterRedirects(t *testing.T) {
 	prefix := "/" + strings.Repeat("b", 48)
 	var followed bool

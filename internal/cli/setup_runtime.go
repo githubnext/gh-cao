@@ -28,6 +28,7 @@ var setupRuntimeFiles = []string{
 }
 
 func setupRuntimeComplete() (bool, error) {
+	complete := true
 	for _, name := range append(append([]string{}, setupRuntimeFiles...), nativeRuntimeRequiredFiles...) {
 		filename, err := setupDestination(name)
 		if err != nil {
@@ -35,7 +36,8 @@ func setupRuntimeComplete() (bool, error) {
 		}
 		info, err := os.Lstat(filename)
 		if errors.Is(err, os.ErrNotExist) {
-			return false, nil
+			complete = false
+			continue
 		}
 		if err != nil {
 			return false, err
@@ -44,16 +46,41 @@ func setupRuntimeComplete() (bool, error) {
 			return false, fmt.Errorf("setup requires a regular runtime file: %s", name)
 		}
 	}
-	return true, nil
+	return complete, nil
 }
 
 func setupCheckoutRoot(ctx context.Context) error {
-	child := exec.CommandContext(ctx, "git", "rev-parse", "--show-prefix")
+	child := exec.CommandContext(ctx, "git", "rev-parse", "--is-inside-work-tree", "--show-prefix")
+	child.Env = dashboardDisableEnvironment(os.Environ())
 	output, err := child.Output()
-	if err != nil || strings.TrimSpace(string(output)) != "" {
+	if err != nil || strings.TrimSpace(string(output)) != "true" {
 		return errors.New("run gh cao setup from the root of an existing GitHub repository checkout; use gh repo create or gh repo clone explicitly")
 	}
 	return nil
+}
+
+func setupRuntimeCommand(gh ghExecutor) *cobra.Command {
+	return &cobra.Command{
+		Use:   "runtime",
+		Short: "Prepare only the local CAO runtime and tooling",
+		Long: `Prepare missing CAO runtime files in the current repository checkout.
+
+May download the verified CAO release and install the required gh-aw extension
+if missing. Does not write CAO policy, configure credentials or monitoring,
+change GitHub settings, install operations, commit, push, or dispatch workflows.
+Review and publish the prepared files separately before relying on them in Actions.`,
+		Args: cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			if err := setupCheckoutRoot(cmd.Context()); err != nil {
+				return err
+			}
+			if _, err := setupRuntime(cmd, gh); err != nil {
+				return err
+			}
+			_, err := fmt.Fprintln(cmd.OutOrStdout(), "CAO runtime is ready locally. Review and publish any prepared files separately.")
+			return err
+		},
+	}
 }
 
 func setupRuntime(cmd *cobra.Command, gh ghExecutor) (files []string, err error) {
@@ -126,14 +153,17 @@ func setupRuntime(cmd *cobra.Command, gh ghExecutor) (files []string, err error)
 		return nil, err
 	}
 	packages := filepath.Join(staging, "checkout")
-	if output, err := exec.CommandContext(cmd.Context(), "git", "init", "--quiet", packages).CombinedOutput(); err != nil {
+	environment := append(dashboardDisableEnvironment(os.Environ()), "CI=true")
+	init := exec.CommandContext(cmd.Context(), "git", "init", "--quiet", packages)
+	init.Env = environment
+	if output, err := init.CombinedOutput(); err != nil {
 		return nil, fmt.Errorf("initialize isolated CAO installation: %s: %w", output, err)
 	}
 	// gh-aw owns package records and project settings, but operates only in staging.
 	if err := nativeSetupNote(cmd, "Preparing CAO workflows...\n"); err != nil {
 		return nil, err
 	}
-	if _, stderr, err := gh(ghcli.WithDirectory(cmd.Context(), packages), "aw", "add", catalogRepository+"@"+tag, "--no-security-scanner", "--no-gitattributes"); err != nil {
+	if _, stderr, err := gh(ghcli.WithDirectory(cmd.Context(), packages, environment), "aw", "add", catalogRepository+"@"+tag, "--no-security-scanner", "--no-gitattributes"); err != nil {
 		return nil, commandError("unable to prepare CAO root package", stderr, err)
 	}
 	records, err := nativeInstalledPackagesIn(packages)
@@ -148,6 +178,22 @@ func setupRuntime(cmd *cobra.Command, gh ghExecutor) (files []string, err error)
 	}
 	if record == nil || !strings.EqualFold(record.revision, revision) {
 		return nil, errors.New("CAO root package record does not match the selected release revision")
+	}
+	if _, err := os.Lstat(filepath.Join(packages, policyPath)); err == nil {
+		return nil, errors.New("CAO runtime package unexpectedly contains CAO policy")
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return nil, err
+	}
+	workflows, err := os.ReadDir(filepath.Join(packages, ".github", "workflows"))
+	if err != nil {
+		return nil, err
+	}
+	for _, entry := range workflows {
+		switch entry.Name() {
+		case "shared", "cao-validate.yml", "aw.json":
+		default:
+			return nil, fmt.Errorf("CAO runtime package contains an unexpected workflow path: %s", entry.Name())
+		}
 	}
 	if err := nativeSetupNote(cmd, "Downloading and verifying CAO runtime...\n"); err != nil {
 		return nil, err

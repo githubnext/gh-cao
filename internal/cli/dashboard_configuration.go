@@ -42,7 +42,9 @@ type dashboardConfiguration struct {
 func dashboardCheckoutRepository(ctx context.Context) string {
 	ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
 	defer cancel()
-	content, err := exec.CommandContext(ctx, "git", "remote", "get-url", "origin").Output()
+	child := exec.CommandContext(ctx, "git", "remote", "get-url", "origin")
+	child.Env = dashboardDisableEnvironment(os.Environ())
+	content, err := child.Output()
 	if err != nil {
 		log.Print("Local GitHub checkout unavailable; explicitly selected repositories remain built in")
 		return ""

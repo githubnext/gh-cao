@@ -1331,12 +1331,22 @@
         "placement": "row"
       },
       {
+        "id": "prepare-marketplace-runtime",
+        "level": "operate",
+        "label": "Prepare CAO runtime",
+        "description": "Download and verify the bare CAO runtime in the local control checkout and install gh-aw if missing. This does not change policy, configure credentials or monitoring, add this package, publish, or run workflows.",
+        "icon": "download",
+        "command": "gh cao setup runtime",
+        "placement": "row"
+      },
+      {
         "id": "add-marketplace-package",
         "level": "operate",
         "label": "Add",
         "description": "Install this commit-pinned CAO package in the local control checkout. This may download and compile workflow sources. It does not commit, push, enable workflows, or run work. Review the installed files and policy before publication.",
         "icon": "plus",
         "command": "gh cao add {{package-source}}",
+        "runtime-preparation": "prepare-marketplace-runtime",
         "placement": "row"
       },
       {
@@ -1346,6 +1356,7 @@
         "description": "Install this commit-pinned Agentic Workflow in the local control checkout and register it in CAO policy. This does not commit, push, enable, or run it. Review its triggers, permissions, credentials, and generated files before publication.",
         "icon": "plus",
         "command": "gh cao add {{package-source}}",
+        "runtime-preparation": "prepare-marketplace-runtime",
         "placement": "row"
       },
       {

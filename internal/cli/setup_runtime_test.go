@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
 	"strings"
@@ -64,6 +65,12 @@ func setupBootstrapGH(t *testing.T, failure string, calls *[]string) ghExecutor 
 			writeTestFile(t, filepath.Join(base, ".github/aw/packages/root.json"),
 				`{"package":"githubnext/gh-cao","source":"githubnext/gh-cao@v1.2.3","resolvedCommit":"`+revision+`"}`)
 			writeTestFile(t, filepath.Join(base, "AGENTS.md"), "do not install agent instructions")
+			if failure == "policy in package" {
+				writeTestFile(t, filepath.Join(base, policyPath), "{}")
+			}
+			if failure == "operation in package" {
+				writeTestFile(t, filepath.Join(base, ".github/workflows/report.yml"), "not bare runtime")
+			}
 			return "", "", nil
 		case strings.HasPrefix(call, "release download "):
 			for i, arg := range args {
@@ -88,6 +95,71 @@ func setupBootstrapGH(t *testing.T, failure string, calls *[]string) ghExecutor 
 			t.Fatalf("unexpected gh call (no repository creation, publication, dispatch, or secret writes allowed): %q", call)
 			return "", "", nil
 		}
+	}
+}
+
+func TestSetupRuntimeCommandOnlyPreparesBareFiles(t *testing.T) {
+	for _, test := range []struct {
+		name, policy, wantError string
+	}{
+		{name: "fresh"},
+		{name: "existing policy", policy: `{"existing":true}`},
+		{name: "policy in package", wantError: "contains CAO policy"},
+		{name: "operation in package", wantError: "unexpected workflow path"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			nativeSetupTestDirectory(t)
+			if test.policy != "" {
+				writeTestFile(t, policyPath, test.policy)
+			}
+			var calls []string
+			bootstrapGH := setupBootstrapGH(t, test.name, &calls)
+			command := setupCommand(nil, func(ctx context.Context, args ...string) (string, string, error) {
+				switch args[0] {
+				case "release", "attestation", "aw", "extension":
+				case "api":
+					if len(args) > 3 && strings.HasPrefix(args[3], "repos/githubnext/gh-cao/") {
+						break
+					}
+					fallthrough
+				default:
+					t.Fatalf("runtime-only setup called %v", args)
+				}
+				return bootstrapGH(ctx, args...)
+			})
+			command.SetArgs([]string{"runtime"})
+			command.SetOut(&bytes.Buffer{})
+			command.SetErr(&bytes.Buffer{})
+			err := command.Execute()
+			if test.wantError != "" {
+				if err == nil || !strings.Contains(err.Error(), test.wantError) {
+					t.Fatalf("expected %q but got %v", test.wantError, err)
+				}
+			} else if err != nil {
+				t.Fatal(err)
+			}
+			ready, err := setupRuntimeComplete()
+			if err != nil || ready != (test.wantError == "") {
+				t.Fatalf("unexpected runtime readiness %t: %v", ready, err)
+			}
+			policy, err := os.ReadFile(policyPath)
+			if test.policy == "" && !errors.Is(err, os.ErrNotExist) ||
+				test.policy != "" && (err != nil || string(policy) != test.policy) {
+				t.Fatal("runtime-only setup changed policy")
+			}
+			if output, err := exec.Command("git", "ls-files", "--stage").Output(); err != nil || len(output) != 0 {
+				t.Fatalf("runtime-only setup changed the Git index: %s, %v", output, err)
+			}
+			if err := exec.Command("git", "rev-parse", "--verify", "HEAD").Run(); err == nil {
+				t.Fatal("runtime-only setup made a commit")
+			}
+			if ready {
+				calls = nil
+				if err := command.Execute(); err != nil || len(calls) != 0 {
+					t.Fatalf("ready runtime should be reused: %v, %v", calls, err)
+				}
+			}
+		})
 	}
 }
 

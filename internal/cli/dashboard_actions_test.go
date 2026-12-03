@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
 	"runtime"
@@ -59,6 +60,85 @@ func dashboardTestActionExecutable(t *testing.T) string {
 	}
 	t.Setenv("CAO_TEST_CLONE_RECORD", filepath.Join(t.TempDir(), "clone-record"))
 	return executable
+}
+
+func TestDashboardMarketplaceRuntimeGate(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("native dashboard commands are unavailable on Windows")
+	}
+	nativeSetupTestDirectory(t)
+	git := func(args ...string) {
+		t.Helper()
+		if output, err := exec.Command("git", args...).CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %s %v", args, output, err)
+		}
+	}
+	git("remote", "add", "origin", "https://github.com/octo/control.git")
+	executable := filepath.Join(t.TempDir(), "native-command")
+	writeTestFile(t, executable, "#!/bin/sh\nprintf '%s\\n' \"$*\"\n")
+	if err := os.Chmod(executable, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	ctx := context.WithValue(t.Context(), dashboardConfigurationKey{}, &dashboardConfiguration{monitoringPath: filepath.Join(t.TempDir(), "monitoring.json")})
+	filename, cleanup, err := startDashboardActionAdapterWithExecutable(ctx, []string{"octo/monitored"}, t.TempDir(), executable, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer cleanup()
+	data, err := os.ReadFile(filename)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var config struct{ AdapterURL string }
+	if err := json.Unmarshal(data, &config); err != nil {
+		t.Fatal(err)
+	}
+	request := func(method, path, id, body string) (int, string) {
+		t.Helper()
+		req, err := http.NewRequestWithContext(t.Context(), method, config.AdapterURL+path, strings.NewReader(body))
+		if err != nil {
+			t.Fatal(err)
+		}
+		req.Header.Set("X-Command-ID", id)
+		response, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = response.Body.Close() }()
+		content, err := io.ReadAll(response.Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return response.StatusCode, string(content)
+	}
+	if status, body := request("GET", "/marketplace/runtime", "", ""); status != 200 ||
+		!strings.Contains(body, `"state":"missing"`) || !strings.Contains(body, `"repository":"octo/control"`) {
+		t.Fatalf("runtime status: %d %s", status, body)
+	}
+	pinned := `["add","octo/catalog/reports@` + strings.Repeat("a", 40) + `"]`
+	if _, body := request("POST", "/execute", "1", pinned); !strings.Contains(body, "No command was started.") {
+		t.Fatalf("Add bypassed missing runtime: %s", body)
+	}
+	if _, body := request("POST", "/execute", "2", `["setup","runtime"]`); !strings.Contains(body, `"data":"setup runtime\n"`) ||
+		!strings.Contains(body, `"exitCode":0`) || strings.Contains(body, "Monitoring approved") {
+		t.Fatalf("unexpected preparation execution: %s", body)
+	}
+	for _, file := range append(append([]string{}, setupRuntimeFiles...), nativeRuntimeRequiredFiles...) {
+		writeTestFile(t, file, "synthetic runtime file")
+	}
+	if status, body := request("GET", "/marketplace/runtime", "", ""); status != 200 || !strings.Contains(body, `"state":"ready"`) {
+		t.Fatalf("runtime status did not refresh: %d %s", status, body)
+	}
+	if _, body := request("POST", "/execute", "3", pinned); !strings.Contains(body, `"exitCode":0`) {
+		t.Fatalf("Add did not reach native CLI: %s", body)
+	}
+	git("remote", "set-url", "origin", "https://github.com/octo/other.git")
+	if status, body := request("GET", "/marketplace/runtime", "", ""); status != 503 {
+		t.Fatalf("replacement checkout was accepted: %d %s", status, body)
+	}
+	if _, body := request("POST", "/execute", "4", `["setup","runtime"]`); !strings.Contains(body, "No command was started.") {
+		t.Fatalf("preparation escaped checkout binding: %s", body)
+	}
 }
 
 func TestDashboardEnrollmentExecutesWithoutTerminalApproval(t *testing.T) {
@@ -200,7 +280,13 @@ func TestDashboardInstallExecutesCanonicalCommand(t *testing.T) {
 		{"init", `["init"]`, `"data":"init\n"`},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			filename, cleanup, err := startDashboardActionAdapterWithExecutable(t.Context(), nil, t.TempDir(), dashboardTestActionExecutable(t), nil)
+			executable := dashboardTestActionExecutable(t)
+			dashboardGitOutput(t, os.Environ(), "init", "--quiet")
+			dashboardGitOutput(t, os.Environ(), "remote", "add", "origin", "https://github.com/octo/control.git")
+			for _, file := range append(append([]string{}, setupRuntimeFiles...), nativeRuntimeRequiredFiles...) {
+				writeTestFile(t, file, "synthetic runtime file")
+			}
+			filename, cleanup, err := startDashboardActionAdapterWithExecutable(t.Context(), nil, t.TempDir(), executable, nil)
 			if err != nil {
 				t.Fatal(err)
 			}

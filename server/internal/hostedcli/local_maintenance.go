@@ -28,6 +28,9 @@ func PlanLocalMaintenance(command string) (Plan, error) {
 		return Plan{}, err
 	}
 	if hasPrefix(tokens, "gh", "cao", "setup") {
+		if len(tokens) == 4 && tokens[3] == "runtime" {
+			return Plan{Kind: KindLocalRuntimeSetup, Program: "gh-cao", Args: tokens[2:]}, nil
+		}
 		return planCAOSetup(tokens[3:])
 	}
 	if hasPrefix(tokens, "gh", "cao", "init") && len(tokens) == 3 {

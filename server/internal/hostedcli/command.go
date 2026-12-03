@@ -16,6 +16,8 @@ const (
 	KindWorkflowRun Kind = "workflow-run"
 	// KindCaoSetup prepares local policy and public monitoring scope through the native CLI.
 	KindCaoSetup Kind = "cao-setup"
+	// KindLocalRuntimeSetup prepares bare runtime files in the local checkout only.
+	KindLocalRuntimeSetup Kind = "local-runtime-setup"
 	// KindCaoReposAdd stages local policy enrollment through the native CLI.
 	KindCaoReposAdd Kind = "cao-repos-add"
 	// KindCaoCampaignMode stages one campaign's local policy mode through the native CLI.

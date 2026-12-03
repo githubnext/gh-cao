@@ -16,21 +16,26 @@ import (
 
 var log = logging.New("cao:gh")
 
-type directoryKey struct{}
+type executionScopeKey struct{}
 
-// WithDirectory scopes a child command without changing the process directory.
-func WithDirectory(ctx context.Context, directory string) context.Context {
-	return context.WithValue(ctx, directoryKey{}, directory)
+type executionScope struct {
+	directory   string
+	environment []string
+}
+
+// WithDirectory scopes a child command without changing the process directory or environment.
+func WithDirectory(ctx context.Context, directory string, environment []string) context.Context {
+	return context.WithValue(ctx, executionScopeKey{}, executionScope{directory, environment})
 }
 
 func Exec(ctx context.Context, args ...string) (string, string, error) {
-	if directory, ok := ctx.Value(directoryKey{}).(string); ok {
+	if scope, ok := ctx.Value(executionScopeKey{}).(executionScope); ok {
 		binary, err := gh.Path()
 		if err != nil {
 			return "", "", err
 		}
 		child := exec.CommandContext(ctx, binary, args...)
-		child.Dir = directory
+		child.Dir, child.Env = scope.directory, scope.environment
 		var stdout, stderr bytes.Buffer
 		child.Stdout, child.Stderr = &stdout, &stderr
 		err = child.Run()

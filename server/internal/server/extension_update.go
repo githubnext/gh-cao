@@ -52,8 +52,9 @@ func (a *App) extensionUpdateAdapter(response http.ResponseWriter, request *http
 	return connection.AdapterURL, true
 }
 
-func (a *App) forwardExtensionUpdate(ctx context.Context, method, target string, body []byte) (int, []byte, error) {
-	// #nosec G704 -- extensionUpdateAdapter admits only the validated loopback adapter URL.
+// forwardLocalOperator expects a target built from a validated loopback adapter URL.
+func forwardLocalOperator(ctx context.Context, method, target string, body []byte) (int, []byte, error) {
+	// #nosec G704 -- callers admit only the validated loopback adapter URL.
 	forward, err := http.NewRequestWithContext(ctx, method, target, bytes.NewReader(body))
 	if err != nil {
 		return 0, nil, err
@@ -104,7 +105,7 @@ func (a *App) extensionUpdateStatus(response http.ResponseWriter, request *http.
 	}
 	ctx, cancel := context.WithTimeout(request.Context(), 45*time.Second)
 	defer cancel()
-	status, content, err := a.forwardExtensionUpdate(ctx, http.MethodGet, adapter+"/extension?channel="+url.QueryEscape(channel), nil)
+	status, content, err := forwardLocalOperator(ctx, http.MethodGet, adapter+"/extension?channel="+url.QueryEscape(channel), nil)
 	if err != nil {
 		writeError(request.Context(), response, http.StatusBadGateway, "local gh cao process is unavailable")
 		return
@@ -144,7 +145,7 @@ func (a *App) installExtensionUpdate(response http.ResponseWriter, request *http
 	_ = http.NewResponseController(response).SetWriteDeadline(time.Now().Add(6 * time.Minute))
 	ctx, cancel := context.WithTimeout(request.Context(), 6*time.Minute)
 	defer cancel()
-	status, content, err := a.forwardExtensionUpdate(ctx, http.MethodPost, adapter+"/extension/update", body)
+	status, content, err := forwardLocalOperator(ctx, http.MethodPost, adapter+"/extension/update", body)
 	if err != nil {
 		writeError(request.Context(), response, http.StatusBadGateway, "local gh cao process is unavailable")
 		return

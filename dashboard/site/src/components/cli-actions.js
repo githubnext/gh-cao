@@ -10,11 +10,13 @@ import { createDialogSelector } from './dialog-selector.js';
 import { currentCommandOrigin } from '../command-origin.js';
 import { enqueueCliCommand, attachCliCommand, cliQueueAvailable, subscribeCanonicalDashboardView } from '../data-processor.js';
 import { publishNotification } from '../notification-service.js';
+import { localCliQueueAvailable } from '../backend-mode.js';
+import { fetchMarketplaceRuntime } from '../remote-data-backend.js';
 
 const cliCommandSummaryContext = { pages: [] };
 const debugCliActions = createDebug('cli-actions');
 
-/** @type {Array<{ id: string, level?: import('../action-model.js').ActionLevel, verb?: string, label: string, description?: string, icon: string, command: string, 'preview-command'?: string, placement?: 'toolbar'|'settings'|'view'|'row', 'copy-only'?: boolean, selector?: import('../dialog-selector.js').DialogSelector, arguments?: Array<{ id: string, label: string, description?: string, type: 'boolean', flag: string, default?: boolean }> }>} */
+/** @type {Array<{ id: string, level?: import('../action-model.js').ActionLevel, verb?: string, label: string, description?: string, icon: string, command: string, 'preview-command'?: string, placement?: 'toolbar'|'settings'|'view'|'row', 'copy-only'?: boolean, 'runtime-preparation'?: string, selector?: import('../dialog-selector.js').DialogSelector, arguments?: Array<{ id: string, label: string, description?: string, type: 'boolean', flag: string, default?: boolean }> }>} */
 let declaredCliActions = [];
 let declaredCliActionsCanExecute = true;
 let cliActionCommandTooltipCount = 0;
@@ -198,7 +200,7 @@ function commandPreview(action, values, templateValues, context) {
 
 /**
  * @param {{ id: string, label: string, description?: string, icon: string, command: string, 'preview-command'?: string, 'copy-only'?: boolean, selector?: import('../dialog-selector.js').DialogSelector, arguments?: Array<{ id: string, label: string, description?: string, type: 'boolean', flag: string, default?: boolean }> }} action
- * @param {{ presentation?: 'menu'|'settings'|'row', templateValues?: Record<string, string>, context?: Record<string, string>, canExecute?: boolean, showRowLabel?: boolean, batch?: { targets: Array<Record<string, string>>, error?: string, warning?: string } }} [options]
+ * @param {{ presentation?: 'menu'|'settings'|'row', templateValues?: Record<string, string>, context?: Record<string, string>, canExecute?: boolean, showRowLabel?: boolean, batch?: { targets: Array<Record<string, string>>, error?: string, warning?: string }, onQueued?: (id: string) => void }} [options]
  */
 function renderCliActionControl(action, options = {}) {
   const presentation = actionPresentation(normalizeAction(action, { id: action.id, type: 'cli' }));
@@ -371,6 +373,7 @@ function renderCliActionControl(action, options = {}) {
             tone: 'success',
             action: { label: 'View', run: () => { window.location.hash = commandHash; } }
           });
+          options.onQueued?.(command.id);
         } catch (error) {
           if (scope.signal.aborted) return;
           const message = error instanceof Error ? error.message : 'Could not queue command.';
@@ -530,6 +533,10 @@ function renderCliActionControl(action, options = {}) {
 export function renderRowCliAction(actionId, templateValues, options = {}) {
   const action = declaredCliActions.find((candidate) => candidate.id === actionId);
   if (!action) return null;
+  if (action['runtime-preparation']) {
+    const prepare = declaredCliActions.find(candidate => candidate.id === action['runtime-preparation']);
+    return prepare && renderRuntimeGatedAction(action, prepare, templateValues) || null;
+  }
   const { trigger, dialog } = renderCliActionControl({
     ...action,
     ...(options.level && { level: options.level }),
@@ -543,6 +550,83 @@ export function renderRowCliAction(actionId, templateValues, options = {}) {
     showRowLabel: options.showLabel === true
   });
   return h('span', { className: 'table-cli-action-control' }, trigger, dialog);
+}
+
+/**
+ * @param {typeof declaredCliActions[number]} action
+ * @param {typeof declaredCliActions[number]} prepare
+ * @param {Record<string, string>} templateValues
+ */
+function renderRuntimeGatedAction(action, prepare, templateValues) {
+  const root = h('div', { className: 'table-cli-action-control' });
+  const status = h('span', { role: 'status' });
+  const controls = h('div');
+  root.append(status, controls);
+  const scope = createFactoryScope();
+  scope.bind(root);
+  const canExecute = declaredCliActionsCanExecute && localCliQueueAvailable();
+  /**
+   * @param {typeof action} declaration
+   * @param {Record<string, string>} values
+   * @param {(id: string) => void} [onQueued]
+   */
+  const show = (declaration, values, onQueued) => {
+    const { trigger, dialog } = renderCliActionControl(declaration, {
+      presentation: 'row', showRowLabel: true, canExecute, templateValues: values, onQueued
+    });
+    controls.replaceChildren(trigger, dialog);
+  };
+  if (!canExecute) {
+    status.append('This dashboard cannot check or change your checkout. In the local control checkout, run ',
+      h('code', null, prepare.command), ' before adding.');
+    show(action, templateValues);
+    return root;
+  }
+  /** @param {string} message */
+  const unavailable = message => {
+    status.textContent = message;
+    controls.replaceChildren(h('button', { type: 'button', onClick: () => void check() }, 'Recheck CAO runtime'));
+  };
+  /** @param {string} id */
+  const observePreparation = async id => {
+    status.textContent = 'Preparing CAO runtime…';
+    controls.replaceChildren();
+    try {
+      const { command } = await attachCliCommand(id, () => {}, scope.signal);
+      if (scope.signal.aborted) return;
+      if (command.status === 'completed') await check();
+      else unavailable('CAO runtime preparation did not complete. See Commands for details.');
+    } catch (error) {
+      if (scope.signal.aborted) return;
+      debugCliActions({ event: 'runtime-preparation-status-unavailable', errorName: diagnosticErrorName(error) });
+      unavailable('CAO runtime preparation status is unavailable. See Commands for details.');
+    }
+  };
+  const check = async () => {
+    status.textContent = 'Checking local CAO runtime…';
+    controls.replaceChildren();
+    try {
+      const result = await fetchMarketplaceRuntime(scope.signal);
+      if (scope.signal.aborted) return;
+      if (typeof result?.repository !== 'string' || !/^[\w.-]+\/[\w.-]+$/.test(result.repository) ||
+          !['ready', 'missing'].includes(result.state)) {
+        throw new Error('Invalid runtime status');
+      }
+      if (result.state === 'ready') {
+        status.textContent = `CAO runtime ready in ${result.repository}.`;
+        show(action, templateValues);
+      } else {
+        status.textContent = `CAO runtime is missing in ${result.repository}. Prepare it before adding this package.`;
+        show({ ...prepare, description: `Local control checkout: ${result.repository}. ${prepare.description ?? ''}` }, {}, id => void observePreparation(id));
+      }
+    } catch (error) {
+      if (scope.signal.aborted) return;
+      debugCliActions({ event: 'runtime-status-unavailable', errorName: diagnosticErrorName(error) });
+      unavailable('CAO runtime state could not be verified. No package can be added.');
+    }
+  };
+  void check();
+  return root;
 }
 
 /**
