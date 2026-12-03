@@ -20,6 +20,7 @@ function document(file) {
   } catch (error) {
     if (!(error instanceof SyntaxError)) throw error;
     debug({ event: 'parse', status: 'invalid-json', error: diagnosticErrorName(error) });
+    // eslint-disable-next-line preserve-caught-error -- Parser messages can contain artifact data.
     throw new TypeError('Artifact must contain valid grader JSON');
   }
   if (!value || typeof value !== 'object' || Array.isArray(value)

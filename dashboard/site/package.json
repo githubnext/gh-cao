@@ -23,25 +23,25 @@
     "vite": "8.3.4"
   },
   "dependencies": {
-    "@xterm/addon-fit": "^0.10.0",
-    "@xterm/addon-web-links": "^0.11.0",
-    "@xterm/xterm": "^5.5.0",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/addon-web-links": "^0.12.0",
+    "@xterm/xterm": "^6.0.0",
     "esbuild": "^0.28.2",
     "strip-ansi": "^7.2.0",
-    "yaml": "^2.9.0"
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.5",
-    "@playwright/test": "^1.63.0",
-    "@types/node": "^24.13.4",
-    "eslint": "^9.39.5",
-    "fake-indexeddb": "^6.2.5",
-    "globals": "^16.5.0",
-    "jsdom": "^26.1.0",
-    "lighthouse": "^13.4.1",
-    "puppeteer-core": "^25.10.0",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.15.0",
+    "fake-indexeddb": "^6.2.8",
+    "globals": "^17.14.0",
+    "jsdom": "^31.0.1",
+    "lighthouse": "^13.6.0",
+    "puppeteer-core": "^25.19.0",
     "source-map-js": "file:packages/source-map-compat",
-    "typescript": "^5.9.2",
-    "vitest": "^5.0.5"
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   }
 }

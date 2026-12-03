@@ -26,7 +26,7 @@ func runWorkflowParse(t *testing.T, args []string) (string, string, error) {
 		if os.Getenv("CAO_REQUIRE_GH_AW_PARSE") == "1" {
 			t.Fatalf("gh aw parse is required: %v", err)
 		}
-		t.Skipf("gh aw parse unavailable; install github/gh-aw %s or newer: %v", minimumGHAWParseVersion, err)
+		t.Skipf("gh aw parse unavailable; install github/gh-aw %s or newer: %v", minimumGHAWVersion, err)
 	}
 	cmd := exec.Command("gh", args...)
 	var stdout, stderr strings.Builder
@@ -88,7 +88,7 @@ func TestVerifyStandaloneFrontmatterFailsClosed(t *testing.T) {
 			t.Chdir(t.TempDir())
 			installWorkflowFixture(t, tt.source)
 			gh := func(_ context.Context, args ...string) (string, string, error) { return runWorkflowParse(t, args) }
-			err := verifyStandaloneWorkflow(context.Background(), gh, ".github/workflows/daily-repo-status.md", "daily-repo-status")
+			err := verifyStandaloneWorkflow(context.Background(), withMinimumRuntime(gh), ".github/workflows/daily-repo-status.md", "daily-repo-status")
 			if (err == nil) != tt.valid {
 				t.Fatalf("valid=%v error=%v", tt.valid, err)
 			}
@@ -103,7 +103,7 @@ func TestWorkflowFrontmatterCLI(t *testing.T) {
 		failure                    bool
 	}{
 		{"metadata comes from CLI", `{"if":"cli"}`, "", "", false},
-		{"unavailable", "", "unknown command parse", minimumGHAWParseVersion, true},
+		{"unavailable", "", "unknown command parse", minimumGHAWVersion, true},
 		{"missing import", "", "import not found", "import not found", true},
 		{"invalid JSON", `oops`, "", "invalid JSON", false},
 		{"duplicate JSON", `{"on":{},"on":{}}`, "", "duplicate", false},
@@ -131,7 +131,7 @@ func TestWorkflowFrontmatterCLI(t *testing.T) {
 				}
 				return tt.output, "", nil
 			}
-			result, err := workflowFrontmatter(context.Background(), gh, standaloneFixture, ".github/workflows/test.md")
+			result, err := workflowFrontmatter(context.Background(), withMinimumRuntime(gh), standaloneFixture, ".github/workflows/test.md")
 			if tt.want != "" && (err == nil || !strings.Contains(err.Error(), tt.want)) {
 				t.Fatalf("error=%v want=%s", err, tt.want)
 			}
@@ -164,7 +164,7 @@ func TestWorkflowFrontmatterCleanupFailure(t *testing.T) {
 				}
 				return `{}`, "", nil
 			}
-			_, err := workflowFrontmatter(context.Background(), gh, standaloneFixture, ".github/workflows/test.md")
+			_, err := workflowFrontmatter(context.Background(), withMinimumRuntime(gh), standaloneFixture, ".github/workflows/test.md")
 			if err == nil || !strings.Contains(err.Error(), "remove private workflow parse file") ||
 				(parseFailure && !strings.Contains(err.Error(), "parse failed")) {
 				t.Fatalf("expected cleanup error and any parse error, got %v", err)
@@ -177,7 +177,7 @@ func TestWorkflowFrontmatterRealCLI(t *testing.T) {
 	t.Chdir(t.TempDir())
 	installSharedControlFixture(t)
 	gh := func(_ context.Context, args ...string) (string, string, error) { return runWorkflowParse(t, args) }
-	result, err := workflowFrontmatter(context.Background(), gh, workflowDispatchFixture, ".github/workflows/test.md")
+	result, err := workflowFrontmatter(context.Background(), withMinimumRuntime(gh), workflowDispatchFixture, ".github/workflows/test.md")
 	if err != nil || result["if"] != "needs.pre_activation.outputs.cao_authorized == 'true'" {
 		t.Fatalf("result=%v error=%v", result, err)
 	}
@@ -188,7 +188,7 @@ func TestWorkflowFrontmatterRealCLI(t *testing.T) {
 	if err := os.Remove(".github/workflows/shared/control.md"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := workflowFrontmatter(context.Background(), gh, workflowDispatchFixture, ".github/workflows/test.md"); err == nil {
+	if _, err := workflowFrontmatter(context.Background(), withMinimumRuntime(gh), workflowDispatchFixture, ".github/workflows/test.md"); err == nil {
 		t.Fatal("missing import was accepted")
 	}
 }

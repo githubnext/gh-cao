@@ -419,7 +419,7 @@ async function curateDirtyAudits(database, shards, options) {
  * is read or deleted. Legacy totals without the hint get one discovery pass.
  * @param {IDBDatabase} database
  * @param {Shard[]} shards
- * @param {Parameters<import('./indexeddb.js').maintainCanonicalDatabase>[1]} options
+ * @param {Parameters<typeof import('./indexeddb.js').maintainCanonicalDatabase>[1]} options
  */
 async function pruneFailureLogs(database, shards, options) {
   if (shards.find(({ id }) => id === TOTALS_ID)?.failureLogs === false) return 0;
@@ -494,7 +494,7 @@ async function pruneFailureLogs(database, shards, options) {
 
 /**
  * @param {IDBDatabase} database
- * @param {Parameters<import('./indexeddb.js').maintainCanonicalDatabase>[1] & {
+ * @param {Parameters<typeof import('./indexeddb.js').maintainCanonicalDatabase>[1] & {
  * entityStores: readonly string[], runLinkedStores: readonly string[]
  * }} options
  */

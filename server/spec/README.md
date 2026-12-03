@@ -226,6 +226,9 @@ refreshes `package-lock.json`, regenerates all artifacts and runs the tests.
 Review and commit the manifest, lockfile and any changed generated outputs
 together, then run `npm run check`.
 
+The repository-root `npm run update-deps` also updates this package alongside
+the other repository manifests, regenerates the contracts, and runs these tests.
+
 The Go server has **two authentication profiles**: the loopback local profile
 requires an `Authorization: Bearer` capability for protected `/api/` routes;
 hosted mode requires an authorized `cao_session` cookie and `X-CSRF-Token` on

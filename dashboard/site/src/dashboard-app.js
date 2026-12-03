@@ -62,7 +62,7 @@
         setLoadingProgressState(document, state);
       });
       const cancelCommand = offerCancelCommand(document);
-      /** @type {ReturnType<import('./webmcp/runtime.js').startDashboardWebMCP>} */
+      /** @type {ReturnType<typeof import('./webmcp/runtime.js').startDashboardWebMCP> | null} */
       let dashboardWebMCP = null;
       const stopDashboardAppUpdates = usesRemoteDataBackend(document)
         ? () => {}

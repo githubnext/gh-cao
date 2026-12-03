@@ -116,7 +116,10 @@ func setupRuntime(cmd *cobra.Command, gh ghExecutor) (files []string, err error)
 	if len(match) != 2 {
 		return nil, errors.New("CAO release manifest has no valid minimum gh-aw version")
 	}
-	required := match[1]
+	required := requiredGHAWVersion(match[1])
+	if err := requireGitHubCLI(cmd.Context(), gh); err != nil {
+		return nil, err
+	}
 	if err := nativeSetupNote(cmd, "Checking gh-aw...\n"); err != nil {
 		return nil, err
 	}

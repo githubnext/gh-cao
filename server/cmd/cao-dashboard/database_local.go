@@ -15,6 +15,7 @@ import (
 	"github.com/spf13/cobra"
 
 	debuglogger "github.com/githubnext/gh-cao/server/internal/logger"
+	"github.com/githubnext/gh-cao/server/internal/postgresconn"
 	grants "github.com/githubnext/gh-cao/server/postgres"
 )
 
@@ -45,6 +46,9 @@ func provisionLocalDatabase(ctx context.Context, endpoint, password, namespace s
 		return errors.New("cannot open the managed PostgreSQL administrator")
 	}
 	defer func() { _ = db.Close() }()
+	if err := postgresconn.CheckServerVersion(ctx, db); err != nil {
+		return err
+	}
 	_, err = db.ExecContext(ctx, `
 DO $roles$
 BEGIN

@@ -57,8 +57,8 @@ const files = entries.map((entry) => entry.path);
 function localJavaScriptImports(archiveEntries) {
   const sources = archiveEntries.filter((entry) => /\.[cm]?js$/.test(entry.path));
   const imports = [];
-  const linter = new Linter({ configType: "eslintrc" });
-  linter.defineRule("archive-imports", {
+  const linter = new Linter();
+  const rule = {
     create(context) {
       function record(node, kind) {
         const specifier = node?.type === "Literal" ? node.value
@@ -77,12 +77,13 @@ function localJavaScriptImports(archiveEntries) {
         },
       };
     },
-  });
+  };
   for (const { path: file, content } of sources) {
     const errors = linter.verify(content.toString("utf8"), {
-      parserOptions: { ecmaVersion: "latest", sourceType: "module" },
-      rules: { "archive-imports": "error" },
-    }, { filename: file });
+      languageOptions: { ecmaVersion: "latest", sourceType: "module" },
+      plugins: { archive: { rules: { imports: rule } } },
+      rules: { "archive/imports": "error" },
+    }, { filename: file, allowInlineConfig: false });
     assert.deepEqual(errors, [], `Could not parse ${file}`);
   }
   return imports.toSorted((a, b) => `${a.importer}:${a.specifier}`.localeCompare(`${b.importer}:${b.specifier}`));

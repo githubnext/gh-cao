@@ -142,6 +142,10 @@ A reusable result declared in `dashboard.queries` as a closed, structured projec
 
 A safe-output operation that completed successfully and created or applied its declared effect. A recorded request, staged preview, deferred output, delegated placeholder, skipped action, or failed handler is not delivery. Delivery is the first of three lifecycle stages, followed by adoption and attributed contribution. See the [Value specification](https://github.com/githubnext/gh-cao/blob/main/specs/value.md#22-delivery-adoption-survival-and-attributed-contribution).
 
+## Delivery reservation
+
+The short-lived lock that serializes non-queue delivery admission in the operational store, distinct from the durable delivery marker and from the safe-output **Delivery** stage. Reserving a delivery reports it as already committed when its durable marker exists, as in progress when an unexpired reservation exists, and otherwise records a reservation that expires after the requested time to live. Only the holder's explicit release or expiry ends a reservation; remembering or forgetting the durable marker does not. See [Server operational storage](https://github.com/githubnext/gh-cao/blob/main/specs/server-operational-storage.md).
+
 ## Dispatch
 
 The bounded handoff by which a coordinator starts a worker with one selected target and a resolved control envelope. A dispatch is an event within a campaign run, not a campaign or agent.
@@ -249,6 +253,10 @@ A control repository whose own visibility is public, so its policy, workflow run
 ## Public-only monitoring
 
 A setup profile for a public control repository that monitors currently public repositories with the workflow `GITHUB_TOKEN` and no App or PAT. Policy records it as `control-plane.activity.public-only: true` with exact repository names, never a wildcard. Activity verifies public visibility and unchanged repository identity before discovery and again before log collection, and blocks publication if either check fails. It grants no campaign activation, safe output, or live authority. See [Public-only monitoring quickstart](authentication.md#public-only-monitoring-quickstart).
+
+## Release update control
+
+The local dashboard's footer control for updating the installed `gh cao` extension to a newer published release. It is offered only when the owning local CLI advertises it, never on hosted or OAuth-authenticated dashboards. The operator chooses the `latest` or `prerelease` channel and explicitly installs a named version, which must still be the newest on that channel. The CLI verifies the release asset's SHA-256 checksum and the downloaded binary's version before atomically replacing the executable, then the dashboard restarts on the same listener address and access token. See CAOD-SHELL-013 through 017 in the [dashboard specification](https://github.com/githubnext/gh-cao/blob/main/specs/dashboard.md).
 
 ## Repair database
 
