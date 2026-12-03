@@ -132,7 +132,7 @@ export function renderCampaignRouteShell(context, config) {
       }
       const campaignName = campaignNameForRoute(campaignId, workflows);
       const titleLink = campaignTitleLink(campaignName, workflows);
-      debugCampaignRouteShell({ event: 'route-render', tab: config.currentTab, status: 'matched', workflowCount: workflows.length });
+      debugCampaignRouteShell({ event: 'route-render', tab: config.currentTab, status: 'matched', workflowCount: workflows.length, hasSourceLink: titleLink !== null });
       return {
         allocation: {
           title: campaignName,
