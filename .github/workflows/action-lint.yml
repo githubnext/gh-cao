@@ -42,13 +42,13 @@ jobs:
           )
           set +e
           set -o pipefail
-          # actionlint 1.7.12 predates cache-mode; promotion contracts check its value and job overrides.
+          # actionlint 1.7.12 predates workflow- and job-level cache-mode; promotion contracts check its values.
           docker run --rm --network none --cap-drop ALL \
             --security-opt no-new-privileges \
             --volume "$PWD:/repo:ro" --workdir /repo \
             rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 \
             -ignore 'unknown permission scope "vulnerability-alerts"' \
-            -ignore '^unexpected key "cache-mode" for "workflow" section\.' \
+            -ignore '^unexpected key "cache-mode" for "(workflow|job)" section\.' \
             "${workflow_files[@]}" 2>&1 | tee /tmp/actionlint.txt
           actionlint_status=${PIPESTATUS[0]}
 

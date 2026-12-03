@@ -76,7 +76,10 @@ Pre-update failure leaves a prerelease; post-update failure requires inspection,
 without automatic rollback.
 
 Promotion's GitHub.com `cache-mode: read` denies cache writes through scoped
-job tokens. No job overrides it.
+job tokens. The contracts, dashboard, and server jobs that execute the
+candidate revision narrow it to `cache-mode: none`, so candidate code holds no
+cache token and can neither save nor restore default-branch cache entries. No
+job widens it.
 Unsupported GHES versions must omit this key without an equivalent guarantee.
 Docs cache npm downloads, never `node_modules`, and always run `npm ci` with
 lockfile integrity checks. Approval follows validation and does not protect
