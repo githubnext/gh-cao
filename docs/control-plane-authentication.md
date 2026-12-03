@@ -237,14 +237,39 @@ gh cao setup auth token \
 ```
 
 The command groups the exact repositories by resource owner and creates one
-owner-scoped read secret and, where needed, one owner-scoped write secret. For
-example, owner `acme` uses `GH_AW_GITHUB_READ_PAT_ACME` and
-`GH_AW_GITHUB_WRITE_PAT_ACME`. It stores non-secret repository-to-secret-name
-maps in `GH_AW_GITHUB_READ_PAT_REPOSITORIES` and
-`GH_AW_GITHUB_WRITE_PAT_REPOSITORIES`, then sets
-`GH_AW_GITHUB_AUTH_MODE=pat` only after every secret and map has been stored.
-Existing App credentials may remain during validation; they are inactive while
-the mode is `pat`.
+owner-scoped read token and, where needed, one owner-scoped write token.
+Tokens for the control repository owner are repository secrets named
+`CAO_CONTROL_READ_PAT` and `CAO_CONTROL_WRITE_PAT`. Tokens for each other owner
+are secrets named `CAO_TARGET_READ_PAT` and `CAO_TARGET_WRITE_PAT` in a GitHub
+Environment named `CAO_PAT_<OWNER>`; for example, owner `octo-labs` uses
+environment `CAO_PAT_OCTO_LABS`. The command creates a missing environment only
+after inspecting existing secrets. It stores non-secret
+repository-to-credential-environment maps in
+`GH_AW_GITHUB_READ_PAT_REPOSITORIES` and `GH_AW_GITHUB_WRITE_PAT_REPOSITORIES`,
+then sets `GH_AW_GITHUB_AUTH_MODE=pat` only after every secret and map has been
+stored. Existing App credentials may remain during validation; they are
+inactive while the mode is `pat`.
+
+Workflows reference only these four static secret names. A worker job selects
+the `CAO_PAT_<OWNER>` environment for a target outside the control owner, so
+GitHub exposes only that owner's target tokens to the job and does not pass
+every repository secret to the runner, as a dynamic `secrets[...]` lookup would.
+Jobs use `deployment: false` and therefore do not create deployment records.
+This design has these constraints:
+
+- Rerun `gh cao setup auth token` after upgrading from the earlier
+  `GH_AW_GITHUB_{READ,WRITE}_PAT_<OWNER>` secrets. Old map values fail closed.
+- Do not create repository or organization secrets named `CAO_TARGET_READ_PAT`
+  or `CAO_TARGET_WRITE_PAT`; jobs without a credential environment would
+  inherit them.
+- Do not add required reviewers, wait timers or custom deployment protection
+  rules to `CAO_PAT_*` environments; they would block unattended jobs.
+- A safe-output repository owned by neither the control owner nor the
+  dispatched target's owner is not supported in PAT mode, and PAT-mode
+  modernization system assessment is limited to repositories owned by the
+  control repository owner. Use App mode for those topologies.
+- Environment secrets in private repositories require a plan that supports
+  environments for private repositories.
 
 The command reads `.github/workflows/cao.json`, opens one host-aware
 fine-grained-token form for each owner and role with a 30-day expiration and

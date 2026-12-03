@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -180,8 +181,17 @@ func checkLiveAuthentication(cmd *cobra.Command, gh ghExecutor) {
 				log.Print("Live authentication PAT-map metadata is invalid")
 				return
 			}
-			for _, secret := range repositories {
-				configured = configured || (strings.HasPrefix(secret, "GH_AW_GITHUB_WRITE_PAT_") && has(secrets, secret))
+			controlOwner := strings.Split(repository, "/")[0]
+			for target, environment := range repositories {
+				if configured || !strings.HasPrefix(environment, "CAO_PAT_") {
+					continue
+				}
+				if strings.EqualFold(strings.Split(target, "/")[0], controlOwner) {
+					configured = has(secrets, "CAO_CONTROL_WRITE_PAT")
+					continue
+				}
+				scoped, err := run("api", "/repos/"+repository+"/environments/"+url.PathEscape(environment)+"/secrets?per_page=100", "--paginate", "--jq", ".secrets[].name")
+				configured = err == nil && has(scoped, "CAO_TARGET_WRITE_PAT")
 			}
 		}
 	}

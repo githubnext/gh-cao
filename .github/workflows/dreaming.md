@@ -1,4 +1,7 @@
 ---
+environment:
+  name: ${{ vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && !startsWith(inputs.target_repo || github.repository, format('{0}/', github.repository_owner)) && fromJSON(vars.GH_AW_GITHUB_READ_PAT_REPOSITORIES || '{}')[inputs.target_repo || github.repository] || '' }}
+  deployment: false
 name: "Dreaming"
 
 description: "Selects repositories with an existing AGENTS.md and dispatches a bounded ambient-context curation review."

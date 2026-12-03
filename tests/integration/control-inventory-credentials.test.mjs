@@ -494,7 +494,7 @@ test("PAT resolution separates control from target and rejects missing, mixed or
     await assert.rejects(invoke(["acme/private-b"]), /multiple PAT secrets/);
     await assert.rejects(invoke(["acme/private-a"], { CAO_INVENTORY_READ_PAT: "", CAO_WORKFLOW_TOKEN: "workflow-token" }), /credential is unavailable/);
     await assert.rejects(invoke(["acme/private-a"], { CAO_READ_PAT_REPOSITORIES: "{}" }), /mapping/);
-    await assert.rejects(invoke(["acme/private-a"], { CAO_READ_PAT_REPOSITORIES: "[" }), /repository-to-secret-name/);
+    await assert.rejects(invoke(["acme/private-a"], { CAO_READ_PAT_REPOSITORIES: "[" }), /repository-to-credential-environment/);
     assert.equal(api.minted.length, 0);
   } finally {
     await api.close();
@@ -619,9 +619,9 @@ test("verification wiring selects only the mapped control PAT without serializin
     const env = Object.fromEntries(Object.entries(step.env).map(([name, value]) => [name, interpolate(value, {
       vars: {
         GH_AW_GITHUB_AUTH_MODE: mode,
-        GH_AW_GITHUB_READ_PAT_REPOSITORIES: JSON.stringify({ "acme/control": "CONTROL_PAT", "acme/target": "TARGET_PAT" }),
+        GH_AW_GITHUB_READ_PAT_REPOSITORIES: JSON.stringify({ "acme/control": "CAO_PAT_ACME", "other/target": "CAO_PAT_OTHER" }),
       },
-      secrets: { CONTROL_PAT: "control-pat", TARGET_PAT: "never-expose-target", UNRELATED: "never-expose-unrelated" },
+      secrets: { CAO_CONTROL_READ_PAT: "control-pat", CAO_TARGET_READ_PAT: "never-expose-target", UNRELATED: "never-expose-unrelated" },
       github: { repository: "acme/control", token: "workflow-token" },
       steps: { "control-token": { outputs: { token: "control-token" } } },
       inputs: {},

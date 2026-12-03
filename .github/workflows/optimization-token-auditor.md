@@ -1,4 +1,7 @@
 ---
+environment:
+  name: ${{ vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && !startsWith(inputs.target_repo || github.repository, format('{0}/', github.repository_owner)) && fromJSON(vars.GH_AW_GITHUB_READ_PAT_REPOSITORIES || '{}')[inputs.target_repo || github.repository] || '' }}
+  deployment: false
 name: "Optimization / Token Auditor"
 
 description: "Audits one repository's measured agentic-workflow AI Credit, token use, and reliability."

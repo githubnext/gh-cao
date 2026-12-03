@@ -511,7 +511,7 @@ func TestNativeSetupTokenDryRun(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	expected := `{"command":"setup-auth","profile":"fine-grained-token","secrets":[{"owner":"org","role":"read","secret":"GH_AW_GITHUB_READ_PAT_ORG"},{"owner":"other","role":"read","secret":"GH_AW_GITHUB_READ_PAT_OTHER"},{"owner":"third","role":"write","secret":"GH_AW_GITHUB_WRITE_PAT_THIRD"}],"repo":"org/control","repositories":{"read":{"org/control":"GH_AW_GITHUB_READ_PAT_ORG","org/read-only":"GH_AW_GITHUB_READ_PAT_ORG","other/target":"GH_AW_GITHUB_READ_PAT_OTHER"},"write":{"third/reviews":"GH_AW_GITHUB_WRITE_PAT_THIRD"}}}`
+	expected := `{"command":"setup-auth","profile":"fine-grained-token","secrets":[{"owner":"org","role":"read","secret":"CAO_CONTROL_READ_PAT"},{"environment":"CAO_PAT_OTHER","owner":"other","role":"read","secret":"CAO_TARGET_READ_PAT"},{"environment":"CAO_PAT_THIRD","owner":"third","role":"write","secret":"CAO_TARGET_WRITE_PAT"}],"repo":"org/control","repositories":{"read":{"org/control":"CAO_PAT_ORG","org/read-only":"CAO_PAT_ORG","other/target":"CAO_PAT_OTHER"},"write":{"third/reviews":"CAO_PAT_THIRD"}}}`
 	actual, _ := json.Marshal(result)
 	var actualValue, expectedValue any
 	if err := json.Unmarshal(actual, &actualValue); err != nil {
@@ -930,10 +930,15 @@ func TestNativeSetupGuidedTokenAppliesOnlyConsentedScope(t *testing.T) {
 		if name != "gh" || strings.Join(args[:2], " ") != "secret set" || input != nil {
 			t.Fatalf("unexpected secure invocation: %s %v", name, args)
 		}
+		call := strings.Join(args, " ")
+		if call != "secret set CAO_CONTROL_READ_PAT --repo org/control" && call != "secret set CAO_CONTROL_WRITE_PAT --repo org/control" && call != "secret set CAO_TARGET_READ_PAT --env CAO_PAT_OTHER --repo org/control" {
+			t.Fatalf("unexpected secret scope: %s", call)
+		}
 		secretCalls++
 		return "", nil
 	})))
 	writeMap := ""
+	environmentCreated := false
 	gh := func(_ context.Context, args ...string) (string, string, error) {
 		call := strings.Join(args, " ")
 		switch {
@@ -947,6 +952,11 @@ func TestNativeSetupGuidedTokenAppliesOnlyConsentedScope(t *testing.T) {
 			return `{"nameWithOwner":"other/target","visibility":"PRIVATE"}`, "", nil
 		case call == "secret list --repo org/control --json name":
 			return "[]", "", nil
+		case call == "api repos/org/control/environments/CAO_PAT_OTHER":
+			return "", "", errors.New("not found")
+		case call == "api --method PUT repos/org/control/environments/CAO_PAT_OTHER":
+			environmentCreated = true
+			return "", "", nil
 		case strings.HasPrefix(call, "variable set "):
 			if args[2] == "GH_AW_GITHUB_WRITE_PAT_REPOSITORIES" {
 				writeMap = args[len(args)-1]
@@ -965,7 +975,10 @@ func TestNativeSetupGuidedTokenAppliesOnlyConsentedScope(t *testing.T) {
 	if result["profile"] != "token" || secretCalls != 3 {
 		t.Fatalf("guided result=%#v secrets=%d", result, secretCalls)
 	}
-	if writeMap != `{"org/control":"GH_AW_GITHUB_WRITE_PAT_ORG"}` {
+	if !environmentCreated {
+		t.Fatal("target credential environment was not created")
+	}
+	if writeMap != `{"org/control":"CAO_PAT_ORG"}` {
 		t.Fatalf("read target was granted write credentials: %s", writeMap)
 	}
 	policy, err := readPolicy()

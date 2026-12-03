@@ -1,4 +1,7 @@
 ---
+environment:
+  name: ${{ vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && !startsWith(inputs.target_repo || github.repository, format('{0}/', github.repository_owner)) && fromJSON(vars.GH_AW_GITHUB_READ_PAT_REPOSITORIES || '{}')[inputs.target_repo || github.repository] || '' }}
+  deployment: false
 name: "CAO Issue Handoff"
 description: "Assigns one reviewed, actionable CAO campaign issue to Copilot for a draft pull request."
 intent: Advance one approved, bounded campaign finding in this repository without delegating speculative or already-owned work.

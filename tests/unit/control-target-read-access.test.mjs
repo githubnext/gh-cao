@@ -117,7 +117,7 @@ test("every worker mints its read credential for the dispatched target with its 
 
     assert.match(
       credential.env.CAO_TARGET_READ_TOKEN,
-      /^\$\{\{ steps\.cao_target_read_app_token\.outputs\.token \|\| vars\.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets\[fromJSON\(vars\.GH_AW_GITHUB_READ_PAT_REPOSITORIES \|\| '\{\}'\)\[steps\.cao_target_read_scope\.outputs\.full_name\]\]/,
+      /^\$\{\{ steps\.cao_target_read_app_token\.outputs\.token \|\| vars\.GH_AW_GITHUB_AUTH_MODE == 'pat' && \(fromJSON\(vars\.GH_AW_GITHUB_READ_PAT_REPOSITORIES \|\| '\{\}'\)\[steps\.cao_target_read_scope\.outputs\.full_name\] && \(startsWith\(steps\.cao_target_read_scope\.outputs\.full_name, format\('\{0\}\/', github\.repository_owner\)\) && secrets\.CAO_CONTROL_READ_PAT \|\| secrets\.CAO_TARGET_READ_PAT\)\)/,
       `${name} must prefer the target-scoped read App token`,
     );
     assert.doesNotMatch(credential.env.CAO_TARGET_READ_TOKEN, /WRITE/, `${name} must not read with a write credential`);

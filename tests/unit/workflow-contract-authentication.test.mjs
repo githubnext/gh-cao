@@ -429,7 +429,7 @@ test("Dependabot planner scopes its read token to the dispatched target", () => 
   assert.doesNotMatch(appTokenStep, /github\.repository_(owner|name)|github\.event\.repository\.name/);
   assert.match(
     credentialStep,
-    /GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets\[fromJSON\(vars\.GH_AW_GITHUB_READ_PAT_REPOSITORIES \|\| '\{\}'\)\[steps\.cao_target_read_scope\.outputs\.full_name\]\]/,
+    /GH_AW_GITHUB_AUTH_MODE == 'pat' && \(fromJSON\(vars\.GH_AW_GITHUB_READ_PAT_REPOSITORIES \|\| '\{\}'\)\[steps\.cao_target_read_scope\.outputs\.full_name\] && \(startsWith\(steps\.cao_target_read_scope\.outputs\.full_name, format\('\{0\}\/', github\.repository_owner\)\) && secrets\.CAO_CONTROL_READ_PAT \|\| secrets\.CAO_TARGET_READ_PAT\)\)/,
   );
   assert.match(generated, /GITHUB_MCP_SERVER_TOKEN: \$\{\{ steps\.cao_target_read_credential\.outputs\.token \}\}/);
 });
@@ -443,4 +443,20 @@ test("safe-output write App token scopes to the admitted safe-output repository"
   assert.match(writeAppTokenStep, /repositories: \$\{\{ env\.CAO_ROLE == 'direct' && inputs\.safe_output_mode == 'live' && inputs\.target_repo \|\| inputs\.safe_output_repo \|\| github\.repository \}\}/);
   assert.doesNotMatch(writeAppTokenStep, /github\.event\.repository\.name/);
   assert.doesNotMatch(writeAppTokenStep, /repositories: \["\*"\]|repositories: \*/);
+});
+
+test("PAT credentials use static secret names scoped by per-owner environments", () => {
+  const environmentName = "${{ vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && !startsWith(inputs.target_repo || github.repository, format('{0}/', github.repository_owner)) && fromJSON(vars.GH_AW_GITHUB_READ_PAT_REPOSITORIES || '{}')[inputs.target_repo || github.repository] || '' }}";
+  const files = readdirSync(workflowsDirectory).filter(name => name.endsWith(".lock.yml") || name === "cao-validate.yml");
+  assert.ok(files.length > 0);
+  for (const name of files) {
+    const source = workflow(name);
+    assert.doesNotMatch(source, /secrets\[/, `${name} must not index the secrets context dynamically`);
+    for (const [jobName, job] of Object.entries(parse(source).jobs ?? {})) {
+      const { environment, ...rest } = job;
+      if (!/secrets\.CAO_TARGET_(?:READ|WRITE)_PAT/.test(JSON.stringify(rest))) continue;
+      assert.equal(environment?.name, environmentName, `${name} ${jobName} must select the target owner's credential environment`);
+      assert.equal(environment?.deployment, false, `${name} ${jobName} must not create deployments`);
+    }
+  }
 });

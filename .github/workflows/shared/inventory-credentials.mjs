@@ -91,14 +91,14 @@ function patMap(env) {
     if (!mapping || typeof mapping !== "object" || Array.isArray(mapping)) throw new Error();
     return mapping;
   } catch {
-    throw new InventoryError("pat-enrollment-invalid", "GH_AW_GITHUB_READ_PAT_REPOSITORIES must be a repository-to-secret-name object.");
+    throw new InventoryError("pat-enrollment-invalid", "GH_AW_GITHUB_READ_PAT_REPOSITORIES must be a repository-to-credential-environment object.");
   }
 }
 
 function patSecret(mapping, repository) {
   const entries = Object.entries(mapping).filter(([name]) => name.toLowerCase() === repository.toLowerCase());
   if (entries.length !== 1 || !/^[A-Z_][A-Z0-9_]*$/.test(String(entries[0][1]))) {
-    throw new InventoryError("pat-mapping-missing", "The selected PAT profile needs one unambiguous read-secret mapping for every required repository.");
+    throw new InventoryError("pat-mapping-missing", "The selected PAT profile needs one unambiguous credential-environment mapping for every required repository.");
   }
   return entries[0][1];
 }
@@ -255,7 +255,7 @@ export async function withInventoryCredentials({
         const conflictingRepository = repositories.find(repository => patSecret(mapping, repository) !== selected);
         if (conflictingRepository) {
           throw new InventoryError("pat-fleet-unsupported",
-            `PAT inventory spans multiple PAT secrets: the read-secret mappings for ${selectedRepository} (selected credential) and ${conflictingRepository} differ in GH_AW_GITHUB_READ_PAT_REPOSITORIES. `
+            `PAT inventory spans multiple PAT secrets: the credential-environment mappings for ${selectedRepository} (selected credential) and ${conflictingRepository} differ in GH_AW_GITHUB_READ_PAT_REPOSITORIES. `
             + "Precompute receives only the selected inventory PAT and cannot read the entire enrolled fleet with it. "
             + "Configure the App profile (GH_AW_GITHUB_AUTH_MODE=app) with access to every enrolled repository, or dispatch with an explicit in-scope target_repo. "
             + `Run 'gh cao setup --repo ${controlRepository}' to configure approved Apps, then 'gh workflow run cao-validate.yml --repo ${controlRepository} -f verify-credentials=true' and inspect the credential-verification job before retrying. `

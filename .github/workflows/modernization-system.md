@@ -1,4 +1,7 @@
 ---
+environment:
+  name: ${{ vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && !startsWith(inputs.target_repo || github.repository, format('{0}/', github.repository_owner)) && fromJSON(vars.GH_AW_GITHUB_READ_PAT_REPOSITORIES || '{}')[inputs.target_repo || github.repository] || '' }}
+  deployment: false
 name: Modernization / System
 description: Assess or verify one bounded multi-repository modernization engagement with the actual Squad.
 intent: Produce an evidence-backed coordinated modernization proposal, or independently verify the approved system-wide acceptance criteria.
@@ -99,7 +102,7 @@ pre-agent-steps:
     env:
       PROFILE: ${{ steps.modernization_system_scope.outputs.mode }}
       APP_TOKEN: ${{ steps.modernization_system_app.outputs.token }}
-      PAT_TOKEN: ${{ vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets[steps.modernization_system_scope.outputs.secret] || '' }}
+      PAT_TOKEN: ${{ vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && steps.modernization_system_scope.outputs.mode == 'pat' && secrets.CAO_CONTROL_READ_PAT || '' }}
     with:
       script: |
         const token = process.env.PROFILE === 'app' ? process.env.APP_TOKEN : process.env.PAT_TOKEN;

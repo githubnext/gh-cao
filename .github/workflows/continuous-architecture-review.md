@@ -1,4 +1,7 @@
 ---
+environment:
+  name: ${{ vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && !startsWith(inputs.target_repo || github.repository, format('{0}/', github.repository_owner)) && fromJSON(vars.GH_AW_GITHUB_READ_PAT_REPOSITORIES || '{}')[inputs.target_repo || github.repository] || '' }}
+  deployment: false
 name: "Continuous Architecture Review"
 description: "Selects one authorized repository for a bounded architecture implementation"
 intent: Improve the scoped CAO repository through small, verified architecture changes rather than assessment-only findings.

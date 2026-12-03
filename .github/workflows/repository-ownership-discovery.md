@@ -1,4 +1,7 @@
 ---
+environment:
+  name: ${{ vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && !startsWith(inputs.target_repo || github.repository, format('{0}/', github.repository_owner)) && fromJSON(vars.GH_AW_GITHUB_READ_PAT_REPOSITORIES || '{}')[inputs.target_repo || github.repository] || '' }}
+  deployment: false
 name: "Repo Ownership / Discovery"
 description: "Proposes human confirmation of bounded ownership signals for one admitted repository."
 intent: Reduce the effort of identifying potential repository owners while keeping inferred signals distinct from confirmed reviewed mappings.

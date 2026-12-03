@@ -234,7 +234,7 @@ func TestModeRejectsMalformedPolicy(t *testing.T) {
 }
 
 func TestModeLiveAuthentication(t *testing.T) {
-	for _, profile := range []string{"app", "pat", "none", "unavailable"} {
+	for _, profile := range []string{"app", "pat", "pat-target", "none", "unavailable"} {
 		t.Run(profile, func(t *testing.T) {
 			t.Chdir(t.TempDir())
 			t.Setenv("CI", "true")
@@ -250,14 +250,19 @@ func TestModeLiveAuthentication(t *testing.T) {
 				switch {
 				case strings.Contains(endpoint, "variables?"):
 					return "GH_AW_GITHUB_AUTH_MODE\nGH_AW_GITHUB_WRITE_APP_ID\nGH_AW_GITHUB_WRITE_PAT_REPOSITORIES", "", nil
+				case strings.Contains(endpoint, "/environments/CAO_PAT_OTHER/secrets?"):
+					return "CAO_TARGET_WRITE_PAT", "", nil
 				case strings.Contains(endpoint, "secrets?"):
-					return "GH_AW_GITHUB_WRITE_APP_PRIVATE_KEY\nGH_AW_GITHUB_WRITE_PAT_OWNER", "", nil
+					return "GH_AW_GITHUB_WRITE_APP_PRIVATE_KEY\nCAO_CONTROL_WRITE_PAT", "", nil
 				case strings.HasSuffix(endpoint, "GH_AW_GITHUB_AUTH_MODE"):
-					return profile, "", nil
+					return strings.TrimSuffix(profile, "-target"), "", nil
 				case strings.HasSuffix(endpoint, "GH_AW_GITHUB_WRITE_APP_ID"):
 					return "client-id", "", nil
 				case strings.HasSuffix(endpoint, "GH_AW_GITHUB_WRITE_PAT_REPOSITORIES"):
-					return `{"owner/repo":"GH_AW_GITHUB_WRITE_PAT_OWNER"}`, "", nil
+					if profile == "pat-target" {
+						return `{"other/target":"CAO_PAT_OTHER"}`, "", nil
+					}
+					return `{"owner/repo":"CAO_PAT_OWNER"}`, "", nil
 				default:
 					t.Fatalf("unexpected GitHub command: %q", args)
 					return "", "", nil

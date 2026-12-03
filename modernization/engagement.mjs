@@ -134,7 +134,7 @@ export function readyTasks(plan, evidence, candidates, maximum) {
     complete: completed.size === plan.tasks.length };
 }
 
-export function systemReadScope(precompute, requested, mode, mapping = {}) {
+export function systemReadScope(precompute, requested, mode, mapping = {}, controlOwner = "") {
   requireThat(precompute.authorized === true && precompute.control_role === "standalone"
     && precompute.workflow === "modernization-system", "system mission requires standalone admission");
   requireThat(typeof requested === "string", "system requires an explicit repository list");
@@ -153,6 +153,8 @@ export function systemReadScope(precompute, requested, mode, mapping = {}) {
     const secrets = new Set(repositories.map(repository => mapping[repository]));
     requireThat(secrets.size === 1 && typeof [...secrets][0] === "string"
       && /^[A-Z_][A-Z0-9_]*$/i.test([...secrets][0]), "system assessment requires one explicitly mapped fleet read PAT");
+    requireThat(typeof controlOwner === "string" && controlOwner.toLowerCase() === [...owners][0],
+      "PAT system assessment requires repositories owned by the control repository owner");
     secret = [...secrets][0];
   }
   return { owner: [...owners][0], repositories: repositories.map(repository => repository.split("/")[1]).join(","),

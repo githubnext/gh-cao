@@ -90,7 +90,9 @@ test("native system credentials narrow to the complete requested admitted set an
   assert.throws(() => systemReadScope(precompute, "octodemo/api,octodemo/web", "pat",
     { "octodemo/api": "API_READ", "octodemo/web": "WEB_READ" }), /one explicitly mapped/);
   assert.equal(systemReadScope(precompute, "octodemo/api,octodemo/web", "pat",
-    { "octodemo/api": "FLEET_READ", "octodemo/web": "FLEET_READ" }).secret, "FLEET_READ");
+    { "octodemo/api": "CAO_PAT_OCTODEMO", "octodemo/web": "CAO_PAT_OCTODEMO" }, "OctoDemo").secret, "CAO_PAT_OCTODEMO");
+  assert.throws(() => systemReadScope(precompute, "octodemo/api,octodemo/web", "pat",
+    { "octodemo/api": "CAO_PAT_OCTODEMO", "octodemo/web": "CAO_PAT_OCTODEMO" }, "control-org"), /control repository owner/);
 });
 
 test("merge completion requires current-head independent approval and successful complete check evidence", () => {

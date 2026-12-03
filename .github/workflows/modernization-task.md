@@ -1,4 +1,7 @@
 ---
+environment:
+  name: ${{ vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && !startsWith(inputs.target_repo || github.repository, format('{0}/', github.repository_owner)) && fromJSON(vars.GH_AW_GITHUB_READ_PAT_REPOSITORIES || '{}')[inputs.target_repo || github.repository] || '' }}
+  deployment: false
 name: Modernization / Task
 description: File one approved modernization task or implement it with the actual Squad cast.
 intent: Turn a dependency-ready approved modernization task into one linked issue or independently reviewed tested draft pull request.
@@ -33,7 +36,7 @@ on:
     actions: read
 checkout:
   - repository: ${{ inputs.target_repo }}
-    github-token: ${{ github.job == 'agent' && steps.cao_target_read_credential.outputs.token || github.job == 'safe_outputs' && steps.safe-outputs-app-token.outputs.token || github.job == 'safe_outputs' && vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets[fromJSON(vars.GH_AW_GITHUB_WRITE_PAT_REPOSITORIES || '{}')[inputs.target_repo]] || github.job == 'safe_outputs' && vars.GH_AW_GITHUB_AUTH_MODE == '' && (secrets.GH_AW_GITHUB_WRITE_PAT || secrets.GH_AW_GITHUB_TOKEN || secrets.GITHUB_TOKEN) || github.job == 'safe_outputs' && vars.GH_AW_GITHUB_AUTH_MODE == 'workflow-token' && secrets.GITHUB_TOKEN }}
+    github-token: ${{ github.job == 'agent' && steps.cao_target_read_credential.outputs.token || github.job == 'safe_outputs' && steps.safe-outputs-app-token.outputs.token || github.job == 'safe_outputs' && vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && (fromJSON(vars.GH_AW_GITHUB_WRITE_PAT_REPOSITORIES || '{}')[inputs.target_repo] && (startsWith(inputs.target_repo, format('{0}/', github.repository_owner)) && secrets.CAO_CONTROL_WRITE_PAT || secrets.CAO_TARGET_WRITE_PAT)) || github.job == 'safe_outputs' && vars.GH_AW_GITHUB_AUTH_MODE == '' && (secrets.GH_AW_GITHUB_WRITE_PAT || secrets.GH_AW_GITHUB_TOKEN || secrets.GITHUB_TOKEN) || github.job == 'safe_outputs' && vars.GH_AW_GITHUB_AUTH_MODE == 'workflow-token' && secrets.GITHUB_TOKEN }}
     current: true
     fetch-depth: 0
 env:

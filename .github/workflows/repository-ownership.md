@@ -1,4 +1,7 @@
 ---
+environment:
+  name: ${{ vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && !startsWith(inputs.target_repo || github.repository, format('{0}/', github.repository_owner)) && fromJSON(vars.GH_AW_GITHUB_READ_PAT_REPOSITORIES || '{}')[inputs.target_repo || github.repository] || '' }}
+  deployment: false
 name: "Repository Ownership"
 description: "Selects admitted repositories for reviewed ownership discovery and enforcement."
 intent: Help maintainers establish and maintain reviewed ownership for active enrolled repositories without treating missing evidence as absence of an owner.
