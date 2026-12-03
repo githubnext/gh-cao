@@ -23,6 +23,14 @@ import (
 
 func TestMain(m *testing.M) {
 	if os.Getenv("CAO_TEST_SERVING_GH") == "1" {
+		if slices.Equal(os.Args[1:], []string{"--version"}) {
+			_, _ = fmt.Fprintln(os.Stdout, "gh version "+minimumGitHubCLIVersion[1:]+" (2025-03-06)")
+			os.Exit(0)
+		}
+		if slices.Equal(os.Args[1:], []string{"aw", "version"}) {
+			_, _ = fmt.Fprintln(os.Stdout, "gh aw version "+minimumGHAWVersion)
+			os.Exit(0)
+		}
 		if slices.Equal(os.Args[1:], []string{"aw", "logs", "--help"}) {
 			_, _ = fmt.Fprintln(os.Stdout, "--format jsonl")
 			os.Exit(0)
@@ -648,7 +656,8 @@ func runDashboardServingIntegration(t *testing.T, ctx context.Context, binary, b
 		baseGH := dashboardTestGH(t, now)
 		earlyAcquisition := make(chan struct{}, 1)
 		gh := func(ctx context.Context, args ...string) (string, string, error) {
-			if slices.Equal(args, []string{"aw", "logs", "--help"}) {
+			if slices.Equal(args, []string{"aw", "logs", "--help"}) || slices.Equal(args, []string{"aw", "version"}) ||
+				slices.Equal(args, []string{"--version"}) {
 				return baseGH(ctx, args...)
 			}
 			if !output.hasAnnouncedReadiness() {

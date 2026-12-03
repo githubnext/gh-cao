@@ -113,8 +113,10 @@ provision its exact printed namespace using the
 [PostgreSQL setup contract](https://github.com/githubnext/gh-cao/blob/main/server/POSTGRES.md).
 The query server never gains bootstrap credentials. No cloud, Azure, Redis,
 Node.js or npm setup is needed. The release embeds the server and dashboard.
-Streaming logs require gh-aw v1.2.3+; the installer and dashboard collection
-install it when missing.
+Streaming logs require gh-aw v1.4.4+ and GitHub CLI 2.68+. Dashboard collection
+installs the exact `gh-aw-version` pinned in `.github/workflows/cao.json` (or
+v1.4.4 without a policy) when gh-aw is missing or does not match; an older pin
+is raised to v1.4.4. External databases must run PostgreSQL 16 or newer.
 
 Verify GitHub CLI authentication, install the extension, and select the
 GitHub.com repository you can read:

@@ -97,7 +97,11 @@ func diagnose(ctx context.Context, version func(context.Context) (string, error)
 	if !ghAvailable {
 		add("github-cli", "fail", "GitHub CLI is unavailable.", "Install gh and ensure it is on PATH.")
 	} else if match := githubCLIVersionPattern.FindStringSubmatch(output); len(match) != 0 {
-		add("github-cli", "pass", "gh version "+match[1], "")
+		if nativeCompareVersions("v"+match[1], minimumGitHubCLIVersion) < 0 {
+			add("github-cli", "fail", "gh version "+match[1]+" is older than the required "+minimumGitHubCLIVersion+".", "Upgrade GitHub CLI to "+minimumGitHubCLIVersion+" or newer (https://cli.github.com).")
+		} else {
+			add("github-cli", "pass", "gh version "+match[1], "")
+		}
 	} else {
 		ghAvailable = false
 		add("github-cli", "fail", "GitHub CLI returned an unrecognized version.", "Check that gh on PATH is the GitHub CLI.")
@@ -118,7 +122,9 @@ func diagnose(ctx context.Context, version func(context.Context) (string, error)
 			compilerVersion = versionPattern.FindString(stdout + "\n" + stderr)
 		}
 		if compilerVersion == "" {
-			add("gh-aw", "fail", "gh-aw is unavailable or its version could not be determined.", "Install gh-aw with gh extension install github/gh-aw, or repair the existing installation.")
+			add("gh-aw", "fail", "gh-aw is unavailable or its version could not be determined.", "Install gh-aw with gh extension install github/gh-aw --pin "+minimumGHAWVersion+" --force, or repair the existing installation.")
+		} else if nativeCompareVersions(compilerVersion, minimumGHAWVersion) < 0 {
+			add("gh-aw", "fail", "gh-aw version "+compilerVersion+" is older than the required "+minimumGHAWVersion+".", "Run gh extension install github/gh-aw --pin "+minimumGHAWVersion+" --force, or gh cao upgrade-gh-aw "+minimumGHAWVersion+" in a control repository.")
 		} else {
 			add("gh-aw", "pass", "gh-aw version "+compilerVersion, "")
 		}

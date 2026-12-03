@@ -102,6 +102,10 @@ func open(ctx context.Context, dsn, namespace string, config Config, initialize 
 	db.SetMaxOpenConns(4)
 	db.SetMaxIdleConns(2)
 	db.SetConnMaxLifetime(30 * time.Minute)
+	if err := postgresconn.CheckServerVersion(ctx, db); err != nil {
+		_ = db.Close()
+		return nil, err
+	}
 	s := &Store{db: db, namespace: namespace, config: config}
 	if initialize {
 		err = s.initialize(ctx)

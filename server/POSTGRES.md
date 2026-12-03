@@ -1,5 +1,9 @@
 # PostgreSQL provisioning, runtime, and audit retention
 
+PostgreSQL 16 or newer is required. Every canonical, operational and local
+provisioning connection checks `server_version_num` when it opens and fails
+closed against an older server before reading or changing state.
+
 Production startup opens existing state; it does not provision tables, replace
 functions/triggers, create namespaces, retain audit history, or maintain
 canonical partitions. This applies to `serve`, `serve-hosted`, external hosts,
