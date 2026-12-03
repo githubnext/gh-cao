@@ -30,6 +30,12 @@ type Source interface {
 	Blob(ctx context.Context, sha string) ([]byte, error)
 }
 
+// Prefetcher is an optional Source capability that fetches many blobs in
+// bounded batches before evaluators read them one at a time.
+type Prefetcher interface {
+	Prefetch(ctx context.Context, shas []string) error
+}
+
 // Definition is a reviewed gh-aw-value measure definition.
 type Definition struct {
 	Version   int             `json:"version"`
@@ -165,6 +171,24 @@ type blobCache[T any] struct {
 
 func newBlobCache[T any](inspect func(string, []byte) (T, error)) *blobCache[T] {
 	return &blobCache[T]{values: make(map[string]T), inspect: inspect}
+}
+
+// prefetch asks a batching Source for the selected entries not yet inspected.
+func (c *blobCache[T]) prefetch(ctx context.Context, source Source, entries []TreeEntry) error {
+	prefetcher, ok := source.(Prefetcher)
+	if !ok {
+		return nil
+	}
+	var missing []string
+	for _, entry := range entries {
+		if _, cached := c.values[entry.SHA]; !cached {
+			missing = append(missing, entry.SHA)
+		}
+	}
+	if len(missing) == 0 {
+		return nil
+	}
+	return prefetcher.Prefetch(ctx, missing)
 }
 
 func (c *blobCache[T]) get(ctx context.Context, source Source, entry TreeEntry) (T, error) {

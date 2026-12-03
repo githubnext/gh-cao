@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 )
 
 // gitCLISource is a test-only Source over a local clone; production uses reviewed Git transport.
@@ -41,6 +42,11 @@ func (g gitCLISource) Tree(ctx context.Context, commit string, prefixes ...strin
 		entries = append(entries, TreeEntry{Path: path, Mode: fields[0], Kind: fields[1], SHA: fields[2], Size: size})
 	}
 	return entries, nil
+}
+
+func (g gitCLISource) FirstParentBefore(ctx context.Context, tip string, at time.Time) (string, error) {
+	output, err := g.git(ctx, nil, "rev-list", "--first-parent", "-1", "--before="+at.Format(time.RFC3339), tip)
+	return strings.TrimSpace(string(output)), err
 }
 
 func (g gitCLISource) Blob(ctx context.Context, sha string) ([]byte, error) {
@@ -105,4 +111,83 @@ func deref(value *float64) any {
 		return nil
 	}
 	return *value
+}
+
+// TestBackfillConformance natively backfills each published edition from its
+// observed tip and reviewed declaration, and must reproduce every weekly
+// reading plus the imported evidence packet identity.
+func TestBackfillConformance(t *testing.T) {
+	checkout, editions := os.Getenv("GH_AW_CHECKOUT"), os.Getenv("GH_AW_VALUE_EDITIONS")
+	if checkout == "" || editions == "" {
+		t.Skip("set GH_AW_CHECKOUT and GH_AW_VALUE_EDITIONS to run real-data conformance")
+	}
+	source := gitCLISource{checkout}
+	definitions := filepath.Join(editions, "..", "..", "..", ".github", "study", "checked", "definitions")
+	for _, workflow := range []string{"daily-file-diet", "daily-go-test-parallelizer", "schema-feature-coverage"} {
+		t.Run(workflow, func(t *testing.T) {
+			ctx := context.Background()
+			content, err := os.ReadFile(filepath.Join(editions, workflow+".json")) //nolint:gosec // Explicitly selected, test-only edition oracle.
+			if err != nil {
+				t.Fatal(err)
+			}
+			edition, err := DecodeReport(content)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var ref struct {
+				Ref string `json:"ref"`
+			}
+			if err := json.Unmarshal(content, &ref); err != nil {
+				t.Fatal(err)
+			}
+			declaration, err := os.ReadFile(filepath.Join(definitions, workflow+".json")) //nolint:gosec // Explicitly selected, test-only reviewed declaration.
+			if err != nil {
+				declaration, err = source.git(ctx, nil, "show", ref.Ref+":.github/aw/value/"+workflow+".json")
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			def, digest, err := ParseDefinition(declaration)
+			if err != nil || digest != edition.Measurement.Digest {
+				t.Fatalf("declaration digest %s, edition %s, err %v", digest, edition.Measurement.Digest, err)
+			}
+			evaluator, err := New(def)
+			if err != nil {
+				t.Fatal(err)
+			}
+			start, _ := parseInstant(edition.Start)
+			end, _ := parseInstant(edition.End)
+			observed, _ := parseInstant(edition.ObservedAt)
+			weekly, complete, err := Backfill(ctx, source, source, evaluator, ref.Ref, start, end, nil, 1000)
+			if err != nil || !complete {
+				t.Fatalf("backfill complete=%v err=%v", complete, err)
+			}
+			if len(weekly) != len(edition.Weekly) {
+				t.Fatalf("%d readings, edition %d", len(weekly), len(edition.Weekly))
+			}
+			for index, want := range edition.Weekly {
+				got := weekly[index]
+				if got.At != want.At || got.SHA != want.SHA || (got.Value == nil) != (want.Value == nil) ||
+					got.Value != nil && !sameNumber(*got.Value, *want.Value) {
+					t.Errorf("reading %d: got %s %s %v, edition %s %s %v", index, got.At, got.SHA, got.Value, want.At, want.SHA, want.Value)
+				}
+			}
+			repository := edition.Measurement.Repository
+			envelope, err := Envelope(MeasuredReport(def, digest, repository, workflow, start, end, observed, weekly, complete), repository, workflow)
+			if err != nil {
+				t.Fatal(err)
+			}
+			packet := envelope["operational_value_evidence"].(map[string]any)
+			if want := EvidenceID(repository, workflow, edition.Measurement.ID, edition.Measurement.Digest); packet["id"] != want {
+				t.Fatalf("packet id %v, imported %s", packet["id"], want)
+			}
+			t.Logf("%d readings and packet identity reproduced", len(weekly))
+		})
+	}
+}
+
+func sameNumber(a, b json.Number) bool {
+	x, errX := a.Float64()
+	y, errY := b.Float64()
+	return errX == nil && errY == nil && x == y
 }

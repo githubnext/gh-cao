@@ -6,6 +6,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -48,10 +49,13 @@ func (m *goParallel) Measure(ctx context.Context, source Source, sha string) (Sn
 		return snapshot, err
 	}
 	counts := &GoTestCounts{}
+	entries = slices.DeleteFunc(entries, func(entry TreeEntry) bool {
+		return !regularFile(entry) || !strings.HasSuffix(entry.Path, "_test.go") || strings.Contains("/"+entry.Path, "/vendor/")
+	})
+	if err := m.cache.prefetch(ctx, source, entries); err != nil {
+		return snapshot, err
+	}
 	for _, entry := range entries {
-		if !regularFile(entry) || !strings.HasSuffix(entry.Path, "_test.go") || strings.Contains("/"+entry.Path, "/vendor/") {
-			continue
-		}
 		file, err := m.cache.get(ctx, source, entry)
 		if err != nil {
 			return snapshot, err

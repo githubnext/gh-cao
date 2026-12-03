@@ -45,9 +45,11 @@ ARG GOPROXY
 WORKDIR /workspace/server
 COPY server/go.mod server/go.sum ./
 COPY internal/dashboardquery/go.mod internal/dashboardquery/go.sum /workspace/internal/dashboardquery/
+COPY internal/valueprocedure/go.mod /workspace/internal/valueprocedure/
 RUN go mod download
 COPY server/ ./
 COPY internal/dashboardquery/ /workspace/internal/dashboardquery/
+COPY internal/valueprocedure/ /workspace/internal/valueprocedure/
 COPY --from=dashboard-build /workspace/dashboard/site/dist/ ./internal/dashboardassets/resources/site/
 RUN CGO_ENABLED=0 go build \
     -trimpath \

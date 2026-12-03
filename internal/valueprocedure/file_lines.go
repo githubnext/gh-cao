@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"slices"
 	"strings"
 	"time"
 )
@@ -50,12 +51,15 @@ func (m *fileLines) Measure(ctx context.Context, source Source, sha string) (Sna
 	if err != nil {
 		return snapshot, err
 	}
-	for _, entry := range entries {
-		if !regularFile(entry) || !strings.HasPrefix(entry.Path, m.config.Directory+"/") ||
+	entries = slices.DeleteFunc(entries, func(entry TreeEntry) bool {
+		return !regularFile(entry) || !strings.HasPrefix(entry.Path, m.config.Directory+"/") ||
 			!strings.HasSuffix(entry.Path, m.config.Suffix) ||
-			m.config.ExcludeSuffix != "" && strings.HasSuffix(entry.Path, m.config.ExcludeSuffix) {
-			continue
-		}
+			m.config.ExcludeSuffix != "" && strings.HasSuffix(entry.Path, m.config.ExcludeSuffix)
+	})
+	if err := m.cache.prefetch(ctx, source, entries); err != nil {
+		return snapshot, err
+	}
+	for _, entry := range entries {
 		lines, err := m.cache.get(ctx, source, entry)
 		if err != nil {
 			return snapshot, err

@@ -78,16 +78,14 @@ func (m *schemaCoverage) Measure(ctx context.Context, source Source, sha string)
 	if err != nil {
 		return snapshot, err
 	}
+	examples = slices.DeleteFunc(examples, func(entry TreeEntry) bool { return !strings.HasSuffix(entry.Path, ".md") })
+	found := len(examples) > 0
+	examples = slices.DeleteFunc(examples, func(entry TreeEntry) bool { return !regularFile(entry) })
+	if err := m.keys.prefetch(ctx, source, examples); err != nil {
+		return snapshot, err
+	}
 	have := make(map[string]struct{})
-	found := false
 	for _, entry := range examples {
-		if !strings.HasSuffix(entry.Path, ".md") {
-			continue
-		}
-		found = true
-		if !regularFile(entry) {
-			continue
-		}
 		keys, err := m.keys.get(ctx, source, entry)
 		if err != nil {
 			return snapshot, err

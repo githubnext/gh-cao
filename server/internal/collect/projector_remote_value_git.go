@@ -35,6 +35,12 @@ func newNativeFileDietGit(ctx context.Context, workspace, repository string) (*n
 	if repository != dailyFileDietRepository && repository != "githubnext/gh-cao" {
 		return nil, errors.New("unreviewed File Diet git repository")
 	}
+	return initReviewedGit(ctx, filepath.Join(workspace, "git"), repository)
+}
+
+// initReviewedGit creates a credential-free bare partial clone of one public
+// repository whose identity the caller has already reviewed.
+func initReviewedGit(ctx context.Context, dir, repository string) (*nativeFileDietGit, error) {
 	binary, err := exec.LookPath("git")
 	if err != nil {
 		return nil, errors.New("reviewed File Diet immutable Git transport is unavailable")
@@ -47,7 +53,7 @@ func newNativeFileDietGit(ctx context.Context, workspace, repository string) (*n
 	if err != nil {
 		return nil, err
 	}
-	git := &nativeFileDietGit{binary: binary, dir: filepath.Join(workspace, "git")}
+	git := &nativeFileDietGit{binary: binary, dir: dir}
 	if _, err := git.run(ctx, nil, "init", "--bare", "--quiet", git.dir); err != nil {
 		return nil, err
 	}

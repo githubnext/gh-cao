@@ -5,6 +5,7 @@ go 1.27.3
 require (
 	github.com/bradleyfalzon/ghinstallation/v2 v2.11.0
 	github.com/githubnext/gh-cao/internal/dashboardquery v0.0.0
+	github.com/githubnext/gh-cao/internal/valueprocedure v0.0.0
 	github.com/golang-jwt/jwt/v4 v4.5.2
 	github.com/google/go-github/v62 v62.0.0
 	github.com/google/go-github/v66 v66.0.0
@@ -34,6 +35,8 @@ require (
 )
 
 replace github.com/githubnext/gh-cao/internal/dashboardquery => ../internal/dashboardquery
+
+replace github.com/githubnext/gh-cao/internal/valueprocedure => ../internal/valueprocedure
 
 require (
 	github.com/andybalholm/brotli v1.2.7 // indirect
