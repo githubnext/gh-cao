@@ -79,6 +79,30 @@ const addedFiles = [
 const fixtureRoot = await mkdtemp(path.join(os.tmpdir(), "cao-install-fixture-"));
 const nativeCao = path.join(fixtureRoot, process.platform === "win32" ? "gh-cao-native.exe" : "gh-cao-native");
 await executeFile("go", ["build", "-o", nativeCao, "./cmd/gh-cao"], { cwd: catalog, timeout: 120_000 });
+// Native Windows callers resolve gh.exe, which forwards every argument,
+// including leading flags such as --version, to the fake gh script.
+const nativeGhShim = path.join(fixtureRoot, "gh-shim.exe");
+if (process.platform === "win32") {
+  await writeFile(path.join(fixtureRoot, "gh-shim.go"), `package main
+
+import (
+	"os"
+	"os/exec"
+)
+
+func main() {
+	command := exec.Command("bash", append([]string{os.Getenv("FAKE_GH_SCRIPT")}, os.Args[1:]...)...)
+	command.Stdin, command.Stdout, command.Stderr = os.Stdin, os.Stdout, os.Stderr
+	if err := command.Run(); err != nil {
+		if exit, ok := err.(*exec.ExitError); ok && exit.ExitCode() > 0 {
+			os.Exit(exit.ExitCode())
+		}
+		os.Exit(1)
+	}
+}
+`);
+  await executeFile("go", ["build", "-o", nativeGhShim, "gh-shim.go"], { cwd: fixtureRoot, timeout: 120_000 });
+}
 const archive = path.join(fixtureRoot, "gh-cao.tar.gz");
 const archiveName = path.basename(archive);
 const runtimeArchive = buildCaoRuntime(catalog, fixtureRoot, revision).archive;
@@ -116,13 +140,6 @@ await executeFile("tar", [
 ], { cwd: fixtureRoot });
 await writeFile(mockFetch, `
 import { appendFileSync, readFileSync } from "node:fs";
-import { spawnSync } from "node:child_process";
-import { basename } from "node:path";
-
-if (process.env.FAKE_GH_SCRIPT && [process.execPath, process.argv0].some((executable) => basename(executable).toLowerCase() === "gh.exe")) {
- const result = spawnSync("bash", [process.env.FAKE_GH_SCRIPT, basename(process.argv[1]), ...process.argv.slice(2)], { stdio: "inherit" });
- process.exit(result.status ?? 1);
-}
 
 const expected = "https://codeload.github.com/githubnext/gh-cao/tar.gz/${revision}";
 const responses = process.env.FAKE_GITHUB_RESPONSES ? JSON.parse(process.env.FAKE_GITHUB_RESPONSES) : {};
@@ -427,7 +444,7 @@ async function createConsumer(t, ghAwVersion, { repository = "alpha-org/control"
     await writeFile(path.join(bin, name), source);
     await chmod(path.join(bin, name), 0o755);
   }
-  if (process.platform === "win32") await copyFile(process.execPath, path.join(bin, "gh.exe"));
+  if (process.platform === "win32") await copyFile(nativeGhShim, path.join(bin, "gh.exe"));
   if (ghAwVersion) await writeFile(ghAwInstalled, `${ghAwVersion}\n`);
   const inheritedEnv = { ...process.env };
   const inheritedPath = inheritedEnv.PATH ?? inheritedEnv.Path ?? "";
