@@ -60,7 +60,8 @@ case "$1 $2" in
     esac ;;
   "api repos/acme/control/pages")
     printf '%s\n' '{"build_type":"workflow","public":true,"html_url":"https://acme.github.io/control"}' ;;
-  "api repos/acme/control/actions/variables?per_page=30"|"api repos/acme/control/actions/organization-variables?per_page=30") ;;
+  "api repos/acme/control") printf '%s\n' 'User' ;;
+  "api repos/acme/control/actions/variables?per_page=30") ;;
   *) printf 'Unexpected gh invocation\n' >&2; exit 92 ;;
 esac
 `
