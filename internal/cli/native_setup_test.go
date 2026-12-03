@@ -636,14 +636,18 @@ func TestNativeSetupTokenSlotsFailClosedAndStageMigration(t *testing.T) {
 	})
 	for _, test := range []struct {
 		name, secrets, inherited, slots string
+		repos                           []string
 		inheritedErr                    error
 		failure                         string
 	}{
 		{name: "kept slot reassigned to another owner", secrets: `[{"name":"CAO_READ_PAT_1"},{"name":"CAO_WRITE_PAT_1"}]`, slots: `{"other/control":"1","org/control":"2"}`, inheritedErr: errors.New("HTTP 404"), failure: "org now uses PAT slot 1 instead of 2"},
+		{name: "removed owner's slot taken by new owner", secrets: `[{"name":"CAO_READ_PAT_1"},{"name":"CAO_WRITE_PAT_1"},{"name":"CAO_READ_PAT_2"}]`, slots: `{"org/control":"1","gone/repo":"2"}`, repos: []string{"org/control", "new/repo"}, inheritedErr: errors.New("HTTP 404"), failure: "PAT slot 2 previously held a token for gone and is now assigned to new"},
+		{name: "stale slot secret not attested for new owner", secrets: `[{"name":"CAO_READ_PAT_1"},{"name":"CAO_WRITE_PAT_1"},{"name":"CAO_READ_PAT_2"}]`, slots: `{"org/control":"1"}`, repos: []string{"org/control", "new/repo"}, inheritedErr: errors.New("HTTP 404"), failure: "repository secret CAO_READ_PAT_2 exists but the previous read map does not assign slot 2 to new"},
+		{name: "kept slot secret without previous map", secrets: `[{"name":"CAO_READ_PAT_1"},{"name":"CAO_WRITE_PAT_1"}]`, inheritedErr: errors.New("HTTP 404"), failure: "repository secret CAO_READ_PAT_1 exists but the previous read map does not assign slot 1 to org"},
 		{name: "malformed existing slot map", secrets: `[]`, slots: `{"org/control":`, inheritedErr: errors.New("HTTP 404"), failure: "is not a repository-to-slot object"},
 		{name: "inherited organization slot secret", secrets: `[]`, inherited: "OTHER\nCAO_WRITE_PAT_2", failure: "organization secret CAO_WRITE_PAT_2 is visible"},
 		{name: "organization secret lookup denied", secrets: `[]`, inheritedErr: errors.New("HTTP 403"), failure: "inherited organization secret lookup failed"},
-		{name: "legacy secrets kept for rollback", secrets: `[{"name":"CAO_READ_PAT_1"},{"name":"CAO_WRITE_PAT_1"},{"name":"CAO_CONTROL_READ_PAT"},{"name":"GH_AW_GITHUB_WRITE_PAT_ORG"},{"name":"GH_AW_GITHUB_READ_PAT_ORG"},{"name":"GH_AW_GITHUB_READ_PAT"}]`, inheritedErr: errors.New("HTTP 404")},
+		{name: "legacy secrets kept for rollback", secrets: `[{"name":"CAO_READ_PAT_1"},{"name":"CAO_WRITE_PAT_1"},{"name":"CAO_CONTROL_READ_PAT"},{"name":"GH_AW_GITHUB_WRITE_PAT_ORG"},{"name":"GH_AW_GITHUB_READ_PAT_ORG"},{"name":"GH_AW_GITHUB_READ_PAT"}]`, slots: `{"org/control":"1"}`, inheritedErr: errors.New("HTTP 404")},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			cmd := nativeSetupTestCommand()
@@ -670,7 +674,11 @@ func TestNativeSetupTokenSlotsFailClosedAndStageMigration(t *testing.T) {
 				}
 				return "", "", nil
 			}
-			result, err := nativeSetupAuthenticate(cmd, gh, "token", nativeSetupAuthOptions{repo: "org/control", keep: true, noOpen: true}, nativeSetupTestPolicy())
+			policy := nativeSetupTestPolicy()
+			if test.repos != nil {
+				nativeSetupMap(nativeSetupMap(policy["control-plane"])["scope"])["allowed-repositories"] = test.repos
+			}
+			result, err := nativeSetupAuthenticate(cmd, gh, "token", nativeSetupAuthOptions{repo: "org/control", keep: true, noOpen: true}, policy)
 			if test.failure != "" {
 				if err == nil || !strings.Contains(err.Error(), test.failure) || len(variables) != 0 {
 					t.Fatalf("setup did not fail closed: err=%v variables=%v", err, variables)

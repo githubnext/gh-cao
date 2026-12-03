@@ -264,8 +264,11 @@ these constraints:
   changing anything, while an organization secret named `CAO_READ_PAT_<n>` or
   `CAO_WRITE_PAT_<n>` is visible to the control repository, because a missing
   repository secret would otherwise inherit it.
-- Setup refuses to keep existing slot secrets when an owner's slot number
-  changed; rerun with `--replace-existing` so each slot holds its owner's token.
+- Setup keeps an existing slot secret only when the previous `*_PAT_SLOTS` map
+  assigns that slot to the same owner. It refuses when an owner's slot number
+  changed, when a removed owner's slot is assigned to a different owner, or
+  when no previous map vouches for the secret; rerun with `--replace-existing`
+  so each slot holds its owner's token.
 - A job that uses a slot receives all four slot tokens of that role. Each token
   still reaches only the repositories selected for it.
 - In PAT mode the modernization task's safe-output checkout uses the target's

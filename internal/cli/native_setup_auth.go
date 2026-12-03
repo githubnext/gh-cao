@@ -351,8 +351,8 @@ func nativeSetupTokens(cmd *cobra.Command, gh ghExecutor, options nativeSetupAut
 	}
 	type setup struct {
 		nativeSetupCredential
-		owner, secret, address string
-		repositories           []string
+		owner, secret, slot, address string
+		repositories                 []string
 	}
 	setups := []setup{}
 	secrets := []map[string]any{}
@@ -388,7 +388,7 @@ func nativeSetupTokens(cmd *cobra.Command, gh ghExecutor, options nativeSetupAut
 			for permission, level := range profile.Permissions {
 				params.Set(permission, level)
 			}
-			setups = append(setups, setup{nativeSetupCredential: profile, owner: group.Owner, secret: secret, address: server + "/settings/personal-access-tokens/new?" + params.Encode(), repositories: group.Repositories})
+			setups = append(setups, setup{nativeSetupCredential: profile, owner: group.Owner, secret: secret, slot: slot, address: server + "/settings/personal-access-tokens/new?" + params.Encode(), repositories: group.Repositories})
 			secrets = append(secrets, map[string]any{"owner": group.Owner, "role": profile.Role, "secret": secret, "slot": slot})
 			for _, repo := range group.Repositories {
 				maps[profile.Role][repo] = slot
@@ -433,11 +433,20 @@ func nativeSetupTokens(cmd *cobra.Command, gh ghExecutor, options nativeSetupAut
 	if len(legacy) > 0 {
 		result["legacySecrets"] = legacy
 	}
+	// attested records, per role, the owner whose token each kept slot secret
+	// holds according to the previous slot map.
+	attested := map[string]map[string]string{"read": {}, "write": {}}
 	if options.replace {
 		existing = map[string]bool{}
 	} else {
 		// Kept slot secrets hold the token of the owner they were created for, so
 		// a changed owner-to-slot assignment must re-enter tokens, never reuse them.
+		// Check both directions: an owner moving slots, and a slot freed by a
+		// removed owner being taken over by a different owner.
+		owners := map[string]string{}
+		for owner, slot := range slots {
+			owners[strconv.Itoa(slot)] = owner
+		}
 		for _, role := range []string{"read", "write"} {
 			name := "GH_AW_GITHUB_" + strings.ToUpper(role) + "_PAT_SLOTS"
 			raw, err := nativeSetupGH(cmd, gh, "api", "repos/"+options.repo+"/actions/variables/"+name, "--jq", ".value")
@@ -452,12 +461,32 @@ func nativeSetupTokens(cmd *cobra.Command, gh ghExecutor, options nativeSetupAut
 			if json.Unmarshal([]byte(raw), &previous) != nil {
 				return nil, fmt.Errorf("existing %s is not a repository-to-slot object; rerun with --replace-existing", name)
 			}
-			for repo, slot := range previous {
+			repos := make([]string, 0, len(previous))
+			for repo := range previous {
+				repos = append(repos, repo)
+			}
+			sort.Strings(repos)
+			for _, repo := range repos {
+				slot := previous[repo]
 				owner := strings.ToLower(strings.Split(repo, "/")[0])
 				if want, ok := slots[owner]; ok && strconv.Itoa(want) != slot {
 					return nil, fmt.Errorf("%s now uses PAT slot %d instead of %s; rerun with --replace-existing so each slot secret holds its owner's token", owner, want, slot)
 				}
+				if next, ok := owners[slot]; ok && next != owner {
+					return nil, fmt.Errorf("PAT slot %s previously held a token for %s and is now assigned to %s; rerun with --replace-existing so each slot secret holds its owner's token", slot, owner, next)
+				}
+				if prior, ok := attested[role][slot]; ok && prior != owner {
+					return nil, fmt.Errorf("existing %s assigns PAT slot %s to both %s and %s; rerun with --replace-existing", name, slot, prior, owner)
+				}
+				attested[role][slot] = owner
 			}
+		}
+	}
+	// A slot secret not attested for this owner by the previous map may hold a
+	// removed owner's token, so it is never reused. Check before any mutation.
+	for _, setup := range setups {
+		if existing[setup.secret] && attested[setup.Role][setup.slot] != strings.ToLower(setup.owner) {
+			return nil, fmt.Errorf("repository secret %s exists but the previous %s map does not assign slot %s to %s; rerun with --replace-existing so the slot holds this owner's token", setup.secret, setup.Role, setup.slot, setup.owner)
 		}
 	}
 	for _, setup := range setups {
