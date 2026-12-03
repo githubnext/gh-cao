@@ -1,37 +1,7 @@
 {
  "source_sha": "8fa906a66805a396fbcf885bdd9430b2a20d3433",
- "next_category": "scheduling, concurrency, and avoidable rebuilds",
+ "next_category": "dependency installation and caching",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-02T23:55:33Z",
-   "worker_run_id": "46998208735",
-   "correlation_id": "46997539208-5319",
-   "category": "scheduling, concurrency, and avoidable rebuilds",
-   "evidence_run_ids": [
-    "46962434585",
-    "46918862451",
-    "46903923619",
-    "46903804636",
-    "46880220431",
-    "46877038801",
-    "46854877519",
-    "46849646961",
-    "46840465938",
-    "46824588841",
-    "46821493848",
-    "46817846701",
-    "46772169212",
-    "46750875205",
-    "46722430627",
-    "46719644633",
-    "46583838322",
-    "46535513602",
-    "46535469746",
-    "46417342589"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 46962434585 (push, db31c6c, 2026-12-02T20:21:40Z) .. 46417342589 (push, 0a129cb, 2026-11-30T12:18:23Z); 18 push, 2 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list at 2026-12-02T23:55:33Z: same 20 IDs, all completed, none queued or in progress except stale 37642403569 (created 2026-10-07, outside window). No open self-care:docs-build-time-investigator issue. source_sha bd22c44 = HEAD (unchanged). Build queue (build created to started, stored rows n 20) median 3, p90 3, max 4. Total wait (run created to build started) median 4, p90 5, max 62 from the same-window Jobs timings read at worker 46983679513; spot check 46962434585: run created 20:21:40Z, build started 20:21:45Z (5 s). 15 pct gate 11.17 s unmet even at zero wait. Serialized events: 46903923619 waited 34 s behind 46903804636; 46535513602 waited 62 s behind 46535469746; cancel-in-progress stays rejected (deploy safety; median saving 0). Avoidable rebuilds: all 18 push heads build-consumed; db31c6c (dashboard/site/src/components/extension-update-control.js, copied by build.mjs) and 230fd03 (docs/onboarding-open-dashboard.md) verified this pass. No suggestion; next_category advanced to dependency installation and caching."
-  },
   {
    "evaluated_at": "2026-12-03T00:48:07Z",
    "worker_run_id": "47005570846",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 47055487601 (push, 8fa906a, 2026-12-03T07:08:19Z) .. 46722430627 (push, 6a658eb, 2026-12-01T19:06:09Z); 18 push, 2 schedule, 20 success, 0 failed, 0 cancelled (47055428820 excluded). Live gh run list at 2026-12-03T11:23:55Z: same 20 IDs, all completed, none queued or in progress (stale queued 37642403569 outside window); HEAD 8fa906a = source_sha (unchanged). Jobs API spot checks: 47055487601 handoff 6 s, Configure Pages 0 s, Upload 3 s, deploy setup 1 s, Deploy Pages 7 s; 47009412346 handoff 5 s, Configure 1 s, Upload 2 s, deploy setup 1 s, Deploy Pages 9 s; both match stored transfer_model rows. Recomputed from transfer_model (n=20): removable median 9.5 s, p90 11, max 11 = 11.8 pct of exec median 80.5 s; 15 pct gate 12.07 s and 60 s gate unmet even at full removal. Deploy Pages median 7 s (GitHub-managed, not removable). Outlier 47043803124 (exec 183 s, checkout 126 s) retained and disclosed; median unaffected. Open self-care:docs-build-time-investigator issues: none. No suggestion; next_category advanced to scheduling, concurrency, and avoidable rebuilds."
+  },
+  {
+   "evaluated_at": "2026-12-03T11:40:54Z",
+   "worker_run_id": "47097484695",
+   "correlation_id": "47096664933-5349",
+   "category": "scheduling, concurrency, and avoidable rebuilds",
+   "evidence_run_ids": [
+    "47055487601",
+    "47055341711",
+    "47043803124",
+    "47043533501",
+    "47009412346",
+    "46962434585",
+    "46918862451",
+    "46903923619",
+    "46903804636",
+    "46880220431",
+    "46877038801",
+    "46854877519",
+    "46849646961",
+    "46840465938",
+    "46824588841",
+    "46821493848",
+    "46817846701",
+    "46772169212",
+    "46750875205",
+    "46722430627"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 47055487601 (push, 8fa906a, 2026-12-03T07:08:19Z) .. 46722430627 (push, 6a658eb, 2026-12-01T19:06:09Z); 18 push, 2 schedule, 20 success, 0 failed, 0 cancelled; cancelled 47055428820 excluded. Live gh run list at 11:40Z: same 20 IDs completed, none queued or in progress (stale queued 37642403569 outside window); main = source_sha 8fa906a. No open self-care:docs-build-time-investigator issue. Recomputed from run_timings rows (n 20): queue median 3 p90 3 max 4 s; 15 pct gate 12.07 s and 60 s gate unmet even at full queue removal. Cancel-in-progress and same-commit schedule reuse verdicts unchanged. Next category: dependency installation and caching."
   }
  ],
  "docs_cache_model": {
@@ -1808,9 +1808,9 @@
   }
  },
  "scheduling_last_checked": {
-  "evaluated_at": "2026-12-03T10:00:08Z",
-  "worker_run_id": "47080603054",
-  "correlation_id": "47079823128-5344",
+  "evaluated_at": "2026-12-03T11:40:54Z",
+  "worker_run_id": "47097484695",
+  "correlation_id": "47096664933-5349",
   "source_sha": "8fa906a66805a396fbcf885bdd9430b2a20d3433",
   "verdict": "not actionable (unchanged): same 20-run window; queue median 3 p90 3 max 4; 18 push heads all trigger-matching (0 avoidable); cancel-in-progress rejected; 15 pct gate 12.07 s unmet"
  },
