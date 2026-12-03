@@ -19,15 +19,23 @@ func doctorUnitEnvironment(t *testing.T) {
 	t.Helper()
 	t.Setenv("PATH", t.TempDir())
 	t.Setenv("GH_CONFIG_DIR", t.TempDir())
-	for _, name := range []string{"GH_TOKEN", "GITHUB_TOKEN", "GH_ENTERPRISE_TOKEN", "GITHUB_ENTERPRISE_TOKEN"} {
+	for _, name := range []string{"GH_HOST", "GH_TOKEN", "GITHUB_TOKEN", "GH_ENTERPRISE_TOKEN", "GITHUB_ENTERPRISE_TOKEN"} {
 		t.Setenv(name, "")
 	}
 }
 
 func TestDoctorUnit(t *testing.T) {
 	doctorUnitEnvironment(t)
-	for _, jsonOutput := range []bool{false, true} {
-		t.Run(map[bool]string{false: "text", true: "json"}[jsonOutput], func(t *testing.T) {
+	for _, tt := range []struct {
+		name, ghHost, wantHost string
+		jsonOutput             bool
+	}{
+		{name: "default host text", wantHost: "github.com"},
+		{name: "default host json", wantHost: "github.com", jsonOutput: true},
+		{name: "selected host json", ghHost: " github.example.com ", wantHost: "github.example.com", jsonOutput: true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv("GH_HOST", tt.ghHost)
 			t.Chdir(t.TempDir())
 			content := `{"version":1,"gh-aw-version":"v0.92.0","control-plane":{"campaigns":{}}}`
 			writeTestFile(t, policyPath, content)
@@ -53,6 +61,9 @@ func TestDoctorUnit(t *testing.T) {
 				if args[0] == "aw" {
 					return "", "gh-aw version v0.92.0\n", nil
 				}
+				if len(args) == 2 && args[0] == "auth" {
+					return "", "unrelated host login is stale", errors.New("unscoped authentication failed")
+				}
 				return "sensitive authentication output", "", nil
 			}, func(*cobra.Command, []string) error {
 				t.Fatal("doctor must never load the Node runtime")
@@ -62,20 +73,20 @@ func TestDoctorUnit(t *testing.T) {
 			root.SetOut(&stdout)
 			root.SetErr(&stderr)
 			args := []string{"doctor"}
-			if jsonOutput {
+			if tt.jsonOutput {
 				args = append(args, "--json")
 			}
 			root.SetArgs(args)
 			if err := root.ExecuteContext(ctx); err != nil {
 				t.Fatal(err)
 			}
-			if !reflect.DeepEqual(calls, [][]string{{"aw", "version"}, {"auth", "status"}}) {
+			if !reflect.DeepEqual(calls, [][]string{{"aw", "version"}, {"auth", "status", "--hostname", tt.wantHost}}) {
 				t.Fatalf("unexpected gh calls: %v", calls)
 			}
 			if stderr.Len() != 0 || strings.Contains(stdout.String(), "sensitive") {
 				t.Fatalf("unexpected output: stdout=%q stderr=%q", &stdout, &stderr)
 			}
-			if jsonOutput {
+			if tt.jsonOutput {
 				var report doctorReport
 				if err := json.Unmarshal(stdout.Bytes(), &report); err != nil {
 					t.Fatal(err)
@@ -110,7 +121,7 @@ func TestDoctorUnitFindings(t *testing.T) {
 		{name: "bad gh version", ghVersion: "unexpected", wantName: "github-cli", wantStatus: "fail"},
 		{name: "missing gh-aw", awError: true, wantName: "gh-aw", wantStatus: "fail"},
 		{name: "empty gh-aw version", wantName: "gh-aw", wantStatus: "fail"},
-		{name: "authentication failure", awVersion: "v0.92.0", authError: true, wantName: "authentication", wantStatus: "fail"},
+		{name: "authentication failure", policy: `{"version":1,"gh-aw-version":"v0.92.0"}`, awVersion: "v0.92.0", authError: true, wantName: "authentication", wantStatus: "fail"},
 		{name: "missing policy", awVersion: "v0.92.0", wantName: "policy", wantStatus: "fail"},
 		{name: "invalid JSON", policy: "{", wantName: "policy", wantStatus: "fail"},
 		{name: "null policy", policy: "null", wantName: "policy", wantStatus: "fail"},
@@ -171,6 +182,9 @@ func TestDoctorUnitFindings(t *testing.T) {
 				if check.Name == tt.wantName {
 					if check.Status != tt.wantStatus {
 						t.Fatalf("finding = %+v", check)
+					}
+					if tt.authError && !strings.Contains(check.Remediation, "gh auth status --hostname HOST") {
+						t.Fatalf("expected host-scoped remediation, got %q", check.Remediation)
 					}
 					return
 				}

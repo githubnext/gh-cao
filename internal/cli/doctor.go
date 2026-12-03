@@ -35,8 +35,9 @@ func doctorCommand(version func(context.Context) (string, error), gh ghExecutor)
 		Long: `Run read-only installation checks from the control repository root.
 
 Checks GitHub CLI, gh-aw, GitHub authentication, and basic local cao.json
-structure and compiler pin. Authentication checks only the operator's gh login,
-not workflow App installation access or target write permissions.
+structure and compiler pin. Authentication checks only the operator's gh login
+for GH_HOST (github.com by default), not workflow App installation access or
+target write permissions.
 Authentication may contact GitHub. External checks
 have at most 15 seconds each; the GitHub CLI version probe has five seconds.
 No files, secrets, or repository settings are changed.
@@ -125,9 +126,9 @@ func diagnose(ctx context.Context, version func(context.Context) (string, error)
 			return report, err
 		}
 		// Never render authentication output: gh may include credential details.
-		_, _, err = execute("auth", "status")
+		_, _, err = execute("auth", "status", "--hostname", githubCLIAuthHost())
 		if err != nil {
-			add("authentication", "fail", "GitHub authentication could not be verified.", "Run gh auth status to inspect the selected host and accounts; use gh auth login to authenticate.")
+			add("authentication", "fail", "GitHub authentication could not be verified.", "Run gh auth status --hostname HOST (use GH_HOST or github.com by default); use gh auth login --hostname HOST to authenticate.")
 		} else {
 			add("authentication", "pass", "Operator GitHub CLI authentication verified; workflow credentials and target write access are not checked.", "")
 		}
