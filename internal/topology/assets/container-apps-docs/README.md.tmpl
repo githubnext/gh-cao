@@ -37,7 +37,7 @@ container port or alternate frontend is added.
    from the input vault through your independently approved Azure process.
 2. Build reviewed images from the generating revision's server/Dockerfile:
    `dashboard-runtime`, `azure-db-provision`, and either `azure-ingest-runtime`
-   for a verified Actions snapshot or explicitly `azure-empty-ingest-runtime`.
+   for a verified operational snapshot or explicitly `azure-empty-ingest-runtime`.
    Missing/invalid evidence must not become empty evidence. Bootstrap the exact
    declared ACR separately before deploying jobs; Bicep does not build/push.
    Record and independently review each immutable digest and image assurance.
@@ -60,7 +60,13 @@ container port or alternate frontend is added.
    succeed, including schema bootstrap and restricted role grants. Then start
    ingestionJobName and wait for its exact successful execution. ARM dependency
    ordering creates job definitions; it does NOT execute or verify these jobs.
-   Schedule subsequent ingestion independently.
+   Schedule subsequent ingestion independently using the supported
+   [snapshot refresh runbook](https://github.com/githubnext/gh-cao/blob/main/docs/deployment-azure.md#scheduled-snapshot-refresh):
+   `gh cao dashboard collect --repo OWNER/REPO --cache-dir /private/cache --snapshot-dir /private/new-snapshot`,
+   then build `azure-ingest-runtime` with only the exported snapshot as its
+   `cao-ingest-source` context, update the ingestion job to the reviewed image
+   digest, and verify its exact execution succeeds. Never build from the
+   collection cache: it includes local database credentials and raw evidence.
 6. Register githubRedirectUri as the exact GitHub OAuth callback. See
    GITHUB-APPS.md. After independent approval, regenerate a new reviewed bundle
    with `runtimeEnabled: true` and deploy that revision to enable the web app.
@@ -82,7 +88,7 @@ Managed HTTP ingress has a platform request timeout; verify revision-event
 stream reconnection through that boundary rather than claiming unlimited
 stream lifetime.
 
-Actions snapshots only: collector, private ingress, baseline ADX and OTLP
+Verified operational snapshots only: collector, private ingress, baseline ADX and OTLP
 combinations fail closed. Session lake and gateway hosts are separately staged
 only when explicitly selected; see OPTIONAL-FEATURES.md when present.
 Optional MCP is documented in AGENT-MCP.md,

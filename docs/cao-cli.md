@@ -334,6 +334,18 @@ partial, including after a successful pass. `--timeout` defaults to five minutes
 The ingester's connection setup is included in `setup_ms`; the PostgreSQL phase
 measures requests to that persistent process.
 
+For private snapshot ingestion elsewhere, add
+`--snapshot-dir /private/exports/new-snapshot` to `dashboard collect`.
+The destination must be new and outside the collection cache. After a successful
+pass, the CLI exports only checksum-verified inventory, canonical JSONL shards,
+optional run bundles and their `payload-hashes.json` manifest; it excludes
+local PostgreSQL state/credentials, raw logs and private checkpoints.
+Failed collection or export does not publish a snapshot. Successful bounded
+collection remains partial, not proof of complete coverage. Keep the export
+private and never use the whole collection cache as an image build context.
+See the [Azure scheduled refresh runbook](deployment-azure.md#scheduled-snapshot-refresh)
+for repository selection, scheduling, private image builds and job verification.
+
 Maintenance
 controls use a separate private, durable command queue, not the canonical snapshot.
 They accept only declared gh-aw maintenance actions. Repository **Update** runs

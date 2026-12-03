@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -13,6 +15,7 @@ func dashboardCollectCommand(gh ghExecutor, logs dashboardLogsCollector) *cobra.
 	options := &dashboardOptions{refresh: 5 * time.Minute}
 	var jsonOutput bool
 	var timeout time.Duration
+	var snapshotDirectory string
 	cmd := &cobra.Command{
 		Use: "collect", Short: "Collect and ingest one bounded dashboard pass now",
 		Args: cobra.NoArgs,
@@ -24,17 +27,42 @@ An active collection lock is never bypassed. Use a separate --cache-dir for
 benchmarks; its managed PostgreSQL instance is independent of the live dashboard.
 --json reports exclusive wall-time attribution in milliseconds. Setup is separate
 from collection; logs time excludes downstream normalization, snapshot and database
-work. This measures wall time, not CPU time or exhaustive upstream coverage.`,
+work. This measures wall time, not CPU time or exhaustive upstream coverage.
+
+--snapshot-dir exports verified normalized JSONL evidence after successful
+collection and ingestion, including successful partial coverage. Select a new
+absolute directory with an existing parent, outside the collection cache.
+Private checkpoints, raw artifacts and PostgreSQL storage are never exported.`,
 	}
 	dashboardCollectionFlags(cmd, options)
 	cmd.Flags().BoolVar(&jsonOutput, "json", false, "Report phase timings, counts and partial coverage as JSON")
 	cmd.Flags().DurationVar(&timeout, "timeout", 5*time.Minute, "Overall collection timeout (positive, at most 48h)")
+	cmd.Flags().StringVar(&snapshotDirectory, "snapshot-dir", "", "Export a portable verified snapshot to a new absolute directory after success")
 	cmd.RunE = func(cmd *cobra.Command, _ []string) error {
+		if jsonOutput {
+			cmd.SilenceUsage = true
+		}
 		if timeout <= 0 || timeout > dashboardMaximumDuration {
 			return errors.New("--timeout must be positive and at most 48h")
 		}
 		if err := resolveDashboardStorageOptions(cmd, options); err != nil {
 			return err
+		}
+		if cmd.Flags().Changed("snapshot-dir") {
+			// Validate before repository resolution, which can contact GitHub.
+			cache := options.cache
+			if cache == "" {
+				cwd, err := os.Getwd()
+				if err != nil {
+					return err
+				}
+				cache = filepath.Join(cwd, ".github", "cao", "dashboard")
+			}
+			var err error
+			snapshotDirectory, err = validateDashboardSnapshotDirectory(snapshotDirectory, cache)
+			if err != nil {
+				return err
+			}
 		}
 		repositories, cache, err := resolveDashboardOptions(cmd, options, gh)
 		if err != nil {
@@ -71,9 +99,7 @@ work. This measures wall time, not CPU time or exhaustive upstream coverage.`,
 		options.onRunBundles = ingestor.IngestRunBundles
 		report, collectErr := benchmarkDashboardCollection(ctx, repositories, cache, *options, gh, logs, ingestor.Ingest)
 		collectErr = errors.Join(collectErr, ingestor.Close())
-		if collectErr != nil {
-			report["status"] = "failed"
-		}
+		collectErr = finalizeDashboardCollection(ctx, cache, snapshotDirectory, report, collectErr)
 		report["setup_ms"] = float64(setup) / float64(time.Millisecond)
 		if jsonOutput {
 			return errors.Join(collectErr, printJSON(cmd, report))

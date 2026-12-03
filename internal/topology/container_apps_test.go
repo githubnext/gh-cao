@@ -193,6 +193,11 @@ func TestContainerAppsBundleAndActivation(t *testing.T) {
 				t.Fatalf("%s omits MCP boundary", name)
 			}
 		}
+		for _, required := range []string{"--snapshot-dir", "cao-ingest-source", "snapshot refresh runbook", "Never build from the", "exact execution succeeds"} {
+			if !strings.Contains(string(files["README.md"]), required) {
+				t.Fatalf("generated runbook omits snapshot refresh boundary %q", required)
+			}
+		}
 	}
 }
 

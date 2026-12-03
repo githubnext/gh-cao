@@ -44,7 +44,15 @@ func readDashboardSnapshotManifest(ctx context.Context, cache string) (map[strin
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	content, err := os.ReadFile(filepath.Join(cache, "payload-hashes.json"))
+	root, err := os.OpenRoot(cache)
+	if errors.Is(err, os.ErrNotExist) {
+		return map[string]string{}, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = root.Close() }()
+	content, err := root.ReadFile("payload-hashes.json")
 	if errors.Is(err, os.ErrNotExist) {
 		return map[string]string{}, nil
 	}

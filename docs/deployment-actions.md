@@ -71,6 +71,13 @@ npm run dashboard:local -- --source ../.cao --postgres-url "$CAO_POSTGRES_URL"
 Relative Go paths resolve from `server/`. The selected snapshot is served read-only. For native CLI queries,
 use `gh cao query --postgres-url "$CAO_POSTGRES_URL" ...`.
 
+For recurring Azure Container Apps ingestion, use the
+[scheduled snapshot refresh runbook](deployment-azure.md#scheduled-snapshot-refresh).
+It collects an explicit repository list on a private operator-managed runner,
+exports a verified snapshot with `gh cao dashboard collect --snapshot-dir`,
+and runs the existing runtime-only ingestion job. It does not restore an
+Actions snapshot publisher or publish real data to Pages.
+
 If an operator already provides a trusted operational payload location,
 `DASHBOARD_DATA_URL` or `gh cao download --url` must name its
 `payload-hashes.json` directly. There is no default Pages source, directory
