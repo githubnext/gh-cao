@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
+
+	"github.com/githubnext/gh-cao/internal/valueprocedure"
 )
 
 func nativeImportTestReport(status, direction string) string {
@@ -41,7 +43,7 @@ func nativeImportFacts(t *testing.T, envelope map[string]any) map[string][]map[s
 		t.Fatalf("imported envelope is not publishable: %v", err)
 	}
 	facts := map[string][]map[string]any{}
-	for _, fact := range envelope["operational_value_evidence"].(map[string]any)["facts"].([]nativeImportFact) {
+	for _, fact := range envelope["operational_value_evidence"].(map[string]any)["facts"].([]valueprocedure.Fact) {
 		kind := fact["fact-kind"].(string)
 		facts[kind] = append(facts[kind], fact)
 	}

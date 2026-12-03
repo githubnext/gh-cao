@@ -7,6 +7,7 @@ require (
 	github.com/dop251/goja v0.0.0-20261105002551-2413f2132ac8
 	github.com/dop251/goja_nodejs v0.0.0-20260918173711-b481721df8a2
 	github.com/githubnext/gh-cao/internal/dashboardquery v0.0.0
+	github.com/githubnext/gh-cao/internal/valueprocedure v0.0.0
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.0.10
 	golang.org/x/crypto v0.58.0
@@ -17,6 +18,8 @@ require (
 )
 
 replace github.com/githubnext/gh-cao/internal/dashboardquery => ./internal/dashboardquery
+
+replace github.com/githubnext/gh-cao/internal/valueprocedure => ./internal/valueprocedure
 
 require (
 	github.com/aymanbagabas/go-osc52/v2 v2.0.1 // indirect
