@@ -1634,6 +1634,13 @@ provided; the selected command service must explicitly support the operation.
 A CLI action may declare `copy-only: true`. Presenters must expose its resolved
 command for copying and must not execute it.
 
+An executable `operate` row action can reference a separate `runtime-preparation`
+row action whose command is exactly `gh cao setup runtime`, without arguments.
+The presenter offers preparation only for a verified missing local runtime. A
+completed preparation must be followed by a fresh readiness check, never by
+automatic execution of the original action. Unknown state blocks execution.
+Without a local command adapter, only the terminal handoff is available.
+
 A dashboard CLI action command is a single-line GitHub CLI invocation.
 Presenters recognize `gh cao ...`, `gh aw ...`, `gh workflow run <workflow> ...`, and
 `gh agent-task create --from-file -` by default; the workflow command triggers a workflow that declares `workflow_dispatch`, while the agent-task command receives the reviewed prompt through standard input.

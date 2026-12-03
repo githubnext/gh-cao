@@ -41,10 +41,21 @@ auto-merge flags. The native CLI performs installation and validation. Existing
 file conflicts and missing runtime requirements are reported, not bypassed.
 Follow the result in **Maintenance > Commands**.
 
+If runtime files are missing, the local dashboard offers **Prepare CAO runtime**
+first and shows the checkout's repository. This separate approval runs
+`gh cao setup runtime` and rechecks the checkout before offering **Add**; it
+does not install the package or change monitoring, policy, or credentials.
+An unverifiable checkout blocks both actions. A hosted dashboard cannot inspect
+or write your local checkout: run the displayed preparation command there,
+then continue with the local dashboard or copy the exact **Add** command.
+Registry discovery still requires its existing Marketplace configuration.
+
 Installation may download sources and compile workflows. It does **not** commit,
 push, enable workflows, or dispatch a run. Review the installed sources, generated
-files, triggers, credentials, and CAO policy before publishing through your normal
-review process. Publishing a scheduled workflow can start future executions.
+files, triggers, credentials, and CAO policy. Commit and publish the prepared
+runtime separately through your normal review process before expecting an Actions
+run; **Add** does not publish it. Publishing a scheduled workflow can start
+future executions.
 A workflow listed in Marketplace is not necessarily ready for CAO-governed
 cross-repository execution. `gh cao add` requires the CAO standalone control
 import before registering an individual workflow. See [Configuration](configuration.md)

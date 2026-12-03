@@ -71,6 +71,20 @@ describe('marketplace discovery', () => {
     ]));
   });
 
+  it('binds both installable package types to a distinct declared preparation action', () => {
+    const document = structuredClone(authoritativeDashboard);
+    const actions = document.dashboard['cli-actions'];
+    const prepare = actions.find((/** @type {{ id: string }} */ action) => action.id === contract['runtime-action'].id);
+    expect(prepare).toMatchObject(contract['runtime-action']);
+    for (const id of ['add-marketplace-package', 'add-marketplace-workflow']) {
+      expect(actions.find((/** @type {{ id: string }} */ action) => action.id === id)?.['runtime-preparation']).toBe(prepare.id);
+    }
+    prepare.command += ' --publish';
+    expect(validateDashboardDocument(JSON.stringify(document)).errors).toEqual(expect.arrayContaining([
+      expect.objectContaining({ message: expect.stringContaining('runtime-preparation must reference') })
+    ]));
+  });
+
   it('binds the declarative card list to an alphabetic package query without facets or ranking', () => {
     expect(page.views).toHaveLength(1);
     expect(page.views[0]).toMatchObject({

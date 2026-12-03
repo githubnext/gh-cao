@@ -324,6 +324,11 @@ export function requestLocalIngestion(signal) {
   return apiRequest("/api/v1/ingestion/start", { method: "POST" }, signal);
 }
 
+/** @param {AbortSignal} signal */
+export function fetchMarketplaceRuntime(signal) {
+  return apiRequest("/api/v1/marketplace/runtime", {}, signal);
+}
+
 /**
  * Asks the owning local `gh cao dashboard` process for the newest gh cao
  * release on a channel. Hosted deployments return 404.

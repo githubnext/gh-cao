@@ -90,6 +90,10 @@ func TestOperatorProductionMaintenanceCatalogAdmission(t *testing.T) {
 		if _, err := app.admitOperatorAction(t.Context(), hostedcli.Request{ID: id, Values: map[string]string{"package-source": "octo/catalog/reports@main"}}); err == nil {
 			t.Fatal("mutable marketplace source admitted")
 		}
+		prepare, err := app.admitOperatorAction(t.Context(), hostedcli.Request{ID: "prepare-marketplace-runtime"})
+		if err != nil || prepare.Repository != "" || prepare.Command != "gh cao setup runtime" {
+			t.Fatalf("local runtime preparation failed admission: %+v %v", prepare, err)
+		}
 	}
 }
 
