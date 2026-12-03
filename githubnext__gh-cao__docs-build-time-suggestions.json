@@ -1,37 +1,7 @@
 {
   "source_sha": "cbd9ba2fe7bc179d9f30a19c9cf34da813586c9f",
-  "next_category": "artifact transfer and Pages packaging",
+  "next_category": "scheduling, concurrency, and avoidable rebuilds",
   "evaluations": [
-    {
-      "evaluated_at": "2026-12-02T14:41:08Z",
-      "worker_run_id": "46904915098",
-      "correlation_id": "46903893285-5291",
-      "category": "artifact transfer and Pages packaging",
-      "evidence_run_ids": [
-        "46903923619",
-        "46903804636",
-        "46880220431",
-        "46877038801",
-        "46854877519",
-        "46849646961",
-        "46840465938",
-        "46824588841",
-        "46821493848",
-        "46817846701",
-        "46772169212",
-        "46750875205",
-        "46722430627",
-        "46719644633",
-        "46583838322",
-        "46535513602",
-        "46535469746",
-        "46417342589",
-        "46359803508",
-        "46311517795"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 46903923619 (push, 5fa7f9be, 2026-12-02T14:33:13Z) .. 46311517795 (push, 30ccfb4, 2026-11-29T21:19:43Z); 17 push, 3 schedule, 20 success, 0 failed, 0 cancelled. Live Jobs API step timings read for all 20 runs (no retries needed). Removable (handoff+configure+upload+deploy setup) median 9, p90 11, max 11 = 12.2 pct of exec median 74 s; 15 pct gate 11.1 s and 60 s gate unmet even at full removal. Deploy Pages median 7 s is GitHub-managed and excluded. Outlier 46854877519 (exec 152 s, checkout 83 s) kept and disclosed; checkout is outside this category. Merge-deploy-into-build still rejected (github-pages environment and id-token boundary). Open self-care:docs-build-time-investigator issues: none. No suggestion; next_category advanced to scheduling, concurrency, and avoidable rebuilds."
-    },
     {
       "evaluated_at": "2026-12-02T14:57:00Z",
       "worker_run_id": "46907898587",
@@ -901,6 +871,36 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 47009412346 (push, cbd9ba2, 2026-12-03T01:11:04Z) .. 46535469746 (push, 130f96f, 2026-11-30T23:18:48Z); 18 push, 2 schedule, 20 success, 0 failed, 0 cancelled. Demo step (Build synthetic enterprise demo) median 1 s, p90 2, max 3 = 1.3 pct of exec median 74.5 s; 15 pct gate 11.2 s and 60 s gate unmet. Source delta bd22c44..cbd9ba2 (compare API: 1 commit, 14 files under docs/, internal/topology, server/) touches no scripts/simulate-dashboard-pages.mjs, dashboard/site or dashboard/report path. Reuse still blocked: generatedAt derives from Date.now default (scripts/simulate-dashboard-pages.mjs:67). Next category: artifact transfer and Pages packaging."
+    },
+    {
+      "evaluated_at": "2026-12-03T02:10:00Z",
+      "worker_run_id": "47016506884",
+      "correlation_id": "47015776472-5323",
+      "category": "artifact transfer and Pages packaging",
+      "evidence_run_ids": [
+        "47009412346",
+        "46918862451",
+        "46903923619",
+        "46903804636",
+        "46880220431",
+        "46877038801",
+        "46854877519",
+        "46849646961",
+        "46840465938",
+        "46824588841",
+        "46821493848",
+        "46817846701",
+        "46772169212",
+        "46750875205",
+        "46722430627",
+        "46719644633",
+        "46583838322",
+        "46535513602",
+        "46535469746",
+        "46962434585"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 47009412346 (push, cbd9ba2, 2026-12-03T01:11:04Z) .. 46535469746 (push, 130f96f, 2026-11-30T23:18:48Z); 18 push, 2 schedule, 20 success, 0 failed, 0 cancelled. Live docs.yml list at 02:06Z: same 20 IDs, all completed, none queued or in progress; main HEAD cbd9ba2 = source_sha (unchanged). No open self-care:docs-build-time-investigator issue. Jobs API spot check 47009412346: handoff 5 s (deploy started 01:12:05 minus build completed 01:12:00), Configure Pages 1 s, Upload Pages artifact 2 s, deploy Set up job 1 s, Deploy Pages 9 s, exec 69 s; github-pages artifact 7902944 B (size not the driver). Recomputed from transfer_model rows (n=20): removable median 9, p90 11, max 11 = 12.1 pct of exec median 74.5 s; 15 pct gate 11.17 s unmet even at max removable; 60 s gate unmet. Deploy Pages median 7 s (GitHub-managed, not removable). Full removal would require merging deploy into build (loses job isolation and id-token/pages permission split) and still saves about 9 s, below gate. Next category: scheduling, concurrency, and avoidable rebuilds."
     }
   ],
   "docs_cache_model": {
@@ -1370,10 +1370,10 @@
     ]
   },
   "transfer_model": {
-    "verified_at": "2026-12-02T20:27:58Z",
-    "worker_run_id": "46962492329",
-    "correlation_id": "46961065242-5308",
-    "window": "46962434585 (push, db31c6c, 2026-12-02T20:21:40Z) .. 46417342589 (push, 0a129cb, 2026-11-30T12:18:23Z); 18 push, 2 schedule, 20 success, 0 failed, 0 cancelled",
+    "verified_at": "2026-12-03T02:10:00Z",
+    "worker_run_id": "47016506884",
+    "correlation_id": "47015776472-5323",
+    "window": "47009412346 (push, cbd9ba2, 2026-12-03T01:11:04Z) .. 46535469746 (push, 130f96f, 2026-11-30T23:18:48Z); 18 push, 2 schedule, 20 success, 0 failed, 0 cancelled",
     "method": "Jobs API step timestamps; handoff = deploy started_at minus build completed_at; removable = handoff + Configure Pages + Upload Pages artifact + deploy Set up job; Deploy Pages excluded (GitHub-managed); exec = run_timings exec column",
     "columns": [
       "run",
@@ -1605,18 +1605,6 @@
         70
       ],
       [
-        "46417342589",
-        "push",
-        5,
-        1,
-        2,
-        1,
-        7,
-        11,
-        9,
-        72
-      ],
-      [
         "46962434585",
         "push",
         6,
@@ -1627,10 +1615,22 @@
         14,
         11,
         81
+      ],
+      [
+        "47009412346",
+        "push",
+        5,
+        1,
+        2,
+        1,
+        9,
+        12,
+        9,
+        69
       ]
     ],
     "summary": {
-      "removable_median_s": 9,
+      "removable_median_s": 9.0,
       "removable_p90_s": 11,
       "removable_max_s": 11,
       "exec_median_s": 74.5,
@@ -1639,7 +1639,7 @@
       "removable_pct_of_exec_median": 12.1,
       "gate_15pct_s": 11.17,
       "gate_60s_absolute": "not met",
-      "decision": "not actionable (evaluated 2026-12-02T20:27:58Z): removable median 9 s, p90 11, max 11 = 12.1 pct of exec median 74.5 s; 15 pct gate 11.17 s and 60 s gate unmet even at full removal"
+      "decision": "not actionable (evaluated 2026-12-03T02:10:00Z): removable median 9 s, p90 11, max 11 = 12.1 pct of exec median 74.5 s; 15 pct gate 11.17 s and 60 s gate unmet even at full removal (max removable 11 s < gate)"
     },
     "outlier_disclosure": "46854877519 (exec 151 s) is a retained window sample: build 129 s with Checkout 83 s (window checkout median 25 s); checkout is outside this category and the median is unaffected"
   },
@@ -1726,10 +1726,10 @@
     "status": "build job logs for 45562958524 (job 139030808661) return HTTP 403 DIFC (difc_forbidden) again; sub-step split remains unmeasured; not retried or bypassed"
   },
   "artifact_transfer_last_checked": {
-    "evaluated_at": "2026-12-02T23:39:12Z",
-    "worker_run_id": "46995873749",
-    "correlation_id": "46995059007-5318",
-    "source_sha": "bd22c44f1858b404a9bceb49ab1f8825b918a460",
+    "evaluated_at": "2026-12-03T02:10:00Z",
+    "worker_run_id": "47016506884",
+    "correlation_id": "47015776472-5323",
+    "source_sha": "cbd9ba2fe7bc179d9f30a19c9cf34da813586c9f",
     "result": "not actionable (unchanged): removable median 9 s (p90 11, max 11) = 12.1 pct of exec median 74.5 s; 15 pct gate 11.17 s and 60 s gate unmet even at full removal"
   },
   "astro_same_commit_schedule_reuse": {
@@ -1880,9 +1880,9 @@
     "finding": "main exact key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 07:16:28Z; no save since creation, so every window run restored it; lock files last changed 7c8faf4 (2026-11-13)"
   },
   "window_current": {
-    "set_at": "2026-12-03T01:20:06Z",
+    "set_at": "2026-12-03T02:10:00Z",
     "window": "47009412346 (push, cbd9ba2, 2026-12-03T01:11:04Z) .. 46535469746 (push, 130f96f, 2026-11-30T23:18:48Z); 18 push, 2 schedule, 20 success, 0 failed, 0 cancelled",
-    "worker_run_id": "47009985191"
+    "worker_run_id": "47016506884"
   },
   "scheduling_live_check": {
     "observed_at": "2026-11-29T17:18:00Z",
