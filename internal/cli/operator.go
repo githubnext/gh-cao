@@ -155,7 +155,8 @@ Success is JSON; stale or conflicting captures fail without retrying.`
 	_ = publish.MarkFlagRequired("server")
 	_ = publish.MarkFlagRequired("input")
 	enable := operatorCommand("enable OWNER/REPO WORKFLOW", "Stage an exact recurring Value collector opt-in in local policy", cobra.ExactArgs(2), []operatorFlag{
-		textFlag("collector", "Existing reviewed repository-relative .mjs collector (no symlinks)"),
+		textFlag("collector", "Existing reviewed repository-relative .mjs collector, or .github/value-measures/WORKFLOW.json gh aw value declaration (no symlinks)"),
+		textFlag("start", "First measured date (YYYY-MM-DD) for a .github/value-measures declaration; history is backfilled from it"),
 		textFlag("api-requests", "Reviewed maximum uncached GitHub API requests per remote collection (1-1000)"),
 		boolFlag("if-absent", "Register only when absent; preserve existing registrations and explicit disables"),
 	}, execute)

@@ -67,6 +67,9 @@ func reviewedRemoteValue(entry remoteValueEntry) error {
 		entry.Collector == dependabotActionsCollector {
 		return reviewedDependabotValue(entry)
 	}
+	if valueMeasureCollector(entry.Collector) {
+		return reviewedValueProcedure(entry)
+	}
 	return reviewedDailyFileDiet(entry)
 }
 

@@ -15,10 +15,13 @@ import (
 	"time"
 
 	"github.com/spf13/cobra"
+
+	"github.com/githubnext/gh-cao/internal/valueprocedure"
 )
 
 var (
-	nativeCollectorPath = regexp.MustCompile(`^[A-Za-z0-9._/-]+\.mjs$`)
+	nativeCollectorPath = regexp.MustCompile(`^[A-Za-z0-9._/-]+\.mjs$|^\.github/value-measures/[a-z0-9]+(?:-[a-z0-9]+)*\.json$`)
+	nativeMeasurePath   = regexp.MustCompile(`^\.github/value-measures/[a-z0-9]+(?:-[a-z0-9]+)*\.json$`)
 	nativeEvidencePath  = regexp.MustCompile(`^\.github/value-evidence/[A-Za-z0-9._/-]+\.jsonl(?:\.gz)?$`)
 	nativeSHA256        = regexp.MustCompile(`^[a-f0-9]{64}$`)
 	nativeAcquisitionID = regexp.MustCompile(`^[a-z0-9]+(?:[a-z0-9._:/-]*[a-z0-9])?$`)
@@ -81,7 +84,7 @@ func nativeWorkflowValuesRule(value any, at string) error {
 			return errors.New("workflow-values entries must be objects")
 		}
 		for key := range entry {
-			if key != "repository" && key != "workflow" && key != "collector" && key != "evidence" && key != "api-requests" && key != "enabled" && key != "acquisition" {
+			if key != "repository" && key != "workflow" && key != "collector" && key != "evidence" && key != "api-requests" && key != "enabled" && key != "acquisition" && key != "start" {
 				return errors.New("unknown workflow-values entry field")
 			}
 		}
@@ -102,6 +105,15 @@ func nativeWorkflowValuesRule(value any, at string) error {
 		_, hasCollector := entry["collector"]
 		if (enabled || hasCollector) && !nativeCollectorPath.MatchString(collector) {
 			return errors.New("invalid workflow-values identity or collector")
+		}
+		start, hasStart := entry["start"]
+		if nativeMeasurePath.MatchString(collector) {
+			text, _ := start.(string)
+			if collector != ".github/value-measures/"+workflow+".json" || !nativeValueStart(text) {
+				return errors.New("value-measure registrations require their workflow declaration and a YYYY-MM-DD start")
+			}
+		} else if hasStart {
+			return errors.New("workflow-values start requires a value-measure collector")
 		}
 		if value, exists := entry["api-requests"]; exists {
 			if nativeInteger(1, 1000)(value, "workflow-values api-requests") != nil || !hasCollector {
@@ -144,6 +156,81 @@ func nativeWorkflowValuesRule(value any, at string) error {
 		seen[key] = true
 	}
 	return nil
+}
+
+// nativeValueCollectorAcquisition verifies a reviewed collector and returns its
+// frozen acquisition requirements.
+func nativeValueCollectorAcquisition(cmd *cobra.Command, collector, repository, workflow string, measure bool) (any, error) {
+	if measure {
+		content, err := os.ReadFile(collector) //nolint:gosec // Confined, symlink-free reviewed declaration path.
+		if err != nil {
+			return nil, err
+		}
+		def, _, err := valueprocedure.ParseDefinition(content)
+		if err != nil {
+			return nil, err
+		}
+		if _, err := valueprocedure.New(def); err != nil {
+			return nil, fmt.Errorf("value-measure declaration is not collectable by reviewed Git transport: %w", err)
+		}
+		return nativeValueMeasureAcquisition(), nil
+	}
+	ctx, cancel := context.WithTimeout(cmd.Context(), 5*time.Second)
+	defer cancel()
+	inspect := exec.CommandContext(ctx, "node", "--input-type=module", "-e", `
+import {pathToFileURL} from 'node:url';
+import path from 'node:path';
+const {definition:d,collectValueEvidence:c}=await import(pathToFileURL(path.resolve(process.argv[1])).href);
+if(d?.schemaVersion!==3 || d.repository?.toLowerCase()!==process.argv[2].toLowerCase()
+ || d.slug!==process.argv[3] || d.sourcePath!=='.github/workflows/'+process.argv[3]+'.md'
+ || !Array.isArray(d.evidence?.repositories) || !d.evidence.repositories.length
+ || d.evidence.repositories.some(r=>r.toLowerCase()!==process.argv[2].toLowerCase())
+ || !Number.isFinite(Date.parse(d.adoption?.adoptedAt))
+ || !Number.isSafeInteger(d.evidence?.window?.maturationDays) || d.evidence.window.maturationDays<0
+ || !(d.evidence?.window?.cadenceDays>0) || typeof c!=='function') process.exit(1);
+process.stdout.write(JSON.stringify(d.acquisition ?? null));
+`, collector, repository, workflow)
+	inspect.Env = []string{"PATH=" + os.Getenv("PATH")}
+	output, err := inspect.Output()
+	if err != nil {
+		return nil, errors.New("collector must export the exact schemaVersion 3 frozen definition and collectValueEvidence; Node inspection failed")
+	}
+	decoder := json.NewDecoder(strings.NewReader(string(output)))
+	decoder.UseNumber()
+	var acquisition any
+	if err := decoder.Decode(&acquisition); err != nil {
+		return nil, errors.New("collector acquisition requirements could not be inspected")
+	}
+	var trailing any
+	if err := decoder.Decode(&trailing); !errors.Is(err, io.EOF) {
+		return nil, errors.New("collector acquisition requirements could not be inspected")
+	}
+	if acquisition != nil {
+		if err := nativeValueAcquisitionRule(acquisition); err != nil {
+			return nil, err
+		}
+	}
+	return acquisition, nil
+}
+
+func nativeValueStart(text string) bool {
+	if len(text) != len(time.DateOnly) {
+		return false
+	}
+	_, err := time.Parse(time.DateOnly, text)
+	return err == nil
+}
+
+// nativeValueMeasureAcquisition is the frozen read set of the hosted gh-aw-value
+// procedure: immutable first-parent history, commit trees and selected blobs.
+func nativeValueMeasureAcquisition() map[string]any {
+	requirements := []any{}
+	for _, primitive := range []string{"git.first-parent-history.v1", "git.commit-inventory.v1", "git.blob-measurement.v1"} {
+		requirements = append(requirements, map[string]any{
+			"source": "git", "pool": "git", "primitive": primitive, "scope": "value-measure", "cache": "immutable",
+		})
+	}
+	return map[string]any{"requirements": requirements}
 }
 
 func nativeValueConfigure(cmd *cobra.Command, args []string, enable bool) error {
@@ -191,14 +278,21 @@ func nativeValueConfigure(cmd *cobra.Command, args []string, enable bool) error 
 		if existing != nil && existing["evidence"] != nil {
 			entry["evidence"] = existing["evidence"]
 		}
+		measure := nativeMeasurePath.MatchString(collector)
+		if start := nativeString(cmd, "start"); start != "" || measure {
+			entry["start"] = start
+		}
 		requests := nativeString(cmd, "api-requests")
+		if measure && requests != "" {
+			return errors.New("--api-requests does not apply to a value-measure declaration; it reads only immutable Git")
+		}
 		if requests != "" {
 			value, err := strconv.Atoi(requests)
 			if err != nil || value < 1 || value > 1000 {
 				return errors.New("--api-requests must be an integer from 1 through 1000")
 			}
 			entry["api-requests"] = value
-		} else if existing != nil && existing["api-requests"] != nil {
+		} else if !measure && existing != nil && existing["api-requests"] != nil {
 			entry["api-requests"] = existing["api-requests"]
 		}
 		if err := nativeWorkflowValuesRule([]any{entry}, "workflow-values"); err != nil {
@@ -225,40 +319,11 @@ func nativeValueConfigure(cmd *cobra.Command, args []string, enable bool) error 
 		if err != nil || !info.Mode().IsRegular() {
 			return errors.New("collector must be a regular local .mjs file")
 		}
-		ctx, cancel := context.WithTimeout(cmd.Context(), 5*time.Second)
-		defer cancel()
-		inspect := exec.CommandContext(ctx, "node", "--input-type=module", "-e", `
-import {pathToFileURL} from 'node:url';
-import path from 'node:path';
-const {definition:d,collectValueEvidence:c}=await import(pathToFileURL(path.resolve(process.argv[1])).href);
-if(d?.schemaVersion!==3 || d.repository?.toLowerCase()!==process.argv[2].toLowerCase()
- || d.slug!==process.argv[3] || d.sourcePath!=='.github/workflows/'+process.argv[3]+'.md'
- || !Array.isArray(d.evidence?.repositories) || !d.evidence.repositories.length
- || d.evidence.repositories.some(r=>r.toLowerCase()!==process.argv[2].toLowerCase())
- || !Number.isFinite(Date.parse(d.adoption?.adoptedAt))
- || !Number.isSafeInteger(d.evidence?.window?.maturationDays) || d.evidence.window.maturationDays<0
- || !(d.evidence?.window?.cadenceDays>0) || typeof c!=='function') process.exit(1);
-process.stdout.write(JSON.stringify(d.acquisition ?? null));
-`, collector, args[0], args[1])
-		inspect.Env = []string{"PATH=" + os.Getenv("PATH")}
-		output, err := inspect.Output()
+		acquisition, err := nativeValueCollectorAcquisition(cmd, collector, args[0], args[1], measure)
 		if err != nil {
-			return errors.New("collector must export the exact schemaVersion 3 frozen definition and collectValueEvidence; Node inspection failed")
-		}
-		decoder := json.NewDecoder(strings.NewReader(string(output)))
-		decoder.UseNumber()
-		var acquisition any
-		if err := decoder.Decode(&acquisition); err != nil {
-			return errors.New("collector acquisition requirements could not be inspected")
-		}
-		var trailing any
-		if err := decoder.Decode(&trailing); !errors.Is(err, io.EOF) {
-			return errors.New("collector acquisition requirements could not be inspected")
+			return err
 		}
 		if acquisition != nil {
-			if err := nativeValueAcquisitionRule(acquisition); err != nil {
-				return err
-			}
 			entry["acquisition"] = acquisition
 		}
 		updated = append(updated, entry)

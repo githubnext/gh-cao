@@ -449,6 +449,14 @@ A remote collector MUST declare a reviewed integer `api-requests` ceiling from
 1 through 1,000. Admission MUST preserve the selected credential's protected
 core reserve.
 
+A reviewed `gh aw value` outcome measure is registered as
+`.github/value-measures/<workflow>.json` with a reviewed `start` date and MUST
+NOT declare `api-requests`. Its acquisition MUST be exactly the immutable Git
+first-parent-history, commit-inventory and blob-measurement reads. Each
+collection MUST measure a bounded batch of weekly noon-UTC readings, reuse
+readings already published under the same evidence id, keep unproducible
+readings unavailable, and fail closed when the declaration digest changes.
+
 The admitted collector MUST receive a bounded secret-free durable grant.
 One unit MUST be durably consumed before every uncached REST, Search, artifact,
 or GraphQL request. Cached reads consume no new unit. A failed request MAY

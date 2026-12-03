@@ -600,6 +600,68 @@
             "collector": ".github/value-collectors/dependabot-update-planner.mjs",
             "repository": "github/gh-aw",
             "workflow": "dependabot-update-planner"
+          },
+          {
+            "acquisition": {
+              "requirements": [
+                {
+                  "cache": "immutable",
+                  "pool": "git",
+                  "primitive": "git.first-parent-history.v1",
+                  "scope": "value-measure",
+                  "source": "git"
+                },
+                {
+                  "cache": "immutable",
+                  "pool": "git",
+                  "primitive": "git.commit-inventory.v1",
+                  "scope": "value-measure",
+                  "source": "git"
+                },
+                {
+                  "cache": "immutable",
+                  "pool": "git",
+                  "primitive": "git.blob-measurement.v1",
+                  "scope": "value-measure",
+                  "source": "git"
+                }
+              ]
+            },
+            "collector": ".github/value-measures/schema-feature-coverage.json",
+            "repository": "github/gh-aw",
+            "start": "2026-03-05",
+            "workflow": "schema-feature-coverage"
+          },
+          {
+            "acquisition": {
+              "requirements": [
+                {
+                  "cache": "immutable",
+                  "pool": "git",
+                  "primitive": "git.first-parent-history.v1",
+                  "scope": "value-measure",
+                  "source": "git"
+                },
+                {
+                  "cache": "immutable",
+                  "pool": "git",
+                  "primitive": "git.commit-inventory.v1",
+                  "scope": "value-measure",
+                  "source": "git"
+                },
+                {
+                  "cache": "immutable",
+                  "pool": "git",
+                  "primitive": "git.blob-measurement.v1",
+                  "scope": "value-measure",
+                  "source": "git"
+                }
+              ]
+            },
+            "collector": ".github/value-measures/daily-go-test-parallelizer.json",
+            "repository": "github/gh-aw",
+            "start": "2026-07-31",
+            "workflow": "daily-go-test-parallelizer"
           }
         ],
         "targets": {

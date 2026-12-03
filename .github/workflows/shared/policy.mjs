@@ -828,7 +828,7 @@ function validateOperationPolicies(campaigns, collection = "campaigns") {
       const identities = new Set();
       for (const entry of campaignPolicy["workflow-values"]) {
         assertMapping(entry, `${path}.workflow-values`);
-        assertKeys(entry, ["repository", "workflow", "collector", "evidence", "api-requests", "enabled", "acquisition"], `${path}.workflow-values`);
+        assertKeys(entry, ["repository", "workflow", "collector", "evidence", "api-requests", "enabled", "acquisition", "start"], `${path}.workflow-values`);
         assertString(entry.repository, `${path}.repository`, REPOSITORY_PATTERN);
         assertString(entry.workflow, `${path}.workflow`, SLUG_PATTERN);
         if ("enabled" in entry) assertBoolean(entry.enabled, `${path}.enabled`);
@@ -857,11 +857,17 @@ function validateOperationPolicies(campaigns, collection = "campaigns") {
           }
         }
         if (entry.enabled !== false || "collector" in entry) {
-          assertString(entry.collector, `${path}.collector`, /^(?!\/)(?!.*(?:^|\/)\.\.?\/)[A-Za-z0-9._/-]+\.mjs$/);
+          assertString(entry.collector, `${path}.collector`,
+            /^(?!\/)(?!.*(?:^|\/)\.\.?\/)[A-Za-z0-9._/-]+\.mjs$|^\.github\/value-measures\/[a-z0-9]+(?:-[a-z0-9]+)*\.json$/);
           if (entry.collector.split("/").some((part) => !part || part === "." || part === "..")) {
             throw new PolicyError(`${path}.collector must be a confined repository-relative .mjs path`);
           }
         }
+        const measure = typeof entry.collector === "string" && entry.collector.startsWith(".github/value-measures/");
+        if (measure && (entry.collector !== `.github/value-measures/${entry.workflow}.json` || !validValueStart(entry.start))) {
+          throw new PolicyError(`${path} value-measure registrations require their workflow declaration and a YYYY-MM-DD start`);
+        }
+        if (!measure && "start" in entry) throw new PolicyError(`${path}.start requires a value-measure collector`);
         const identity = `${entry.repository.toLowerCase()}:${entry.workflow}`;
         if (identities.has(identity)) throw new PolicyError(`${path}.workflow-values has duplicate identities`);
         identities.add(identity);
@@ -1175,6 +1181,12 @@ function assertKeys(mapping, allowed, path) {
 
 function assertMapping(value, path) {
   if (!isRecord(value)) throw new PolicyError(`${path} must be a mapping`);
+}
+
+function validValueStart(value) {
+  if (typeof value !== "string" || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(value)) return false;
+  const day = new Date(`${value}T00:00:00Z`);
+  return Number.isFinite(day.getTime()) && day.toISOString().slice(0, 10) === value;
 }
 
 function assertBoolean(value, path) {

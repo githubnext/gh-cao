@@ -13,6 +13,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"time"
 )
 
 type WorkflowPolicySnapshot struct {
@@ -67,13 +68,16 @@ type valueRegistration struct {
 	APIRequests int             `json:"api-requests"`
 	Evidence    json.RawMessage `json:"evidence"`
 	Acquisition json.RawMessage `json:"acquisition"`
+	Start       string          `json:"start"`
 }
 
 var (
 	valueRepositoryPattern  = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+$`)
 	valueOwnerPattern       = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9-]*$`)
 	valueWorkflowPattern    = regexp.MustCompile(`^[a-z0-9]+(?:-[a-z0-9]+)*$`)
-	valueCollectorPattern   = regexp.MustCompile(`^[A-Za-z0-9._/-]+\.mjs$`)
+	valueCollectorPattern   = regexp.MustCompile(`^[A-Za-z0-9._/-]+\.mjs$|^\.github/value-measures/[a-z0-9]+(?:-[a-z0-9]+)*\.json$`)
+	valueMeasurePattern     = regexp.MustCompile(`^\.github/value-measures/[a-z0-9]+(?:-[a-z0-9]+)*\.json$`)
+	valueStartPattern       = regexp.MustCompile(`^[0-9]{4}-[0-9]{2}-[0-9]{2}$`)
 	valueEvidencePattern    = regexp.MustCompile(`^\.github/value-evidence/[A-Za-z0-9._/-]+\.jsonl(?:\.gz)?$`)
 	valueGHAWPattern        = regexp.MustCompile(`^v[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?$`)
 	valueRequirementPattern = regexp.MustCompile(`^[a-z0-9]+(?:[a-z0-9._:/-]*[a-z0-9])?$`)
@@ -433,7 +437,7 @@ func validateValuePolicy(document orderedObject, policy *valuePolicy) error {
 		if !ok {
 			return errors.New("invalid reviewed Value registration")
 		}
-		if err := allowedPolicyKeys(raw, "repository", "workflow", "collector", "evidence", "api-requests", "enabled", "acquisition"); err != nil {
+		if err := allowedPolicyKeys(raw, "repository", "workflow", "collector", "evidence", "api-requests", "enabled", "acquisition", "start"); err != nil {
 			return err
 		}
 		if !valueRepositoryPattern.MatchString(entry.Repository) || !valueWorkflowPattern.MatchString(entry.Workflow) ||
@@ -445,6 +449,9 @@ func validateValuePolicy(document orderedObject, policy *valuePolicy) error {
 			if _, ok := value.(bool); !ok {
 				return errors.New("invalid Value registration enabled flag")
 			}
+		}
+		if err := validateValueMeasureRegistration(raw, entry); err != nil {
+			return err
 		}
 		if value, exists := raw.get("api-requests"); exists {
 			number, ok := value.(json.Number)
@@ -483,6 +490,32 @@ func validateValuePolicy(document orderedObject, policy *valuePolicy) error {
 		identities[key] = true
 	}
 	return nil
+}
+
+// validateValueMeasureRegistration binds a reviewed gh-aw-value declaration to
+// its workflow and requires the reviewed first measured date it starts from.
+func validateValueMeasureRegistration(raw orderedObject, entry valueRegistration) error {
+	measure := valueMeasurePattern.MatchString(entry.Collector)
+	value, hasStart := raw.get("start")
+	if !measure {
+		if hasStart {
+			return errors.New("value start requires a reviewed value-measure collector")
+		}
+		return nil
+	}
+	text, ok := value.(string)
+	if entry.Collector != ".github/value-measures/"+entry.Workflow+".json" || !hasStart || !ok || !validValueStart(text) {
+		return errors.New("reviewed value-measure registration requires its workflow declaration and a start date")
+	}
+	return nil
+}
+
+func validValueStart(text string) bool {
+	if !valueStartPattern.MatchString(text) {
+		return false
+	}
+	_, err := time.Parse(time.DateOnly, text)
+	return err == nil
 }
 
 func validateValueAcquisition(acquisition orderedObject) error {

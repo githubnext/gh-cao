@@ -7,6 +7,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/githubnext/gh-cao/server/internal/model"
+
 	"github.com/githubnext/gh-cao/internal/valueprocedure"
 )
 
@@ -78,11 +80,9 @@ func TestValueProcedureGitLiveEdition(t *testing.T) {
 	if err := git.LoadHistory(t.Context(), ref.Ref, start); err != nil {
 		t.Fatal(err)
 	}
-	entries, err := git.Tree(t.Context(), ref.Ref, ".github/aw/value/"+edition.Measurement.Workflow+".json")
-	if err != nil || len(entries) != 1 {
-		t.Fatalf("declaration entries %v err %v", entries, err)
-	}
-	declaration, err := git.Blob(t.Context(), entries[0].SHA)
+	// The reviewed declaration is committed in this control repository.
+	declaration, err := readValueMeasure(t.Context(), filepath.Join(root, "..", "..", ".."),
+		valueMeasureDirectory+edition.Measurement.Workflow+".json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -106,4 +106,45 @@ func TestValueProcedureGitLiveEdition(t *testing.T) {
 		}
 	}
 	t.Logf("%d readings reproduced through reviewed transport in %s", len(weekly), time.Since(began).Round(time.Second))
+
+	// Scheduled collection measures a bounded batch per run and resumes from the
+	// readings already published in the evidence packet.
+	repository, workflow := edition.Measurement.Repository, edition.Measurement.Workflow
+	id := valueprocedure.EvidenceID(repository, workflow, def.ID, digest)
+	var previous model.Row
+	for run := 1; ; run++ {
+		readings, err := previousValueReadings(previous, id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resumed, done, err := valueprocedure.Backfill(t.Context(), git, git, evaluator, ref.Ref, start, end, readings, valueMeasureBudget)
+		if err != nil {
+			t.Fatal(err)
+		}
+		report := valueprocedure.MeasuredReport(def, digest, repository, workflow, start, end, end, resumed, done)
+		envelope, err := valueprocedure.Envelope(report, repository, workflow)
+		if err != nil {
+			t.Fatal(err)
+		}
+		encoded, _ := json.Marshal(envelope)
+		var decoded struct {
+			Packet model.Row `json:"operational_value_evidence"`
+		}
+		if err := json.Unmarshal(encoded, &decoded); err != nil || decoded.Packet["id"] != id {
+			t.Fatalf("run %d packet id %v, want %s (err %v)", run, decoded.Packet["id"], id, err)
+		}
+		previous = decoded.Packet
+		if done {
+			for index, want := range edition.Weekly {
+				if resumed[index].SHA != want.SHA || resumed[index].Value.String() != want.Value.String() {
+					t.Errorf("resumed reading %d: got %+v, edition %+v", index, resumed[index], want)
+				}
+			}
+			t.Logf("resumed backfill completed in %d bounded runs", run)
+			return
+		}
+		if run > len(edition.Weekly) {
+			t.Fatal("bounded backfill made no progress")
+		}
+	}
 }

@@ -1189,3 +1189,22 @@ for (const [name, policy, error] of [
     assert.match(result.stderr, error);
   });
 }
+
+test("reviewed value-measure registrations require their own declaration and a start date", () => {
+  const checkedIn = JSON.parse(readFileSync(join(root, ".github/workflows/cao.json"), "utf8"));
+  const variant = (mutate) => {
+    const policy = structuredClone(checkedIn);
+    const values = policy["control-plane"].campaigns.activity["workflow-values"];
+    mutate(values.find((entry) => entry.workflow === "schema-feature-coverage"), values[0]);
+    return JSON.stringify(policy);
+  };
+  assert.doesNotThrow(() => parsePolicy(variant(() => {})));
+  for (const mutate of [
+    (measure) => delete measure.start,
+    (measure) => { measure.start = "2026-02-30"; },
+    (measure) => { measure.collector = ".github/value-measures/other.json"; },
+    (_measure, collector) => { collector.start = "2026-03-05"; },
+  ]) {
+    assert.throws(() => parsePolicy(variant(mutate)), /value-measure/);
+  }
+});

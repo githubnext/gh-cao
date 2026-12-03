@@ -67,6 +67,14 @@ func TestGoWorkflowPolicyRejectsUnreviewedAuthority(t *testing.T) {
 		"unsupported manifest": strings.Replace(valid, `"collector":"reviewed.mjs"`,
 			`"collector":"reviewed.mjs","acquisition":{"requirements":[{"source":"git","pool":"core",`+
 				`"primitive":"git.commit-inventory.v1","scope":"worker","cache":"immutable"}]}`, 1),
+		"start without measure": strings.Replace(valid, `"collector":"reviewed.mjs"`,
+			`"collector":"reviewed.mjs","start":"2026-03-05"`, 1),
+		"measure without start": strings.Replace(valid, `"collector":"reviewed.mjs"`,
+			`"collector":".github/value-measures/worker.json"`, 1),
+		"measure for another workflow": strings.Replace(valid, `"collector":"reviewed.mjs"`,
+			`"collector":".github/value-measures/other.json","start":"2026-03-05"`, 1),
+		"impossible start": strings.Replace(valid, `"collector":"reviewed.mjs"`,
+			`"collector":".github/value-measures/worker.json","start":"2026-02-30"`, 1),
 		"duplicate identity": strings.Replace(valid,
 			`{"repository":"org/repo","workflow":"worker","collector":"reviewed.mjs"}`,
 			`{"repository":"org/repo","workflow":"worker","collector":"reviewed.mjs"},`+
@@ -98,7 +106,10 @@ func TestGoWorkflowPolicyResolvesCurrentCatalogAndHostedProfile(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if len(snapshot.Registrations) != 2 ||
+			if len(snapshot.Registrations) != 4 ||
+				snapshot.Registrations[2].Workflow != "schema-feature-coverage" ||
+				snapshot.Registrations[3].Collector != ".github/value-measures/daily-go-test-parallelizer.json" ||
+				!strings.Contains(string(snapshot.Document), `"2026-03-05"`) ||
 				snapshot.Registrations[0].Repository != "github/gh-aw" ||
 				snapshot.Registrations[0].Workflow != "daily-file-diet" ||
 				snapshot.Registrations[1].Repository != "github/gh-aw" ||
