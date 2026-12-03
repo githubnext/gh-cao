@@ -88,7 +88,7 @@ describe('campaign route shell debug logging', () => {
     }));
     expect(output.debug).toHaveBeenCalledWith(
       '[cao:campaign-route-shell]',
-      { event: 'route-render', tab: 'overview', status: 'matched', workflowCount: 1 }
+      { event: 'route-render', tab: 'overview', status: 'matched', workflowCount: 1, hasSourceLink: false }
     );
 
     output.debug.mockClear();
@@ -164,6 +164,45 @@ describe('campaign route shell debug logging', () => {
     }
   });
 
+  it('reports whether a campaign source link resolved without logging the link', async () => {
+    const output = { debug: vi.fn() };
+    vi.doMock('../../src/debug.js', async () => {
+      const actual = /** @type {typeof import('../../src/debug.js')} */ (
+        await vi.importActual('../../src/debug.js')
+      );
+      return {
+        ...actual,
+        createDebug: (/** @type {string} */ category) =>
+          actual.createDebug(category, { search: () => '?debug=campaign-route-shell', output })
+      };
+    });
+    vi.resetModules();
+    const { renderCampaignRouteVariant } = await import('../../src/components/campaign-route-view.js');
+    const { resetSourceStore: resetStoreForTest } = await import('../../src/source-store.js');
+    const linked = [{
+      ...workflows[0],
+      'campaign-readme-path': 'secret-folder/README.md',
+      'repository-link': { href: 'https://github.com/githubnext/private-repo', label: 'private-repo' }
+    }];
+
+    for (const [rows, hasSourceLink] of /** @type {const} */ ([[linked, true], [workflows, false]])) {
+      output.debug.mockClear();
+      resetStoreForTest();
+      const rendered = renderCampaignRouteVariant({
+        ...context(),
+        sources: { workflows: { source: 'workflows', metadata, rows } }
+      }, 'overview');
+      rendered.dispatchEvent(new CustomEvent('dashboard-route-change', {
+        detail: { parameter: 'campaign', value: 'ambient-context' }
+      }));
+      expect(output.debug).toHaveBeenCalledWith(
+        '[cao:campaign-route-shell]',
+        { event: 'route-render', tab: 'overview', status: 'matched', workflowCount: 1, hasSourceLink }
+      );
+      expect(JSON.stringify(output.debug.mock.calls)).not.toMatch(/secret-folder|private-repo|github\.com/);
+    }
+  });
+
   it('never logs sensitive payload content, only scalar route metadata', async () => {
     const output = { debug: vi.fn() };
     vi.doMock('../../src/debug.js', async () => {
@@ -187,7 +226,7 @@ describe('campaign route shell debug logging', () => {
     for (const call of output.debug.mock.calls) {
       const [, payload] = call;
       for (const value of Object.values(payload)) {
-        expect(typeof value === 'string' || typeof value === 'number').toBe(true);
+        expect(['string', 'number', 'boolean']).toContain(typeof value);
       }
       expect(JSON.stringify(payload)).not.toContain('workflows');
       expect(JSON.stringify(payload)).not.toContain('ambient-context.md');

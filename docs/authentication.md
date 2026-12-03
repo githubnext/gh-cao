@@ -307,7 +307,9 @@ The policy records the independently bounded Activity scope:
 Activity uses workflow-token authentication, including the default when no mode
 is configured. Setup does not create authentication variables or store credentials
 when the built-in token is already selected or is the default. It checks the
-repository setting first, then organization variables shared with that repository.
+repository setting first. If it is unset, setup verifies the repository owner
+type and checks inherited organization variables only for organization-owned
+repositories.
 Only an existing conflicting mode requires a repository-level `workflow-token`
 override; existing credentials are not deleted.
 

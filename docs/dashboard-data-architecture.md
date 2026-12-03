@@ -531,16 +531,18 @@ explicitly unavailable, never silently joined from newer data.
 Browser and PostgreSQL sampling cannot restore expired detail.
 Sampling does not reduce canonical storage or download volume.
 
-**Retention qualification:** the draft contains conflicting summary-retention
-wording: §5 and the opening browser contract retain all available Run summaries,
-while §41 describes a 30-day default. Both describe seven-day run-linked detail
-and 365-day compact Operational Values, with independent Value evidence.
+**Retention qualification:** the draft is internally inconsistent about
+Run-summary retention. Spec §5 says IndexedDB and local PostgreSQL retain all
+available Run summaries, while the same section gives local PostgreSQL a 30-day
+Run-record default; §41 gives browser Run summaries a 30-day default. All of
+them agree on seven-day run-linked detail and 365-day compact Operational Values,
+with independent Value evidence.
 Do not turn these statements into a guaranteed archive horizon. Verify the
 selected adapter's effective retention and capacity configuration and resolve
 the normative discrepancy before promising historical coverage. This guide
 does not silently choose a new retention policy.
 
-**Source:** dashboard-data §§5.1.1, 37, 41, 72.2 and 73.
+**Source:** dashboard-data §§5, 5.1.1, 37, 41, 72.2 and 73.
 
 ## 9. Tenancy, trust boundaries, and least privilege
 
@@ -606,10 +608,15 @@ flowchart TB
 | Acquisition quota or queue backpressure | Preserve delivery/attempt ownership and explicit incomplete state | Do not widen credentials or consume accepted work as a cache |
 | Unsupported query or backend capability | Explicit unavailable/error response | Do not silently change query semantics or select another backend |
 
-Hosted canonical limits include **200,000 rows per Run-owned source** and
-**256 MiB combined logical typed-row bytes**. These are admission envelopes,
-not physical PostgreSQL disk, index overhead, peak transaction memory, or RSS
-budgets. Frozen statistical bundles have their separate record/byte envelopes.
+Native PostgreSQL canonical publication caps each namespace's retained Run
+subtrees at **200,000 rows per Run-owned source** and **256 MiB combined logical
+typed-row bytes** (dashboard-data §37). The per-bundle row guard is enforced in
+`server/internal/postgresx/run_bundles.go` (`query.MaxInputRows`). Namespace-wide
+aggregate row totals and the byte envelope were not located in the reviewed
+publication path, so they remain specified limits rather than verified guards.
+Both are admission envelopes, not physical PostgreSQL disk, index overhead,
+peak transaction memory, or RSS budgets. Frozen statistical bundles have their
+separate record/byte envelopes.
 Bounded batches, cancellation, deadlines, pagination, and query-plan budgets
 contain the blast radius; they do not prove throughput.
 
@@ -668,10 +675,11 @@ production use; offline checks are not real destination acceptance.
 ```mermaid
 flowchart TB
   accTitle: Container Apps baseline and separately approved lake host
-  accDescr: Container Apps hosts the complete Go handler with private PostgreSQL, Key Vault, ACR and Log Analytics. A separately approved persistent lake host uses private Blob and ADX; ephemeral container storage is not a session lake.
+  accDescr: Container Apps hosts the complete Go handler with private PostgreSQL, Key Vault, ACR and Log Analytics. Optional collector and backfill jobs exist only when a collector image is supplied. A separately approved persistent lake host uses private Blob and ADX; ephemeral container storage is not a session lake.
   Browser["Authorized browser"] --> App["Azure Container Apps: complete Go handler"]
   App --> PG[("PostgreSQL Flexible Server")]
   Jobs["Container Apps provisioning and ingestion jobs"] --> PG
+  Collectors["Optional collector and backfill jobs<br/>not in baseline"] -.->|only when a collector image is supplied| PG
   App --> KV["Key Vault via managed identity"]
   Jobs --> KV
   ACR["Azure Container Registry: reviewed digest-pinned images"] --> App
@@ -686,19 +694,20 @@ flowchart TB
 
 | Domain responsibility | Azure service mapping | Provisioning and capability boundary |
 | --- | --- | --- |
-| Same-origin UI, OAuth, query APIs and revision events | Azure Container Apps Consumption, one hosted Go replica | Baseline hosts the complete Go handler; GitHub remains the OAuth and membership provider, not Entra. No separate frontend or browser database credentials; independently verify trusted private proxy peers |
-| Canonical entity/query adapter | Azure Database for PostgreSQL Flexible Server | Private delegated subnet and verified TLS; typed canonical tables are a rebuildable read model, not raw-session storage |
-| Focused operational services: OAuth sessions, revocations, queues, leases, quotas, deduplication and durable audit | The same PostgreSQL Flexible Server through the separate operational adapter | `cao_operational_*` tables retain separate lifecycle, atomicity and protected-state bounds. Baseline requires neither Redis nor Azure Service Bus; they are not implied adapter substitutions |
-| Schema ownership and selected snapshot ingestion | Separate manual Azure Container Apps provisioning and ingestion jobs | Distinct identities and owner/runtime credentials; explicit verified snapshot or empty evidence. Jobs do not become archive publishers |
-| Acquisition | Explicitly selected, verified operational snapshots | Base profile does not support collector acquisition; optional host infrastructure does not activate collection or authorize more repositories |
-| Image distribution | Azure Container Registry, managed-identity pulls | Operators prepare/select dashboard, provisioning and ingestion images; digest pinning alone is not production scan, SBOM or provenance assurance |
-| Secret resolution | Azure Key Vault and managed identities with secret-scoped roles | Secrets remain outside policy and browser payloads. Managed-identity Key Vault access does not itself authenticate Blob/ADX archive adapters, which require their separately configured application credentials |
-| Private unified-session lake: `BlobStore` | Private Azure Blob Storage for immutable Parquet, manifests, lease and conditional pointer publication | Independently default-off; optional staged infrastructure is not activation. Use an approved persistent single-owner host; ephemeral container storage is not the session lake |
-| Private lake analytics: `QueryService` | Azure Data Explorer external table over approved Blob Parquet | Real destination-bound conformance, exact generation membership and runtime/setup role separation are mandatory. Optional infrastructure provides no external table, exporter or archive activation |
-| Direct canonical-snapshot or unified-trace analytics | Separately selected ADX streaming exporters | Independent scope, approval, durable state and single-exporter gates; not Blob archive queries. Base Container Apps topology supports no base ADX analytics |
-| Optional webhook gateway | Separate staged receiver and dispatcher hosts | Exact-revision policy, credentials, connectivity and runtime acceptance are independent gates; deployment does not grant dispatch authority |
-| Operational observability | Log Analytics container logs | No Application Insights or OTLP in the base profile; logs are not session-lake content, canonical storage or proof of application-exporter delivery |
-| Private database/destination connectivity | Virtual network, delegated subnets, private DNS; separately reviewed optional destination connectivity | Database and Container Apps access are separated. ADX needs its own reviewed network/DNS path; a private endpoint is not a data-access grant |
+| Same-origin UI, OAuth, query APIs and revision events | Azure Container Apps Consumption, one hosted Go replica | **Baseline-provisioned; dashboard runtime gated by `runtimeEnabled`.** Hosts the complete Go handler; GitHub remains the OAuth and membership provider, not Entra. No separate frontend or browser database credentials; independently verify trusted private proxy peers |
+| Canonical entity/query adapter | Azure Database for PostgreSQL Flexible Server | **Baseline-provisioned.** Private delegated subnet and verified TLS; typed canonical tables are a rebuildable read model, not raw-session storage |
+| Focused operational services: OAuth sessions, revocations, queues, leases, quotas, deduplication and durable audit | The same PostgreSQL Flexible Server through the separate operational adapter | **Baseline-provisioned** on the same server. `cao_operational_*` tables retain separate lifecycle, atomicity and protected-state bounds. Baseline requires neither Redis nor Azure Service Bus; they are not implied adapter substitutions |
+| Schema ownership and selected snapshot ingestion | Separate manual Azure Container Apps provisioning and ingestion jobs | **Baseline-provisioned; manually triggered jobs.** Distinct identities and owner/runtime credentials; explicit verified snapshot or empty evidence. Jobs do not become archive publishers |
+| Acquisition | Explicitly selected, verified operational snapshots | **Operator-managed; collector unsupported in the base profile.** Optional host infrastructure does not activate collection or authorize more repositories |
+| Optional collection and backfill workers | Separately deployed collector module (`server/azure/collector.bicep`) with Container Apps collector and backfill jobs | **Not referenced by the Container Apps baseline.** It deploys nothing unless a collector image is supplied; deployment grants no collection authority, and native acquisition remains fail-closed until its independent gates pass |
+| Image distribution | Azure Container Registry, managed-identity pulls | **Baseline-provisioned registry.** Operators prepare/select dashboard, provisioning and ingestion images; digest pinning alone is not production scan, SBOM or provenance assurance |
+| Secret resolution | Azure Key Vault and managed identities with secret-scoped roles | **Baseline-provisioned.** Secrets remain outside policy and browser payloads. Managed-identity Key Vault access does not itself authenticate Blob/ADX archive adapters, which require their separately configured application credentials |
+| Private unified-session lake: `BlobStore` | Private Azure Blob Storage for immutable Parquet, manifests, lease and conditional pointer publication | **Conditionally provisioned** (`sessionDataLakeEnabled` in the separate Azure host topology, not the Container Apps baseline). Independently default-off; optional staged infrastructure is not activation. Use an approved persistent single-owner host; ephemeral container storage is not the session lake |
+| Private lake analytics: `QueryService` | Azure Data Explorer external table over approved Blob Parquet | **Conditionally provisioned** (`archiveAdxEndpoint` output under `sessionDataLakeEnabled`). Real destination-bound conformance, exact generation membership and runtime/setup role separation are mandatory. Optional infrastructure provides no external table, exporter or archive activation |
+| Direct canonical-snapshot or unified-trace analytics | Separately selected ADX streaming exporters | **Unsupported in the base Container Apps profile.** Independent scope, approval, durable state and single-exporter gates; not Blob archive queries. Base Container Apps Bicep provides no ADX analytics |
+| Optional webhook gateway | Separate staged receiver and dispatcher hosts | **Conditionally provisioned in the separate host topology** (`webhookGatewayEnabled`), not the Container Apps baseline. Exact-revision policy, credentials, connectivity and runtime acceptance are independent gates; deployment does not grant dispatch authority |
+| Operational observability | Log Analytics container logs | **Baseline-provisioned.** No Application Insights or OTLP in the base profile; logs are not session-lake content, canonical storage or proof of application-exporter delivery |
+| Private database/destination connectivity | Virtual network, delegated subnets, private DNS; separately reviewed optional destination connectivity | **Baseline-provisioned** network; optional destinations are separately reviewed. Database and Container Apps access are separated. ADX needs its own reviewed network/DNS path; a private endpoint is not a data-access grant |
 
 **Provisioning is not activation.** Keep `runtimeEnabled: false` until separate
 provisioning and explicit snapshot/empty ingestion succeed. ARM dependencies
@@ -712,6 +721,7 @@ Managed service names alone promise no HA, numerical SLO, RPO/RTO or compliance.
 [Container Apps topology](deployment-topology.md#azure-container-apps);
 `internal/topology/assets/container-apps/main.bicep`,
 `server/azure/provisioning.bicep`, `server/azure/ingestion.bicep`,
+`server/azure/collector.bicep`, `server/azure/adx.bicep`,
 and `server/azure/worker-roles.bicep`;
 [Operational contracts](https://github.com/githubnext/gh-cao/blob/main/specs/server-operational-storage.md#contracts-and-composition);
 [Archive service adapters](https://github.com/githubnext/gh-cao/blob/main/server/internal/sessionarchiveblob/services.go).

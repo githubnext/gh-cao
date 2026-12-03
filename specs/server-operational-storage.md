@@ -140,6 +140,15 @@ the original lease, in one atomic transition. Delay MUST NOT block unrelated
 ready work. Enrollment changes MUST serialize and preserve current ownership
 when repositories transfer between installations.
 
+Non-queue delivery admission MUST serialize through a delivery reservation that
+is distinct from the durable delivery marker. Reserving a delivery MUST report
+that the delivery is already committed when its durable marker exists, that
+another reservation is in progress when an unexpired reservation exists, and
+otherwise MUST record a reservation that expires after the requested time to
+live. Remembering or forgetting the durable marker MUST NOT remove the
+reservation; only the holder's explicit release, or expiry, ends it. The
+memory, PostgreSQL, and Redis adapters MUST preserve these semantics.
+
 The PostgreSQL adapter also provides the `AuditLog` service in
 `cao_operational_audit_events`. Appends MUST serialize on the namespace row,
 assign a gap-free per-namespace sequence, and chain

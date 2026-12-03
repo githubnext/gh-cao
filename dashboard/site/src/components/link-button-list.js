@@ -1,5 +1,5 @@
-import { h, keyed } from '../dom.js';
-import { effect } from '../reactive.js';
+import { h } from '../dom.js';
+import { effect, render, state } from '../reactive.js';
 import { bindFactorySources, createFactoryScope } from './factory-elements.js';
 import { text } from './count-formatters.js';
 import { findLink, renderSafeLink } from './link-content.js';
@@ -28,59 +28,53 @@ export function renderLinkButtonList(context) {
   const fallbackIcon = text(context.elementConfig?.['fallback-icon']) || 'link';
   const rowKey = (/** @type {Record<string, unknown>} */ row, /** @type {number} */ index) =>
     findLink(row, linkField)?.href || text(row[labelField]) || String(index);
-  /** @type {Map<string, HTMLElement>} */
-  const labelBadgesByKey = new Map();
-  const items = keyed(
-    source.rows(),
-    (row, index) => {
-      const label = text(row[labelField]) || 'Link';
-      const labelBadge = labelBadgeField ? text(row[labelBadgeField]) : '';
-      const indicator = text(row[indicatorField]);
-      const indicatorLabel = text(row[indicatorLabelField]);
-      const badge = labelBadgeField
-        ? h('span', { className: 'link-button-list-label-badge', hidden: !labelBadge }, labelBadge)
-        : null;
-      if (badge) labelBadgesByKey.set(rowKey(row, index), badge);
-      const link = renderSafeLink(
-        h('span', { className: 'link-button-list-content' },
-          renderIconSpan('link-button-list-icon', text(row[iconField]) || fallbackIcon, { ariaHidden: true }),
-          h('span', { className: 'link-button-list-label' }, label, badge),
-          indicator
-            ? h(
-                'span',
-                {
-                  className: 'link-button-list-indicator',
-                  title: indicatorLabel || undefined,
-                  'aria-label': indicatorLabel || undefined
-                },
-                renderIconSpan('', indicator, { ariaHidden: true })
-              )
-            : null,
-          renderIconSpan('link-button-list-chevron', 'chevron-right', { ariaHidden: true })
-        ),
-        findLink(row, linkField)
-      );
-      if (link instanceof HTMLAnchorElement) {
-        link.dataset.routeTitle = label;
-        const href = link.getAttribute('href') ?? '';
-        const route = href.match(/^#page-([^?]+)/)?.[1];
-        if (route) {
-          try {
-            link.dataset.navPageId = decodeURIComponent(route);
-          } catch {
-            link.removeAttribute('data-nav-page-id');
-          }
+  /** @param {Record<string, unknown>} row @param {number} index */
+  const renderItem = (row, index) => {
+    const label = text(row[labelField]) || 'Link';
+    const labelBadge = labelBadgeField ? text(row[labelBadgeField]) : '';
+    const indicator = text(row[indicatorField]);
+    const indicatorLabel = text(row[indicatorLabelField]);
+    const link = renderSafeLink(
+      h('span', { className: 'link-button-list-content' },
+        renderIconSpan('link-button-list-icon', text(row[iconField]) || fallbackIcon, { ariaHidden: true }),
+        h('span', { className: 'link-button-list-label' }, label,
+          labelBadgeField
+            ? h('span', { className: 'link-button-list-label-badge', hidden: !labelBadge }, labelBadge)
+            : null),
+        indicator
+          ? h(
+              'span',
+              {
+                className: 'link-button-list-indicator',
+                title: indicatorLabel || undefined,
+                'aria-label': indicatorLabel || undefined
+              },
+              renderIconSpan('', indicator, { ariaHidden: true })
+            )
+          : null,
+        renderIconSpan('link-button-list-chevron', 'chevron-right', { ariaHidden: true })
+      ),
+      findLink(row, linkField)
+    );
+    if (link instanceof HTMLAnchorElement) {
+      link.dataset.routeTitle = label;
+      const href = link.getAttribute('href') ?? '';
+      const route = href.match(/^#page-([^?]+)/)?.[1];
+      if (route) {
+        try {
+          link.dataset.navPageId = decodeURIComponent(route);
+        } catch {
+          link.removeAttribute('data-nav-page-id');
         }
       }
-      return h(
-        'li',
-        { className: 'link-button-list-item' },
-        link
-      );
-    },
-    rowKey
-  );
-  const list = h('ul', { className: 'link-button-list' }, items);
+    }
+    return h(
+      'li',
+      { className: 'link-button-list-item', 'data-key': rowKey(row, index) },
+      link
+    );
+  };
+  const list = h('ul', { className: 'link-button-list' });
   const skeleton = h(
     'div',
     { className: 'link-button-list-skeleton', 'aria-hidden': 'true' },
@@ -106,35 +100,26 @@ export function renderLinkButtonList(context) {
     skeleton,
     empty
   );
+  const itemCount = state(0);
   let previousCount = -1;
   /** @type {boolean | undefined} */
   let previousPending;
+  render(list, () => {
+    const rows = source.rows();
+    if (rows.length !== previousCount) {
+      debugLinkButtonList({ event: 'items-updated', count: rows.length });
+      previousCount = rows.length;
+    }
+    itemCount.set(rows.length);
+    return rows.map(renderItem);
+  }, { signal: scope.signal });
   effect(() => {
-    items.items = source.rows();
-    items.render();
-    if (items.items.length !== previousCount) {
-      debugLinkButtonList({ event: 'items-updated', count: items.items.length });
-      previousCount = items.items.length;
-    }
-    if (labelBadgeField) {
-      const nextKeys = new Set(items.items.map(rowKey));
-      for (const key of [...labelBadgesByKey.keys()]) {
-        if (!nextKeys.has(key)) labelBadgesByKey.delete(key);
-      }
-      items.items.forEach((row, index) => {
-        const badge = labelBadgesByKey.get(rowKey(row, index));
-        if (!badge) return;
-        const labelBadge = text(row[labelBadgeField]);
-        badge.textContent = labelBadge;
-        badge.hidden = !labelBadge;
-      });
-    }
     const pending = source.pending();
     if (pending !== previousPending) {
       debugLinkButtonList({ event: 'pending-changed', pending });
       previousPending = pending;
     }
-    const hasRows = items.items.length > 0;
+    const hasRows = itemCount.get() > 0;
     list.hidden = !hasRows;
     skeleton.hidden = !pending;
     empty.hidden = hasRows || pending;
