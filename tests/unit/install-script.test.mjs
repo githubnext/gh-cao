@@ -259,6 +259,10 @@ if [[ "$*" == "variable set GH_AW_GITHUB_AUTH_MODE --repo \${FAKE_CONTROL_REPOSI
   echo "setup-workflow-token" >> "$FAKE_COMMAND_LOG"
   exit 0
 fi
+if [[ "$*" == "api repos/\${FAKE_CONTROL_REPOSITORY:-} --jq .owner.type" ]]; then
+  echo Organization
+  exit 0
+fi
 if [[ "\${1:-}" == api && ( "\${2:-}" == repos/"$FAKE_CONTROL_REPOSITORY"/actions/variables\\?* ||
   "\${2:-}" == repos/"$FAKE_CONTROL_REPOSITORY"/actions/organization-variables\\?* ) ]]; then
   exit 0
