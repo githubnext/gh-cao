@@ -1,37 +1,7 @@
 {
  "source_sha": "50129f6b675c31fd328f4bf2b62376b78c41482b",
- "next_category": "dependency installation and caching",
+ "next_category": "Astro documentation generation",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-03T03:03:06Z",
-   "worker_run_id": "47023981275",
-   "correlation_id": "47023260038-5325",
-   "category": "dependency installation and caching",
-   "evidence_run_ids": [
-    "47009412346",
-    "46962434585",
-    "46918862451",
-    "46903923619",
-    "46903804636",
-    "46880220431",
-    "46877038801",
-    "46854877519",
-    "46849646961",
-    "46840465938",
-    "46824588841",
-    "46821493848",
-    "46817846701",
-    "46772169212",
-    "46750875205",
-    "46722430627",
-    "46719644633",
-    "46583838322",
-    "46535513602",
-    "46535469746"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window 47009412346 (push, cbd9ba2, 2026-12-03T01:11:04Z) .. 46535469746 (push, 130f96f, 2026-11-30T23:18:48Z); 18 push, 2 schedule, 20 success, 0 failed, 0 cancelled. Live docs.yml list at 03:00Z: same 20 IDs, none queued or in progress. source_sha cbd9ba2 = HEAD; bd22c44..cbd9ba2 (1 commit) touches no lock, package, or docs.yml file. Recomputed from stored run_timings (nearest-rank p90, n=20): setup_node median 3.5 (p90 6), install median 8 (p90 11) = 10.7 pct of exec median 74.5 s; 15 pct gate 11.17 s unmet even at full install removal (8 s). setup+install+post median 13 (p90 15) = 17.4 pct, but removal needs node_modules creation eliminated, which build consumes; no concrete safe change. Spot check 47009412346 Jobs API: Set up Node 6 s, Install dependencies 7 s, matches stored row. Cache main exact key 7808ecf8 live (created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 2026-12-03T02:52:53Z, no save since); root and dashboard/site locks last changed 7c8faf4 (2026-11-13T20:56:33Z); no key miss in window. Open self-care:docs-build-time-investigator issues: none. Checkout (outside this category) median 25 s, p90 46: no material change; closed NOT_PLANNED fingerprint not re-proposed. No suggestion; next_category advanced to Astro documentation generation."
-  },
   {
    "evaluated_at": "2026-12-03T03:25:16Z",
    "worker_run_id": "47027082616",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 47109426298 (push, 9ce3a69, 2026-12-03T12:49:34Z) .. 46824588841 (push, 9d1b325, 2026-12-02T06:26:02Z); 19 push, 1 schedule (47043533501), 20 success, 0 failed, 0 cancelled (47055428820 cancelled excluded). Live gh run list and main HEAD 50129f6 = source_sha (no newer docs.yml run; none queued or in progress). Queue (run created to build started, Jobs API, n=20): median 3, p90 4, max 4 s; spot checks 47109426298, 47043803124, 47043533501, 47055341711, 47055487601 reproduce stored rows; 47055487601 waited 3 s behind 47055341711 deploy (documentation-pages concurrency). Ceiling: removing all queue wait saves 3 s median = 3.7 pct of exec median 81 s; 15 pct gate 12.15 s and 60 s gate unmet. Avoidable pushes: 19 push heads, 0 avoidable; five heads new since last pass (9ce3a69 dashboard/site/src + docs/*; 3ac33be docs/dashboard-data-architecture.md; bb7f7d2 docs/cao-cli.md; 2a27f36 docs/authentication.md; 41e886b docs/setup, docs/onboarding) are build-consumed. Schedule 47043533501 is the intended daily synthetic-date refresh, not avoidable. Cancelled 47055428820 (5e219ec) was superseded while pending with 0 jobs; excluded. cancel-in-progress still rejected (median saving 0). Open self-care:docs-build-time-investigator issues: none. No suggestion; next_category advanced to dependency installation and caching."
+  },
+  {
+   "evaluated_at": "2026-12-03T13:58:07Z",
+   "worker_run_id": "47120494834",
+   "correlation_id": "47119588329-5355",
+   "category": "dependency installation and caching",
+   "evidence_run_ids": [
+    "47109426298",
+    "47106561707",
+    "47104532482",
+    "47103456678",
+    "47100504669",
+    "47055487601",
+    "47055341711",
+    "47043803124",
+    "47043533501",
+    "47009412346",
+    "46962434585",
+    "46918862451",
+    "46903923619",
+    "46903804636",
+    "46880220431",
+    "46877038801",
+    "46854877519",
+    "46849646961",
+    "46840465938",
+    "46824588841"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window 47109426298 (push, 9ce3a69, 2026-12-03T12:49:34Z) .. 46824588841 (push, 9d1b325, 2026-12-02T06:26:02Z); 19 push, 1 schedule, 20 success, 0 failed, 0 cancelled (47055428820 cancelled excluded). Live checks at 13:4x-13:5xZ: no queued or in-progress docs.yml runs (only stale 37642403569, outside window); HEAD 50129f6 = source_sha; package-lock.json, dashboard/site/package-lock.json and docs.yml have no commits since late Nov; compare 9ce3a69..HEAD touches only server/spec files; main cache 7808ecf8 live (created 2026-11-13T20:57:12Z, 263412733 B, no save since creation, lastAccessed 2026-12-03T13:52Z). Recomputed from stored run_timings (n=20, nearest-rank p90): install median 10 p90 11 = 12.3 pct of exec median 81 s; 15 pct gate 12.15 s unmet even at full install removal; setup+install+post median 14 p90 19 = 17.3 pct, but removal would delete node_modules that the build consumes and a validated replacement would need to cost at most 1.85 s (unvalidated). Spot checks: Jobs API 47109426298 Checkout 25, Set up Node 4, Install 12, Post 0; 47055487601 Checkout 37, Set up Node 10, Install 9, Post 0. Build-job log read for 47109426298 (job 144263875785) returned HTTP 403 again; not retried or bypassed, so the npm ci vs dashboard/site split stays unmeasured. Suggestion: none. Next category: Astro documentation generation."
   }
  ],
  "docs_cache_model": {
@@ -1693,11 +1693,11 @@
   "window_classification_note": "Window 46112002022..45562958524: 17 push heads, all build-consumed (verified 2026-11-28 by commit file lists; earlier note for 3a1cef8 retained). Push heads with no trigger-matching files would be avoidable; none in window."
  },
  "dependency_phase_last_checked": {
-  "evaluated_at": "2026-12-03T11:55:57Z",
-  "worker_run_id": "47099884419",
-  "correlation_id": "47099203673-5350",
-  "source_sha": "8fa906a66805a396fbcf885bdd9430b2a20d3433",
-  "verdict": "not actionable (unchanged): install median 9.5-10 (p90 11) = 11.8-12.3 pct of exec median 80.5-81 s; setup+install+post median 14 (p90 20) = 17.3 pct, not removable (node_modules consumed by build); 15 pct gate 12.1 s unmet even at full install removal; cache 7808ecf8 live, no save since creation, locks unchanged since 7c8faf4"
+  "evaluated_at": "2026-12-03T13:58:07Z",
+  "worker_run_id": "47120494834",
+  "correlation_id": "47119588329-5355",
+  "source_sha": "50129f6b675c31fd328f4bf2b62376b78c41482b",
+  "verdict": "not actionable (unchanged): install median 10 (p90 11) = 12.3 pct of exec median 81 s; 15 pct gate 12.15 s unmet even at full install removal; setup+install+post median 14 (p90 19) = 17.3 pct, not removable (node_modules consumed by build); build-job log 403 DIFC again (job 144263875785)"
  },
  "job_topology_note": {
   "verified_at": "2026-11-18T22:20:34Z",
@@ -1898,7 +1898,7 @@
   "worker_run_id": "46349503420",
   "note": "Compacted to stay under the 100 KB cap: removed superseded per-pass verification blobs, out-of-window commit classification maps, and resolved observations. Retained evaluations (30), category verdicts, gates, rejected candidates, checkout/cache state, and watch triggers."
  },
- "live_entry_last_accessed": "2026-12-02T19:19:50Z (gh cache list at worker 46950336565; main key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B)",
+ "live_entry_last_accessed": "2026-12-03T13:52:41Z (gh cache list at worker 47120494834; main key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B)",
  "avoidable_rebuild_resolution": {
   "verified_at": "2026-11-30T11:53:32Z",
   "worker_run_id": "46412925571",
