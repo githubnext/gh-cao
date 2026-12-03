@@ -9,6 +9,21 @@ next:
   label: Optional setup and reference
 ---
 
+## Prepare the control checkout
+
+Monitoring stays in the dashboard: its setup and repository-selection actions
+use `gh cao init` and `gh cao repos add`. You don't need `gh cao setup` just to
+monitor repositories.
+
+Before your first Marketplace installation, use a configured GitHub control
+checkout with the shared CAO runtime. If the intended checkout isn't configured
+yet, run [`gh cao setup`](cao-cli.md#guided-runtime-preparation) from its root.
+Keep the target scope to the exact approved `OWNER/REPOSITORY` and choose
+authentication for that scope. Setup does not install or run automation.
+
+From that same control checkout, launch `gh cao dashboard` so Marketplace
+**Add** installs into the intended checkout.
+
 ## Pick and add from Marketplace
 
 1. In your **local CAO dashboard**, open **Updates > Marketplace**. Pick a

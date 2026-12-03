@@ -16,15 +16,15 @@ dispatch is required.
 
 <span id="step-1---set-up-cao-and-monitor-one-repository"></span>
 
-- **A configured CAO control repository.** Complete [Set Up CAO](../setup-quickstarts.md)
-  first: install the extension and runtime, connect one repository, and publish
-  your dashboard. Return here for optional automation; monitoring alone does
-  not run Daily Repo Status. Reuse your setup and start from a clean checkout of
-  the control repository's default branch.
+- **A configured CAO control repository.** Start from a clean checkout of the
+  control repository's default branch. If it isn't configured yet, run
+  [guided `gh cao setup`](../cao-cli.md#guided-runtime-preparation) from that
+  checkout to prepare the shared runtime, exact repository scope, and
+  authentication. Dashboard monitoring alone does not install the shared runtime.
 - **One target repository.** Keep exact scope for
   `TARGET_OWNER/TARGET_REPOSITORY` and the control repository, not organization
   wildcards. Use a private control repository for private or internal evidence:
-  reports inherit its visibility, and private Pages access is a separate setting.
+  reports inherit its visibility.
 - **Repository credentials.** Daily Repo Status needs target Contents, Issues,
   Pull requests and Actions **read**, plus Issues **write** in the control
   repository for report safe outputs. It does not need cross-repository dispatch
