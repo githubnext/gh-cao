@@ -24,7 +24,7 @@ jobs:
   changes:
     name: Select affected contract areas
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 10
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       integration: ${{ steps.plan.outputs.integration }}
