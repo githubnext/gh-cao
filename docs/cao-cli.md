@@ -1057,7 +1057,9 @@ Run `gh cao doctor` from the control repository root, or use
 required. Checks cover:
 
 - The GitHub CLI executable and installed gh-aw version.
-- Authentication reported by `gh auth status`, which may contact GitHub.
+- Authentication reported by `gh auth status --hostname HOST`, which may
+  contact GitHub. Doctor uses `GH_HOST` when set and otherwise checks
+  `github.com`; it does not infer a host from Git remotes or check other hosts.
 - The local `.github/workflows/cao.json` file's basic structure and exact
   `gh-aw-version` pin, including agreement with the installed compiler.
 
