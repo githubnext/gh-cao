@@ -231,9 +231,10 @@ test("Daily Repo Status quickstart is discoverable, review-first and honest abou
   assert.doesNotMatch(guide, /CAO recording not yet available|Video TODO/);
   assert.match(guide, /\*\*Estimated time: 15 minutes after setup\*\*/);
   assert.match(guide, /## Prerequisites/);
-  assert.match(guide, /Complete \[Set Up CAO\]\(\.\.\/setup-quickstarts\.md\)/);
-  assert.doesNotMatch(guide, /install-gh-cao\.sh|gh cao setup|gh cao validate|Review and apply/);
-  assert.match(guide, /Reuse your setup/);
+  assert.match(guide, /A configured CAO control repository/);
+  assert.match(guide, /\[guided `gh cao setup`\]\(\.\.\/cao-cli\.md#guided-runtime-preparation\)/);
+  assert.match(guide, /Dashboard monitoring alone does not install the shared runtime/);
+  assert.doesNotMatch(guide, /install-gh-cao\.sh|gh cao validate|Review and apply/);
   assert.deepEqual([...guide.matchAll(/^## Step \d - (.+)$/gm)].map(match => match[1]), [
     "Add and review the sample workflow",
     "Request one bounded review",

@@ -58,10 +58,23 @@ func TestLocalMaintenanceExactTargetsAndHostedSeparation(t *testing.T) {
 		"gh aw upgrade review.md --repo octo/service --create-pull-request",
 		"gh aw update https://evil.example/package --repo octo/service --create-pull-request",
 		"gh cao setup", "gh cao setup --repo octo/service", "gh cao setup --repository octo/../other",
+		"gh cao setup runtime --repository octo/service", "gh cao setup runtime --publish",
 	} {
 		if _, err := PlanLocalMaintenance(command); err == nil {
 			t.Fatalf("unsafe local maintenance accepted: %s", command)
 		}
+	}
+}
+
+func TestLocalRuntimePreparationNeverPlansForHostedExecution(t *testing.T) {
+	command := "gh cao setup runtime"
+	plan, err := PlanLocalMaintenance(command)
+	if err != nil || plan.Kind != KindLocalRuntimeSetup || plan.Repository != "" ||
+		plan.Program != "gh-cao" || strings.Join(plan.Args, " ") != "setup runtime" {
+		t.Fatalf("local runtime preparation planned incorrectly: %+v %v", plan, err)
+	}
+	if _, err := PlanCommand(command, "octo/control"); err == nil {
+		t.Fatal("local runtime preparation expanded hosted execution")
 	}
 }
 

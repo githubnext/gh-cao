@@ -70,6 +70,10 @@ func dashboardSetupArgs(args []string) bool {
 		!strings.Contains(args[2], "..") && dashboardEnrollmentPattern.MatchString(args[2])
 }
 
+func dashboardRuntimeArgs(args []string) bool {
+	return slices.Equal(args, []string{"setup", "runtime"})
+}
+
 func dashboardInitArgs(args []string) bool {
 	return slices.Equal(args, []string{"init"})
 }
@@ -85,7 +89,7 @@ func dashboardCampaignArgs(args []string) bool {
 }
 
 func dashboardActionArgs(args, repositories []string) error {
-	if dashboardCampaignArgs(args) || dashboardInstallArgs(args) || dashboardPublishArgs(args) || dashboardInitArgs(args) {
+	if dashboardCampaignArgs(args) || dashboardInstallArgs(args) || dashboardPublishArgs(args) || dashboardInitArgs(args) || dashboardRuntimeArgs(args) {
 		return nil
 	}
 	if len(args) > 0 && args[0] == "run" {
@@ -237,6 +241,37 @@ func startDashboardActionAdapterWithExecutable(ctx context.Context, repositories
 	active := map[string]context.CancelFunc{}
 	canceled := map[string]bool{}
 	mux := http.NewServeMux()
+	controlCheckout, err := os.Getwd()
+	if err != nil {
+		controlCheckout = ""
+	}
+	controlRepository := ""
+	if controlCheckout != "" && setupCheckoutRoot(ctx) == nil {
+		controlRepository = dashboardCheckoutRepository(ctx)
+	}
+	marketplaceRuntime := func(ctx context.Context) (bool, error) {
+		ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
+		defer cancel()
+		if controlRepository == "" || !nativeRepositoryOperationsAllowed(controlRepository) ||
+			setupCheckoutRoot(ctx) != nil || dashboardCheckoutRepository(ctx) != controlRepository {
+			return false, errors.New("marketplace requires the original GitHub control checkout root")
+		}
+		return setupRuntimeComplete()
+	}
+	mux.HandleFunc("GET "+adapterPrefix+"/marketplace/runtime", func(w http.ResponseWriter, r *http.Request) {
+		ready, err := marketplaceRuntime(r.Context())
+		if err != nil {
+			http.Error(w, "CAO runtime state could not be verified in the local control checkout", http.StatusServiceUnavailable)
+			return
+		}
+		state := "missing"
+		if ready {
+			state = "ready"
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Cache-Control", "no-store")
+		_ = json.NewEncoder(w).Encode(map[string]string{"repository": controlRepository, "state": state})
+	})
 	if len(catalogServer) > 0 {
 		mux.HandleFunc("GET "+adapterPrefix+"/marketplace", dashboardMarketplaceHandler(catalogServer[0], policyPath))
 	}
@@ -358,6 +393,21 @@ func startDashboardActionAdapterWithExecutable(ctx context.Context, repositories
 			_ = send(dashboardActionEvent{Complete: true, ExitCode: &code})
 			return
 		}
+		isMarketplace := dashboardRuntimeArgs(args) || dashboardInstallArgs(args)
+		if isMarketplace {
+			ready, err := marketplaceRuntime(executionCtx)
+			message := ""
+			if err != nil {
+				message = "CAO runtime state could not be verified in the local control checkout."
+			} else if !ready && dashboardInstallArgs(args) {
+				message = "Prepare the CAO runtime in the local control checkout before adding from Marketplace."
+			}
+			if message != "" {
+				_ = send(dashboardActionEvent{Stream: "stderr", Data: message + " No command was started.\n"})
+				_ = send(dashboardActionEvent{Complete: true, ExitCode: &code})
+				return
+			}
+		}
 		if err := send(dashboardActionEvent{Stream: "stdout", Data: "Executing queued command using the local GitHub CLI identity.\n"}); err != nil {
 			return
 		}
@@ -368,7 +418,7 @@ func startDashboardActionAdapterWithExecutable(ctx context.Context, repositories
 			if args[0] == "add" {
 				program = executable
 			}
-		} else if dashboardEnrollmentArgs(args) || dashboardSetupArgs(args) || dashboardInitArgs(args) || dashboardCampaignArgs(args) ||
+		} else if dashboardEnrollmentArgs(args) || dashboardSetupArgs(args) || dashboardInitArgs(args) || dashboardRuntimeArgs(args) || dashboardCampaignArgs(args) ||
 			dashboardPublishArgs(args) || args[0] == "run" {
 			// Native CAO commands update only the dashboard's control checkout.
 			program = executable
@@ -387,7 +437,8 @@ func startDashboardActionAdapterWithExecutable(ctx context.Context, repositories
 		}
 		configureDashboardProcess(child)
 		child.Env = append(os.Environ(), "GH_HOST=github.com")
-		if dashboardInstallArgs(args) {
+		if isMarketplace {
+			child.Dir = controlCheckout
 			child.Env = append(dashboardDisableEnvironment(os.Environ()), "CI=true")
 		}
 		// Publishing and review runs push to and dispatch in the control

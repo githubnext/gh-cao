@@ -26,10 +26,12 @@ func execBounded(ctx context.Context, binary string, limit int, args ...string) 
 		return "", errors.New("GitHub output limit must be positive")
 	}
 	child := exec.CommandContext(ctx, binary, args...)
-	child.Env = append(os.Environ(), "GH_PROMPT_DISABLED=1", "GH_PAGER=cat")
-	if directory, ok := ctx.Value(directoryKey{}).(string); ok {
-		child.Dir = directory
+	environment := os.Environ()
+	if scope, ok := ctx.Value(executionScopeKey{}).(executionScope); ok {
+		child.Dir = scope.directory
+		environment = scope.environment
 	}
+	child.Env = append(environment, "GH_PROMPT_DISABLED=1", "GH_PAGER=cat")
 	output := boundedOutput{limit: limit}
 	child.Stdout, child.Stderr = &output, io.Discard
 	err := child.Run()

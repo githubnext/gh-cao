@@ -806,30 +806,70 @@ describe('CLI actions', () => {
     expect(rendered.querySelector('.table-cli-action-button .octicon-sync')).not.toBeNull();
   });
 
-  it('requires confirmation before installing a marketplace package locally', async () => {
-    const action = dashboardDocument.dashboard['cli-actions'].find(
-      candidate => candidate.id === 'add-marketplace-package'
-    );
-    if (!action) throw new Error('Missing Marketplace package action.');
-    setDeclaredCliActions([{
-      id: action.id, label: action.label, icon: action.icon, command: action.command, placement: 'row'
-    }], { canExecute: true });
+  it('requires separate approvals for missing runtime preparation and Marketplace Add', async () => {
+    const actionId = 'add-marketplace-package';
+    const prepareId = 'prepare-marketplace-runtime';
+    setDeclaredCliActions(dashboardDocument.dashboard['cli-actions']
+      .filter(action => [actionId, prepareId].includes(action.id))
+      .map(action => ({ ...action, level: 'operate', placement: 'row', arguments: undefined, selector: undefined })));
+    vi.stubGlobal('__LOCAL_CLI_QUEUE__', true);
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(Response.json({ repository: 'octo/control', state: 'missing' }))
+      .mockResolvedValueOnce(Response.json({ repository: 'octo/control', state: 'ready' }));
+    vi.stubGlobal('fetch', fetch);
     const source = `octo/packages/demo@${'a'.repeat(40)}`;
-    const rendered = renderRowCliAction(action.id, { 'package-source': source });
+    const rendered = renderRowCliAction(actionId, { 'package-source': source });
     if (!rendered) throw new Error('Missing Marketplace action control.');
     document.body.append(rendered);
+    await vi.waitFor(() => expect(rendered.querySelector('[role=status]')?.textContent).toContain('missing in octo/control'));
+    rendered.querySelector('button')?.click();
+    expect(rendered.querySelector('.cli-action-command')?.textContent).toBe('gh cao setup runtime');
+    expect(queue.enqueue).not.toHaveBeenCalled();
+    rendered.querySelector('.cli-action-confirm')?.dispatchEvent(new MouseEvent('click'));
+    await vi.waitFor(() => expect(rendered.querySelector('[role=status]')?.textContent).toContain('ready in octo/control'));
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(queue.enqueue).toHaveBeenCalledTimes(1);
+    expect(queue.enqueue.mock.calls[0][0]).toMatchObject({ id: prepareId });
+    expect(queue.enqueue.mock.calls[0][0]).not.toHaveProperty('values');
     rendered.querySelector('button')?.click();
     expect(rendered.querySelector('.cli-action-command')?.textContent).toBe(`gh cao add ${source}`);
     const tooltip = rendered.querySelector('.cli-action-dialog-title .cli-action-command-tooltip');
     expect(tooltip?.querySelector('[role="tooltip"] .cli-action-command')?.textContent).toBe(`gh cao add ${source}`);
     expect(tooltip?.querySelector('button')?.getAttribute('aria-label')).toBe('Show command');
     expect(rendered.querySelector('.cli-action-dialog > .cli-action-command')).toBeNull();
-    expect(queue.enqueue).not.toHaveBeenCalled();
+    expect(queue.enqueue).toHaveBeenCalledTimes(1);
     rendered.querySelector('.cli-action-confirm')?.dispatchEvent(new MouseEvent('click'));
     await vi.waitFor(() => expect(queue.enqueue).toHaveBeenCalledWith(
-      expect.objectContaining({ id: action.id, values: { 'package-source': source } }),
+      expect.objectContaining({ id: actionId, values: { 'package-source': source } }),
       expect.any(AbortSignal)
     ));
+    rendered.remove();
+  });
+
+  it.each([true, false])('fails closed without verified Marketplace runtime (local adapter: %s)', async local => {
+    const actionId = 'add-marketplace-workflow';
+    const prepareId = 'prepare-marketplace-runtime';
+    setDeclaredCliActions(dashboardDocument.dashboard['cli-actions']
+      .filter(action => [actionId, prepareId].includes(action.id))
+      .map(action => ({ ...action, level: 'operate', placement: 'row', arguments: undefined, selector: undefined })));
+    vi.stubGlobal('__LOCAL_CLI_QUEUE__', local);
+    const fetch = vi.fn().mockResolvedValue(Response.json({ error: 'unverified' }, { status: 503 }));
+    vi.stubGlobal('fetch', fetch);
+    const rendered = renderRowCliAction(actionId, { 'package-source': `octo/catalog/workflows/report.md@${'a'.repeat(40)}` });
+    if (!rendered) throw new Error('Missing Marketplace action control.');
+    document.body.append(rendered);
+    if (local) {
+      await vi.waitFor(() => expect(rendered.textContent).toContain('No package can be added.'));
+      expect(rendered.querySelector('.cli-action-trigger')).toBeNull();
+    } else {
+      expect(rendered.textContent).toContain('cannot check or change your checkout');
+      expect(rendered.querySelector('[role=status] code')?.textContent).toBe('gh cao setup runtime');
+      rendered.querySelector('button')?.click();
+      expect(rendered.querySelector('.cli-action-confirm')?.textContent).toContain('Copy command');
+      expect(rendered.querySelector('.cli-action-command')?.textContent).toContain('gh cao add octo/catalog/workflows/report.md@');
+      expect(fetch).not.toHaveBeenCalled();
+    }
+    expect(queue.enqueue).not.toHaveBeenCalled();
     rendered.remove();
   });
 

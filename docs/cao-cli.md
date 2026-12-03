@@ -476,6 +476,14 @@ destinations before adding files. Existing policy is read, not replaced with a
 baseline. Invalid policy and conflicting runtime files fail closed. Complete
 runtime installs are reused; use `gh cao update --campaign root` for upgrades.
 
+Run `gh cao setup runtime` from the intended control checkout to prepare only
+the bare files and local tooling. It uses the same installer as guided setup,
+but does not create or change CAO policy, configure credentials or monitoring,
+change GitHub settings, add an operation, commit, push, or run workflows.
+Review and publish those files separately before relying on them in Actions.
+Guided setup will not publish policy alone when runtime from an earlier
+invocation is still unpublished.
+
 Control repositories receive the reviewed dashboard and shared control resources,
 `dashboard/`, and `.github/`, not tests, screenshots, contributor tooling, or
 plugin files. Normal materialization downloads a prebuilt exact-SHA archive,

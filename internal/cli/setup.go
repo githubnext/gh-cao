@@ -33,7 +33,8 @@ Guided monitoring of the control repository and public remote targets uses the
 built-in Actions token without an App or PAT, even for a private control repository.
 Private/internal remote targets still require separately configured credentials.
 
-Run without a subcommand for guided setup, use auth to configure credentials,
+Run without a subcommand for guided setup, use runtime to prepare only local
+runtime files and tooling, use auth to configure credentials,
 admission to configure the cooperative OIDC gate's non-secret variables,
 or adx to prepare optional snapshot export settings for an existing destination.
 Use linear, jira, or ado (alias azure-devops) for offline external webhook
@@ -148,7 +149,7 @@ execute-cli deployment's secret manager, then securely remove it. Keep this App
 separate from dashboard login and Actions read/write Apps. This command does not
 change CAO policy, Actions secrets, authentication mode, or hosted-feature gates.`
 	auth.AddCommand(app, enterprise, hosted, token)
-	setup.AddCommand(auth, setupADXCommand(), setupAdmissionCommand(gh), setupExternalCommand("linear"), setupExternalCommand("jira"), setupExternalCommand("ado"))
+	setup.AddCommand(setupRuntimeCommand(gh), auth, setupADXCommand(), setupAdmissionCommand(gh), setupExternalCommand("linear"), setupExternalCommand("jira"), setupExternalCommand("ado"))
 	return setup
 }
 

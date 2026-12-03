@@ -1022,7 +1022,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "unevaluatedProperties": {}
+                "additionalProperties": {}
               }
             }
           }
@@ -1140,7 +1140,7 @@
                   "type": "array",
                   "items": {
                     "type": "object",
-                    "unevaluatedProperties": {}
+                    "additionalProperties": {}
                   }
                 }
               }
@@ -1200,7 +1200,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "unevaluatedProperties": {}
+                  "additionalProperties": {}
                 }
               }
             }
@@ -1271,7 +1271,7 @@
                   "type": "array",
                   "items": {
                     "type": "object",
-                    "unevaluatedProperties": {}
+                    "additionalProperties": {}
                   }
                 }
               }
@@ -1536,7 +1536,7 @@
                     },
                     "counts": {
                       "type": "object",
-                      "unevaluatedProperties": {
+                      "additionalProperties": {
                         "type": "integer",
                         "format": "int32"
                       }
@@ -1549,7 +1549,7 @@
                     },
                     "duplicateRecordIds": {
                       "type": "object",
-                      "unevaluatedProperties": {
+                      "additionalProperties": {
                         "type": "array",
                         "items": {
                           "type": "string"
@@ -2669,6 +2669,100 @@
         ]
       }
     },
+    "/api/v1/marketplace/runtime": {
+      "get": {
+        "operationId": "Operations_marketplaceRuntime",
+        "description": "Local native dashboard only. Checks bare runtime files in the owning CLI's control checkout without changing them. Requires the local bearer capability and native operator actions. Hosted dashboards cannot inspect an operator checkout. A missing runtime and an unverifiable checkout are distinct. Responses are not cached.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "headers": {
+              "cache-control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "repository": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "ready",
+                        "missing"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "repository",
+                    "state"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "An error response. The message is diagnostic, not a stable error code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "An error response. The message is diagnostic, not a stable error code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureBody"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "An error response. The message is diagnostic, not a stable error code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "An error response. The message is diagnostic, not a stable error code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Ingestion and administration"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/memory/{campaign}": {
       "get": {
         "operationId": "Memory_campaign",
@@ -3405,7 +3499,7 @@
                   "type": "array",
                   "items": {
                     "type": "object",
-                    "unevaluatedProperties": {}
+                    "additionalProperties": {}
                   }
                 }
               }
@@ -3946,7 +4040,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "unevaluatedProperties": {}
+                  "additionalProperties": {}
                 }
               }
             }
@@ -4024,7 +4118,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "unevaluatedProperties": {}
+                "additionalProperties": {}
               }
             }
           }
@@ -4322,14 +4416,14 @@
           },
           "counters": {
             "type": "object",
-            "unevaluatedProperties": {
+            "additionalProperties": {
               "type": "integer",
               "format": "int64"
             }
           },
           "load": {
             "type": "object",
-            "unevaluatedProperties": {
+            "additionalProperties": {
               "type": "number",
               "format": "double"
             },
@@ -4957,7 +5051,7 @@
           },
           "counts": {
             "type": "object",
-            "unevaluatedProperties": {
+            "additionalProperties": {
               "type": "integer",
               "format": "int32"
             }
@@ -5694,7 +5788,7 @@
           },
           "pagination": {
             "type": "object",
-            "unevaluatedProperties": {
+            "additionalProperties": {
               "$ref": "#/components/schemas/PaginationRequest"
             }
           },
@@ -5706,15 +5800,15 @@
           },
           "routeParameters": {
             "type": "object",
-            "unevaluatedProperties": {}
+            "additionalProperties": {}
           },
           "queryContext": {
             "type": "object",
-            "unevaluatedProperties": {}
+            "additionalProperties": {}
           },
           "context": {
             "type": "object",
-            "unevaluatedProperties": {}
+            "additionalProperties": {}
           },
           "evaluatedAt": {
             "type": "string"
@@ -5757,7 +5851,7 @@
           },
           "sources": {
             "type": "object",
-            "unevaluatedProperties": {
+            "additionalProperties": {
               "$ref": "#/components/schemas/QuerySource"
             }
           },
@@ -5781,12 +5875,12 @@
             "type": "array",
             "items": {
               "type": "object",
-              "unevaluatedProperties": {}
+              "additionalProperties": {}
             }
           },
           "metadata": {
             "type": "object",
-            "unevaluatedProperties": {}
+            "additionalProperties": {}
           },
           "continuationToken": {
             "type": "string"
@@ -5977,7 +6071,7 @@
           },
           "counts": {
             "type": "object",
-            "unevaluatedProperties": {
+            "additionalProperties": {
               "type": "integer",
               "format": "int32"
             },
@@ -6098,7 +6192,7 @@
           },
           "counters": {
             "type": "object",
-            "unevaluatedProperties": {
+            "additionalProperties": {
               "type": "integer",
               "format": "int64"
             }
@@ -6975,7 +7069,7 @@
             "type": "array",
             "items": {
               "type": "object",
-              "unevaluatedProperties": {}
+              "additionalProperties": {}
             },
             "description": "Present even for an empty analytical result. Integer values are serialized without float conversion."
           },
@@ -8422,7 +8516,7 @@
             "type": "array",
             "items": {
               "type": "object",
-              "unevaluatedProperties": {
+              "additionalProperties": {
                 "anyOf": [
                   {
                     "type": "string"

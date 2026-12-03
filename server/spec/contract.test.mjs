@@ -598,3 +598,10 @@ test('local ingestion start is a bearer-only coalesced request', () => {
   assert.ok(operation.responses['502'])
   assert.match(operation.description, /never widen repository scope/)
 })
+
+test('Marketplace runtime status separates verified missing files from an unavailable checkout', () => {
+  const operation = openapi.paths['/api/v1/marketplace/runtime'].get
+  assert.deepEqual(operation.security, [{ BearerAuth: [] }])
+  for (const status of ['200', '401', '404', '502', '503']) assert.ok(operation.responses[status])
+  assert.deepEqual(operation.responses['200'].content['application/json'].schema.properties.state.enum, ['ready', 'missing'])
+})

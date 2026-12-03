@@ -30,6 +30,9 @@ var nativeRuntimeRequiredFiles = []string{
 	"dashboard/site/src/data/model/operational-value-evidence.js",
 	"dashboard/site/package.json", "dashboard/report/configure-site.mjs",
 	".github/workflows/shared/value-acquisition.mjs",
+	".github/workflows/shared/control.md",
+	".github/workflows/shared/operation.md",
+	".github/workflows/shared/review-bundle.md",
 }
 
 func nativeMaterializeRuntime(ctx context.Context, gh ghExecutor, campaign string) (err error) {

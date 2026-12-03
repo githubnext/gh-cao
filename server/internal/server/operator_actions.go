@@ -96,7 +96,7 @@ var campaignActionIDs = map[string]string{
 
 func (a *App) admitOperatorAction(ctx context.Context, request hostedcli.Request) (operational.CLICommandInvocation, error) {
 	switch request.ID {
-	case "upgrade-repository", "upgrade-target-repository", "update-campaign", "update-workflow-source", "update-workflows", "update-repository", "update-repository-sources", "enable-repository-workflows", "enable-workflow", "disable-repository-workflows", "disable-workflow", "add-repository", "setup-cao", "set-campaign-live", "set-campaign-preview", "enable-campaign", "disable-campaign", "add-marketplace-package", "add-marketplace-workflow", "add-daily-repo-status", "run-daily-repo-status":
+	case "upgrade-repository", "upgrade-target-repository", "update-campaign", "update-workflow-source", "update-workflows", "update-repository", "update-repository-sources", "enable-repository-workflows", "enable-workflow", "disable-repository-workflows", "disable-workflow", "add-repository", "setup-cao", "set-campaign-live", "set-campaign-preview", "enable-campaign", "disable-campaign", "prepare-marketplace-runtime", "add-marketplace-package", "add-marketplace-workflow", "add-daily-repo-status", "run-daily-repo-status":
 	default:
 		return operational.CLICommandInvocation{}, cliFailure(http.StatusForbidden, "Only declared setup, repository maintenance, enrollment, and campaign control actions are available.")
 	}
@@ -110,6 +110,12 @@ func (a *App) admitOperatorAction(ctx context.Context, request hostedcli.Request
 	}
 	if !hostedcli.LocalRepositoryOperationsAllowed(plan.Repository) {
 		return invocation, cliFailure(http.StatusForbidden, "github/gh-aw is excluded from CAO operations.")
+	}
+	if request.ID == "prepare-marketplace-runtime" || plan.Kind == hostedcli.KindLocalRuntimeSetup {
+		if request.ID != "prepare-marketplace-runtime" || plan.Kind != hostedcli.KindLocalRuntimeSetup {
+			return invocation, cliFailure(http.StatusForbidden, "Only the declared Marketplace runtime preparation action may run this command.")
+		}
+		return invocation, nil
 	}
 	if plan.Kind == hostedcli.KindLocalPackageAdd {
 		isWorkflowSource := strings.Contains(invocation.Command, ".md@")
@@ -298,7 +304,7 @@ func (a *App) callOperatorAdapter(ctx context.Context, command operational.CLICo
 	}
 	// Campaign control has no target repository; admission already bound the
 	// declared action ID to this exact command family.
-	if plan.Kind != hostedcli.KindCaoSetup && plan.Kind != hostedcli.KindCaoReposAdd && plan.Kind != hostedcli.KindCaoCampaignMode && plan.Kind != hostedcli.KindCaoCampaignWorkflows && plan.Kind != hostedcli.KindLocalPackageAdd &&
+	if plan.Kind != hostedcli.KindCaoSetup && plan.Kind != hostedcli.KindCaoReposAdd && plan.Kind != hostedcli.KindCaoCampaignMode && plan.Kind != hostedcli.KindCaoCampaignWorkflows && plan.Kind != hostedcli.KindLocalPackageAdd && plan.Kind != hostedcli.KindLocalRuntimeSetup &&
 		plan.Kind != hostedcli.KindLocalWorkflowPublish && plan.Kind != hostedcli.KindCaoWorkflowRun {
 		allowed, err := a.operatorAllows(ctx, connection.OperatorActions, plan)
 		if err != nil {
