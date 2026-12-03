@@ -1022,7 +1022,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "unevaluatedProperties": {}
+                "additionalProperties": {}
               }
             }
           }
@@ -1140,7 +1140,7 @@
                   "type": "array",
                   "items": {
                     "type": "object",
-                    "unevaluatedProperties": {}
+                    "additionalProperties": {}
                   }
                 }
               }
@@ -1200,7 +1200,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "unevaluatedProperties": {}
+                  "additionalProperties": {}
                 }
               }
             }
@@ -1271,7 +1271,7 @@
                   "type": "array",
                   "items": {
                     "type": "object",
-                    "unevaluatedProperties": {}
+                    "additionalProperties": {}
                   }
                 }
               }
@@ -1536,7 +1536,7 @@
                     },
                     "counts": {
                       "type": "object",
-                      "unevaluatedProperties": {
+                      "additionalProperties": {
                         "type": "integer",
                         "format": "int32"
                       }
@@ -1549,7 +1549,7 @@
                     },
                     "duplicateRecordIds": {
                       "type": "object",
-                      "unevaluatedProperties": {
+                      "additionalProperties": {
                         "type": "array",
                         "items": {
                           "type": "string"
@@ -3499,7 +3499,7 @@
                   "type": "array",
                   "items": {
                     "type": "object",
-                    "unevaluatedProperties": {}
+                    "additionalProperties": {}
                   }
                 }
               }
@@ -4040,7 +4040,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "unevaluatedProperties": {}
+                  "additionalProperties": {}
                 }
               }
             }
@@ -4118,7 +4118,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "unevaluatedProperties": {}
+                "additionalProperties": {}
               }
             }
           }
@@ -4416,14 +4416,14 @@
           },
           "counters": {
             "type": "object",
-            "unevaluatedProperties": {
+            "additionalProperties": {
               "type": "integer",
               "format": "int64"
             }
           },
           "load": {
             "type": "object",
-            "unevaluatedProperties": {
+            "additionalProperties": {
               "type": "number",
               "format": "double"
             },
@@ -5051,7 +5051,7 @@
           },
           "counts": {
             "type": "object",
-            "unevaluatedProperties": {
+            "additionalProperties": {
               "type": "integer",
               "format": "int32"
             }
@@ -5788,7 +5788,7 @@
           },
           "pagination": {
             "type": "object",
-            "unevaluatedProperties": {
+            "additionalProperties": {
               "$ref": "#/components/schemas/PaginationRequest"
             }
           },
@@ -5800,15 +5800,15 @@
           },
           "routeParameters": {
             "type": "object",
-            "unevaluatedProperties": {}
+            "additionalProperties": {}
           },
           "queryContext": {
             "type": "object",
-            "unevaluatedProperties": {}
+            "additionalProperties": {}
           },
           "context": {
             "type": "object",
-            "unevaluatedProperties": {}
+            "additionalProperties": {}
           },
           "evaluatedAt": {
             "type": "string"
@@ -5851,7 +5851,7 @@
           },
           "sources": {
             "type": "object",
-            "unevaluatedProperties": {
+            "additionalProperties": {
               "$ref": "#/components/schemas/QuerySource"
             }
           },
@@ -5875,12 +5875,12 @@
             "type": "array",
             "items": {
               "type": "object",
-              "unevaluatedProperties": {}
+              "additionalProperties": {}
             }
           },
           "metadata": {
             "type": "object",
-            "unevaluatedProperties": {}
+            "additionalProperties": {}
           },
           "continuationToken": {
             "type": "string"
@@ -6071,7 +6071,7 @@
           },
           "counts": {
             "type": "object",
-            "unevaluatedProperties": {
+            "additionalProperties": {
               "type": "integer",
               "format": "int32"
             },
@@ -6192,7 +6192,7 @@
           },
           "counters": {
             "type": "object",
-            "unevaluatedProperties": {
+            "additionalProperties": {
               "type": "integer",
               "format": "int64"
             }
@@ -7069,7 +7069,7 @@
             "type": "array",
             "items": {
               "type": "object",
-              "unevaluatedProperties": {}
+              "additionalProperties": {}
             },
             "description": "Present even for an empty analytical result. Integer values are serialized without float conversion."
           },
@@ -8516,7 +8516,7 @@
             "type": "array",
             "items": {
               "type": "object",
-              "unevaluatedProperties": {
+              "additionalProperties": {
                 "anyOf": [
                   {
                     "type": "string"
