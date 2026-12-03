@@ -1,37 +1,7 @@
 {
   "source_sha": "8fa906a66805a396fbcf885bdd9430b2a20d3433",
-  "next_category": "artifact transfer and Pages packaging",
+  "next_category": "scheduling, concurrency, and avoidable rebuilds",
   "evaluations": [
-    {
-      "evaluated_at": "2026-12-02T20:27:58Z",
-      "worker_run_id": "46962492329",
-      "correlation_id": "46961065242-5308",
-      "category": "artifact transfer and Pages packaging",
-      "evidence_run_ids": [
-        "46962434585",
-        "46918862451",
-        "46903923619",
-        "46903804636",
-        "46880220431",
-        "46877038801",
-        "46854877519",
-        "46849646961",
-        "46840465938",
-        "46824588841",
-        "46821493848",
-        "46817846701",
-        "46772169212",
-        "46750875205",
-        "46722430627",
-        "46719644633",
-        "46583838322",
-        "46535513602",
-        "46535469746",
-        "46417342589"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 46962434585 (push, db31c6c, 2026-12-02T20:21:40Z) .. 46417342589 (push, 0a129cb, 2026-11-30T12:18:23Z); 18 push, 2 schedule, 20 success, 0 failed, 0 cancelled. Source moved 230fd03 to db31c6c (3 commits; changed paths include dashboard/site/src/** (build-consumed), no docs.yml, package/lock, or cache-key change). New run Jobs API: Upload Pages artifact step end null in API, bounded <=2 s by post-step timestamps. Removable (handoff + Configure Pages + Upload + deploy setup) median 9, p90 11 (nearest-rank), max 11 = 12.1 pct of exec median 74.5 s; 15 pct gate 11.17 s and 60 s gate unmet even at full removal. Outlier 46854877519 (exec 152 s, checkout 83 s) retained and disclosed. Open self-care:docs-build-time-investigator issues: none. No suggestion; next_category advanced to scheduling, concurrency, and avoidable rebuilds."
-    },
     {
       "evaluated_at": "2026-12-02T20:43:12Z",
       "worker_run_id": "46965297555",
@@ -901,6 +871,36 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 47055487601 (push, 8fa906a, 2026-12-03T07:08:19Z) .. 46722430627 (push, 6a658eb, 2026-12-01T19:06:09Z); 18 push, 2 schedule, 20 success, 0 failed, 0 cancelled (47055428820 cancelled excluded). Live docs.yml list at 07:32Z: same 20 IDs, none queued or in progress; main = source_sha = HEAD 8fa906a. Demo step median 1 s, p90 3, max 3 = 1.2 pct of exec median 80.5 s; 15 pct gate 12.07 s and 60 s gate unmet even at full removal. Spot checks 47055487601 and 47055341711 Jobs API match stored demo values. Reuse still blocked by Date.now default (scripts/simulate-dashboard-pages.mjs:67, freshness contract). Open self-care:docs-build-time-investigator issues: none. No suggestion; next_category advanced to artifact transfer and Pages packaging."
+    },
+    {
+      "evaluated_at": "2026-12-03T08:00:56Z",
+      "worker_run_id": "47062140118",
+      "correlation_id": "47061324174-5338",
+      "category": "artifact transfer and Pages packaging",
+      "evidence_run_ids": [
+        "47055487601",
+        "47055341711",
+        "47043803124",
+        "47043533501",
+        "47009412346",
+        "46962434585",
+        "46918862451",
+        "46903923619",
+        "46903804636",
+        "46880220431",
+        "46877038801",
+        "46854877519",
+        "46849646961",
+        "46840465938",
+        "46824588841",
+        "46821493848",
+        "46817846701",
+        "46772169212",
+        "46750875205",
+        "46722430627"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 47055487601 (push, 8fa906a, 2026-12-03T07:08:19Z) .. 46722430627 (push, 6a658eb, 2026-12-01T19:06:09Z); 18 push, 2 schedule, 20 success, 0 failed, 0 cancelled (47055428820 cancelled excluded). Live docs.yml list at 07:59Z: same 20 IDs, none queued or in progress. Source HEAD = source_sha 8fa906a unchanged. Rolled transfer_model: added 47055487601 and 47055341711 (Jobs API read), dropped 46719644633 and 46583838322. Removable (handoff + Configure Pages + Upload + deploy setup) median 9.5, p90 11, max 11 = 11.8 pct of exec median 80.5 s; 15 pct gate 12.07 s and 60 s gate unmet even at full removal. Handoff median 5.5 s and deploy setup median 1 s; Deploy Pages (GitHub-managed) median 7 s excluded. Outlier 47043803124 (exec 183 s) retained and disclosed. Open self-care:docs-build-time-investigator issues: none (gh issue list at 08:00Z); no issue created. Next category: scheduling, concurrency, and avoidable rebuilds."
     }
   ],
   "docs_cache_model": {
@@ -1374,10 +1374,10 @@
     ]
   },
   "transfer_model": {
-    "verified_at": "2026-12-03T05:46:00Z",
-    "worker_run_id": "47044139147",
-    "correlation_id": "47043456086-5333",
-    "window": "47043803124 (push, 05e3856, 2026-12-03T05:36:21Z) .. 46583838322 (schedule, 770af9d, 2026-12-01T05:33:37Z); 17 push, 3 schedule, 20 success, 0 failed, 0 cancelled",
+    "verified_at": "2026-12-03T08:00:56Z",
+    "worker_run_id": "47062140118",
+    "correlation_id": "47061324174-5338",
+    "window": "47055487601 (push, 8fa906a, 2026-12-03T07:08:19Z) .. 46722430627 (push, 6a658eb, 2026-12-01T19:06:09Z); 18 push, 2 schedule, 20 success, 0 failed, 0 cancelled",
     "method": "Jobs API step timestamps; handoff = deploy started_at minus build completed_at; removable = handoff + Configure Pages + Upload Pages artifact + deploy Set up job; Deploy Pages excluded (GitHub-managed); exec = run_timings exec column",
     "columns": [
       "run",
@@ -1392,6 +1392,30 @@
       "exec_s"
     ],
     "rows": [
+      [
+        "47055487601",
+        "push",
+        6,
+        0,
+        3,
+        1,
+        7,
+        10,
+        10,
+        93
+      ],
+      [
+        "47055341711",
+        "push",
+        5,
+        0,
+        3,
+        1,
+        7,
+        11,
+        9,
+        91
+      ],
       [
         "47043803124",
         "push",
@@ -1415,6 +1439,30 @@
         13,
         10,
         85
+      ],
+      [
+        "47009412346",
+        "push",
+        5,
+        1,
+        2,
+        1,
+        9,
+        12,
+        9,
+        69
+      ],
+      [
+        "46962434585",
+        "push",
+        6,
+        1,
+        2,
+        2,
+        8,
+        14,
+        11,
+        81
       ],
       [
         "46918862451",
@@ -1583,67 +1631,19 @@
         10,
         10,
         62
-      ],
-      [
-        "46719644633",
-        "push",
-        5,
-        0,
-        3,
-        1,
-        6,
-        10,
-        9,
-        100
-      ],
-      [
-        "46583838322",
-        "schedule",
-        5,
-        0,
-        2,
-        1,
-        6,
-        9,
-        8,
-        75
-      ],
-      [
-        "46962434585",
-        "push",
-        6,
-        1,
-        2,
-        2,
-        8,
-        14,
-        11,
-        81
-      ],
-      [
-        "47009412346",
-        "push",
-        5,
-        1,
-        2,
-        1,
-        9,
-        12,
-        9,
-        69
       ]
     ],
     "summary": {
-      "removable_median_s": 9,
+      "removable_median_s": 9.5,
       "removable_p90_s": 11,
       "removable_max_s": 11,
-      "exec_median_s": 77.5,
+      "exec_median_s": 80.5,
       "exec_p90_s": 103,
       "exec_max_s": 183,
-      "removable_pct_of_exec_median": 11.6,
-      "gate_15pct_s": 11.63,
+      "removable_pct_of_exec_median": 11.8,
+      "gate_15pct_s": 12.07,
       "gate_60s_absolute": "not met",
-      "decision": "not actionable (evaluated 2026-12-03T05:46Z): removable median 9 s, p90 11, max 11 = 11.6 pct of exec median 77.5 s; 15 pct gate 11.63 s and 60 s gate unmet even at full removal"
+      "decision": "not actionable (evaluated 2026-12-03T08:00:56Z): removable median 9.5 s, p90 11, max 11 = 11.8 pct of exec median 80.5 s; 15 pct gate 12.07 s and 60 s gate unmet even at full removal"
     },
     "outlier_disclosure": "47043803124 (exec 183 s) is a retained window sample: build 165 s with Checkout 126 s; checkout is outside this category and the median is unaffected (removable median 9 s)."
   },
@@ -1730,11 +1730,11 @@
     "status": "build job logs for 45562958524 (job 139030808661) return HTTP 403 DIFC (difc_forbidden) again; sub-step split remains unmeasured; not retried or bypassed"
   },
   "artifact_transfer_last_checked": {
-    "evaluated_at": "2026-12-03T05:46:00Z",
-    "worker_run_id": "47044139147",
-    "correlation_id": "47043456086-5333",
-    "source_sha": "a67ce0378cbb9127791ffcbfc805890ef876fafa",
-    "result": "not actionable (unchanged verdict): removable median 9 s (p90 11, max 11) = 11.6 pct of exec median 77.5 s; 15 pct gate 11.63 s and 60 s gate unmet even at full removal"
+    "evaluated_at": "2026-12-03T08:00:56Z",
+    "worker_run_id": "47062140118",
+    "correlation_id": "47061324174-5338",
+    "source_sha": "8fa906a66805a396fbcf885bdd9430b2a20d3433",
+    "result": "not actionable (unchanged verdict): removable median 9.5 s (p90 11, max 11) = 11.8 pct of exec median 80.5 s; 15 pct gate 12.07 s and 60 s gate unmet even at full removal"
   },
   "astro_same_commit_schedule_reuse": {
     "verified_at": "2026-11-26T02:22:57Z",
