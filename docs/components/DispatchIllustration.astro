@@ -451,12 +451,6 @@ const organizationNodes = [
     animation-play-state: paused !important;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .dispatch-animation-toggle {
-      display: none;
-    }
-  }
-
   .dispatch-illustration {
     --line: color-mix(in srgb, var(--sl-color-gray-4) 72%, transparent);
     --muted: var(--sl-color-gray-3);
@@ -1355,6 +1349,12 @@ const organizationNodes = [
       });
       frame.dataset.animationReady = "true";
       toggle.hidden = false;
+      // SMIL motion ignores CSS animation rules, so start paused when reduced motion is requested (WCAG 2.2.2).
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        frame.setAttribute("data-paused", "");
+        for (const svg of illustration.querySelectorAll<SVGSVGElement>("svg")) svg.pauseAnimations();
+        toggle.textContent = "Resume animation";
+      }
     }
   }
 
