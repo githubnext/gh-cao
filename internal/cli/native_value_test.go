@@ -434,8 +434,8 @@ func TestNativeValueResponseBodyCancellation(t *testing.T) {
 func TestNativeValueRoutesAndArguments(t *testing.T) {
 	root, _, _ := testCommand(t, nil, nil)
 	value, _, err := root.Find([]string{"value"})
-	if err != nil || len(value.Commands()) != 3 {
-		t.Fatal("value must expose explicit publish, enable and disable routes")
+	if err != nil || len(value.Commands()) != 4 {
+		t.Fatal("value must expose explicit publish, import, enable and disable routes")
 	}
 
 	for _, args := range [][]string{

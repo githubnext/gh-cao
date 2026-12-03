@@ -134,7 +134,7 @@ query PostgreSQL with --postgres-url or CAO_POSTGRES_URL.`
 	value := &cobra.Command{
 		Use: "value", Short: "Publish evidence or manage reviewed recurring Value collection", Args: cobra.NoArgs,
 		RunE: func(*cobra.Command, []string) error {
-			return fmt.Errorf("value requires publish, enable, or disable")
+			return fmt.Errorf("value requires publish, import, enable, or disable")
 		},
 	}
 	publish := operatorCommand("publish OWNER/REPO WORKFLOW", "Publish already measured evidence to a CAO server", cobra.ExactArgs(2), []operatorFlag{
@@ -163,7 +163,22 @@ Success is JSON; stale or conflicting captures fail without retrying.`
 	_ = enable.MarkFlagRequired("collector")
 	disable := operatorCommand("disable OWNER/REPO WORKFLOW", "Stage local revocation of recurring Value collection; retain history", cobra.ExactArgs(2), nil, execute)
 	disable.Long = "Persist an explicit disable for the exact workflow without deleting evidence. Automatic skill registration respects it. Review, commit, and deploy/push cao.json before scheduled collection stops."
-	value.AddCommand(publish, enable, disable)
+	importReport := operatorCommand("import OWNER/REPO WORKFLOW", "Convert a reviewed gh aw value report into publishable Value evidence", cobra.ExactArgs(2), []operatorFlag{
+		textFlag("report", "Native gh aw value schema-1 JSON report (maximum 8 MiB)"),
+		textFlag("output", "Write the schema-v2 evidence envelope here instead of stdout"),
+		boolFlag("reviewed-measure", "Attest that a human reviewed this exact native outcome measure"),
+	}, execute)
+	importReport.Long = `Convert one native gh aw value schema-1 report into one schema-v2
+Operational Value evidence envelope for gh cao value publish.
+
+The conversion is offline and never measures, acquires or approves evidence.
+--reviewed-measure is a caller attestation; generated measure proposals are not
+approved. A report whose measure is unavailable produces no evidence, so the
+outcome stays unavailable rather than zero. Delivery, adoption tiers, weekly
+measurements and attributed pull request windows map onto output, snapshot
+and implementation facts; uncredited windows remain labelled limitations.`
+	_ = importReport.MarkFlagRequired("report")
+	value.AddCommand(publish, importReport, enable, disable)
 	root.AddCommand(setupCommand(execute, github), download, pages, queries, info, prompt, query, mcp, upgrade, gh, computation,
 		apiCost,
 		value,

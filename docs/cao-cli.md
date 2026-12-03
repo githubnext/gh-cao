@@ -999,6 +999,18 @@ gh cao value publish github/gh-aw daily-file-diet \
   --input daily-file-diet-pulse-evidence.jsonl
 ```
 
+Convert a reviewed native `gh aw value` schema-1 report into the same envelope
+before publishing it. The command is offline; `--reviewed-measure` attests human
+review of the exact measure, and a report with an unavailable measure produces
+no evidence rather than a zero outcome:
+
+```bash
+gh cao value import github/gh-aw schema-feature-coverage \
+  --report schema-feature-coverage.json --reviewed-measure \
+  --output schema-feature-coverage-evidence.jsonl
+```
+
+
 The server must support value publication and already contain the observed
 repository and workflow. Hosted publication requires an authorized
 administrator's current, stepped-up OAuth session: supply its cookie value in

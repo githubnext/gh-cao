@@ -295,6 +295,42 @@ schema-v2 evidence. Hosted publication requires the authenticated Value API;
 static publication uses the reviewed Activity input boundary. Publication does
 not register or schedule a collector.
 
+### 5.1.1 Importing native `gh aw value` reports
+
+An operator MAY convert one native `gh aw value` schema-1 report with
+`gh cao value import OWNER/REPO WORKFLOW --report FILE --reviewed-measure`.
+The offline conversion writes one schema-v2 `operational_value_evidence`
+envelope for §5.1 publication; it never measures, acquires, approves a measure
+or registers a collector.
+
+- `--reviewed-measure` is the caller's attestation that a human reviewed the
+  exact frozen measure. Generated measure proposals are not approved.
+- A report whose `measurement_status` is not `configured` produces no evidence.
+  The workflow outcome stays unavailable rather than zero, while CAO's own
+  output lifecycles continue to show delivery and adoption.
+- The measure maps to the contract: `metric-version` is the measure digest and
+  `higher_is_better` / `lower_is_better` map to `increase` / `decrease`.
+- Each delivered lifecycle record inside the window becomes an output fact.
+  Its `status` keeps the adoption tier unpooled: `accepted-human`,
+  `accepted-automation`, `accepted-delivery-fallback`, `rejected`, `pending`
+  or `unknown`. Safe-output-manifest delivery is receipt-verified; other
+  delivery is corroborated.
+- Weekly readings inside the window become snapshot facts at immutable commits.
+  A pre-window baseline is omitted and labelled.
+- Only `attributed` pull request windows become implementation facts. The
+  direction-adjusted credit `d(a-b)` is stored as the native signed change, and
+  an output-implementation edge is added when the window names a delivered
+  output. Unavailable windows become labelled limitations and are never zero.
+- One coverage fact spans the report window; a retained-subset lifecycle is
+  `partial`. Native report limitations become limitation facts.
+
+Campaign Value composes these packets exactly like other rich evidence: each
+declared worker counts once, orchestrators are excluded, and a worker without
+current evidence stays in missing evidence (§10; dashboard data §31.1). Imported
+packets do not produce compact `operational_value` rows, so they do not yet
+contribute to repository-deduplicated campaign movement counts. Grouped
+attribution remains outside the native report and is not imported.
+
 ### 5.2 Compact current and historical observations
 
 Current compact collection evaluates the latest frozen cadence observation.

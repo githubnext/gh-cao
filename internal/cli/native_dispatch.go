@@ -40,6 +40,9 @@ func nativeOperator(gh ghExecutor) runtimeExecutor {
 			if cmd.Name() == "enable" || cmd.Name() == "disable" {
 				return nativeValueConfigure(cmd, cmd.Flags().Args(), cmd.Name() == "enable")
 			}
+			if cmd.Name() == "import" {
+				return nativeValueImport(cmd, cmd.Flags().Args())
+			}
 			return nativeValuePublish(cmd, cmd.Flags().Args())
 		default:
 			return fmt.Errorf("unknown native operator command: %s", args[0])

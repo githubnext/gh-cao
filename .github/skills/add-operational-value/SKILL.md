@@ -361,6 +361,25 @@ Use `/add-operational-value OWNER/REPO` to list repository workflows or `/add-op
   rather than more panels. Make evidence actions obviously interactive,
   keyboard-visible and touch-sized; respect reduced-motion preferences.
 
+## Import a native gh aw value report
+
+When a workflow already has a reviewed native `gh aw value` measure, convert its
+schema-1 report instead of designing a second collector:
+
+```bash
+gh cao value import OWNER/REPO WORKFLOW --report REPORT.json --reviewed-measure \
+  --output REPORT-evidence.jsonl
+```
+
+Pass `--reviewed-measure` only after a human reviewed the exact measure; a
+generated proposal is not approved. Reports with an unavailable measure are
+refused and stay unavailable, never zero. Delivered outputs keep their adoption
+tier (`accepted-human`, `accepted-automation`, `accepted-delivery-fallback`,
+`rejected`, `pending`, `unknown`), weekly readings become snapshots and only
+attributed pull request windows become signed implementation facts. Publish
+the envelope with `gh cao value publish`. Campaign Value counts each declared
+worker's packet once; imported packets do not yet feed compact movement counts.
+
 ## Collect and report Daily File Diet
 
 The skill includes a complete fresh acquisition-to-report entry point for
