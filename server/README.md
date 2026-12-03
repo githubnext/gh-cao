@@ -229,8 +229,9 @@ unit, build, smoke, and authenticated doctor checks.
 The topology matrix covers public/private GitHub.com controls and
 private/internal GHE.com controls, public/private/internal/mixed targets where
 available on that host, and same/cross/mixed resource owners. Public controls
-reject non-public evidence. PAT cases retain simulated existing secret names
-and check exact owner-scoped read maps and control-only writes. App previews
+reject non-public evidence. PAT cases retain simulated existing repository and
+credential-environment secrets and check exact owner-scoped read maps and
+control-only writes. App previews
 cover both hosts, separate permissions, reuse plans, and cross-owner rejection
 for newly created organization Apps. Capability failures exercise denied
 secret lookup and variable writes, no Pages calls, and unchanged consumer

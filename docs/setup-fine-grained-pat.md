@@ -51,9 +51,17 @@ gh cao setup auth token \
   --expires-in 30
 ```
 
+Control-owner tokens are repository secrets `CAO_CONTROL_READ_PAT` and
+`CAO_CONTROL_WRITE_PAT`. Each other owner's tokens are `CAO_TARGET_READ_PAT` and
+`CAO_TARGET_WRITE_PAT` in a `CAO_PAT_<OWNER>` GitHub Environment that setup
+creates. Workflows reference only these static names, so a job receives only
+the credentials it needs. If you are upgrading from per-owner
+`GH_AW_GITHUB_{READ,WRITE}_PAT_<OWNER>` secrets, rerun the command; it prints
+`gh secret delete` commands for the earlier secrets to run after validation.
+
 Follow [Configure a fine-grained token](control-plane-authentication.md#configure-a-fine-grained-token)
-for each browser form, secure prompt, repository map, and interrupted-setup
-recovery. Read scope and approved output scope remain separate; token setup does
+for each browser form, secure prompt, credential environment, repository map,
+and interrupted-setup recovery. Read scope and approved output scope remain separate; token setup does
 not enable a campaign.
 
 ## Validate and Commit
@@ -69,8 +77,9 @@ Guided publication requires separate approval; declining or unattended setup
 leaves files local. Review and stage only CAO files, never unrelated changes or
 secrets. Publication is not proof that collection or deployment has completed.
 
-Credential setup is complete when the policy parses, the owner-scoped secret
-maps match the exact repositories, and `gh aw doctor` reports no blocking
+Credential setup is complete when the policy parses, the
+repository-to-credential-environment maps match the exact repositories, each
+listed environment holds its owner's tokens, and `gh aw doctor` reports no blocking
 installation error. Before live activation, complete the current-revision
 dashboard, review, and live checks in
 [Validate before activation](control-plane-authentication.md#validate-before-activation).

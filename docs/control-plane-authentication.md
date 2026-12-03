@@ -259,9 +259,12 @@ This design has these constraints:
 
 - Rerun `gh cao setup auth token` after upgrading from the earlier
   `GH_AW_GITHUB_{READ,WRITE}_PAT_<OWNER>` secrets. Old map values fail closed.
+  Setup lists any earlier secrets it finds and prints the `gh secret delete`
+  command for each; run them after validation. Workflows no longer read them.
 - Do not create repository or organization secrets named `CAO_TARGET_READ_PAT`
   or `CAO_TARGET_WRITE_PAT`; jobs without a credential environment would
-  inherit them.
+  inherit them. Setup refuses to continue, before changing anything, while
+  such a repository secret exists.
 - Do not add required reviewers, wait timers or custom deployment protection
   rules to `CAO_PAT_*` environments; they would block unattended jobs.
 - A safe-output repository owned by neither the control owner nor the
@@ -282,17 +285,18 @@ command arguments.
 
 Use `--write-repository OWNER/REPO` one or more times to replace the default
 write scope of the control repository. Use `--dry-run` to review every owner,
-secret name, and repository selection before prompting; `--no-open` to print
-URLs without opening a browser; `--keep-existing` to retain all existing
-repository secrets non-interactively; `--replace-existing` to rotate and
-replace them; `--expires-in DAYS` for a shorter approved lifetime; or `--policy
+secret name, credential environment, and repository selection offline before
+prompting; `--no-open` to print URLs without opening a browser;
+`--keep-existing` to retain all existing repository and environment token
+secrets non-interactively; `--replace-existing` to rotate and replace them; `--expires-in DAYS` for a shorter approved lifetime; or `--policy
 PATH` for a non-default policy path. By default, setup asks whether to keep
 each existing secret before continuing. It still writes both repository maps
 and selects PAT mode only after every missing or replaced secret has been
 configured.
 
 If setup is interrupted after storing some tokens, rerun the same command.
-The helper checks secret names without reading their values, prompts for
+The helper checks repository and environment secret names without reading
+their values, prompts for
 missing or replaced tokens, and selects PAT mode only after completing both maps.
 
 The two tokens intentionally have different repository selections:

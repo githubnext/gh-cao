@@ -20,7 +20,12 @@ scope.
 Use owner-scoped fine-grained PAT pairs only when organization policy permits
 them, the required APIs support them, and Apps are unavailable. The operator
 must have access to every selected repository and approve one read/write pair
-per resource owner. Never use a classic PAT.
+per resource owner. Never use a classic PAT. Control-owner tokens are
+repository secrets `CAO_CONTROL_{READ,WRITE}_PAT`; other owners' tokens are
+`CAO_TARGET_{READ,WRITE}_PAT` in unprotected `CAO_PAT_<OWNER>` environments.
+Never create repository-level `CAO_TARGET_*` secrets. After upgrading, rerun
+`gh cao setup auth token` and delete the listed earlier secrets only after
+validation and operator approval.
 
 Preview App or PAT setup before mutation where the command supports `--dry-run`.
 Private keys and tokens must enter only through GitHub or a secure interactive

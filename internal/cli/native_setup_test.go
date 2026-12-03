@@ -597,6 +597,9 @@ func TestNativeSetupTokenModeOnlyAfterAllSecretsAndMaps(t *testing.T) {
 			if args[0] == "variable" {
 				events = append(events, args[2])
 			}
+			if strings.Join(args[:2], " ") == "secret list" {
+				return "[]", "", nil
+			}
 			return "", "", nil
 		}
 		_, err := nativeSetupAuthenticate(cmd, gh, "token", nativeSetupAuthOptions{repo: "org/control", replace: true, noOpen: true}, nativeSetupTestPolicy())
@@ -610,6 +613,54 @@ func TestNativeSetupTokenModeOnlyAfterAllSecretsAndMaps(t *testing.T) {
 		} else if err != nil || len(events) != 5 || events[len(events)-1] != "GH_AW_GITHUB_AUTH_MODE" {
 			t.Fatalf("credential ordering %v: %v", events, err)
 		}
+	}
+}
+
+func TestNativeSetupTokenRejectsRepositoryTargetSecretsAndReportsLegacy(t *testing.T) {
+	nativeSetupTestDirectory(t)
+	for _, test := range []struct {
+		name    string
+		secrets string
+		replace bool
+	}{
+		{name: "repository target secret", secrets: `[{"name":"CAO_TARGET_READ_PAT"}]`, replace: true},
+		{name: "legacy owner secrets", secrets: `[{"name":"CAO_CONTROL_READ_PAT"},{"name":"CAO_CONTROL_WRITE_PAT"},{"name":"GH_AW_GITHUB_WRITE_PAT_ORG"},{"name":"GH_AW_GITHUB_READ_PAT_ORG"},{"name":"GH_AW_GITHUB_READ_PAT"}]`},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			cmd := nativeSetupTestCommand()
+			var stderr strings.Builder
+			cmd.SetErr(&stderr)
+			cmd.SetContext(context.WithValue(cmd.Context(), nativeSetupExecKey{}, nativeSetupExecFunc(func(_ *cobra.Command, _ string, _ io.Reader, args ...string) (string, error) {
+				t.Fatalf("unexpected secret mutation: %v", args)
+				return "", nil
+			})))
+			mutated := false
+			gh := func(_ context.Context, args ...string) (string, string, error) {
+				switch strings.Join(args[:2], " ") {
+				case "secret list":
+					return test.secrets, "", nil
+				case "variable set":
+					mutated = true
+				}
+				return "", "", nil
+			}
+			result, err := nativeSetupAuthenticate(cmd, gh, "token", nativeSetupAuthOptions{repo: "org/control", keep: !test.replace, replace: test.replace, noOpen: true}, nativeSetupTestPolicy())
+			if test.replace {
+				if err == nil || !strings.Contains(err.Error(), "gh secret delete CAO_TARGET_READ_PAT --repo org/control") || mutated {
+					t.Fatalf("repository target secret accepted: err=%v mutated=%v", err, mutated)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if legacy := result["legacySecrets"]; !reflect.DeepEqual(legacy, []string{"GH_AW_GITHUB_READ_PAT_ORG", "GH_AW_GITHUB_WRITE_PAT_ORG"}) {
+				t.Fatalf("legacy secrets: %#v", legacy)
+			}
+			if !strings.Contains(stderr.String(), "gh secret delete GH_AW_GITHUB_READ_PAT_ORG --repo org/control") || strings.Contains(stderr.String(), "delete GH_AW_GITHUB_READ_PAT --repo") {
+				t.Fatalf("legacy deletion guidance: %s", stderr.String())
+			}
+		})
 	}
 }
 

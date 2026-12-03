@@ -111,9 +111,13 @@ func nativeSetupAuth(cmd *cobra.Command, gh ghExecutor) error {
 	if cmd.Name() == "token" && !options.dryRun {
 		repositories := result["repositories"].(map[string]map[string]string)
 		owners := []string{}
+		environments := []string{}
 		for _, secret := range result["secrets"].([]map[string]any) {
 			if secret["role"] == "read" {
 				owners = append(owners, secret["owner"].(string))
+			}
+			if environment, _ := secret["environment"].(string); environment != "" && !slices.Contains(environments, environment) {
+				environments = append(environments, environment)
 			}
 		}
 		writeRepositories := make([]string, 0, len(repositories["write"]))
@@ -125,8 +129,18 @@ func nativeSetupAuth(cmd *cobra.Command, gh ghExecutor) error {
 		if len(repositories["read"]) == 1 {
 			noun = "repository"
 		}
-		_, err := fmt.Fprintf(cmd.OutOrStdout(), "✓ Fine-grained PAT authentication configured for %s.\n  Read scope: %d %s across %s\n  Write scope: %s\n  Authentication mode: pat\n\nExisting GitHub App credentials, if present, are inactive while PAT mode is selected.\nNext: review and publish policy changes, then run gh workflow run cao-validate.yml and a bounded review workflow before removing App credentials.\n",
+		_, err := fmt.Fprintf(cmd.OutOrStdout(), "✓ Fine-grained PAT authentication configured for %s.\n  Read scope: %d %s across %s\n  Write scope: %s\n  Authentication mode: pat\n",
 			options.repo, len(repositories["read"]), noun, strings.Join(nativeSetupUnique(owners, false), ", "), strings.Join(writeRepositories, ", "))
+		if err != nil {
+			return err
+		}
+		if len(environments) > 0 {
+			sort.Strings(environments)
+			if _, err := fmt.Fprintf(cmd.OutOrStdout(), "  Credential environments: %s\n", strings.Join(environments, ", ")); err != nil {
+				return err
+			}
+		}
+		_, err = fmt.Fprintf(cmd.OutOrStdout(), "\nExisting GitHub App credentials, if present, are inactive while PAT mode is selected.\nNext: review and publish policy changes, then run gh workflow run cao-validate.yml and a bounded review workflow before removing App credentials.\n")
 		return err
 	}
 	return printJSON(cmd, result)
@@ -398,27 +412,47 @@ func nativeSetupTokens(cmd *cobra.Command, gh ghExecutor, options nativeSetupAut
 			missing[environment] = true
 		}
 	}
+	// Repository secrets are always inspected: a repository-level target secret
+	// would reach jobs that select no credential environment.
 	existing := map[string]bool{}
-	if !options.replace {
-		for _, environment := range append([]string{""}, environments...) {
-			if missing[environment] {
-				continue
-			}
-			args := []string{"secret", "list", "--repo", options.repo, "--json", "name"}
-			if environment != "" {
-				args = []string{"secret", "list", "--env", environment, "--repo", options.repo, "--json", "name"}
-			}
-			var entries []struct{ Name string }
-			if err := nativeSetupJSON(cmd, gh, &entries, args...); err != nil {
-				return nil, err
-			}
-			if entries == nil {
-				return nil, errors.New("existing token lookup returned invalid secret data")
-			}
-			for _, entry := range entries {
-				existing[environment+"/"+entry.Name] = true
-			}
+	for _, environment := range append([]string{""}, environments...) {
+		if missing[environment] || (environment != "" && options.replace) {
+			continue
 		}
+		args := []string{"secret", "list", "--repo", options.repo, "--json", "name"}
+		if environment != "" {
+			args = []string{"secret", "list", "--env", environment, "--repo", options.repo, "--json", "name"}
+		}
+		var entries []struct{ Name string }
+		if err := nativeSetupJSON(cmd, gh, &entries, args...); err != nil {
+			return nil, err
+		}
+		if entries == nil {
+			return nil, errors.New("existing token lookup returned invalid secret data")
+		}
+		for _, entry := range entries {
+			existing[environment+"/"+entry.Name] = true
+		}
+	}
+	legacy := []string{}
+	for key := range existing {
+		name, repositoryLevel := strings.CutPrefix(key, "/")
+		if !repositoryLevel {
+			continue
+		}
+		if name == "CAO_TARGET_READ_PAT" || name == "CAO_TARGET_WRITE_PAT" {
+			return nil, fmt.Errorf("repository secret %s must not exist: jobs without a credential environment would receive it; delete it with gh secret delete %s --repo %s, then rerun setup", name, name, options.repo)
+		}
+		if nativeSetupLegacyTokenSecret.MatchString(name) {
+			legacy = append(legacy, name)
+		}
+	}
+	sort.Strings(legacy)
+	if len(legacy) > 0 {
+		result["legacySecrets"] = legacy
+	}
+	if options.replace {
+		existing = map[string]bool{}
 	}
 	for _, setup := range setups {
 		keep := options.keep
@@ -493,8 +527,27 @@ func nativeSetupTokens(cmd *cobra.Command, gh ghExecutor, options nativeSetupAut
 	if _, err := nativeSetupGH(cmd, gh, "variable", "set", "GH_AW_GITHUB_AUTH_MODE", "--repo", options.repo, "--body", "pat"); err != nil {
 		return nil, err
 	}
+	if len(environments) > 0 {
+		if err := nativeSetupNote(cmd, "Keep CAO_TARGET_* secrets only in %s, without required reviewers, wait timers, or custom deployment protection rules.\n", strings.Join(environments, ", ")); err != nil {
+			return nil, err
+		}
+	}
+	if len(legacy) > 0 {
+		if err := nativeSetupNote(cmd, "Workflows no longer read these earlier token secrets. After validation, delete them:\n"); err != nil {
+			return nil, err
+		}
+		for _, name := range legacy {
+			if err := nativeSetupNote(cmd, "  gh secret delete %s --repo %s\n", name, options.repo); err != nil {
+				return nil, err
+			}
+		}
+	}
 	return result, nil
 }
+
+// nativeSetupLegacyTokenSecret matches owner-scoped secrets from earlier token
+// setups, which workflows no longer reference.
+var nativeSetupLegacyTokenSecret = regexp.MustCompile(`^GH_AW_GITHUB_(READ|WRITE)_PAT_[A-Z0-9_]+$`)
 
 // nativeSetupCredentialEnvironment names the GitHub Environment that holds an
 // owner's target PATs; the PAT repository maps store this name.
