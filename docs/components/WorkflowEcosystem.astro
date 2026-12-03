@@ -123,6 +123,12 @@ const safeOutputs = [
       });
       ecosystem.dataset.animationReady = "true";
       toggle.hidden = false;
+      // SMIL route motion ignores CSS animation rules, so start paused when reduced motion is requested (WCAG 2.2.2).
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        ecosystem.setAttribute("data-paused", "");
+        routes.pauseAnimations();
+        toggle.textContent = "Resume animation";
+      }
     }
   }
 
@@ -452,6 +458,6 @@ const safeOutputs = [
     .workflow-ecosystem *, .workflow-ecosystem *::before, .workflow-ecosystem *::after { animation: none !important; }
     .safe-output-icon { color: var(--success); opacity: 1; }
     .safe-output.local::after { display: none; }
-    .route-pulse, .mobile-delivery, .animation-toggle { display: none; }
+    .route-pulse, .mobile-delivery { display: none; }
   }
 </style>
