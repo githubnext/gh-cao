@@ -82,7 +82,7 @@ function localJavaScriptImports(archiveEntries) {
     const errors = linter.verify(content.toString("utf8"), {
       parserOptions: { ecmaVersion: "latest", sourceType: "module" },
       rules: { "archive-imports": "error" },
-    }, { filename: file });
+    }, { filename: file, allowInlineConfig: false });
     assert.deepEqual(errors, [], `Could not parse ${file}`);
   }
   return imports.toSorted((a, b) => `${a.importer}:${a.specifier}`.localeCompare(`${b.importer}:${b.specifier}`));
