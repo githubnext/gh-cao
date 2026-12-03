@@ -333,8 +333,8 @@ They accept only declared gh-aw maintenance actions. Repository **Update** runs
 repository or built-in repository, even without retained version/source evidence.
 Workflow-specific updates still run `gh aw update`. Publishing updates and upgrades
 require pull-request publication and execute directly after confirmation in the
-dashboard. No additional terminal prompt is required. The pinned gh-aw maintenance commands run inside the
-native CLI using the operator's GitHub CLI identity; credentials never reach the
+dashboard. No additional terminal prompt is required. The gh-aw maintenance commands run as `gh aw` through the
+operator's installed gh-aw extension, using the operator's GitHub CLI identity; credentials never reach the
 read-only Go dashboard host. Closing output only detaches; canceling a command
 terminates its owned process tree. Retries require fresh dashboard confirmation.
 An interactive terminal is not required. Native execution
