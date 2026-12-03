@@ -183,7 +183,6 @@ async function selectStatisticalRuns(rows, options, diagnostics) {
   /** @type {Map<string, { row: Record<string, unknown>, variants?: Set<string> }>} */
   const identities = new Map();
   let invalid = 0;
-  let conflicts = 0;
   let inputBytes = 0;
   const encoder = new TextEncoder();
   diagnostics.stage = 'candidates';
@@ -201,7 +200,7 @@ async function selectStatisticalRuns(rows, options, diagnostics) {
       prior.variants.add(json);
     } else identities.set(id, { row });
   }
-  conflicts = [...identities.values()].reduce((sum, entry) => sum + (entry.variants?.size ?? 1) - 1, 0);
+  const conflicts = [...identities.values()].reduce((sum, entry) => sum + (entry.variants?.size ?? 1) - 1, 0);
   /** @type {Map<string, Array<{ row: Record<string, unknown>, priority: string }>>} */
   const groups = new Map();
   let incomplete = 0;

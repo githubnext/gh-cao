@@ -22,7 +22,7 @@ const ANALYSIS_CONTEXT = [
 
 /**
  * Serialize only a bounded, scalar preview; never interpret evidence as instructions.
- * @param {{ pageId?: string, pageContract?: PageAnalysisContract, repository?: string, githubUrlBase?: string, viewId?: string, queryId?: string, title?: string, level?: import('./action-model.js').ActionLevel, semantics: ReturnType<import('./view-semantics.js').effectiveViewSemantics>, queryParameters: Record<string, unknown>, filters: Record<string, unknown>, scope: unknown, sources: Record<string, { rows?: Array<Record<string, unknown>>, metadata?: { availability?: string, completeness?: string, freshness?: string, 'as-of'?: string, 'retrieved-at'?: string }, continuationToken?: string }> }} context
+ * @param {{ pageId?: string, pageContract?: PageAnalysisContract, repository?: string, githubUrlBase?: string, viewId?: string, queryId?: string, title?: string, level?: import('./action-model.js').ActionLevel, semantics: ReturnType<typeof import('./view-semantics.js').effectiveViewSemantics>, queryParameters: Record<string, unknown>, filters: Record<string, unknown>, scope: unknown, sources: Record<string, { rows?: Array<Record<string, unknown>>, metadata?: { availability?: string, completeness?: string, freshness?: string, 'as-of'?: string, 'retrieved-at'?: string }, continuationToken?: string }> }} context
  */
 export function semanticViewPrompt(context) {
  const { pageId, pageContract, repository, githubUrlBase = 'https://github.com', viewId, queryId, title, semantics, queryParameters, filters, scope, sources, level = 'propose' } = context;

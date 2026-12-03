@@ -658,6 +658,7 @@ describe('canonical IndexedDB', () => {
     /** @type {number[]} */
     const argumentCounts = [];
     IDBDatabase.prototype.transaction = /** @type {typeof IDBDatabase.prototype.transaction} */ (
+      /** @this {IDBDatabase} */
       function transactionWithoutOptions(...args) {
         argumentCounts.push(args.length);
         if (args.length === 3) throw new TypeError('transaction options are unsupported');
@@ -681,6 +682,7 @@ describe('canonical IndexedDB', () => {
     vi.doMock('../../src/debug.js', () => ({ createDebug: () => debug }));
     const originalTransaction = IDBDatabase.prototype.transaction;
     IDBDatabase.prototype.transaction = /** @type {typeof IDBDatabase.prototype.transaction} */ (
+      /** @this {IDBDatabase} */
       function transactionWithoutOptions(...args) {
         if (args.length === 3) throw new TypeError('transaction options are unsupported');
         return originalTransaction.apply(this, args);
@@ -1158,6 +1160,7 @@ describe('canonical IndexedDB', () => {
     const originalTransaction = IDBDatabase.prototype.transaction;
     let attempted = false;
     IDBDatabase.prototype.transaction = /** @type {typeof IDBDatabase.prototype.transaction} */ (
+      /** @this {IDBDatabase} */
       function patchedTransaction(/** @type {string | string[]} */ storeNames, /** @type {IDBTransactionMode} */ mode) {
         if (!attempted && storeNames === 'transactions') {
           attempted = true;

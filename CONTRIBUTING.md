@@ -101,6 +101,12 @@ The repository's `.npmrc` files select the Microsoft-approved npm feed.
 See the [installation instructions](AGENTS.md#installing-npm-dependencies)
 for configuration and troubleshooting guidance.
 
+Run `npm run update-deps` from the repository root to update tracked and
+non-ignored `package.json` files. It uses pinned `npm-check-updates` with a
+three-day release cooldown, refreshes existing npm lockfiles with the same
+cutoff, and regenerates and tests the server contracts. Review the manifest,
+lockfile, and generated-file changes, then run `npm run check`.
+
 Keep changes focused and include tests for new behavior. Edit agentic workflow
 sources in `.github/workflows/*.md`; do not edit generated
 `.github/workflows/*.lock.yml` files directly. Preserve the control-plane safety

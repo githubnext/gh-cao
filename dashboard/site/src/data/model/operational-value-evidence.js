@@ -37,7 +37,7 @@ export function operationalValueEvidenceId(repository, workflow, metric, version
 /** Validate bounded acquired facts without deriving report state or inventing absent evidence.
  * @param {Record<string, any>} packet */
 export function validateOperationalValueEvidence(packet) {
-  /** @param {string} reason @returns {never} */
+  /** @type {(reason: string) => never} */
   const fail = (reason) => { throw new TypeError(`Invalid operational value evidence: ${reason}`); };
   if (!packet || typeof packet !== 'object' || packet.schemaVersion !== 1
     || !coordinate.test(packet.repository) || !slug.test(packet.workflow)

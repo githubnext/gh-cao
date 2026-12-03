@@ -293,7 +293,7 @@ describe('CLI actions', () => {
     second[3](sources);
     for (const navigation of navigations) {
       expect(navigation).toHaveProperty('hidden', false);
-      expect(navigation && getComputedStyle(navigation).display).toBe('inline-flex');
+      expect(navigation && getComputedStyle(navigation).display).toBe('flex');
       expect(navigation?.textContent).toBe('');
       expect(navigation?.getAttribute('aria-label')).toBe('Commands running');
       expect(navigation?.getAttribute('title')).toBe('Commands running');
