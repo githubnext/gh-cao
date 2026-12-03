@@ -97,7 +97,7 @@ test("cloud-architect guide is discoverable, diagram-rich, and preserves evidenc
   }
   assert.match(guide, /not generation-atomic/);
   assert.match(guide, /five minutes after admission/);
-  assert.match(guide, /conflicting summary-retention/);
+  assert.match(guide, /internally inconsistent about\s+Run-summary retention/);
   assert.match(guide, /does not promise a numerical availability SLO, RPO, or RTO/);
   assert.match(guide, /does not silently choose a new retention policy/);
   assert.match(guide, /unweighted\s+sample counts/i);
