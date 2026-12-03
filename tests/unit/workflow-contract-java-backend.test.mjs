@@ -74,7 +74,7 @@ test("Java toolchain and durable evidence support real implementation attempts",
   assert.match(config["pre-agent-steps"][1].run, /java -version\nmvn --version/);
   assert.ok(config.network.allowed.includes("java"));
   const domains = compiled.jobs.agent.steps.find(step => step.env?.GH_AW_ALLOWED_DOMAINS)?.env.GH_AW_ALLOWED_DOMAINS;
-  assert.ok(domains.split(",").includes("repo.maven.apache.org"));
+  assert.ok(domains.split(",").some((domain) => domain === "repo.maven.apache.org"));
   const artifact = config["safe-outputs"]["upload-artifact"];
   assert.equal(artifact["max-uploads"], 1);
   assert.equal(artifact["retention-days"], 14);

@@ -65,6 +65,19 @@ function markdownLinks(text) {
     .map((match) => match[1]);
 }
 
+function linksTo(links, expected) {
+  const target = new URL(expected);
+  return links.some((link) => {
+    let url;
+    try {
+      url = new URL(link);
+    } catch {
+      return false;
+    }
+    return url.hostname === target.hostname && url.href === target.href;
+  });
+}
+
 function builtPathForUrl(distDirectory, url) {
   const relativePath = url.pathname.slice("/gh-cao/".length);
   if (!relativePath || relativePath.endsWith("/")) {
@@ -190,13 +203,13 @@ export async function validateAgentDocs({
 
   if (index) {
     const links = markdownLinks(index);
-    if (!links.includes("https://githubnext.github.io/gh-cao/agent/llms.txt")) {
+    if (!linksTo(links, "https://githubnext.github.io/gh-cao/agent/llms.txt")) {
       errors.push("llms.txt must route directly to the scoped agent resource index");
     }
-    if (!links.includes("https://githubnext.github.io/gh-cao/agent/resources.json")) {
+    if (!linksTo(links, "https://githubnext.github.io/gh-cao/agent/resources.json")) {
       errors.push("llms.txt must route directly to the machine-readable resource index");
     }
-    if (!links.includes(dashboardAgentGuide)) {
+    if (!linksTo(links, dashboardAgentGuide)) {
       errors.push("llms.txt must route directly to the dashboard agent access guide");
     }
     for (const [task, route] of commonTaskRoutes) {
