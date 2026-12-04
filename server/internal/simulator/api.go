@@ -408,6 +408,9 @@ func writeGitHubSuccess(writer http.ResponseWriter, request *http.Request, rate 
 		// Simulated repositories have no Git refs, trees, or blobs, so memory
 		// branch lookups resolve as absent.
 		writeNotFound(writer)
+	case strings.HasPrefix(request.URL.Path, "/repos/") && strings.HasSuffix(request.URL.Path, "/releases"):
+		// Simulated repositories publish no releases.
+		_ = json.NewEncoder(writer).Encode([]any{})
 	case strings.HasPrefix(request.URL.Path, "/repos/"):
 		parts := strings.Split(strings.Trim(request.URL.Path, "/"), "/")
 		if len(parts) >= 3 {

@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -75,6 +76,73 @@ func TestSyntheticHistoryPaginatesAndRestrictsSevenDays(t *testing.T) {
 	}
 	if total != 7 {
 		t.Fatalf("windowed historical runs = %d, want 7", total)
+	}
+}
+
+func TestSyntheticHistoryServesNativeCollectionEndpoints(t *testing.T) {
+	asOf := time.Date(2026, 10, 1, 12, 0, 0, 0, time.UTC)
+	scenario := Scenario{Name: "native-history", Repositories: 2,
+		History: &History{Days: 3, RunsPerDay: 1, AsOf: asOf.Format(time.RFC3339)}}
+	api, err := NewAPIHandler(scenario, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	get := func(path string, target any) {
+		t.Helper()
+		response := httptest.NewRecorder()
+		api.ServeHTTP(response, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "http://127.0.0.1"+path, nil))
+		if response.Code != http.StatusOK {
+			t.Fatalf("%s = %d %s", path, response.Code, response.Body.String())
+		}
+		if err := json.Unmarshal(response.Body.Bytes(), target); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var workflows struct {
+		Workflows []struct {
+			ID   int64  `json:"id"`
+			Path string `json:"path"`
+		} `json:"workflows"`
+	}
+	get("/repos/simulator/repo-00002/actions/workflows?per_page=100&page=1", &workflows)
+	if len(workflows.Workflows) != 1 || !strings.HasSuffix(workflows.Workflows[0].Path, ".lock.yml") {
+		t.Fatalf("native workflows = %+v", workflows)
+	}
+	type nativeRun struct {
+		ID         int64  `json:"id"`
+		Attempt    int    `json:"run_attempt"`
+		Path       string `json:"path"`
+		Repository struct {
+			FullName string `json:"full_name"`
+		} `json:"repository"`
+	}
+	var runs struct {
+		Runs []nativeRun `json:"workflow_runs"`
+	}
+	since := url.QueryEscape(">=" + asOf.Add(-36*time.Hour).Format(time.RFC3339))
+	get(fmt.Sprintf("/repos/simulator/repo-00002/actions/workflows/%d/runs?per_page=100&page=1&created=%s", workflows.Workflows[0].ID, since), &runs)
+	if len(runs.Runs) != 2 {
+		t.Fatalf("native runs since lower bound = %d, want 2", len(runs.Runs))
+	}
+	run := runs.Runs[0]
+	if run.Path != workflows.Workflows[0].Path || run.Repository.FullName != "simulator/repo-00002" || run.ID != scenario.History.Run(1, 0).ID {
+		t.Fatalf("native run identity = %+v", run)
+	}
+	var attempt nativeRun
+	get(fmt.Sprintf("/repos/simulator/repo-00002/actions/runs/%d/attempts/%d", run.ID, run.Attempt), &attempt)
+	if attempt != run {
+		t.Fatalf("native attempt = %+v, want %+v", attempt, run)
+	}
+	var artifacts struct {
+		Artifacts []any `json:"artifacts"`
+	}
+	get(fmt.Sprintf("/repos/simulator/repo-00002/actions/runs/%d/artifacts?per_page=100&page=1", run.ID), &artifacts)
+	var jobs struct {
+		Jobs []any `json:"jobs"`
+	}
+	get(fmt.Sprintf("/repos/simulator/repo-00002/actions/runs/%d/attempts/1/jobs?per_page=100&page=1", run.ID), &jobs)
+	if artifacts.Artifacts == nil || len(artifacts.Artifacts) != 0 || jobs.Jobs == nil || len(jobs.Jobs) != 0 {
+		t.Fatal("native artifact and job listings must be present and empty")
 	}
 }
 
