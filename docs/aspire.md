@@ -133,8 +133,9 @@ enabled.
 - The runtime role password and the dashboard access token are new random
   values on every run. They are Aspire secret parameters, so `aspire describe`
   redacts the environment variables that carry them.
-- The Go server listens only on `127.0.0.1`. PostgreSQL publishes its port
-  on loopback, and Delve listens on `127.0.0.1:2345`.
+- The Go server listens only on `127.0.0.1`, and Delve listens on
+  `127.0.0.1:2345`. Aspire's container runtime publishes the PostgreSQL port,
+  which is password-protected.
 - The **Dashboard (signed in)** URL, which `aspire describe` also shows,
   contains the session access token. Don't share it.
 
