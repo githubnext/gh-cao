@@ -12,6 +12,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"time"
 
 	"apphost/modules/aspire"
 )
@@ -59,7 +60,28 @@ func run() error {
 		return err
 	}
 
-	namespaceValue := firstNonEmpty(os.Getenv("CAO_DATABASE_NAMESPACE"), defaultNamespace)
+	mode, err := resolveCollectorMode(os.Getenv)
+	if err != nil {
+		return err
+	}
+	var collector nativeCollector
+	switch mode {
+	case collectorSimulator:
+		collector, err = simulatorCollector(os.Getenv, layout.collectorDirectory(), time.Now())
+	case collectorGitHub:
+		collector, err = githubCollector(os.Getenv, layout)
+	}
+	if err != nil {
+		return err
+	}
+	// The co-resident collector authenticates webhook deliveries with this
+	// secret even when no webhook is configured; it never leaves the run.
+	webhookSecret, err := randomHex(32)
+	if err != nil {
+		return err
+	}
+
+	namespaceValue := firstNonEmpty(os.Getenv("CAO_DATABASE_NAMESPACE"), defaultNamespaceFor(mode))
 	namespace := builder.AddParameter("namespace", &aspire.AddParameterOptions{Value: &namespaceValue})
 	postgresUser := builder.AddParameter("postgres-user", &aspire.AddParameterOptions{Value: ptr(postgresAdminUser)})
 	postgresPassword := builder.AddParameter("postgres-password",
@@ -119,6 +141,9 @@ func run() error {
 	if source := os.Getenv("CAO_ASPIRE_SOURCE"); source != "" {
 		serveArgs = append(serveArgs, "--source", layout.resolve(source))
 	}
+	if mode != collectorOff {
+		configureCollector(builder, dashboard, provision, collector, namespace, runtimeURL, goOptions, layout, webhookSecret)
+	}
 	dashboard.
 		WithAppArgs(serveArgs).
 		WithEnvironment("CAO_POSTGRES_URL", runtimeURL).
@@ -152,6 +177,52 @@ func run() error {
 	return nil
 }
 
+// configureCollector runs the native collector co-resident in `serve`, which
+// backfills recent history and then polls with its own workers. The
+// inventory is pinned first because native collection fails closed without a
+// provisioned, digest-matching inventory for the namespace.
+func configureCollector(builder aspire.DistributedApplicationBuilder, dashboard, provision aspire.GoAppResource,
+	collector nativeCollector, namespace aspire.ParameterResource, runtimeURL *aspire.ReferenceExpression,
+	goOptions *aspire.AddGoAppOptions, layout repositoryLayout, webhookSecret string) {
+	webhook := builder.AddParameter("github-webhook-secret",
+		&aspire.AddParameterOptions{Value: &webhookSecret, Secret: ptr(true)})
+	inventory := builder.AddGoApp("inventory", layout.server, goOptions).
+		WithAppArgs([]any{"provision-inventory",
+			"--source", collector.inventoryFile,
+			"--sha256", collector.inventoryDigest,
+			"--namespace", namespace}).
+		WithEnvironment("CAO_POSTGRES_URL", runtimeURL).
+		WithParentRelationship(dashboard).
+		WaitForCompletion(provision)
+
+	dashboard.
+		WithEnvironment("CAO_COLLECT_NATIVE", "true").
+		WithEnvironment("CAO_COLLECT_APP_ID", collector.appID).
+		WithEnvironment("CAO_COLLECT_PRIVATE_KEY_FILE", collector.privateKeyFile).
+		WithEnvironment("CAO_COLLECT_CONTROL_REPOSITORY", collector.controlRepository).
+		WithEnvironment("CAO_COLLECT_NATIVE_INVENTORY_DIGEST", collector.inventoryDigest).
+		WithEnvironment("CAO_GITHUB_WEBHOOK_SECRET", webhook).
+		WaitForCompletion(inventory)
+	for name, value := range collector.optional {
+		dashboard.WithEnvironment(name, value)
+	}
+
+	if collector.scenarioFile == "" {
+		return
+	}
+	simulator := builder.AddGoApp("github-simulator", layout.server, goOptions).
+		WithHttpEndpoint(&aspire.WithHttpEndpointOptions{IsProxied: ptr(false)})
+	simulatorPort := simulator.GetEndpoint("http").Property(aspire.EndpointPropertyPort)
+	simulator.
+		WithAppArgs([]any{"simulate-api",
+			"--scenario", collector.scenarioFile,
+			"--listen", aspire.RefExpr("127.0.0.1:%s", simulatorPort)}).
+		WithHttpHealthCheck(&aspire.WithHttpHealthCheckOptions{Path: ptr("/healthz"), StatusCode: ptr(204)})
+	dashboard.
+		WithEnvironment("CAO_COLLECT_GITHUB_API_URL", aspire.RefExpr("http://127.0.0.1:%s/api/v3/", simulatorPort)).
+		WaitFor(simulator)
+}
+
 // repositoryLayout resolves the checkout paths the AppHost wires together.
 type repositoryLayout struct {
 	root, server, site, policy string
@@ -169,6 +240,10 @@ func newRepositoryLayout(appHostDirectory string) repositoryLayout {
 
 func (layout repositoryLayout) adminPasswordFile() string {
 	return filepath.Join(layout.root, ".tmp", "aspire", "postgres-admin-password")
+}
+
+func (layout repositoryLayout) collectorDirectory() string {
+	return filepath.Join(layout.root, ".tmp", "aspire", "collector")
 }
 
 // resolve anchors relative operator paths at the repository root, because the

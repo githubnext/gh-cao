@@ -91,7 +91,7 @@ Run `npm run check` for complete repository validation. It executes, in order: `
 | `npm run test:load` | Synthetic enterprise-scale load tests (100 000 repos) |
 | `npm run check:svg` | SVG visual-language compliance via `scripts/check-svg-visual-language.mjs` |
 | `npm run dashboard:local` | Build and serve provisioned PostgreSQL through Go; optionally ingest a verified canonical JSONL directory with `--source` |
-| `npm run dashboard:aspire` | Run PostgreSQL, provisioning, the site build, and the Go server through the Aspire Go AppHost in `server/aspire/` (see `docs/aspire.md`) |
+| `npm run dashboard:aspire` | Run PostgreSQL, provisioning, the site build, and the Go server with its co-resident native collector (synthetic `simulate-api` data by default, or a GitHub App) through the Aspire Go AppHost in `server/aspire/` (see `docs/aspire.md`) |
 | `npm run dashboard:pages:build` | Generate the synthetic enterprise demo through production normalization; no real-data input options |
 | `npm run dashboard:pages -- --base-path /gh-cao/` | Preview the prepared synthetic demo through Go with browser IndexedDB |
 | `npm run compile` | Dry-run compile of workflow `.md` sources with `gh aw compile` (no lock-file writes) |

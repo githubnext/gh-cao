@@ -5,7 +5,8 @@ description: Run and debug the Go dashboard server, PostgreSQL, and telemetry lo
 
 The [Aspire](https://aspire.dev) Go AppHost in `server/aspire/` starts the whole
 local dashboard stack with one command: PostgreSQL, database provisioning, the
-dashboard site build, and the Go server. Aspire collects their logs, traces,
+dashboard site build, and the Go server with its native ingestion collector
+running. Aspire collects their logs, traces,
 and metrics in one place, and you can debug the Go server from VS Code with
 breakpoints.
 
@@ -20,9 +21,12 @@ flags and environment variables you would otherwise set by hand.
 | `postgres` | A PostgreSQL 16 container with the `cao_bootstrap` admin user, the `cao_dashboard` database, and `max_locks_per_transaction=512`. It keeps running between sessions and stores its data in the `cao-aspire-postgres-data` volume. |
 | `provision` | A one-time run of `cao-dashboard database provision-local --namespace <namespace>`. It creates the schema and resets the runtime role password, so each session gets a fresh password. |
 | `site` | Runs `npm --prefix dashboard/site run build -- dist ../../.github/workflows/cao.json` with `CAO_DASHBOARD_PROFILE=server`. |
-| `dashboard` | Runs `cao-dashboard serve --site dashboard/site/dist` on `127.0.0.1` with the runtime database URL, a random access token for this session, the marketplace policy path, and OTLP/HTTP telemetry export. |
+| `dashboard` | Runs `cao-dashboard serve --site dashboard/site/dist` on `127.0.0.1` with the runtime database URL, a random access token for this session, the marketplace policy path, and OTLP/HTTP telemetry export. Unless collection is off, `serve` also runs the native collector in the same process: a backfill, then one polling worker that writes to the namespace. |
+| `inventory` | A one-time run of `cao-dashboard provision-inventory`. It pins the reviewed native inventory and its SHA-256 digest in the namespace, because native collection refuses to start without them. It is absent when collection is off. |
+| `github-simulator` | Runs only in `simulator` collection mode. It is `cao-dashboard simulate-api`, a local GitHub REST API that serves synthetic repositories and workflow runs to the collector. |
 
-The dashboard starts only after `provision` and `site` finish. Its health check
+The dashboard starts only after `provision`, `site`, and (when collecting)
+`inventory` and `github-simulator` are ready. Its health check
 calls `/api/health`. In the Aspire dashboard, open the **Dashboard (signed in)**
 link to get a browser session already authenticated with that session's
 access token.
@@ -75,16 +79,81 @@ Set these variables in the shell before you start the AppHost:
 
 | Variable | Effect |
 |----------|--------|
-| `CAO_DATABASE_NAMESPACE` | Sets the operational namespace for both provisioning and serving. The default is `aspire`. |
+| `CAO_DATABASE_NAMESPACE` | Sets the operational namespace for provisioning, the inventory pin, and serving. The default is `aspire-simulator` in `simulator` mode and `aspire` otherwise, so synthetic and real evidence never share a namespace. |
+| `CAO_ASPIRE_COLLECTOR` | Chooses the native ingestion mode: `simulator`, `github`, or `off`. See [Native ingestion](#native-ingestion). |
+| `CAO_ASPIRE_SIMULATOR_REPOSITORIES` | Sets the number of synthetic repositories in `simulator` mode. The default is `3`. |
+| `CAO_ASPIRE_SIMULATOR_RUNS_PER_DAY` | Sets the number of synthetic runs per repository per day, over 7 days, in `simulator` mode. The default is `4`. |
 | `CAO_ASPIRE_SKIP_SITE_BUILD` | Skips the site build for faster restarts. Use it only when `dashboard/site/dist` is already current. You can still start `site` manually from the Aspire dashboard. |
 | `CAO_ASPIRE_DEBUG_BUILD` | Builds the Go resources with `-gcflags all=-N -l` so stepping and inspecting locals are reliable. |
 | `CAO_ASPIRE_DELVE` | Runs `dashboard` under a headless Delve server on `127.0.0.1:2345`. The server waits until a debugger attaches. |
 | `CAO_ASPIRE_DEBUG` | Overrides the server's `DEBUG` categories. The default is `cao:server,cao:server:*`. |
-| `CAO_ASPIRE_SOURCE` | Passes `--source` to `serve` so that it ingests a verified canonical snapshot directory into the namespace before serving. |
+| `CAO_ASPIRE_SOURCE` | Passes `--source` to `serve` so that it ingests a verified canonical snapshot directory into the namespace before serving. Snapshot ingestion and native collection are alternatives, so this turns collection off. |
 | `CAO_MARKETPLACE_POLICY_PATH` | Overrides the policy file. The default is `.github/workflows/cao.json`. |
 
-Relative paths in `CAO_ASPIRE_SOURCE` and `CAO_MARKETPLACE_POLICY_PATH` are
-resolved from the repository root.
+Relative paths in `CAO_ASPIRE_SOURCE`, `CAO_MARKETPLACE_POLICY_PATH`,
+`CAO_ASPIRE_NATIVE_INVENTORY`, and `CAO_COLLECT_PRIVATE_KEY_FILE` are resolved
+from the repository root.
+
+## Native ingestion
+
+The AppHost runs the server's native collector inside `serve`, the same
+co-resident collector that `gh cao dashboard` and hosted deployments use. It
+does not shell out to `gh cao dashboard collect`. The collector backfills
+recent workflow runs and then keeps polling, so the dashboard fills up while
+it runs. The mode is chosen as follows:
+
+1. `CAO_ASPIRE_COLLECTOR`, when set.
+2. Otherwise `off`, when `CAO_ASPIRE_SOURCE` is set.
+3. Otherwise `github`, when `CAO_COLLECT_APP_ID` is set.
+4. Otherwise `simulator`.
+
+Setting both `CAO_ASPIRE_SOURCE` and `CAO_ASPIRE_COLLECTOR=simulator` or
+`CAO_ASPIRE_COLLECTOR=github` fails, because a namespace is fed by either a
+snapshot or a collector.
+
+### Simulator mode (default)
+
+No credentials are needed. On each run, the AppHost writes these files to the
+ignored `.tmp/aspire/collector/` directory with `0600` permissions:
+
+- `scenario.json`: synthetic history that ends at the current time, so every
+  run falls inside the retention window.
+- `app-key.pem`: a throwaway RSA key. The simulator doesn't verify App
+  signatures.
+- `inventory.json`: a bare-monitoring inventory for `simulator/repo-00001`,
+  with a reviewed version 1 policy and no campaigns or workflows.
+
+The collector reads from `github-simulator` through `CAO_COLLECT_GITHUB_API_URL`.
+All data in the `aspire-simulator` namespace is synthetic. With the defaults it
+holds 84 runs: 3 repositories × 7 days × 4 runs.
+
+### GitHub mode
+
+To collect real evidence, use a GitHub App installed on the control
+repository and on the repositories it monitors, and a reviewed inventory. The
+[Kubernetes guide](https://github.com/githubnext/gh-cao/blob/main/server/kubernetes/README.md)
+describes how to produce `inventory.json` and its digest with
+`server/kubernetes/review-inventory.mjs`.
+
+```bash
+export CAO_COLLECT_APP_ID=123456
+export CAO_COLLECT_PRIVATE_KEY_FILE=~/keys/cao-app.pem
+export CAO_COLLECT_CONTROL_REPOSITORY=octo/ops
+export CAO_ASPIRE_NATIVE_INVENTORY=.tmp/inventory.json
+export CAO_COLLECT_NATIVE_INVENTORY_DIGEST=<reviewed sha256>
+npm run dashboard:aspire
+```
+
+All five variables are required. If any is missing, the AppHost fails instead
+of falling back to the simulator. The AppHost never computes the digest:
+`provision-inventory` rejects inventory bytes that don't match the reviewed
+value. It also passes these optional collector settings through:
+`CAO_COLLECT_GITHUB_API_URL`, `CAO_COLLECT_GITHUB_UPLOAD_URL`,
+`CAO_COLLECT_INVENTORY_LIMIT`, `CAO_COLLECT_WINDOW_DAYS`, `CAO_COLLECT_WORKERS`,
+`CAO_COLLECT_REPOSITORY_REFRESH_INTERVAL`, and `CAO_COLLECT_TIMEOUT`.
+
+A pinned inventory can't be replaced in its namespace. To use a different
+inventory, choose a new `CAO_DATABASE_NAMESPACE`.
 
 ## Debug in VS Code
 
@@ -124,6 +193,13 @@ aspire agent init --mcp
 rm -f ~/.copilot/hooks/aspire-telemetry.json
 ```
 
+`aspire init --language go --agents copilot --skills aspire` writes the same
+plugin configuration, but it also scaffolds a second AppHost in
+`aspire-apphost/` and a root `aspire.config.json`. Delete both, because this
+repository's AppHost lives in `server/aspire/`. In non-interactive mode, also
+pass `--use-config-source false` to decline any machine-level configuration
+source, which can run code.
+
 The plugin loads from `microsoft/aspire-skills` and can run code on your
 machine, so review it before you trust it.
 
@@ -161,12 +237,12 @@ enabled.
 
 ## Data and secrets
 
-The AppHost provisions an empty namespace, and `serve` doesn't collect
-evidence. The dashboard shows no data, and `/api/health` reports `data=false`,
-until you ingest a snapshot with `CAO_ASPIRE_SOURCE`. The snapshot must
-contain runs inside the retention window, because `runs` only has daily
-partitions for that window. Older runs, including those in
-`server/testdata/deployed-subset`, fail with `no partition of relation "runs"`.
+The native collector fills the namespace within about a minute of startup.
+With `CAO_ASPIRE_COLLECTOR=off` and no `CAO_ASPIRE_SOURCE`, the namespace stays
+empty. A snapshot passed in `CAO_ASPIRE_SOURCE` must contain runs inside the
+retention window, because `runs` only has daily partitions for that window.
+Older runs, including those in `server/testdata/deployed-subset`, fail with
+`no partition of relation "runs"`.
 
 If the dashboard's API calls return `401`, open the **Dashboard (signed in)**
 URL again. Each run issues a new access token and can pick a new port, so a
@@ -177,8 +253,8 @@ tab or bookmark from an earlier run keeps a stale token.
   The persistent volume keeps the role that password created, so the file and
   volume belong together. The AppHost refuses to start if the file is
   malformed or readable by group or others.
-- The runtime role password and the dashboard access token are new random
-  values on every run. They are Aspire secret parameters, so `aspire describe`
+- The runtime role password, the dashboard access token, and the collector's
+  webhook secret are new random values on every run. They are Aspire secret parameters, so `aspire describe`
   redacts the environment variables that carry them.
 - The Go server listens only on `127.0.0.1`, and Delve listens on
   `127.0.0.1:2345`. Aspire's container runtime publishes the PostgreSQL port,
@@ -213,5 +289,6 @@ role stored in the volume, and `provision` fails.
 - `server/kubernetes/aspire/apphost.cs` is the C# AppHost behind the kind
   cluster integration test.
 
-To load real evidence, set `CAO_ASPIRE_SOURCE` to a verified canonical
-snapshot directory. See [Dashboard data ingestion](dashboard-data-ingestion.md).
+To load real evidence, use [GitHub mode](#github-mode), or set
+`CAO_ASPIRE_SOURCE` to a verified canonical snapshot directory. See
+[Dashboard data ingestion](dashboard-data-ingestion.md).
