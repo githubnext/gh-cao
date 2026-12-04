@@ -52,6 +52,20 @@ jobs:
         env:
           PUBLIC_PAGES_BUILD_COMMIT: ${{ github.sha }}
         run: npm run docs:build
+      - name: Install locked Playwright browsers
+        run: npx --no-install playwright install --with-deps chromium webkit
+      - name: Check documentation media before publishing
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/docs-media/results.json
+        run: npm run test:e2e:docs-media
+      - name: Preserve documentation media evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: documentation-media
+          path: test-results/docs-media/
+          if-no-files-found: warn
+          retention-days: 30
       - name: Build synthetic enterprise demo
         run: |
           npm run dashboard:pages:build

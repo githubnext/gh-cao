@@ -238,6 +238,15 @@ guide with incompatible anchors. Validate documentation changes with
 tests) and `npm run compile` after Markdown edits. Never hand-edit or commit
 generated `llms*.txt` output.
 
+After documentation image or layout changes, build the docs and run
+`npm run test:e2e:docs-media`. This deterministic Chromium/WebKit matrix checks
+image containment against clipping ancestors, not just document overflow.
+It decodes visible images, waits for fonts, and verifies popups are closed
+before capturing screenshots. Pull requests, the scheduled multi-device audit,
+and Pages publication retain the results and screenshots as
+`documentation-media` artifacts, including failures. Missing browsers or
+incomplete checks are not passing evidence.
+
 ### Go extension development
 
 The root Go module provides the operator-facing `gh cao` GitHub CLI extension.

@@ -73,20 +73,23 @@ pre-agent-steps:
       exit "$STATUS"
   - name: Build documentation
     run: timeout 10m npm run docs:build
-  - name: Install WebKit browser
+  - name: Install documentation browsers
     env:
-      EXPR_GITHUB_WORKSPACE: ${{ github.workspace }}
       PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/gh-aw/playwright-browsers
-    run: |
-      mkdir -p "$EXPR_GITHUB_WORKSPACE/.playwright"
-      set +e
-      timeout 10m npx --yes playwright@1.63.0-alpha-2026-08-05 install --with-deps webkit \
-        > "$EXPR_GITHUB_WORKSPACE/.playwright/webkit-install.log" 2>&1
-      WEBKIT_INSTALL_STATUS=$?
-      set -e
-      if [ $WEBKIT_INSTALL_STATUS -ne 0 ]; then
-        echo "WebKit installation failed; agent will report the infrastructure blocker."
-      fi
+    run: timeout 10m npx --no-install playwright install --with-deps chromium webkit
+  - name: Gate documentation media across browsers and devices
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/gh-aw/playwright-browsers
+      PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/docs-media/results.json
+    run: npm run test:e2e:docs-media
+  - name: Preserve documentation media evidence
+    if: always()
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+    with:
+      name: documentation-media
+      path: test-results/docs-media/
+      if-no-files-found: warn
+      retention-days: 30
   - name: Configure Playwright CLI launch options
     env:
       EXPR_GITHUB_WORKSPACE: ${{ github.workspace }}
@@ -102,36 +105,21 @@ pre-agent-steps:
         }
       }
       EOF
-      cat > "$EXPR_GITHUB_WORKSPACE/.playwright/webkit.config.json" <<'EOF'
-      {}
-      EOF
   - name: Playwright browser launch preflight
     id: playwright-preflight
     env:
       EXPR_GITHUB_WORKSPACE: ${{ github.workspace }}
-      PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/gh-aw/playwright-browsers
     run: |
-      UNAVAILABLE_BROWSERS=""
       set +e
-      for BROWSER in chrome webkit; do
-        PREFLIGHT_LOG="$EXPR_GITHUB_WORKSPACE/.playwright/preflight-$BROWSER.log"
-        if [ "$BROWSER" = "webkit" ]; then
-          CONFIG="$EXPR_GITHUB_WORKSPACE/.playwright/webkit.config.json"
-        else
-          CONFIG="$EXPR_GITHUB_WORKSPACE/.playwright/cli.config.json"
-        fi
-        playwright-cli -s="preflight-$BROWSER" open about:blank --browser="$BROWSER" --config="$CONFIG" > "$PREFLIGHT_LOG" 2>&1
-        PREFLIGHT_STATUS=$?
-        playwright-cli -s="preflight-$BROWSER" close >> "$PREFLIGHT_LOG" 2>&1 || true
-        if [ $PREFLIGHT_STATUS -ne 0 ]; then
-          UNAVAILABLE_BROWSERS="$UNAVAILABLE_BROWSERS,$BROWSER"
-        fi
-      done
+      PREFLIGHT_LOG="$EXPR_GITHUB_WORKSPACE/.playwright/preflight-chrome.log"
+      playwright-cli -s=preflight-chrome open about:blank --browser=chrome \
+        --config="$EXPR_GITHUB_WORKSPACE/.playwright/cli.config.json" > "$PREFLIGHT_LOG" 2>&1
+      PREFLIGHT_STATUS=$?
+      playwright-cli -s=preflight-chrome close >> "$PREFLIGHT_LOG" 2>&1 || true
       set -e
-      if [ -n "$UNAVAILABLE_BROWSERS" ]; then
+      if [ $PREFLIGHT_STATUS -ne 0 ]; then
         echo "preflight_failed=1" >> "$GITHUB_OUTPUT"
-        echo "unavailable_browsers=${UNAVAILABLE_BROWSERS#,}" >> "$GITHUB_OUTPUT"
-        echo "Playwright preflight failed for ${UNAVAILABLE_BROWSERS#,}; agent will report infrastructure blocker separately."
+        echo "Chrome visual-review preflight failed; agent will report infrastructure blocker separately."
       else
         echo "preflight_failed=0" >> "$GITHUB_OUTPUT"
       fi
@@ -154,13 +142,15 @@ You are a documentation testing specialist. Your task is to comprehensively test
 - Color schemes to test: light and dark
 - Working directory: ${{ github.workspace }}
 
-Call `noop` if all tests pass or testing is blocked, and `create_issue` if documentation problems are found. If screenshots were captured, call `upload_artifact` before the final result output.
+Call `noop` only if all required checks pass, and `create_issue` if documentation problems are found. For blocked or incomplete testing, call `report_incomplete`, never a passing `noop`. If additional screenshots were captured, call `upload_artifact` before the final result output.
 
-Playwright is available through `playwright-cli`. Use `${{ github.workspace }}/.playwright/cli.config.json` for Chrome and `${{ github.workspace }}/.playwright/webkit.config.json` for WebKit. Inspect `.playwright/preflight-chrome.log`, `.playwright/preflight-webkit.log`, and `.playwright/webkit-install.log` before testing. Report installation or browser startup errors as infrastructure blockers rather than documentation regressions.
+The lockfile-owned Playwright runner has already tested Chromium and WebKit through `npm run test:e2e:docs-media`. Its screenshots and JSON results are retained in the `documentation-media` artifact, including on failure. Browser installation and regression failures fail the workflow; do not reinterpret a failed or missing matrix as a pass. Inspect `test-results/docs-media/results.json` before exploratory testing.
+
+For additional visual review, Playwright is available through `playwright-cli`. Use `${{ github.workspace }}/.playwright/cli.config.json` for Chrome and inspect `.playwright/preflight-chrome.log`. WebKit evidence comes from the repository runner, not a separately versioned CLI browser installation. Report installation or browser startup errors as infrastructure blockers rather than documentation regressions.
 
 ## Your Mission
 
-Discover how this repository builds and previews its documentation, start the preview server, and test layout responsiveness, accessibility, interactive elements, and visual rendering across all required device classes, browser engines, and color schemes. Use one named browser session per engine and reuse it for that engine's complete matrix.
+Inspect the deterministic matrix, start the prepared documentation preview, and supplement the committed checks with visual, accessibility and interaction review. Do not replace or reimplement the committed media assertions in an ad hoc script.
 
 ## Step 1: Discover and Start the Documentation Site
 
@@ -173,7 +163,7 @@ Inspect committed package manifests, lockfiles, task definitions, and documentat
 
 The workflow has already installed dependencies reproducibly from the lockfile and built the documentation outside the agent firewall. Verify the expected dependency and build outputs exist, but do not reinstall dependencies or rebuild the site. Use the repository's discovered preview command to start the prepared site on an available local port. Capture the server log and wait up to 120 seconds for the derived site URL to respond. Do not assume a framework, directory name, script name, port, or URL base path.
 
-If the repository does not define enough information to build and preview its documentation, call `noop` with the missing prerequisite and stop.
+If the repository does not define enough information to build and preview its documentation, call `report_incomplete` with the missing prerequisite and stop.
 
 ## Step 2: Compatibility Matrix
 
@@ -183,11 +173,11 @@ Test all of these device types:
 **Tablet:** iPad (768x1024), iPad Pro 11 (834x1194), iPad Pro 12.9 (1024x1366)
 **Desktop:** HD (1366x768), FHD (1920x1080), 4K (2560x1440)
 
-Test every viewport in both Chrome and WebKit, first with `colorScheme: "light"` and then with `colorScheme: "dark"`. WebKit is a Safari compatibility signal, not proof of behavior on physical iOS hardware; describe it accurately in reports.
+The committed media suite covers every viewport above, additional boundary widths, both Chromium and WebKit, and both `colorScheme: "light"` and `colorScheme: "dark"`. Require every expected project and case to finish without skipped, failed or interrupted tests. WebKit is a Safari compatibility signal, not proof of behavior on physical iOS hardware; describe it accurately in reports.
 
 ## Step 3: Run Browser Tests
 
-Use `playwright-cli <command>` in bash. Do not use Playwright MCP tool names or create standalone scripts. For each engine, open the derived local site URL once in a named session with `--browser` and the matching config, then use `playwright-cli -s=<session> run-code` for color-scheme and viewport-specific checks. Use `page.emulateMedia({ colorScheme })` before navigation and verify the requested scheme with `matchMedia`.
+Use `playwright-cli <command>` in bash for supplementary Chrome visual review. Do not use Playwright MCP tool names or create standalone scripts. Open the derived local site URL once in a named session, then use `playwright-cli -s=<session> run-code` for color-scheme and viewport-specific checks. Use `page.emulateMedia({ colorScheme })` before navigation and verify the requested scheme with `matchMedia`.
 
 Before device testing, inspect the browser preflight:
 
@@ -203,8 +193,11 @@ done
 For each browser, color scheme, and viewport:
 
 - navigate with `waitUntil: 'domcontentloaded'` and a 30-second timeout;
+- before every screenshot, scroll lazy content into view, await decoding of every visible image and `document.fonts.ready`, wait for reveal transitions and layout to settle, dismiss dialogs, popovers, search and navigation menus, and assert that no popup remains visible; do not substitute a fixed sleep or swallowed load timeout for readiness;
+- when capturing the synthetic dashboard demo, additionally wait for synthetic population and active-view queries to complete with no visible loading skeletons; a loaded documentation shell is not a loaded dashboard;
 - verify the page has a title, one visible main-content region, and no horizontal document overflow;
 - check for text or controls clipped outside the viewport;
+- check every visible image against each clipping ancestor on both axes, including `overflow: hidden`, `clip`, `auto` and `scroll`; do not exclude an element because an ancestor clips it or because document overflow is zero; verify image aspect ratios and flag unintended `object-fit: cover` cropping;
 - inspect every visible diagram, illustration, `<picture>`, `<img>`, SVG `<image>`, CSS background image, and data-URI image for a palette that conflicts with the rendered page color scheme;
 - use rendered pixels and browser state such as `currentSrc`, `matchMedia`, and computed styles as evidence; do not infer appearance from source markup alone;
 - inspect semantic headings, landmark regions, accessible names, focus visibility, and color-contrast problems that can be established from browser evidence;
@@ -280,7 +273,7 @@ No manual server cleanup is required. The server process will be cleaned up auto
 
 ## Summary
 
-Always finish with exactly one result safe output: one `create_issue` or `noop`. An `upload_artifact` request containing captured screenshots may precede that final result output.
+Always finish with exactly one result safe output: `create_issue`, `noop`, or `report_incomplete`. An `upload_artifact` request containing additional captured screenshots must precede that final result output. Missing screenshot evidence or an incomplete browser matrix cannot produce a passing result.
 
 Before creating an issue, search all open `[multi-device-docs]` issues. Use the canonical unprefixed subject `Documentation device compatibility requires attention`; keep devices, dates, counts, severity, and run-specific measurements in the body. If an open issue already represents the findings, call `noop` instead of creating another issue.
 

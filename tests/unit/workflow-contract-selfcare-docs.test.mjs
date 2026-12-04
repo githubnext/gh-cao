@@ -52,20 +52,39 @@ test("multi-device docs tester runs daily and covers browser and appearance comp
   assert.match(source, /STATUS=1/);
   assert.match(source, /if timeout 5m npm ci --ignore-scripts/);
   assert.match(source, /npm ci attempt \$ATTEMPT\/\$MAX_ATTEMPTS failed with exit code \$STATUS/);
-  assert.match(source, /playwright@1\.63\.0-alpha-2026-08-05 install --with-deps webkit/);
+  assert.match(source, /npx --no-install playwright install --with-deps chromium webkit/);
+  assert.doesNotMatch(source, /playwright@|WEBKIT_INSTALL_STATUS|continue-on-error:/);
   assert.equal(
     (source.match(/PLAYWRIGHT_BROWSERS_PATH: \$\{\{ runner\.temp \}\}\/gh-aw\/playwright-browsers/g) || []).length,
     2,
   );
   assert.match(compiled, /PLAYWRIGHT_BROWSERS_PATH: \$\{\{ runner\.temp \}\}\/gh-aw\/playwright-browsers/);
-  assert.match(source, /^      cat > "\$EXPR_GITHUB_WORKSPACE\/\.playwright\/webkit\.config\.json" <<'EOF'\n      \{\}\n      EOF$/m);
-  assert.match(source, /for BROWSER in chrome webkit/);
+  assert.match(source, /run: npm run test:e2e:docs-media$/m);
+  assert.match(source, /PLAYWRIGHT_JSON_OUTPUT_NAME: test-results\/docs-media\/results\.json/);
+  assert.match(source, /name: Preserve documentation media evidence\n\s+if: always\(\)/);
+  assert.match(source, /overflow: hidden/);
+  assert.match(source, /document\.fonts\.ready/);
+  assert.match(source, /assert that no popup remains visible/);
+  assert.match(source, /For blocked or incomplete testing, call `report_incomplete`/);
   assert.match(source, /colorScheme: "light"/);
   assert.match(source, /colorScheme: "dark"/);
   assert.match(source, /currentSrc/);
   assert.doesNotMatch(source, /create-check-run:|create_check_run|action_required/);
   assert.match(source, /create-issue:/);
   assert.match(source, /multi-device-docs\/screenshots/);
+});
+
+test("documentation media checks gate pull requests and Pages publication with retained evidence", () => {
+  for (const name of ["workflow-contracts.yml", "docs.yml"]) {
+    const source = workflow(name);
+    assert.match(source, /npx --no-install playwright install --with-deps chromium webkit/);
+    assert.match(source, /run: npm run test:e2e:docs-media$/m);
+    assert.match(source, /name: Preserve documentation media evidence\n\s+if: always\(\)/);
+    assert.match(source, /path: test-results\/docs-media\//);
+  }
+  assert.match(workflow("workflow-contracts.yml"), /needs: \[changes, unit, fast-contracts, docs-media\]/);
+  const pages = workflow("docs.yml");
+  assert.ok(pages.indexOf("npm run test:e2e:docs-media") < pages.indexOf("name: Upload Pages artifact"));
 });
 
 test("SelfCare data acquisition audit refreshes its specification", () => {
