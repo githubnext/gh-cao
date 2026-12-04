@@ -2,10 +2,46 @@ package collect
 
 import (
 	"fmt"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
 )
+
+func TestInstallationEnrollmentSkipsInvalidNames(t *testing.T) {
+	for _, event := range []string{"installation", "installation_repositories"} {
+		t.Run(event, func(t *testing.T) {
+			b := volatileBackfill(t)
+			ctx := t.Context()
+			if err := b.Queue.Ensure(ctx); err != nil {
+				t.Fatal(err)
+			}
+			action, field := "created", "repositories"
+			if event == "installation_repositories" {
+				action, field = "added", "repositories_added"
+			}
+			payload := []byte(fmt.Sprintf(`{"action":%q,"installation":{"id":7},%q:[
+				{"full_name":"octo/.hidden"},{"full_name":"octo/-dash"},
+				{"full_name":"Octo/API"},{"full_name":"octo/web"}]}`, action, field))
+			intent, err := ParseEvent(event, payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			admitter := Admitter{Enrollment: b.Enrollment, Queue: b.Queue}
+			if admission, err := admitter.admitIntent(ctx, intent); err != nil || admission.Kind != IntentEnroll {
+				t.Fatalf("installation enrollment: %+v, %v", admission, err)
+			}
+			got, err := b.Enrollment.RepositoriesForInstallation(ctx, 7)
+			if err != nil || !reflect.DeepEqual(got, []string{"octo/api", "octo/web"}) {
+				t.Fatalf("repositories = %v, %v", got, err)
+			}
+			admission, err := admitter.AdmitDelivery(ctx, event, payload, "installation-mixed", time.Hour)
+			if err != nil || admission.Kind != IntentEnroll || !admission.Enqueued {
+				t.Fatalf("queued installation enrollment: %+v, %v", admission, err)
+			}
+		})
+	}
+}
 
 func TestIssueDeliveryQueuesRepositoryRefresh(t *testing.T) {
 	store, ctx := integrationStore(t)

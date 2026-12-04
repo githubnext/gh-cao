@@ -203,12 +203,17 @@ func (e Enrollment) AddRepositories(ctx context.Context, installationID int64, r
 
 func (e Enrollment) addRepositories(ctx context.Context, installationID int64, repositories []string) error {
 	normalized := make([]string, 0, len(repositories))
+	skipped := 0
 	for _, repository := range repositories {
 		name, err := NormalizeRepository(repository)
 		if err != nil {
-			return err
+			skipped++
+			continue
 		}
 		normalized = append(normalized, name)
+	}
+	if skipped > 0 {
+		enrollmentLog.Printf("dropped invalid repository names installation=%d skipped=%d", installationID, skipped)
 	}
 	if _, err := e.Metadata.AddMembers(ctx, installationsKey, strconv.FormatInt(installationID, 10)); err != nil {
 		return err

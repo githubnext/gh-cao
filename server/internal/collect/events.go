@@ -513,12 +513,14 @@ func (a Admitter) queueScope(ctx context.Context, intent Intent, delivery string
 	if intent.InstallationID <= 0 {
 		return Admission{}, errors.New("scope refresh requires an installation")
 	}
-	for index, repository := range intent.Repositories {
-		name, err := NormalizeRepository(repository)
-		if err != nil {
-			return Admission{}, err
+	if intent.Kind != IntentEnroll {
+		for index, repository := range intent.Repositories {
+			name, err := NormalizeRepository(repository)
+			if err != nil {
+				return Admission{}, err
+			}
+			intent.Repositories[index] = name
 		}
-		intent.Repositories[index] = name
 	}
 	task := Task{
 		Repository:     "installation/" + strconv.FormatInt(intent.InstallationID, 10),
