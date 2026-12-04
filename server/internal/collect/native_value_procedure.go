@@ -317,7 +317,7 @@ func valueProcedureMeasurements(
 	if (campaign == "") != (campaignID == "") {
 		return nil, errors.New("workflow campaign metadata is incomplete")
 	}
-	direction := ""
+	var direction string
 	switch def.Direction {
 	case "higher_is_better":
 		direction = "increase"

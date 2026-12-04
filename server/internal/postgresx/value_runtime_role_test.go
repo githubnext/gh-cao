@@ -74,6 +74,7 @@ func valueRuntimeRoleStore(t *testing.T, owner *Store, config *pgx.ConnConfig) *
 	}
 	requiredPrivileges := map[string][]string{
 		"cao_value_publications":           {"SELECT", "INSERT", "UPDATE"},
+		"cao_value_proof_files":            {"SELECT", "INSERT", "DELETE"},
 		"operational_value_evidence":       {"SELECT", "INSERT", "DELETE"},
 		"operational_value_evidence_facts": {"SELECT", "INSERT", "DELETE"},
 		"cao_sample_cao_quality":           {"SELECT", "INSERT", "DELETE"},
@@ -91,7 +92,7 @@ func valueRuntimeRoleStore(t *testing.T, owner *Store, config *pgx.ConnConfig) *
 			}
 		}
 		forbidden := []string{"TRUNCATE", "TRIGGER", "REFERENCES"}
-		if strings.HasPrefix(table, "cao_sample_") {
+		if strings.HasPrefix(table, "cao_sample_") || table == "cao_value_proof_files" {
 			forbidden = append(forbidden, "UPDATE")
 		}
 		for _, privilege := range forbidden {
@@ -116,6 +117,15 @@ func TestValuePublicationRuntimeRole(t *testing.T) {
 		nativeCompactValue(t, "2026-10-19T12:00:00Z", "0.5"), time.Now())
 	if err != nil || !published.Updated {
 		t.Fatalf("production runtime grants cannot publish packet and compact measurement: %+v %v", published, err)
+	}
+	cost := ValueCollectionCost{
+		At: time.Now(), Installation: 7, Repository: "octo/example", Workflow: "verify-bugs",
+		Collector: ".github/value-measures/verify-bugs.json", Succeeded: true,
+	}
+	for range 2 {
+		if err := store.AppendValueCollectionCost(t.Context(), cost); err != nil {
+			t.Fatalf("production runtime grants cannot record Value collection cost: %v", err)
+		}
 	}
 	read, err := store.ReadOperationalValue(t.Context(), "octo/example", "verify-bugs")
 	if err != nil || read["id"] != packet["id"] {

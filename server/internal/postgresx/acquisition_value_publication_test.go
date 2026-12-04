@@ -1,6 +1,7 @@
 package postgresx
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -40,14 +41,18 @@ func assertNativeValueProof(t *testing.T, store *Store, want string) {
 
 func nativeCompactValue(t *testing.T, at string, value string) []model.Row {
 	t.Helper()
-	rows, err := operationalvalue.DecodeMeasurements([]byte(`{"schema_version":2,"kind":"operational_value","operational_value":{
-		"timestamp":"` + at + `","repository":"octo/example","value_id":"verify-bugs.coverage","value":` + value + `,
+	var line bytes.Buffer
+	if err := json.Compact(&line, []byte(`{"schema_version":2,"kind":"operational_value","operational_value":{
+		"timestamp":"`+at+`","repository":"octo/example","value_id":"verify-bugs.coverage","value":`+value+`,
 		"metric_role":"primary","metric_name":"Coverage","metric_unit":"percent","metric_direction":"increase",
 		"maturity_status":"matured","workflow_slug":"verify-bugs","workflow_name":"Verify Bugs",
-		"evaluator_digest":"` + strings.Repeat("a", 64) + `","cadence_days":7,
-		"window_start":"` + mustValueWindowStart(t, at) + `","window_end":"` + at + `","measurement_kind":"snapshot",
-		"coverage_status":"complete","evidence_digest":"` + strings.Repeat("b", 64) + `",
-		"campaign":"example","campaign_id":"value-campaign"}}`))
+		"evaluator_digest":"`+strings.Repeat("a", 64)+`","cadence_days":7,
+		"window_start":"`+mustValueWindowStart(t, at)+`","window_end":"`+at+`","measurement_kind":"snapshot",
+		"coverage_status":"complete","evidence_digest":"`+strings.Repeat("b", 64)+`",
+		"campaign":"example","campaign_id":"value-campaign"}}`)); err != nil {
+		t.Fatal(err)
+	}
+	rows, err := operationalvalue.DecodeMeasurements(line.Bytes())
 	if err != nil {
 		t.Fatal(err)
 	}
