@@ -161,6 +161,17 @@ enabled.
 
 ## Data and secrets
 
+The AppHost provisions an empty namespace, and `serve` doesn't collect
+evidence. The dashboard shows no data, and `/api/health` reports `data=false`,
+until you ingest a snapshot with `CAO_ASPIRE_SOURCE`. The snapshot must
+contain runs inside the retention window, because `runs` only has daily
+partitions for that window. Older runs, including those in
+`server/testdata/deployed-subset`, fail with `no partition of relation "runs"`.
+
+If the dashboard's API calls return `401`, open the **Dashboard (signed in)**
+URL again. Each run issues a new access token and can pick a new port, so a
+tab or bookmark from an earlier run keeps a stale token.
+
 - The PostgreSQL admin password is created on the first run in
   `.tmp/aspire/postgres-admin-password` with owner-only `0600` permissions.
   The persistent volume keeps the role that password created, so the file and
