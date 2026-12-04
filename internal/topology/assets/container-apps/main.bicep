@@ -235,7 +235,7 @@ module collection 'collector.bicep' = if (runtimeEnabled) {
     keyVaultName: vault.name
     postgresUrlSecretName: postgresUrlSecretName
     postgresRunRetentionDays: postgresRunRetentionDays
-    collectionWindowDays: postgresRunRetentionDays
+    collectionWindowDays: 7
     operationalCacheMaxBytes: operationalCacheMaxBytes
     operationalCacheMaxValueBytes: operationalCacheMaxValueBytes
     operationalCacheMaxEntries: operationalCacheMaxEntries

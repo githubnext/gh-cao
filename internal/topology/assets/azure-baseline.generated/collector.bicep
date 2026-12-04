@@ -87,8 +87,8 @@ param policyPath string = '/app/.github/workflows/cao.azure.json'
 param databaseNamespace string = 'azure-dashboard'
 
 @minValue(0)
-@maxValue(3650)
-@description('Historical run window in days; 0 leaves the collector default (unbounded). Hosted baselines pass run retention.')
+@maxValue(365)
+@description('Historical run window in days; 0 leaves the collector default (unbounded). Hosted baselines pass 7.')
 param collectionWindowDays int = 0
 
 @description('Workload profile for workload-profile environments; empty for legacy environments.')

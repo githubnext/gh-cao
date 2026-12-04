@@ -71,7 +71,7 @@ container port or alternate frontend is added.
    `runtimeEnabled: true` and deploy that revision. It enables the web app AND
    creates the always-on collector app (one minimum replica) plus the manual
    backfill job. Collection follows the App's installations; it starts with
-   repository discovery and then collects runs inside the retention window.
+   repository discovery and then collects runs from the last 7 days.
    Start backfillJobName only for explicit cold-start repopulation.
    The provisioning identity alone receives admin/owner credentials; the
    collector identity receives only the runtime URL and collection App key; the

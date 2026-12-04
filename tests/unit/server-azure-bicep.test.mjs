@@ -35,7 +35,7 @@ test('Container Apps starts only the reviewed hosted Go runtime after explicit a
 test('Continuous collection runs as a separate always-on app after explicit activation', () => {
   const collection = resources.find((resource) => resource.name === 'container-apps-collector');
   assert.equal(collection.condition, "[parameters('runtimeEnabled')]");
-  assert.equal(collection.properties.parameters.collectionWindowDays.value, "[parameters('postgresRunRetentionDays')]");
+  assert.equal(collection.properties.parameters.collectionWindowDays.value, 7);
   const children = Object.values(collection.properties.template.resources);
   const app = children.find((resource) => resource.type === 'Microsoft.App/containerApps');
   assert.equal(app.properties.configuration.ingress, undefined);

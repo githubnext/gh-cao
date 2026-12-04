@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.49.2.45890",
-      "templateHash": "9813289115680564759"
+      "templateHash": "2768912297344030756"
     }
   },
   "parameters": {
@@ -1058,7 +1058,7 @@
             "value": "[parameters('postgresRunRetentionDays')]"
           },
           "collectionWindowDays": {
-            "value": "[parameters('postgresRunRetentionDays')]"
+            "value": 7
           },
           "operationalCacheMaxBytes": {
             "value": "[variables('operationalCacheMaxBytes')]"
@@ -1104,7 +1104,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.49.2.45890",
-              "templateHash": "11715328357300069701"
+              "templateHash": "8205223987083217723"
             }
           },
           "parameters": {
@@ -1267,9 +1267,9 @@
               "type": "int",
               "defaultValue": 0,
               "minValue": 0,
-              "maxValue": 3650,
+              "maxValue": 365,
               "metadata": {
-                "description": "Historical run window in days; 0 leaves the collector default (unbounded). Hosted baselines pass run retention."
+                "description": "Historical run window in days; 0 leaves the collector default (unbounded). Hosted baselines pass 7."
               }
             },
             "workloadProfileName": {

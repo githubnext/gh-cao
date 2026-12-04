@@ -2088,8 +2088,8 @@ not authorize cross-repository evidence access.
   Hosted acquisition is always continuous native collection: the reusable `server/azure/collector.bicep` module deploys an
   always-on collector Container App and manual backfill job beside the
   admission-only web app, sharing the PostgreSQL operational queue. The
-  collection App's installations bound reach, discovery is windowed to run
-  retention, and only collector identities receive the App key. Compact VM
+  collection App's installations bound reach, discovery is windowed to the last
+  seven days, and only collector identities receive the App key. Compact VM
   profiles run the same workers co-resident with `serve-hosted`. Actions
   snapshot ingestion is not a hosted deployment option; builds never download
   a catalog-owned dataset implicitly. Instance policy,

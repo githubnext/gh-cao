@@ -62,7 +62,7 @@ separately. Do not copy secrets into Bicep, cloud-init, policy or this folder.
    CAO_COLLECT_APP_ID (githubAppId), CAO_COLLECT_PRIVATE_KEY_FILE pointing at
    a private, service-owned copy of the collectorPrivateKey secret,
    CAO_COLLECT_NATIVE_INVENTORY_DIGEST, CAO_COLLECT_CONTROL_REPOSITORY and
-   CAO_COLLECT_WINDOW_DAYS equal to the run retention. The one service then
+   CAO_COLLECT_WINDOW_DAYS=7. The one service then
    admits webhooks and runs the collection workers against PostgreSQL.
 8. Serve DIRECT TLS using `cao-dashboard serve-hosted --listen 0.0.0.0:443
    --cert /etc/cao/tls/server.crt --key /etc/cao/tls/server.key

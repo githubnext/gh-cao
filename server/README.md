@@ -3057,8 +3057,8 @@ The same binary runs every role:
 | `cao-dashboard otel-smoke` | verify that one live CAO request and, when configured or required, the stable Go runtime metrics are indexed by OpenObserve without reporting credentials or identifiers |
 
 Set `CAO_COLLECT_WINDOW_DAYS=7` to restrict historical run discovery to a
-seven-day GitHub `created` range (1 to 3650 days; hosted topology bundles set
-it to the run retention). Zero/unset preserves the existing unbounded
+seven-day GitHub `created` range; hosted topology bundles set this seven-day
+window. Zero/unset preserves the existing unbounded
 discovery behavior. The window limits new run-task admissions, not the
 authoritative retained lake replay.
 

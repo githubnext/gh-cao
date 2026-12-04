@@ -745,8 +745,8 @@ the exact previously provisioned digest without local inventory files.
 
 An explicitly configured historical backfill window MUST be sent as an
 inclusive UTC `created=START..END` range to GitHub's run-list API; a provider
-that cannot apply that range MUST fail closed. Windows MUST be between 1 and
-3650 days so hosted deployments can cover their full run retention. An unset window preserves
+that cannot apply that range MUST fail closed. Hosted deployment topologies
+set a seven-day window. An unset window preserves
 unbounded discovery. Windowed admission MUST NOT truncate retained publication
 replay.
 Transient contention with a webhook-held enrollment mutation lease MUST wait

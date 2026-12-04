@@ -53,7 +53,7 @@ the only hosted acquisition path. The collector runs as its own
 always-on Container App with one minimum replica, sharing the PostgreSQL
 operational queue with the dashboard, so the hosted dashboard stays current
 without scheduled Actions snapshots. Its reach is the collection App's
-installations within the retention window; it never widens CAO rollout policy.
+installations and the last 7 days of run history; it never widens CAO rollout policy.
 Actions snapshot ingestion is not a hosted option, and requirements that still
 set `features.acquisition` are rejected. The profile provisions neither Redis nor Application Insights.
 Optional session-lake and webhook-gateway infrastructure remains separately

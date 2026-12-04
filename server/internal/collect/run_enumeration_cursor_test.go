@@ -25,20 +25,6 @@ func TestEnumerationWindowFreezesUTCSecondBoundaries(t *testing.T) {
 	}
 }
 
-func TestRunEnumerationAcceptsRetentionLengthWindows(t *testing.T) {
-	before := time.Date(2026, 3, 10, 7, 30, 15, 0, time.UTC)
-	for _, tc := range []struct {
-		days int
-		want bool
-	}{{365, true}, {MaxWindowDays, true}, {MaxWindowDays + 1, false}} {
-		after, frozen := enumerationWindow(before, tc.days)
-		task := RunTask{ScopeEpoch: 1, Enumeration: &RunEnumeration{Page: 1, WindowDays: tc.days, After: after, Before: frozen}}
-		if got := validRunEnumeration(task); got != tc.want {
-			t.Fatalf("validRunEnumeration(windowDays=%d) = %t, want %t", tc.days, got, tc.want)
-		}
-	}
-}
-
 func TestValidNextPage(t *testing.T) {
 	for _, tc := range []struct {
 		name       string

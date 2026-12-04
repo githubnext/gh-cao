@@ -97,7 +97,7 @@ OAuth allowlists, administrators, explicit retention and the collection
 parameters above. Seven input-vault secret references are required, including
 `githubWebhookSecret` for webhook admission and `collectorPrivateKey`, which is
 granted only to the collector identities. The collector windows historical
-discovery to the run retention. The dashboard and
+discovery to the last 7 days. The dashboard and
 collector images must contain the operator's reviewed `cao.json` with `target.module: container`,
 `target.replicas: 1` and `operational-store.backend: postgres`.
 
