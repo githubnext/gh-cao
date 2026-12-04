@@ -66,6 +66,7 @@ describe('safe-output lifecycle model', () => {
   });
 
   it('does not treat noop or failed safe_output.result records as delivery', () => {
+    /** @type {import('../../src/data/model/schema.js').CanonicalObservation} */
     const observation = { kind: 'issue', source: 'gh-aw-logs', sourceId: 'source', observedAt: deliveredAt, data: {} };
     const run = { repositoryId: 'repository:octo%2Fapi', workflowId: 'workflow:octo' };
     const record = { runId: 'github:run:octo/api:42', type: 'safe_output.result', timestamp: deliveredAt };
