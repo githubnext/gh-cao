@@ -34,10 +34,11 @@ access token.
 - A running Docker-compatible container runtime, such as Docker Desktop,
   colima, or Podman.
 - The Aspire CLI 17.0.0. The AppHost pins SDK and hosting packages
-  `17.0.0`.
+  `17.0.0`. Install it from npm, which uses the approved feed in `.npmrc`:
 
   ```bash
-  curl -sSL https://aka.ms/aspire/get/install.sh | bash -s -- --version 17.0.0
+  npm install -g @microsoft/aspire-cli@17.0.0
+  aspire --version
   ```
 
   The AppHost's `server/aspire/nuget.config` restores packages only from the
@@ -104,6 +105,28 @@ extensions in `.vscode/extensions.json`.
 
 Set `CAO_ASPIRE_DEBUG_BUILD=1` when optimized code skips breakpoints or hides
 variables.
+
+## Agent skills and MCP
+
+`aspire agent init` configures GitHub Copilot for this repository:
+
+- `.github/copilot/settings.json` enables the official
+  [Aspire skills plugin](https://github.com/microsoft/aspire-skills), which
+  teaches agents to use the Aspire CLI to run, inspect, and debug the AppHost.
+- `.mcp.json` registers the Aspire MCP server (`aspire agent mcp`), which gives
+  agents tools for resources, logs, and telemetry of a running AppHost.
+
+To refresh the configuration after a CLI upgrade, run from the repository
+root:
+
+```bash
+aspire agent init --mcp
+```
+
+The plugin loads from `microsoft/aspire-skills` and can run code on your
+machine, so review it before you trust it. `aspire agent init` also installs a
+user-level telemetry hook in `~/.copilot/hooks/aspire-telemetry.json`; set
+`ASPIRE_CLI_TELEMETRY_OPTOUT=true` to opt out.
 
 ## Telemetry
 
