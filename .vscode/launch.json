@@ -1,0 +1,19 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Aspire: CAO dashboard AppHost",
+      "type": "aspire",
+      "request": "launch",
+      "program": "${workspaceFolder}/server/aspire/apphost.go"
+    },
+    {
+      "name": "Attach: CAO dashboard Delve server",
+      "type": "go",
+      "request": "attach",
+      "mode": "remote",
+      "host": "127.0.0.1",
+      "port": 2345
+    }
+  ]
+}

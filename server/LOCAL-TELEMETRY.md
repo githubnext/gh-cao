@@ -7,6 +7,12 @@ exporter configuration shared with hosted deployments.
 
 ## Local Aspire telemetry dashboard
 
+To run the whole local stack under Aspire, with telemetry wired up
+automatically, use the Aspire Go AppHost instead:
+`npm run dashboard:aspire` (see the [Aspire guide](../docs/aspire.md)). The
+standalone dashboard below receives telemetry from a server you start
+yourself.
+
 The optional [standalone Aspire dashboard](https://aspire.dev/dashboard/overview/)
 receives the Go server's existing OTLP/HTTP traces, metrics, and opt-in structured
 logs without an Aspire AppHost or a .NET SDK. From the repository root, with

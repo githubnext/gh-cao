@@ -1,0 +1,27 @@
+{
+  "configSource": {
+    "optOut": true
+  },
+  "appHost": {
+    "path": "apphost.go",
+    "language": "go"
+  },
+  "sdk": {
+    "version": "17.0.0"
+  },
+  "profiles": {
+    "http": {
+      "applicationUrl": "http://localhost:15105",
+      "environmentVariables": {
+        "ASPIRE_DASHBOARD_OTLP_ENDPOINT_URL": "http://localhost:19105",
+        "ASPIRE_DASHBOARD_OTLP_HTTP_ENDPOINT_URL": "http://localhost:19106",
+        "ASPIRE_RESOURCE_SERVICE_ENDPOINT_URL": "http://localhost:20105",
+        "ASPIRE_ALLOW_UNSECURED_TRANSPORT": "true"
+      }
+    }
+  },
+  "packages": {
+    "Aspire.Hosting.Go": "17.0.0",
+    "Aspire.Hosting.PostgreSQL": "17.0.0"
+  }
+}
