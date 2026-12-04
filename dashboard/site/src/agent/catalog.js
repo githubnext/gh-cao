@@ -555,7 +555,10 @@ export function describePage(document, pageId) {
   const index = memoize(document, 'page-index', () => new Map(
     listPages(document).map((page) => [page.id, page])
   ));
-  return index.get(text(pageId)) ?? null;
+  const id = text(pageId);
+  const found = index.get(id) ?? null;
+  if (!found) debugCatalog({ event: 'describe-page', status: 'not-found', idLength: id.length });
+  return found;
 }
 
 /**

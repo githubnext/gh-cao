@@ -16,13 +16,13 @@ import (
 func TestDeploymentSamples(t *testing.T) {
 	for _, sample := range []struct {
 		name                                     string
-		vms, databases, functions, containerApps int
+		vms, databases, functions, containerApps int // containerApps counts statically declared apps, including the conditional collector
 		managedDatabase                          bool
 	}{
 		{"single-vm", 1, 0, 0, 0, false},
 		{"minimal-azure", 1, 1, 0, 0, true},
-		{"azure-container-apps", 0, 1, 0, 1, true},
-		{"full-azure", 3, 1, 0, 1, true},
+		{"azure-container-apps", 0, 1, 0, 2, true},
+		{"full-azure", 3, 1, 0, 2, true},
 	} {
 		t.Run(sample.name, func(t *testing.T) {
 			content, err := ExampleFor(sample.name)

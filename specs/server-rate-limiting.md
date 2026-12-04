@@ -99,6 +99,15 @@ by one atomic storage operation. The operation MUST:
 8. expire an idle bucket no earlier than two refill periods; and
 9. tolerate a server clock that moves backward without creating tokens.
 
+Every storage adapter MUST validate the bucket name, capacity, cost, and refill
+period before reading or changing bucket state, and MUST reject an invalid
+request with an invalid-argument error that leaves existing buckets unchanged.
+The name MUST be non-blank, free of NUL characters, and within the adapter's
+name-length bound. The capacity MUST be positive and at most 2^40. The cost MUST
+be positive and MUST NOT exceed the capacity. The refill period MUST be at
+least one millisecond and at most half of the maximum 64-bit nanosecond
+duration. The memory, PostgreSQL, and Redis adapters MUST apply the same bounds.
+
 Bucket keys MUST contain a cryptographic digest of the subject and MUST NOT
 contain a GitHub login, client address, OAuth state, session identifier, or
 credential in plaintext.
@@ -171,7 +180,9 @@ credentials.
 
 A conforming implementation MUST test:
 
-1. atomic storage transitions, result validation, and invalid configuration;
+1. atomic storage transitions, result validation, and invalid configuration,
+   including rejection of each invalid bucket name, capacity, cost, and refill
+   period in every storage adapter without changing bucket state;
 2. allowed and exhausted responses and all required headers;
 3. deterministic multi-factor query cost assignment and its capacity cap;
 4. authenticated identity hashing;
@@ -218,3 +229,4 @@ GitHub API budget governor.
 - Defined distributed token-bucket policies, identity, headers, and failures.
 - Defined trusted enterprise proxy and shared-egress behavior.
 - Added duration-weighted query costs.
+- Specified uniform bucket argument validation across storage adapters.

@@ -32,13 +32,13 @@ container port or alternate frontend is added.
 
 1. Replace example identities, regions, names, OAuth allowlists and all three
    image digests. Keep the existing input vault separate from the new target
-   vault. All six credentials use ARM Key Vault references; generated files
-   contain no secret values. Review scoped RBAC and allow template deployment
+   vault. All credentials (including the collection App key)
+   use ARM Key Vault references; generated files contain no secret values. Review scoped RBAC and allow template deployment
    from the input vault through your independently approved Azure process.
 2. Build reviewed images from the generating revision's server/Dockerfile:
-   `dashboard-runtime`, `azure-db-provision`, and either `azure-ingest-runtime`
-   for a verified Actions snapshot or explicitly `azure-empty-ingest-runtime`.
-   Missing/invalid evidence must not become empty evidence. Bootstrap the exact
+   `dashboard-runtime`, `azure-db-provision`, and `collector-runtime`
+   (collectorImage). The collector runs continuously and is the only hosted
+   evidence acquisition path. Bootstrap the exact
    declared ACR separately before deploying jobs; Bicep does not build/push.
    Record and independently review each immutable digest and image assurance.
 3. In the operator's reviewed image policy at `/app/.github/workflows/cao.json`,
@@ -47,30 +47,43 @@ container port or alternate frontend is added.
    Build using the operator policy context, not this catalog's default policy.
    Keep the rest of the reviewed policy intact; no rollout or live authority is
    granted here. The runtime fails if policy/backend/listener contracts disagree.
-   The template sets `CAO_EXTERNAL_INGESTION=true` without a source directory
-   or collector: web startup preserves the separately published database.
-   Local snapshot rebuild/reconciliation is unavailable; new evidence is
-   published by the ingestion job and observed through normal revision events.
+   Use the same reviewed policy in the dashboard and collector images. The
+   web process runs admission-only (`CAO_COLLECT_ADMIT_ONLY=true`): it verifies
+   signed collection App webhooks and enqueues durable work, but never holds
+   the App private key or calls GitHub. The always-on collector app runs the
+   `collect` role against the same PostgreSQL queue, so the dashboard stays
+   current without local filesystem state.
 4. Run `sh scripts/validate.sh` and
    `sh scripts/what-if.sh SUBSCRIPTION_ID RESOURCE_GROUP`. Review the exact
    parameters and template. Use a separately approved deployment process with
    `runtimeEnabled: false` (default). Generation does not apply the bundle or
    migrate any existing Azure resource.
 5. Start ONLY the provisioningJobName output. Wait for that exact execution to
-   succeed, including schema bootstrap and restricted role grants. Then start
-   ingestionJobName and wait for its exact successful execution. ARM dependency
-   ordering creates job definitions; it does NOT execute or verify these jobs.
-   Schedule subsequent ingestion independently.
-6. Register githubRedirectUri as the exact GitHub OAuth callback. See
-   GITHUB-APPS.md. After independent approval, regenerate a new reviewed bundle
-   with `runtimeEnabled: true` and deploy that revision to enable the web app.
-   The provisioning identity alone receives admin/owner credentials; ingestion
-   receives only the runtime URL; the web identity receives runtime/OAuth/session
-   and webhook secrets, NEVER administrator or owner credentials.
+   succeed, including schema bootstrap and restricted role grants. ARM
+   dependency ordering creates job definitions; it does NOT execute or verify
+   them. Then pin the reviewed source inventory with runtime authority:
+   `cao-dashboard provision-inventory --source FILE --sha256 {{index .Requirements.Azure.Parameters "nativeInventoryDigest"}} --namespace azure-dashboard`.
+   The digest must equal nativeInventoryDigest; the collector fails closed
+   without it and a conflicting configuration is rejected, not replaced.
+6. Register githubRedirectUri as the exact GitHub OAuth callback and configure
+   the collection App webhook as githubAppWebhookUrl. See GITHUB-APPS.md. After
+   independent approval, regenerate a new reviewed bundle with
+   `runtimeEnabled: true` and deploy that revision. It enables the web app AND
+   creates the always-on collector app (one minimum replica) plus the manual
+   backfill job. Collection follows the App's installations; it starts with
+   repository discovery and then collects runs from the last 7 days.
+   Start backfillJobName only for explicit cold-start repopulation.
+   The provisioning identity alone receives admin/owner credentials; the
+   collector identity receives only the runtime URL and collection App key; the
+   web identity receives runtime/OAuth/session and webhook secrets, NEVER
+   administrator, owner or collection App credentials.
 7. Verify HTTPS redirects, `/api/health`, `/api/readiness`, signed-out API denial,
    allowed/disallowed OAuth users, spoofed proxy headers, private DB transport,
    retention, deployed digests and logs. Platform TCP probes check only listener
    availability, not application/database readiness or authorization.
+   Confirm webhook deliveries are admitted, collector logs show discovery and
+   collection, and `/api/admin/collection/status` (admin users) reports progress rather than
+   dead-lettered work.
 
 One replica, non-HA PostgreSQL, seven-day database backups and 30-day log
 retention are development defaults, not production approval. Rehearse restore,
@@ -82,7 +95,7 @@ Managed HTTP ingress has a platform request timeout; verify revision-event
 stream reconnection through that boundary rather than claiming unlimited
 stream lifetime.
 
-Actions snapshots only: collector, private ingress, baseline ADX and OTLP
+Continuous native collection is the only hosted acquisition. Private ingress, baseline ADX and OTLP
 combinations fail closed. Session lake and gateway hosts are separately staged
 only when explicitly selected; see OPTIONAL-FEATURES.md when present.
 Optional MCP is documented in AGENT-MCP.md,

@@ -85,7 +85,7 @@ func TestWorkflowAddPublicationAndFirstRun(t *testing.T) {
 				}
 			}
 			prompt := &workflowAddPrompt{publish: tt.publish, run: tt.run, target: "org/target"}
-			root, stdout, _ := testCommand(t, gh, nil)
+			root, stdout, _ := testCommand(t, withMinimumRuntime(gh), nil)
 			root.SetContext(context.WithValue(cmd.Context(), nativeSetupPromptKey{}, nativeSetupPrompt(prompt)))
 			root.SetArgs([]string{"add", "daily-repo-status"})
 			if err := root.Execute(); err != nil {
@@ -127,7 +127,7 @@ func TestWorkflowAddPublicationAndFirstRun(t *testing.T) {
 					t.Fatal("published commit not on fixture remote")
 				}
 				prompt.questions = nil
-				root, _, _ = testCommand(t, gh, nil)
+				root, _, _ = testCommand(t, withMinimumRuntime(gh), nil)
 				root.SetContext(context.WithValue(cmd.Context(), nativeSetupPromptKey{}, nativeSetupPrompt(prompt)))
 				root.SetArgs([]string{"add", "daily-repo-status", "--force"})
 				if err := root.Execute(); err != nil {
@@ -175,7 +175,7 @@ func TestWorkflowAddCIDoesNotPromptOrPublish(t *testing.T) {
 	t.Setenv("CI", "true")
 	writeTestFile(t, policyPath, standalonePolicy)
 	prompt := &workflowAddPrompt{publish: true, run: true}
-	root, stdout, _ := testCommand(t, func(_ context.Context, args ...string) (string, string, error) {
+	root, stdout, _ := testCommand(t, withMinimumRuntime(func(_ context.Context, args ...string) (string, string, error) {
 		if args[0] == "aw" && args[1] == "parse" {
 			return runWorkflowParse(t, args)
 		}
@@ -184,7 +184,7 @@ func TestWorkflowAddCIDoesNotPromptOrPublish(t *testing.T) {
 		}
 		installWorkflowFixture(t, workflowDispatchFixture)
 		return "", "", nil
-	}, nil)
+	}), nil)
 	root.SetContext(context.WithValue(context.Background(), nativeSetupPromptKey{}, nativeSetupPrompt(prompt)))
 	root.SetArgs([]string{"add", "daily-repo-status"})
 	if err := root.Execute(); err != nil {
@@ -279,7 +279,7 @@ func TestWorkflowFirstRunFailsClosed(t *testing.T) {
 		{"outside scope", "other/target", "outside explicit CAO scope"},
 		{"disabled", "acme/target", "disabled"},
 		{"unavailable", "acme/target", "not available"},
-		{"parse unavailable", "acme/target", minimumGHAWParseVersion},
+		{"parse unavailable", "acme/target", minimumGHAWVersion},
 		{"parse missing import", "acme/target", "import not found"},
 		{"remote moved", "acme/target", "remote branch changed"},
 		{"moves after approval", "acme/target", "remote branch changed"},
@@ -362,7 +362,7 @@ func TestWorkflowFirstRunFailsClosed(t *testing.T) {
 				return "", "connection lost", errors.New("exit 1")
 			}
 			prompt := &workflowAddPrompt{run: true, target: tt.target}
-			_, err := offerWorkflowFirstRun(cmd, gh, prompt, "daily-repo-status", map[string]any{
+			_, err := offerWorkflowFirstRun(cmd, withMinimumRuntime(gh), prompt, "daily-repo-status", map[string]any{
 				"repository": "acme/control", "commit": testCampaignSHA, "branch": "main",
 			})
 			if err == nil || !strings.Contains(err.Error(), tt.want) {
@@ -418,7 +418,7 @@ func TestWorkflowFirstRunParsesPublishedContent(t *testing.T) {
 		parsed = true
 		return `{"on":{}}`, "", nil
 	}
-	result, err := offerWorkflowFirstRun(cmd, gh, &workflowAddPrompt{}, "daily-repo-status", map[string]any{
+	result, err := offerWorkflowFirstRun(cmd, withMinimumRuntime(gh), &workflowAddPrompt{}, "daily-repo-status", map[string]any{
 		"repository": "acme/control", "commit": testCampaignSHA, "branch": "main",
 	})
 	if err != nil || !parsed || result["status"] != "unavailable" {
@@ -467,7 +467,7 @@ func TestWorkflowFirstRunRejectsAmbiguousFrontmatter(t *testing.T) {
 				}
 				return `{"path":".github/workflows/daily-repo-status.lock.yml","state":"active"}`, "", nil
 			}
-			result, err := offerWorkflowFirstRun(cmd, gh, &workflowAddPrompt{run: true, target: "acme/target"}, "daily-repo-status", map[string]any{
+			result, err := offerWorkflowFirstRun(cmd, withMinimumRuntime(gh), &workflowAddPrompt{run: true, target: "acme/target"}, "daily-repo-status", map[string]any{
 				"repository": "acme/control", "commit": testCampaignSHA, "branch": "main",
 			})
 			if tt.unavailable {
@@ -517,7 +517,7 @@ func TestWorkflowAddFlagsApproveAndRunPublishedWorkflow(t *testing.T) {
 		}
 	}
 	execute := func(args ...string) (map[string]any, error) {
-		root, stdout, _ := testCommand(t, gh, nil)
+		root, stdout, _ := testCommand(t, withMinimumRuntime(gh), nil)
 		root.SetContext(cmd.Context())
 		root.SetArgs(args)
 		if err := root.Execute(); err != nil {

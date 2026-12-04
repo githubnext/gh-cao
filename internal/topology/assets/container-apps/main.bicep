@@ -9,8 +9,18 @@ param keyVaultName string
 @description('Reviewed dashboard-runtime image with container/PostgreSQL host policy, pinned by digest.')
 param dashboardImage string
 param provisioningImage string
-param ingestionImage string
-@description('Enable only after successful provisioning, explicit ingestion and independent runtime approval.')
+@description('Reviewed collector-runtime image pinned by digest.')
+param collectorImage string = ''
+@description('Collection GitHub App identifier whose installations define acquisition scope.')
+param githubAppId string = ''
+@description('Lowercase SHA-256 of reviewed native inventory bytes pinned in PostgreSQL before activation.')
+param nativeInventoryDigest string = ''
+@description('Control repository (owner/name) named by the reviewed native inventory.')
+param controlRepository string = ''
+@secure()
+@description('Collection GitHub App private key; delivered only to the private collector identity.')
+param collectorPrivateKey string = ''
+@description('Enable only after successful provisioning, native inventory pinning, and independent runtime approval.')
 param runtimeEnabled bool = false
 @description('Independently verified ingress peer CIDRs (private IPv4, loopback, or Azure Container Apps reserved ranges); not client CIDRs.')
 @minLength(1)
@@ -46,6 +56,9 @@ param postgresSkuTier string = 'Burstable'
 param postgresRunRetentionDays int
 
 var postgresUrlSecretName = 'cao-postgres-runtime-url'
+var databaseNamespace = 'azure-dashboard'
+var operationalNamespace = 'azure-dashboard-operational'
+var policyPath = '/app/.github/workflows/cao.json'
 var operationalCacheMaxBytes = 33554432
 var operationalCacheMaxValueBytes = 4194304
 var operationalCacheMaxEntries = 1024
@@ -122,7 +135,7 @@ resource vault 'Microsoft.KeyVault/vaults@2023-07-01' = {
   }
 }
 
-var secretNames = [
+var secretNames = concat([
   'github-oauth-client-secret'
   'cao-session-secret'
   'cao-github-webhook-secret'
@@ -130,8 +143,9 @@ var secretNames = [
   '${postgresUrlSecretName}-admin'
   '${postgresUrlSecretName}-owner-password'
   '${postgresUrlSecretName}-runtime-password'
-]
-var secretValues = [
+  'cao-collect-private-key'
+])
+var secretValues = concat([
   githubClientSecret
   sessionSecret
   githubWebhookSecret
@@ -139,7 +153,8 @@ var secretValues = [
   'postgresql://caoadmin:${uriComponent(postgresAdministratorPassword)}@${database.outputs.hostName}:5432/cao?sslmode=verify-full'
   postgresOwnerPassword
   postgresRuntimePassword
-]
+  collectorPrivateKey
+])
 resource secrets 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = [for (name, i) in secretNames: {
   parent: vault
   name: name
@@ -204,17 +219,35 @@ module provision 'provisioning.bicep' = {
   dependsOn: [secrets]
 }
 
-module ingestion 'ingestion.bicep' = {
-  name: 'container-apps-ingestion'
+// Continuous collection: a private, always-on worker holds the App key and
+// shares the PostgreSQL operational queue with the admission-only dashboard.
+// It starts with the web app, after provisioning and inventory pinning.
+module collection 'collector.bicep' = if (runtimeEnabled) {
+  name: 'container-apps-collector'
   params: {
     location: location
+    tags: {}
     namePrefix: deploymentName
+    collectorImage: collectorImage
     environmentName: environment.name
     containerRegistryName: registry.name
+    keyVaultUri: vault.properties.vaultUri
     keyVaultName: vault.name
-    ingestionImage: ingestionImage
     postgresUrlSecretName: postgresUrlSecretName
     postgresRunRetentionDays: postgresRunRetentionDays
+    collectionWindowDays: 7
+    operationalCacheMaxBytes: operationalCacheMaxBytes
+    operationalCacheMaxValueBytes: operationalCacheMaxValueBytes
+    operationalCacheMaxEntries: operationalCacheMaxEntries
+    operationalProtectedMaxBytes: operationalProtectedMaxBytes
+    operationalProtectedMaxEntries: operationalProtectedMaxEntries
+    operationalNamespace: operationalNamespace
+    databaseNamespace: databaseNamespace
+    policyPath: policyPath
+    workloadProfileName: 'Consumption'
+    controlRepository: controlRepository
+    nativeInventoryDigest: nativeInventoryDigest
+    githubAppId: githubAppId
   }
   dependsOn: [secrets]
 }
@@ -242,6 +275,7 @@ module roles 'worker-roles.bicep' = {
 }
 
 var dashboardHost = '${deploymentName}.${environment.properties.defaultDomain}'
+
 resource dashboard 'Microsoft.App/containerApps@2024-03-01' = if (runtimeEnabled) {
   name: deploymentName
   location: location
@@ -288,7 +322,7 @@ resource dashboard 'Microsoft.App/containerApps@2024-03-01' = if (runtimeEnabled
             '/app/queries/database.json'
           ]
           env: [
-            { name: 'CAO_POLICY_PATH', value: '/app/.github/workflows/cao.json' }
+            { name: 'CAO_POLICY_PATH', value: policyPath }
             { name: 'CAO_ALLOWED_HOSTS', value: dashboardHost }
             { name: 'CAO_TRUSTED_PROXY_CIDRS', value: join(trustedProxyCidrs, ',') }
             { name: 'CAO_GITHUB_REDIRECT_URL', value: 'https://${dashboardHost}/auth/callback' }
@@ -301,9 +335,8 @@ resource dashboard 'Microsoft.App/containerApps@2024-03-01' = if (runtimeEnabled
             { name: 'CAO_GITHUB_ALLOWED_TEAMS', value: join(githubAllowedTeams, ',') }
             { name: 'CAO_GITHUB_ALLOWED_USERS', value: join(githubAllowedUsers, ',') }
             { name: 'CAO_GITHUB_ADMIN_USERS', value: join(githubAdminUsers, ',') }
-            { name: 'CAO_EXTERNAL_INGESTION', value: 'true' }
-            { name: 'CAO_DATABASE_NAMESPACE', value: 'azure-dashboard' }
-            { name: 'CAO_OPERATIONAL_NAMESPACE', value: 'azure-dashboard-operational' }
+            { name: 'CAO_DATABASE_NAMESPACE', value: databaseNamespace }
+            { name: 'CAO_OPERATIONAL_NAMESPACE', value: operationalNamespace }
             { name: 'CAO_POSTGRES_RUN_RETENTION_DAYS', value: string(postgresRunRetentionDays) }
             { name: 'CAO_POSTGRES_LINKED_RETENTION_DAYS', value: string(postgresRunRetentionDays) }
             { name: 'CAO_OPERATIONAL_CACHE_MAX_BYTES', value: string(operationalCacheMaxBytes) }
@@ -311,6 +344,12 @@ resource dashboard 'Microsoft.App/containerApps@2024-03-01' = if (runtimeEnabled
             { name: 'CAO_OPERATIONAL_CACHE_MAX_ENTRIES', value: string(operationalCacheMaxEntries) }
             { name: 'CAO_OPERATIONAL_PROTECTED_MAX_BYTES', value: string(operationalProtectedMaxBytes) }
             { name: 'CAO_OPERATIONAL_PROTECTED_MAX_ENTRIES', value: string(operationalProtectedMaxEntries) }
+            // The public web process admits signed App webhooks only; it never
+            // holds the App key or runs workers.
+            { name: 'CAO_COLLECT_APP_ID', value: githubAppId }
+            { name: 'CAO_COLLECT_NATIVE', value: 'true' }
+            { name: 'CAO_COLLECT_ADMIT_ONLY', value: 'true' }
+            { name: 'CAO_COLLECT_NATIVE_INVENTORY_DIGEST', value: nativeInventoryDigest }
           ]
           resources: { cpu: json('1.0'), memory: '2Gi' }
           probes: [
@@ -330,4 +369,6 @@ output githubRedirectUri string = 'https://${dashboardHost}/auth/callback'
 output containerRegistryLoginServer string = registry.properties.loginServer
 output environmentName string = environment.name
 output provisioningJobName string = provision.outputs.jobName
-output ingestionJobName string = ingestion.outputs.jobName
+output collectorAppName string = runtimeEnabled ? collection!.outputs.collectorAppName : ''
+output backfillJobName string = runtimeEnabled ? collection!.outputs.backfillJobName : ''
+output githubAppWebhookUrl string = 'https://${dashboardHost}/api/github/webhook'

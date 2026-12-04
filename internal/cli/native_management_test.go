@@ -17,7 +17,7 @@ import (
 
 const nativeManagementPolicy = `{
   "version": 1,
-  "gh-aw-version": "v0.92.0",
+  "gh-aw-version": "v1.5.0",
   "control-plane": {
     "scope": {"allowed-owners": ["owner"], "allowed-repositories": ["owner/repo"]},
     "activity": {"repositories": ["owner/repo"]},
@@ -337,7 +337,7 @@ func TestNativeManagementPolicyValidation(t *testing.T) {
 		{"valid", nativeManagementPolicy, true},
 		{"removed dashboard deployment", strings.Replace(nativeManagementPolicy, `"campaigns": {`, `"campaigns": {"dashboard": {"deploy": false},`, 1), false},
 		{"removed campaign deployment", strings.Replace(nativeManagementPolicy, `"two": {`, `"two": {"deploy": true,`, 1), false},
-		{"expression", strings.Replace(nativeManagementPolicy, `"v0.92.0"`, `"${{ secrets.PIN }}"`, 1), false},
+		{"expression", strings.Replace(nativeManagementPolicy, `"v1.5.0"`, `"${{ secrets.PIN }}"`, 1), false},
 		{"outside campaign target", strings.Replace(nativeManagementPolicy, `"two": {`, `"two": {"targets":{"other/repo":{"mode":"review"}},`, 1), false},
 		{"case duplicate target", strings.Replace(nativeManagementPolicy, `"two": {`, `"two": {"targets":{"owner/repo":{"mode":"review"},"OWNER/REPO":{"mode":"live"}},`, 1), false},
 		{"activity outside scope", strings.Replace(nativeManagementPolicy, `"activity": {"repositories": ["owner/repo"]}`, `"activity": {"repositories": ["other/repo"]}`, 1), false},
@@ -367,16 +367,19 @@ func TestNativeManagementPolicyValidation(t *testing.T) {
 }
 
 func TestNativeManagementUpgradeOrderingAndFailure(t *testing.T) {
-	for _, failure := range []string{"", "downgrade", "wrong-installed", "upgrade"} {
+	for _, failure := range []string{"", "downgrade", "below-minimum", "wrong-installed", "upgrade"} {
 		t.Run(failure, func(t *testing.T) {
 			nativeManagementDirectory(t)
 			writeTestFile(t, policyPath, nativeManagementPolicy)
 			cmd, output := nativeManagementCommand()
-			requested := "v1.0.0"
+			requested := "v1.6.0"
 			if failure == "downgrade" {
-				requested = "v0.91.0"
+				requested = "v1.4.5"
 			}
-			calls, installed := [][]string{}, "v0.92.0"
+			if failure == "below-minimum" {
+				requested = "v1.4.3"
+			}
+			calls, installed := [][]string{}, "v1.5.0"
 			gh := func(_ context.Context, args ...string) (string, string, error) {
 				calls = append(calls, append([]string{}, args...))
 				switch strings.Join(args[:2], " ") {
@@ -407,15 +410,18 @@ func TestNativeManagementUpgradeOrderingAndFailure(t *testing.T) {
 					t.Fatal("failed upgrade updated pin")
 				}
 			} else {
-				if !strings.Contains(string(content), `"gh-aw-version": "v1.0.0"`) || !strings.Contains(output.String(), `"previous": "v0.92.0"`) {
+				if !strings.Contains(string(content), `"gh-aw-version": "v1.6.0"`) || !strings.Contains(output.String(), `"previous": "v1.5.0"`) {
 					t.Fatal("upgrade pin/result missing")
 				}
-				if !reflect.DeepEqual(calls[1], []string{"extension", "install", "github/gh-aw", "--pin", "v1.0.0", "--force"}) {
+				if !reflect.DeepEqual(calls[1], []string{"extension", "install", "github/gh-aw", "--pin", "v1.6.0", "--force"}) {
 					t.Fatalf("native installer = %q", calls[1])
 				}
 			}
-			if failure == "downgrade" && len(calls) != 0 {
+			if (failure == "downgrade" || failure == "below-minimum") && len(calls) != 0 {
 				t.Fatal("downgrade invoked installer")
+			}
+			if failure == "below-minimum" && !strings.Contains(err.Error(), "older than the minimum "+minimumGHAWVersion) {
+				t.Fatalf("below-minimum error = %v", err)
 			}
 		})
 	}
@@ -454,7 +460,7 @@ func TestNativeManagementExactUpdatePreservesAuthority(t *testing.T) {
 		calls = append(calls, append([]string{}, args...))
 		switch {
 		case reflect.DeepEqual(args, []string{"aw", "version"}):
-			return "v0.92.0", "", nil
+			return "v1.5.0", "", nil
 		case len(args) > 1 && args[0] == "api" && strings.Contains(strings.Join(args, " "), "/commits/"):
 			return revision, "", nil
 		case len(args) > 1 && args[0] == "aw" && args[1] == "add":
@@ -496,7 +502,7 @@ func TestNativeManagementUpdateRejectsWrongRecordedRevision(t *testing.T) {
 	gh := func(_ context.Context, args ...string) (string, string, error) {
 		if args[0] == "aw" {
 			if args[1] == "version" {
-				return "v0.92.0", "", nil
+				return "v1.5.0", "", nil
 			}
 			return "", "", nil
 		}

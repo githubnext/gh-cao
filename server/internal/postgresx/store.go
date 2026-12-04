@@ -114,6 +114,10 @@ func openConfig(ctx context.Context, config *pgx.ConnConfig, provision bool, nam
 	db.SetMaxOpenConns(4)
 	db.SetMaxIdleConns(2)
 	db.SetConnMaxLifetime(30 * time.Minute)
+	if err := postgresconn.CheckServerVersion(ctx, db); err != nil {
+		_ = db.Close()
+		return nil, err
+	}
 	check := checkProvisionedContract
 	if provision {
 		check = initialize

@@ -72,7 +72,7 @@ func testSetupTopology(t *testing.T, ctx context.Context, root, catalog, binary 
 							prompts := []string{}
 							if visibility != "public" {
 								steps = append(steps, [2]string{"Authentication (", "token"})
-								prompts = setupExistingPATs(f, targets)
+								prompts = setupExistingPATs(t, f, targets)
 							}
 							steps = append(steps, [2]string{"Apply this setup?", "y"})
 							for _, prompt := range prompts {
@@ -148,7 +148,8 @@ func setupSaveFixturePolicy(t *testing.T, f *setupFixture) {
 
 // setupExistingPATs stores existing PAT slot secrets, one slot per owner with
 // the control owner in slot 1, returning the keep prompts in setup order.
-func setupExistingPATs(f *setupFixture, targets []string) []string {
+func setupExistingPATs(t *testing.T, f *setupFixture, targets []string) []string {
+	t.Helper()
 	owners := []string{"platform"}
 	for _, target := range targets {
 		owner, _, _ := strings.Cut(target, "/")
@@ -157,6 +158,20 @@ func setupExistingPATs(f *setupFixture, targets []string) []string {
 		}
 	}
 	control := f.api.Repositories["platform/control"]
+	read := map[string]string{"platform/control": "1"}
+	for _, target := range targets {
+		owner, _, _ := strings.Cut(target, "/")
+		read[target] = strconv.Itoa(slices.Index(owners, owner) + 1)
+	}
+	for role, slots := range map[string]map[string]string{
+		"READ": read, "WRITE": {"platform/control": "1"},
+	} {
+		encoded, err := json.Marshal(slots)
+		if err != nil {
+			t.Fatal(err)
+		}
+		control.Variables["GH_AW_GITHUB_"+role+"_PAT_SLOTS"] = string(encoded)
+	}
 	prompts := []string{}
 	for slot := range owners {
 		secret := "CAO_READ_PAT_" + strconv.Itoa(slot+1)
@@ -322,7 +337,7 @@ func testSetupQuickstartPublication(t *testing.T, ctx context.Context, root, cat
 				f.api.Repositories["platform/alpha"].Private = true
 				f.api.Repositories["platform/zeta"].Private = true
 				f.api.Repositories["platform/zeta"].Internal = true
-				prompts = setupExistingPATs(f, []string{"platform/alpha", "platform/zeta"})
+				prompts = setupExistingPATs(t, f, []string{"platform/alpha", "platform/zeta"})
 			}
 			setupSaveFixturePolicy(t, f)
 			git, err := exec.LookPath("git")

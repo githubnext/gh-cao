@@ -13,6 +13,9 @@ azure:
     githubClientId: example-client-id
     githubAllowedOrganizations: [example-org]
     githubAdminUsers: [example-admin]
+    githubAppId: "123456"
+    nativeInventoryDigest: dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+    controlRepository: example-org/cao-control
     postgresRunRetentionDays: 45
   secretVaultId: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example-secrets/providers/Microsoft.KeyVault/vaults/example-secrets
   secrets:
@@ -22,6 +25,7 @@ azure:
     postgresAdministratorPassword: postgres-admin-password
     postgresOwnerPassword: postgres-owner-password
     postgresRuntimePassword: postgres-runtime-password
+    collectorPrivateKey: collector-private-key
     postgresRuntimeUrl: postgres-runtime-url
     tlsCertificate: hosted-tls-certificate
     tlsPrivateKey: hosted-tls-key

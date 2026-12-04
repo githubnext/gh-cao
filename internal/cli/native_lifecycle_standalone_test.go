@@ -33,7 +33,7 @@ func testNativeStandaloneLifecycle(t *testing.T, binary string) {
 	}
 	writeTestFile(t, filepath.Join(working, ".github", "aw", "packages", "demo.json"),
 		`{"package":"githubnext/gh-cao/demo","source":"githubnext/gh-cao/demo@v1.0.0","resolvedCommit":"`+testCampaignSHA+`"}`)
-	writeTestFile(t, filepath.Join(tools, "version"), "v0.92.4\n")
+	writeTestFile(t, filepath.Join(tools, "version"), minimumGHAWVersion+"\n")
 	writeTestFile(t, filepath.Join(tools, "archive"), campaignArchive(t, map[string]string{
 		"catalog/demo/cao.json": testCampaignDeclaration,
 	}))
@@ -41,6 +41,7 @@ func testNativeStandaloneLifecycle(t *testing.T, binary string) {
 set -eu
 printf '<%s>' "$@" >> "$CAO_TEST_TOOLS/calls"
 printf '\n' >> "$CAO_TEST_TOOLS/calls"
+if [ "$*" = "--version" ]; then printf '%s\n' 'gh version 2.68.0 (2025-03-06)'; exit 0; fi
 case "$1 $2" in
   "auth status") ;;
   "aw version") IFS= read -r version < "$CAO_TEST_TOOLS/version"; printf '%s\n' "$version" >&2 ;;
@@ -116,7 +117,7 @@ esac
 	if got := run("update", "--campaign", "demo", "--force"); got["command"] != "update" {
 		t.Fatalf("unexpected update result: %#v", got)
 	}
-	if got := run("upgrade-gh-aw", "v0.93.0"); got["command"] != "upgrade-gh-aw" {
+	if got := run("upgrade-gh-aw", "v1.5.0"); got["command"] != "upgrade-gh-aw" {
 		t.Fatalf("unexpected upgrade result: %#v", got)
 	}
 	content, err := os.ReadFile(filepath.Join(working, policyPath))
@@ -129,7 +130,7 @@ esac
 	}
 	control := policy["control-plane"].(map[string]any)
 	scope := control["scope"].(map[string]any)
-	if policy["gh-aw-version"] != "v0.93.0" || len(scope["allowed-repositories"].([]any)) != 1 ||
+	if policy["gh-aw-version"] != "v1.5.0" || len(scope["allowed-repositories"].([]any)) != 1 ||
 		scope["allowed-repositories"].([]any)[0] != "acme/control" ||
 		control["campaigns"].(map[string]any)["demo"].(map[string]any)["mode"] != "review" {
 		t.Fatalf("lifecycle changed authority or failed to persist policy: %s", content)
@@ -154,7 +155,7 @@ esac
 		"<workflow><enable><demo-first.lock.yml>",
 		"<workflow><disable><demo.lock.yml>",
 		"<aw><update><https://github.com/githubnext/gh-cao/demo><--force>",
-		"<extension><install><github/gh-aw><--pin><v0.93.0><--force>",
+		"<extension><install><github/gh-aw><--pin><v1.5.0><--force>",
 		"<aw><upgrade>",
 	} {
 		if !strings.Contains(string(calls), expected+"\n") {

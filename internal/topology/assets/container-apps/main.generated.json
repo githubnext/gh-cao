@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.49.2.45890",
-      "templateHash": "4438590814747222826"
+      "templateHash": "2768912297344030756"
     }
   },
   "parameters": {
@@ -32,14 +32,46 @@
     "provisioningImage": {
       "type": "string"
     },
-    "ingestionImage": {
-      "type": "string"
+    "collectorImage": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Reviewed collector-runtime image pinned by digest."
+      }
+    },
+    "githubAppId": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Collection GitHub App identifier whose installations define acquisition scope."
+      }
+    },
+    "nativeInventoryDigest": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Lowercase SHA-256 of reviewed native inventory bytes pinned in PostgreSQL before activation."
+      }
+    },
+    "controlRepository": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Control repository (owner/name) named by the reviewed native inventory."
+      }
+    },
+    "collectorPrivateKey": {
+      "type": "securestring",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Collection GitHub App private key; delivered only to the private collector identity."
+      }
     },
     "runtimeEnabled": {
       "type": "bool",
       "defaultValue": false,
       "metadata": {
-        "description": "Enable only after successful provisioning, explicit ingestion and independent runtime approval."
+        "description": "Enable only after successful provisioning, native inventory pinning, and independent runtime approval."
       }
     },
     "trustedProxyCidrs": {
@@ -112,21 +144,16 @@
   },
   "variables": {
     "postgresUrlSecretName": "cao-postgres-runtime-url",
+    "databaseNamespace": "azure-dashboard",
+    "operationalNamespace": "azure-dashboard-operational",
+    "policyPath": "/app/.github/workflows/cao.json",
     "operationalCacheMaxBytes": 33554432,
     "operationalCacheMaxValueBytes": 4194304,
     "operationalCacheMaxEntries": 1024,
     "operationalProtectedMaxBytes": 134217728,
     "operationalProtectedMaxEntries": 200000,
     "containerSubnet": "10.45.0.0/23",
-    "secretNames": [
-      "github-oauth-client-secret",
-      "cao-session-secret",
-      "cao-github-webhook-secret",
-      "[variables('postgresUrlSecretName')]",
-      "[format('{0}-admin', variables('postgresUrlSecretName'))]",
-      "[format('{0}-owner-password', variables('postgresUrlSecretName'))]",
-      "[format('{0}-runtime-password', variables('postgresUrlSecretName'))]"
-    ],
+    "secretNames": "[concat(createArray('github-oauth-client-secret', 'cao-session-secret', 'cao-github-webhook-secret', variables('postgresUrlSecretName'), format('{0}-admin', variables('postgresUrlSecretName')), format('{0}-owner-password', variables('postgresUrlSecretName')), format('{0}-runtime-password', variables('postgresUrlSecretName')), 'cao-collect-private-key'))]",
     "webSecretNames": [
       "github-oauth-client-secret",
       "cao-session-secret",
@@ -219,7 +246,7 @@
       "apiVersion": "2023-07-01",
       "name": "[format('{0}/{1}', parameters('keyVaultName'), variables('secretNames')[copyIndex()])]",
       "properties": {
-        "value": "[createArray(parameters('githubClientSecret'), parameters('sessionSecret'), parameters('githubWebhookSecret'), format('postgresql://cao_runtime_login:{0}@{1}:5432/cao?sslmode=verify-full&options=-csearch_path%3Dcao', uriComponent(parameters('postgresRuntimePassword')), reference(resourceId('Microsoft.Resources/deployments', 'container-apps-postgres'), '2025-04-01').outputs.hostName.value), format('postgresql://caoadmin:{0}@{1}:5432/cao?sslmode=verify-full', uriComponent(parameters('postgresAdministratorPassword')), reference(resourceId('Microsoft.Resources/deployments', 'container-apps-postgres'), '2025-04-01').outputs.hostName.value), parameters('postgresOwnerPassword'), parameters('postgresRuntimePassword'))[copyIndex()]]"
+        "value": "[concat(createArray(parameters('githubClientSecret'), parameters('sessionSecret'), parameters('githubWebhookSecret'), format('postgresql://cao_runtime_login:{0}@{1}:5432/cao?sslmode=verify-full&options=-csearch_path%3Dcao', uriComponent(parameters('postgresRuntimePassword')), reference(resourceId('Microsoft.Resources/deployments', 'container-apps-postgres'), '2025-04-01').outputs.hostName.value), format('postgresql://caoadmin:{0}@{1}:5432/cao?sslmode=verify-full', uriComponent(parameters('postgresAdministratorPassword')), reference(resourceId('Microsoft.Resources/deployments', 'container-apps-postgres'), '2025-04-01').outputs.hostName.value), parameters('postgresOwnerPassword'), parameters('postgresRuntimePassword'), parameters('collectorPrivateKey')))[copyIndex()]]"
       },
       "dependsOn": [
         "[resourceId('Microsoft.Resources/deployments', 'container-apps-postgres')]",
@@ -355,7 +382,7 @@
               "env": [
                 {
                   "name": "CAO_POLICY_PATH",
-                  "value": "/app/.github/workflows/cao.json"
+                  "value": "[variables('policyPath')]"
                 },
                 {
                   "name": "CAO_ALLOWED_HOSTS",
@@ -406,16 +433,12 @@
                   "value": "[join(parameters('githubAdminUsers'), ',')]"
                 },
                 {
-                  "name": "CAO_EXTERNAL_INGESTION",
-                  "value": "true"
-                },
-                {
                   "name": "CAO_DATABASE_NAMESPACE",
-                  "value": "azure-dashboard"
+                  "value": "[variables('databaseNamespace')]"
                 },
                 {
                   "name": "CAO_OPERATIONAL_NAMESPACE",
-                  "value": "azure-dashboard-operational"
+                  "value": "[variables('operationalNamespace')]"
                 },
                 {
                   "name": "CAO_POSTGRES_RUN_RETENTION_DAYS",
@@ -444,6 +467,22 @@
                 {
                   "name": "CAO_OPERATIONAL_PROTECTED_MAX_ENTRIES",
                   "value": "[string(variables('operationalProtectedMaxEntries'))]"
+                },
+                {
+                  "name": "CAO_COLLECT_APP_ID",
+                  "value": "[parameters('githubAppId')]"
+                },
+                {
+                  "name": "CAO_COLLECT_NATIVE",
+                  "value": "true"
+                },
+                {
+                  "name": "CAO_COLLECT_ADMIT_ONLY",
+                  "value": "true"
+                },
+                {
+                  "name": "CAO_COLLECT_NATIVE_INVENTORY_DIGEST",
+                  "value": "[parameters('nativeInventoryDigest')]"
                 }
               ],
               "resources": {
@@ -978,9 +1017,10 @@
       ]
     },
     {
+      "condition": "[parameters('runtimeEnabled')]",
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2025-04-01",
-      "name": "container-apps-ingestion",
+      "name": "container-apps-collector",
       "properties": {
         "expressionEvaluationOptions": {
           "scope": "inner"
@@ -990,8 +1030,14 @@
           "location": {
             "value": "[parameters('location')]"
           },
+          "tags": {
+            "value": {}
+          },
           "namePrefix": {
             "value": "[parameters('deploymentName')]"
+          },
+          "collectorImage": {
+            "value": "[parameters('collectorImage')]"
           },
           "environmentName": {
             "value": "[format('{0}-apps', parameters('deploymentName'))]"
@@ -999,17 +1045,56 @@
           "containerRegistryName": {
             "value": "[parameters('containerRegistryName')]"
           },
+          "keyVaultUri": {
+            "value": "[reference(resourceId('Microsoft.KeyVault/vaults', parameters('keyVaultName')), '2023-07-01').vaultUri]"
+          },
           "keyVaultName": {
             "value": "[parameters('keyVaultName')]"
-          },
-          "ingestionImage": {
-            "value": "[parameters('ingestionImage')]"
           },
           "postgresUrlSecretName": {
             "value": "[variables('postgresUrlSecretName')]"
           },
           "postgresRunRetentionDays": {
             "value": "[parameters('postgresRunRetentionDays')]"
+          },
+          "collectionWindowDays": {
+            "value": 7
+          },
+          "operationalCacheMaxBytes": {
+            "value": "[variables('operationalCacheMaxBytes')]"
+          },
+          "operationalCacheMaxValueBytes": {
+            "value": "[variables('operationalCacheMaxValueBytes')]"
+          },
+          "operationalCacheMaxEntries": {
+            "value": "[variables('operationalCacheMaxEntries')]"
+          },
+          "operationalProtectedMaxBytes": {
+            "value": "[variables('operationalProtectedMaxBytes')]"
+          },
+          "operationalProtectedMaxEntries": {
+            "value": "[variables('operationalProtectedMaxEntries')]"
+          },
+          "operationalNamespace": {
+            "value": "[variables('operationalNamespace')]"
+          },
+          "databaseNamespace": {
+            "value": "[variables('databaseNamespace')]"
+          },
+          "policyPath": {
+            "value": "[variables('policyPath')]"
+          },
+          "workloadProfileName": {
+            "value": "Consumption"
+          },
+          "controlRepository": {
+            "value": "[parameters('controlRepository')]"
+          },
+          "nativeInventoryDigest": {
+            "value": "[parameters('nativeInventoryDigest')]"
+          },
+          "githubAppId": {
+            "value": "[parameters('githubAppId')]"
           }
         },
         "template": {
@@ -1019,34 +1104,62 @@
             "_generator": {
               "name": "bicep",
               "version": "0.49.2.45890",
-              "templateHash": "10087756060864633620"
+              "templateHash": "8205223987083217723"
             }
           },
           "parameters": {
             "location": {
-              "type": "string"
+              "type": "string",
+              "metadata": {
+                "description": "Location for the collection workers."
+              }
+            },
+            "tags": {
+              "type": "object",
+              "metadata": {
+                "description": "Resource tags."
+              }
             },
             "namePrefix": {
               "type": "string",
               "minLength": 2,
-              "maxLength": 19
+              "maxLength": 22,
+              "metadata": {
+                "description": "Name prefix for the collection resources."
+              }
+            },
+            "collectorImage": {
+              "type": "string",
+              "metadata": {
+                "description": "Container image running the collection role."
+              }
             },
             "environmentName": {
               "type": "string"
             },
             "containerRegistryName": {
-              "type": "string"
-            },
-            "keyVaultName": {
-              "type": "string"
-            },
-            "ingestionImage": {
-              "type": "string"
+              "type": "string",
+              "metadata": {
+                "description": "Deployment registry containing the private collector image."
+              }
             },
             "postgresRunRetentionDays": {
               "type": "int",
               "defaultValue": 45,
-              "minValue": 7
+              "minValue": 7,
+              "maxValue": 3650
+            },
+            "keyVaultUri": {
+              "type": "string",
+              "metadata": {
+                "description": "Key Vault URI holding the collection secrets."
+              }
+            },
+            "keyVaultName": {
+              "type": "string",
+              "metadata": {
+                "description": "Key Vault resource name, used to grant the workers secret access."
+              }
             },
             "postgresUrlSecretName": {
               "type": "string",
@@ -1055,84 +1168,336 @@
                 "description": "Key Vault secret that stores the PostgreSQL URL."
               }
             },
-            "canonicalNamespace": {
+            "operationalCacheMaxBytes": {
+              "type": "int",
+              "defaultValue": 33554432,
+              "minValue": 1,
+              "metadata": {
+                "description": "Maximum bytes retained in the disposable operational cache."
+              }
+            },
+            "operationalCacheMaxValueBytes": {
+              "type": "int",
+              "defaultValue": 4194304,
+              "minValue": 1,
+              "metadata": {
+                "description": "Maximum size of one disposable operational cache value."
+              }
+            },
+            "operationalCacheMaxEntries": {
+              "type": "int",
+              "defaultValue": 1024,
+              "minValue": 1,
+              "metadata": {
+                "description": "Maximum number of disposable operational cache entries."
+              }
+            },
+            "operationalProtectedMaxBytes": {
+              "type": "int",
+              "defaultValue": 134217728,
+              "minValue": 1,
+              "metadata": {
+                "description": "Maximum bytes retained in protected operational records."
+              }
+            },
+            "operationalProtectedMaxEntries": {
+              "type": "int",
+              "defaultValue": 200000,
+              "minValue": 1,
+              "metadata": {
+                "description": "Maximum number of protected operational records."
+              }
+            },
+            "operationalNamespace": {
               "type": "string",
-              "defaultValue": "azure-dashboard"
+              "metadata": {
+                "description": "Operational PostgreSQL namespace shared with the hosted server."
+              }
+            },
+            "controlRepository": {
+              "type": "string",
+              "metadata": {
+                "description": "Control repository named by the reviewed inventory."
+              }
+            },
+            "nativeInventoryDigest": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "metadata": {
+                "description": "Exact provisioned lowercase SHA-256 digest of immutable reviewed inventory bytes. The workers fail startup if this digest is not in their shared PostgreSQL namespace."
+              }
+            },
+            "githubAppId": {
+              "type": "string",
+              "metadata": {
+                "description": "GitHub App identifier whose installations define ingestion scope."
+              }
+            },
+            "workerReplicas": {
+              "type": "int",
+              "defaultValue": 1,
+              "minValue": 1,
+              "metadata": {
+                "description": "Fixed number of PostgreSQL-backed collection workers."
+              }
+            },
+            "applicationInsightsConnectionString": {
+              "type": "securestring",
+              "defaultValue": "",
+              "metadata": {
+                "description": "Optional platform Application Insights setting; does not activate Go OTLP exporters."
+              }
+            },
+            "policyPath": {
+              "type": "string",
+              "defaultValue": "/app/.github/workflows/cao.azure.json",
+              "metadata": {
+                "description": "Reviewed host policy path inside the collector image."
+              }
+            },
+            "databaseNamespace": {
+              "type": "string",
+              "defaultValue": "azure-dashboard",
+              "metadata": {
+                "description": "Canonical PostgreSQL namespace shared with the hosted dashboard."
+              }
+            },
+            "collectionWindowDays": {
+              "type": "int",
+              "defaultValue": 0,
+              "minValue": 0,
+              "maxValue": 365,
+              "metadata": {
+                "description": "Historical run window in days; 0 leaves the collector default (unbounded). Hosted baselines pass 7."
+              }
+            },
+            "workloadProfileName": {
+              "type": "string",
+              "defaultValue": "",
+              "metadata": {
+                "description": "Workload profile for workload-profile environments; empty for legacy environments."
+              }
+            },
+            "otlpEnvironment": {
+              "type": "array",
+              "defaultValue": [],
+              "metadata": {
+                "description": "Shared Go OTLP/HTTP endpoint, protocol and explicit log opt-in from the parent deployment."
+              }
+            },
+            "otlpLogsEnabled": {
+              "type": "bool",
+              "defaultValue": false
+            },
+            "otlpHeadersEnabled": {
+              "type": "bool",
+              "defaultValue": false,
+              "metadata": {
+                "description": "Whether the parent provisioned the cao-otel-headers Key Vault secret."
+              }
+            },
+            "queueMaxLength": {
+              "type": "int",
+              "defaultValue": 200000,
+              "minValue": 1000,
+              "metadata": {
+                "description": "Bound on the collection task and dead-letter streams."
+              }
             }
+          },
+          "variables": {
+            "collectionBaseEnvironment": [
+              {
+                "name": "CAO_POSTGRES_URL",
+                "secretRef": "cao-postgres-url"
+              },
+              {
+                "name": "CAO_POSTGRES_RUN_RETENTION_DAYS",
+                "value": "[string(parameters('postgresRunRetentionDays'))]"
+              },
+              {
+                "name": "CAO_POSTGRES_LINKED_RETENTION_DAYS",
+                "value": "[string(parameters('postgresRunRetentionDays'))]"
+              },
+              {
+                "name": "CAO_POLICY_PATH",
+                "value": "[parameters('policyPath')]"
+              },
+              {
+                "name": "CAO_DATABASE_NAMESPACE",
+                "value": "[parameters('databaseNamespace')]"
+              },
+              {
+                "name": "CAO_OPERATIONAL_NAMESPACE",
+                "value": "[parameters('operationalNamespace')]"
+              },
+              {
+                "name": "CAO_OPERATIONAL_CACHE_MAX_BYTES",
+                "value": "[string(parameters('operationalCacheMaxBytes'))]"
+              },
+              {
+                "name": "CAO_OPERATIONAL_CACHE_MAX_VALUE_BYTES",
+                "value": "[string(parameters('operationalCacheMaxValueBytes'))]"
+              },
+              {
+                "name": "CAO_OPERATIONAL_CACHE_MAX_ENTRIES",
+                "value": "[string(parameters('operationalCacheMaxEntries'))]"
+              },
+              {
+                "name": "CAO_OPERATIONAL_PROTECTED_MAX_BYTES",
+                "value": "[string(parameters('operationalProtectedMaxBytes'))]"
+              },
+              {
+                "name": "CAO_OPERATIONAL_PROTECTED_MAX_ENTRIES",
+                "value": "[string(parameters('operationalProtectedMaxEntries'))]"
+              },
+              {
+                "name": "CAO_COLLECT_APP_ID",
+                "value": "[parameters('githubAppId')]"
+              },
+              {
+                "name": "CAO_COLLECT_NATIVE",
+                "value": "true"
+              },
+              {
+                "name": "CAO_COLLECT_NATIVE_INVENTORY_DIGEST",
+                "value": "[parameters('nativeInventoryDigest')]"
+              },
+              {
+                "name": "CAO_COLLECT_PRIVATE_KEY",
+                "secretRef": "cao-collect-private-key"
+              },
+              {
+                "name": "CAO_COLLECT_CONTROL_REPOSITORY",
+                "value": "[parameters('controlRepository')]"
+              },
+              {
+                "name": "CAO_COLLECT_QUEUE_MAX_LENGTH",
+                "value": "[string(parameters('queueMaxLength'))]"
+              },
+              {
+                "name": "OTEL_SERVICE_NAME",
+                "value": "[format('{0}-collector', parameters('namePrefix'))]"
+              },
+              {
+                "name": "DEBUG",
+                "value": "[if(parameters('otlpLogsEnabled'), 'cao:telemetry,cao:collect:recovery', 'cao:collect:*')]"
+              }
+            ],
+            "applicationInsightsEnabled": "[not(empty(parameters('applicationInsightsConnectionString')))]",
+            "collectionEnvironment": "[concat(variables('collectionBaseEnvironment'), parameters('otlpEnvironment'), if(equals(parameters('collectionWindowDays'), 0), createArray(), createArray(createObject('name', 'CAO_COLLECT_WINDOW_DAYS', 'value', string(parameters('collectionWindowDays'))))), if(not(variables('applicationInsightsEnabled')), createArray(), createArray(createObject('name', 'APPLICATIONINSIGHTS_CONNECTION_STRING', 'secretRef', 'application-insights-connection-string'))), if(not(parameters('otlpHeadersEnabled')), createArray(), createArray(createObject('name', 'OTEL_EXPORTER_OTLP_HEADERS', 'secretRef', 'cao-otel-headers'))))]",
+            "collectionSecrets": "[concat(createArray(createObject('name', 'cao-postgres-url', 'keyVaultUrl', format('{0}secrets/{1}', parameters('keyVaultUri'), parameters('postgresUrlSecretName')), 'identity', resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}-collector-identity', parameters('namePrefix')))), createObject('name', 'cao-collect-private-key', 'keyVaultUrl', format('{0}secrets/cao-collect-private-key', parameters('keyVaultUri')), 'identity', resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}-collector-identity', parameters('namePrefix'))))), if(not(variables('applicationInsightsEnabled')), createArray(), createArray(createObject('name', 'application-insights-connection-string', 'value', parameters('applicationInsightsConnectionString')))), if(not(parameters('otlpHeadersEnabled')), createArray(), createArray(createObject('name', 'cao-otel-headers', 'keyVaultUrl', format('{0}secrets/cao-otel-headers', parameters('keyVaultUri')), 'identity', resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}-collector-identity', parameters('namePrefix')))))))]"
           },
           "resources": [
             {
               "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
               "apiVersion": "2023-01-31",
-              "name": "[format('{0}-ingest-identity', parameters('namePrefix'))]",
-              "location": "[parameters('location')]"
+              "name": "[format('{0}-collector-identity', parameters('namePrefix'))]",
+              "location": "[parameters('location')]",
+              "tags": "[parameters('tags')]"
             },
             {
-              "type": "Microsoft.App/jobs",
+              "type": "Microsoft.App/containerApps",
               "apiVersion": "2024-03-01",
-              "name": "[format('{0}-ingest', parameters('namePrefix'))]",
+              "name": "[format('{0}-collector', parameters('namePrefix'))]",
               "location": "[parameters('location')]",
+              "tags": "[parameters('tags')]",
               "identity": {
                 "type": "UserAssigned",
                 "userAssignedIdentities": {
-                  "[format('{0}', resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}-ingest-identity', parameters('namePrefix'))))]": {}
+                  "[format('{0}', resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}-collector-identity', parameters('namePrefix'))))]": {}
                 }
               },
               "properties": {
                 "environmentId": "[resourceId('Microsoft.App/managedEnvironments', parameters('environmentName'))]",
+                "workloadProfileName": "[if(empty(parameters('workloadProfileName')), null(), parameters('workloadProfileName'))]",
                 "configuration": {
-                  "triggerType": "Manual",
-                  "replicaTimeout": 7200,
-                  "replicaRetryLimit": 0,
-                  "manualTriggerConfig": {
-                    "parallelism": 1,
-                    "replicaCompletionCount": 1
-                  },
+                  "activeRevisionsMode": "Single",
                   "registries": [
                     {
                       "server": "[reference(resourceId('Microsoft.ContainerRegistry/registries', parameters('containerRegistryName')), '2023-07-01').loginServer]",
-                      "identity": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}-ingest-identity', parameters('namePrefix')))]"
+                      "identity": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}-collector-identity', parameters('namePrefix')))]"
                     }
                   ],
-                  "secrets": [
-                    {
-                      "name": "cao-postgres-url",
-                      "keyVaultUrl": "[format('{0}secrets/{1}', reference(resourceId('Microsoft.KeyVault/vaults', parameters('keyVaultName')), '2023-07-01').vaultUri, parameters('postgresUrlSecretName'))]",
-                      "identity": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}-ingest-identity', parameters('namePrefix')))]"
-                    }
-                  ]
+                  "secrets": "[variables('collectionSecrets')]"
                 },
                 "template": {
                   "containers": [
                     {
-                      "name": "ingest",
-                      "image": "[parameters('ingestionImage')]",
+                      "name": "collector",
+                      "image": "[parameters('collectorImage')]",
                       "command": [
                         "/app/cao-dashboard"
                       ],
                       "args": [
-                        "ingest",
-                        "--source",
-                        "/data",
+                        "collect",
                         "--database-queries",
-                        "/app/queries/database.json",
-                        "--namespace",
-                        "[parameters('canonicalNamespace')]"
+                        "/app/queries/database.json"
                       ],
-                      "env": [
-                        {
-                          "name": "CAO_POSTGRES_URL",
-                          "secretRef": "cao-postgres-url"
-                        },
-                        {
-                          "name": "CAO_POSTGRES_RUN_RETENTION_DAYS",
-                          "value": "[string(parameters('postgresRunRetentionDays'))]"
-                        },
-                        {
-                          "name": "CAO_POSTGRES_LINKED_RETENTION_DAYS",
-                          "value": "[string(parameters('postgresRunRetentionDays'))]"
-                        }
+                      "env": "[variables('collectionEnvironment')]",
+                      "resources": {
+                        "cpu": "[json('1.0')]",
+                        "memory": "2Gi"
+                      }
+                    }
+                  ],
+                  "scale": {
+                    "minReplicas": "[parameters('workerReplicas')]",
+                    "maxReplicas": "[parameters('workerReplicas')]"
+                  }
+                }
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}-collector-identity', parameters('namePrefix')))]",
+                "[resourceId('Microsoft.Resources/deployments', 'collector-roles')]"
+              ]
+            },
+            {
+              "type": "Microsoft.App/jobs",
+              "apiVersion": "2024-03-01",
+              "name": "[format('{0}-backfill', parameters('namePrefix'))]",
+              "location": "[parameters('location')]",
+              "tags": "[parameters('tags')]",
+              "identity": {
+                "type": "UserAssigned",
+                "userAssignedIdentities": {
+                  "[format('{0}', resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}-collector-identity', parameters('namePrefix'))))]": {}
+                }
+              },
+              "properties": {
+                "environmentId": "[resourceId('Microsoft.App/managedEnvironments', parameters('environmentName'))]",
+                "workloadProfileName": "[if(empty(parameters('workloadProfileName')), null(), parameters('workloadProfileName'))]",
+                "configuration": {
+                  "triggerType": "Manual",
+                  "registries": [
+                    {
+                      "server": "[reference(resourceId('Microsoft.ContainerRegistry/registries', parameters('containerRegistryName')), '2023-07-01').loginServer]",
+                      "identity": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}-collector-identity', parameters('namePrefix')))]"
+                    }
+                  ],
+                  "replicaTimeout": 7200,
+                  "replicaRetryLimit": 1,
+                  "manualTriggerConfig": {
+                    "parallelism": 1,
+                    "replicaCompletionCount": 1
+                  },
+                  "secrets": "[variables('collectionSecrets')]"
+                },
+                "template": {
+                  "containers": [
+                    {
+                      "name": "backfill",
+                      "image": "[parameters('collectorImage')]",
+                      "command": [
+                        "/app/cao-dashboard"
                       ],
+                      "args": [
+                        "backfill",
+                        "--database-queries",
+                        "/app/queries/database.json"
+                      ],
+                      "env": "[variables('collectionEnvironment')]",
                       "resources": {
                         "cpu": "[json('1.0')]",
                         "memory": "2Gi"
@@ -1142,14 +1507,14 @@
                 }
               },
               "dependsOn": [
-                "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}-ingest-identity', parameters('namePrefix')))]",
-                "[resourceId('Microsoft.Resources/deployments', 'ingestion-roles')]"
+                "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}-collector-identity', parameters('namePrefix')))]",
+                "[resourceId('Microsoft.Resources/deployments', 'collector-roles')]"
               ]
             },
             {
               "type": "Microsoft.Resources/deployments",
               "apiVersion": "2025-04-01",
-              "name": "ingestion-roles",
+              "name": "collector-roles",
               "properties": {
                 "expressionEvaluationOptions": {
                   "scope": "inner"
@@ -1163,12 +1528,10 @@
                     "value": "[parameters('containerRegistryName')]"
                   },
                   "principalId": {
-                    "value": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}-ingest-identity', parameters('namePrefix'))), '2023-01-31').principalId]"
+                    "value": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}-collector-identity', parameters('namePrefix'))), '2023-01-31').principalId]"
                   },
                   "secretNames": {
-                    "value": [
-                      "[parameters('postgresUrlSecretName')]"
-                    ]
+                    "value": "[concat(createArray(parameters('postgresUrlSecretName'), 'cao-collect-private-key'), if(not(parameters('otlpHeadersEnabled')), createArray(), createArray('cao-otel-headers')))]"
                   }
                 },
                 "template": {
@@ -1226,14 +1589,22 @@
                 }
               },
               "dependsOn": [
-                "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}-ingest-identity', parameters('namePrefix')))]"
+                "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}-collector-identity', parameters('namePrefix')))]"
               ]
             }
           ],
           "outputs": {
-            "jobName": {
+            "collectorIdentityPrincipalId": {
               "type": "string",
-              "value": "[format('{0}-ingest', parameters('namePrefix'))]"
+              "value": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}-collector-identity', parameters('namePrefix'))), '2023-01-31').principalId]"
+            },
+            "collectorAppName": {
+              "type": "string",
+              "value": "[format('{0}-collector', parameters('namePrefix'))]"
+            },
+            "backfillJobName": {
+              "type": "string",
+              "value": "[format('{0}-backfill', parameters('namePrefix'))]"
             }
           }
         }
@@ -1351,9 +1722,17 @@
       "type": "string",
       "value": "[reference(resourceId('Microsoft.Resources/deployments', 'container-apps-provisioning'), '2025-04-01').outputs.jobName.value]"
     },
-    "ingestionJobName": {
+    "collectorAppName": {
       "type": "string",
-      "value": "[reference(resourceId('Microsoft.Resources/deployments', 'container-apps-ingestion'), '2025-04-01').outputs.jobName.value]"
+      "value": "[if(parameters('runtimeEnabled'), reference(resourceId('Microsoft.Resources/deployments', 'container-apps-collector'), '2025-04-01').outputs.collectorAppName.value, '')]"
+    },
+    "backfillJobName": {
+      "type": "string",
+      "value": "[if(parameters('runtimeEnabled'), reference(resourceId('Microsoft.Resources/deployments', 'container-apps-collector'), '2025-04-01').outputs.backfillJobName.value, '')]"
+    },
+    "githubAppWebhookUrl": {
+      "type": "string",
+      "value": "[format('https://{0}/api/github/webhook', format('{0}.{1}', parameters('deploymentName'), reference(resourceId('Microsoft.App/managedEnvironments', format('{0}-apps', parameters('deploymentName'))), '2024-03-01').defaultDomain))]"
     }
   }
 }

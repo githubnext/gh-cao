@@ -426,13 +426,22 @@ func (g *dashboardColdStartGitHub) get(ctx context.Context, path string) ([]byte
 
 func (g *dashboardColdStartGitHub) execute(ctx context.Context, args ...string) (string, string, error) {
 	var path string
+	if reflect.DeepEqual(args, []string{"--version"}) {
+		return "gh version " + minimumGitHubCLIVersion[1:] + " (2025-03-06)\n", "", nil
+	}
+	if reflect.DeepEqual(args, []string{"aw", "version"}) {
+		if !g.ghAWInstalled {
+			return "", "unknown command \"aw\"", fmt.Errorf("gh-aw is not installed")
+		}
+		return "gh aw version " + minimumGHAWVersion + "\n", "", nil
+	}
 	if reflect.DeepEqual(args, []string{"aw", "logs", "--help"}) {
 		if !g.ghAWInstalled {
 			return "", "", fmt.Errorf("gh-aw is not installed")
 		}
 		return "", "--format jsonl", nil
 	}
-	if reflect.DeepEqual(args, []string{"extension", "install", "github/gh-aw", "--pin", dashboardLogsVersion, "--force"}) {
+	if reflect.DeepEqual(args, []string{"extension", "install", "github/gh-aw", "--pin", minimumGHAWVersion, "--force"}) {
 		if g.ghAWInstalled {
 			return "", "", fmt.Errorf("unexpected reinstall of compatible gh-aw")
 		}

@@ -45,6 +45,11 @@ secret names:
 Resolvers read those named secrets only in the trusted Activity or hosted
 backend. Secret values and access tokens are never serialized.
 
+The resolver MUST reject a CAO policy document larger than 4 MiB. When it reads
+a policy file, it MUST read at most one byte beyond that limit, so an oversized
+file is rejected without being loaded in full. A document of exactly 4 MiB is
+accepted for parsing. A rejected policy is an unavailable policy.
+
 Removing a registry changes only discovery and display, never execution
 permissions.
 

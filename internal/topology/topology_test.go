@@ -66,7 +66,7 @@ func TestTopologyResolvedFromTOSCARequirements(t *testing.T) {
 	if err := CheckTopology(topology); err != nil {
 		t.Fatal(err)
 	}
-	if !slices.Equal(topology.Order, []string{"monitoring", "network", "job-environment", "postgres", "registry", "runtime-activation", "sign-in-app", "secrets", "database-provisioning", "snapshot-ingestion", "dashboard"}) {
+	if !slices.Equal(topology.Order, []string{"collector-app", "collector-inventory", "monitoring", "network", "job-environment", "postgres", "registry", "runtime-activation", "sign-in-app", "secrets", "database-provisioning", "collection", "dashboard"}) {
 		t.Fatalf("unexpected topology order: %v", topology.Order)
 	}
 	var document map[string]any
@@ -231,7 +231,7 @@ func TestRequirementsFailClosed(t *testing.T) {
 		{"retired-deployment", func(r *Requirements) { r.Features.Deployment = "azure-functions" }},
 		{"missing-allowlist", func(r *Requirements) { r.Azure.Parameters["githubAllowedOrganizations"] = []string{} }},
 		{"feature-conflict", func(r *Requirements) { r.Azure.Parameters["adxEnabled"] = true }},
-		{"missing-collector", func(r *Requirements) { r.Features.Acquisition = "collector" }},
+		{"missing-collector-app", func(r *Requirements) { delete(r.Azure.Parameters, "githubAppId") }},
 		{"missing-otlp", func(r *Requirements) { r.Features.Telemetry = "otlp" }},
 		{"invalid-otlp", func(r *Requirements) {
 			r.Features.Telemetry = "otlp"
@@ -248,6 +248,11 @@ func TestRequirementsFailClosed(t *testing.T) {
 			}
 		})
 	}
+	for _, value := range []string{"actions", "collector"} {
+		if _, err := Parse([]byte("features:\n  acquisition: " + value)); err == nil || !strings.Contains(err.Error(), "features.acquisition was removed") {
+			t.Fatalf("accepted removed features.acquisition %s: %v", value, err)
+		}
+	}
 	for _, source := range []string{"version: 1\nversion: 2", "version: 1\nunknown: true", "features: null", "one: &value [1]\ntwo: *value", "features: ["} {
 		if _, err := Parse([]byte(source)); err == nil {
 			t.Fatalf("accepted invalid YAML: %s", source)
@@ -259,7 +264,7 @@ func TestTOSCABaseline(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(solution.Topology.Nodes) != 11 {
+	if len(solution.Topology.Nodes) != 13 {
 		t.Fatalf("unexpected TOSCA closure: %+v", solution.Topology)
 	}
 	if err := CheckTopology(solution.Topology); err != nil {
@@ -272,7 +277,7 @@ func TestEmbeddedAzureParity(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	names := []string{"../../server/azure/provisioning.bicep", "../../server/azure/ingestion.bicep", "../../server/azure/worker-roles.bicep"}
+	names := []string{"../../server/azure/provisioning.bicep", "../../server/azure/worker-roles.bicep", "../../server/azure/collector.bicep"}
 	for _, name := range names {
 		canonical, err := os.ReadFile(name)
 		if err != nil {
