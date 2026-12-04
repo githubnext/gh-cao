@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.49.2.45890",
-      "templateHash": "2768912297344030756"
+      "templateHash": "7382480554340066490"
     }
   },
   "parameters": {
@@ -163,6 +163,38 @@
   },
   "resources": [
     {
+      "type": "Microsoft.Network/publicIPAddresses",
+      "apiVersion": "2024-05-01",
+      "name": "[format('{0}-egress', parameters('deploymentName'))]",
+      "location": "[parameters('location')]",
+      "sku": {
+        "name": "Standard"
+      },
+      "properties": {
+        "publicIPAllocationMethod": "Static"
+      }
+    },
+    {
+      "type": "Microsoft.Network/natGateways",
+      "apiVersion": "2024-05-01",
+      "name": "[format('{0}-nat', parameters('deploymentName'))]",
+      "location": "[parameters('location')]",
+      "sku": {
+        "name": "Standard"
+      },
+      "properties": {
+        "publicIpAddresses": [
+          {
+            "id": "[resourceId('Microsoft.Network/publicIPAddresses', format('{0}-egress', parameters('deploymentName')))]"
+          }
+        ],
+        "idleTimeoutInMinutes": 4
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/publicIPAddresses', format('{0}-egress', parameters('deploymentName')))]"
+      ]
+    },
+    {
       "type": "Microsoft.Network/virtualNetworks",
       "apiVersion": "2024-05-01",
       "name": "[format('{0}-vnet', parameters('deploymentName'))]",
@@ -178,6 +210,10 @@
             "name": "containers",
             "properties": {
               "addressPrefix": "[variables('containerSubnet')]",
+              "defaultOutboundAccess": false,
+              "natGateway": {
+                "id": "[resourceId('Microsoft.Network/natGateways', format('{0}-nat', parameters('deploymentName')))]"
+              },
               "delegations": [
                 {
                   "name": "containers",
@@ -192,6 +228,7 @@
             "name": "postgres",
             "properties": {
               "addressPrefix": "10.45.2.0/24",
+              "defaultOutboundAccess": false,
               "delegations": [
                 {
                   "name": "postgres",
@@ -203,7 +240,10 @@
             }
           }
         ]
-      }
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/natGateways', format('{0}-nat', parameters('deploymentName')))]"
+      ]
     },
     {
       "type": "Microsoft.ContainerRegistry/registries",
@@ -1717,6 +1757,10 @@
     "environmentName": {
       "type": "string",
       "value": "[format('{0}-apps', parameters('deploymentName'))]"
+    },
+    "outboundPublicIpAddress": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.Network/publicIPAddresses', format('{0}-egress', parameters('deploymentName'))), '2024-05-01').ipAddress]"
     },
     "provisioningJobName": {
       "type": "string",

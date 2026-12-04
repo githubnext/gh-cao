@@ -226,12 +226,13 @@ func TestContainerAppsCompiledContract(t *testing.T) {
 	var resources []struct {
 		Type       string         `json:"type"`
 		Condition  string         `json:"condition"`
+		SKU        map[string]any `json:"sku"`
 		Properties map[string]any `json:"properties"`
 	}
 	if err := json.Unmarshal(compiled.Resources, &resources); err != nil {
 		t.Fatal(err)
 	}
-	var web, environment map[string]any
+	var web, environment, network, nat, egressAddress map[string]any
 	for _, resource := range resources {
 		switch resource.Type {
 		case "Microsoft.App/containerApps":
@@ -241,7 +242,58 @@ func TestContainerAppsCompiledContract(t *testing.T) {
 			web = resource.Properties
 		case "Microsoft.App/managedEnvironments":
 			environment = resource.Properties
+		case "Microsoft.Network/virtualNetworks":
+			network = resource.Properties
+		case "Microsoft.Network/natGateways":
+			if resource.SKU["name"] != "Standard" {
+				t.Fatal("NAT gateway must use Standard SKU")
+			}
+			nat = resource.Properties
+		case "Microsoft.Network/publicIPAddresses":
+			if resource.SKU["name"] != "Standard" {
+				t.Fatal("egress public IP must use Standard SKU")
+			}
+			egressAddress = resource.Properties
 		}
+	}
+	if network == nil || nat == nil || egressAddress == nil {
+		t.Fatal("missing explicit egress infrastructure")
+	}
+	if egressAddress["publicIPAllocationMethod"] != "Static" {
+		t.Fatal("egress public IP must be static")
+	}
+	publicIPs := nat["publicIpAddresses"].([]any)
+	if len(publicIPs) != 1 || publicIPs[0].(map[string]any)["id"] != "[resourceId('Microsoft.Network/publicIPAddresses', format('{0}-egress', parameters('deploymentName')))]" {
+		t.Fatal("NAT gateway must use the static egress public IP")
+	}
+	subnets := network["subnets"].([]any)
+	if len(subnets) != 2 {
+		t.Fatal("expected containers and postgres subnets")
+	}
+	for _, entry := range subnets {
+		subnet := entry.(map[string]any)
+		properties := subnet["properties"].(map[string]any)
+		if properties["defaultOutboundAccess"] != false {
+			t.Fatalf("subnet %s must disable default outbound access", subnet["name"])
+		}
+		if subnet["name"] == "containers" {
+			if properties["natGateway"].(map[string]any)["id"] != "[resourceId('Microsoft.Network/natGateways', format('{0}-nat', parameters('deploymentName')))]" {
+				t.Fatal("infrastructure subnet must use the NAT gateway")
+			}
+		}
+	}
+	var outputs struct {
+		Outputs map[string]struct {
+			Type  string `json:"type"`
+			Value string `json:"value"`
+		} `json:"outputs"`
+	}
+	if err := json.Unmarshal(compiledJSON, &outputs); err != nil {
+		t.Fatal(err)
+	}
+	outboundIP := outputs.Outputs["outboundPublicIpAddress"]
+	if outboundIP.Type != "string" || outboundIP.Value != "[reference(resourceId('Microsoft.Network/publicIPAddresses', format('{0}-egress', parameters('deploymentName'))), '2024-05-01').ipAddress]" {
+		t.Fatal("deployment must output the static egress public IP")
 	}
 	if web == nil || environment == nil {
 		t.Fatal("missing web app or environment")
