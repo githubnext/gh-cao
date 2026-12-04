@@ -179,8 +179,47 @@ jobs:
       - name: Check patch formatting
         run: git diff --check
 
+  docs-media:
+    name: Documentation media compatibility
+    needs: changes
+    if: needs.changes.outputs.documentation == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm ci && npm --prefix dashboard/site ci --omit=dev --ignore-scripts
+      - uses: actions/setup-go@0a12ed9d6a96ab950c8f026ed9f722fe0da7ef32 # v5.0.2
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - name: Build documentation
+        run: npm run docs:build
+      - name: Install locked Playwright browsers
+        run: npx --no-install playwright install --with-deps chromium webkit
+      - name: Check documentation media
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/docs-media/results.json
+        run: npm run test:e2e:docs-media
+      - name: Check populated dashboard snapshot captures
+        run: npm run test:e2e:docs-dashboard-capture
+      - name: Preserve documentation media evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: documentation-media
+          path: test-results/docs-media/
+          if-no-files-found: warn
+          retention-days: 30
+
   test:
-    needs: [changes, unit, fast-contracts]
+    needs: [changes, unit, fast-contracts, docs-media]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 1
@@ -188,8 +227,12 @@ jobs:
       - name: Require successful selected checks
         env:
           RESULTS: ${{ toJSON(needs) }}
+          DOCS_REQUIRED: ${{ needs.changes.outputs.documentation }}
         run: |
-          jq -e 'all(.[]; .result == "success")' <<< "$RESULTS"
+          jq -e '(env.DOCS_REQUIRED == "true" or env.DOCS_REQUIRED == "false") and all(to_entries[];
+            if .key == "docs-media" and env.DOCS_REQUIRED != "true"
+            then .value.result == "skipped"
+            else .value.result == "success" end)' <<< "$RESULTS"
 
   full-contracts:
     name: Integration, load, API, and documentation contracts

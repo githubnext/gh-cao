@@ -11,8 +11,6 @@ import HeroEnterpriseEvolution from "./HeroEnterpriseEvolution.astro";
 import HeroRepoAssist from "./HeroRepoAssist.astro";
 import HeroBackendDiagram from "./HeroBackendDiagram.astro";
 import HeroSafetyDiagram from "./HeroSafetyDiagram.astro";
-import dashboardMobileOverview from "../assets/product/cao-dashboard-mobile-overview.png";
-import dashboardMobileOverviewLight from "../assets/product/cao-dashboard-mobile-overview-light.png";
 import onboardingPickerDark from "../assets/onboarding/onboarding-add-repositories-dialog-dark.png";
 import onboardingPickerLight from "../assets/onboarding/onboarding-add-repositories-dialog-light.png";
 ---
@@ -29,18 +27,30 @@ import onboardingPickerLight from "../assets/onboarding/onboarding-add-repositor
     <figure class="phone-preview" aria-labelledby="mobile-dashboard-preview-title">
       <div class="phone-shell">
         <span class="phone-speaker" aria-hidden="true"></span>
-        <ThemeImage
-          dark={dashboardMobileOverview}
-          light={dashboardMobileOverviewLight}
-          alt="Central Agentic Ops mobile dashboard showing weekly workflow rhythm, workflow health, repository coverage, retained issues and pull requests, and observed grader results."
-          widths={[390, 780]}
-          sizes="(max-width: 42rem) 15rem, (min-width: 90rem) 16rem, 21vw"
-          loading="eager"
-          class="phone-image"
-        />
+        <picture data-theme-picture>
+          <source
+            data-theme-source="light"
+            media="(prefers-color-scheme: light)"
+            srcset="https://github.com/user-attachments/assets/e55094c6-009b-4b89-a66d-6cfd57e7e2f7"
+          />
+          <source
+            data-theme-source="dark"
+            media="(prefers-color-scheme: dark)"
+            srcset="https://github.com/user-attachments/assets/d03001af-7040-4dfb-8998-e9e1cda097c9"
+          />
+          <img
+            src="https://github.com/user-attachments/assets/d03001af-7040-4dfb-8998-e9e1cda097c9"
+            width="390"
+            height="844"
+            alt="Synthetic enterprise demo of the CAO mobile Overview showing populated weekly workflow rhythm, factory health, and repository coverage."
+            loading="eager"
+            decoding="async"
+            class="phone-image"
+          />
+        </picture>
       </div>
       <figcaption id="mobile-dashboard-preview-title">
-        Example Overview snapshot. Runtime signals and grader observations are not verified improvements.
+        Example Overview snapshot from the Synthetic enterprise demo. Runtime signals and grader observations are not verified improvements.
       </figcaption>
     </figure>
   </div>
@@ -542,7 +552,7 @@ Open an issue with proposed fixes for human review.`}
       transform: translateX(-50%);
     }
 
-    .phone-image {
+    .phone-shell :global(.phone-image) {
       display: block;
       width: 100%;
       height: auto;
@@ -853,7 +863,7 @@ Open an issue with proposed fixes for human review.`}
         padding: 0.375rem;
       }
 
-      .phone-image {
+      .phone-shell :global(.phone-image) {
         border-radius: 1.45rem;
       }
 
