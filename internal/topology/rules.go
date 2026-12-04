@@ -111,7 +111,7 @@ func isVaultResourceID(value string) bool {
 }
 
 func additionalRuntimeSecrets(features Features) []string {
-	names := []string{}
+	names := []string{"collectorPrivateKey"}
 	if features.SessionDataLake {
 		names = append(names, "archiveOauthClientSecret", "archiveSessionSecret", "archiveEntraClientSecret", "archiveTlsCertificate", "archiveTlsPrivateKey")
 	}

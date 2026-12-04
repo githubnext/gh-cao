@@ -11,7 +11,6 @@ import (
 
 type Features struct {
 	Deployment      string `json:"deployment" yaml:"deployment"`
-	Acquisition     string `json:"acquisition" yaml:"acquisition"`
 	Ingress         string `json:"ingress" yaml:"ingress"`
 	Analytics       string `json:"analytics" yaml:"analytics"`
 	Telemetry       string `json:"telemetry" yaml:"telemetry"`
@@ -96,9 +95,28 @@ func parameterDocument(values map[string]Parameter) Parameters {
 	}
 }
 
+func removedFeature(document *yaml.Node, name string) bool {
+	if len(document.Content) != 1 || document.Content[0].Kind != yaml.MappingNode {
+		return false
+	}
+	root := document.Content[0].Content
+	for i := 0; i+1 < len(root); i += 2 {
+		if root[i].Value != "features" || root[i+1].Kind != yaml.MappingNode {
+			continue
+		}
+		features := root[i+1].Content
+		for j := 0; j+1 < len(features); j += 2 {
+			if features[j].Value == name {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func Parse(content []byte) (Requirements, error) {
 	var result Requirements
-	result.Features = Features{Deployment: "azure-container-apps", Acquisition: "actions", Ingress: "public", Analytics: "none", Telemetry: "none"}
+	result.Features = Features{Deployment: "azure-container-apps", Ingress: "public", Analytics: "none", Telemetry: "none"}
 	if len(content) > 1<<20 {
 		return result, fmt.Errorf("requirements exceed 1 MiB")
 	}
@@ -123,6 +141,9 @@ func Parse(content []byte) (Requirements, error) {
 	}
 	if err := inspect(&document); err != nil {
 		return result, err
+	}
+	if removedFeature(&document, "acquisition") {
+		return result, fmt.Errorf("features.acquisition was removed: hosted deployments always use continuous native collection; delete the field")
 	}
 	decoder := yaml.NewDecoder(bytes.NewReader(content))
 	decoder.KnownFields(true)

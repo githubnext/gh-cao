@@ -223,6 +223,18 @@ The command MUST validate the bounded document and exact digest before opening
 existing PostgreSQL storage, use runtime authority only, and fail on a conflicting
 configuration rather than replacing it.
 
+Generated hosted deployment topologies always select native activation so
+hosted dashboards stay current without scheduled snapshot ingestion. Container Apps deploys the `collect` role as a
+separate always-on app and keeps the internet-facing web process
+admission-only; VM profiles run collection workers co-resident with
+`serve-hosted`. Both require a positive collection App ID, a lowercase SHA-256
+inventory digest, an `owner/name` control repository and a vault-referenced App
+key, and MUST fail generation rather than fall back to snapshots when any is
+missing. The collection App's installations bound reach; deployment grants no
+rollout, dispatch or write authority. Actions snapshot ingestion is not a
+hosted topology option; requirements that set the removed
+`features.acquisition` field MUST be rejected.
+
 An explicitly bare monitoring policy MAY have empty campaigns and no declared
 workflows or operations. Its source inventory MUST declare empty campaigns and
 workflows, retain matching original policy bytes and parsed document, and carry
@@ -733,7 +745,8 @@ the exact previously provisioned digest without local inventory files.
 
 An explicitly configured historical backfill window MUST be sent as an
 inclusive UTC `created=START..END` range to GitHub's run-list API; a provider
-that cannot apply that range MUST fail closed. An unset window preserves
+that cannot apply that range MUST fail closed. Hosted deployment topologies
+set a seven-day window. An unset window preserves
 unbounded discovery. Windowed admission MUST NOT truncate retained publication
 replay.
 Transient contention with a webhook-held enrollment mutation lease MUST wait

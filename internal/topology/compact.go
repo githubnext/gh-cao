@@ -37,6 +37,9 @@ func solveCompact(ctx context.Context, input Requirements) (Solution, error) {
 		return result, fmt.Errorf("managedPostgres conflicts with deployment %s", input.Features.Deployment)
 	}
 	parameters["managedPostgres"] = Parameter{Value: managed}
+	if err := validateCollection(value); err != nil {
+		return result, err
+	}
 	name, _ := value("deploymentName").(string)
 	if !match(`^[a-z][a-z0-9-]{0,17}[a-z0-9]$`, name) || strings.Contains(name, "--") {
 		return result, fmt.Errorf("deploymentName must be 2-19 lowercase letters/digits/hyphens, starting with a letter")
@@ -66,11 +69,12 @@ func solveCompact(ctx context.Context, input Requirements) (Solution, error) {
 	if err := validateHostedParameters(input, value); err != nil {
 		return result, err
 	}
-	if err := validateVaultReferences(input, compactSecretNames); err != nil {
+	runtimeSecrets := additionalRuntimeSecrets(input.Features)
+	if err := validateVaultReferences(input, append(slices.Clone(compactSecretNames), runtimeSecrets...)); err != nil {
 		return result, err
 	}
 	for secret := range input.Azure.Secrets {
-		if !slices.Contains(compactSecretNames, secret) {
+		if !slices.Contains(compactSecretNames, secret) && !slices.Contains(runtimeSecrets, secret) {
 			return result, fmt.Errorf("unknown compact secret reference: %s", secret)
 		}
 	}

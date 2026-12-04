@@ -3,7 +3,6 @@ version: 1
 backend: azure
 features:
   deployment: azure-container-apps
-  acquisition: actions
   ingress: public
   analytics: none
   telemetry: none
@@ -17,12 +16,15 @@ azure:
     keyVaultName: example-full-kv
     dashboardImage: examplefullacr.azurecr.io/cao-dashboard@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
     provisioningImage: examplefullacr.azurecr.io/cao-provision@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-    ingestionImage: examplefullacr.azurecr.io/cao-ingest@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+    collectorImage: examplefullacr.azurecr.io/cao-collector@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
     runtimeEnabled: false
     trustedProxyCidrs: [100.100.0.0/17]
     githubClientId: example-client-id
     githubAllowedOrganizations: [example-org]
     githubAdminUsers: [example-admin]
+    githubAppId: "123456"
+    nativeInventoryDigest: dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+    controlRepository: example-org/cao-control
     postgresRunRetentionDays: 45
   secretVaultId: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example-secrets/providers/Microsoft.KeyVault/vaults/example-secrets
   secrets:
@@ -31,6 +33,7 @@ azure:
     postgresAdministratorPassword: postgres-admin-password
     postgresOwnerPassword: postgres-owner-password
     postgresRuntimePassword: postgres-runtime-password
+    collectorPrivateKey: collector-private-key
     githubWebhookSecret: collection-webhook-secret
     archiveOauthClientSecret: archive-oauth-secret
     archiveSessionSecret: archive-session-secret

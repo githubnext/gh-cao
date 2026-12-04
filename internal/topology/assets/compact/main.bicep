@@ -26,6 +26,12 @@ param githubAdminUsers array
 @minValue(7)
 @maxValue(3650)
 param postgresRunRetentionDays int
+@description('Collection GitHub App identifier whose installations define acquisition scope.')
+param githubAppId string = ''
+@description('Lowercase SHA-256 of reviewed native inventory bytes pinned in PostgreSQL before activation.')
+param nativeInventoryDigest string = ''
+@description('Control repository (owner/name) named by the reviewed native inventory.')
+param controlRepository string = ''
 
 resource nsg 'Microsoft.Network/networkSecurityGroups@2024-05-01' = {
   name: '${deploymentName}-https'
@@ -133,5 +139,9 @@ output hostedConfiguration object = {
   githubAllowedUsers: githubAllowedUsers
   githubAdminUsers: githubAdminUsers
   postgresRunRetentionDays: postgresRunRetentionDays
+  githubAppId: githubAppId
+  nativeInventoryDigest: nativeInventoryDigest
+  controlRepository: controlRepository
+  githubAppWebhookUrl: 'https://${host.outputs.hostName}/api/github/webhook'
 }
-output runtimeActivation string = 'staged: provision database authority, retained evidence, runtime secrets, reviewed host policy and HTTPS before starting CAO'
+output runtimeActivation string = 'staged: provision database authority, pin reviewed native inventory, runtime secrets including the collection App key, reviewed host policy and HTTPS before starting CAO with continuous collection'
