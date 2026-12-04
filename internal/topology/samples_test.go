@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -50,7 +51,8 @@ func TestDeploymentSamples(t *testing.T) {
 				t.Fatalf("expected explicit advisory tradeoffs, got %+v: %v", report, err)
 			}
 			counts := map[string]int{}
-			countCompiledResources(t, compileSample(t, filepath.Join(directory, "main.bicep")), sample.managedDatabase, counts)
+			compiled := compileSample(t, filepath.Join(directory, "main.bicep"))
+			countCompiledResources(t, compiled, sample.managedDatabase, counts)
 			if sample.name == "full-azure" {
 				countCompiledResources(t, compileSample(t, filepath.Join(directory, "optional", "hosts.bicep")), true, counts)
 			}
@@ -72,6 +74,24 @@ func TestDeploymentSamples(t *testing.T) {
 				}
 			}
 			if input.Features.Deployment == "single-vm" || input.Features.Deployment == "minimal-azure" {
+				var resources []struct {
+					Type       string `json:"type"`
+					Properties struct {
+						Subnets string `json:"subnets"`
+					} `json:"properties"`
+				}
+				if err := json.Unmarshal(compiled.Resources, &resources); err != nil {
+					t.Fatal(err)
+				}
+				for _, resource := range resources {
+					if resource.Type == "Microsoft.Network/virtualNetworks" {
+						for _, prefix := range []string{"10.44.0.0/24", "10.44.1.0/24"} {
+							if !strings.Contains(resource.Properties.Subnets, "'addressPrefix', '"+prefix+"', 'defaultOutboundAccess', false") {
+								t.Fatalf("compact subnet %s must disable default outbound access", prefix)
+							}
+						}
+					}
+				}
 				for _, absent := range []string{"Microsoft.ContainerRegistry/registries", "Microsoft.KeyVault/vaults", "Microsoft.App/jobs", "Microsoft.Kusto/clusters"} {
 					if counts[absent] != 0 {
 						t.Fatalf("compact profile accidentally carries %s", absent)

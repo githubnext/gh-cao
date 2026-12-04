@@ -66,6 +66,23 @@ var operationalProtectedMaxBytes = 134217728
 var operationalProtectedMaxEntries = 200000
 var containerSubnet = '10.45.0.0/23'
 
+resource egressAddress 'Microsoft.Network/publicIPAddresses@2024-05-01' = {
+  name: '${deploymentName}-egress'
+  location: location
+  sku: { name: 'Standard' }
+  properties: { publicIPAllocationMethod: 'Static' }
+}
+
+resource nat 'Microsoft.Network/natGateways@2024-05-01' = {
+  name: '${deploymentName}-nat'
+  location: location
+  sku: { name: 'Standard' }
+  properties: {
+    publicIpAddresses: [{ id: egressAddress.id }]
+    idleTimeoutInMinutes: 4
+  }
+}
+
 resource network 'Microsoft.Network/virtualNetworks@2024-05-01' = {
   name: '${deploymentName}-vnet'
   location: location
@@ -76,6 +93,8 @@ resource network 'Microsoft.Network/virtualNetworks@2024-05-01' = {
         name: 'containers'
         properties: {
           addressPrefix: containerSubnet
+          defaultOutboundAccess: false
+          natGateway: { id: nat.id }
           delegations: [
             {
               name: 'containers'
@@ -88,6 +107,7 @@ resource network 'Microsoft.Network/virtualNetworks@2024-05-01' = {
         name: 'postgres'
         properties: {
           addressPrefix: '10.45.2.0/24'
+          defaultOutboundAccess: false
           delegations: [
             {
               name: 'postgres'
@@ -368,6 +388,7 @@ output dashboardHostName string = dashboardHost
 output githubRedirectUri string = 'https://${dashboardHost}/auth/callback'
 output containerRegistryLoginServer string = registry.properties.loginServer
 output environmentName string = environment.name
+output outboundPublicIpAddress string = egressAddress.properties.ipAddress
 output provisioningJobName string = provision.outputs.jobName
 output collectorAppName string = runtimeEnabled ? collection!.outputs.collectorAppName : ''
 output backfillJobName string = runtimeEnabled ? collection!.outputs.backfillJobName : ''
