@@ -7,10 +7,25 @@ set githubClientId and an explicit organization/team/user allowlist. Admin users
 must also satisfy that allowlist. No App installation or OAuth setting is changed
 by topology generation.
 
-The webhook secret is required by the existing hosted runtime; it does not
+{{if eq .Topology.Features.Acquisition "collector"}}## Continuous collection App
+
+Create a separate, read-only GitHub App for collection (githubAppId). Grant
+read-only repository permissions only (Metadata, Actions, Contents, Issues and
+Pull requests: read); never write permissions. Set its webhook URL to the exact
+githubAppWebhookUrl output (`https://HOST/api/github/webhook`) with the
+githubWebhookSecret value, and subscribe to `push`, `repository`,
+`installation`, `installation_repositories`, `workflow_run`, `issues` and
+`pull_request`. Store its private key only in the input vault as the
+collectorPrivateKey reference.
+
+Installations define collection reach: install it only on repositories the
+dashboard should observe. Collection never widens CAO rollout policy, dispatches
+workflows or writes to repositories. The web process only admits signed
+deliveries; the private key is granted ONLY to the collector app and backfill
+job. No PAT, admission authority or broker credential is granted.{{else}}The webhook secret is required by the existing hosted runtime; it does not
 authorize collection or workflow dispatch. Actions evidence acquisition remains
 independently governed by the reviewed control policy. No collection App key,
-PAT, admission authority or broker credential is granted to the web process.
+PAT, admission authority or broker credential is granted to the web process.{{end}}
 
 AGENT-MCP.md documents separate optional Actions bearer-token plus OIDC access.
 Browser OAuth does not enable MCP; this profile leaves that endpoint disabled.

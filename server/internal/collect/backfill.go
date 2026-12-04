@@ -26,6 +26,10 @@ var backfillLog = logger.New("cao:collect:backfill")
 
 const backfillMeterName = "github.com/githubnext/gh-cao/server"
 
+// MaxWindowDays bounds historical collection to the longest configurable
+// PostgreSQL run retention so backfill never requests history it cannot keep.
+const MaxWindowDays = 3650
+
 const (
 	backfillStateKey     = "collect:backfill"
 	runBackfillCursorKey = "collect:run-backfill-cursors"
@@ -122,8 +126,8 @@ func (b Backfill) Run(ctx context.Context) (result BackfillState, err error) {
 	if err := b.publish(ctx, state); err != nil {
 		return b.fail(ctx, state, err)
 	}
-	if b.WindowDays < 0 || b.WindowDays > 365 {
-		return b.fail(ctx, state, errors.New("backfill window must be between 0 and 365 days"))
+	if b.WindowDays < 0 || b.WindowDays > MaxWindowDays {
+		return b.fail(ctx, state, errors.New("backfill window must be between 0 and 3650 days"))
 	}
 	if b.WindowDays > 0 {
 		b.runBefore, _ = time.Parse(time.RFC3339Nano, state.StartedAt)

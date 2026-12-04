@@ -42,9 +42,13 @@ Only the `azure` backend and requirements version `1` are implemented.
 
 | Deployment | Hosting and database | Feature scope |
 | --- | --- | --- |
-| `single-vm` | Hosted Go and local PostgreSQL on one persistent VM | Public OAuth and Actions snapshots |
-| `minimal-azure` | Hosted Go VM and private Azure PostgreSQL | Public OAuth and Actions snapshots |
-| `azure-container-apps` | Container Apps Consumption and private Azure PostgreSQL | Public OAuth and Actions snapshots; staged runtime activation; optional separately staged session lake and webhook gateway hosts |
+| `single-vm` | Hosted Go and local PostgreSQL on one persistent VM | Public OAuth; co-resident continuous collection (default) or Actions snapshots |
+| `minimal-azure` | Hosted Go VM and private Azure PostgreSQL | Public OAuth; co-resident continuous collection (default) or Actions snapshots |
+| `azure-container-apps` | Container Apps Consumption and private Azure PostgreSQL | Public OAuth; always-on collector app (default) or manual snapshot ingestion job; staged runtime activation; optional separately staged session lake and webhook gateway hosts |
+
+`features.acquisition` defaults to `collector`. `acquisition.go` validates the
+collection App, inventory digest, control repository and private-key
+reference, and rejects mixing collector and snapshot-ingestion inputs.
 
 `full-azure` is an initialization sample selecting `azure-container-apps` with
 session lake and webhook gateway hosts, not another `features.deployment` value. Unsupported

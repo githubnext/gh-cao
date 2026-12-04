@@ -1,10 +1,10 @@
-// Optional collection workers for the server ingestion profile.
+// Continuous collection workers for the hosted server.
 //
-// This module deploys nothing unless a collector image is supplied, so the
-// hosted dashboard remains independent of these optional collection workers.
-//
-// The workers run native Go acquisition in the `collect` role and share the
-// durable PostgreSQL operational queue with the hosted server.
+// The Container Apps topology baseline deploys this module by default
+// (features.acquisition: collector). The always-on worker runs native Go
+// acquisition in the `collect` role and shares the durable PostgreSQL
+// operational queue with the admission-only hosted dashboard; the manual
+// backfill job performs explicit cold-start repopulation.
 
 @description('Location for the collection workers.')
 param location string
@@ -76,9 +76,23 @@ param githubAppId string
 @description('Fixed number of PostgreSQL-backed collection workers.')
 param workerReplicas int = 1
 
-@description('Platform Application Insights setting; does not activate Go OTLP exporters.')
+@description('Optional platform Application Insights setting; does not activate Go OTLP exporters.')
 @secure()
-param applicationInsightsConnectionString string
+param applicationInsightsConnectionString string = ''
+
+@description('Reviewed host policy path inside the collector image.')
+param policyPath string = '/app/.github/workflows/cao.azure.json'
+
+@description('Canonical PostgreSQL namespace shared with the hosted dashboard.')
+param databaseNamespace string = 'azure-dashboard'
+
+@minValue(0)
+@maxValue(3650)
+@description('Historical run window in days; 0 leaves the collector default (unbounded). Hosted baselines pass run retention.')
+param collectionWindowDays int = 0
+
+@description('Workload profile for workload-profile environments; empty for legacy environments.')
+param workloadProfileName string = ''
 
 @description('Shared Go OTLP/HTTP endpoint, protocol and explicit log opt-in from the parent deployment.')
 param otlpEnvironment array = []
@@ -145,11 +159,11 @@ var collectionBaseEnvironment = [
   }
   {
     name: 'CAO_POLICY_PATH'
-    value: '/app/.github/workflows/cao.azure.json'
+    value: policyPath
   }
   {
     name: 'CAO_DATABASE_NAMESPACE'
-    value: 'azure-dashboard'
+    value: databaseNamespace
   }
   {
     name: 'CAO_OPERATIONAL_NAMESPACE'
@@ -200,10 +214,6 @@ var collectionBaseEnvironment = [
     value: string(queueMaxLength)
   }
   {
-    name: 'APPLICATIONINSIGHTS_CONNECTION_STRING'
-    secretRef: 'application-insights-connection-string'
-  }
-  {
     name: 'OTEL_SERVICE_NAME'
     value: '${namePrefix}-collector'
   }
@@ -213,7 +223,19 @@ var collectionBaseEnvironment = [
   }
 ]
 
-var collectionEnvironment = concat(collectionBaseEnvironment, otlpEnvironment, !otlpHeadersEnabled ? [] : [
+var applicationInsightsEnabled = !empty(applicationInsightsConnectionString)
+
+var collectionEnvironment = concat(collectionBaseEnvironment, otlpEnvironment, collectionWindowDays == 0 ? [] : [
+  {
+    name: 'CAO_COLLECT_WINDOW_DAYS'
+    value: string(collectionWindowDays)
+  }
+], !applicationInsightsEnabled ? [] : [
+  {
+    name: 'APPLICATIONINSIGHTS_CONNECTION_STRING'
+    secretRef: 'application-insights-connection-string'
+  }
+], !otlpHeadersEnabled ? [] : [
   {
     name: 'OTEL_EXPORTER_OTLP_HEADERS'
     secretRef: 'cao-otel-headers'
@@ -231,6 +253,7 @@ var collectionSecrets = concat([
     keyVaultUrl: '${keyVaultUri}secrets/cao-collect-private-key'
     identity: collectorIdentity.id
   }
+], !applicationInsightsEnabled ? [] : [
   {
     name: 'application-insights-connection-string'
     value: applicationInsightsConnectionString
@@ -255,6 +278,7 @@ resource collectors 'Microsoft.App/containerApps@2024-03-01' = {
   }
   properties: {
     environmentId: environment.id
+    workloadProfileName: empty(workloadProfileName) ? null : workloadProfileName
     configuration: {
       activeRevisionsMode: 'Single'
       registries: registries
@@ -297,6 +321,7 @@ resource backfill 'Microsoft.App/jobs@2024-03-01' = {
   }
   properties: {
     environmentId: environment.id
+    workloadProfileName: empty(workloadProfileName) ? null : workloadProfileName
     configuration: {
       triggerType: 'Manual'
       registries: registries

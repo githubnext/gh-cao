@@ -80,10 +80,12 @@ samples and passes them through production normalization and worker ingestion;
 it never consumes operational artifacts. [Data ingestion](dashboard-data-ingestion.md) owns the collection,
 verified payload, retention, and backend-processing details;
 [Data model](dashboard-data-model.md) owns entities and identities.
-Independently configured native collection can use server-side workers driven
-by GitHub App webhooks. The [Container Apps review bundle](deployment-azure.md)
-supports explicitly selected verified snapshots, not collector acquisition;
-optional staged infrastructure is not native collection activation.
+Hosted deployments keep data current with continuous native collection:
+server-side workers driven by a read-only GitHub App's webhooks run alongside
+the hosted dashboard. Generated [Azure review bundles](deployment-azure.md)
+deploy that collector by default; `features.acquisition: actions` keeps
+explicitly selected verified snapshots instead. Optional staged infrastructure
+is not native collection activation.
 
 ## What every option guarantees
 

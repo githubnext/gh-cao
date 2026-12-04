@@ -35,7 +35,20 @@ func TestContainerAppsValidation(t *testing.T) {
 	}{
 		{"literal-secret", func(r *Requirements) { r.Azure.Parameters["sessionSecret"] = "not-allowed" }, "SEC-VAULT-002"},
 		{"missing-vault-secret", func(r *Requirements) { delete(r.Azure.Secrets, "githubWebhookSecret") }, "SEC-VAULT-001"},
-		{"unknown-secret", func(r *Requirements) { r.Azure.Secrets["collectorPrivateKey"] = "extra-key" }, "unknown Container Apps secret"},
+		{"unknown-secret", func(r *Requirements) { r.Azure.Secrets["unexpectedKey"] = "extra-key" }, "unknown Container Apps secret"},
+		{"missing-collector-key", func(r *Requirements) { delete(r.Azure.Secrets, "collectorPrivateKey") }, "SEC-VAULT-001: missing or invalid Key Vault reference for collectorPrivateKey"},
+		{"literal-collector-key", func(r *Requirements) { r.Azure.Parameters["collectorPrivateKey"] = "pem" }, "SEC-VAULT-002"},
+		{"missing-app-id", func(r *Requirements) { delete(r.Azure.Parameters, "githubAppId") }, "positive githubAppId"},
+		{"invalid-app-id", func(r *Requirements) { r.Azure.Parameters["githubAppId"] = "0123" }, "positive githubAppId"},
+		{"missing-inventory-digest", func(r *Requirements) { delete(r.Azure.Parameters, "nativeInventoryDigest") }, "nativeInventoryDigest"},
+		{"uppercase-inventory-digest", func(r *Requirements) { r.Azure.Parameters["nativeInventoryDigest"] = strings.Repeat("A", 64) }, "nativeInventoryDigest"},
+		{"missing-control-repository", func(r *Requirements) { delete(r.Azure.Parameters, "controlRepository") }, "controlRepository"},
+		{"missing-collector-image", func(r *Requirements) { delete(r.Azure.Parameters, "collectorImage") }, "collectorImage requires an immutable"},
+		{"collector-with-ingestion-image", func(r *Requirements) {
+			r.Azure.Parameters["ingestionImage"] = "examplecaoacr.azurecr.io/ingest@sha256:" + strings.Repeat("a", 64)
+		}, "ingestionImage requires features.acquisition: actions"},
+		{"conflicting-acquisition-parameter", func(r *Requirements) { r.Azure.Parameters["acquisition"] = "actions" }, "conflicts with features.acquisition"},
+		{"actions-with-collector-parameters", func(r *Requirements) { r.Features.Acquisition = "actions" }, "requires features.acquisition: collector"},
 		{"shared-database-password", func(r *Requirements) {
 			r.Azure.Secrets["postgresOwnerPassword"] = r.Azure.Secrets["postgresRuntimePassword"]
 		}, "distinct vault secret"},
@@ -44,7 +57,7 @@ func TestContainerAppsValidation(t *testing.T) {
 			r.Azure.Parameters["dashboardImage"] = "examplecaoacr.azurecr.io/@sha256:" + strings.Repeat("a", 64)
 		}, "immutable"},
 		{"foreign-registry", func(r *Requirements) {
-			r.Azure.Parameters["ingestionImage"] = "other.azurecr.io/ingest@sha256:" + strings.Repeat("a", 64)
+			r.Azure.Parameters["collectorImage"] = "other.azurecr.io/collector@sha256:" + strings.Repeat("a", 64)
 		}, "selected ACR"},
 		{"missing-image", func(r *Requirements) { delete(r.Azure.Parameters, "provisioningImage") }, "immutable"},
 		{"invalid-name", func(r *Requirements) { r.Azure.Parameters["deploymentName"] = "invalid--name" }, "invalid Azure resource name"},
@@ -70,10 +83,9 @@ func TestContainerAppsValidation(t *testing.T) {
 		}, "githubAllowedOrganizations[0]"},
 		{"missing-retention", func(r *Requirements) { delete(r.Azure.Parameters, "postgresRunRetentionDays") }, "explicit postgresRunRetentionDays"},
 		{"invalid-retention", func(r *Requirements) { r.Azure.Parameters["postgresRunRetentionDays"] = 1 }, "minValue"},
-		{"collector", func(r *Requirements) { r.Features.Acquisition = "collector" }, "Actions snapshots only"},
-		{"private", func(r *Requirements) { r.Features.Ingress = "private" }, "Actions snapshots only"},
-		{"adx", func(r *Requirements) { r.Features.Analytics = "adx" }, "Actions snapshots only"},
-		{"telemetry", func(r *Requirements) { r.Features.Telemetry = "otlp" }, "Actions snapshots only"},
+		{"private", func(r *Requirements) { r.Features.Ingress = "private" }, "public hosted OAuth only"},
+		{"adx", func(r *Requirements) { r.Features.Analytics = "adx" }, "public hosted OAuth only"},
+		{"telemetry", func(r *Requirements) { r.Features.Telemetry = "otlp" }, "public hosted OAuth only"},
 		{"lake-without-secrets", func(r *Requirements) { r.Features.SessionDataLake = true }, "SEC-VAULT-001"},
 		{"gateway-without-secrets", func(r *Requirements) { r.Features.WebhookGateway = true }, "SEC-VAULT-001"},
 		{"vm-hosts", func(r *Requirements) { r.Azure.Hosts = &Hosts{} }, "azure.hosts"},
@@ -157,13 +169,16 @@ func TestContainerAppsBundleAndActivation(t *testing.T) {
 				t.Fatalf("Functions/VM dependency leaked into Container Apps: %s", node.ID)
 			}
 		}
-		for _, required := range []string{"postgres", "network", "registry", "monitoring", "job-environment", "database-provisioning", "snapshot-ingestion", "runtime-activation"} {
+		for _, required := range []string{"postgres", "network", "registry", "monitoring", "job-environment", "database-provisioning", "collection", "collector-app", "collector-inventory", "runtime-activation"} {
 			if !slices.ContainsFunc(graph.Nodes, func(n Node) bool { return n.ID == required }) {
 				t.Fatalf("missing dependency: %s", required)
 			}
 		}
-		if slices.Index(graph.Order, "snapshot-ingestion") >= slices.Index(graph.Order, "dashboard") {
-			t.Fatal("web activation must follow ingestion")
+		if slices.ContainsFunc(graph.Nodes, func(n Node) bool { return n.ID == "snapshot-ingestion" }) {
+			t.Fatal("default continuous collection must not select Actions snapshot ingestion")
+		}
+		if slices.Index(graph.Order, "collection") >= slices.Index(graph.Order, "dashboard") {
+			t.Fatal("web activation must follow continuous collection")
 		}
 		var raw struct {
 			Parameters map[string]struct {
@@ -174,7 +189,7 @@ func TestContainerAppsBundleAndActivation(t *testing.T) {
 		if err := json.Unmarshal(files["parameters.json"], &raw); err != nil {
 			t.Fatal(err)
 		}
-		for _, name := range containerAppsSecretNames {
+		for _, name := range append(slices.Clone(containerAppsSecretNames), "collectorPrivateKey") {
 			ref := raw.Parameters[name].Reference
 			if ref == nil || ref.KeyVault.ID != input.Azure.SecretVaultID || ref.SecretName != input.Azure.Secrets[name] {
 				t.Fatalf("lost vault reference for %s", name)
@@ -182,6 +197,9 @@ func TestContainerAppsBundleAndActivation(t *testing.T) {
 		}
 		if raw.Parameters["runtimeEnabled"].Value != enabled {
 			t.Fatal("runtime activation differs from reviewed input")
+		}
+		if raw.Parameters["acquisition"].Value != "collector" {
+			t.Fatal("bundle must bind continuous collection by default")
 		}
 		for _, required := range []string{"Container Apps Consumption", "Go serve-hosted", "Private PostgreSQL", "runtime activation"} {
 			if !strings.Contains(string(files["MANIFEST.md"]), required) {
@@ -257,10 +275,15 @@ func TestContainerAppsCompiledContract(t *testing.T) {
 	}
 	if env["CAO_POSTGRES_URL"]["secretRef"] != "[variables('postgresUrlSecretName')]" ||
 		env["CAO_TRUSTED_PROXY_CIDRS"]["value"] != "[join(parameters('trustedProxyCidrs'), ',')]" ||
-		env["CAO_EXTERNAL_INGESTION"]["value"] != "true" || env["CAO_SOURCE_DIRECTORY"] != nil {
+		env["CAO_EXTERNAL_INGESTION"]["value"] != "[if(variables('collector'), 'false', 'true')]" || env["CAO_SOURCE_DIRECTORY"] != nil {
 		t.Fatal("runtime credential/proxy boundary changed")
 	}
-	for _, forbidden := range []string{"CAO_DATABASE_ADMIN_URL", "CAO_POSTGRES_OWNER_PASSWORD", "CAO_POSTGRES_RUNTIME_PASSWORD"} {
+	if env["CAO_COLLECT_ADMIT_ONLY"]["value"] != "[if(variables('collector'), 'true', 'false')]" ||
+		env["CAO_COLLECT_NATIVE"]["value"] != "[if(variables('collector'), 'true', 'false')]" {
+		t.Fatal("public web process must admit collector webhooks without running collection")
+	}
+	for _, forbidden := range []string{"CAO_DATABASE_ADMIN_URL", "CAO_POSTGRES_OWNER_PASSWORD", "CAO_POSTGRES_RUNTIME_PASSWORD",
+		"CAO_COLLECT_PRIVATE_KEY", "CAO_COLLECT_PRIVATE_KEY_FILE", "CAO_COLLECT_WORKERS"} {
 		if env[forbidden] != nil {
 			t.Fatalf("web received bootstrap credentials: %s", forbidden)
 		}

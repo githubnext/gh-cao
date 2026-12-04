@@ -2083,14 +2083,23 @@ not authorize cross-repository evidence access.
 - The `azure-container-apps` topology (`internal/topology/`) uses the
   existing process-owned container host with PostgreSQL operational state,
   managed HTTPS ingress and explicitly verified private proxy peers. It reuses
-  private PostgreSQL and the separate provisioning/ingestion job modules, but
-  uses Log Analytics without Application Insights or Redis.
-  A private manual ingestion job publishes explicitly selected adopter snapshots
-  or an explicit empty dataset; builds never download a catalog-owned dataset
-  implicitly. Instance policy, credentials, and target enrollment remain
-  adopter-owned inputs, not public deployment defaults.
-  Web activation is default-off until independently verified provisioning and
-  ingestion succeed. `deploy init --deployment azure-container-apps`,
+  private PostgreSQL and the separate provisioning job module, but uses Log
+  Analytics without Application Insights or Redis.
+  Hosted acquisition is continuous by default (`features.acquisition:
+  collector`): the reusable `server/azure/collector.bicep` module deploys an
+  always-on collector Container App and manual backfill job beside the
+  admission-only web app, sharing the PostgreSQL operational queue. The
+  collection App's installations bound reach, discovery is windowed to run
+  retention, and only collector identities receive the App key. Compact VM
+  profiles run the same workers co-resident with `serve-hosted`. Explicit
+  `acquisition: actions` instead deploys a private manual ingestion job that
+  publishes selected adopter snapshots or an explicit empty dataset; builds
+  never download a catalog-owned dataset implicitly. Instance policy,
+  credentials, collection App installations and target enrollment remain
+  adopter-owned inputs, not public deployment defaults; collection never
+  widens rollout policy.
+  Web and collector activation is default-off until independently verified
+  provisioning and inventory pinning (or explicit ingestion) succeed. `deploy init --deployment azure-container-apps`,
   `deploy generate` and `deploy check` produce an offline review bundle;
   operators separately execute reviewed Container Apps templates. Generation
   does not deploy or establish runtime acceptance. Azure Functions runtime,

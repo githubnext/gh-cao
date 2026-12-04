@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.49.2.45890",
-      "templateHash": "11000907788162770842"
+      "templateHash": "15917857937479354793"
     }
   },
   "parameters": {
@@ -80,6 +80,38 @@
       "type": "int",
       "minValue": 7,
       "maxValue": 3650
+    },
+    "acquisition": {
+      "type": "string",
+      "defaultValue": "collector",
+      "allowedValues": [
+        "collector",
+        "actions"
+      ],
+      "metadata": {
+        "description": "Evidence acquisition: continuous GitHub App collection on the host (default) or published Actions snapshots."
+      }
+    },
+    "githubAppId": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Collection GitHub App identifier whose installations define acquisition scope."
+      }
+    },
+    "nativeInventoryDigest": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Lowercase SHA-256 of reviewed native inventory bytes pinned in PostgreSQL before activation."
+      }
+    },
+    "controlRepository": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Control repository (owner/name) named by the reviewed native inventory."
+      }
     }
   },
   "resources": [
@@ -573,12 +605,17 @@
         "githubAllowedTeams": "[parameters('githubAllowedTeams')]",
         "githubAllowedUsers": "[parameters('githubAllowedUsers')]",
         "githubAdminUsers": "[parameters('githubAdminUsers')]",
-        "postgresRunRetentionDays": "[parameters('postgresRunRetentionDays')]"
+        "postgresRunRetentionDays": "[parameters('postgresRunRetentionDays')]",
+        "acquisition": "[parameters('acquisition')]",
+        "githubAppId": "[parameters('githubAppId')]",
+        "nativeInventoryDigest": "[parameters('nativeInventoryDigest')]",
+        "controlRepository": "[parameters('controlRepository')]",
+        "githubAppWebhookUrl": "[format('https://{0}/api/github/webhook', reference(resourceId('Microsoft.Resources/deployments', 'compact-dashboard-host'), '2025-04-01').outputs.hostName.value)]"
       }
     },
     "runtimeActivation": {
       "type": "string",
-      "value": "staged: provision database authority, retained evidence, runtime secrets, reviewed host policy and HTTPS before starting CAO"
+      "value": "[if(equals(parameters('acquisition'), 'collector'), 'staged: provision database authority, pin reviewed native inventory, runtime secrets including the collection App key, reviewed host policy and HTTPS before starting CAO with continuous collection', 'staged: provision database authority, retained evidence, runtime secrets, reviewed host policy and HTTPS before starting CAO')]"
     }
   }
 }

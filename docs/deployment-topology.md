@@ -40,7 +40,7 @@ The same input samples are shipped by the command and exercised by Go tests:
 | --- | --- | --- | --- |
 | `single-vm` | One persistent VM; hosted Go + OAuth + direct TLS | On that same VM, socket/loopback only | Existing external Key Vault; no new managed database |
 | `minimal-azure` | One persistent hosted Go VM | Private Azure Flexible Server | Private DNS; existing external Key Vault |
-| `azure-container-apps` | One hosted Go replica on Container Apps Consumption, managed HTTPS | Private Azure Flexible Server | ACR, target vault, provisioning/ingestion jobs and Log Analytics |
+| `azure-container-apps` | One hosted Go replica plus an always-on collector on Container Apps Consumption, managed HTTPS | Private Azure Flexible Server | ACR, target vault, provisioning/backfill jobs and Log Analytics |
 | `full-azure` | Container Apps plus separate staged archive/receive/dispatch hosts | Private Azure Flexible Server | Private Blob session lake, separate lake ADX destination and gateway; activation requires independent review |
 
 ```sh
@@ -56,9 +56,14 @@ silently substitute SQLite or volatile memory. VM runtime activation, disk
 setup, schema bootstrap, TLS and evidence ingestion are explicit runbook steps.
 Existing vaults are external prerequisites, not free or verified resources.
 
-The supported profiles allow explicitly selected verified snapshots. Container Apps may additionally
-stage explicitly selected archive and gateway infrastructure; the base profile
-does not support collector acquisition, OTLP or base ADX analytics.
+Every profile defaults to continuous collection (`features.acquisition:
+collector`): a read-only GitHub App's webhooks are admitted by the hosted
+dashboard and collection workers keep PostgreSQL current. Container Apps runs
+the workers as a separate always-on app; VM profiles run them co-resident with
+`serve-hosted`. `features.acquisition: actions` explicitly selects verified
+snapshots instead. Container Apps may additionally stage explicitly selected
+archive and gateway infrastructure; the base profile does not support OTLP or
+base ADX analytics.
 Incompatible combinations fail rather than carrying hidden full-stack services.
 These are explicitly acquired operational inputs, not
 the public synthetic Pages demo. Production serves the complete Go/PostgreSQL
@@ -76,17 +81,25 @@ gh cao deploy check /private/operator/containers-plan
 
 This profile uses a Container Apps **Consumption** environment. The
 same Go `serve-hosted` process serves built assets, OAuth, server-side PostgreSQL
-queries and revision events on one origin. Private PostgreSQL, separate
-privileged provisioning and runtime-only ingestion identities, scoped Key Vault
-references and managed-identity ACR pulls remain. Log Analytics receives
+queries and revision events on one origin, and admits signed collection App
+webhooks without holding the App key. A separate always-on collector Container
+App (one minimum replica) runs the `collect` role against the same PostgreSQL
+queue, and a manual backfill job handles explicit cold-start repopulation.
+Private PostgreSQL, a separate privileged provisioning identity, a
+runtime-only collector identity, scoped Key Vault references and
+managed-identity ACR pulls remain. Log Analytics receives
 container logs; Application Insights and Redis are not provisioned.
 
-Supply immutable `dashboardImage`, `provisioningImage` and `ingestionImage`
-references in the selected `containerRegistryName`, plus `keyVaultName`,
-`deploymentName`, `location`, OAuth allowlists, administrators and explicit
-retention. Six input-vault secret references are required, including
-`githubWebhookSecret` for the existing hosted runtime. The dashboard image must
-contain the operator's reviewed `cao.json` with `target.module: container`,
+Supply immutable `dashboardImage`, `provisioningImage` and `collectorImage`
+(server/Dockerfile `collector-runtime`) references in the selected
+`containerRegistryName`, plus `keyVaultName`, `deploymentName`, `location`,
+OAuth allowlists, administrators, explicit retention and the collection
+parameters above. Seven input-vault secret references are required, including
+`githubWebhookSecret` for webhook admission and `collectorPrivateKey`, which is
+granted only to the collector identities. The collector windows historical
+discovery to the run retention. With explicit `acquisition: actions`, supply
+`ingestionImage` and the original six secrets instead. The dashboard and
+collector images must contain the operator's reviewed `cao.json` with `target.module: container`,
 `target.replicas: 1` and `operational-store.backend: postgres`.
 
 The fixed VNet is `10.45.0.0/16`, with separate Container Apps and PostgreSQL
@@ -103,15 +116,18 @@ forwarding privately to HTTP port 8080. No trust bypass or alternate public
 container port is provided. Verify revision-stream reconnection.
 
 The default `runtimeEnabled: false` stages infrastructure and manual job
-definitions without creating the web app. Separately bootstrap ACR and build
-approved images; deploy infrastructure, run provisioning to successful
-completion, then explicitly selected snapshot/empty ingestion. Only then
-regenerate and approve a bundle with `runtimeEnabled: true`. ARM dependencies
+definitions without creating the web or collector apps. Separately bootstrap
+ACR and build approved images; deploy infrastructure, run provisioning to
+successful completion, then pin the reviewed inventory with
+`cao-dashboard provision-inventory` (or, with `acquisition: actions`, run
+explicitly selected snapshot/empty ingestion). Only then regenerate and approve
+a bundle with `runtimeEnabled: true` and point the collection App webhook at
+the `githubAppWebhookUrl` output. ARM dependencies
 do not execute or verify jobs. Follow the generated runbook for exact outputs,
 OAuth callback registration, deployed digest checks and application readiness;
 TCP platform probes establish only listener availability.
 
-This profile currently supports public OAuth ingress and explicitly selected snapshots only.
+This profile currently supports public OAuth ingress only.
 Unsupported optional features fail closed. Azure Functions runtime, deployment
 commands, receipts and local harness support are retired; there is no native
 apply command. Operators execute the reviewed templates separately.
@@ -200,7 +216,7 @@ version: 1
 backend: azure
 features:
   deployment: azure-container-apps # single-vm | minimal-azure | azure-container-apps
-  acquisition: actions
+  acquisition: collector # default continuous collection | actions (explicit snapshots)
   ingress: public # public OAuth for Container Apps
   analytics: none
   telemetry: none
@@ -217,8 +233,14 @@ list are supplied when omitted; allow at least one organization, team or user.
 `azure.secrets` maps secure parameter names to secret names under
 `azure.secretVaultId`. Optional secure parameters use the same mechanism.
 
-The Container Apps profile supports public OAuth ingress and explicitly selected snapshots,
-not collector acquisition, private ingress, OTLP or base ADX analytics.
+Continuous collection requires `githubAppId` (the read-only collection App),
+`nativeInventoryDigest` (lowercase SHA-256 of the reviewed source inventory),
+`controlRepository` (`owner/name`) and a `collectorPrivateKey` entry in
+`azure.secrets`; Container Apps also requires an immutable `collectorImage`.
+Missing or malformed values fail generation rather than falling back to
+snapshots. Explicit `acquisition: actions` requires `ingestionImage` on
+Container Apps and rejects collector parameters. The Container Apps profile
+supports public OAuth ingress, not private ingress, OTLP or base ADX analytics.
 Optional archive/gateway infrastructure has its own explicit activation gates
 and does not broaden this runtime contract.
 

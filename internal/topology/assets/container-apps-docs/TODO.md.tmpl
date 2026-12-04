@@ -4,12 +4,17 @@
   VNet overlap, provider registration, capacity, paid SKUs and platform TLS policy.
 - Verify existing input vault and new target vault governance, scoped grants,
   secret rotation, purge protection and distinct PostgreSQL role passwords.
-- Build and approve immutable images with the operator's container/PostgreSQL
-  host policy and verified snapshot or deliberately empty evidence.
+{{if eq .Topology.Features.Acquisition "collector"}}- Build and approve immutable dashboard, provisioning and collector images
+  with the operator's container/PostgreSQL host policy.
+- Create the read-only collection App, store its private key in the input
+  vault, review its installations and pin the reviewed source inventory digest.{{else}}- Build and approve immutable images with the operator's container/PostgreSQL
+  host policy and verified snapshot or deliberately empty evidence.{{end}}
 - Review MANIFEST.md, RULES.md, GITHUB-APPS.md and AGENT-MCP.md. MCP stays off.
 - Validate Bicep and independently review what-if; generation is not apply.
-- Deploy infrastructure with runtimeEnabled false, then wait for successful
-  exact provisioning and ingestion executions before enabling the app.
+{{if eq .Topology.Features.Acquisition "collector"}}- Deploy infrastructure with runtimeEnabled false, then wait for successful
+  exact provisioning and inventory pinning before enabling the web and
+  collector apps. Verify webhook admission, collection progress and backlog.{{else}}- Deploy infrastructure with runtimeEnabled false, then wait for successful
+  exact provisioning and ingestion executions before enabling the app.{{end}}
 - Confirm HTTPS/OAuth, trusted proxy peers and spoof rejection, private verified
   PostgreSQL TLS, image digests, readiness, logs, retention and restore.
 - Explicitly accept single-replica/database failure domains and the unencrypted

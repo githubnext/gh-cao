@@ -34,7 +34,7 @@ func validRunObservation(value string) bool {
 func validRunEnumeration(task RunTask) bool {
 	e := task.Enumeration
 	if e == nil || task.RunID != 0 || task.Attempt != 0 || task.ScopeEpoch <= 0 ||
-		e.WorkflowID < 0 || e.Page <= 0 || e.Page > 10000 || e.WindowDays < 0 || e.WindowDays > 365 ||
+		e.WorkflowID < 0 || e.Page <= 0 || e.Page > 10000 || e.WindowDays < 0 || e.WindowDays > MaxWindowDays ||
 		e.After.IsZero() || !e.After.Before(e.Before) ||
 		e.Before.Nanosecond() != 0 || e.After.Nanosecond() != 0 {
 		return false
@@ -60,8 +60,8 @@ func (b Backfill) enqueueNativeHistory(ctx context.Context, repositories []enrol
 	if err := b.Queue.EnsureRuns(ctx); err != nil {
 		return 0, 0, err
 	}
-	if b.WindowDays < 0 || b.WindowDays > 365 {
-		return 0, 0, errors.New("native historical window must be between 0 and 365 days")
+	if b.WindowDays < 0 || b.WindowDays > MaxWindowDays {
+		return 0, 0, errors.New("native historical window must be between 0 and 3650 days")
 	}
 	before := b.runBefore
 	if before.IsZero() {
