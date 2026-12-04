@@ -233,6 +233,9 @@ func (o Outcome) EvaluateSafeOutput(outputType string) AdoptionEvaluation {
 			return AdoptionEvaluation{Status: "pending", Signal: "open", SurvivalRequired: true}
 		case o.State != "closed":
 			return AdoptionEvaluation{Status: "unknown", Signal: "missing_resolution_evidence"}
+		case o.CloseActor == "Bot" && o.Merged && o.DispositionAt != nil:
+			return AdoptionEvaluation{Status: "accepted", Signal: "merged_by_automation", AcceptanceKind: "automation",
+				AcceptedAt: copiedTime(o.DispositionAt), SurvivalRequired: true}
 		case o.CloseActor == "Bot":
 			return AdoptionEvaluation{Status: "lifecycle", Signal: "lifecycle", SurvivalRequired: true}
 		case o.CloseActor != "User" || o.DispositionAt == nil:
@@ -251,6 +254,9 @@ func (o Outcome) EvaluateSafeOutput(outputType string) AdoptionEvaluation {
 			return AdoptionEvaluation{Status: "pending", Signal: "open", SurvivalRequired: true}
 		case o.State != "closed":
 			return AdoptionEvaluation{Status: "unknown", Signal: "missing_resolution_evidence"}
+		case o.CloseActor == "Bot" && o.StateReason == "completed" && o.DispositionAt != nil:
+			return AdoptionEvaluation{Status: "accepted", Signal: "completed_by_automation", AcceptanceKind: "automation",
+				AcceptedAt: copiedTime(o.DispositionAt), SurvivalRequired: true}
 		case o.CloseActor == "Bot":
 			return AdoptionEvaluation{Status: "lifecycle", Signal: "lifecycle", SurvivalRequired: true}
 		case o.CloseActor != "User" || o.DispositionAt == nil:

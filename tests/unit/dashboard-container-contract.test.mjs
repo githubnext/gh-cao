@@ -9,7 +9,7 @@ async function text(path) {
 }
 
 test("server and native CLI builds require the CA-compromise-patched Go toolchain", async () => {
-  for (const path of ["go.mod", "server/go.mod", "internal/dashboardquery/go.mod"]) {
+  for (const path of ["go.mod", "server/go.mod", "internal/dashboardquery/go.mod", "internal/valueprocedure/go.mod"]) {
     const module = await text(path);
     assert.match(module, /^go 1\.27\.3$/m, `${path} must reject unpatched Go 1.27 toolchains`);
   }

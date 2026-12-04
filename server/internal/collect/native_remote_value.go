@@ -143,6 +143,9 @@ func (p NativeValueService) collectRemoteValue(
 	if entry.Workflow == dependabotValueWorkflow {
 		return p.collectDependabotValue(ctx, repository, installation, entry, policyDigest, base, cache, sharedRequirements)
 	}
+	if valueMeasureCollector(entry.Collector) {
+		return p.collectValueProcedure(ctx, repository, installation, entry, policyDigest)
+	}
 	ctx, cancel := context.WithTimeout(ctx, 8*time.Minute)
 	defer cancel()
 	if err := reviewedRemoteValue(entry); err != nil {
@@ -277,7 +280,7 @@ func (p NativeValueService) remoteValueRegistrationCurrent(
 	for _, current := range entries {
 		if enrolled && owner == installation && currentDigest == digest &&
 			strings.EqualFold(current.Repository, repository) && current.Workflow == entry.Workflow &&
-			current.Collector == entry.Collector && current.APIRequests == entry.APIRequests &&
+			current.Collector == entry.Collector && current.APIRequests == entry.APIRequests && current.Start == entry.Start &&
 			remoteValueAcquisitionEqual(current.Acquisition, entry.Acquisition) {
 			return nil
 		}

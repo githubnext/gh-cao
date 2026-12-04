@@ -218,9 +218,11 @@ func validDisposition(audit model.Row, pull bool) bool {
 		return true
 	}
 	if pull {
-		return status == "accepted" && signal == "merged" || status == "rejected" && signal == "closed_without_merge"
+		return status == "accepted" && (signal == "merged" || signal == "merged_by_automation") ||
+			status == "rejected" && signal == "closed_without_merge"
 	}
-	return status == "accepted" && signal == "completed" || status == "rejected" && signal == "closed_not_planned" ||
+	return status == "accepted" && (signal == "completed" || signal == "completed_by_automation") ||
+		status == "rejected" && signal == "closed_not_planned" ||
 		status == "unknown" && signal == "missing_resolution_evidence"
 }
 

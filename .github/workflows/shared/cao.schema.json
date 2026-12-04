@@ -116,7 +116,8 @@
               "enabled": { "type": "boolean" },
               "repository": { "$ref": "#/$defs/repository" },
               "workflow": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
-              "collector": { "type": "string", "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))[A-Za-z0-9._/-]+\\.mjs$" },
+              "collector": { "type": "string", "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))[A-Za-z0-9._/-]+\\.mjs$|^\\.github/value-measures/[a-z0-9]+(?:-[a-z0-9]+)*\\.json$" },
+              "start": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
               "api-requests": { "type": "integer", "minimum": 1, "maximum": 1000 },
               "acquisition": {
                 "type": "object",

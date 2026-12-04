@@ -9,6 +9,7 @@ on:
       - scripts/run-unit-area.mjs
       - tests/unit/cao-go-ci-plan.test.mjs
       - internal/dashboardquery/**
+      - internal/valueprocedure/**
       - internal/cli/**
       - go.mod
       - go.sum
@@ -41,6 +42,7 @@ on:
       - scripts/run-unit-area.mjs
       - tests/unit/cao-go-ci-plan.test.mjs
       - internal/dashboardquery/**
+      - internal/valueprocedure/**
       - internal/cli/**
       - go.mod
       - go.sum
@@ -357,6 +359,12 @@ jobs:
         run: go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.14.0
       - name: Check shared local query engine
         working-directory: internal/dashboardquery
+        run: |
+          golangci-lint fmt --diff
+          golangci-lint run ./...
+          go test ./...
+      - name: Check shared value procedure
+        working-directory: internal/valueprocedure
         run: |
           golangci-lint fmt --diff
           golangci-lint run ./...

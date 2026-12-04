@@ -197,3 +197,43 @@ func TestNativeValueOptInRejectsInvalidAcquisitionRequirements(t *testing.T) {
 		}
 	}
 }
+
+func TestNativeValueOptInStagesReviewedValueMeasure(t *testing.T) {
+	declaration, err := os.ReadFile("../../.github/value-measures/schema-feature-coverage.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	nativeManagementDirectory(t)
+	writeTestFile(t, policyPath, nativeManagementPolicy)
+	writeTestFile(t, ".github/value-measures/daily-review.json", string(declaration))
+	for name, flags := range map[string]map[string]string{
+		"missing start": {},
+		"invalid start": {"start": "2026-02-30"},
+		"api ceiling":   {"start": "2026-03-05", "api-requests": "5"},
+	} {
+		cmd, _ := nativeManagementCommand()
+		cmd.Flags().String("collector", ".github/value-measures/daily-review.json", "")
+		for flag, value := range flags {
+			cmd.Flags().String(flag, value, "")
+		}
+		if err := nativeValueConfigure(cmd, []string{"owner/repo", "daily-review"}, true); err == nil {
+			t.Fatalf("%s: accepted invalid value-measure registration", name)
+		}
+	}
+	cmd, _ := nativeManagementCommand()
+	cmd.Flags().String("collector", ".github/value-measures/daily-review.json", "")
+	cmd.Flags().String("start", "2026-03-05", "")
+	if err := nativeValueConfigure(cmd, []string{"owner/repo", "daily-review"}, true); err != nil {
+		t.Fatal(err)
+	}
+	policy, err := nativeReadValidatedPolicy()
+	if err != nil {
+		t.Fatal(err)
+	}
+	entry := policy["control-plane"].(map[string]any)["campaigns"].(map[string]any)["activity"].(map[string]any)["workflow-values"].([]any)[0].(map[string]any)
+	requirements := entry["acquisition"].(map[string]any)["requirements"].([]any)
+	if entry["start"] != "2026-03-05" || entry["api-requests"] != nil || len(requirements) != 3 ||
+		requirements[0].(map[string]any)["primitive"] != "git.first-parent-history.v1" {
+		t.Fatalf("value measure was not staged with its frozen Git reads: %+v", entry)
+	}
+}

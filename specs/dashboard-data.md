@@ -2620,11 +2620,24 @@ event identity. Repeated collection of the same output enriches one row.
 Different outputs in one Run remain distinct even when they share a provider
 resource.
 
-A successful `safe_output.result` SHALL establish `deliveryState=delivered` at
-the result's event clock. The `SafeOutputAdoptionRule` registry version
+Delivery happens at the end of the workflow run. gh-aw applies safe outputs
+only in the run's `safe_outputs` job, which runs after the agent job and a
+successful threat-detection job; only the reporting `conclusion` job follows
+it. A successful `safe_output.result` from that job SHALL establish
+`deliveryState=delivered` at the result's event clock. The run's `completed_at`
+MAY be later by the `conclusion` job's duration and SHALL NOT replace the
+result clock. A cancelled run, or a run whose detection fails or is skipped,
+has no `safe_outputs` job and therefore no delivery. A later `conclusion`
+failure SHALL NOT retract an existing delivery. Failed, errored, skipped, and
+`noop` results SHALL NOT create a lifecycle row. Adoption is a later, independent event: any actor (human, bot,
+agent, or GitHub Action) MAY accept the delivered item at any time, as defined
+per type by the registry, and the accepting actor class remains distinguishable.
+The `SafeOutputAdoptionRule` registry version
 `gh-aw-v1.2.3-adoption-v1` SHALL classify every registered type:
 
-- proposal types remain `pending` until authoritative human lifecycle evidence;
+- proposal types remain `pending` until authoritative acceptance evidence; a
+  `Bot` merge or completed closure is `accepted` with an `*_by_automation`
+  signal, and other `Bot` closures are `lifecycle`;
 - fallback types become `accepted` at authoritative delivery time;
 - infrastructure and diagnostic types become `not_applicable`;
 - unknown or custom types remain `unknown`.
@@ -3652,6 +3665,15 @@ boundaries, numeric zero, null/unavailable, partial/interim states and evaluator
 population and evidence fingerprints SHALL survive publication and ingestion.
 An explicit `workflow_path`, when supplied, SHALL match the workflow filename
 stem and establish only an observed unknown-state Workflow, not registration.
+
+The reviewed native `gh-aw-value` procedure collector SHALL project its
+cadence-aligned native snapshots into the same schema-v2 measurement contract
+and publish them atomically with the rich evidence packet. A missing or
+unmeasured cutoff SHALL remain an explicit unavailable assessment, never zero;
+an incomplete refresh SHALL NOT discard previously accepted measurements.
+Campaign identity on these observations SHALL be resolved from the exact
+canonical Workflow-to-Campaign relationship, while campaign membership and
+worker eligibility SHALL continue to come only from canonical topology.
 
 The `workflow-value-measurements` logical source SHALL project those original
 assessments. Its workflow route is available only when retained workflow metadata

@@ -26,11 +26,14 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON :"schema".daily_run_counts TO :"runtime"
 GRANT SELECT, INSERT, UPDATE, DELETE ON :"schema".run_count_contributions TO :"runtime";
 GRANT SELECT, INSERT, UPDATE ON :"schema".daily_run_count_state TO :"runtime";
 REVOKE ALL ON :"schema".cao_value_publications,
+    :"schema".cao_value_proof_files, :"schema".cao_value_collection_costs,
     :"schema".operational_value_evidence, :"schema".operational_value_evidence_facts
     FROM PUBLIC, :"runtime";
 GRANT SELECT, INSERT, UPDATE ON :"schema".cao_value_publications TO :"runtime";
 GRANT SELECT, INSERT, DELETE ON
+    :"schema".cao_value_proof_files,
     :"schema".operational_value_evidence, :"schema".operational_value_evidence_facts TO :"runtime";
+GRANT SELECT, INSERT, UPDATE, DELETE ON :"schema".cao_value_collection_costs TO :"runtime";
 REVOKE ALL ON
     :"schema".cao_sample_repositories, :"schema".cao_sample_campaigns, :"schema".cao_sample_workflows,
     :"schema".cao_sample_runs, :"schema".cao_sample_audits, :"schema".cao_sample_domains,

@@ -1007,6 +1007,18 @@ gh cao value publish github/gh-aw daily-file-diet \
   --input daily-file-diet-pulse-evidence.jsonl
 ```
 
+Convert a reviewed native `gh aw value` schema-1 report into the same envelope
+before publishing it. The command is offline; `--reviewed-measure` attests human
+review of the exact measure, and a report with an unavailable measure produces
+no evidence rather than a zero outcome:
+
+```bash
+gh cao value import github/gh-aw schema-feature-coverage \
+  --report schema-feature-coverage.json --reviewed-measure \
+  --output schema-feature-coverage-evidence.jsonl
+```
+
+
 The server must support value publication and already contain the observed
 repository and workflow. Hosted publication requires an authorized
 administrator's current, stepped-up OAuth session: supply its cookie value in
@@ -1065,6 +1077,24 @@ A failed refresh retains the last accepted capture without changing
 its timestamp or inventing a zero. Disable stops future collection, not history.
 An explicit disable persists even if the skill is used again.
 See the [collector contract](operational-value.md#recurring-collection-after-opt-in).
+
+A reviewed native `gh aw value` outcome measure registers its declaration
+instead of a `.mjs` collector. Commit the declaration byte-for-byte at
+`.github/value-measures/WORKFLOW.json`; committing it is the review attestation.
+`--start` is the reviewed first measured date:
+
+```bash
+gh cao value enable github/gh-aw schema-feature-coverage \
+  --collector .github/value-measures/schema-feature-coverage.json --start 2026-03-05
+```
+
+The registration freezes three immutable Git reads (first-parent history, commit
+inventory and blob measurement) and takes no `--api-requests`. Hosted collection
+backfills weekly readings at noon UTC from `--start` in bounded batches, reuses
+readings already published for the same measure, and continues the series that
+`value import` started for that workflow. Readings the evaluator cannot produce
+stay unavailable rather than zero. Changing the declaration digest fails closed;
+register a changed measure as a new series.
 
 ### Diagnose the installation
 

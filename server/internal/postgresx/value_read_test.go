@@ -19,6 +19,19 @@ func TestReadOperationalValueValidatesExactPair(t *testing.T) {
 	}
 }
 
+func TestReadValueProcedureCampaignUsesCanonicalWorkflowLink(t *testing.T) {
+	store, _ := nativeTestStore(t)
+	packet := evidencePacket(t)
+	seedPublicationParents(t, store, packet)
+	campaign, campaignID, err := store.ReadValueProcedureCampaign(t.Context(), "octo/example", "verify-bugs")
+	if err != nil || campaign != "example" || campaignID != "value-campaign" {
+		t.Fatalf("canonical worker campaign = %q/%q, err=%v", campaign, campaignID, err)
+	}
+	if _, _, err := store.ReadValueProcedureCampaign(t.Context(), "octo/example", "other-workflow"); !errors.Is(err, ErrValueParentMissing) {
+		t.Fatalf("unobserved workflow was assigned campaign membership: %v", err)
+	}
+}
+
 func TestReadOperationalValueHosted(t *testing.T) {
 	store, config := nativeTestStore(t)
 	if _, err := store.ReadOperationalValue(t.Context(), "octo/example", "verify-bugs"); !errors.Is(err, ErrValueParentMissing) {

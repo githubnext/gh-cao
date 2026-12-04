@@ -32,6 +32,7 @@ type remoteValueEntry struct {
 	APIRequests int                     `json:"api-requests"`
 	Enabled     *bool                   `json:"enabled"`
 	Acquisition *remoteValueAcquisition `json:"acquisition,omitempty"`
+	Start       string                  `json:"start,omitempty"`
 	Raw         json.RawMessage         `json:"-"`
 }
 
@@ -197,7 +198,7 @@ func (p NativeValueService) remoteValuePlan(ctx context.Context) ([]remoteValueE
 		if !ok || entry.Collector != registration.Collector || entry.Enabled != nil && !*entry.Enabled {
 			return nil, zero, errors.New("reviewed remote Value registration changed during resolution")
 		}
-		if entry.APIRequests > 0 {
+		if entry.APIRequests > 0 || valueMeasureCollector(entry.Collector) {
 			entries = append(entries, entry)
 		}
 	}

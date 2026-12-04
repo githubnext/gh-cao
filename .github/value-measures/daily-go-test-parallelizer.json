@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "go-test-parallel-first-v1",
+  "name": "Top-level Go tests with Parallel as the first statement",
+  "unit": "percent",
+  "direction": "higher_is_better",
+  "evaluator": "git-go-test-parallel-first-v1",
+  "config": {"weekday": "Friday"}
+}

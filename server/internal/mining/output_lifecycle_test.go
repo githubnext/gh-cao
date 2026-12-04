@@ -72,3 +72,21 @@ func TestOutputLifecycleDeliveryRulesCoverFallbackInfraAndUnknown(t *testing.T) 
 		}
 	}
 }
+
+func TestSafeOutputDeliveredExcludesFailedAndNoop(t *testing.T) {
+	for _, tc := range []struct {
+		outputType, status string
+		want               bool
+	}{
+		{"create_issue", "success", true},
+		{"add_comment", "", true},
+		{"noop", "success", false},
+		{"create_pull_request", "failed", false},
+		{"create_issue", "Skipped", false},
+		{" ", "success", false},
+	} {
+		if got := SafeOutputDelivered(tc.outputType, tc.status); got != tc.want {
+			t.Fatalf("SafeOutputDelivered(%q, %q) = %v, want %v", tc.outputType, tc.status, got, tc.want)
+		}
+	}
+}

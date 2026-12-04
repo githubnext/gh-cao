@@ -13,6 +13,7 @@ on:
       - package-lock.json
       - server/**
       - internal/dashboardquery/**
+      - internal/valueprocedure/**
       - dashboard/**
       - tests/unit/kubernetes-local.test.mjs
       - tests/integration/kubernetes-kind.test.mjs

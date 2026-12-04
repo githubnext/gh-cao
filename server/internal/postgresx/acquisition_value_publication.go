@@ -20,6 +20,15 @@ func (a Acquisition) PublishValue(
 	ctx context.Context, scope collectnative.EnrollmentScope, previous, packet model.Row,
 	files []ValueProofFile, updatedAt time.Time,
 ) (ValuePublication, error) {
+	return a.PublishValueWithMeasurements(ctx, scope, previous, packet, files, nil, updatedAt)
+}
+
+// PublishValueWithMeasurements atomically publishes the evidence packet, its
+// compact native observations, and reusable acquisition proof.
+func (a Acquisition) PublishValueWithMeasurements(
+	ctx context.Context, scope collectnative.EnrollmentScope, previous, packet model.Row,
+	files []ValueProofFile, measurements []model.Row, updatedAt time.Time,
+) (ValuePublication, error) {
 	if scope.Epoch <= 0 || scope.InstallationID <= 0 || !validEnrollmentRepository(scope.Repository) {
 		return ValuePublication{}, collectnative.ErrIdentity
 	}
@@ -49,7 +58,8 @@ func (a Acquisition) PublishValue(
 	ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
 	defer cancel()
 	return a.store.publishOperationalValue(ctx, row, &valueProofPublication{
-		repository: scope.Repository, workflow: workflow, files: files, updatedAt: updatedAt,
+		repository: scope.Repository, workflow: workflow, files: files,
+		measurements: measurements, updatedAt: updatedAt,
 		scope: &scope, previous: previousDigest,
 	})
 }

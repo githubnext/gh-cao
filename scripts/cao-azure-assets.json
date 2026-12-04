@@ -27,6 +27,7 @@
   "dashboard/site/tsconfig.json",
   "internal/dashboardquery/",
   "internal/topology/assets/container-apps/",
+  "internal/valueprocedure/",
   "server/Dockerfile",
   "server/azure/provision.sh",
   "server/azure/provision.sql",

@@ -74,9 +74,11 @@ func valueRuntimeRoleStore(t *testing.T, owner *Store, config *pgx.ConnConfig) *
 	}
 	requiredPrivileges := map[string][]string{
 		"cao_value_publications":           {"SELECT", "INSERT", "UPDATE"},
+		"cao_value_proof_files":            {"SELECT", "INSERT", "DELETE"},
 		"operational_value_evidence":       {"SELECT", "INSERT", "DELETE"},
 		"operational_value_evidence_facts": {"SELECT", "INSERT", "DELETE"},
 		"cao_sample_cao_quality":           {"SELECT", "INSERT", "DELETE"},
+		"operational_values":               {"SELECT", "INSERT", "DELETE"},
 	}
 	for _, table := range statisticalTables {
 		requiredPrivileges[table.name] = []string{"SELECT", "INSERT", "DELETE"}
@@ -90,7 +92,7 @@ func valueRuntimeRoleStore(t *testing.T, owner *Store, config *pgx.ConnConfig) *
 			}
 		}
 		forbidden := []string{"TRUNCATE", "TRIGGER", "REFERENCES"}
-		if strings.HasPrefix(table, "cao_sample_") {
+		if strings.HasPrefix(table, "cao_sample_") || table == "cao_value_proof_files" {
 			forbidden = append(forbidden, "UPDATE")
 		}
 		for _, privilege := range forbidden {
@@ -109,16 +111,30 @@ func TestValuePublicationRuntimeRole(t *testing.T) {
 	store := valueRuntimeRoleStore(t, owner, config)
 	packet := evidencePacket(t)
 	seedPublicationParents(t, store, packet)
-	published, err := store.PublishOperationalValue(t.Context(), packet)
+	scope := nativeValueScope(t, store)
+	published, err := store.Acquisition().PublishValueWithMeasurements(
+		t.Context(), scope, nil, packet, nil,
+		nativeCompactValue(t, "2026-10-19T12:00:00Z", "0.5"), time.Now())
 	if err != nil || !published.Updated {
-		t.Fatalf("production runtime grants cannot publish typed value evidence: %+v %v", published, err)
+		t.Fatalf("production runtime grants cannot publish packet and compact measurement: %+v %v", published, err)
+	}
+	cost := ValueCollectionCost{
+		At: time.Now(), Installation: 7, Repository: "octo/example", Workflow: "verify-bugs",
+		Collector: ".github/value-measures/verify-bugs.json", Succeeded: true,
+	}
+	for range 2 {
+		if err := store.AppendValueCollectionCost(t.Context(), cost); err != nil {
+			t.Fatalf("production runtime grants cannot record Value collection cost: %v", err)
+		}
 	}
 	read, err := store.ReadOperationalValue(t.Context(), "octo/example", "verify-bugs")
 	if err != nil || read["id"] != packet["id"] {
 		t.Fatalf("production runtime grants cannot read typed value evidence: %v", err)
 	}
 	next := recurringPublication(t)
-	updated, err := store.PublishOperationalValue(t.Context(), next)
+	updated, err := store.Acquisition().PublishValueWithMeasurements(
+		t.Context(), scope, read, next, nil,
+		nativeCompactValue(t, "2026-10-20T12:00:00Z", "0.75"), time.Now())
 	if err != nil || !updated.Updated || updated.Revision != published.Revision+1 {
 		t.Fatalf("runtime cannot atomically replace a measured packet and facts: %+v %v", updated, err)
 	}

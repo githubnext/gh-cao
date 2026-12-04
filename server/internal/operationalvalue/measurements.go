@@ -31,6 +31,13 @@ func ReadMeasurements(path string) ([]model.Row, error) {
 	if err != nil {
 		return nil, err
 	}
+	return DecodeMeasurements(content)
+}
+
+func DecodeMeasurements(content []byte) ([]model.Row, error) {
+	if len(content) > 16<<20 {
+		return nil, errors.New("operational Value measurements exceed their byte budget")
+	}
 	scanner := bufio.NewScanner(bytes.NewReader(content))
 	scanner.Buffer(make([]byte, 64*1024), 16<<20)
 	rows := make([]model.Row, 0)
