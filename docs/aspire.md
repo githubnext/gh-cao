@@ -121,12 +121,25 @@ root:
 
 ```bash
 aspire agent init --mcp
+rm -f ~/.copilot/hooks/aspire-telemetry.json
 ```
 
 The plugin loads from `microsoft/aspire-skills` and can run code on your
-machine, so review it before you trust it. `aspire agent init` also installs a
-user-level telemetry hook in `~/.copilot/hooks/aspire-telemetry.json`; set
-`ASPIRE_CLI_TELEMETRY_OPTOUT=true` to opt out.
+machine, so review it before you trust it.
+
+### Disable Aspire telemetry
+
+The repository's `dashboard:aspire*` npm scripts set
+`ASPIRE_CLI_TELEMETRY_OPTOUT=true`. When you run the Aspire CLI directly or
+through the VS Code extension, export it in your shell profile:
+
+```bash
+export ASPIRE_CLI_TELEMETRY_OPTOUT=true
+```
+
+`aspire agent init` installs a user-level telemetry hook in
+`~/.copilot/hooks/aspire-telemetry.json` even when you opt out. Delete that file
+after each run, as shown above.
 
 ## Telemetry
 
