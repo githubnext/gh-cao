@@ -31,8 +31,9 @@ Draft
 
 ## Alternatives Considered
 
-- **Scheduled Actions snapshot ingestion (issue #22205, option 2).** Not chosen. The pull request body explicitly declines to "add scheduled Actions snapshot ingestion". The earlier ADR records the discovery-cost and freshness bounds of scheduled acquisition, but this pull request does not cite them. Whether they were the deciding factor is Not inferable from current pull request evidence.
-- **Keep the per-topology choice, with snapshot ingestion as a selectable hosted option (status quo).** Not chosen. The issue reports that this leaves hosted dashboards empty, and the pull request removes the option. Whether the removal was weighed against preserving an Actions-only story for hosted users is Not inferable from current pull request evidence.
+- **Scheduled Actions snapshot ingestion (issue #22205, option 2).** Not chosen. The pull request author rejected the issue's proposed scheduled-snapshot solution during review: the hosted service should run continuously in the cloud rather than wait for a scheduled snapshot. The repository also has no producer for such a path. `ARCHITECTURE.md` states that no Actions workflow publishes a snapshot artifact, and the `cao-activity.yml` workflow described by the earlier ADR is no longer in the tree. A scheduled path would therefore need a new publisher plus the image rebuild or dataset step that left v0.3.3 hosted dashboards empty. It would also keep the discovery-cost and freshness bounds that the earlier ADR records for scheduled acquisition.
+- **Keep the per-topology choice, with snapshot ingestion as a selectable hosted option (status quo).** Not chosen. The author chose to default to continuous collection, as new Container Apps bundles do, and directed that hosted Actions snapshot ingestion (`features.acquisition: actions`) be deleted rather than kept as an option. With no snapshot producer, a selectable snapshot profile would let generation produce a hosted dashboard that shows only empty evidence. The Actions-free local paths (`gh cao dashboard` and `cao-dashboard ingest --source`) remain for operators without hosted infrastructure.
+- **A configurable or longer hosted history window.** Not chosen. The author fixed the hosted history window at seven days. Container Apps bundles pass `collectionWindowDays: 7` to both the collector app and the backfill job, and the compact VM runbook sets `CAO_COLLECT_WINDOW_DAYS=7`, so hosted bundles do not expose a longer window.
 
 ## Consequences
 
@@ -47,8 +48,8 @@ Draft
 
 - Container Apps gains an always-on collector container. Snapshot-only deployments did not carry this runtime cost.
 - Activation requires a reviewed inventory pinned by digest before the runtime is enabled. Operators must follow four ordered steps.
-- Hosted deployments ingest seven days of run history by default. Older history requires the manual backfill job.
+- Hosted deployments ingest only the last seven days of run history. The manual backfill job repopulates within the same window after a cold start; it does not reach older history.
 - This is a breaking change for existing requirements that set `features.acquisition`. They are rejected and must be edited.
-- **Divergence from the earlier ADR.** `adr/server-webhook-driven-ingestion.md` §1 says the Actions profile "remains the default" and that a deployment without collector configuration "behaves exactly as it does today". For hosted topologies this pull request removes that default and does not update the earlier record. This ADR does not edit it. Maintainers should mark that section superseded for hosted topologies or record a replacement.
-- The offline bundle and local tests do not establish real Azure, managed-identity, or webhook acceptance. The pull request states that the local `npm run check` unit failures are environmental and that `golangci-lint` was not run.
+- **Divergence from the earlier ADR.** `adr/server-webhook-driven-ingestion.md` §1 says the Actions profile "remains the default" and that a deployment without collector configuration "behaves exactly as it does today". For hosted topologies this pull request removes that default. That section now carries a note that, for hosted topologies, it is superseded by this ADR.
+- The offline bundle and local tests do not establish real Azure, managed-identity, or webhook acceptance. The pull request states that the local `npm run check` unit failures are environmental.
 - The collection App's read-only permissions are documented from its subscribed events but are not enforced in server code.
