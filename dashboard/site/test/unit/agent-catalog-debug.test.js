@@ -101,6 +101,50 @@ describe('agent catalog debug logging', () => {
     expect(output.debug).not.toHaveBeenCalled();
   });
 
+  it('logs unknown page lookups with only the identifier length', async () => {
+    const output = { debug: vi.fn() };
+    vi.doMock('../../src/debug.js', async () => {
+      const actual = /** @type {typeof import('../../src/debug.js')} */ (
+        await vi.importActual('../../src/debug.js')
+      );
+      return {
+        ...actual,
+        createDebug: (/** @type {string} */ category) =>
+          actual.createDebug(category, { search: () => '?debug=catalog', output })
+      };
+    });
+    vi.resetModules();
+    const { describePage } = await import('../../src/agent/catalog.js');
+
+    expect(describePage(document, 'insights')?.id).toBe('insights');
+    expect(output.debug).not.toHaveBeenCalledWith('[cao:catalog]', expect.objectContaining({ event: 'describe-page' }));
+
+    expect(describePage(document, 'secret-page-name')).toBeNull();
+    expect(output.debug).toHaveBeenCalledWith(
+      '[cao:catalog]',
+      { event: 'describe-page', status: 'not-found', idLength: 16 }
+    );
+    expect(JSON.stringify(output.debug.mock.calls)).not.toContain('secret-page-name');
+  });
+
+  it('stays silent for unknown pages when debug is disabled', async () => {
+    const output = { debug: vi.fn() };
+    vi.doMock('../../src/debug.js', async () => {
+      const actual = /** @type {typeof import('../../src/debug.js')} */ (
+        await vi.importActual('../../src/debug.js')
+      );
+      return {
+        ...actual,
+        createDebug: (/** @type {string} */ category) => actual.createDebug(category, { search: () => '', output })
+      };
+    });
+    vi.resetModules();
+    const { describePage } = await import('../../src/agent/catalog.js');
+
+    expect(describePage(document, 'missing')).toBeNull();
+    expect(output.debug).not.toHaveBeenCalled();
+  });
+
   it('never logs sensitive payload content, only scalar metadata', async () => {
     const output = { debug: vi.fn() };
     vi.doMock('../../src/debug.js', async () => {

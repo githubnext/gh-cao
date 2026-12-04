@@ -35,8 +35,11 @@ func solveContainerApps(ctx context.Context, input Requirements) (Solution, erro
 			return result, fmt.Errorf("invalid Azure resource name: %s", name)
 		}
 	}
+	if err := validateCollection(value); err != nil {
+		return result, err
+	}
 	registry, _ := value("containerRegistryName").(string)
-	for _, name := range []string{"dashboardImage", "provisioningImage", "ingestionImage"} {
+	for _, name := range []string{"dashboardImage", "provisioningImage", "collectorImage"} {
 		image, _ := value(name).(string)
 		prefix := strings.ToLower(registry) + ".azurecr.io/"
 		if !strings.HasPrefix(image, prefix) || !match(`^[a-z0-9][a-z0-9._/-]*@sha256:[a-f0-9]{64}$`, strings.TrimPrefix(image, prefix)) {
@@ -69,10 +72,12 @@ func solveContainerApps(ctx context.Context, input Requirements) (Solution, erro
 		return result, err
 	}
 	for name, secret := range input.Azure.Secrets {
-		if slices.Contains(runtimeSecrets, name) {
+		// The collector key is a Bicep parameter so the baseline can place it in
+		// the destination vault for the private collector identity only.
+		if slices.Contains(runtimeSecrets, name) && name != "collectorPrivateKey" {
 			continue
 		}
-		if !slices.Contains(containerAppsSecretNames, name) {
+		if !slices.Contains(containerAppsSecretNames, name) && name != "collectorPrivateKey" {
 			return result, fmt.Errorf("unknown Container Apps secret reference: %s", name)
 		}
 		ref := &SecretReference{SecretName: secret}

@@ -30,18 +30,24 @@ import (
 
 func hostedNativeInventory(t *testing.T) collectnative.InventorySnapshot {
 	t.Helper()
+	return nativeInventoryFor(t, "octo", "api")
+}
+
+func nativeInventoryFor(t *testing.T, owner, repository string) collectnative.InventorySnapshot {
+	t.Helper()
+	control := owner + "/" + repository
 	provenance := collectnative.InventoryProvenance{
-		SourceRepository: "octo/api", SourceSHA: strings.Repeat("a", 40), PolicySHA: strings.Repeat("b", 40),
+		SourceRepository: control, SourceSHA: strings.Repeat("a", 40), PolicySHA: strings.Repeat("b", 40),
 	}
 	content := []byte(fmt.Sprintf(`{
-		"version":1,"controlRepository":"octo/api","policyResolution":"available",
-		"sourceRepository":"octo/api","sourceSHA":%q,"policySHA":%q,
+		"version":1,"controlRepository":%[1]q,"policyResolution":"available",
+		"sourceRepository":%[1]q,"sourceSHA":%[4]q,"policySHA":%[5]q,
 		"sources":{
 			"campaigns":{"source":"campaigns","rows":[{"campaign":"security","campaign-name":"Security","campaign-mode":"review","campaign-enabled":false,"campaign-source":"octo/catalog/security","campaign-version":"aaaaaaaaaaaa","campaign-current-version":"unknown","campaign-update-state":"unknown"}]},
-			"repositories":{"source":"repositories","rows":[{"organization":"octo","repository":"api","visibility":"private"}]},
-			"workflows":{"source":"workflows","rows":[{"organization":"octo","repository":"api","workflow":".github/workflows/test.md","workflow-name":"Test","workflow-role":"worker","workflow-source-kind":"source-managed","campaign":"security","inventory-ready":false,"admission-status":"blocked","admission-reason":"worker-disabled","gh-aw-version":"unknown","rollout-mode":"review"}]},
+			"repositories":{"source":"repositories","rows":[{"organization":%[2]q,"repository":%[3]q,"visibility":"private"}]},
+			"workflows":{"source":"workflows","rows":[{"organization":%[2]q,"repository":%[3]q,"workflow":".github/workflows/test.md","workflow-name":"Test","workflow-role":"worker","workflow-source-kind":"source-managed","campaign":"security","inventory-ready":false,"admission-status":"blocked","admission-reason":"worker-disabled","gh-aw-version":"unknown","rollout-mode":"review"}]},
 			"configuration-policy":{"source":"configuration-policy","rows":[{"path":".github/workflows/cao.json","raw":"synthetic reviewed policy","document":{"control-plane":{"mode":"review"}},"diagnostics":[{"severity":"valid","title":"Policy is valid"}]}]}
-		}}`, provenance.SourceSHA, provenance.PolicySHA))
+		}}`, control, owner, repository, provenance.SourceSHA, provenance.PolicySHA))
 	sum := sha256.Sum256(content)
 	snapshot, err := collectnative.NewInventorySnapshot(content, hex.EncodeToString(sum[:]), provenance)
 	if err != nil {

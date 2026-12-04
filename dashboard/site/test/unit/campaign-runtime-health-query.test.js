@@ -278,3 +278,22 @@ it('counts failed campaign dispatches by reason in the worker query', () => {
   ).sort()).toEqual(['a:Stale:1', 'a:Timeout:2', 'b:Timeout:1']);
   expect(result['campaign-dispatch-failure-reasons'].rows[0]['failed-dispatches']).toBe(2);
 });
+
+it('counts retained campaign worker issues by status detail in the worker query', () => {
+  const query = dashboard.queries.find(
+    (/** @type {{ name?: string }} */ candidate) => candidate.name === 'campaign-issue-status-counts'
+  );
+  const rows = [
+    { campaign: 'a', 'safe-output': 'i1', 'issue-status-detail': 'Open' },
+    { campaign: 'a', 'safe-output': 'i2', 'issue-status-detail': 'Open' },
+    { campaign: 'a', 'safe-output': 'i3', 'issue-status-detail': 'Closed: Completed' },
+    { campaign: 'b', 'safe-output': 'i4', 'issue-status-detail': 'Open' }
+  ];
+  const result = executeDashboardQueries([query], {
+    'campaign-worker-issues': { source: 'campaign-worker-issues', metadata, rows }
+  }, ['campaign-issue-status-counts']);
+  expect(result['campaign-issue-status-counts'].rows.map(
+    (/** @type {Record<string, unknown>} */ row) => `${row.campaign}:${row['issue-status-detail']}:${row.issues}`
+  ).sort()).toEqual(['a:Closed: Completed:1', 'a:Open:2', 'b:Open:1']);
+  expect(result['campaign-issue-status-counts'].rows[0].issues).toBe(2);
+});

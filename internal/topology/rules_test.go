@@ -80,7 +80,8 @@ func TestCompactProfilesRequireVaultAndRejectIncompatibleFeatures(t *testing.T) 
 		func(r *Requirements) { r.Azure.SecretVaultID = "" },
 		func(r *Requirements) { delete(r.Azure.Secrets, "tlsPrivateKey") },
 		func(r *Requirements) { r.Features.WebhookGateway = true },
-		func(r *Requirements) { r.Features.Acquisition = "collector" },
+		func(r *Requirements) { delete(r.Azure.Secrets, "collectorPrivateKey") },
+		func(r *Requirements) { delete(r.Azure.Parameters, "githubAppId") },
 		func(r *Requirements) { r.Azure.Parameters["managedPostgres"] = true },
 	} {
 		input, err := Parse(source)

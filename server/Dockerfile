@@ -1,12 +1,7 @@
-# Policy and ingestion snapshots are adopter inputs. They default to the main
-# build context; replace them with --build-context cao-policy=DIR or
-# --build-context cao-ingest-source=DIR when building from a release asset bundle.
+# Policy is an adopter input. It defaults to the main build context; replace it
+# with --build-context cao-policy=DIR when building from a release asset bundle.
 FROM scratch AS cao-policy
 COPY .github/workflows/cao.json .github/workflows/cao.azure.json /
-
-FROM scratch AS cao-ingest-source
-ARG CAO_INGEST_SOURCE
-COPY ${CAO_INGEST_SOURCE:-.cao-ingest-source-required}/ /
 
 FROM node:24-alpine@sha256:ebfe2f90462722a7a4de65e91990e97fe0d401c70e0e762c5b53302f905ec1c1 AS dashboard-build
 
@@ -112,20 +107,6 @@ FROM dashboard-runtime AS azure-container-apps-runtime
 
 FROM dashboard-runtime AS kubernetes-runtime
 HEALTHCHECK NONE
-
-FROM dashboard-runtime AS azure-ingest-runtime
-
-COPY --from=cao-ingest-source --chown=cao:cao / /data/
-
-ENTRYPOINT ["/app/cao-dashboard"]
-CMD ["ingest", "--source", "/data", "--database-queries", "/app/queries/database.json"]
-
-FROM dashboard-runtime AS azure-empty-ingest-runtime
-
-COPY --chown=cao:cao server/azure/empty-data/ /data/
-
-ENTRYPOINT ["/app/cao-dashboard"]
-CMD ["ingest", "--source", "/data", "--database-queries", "/app/queries/database.json"]
 
 FROM postgres:16-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea AS azure-db-provision
 

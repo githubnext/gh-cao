@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import { createRequire } from "node:module";
-import core from "@actions/core";
+import * as core from "@actions/core";
 import { context, getOctokit as createOctokit } from "@actions/github";
-import exec from "@actions/exec";
-import io from "@actions/io";
+import * as exec from "@actions/exec";
+import * as io from "@actions/io";
 const require = createRequire(import.meta.url);
 const getOctokit = (token, options = {}) => createOctokit(token, { ...options, baseUrl: process.env.SIMULATOR_GITHUB_API_URL });
 const github = getOctokit(process.env.GITHUB_TOKEN);

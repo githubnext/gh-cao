@@ -9,6 +9,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -40,12 +41,17 @@ func setupBootstrapGH(t *testing.T, failure string, calls *[]string) ghExecutor 
 				return "", "unknown command aw", errors.New("missing")
 			}
 			if failure == "old gh-aw" {
-				return "v0.92.0", "", nil
+				return "v1.4.3", "", nil
 			}
-			return "v0.93.1", "", nil
+			return minimumGHAWVersion, "", nil
 		case call == "extension list":
 			return "", "", nil
-		case call == "extension install github/gh-aw --pin v0.93.1":
+		case call == "--version":
+			if failure == "old gh" {
+				return "gh version 2.67.0 (2025-02-11)", "", nil
+			}
+			return "gh version " + minimumGitHubCLIVersion[1:] + " (2025-03-06)", "", nil
+		case call == "extension install github/gh-aw --pin "+minimumGHAWVersion:
 			installed = true
 			return "", "", nil
 		case call == "aw add githubnext/gh-cao@v1.2.3 --no-security-scanner --no-gitattributes":
@@ -116,7 +122,7 @@ func TestSetupRuntimeCommandOnlyPreparesBareFiles(t *testing.T) {
 			bootstrapGH := setupBootstrapGH(t, test.name, &calls)
 			command := setupCommand(nil, func(ctx context.Context, args ...string) (string, string, error) {
 				switch args[0] {
-				case "release", "attestation", "aw", "extension":
+				case "release", "attestation", "aw", "extension", "--version":
 				case "api":
 					if len(args) > 3 && strings.HasPrefix(args[3], "repos/githubnext/gh-cao/") {
 						break
@@ -190,7 +196,7 @@ func TestSetupBootstrapsFreshControlCheckout(t *testing.T) {
 			}
 			control := nativeSetupMap(policy["control-plane"])
 			scope, _ := nativeSetupStrings(nativeSetupMap(control["scope"])["allowed-repositories"])
-			if !reflect.DeepEqual(scope, []string{"org/control"}) || len(nativeSetupMap(control["campaigns"])) != 0 || policy["gh-aw-version"] != "v0.93.1" {
+			if !reflect.DeepEqual(scope, []string{"org/control"}) || len(nativeSetupMap(control["campaigns"])) != 0 || policy["gh-aw-version"] != minimumGHAWVersion {
 				t.Fatalf("unexpected initial authority: %#v", policy)
 			}
 			before, _ := os.ReadFile(policyPath)
@@ -225,7 +231,7 @@ func TestSetupBootstrapsFreshControlCheckout(t *testing.T) {
 }
 
 func TestSetupBootstrapFailures(t *testing.T) {
-	for _, failure := range []string{"package", "hash", "attestation", "old gh-aw", "conflict", "malformed policy"} {
+	for _, failure := range []string{"package", "hash", "attestation", "old gh-aw", "old gh", "conflict", "malformed policy"} {
 		t.Run(failure, func(t *testing.T) {
 			nativeSetupTestDirectory(t)
 			if failure == "conflict" {
@@ -252,6 +258,9 @@ func TestSetupBootstrapFailures(t *testing.T) {
 			} else if _, err := os.Stat(policyPath); !errors.Is(err, os.ErrNotExist) {
 				t.Fatal("failed setup published policy")
 			}
+			if failure == "old gh" && (!strings.Contains(err.Error(), "older than the required "+minimumGitHubCLIVersion) || slices.Contains(calls, "aw version")) {
+				t.Fatalf("old GitHub CLI was not rejected before gh-aw use: %v, %v", err, calls)
+			}
 			if failure == "conflict" {
 				content, _ := os.ReadFile("dashboard/report/configure-site.mjs")
 				if string(content) != "consumer original" {
@@ -271,7 +280,7 @@ func TestSetupInstallsOnlyMissingGHAW(t *testing.T) {
 	if _, err := nativeSetupControl(nativeSetupTestCommand(), setupBootstrapGH(t, "missing gh-aw", &calls), nil); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(strings.Join(calls, "\n"), "extension install github/gh-aw --pin v0.93.1") {
+	if !strings.Contains(strings.Join(calls, "\n"), "extension install github/gh-aw --pin "+minimumGHAWVersion) {
 		t.Fatal("missing gh-aw was not installed at the catalog minimum")
 	}
 }
@@ -285,7 +294,7 @@ func TestSetupProgressPrecedesSlowOperations(t *testing.T) {
 	progress := map[string]string{
 		"release view ":                  "Fetching CAO release...",
 		"aw version":                     "Checking gh-aw...",
-		"extension install":              "Installing gh-aw v0.93.1...",
+		"extension install":              "Installing gh-aw " + minimumGHAWVersion + "...",
 		"aw add ":                        "Preparing CAO workflows...",
 		"release download ":              "Downloading and verifying CAO runtime...",
 		"attestation verify":             "Downloading and verifying CAO runtime...",
@@ -319,7 +328,7 @@ func TestSetupProgressPrecedesSlowOperations(t *testing.T) {
 		"Checking CAO runtime...",
 		"Fetching CAO release...",
 		"Checking gh-aw...",
-		"Installing gh-aw v0.93.1...",
+		"Installing gh-aw " + minimumGHAWVersion + "...",
 		"Preparing CAO workflows...",
 		"Downloading and verifying CAO runtime...",
 		"Adding CAO runtime files...",

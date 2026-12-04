@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted
+Accepted. §1 is superseded for hosted topologies by
+[ADR 22207](22207-continuous-native-collection-for-hosted-deployments.md).
 
 ## Context
 
@@ -46,6 +47,12 @@ contract, `specs/server-ingestion.md`, and browser-side ingestion are not modifi
 deprecated, or superseded. A deployment with no collector configuration behaves
 exactly as it does today, including `DirectoryReconciler`. The Actions-only
 story stays intact for users with no hosted infrastructure.
+
+> **Superseded for hosted topologies.** [ADR 22207](22207-continuous-native-collection-for-hosted-deployments.md)
+> makes continuous native collection the only acquisition path for generated
+> hosted topologies and removes Actions snapshot ingestion from them. Local
+> `gh cao dashboard` collection and `cao-dashboard ingest --source` are
+> unaffected. The rest of this record is unchanged.
 
 ### 2. The two profiles are mutually exclusive
 

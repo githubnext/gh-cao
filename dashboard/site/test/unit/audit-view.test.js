@@ -60,9 +60,10 @@ describe('Audit dashboard view', () => {
     expect(issues.views
       .filter((/** @type {{ data?: { source?: string } }} */ view) => view.data?.source === 'campaign-worker-issues')
       .map((/** @type {{ data: Record<string, string> }} */ view) => view.data['route-field'])).toEqual([
-      'campaign',
       'campaign'
     ]);
+    expect(issues.views.find((/** @type {{ id: string }} */ view) => view.id === 'campaign-issue-status').data)
+      .toEqual({ source: 'campaign-issue-status-counts', 'route-field': 'campaign' });
   });
 
   it('projects native observations, including decreasing positive AIC per successful run', () => {

@@ -857,7 +857,7 @@ Key Vault is mandatory for secret-bearing Azure parameters. Keep OAuth,
 session, webhook and database credentials in scoped secret references, never
 literal parameters, Bicep outputs, logs or browser payloads. Use separate
 provisioning and runtime identities; schema-owner credentials do not belong in
-the dashboard or runtime-only ingestion job.
+the dashboard or collector.
 
 Review managed-identity grants, vault governance, private PostgreSQL DNS and
 TLS, trusted proxy peers, HTTPS ingress and configuration changes as independent

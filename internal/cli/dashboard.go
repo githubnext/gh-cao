@@ -76,8 +76,10 @@ Missing or unusable container engines produce OS-specific package-manager
 and startup guidance for Windows 11+, macOS, and Linux; these checks do not
 install dependencies. A separate PostgreSQL installation is not required
 when using Docker or Podman.
-Authenticate the GitHub CLI before starting. Before collection, the dashboard
-checks for 'gh aw logs --format jsonl' support and installs gh-aw ` + dashboardLogsVersion + ` if needed. Existing
+Authenticate GitHub CLI ` + minimumGitHubCLIVersion + `+ before starting. Before collection, the dashboard
+checks gh-aw against the gh-aw-version pin in .github/workflows/cao.json (or
+this build's minimum, ` + minimumGHAWVersion + `, when no policy exists; older pins are raised to
+it) and 'gh aw logs --format jsonl' support, installing that gh-aw if needed. Existing
 gh-aw artifact caches are reused. The evidence window defaults to seven days;
 the server lifetime defaults to 48 hours. Bounded background passes resume
 historical discovery while reserving GitHub API quota for other work.
@@ -268,9 +270,10 @@ func currentDashboardRepository(ctx context.Context, gh ghExecutor) (string, err
 }
 
 func boundedDashboardGH(ctx context.Context, args ...string) (string, string, error) {
-	// gh-aw can print successful help on stderr. Keep diagnostics withheld
-	// for all repository reads; only the local capability probe needs them.
-	if slices.Equal(args, []string{"aw", "logs", "--help"}) {
+	// gh-aw can print successful help and versions on stderr. Keep diagnostics
+	// withheld for all repository reads; only local capability probes need them.
+	if slices.Equal(args, []string{"aw", "logs", "--help"}) || slices.Equal(args, []string{"aw", "version"}) ||
+		slices.Equal(args, []string{"--version"}) {
 		return ghcli.Exec(ctx, args...)
 	}
 	value, err := ghcli.ExecBounded(ctx, 32<<20, args...)

@@ -11,9 +11,10 @@ var contracts = map[string][]string{
 	"sign-in-app": {}, "secrets": {"sign-in-app"}, "job-environment": {"network", "monitoring"},
 	"database-provisioning": {"postgres", "secrets", "registry", "job-environment"},
 	"dashboard":             {"database-provisioning", "registry", "monitoring", "secrets"},
-	"snapshot-ingestion":    {"database-provisioning", "job-environment", "registry", "secrets"},
-	"feature-network":       {"network"},
-	"archive-host":          {"feature-network", "registry"}, "archive-blob": {"feature-network", "archive-host"},
+	"collection":            {"database-provisioning", "job-environment", "registry", "secrets", "collector-app", "collector-inventory", "runtime-activation"},
+	"collector-app":         {}, "collector-inventory": {},
+	"feature-network": {"network"},
+	"archive-host":    {"feature-network", "registry"}, "archive-blob": {"feature-network", "archive-host"},
 	"archive-adx": {"feature-network", "archive-blob"}, "archive-approval": {}, "archive-acquisition": {},
 	"session-data-lake": {"archive-host", "archive-blob", "archive-adx", "archive-approval", "archive-acquisition", "sign-in-app"},
 	"gateway-apps":      {}, "gateway-policy": {}, "gateway-receive-secrets": {}, "gateway-dispatch-secrets": {},
@@ -28,6 +29,7 @@ var external = map[string]bool{
 	"sign-in-app": true, "archive-approval": true, "archive-acquisition": true,
 	"gateway-apps": true, "gateway-policy": true, "gateway-receive-secrets": true, "gateway-dispatch-secrets": true,
 	"runtime-secrets": true, "runtime-image": true, "runtime-activation": true,
+	"collector-app": true, "collector-inventory": true,
 }
 
 func (f Features) validate() error {
@@ -35,18 +37,17 @@ func (f Features) validate() error {
 		value   string
 		choices []string
 	}{
-		"deployment":  {f.Deployment, []string{"single-vm", "minimal-azure", "azure-container-apps"}},
-		"acquisition": {f.Acquisition, []string{"actions", "collector"}},
-		"ingress":     {f.Ingress, []string{"public", "private"}},
-		"analytics":   {f.Analytics, []string{"none", "adx"}},
-		"telemetry":   {f.Telemetry, []string{"none", "otlp"}},
+		"deployment": {f.Deployment, []string{"single-vm", "minimal-azure", "azure-container-apps"}},
+		"ingress":    {f.Ingress, []string{"public", "private"}},
+		"analytics":  {f.Analytics, []string{"none", "adx"}},
+		"telemetry":  {f.Telemetry, []string{"none", "otlp"}},
 	} {
 		if !slices.Contains(pair.choices, pair.value) {
 			return fmt.Errorf("unsupported features.%s", name)
 		}
 	}
-	if f.Acquisition != "actions" || f.Ingress != "public" || f.Analytics != "none" || f.Telemetry != "none" {
-		return fmt.Errorf("compact and Container Apps deployments support public hosted OAuth with Actions snapshots only")
+	if f.Ingress != "public" || f.Analytics != "none" || f.Telemetry != "none" {
+		return fmt.Errorf("compact and Container Apps deployments support public hosted OAuth only")
 	}
 	if f.Deployment != "azure-container-apps" && (f.SessionDataLake || f.WebhookGateway) {
 		return fmt.Errorf("optional managed hosts require the Container Apps deployment")
@@ -58,7 +59,7 @@ func dependencies(id string, f Features) []string {
 	if f.Deployment == "azure-container-apps" {
 		switch id {
 		case "dashboard":
-			return []string{"database-provisioning", "job-environment", "registry", "secrets", "runtime-activation", "snapshot-ingestion"}
+			return []string{"database-provisioning", "job-environment", "registry", "secrets", "runtime-activation", "collection"}
 		default:
 			return slices.Clone(contracts[id])
 		}
@@ -66,7 +67,7 @@ func dependencies(id string, f Features) []string {
 	if f.Deployment != "azure-container-apps" {
 		switch id {
 		case "dashboard":
-			return []string{"vm", "postgres", "sign-in-app", "runtime-secrets", "runtime-image", "runtime-activation", "snapshot-ingestion"}
+			return []string{"vm", "postgres", "sign-in-app", "runtime-secrets", "runtime-image", "runtime-activation", "collection"}
 		case "postgres":
 			if f.Deployment == "single-vm" {
 				return []string{"vm", "managed-disk"}
@@ -74,15 +75,15 @@ func dependencies(id string, f Features) []string {
 			return []string{"network"}
 		case "database-provisioning":
 			return []string{"postgres", "runtime-secrets"}
-		case "snapshot-ingestion":
-			return []string{"vm", "database-provisioning", "runtime-image"}
+		case "collection":
+			return []string{"vm", "database-provisioning", "runtime-image", "runtime-secrets", "collector-app", "collector-inventory"}
 		}
 	}
 	return slices.Clone(contracts[id])
 }
 
 func componentIDs(f Features) []string {
-	selected := map[string]bool{"dashboard": true, "snapshot-ingestion": true}
+	selected := map[string]bool{"dashboard": true, "collection": true}
 	if f.SessionDataLake {
 		selected["session-data-lake"] = true
 	}

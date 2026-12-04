@@ -18,7 +18,7 @@ import (
 func dashboardTestGH(t *testing.T, now time.Time) ghExecutor {
 	t.Helper()
 	reset := time.Now().Add(time.Hour).Unix()
-	return func(_ context.Context, args ...string) (string, string, error) {
+	return withMinimumRuntime(func(_ context.Context, args ...string) (string, string, error) {
 		encode := func(value any) (string, string, error) {
 			content, err := json.Marshal(value)
 			return string(content), "", err
@@ -66,7 +66,7 @@ func dashboardTestGH(t *testing.T, now time.Time) ghExecutor {
 			t.Fatalf("unexpected GitHub command: %v", args)
 			return "", "", nil
 		}
-	}
+	})
 }
 
 func dashboardTestLogs(t *testing.T) dashboardLogsCollector {

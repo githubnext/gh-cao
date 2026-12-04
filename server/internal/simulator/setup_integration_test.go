@@ -412,7 +412,7 @@ func (f *setupFixture) assertRequests(t *testing.T, ctx context.Context, failed 
 	modeWrites := 0
 	for _, request := range f.api.Requests {
 		switch request {
-		case "GET /", "GET /user", "POST /graphql",
+		case "GET /", "GET /user", "POST /graphql", "GET /repos/platform/control",
 			"GET /repos/platform/control/actions/variables",
 			"GET /repos/platform/control/actions/organization-variables",
 			"GET /repos/platform/control/actions/variables/GH_AW_GITHUB_AUTH_MODE":

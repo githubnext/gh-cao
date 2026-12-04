@@ -113,31 +113,120 @@ func (s Scenario) historyResponse(writer http.ResponseWriter, request *http.Requ
 	if s.History == nil {
 		return nil, false, nil
 	}
-	if !strings.HasPrefix(request.URL.Path, "/repos/simulator/repo-") ||
-		!strings.HasSuffix(request.URL.Path, "/actions/runs") {
+	if !strings.HasPrefix(request.URL.Path, "/repos/simulator/repo-") {
 		return nil, false, nil
 	}
-	name := strings.TrimSuffix(strings.TrimPrefix(request.URL.Path, "/repos/simulator/repo-"), "/actions/runs")
+	name, rest, _ := strings.Cut(strings.TrimPrefix(request.URL.Path, "/repos/simulator/repo-"), "/")
 	if s.RenameRepositories && name == "00001-renamed" {
 		name = "00001"
 	}
+	switch {
+	case rest == "actions/runs":
+		return s.historyRuns(writer, request, name, false)
+	case rest == "actions/workflows":
+		if _, err := s.historyRepository(name); err != nil {
+			return nil, true, err
+		}
+		return map[string]any{"total_count": 1, "workflows": []any{map[string]any{
+			"id": historyWorkflowID, "name": "Simulated", "path": historyWorkflowPath, "state": "active",
+		}}}, true, nil
+	case rest == fmt.Sprintf("actions/workflows/%d/runs", historyWorkflowID):
+		return s.historyRuns(writer, request, name, true)
+	case strings.HasPrefix(rest, "actions/runs/"):
+		return s.historyRunResource(name, strings.TrimPrefix(rest, "actions/runs/"))
+	}
+	return nil, false, nil
+}
+
+// Native collection lists runs per gh-aw lock workflow; the simulator exposes
+// one synthetic lock workflow per repository.
+const (
+	historyWorkflowID   = 1
+	historyWorkflowPath = ".github/workflows/simulated.lock.yml"
+)
+
+func (s Scenario) historyRepository(name string) (int, error) {
 	index, err := strconv.Atoi(name)
 	if err != nil || index < 1 || index > s.Repositories {
-		return nil, true, errors.New("unknown synthetic repository")
+		return 0, errors.New("unknown synthetic repository")
+	}
+	return index, nil
+}
+
+func (s Scenario) nativeRun(index int, run HistoricalRun) map[string]any {
+	return map[string]any{
+		"id": run.ID, "run_attempt": run.Attempt, "created_at": run.CreatedAt, "updated_at": run.CreatedAt,
+		"status": run.Status, "conclusion": run.Conclusion, "path": historyWorkflowPath, "workflow_id": historyWorkflowID,
+		"repository": map[string]any{"full_name": repositoryName(index - 1)},
+	}
+}
+
+// historyRunOffset maps a run ID to its offset within the repository's
+// synthetic history, rejecting IDs outside that repository's range.
+func historyRunOffset(raw string, index, total int) (int, bool) {
+	id, err := strconv.Atoi(raw)
+	if err != nil {
+		return 0, false
+	}
+	first := (index-1)*total + 1
+	if id < first || id-first >= total {
+		return 0, false
+	}
+	return id - first, true
+}
+
+func (s Scenario) historyRunResource(name, resource string) (any, bool, error) {
+	index, err := s.historyRepository(name)
+	if err != nil {
+		return nil, true, err
+	}
+	parts := strings.Split(resource, "/")
+	total := s.History.Days * s.History.RunsPerDay
+	offset, ok := historyRunOffset(parts[0], index, total)
+	if !ok {
+		return nil, false, nil
+	}
+	run := s.History.Run(index-1, offset)
+	switch {
+	case len(parts) == 2 && parts[1] == "artifacts":
+		return map[string]any{"total_count": 0, "artifacts": []any{}}, true, nil
+	case len(parts) >= 3 && parts[1] == "attempts" && parts[2] == strconv.Itoa(run.Attempt):
+		if len(parts) == 3 {
+			return s.nativeRun(index, run), true, nil
+		}
+		if len(parts) == 4 && parts[3] == "jobs" {
+			return map[string]any{"total_count": 0, "jobs": []any{}}, true, nil
+		}
+	}
+	return nil, false, nil
+}
+
+func (s Scenario) historyRuns(writer http.ResponseWriter, request *http.Request, name string, native bool) (any, bool, error) {
+	index, err := s.historyRepository(name)
+	if err != nil {
+		return nil, true, err
 	}
 	var after, before time.Time
 	if created := request.URL.Query().Get("created"); created != "" {
-		start, end, found := strings.Cut(created, "..")
-		if !found {
-			return nil, true, errors.New("created filter must be an inclusive time range")
-		}
-		after, err = time.Parse(time.RFC3339, start)
-		if err != nil {
-			return nil, true, errors.New("invalid created range start")
-		}
-		before, err = time.Parse(time.RFC3339, end)
-		if err != nil || before.Before(after) {
-			return nil, true, errors.New("invalid created range end")
+		if since, open := strings.CutPrefix(created, ">="); open {
+			after, err = time.Parse(time.RFC3339, since)
+			if err != nil {
+				return nil, true, errors.New("invalid created lower bound")
+			}
+			before = time.Unix(1<<40, 0)
+		} else {
+			start, end, found := strings.Cut(created, "..")
+			if !found {
+				return nil, true, errors.New("created filter must be an inclusive time range")
+			}
+			after, err = time.Parse(time.RFC3339, start)
+			if err != nil {
+				return nil, true, errors.New("invalid created range start")
+			}
+			before, err = time.Parse(time.RFC3339, end)
+			if err != nil || before.Before(after) {
+				return nil, true, errors.New("invalid created range end")
+			}
 		}
 	}
 	runs := make([]any, 0, s.History.Days*s.History.RunsPerDay)
@@ -146,7 +235,11 @@ func (s Scenario) historyResponse(writer http.ResponseWriter, request *http.Requ
 		if !after.IsZero() && (run.CreatedAt.Before(after) || run.CreatedAt.After(before)) {
 			continue
 		}
-		runs = append(runs, run)
+		if native {
+			runs = append(runs, s.nativeRun(index, run))
+		} else {
+			runs = append(runs, run)
+		}
 	}
 	start, end, page, valid := historyPage(request, len(runs))
 	if !valid {

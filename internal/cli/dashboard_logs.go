@@ -19,30 +19,67 @@ import (
 
 type dashboardLogCommand func(context.Context, []string, io.Writer) error
 
-const dashboardLogsVersion = "v1.2.3"
+// dashboardGHAWVersion selects the gh-aw version the dashboard installs. A
+// reviewed gh-aw-version pin in cao.json is matched exactly, like doctor and
+// workflow compilation; without a policy, this build's minimum or newer is
+// accepted. A pin older than the build minimum is raised to the minimum.
+func dashboardGHAWVersion() (version, source string, exact bool, err error) {
+	if _, statErr := os.Stat(policyPath); errors.Is(statErr, os.ErrNotExist) {
+		return minimumGHAWVersion, "gh cao build minimum", false, nil
+	}
+	policy, err := readPolicy()
+	if err != nil {
+		return "", "", false, err
+	}
+	pin, ok := policy["gh-aw-version"].(string)
+	if !ok || !nativeExactVersion.MatchString(pin) {
+		return "", "", false, fmt.Errorf("%s gh-aw-version must be a v-prefixed semantic version", policyPath)
+	}
+	if required := requiredGHAWVersion(pin); required != pin {
+		return required, policyPath + " pin " + pin + " raised to the gh cao build minimum", false, nil
+	}
+	return pin, policyPath + " pin", true, nil
+}
 
 func ensureDashboardLogs(ctx context.Context, gh ghExecutor) error {
 	ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
 	defer cancel()
-	supported := func() bool {
-		output, diagnostics, err := gh(ctx, "aw", "logs", "--help")
-		return err == nil && strings.Contains(output+"\n"+diagnostics, "--format jsonl")
+	if err := requireGitHubCLI(ctx, gh); err != nil {
+		return err
 	}
-	if supported() {
+	required, source, exact, err := dashboardGHAWVersion()
+	if err != nil {
+		return err
+	}
+	compatible := func() (string, bool) {
+		version, err := nativeVersion(ctx, gh)
+		if err != nil || nativeCompareVersions(version, required) < 0 || exact && version != required {
+			return version, false
+		}
+		output, diagnostics, err := gh(ctx, "aw", "logs", "--help")
+		return version, err == nil && strings.Contains(output+"\n"+diagnostics, "--format jsonl")
+	}
+	if _, ok := compatible(); ok {
 		return nil
 	}
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	_, _ = fmt.Fprintf(os.Stderr, "Installing gh-aw %s for streaming dashboard collection...\n", dashboardLogsVersion)
-	_, _, err := gh(ctx, "extension", "install", "github/gh-aw", "--pin", dashboardLogsVersion, "--force")
-	if err != nil {
+	_, _ = fmt.Fprintf(os.Stderr, "Installing gh-aw %s (%s) for streaming dashboard collection...\n", required, source)
+	if _, _, err := gh(ctx, "extension", "install", "github/gh-aw", "--pin", required, "--force"); err != nil {
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
-		return errors.New("automatic gh-aw installation failed; check 'gh auth status --hostname github.com', run 'gh extension install github/gh-aw --pin " + dashboardLogsVersion + " --force', then retry the dashboard")
+		return errors.New("automatic gh-aw installation failed; check 'gh auth status --hostname github.com', run 'gh extension install github/gh-aw --pin " + required + " --force', then retry the dashboard")
 	}
-	if !supported() {
+	installed, ok := compatible()
+	if !ok {
+		if installed != "" && exact && installed != required {
+			return fmt.Errorf("installed gh-aw %s does not match the required %s", installed, required)
+		}
+		if installed != "" && nativeCompareVersions(installed, required) < 0 {
+			return fmt.Errorf("installed gh-aw %s is older than the required %s", installed, required)
+		}
 		return errors.New("installed gh-aw does not support 'gh aw logs --format jsonl'")
 	}
 	return nil
