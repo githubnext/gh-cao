@@ -21,12 +21,27 @@ test('Container Apps starts only the reviewed hosted Go runtime after explicit a
   assert.equal(container.args[0], 'serve-hosted');
   assert.ok(container.args.includes('postgres'));
   const settings = Object.fromEntries(container.env.map((entry) => [entry.name, entry]));
-  assert.equal(settings.CAO_EXTERNAL_INGESTION.value, 'true');
+  assert.equal(template.parameters.acquisition.defaultValue, 'collector');
+  assert.equal(settings.CAO_EXTERNAL_INGESTION.value, "[if(variables('collector'), 'false', 'true')]");
+  assert.equal(settings.CAO_COLLECT_ADMIT_ONLY.value, "[if(variables('collector'), 'true', 'false')]");
+  assert.equal(settings.CAO_COLLECT_PRIVATE_KEY, undefined);
   assert.equal(settings.CAO_POSTGRES_URL.secretRef, "[variables('postgresUrlSecretName')]");
   for (const name of ['CAO_DATABASE_ADMIN_URL', 'CAO_POSTGRES_OWNER_PASSWORD', 'CAO_POSTGRES_RUNTIME_PASSWORD']) {
     assert.equal(settings[name], undefined);
   }
   assert.doesNotMatch(JSON.stringify(template), /Microsoft\.Web\/|FUNCTIONS_WORKER_RUNTIME|AzureWebJobsStorage/);
+});
+
+test('Continuous collection runs as a separate always-on app after explicit activation', () => {
+  const collection = resources.find((resource) => resource.name === 'container-apps-collector');
+  assert.equal(collection.condition, "[and(variables('collector'), parameters('runtimeEnabled'))]");
+  assert.equal(collection.properties.parameters.collectionWindowDays.value, "[parameters('postgresRunRetentionDays')]");
+  const children = Object.values(collection.properties.template.resources);
+  const app = children.find((resource) => resource.type === 'Microsoft.App/containerApps');
+  assert.equal(app.properties.configuration.ingress, undefined);
+  assert.equal(app.properties.template.containers[0].args[0], 'collect');
+  const backfill = children.find((resource) => resource.type === 'Microsoft.App/jobs');
+  assert.equal(backfill.properties.configuration.triggerType, 'Manual');
 });
 
 test('Provisioning and ingestion are manual jobs with separate identities and credential scopes', () => {
