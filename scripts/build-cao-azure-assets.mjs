@@ -8,12 +8,11 @@ import azureAssetAllowlist from "./cao-azure-assets.json" with { type: "json" };
 
 export const AZURE_ASSET_MANIFEST = "cao-azure.json";
 
-// Exactly the inputs that the azure-container-apps-runtime, azure-ingest-runtime, and
-// azure-empty-ingest-runtime and azure-db-provision targets read from the build
-// context (esbuild also reads dashboard/site/tsconfig.json), plus the compiled
-// ARM template. Entries ending in "/" select tracked files below that directory.
-// Adopter policy and ingestion snapshots are supplied at build time through the
-// cao-policy and cao-ingest-source build contexts.
+// Exactly the inputs that the azure-container-apps-runtime, collector-runtime and
+// azure-db-provision targets read from the build context (esbuild also reads
+// dashboard/site/tsconfig.json), plus the compiled ARM template. Entries ending
+// in "/" select tracked files below that directory. Adopter policy is supplied
+// at build time through the cao-policy build context.
 export const AZURE_ASSET_ALLOWLIST = Object.freeze(azureAssetAllowlist);
 
 // Tests, fixtures, and documentation below allowlisted directories are not
@@ -162,8 +161,8 @@ export function buildCaoAzureAssets(sourceRoot, destination, revision) {
     revision,
     dockerfile: "server/Dockerfile",
     template: "internal/topology/assets/container-apps/main.generated.json",
-    targets: ["azure-container-apps-runtime", "azure-ingest-runtime", "azure-empty-ingest-runtime", "azure-db-provision"],
-    buildContexts: { "cao-policy": "required", "cao-ingest-source": "azure-ingest-runtime" },
+    targets: ["azure-container-apps-runtime", "collector-runtime", "azure-db-provision"],
+    buildContexts: { "cao-policy": "required" },
     files: Object.fromEntries(entries.map(({ path: file, content }) => [
       file, createHash("sha256").update(content).digest("hex"),
     ])),

@@ -43,14 +43,12 @@ separately. Do not copy secrets into Bicep, cloud-init, policy or this folder.
    owner/runtime/retention/evidence roles and a dedicated schema. Owner-run
    bootstrap/partition maintenance must succeed before runtime.
    The web process must NEVER receive the administrator/owner URL.
-{{if eq .Topology.Features.Acquisition "collector"}}5. Continuous collection is the default acquisition. Create the read-only
+5. Continuous native collection is the only hosted acquisition. Create the read-only
    collection App (GITHUB-APPS.md), then pin the reviewed source inventory with
    runtime authority: `cao-dashboard provision-inventory --source FILE
    --sha256 NATIVE_INVENTORY_DIGEST --namespace NAMESPACE`, using the
    hostedConfiguration nativeInventoryDigest. A conflicting configuration is
-   rejected, not replaced. Set `features.acquisition: actions` to ingest Actions
-   snapshots instead.{{else}}5. Ingest a verified Actions snapshot or explicitly selected empty evidence;
-   never treat a missing snapshot as empty. Schedule subsequent ingestion.{{end}}
+   rejected, not replaced.
 6. Supply an approved standalone Linux Go server binary with embedded
    dashboard/query resources, reviewed host policy and private runtime
    environment. Use the existing hosted/container profile with PostgreSQL
@@ -59,13 +57,13 @@ separately. Do not copy secrets into Bicep, cloud-init, policy or this folder.
    Configure CAO_POSTGRES_URL with the runtime login (verified TLS for managed
    PostgreSQL), CAO_SESSION_SECRET, CAO_GITHUB_CLIENT_ID/CLIENT_SECRET,
    CAO_GITHUB_ALLOWED_ORGS/TEAMS/USERS, CAO_GITHUB_ADMIN_USERS and
-   CAO_GITHUB_WEBHOOK_SECRET. Preserve both run/linked retention settings.{{if eq .Topology.Features.Acquisition "collector"}}
+   CAO_GITHUB_WEBHOOK_SECRET. Preserve both run/linked retention settings.
    For co-resident continuous collection also set CAO_COLLECT_NATIVE=true,
    CAO_COLLECT_APP_ID (githubAppId), CAO_COLLECT_PRIVATE_KEY_FILE pointing at
    a private, service-owned copy of the collectorPrivateKey secret,
    CAO_COLLECT_NATIVE_INVENTORY_DIGEST, CAO_COLLECT_CONTROL_REPOSITORY and
    CAO_COLLECT_WINDOW_DAYS equal to the run retention. The one service then
-   admits webhooks and runs the collection workers against PostgreSQL.{{end}}
+   admits webhooks and runs the collection workers against PostgreSQL.
 8. Serve DIRECT TLS using `cao-dashboard serve-hosted --listen 0.0.0.0:443
    --cert /etc/cao/tls/server.crt --key /etc/cao/tls/server.key
    --operational-store postgres`. A dedicated non-root service account may
@@ -73,9 +71,9 @@ separately. Do not copy secrets into Bicep, cloud-init, policy or this folder.
    and certificate files; avoid a privileged container or root web process.
 9. Register the actual dashboardHostName output as the allowed host and set
    its exact HTTPS OAuth callback. Verify health/readiness, rejected signed-out
-   requests, authorized/unauthorized sign-in and database transport.{{if eq .Topology.Features.Acquisition "collector"}}
+   requests, authorized/unauthorized sign-in and database transport.
    Set the collection App webhook to githubAppWebhookUrl and verify signed
-   deliveries, discovery and `/api/admin/collection/status` (admin users) progress.{{end}}
+   deliveries, discovery and `/api/admin/collection/status` (admin users) progress.
 
 The VM's explicit public IP provides egress; approved source CIDRs restrict
 HTTPS ingress. NSGs deny all other inbound ports, including SSH and PostgreSQL.

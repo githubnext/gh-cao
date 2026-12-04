@@ -35,15 +35,11 @@ func solveContainerApps(ctx context.Context, input Requirements) (Solution, erro
 			return result, fmt.Errorf("invalid Azure resource name: %s", name)
 		}
 	}
-	if err := solveAcquisition(input, parameters, value); err != nil {
+	if err := validateCollection(value); err != nil {
 		return result, err
 	}
-	acquisitionImage := "ingestionImage"
-	if input.Features.Acquisition == "collector" {
-		acquisitionImage = "collectorImage"
-	}
 	registry, _ := value("containerRegistryName").(string)
-	for _, name := range []string{"dashboardImage", "provisioningImage", acquisitionImage} {
+	for _, name := range []string{"dashboardImage", "provisioningImage", "collectorImage"} {
 		image, _ := value(name).(string)
 		prefix := strings.ToLower(registry) + ".azurecr.io/"
 		if !strings.HasPrefix(image, prefix) || !match(`^[a-z0-9][a-z0-9._/-]*@sha256:[a-f0-9]{64}$`, strings.TrimPrefix(image, prefix)) {

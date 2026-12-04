@@ -11,7 +11,6 @@ var contracts = map[string][]string{
 	"sign-in-app": {}, "secrets": {"sign-in-app"}, "job-environment": {"network", "monitoring"},
 	"database-provisioning": {"postgres", "secrets", "registry", "job-environment"},
 	"dashboard":             {"database-provisioning", "registry", "monitoring", "secrets"},
-	"snapshot-ingestion":    {"database-provisioning", "job-environment", "registry", "secrets"},
 	"collection":            {"database-provisioning", "job-environment", "registry", "secrets", "collector-app", "collector-inventory", "runtime-activation"},
 	"collector-app":         {}, "collector-inventory": {},
 	"feature-network": {"network"},
@@ -33,26 +32,15 @@ var external = map[string]bool{
 	"collector-app": true, "collector-inventory": true,
 }
 
-// acquisitionComponent is the managed component that keeps hosted storage
-// loaded: the continuously running GitHub App collector by default, or the
-// explicit Actions snapshot ingestion job.
-func acquisitionComponent(f Features) string {
-	if f.Acquisition == "collector" {
-		return "collection"
-	}
-	return "snapshot-ingestion"
-}
-
 func (f Features) validate() error {
 	for name, pair := range map[string]struct {
 		value   string
 		choices []string
 	}{
-		"deployment":  {f.Deployment, []string{"single-vm", "minimal-azure", "azure-container-apps"}},
-		"acquisition": {f.Acquisition, []string{"actions", "collector"}},
-		"ingress":     {f.Ingress, []string{"public", "private"}},
-		"analytics":   {f.Analytics, []string{"none", "adx"}},
-		"telemetry":   {f.Telemetry, []string{"none", "otlp"}},
+		"deployment": {f.Deployment, []string{"single-vm", "minimal-azure", "azure-container-apps"}},
+		"ingress":    {f.Ingress, []string{"public", "private"}},
+		"analytics":  {f.Analytics, []string{"none", "adx"}},
+		"telemetry":  {f.Telemetry, []string{"none", "otlp"}},
 	} {
 		if !slices.Contains(pair.choices, pair.value) {
 			return fmt.Errorf("unsupported features.%s", name)
@@ -71,7 +59,7 @@ func dependencies(id string, f Features) []string {
 	if f.Deployment == "azure-container-apps" {
 		switch id {
 		case "dashboard":
-			return []string{"database-provisioning", "job-environment", "registry", "secrets", "runtime-activation", acquisitionComponent(f)}
+			return []string{"database-provisioning", "job-environment", "registry", "secrets", "runtime-activation", "collection"}
 		default:
 			return slices.Clone(contracts[id])
 		}
@@ -79,7 +67,7 @@ func dependencies(id string, f Features) []string {
 	if f.Deployment != "azure-container-apps" {
 		switch id {
 		case "dashboard":
-			return []string{"vm", "postgres", "sign-in-app", "runtime-secrets", "runtime-image", "runtime-activation", acquisitionComponent(f)}
+			return []string{"vm", "postgres", "sign-in-app", "runtime-secrets", "runtime-image", "runtime-activation", "collection"}
 		case "postgres":
 			if f.Deployment == "single-vm" {
 				return []string{"vm", "managed-disk"}
@@ -87,8 +75,6 @@ func dependencies(id string, f Features) []string {
 			return []string{"network"}
 		case "database-provisioning":
 			return []string{"postgres", "runtime-secrets"}
-		case "snapshot-ingestion":
-			return []string{"vm", "database-provisioning", "runtime-image"}
 		case "collection":
 			return []string{"vm", "database-provisioning", "runtime-image", "runtime-secrets", "collector-app", "collector-inventory"}
 		}
@@ -97,7 +83,7 @@ func dependencies(id string, f Features) []string {
 }
 
 func componentIDs(f Features) []string {
-	selected := map[string]bool{"dashboard": true, acquisitionComponent(f): true}
+	selected := map[string]bool{"dashboard": true, "collection": true}
 	if f.SessionDataLake {
 		selected["session-data-lake"] = true
 	}

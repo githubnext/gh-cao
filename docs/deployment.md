@@ -83,8 +83,7 @@ verified payload, retention, and backend-processing details;
 Hosted deployments keep data current with continuous native collection:
 server-side workers driven by a read-only GitHub App's webhooks run alongside
 the hosted dashboard. Generated [Azure review bundles](deployment-azure.md)
-deploy that collector by default; `features.acquisition: actions` keeps
-explicitly selected verified snapshots instead. Optional staged infrastructure
+deploy that collector; it is the only hosted acquisition path. Optional staged infrastructure
 is not native collection activation.
 
 ## What every option guarantees

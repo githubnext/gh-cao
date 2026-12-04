@@ -232,7 +232,6 @@ func TestRequirementsFailClosed(t *testing.T) {
 		{"missing-allowlist", func(r *Requirements) { r.Azure.Parameters["githubAllowedOrganizations"] = []string{} }},
 		{"feature-conflict", func(r *Requirements) { r.Azure.Parameters["adxEnabled"] = true }},
 		{"missing-collector-app", func(r *Requirements) { delete(r.Azure.Parameters, "githubAppId") }},
-		{"actions-without-ingestion-image", func(r *Requirements) { r.Features.Acquisition = "actions" }},
 		{"missing-otlp", func(r *Requirements) { r.Features.Telemetry = "otlp" }},
 		{"invalid-otlp", func(r *Requirements) {
 			r.Features.Telemetry = "otlp"
@@ -248,6 +247,11 @@ func TestRequirementsFailClosed(t *testing.T) {
 				t.Fatalf("accepted %s", entry.name)
 			}
 		})
+	}
+	for _, value := range []string{"actions", "collector"} {
+		if _, err := Parse([]byte("features:\n  acquisition: " + value)); err == nil || !strings.Contains(err.Error(), "features.acquisition was removed") {
+			t.Fatalf("accepted removed features.acquisition %s: %v", value, err)
+		}
 	}
 	for _, source := range []string{"version: 1\nversion: 2", "version: 1\nunknown: true", "features: null", "one: &value [1]\ntwo: *value", "features: ["} {
 		if _, err := Parse([]byte(source)); err == nil {
@@ -273,7 +277,7 @@ func TestEmbeddedAzureParity(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	names := []string{"../../server/azure/provisioning.bicep", "../../server/azure/ingestion.bicep", "../../server/azure/worker-roles.bicep", "../../server/azure/collector.bicep"}
+	names := []string{"../../server/azure/provisioning.bicep", "../../server/azure/worker-roles.bicep", "../../server/azure/collector.bicep"}
 	for _, name := range names {
 		canonical, err := os.ReadFile(name)
 		if err != nil {

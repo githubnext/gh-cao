@@ -675,15 +675,17 @@ production use; offline checks are not real destination acceptance.
 ```mermaid
 flowchart TB
   accTitle: Container Apps baseline and separately approved lake host
-  accDescr: Container Apps hosts the complete Go handler with private PostgreSQL, Key Vault, ACR and Log Analytics. Optional collector and backfill jobs exist only when a collector image is supplied. A separately approved persistent lake host uses private Blob and ADX; ephemeral container storage is not a session lake.
+  accDescr: Container Apps hosts the complete Go handler with private PostgreSQL, Key Vault, ACR and Log Analytics. An always-on collector app and manual backfill job continuously acquire evidence. A separately approved persistent lake host uses private Blob and ADX; ephemeral container storage is not a session lake.
   Browser["Authorized browser"] --> App["Azure Container Apps: complete Go handler"]
   App --> PG[("PostgreSQL Flexible Server")]
-  Jobs["Container Apps provisioning and ingestion jobs"] --> PG
-  Collectors["Optional collector and backfill jobs<br/>not in baseline"] -.->|only when a collector image is supplied| PG
+  Jobs["Container Apps provisioning job"] --> PG
+  Collectors["Always-on collector app and manual backfill job"] --> PG
+  Collectors --> KV
   App --> KV["Key Vault via managed identity"]
   Jobs --> KV
   ACR["Azure Container Registry: reviewed digest-pinned images"] --> App
   ACR --> Jobs
+  ACR --> Collectors
   App --> Logs["Log Analytics: container logs"]
   subgraph optional["Separate operator-approved analytics topology"]
     Host["Persistent single-owner OAuth host"] --> Blob[("Private session-lake Blob objects")]
@@ -698,9 +700,8 @@ flowchart TB
 | Canonical entity/query adapter | Azure Database for PostgreSQL Flexible Server | **Baseline-provisioned.** Private delegated subnet and verified TLS; typed canonical tables are a rebuildable read model, not raw-session storage |
 | Focused operational services: OAuth sessions, revocations, queues, leases, quotas, deduplication and durable audit | The same PostgreSQL Flexible Server through the separate operational adapter | **Baseline-provisioned** on the same server. `cao_operational_*` tables retain separate lifecycle, atomicity and protected-state bounds. Baseline requires neither Redis nor Azure Service Bus; they are not implied adapter substitutions |
 | Schema ownership | Separate manual Azure Container Apps provisioning job | **Baseline-provisioned; manually triggered.** Distinct identity and owner credentials; the job does not become an archive publisher |
-| Acquisition (default `features.acquisition: collector`) | Always-on collector Container App plus manual backfill job from the reusable `server/azure/collector.bicep` module | **Baseline-provisioned with the web app under `runtimeEnabled`.** The web process only admits signed collection App webhooks (`CAO_COLLECT_ADMIT_ONLY`); the collector holds the runtime URL and collection App key, follows App installations, reads within the retention window and publishes through the shared PostgreSQL queue. It grants no rollout, dispatch or write authority and fails closed without a pinned reviewed inventory |
-| Acquisition (explicit `features.acquisition: actions`) | Manual runtime-only snapshot ingestion job | **Opt-in compatibility.** Explicit verified snapshot or empty evidence; no collector or collection App credential is deployed |
-| Image distribution | Azure Container Registry, managed-identity pulls | **Baseline-provisioned registry.** Operators prepare/select dashboard, provisioning and collector (or ingestion) images; digest pinning alone is not production scan, SBOM or provenance assurance |
+| Acquisition (continuous native collection, the only hosted path) | Always-on collector Container App plus manual backfill job from the reusable `server/azure/collector.bicep` module | **Baseline-provisioned with the web app under `runtimeEnabled`.** The web process only admits signed collection App webhooks (`CAO_COLLECT_ADMIT_ONLY`); the collector holds the runtime URL and collection App key, follows App installations, reads within the retention window and publishes through the shared PostgreSQL queue. It grants no rollout, dispatch or write authority and fails closed without a pinned reviewed inventory |
+| Image distribution | Azure Container Registry, managed-identity pulls | **Baseline-provisioned registry.** Operators prepare/select dashboard, provisioning and collector images; digest pinning alone is not production scan, SBOM or provenance assurance |
 | Secret resolution | Azure Key Vault and managed identities with secret-scoped roles | **Baseline-provisioned.** Secrets remain outside policy and browser payloads. Managed-identity Key Vault access does not itself authenticate Blob/ADX archive adapters, which require their separately configured application credentials |
 | Private unified-session lake: `BlobStore` | Private Azure Blob Storage for immutable Parquet, manifests, lease and conditional pointer publication | **Conditionally provisioned** (`sessionDataLakeEnabled` in the separate Azure host topology, not the Container Apps baseline). Independently default-off; optional staged infrastructure is not activation. Use an approved persistent single-owner host; ephemeral container storage is not the session lake |
 | Private lake analytics: `QueryService` | Azure Data Explorer external table over approved Blob Parquet | **Conditionally provisioned** (`archiveAdxEndpoint` output under `sessionDataLakeEnabled`). Real destination-bound conformance, exact generation membership and runtime/setup role separation are mandatory. Optional infrastructure provides no external table, exporter or archive activation |
@@ -710,7 +711,7 @@ flowchart TB
 | Private database/destination connectivity | Virtual network, delegated subnets, private DNS; separately reviewed optional destination connectivity | **Baseline-provisioned** network; optional destinations are separately reviewed. Database and Container Apps access are separated. ADX needs its own reviewed network/DNS path; a private endpoint is not a data-access grant |
 
 **Provisioning is not activation.** Keep `runtimeEnabled: false` until separate
-provisioning and explicit snapshot/empty ingestion succeed. ARM dependencies
+provisioning and inventory pinning succeed. ARM dependencies
 do not execute or verify jobs. Optional infrastructure does not inject exporter
 settings, grant runtime data roles, install archive external tables or satisfy
 single-owner and acceptance gates. Review backup/retention, cost, network reach, privacy
@@ -720,7 +721,7 @@ Managed service names alone promise no HA, numerical SLO, RPO/RTO or compliance.
 **Source:** [Azure deployment guide](deployment-azure.md#azure-resources-and-boundaries) and
 [Container Apps topology](deployment-topology.md#azure-container-apps);
 `internal/topology/assets/container-apps/main.bicep`,
-`server/azure/provisioning.bicep`, `server/azure/ingestion.bicep`,
+`server/azure/provisioning.bicep`,
 `server/azure/collector.bicep`, `server/azure/adx.bicep`,
 and `server/azure/worker-roles.bicep`;
 [Operational contracts](https://github.com/githubnext/gh-cao/blob/main/specs/server-operational-storage.md#contracts-and-composition);

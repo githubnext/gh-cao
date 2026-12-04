@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.49.2.45890",
-      "templateHash": "15917857937479354793"
+      "templateHash": "15308760052203619276"
     }
   },
   "parameters": {
@@ -80,17 +80,6 @@
       "type": "int",
       "minValue": 7,
       "maxValue": 3650
-    },
-    "acquisition": {
-      "type": "string",
-      "defaultValue": "collector",
-      "allowedValues": [
-        "collector",
-        "actions"
-      ],
-      "metadata": {
-        "description": "Evidence acquisition: continuous GitHub App collection on the host (default) or published Actions snapshots."
-      }
     },
     "githubAppId": {
       "type": "string",
@@ -606,7 +595,6 @@
         "githubAllowedUsers": "[parameters('githubAllowedUsers')]",
         "githubAdminUsers": "[parameters('githubAdminUsers')]",
         "postgresRunRetentionDays": "[parameters('postgresRunRetentionDays')]",
-        "acquisition": "[parameters('acquisition')]",
         "githubAppId": "[parameters('githubAppId')]",
         "nativeInventoryDigest": "[parameters('nativeInventoryDigest')]",
         "controlRepository": "[parameters('controlRepository')]",
@@ -615,7 +603,7 @@
     },
     "runtimeActivation": {
       "type": "string",
-      "value": "[if(equals(parameters('acquisition'), 'collector'), 'staged: provision database authority, pin reviewed native inventory, runtime secrets including the collection App key, reviewed host policy and HTTPS before starting CAO with continuous collection', 'staged: provision database authority, retained evidence, runtime secrets, reviewed host policy and HTTPS before starting CAO')]"
+      "value": "staged: provision database authority, pin reviewed native inventory, runtime secrets including the collection App key, reviewed host policy and HTTPS before starting CAO with continuous collection"
     }
   }
 }

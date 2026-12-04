@@ -56,12 +56,12 @@ silently substitute SQLite or volatile memory. VM runtime activation, disk
 setup, schema bootstrap, TLS and evidence ingestion are explicit runbook steps.
 Existing vaults are external prerequisites, not free or verified resources.
 
-Every profile defaults to continuous collection (`features.acquisition:
-collector`): a read-only GitHub App's webhooks are admitted by the hosted
+Every profile uses continuous native collection, the only hosted acquisition
+path: a read-only GitHub App's webhooks are admitted by the hosted
 dashboard and collection workers keep PostgreSQL current. Container Apps runs
 the workers as a separate always-on app; VM profiles run them co-resident with
-`serve-hosted`. `features.acquisition: actions` explicitly selects verified
-snapshots instead. Container Apps may additionally stage explicitly selected
+`serve-hosted`. Actions snapshot ingestion is not a hosted option, and
+requirements that still set `features.acquisition` are rejected. Container Apps may additionally stage explicitly selected
 archive and gateway infrastructure; the base profile does not support OTLP or
 base ADX analytics.
 Incompatible combinations fail rather than carrying hidden full-stack services.
@@ -97,8 +97,7 @@ OAuth allowlists, administrators, explicit retention and the collection
 parameters above. Seven input-vault secret references are required, including
 `githubWebhookSecret` for webhook admission and `collectorPrivateKey`, which is
 granted only to the collector identities. The collector windows historical
-discovery to the run retention. With explicit `acquisition: actions`, supply
-`ingestionImage` and the original six secrets instead. The dashboard and
+discovery to the run retention. The dashboard and
 collector images must contain the operator's reviewed `cao.json` with `target.module: container`,
 `target.replicas: 1` and `operational-store.backend: postgres`.
 
@@ -119,8 +118,7 @@ The default `runtimeEnabled: false` stages infrastructure and manual job
 definitions without creating the web or collector apps. Separately bootstrap
 ACR and build approved images; deploy infrastructure, run provisioning to
 successful completion, then pin the reviewed inventory with
-`cao-dashboard provision-inventory` (or, with `acquisition: actions`, run
-explicitly selected snapshot/empty ingestion). Only then regenerate and approve
+`cao-dashboard provision-inventory`. Only then regenerate and approve
 a bundle with `runtimeEnabled: true` and point the collection App webhook at
 the `githubAppWebhookUrl` output. ARM dependencies
 do not execute or verify jobs. Follow the generated runbook for exact outputs,
@@ -216,7 +214,6 @@ version: 1
 backend: azure
 features:
   deployment: azure-container-apps # single-vm | minimal-azure | azure-container-apps
-  acquisition: collector # default continuous collection | actions (explicit snapshots)
   ingress: public # public OAuth for Container Apps
   analytics: none
   telemetry: none
@@ -238,8 +235,7 @@ Continuous collection requires `githubAppId` (the read-only collection App),
 `controlRepository` (`owner/name`) and a `collectorPrivateKey` entry in
 `azure.secrets`; Container Apps also requires an immutable `collectorImage`.
 Missing or malformed values fail generation rather than falling back to
-snapshots. Explicit `acquisition: actions` requires `ingestionImage` on
-Container Apps and rejects collector parameters. The Container Apps profile
+snapshots. The Container Apps profile
 supports public OAuth ingress, not private ingress, OTLP or base ADX analytics.
 Optional archive/gateway infrastructure has its own explicit activation gates
 and does not broaden this runtime contract.

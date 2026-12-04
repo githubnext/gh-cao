@@ -1888,7 +1888,7 @@ settings:
 | `CAO_GITHUB_ADMIN_USERS` | Required comma-separated GitHub logins allowed to trigger rebuilds. |
 | `CAO_GITHUB_WEBHOOK_SECRET` | Required GitHub webhook signature secret of at least 32 characters. |
 | `CAO_SOURCE_DIRECTORY` | Snapshot directory for startup/rebuild; required unless collection or external ingestion is selected. |
-| `CAO_EXTERNAL_INGESTION` | Explicit `true` for [separate jobs](../docs/deployment-topology.md#azure-container-apps); excludes source/collector. Default `false`. |
+| `CAO_EXTERNAL_INGESTION` | Explicit `true` when a separate ingestion job (for example the local Kubernetes snapshot profile) publishes evidence; excludes source/collector. Default `false`. |
 
 Hosted HTTPS is mandatory. Direct TLS validates `Host`; forwarded headers
 require loopback or explicitly trusted proxy CIDRs. Use the platform
@@ -2843,10 +2843,10 @@ invalid, expired, and unauthenticated requests cannot bypass Redis enforcement.
 
 The Container Apps review bundle uses one hosted Go replica with managed HTTPS
 ingress, private PostgreSQL canonical and operational storage, scoped Key Vault
-references, managed-identity ACR pulls, separate provisioning/ingestion jobs and
-Log Analytics. The base profile uses Actions snapshots and public OAuth ingress;
-it does not provision Redis or Application Insights or support collector
-acquisition, OTLP or base ADX analytics.
+references, managed-identity ACR pulls, a separate provisioning job, an
+always-on collector app with a manual backfill job, and Log Analytics. The base
+profile uses continuous native collection and public OAuth ingress; it does not
+provision Redis or Application Insights or support OTLP or base ADX analytics.
 
 Built dashboard assets, OAuth, query APIs and revision events stay on one origin.
 GitHub remains the identity/membership provider; tokens and database credentials

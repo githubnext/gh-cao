@@ -14,7 +14,7 @@ in each allowed organization; classic OAuth Apps need approved organization
 access where third-party restrictions apply. Enable expiring user tokens for
 GitHub Apps. Test allowed AND disallowed identities.
 
-{{if eq .Topology.Features.Acquisition "collector"}}## Continuous collection App
+## Continuous collection App
 
 Create a separate, read-only GitHub App (githubAppId) with read-only repository
 permissions only (Metadata, Actions, Contents, Issues and Pull requests: read).
@@ -24,7 +24,5 @@ githubWebhookSecret value and subscribe to `push`, `repository`,
 `pull_request`. Keep its private key only in the vault as collectorPrivateKey.
 Installations define collection reach; collection never widens CAO rollout
 policy, dispatches workflows or writes to repositories. Session lake, gateway,
-hosted CLI and broker execution are not enabled.{{else}}Actions snapshot acquisition needs no new collection App in these compact
-profiles. Collection, session lake, gateway, hosted CLI and broker execution
-are not enabled.{{end}} Existing control-repository App credentials and safe outputs
+hosted CLI and broker execution are not enabled. Existing control-repository App credentials and safe outputs
 retain their separate reviewed policy; topology generation grants no reach.

@@ -42,20 +42,20 @@ for the complete parameter and activation contract.
 | Container Apps Consumption environment and one hosted Go replica | Managed HTTPS ingress; built dashboard, GitHub OAuth, query API and revision events on one origin |
 | Private PostgreSQL Flexible Server | Canonical dashboard data and separately owned PostgreSQL operational state |
 | Separate manual provisioning job | Privileged schema provisioning isolated from the runtime |
-| Always-on collector app and manual backfill job (default) | Continuous native collection from a read-only GitHub App; the web app only admits its signed webhooks |
+| Always-on collector app and manual backfill job | Continuous native collection from a read-only GitHub App; the web app only admits its signed webhooks |
 | Key Vault and managed identities | Scoped secret resolution; no secret values in reviewed policy, parameters, logs or browser payloads |
-| Azure Container Registry | Operator-approved, immutable dashboard, provisioning and collector (or ingestion) images |
+| Azure Container Registry | Operator-approved, immutable dashboard, provisioning and collector images |
 | VNet, delegated subnets and private DNS | Private database connectivity with separately verified ingress proxy peers |
 | Log Analytics | Container logs, not canonical data or evidence of application telemetry delivery |
 
-The base profile uses public OAuth ingress and continuous collection
-(`features.acquisition: collector`, the default). The collector runs as its own
+The base profile uses public OAuth ingress and continuous native collection,
+the only hosted acquisition path. The collector runs as its own
 always-on Container App with one minimum replica, sharing the PostgreSQL
 operational queue with the dashboard, so the hosted dashboard stays current
 without scheduled Actions snapshots. Its reach is the collection App's
 installations within the retention window; it never widens CAO rollout policy.
-Set `features.acquisition: actions` to deploy the manual snapshot ingestion job
-instead. The profile provisions neither Redis nor Application Insights.
+Actions snapshot ingestion is not a hosted option, and requirements that still
+set `features.acquisition` are rejected. The profile provisions neither Redis nor Application Insights.
 Optional session-lake and webhook-gateway infrastructure remains separately
 selected and staged; it grants no runtime activation or broader authority. The
 base profile does not support OTLP or base ADX analytics. Unsupported feature
@@ -84,14 +84,11 @@ Follow the generated runbook for the exact reviewed configuration:
    infrastructure and manual job definitions without creating the web app.
 3. Run privileged database provisioning to successful completion, then pin
    the reviewed source inventory with `cao-dashboard provision-inventory`
-   using the bundle's `nativeInventoryDigest`. With explicit
-   `acquisition: actions`, instead run runtime-only ingestion with an
-   explicitly verified operational snapshot or explicit empty evidence.
-   Neither ARM dependencies nor bundle checks run or verify these steps. Do
+   using the bundle's `nativeInventoryDigest`. Neither ARM dependencies nor bundle checks run or verify these steps. Do
    not silently substitute empty or synthetic demo data.
 4. Only after independent verification, regenerate and approve a bundle with
    `runtimeEnabled: true`, then deploy it explicitly. This creates the web app
-   and, by default, the always-on collector app and backfill job. Point the
+   and the always-on collector app and backfill job. Point the
    collection App webhook at the `githubAppWebhookUrl` output.
 5. Verify configured image digests, the registered OAuth callback, allowed and
    denied sign-in, same-origin API behavior, readiness, trusted proxy handling
@@ -99,8 +96,7 @@ Follow the generated runbook for the exact reviewed configuration:
    admission and `/api/admin/collection/status` progress. TCP platform probes
    prove listener availability only.
 
-Keep schema-owner credentials out of the web runtime, collector and ingestion
-job, and keep the collection App private key out of the web runtime.
+Keep schema-owner credentials out of the web runtime and collector, and keep the collection App private key out of the web runtime.
 Provisioning, acquisition enrollment and CAO rollout authority are separate:
 infrastructure credentials and a successful deployment never authorize new
 repositories, operations, safe outputs or live mode.

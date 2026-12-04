@@ -188,7 +188,6 @@ test("Azure asset bundle contains exactly the allowlisted Docker build inputs", 
     "internal/dashboardquery/",
     "internal/topology/assets/container-apps/",
     "server/Dockerfile",
-    "server/azure/empty-data/",
     "server/azure/provision.sh",
     "server/azure/provision.sql",
     "server/cmd/cao-dashboard/",
@@ -241,7 +240,7 @@ test("Azure asset manifest records the source revision and every file digest", (
   assert.equal(manifest.revision, revision);
   assert.equal(manifest.dockerfile, "server/Dockerfile");
   assert.equal(manifest.template, "internal/topology/assets/container-apps/main.generated.json");
-  assert.deepEqual(manifest.targets, ["azure-container-apps-runtime", "azure-ingest-runtime", "azure-empty-ingest-runtime", "azure-db-provision"]);
+  assert.deepEqual(manifest.targets, ["azure-container-apps-runtime", "collector-runtime", "azure-db-provision"]);
   const contents = entries.filter((entry) => entry.path !== AZURE_ASSET_MANIFEST);
   assert.deepEqual(Object.keys(manifest.files), contents.map((entry) => entry.path));
   for (const entry of contents) {
@@ -323,16 +322,16 @@ test("Azure Dockerfile legacy ACR targets and their preceding stages read only b
     visit(/^FROM (\S+)/.exec(stage)[1]);
     for (const match of stage.matchAll(/--from=(\S+)/g)) visit(match[1]);
   };
-  for (const target of ["azure-container-apps-runtime", "azure-ingest-runtime", "azure-empty-ingest-runtime", "azure-db-provision"]) visit(target);
+  for (const target of ["azure-container-apps-runtime", "collector-runtime", "azure-db-provision"]) visit(target);
   const order = [...stages.keys()].filter(Boolean);
-  for (const target of ["azure-container-apps-runtime", "azure-ingest-runtime", "azure-empty-ingest-runtime", "azure-db-provision"]) {
+  for (const target of ["azure-container-apps-runtime", "collector-runtime", "azure-db-provision"]) {
     assert.ok(order.includes(target), `${target} must exist`);
     for (const preceding of order.slice(0, order.indexOf(target) + 1)) reachable.add(preceding);
   }
   assert.ok(!reachable.has("control-plane-inventory"), "Azure targets must not depend on the catalog inventory");
-  assert.ok(reachable.has("cao-policy") && reachable.has("cao-ingest-source"));
+  assert.ok(reachable.has("cao-policy") && !stages.has("cao-ingest-source"));
   for (const name of reachable) {
-    if (name === "cao-policy" || name === "cao-ingest-source") continue;
+    if (name === "cao-policy") continue;
     for (const match of stages.get(name).matchAll(/^COPY (?!--from)(?:--\S+ )*(.+)$/gm)) {
       const sources = match[1].trim().split(/\s+/).slice(0, -1);
       for (const source of sources) {
@@ -350,7 +349,6 @@ test("Azure Dockerfile legacy ACR targets and their preceding stages read only b
   }
   assert.match(stages.get("cao-policy"), /^COPY \.github\/workflows\/cao\.json \.github\/workflows\/cao\.azure\.json \/$/m);
   assert.match(stages.get("dashboard-build"), /^COPY --from=cao-policy \/ \.github\/workflows\/$/m);
-  assert.match(stages.get("azure-ingest-runtime"), /^COPY --from=cao-ingest-source --chown=cao:cao \/ \/data\/$/m);
 });
 
 test("release bundles consume the reviewed Container Apps asset allowlist", () => {

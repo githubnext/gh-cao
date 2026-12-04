@@ -21,10 +21,9 @@
 {{end}}
 - [ ] Owner-provision distinct database roles, canonical/operational namespaces
   and partitions. Runtime gets DML only, never administrator/owner credentials.
-{{if eq .Topology.Features.Acquisition "collector"}}- [ ] Create the read-only collection App, store its private key in the
+- [ ] Create the read-only collection App, store its private key in the
   vault, review installations and pin the reviewed inventory digest. Verify
-  webhook admission and continuous collection progress after activation.{{else}}- [ ] Ingest verified or deliberately empty evidence; preserve existing
-  retention and arrange ongoing snapshot updates.{{end}}
+  webhook admission and continuous collection progress after activation.
 - [ ] Approve/build the native Go server binary with embedded resources and
   reviewed PostgreSQL host policy. Do not substitute SQLite or volatile memory.
 - [ ] Configure hosted OAuth, authorization/admin allowlists, webhook secret,

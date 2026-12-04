@@ -37,7 +37,7 @@ func solveCompact(ctx context.Context, input Requirements) (Solution, error) {
 		return result, fmt.Errorf("managedPostgres conflicts with deployment %s", input.Features.Deployment)
 	}
 	parameters["managedPostgres"] = Parameter{Value: managed}
-	if err := solveAcquisition(input, parameters, value); err != nil {
+	if err := validateCollection(value); err != nil {
 		return result, err
 	}
 	name, _ := value("deploymentName").(string)

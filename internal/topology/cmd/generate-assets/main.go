@@ -29,7 +29,6 @@ func generate() error {
 	directory := filepath.Join("..", "..", "server", "azure")
 	names := []string{
 		filepath.Join(directory, "provisioning.bicep"),
-		filepath.Join(directory, "ingestion.bicep"),
 		filepath.Join(directory, "worker-roles.bicep"),
 		filepath.Join(directory, "collector.bicep"),
 	}
@@ -81,7 +80,6 @@ func compileContainerApps() error {
 		"main.bicep":         "assets/container-apps/main.bicep",
 		"postgres.bicep":     "assets/compact/postgres.bicep",
 		"provisioning.bicep": "../../server/azure/provisioning.bicep",
-		"ingestion.bicep":    "../../server/azure/ingestion.bicep",
 		"worker-roles.bicep": "../../server/azure/worker-roles.bicep",
 		"collector.bicep":    "../../server/azure/collector.bicep",
 	})

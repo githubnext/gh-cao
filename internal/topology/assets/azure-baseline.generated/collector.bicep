@@ -1,7 +1,7 @@
 // Continuous collection workers for the hosted server.
 //
-// The Container Apps topology baseline deploys this module by default
-// (features.acquisition: collector). The always-on worker runs native Go
+// The Container Apps topology baseline always deploys this module once the
+// runtime is enabled. The always-on worker runs native Go
 // acquisition in the `collect` role and shares the durable PostgreSQL
 // operational queue with the admission-only hosted dashboard; the manual
 // backfill job performs explicit cold-start repopulation.

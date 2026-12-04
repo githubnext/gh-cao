@@ -44,11 +44,10 @@ func TestContainerAppsValidation(t *testing.T) {
 		{"uppercase-inventory-digest", func(r *Requirements) { r.Azure.Parameters["nativeInventoryDigest"] = strings.Repeat("A", 64) }, "nativeInventoryDigest"},
 		{"missing-control-repository", func(r *Requirements) { delete(r.Azure.Parameters, "controlRepository") }, "controlRepository"},
 		{"missing-collector-image", func(r *Requirements) { delete(r.Azure.Parameters, "collectorImage") }, "collectorImage requires an immutable"},
-		{"collector-with-ingestion-image", func(r *Requirements) {
+		{"removed-ingestion-image", func(r *Requirements) {
 			r.Azure.Parameters["ingestionImage"] = "examplecaoacr.azurecr.io/ingest@sha256:" + strings.Repeat("a", 64)
-		}, "ingestionImage requires features.acquisition: actions"},
-		{"conflicting-acquisition-parameter", func(r *Requirements) { r.Azure.Parameters["acquisition"] = "actions" }, "conflicts with features.acquisition"},
-		{"actions-with-collector-parameters", func(r *Requirements) { r.Features.Acquisition = "actions" }, "requires features.acquisition: collector"},
+		}, "unknown or secret Azure parameter: ingestionImage"},
+		{"removed-acquisition-parameter", func(r *Requirements) { r.Azure.Parameters["acquisition"] = "actions" }, "unknown or secret Azure parameter: acquisition"},
 		{"shared-database-password", func(r *Requirements) {
 			r.Azure.Secrets["postgresOwnerPassword"] = r.Azure.Secrets["postgresRuntimePassword"]
 		}, "distinct vault secret"},
@@ -174,9 +173,6 @@ func TestContainerAppsBundleAndActivation(t *testing.T) {
 				t.Fatalf("missing dependency: %s", required)
 			}
 		}
-		if slices.ContainsFunc(graph.Nodes, func(n Node) bool { return n.ID == "snapshot-ingestion" }) {
-			t.Fatal("default continuous collection must not select Actions snapshot ingestion")
-		}
 		if slices.Index(graph.Order, "collection") >= slices.Index(graph.Order, "dashboard") {
 			t.Fatal("web activation must follow continuous collection")
 		}
@@ -197,9 +193,6 @@ func TestContainerAppsBundleAndActivation(t *testing.T) {
 		}
 		if raw.Parameters["runtimeEnabled"].Value != enabled {
 			t.Fatal("runtime activation differs from reviewed input")
-		}
-		if raw.Parameters["acquisition"].Value != "collector" {
-			t.Fatal("bundle must bind continuous collection by default")
 		}
 		for _, required := range []string{"Container Apps Consumption", "Go serve-hosted", "Private PostgreSQL", "runtime activation"} {
 			if !strings.Contains(string(files["MANIFEST.md"]), required) {
@@ -275,11 +268,10 @@ func TestContainerAppsCompiledContract(t *testing.T) {
 	}
 	if env["CAO_POSTGRES_URL"]["secretRef"] != "[variables('postgresUrlSecretName')]" ||
 		env["CAO_TRUSTED_PROXY_CIDRS"]["value"] != "[join(parameters('trustedProxyCidrs'), ',')]" ||
-		env["CAO_EXTERNAL_INGESTION"]["value"] != "[if(variables('collector'), 'false', 'true')]" || env["CAO_SOURCE_DIRECTORY"] != nil {
+		env["CAO_EXTERNAL_INGESTION"] != nil || env["CAO_SOURCE_DIRECTORY"] != nil {
 		t.Fatal("runtime credential/proxy boundary changed")
 	}
-	if env["CAO_COLLECT_ADMIT_ONLY"]["value"] != "[if(variables('collector'), 'true', 'false')]" ||
-		env["CAO_COLLECT_NATIVE"]["value"] != "[if(variables('collector'), 'true', 'false')]" {
+	if env["CAO_COLLECT_ADMIT_ONLY"]["value"] != "true" || env["CAO_COLLECT_NATIVE"]["value"] != "true" {
 		t.Fatal("public web process must admit collector webhooks without running collection")
 	}
 	for _, forbidden := range []string{"CAO_DATABASE_ADMIN_URL", "CAO_POSTGRES_OWNER_PASSWORD", "CAO_POSTGRES_RUNTIME_PASSWORD",

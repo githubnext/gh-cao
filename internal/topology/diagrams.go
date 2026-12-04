@@ -15,8 +15,7 @@ func renderManifest(t Topology) string {
 		name  string
 		value any
 	}{
-		{"deployment", t.Features.Deployment},
-		{"acquisition", t.Features.Acquisition}, {"ingress", t.Features.Ingress},
+		{"deployment", t.Features.Deployment}, {"ingress", t.Features.Ingress},
 		{"analytics", t.Features.Analytics}, {"telemetry", t.Features.Telemetry},
 		{"sessionDataLake", t.Features.SessionDataLake}, {"webhookGateway", t.Features.WebhookGateway},
 	} {
@@ -103,11 +102,7 @@ func optionalArchitecture(f Features) []string {
 }
 
 func containerAppsArchitecture(f Features) string {
-	collector := f.Acquisition == "collector"
-	gates := "Successful provisioning + ingestion + reviewed runtime activation<br/>EXTERNAL gates"
-	if collector {
-		gates = "Successful provisioning + pinned inventory + reviewed runtime activation<br/>EXTERNAL gates"
-	}
+	gates := "Successful provisioning + pinned inventory + reviewed runtime activation<br/>EXTERNAL gates"
 	lines := []string{
 		"flowchart LR",
 		`  browser["Authorized browser"]`,
@@ -116,67 +111,37 @@ func containerAppsArchitecture(f Features) string {
 		`  subgraph network["Azure VNet"]`,
 		`    environment["Container Apps Consumption environment<br/>managed HTTPS ingress"]`,
 	}
-	if collector {
-		lines = append(lines,
-			`    dashboard["Go serve-hosted: ONE replica, activation gated<br/>dashboard + OAuth + queries + webhook admission"]`,
-			`    postgres["Private PostgreSQL 16<br/>canonical + isolated operational state + durable queue"]`,
-			`    provision["Manual DB provisioning job<br/>privileged identity"]`,
-			`    collection["Always-on collector app: Go collect role<br/>runtime URL + collection App key ONLY"]`,
-			`    backfill["Manual backfill job<br/>explicit cold-start repopulation"]`)
-	} else {
-		lines = append(lines,
-			`    dashboard["Go serve-hosted: ONE replica, activation gated<br/>dashboard + OAuth + server queries, one origin"]`,
-			`    postgres["Private PostgreSQL 16<br/>canonical + isolated operational state"]`,
-			`    provision["Manual DB provisioning job<br/>privileged identity"]`,
-			`    ingestion["Manual snapshot ingestion job<br/>runtime-only identity"]`)
-	}
+	lines = append(lines,
+		`    dashboard["Go serve-hosted: ONE replica, activation gated<br/>dashboard + OAuth + queries + webhook admission"]`,
+		`    postgres["Private PostgreSQL 16<br/>canonical + isolated operational state + durable queue"]`,
+		`    provision["Manual DB provisioning job<br/>privileged identity"]`,
+		`    collection["Always-on collector app: Go collect role<br/>runtime URL + collection App key ONLY"]`,
+		`    backfill["Manual backfill job<br/>explicit cold-start repopulation"]`)
 	lines = append(lines, "  end")
-	if collector {
-		lines = append(lines,
-			`  registry["ACR<br/>three reviewed image digests"]`,
-			`  githubApp["Read-only GitHub collection App<br/>installations define reach, EXTERNAL"]`,
-			`  vault["Key Vault<br/>separate secret-scoped identities"]`,
-			`  monitoring["Log Analytics<br/>container logs"]`,
-			"  browser -->|HTTPS only| environment",
-			"  environment -.->|verified private proxy peers, after activation| dashboard",
-			"  signin <-->|OAuth authorization code| dashboard",
-			"  approval -.-> dashboard", "  approval -.-> collection",
-			"  dashboard -->|runtime login, verified TLS| postgres",
-			"  provision -->|bootstrap only| postgres",
-			"  provision -.->|must succeed first| collection",
-			"  githubApp -.->|signed webhooks to /api/github/webhook| dashboard",
-			"  dashboard -->|admit-only: durable queue, NO GitHub calls| postgres",
-			"  collection -->|installation tokens, quota-governed reads| githubApp",
-			"  collection -->|fenced claims + epoch-fenced canonical publication| postgres",
-			"  backfill -->|bounded historical repopulation| postgres",
-			"  registry -->|managed identity pull| dashboard",
-			"  registry --> provision", "  registry --> collection", "  registry --> backfill",
-			"  vault -->|runtime secrets ONLY| dashboard",
-			"  vault -->|bootstrap secrets ONLY| provision",
-			"  vault -->|runtime URL + collection App key ONLY| collection",
-			"  vault -->|runtime URL + collection App key ONLY| backfill",
-			"  environment --> monitoring")
-	} else {
-		lines = append(lines,
-			`  registry["ACR<br/>three reviewed image digests"]`,
-			`  vault["Key Vault<br/>separate secret-scoped identities"]`,
-			`  monitoring["Log Analytics<br/>container logs"]`,
-			"  browser -->|HTTPS only| environment",
-			"  environment -.->|verified private proxy peers, after activation| dashboard",
-			"  signin <-->|OAuth authorization code| dashboard",
-			"  approval -.-> dashboard",
-			"  dashboard -->|runtime login, verified TLS| postgres",
-			"  provision -->|bootstrap only| postgres",
-			"  provision -.->|must succeed first| ingestion",
-			"  ingestion -->|verified snapshot OR deliberately empty evidence| postgres",
-			"  registry -->|managed identity pull| dashboard",
-			"  registry --> provision",
-			"  registry --> ingestion",
-			"  vault -->|runtime secrets ONLY| dashboard",
-			"  vault -->|bootstrap secrets ONLY| provision",
-			"  vault -->|runtime URL ONLY| ingestion",
-			"  environment --> monitoring")
-	}
+	lines = append(lines,
+		`  registry["ACR<br/>three reviewed image digests"]`,
+		`  githubApp["Read-only GitHub collection App<br/>installations define reach, EXTERNAL"]`,
+		`  vault["Key Vault<br/>separate secret-scoped identities"]`,
+		`  monitoring["Log Analytics<br/>container logs"]`,
+		"  browser -->|HTTPS only| environment",
+		"  environment -.->|verified private proxy peers, after activation| dashboard",
+		"  signin <-->|OAuth authorization code| dashboard",
+		"  approval -.-> dashboard", "  approval -.-> collection",
+		"  dashboard -->|runtime login, verified TLS| postgres",
+		"  provision -->|bootstrap only| postgres",
+		"  provision -.->|must succeed first| collection",
+		"  githubApp -.->|signed webhooks to /api/github/webhook| dashboard",
+		"  dashboard -->|admit-only: durable queue, NO GitHub calls| postgres",
+		"  collection -->|installation tokens, quota-governed reads| githubApp",
+		"  collection -->|fenced claims + epoch-fenced canonical publication| postgres",
+		"  backfill -->|bounded historical repopulation| postgres",
+		"  registry -->|managed identity pull| dashboard",
+		"  registry --> provision", "  registry --> collection", "  registry --> backfill",
+		"  vault -->|runtime secrets ONLY| dashboard",
+		"  vault -->|bootstrap secrets ONLY| provision",
+		"  vault -->|runtime URL + collection App key ONLY| collection",
+		"  vault -->|runtime URL + collection App key ONLY| backfill",
+		"  environment --> monitoring")
 	lines = append(lines, optionalArchitecture(f)...)
 	return strings.Join(append(lines, agentMCPArchitecture(f)...), "\n")
 }
@@ -206,19 +171,13 @@ func compactArchitecture(f Features) string {
 		"  vault -.->|approved secret-scoped delivery| dashboard",
 		"  approval -.-> dashboard",
 		"  dashboard -.->|runtime-only database login| postgres")
-	if f.Acquisition == "collector" {
-		lines = append(lines,
-			`  githubApp["Read-only GitHub collection App<br/>installations define reach, EXTERNAL"]`,
-			`  inventory["Reviewed source inventory<br/>pinned by digest before activation"]`,
-			"  githubApp -.->|signed webhooks to /api/github/webhook| dashboard",
-			"  dashboard -.->|co-resident collect workers: installation-token reads| githubApp",
-			"  dashboard -.->|durable queue + epoch-fenced publication| postgres",
-			"  inventory -.->|provision-inventory, runtime authority| postgres")
-	} else {
-		lines = append(lines,
-			`  snapshots["Verified Actions snapshot OR deliberately empty evidence"]`,
-			"  snapshots -.->|owner bootstrap, then runtime ingestion| postgres")
-	}
+	lines = append(lines,
+		`  githubApp["Read-only GitHub collection App<br/>installations define reach, EXTERNAL"]`,
+		`  inventory["Reviewed source inventory<br/>pinned by digest before activation"]`,
+		"  githubApp -.->|signed webhooks to /api/github/webhook| dashboard",
+		"  dashboard -.->|co-resident collect workers: installation-token reads| githubApp",
+		"  dashboard -.->|durable queue + epoch-fenced publication| postgres",
+		"  inventory -.->|provision-inventory, runtime authority| postgres")
 	return strings.Join(append(lines, agentMCPArchitecture(f)...), "\n")
 }
 

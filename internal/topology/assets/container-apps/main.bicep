@@ -9,12 +9,7 @@ param keyVaultName string
 @description('Reviewed dashboard-runtime image with container/PostgreSQL host policy, pinned by digest.')
 param dashboardImage string
 param provisioningImage string
-@description('Evidence acquisition: continuous GitHub App collection (default) or published Actions snapshots.')
-@allowed(['collector', 'actions'])
-param acquisition string = 'collector'
-@description('Reviewed snapshot ingestion image; required only for actions acquisition.')
-param ingestionImage string = ''
-@description('Reviewed collector-runtime image pinned by digest; required for collector acquisition.')
+@description('Reviewed collector-runtime image pinned by digest.')
 param collectorImage string = ''
 @description('Collection GitHub App identifier whose installations define acquisition scope.')
 param githubAppId string = ''
@@ -25,7 +20,7 @@ param controlRepository string = ''
 @secure()
 @description('Collection GitHub App private key; delivered only to the private collector identity.')
 param collectorPrivateKey string = ''
-@description('Enable only after successful provisioning, inventory pinning (collector) or explicit ingestion (actions), and independent runtime approval.')
+@description('Enable only after successful provisioning, native inventory pinning, and independent runtime approval.')
 param runtimeEnabled bool = false
 @description('Independently verified ingress peer CIDRs (private IPv4, loopback, or Azure Container Apps reserved ranges); not client CIDRs.')
 @minLength(1)
@@ -61,7 +56,6 @@ param postgresSkuTier string = 'Burstable'
 param postgresRunRetentionDays int
 
 var postgresUrlSecretName = 'cao-postgres-runtime-url'
-var collector = acquisition == 'collector'
 var databaseNamespace = 'azure-dashboard'
 var operationalNamespace = 'azure-dashboard-operational'
 var policyPath = '/app/.github/workflows/cao.json'
@@ -149,7 +143,8 @@ var secretNames = concat([
   '${postgresUrlSecretName}-admin'
   '${postgresUrlSecretName}-owner-password'
   '${postgresUrlSecretName}-runtime-password'
-], collector ? ['cao-collect-private-key'] : [])
+  'cao-collect-private-key'
+])
 var secretValues = concat([
   githubClientSecret
   sessionSecret
@@ -158,7 +153,8 @@ var secretValues = concat([
   'postgresql://caoadmin:${uriComponent(postgresAdministratorPassword)}@${database.outputs.hostName}:5432/cao?sslmode=verify-full'
   postgresOwnerPassword
   postgresRuntimePassword
-], collector ? [collectorPrivateKey] : [])
+  collectorPrivateKey
+])
 resource secrets 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = [for (name, i) in secretNames: {
   parent: vault
   name: name
@@ -223,25 +219,10 @@ module provision 'provisioning.bicep' = {
   dependsOn: [secrets]
 }
 
-module ingestion 'ingestion.bicep' = if (!collector) {
-  name: 'container-apps-ingestion'
-  params: {
-    location: location
-    namePrefix: deploymentName
-    environmentName: environment.name
-    containerRegistryName: registry.name
-    keyVaultName: vault.name
-    ingestionImage: ingestionImage
-    postgresUrlSecretName: postgresUrlSecretName
-    postgresRunRetentionDays: postgresRunRetentionDays
-  }
-  dependsOn: [secrets]
-}
-
 // Continuous collection: a private, always-on worker holds the App key and
 // shares the PostgreSQL operational queue with the admission-only dashboard.
 // It starts with the web app, after provisioning and inventory pinning.
-module collection 'collector.bicep' = if (collector && runtimeEnabled) {
+module collection 'collector.bicep' = if (runtimeEnabled) {
   name: 'container-apps-collector'
   params: {
     location: location
@@ -363,14 +344,12 @@ resource dashboard 'Microsoft.App/containerApps@2024-03-01' = if (runtimeEnabled
             { name: 'CAO_OPERATIONAL_CACHE_MAX_ENTRIES', value: string(operationalCacheMaxEntries) }
             { name: 'CAO_OPERATIONAL_PROTECTED_MAX_BYTES', value: string(operationalProtectedMaxBytes) }
             { name: 'CAO_OPERATIONAL_PROTECTED_MAX_ENTRIES', value: string(operationalProtectedMaxEntries) }
-            // Collector acquisition: the public web process admits signed App
-            // webhooks only; it never holds the App key or runs workers. Blank
-            // App settings select the Actions snapshot profile.
-            { name: 'CAO_EXTERNAL_INGESTION', value: collector ? 'false' : 'true' }
-            { name: 'CAO_COLLECT_APP_ID', value: collector ? githubAppId : '' }
-            { name: 'CAO_COLLECT_NATIVE', value: collector ? 'true' : 'false' }
-            { name: 'CAO_COLLECT_ADMIT_ONLY', value: collector ? 'true' : 'false' }
-            { name: 'CAO_COLLECT_NATIVE_INVENTORY_DIGEST', value: collector ? nativeInventoryDigest : '' }
+            // The public web process admits signed App webhooks only; it never
+            // holds the App key or runs workers.
+            { name: 'CAO_COLLECT_APP_ID', value: githubAppId }
+            { name: 'CAO_COLLECT_NATIVE', value: 'true' }
+            { name: 'CAO_COLLECT_ADMIT_ONLY', value: 'true' }
+            { name: 'CAO_COLLECT_NATIVE_INVENTORY_DIGEST', value: nativeInventoryDigest }
           ]
           resources: { cpu: json('1.0'), memory: '2Gi' }
           probes: [
@@ -390,8 +369,6 @@ output githubRedirectUri string = 'https://${dashboardHost}/auth/callback'
 output containerRegistryLoginServer string = registry.properties.loginServer
 output environmentName string = environment.name
 output provisioningJobName string = provision.outputs.jobName
-output acquisition string = acquisition
-output ingestionJobName string = collector ? '' : ingestion!.outputs.jobName
-output collectorAppName string = collector && runtimeEnabled ? collection!.outputs.collectorAppName : ''
-output backfillJobName string = collector && runtimeEnabled ? collection!.outputs.backfillJobName : ''
+output collectorAppName string = runtimeEnabled ? collection!.outputs.collectorAppName : ''
+output backfillJobName string = runtimeEnabled ? collection!.outputs.backfillJobName : ''
 output githubAppWebhookUrl string = 'https://${dashboardHost}/api/github/webhook'
