@@ -73,6 +73,7 @@
     "update-deps": "node scripts/update-deps.mjs",
     "test:e2e:docs": "npm run docs:build && playwright test --config=tests/playwright/configs/docs.config.mjs",
     "test:e2e:docs-media": "playwright test --config=tests/playwright/configs/docs-media.config.mjs",
+    "test:e2e:docs-dashboard-capture": "playwright test --config=tests/playwright/configs/docs-dashboard-capture.config.mjs",
     "test:integration:setup-pathways": "go test ./internal/cli -run '^TestNativeSetup' -count=1",
     "test:e2e:setup-pathways": "node scripts/verify-contoso-setup-pathways.mjs --dispatch",
     "test:e2e:setup-pathways:contoso": "node scripts/verify-contoso-setup-pathways.mjs --verify-only",

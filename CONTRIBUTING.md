@@ -247,6 +247,19 @@ and Pages publication retain the results and screenshots as
 `documentation-media` artifacts, including failures. Missing browsers or
 incomplete checks are not passing evidence.
 
+For dashboard snapshots, run `npm run test:e2e:docs-dashboard-capture` with the
+dashboard runtime dependencies installed. It serves the production synthetic
+demo through Go, uses disk-backed browser storage, waits for completed ingestion
+and queries, requires populated rhythm bars and nonzero demo health/coverage,
+and dismisses the storage notification before capturing both themes. Upload the
+captures from `test-results/docs-media/dashboard-capture/` as PR attachments; do not
+commit them. Preserve the Synthetic enterprise demo disclosure. A popup inside
+an existing image cannot be detected by checking the documentation page's DOM;
+inspect the embedded snapshot itself before accepting it.
+
+The PR, scheduled audit, and Pages media gates also run this capture check and
+retain its output in the `documentation-media` artifact.
+
 ### Go extension development
 
 The root Go module provides the operator-facing `gh cao` GitHub CLI extension.

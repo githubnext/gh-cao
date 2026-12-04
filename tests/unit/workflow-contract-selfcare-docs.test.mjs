@@ -56,10 +56,11 @@ test("multi-device docs tester runs daily and covers browser and appearance comp
   assert.doesNotMatch(source, /playwright@|WEBKIT_INSTALL_STATUS|continue-on-error:/);
   assert.equal(
     (source.match(/PLAYWRIGHT_BROWSERS_PATH: \$\{\{ runner\.temp \}\}\/gh-aw\/playwright-browsers/g) || []).length,
-    2,
+    3,
   );
   assert.match(compiled, /PLAYWRIGHT_BROWSERS_PATH: \$\{\{ runner\.temp \}\}\/gh-aw\/playwright-browsers/);
   assert.match(source, /run: npm run test:e2e:docs-media$/m);
+  assert.match(source, /run: npm run test:e2e:docs-dashboard-capture$/m);
   assert.match(source, /PLAYWRIGHT_JSON_OUTPUT_NAME: test-results\/docs-media\/results\.json/);
   assert.match(source, /name: Preserve documentation media evidence\n\s+if: always\(\)/);
   assert.match(source, /overflow: hidden/);
@@ -79,6 +80,7 @@ test("documentation media checks gate pull requests and Pages publication with r
     const source = workflow(name);
     assert.match(source, /npx --no-install playwright install --with-deps chromium webkit/);
     assert.match(source, /run: npm run test:e2e:docs-media$/m);
+    assert.match(source, /run: npm run test:e2e:docs-dashboard-capture$/m);
     assert.match(source, /name: Preserve documentation media evidence\n\s+if: always\(\)/);
     assert.match(source, /path: test-results\/docs-media\//);
   }

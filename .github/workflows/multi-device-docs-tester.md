@@ -60,7 +60,7 @@ pre-agent-steps:
       MAX_ATTEMPTS=3
       STATUS=1
       for (( ATTEMPT=1; ATTEMPT<=MAX_ATTEMPTS; ATTEMPT++ )); do
-        if timeout 5m npm ci --ignore-scripts; then
+        if timeout 5m npm ci --ignore-scripts && timeout 5m npm --prefix dashboard/site ci --omit=dev --ignore-scripts; then
           exit 0
         else
           STATUS=$?
@@ -71,6 +71,10 @@ pre-agent-steps:
         fi
       done
       exit "$STATUS"
+  - uses: actions/setup-go@0a12ed9d6a96ab950c8f026ed9f722fe0da7ef32 # v5.0.2
+    with:
+      go-version-file: server/go.mod
+      cache-dependency-path: server/go.sum
   - name: Build documentation
     run: timeout 10m npm run docs:build
   - name: Install documentation browsers
@@ -82,6 +86,10 @@ pre-agent-steps:
       PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/gh-aw/playwright-browsers
       PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/docs-media/results.json
     run: npm run test:e2e:docs-media
+  - name: Check populated dashboard snapshot captures
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/gh-aw/playwright-browsers
+    run: npm run test:e2e:docs-dashboard-capture
   - name: Preserve documentation media evidence
     if: always()
     uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -195,6 +203,8 @@ For each browser, color scheme, and viewport:
 - navigate with `waitUntil: 'domcontentloaded'` and a 30-second timeout;
 - before every screenshot, scroll lazy content into view, await decoding of every visible image and `document.fonts.ready`, wait for reveal transitions and layout to settle, dismiss dialogs, popovers, search and navigation menus, and assert that no popup remains visible; do not substitute a fixed sleep or swallowed load timeout for readiness;
 - when capturing the synthetic dashboard demo, additionally wait for synthetic population and active-view queries to complete with no visible loading skeletons; a loaded documentation shell is not a loaded dashboard;
+- inspect the content of embedded dashboard snapshots, not just the surrounding DOM: decoded images can still contain baked-in storage warnings, dialogs, `pages-fixture` labels, empty rhythm charts, or placeholder zero metrics; flag these as documentation defects even when the image fits and no DOM popup is open;
+- use `npm run test:e2e:docs-dashboard-capture` when refreshing dashboard snapshots, with dashboard runtime dependencies installed; it serves the production synthetic demo through Go in disk-backed browser storage and requires completed ingestion, populated chart/metrics, and dismissed storage notices before attaching captures; preserve the Synthetic enterprise demo disclosure, and never paint over a popup or inject replacement metrics;
 - verify the page has a title, one visible main-content region, and no horizontal document overflow;
 - check for text or controls clipped outside the viewport;
 - check every visible image against each clipping ancestor on both axes, including `overflow: hidden`, `clip`, `auto` and `scroll`; do not exclude an element because an ancestor clips it or because document overflow is zero; verify image aspect ratios and flag unintended `object-fit: cover` cropping;
