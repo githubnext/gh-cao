@@ -87,8 +87,7 @@ func Backfill(ctx context.Context, source Source, history History, evaluator Eva
 }
 
 // MeasuredReport assembles a configured report from natively collected
-// weekly readings. Delivery, adoption and attribution evidence that was not
-// collected is declared unavailable rather than empty.
+// weekly readings. Callers attach any separately acquired lifecycle evidence.
 func MeasuredReport(def Definition, digest, repository, workflow string, start, end, observed time.Time,
 	weekly []WeeklyReading, complete bool,
 ) Report {
@@ -98,8 +97,6 @@ func MeasuredReport(def Definition, digest, repository, workflow string, start, 
 	m.ID, m.Name, m.Unit, m.Direction, m.Digest, m.Evaluator = def.ID, def.Name, def.Unit, def.Direction, digest, def.Evaluator
 	m.Repository, m.Workflow = repository, workflow
 	report.Lifecycle.Coverage = "unavailable"
-	report.Limitations = append(report.Limitations,
-		"Delivery, adoption and pull request attribution are not collected natively yet; they are unavailable, not zero")
 	if !complete {
 		report.Limitations = append(report.Limitations,
 			"Weekly backfill is still in progress; unread cutoffs are unavailable, not zero")

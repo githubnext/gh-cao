@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -20,8 +21,10 @@ const (
 )
 
 type valueProcedureCommit struct {
-	sha string
-	at  int64
+	sha     string
+	parent  string
+	at      int64
+	subject string
 }
 
 // valueProcedureGit is the reviewed immutable Git transport for gh-aw-value
@@ -37,9 +40,10 @@ type valueProcedureGit struct {
 }
 
 var (
-	_ valueprocedure.Source     = (*valueProcedureGit)(nil)
-	_ valueprocedure.History    = (*valueProcedureGit)(nil)
-	_ valueprocedure.Prefetcher = (*valueProcedureGit)(nil)
+	_                       valueprocedure.Source     = (*valueProcedureGit)(nil)
+	_                       valueprocedure.History    = (*valueProcedureGit)(nil)
+	_                       valueprocedure.Prefetcher = (*valueProcedureGit)(nil)
+	valueProcedurePRSubject                           = regexp.MustCompile(`(?i)(?:pull request #|\(#)([0-9]+)\)?(?:\s|$)`)
 )
 
 func newValueProcedureGit(ctx context.Context, workspace, repository string) (*valueProcedureGit, error) {
@@ -83,24 +87,53 @@ func (g *valueProcedureGit) LoadHistory(ctx context.Context, tip string, start t
 	if err := fileDietGitWorkspaceWithinBudget(g.history.dir); err != nil {
 		return err
 	}
-	output, err := g.history.run(ctx, nil, "log", "--first-parent", "--format=%H %ct", tip)
+	output, err := g.history.run(ctx, nil, "log", "--first-parent", "--format=%H%x20%P%x20%ct%x20%s", tip)
 	if err != nil {
 		return err
 	}
 	commits := []valueProcedureCommit{}
 	for line := range strings.SplitSeq(strings.TrimSpace(string(output)), "\n") {
-		sha, at, ok := strings.Cut(line, " ")
-		seconds, parseErr := strconv.ParseInt(at, 10, 64)
-		if !ok || parseErr != nil || !validFileDietSHA(sha) {
+		fields := strings.SplitN(line, " ", 4)
+		if len(fields) != 4 || !validFileDietSHA(fields[0]) {
 			return errors.New("invalid value procedure first-parent history")
 		}
-		commits = append(commits, valueProcedureCommit{sha: sha, at: seconds})
+		seconds, parseErr := strconv.ParseInt(fields[2], 10, 64)
+		if parseErr != nil {
+			return errors.New("invalid value procedure first-parent history")
+		}
+		parent := ""
+		if parents := strings.Fields(fields[1]); len(parents) > 0 {
+			if !validFileDietSHA(parents[0]) {
+				return errors.New("invalid value procedure first-parent parent")
+			}
+			parent = parents[0]
+		}
+		commits = append(commits, valueProcedureCommit{
+			sha: fields[0], parent: parent, at: seconds, subject: fields[3],
+		})
 	}
 	if len(commits) == 0 || commits[0].sha != tip {
 		return errors.New("value procedure history does not start at its tip")
 	}
 	g.commits = commits
 	return nil
+}
+
+// PullRequestMerge resolves a PR only when exactly one loaded first-parent
+// commit names its number. The returned parent is the merge's actual first
+// parent, not the PR's potentially stale base-branch field.
+func (g *valueProcedureGit) PullRequestMerge(number int64) (valueProcedureCommit, bool) {
+	var match valueProcedureCommit
+	count := 0
+	for _, commit := range g.commits {
+		parts := valueProcedurePRSubject.FindStringSubmatch(commit.subject)
+		if len(parts) != 2 || parts[1] != strconv.FormatInt(number, 10) || commit.parent == "" {
+			continue
+		}
+		match = commit
+		count++
+	}
+	return match, count == 1
 }
 
 // FirstParentBefore mirrors `git rev-list --first-parent -1 --before=at tip`

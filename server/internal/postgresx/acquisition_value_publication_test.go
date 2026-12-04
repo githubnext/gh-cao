@@ -2,13 +2,16 @@ package postgresx
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"strings"
 	"sync"
 	"testing"
 	"time"
 
 	"github.com/githubnext/gh-cao/server/internal/collectnative"
 	"github.com/githubnext/gh-cao/server/internal/model"
+	"github.com/githubnext/gh-cao/server/internal/operationalvalue"
 	"github.com/githubnext/gh-cao/server/internal/query"
 )
 
@@ -32,6 +35,78 @@ func assertNativeValueProof(t *testing.T, store *Store, want string) {
 	proof, err := store.ReadValueProof(t.Context(), "octo/example", "verify-bugs")
 	if err != nil || len(proof) != 1 || string(proof[0].Content) != want {
 		t.Fatalf("private proof=%+v err=%v; want %q", proof, err, want)
+	}
+}
+
+func nativeCompactValue(t *testing.T, at string, value string) []model.Row {
+	t.Helper()
+	rows, err := operationalvalue.DecodeMeasurements([]byte(`{"schema_version":2,"kind":"operational_value","operational_value":{
+		"timestamp":"` + at + `","repository":"octo/example","value_id":"verify-bugs.coverage","value":` + value + `,
+		"metric_role":"primary","metric_name":"Coverage","metric_unit":"percent","metric_direction":"increase",
+		"maturity_status":"matured","workflow_slug":"verify-bugs","workflow_name":"Verify Bugs",
+		"evaluator_digest":"` + strings.Repeat("a", 64) + `","cadence_days":7,
+		"window_start":"` + mustValueWindowStart(t, at) + `","window_end":"` + at + `","measurement_kind":"snapshot",
+		"coverage_status":"complete","evidence_digest":"` + strings.Repeat("b", 64) + `",
+		"campaign":"example","campaign_id":"value-campaign"}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return rows
+}
+
+func mustValueWindowStart(t *testing.T, at string) string {
+	t.Helper()
+	instant, err := time.Parse(time.RFC3339Nano, at)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return instant.Add(-7 * 24 * time.Hour).Format(time.RFC3339Nano)
+}
+
+func TestNativeValueMeasurementPublicationIsAtomicAndIdempotent(t *testing.T) {
+	store, _ := nativeTestStore(t)
+	packet := evidencePacket(t)
+	seedPublicationParents(t, store, packet)
+	scope := nativeValueScope(t, store)
+	measurements := nativeCompactValue(t, "2026-10-19T12:00:00Z", "0.5")
+	initial, err := store.Acquisition().PublishValueWithMeasurements(
+		t.Context(), scope, nil, packet, nil, measurements, time.Now())
+	if err != nil || !initial.Updated {
+		t.Fatalf("publish packet and compact measurement: %+v %v", initial, err)
+	}
+	var value float64
+	if err := store.db.QueryRowContext(t.Context(), `SELECT value FROM operational_values
+		WHERE namespace=$1 AND repository_id=$2 AND workflow_slug='verify-bugs' AND value_id='verify-bugs.coverage'`,
+		store.namespace, packet["repositoryId"]).Scan(&value); err != nil || value != 0.5 {
+		t.Fatalf("compact measurement was not committed: %v %v", value, err)
+	}
+	retained, err := store.ReadValueProcedureMeasurements(
+		t.Context(), "octo/example", "verify-bugs", "verify-bugs.coverage", strings.Repeat("a", 64))
+	if err != nil || len(retained) != 1 || retained[0]["value"].(json.Number).String() != "0.5" {
+		t.Fatalf("could not restore the accepted compact measurement: %#v %v", retained, err)
+	}
+	retry, err := store.Acquisition().PublishValueWithMeasurements(
+		t.Context(), scope, nil, packet, nil, measurements, time.Now())
+	if err != nil || retry.Updated || retry.Revision != initial.Revision {
+		t.Fatalf("exact publication retry changed the canonical revision: %+v %v", retry, err)
+	}
+	if _, err := store.Acquisition().PublishValueWithMeasurements(
+		t.Context(), scope, nil, packet, nil,
+		nativeCompactValue(t, "2026-10-19T12:00:00Z", "0.6"), time.Now()); !errors.Is(err, ErrValueConflict) {
+		t.Fatalf("same packet accepted conflicting compact evidence: %v", err)
+	}
+	next := laterPublication(t)
+	nextMeasurements := nativeCompactValue(t, "2026-10-20T12:00:00Z", "0.75")
+	updated, err := store.Acquisition().PublishValueWithMeasurements(
+		t.Context(), scope, packet, next, nil, nextMeasurements, time.Now())
+	if err != nil || !updated.Updated {
+		t.Fatalf("replace with newer atomic packet and measurement: %+v %v", updated, err)
+	}
+	var count int64
+	if err := store.db.QueryRowContext(t.Context(), `SELECT count(*) FROM operational_values
+		WHERE namespace=$1 AND repository_id=$2 AND workflow_slug='verify-bugs' AND value_id='verify-bugs.coverage'`,
+		store.namespace, packet["repositoryId"]).Scan(&count); err != nil || count != 1 {
+		t.Fatalf("older compact measurement was not replaced: count=%v err=%v", count, err)
 	}
 }
 

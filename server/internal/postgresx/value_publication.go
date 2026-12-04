@@ -35,12 +35,13 @@ type ValuePublication struct {
 }
 
 type valueProofPublication struct {
-	repository string
-	workflow   string
-	files      []ValueProofFile
-	updatedAt  time.Time
-	scope      *collectnative.EnrollmentScope
-	previous   string
+	repository   string
+	workflow     string
+	files        []ValueProofFile
+	measurements []model.Row
+	updatedAt    time.Time
+	scope        *collectnative.EnrollmentScope
+	previous     string
 }
 
 func valueFactKey(fact map[string]any) string {
@@ -405,8 +406,36 @@ func (s *Store) publishOperationalValue(
 		if proof == nil {
 			return result, nil
 		}
+		measurementsChanged := false
+		if len(proof.measurements) > 0 {
+			writer, err := operationalValueWriter(ctx, tx, s)
+			if err != nil {
+				return ValuePublication{}, err
+			}
+			measurementsChanged, err = replaceOperationalValueMeasurements(
+				ctx, tx, s, row, proof.measurements, writer, false)
+			if err != nil {
+				return ValuePublication{}, err
+			}
+			if measurementsChanged {
+				if err := writer.Flush(ctx); err != nil {
+					return ValuePublication{}, err
+				}
+				if err := operationalValueQuality(ctx, writer, proof.measurements, proof.updatedAt); err != nil {
+					return ValuePublication{}, err
+				}
+			}
+		}
 		if err := s.replaceValueProof(ctx, tx, proof.repository, proof.workflow, proof.files, proof.updatedAt); err != nil {
 			return ValuePublication{}, err
+		}
+		if measurementsChanged {
+			capture, _ := evidenceTime(row["observedAt"])
+			if err := tx.QueryRow(ctx, `UPDATE cao_state SET revision=revision+1,evaluated_at=greatest(evaluated_at,$2)
+				WHERE namespace=$1 RETURNING revision`, s.namespace, capture).Scan(&result.Revision); err != nil {
+				return ValuePublication{}, err
+			}
+			result.Updated = true
 		}
 		if err := tx.Commit(ctx); err != nil {
 			return ValuePublication{}, err
@@ -437,7 +466,11 @@ func (s *Store) publishOperationalValue(
 		}
 	}
 	writer := &Writer{store: s, tx: tx, ordinals: map[string]int64{}, batches: map[string][][]any{}}
-	for _, source := range []string{"$operationalValueEvidence", "$operationalValueEvidence.facts"} {
+	sources := []string{"$operationalValueEvidence", "$operationalValueEvidence.facts"}
+	if proof != nil && len(proof.measurements) > 0 {
+		sources = append(sources, "$operationalValues")
+	}
+	for _, source := range sources {
 		var ordinal int64
 		if err := tx.QueryRow(ctx, "SELECT coalesce(max(ordinal)+1,0) FROM "+query.SQLIdentifier(entityTables[source].name)+" WHERE namespace=$1",
 			s.namespace).Scan(&ordinal); err != nil {
@@ -447,6 +480,14 @@ func (s *Store) publishOperationalValue(
 	}
 	if err := writer.Append(ctx, "$operationalValueEvidence", row); err != nil {
 		return ValuePublication{}, err
+	}
+	measurementsChanged := false
+	if proof != nil && len(proof.measurements) > 0 {
+		measurementsChanged, err = replaceOperationalValueMeasurements(
+			ctx, tx, s, row, proof.measurements, writer, true)
+		if err != nil {
+			return ValuePublication{}, err
+		}
 	}
 	if err := writer.Flush(ctx); err != nil {
 		return ValuePublication{}, err
@@ -458,6 +499,11 @@ func (s *Store) publishOperationalValue(
 	}
 	if err := writer.valueQuality(ctx); err != nil {
 		return ValuePublication{}, err
+	}
+	if measurementsChanged {
+		if err := operationalValueQuality(ctx, writer, proof.measurements, proof.updatedAt); err != nil {
+			return ValuePublication{}, err
+		}
 	}
 	if proof != nil {
 		if err := s.replaceValueProof(ctx, tx, proof.repository, proof.workflow, proof.files, proof.updatedAt); err != nil {

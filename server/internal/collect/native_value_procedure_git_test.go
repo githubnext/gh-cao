@@ -40,6 +40,26 @@ func TestValueProcedureGitScope(t *testing.T) {
 	}
 }
 
+func TestValueProcedurePullRequestMergeUsesUniqueFirstParentCommit(t *testing.T) {
+	first := valueProcedureCommit{
+		sha: testFileDietSHA("a"), parent: testFileDietSHA("b"), at: 100,
+		subject: "Merge pull request #42 from org/feature",
+	}
+	git := &valueProcedureGit{commits: []valueProcedureCommit{
+		{sha: testFileDietSHA("c"), parent: testFileDietSHA("d"), at: 200, subject: "Unrelated change (#420)"},
+		first,
+	}}
+	if got, ok := git.PullRequestMerge(42); !ok || got.sha != first.sha || got.parent != first.parent {
+		t.Fatalf("merge = %+v, found %v; want exact PR #42 first-parent commit", got, ok)
+	}
+	git.commits = append(git.commits, valueProcedureCommit{
+		sha: testFileDietSHA("e"), parent: testFileDietSHA("f"), at: 300, subject: "Squash title (#42)",
+	})
+	if _, ok := git.PullRequestMerge(42); ok {
+		t.Fatal("ambiguous first-parent PR matches were accepted")
+	}
+}
+
 // TestValueProcedureGitLiveEdition backfills one published gh-aw-value edition
 // through the reviewed transport. Set CAO_VALUE_PROCEDURE_EDITION to
 // gh-aw-value's docs/editions/current/schema-feature-coverage.json.

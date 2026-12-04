@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"net/url"
 	"regexp"
 	"sort"
 	"strconv"
@@ -42,20 +43,27 @@ type Report struct {
 	Limitations []string        `json:"limitations"`
 }
 
+type LifecycleDelivery struct {
+	State  string `json:"state"`
+	At     string `json:"at"`
+	Source string `json:"source"`
+}
+
+type LifecycleAdoption struct {
+	State          string `json:"state"`
+	Signal         string `json:"signal"`
+	AcceptanceKind string `json:"acceptance_kind"`
+	At             string `json:"at"`
+	ObservedAt     string `json:"observed_at"`
+	Source         string `json:"source"`
+}
+
 type LifecycleEntry struct {
-	ID        string `json:"id"`
-	Type      string `json:"type"`
-	TargetURL string `json:"target_url"`
-	Delivery  struct {
-		State  string `json:"state"`
-		At     string `json:"at"`
-		Source string `json:"source"`
-	} `json:"delivery"`
-	Adoption struct {
-		State          string `json:"state"`
-		Signal         string `json:"signal"`
-		AcceptanceKind string `json:"acceptance_kind"`
-	} `json:"adoption"`
+	ID        string            `json:"id"`
+	Type      string            `json:"type"`
+	TargetURL string            `json:"target_url"`
+	Delivery  LifecycleDelivery `json:"delivery"`
+	Adoption  LifecycleAdoption `json:"adoption"`
 }
 
 type WeeklyReading struct {
@@ -65,17 +73,21 @@ type WeeklyReading struct {
 }
 
 type Window struct {
-	PR       json.Number `json:"pr"`
-	MergedAt string      `json:"merged_at"`
-	Status   string      `json:"status"`
-	Reason   string      `json:"reason"`
-	After    *struct {
-		SHA string `json:"sha"`
-	} `json:"after"`
+	PR       json.Number     `json:"pr"`
+	MergedAt string          `json:"merged_at"`
+	Status   string          `json:"status"`
+	Reason   string          `json:"reason"`
+	Before   *WindowSnapshot `json:"before"`
+	After    *WindowSnapshot `json:"after"`
 	Adoption *struct {
 		ID string `json:"id"`
 	} `json:"adoption"`
 	AttributedValue *json.Number `json:"attributed_value"`
+}
+
+type WindowSnapshot struct {
+	SHA   string       `json:"sha"`
+	Value *json.Number `json:"value"`
 }
 
 // Fact is one Operational Value evidence fact.
@@ -159,7 +171,7 @@ func Envelope(report Report, repository, workflow string) (map[string]any, error
 
 	var facts []Fact
 	limitations := map[string]int{}
-	outputs := map[string]time.Time{}
+	outputs := map[string]LifecycleEntry{}
 	for _, record := range report.Lifecycle.Records {
 		at, err := parseInstant(record.Delivery.At)
 		if record.Delivery.State != "delivered" || err != nil || !inWindow(at) || !strings.HasPrefix(record.TargetURL, "https://") || record.ID == "" || record.Type == "" {
@@ -169,18 +181,32 @@ func Envelope(report Report, repository, workflow string) (map[string]any, error
 		if _, duplicate := outputs[record.ID]; duplicate {
 			return nil, errors.New("native report repeats a lifecycle record identity")
 		}
-		outputs[record.ID] = at
+		outputs[record.ID] = record
 		origin := "corroborated"
 		if record.Delivery.Source == "safe-output-manifest" {
 			origin = "receipt-verified"
 		}
-		facts = append(facts, Fact{
+		output := Fact{
 			"fact-kind": "output", "fact-id": record.ID, "label": record.Type,
 			"title": record.Type + " " + record.TargetURL, "url": record.TargetURL,
-			"at": formatInstant(at), "state": "unknown", "origin": origin,
+			"at": formatInstant(at), "state": outputState(record.Adoption.Signal), "origin": origin,
 			"status": AdoptionTier(record.Adoption.State, record.Adoption.AcceptanceKind),
-			"detail": defaultString(record.Adoption.Signal, "adoption signal unavailable"),
-		})
+			"detail": adoptionDetail(record.Adoption),
+		}
+		if record.Adoption.State == "accepted" && record.Adoption.At != "" {
+			acceptedAt, acceptedErr := parseInstant(record.Adoption.At)
+			observedAt, observedErr := time.Time{}, error(nil)
+			if record.Adoption.ObservedAt != "" {
+				observedAt, observedErr = parseInstant(record.Adoption.ObservedAt)
+			}
+			if acceptedErr == nil && !acceptedAt.Before(at) && !acceptedAt.After(observed) &&
+				(record.Adoption.ObservedAt == "" || observedErr == nil && !observedAt.After(observed)) {
+				output["accepted-at"] = formatInstant(acceptedAt)
+			} else {
+				limitations["Accepted output decision time is unavailable or after the report capture"]++
+			}
+		}
+		facts = append(facts, output)
 	}
 
 	snapshots := 0
@@ -198,24 +224,72 @@ func Envelope(report Report, repository, workflow string) (map[string]any, error
 		})
 	}
 
+	seenWindows := map[string]bool{}
 	for _, window := range report.Windows {
-		attributed, attributedOK := finiteNumber(window.AttributedValue)
 		merged, err := parseInstant(window.MergedAt)
-		if window.Status != "attributed" || !attributedOK || err != nil || !inWindow(merged) || window.After == nil || !reportSHA.MatchString(window.After.SHA) {
-			limitations["Measured pull request windows without credit ("+defaultString(window.Reason, "unavailable")+")"]++
+		pr, prErr := strconv.ParseInt(window.PR.String(), 10, 64)
+		before, beforeOK := windowSnapshotValue(window.Before)
+		after, afterOK := windowSnapshotValue(window.After)
+		if err != nil || prErr != nil || pr < 1 || !inWindow(merged) {
+			limitations["Pull request windows without comparable before and after readings ("+defaultString(window.Reason, "unavailable")+")"]++
 			continue
 		}
+		hasSnapshots := window.Before != nil && window.After != nil &&
+			reportSHA.MatchString(window.Before.SHA) && reportSHA.MatchString(window.After.SHA) && beforeOK && afterOK
+		attributedValue, hasAttributedValue := finiteNumber(window.AttributedValue)
+		if !hasSnapshots && (window.Status != "attributed" || !hasAttributedValue ||
+			window.After == nil || !reportSHA.MatchString(window.After.SHA)) {
+			limitations["Pull request windows without comparable before and after readings ("+defaultString(window.Reason, "unavailable")+")"]++
+			continue
+		}
+		rawChange := attributedValue * sign
+		if hasSnapshots {
+			rawChange = after - before
+		}
+		attributed := window.Status == "attributed"
+		output, linked := linkedAdoption(window, outputs, repository)
+		if attributed {
+			if !hasAttributedValue || hasSnapshots && !closeEnough(attributedValue, rawChange*sign) || !linked ||
+				output.Adoption.State != "accepted" || output.Adoption.AcceptanceKind != "explicit_human" {
+				return nil, errors.New("native attributed window lacks a matching explicit accepted output and measured change")
+			}
+			if output.Adoption.At != "" {
+				acceptedAt, acceptedErr := parseInstant(output.Adoption.At)
+				if acceptedErr != nil || !acceptedAt.Equal(merged) {
+					return nil, errors.New("native attributed window does not match the output's provider decision time")
+				}
+			}
+		} else {
+			limitations["Measured pull request windows without credit ("+defaultString(window.Reason, "unavailable")+")"]++
+		}
 		id := "pr-" + window.PR.String()
+		if seenWindows[id] {
+			return nil, errors.New("native report repeats a pull request window identity")
+		}
+		seenWindows[id] = true
+		origin := "not-applicable"
+		if attributed {
+			origin = "corroborated"
+		}
+		beforeRef, afterRef := "unavailable", "unavailable"
+		if window.Before != nil {
+			beforeRef = window.Before.SHA
+		}
+		if window.After != nil {
+			afterRef = window.After.SHA
+		}
 		facts = append(facts, Fact{
 			"fact-kind": "implementation", "fact-id": id, "label": "#" + window.PR.String(),
-			"title": "Attributed pull request #" + window.PR.String(),
+			"title": "Measured pull request #" + window.PR.String(),
 			"url":   "https://github.com/" + repository + "/pull/" + window.PR.String(),
-			"at":    formatInstant(merged), "accepted-at": formatInstant(merged), "ref": window.After.SHA,
-			"value": attributed * sign, "origin": "corroborated",
-			"detail": "Native signed change d(a-b) = " + strconv.FormatFloat(attributed, 'f', -1, 64) + " " + measurement.Unit + "; " + defaultString(window.Reason, "attributed"),
+			"at":    formatInstant(merged), "accepted-at": formatInstant(merged), "ref": afterRef,
+			"value": rawChange, "origin": origin, "status": defaultString(window.Status, "unavailable"),
+			"detail": "Native signed change d(a-b) = " + strconv.FormatFloat(rawChange, 'f', -1, 64) + " " +
+				measurement.Unit + " from " + beforeRef + " to " + afterRef + "; " +
+				defaultString(window.Reason, "attribution unavailable"),
 		})
-		if window.Adoption != nil {
-			if outputAt, ok := outputs[window.Adoption.ID]; ok && !merged.Before(outputAt) {
+		if linked {
+			if outputAt, outputErr := parseInstant(output.Delivery.At); outputErr == nil && !merged.Before(outputAt) {
 				facts = append(facts, Fact{"fact-kind": "output-implementation", "fact-id": id, "parent-id": window.Adoption.ID, "related-id": id})
 			}
 		}
@@ -274,6 +348,8 @@ func AdoptionTier(state, kind string) string {
 	switch {
 	case state == "accepted" && kind == "explicit_human":
 		return "accepted-human"
+	case state == "accepted" && kind == "provider_recorded":
+		return "accepted-provider-recorded"
 	case state == "accepted" && kind == "automation":
 		return "accepted-automation"
 	case state == "accepted" && kind == "fallback_delivery":
@@ -283,6 +359,64 @@ func AdoptionTier(state, kind string) string {
 	default:
 		return "unknown"
 	}
+
+}
+
+func outputState(signal string) string {
+	switch signal {
+	case "open", "human_decision_pending":
+		return "open"
+	case "merged", "completed", "closed_without_merge", "closed_not_planned", "lifecycle":
+		return "closed"
+	default:
+		return "unknown"
+	}
+}
+
+func adoptionDetail(adoption LifecycleAdoption) string {
+	detail := defaultString(adoption.Signal, "adoption signal unavailable")
+	if adoption.Source != "" {
+		detail += "; source " + adoption.Source
+	}
+	if adoption.ObservedAt != "" {
+		detail += "; observed " + adoption.ObservedAt
+	}
+	return detail
+}
+
+func windowSnapshotValue(snapshot *WindowSnapshot) (float64, bool) {
+	if snapshot == nil {
+		return 0, false
+	}
+	return finiteNumber(snapshot.Value)
+}
+
+func linkedAdoption(window Window, outputs map[string]LifecycleEntry, repository string) (LifecycleEntry, bool) {
+	if window.Adoption == nil {
+		return LifecycleEntry{}, false
+	}
+	output, ok := outputs[window.Adoption.ID]
+	if !ok || output.Type != "create_pull_request" {
+		return LifecycleEntry{}, false
+	}
+	address, err := url.Parse(output.TargetURL)
+	if err != nil || address.Scheme != "https" || address.Hostname() != "github.com" ||
+		address.User != nil || address.RawQuery != "" || address.Fragment != "" ||
+		address.RawPath != "" || address.Port() != "" {
+		return LifecycleEntry{}, false
+	}
+	parts := strings.Split(strings.Trim(address.Path, "/"), "/")
+	if len(parts) != 4 || !strings.EqualFold(parts[0]+"/"+parts[1], repository) ||
+		parts[2] != "pull" || parts[3] != window.PR.String() {
+		return LifecycleEntry{}, false
+	}
+	return output, true
+}
+
+func closeEnough(left, right float64) bool {
+	difference := math.Abs(left - right)
+	scale := math.Max(1, math.Max(math.Abs(left), math.Abs(right)))
+	return difference <= scale*1e-12
 }
 
 func parseInstant(value string) (time.Time, error) {

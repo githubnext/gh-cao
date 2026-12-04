@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -19,11 +21,15 @@ type gitCLISource struct{ dir string }
 func (g gitCLISource) git(ctx context.Context, stdin []byte, args ...string) ([]byte, error) {
 	cmd := exec.CommandContext(ctx, "git", append([]string{"-C", g.dir}, args...)...) //nolint:gosec // Test-only git oracle over an explicitly selected local clone.
 	cmd.Stdin = bytes.NewReader(stdin)
-	return cmd.Output()
+	output, err := cmd.CombinedOutput()
+	if err != nil {
+		return nil, fmt.Errorf("git %s: %w: %s", strings.Join(args, " "), err, strings.TrimSpace(string(output)))
+	}
+	return output, nil
 }
 
 func (g gitCLISource) Tree(ctx context.Context, commit string, prefixes ...string) ([]TreeEntry, error) {
-	args := []string{"ls-tree", "-rlz", commit}
+	args := []string{"ls-tree", "-rz", commit}
 	if len(prefixes) > 0 {
 		args = append(args, "--")
 		for _, prefix := range prefixes {
@@ -38,8 +44,10 @@ func (g gitCLISource) Tree(ctx context.Context, commit string, prefixes ...strin
 	for row := range strings.SplitSeq(strings.TrimSuffix(string(output), "\x00"), "\x00") {
 		meta, path, _ := strings.Cut(row, "\t")
 		fields := strings.Fields(meta)
-		size, _ := strconv.Atoi(fields[3])
-		entries = append(entries, TreeEntry{Path: path, Mode: fields[0], Kind: fields[1], SHA: fields[2], Size: size})
+		if len(fields) != 3 || path == "" {
+			return nil, errors.New("malformed Git tree entry")
+		}
+		entries = append(entries, TreeEntry{Path: path, Mode: fields[0], Kind: fields[1], SHA: fields[2]})
 	}
 	return entries, nil
 }
@@ -50,6 +58,14 @@ func (g gitCLISource) FirstParentBefore(ctx context.Context, tip string, at time
 }
 
 func (g gitCLISource) Blob(ctx context.Context, sha string) ([]byte, error) {
+	sizeOutput, err := g.git(ctx, nil, "cat-file", "-s", sha)
+	if err != nil {
+		return nil, err
+	}
+	size, err := strconv.Atoi(strings.TrimSpace(string(sizeOutput)))
+	if err != nil || size < 0 || size > maxBlobBytes {
+		return nil, errors.New("unsupported Git blob size")
+	}
 	return g.git(ctx, nil, "cat-file", "blob", sha)
 }
 

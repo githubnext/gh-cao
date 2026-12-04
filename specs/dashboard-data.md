@@ -3653,6 +3653,15 @@ population and evidence fingerprints SHALL survive publication and ingestion.
 An explicit `workflow_path`, when supplied, SHALL match the workflow filename
 stem and establish only an observed unknown-state Workflow, not registration.
 
+The reviewed native `gh-aw-value` procedure collector SHALL project its
+cadence-aligned native snapshots into the same schema-v2 measurement contract
+and publish them atomically with the rich evidence packet. A missing or
+unmeasured cutoff SHALL remain an explicit unavailable assessment, never zero;
+an incomplete refresh SHALL NOT discard previously accepted measurements.
+Campaign identity on these observations SHALL be resolved from the exact
+canonical Workflow-to-Campaign relationship, while campaign membership and
+worker eligibility SHALL continue to come only from canonical topology.
+
 The `workflow-value-measurements` logical source SHALL project those original
 assessments. Its workflow route is available only when retained workflow metadata
 agrees with the namespaced metric ID. Native cards SHALL select the latest period
