@@ -161,16 +161,29 @@ func (s Scenario) nativeRun(index int, run HistoricalRun) map[string]any {
 	}
 }
 
+// historyRunOffset maps a run ID to its offset within the repository's
+// synthetic history, rejecting IDs outside that repository's range.
+func historyRunOffset(raw string, index, total int) (int, bool) {
+	id, err := strconv.Atoi(raw)
+	if err != nil {
+		return 0, false
+	}
+	first := (index-1)*total + 1
+	if id < first || id-first >= total {
+		return 0, false
+	}
+	return id - first, true
+}
+
 func (s Scenario) historyRunResource(name, resource string) (any, bool, error) {
 	index, err := s.historyRepository(name)
 	if err != nil {
 		return nil, true, err
 	}
 	parts := strings.Split(resource, "/")
-	id, err := strconv.ParseInt(parts[0], 10, 64)
 	total := s.History.Days * s.History.RunsPerDay
-	offset := int(id) - (index-1)*total - 1
-	if err != nil || offset < 0 || offset >= total {
+	offset, ok := historyRunOffset(parts[0], index, total)
+	if !ok {
 		return nil, false, nil
 	}
 	run := s.History.Run(index-1, offset)
