@@ -104,6 +104,7 @@ function successfulSafeOutput(record) {
   return record.type === 'safe_output.result'
     && typeof record.safeOutputType === 'string'
     && record.safeOutputType.trim() !== ''
+    && record.safeOutputType.trim() !== 'noop'
     && !FAILED_DELIVERY_STATES.has(String(record.status ?? '').toLowerCase());
 }
 

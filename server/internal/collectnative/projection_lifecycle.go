@@ -21,9 +21,7 @@ func lifecycleTargetURL(value string) string {
 
 func (p *Projection) addOutputLifecycle(sourceID, observed string, row model.Row, targetRepository string) error {
 	outputType := strings.TrimSpace(text(row["safeOutputType"]))
-	status := strings.ToLower(strings.TrimSpace(text(row["status"])))
-	if outputType == "" || status == "error" || status == "failure" ||
-		status == "failed" || status == "skipped" {
+	if !mining.SafeOutputDelivered(outputType, text(row["status"])) {
 		return nil
 	}
 	deliveredAt, err := time.Parse(time.RFC3339Nano, firstText(row["timestamp"], observed))

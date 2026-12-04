@@ -366,7 +366,8 @@ func outputState(signal string) string {
 	switch signal {
 	case "open", "human_decision_pending":
 		return "open"
-	case "merged", "completed", "closed_without_merge", "closed_not_planned", "lifecycle":
+	case "merged", "completed", "merged_by_automation", "completed_by_automation",
+		"closed_without_merge", "closed_not_planned", "lifecycle":
 		return "closed"
 	default:
 		return "unknown"

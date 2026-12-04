@@ -2621,10 +2621,17 @@ Different outputs in one Run remain distinct even when they share a provider
 resource.
 
 A successful `safe_output.result` SHALL establish `deliveryState=delivered` at
-the result's event clock. The `SafeOutputAdoptionRule` registry version
+the result's event clock, which is when the run's safe-output processing
+completes. Failed, errored, skipped, and `noop` results SHALL NOT create a
+lifecycle row. Adoption is a later, independent event: any actor (human, bot,
+agent, or GitHub Action) MAY accept the delivered item at any time, as defined
+per type by the registry, and the accepting actor class remains distinguishable.
+The `SafeOutputAdoptionRule` registry version
 `gh-aw-v1.2.3-adoption-v1` SHALL classify every registered type:
 
-- proposal types remain `pending` until authoritative human lifecycle evidence;
+- proposal types remain `pending` until authoritative acceptance evidence; a
+  `Bot` merge or completed closure is `accepted` with an `*_by_automation`
+  signal, and other `Bot` closures are `lifecycle`;
 - fallback types become `accepted` at authoritative delivery time;
 - infrastructure and diagnostic types become `not_applicable`;
 - unknown or custom types remain `unknown`.

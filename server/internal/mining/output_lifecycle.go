@@ -49,6 +49,17 @@ func lifecycleTargetRepository(value string) string {
 	return strings.ToLower(parts[0] + "/" + parts[1])
 }
 
+// SafeOutputDelivered reports whether a safe_output.result is a delivery: the
+// handler created or applied an effect. Failed, skipped, and noop results are not.
+func SafeOutputDelivered(outputType, status string) bool {
+	outputType = strings.TrimSpace(outputType)
+	switch strings.ToLower(strings.TrimSpace(status)) {
+	case "error", "failure", "failed", "skipped":
+		return false
+	}
+	return outputType != "" && outputType != "noop"
+}
+
 func OutputLifecycleRow(
 	sourceID string,
 	repositoryID string,

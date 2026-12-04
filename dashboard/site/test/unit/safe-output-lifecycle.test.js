@@ -65,6 +65,14 @@ describe('safe-output lifecycle model', () => {
     });
   });
 
+  it('does not treat noop or failed safe_output.result records as delivery', () => {
+    const observation = { kind: 'issue', source: 'gh-aw-logs', sourceId: 'source', observedAt: deliveredAt, data: {} };
+    const run = { repositoryId: 'repository:octo%2Fapi', workflowId: 'workflow:octo' };
+    const record = { runId: 'github:run:octo/api:42', type: 'safe_output.result', timestamp: deliveredAt };
+    expect(outputLifecycleFromSafeOutput(observation, { ...record, safeOutputType: 'noop' }, run)).toBeNull();
+    expect(outputLifecycleFromSafeOutput(observation, { ...record, safeOutputType: 'create_issue', status: 'failed' }, run)).toBeNull();
+  });
+
   it('encodes lifecycle identities without browser base64 globals', () => {
     vi.stubGlobal('btoa', undefined);
     expect(outputLifecycleId(

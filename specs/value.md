@@ -111,13 +111,20 @@ window semantics only after lifecycle identity is established.
 
 Value SHALL distinguish three stages:
 
-1. **Delivery** means a safe-output operation completed successfully and created
-   or applied its declared effect. A recorded request, staged preview, deferred
-   output, delegated placeholder, skipped action, or failed handler is not
-   delivery.
-2. **Adoption** means the delivered effect satisfied its versioned human-decision
-   rule. When GitHub exposes no authoritative human-decision channel for that
-   output type, successful delivery is the frozen fallback adoption event.
+1. **Delivery** means a safe-output handler created or applied its declared
+   effect. It happens once, when the workflow run's safe-output processing
+   completes, and its clock is the successful `safe_output.result` event. A
+   `noop` result, a failed or skipped handler, a recorded request, staged
+   preview, deferred output, or delegated placeholder is not delivery.
+2. **Adoption** means an actor accepted the delivered item. It MAY happen at
+   any time after delivery and is never inferred from delivery time unless the
+   registry declares a fallback. The accepting actor MAY be a human, bot, agent,
+   GitHub Action, or other automation; the actor class is recorded as an
+   unpooled tier (`accepted-human`, `accepted-automation`,
+   `accepted-delivery-fallback`) rather than merged into one count. The
+   versioned registry below defines what acceptance means for each safe-output
+   type. When GitHub exposes no authoritative acceptance channel for a type,
+   successful delivery is the frozen fallback adoption event.
 3. **Attributed contribution** means the frozen operational-value function was
    evaluated around the adoption event and the adopted effect survived the
    complete post-adoption measurement window.
@@ -133,18 +140,18 @@ The registry groups the complete tool inventory as follows:
 
 | Effect class | Safe-output types | Adoption rule |
 | --- | --- | --- |
-| Proposal | `create_issue`, `create_pull_request`, `create_discussion`, `create_security_advisory`, `create_code_scanning_alert` | Wait for the authoritative human lifecycle marker. Do not fall back merely because the proposal exists. |
+| Proposal | `create_issue`, `create_pull_request`, `create_discussion`, `create_security_advisory`, `create_code_scanning_alert` | Wait for an authoritative acceptance marker from a human or automation. Do not fall back merely because the proposal exists. |
 | Publication | `add_comment`, `add_security_advisory_comment`, `create_check_run`, `create_project`, `create_project_status_update`, `create_pull_request_review_comment`, `reply_to_pull_request_review_comment`, `submit_pull_request_review`, `update_release`, `upload_artifact`, `upload_asset` | Use a verified human marker when available; otherwise adoption falls back to successful delivery. |
 | Mutation | `add_labels`, `add_reviewer`, `assign_milestone`, `assign_to_user`, `autofix_code_scanning_alert`, `close_discussion`, `close_issue`, `close_pull_request`, `dismiss_pull_request_review`, `hide_comment`, `link_sub_issue`, `mark_pull_request_as_ready_for_review`, `merge_pull_request`, `push_to_pull_request_branch`, `remove_labels`, `replace_label`, `resolve_pull_request_review_thread`, `set_issue_field`, `set_issue_type`, `unassign_from_user`, `update_discussion`, `update_issue`, `update_project`, `update_pull_request` | Approved issue suggestions or parent-resource decisions take precedence; without one, successful application is fallback adoption. |
 | Delegation | `approve_workflow_run`, `assign_to_agent`, `call_workflow`, `create_agent_session`, `dispatch_repository`, `dispatch_workflow` | Delivery is fallback adoption, but downstream failure, cancellation, timeout, an unmerged produced pull request, or missing lineage fails the survival gate. |
-| Infrastructure or diagnostics | `comment_memory`, `ledger_append`, `ledger_request_compaction`, `noop`, `push_repo_memory`, `report_incomplete`, `report_missing_data`, `report_missing_tool`, `upload_code_coverage` | Ineligible for attributed Value because they establish no independently observable repository outcome. |
+| Infrastructure or diagnostics | `comment_memory`, `ledger_append`, `ledger_request_compaction`, `push_repo_memory`, `report_incomplete`, `report_missing_data`, `report_missing_tool`, `upload_code_coverage` | Ineligible for attributed Value because they establish no independently observable repository outcome. `noop` creates nothing and is not a delivery. |
 
-The authoritative human-decision markers are:
+The authoritative acceptance markers are:
 
 | Delivered output | Accepted | Rejected or reversed | Event clock |
 | --- | --- | --- | --- |
-| Created issue | Human closure as completed, or closure by an explicitly linked merged pull request | Human closure as not planned or duplicate; deletion; later reopening | `ClosedEvent.createdAt` or authoritative `closed_at`, never webhook receipt |
-| Created pull request | Human merge, human-enabled auto-merge, or a current-head human approval followed by merge | Closed without merge; reverted accepted change; forced head rewrite that removes the delivered change | `merged_at` or the authoritative decision event |
+| Created issue | Closure as completed by a human (`accepted-human`) or bot/App (`accepted-automation`), or closure by an explicitly linked merged pull request | Human closure as not planned or duplicate; deletion; later reopening. Bot closure other than completed is workflow lifecycle, not rejection. | `ClosedEvent.createdAt` or authoritative `closed_at`, never webhook receipt |
+| Created pull request | Merge by a human (`accepted-human`, including human-enabled auto-merge or approval followed by merge) or by a bot/App such as a merge queue (`accepted-automation`) | Closed without merge; reverted accepted change; forced head rewrite that removes the delivered change. Bot closure without merge is workflow lifecycle. | `merged_at` or the authoritative decision event |
 | Created discussion | Human-selected answer or human resolution | Duplicate/outdated resolution, deletion, removed answer | `answer_chosen_at`, `closed_at`, or the authoritative event |
 | Draft security advisory | Human publication | Closure or later withdrawal | `published_at`, `closed_at`, or `withdrawn_at` |
 | Code-scanning alert | Fix tied to an accepted commit or pull request | Human dismissal; later reopening | `fixed_at`, `dismissed_at`, or reopening event |
@@ -155,8 +162,14 @@ The authoritative human-decision markers are:
 An actor SHALL count as human only when the observed identity is a GitHub
 `User`, is not any recorded safe-output publisher identity, and has the
 authorization required for that decision. A PAT or machine user MUST NOT count
-as human merely because GitHub reports `type: User`. Automation decisions remain
-separate `explicit_automation` evidence.
+as human merely because GitHub reports `type: User`. Acceptance by a `Bot`
+identity is adoption with `explicit_automation` evidence and the
+`accepted-automation` tier; it is never reported as human acceptance. The
+retained provider evidence records only the actor type, so automation
+acceptance cannot yet exclude a bot that is also the publisher identity.
+Attributed contribution windows currently credit only `accepted-human`
+adoptions; automation adoptions remain visible but uncredited until a reviewed
+rule admits them.
 
 Every adopted effect SHALL pass a survival gate over the half-open post-event
 window `(acceptedAt, windowEnd]`. A human reversal, unknown-actor reversal,

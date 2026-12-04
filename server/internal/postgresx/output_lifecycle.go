@@ -130,11 +130,8 @@ func (w *Writer) AppendLegacyOutputLifecycle(ctx context.Context, source string,
 	if err != nil {
 		return err
 	}
-	if row["type"] != "safe_output.result" || strings.TrimSpace(lifecycleString(row["safeOutputType"])) == "" {
-		return nil
-	}
-	status := strings.ToLower(strings.TrimSpace(lifecycleString(row["status"])))
-	if status == "error" || status == "failure" || status == "failed" || status == "skipped" {
+	if row["type"] != "safe_output.result" ||
+		!mining.SafeOutputDelivered(lifecycleString(row["safeOutputType"]), lifecycleString(row["status"])) {
 		return nil
 	}
 	runID := strings.TrimSpace(lifecycleString(row["runId"]))

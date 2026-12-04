@@ -539,6 +539,10 @@ func valueProcedureLifecycleRecords(rows []model.Row) ([]valueprocedure.Lifecycl
 			(record.Adoption.Source == "github-api" || record.Adoption.Source == "github-webhook") &&
 			(record.Adoption.Signal == "merged" || record.Adoption.Signal == "completed"):
 			record.Adoption.AcceptanceKind = "explicit_human"
+		case record.Adoption.State == "accepted" &&
+			(record.Adoption.Source == "github-api" || record.Adoption.Source == "github-webhook") &&
+			(record.Adoption.Signal == "merged_by_automation" || record.Adoption.Signal == "completed_by_automation"):
+			record.Adoption.AcceptanceKind = "automation"
 		case record.Adoption.State == "accepted":
 			record.Adoption.AcceptanceKind = "provider_recorded"
 		}
