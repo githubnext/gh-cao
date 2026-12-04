@@ -2620,10 +2620,16 @@ event identity. Repeated collection of the same output enriches one row.
 Different outputs in one Run remain distinct even when they share a provider
 resource.
 
-A successful `safe_output.result` SHALL establish `deliveryState=delivered` at
-the result's event clock, which is when the run's safe-output processing
-completes. Failed, errored, skipped, and `noop` results SHALL NOT create a
-lifecycle row. Adoption is a later, independent event: any actor (human, bot,
+Delivery happens at the end of the workflow run. gh-aw applies safe outputs
+only in the run's `safe_outputs` job, which runs after the agent job and a
+successful threat-detection job; only the reporting `conclusion` job follows
+it. A successful `safe_output.result` from that job SHALL establish
+`deliveryState=delivered` at the result's event clock. The run's `completed_at`
+MAY be later by the `conclusion` job's duration and SHALL NOT replace the
+result clock. A cancelled run, or a run whose detection fails or is skipped,
+has no `safe_outputs` job and therefore no delivery. A later `conclusion`
+failure SHALL NOT retract an existing delivery. Failed, errored, skipped, and
+`noop` results SHALL NOT create a lifecycle row. Adoption is a later, independent event: any actor (human, bot,
 agent, or GitHub Action) MAY accept the delivered item at any time, as defined
 per type by the registry, and the accepting actor class remains distinguishable.
 The `SafeOutputAdoptionRule` registry version

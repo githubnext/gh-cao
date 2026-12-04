@@ -112,8 +112,11 @@ window semantics only after lifecycle identity is established.
 Value SHALL distinguish three stages:
 
 1. **Delivery** means a safe-output handler created or applied its declared
-   effect. It happens once, when the workflow run's safe-output processing
-   completes, and its clock is the successful `safe_output.result` event. A
+   effect. It happens once, at the end of the workflow run: gh-aw applies safe
+   outputs only in the `safe_outputs` job, after the agent job and successful
+   threat detection, and only the reporting `conclusion` job follows. Its clock
+   is the successful `safe_output.result` event from that job, not the later
+   run `completed_at`. A later `conclusion` failure does not retract it. A
    `noop` result, a failed or skipped handler, a recorded request, staged
    preview, deferred output, or delegated placeholder is not delivery.
 2. **Adoption** means an actor accepted the delivered item. It MAY happen at
