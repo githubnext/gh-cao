@@ -399,6 +399,10 @@ var entityTables = map[string]entityTable{
 		{field: "collection-retried", name: "collection_retried", kind: "numeric", sql: "BIGINT"},
 		{field: "collection-dead-lettered", name: "collection_dead_lettered", kind: "numeric", sql: "BIGINT"},
 	}},
+	"configuration-policy": {name: "configuration_policy", runtime: true, canonical: false, partitioned: false, columns: []entityColumn{
+		{field: "path", name: "path", kind: "", sql: "TEXT"},
+		{field: "raw", name: "raw", kind: "", sql: "TEXT"},
+	}},
 	"$domains": {name: "domains", runtime: false, canonical: true, partitioned: true, columns: []entityColumn{
 		{field: "correlationId", name: "correlation_id", kind: "", sql: "TEXT"},
 		{field: "decision", name: "decision", kind: "", sql: "TEXT"},

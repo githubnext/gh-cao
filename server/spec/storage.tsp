@@ -939,6 +939,11 @@ namespace Inputs {
   }
 
   namespace Runtime {
+    /** Administrator-only reviewed control policy bytes read live from the configured policy path; never persisted as evidence. */
+    model configurationPolicy {
+      path: string;
+      raw: string;
+    }
     /** Administrator-only process-local webhook counters; never persisted as evidence. */
     model webhookStatus {
       configured: boolean;
