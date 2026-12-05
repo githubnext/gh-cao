@@ -32,10 +32,6 @@ promote a workflow.
 See [dashboard hosting](#evidence-and-dashboard-hosting) below and
 [Deployment options](deployment.md) for infrastructure choices.
 
-Developers can explore the source-backed
-[experimental Wiremap architecture map](wiremap-architecture.md), including
-its native local visualization and advisory governance design.
-
 ## Mental Model
 
 <div class="docs-theme-diagram">

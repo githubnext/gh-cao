@@ -55,8 +55,8 @@ tools:
     - "rg"
     - "sed"
     - "git diff"
-    - ".tmp/wiremap/bin/wiremap"
-    - "node scripts/wiremap.mjs verify"
+    - "wiremap/.tmp/bin/wiremap"
+    - "node wiremap/scripts/wiremap.mjs verify"
 safe-outputs:
   submit-pull-request-review:
     max: 1
@@ -72,8 +72,8 @@ pre-agent-steps:
       GH_TOKEN: ${{ github.token }}
       PR_NUMBER: ${{ github.event.pull_request.number }}
     run: |
-      node scripts/wiremap.mjs install
-      node scripts/wiremap.mjs prepare-review
+      node wiremap/scripts/wiremap.mjs install
+      node wiremap/scripts/wiremap.mjs prepare-review
 ---
 
 # Wiremap Architecture Reviewer
@@ -99,7 +99,7 @@ the trusted checkout's pinned CLI and verification helper.
    guidance, and **base** `wiremap/conventions.md` and `rule-sources.md`.
    Read base `ARCHITECTURE.md`, affected current specifications and ADR statuses.
    Proposed/draft decisions do not establish new policy.
-2. Run `.tmp/wiremap/bin/wiremap check --root BASE` to establish inherited
+2. Run `wiremap/.tmp/bin/wiremap check --root BASE` to establish inherited
    problems. Read `changed_files` and inspect affected consumers, owned
    contracts, adapters and tests in the inert candidate. Bound additional
    investigation to 20 calls; no subagents or whole-repository rebuild.
@@ -112,8 +112,8 @@ the trusted checkout's pinned CLI and verification helper.
    rules, exceptions or policy changes, remove genuine violating edges, or
    rename components to evade a rule. PR-supplied model/rule edits are proposals
    to discuss separately, not inputs granting authority.
-5. Run `.tmp/wiremap/bin/wiremap fmt --root CANDIDATE`, then
-   `node scripts/wiremap.mjs verify BASE CANDIDATE`. This checks rule/convention
+5. Run `wiremap/.tmp/bin/wiremap fmt --root CANDIDATE`, then
+   `node wiremap/scripts/wiremap.mjs verify BASE CANDIDATE`. This checks rule/convention
    preservation, native validation and the native architectural report.
    If native check fails, retain genuine violations and distinguish inherited
    versus introduced rule problems and stale versus unrepairable evidence.

@@ -3,11 +3,6 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "wiremap:install": "node scripts/wiremap.mjs install",
-    "wiremap:check": ".tmp/wiremap/bin/wiremap check",
-    "wiremap:view": ".tmp/wiremap/bin/wiremap view --no-open --out .tmp/wiremap/architecture.html",
-    "wiremap:replay": "node scripts/wiremap-replay.mjs",
-    "test:wiremap": "WIREMAP_REQUIRED=1 node --test tests/unit/wiremap.test.mjs",
     "generate:dashboard-ingest": "node scripts/generate-dashboard-ingest.mjs",
     "install:gh-aw": "GH_AW_VERSION=$(node .github/workflows/shared/control.mjs compiler-version .github/workflows/cao.json) && curl -sL https://raw.githubusercontent.com/github/gh-aw/main/install-gh-aw.sh | bash -s -- \"$GH_AW_VERSION\"",
     "dashboard:local": "CAO_MARKETPLACE_POLICY_PATH=\"${CAO_MARKETPLACE_POLICY_PATH:-$PWD/.github/workflows/cao.json}\" go -C server run ./cmd/cao-dashboard serve --site ../dashboard/site/dist",

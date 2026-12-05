@@ -7,9 +7,9 @@ import { performance } from "node:perf_hooks";
 
 const cases = JSON.parse(readFileSync("wiremap/replay/cases.json", "utf8"));
 if (cases.repository !== "githubnext/gh-cao") throw new Error("Replay is CAO-only");
-const binary = process.env.WIREMAP_BIN ?? resolve(".tmp/wiremap/bin/wiremap");
+const binary = process.env.WIREMAP_BIN ?? resolve("wiremap/.tmp/bin/wiremap");
 const temporary = mkdtempSync(join(tmpdir(), "cao-wiremap-replay-"));
-const output = resolve(process.argv[2] ?? ".tmp/wiremap/replay.json");
+const output = resolve(process.argv[2] ?? "wiremap/.tmp/replay.json");
 const run = (command, args) => execFileSync(command, args, { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
 const results = [];
 try {

@@ -34,7 +34,7 @@ export async function install(root = process.cwd()) {
   if (process.platform !== "linux" || process.arch !== "x64") {
     throw new Error("This experiment installer supports Linux x86_64 only; use the upstream pinned release on other platforms");
   }
-  const directory = join(root, ".tmp", "wiremap", "bin");
+  const directory = join(root, "wiremap", ".tmp", "bin");
   const binary = join(directory, "wiremap");
   if (existsSync(binary) && run(binary, ["--version"]).trim() === `wiremap ${RELEASE.version}`) return binary;
   const response = await fetch(RELEASE.url, { signal: AbortSignal.timeout(120_000) });
@@ -103,7 +103,9 @@ function prepare(mode) {
   }
   const candidate = mode === "review" ? head : root;
   const sourceHead = metadata?.head.sha ?? checkout;
-  const changed = run("git", ["diff", "--name-status", "-M", previous, sourceHead, "--", ".", ":!wiremap"]);
+  const changed = run("git", ["diff", "--name-status", "-M", previous, sourceHead, "--", ".",
+    ":!wiremap/model.txt", ":!wiremap/evidence.txt", ":!wiremap/conventions.md",
+    ":!wiremap/rule-sources.md", ":!wiremap/replay"]);
   writeFileSync(join(workspace, "changed-files.txt"), changed);
   const context = {
     base, candidate, base_sha: checkout, source_head: sourceHead, last_model_sha: previous,
@@ -116,7 +118,7 @@ function prepare(mode) {
 
 function verify(base, candidate) {
   assertTrusted(base, candidate);
-  const binary = resolve(".tmp/wiremap/bin/wiremap");
+  const binary = resolve("wiremap/.tmp/bin/wiremap");
   if (run(binary, ["--version"]).trim() !== `wiremap ${RELEASE.version}`) throw new Error("Wrong Wiremap version");
   run(binary, ["check", "--root", candidate]);
   process.stdout.write(run(binary, ["report", "--base", base, "--root", candidate]));
@@ -129,9 +131,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     case "prepare-review": prepare("review"); break;
     case "prepare-maintenance": prepare("maintenance"); break;
     case "verify":
-      if (args.length !== 2) throw new Error("Usage: node scripts/wiremap.mjs verify BASE CANDIDATE");
+      if (args.length !== 2) throw new Error("Usage: node wiremap/scripts/wiremap.mjs verify BASE CANDIDATE");
       verify(...args);
       break;
-    default: throw new Error("Usage: node scripts/wiremap.mjs install|prepare-review|prepare-maintenance|verify BASE CANDIDATE");
+    default: throw new Error("Usage: node wiremap/scripts/wiremap.mjs install|prepare-review|prepare-maintenance|verify BASE CANDIDATE");
   }
 }

@@ -1,7 +1,4 @@
----
-title: Experimental Wiremap architecture governance
-description: Explore CAO's source-backed architecture and the advisory Wiremap experiment.
----
+# Experimental Wiremap architecture governance
 
 CAO is experimenting with the upstream Apache-2.0
 [Wiremap project](https://github.com/ghostdogpr/wiremap), pinned to **v0.1.0**
@@ -10,34 +7,36 @@ This is a removable developer aid, not a new architecture authority.
 [ARCHITECTURE.md](../ARCHITECTURE.md) and current specifications remain the
 sources of truth.
 
-:::caution[Not ready for activation]
+All experiment documentation, scripts, tests, replay fixtures and local generated
+artifacts live in `wiremap/`. Only the AW sources and generated locks live in
+`.github/workflows/`.
+
+**Experimental; live acceptance is pending.**
 The initial model has no executable rules: adding them was not authorized.
-The two workflow sources have not been compiled because installing the required
-GH-AW compiler was denied. They have no generated lock files and do not run.
+Native compilation checks syntax and generated jobs, not live reviewer acceptance.
 Do not treat the historical CLI replay as live reviewer acceptance.
-:::
 
 ## Explore the map and evidence
 
 From a Linux x86_64 checkout with Node.js, `tar`, glibc 2.34 or newer and zlib:
 
 ```bash
-npm run wiremap:install
-npm run wiremap:check
-npm run wiremap:view
+npm --prefix wiremap run install-cli
+npm --prefix wiremap run check
+npm --prefix wiremap run view
 ```
 
-Open `.tmp/wiremap/architecture.html` in a browser. This is Wiremap's native
+Open `wiremap/.tmp/architecture.html` in a browser. This is Wiremap's native
 self-contained interactive visualization, including source-snippet panels.
 No server, database, hosted viewer or additional frontend is installed.
 The generated file is ignored and never committed. Other platforms can install
 the matching **v0.1.0** asset from upstream; this experiment's checksum-pinned
 installer deliberately supports only the CI platform.
 
-The version-controlled model is [wiremap/model.txt](../wiremap/model.txt),
-with [source evidence](../wiremap/evidence.txt),
-[modeling conventions](../wiremap/conventions.md) and
-[design-decision references](../wiremap/rule-sources.md).
+The version-controlled model is [model.txt](model.txt),
+with [source evidence](evidence.txt),
+[modeling conventions](conventions.md) and
+[design-decision references](rule-sources.md).
 The bootstrap covers logical ingestion, canonical and operational persistence,
 telemetry, server/browser query boundaries, dashboard, webhook infrastructure,
 and GitHub/gh-aw/OTLP dependencies. Co-resident components are not separate
@@ -51,10 +50,10 @@ then use upstream commands directly:
 BASE="$(mktemp -d)"
 git archive HEAD wiremap | tar -x -C "$BASE"
 # Update the working model and evidence for your source change.
-.tmp/wiremap/bin/wiremap fmt
-.tmp/wiremap/bin/wiremap check
-.tmp/wiremap/bin/wiremap report --base "$BASE"
-.tmp/wiremap/bin/wiremap view --base "$BASE" --no-open --out .tmp/wiremap/change.html
+wiremap/.tmp/bin/wiremap fmt
+wiremap/.tmp/bin/wiremap check
+wiremap/.tmp/bin/wiremap report --base "$BASE"
+wiremap/.tmp/bin/wiremap view --base "$BASE" --no-open --out wiremap/.tmp/change.html
 ```
 
 Only create model facts supported by current source; preserve approved rules.
@@ -112,19 +111,19 @@ They do not import shared control, discover a fleet, enroll targets, modify
 
 ## Evaluation and activation
 
-Read the [historical evaluation](wiremap-evaluation.md). Reproduce its scoped
+Read the [historical evaluation](evaluation.md). Reproduce its scoped
 native replay with:
 
 ```bash
-npm run wiremap:install
-npm run test:wiremap
-npm run wiremap:replay
+npm --prefix wiremap run install-cli
+npm --prefix wiremap test
+npm --prefix wiremap run replay
 ```
 
 Replay reads pinned historical source from GitHub and never executes it.
-The default generated report is `.tmp/wiremap/replay.json`.
-Three native unit checks skip in the general suite when the CLI is absent;
-the explicit `test:wiremap` command requires it and fails rather than skipping.
+The default generated report is `wiremap/.tmp/replay.json`.
+The Wiremap package has no npm dependencies. Its explicit `test` command
+requires the native CLI and fails rather than skipping when it is absent.
 
 Before activation, compile both sources with the existing policy-pinned GH-AW
 compiler and inspect the emitted jobs, trusted checkout and safe-output scopes:
@@ -139,9 +138,13 @@ runtime acceptance. Perform bounded manual runs, independently label findings,
 and collect actual AI Credits and duration before any broader adoption.
 Do not add either check to branch protection during this experiment.
 
+Both locks were generated with gh-aw **v1.4.4**. The compiler warns about the
+privileged `pull_request_target` trigger and unavailable engine release-age
+metadata. Review those warnings and the trusted-base isolation before live use;
+they were not suppressed.
+
 ## Removal
 
-Remove the two workflow sources and their generated locks, `wiremap/`, the two
-Wiremap helper scripts, focused test and npm aliases, and this documentation.
+Remove `wiremap/` and the two workflow sources and their generated locks.
 No installed campaign, database migration, persistent service or fleet policy
-needs removal. Local generated artifacts remain under ignored `.tmp/wiremap/`.
+needs removal. Local generated artifacts are ignored under `wiremap/.tmp/`.

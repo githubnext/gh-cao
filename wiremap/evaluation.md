@@ -1,13 +1,10 @@
----
-title: Wiremap experiment evaluation
-description: Historical source replay, native validation findings and remaining acceptance gaps.
----
+# Wiremap experiment evaluation
 
 **Recommendation: continue only as an advisory, bounded experiment.**
 Native Wiremap checks and diffs work against real CAO source evidence, but a
 graph alone misses semantic architecture changes. The actual agentic reviewer,
 daily maintainer, AI cost and notification noise remain **unmeasured**.
-Neither workflow is ready for activation without compilation and live acceptance.
+Both workflows compile with gh-aw v1.4.4; live acceptance remains pending.
 
 ## Method and evidence
 
@@ -16,11 +13,11 @@ acquisition, network topology, query execution, declarative UI contracts, a
 test-only change and a documentation correction. This is a deliberately
 stratified convenience sample, not a random or independent benchmark.
 
-[Frozen cases](../wiremap/replay/cases.json) record exact base/head SHAs,
+[Frozen cases](replay/cases.json) record exact base/head SHAs,
 author-assigned meaningful-impact labels, source paths and hand-authored
-scoped models. [Recorded native results](../wiremap/replay/results.json) retain
+scoped models. [Recorded native results](replay/results.json) retain
 the fixture digest, source-content hashes, reports and timings.
-`scripts/wiremap-replay.mjs` reads those exact source revisions from GitHub,
+`wiremap/scripts/wiremap-replay.mjs` reads those exact source revisions from GitHub,
 runs upstream `fmt` and `check` on both scoped models, then native `report`.
 It never executes historical code and does not implement architectural inference.
 
@@ -102,11 +99,10 @@ organization-wide budget.
 
 ## Remaining gates and adoption recommendation
 
-Compiler installation was denied, so workflow sources have no generated locks
-and compilation remains blocked. Adding executable bootstrap rules and an
-additional helper hardening edit were also denied; no denied change was retried.
-The current model is rule-free, and validation does not provide architectural
-policy enforcement.
+Adding executable bootstrap rules and an additional helper hardening edit
+were not authorized. The current model is rule-free, and validation does not
+provide architectural policy enforcement. Compilation does not substitute
+for live reviewer or maintainer acceptance.
 
 Before enabling the experiment:
 
@@ -132,4 +128,4 @@ only after independent evidence shows useful findings with acceptable attention
 and credit cost. Prefer better conventions and scoped evidence over new
 infrastructure or custom architecture engines. The experiment can be removed
 without a database or runtime migration; see
-[setup and removal](wiremap-architecture.md).
+[setup and removal](README.md).

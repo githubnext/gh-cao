@@ -4,9 +4,9 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, write
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
-import { assertTrusted } from "../../scripts/wiremap.mjs";
+import { assertTrusted } from "../scripts/wiremap.mjs";
 
-const binary = process.env.WIREMAP_BIN ?? resolve(".tmp/wiremap/bin/wiremap");
+const binary = process.env.WIREMAP_BIN ?? resolve("wiremap/.tmp/bin/wiremap");
 const native = { skip: !existsSync(binary) && process.env.WIREMAP_REQUIRED !== "1" };
 const temporary = t => {
   const root = mkdtempSync(join(tmpdir(), "cao-wiremap-test-"));
