@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { parse } from "yaml";
+import { interpolate } from "../helpers/actions-runtime/expressions.mjs";
 import {
   controlPrecompute,
   root,
@@ -242,11 +243,11 @@ test("Repo Assist uses configured CAO GitHub authentication and organization-bil
     assert.match(precomputeStep, /CAO_CONTROL_READ_TOKEN:.*steps\.cao_pre_activation_app_token\.outputs\.token/);
     assert.match(precomputeStep, /github-token: \$\{\{ github\.token \}\}/);
     assert.match(precomputeStep, /CAO_READ_APP_PRIVATE_KEY:/);
-    assert.match(precomputeStep, /CAO_INVENTORY_READ_PAT:/);
+    assert.match(precomputeStep, /CAO_READ_PAT:/);
     assert.match(precomputeStep, /GH_AW_GITHUB_AUTH_MODE == 'pat'/);
-    assert.match(precomputeStep, /GH_AW_GITHUB_READ_PAT_SLOTS/);
-    assert.match(precomputeStep, /CAO_WRITE_PAT_SLOTS: \$\{\{ vars\.GH_AW_GITHUB_WRITE_PAT_SLOTS \}\}/);
-    assert.doesNotMatch(precomputeStep, /secrets\.CAO_WRITE_PAT_/, `${workflowId}.lock.yml precompute must check the write slot without receiving write PATs`);
+    assert.match(precomputeStep, /GH_AW_GITHUB_READ_PAT/);
+    assert.doesNotMatch(precomputeStep, /secrets\.GH_AW_GITHUB_WRITE_PAT/, "precompute must not receive write PATs");
+    assert.doesNotMatch(precomputeStep, /secrets\.GH_AW_GITHUB_WRITE_PAT/, `${workflowId}.lock.yml precompute must not receive write PATs`);
     assert.doesNotMatch(
       precomputeStep,
       /GH_AW_GITHUB_AUTH_MODE != 'pat' && secrets\.GH_AW_GITHUB_READ_PAT/,
@@ -276,7 +277,7 @@ test("public read-only operation uses the built-in token without widening access
   const control = workflow("shared/control.md");
   const precompute = controlPrecompute();
 
-  assert.match(control, /CAO_CONTROL_READ_PAT:.*GH_AW_GITHUB_READ_PAT_SLOTS/);
+  assert.match(control, /CAO_READ_PAT:.*GH_AW_GITHUB_READ_PAT/);
   assert.match(control, /CAO_LEGACY_READ_TOKEN:.*secrets\.GH_AW_GITHUB_READ_PAT.*secrets\.GH_AW_GITHUB_TOKEN/);
   assert.match(control, /CAO_WORKFLOW_TOKEN: \$\{\{ github\.token \}\}/);
   assert.match(precompute, /\{id, full_name, archived, disabled, private, pushed_at, default_branch\}/);
@@ -306,11 +307,11 @@ test("authentication preserves explicit credential boundaries and informed PAT c
   assert.match(control, /private-key: \$\{\{ \(vars\.GH_AW_GITHUB_AUTH_MODE == 'app' \|\| vars\.GH_AW_GITHUB_AUTH_MODE == ''\)[\s\S]*?secrets\.GH_AW_GITHUB_READ_APP_PRIVATE_KEY/);
   assert.match(control, /safe-outputs:\n\s+github-app:\n\s+client-id: \$\{\{ \(vars\.GH_AW_GITHUB_AUTH_MODE == 'app' \|\| vars\.GH_AW_GITHUB_AUTH_MODE == ''\)[\s\S]*?vars\.GH_AW_GITHUB_WRITE_APP_ID/);
   assert.match(control, /private-key: \$\{\{ \(vars\.GH_AW_GITHUB_AUTH_MODE == 'app' \|\| vars\.GH_AW_GITHUB_AUTH_MODE == ''\)[\s\S]*?secrets\.GH_AW_GITHUB_WRITE_APP_PRIVATE_KEY/);
-  assert.match(control, /github-token: \$\{\{ vars\.GH_AW_GITHUB_AUTH_MODE == 'pat'[\s\S]*?GH_AW_GITHUB_READ_PAT_SLOTS[\s\S]*?GH_AW_GITHUB_AUTH_MODE == '' && secrets\.GH_AW_GITHUB_READ_PAT/);
+  assert.match(control, /github-token: \$\{\{ vars\.GH_AW_GITHUB_AUTH_MODE == 'pat'[\s\S]*?GH_AW_GITHUB_READ_PAT[\s\S]*?GH_AW_GITHUB_AUTH_MODE == '' && secrets\.GH_AW_GITHUB_READ_PAT/);
   assert.doesNotMatch(control, /GH_AW_GITHUB_AUTH_MODE != 'pat' && secrets\.GH_AW_GITHUB_(?:READ|WRITE)_PAT/);
   assert.match(
     control,
-    /safe-outputs:[\s\S]*?github-token: \$\{\{ env\.CAO_ROLE == 'orchestrator' && \(\(inputs\.safe_output_mode[\s\S]*?== github\.repository && github\.token \|\| vars\.GH_AW_GITHUB_AUTH_MODE == 'pat'[\s\S]*?GH_AW_GITHUB_WRITE_PAT_SLOTS[\s\S]*?GH_AW_GITHUB_AUTH_MODE == '' && secrets\.GH_AW_GITHUB_WRITE_PAT/,
+    /safe-outputs:[\s\S]*?github-token: \$\{\{ env\.CAO_ROLE == 'orchestrator' && \(\(inputs\.safe_output_mode[\s\S]*?== github\.repository && github\.token \|\| vars\.GH_AW_GITHUB_AUTH_MODE == 'pat'[\s\S]*?GH_AW_GITHUB_WRITE_PAT[\s\S]*?GH_AW_GITHUB_AUTH_MODE == '' && secrets\.GH_AW_GITHUB_WRITE_PAT/,
   );
   assert.match(control, /ignore-if-missing: true/);
   assert.doesNotMatch(control, /repositories: \["\*"\]/);
@@ -318,17 +319,17 @@ test("authentication preserves explicit credential boundaries and informed PAT c
     control,
     /safe-outputs:\n\s+github-app:\n\s+client-id:[\s\S]*?ignore-if-missing: true\n\s+repositories:\n\s+- \$\{\{ env\.CAO_ROLE == 'direct' && inputs\.safe_output_mode == 'live' && inputs\.target_repo \|\| inputs\.safe_output_repo \|\| github\.repository \}\}/,
   );
-  assert.match(control, /CAO_READ_PAT_SLOTS: \$\{\{ vars\.GH_AW_GITHUB_READ_PAT_SLOTS \}\}/);
+  assert.doesNotMatch(control, /PAT_SLOTS|CAO_(?:READ|WRITE)_PAT_\d/);
   assert.match(control, /CAO_LEGACY_READ_TOKEN: \$\{\{ vars\.GH_AW_GITHUB_AUTH_MODE == '' && \(secrets\.GH_AW_GITHUB_READ_PAT \|\| secrets\.GH_AW_GITHUB_TOKEN\)/);
   assert.match(control, /CAO_WORKFLOW_TOKEN: \$\{\{ github\.token \}\}/);
   assert.match(control, /name: Resolve CAO GitHub read scope[\s\S]*?CAO_READ_REPOSITORY: \$\{\{ github\.aw\.import-inputs\.read_repository \}\}/);
   assert.match(control, /name: Generate CAO target-scoped read App token[\s\S]*?owner: \$\{\{ steps\.cao_target_read_scope\.outputs\.owner \}\}/);
   assert.match(control, /permission-vulnerability-alerts: "\$\{\{ github\.aw\.import-inputs\.read_vulnerability_alerts \}\}"/);
-  assert.match(control, /name: Resolve CAO target read credential[\s\S]*?GH_AW_GITHUB_READ_PAT_SLOTS[\s\S]*?cao_target_read_scope\.outputs\.full_name/);
+  assert.match(control, /name: Resolve CAO target read credential[\s\S]*?GH_AW_GITHUB_READ_PAT/);
   assert.match(control, /tools:\n\s+github:[\s\S]*?github-token: \$\{\{ steps\.cao_target_read_credential\.outputs\.token \}\}/);
   assert.match(authentication, /Select a profile explicitly rather than relying on legacy precedence/);
   assert.match(authentication, /In `pat` mode,[\s\S]*?do not fall through to App credentials or legacy PAT\s+secrets/);
-  assert.match(authentication, /Missing cross-repository map entries and mapped secrets fail closed/);
+  assert.match(authentication, /Missing PAT secrets and cross-owner targets fail closed/);
   assert.match(authentication, /`app` mode,[\s\S]*?fail closed instead of borrowing PAT credentials/);
   assert.match(authentication, /A PAT is not a substitute for repository or organization access/);
   assert.match(authentication, /Each token covers repositories from exactly one resource owner/);
@@ -431,7 +432,7 @@ test("Dependabot planner scopes its read token to the dispatched target", () => 
   assert.doesNotMatch(appTokenStep, /github\.repository_(owner|name)|github\.event\.repository\.name/);
   assert.match(
     credentialStep,
-    /GH_AW_GITHUB_AUTH_MODE == 'pat' && \(fromJSON\(vars\.GH_AW_GITHUB_READ_PAT_SLOTS \|\| '\{\}'\)\[steps\.cao_target_read_scope\.outputs\.full_name\] == '1' && secrets\.CAO_READ_PAT_1 \|\|/,
+    /GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets\.GH_AW_GITHUB_READ_PAT/,
   );
   assert.match(generated, /GITHUB_MCP_SERVER_TOKEN: \$\{\{ steps\.cao_target_read_credential\.outputs\.token \}\}/);
 });
@@ -447,7 +448,32 @@ test("safe-output write App token scopes to the admitted safe-output repository"
   assert.doesNotMatch(writeAppTokenStep, /repositories: \["\*"\]|repositories: \*/);
 });
 
-test("PAT credentials use static slot secrets, no environments, and write PATs only in safe-output jobs", () => {
+test("PAT checkout expressions select only the read PAT and fail closed when it is absent", () => {
+  const context = {
+    vars: { GH_AW_GITHUB_AUTH_MODE: "pat" },
+    github: { repository: "acme/control", token: "workflow-token", job: "safe_outputs" },
+    inputs: { target_repo: "acme/target", safe_output_repo: "acme/control", safe_output_mode: "review" },
+    secrets: { GITHUB_TOKEN: "never-fallback", GH_AW_GITHUB_WRITE_PAT: "never-read-write" },
+    steps: {},
+  };
+  let count = 0;
+  for (const name of readdirSync(workflowsDirectory).filter(name => name.endsWith(".md"))) {
+    const source = parse(workflow(name).split("---")[1]);
+    const checkouts = Array.isArray(source.checkout) ? source.checkout : [source.checkout];
+    for (const checkout of checkouts) {
+      const expression = checkout?.["github-token"];
+      if (!expression?.includes("GH_AW_GITHUB_AUTH_MODE == 'pat'")) continue;
+      count++;
+      assert.ok(!interpolate(expression, context), `${name} missing read PAT must not select another credential`);
+      assert.equal(interpolate(expression, {
+        ...context, secrets: { ...context.secrets, GH_AW_GITHUB_READ_PAT: "read-pat" },
+      }), "read-pat", name);
+    }
+  }
+  assert.ok(count > 0);
+});
+
+test("PAT credentials use a single read/write pair, no environments, and write PATs only in safe-output jobs", () => {
   const files = readdirSync(workflowsDirectory).filter(name => name.endsWith(".lock.yml") || name === "cao-validate.yml");
   const control = workflow("shared/control.md");
   assert.match(control, /checkout:\n\s+pull-request: false/, "agent PR checkout must not receive the safe-output write token");
@@ -455,13 +481,11 @@ test("PAT credentials use static slot secrets, no environments, and write PATs o
   for (const name of files) {
     const source = workflow(name);
     assert.doesNotMatch(source, /secrets\[/, `${name} must not index the secrets context dynamically`);
-    assert.doesNotMatch(source, /CAO_(?:CONTROL|TARGET)_(?:READ|WRITE)_PAT\b(?!:)|secrets\.CAO_PAT_/, `${name} must use only static CAO PAT slot secrets`);
+    assert.doesNotMatch(source, /CAO_(?:CONTROL|TARGET)_(?:READ|WRITE)_PAT\b(?!:)|secrets\.CAO_PAT_/, `${name} must use the current owner PAT pair`);
     for (const [jobName, job] of Object.entries(parse(source).jobs ?? {})) {
       assert.equal(job.environment, undefined, `${name} ${jobName} must not require a deployment environment`);
       const body = JSON.stringify(job);
-      for (const match of body.matchAll(/secrets\.CAO_(READ|WRITE)_PAT_(\d+)/g)) {
-        assert.ok(Number(match[2]) >= 1 && Number(match[2]) <= 4, `${name} ${jobName} uses unknown PAT slot ${match[0]}`);
-      }
+      assert.doesNotMatch(body, /PAT_SLOTS|secrets\.CAO_(READ|WRITE)_PAT_\d/, `${name} ${jobName} must not route PAT slots`);
       if (["pre_activation", "activation", "agent", "detection"].includes(jobName)) {
         assert.doesNotMatch(body, /CAO_WRITE_PAT_\d|GH_AW_GITHUB_WRITE_PAT\b/, `${name} ${jobName} must not receive a write PAT`);
       }

@@ -34,9 +34,9 @@ monitoring does not enable campaigns or grant target-write access.
 | --- | --- | --- | --- |
 | [Built-in workflow token](authentication.md#public-only-monitoring-quickstart) | Monitor the control repository and confirmed public remote targets | Actions `GITHUB_TOKEN`; no App/PAT setup | Remote scope must be explicitly public-only; restricted evidence remains partial. No cross-repository writes. |
 | [GitHub Apps](control-plane-authentication.md#configure-private-github-apps) | Durable private/internal and cross-repository access | Separate private read and write Apps | Approved, selected-repository installations; write access remains limited to approved outputs. |
-| [Fine-grained PATs](control-plane-authentication.md#configure-a-fine-grained-token) | Evaluation when suitable Apps are unavailable | Owner-scoped read/write tokens | User-bound, expiring, manually rotated, API-limited; tokens from the same user share quota. |
+| [Fine-grained PATs](control-plane-authentication.md#configure-a-fine-grained-token) | Evaluation when suitable Apps are unavailable | One read/write pair for the control repository's owner | Single-org only; user-bound, expiring, manually rotated, API-limited; tokens from the same user share quota. |
 
-Explicit App and PAT modes fail closed when selected credentials or mappings
+Explicit App and PAT modes fail closed when selected credentials
 are missing. They do not silently switch profiles. See
 [runtime credential selection](authentication.md#runtime-credential-selection).
 

@@ -134,7 +134,7 @@ export function readyTasks(plan, evidence, candidates, maximum) {
     complete: completed.size === plan.tasks.length };
 }
 
-export function systemReadScope(precompute, requested, mode, slots = {}) {
+export function systemReadScope(precompute, requested, mode, controlRepository = precompute.policy_source?.repository) {
   requireThat(precompute.authorized === true && precompute.control_role === "standalone"
     && precompute.workflow === "modernization-system", "system mission requires standalone admission");
   requireThat(typeof requested === "string", "system requires an explicit repository list");
@@ -148,18 +148,13 @@ export function systemReadScope(precompute, requested, mode, slots = {}) {
   const owners = new Set(repositories.map(repository => repository.split("/")[0]));
   requireThat(owners.size === 1, "native system assessment currently requires one repository owner");
   requireThat(["app", "pat"].includes(mode), "system assessment requires explicit App or PAT read credentials");
-  let slot = "";
   if (mode === "pat") {
-    const mapped = new Set(repositories.map(repository => {
-      const entries = Object.entries(slots).filter(([name]) => name.toLowerCase() === repository);
-      return entries.length === 1 ? String(entries[0][1]) : "";
-    }));
-    requireThat(mapped.size === 1 && /^[1-4]$/.test([...mapped][0]),
-      "system assessment requires one explicitly mapped fleet read PAT slot");
-    slot = [...mapped][0];
+    requireThat(typeof controlRepository === "string" && REPOSITORY.test(controlRepository)
+      && [...owners][0] === controlRepository.split("/")[0].toLowerCase(),
+    "PAT system assessment requires the control repository's owner; use GitHub Apps for multi-org access");
   }
   return { owner: [...owners][0], repositories: repositories.map(repository => repository.split("/")[1]).join(","),
-    slot, mode, admitted };
+    mode, admitted };
 }
 
 export function validateDispatch(snapshot, binding, now = Date.now()) {

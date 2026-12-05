@@ -643,7 +643,8 @@ test("README routes zero-to-CAO requests to the setup guide", () => {
   assert.match(setupReferences.authentication, /`github-app`/);
   assert.match(setupReferences.authentication, /`enterprise-app`/);
   assert.match(setupReferences.authentication, /Never use a classic PAT/);
-  assert.match(setupReferences.authentication, /separate pair for each owner/);
+  assert.match(setupReferences.authentication, /multi-owner scope requires GitHub Apps/);
+  assert.match(setupReferences.authentication, /for the control repository's owner only/);
   assert.match(setupReferences.authentication, /independent control planes only when no approved profile can cover the full\s+scope/);
   assert.match(setupReferences["implementation-details"], /second runtime copy/);
   assert.match(setupReferences["implementation-details"], /campaign-owned/);

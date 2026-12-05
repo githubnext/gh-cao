@@ -56,7 +56,7 @@ permissions, credential restrictions, and organization/enterprise policy.
 | Organization owner or delegated organization administrator | Rights in each selected organization; authority in one organization does not carry into another. App creation, installation approval, repository selection, and key access are separate capabilities. |
 | Repository administrator | Required Actions variables/secrets, approved target access, and permitted Git publication. May extend an already-approved App installation only where GitHub and organization policy allow. |
 | Regular user with repository write access | Can contribute through the normal protected-branch/PR process, but write access alone does not guarantee Actions-secret management, App installation, or access to private targets. Ask an authorized administrator for those steps. |
-| Operator with only PATs | CLI sign-in needs the control settings permissions; automation needs separate approved fine-grained read/write tokens per resource owner. Tokens cannot exceed the user's repository access, bypass approval/SSO/IP policy, or access unsupported APIs. |
+| Operator with only PATs | CLI sign-in needs the control settings permissions; automation uses one approved fine-grained read/write pair for the control repository's owner. Multi-org access requires Apps. Tokens cannot exceed the user's repository access, bypass approval/SSO/IP policy, or access unsupported APIs. |
 
 For public-only monitoring, no **additional automation** PAT or App is configured.
 The CLI still needs authenticated control-repository settings access. If an
@@ -128,7 +128,7 @@ repositories, credentials, campaigns, or workflow dispatches are created.
 | Installer compatibility | Stable/prerelease minimums with missing, current, outdated and newer gh-aw; exact fresh-install version forwarding, byte-preserved existing extensions, noninteractive upgrade refusal, unchanged policy/index/HEAD, and rejection outside a checkout before distribution |
 | Recorded low-friction path | Public control, organization wildcard saved as exact names, no App/PAT prompt or Pages configuration, separately approved Git publication and monitoring-pending result |
 | Visibility and owner combinations | Public/private controls on GitHub.com; private/internal controls on GHE.com; same, cross, and mixed owners; public/private/internal/mixed targets as allowed by the host; public controls reject non-public evidence |
-| PAT path | Interactive retention of simulated existing slot secrets, exact owner read maps, control-only write map, and PAT-mode selection; no token issuance, decryption, or live approval |
+| PAT path | Interactive retention of the simulated read/write pair, same-owner scope, cross-owner rejection before mutation, and PAT-mode selection; no token issuance, decryption, or live approval |
 | App path | Native CLI previews on both hosts, separate read/write permissions and installation targets, reuse plans, rejection of new cross-owner organization Apps and invalid App-ID combinations; browser consent and real key/installation verification are not exercised by this suite |
 | Capability boundaries | No Pages calls, denied secret lookup, denied authentication-mode override, protected consumer/index state; not a simulation of every GitHub role or custom-role policy |
 | Enterprise host | Real CLI/API and HTTPS Git routing to the simulated GHE.com host, private/internal scope and publication; not a public-repository scenario or cross-host federation |

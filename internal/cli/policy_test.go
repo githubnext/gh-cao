@@ -234,7 +234,7 @@ func TestModeRejectsMalformedPolicy(t *testing.T) {
 }
 
 func TestModeLiveAuthentication(t *testing.T) {
-	for _, profile := range []string{"app", "pat", "pat-target", "pat-missing", "none", "unavailable"} {
+	for _, profile := range []string{"app", "pat", "pat-missing", "none", "unavailable"} {
 		t.Run(profile, func(t *testing.T) {
 			t.Chdir(t.TempDir())
 			t.Setenv("CI", "true")
@@ -249,21 +249,16 @@ func TestModeLiveAuthentication(t *testing.T) {
 				endpoint := args[1]
 				switch {
 				case strings.Contains(endpoint, "variables?"):
-					return "GH_AW_GITHUB_AUTH_MODE\nGH_AW_GITHUB_WRITE_APP_ID\nGH_AW_GITHUB_WRITE_PAT_SLOTS", "", nil
+					return "GH_AW_GITHUB_AUTH_MODE\nGH_AW_GITHUB_WRITE_APP_ID", "", nil
 				case strings.Contains(endpoint, "secrets?"):
-					return "GH_AW_GITHUB_WRITE_APP_PRIVATE_KEY\nCAO_WRITE_PAT_1\nCAO_WRITE_PAT_3", "", nil
+					if profile == "pat-missing" {
+						return "", "", nil
+					}
+					return "GH_AW_GITHUB_WRITE_APP_PRIVATE_KEY\nGH_AW_GITHUB_WRITE_PAT", "", nil
 				case strings.HasSuffix(endpoint, "GH_AW_GITHUB_AUTH_MODE"):
 					return strings.SplitN(profile, "-", 2)[0], "", nil
 				case strings.HasSuffix(endpoint, "GH_AW_GITHUB_WRITE_APP_ID"):
 					return "client-id", "", nil
-				case strings.HasSuffix(endpoint, "GH_AW_GITHUB_WRITE_PAT_SLOTS"):
-					switch profile {
-					case "pat-target":
-						return `{"other/target":"3"}`, "", nil
-					case "pat-missing":
-						return `{"other/target":"2"}`, "", nil
-					}
-					return `{"owner/repo":"1"}`, "", nil
 				default:
 					t.Fatalf("unexpected GitHub command: %q", args)
 					return "", "", nil
