@@ -150,6 +150,7 @@ func TestSyntheticHistoryServesNativeCollectionEndpoints(t *testing.T) {
 	type nativeRun struct {
 		ID         int64     `json:"id"`
 		Attempt    int       `json:"run_attempt"`
+		Event      string    `json:"event"`
 		Path       string    `json:"path"`
 		CreatedAt  time.Time `json:"created_at"`
 		StartedAt  time.Time `json:"run_started_at"`
@@ -169,6 +170,9 @@ func TestSyntheticHistoryServesNativeCollectionEndpoints(t *testing.T) {
 	run := runs.Runs[0]
 	if run.Path != workflows.Workflows[0].Path || run.Repository.FullName != "simulator/repo-00002" || run.ID != scenario.History.Run(1, 0).ID {
 		t.Fatalf("native run identity = %+v", run)
+	}
+	if run.Event != "schedule" {
+		t.Fatalf("native run must carry its GitHub trigger event: %+v", run)
 	}
 	if run.StartedAt.IsZero() || !run.StartedAt.Equal(run.CreatedAt) ||
 		run.HTMLURL != fmt.Sprintf("https://github.com/simulator/repo-00002/actions/runs/%d", run.ID) {

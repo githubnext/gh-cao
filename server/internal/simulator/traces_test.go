@@ -95,6 +95,9 @@ func TestSimulatorUASNativeCollection(t *testing.T) {
 					}
 				}
 				run := projection.Collections["runs"][0]
+				if run["engine"] != "GitHub Copilot CLI" || run["engineId"] != "copilot" || run["event"] != "schedule" {
+					t.Fatalf("synthetic metadata did not populate canonical run: %v", run)
+				}
 				if fmt.Sprint(run["inputTokens"]) != "100" || fmt.Sprint(run["outputTokens"]) != "25" ||
 					fmt.Sprint(run["aicTotal"]) != "0.25" {
 					t.Fatalf("UAS usage did not populate canonical run: %v", run)
