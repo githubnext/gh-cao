@@ -219,7 +219,6 @@ func setupAssertTopology(t *testing.T, f *setupFixture, targets []string, pat bo
 			t.Fatalf("setup wrote obsolete PAT routing: %s", name)
 		}
 	}
-
 }
 
 func setupAssertTopologyRequests(t *testing.T, f *setupFixture) {
