@@ -40,15 +40,17 @@ access token.
 - A running Docker-compatible container runtime, such as Docker Desktop,
   colima, or Podman.
 - The Aspire CLI 17.0.0. The AppHost pins SDK and hosting packages
-  `17.0.0`. Install it from npm, which uses the approved feed in `.npmrc`:
+  `17.0.0`. Install the self-contained CLI with the official script, which
+  puts it in `~/.aspire/bin`:
 
   ```bash
-  npm install -g @microsoft/aspire-cli@17.0.0
+  curl -sSL https://aspire.dev/install.sh | bash -s -- --version 17.0.0
   aspire --version
   ```
 
-  The AppHost's `server/aspire/nuget.config` restores packages only from the
-  Microsoft-approved feed, `https://packagefeedproxy.microsoft.io/nuget/v3/index.json`.
+  The CLI bundles the AppHost server and restores the Go and PostgreSQL hosting
+  integrations itself, so the repository needs no `nuget.config` and you
+  don't need the .NET SDK.
 
 ## Run and stop
 
@@ -170,7 +172,7 @@ CAO_ASPIRE_AZURITE=true npm run dashboard:aspire
 
 The AppHost adds a plain container resource for the official Azurite image from
 the Microsoft Container Registry. It doesn't use the Aspire Azure hosting
-integration, so no extra NuGet packages are restored. Each session generates a
+integration, so it adds no hosting packages. Each session generates a
 fresh 32-byte account key for the synthetic `caoaspire` account and stores it
 as a secret parameter. The `azurite-blob-test` resource then runs
 `TestAzuriteBlobStoreIntegration` against the emulator: immutable object writes,
