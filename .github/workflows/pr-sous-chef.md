@@ -61,6 +61,13 @@ safe-outputs:
   noop:
     report-as-issue: false
 steps:
+  - name: Setup Node.js
+    uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020  # v7.0.0
+    with:
+      node-version: 24
+      cache: npm
+  - name: Install development dependencies
+    run: npm ci
   - name: Build bounded pull request queue
     env:
       GH_TOKEN: ${{ github.token }}
@@ -81,7 +88,7 @@ steps:
 
 Move open pull requests labeled `sous-chef` toward merge by fixing actionable code blockers and pushing validated commits to at most four pull request branches.
 
-This is a repository-local gh-aw workflow, independent of the SelfCare campaign and CAO runtime. Do not require SelfCare dispatch, campaign state, shared control modules, or a successful repository-wide bootstrap before inspecting the queue. Prepare dependencies only for a selected repair, in the isolated validation environment described below; a broken install or unrelated SelfCare workflow must not prevent inspection of other candidates.
+This is a repository-local gh-aw workflow, independent of the SelfCare campaign and CAO runtime. Do not require SelfCare dispatch, campaign state, or shared control modules. An unrelated SelfCare workflow must not prevent inspection of candidates.
 
 ## Required process
 
