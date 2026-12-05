@@ -769,6 +769,38 @@ describe('Configuration dashboard view', () => {
     expect(rendered.querySelector('.configuration-diagnostics-button')).not.toBeNull();
   });
 
+  it('explains every schema-declared policy entry instead of flagging it as unrecognized', () => {
+    const rendered = renderConfigurationView(context({
+      document: {
+        version: 1,
+        'gh-aw-version': 'v1.4.4',
+        'control-plane': {
+          activity: { repositories: ['githubnext/gh-cao'] },
+          web: { host: { target: { module: 'container', replicas: 1 }, 'operational-store': { backend: 'postgres' } } },
+          marketplace: {
+            'cache-ttl-seconds': 300,
+            registries: [{ id: 'official', repository: 'githubnext/gh-cao', ref: 'main', auth: { type: 'pat', secret: 'GH_TOKEN' } }]
+          },
+          workflows: { 'daily-repo-status': { enabled: false, mode: 'review', 'max-repositories': 1, targets: { 'githubnext/gh-cao': { mode: 'live' } } } },
+          campaigns: { activity: { 'workflow-values': [{ repository: 'githubnext/gh-cao', workflow: 'daily', collector: 'a.mjs', 'api-requests': 5 }] } }
+        }
+      },
+      raw: '',
+      diagnostics: []
+    }));
+    if (!rendered) throw new Error('configuration view did not render');
+
+    // Expand lazily rendered groups so every row is present.
+    for (let pass = 0; pass < 8; pass += 1) {
+      rendered.querySelectorAll('details:not([open])').forEach((node) => node.setAttribute('open', ''));
+      rendered.querySelectorAll('details').forEach((node) => node.dispatchEvent(new Event('toggle')));
+    }
+
+    expect(rendered.textContent).toContain('gh-aw-version');
+    expect(rendered.textContent).toContain('Pins the exact gh-aw release');
+    expect(rendered.textContent).not.toContain('not recognized by the current policy vocabulary');
+  });
+
   it('regenerates editable settings from valid raw JSON when the structured policy is missing', () => {
     const rendered = renderConfigurationView(context({
       document: null,
