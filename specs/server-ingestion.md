@@ -113,6 +113,17 @@ Archive acquisition and projection MUST enforce explicit byte, entry,
 pagination, attempt and cancellation bounds. Archive paths are logical names,
 not filesystem locations.
 
+UAS source discovery and download use the separate `TraceService` contract.
+Discovery MUST NOT download source bodies or expand the requested run attempt.
+References MUST retain repository, installation, run and attempt identity;
+provider lookup keys remain opaque to consumers. Downloaded bundles MAY include
+identity sidecars and supplemental evidence, and discovery alone MUST NOT imply
+that a UAS is available. The collector MUST reject changed references, duplicate
+references and aggregate byte/entry budget violations before publication.
+An explicitly injected simulator adapter MAY generate the same bounded UAS
+bundles in process, but MUST NOT bypass enrollment, claims, exact-attempt
+verification, approved-content admission or canonical projection.
+
 Historical run tasks use the native exact-attempt REST lookup. Acquisition MUST
 obtain an enrollment-fenced exact-attempt claim before the provider lookup.
 A native task MUST carry its admission-time enrollment epoch. Exact-attempt

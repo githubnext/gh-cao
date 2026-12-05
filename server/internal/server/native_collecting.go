@@ -54,8 +54,8 @@ func newNativeCollector(ctx context.Context, services operational.OperationalSer
 	collector.reporter = collect.Reporter{Enrollment: enrollment, Queue: queue, Backfill: backfill,
 		Metrics: services.IngestionMetrics, Data: data}
 	if config.AdmitOnly {
-		if len(config.PrivateKeyPEM) != 0 || config.Workers != 0 || config.RecoverDeliveries || config.NativeValues {
-			return nil, errors.New("native admission must not hold App credentials, run workers or replay App deliveries")
+		if len(config.PrivateKeyPEM) != 0 || config.Workers != 0 || config.RecoverDeliveries || config.NativeValues || config.Traces != nil {
+			return nil, errors.New("native admission must not hold App credentials, run workers, acquire traces or replay App deliveries")
 		}
 		return collector, nil
 	}
@@ -99,7 +99,11 @@ func newNativeCollector(ctx context.Context, services operational.OperationalSer
 		return nil, err
 	}
 	native.acquisition, native.inventory = strict, inventory
-	native.collector = collectnative.Collector{Provider: provider, Store: acquisition, Timeout: config.CollectionTimeout}
+	traces := config.Traces
+	if traces == nil {
+		traces = provider
+	}
+	native.collector = collectnative.Collector{Provider: provider, Traces: traces, Store: acquisition, Timeout: config.CollectionTimeout}
 	if err := native.collector.Validate(); err != nil {
 		return nil, err
 	}

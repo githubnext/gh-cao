@@ -86,6 +86,20 @@ only when their category is enabled. The spans and logs carry fixed messages
 and status codes. They never contain query text, request bodies, or raw error
 strings.
 
+Native collection exports fixed `cao_dashboard.collection.*` spans: `task`
+(exact attempt or historical enumeration), `runs`, `attempt`, `claim`,
+`claim.release`, `attempt.lookup`, `traces.discover`, `traces.download`,
+`traces.verify`, `extract`, `evidence.publish`, and `canonical.publish`.
+Discovery wraps downloads because the provider streams references through a
+visitor. Evidence publication means a durable pending intent, not canonical
+activation; `canonical.publish` records whether the fenced transaction actually
+activated it. Existing `backfill` and `refresh` spans cover initial backfill
+and periodic scope repair. Child spans share their parent trace and carry only
+validated repository coordinates, installation/run/attempt IDs, counts, byte
+sizes, fixed outcomes, and activation flags. Failures, cancellation, and timeouts
+mark error status without recording raw errors, source keys, file paths, tokens,
+URLs, or payloads.
+
 On the first run, `aspire restore` generates the Go SDK under the ignored
 `server/aspire/.aspire/` directory. Run `npm run dashboard:aspire:test` to
 regenerate it, then vet and test the AppHost module. The **Aspire AppHost
@@ -170,6 +184,31 @@ ignored `.tmp/aspire/collector/` directory with `0600` permissions:
 The collector reads from `github-simulator` through `CAO_COLLECT_GITHUB_API_URL`.
 All data in the `aspire-simulator` namespace is synthetic. With the defaults it
 holds 84 runs: 3 repositories × 7 days × 4 runs.
+Each run exposes a minimal `usage` ZIP containing `aw_session.jsonl` (UAS)
+and `aw_info.json` for exact repository/run/attempt verification. Synthetic
+usage, MCP, firewall, and skill events feed the normal native collector and
+canonical dashboard projection; no dashboard fixtures or runner logs are needed.
+Runs record the GitHub trigger `event` as `schedule` and the gh-aw sidecar
+`engine_name` as `GitHub Copilot CLI` (the value gh-aw compiles into
+lock files), separately from `engine_id: copilot`.
+
+The Go collector's `collectnative.TraceService` separates `DiscoverTraces`
+from `DownloadTrace`. The default GitHub adapter discovers eligible evidence
+bundles before downloading them. Embedders can inject
+`simulator.NewTraceService(scenario)` through `server.CollectorConfig.Traces`
+to generate the same UAS evidence in process, without HTTP trace downloads.
+This is an explicit adapter choice; the default Aspire flow still exercises
+the simulated GitHub REST API. Enrollment, exact-attempt claims, sidecar
+verification, extraction and canonical publication remain shared.
+The in-process adapter does not emulate HTTP faults or quota behavior; use
+the REST simulator for those checks.
+
+Downloading **just the UAS** is not currently supported: the Actions API
+downloads whole artifact ZIPs, gh-aw bundles the UAS with other usage files,
+and CAO requires the identity sidecar. A gh-aw follow-up should publish a
+dedicated UAS-only artifact with repository, run, and attempt identity embedded
+in a documented session event. CAO can then explicitly support and verify that
+artifact without downloading the larger usage bundle or weakening identity checks.
 
 ### GitHub mode
 

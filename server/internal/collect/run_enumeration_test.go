@@ -72,8 +72,12 @@ func (p *nativeHistoryFixture) Attempt(_ context.Context, identity collectnative
 			"status": "completed", "conclusion": "success"}}, nil
 }
 
-func (*nativeHistoryFixture) Artifacts(context.Context, collectnative.Run, func(collectnative.Artifact) error) error {
-	return nil
+func (*nativeHistoryFixture) DiscoverTraces(ctx context.Context, _ collectnative.Run, _ func(collectnative.TraceReference) error) error {
+	return ctx.Err()
+}
+
+func (*nativeHistoryFixture) DownloadTrace(context.Context, collectnative.TraceReference) (collectnative.TraceBundle, error) {
+	return collectnative.TraceBundle{}, collectnative.ErrUnsupported
 }
 
 func TestNativeBackfillFreezesWindowAndResumesAcrossReplicasWithoutFiles(t *testing.T) {

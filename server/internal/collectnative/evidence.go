@@ -87,11 +87,10 @@ type Run struct {
 	Fields       map[string]any
 }
 
-// Provider owns native, credential-scoped acquisition. Visit is synchronous;
-// callers release one archive before acquiring the next.
+// Provider owns native, credential-scoped run discovery. Trace acquisition is
+// a separate service; providers may implement both contracts.
 type Provider interface {
 	Runs(context.Context, string, int64, time.Time, func(Run) error) error
-	Artifacts(context.Context, Run, func(Artifact) error) error
 }
 
 // AttemptProvider resolves a dispatched attempt without substituting the latest

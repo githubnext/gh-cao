@@ -164,8 +164,18 @@ func NewAPIHandler(scenario Scenario, timeScale float64) (*API, error) {
 			setRateHeaders(writer, rate)
 			writer.Header().Set("Content-Type", "application/json")
 			if err != nil {
+				if errors.Is(err, errHistoryArtifactNotFound) {
+					writeNotFound(writer)
+					return
+				}
 				writer.WriteHeader(http.StatusBadRequest)
 				_ = json.NewEncoder(writer).Encode(map[string]string{"message": err.Error()})
+				return
+			}
+			if archive, ok := payload.([]byte); ok {
+				writer.Header().Set("Content-Type", "application/zip")
+				writer.Header().Set("X-Content-Type-Options", "nosniff")
+				_, _ = writer.Write(archive) //nolint:gosec // G705: generated synthetic ZIP served as nosniff application/zip, not HTML.
 				return
 			}
 			_ = json.NewEncoder(writer).Encode(payload)

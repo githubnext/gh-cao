@@ -120,8 +120,8 @@ func (config *CollectorConfig) validateNative() error {
 		}
 	}
 	if config.AdmitOnly {
-		if len(config.PrivateKeyPEM) != 0 || config.Workers != 0 || config.RecoverDeliveries || config.NativeValues {
-			return errors.New("native admission must not hold App credentials, run workers, execute Value or replay App deliveries")
+		if len(config.PrivateKeyPEM) != 0 || config.Workers != 0 || config.RecoverDeliveries || config.NativeValues || config.Traces != nil {
+			return errors.New("native admission must not hold App credentials, run workers, acquire traces, execute Value or replay App deliveries")
 		}
 	} else {
 		if len(config.PrivateKeyPEM) == 0 {

@@ -29,13 +29,26 @@ func (p modelAuditProvider) Attempt(_ context.Context, identity collectnative.Id
 	return p.run, nil
 }
 
-func (p modelAuditProvider) Artifacts(_ context.Context, run collectnative.Run, visit func(collectnative.Artifact) error) error {
+func (p modelAuditProvider) DiscoverTraces(_ context.Context, run collectnative.Run, visit func(collectnative.TraceReference) error) error {
 	if run.Identity != p.run.Identity {
 		return collectnative.ErrIdentity
 	}
-	return visit(collectnative.Artifact{ID: 1, Name: "usage", Files: p.files})
+	return visit(collectnative.TraceReference{Identity: run.Identity, Key: "fixture", Source: "usage"})
 }
 
+func (p modelAuditProvider) DownloadTrace(ctx context.Context, reference collectnative.TraceReference) (collectnative.TraceBundle, error) {
+	if err := ctx.Err(); err != nil {
+		return collectnative.TraceBundle{}, err
+	}
+	if reference.Identity != p.run.Identity || reference.Key != "fixture" || reference.Source != "usage" {
+		return collectnative.TraceBundle{}, collectnative.ErrIdentity
+	}
+	size := 0
+	for _, content := range p.files {
+		size += len(content)
+	}
+	return collectnative.TraceBundle{Reference: reference, Files: p.files, AcquiredBytes: size}, nil
+}
 func TestNativeModelAuditPostgresPublicationPreservesPartialEvidence(t *testing.T) {
 	first, config := testutil.PostgresWithConfig(t, t.Context(), "CAO_TEST_POSTGRES_URL")
 	second, err := postgresx.NewConfig(t.Context(), config)

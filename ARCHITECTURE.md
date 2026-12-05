@@ -1248,6 +1248,13 @@ or schedule snapshot replacement. Native recovery replays durable PostgreSQL
 publications; explicit snapshot ingestion independently validates its selected
 input. The separately selected `NativeValueService` owns reviewed
 Value execution without a snapshot Projector or its dirty-generation lifecycle.
+Native UAS acquisition consumes a separate `collectnative.TraceService` for
+source discovery and download. The composition root selects the GitHub adapter
+by default or an explicitly supplied adapter through `CollectorConfig.Traces`.
+The in-process simulator shares the fake REST API's UAS generator; source keys,
+HTTP/ZIP handling and credentials stay behind adapters. Shared collector
+identity verification, bounded extraction, durable claims and canonical
+publication are unchanged.
 Configuring both profiles fails at startup: a canonical
 database has one writer. The collection profile also persists allowlisted
 Redis-backed operational counters and exposes a read-only health status API.

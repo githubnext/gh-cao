@@ -65,6 +65,7 @@ func TestNativeCollectionConfigurationHasFeatureSpecificDependencies(t *testing.
 		func(c *CollectorConfig) { c.Workers = 1 },
 		func(c *CollectorConfig) { c.RecoverDeliveries = true },
 		func(c *CollectorConfig) { c.NativeValues = true },
+		func(c *CollectorConfig) { c.Traces = collectnative.GitHub{} },
 	} {
 		invalid := admission
 		mutate(&invalid)
