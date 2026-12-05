@@ -1,13 +1,8 @@
 ---
-description: Route gh-aw design, creation, diagnosis, patching, active debugging, upgrades, and local SDLC issue requests to the right strategies.
-metadata:
-    github-path: .github/skills/agentic-workflows
-    github-pinned: v1.4.4
-    github-ref: refs/tags/v1.4.4
-    github-repo: https://github.com/github/gh-aw
-    github-tree-sha: 9121ecdd3a0991316148cb66186eebbb258ed34a
 name: agentic-workflows
+description: Route gh-aw design, creation, diagnosis, patching, active debugging, upgrades, and local SDLC issue requests to the right strategies.
 ---
+
 # Agentic Workflows Router
 
 Use this skill when a user asks to design, create, update, debug, or upgrade GitHub Agentic Workflows in this repository, or prepare a substantial issue for a local, self-contained SDLC.

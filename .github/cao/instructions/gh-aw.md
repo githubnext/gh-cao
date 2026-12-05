@@ -7,8 +7,7 @@ governs **whether and where** it may run. Neither grants the other's authority.
 ## Procedure
 
 1. Load the installed `agentic-workflows` skill
-   (`skills/agentic-workflows/SKILL.md` in the catalog,
-   `.github/skills/agentic-workflows/SKILL.md` in a control repository). It
+   (`.github/skills/agentic-workflows/SKILL.md`). It
    routes create, update, debug, upgrade, and report tasks to current upstream
    gh-aw guidance.
 2. Apply the repository overlay in `.github/aw/instructions.md` when present.

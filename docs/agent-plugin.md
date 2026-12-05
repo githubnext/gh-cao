@@ -33,7 +33,8 @@ guide that matches the request.
 
 The skill source is `skills/central-agentic-ops/`; control repositories receive
 it at `.github/skills/central-agentic-ops/` and the guides through the CAO
-runtime. The separate `agentic-workflows` skill remains the gh-aw router.
+runtime. The separate `agentic-workflows` skill is supplied by `gh aw init`
+at `.github/skills/agentic-workflows/`.
 
 The skill also installs standalone with `gh skill install githubnext/gh-cao
 central-agentic-ops`. That copies only `SKILL.md`; when a guide is absent
