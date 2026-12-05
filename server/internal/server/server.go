@@ -1663,18 +1663,20 @@ func (a *App) executeQuery(ctx context.Context, input queryRequest, allowCollect
 	cacheEnabled := !cache.Disabled && a.services.Cache != nil && (len(input.SourceNames) > 0 || len(input.Aliases) > 0)
 	liveWebhook := false
 	liveValueCosts := false
+	livePolicy := false
 	liveStatistical := false
 	if cacheEnabled {
 		definitions, requested := a.queryPlan(input)
 		if err := query.WalkPlan(definitions, requested, func(name string) error {
 			liveWebhook = liveWebhook || name == webhookStatusSourceName
 			liveValueCosts = liveValueCosts || name == valueCollectionCostsSourceName
+			livePolicy = livePolicy || name == configurationPolicySourceName
 			liveStatistical = liveStatistical || name == "$statisticalMembership" || strings.HasPrefix(name, "$frozen:")
 			return nil
 		}, func(query.Definition) error { return nil }); err != nil {
 			return queryResponse{}, http.StatusBadRequest, err
 		}
-		cacheEnabled = !liveWebhook && !liveValueCosts && !liveStatistical
+		cacheEnabled = !liveWebhook && !liveValueCosts && !livePolicy && !liveStatistical
 	}
 	if !cacheEnabled {
 		reason := "readiness"
@@ -1683,6 +1685,8 @@ func (a *App) executeQuery(ctx context.Context, input queryRequest, allowCollect
 			reason = "live-webhook"
 		case liveValueCosts:
 			reason = "live-value-costs"
+		case livePolicy:
+			reason = "live-policy"
 		case liveStatistical:
 			reason = "live-statistical"
 		case cache.Disabled:
@@ -1953,6 +1957,12 @@ func (loader *databaseLoader) runtimeSource(ctx context.Context, name string, de
 		}
 		return loader.app.webhookStatusSource(loader.allowCollectionHealth), nil
 	}
+	if name == configurationPolicySourceName {
+		if loader.app == nil {
+			return model.Source{}, errors.New("configuration policy provider is unavailable")
+		}
+		return loader.app.configurationPolicySource(ctx, loader.allowCollectionHealth), nil
+	}
 	if name == "cli-commands" || name == "cli-command-summary" || name == "cli-command-statuses" {
 		return unavailableSource(name), nil
 	}
@@ -2012,7 +2022,7 @@ func (loader *databaseLoader) runtimeSource(ctx context.Context, name string, de
 // stored as Postgres dashboard entities.
 func RuntimeQuerySourceNames() []string {
 	return []string{collectionHealthSourceName, gitHubQuotaUsageSourceName, valueCollectionCostsSourceName,
-		webhookStatusSourceName, marketplace.SourceName, simulationDaysSourceName,
+		webhookStatusSourceName, configurationPolicySourceName, marketplace.SourceName, simulationDaysSourceName,
 		"cli-commands", "cli-command-summary", "cli-command-statuses"}
 }
 
