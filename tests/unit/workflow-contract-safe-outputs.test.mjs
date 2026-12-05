@@ -562,8 +562,7 @@ test("repository PR automation remains bounded and adapted to CAO", () => {
   assert.match(sousChef, /required-labels: \[sous-chef\]/);
   assert.match(sousChef, /is:pr is:open -is:draft label:sous-chef/);
   assert.match(sousChef, /bash:\n\s+- "\*"/);
-  assert.match(sousChef, /npm ci/);
-  assert.match(sousChef, /browsers: \[chrome, chromium\]/);
+  assert.doesNotMatch(sousChef, /browsers: \[chrome, chromium\]/);
   assert.match(sousChef, /Chrome for Testing/);
   assert.match(sousChef, /if and only if the pushed commit modifies one or more `\.lock\.yml` files/);
   assert.doesNotMatch(sousChef, /mention `@copilot`/);
@@ -586,6 +585,40 @@ test("repository PR automation remains bounded and adapted to CAO", () => {
     assert.match(decisionGate, new RegExp(`\`${section}\``));
   }
   assert.match(decisionGate, /Not inferable from current pull request evidence/);
+});
+
+test("PR Sous Chef is independent of SelfCare and CAO while retaining dependency setup", () => {
+  const source = workflow("pr-sous-chef.md");
+  const config = parse(/^---\n([\s\S]*?)\n---/.exec(source)[1]);
+  const compiled = parse(workflow("pr-sous-chef.lock.yml"));
+
+  assert.equal(config.imports, undefined);
+  assert.equal(config.jobs, undefined);
+  assert.equal(config.on.workflow_run, undefined);
+  for (const path of ["self-care/aw.yml", "self-care/cao.json", ".github/workflows/cao.json"]) {
+    assert.doesNotMatch(readFileSync(join(root, path), "utf8"), /pr-sous-chef/);
+  }
+  assert.doesNotMatch(workflow("self-care.md"), /pr-sous-chef/);
+  assert.deepEqual(config.steps.map((step) => step.name), [
+    "Setup Node.js", "Install development dependencies", "Build bounded pull request queue",
+  ]);
+  assert.match(config.steps[0].uses, /^actions\/setup-node@/);
+  assert.equal(config.steps[0].with["node-version"], 24);
+  assert.equal(config.steps[1].run, "npm ci");
+  for (const job of Object.values(compiled.jobs)) {
+    for (const dependency of [job.needs ?? []].flat()) {
+      assert.ok(Object.hasOwn(compiled.jobs, dependency), `external job dependency: ${dependency}`);
+    }
+    assert.equal(job.uses, undefined, "must not call another workflow");
+    for (const step of job.steps ?? []) {
+      assert.doesNotMatch(step.run ?? "", /shared\/control|self-care/);
+    }
+  }
+  assert.ok(compiled.jobs.agent.steps.some((step) => step.name === "Setup Node.js" && step.uses?.startsWith("actions/setup-node@")));
+  assert.ok(compiled.jobs.agent.steps.some((step) => step.name === "Install development dependencies" && step.run === "npm ci"));
+  assert.match(source, /do not delegate to or require another workflow or the repository's PR-finisher skill/);
+  assert.match(source, /gh aw compile <workflow-id>\.\.\. --strict --no-check-update --schedule-seed githubnext\/gh-cao --action-mode action/);
+  assert.match(source, /A failure in an affected workflow still blocks publication/);
 });
 
 test("PR Sous Chef fails closed on incomplete queue, idle, validation, and publication evidence", () => {
