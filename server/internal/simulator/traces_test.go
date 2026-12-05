@@ -1,0 +1,183 @@
+package simulator
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"slices"
+	"strings"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	"github.com/githubnext/gh-cao/server/internal/collectnative"
+	"github.com/githubnext/gh-cao/server/internal/githubquota"
+	"github.com/githubnext/gh-cao/server/internal/operational/memory"
+)
+
+func TestSimulatorUASNativeCollection(t *testing.T) {
+	asOf := time.Now().UTC().Truncate(time.Second)
+	scenario := Scenario{
+		Name: "minimal-uas", Repositories: 2,
+		History: &History{Days: 3, RunsPerDay: 1, AsOf: asOf.Format(time.RFC3339)},
+	}
+	api, err := NewAPIHandler(scenario, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var downloads atomic.Int64
+	host := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/zip") {
+			downloads.Add(1)
+		}
+		if strings.HasSuffix(r.URL.Path, "/logs") {
+			t.Error("UAS collection must not need runner logs")
+		}
+		api.ServeHTTP(w, r)
+	}))
+	t.Cleanup(host.Close)
+	transport, err := NewLocalTransport(host.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(transport.CloseIdleConnections)
+	provider := collectnative.GitHub{BaseURL: host.URL, HTTP: &http.Client{Transport: transport},
+		Tokens: simulatorTraceTokens{}, Quota: simulatorTraceQuota(t), App: "native-test"}
+	direct, err := NewTraceService(scenario)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var expected [][]byte
+	for _, source := range []struct {
+		name      string
+		service   collectnative.TraceService
+		downloads int64
+	}{{"github-rest", provider, 6}, {"in-process-simulator", direct, 0}} {
+		t.Run(source.name, func(t *testing.T) {
+			downloads.Store(0)
+			store := &simulatorTraceStore{}
+			collector := collectnative.Collector{Provider: provider, Traces: source.service, Store: store}
+			for _, repository := range []string{"simulator/repo-00001", "simulator/repo-00002"} {
+				if err := collector.Collect(t.Context(), repository, 7, asOf.Add(-3*24*time.Hour)); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if len(store.published) != 6 || downloads.Load() != source.downloads {
+				t.Fatalf("publications=%d ZIP downloads=%d, want 6/%d", len(store.published), downloads.Load(), source.downloads)
+			}
+			seen := map[string]bool{}
+			for index, evidence := range store.published {
+				key := fmt.Sprintf("%s/%d/%d", evidence.Identity.Repository, evidence.Identity.RunID, evidence.Identity.Attempt)
+				if seen[key] || evidence.Run["cao_unified_session"] == nil ||
+					slices.Contains(evidence.Gaps, "missing-session") || slices.Contains(evidence.Gaps, "artifact-identity-mismatch") {
+					t.Fatalf("duplicate or unverified UAS: %s gaps=%v", key, evidence.Gaps)
+				}
+				seen[key] = true
+				content, _, err := evidence.Bytes()
+				if err != nil {
+					t.Fatal(err)
+				}
+				if source.name == "github-rest" {
+					expected = append(expected, content)
+				} else if !bytes.Equal(content, expected[index]) {
+					t.Fatal("simulator and GitHub trace adapters produced different retained evidence")
+				}
+				projection, err := collectnative.ProjectCanonical(t.Context(), evidence, asOf, collectnative.Limits{})
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, collection := range []string{"runs", "tools", "domains", "skills"} {
+					if len(projection.Collections[collection]) != 1 {
+						t.Fatalf("%s: expected one canonical %s row, got %v", key, collection, projection.Collections[collection])
+					}
+				}
+				run := projection.Collections["runs"][0]
+				if fmt.Sprint(run["inputTokens"]) != "100" || fmt.Sprint(run["outputTokens"]) != "25" ||
+					fmt.Sprint(run["aicTotal"]) != "0.25" {
+					t.Fatalf("UAS usage did not populate canonical run: %v", run)
+				}
+			}
+		})
+	}
+}
+
+type simulatorTraceTokens struct{}
+
+func (simulatorTraceTokens) InstallationToken(context.Context, int64) (string, error) {
+	return "synthetic-installation-token", nil
+}
+
+type simulatorTraceStore struct{ published []collectnative.Evidence }
+
+func (*simulatorTraceStore) Claim(_ context.Context, identity collectnative.Identity, _ time.Duration) (collectnative.Claim, error) {
+	return collectnative.Claim{Identity: identity, Token: "test", Epoch: 1, Generation: 1}, nil
+}
+func (s *simulatorTraceStore) Publish(_ context.Context, claim collectnative.Claim, evidence collectnative.Evidence) error {
+	if claim.Identity != evidence.Identity {
+		return collectnative.ErrIdentity
+	}
+	s.published = append(s.published, evidence)
+	return nil
+}
+func (*simulatorTraceStore) Release(context.Context, collectnative.Claim) error { return nil }
+
+func simulatorTraceQuota(t *testing.T) *githubquota.Service {
+	t.Helper()
+	store, err := memory.New(memory.Config{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = store.Close() })
+	quota, err := githubquota.New(store, githubquota.Options{SafetyReserve: 10})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := quota.Observe(t.Context(), githubquota.BucketID{App: "native-test", Installation: 7, Resource: "core"},
+		githubquota.Observation{Limit: 5000, Remaining: 4999, ResetAt: time.Now().Add(time.Hour)}); err != nil {
+		t.Fatal(err)
+	}
+	return quota
+}
+
+func TestSimulatorTraceServiceScopeAndCancellation(t *testing.T) {
+	service, err := NewTraceService(Scenario{Name: "scope", Repositories: 2,
+		History: &History{Days: 1, RunsPerDay: 1, AsOf: "2026-10-01T12:00:00Z"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	reference := collectnative.TraceReference{Identity: collectnative.Identity{
+		Repository: "simulator/repo-00001", InstallationID: 7, RunID: 1, Attempt: 1}, Key: "1", Source: "usage"}
+	for _, field := range []string{"repository", "run", "attempt", "key"} {
+		t.Run(field, func(t *testing.T) {
+			invalid := reference
+			switch field {
+			case "repository":
+				invalid.Repository = "simulator/repo-00002"
+			case "run":
+				invalid.RunID = 2
+			case "attempt":
+				invalid.Attempt = 2
+			case "key":
+				invalid.Key = "2"
+			}
+			if _, err := service.DownloadTrace(t.Context(), invalid); !errors.Is(err, collectnative.ErrIdentity) {
+				t.Fatalf("out-of-scope trace download: %v", err)
+			}
+		})
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if err := service.DiscoverTraces(ctx, collectnative.Run{Identity: reference.Identity},
+		func(collectnative.TraceReference) error { t.Fatal("canceled discovery delivered a trace"); return nil }); !errors.Is(err, context.Canceled) {
+		t.Fatal("discovery lost cancellation")
+	}
+	if _, err := service.DownloadTrace(ctx, reference); !errors.Is(err, context.Canceled) {
+		t.Fatal("download lost cancellation")
+	}
+	if _, err := NewTraceService(Scenario{Name: "no-history", Repositories: 1}); !errors.Is(err, collectnative.ErrUnsupported) {
+		t.Fatal("missing synthetic history must be explicitly unsupported")
+	}
+}

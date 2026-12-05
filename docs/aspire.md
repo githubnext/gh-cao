@@ -175,6 +175,17 @@ and `aw_info.json` for exact repository/run/attempt verification. Synthetic
 usage, MCP, firewall, and skill events feed the normal native collector and
 canonical dashboard projection; no dashboard fixtures or runner logs are needed.
 
+The Go collector's `collectnative.TraceService` separates `DiscoverTraces`
+from `DownloadTrace`. The default GitHub adapter discovers eligible evidence
+bundles before downloading them. Embedders can inject
+`simulator.NewTraceService(scenario)` through `server.CollectorConfig.Traces`
+to generate the same UAS evidence in process, without HTTP trace downloads.
+This is an explicit adapter choice; the default Aspire flow still exercises
+the simulated GitHub REST API. Enrollment, exact-attempt claims, sidecar
+verification, extraction and canonical publication remain shared.
+The in-process adapter does not emulate HTTP faults or quota behavior; use
+the REST simulator for those checks.
+
 Downloading **just the UAS** is not currently supported: the Actions API
 downloads whole artifact ZIPs, gh-aw bundles the UAS with other usage files,
 and CAO requires the identity sidecar. A gh-aw follow-up should publish a

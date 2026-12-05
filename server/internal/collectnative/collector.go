@@ -71,6 +71,7 @@ func (f DestinationFunc) Capture(ctx context.Context, run Run, content []byte, g
 
 type Collector struct {
 	Provider     Provider
+	Traces       TraceService
 	Store        Store
 	Limits       Limits
 	Timeout      time.Duration
@@ -85,6 +86,9 @@ func (c Collector) Validate() error {
 	}
 	if c.Provider == nil || c.Store == nil {
 		return errors.New("native acquisition requires a provider and durable evidence store")
+	}
+	if _, err := c.traceService(); err != nil {
+		return err
 	}
 	if c.timeout() >= c.claimTTL() {
 		return errors.New("native acquisition timeout must be shorter than its claim TTL")
@@ -236,14 +240,14 @@ func (c Collector) extract(ctx context.Context, run Run) (Evidence, error) {
 	evidence := Evidence{Version: 1, Identity: run.Identity, Run: fields}
 	files := map[string][]byte{}
 	bytesUsed := 0
-	artifacts := 0
-	err := c.Provider.Artifacts(ctx, run, func(artifact Artifact) error {
+	traces, err := c.traceService()
+	if err != nil {
+		return Evidence{}, err
+	}
+	err = acquireTraces(ctx, traces, run, c.Limits, func(bundle TraceBundle) error {
+		artifact := Artifact{Name: bundle.Reference.Source, Files: bundle.Files}
 		if err := ctx.Err(); err != nil {
 			return err
-		}
-		artifacts++
-		if artifacts > c.Limits.defaults().Artifacts {
-			return ErrCapacity
 		}
 		if !artifactName(artifact.Name) || path.Base(artifact.Name) != artifact.Name {
 			return ErrIdentity

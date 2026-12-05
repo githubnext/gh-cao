@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -150,6 +151,39 @@ func TestGitHubNativePipelineWithoutExecutables(t *testing.T) {
 	}
 }
 
+func TestGitHubTraceDiscoveryDoesNotDownload(t *testing.T) {
+	archive := zipArtifact(t, fixtureFiles(t))
+	calls := 0
+	host := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		switch r.URL.Path {
+		case "/repos/octo/api/actions/runs/303/artifacts":
+			_, _ = w.Write([]byte(`{"artifacts":[{"id":100,"name":"usage","workflow_run":{"id":303}}]}`))
+		case "/repos/octo/api/actions/artifacts/100/zip":
+			_, _ = w.Write(archive)
+		default:
+			t.Errorf("unexpected trace endpoint: %s", r.URL.Path)
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	t.Cleanup(host.Close)
+	source := GitHub{BaseURL: host.URL, Tokens: testTokens{}, Quota: testQuota(t), App: "native-test"}
+	var references []TraceReference
+	if err := source.DiscoverTraces(t.Context(), nativeRun(), func(reference TraceReference) error {
+		references = append(references, reference)
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if calls != 1 || len(references) != 1 || references[0].Identity != nativeRun().Identity {
+		t.Fatal("trace discovery acquired bodies or lost exact-attempt identity")
+	}
+	bundle, err := source.DownloadTrace(t.Context(), references[0])
+	if err != nil || calls != 2 || bundle.Reference != references[0] || len(bundle.Files["aw_session.jsonl"]) == 0 {
+		t.Fatalf("discovered UAS could not be downloaded independently: %v", err)
+	}
+}
+
 type testEvidenceStore struct {
 	published []Evidence
 	released  int
@@ -175,15 +209,33 @@ func (p staticProvider) Runs(ctx context.Context, _ string, _ int64, _ time.Time
 	}
 	return visit(nativeRun())
 }
-func (p staticProvider) Artifacts(_ context.Context, _ Run, visit func(Artifact) error) error {
-	for _, artifact := range p.artifacts {
-		if err := visit(artifact); err != nil {
+func (p staticProvider) DiscoverTraces(ctx context.Context, run Run, visit func(TraceReference) error) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	for index, artifact := range p.artifacts {
+		if err := visit(TraceReference{Identity: run.Identity, Key: strconv.Itoa(index), Source: artifact.Name}); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
+func (p staticProvider) DownloadTrace(ctx context.Context, reference TraceReference) (TraceBundle, error) {
+	if err := ctx.Err(); err != nil {
+		return TraceBundle{}, err
+	}
+	index, err := strconv.Atoi(reference.Key)
+	if err != nil || index < 0 || index >= len(p.artifacts) || p.artifacts[index].Name != reference.Source {
+		return TraceBundle{}, ErrIdentity
+	}
+	artifact := p.artifacts[index]
+	size := 0
+	for _, content := range artifact.Files {
+		size += len(content)
+	}
+	return TraceBundle{Reference: reference, Files: artifact.Files, AcquiredBytes: size}, nil
+}
 func TestNativeArtifactIdentityAndAmbiguity(t *testing.T) {
 	for _, test := range []struct {
 		name string

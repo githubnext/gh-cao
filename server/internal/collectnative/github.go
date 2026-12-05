@@ -266,12 +266,12 @@ func artifactName(name string) bool {
 	return false
 }
 
-func (g GitHub) Artifacts(ctx context.Context, run Run, visit func(Artifact) error) error {
+func (g GitHub) DiscoverTraces(ctx context.Context, run Run, visit func(TraceReference) error) error {
 	if run.Validate() != nil {
 		return ErrIdentity
 	}
 	limits := g.Limits.defaults()
-	count, acquired := 0, 0
+	count := 0
 	for page := 1; ; page++ {
 		if page > limits.Pages {
 			return ErrCapacity
@@ -304,23 +304,7 @@ func (g GitHub) Artifacts(ctx context.Context, run Run, visit func(Artifact) err
 			if artifact.ID <= 0 || artifact.WorkflowRun.ID != run.RunID {
 				return ErrIdentity
 			}
-			archive, err := g.archive(ctx, run, artifact.ID)
-			if err != nil {
-				return err
-			}
-			acquired += len(archive)
-			if acquired > limits.Bytes {
-				return ErrCapacity
-			}
-			files, size, err := unpack(ctx, archive, limits)
-			acquired += size
-			if err != nil {
-				return err
-			}
-			if acquired > limits.Bytes {
-				return ErrCapacity
-			}
-			if err := visit(Artifact{ID: artifact.ID, Name: artifact.Name, Files: files}); err != nil {
+			if err := visit(TraceReference{Identity: run.Identity, Key: strconv.FormatInt(artifact.ID, 10), Source: artifact.Name}); err != nil {
 				return err
 			}
 		}
@@ -328,6 +312,25 @@ func (g GitHub) Artifacts(ctx context.Context, run Run, visit func(Artifact) err
 			return nil
 		}
 	}
+}
+
+func (g GitHub) DownloadTrace(ctx context.Context, reference TraceReference) (TraceBundle, error) {
+	id, err := strconv.ParseInt(reference.Key, 10, 64)
+	if reference.Validate() != nil || err != nil || id <= 0 || !artifactName(reference.Source) {
+		return TraceBundle{}, ErrIdentity
+	}
+	archive, err := g.archive(ctx, Run{Identity: reference.Identity}, id)
+	if err != nil {
+		return TraceBundle{}, err
+	}
+	files, size, err := unpack(ctx, archive, g.Limits.defaults())
+	if err != nil {
+		return TraceBundle{}, err
+	}
+	if size > g.Limits.defaults().Bytes-len(archive) {
+		return TraceBundle{}, ErrCapacity
+	}
+	return TraceBundle{Reference: reference, Files: files, AcquiredBytes: len(archive) + size}, nil
 }
 
 func (g GitHub) archive(ctx context.Context, run Run, id int64) ([]byte, error) {

@@ -79,8 +79,12 @@ func (p historicalNativeProvider) Attempt(_ context.Context, identity collectnat
 	}}, nil
 }
 
-func (p historicalNativeProvider) Artifacts(context.Context, collectnative.Run, func(collectnative.Artifact) error) error {
-	return nil
+func (p historicalNativeProvider) DiscoverTraces(ctx context.Context, _ collectnative.Run, _ func(collectnative.TraceReference) error) error {
+	return ctx.Err()
+}
+
+func (p historicalNativeProvider) DownloadTrace(context.Context, collectnative.TraceReference) (collectnative.TraceBundle, error) {
+	return collectnative.TraceBundle{}, collectnative.ErrUnsupported
 }
 
 type interruptedRunACK struct {

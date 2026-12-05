@@ -29,13 +29,31 @@ func (p nativePipelineProvider) Attempt(_ context.Context, identity collectnativ
 	return p.run, nil
 }
 
-func (p nativePipelineProvider) Artifacts(_ context.Context, _ collectnative.Run, visit func(collectnative.Artifact) error) error {
-	return visit(collectnative.Artifact{Name: "agent-usage", Files: map[string][]byte{
+func (p nativePipelineProvider) DiscoverTraces(_ context.Context, run collectnative.Run, visit func(collectnative.TraceReference) error) error {
+	if run.Identity != p.run.Identity {
+		return collectnative.ErrIdentity
+	}
+	return visit(collectnative.TraceReference{Identity: run.Identity, Key: "fixture", Source: "agent-usage"})
+}
+
+func (p nativePipelineProvider) DownloadTrace(ctx context.Context, reference collectnative.TraceReference) (collectnative.TraceBundle, error) {
+	if err := ctx.Err(); err != nil {
+		return collectnative.TraceBundle{}, err
+	}
+	if reference.Identity != p.run.Identity || reference.Key != "fixture" || reference.Source != "agent-usage" {
+		return collectnative.TraceBundle{}, collectnative.ErrIdentity
+	}
+	files := map[string][]byte{
 		"aw_info.json": []byte(`{"repository":"octo/api","run_id":303,"run_attempt":1}`),
 		"aw_session.jsonl": []byte("{\"type\":\"session.format\",\"data\":{\"version\":1}}\n" +
 			"{\"type\":\"workflow.info\",\"data\":{\"repository\":\"octo/api\",\"runId\":\"303\",\"engineId\":\"copilot\"}}\n" +
 			"{\"type\":\"user.message\",\"data\":{\"content\":\"approved content\",\"password\":\"PRIVATE\"}}\n"),
-	}})
+	}
+	size := 0
+	for _, content := range files {
+		size += len(content)
+	}
+	return collectnative.TraceBundle{Reference: reference, Files: files, AcquiredBytes: size}, nil
 }
 
 type interruptedNativeTrace struct {

@@ -42,6 +42,9 @@ type CollectorConfig struct {
 	// NativeValues separately selects the existing reviewed Value execution
 	// lane. Only this feature requires its reviewed catalog and policy.
 	NativeValues bool
+	// Traces optionally selects another UAS acquisition adapter. Run discovery,
+	// enrollment, claims and publication remain owned by the native collector.
+	Traces collectnative.TraceService
 	// AppID and PrivateKeyPEM authenticate the GitHub App whose installations
 	// define ingestion scope.
 	AppID         int64

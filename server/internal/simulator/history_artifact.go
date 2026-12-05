@@ -13,7 +13,7 @@ var errHistoryArtifactNotFound = errors.New("unknown synthetic artifact")
 
 // Historical usage artifacts contain only the UAS and the identity required by
 // native acquisition, not duplicate telemetry or runner logs.
-func historyUsageArchive(repository string, run HistoricalRun) ([]byte, error) {
+func historyUsageFiles(repository string, run HistoricalRun) (map[string][]byte, error) {
 	var session bytes.Buffer
 	encoder := json.NewEncoder(&session)
 	events := []struct {
@@ -50,17 +50,22 @@ func historyUsageArchive(repository string, run HistoricalRun) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+	return map[string][]byte{"aw_info.json": info, "aw_session.jsonl": session.Bytes()}, nil
+}
+
+func historyUsageArchive(repository string, run HistoricalRun) ([]byte, error) {
+	files, err := historyUsageFiles(repository, run)
+	if err != nil {
+		return nil, err
+	}
 	var content bytes.Buffer
 	archive := zip.NewWriter(&content)
-	for _, file := range []struct {
-		name string
-		data []byte
-	}{{"aw_info.json", info}, {"aw_session.jsonl", session.Bytes()}} {
-		entry, err := archive.Create(file.name)
+	for _, name := range []string{"aw_info.json", "aw_session.jsonl"} {
+		entry, err := archive.Create(name)
 		if err != nil {
 			return nil, err
 		}
-		if _, err := entry.Write(file.data); err != nil {
+		if _, err := entry.Write(files[name]); err != nil {
 			return nil, err
 		}
 	}
