@@ -47,7 +47,7 @@ func acquireTraces(ctx context.Context, service TraceService, run Run, limits Li
 		return ErrIdentity
 	}
 	limits = limits.defaults()
-	count, acquired := 0, 0
+	count, acquired, entries := 0, 0, 0
 	seen := map[TraceReference]bool{}
 	err := service.DiscoverTraces(ctx, run, func(reference TraceReference) error {
 		if err := ctx.Err(); err != nil {
@@ -72,9 +72,10 @@ func acquireTraces(ctx context.Context, service TraceService, run Run, limits Li
 		if bundle.Reference != reference || bundle.Files == nil {
 			return ErrIdentity
 		}
-		if len(bundle.Files) > limits.Entries {
+		if len(bundle.Files) > limits.Entries-entries {
 			return ErrCapacity
 		}
+		entries += len(bundle.Files)
 		size := 0
 		for _, content := range bundle.Files {
 			if len(content) > limits.Bytes-size {

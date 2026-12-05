@@ -28,6 +28,7 @@ func TestTraceServiceRejectsScopeChangesAndAggregateLimits(t *testing.T) {
 		{"downloaded-identity", ErrIdentity},
 		{"duplicate-reference", ErrIdentity},
 		{"aggregate-bytes", ErrCapacity},
+		{"aggregate-entries", ErrCapacity},
 		{"download-error", ErrBusy},
 	} {
 		t.Run(test.name, func(t *testing.T) {
@@ -42,7 +43,7 @@ func TestTraceServiceRejectsScopeChangesAndAggregateLimits(t *testing.T) {
 					if err := visit(first); err != nil {
 						return err
 					}
-					if test.name == "aggregate-bytes" {
+					if test.name == "aggregate-bytes" || test.name == "aggregate-entries" {
 						reference.Key = "two"
 						return visit(reference)
 					}
@@ -64,7 +65,11 @@ func TestTraceServiceRejectsScopeChangesAndAggregateLimits(t *testing.T) {
 					}, AcquiredBytes: 9}, nil
 				},
 			}
-			err := acquireTraces(t.Context(), source, nativeRun(), Limits{Bytes: 10}, func(TraceBundle) error { return nil })
+			limits := Limits{Bytes: 10}
+			if test.name == "aggregate-entries" {
+				limits = Limits{Bytes: 32, Entries: 1}
+			}
+			err := acquireTraces(t.Context(), source, nativeRun(), limits, func(TraceBundle) error { return nil })
 			if !errors.Is(err, test.want) {
 				t.Fatalf("trace service violated its boundary: %v, want %v", err, test.want)
 			}
