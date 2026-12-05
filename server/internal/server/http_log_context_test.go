@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"go.opentelemetry.io/otel"
+	otelLog "go.opentelemetry.io/otel/log"
 	sdklog "go.opentelemetry.io/otel/sdk/log"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"go.opentelemetry.io/otel/sdk/trace/tracetest"
@@ -133,7 +134,10 @@ func TestHTTPLogContextHelper(t *testing.T) {
 			if strings.Contains(body, "PRIVATE-") || strings.Contains(body, testAccessToken) {
 				t.Fatal("request logging exposed credentials, query strings, or payloads")
 			}
-			if strings.HasPrefix(body, fmt.Sprintf("http error status=%d ", input.status)) {
+			if strings.HasPrefix(body, fmt.Sprintf("⚠ http error status=%d ", input.status)) {
+				if record.Severity() != otelLog.SeverityWarn {
+					t.Fatalf("client error logged with severity %v, want warn", record.Severity())
+				}
 				errorLogs++
 			}
 			if strings.HasPrefix(body, "query received ") {

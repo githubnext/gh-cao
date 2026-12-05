@@ -65,6 +65,27 @@ func (l *Logger) PrintfContext(ctx context.Context, format string, args ...any) 
 	l.write(ctx, otelLog.SeverityDebug, fmt.Sprintf(format, args...))
 }
 
+// WarnfContext writes a warning with the caller's trace context when the
+// logger is enabled.
+func (l *Logger) WarnfContext(ctx context.Context, format string, args ...any) {
+	if !l.enabled {
+		return
+	}
+	l.write(ctx, otelLog.SeverityWarn, "⚠ "+fmt.Sprintf(format, args...))
+}
+
+// ErrorfContext reports an error with the caller's trace context. Error records
+// always reach the OpenTelemetry log provider, which is opt-in, so failures stay
+// observable when DEBUG categories are off; stderr output still follows DEBUG.
+func (l *Logger) ErrorfContext(ctx context.Context, format string, args ...any) {
+	message := "✗ " + fmt.Sprintf(format, args...)
+	if !l.enabled {
+		emit(ctx, l.namespace, otelLog.SeverityError, time.Now(), message)
+		return
+	}
+	l.write(ctx, otelLog.SeverityError, message)
+}
+
 // Print writes a message when the logger is enabled.
 //
 //nolint:contextcheck // Background work may log without a caller context.
@@ -91,12 +112,15 @@ func (l *Logger) write(ctx context.Context, severity otelLog.Severity, message s
 	if buffer := activeBuffer.Load(); buffer != nil {
 		buffer.append(now, l.namespace, message)
 	}
+	emit(ctx, l.namespace, severity, now, message)
+}
 
+func emit(ctx context.Context, namespace string, severity otelLog.Severity, now time.Time, message string) {
 	var record otelLog.Record
 	record.SetTimestamp(now)
 	record.SetSeverity(severity)
 	record.SetBody(attribute.StringValue(message))
-	otel.GetLoggerProvider().Logger(l.namespace).Emit(ctx, record)
+	otel.GetLoggerProvider().Logger(namespace).Emit(ctx, record)
 }
 
 func initDebugEnv() string {

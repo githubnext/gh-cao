@@ -2,11 +2,20 @@ package server
 
 import (
 	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/codes"
+	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+	"go.opentelemetry.io/otel/sdk/trace/tracetest"
+	semconv "go.opentelemetry.io/otel/semconv/v1.43.0"
+
 	"github.com/githubnext/gh-cao/server/internal/model"
 	"github.com/githubnext/gh-cao/server/internal/query"
+	"github.com/githubnext/gh-cao/server/internal/telemetry"
 )
 
 func TestQueryTelemetryAttributesExcludeQueryContent(t *testing.T) {
@@ -49,4 +58,36 @@ func TestQueryTelemetryAttributesExcludeQueryContent(t *testing.T) {
 		!strings.Contains(text, "cao_dashboard.query.structure.filter_count") {
 		t.Fatalf("telemetry omitted performance or structural attributes: %s", text)
 	}
+}
+
+func TestQueryFailuresMarkTheQuerySpanAsError(t *testing.T) {
+	previous := otel.GetTracerProvider()
+	exporter := tracetest.NewInMemoryExporter()
+	provider := sdktrace.NewTracerProvider(sdktrace.WithSyncer(exporter))
+	otel.SetTracerProvider(provider)
+	t.Cleanup(func() {
+		_ = provider.Shutdown(t.Context())
+		otel.SetTracerProvider(previous)
+	})
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/v1/query", strings.NewReader("{"))
+	response := httptest.NewRecorder()
+	(&App{}).query(response, request)
+	if response.Code != http.StatusBadRequest {
+		t.Fatalf("status = %d, want 400", response.Code)
+	}
+	for _, span := range exporter.GetSpans() {
+		if span.Name != telemetry.SpanQueryExecute {
+			continue
+		}
+		if span.Status.Code != codes.Error || span.Status.Description != "query execution failed" {
+			t.Fatalf("client-visible query failure was not an OTel error: %+v", span.Status)
+		}
+		for _, attribute := range span.Attributes {
+			if attribute.Key == semconv.ErrorTypeKey && attribute.Value.AsString() == "400" {
+				return
+			}
+		}
+		t.Fatalf("query span lacks error.type: %+v", span.Attributes)
+	}
+	t.Fatal("query span was not exported")
 }

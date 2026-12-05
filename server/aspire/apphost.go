@@ -180,6 +180,7 @@ func run() error {
 		WithEnvironment("CAO_MARKETPLACE_POLICY_PATH",
 			layout.resolve(firstNonEmpty(os.Getenv("CAO_MARKETPLACE_POLICY_PATH"), layout.policy))).
 		WithEnvironment("DEBUG", firstNonEmpty(os.Getenv("CAO_ASPIRE_DEBUG"), "cao:server,cao:server:*")).
+		WithEnvironment("CAO_OTEL_LOGS_ENABLED", "true").
 		WithOtlpExporter(&aspire.WithOtlpExporterOptions{Protocol: ptr(aspire.OtlpProtocolHttpProtobuf)}).
 		WithHttpHealthCheck(&aspire.WithHttpHealthCheckOptions{Path: ptr("/api/health")}).
 		WithUrl(aspire.RefExpr("http://127.0.0.1:%s/?access_token=%s",

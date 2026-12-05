@@ -72,7 +72,19 @@ the kind cluster integration.
 aspire describe --apphost server/aspire/apphost.go
 aspire logs dashboard --apphost server/aspire/apphost.go
 aspire otel traces --apphost server/aspire/apphost.go
+aspire otel logs dashboard --severity Error --apphost server/aspire/apphost.go
+aspire otel spans --has-error true --apphost server/aspire/apphost.go
 ```
+
+The AppHost sets `CAO_OTEL_LOGS_ENABLED=true`, so the server's logs appear in
+the Aspire dashboard as well as on the console. A failed query marks its
+`query.execute` span as an error, records the HTTP status in `error.type`, and
+logs `query failed` at Error severity. Other HTTP 5xx responses also log at
+Error severity. Error logs reach OpenTelemetry even when their `DEBUG`
+category is disabled. Other HTTP 4xx responses log at Warning severity, but
+only when their category is enabled. The spans and logs carry fixed messages
+and status codes. They never contain query text, request bodies, or raw error
+strings.
 
 On the first run, `aspire restore` generates the Go SDK under the ignored
 `server/aspire/.aspire/` directory. Run `npm run dashboard:aspire:test` to
