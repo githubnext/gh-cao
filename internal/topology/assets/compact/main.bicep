@@ -87,6 +87,7 @@ resource network 'Microsoft.Network/virtualNetworks@2024-05-01' = {
         name: 'postgres'
         properties: {
           addressPrefix: '10.44.1.0/24'
+          defaultOutboundAccess: false
           delegations: [
             {
               name: 'postgres'

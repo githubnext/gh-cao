@@ -133,7 +133,7 @@ test("workflow contracts isolate authenticated campaign lifecycle checks", () =>
   assert.match(unit, /npm run test:unit:area -- "\$UNIT_AREA"/);
   assert.doesNotMatch(unit, /GH_TOKEN|CENTRAL_AGENTIC_OPS_CAMPAIGN_SOURCE|test:campaign-lifecycle/);
   assert.doesNotMatch(contracts, /needs:/);
-  assert.match(aggregate, /needs: \[changes, unit, fast-contracts\]/);
+  assert.match(aggregate, /needs: \[changes, unit, fast-contracts, docs-media\]/);
   assert.match(aggregate, /if: always\(\)/);
   assert.match(aggregate, /RESULTS: \$\{\{ toJSON\(needs\) \}\}/);
   for (const command of ["lint", "typecheck:cao", "typecheck:copilot", "compile"]) {

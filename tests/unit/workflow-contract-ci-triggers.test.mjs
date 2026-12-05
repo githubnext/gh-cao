@@ -482,7 +482,7 @@ test("operational ingestion fails closed without an explicit real snapshot", () 
 
 test("mixed workflows keep fast checks on PRs and gate expensive jobs off PRs", () => {
   const cases = [
-    ["workflow-contracts.yml", ["unit", "test"], [
+    ["workflow-contracts.yml", ["unit", "docs-media", "test"], [
       "agent-plugin", "installer",
       "full-contracts",
       "dependabot-operational-value", "campaign-lifecycle-changes",
@@ -509,8 +509,28 @@ test("mixed workflows keep fast checks on PRs and gate expensive jobs off PRs", 
   const contracts = parse(workflow("workflow-contracts.yml")).jobs;
   assert.match(contracts["campaign-lifecycle"].if, /github\.event_name != 'pull_request'/);
   assert.equal(contracts["fast-contracts"].needs, undefined, "fast checks run in parallel with unit areas");
-  assert.deepEqual(contracts.test.needs, ["changes", "unit", "fast-contracts"]);
+  assert.deepEqual(contracts.test.needs, ["changes", "unit", "fast-contracts", "docs-media"]);
   assert.equal(contracts.test.if, "always()");
+});
+
+test("required documentation media failures or skips fail the aggregate check", () => {
+  const command = parse(workflow("workflow-contracts.yml")).jobs.test.steps[0].run;
+  for (const [required, result, expected] of [
+    ["true", "success", 0], ["true", "failure", 1], ["true", "skipped", 1],
+    ["false", "skipped", 0], ["false", "failure", 1], ["", "skipped", 1],
+  ]) {
+    const needs = {
+      changes: { result: "success" },
+      unit: { result: "success" },
+      "fast-contracts": { result: "success" },
+      "docs-media": { result },
+    };
+    const check = spawnSync("bash", ["-c", command], {
+      env: { ...process.env, DOCS_REQUIRED: required, RESULTS: JSON.stringify(needs) },
+      encoding: "utf8",
+    });
+    assert.equal(check.status, expected, `${required}/${result}: ${check.stderr}`);
+  }
 });
 
 test("PR reporters do not start for skipped main-only producers", () => {

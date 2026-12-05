@@ -15,6 +15,9 @@ replica is not scale-to-zero or a claim that the deployment is free.
 
 The public environment has a dedicated delegated subnet; PostgreSQL has a
 separate delegated subnet and linked private DNS, with public access disabled.
+Both subnets disable default outbound access. The infrastructure subnet uses a
+Standard NAT gateway with a static public IP; use the outboundPublicIpAddress
+deployment output for egress allowlisting. The NAT gateway is an additional paid resource.
 Review the fixed 10.45.0.0/16 network for overlap. Set trustedProxyCidrs to
 independently verified ingress peers, NOT client networks. Azure reserves
 100.100.0.0/17, 100.100.128.0/19, 100.100.160.0/19 and 100.100.192.0/19

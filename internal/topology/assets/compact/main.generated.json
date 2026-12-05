@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.49.2.45890",
-      "templateHash": "15308760052203619276"
+      "templateHash": "12292725257994827579"
     }
   },
   "parameters": {
@@ -151,7 +151,7 @@
             "10.44.0.0/16"
           ]
         },
-        "subnets": "[concat(createArray(createObject('name', 'vm', 'properties', createObject('addressPrefix', '10.44.0.0/24', 'defaultOutboundAccess', false(), 'networkSecurityGroup', createObject('id', resourceId('Microsoft.Network/networkSecurityGroups', format('{0}-https', parameters('deploymentName'))))))), if(parameters('managedPostgres'), createArray(createObject('name', 'postgres', 'properties', createObject('addressPrefix', '10.44.1.0/24', 'delegations', createArray(createObject('name', 'postgres', 'properties', createObject('serviceName', 'Microsoft.DBforPostgreSQL/flexibleServers')))))), createArray()))]"
+        "subnets": "[concat(createArray(createObject('name', 'vm', 'properties', createObject('addressPrefix', '10.44.0.0/24', 'defaultOutboundAccess', false(), 'networkSecurityGroup', createObject('id', resourceId('Microsoft.Network/networkSecurityGroups', format('{0}-https', parameters('deploymentName'))))))), if(parameters('managedPostgres'), createArray(createObject('name', 'postgres', 'properties', createObject('addressPrefix', '10.44.1.0/24', 'defaultOutboundAccess', false(), 'delegations', createArray(createObject('name', 'postgres', 'properties', createObject('serviceName', 'Microsoft.DBforPostgreSQL/flexibleServers')))))), createArray()))]"
       },
       "dependsOn": [
         "[resourceId('Microsoft.Network/networkSecurityGroups', format('{0}-https', parameters('deploymentName')))]"
