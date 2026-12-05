@@ -30,6 +30,10 @@ run-name: "Aspire DevOps QA · ${{ github.run_number }}"
 runtimes:
   node:
     version: "24"
+sandbox:
+  agent:
+    mounts:
+      - "${{ env.ASPIRE_HOME }}:${{ env.ASPIRE_HOME }}:rw"
 network:
   allowed:
     - defaults
@@ -108,6 +112,7 @@ pre-agent-steps:
       curl --fail -sSL --proto '=https' https://aspire.dev/install.sh | bash -s -- --version 17.0.0
       export PATH="$HOME/.aspire/bin:$PATH" ASPIRE_CLI_TELEMETRY_OPTOUT=true
       aspire restore --apphost server/aspire/apphost.go --non-interactive --nologo
+      echo "ASPIRE_HOME=$HOME/.aspire" >> "$GITHUB_ENV"
   - name: Warm Go module and build caches
     run: |
       go -C server mod download

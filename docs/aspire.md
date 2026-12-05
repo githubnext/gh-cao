@@ -418,6 +418,10 @@ doesn't import the CAO control plane and works only on this repository. It
 runs every 30 minutes and on manual dispatch. It skips while one of its draft
 pull requests is still open. Each run uses the pi engine:
 
+The pre-agent setup installs the Aspire CLI and restores the AppHost SDK under
+`$HOME/.aspire`. The workflow mounts only that directory read-write into the
+agent sandbox so the CLI, SDK cache, and runtime state remain available.
+
 1. It starts the AppHost with synthetic `simulator` data. Because the agent
    sandbox has no container runtime, `scripts/aspire-qa-stack.sh start` runs a
    throwaway PostgreSQL server on loopback from the runner's binaries and
