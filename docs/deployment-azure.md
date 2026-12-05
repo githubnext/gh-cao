@@ -93,8 +93,11 @@ Follow the generated runbook for the exact reviewed configuration:
 5. Verify configured image digests, the registered OAuth callback, allowed and
    denied sign-in, same-origin API behavior, readiness, trusted proxy handling
    and revision-stream reconnection. With collection, also verify webhook
-   admission and `/api/admin/collection/status` progress. TCP platform probes
-   prove listener availability only.
+   admission and `/api/admin/collection/status` progress. Platform probes
+   use an internal health listener on port 8081 that ingress never routes:
+   `/startupz` and `/livez` prove the process serves HTTP, and `/readyz`
+   returns the redacted database health. The public port enforces the
+   trusted proxy, host and HTTPS policy, which direct pod probes can't meet.
 
 Keep schema-owner credentials out of the web runtime and collector, and keep the collection App private key out of the web runtime.
 Provisioning, acquisition enrollment and CAO rollout authority are separate:

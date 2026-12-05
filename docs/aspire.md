@@ -222,6 +222,8 @@ The model matches the reviewed topology in these ways:
 - It has the same Dockerfile stages and entrypoints.
 - The dashboard has the same arguments, environment, and namespaces, external
   ingress on port 8080, and one replica.
+- The dashboard has the same HTTP startup, liveness, and readiness probes on the
+  internal health listener at port 8081.
 - `db-provision` and `backfill` are manual jobs.
 - `collector` is an always-on app that is the only role holding the GitHub App
   key.
@@ -252,7 +254,8 @@ Aspire 17.0.0 can't express these reviewed settings through the Go SDK:
 | `uriComponent()` on database URL passwords | Raw passwords, so they must be URL-unreserved, for example hex |
 | Key Vault purge protection and 90-day soft delete; one vault with per-secret roles | Defaults; one vault per role |
 | ACR with admin disabled; 30-day Log Analytics with environment diagnostics | Aspire defaults |
-| Dashboard TCP probes, 1 CPU and 2 GiB, `maxReplicas` 1 | `minReplicas` 1 only |
+| Health port 8081 reachable only by the platform | `additionalPortMappings` exposes 8081 to apps in the environment |
+| 1 CPU and 2 GiB, `maxReplicas` 1 | `minReplicas` 1 only |
 | Job `replicaTimeout` 7200 and retry limit 0 | `replicaTimeout` 1800 |
 | `runtimeEnabled` gating, optional OTLP and Application Insights | Not modeled |
 | No Aspire dashboard; telemetry in Log Analytics | Aspire dashboard component (`dotNetComponents`) |

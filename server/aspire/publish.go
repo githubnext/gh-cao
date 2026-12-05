@@ -1,6 +1,8 @@
 package main
 
 import (
+	"strconv"
+
 	"apphost/modules/aspire"
 )
 
@@ -17,6 +19,7 @@ const (
 	publishPolicyPath            = "/app/.github/workflows/cao.json"
 	publishQueriesPath           = "/app/queries/database.json"
 	publishDashboardPort         = 8080
+	publishHealthPort            = 8081
 	publishRuntimeURLSecret      = "cao-postgres-runtime-url" //nolint:gosec // Key Vault secret name, not a credential.
 	publishCollectWindowDays     = "7"
 	publishCollectQueueMaxLength = "200000"
@@ -150,9 +153,25 @@ func configurePublish(builder aspire.DistributedApplicationBuilder, layout repos
 			"--listen", "0.0.0.0:8080",
 			"--operational-store", "postgres",
 			"--site", "/app/site",
-			"--database-queries", publishQueriesPath}).
+			"--database-queries", publishQueriesPath,
+			"--health-listen", "0.0.0.0:" + strconv.Itoa(publishHealthPort)}).
 		WithHttpEndpoint(&aspire.WithHttpEndpointOptions{TargetPort: ptr(publishDashboardPort)}).
-		WithExternalHttpEndpoints()
+		WithExternalHttpEndpoints().
+		// Platform probes use the internal health listener because the
+		// ingress port enforces the proxy host, peer and HTTPS policy that
+		// direct pod probes cannot satisfy.
+		WithHttpEndpoint(&aspire.WithHttpEndpointOptions{Name: ptr("health"), TargetPort: ptr(publishHealthPort)}).
+		WithHttpProbe(aspire.ProbeTypeStartup, &aspire.WithHttpProbeOptions{
+			EndpointName: ptr("health"), Path: ptr("/startupz"),
+			PeriodSeconds: ptr(5), FailureThreshold: ptr(60),
+		}).
+		WithHttpProbe(aspire.ProbeTypeLiveness, &aspire.WithHttpProbeOptions{
+			EndpointName: ptr("health"), Path: ptr("/livez"), PeriodSeconds: ptr(30),
+		}).
+		WithHttpProbe(aspire.ProbeTypeReadiness, &aspire.WithHttpProbeOptions{
+			EndpointName: ptr("health"), Path: ptr("/readyz"),
+			PeriodSeconds: ptr(10), TimeoutSeconds: ptr(5),
+		})
 	dashboardHost := dashboard.GetEndpoint("http").Property(aspire.EndpointPropertyHost)
 	dashboard.
 		WithEnvironment("CAO_POLICY_PATH", publishPolicyPath).

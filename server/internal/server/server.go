@@ -64,7 +64,10 @@ var localAccessBootstrap = template.Must(template.New("local-access-bootstrap").
 ))
 
 type Config struct {
-	Listen                 string
+	Listen string
+	// HealthListen optionally serves redacted platform probes on a separate
+	// listener; see SetPlatformHealthListen.
+	HealthListen           string
 	SiteDirectory          string // Empty selects embedded dashboard resources.
 	CertFile               string
 	KeyFile                string
@@ -736,6 +739,12 @@ func (a *App) Serve(ctx context.Context) error {
 			return err
 		}
 	}
+	stopHealth, err := a.servePlatformHealth(ctx)
+	if err != nil {
+		_ = listener.Close()
+		return err
+	}
+	defer stopHealth()
 	servingListener := listener
 	if a.config.CertFile != "" {
 		certificate, certificateErr := tls.LoadX509KeyPair(a.config.CertFile, a.config.KeyFile)

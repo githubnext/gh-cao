@@ -82,8 +82,9 @@ container port or alternate frontend is added.
    administrator, owner or collection App credentials.
 7. Verify HTTPS redirects, `/api/health`, `/api/readiness`, signed-out API denial,
    allowed/disallowed OAuth users, spoofed proxy headers, private DB transport,
-   retention, deployed digests and logs. Platform TCP probes check only listener
-   availability, not application/database readiness or authorization.
+   retention, deployed digests and logs. Platform HTTP probes use the internal
+   port 8081, which ingress never routes: they check process liveness and
+   redacted database health, not data readiness or authorization.
    Confirm webhook deliveries are admitted, collector logs show discovery and
    collection, and `/api/admin/collection/status` (admin users) reports progress rather than
    dead-lettered work.
