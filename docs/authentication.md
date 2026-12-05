@@ -92,12 +92,20 @@ Actions execution wiring, never in `cao.json`, dispatch inputs or artifacts.
 The later worker/agent read tokens and target-bound safe outputs are unchanged.
 
 Owner-wide discovery is not supported by this pre-activation credential path.
-Provide an explicit in-scope `target_repo` or commit exact enrollment. The
-optional shared-control import `inventory_exclude_control: true` narrows fleet
-inventory before token creation and rejects an explicit control target. It does
-not replace a worker's own target restrictions or grant new policy authority.
-Existing campaign target-mode overrides still apply; a `targets` mode override
-map is not a repository allowlist.
+Provide an explicit in-scope `target_repo` or commit exact enrollment. A
+scheduled importer with no workflow-local `CAO_DEFAULT_TARGET_REPOSITORY` does
+not default to the control repository: it inventories the exact repositories
+admitted by policy. In PAT mode, that scheduled inventory is limited to
+repositories under the control repository's owner and covered by the read PAT;
+it is not unrestricted owner-wide discovery. To keep a scheduled importer
+repository-local, set its workflow-local default to `github.repository` or
+limit its exact policy enrollment to the control repository. Multi-org
+inventory requires approved GitHub Apps; PAT mode rejects cross-owner scope.
+The optional shared-control import `inventory_exclude_control: true` narrows
+fleet inventory before token creation and rejects an explicit control target.
+It does not replace a worker's own target restrictions or grant new policy
+authority. Existing campaign target-mode overrides still apply; a `targets`
+mode override map is not a repository allowlist.
 
 In explicit `app` mode, missing credentials or denied installation access never
 fall through to a PAT or workflow token. In `pat` mode, one read token covers
