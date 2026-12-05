@@ -5,9 +5,12 @@ import (
 	"errors"
 	"time"
 
+	"go.opentelemetry.io/otel/attribute"
+
 	"github.com/githubnext/gh-cao/server/internal/collectnative"
 	"github.com/githubnext/gh-cao/server/internal/githubquota"
 	"github.com/githubnext/gh-cao/server/internal/operational"
+	"github.com/githubnext/gh-cao/server/internal/telemetry"
 )
 
 // RunAttemptCollector returns success only after durable safe-evidence
@@ -113,13 +116,30 @@ func (w RunWorker) step(ctx context.Context, preferEnumeration bool) (bool, erro
 	return false, nil
 }
 
-func (w RunWorker) process(ctx context.Context, lease RunLease) error {
+func (w RunWorker) process(ctx context.Context, lease RunLease) (err error) {
+	ctx, span := telemetry.Tracer().Start(ctx, telemetry.SpanCollectionTask)
+	defer func() { telemetry.FinishCollectionSpan(span, err) }()
+	kind := "attempt"
+	if lease.Task.Enumeration != nil {
+		kind = "enumeration"
+	}
+	span.SetAttributes(attribute.String("cao_dashboard.collection.kind", kind),
+		attribute.Int("cao_dashboard.collection.failures", lease.Task.Failures))
+	identity := collectnative.Identity{Repository: lease.Task.Repository,
+		InstallationID: lease.Task.InstallationID, RunID: 1, Attempt: 1}
+	if identity.Validate() == nil {
+		span.SetAttributes(attribute.String("cao_dashboard.collection.repository", identity.Repository),
+			attribute.Int64("cao_dashboard.collection.installation", identity.InstallationID))
+		if lease.Task.RunID > 0 && lease.Task.Attempt > 0 {
+			span.SetAttributes(attribute.Int64("cao_dashboard.collection.run_id", lease.Task.RunID),
+				attribute.Int("cao_dashboard.collection.attempt", lease.Task.Attempt))
+		}
+	}
 	if lease.Task.NotBefore.After(time.Now().UTC()) {
 		return w.Queue.DeferRun(ctx, lease)
 	}
 	acquire, cancel := context.WithTimeout(ctx, w.timeout())
 	var next *RunEnumeration
-	var err error
 	if lease.Task.Enumeration != nil {
 		next, err = w.enumerate(acquire, lease.Task)
 	} else {

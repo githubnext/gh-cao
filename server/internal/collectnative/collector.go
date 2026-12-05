@@ -11,7 +11,10 @@ import (
 	"strings"
 	"time"
 
+	"go.opentelemetry.io/otel/attribute"
+
 	"github.com/githubnext/gh-cao/server/internal/mining"
+	"github.com/githubnext/gh-cao/server/internal/telemetry"
 )
 
 type Claim struct {
@@ -121,16 +124,23 @@ func (c Collector) claimTTL() time.Duration {
 // Collect acquires, safely projects and durably publishes one repository.
 // Already published attempts remain pending until an independent consumer
 // activates them. No task ACK or canonical success is implied by this method.
-func (c Collector) Collect(ctx context.Context, repository string, installation int64, since time.Time) error {
+func (c Collector) Collect(ctx context.Context, repository string, installation int64, since time.Time) (err error) {
+	ctx, span := telemetry.Tracer().Start(ctx, telemetry.SpanCollectionRuns)
+	count := 0
+	defer func() {
+		span.SetAttributes(attribute.Int("cao_dashboard.collection.runs", count))
+		telemetry.FinishCollectionSpan(span, err)
+	}()
 	if err := c.Validate(); err != nil {
 		return err
 	}
 	if !coordinate.MatchString(repository) || installation <= 0 {
 		return ErrIdentity
 	}
+	span.SetAttributes(attribute.String("cao_dashboard.collection.repository", repository),
+		attribute.Int64("cao_dashboard.collection.installation", installation))
 	ctx, cancel := context.WithTimeout(ctx, c.timeout())
 	defer cancel()
-	count := 0
 	return c.Provider.Runs(ctx, repository, installation, since, func(run Run) error {
 		count++
 		if count > c.Limits.defaults().Runs {
@@ -157,7 +167,9 @@ func (c Collector) CollectScopedAttempt(ctx context.Context, request ScopedAttem
 	return c.collectAttempt(ctx, request.Identity, request.Epoch)
 }
 
-func (c Collector) collectAttempt(ctx context.Context, identity Identity, epoch int64) error {
+func (c Collector) collectAttempt(ctx context.Context, identity Identity, epoch int64) (err error) {
+	ctx, span := startNativeSpan(ctx, telemetry.SpanCollectionAttempt, identity)
+	defer func() { telemetry.FinishCollectionSpan(span, err) }()
 	if err := c.Validate(); err != nil {
 		return err
 	}
@@ -170,29 +182,27 @@ func (c Collector) collectAttempt(ctx context.Context, identity Identity, epoch 
 	}
 	ctx, cancel := context.WithTimeout(ctx, c.timeout())
 	defer cancel()
-	var claim Claim
-	var err error
-	if epoch > 0 {
-		claim, err = c.Store.(ScopedStore).ClaimAtEpoch(ctx, identity, epoch, c.claimTTL())
-	} else {
-		claim, err = c.Store.Claim(ctx, identity, c.claimTTL())
-	}
+	claim, err := c.claimRun(ctx, identity, epoch)
 	if err != nil {
 		return err
 	}
 	defer c.releaseClaim(ctx, claim)
-	run, err := provider.Attempt(ctx, identity)
+	lookup, lookupSpan := startNativeSpan(ctx, telemetry.SpanCollectionLookup, identity)
+	run, err := provider.Attempt(lookup, identity)
+	if err == nil && (run.Identity != identity || !workflowPath.MatchString(run.WorkflowPath)) {
+		err = ErrIdentity
+	}
+	telemetry.FinishCollectionSpan(lookupSpan, err)
 	if err != nil {
 		return err
-	}
-	if run.Identity != identity || !workflowPath.MatchString(run.WorkflowPath) {
-		return ErrIdentity
 	}
 	return c.publishRun(ctx, claim, run)
 }
 
-func (c Collector) collectRun(ctx context.Context, run Run) error {
-	claim, err := c.Store.Claim(ctx, run.Identity, c.claimTTL())
+func (c Collector) collectRun(ctx context.Context, run Run) (err error) {
+	ctx, span := startNativeSpan(ctx, telemetry.SpanCollectionAttempt, run.Identity)
+	defer func() { telemetry.FinishCollectionSpan(span, err) }()
+	claim, err := c.claimRun(ctx, run.Identity, 0)
 	if err != nil {
 		return err
 	}
@@ -203,20 +213,29 @@ func (c Collector) collectRun(ctx context.Context, run Run) error {
 func (c Collector) releaseClaim(ctx context.Context, claim Claim) {
 	cleanup, stop := context.WithTimeout(context.WithoutCancel(ctx), 3*time.Second)
 	defer stop()
+	cleanup, span := startNativeSpan(cleanup, telemetry.SpanCollectionRelease, claim.Identity)
 	// Publication clears the claim. A lost release cannot authorize a
 	// stale publication; database expiry remains the recovery path.
-	_ = c.Store.Release(cleanup, claim)
+	telemetry.FinishCollectionSpan(span, c.Store.Release(cleanup, claim))
 }
 
-func (c Collector) publishRun(ctx context.Context, claim Claim, run Run) error {
+func (c Collector) publishRun(ctx context.Context, claim Claim, run Run) (err error) {
 	evidence, err := c.extract(ctx, run)
 	if err != nil {
 		return err
 	}
+	ctx, span := startNativeSpan(ctx, telemetry.SpanCollectionEvidence, run.Identity)
+	defer func() { telemetry.FinishCollectionSpan(span, err) }()
+	span.SetAttributes(attribute.Int("cao_dashboard.collection.gaps", len(evidence.Gaps)))
 	return c.Store.Publish(ctx, claim, evidence)
 }
 
-func (c Collector) extract(ctx context.Context, run Run) (Evidence, error) {
+func (c Collector) extract(ctx context.Context, run Run) (result Evidence, err error) {
+	ctx, span := startNativeSpan(ctx, telemetry.SpanCollectionExtract, run.Identity)
+	defer func() {
+		span.SetAttributes(attribute.Int("cao_dashboard.collection.gaps", len(result.Gaps)))
+		telemetry.FinishCollectionSpan(span, err)
+	}()
 	owner, _, _ := strings.Cut(run.Repository, "/")
 	fields := map[string]any{
 		"repository": run.Repository, "run_id": run.RunID, "run_attempt": run.Attempt, "workflow_path": run.WorkflowPath,

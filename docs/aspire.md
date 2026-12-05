@@ -86,6 +86,20 @@ only when their category is enabled. The spans and logs carry fixed messages
 and status codes. They never contain query text, request bodies, or raw error
 strings.
 
+Native collection exports fixed `cao_dashboard.collection.*` spans: `task`
+(exact attempt or historical enumeration), `runs`, `attempt`, `claim`,
+`claim.release`, `attempt.lookup`, `traces.discover`, `traces.download`,
+`traces.verify`, `extract`, `evidence.publish`, and `canonical.publish`.
+Discovery wraps downloads because the provider streams references through a
+visitor. Evidence publication means a durable pending intent, not canonical
+activation; `canonical.publish` records whether the fenced transaction actually
+activated it. Existing `backfill` and `refresh` spans cover initial backfill
+and periodic scope repair. Child spans share their parent trace and carry only
+validated repository coordinates, installation/run/attempt IDs, counts, byte
+sizes, fixed outcomes, and activation flags. Failures, cancellation, and timeouts
+mark error status without recording raw errors, source keys, file paths, tokens,
+URLs, or payloads.
+
 On the first run, `aspire restore` generates the Go SDK under the ignored
 `server/aspire/.aspire/` directory. Run `npm run dashboard:aspire:test` to
 regenerate it, then vet and test the AppHost module. The **Aspire AppHost

@@ -11,21 +11,34 @@ import (
 	"strings"
 	"time"
 
+	"go.opentelemetry.io/otel/attribute"
+
 	"github.com/githubnext/gh-cao/server/internal/collectnative"
 	"github.com/githubnext/gh-cao/server/internal/model"
 	"github.com/githubnext/gh-cao/server/internal/query"
 	"github.com/githubnext/gh-cao/server/internal/sqlbuilder"
+	"github.com/githubnext/gh-cao/server/internal/telemetry"
 )
 
 // Activate atomically consumes one exact safe-evidence digest and publishes its
 // canonical graph. A crash cannot acknowledge evidence without its rows/revision.
 // Older attempts are consumed without replacing a newer attempt's facts.
-func (a Acquisition) Activate(ctx context.Context, publication AcquisitionPublication) (bool, error) {
+func (a Acquisition) Activate(ctx context.Context, publication AcquisitionPublication) (activated bool, err error) {
+	ctx, span := telemetry.Tracer().Start(ctx, telemetry.SpanCollectionActivate)
+	defer func() {
+		span.SetAttributes(attribute.Bool("cao_dashboard.collection.activated", activated && err == nil))
+		telemetry.FinishCollectionSpan(span, err)
+	}()
 	identity, expected := publication.Identity, publication.Digest
 	decoded, digestErr := hex.DecodeString(expected)
 	if identity.Validate() != nil || publication.Epoch <= 0 || digestErr != nil || len(decoded) != sha256.Size {
 		return false, collectnative.ErrIdentity
 	}
+	span.SetAttributes(
+		attribute.String("cao_dashboard.collection.repository", identity.Repository),
+		attribute.Int64("cao_dashboard.collection.installation", identity.InstallationID),
+		attribute.Int64("cao_dashboard.collection.run_id", identity.RunID),
+		attribute.Int("cao_dashboard.collection.attempt", identity.Attempt))
 	ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
 	defer cancel()
 	tx, err := a.store.beginInvocation(ctx)

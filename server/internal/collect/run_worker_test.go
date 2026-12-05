@@ -12,14 +12,48 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/codes"
+	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+	"go.opentelemetry.io/otel/sdk/trace/tracetest"
+
 	"github.com/githubnext/gh-cao/server/internal/collectnative"
 	"github.com/githubnext/gh-cao/server/internal/operational"
 	"github.com/githubnext/gh-cao/server/internal/operational/memory"
 	operationalpostgres "github.com/githubnext/gh-cao/server/internal/operational/postgres"
 	"github.com/githubnext/gh-cao/server/internal/postgresx"
 	"github.com/githubnext/gh-cao/server/internal/query"
+	"github.com/githubnext/gh-cao/server/internal/telemetry"
 	"github.com/githubnext/gh-cao/server/internal/testutil"
 )
+
+func TestRunWorkerTaskSpanPropagatesCancellation(t *testing.T) {
+	previous := otel.GetTracerProvider()
+	exporter := tracetest.NewInMemoryExporter()
+	provider := sdktrace.NewTracerProvider(sdktrace.WithSyncer(exporter))
+	otel.SetTracerProvider(provider)
+	t.Cleanup(func() {
+		_ = provider.Shutdown(context.Background())
+		otel.SetTracerProvider(previous)
+	})
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	var taskTraceValid bool
+	worker := RunWorker{Collector: runAttemptFunc(func(ctx context.Context, _ collectnative.Identity) error {
+		_, child := telemetry.Tracer().Start(ctx, "test.attempt")
+		taskTraceValid = child.SpanContext().IsValid()
+		child.End()
+		return ctx.Err()
+	})}
+	if err := worker.process(ctx, RunLease{Task: historicalNativeTask()}); !errors.Is(err, context.Canceled) {
+		t.Fatal("task tracing changed shutdown behavior")
+	}
+	spans := exporter.GetSpans()
+	if !taskTraceValid || len(spans) != 2 || spans[1].Name != telemetry.SpanCollectionTask ||
+		spans[1].Status.Code != codes.Error || spans[0].Parent.SpanID() != spans[1].SpanContext.SpanID() {
+		t.Fatalf("task span lost failure or child correlation: %+v", spans)
+	}
+}
 
 type runAttemptFunc func(context.Context, collectnative.Identity) error
 

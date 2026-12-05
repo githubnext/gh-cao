@@ -183,8 +183,15 @@ func (w NativeWorker) Reconcile(ctx context.Context) error {
 	return err
 }
 
-func (w NativeWorker) ReconcileResult(ctx context.Context) (DiscoveryResult, error) {
-	result := DiscoveryResult{}
+func (w NativeWorker) ReconcileResult(ctx context.Context) (result DiscoveryResult, err error) {
+	ctx, finish := startRefreshTelemetry(ctx, "native", "scope-repair")
+	defer func() {
+		outcome := "success"
+		if err != nil {
+			outcome = "failed"
+		}
+		finish(outcome, err)
+	}()
 	if err := w.validate(); err != nil {
 		return result, err
 	}

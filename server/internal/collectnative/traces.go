@@ -3,6 +3,10 @@ package collectnative
 import (
 	"context"
 	"strings"
+
+	"go.opentelemetry.io/otel/attribute"
+
+	"github.com/githubnext/gh-cao/server/internal/telemetry"
 )
 
 // TraceReference identifies a source of UAS evidence for one exact attempt.
@@ -39,7 +43,16 @@ func (c Collector) traceService() (TraceService, error) {
 	return nil, ErrUnsupported
 }
 
-func acquireTraces(ctx context.Context, service TraceService, run Run, limits Limits, visit func(TraceBundle) error) error {
+func acquireTraces(ctx context.Context, service TraceService, run Run, limits Limits, visit func(TraceBundle) error) (err error) {
+	ctx, span := startNativeSpan(ctx, telemetry.SpanCollectionDiscover, run.Identity)
+	count, acquired, entries := 0, 0, 0
+	defer func() {
+		span.SetAttributes(
+			attribute.Int("cao_dashboard.collection.traces", count),
+			attribute.Int("cao_dashboard.collection.bytes", acquired),
+			attribute.Int("cao_dashboard.collection.entries", entries))
+		telemetry.FinishCollectionSpan(span, err)
+	}()
 	if err := ctx.Err(); err != nil {
 		return err
 	}
@@ -47,9 +60,8 @@ func acquireTraces(ctx context.Context, service TraceService, run Run, limits Li
 		return ErrIdentity
 	}
 	limits = limits.defaults()
-	count, acquired, entries := 0, 0, 0
 	seen := map[TraceReference]bool{}
-	err := service.DiscoverTraces(ctx, run, func(reference TraceReference) error {
+	err = service.DiscoverTraces(ctx, run, func(reference TraceReference) (err error) {
 		if err := ctx.Err(); err != nil {
 			return err
 		}
@@ -62,10 +74,14 @@ func acquireTraces(ctx context.Context, service TraceService, run Run, limits Li
 		if count > limits.Artifacts {
 			return ErrCapacity
 		}
-		bundle, err := service.DownloadTrace(ctx, reference)
+		download, downloadSpan := startNativeSpan(ctx, telemetry.SpanCollectionDownload, run.Identity)
+		bundle, err := service.DownloadTrace(download, reference)
+		telemetry.FinishCollectionSpan(downloadSpan, err)
 		if err != nil {
 			return err
 		}
+		_, verifySpan := startNativeSpan(ctx, telemetry.SpanCollectionVerify, run.Identity)
+		defer func() { telemetry.FinishCollectionSpan(verifySpan, err) }()
 		if err := ctx.Err(); err != nil {
 			return err
 		}
@@ -87,6 +103,9 @@ func acquireTraces(ctx context.Context, service TraceService, run Run, limits Li
 			return ErrCapacity
 		}
 		acquired += bundle.AcquiredBytes
+		verifySpan.SetAttributes(
+			attribute.Int("cao_dashboard.collection.bytes", bundle.AcquiredBytes),
+			attribute.Int("cao_dashboard.collection.entries", len(bundle.Files)))
 		return visit(bundle)
 	})
 	if err != nil {
