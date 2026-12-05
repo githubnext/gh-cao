@@ -3,6 +3,7 @@ package collect
 import (
 	"context"
 	"errors"
+	"reflect"
 	"testing"
 	"time"
 
@@ -53,6 +54,41 @@ func nativeEventWorker(queue Queue, enrollment Enrollment, hooks *nativeRefreshF
 	return NativeWorker{Queue: queue, Enrollment: enrollment, Consumer: "native-control",
 		Client: client, Inventory: hooks, Values: hooks, Lifecycles: hooks, WindowDays: 7,
 		ScopeRefresher: ScopeRefresher{Client: client, Quota: &fakeRunQuota{known: true}, QuotaApp: "github-app-123"}}
+}
+
+func TestNativeInstallationWebhookSkipsInvalidRepositories(t *testing.T) {
+	data := testutil.Postgres(t, t.Context(), "CAO_TEST_POSTGRES_URL", "POSTGRES_URL")
+	queue := nativeEventQueue(t)
+	enrollment := nativeEnrollmentFixture(t, data, queue)
+	admitter := Admitter{Enrollment: enrollment, Queue: queue}
+	payload := []byte(`{"action":"created","installation":{"id":7},"repositories":[
+		{"full_name":"octo/.hidden"},{"full_name":"octo/-dash"},{"full_name":"octo/api"},{"full_name":"octo/web"}]}`)
+	admission, err := admitter.AdmitDelivery(t.Context(), "installation", payload, "mixed-installation", time.Hour)
+	if err != nil || !admission.Enqueued || admission.Kind != IntentEnroll {
+		t.Fatalf("native installation admission: %+v, %v", admission, err)
+	}
+	worker := nativeEventWorker(queue, enrollment, &nativeRefreshFixture{})
+	worker.ScopeRefresher.Client = nativeScopeFixture{
+		repositories: map[int64][]githubapp.Repository{7: {
+			{ID: 1, FullName: "octo/.hidden"}, {ID: 2, FullName: "octo/-dash"},
+			{ID: 3, FullName: "octo/api"}, {ID: 4, FullName: "octo/web"},
+		}},
+	}
+	if more, err := worker.Step(t.Context()); err != nil || !more {
+		t.Fatalf("native installation reconciliation: more=%v, err=%v", more, err)
+	}
+	if err := worker.ScopeRefresher.discover(t.Context(), enrollment, queue, data, 7); err != nil {
+		t.Fatalf("repeated discovery with lifecycle cleanup: %v", err)
+	}
+	got, err := enrollment.RepositoriesForInstallation(t.Context(), 7)
+	if err != nil || !reflect.DeepEqual(got, []string{"octo/api", "octo/web"}) {
+		t.Fatalf("native enrollment = %v, %v", got, err)
+	}
+	for _, name := range got {
+		if scope := nativeScope(t, enrollment, name); scope.InstallationID != 7 {
+			t.Fatalf("native scope for %s = %+v", name, scope)
+		}
+	}
 }
 
 type completedNativeProvider struct {

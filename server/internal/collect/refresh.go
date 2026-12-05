@@ -3,7 +3,7 @@ package collect
 import (
 	"context"
 	"errors"
-	"fmt"
+	"strings"
 
 	"github.com/githubnext/gh-cao/server/internal/githubapp"
 	"github.com/githubnext/gh-cao/server/internal/githubquota"
@@ -37,6 +37,7 @@ func (r ScopeRefresher) discover(ctx context.Context, enrollment Enrollment, que
 	return enrollment.withMutationLock(ctx, func(ctx context.Context) error {
 		var repositories []string
 		var identifiers []int64
+		var skipped []string
 		count := 0
 		for page := 1; page != 0; {
 			reservation, err := reserveCollectionQuota(ctx, r.Quota, r.QuotaApp, installationID, r.Client)
@@ -59,13 +60,14 @@ func (r ScopeRefresher) discover(ctx context.Context, enrollment Enrollment, que
 				refreshLog.Printf("repository discovery page did not advance: page=%d", page)
 				return errors.New("repository discovery returned a non-advancing page")
 			}
-			names, ids, err := activeRepositories(items)
-			if err != nil {
-				return err
-			}
+			names, ids, rejected := activeRepositories(items)
 			repositories = append(repositories, names...)
 			identifiers = append(identifiers, ids...)
+			skipped = append(skipped, rejected...)
 			page = next
+		}
+		if len(skipped) > 0 {
+			refreshLog.Printf("dropped invalid repository names installation=%d skipped=%d", installationID, len(skipped))
 		}
 		// Publish only a complete successful enumeration. A partial page set
 		// must never enroll repositories or be interpreted as deletion.
@@ -73,7 +75,10 @@ func (r ScopeRefresher) discover(ctx context.Context, enrollment Enrollment, que
 		if err != nil {
 			return err
 		}
-		removed, previousSet := diffRepositories(previous, repositories)
+		// Rejected names are still covered by the installation. Do not treat
+		// a validation skip as withdrawal of an existing enrollment.
+		current := append(append([]string(nil), repositories...), skipped...)
+		removed, previousSet := diffRepositories(previous, current)
 		refreshLog.Printf("repository discovery complete: discovered=%d previous=%d removed=%d",
 			len(repositories), len(previous), len(removed))
 		if enrollment.Authority == nil {
@@ -109,22 +114,26 @@ func (r ScopeRefresher) discover(ctx context.Context, enrollment Enrollment, que
 }
 
 // activeRepositories drops archived repositories and returns the normalized
-// names with their identifiers, in discovery order.
-func activeRepositories(items []githubapp.Repository) ([]string, []int64, error) {
+// names with their identifiers, and rejected references for removal protection,
+// in discovery order.
+func activeRepositories(items []githubapp.Repository) ([]string, []int64, []string) {
 	var names []string
 	var identifiers []int64
+	var skipped []string
 	for _, item := range items {
-		if item.Archived {
-			continue
-		}
 		name, err := NormalizeRepository(item.FullName)
 		if err != nil {
-			return nil, nil, fmt.Errorf("normalize discovered repository: %w", err)
+			// A validation skip is not withdrawal, even for archived input.
+			skipped = append(skipped, strings.ToLower(strings.TrimSpace(item.FullName)))
+			continue
+		}
+		if item.Archived {
+			continue
 		}
 		names = append(names, name)
 		identifiers = append(identifiers, item.ID)
 	}
-	return names, identifiers, nil
+	return names, identifiers, skipped
 }
 
 // diffRepositories returns the previously enrolled repositories absent from
