@@ -181,6 +181,18 @@ export function compileDashboardViewPayloadQueries(page, pageId, options = {}) {
           ...(Array.isArray(order) ? { 'order-by': order } : {}),
           ...(Number.isSafeInteger(limit) && limit > 0 ? { limit } : {})
         });
+      } else if (hasTimeBucket(view) && !isOptions) {
+        // Declared UTC buckets are query semantics, never presenter-side grouping of raw timestamps.
+        const inputName = `${alias}:input`;
+        const xField = /** @type {Record<string, unknown>} */ (
+          /** @type {Record<string, any>} */ (view).encoding.x);
+        queries.push(...compiled.dependencies, { ...query, name: inputName }, {
+          name: alias,
+          from: inputName,
+          compute: [{ as: xField.field, function: 'date-bucket', args: [
+            { field: xField.field }, { value: xField['time-unit'] }
+          ] }]
+        });
       } else {
         queries.push(...compiled.dependencies, query);
       }
@@ -309,6 +321,16 @@ function usesNativeSource(view, sourceName, predicates, queryContext, definition
     && predicates.length === 0
     && !(queryContext?.search?.query.trim())
     && !(queryContext?.orderBy?.length);
+}
+
+/**
+ * A plain chart whose temporal x declares a UTC `time-unit`.
+ * @param {unknown} view
+ */
+function hasTimeBucket(view) {
+  if (!isPlainObject(view) || view.mark !== 'chart' || view.layer !== undefined) return false;
+  const x = isPlainObject(view.encoding) ? view.encoding.x : null;
+  return isPlainObject(x) && typeof x.field === 'string' && typeof x['time-unit'] === 'string';
 }
 
 /** @param {Record<string, unknown>} view */
