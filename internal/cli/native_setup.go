@@ -462,16 +462,23 @@ func nativeSetupControl(cmd *cobra.Command, gh ghExecutor, prompt nativeSetupPro
 				return nil, err
 			}
 		} else {
-			if err := nativeSetupNote(cmd, "Authentication preference: enterprise-owned Apps, then organization-owned Apps, then fine-grained tokens. Choose only an approved option you have rights to configure; repository access alone does not establish those rights. No automatic fallback.\n"); err != nil {
+			authNote := "Authentication preference: enterprise-owned Apps, then organization-owned Apps, then one same-owner fine-grained read/write PAT pair."
+			if len(owners) != 1 {
+				authNote = "Multi-org scope requires approved GitHub Apps; fine-grained PATs are limited to the control repository's owner."
+			}
+			if err := nativeSetupNote(cmd, "%s Choose only an approved option you have rights to configure; repository access alone does not establish those rights. No automatic fallback.\n", authNote); err != nil {
 				return nil, err
 			}
-			choices := "enterprise-app, token"
+			choices := "enterprise-app"
 			if len(owners) == 1 {
 				choices = "enterprise-app, github-app, token"
 			}
 			profile, e = prompt.Text("Authentication ("+choices+")", "")
 			if e != nil {
 				return nil, e
+			}
+			if profile == "token" && len(owners) != 1 {
+				return nil, errors.New("fine-grained PAT authentication supports only the control repository's owner; use GitHub App authentication for multi-org access")
 			}
 			if profile != "enterprise-app" && (profile != "github-app" || len(owners) != 1) && profile != "approved-app" && profile != "token" {
 				return nil, fmt.Errorf("authentication profile is not available for this repository scope: %s", profile)

@@ -69,7 +69,7 @@ github-app:
   private-key: ${{ (vars.GH_AW_GITHUB_AUTH_MODE == 'app' || vars.GH_AW_GITHUB_AUTH_MODE == '') && secrets.GH_AW_GITHUB_READ_APP_PRIVATE_KEY || '' }}
   ignore-if-missing: true
 
-github-token: ${{ vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && (fromJSON(vars.GH_AW_GITHUB_READ_PAT_SLOTS || '{}')[inputs.target_repo || github.repository] == '1' && secrets.CAO_READ_PAT_1 || fromJSON(vars.GH_AW_GITHUB_READ_PAT_SLOTS || '{}')[inputs.target_repo || github.repository] == '2' && secrets.CAO_READ_PAT_2 || fromJSON(vars.GH_AW_GITHUB_READ_PAT_SLOTS || '{}')[inputs.target_repo || github.repository] == '3' && secrets.CAO_READ_PAT_3 || fromJSON(vars.GH_AW_GITHUB_READ_PAT_SLOTS || '{}')[inputs.target_repo || github.repository] == '4' && secrets.CAO_READ_PAT_4) || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_READ_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_TOKEN || (vars.GH_AW_GITHUB_AUTH_MODE == '' || vars.GH_AW_GITHUB_AUTH_MODE == 'workflow-token') && secrets.GITHUB_TOKEN }}
+github-token: ${{ vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_READ_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_READ_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_TOKEN || (vars.GH_AW_GITHUB_AUTH_MODE == '' || vars.GH_AW_GITHUB_AUTH_MODE == 'workflow-token') && secrets.GITHUB_TOKEN }}
 
 # CAO workflows never check out a triggering pull request in the agent job; keep
 # safe-output write credentials out of the agent job and its log redaction.
@@ -83,7 +83,7 @@ safe-outputs:
     ignore-if-missing: true
     repositories:
       - ${{ env.CAO_ROLE == 'direct' && inputs.safe_output_mode == 'live' && inputs.target_repo || inputs.safe_output_repo || github.repository }}
-  github-token: ${{ env.CAO_ROLE == 'orchestrator' && ((inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo || github.repository) == github.repository && github.token || vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && (fromJSON(vars.GH_AW_GITHUB_WRITE_PAT_SLOTS || '{}')[(inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo || github.repository] == '1' && secrets.CAO_WRITE_PAT_1 || fromJSON(vars.GH_AW_GITHUB_WRITE_PAT_SLOTS || '{}')[(inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo || github.repository] == '2' && secrets.CAO_WRITE_PAT_2 || fromJSON(vars.GH_AW_GITHUB_WRITE_PAT_SLOTS || '{}')[(inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo || github.repository] == '3' && secrets.CAO_WRITE_PAT_3 || fromJSON(vars.GH_AW_GITHUB_WRITE_PAT_SLOTS || '{}')[(inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo || github.repository] == '4' && secrets.CAO_WRITE_PAT_4) || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_TOKEN || (vars.GH_AW_GITHUB_AUTH_MODE == '' || vars.GH_AW_GITHUB_AUTH_MODE == 'workflow-token') && secrets.GITHUB_TOKEN }}
+  github-token: ${{ env.CAO_ROLE == 'orchestrator' && ((inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo || github.repository) == github.repository && github.token || vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_TOKEN || (vars.GH_AW_GITHUB_AUTH_MODE == '' || vars.GH_AW_GITHUB_AUTH_MODE == 'workflow-token') && secrets.GITHUB_TOKEN }}
   noop:
     report-as-issue: false
   messages:
@@ -163,7 +163,6 @@ safe-outputs:
           });
 
 env:
-  CAO_DEFAULT_TARGET_REPOSITORY: ${{ github.event_name == 'schedule' && vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && github.repository || '' }}
   CAO_CAMPAIGN: ${{ github.aw.import-inputs.campaign }}
   CAO_WORKFLOW: ${{ github.aw.import-inputs.workflow }}
   CAO_ROLE: ${{ github.aw.import-inputs.role }}
@@ -309,12 +308,8 @@ jobs:
           CAO_CONTROL_READ_TOKEN: ${{ steps.cao_pre_activation_app_token.outputs.token }}
           CAO_READ_APP_ID: ${{ (vars.GH_AW_GITHUB_AUTH_MODE == 'app' || vars.GH_AW_GITHUB_AUTH_MODE == '') && vars.GH_AW_GITHUB_READ_APP_ID || '' }}
           CAO_READ_APP_PRIVATE_KEY: ${{ (vars.GH_AW_GITHUB_AUTH_MODE == 'app' || vars.GH_AW_GITHUB_AUTH_MODE == '') && secrets.GH_AW_GITHUB_READ_APP_PRIVATE_KEY || '' }}
-          CAO_READ_PAT_SLOTS: ${{ vars.GH_AW_GITHUB_READ_PAT_SLOTS }}
-          CAO_WRITE_PAT_SLOTS: ${{ vars.GH_AW_GITHUB_WRITE_PAT_SLOTS }}
           CAO_WRITE_PAT_REPOSITORY: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo || github.repository }}
-          CAO_CONTROL_READ_PAT: ${{ vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && (fromJSON(vars.GH_AW_GITHUB_READ_PAT_SLOTS || '{}')[github.repository] == '1' && secrets.CAO_READ_PAT_1 || fromJSON(vars.GH_AW_GITHUB_READ_PAT_SLOTS || '{}')[github.repository] == '2' && secrets.CAO_READ_PAT_2 || fromJSON(vars.GH_AW_GITHUB_READ_PAT_SLOTS || '{}')[github.repository] == '3' && secrets.CAO_READ_PAT_3 || fromJSON(vars.GH_AW_GITHUB_READ_PAT_SLOTS || '{}')[github.repository] == '4' && secrets.CAO_READ_PAT_4) || '' }}
-          CAO_INVENTORY_PAT_REPOSITORY: ${{ inputs.target_repo || github.repository }}
-          CAO_INVENTORY_READ_PAT: ${{ vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && (fromJSON(vars.GH_AW_GITHUB_READ_PAT_SLOTS || '{}')[inputs.target_repo || github.repository] == '1' && secrets.CAO_READ_PAT_1 || fromJSON(vars.GH_AW_GITHUB_READ_PAT_SLOTS || '{}')[inputs.target_repo || github.repository] == '2' && secrets.CAO_READ_PAT_2 || fromJSON(vars.GH_AW_GITHUB_READ_PAT_SLOTS || '{}')[inputs.target_repo || github.repository] == '3' && secrets.CAO_READ_PAT_3 || fromJSON(vars.GH_AW_GITHUB_READ_PAT_SLOTS || '{}')[inputs.target_repo || github.repository] == '4' && secrets.CAO_READ_PAT_4) || '' }}
+          CAO_READ_PAT: ${{ vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_READ_PAT || '' }}
           CAO_LEGACY_READ_TOKEN: ${{ vars.GH_AW_GITHUB_AUTH_MODE == '' && (secrets.GH_AW_GITHUB_READ_PAT || secrets.GH_AW_GITHUB_TOKEN) || '' }}
           CAO_WORKFLOW_TOKEN: ${{ github.token }}
           CAO_INVENTORY_EXCLUDE_CONTROL: "${{ github.aw.import-inputs.inventory_exclude_control }}"
@@ -593,7 +588,7 @@ jobs:
         if: ${{ github.aw.import-inputs.github_tools }}
         env:
           CAO_AUTH_MODE: ${{ vars.GH_AW_GITHUB_AUTH_MODE }}
-          CAO_TARGET_READ_TOKEN: ${{ steps.cao_target_read_app_token.outputs.token || vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && (fromJSON(vars.GH_AW_GITHUB_READ_PAT_SLOTS || '{}')[steps.cao_target_read_scope.outputs.full_name] == '1' && secrets.CAO_READ_PAT_1 || fromJSON(vars.GH_AW_GITHUB_READ_PAT_SLOTS || '{}')[steps.cao_target_read_scope.outputs.full_name] == '2' && secrets.CAO_READ_PAT_2 || fromJSON(vars.GH_AW_GITHUB_READ_PAT_SLOTS || '{}')[steps.cao_target_read_scope.outputs.full_name] == '3' && secrets.CAO_READ_PAT_3 || fromJSON(vars.GH_AW_GITHUB_READ_PAT_SLOTS || '{}')[steps.cao_target_read_scope.outputs.full_name] == '4' && secrets.CAO_READ_PAT_4) || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_READ_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_TOKEN || (vars.GH_AW_GITHUB_AUTH_MODE == '' || vars.GH_AW_GITHUB_AUTH_MODE == 'workflow-token') && secrets.GITHUB_TOKEN }}
+          CAO_TARGET_READ_TOKEN: ${{ steps.cao_target_read_app_token.outputs.token || vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_READ_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_READ_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_TOKEN || (vars.GH_AW_GITHUB_AUTH_MODE == '' || vars.GH_AW_GITHUB_AUTH_MODE == 'workflow-token') && secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           if [[ -z "$CAO_TARGET_READ_TOKEN" ]]; then

@@ -7,10 +7,9 @@ profile after exact repository scope is known.
 | --- | --- |
 | Private or privileged repositories under one organization | `github-app` |
 | Repositories across organizations in one GitHub Enterprise Cloud enterprise | `enterprise-app` |
-| Approved owner-scoped credentials where Apps are unavailable | `token` (one pair per resource owner) |
+| Approved owner-scoped credentials where Apps are unavailable | `token` (one pair for the control repository's owner) |
 
-The selected profile must cover the full read scope; a multi-owner token setup
-does this with a separate pair for each owner. Prefer private GitHub Apps for
+The selected profile must cover the full read scope; multi-owner scope requires GitHub Apps. Prefer private GitHub Apps for
 durable automation. An organization App cannot cover another owner, and
 enterprise Apps require every selected organization to belong to the same
 enterprise. Verify that condition before choosing `enterprise-app`. Use
@@ -20,9 +19,9 @@ scope.
 Use owner-scoped fine-grained PAT pairs only when organization policy permits
 them, the required APIs support them, and Apps are unavailable. The operator
 must have access to every selected repository and approve one read/write pair
-per resource owner, at most four owners. Never use a classic PAT. Tokens are
-repository secrets `CAO_{READ,WRITE}_PAT_<n>`, slot 1 for the control owner,
-mapped by `GH_AW_GITHUB_{READ,WRITE}_PAT_SLOTS`; never organization secrets or
+for the control repository's owner only. Never use a classic PAT. Tokens are
+repository secrets `GH_AW_GITHUB_READ_PAT` and `GH_AW_GITHUB_WRITE_PAT`,
+with no slots or token maps; never organization secrets or
 deployment environments. When upgrading, run `gh cao setup auth token` before
 merging updated workflows, and delete the listed earlier secrets only after
 validation and operator approval.
@@ -52,6 +51,6 @@ independent. A GitHub App or PAT does not authenticate Copilot or another model
 provider. Organization billing checks are optional during setup and must not
 become a prerequisite when the operator cannot inspect billing.
 
-For exact commands, permissions, variables, secrets, multi-owner mapping, and
+For exact commands, permissions, variables, secrets, multi-owner App access, and
 data-residency behavior, use
 [Control Plane Authentication Profiles](https://github.com/githubnext/gh-cao/blob/main/docs/control-plane-authentication.md).
