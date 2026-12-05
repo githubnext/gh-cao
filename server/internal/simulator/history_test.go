@@ -109,9 +109,12 @@ func TestSyntheticHistoryServesNativeCollectionEndpoints(t *testing.T) {
 		t.Fatalf("native workflows = %+v", workflows)
 	}
 	type nativeRun struct {
-		ID         int64  `json:"id"`
-		Attempt    int    `json:"run_attempt"`
-		Path       string `json:"path"`
+		ID         int64     `json:"id"`
+		Attempt    int       `json:"run_attempt"`
+		Path       string    `json:"path"`
+		CreatedAt  time.Time `json:"created_at"`
+		StartedAt  time.Time `json:"run_started_at"`
+		HTMLURL    string    `json:"html_url"`
 		Repository struct {
 			FullName string `json:"full_name"`
 		} `json:"repository"`
@@ -127,6 +130,10 @@ func TestSyntheticHistoryServesNativeCollectionEndpoints(t *testing.T) {
 	run := runs.Runs[0]
 	if run.Path != workflows.Workflows[0].Path || run.Repository.FullName != "simulator/repo-00002" || run.ID != scenario.History.Run(1, 0).ID {
 		t.Fatalf("native run identity = %+v", run)
+	}
+	if run.StartedAt.IsZero() || !run.StartedAt.Equal(run.CreatedAt) ||
+		run.HTMLURL != fmt.Sprintf("https://github.com/simulator/repo-00002/actions/runs/%d", run.ID) {
+		t.Fatalf("native run must carry run_started_at and html_url like the GitHub API: %+v", run)
 	}
 	var attempt nativeRun
 	get(fmt.Sprintf("/repos/simulator/repo-00002/actions/runs/%d/attempts/%d", run.ID, run.Attempt), &attempt)
