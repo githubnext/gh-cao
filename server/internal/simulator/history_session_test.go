@@ -3,6 +3,7 @@ package simulator
 import (
 	"bytes"
 	"encoding/json"
+	"strings"
 	"testing"
 	"time"
 )
@@ -10,6 +11,7 @@ import (
 func TestHistorySessionReplayAndTurnShape(t *testing.T) {
 	run := HistoricalRun{Attempt: 1, CreatedAt: time.Unix(1_800_000_000, 0).UTC(), Conclusion: "success"}
 	short, long := false, false
+	prompts := map[string]bool{}
 	for seed := int64(1); seed <= 64; seed++ {
 		content, err := historySession(run, seed)
 		if err != nil {
@@ -20,6 +22,7 @@ func TestHistorySessionReplayAndTurnShape(t *testing.T) {
 			t.Fatalf("seed %d did not replay", seed)
 		}
 		var requests, turns int
+		var prompt, reply string
 		previous := run.CreatedAt
 		pending := map[string]bool{}
 		for line := range bytes.Lines(content) {
@@ -30,6 +33,7 @@ func TestHistorySessionReplayAndTurnShape(t *testing.T) {
 					ToolCallID string
 					NumTurns   int
 					DurationMs int64
+					Content    string
 				}
 			}
 			if err := json.Unmarshal(line, &event); err != nil {
@@ -40,6 +44,10 @@ func TestHistorySessionReplayAndTurnShape(t *testing.T) {
 			}
 			previous = event.Timestamp
 			switch event.Type {
+			case "prompt.user":
+				prompt = event.Data.Content
+			case "assistant.message":
+				reply = event.Data.Content
 			case "firewall.token_usage":
 				requests++
 			case "tool.execution_start":
@@ -56,11 +64,20 @@ func TestHistorySessionReplayAndTurnShape(t *testing.T) {
 				}
 			}
 		}
+		for _, text := range []string{prompt, reply} {
+			if n := len(strings.Fields(text)); n < 6 || n > 20 || !strings.HasSuffix(text, ".") {
+				t.Fatalf("seed %d: invalid synthetic text %q", seed, text)
+			}
+		}
+		prompts[prompt] = true
 		if len(pending) != 0 || requests != turns || turns < 2 || turns > 32 {
 			t.Fatalf("seed %d: turns=%d requests=%d pending=%v", seed, turns, requests, pending)
 		}
 		short = short || turns <= 5
 		long = long || turns >= 16
+	}
+	if len(prompts) < 2 {
+		t.Fatal("prompt text did not vary by seed")
 	}
 	if !short || !long {
 		t.Fatal("varying scenario seeds did not exercise both short and long sessions")

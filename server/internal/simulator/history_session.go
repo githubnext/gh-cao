@@ -5,10 +5,28 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"strconv"
+	"strings"
 	"time"
 )
 
-// historySession models the request/tool loop, not prompt or response content.
+// historyText generates placeholder prose from a closed vocabulary, never from
+// recorded prompts, model responses or external text services.
+func historyText(rng *rand.Rand) string {
+	words := [...]string{"lorem", "ipsum", "dolor", "sit", "amet", "orbit", "radar", "rivet", "nebula", "quartz", "relay", "comet"}
+	var text strings.Builder
+	n := 6 + rng.IntN(15)
+	text.Grow(n * 7)
+	for i := range n {
+		if i > 0 {
+			text.WriteByte(' ')
+		}
+		text.WriteString(words[rng.IntN(len(words))])
+	}
+	text.WriteByte('.')
+	return text.String()
+}
+
+// historySession models the request/tool loop with synthetic placeholder prose.
 // Run IDs are unique across repositories in a history. A local PRNG makes
 // pagination, concurrent downloads and adapter choice irrelevant to replay.
 func historySession(run HistoricalRun, seed int64) ([]byte, error) {
@@ -46,6 +64,9 @@ func historySession(run HistoricalRun, seed int64) ([]byte, error) {
 	event("session.format", "collector", `{"version":1}`)
 	event("workflow.info", "workflow", `{"runId":"%d","engineId":"copilot","model":"synthetic-model"}`, run.ID)
 	event("session.start", "agent", `{"sessionId":"synthetic-%d","sourceEngine":"copilot","model":"synthetic-model"}`, run.ID)
+	// Keep prose generation independent of timing and tool choices.
+	prose := rand.New(rand.NewPCG(uint64(run.ID), ^uint64(seed))) // #nosec G115,G404 -- deterministic fixture text.
+	event("prompt.user", "prompt", `{"content":%q}`, historyText(prose))
 	event("mcp.configuration", "mcp", `{"servers":[{"serverName":"github","transport":"stdio","tools":["get_file_contents","list_issues"]}]}`)
 	event("skill.invoked", "skill", `{"name":"synthetic-review","source":"repository","success":true}`)
 	var weightedTokens int
@@ -80,6 +101,7 @@ func historySession(run HistoricalRun, seed int64) ([]byte, error) {
 	if run.Conclusion != "success" {
 		exitCode = 1
 	}
+	event("assistant.message", "agent", `{"channel":"final","content":%q}`, historyText(prose))
 	event("session.result", "agent", `{"status":%s,"numTurns":%d,"durationMs":%d,"totalCostUsd":%.6f}`, conclusion, turns, elapsed, float64(weightedTokens)/1_000_000)
 	event("execution.result", "execution", `{"outcome":%s,"exitCode":%d,"durationMs":%d}`, conclusion, exitCode, elapsed)
 	if err != nil {
