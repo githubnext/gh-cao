@@ -91,6 +91,7 @@ Run `npm run check` for complete repository validation. It executes, in order: `
 | `npm run test:load` | Synthetic enterprise-scale load tests (100 000 repos) |
 | `npm run check:svg` | SVG visual-language compliance via `scripts/check-svg-visual-language.mjs` |
 | `npm run dashboard:local` | Build and serve provisioned PostgreSQL through Go; optionally ingest a verified canonical JSONL directory with `--source` |
+| `npm run dashboard:aspire` | Run PostgreSQL, provisioning, the site build, and the Go server with its co-resident native collector (synthetic `simulate-api` data by default, or a GitHub App) through the Aspire Go AppHost in `server/aspire/` (see `docs/aspire.md`) |
 | `npm run dashboard:pages:build` | Generate the synthetic enterprise demo through production normalization; no real-data input options |
 | `npm run dashboard:pages -- --base-path /gh-cao/` | Preview the prepared synthetic demo through Go with browser IndexedDB |
 | `npm run compile` | Dry-run compile of workflow `.md` sources with `gh aw compile` (no lock-file writes) |
@@ -102,7 +103,7 @@ Always pass `--schedule-seed githubnext/gh-cao` when running `gh aw compile` man
 ### Azure hosting validation
 
 - Azure hosting uses `gh cao deploy init --deployment azure-container-apps`, offline bundle generation/checking, and separately reviewed operator-run deployment. See [the Azure guide](docs/deployment-azure.md).
-- Exercise the existing Go/PostgreSQL server for local development. Azure Functions runtime, Core Tools/Azurite local harness and native Azure installation simulators are retired.
+- Exercise the existing Go/PostgreSQL server for local development. Azure Functions runtime, Core Tools local harness and native Azure installation simulators are retired. The only local Azurite path is the opt-in `CAO_ASPIRE_AZURITE=true` container in the Aspire AppHost, which tests the session archive Blob adapter only and never points the server at Azurite (see [Local Azure emulation](docs/aspire.md#local-azure-emulation)).
 - Run focused topology/template and hosted Go tests for the changed boundary. Offline checks and local server tests do not establish real Azure, managed-identity, OAuth, private-network or deployment acceptance; retain deployment-specific evidence separately.
 
 ### Dashboard site (`dashboard/site/`)
@@ -161,6 +162,7 @@ After UI changes, when Playwright loads the full website, capture and include de
 - Editing the daily run-count projection, reconciliation, retention, source, or migrated consumers → also run `POSTGRES_URL=... npm run test:conformance:daily-run-counts` from the repository root against an isolated PostgreSQL database whose test role can create schemas, with native Chromium installed. The gate requires passing evidence for every declared backend/test; skipped backends, browser emulation alone, and `npm run check` do not substitute for it.
 - Debugging operational data → use `gh cao dashboard` for an automatically managed Docker/Podman PostgreSQL container with an ignored `.github/cao/dashboard/<scope>/postgres/` bind-mounted cache. Explicit `--postgres-url` or `CAO_POSTGRES_URL` bypasses management and requires provisioned storage. Verified canonical JSONL from a trusted direct manifest can be ingested with `cao-dashboard ingest --source`; there is no database-file import or Pages source.
 - Editing shared snapshot normalization under `dashboard/report/` -> run the focused normalization tests and `npm run compile`.
+- Editing the Aspire Go AppHost under `server/aspire/` → `npm run dashboard:aspire:test` (requires the Aspire CLI: `curl -sSL https://aspire.dev/install.sh | bash -s -- --version 17.0.0`)
 - Editing workflow `.md` files → `npm run compile` (add `compile:locks` if lock files should update)
 - Editing Azure hosting/service boundaries → run focused topology/template and hosted Go tests; separately verify changed deployment assumptions in the target Azure environment
 - Editing SVGs → `npm run check:svg`

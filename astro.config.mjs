@@ -66,6 +66,7 @@ export default defineConfig({
             "agent-*",
             "agentic-*",
             "architecture",
+            "aspire",
             "authentication",
             "authority-envelopes",
             "author-*",
@@ -333,6 +334,7 @@ export default defineConfig({
           items: [
             { label: "Monitor and Recover", link: "/operations/" },
             { label: "Local Worker Debugging", link: "/local-debugging/" },
+            { label: "Local Dashboard with Aspire", link: "/aspire/" },
           ],
         },
         { label: "Emergency Stop", link: "/operations/#emergency-stop" },

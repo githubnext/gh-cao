@@ -72,6 +72,11 @@ From the repository root, `npm run dev` or `npm run dashboard:local` builds
 the dashboard and starts Go serve with PostgreSQL. The Node
 server and Copilot canvas integration are removed.
 
+`npm run dashboard:aspire` runs the same server through the Aspire Go AppHost
+in `aspire/`, which also starts and provisions PostgreSQL, builds the site,
+collects telemetry, and supports VS Code debugging. See the
+[Aspire guide](../docs/aspire.md).
+
 ### Self-contained executable and disk-backed iteration
 
 After installing npm dependencies in the root, `dashboard/site`, and `server/spec`,

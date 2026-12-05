@@ -64,7 +64,10 @@ var localAccessBootstrap = template.Must(template.New("local-access-bootstrap").
 ))
 
 type Config struct {
-	Listen                 string
+	Listen string
+	// HealthListen optionally serves redacted platform probes on a separate
+	// listener; see SetPlatformHealthListen.
+	HealthListen           string
 	SiteDirectory          string // Empty selects embedded dashboard resources.
 	CertFile               string
 	KeyFile                string
@@ -736,6 +739,12 @@ func (a *App) Serve(ctx context.Context) error {
 			return err
 		}
 	}
+	stopHealth, err := a.servePlatformHealth(ctx)
+	if err != nil {
+		_ = listener.Close()
+		return err
+	}
+	defer stopHealth()
 	servingListener := listener
 	if a.config.CertFile != "" {
 		certificate, certificateErr := tls.LoadX509KeyPair(a.config.CertFile, a.config.KeyFile)
@@ -1573,9 +1582,7 @@ func (a *App) query(response http.ResponseWriter, request *http.Request) {
 	defer span.End()
 	request = request.WithContext(ctx)
 	fail := func(status int, message string) {
-		if status >= http.StatusInternalServerError {
-			span.SetStatus(codes.Error, "query execution failed")
-		}
+		markQueryFailed(ctx, span, status)
 		writeError(ctx, response, status, message)
 	}
 	request.Body = http.MaxBytesReader(response, request.Body, 8<<20)
@@ -1600,6 +1607,7 @@ func (a *App) query(response http.ResponseWriter, request *http.Request) {
 	}
 	result, status, err := a.executeQuery(ctx, input, a.adminAuthorized(request))
 	if err != nil {
+		markQueryFailed(ctx, span, status)
 		writeQueryError(ctx, response, status, err)
 		return
 	}
@@ -1612,6 +1620,17 @@ func (a *App) query(response http.ResponseWriter, request *http.Request) {
 	span.SetAttributes(queryTelemetryAttributes(input, result)...)
 	span.SetStatus(codes.Ok, "")
 	writeJSON(response, http.StatusOK, result)
+}
+
+// markQueryFailed reports every failed query execution as an OpenTelemetry
+// error. Query engine failures surface as 4xx responses even when the fault is
+// server-side, so the internal span does not rely on the HTTP status class.
+// Error text can echo query content or row values, so only the fixed status
+// message and response status are exported.
+func markQueryFailed(ctx context.Context, span trace.Span, status int) {
+	span.SetAttributes(semconv.ErrorTypeKey.String(strconv.Itoa(status)))
+	span.SetStatus(codes.Error, "query execution failed")
+	serverLog.ErrorfContext(ctx, "query failed status=%d", status)
 }
 
 func writeQueryError(ctx context.Context, response http.ResponseWriter, status int, err error) {
@@ -2233,9 +2252,11 @@ func writeErrorPayload(ctx context.Context, response http.ResponseWriter, status
 	if spanID != "" {
 		payload["spanId"] = spanID
 	}
-	serverLog.PrintfContext(ctx, "http error status=%d trace_id=%s span_id=%s",
-		status, traceID, spanID,
-	)
+	if status >= http.StatusInternalServerError {
+		serverLog.ErrorfContext(ctx, "http error status=%d trace_id=%s span_id=%s", status, traceID, spanID)
+	} else {
+		serverLog.WarnfContext(ctx, "http error status=%d trace_id=%s span_id=%s", status, traceID, spanID)
+	}
 	writeJSON(response, status, payload)
 }
 

@@ -119,3 +119,13 @@ func TestRuntimeSourceClassificationUsesServerRegistry(t *testing.T) {
 		}
 	}
 }
+
+func TestCollectionHealthRuntimeSourceBindsFractionalLoad(t *testing.T) {
+	_, err := runtimeSQLSource("collection-health", model.Source{Rows: []model.Row{{
+		"configured": true, "health": "healthy",
+		"webhook-load": 0.25, "collection-load": 1.8827822899736861, "failure-load": 0.0,
+	}}})
+	if err != nil {
+		t.Fatalf("decayed load rates must bind as numeric runtime values: %v", err)
+	}
+}

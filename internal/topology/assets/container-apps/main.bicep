@@ -340,6 +340,8 @@ resource dashboard 'Microsoft.App/containerApps@2024-03-01' = if (runtimeEnabled
             '/app/site'
             '--database-queries'
             '/app/queries/database.json'
+            '--health-listen'
+            '0.0.0.0:8081'
           ]
           env: [
             { name: 'CAO_POLICY_PATH', value: policyPath }
@@ -373,9 +375,12 @@ resource dashboard 'Microsoft.App/containerApps@2024-03-01' = if (runtimeEnabled
           ]
           resources: { cpu: json('1.0'), memory: '2Gi' }
           probes: [
-            { type: 'Startup', tcpSocket: { port: 8080 }, periodSeconds: 5, failureThreshold: 60 }
-            { type: 'Liveness', tcpSocket: { port: 8080 }, periodSeconds: 30 }
-            { type: 'Readiness', tcpSocket: { port: 8080 }, periodSeconds: 10 }
+            // Probes use the internal health listener: the ingress port enforces
+            // the proxy host, peer and HTTPS policy that direct pod probes
+            // cannot satisfy. Port 8081 is never routed by ingress.
+            { type: 'Startup', httpGet: { path: '/startupz', port: 8081 }, periodSeconds: 5, failureThreshold: 60 }
+            { type: 'Liveness', httpGet: { path: '/livez', port: 8081 }, periodSeconds: 30 }
+            { type: 'Readiness', httpGet: { path: '/readyz', port: 8081 }, periodSeconds: 10, timeoutSeconds: 5 }
           ]
         }
       ]

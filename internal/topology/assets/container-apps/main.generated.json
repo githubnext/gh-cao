@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.49.2.45890",
-      "templateHash": "7382480554340066490"
+      "templateHash": "16217238659405767011"
     }
   },
   "parameters": {
@@ -417,7 +417,9 @@
                 "--site",
                 "/app/site",
                 "--database-queries",
-                "/app/queries/database.json"
+                "/app/queries/database.json",
+                "--health-listen",
+                "0.0.0.0:8081"
               ],
               "env": [
                 {
@@ -532,25 +534,29 @@
               "probes": [
                 {
                   "type": "Startup",
-                  "tcpSocket": {
-                    "port": 8080
+                  "httpGet": {
+                    "path": "/startupz",
+                    "port": 8081
                   },
                   "periodSeconds": 5,
                   "failureThreshold": 60
                 },
                 {
                   "type": "Liveness",
-                  "tcpSocket": {
-                    "port": 8080
+                  "httpGet": {
+                    "path": "/livez",
+                    "port": 8081
                   },
                   "periodSeconds": 30
                 },
                 {
                   "type": "Readiness",
-                  "tcpSocket": {
-                    "port": 8080
+                  "httpGet": {
+                    "path": "/readyz",
+                    "port": 8081
                   },
-                  "periodSeconds": 10
+                  "periodSeconds": 10,
+                  "timeoutSeconds": 5
                 }
               ]
             }
