@@ -36,6 +36,8 @@ tools:
   bash:
     - "*"
   edit:
+  playwright:
+    browsers: [chrome, chromium]
 network:
   allowed:
     - defaults
