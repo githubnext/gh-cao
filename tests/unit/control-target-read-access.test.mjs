@@ -115,11 +115,9 @@ test("every worker mints its read credential for the dispatched target with its 
     assert.equal(appToken.with.owner, "${{ steps.cao_target_read_scope.outputs.owner }}", name);
     assert.equal(appToken.with.repositories, "${{ steps.cao_target_read_scope.outputs.repository }}", name);
 
-    const slotKey = "steps.cao_target_read_scope.outputs.full_name";
-    const slots = [1, 2, 3, 4].map(n => `fromJSON(vars.GH_AW_GITHUB_READ_PAT_SLOTS || '{}')[${slotKey}] == '${n}' && secrets.CAO_READ_PAT_${n}`).join(" || ");
     assert.ok(
-      credential.env.CAO_TARGET_READ_TOKEN.startsWith(`\${{ steps.cao_target_read_app_token.outputs.token || vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && (${slots})`),
-      `${name} must prefer the target-scoped read App token, then only the target's exact read PAT slot`,
+      credential.env.CAO_TARGET_READ_TOKEN.startsWith("${{ steps.cao_target_read_app_token.outputs.token || vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_READ_PAT"),
+      `${name} must prefer the target-scoped read App token, then the current owner's read PAT`,
     );
     assert.doesNotMatch(credential.env.CAO_TARGET_READ_TOKEN, /secrets\[/, `${name} must not select a secret dynamically`);
     assert.doesNotMatch(credential.env.CAO_TARGET_READ_TOKEN, /WRITE/, `${name} must not read with a write credential`);

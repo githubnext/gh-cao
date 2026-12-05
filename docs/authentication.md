@@ -39,7 +39,7 @@ authentication, and CAO rollout policy remain separate boundaries.
 | Monitor the control repository or confirmed public remote targets | Built-in Actions `GITHUB_TOKEN`, with explicit public-only policy for remote targets |
 | Private targets in one organization | Organization-owned private GitHub Apps |
 | Targets across organizations in one enterprise | Enterprise-owned private GitHub Apps |
-| Apps are unavailable and the required APIs are PAT-compatible | One fine-grained PAT pair per resource owner |
+| Apps are unavailable and the required APIs are PAT-compatible | One fine-grained PAT pair for the control repository's owner |
 
 For monitoring the control repository and public remote targets, interactive
 setup automatically selects **Public-only monitoring (no App or PAT)** without
@@ -92,25 +92,30 @@ Actions execution wiring, never in `cao.json`, dispatch inputs or artifacts.
 The later worker/agent read tokens and target-bound safe outputs are unchanged.
 
 Owner-wide discovery is not supported by this pre-activation credential path.
-Provide an explicit in-scope `target_repo` or commit exact enrollment. The
-optional shared-control import `inventory_exclude_control: true` narrows fleet
-inventory before token creation and rejects an explicit control target. It does
-not replace a worker's own target restrictions or grant new policy authority.
-Existing campaign target-mode overrides still apply; a `targets` mode override
-map is not a repository allowlist.
+Provide an explicit in-scope `target_repo` or commit exact enrollment. A
+scheduled importer with no workflow-local `CAO_DEFAULT_TARGET_REPOSITORY` does
+not default to the control repository: it inventories the exact repositories
+admitted by policy. In PAT mode, that scheduled inventory is limited to
+repositories under the control repository's owner and covered by the read PAT;
+it is not unrestricted owner-wide discovery. To keep a scheduled importer
+repository-local, set its workflow-local default to `github.repository` or
+limit its exact policy enrollment to the control repository. Multi-org
+inventory requires approved GitHub Apps; PAT mode rejects cross-owner scope.
+The optional shared-control import `inventory_exclude_control: true` narrows
+fleet inventory before token creation and rejects an explicit control target.
+It does not replace a worker's own target restrictions or grant new policy
+authority. Existing campaign target-mode overrides still apply; a `targets`
+mode override map is not a repository allowlist.
 
 In explicit `app` mode, missing credentials or denied installation access never
-fall through to a PAT or workflow token. In `pat` mode, the control repository
-and each target need exact read-secret mappings. Shared control narrows scheduled
-orchestrators in explicit `pat` mode to the control repository, so every
-campaign can continue bounded local work without treating another repository's
-PAT as a fallback. Manual runs without a target, and any custom workflow that
-overrides this default to request fleet inventory, must map every enrolled
-repository to the selected read PAT secret; multi-secret fleets are explicitly
-unsupported in this path. Use explicit targets or the App profile for remote
-repositories. Unset mode retains legacy precedence, selecting one profile before
-making requests; a partially configured App fails closed. Public metadata reads
-with the workflow token do not establish private target reach.
+fall through to a PAT or workflow token. In `pat` mode, one read token covers
+the control repository and every selected target under the same owner.
+One independent write token covers approved same-owner safe-output destinations.
+Missing PAT secrets and cross-owner targets fail closed before activation.
+Multi-org access is supported only by GitHub Apps; explicit target dispatch
+does not bypass this restriction. Unset mode retains legacy precedence,
+selecting one profile before making requests; a partially configured App fails
+closed. Public metadata reads do not establish private target reach.
 
 Required inventory is **all-or-nothing**. An incomplete fleet retains the
 admission artifact and an `authorized: true` policy decision, but records
@@ -125,65 +130,26 @@ capacity and service failures where the API permits. A 404 can mean repository
 identity, token scope, installation access or organization restrictions; it
 does not alone prove absent installation membership.
 
-### Recover from `pat-fleet-unsupported`
+### Recover from `pat-owner-unsupported`
 
-This is a credential-configuration failure, not a policy denial. Shared-control
-scheduled orchestrators avoid it by defaulting to bounded local work, but
-retrying the same fleet run, reducing `max_repos`, or changing only
-`GH_AW_GITHUB_AUTH_MODE` will not restore remote inventory.
+The selected PAT scope crosses the control repository's owner. This is a
+credential-configuration failure, not a policy denial. Reducing `max_repos`,
+selecting one cross-owner target or retrying cannot repair it.
 
-**Unblock one run without changing authentication:** dispatch the failed
-orchestrator with one explicitly enrolled target. For the ESLint Factory failure
-in `githubnext/gh-cao`, run:
+Configure approved GitHub Apps with installation access to the whole enrolled
+scope, then opt in to runtime credential verification:
 
 ```bash
-gh workflow run eslint-rules.lock.yml --repo githubnext/gh-cao \
-  -f target_repo=github/gh-aw -f safe_output_mode=review -f max_repos=1
-gh run list --repo githubnext/gh-cao --workflow eslint-rules.lock.yml --limit 5
+gh cao setup auth enterprise-app --repo OWNER/CONTROL \
+  --read-client-id READ-CLIENT-ID --write-client-id WRITE-CLIENT-ID
+gh workflow run cao-validate.yml --repo OWNER/CONTROL -f verify-credentials=true
 ```
 
-Inspect the new run's precompute summary before relying on its results. This uses
-the target's existing PAT mapping and the separate control PAT; both secrets must
-still be valid and have the required read access. Repeat the dispatch with
-`target_repo=githubnext/gh-cao` to handle that repository separately. These
-commands do not repair subsequent scheduled fleet runs or widen policy.
-
-**Restore scheduled fleet inventory:** configure approved Apps covering the
-whole enrolled scope:
-
-```bash
-gh cao setup --repo githubnext/gh-cao
-```
-
-Choose the approved private GitHub App authentication path. Because this scope
-spans `github` and `githubnext`, a private organization-owned App for just one
-owner is insufficient. Use approved enterprise-owned Apps installed in both
-organizations, if available, following
-[enterprise-owned App setup](control-plane-authentication.md#enterprise-owned-apps).
-An authorized App administrator must supply the credentials and approve the
-installations; do not simply change the mode variable before provisioning them.
-If no approved cross-owner App is available, keep using explicit targeted runs;
-the current scheduled mixed-PAT fleet cannot run as configured.
-
-After setup, verify runtime access without starting campaign work:
-
-```bash
-gh workflow run cao-validate.yml --repo githubnext/gh-cao -f verify-credentials=true
-gh run list --repo githubnext/gh-cao --workflow cao-validate.yml --limit 5
-```
-
-Open the resulting validation run and inspect the credential-verification job,
-summary, and `cao-credential-verification` artifact; a successful dispatch of the
-validation workflow alone is not proof of credential access. Only after all
-required checks pass, start a fresh fleet run in review mode:
-
-```bash
-gh workflow run eslint-rules.lock.yml --repo githubnext/gh-cao -f safe_output_mode=review
-```
-
-For another control repository or campaign, replace the repository and workflow
-names above with its exact coordinates. Do not remap different owners to one
-fine-grained PAT secret or remove enrolled repositories just to bypass the gate.
+App administrators must approve installation access and supply credentials
+through the secure prompts. Inspect the verification artifact before a new
+bounded review run; changing only the mode variable does not provision access.
+If approved multi-org Apps are unavailable, keep PAT work within the current
+owner and leave cross-owner work incomplete.
 
 ### Explicit runtime credential verification
 
@@ -233,11 +199,11 @@ writes `app` as soon as the read App credentials and selected-repository
 installations are verified, so Activity can run while write-App setup is still
 in progress. PAT setup writes `pat` only after the complete selected profile is
 stored. In `pat` mode, read operations and
-cross-repository safe outputs select the owner-scoped secret mapped to their
-exact repository and do not fall through to App credentials or legacy PAT
+cross-repository safe outputs use the current owner's separate read/write
+pair and do not fall through to App credentials or legacy PAT
 secrets. Orchestrator safe outputs targeting the control repository use its
 permission-scoped `GITHUB_TOKEN` to avoid consuming a user's PAT rate limit.
-Missing cross-repository map entries and mapped secrets fail closed. In
+Missing PAT secrets and cross-owner targets fail closed. In
 `app` mode, missing App IDs, private keys, installations, or repository grants
 likewise fail closed instead of borrowing PAT credentials.
 
@@ -373,36 +339,19 @@ collection scope rather than inferring a control-repository-only subset.
 Installation IDs and tokens are never stored in policy or dispatch inputs.
 gh-aw selects the installation from the target owner and repository at runtime.
 
-When read-only workflow steps need `GH_TOKEN`, the selected authentication mode
-determines the profile. App mode uses the imported read App token. PAT mode maps
-the exact target repository to its owner-scoped read secret. Safe-output
-processing independently maps the exact destination repository to its
-owner-scoped write secret. The legacy split or combined PAT names are consulted
-only when no explicit authentication mode is configured. Missing, incomplete,
-or invalid credentials must not be copied into dispatch inputs or persisted in
-artifacts.
+When read-only workflow steps need `GH_TOKEN`, App mode uses the imported read
+App token. PAT mode uses `GH_AW_GITHUB_READ_PAT` for control and target reads.
+Safe-output processing independently uses `GH_AW_GITHUB_WRITE_PAT`. Both PATs
+are limited to the control repository's owner; multi-org paths require Apps.
+There is no PAT slot selection or repository-to-token routing. Legacy token
+names are consulted only when no explicit mode is configured.
 
-CAO Activity applies the same separation independently from agentic workflow
-authentication. It creates one collection job per resource owner. App mode
-mints a fresh installation token for that owner and its exact repository
-selection, which supports both organization-owned Apps and enterprise-owned
-Apps installed in each enrolled organization. PAT mode requires a non-empty
-exact `allowed-repositories` scope, validates every
-`GH_AW_GITHUB_READ_PAT_SLOTS` entry against the expected owner slot, and
-exposes only that slot's token to its
-collection job. Logs, inventory, issue status, and operational-value evidence
-are collected in owner-scoped fragments and merged before the unchanged
-snapshot and cache publication stages. Repository-local workflow-token mode
-uses `GITHUB_TOKEN` for collection as well as trusted control-repository
-checkout and notification operations. Explicit App/PAT modes never fall back
-to it when the selected collection credential is missing.
-
-Owner-scoped PATs isolate repository permissions, not rate-limit capacity:
-tokens created by the same user share the user's core API quota. Activity
-serializes PAT collection jobs and checks remaining core capacity before
-inventory discovery and each repository log invocation. It stops at the
-configured reserve without waiting for reset or switching credentials. App
-installation collection jobs retain independent, parallel execution.
+App inventory groups exact enrolled repositories by owner and mints scoped
+installation tokens, revoking them after use. PAT inventory uses the single
+read token and rejects cross-owner scope before sending credential-bound
+requests. Missing credentials and unavailable evidence fail closed, without
+partial fleet execution or fallback. Tokens created by the same user share
+that user's core API quota; separate read and write PATs do not add capacity.
 
 <span id="api-capacity"></span>
 
@@ -426,7 +375,7 @@ Follow this order:
 
 1. Do not rerun before the reported reset time. GitHub directs integrations with zero remaining capacity to wait until `x-ratelimit-reset`; repeated requests while limited can result in integration blocking. See [rate limits for the REST API](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api#exceeding-the-rate-limit) and [REST API best practices](https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api#handle-rate-limit-errors-appropriately).
 2. For long-lived cross-repository automation, configure the least-privilege GitHub App profile. Follow [GitHub's guide to authenticated App requests in Actions](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/making-authenticated-api-requests-with-a-github-app-in-a-github-actions-workflow). Shared control requests only `Actions: read` and `Contents: read` for pre-activation and still applies the checked-in CAO scope.
-3. If an App cannot be installed and the exact scope is PAT-compatible, use separate owner-scoped read-only and write-capable fine-grained PATs only after informed consent. Follow [GitHub's fine-grained PAT guidance](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#creating-a-fine-grained-personal-access-token), restrict each token to its required repositories and permissions, set expirations, and let `gh cao setup auth token` store the protected Actions secrets and non-secret repository maps.
+3. If an App cannot be installed and the exact scope is PAT-compatible, use separate owner-scoped read-only and write-capable fine-grained PATs only after informed consent. Follow [GitHub's fine-grained PAT guidance](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#creating-a-fine-grained-personal-access-token), restrict each token to its required repositories and permissions, set expirations, and let `gh cao setup auth token` store the protected Actions secrets.
 
 <span id="fine-grained-pat-fallback-1"></span>
 
@@ -550,10 +499,9 @@ The explicit [runtime mode](#runtime-credential-selection) selects the profile.
 | `GH_AW_GITHUB_AUTH_MODE` | Actions variable | `app`, `pat`, or `workflow-token` |
 | `GH_AW_GITHUB_READ_APP_ID`, `GH_AW_GITHUB_WRITE_APP_ID` | Actions variables | Separate App client IDs |
 | `GH_AW_GITHUB_READ_APP_PRIVATE_KEY`, `GH_AW_GITHUB_WRITE_APP_PRIVATE_KEY` | Actions secrets | Corresponding PEM private keys |
-| `CAO_READ_PAT_1`…`4`, `CAO_WRITE_PAT_1`…`4` | Repository Actions secrets | One owner's fine-grained tokens per slot; slot 1 is the control repository owner |
-| `GH_AW_GITHUB_READ_PAT_SLOTS`, `GH_AW_GITHUB_WRITE_PAT_SLOTS` | Actions variables | Exact repository-to-slot JSON maps |
+| `GH_AW_GITHUB_READ_PAT`, `GH_AW_GITHUB_WRITE_PAT` | Repository Actions secrets | One separate read/write fine-grained pair for the control repository's owner |
 | `GITHUB_TOKEN` | Provided by Actions | Bounded repository-local access and approved public-only monitoring |
-| `GH_AW_GITHUB_READ_PAT`, `GH_AW_GITHUB_WRITE_PAT`, `GH_AW_GITHUB_TOKEN` | Legacy Actions secrets | Compatibility only for shared-control workflows with no explicit mode; not used by Activity |
+| `GH_AW_GITHUB_TOKEN` | Legacy Actions secret | Compatibility only for shared-control workflows with no explicit mode |
 
 Tokens are resolved inside each run. They never belong in policy, dispatch inputs, prompts, logs, safe outputs, or review bundles.
 

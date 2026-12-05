@@ -1689,6 +1689,11 @@ before workflow enablement/disablement. The extension groups guided setup at
 `gh cao setup auth github-app|enterprise-app|hosted-cli|token`, with no root-level
 `setup-auth` command. Native authentication preserves the `setup-auth` result
 contract, options, credential prompts, consent, and read/write scope boundaries.
+PAT authentication uses one repository-secret pair, `GH_AW_GITHUB_READ_PAT`
+and `GH_AW_GITHUB_WRITE_PAT`, for the control repository's owner only.
+Setup and runtime inventory reject cross-owner PAT access; multi-org access
+requires GitHub Apps. Workflow generation references that pair directly, with
+no PAT slots, repository-to-token routing or separate dispatch PAT.
 Dedicated hosted-executor App setup also runs natively in Go, using the shared
 manifest callback and App-authenticated installation helpers. It requests exactly
 actions, contents, pull requests and workflows write plus metadata read, requires

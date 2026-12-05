@@ -85,34 +85,13 @@ export function readProfile(env) {
   return mode;
 }
 
-export const PAT_SLOT_COUNT = 4;
-const PAT_SETUP_HINT = "Run 'gh cao setup auth token' to write the GH_AW_GITHUB_{READ,WRITE}_PAT_SLOTS variables and CAO_{READ,WRITE}_PAT_<n> secrets.";
-
-function patMap(env, kind = "READ") {
-  try {
-    const mapping = JSON.parse(env[`CAO_${kind}_PAT_SLOTS`] || "{}");
-    if (!mapping || typeof mapping !== "object" || Array.isArray(mapping)) throw new Error();
-    return mapping;
-  } catch {
-    throw new InventoryError("pat-enrollment-invalid", `GH_AW_GITHUB_${kind}_PAT_SLOTS must be a repository-to-slot object.`);
+export function requirePatScope(repositories, controlRepository) {
+  const owner = String(controlRepository).split("/")[0].toLowerCase();
+  if (!REPOSITORY.test(controlRepository) || repositories.some(repository =>
+    !REPOSITORY.test(repository) || repository.split("/")[0].toLowerCase() !== owner)) {
+    throw new InventoryError("pat-owner-unsupported",
+      "PAT authentication supports only the control repository's owner. Use GitHub App authentication for multi-org access. No credential fallback or partial inventory is allowed.");
   }
-}
-
-function patSecret(mapping, repository, kind = "READ") {
-  const entries = Object.entries(mapping).filter(([name]) => name.toLowerCase() === String(repository).toLowerCase());
-  const slot = entries.length === 1 ? String(entries[0][1]) : "";
-  if (!/^[1-9][0-9]*$/.test(slot) || Number(slot) > PAT_SLOT_COUNT) {
-    throw new InventoryError("pat-mapping-missing",
-      `The selected PAT profile needs one exact GH_AW_GITHUB_${kind}_PAT_SLOTS entry (1-${PAT_SLOT_COUNT}) for ${repository}. ${PAT_SETUP_HINT} No other owner's or ambient credential is used.`);
-  }
-  return slot;
-}
-
-export function requirePatWriteSlot(env, controlRepository) {
-  const destination = env.CAO_WRITE_PAT_REPOSITORY || "";
-  if (!destination) return "";
-  if (env.CAO_ROLE === "orchestrator" && destination.toLowerCase() === String(controlRepository).toLowerCase()) return "";
-  return patSecret(patMap(env, "WRITE"), destination, "WRITE");
 }
 
 function appJwt(id, key) {
@@ -259,22 +238,12 @@ export async function withInventoryCredentials({
       }
 
     } else {
+      if (profile === "pat" || profile === "legacy-token") {
+        requirePatScope([...repositories, ...(env.CAO_WRITE_PAT_REPOSITORY ? [env.CAO_WRITE_PAT_REPOSITORY] : [])], controlRepository);
+      }
       let token;
       if (profile === "pat") {
-        const mapping = patMap(env);
-        const selectedRepository = env.CAO_INVENTORY_PAT_REPOSITORY || controlRepository;
-        const selected = patSecret(mapping, selectedRepository);
-        const conflictingRepository = repositories.find(repository => patSecret(mapping, repository) !== selected);
-        if (conflictingRepository) {
-          throw new InventoryError("pat-fleet-unsupported",
-            `PAT inventory spans multiple PAT secrets: the PAT slots for ${selectedRepository} (selected credential) and ${conflictingRepository} differ in GH_AW_GITHUB_READ_PAT_SLOTS. `
-            + "Precompute receives only the selected inventory PAT and cannot read the entire enrolled fleet with it. "
-            + "Configure the App profile (GH_AW_GITHUB_AUTH_MODE=app) with access to every enrolled repository, or dispatch with an explicit in-scope target_repo. "
-            + `Run 'gh cao setup --repo ${controlRepository}' to configure approved Apps, then 'gh workflow run cao-validate.yml --repo ${controlRepository} -f verify-credentials=true' and inspect the credential-verification job before retrying. `
-            + "For immediate targeted-run commands and cross-owner setup steps, see https://github.com/githubnext/gh-cao/blob/main/docs/authentication.md#recover-from-pat-fleet-unsupported. "
-            + "max_repos limits dispatch, not required inventory. No credential fallback or partial inventory is allowed.");
-        }
-        token = env.CAO_INVENTORY_READ_PAT;
+        token = env.CAO_READ_PAT;
       } else {
         token = profile === "legacy-token" ? env.CAO_LEGACY_READ_TOKEN : env.CAO_WORKFLOW_TOKEN;
       }
@@ -283,9 +252,7 @@ export async function withInventoryCredentials({
     }
     let controlToken = env.CAO_CONTROL_READ_TOKEN;
     if (profile === "pat") {
-      patSecret(patMap(env), controlRepository);
-      requirePatWriteSlot(env, controlRepository);
-      controlToken = env.CAO_CONTROL_READ_PAT;
+      controlToken = env.CAO_READ_PAT;
     } else if (profile !== "app") {
       controlToken = profile === "legacy-token" ? env.CAO_LEGACY_READ_TOKEN : env.CAO_WORKFLOW_TOKEN;
     }
