@@ -514,13 +514,20 @@ func (a Admitter) queueScope(ctx context.Context, intent Intent, delivery string
 		return Admission{}, errors.New("scope refresh requires an installation")
 	}
 	if intent.Kind != IntentEnroll {
-		for index, repository := range intent.Repositories {
+		normalized := make([]string, 0, len(intent.Repositories))
+		skipped := 0
+		for _, repository := range intent.Repositories {
 			name, err := NormalizeRepository(repository)
 			if err != nil {
-				return Admission{}, err
+				skipped++
+				continue
 			}
-			intent.Repositories[index] = name
+			normalized = append(normalized, name)
 		}
+		if skipped > 0 {
+			eventsLog.Printf("dropped invalid repository names installation=%d skipped=%d", intent.InstallationID, skipped)
+		}
+		intent.Repositories = normalized
 	}
 	task := Task{
 		Repository:     "installation/" + strconv.FormatInt(intent.InstallationID, 10),

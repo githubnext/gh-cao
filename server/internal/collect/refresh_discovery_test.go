@@ -42,7 +42,7 @@ func TestActiveRepositoriesSkipsInvalidNames(t *testing.T) {
 	if want := []string{"octo/.hidden", "octo/-dash", "not-a-repository", "octo/.archived"}; !reflect.DeepEqual(skipped, want) {
 		t.Fatalf("skipped = %v, want %v", skipped, want)
 	}
-	removed, _ := diffRepositories([]string{"octo/.hidden", "octo/-dash", "octo/gone"}, append(names, skipped...))
+	removed, _ := diffRepositories([]string{"octo/.hidden", "octo/-dash", "octo/.archived", "octo/gone"}, append(names, skipped...))
 	if !reflect.DeepEqual(removed, []string{"octo/gone"}) {
 		t.Fatalf("skipped names counted as removals: %v", removed)
 	}

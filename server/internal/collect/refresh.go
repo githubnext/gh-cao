@@ -123,6 +123,7 @@ func activeRepositories(items []githubapp.Repository) ([]string, []int64, []stri
 	for _, item := range items {
 		name, err := NormalizeRepository(item.FullName)
 		if err != nil {
+			// A validation skip is not withdrawal, even for archived input.
 			skipped = append(skipped, strings.ToLower(strings.TrimSpace(item.FullName)))
 			continue
 		}
