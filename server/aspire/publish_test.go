@@ -14,7 +14,7 @@ func TestPublishValuesMatchReviewedTopology(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	expected := make([]string, 0, 11+len(publishOperationalLimits))
+	expected := make([]string, 0, 14+len(publishOperationalLimits))
 	expected = append(expected,
 		"'"+publishDatabaseNamespace+"'",
 		"'"+publishOperationalNamespace+"'",
@@ -27,6 +27,9 @@ func TestPublishValuesMatchReviewedTopology(t *testing.T) {
 		"targetPort: "+strconv.Itoa(publishDashboardPort),
 		"collectionWindowDays: "+publishCollectWindowDays,
 		"= "+publishCollectQueueMaxLength,
+		"addressPrefixes: ['"+publishNetworkPrefix+"']",
+		"containerSubnet = '"+publishContainerSubnet+"'",
+		"addressPrefix: '"+publishPostgresSubnet+"'",
 	)
 	for _, limit := range publishOperationalLimits {
 		expected = append(expected, "= "+limit[1])

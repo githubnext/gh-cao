@@ -20,6 +20,9 @@ const (
 	publishRuntimeURLSecret      = "cao-postgres-runtime-url" //nolint:gosec // Key Vault secret name, not a credential.
 	publishCollectWindowDays     = "7"
 	publishCollectQueueMaxLength = "200000"
+	publishNetworkPrefix         = "10.45.0.0/16"
+	publishContainerSubnet       = "10.45.0.0/23"
+	publishPostgresSubnet        = "10.45.2.0/24"
 )
 
 // publishOperationalLimits mirrors the reviewed operational cache budgets.
@@ -64,10 +67,26 @@ func configurePublish(builder aspire.DistributedApplicationBuilder, layout repos
 	controlRepository := value("control-repository")
 	collectorPrivateKey := secret("collector-private-key")
 
-	// The public Aspire dashboard component is not part of the reviewed
-	// topology; telemetry stays with Log Analytics and the optional OTLP path.
-	builder.AddAzureContainerAppEnvironment("apps").
-		WithDashboard(&aspire.WithDashboardOptions{Enable: ptr(false)})
+	// Keep the Aspire dashboard component, matching the local AppHost
+	// experience. Container Apps restricts it to Contributor or Owner on the
+	// environment. The reviewed topology has no equivalent.
+	environment := builder.AddAzureContainerAppEnvironment("apps").
+		WithDashboard(&aspire.WithDashboardOptions{Enable: ptr(true)})
+
+	// Private networking mirrors the reviewed VNet: the environment runs in a
+	// delegated subnet whose egress leaves through a NAT gateway with a static
+	// IP, and Postgres is reachable only through a private endpoint, which
+	// disables its public network access and the AllowAllAzureIps rule.
+	network := builder.AddAzureVirtualNetwork("network",
+		&aspire.AddAzureVirtualNetworkOptions{AddressPrefix: publishNetworkPrefix})
+	nat := builder.AddNatGateway("nat").
+		WithPublicIPAddress(builder.AddPublicIPAddress("egress"))
+	containers := network.AddSubnet("containers-subnet", publishContainerSubnet,
+		&aspire.AddSubnetOptions{SubnetName: ptr("containers")}).
+		WithNatGateway(nat)
+	environment.WithDelegatedSubnet(containers)
+	databaseSubnet := network.AddSubnet("postgres-subnet", publishPostgresSubnet,
+		&aspire.AddSubnetOptions{SubnetName: ptr("postgres")})
 
 	// Aspire grants each referencing identity Key Vault Secrets User on the
 	// whole vault, whereas the reviewed bundle scopes that role per secret.
@@ -83,6 +102,7 @@ func configurePublish(builder aspire.DistributedApplicationBuilder, layout repos
 			aspire.PasswordAuthenticationUserName(adminUser),
 			aspire.PasswordAuthenticationPassword(adminPassword))
 	postgres.AddDatabase(publishDatabase)
+	databaseSubnet.AddPrivateEndpoint(postgres)
 	host := postgres.GetConnectionProperty("Host")
 
 	// The reviewed bundle applies uriComponent() to each password. The Go

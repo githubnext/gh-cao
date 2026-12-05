@@ -230,14 +230,24 @@ The model matches the reviewed topology in these ways:
 Aspire grants Key Vault Secrets User on a whole vault, while the reviewed bundle
 grants it per secret. The model therefore uses one vault per role:
 `provision-vault`, `web-vault`, and `collector-vault`. The public web identity
-can never read the App key or the administrator URL. The Azure Container Apps
-Aspire dashboard component is disabled.
+can never read the App key or the administrator URL.
+
+The model uses the Azure networking integration for the reviewed private
+topology. The `10.45.0.0/16` VNet has a `containers` subnet delegated to the
+environment, with egress through a NAT gateway and a static IP. Postgres is
+reachable only through a private endpoint in the `postgres` subnet, with a
+linked `privatelink.postgres.database.azure.com` zone, and public network access
+is disabled.
+
+The environment keeps the Aspire dashboard component. Container Apps allows
+only Contributor or Owner on the environment to open it.
 
 Aspire 17.0.0 can't express these reviewed settings through the Go SDK:
 
 | Reviewed setting | Aspire output |
 |------------------|---------------|
-| Private VNet, delegated subnets, NAT egress, private DNS, Postgres public access disabled | Public Postgres with an `AllowAllAzureIps` firewall rule |
+| Postgres VNet integration in a delegated subnet | Private endpoint and private DNS zone; public access disabled in both |
+| `defaultOutboundAccess: false` on both subnets | Not set; container egress still uses the NAT gateway |
 | Postgres `Standard_B2s` | `Standard_B1ms` |
 | `uriComponent()` on database URL passwords | Raw passwords, so they must be URL-unreserved, for example hex |
 | Key Vault purge protection and 90-day soft delete; one vault with per-secret roles | Defaults; one vault per role |
@@ -245,6 +255,7 @@ Aspire 17.0.0 can't express these reviewed settings through the Go SDK:
 | Dashboard TCP probes, 1 CPU and 2 GiB, `maxReplicas` 1 | `minReplicas` 1 only |
 | Job `replicaTimeout` 7200 and retry limit 0 | `replicaTimeout` 1800 |
 | `runtimeEnabled` gating, optional OTLP and Application Insights | Not modeled |
+| No Aspire dashboard; telemetry in Log Analytics | Aspire dashboard component (`dotNetComponents`) |
 | `${namePrefix}` naming and tags | Aspire names such as `dashboard` and `vault-<hash>` |
 | Postgres admin connection string not stored | `connectionstrings--*` secrets in `provision-vault` |
 
