@@ -1659,7 +1659,7 @@ and removal remain authenticated and never hydrate notification payloads.
 | `.github/aw/` | gh-aw instruction, package, and generated campaign-ownership metadata only; CAO executable resources stay at their canonical catalog source paths. |
 | `.github/cao/instructions.md` | CAO-specific operator and authoring guidance; it does not grant rollout authority or execution capabilities. |
 | `.github/cao/instructions/` | Task guides (setup, operations, gh cao, gh aw, gh, dashboard analysis, diagnostics) loaded on demand by the `central-agentic-ops` skill; guidance only, never authority. |
-| `skills/` | Portable Agent Plugin skills exposed by this repository: `agentic-workflows` and the `central-agentic-ops` router. `skills/central-agentic-ops/` is its only copy in the catalog (no symlinks or repository-local routers); gh-aw installs it into control repositories at `.github/skills/central-agentic-ops/`. |
+| `skills/` | The portable `central-agentic-ops` Agent Plugin router. gh-aw installs it into control repositories at `.github/skills/central-agentic-ops/`. The gh-aw-provided `agentic-workflows` skill lives at `.github/skills/agentic-workflows/`. |
 | `specs/` | Normative control, Activity, dashboard, and data contracts. |
 | `docs/` | Explanatory and operator-facing documentation site. |
 | `adr/` | Durable architectural decision history; normative contracts remain in `specs/` and specification-style documentation. |
@@ -1868,20 +1868,19 @@ repository-only dashboard authoring skills. Materialization preserves
 pre-existing plugin resources outside its owned runtime destinations. The
 installer adds the repository-root `aw.yml` package. That manifest explicitly
 composes only the Activity, dashboard, and validation workflows, seven shared
-control-plane resources, two portable control-repository skills (the Agentic
-Workflows router and the `central-agentic-ops` task router), one Agentic Workflows agent, and the gh-aw
-project settings. The portable router is a thin adapter to the current
-canonical upstream Agentic Workflows skill on `main`, rather than a copied
-routing table, and delegates deterministic operations to `gh aw`, `cao`, and
-repository validation commands. Version-sensitive behavior remains constrained
-by the control repository's policy-pinned `gh aw` CLI. The custom agent
-delegates to that installed skill instead of maintaining a second router. The
+control-plane resources, two control-repository skills (the gh-aw-provided
+Agentic Workflows skill and the `central-agentic-ops` task router), one Agentic
+Workflows agent, and the gh-aw project settings. The Agentic Workflows skill
+is installed by `gh aw init` at its default location and routes to upstream
+guidance. Version-sensitive behavior remains constrained by the control
+repository's policy-pinned `gh aw` CLI. The custom agent delegates to that
+installed skill instead of maintaining a second router. The
 nonempty `agents`
 declaration prevents agent auto-discovery from installing repository-only
 agents. gh-aw v0.91.5 still auto-scans the root `skills/` directory after
 resolving explicit skill declarations, so that directory contains only the
-seven skills intended for control repositories and a contract test locks its
-exact inventory.
+portable CAO skill intended for control repositories and a contract test locks
+its exact inventory.
 Operational campaign manifests contain only their owned workflows and catalog
 resources; they do not import the root catalog package. `gh cao add` is the
 supported lifecycle boundary after control-plane installation and materializes

@@ -20,21 +20,6 @@ export function script(name, directory) {
   return readFileSync(join(directory, name), "utf8").replaceAll("\r\n", "\n").replace(/\n$/, "");
 }
 
-export function portableSkill(name) {
-  const directory = join(root, "skills", name);
-  const references = join(directory, "references");
-  const guidance = [
-    readFileSync(join(directory, "SKILL.md"), "utf8"),
-    ...(existsSync(references)
-      ? readdirSync(references, { withFileTypes: true })
-          .filter((entry) => entry.isFile() && entry.name.endsWith(".md"))
-          .sort((left, right) => left.name.localeCompare(right.name))
-          .map((entry) => readFileSync(join(references, entry.name), "utf8"))
-      : []),
-  ].join("\n").replaceAll("\r\n", "\n");
-  return `${guidance}\n${guidance.replace(/\s+/g, " ")}`;
-}
-
 // Central Agentic Ops task guide: .github/cao/instructions/<name>.md plus the Markdown
 // references in its .github/cao/instructions/<name>/ directory.
 export const caoInstructionsDirectory = join(root, ".github", "cao", "instructions");

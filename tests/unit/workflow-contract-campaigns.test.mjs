@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import { parse } from "yaml";
-import { escapedGhAwVersion, ghAwVersion, caoTaskGuide, portableSkill, root, script, workflow, workflowsDirectory } from "./workflow-contract.helpers.mjs";
+import { escapedGhAwVersion, ghAwVersion, caoTaskGuide, root, script, workflow, workflowsDirectory } from "./workflow-contract.helpers.mjs";
 
 // Campaign manifest, bundle, and catalog ownership contracts.
 
@@ -307,7 +307,7 @@ test("root campaign provides default control-repository agent context", () => {
   assert.equal(rootManifest.resources.length, 8);
   assert.equal(rootManifest.resources.some(({ destination }) => destination.startsWith(".github/skills/")), false);
   assert.deepEqual(rootManifest.skills, [
-    "skills/agentic-workflows",
+    ".github/skills/agentic-workflows",
     "skills/central-agentic-ops",
   ]);
   assert.deepEqual(rootManifest.agents, [".github/agents/agentic-workflows.md"]);
@@ -328,12 +328,12 @@ test("root campaign provides default control-repository agent context", () => {
       assert.equal(existsSync(join(dirname(file), match[1])), true, `${file} links to missing ${match[1]}`);
     }
   }
-  for (const skill of ["agentic-workflows", "central-agentic-ops"]) {
-    const portableSkill = join(root, "skills", skill);
-    assert.equal(lstatSync(portableSkill).isDirectory(), true);
+  for (const skillPath of rootManifest.skills) {
+    const skill = join(root, skillPath);
+    assert.equal(lstatSync(skill).isDirectory(), true);
     assert.match(
-      readFileSync(join(portableSkill, "SKILL.md"), "utf8"),
-      new RegExp(`^---\\r?\\nname: ${skill}\\r?\\n`),
+      readFileSync(join(skill, "SKILL.md"), "utf8"),
+      new RegExp(`^---\\r?\\nname: ${skillPath.split("/").at(-1)}\\r?\\n`),
     );
   }
   assert.match(agents, /Source-managed control repository:[\s\S]*Any repository may run workflows it maintains directly in-tree as a control plane/);
@@ -514,7 +514,7 @@ test("compiled workflow locks are not ignored", () => {
 
 test("Agent customizations preserve deterministic core campaign boundaries", () => {
   const agent = readFileSync(join(root, ".github", "agents", "agentic-workflows.md"), "utf8");
-  const agenticWorkflowsSkill = portableSkill("agentic-workflows");
+  const agenticWorkflowsSkill = readFileSync(join(root, ".github", "skills", "agentic-workflows", "SKILL.md"), "utf8");
   const campaignSkill = caoTaskGuide("operations");
   const workflowContract = readFileSync(join(root, ".github", "cao", "instructions", "operations", "workflow-contract.md"), "utf8");
   const packageExtensions = readFileSync(join(root, ".github", "cao", "instructions", "operations", "package-extensions.md"), "utf8");
@@ -523,14 +523,8 @@ test("Agent customizations preserve deterministic core campaign boundaries", () 
   assert.match(agent, /installed `agentic-workflows` skill/);
   assert.doesNotMatch(agent, /github\/gh-aw\/(?:blob|raw|tree)\/|raw\.githubusercontent\.com\/github\/gh-aw/);
   assert.match(agenticWorkflowsSkill, /\.github\/aw\/instructions\.md/);
-  assert.match(
-    agenticWorkflowsSkill,
-    /https:\/\/github\.com\/github\/gh-aw\/blob\/main\/\.github\/skills\/agentic-workflows\/SKILL\.md/,
-  );
-  assert.match(agenticWorkflowsSkill, /Do not copy or reconstruct its\s+routing table locally/);
-  assert.match(agenticWorkflowsSkill, /policy-pinned `gh aw` version/);
-  assert.doesNotMatch(agenticWorkflowsSkill, /github\/gh-aw@v\d|github\/gh-aw\/blob\/v\d/);
-  assert.match(agenticWorkflowsSkill, /## Deterministic boundary/);
+  assert.match(agenticWorkflowsSkill, /Create new workflows: `\.github\/aw\/create-agentic-workflow\.md`/);
+  assert.match(agenticWorkflowsSkill, /Upgrade workflows and fix deprecations: `\.github\/aw\/upgrade-agentic-workflows\.md`/);
   assert.match(campaignSkill, /installed `agentic-workflows` skill/);
   assert.match(campaignSkill, /## Deterministic Add-on Exception/);
   assert.match(campaignSkill, /github\/gh-aw\/blob\/v0\.91\.5\/\.github\/aw\/create-agentic-workflow\.md/);

@@ -8,6 +8,13 @@ import (
 	"testing"
 )
 
+func TestNativeAnalysisContextUsesInstalledWorkflowSkill(t *testing.T) {
+	const skillURL = "https://github.com/githubnext/gh-cao/blob/main/.github/skills/agentic-workflows/SKILL.md"
+	if !strings.Contains(nativeAnalysisContext(), skillURL) {
+		t.Fatalf("analysis context does not reference the installed workflow skill %s", skillURL)
+	}
+}
+
 func TestNativeNamedQueriesFailClosed(t *testing.T) {
 	catalog, err := loadNativeCatalog("")
 	if err != nil {

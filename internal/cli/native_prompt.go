@@ -145,7 +145,7 @@ func nativeAnalysisContext() string {
 		{"Dashboard definition and fragment manifest", "/blob/main/dashboard/site/dashboard.json"},
 		{"Page, view and named-query source definitions", "/tree/main/dashboard/site/dashboard-fragments"},
 		{"Architecture and authority boundaries", "/blob/main/ARCHITECTURE.md"},
-		{"Workflow authoring guidance if a source change is justified", "/blob/main/skills/agentic-workflows/SKILL.md"},
+		{"Workflow authoring guidance if a source change is justified", "/blob/main/.github/skills/agentic-workflows/SKILL.md"},
 	}
 	result := []string{}
 	for _, line := range lines {

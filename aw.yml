@@ -6,7 +6,7 @@ experimental: true
 includes:
   - .github/workflows/cao-validate.yml
 skills:
-  - skills/agentic-workflows
+  - .github/skills/agentic-workflows
   - skills/central-agentic-ops
 agents:
   - .github/agents/agentic-workflows.md
