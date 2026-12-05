@@ -1,6 +1,37 @@
 package collect
 
-import "testing"
+import (
+	"reflect"
+	"testing"
+)
+
+func TestAddRepositoriesSkipsInvalidNames(t *testing.T) {
+	for _, tc := range []struct {
+		name         string
+		repositories []string
+		want         []string
+	}{
+		{"valid", []string{"Octo/API", " octo/web "}, []string{"octo/api", "octo/web"}},
+		{"mixed", []string{"octo/.hidden", "Octo/API", "octo/-dash", " octo/web ", "not-a-repository"}, []string{"octo/api", "octo/web"}},
+		{"all invalid", []string{"octo/.hidden", "octo/-dash"}, nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			b := volatileBackfill(t)
+			if err := b.Enrollment.AddRepositories(t.Context(), 7, tc.repositories); err != nil {
+				t.Fatal(err)
+			}
+			got, err := b.Enrollment.RepositoriesForInstallation(t.Context(), 7)
+			if err != nil || !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("repositories = %v, %v, want %v", got, err, tc.want)
+			}
+			for _, name := range tc.want {
+				if owner, err := b.Enrollment.InstallationFor(t.Context(), name); err != nil || owner != 7 {
+					t.Fatalf("installation for %s = %d, %v", name, owner, err)
+				}
+			}
+		})
+	}
+}
 
 func TestNormalizeRepositoryCanonicalizesValidReference(t *testing.T) {
 	cases := []struct {

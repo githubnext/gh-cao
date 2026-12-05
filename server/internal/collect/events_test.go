@@ -2,10 +2,109 @@ package collect
 
 import (
 	"fmt"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
 )
+
+func TestInstallationEnrollmentSkipsInvalidNames(t *testing.T) {
+	for _, event := range []string{"installation", "installation_repositories"} {
+		t.Run(event, func(t *testing.T) {
+			b := volatileBackfill(t)
+			ctx := t.Context()
+			if err := b.Queue.Ensure(ctx); err != nil {
+				t.Fatal(err)
+			}
+			action, field := "created", "repositories"
+			if event == "installation_repositories" {
+				action, field = "added", "repositories_added"
+			}
+			payload := []byte(fmt.Sprintf(`{"action":%q,"installation":{"id":7},%q:[
+				{"full_name":"octo/.hidden"},{"full_name":"octo/-dash"},
+				{"full_name":"Octo/API"},{"full_name":"octo/web"}]}`, action, field))
+			intent, err := ParseEvent(event, payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			admitter := Admitter{Enrollment: b.Enrollment, Queue: b.Queue}
+			if admission, err := admitter.admitIntent(ctx, intent); err != nil || admission.Kind != IntentEnroll {
+				t.Fatalf("installation enrollment: %+v, %v", admission, err)
+			}
+			got, err := b.Enrollment.RepositoriesForInstallation(ctx, 7)
+			if err != nil || !reflect.DeepEqual(got, []string{"octo/api", "octo/web"}) {
+				t.Fatalf("repositories = %v, %v", got, err)
+			}
+			admission, err := admitter.AdmitDelivery(ctx, event, payload, "installation-mixed", time.Hour)
+			if err != nil || admission.Kind != IntentEnroll || !admission.Enqueued {
+				t.Fatalf("queued installation enrollment: %+v, %v", admission, err)
+			}
+		})
+	}
+}
+
+func TestInstallationWithdrawalSkipsInvalidNames(t *testing.T) {
+	for _, tc := range []struct {
+		name, repositories string
+		want               []string
+	}{
+		{"valid", `[{"full_name":"Octo/API"},{"full_name":"octo/web"}]`, []string{"octo/api", "octo/web"}},
+		{"mixed", `[{"full_name":"octo/.hidden"},{"full_name":"Octo/API"},{"full_name":"octo/-dash"},{"full_name":"octo/web"}]`, []string{"octo/api", "octo/web"}},
+		{"all invalid", `[{"full_name":"octo/.hidden"},{"full_name":"octo/-dash"}]`, nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			b := volatileBackfill(t)
+			ctx := t.Context()
+			if err := b.Queue.Ensure(ctx); err != nil {
+				t.Fatal(err)
+			}
+			if err := b.Enrollment.AddRepositories(ctx, 7, []string{"octo/api", "octo/web", "octo/kept"}); err != nil {
+				t.Fatal(err)
+			}
+			payload := []byte(fmt.Sprintf(`{"action":"removed","installation":{"id":7},"repositories_removed":%s}`, tc.repositories))
+			admitter := Admitter{Enrollment: b.Enrollment, Queue: b.Queue}
+			admission, err := admitter.AdmitDelivery(ctx, "installation_repositories", payload, "withdrawal", time.Hour)
+			if err != nil || admission.Kind != IntentUnenroll || !admission.Enqueued {
+				t.Fatalf("withdrawal admission = %+v, %v", admission, err)
+			}
+			duplicate, err := admitter.AdmitDelivery(ctx, "installation_repositories", payload, "withdrawal", time.Hour)
+			if err != nil || !duplicate.Duplicate || duplicate.Enqueued {
+				t.Fatalf("duplicate withdrawal = %+v, %v", duplicate, err)
+			}
+			leases, err := b.Queue.Lease(ctx, "withdrawal-test", 1, 0)
+			if err != nil || len(leases) != 1 {
+				t.Fatalf("withdrawal lease = %+v, %v", leases, err)
+			}
+			scope := leases[0].Task.Scope
+			if scope == nil || scope.Kind != IntentUnenroll || !reflect.DeepEqual(scope.Repositories, tc.want) {
+				t.Fatalf("queued withdrawal scope = %+v, want %v", scope, tc.want)
+			}
+			result, err := admitter.admitIntent(ctx, Intent{
+				Kind: scope.Kind, InstallationID: 7, Repositories: scope.Repositories,
+			})
+			if err != nil || result.ErasureQueued != len(tc.want) {
+				t.Fatalf("withdrawal processing = %+v, %v", result, err)
+			}
+			want := []string{"octo/kept"}
+			if len(tc.want) == 0 {
+				want = []string{"octo/api", "octo/kept", "octo/web"}
+			}
+			got, err := b.Enrollment.RepositoriesForInstallation(ctx, 7)
+			if err != nil || !reflect.DeepEqual(got, want) {
+				t.Fatalf("remaining enrollment = %v, %v, want %v", got, err, want)
+			}
+			erasures, err := b.Queue.Lease(ctx, "erasure-test", 10, 0)
+			if err != nil || len(erasures) != len(tc.want) {
+				t.Fatalf("erasure leases = %+v, %v", erasures, err)
+			}
+			for index, lease := range erasures {
+				if !lease.Task.Erase || lease.Task.Repository != tc.want[index] {
+					t.Fatalf("unexpected erasure task = %+v", lease.Task)
+				}
+			}
+		})
+	}
+}
 
 func TestIssueDeliveryQueuesRepositoryRefresh(t *testing.T) {
 	store, ctx := integrationStore(t)
