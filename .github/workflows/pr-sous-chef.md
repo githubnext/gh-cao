@@ -36,9 +36,6 @@ tools:
   bash:
     - "*"
   edit:
-  playwright:
-    version: "0.1.18"
-    browsers: [chrome, chromium]
 network:
   allowed:
     - defaults

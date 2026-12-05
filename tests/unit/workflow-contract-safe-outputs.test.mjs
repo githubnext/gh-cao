@@ -562,7 +562,7 @@ test("repository PR automation remains bounded and adapted to CAO", () => {
   assert.match(sousChef, /required-labels: \[sous-chef\]/);
   assert.match(sousChef, /is:pr is:open -is:draft label:sous-chef/);
   assert.match(sousChef, /bash:\n\s+- "\*"/);
-  assert.match(sousChef, /browsers: \[chrome, chromium\]/);
+  assert.doesNotMatch(sousChef, /browsers: \[chrome, chromium\]/);
   assert.match(sousChef, /Chrome for Testing/);
   assert.match(sousChef, /if and only if the pushed commit modifies one or more `\.lock\.yml` files/);
   assert.doesNotMatch(sousChef, /mention `@copilot`/);
