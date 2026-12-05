@@ -1,0 +1,55 @@
+service authority on javascript
+service cao-dashboard on go {
+  call collectnative
+  call githubwebhook
+  call ingest
+  call postgresx
+  call telemetry
+}
+service collectnative on go {
+  call api.github.com
+  call telemetry
+  call traces
+  write cao_dashboard
+}
+service dashboard on typescript {
+  call cao-dashboard
+  call data-worker
+}
+service data-worker on typescript {
+  write indexeddb
+}
+service gh-cao on go {
+  call gh-aw
+}
+service githubwebhook on go
+service ingest on go {
+  call postgresx
+  call telemetry
+}
+service operational-postgres on go {
+  write cao_dashboard
+}
+service postgresx on go {
+  call query
+  write cao_dashboard
+}
+service query on go
+service sessionarchive on go
+service telemetry on go {
+  call otel-exporter-otlp-endpoint
+}
+service traces on go {
+  call api.github.com
+}
+service webhookgateway on go {
+  call api.github.com
+  call telemetry
+}
+store cao_dashboard on postgres
+store indexeddb on indexeddb
+external api.github.com outside {
+  call githubwebhook
+}
+external gh-aw outside
+external otel-exporter-otlp-endpoint outside
