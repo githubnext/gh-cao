@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { parse } from "yaml";
+import { evaluate } from "../helpers/actions-runtime/expressions.mjs";
 import { caoTaskGuide, root, stepBlock, workflow, workflowsDirectory } from "./workflow-contract.helpers.mjs";
 
 // Safe-output reporting, issue, and pull request contracts.
@@ -560,13 +561,13 @@ test("repository PR automation remains bounded and adapted to CAO", () => {
 
   assert.match(sousChef, /push-to-pull-request-branch:/);
   assert.match(sousChef, /required-labels: \[sous-chef\]/);
-  assert.match(sousChef, /is:pr is:open -is:draft label:sous-chef/);
+  assert.match(sousChef, /skip-if-no-match: "is:pr is:open -is:draft"/);
   assert.match(sousChef, /bash:\n\s+- "\*"/);
   assert.doesNotMatch(sousChef, /browsers: \[chrome, chromium\]/);
   assert.match(sousChef, /Chrome for Testing/);
   assert.match(sousChef, /if and only if the pushed commit modifies one or more `\.lock\.yml` files/);
   assert.doesNotMatch(sousChef, /mention `@copilot`/);
-  assert.match(sousChef, /\/souschef` invocation, inspect only the pull request that received the command/);
+  assert.match(sousChef, /\/souschef` or `sous-chef` label-command invocation, inspect only the triggering pull request/);
 
   assert.equal([...mattReviewer.matchAll(/mattpocock\/skills\/[\w-]+@[0-9a-f]{40}/g)].length, 5);
   assert.match(reviewContext, /emitted < 3000/);
@@ -644,4 +645,129 @@ test("PR Sous Chef fails closed on incomplete queue, idle, validation, and publi
   assert.match(source, /without credentials accessible to PR code/);
   assert.match(source, /atomic conditional update against the pinned head SHA/);
   assert.match(source, /If that evidence cannot be read or recorded, call `report_incomplete` and do not repair/);
+});
+
+test("PR Sous Chef discovers idle PRs and routes label commands to their PR", (t) => {
+  const source = workflow("pr-sous-chef.md");
+  const config = parse(/^---\n([\s\S]*?)\n---/.exec(source)[1]);
+  assert.deepEqual(config.on.label_command, {
+    name: "sous-chef",
+    events: ["pull_request"],
+    remove_label: false,
+  });
+  assert.equal(config.on["skip-if-no-match"], "is:pr is:open -is:draft");
+  assert.equal(config.checkout.ref, "${{ github.event.repository.default_branch }}");
+  assert.equal(config.checkout["pull-request"], false);
+  assert.match(source, /exclude only the triggering label event or command comment and this run's status comment/);
+  assert.match(source, /\$\{\{ github\.event\.comment\.id \}\}/);
+  assert.match(source, /\$\{\{ needs\.activation\.outputs\.comment_id \}\}/);
+  const compiled = parse(workflow("pr-sous-chef.lock.yml"));
+  const router = parse(workflow("agentic_commands.yml"));
+  const prompt = compiled.jobs.activation.steps.find((step) => step.name === "Interpolate variables and render templates");
+  assert.match(prompt.env.GH_AW_NEEDS_ACTIVATION_OUTPUTS_COMMENT_ID, /steps\.add-comment\.outputs\.comment-id/);
+  assert.deepEqual(compiled.on.pull_request.types, ["labeled"]);
+  assert.deepEqual(compiled.on.issue_comment.types, ["created", "edited"]);
+  assert.ok(compiled.on.schedule);
+  assert.ok(compiled.on.workflow_dispatch);
+  const routeStep = router.jobs.route.steps.find((step) => step.env?.GH_AW_LABEL_ROUTING);
+  const labelRoutes = JSON.parse(routeStep.env.GH_AW_LABEL_ROUTING);
+  const slashRoutes = JSON.parse(routeStep.env.GH_AW_SLASH_ROUTING);
+  assert.equal(labelRoutes["sous-chef"], undefined);
+  assert.equal(slashRoutes.souschef, undefined);
+  const commandPosition = compiled.jobs.pre_activation.steps.find((step) => step.id === "check_command_position");
+  assert.deepEqual(JSON.parse(commandPosition.env.GH_AW_COMMANDS), ["souschef"]);
+  assert.match(compiled.jobs.pre_activation.outputs.activated, /check_command_position\.outputs\.command_position_ok/);
+  assert.match(compiled.jobs.pre_activation.outputs.activated, /check_membership\.outputs\.is_team_member/);
+
+  const queueStep = config.steps.find((step) => step.name === "Build bounded pull request queue");
+  function eventContext(eventName, event, activated = "true") {
+    return {
+      github: { event_name: eventName, event },
+      needs: { pre_activation: { outputs: { activated } } },
+    };
+  }
+  const labelContext = eventContext("pull_request", {
+    action: "labeled", label: { name: "sous-chef" }, pull_request: { number: 42 },
+  });
+  const slashContext = eventContext("issue_comment", {
+    comment: { body: "/souschef", author_association: "MEMBER" },
+    issue: { number: 42, pull_request: {} },
+  });
+  for (const context of [labelContext, slashContext, eventContext("schedule", {}), eventContext("workflow_dispatch", {})]) {
+    assert.equal(evaluate(compiled.jobs.pre_activation.if, context), true);
+    assert.equal(evaluate(compiled.jobs.activation.if, context), true);
+  }
+  for (const context of [
+    eventContext("pull_request", { label: { name: "other" }, pull_request: { number: 42 } }),
+    eventContext("issue_comment", { ...slashContext.github.event, comment: { body: "/other", author_association: "MEMBER" } }),
+    eventContext("issue_comment", { ...slashContext.github.event, comment: { body: "/souschef", author_association: "NONE" } }),
+    eventContext("issue_comment", { ...slashContext.github.event, issue: { number: 42, pull_request: null } }),
+  ]) {
+    assert.equal(evaluate(compiled.jobs.pre_activation.if, context), false, JSON.stringify(context.github));
+  }
+  assert.equal(evaluate(compiled.jobs.activation.if, eventContext("pull_request", labelContext.github.event, "false")), false);
+  assert.equal(evaluate(queueStep.env.PR_NUMBER, labelContext), 42);
+  assert.equal(evaluate(queueStep.env.PR_NUMBER, slashContext), 42);
+  assert.equal(evaluate(queueStep.env.PR_NUMBER, eventContext("schedule", {})), "");
+
+  function runQueue(response, prNumber = "", fail = false) {
+    const directory = mkdtempSync(join(tmpdir(), "sous-chef-queue-"));
+    t.after(() => rmSync(directory, { recursive: true, force: true }));
+    const bin = join(directory, "bin");
+    const responseFile = join(directory, "response.json");
+    const callLog = join(directory, "gh-call.txt");
+    mkdirSync(bin);
+    writeFileSync(responseFile, JSON.stringify(response));
+    writeFileSync(join(bin, "gh"), `#!/bin/sh
+printf '%s\\n' "$*" > "$GH_CALL_LOG"
+if [ "$GH_FAIL" = "1" ]; then exit 17; fi
+cat "$GH_RESPONSE"
+`, { mode: 0o755 });
+    const result = spawnSync("bash", ["-c", queueStep.run.replaceAll("/tmp/gh-aw/agent", join(directory, "agent"))], {
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        PATH: `${bin}:${process.env.PATH}`,
+        REPOSITORY: "example/repo",
+        PR_NUMBER: prNumber,
+        GH_CALL_LOG: callLog,
+        GH_RESPONSE: responseFile,
+        GH_FAIL: fail ? "1" : "0",
+      },
+    });
+    const queuePath = join(directory, "agent", "pr-sous-chef-queue.json");
+    return {
+      result,
+      queue: result.status === 0 ? JSON.parse(readFileSync(queuePath, "utf8")) : undefined,
+      call: existsSync(callLog) ? readFileSync(callLog, "utf8") : "",
+    };
+  }
+
+  const old = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+  const recent = new Date(Date.now() - 60 * 1000).toISOString();
+  const idle = Array.from({ length: 75 }, (_, index) => ({
+    number: 75 - index, title: "PR", url: "https://example.test/pr", headRefOid: "abc",
+    updatedAt: old, isDraft: false,
+  }));
+  const scheduled = runQueue([...idle, { ...idle[0], number: 76, isDraft: true }, {
+    ...idle[0], number: 77, updatedAt: recent,
+  }]);
+  assert.equal(scheduled.result.status, 0, scheduled.result.stderr);
+  assert.deepEqual(scheduled.queue.map((pr) => pr.number), Array.from({ length: 75 }, (_, index) => index + 1));
+  assert.match(scheduled.call, /^pr list /);
+  assert.doesNotMatch(scheduled.call, /--label|--search/);
+
+  const target = { ...idle[0], number: 42, updatedAt: recent, state: "OPEN" };
+  const targeted = runQueue(target, "42");
+  assert.equal(targeted.result.status, 0, targeted.result.stderr);
+  assert.deepEqual(targeted.queue.map((pr) => pr.number), [42]);
+  assert.match(targeted.call, /^pr view 42 /);
+  assert.deepEqual(runQueue({ ...target, isDraft: true }, "42").queue, []);
+  assert.deepEqual(runQueue({ ...target, state: "MERGED" }, "42").queue, []);
+  assert.notEqual(runQueue({ ...target, number: 43 }, "42").result.status, 0);
+  const invalid = runQueue(target, "42; echo injected");
+  assert.notEqual(invalid.result.status, 0);
+  assert.equal(invalid.call, "");
+  assert.notEqual(runQueue(idle, "", true).result.status, 0);
+  assert.notEqual(runQueue(Array.from({ length: 10000 }, () => idle[0])).result.status, 0);
 });
