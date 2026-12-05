@@ -8,8 +8,41 @@ import (
 	"time"
 )
 
+func TestHistoryFleetOutcomeMix(t *testing.T) {
+	scenario := Scenario{Seed: 17, History: &History{Days: 10, RunsPerDay: 10, AsOf: "2026-12-01T00:00:00Z"}}
+	counts := map[string]int{}
+	for repo := range 100 {
+		for offset := range 100 {
+			run := scenario.HistoricalRun(repo, offset)
+			outcome := "unobserved"
+			if run.Conclusion != nil {
+				outcome = *run.Conclusion
+			}
+			if counts[outcome] == 0 {
+				session, err := historySession(run, scenario.Seed)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if run.Conclusion == nil {
+					if bytes.Contains(session, []byte("token_usage")) || bytes.Contains(session, []byte("execution.result")) {
+						t.Fatal("unobserved run reported usage or an outcome")
+					}
+				} else if !bytes.Contains(session, []byte(`"outcome":"`+outcome+`"`)) || !bytes.Contains(session, []byte("firewall.token_usage")) {
+					t.Fatalf("%s run did not preserve outcome and usage", outcome)
+				}
+			}
+			counts[outcome]++
+		}
+	}
+	for outcome, expected := range map[string]int{"success": 5000, "failure": 1000, "skipped": 2000, "unobserved": 2000} {
+		if got := counts[outcome]; got < expected-200 || got > expected+200 {
+			t.Fatalf("outcome %s: %d/10000, want within two percentage points of %d/10000", outcome, got, expected)
+		}
+	}
+}
+
 func TestHistorySessionReplayAndTurnShape(t *testing.T) {
-	run := HistoricalRun{Attempt: 1, CreatedAt: time.Unix(1_800_000_000, 0).UTC(), Conclusion: "success"}
+	run := HistoricalRun{Attempt: 1, CreatedAt: time.Unix(1_800_000_000, 0).UTC(), Conclusion: new("success")}
 	short, long := false, false
 	prompts := map[string]bool{}
 	for seed := int64(1); seed <= 64; seed++ {
@@ -85,7 +118,7 @@ func TestHistorySessionReplayAndTurnShape(t *testing.T) {
 }
 
 func BenchmarkHistoryUsageFiles(b *testing.B) {
-	run := HistoricalRun{Attempt: 1, CreatedAt: time.Unix(1_800_000_000, 0).UTC(), Conclusion: "success"}
+	run := HistoricalRun{Attempt: 1, CreatedAt: time.Unix(1_800_000_000, 0).UTC(), Conclusion: new("success")}
 	b.ReportAllocs()
 	for b.Loop() {
 		run.ID++

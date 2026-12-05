@@ -221,8 +221,8 @@ func backfillStressSamples(t *testing.T, ctx context.Context, local *httptest.Se
 	t.Helper()
 	input := queryRequest{}
 	for index, run := range []simulator.HistoricalRun{
-		scenario.History.Run(0, 0),
-		scenario.History.Run(scenario.Repositories-1, 0),
+		scenario.HistoricalRun(0, 0),
+		scenario.HistoricalRun(scenario.Repositories-1, 0),
 	} {
 		name := fmt.Sprintf("stress-sample-%d", index)
 		input.Queries = append(input.Queries, query.Definition{

@@ -63,6 +63,14 @@ func historySession(run HistoricalRun, seed int64) ([]byte, error) {
 	}
 	event("session.format", "collector", `{"version":1}`)
 	event("workflow.info", "workflow", `{"runId":"%d","engineId":"copilot","model":"synthetic-model"}`, run.ID)
+	if run.Conclusion == nil {
+		// The ledger had neither outcome nor usage. Emit only identification,
+		// not a zero-cost session or a fabricated execution result.
+		if err != nil {
+			return nil, err
+		}
+		return out, nil
+	}
 	event("session.start", "agent", `{"sessionId":"synthetic-%d","sourceEngine":"copilot","model":"synthetic-model"}`, run.ID)
 	// Keep prose generation independent of timing and tool choices.
 	prose := rand.New(rand.NewPCG(uint64(run.ID), ^uint64(seed))) // #nosec G115,G404 -- deterministic fixture text.
@@ -98,7 +106,7 @@ func historySession(run HistoricalRun, seed int64) ([]byte, error) {
 		event("tool.execution_complete", "agent", `{"toolCallId":"%s","success":true}`, id)
 	}
 	exitCode := 0
-	if run.Conclusion != "success" {
+	if *run.Conclusion == "failure" {
 		exitCode = 1
 	}
 	event("assistant.message", "agent", `{"channel":"final","content":%q}`, historyText(prose))

@@ -38,7 +38,7 @@ func (s traceService) run(identity collectnative.Identity) (HistoricalRun, error
 	if !ok {
 		return HistoricalRun{}, collectnative.ErrIdentity
 	}
-	return s.scenario.History.Run(index-1, offset), nil
+	return s.scenario.HistoricalRun(index-1, offset), nil
 }
 
 func (s traceService) DiscoverTraces(ctx context.Context, run collectnative.Run, visit func(collectnative.TraceReference) error) error {
