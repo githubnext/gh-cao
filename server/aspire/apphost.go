@@ -74,6 +74,10 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	azurite, err := resolveAzurite(os.Getenv)
+	if err != nil {
+		return err
+	}
 	// The co-resident collector authenticates webhook deliveries with this
 	// secret even when no webhook is configured; it never leaves the run.
 	webhookSecret, err := randomHex(32)
@@ -165,6 +169,9 @@ func run() error {
 		// Headless Delve for editors that attach over DAP instead of using
 		// the Aspire VS Code extension.
 		dashboard.WithDelveServer()
+	}
+	if azurite != nil {
+		configureAzurite(builder, azurite, layout)
 	}
 
 	app, err := builder.Build()

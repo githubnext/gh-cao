@@ -24,6 +24,8 @@ flags and environment variables you would otherwise set by hand.
 | `dashboard` | Runs `cao-dashboard serve --site dashboard/site/dist` on `127.0.0.1` with the runtime database URL, a random access token for this session, the marketplace policy path, and OTLP/HTTP telemetry export. Unless collection is off, `serve` also runs the native collector in the same process: a backfill, then one polling worker that writes to the namespace. |
 | `inventory` | A one-time run of `cao-dashboard provision-inventory`. It pins the reviewed native inventory and its SHA-256 digest in the namespace, because native collection refuses to start without them. It is absent when collection is off. |
 | `github-simulator` | Runs only in `simulator` collection mode. It is `cao-dashboard simulate-api`, a local GitHub REST API that serves synthetic repositories and workflow runs to the collector. |
+| `azurite` | Runs only when `CAO_ASPIRE_AZURITE=true`. It is the official Azurite Blob emulator image, `mcr.microsoft.com/azure-storage/azurite`, started with a random account key for this session. See [Local Azure emulation](#local-azure-emulation). |
+| `azurite-blob-test` | Runs only when `CAO_ASPIRE_AZURITE=true`. It is a one-time run of the session archive Blob adapter conformance test against `azurite`. |
 
 The dashboard starts only after `provision`, `site`, and (when collecting)
 `inventory` and `github-simulator` are ready. Its health check
@@ -88,6 +90,7 @@ Set these variables in the shell before you start the AppHost:
 | `CAO_ASPIRE_DELVE` | Runs `dashboard` under a headless Delve server on `127.0.0.1:2345`. The server waits until a debugger attaches. |
 | `CAO_ASPIRE_DEBUG` | Overrides the server's `DEBUG` categories. The default is `cao:server,cao:server:*`. |
 | `CAO_ASPIRE_SOURCE` | Passes `--source` to `serve` so that it ingests a verified canonical snapshot directory into the namespace before serving. Snapshot ingestion and native collection are alternatives, so this turns collection off. |
+| `CAO_ASPIRE_AZURITE` | Set to `true` to start the Azurite Blob emulator and run the Blob adapter test against it. Any value other than `true`, `false`, or empty fails. |
 | `CAO_MARKETPLACE_POLICY_PATH` | Overrides the policy file. The default is `.github/workflows/cao.json`. |
 
 Relative paths in `CAO_ASPIRE_SOURCE`, `CAO_MARKETPLACE_POLICY_PATH`,
@@ -154,6 +157,33 @@ value. It also passes these optional collector settings through:
 
 A pinned inventory can't be replaced in its namespace. To use a different
 inventory, choose a new `CAO_DATABASE_NAMESPACE`.
+
+## Local Azure emulation
+
+The server's only Azure dependency is the optional session archive in
+`server/internal/sessionarchiveblob`, which stores objects in Azure Blob Storage.
+Set `CAO_ASPIRE_AZURITE=true` to emulate that storage locally:
+
+```sh
+CAO_ASPIRE_AZURITE=true npm run dashboard:aspire
+```
+
+The AppHost adds a plain container resource for the official Azurite image from
+the Microsoft Container Registry. It doesn't use the Aspire Azure hosting
+integration, so no extra NuGet packages are restored. Each session generates a
+fresh 32-byte account key for the synthetic `caoaspire` account and stores it
+as a secret parameter. The `azurite-blob-test` resource then runs
+`TestAzuriteBlobStoreIntegration` against the emulator: immutable object writes,
+leased pointer compare-and-swap, deletion, and cancellation. Re-run it from the
+Aspire dashboard after changing the adapter.
+
+The `dashboard` resource is not pointed at Azurite. The archive configuration
+accepts only an `https://<account>.blob.core.windows.net` account, an Azure Data
+Explorer endpoint, Microsoft Entra credentials, data approval, and an acceptance
+binding, and it fails closed otherwise. No local emulator covers Azure Data
+Explorer, Entra, Key Vault, managed identity, or Container Apps networking, so
+the emulator tests the Blob adapter only. Validate an Azure deployment as
+described in [the Azure guide](deployment-azure.md).
 
 ## Debug in VS Code
 
