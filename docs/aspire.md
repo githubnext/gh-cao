@@ -174,6 +174,9 @@ Each run exposes a minimal `usage` ZIP containing `aw_session.jsonl` (UAS)
 and `aw_info.json` for exact repository/run/attempt verification. Synthetic
 usage, MCP, firewall, and skill events feed the normal native collector and
 canonical dashboard projection; no dashboard fixtures or runner logs are needed.
+Runs record the GitHub trigger `event` as `schedule` and the gh-aw sidecar
+`engine_name` as `GitHub Copilot CLI` (the value gh-aw compiles into
+lock files), separately from `engine_id: copilot`.
 
 The Go collector's `collectnative.TraceService` separates `DiscoverTraces`
 from `DownloadTrace`. The default GitHub adapter discovers eligible evidence

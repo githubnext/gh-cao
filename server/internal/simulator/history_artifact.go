@@ -45,7 +45,7 @@ func historyUsageFiles(repository string, run HistoricalRun) (map[string][]byte,
 		}
 	}
 	info, err := json.Marshal(map[string]any{
-		"repository": repository, "run_id": run.ID, "run_attempt": run.Attempt, "engine_id": "copilot",
+		"repository": repository, "run_id": run.ID, "run_attempt": run.Attempt, "engine_id": "copilot", "engine_name": "GitHub Copilot CLI",
 	})
 	if err != nil {
 		return nil, err
