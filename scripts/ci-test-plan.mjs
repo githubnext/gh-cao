@@ -19,9 +19,15 @@ export function goTestPlan(files, full = false) {
   let lint = full || files.length === 0;
   let query = lint;
   let integration = lint;
+  let aspire = lint;
   const selected = new Set(lint ? goTestAreas : []);
   for (const file of files) {
-    if (/^server\/.*_test\.go$/.test(file)) {
+    if (file.startsWith("server/aspire/")) {
+      // The AppHost is a separate Go module; server packages do not import it.
+      aspire = true;
+      // collectnative validates the shared simulator inventory fixture.
+      if (file === "server/aspire/simulator-inventory.json") selected.add("core");
+    } else if (/^server\/.*_test\.go$/.test(file)) {
       lint = true;
       selected.add(goTestArea(file));
       integration ||= /^server\/(internal\/(simulator|admission|webhookgateway)|cmd\/cao-webhook-gateway)\//.test(file);
@@ -40,6 +46,7 @@ export function goTestPlan(files, full = false) {
       lint = true;
       query = true;
       integration = true;
+      aspire = true;
     }
   }
   return {
@@ -53,6 +60,7 @@ export function goTestPlan(files, full = false) {
     lint,
     query,
     integration,
+    aspire,
   };
 }
 

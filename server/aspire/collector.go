@@ -1,10 +1,12 @@
 package main
 
 import (
+	"bytes"
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/sha256"
 	"crypto/x509"
+	_ "embed"
 	"encoding/hex"
 	"encoding/json"
 	"encoding/pem"
@@ -75,6 +77,34 @@ func defaultNamespaceFor(mode collectorMode) string {
 		return simulatorNamespace
 	}
 	return defaultNamespace
+}
+
+// isSimulatorNamespace reports whether a namespace is reserved for synthetic
+// simulator evidence: aspire-simulator itself or an aspire-simulator-* variant.
+func isSimulatorNamespace(namespace string) bool {
+	return namespace == simulatorNamespace || strings.HasPrefix(namespace, simulatorNamespace+"-")
+}
+
+// resolveNamespace applies CAO_DATABASE_NAMESPACE and fails closed when it
+// would mix synthetic and real evidence: simulator collection writes only to a
+// reserved simulator namespace, and GitHub collection or snapshot ingestion
+// never writes to one.
+func resolveNamespace(getenv func(string) string, mode collectorMode) (string, error) {
+	namespace := strings.TrimSpace(getenv("CAO_DATABASE_NAMESPACE"))
+	if namespace == "" {
+		return defaultNamespaceFor(mode), nil
+	}
+	simulated := isSimulatorNamespace(namespace)
+	switch {
+	case mode == collectorSimulator && !simulated:
+		return "", fmt.Errorf("simulator collection writes synthetic evidence only to %s or %s-*, not %q",
+			simulatorNamespace, simulatorNamespace, namespace)
+	case mode == collectorGitHub && simulated:
+		return "", fmt.Errorf("GitHub collection cannot write to the reserved simulator namespace %q", namespace)
+	case strings.TrimSpace(getenv("CAO_ASPIRE_SOURCE")) != "" && simulated:
+		return "", fmt.Errorf("snapshot ingestion cannot write to the reserved simulator namespace %q", namespace)
+	}
+	return namespace, nil
 }
 
 // nativeCollector is the resolved configuration shared by the inventory pin
@@ -208,36 +238,17 @@ func simulatorCollector(getenv func(string) string, directory string, now time.T
 	return collector, nil
 }
 
-// simulatorInventory is a bare-monitoring inventory for the simulator's
+// simulatorInventoryJSON is a bare-monitoring inventory for the simulator's
 // control repository: a reviewed version 1 policy with no campaigns,
 // workflows or operations, so collection observes repositories and runs only.
+// The bytes are checked in and pinned verbatim; server/internal/collectnative
+// validates the same file, so validator drift fails CI instead of a live run.
+//
+//go:embed simulator-inventory.json
+var simulatorInventoryJSON []byte
+
 func simulatorInventory() []byte {
-	const policy = `{"version":1,"control-plane":{"campaigns":{}}}`
-	revision := strings.Repeat("0", 40)
-	document := map[string]any{
-		"version":           1,
-		"sourceRepository":  simulatorControlRepository,
-		"sourceSHA":         revision,
-		"policySHA":         revision,
-		"controlRepository": simulatorControlRepository,
-		"policyResolution":  "available",
-		"sources": map[string]any{
-			"campaigns":    map[string]any{"source": "campaigns", "rows": []any{}},
-			"repositories": map[string]any{"source": "repositories", "rows": []any{}},
-			"workflows":    map[string]any{"source": "workflows", "rows": []any{}},
-			"configuration-policy": map[string]any{"source": "configuration-policy", "rows": []any{map[string]any{
-				"path":        ".github/workflows/cao.json",
-				"raw":         policy,
-				"document":    json.RawMessage(policy),
-				"diagnostics": []any{map[string]any{"severity": "valid", "title": "Synthetic local simulator policy"}},
-			}}},
-		},
-	}
-	content, err := json.Marshal(document)
-	if err != nil {
-		panic(err)
-	}
-	return append(content, '\n')
+	return bytes.Clone(simulatorInventoryJSON)
 }
 
 func positiveSetting(getenv func(string) string, name string, fallback int) (int, error) {

@@ -11,7 +11,9 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"sync/atomic"
@@ -399,6 +401,35 @@ func TestNativeInventoryBareMonitoringUsesRealRegistryWithoutCampaigns(t *testin
 	policy["raw"] = `{"version":1,"control-plane":{"campaigns":{},"operations":{"hidden":{}}}}`
 	if err := makeSnapshot(t).Validate(); err == nil {
 		t.Fatal("bare inventory accepted mismatched policy bytes")
+	}
+}
+
+// The Aspire AppHost (a separate Go module) pins this checked-in inventory
+// verbatim through `provision-inventory`, so the production validator must
+// accept it exactly as that command does.
+func TestAspireSimulatorInventoryPassesProductionValidation(t *testing.T) {
+	content, err := os.ReadFile(filepath.Join("..", "..", "aspire", "simulator-inventory.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var provenance InventoryProvenance
+	if err := json.Unmarshal(content, &provenance); err != nil {
+		t.Fatal(err)
+	}
+	sum := sha256.Sum256(content)
+	snapshot, err := NewInventorySnapshot(content, hex.EncodeToString(sum[:]), provenance)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := snapshot.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	document, err := snapshot.document()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(document.Sources["campaigns"].Rows) != 0 {
+		t.Fatal("simulator inventory must take the bare-monitoring path")
 	}
 }
 

@@ -118,7 +118,10 @@ publisher and real destination acceptance; an ephemeral container filesystem
 is not a durable spool.
 
 For local development use the existing Go/PostgreSQL server and an explicitly
-acquired operational snapshot; no Azure Functions emulator, Azurite/Core Tools
-harness or simulated native Azure install journey is maintained. See the
+acquired operational snapshot; no Azure Functions emulator, Core Tools harness
+or simulated native Azure install journey is maintained. The only local Azurite
+path is the opt-in `CAO_ASPIRE_AZURITE=true` container in the Aspire AppHost.
+It tests the session archive Blob adapter only and never points the server at
+Azurite; see [Local Azure emulation](aspire.md#local-azure-emulation). See the
 [deployment overview](deployment.md) and
 [server guide](https://github.com/githubnext/gh-cao/blob/main/server/README.md).

@@ -42,6 +42,33 @@ test("Go CI selects test-only areas and unions mixed changes", () => {
   assert.equal(goTestPlan(["server/internal/simulator/actions_test.go"]).integration, true);
 });
 
+test("Aspire AppHost changes select only the AppHost module checks", () => {
+  for (const file of ["server/aspire/apphost.go", "server/aspire/collector_test.go", "server/aspire/go.mod"]) {
+    const plan = goTestPlan([file]);
+    assert.equal(plan.aspire, true, file);
+    assert.equal(plan.tests, false, file);
+    assert.equal(plan.lint, false, file);
+  }
+  const inventoryPlan = goTestPlan(["server/aspire/simulator-inventory.json"]);
+  assert.equal(inventoryPlan.aspire, true);
+  assert.deepEqual(inventoryPlan.matrix.include.map(({ area }) => area), ["core", "core", "core", "core"]);
+  for (const file of ["server/internal/server/server.go", "server/internal/server/server_test.go"]) {
+    assert.equal(goTestPlan([file]).aspire, false, file);
+  }
+  for (const file of ["package.json", ".github/workflows/cgo.yml", "unknown-input"]) {
+    assert.equal(goTestPlan([file]).aspire, true, file);
+  }
+  assert.equal(goTestPlan([], true).aspire, true);
+  const steps = jobs["aspire-apphost"].steps;
+  assert.equal(steps.find((step) => step.uses?.startsWith("actions/setup-go@")).with["go-version-file"],
+    "server/aspire/go.mod");
+  assert.match(steps.find((step) => step.name === "Install pinned Aspire CLI").run, /--version 17\.0\.0/);
+  assert.equal(steps.find((step) => step.name === "Restore, vet, and test the AppHost").run,
+    "npm run dashboard:aspire:test");
+  assert.equal(steps.find((step) => step.name === "Install golangci-lint").run,
+    jobs["server-quality"].steps.find((step) => step.name === "Install golangci-lint").run);
+});
+
 test("dashboard inputs retain native fixture coverage without running Go lint", () => {
   for (const file of ["dashboard/site/src/dashboard-app.js", "dashboard/site/dashboard-fragments/overview.json"]) {
     const plan = goTestPlan([file]);
@@ -56,6 +83,7 @@ test("Go CI filters are wired before job setup and retain full manual coverage",
   assert.equal(jobs.changes.steps[0].with["fetch-depth"], 0);
   for (const [id, output] of [
     ["server-quality", "lint"], ["server-tests", "tests"], ["shared-query", "query"],
+    ["aspire-apphost", "aspire"],
   ]) {
     assert.equal(jobs[id].needs, "changes");
     assert.equal(jobs[id].if, `needs.changes.outputs.${output} == 'true'`);
@@ -68,7 +96,7 @@ test("Go CI filters are wired before job setup and retain full manual coverage",
   assert.equal(jobs["server-checks"].name, "Go format, lint, and tests");
   assert.equal(jobs["server-checks"].if, "always()");
   assert.deepEqual(jobs["server-checks"].needs,
-    ["changes", "server-quality", "server-tests", "server-integration", "shared-query"]);
+    ["changes", "server-quality", "server-tests", "server-integration", "shared-query", "aspire-apphost"]);
   for (const event of ["pull_request", "push"]) {
     assert.ok(workflow.on[event].paths.includes("scripts/ci-test-plan.mjs"));
     assert.ok(workflow.on[event].paths.includes("scripts/run-unit-area.mjs"));

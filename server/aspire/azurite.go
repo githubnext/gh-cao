@@ -31,7 +31,7 @@ type azuriteEmulator struct {
 func resolveAzurite(getenv func(string) string) (*azuriteEmulator, error) {
 	switch value := getenv("CAO_ASPIRE_AZURITE"); value {
 	case "", "false":
-		return nil, nil
+		return nil, nil //nolint:nilnil // A nil emulator means the opt-in Azurite resources are disabled.
 	case "true":
 		key := make([]byte, 32)
 		if _, err := rand.Read(key); err != nil {

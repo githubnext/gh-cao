@@ -50,7 +50,7 @@ func TestLoadOrCreateSecretFailsClosed(t *testing.T) {
 			if _, err := loadOrCreateSecret(path); err == nil {
 				t.Fatal("expected an error")
 			}
-			content, err := os.ReadFile(path)
+			content, err := os.ReadFile(path) //nolint:gosec // Test-owned temporary file.
 			if err != nil || string(content) != setup.content {
 				t.Fatal("existing secret file was modified")
 			}

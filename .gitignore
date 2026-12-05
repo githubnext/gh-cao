@@ -12,6 +12,9 @@ public/cao/
 /server/cao-webhook-gateway
 /server/internal/dashboardassets/resources/site/
 
+# Personal Copilot CLI overrides of .github/copilot/settings.json
+/.github/copilot/settings.local.json
+
 # Local GitHub CLI extension binary
 /gh-cao
 /gh-cao.exe

@@ -16,7 +16,7 @@ import (
 // provision-local runtime password contract.
 var localSecret = regexp.MustCompile(`^[a-f0-9]{64}$`)
 
-func randomHex(size int) (string, error) {
+func randomHex(size int) (string, error) { //nolint:unparam // Callers state each secret length explicitly.
 	buffer := make([]byte, size)
 	if _, err := rand.Read(buffer); err != nil {
 		return "", errors.New("generate local secret")
@@ -35,7 +35,7 @@ func loadOrCreateSecret(path string) (string, error) {
 		if info.Mode().Perm()&0o077 != 0 {
 			return "", fmt.Errorf("%s must not be readable by other users; run chmod 600 on it", path)
 		}
-		content, readErr := os.ReadFile(path)
+		content, readErr := os.ReadFile(path) //nolint:gosec // AppHost-owned secret path under the repository cache.
 		if readErr != nil {
 			return "", fmt.Errorf("read %s: %w", path, readErr)
 		}
@@ -54,7 +54,7 @@ func loadOrCreateSecret(path string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600) //nolint:gosec // AppHost-owned secret path under the repository cache.
 	if err != nil {
 		return "", fmt.Errorf("create %s: %w", path, err)
 	}

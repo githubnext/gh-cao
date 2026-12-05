@@ -35,7 +35,8 @@ access token.
 
 ## Prerequisites
 
-- Go, matching `server/go.mod`.
+- Go 1.27.3 or later. The AppHost module (`server/aspire/go.mod`) and the
+  server module (`server/go.mod`) declare the same `go` version.
 - Node.js, with dependencies installed in `dashboard/site` (`npm ci`).
 - A running Docker-compatible container runtime, such as Docker Desktop,
   colima, or Podman.
@@ -75,7 +76,9 @@ aspire otel traces --apphost server/aspire/apphost.go
 
 On the first run, `aspire restore` generates the Go SDK under the ignored
 `server/aspire/.aspire/` directory. Run `npm run dashboard:aspire:test` to
-regenerate it, then vet and test the AppHost module.
+regenerate it, then vet and test the AppHost module. The **Aspire AppHost
+format, lint, and tests** job in `.github/workflows/cgo.yml` runs the same
+command, plus golangci-lint, with the pinned Aspire CLI.
 
 ## Configuration
 
@@ -83,7 +86,7 @@ Set these variables in the shell before you start the AppHost:
 
 | Variable | Effect |
 |----------|--------|
-| `CAO_DATABASE_NAMESPACE` | Sets the operational namespace for provisioning, the inventory pin, and serving. The default is `aspire-simulator` in `simulator` mode and `aspire` otherwise, so synthetic and real evidence never share a namespace. |
+| `CAO_DATABASE_NAMESPACE` | Sets the operational namespace for provisioning, the inventory pin, and serving. The default is `aspire-simulator` in `simulator` mode and `aspire` otherwise. Synthetic and real evidence never share a namespace: `simulator` mode accepts only `aspire-simulator` or an `aspire-simulator-*` name, and `github` mode or `CAO_ASPIRE_SOURCE` ingestion rejects those names. |
 | `CAO_ASPIRE_COLLECTOR` | Chooses the native ingestion mode: `simulator`, `github`, or `off`. See [Native ingestion](#native-ingestion). |
 | `CAO_ASPIRE_SIMULATOR_REPOSITORIES` | Sets the number of synthetic repositories in `simulator` mode. The default is `3`. |
 | `CAO_ASPIRE_SIMULATOR_RUNS_PER_DAY` | Sets the number of synthetic runs per repository per day, over 7 days, in `simulator` mode. The default is `4`. |
@@ -125,7 +128,8 @@ ignored `.tmp/aspire/collector/` directory with `0600` permissions:
   run falls inside the retention window.
 - `app-key.pem`: a throwaway RSA key. The simulator doesn't verify App
   signatures.
-- `inventory.json`: a bare-monitoring inventory for `simulator/repo-00001`,
+- `inventory.json`: a copy of the checked-in `server/aspire/simulator-inventory.json`,
+  a bare-monitoring inventory for `simulator/repo-00001`,
   with a reviewed version 1 policy and no campaigns or workflows.
 
 The collector reads from `github-simulator` through `CAO_COLLECT_GITHUB_API_URL`.
@@ -232,8 +236,34 @@ repository's AppHost lives in `server/aspire/`. In non-interactive mode, also
 pass `--use-config-source false` to decline any machine-level configuration
 source, which can run code.
 
-The plugin loads from `microsoft/aspire-skills` and can run code on your
-machine, so review it before you trust it.
+### Plugin trust and pinning
+
+Enabling the plugin for every checkout is a maintainer decision. The plugin
+can run code on your machine, so the marketplace `ref` in
+`.github/copilot/settings.json` pins `microsoft/aspire-skills` to a reviewed
+full commit SHA (release `v0.0.6`). A branch or tag move upstream doesn't
+change what agents load here. `.mcp.json` runs `aspire agent mcp` from your
+installed Aspire CLI, which the [prerequisites](#prerequisites) pin.
+
+To update the plugin, review the upstream changes, then set `ref` to the new
+release commit:
+
+```bash
+gh api repos/microsoft/aspire-skills/commits/<tag> --jq .sha
+```
+
+`aspire agent init` may rewrite the marketplace entry without `ref`. After a
+refresh, restore the pin before you commit.
+
+To opt out locally, create the ignored `.github/copilot/settings.local.json`,
+which takes precedence over the repository settings:
+
+```json
+{
+  "enabledPlugins": { "aspire@aspire-skills": false },
+  "disabledMcpServers": ["aspire"]
+}
+```
 
 ### Disable Aspire telemetry
 

@@ -64,12 +64,17 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	namespaceValue, err := resolveNamespace(os.Getenv, mode)
+	if err != nil {
+		return err
+	}
 	var collector nativeCollector
 	switch mode {
 	case collectorSimulator:
 		collector, err = simulatorCollector(os.Getenv, layout.collectorDirectory(), time.Now())
 	case collectorGitHub:
 		collector, err = githubCollector(os.Getenv, layout)
+	case collectorOff:
 	}
 	if err != nil {
 		return err
@@ -85,7 +90,6 @@ func run() error {
 		return err
 	}
 
-	namespaceValue := firstNonEmpty(os.Getenv("CAO_DATABASE_NAMESPACE"), defaultNamespaceFor(mode))
 	namespace := builder.AddParameter("namespace", &aspire.AddParameterOptions{Value: &namespaceValue})
 	postgresUser := builder.AddParameter("postgres-user", &aspire.AddParameterOptions{Value: ptr(postgresAdminUser)})
 	postgresPassword := builder.AddParameter("postgres-password",

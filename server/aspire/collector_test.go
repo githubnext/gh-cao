@@ -138,44 +138,56 @@ func TestSimulatorCollectorWritesPrivateInputs(t *testing.T) {
 	}
 }
 
-// The inventory must satisfy the bare-monitoring contract enforced by
-// collectnative: reviewed version 1 policy, no campaigns or workflows, and
-// raw policy bytes equal to the declared document.
-func TestSimulatorInventoryIsStableBareMonitoring(t *testing.T) {
-	first := simulatorInventory()
-	if string(first) != string(simulatorInventory()) {
-		t.Fatal("inventory bytes are not deterministic; re-pinning would conflict")
-	}
+// The bare-monitoring contract itself is asserted against the production
+// validator by TestAspireSimulatorInventoryPassesProductionValidation in
+// server/internal/collectnative, which reads the same checked-in file. This
+// test covers only the AppHost coupling: the inventory must name the control
+// repository the simulator collector is configured with.
+func TestSimulatorInventoryMatchesCollectorControlRepository(t *testing.T) {
 	var document struct {
-		Version           int    `json:"version"`
 		ControlRepository string `json:"controlRepository"`
 		SourceRepository  string `json:"sourceRepository"`
-		PolicyResolution  string `json:"policyResolution"`
-		Sources           map[string]struct {
-			Rows []map[string]any `json:"rows"`
-		} `json:"sources"`
 	}
-	if err := json.Unmarshal(first, &document); err != nil {
+	if err := json.Unmarshal(simulatorInventory(), &document); err != nil {
 		t.Fatal(err)
 	}
-	if document.Version != 1 || document.ControlRepository != simulatorControlRepository ||
-		document.SourceRepository != simulatorControlRepository || document.PolicyResolution != "available" {
-		t.Fatalf("document = %+v", document)
+	if document.ControlRepository != simulatorControlRepository || document.SourceRepository != simulatorControlRepository {
+		t.Fatalf("inventory repositories = %+v, want %s", document, simulatorControlRepository)
 	}
-	if len(document.Sources["campaigns"].Rows) != 0 || len(document.Sources["workflows"].Rows) != 0 {
-		t.Fatal("bare inventory declares campaigns or workflows")
+}
+
+func TestResolveNamespace(t *testing.T) {
+	cases := []struct {
+		name    string
+		mode    collectorMode
+		values  map[string]string
+		want    string
+		wantErr string
+	}{
+		{name: "simulator default", mode: collectorSimulator, want: simulatorNamespace},
+		{name: "github default", mode: collectorGitHub, want: defaultNamespace},
+		{name: "off default", mode: collectorOff, want: defaultNamespace},
+		{name: "simulator variant", mode: collectorSimulator, values: map[string]string{"CAO_DATABASE_NAMESPACE": "aspire-simulator-large"}, want: "aspire-simulator-large"},
+		{name: "simulator rejects real namespace", mode: collectorSimulator, values: map[string]string{"CAO_DATABASE_NAMESPACE": "aspire"}, wantErr: "synthetic evidence only"},
+		{name: "simulator rejects lookalike", mode: collectorSimulator, values: map[string]string{"CAO_DATABASE_NAMESPACE": "aspire-simulatorx"}, wantErr: "synthetic evidence only"},
+		{name: "github custom", mode: collectorGitHub, values: map[string]string{"CAO_DATABASE_NAMESPACE": "octo-ops"}, want: "octo-ops"},
+		{name: "github rejects simulator", mode: collectorGitHub, values: map[string]string{"CAO_DATABASE_NAMESPACE": "aspire-simulator"}, wantErr: "reserved simulator namespace"},
+		{name: "github rejects simulator variant", mode: collectorGitHub, values: map[string]string{"CAO_DATABASE_NAMESPACE": "aspire-simulator-2"}, wantErr: "reserved simulator namespace"},
+		{name: "snapshot rejects simulator", mode: collectorOff, values: map[string]string{"CAO_DATABASE_NAMESPACE": "aspire-simulator", "CAO_ASPIRE_SOURCE": "snap"}, wantErr: "snapshot ingestion"},
+		{name: "off without source may view simulator", mode: collectorOff, values: map[string]string{"CAO_DATABASE_NAMESPACE": "aspire-simulator"}, want: "aspire-simulator"},
 	}
-	policy := document.Sources["configuration-policy"].Rows
-	if len(policy) != 1 || policy[0]["path"] != ".github/workflows/cao.json" {
-		t.Fatalf("policy rows = %+v", policy)
-	}
-	var raw any
-	if err := json.Unmarshal([]byte(policy[0]["raw"].(string)), &raw); err != nil {
-		t.Fatal(err)
-	}
-	rawJSON, _ := json.Marshal(raw)
-	declared, _ := json.Marshal(policy[0]["document"])
-	if string(rawJSON) != string(declared) {
-		t.Fatalf("raw policy %s differs from document %s", rawJSON, declared)
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := resolveNamespace(env(tc.values), tc.mode)
+			if tc.wantErr != "" {
+				if err == nil || !strings.Contains(err.Error(), tc.wantErr) {
+					t.Fatalf("error = %v, want %q", err, tc.wantErr)
+				}
+				return
+			}
+			if err != nil || got != tc.want {
+				t.Fatalf("namespace = %q, %v; want %q", got, err, tc.want)
+			}
+		})
 	}
 }
