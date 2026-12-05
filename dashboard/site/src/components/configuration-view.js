@@ -49,6 +49,23 @@ const EXACT_EXPLANATIONS = {
   'control-plane.publishing.enabled': 'Enables or disables reviewed operation publishing.',
   'control-plane.publishing.control-repositories': 'Lists repositories allowed to receive published operations.',
   'control-plane.publishing.reviewers': 'Lists GitHub users who may approve published operations.',
+  'gh-aw-version': 'Pins the exact gh-aw release that campaign infrastructure installs and fleet maintenance compares against.',
+  git: 'Overrides the non-secret commit identity used for local dashboard maintenance only.',
+  'control-plane.activity': 'Selects the exact repositories whose workflow activity is observed.',
+  'control-plane.activity.public-only': 'Restricts collection to public repositories with the built-in workflow token; restricted evidence stays partial.',
+  'control-plane.activity.repositories': 'Lists the exact owner/repository names whose activity is collected.',
+  'control-plane.web.host': 'Describes the dashboard hosting target and its operational store without granting authority.',
+  'control-plane.web.host.target': 'Selects the hosting module and listener properties.',
+  'control-plane.web.host.target.module': 'Names the hosting module that serves the dashboard.',
+  'control-plane.web.host.target.replicas': 'Declares the number of server replicas the host runs.',
+  'control-plane.web.host.operational-store': 'Selects the store that holds operational state.',
+  'control-plane.web.host.operational-store.backend': 'Names the operational store backend.',
+  'control-plane.workflows': 'Declares rollout limits for individual installed workflows.',
+  'control-plane.operations': 'Declares rollout limits for individual operations.',
+  'control-plane.marketplace': 'Configures the package registries the marketplace reads; it grants no write authority.',
+  'control-plane.marketplace.cache-ttl-seconds': 'Sets how long marketplace registry listings are cached.',
+  'control-plane.marketplace.registries': 'Lists the registries the marketplace may read.',
+  'control-plane.token-broker.copilot-requests': 'Authorizes exact workflow identities to request Copilot credentials; an empty list authorizes nothing.',
   'target-authority': 'Grants one control repository authority to run named campaigns live against this target.',
   'target-authority.campaigns': 'Maps campaign identifiers to their authorized control repositories.'
 };
@@ -76,6 +93,27 @@ function explanation(path, value) {
   if (/^control-plane\.campaigns\.[^.]+\.workers\.[^.]+\.max-mode$/.test(path)) return 'Places a ceiling on this worker so it cannot run in a broader mode.';
   if (/^target-authority\.campaigns\.[^.]+$/.test(path)) return 'Declares target-owned authority for one campaign.';
   if (/^target-authority\.campaigns\.[^.]+\.authority$/.test(path)) return 'Names the only control repository authorized for this campaign.';
+  if (/^control-plane\.activity\.repositories\.\d+$/.test(path)) return 'An exact repository whose activity is collected.';
+  if (/^control-plane\.(workflows|operations)\.[^.]+$/.test(path)) return 'Configures rollout limits for one workflow or operation.';
+  if (/^control-plane\.(workflows|operations)\.[^.]+\.enabled$/.test(path)) return 'Controls whether this workflow or operation may run.';
+  if (/^control-plane\.(workflows|operations)\.[^.]+\.mode$/.test(path)) return 'Sets review-only proposals or authorized live output for this workflow or operation.';
+  if (/^control-plane\.(workflows|operations)\.[^.]+\.max-mode$/.test(path)) return 'Places a ceiling so this workflow or operation cannot run in a broader mode.';
+  if (/^control-plane\.(workflows|operations)\.[^.]+\.(max-repositories|rollout-percent|monthly-ai-credit-budget)$/.test(path)) {
+    return 'Overrides the matching control-plane default for this workflow or operation.';
+  }
+  if (/^control-plane\.(workflows|operations)\.[^.]+\.targets$/.test(path)) return 'Defines exact repository mode overrides without widening global scope.';
+  if (/^control-plane\.(workflows|operations)\.[^.]+\.targets\.[^.]+\/[^.]+$/.test(path)) return 'Overrides policy for this exact target repository.';
+  if (/^control-plane\.(workflows|operations)\.[^.]+\.targets\.[^.]+\/[^.]+\.mode$/.test(path)) return 'Narrows or promotes this exact target between review and live mode.';
+  if (/^control-plane\.campaigns\.[^.]+\.workflow-values(\.\d+)?$/.test(path)) return 'Declares workflow value measurement collectors for this campaign.';
+  if (/^control-plane\.campaigns\.[^.]+\.workflow-values\.\d+\.(repository|workflow|enabled|start|api-requests|collector)$/.test(path)) {
+    return 'Identifies or bounds one workflow value measurement collector.';
+  }
+  if (/^control-plane\.campaigns\.[^.]+\.workflow-values\.\d+\.(acquisition|evidence)\./.test(path)) {
+    return 'Declares the evidence acquisition or checked-in evidence a workflow value collector may use.';
+  }
+  if (/^control-plane\.marketplace\.registries\.\d+\.(id|name|repository|path|ref|format|api-url)$/.test(path)) return 'Identifies where this marketplace registry is read from.';
+  if (/^control-plane\.marketplace\.registries\.\d+\.auth(\.|$)/.test(path)) return 'Names the credential type or Actions secret used to read this registry; it never holds the secret.';
+  if (/^control-plane\.token-broker\.copilot-requests\.workflows\.\d+(\.|$)/.test(path)) return 'Part of one exact workflow identity approved to request Copilot credentials.';
   if (/^\$/.test(path)) return 'Policy document root.';
   return isPlainObject(value) || Array.isArray(value)
     ? 'Groups the policy entries shown below.'
