@@ -55,13 +55,23 @@ func run() error {
 	// without a data volume, so they never share state with a developer's
 	// persistent database and leave nothing behind after `aspire stop`.
 	ephemeral := os.Getenv("CAO_ASPIRE_EPHEMERAL_POSTGRES") != ""
+	// An external server replaces the container on hosts that cannot run
+	// containers, such as the gh-aw agent sandbox.
+	external, err := resolveExternalPostgres(os.Getenv)
+	if err != nil {
+		return err
+	}
 	// Otherwise the administrator password must outlive the AppHost because
 	// the persistent data volume keeps the role it initialized. It stays in
 	// the ignored .tmp directory with owner-only permissions, never in source.
+	adminUser := postgresAdminUser
 	var adminPassword string
-	if ephemeral {
+	switch {
+	case external != nil:
+		adminUser, adminPassword = external.user, external.password
+	case ephemeral:
 		adminPassword, err = randomHex(32)
-	} else {
+	default:
 		adminPassword, err = loadOrCreateSecret(layout.adminPasswordFile())
 	}
 	if err != nil {
@@ -109,7 +119,7 @@ func run() error {
 	}
 
 	namespace := builder.AddParameter("namespace", &aspire.AddParameterOptions{Value: &namespaceValue})
-	postgresUser := builder.AddParameter("postgres-user", &aspire.AddParameterOptions{Value: ptr(postgresAdminUser)})
+	postgresUser := builder.AddParameter("postgres-user", &aspire.AddParameterOptions{Value: &adminUser})
 	postgresPassword := builder.AddParameter("postgres-password",
 		&aspire.AddParameterOptions{Value: &adminPassword, Secret: ptr(true)})
 	runtimeSecret := builder.AddParameter("postgres-runtime-password",
@@ -117,26 +127,35 @@ func run() error {
 	accessSecret := builder.AddParameter("dashboard-access-token",
 		&aspire.AddParameterOptions{Value: &accessToken, Secret: ptr(true)})
 
-	// Mirror the CLI-managed container: PostgreSQL 16, the bootstrap
-	// administrator and database, and the raised lock table the canonical
-	// stores need during bootstrap.
-	postgres := builder.AddPostgres("postgres",
-		aspire.AddPostgresUserName(postgresUser), aspire.AddPostgresPassword(postgresPassword)).
-		WithImageTag(postgresImageTag).
-		WithEnvironment("POSTGRES_DB", postgresDatabase).
-		WithArgs([]string{"-c", "max_locks_per_transaction=512"})
-	if !ephemeral {
-		postgres.WithDataVolume(&aspire.WithDataVolumeOptions{Name: ptr(postgresDataVolume)}).
-			WithLifetime(aspire.ContainerLifetimePersistent)
-	}
+	var postgres aspire.PostgresServerResource
+	var adminURL, runtimeURL *aspire.ReferenceExpression
+	if external != nil {
+		adminURL = aspire.RefExpr(external.connectionFormat("%s:%s", "sslmode=disable"),
+			postgresUser, postgresPassword)
+		runtimeURL = aspire.RefExpr(external.connectionFormat("cao_dashboard_runtime:%s", "search_path=cao&sslmode=disable"),
+			runtimeSecret)
+	} else {
+		// Mirror the CLI-managed container: PostgreSQL 16, the bootstrap
+		// administrator and database, and the raised lock table the canonical
+		// stores need during bootstrap.
+		postgres = builder.AddPostgres("postgres",
+			aspire.AddPostgresUserName(postgresUser), aspire.AddPostgresPassword(postgresPassword)).
+			WithImageTag(postgresImageTag).
+			WithEnvironment("POSTGRES_DB", postgresDatabase).
+			WithArgs([]string{"-c", "max_locks_per_transaction=512"})
+		if !ephemeral {
+			postgres.WithDataVolume(&aspire.WithDataVolumeOptions{Name: ptr(postgresDataVolume)}).
+				WithLifetime(aspire.ContainerLifetimePersistent)
+		}
 
-	// provision-local only accepts a loopback IP literal, so the URL is built
-	// from 127.0.0.1 and the allocated host port rather than the "localhost"
-	// connection string Aspire publishes.
-	adminURL := aspire.RefExpr("postgres://%s:%s@127.0.0.1:%s/%s?sslmode=disable",
-		postgresUser, postgresPassword, postgres.Port(), postgresDatabase)
-	runtimeURL := aspire.RefExpr("postgres://cao_dashboard_runtime:%s@127.0.0.1:%s/%s?search_path=cao&sslmode=disable",
-		runtimeSecret, postgres.Port(), postgresDatabase)
+		// provision-local only accepts a loopback IP literal, so the URL is built
+		// from 127.0.0.1 and the allocated host port rather than the "localhost"
+		// connection string Aspire publishes.
+		adminURL = aspire.RefExpr("postgres://%s:%s@127.0.0.1:%s/%s?sslmode=disable",
+			postgresUser, postgresPassword, postgres.Port(), postgresDatabase)
+		runtimeURL = aspire.RefExpr("postgres://cao_dashboard_runtime:%s@127.0.0.1:%s/%s?search_path=cao&sslmode=disable",
+			runtimeSecret, postgres.Port(), postgresDatabase)
+	}
 
 	goOptions := &aspire.AddGoAppOptions{PackagePath: ptr("./cmd/cao-dashboard")}
 	if os.Getenv("CAO_ASPIRE_DEBUG_BUILD") != "" {
@@ -148,9 +167,10 @@ func run() error {
 		WithAppArgs([]any{"database", "provision-local", "--namespace", namespace}).
 		WithEnvironment("CAO_DATABASE_ADMIN_URL", adminURL).
 		WithEnvironment("CAO_LOCAL_POSTGRES_RUNTIME_PASSWORD", runtimeSecret).
-		WithEnvironment("DEBUG", "cao:database:*").
-		WithParentRelationship(postgres).
-		WaitFor(postgres)
+		WithEnvironment("DEBUG", "cao:database:*")
+	if postgres != nil {
+		provision.WithParentRelationship(postgres).WaitFor(postgres)
+	}
 
 	site := builder.AddExecutable("site", "npm", layout.root,
 		[]string{"--prefix", "dashboard/site", "run", "build", "--", "dist", "../../.github/workflows/cao.json"}).

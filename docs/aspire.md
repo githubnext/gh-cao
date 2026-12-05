@@ -129,6 +129,7 @@ Set these variables in the shell before you start the AppHost:
 | `CAO_ASPIRE_DEBUG` | Overrides the server's `DEBUG` categories. The default is `cao:server,cao:server:*`. |
 | `CAO_ASPIRE_SOURCE` | Passes `--source` to `serve` so that it ingests a verified canonical snapshot directory into the namespace before serving. Snapshot ingestion and native collection are alternatives, so this turns collection off. |
 | `CAO_ASPIRE_EPHEMERAL_POSTGRES` | Runs PostgreSQL without the persistent data volume, with a new random admin password that is never written to `.tmp/aspire/`. Every run starts from an empty database. The integration test sets it. |
+| `CAO_ASPIRE_POSTGRES_URL` | Uses an existing PostgreSQL server instead of the container, for hosts without a container runtime. Set it to an admin URL of the form `postgresql://user:password@127.0.0.1:5432/database`. The host must be a loopback IP literal, and the user, password, and database name must not need URL escaping. It can't be combined with `CAO_ASPIRE_EPHEMERAL_POSTGRES`. |
 | `CAO_ASPIRE_AZURITE` | Set to `true` to start the Azurite Blob emulator and run the Blob adapter test against it. Any value other than `true`, `false`, or empty fails. |
 | `CAO_MARKETPLACE_POLICY_PATH` | Overrides the policy file. The default is `.github/workflows/cao.json`. |
 
@@ -409,6 +410,42 @@ changes the operating system trust store. The `http` profile avoids that
 change, matching the other local telemetry stacks in
 `server/LOCAL-TELEMETRY.md`. Browser login to the Aspire dashboard stays
 enabled.
+
+## Agentic DevOps QA workflow
+
+`.github/workflows/aspire-devops-qa.md` is a standalone gh-aw workflow. It
+doesn't import the CAO control plane and works only on this repository. It
+runs every 30 minutes and on manual dispatch. It skips while one of its draft
+pull requests is still open. Each run uses the pi engine:
+
+1. It starts the AppHost with synthetic `simulator` data. Because the agent
+   sandbox has no container runtime, `scripts/aspire-qa-stack.sh start` runs a
+   throwaway PostgreSQL server on loopback from the runner's binaries and
+   passes it in `CAO_ASPIRE_POSTGRES_URL`.
+2. A simulated DevOps user tries one dashboard task with Playwright and
+   writes a report.
+3. The agent correlates failures in the report with `aspire otel spans`,
+   `aspire otel logs`, and `aspire logs dashboard`. API error responses carry
+   a `traceId` that matches the failing `cao_dashboard.query.execute` span.
+4. It fixes failing queries, unregistered SQL sources, and missing or empty
+   data. It then runs `scripts/aspire-qa-stack.sh restart` and repeats the
+   task, up to four iterations.
+5. It proposes the validated fix as one draft pull request, limited to the
+   server, server specification, and dashboard source paths. Evidence is
+   uploaded as an artifact.
+
+You can run the same stack locally without Docker:
+
+```bash
+scripts/aspire-qa-stack.sh start   # PostgreSQL + AppHost, waits for dashboard
+scripts/aspire-qa-stack.sh restart # rebuild after a fix, same data
+scripts/aspire-qa-stack.sh reset   # restart with an empty database
+scripts/aspire-qa-stack.sh stop
+```
+
+The script keeps its state, including the generated PostgreSQL password and
+the signed-in dashboard URL, in `/tmp/gh-aw/agent/aspire-qa` with owner-only
+permissions. Override the location with `CAO_ASPIRE_QA_STATE`.
 
 ## Data and secrets
 
