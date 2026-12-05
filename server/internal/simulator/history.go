@@ -132,6 +132,9 @@ func (s Scenario) historyResponse(writer http.ResponseWriter, request *http.Requ
 		}}}, true, nil
 	case rest == fmt.Sprintf("actions/workflows/%d/runs", historyWorkflowID):
 		return s.historyRuns(writer, request, name, true)
+	case strings.HasPrefix(rest, "actions/artifacts/"):
+		archive, err := s.historyArtifact(name, strings.TrimPrefix(rest, "actions/artifacts/"))
+		return archive, true, err
 	case strings.HasPrefix(rest, "actions/runs/"):
 		return s.historyRunResource(name, strings.TrimPrefix(rest, "actions/runs/"))
 	}
@@ -191,7 +194,10 @@ func (s Scenario) historyRunResource(name, resource string) (any, bool, error) {
 	run := s.History.Run(index-1, offset)
 	switch {
 	case len(parts) == 2 && parts[1] == "artifacts":
-		return map[string]any{"total_count": 0, "artifacts": []any{}}, true, nil
+		return map[string]any{"total_count": 1, "artifacts": []any{map[string]any{
+			"id": run.ID, "name": "usage", "expired": false,
+			"workflow_run": map[string]any{"id": run.ID},
+		}}}, true, nil
 	case len(parts) >= 3 && parts[1] == "attempts" && parts[2] == strconv.Itoa(run.Attempt):
 		if len(parts) == 3 {
 			return s.nativeRun(index, run), true, nil

@@ -170,6 +170,17 @@ ignored `.tmp/aspire/collector/` directory with `0600` permissions:
 The collector reads from `github-simulator` through `CAO_COLLECT_GITHUB_API_URL`.
 All data in the `aspire-simulator` namespace is synthetic. With the defaults it
 holds 84 runs: 3 repositories × 7 days × 4 runs.
+Each run exposes a minimal `usage` ZIP containing `aw_session.jsonl` (UAS)
+and `aw_info.json` for exact repository/run/attempt verification. Synthetic
+usage, MCP, firewall, and skill events feed the normal native collector and
+canonical dashboard projection; no dashboard fixtures or runner logs are needed.
+
+Downloading **just the UAS** is not currently supported: the Actions API
+downloads whole artifact ZIPs, gh-aw bundles the UAS with other usage files,
+and CAO requires the identity sidecar. A gh-aw follow-up should publish a
+dedicated UAS-only artifact with repository, run, and attempt identity embedded
+in a documented session event. CAO can then explicitly support and verify that
+artifact without downloading the larger usage bundle or weakening identity checks.
 
 ### GitHub mode
 

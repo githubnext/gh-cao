@@ -1,6 +1,8 @@
 package simulator
 
 import (
+	"archive/zip"
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -15,6 +17,43 @@ import (
 	"testing"
 	"time"
 )
+
+func TestSyntheticHistoryUsageArchive(t *testing.T) {
+	scenario := Scenario{Name: "uas-archive", Repositories: 2,
+		History: &History{Days: 1, RunsPerDay: 1, AsOf: "2026-10-01T12:00:00Z"}}
+	api, err := NewAPIHandler(scenario, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var previous []byte
+	for range 2 {
+		response := httptest.NewRecorder()
+		api.ServeHTTP(response, httptest.NewRequestWithContext(t.Context(), http.MethodGet,
+			"http://127.0.0.1/api/v3/repos/simulator/repo-00002/actions/artifacts/2/zip", nil))
+		if response.Code != http.StatusOK || response.Header().Get("Content-Type") != "application/zip" ||
+			response.Header().Get("X-RateLimit-Remaining") == "" {
+			t.Fatalf("artifact download: status=%d headers=%v", response.Code, response.Header())
+		}
+		content := response.Body.Bytes()
+		if previous != nil && !bytes.Equal(previous, content) {
+			t.Fatal("synthetic UAS ZIP must be deterministic")
+		}
+		previous = bytes.Clone(content)
+		archive, err := zip.NewReader(bytes.NewReader(content), int64(len(content)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(archive.File) != 2 || archive.File[0].Name != "aw_info.json" || archive.File[1].Name != "aw_session.jsonl" {
+			t.Fatal("usage ZIP must contain only exact-attempt identity and the UAS")
+		}
+	}
+	response := httptest.NewRecorder()
+	api.ServeHTTP(response, httptest.NewRequestWithContext(t.Context(), http.MethodGet,
+		"http://127.0.0.1/repos/simulator/repo-00001/actions/artifacts/2/zip", nil))
+	if response.Code != http.StatusNotFound {
+		t.Fatalf("another repository's artifact must not be downloadable: %d", response.Code)
+	}
+}
 
 func TestSyntheticHistoryPaginatesAndRestrictsSevenDays(t *testing.T) {
 	asOf := time.Date(2026, 10, 1, 12, 0, 0, 0, time.UTC)
@@ -148,8 +187,8 @@ func TestSyntheticHistoryServesNativeCollectionEndpoints(t *testing.T) {
 		Jobs []any `json:"jobs"`
 	}
 	get(fmt.Sprintf("/repos/simulator/repo-00002/actions/runs/%d/attempts/1/jobs?per_page=100&page=1", run.ID), &jobs)
-	if artifacts.Artifacts == nil || len(artifacts.Artifacts) != 0 || jobs.Jobs == nil || len(jobs.Jobs) != 0 {
-		t.Fatal("native artifact and job listings must be present and empty")
+	if len(artifacts.Artifacts) != 1 || jobs.Jobs == nil || len(jobs.Jobs) != 0 {
+		t.Fatal("native history must expose one usage artifact and an empty job listing")
 	}
 }
 
