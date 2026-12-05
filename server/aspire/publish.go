@@ -20,6 +20,7 @@ const (
 	publishQueriesPath           = "/app/queries/database.json"
 	publishDashboardPort         = 8080
 	publishHealthPort            = 8081
+	publishCollectDebug          = "cao:collect:*"
 	publishRuntimeURLSecret      = "cao-postgres-runtime-url" //nolint:gosec // Key Vault secret name, not a credential.
 	publishCollectWindowDays     = "7"
 	publishCollectQueueMaxLength = "200000"
@@ -216,6 +217,8 @@ func configurePublish(builder aspire.DistributedApplicationBuilder, layout repos
 			WithEnvironment("CAO_COLLECT_CONTROL_REPOSITORY", controlRepository).
 			WithEnvironment("CAO_COLLECT_QUEUE_MAX_LENGTH", publishCollectQueueMaxLength).
 			WithEnvironment("CAO_COLLECT_WINDOW_DAYS", publishCollectWindowDays).
+			WithEnvironment("OTEL_SERVICE_NAME", "collector").
+			WithEnvironment("DEBUG", publishCollectDebug).
 			WaitForCompletion(provision)
 	}
 	collector("collector", []string{"collect", "--database-queries", publishQueriesPath}).

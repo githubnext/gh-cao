@@ -256,7 +256,13 @@ Aspire 17.0.0 can't express these reviewed settings through the Go SDK:
 | ACR with admin disabled; 30-day Log Analytics with environment diagnostics | Aspire defaults |
 | Health port 8081 reachable only by the platform | `additionalPortMappings` exposes 8081 to apps in the environment |
 | 1 CPU and 2 GiB, `maxReplicas` 1 | `minReplicas` 1 only |
-| Job `replicaTimeout` 7200 and retry limit 0 | `replicaTimeout` 1800 |
+| Job `replicaTimeout` 7200; retry limit 0 (provision) or 1 (backfill) | `replicaTimeout` 1800, default retries |
+| Postgres storage `autoGrow`, UTF8 `en_US.utf8` database | No auto-grow; server default charset; zone `1` and explicit password auth |
+| Per-role identity holds AcrPull | Extra shared `apps` identity with AcrPull attached to every app |
+| Environment `azure-monitor` logs with diagnostic settings | `log-analytics` destination using the workspace shared key |
+| `Consumption` workload profile set on each app | `consumption` profile on the environment only |
+| Probe timeouts and initial delays from the reviewed template | Aspire defaults: 5-second initial delay, 1-second startup and liveness timeout |
+| `CAO_ALLOWED_HOSTS` uses `${namePrefix}` | Uses the Aspire app name `dashboard` |
 | `runtimeEnabled` gating, optional OTLP and Application Insights | Not modeled |
 | No Aspire dashboard; telemetry in Log Analytics | Aspire dashboard component (`dotNetComponents`) |
 | `${namePrefix}` naming and tags | Aspire names such as `dashboard` and `vault-<hash>` |
