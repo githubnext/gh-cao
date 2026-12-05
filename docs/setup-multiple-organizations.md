@@ -58,8 +58,8 @@ prove enterprise membership or installation reach. Prefer
 [verified approved-App reuse](authentication.md#reuse-approved-apps) when
 connecting existing Apps.
 Setup prepares validation, shared runtime and missing baseline policy, then
-configures scoped authentication. Setup does not configure Pages; the hosted
-dashboard requires restricted access for non-public evidence.
+configures scoped authentication. Setup does not configure Pages. For the hosted
+dashboard, require restricted access for non-public evidence.
 
 For credential-only changes after setup, inspect a dry run before applying:
 
