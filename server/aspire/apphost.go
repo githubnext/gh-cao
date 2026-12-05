@@ -51,10 +51,19 @@ func run() error {
 		return buildAndRun(builder)
 	}
 
-	// The administrator password must outlive the AppHost because the
-	// persistent data volume keeps the role it initialized. It stays in the
-	// ignored .tmp directory with owner-only permissions, never in source.
-	adminPassword, err := loadOrCreateSecret(layout.adminPasswordFile())
+	// Ephemeral runs (CI integration tests) use a session-lifetime container
+	// without a data volume, so they never share state with a developer's
+	// persistent database and leave nothing behind after `aspire stop`.
+	ephemeral := os.Getenv("CAO_ASPIRE_EPHEMERAL_POSTGRES") != ""
+	// Otherwise the administrator password must outlive the AppHost because
+	// the persistent data volume keeps the role it initialized. It stays in
+	// the ignored .tmp directory with owner-only permissions, never in source.
+	var adminPassword string
+	if ephemeral {
+		adminPassword, err = randomHex(32)
+	} else {
+		adminPassword, err = loadOrCreateSecret(layout.adminPasswordFile())
+	}
 	if err != nil {
 		return err
 	}
@@ -115,9 +124,11 @@ func run() error {
 		aspire.AddPostgresUserName(postgresUser), aspire.AddPostgresPassword(postgresPassword)).
 		WithImageTag(postgresImageTag).
 		WithEnvironment("POSTGRES_DB", postgresDatabase).
-		WithArgs([]string{"-c", "max_locks_per_transaction=512"}).
-		WithDataVolume(&aspire.WithDataVolumeOptions{Name: ptr(postgresDataVolume)}).
-		WithLifetime(aspire.ContainerLifetimePersistent)
+		WithArgs([]string{"-c", "max_locks_per_transaction=512"})
+	if !ephemeral {
+		postgres.WithDataVolume(&aspire.WithDataVolumeOptions{Name: ptr(postgresDataVolume)}).
+			WithLifetime(aspire.ContainerLifetimePersistent)
+	}
 
 	// provision-local only accepts a loopback IP literal, so the URL is built
 	// from 127.0.0.1 and the allocated host port rather than the "localhost"

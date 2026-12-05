@@ -7,6 +7,7 @@ on:
       - .golangci.yml
       - scripts/ci-test-plan.mjs
       - scripts/run-unit-area.mjs
+      - scripts/test-aspire-apphost.mjs
       - tests/unit/cao-go-ci-plan.test.mjs
       - internal/dashboardquery/**
       - internal/valueprocedure/**
@@ -40,6 +41,7 @@ on:
       - .golangci.yml
       - scripts/ci-test-plan.mjs
       - scripts/run-unit-area.mjs
+      - scripts/test-aspire-apphost.mjs
       - tests/unit/cao-go-ci-plan.test.mjs
       - internal/dashboardquery/**
       - internal/valueprocedure/**
@@ -92,6 +94,7 @@ jobs:
       query: ${{ steps.plan.outputs.query }}
       integration: ${{ steps.plan.outputs.integration }}
       aspire: ${{ steps.plan.outputs.aspire }}
+      aspire-integration: ${{ steps.plan.outputs.aspireIntegration }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -434,9 +437,42 @@ jobs:
         working-directory: server/aspire
         run: golangci-lint run --config ../.golangci.yml ./...
 
+  aspire-integration:
+    name: Aspire AppHost end-to-end integration
+    needs: changes
+    if: needs.changes.outputs.aspire-integration == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      ASPIRE_CLI_TELEMETRY_OPTOUT: "true"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@0a12ed9d6a96ab950c8f026ed9f722fe0da7ef32 # v5.0.2
+        with:
+          go-version-file: server/aspire/go.mod
+          # The AppHost runs the server module; cache its dependencies.
+          cache-dependency-path: server/go.sum
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: dashboard/site/package-lock.json
+      - name: Install dashboard site dependencies
+        run: npm ci --prefix dashboard/site
+      - name: Install pinned Aspire CLI
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --proto '=https' https://aspire.dev/install.sh |
+            bash -s -- --version 17.0.0
+          echo "$HOME/.aspire/bin" >> "$GITHUB_PATH"
+      - name: Run the AppHost and verify the dashboard end to end
+        run: npm run dashboard:aspire:integration
+
   server-checks:
     name: Go format, lint, and tests
-    needs: [changes, server-quality, server-tests, server-integration, shared-query, aspire-apphost]
+    needs: [changes, server-quality, server-tests, server-integration, shared-query, aspire-apphost, aspire-integration]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 1

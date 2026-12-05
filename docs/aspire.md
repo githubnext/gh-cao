@@ -80,6 +80,27 @@ regenerate it, then vet and test the AppHost module. The **Aspire AppHost
 format, lint, and tests** job in `.github/workflows/cgo.yml` runs the same
 command, plus golangci-lint, with the pinned Aspire CLI.
 
+Run `npm run dashboard:aspire:integration` to test the whole AppHost end to
+end. The script starts the AppHost with `aspire start --isolated`, an ephemeral
+PostgreSQL container, and the simulator collector, and waits for `dashboard`
+to become healthy. It then checks, over the real HTTP API:
+
+- the served site and the signed-in URL;
+- that the API rejects unauthenticated requests;
+- that native collection is healthy and has no dead letters;
+- that the repositories come from the simulator;
+- that a Dashboard Language query over `$runs` returns rows.
+
+It prints resource logs on failure and always stops its own AppHost by PID.
+It refuses to run while another AppHost from the same checkout is running,
+because `aspire describe`, `wait`, and `logs` select an AppHost by path. Run it
+from a separate worktree instead. `aspire.config.json` pins the Aspire
+dashboard ports, so a second worktree also needs different ports there. The
+**Aspire AppHost end-to-end integration** job in `.github/workflows/cgo.yml`
+runs the script when the AppHost, production server sources, or CI inputs
+change. `CAO_ASPIRE_TEST_STARTUP_SECONDS` (default 900) and
+`CAO_ASPIRE_TEST_INGESTION_SECONDS` (default 300) bound the waits.
+
 ## Configuration
 
 Set these variables in the shell before you start the AppHost:
@@ -95,6 +116,7 @@ Set these variables in the shell before you start the AppHost:
 | `CAO_ASPIRE_DELVE` | Runs `dashboard` under a headless Delve server on `127.0.0.1:2345`. The server waits until a debugger attaches. |
 | `CAO_ASPIRE_DEBUG` | Overrides the server's `DEBUG` categories. The default is `cao:server,cao:server:*`. |
 | `CAO_ASPIRE_SOURCE` | Passes `--source` to `serve` so that it ingests a verified canonical snapshot directory into the namespace before serving. Snapshot ingestion and native collection are alternatives, so this turns collection off. |
+| `CAO_ASPIRE_EPHEMERAL_POSTGRES` | Runs PostgreSQL without the persistent data volume, with a new random admin password that is never written to `.tmp/aspire/`. Every run starts from an empty database. The integration test sets it. |
 | `CAO_ASPIRE_AZURITE` | Set to `true` to start the Azurite Blob emulator and run the Blob adapter test against it. Any value other than `true`, `false`, or empty fails. |
 | `CAO_MARKETPLACE_POLICY_PATH` | Overrides the policy file. The default is `.github/workflows/cao.json`. |
 
@@ -389,7 +411,8 @@ If the dashboard's API calls return `401`, open the **Dashboard (signed in)**
 URL again. Each run issues a new access token and can pick a new port, so a
 tab or bookmark from an earlier run keeps a stale token.
 
-- The PostgreSQL admin password is created on the first run in
+- Unless `CAO_ASPIRE_EPHEMERAL_POSTGRES` is set, the PostgreSQL admin
+  password is created on the first run in
   `.tmp/aspire/postgres-admin-password` with owner-only `0600` permissions.
   The persistent volume keeps the role that password created, so the file and
   volume belong together. The AppHost refuses to start if the file is

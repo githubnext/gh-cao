@@ -20,6 +20,7 @@
     "dashboard:aspire:start": "ASPIRE_CLI_TELEMETRY_OPTOUT=true aspire run --apphost server/aspire/apphost.go --detach",
     "dashboard:aspire:stop": "ASPIRE_CLI_TELEMETRY_OPTOUT=true aspire stop --apphost server/aspire/apphost.go",
     "dashboard:aspire:test": "ASPIRE_CLI_TELEMETRY_OPTOUT=true aspire restore --apphost server/aspire/apphost.go && go -C server/aspire vet ./... && go -C server/aspire test ./...",
+    "dashboard:aspire:integration": "node scripts/test-aspire-apphost.mjs",
     "dashboard:server:lgtm-up": "bash scripts/container-compose.sh -f server/lgtm-compose.yml up -d",
     "dashboard:server:lgtm-down": "bash scripts/container-compose.sh -f server/lgtm-compose.yml down",
     "dashboard:server:redis-down": "bash scripts/container-compose.sh -f server/docker-compose.yml down",
