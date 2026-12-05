@@ -433,11 +433,16 @@ func TestNativeSetupGuidedAuthenticationByVisibility(t *testing.T) {
 				}
 				if test.wantAuth {
 					choices := "enterprise-app, github-app, token"
+					note := "one same-owner fine-grained read/write PAT pair"
 					if strings.HasPrefix(test.scope, "other/") {
 						choices = "enterprise-app"
+						note = "Multi-org scope requires approved GitHub Apps"
 					}
 					if prompt.labels[1] != "Authentication ("+choices+")" {
 						t.Fatalf("wrong authentication choices: %s", prompt.labels[1])
+					}
+					if !strings.Contains(cmd.ErrOrStderr().(*bytes.Buffer).String(), note) {
+						t.Fatalf("authentication guidance missing %q", note)
 					}
 				}
 				return

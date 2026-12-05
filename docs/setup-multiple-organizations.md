@@ -5,8 +5,10 @@ description: Install a CAO control plane across organizations using enterprise-o
 
 For non-public targets, reuse approved enterprise-owned private Apps within one
 enterprise, or create them with the required approval and install them separately
-on every enrolled organization. A permitted [owner-scoped PAT setup](setup-fine-grained-pat.md)
-is another option. Public-only monitoring needs no automation App/PAT.
+on every enrolled organization. PATs cannot span owners; if suitable Apps are
+unavailable, use separate control planes with
+[same-owner PATs](setup-fine-grained-pat.md) where permitted.
+Public-only monitoring needs no automation App/PAT.
 See [setup combinations](setup-compatibility.md) for visibility and role boundaries,
 including GitHub Enterprise Cloud data residency on `*.ghe.com`.
 
@@ -55,10 +57,9 @@ installations. The legacy `enterprise-app` path stores credentials; it does not
 prove enterprise membership or installation reach. Prefer
 [verified approved-App reuse](authentication.md#reuse-approved-apps) when
 connecting existing Apps.
-Setup prepares Activity, Dashboard, validation, shared runtime and missing
-baseline policy, then configures scoped authentication and Pages.
-A private repository does not guarantee private Pages: require restricted
-access for non-public evidence and decline public publication otherwise.
+Setup prepares validation, shared runtime and missing baseline policy, then
+configures scoped authentication. Setup does not configure Pages; the hosted
+dashboard requires restricted access for non-public evidence.
 
 For credential-only changes after setup, inspect a dry run before applying:
 

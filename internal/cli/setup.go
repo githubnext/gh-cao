@@ -51,7 +51,9 @@ enabled. Logs/artifacts may be unavailable; evidence is marked partial.`
 		Long: `For workflow runtime credentials, prefer enterprise-owned GitHub Apps when
 approved and you have the required rights, then organization-owned GitHub Apps,
 then explicitly scoped fine-grained token pairs when Apps are unavailable and
-the required APIs support PATs. There is no automatic fallback.
+the required APIs support PATs. PAT read and write repositories must belong to
+the control repository's owner; use GitHub Apps for multi-org access.
+There is no automatic fallback.
 
 Your local gh sign-in, runtime credentials, and CAO rollout policy are separate.
 Repository access alone does not prove permission to create or install Apps,
@@ -92,7 +94,7 @@ coverage after installation; browser approval does not change CAO policy.
 	enterprise := operatorCommand("enterprise-app", "Configure existing enterprise-owned GitHub Apps", cobra.NoArgs, appendFlags(common,
 		textFlag("read-client-id", "Read App client ID"), textFlag("write-client-id", "Write App client ID"),
 	), authenticate)
-	token := operatorCommand("token", "Configure explicitly scoped fine-grained PAT pairs", cobra.NoArgs, appendFlags(common,
+	token := operatorCommand("token", "Configure one same-owner fine-grained PAT pair", cobra.NoArgs, appendFlags(common,
 		textFlag("expires-in", "Token expiration in days, 1 through 366 (default 30)"),
 		boolFlag("no-open", "Print token-creation URLs instead of opening them"),
 		boolFlag("keep-existing", "Preserve existing token secrets"),

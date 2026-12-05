@@ -105,6 +105,21 @@ func TestSetupCommandHierarchy(t *testing.T) {
 	}
 }
 
+func TestSetupAuthHelpDescribesPATBoundary(t *testing.T) {
+	for _, args := range [][]string{{"setup", "auth", "--help"}, {"setup", "auth", "token", "--help"}} {
+		root, stdout, _ := testCommand(t, nil, nil)
+		root.SetArgs(args)
+		if err := root.ExecuteContext(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+		for _, want := range []string{"control repository's owner", "multi-org"} {
+			if !strings.Contains(strings.ToLower(stdout.String()), strings.ToLower(want)) {
+				t.Fatalf("%v help omits %q: %s", args, want, stdout)
+			}
+		}
+	}
+}
+
 func TestSetupGitHubAppDryRunIsNative(t *testing.T) {
 	t.Chdir(t.TempDir())
 	t.Setenv("PATH", "")

@@ -54,10 +54,9 @@ yourself when you are ready to share it.
   separate GitHub Actions step checks and delivers only the workflow's declared
   *safe outputs*, such as an issue, comment, or pull request. Review mode is the
   default and routes those outputs to the configured review repository. Live
-  outputs to targets require explicit policy and write access. When you
-  configure cross-repository credentials, use separate read and write Apps or
-  tokens. The write App covers only the control repository unless you add exact
-  destinations with `--write-repository`.
+  outputs to targets require explicit policy and write access. Use separate
+  read and write Apps or tokens. Write scope defaults to the control repository;
+  `--write-repository` replaces it. PATs are same-owner only; multi-org requires Apps.
 - **Credential preference:** enterprise-owned Apps first, then
   organization-owned Apps, then fine-grained token pairs. Setup never falls
   back silently. Repository access does not imply rights to create or install
@@ -76,9 +75,9 @@ yourself when you are ready to share it.
 | Monitoring collection | Each local collection pass | Approved monitoring list intersected with local `gh` access | Local session; no new credential |
 | Authentication profile | After target and workflow requirements are known | Visibility, declared permissions, and the operator's App/token administration rights | Actions variables and secrets |
 | Read credential reach | `gh cao setup auth` | Control repository and exact policy allowlist | App installation or token pair |
-| Per-run read token | Each run, before the agent starts | The workflow's declared `read_*` permissions, narrowed to the resolved repository | Short-lived and never stored |
-| Write credential reach | `setup auth` | Control repository plus each `--write-repository` | Write App installation or token |
-| Per-output write token | Each safe output | That handler's permissions, at the admitted target only | Short-lived and never stored |
+| Per-run read credential | Before the agent starts | App: declared permissions and resolved repository; PAT: configured read scope | Short-lived App token or stored PAT |
+| Write credential reach | `setup auth` | Control repository by default, or `--write-repository` replacement set | App installation or PAT |
+| Per-output write credential | Each safe output | App: handler permissions and admitted target; PAT: configured write scope | Short-lived App token or stored PAT |
 | Enablement and mode | Your reviewed commit | Policy. `review` is the default; `live` needs explicit policy. | `cao.json` at the exact workflow SHA |
 | Run admission | Each run | Policy at the exact workflow SHA, revalidated by every worker | Run evidence |
 

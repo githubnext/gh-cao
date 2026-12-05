@@ -21,8 +21,8 @@ must resolve to its canonical name and visibility before setup proceeds.
 | Public | All public | Interactive public-only monitoring, no automation App/PAT | Same public-only profile; exact names for every owner |
 | Public | Any private/internal, including mixed public/private scope | Rejected before policy or credential changes | Rejected; use a private control |
 | Private | All public | Interactive public-only monitoring; the control's own job token reads it | Same profile; restricted remote evidence remains partial |
-| Private | Private/internal, or a mix with public | Approved private organization Apps, or permitted owner-scoped PATs | Approved enterprise Apps within one enterprise, or separate permitted PATs per owner |
-| Internal (where available) | Private/internal | Interactive setup with Apps or PATs | Same credential boundaries; internal visibility is not public visibility |
+| Private | Private/internal, or a mix with public | Approved private organization Apps, or one permitted read/write PAT pair | Approved enterprise Apps within one enterprise; PATs cannot span owners |
+| Internal (where available) | Private/internal | Interactive setup with Apps or one same-owner PAT pair | Approved multi-org Apps; internal visibility is not public visibility |
 
 Setup does not configure Pages or request public-publication consent.
 Repository contents, logs, review outputs, and operational artifacts each need
@@ -40,9 +40,9 @@ Cross-organization does not automatically mean enterprise-owned Apps are
 available. Verify that all organizations belong to the same enterprise before
 choosing that profile. A newly created private organization App cannot span
 owners. Approved App reuse still requires installations on every selected owner
-and repository. Unrelated owners may use separate approved owner-scoped PATs
-where policy and APIs allow; otherwise keep independent control planes. No
-credential or role broadens the reviewed policy.
+and repository. If a suitable multi-org App is unavailable, use independent
+control planes with approved same-owner credentials. No credential or role
+broadens the reviewed policy.
 
 ## Who can set it up?
 
@@ -66,12 +66,13 @@ default branch, empty index, and permission to push workflow files under current
 rulesets. A blocked publication leaves configuration local; it never bypasses
 protection.
 
-[Fine-grained PAT setup](setup-fine-grained-pat.md) stores control-owner tokens
-and up to three other owners' tokens in fixed `CAO_{READ,WRITE}_PAT_<n>`
-repository secrets; repository maps hold only slot **numbers**. One owner-scoped
-read credential covers that owner's exact repositories; write credentials cover
-only approved output repositories, normally the control. Keeping an existing
-secret verifies its presence, **not** its value,
+[Fine-grained PAT setup](setup-fine-grained-pat.md) stores one pair as the
+control repository secrets `GH_AW_GITHUB_READ_PAT` and
+`GH_AW_GITHUB_WRITE_PAT`. The read token covers the control repository and
+exact policy repositories under its owner; the write token covers only approved
+same-owner output repositories, normally the control. Setup rejects cross-owner
+PAT scope and does not use slots, repository maps, or a separate dispatch PAT.
+Keeping an existing secret verifies its presence, **not** its value,
 approval, expiry, API access, or effective permissions. Verify those independently
 before collection or execution. Classic PATs are not a supported automation
 profile. Target authentication and model-provider authentication are separate.

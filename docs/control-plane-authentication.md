@@ -20,8 +20,8 @@ permission ceilings, variable/secret names, and rotation, use
 | Fine-grained PATs | The operator cannot install an App and the required same-owner repositories and APIs are PAT-compatible | One user-bound read/write pair for the control repository's owner, repository-selected, and subject to organization approval |
 
 CAO does not publish Apps. A private App cannot support organizations outside its
-owning organization or enterprise. Unrelated owners need separately approved
-owner-scoped PATs where supported, or independent control planes.
+owning organization or enterprise. If no approved App can cover the intended
+owners, use independent control planes with same-owner credentials.
 See [setup combinations and verification](setup-compatibility.md) for effective
 operator permissions, visibility restrictions, and GHE.com prerequisites.
 
@@ -236,7 +236,7 @@ gh cao setup auth token \
   --write-repository acme/approved-output-repository
 ```
 
-The command creates one read/write pair for the control repository's owner.
+The command guides creation of one read/write pair for the control repository's owner.
 All exact readable repositories and approved output destinations must belong
 to that owner; setup rejects cross-owner scope before changing credentials.
 Multi-org access requires approved GitHub Apps.
