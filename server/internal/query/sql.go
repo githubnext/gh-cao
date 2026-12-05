@@ -406,12 +406,71 @@ func sqlEquals(left, right SQLColumn, unknown bool) string {
 	return equal
 }
 
+// temporalBoundField is the reserved predicate field that the dashboard query
+// compiler emits for a resolved view or query time window.
+const temporalBoundField = "@time"
+
+// temporalBoundFields lists the row timestamps a time window applies to, in
+// precedence order, matching the dashboard engine's row-time selection.
+var temporalBoundFields = []string{"observed-at", "started-at", "ended-at"}
+
+// temporalBound lowers a reserved @time window predicate to the row's first
+// available timestamp. Rows without any timestamp are not excluded, matching
+// the engine's treatment of undated rows; a relation with no timestamp column
+// is unbounded. Invalid bounds fail closed.
+func (c *sqlCompiler) temporalBound(relation SQLRelation, predicate Predicate) (string, error) {
+	var instants []string
+	for _, field := range temporalBoundFields {
+		column, exists := relation.Columns[field]
+		if !exists {
+			continue
+		}
+		switch column.Kind {
+		case SQLTimestamp:
+			instants = append(instants, "("+column.Expression+")")
+		case SQLText:
+			instants = append(instants, "CASE WHEN pg_input_is_valid(("+column.Expression+")::text, 'timestamp with time zone') THEN ("+
+				column.Expression+")::timestamptz ELSE NULL::timestamptz END")
+		}
+	}
+	var terms []string
+	for _, boundary := range []struct {
+		value    any
+		operator string
+	}{{predicate.GTE, ">="}, {predicate.LT, "<"}} {
+		if boundary.value == nil {
+			continue
+		}
+		text, ok := boundary.value.(string)
+		if !ok {
+			return "", errors.New("time window bound must be an RFC 3339 timestamp")
+		}
+		if _, err := time.Parse(time.RFC3339Nano, text); err != nil {
+			return "", errors.New("time window bound must be an RFC 3339 timestamp")
+		}
+		terms = append(terms, "instant "+boundary.operator+" "+c.bind(text)+"::timestamptz")
+	}
+	if len(instants) == 0 || len(terms) == 0 {
+		return "TRUE", nil
+	}
+	return "(SELECT instant IS NULL OR (" + strings.Join(terms, " AND ") + ") FROM (SELECT coalesce(" +
+		strings.Join(instants, ", ") + ") AS instant) AS row_time)", nil
+}
+
 func (c *sqlCompiler) filter(relation SQLRelation, filter *Filter) (string, error) {
 	if filter == nil {
 		return "TRUE", nil
 	}
 	predicates := make([]string, 0, len(filter.Predicates)+1)
 	for _, predicate := range filter.Predicates {
+		if predicate.Field == temporalBoundField {
+			condition, err := c.temporalBound(relation, predicate)
+			if err != nil {
+				return "", err
+			}
+			predicates = append(predicates, condition)
+			continue
+		}
 		column := sqlField(relation, predicate.Field)
 		if column.Kind == SQLStructured {
 			return "", errors.New("structured fields cannot be filtered")

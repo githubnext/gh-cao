@@ -316,3 +316,42 @@ func TestSQLWindowMissingFieldsCannotInjectSQL(t *testing.T) {
 		t.Fatalf("window field escaped the declared schema: %+v", plan)
 	}
 }
+
+func TestCompileSQLTimeWindowPredicateUsesRowTimestamp(t *testing.T) {
+	resolver := func(string) (SQLRelation, error) {
+		return SQLRelation{
+			SQL: "(SELECT '2026-09-23T18:00:00Z'::timestamptz AS \"started-at\", NULL::timestamptz AS \"observed-at\") AS facts",
+			Columns: map[string]SQLColumn{
+				"started-at":  {Expression: `"started-at"`, Presence: "TRUE", Kind: SQLTimestamp},
+				"observed-at": {Expression: `"observed-at"`, Presence: "TRUE", Kind: SQLTimestamp},
+			},
+		}, nil
+	}
+	definition := Definition{Name: "windowed", From: "facts", Filter: &Filter{Predicates: []Predicate{
+		{Field: "@time", GTE: "2026-09-01T00:00:00Z"}, {Field: "@time", LT: "2026-10-01T00:00:00Z"},
+	}}}
+	plan, err := CompileSQL([]Definition{definition}, []string{"windowed"}, resolver)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(plan.CTEs, `coalesce(("v0"), ("v1"))`) ||
+		!strings.Contains(plan.CTEs, "instant >= $1::timestamptz") || !strings.Contains(plan.CTEs, "instant < $2::timestamptz") ||
+		len(plan.Args) != 2 || plan.Args[0] != "2026-09-01T00:00:00Z" || plan.Args[1] != "2026-10-01T00:00:00Z" {
+		t.Fatalf("time window must bind to the row timestamp: %s %#v", plan.CTEs, plan.Args)
+	}
+	for _, bound := range []any{"not-a-time", 5} {
+		definition.Filter = &Filter{Predicates: []Predicate{{Field: "@time", GTE: bound}}}
+		if _, err := CompileSQL([]Definition{definition}, []string{"windowed"}, resolver); err == nil {
+			t.Fatalf("invalid time window bound %#v must fail closed", bound)
+		}
+	}
+	definition.Filter = &Filter{Predicates: []Predicate{{Field: "@time", GTE: "2026-09-01T00:00:00Z"}}}
+	plain, err := CompileSQL([]Definition{definition}, []string{"windowed"}, func(string) (SQLRelation, error) {
+		relation, _ := resolver("")
+		relation.Columns = map[string]SQLColumn{}
+		return relation, nil
+	})
+	if err != nil || strings.Contains(plain.CTEs, "instant") {
+		t.Fatalf("a relation without timestamps must stay unbounded: %v %s", err, plain.CTEs)
+	}
+}
