@@ -100,9 +100,14 @@ func configurePublish(builder aspire.DistributedApplicationBuilder, layout repos
 	webVault := newPublishVault(builder, "web-vault")
 	collectorVault := newPublishVault(builder, "collector-vault")
 
+	// Password authentication writes connectionstrings--* secrets into its
+	// vault. A dedicated vault keeps those admin strings away from the web and
+	// collector identities (only db-provision, which already holds the admin
+	// URL, is granted access through its PGHOST reference) and avoids a Bicep
+	// cycle: provision-vault stores the admin URL, which needs the host.
 	postgres := builder.AddAzurePostgresFlexibleServer("postgres").
 		WithPasswordAuthentication(
-			aspire.PasswordAuthenticationKeyVaultBuilder(provisionVault.resource),
+			aspire.PasswordAuthenticationKeyVaultBuilder(builder.AddAzureKeyVault("postgres-vault")),
 			aspire.PasswordAuthenticationUserName(adminUser),
 			aspire.PasswordAuthenticationPassword(adminPassword))
 	postgres.AddDatabase(publishDatabase)

@@ -232,7 +232,9 @@ The model matches the reviewed topology in these ways:
 Aspire grants Key Vault Secrets User on a whole vault, while the reviewed bundle
 grants it per secret. The model therefore uses one vault per role:
 `provision-vault`, `web-vault`, and `collector-vault`. The public web identity
-can never read the App key or the administrator URL.
+can never read the App key or the administrator URL. Postgres password
+authentication writes its `connectionstrings--*` secrets to a separate
+`postgres-vault`, which only the provisioning identity can read.
 
 The model uses the Azure networking integration for the reviewed private
 topology. The `10.45.0.0/16` VNet has a `containers` subnet delegated to the
@@ -261,12 +263,12 @@ Aspire 17.0.0 can't express these reviewed settings through the Go SDK:
 | Per-role identity holds AcrPull | Extra shared `apps` identity with AcrPull attached to every app |
 | Environment `azure-monitor` logs with diagnostic settings | `log-analytics` destination using the workspace shared key |
 | `Consumption` workload profile set on each app | `consumption` profile on the environment only |
-| Probe timeouts and initial delays from the reviewed template | Aspire defaults: 5-second initial delay, 1-second startup and liveness timeout |
+| Platform-default probe initial delay | Explicit 5-second initial delay on every probe |
 | `CAO_ALLOWED_HOSTS` uses `${namePrefix}` | Uses the Aspire app name `dashboard` |
 | `runtimeEnabled` gating, optional OTLP and Application Insights | Not modeled |
 | No Aspire dashboard; telemetry in Log Analytics | Aspire dashboard component (`dotNetComponents`) |
 | `${namePrefix}` naming and tags | Aspire names such as `dashboard` and `vault-<hash>` |
-| Postgres admin connection string not stored | `connectionstrings--*` secrets in `provision-vault` |
+| Postgres admin connection string not stored | `connectionstrings--*` secrets in `postgres-vault` |
 
 ## Debug in VS Code
 
