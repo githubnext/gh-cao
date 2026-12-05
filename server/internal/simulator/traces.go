@@ -62,7 +62,7 @@ func (s traceService) DownloadTrace(ctx context.Context, reference collectnative
 	if err != nil {
 		return collectnative.TraceBundle{}, err
 	}
-	files, err := historyUsageFiles(reference.Repository, run)
+	files, err := historyUsageFiles(reference.Repository, run, s.scenario.Seed)
 	if err != nil {
 		return collectnative.TraceBundle{}, err
 	}

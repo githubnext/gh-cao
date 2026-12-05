@@ -1,0 +1,89 @@
+package simulator
+
+import (
+	"encoding/json"
+	"fmt"
+	"math/rand/v2"
+	"strconv"
+	"time"
+)
+
+// historySession models the request/tool loop, not prompt or response content.
+// Run IDs are unique across repositories in a history. A local PRNG makes
+// pagination, concurrent downloads and adapter choice irrelevant to replay.
+func historySession(run HistoricalRun, seed int64) ([]byte, error) {
+	rng := rand.New(rand.NewPCG(uint64(seed), uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
+	turns := 2 + rng.IntN(4)
+	if rng.IntN(16) == 0 {
+		turns = 16 + rng.IntN(17)
+	}
+	conclusion, err := json.Marshal(run.Conclusion)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]byte, 0, 1600+turns*1000)
+	elapsed := 0
+	// Only fixed event names/components and simulator-owned JSON formats reach
+	// this hot path. Non-literal strings from outside it must be JSON encoded.
+	event := func(kind, component, data string, args ...any) {
+		if err != nil {
+			return
+		}
+		out = append(out, `{"type":"`...)
+		out = append(out, kind...)
+		out = append(out, `","provenance":{"phase":"agent","component":"`...)
+		out = append(out, component...)
+		out = append(out, `"},"timestamp":"`...)
+		out, err = run.CreatedAt.UTC().Add(time.Duration(elapsed) * time.Millisecond).AppendText(out)
+		out = append(out, `","data":`...)
+		if len(args) == 0 {
+			out = append(out, data...)
+		} else {
+			out = fmt.Appendf(out, data, args...)
+		}
+		out = append(out, '}', '\n')
+	}
+	event("session.format", "collector", `{"version":1}`)
+	event("workflow.info", "workflow", `{"runId":"%d","engineId":"copilot","model":"synthetic-model"}`, run.ID)
+	event("session.start", "agent", `{"sessionId":"synthetic-%d","sourceEngine":"copilot","model":"synthetic-model"}`, run.ID)
+	event("mcp.configuration", "mcp", `{"servers":[{"serverName":"github","transport":"stdio","tools":["get_file_contents","list_issues"]}]}`)
+	event("skill.invoked", "skill", `{"name":"synthetic-review","source":"repository","success":true}`)
+	var weightedTokens int
+	for turn := 1; turn <= turns; turn++ {
+		input := 2
+		if turn == 1 || rng.IntN(4) == 0 {
+			input = 1000 + rng.IntN(30_000)
+		}
+		output := 90 + rng.IntN(500)
+		if turns >= 16 && rng.IntN(8) == 0 {
+			output += 1000 + rng.IntN(4000)
+		}
+		latency := 900 + 3*output + rng.IntN(1000)
+		elapsed += latency
+		weightedTokens += input + 4*output
+		event("firewall.token_usage", "firewall",
+			`{"requestId":"synthetic-%d-%d","provider":"copilot","model":"synthetic-model","status":200,"durationMs":%d,"aic":%.4f,"usage":{"inputTokens":%d,"outputTokens":%d}}`,
+			run.ID, turn, latency, float64(input+4*output)/10_000, input, output)
+		if turn == turns || (turn > 1 && rng.IntN(4) == 0) {
+			continue
+		}
+		tool := [...]string{"get_file_contents", "list_issues"}[rng.IntN(2)]
+		id := "synthetic-call-" + strconv.Itoa(turn)
+		event("tool.execution_start", "agent", `{"toolCallId":"%s","toolName":"%s"}`, id, tool)
+		duration, size := 10+rng.IntN(600), 128+rng.IntN(8192)
+		elapsed += duration
+		event("firewall.http_access", "firewall", `{"host":"api.github.com","method":"GET","status":200,"bytes":%d,"durationMs":%d}`, size, duration)
+		event("mcp.tool_call", "mcp", `{"serverName":"github","toolName":"%s","toolCallId":"%s","status":"success","durationMs":%d,"inputSize":%d,"outputSize":%d}`, tool, id, duration, 32+rng.IntN(128), size)
+		event("tool.execution_complete", "agent", `{"toolCallId":"%s","success":true}`, id)
+	}
+	exitCode := 0
+	if run.Conclusion != "success" {
+		exitCode = 1
+	}
+	event("session.result", "agent", `{"status":%s,"numTurns":%d,"durationMs":%d,"totalCostUsd":%.6f}`, conclusion, turns, elapsed, float64(weightedTokens)/1_000_000)
+	event("execution.result", "execution", `{"outcome":%s,"exitCode":%d,"durationMs":%d}`, conclusion, exitCode, elapsed)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
