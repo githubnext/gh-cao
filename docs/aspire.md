@@ -175,8 +175,8 @@ CAO_ASPIRE_AZURITE=true npm run dashboard:aspire
 ```
 
 The AppHost adds a plain container resource for the official Azurite image from
-the Microsoft Container Registry. It doesn't use the Aspire Azure hosting
-integration, so it adds no hosting packages. Each session generates a
+the Microsoft Container Registry. It doesn't use the Aspire Azure Storage
+hosting integration. Each session generates a
 fresh 32-byte account key for the synthetic `caoaspire` account and stores it
 as a secret parameter. The `azurite-blob-test` resource then runs
 `TestAzuriteBlobStoreIntegration` against the emulator: immutable object writes,
@@ -190,6 +190,63 @@ binding, and it fails closed otherwise. No local emulator covers Azure Data
 Explorer, Entra, Key Vault, managed identity, or Container Apps networking, so
 the emulator tests the Blob adapter only. Validate an Azure deployment as
 described in [the Azure guide](deployment-azure.md).
+
+## Compare with the Azure Bicep
+
+In publish mode, `server/aspire/publish.go` models the reviewed Azure Container
+Apps topology so that `aspire publish` can emit comparable Bicep. Use the output
+only for comparison. The offline review bundle from
+`gh cao deploy init --deployment azure-container-apps` remains the only
+supported Azure deployment input. Never run `aspire deploy` against it.
+
+Publish into the ignored `.tmp/` directory. Every parameter needs a value in
+non-interactive mode. Credentials become `@secure()` Bicep parameters, so the
+placeholder values below never appear in the output:
+
+```sh
+args=()
+for p in postgres-admin-password postgres-owner-password postgres-runtime-password \
+  postgres-run-retention-days github-client-id github-client-secret github-admin-users \
+  github-allowed-orgs github-allowed-teams github-allowed-users trusted-proxy-cidrs \
+  session-secret github-webhook-secret github-app-id native-inventory-digest \
+  control-repository collector-private-key; do
+  args+=("Parameters__${p}=PLACEHOLDER")
+done
+env "${args[@]}" aspire publish --apphost server/aspire/apphost.go \
+  -o .tmp/aspire/publish --non-interactive
+diff -ru internal/topology/assets/container-apps .tmp/aspire/publish
+```
+
+The model matches the reviewed topology in these ways:
+
+- It has the same Dockerfile stages and entrypoints.
+- The dashboard has the same arguments, environment, and namespaces, external
+  ingress on port 8080, and one replica.
+- `db-provision` and `backfill` are manual jobs.
+- `collector` is an always-on app that is the only role holding the GitHub App
+  key.
+- Key Vault holds the same secret names.
+
+Aspire grants Key Vault Secrets User on a whole vault, while the reviewed bundle
+grants it per secret. The model therefore uses one vault per role:
+`provision-vault`, `web-vault`, and `collector-vault`. The public web identity
+can never read the App key or the administrator URL. The Azure Container Apps
+Aspire dashboard component is disabled.
+
+Aspire 17.0.0 can't express these reviewed settings through the Go SDK:
+
+| Reviewed setting | Aspire output |
+|------------------|---------------|
+| Private VNet, delegated subnets, NAT egress, private DNS, Postgres public access disabled | Public Postgres with an `AllowAllAzureIps` firewall rule |
+| Postgres `Standard_B2s` | `Standard_B1ms` |
+| `uriComponent()` on database URL passwords | Raw passwords, so they must be URL-unreserved, for example hex |
+| Key Vault purge protection and 90-day soft delete; one vault with per-secret roles | Defaults; one vault per role |
+| ACR with admin disabled; 30-day Log Analytics with environment diagnostics | Aspire defaults |
+| Dashboard TCP probes, 1 CPU and 2 GiB, `maxReplicas` 1 | `minReplicas` 1 only |
+| Job `replicaTimeout` 7200 and retry limit 0 | `replicaTimeout` 1800 |
+| `runtimeEnabled` gating, optional OTLP and Application Insights | Not modeled |
+| `${namePrefix}` naming and tags | Aspire names such as `dashboard` and `vault-<hash>` |
+| Postgres admin connection string not stored | `connectionstrings--*` secrets in `provision-vault` |
 
 ## Debug in VS Code
 

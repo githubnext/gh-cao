@@ -1,10 +1,11 @@
 // Aspire Go AppHost for the local CAO dashboard server.
 //
-// It orchestrates the same topology as `gh cao dashboard` for local
+// In run mode it orchestrates the same topology as `gh cao dashboard` for local
 // development and debugging: a PostgreSQL container, the one-shot
 // `cao-dashboard database provision-local` role and schema bootstrap, the
 // dashboard site build, and `cao-dashboard serve` with OTLP telemetry sent to
-// the Aspire dashboard. See docs/aspire.md for usage.
+// the Aspire dashboard. In publish mode (publish.go) it models the reviewed
+// Azure Container Apps topology for comparison only. See docs/aspire.md.
 package main
 
 import (
@@ -41,6 +42,14 @@ func run() error {
 		return fmt.Errorf("resolve AppHost directory: %s", aspire.FormatError(err))
 	}
 	layout := newRepositoryLayout(appHostDirectory)
+	publishing, err := builder.ExecutionContext().IsPublishMode()
+	if err != nil {
+		return fmt.Errorf("resolve execution context: %s", aspire.FormatError(err))
+	}
+	if publishing {
+		configurePublish(builder, layout)
+		return buildAndRun(builder)
+	}
 
 	// The administrator password must outlive the AppHost because the
 	// persistent data volume keeps the role it initialized. It stays in the
@@ -178,6 +187,10 @@ func run() error {
 		configureAzurite(builder, azurite, layout)
 	}
 
+	return buildAndRun(builder)
+}
+
+func buildAndRun(builder aspire.DistributedApplicationBuilder) error {
 	app, err := builder.Build()
 	if err != nil {
 		return fmt.Errorf("build Aspire application: %s", aspire.FormatError(err))

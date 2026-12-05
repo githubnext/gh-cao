@@ -1,0 +1,215 @@
+package main
+
+import (
+	"apphost/modules/aspire"
+)
+
+// Names and values shared with the reviewed Container Apps topology in
+// internal/topology/assets/container-apps/main.bicep. `aspire publish` output
+// is a comparison aid only; the offline review bundle from
+// `gh cao deploy init --deployment azure-container-apps` stays authoritative.
+const (
+	publishDatabase              = "cao"
+	publishAdminUser             = "caoadmin"
+	publishRuntimeLogin          = "cao_runtime_login"
+	publishDatabaseNamespace     = "azure-dashboard"
+	publishOperationalNamespace  = "azure-dashboard-operational"
+	publishPolicyPath            = "/app/.github/workflows/cao.json"
+	publishQueriesPath           = "/app/queries/database.json"
+	publishDashboardPort         = 8080
+	publishRuntimeURLSecret      = "cao-postgres-runtime-url" //nolint:gosec // Key Vault secret name, not a credential.
+	publishCollectWindowDays     = "7"
+	publishCollectQueueMaxLength = "200000"
+)
+
+// publishOperationalLimits mirrors the reviewed operational cache budgets.
+var publishOperationalLimits = [][2]string{
+	{"CAO_OPERATIONAL_CACHE_MAX_BYTES", "33554432"},
+	{"CAO_OPERATIONAL_CACHE_MAX_VALUE_BYTES", "4194304"},
+	{"CAO_OPERATIONAL_CACHE_MAX_ENTRIES", "1024"},
+	{"CAO_OPERATIONAL_PROTECTED_MAX_BYTES", "134217728"},
+	{"CAO_OPERATIONAL_PROTECTED_MAX_ENTRIES", "200000"},
+}
+
+// configurePublish models the Azure Container Apps topology for
+// `aspire publish`. It never runs local-only resources (the site build,
+// simulator, Azurite, loopback URLs, or checkout paths) and declares every
+// credential as an unset parameter so no secret value is generated or
+// written into the output.
+func configurePublish(builder aspire.DistributedApplicationBuilder, layout repositoryLayout) {
+	secret := func(name string) aspire.ParameterResource {
+		return builder.AddParameter(name, &aspire.AddParameterOptions{Secret: ptr(true)})
+	}
+	value := func(name string) aspire.ParameterResource {
+		return builder.AddParameter(name)
+	}
+
+	adminUser := builder.AddParameter("postgres-admin-user",
+		&aspire.AddParameterOptions{Value: ptr(publishAdminUser), PublishValueAsDefault: ptr(true)})
+	adminPassword := secret("postgres-admin-password")
+	ownerPassword := secret("postgres-owner-password")
+	runtimePassword := secret("postgres-runtime-password")
+	retentionDays := value("postgres-run-retention-days")
+	githubClientID := value("github-client-id")
+	githubClientSecret := secret("github-client-secret")
+	githubAdminUsers := value("github-admin-users")
+	githubAllowedOrgs := value("github-allowed-orgs")
+	githubAllowedTeams := value("github-allowed-teams")
+	githubAllowedUsers := value("github-allowed-users")
+	trustedProxyCIDRs := value("trusted-proxy-cidrs")
+	sessionSecret := secret("session-secret")
+	webhookSecret := secret("github-webhook-secret")
+	githubAppID := value("github-app-id")
+	inventoryDigest := value("native-inventory-digest")
+	controlRepository := value("control-repository")
+	collectorPrivateKey := secret("collector-private-key")
+
+	// The public Aspire dashboard component is not part of the reviewed
+	// topology; telemetry stays with Log Analytics and the optional OTLP path.
+	builder.AddAzureContainerAppEnvironment("apps").
+		WithDashboard(&aspire.WithDashboardOptions{Enable: ptr(false)})
+
+	// Aspire grants each referencing identity Key Vault Secrets User on the
+	// whole vault, whereas the reviewed bundle scopes that role per secret.
+	// One vault per role keeps the same least-privilege boundary: the public
+	// web identity can never read the App private key or administrator URL.
+	provisionVault := newPublishVault(builder, "provision-vault")
+	webVault := newPublishVault(builder, "web-vault")
+	collectorVault := newPublishVault(builder, "collector-vault")
+
+	postgres := builder.AddAzurePostgresFlexibleServer("postgres").
+		WithPasswordAuthentication(
+			aspire.PasswordAuthenticationKeyVaultBuilder(provisionVault.resource),
+			aspire.PasswordAuthenticationUserName(adminUser),
+			aspire.PasswordAuthenticationPassword(adminPassword))
+	postgres.AddDatabase(publishDatabase)
+	host := postgres.GetConnectionProperty("Host")
+
+	// The reviewed bundle applies uriComponent() to each password. The Go
+	// SDK cannot request the "uri" value format, so these URLs embed the raw
+	// password and require URL-unreserved passwords (for example hex).
+	adminURL := aspire.RefExpr("postgresql://%s:%s@%s:5432/"+publishDatabase+"?sslmode=verify-full",
+		adminUser, adminPassword, host)
+	runtimeURL := aspire.RefExpr("postgresql://"+publishRuntimeLogin+":%s@%s:5432/"+publishDatabase+
+		"?sslmode=verify-full&options=-csearch_path%%3Dcao", runtimePassword, host)
+
+	image := func(name, stage string) aspire.ContainerResource {
+		return builder.AddDockerfile(name, layout.root, &aspire.AddDockerfileOptions{
+			DockerfilePath: ptr("server/Dockerfile"),
+			Stage:          ptr(stage),
+		})
+	}
+	withOperationalLimits := func(resource aspire.ContainerResource) aspire.ContainerResource {
+		resource.WithEnvironment("CAO_POSTGRES_RUN_RETENTION_DAYS", retentionDays).
+			WithEnvironment("CAO_POSTGRES_LINKED_RETENTION_DAYS", retentionDays)
+		for _, limit := range publishOperationalLimits {
+			resource.WithEnvironment(limit[0], limit[1])
+		}
+		return resource
+	}
+
+	// Manual job: the operator starts it after deployment, as with the
+	// reviewed provisioning.bicep module.
+	provision := withOperationalLimits(image("db-provision", "azure-db-provision")).
+		WithEnvironment("CAO_DATABASE_ADMIN_URL", provisionVault.secret("cao-postgres-runtime-url-admin", adminURL)).
+		WithEnvironment("CAO_POSTGRES_OWNER_PASSWORD",
+			provisionVault.secret("cao-postgres-runtime-url-owner-password", ownerPassword)).
+		WithEnvironment("CAO_POSTGRES_RUNTIME_PASSWORD",
+			provisionVault.secret("cao-postgres-runtime-url-runtime-password", runtimePassword)).
+		WithEnvironment("PGHOST", host).
+		WithEnvironment("PGDATABASE", publishDatabase).
+		WithEnvironment("PGSSLMODE", "verify-full").
+		WithEnvironment("PGSSLROOTCERT", "system").
+		PublishAsAzureContainerAppJob()
+
+	// Public web process: admits signed App webhooks only and never holds the
+	// collection App key.
+	dashboard := withOperationalLimits(image("dashboard", "azure-container-apps-runtime")).
+		WithEntrypoint("/app/cao-dashboard").
+		WithArgs([]string{"serve-hosted",
+			"--listen", "0.0.0.0:8080",
+			"--operational-store", "postgres",
+			"--site", "/app/site",
+			"--database-queries", publishQueriesPath}).
+		WithHttpEndpoint(&aspire.WithHttpEndpointOptions{TargetPort: ptr(publishDashboardPort)}).
+		WithExternalHttpEndpoints()
+	dashboardHost := dashboard.GetEndpoint("http").Property(aspire.EndpointPropertyHost)
+	dashboard.
+		WithEnvironment("CAO_POLICY_PATH", publishPolicyPath).
+		WithEnvironment("CAO_ALLOWED_HOSTS", dashboardHost).
+		WithEnvironment("CAO_TRUSTED_PROXY_CIDRS", trustedProxyCIDRs).
+		WithEnvironment("CAO_GITHUB_REDIRECT_URL", aspire.RefExpr("https://%s/auth/callback", dashboardHost)).
+		WithEnvironment("CAO_GITHUB_CLIENT_ID", githubClientID).
+		WithEnvironment("CAO_GITHUB_CLIENT_SECRET", webVault.secret("github-oauth-client-secret", githubClientSecret)).
+		WithEnvironment("CAO_SESSION_SECRET", webVault.secret("cao-session-secret", sessionSecret)).
+		WithEnvironment("CAO_GITHUB_WEBHOOK_SECRET", webVault.secret("cao-github-webhook-secret", webhookSecret)).
+		WithEnvironment("CAO_POSTGRES_URL", webVault.secret(publishRuntimeURLSecret, runtimeURL)).
+		WithEnvironment("CAO_GITHUB_ADMIN_USERS", githubAdminUsers).
+		WithEnvironment("CAO_GITHUB_ALLOWED_ORGS", githubAllowedOrgs).
+		WithEnvironment("CAO_GITHUB_ALLOWED_TEAMS", githubAllowedTeams).
+		WithEnvironment("CAO_GITHUB_ALLOWED_USERS", githubAllowedUsers).
+		WithEnvironment("CAO_DATABASE_NAMESPACE", publishDatabaseNamespace).
+		WithEnvironment("CAO_OPERATIONAL_NAMESPACE", publishOperationalNamespace).
+		WithEnvironment("CAO_COLLECT_APP_ID", githubAppID).
+		WithEnvironment("CAO_COLLECT_NATIVE", "true").
+		WithEnvironment("CAO_COLLECT_ADMIT_ONLY", "true").
+		WithEnvironment("CAO_COLLECT_NATIVE_INVENTORY_DIGEST", inventoryDigest).
+		WaitForCompletion(provision).
+		PublishAsAzureContainerApp(singleReplica)
+
+	// Private collector role: the only identity holding the App key. The
+	// always-on app drains the queue; the manual backfill job repopulates
+	// after a cold start, as in the reviewed collector.bicep.
+	collectorURL := collectorVault.secret(publishRuntimeURLSecret, runtimeURL)
+	privateKey := collectorVault.secret("cao-collect-private-key", collectorPrivateKey)
+	collector := func(name string, args []string) aspire.ContainerResource {
+		return withOperationalLimits(image(name, "collector-runtime")).
+			WithEntrypoint("/app/cao-dashboard").
+			WithArgs(args).
+			WithEnvironment("CAO_POSTGRES_URL", collectorURL).
+			WithEnvironment("CAO_POLICY_PATH", publishPolicyPath).
+			WithEnvironment("CAO_DATABASE_NAMESPACE", publishDatabaseNamespace).
+			WithEnvironment("CAO_OPERATIONAL_NAMESPACE", publishOperationalNamespace).
+			WithEnvironment("CAO_COLLECT_APP_ID", githubAppID).
+			WithEnvironment("CAO_COLLECT_NATIVE", "true").
+			WithEnvironment("CAO_COLLECT_NATIVE_INVENTORY_DIGEST", inventoryDigest).
+			WithEnvironment("CAO_COLLECT_PRIVATE_KEY", privateKey).
+			WithEnvironment("CAO_COLLECT_CONTROL_REPOSITORY", controlRepository).
+			WithEnvironment("CAO_COLLECT_QUEUE_MAX_LENGTH", publishCollectQueueMaxLength).
+			WithEnvironment("CAO_COLLECT_WINDOW_DAYS", publishCollectWindowDays).
+			WaitForCompletion(provision)
+	}
+	collector("collector", []string{"collect", "--database-queries", publishQueriesPath}).
+		PublishAsAzureContainerApp(singleReplica)
+	collector("backfill", []string{"backfill", "--database-queries", publishQueriesPath}).
+		PublishAsAzureContainerAppJob()
+}
+
+// publishVault is a role-scoped Key Vault whose secrets reach containers as
+// Key Vault references rather than inline values.
+type publishVault struct {
+	name     string
+	resource aspire.Aspire_Hosting_Azure_KeyVaultAzureKeyVaultResource
+	added    map[string]bool
+}
+
+func newPublishVault(builder aspire.DistributedApplicationBuilder, name string) *publishVault {
+	return &publishVault{name: name, resource: builder.AddAzureKeyVault(name), added: map[string]bool{}}
+}
+
+// secret stores value under the reviewed secret name. Aspire resource names
+// are app-global, so the resource is prefixed with the vault name while the
+// Azure secret keeps the reviewed name.
+func (v *publishVault) secret(name string, value any) aspire.AzureKeyVaultSecretReference {
+	if !v.added[name] {
+		v.resource.AddSecret(v.name+"-"+name, value, &aspire.AddSecretOptions{SecretName: ptr(name)})
+		v.added[name] = true
+	}
+	return v.resource.GetSecret(name)
+}
+
+// singleReplica pins one always-on replica, matching the reviewed
+// minReplicas/maxReplicas of 1 for the dashboard and collector.
+func singleReplica(_ aspire.AzureResourceInfrastructure, app aspire.ContainerApp) {
+	_ = app.ConfigureScale(&aspire.AzureContainerAppScaleConfig{MinReplicas: ptr(1)})
+}
