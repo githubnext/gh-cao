@@ -10,7 +10,6 @@ import (
 	"path/filepath"
 	"reflect"
 	"slices"
-	"strconv"
 	"strings"
 	"testing"
 )
@@ -80,6 +79,10 @@ func testSetupTopology(t *testing.T, ctx context.Context, root, catalog, binary 
 							}
 						}
 						// Capture fixture credentials only as names, before setup.
+						if failure == "" && visibility != "public" && ownership != "same" {
+							steps = [][2]string{{"Repositories (", strings.Join(targets, ",")}, {"Authentication (", "token"}}
+							failure = "only the control repository's owner"
+						}
 						state := f.state(t)
 						output := setupWalkTerminal(t, ctx, f, catalog, steps, failure)
 						if failure != "" {
@@ -146,40 +149,12 @@ func setupSaveFixturePolicy(t *testing.T, f *setupFixture) {
 	setupWrite(t, f.policyPath(), body)
 }
 
-// setupExistingPATs stores existing PAT slot secrets, one slot per owner with
-// the control owner in slot 1, returning the keep prompts in setup order.
-func setupExistingPATs(t *testing.T, f *setupFixture, targets []string) []string {
+// setupExistingPATs retains the single read/write pair for same-owner setup.
+func setupExistingPATs(t *testing.T, f *setupFixture, _ []string) []string {
 	t.Helper()
-	owners := []string{"platform"}
-	for _, target := range targets {
-		owner, _, _ := strings.Cut(target, "/")
-		if !slices.Contains(owners, owner) {
-			owners = append(owners, owner)
-		}
-	}
 	control := f.api.Repositories["platform/control"]
-	read := map[string]string{"platform/control": "1"}
-	for _, target := range targets {
-		owner, _, _ := strings.Cut(target, "/")
-		read[target] = strconv.Itoa(slices.Index(owners, owner) + 1)
-	}
-	for role, slots := range map[string]map[string]string{
-		"READ": read, "WRITE": {"platform/control": "1"},
-	} {
-		encoded, err := json.Marshal(slots)
-		if err != nil {
-			t.Fatal(err)
-		}
-		control.Variables["GH_AW_GITHUB_"+role+"_PAT_SLOTS"] = string(encoded)
-	}
-	prompts := []string{}
-	for slot := range owners {
-		secret := "CAO_READ_PAT_" + strconv.Itoa(slot+1)
-		control.Secrets = append(control.Secrets, secret)
-		prompts = append(prompts, "Repository secret "+secret+" already exists.")
-	}
-	control.Secrets = append(control.Secrets, "CAO_WRITE_PAT_1")
-	return append(prompts, "Repository secret CAO_WRITE_PAT_1 already exists.")
+	control.Secrets = append(control.Secrets, "GH_AW_GITHUB_READ_PAT", "GH_AW_GITHUB_WRITE_PAT")
+	return []string{"Repository secret GH_AW_GITHUB_READ_PAT already exists.", "Repository secret GH_AW_GITHUB_WRITE_PAT already exists."}
 }
 
 func setupWalkTerminal(t *testing.T, ctx context.Context, f *setupFixture, catalog string, steps [][2]string, failure string) string {
@@ -237,21 +212,12 @@ func setupAssertTopology(t *testing.T, f *setupFixture, targets []string, pat bo
 		return
 	}
 	if remote.Variables["GH_AW_GITHUB_AUTH_MODE"] != "pat" {
-		t.Fatal("PAT mode was not selected after owner maps")
+		t.Fatal("PAT mode was not selected after the read/write pair")
 	}
-	read := map[string]string{}
-	for _, repository := range repositories {
-		owner, _, _ := strings.Cut(repository, "/")
-		read[repository] = strconv.Itoa(slices.Index(owners, owner) + 1)
-	}
-	for role, want := range map[string]map[string]string{
-		"READ": read, "WRITE": {"platform/control": "1"},
-	} {
-		var got map[string]string
-		if err := json.Unmarshal([]byte(remote.Variables["GH_AW_GITHUB_"+role+"_PAT_SLOTS"]), &got); err != nil {
-			t.Fatal(err)
+	for name := range remote.Variables {
+		if strings.Contains(name, "PAT_SLOTS") {
+			t.Fatalf("setup wrote obsolete PAT routing: %s", name)
 		}
-		setupAssertJSON(t, got, want)
 	}
 }
 

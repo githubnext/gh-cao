@@ -7,7 +7,6 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"strconv"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -170,23 +169,7 @@ func checkLiveAuthentication(cmd *cobra.Command, gh ghExecutor) {
 			configured = value != ""
 		}
 	case "pat":
-		if has(variables, "GH_AW_GITHUB_WRITE_PAT_SLOTS") {
-			value, err := variable("GH_AW_GITHUB_WRITE_PAT_SLOTS")
-			if err != nil {
-				log.Print("Live authentication PAT-slot inspection unavailable")
-				return
-			}
-			var repositories map[string]string
-			if err := json.Unmarshal([]byte(value), &repositories); err != nil {
-				log.Print("Live authentication PAT-slot metadata is invalid")
-				return
-			}
-			for _, slot := range repositories {
-				if n, err := strconv.Atoi(slot); err == nil && n >= 1 && n <= nativeSetupPATSlots {
-					configured = configured || has(secrets, nativeSetupPATSlotSecret("write", n))
-				}
-			}
-		}
+		configured = has(secrets, "GH_AW_GITHUB_WRITE_PAT")
 	}
 	if !configured && os.Getenv("CI") == "true" {
 		if _, err := fmt.Fprintf(cmd.ErrOrStderr(), "Live write authentication is not configured for %s; run gh cao setup to configure a GitHub App or PAT before posting live items.\n", repository); err != nil {

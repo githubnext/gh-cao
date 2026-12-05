@@ -580,6 +580,8 @@ func newServeHostedCommand() *cobra.Command {
 		Short: "serve the dashboard and admit webhook deliveries",
 	}
 	listen := cmd.Flags().String("listen", "127.0.0.1:8080", "listen address; non-loopback listeners require TLS")
+	healthListen := cmd.Flags().String("health-listen", "",
+		"optional plaintext listener for container platform probes (/startupz, /livez, /readyz); serves only redacted health and must not be exposed through ingress")
 	operationalStore := cmd.Flags().String("operational-store", "", "require redis, memory, or postgres to match the reviewed host policy; does not override policy")
 	cert := cmd.Flags().String("cert", "", "TLS certificate PEM file required for a non-loopback listener")
 	key := cmd.Flags().String("key", "", "TLS private key PEM file required for a non-loopback listener")
@@ -619,6 +621,11 @@ func newServeHostedCommand() *cobra.Command {
 		)
 		if err != nil {
 			return err
+		}
+		if *healthListen != "" {
+			if err := app.SetPlatformHealthListen(*healthListen); err != nil {
+				return err
+			}
 		}
 		if *hostedCLIActions {
 			config, err := server.HostedCLIConfigFromEnv(*cliActionsCatalog)

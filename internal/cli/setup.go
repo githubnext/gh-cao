@@ -51,7 +51,9 @@ enabled. Logs/artifacts may be unavailable; evidence is marked partial.`
 		Long: `For workflow runtime credentials, prefer enterprise-owned GitHub Apps when
 approved and you have the required rights, then organization-owned GitHub Apps,
 then explicitly scoped fine-grained token pairs when Apps are unavailable and
-the required APIs support PATs. There is no automatic fallback.
+the required APIs support PATs. PAT read and write repositories must belong to
+the control repository's owner; use GitHub Apps for multi-org access.
+There is no automatic fallback.
 
 Your local gh sign-in, runtime credentials, and CAO rollout policy are separate.
 Repository access alone does not prove permission to create or install Apps,
@@ -92,35 +94,32 @@ coverage after installation; browser approval does not change CAO policy.
 	enterprise := operatorCommand("enterprise-app", "Configure existing enterprise-owned GitHub Apps", cobra.NoArgs, appendFlags(common,
 		textFlag("read-client-id", "Read App client ID"), textFlag("write-client-id", "Write App client ID"),
 	), authenticate)
-	token := operatorCommand("token", "Configure explicitly scoped fine-grained PAT pairs", cobra.NoArgs, appendFlags(common,
+	token := operatorCommand("token", "Configure one same-owner fine-grained PAT pair", cobra.NoArgs, appendFlags(common,
 		textFlag("expires-in", "Token expiration in days, 1 through 366 (default 30)"),
 		boolFlag("no-open", "Print token-creation URLs instead of opening them"),
 		boolFlag("keep-existing", "Preserve existing token secrets"),
 		boolFlag("replace-existing", "Replace existing token secrets"),
 	), authenticate)
 	token.MarkFlagsMutuallyExclusive("keep-existing", "replace-existing")
-	token.Long = `Configure owner-scoped fine-grained PAT pairs when Apps are unavailable.
+	token.Long = `Configure one fine-grained PAT pair for the control repository's owner.
 
-Groups the control repository and exact policy allowlist by resource owner and
-guides one read token per owner. The write token covers only the control
+The read token covers the control repository and exact policy allowlist.
+All read and write repositories must belong to the control repository's owner.
+Multi-org access requires GitHub Apps. The write token covers only the control
 repository by default; --write-repository replaces that default.
 
 Workflows reference only fixed, static repository secrets, never a dynamic
 secrets lookup or a deployment environment:
-  CAO_READ_PAT_1..4, CAO_WRITE_PAT_1..4
-Each owner receives one slot (the control owner uses slot 1), so PAT mode
-supports at most four owners; use a GitHub App for broader fleets.
-GH_AW_GITHUB_READ_PAT_SLOTS and GH_AW_GITHUB_WRITE_PAT_SLOTS map each exact
-repository to its owner's slot. Workflows fail closed before the agent runs
-when a repository has no slot.
+  GH_AW_GITHUB_READ_PAT, GH_AW_GITHUB_WRITE_PAT
+There are no PAT slots, repository-to-token maps, or separate dispatch PATs.
 
 Setup inspects existing secrets before changing anything and refuses
-organization secrets with slot names that this repository would inherit. It
+organization PAT secrets that this repository would inherit. It
 accepts each token only at an interactive gh secret set prompt and selects PAT
-mode after every secret and map is stored.
+mode after both secrets are stored.
 
-Upgrades are staged: setup leaves the earlier GH_AW_GITHUB_*_PAT_REPOSITORIES
-variables and their token secrets untouched, so earlier workflow revisions keep
+Upgrades are staged: setup leaves earlier PAT mapping variables and slot
+secrets untouched, so earlier workflow revisions keep
 working and rollback only reverts workflows. Delete the listed earlier secrets
 after the updated workflows pass validation. --dry-run is offline when --repo is
 supplied.`

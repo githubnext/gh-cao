@@ -1,0 +1,14 @@
+{
+  "extraKnownMarketplaces": {
+    "aspire-skills": {
+      "source": {
+        "source": "github",
+        "repo": "microsoft/aspire-skills",
+        "ref": "e529b608336cd41c1b1262aa76d00d9e4ef1bff8"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "aspire@aspire-skills": true
+  }
+}

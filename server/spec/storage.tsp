@@ -1035,9 +1035,9 @@ namespace Inputs {
       backfill: string;
       `backfill-failures`: int64;
       `backfill-queued-run-tasks`: int64;
-      `webhook-load`: int64;
-      `collection-load`: int64;
-      `failure-load`: int64;
+      `webhook-load`: decimal;
+      `collection-load`: decimal;
+      `failure-load`: decimal;
       `last-projected`?: string;
       `health-revision`: int64;
       `last-webhook-at`?: string;

@@ -123,7 +123,8 @@ a bundle with `runtimeEnabled: true` and point the collection App webhook at
 the `githubAppWebhookUrl` output. ARM dependencies
 do not execute or verify jobs. Follow the generated runbook for exact outputs,
 OAuth callback registration, deployed digest checks and application readiness;
-TCP platform probes establish only listener availability.
+HTTP platform probes on the internal port 8081 establish process liveness and
+redacted database health only.
 
 This profile currently supports public OAuth ingress only.
 Unsupported optional features fail closed. Azure Functions runtime, deployment

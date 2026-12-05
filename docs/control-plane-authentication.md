@@ -17,11 +17,11 @@ permission ceilings, variable/secret names, and rotation, use
 | [Public-only monitoring](authentication.md#public-only-monitoring-quickstart) | Observe existing workflows in public repositories without App/PAT setup | Exact reviewed scope, built-in Actions token, runtime public visibility checks, explicitly partial evidence; no agent execution or target writes |
 | Organization-owned private Apps | The control repository and targets belong to one organization | Apps can be installed only on their owning organization |
 | Enterprise-owned private Apps | Targets span organizations in one GitHub Enterprise Cloud enterprise | Apps are installed separately on each enrolled organization |
-| Fine-grained PATs | The operator cannot install an App and the required repositories and APIs are PAT-compatible | One user-bound token pair per resource owner, repository-selected, and subject to organization approval |
+| Fine-grained PATs | The operator cannot install an App and the required same-owner repositories and APIs are PAT-compatible | One user-bound read/write pair for the control repository's owner, repository-selected, and subject to organization approval |
 
 CAO does not publish Apps. A private App cannot support organizations outside its
-owning organization or enterprise. Unrelated owners need separately approved
-owner-scoped PATs where supported, or independent control planes.
+owning organization or enterprise. If no approved App can cover the intended
+owners, use independent control planes with same-owner credentials.
 See [setup combinations and verification](setup-compatibility.md) for effective
 operator permissions, visibility restrictions, and GHE.com prerequisites.
 
@@ -224,7 +224,7 @@ select `GH_AW_GITHUB_AUTH_MODE=app`, and complete
 ## Configure a fine-grained token
 
 First complete the [PAT eligibility and consent checks](authentication.md#fine-grained-pat-fallback).
-Use exact repository selections and a separate read/write pair per resource
+Use exact repository selections and one separate read/write pair for the control repository's
 owner, with an expiration and rotation owner. A PAT cannot supply access its
 user lacks, and a classic PAT is not a workaround for unsupported APIs.
 
@@ -236,62 +236,36 @@ gh cao setup auth token \
   --write-repository acme/approved-output-repository
 ```
 
-The command groups the exact repositories by resource owner and creates one
-owner-scoped read token and, where needed, one owner-scoped write token. Each
-owner receives one fixed slot: the control repository owner uses slot 1 and up
-to three other owners use slots 2 through 4. Tokens are repository secrets
-named `CAO_READ_PAT_<n>` and `CAO_WRITE_PAT_<n>`. The command stores non-secret
-exact repository-to-slot maps, such as `{"acme/service":"2"}`, in
-`GH_AW_GITHUB_READ_PAT_SLOTS` and `GH_AW_GITHUB_WRITE_PAT_SLOTS`, then sets
-`GH_AW_GITHUB_AUTH_MODE=pat` only after every secret and map has been stored.
-Existing App credentials may remain during validation; they are inactive while
-the mode is `pat`.
+The command guides creation of one read/write pair for the control repository's owner.
+All exact readable repositories and approved output destinations must belong
+to that owner; setup rejects cross-owner scope before changing credentials.
+Multi-org access requires approved GitHub Apps.
 
-Workflows reference only these eight static secret names, never a dynamic
-`secrets[...]` lookup that would pass every repository secret to the runner,
-and never a deployment environment. A read slot resolves from the dispatched
-target repository; a write slot resolves from the exact admitted safe-output
-destination. Write slots are referenced only by safe-output and conclusion
-jobs, never by agent, detection, activation or read-only jobs. This design has
-these constraints:
+Tokens are repository Actions secrets named `GH_AW_GITHUB_READ_PAT` and
+`GH_AW_GITHUB_WRITE_PAT`. Workflows reference them directly: there are no slots,
+repository-to-token maps, deployment environments or separate dispatch PATs.
+Read-only jobs receive only the read PAT. Safe-output and conclusion jobs
+receive the write PAT; control-local orchestrator dispatch retains the
+permission-scoped Actions token. In explicit PAT mode, missing credentials
+fail closed rather than selecting another profile.
 
-- PAT mode supports at most four resource owners. Use App mode for broader
-  fleets; setup refuses a fifth owner before changing anything.
-- A repository without an exact map entry fails closed before the agent runs
-  with `pat-mapping-missing`. CAO never substitutes another owner's or an
-  ambient write credential.
-- Slot secrets must be repository secrets. Setup refuses to continue, before
-  changing anything, while an organization secret named `CAO_READ_PAT_<n>` or
-  `CAO_WRITE_PAT_<n>` is visible to the control repository, because a missing
-  repository secret would otherwise inherit it.
-- Setup keeps an existing slot secret only when the previous `*_PAT_SLOTS` map
-  assigns that slot to the same owner. It refuses when an owner's slot number
-  changed, when a removed owner's slot is assigned to a different owner, or
-  when no previous map vouches for the secret; rerun with `--replace-existing`
-  so each slot holds its owner's token.
-- A job that uses a slot receives all four slot tokens of that role. Each token
-  still reaches only the repositories selected for it.
-- In PAT mode the modernization task's safe-output checkout uses the target's
-  read token; signed-commit pull requests are created through the write token,
-  and unsigned push fallbacks fail closed.
+Setup inspects existing secrets before mutation and refuses inherited
+organization secrets with either PAT name. Use `--keep-existing` to retain an
+approved pair or `--replace-existing` to rotate it. The write token covers only
+the control repository by default; `--write-repository` replaces that selection.
+Credential scope does not grant rollout or safe-output authority.
 
 ### Upgrade and rollback
 
-Upgrades from the earlier `CAO_CONTROL_*`, `CAO_TARGET_*` or
-`GH_AW_GITHUB_{READ,WRITE}_PAT_<OWNER>` layouts are staged so a mixed rollout
-is safe:
-
-1. Run `gh cao setup auth token` before merging the updated workflows. It adds
-   the slot secrets and `*_PAT_SLOTS` maps next to the earlier secrets and
-   `GH_AW_GITHUB_*_PAT_REPOSITORIES` maps, which it leaves unchanged, so runs at
-   earlier workflow revisions keep working.
+1. Run `gh cao setup auth token` to create the new pair before merging updated
+   workflows. Earlier slot secrets and mapping variables are left untouched.
 2. Merge and validate the updated workflows.
-3. To roll back, revert the workflows; the earlier credentials are still
-   present. After validation, run the `gh secret delete` commands that setup
-   printed for the earlier secrets and delete the earlier maps.
+3. To roll back, revert the workflows while the earlier credentials remain.
+   After validation and approval, delete the obsolete secrets listed by setup
+   and their old PAT mapping variables.
 
 The command reads `.github/workflows/cao.json`, opens one host-aware
-fine-grained-token form for each owner and role with a 30-day expiration and
+fine-grained-token form for each role with a 30-day expiration and
 role-specific permissions prefilled, and prints the exact repositories to
 select. GitHub does not support preselecting repository names through
 token-template URLs, so choose **Only select repositories** and select every
@@ -301,26 +275,26 @@ command arguments.
 
 Use `--write-repository OWNER/REPO` one or more times to replace the default
 write scope of the control repository. Use `--dry-run` to review every owner,
-secret name, slot, and repository selection offline before
+secret name and repository selection offline before
 prompting; `--no-open` to print URLs without opening a browser;
-`--keep-existing` to retain all existing slot token secrets
+`--keep-existing` to retain the existing token pair
 non-interactively; `--replace-existing` to rotate and replace them; `--expires-in DAYS` for a shorter approved lifetime; or `--policy
 PATH` for a non-default policy path. By default, setup asks whether to keep
-each existing secret before continuing. It still writes both repository maps
-and selects PAT mode only after every missing or replaced secret has been
+each existing secret before continuing. It selects PAT mode only after every
+missing or replaced secret has been
 configured.
 
 If setup is interrupted after storing some tokens, rerun the same command.
 The helper checks repository secret names without reading
 their values, prompts for
-missing or replaced tokens, and selects PAT mode only after completing both maps.
+missing or replaced tokens, and selects PAT mode only after completing both secrets.
 
 The two tokens intentionally have different repository selections:
 
 | Token | Select these repositories |
 | --- | --- |
-| Read PAT for each owner | The control repository or exact allowed repositories owned by that resource owner |
-| Write PAT for each owner | Only explicitly approved output repositories owned by that resource owner; otherwise only the control repository's owner receives a write PAT |
+| Read PAT | The control repository and exact allowed repositories under its owner |
+| Write PAT | Only explicitly approved same-owner output repositories; the control repository by default |
 
 Do not add a target to the write PAT merely because the read PAT covers it. The write PAT is used only by trusted safe-output processing and should remain narrower than the read PAT whenever review outputs stay in the control repository or writes are approved for only a subset of targets.
 

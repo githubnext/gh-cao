@@ -174,3 +174,32 @@ func captureStderr(t *testing.T, run func()) string {
 	}
 	return output.String()
 }
+
+func TestErrorRecordsReachOTelWhenDebugCategoriesAreOff(t *testing.T) {
+	originalDebug, originalColors := debugEnv, debugColors
+	debugEnv, debugColors = "", false
+	previousProvider := otel.GetLoggerProvider()
+	exporter := &recordExporter{}
+	provider := sdklog.NewLoggerProvider(sdklog.WithProcessor(sdklog.NewSimpleProcessor(exporter)))
+	otel.SetLoggerProvider(provider)
+	t.Cleanup(func() {
+		otel.SetLoggerProvider(previousProvider)
+		debugEnv, debugColors = originalDebug, originalColors
+		_ = provider.Shutdown(context.Background())
+	})
+	output := captureStderr(t, func() {
+		quiet := New("cao:quiet")
+		quiet.WarnfContext(context.Background(), "client error status=%d", 400)
+		quiet.ErrorfContext(context.Background(), "query failed status=%d", 500)
+	})
+	if output != "" {
+		t.Fatalf("disabled categories wrote to stderr: %q", output)
+	}
+	if len(exporter.records) != 1 {
+		t.Fatalf("exported %d records, want only the error", len(exporter.records))
+	}
+	if got := exporter.records[0]; got.Severity() != otelLog.SeverityError ||
+		got.Body().AsString() != "✗ query failed status=500" {
+		t.Fatalf("unexpected error record: body=%q severity=%v", got.Body().AsString(), got.Severity())
+	}
+}

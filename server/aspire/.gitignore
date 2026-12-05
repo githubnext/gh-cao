@@ -1,0 +1,5 @@
+# Generated Aspire Go SDK; recreate with `aspire restore --apphost server/aspire/apphost.go`.
+.aspire/
+
+# Local `go build` output of the AppHost.
+/apphost

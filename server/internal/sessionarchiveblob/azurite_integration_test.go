@@ -85,7 +85,7 @@ func (a *azuriteTransport) RoundTrip(request *http.Request) (*http.Response, err
 func TestAzuriteBlobStoreIntegration(t *testing.T) {
 	endpoint := os.Getenv("CAO_AZURITE_BLOB_URL")
 	if endpoint == "" {
-		t.Skip("requires official Azurite; run npm run test:integration:azure-services")
+		t.Skip("requires official Azurite; run CAO_ASPIRE_AZURITE=true npm run dashboard:aspire")
 	}
 	account := os.Getenv("CAO_AZURITE_ACCOUNT")
 	if !accountPattern.MatchString(account) {

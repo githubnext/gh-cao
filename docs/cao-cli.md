@@ -832,6 +832,12 @@ control-plane setup, or configure credentials independently with
 `gh cao setup auth github-app`, `gh cao setup auth enterprise-app`, or
 `gh cao setup auth token`. Each authentication profile retains its existing
 options, dry-run behavior, credential prompts, and separate read/write scope.
+The token profile uses one read/write PAT pair for the control repository's
+owner. Read scope is the control repository plus exact policy enrollment;
+write scope defaults to the control repository and `--write-repository`
+replaces it. Cross-owner PAT scope is rejected; use Apps for multi-org access.
+Preview with `gh cao setup auth token --repo OWNER/CONTROL --dry-run` before
+configuring the pair through secure prompts.
 New `github-app` installations on github.com preselect the read App's control
 repository plus exact allowlist, and the write App's control repository or
 explicit `--write-repository` replacement scope. Review and approve the

@@ -19,9 +19,18 @@ export function goTestPlan(files, full = false) {
   let lint = full || files.length === 0;
   let query = lint;
   let integration = lint;
+  let aspire = lint;
+  // The end-to-end AppHost run also exercises production server sources.
+  let aspireIntegration = lint;
   const selected = new Set(lint ? goTestAreas : []);
   for (const file of files) {
-    if (/^server\/.*_test\.go$/.test(file)) {
+    if (file.startsWith("server/aspire/")) {
+      // The AppHost is a separate Go module; server packages do not import it.
+      aspire = true;
+      aspireIntegration = true;
+      // collectnative validates the shared simulator inventory fixture.
+      if (file === "server/aspire/simulator-inventory.json") selected.add("core");
+    } else if (/^server\/.*_test\.go$/.test(file)) {
       lint = true;
       selected.add(goTestArea(file));
       integration ||= /^server\/(internal\/(simulator|admission|webhookgateway)|cmd\/cao-webhook-gateway)\//.test(file);
@@ -29,6 +38,7 @@ export function goTestPlan(files, full = false) {
       goTestAreas.forEach((area) => selected.add(area));
       lint = true;
       integration = true;
+      aspireIntegration ||= file.startsWith("server/");
     } else if (file.startsWith("dashboard/site/")) {
       // Native tests read dashboard documents, query fixtures, and JS parity oracles.
       goTestAreas.forEach((area) => selected.add(area));
@@ -40,6 +50,8 @@ export function goTestPlan(files, full = false) {
       lint = true;
       query = true;
       integration = true;
+      aspire = true;
+      aspireIntegration = true;
     }
   }
   return {
@@ -53,6 +65,8 @@ export function goTestPlan(files, full = false) {
     lint,
     query,
     integration,
+    aspire,
+    aspireIntegration,
   };
 }
 

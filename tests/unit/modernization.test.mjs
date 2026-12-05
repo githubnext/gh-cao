@@ -75,7 +75,7 @@ test("task selection files issues first and gates implementation on completed de
   assert.equal(readyTasks(repeatedRepository, { api: {}, web: {} }, candidates, 3).ready.length, 1);
 });
 
-test("native system credentials narrow to the complete requested admitted set and fail on missing targets or mixed secrets", () => {
+test("native system credentials narrow to the admitted set and PATs require the control owner", () => {
   const admitted = candidates.map(candidate => ({ ...candidate, safe_output_mode: "review" }));
   const precompute = { authorized: true, control_role: "standalone", workflow: "modernization-system",
     candidate_repositories: admitted, effective_max_repos: 2 };
@@ -87,14 +87,10 @@ test("native system credentials narrow to the complete requested admitted set an
   assert.throws(() => systemReadScope({ ...precompute, effective_max_repos: 1 }, "octodemo/api,octodemo/web", "app"), /complete system/);
   assert.throws(() => systemReadScope(precompute, "octodemo/api,octodemo/api", "app"), /invalid explicit/);
   assert.throws(() => systemReadScope(precompute, "octodemo/api", "workflow-token"), /credentials/);
-  assert.throws(() => systemReadScope(precompute, "octodemo/api,octodemo/web", "pat",
-    { "octodemo/api": "1", "octodemo/web": "2" }), /one explicitly mapped/);
-  assert.throws(() => systemReadScope(precompute, "octodemo/api,octodemo/web", "pat",
-    { "octodemo/api": "5", "octodemo/web": "5" }), /one explicitly mapped/);
-  assert.throws(() => systemReadScope(precompute, "octodemo/api,octodemo/web", "pat",
-    { "octodemo/api": "2" }), /one explicitly mapped/);
+  assert.throws(() => systemReadScope(precompute, "octodemo/api,octodemo/web", "pat"), /control repository's owner/);
+  assert.throws(() => systemReadScope(precompute, "octodemo/api,octodemo/web", "pat", "other/control"), /control repository's owner/);
   assert.equal(systemReadScope(precompute, "octodemo/api,octodemo/web", "pat",
-    { "octodemo/api": "2", "octodemo/web": "2" }).slot, "2");
+    "Octodemo/control").mode, "pat");
 });
 
 test("merge completion requires current-head independent approval and successful complete check evidence", () => {

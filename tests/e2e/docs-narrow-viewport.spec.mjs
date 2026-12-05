@@ -447,7 +447,7 @@ test("primary navigation follows gh-aw categories without duplicating CAO conten
   await expect(sidebar.locator("summary")).toHaveText([
     "Introduction", "Setup", "Gallery", "Guides", "Dashboard", "Reference", "Troubleshooting",
   ]);
-  await expect(sidebar.locator('.top-level a[href^="/gh-cao/"]')).toHaveCount(42);
+  await expect(sidebar.locator('.top-level a[href^="/gh-cao/"]')).toHaveCount(43);
   await expect(sidebar.getByText("Maintain", { exact: true })).toHaveCount(0);
   await expect(sidebar.getByText("Views", { exact: true })).toHaveCount(0);
   const troubleshooting = sidebar.locator("summary").filter({ hasText: /^Troubleshooting$/ }).locator("..");
@@ -459,6 +459,8 @@ test("primary navigation follows gh-aw categories without duplicating CAO conten
   await troubleshooting.locator("summary").click();
   await expect(troubleshooting.getByRole("link", { name: "Local Worker Debugging", exact: true }))
     .toHaveAttribute("href", "/gh-cao/local-debugging/");
+  await expect(troubleshooting.getByRole("link", { name: "Local Dashboard with Aspire", exact: true }))
+    .toHaveAttribute("href", "/gh-cao/aspire/");
   const guides = sidebar.locator("summary").filter({ hasText: /^Guides$/ }).locator("..");
   for (const route of ["operation-patterns", "rollout-and-routing", "operational-value-how-to", "deployment", "agent-plugin"]) {
     await expect(guides.locator(`a[href="/gh-cao/${route}/"]`)).toHaveCount(1);

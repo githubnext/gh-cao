@@ -93,8 +93,11 @@ Follow the generated runbook for the exact reviewed configuration:
 5. Verify configured image digests, the registered OAuth callback, allowed and
    denied sign-in, same-origin API behavior, readiness, trusted proxy handling
    and revision-stream reconnection. With collection, also verify webhook
-   admission and `/api/admin/collection/status` progress. TCP platform probes
-   prove listener availability only.
+   admission and `/api/admin/collection/status` progress. Platform probes
+   use an internal health listener on port 8081 that ingress never routes:
+   `/startupz` and `/livez` prove the process serves HTTP, and `/readyz`
+   returns the redacted database health. The public port enforces the
+   trusted proxy, host and HTTPS policy, which direct pod probes can't meet.
 
 Keep schema-owner credentials out of the web runtime and collector, and keep the collection App private key out of the web runtime.
 Provisioning, acquisition enrollment and CAO rollout authority are separate:
@@ -118,7 +121,10 @@ publisher and real destination acceptance; an ephemeral container filesystem
 is not a durable spool.
 
 For local development use the existing Go/PostgreSQL server and an explicitly
-acquired operational snapshot; no Azure Functions emulator, Azurite/Core Tools
-harness or simulated native Azure install journey is maintained. See the
+acquired operational snapshot; no Azure Functions emulator, Core Tools harness
+or simulated native Azure install journey is maintained. The only local Azurite
+path is the opt-in `CAO_ASPIRE_AZURITE=true` container in the Aspire AppHost.
+It tests the session archive Blob adapter only and never points the server at
+Azurite; see [Local Azure emulation](aspire.md#local-azure-emulation). See the
 [deployment overview](deployment.md) and
 [server guide](https://github.com/githubnext/gh-cao/blob/main/server/README.md).
