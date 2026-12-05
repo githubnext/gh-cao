@@ -1,6 +1,7 @@
 package query
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 )
@@ -82,5 +83,29 @@ func TestScopedNoCTEsReturnsFragmentsUnchanged(t *testing.T) {
 	if scoped != "" || len(args) != 1 || args[0] != "a" || len(rewritten) != 2 ||
 		rewritten[0] != "SELECT 1" || rewritten[1] != "SELECT 2" {
 		t.Fatalf("expected fragments to pass through unchanged when there are no CTEs, got scoped=%q args=%+v rewritten=%+v", scoped, args, rewritten)
+	}
+}
+
+func TestScopedMaterializesRelationsPastInlineDepthBound(t *testing.T) {
+	const chain = 3*maxInlinedRelationDepth + 2
+	cteList := make([]string, chain)
+	cteList[0] = `"q0" AS NOT MATERIALIZED (SELECT 1 AS "v0")`
+	for index := 1; index < chain; index++ {
+		cteList[index] = fmt.Sprintf(`"q%d" AS NOT MATERIALIZED (SELECT "v0" FROM "q%d")`, index, index-1)
+	}
+	plan := SQLPlan{CTEList: cteList}
+	scoped, _, _ := plan.Scoped(fmt.Sprintf(`SELECT * FROM "q%d"`, chain-1))
+	materialized := strings.Count(scoped, " AS MATERIALIZED (")
+	if materialized != (chain-1)/(maxInlinedRelationDepth+1) {
+		t.Fatalf("expected the chain to be cut every %d relations, got %d materialized relations: %s", maxInlinedRelationDepth+1, materialized, scoped)
+	}
+	if strings.Contains(scoped, "NOT MATERIALIZED") {
+		t.Fatalf("expected the forced-inline marker to be removed: %s", scoped)
+	}
+	// A shallow chain stays fully inlinable.
+	shallow := SQLPlan{CTEList: cteList[:maxInlinedRelationDepth]}
+	scoped, _, _ = shallow.Scoped(fmt.Sprintf(`SELECT * FROM "q%d"`, maxInlinedRelationDepth-1))
+	if strings.Contains(scoped, "MATERIALIZED (") {
+		t.Fatalf("expected a shallow chain to remain inlinable: %s", scoped)
 	}
 }

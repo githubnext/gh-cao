@@ -67,6 +67,10 @@ func (plan SQLPlan) StatisticsStatement() (string, []any, error) {
 	return builder.Statement()
 }
 
+// maxInlinedRelationDepth bounds how many compiled relations PostgreSQL may
+// inline into one query block before a relation is materialized instead.
+const maxInlinedRelationDepth = 6
+
 var (
 	sqlRelationName = regexp.MustCompile(`"q[0-9]+"`)
 	sqlParameter    = regexp.MustCompile(`\$([0-9]+)`)
@@ -135,8 +139,26 @@ func (plan SQLPlan) Scoped(fragments ...string) (string, []any, []string) {
 		})
 	}
 	statements := make([]string, len(included))
+	depths := make(map[string]int, len(included))
 	for position, text := range included {
-		statements[position] = strings.Replace(renumber(text), forcedInline, " AS (", 1)
+		name := sqlRelationName.FindString(text)
+		depth := 1
+		for _, reference := range sqlRelationName.FindAllString(text, -1) {
+			if inherited, exists := depths[reference]; exists && reference != name {
+				depth = max(depth, inherited+1)
+			}
+		}
+		// Inlining an unbounded chain makes planning cost grow far faster than
+		// execution cost: a wide Value dashboard compiles to ~120 nested
+		// relations that took seconds to plan and milliseconds to run. Cut the
+		// chain at a bounded depth so each planned query block stays small.
+		replacement := " AS ("
+		if depth > maxInlinedRelationDepth {
+			replacement = " AS MATERIALIZED ("
+			depth = 0
+		}
+		depths[name] = depth
+		statements[position] = strings.Replace(renumber(text), forcedInline, replacement, 1)
 	}
 	rewritten := make([]string, len(fragments))
 	for position, fragment := range fragments {
