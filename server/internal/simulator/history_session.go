@@ -77,6 +77,39 @@ func historyBlockedEgress(run HistoricalRun, seed int64, turn int) (string, bool
 	return fmt.Sprintf("%s-%04x.%s", service, rng.IntN(0x10000), domain), true
 }
 
+// historyEvaluate reports the experiment assignment, grader result and eval
+// answer that a gh-aw workflow with an A/B prompt experiment, a quality grader
+// and a completion eval records in its session. Every observed run is assigned
+// a variant. The grader scores about two runs in three, scoring successes
+// higher than failures, and the eval answers YES for a success, NO for a
+// failure and occasionally UNKNOWN. The separate PRNG keeps every other draw of
+// the session unchanged.
+type historyEvaluation struct {
+	variant string
+	graded  bool
+	score   float64
+	answer  string
+}
+
+func historyEvaluate(run HistoricalRun, seed int64) historyEvaluation {
+	rng := rand.New(rand.NewPCG(uint64(seed)^0xe7a1b, uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
+	result := historyEvaluation{variant: [...]string{"control", "candidate"}[rng.IntN(2)]}
+	failed := run.Conclusion != nil && *run.Conclusion == "failure"
+	result.graded = rng.IntN(3) != 0
+	result.score = 0.55 + 0.4*rng.Float64()
+	if failed {
+		result.score = 0.1 + 0.4*rng.Float64()
+	}
+	result.answer = "YES"
+	if failed {
+		result.answer = "NO"
+	}
+	if rng.IntN(10) == 0 {
+		result.answer = "UNKNOWN"
+	}
+	return result
+}
+
 // historySession models the request/tool loop with synthetic placeholder prose.
 // Run IDs are unique across repositories in a history. A local PRNG makes
 // pagination, concurrent downloads and adapter choice irrelevant to replay.
@@ -128,6 +161,8 @@ func historySession(repository string, run HistoricalRun, seed int64) ([]byte, e
 	event("prompt.user", "prompt", `{"content":%q}`, historyText(prose))
 	event("mcp.configuration", "mcp", `{"servers":[{"serverName":"github","transport":"stdio","tools":["get_file_contents","list_issues"]}]}`)
 	event("skill.invoked", "skill", `{"name":"synthetic-review","source":"repository","success":true}`)
+	evaluation := historyEvaluate(run, seed)
+	event("experiment.assignment", "experiment", `{"assignments":{"prompt-style":%q}}`, evaluation.variant)
 	var weightedTokens int
 	for turn := 1; turn <= turns; turn++ {
 		input := 2
@@ -165,6 +200,12 @@ func historySession(repository string, run HistoricalRun, seed int64) ([]byte, e
 	if safeOutput := historySafeOutput(repository, run, seed); safeOutput != "" {
 		event("safe_output.result", "safe-output", "%s", safeOutput)
 	}
+	if evaluation.graded {
+		event("grader.result", "grader",
+			`{"run":{"id":"%d","attempt":%d},"results":[{"id":"answer-quality","name":"Answer quality","value":%.3f,"unit":"score","direction":"higher_is_better","threshold":0.7,"passed":%t,"status":"%s","experimentId":"prompt-style","variant":%q}]}`,
+			run.ID, run.Attempt, evaluation.score, evaluation.score >= 0.7, map[bool]string{true: "passed", false: "failed"}[evaluation.score >= 0.7], evaluation.variant)
+	}
+	event("eval.result", "eval", `{"id":"task-completed","answer":"%s","experimentId":"prompt-style","variant":%q}`, evaluation.answer, evaluation.variant)
 	exitCode := 0
 	if *run.Conclusion == "failure" {
 		exitCode = 1

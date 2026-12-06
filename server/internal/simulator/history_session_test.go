@@ -264,3 +264,79 @@ func TestHistorySessionSteering(t *testing.T) {
 		t.Fatalf("steering warnings %v, want both types", codes)
 	}
 }
+
+func TestHistorySessionExperimentEvidence(t *testing.T) {
+	scenario := Scenario{Seed: 17, History: &History{Days: 10, RunsPerDay: 24, AsOf: "2026-12-01T00:00:00Z"}}
+	variants, answers := map[string]int{}, map[string]int{}
+	var graded, observed, scoreOfSuccess, scoreOfFailure int
+	var successSum, failureSum float64
+	for offset := range 240 {
+		run := scenario.HistoricalRun(0, offset)
+		session, err := historySession("simulator/repo-00001", run, scenario.Seed)
+		if err != nil {
+			t.Fatal(err)
+		}
+		replay, _ := historySession("simulator/repo-00001", run, scenario.Seed)
+		if !bytes.Equal(session, replay) {
+			t.Fatalf("run %d did not replay", run.ID)
+		}
+		assigned := ""
+		for line := range bytes.Lines(session) {
+			var event struct {
+				Type string
+				Data json.RawMessage
+			}
+			if err := json.Unmarshal(line, &event); err != nil {
+				t.Fatal(err)
+			}
+			switch event.Type {
+			case "experiment.assignment":
+				var data struct{ Assignments map[string]string }
+				if err := json.Unmarshal(event.Data, &data); err != nil || data.Assignments["prompt-style"] == "" {
+					t.Fatalf("invalid assignment %s", event.Data)
+				}
+				assigned = data.Assignments["prompt-style"]
+				variants[assigned]++
+			case "grader.result":
+				var data struct {
+					Run     struct{ ID string }
+					Results []struct {
+						ID      string
+						Value   float64
+						Variant string
+					}
+				}
+				if err := json.Unmarshal(event.Data, &data); err != nil || len(data.Results) != 1 || data.Run.ID != fmt.Sprint(run.ID) {
+					t.Fatalf("invalid grader result %s", event.Data)
+				}
+				if data.Results[0].Variant != assigned {
+					t.Fatalf("grader variant %q, assigned %q", data.Results[0].Variant, assigned)
+				}
+				graded++
+				if *run.Conclusion == "failure" {
+					failureSum += data.Results[0].Value
+					scoreOfFailure++
+				} else {
+					successSum += data.Results[0].Value
+					scoreOfSuccess++
+				}
+			case "eval.result":
+				var data struct{ ID, Answer, Variant string }
+				if err := json.Unmarshal(event.Data, &data); err != nil || data.ID == "" || data.Variant != assigned {
+					t.Fatalf("invalid eval %s", event.Data)
+				}
+				if data.Answer == "YES" && *run.Conclusion == "failure" {
+					t.Fatalf("run %d failed but eval answered YES", run.ID)
+				}
+				answers[data.Answer]++
+				observed++
+			}
+		}
+	}
+	if len(variants) != 2 || graded == 0 || observed == 0 || answers["YES"] == 0 || answers["NO"] == 0 || answers["UNKNOWN"] == 0 {
+		t.Fatalf("variants %v graded %d evals %v, want every state", variants, graded, answers)
+	}
+	if scoreOfSuccess == 0 || scoreOfFailure == 0 || successSum/float64(scoreOfSuccess) <= failureSum/float64(scoreOfFailure) {
+		t.Fatal("successful runs should score higher than failed runs")
+	}
+}
