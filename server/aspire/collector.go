@@ -238,11 +238,12 @@ func simulatorCollector(getenv func(string) string, directory string, now time.T
 	return collector, nil
 }
 
-// simulatorInventoryJSON is a bare-monitoring inventory for the simulator's
-// control repository: a reviewed version 1 policy with no campaigns,
-// workflows or operations, so collection observes repositories and runs only.
-// The bytes are checked in and pinned verbatim; server/internal/collectnative
-// validates the same file, so validator drift fails CI instead of a live run.
+// simulatorInventoryJSON is a synthetic campaign inventory for the simulator's
+// control repository. Its campaigns are disabled and review-only; their
+// source-bound workflow declarations enrich the dashboard without granting
+// execution authority. The bytes are checked in and pinned verbatim;
+// server/internal/collectnative validates the same file, so validator drift
+// fails CI instead of a live run.
 //
 //go:embed simulator-inventory.json
 var simulatorInventoryJSON []byte
