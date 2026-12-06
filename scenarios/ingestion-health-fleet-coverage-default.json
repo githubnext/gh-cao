@@ -38,6 +38,13 @@
       "evaluated_at": "2026-12-06-17-30-00",
       "outcome": "blocked",
       "note": "Coverage 0/3 (no dispatch worker runs in simulator), table counts/runs-per-ingestion unavailable (transactions source), friction/evals/graders/experiments still empty."
+    },
+    {
+      "run_id": "47694133824",
+      "source_sha": "3d516385a43352e33aff3e553d66bf83303b3964",
+      "evaluated_at": "2026-12-06-20-30-00",
+      "outcome": "blocked",
+      "note": "Coverage 0/3 and campaign dispatches empty (no worker dispatch runs), table counts/runs-per-ingestion unavailable (transactions), friction empty; evals/graders/experiments fixed by new scenario."
     }
   ]
 }

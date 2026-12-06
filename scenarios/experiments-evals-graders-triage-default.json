@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "experiments-evals-graders-triage-default",
+  "area": "experiments-evals-graders",
+  "task": "Open Experiments, Evals and Graders pages and see assignments per variant, eval answers and grader values",
+  "persona": "ML/prompt engineer comparing experiment variants and grader/eval results of agentic workflows",
+  "expected": "Experiments shows assignments per workflow and experiment, Evals shows answer distribution, Graders shows grader values; Overview shows grader observations",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "experiments-evals-graders",
+    "path": "navigation-experiments-evals-graders",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "ingestion-health-fleet-coverage-default",
+  "status": "active",
+  "created_run_id": "47694133824",
+  "runs": [
+    {
+      "run_id": "47694133824",
+      "source_sha": "3d516385a43352e33aff3e553d66bf83303b3964",
+      "evaluated_at": "2026-12-06-20-30-00",
+      "outcome": "fixed",
+      "note": "Simulator emitted no experiment.assignment/grader.result/eval.result session events; added them; three pages and Overview grader observations populate."
+    }
+  ]
+}
