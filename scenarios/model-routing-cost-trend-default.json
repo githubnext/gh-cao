@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "model-routing-cost-trend-default",
+  "area": "model-routing",
+  "task": "Open Model routing and see which models the router picked over time and routed cost versus the baseline estimate",
+  "persona": "Platform engineer evaluating gh-aw model routing adoption and cost",
+  "expected": "Models picked over time and Cost per run over time show proxy selections, agent-phase accounting and baseline estimates",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "routing-picks-and-cost",
+    "path": "navigation-model-routing",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "ingestion-health-fleet-coverage-default",
+  "status": "active",
+  "created_run_id": "47706647464",
+  "runs": [
+    {
+      "run_id": "47706647464",
+      "source_sha": "55cec19a9fc93a78ab8c0842d68f31c80d2becbc",
+      "evaluated_at": "2026-12-06-22-30-00",
+      "outcome": "fixed",
+      "note": "Simulator emitted no model routing events; added model.config, firewall.model_routing, model.baseline_estimate and identified workflow.info; both panels populate."
+    }
+  ]
+}
