@@ -428,8 +428,58 @@ func TestAspireSimulatorInventoryPassesProductionValidation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(document.Sources["campaigns"].Rows) != 0 {
-		t.Fatal("simulator inventory must take the bare-monitoring path")
+	campaigns := map[string]model.Row{}
+	updateStates := map[string]bool{}
+	for _, campaign := range document.Sources["campaigns"].Rows {
+		slug := inventoryText(campaign, "campaign")
+		if slug == "" || inventoryText(campaign, "campaign-name") == "" ||
+			inventoryText(campaign, "campaign-source") == "" ||
+			campaign["campaign-enabled"] != false || campaign["campaign-mode"] != "review" {
+			t.Fatalf("simulator campaign must be disabled and review-only: %+v", campaign)
+		}
+		campaigns[slug] = campaign
+		updateStates[inventoryText(campaign, "campaign-update-state")] = true
+	}
+	if len(campaigns) != 3 {
+		t.Fatalf("simulator campaigns = %d, want three synthetic campaign records", len(campaigns))
+	}
+	for _, state := range []string{"up-to-date", "update-available", "unknown"} {
+		if !updateStates[state] {
+			t.Fatalf("simulator campaign examples omit update state %q", state)
+		}
+	}
+	policy, ok := document.Sources["configuration-policy"].Rows[0]["document"].(map[string]any)
+	if !ok {
+		t.Fatal("simulator policy document is missing")
+	}
+	control, ok := policy["control-plane"].(map[string]any)
+	if !ok {
+		t.Fatal("simulator control-plane policy is missing")
+	}
+	declared, ok := control["campaigns"].(map[string]any)
+	if !ok || len(declared) != len(campaigns) {
+		t.Fatal("simulator policy does not declare every synthetic campaign")
+	}
+	for slug := range campaigns {
+		entry, ok := declared[slug].(map[string]any)
+		if !ok || entry["enabled"] != false || entry["mode"] != "review" {
+			t.Fatalf("simulator policy must keep campaign %q disabled and review-only", slug)
+		}
+	}
+	for _, workflow := range document.Sources["workflows"].Rows {
+		slug := inventoryText(workflow, "campaign")
+		if campaigns[slug] == nil || inventoryText(workflow, "organization")+"/"+
+			inventoryText(workflow, "repository") != document.ControlRepository ||
+			inventoryText(workflow, "workflow-source-kind") != "source-managed" ||
+			inventoryText(workflow, "workflow-role") != "orchestrator" ||
+			inventoryText(workflow, "admission-status") != "blocked" ||
+			inventoryText(workflow, "admission-reason") != "campaign-disabled" ||
+			inventoryText(workflow, "rollout-mode") != "review" {
+			t.Fatalf("simulator workflow is not source-bound to a synthetic campaign: %+v", workflow)
+		}
+	}
+	if len(document.Sources["workflows"].Rows) != len(campaigns) {
+		t.Fatalf("simulator workflow/campaign counts = %d/%d", len(document.Sources["workflows"].Rows), len(campaigns))
 	}
 }
 
