@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "ingestion-health-fleet-coverage-default",
+  "area": "ingestion-health",
+  "task": "Confirm ingestion is healthy, every repository is covered, and runs, workflows and campaigns are visible across overview, runs, repositories, workflows, campaigns and ingestion pages",
+  "persona": "On-call DevOps engineer for a 3-repository fleet",
+  "expected": "Overview coverage, Runs, Repositories, Workflows pages show data; Ingestion shows table counts and daily runs",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "fleet",
+    "path": "navigation-sweep",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "status": "active",
+  "created_run_id": "47661493370",
+  "runs": [
+    {
+      "run_id": "47661493370",
+      "source_sha": "f87463e88efe9265e9d120d95a9c21ec5c71ffee",
+      "evaluated_at": "2026-12-06-14-53-03",
+      "outcome": "blocked",
+      "note": "No error spans. Issues/graders/experiments/evals sources empty (simulator gap, large); Ingestion table-counts unavailable because union includes unavailable issues/operational-values/transactions (spec DLS-QUERY-014; fragment outside change boundary)."
+    }
+  ]
+}
