@@ -112,7 +112,7 @@ describe('persistent command terminal', () => {
     expect(link.querySelector('.octicon-arrow-left')).not.toBeNull();
     root.remove();
 
-    for (const origin of ['javascript:alert(1)', 'https://example.com/#page-x', '#page-x"><b>']) {
+    for (const origin of ['javascript:alert(1)', 'https://contoso.com/#page-x', '#page-x"><b>']) {
       queue.get.mockResolvedValueOnce({ id: 'persistent-1', status: 'queued', command: 'gh aw compile', origin });
       const unsafe = renderCommandTerminal(context);
       document.body.append(unsafe);
@@ -152,7 +152,7 @@ describe('persistent command terminal', () => {
   });
 
   it('shows the PR result after live completion without navigating away', async () => {
-    const pullRequestUrl = 'https://ghe.example.test:8443/github/team/project/pull/42';
+    const pullRequestUrl = 'https://ghe.contoso.test:8443/github/team/project/pull/42';
     queue.available.mockReturnValue(true);
     queue.get.mockResolvedValue({ id: 'persistent-1', status: 'running', command: 'gh aw compile --strict' });
     queue.attach.mockResolvedValue({
@@ -322,7 +322,7 @@ describe('persistent command terminal', () => {
     ['\x1b[38;2;10;20;30mTrue color\x1b[0m', 'True color'],
     ['\x1b[38:2::10:20:30mColon color\x1b[m', 'Colon color'],
     ['\u009b32mC1 color\u009b0m', 'C1 color'],
-    ['\x1b]8;;https://example.com\x07Link\x1b]8;;\x07', 'Link'],
+    ['\x1b]8;;https://contoso.com\x07Link\x1b]8;;\x07', 'Link'],
     ['Plain [31m text\r\nNext line', 'Plain [31m text\r\nNext line']
   ])('copies formatting-free output for %j', async (formatted, plain) => {
     queue.available.mockReturnValue(true);

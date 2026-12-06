@@ -10,7 +10,7 @@ const html = readFileSync(resolve(process.cwd(), '../../server/internal/server/o
 /** @param {typeof globalThis.fetch} fetch */
 function loadFailurePage(fetch) {
   return new JSDOM(html, {
-    url: 'https://dashboard.example.com/auth/callback',
+    url: 'https://dashboard.contoso.com/auth/callback',
     runScripts: 'dangerously',
     beforeParse(/** @type {Window & typeof globalThis} */ window) { window.fetch = fetch; }
   });

@@ -22,7 +22,7 @@ async function importTelemetry({ output, search = '' }) {
 
 const records = [
   { line: 1, record: { type: 'usage.report', data: { requestId: 'secret-request', usage: { inputTokens: 5 } } } },
-  { line: 2, record: { type: 'safe_output.result', data: { type: 'issue', repo: 'private/repo', url: 'https://example.com/x' } } }
+  { line: 2, record: { type: 'safe_output.result', data: { type: 'issue', repo: 'private/repo', url: 'https://contoso.com/x' } } }
 ];
 const context = { runId: '1', attempt: 1 };
 
@@ -43,7 +43,7 @@ describe('unified session telemetry debug logging', () => {
       event: 'run-metadata', records: 2, phases: 1, safeOutputs: 1, hasUsage: true
     });
     const text = JSON.stringify(output.debug.mock.calls);
-    for (const secret of ['secret-request', 'private/repo', 'example.com']) expect(text).not.toContain(secret);
+    for (const secret of ['secret-request', 'private/repo', 'contoso.com']) expect(text).not.toContain(secret);
   });
 
   it('respects exclusion', async () => {

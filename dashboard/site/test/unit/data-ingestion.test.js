@@ -226,7 +226,7 @@ describe('database table ingestion and queries', () => {
     }
     const options = {
       payloadIdentity: 'f'.repeat(64),
-      payloadScope: 'https://example.test/gh-aw-logs-runs/shard.jsonl',
+      payloadScope: 'https://contoso.test/gh-aw-logs-runs/shard.jsonl',
       expectedPhase: /** @type {const} */ ('runs')
     };
 
@@ -283,7 +283,7 @@ describe('database table ingestion and queries', () => {
     }
     await expect(ingestNormalizedJsonl(indexedDB, chunks(), {
       payloadIdentity,
-      payloadScope: 'https://example.test/gh-aw-logs-runs/shard.jsonl',
+      payloadScope: 'https://contoso.test/gh-aw-logs-runs/shard.jsonl',
       expectedPhase: 'runs'
     })).resolves.toMatchObject({ updated: true });
     expect(await readTransactions(indexedDB)).toEqual(expect.arrayContaining([
@@ -306,7 +306,7 @@ describe('database table ingestion and queries', () => {
     }
     await expect(ingestNormalizedJsonl(indexedDB, chunks(), {
       payloadIdentity: 'a'.repeat(64),
-      payloadScope: 'https://example.test/gh-aw-logs-runs/obsolete.jsonl'
+      payloadScope: 'https://contoso.test/gh-aw-logs-runs/obsolete.jsonl'
     })).rejects.toThrow('Unsupported normalized activity schema: 12');
   });
 
@@ -322,7 +322,7 @@ describe('database table ingestion and queries', () => {
     }
     await expect(ingestNormalizedJsonl(indexedDB, chunks(), {
       payloadIdentity: 'b'.repeat(64),
-      payloadScope: 'https://example.test/gh-aw-logs-runs/previous.jsonl'
+      payloadScope: 'https://contoso.test/gh-aw-logs-runs/previous.jsonl'
     })).resolves.toMatchObject({ updated: true });
   });
 
@@ -435,7 +435,7 @@ describe('database table ingestion and queries', () => {
         ...maintenance,
         deferMaintenance: true,
         payloadIdentity: identity,
-        payloadScope: `https://example.test/gh-aw-logs-runs/${identity}.jsonl`,
+        payloadScope: `https://contoso.test/gh-aw-logs-runs/${identity}.jsonl`,
         expectedPhase: /** @type {const} */ ('runs')
       });
     }
@@ -482,7 +482,7 @@ describe('database table ingestion and queries', () => {
 
     const result = await ingestNormalizedJsonl(indexedDB, chunks(), {
       payloadIdentity: 'e'.repeat(64),
-      payloadScope: 'https://example.test/gh-aw-logs-normalized/multiple.jsonl',
+      payloadScope: 'https://contoso.test/gh-aw-logs-normalized/multiple.jsonl',
       onWriteProgress: (value) => progress.push(value)
     });
 
@@ -532,7 +532,7 @@ describe('database table ingestion and queries', () => {
       const result = await ingestNormalizedJsonl(indexedDB, shard(recordCount, identity)(), {
         deferMaintenance: true,
         payloadIdentity: identity.repeat(64),
-        payloadScope: `https://example.test/gh-aw-logs-normalized/reused-connection-${identity}.jsonl`
+        payloadScope: `https://contoso.test/gh-aw-logs-normalized/reused-connection-${identity}.jsonl`
       });
       const opens = openSpy.mock.calls.length;
       openSpy.mockRestore();
@@ -571,7 +571,7 @@ describe('database table ingestion and queries', () => {
     }));
     const options = {
       payloadIdentity: 'd'.repeat(64),
-      payloadScope: 'https://example.test/gh-aw-logs-normalized/retry.jsonl'
+      payloadScope: 'https://contoso.test/gh-aw-logs-normalized/retry.jsonl'
     };
     /** @param {Record<string, unknown>[]} values */
     const encode = (values) => values.map((value) => JSON.stringify(value)).join('\n');

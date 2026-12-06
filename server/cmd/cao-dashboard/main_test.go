@@ -788,7 +788,7 @@ func TestResolveActionsEnvironment(t *testing.T) {
 		"GITHUB_TOKEN":      "a-token",
 		"GITHUB_ACTOR":      "an-actor",
 		"GITHUB_REPOSITORY": "owner/repo",
-		"GITHUB_API_URL":    "https://api.example.com",
+		"GITHUB_API_URL":    "https://api.contoso.com",
 	}
 	getenv := func(name string) string { return values[name] }
 
@@ -798,7 +798,7 @@ func TestResolveActionsEnvironment(t *testing.T) {
 		Token:      "a-token",
 		Actor:      "an-actor",
 		Repository: "owner/repo",
-		APIURL:     "https://api.example.com",
+		APIURL:     "https://api.contoso.com",
 	}
 	if got != want {
 		t.Fatalf("resolveActionsEnvironment() = %+v, want %+v", got, want)
@@ -825,7 +825,7 @@ func TestActionsEnvironmentPresentReportsPresenceNotValues(t *testing.T) {
 			name: "all set",
 			env: actionsEnvironment{
 				Token: "secret-token", Actor: "octocat",
-				Repository: "owner/repo", APIURL: "https://api.example.com",
+				Repository: "owner/repo", APIURL: "https://api.contoso.com",
 			},
 			want: "token=true actor=true repository=true api_url=true",
 		},

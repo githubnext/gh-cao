@@ -60,10 +60,10 @@ func TestDashboardGitReadinessResolvesIdentityAndAuthenticatesGit(t *testing.T) 
 		name, profile, gitName, gitEmail, author, wantName, wantEmail string
 	}{
 		{"private email", `{"id":42,"login":"octocat"}`, "", "", "", "octocat", "42+octocat@users.noreply.github.com"},
-		{"public profile", `{"id":42,"login":"octocat","name":"Octo Cat","email":"octo@example.test"}`, "", "", "", "Octo Cat", "octo@example.test"},
-		{"configured identity", `{}`, "Existing User", "existing@example.test", "", "Existing User", "existing@example.test"},
+		{"public profile", `{"id":42,"login":"octocat","name":"Octo Cat","email":"octo@contoso.test"}`, "", "", "", "Octo Cat", "octo@contoso.test"},
+		{"configured identity", `{}`, "Existing User", "existing@contoso.test", "", "Existing User", "existing@contoso.test"},
 		{"partial configuration", `{"id":42,"login":"octocat"}`, "Existing User", "", "", "Existing User", "42+octocat@users.noreply.github.com"},
-		{"author override", `{}`, "Existing User", "existing@example.test", "Existing Author", "Existing Author", "existing@example.test"},
+		{"author override", `{}`, "Existing User", "existing@contoso.test", "Existing Author", "Existing Author", "existing@contoso.test"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			dashboardTestGit(t)
@@ -131,7 +131,7 @@ func TestDashboardGitReadinessUsesFreshExplicitIdentity(t *testing.T) {
 	write := func(name string) {
 		t.Helper()
 		policy := initialPolicy("octo/control", "v1.2.3")
-		policy["git"] = map[string]any{"name": name, "email": "automation@example.test"}
+		policy["git"] = map[string]any{"name": name, "email": "automation@contoso.test"}
 		content, err := json.Marshal(policy)
 		if err != nil {
 			t.Fatal(err)
@@ -156,7 +156,7 @@ func TestDashboardGitReadinessUsesFreshExplicitIdentity(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, role := range []string{"AUTHOR", "COMMITTER"} {
-		if got := dashboardGitOutput(t, environment, "var", "GIT_"+role+"_IDENT"); !strings.HasPrefix(got, "Current Automation <automation@example.test> ") {
+		if got := dashboardGitOutput(t, environment, "var", "GIT_"+role+"_IDENT"); !strings.HasPrefix(got, "Current Automation <automation@contoso.test> ") {
 			t.Fatalf("stale or ambient identity used: %s", got)
 		}
 	}

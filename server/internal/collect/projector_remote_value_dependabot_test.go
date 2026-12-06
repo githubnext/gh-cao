@@ -524,7 +524,7 @@ func TestDependabotValueRejectsUnreviewedAlertCursors(t *testing.T) {
 		{"numeric alias stays on named endpoint", "<" + strings.Replace(valid, "repos/github/gh-aw", "repositories/1036865607", 1) + `>; rel="next"`, true},
 		{"invalid numeric alias", "<" + strings.Replace(valid, "repos/github/gh-aw", "repositories/not-an-id", 1) + `>; rel="next"`, false},
 		{"previous and next", "<" + valid + `>; rel="prev", <` + valid + `>; rel="next"`, true},
-		{"other host", `<https://example.com/` + endpoint + `&after=cursor-two>; rel="next"`, false},
+		{"other host", `<https://contoso.com/` + endpoint + `&after=cursor-two>; rel="next"`, false},
 		{"other repository", "<" + api.base.String() + `/repos/octo/other/dependabot/alerts?state=auto_dismissed,dismissed,fixed,open&per_page=100&after=cursor-two>; rel="next"`, false},
 		{"changed state", "<" + api.base.String() + `/repos/github/gh-aw/dependabot/alerts?state=open&per_page=100&after=cursor-two>; rel="next"`, false},
 		{"no cursor", "<" + api.base.String() + "/" + endpoint + `>; rel="next"`, false},

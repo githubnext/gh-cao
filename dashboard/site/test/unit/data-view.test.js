@@ -2426,7 +2426,7 @@ describe('data view renderer', () => {
       },
       sourceName: 'workflow-runs',
       rows: [
-        { run: '42', 'run-conclusion': 'failure', repository: 'githubnext/gh-cao', ignored: 'not copied', 'run-link': { href: 'https://github.com/githubnext/gh-cao/actions/runs/42' }, 'unsafe-link': { href: 'ftp://example.com/run/42' } },
+        { run: '42', 'run-conclusion': 'failure', repository: 'githubnext/gh-cao', ignored: 'not copied', 'run-link': { href: 'https://github.com/githubnext/gh-cao/actions/runs/42' }, 'unsafe-link': { href: 'ftp://contoso.com/run/42' } },
         { run: '43', 'run-conclusion': 'success', repository: 'githubnext/gh-cao' }
       ],
       metadata,
@@ -2809,8 +2809,8 @@ describe('data view renderer', () => {
       rows: [{
         'entity-url': 'https://github.com/githubnext/gh-cao/issues/13772',
         'run-link-value': 'https://github.com/githubnext/gh-cao/actions/runs/36048728401',
-        'unsafe-link': 'http://example.test/not-linked',
-        'curl-command': 'https://example.test/from-curl',
+        'unsafe-link': 'http://contoso.test/not-linked',
+        'curl-command': 'https://contoso.test/from-curl',
         'status-url': 'success'
       }],
       metadata,
@@ -2830,9 +2830,9 @@ describe('data view renderer', () => {
     expect(links?.[0]?.getAttribute('rel')).toBe('noopener noreferrer');
     expect(links?.[1]?.textContent).toContain('https://github.com/githubnext/gh-cao/actions/runs/36048728401');
     expect(links?.[1]?.getAttribute('href')).toBe('https://github.com/githubnext/gh-cao/actions/runs/36048728401');
-    expect(rendered?.querySelector('[data-field="unsafe-link"]')?.textContent).toBe('http://example.test/not-linked');
+    expect(rendered?.querySelector('[data-field="unsafe-link"]')?.textContent).toBe('http://contoso.test/not-linked');
     expect(rendered?.querySelector('[data-field="curl-command"] a')).toBeNull();
-    expect(rendered?.querySelector('[data-field="curl-command"]')?.textContent).toBe('https://example.test/from-curl');
+    expect(rendered?.querySelector('[data-field="curl-command"]')?.textContent).toBe('https://contoso.test/from-curl');
     expect(rendered?.querySelector('[data-field="status-url"] a')).toBeNull();
     expect(rendered?.querySelector('[data-field="status-url"] .status')?.textContent).toBe('success');
   });
@@ -2999,7 +2999,7 @@ describe('data view renderer', () => {
       rows: [{
         'finding-summary': evidence,
         'safe-output': 'output-42',
-        'evidence-link': { href: 'https://example.com/evidence/42', label: 'Evidence 42' }
+        'evidence-link': { href: 'https://contoso.com/evidence/42', label: 'Evidence 42' }
       }],
       metadata,
       contextDetails: [],
@@ -3011,7 +3011,7 @@ describe('data view renderer', () => {
     });
     const externalOutput = externallyLinked?.querySelector('.table-output-evidence');
     expect(externalOutput?.querySelectorAll('a')).toHaveLength(1);
-    expect(externalOutput?.querySelector('a')?.getAttribute('href')).toBe('https://example.com/evidence/42');
+    expect(externalOutput?.querySelector('a')?.getAttribute('href')).toBe('https://contoso.com/evidence/42');
     expect(externalOutput?.querySelector('a')?.getAttribute('title')).toBe(evidence);
   });
 

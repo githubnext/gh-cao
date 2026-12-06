@@ -77,8 +77,8 @@ describe('table cell display helper', () => {
     expect(workflowRun.textContent).toContain('12345');
     expect(workflowRun.target).toBe('_blank');
     expect(workflowRun.rel).toBe('noopener noreferrer');
-    expect(renderCellDisplay(undefined, 'https://example.com/actions/runs/12345', toText, null, 'nominal', 'workflow-run-url'))
-      .toBe('https://example.com/actions/runs/12345');
+    expect(renderCellDisplay(undefined, 'https://contoso.com/actions/runs/12345', toText, null, 'nominal', 'workflow-run-url'))
+      .toBe('https://contoso.com/actions/runs/12345');
     const shortenedUrl = /** @type {HTMLAnchorElement} */ (renderCellDisplay(
       undefined,
       'https://dashboard.example/gh-aw-logs-shards/logs-1.jsonl',

@@ -154,7 +154,7 @@ func TestHTTPBoundaries(t *testing.T) {
 }
 
 func TestHTTPDeadlineAndConfiguration(t *testing.T) {
-	for _, endpoint := range []string{"http://example.test", "https://user:password@example.test", "https://example.test?secret=x", "https://example.test#x", ""} {
+	for _, endpoint := range []string{"http://contoso.test", "https://user:password@contoso.test", "https://contoso.test?secret=x", "https://contoso.test#x", ""} {
 		if _, err := NewHTTPDestination(endpoint, "secret"); err == nil {
 			t.Fatalf("accepted unsafe endpoint %q", endpoint)
 		}

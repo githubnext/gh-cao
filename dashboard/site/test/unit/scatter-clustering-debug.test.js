@@ -129,7 +129,7 @@ describe('scatter clustering debug logging', () => {
 
     const points = makePoints(10, 'secret-series-label').map((point, index) => ({
       ...point,
-      link: { href: `https://example.test/secret-path-${index}`, label: 'sensitive-link-label' }
+      link: { href: `https://contoso.test/secret-path-${index}`, label: 'sensitive-link-label' }
     }));
 
     clusterScatterPoints(points, 3);
@@ -139,7 +139,7 @@ describe('scatter clustering debug logging', () => {
       for (const value of Object.values(payload)) {
         expect(typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean').toBe(true);
       }
-      expect(JSON.stringify(payload)).not.toMatch(/secret|sensitive|example\.test/i);
+      expect(JSON.stringify(payload)).not.toMatch(/secret|sensitive|contoso\.test/i);
     }
   });
 });

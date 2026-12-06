@@ -31,8 +31,8 @@ describe('link-content debug logging', () => {
     const { findLink, renderWorkflowRunUrl, renderShortenedUrl } = await import('../../src/components/link-content.js');
 
     findLink({}, 'run-link');
-    renderWorkflowRunUrl('https://example.com/not-a-run');
-    renderShortenedUrl('http://example.com/insecure');
+    renderWorkflowRunUrl('https://contoso.com/not-a-run');
+    renderShortenedUrl('http://contoso.com/insecure');
 
     expect(debugFn).not.toHaveBeenCalled();
   });
@@ -67,12 +67,12 @@ describe('link-content debug logging', () => {
     mockDebugModule(debugFn, '?debug=link-content');
     const { renderWorkflowRunUrl } = await import('../../src/components/link-content.js');
 
-    renderWorkflowRunUrl('https://example.com/octo-org/platform/actions/runs/42');
+    renderWorkflowRunUrl('https://contoso.com/octo-org/platform/actions/runs/42');
 
     expect(debugFn).toHaveBeenCalledWith('[cao:link-content]', {
       event: 'workflow-run-url-rejected',
       protocol: 'https:',
-      hostname: 'example.com'
+      hostname: 'contoso.com'
     });
   });
 
@@ -81,7 +81,7 @@ describe('link-content debug logging', () => {
     mockDebugModule(debugFn, '?debug=link-content');
     const { renderShortenedUrl } = await import('../../src/components/link-content.js');
 
-    renderShortenedUrl('http://example.com/path/to/page');
+    renderShortenedUrl('http://contoso.com/path/to/page');
 
     expect(debugFn).toHaveBeenCalledWith('[cao:link-content]', {
       event: 'shortened-url-rejected',
@@ -95,8 +95,8 @@ describe('link-content debug logging', () => {
     const { findLink, renderWorkflowRunUrl, renderShortenedUrl } = await import('../../src/components/link-content.js');
 
     findLink({ 'run-link': { href: 'not-a-url', label: 'secret-label' } }, 'run-link');
-    renderWorkflowRunUrl('https://example.com/octo-org/platform/actions/runs/42');
-    renderShortenedUrl('http://example.com/secret/path');
+    renderWorkflowRunUrl('https://contoso.com/octo-org/platform/actions/runs/42');
+    renderShortenedUrl('http://contoso.com/secret/path');
 
     for (const call of debugFn.mock.calls) {
       const [, payload] = call;

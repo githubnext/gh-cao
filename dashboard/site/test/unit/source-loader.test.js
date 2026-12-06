@@ -24,7 +24,7 @@ describe('dashboard source loader', () => {
       });
     });
 
-    await expect(loadDashboardSources(fetchSource, 'https://example.test/cao/sources.json', {
+    await expect(loadDashboardSources(fetchSource, 'https://contoso.test/cao/sources.json', {
       onShardLoaded
     })).resolves.toEqual({
       runs: { source: 'runs', rows: [{ id: 'runs' }] },
@@ -32,9 +32,9 @@ describe('dashboard source loader', () => {
     });
     expect(maximumActive).toBe(1);
     expect(fetchSource.mock.calls).toEqual([
-      [new URL('https://example.test/cao/sources/manifest.json'), { cache: 'no-store' }],
-      [new URL('https://example.test/cao/sources/runs.json'), { cache: 'no-store' }],
-      [new URL('https://example.test/cao/sources/outcomes.json'), { cache: 'no-store' }]
+      [new URL('https://contoso.test/cao/sources/manifest.json'), { cache: 'no-store' }],
+      [new URL('https://contoso.test/cao/sources/runs.json'), { cache: 'no-store' }],
+      [new URL('https://contoso.test/cao/sources/outcomes.json'), { cache: 'no-store' }]
     ]);
     expect(onShardLoaded.mock.calls).toEqual([
       [{ name: 'runs', sizeBytes: 1024, cacheStatus: 'HIT' }],
@@ -52,7 +52,7 @@ describe('dashboard source loader', () => {
         metadata: { 'artifact-generation': 'b'.repeat(64) }
       })));
 
-    await expect(loadDashboardSources(fetchSource, 'https://example.test/cao/sources.json')).rejects.toThrow(
+    await expect(loadDashboardSources(fetchSource, 'https://contoso.test/cao/sources.json')).rejects.toThrow(
       'Dashboard source runs does not match the source manifest generation.'
     );
   });
@@ -62,12 +62,12 @@ describe('dashboard source loader', () => {
       ? new Response('', { status: 404 })
       : new Response(JSON.stringify({ workflows: { source: 'workflows', rows: [] } })));
 
-    await expect(loadDashboardSources(fetchSource, 'https://example.test/cao/sources.json')).resolves.toEqual({
+    await expect(loadDashboardSources(fetchSource, 'https://contoso.test/cao/sources.json')).resolves.toEqual({
       workflows: { source: 'workflows', rows: [] }
     });
     expect(fetchSource.mock.calls).toEqual([
-      [new URL('https://example.test/cao/sources/manifest.json'), { cache: 'no-store' }],
-      ['https://example.test/cao/sources.json', { cache: 'no-store' }]
+      [new URL('https://contoso.test/cao/sources/manifest.json'), { cache: 'no-store' }],
+      ['https://contoso.test/cao/sources.json', { cache: 'no-store' }]
     ]);
   });
 
@@ -76,7 +76,7 @@ describe('dashboard source loader', () => {
       ? new Response('', { status: 503 })
       : new Response(JSON.stringify({ workflows: { source: 'workflows', rows: [] } })));
 
-    await expect(loadDashboardSources(fetchSource, 'https://example.test/cao/sources.json')).rejects.toThrow(
+    await expect(loadDashboardSources(fetchSource, 'https://contoso.test/cao/sources.json')).rejects.toThrow(
       'Unable to load dashboard source manifest: 503'
     );
     expect(fetchSource).toHaveBeenCalledTimes(1);
@@ -87,7 +87,7 @@ describe('dashboard source loader', () => {
       ? new Response(JSON.stringify({ version: 1, sources: ['runs'] }))
       : new Response('', { status: 503 }));
 
-    await expect(loadDashboardSources(fetchSource, 'https://example.test/cao/sources.json')).rejects.toThrow(
+    await expect(loadDashboardSources(fetchSource, 'https://contoso.test/cao/sources.json')).rejects.toThrow(
       'Unable to load dashboard source runs: 503'
     );
     expect(fetchSource).toHaveBeenCalledTimes(2);
@@ -111,7 +111,7 @@ describe('dashboard source loader', () => {
       ? new Response('', { status: 404 })
       : new Response(JSON.stringify({ workflows: { source: 'workflows', rows: [] } })));
 
-    await loadDashboardSourcesWithDebug(fetchSource, 'https://example.test/cao/sources.json');
+    await loadDashboardSourcesWithDebug(fetchSource, 'https://contoso.test/cao/sources.json');
     expect(output.debug).toHaveBeenCalledWith('[cao:source-loader]', { event: 'monolith-fallback', reason: 'manifest-missing' });
 
     for (const call of output.debug.mock.calls) {
@@ -146,7 +146,7 @@ describe('dashboard source loader', () => {
         metadata: { 'artifact-generation': 'b'.repeat(64) }
       })));
 
-    await expect(loadDashboardSourcesWithDebug(fetchSource, 'https://example.test/cao/sources.json')).rejects.toThrow(
+    await expect(loadDashboardSourcesWithDebug(fetchSource, 'https://contoso.test/cao/sources.json')).rejects.toThrow(
       'Dashboard source runs does not match the source manifest generation.'
     );
     expect(output.debug).toHaveBeenCalledWith('[cao:source-loader]', { event: 'generation-mismatch', name: 'runs' });
@@ -173,7 +173,7 @@ describe('dashboard source loader', () => {
       ? new Response(JSON.stringify({ version: 1, sources: ['runs'] }))
       : new Response(JSON.stringify({ source: 'runs', rows: [] })));
 
-    await loadDashboardSourcesWithoutDebug(fetchSource, 'https://example.test/cao/sources.json');
+    await loadDashboardSourcesWithoutDebug(fetchSource, 'https://contoso.test/cao/sources.json');
     expect(output.debug).not.toHaveBeenCalled();
 
     vi.doUnmock('../../src/debug.js');

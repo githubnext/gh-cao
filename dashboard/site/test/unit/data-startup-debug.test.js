@@ -114,7 +114,7 @@ describe("dashboard data startup debug logging", () => {
     await startDashboardData({
       browserWindow: window,
       document,
-      sourceUrl: "https://example.test/dashboard/payload-hashes.json",
+      sourceUrl: "https://contoso.test/dashboard/payload-hashes.json",
       dashboardContext: { pages: [], queries: [] },
       pageSourceNames: () => ["runs"],
       pagePaginatedSourceBindings: () => ({}),

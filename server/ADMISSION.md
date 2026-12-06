@@ -173,7 +173,7 @@ It never accepts a dashboard session or local bearer capability as admission.
 Set both server settings:
 
 ```sh
-CAO_ADMISSION_AUDIENCE=https://cao.example.org/api/admission
+CAO_ADMISSION_AUDIENCE=https://cao.contoso.org/api/admission
 CAO_ADMISSION_POLICY_FILE=/run/cao/admission-snapshot.json
 ```
 
@@ -194,9 +194,9 @@ to preview without applying:
 
 ```sh
 gh cao setup admission --repo acme/project \
-  --url https://cao.example.org/api/admission --dry-run
+  --url https://cao.contoso.org/api/admission --dry-run
 gh cao admission setup --repo acme/project \
-  --url https://cao.example.org/api/admission
+  --url https://cao.contoso.org/api/admission
 gh cao admission status --repo acme/project --json
 gh cao admission disable --repo acme/project --dry-run
 ```
@@ -222,10 +222,10 @@ flags through either `gh cao setup admission` or `gh cao admission setup`:
 gh cao setup admission --all-repos --dry-run
 # Apply organization defaults (repeat --org for multiple organizations).
 gh cao setup admission --org acme --org engineering \
-  --url https://cao.example.org/api/admission
+  --url https://cao.contoso.org/api/admission
 # Preview defaults in every organization enumerated from this enterprise.
 gh cao setup admission --enterprise company \
-  --url https://cao.example.org/api/admission --dry-run
+  --url https://cao.contoso.org/api/admission --dry-run
 gh cao admission status --enterprise company --json
 gh cao admission disable --all-repos --dry-run
 ```
@@ -489,7 +489,7 @@ or signal-specific trace/metric endpoints used by the hosted server:
 ```sh
 export OTEL_SERVICE_NAME=cao-dashboard
 export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production
-export OTEL_EXPORTER_OTLP_ENDPOINT=https://collector.example.org
+export OTEL_EXPORTER_OTLP_ENDPOINT=https://collector.contoso.org
 ```
 
 Keep exporter authorization headers in protected server configuration. Standard

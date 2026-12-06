@@ -22,7 +22,7 @@ import (
 )
 
 func TestAuditDeliverReportsConfigurationFailure(t *testing.T) {
-	t.Setenv("CAO_AUDIT_DELIVERY_URL", "https://user:secret@example.test")
+	t.Setenv("CAO_AUDIT_DELIVERY_URL", "https://user:secret@contoso.test")
 	t.Setenv("CAO_AUDIT_DELIVERY_TOKEN", "secret-token")
 	cmd := newRootCommand()
 	var stdout, stderr bytes.Buffer

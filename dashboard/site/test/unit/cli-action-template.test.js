@@ -20,15 +20,15 @@ describe('CLI action command templates', () => {
   it('separates host-owned identity from row fields and preserves deployment paths', () => {
     const command = "gh aw upgrade --repo {{repository}} --pr-message 'Requested by {{cao-repository}} ({{cao-repository-url}}). See {{cao-url}}#page-maintenance.'";
     const context = cliActionTemplateContext({
-      repository: 'acme/control', githubUrlBase: 'https://git.example.com/enterprise',
-      caoUrl: 'https://ops.example.com/central'
+      repository: 'acme/control', githubUrlBase: 'https://git.contoso.com/enterprise',
+      caoUrl: 'https://ops.contoso.com/central'
     });
     expect(cliActionTemplateFields(command)).toEqual(['repository']);
     expect(cliActionTemplateFields(command, { includeContext: true }))
       .toEqual(['repository', 'cao-repository', 'cao-repository-url', 'cao-url']);
     expect(renderCliActionCommand(command, {
       repository: 'octo/target', 'cao-url': 'https://attacker.example/'
-    }, context)).toBe("gh aw upgrade --repo octo/target --pr-message 'Requested by acme/control (https://git.example.com/enterprise/acme/control). See https://ops.example.com/central/#page-maintenance.'");
+    }, context)).toBe("gh aw upgrade --repo octo/target --pr-message 'Requested by acme/control (https://git.contoso.com/enterprise/acme/control). See https://ops.contoso.com/central/#page-maintenance.'");
   });
 
   it('fails closed when host context is missing instead of accepting a row override', () => {
@@ -38,10 +38,10 @@ describe('CLI action command templates', () => {
   });
 
   it.each([
-    'http://ops.example.com/', 'https://user:secret@ops.example.com/', 'https://ops.example.com/?token=secret',
-    'https://ops.example.com/#page-maintenance', "https://ops.example.com/'", 'https://ops.example.com/"',
-    'https://ops.example.com/$(whoami)', 'https://ops.example.com/\n', 'https://ops.example.com/)injected',
-    'https://ops.example.com/\\escape', 'https://ops.example.com/' + 'a'.repeat(2048)
+    'http://ops.contoso.com/', 'https://user:secret@ops.contoso.com/', 'https://ops.contoso.com/?token=secret',
+    'https://ops.contoso.com/#page-maintenance', "https://ops.contoso.com/'", 'https://ops.contoso.com/"',
+    'https://ops.contoso.com/$(whoami)', 'https://ops.contoso.com/\n', 'https://ops.contoso.com/)injected',
+    'https://ops.contoso.com/\\escape', 'https://ops.contoso.com/' + 'a'.repeat(2048)
   ])('rejects unsafe CAO URLs without echoing their contents', (value) => {
     expect(() => validateCliActionUrl(value)).toThrow('CAO URL must be an HTTPS URL');
     expect(() => renderCliActionCommand('gh aw update --pr-message {{cao-url}}', {}, { 'cao-url': value }))

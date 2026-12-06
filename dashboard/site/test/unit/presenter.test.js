@@ -2357,7 +2357,7 @@ describe('presenter built-in and custom pages', () => {
       dashboard: {
         id: 'entity-link-table-dashboard',
         title: 'Entity Link Table',
-        'github-url-base': 'https://github.example.com',
+        'github-url-base': 'https://github.contoso.com',
         pages: [
           {
             id: 'repositories',
@@ -2391,13 +2391,13 @@ describe('presenter built-in and custom pages', () => {
             {
               organization: 'octo-org',
               repository: 'platform',
-              'organization-link': { relation: 'organization', href: 'https://github.example.com/octo-org', label: 'octo-org' },
-              'repository-link': { relation: 'repository', href: 'https://github.example.com/octo-org/platform', label: 'platform' }
+              'organization-link': { relation: 'organization', href: 'https://github.contoso.com/octo-org', label: 'octo-org' },
+              'repository-link': { relation: 'repository', href: 'https://github.contoso.com/octo-org/platform', label: 'platform' }
             },
             {
               organization: 'octo-org',
               repository: 'overridden',
-              'repository-link': { relation: 'repository', href: 'https://example.com/custom', label: 'Custom link' }
+              'repository-link': { relation: 'repository', href: 'https://contoso.com/custom', label: 'Custom link' }
             }
           ],
           metadata: {
@@ -2415,13 +2415,13 @@ describe('presenter built-in and custom pages', () => {
 
     const table = rendered.querySelector('table');
     const links = [...(table?.querySelectorAll('tbody a') ?? [])];
-    const derivedOrganizationLink = links.find((link) => link.getAttribute('href') === 'https://github.example.com/octo-org');
+    const derivedOrganizationLink = links.find((link) => link.getAttribute('href') === 'https://github.contoso.com/octo-org');
     expect(derivedOrganizationLink).toBeDefined();
-    const derivedRepositoryLink = links.find((link) => link.getAttribute('href') === 'https://github.example.com/octo-org/platform');
+    const derivedRepositoryLink = links.find((link) => link.getAttribute('href') === 'https://github.contoso.com/octo-org/platform');
     expect(derivedRepositoryLink).toBeDefined();
-    const overriddenRepositoryLink = links.find((link) => link.getAttribute('href') === 'https://example.com/custom');
+    const overriddenRepositoryLink = links.find((link) => link.getAttribute('href') === 'https://contoso.com/custom');
     expect(overriddenRepositoryLink).toBeDefined();
-    expect(links.some((link) => link.getAttribute('href') === 'https://github.example.com/octo-org/overridden')).toBe(false);
+    expect(links.some((link) => link.getAttribute('href') === 'https://github.contoso.com/octo-org/overridden')).toBe(false);
   });
 
   it('DLS-SAFE-011 omits repository actions when repository is absent', () => {
@@ -2450,7 +2450,7 @@ describe('presenter built-in and custom pages', () => {
       dashboard: {
         id: 'versioned-dashboard',
         title: 'Versioned Dashboard',
-        'github-url-base': 'https://github.example.com',
+        'github-url-base': 'https://github.contoso.com',
         repository: 'octo-org/agentic-operations',
         pages: [{ id: 'usage', kind: /** @type {'built-in'} */ ('built-in'), page: 'usage', title: 'Usage' }]
       }
@@ -2463,9 +2463,9 @@ describe('presenter built-in and custom pages', () => {
     expect(rendered.querySelector('.report-footer-version')?.textContent).toBe('Dashboard 0123456');
     expect(rendered.querySelector('.report-footer-version')?.getAttribute('title')).toBe(commitSha);
     expect(rendered.querySelector('.report-footer-version a')?.getAttribute('href')).toBe(
-      `https://github.example.com/octo-org/agentic-operations/commit/${commitSha}`
+      `https://github.contoso.com/octo-org/agentic-operations/commit/${commitSha}`
     );
-    expect(rendered.querySelector('.repository-link')?.getAttribute('href')).toBe('https://github.example.com/octo-org/agentic-operations');
+    expect(rendered.querySelector('.repository-link')?.getAttribute('href')).toBe('https://github.contoso.com/octo-org/agentic-operations');
   });
 
   it('DLS-DOC-012 DLS-SAFE-011 renders a labeled GitHub repository link resolved against a custom github-url-base', () => {
@@ -2474,7 +2474,7 @@ describe('presenter built-in and custom pages', () => {
       dashboard: {
         id: 'repository-dashboard',
         title: 'Repository Dashboard',
-        'github-url-base': 'https://github.example.com',
+        'github-url-base': 'https://github.contoso.com',
         repository: 'octo-org/agentic-operations',
         pages: [{ id: 'usage', kind: /** @type {'built-in'} */ ('built-in'), page: 'usage', title: 'Usage' }]
       }
@@ -2490,7 +2490,7 @@ describe('presenter built-in and custom pages', () => {
     expect(rendered.dataset.theme).toBe('dark');
     const repositoryLink = rendered.querySelector('.repository-link');
     expect(repositoryLink).not.toBeNull();
-    expect(repositoryLink?.getAttribute('href')).toBe('https://github.example.com/octo-org/agentic-operations');
+    expect(repositoryLink?.getAttribute('href')).toBe('https://github.contoso.com/octo-org/agentic-operations');
     expect(repositoryLink?.getAttribute('aria-label')).toBe('View octo-org/agentic-operations on GitHub');
     expect(repositoryLink?.getAttribute('title')).toBe('View octo-org/agentic-operations on GitHub');
     localStorage.clear();
@@ -4061,7 +4061,7 @@ describe('presenter built-in and custom pages', () => {
               'observed-at': '2026-08-29T12:00:00Z',
               'issue-link': {
                 relation: 'issue',
-                href: 'https://example.com/issues/1',
+                href: 'https://contoso.com/issues/1',
                 label: 'Issue 1 label'
               }
             }
@@ -4088,7 +4088,7 @@ describe('presenter built-in and custom pages', () => {
     expect(summaryCell?.querySelector('img')).toBeNull();
 
     const issueLink = rendered.querySelector('[data-page-id="finding-review"] .custom-table tbody a');
-    expect(issueLink?.getAttribute('href')).toBe('https://example.com/issues/1');
+    expect(issueLink?.getAttribute('href')).toBe('https://contoso.com/issues/1');
     expect(issueLink?.getAttribute('aria-label')).toBe('Issue 1 label');
     expect(issueLink?.getAttribute('target')).toBe('_blank');
     expect(issueLink?.getAttribute('rel')).toBe('noopener noreferrer');
@@ -4250,7 +4250,7 @@ describe('presenter built-in and custom pages', () => {
               'finding-status': 'open',
               'pull-request-link': {
                 relation: 'pull-request',
-                href: 'https://example.com/pull/1',
+                href: 'https://contoso.com/pull/1',
                 label: 'PR 1'
               }
             },
@@ -4264,7 +4264,7 @@ describe('presenter built-in and custom pages', () => {
               'finding-status': 'resolved',
               'pull-request-link': {
                 relation: 'pull-request',
-                href: 'https://example.com/pull/2',
+                href: 'https://contoso.com/pull/2',
                 label: 'PR 2'
               }
             },
@@ -4421,7 +4421,7 @@ describe('presenter built-in and custom pages', () => {
               'started-at': '2026-08-29T10:00:00Z',
               'run-link': {
                 relation: 'run',
-                href: 'https://example.com/runs/1001',
+                href: 'https://contoso.com/runs/1001',
                 label: 'Run 1001'
               }
             }
@@ -5341,7 +5341,7 @@ describe('presenter built-in and custom pages', () => {
           source: 'runs',
           rows: [
             { run: '1', 'run-conclusion': 'success', 'run-link': { href: 'javascript:alert(1)', label: 'Unsafe' } },
-            { run: '2', 'run-conclusion': 'failure', 'run-link': { href: 'https://example.com/runs/2', label: 'Run 2' } }
+            { run: '2', 'run-conclusion': 'failure', 'run-link': { href: 'https://contoso.com/runs/2', label: 'Run 2' } }
           ],
           metadata: {
             'source-id': 'runs-fixture',
@@ -5403,10 +5403,10 @@ describe('presenter built-in and custom pages', () => {
         runs: {
           source: 'runs',
           rows: [
-            { run: '1', 'run-link': { href: 'https://user:secret@example.com/runs/1', label: 'Credentialed Run' } },
-            { run: '2', 'run-link': { href: 'ftp://example.com/runs/2', label: 'FTP Run' } },
-            { run: '3', 'run-link': { href: 'https://example.com/runs/3', label: '   ' } },
-            { run: '4', 'run-link': { href: 'https://example.com/runs/4', label: 'Run 4' } }
+            { run: '1', 'run-link': { href: 'https://user:secret@contoso.com/runs/1', label: 'Credentialed Run' } },
+            { run: '2', 'run-link': { href: 'ftp://contoso.com/runs/2', label: 'FTP Run' } },
+            { run: '3', 'run-link': { href: 'https://contoso.com/runs/3', label: '   ' } },
+            { run: '4', 'run-link': { href: 'https://contoso.com/runs/4', label: 'Run 4' } }
           ],
           metadata: {
             'source-id': 'runs-fixture',
@@ -5425,7 +5425,7 @@ describe('presenter built-in and custom pages', () => {
     expect(safeLinks).toHaveLength(2);
     expect([...safeLinks].map((link) => link.textContent)).toEqual(['4', 'Run 4']);
     expect([...safeLinks].every((link) => !String(link.getAttribute('href')).includes('user:secret@'))).toBe(true);
-    expect([...safeLinks].every((link) => String(link.getAttribute('href')).startsWith('https://example.com/runs/4'))).toBe(true);
+    expect([...safeLinks].every((link) => String(link.getAttribute('href')).startsWith('https://contoso.com/runs/4'))).toBe(true);
     expect(rendered.textContent).not.toContain('Credentialed Run');
     expect(rendered.textContent).not.toContain('FTP Run');
     expect(rendered.textContent).toContain('Run 4');

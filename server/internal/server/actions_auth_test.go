@@ -43,11 +43,11 @@ func TestResolveGitHubAPIBaseURL(t *testing.T) {
 	}{
 		{"blank defaults to public API", "", "https://api.github.com", false},
 		{"whitespace defaults to public API", "   ", "https://api.github.com", false},
-		{"trims trailing slash", "https://example.test/", "https://example.test", false},
-		{"trims whitespace", "  https://example.test  ", "https://example.test", false},
+		{"trims trailing slash", "https://contoso.test/", "https://contoso.test", false},
+		{"trims whitespace", "  https://contoso.test  ", "https://contoso.test", false},
 		{"invalid scheme", "not-a-url", "", true},
-		{"rejects query", "https://example.test?x=1", "", true},
-		{"rejects fragment", "https://example.test#frag", "", true},
+		{"rejects query", "https://contoso.test?x=1", "", true},
+		{"rejects fragment", "https://contoso.test#frag", "", true},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			got, err := resolveGitHubAPIBaseURL(test.rawURL)

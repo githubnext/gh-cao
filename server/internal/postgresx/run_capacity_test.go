@@ -80,7 +80,7 @@ func TestRunCapacityKeepsNewestSubtreesAndDailyCounts(t *testing.T) {
 	store, _ := nativeTestStore(t)
 	store.runCapacity = runCapacity{rows: 3, bytes: query.MaxWorkingBytes}
 	for _, count := range []int{6, 6, 7} {
-		if err := capacitySnapshot(t, store, count, 1, "example.com"); err != nil {
+		if err := capacitySnapshot(t, store, count, 1, "contoso.com"); err != nil {
 			t.Fatal(err)
 		}
 		expected := "run:04,run:05,run:06"
@@ -120,7 +120,7 @@ func TestRunCapacityKeepsNewestSubtreesAndDailyCounts(t *testing.T) {
 func TestRunCapacityBoundsChildFanout(t *testing.T) {
 	store, _ := nativeTestStore(t)
 	store.runCapacity = runCapacity{rows: 4, bytes: query.MaxWorkingBytes}
-	if err := capacitySnapshot(t, store, 4, 3, "example.com"); err != nil {
+	if err := capacitySnapshot(t, store, 4, 3, "contoso.com"); err != nil {
 		t.Fatal(err)
 	}
 	assertCapacityIDs(t, store, "run:04")
@@ -179,11 +179,11 @@ func TestRunCapacityIsNamespaceLocalAndIncludesSparseAdmission(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = other.Close() })
-	if err := capacitySnapshot(t, other, 6, 1, "example.com"); err != nil {
+	if err := capacitySnapshot(t, other, 6, 1, "contoso.com"); err != nil {
 		t.Fatal(err)
 	}
 	store.runCapacity = runCapacity{rows: 3, bytes: query.MaxWorkingBytes}
-	if err := capacitySnapshot(t, store, 6, 1, "example.com"); err != nil {
+	if err := capacitySnapshot(t, store, 6, 1, "contoso.com"); err != nil {
 		t.Fatal(err)
 	}
 	identity := admissionIdentity()
@@ -205,7 +205,7 @@ func TestRunCapacityIsNamespaceLocalAndIncludesSparseAdmission(t *testing.T) {
 func TestRunCapacityIncludesConclusionPublication(t *testing.T) {
 	store, _ := nativeTestStore(t)
 	store.runCapacity = runCapacity{rows: 16, bytes: query.MaxWorkingBytes}
-	if err := capacitySnapshot(t, store, 10, 1, "example.com"); err != nil {
+	if err := capacitySnapshot(t, store, 10, 1, "contoso.com"); err != nil {
 		t.Fatal(err)
 	}
 	identity := admissionIdentity()

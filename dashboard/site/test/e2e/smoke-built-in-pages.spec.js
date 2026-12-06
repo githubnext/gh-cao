@@ -595,7 +595,7 @@ test('DLS-SAFE-004 DLS-SAFE-007 DLS-SAFE-008 DLS-SAFE-010 custom findings table 
   const presenterModuleUrl = buildPresenterModuleUrl();
 
   await page.setContent(`
-    <a id="plain-external-link" href="https://example.com/docs">External documentation</a>
+    <a id="plain-external-link" href="https://contoso.com/docs">External documentation</a>
     <div id="root"></div>
     <script type="module">
       import { renderDashboard } from ${JSON.stringify(presenterModuleUrl)};
@@ -643,7 +643,7 @@ test('DLS-SAFE-004 DLS-SAFE-007 DLS-SAFE-008 DLS-SAFE-010 custom findings table 
               'observed-at': '2026-08-29T12:00:00Z',
               'issue-link': {
                 relation: 'issue',
-                href: 'https://example.com/issues/1',
+                href: 'https://contoso.com/issues/1',
                 label: 'Issue 1 label'
               }
             }
@@ -676,7 +676,7 @@ test('DLS-SAFE-004 DLS-SAFE-007 DLS-SAFE-008 DLS-SAFE-010 custom findings table 
 
   const issueLink = page.getByRole('link', { name: 'Issue 1 label' });
   await expect(issueLink).toBeVisible();
-  await expect(issueLink).toHaveAttribute('href', 'https://example.com/issues/1');
+  await expect(issueLink).toHaveAttribute('href', 'https://contoso.com/issues/1');
   await expect(issueLink).toHaveAttribute('target', '_blank');
   await expect(issueLink).toHaveAttribute('rel', 'noopener noreferrer');
 
@@ -841,7 +841,7 @@ test('DLS-VIEW-013 DLS-VIEW-014 DLS-VIEW-015 DLS-SAFE-006 custom views render av
               'finding-status': 'open',
               'pull-request-link': {
                 relation: 'pull-request',
-                href: 'https://example.com/pull/1',
+                href: 'https://contoso.com/pull/1',
                 label: 'PR 1'
               }
             },
@@ -855,7 +855,7 @@ test('DLS-VIEW-013 DLS-VIEW-014 DLS-VIEW-015 DLS-SAFE-006 custom views render av
               'finding-status': 'resolved',
               'pull-request-link': {
                 relation: 'pull-request',
-                href: 'https://example.com/pull/2',
+                href: 'https://contoso.com/pull/2',
                 label: 'PR 2'
               }
             },
@@ -935,7 +935,7 @@ test('DLS-VIEW-013 DLS-VIEW-014 DLS-VIEW-015 DLS-SAFE-006 custom views render av
   await selectViewMode(page, 'table');
   await expect(page.getByRole('heading', { name: 'Findings Table' })).toBeVisible();
   await expect(page.locator('.custom-table tbody tr')).toHaveCount(1);
-  await expect(page.getByRole('link', { name: 'PR 1' })).toHaveAttribute('href', 'https://example.com/pull/1');
+  await expect(page.getByRole('link', { name: 'PR 1' })).toHaveAttribute('href', 'https://contoso.com/pull/1');
   const tableSection = page.locator('.page-section').filter({ has: page.getByRole('heading', { name: 'Findings Table' }) });
   await expect(tableSection).not.toContainText('Scope:');
   await expect(tableSection).not.toContainText('Time:');
@@ -1010,7 +1010,7 @@ test('DLS-SAFE-007 DLS-SAFE-008 keyboard navigation moves across labeled page se
               'started-at': '2026-08-29T10:00:00Z',
               'run-link': {
                 relation: 'run',
-                href: 'https://example.com/runs/1001',
+                href: 'https://contoso.com/runs/1001',
                 label: 'Run 1001'
               }
             }

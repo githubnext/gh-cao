@@ -128,7 +128,7 @@ class ApiServerTest {
         assertEquals("0.0.0.0", ServerConfig.fromEnvironment(
             Map.of("CAO_BIND", "0.0.0.0", "CAO_ALLOW_NON_LOOPBACK", "true")).bind());
         assertThrows(IllegalArgumentException.class,
-            () -> ServerConfig.fromEnvironment(Map.of("CAO_BIND", "example.com")));
+            () -> ServerConfig.fromEnvironment(Map.of("CAO_BIND", "contoso.com")));
         assertThrows(IllegalArgumentException.class,
             () -> ServerConfig.fromEnvironment(Map.of("CAO_PORT", "70000")));
         assertThrows(IllegalArgumentException.class,

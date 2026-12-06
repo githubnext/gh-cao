@@ -32,7 +32,7 @@ func TestDoctorUnit(t *testing.T) {
 	}{
 		{name: "default host text", wantHost: "github.com"},
 		{name: "default host json", wantHost: "github.com", jsonOutput: true},
-		{name: "selected host json", ghHost: " github.example.com ", wantHost: "github.example.com", jsonOutput: true},
+		{name: "selected host json", ghHost: " github.contoso.com ", wantHost: "github.contoso.com", jsonOutput: true},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Setenv("GH_HOST", tt.ghHost)
@@ -54,7 +54,7 @@ func TestDoctorUnit(t *testing.T) {
 			var calls [][]string
 			root := newCommand("test", func(ctx context.Context) (string, error) {
 				checkContext(ctx)
-				return "gh version 2.80.0 (2025-09-23)\nhttps://example.com", nil
+				return "gh version 2.80.0 (2025-09-23)\nhttps://contoso.com", nil
 			}, func(ctx context.Context, args ...string) (string, string, error) {
 				checkContext(ctx)
 				calls = append(calls, args)

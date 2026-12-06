@@ -891,7 +891,7 @@ describe('dashboard document validation', () => {
     addedAction.command = 'gh workflow run maintenance.yml -f mode=review';
     expect(validateDashboardDocument(JSON.stringify(document)).ok).toBe(true);
 
-    addedAction.command = 'curl https://example.com';
+    addedAction.command = 'curl https://contoso.com';
     const rejected = validateDashboardDocument(JSON.stringify(document));
     expect(rejected.ok).toBe(false);
     expect(rejected.errors).toEqual(expect.arrayContaining([
@@ -2310,14 +2310,14 @@ dashboard:
 
     const withGithubUrlBase = baseDocument.replace(
       '  title: Agentic Operations\n',
-      '  title: Agentic Operations\n  github-url-base: https://github.example.com\n'
+      '  title: Agentic Operations\n  github-url-base: https://github.contoso.com\n'
     );
     const accepted = validateDashboardDocument(withGithubUrlBase);
     expect(accepted.ok).toBe(true);
 
     const withCredentials = baseDocument.replace(
       '  title: Agentic Operations\n',
-      '  title: Agentic Operations\n  github-url-base: "https://user:pass@github.example.com"\n'
+      '  title: Agentic Operations\n  github-url-base: "https://user:pass@github.contoso.com"\n'
     );
     const rejectedCredentials = validateDashboardDocument(withCredentials);
     expect(rejectedCredentials.ok).toBe(false);
@@ -2329,7 +2329,7 @@ dashboard:
 
     const withQuery = baseDocument.replace(
       '  title: Agentic Operations\n',
-      '  title: Agentic Operations\n  github-url-base: https://github.example.com?foo=bar\n'
+      '  title: Agentic Operations\n  github-url-base: https://github.contoso.com?foo=bar\n'
     );
     const rejectedQuery = validateDashboardDocument(withQuery);
     expect(rejectedQuery.ok).toBe(false);
@@ -2341,7 +2341,7 @@ dashboard:
 
     const withHttp = baseDocument.replace(
       '  title: Agentic Operations\n',
-      '  title: Agentic Operations\n  github-url-base: http://github.example.com\n'
+      '  title: Agentic Operations\n  github-url-base: http://github.contoso.com\n'
     );
     const rejectedHttp = validateDashboardDocument(withHttp);
     expect(rejectedHttp.ok).toBe(false);
@@ -5044,7 +5044,7 @@ dashboard:
               freshness: stale
               provenance-link:
                 relation: external
-                href: "https://example.com/provenance"
+                href: "https://contoso.com/provenance"
                 label: Provenance
           mark: metric
           encoding:
@@ -5080,7 +5080,7 @@ dashboard:
               freshness: aging
               provenance-link:
                 relation: external
-                href: "http://example.com/provenance"
+                href: "http://contoso.com/provenance"
                 label: Provenance
           mark: metric
           encoding:

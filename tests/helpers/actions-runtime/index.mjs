@@ -68,7 +68,7 @@ export function compile(workspace, workflows) {
   run("git", ["init", "--quiet", "--initial-branch=main"], { cwd: workspace });
   run("git", ["remote", "add", "origin", "https://github.com/simulator/repo-00001.git"], { cwd: workspace });
   run("git", ["add", ".github", ".github/workflows/shared/value-acquisition.mjs"], { cwd: workspace });
-  run("git", ["-c", "user.name=Actions simulator", "-c", "user.email=simulator@example.invalid",
+  run("git", ["-c", "user.name=Actions simulator", "-c", "user.email=simulator@contoso.invalid",
     "commit", "--quiet", "--no-gpg-sign", "-m",
     "Synthetic workflow revision\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"], { cwd: workspace });
   const env = {
@@ -89,7 +89,7 @@ export function compile(workspace, workflows) {
   const result = workflows.map(workflow => run(realGh, [...args, workflow,
     ...(workflow === "cao" ? ["--staged", "--shellcheck"] : ["--dry-run"])], { cwd: workspace, env })).join("\n");
   run("git", ["add", ".github"], { cwd: workspace });
-  run("git", ["-c", "user.name=Actions simulator", "-c", "user.email=simulator@example.invalid",
+  run("git", ["-c", "user.name=Actions simulator", "-c", "user.email=simulator@contoso.invalid",
     "commit", "--quiet", "--no-gpg-sign", "-m",
     "Compile synthetic sample workflows\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"], { cwd: workspace });
   return result;

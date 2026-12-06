@@ -83,7 +83,7 @@ describe('source-store debug logging', () => {
 
   it('logs failures with a sanitized error name and never the error message', async () => {
     const { configureSourceLoader, requestSource, sourceState, output } = await loadStoreWithDebug('?debug=source-store');
-    configureSourceLoader(() => Promise.reject(new TypeError('token=ghp_secret failed at https://example.test/?q=private')));
+    configureSourceLoader(() => Promise.reject(new TypeError('token=ghp_secret failed at https://contoso.test/?q=private')));
 
     requestSource('runs');
     await settle();
@@ -94,7 +94,7 @@ describe('source-store debug logging', () => {
     ]);
     const serialized = JSON.stringify(output.debug.mock.calls);
     expect(serialized).not.toContain('ghp_secret');
-    expect(serialized).not.toContain('example.test');
+    expect(serialized).not.toContain('contoso.test');
   });
 
   it('reports stale results without publishing them', async () => {

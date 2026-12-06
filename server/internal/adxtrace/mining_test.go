@@ -194,7 +194,7 @@ func TestMiningBindingsFailClosedAndLegacyOutcomesStayUnknown(t *testing.T) {
 		{"parent", func(s *sessionexport.MiningSnapshot) { s.Audits[0]["code"] = "contradiction" }},
 		{"root", func(s *sessionexport.MiningSnapshot) { s.Audits = s.Audits[1:] }},
 		{"host", func(s *sessionexport.MiningSnapshot) {
-			s.Outputs[0]["safeOutputUrl"] = "https://example.org/octo/target/pull/12"
+			s.Outputs[0]["safeOutputUrl"] = "https://contoso.org/octo/target/pull/12"
 		}},
 		{"category", func(s *sessionexport.MiningSnapshot) { s.Outputs[0]["isPullRequest"] = false }},
 		{"url-conflict", func(s *sessionexport.MiningSnapshot) {

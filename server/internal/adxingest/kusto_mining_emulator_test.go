@@ -230,7 +230,7 @@ func TestKustoEmulatorMiningBindingFailures(t *testing.T) {
 			source.change = func(snapshot *sessionexport.MiningSnapshot) {
 				switch kind {
 				case "host":
-					snapshot.Outputs[0]["safeOutputUrl"] = "https://example.invalid/octo/target/pull/42"
+					snapshot.Outputs[0]["safeOutputUrl"] = "https://contoso.invalid/octo/target/pull/42"
 				case "category":
 					snapshot.Outputs[0]["isPullRequest"] = false
 				case "attempt":

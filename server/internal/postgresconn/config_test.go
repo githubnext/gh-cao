@@ -15,14 +15,14 @@ func TestIsSecureTransport(t *testing.T) {
 		tlsConfig *tls.Config
 		want      bool
 	}{
-		{name: "verified tls on remote host", host: "db.example.com", tlsConfig: &tls.Config{MinVersion: tls.VersionTLS12, ServerName: "db.example.com"}, want: true},
-		{name: "tls without hostname", host: "db.example.com", tlsConfig: &tls.Config{MinVersion: tls.VersionTLS12}, want: false},
+		{name: "verified tls on remote host", host: "db.contoso.com", tlsConfig: &tls.Config{MinVersion: tls.VersionTLS12, ServerName: "db.contoso.com"}, want: true},
+		{name: "tls without hostname", host: "db.contoso.com", tlsConfig: &tls.Config{MinVersion: tls.VersionTLS12}, want: false},
 		{name: "unix socket directory", host: "/var/run/postgresql", want: true},
 		{name: "localhost literal", host: "localhost", want: true},
 		{name: "localhost mixed case", host: "LocalHost", want: true},
 		{name: "loopback ipv4", host: "127.0.0.1", want: true},
 		{name: "loopback ipv6", host: "::1", want: true},
-		{name: "remote host without tls", host: "db.example.com", want: false},
+		{name: "remote host without tls", host: "db.contoso.com", want: false},
 		{name: "non-loopback ip without tls", host: "10.0.0.5", want: false},
 		{name: "unparseable host without tls", host: "not-an-ip", want: false},
 	}
@@ -43,7 +43,7 @@ func TestValidateTransportRejectsNilConfig(t *testing.T) {
 
 func TestValidateTransportRejectsInsecurePrimaryHost(t *testing.T) {
 	config := &pgx.ConnConfig{}
-	config.Host = "db.example.com"
+	config.Host = "db.contoso.com"
 	if err := ValidateTransport(config); err == nil {
 		t.Fatal("expected an error for an insecure, non-loopback primary host")
 	}
@@ -59,15 +59,15 @@ func TestValidateTransportAcceptsLoopbackPrimaryHost(t *testing.T) {
 
 func TestValidateTransportAcceptsTLSPrimaryHost(t *testing.T) {
 	config := &pgx.ConnConfig{}
-	config.Host = "db.example.com"
-	config.TLSConfig = &tls.Config{MinVersion: tls.VersionTLS12, ServerName: "db.example.com"}
+	config.Host = "db.contoso.com"
+	config.TLSConfig = &tls.Config{MinVersion: tls.VersionTLS12, ServerName: "db.contoso.com"}
 	if err := ValidateTransport(config); err != nil {
 		t.Fatalf("expected a TLS-enabled remote host to pass, got %v", err)
 	}
 }
 
 func TestValidateTransportSSLMode(t *testing.T) {
-	for _, host := range []string{"db.example.com", "192.0.2.1", "127.0.0.1,db.example.com"} {
+	for _, host := range []string{"db.contoso.com", "192.0.2.1", "127.0.0.1,db.contoso.com"} {
 		for _, mode := range []string{"disable", "allow", "prefer", "require", "verify-ca", "verify-full"} {
 			t.Run(host+"/"+mode, func(t *testing.T) {
 				config, err := pgx.ParseConfig("host=" + host + " sslmode=" + mode)
@@ -87,7 +87,7 @@ func TestValidateTransportRejectsUnverifiedFallbackTLS(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	unverified, err := pgx.ParseConfig("host=db.example.com sslmode=require")
+	unverified, err := pgx.ParseConfig("host=db.contoso.com sslmode=require")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -101,7 +101,7 @@ func TestValidateTransportRejectsInsecureFallbackHost(t *testing.T) {
 	config := &pgx.ConnConfig{}
 	config.Host = "127.0.0.1"
 	config.Fallbacks = []*pgconn.FallbackConfig{
-		{Host: "db.example.com"},
+		{Host: "db.contoso.com"},
 	}
 	if err := ValidateTransport(config); err == nil {
 		t.Fatal("expected an error for an insecure, non-loopback fallback host")

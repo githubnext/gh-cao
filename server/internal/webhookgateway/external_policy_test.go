@@ -28,7 +28,7 @@ func TestExternalEnrollmentStrictDecoding(t *testing.T) {
 				case "unknown-destination":
 					raw["destinationRepositoryIds"] = []int{99}
 				case "noncanonical-url":
-					raw["resourceUrlPrefix"] = "https://example.com/a/../"
+					raw["resourceUrlPrefix"] = "https://contoso.com/a/../"
 				case "wrong-provider-fields":
 					raw["urlPath"] = ""
 				}

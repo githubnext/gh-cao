@@ -1054,7 +1054,7 @@ test('clean navigation preserves the Overview decision hierarchy across desktop 
       };
       const evidenceLink = {
         relation: 'evidence',
-        href: 'https://example.com/evidence/release-train',
+        href: 'https://contoso.com/evidence/release-train',
         label: 'Review dependency evidence'
       };
       const sources = {
@@ -1494,7 +1494,7 @@ test('clean navigation preserves the Overview decision hierarchy across desktop 
   await expect(reviewPage.locator('.custom-view')).toHaveCount(1);
   await expect(reviewPage.locator('.table-summary-row .table-summary-cell')).toHaveCount(3);
   await expect(reviewPage.locator('tbody tr')).toHaveCount(1);
-  await expect(reviewPage.locator('tbody a[href="https://example.com/evidence/release-train"]')).toBeVisible();
+  await expect(reviewPage.locator('tbody a[href="https://contoso.com/evidence/release-train"]')).toBeVisible();
   await expect(page.locator('[data-breadcrumb-dashboard]')).toHaveText('Overview');
   await cleanNavigation.filter({ hasText: 'Overview' }).click();
   await expect(overviewPage).toBeVisible();

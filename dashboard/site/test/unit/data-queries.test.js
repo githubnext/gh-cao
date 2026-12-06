@@ -232,7 +232,7 @@ describe('declarative dashboard queries', () => {
           run: source,
           'run-attempt': '1',
           event: `event-${source}`,
-          'safe-output-url': `https://example.com/${source}`,
+          'safe-output-url': `https://contoso.com/${source}`,
           'campaign-readme': 'x'.repeat(10000)
         }],
         metadata: metadata(source)
@@ -248,7 +248,7 @@ describe('declarative dashboard queries', () => {
     expect(Object.keys(result['event-base'].rows[0])).toEqual(fields);
     expect(result['event-base'].rows[0]).not.toHaveProperty('campaign-readme');
     expect(result['entity-events'].rows).toHaveLength(4);
-    expect(result['entity-events'].rows[0]['event-url']).toMatch(/^https:\/\/example\.com\//);
+    expect(result['entity-events'].rows[0]['event-url']).toMatch(/^https:\/\/contoso\.com\//);
     expect(result['event-runs'].rows).toHaveLength(4);
     expect(result['event-runs'].rows.every((row) => row.events === 1)).toBe(true);
   });
@@ -543,7 +543,7 @@ describe('declarative dashboard queries', () => {
             { domain: 'api.github.com', organization: 'githubnext', repository: 'gh-cao', workflow: 'a.md', run: '1', decision: 'allowed', 'request-count': 2, 'workflow-link': { href: 'https://github.com/githubnext/gh-cao/blob/HEAD/a.md' } },
             { domain: 'api.github.com', organization: 'githubnext', repository: 'gh-cao', workflow: 'a.md', run: '2', decision: 'denied', 'request-count': 5, 'workflow-link': { href: 'https://github.com/githubnext/gh-cao/blob/HEAD/a.md' } },
             { domain: 'api.github.com', organization: 'githubnext', repository: 'gh-cao', workflow: 'a.md', run: '2', decision: 'denied', 'request-count': 3, 'workflow-link': { href: 'https://github.com/githubnext/gh-cao/blob/HEAD/a.md' } },
-            { domain: 'uploads.github.com', organization: 'githubnext', repository: 'other', workflow: 'c.md', run: '3', decision: 'allowed', 'request-count': 7, 'workflow-link': { href: 'https://github.example.com/githubnext/other/blob/HEAD/c.md' } }
+            { domain: 'uploads.github.com', organization: 'githubnext', repository: 'other', workflow: 'c.md', run: '3', decision: 'allowed', 'request-count': 7, 'workflow-link': { href: 'https://github.contoso.com/githubnext/other/blob/HEAD/c.md' } }
           ],
           metadata: metadata('firewall-observations')
         },
@@ -591,7 +591,7 @@ describe('declarative dashboard queries', () => {
         organization: 'githubnext',
         repository: 'other',
         workflow: 'c.md',
-        'workflow-source-url': 'https://github.example.com/githubnext/other/blob/HEAD/c.md',
+        'workflow-source-url': 'https://github.contoso.com/githubnext/other/blob/HEAD/c.md',
         runs: 1,
         accepted: 7,
         blocked: 0

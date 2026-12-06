@@ -48,7 +48,7 @@ func TestExtensionUpdateForwardsToNativeAdapter(t *testing.T) {
 	if response := check(disabled, ""); response.Code != http.StatusNotFound {
 		t.Fatalf("adapter without update support status = %d", response.Code)
 	}
-	unsafe := &App{config: Config{OperatorActions: &LocalOperatorConfig{AdapterURL: "http://example.com" + adapterPrefix, ExtensionUpdates: true}}}
+	unsafe := &App{config: Config{OperatorActions: &LocalOperatorConfig{AdapterURL: "http://contoso.com" + adapterPrefix, ExtensionUpdates: true}}}
 	if response := install(unsafe, `{"channel":"latest","version":"v0.2.14"}`); response.Code != http.StatusNotFound || installed.Version != "" {
 		t.Fatalf("non-loopback adapter status = %d installed = %#v", response.Code, installed)
 	}

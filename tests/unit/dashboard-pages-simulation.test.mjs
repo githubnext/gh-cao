@@ -467,7 +467,7 @@ test("data-free build leaves browser samples to production canonical ingestion, 
   const overviewPage = dashboard.dashboard.pages.find(page => page.id === "overview");
   const overviewChunk = JSON.parse(await readFile(path.join(output, overviewPage.chunk), "utf8"));
   assert.ok(overviewChunk.page.views.some(view => view.id === "synthetic-demo" && view.mark === "callout" && !view["visible-when"]));
-  assert.equal(dashboard.dashboard["github-url-base"], "https://example.invalid");
+  assert.equal(dashboard.dashboard["github-url-base"], "https://contoso.invalid");
   const html = await readFile(path.join(output, "index.html"), "utf8");
   assert.match(html, /dashboard-deployment" content="synthetic-demo"/);
   assert.match(html, /connect-src 'self'/);

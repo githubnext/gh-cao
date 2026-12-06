@@ -24,7 +24,7 @@ func TestCompilerFilterProjectionIncludesOnlyObservedMatchingLiterals(t *testing
 	if err != nil || !reflect.DeepEqual(filters, map[string]any{"labels": []any{"accepted"}}) {
 		t.Fatal("projection retained unobserved/unselected values", filters, err)
 	}
-	payload := map[string]any{"url": "https://example.com/resource", "type": []any{"edited"}, "filters": filters}
+	payload := map[string]any{"url": "https://contoso.com/resource", "type": []any{"edited"}, "filters": filters}
 	if !validCompilerFilters(trigger, payload) {
 		t.Fatal("valid matching filter evidence rejected")
 	}

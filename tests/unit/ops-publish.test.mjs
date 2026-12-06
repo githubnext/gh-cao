@@ -152,7 +152,7 @@ test("ops publish rejects malformed review events and provenance", () => {
     [{ ...event, issue: { ...event.issue, state: "closed" } }, /must be open/],
     [{ ...event, sender: { login: "automation[bot]", type: "Bot" } }, /not an authorized ops publisher/],
     [{ ...event, issue: { ...event.issue, body: "No provenance" } }, /missing generated workflow-run provenance/],
-    [{ ...event, issue: { ...event.issue, body: event.issue.body.replace("github.com", "example.com") } }, /different GitHub host/],
+    [{ ...event, issue: { ...event.issue, body: event.issue.body.replace("github.com", "contoso.com") } }, /different GitHub host/],
     [{ ...event, issue: { ...event.issue, body: event.issue.body.replace("actions/runs/123)", "actions/runs/123/extra)") } }, /missing generated workflow-run provenance/],
   ]) {
     assert.throws(() => inspect(candidateEvent), message);

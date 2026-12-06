@@ -13,9 +13,9 @@ import (
 
 func TestCORSPolicyNormalizesExactOrigins(t *testing.T) {
 	policy, err := CORSPolicy{AllowedOrigins: []string{
-		"https://Dashboard.Example.com",
-		"https://dashboard.example.com:443/",
-		"https://tools.example.com:8443",
+		"https://Dashboard.Contoso.com",
+		"https://dashboard.contoso.com:443/",
+		"https://tools.contoso.com:8443",
 		"http://localhost:5173",
 		"http://[::1]:8080",
 	}}.normalize()
@@ -23,8 +23,8 @@ func TestCORSPolicyNormalizesExactOrigins(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []string{
-		"https://dashboard.example.com",
-		"https://tools.example.com:8443",
+		"https://dashboard.contoso.com",
+		"https://tools.contoso.com:8443",
 		"http://localhost:5173",
 		"http://[::1]:8080",
 	}
@@ -35,12 +35,12 @@ func TestCORSPolicyNormalizesExactOrigins(t *testing.T) {
 
 func TestCORSPolicyRejectsUnsafeOrigins(t *testing.T) {
 	for _, origin := range []string{
-		"*", "null", "https://*.example.com", "http://dashboard.example.com",
-		"https://dashboard.example.com/path", "https://user@dashboard.example.com",
-		"https://dashboard.example.com?x=1", "https://dashboard.example.com#x",
-		"ftp://dashboard.example.com", "dashboard.example.com", "",
-		"https://bücher.example", "https://example.com.", "https://exa_mple.com",
-		"https://a..example.com", "https://.example.com",
+		"*", "null", "https://*.contoso.com", "http://dashboard.contoso.com",
+		"https://dashboard.contoso.com/path", "https://user@dashboard.contoso.com",
+		"https://dashboard.contoso.com?x=1", "https://dashboard.contoso.com#x",
+		"ftp://dashboard.contoso.com", "dashboard.contoso.com", "",
+		"https://bücher.example", "https://contoso.com.", "https://exa_mple.com",
+		"https://a..contoso.com", "https://.contoso.com",
 	} {
 		if _, err := (CORSPolicy{AllowedOrigins: []string{origin}}).normalize(); err == nil {
 			t.Errorf("origin %q was accepted", origin)
@@ -52,14 +52,14 @@ func TestCORSPolicyRejectsUnsafeOrigins(t *testing.T) {
 }
 
 func TestClassifyCORSRequestNotCrossOrigin(t *testing.T) {
-	policy, err := (CORSPolicy{AllowedOrigins: []string{"https://tools.example.com"}}).normalize()
+	policy, err := (CORSPolicy{AllowedOrigins: []string{"https://tools.contoso.com"}}).normalize()
 	if err != nil {
 		t.Fatal(err)
 	}
 	for name, mutate := range map[string]func(*http.Request){
 		"no origin header":   func(*http.Request) {},
 		"origin not allowed": func(request *http.Request) { request.Header.Set("Origin", "https://evil.example") },
-		"invalid host":       func(request *http.Request) { request.Header.Set("Origin", "https://tools.example.com") },
+		"invalid host":       func(request *http.Request) { request.Header.Set("Origin", "https://tools.contoso.com") },
 	} {
 		t.Run(name, func(t *testing.T) {
 			request := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/api/v1/health", nil)
@@ -73,7 +73,7 @@ func TestClassifyCORSRequestNotCrossOrigin(t *testing.T) {
 }
 
 func TestClassifyCORSRequestPreflight(t *testing.T) {
-	policy, err := (CORSPolicy{AllowedOrigins: []string{"https://tools.example.com"}}).normalize()
+	policy, err := (CORSPolicy{AllowedOrigins: []string{"https://tools.contoso.com"}}).normalize()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -89,7 +89,7 @@ func TestClassifyCORSRequestPreflight(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			request := httptest.NewRequestWithContext(context.Background(), http.MethodOptions, "/api/v1/query", nil)
-			request.Header.Set("Origin", "https://tools.example.com")
+			request.Header.Set("Origin", "https://tools.contoso.com")
 			request.Header.Set("Access-Control-Request-Method", tc.requestedMethod)
 			if outcome := classifyCORSRequest(request, policy, true); outcome != tc.want {
 				t.Fatalf("outcome = %s, want %s", outcome, tc.want)
@@ -99,7 +99,7 @@ func TestClassifyCORSRequestPreflight(t *testing.T) {
 }
 
 func TestClassifyCORSRequestSimpleAllowed(t *testing.T) {
-	policy, err := (CORSPolicy{AllowedOrigins: []string{"https://tools.example.com"}}).normalize()
+	policy, err := (CORSPolicy{AllowedOrigins: []string{"https://tools.contoso.com"}}).normalize()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -112,7 +112,7 @@ func TestClassifyCORSRequestSimpleAllowed(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			request := httptest.NewRequestWithContext(context.Background(), tc.method, "/api/v1/health", nil)
-			request.Header.Set("Origin", "https://tools.example.com")
+			request.Header.Set("Origin", "https://tools.contoso.com")
 			if outcome := classifyCORSRequest(request, policy, true); outcome != corsOutcomeSimpleAllowed {
 				t.Fatalf("outcome = %s, want %s", outcome, corsOutcomeSimpleAllowed)
 			}
@@ -131,7 +131,7 @@ func TestHostPolicyReadsCORSFromCaoJSON(t *testing.T) {
 					"target": {"module": "container", "name": "render"},
 					"operational-store": {"backend": "redis", "redis": {"module": "render", "tls": {"mode": "required"}}},
 					"cors": {
-						"allowed-origins": ["https://Tools.Example.com"],
+						"allowed-origins": ["https://Tools.Contoso.com"],
 						"max-age": 120
 					}
 				}
@@ -142,12 +142,12 @@ func TestHostPolicyReadsCORSFromCaoJSON(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Setenv("CAO_POLICY_PATH", path)
-	t.Setenv("REDIS_URL", "rediss://cache.example.com:6379")
+	t.Setenv("REDIS_URL", "rediss://cache.contoso.com:6379")
 	resolved, err := loadHostPolicyFromEnv()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !slices.Equal(resolved.CORS.AllowedOrigins, []string{"https://tools.example.com"}) ||
+	if !slices.Equal(resolved.CORS.AllowedOrigins, []string{"https://tools.contoso.com"}) ||
 		resolved.CORS.MaxAge != 120 {
 		t.Fatalf("unexpected CORS policy: %+v", resolved.CORS)
 	}
@@ -168,7 +168,7 @@ func TestHostPolicyReadsCORSFromCaoJSON(t *testing.T) {
 		t.Fatal("credentialed CORS policy was accepted")
 	}
 
-	invalid := strings.Replace(document, `"https://Tools.Example.com"`, `"*"`, 1)
+	invalid := strings.Replace(document, `"https://Tools.Contoso.com"`, `"*"`, 1)
 	if err := os.WriteFile(path, []byte(invalid), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -196,18 +196,18 @@ func TestConfiguredCORSAllowsOnlyListedOrigins(t *testing.T) {
 	github := fakeGitHub(t, fakeGitHubOptions{membershipState: "active", accessExpiresIn: 3600})
 	app := newAzureTestApp(t, github.URL)
 	app.config.CORS = CORSPolicy{
-		AllowedOrigins: []string{"https://tools.example.com"},
+		AllowedOrigins: []string{"https://tools.contoso.com"},
 		MaxAge:         120,
 	}
 
 	preflight := azureRequest(t, http.MethodOptions, "/api/v1/query")
-	preflight.Header.Set("Origin", "https://tools.example.com")
+	preflight.Header.Set("Origin", "https://tools.contoso.com")
 	preflight.Header.Set("Access-Control-Request-Method", http.MethodGet)
 	preflight.Header.Set("Access-Control-Request-Headers", "traceparent")
 	response := httptest.NewRecorder()
 	app.Handler().ServeHTTP(response, preflight)
 	if response.Code != http.StatusNoContent ||
-		response.Header().Get("Access-Control-Allow-Origin") != "https://tools.example.com" ||
+		response.Header().Get("Access-Control-Allow-Origin") != "https://tools.contoso.com" ||
 		response.Header().Get("Access-Control-Allow-Credentials") != "" ||
 		response.Header().Get("Access-Control-Max-Age") != "120" ||
 		response.Header().Get("Access-Control-Allow-Methods") != "GET, HEAD" ||
@@ -216,7 +216,7 @@ func TestConfiguredCORSAllowsOnlyListedOrigins(t *testing.T) {
 	}
 
 	unsupported := azureRequest(t, http.MethodOptions, "/api/v1/query")
-	unsupported.Header.Set("Origin", "https://tools.example.com")
+	unsupported.Header.Set("Origin", "https://tools.contoso.com")
 	for _, method := range []string{http.MethodPost, http.MethodDelete} {
 		unsupported.Header.Set("Access-Control-Request-Method", method)
 		response = httptest.NewRecorder()
@@ -229,7 +229,7 @@ func TestConfiguredCORSAllowsOnlyListedOrigins(t *testing.T) {
 	misdirected := azureRequest(t, http.MethodOptions, "/api/v1/query")
 	misdirected.Host = "attacker.example"
 	misdirected.Header.Set("X-Forwarded-Host", "attacker.example")
-	misdirected.Header.Set("Origin", "https://tools.example.com")
+	misdirected.Header.Set("Origin", "https://tools.contoso.com")
 	misdirected.Header.Set("Access-Control-Request-Method", http.MethodPost)
 	response = httptest.NewRecorder()
 	app.Handler().ServeHTTP(response, misdirected)
@@ -249,12 +249,12 @@ func TestConfiguredCORSAllowsOnlyListedOrigins(t *testing.T) {
 	}
 
 	unauthenticated := azureRequest(t, http.MethodGet, "/api/v1/diagnostics")
-	unauthenticated.Header.Set("Origin", "https://tools.example.com")
+	unauthenticated.Header.Set("Origin", "https://tools.contoso.com")
 	unauthenticated.Header.Set("Sec-Fetch-Mode", "cors")
 	response = httptest.NewRecorder()
 	app.Handler().ServeHTTP(response, unauthenticated)
 	if response.Code != http.StatusUnauthorized ||
-		response.Header().Get("Access-Control-Allow-Origin") != "https://tools.example.com" {
+		response.Header().Get("Access-Control-Allow-Origin") != "https://tools.contoso.com" {
 		t.Fatalf("expected readable 401 for allowed origin, got %d: %v", response.Code, response.Header())
 	}
 }
@@ -263,10 +263,10 @@ func TestConfiguredCORSNeverSharesCredentialedResponses(t *testing.T) {
 	github := fakeGitHub(t, fakeGitHubOptions{membershipState: "active", accessExpiresIn: 3600})
 	app := newAzureTestApp(t, github.URL)
 	app.database = integrationDatabase(t)
-	app.config.CORS = CORSPolicy{AllowedOrigins: []string{"https://tools.example.com"}, MaxAge: 120}
+	app.config.CORS = CORSPolicy{AllowedOrigins: []string{"https://tools.contoso.com"}, MaxAge: 120}
 	for _, path := range []string{"/api/auth/session", "/api/v1/health"} {
 		request := azureRequest(t, http.MethodGet, path)
-		request.Header.Set("Origin", "https://tools.example.com")
+		request.Header.Set("Origin", "https://tools.contoso.com")
 		request.Header.Set("Sec-Fetch-Mode", "cors")
 		request.AddCookie(&http.Cookie{
 			Name: sessionCookieName, Value: "any-session", Secure: true,

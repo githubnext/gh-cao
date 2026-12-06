@@ -495,7 +495,7 @@ func TestDashboardMarksGhAwListedWorkflowsStandalone(t *testing.T) {
 			t.Fatalf("invalid gh aw list output accepted: %s", invalid)
 		}
 	}
-	t.Setenv("GH_HOST", "ghe.example.com")
+	t.Setenv("GH_HOST", "ghe.contoso.com")
 	if _, err := collectDashboardAgenticWorkflows(t.Context(), "octo/api",
 		func(context.Context, ...string) (string, string, error) {
 			t.Fatal("gh aw list ran against an ambient non-github.com host")

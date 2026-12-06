@@ -4,7 +4,7 @@ import { renderDashboardFooter } from '../../src/components/dashboard-footer.js'
 import { dashboardAppUpdateDownloading } from '../../src/dashboard-app-update-state.js';
 
 const evaluatedAt = '2026-09-30T00:00:00Z';
-const githubUrlBase = 'https://github.example.com';
+const githubUrlBase = 'https://github.contoso.com';
 const dashboardRepository = 'octo-org/agentic-operations';
 
 afterEach(() => {

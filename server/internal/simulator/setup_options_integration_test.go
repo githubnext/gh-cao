@@ -131,13 +131,13 @@ func testSetupOptions(t *testing.T, ctx context.Context, root, catalog, binary s
 		setupWrite(t, f.policyPath(), policy)
 		f.api.Repositories["platform/control"].Variables["GH_AW_GITHUB_AUTH_MODE"] = "workflow-token"
 		before, tree := f.state(t), setupCheckoutState(t, f.checkout)
-		args := []string{"admission", "--repo", "platform/control", "--url", "https://authority.example.invalid/api/admission", "--json"}
+		args := []string{"admission", "--repo", "platform/control", "--url", "https://authority.contoso.invalid/api/admission", "--json"}
 		result := setupOptionRun(t, ctx, f, slices.Concat(args, []string{"--dry-run"})...)
 		if result["applied"] != false || !bytes.Equal(before, f.state(t)) {
 			t.Fatal("admission dry-run mutated remote settings")
 		}
 		expectedSettings := map[string]string{
-			"url": "https://authority.example.invalid/api/admission", "audience": "https://authority.example.invalid/api/admission", "onOutage": "block",
+			"url": "https://authority.contoso.invalid/api/admission", "audience": "https://authority.contoso.invalid/api/admission", "onOutage": "block",
 		}
 		setupAssertJSON(t, result["settings"], expectedSettings)
 		for range 2 {

@@ -64,7 +64,7 @@ test("signed gateway delivery runs compiled AWI and CAO samples in Docker", { ti
   policy["control-plane"].workflows.cao.enabled = false;
   writeFileSync(caoPolicy, JSON.stringify(policy));
   run("git", ["add", ".github/workflows/cao.json"], { cwd: workspace });
-  run("git", ["-c", "user.name=Actions simulator", "-c", "user.email=simulator@example.invalid",
+  run("git", ["-c", "user.name=Actions simulator", "-c", "user.email=simulator@contoso.invalid",
     "commit", "--quiet", "--no-gpg-sign", "-m",
     "Disable the synthetic CAO workflow\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"], { cwd: workspace });
   const deniedOutput = join(directory, "denied");

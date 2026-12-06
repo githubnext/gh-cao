@@ -32,9 +32,9 @@ func TestNativeSetupAppInstallSelection(t *testing.T) {
 		{"https://github.com", 2},
 		{"https://github.com", 100},
 		{"https://github.com", 101},
-		{"https://github.example.test", 101},
+		{"https://github.contoso.test", 101},
 		{"https://contoso.ghe.com", 101},
-		{"https://github.com.example.test", 1},
+		{"https://github.com.contoso.test", 1},
 		{"https://github.com:8443", 1},
 	} {
 		t.Run(fmt.Sprintf("%s/%d", test.server, test.count), func(t *testing.T) {
@@ -175,8 +175,8 @@ func TestNativeSetupAppInstallationOpener(t *testing.T) {
 		{name: "already covered", host: "github.com", existing: true, covered: true},
 		{name: "already open after creation", host: "github.com", firstOpen: true},
 		{name: "all repositories rejected", host: "github.com", existing: true, all: true},
-		{name: "GHES new", host: "github.example.test", count: 101},
-		{name: "GHES existing", host: "github.example.test", existing: true},
+		{name: "GHES new", host: "github.contoso.test", count: 101},
+		{name: "GHES existing", host: "github.contoso.test", existing: true},
 		{name: "data residency new", host: "contoso.ghe.com", count: 101},
 		{name: "data residency existing", host: "contoso.ghe.com", existing: true},
 	} {

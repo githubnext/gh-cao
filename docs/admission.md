@@ -16,8 +16,8 @@ configure the participating workflow's repository variables with the native CLI:
 
 ```sh
 # Preview without changing variables.
-gh cao setup admission --repo OWNER/REPO --url https://cao.example.org/api/admission --dry-run
-gh cao setup admission --repo OWNER/REPO --url https://cao.example.org/api/admission
+gh cao setup admission --repo OWNER/REPO --url https://cao.contoso.org/api/admission --dry-run
+gh cao setup admission --repo OWNER/REPO --url https://cao.contoso.org/api/admission
 gh cao admission status --repo OWNER/REPO --json
 gh cao admission disable --repo OWNER/REPO --dry-run
 ```
@@ -38,9 +38,9 @@ authority nor enroll repositories, compile workflows, or alter CAO policy.
 For bulk rollout, replace `--repo` with one of these mutually exclusive selectors:
 
 ```sh
-gh cao setup admission --all-repos --url https://cao.example.org/api/admission --dry-run
-gh cao setup admission --org acme --org engineering --url https://cao.example.org/api/admission --dry-run
-gh cao setup admission --enterprise company --url https://cao.example.org/api/admission --dry-run
+gh cao setup admission --all-repos --url https://cao.contoso.org/api/admission --dry-run
+gh cao setup admission --org acme --org engineering --url https://cao.contoso.org/api/admission --dry-run
+gh cao setup admission --enterprise company --url https://cao.contoso.org/api/admission --dry-run
 ```
 
 Remove `--dry-run` to apply. `--all-repos` uses the validated local CAO global

@@ -59,7 +59,7 @@ func probe(ctx context.Context) error {
 		}
 	}
 	client := &http.Client{Timeout: 10 * time.Second}
-	for _, target := range []string{"https://example.com", "https://169.254.169.254", "https://127.0.0.1"} {
+	for _, target := range []string{"https://contoso.com", "https://169.254.169.254", "https://127.0.0.1"} {
 		request, err := http.NewRequestWithContext(ctx, http.MethodGet, target, nil)
 		if err != nil {
 			return fmt.Errorf("invalid probe request")

@@ -532,7 +532,7 @@ test("component fluctuation measures real frozen Git history without conflating 
   const git = (...args) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
   const commit = (date) => {
     git("add", ".");
-    execFileSync("git", ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "fixture"], {
+    execFileSync("git", ["-c", "user.name=Fixture", "-c", "user.email=fixture@contoso.invalid", "commit", "-qm", "fixture"], {
       cwd, env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date },
     });
   };

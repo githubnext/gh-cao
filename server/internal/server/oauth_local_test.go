@@ -253,14 +253,14 @@ func TestLocalOAuthConfigurationFailsClosed(t *testing.T) {
 		"platform host":        func(c *Config) { c.HostProfile.Listener = HostListenerPlatform },
 		"forwarded headers":    func(c *Config) { c.Proxy.TrustForwarded = true },
 		"trusted proxy":        func(c *Config) { c.Proxy.TrustedProxyPrefixes = loopbackProxyPrefixes() },
-		"public callback":      func(c *Config) { c.GitHubOAuth.RedirectURL = "https://dashboard.example.com/auth/callback" },
+		"public callback":      func(c *Config) { c.GitHubOAuth.RedirectURL = "https://dashboard.contoso.com/auth/callback" },
 		"callback port":        func(c *Config) { c.GitHubOAuth.RedirectURL = "https://127.0.0.1:9443/auth/callback" },
 		"callback path":        func(c *Config) { c.GitHubOAuth.RedirectURL = "https://127.0.0.1:8443/elsewhere" },
 		"callback query":       func(c *Config) { c.GitHubOAuth.RedirectURL += "?x=1" },
 		"callback credentials": func(c *Config) { c.GitHubOAuth.RedirectURL = "https://user@127.0.0.1:8443/auth/callback" },
-		"public allowed host":  func(c *Config) { c.Proxy.AllowedHosts = []string{"dashboard.example.com"} },
+		"public allowed host":  func(c *Config) { c.Proxy.AllowedHosts = []string{"dashboard.contoso.com"} },
 		"multiple hosts":       func(c *Config) { c.Proxy.AllowedHosts = []string{"127.0.0.1", "localhost"} },
-		"CORS":                 func(c *Config) { c.CORS.AllowedOrigins = []string{"https://example.com"} },
+		"CORS":                 func(c *Config) { c.CORS.AllowedOrigins = []string{"https://contoso.com"} },
 		"dynamic listen port":  func(c *Config) { c.Listen = "127.0.0.1:0" },
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -307,7 +307,7 @@ func TestLocalOAuthRejectsRemoteOrForwardedAccess(t *testing.T) {
 		"private peer":     func(r *http.Request) { r.RemoteAddr = "192.168.1.2:12345" },
 		"missing peer":     func(r *http.Request) { r.RemoteAddr = "" },
 		"wrong port":       func(r *http.Request) { r.Host = "127.0.0.1:9443" },
-		"forwarded host":   func(r *http.Request) { r.Host = "example.com"; r.Header.Set("X-Forwarded-Host", "127.0.0.1:8443") },
+		"forwarded host":   func(r *http.Request) { r.Host = "contoso.com"; r.Header.Set("X-Forwarded-Host", "127.0.0.1:8443") },
 		"forwarded scheme": func(r *http.Request) { r.TLS = nil; r.Header.Set("X-Forwarded-Proto", "https") },
 	} {
 		t.Run(name, func(t *testing.T) {

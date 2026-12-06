@@ -83,7 +83,7 @@ func TestBlackboxOAuthAndProxyCORS(t *testing.T) {
 	fixtures := loadBlackboxFixtures(t)
 	github := fakeGitHub(t, fakeGitHubOptions{membershipState: "active", accessExpiresIn: 3600})
 	app := newAzureTestApp(t, github.URL)
-	cors, err := (CORSPolicy{AllowedOrigins: []string{"https://tools.example.com"}}).normalize()
+	cors, err := (CORSPolicy{AllowedOrigins: []string{"https://tools.contoso.com"}}).normalize()
 	if err != nil {
 		t.Fatal(err)
 	}

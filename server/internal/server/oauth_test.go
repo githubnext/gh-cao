@@ -36,7 +36,7 @@ func TestAzureModeRequiresCompleteGitHubOAuthPolicy(t *testing.T) {
 		HostProfile:   platformHostProfile(),
 		SiteDirectory: site,
 		AccessToken:   testAccessToken,
-		Proxy:         ProxyPolicy{AllowedHosts: []string{"dashboard.example.com"}, RequireHTTPS: true},
+		Proxy:         ProxyPolicy{AllowedHosts: []string{"dashboard.contoso.com"}, RequireHTTPS: true},
 		GitHubOAuth:   validOAuthConfig("https://github.test"),
 	})
 	if err == nil || !strings.Contains(err.Error(), "does not support local bearer") {
@@ -47,11 +47,11 @@ func TestAzureModeRequiresCompleteGitHubOAuthPolicy(t *testing.T) {
 		Database:      constructorDatabase(),
 		HostProfile:   platformHostProfile(),
 		SiteDirectory: site,
-		Proxy:         ProxyPolicy{AllowedHosts: []string{"dashboard.example.com"}, RequireHTTPS: true},
+		Proxy:         ProxyPolicy{AllowedHosts: []string{"dashboard.contoso.com"}, RequireHTTPS: true},
 		GitHubOAuth: &GitHubOAuthConfig{
 			ClientID:      "client",
 			ClientSecret:  "secret",
-			RedirectURL:   "https://dashboard.example.com/auth/callback",
+			RedirectURL:   "https://dashboard.contoso.com/auth/callback",
 			SessionSecret: "0123456789abcdef0123456789abcdef",
 		},
 	})
@@ -155,7 +155,7 @@ func TestOAuthLoginScopeMatchesApplicationType(t *testing.T) {
 			oauth := newGitHubOAuth(GitHubOAuthConfig{
 				ClientID:      test.clientID,
 				AuthURL:       "https://github.test/login/oauth/authorize",
-				RedirectURL:   "https://dashboard.example.com/auth/callback",
+				RedirectURL:   "https://dashboard.contoso.com/auth/callback",
 				SessionSecret: "0123456789abcdef0123456789abcdef",
 			}, nil, nil, nil)
 			response := httptest.NewRecorder()
@@ -1150,7 +1150,7 @@ func newAzureTestApp(t *testing.T, githubURL string) *App {
 		Database:      constructorDatabase(),
 		HostProfile:   platformHostProfile(),
 		SiteDirectory: site,
-		Proxy:         ProxyPolicy{AllowedHosts: []string{"dashboard.example.com"}, RequireHTTPS: true},
+		Proxy:         ProxyPolicy{AllowedHosts: []string{"dashboard.contoso.com"}, RequireHTTPS: true},
 		GitHubOAuth:   validOAuthConfig(githubURL),
 	}
 	app, err := New(context.Background(), redisx.NewStore(client, "test"), config)
@@ -1164,7 +1164,7 @@ func validOAuthConfig(baseURL string) *GitHubOAuthConfig {
 	return &GitHubOAuthConfig{
 		ClientID:             "client",
 		ClientSecret:         "secret",
-		RedirectURL:          "https://dashboard.example.com/auth/callback",
+		RedirectURL:          "https://dashboard.contoso.com/auth/callback",
 		SessionSecret:        "0123456789abcdef0123456789abcdef",
 		AllowedOrganizations: []string{"example"},
 		AuthURL:              baseURL + "/login/oauth/authorize",
@@ -1177,9 +1177,9 @@ func validOAuthConfig(baseURL string) *GitHubOAuthConfig {
 
 func azureRequest(t *testing.T, method, path string) *http.Request {
 	t.Helper()
-	request := httptest.NewRequestWithContext(t.Context(), method, "https://dashboard.example.com"+path, strings.NewReader(""))
-	request.Host = "dashboard.example.com"
-	request.Header.Set("X-Forwarded-Host", "dashboard.example.com")
+	request := httptest.NewRequestWithContext(t.Context(), method, "https://dashboard.contoso.com"+path, strings.NewReader(""))
+	request.Host = "dashboard.contoso.com"
+	request.Header.Set("X-Forwarded-Host", "dashboard.contoso.com")
 	request.Header.Set("X-Forwarded-Proto", "https")
 	return request
 }

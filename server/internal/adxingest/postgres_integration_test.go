@@ -36,7 +36,7 @@ func publishSession(t *testing.T, data *postgresx.Store, tokens int) {
 			"status": "completed", "completedAt": at}},
 		{"$tools", model.Row{"id": "start", "runId": "run", "name": "read", "type": "tool_call",
 			"timestamp": at, "summary": "DO_NOT_EXPORT"}},
-		{"$domains", model.Row{"id": "request", "runId": "run", "domain": "example.invalid",
+		{"$domains", model.Row{"id": "request", "runId": "run", "domain": "contoso.invalid",
 			"decision": "allowed", "timestamp": at, "summary": "DO_NOT_EXPORT"}},
 		{"$graders", model.Row{"id": "grader", "workflowId": "workflow", "unit": "milliseconds"}},
 		{"$graderObservations", model.Row{"id": "grade", "graderId": "grader", "runId": "run", "value": 10, "timestamp": at}},

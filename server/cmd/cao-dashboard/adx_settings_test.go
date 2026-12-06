@@ -32,9 +32,9 @@ func validTraceEnv(t *testing.T) map[string]string {
 
 func TestTraceSettingsRequiresEnabledTracingAndDestination(t *testing.T) {
 	cases := map[string]map[string]string{
-		"disabled":         {"CAO_ADX_ENDPOINT": "https://example.invalid", "CAO_ADX_DATABASE": "db"},
+		"disabled":         {"CAO_ADX_ENDPOINT": "https://contoso.invalid", "CAO_ADX_DATABASE": "db"},
 		"missing endpoint": {"CAO_ADX_DATABASE": "db"},
-		"missing database": {"CAO_ADX_ENDPOINT": "https://example.invalid"},
+		"missing database": {"CAO_ADX_ENDPOINT": "https://contoso.invalid"},
 	}
 	for name, extra := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -61,7 +61,7 @@ func TestTraceSettingsRejectsInvalidConfig(t *testing.T) {
 
 func TestTraceSettingsDerivesNamespace(t *testing.T) {
 	env := validTraceEnv(t)
-	env["CAO_ADX_ENDPOINT"], env["CAO_ADX_DATABASE"] = "https://example.invalid", "db"
+	env["CAO_ADX_ENDPOINT"], env["CAO_ADX_DATABASE"] = "https://contoso.invalid", "db"
 	config, namespace, err := traceSettings(envMap(env))
 	if err != nil {
 		t.Fatal(err)

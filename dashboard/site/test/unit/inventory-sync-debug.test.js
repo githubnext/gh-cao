@@ -66,12 +66,12 @@ describe('inventory-sync debug logging', () => {
   it('logs only a sanitized error name on failure, never messages or credentials', async () => {
     const output = { debug: vi.fn() };
     const { renderInventorySync } = await loadWithDebug('?debug=*', output);
-    await click(renderInventorySync, new TypeError('https://example.test/api?token=secret-capability'));
+    await click(renderInventorySync, new TypeError('https://contoso.test/api?token=secret-capability'));
     const own = output.debug.mock.calls.filter(([prefix]) => prefix === '[cao:inventory-sync]');
     expect(own).toEqual([
       ['[cao:inventory-sync]', { event: 'requested' }],
       ['[cao:inventory-sync]', { event: 'failed', errorName: 'TypeError' }]
     ]);
-    expect(JSON.stringify(own)).not.toMatch(/secret|example\.test/);
+    expect(JSON.stringify(own)).not.toMatch(/secret|contoso\.test/);
   });
 });

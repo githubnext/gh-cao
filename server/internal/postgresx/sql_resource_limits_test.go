@@ -43,7 +43,7 @@ func TestSQLResourceLimitsApplyOnlyToRequestedExecution(t *testing.T) {
 	store, _ := nativeTestStore(t)
 	nativeSeed(t.Context(), t, store, map[string][]model.Row{
 		"$domains": {
-			{"id": "one", "runId": "run", "domain": "example.com"},
+			{"id": "one", "runId": "run", "domain": "contoso.com"},
 			{"id": "two", "runId": "run", "domain": "other.example"},
 		},
 	})

@@ -85,10 +85,10 @@ func TestHostedRedisRequiresTLSUnlessPrivatePlaintextIsExplicit(t *testing.T) {
 	if err := validateHostedRedisURL("redis://redis.railway.internal:6379/0", true, false); err != nil {
 		t.Fatalf("hosted mode rejected explicitly allowed Railway private Redis: %v", err)
 	}
-	if err := validateHostedRedisURL("redis://redis.example.com:6379/0", true, false); err == nil {
+	if err := validateHostedRedisURL("redis://redis.contoso.com:6379/0", true, false); err == nil {
 		t.Fatal("hosted mode accepted a public plaintext Redis hostname")
 	}
-	if err := validateHostedRedisURL("rediss://redis.example.com:6380/0", false, false); err != nil {
+	if err := validateHostedRedisURL("rediss://redis.contoso.com:6380/0", false, false); err != nil {
 		t.Fatalf("hosted mode rejected TLS Redis: %v", err)
 	}
 }
@@ -118,12 +118,12 @@ func TestUpstashRevocationKeyPrefixIsStableAndModeSpecific(t *testing.T) {
 }
 
 func TestHostedProxyHeadersAreTrustedOnlyOnLoopbackBoundary(t *testing.T) {
-	request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "https://internal.example.test/", nil)
-	request.Host = "internal.example.test"
-	request.Header.Set("X-Forwarded-Host", "dashboard.example.com")
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "https://internal.contoso.test/", nil)
+	request.Host = "internal.contoso.test"
+	request.Header.Set("X-Forwarded-Host", "dashboard.contoso.com")
 	request.Header.Set("X-Forwarded-Proto", "https")
 
-	direct := ProxyPolicy{AllowedHosts: []string{"dashboard.example.com"}, RequireHTTPS: true}
+	direct := ProxyPolicy{AllowedHosts: []string{"dashboard.contoso.com"}, RequireHTTPS: true}
 	if validProxyRequest(request, direct) {
 		t.Fatal("direct hosted listener trusted caller-supplied forwarded headers")
 	}
@@ -165,7 +165,7 @@ func TestHostedModesCannotDisableHTTPS(t *testing.T) {
 	config := Config{
 		HostProfile: hostedHostProfile(),
 		Listen:      "127.0.0.1:8080",
-		Proxy:       ProxyPolicy{AllowedHosts: []string{"dashboard.example.com"}},
+		Proxy:       ProxyPolicy{AllowedHosts: []string{"dashboard.contoso.com"}},
 		GitHubOAuth: validOAuthConfig("https://github.test"),
 	}
 	if err := validateHostedMode(&redisx.Store{}, &config); err == nil {
@@ -174,7 +174,7 @@ func TestHostedModesCannotDisableHTTPS(t *testing.T) {
 
 	config.HostProfile = platformHostProfile()
 	config.Listen = ""
-	config.Proxy = ProxyPolicy{AllowedHosts: []string{"dashboard.example.com"}}
+	config.Proxy = ProxyPolicy{AllowedHosts: []string{"dashboard.contoso.com"}}
 	if err := validateHostedMode(&redisx.Store{}, &config); err == nil {
 		t.Fatal("platform mode accepted disabled HTTPS enforcement")
 	}
@@ -187,7 +187,7 @@ func TestExternallyHostedModeRequiresExplicitForwardedPeer(t *testing.T) {
 			profile.Listener = HostListenerExternal
 			return profile
 		}(),
-		Proxy:       ProxyPolicy{AllowedHosts: []string{"dashboard.example.com"}, RequireHTTPS: true, TrustForwarded: true},
+		Proxy:       ProxyPolicy{AllowedHosts: []string{"dashboard.contoso.com"}, RequireHTTPS: true, TrustForwarded: true},
 		GitHubOAuth: validOAuthConfig("https://github.test"),
 	}
 	if err := validateHostedMode(&redisx.Store{}, &config); err == nil ||
@@ -209,9 +209,9 @@ func TestExternallyHostedHandlerRequiresActiveLifecycle(t *testing.T) {
 	app, err := New(t.Context(), redisx.NewStore(client, "external-test"), Config{
 		Database:    database,
 		HostProfile: profile, SiteDirectory: hostedTestSite(t),
-		Proxy:       ProxyPolicy{AllowedHosts: []string{"dashboard.example.com"}, RequireHTTPS: true},
+		Proxy:       ProxyPolicy{AllowedHosts: []string{"dashboard.contoso.com"}, RequireHTTPS: true},
 		GitHubOAuth: validOAuthConfig("https://github.test"),
-		CORS:        CORSPolicy{AllowedOrigins: []string{"https://tools.example.com"}},
+		CORS:        CORSPolicy{AllowedOrigins: []string{"https://tools.contoso.com"}},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -225,11 +225,11 @@ func TestExternallyHostedHandlerRequiresActiveLifecycle(t *testing.T) {
 		handler.ServeHTTP(response, req)
 		return response.Code
 	}
-	if status := respond(request("dashboard.example.com")); status != http.StatusServiceUnavailable {
+	if status := respond(request("dashboard.contoso.com")); status != http.StatusServiceUnavailable {
 		t.Fatalf("handler served before startup: %d", status)
 	}
-	preflight := httptest.NewRequestWithContext(t.Context(), http.MethodOptions, "https://dashboard.example.com/api/v1/events", nil)
-	preflight.Header.Set("Origin", "https://tools.example.com")
+	preflight := httptest.NewRequestWithContext(t.Context(), http.MethodOptions, "https://dashboard.contoso.com/api/v1/events", nil)
+	preflight.Header.Set("Origin", "https://tools.contoso.com")
 	preflight.Header.Set("Access-Control-Request-Method", http.MethodGet)
 	if status := respond(preflight); status != http.StatusServiceUnavailable {
 		t.Fatalf("CORS preflight bypassed startup: %d", status)
@@ -245,13 +245,13 @@ func TestExternallyHostedHandlerRequiresActiveLifecycle(t *testing.T) {
 	if status := respond(preflight); status != http.StatusNoContent {
 		t.Fatalf("CORS preflight did not work after startup: %d", status)
 	}
-	if status := respond(request("dashboard.example.com")); status != http.StatusOK {
+	if status := respond(request("dashboard.contoso.com")); status != http.StatusOK {
 		t.Fatalf("handler did not serve after startup: %d", status)
 	}
-	if status := respond(request("wrong.example.com")); status != http.StatusMisdirectedRequest {
+	if status := respond(request("wrong.contoso.com")); status != http.StatusMisdirectedRequest {
 		t.Fatalf("handler accepted a different host: %d", status)
 	}
-	if status := respond(httptest.NewRequestWithContext(t.Context(), http.MethodGet, "http://dashboard.example.com/api/health", nil)); status != http.StatusMisdirectedRequest {
+	if status := respond(httptest.NewRequestWithContext(t.Context(), http.MethodGet, "http://dashboard.contoso.com/api/health", nil)); status != http.StatusMisdirectedRequest {
 		t.Fatalf("handler accepted plaintext request: %d", status)
 	}
 	if err := app.Start(t.Context()); err == nil {
@@ -260,7 +260,7 @@ func TestExternallyHostedHandlerRequiresActiveLifecycle(t *testing.T) {
 	if err := app.Stop(t.Context()); err != nil {
 		t.Fatal(err)
 	}
-	if status := respond(request("dashboard.example.com")); status != http.StatusServiceUnavailable {
+	if status := respond(request("dashboard.contoso.com")); status != http.StatusServiceUnavailable {
 		t.Fatalf("handler served after shutdown: %d", status)
 	}
 	if status := respond(preflight); status != http.StatusServiceUnavailable {

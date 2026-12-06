@@ -65,7 +65,7 @@ test("a producer archive runs and builds the dashboard from a fresh documented i
     run("git", ["diff", "--cached", "--check"], installed);
     assert.equal(run("git", ["ls-files", "--others", "--exclude-standard"], installed), "");
     run("git", [
-      "-c", "user.name=CAO runtime test", "-c", "user.email=cao-test@example.invalid",
+      "-c", "user.name=CAO runtime test", "-c", "user.email=cao-test@contoso.invalid",
       "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null",
       "commit", "--quiet", "-m", "Install CAO runtime",
     ], installed);

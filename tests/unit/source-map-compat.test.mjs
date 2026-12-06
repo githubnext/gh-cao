@@ -136,13 +136,13 @@ test("chained maps preserve unrelated and unmapped segments and rebase original 
 });
 
 test("source roots and URL source paths survive map composition", () => {
-  const map = new SourceMapGenerator({ file: "output.css", sourceRoot: "https://example.com/src/" });
+  const map = new SourceMapGenerator({ file: "output.css", sourceRoot: "https://contoso.com/src/" });
   map.addMapping({ generated: { line: 1, column: 0 }, original: { line: 1, column: 0 }, source: "input.css" });
-  const previous = originalMap({ sourceRoot: "https://example.com/scss/" });
-  map.applySourceMap(new SourceMapConsumer(previous.toJSON()), "https://example.com/src/input.css");
+  const previous = originalMap({ sourceRoot: "https://contoso.com/scss/" });
+  map.applySourceMap(new SourceMapConsumer(previous.toJSON()), "https://contoso.com/src/input.css");
   const consumer = new SourceMapConsumer(map.toJSON());
-  assert.equal(consumer.originalPositionFor({ line: 1, column: 0 }).source, "https://example.com/scss/original.scss");
-  assert.equal(consumer.sourceContentFor("https://example.com/scss/original.scss"), "$color: red;\n\na { color: $color; }");
+  assert.equal(consumer.originalPositionFor({ line: 1, column: 0 }).source, "https://contoso.com/scss/original.scss");
+  assert.equal(consumer.sourceContentFor("https://contoso.com/scss/original.scss"), "$color: red;\n\na { color: $color; }");
 });
 
 test("relative source roots preserve raw source names and embedded content", () => {

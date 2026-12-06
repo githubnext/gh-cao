@@ -23,7 +23,7 @@ describe('command-origin debug logging', () => {
   it('is silent without a matching debug query and preserves results', async () => {
     const { debugFn, commandOriginRoute } = await load('');
     expect(commandOriginRoute('#page-overview')).toBe('#page-overview');
-    expect(commandOriginRoute('https://example.invalid/#page-x')).toBe('');
+    expect(commandOriginRoute('https://contoso.invalid/#page-x')).toBe('');
     expect(debugFn).not.toHaveBeenCalled();
   });
 

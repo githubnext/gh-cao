@@ -66,7 +66,7 @@ describe('link-button-list debug logging', () => {
   it('is disabled by default when the debug query is absent', async () => {
     const { renderLinkButtonList, output } = await loadLinkButtonListWithDebug('');
 
-    renderLinkButtonList(contextWithRows([{ label: 'Docs', link: { href: 'https://example.com/docs' } }]));
+    renderLinkButtonList(contextWithRows([{ label: 'Docs', link: { href: 'https://contoso.com/docs' } }]));
 
     expect(output.debug).not.toHaveBeenCalled();
   });
@@ -83,8 +83,8 @@ describe('link-button-list debug logging', () => {
     const { renderLinkButtonList, output } = await loadLinkButtonListWithDebug('?debug=link-button-list');
 
     renderLinkButtonList(contextWithRows([
-      { label: 'Docs', link: { href: 'https://example.com/docs' } },
-      { label: 'Status', link: { href: 'https://example.com/status' } }
+      { label: 'Docs', link: { href: 'https://contoso.com/docs' } },
+      { label: 'Status', link: { href: 'https://contoso.com/status' } }
     ]));
 
     expect(output.debug).toHaveBeenCalledWith('[cao:link-button-list]', { event: 'items-updated', count: 2 });
@@ -93,7 +93,7 @@ describe('link-button-list debug logging', () => {
   it('logs a pending-changed event only once for an already-settled source', async () => {
     const { renderLinkButtonList, output } = await loadLinkButtonListWithDebug('?debug=link-button-list');
 
-    renderLinkButtonList(contextWithRows([{ label: 'Docs', link: { href: 'https://example.com/docs' } }]));
+    renderLinkButtonList(contextWithRows([{ label: 'Docs', link: { href: 'https://contoso.com/docs' } }]));
 
     const pendingChangedCalls = output.debug.mock.calls.filter(([, payload]) => payload.event === 'pending-changed');
     expect(pendingChangedCalls.length).toBe(1);
@@ -104,7 +104,7 @@ describe('link-button-list debug logging', () => {
     const { renderLinkButtonList, output } = await loadLinkButtonListWithDebug('?debug=link-button-list');
 
     renderLinkButtonList(contextWithRows([
-      { label: 'Docs', link: { href: 'https://example.com/docs' } }
+      { label: 'Docs', link: { href: 'https://contoso.com/docs' } }
     ]));
 
     expect(output.debug.mock.calls.length).toBeGreaterThan(0);

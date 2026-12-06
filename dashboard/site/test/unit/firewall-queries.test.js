@@ -30,7 +30,7 @@ const records = [
   { id: 'other-type', runId: 'run:1', type: 'mcp.tool_call', decision: 'denied', requestCount: 100 },
   { id: 'orphan', runId: 'missing', type: 'firewall.http_access', decision: 'denied', requestCount: 2 }
 ].map((record) => ({
-  source: 'firewall', domain: 'example.com', timestamp: '2026-10-15T00:00:00Z', ...record
+  source: 'firewall', domain: 'contoso.com', timestamp: '2026-10-15T00:00:00Z', ...record
 }));
 
 /** @param {IDBFactory} [factory] */
@@ -97,11 +97,11 @@ describe('Firewall query contract', () => {
       await loadDatabaseQuerySources(indexedDB, {}, { queries, sourceNames: names })
     );
     expect(actual['firewall-domain-totals'].rows).toEqual([
-      { domain: 'example.com', run: 2, accepted: 1, blocked: 10 }
+      { domain: 'contoso.com', run: 2, accepted: 1, blocked: 10 }
     ]);
     expect(actual['firewall-most-blocked-domains'].rows).toEqual(actual['firewall-domain-totals'].rows);
     expect(actual['firewall-domain-workflows'].rows).toContainEqual({
-      domain: 'example.com', organization: 'org', repository: 'repo', workflow: 'test.md',
+      domain: 'contoso.com', organization: 'org', repository: 'repo', workflow: 'test.md',
       'workflow-source-url': 'https://github.example/org/repo/blob/HEAD/test.md',
       runs: 1, accepted: 1, blocked: 7
     });
@@ -145,7 +145,7 @@ describe('Firewall query contract', () => {
       for (const source of ['firewall-domain-totals', 'firewall-most-blocked-domains']) {
         expect(result[source].metadata.availability).toBe('available');
         expect(result[source].rows).toEqual([
-          { domain: 'example.com', run: 2, accepted: 1, blocked: 10 }
+          { domain: 'contoso.com', run: 2, accepted: 1, blocked: 10 }
         ]);
       }
   });

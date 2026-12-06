@@ -568,7 +568,7 @@ func engineOracleFixtures(t *testing.T) []engineOracleCase {
 	}
 	args := []any{
 		nil, "", " ", "42", "0x10", "0b11", "0o12", false, true, 0, -4, 1.23456,
-		"2026-01-03T12:34:56.789Z", "2026-01-03", "one-two_three", "a b/!'()*", []any{1, nil, "x"}, nativeRow{"href": "https://example.test", "label": "Example"},
+		"2026-01-03T12:34:56.789Z", "2026-01-03", "one-two_three", "a b/!'()*", []any{1, nil, "x"}, nativeRow{"href": "https://contoso.test", "label": "Example"},
 		"2026-02-30", "2026-02-30T12:00:00Z", "2026-01-03T24:00:00Z", "éclair", "Alpha", "alpha",
 		"İSTANBUL", "ΟΣ", "ß_test", "\uFEFF 4 \uFEFF", "\u0085sample\u0085",
 	}
@@ -632,7 +632,7 @@ func engineOracleFixtures(t *testing.T) []engineOracleCase {
 			extra = `,"point-carry":["run"],"link":"link"`
 		}
 		add("temporal/"+shape, `{"temporal-series":{"time":"t","series":"s","shape":"`+shape+`","carry":["preferred"],"measures":[{"field":"v","kind":"measure"}],"maps":[{"field":"metrics","definitions":"definitions","kind":"metrics"}]`+extra+`}}`, []nativeRow{
-			{"t": "2026-01-02", "s": "b", "v": 3, "metrics": nativeRow{"a": 4, "b": 5}, "definitions": []nativeRow{{"id": "a", "name": "Alpha"}}, "preferred": "increase", "run": "2", "link": nativeRow{"href": "https://example.test/2"}},
+			{"t": "2026-01-02", "s": "b", "v": 3, "metrics": nativeRow{"a": 4, "b": 5}, "definitions": []nativeRow{{"id": "a", "name": "Alpha"}}, "preferred": "increase", "run": "2", "link": nativeRow{"href": "https://contoso.test/2"}},
 			{"t": "2026-01-01", "s": "a", "v": 1, "metrics": nativeRow{"a": 2, "b": 3}, "preferred": "increase", "run": "1"},
 			{"t": "invalid", "s": "a", "v": 9},
 		})

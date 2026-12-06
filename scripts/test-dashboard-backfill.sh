@@ -21,7 +21,7 @@ fi
 project="cao-backfill-$(openssl rand -hex 6)"
 compose+=(-p "$project" -f server/backfill-compose.yml)
 export CAO_LOCAL_POSTGRES_PASSWORD
-export CAO_LOCAL_OTEL_EMAIL=backfill@example.test
+export CAO_LOCAL_OTEL_EMAIL=backfill@contoso.test
 export CAO_LOCAL_OTEL_PASSWORD
 CAO_LOCAL_POSTGRES_PASSWORD=$(openssl rand -hex 16)
 CAO_LOCAL_OTEL_PASSWORD="Aa1!$(openssl rand -hex 16)"

@@ -237,7 +237,7 @@ for (const width of [1440, 390]) {
   test(`Upgrade copy dialog preserves repository cards at ${width}px`, async ({ page }, testInfo) => {
     const preview = await startDashboardServer({
       workingDirectory: fileURLToPath(new URL('../../../../', import.meta.url)),
-      repository: 'acme/control', caoUrl: 'https://ops.example.com/central/',
+      repository: 'acme/control', caoUrl: 'https://ops.contoso.com/central/',
       prepareSnapshot: async (/** @type {string} */ destination) => {
         await mkdir(destination, { recursive: true });
         const metadata = { 'as-of': new Date().toISOString(), availability: 'available', completeness: 'complete', freshness: 'fresh' };
@@ -298,7 +298,7 @@ for (const width of [1440, 390]) {
   test(`Maintenance actions use exact retained coordinates at ${width}px`, async ({ page }, testInfo) => {
     const preview = await startDashboardServer({
       workingDirectory: fileURLToPath(new URL('../../../../', import.meta.url)),
-      repository: 'acme/control', caoUrl: 'https://ops.example.com/central/',
+      repository: 'acme/control', caoUrl: 'https://ops.contoso.com/central/',
       prepareSnapshot: async (/** @type {string} */ destination) => {
         await mkdir(destination, { recursive: true });
         const metadata = { 'as-of': new Date().toISOString(), availability: 'available', completeness: 'complete', freshness: 'fresh' };

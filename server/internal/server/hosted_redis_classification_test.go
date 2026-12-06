@@ -3,13 +3,13 @@ package server
 import "testing"
 
 func TestClassifyHostedRedisURLAcceptsTLS(t *testing.T) {
-	if reason := classifyHostedRedisURL("rediss", "redis.example.com", false, false); reason != hostedRedisURLRejectionNone {
+	if reason := classifyHostedRedisURL("rediss", "redis.contoso.com", false, false); reason != hostedRedisURLRejectionNone {
 		t.Fatalf("expected TLS scheme to be accepted, got reason=%s", reason)
 	}
 }
 
 func TestClassifyHostedRedisURLAcceptsForcedTLSRegardlessOfScheme(t *testing.T) {
-	if reason := classifyHostedRedisURL("redis", "redis.example.com", false, true); reason != hostedRedisURLRejectionNone {
+	if reason := classifyHostedRedisURL("redis", "redis.contoso.com", false, true); reason != hostedRedisURLRejectionNone {
 		t.Fatalf("expected forced TLS to be accepted, got reason=%s", reason)
 	}
 }
@@ -33,7 +33,7 @@ func TestClassifyHostedRedisURLAcceptsPrivateHostnameWithOptIn(t *testing.T) {
 }
 
 func TestClassifyHostedRedisURLRejectsPublicHostnameEvenWithOptIn(t *testing.T) {
-	if reason := classifyHostedRedisURL("redis", "redis.example.com", true, false); reason != hostedRedisURLRejectionPublicHostname {
+	if reason := classifyHostedRedisURL("redis", "redis.contoso.com", true, false); reason != hostedRedisURLRejectionPublicHostname {
 		t.Fatalf("expected public hostname rejection, got reason=%s", reason)
 	}
 }

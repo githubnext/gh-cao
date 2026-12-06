@@ -9,7 +9,7 @@ import (
 func TestNativePublicationRefreshesPlannerStatistics(t *testing.T) {
 	store, _ := nativeTestStore(t)
 	nativeSeed(t.Context(), t, store, map[string][]model.Row{
-		"$domains": {{"id": "domain", "runId": "run", "domain": "example.com"}},
+		"$domains": {{"id": "domain", "runId": "run", "domain": "contoso.com"}},
 	})
 	assertEstimates := func(want int) {
 		t.Helper()

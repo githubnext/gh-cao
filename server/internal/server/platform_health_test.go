@@ -22,7 +22,7 @@ func TestPlatformHealthServesProbesWithoutProxyPolicyOrDetails(t *testing.T) {
 		Database:      integrationDatabase(t),
 		HostProfile:   platformHostProfile(),
 		SiteDirectory: hostedTestSite(t),
-		Proxy:         ProxyPolicy{AllowedHosts: []string{"dashboard.example.com"}, RequireHTTPS: true},
+		Proxy:         ProxyPolicy{AllowedHosts: []string{"dashboard.contoso.com"}, RequireHTTPS: true},
 		GitHubOAuth:   validOAuthConfig("https://github.test"),
 	})
 	if err != nil {

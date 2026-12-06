@@ -235,7 +235,7 @@ func TestRequirementsFailClosed(t *testing.T) {
 		{"missing-otlp", func(r *Requirements) { r.Features.Telemetry = "otlp" }},
 		{"invalid-otlp", func(r *Requirements) {
 			r.Features.Telemetry = "otlp"
-			r.Azure.Parameters["otlpEndpoint"] = "https://user:secret@example.com"
+			r.Azure.Parameters["otlpEndpoint"] = "https://user:secret@contoso.com"
 		}},
 		{"missing-hosts", func(r *Requirements) { r.Features.WebhookGateway = true }},
 	}

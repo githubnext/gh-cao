@@ -105,7 +105,7 @@ func eventAuthorizationApp(t *testing.T, membershipState string) (*App, *memory.
 	app := &App{
 		services: store.OperationalServices(), database: database, hub: newEventHub(),
 		config: Config{HostProfile: platformHostProfile(),
-			Proxy: ProxyPolicy{AllowedHosts: []string{"dashboard.example.com"}, RequireHTTPS: true}},
+			Proxy: ProxyPolicy{AllowedHosts: []string{"dashboard.contoso.com"}, RequireHTTPS: true}},
 		oauth: newGitHubOAuth(*config, sessions, store, store), drain: make(chan struct{}),
 	}
 	session := oauthSession{
@@ -351,7 +351,7 @@ func TestOAuthEventStreamHTTPWriteDeadline(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	request.Host = "dashboard.example.com"
+	request.Host = "dashboard.contoso.com"
 	request.Header.Set("X-Forwarded-Proto", "https")
 	request.AddCookie(eventRequestCookie(sessionCookieName, session.ID))
 	client := server.Client()

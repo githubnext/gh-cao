@@ -227,7 +227,7 @@ packet instead of staging a whole Activity snapshot:
 
 ```bash
 gh cao value publish OWNER/REPO WORKFLOW \
-  --server https://dashboard.example.com --input REPORT-evidence.jsonl
+  --server https://dashboard.contoso.com --input REPORT-evidence.jsonl
 ```
 
 The server requires an already observed repository/workflow and an authorized

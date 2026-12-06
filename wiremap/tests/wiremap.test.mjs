@@ -16,8 +16,8 @@ const temporary = t => {
 const fixture = (root, snippet = "client = connect()") => {
   mkdirSync(join(root, "wiremap"), { recursive: true });
   writeFileSync(join(root, "source.go"), "func main() {}\nclient = connect()\n");
-  writeFileSync(join(root, "wiremap/model.txt"), "service app {\n  call api.example.com\n}\nexternal api.example.com outside\n");
-  writeFileSync(join(root, "wiremap/evidence.txt"), `service app {\n  at source.go | func main() {}\n  call api.example.com at source.go | ${snippet}\n}\n`);
+  writeFileSync(join(root, "wiremap/model.txt"), "service app {\n  call api.contoso.com\n}\nexternal api.contoso.com outside\n");
+  writeFileSync(join(root, "wiremap/evidence.txt"), `service app {\n  at source.go | func main() {}\n  call api.contoso.com at source.go | ${snippet}\n}\n`);
   for (const name of ["conventions.md", "rule-sources.md"]) writeFileSync(join(root, "wiremap", name), "Trusted convention\n");
 };
 

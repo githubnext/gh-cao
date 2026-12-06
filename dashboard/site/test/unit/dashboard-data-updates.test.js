@@ -181,7 +181,7 @@ describe('automatic dashboard data updates', () => {
 
     const stop = startDashboardAppUpdates({
       serviceWorkers: /** @type {ServiceWorkerContainer} */ (/** @type {unknown} */ (serviceWorkers)),
-      scriptUrl: new URL('https://example.test/service-worker.js'),
+      scriptUrl: new URL('https://contoso.test/service-worker.js'),
       reload,
       notify,
       setTimer: /** @type {typeof window.setTimeout} */ (/** @type {unknown} */ (setTimer))
@@ -217,7 +217,7 @@ describe('automatic dashboard data updates', () => {
     const reload = vi.fn();
     const stop = startDashboardAppUpdates({
       serviceWorkers: /** @type {ServiceWorkerContainer} */ (/** @type {unknown} */ (serviceWorkers)),
-      scriptUrl: new URL('https://example.test/service-worker.js'),
+      scriptUrl: new URL('https://contoso.test/service-worker.js'),
       reload,
       setTimer: /** @type {typeof window.setTimeout} */ (/** @type {unknown} */ (vi.fn()))
     });
@@ -279,7 +279,7 @@ describe('automatic dashboard data updates', () => {
     });
     const stop = startDashboardAppUpdates({
       serviceWorkers: /** @type {ServiceWorkerContainer} */ (/** @type {unknown} */ (serviceWorkers)),
-      scriptUrl: new URL('https://example.test/service-worker.js')
+      scriptUrl: new URL('https://contoso.test/service-worker.js')
     });
     await vi.waitFor(() => expect(worker.messages).toContainEqual(expect.objectContaining({ type: 'CACHE_APP_ASSETS' })));
 
@@ -302,7 +302,7 @@ describe('automatic dashboard data updates', () => {
 
     const stop = startDashboardAppUpdates({
       serviceWorkers: /** @type {ServiceWorkerContainer} */ (/** @type {unknown} */ (serviceWorkers)),
-      scriptUrl: new URL('https://example.test/service-worker.js'),
+      scriptUrl: new URL('https://contoso.test/service-worker.js'),
       reload,
       notify
     });
@@ -332,7 +332,7 @@ describe('automatic dashboard data updates', () => {
 
     const stop = startDashboardAppUpdates({
       serviceWorkers: /** @type {ServiceWorkerContainer} */ (/** @type {unknown} */ (serviceWorkers)),
-      scriptUrl: new URL('https://example.test/service-worker.js'),
+      scriptUrl: new URL('https://contoso.test/service-worker.js'),
       setTimer: /** @type {typeof window.setTimeout} */ (/** @type {unknown} */ (setTimer))
     });
     await vi.waitFor(() => expect(setTimer).toHaveBeenCalledWith(expect.any(Function), 5 * 60 * 1000));
@@ -407,7 +407,7 @@ describe('automatic dashboard data updates', () => {
     localStorage.setItem('central-agentic-ops.dashboard.automatic-data-updates', 'true');
     localStorage.setItem('central-agentic-ops.dashboard.background-data-updates-active', 'true');
     const stop = startAutomaticDashboardDataUpdates(
-      ['https://example.test/payload-hashes.json'],
+      ['https://contoso.test/payload-hashes.json'],
       {
         serviceWorkers: /** @type {ServiceWorkerContainer} */ (/** @type {unknown} */ (false))
       }
@@ -427,11 +427,11 @@ describe('automatic dashboard data updates', () => {
     };
     const setTimer = vi.fn();
     const stop = startAutomaticDashboardDataUpdates(
-      ['https://example.test/payload-hashes.json'],
+      ['https://contoso.test/payload-hashes.json'],
       {
         serviceWorkers: /** @type {ServiceWorkerContainer} */ (/** @type {unknown} */ (serviceWorkers)),
         online: () => true,
-        scriptUrl: new URL('https://example.test/service-worker.js'),
+        scriptUrl: new URL('https://contoso.test/service-worker.js'),
         setTimer: /** @type {typeof window.setTimeout} */ (/** @type {unknown} */ (setTimer))
       }
     );
@@ -449,7 +449,7 @@ describe('automatic dashboard data updates', () => {
     const currentRegistration = registration(worker);
     const serviceWorkers = { register: vi.fn().mockResolvedValue(currentRegistration) };
     const stop = startAutomaticDashboardDataUpdates(
-      ['https://example.test/payload-hashes.json'],
+      ['https://contoso.test/payload-hashes.json'],
       {
         serviceWorkers: /** @type {ServiceWorkerContainer} */ (/** @type {unknown} */ (serviceWorkers)),
         getBattery: async () => ({ charging: false, level: 0.1 }),
@@ -474,16 +474,16 @@ describe('automatic dashboard data updates', () => {
     let now = 1000;
     const stop = startAutomaticDashboardDataUpdates(
       [
-        'https://example.test/payload-hashes.json',
-        'https://example.test/payload-hashes.json',
-        'https://example.test/inventory-sources.json'
+        'https://contoso.test/payload-hashes.json',
+        'https://contoso.test/payload-hashes.json',
+        'https://contoso.test/inventory-sources.json'
       ],
       {
         serviceWorkers: /** @type {ServiceWorkerContainer} */ (/** @type {unknown} */ (serviceWorkers)),
         getBattery: async () => ({ charging: true, level: 1 }),
         permissions: grantedPermissions,
         online: () => true,
-        scriptUrl: new URL('https://example.test/service-worker.js'),
+        scriptUrl: new URL('https://contoso.test/service-worker.js'),
         now: () => now
       }
     );
@@ -500,9 +500,9 @@ describe('automatic dashboard data updates', () => {
     expect(worker.messages).toContainEqual(expect.objectContaining({
       type: 'CONFIGURE_BACKGROUND_DATA',
       urls: [
-        'https://example.test/payload-hashes.json',
-        'https://example.test/payload-hashes.json',
-        'https://example.test/inventory-sources.json'
+        'https://contoso.test/payload-hashes.json',
+        'https://contoso.test/payload-hashes.json',
+        'https://contoso.test/inventory-sources.json'
       ]
     }));
 
@@ -524,7 +524,7 @@ describe('automatic dashboard data updates', () => {
     const setTimer = vi.fn();
     try {
       const stop = startAutomaticDashboardDataUpdates(
-        ['https://example.test/payload-hashes.json'],
+        ['https://contoso.test/payload-hashes.json'],
         {
           serviceWorkers: /** @type {ServiceWorkerContainer} */ (/** @type {unknown} */ (serviceWorkers)),
           getBattery: async () => ({ charging: true, level: 1 }),
@@ -550,13 +550,13 @@ describe('automatic dashboard data updates', () => {
       register: vi.fn().mockResolvedValue(currentRegistration)
     };
     const stop = startAutomaticDashboardDataUpdates(
-      ['https://example.test/payload-hashes.json'],
+      ['https://contoso.test/payload-hashes.json'],
       {
         serviceWorkers: /** @type {ServiceWorkerContainer} */ (/** @type {unknown} */ (serviceWorkers)),
         getBattery: async () => ({ charging: true, level: 1 }),
         permissions: grantedPermissions,
         online: () => true,
-        scriptUrl: new URL('https://example.test/service-worker.js')
+        scriptUrl: new URL('https://contoso.test/service-worker.js')
       }
     );
     await vi.waitFor(() => expect(currentRegistration.periodicSync.register).toHaveBeenCalledOnce());
@@ -585,12 +585,12 @@ describe('automatic dashboard data updates', () => {
       }))
     }));
     const stop = startAutomaticDashboardDataUpdates(
-      ['https://example.test/payload-hashes.json'],
+      ['https://contoso.test/payload-hashes.json'],
       {
         serviceWorkers: /** @type {ServiceWorkerContainer} */ (/** @type {unknown} */ (serviceWorkers)),
         permissions,
         online: () => true,
-        scriptUrl: new URL('https://example.test/service-worker.js')
+        scriptUrl: new URL('https://contoso.test/service-worker.js')
       }
     );
     await vi.waitFor(() => expect(permissions.query).toHaveBeenCalledOnce());
@@ -608,17 +608,17 @@ describe('automatic dashboard data updates', () => {
     const worker = new FakeWorker();
     const orphanedRegistration = {
       ...registration(worker),
-      scope: 'https://example.test/'
+      scope: 'https://contoso.test/'
     };
-    Object.assign(worker, { scriptURL: 'https://example.test/service-worker.js?force-update=1' });
+    Object.assign(worker, { scriptURL: 'https://contoso.test/service-worker.js?force-update=1' });
     const serviceWorkers = {
       getRegistrations: vi.fn().mockResolvedValue([orphanedRegistration])
     };
     const stop = startAutomaticDashboardDataUpdates(
-      ['https://example.test/payload-hashes.json'],
+      ['https://contoso.test/payload-hashes.json'],
       {
         serviceWorkers: /** @type {ServiceWorkerContainer} */ (/** @type {unknown} */ (serviceWorkers)),
-        scriptUrl: new URL('https://example.test/service-worker.js')
+        scriptUrl: new URL('https://contoso.test/service-worker.js')
       }
     );
 
@@ -637,7 +637,7 @@ describe('automatic dashboard data updates', () => {
     };
     const setTimer = vi.fn();
     const stop = startAutomaticDashboardDataUpdates(
-      ['https://example.test/payload-hashes.json'],
+      ['https://contoso.test/payload-hashes.json'],
       {
         serviceWorkers: /** @type {ServiceWorkerContainer} */ (/** @type {unknown} */ (serviceWorkers)),
         getBattery: async () => ({ charging: true, level: 1 }),
@@ -645,7 +645,7 @@ describe('automatic dashboard data updates', () => {
           query: vi.fn().mockResolvedValue({ state: 'denied' })
         })),
         online: () => true,
-        scriptUrl: new URL('https://example.test/service-worker.js'),
+        scriptUrl: new URL('https://contoso.test/service-worker.js'),
         setTimer: /** @type {typeof window.setTimeout} */ (/** @type {unknown} */ (setTimer))
       }
     );
@@ -672,13 +672,13 @@ describe('automatic dashboard data updates', () => {
       query: vi.fn().mockResolvedValue({ state: 'prompt' })
     }));
     const stop = startAutomaticDashboardDataUpdates(
-      ['https://example.test/payload-hashes.json'],
+      ['https://contoso.test/payload-hashes.json'],
       {
         serviceWorkers: /** @type {ServiceWorkerContainer} */ (/** @type {unknown} */ (serviceWorkers)),
         getBattery: async () => ({ charging: true, level: 1 }),
         permissions,
         online: () => true,
-        scriptUrl: new URL('https://example.test/service-worker.js')
+        scriptUrl: new URL('https://contoso.test/service-worker.js')
       }
     );
 
@@ -698,12 +698,12 @@ describe('automatic dashboard data updates', () => {
     };
     const setTimer = vi.fn();
     const stop = startAutomaticDashboardDataUpdates(
-      ['https://example.test/payload-hashes.json'],
+      ['https://contoso.test/payload-hashes.json'],
       {
         serviceWorkers: /** @type {ServiceWorkerContainer} */ (/** @type {unknown} */ (serviceWorkers)),
         getBattery: async () => ({ charging: true, level: 1 }),
         online: () => true,
-        scriptUrl: new URL('https://example.test/service-worker.js'),
+        scriptUrl: new URL('https://contoso.test/service-worker.js'),
         setTimer: /** @type {typeof window.setTimeout} */ (/** @type {unknown} */ (setTimer))
       }
     );
@@ -728,12 +728,12 @@ describe('automatic dashboard data updates', () => {
     };
     const setTimer = vi.fn();
     const stop = startAutomaticDashboardDataUpdates(
-      ['https://example.test/payload-hashes.json'],
+      ['https://contoso.test/payload-hashes.json'],
       {
         serviceWorkers: /** @type {ServiceWorkerContainer} */ (/** @type {unknown} */ (serviceWorkers)),
         permissions: grantedPermissions,
         online: () => true,
-        scriptUrl: new URL('https://example.test/service-worker.js'),
+        scriptUrl: new URL('https://contoso.test/service-worker.js'),
         setTimer: /** @type {typeof window.setTimeout} */ (/** @type {unknown} */ (setTimer))
       }
     );
@@ -757,7 +757,7 @@ describe('automatic dashboard data updates', () => {
     const serviceWorkers = { register: vi.fn().mockResolvedValue(currentRegistration) };
     const healthy = ensureHealthyDashboardServiceWorker(
       /** @type {ServiceWorkerContainer} */ (/** @type {unknown} */ (serviceWorkers)),
-      new URL('https://example.test/service-worker.js')
+      new URL('https://contoso.test/service-worker.js')
     );
     const result = expect(healthy).resolves.toMatchObject({ worker });
 
@@ -778,7 +778,7 @@ describe('automatic dashboard data updates', () => {
     const serviceWorkers = { register: vi.fn().mockResolvedValue(currentRegistration) };
     const healthy = ensureHealthyDashboardServiceWorker(
       /** @type {ServiceWorkerContainer} */ (/** @type {unknown} */ (serviceWorkers)),
-      new URL('https://example.test/service-worker.js')
+      new URL('https://contoso.test/service-worker.js')
     );
     const settled = vi.fn();
     const result = healthy.then(settled);
@@ -804,7 +804,7 @@ describe('automatic dashboard data updates', () => {
     const serviceWorkers = { register: vi.fn().mockResolvedValue(currentRegistration) };
     const result = expect(ensureHealthyDashboardServiceWorker(
       /** @type {ServiceWorkerContainer} */ (/** @type {unknown} */ (serviceWorkers)),
-      new URL('https://example.test/service-worker.js')
+      new URL('https://contoso.test/service-worker.js')
     )).rejects.toThrow('Service worker installation timed out.');
 
     await vi.advanceTimersByTimeAsync(120000);
@@ -821,7 +821,7 @@ describe('automatic dashboard data updates', () => {
     const serviceWorkers = { register: vi.fn().mockResolvedValue(currentRegistration) };
     const result = expect(ensureHealthyDashboardServiceWorker(
       /** @type {ServiceWorkerContainer} */ (/** @type {unknown} */ (serviceWorkers)),
-      new URL('https://example.test/service-worker.js')
+      new URL('https://contoso.test/service-worker.js')
     )).rejects.toThrow('Service worker activation timed out.');
 
     await vi.advanceTimersByTimeAsync(120000);
@@ -853,7 +853,7 @@ describe('automatic dashboard data updates', () => {
     const settled = vi.fn();
     const result = ensureHealthyDashboardServiceWorker(
       /** @type {ServiceWorkerContainer} */ (/** @type {unknown} */ (serviceWorkers)),
-      new URL('https://example.test/service-worker.js')
+      new URL('https://contoso.test/service-worker.js')
     ).then(settled);
 
     await vi.advanceTimersByTimeAsync(3500);
@@ -880,7 +880,7 @@ describe('automatic dashboard data updates', () => {
     };
     const recovery = ensureHealthyDashboardServiceWorker(
       /** @type {ServiceWorkerContainer} */ (/** @type {unknown} */ (serviceWorkers)),
-      new URL('https://example.test/service-worker.js')
+      new URL('https://contoso.test/service-worker.js')
     );
 
     await vi.advanceTimersByTimeAsync(3000);

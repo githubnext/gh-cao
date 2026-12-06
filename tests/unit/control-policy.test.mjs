@@ -27,16 +27,16 @@ function validate(policy) {
 test("local Git identity is non-secret metadata and rejects incomplete or unsafe configuration", () => {
   const document = {
     version: 1, "gh-aw-version": "v1.2.3", "control-plane": {},
-    git: { name: "CAO Automation", email: "automation@example.test" },
+    git: { name: "CAO Automation", email: "automation@contoso.test" },
   };
   assert.deepEqual(parsePolicy(JSON.stringify(document)).git, document.git);
   for (const git of [
     {}, { name: "Name" }, { name: "Name", email: "bad" },
-    { name: "Bad\nName", email: "a@example.test" },
-    { name: "Name\n", email: "a@example.test" },
-    { name: "Name", email: "a@example.test\n" },
-    { name: " Name", email: "a@example.test" },
-    { name: "Name", email: "a@example.test", password: "not-allowed" },
+    { name: "Bad\nName", email: "a@contoso.test" },
+    { name: "Name\n", email: "a@contoso.test" },
+    { name: "Name", email: "a@contoso.test\n" },
+    { name: " Name", email: "a@contoso.test" },
+    { name: "Name", email: "a@contoso.test", password: "not-allowed" },
   ]) {
     assert.throws(() => parsePolicy(JSON.stringify({ ...document, git })));
   }
@@ -511,7 +511,7 @@ test("control policy validates host CORS configuration", () => {
       target: { module: "container" },
       "operational-store": { backend: "redis", redis: { module: "render" } },
       cors: {
-        "allowed-origins": ["https://tools.example.com", "http://localhost:5173"],
+        "allowed-origins": ["https://tools.contoso.com", "http://localhost:5173"],
         "max-age": 600,
       },
     },
@@ -525,13 +525,13 @@ test("control policy validates host CORS configuration", () => {
 
   for (const [cors, message] of [
     [{ "allowed-origins": ["*"] }, /allowed-origins has an invalid value/],
-    [{ "allowed-origins": ["http://tools.example.com"] }, /allowed-origins has an invalid value/],
-    [{ "allowed-origins": ["https://tools.example.com/path"] }, /allowed-origins has an invalid value/],
-    [{ "allowed-origins": ["https://tools.example.com"], "allow-credentials": true }, /allow-credentials/],
+    [{ "allowed-origins": ["http://tools.contoso.com"] }, /allowed-origins has an invalid value/],
+    [{ "allowed-origins": ["https://tools.contoso.com/path"] }, /allowed-origins has an invalid value/],
+    [{ "allowed-origins": ["https://tools.contoso.com"], "allow-credentials": true }, /allow-credentials/],
     [{ "max-age": 0 }, /max-age must be an integer/],
-    [{ "allowed-origins": ["https://tools.example.com:70000"] }, /invalid port/],
-    [{ "allowed-origins": ["https://example.com."] }, /allowed-origins has an invalid value/],
-    [{ "allowed-origins": ["https://a..example.com"] }, /allowed-origins has an invalid value/],
+    [{ "allowed-origins": ["https://tools.contoso.com:70000"] }, /invalid port/],
+    [{ "allowed-origins": ["https://contoso.com."] }, /allowed-origins has an invalid value/],
+    [{ "allowed-origins": ["https://a..contoso.com"] }, /allowed-origins has an invalid value/],
     [{ "allowed-origins": ["https://bücher.example"] }, /allowed-origins has an invalid value/],
     [{ origins: [] }, /cors/],
   ]) {
@@ -840,13 +840,13 @@ test("control policy validates and exposes web presentation settings", () => {
   const policy = JSON.parse(minimalPolicy);
   policy["control-plane"].web = {
     experimental: true,
-    favicon: "https://example.com/operations.svg",
+    favicon: "https://contoso.com/operations.svg",
   };
 
   assert.equal(validate(JSON.stringify(policy)).status, 0);
   assert.deepEqual(controlSettings(parsePolicy(JSON.stringify(policy)), "acme/control").web, {
     experimental: true,
-    favicon: "https://example.com/operations.svg",
+    favicon: "https://contoso.com/operations.svg",
   });
 
   policy["control-plane"].web.experimental = "true";
@@ -856,9 +856,9 @@ test("control policy validates and exposes web presentation settings", () => {
   policy["control-plane"].web.experimental = true;
 
   for (const favicon of [
-    "http://example.com/favicon.svg",
-    "https://user@example.com/favicon.svg",
-    "https://example.com/favicon.svg?version=1",
+    "http://contoso.com/favicon.svg",
+    "https://user@contoso.com/favicon.svg",
+    "https://contoso.com/favicon.svg?version=1",
     "../favicon.svg",
   ]) {
     policy["control-plane"].web.favicon = favicon;
@@ -1176,7 +1176,7 @@ test("control policy accepts target-only authority in the version 1 shape", () =
 for (const [name, policy, error] of [
   ["legacy root bundles", '{"version":1,"bundles":{}}', /unknown key policy.bundles/],
   ["future versions", '{"version":2,"control-plane":{}}', /version must be an integer in 1..1/],
-  ["unknown schema URI", '{"$schema":"https://example.com/policy.schema.json","version":1,"control-plane":{}}', /\$schema must be https:\/\/raw\.githubusercontent\.com/],
+  ["unknown schema URI", '{"$schema":"https://contoso.com/policy.schema.json","version":1,"control-plane":{}}', /\$schema must be https:\/\/raw\.githubusercontent\.com/],
   ["unknown nested keys", '{"version":1,"gh-aw-version":"v0.89.15","control-plane":{"campaigns":{"dependabot":{"surprise":true}}}}', /unknown key control-plane.campaigns.dependabot.surprise/],
   ["duplicate keys", '{"version":1,"version":1,"control-plane":{}}', /duplicate mapping key: version/],
   ["malformed JSON", '{"version":1,}', /invalid policy JSON/],

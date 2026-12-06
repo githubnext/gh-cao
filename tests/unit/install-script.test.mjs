@@ -575,7 +575,7 @@ async function assertNothingInstalled(consumer) {
   assert.equal(await exists(path.join(consumer, "cao.sh")), false);
 }
 
-const githubApi = "https://api.example.invalid";
+const githubApi = "https://api.contoso.invalid";
 const deterministicWorkflows = [".github/workflows/cao-validate.yml"];
 
 function githubFixture(repository) {
@@ -728,7 +728,7 @@ test("documented staging preserves the complete installation in a fresh checkout
   assert.equal(untracked, "", "the documented commit must include every installed resource");
   await executeFile("git", [
     "-c", "user.name=CAO installation test",
-    "-c", "user.email=cao-test@example.invalid",
+    "-c", "user.email=cao-test@contoso.invalid",
     "-c", "commit.gpgsign=false",
     "-c", "core.hooksPath=/dev/null",
     "commit", "--quiet", "-m", "Install CAO control plane",
@@ -1496,12 +1496,12 @@ test("initial schema alignment rejects an unknown schema rather than repairing i
   const { consumer, env } = await createConsumer(t, supportedGhAw);
   const result = await runStreamed(consumer, {
     ...env,
-    FAKE_CAO_POLICY_SCHEMA: "https://example.invalid/untrusted.schema.json",
+    FAKE_CAO_POLICY_SCHEMA: "https://contoso.invalid/untrusted.schema.json",
   });
   assert.notEqual(result.code, 0);
   assert.match(result.stderr, /initialized policy schema does not match the installed catalog/);
   assert.doesNotMatch(result.stdout, /CAO installed and verified/);
-  assert.equal(JSON.parse(await readFile(path.join(consumer, policyPath), "utf8")).$schema, "https://example.invalid/untrusted.schema.json");
+  assert.equal(JSON.parse(await readFile(path.join(consumer, policyPath), "utf8")).$schema, "https://contoso.invalid/untrusted.schema.json");
 });
 
 test("explicit release asset lookup failures stop before installing tools or CAO files", async (t) => {

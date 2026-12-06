@@ -346,7 +346,7 @@ func TestNativeManagementPolicyValidation(t *testing.T) {
 		{"worker requires workflow", strings.Replace(nativeManagementPolicy, `"workflow": "one-worker",`, "", 1), false},
 		{"volatile topology", strings.Replace(nativeManagementPolicy, `"defaults":`, `"web":{"host":{"target":{"module":"container","replicas":2},"operational-store":{"backend":"memory","single-process":true,"allow-volatile":true}}},"defaults":`, 1), false},
 		{"memory acknowledged", strings.Replace(nativeManagementPolicy, `"defaults":`, `"web":{"host":{"target":{"module":"container","replicas":1},"operational-store":{"backend":"memory","single-process":true,"allow-volatile":true}}},"defaults":`, 1), true},
-		{"registry credentials", strings.Replace(nativeManagementPolicy, `"defaults":`, `"marketplace":{"registries":[{"id":"x","repository":"owner/repo","ref":"main","api-url":"https://user:pass@example.com"}]},"defaults":`, 1), false},
+		{"registry credentials", strings.Replace(nativeManagementPolicy, `"defaults":`, `"marketplace":{"registries":[{"id":"x","repository":"owner/repo","ref":"main","api-url":"https://user:pass@contoso.com"}]},"defaults":`, 1), false},
 		{"registry optional anonymous auth", strings.Replace(nativeManagementPolicy, `"defaults":`, `"marketplace":{"registries":[{"id":"x","repository":"owner/repo","ref":"main"}]},"defaults":`, 1), true},
 	}
 	for _, tt := range cases {

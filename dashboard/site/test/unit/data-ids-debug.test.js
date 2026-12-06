@@ -26,7 +26,7 @@ describe('canonical ID debug logging', () => {
     const module = await importIdsWithDebug({ search: '', output });
 
     expect(() => module.issueCoordinates('not a url')).toThrow();
-    expect(() => module.issueCoordinates('https://example.com/owner/repo/issues/1')).toThrow();
+    expect(() => module.issueCoordinates('https://contoso.com/owner/repo/issues/1')).toThrow();
     expect(() => module.sourceId('audit', '', '42')).toThrow();
 
     expect(output.debug).not.toHaveBeenCalled();
@@ -52,11 +52,11 @@ describe('canonical ID debug logging', () => {
     });
 
     output.debug.mockClear();
-    expect(() => module.issueCoordinates('https://example.com/owner/repo/issues/1')).toThrow();
+    expect(() => module.issueCoordinates('https://contoso.com/owner/repo/issues/1')).toThrow();
     expect(output.debug).toHaveBeenCalledWith('[cao:ids]', {
       event: 'issue-coordinates-rejected',
       reason: 'unmatched-path',
-      host: 'example.com'
+      host: 'contoso.com'
     });
   });
 
@@ -75,7 +75,7 @@ describe('canonical ID debug logging', () => {
     const output = { debug: vi.fn() };
     const module = await importIdsWithDebug({ search: '?debug=ids', output });
 
-    expect(() => module.issueCoordinates('https://example.com/owner/repo/issues/1?token=secret-value')).toThrow();
+    expect(() => module.issueCoordinates('https://contoso.com/owner/repo/issues/1?token=secret-value')).toThrow();
     expect(() => module.sourceId('audit', '', 'coordinate-with-secret-42')).toThrow();
 
     expect(output.debug.mock.calls.length).toBeGreaterThan(0);

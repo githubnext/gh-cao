@@ -44,7 +44,7 @@ func TestNewAcceptsPlaintextLoopbackURLs(t *testing.T) {
 
 func TestNewRejectsRemotePlaintextURLsWithoutResolvingHostnames(t *testing.T) {
 	for _, rawURL := range []string{
-		"redis://example.com:6379",
+		"redis://contoso.com:6379",
 		"redis://localhost.example:6379",
 		"redis://192.0.2.10:6379",
 		"redis://0.0.0.0:6379",
@@ -66,17 +66,17 @@ func TestNewWithOptionsAllowsOnlyPrivatePlaintextRedis(t *testing.T) {
 	if _, err := NewWithOptions("redis://redis.railway.internal:6379/0", Options{AllowPrivatePlaintext: true}); err != nil {
 		t.Fatalf("Railway private hostname rejected: %v", err)
 	}
-	if _, err := NewWithOptions("redis://redis.example.com:6379/0", Options{AllowPrivatePlaintext: true}); err == nil {
+	if _, err := NewWithOptions("redis://redis.contoso.com:6379/0", Options{AllowPrivatePlaintext: true}); err == nil {
 		t.Fatal("public hostname accepted for plaintext Redis")
 	}
 }
 
 func TestNewAcceptsRemoteRedisOnlyWithTLS(t *testing.T) {
-	client, err := New("rediss://redis.example.com:6380/4")
+	client, err := New("rediss://redis.contoso.com:6380/4")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if client.tlsConfig == nil || client.tlsConfig.ServerName != "redis.example.com" {
+	if client.tlsConfig == nil || client.tlsConfig.ServerName != "redis.contoso.com" {
 		t.Fatalf("remote rediss TLS configuration is invalid: %#v", client.tlsConfig)
 	}
 }
@@ -84,16 +84,16 @@ func TestNewAcceptsRemoteRedisOnlyWithTLS(t *testing.T) {
 func TestNewWithOptionsCanRequireVerifiedTLSForRedisURL(t *testing.T) {
 	client, err := NewWithOptions(
 		"redis://cache.internal:6379",
-		Options{ForceTLS: true, TLSServerName: "cache.example.com"},
+		Options{ForceTLS: true, TLSServerName: "cache.contoso.com"},
 	)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if client.tlsConfig == nil || client.tlsConfig.ServerName != "cache.example.com" {
+	if client.tlsConfig == nil || client.tlsConfig.ServerName != "cache.contoso.com" {
 		t.Fatalf("forced TLS configuration is invalid: %#v", client.tlsConfig)
 	}
 	if _, err := NewWithOptions(
-		"rediss://cache.example.com:6379",
+		"rediss://cache.contoso.com:6379",
 		Options{DisableTLS: true},
 	); err == nil {
 		t.Fatal("TLS-disabled client accepted a rediss URL")
@@ -102,7 +102,7 @@ func TestNewWithOptionsCanRequireVerifiedTLSForRedisURL(t *testing.T) {
 
 func TestRedisURLErrorsDoNotExposeCredentials(t *testing.T) {
 	value := strings.Repeat("x", 24)
-	_, err := New("redis://user:" + value + "@example.com:6379")
+	_, err := New("redis://user:" + value + "@contoso.com:6379")
 	if err == nil {
 		t.Fatal("remote plaintext Redis URL was accepted")
 	}

@@ -54,7 +54,7 @@ func TestLazyStatisticalSummaries(t *testing.T) {
 	}, []string{"links"})
 	if err != nil || len(links["links"].Rows) != 1 ||
 		!reflect.DeepEqual(links["links"].Rows[0]["campaignLink"], map[string]any{
-			"href": "https://example.test/campaign", "relation": "campaign",
+			"href": "https://contoso.test/campaign", "relation": "campaign",
 		}) {
 		t.Fatalf("cached typed context lost structured values: %+v %v", links, err)
 	}
