@@ -17,13 +17,13 @@ const web = between('dashboard := withOperationalLimits(image("dashboard"', '// 
 const collector = between('collector := func(name string', 'if profile == profileFullAzure');
 const provision = between('provision := withOperationalLimits(image("db-provision"', '// Public web process');
 
-test('Container Apps runs only the hosted Go runtime with a single always-on replica', () => {
+test('Container Apps runs only the hosted Go runtime with at least one replica', () => {
   assert.match(web, /"serve-hosted"/);
   assert.match(web, /"--operational-store", "postgres"/);
   assert.match(web, /TargetPort: ptr\(publishDashboardPort\)/);
   assert.match(publish, /publishDashboardPort\s+= 8080/);
-  assert.match(web, /PublishAsAzureContainerApp\(singleReplica\)/);
-  assert.match(publish, /MinReplicas: ptr\(1\)/);
+  assert.match(web, /PublishAsAzureContainerApp\(alwaysOn\)/);
+  assert.match(publish, /func alwaysOn\([^\n]+\) \{\s*_\s*=\s*app\.ConfigureScale\(&aspire\.AzureContainerAppScaleConfig\{\s*MinReplicas:\s*ptr\(1\)/);
   assert.match(web, /"CAO_COLLECT_ADMIT_ONLY", "true"/);
   assert.match(web, /"CAO_COLLECT_NATIVE", "true"/);
   assert.match(web, /"CAO_POSTGRES_URL", webVault\.secret\(/);
@@ -38,7 +38,7 @@ test('Continuous collection runs as a separate always-on app with a manual backf
   assert.match(collector, /"CAO_COLLECT_WINDOW_DAYS", publishCollectWindowDays/);
   assert.match(publish, /publishCollectWindowDays\s+= "7"/);
   assert.doesNotMatch(collector, /WithHttpEndpoint|WithExternalHttpEndpoints/);
-  assert.match(publish, /collector\("collector", \[\]string\{"collect",[^\n]*\n\s*PublishAsAzureContainerApp\(singleReplica\)/);
+  assert.match(publish, /collector\("collector", \[\]string\{"collect",[^\n]*\n\s*PublishAsAzureContainerApp\(alwaysOn\)/);
   assert.match(publish, /collector\("backfill", \[\]string\{"backfill",[^\n]*\n\s*PublishAsAzureContainerAppJob\(\)/);
 });
 
