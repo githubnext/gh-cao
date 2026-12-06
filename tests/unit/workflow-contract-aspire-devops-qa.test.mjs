@@ -21,6 +21,7 @@ test("Aspire QA keeps PR changes scoped and requests review for protected files"
     "server/spec/*.tsp",
     "server/spec/*.mjs",
     "server/spec/generated/**",
+    "server/aspire/simulator-inventory.json",
     "dashboard/site/src/**",
     "dashboard/site/test/unit/**",
     "dashboard/report/**",

@@ -1,7 +1,7 @@
 ---
 name: "Aspire DevOps QA"
-description: Runs the dashboard under Aspire with synthetic data, has a simulated DevOps user attempt a task with Playwright, correlates the user report with Aspire telemetry, fixes the defects found, and proposes the fix as a draft pull request.
-intent: Continuously find and fix broken dashboard queries and missing data that a DevOps user would hit, one telemetry-backed, verified fix at a time.
+description: Runs the dashboard under Aspire with synthetic data, has a simulated DevOps user attempt a task with Playwright, correlates the user report with Aspire telemetry, fixes the defects found (including simulator or synthetic-data gaps that leave views empty), and proposes the fix as a draft pull request.
+intent: Continuously find and fix broken dashboard queries and missing data that a DevOps user would hit, including empty views caused by gaps in the synthetic simulator or demo synthesizer, one telemetry-backed, verified fix at a time.
 on:
   schedule: every 30m
   workflow_dispatch:
@@ -72,6 +72,7 @@ safe-outputs:
       - "server/spec/*.tsp"
       - "server/spec/*.mjs"
       - "server/spec/generated/**"
+      - "server/aspire/simulator-inventory.json"
       - "dashboard/site/src/**"
       - "dashboard/site/test/unit/**"
       - "dashboard/report/**"
@@ -247,11 +248,37 @@ Save a concise analysis to `/tmp/gh-aw/agent/aspire-devops-qa/evidence/analysis.
 linking each blocker to its telemetry evidence and suspected root cause.
 Distinguish product defects from simulator limitations and environment noise.
 
+### Classify empty views
+
+For every blank or empty view, panel, table, or chart, decide which layer is
+responsible and record the decision with its evidence in the analysis:
+
+- **Product defect**: the canonical source has rows (direct `POST /api/v1/query`
+  returns data), but the view's query, join, filter, SQL source, ingestion, or
+  rendering drops them. Fix the product.
+- **Simulator or synthesizer gap**: the canonical source is empty or lacks the
+  entity, field, state, or relationship the view needs because the synthetic
+  data never produces it, while the real GitHub data and the documented data
+  model (`specs/dashboard-data.md`) say a real deployment would. Fix the
+  synthetic data so the view is exercised realistically.
+- **Expected empty**: an empty state is the correct answer for the scenario,
+  for example no failures in a window with none, or a feature real data also
+  cannot populate. Record it and do not change anything.
+
+The synthetic data comes from the GitHub API simulator and scenario generator
+under `server/internal/simulator/`, its `simulate-api` wiring in
+`server/cmd/cao-dashboard/simulator.go` and `server/internal/server/simulation.go`,
+and the bare-monitoring `server/aspire/simulator-inventory.json`. The Pages
+synthetic enterprise demo uses `dashboard/site/src/data/demo/synthesis.js`;
+fix it too when the same view is empty there for the same reason and it is in
+the change boundary.
+
 ## 5. Fix, restart, and iterate
 
 Fix the highest-impact blockers whose root cause you have confirmed, focusing on
 failing queries, unregistered or broken SQL sources, and missing or empty data.
-Follow the repository rules:
+Prefer product defects over simulator gaps when both block the task. Follow the
+repository rules:
 
 - Dashboard selection, filtering, joins, grouping and aggregation stay in
   Dashboard Language and the server query engine; never add JavaScript-side
@@ -265,9 +292,16 @@ Follow the repository rules:
 - Keep changes within the `allowed-files` list above; update `server/README.md`
   only when directly relevant to the fix.
 - Do not modify workflows, lock files, dependencies, package manifests, the
-  AppHost, `specs/` documents, or unrelated code, and never change the
-  simulator's synthetic generator only to hide a product defect. Do not weaken tests or error handling to
-  make a symptom disappear.
+  AppHost, `specs/` documents, or unrelated code. Do not weaken tests or error
+  handling to make a symptom disappear.
+- Change the simulator or synthesizer only for a view classified as a
+  simulator or synthesizer gap. The synthetic data must stay realistic: produce
+  the shapes, states, and relationships real GitHub and gh-aw evidence would
+  produce, through the same production normalization and ingestion paths. Never
+  special-case a view, emit data the canonical model does not allow, mix
+  synthetic and real namespaces, or change synthetic data to hide a product
+  defect. Keep generation deterministic for a given seed and update or add the
+  simulator's focused tests.
 
 After each fix, rebuild and repeat the same user task:
 
@@ -285,7 +319,9 @@ blockers, or when the remaining blockers are outside the change boundary.
 
 Run the focused tests for every area you changed, for example:
 
-- Go: `go -C server vet ./...` and `go -C server test` for the changed packages.
+- Go: `go -C server vet ./...` and `go -C server test` for the changed packages,
+  including `go -C server test ./internal/simulator/...` after simulator
+  changes.
 - TypeSpec: `npm test` from `server/spec/`.
 - Dashboard site: from `dashboard/site/`, `npm test`, `npm run lint`, and
   `npm run typecheck`.
@@ -315,7 +351,9 @@ every validation passes, pipe a JSON object with `title` and `body` to
 subject; the title prefix is added automatically. Begin the body with a concise
 summary of the user task and the fix, then state
 `**Action:** Review and merge this draft after confirming CI.` List each blocker
-with its before/after evidence and the telemetry span or log that located it,
+with its classification (product defect or simulator/synthesizer gap), its
+before/after evidence, and the telemetry span, log, or direct source query that
+located it,
 and put verbose telemetry in `<details>`.
 
 Otherwise call `noop` exactly once with the evidence-backed reason, for example:
