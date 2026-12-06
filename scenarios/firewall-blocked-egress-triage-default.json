@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-06-17-30-00",
       "outcome": "fixed",
       "note": "Simulator emitted only allowed egress; added denied firewall.http_access events; Most blocked domains populated."
+    },
+    {
+      "run_id": "47685227714",
+      "source_sha": "463be58af9a140fcac6f99cc4a2d13e56e687691",
+      "evaluated_at": "2026-12-06-18-45-00",
+      "outcome": "pass",
+      "note": "Fix held; blocked domains listed with counts."
     }
   ]
 }

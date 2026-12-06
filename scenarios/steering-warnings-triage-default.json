@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "steering-warnings-triage-default",
+  "area": "steering",
+  "task": "Find which steering warnings (running out of tokens or time) occurred and which workflows received them",
+  "persona": "Platform engineer investigating runs nearing budget or time limits",
+  "expected": "Steering page shows steering types and top workflows with counts",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "steering-warnings",
+    "path": "navigation-steering",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "firewall-blocked-egress-triage-default",
+  "status": "active",
+  "created_run_id": "47685227714",
+  "runs": [
+    {
+      "run_id": "47685227714",
+      "source_sha": "463be58af9a140fcac6f99cc4a2d13e56e687691",
+      "evaluated_at": "2026-12-06-18-45-00",
+      "outcome": "fixed",
+      "note": "Simulator emitted no firewall.steering; added token_steering/timeout_steering warnings; page populates."
+    }
+  ]
+}
