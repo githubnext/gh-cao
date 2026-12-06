@@ -118,7 +118,7 @@ func Solve(ctx context.Context, input Requirements) (Solution, error) {
 	return solveCompact(ctx, input)
 }
 
-func solveHosts(input Requirements, parameters map[string]Parameter, appName string) (*Parameters, error) {
+func solveHosts(input Requirements, location any, appName string) (*Parameters, error) {
 	features, hosts := input.Features, input.Azure.Hosts
 	if !features.SessionDataLake && !features.WebhookGateway {
 		if hosts != nil {
@@ -129,7 +129,7 @@ func solveHosts(input Requirements, parameters map[string]Parameter, appName str
 	if hosts == nil {
 		return nil, fmt.Errorf("optional host dependency missing: azure.hosts")
 	}
-	if !nonempty(parameters["location"].Value) {
+	if !nonempty(location) {
 		return nil, fmt.Errorf("optional hosts require an explicit Azure location")
 	}
 	if _, _, _, _, err := ssh.ParseAuthorizedKey([]byte(hosts.SSHPublicKey)); err != nil {
@@ -175,14 +175,21 @@ func solveHosts(input Requirements, parameters map[string]Parameter, appName str
 			return nil, fmt.Errorf("invalid archive repository scope")
 		}
 	}
-	pgName := appName + "-pg"
-	if parameter, exists := parameters["postgresServerName"]; exists {
-		pgName, _ = parameter.Value.(string)
+	// `aspire publish` derives baseline resource names, so optional hosts name
+	// the deployed baseline resources explicitly instead of guessing them.
+	for _, name := range []struct{ field, value, pattern string }{
+		{"containerRegistryName", hosts.ContainerRegistryName, `^[a-zA-Z0-9]{5,50}$`},
+		{"baselineVirtualNetworkName", hosts.BaselineVirtualNetworkName, `^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,62}[a-zA-Z0-9_]$`},
+		{"postgresServerName", hosts.PostgresServerName, `^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$`},
+	} {
+		if !match(name.pattern, name.value) {
+			return nil, fmt.Errorf("optional hosts require azure.hosts.%s naming the deployed Aspire baseline resource", name.field)
+		}
 	}
 	cidrs := func(values []string) []string { return append([]string{}, values...) }
 	values := map[string]any{
-		"location": parameters["location"].Value, "namePrefix": appName, "baselineVirtualNetworkName": appName + "-vnet",
-		"postgresServerName": pgName, "containerRegistryName": parameters["containerRegistryName"].Value,
+		"location": location, "namePrefix": appName, "baselineVirtualNetworkName": hosts.BaselineVirtualNetworkName,
+		"postgresServerName": hosts.PostgresServerName, "containerRegistryName": hosts.ContainerRegistryName,
 		"sessionDataLakeEnabled": features.SessionDataLake, "webhookGatewayEnabled": features.WebhookGateway,
 		"administrator": administrator, "sshPublicKey": hosts.SSHPublicKey, "vmSize": size,
 		"archiveAllowedSourceCidrs": cidrs(hosts.ArchiveAllowedSourceCIDRs), "gatewayAllowedSourceCidrs": cidrs(hosts.GatewayAllowedSourceCIDRs),

@@ -1,12 +1,9 @@
 package topology
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
-	"os"
-	"path/filepath"
-	"reflect"
+	"maps"
 	"slices"
 	"strings"
 	"testing"
@@ -43,7 +40,6 @@ func TestContainerAppsValidation(t *testing.T) {
 		{"missing-inventory-digest", func(r *Requirements) { delete(r.Azure.Parameters, "nativeInventoryDigest") }, "nativeInventoryDigest"},
 		{"uppercase-inventory-digest", func(r *Requirements) { r.Azure.Parameters["nativeInventoryDigest"] = strings.Repeat("A", 64) }, "nativeInventoryDigest"},
 		{"missing-control-repository", func(r *Requirements) { delete(r.Azure.Parameters, "controlRepository") }, "controlRepository"},
-		{"missing-collector-image", func(r *Requirements) { delete(r.Azure.Parameters, "collectorImage") }, "collectorImage requires an immutable"},
 		{"removed-ingestion-image", func(r *Requirements) {
 			r.Azure.Parameters["ingestionImage"] = "examplecaoacr.azurecr.io/ingest@sha256:" + strings.Repeat("a", 64)
 		}, "unknown or secret Azure parameter: ingestionImage"},
@@ -51,15 +47,17 @@ func TestContainerAppsValidation(t *testing.T) {
 		{"shared-database-password", func(r *Requirements) {
 			r.Azure.Secrets["postgresOwnerPassword"] = r.Azure.Secrets["postgresRuntimePassword"]
 		}, "distinct vault secret"},
-		{"mutable-image", func(r *Requirements) { r.Azure.Parameters["dashboardImage"] = "examplecaoacr.azurecr.io/server:latest" }, "immutable"},
-		{"missing-image-repository", func(r *Requirements) {
-			r.Azure.Parameters["dashboardImage"] = "examplecaoacr.azurecr.io/@sha256:" + strings.Repeat("a", 64)
-		}, "immutable"},
-		{"foreign-registry", func(r *Requirements) {
-			r.Azure.Parameters["collectorImage"] = "other.azurecr.io/collector@sha256:" + strings.Repeat("a", 64)
-		}, "selected ACR"},
-		{"missing-image", func(r *Requirements) { delete(r.Azure.Parameters, "provisioningImage") }, "immutable"},
 		{"invalid-name", func(r *Requirements) { r.Azure.Parameters["deploymentName"] = "invalid--name" }, "invalid Azure resource name"},
+		{"removed-image", func(r *Requirements) {
+			r.Azure.Parameters["dashboardImage"] = "examplecaoacr.azurecr.io/server@sha256:" + strings.Repeat("a", 64)
+		}, "dashboardImage was removed for Container Apps"},
+		{"removed-registry", func(r *Requirements) { r.Azure.Parameters["containerRegistryName"] = "examplecaoacr" }, "builds the images, creates the container registry"},
+		{"removed-activation", func(r *Requirements) { r.Azure.Parameters["runtimeEnabled"] = false }, "runtimeEnabled was removed"},
+		{"comma-in-list", func(r *Requirements) { r.Azure.Parameters["githubAllowedTeams"] = []string{"org/a,b"} }, "must not contain commas"},
+		{"hosts-without-baseline-names", func(r *Requirements) {
+			*r = withHosts(t)
+			r.Azure.Hosts.ContainerRegistryName = ""
+		}, "azure.hosts.containerRegistryName"},
 		{"missing-location", func(r *Requirements) { delete(r.Azure.Parameters, "location") }, "dependency missing: location"},
 		{"missing-proxy-policy", func(r *Requirements) { delete(r.Azure.Parameters, "trustedProxyCidrs") }, "reviewed trustedProxyCidrs"},
 		{"public-proxy", func(r *Requirements) { r.Azure.Parameters["trustedProxyCidrs"] = []string{"0.0.0.0/0"} }, "private IPv4 or loopback"},
@@ -137,217 +135,81 @@ func TestContainerAppsGitHubLoginsPreserveEMUUsers(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	got, ok := list(solution.Parameters.Parameters["githubAllowedUsers"].Value)
-	if !ok || !reflect.DeepEqual(got, wantUsers) {
-		t.Fatalf("githubAllowedUsers = %#v, want %#v", solution.Parameters.Parameters["githubAllowedUsers"].Value, wantUsers)
-	}
-	gotOrganizations, ok := list(solution.Parameters.Parameters["githubAllowedOrganizations"].Value)
-	if !ok || !reflect.DeepEqual(gotOrganizations, wantOrganizations) {
-		t.Fatalf("githubAllowedOrganizations = %#v, want %#v", solution.Parameters.Parameters["githubAllowedOrganizations"].Value, wantOrganizations)
-	}
-	gotAdmins, ok := list(solution.Parameters.Parameters["githubAdminUsers"].Value)
-	if !ok || !reflect.DeepEqual(gotAdmins, []string{"operator_octopus"}) {
-		t.Fatalf("githubAdminUsers = %#v, want EMU login preserved", solution.Parameters.Parameters["githubAdminUsers"].Value)
+	for name, want := range map[string]string{
+		"github_allowed_users": strings.Join(wantUsers, ","),
+		"github_allowed_orgs":  strings.Join(wantOrganizations, ","),
+		"github_admin_users":   "operator_octopus",
+	} {
+		if got := solution.Parameters.Parameters[name].Value; got != want {
+			t.Fatalf("%s = %#v, want %#v", name, got, want)
+		}
 	}
 }
 
 func TestContainerAppsBundleAndActivation(t *testing.T) {
-	for _, enabled := range []bool{false, true} {
-		input := containerAppsRequirements(t)
-		input.Azure.Parameters["runtimeEnabled"] = enabled
-		content, err := yaml.Marshal(input)
-		if err != nil {
-			t.Fatal(err)
-		}
-		files, graph, err := filesFor(context.Background(), content)
-		if err != nil {
-			t.Fatal(err)
-		}
-		for _, node := range graph.Nodes {
-			if slices.Contains([]string{"vm", "managed-disk", "runtime-storage"}, node.ID) {
-				t.Fatalf("Functions/VM dependency leaked into Container Apps: %s", node.ID)
-			}
-		}
-		for _, required := range []string{"postgres", "network", "registry", "monitoring", "job-environment", "database-provisioning", "collection", "collector-app", "collector-inventory", "runtime-activation"} {
-			if !slices.ContainsFunc(graph.Nodes, func(n Node) bool { return n.ID == required }) {
-				t.Fatalf("missing dependency: %s", required)
-			}
-		}
-		if slices.Index(graph.Order, "collection") >= slices.Index(graph.Order, "dashboard") {
-			t.Fatal("web activation must follow continuous collection")
-		}
-		var raw struct {
-			Parameters map[string]struct {
-				Value     any              `json:"value"`
-				Reference *SecretReference `json:"reference"`
-			} `json:"parameters"`
-		}
-		if err := json.Unmarshal(files["parameters.json"], &raw); err != nil {
-			t.Fatal(err)
-		}
-		for _, name := range append(slices.Clone(containerAppsSecretNames), "collectorPrivateKey") {
-			ref := raw.Parameters[name].Reference
-			if ref == nil || ref.KeyVault.ID != input.Azure.SecretVaultID || ref.SecretName != input.Azure.Secrets[name] {
-				t.Fatalf("lost vault reference for %s", name)
-			}
-		}
-		if raw.Parameters["runtimeEnabled"].Value != enabled {
-			t.Fatal("runtime activation differs from reviewed input")
-		}
-		for _, required := range []string{"Container Apps Consumption", "Go serve-hosted", "Private PostgreSQL", "runtime activation"} {
-			if !strings.Contains(string(files["MANIFEST.md"]), required) {
-				t.Fatalf("missing architecture boundary %q", required)
-			}
-		}
-		for _, name := range []string{"README.md", "TODO.md", "GITHUB-APPS.md"} {
-			if !strings.Contains(string(files[name]), "AGENT-MCP.md") {
-				t.Fatalf("%s omits MCP boundary", name)
-			}
-		}
-	}
-}
-
-func TestContainerAppsCompiledContract(t *testing.T) {
-	files, err := deploymentFiles(Features{Deployment: "azure-container-apps"})
+	input := containerAppsRequirements(t)
+	content, err := yaml.Marshal(input)
 	if err != nil {
 		t.Fatal(err)
 	}
-	directory := t.TempDir()
-	for name, content := range files {
-		if err := os.WriteFile(filepath.Join(directory, name), content, 0o600); err != nil {
-			t.Fatal(err)
-		}
-	}
-	compiledJSON := compileSampleJSON(t, filepath.Join(directory, "main.bicep"))
-	var compiled sampleARM
-	if err := json.Unmarshal(compiledJSON, &compiled); err != nil {
-		t.Fatal(err)
-	}
-	var resources []struct {
-		Type       string         `json:"type"`
-		Condition  string         `json:"condition"`
-		SKU        map[string]any `json:"sku"`
-		Properties map[string]any `json:"properties"`
-	}
-	if err := json.Unmarshal(compiled.Resources, &resources); err != nil {
-		t.Fatal(err)
-	}
-	var web, environment, network, nat, egressAddress map[string]any
-	for _, resource := range resources {
-		switch resource.Type {
-		case "Microsoft.App/containerApps":
-			if resource.Condition != "[parameters('runtimeEnabled')]" {
-				t.Fatal("web app is not gated by explicit runtime activation")
-			}
-			web = resource.Properties
-		case "Microsoft.App/managedEnvironments":
-			environment = resource.Properties
-		case "Microsoft.Network/virtualNetworks":
-			network = resource.Properties
-		case "Microsoft.Network/natGateways":
-			if resource.SKU["name"] != "Standard" {
-				t.Fatal("NAT gateway must use Standard SKU")
-			}
-			nat = resource.Properties
-		case "Microsoft.Network/publicIPAddresses":
-			if resource.SKU["name"] != "Standard" {
-				t.Fatal("egress public IP must use Standard SKU")
-			}
-			egressAddress = resource.Properties
-		}
-	}
-	if network == nil || nat == nil || egressAddress == nil {
-		t.Fatal("missing explicit egress infrastructure")
-	}
-	if egressAddress["publicIPAllocationMethod"] != "Static" {
-		t.Fatal("egress public IP must be static")
-	}
-	publicIPs := nat["publicIpAddresses"].([]any)
-	if len(publicIPs) != 1 || publicIPs[0].(map[string]any)["id"] != "[resourceId('Microsoft.Network/publicIPAddresses', format('{0}-egress', parameters('deploymentName')))]" {
-		t.Fatal("NAT gateway must use the static egress public IP")
-	}
-	subnets := network["subnets"].([]any)
-	if len(subnets) != 2 {
-		t.Fatal("expected containers and postgres subnets")
-	}
-	for _, entry := range subnets {
-		subnet := entry.(map[string]any)
-		properties := subnet["properties"].(map[string]any)
-		if properties["defaultOutboundAccess"] != false {
-			t.Fatalf("subnet %s must disable default outbound access", subnet["name"])
-		}
-		if subnet["name"] == "containers" {
-			if properties["natGateway"].(map[string]any)["id"] != "[resourceId('Microsoft.Network/natGateways', format('{0}-nat', parameters('deploymentName')))]" {
-				t.Fatal("infrastructure subnet must use the NAT gateway")
-			}
-		}
-	}
-	var outputs struct {
-		Outputs map[string]struct {
-			Type  string `json:"type"`
-			Value string `json:"value"`
-		} `json:"outputs"`
-	}
-	if err := json.Unmarshal(compiledJSON, &outputs); err != nil {
-		t.Fatal(err)
-	}
-	outboundIP := outputs.Outputs["outboundPublicIpAddress"]
-	if outboundIP.Type != "string" || outboundIP.Value != "[reference(resourceId('Microsoft.Network/publicIPAddresses', format('{0}-egress', parameters('deploymentName'))), '2024-05-01').ipAddress]" {
-		t.Fatal("deployment must output the static egress public IP")
-	}
-	if web == nil || environment == nil {
-		t.Fatal("missing web app or environment")
-	}
-	configuration := web["configuration"].(map[string]any)
-	ingress := configuration["ingress"].(map[string]any)
-	if ingress["allowInsecure"] != false || ingress["external"] != true || ingress["targetPort"] != float64(8080) {
-		t.Fatal("managed HTTPS ingress contract changed")
-	}
-	template := web["template"].(map[string]any)
-	scale := template["scale"].(map[string]any)
-	if scale["minReplicas"] != float64(1) || scale["maxReplicas"] != float64(1) {
-		t.Fatal("single-replica activation contract changed")
-	}
-	container := template["containers"].([]any)[0].(map[string]any)
-	args, _ := list(container["args"])
-	if len(args) == 0 || args[0] != "serve-hosted" || !slices.Contains(args, "postgres") || slices.Contains(args, "--mcp-enabled") {
-		t.Fatal("runtime must use hosted PostgreSQL without enabling MCP")
-	}
-	env := map[string]map[string]any{}
-	for _, entry := range container["env"].([]any) {
-		setting := entry.(map[string]any)
-		env[setting["name"].(string)] = setting
-	}
-	if env["CAO_POSTGRES_URL"]["secretRef"] != "[variables('postgresUrlSecretName')]" ||
-		env["CAO_TRUSTED_PROXY_CIDRS"]["value"] != "[join(parameters('trustedProxyCidrs'), ',')]" ||
-		env["CAO_EXTERNAL_INGESTION"] != nil || env["CAO_SOURCE_DIRECTORY"] != nil {
-		t.Fatal("runtime credential/proxy boundary changed")
-	}
-	if env["CAO_COLLECT_ADMIT_ONLY"]["value"] != "true" || env["CAO_COLLECT_NATIVE"]["value"] != "true" {
-		t.Fatal("public web process must admit collector webhooks without running collection")
-	}
-	for _, forbidden := range []string{"CAO_DATABASE_ADMIN_URL", "CAO_POSTGRES_OWNER_PASSWORD", "CAO_POSTGRES_RUNTIME_PASSWORD",
-		"CAO_COLLECT_PRIVATE_KEY", "CAO_COLLECT_PRIVATE_KEY_FILE", "CAO_COLLECT_WORKERS"} {
-		if env[forbidden] != nil {
-			t.Fatalf("web received bootstrap credentials: %s", forbidden)
-		}
-	}
-	// Compare the entire compiled contract, not just its parameter names.
-	embedded, err := assets.ReadFile("assets/container-apps/main.generated.json")
+	files, graph, err := filesFor(context.Background(), content, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	var actual, expected any
-	if err := json.Unmarshal(compiledJSON, &actual); err != nil {
+	for _, node := range graph.Nodes {
+		if slices.Contains([]string{"vm", "managed-disk", "runtime-storage"}, node.ID) {
+			t.Fatalf("Functions/VM dependency leaked into Container Apps: %s", node.ID)
+		}
+	}
+	for _, required := range []string{"postgres", "network", "registry", "monitoring", "job-environment", "database-provisioning", "collection", "collector-app", "collector-inventory", "runtime-activation"} {
+		if !slices.ContainsFunc(graph.Nodes, func(n Node) bool { return n.ID == required }) {
+			t.Fatalf("missing dependency: %s", required)
+		}
+	}
+	if slices.Index(graph.Order, "collection") >= slices.Index(graph.Order, "dashboard") {
+		t.Fatal("web activation must follow continuous collection")
+	}
+	var raw struct {
+		Parameters map[string]struct {
+			Value     any              `json:"value"`
+			Reference *SecretReference `json:"reference"`
+		} `json:"parameters"`
+	}
+	if err := json.Unmarshal(files["parameters.json"], &raw); err != nil {
 		t.Fatal(err)
 	}
-	if err := json.Unmarshal(embedded, &expected); err != nil {
-		t.Fatal(err)
+	for name, aspireName := range containerAppsSecretParameters {
+		ref := raw.Parameters[aspireName].Reference
+		if ref == nil || ref.KeyVault.ID != input.Azure.SecretVaultID || ref.SecretName != input.Azure.Secrets[name] {
+			t.Fatalf("lost vault reference for %s", name)
+		}
 	}
-	if !reflect.DeepEqual(actual, expected) {
-		t.Fatal("stale Container Apps contract; run go generate ./internal/topology")
+	want := map[string]string{
+		"location": "eastus", "resourceGroupName": "example-containers", "github_client_id": "example-client-id",
+		"github_allowed_orgs": "example-org", "github_allowed_teams": "", "github_allowed_users": "",
+		"github_admin_users": "example-admin", "trusted_proxy_cidrs": "100.100.0.0/17", "github_app_id": "123456",
+		"native_inventory_digest": strings.Repeat("d", 64), "control_repository": "example-org/cao-control",
+		"postgres_run_retention_days": "45",
 	}
-	if bytes.Contains(embedded, []byte("Microsoft.Web/")) || bytes.Contains(embedded, []byte("Microsoft.Storage/")) {
-		t.Fatal("Functions/Premium/Storage resources leaked into Container Apps")
+	for name, value := range want {
+		if raw.Parameters[name].Value != value || raw.Parameters[name].Reference != nil {
+			t.Fatalf("parameter %s = %#v, want %q", name, raw.Parameters[name].Value, value)
+		}
+	}
+	if len(raw.Parameters) != len(want)+len(containerAppsSecretParameters) {
+		t.Fatalf("unexpected Aspire parameters: %v", slices.Sorted(maps.Keys(raw.Parameters)))
+	}
+	for _, required := range []string{"Container Apps Consumption", "Go serve-hosted", "Private PostgreSQL", "runtime activation"} {
+		if !strings.Contains(string(files["MANIFEST.md"]), required) {
+			t.Fatalf("missing architecture boundary %q", required)
+		}
+	}
+	for _, name := range []string{"README.md", "TODO.md", "GITHUB-APPS.md"} {
+		if !strings.Contains(string(files[name]), "AGENT-MCP.md") {
+			t.Fatalf("%s omits MCP boundary", name)
+		}
+	}
+	if !strings.Contains(string(files["README.md"]), "CAO_ASPIRE_DEPLOYMENT=azure-container-apps") {
+		t.Fatal("README omits the Aspire publish profile")
 	}
 }

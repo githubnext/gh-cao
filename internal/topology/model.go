@@ -37,6 +37,10 @@ type Hosts struct {
 	ArchiveAllowedSourceCIDRs []string `json:"archiveAllowedSourceCidrs,omitempty" yaml:"archiveAllowedSourceCidrs,omitempty"`
 	GatewayAllowedSourceCIDRs []string `json:"gatewayAllowedSourceCidrs,omitempty" yaml:"gatewayAllowedSourceCidrs,omitempty"`
 	ArchiveRepositories       []string `json:"archiveRepositories,omitempty" yaml:"archiveRepositories,omitempty"`
+	// Names of resources created by the deployed Aspire baseline.
+	ContainerRegistryName      string `json:"containerRegistryName,omitempty" yaml:"containerRegistryName,omitempty"`
+	BaselineVirtualNetworkName string `json:"baselineVirtualNetworkName,omitempty" yaml:"baselineVirtualNetworkName,omitempty"`
+	PostgresServerName         string `json:"postgresServerName,omitempty" yaml:"postgresServerName,omitempty"`
 }
 
 type Node struct {

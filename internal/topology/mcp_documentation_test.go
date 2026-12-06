@@ -13,7 +13,7 @@ func TestSamplesDocumentActionsOIDCMCPWithoutEnablingIt(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			files, _, err := filesFor(context.Background(), source)
+			files, _, err := filesFor(context.Background(), source, nil)
 			if err != nil {
 				t.Fatal(err)
 			}

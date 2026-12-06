@@ -1742,8 +1742,10 @@ library, and does not parse arbitrary TOSCA or cloud archives.
 All bundle templates, examples, scripts and runbooks are compiled into Go
 resources; Azure planning defaults to the same embedded ARM baseline, with an
 explicit compiled-template override for development. Apply plans bind the
-resolved topology and reject drift before Azure writes. Bundle generation
-still requires the official Bicep compiler and grants no deployment authority;
+resolved topology and reject drift before Azure writes. Container Apps
+bundles take their infrastructure from `aspire publish` of the Aspire AppHost
+(`server/aspire/`) rather than embedded templates. Bundle generation still
+requires the official Bicep compiler and grants no deployment authority;
 optional bundle profiles do not widen native apply support or its existing
 development-only, fresh-instance, secret-reference and evidence gates.
 Node `cao` owns the Actions runtime, `gh cao` owns the operator interface, and
@@ -2096,7 +2098,7 @@ not authorize cross-repository evidence access.
   managed HTTPS ingress and explicitly verified private proxy peers. It reuses
   private PostgreSQL and the separate provisioning job module, but uses Log
   Analytics without Application Insights or Redis.
-  Hosted acquisition is always continuous native collection: the reusable `server/azure/collector.bicep` module deploys an
+  Hosted acquisition is always continuous native collection: the Aspire AppHost publish model (`server/aspire/publish.go`) deploys an
   always-on collector Container App and manual backfill job beside the
   admission-only web app, sharing the PostgreSQL operational queue. The
   collection App's installations bound reach, discovery is windowed to the last

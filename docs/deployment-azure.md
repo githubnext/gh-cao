@@ -15,19 +15,22 @@ automation.
 
 ## Prepare an offline review bundle
 
-Install the native CAO CLI and the official standalone
+Install the native CAO CLI, the [Aspire CLI](https://aspire.dev/get-started/install-cli/)
+17.0.0 and the official standalone
 [Bicep CLI](https://learn.microsoft.com/azure/azure-resource-manager/bicep/install)
-on `PATH`, then:
+on `PATH`. Run generation from a gh-cao checkout, or pass `--apphost` pointing
+at `server/aspire/apphost.go` in an extracted `cao-azure` release asset:
 
 ```sh
 gh cao deploy init --deployment azure-container-apps --out /private/operator/containers.yaml
-# Replace sample identities, networks, image references and secret names.
+# Replace sample identities, networks and secret names.
 gh cao deploy generate --config /private/operator/containers.yaml \
   --out /private/operator/containers-plan
 gh cao deploy check /private/operator/containers-plan
 ```
 
-Generation compiles the emitted Bicep and produces a hash-bound review bundle
+Generation runs `aspire publish` on the Aspire AppHost, compiles the emitted
+Bicep and produces a hash-bound review bundle
 with dependency diagrams, architecture checks, parameter references and an
 operator runbook. These commands do not call Azure, create resources, grant
 credentials, install GitHub Apps or verify live prerequisites. Operators

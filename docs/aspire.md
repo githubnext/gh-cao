@@ -265,17 +265,27 @@ Explorer, Entra, Key Vault, managed identity, or Container Apps networking, so
 the emulator tests the Blob adapter only. Validate an Azure deployment as
 described in [the Azure guide](deployment-azure.md).
 
-## Compare with the Azure Bicep
+## Publish the Azure infrastructure
 
-In publish mode, `server/aspire/publish.go` models the reviewed Azure Container
-Apps topology so that `aspire publish` can emit comparable Bicep. Use the output
-only for comparison. The offline review bundle from
-`gh cao deploy init --deployment azure-container-apps` remains the only
-supported Azure deployment input. Never run `aspire deploy` against it.
+In publish mode, `server/aspire/publish.go` models the Azure Container Apps
+topology. It is the only source of the Container Apps infrastructure; no
+`.bicep` files are checked in for it. `gh cao deploy generate` runs
+`aspire publish` with the profile its requirements select and wraps the output
+in an offline review bundle. Never run `aspire deploy`; operators review and
+execute the bundle separately, as described in
+[the Azure guide](deployment-azure.md).
 
-Publish into the ignored `.tmp/` directory. Every parameter needs a value in
-non-interactive mode. Credentials become `@secure()` Bicep parameters, so the
-placeholder values below never appear in the output:
+`CAO_ASPIRE_DEPLOYMENT` selects the publish profile:
+
+| Profile | Adds |
+|---------|------|
+| `azure-container-apps` (default) | Private network with NAT egress, private PostgreSQL, role-scoped Key Vaults, the dashboard and collector apps, and the provisioning and backfill jobs |
+| `full-azure` | The private session lake: a Blob container behind a private endpoint, written only by the dashboard identity, and an Azure Data Explorer database with streaming ingestion and public access disabled |
+
+To inspect the output directly, publish into the ignored `.tmp/` directory.
+Every parameter needs a value in non-interactive mode. Credentials become
+`@secure()` Bicep parameters, so the placeholder values below never appear in
+the output:
 
 ```sh
 args=()
@@ -286,12 +296,14 @@ for p in postgres-admin-password postgres-owner-password postgres-runtime-passwo
   control-repository collector-private-key; do
   args+=("Parameters__${p}=PLACEHOLDER")
 done
-env "${args[@]}" aspire publish --apphost server/aspire/apphost.go \
-  -o .tmp/aspire/publish --non-interactive
-diff -ru internal/topology/assets/container-apps .tmp/aspire/publish
+env "${args[@]}" CAO_ASPIRE_DEPLOYMENT=azure-container-apps \
+  aspire publish --apphost server/aspire/apphost.go -o .tmp/aspire/publish --non-interactive
 ```
 
-The model matches the reviewed topology in these ways:
+CI publishes both profiles and compiles every generated `.bicep` file with the
+official Bicep CLI.
+
+The publish model keeps these runtime contracts:
 
 - It has the same Dockerfile stages and entrypoints.
 - The dashboard has the same arguments, environment, and namespaces, external

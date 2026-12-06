@@ -4,8 +4,9 @@
 // development and debugging: a PostgreSQL container, the one-shot
 // `cao-dashboard database provision-local` role and schema bootstrap, the
 // dashboard site build, and `cao-dashboard serve` with OTLP telemetry sent to
-// the Aspire dashboard. In publish mode (publish.go) it models the reviewed
-// Azure Container Apps topology for comparison only. See docs/aspire.md.
+// the Aspire dashboard. In publish mode (publish.go) it is the source of the
+// Azure Container Apps infrastructure that `gh cao deploy generate` wraps in an
+// offline review bundle. See docs/aspire.md.
 package main
 
 import (
@@ -47,7 +48,11 @@ func run() error {
 		return fmt.Errorf("resolve execution context: %s", aspire.FormatError(err))
 	}
 	if publishing {
-		configurePublish(builder, layout)
+		profile, err := resolvePublishProfile(os.Getenv)
+		if err != nil {
+			return err
+		}
+		configurePublish(builder, layout, profile)
 		return buildAndRun(builder)
 	}
 

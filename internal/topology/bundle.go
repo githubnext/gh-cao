@@ -26,7 +26,9 @@ func jsonBytes(value any) ([]byte, error) {
 	return append(content, '\n'), err
 }
 
-func filesFor(ctx context.Context, content []byte) (map[string][]byte, Topology, error) {
+// filesFor renders every deterministic bundle file. aspire maps published
+// aspire/** paths to SHA-256 digests for Container Apps bundles.
+func filesFor(ctx context.Context, content []byte, aspire map[string]string) (map[string][]byte, Topology, error) {
 	input, err := Parse(content)
 	if err != nil {
 		return nil, Topology{}, err
@@ -101,8 +103,14 @@ func filesFor(ctx context.Context, content []byte) (map[string][]byte, Topology,
 		}
 		files[name] = rendered.Bytes()
 	}
-	files["scripts/what-if.sh"] = []byte(whatIfScript("main.bicep", "parameters.json"))
-	files[".gitignore"] = []byte("main.json\n")
+	containerApps := input.Features.Deployment == "azure-container-apps"
+	gitignore := ""
+	if containerApps {
+		files["scripts/what-if.sh"] = []byte(subscriptionWhatIfScript("aspire/main.bicep", "parameters.json"))
+	} else {
+		files["scripts/what-if.sh"] = []byte(whatIfScript("main.bicep", "parameters.json"))
+		gitignore = "main.json\n"
+	}
 	if solution.Optional != nil {
 		files["optional/parameters.json"], err = jsonBytes(solution.Optional)
 		if err != nil {
@@ -119,7 +127,7 @@ func filesFor(ctx context.Context, content []byte) (map[string][]byte, Topology,
 			}
 		}
 		files["scripts/what-if-optional.sh"] = []byte(whatIfScript("optional/hosts.bicep", "optional/parameters.json"))
-		files[".gitignore"] = append(files[".gitignore"], []byte("optional/hosts.json\n")...)
+		gitignore += "optional/hosts.json\n"
 		if input.Features.WebhookGateway {
 			files["scripts/run-gateway.sh"], err = assets.ReadFile("assets/run-gateway.sh")
 			if err != nil {
@@ -127,12 +135,13 @@ func filesFor(ctx context.Context, content []byte) (map[string][]byte, Topology,
 			}
 		}
 	}
+	if gitignore != "" {
+		files[".gitignore"] = []byte(gitignore)
+	}
 	var validationScript strings.Builder
 	validationScript.WriteString("#!/bin/sh\nset -eu\ncd \"$(CDPATH='' cd -- \"$(dirname -- \"$0\")/..\" && pwd)\"\n")
-	for _, name := range slices.Sorted(maps.Keys(files)) {
-		if strings.HasSuffix(name, ".bicep") {
-			fmt.Fprintf(&validationScript, "bicep build '%s' --no-restore --stdout > /dev/null\n", strings.ReplaceAll(name, "'", "'\"'\"'"))
-		}
+	for _, name := range bicepTemplates(files, aspire) {
+		fmt.Fprintf(&validationScript, "bicep build '%s' --no-restore --stdout > /dev/null\n", strings.ReplaceAll(name, "'", "'\"'\"'"))
 	}
 	files["scripts/validate.sh"] = []byte(validationScript.String())
 	hashes := map[string]string{}
@@ -140,10 +149,33 @@ func filesFor(ctx context.Context, content []byte) (map[string][]byte, Topology,
 		sum := sha256.Sum256(content)
 		hashes[name] = hex.EncodeToString(sum[:])
 	}
-	files["manifest.json"], err = jsonBytes(map[string]any{
+	manifest := map[string]any{
 		"version": 1, "backend": "azure", "engine": "tosca-simple-yaml-1.3-requirement-graph-v1", "profile": "tosca_simple_yaml_1_3", "files": hashes,
-	})
+	}
+	if containerApps {
+		if aspire == nil {
+			aspire = map[string]string{}
+		}
+		manifest["aspire"] = aspire
+	}
+	files["manifest.json"], err = jsonBytes(manifest)
 	return files, solution.Topology, err
+}
+
+func bicepTemplates(files map[string][]byte, aspire map[string]string) []string {
+	templates := []string{}
+	for _, name := range slices.Sorted(maps.Keys(files)) {
+		if strings.HasSuffix(name, ".bicep") {
+			templates = append(templates, name)
+		}
+	}
+	for _, name := range slices.Sorted(maps.Keys(aspire)) {
+		if strings.HasSuffix(name, ".bicep") {
+			templates = append(templates, name)
+		}
+	}
+	slices.Sort(templates)
+	return templates
 }
 
 func whatIfScript(bicep, parameters string) string {
@@ -155,6 +187,19 @@ if [ "$#" -ne 2 ]; then
 fi
 cd "$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)"
 az deployment group what-if --subscription "$1" --resource-group "$2" \
+  --template-file %s --parameters @%s
+`, bicep, parameters)
+}
+
+func subscriptionWhatIfScript(bicep, parameters string) string {
+	return fmt.Sprintf(`#!/bin/sh
+set -eu
+if [ "$#" -ne 2 ]; then
+  echo "Usage: sh $0 SUBSCRIPTION_ID LOCATION" >&2
+  exit 2
+fi
+cd "$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)"
+az deployment sub what-if --subscription "$1" --location "$2" \
   --template-file %s --parameters @%s
 `, bicep, parameters)
 }
@@ -184,13 +229,19 @@ func InitExample(destination, deployment string) error {
 	return writeExclusive(destination, content)
 }
 
-func Generate(ctx context.Context, content []byte, directory string, validator BicepValidator) (result Topology, err error) {
+// Generate writes a new checked bundle. Container Apps bundles require a
+// Publisher for the Aspire AppHost; compact profiles ignore it.
+func Generate(ctx context.Context, content []byte, directory string, publisher Publisher, validator BicepValidator) (result Topology, err error) {
 	if validator == nil {
 		return result, fmt.Errorf("bicep validation is required for generation")
 	}
-	files, result, err := filesFor(ctx, content)
+	files, result, err := filesFor(ctx, content, nil)
 	if err != nil {
 		return result, err
+	}
+	containerApps := result.Features.Deployment == "azure-container-apps"
+	if containerApps && publisher == nil {
+		return result, fmt.Errorf("container apps generation requires an Aspire publisher")
 	}
 	if _, err := os.Lstat(directory); err == nil {
 		return result, fmt.Errorf("output directory already exists: %s", directory)
@@ -202,20 +253,40 @@ func Generate(ctx context.Context, content []byte, directory string, validator B
 		return result, err
 	}
 	defer func() { err = errors.Join(err, os.RemoveAll(stage)) }()
+	var aspire map[string]string
+	if containerApps {
+		if err := publisher.Publish(ctx, filepath.Join(stage, "aspire"), aspireProfile(result.Features)); err != nil {
+			return result, err
+		}
+		if aspire, err = hashAspire(ctx, stage); err != nil {
+			return result, err
+		}
+		if files, result, err = filesFor(ctx, content, aspire); err != nil {
+			return result, err
+		}
+		if err := verifyAspireParameters(stage, files["parameters.json"]); err != nil {
+			return result, err
+		}
+	}
 	if err := writeBundle(ctx, files, stage); err != nil {
 		return result, err
 	}
-	templates := []string{}
-	for _, name := range slices.Sorted(maps.Keys(files)) {
-		if strings.HasSuffix(name, ".bicep") {
-			templates = append(templates, name)
-		}
-	}
-	if err := validator.Validate(ctx, stage, templates); err != nil {
+	if err := validator.Validate(ctx, stage, bicepTemplates(files, aspire)); err != nil {
 		return result, err
 	}
 	if _, err := Check(ctx, stage); err != nil {
 		return result, err
+	}
+	if containerApps {
+		if _, err := os.Lstat(directory); err == nil {
+			return result, fmt.Errorf("output directory already exists: %s", directory)
+		} else if !errors.Is(err, os.ErrNotExist) {
+			return result, err
+		}
+		if err := os.Rename(stage, directory); err != nil {
+			return result, err
+		}
+		return Check(ctx, directory)
 	}
 	if err := os.Mkdir(directory, 0o700); err != nil {
 		return result, err
@@ -259,12 +330,29 @@ func Check(ctx context.Context, directory string) (Topology, error) {
 	if err != nil {
 		return result, err
 	}
-	files, expected, err := filesFor(ctx, content)
+	input, err := Parse(content)
 	if err != nil {
 		return result, err
 	}
-	allowed := map[string]bool{"main.json": true}
+	containerApps := input.Features.Deployment == "azure-container-apps"
+	var aspire map[string]string
+	if containerApps {
+		if aspire, err = readAspireManifest(directory); err != nil {
+			return result, err
+		}
+	}
+	files, expected, err := filesFor(ctx, content, aspire)
+	if err != nil {
+		return result, err
+	}
+	allowed := map[string]bool{}
+	if !containerApps {
+		allowed["main.json"] = true
+	}
 	for name := range files {
+		allowed[name] = true
+	}
+	for name := range aspire {
 		allowed[name] = true
 	}
 	if _, exists := files["optional/hosts.bicep"]; exists {
@@ -320,6 +408,21 @@ func Check(ctx context.Context, directory string) (Topology, error) {
 		}
 		if !bytes.Equal(content, files[name]) {
 			return result, fmt.Errorf("generated bundle drift or misconfiguration: %s", path.Clean(name))
+		}
+	}
+	for _, name := range slices.Sorted(maps.Keys(aspire)) {
+		content, err := os.ReadFile(filepath.Join(directory, filepath.FromSlash(name)))
+		if err != nil {
+			return result, err
+		}
+		sum := sha256.Sum256(content)
+		if hex.EncodeToString(sum[:]) != aspire[name] {
+			return result, fmt.Errorf("generated bundle drift or misconfiguration: %s", name)
+		}
+	}
+	if containerApps {
+		if err := verifyAspireParameters(directory, files["parameters.json"]); err != nil {
+			return result, err
 		}
 	}
 	return result, nil

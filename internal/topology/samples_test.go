@@ -13,7 +13,8 @@ import (
 )
 
 // These are the same inputs shipped by `deploy init --deployment`.
-// Missing Bicep is a failure, not skipped validation.
+// Missing Bicep is a failure, not skipped validation. Container Apps samples
+// publish the real AppHost and are skipped only when the Aspire CLI is absent.
 func TestDeploymentSamples(t *testing.T) {
 	for _, sample := range []struct {
 		name                                     string
@@ -36,7 +37,16 @@ func TestDeploymentSamples(t *testing.T) {
 			}
 			directory := filepath.Join(t.TempDir(), "bundle")
 			var diagnostics bytes.Buffer
-			graph, err := Generate(context.Background(), content, directory, BicepCLI{Diagnostics: &diagnostics})
+			var publisher Publisher
+			main := filepath.Join(directory, "main.bicep")
+			if input.Features.Deployment == "azure-container-apps" {
+				if _, err := exec.LookPath("aspire"); err != nil {
+					t.Skip("Container Apps samples require the Aspire CLI on PATH")
+				}
+				publisher = AspireCLI{AppHost: filepath.Join("..", "..", "server", "aspire", "apphost.go"), Diagnostics: &diagnostics}
+				main = filepath.Join(directory, "aspire", "main.bicep")
+			}
+			graph, err := Generate(context.Background(), content, directory, publisher, BicepCLI{Diagnostics: &diagnostics})
 			if err != nil {
 				t.Fatalf("%v\n%s", err, &diagnostics)
 			}
@@ -51,7 +61,7 @@ func TestDeploymentSamples(t *testing.T) {
 				t.Fatalf("expected explicit advisory tradeoffs, got %+v: %v", report, err)
 			}
 			counts := map[string]int{}
-			compiled := compileSample(t, filepath.Join(directory, "main.bicep"))
+			compiled := compileSample(t, main)
 			countCompiledResources(t, compiled, sample.managedDatabase, counts)
 			if sample.name == "full-azure" {
 				countCompiledResources(t, compileSample(t, filepath.Join(directory, "optional", "hosts.bicep")), true, counts)

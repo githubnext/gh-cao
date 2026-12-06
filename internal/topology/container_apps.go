@@ -3,6 +3,7 @@ package topology
 import (
 	"context"
 	"fmt"
+	"maps"
 	"net/netip"
 	"slices"
 	"strings"
@@ -15,7 +16,13 @@ var containerAppsSecretNames = []string{
 
 func solveContainerApps(ctx context.Context, input Requirements) (Solution, error) {
 	result := Solution{Requirements: input}
-	definitions, parameters, defaults, err := deploymentParameters(input, "assets/container-apps/main.generated.json", containerAppsSecretNames)
+	for _, name := range removedContainerAppsParameters {
+		if _, exists := input.Azure.Parameters[name]; exists {
+			return result, fmt.Errorf("%s %s", name, aspireOwnedParameter)
+		}
+	}
+	definitions := containerAppsDefinitions()
+	parameters, defaults, err := deploymentParameters(input, definitions, slices.Sorted(maps.Keys(containerAppsSecretParameters)))
 	if err != nil {
 		return result, err
 	}
@@ -25,26 +32,15 @@ func solveContainerApps(ctx context.Context, input Requirements) (Solution, erro
 		}
 		return defaults[name]
 	}
-	for name, pattern := range map[string]string{
-		"deploymentName":        `^[a-z][a-z0-9-]{0,17}[a-z0-9]$`,
-		"containerRegistryName": `^[a-zA-Z0-9]{5,50}$`,
-		"keyVaultName":          `^[a-zA-Z][a-zA-Z0-9-]{1,22}[a-zA-Z0-9]$`,
-	} {
-		text, _ := value(name).(string)
-		if !match(pattern, text) || strings.Contains(text, "--") {
-			return result, fmt.Errorf("invalid Azure resource name: %s", name)
-		}
+	deploymentName, _ := value("deploymentName").(string)
+	if !match(`^[a-z][a-z0-9-]{0,17}[a-z0-9]$`, deploymentName) || strings.Contains(deploymentName, "--") {
+		return result, fmt.Errorf("invalid Azure resource name: deploymentName")
+	}
+	if !nonempty(value("location")) {
+		return result, fmt.Errorf("container apps Azure dependency missing: location")
 	}
 	if err := validateCollection(value); err != nil {
 		return result, err
-	}
-	registry, _ := value("containerRegistryName").(string)
-	for _, name := range []string{"dashboardImage", "provisioningImage", "collectorImage"} {
-		image, _ := value(name).(string)
-		prefix := strings.ToLower(registry) + ".azurecr.io/"
-		if !strings.HasPrefix(image, prefix) || !match(`^[a-z0-9][a-z0-9._/-]*@sha256:[a-f0-9]{64}$`, strings.TrimPrefix(image, prefix)) {
-			return result, fmt.Errorf("%s requires an immutable SHA-256 image reference in the selected ACR", name)
-		}
 	}
 	cidrs, ok := list(value("trustedProxyCidrs"))
 	if !ok || len(cidrs) == 0 {
@@ -67,33 +63,28 @@ func solveContainerApps(ctx context.Context, input Requirements) (Solution, erro
 	if err := validateHostedParameters(input, value); err != nil {
 		return result, err
 	}
-	runtimeSecrets := additionalRuntimeSecrets(input.Features)
-	if err := validateVaultReferences(input, append(slices.Clone(containerAppsSecretNames), runtimeSecrets...)); err != nil {
-		return result, err
-	}
-	for name, secret := range input.Azure.Secrets {
-		// The collector key is a Bicep parameter so the baseline can place it in
-		// the destination vault for the private collector identity only.
-		if slices.Contains(runtimeSecrets, name) && name != "collectorPrivateKey" {
-			continue
-		}
-		if !slices.Contains(containerAppsSecretNames, name) && name != "collectorPrivateKey" {
-			return result, fmt.Errorf("unknown Container Apps secret reference: %s", name)
-		}
-		ref := &SecretReference{SecretName: secret}
-		ref.KeyVault.ID = input.Azure.SecretVaultID
-		parameters[name] = Parameter{Reference: ref}
-	}
-	for name, definition := range definitions {
-		if definition.DefaultValue == nil {
+	for _, name := range slices.Sorted(maps.Keys(definitions)) {
+		if definitions[name].DefaultValue == nil {
 			if _, exists := parameters[name]; !exists {
 				return result, fmt.Errorf("container apps Azure dependency missing: %s", name)
 			}
 		}
 	}
-	result.Parameters = parameterDocument(parameters)
-	deploymentName, _ := value("deploymentName").(string)
-	result.Optional, err = solveHosts(input, parameters, deploymentName)
+	runtimeSecrets := additionalRuntimeSecrets(input.Features)
+	if err := validateVaultReferences(input, append(slices.Clone(containerAppsSecretNames), runtimeSecrets...)); err != nil {
+		return result, err
+	}
+	for name := range input.Azure.Secrets {
+		if _, exists := containerAppsSecretParameters[name]; !exists && !slices.Contains(runtimeSecrets, name) {
+			return result, fmt.Errorf("unknown Container Apps secret reference: %s", name)
+		}
+	}
+	armParameters, err := containerAppsArmParameters(input, value)
+	if err != nil {
+		return result, err
+	}
+	result.Parameters = parameterDocument(armParameters)
+	result.Optional, err = solveHosts(input, value("location"), deploymentName)
 	if err != nil {
 		return result, err
 	}
@@ -103,4 +94,12 @@ func solveContainerApps(ctx context.Context, input Requirements) (Solution, erro
 	}
 	result.Topology, err = resolveTopology(ctx, result.TOSCA, input.Features)
 	return result, err
+}
+
+// aspireProfile selects the AppHost publish profile for the requested features.
+func aspireProfile(features Features) string {
+	if features.SessionDataLake {
+		return "full-azure"
+	}
+	return "azure-container-apps"
 }

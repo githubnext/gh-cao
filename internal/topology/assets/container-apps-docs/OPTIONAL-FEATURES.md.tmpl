@@ -1,6 +1,11 @@
 # Optional infrastructure and activation
 
-Deploy optional/hosts.bicep AFTER the Container Apps main.bicep baseline. Review
+Deploy optional/hosts.bicep AFTER the Aspire baseline (aspire/main.bicep), into
+the baseline resource group named by deploymentName. azure.hosts names the
+deployed baseline registry ({{.Requirements.Azure.Hosts.ContainerRegistryName}}),
+VNet ({{.Requirements.Azure.Hosts.BaselineVirtualNetworkName}}) and PostgreSQL server
+({{.Requirements.Azure.Hosts.PostgresServerName}}); read them from the deployment, since
+the AppHost derives resource names. Review
 `bash scripts/what-if-optional.sh SUBSCRIPTION_ID RESOURCE_GROUP` separately.
 No generated script deploys infrastructure or starts a service automatically.
 All optional-role credentials and TLS keys must be referenced in the existing
@@ -20,6 +25,11 @@ recovery; default VM and ADX SKUs are development choices, not production advice
 ## Unified session lake: {{if .Topology.Features.SessionDataLake}}provisioned, runtime activation blocked pending evidence{{else}}off{{end}}
 
 {{if .Topology.Features.SessionDataLake}}
+The AppHost full-azure profile ALSO models a private session lake in the
+baseline: a `unified-sessions` Blob container behind a private endpoint and an
+ADX `UnifiedSessions` database. Those resources overlap the optional host lake
+below; choose one destination deliberately and leave the other unused.
+
 A SINGLE persistent archive VM has a detached-on-delete 128 GiB managed disk.
 A dedicated private Blob account/container and paid managed-identity ADX
 cluster/database provide Parquet generation storage and bounded external-table

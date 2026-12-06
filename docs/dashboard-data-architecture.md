@@ -700,7 +700,7 @@ flowchart TB
 | Canonical entity/query adapter | Azure Database for PostgreSQL Flexible Server | **Baseline-provisioned.** Private delegated subnet and verified TLS; typed canonical tables are a rebuildable read model, not raw-session storage |
 | Focused operational services: OAuth sessions, revocations, queues, leases, quotas, deduplication and durable audit | The same PostgreSQL Flexible Server through the separate operational adapter | **Baseline-provisioned** on the same server. `cao_operational_*` tables retain separate lifecycle, atomicity and protected-state bounds. Baseline requires neither Redis nor Azure Service Bus; they are not implied adapter substitutions |
 | Schema ownership | Separate manual Azure Container Apps provisioning job | **Baseline-provisioned; manually triggered.** Distinct identity and owner credentials; the job does not become an archive publisher |
-| Acquisition (continuous native collection, the only hosted path) | Always-on collector Container App plus manual backfill job from the reusable `server/azure/collector.bicep` module | **Baseline-provisioned with the web app under `runtimeEnabled`.** The web process only admits signed collection App webhooks (`CAO_COLLECT_ADMIT_ONLY`); the collector holds the runtime URL and collection App key, follows App installations, reads a seven-day run history window and publishes through the shared PostgreSQL queue. It grants no rollout, dispatch or write authority and fails closed without a pinned reviewed inventory |
+| Acquisition (continuous native collection, the only hosted path) | Always-on collector Container App plus manual backfill job modelled by the Aspire AppHost publish model (`server/aspire/publish.go`) | **Baseline-provisioned with the web app under `runtimeEnabled`.** The web process only admits signed collection App webhooks (`CAO_COLLECT_ADMIT_ONLY`); the collector holds the runtime URL and collection App key, follows App installations, reads a seven-day run history window and publishes through the shared PostgreSQL queue. It grants no rollout, dispatch or write authority and fails closed without a pinned reviewed inventory |
 | Image distribution | Azure Container Registry, managed-identity pulls | **Baseline-provisioned registry.** Operators prepare/select dashboard, provisioning and collector images; digest pinning alone is not production scan, SBOM or provenance assurance |
 | Secret resolution | Azure Key Vault and managed identities with secret-scoped roles | **Baseline-provisioned.** Secrets remain outside policy and browser payloads. Managed-identity Key Vault access does not itself authenticate Blob/ADX archive adapters, which require their separately configured application credentials |
 | Private unified-session lake: `BlobStore` | Private Azure Blob Storage for immutable Parquet, manifests, lease and conditional pointer publication | **Conditionally provisioned** (`sessionDataLakeEnabled` in the separate Azure host topology, not the Container Apps baseline). Independently default-off; optional staged infrastructure is not activation. Use an approved persistent single-owner host; ephemeral container storage is not the session lake |
@@ -720,10 +720,8 @@ Managed service names alone promise no HA, numerical SLO, RPO/RTO or compliance.
 
 **Source:** [Azure deployment guide](deployment-azure.md#azure-resources-and-boundaries) and
 [Container Apps topology](deployment-topology.md#azure-container-apps);
-`internal/topology/assets/container-apps/main.bicep`,
-`server/azure/provisioning.bicep`,
-`server/azure/collector.bicep`, `server/azure/adx.bicep`,
-and `server/azure/worker-roles.bicep`;
+the Aspire AppHost publish model in `server/aspire/publish.go`
+(`aspire publish` generates the Bicep);
 [Operational contracts](https://github.com/githubnext/gh-cao/blob/main/specs/server-operational-storage.md#contracts-and-composition);
 [Archive service adapters](https://github.com/githubnext/gh-cao/blob/main/server/internal/sessionarchiveblob/services.go).
 

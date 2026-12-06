@@ -12,7 +12,18 @@ topological sort. It does not parse arbitrary TOSCA or cloud archives and needs
 no TOSCA or graph Go library. There is no Node.js runtime, cloud call or automatic
 deployment.
 
-Generation requires [Microsoft's official Bicep CLI](https://learn.microsoft.com/azure/azure-resource-manager/bicep/install)
+Container Apps generation (`azure-container-apps`, including the full-azure
+example) requires the [Aspire CLI](https://aspire.dev/get-started/install-cli/) 17.0.0
+and a gh-cao checkout or extracted `cao-azure` release asset that contains
+`server/aspire/apphost.go` (pass it with `--apphost`; the default is
+`server/aspire/apphost.go` under the current directory or Git root).
+`deploy generate` runs `aspire publish` with placeholder parameter values and
+`CAO_ASPIRE_DEPLOYMENT` set to `full-azure` when `sessionDataLake` is selected,
+otherwise `azure-container-apps`, and places the output under `aspire/`. The
+AppHost is the only source of Container Apps infrastructure. See
+[Publish the Azure infrastructure](aspire.md#publish-the-azure-infrastructure).
+
+Every generation also requires [Microsoft's official Bicep CLI](https://learn.microsoft.com/azure/azure-resource-manager/bicep/install)
 on `PATH`. Every emitted `.bicep` file is compiled with
 [`bicep build --no-restore --stdout`](https://learn.microsoft.com/azure/azure-resource-manager/bicep/bicep-cli#build),
 using the established compiler, type checker and built-in linter. Diagnostics
@@ -20,7 +31,7 @@ are surfaced; compiler errors or a missing tool fail generation without
 publishing the output folder. Validation uses a private temporary directory,
 disables automatic module restore and makes no Azure calls. It does not prove
 subscription permissions, regional availability or live deployment acceptance.
-`init` and offline dependency/drift `check` do not require the Bicep CLI.
+`init` and offline dependency/drift `check` require neither the Aspire nor the Bicep CLI.
 The standalone `bicep` executable must be on `PATH`; installing only the
 `az bicep` wrapper is not sufficient. No compiler is downloaded automatically.
 
@@ -90,11 +101,12 @@ runtime-only collector identity, scoped Key Vault references and
 managed-identity ACR pulls remain. Log Analytics receives
 container logs; Application Insights and Redis are not provisioned.
 
-Supply immutable `dashboardImage`, `provisioningImage` and `collectorImage`
-(server/Dockerfile `collector-runtime`) references in the selected
-`containerRegistryName`, plus `keyVaultName`, `deploymentName`, `location`,
-OAuth allowlists, administrators, explicit retention and the collection
-parameters above. Seven input-vault secret references are required, including
+`aspire publish` builds the `server/Dockerfile` images, creates the container
+registry and names the role-scoped Key Vaults, so `containerRegistryName`,
+`keyVaultName`, the image references, `runtimeEnabled` and the PostgreSQL SKU
+parameters are rejected. Supply `deploymentName` (the resource group name),
+`location`, OAuth allowlists, administrators, explicit retention and the
+collection parameters above. Seven input-vault secret references are required, including
 `githubWebhookSecret` for webhook admission and `collectorPrivateKey`, which is
 granted only to the collector identities. The collector windows historical
 discovery to the last 7 days. The dashboard and
@@ -177,7 +189,8 @@ unmet requirements fail instead of silently choosing another implementation.
 | `manifest.json` | SHA-256 bindings for the output and TOSCA graph/profile identity |
 | `RULES.md`, `rules.json` | Strict architecture failures and advisory tradeoffs with Microsoft guidance |
 | `requirements.yaml`, `parameters.json` | Normalized feature choices and Azure parameters with Key Vault references |
-| `*.bicep` | Byte-identical copies of the authoritative Azure baseline |
+| `aspire/` | Container Apps: `aspire publish` output (`main.bicep` and modules), hash-bound in `manifest.json` |
+| `*.bicep` | Compact VM profiles: byte-identical copies of the embedded baseline |
 | `README.md`, `TODO.md`, `GITHUB-APPS.md` | Operator instructions, evidence gates and application configuration |
 | `AGENT-MCP.md` | GitHub Actions agents' bearer-token plus OIDC flow, permissions, repository/default-branch checks and host activation limits |
 | `scripts/` | Bicep validation and read-only what-if; no apply |
@@ -283,15 +296,16 @@ compliance or authorization.
 
 Keep the generating CLI release when checking older bundles. The CLI embeds
 deterministic, reviewable snapshots of every bundled template, example,
-script and runbook, including the canonical Bicep sources and ARM parameter
-contract. It never needs a source checkout or downloads resources at runtime.
+script and runbook, including the compact Bicep sources and the Container Apps
+parameter contract. Container Apps infrastructure comes from the Aspire AppHost
+at generation time. It never needs a source checkout or downloads resources at runtime.
 The YAML bundles are review-only outputs, not executable apply plans.
 No native Azure preflight, plan, apply or receipt command remains. The separate `topology` command
 has been removed; use `deploy init`, `deploy generate` and `deploy check`.
-After changing shared `server/azure/` modules or the selected profile templates, run
+After changing the compact profile templates, run
 `go generate ./internal/topology`. A parity test rejects stale embedded sources;
 the generator never maintains a second baseline resource implementation.
-Asset regeneration also compiles the compact and Container Apps ARM parameter contracts,
+Asset regeneration also compiles the compact ARM parameter contract,
 so it requires the official Bicep CLI on `PATH`. `TestDeploymentSamples` compiles
 all four shipped samples with the actual compiler and checks VM/database/
 Container Apps resource definitions (including activation-gated definitions).

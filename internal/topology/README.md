@@ -34,7 +34,19 @@ Generation requires Microsoft's standalone `bicep` executable on `PATH`.
 `BicepCLI` compiles every emitted Bicep template with
 `bicep build --no-restore --stdout`, surfacing compiler and linter diagnostics.
 There is no automatic tool download or module restore. Initialization and
-offline bundle checking do not require Bicep, Node.js or Azure access.
+offline bundle checking do not require Bicep, Aspire, Node.js or Azure access.
+
+Container Apps generation also requires the Aspire CLI 17.0.0 and the CAO Go
+AppHost (`server/aspire/apphost.go`; the CLI's `--apphost` flag selects it).
+`AspireCLI` runs `aspire publish --apphost <apphost.go> -o <stage>/aspire
+--non-interactive --nologo` with `CAO_ASPIRE_DEPLOYMENT=azure-container-apps`,
+or `full-azure` when the session data lake is selected, and passes
+`PLACEHOLDER` for every AppHost parameter so no secret reaches publication.
+The published subscription-scoped `aspire/main.bicep` and its modules are
+hashed into `manifest.json`; `parameters.json` is an ARM parameter document
+keyed by the AppHost's Bicep parameter names, with Key Vault references for
+secrets. Generation rejects any parameter the published template does not
+declare. Compact profiles keep their embedded Bicep templates.
 
 ## Supported profiles
 
@@ -73,8 +85,8 @@ combinations fail rather than silently adding services or changing profiles.
    errors and advisory warnings. Bundle generation rejects strict errors;
    findings describe declared configuration, not observed readiness.
 5. **Build and check the bundle** (`bundle.go`, `bicep.go`, `diagrams.go`):
-   render embedded templates and runbooks, validate Bicep in a private staging
-   directory, bind outputs with SHA-256 hashes, and check the resulting bundle.
+   render embedded templates and runbooks, publish the Aspire AppHost for
+   Container Apps, validate Bicep in a private staging directory, bind outputs with SHA-256 hashes, and check the resulting bundle.
 
 The main package entry points are:
 
@@ -82,13 +94,14 @@ The main package entry points are:
 | --- | --- |
 | `ExampleFor`, `InitExample` | Read or exclusively write a shipped requirements sample |
 | `Parse`, `Solve` | Convert YAML requirements into validated topology, TOSCA and Azure parameters |
-| `Generate` | Generate a checked bundle; requires a non-nil `BicepValidator` |
+| `Generate` | Generate a checked bundle; requires a non-nil `BicepValidator`, and a `Publisher` for Container Apps |
 | `Check` | Re-resolve requirements and verify bundle contents, hashes and dependency order; reject drift, orphaned outputs and symlinks |
 | `CheckTopology` | Validate a topology projection against its selected feature contract |
 
 Bundles include `requirements.yaml`, `parameters.json`, `topology.yaml`,
 `topology.json`, `manifest.json`, architecture diagrams, rule reports, Bicep
-templates, operator runbooks and validation/what-if scripts. Optional feature
+templates (embedded for compact profiles, `aspire/` publish output for
+Container Apps), operator runbooks and validation/what-if scripts. Optional feature
 infrastructure is included only when selected.
 
 ## Safety boundaries
@@ -116,14 +129,16 @@ go generate ./internal/topology
 go test ./internal/topology
 ```
 
-Regenerate assets after changing the shared job modules under
-`server/azure/` or the compact/Container Apps template contracts. The generator
-copies the shared jobs into `assets/azure-baseline.generated/` and compiles the
-compact and Container Apps ARM parameter contracts. Do not hand-edit these
-generated snapshots; regeneration requires the official Bicep CLI on `PATH`.
+Regenerate assets after changing the compact template contract. The generator
+compiles the compact ARM parameter contract into
+`assets/compact/main.generated.json`. Do not hand-edit this generated snapshot;
+regeneration requires the official Bicep CLI on `PATH`. The Container Apps
+requirement contract is defined in Go (`parameters.go`); keep
+`AppHostParameters` aligned with `server/aspire/publish.go`.
 
 Tests cover engine constraints, dependency contracts, fail-closed requirements,
-architecture rules, deterministic bundles, drift/symlink rejection, embedded
-shared-job parity and compiler behavior. `TestDeploymentSamples` compiles all four
-shipped samples with the actual Bicep compiler; missing Bicep is a failure, not
-passing evidence.
+architecture rules, deterministic bundles, drift/symlink rejection, the Aspire
+publish contract and compiler behavior. `TestDeploymentSamples` compiles the
+compact samples with the actual Bicep compiler; missing Bicep is a failure, not
+passing evidence. Container Apps samples publish the real AppHost and are
+skipped when the Aspire CLI is not on `PATH`.

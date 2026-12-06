@@ -94,7 +94,7 @@ func TestCompactProfilesRequireVaultAndRejectIncompatibleFeatures(t *testing.T) 
 			t.Fatal(err)
 		}
 		output := filepath.Join(t.TempDir(), "rejected")
-		if _, err := Generate(context.Background(), content, output, bundleTestValidator(t)); err == nil {
+		if _, err := Generate(context.Background(), content, output, nil, bundleTestValidator(t)); err == nil {
 			t.Fatal("unsafe or incompatible compact plan was accepted")
 		}
 	}

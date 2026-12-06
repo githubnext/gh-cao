@@ -119,7 +119,7 @@ func containerAppsArchitecture(f Features) string {
 		`    backfill["Manual backfill job<br/>explicit cold-start repopulation"]`)
 	lines = append(lines, "  end")
 	lines = append(lines,
-		`  registry["ACR<br/>three reviewed image digests"]`,
+		`  registry["ACR created by aspire publish<br/>dashboard, provisioning + collector images"]`,
 		`  githubApp["Read-only GitHub collection App<br/>installations define reach, EXTERNAL"]`,
 		`  vault["Key Vault<br/>separate secret-scoped identities"]`,
 		`  monitoring["Log Analytics<br/>container logs"]`,

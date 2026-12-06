@@ -22,7 +22,11 @@ func solveCompact(ctx context.Context, input Requirements) (Solution, error) {
 	if input.Azure.Hosts != nil {
 		return result, fmt.Errorf("azure.hosts is only supported by the Container Apps deployment")
 	}
-	definitions, parameters, defaults, err := deploymentParameters(input, "assets/compact/main.generated.json", compactSecretNames)
+	definitions, err := compiledDefinitions("assets/compact/main.generated.json")
+	if err != nil {
+		return result, err
+	}
+	parameters, defaults, err := deploymentParameters(input, definitions, compactSecretNames)
 	if err != nil {
 		return result, err
 	}
@@ -99,42 +103,46 @@ func solveCompact(ctx context.Context, input Requirements) (Solution, error) {
 	return result, err
 }
 
-func deploymentParameters(input Requirements, source string, secretNames []string) (map[string]ParameterDefinition, map[string]Parameter, map[string]any, error) {
+func compiledDefinitions(source string) (map[string]ParameterDefinition, error) {
 	content, err := assets.ReadFile(source)
 	if err != nil {
-		return nil, nil, nil, err
+		return nil, err
 	}
 	var template struct {
 		Parameters map[string]ParameterDefinition `json:"parameters"`
 	}
 	if err := json.Unmarshal(content, &template); err != nil {
-		return nil, nil, nil, err
+		return nil, err
 	}
+	return template.Parameters, nil
+}
+
+func deploymentParameters(input Requirements, definitions map[string]ParameterDefinition, secretNames []string) (map[string]Parameter, map[string]any, error) {
 	parameters := map[string]Parameter{}
 	defaults := map[string]any{}
-	for name, definition := range template.Parameters {
+	for name, definition := range definitions {
 		if definition.DefaultValue != nil {
 			var value any
 			if err := json.Unmarshal(definition.DefaultValue, &value); err != nil {
-				return nil, nil, nil, err
+				return nil, nil, err
 			}
 			defaults[name] = value
 		}
 	}
 	for name, value := range input.Azure.Parameters {
-		definition, exists := template.Parameters[name]
+		definition, exists := definitions[name]
 		if slices.Contains(secretNames, name) || exists && strings.HasPrefix(strings.ToLower(definition.Type), "secure") {
-			return nil, nil, nil, fmt.Errorf("SEC-VAULT-002: %s must use a vault reference, not a literal parameter", name)
+			return nil, nil, fmt.Errorf("SEC-VAULT-002: %s must use a vault reference, not a literal parameter", name)
 		}
 		if !exists {
-			return nil, nil, nil, fmt.Errorf("unknown or secret Azure parameter: %s", name)
+			return nil, nil, fmt.Errorf("unknown or secret Azure parameter: %s", name)
 		}
 		if err := validateParameter(name, value, definition); err != nil {
-			return nil, nil, nil, err
+			return nil, nil, err
 		}
 		parameters[name] = Parameter{Value: value}
 	}
-	return template.Parameters, parameters, defaults, nil
+	return parameters, defaults, nil
 }
 
 // GitHub.com usernames are at most 39 characters; managed accounts append a

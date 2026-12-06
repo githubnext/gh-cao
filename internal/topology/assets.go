@@ -26,21 +26,8 @@ func ExampleFor(deployment string) ([]byte, error) {
 
 func deploymentFiles(features Features) (map[string][]byte, error) {
 	if features.Deployment == "azure-container-apps" {
-		files := map[string][]byte{}
-		for name, source := range map[string]string{
-			"main.bicep":         "assets/container-apps/main.bicep",
-			"postgres.bicep":     "assets/compact/postgres.bicep",
-			"provisioning.bicep": "assets/azure-baseline.generated/provisioning.bicep",
-			"worker-roles.bicep": "assets/azure-baseline.generated/worker-roles.bicep",
-			"collector.bicep":    "assets/azure-baseline.generated/collector.bicep",
-		} {
-			content, err := assets.ReadFile(source)
-			if err != nil {
-				return nil, err
-			}
-			files[name] = content
-		}
-		return files, nil
+		// `aspire publish` emits the Container Apps templates under aspire/.
+		return map[string][]byte{}, nil
 	}
 	files := map[string][]byte{}
 	for name, source := range map[string]string{

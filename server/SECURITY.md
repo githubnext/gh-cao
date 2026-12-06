@@ -828,8 +828,9 @@ Primary threats and mitigations:
   recheck before execution, single-use repository-scoped App tokens revoked
   after each command, and isolated, deadline-bound subprocesses. See
   [Hosted CLI actions](#hosted-cli-actions).
-- **Deployment drift**: mitigated by using checked-in Bicep as the reviewed
-  contract, focused Bicep contract tests for Key Vault and platform security
+- **Deployment drift**: mitigated by using the checked-in Aspire AppHost
+  publish model (`server/aspire/publish.go`) as the reviewed contract, focused
+  contract tests for Key Vault and platform security
   controls, and compliance review of Azure activity logs and Container App
   configuration changes.
 

@@ -1,4 +1,4 @@
-// Command generate-assets snapshots the authoritative Azure sources for offline native CLI use.
+// Command generate-assets compiles the compact Azure parameter contract for offline native CLI use.
 package main
 
 import (
@@ -19,50 +19,11 @@ func main() {
 	}
 }
 
+// generate compiles the compact profile parameter contract. Container Apps
+// templates are produced at generation time by `aspire publish`, and their
+// requirement contract is defined in Go (parameters.go).
 func generate() error {
-	if err := compileCompact(); err != nil {
-		return err
-	}
-	if err := compileContainerApps(); err != nil {
-		return err
-	}
-	directory := filepath.Join("..", "..", "server", "azure")
-	names := []string{
-		filepath.Join(directory, "provisioning.bicep"),
-		filepath.Join(directory, "worker-roles.bicep"),
-		filepath.Join(directory, "collector.bicep"),
-	}
-	destination := filepath.Join("assets", "azure-baseline.generated")
-	if err := os.MkdirAll(destination, 0o755); err != nil {
-		return err
-	}
-	generated := map[string]bool{}
-	for _, name := range names {
-		content, err := os.ReadFile(name)
-		if err != nil {
-			return err
-		}
-		base := filepath.Base(name)
-		if err := os.WriteFile(filepath.Join(destination, base), content, 0o644); err != nil {
-			return err
-		}
-		generated[base] = true
-	}
-	entries, err := os.ReadDir(destination)
-	if err != nil {
-		return err
-	}
-	for _, entry := range entries {
-		if !generated[entry.Name()] {
-			if entry.IsDir() {
-				return fmt.Errorf("unexpected directory in generated baseline: %s", entry.Name())
-			}
-			if err := os.Remove(filepath.Join(destination, entry.Name())); err != nil {
-				return err
-			}
-		}
-	}
-	return nil
+	return compileCompact()
 }
 
 func compileCompact() error {
@@ -72,16 +33,6 @@ func compileCompact() error {
 		"vm-host.bicep":           "assets/azure/host.bicep",
 		"host-init.yaml":          "assets/azure/host-init.yaml",
 		"host-init-postgres.yaml": "assets/azure/host-init-postgres.yaml",
-	})
-}
-
-func compileContainerApps() error {
-	return compileContract("assets/container-apps/main.generated.json", map[string]string{
-		"main.bicep":         "assets/container-apps/main.bicep",
-		"postgres.bicep":     "assets/compact/postgres.bicep",
-		"provisioning.bicep": "../../server/azure/provisioning.bicep",
-		"worker-roles.bicep": "../../server/azure/worker-roles.bicep",
-		"collector.bicep":    "../../server/azure/collector.bicep",
 	})
 }
 

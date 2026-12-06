@@ -110,7 +110,7 @@ test("database architecture worker maintains the private lake and final Azure ma
   for (const path of [
     "specs/session-archive.md", "docs/deployment-azure.md", "server/SESSION-ARCHIVE.md",
     "server/ADX-INGEST.md", "server/ADX-TRACES.md",
-    "internal/topology/assets/container-apps/main.bicep",
+    "server/aspire/publish.go",
   ]) {
     assert.ok(source.includes(path), `missing worker evidence source: ${path}`);
   }
@@ -174,5 +174,5 @@ test("Azure mapping is the final guide section and distinguishes resources from 
   assert.match(azure, /Managed-identity Key Vault access does not itself authenticate Blob\/ADX/);
   assert.match(azure, /digest pinning alone is not production/);
   assert.match(azure, /```mermaid\n/);
-  assert.ok(azure.includes("internal/topology/assets/container-apps/main.bicep"));
+  assert.ok(azure.includes("server/aspire/publish.go"));
 });
