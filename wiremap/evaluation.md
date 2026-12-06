@@ -2,9 +2,10 @@
 
 **Recommendation: continue only as an advisory, bounded experiment.**
 Native Wiremap checks and diffs work against real CAO source evidence, but a
-graph alone misses semantic architecture changes. The actual agentic reviewer,
-daily maintainer, AI cost and notification noise remain **unmeasured**.
-Both workflows compile with gh-aw v1.4.4; live acceptance remains pending.
+graph alone misses semantic architecture changes. The daily maintainer, AI cost
+and notification noise remain **unmeasured**. The maintainer compiles with
+gh-aw v1.4.4; live acceptance remains pending. The proposed PR reviewer was
+removed and is not an active workflow.
 
 ## Method and evidence
 
@@ -41,8 +42,8 @@ architectural relevance, not to independently reviewed agent findings.
 Against these author labels, graph-only classification has **2 true positives,
 2 true negatives, 0 false positives and 2 misses**: precision 2/2, recall 2/4.
 These small-sample fractions are not estimates of production reviewer accuracy.
-The two misses justify the reviewer's explicit source/contract analysis even
-when the native report says "No architecture change."
+The two misses show why source/contract analysis is needed even when the native
+report says "No architecture change."
 
 An initial scoped fixture falsely made the existing telemetry component appear
 new because it was absent from the before-model. Its unchanged source hash
@@ -76,7 +77,7 @@ DuckDB and Azure topology details are not complete. The hosted/browser paths
 share one conceptual map with documented extraction overrides, which needs
 human review before it is used as a deployment inventory.
 Source snippets can remain byte-valid while becoming semantically stale;
-native `check` alone does not detect that. The reviewer must read actual wiring
+native `check` alone does not detect that. Reviewers must read actual wiring
 and source contracts rather than treat imports or matching text as proof.
 
 ## Noise, cost and execution duration
@@ -92,8 +93,8 @@ with substantial observed variability; they are not production latency or a
 performance budget. The CLI replay makes no model calls, but that does not
 measure the agentic workflow's AI Credits.
 
-The proposed workflows cap each run at 100 AI Credits and 20 minutes, allow one
-review or maintenance PR, and suppress empty or duplicate results. These are
+The maintainer caps each run at 100 AI Credits and 20 minutes, allows one
+maintenance PR, and suppresses empty or duplicate results. These are
 configured experimental ceilings, not measured consumption or proof of a hard
 organization-wide budget.
 
@@ -102,20 +103,19 @@ organization-wide budget.
 Adding executable bootstrap rules and an additional helper hardening edit
 were not authorized. The current model is rule-free, and validation does not
 provide architectural policy enforcement. Compilation does not substitute
-for live reviewer or maintainer acceptance.
+for live maintainer acceptance.
 
 Before enabling the experiment:
 
 1. Review the logical-component conventions and finish the missing dependency
    inventory. Require approved, current normative provenance before explicitly
    adding any architectural rules; do not derive enforcement from draft ADRs.
-2. Compile with the repository-pinned GH-AW version, inspect trusted-base
-   checkout and restricted safe-output jobs, and verify isolated workspace
-   preparation, including fork/head-change and malformed-source scenarios.
-3. Run the reviewer and maintainer manually on bounded fixtures before automatic
-   activation. Use independently labeled historic PRs, including removals,
-   renames, benign refactors, real violations and semantic no-graph changes.
-4. Retain per-run IDs, exact SHAs, review decisions, actionable/duplicate/no-op
+2. Compile with the repository-pinned GH-AW version, inspect the pinned checkout
+   and restricted safe-output jobs, and verify isolated workspace preparation.
+3. Run the maintainer manually on bounded fixtures before automatic activation.
+   Include removals, renames, benign refactors, real violations and semantic
+   no-graph changes.
+4. Retain per-run IDs, exact SHAs, maintenance decisions, actionable/duplicate/no-op
    counts, source validity, actual AI Credits and execution durations. Obtain
    Credits from GH-AW run/audit evidence, not the configured ceiling.
 5. Evaluate at least a week of incremental maintenance: accepted model repairs,
@@ -123,7 +123,7 @@ Before enabling the experiment:
    and unresolved completeness gaps. Compare subsequent native reports to the
    last accepted model, not an unmerged maintenance proposal.
 
-Keep reviews advisory and outside required branch-protection checks. Expand
+Keep maintenance advisory and outside required branch-protection checks. Expand
 only after independent evidence shows useful findings with acceptable attention
 and credit cost. Prefer better conventions and scoped evidence over new
 infrastructure or custom architecture engines. The experiment can be removed

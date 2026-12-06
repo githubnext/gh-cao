@@ -13,8 +13,8 @@ artifacts live in `wiremap/`. Only the AW sources and generated locks live in
 
 **Experimental; live acceptance is pending.**
 The initial model has no executable rules: adding them was not authorized.
-Native compilation checks syntax and generated jobs, not live reviewer acceptance.
-Do not treat the historical CLI replay as live reviewer acceptance.
+Native compilation checks syntax and generated jobs, not live maintainer acceptance.
+Do not treat the historical CLI replay as live workflow acceptance.
 
 ## Explore the map and evidence
 
@@ -63,16 +63,6 @@ model in their fragment. Local HTML avoids third-party hosting entirely.
 
 ## Advisory workflow design
 
-The [PR reviewer](../.github/workflows/wiremap-pr-reviewer.md) uses
-`pull_request_target` specifically to execute trusted base-branch tooling.
-Automatic PR checkout is disabled; exact head sources are unpacked only as
-inert data into a random temporary workspace. The candidate model, conventions
-and decision references are overwritten with exact base copies before reasoning.
-It incrementally updates candidate model/evidence, runs native `fmt`, `check`
-and `report`, and can submit only one **COMMENT** review. Meaningless changes and
-duplicate findings produce no visible review. This is not a required status check
-and never approves, requests changes or merges.
-
 The [daily maintainer](../.github/workflows/wiremap-architecture-maintainer.md)
 uses the pinned default-branch checkout and Git's last model commit as its
 incremental evidence window. It repairs stale snippets and missing relationships
@@ -82,15 +72,14 @@ Only `wiremap/model.txt` and `wiremap/evidence.txt` are allowed outputs.
 Evidence-only repairs may be meaningful; formatting and incidental line movement
 are not. Failed validation or policy conflicts stop publication.
 
-Both workflows declare the upstream skill at the same immutable commit.
+The workflow declares the upstream skill at an immutable commit.
 GitHub access is read-only; all writes use existing GH-AW safe outputs.
 The small helper installs the verified upstream release, prepares inert trees,
 and compares trusted rule/convention text. It does **not** implement extraction,
 architectural validation, diffing or visualization.
 
-These are repository-local development automations, following the existing
-repository-reviewer and Aspire QA pattern, not operational campaigns.
-They do not import shared control, discover a fleet, enroll targets, modify
+This is a repository-local development automation, not an operational campaign.
+It does not import shared control, discover a fleet, enroll targets, modify
 `cao.json`, deploy infrastructure or change GH-AW's compiler/runtime/harness.
 
 ## Constraints and limits
@@ -99,15 +88,15 @@ They do not import shared control, discover a fleet, enroll targets, modify
   prove that a valid snippet actually establishes a dependency, that the model
   is complete, or that authorization and transactions are correct.
 - The rule-free bootstrap means **no native policy enforcement**. Humans must
-  explicitly approve and implement any future rule additions. Both workflows
-  preserve base-branch rule lines and conventions and may never introduce
+  explicitly approve and implement any future rule additions. The maintainer
+  preserves base-branch rule lines and conventions and may never introduce
   rules or exceptions to make a change validate.
 - The model initially leaves optional Redis, Blob, ADX, DuckDB and Azure
   deployment details incomplete. The archive boundary is present, but its
   internal connections are not yet modeled. Do not infer absence or readiness.
 - Query semantics, privacy, rollout and durability changes can matter without
-  new graph edges. The advisory reviewer must compare changed source and existing
-  contracts rather than use a clean graph as a clean bill of health.
+  new graph edges. Review changed source and existing contracts rather than use
+  a clean graph as a clean bill of health.
 
 ## Evaluation and activation
 
@@ -125,26 +114,25 @@ The default generated report is `wiremap/.tmp/replay.json`.
 The Wiremap package has no npm dependencies. Its explicit `test` command
 requires the native CLI and fails rather than skipping when it is absent.
 
-Before activation, compile both sources with the existing policy-pinned GH-AW
+Before activation, compile the maintainer with the existing policy-pinned GH-AW
 compiler and inspect the emitted jobs, trusted checkout and safe-output scopes:
 
 ```bash
-gh aw compile wiremap-pr-reviewer wiremap-architecture-maintainer \
+gh aw compile wiremap-architecture-maintainer \
   --strict --schedule-seed githubnext/gh-cao --action-mode action
 ```
 
-Commit the generated lock files with the reviewed sources. Compilation is not
+Commit the generated lock file with the reviewed source. Compilation is not
 runtime acceptance. Perform bounded manual runs, independently label findings,
 and collect actual AI Credits and duration before any broader adoption.
-Do not add either check to branch protection during this experiment.
+Do not add the workflow to branch protection during this experiment.
 
-Both locks were generated with gh-aw **v1.4.4**. The compiler warns about the
-privileged `pull_request_target` trigger and unavailable engine release-age
-metadata. Review those warnings and the trusted-base isolation before live use;
-they were not suppressed.
+The maintainer lock was generated with gh-aw **v1.4.4**. The compiler warns
+about unavailable engine release-age metadata. Review that warning before live
+use; it was not suppressed.
 
 ## Removal
 
-Remove `wiremap/` and the two workflow sources and their generated locks.
+Remove `wiremap/` and the maintainer workflow source and its generated lock.
 No installed campaign, database migration, persistent service or fleet policy
 needs removal. Local generated artifacts are ignored under `wiremap/.tmp/`.
