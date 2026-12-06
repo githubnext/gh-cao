@@ -46,6 +46,18 @@ func historySafeOutput(repository string, run HistoricalRun, seed int64) string 
 		kind, repository, run.ID, repository, path, run.ID)
 }
 
+// historyBlockedEgress reports an egress request the gh-aw firewall denied, as
+// real agent sessions occasionally produce when a tool reaches for a domain
+// outside the workflow's allow list. About one tool call in six is followed by
+// one. The separate PRNG keeps every other draw of the session unchanged.
+func historyBlockedEgress(run HistoricalRun, seed int64, turn int) (string, bool) {
+	rng := rand.New(rand.NewPCG(uint64(seed)^0xf1e3a11, uint64(run.ID)<<8|uint64(turn))) // #nosec G115,G404 -- reproducible simulation, not security.
+	if rng.IntN(6) != 0 {
+		return "", false
+	}
+	return [...]string{"registry.npmjs.org", "files.pythonhosted.org", "telemetry.example.net"}[rng.IntN(3)], true
+}
+
 // historySession models the request/tool loop with synthetic placeholder prose.
 // Run IDs are unique across repositories in a history. A local PRNG makes
 // pagination, concurrent downloads and adapter choice irrelevant to replay.
@@ -122,6 +134,9 @@ func historySession(repository string, run HistoricalRun, seed int64) ([]byte, e
 		duration, size := 10+rng.IntN(600), 128+rng.IntN(8192)
 		elapsed += duration
 		event("firewall.http_access", "firewall", `{"host":"api.github.com","method":"GET","status":200,"bytes":%d,"durationMs":%d}`, size, duration)
+		if host, blocked := historyBlockedEgress(run, seed, turn); blocked {
+			event("firewall.http_access", "firewall", `{"host":"%s","method":"CONNECT","status":403,"decision":"TCP_DENIED:HIER_NONE","bytes":0,"durationMs":%d}`, host, 5+duration%40)
+		}
 		event("mcp.tool_call", "mcp", `{"serverName":"github","toolName":"%s","toolCallId":"%s","status":"success","durationMs":%d,"inputSize":%d,"outputSize":%d}`, tool, id, duration, 32+rng.IntN(128), size)
 		event("tool.execution_complete", "agent", `{"toolCallId":"%s","success":true}`, id)
 	}

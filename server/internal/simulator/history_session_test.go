@@ -182,3 +182,42 @@ func TestHistorySessionSafeOutputs(t *testing.T) {
 		t.Fatalf("safe outputs on %d of %d successful runs, want a strict subset", created, successful)
 	}
 }
+
+func TestHistorySessionBlockedEgress(t *testing.T) {
+	scenario := Scenario{Seed: 17, History: &History{Days: 10, RunsPerDay: 10, AsOf: "2026-12-01T00:00:00Z"}}
+	var blocked, allowed int
+	for offset := range 100 {
+		run := scenario.HistoricalRun(0, offset)
+		session, err := historySession("simulator/repo-00001", run, scenario.Seed)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for line := range bytes.Lines(session) {
+			var event struct {
+				Type string
+				Data struct {
+					Host     string
+					Status   json.RawMessage
+					Decision string
+				}
+			}
+			if err := json.Unmarshal(line, &event); err != nil {
+				t.Fatal(err)
+			}
+			if event.Type != "firewall.http_access" {
+				continue
+			}
+			if string(event.Data.Status) == "403" {
+				blocked++
+				if !strings.Contains(event.Data.Decision, "DENIED") || event.Data.Host == "api.github.com" {
+					t.Fatalf("blocked request is not a denied non-GitHub domain: %+v", event.Data)
+				}
+			} else {
+				allowed++
+			}
+		}
+	}
+	if blocked == 0 || allowed == 0 {
+		t.Fatalf("blocked=%d allowed=%d, want both kinds of egress", blocked, allowed)
+	}
+}
