@@ -1,8 +1,7 @@
 # GitHub application setup
 
-Create a browser OAuth App with the actual dashboardHostName output as its
-HTTPS homepage and the exact githubRedirectUri output as its callback
-(`https://HOST/auth/callback`). Store the client secret only in the input vault;
+Create a browser OAuth App with the deployed dashboard Container App's actual
+HTTPS host as its homepage and the exact callback `https://HOST/auth/callback`. Store the client secret only in the input vault;
 set githubClientId and an explicit organization/team/user allowlist. Admin users
 must also satisfy that allowlist. No App installation or OAuth setting is changed
 by topology generation.
@@ -12,7 +11,7 @@ by topology generation.
 Create a separate, read-only GitHub App for collection (githubAppId). Grant
 read-only repository permissions only (Metadata, Actions, Contents, Issues and
 Pull requests: read); never write permissions. Set its webhook URL to the exact
-githubAppWebhookUrl output (`https://HOST/api/github/webhook`) with the
+dashboard webhook URL (`https://HOST/api/github/webhook`) with the
 githubWebhookSecret value, and subscribe to `push`, `repository`,
 `installation`, `installation_repositories`, `workflow_run`, `issues` and
 `pull_request`. Store its private key only in the input vault as the

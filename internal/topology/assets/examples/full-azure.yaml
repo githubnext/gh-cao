@@ -1,4 +1,4 @@
-# Synthetic compile-only Container Apps example with separately staged optional hosts.
+# Synthetic compile-only Container Apps example: the Aspire baseline plus separately staged optional hosts.
 version: 1
 backend: azure
 features:
@@ -12,12 +12,6 @@ azure:
   parameters:
     location: eastus
     deploymentName: example-full
-    containerRegistryName: examplefullacr
-    keyVaultName: example-full-kv
-    dashboardImage: examplefullacr.azurecr.io/cao-dashboard@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-    provisioningImage: examplefullacr.azurecr.io/cao-provision@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-    collectorImage: examplefullacr.azurecr.io/cao-collector@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-    runtimeEnabled: false
     trustedProxyCidrs: [100.100.0.0/17]
     githubClientId: example-client-id
     githubAllowedOrganizations: [example-org]
@@ -45,8 +39,14 @@ azure:
     gatewayDispatchPrivateKey: gateway-dispatch-key
     gatewayTlsCertificate: gateway-tls-certificate
     gatewayTlsPrivateKey: gateway-tls-key
+  secretVersions:
+    postgresAdministratorPassword: "11111111111111111111111111111111"
+    postgresOwnerPassword: "22222222222222222222222222222222"
+    postgresRuntimePassword: "33333333333333333333333333333333"
   hosts:
     sshPublicKey: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDda2wZf5ue5CdHLV3NAf4Piom8sB3l4t2nNJ1Sp0U7O example-only
+    # Names of resources created by the deployed Aspire baseline (replace after
+    # deploying the infrastructure phase; generated names include unique suffixes).
     archiveAllowedSourceCidrs: [203.0.113.0/24]
     archiveRepositories: [example-org/example-repo]
     gatewayAllowedSourceCidrs: [192.0.2.0/24]

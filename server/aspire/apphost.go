@@ -4,8 +4,10 @@
 // development and debugging: a PostgreSQL container, the one-shot
 // `cao-dashboard database provision-local` role and schema bootstrap, the
 // dashboard site build, and `cao-dashboard serve` with OTLP telemetry sent to
-// the Aspire dashboard. In publish mode (publish.go) it models the reviewed
-// Azure Container Apps topology for comparison only. See docs/aspire.md.
+// the Aspire dashboard. Kind mode uses the same Kubernetes evaluation helper
+// as Docker Desktop. In publish mode (publish.go) it is the source of the
+// Azure Container Apps infrastructure that `gh cao deploy generate` wraps in an
+// offline review bundle. See docs/aspire.md.
 package main
 
 import (
@@ -47,8 +49,21 @@ func run() error {
 		return fmt.Errorf("resolve execution context: %s", aspire.FormatError(err))
 	}
 	if publishing {
-		configurePublish(builder, layout)
+		profile, err := resolvePublishProfile(os.Getenv)
+		if err != nil {
+			return err
+		}
+		configurePublish(builder, layout, profile)
 		return buildAndRun(builder)
+	}
+
+	switch os.Getenv("CAO_ASPIRE_MODE") {
+	case "", "dashboard":
+	case "kind":
+		configureKind(builder, layout, firstNonEmpty(os.Getenv("CAO_LOCAL_KIND_CLUSTER"), "cao-local"))
+		return buildAndRun(builder)
+	default:
+		return fmt.Errorf("CAO_ASPIRE_MODE must be dashboard or kind")
 	}
 
 	// Ephemeral runs (CI integration tests) use a session-lifetime container
@@ -220,6 +235,18 @@ func run() error {
 	}
 
 	return buildAndRun(builder)
+}
+
+func configureKind(builder aspire.DistributedApplicationBuilder, layout repositoryLayout, clusterName string) {
+	step := func(name, command string) aspire.ExecutableResource {
+		return builder.AddExecutable(name, "bash", layout.root, []string{"server/kubernetes/local.sh", command}).
+			WithEnvironment("CAO_LOCAL_KIND_CLUSTER", clusterName).
+			WithOtlpExporter()
+	}
+	cluster := step("kind", "cluster")
+	prepare := step("prepare", "prepare-if-needed").WaitForCompletion(cluster)
+	build := step("build", "build").WaitForCompletion(prepare)
+	step("database", "database").WaitForCompletion(build)
 }
 
 func buildAndRun(builder aspire.DistributedApplicationBuilder) error {

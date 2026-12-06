@@ -120,14 +120,14 @@ func TestFeatureCombinationsAndBundleDrift(t *testing.T) {
 				t.Fatal(err)
 			}
 			directory := filepath.Join(t.TempDir(), "bundle")
-			graph, err := Generate(context.Background(), content, directory, bundleTestValidator(t))
+			graph, err := Generate(context.Background(), content, directory, aspireTestPublisher(t, nil), bundleTestValidator(t))
 			if err != nil {
 				t.Fatal(err)
 			}
 			if _, err := Check(context.Background(), directory); err != nil {
 				t.Fatal(err)
 			}
-			if _, err := Generate(context.Background(), content, directory, bundleTestValidator(t)); err == nil {
+			if _, err := Generate(context.Background(), content, directory, aspireTestPublisher(t, nil), bundleTestValidator(t)); err == nil {
 				t.Fatal("overwrote output")
 			}
 			manifest, err := os.ReadFile(filepath.Join(directory, "MANIFEST.md"))
@@ -146,7 +146,7 @@ func TestFeatureCombinationsAndBundleDrift(t *testing.T) {
 			if gateway && slices.Index(graph.Order, "gateway-dispatch") >= slices.Index(graph.Order, "gateway-receive") {
 				t.Fatal("receive started before source authorization primer")
 			}
-			for _, name := range []string{"main.bicep", "parameters.json", "manifest.json", "MANIFEST.md", "topology.yaml", "RULES.md", "rules.json"} {
+			for _, name := range []string{"aspire/main.bicep", "parameters.json", "manifest.json", "MANIFEST.md", "topology.yaml", "RULES.md", "rules.json"} {
 				target := filepath.Join(directory, name)
 				original, err := os.ReadFile(target)
 				if err != nil {
@@ -272,23 +272,6 @@ func TestTOSCABaseline(t *testing.T) {
 	}
 }
 
-func TestEmbeddedAzureParity(t *testing.T) {
-	files, err := deploymentFiles(Features{Deployment: "azure-container-apps"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	names := []string{"../../server/azure/provisioning.bicep", "../../server/azure/worker-roles.bicep", "../../server/azure/collector.bicep"}
-	for _, name := range names {
-		canonical, err := os.ReadFile(name)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if string(canonical) != string(files[filepath.Base(name)]) {
-			t.Fatalf("embedded Azure source drift: %s; run go generate ./internal/topology", name)
-		}
-	}
-}
-
 func TestBundleDeterminismAndSymlinks(t *testing.T) {
 	content, err := Example()
 	if err != nil {
@@ -297,7 +280,7 @@ func TestBundleDeterminismAndSymlinks(t *testing.T) {
 	root := t.TempDir()
 	first, second := filepath.Join(root, "first"), filepath.Join(root, "second")
 	for _, directory := range []string{first, second} {
-		if _, err := Generate(context.Background(), content, directory, bundleTestValidator(t)); err != nil {
+		if _, err := Generate(context.Background(), content, directory, aspireTestPublisher(t, nil), bundleTestValidator(t)); err != nil {
 			t.Fatal(err)
 		}
 	}

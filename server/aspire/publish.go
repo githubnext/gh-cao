@@ -1,15 +1,23 @@
 package main
 
 import (
+	"fmt"
 	"strconv"
 
 	"apphost/modules/aspire"
 )
 
-// Names and values shared with the reviewed Container Apps topology in
-// internal/topology/assets/container-apps/main.bicep. `aspire publish` output
-// is a comparison aid only; the offline review bundle from
-// `gh cao deploy init --deployment azure-container-apps` stays authoritative.
+// Publish profiles selected with CAO_ASPIRE_DEPLOYMENT. `gh cao deploy
+// generate` runs `aspire publish` with the Container Apps baseline and
+// wraps the output in an offline review bundle; this AppHost is the only
+// source of the Azure infrastructure templates.
+const (
+	profileContainerApps = "azure-container-apps"
+	profileFullAzure     = "full-azure"
+)
+
+// Deployment names and values shared with server/Dockerfile and the hosted
+// runtime configuration.
 const (
 	publishDatabase              = "cao"
 	publishAdminUser             = "caoadmin"
@@ -27,9 +35,25 @@ const (
 	publishNetworkPrefix         = "10.45.0.0/16"
 	publishContainerSubnet       = "10.45.0.0/23"
 	publishPostgresSubnet        = "10.45.2.0/24"
+	publishLakeSubnet            = "10.45.3.0/24"
+	publishLakeContainer         = "unified-sessions"
+	publishLakeDatabase          = "UnifiedSessions"
 )
 
-// publishOperationalLimits mirrors the reviewed operational cache budgets.
+// resolvePublishProfile reads CAO_ASPIRE_DEPLOYMENT. Empty selects Container
+// Apps; unknown values fail instead of being guessed.
+func resolvePublishProfile(getenv func(string) string) (string, error) {
+	switch value := getenv("CAO_ASPIRE_DEPLOYMENT"); value {
+	case "", profileContainerApps:
+		return profileContainerApps, nil
+	case profileFullAzure:
+		return profileFullAzure, nil
+	default:
+		return "", fmt.Errorf("CAO_ASPIRE_DEPLOYMENT must be %s or %s, got %q", profileContainerApps, profileFullAzure, value)
+	}
+}
+
+// publishOperationalLimits sets the hosted operational cache budgets.
 var publishOperationalLimits = [][2]string{
 	{"CAO_OPERATIONAL_CACHE_MAX_BYTES", "33554432"},
 	{"CAO_OPERATIONAL_CACHE_MAX_VALUE_BYTES", "4194304"},
@@ -39,11 +63,12 @@ var publishOperationalLimits = [][2]string{
 }
 
 // configurePublish models the Azure Container Apps topology for
-// `aspire publish`. It never runs local-only resources (the site build,
+// `aspire publish`. The full-azure profile adds the private session data
+// lake. It never runs local-only resources (the site build,
 // simulator, Azurite, loopback URLs, or checkout paths) and declares every
 // credential as an unset parameter so no secret value is generated or
 // written into the output.
-func configurePublish(builder aspire.DistributedApplicationBuilder, layout repositoryLayout) {
+func configurePublish(builder aspire.DistributedApplicationBuilder, layout repositoryLayout, profile string) {
 	secret := func(name string) aspire.ParameterResource {
 		return builder.AddParameter(name, &aspire.AddParameterOptions{Secret: ptr(true)})
 	}
@@ -73,11 +98,11 @@ func configurePublish(builder aspire.DistributedApplicationBuilder, layout repos
 
 	// Keep the Aspire dashboard component, matching the local AppHost
 	// experience. Container Apps restricts it to Contributor or Owner on the
-	// environment. The reviewed topology has no equivalent.
+	// environment.
 	environment := builder.AddAzureContainerAppEnvironment("apps").
 		WithDashboard(&aspire.WithDashboardOptions{Enable: ptr(true)})
 
-	// Private networking mirrors the reviewed VNet: the environment runs in a
+	// Private networking: the environment runs in a
 	// delegated subnet whose egress leaves through a NAT gateway with a static
 	// IP, and Postgres is reachable only through a private endpoint, which
 	// disables its public network access and the AllowAllAzureIps rule.
@@ -93,9 +118,9 @@ func configurePublish(builder aspire.DistributedApplicationBuilder, layout repos
 		&aspire.AddSubnetOptions{SubnetName: ptr("postgres")})
 
 	// Aspire grants each referencing identity Key Vault Secrets User on the
-	// whole vault, whereas the reviewed bundle scopes that role per secret.
-	// One vault per role keeps the same least-privilege boundary: the public
-	// web identity can never read the App private key or administrator URL.
+	// whole vault, so one vault per role keeps a least-privilege boundary: the
+	// public web identity can never read the App private key or administrator
+	// URL.
 	provisionVault := newPublishVault(builder, "provision-vault")
 	webVault := newPublishVault(builder, "web-vault")
 	collectorVault := newPublishVault(builder, "collector-vault")
@@ -114,9 +139,8 @@ func configurePublish(builder aspire.DistributedApplicationBuilder, layout repos
 	databaseSubnet.AddPrivateEndpoint(postgres)
 	host := postgres.GetConnectionProperty("Host")
 
-	// The reviewed bundle applies uriComponent() to each password. The Go
-	// SDK cannot request the "uri" value format, so these URLs embed the raw
-	// password and require URL-unreserved passwords (for example hex).
+	// The Go SDK cannot request the "uri" value format, so these URLs embed
+	// the raw password and require URL-unreserved passwords (for example hex).
 	adminURL := aspire.RefExpr("postgresql://%s:%s@%s:5432/"+publishDatabase+"?sslmode=verify-full",
 		adminUser, adminPassword, host)
 	runtimeURL := aspire.RefExpr("postgresql://"+publishRuntimeLogin+":%s@%s:5432/"+publishDatabase+
@@ -137,8 +161,7 @@ func configurePublish(builder aspire.DistributedApplicationBuilder, layout repos
 		return resource
 	}
 
-	// Manual job: the operator starts it after deployment, as with the
-	// reviewed provisioning.bicep module.
+	// Manual job: the operator starts it after deployment.
 	provision := withOperationalLimits(image("db-provision", "azure-db-provision")).
 		WithEnvironment("CAO_DATABASE_ADMIN_URL", provisionVault.secret("cao-postgres-runtime-url-admin", adminURL)).
 		WithEnvironment("CAO_POSTGRES_OWNER_PASSWORD",
@@ -200,11 +223,11 @@ func configurePublish(builder aspire.DistributedApplicationBuilder, layout repos
 		WithEnvironment("CAO_COLLECT_ADMIT_ONLY", "true").
 		WithEnvironment("CAO_COLLECT_NATIVE_INVENTORY_DIGEST", inventoryDigest).
 		WaitForCompletion(provision).
-		PublishAsAzureContainerApp(singleReplica)
+		PublishAsAzureContainerApp(alwaysOn)
 
 	// Private collector role: the only identity holding the App key. The
 	// always-on app drains the queue; the manual backfill job repopulates
-	// after a cold start, as in the reviewed collector.bicep.
+	// after a cold start.
 	collectorURL := collectorVault.secret(publishRuntimeURLSecret, runtimeURL)
 	privateKey := collectorVault.secret("cao-collect-private-key", collectorPrivateKey)
 	collector := func(name string, args []string) aspire.ContainerResource {
@@ -227,9 +250,40 @@ func configurePublish(builder aspire.DistributedApplicationBuilder, layout repos
 			WaitForCompletion(provision)
 	}
 	collector("collector", []string{"collect", "--database-queries", publishQueriesPath}).
-		PublishAsAzureContainerApp(singleReplica)
+		PublishAsAzureContainerApp(alwaysOn)
 	collector("backfill", []string{"backfill", "--database-queries", publishQueriesPath}).
 		PublishAsAzureContainerAppJob()
+
+	if profile == profileFullAzure {
+		configureSessionLake(builder, network, dashboard)
+	}
+}
+
+// configureSessionLake stages the private session data lake: a Blob container
+// reachable only through a private endpoint, with the dashboard identity as
+// its only data writer, and an Azure Data Explorer database for session
+// analytics. Nothing activates the archive; operators set the session archive
+// configuration after review.
+func configureSessionLake(builder aspire.DistributedApplicationBuilder, network aspire.AzureVirtualNetworkResource,
+	dashboard aspire.ContainerResource) {
+	lakeSubnet := network.AddSubnet("lake-subnet", publishLakeSubnet,
+		&aspire.AddSubnetOptions{SubnetName: ptr("lake")})
+	lake := builder.AddAzureStorage("lake")
+	blobs := lake.AddBlobs("lake-blobs")
+	lake.AddBlobContainer(publishLakeContainer)
+	lakeSubnet.AddPrivateEndpoint(blobs)
+	dashboard.WithStorageRoleAssignments(lake, []aspire.AzureStorageRole{
+		aspire.AzureStorageRoleStorageBlobDataContributor,
+	})
+
+	analytics := builder.AddAzureKustoCluster("lake-adx")
+	analytics.ConfigureInfrastructure(func(infrastructure aspire.AzureResourceInfrastructure) {
+		_ = infrastructure.GetKustoCluster().
+			SetIsStreamingIngestEnabled(true).
+			SetPublicNetworkAccess(aspire.KustoClusterPublicNetworkAccessDisabled)
+	})
+	analytics.AddReadWriteDatabase("lake-sessions",
+		&aspire.AddReadWriteDatabaseOptions{DatabaseName: ptr(publishLakeDatabase)})
 }
 
 // publishVault is a role-scoped Key Vault whose secrets reach containers as
@@ -244,9 +298,9 @@ func newPublishVault(builder aspire.DistributedApplicationBuilder, name string) 
 	return &publishVault{name: name, resource: builder.AddAzureKeyVault(name), added: map[string]bool{}}
 }
 
-// secret stores value under the reviewed secret name. Aspire resource names
-// are app-global, so the resource is prefixed with the vault name while the
-// Azure secret keeps the reviewed name.
+// secret stores value under the given secret name. Aspire resource names are
+// app-global, so the resource is prefixed with the vault name while the Azure
+// secret keeps the given name.
 func (v *publishVault) secret(name string, value any) aspire.AzureKeyVaultSecretReference {
 	if !v.added[name] {
 		v.resource.AddSecret(v.name+"-"+name, value, &aspire.AddSecretOptions{SecretName: ptr(name)})
@@ -255,8 +309,6 @@ func (v *publishVault) secret(name string, value any) aspire.AzureKeyVaultSecret
 	return v.resource.GetSecret(name)
 }
 
-// singleReplica pins one always-on replica, matching the reviewed
-// minReplicas/maxReplicas of 1 for the dashboard and collector.
-func singleReplica(_ aspire.AzureResourceInfrastructure, app aspire.ContainerApp) {
+func alwaysOn(_ aspire.AzureResourceInfrastructure, app aspire.ContainerApp) {
 	_ = app.ConfigureScale(&aspire.AzureContainerAppScaleConfig{MinReplicas: ptr(1)})
 }

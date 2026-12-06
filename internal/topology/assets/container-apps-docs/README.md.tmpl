@@ -4,20 +4,33 @@ Review-only, experimental infrastructure. Generation does not deploy, build
 images, start jobs or activate the service. MANIFEST.md shows resolved TOSCA
 dependencies; RULES.md records declared tradeoffs, not live acceptance.
 
-This profile uses one Azure Container Apps **Consumption** environment and a
-single Go `serve-hosted` replica behind managed HTTPS ingress. Dashboard assets,
+The templates under `aspire/` are the unmodified output of
+`aspire publish` for the CAO Go AppHost (`server/aspire/apphost.go`) with
+`CAO_ASPIRE_DEPLOYMENT=azure-container-apps`.
+`aspire/main.bicep` is subscription-scoped: it declares the resource group
+named by deploymentName and the infrastructure modules. Aspire publishes the
+dashboard, collector, provisioning and backfill templates separately.
+Use the subscription-scoped `deploy.bicep` entry point, which binds their
+inputs to infrastructure outputs and reviewed values. Publishing used
+placeholders only; parameters.json supplies reviewed values and ARM Key Vault references.
+manifest.json records the SHA-256 of every `aspire/` file; `gh cao deploy check`
+rejects edited, missing or extra files. To change the infrastructure, change the
+AppHost and regenerate a new bundle instead of editing `aspire/`.
+
+This profile uses one Azure Container Apps **Consumption** environment with a
+minimum of one Go `serve-hosted` replica behind managed HTTPS ingress. Dashboard assets,
 OAuth and PostgreSQL query execution share that origin. The baseline has **no
 App Service plan, runtime Storage account, Redis, VMs or Application Insights**.
-Separately staged optional hosts may add VMs and session-lake storage.
-Private PostgreSQL Flexible Server, ACR, a target
-Key Vault and Log Analytics remain paid resources. Consumption with one minimum
+The optional templates own the staged VMs and the private session lake.
+Private PostgreSQL Flexible Server, ACR, role-scoped Key Vaults and Log
+Analytics remain paid resources. Consumption with one minimum
 replica is not scale-to-zero or a claim that the deployment is free.
 
-The public environment has a dedicated delegated subnet; PostgreSQL has a
-separate delegated subnet and linked private DNS, with public access disabled.
-Both subnets disable default outbound access. The infrastructure subnet uses a
-Standard NAT gateway with a static public IP; use the outboundPublicIpAddress
-deployment output for egress allowlisting. The NAT gateway is an additional paid resource.
+The public environment has a dedicated delegated subnet; PostgreSQL uses a
+private endpoint in a separate subnet and linked private DNS, with public
+access disabled. The Container Apps subnet uses a
+Standard NAT gateway with a static public IP; use that address,
+read from the deployed public IP resource, for egress allowlisting. The NAT gateway is an additional paid resource.
 Review the fixed 10.45.0.0/16 network for overlap. Set trustedProxyCidrs to
 independently verified ingress peers, NOT client networks. Azure reserves
 100.100.0.0/17, 100.100.128.0/19, 100.100.160.0/19 and 100.100.192.0/19
@@ -33,20 +46,28 @@ container port or alternate frontend is added.
 
 ## Ordered deployment and activation
 
-1. Replace example identities, regions, names, OAuth allowlists and all three
-   image digests. Keep the existing input vault separate from the new target
-   vault. All credentials (including the collection App key)
-   use ARM Key Vault references; generated files contain no secret values. Review scoped RBAC and allow template deployment
-   from the input vault through your independently approved Azure process.
-2. Build reviewed images from the generating revision's server/Dockerfile:
-   `dashboard-runtime`, `azure-db-provision`, and `collector-runtime`
-   (collectorImage). The collector runs continuously and is the only hosted
-   evidence acquisition path. Bootstrap the exact
-   declared ACR separately before deploying jobs; Bicep does not build/push.
-   Record and independently review each immutable digest and image assurance.
+1. Replace example identities, regions, names and OAuth allowlists. Keep the
+   existing input vault separate from the role-scoped vaults the AppHost
+   creates. All credentials (including the collection App key) use ARM Key
+   Vault references; generated files contain no secret values. Review scoped
+   RBAC and allow template deployment from the input vault through your
+   independently approved Azure process. Pin the three PostgreSQL secret
+   versions in `azure.secretVersions` and keep the same reviewed bundle for
+   every phase. Changing a pinned password requires separately coordinated
+   database credential rotation and verification. Use URL-unreserved
+   PostgreSQL passwords; the AppHost inserts them into the connection URLs.
+2. The AppHost models the `dashboard`, `db-provision`, `collector` and
+   `backfill` images from the generating revision's server/Dockerfile and
+   declares the container registry, role-scoped Key Vaults and their names.
+   Publishing does not build or push the images. A separately approved
+   deployment process must build and push the images and supply the repository
+   and 64 hexadecimal SHA-256 digits for each approved image. The template
+   constructs `<registry>/<repository>@sha256:<digest>`; tags are not inputs. Record and
+   independently review each pushed image digest and image assurance. The
+   collector runs continuously and is the only hosted evidence acquisition path.
 3. In the operator's reviewed image policy at `/app/.github/workflows/cao.json`,
-   configure `control-plane.web.host` with `target.module: container`,
-   `target.replicas: 1`, and `operational-store.backend: postgres`.
+   configure `control-plane.web.host` with `target.module: container`
+   and `operational-store.backend: postgres`.
    Build using the operator policy context, not this catalog's default policy.
    Keep the rest of the reviewed policy intact; no rollout or live authority is
    granted here. The runtime fails if policy/backend/listener contracts disagree.
@@ -56,41 +77,52 @@ container port or alternate frontend is added.
    the App private key or calls GitHub. The always-on collector app runs the
    `collect` role against the same PostgreSQL queue, so the dashboard stays
    current without local filesystem state.
-4. Run `sh scripts/validate.sh` and
-   `sh scripts/what-if.sh SUBSCRIPTION_ID RESOURCE_GROUP`. Review the exact
-   parameters and template. Use a separately approved deployment process with
-   `runtimeEnabled: false` (default). Generation does not apply the bundle or
-   migrate any existing Azure resource.
-5. Start ONLY the provisioningJobName output. Wait for that exact execution to
+4. Run `sh scripts/validate.sh` (Bicep CLI) and
+   `sh scripts/what-if.sh SUBSCRIPTION_ID LOCATION PRINCIPAL_ID`. Supply the
+   independently reviewed Azure principal object ID, not a client ID. Use the
+   same `deploy.bicep`, `@parameters.json` and `principalId` in the separately
+   approved subscription deployment. Its default `workloads` value is
+   `{"phase":"infrastructure"}`: it creates no apps or jobs. Use the
+   `imageRegistry` output to locate the registry for the approved images.
+   Neither generation nor what-if applies the bundle.
+5. Review and deploy the `provisioning` phase using
+   `{"phase":"provisioning","provisioningImage":{"repository":"db-provision","sha256":"<digest>"}}`.
+   For this and the runtime phase, pass the JSON as the quoted fourth argument
+   to `scripts/what-if.sh`, and as `workloads` to the approved deployment.
+   Start ONLY the db-provision job. Wait for that exact execution to
    succeed, including schema bootstrap and restricted role grants. ARM
    dependency ordering creates job definitions; it does NOT execute or verify
    them. Then pin the reviewed source inventory with runtime authority:
    `cao-dashboard provision-inventory --source FILE --sha256 {{index .Requirements.Azure.Parameters "nativeInventoryDigest"}} --namespace azure-dashboard`.
    The digest must equal nativeInventoryDigest; the collector fails closed
    without it and a conflicting configuration is rejected, not replaced.
-6. Register githubRedirectUri as the exact GitHub OAuth callback and configure
-   the collection App webhook as githubAppWebhookUrl. See GITHUB-APPS.md. After
-   independent approval, regenerate a new reviewed bundle with
-   `runtimeEnabled: true` and deploy that revision. It enables the web app AND
-   creates the always-on collector app (one minimum replica) plus the manual
-   backfill job. Collection follows the App's installations; it starts with
+6. Only after those gates pass, review and deploy the `runtime` phase with
+   `{"phase":"runtime","dashboardImage":{"repository":"dashboard","sha256":"<digest>"},"collectorImage":{"repository":"collector","sha256":"<digest>"}}`.
+   This deploys the web app, the always-on collector and the manual backfill
+   job. Register `https://HOST/auth/callback` for the deployed dashboard host as
+   the exact GitHub OAuth callback and configure the collection App webhook as
+   `https://HOST/api/github/webhook`. See GITHUB-APPS.md. Collection follows the
+   App's installations; it starts with
    repository discovery and then collects runs from the last 7 days.
-   Start backfillJobName only for explicit cold-start repopulation.
+   Start the backfill job only for explicit cold-start repopulation.
    The provisioning identity alone receives admin/owner credentials; the
    collector identity receives only the runtime URL and collection App key; the
    web identity receives runtime/OAuth/session and webhook secrets, NEVER
    administrator, owner or collection App credentials.
 7. Verify HTTPS redirects, `/api/health`, `/api/readiness`, signed-out API denial,
    allowed/disallowed OAuth users, spoofed proxy headers, private DB transport,
-   retention, deployed digests and logs. Platform HTTP probes use the internal
-   port 8081, which ingress never routes: they check process liveness and
-   redacted database health, not data readiness or authorization.
+   retention, deployed digests and logs. Platform HTTP probes use port 8081,
+   mapped only inside the Container Apps environment: they check process
+   liveness and redacted database health, not data readiness or authorization.
    Confirm webhook deliveries are admitted, collector logs show discovery and
    collection, and `/api/admin/collection/status` (admin users) reports progress rather than
    dead-lettered work.
 
-One replica, non-HA PostgreSQL, seven-day database backups and 30-day log
-retention are development defaults, not production approval. Rehearse restore,
+The dashboard and collector have one minimum replica and can scale out.
+Non-HA PostgreSQL and seven-day database backups are development defaults,
+not production approval. The templates do not pin
+Key Vault purge protection or log retention. Verify or enforce the required
+controls before admitting production credentials or traffic. Rehearse restore,
 secret rotation (including revision restarts), rollback and recovery separately.
 ACR/Key Vault public endpoints use RBAC; this is not full private-link isolation,
 a WAF or outbound allowlisting. Azure region/provider availability and managed
@@ -104,6 +136,6 @@ combinations fail closed. Session lake and gateway hosts are separately staged
 only when explicitly selected; see OPTIONAL-FEATURES.md when present.
 Optional MCP is documented in AGENT-MCP.md,
 but neither its flag nor caller-repository authority is enabled by this profile.
-Setting runtimeEnabled false does not remove an existing app in an incremental
-ARM deployment. Stopping/removing it needs a separate reviewed operation.
+Omitting a resource from a later AppHost revision does not remove it in an
+incremental ARM deployment. Stopping/removing it needs a separate reviewed operation.
 Generation never tears down resources, revokes authority or deletes evidence.

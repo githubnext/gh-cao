@@ -95,7 +95,7 @@ func EvaluateRules(f ArchitectureFacts) RuleReport {
 		add("REL-BACKUP-001", "warning", "Persistent disks are not backups. Configure off-host PostgreSQL backups and rehearse restore.", reliabilityGuidance)
 	}
 	if f.DestinationVault && !f.VaultPurgeProtection {
-		add("SEC-VAULT-003", "warning", "Key Vault purge protection is disabled; restrict this choice to explicitly disposable environments.", secretsGuidance)
+		add("SEC-VAULT-003", "warning", "Destination Key Vault purge protection is not declared; verify or enforce it before admitting production credentials.", secretsGuidance)
 	}
 	if f.ExistingVault {
 		add("SEC-VAULT-004", "warning", "Verify the existing input vault's RBAC, secret-scoped grants, audit, rotation, soft delete and purge protection independently.", secretsGuidance)
@@ -124,10 +124,8 @@ func additionalRuntimeSecrets(features Features) []string {
 func ReviewRules(solution Solution) RuleReport {
 	input := solution.Requirements
 	required := []string{"githubClientSecret", "sessionSecret", "postgresAdministratorPassword", "postgresOwnerPassword", "postgresRuntimePassword"}
-	compact := input.Features.Deployment == "single-vm" || input.Features.Deployment == "minimal-azure"
-	if compact {
-		required = slices.Clone(compactSecretNames)
-	} else if input.Features.Deployment == "azure-container-apps" {
+	known := input.Features.Deployment == "azure-container-apps"
+	if known {
 		required = slices.Clone(containerAppsSecretNames)
 	}
 	required = append(required, additionalRuntimeSecrets(input.Features)...)
@@ -135,7 +133,6 @@ func ReviewRules(solution Solution) RuleReport {
 	for _, node := range solution.Topology.Nodes {
 		nodes[node.ID] = true
 	}
-	known := slices.Contains([]string{"single-vm", "minimal-azure", "azure-container-apps"}, input.Features.Deployment)
 	authorized := false
 	for _, field := range []string{"githubAllowedOrganizations", "githubAllowedTeams", "githubAllowedUsers"} {
 		if users, ok := list(input.Azure.Parameters[field]); ok && len(users) > 0 {
@@ -146,10 +143,10 @@ func ReviewRules(solution Solution) RuleReport {
 		RequiredSecrets: required, Secrets: map[string]SecretReference{},
 		PublicIngress:   input.Features.Ingress == "public",
 		DatabasePrivate: known && nodes["postgres"], ManagedIdentity: known && nodes["dashboard"],
-		OAuthConfigured:      nonempty(input.Azure.Parameters["githubClientId"]) && authorized,
-		SingleHost:           compact || input.Features.SessionDataLake || input.Features.WebhookGateway,
-		DatabaseBackups:      known && input.Features.Deployment != "single-vm",
-		VaultPurgeProtection: true, DestinationVault: !compact, ExistingVault: true,
+		OAuthConfigured:  nonempty(input.Azure.Parameters["githubClientId"]) && authorized,
+		SingleHost:       input.Features.SessionDataLake || input.Features.WebhookGateway,
+		DatabaseBackups:  known,
+		DestinationVault: known, ExistingVault: true,
 	}
 	if known {
 		facts.MinimumTLS = "1.2"
@@ -162,14 +159,8 @@ func ReviewRules(solution Solution) RuleReport {
 			facts.ADXDestinations++
 		}
 	}
-	if value, exists := input.Azure.Parameters["keyVaultPurgeProtection"]; exists {
-		facts.VaultPurgeProtection, _ = value.(bool)
-	}
-
-	for name, secret := range input.Azure.Secrets {
-		ref := SecretReference{SecretName: secret}
-		ref.KeyVault.ID = input.Azure.SecretVaultID
-		facts.Secrets[name] = ref
+	for name := range input.Azure.Secrets {
+		facts.Secrets[name] = input.secretReference(name)
 	}
 	for _, name := range append(slices.Clone(required), "previousSessionSecret", "otlpHeaders") {
 		if _, exists := input.Azure.Parameters[name]; exists {

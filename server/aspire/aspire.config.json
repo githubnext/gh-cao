@@ -25,6 +25,9 @@
     "Aspire.Hosting.PostgreSQL": "17.0.0",
     "Aspire.Hosting.Azure.AppContainers": "17.0.0",
     "Aspire.Hosting.Azure.PostgreSQL": "17.0.0",
-    "Aspire.Hosting.Azure.Network": "17.0.0"
+    "Aspire.Hosting.Azure.Network": "17.0.0",
+    "Aspire.Hosting.Azure.Storage": "17.0.0",
+    "Aspire.Hosting.Azure.Kusto": "17.0.0-preview.1.26567.5",
+    "Aspire.Hosting.Azure.Provisioning.Kusto": "17.0.0-preview.1.26567.5"
   }
 }

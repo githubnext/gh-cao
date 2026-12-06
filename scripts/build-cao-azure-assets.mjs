@@ -160,7 +160,7 @@ export function buildCaoAzureAssets(sourceRoot, destination, revision) {
     schemaVersion: 1,
     revision,
     dockerfile: "server/Dockerfile",
-    template: "internal/topology/assets/container-apps/main.generated.json",
+    apphost: "server/aspire/apphost.go",
     targets: ["azure-container-apps-runtime", "collector-runtime", "azure-db-provision"],
     buildContexts: { "cao-policy": "required" },
     files: Object.fromEntries(entries.map(({ path: file, content }) => [

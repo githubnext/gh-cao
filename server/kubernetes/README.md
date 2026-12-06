@@ -40,15 +40,14 @@ bash server/kubernetes/local.sh database
 
 ### Optional: kind via Aspire instead of Docker Desktop Kubernetes
 
-If you would rather not enable Docker Desktop's Kubernetes, a small Aspire
-AppHost can create a standalone kind cluster named `cao-local` and run the
+If you would rather not enable Docker Desktop's Kubernetes, the shared Go
+AppHost can create or reuse a standalone kind cluster named `cao-local` and run the
 same `prepare`, `build` and `database` steps against it. Nothing else changes:
 the same script, manifests, image checks, TLS, OAuth and readiness rules apply.
 
-You need Docker, [kind](https://kind.sigs.k8s.io/), kubectl, Bash, OpenSSL,
-Node.js with the root dependencies, the .NET 10 SDK and the
-[Aspire CLI](https://aspire.dev). NuGet restores use the Microsoft feed in
-`server/kubernetes/aspire/nuget.config`.
+You need Docker with Buildx, [kind](https://kind.sigs.k8s.io/), kubectl, Bash, OpenSSL,
+Node.js with the root dependencies, Go as pinned in `server/aspire/go.mod`,
+and the [Aspire CLI](https://aspire.dev) 17.0.0.
 
 On a Microsoft-managed machine, start the Terrapin Go credential provider and
 set the proxy address before starting Aspire:
@@ -62,21 +61,21 @@ from the Docker builder on other hosts; do not put credentials in the URL.
 From the repository root:
 
 ```sh
-aspire start --apphost server/kubernetes/aspire/apphost.cs
+export CAO_LOCAL_KIND_CLUSTER=cao-local
+CAO_ASPIRE_MODE=kind aspire start --apphost server/aspire/apphost.go
 ```
 
-Watch `prepare` (on the first run), `build` and `database` in the Aspire
+Watch `kind`, `prepare`, `build` and `database` in the Aspire
 dashboard. In the `database` logs, look for
 `CAO database provisioning and explicit grants complete` and a successful
 `cao-canonical-maintenance` update. A finished resource can also have failed.
 
-For the remaining steps, point your kubeconfig at the cluster and tell the
-script to use it. The export changes your current context; set `KUBECONFIG`
-to a separate file first if you want to keep it unchanged.
+The `kind` step writes the cluster context to your kubeconfig. Set
+`KUBECONFIG` to a separate file **before** starting Aspire to keep your
+default kubeconfig unchanged. The same setting must be in effect for the
+remaining steps:
 
 ```sh
-kind export kubeconfig --name cao-local
-export CAO_LOCAL_KIND_CLUSTER=cao-local
 bash server/kubernetes/local.sh ingest /private/path/to/artifact
 bash server/kubernetes/local.sh serve /private/path/to/oauth.env
 bash server/kubernetes/local.sh forward
@@ -85,7 +84,8 @@ bash server/kubernetes/local.sh forward
 With `CAO_LOCAL_KIND_CLUSTER` set, every command uses context
 `kind-cao-local` and node `cao-local-control-plane`, and images are imported
 only when that node runs in your current Docker daemon. The cluster is kept
-when Aspire stops so the database survives restarts; remove it explicitly with
+when Aspire stops (`aspire stop --apphost server/aspire/apphost.go`) so the
+database survives restarts; remove it explicitly with
 `kind delete cluster --name cao-local`, which also deletes its data.
 
 `prepare` generates independent administrator, owner, runtime, session and webhook
@@ -139,9 +139,11 @@ hosted application with nonfunctional test-only OAuth settings, verifies HTTPS
 against the generated CA, the GitHub OAuth redirect and unauthenticated-session
 denial, and checks that healthy operational storage does **not** make missing
 canonical data ready. The expected rollout timeout and HTTP 503 are assertions,
-not ignored failures. It then ingests a deterministic, hash-verified snapshot
-fixture through the ephemeral `local.sh ingest` Job, re-runs `serve`, and
-verifies `/api/readiness`, `/api/health`, `/api/v1/health`, `/llms.txt`,
+not ignored failures. The test also checks that the Kubernetes Service's HTTPS
+endpoint is marked unready. It then ingests a deterministic, hash-verified
+snapshot fixture through the ephemeral `local.sh ingest` Job, re-runs `serve`,
+and verifies that the Service endpoint becomes ready. Finally, it verifies
+`/api/readiness`, `/api/health`, `/api/v1/health`, `/llms.txt`,
 `cao-dashboard doctor --deep` and canonical `cao-dashboard read` queries
 against the populated PostgreSQL database. During the run, an automated
 OpenTelemetry OTLP collector and cluster gate verifies exported traces,

@@ -112,13 +112,10 @@ func Solve(ctx context.Context, input Requirements) (Solution, error) {
 	if err := input.Features.validate(); err != nil {
 		return result, err
 	}
-	if input.Features.Deployment == "azure-container-apps" {
-		return solveContainerApps(ctx, input)
-	}
-	return solveCompact(ctx, input)
+	return solveContainerApps(ctx, input)
 }
 
-func solveHosts(input Requirements, parameters map[string]Parameter, appName string) (*Parameters, error) {
+func solveHosts(input Requirements, location any, appName string) (*Parameters, error) {
 	features, hosts := input.Features, input.Azure.Hosts
 	if !features.SessionDataLake && !features.WebhookGateway {
 		if hosts != nil {
@@ -129,7 +126,7 @@ func solveHosts(input Requirements, parameters map[string]Parameter, appName str
 	if hosts == nil {
 		return nil, fmt.Errorf("optional host dependency missing: azure.hosts")
 	}
-	if !nonempty(parameters["location"].Value) {
+	if !nonempty(location) {
 		return nil, fmt.Errorf("optional hosts require an explicit Azure location")
 	}
 	if _, _, _, _, err := ssh.ParseAuthorizedKey([]byte(hosts.SSHPublicKey)); err != nil {
@@ -175,14 +172,9 @@ func solveHosts(input Requirements, parameters map[string]Parameter, appName str
 			return nil, fmt.Errorf("invalid archive repository scope")
 		}
 	}
-	pgName := appName + "-pg"
-	if parameter, exists := parameters["postgresServerName"]; exists {
-		pgName, _ = parameter.Value.(string)
-	}
 	cidrs := func(values []string) []string { return append([]string{}, values...) }
 	values := map[string]any{
-		"location": parameters["location"].Value, "namePrefix": appName, "baselineVirtualNetworkName": appName + "-vnet",
-		"postgresServerName": pgName, "containerRegistryName": parameters["containerRegistryName"].Value,
+		"location": location, "namePrefix": appName,
 		"sessionDataLakeEnabled": features.SessionDataLake, "webhookGatewayEnabled": features.WebhookGateway,
 		"administrator": administrator, "sshPublicKey": hosts.SSHPublicKey, "vmSize": size,
 		"archiveAllowedSourceCidrs": cidrs(hosts.ArchiveAllowedSourceCIDRs), "gatewayAllowedSourceCidrs": cidrs(hosts.GatewayAllowedSourceCIDRs),

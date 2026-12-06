@@ -10,7 +10,7 @@ db_host=cao-postgres.cao-local-system.svc.cluster.local
 
 fail() { printf '%s\n' "$*" >&2; exit 1; }
 
-# Optional standalone kind cluster, for example from server/kubernetes/aspire.
+# Optional standalone kind cluster, for example from the Go Aspire AppHost.
 kind_cluster=${CAO_LOCAL_KIND_CLUSTER:-}
 if test -n "$kind_cluster"; then
   [[ "$kind_cluster" =~ ^[a-z0-9]([-a-z0-9]{0,30}[a-z0-9])?$ ]] || fail "Invalid CAO_LOCAL_KIND_CLUSTER name."
@@ -32,6 +32,26 @@ check_docker() {
   else
     test "$(docker context show)" = desktop-linux || fail "Select Docker context desktop-linux before $1."
   fi
+}
+
+cluster() {
+  test -n "$kind_cluster" || fail "Set CAO_LOCAL_KIND_CLUSTER to an explicit standalone kind cluster name."
+  local clusters
+  clusters=$(kind get clusters)
+  if grep -Fxq -- "$kind_cluster" <<< "$clusters"; then
+    check_docker reusing
+    kind export kubeconfig --name "$kind_cluster"
+  else
+    kind create cluster --name "$kind_cluster" --wait 180s
+    check_docker creating
+  fi
+  check_node
+  k wait --for=condition=Ready "node/$kind_node" --timeout=180s
+}
+
+check_node() {
+  test "$(k get node "$kind_node" -o jsonpath='{.spec.providerID}')" = "$kind_provider" ||
+    fail "Expected the kind node $kind_node."
 }
 
 check_namespaces() {
@@ -173,8 +193,7 @@ build() {
 load() {
   read_images
   check_docker loading
-  test "$(k get node "$kind_node" -o jsonpath='{.spec.providerID}')" = "$kind_provider" ||
-    fail "Expected the kind node $kind_node."
+  check_node
   docker image save "$runtime_image" "$maintenance_image" |
     docker exec -i "$kind_node" ctr --namespace k8s.io images import -
 }
@@ -338,7 +357,15 @@ ingest() {
 }
 
 case "${1:-}" in
+  cluster) cluster ;;
   prepare) prepare ;;
+  prepare-if-needed)
+    if test -d "$state"; then
+      required_files "$state/ca.crt" "$state/database.env"
+    else
+      prepare
+    fi
+    ;;
   build) build ;;
   load) load ;;
   database) database ;;
@@ -346,5 +373,5 @@ case "${1:-}" in
   native) native "${2:-}" "${3:-}" "${4:-}" ;;
   ingest) ingest "${2:-}" ;;
   forward) exec kubectl --context "$kube_context" -n cao-local port-forward --address 127.0.0.1 service/cao-web 8443:8443 ;;
-  *) fail "Usage: bash server/kubernetes/local.sh {prepare|build|load|database|serve OAUTH_ENV|native INVENTORY_JSON COLLECTOR_ENV APP_KEY|ingest ARTIFACT_DIRECTORY|forward}" ;;
+  *) fail "Usage: bash server/kubernetes/local.sh {cluster|prepare|prepare-if-needed|build|load|database|serve OAUTH_ENV|native INVENTORY_JSON COLLECTOR_ENV APP_KEY|ingest ARTIFACT_DIRECTORY|forward}" ;;
 esac
