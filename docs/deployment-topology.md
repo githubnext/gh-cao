@@ -12,16 +12,20 @@ topological sort. It does not parse arbitrary TOSCA or cloud archives and needs
 no TOSCA or graph Go library. There is no Node.js runtime, cloud call or automatic
 deployment.
 
-Container Apps generation (`azure-container-apps`, including the full-azure
+Container Apps generation (`azure-container-apps`, including the `full-azure`
 example) requires the [Aspire CLI](https://aspire.dev/get-started/install-cli/) 17.0.0
 and a gh-cao checkout or extracted `cao-azure` release asset that contains
 `server/aspire/apphost.go` (pass it with `--apphost`; the default is
 `server/aspire/apphost.go` under the current directory or Git root).
 `deploy generate` runs `aspire publish` with placeholder parameter values and
-`CAO_ASPIRE_DEPLOYMENT` set to `full-azure` when `sessionDataLake` is selected,
-otherwise `azure-container-apps`, and places the output under `aspire/`. The
+`CAO_ASPIRE_DEPLOYMENT=azure-container-apps`, and places the output under
+`aspire/`. Optional features are deployed separately; the archive template
+is the sole owner of the bundled lake. The
 AppHost is the only source of Container Apps infrastructure. See
 [Publish the Azure infrastructure](aspire.md#publish-the-azure-infrastructure).
+The generated `deploy.bicep` is the subscription-scoped entry point. It binds
+reviewed parameters and infrastructure outputs to the unmodified templates in
+`aspire/`; Aspire's infrastructure root alone does not deploy workloads.
 
 Every generation also requires [Microsoft's official Bicep CLI](https://learn.microsoft.com/azure/azure-resource-manager/bicep/install)
 on `PATH`. Every emitted `.bicep` file is compiled with
@@ -49,30 +53,22 @@ The same input samples are shipped by the command and exercised by Go tests:
 
 | `init --deployment` | Hosting | PostgreSQL | Additional managed services |
 | --- | --- | --- | --- |
-| `single-vm` | One persistent VM; hosted Go + OAuth + direct TLS | On that same VM, socket/loopback only | Existing external Key Vault; no new managed database |
-| `minimal-azure` | One persistent hosted Go VM | Private Azure Flexible Server | Private DNS; existing external Key Vault |
 | `azure-container-apps` | One hosted Go replica plus an always-on collector on Container Apps Consumption, managed HTTPS | Private Azure Flexible Server | ACR, target vault, provisioning/backfill jobs and Log Analytics |
 | `full-azure` | Container Apps plus separate staged archive/receive/dispatch hosts | Private Azure Flexible Server | Private Blob session lake, separate lake ADX destination and gateway; activation requires independent review |
 
-```sh
-gh cao deploy init --deployment single-vm --out /private/operator/vm.yaml
-gh cao deploy generate --config /private/operator/vm.yaml --out /private/operator/vm-plan
-```
-
 Samples use synthetic identities, PUBLIC test keys, documentation-only networks
 and secret names. Replace them before any separately approved deployment.
-Even the single-VM profile keeps hosted OAuth, persistent PostgreSQL operational
-state, distinct database authorities and vault-backed credentials; it does not
-silently substitute SQLite or volatile memory. VM runtime activation, disk
-setup, schema bootstrap, TLS and evidence ingestion are explicit runbook steps.
-Existing vaults are external prerequisites, not free or verified resources.
+The `single-vm` and `minimal-azure` profiles are no longer supported; existing
+requirements using them fail rather than being migrated automatically. Their
+removal does not delete deployed resources. Existing vaults are external
+prerequisites, not free or verified resources.
 
 Every profile uses continuous native collection, the only hosted acquisition
 path: a read-only GitHub App's webhooks are admitted by the hosted
 dashboard and collection workers keep PostgreSQL current. Container Apps runs
-the workers as a separate always-on app; VM profiles run them co-resident with
-`serve-hosted`. Actions snapshot ingestion is not a hosted option, and
-requirements that still set `features.acquisition` are rejected. Container Apps may additionally stage explicitly selected
+the workers as a separate always-on app. Actions snapshot ingestion is not a
+hosted option, and requirements that still set `features.acquisition` are
+rejected. Container Apps may additionally stage explicitly selected
 archive and gateway infrastructure; the base profile does not support OTLP or
 base ADX analytics.
 Incompatible combinations fail rather than carrying hidden full-stack services.
@@ -101,20 +97,25 @@ runtime-only collector identity, scoped Key Vault references and
 managed-identity ACR pulls remain. Log Analytics receives
 container logs; Application Insights and Redis are not provisioned.
 
-`aspire publish` builds the `server/Dockerfile` images, creates the container
-registry and names the role-scoped Key Vaults, so `containerRegistryName`,
-`keyVaultName`, the image references, `runtimeEnabled` and the PostgreSQL SKU
-parameters are rejected. Supply `deploymentName` (the resource group name),
+The Aspire AppHost models the `server/Dockerfile` images, container registry
+and role-scoped Key Vault names; publication does not build images or create
+resources. Consequently `containerRegistryName`, `keyVaultName`, the image
+references, `runtimeEnabled` and the PostgreSQL SKU parameters are rejected.
+Supply `deploymentName` (the resource group name),
 `location`, OAuth allowlists, administrators, explicit retention and the
 collection parameters above. Seven input-vault secret references are required, including
 `githubWebhookSecret` for webhook admission and `collectorPrivateKey`, which is
-granted only to the collector identities. The collector windows historical
+granted only to the collector identities. Set `azure.secretVersions` to the
+reviewed Key Vault version IDs for `postgresAdministratorPassword`,
+`postgresOwnerPassword`, and `postgresRuntimePassword`. The same bundle keeps
+these credentials pinned across all deployment phases. The collector windows historical
 discovery to the last 7 days. The dashboard and
-collector images must contain the operator's reviewed `cao.json` with `target.module: container`,
-`target.replicas: 1` and `operational-store.backend: postgres`.
+collector images must contain the operator's reviewed `cao.json` with
+`target.module: container` and `operational-store.backend: postgres`.
 
-The fixed VNet is `10.45.0.0/16`, with separate Container Apps and PostgreSQL
-delegated subnets and private database DNS. `trustedProxyCidrs` must identify
+The fixed VNet is `10.45.0.0/16`, with a delegated Container Apps subnet and a
+separate PostgreSQL private-endpoint subnet and private database DNS.
+`trustedProxyCidrs` must identify
 independently verified ingress peers, not clients. Azure reserves
 `100.100.0.0/17`, `100.100.128.0/19`, `100.100.160.0/19` and
 `100.100.192.0/19` for workload-profile environments; ingress peers have been
@@ -126,15 +127,13 @@ peer behavior and spoofed-header rejection. Managed ingress requires HTTPS,
 forwarding privately to HTTP port 8080. No trust bypass or alternate public
 container port is provided. Verify revision-stream reconnection.
 
-The default `runtimeEnabled: false` stages infrastructure and manual job
-definitions without creating the web or collector apps. Separately bootstrap
-ACR and build approved images; deploy infrastructure, run provisioning to
-successful completion, then pin the reviewed inventory with
-`cao-dashboard provision-inventory`. Only then regenerate and approve
-a bundle with `runtimeEnabled: true` and point the collection App webhook at
-the `githubAppWebhookUrl` output. ARM dependencies
-do not execute or verify jobs. Follow the generated runbook for exact outputs,
-OAuth callback registration, deployed digest checks and application readiness;
+The deployment entry point defaults to `workloads.phase: infrastructure`.
+Deploy the manual provisioning job in the `provisioning` phase, verify its
+successful execution, and pin the reviewed inventory with
+`cao-dashboard provision-inventory` before choosing `runtime`. Each phase is
+reviewed and run by the operator; ARM does not execute or verify jobs. Follow the
+generated runbook for image inputs, OAuth callback registration,
+deployed digest checks and application readiness;
 HTTP platform probes on the internal port 8081 establish process liveness and
 redacted database health only.
 
@@ -190,7 +189,6 @@ unmet requirements fail instead of silently choosing another implementation.
 | `RULES.md`, `rules.json` | Strict architecture failures and advisory tradeoffs with Microsoft guidance |
 | `requirements.yaml`, `parameters.json` | Normalized feature choices and Azure parameters with Key Vault references |
 | `aspire/` | Container Apps: `aspire publish` output (`main.bicep` and modules), hash-bound in `manifest.json` |
-| `*.bicep` | Compact VM profiles: byte-identical copies of the embedded baseline |
 | `README.md`, `TODO.md`, `GITHUB-APPS.md` | Operator instructions, evidence gates and application configuration |
 | `AGENT-MCP.md` | GitHub Actions agents' bearer-token plus OIDC flow, permissions, repository/default-branch checks and host activation limits |
 | `scripts/` | Bicep validation and read-only what-if; no apply |
@@ -227,7 +225,7 @@ or write authority.
 version: 1
 backend: azure
 features:
-  deployment: azure-container-apps # single-vm | minimal-azure | azure-container-apps
+  deployment: azure-container-apps
   ingress: public # public OAuth for Container Apps
   analytics: none
   telemetry: none
@@ -235,19 +233,20 @@ features:
   webhookGateway: false # isolated receive and dispatch hosts
 ```
 
-The example supplies the required Azure section. Every non-secret parameter in
-the embedded compiled Azure contract is available under `azure.parameters`.
-Types, ranges and allowed values are checked. Bicep owns omitted defaults,
-including ARM expressions. Resource names, image tag, OAuth client ID and
-explicit retention are required. The callback host and an empty organization
-list are supplied when omitted; allow at least one organization, team or user.
+The example supplies the required Azure section. The reviewed non-secret
+parameters in the Go requirement contract are available under `azure.parameters`.
+Types, ranges and allowed values are checked. Deployment name, location, OAuth
+client ID, administrators, trusted proxy CIDRs and explicit retention are
+required. Omitted allowlist fields default to empty; allow at least one
+organization, team or user. The AppHost derives the callback host from the
+Container Apps environment.
 `azure.secrets` maps secure parameter names to secret names under
 `azure.secretVaultId`. Optional secure parameters use the same mechanism.
 
 Continuous collection requires `githubAppId` (the read-only collection App),
 `nativeInventoryDigest` (lowercase SHA-256 of the reviewed source inventory),
 `controlRepository` (`owner/name`) and a `collectorPrivateKey` entry in
-`azure.secrets`; Container Apps also requires an immutable `collectorImage`.
+`azure.secrets`.
 Missing or malformed values fail generation rather than falling back to
 snapshots. The Container Apps profile
 supports public OAuth ingress, not private ingress, OTLP or base ADX analytics.
@@ -267,15 +266,19 @@ azure:
     gatewayAllowedSourceCidrs: [192.0.2.0/24]
 ```
 
-Merge these fields into the example; replace documentation-only CIDRs and
-the public key. Include archive fields only with `sessionDataLake`, and gateway
-CIDRs only with `webhookGateway`. Optional `administrator` and `vmSize` override
-`caoadmin` and `Standard_B2s`. Explicit location is required.
+Merge these fields into the example; replace documentation-only CIDRs and the
+public key with reviewed values. Supply the VNet and registry names from the
+successful Aspire infrastructure deployment as separate optional what-if and
+deployment arguments, as described in the generated `OPTIONAL-FEATURES.md`.
+Include archive fields only with `sessionDataLake`, and gateway CIDRs only with
+`webhookGateway`. Optional `administrator` and `vmSize` override `caoadmin` and
+`Standard_B2s`. Explicit location is required.
 
 The lake uses one persistent VM/managed disk, dedicated private Blob and paid
 managed-identity ADX. The gateway has separate TLS receiver and private
 dispatcher VMs/identities. A separate peered VNet, deny-by-default role subnets,
-PostgreSQL private DNS link and explicit NAT egress preserve baseline subnets.
+link to the baseline `privatelink.postgres.database.azure.com` zone and
+explicit NAT egress preserve baseline subnets.
 Review the fixed `10.43.0.0/16` network for overlap.
 
 Hosts remain **staged**, not running with invented approvals. Archive
@@ -295,19 +298,14 @@ unverified; a valid template is not live readiness, deployment acceptance,
 compliance or authorization.
 
 Keep the generating CLI release when checking older bundles. The CLI embeds
-deterministic, reviewable snapshots of every bundled template, example,
-script and runbook, including the compact Bicep sources and the Container Apps
-parameter contract. Container Apps infrastructure comes from the Aspire AppHost
-at generation time. It never needs a source checkout or downloads resources at runtime.
+examples, scripts, runbooks and optional-host templates. Container Apps
+infrastructure comes from the Aspire AppHost at generation time, and its
+reviewed parameter contract is defined in Go. Generation requires a checkout
+or an extracted release asset containing the AppHost.
 The YAML bundles are review-only outputs, not executable apply plans.
 No native Azure preflight, plan, apply or receipt command remains. The separate `topology` command
 has been removed; use `deploy init`, `deploy generate` and `deploy check`.
-After changing the compact profile templates, run
-`go generate ./internal/topology`. A parity test rejects stale embedded sources;
-the generator never maintains a second baseline resource implementation.
-Asset regeneration also compiles the compact ARM parameter contract,
-so it requires the official Bicep CLI on `PATH`. `TestDeploymentSamples` compiles
-all four shipped samples with the actual compiler and checks VM/database/
-Container Apps resource definitions (including activation-gated definitions).
-Missing Bicep fails those tests; CI installs a checksum-pinned
-official compiler. Static rule and bad-configuration regressions run separately.
+`TestDeploymentSamples` publishes both shipped samples, compiles them with the
+actual compiler and checks VM, database and Container Apps resource definitions.
+Missing Bicep fails those tests; CI installs a checksum-pinned official compiler.
+Static rule and bad-configuration regressions run separately.

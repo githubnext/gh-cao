@@ -560,7 +560,7 @@ substitutes for hosted GitHub OAuth. Azure Functions runtime, deployment and
 local harness support are retired.
 
 Generate and check an offline `azure-container-apps` review bundle; operators
-execute reviewed templates separately. The base profile uses one replica,
+execute reviewed templates separately. The base profile sets a one-replica minimum,
 public OAuth ingress, Actions snapshots, Key Vault, ACR and Log Analytics.
 It does not provision Redis or Application Insights or support collector
 acquisition, OTLP or base ADX analytics. Optional archive/gateway infrastructure
@@ -866,9 +866,9 @@ controls. Preserve OAuth cleanup-debt draining and current/previous key rotation
 across process replacement. Persistent PostgreSQL state does not by itself prove
 backup recovery or upstream credential revocation.
 
-Keep `runtimeEnabled: false` until privileged provisioning and explicit
-snapshot/empty ingestion independently succeed. ARM dependencies do not run
-or verify jobs. Log Analytics container logs do not establish Go exporter
+Do not select the `runtime` deployment phase until privileged provisioning
+and reviewed inventory pinning independently succeed. ARM dependencies do not
+run or verify jobs. Log Analytics container logs do not establish Go exporter
 delivery; the base profile does not support OTLP. Optional lake/gateway hosts
 need separate authority, persistent ownership and real destination acceptance.
 

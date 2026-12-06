@@ -7,8 +7,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/githubnext/gh-cao/internal/topology"
 )
 
 func TestDeployBundleCommandsOffline(t *testing.T) {
@@ -21,14 +19,12 @@ func TestDeployBundleCommandsOffline(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(bin, "bicep"), []byte("#!/bin/sh\nexit 0\n"), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	params := "param location string\nparam resourceGroupName string\n"
-	for _, name := range topology.AppHostParameters {
-		params += "param " + strings.ReplaceAll(name, "-", "_") + " string\n"
-	}
 	profiles := filepath.Join(directory, "aspire-profiles.log")
 	aspire := "#!/bin/sh\nset -eu\n[ \"$1 $2\" = \"publish --apphost\" ] && [ \"$4\" = -o ]\n" +
 		"printf '%s\\n' \"$CAO_ASPIRE_DEPLOYMENT\" >> '" + profiles + "'\n" +
-		"mkdir -p \"$5\"\ncat > \"$5/main.bicep\" <<'EOF'\ntargetScope = 'subscription'\n" + params + "EOF\n"
+		"mkdir -p \"$5\"\nprintf \"targetScope = 'subscription'\\n\" > \"$5/main.bicep\"\n" +
+		"for role in db-provision dashboard collector backfill; do\n" +
+		"  mkdir -p \"$5/$role\"\n  touch \"$5/$role/$role.bicep\"\ndone\n"
 	if err := os.WriteFile(filepath.Join(bin, "aspire"), []byte(aspire), 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -72,7 +68,7 @@ func TestDeployBundleCommandsOffline(t *testing.T) {
 			t.Fatalf("%v: %s: %v", args, text, err)
 		}
 	}
-	for _, profile := range []string{"single-vm", "minimal-azure", "azure-container-apps", "full-azure"} {
+	for _, profile := range []string{"azure-container-apps", "full-azure"} {
 		profileConfig := filepath.Join(directory, profile+".yaml")
 		profileOutput := filepath.Join(directory, profile)
 		generate := []string{"generate", "--config", profileConfig, "--out", profileOutput}
@@ -92,24 +88,23 @@ func TestDeployBundleCommandsOffline(t *testing.T) {
 	for _, args := range [][]string{
 		{"init", "--out", config}, {"generate", "--config", config, "--out", output}, {"generate", "--config", config}, {"check"}, {"generate", "--unknown"},
 		{"azure", "--plan"}, {"init", "--deployment", "azure-functions", "--out", filepath.Join(directory, "retired.yaml")},
+		{"init", "--deployment", "single-vm", "--out", filepath.Join(directory, "single-vm.yaml")},
+		{"init", "--deployment", "minimal-azure", "--out", filepath.Join(directory, "minimal-azure.yaml")},
 	} {
 		if _, err := run(args...); err == nil {
 			t.Fatalf("expected failure: %v", args)
 		}
 	}
-	if got, err := os.ReadFile(profiles); err != nil || string(got) != "azure-container-apps\nazure-container-apps\nfull-azure\n" {
+	if got, err := os.ReadFile(profiles); err != nil || string(got) != strings.Repeat("azure-container-apps\n", 3) {
 		t.Fatalf("Aspire profiles = %q, %v", got, err)
 	}
-	for bundle, edited := range map[string]string{
-		filepath.Join(directory, "single-vm"):            "main.bicep",
-		filepath.Join(directory, "azure-container-apps"): filepath.Join("aspire", "main.bicep"),
-	} {
-		if err := os.WriteFile(filepath.Join(bundle, edited), []byte("edited"), 0o600); err != nil {
-			t.Fatal(err)
-		}
-		if _, err := run("check", bundle); err == nil || !strings.Contains(err.Error(), "drift") {
-			t.Fatalf("expected drift for %s: %v", edited, err)
-		}
+	bundle := filepath.Join(directory, "azure-container-apps")
+	edited := filepath.Join("aspire", "main.bicep")
+	if err := os.WriteFile(filepath.Join(bundle, edited), []byte("edited"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := run("check", bundle); err == nil || !strings.Contains(err.Error(), "drift") {
+		t.Fatalf("expected drift for %s: %v", edited, err)
 	}
 }
 

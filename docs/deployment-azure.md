@@ -23,14 +23,15 @@ at `server/aspire/apphost.go` in an extracted `cao-azure` release asset:
 
 ```sh
 gh cao deploy init --deployment azure-container-apps --out /private/operator/containers.yaml
-# Replace sample identities, networks and secret names.
+# Replace sample identities, networks, secret names and PostgreSQL secret versions.
 gh cao deploy generate --config /private/operator/containers.yaml \
   --out /private/operator/containers-plan
 gh cao deploy check /private/operator/containers-plan
 ```
 
-Generation runs `aspire publish` on the Aspire AppHost, compiles the emitted
-Bicep and produces a hash-bound review bundle
+Generation runs `aspire publish` on the Aspire AppHost, composes the unmodified
+infrastructure and workload templates in `deploy.bicep`, and compiles the
+result. It produces a hash-bound review bundle
 with dependency diagrams, architecture checks, parameter references and an
 operator runbook. These commands do not call Azure, create resources, grant
 credentials, install GitHub Apps or verify live prerequisites. Operators
@@ -42,7 +43,7 @@ for the complete parameter and activation contract.
 
 | Resource | Responsibility |
 | --- | --- |
-| Container Apps Consumption environment and one hosted Go replica | Managed HTTPS ingress; built dashboard, GitHub OAuth, query API and revision events on one origin |
+| Container Apps Consumption environment with one minimum Go replica | Managed HTTPS ingress; built dashboard, GitHub OAuth, query API and revision events on one origin |
 | Private PostgreSQL Flexible Server | Canonical dashboard data and separately owned PostgreSQL operational state |
 | Separate manual provisioning job | Privileged schema provisioning isolated from the runtime |
 | Always-on collector app and manual backfill job | Continuous native collection from a read-only GitHub App; the web app only admits its signed webhooks |
@@ -79,25 +80,30 @@ Follow the generated runbook for the exact reviewed configuration:
 1. Review instance-owned policy, OAuth registration and allowlists, secret
    references, private networking, retention and immutable image references.
    The dashboard and collector images must contain the reviewed `cao.json`
-   with `target.module: container`, `target.replicas: 1` and
+   with `target.module: container` and
    `operational-store.backend: postgres`. Create the read-only collection
    GitHub App and store its private key in the input vault.
-2. Bootstrap ACR and prepare approved images independently. Deploy reviewed
-   infrastructure with `runtimeEnabled: false`, the default; this stages
-   infrastructure and manual job definitions without creating the web app.
+2. Review what-if and deploy `deploy.bicep` with the reviewed `principalId`
+   and `parameters.json`. The default `infrastructure` phase bootstraps ACR
+   without deploying apps or jobs. Build and push the approved images, then
+   use the `provisioning` phase with the provisioning image repository and
+   SHA-256 digest to deploy the manual job definition. Use the same reviewed
+   bundle across phases so its pinned PostgreSQL secret versions cannot drift.
 3. Run privileged database provisioning to successful completion, then pin
    the reviewed source inventory with `cao-dashboard provision-inventory`
    using the bundle's `nativeInventoryDigest`. Neither ARM dependencies nor bundle checks run or verify these steps. Do
    not silently substitute empty or synthetic demo data.
-4. Only after independent verification, regenerate and approve a bundle with
-   `runtimeEnabled: true`, then deploy it explicitly. This creates the web app
-   and the always-on collector app and backfill job. Point the
-   collection App webhook at the `githubAppWebhookUrl` output.
+4. Only after independent verification, review and deploy the `runtime` phase
+   with the dashboard and collector image digests. It deploys the
+   web app, the always-on collector and the manual backfill job. The web and
+   collector apps each have one minimum replica and can scale out. Point the
+   collection App webhook at the deployed dashboard. Selecting an earlier
+   phase later does not stop or remove previously deployed workloads.
 5. Verify configured image digests, the registered OAuth callback, allowed and
    denied sign-in, same-origin API behavior, readiness, trusted proxy handling
    and revision-stream reconnection. With collection, also verify webhook
    admission and `/api/admin/collection/status` progress. Platform probes
-   use an internal health listener on port 8081 that ingress never routes:
+   use a health listener on port 8081 mapped only inside the Container Apps environment:
    `/startupz` and `/livez` prove the process serves HTTP, and `/readyz`
    returns the redacted database health. The public port enforces the
    trusted proxy, host and HTTPS policy, which direct pod probes can't meet.

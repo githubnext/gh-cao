@@ -2,6 +2,9 @@ package topology
 
 import (
 	"context"
+	"errors"
+	"io/fs"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -71,31 +74,51 @@ func TestMalformedRequirementsDoNotDiscloseValues(t *testing.T) {
 	}
 }
 
-func TestCompactProfilesRequireVaultAndRejectIncompatibleFeatures(t *testing.T) {
-	source, err := ExampleFor("single-vm")
-	if err != nil {
-		t.Fatal(err)
+func TestRetiredDeploymentProfilesRejected(t *testing.T) {
+	for _, profile := range []string{"single-vm", "minimal-azure"} {
+		t.Run(profile, func(t *testing.T) {
+			if _, err := ExampleFor(profile); err == nil {
+				t.Fatal("retired deployment example was accepted")
+			}
+			input := exampleRequirements(t)
+			input.Features.Deployment = profile
+			if _, err := Solve(context.Background(), input); err == nil || !strings.Contains(err.Error(), "unsupported features.deployment") {
+				t.Fatalf("retired deployment was accepted: %v", err)
+			}
+			content, err := yaml.Marshal(input)
+			if err != nil {
+				t.Fatal(err)
+			}
+			parent := t.TempDir()
+			output := filepath.Join(parent, "rejected")
+			publisher := publisherFunc(func(context.Context, string, string) error {
+				t.Fatal("retired deployment invoked Aspire")
+				return nil
+			})
+			if _, err := Generate(context.Background(), content, output, publisher, bundleTestValidator(t)); err == nil || !strings.Contains(err.Error(), "unsupported features.deployment") {
+				t.Fatalf("retired deployment was generated: %v", err)
+			}
+			if _, err := os.Stat(output); !errors.Is(err, fs.ErrNotExist) {
+				t.Fatalf("rejected deployment created output: %v", err)
+			}
+			if err := os.WriteFile(filepath.Join(parent, "requirements.yaml"), content, 0o600); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := Check(context.Background(), parent); err == nil || !strings.Contains(err.Error(), "unsupported features.deployment") {
+				t.Fatalf("retired deployment bundle was accepted: %v", err)
+			}
+		})
 	}
-	for _, change := range []func(*Requirements){
-		func(r *Requirements) { r.Azure.SecretVaultID = "" },
-		func(r *Requirements) { delete(r.Azure.Secrets, "tlsPrivateKey") },
-		func(r *Requirements) { r.Features.WebhookGateway = true },
-		func(r *Requirements) { delete(r.Azure.Secrets, "collectorPrivateKey") },
-		func(r *Requirements) { delete(r.Azure.Parameters, "githubAppId") },
-		func(r *Requirements) { r.Azure.Parameters["managedPostgres"] = true },
+}
+
+func TestRetiredDeploymentAssetsAreNotEmbedded(t *testing.T) {
+	for _, name := range []string{
+		"assets/compact", "assets/compact-docs", "assets/container-apps",
+		"assets/azure-baseline.generated", "assets/azure/host-init-postgres.yaml",
+		"assets/examples/single-vm.yaml", "assets/examples/minimal-azure.yaml",
 	} {
-		input, err := Parse(source)
-		if err != nil {
-			t.Fatal(err)
-		}
-		change(&input)
-		content, err := yaml.Marshal(input)
-		if err != nil {
-			t.Fatal(err)
-		}
-		output := filepath.Join(t.TempDir(), "rejected")
-		if _, err := Generate(context.Background(), content, output, nil, bundleTestValidator(t)); err == nil {
-			t.Fatal("unsafe or incompatible compact plan was accepted")
+		if _, err := fs.Stat(assets, name); !errors.Is(err, fs.ErrNotExist) {
+			t.Errorf("retired deployment asset %s is still embedded: %v", name, err)
 		}
 	}
 }

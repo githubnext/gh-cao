@@ -8,7 +8,7 @@ import (
 )
 
 // Publish profiles selected with CAO_ASPIRE_DEPLOYMENT. `gh cao deploy
-// generate` runs `aspire publish` with the profile its requirements select and
+// generate` runs `aspire publish` with the Container Apps baseline and
 // wraps the output in an offline review bundle; this AppHost is the only
 // source of the Azure infrastructure templates.
 const (
@@ -223,7 +223,7 @@ func configurePublish(builder aspire.DistributedApplicationBuilder, layout repos
 		WithEnvironment("CAO_COLLECT_ADMIT_ONLY", "true").
 		WithEnvironment("CAO_COLLECT_NATIVE_INVENTORY_DIGEST", inventoryDigest).
 		WaitForCompletion(provision).
-		PublishAsAzureContainerApp(singleReplica)
+		PublishAsAzureContainerApp(alwaysOn)
 
 	// Private collector role: the only identity holding the App key. The
 	// always-on app drains the queue; the manual backfill job repopulates
@@ -250,7 +250,7 @@ func configurePublish(builder aspire.DistributedApplicationBuilder, layout repos
 			WaitForCompletion(provision)
 	}
 	collector("collector", []string{"collect", "--database-queries", publishQueriesPath}).
-		PublishAsAzureContainerApp(singleReplica)
+		PublishAsAzureContainerApp(alwaysOn)
 	collector("backfill", []string{"backfill", "--database-queries", publishQueriesPath}).
 		PublishAsAzureContainerAppJob()
 
@@ -309,7 +309,6 @@ func (v *publishVault) secret(name string, value any) aspire.AzureKeyVaultSecret
 	return v.resource.GetSecret(name)
 }
 
-// singleReplica pins one always-on replica for the dashboard and collector.
-func singleReplica(_ aspire.AzureResourceInfrastructure, app aspire.ContainerApp) {
+func alwaysOn(_ aspire.AzureResourceInfrastructure, app aspire.ContainerApp) {
 	_ = app.ConfigureScale(&aspire.AzureContainerAppScaleConfig{MinReplicas: ptr(1)})
 }

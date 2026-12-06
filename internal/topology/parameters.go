@@ -52,7 +52,7 @@ var containerAppsSecretParameters = map[string]string{
 	"collectorPrivateKey":           "collector_private_key",
 }
 
-const aspireOwnedParameter = "was removed for Container Apps: `aspire publish` builds the images, creates the container registry and names the Key Vaults from the AppHost; delete the field"
+const aspireOwnedParameter = "was removed for Container Apps: the Aspire AppHost defines the images, container registry and Key Vault names; `aspire publish` emits their templates; delete the field"
 
 var removedContainerAppsParameters = []string{
 	"containerRegistryName", "keyVaultName", "dashboardImage", "provisioningImage", "collectorImage",
@@ -61,7 +61,7 @@ var removedContainerAppsParameters = []string{
 
 // AppHostParameters lists every parameter declared by server/aspire/publish.go
 // that has no published default. Non-interactive publish needs a value for
-// each; the bundle supplies real values through parameters.json instead.
+// each; the deployment entry point forwards reviewed values from parameters.json.
 var AppHostParameters = []string{
 	"postgres-admin-password", "postgres-owner-password", "postgres-runtime-password",
 	"postgres-run-retention-days", "github-client-id", "github-client-secret",
@@ -102,7 +102,7 @@ func aspireParameterValue(name string, value any) (string, error) {
 }
 
 // containerAppsArmParameters emits every mapped AppHost parameter, including
-// defaults, because the published template declares them without defaults.
+// defaults, because the deployment entry point declares them without defaults.
 func containerAppsArmParameters(input Requirements, value func(string) any) (map[string]Parameter, error) {
 	result := map[string]Parameter{}
 	for _, name := range slices.Sorted(maps.Keys(containerAppsParameters)) {
@@ -113,9 +113,8 @@ func containerAppsArmParameters(input Requirements, value func(string) any) (map
 		result[containerAppsParameters[name].Aspire] = Parameter{Value: text}
 	}
 	for name, aspireName := range containerAppsSecretParameters {
-		ref := &SecretReference{SecretName: input.Azure.Secrets[name]}
-		ref.KeyVault.ID = input.Azure.SecretVaultID
-		result[aspireName] = Parameter{Reference: ref}
+		ref := input.secretReference(name)
+		result[aspireName] = Parameter{Reference: &ref}
 	}
 	return result, nil
 }

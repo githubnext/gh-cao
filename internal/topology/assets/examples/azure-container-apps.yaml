@@ -26,3 +26,7 @@ azure:
     postgresOwnerPassword: postgres-owner-password
     postgresRuntimePassword: postgres-runtime-password
     collectorPrivateKey: collector-private-key
+  secretVersions:
+    postgresAdministratorPassword: "11111111111111111111111111111111"
+    postgresOwnerPassword: "22222222222222222222222222222222"
+    postgresRuntimePassword: "33333333333333333333333333333333"

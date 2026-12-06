@@ -56,10 +56,7 @@ func renderManifest(t Topology) string {
 }
 
 func architecture(f Features) string {
-	if f.Deployment == "azure-container-apps" {
-		return containerAppsArchitecture(f)
-	}
-	return compactArchitecture(f)
+	return containerAppsArchitecture(f)
 }
 
 func optionalArchitecture(f Features) []string {
@@ -119,7 +116,7 @@ func containerAppsArchitecture(f Features) string {
 		`    backfill["Manual backfill job<br/>explicit cold-start repopulation"]`)
 	lines = append(lines, "  end")
 	lines = append(lines,
-		`  registry["ACR created by aspire publish<br/>dashboard, provisioning + collector images"]`,
+		`  registry["ACR defined by the Aspire AppHost<br/>dashboard, provisioning + collector images"]`,
 		`  githubApp["Read-only GitHub collection App<br/>installations define reach, EXTERNAL"]`,
 		`  vault["Key Vault<br/>separate secret-scoped identities"]`,
 		`  monitoring["Log Analytics<br/>container logs"]`,
@@ -143,41 +140,6 @@ func containerAppsArchitecture(f Features) string {
 		"  vault -->|runtime URL + collection App key ONLY| backfill",
 		"  environment --> monitoring")
 	lines = append(lines, optionalArchitecture(f)...)
-	return strings.Join(append(lines, agentMCPArchitecture(f)...), "\n")
-}
-
-func compactArchitecture(f Features) string {
-	lines := []string{
-		"flowchart LR",
-		`  browser["Authorized browser"]`,
-		`  oauth["GitHub OAuth App<br/>explicit allowlist"]`,
-		`  vault["Existing Key Vault<br/>credentials + TLS keys, EXTERNAL"]`,
-		`  approval["Reviewed policy + binary + secrets + schema<br/>runtime activation remains external"]`,
-		`  subgraph network["Azure VNet + approved HTTPS source CIDRs"]`,
-		`    subgraph vm["ONE VM: hosted runtime STAGED"]`,
-		`      dashboard["Go serve-hosted<br/>direct HTTPS + OAuth"]`,
-		`      disk["Persistent managed data disk"]`,
-	}
-	if f.Deployment == "single-vm" {
-		lines = append(lines, `      postgres["Local PostgreSQL 16<br/>Unix socket / loopback ONLY"]`, "      postgres -.->|data directory after disk setup| disk")
-	}
-	lines = append(lines, "    end")
-	if f.Deployment == "minimal-azure" {
-		lines = append(lines, `    postgres["Private Azure PostgreSQL<br/>delegated subnet + private DNS"]`)
-	}
-	lines = append(lines, "  end",
-		"  browser -.->|HTTPS 443 only, after activation| dashboard",
-		"  oauth -.->|authorization-code flow| dashboard",
-		"  vault -.->|approved secret-scoped delivery| dashboard",
-		"  approval -.-> dashboard",
-		"  dashboard -.->|runtime-only database login| postgres")
-	lines = append(lines,
-		`  githubApp["Read-only GitHub collection App<br/>installations define reach, EXTERNAL"]`,
-		`  inventory["Reviewed source inventory<br/>pinned by digest before activation"]`,
-		"  githubApp -.->|signed webhooks to /api/github/webhook| dashboard",
-		"  dashboard -.->|co-resident collect workers: installation-token reads| githubApp",
-		"  dashboard -.->|durable queue + epoch-fenced publication| postgres",
-		"  inventory -.->|provision-inventory, runtime authority| postgres")
 	return strings.Join(append(lines, agentMCPArchitecture(f)...), "\n")
 }
 

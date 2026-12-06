@@ -83,6 +83,58 @@ test("prepare creates a CA and valid server certificates", (t) => {
   const database = readFileSync(join(state, "database.env"), "utf8");
   assert.match(database, /^CAO_DATABASE_NAMESPACE=local-kubernetes$/m);
   assert.match(database, /^CAO_OPERATIONAL_NAMESPACE=local-kubernetes-operational$/m);
+  const reused = spawnSync("bash", [localScript, "prepare-if-needed"], { encoding: "utf8" });
+  assert.equal(reused.status, 0, reused.stderr);
+  assert.equal(readFileSync(join(state, "database.env"), "utf8"), database);
+  rmSync(join(state, "database.env"));
+  const incomplete = spawnSync("bash", [localScript, "prepare-if-needed"], { encoding: "utf8" });
+  assert.notEqual(incomplete.status, 0);
+  assert.match(incomplete.stderr, /Required input missing: .*database\.env/);
+});
+
+test("cluster creates or reuses only the explicit kind context and requires its node to be ready", (t) => {
+  mkdirSync(join(root, ".tmp"), { recursive: true });
+  const directory = mkdtempSync(join(root, ".tmp/kubernetes-kind-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const log = join(directory, "calls");
+  const fake = `
+const fs = require("node:fs");
+const path = require("node:path");
+const tool = path.basename(process.argv[1], ".cjs");
+const args = process.argv.slice(2);
+fs.appendFileSync(process.env.CALL_LOG, JSON.stringify([tool, ...args]) + "\\n");
+if (tool === "kind" && args[0] === "get") console.log(process.env.EXISTING_CLUSTERS);
+if (tool === "docker") console.log("test-kind");
+if (tool === "kubectl" && args[2] === "get") console.log(process.env.PROVIDER);
+`;
+  for (const tool of ["kind", "docker", "kubectl"]) nodeScript(join(directory, tool), fake);
+  function run(cluster, existing, provider = "kind://docker/test-kind/test-kind-control-plane") {
+    writeFileSync(log, "");
+    const result = spawnSync("bash", [script, "cluster"], { encoding: "utf8", env: {
+      ...process.env, PATH: `${directory}:${process.env.PATH}`, CALL_LOG: log,
+      CAO_LOCAL_KIND_CLUSTER: cluster, EXISTING_CLUSTERS: existing, PROVIDER: provider,
+    } });
+    const calls = readFileSync(log, "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line));
+    return { result, calls };
+  }
+  const readiness = ["kubectl", "--context", "kind-test-kind", "wait", "--for=condition=Ready", "node/test-kind-control-plane", "--timeout=180s"];
+  const fresh = run("test-kind", "other\nanother-test-kind");
+  assert.equal(fresh.result.status, 0, fresh.result.stderr);
+  assert.deepEqual(fresh.calls[1], ["kind", "create", "cluster", "--name", "test-kind", "--wait", "180s"]);
+  assert.deepEqual(fresh.calls.at(-1), readiness);
+  const reused = run("test-kind", "other\ntest-kind");
+  assert.equal(reused.result.status, 0, reused.result.stderr);
+  assert.deepEqual(reused.calls.filter(([tool]) => tool === "kind"), [
+    ["kind", "get", "clusters"], ["kind", "export", "kubeconfig", "--name", "test-kind"],
+  ]);
+  assert.deepEqual(reused.calls.at(-1), readiness);
+  const wrongNode = run("test-kind", "test-kind", "kind://docker/other/other-control-plane");
+  assert.notEqual(wrongNode.result.status, 0);
+  assert.match(wrongNode.result.stderr, /Expected the kind node/);
+  assert.ok(!wrongNode.calls.some((args) => args.includes("wait")));
+  const implicit = run("", "");
+  assert.notEqual(implicit.result.status, 0);
+  assert.deepEqual(implicit.calls, []);
 });
 
 function fixture(t, options = {}) {
@@ -552,7 +604,7 @@ test("OTLP decoders and Kubernetes telemetry gate detect error spans, DB errors,
 
   assert.equal(assessAspireTelemetry({
     resources: [
-      { name: "cao-local", displayName: "cao-local", state: "Running" },
+      { name: "kind-abc", displayName: "kind", state: "Finished", exitCode: 0 },
       { name: "prepare-abc", displayName: "prepare", state: "Finished", exitCode: 0 },
       { name: "build-def", displayName: "build", state: "Finished", exitCode: 0 },
       { name: "database-ghi", displayName: "database", state: "Finished", exitCode: 0 },
@@ -563,13 +615,14 @@ test("OTLP decoders and Kubernetes telemetry gate detect error spans, DB errors,
 
   assert.match(assessAspireTelemetry({
     resources: [
-      { name: "cao-local", displayName: "cao-local", state: "Running" },
+      { name: "kind-abc", displayName: "kind", state: "Failed", exitCode: 1 },
+      { name: "prepare-abc", displayName: "prepare", state: "Finished", exitCode: 0 },
       { name: "build-def", displayName: "build", state: "Finished", exitCode: 1 },
       { name: "database-ghi", displayName: "database", state: "Failed", exitCode: 1 },
     ],
     errorSpans: [{ spanId: "1" }],
     errorLogs: { returnedCount: 2 },
-  }).failures.join("\n"), /Aspire step build[\s\S]*Aspire OTel reported 1 error span[\s\S]*2 error log/);
+  }).failures.join("\n"), /Aspire step kind[\s\S]*Aspire step build[\s\S]*Aspire OTel reported 1 error span[\s\S]*2 error log/);
 });
 
 test("native preflight rejects source/policy and repository-limit mismatches", () => {

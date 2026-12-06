@@ -64,9 +64,10 @@ npm run dashboard:aspire:stop   # stop a background AppHost
 ```
 
 The CLI prints the Aspire dashboard URL with a one-time login token. Always
-pass `--apphost server/aspire/apphost.go` when you call `aspire` yourself. The
-repository has a second AppHost, `server/kubernetes/aspire/apphost.cs`, for
-the kind cluster integration.
+pass `--apphost server/aspire/apphost.go` when you call `aspire` yourself. Set
+`CAO_ASPIRE_MODE=kind` to use the same AppHost for the
+[local Kubernetes evaluation](https://github.com/githubnext/gh-cao/blob/main/server/kubernetes/README.md)
+instead of the local dashboard topology.
 
 ```bash
 aspire describe --apphost server/aspire/apphost.go
@@ -268,10 +269,10 @@ described in [the Azure guide](deployment-azure.md).
 ## Publish the Azure infrastructure
 
 In publish mode, `server/aspire/publish.go` models the Azure Container Apps
-topology. It is the only source of the Container Apps infrastructure; no
-`.bicep` files are checked in for it. `gh cao deploy generate` runs
-`aspire publish` with the profile its requirements select and wraps the output
-in an offline review bundle. Never run `aspire deploy`; operators review and
+topology. It is the only source of the Container Apps resource definitions.
+`gh cao deploy generate` runs `aspire publish` with the `azure-container-apps` profile and
+binds the unmodified templates in an offline review bundle. Never run
+`aspire deploy`; operators review and
 execute the bundle separately, as described in
 [the Azure guide](deployment-azure.md).
 
@@ -281,6 +282,12 @@ execute the bundle separately, as described in
 |---------|------|
 | `azure-container-apps` (default) | Private network with NAT egress, private PostgreSQL, role-scoped Key Vaults, the dashboard and collector apps, and the provisioning and backfill jobs |
 | `full-azure` | The private session lake: a Blob container behind a private endpoint, written only by the dashboard identity, and an Azure Data Explorer database with streaming ingestion and public access disabled |
+
+The direct `full-azure` AppHost publication is not the `gh cao deploy init`
+example of the same name. Generated bundles use the base AppHost; when the
+archive is selected, only the separate optional template deploys the lake.
+The direct AppHost lake does not provide the archive template's private ADX
+endpoints or its ADX-managed Blob endpoint.
 
 To inspect the output directly, publish into the ignored `.tmp/` directory.
 Every parameter needs a value in non-interactive mode. Credentials become
@@ -300,14 +307,18 @@ env "${args[@]}" CAO_ASPIRE_DEPLOYMENT=azure-container-apps \
   aspire publish --apphost server/aspire/apphost.go -o .tmp/aspire/publish --non-interactive
 ```
 
-CI publishes both profiles and compiles every generated `.bicep` file with the
-official Bicep CLI.
+CI generates and checks both real bundles, compiling every `.bicep` file with
+the official Bicep CLI. Aspire emits app and job templates separately from
+`main.bicep`. The bundle's `deploy.bicep` connects them and defaults to
+infrastructure only. Operators verify the provisioning job and inventory
+before deploying runtime; offline checks do not establish live Azure
+acceptance. See the [deployment bundle guide](deployment-topology.md).
 
 The publish model keeps these runtime contracts:
 
 - It has the same Dockerfile stages and entrypoints.
 - The dashboard has the same arguments, environment, and namespaces, external
-  ingress on port 8080, and one replica.
+  ingress on port 8080, and one minimum replica.
 - The dashboard has the same HTTP startup, liveness, and readiness probes on the
   internal health listener at port 8081.
 - `db-provision` and `backfill` are manual jobs.
@@ -315,8 +326,8 @@ The publish model keeps these runtime contracts:
   key.
 - Key Vault holds the same secret names.
 
-Aspire grants Key Vault Secrets User on a whole vault, while the reviewed bundle
-grants it per secret. The model therefore uses one vault per role:
+Aspire grants Key Vault Secrets User on a whole vault. To keep credential
+access scoped by role, the model uses separate role vaults:
 `provision-vault`, `web-vault`, and `collector-vault`. The public web identity
 can never read the App key or the administrator URL. Postgres password
 authentication writes its `connectionstrings--*` secrets to a separate
@@ -345,7 +356,7 @@ Aspire 17.0.0 can't express these reviewed settings through the Go SDK:
 | Health port 8081 reachable only by the platform | `additionalPortMappings` exposes 8081 to apps in the environment |
 | 1 CPU and 2 GiB, `maxReplicas` 1 | `minReplicas` 1 only |
 | Job `replicaTimeout` 7200; retry limit 0 (provision) or 1 (backfill) | `replicaTimeout` 1800, default retries |
-| Postgres storage `autoGrow`, UTF8 `en_US.utf8` database | No auto-grow; server default charset; zone `1` and explicit password auth |
+| Postgres storage `autoGrow`, UTF8 `en_US.utf8` database | Auto-grow not declared; server default charset; zone `1` and explicit password auth |
 | Per-role identity holds AcrPull | Extra shared `apps` identity with AcrPull attached to every app |
 | Environment `azure-monitor` logs with diagnostic settings | `log-analytics` destination using the workspace shared key |
 | `Consumption` workload profile set on each app | `consumption` profile on the environment only |
@@ -554,8 +565,8 @@ role stored in the volume, and `provision` fails.
   dashboard container (ports `18888` and `4318`), for a server you run
   yourself. It is independent of the AppHost, which runs its own Aspire
   dashboard.
-- `server/kubernetes/aspire/apphost.cs` is the C# AppHost behind the kind
-  cluster integration test.
+- `CAO_ASPIRE_MODE=kind` runs the kind integration through the same Go
+  AppHost, using the Kubernetes evaluation scripts and manifests.
 
 To load real evidence, use [GitHub mode](#github-mode), or set
 `CAO_ASPIRE_SOURCE` to a verified canonical snapshot directory. See

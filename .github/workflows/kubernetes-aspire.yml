@@ -34,6 +34,11 @@ jobs:
     name: Aspire kind integration
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    env:
+      ASPIRE_APPHOST: server/aspire/apphost.go
+      ASPIRE_CLI_TELEMETRY_OPTOUT: "true"
+      CAO_ASPIRE_MODE: kind
+      CAO_LOCAL_KIND_CLUSTER: cao-local
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -42,22 +47,21 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - uses: actions/setup-dotnet@d4c94342e560b34958eacfc5d055d21461ed1c5d # v5.0.0
-        with:
-          dotnet-version: 10.0.x
       - uses: actions/setup-go@44694675825211faa026b3c33043df3e48a5fa00 # v6.0.0
         with:
-          go-version-file: server/go.mod
+          go-version-file: server/aspire/go.mod
           cache-dependency-path: server/go.sum
       - uses: Azure/setup-kubectl@776406bce94f63e41d621b960d78ee25c8b76ede # v4.0.1
         with:
           version: v1.37.2
       - name: Install kind and Aspire CLI
         run: |
+          set -euo pipefail
           go install sigs.k8s.io/kind@v0.33.0
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
-          dotnet tool install --global Aspire.Cli --version 13.6.5
-          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+          curl --fail --silent --show-error --location --proto '=https' https://aspire.dev/install.sh |
+            bash -s -- --version 17.0.0
+          echo "$HOME/.aspire/bin" >> "$GITHUB_PATH"
       - name: Install Node dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Test Kubernetes helper contracts
@@ -67,22 +71,20 @@ jobs:
           ASPIRE_CLI_START_TIMEOUT: "300"
         run: |
           set -euo pipefail
-          aspire start --apphost server/kubernetes/aspire/apphost.cs
-          aspire wait database --status down --timeout 1800 --apphost server/kubernetes/aspire/apphost.cs
-          logs="$(aspire logs database --tail 100 --apphost server/kubernetes/aspire/apphost.cs)"
+          aspire start --apphost "$ASPIRE_APPHOST" --non-interactive --nologo
+          aspire wait database --status down --timeout 1800 --apphost "$ASPIRE_APPHOST"
+          logs="$(aspire logs database --tail 100 --apphost "$ASPIRE_APPHOST")"
           printf '%s\n' "$logs"
           grep -Fq 'CAO database provisioning and explicit grants complete' <<< "$logs"
       - name: Test local Kubernetes maintenance, snapshot ingestion, hosted HTTPS and OTel
         env:
           CAO_KUBERNETES_INTEGRATION: "1"
-          CAO_LOCAL_KIND_CLUSTER: cao-local
         run: |
           set -euo pipefail
-          kind export kubeconfig --name cao-local
           node --test tests/integration/kubernetes-kind.test.mjs
-          resources="$(aspire describe --format Json --non-interactive --nologo --apphost server/kubernetes/aspire/apphost.cs)"
-          error_spans="$(aspire otel spans --has-error --format Json --non-interactive --nologo --apphost server/kubernetes/aspire/apphost.cs)"
-          error_logs="$(aspire otel logs --severity Error --format Json --non-interactive --nologo --apphost server/kubernetes/aspire/apphost.cs)"
+          resources="$(aspire describe --format Json --non-interactive --nologo --apphost "$ASPIRE_APPHOST")"
+          error_spans="$(aspire otel spans --has-error --format Json --non-interactive --nologo --apphost "$ASPIRE_APPHOST")"
+          error_logs="$(aspire otel logs --severity Error --format Json --non-interactive --nologo --apphost "$ASPIRE_APPHOST")"
           RESOURCES="$resources" ERROR_SPANS="$error_spans" ERROR_LOGS="$error_logs" node --input-type=module -e '
             import assert from "node:assert/strict";
             import { assessAspireTelemetry } from "./tests/integration/kubernetes-kind.test.mjs";
@@ -98,18 +100,18 @@ jobs:
       - name: Show Aspire diagnostics
         if: failure()
         run: |
-          aspire describe --apphost server/kubernetes/aspire/apphost.cs || true
-          aspire otel spans --has-error --apphost server/kubernetes/aspire/apphost.cs || true
-          aspire otel logs --severity Error --apphost server/kubernetes/aspire/apphost.cs || true
-          for resource in prepare build database; do
-            aspire logs "$resource" --tail 100 --apphost server/kubernetes/aspire/apphost.cs || true
+          aspire describe --apphost "$ASPIRE_APPHOST" || true
+          aspire otel spans --has-error --apphost "$ASPIRE_APPHOST" || true
+          aspire otel logs --severity Error --apphost "$ASPIRE_APPHOST" || true
+          for resource in kind prepare build database; do
+            aspire logs "$resource" --tail 100 --apphost "$ASPIRE_APPHOST" || true
           done
-          kubectl --context kind-cao-local get pods -A || true
+          kubectl --context "kind-$CAO_LOCAL_KIND_CLUSTER" get pods -A || true
           for namespace in cao-local-system cao-local; do
-            kubectl --context kind-cao-local -n "$namespace" get events --sort-by=.lastTimestamp || true
+            kubectl --context "kind-$CAO_LOCAL_KIND_CLUSTER" -n "$namespace" get events --sort-by=.lastTimestamp || true
           done
       - name: Stop Aspire and remove the CI cluster
         if: always()
         run: |
-          aspire stop --apphost server/kubernetes/aspire/apphost.cs || true
-          kind delete cluster --name cao-local || true
+          aspire stop --apphost "$ASPIRE_APPHOST" || true
+          kind delete cluster --name "$CAO_LOCAL_KIND_CLUSTER" || true

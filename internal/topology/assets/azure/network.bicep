@@ -1,7 +1,6 @@
 param location string
 param namePrefix string
 param baselineVirtualNetworkName string
-param postgresServerName string
 param archiveAllowedSourceCidrs array
 param gatewayAllowedSourceCidrs array
 
@@ -118,7 +117,7 @@ resource reverse 'Microsoft.Network/virtualNetworks/virtualNetworkPeerings@2024-
 }
 
 resource postgresDns 'Microsoft.Network/privateDnsZones@2024-06-01' existing = {
-  name: '${postgresServerName}.private.postgres.database.azure.com'
+  name: 'privatelink.postgres.database.azure.com'
 }
 
 resource postgresLink 'Microsoft.Network/privateDnsZones/virtualNetworkLinks@2024-06-01' = {

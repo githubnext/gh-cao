@@ -95,11 +95,3 @@ func solveContainerApps(ctx context.Context, input Requirements) (Solution, erro
 	result.Topology, err = resolveTopology(ctx, result.TOSCA, input.Features)
 	return result, err
 }
-
-// aspireProfile selects the AppHost publish profile for the requested features.
-func aspireProfile(features Features) string {
-	if features.SessionDataLake {
-		return "full-azure"
-	}
-	return "azure-container-apps"
-}

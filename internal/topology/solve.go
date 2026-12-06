@@ -112,10 +112,7 @@ func Solve(ctx context.Context, input Requirements) (Solution, error) {
 	if err := input.Features.validate(); err != nil {
 		return result, err
 	}
-	if input.Features.Deployment == "azure-container-apps" {
-		return solveContainerApps(ctx, input)
-	}
-	return solveCompact(ctx, input)
+	return solveContainerApps(ctx, input)
 }
 
 func solveHosts(input Requirements, location any, appName string) (*Parameters, error) {
@@ -175,21 +172,9 @@ func solveHosts(input Requirements, location any, appName string) (*Parameters, 
 			return nil, fmt.Errorf("invalid archive repository scope")
 		}
 	}
-	// `aspire publish` derives baseline resource names, so optional hosts name
-	// the deployed baseline resources explicitly instead of guessing them.
-	for _, name := range []struct{ field, value, pattern string }{
-		{"containerRegistryName", hosts.ContainerRegistryName, `^[a-zA-Z0-9]{5,50}$`},
-		{"baselineVirtualNetworkName", hosts.BaselineVirtualNetworkName, `^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,62}[a-zA-Z0-9_]$`},
-		{"postgresServerName", hosts.PostgresServerName, `^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$`},
-	} {
-		if !match(name.pattern, name.value) {
-			return nil, fmt.Errorf("optional hosts require azure.hosts.%s naming the deployed Aspire baseline resource", name.field)
-		}
-	}
 	cidrs := func(values []string) []string { return append([]string{}, values...) }
 	values := map[string]any{
-		"location": location, "namePrefix": appName, "baselineVirtualNetworkName": hosts.BaselineVirtualNetworkName,
-		"postgresServerName": hosts.PostgresServerName, "containerRegistryName": hosts.ContainerRegistryName,
+		"location": location, "namePrefix": appName,
 		"sessionDataLakeEnabled": features.SessionDataLake, "webhookGatewayEnabled": features.WebhookGateway,
 		"administrator": administrator, "sshPublicKey": hosts.SSHPublicKey, "vmSize": size,
 		"archiveAllowedSourceCidrs": cidrs(hosts.ArchiveAllowedSourceCIDRs), "gatewayAllowedSourceCidrs": cidrs(hosts.GatewayAllowedSourceCIDRs),

@@ -15,7 +15,15 @@ import (
 	"strings"
 )
 
-const aspireMainTemplate = "aspire/main.bicep"
+const deploymentTemplate = "deploy.bicep"
+
+var aspireDeploymentModules = []string{
+	"aspire/main.bicep",
+	"aspire/db-provision/db-provision.bicep",
+	"aspire/dashboard/dashboard.bicep",
+	"aspire/collector/collector.bicep",
+	"aspire/backfill/backfill.bicep",
+}
 
 var bicepParameterPattern = regexp.MustCompile(`(?m)^param\s+([A-Za-z_][A-Za-z0-9_]*)\b`)
 
@@ -60,8 +68,8 @@ func hashAspire(ctx context.Context, directory string) (map[string]string, error
 	if err != nil {
 		return nil, err
 	}
-	if _, exists := hashes[aspireMainTemplate]; !exists {
-		return nil, fmt.Errorf("aspire publish did not produce %s", aspireMainTemplate)
+	if err := requireAspireModules(hashes); err != nil {
+		return nil, err
 	}
 	return hashes, nil
 }
@@ -91,19 +99,24 @@ func readAspireManifest(directory string) (map[string]string, error) {
 			return nil, fmt.Errorf("invalid aspire manifest entry: %s", name)
 		}
 	}
-	if _, exists := manifest.Aspire[aspireMainTemplate]; !exists {
-		return nil, fmt.Errorf("container apps bundle is missing %s", aspireMainTemplate)
+	if err := requireAspireModules(manifest.Aspire); err != nil {
+		return nil, err
 	}
 	return manifest.Aspire, nil
 }
 
-// verifyAspireParameters requires every emitted deployment parameter to be
-// declared by the published template, so stale contracts fail before review.
-func verifyAspireParameters(directory string, parameters []byte) error {
-	template, err := os.ReadFile(filepath.Join(directory, filepath.FromSlash(aspireMainTemplate)))
-	if err != nil {
-		return err
+func requireAspireModules(hashes map[string]string) error {
+	for _, name := range aspireDeploymentModules {
+		if _, exists := hashes[name]; !exists {
+			return fmt.Errorf("aspire publication is missing %s", name)
+		}
 	}
+	return nil
+}
+
+// The composition template owns the reviewed parameter surface. Bicep checks
+// the bindings from this surface to the separately published modules.
+func verifyDeploymentParameters(template, parameters []byte) error {
 	declared := map[string]bool{}
 	for _, match := range bicepParameterPattern.FindAllSubmatch(template, -1) {
 		declared[string(match[1])] = true
@@ -122,7 +135,7 @@ func verifyAspireParameters(directory string, parameters []byte) error {
 	}
 	slices.Sort(unknown)
 	if len(unknown) > 0 {
-		return fmt.Errorf("parameters.json names parameters not declared by %s: %s", aspireMainTemplate, strings.Join(unknown, ", "))
+		return fmt.Errorf("parameters.json names parameters not declared by %s: %s", deploymentTemplate, strings.Join(unknown, ", "))
 	}
 	return nil
 }

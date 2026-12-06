@@ -19,6 +19,7 @@ const ingestionSeconds = positive("CAO_ASPIRE_TEST_INGESTION_SECONDS", 300);
 const env = {
   ...process.env,
   ASPIRE_CLI_TELEMETRY_OPTOUT: "true",
+  CAO_ASPIRE_MODE: "dashboard",
   CAO_ASPIRE_EPHEMERAL_POSTGRES: "true",
   CAO_ASPIRE_COLLECTOR: "simulator",
 };

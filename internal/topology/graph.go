@@ -18,66 +18,44 @@ var contracts = map[string][]string{
 	"archive-adx": {"feature-network", "archive-blob"}, "archive-approval": {}, "archive-acquisition": {},
 	"session-data-lake": {"archive-host", "archive-blob", "archive-adx", "archive-approval", "archive-acquisition", "sign-in-app"},
 	"gateway-apps":      {}, "gateway-policy": {}, "gateway-receive-secrets": {}, "gateway-dispatch-secrets": {},
-	"gateway-receive":  {"feature-network", "registry", "database-provisioning", "gateway-policy", "gateway-apps", "gateway-receive-secrets", "gateway-dispatch"},
-	"gateway-dispatch": {"feature-network", "registry", "database-provisioning", "gateway-policy", "gateway-apps", "gateway-dispatch-secrets"},
-	"webhook-gateway":  {"gateway-receive", "gateway-dispatch"},
-	"vm":               {"network", "managed-disk"}, "managed-disk": {},
-	"runtime-secrets": {}, "runtime-image": {}, "runtime-activation": {},
+	"gateway-receive":    {"feature-network", "registry", "database-provisioning", "gateway-policy", "gateway-apps", "gateway-receive-secrets", "gateway-dispatch"},
+	"gateway-dispatch":   {"feature-network", "registry", "database-provisioning", "gateway-policy", "gateway-apps", "gateway-dispatch-secrets"},
+	"webhook-gateway":    {"gateway-receive", "gateway-dispatch"},
+	"runtime-activation": {},
 }
 
 var external = map[string]bool{
 	"sign-in-app": true, "archive-approval": true, "archive-acquisition": true,
 	"gateway-apps": true, "gateway-policy": true, "gateway-receive-secrets": true, "gateway-dispatch-secrets": true,
-	"runtime-secrets": true, "runtime-image": true, "runtime-activation": true,
-	"collector-app": true, "collector-inventory": true,
+	"runtime-activation": true,
+	"collector-app":      true, "collector-inventory": true,
 }
 
 func (f Features) validate() error {
+	if f.Deployment != "azure-container-apps" {
+		return fmt.Errorf("unsupported features.deployment; use azure-container-apps")
+	}
 	for name, pair := range map[string]struct {
 		value   string
 		choices []string
 	}{
-		"deployment": {f.Deployment, []string{"single-vm", "minimal-azure", "azure-container-apps"}},
-		"ingress":    {f.Ingress, []string{"public", "private"}},
-		"analytics":  {f.Analytics, []string{"none", "adx"}},
-		"telemetry":  {f.Telemetry, []string{"none", "otlp"}},
+		"ingress":   {f.Ingress, []string{"public", "private"}},
+		"analytics": {f.Analytics, []string{"none", "adx"}},
+		"telemetry": {f.Telemetry, []string{"none", "otlp"}},
 	} {
 		if !slices.Contains(pair.choices, pair.value) {
 			return fmt.Errorf("unsupported features.%s", name)
 		}
 	}
 	if f.Ingress != "public" || f.Analytics != "none" || f.Telemetry != "none" {
-		return fmt.Errorf("compact and Container Apps deployments support public hosted OAuth only")
-	}
-	if f.Deployment != "azure-container-apps" && (f.SessionDataLake || f.WebhookGateway) {
-		return fmt.Errorf("optional managed hosts require the Container Apps deployment")
+		return fmt.Errorf("container apps deployments support public hosted OAuth only")
 	}
 	return nil
 }
 
-func dependencies(id string, f Features) []string {
-	if f.Deployment == "azure-container-apps" {
-		switch id {
-		case "dashboard":
-			return []string{"database-provisioning", "job-environment", "registry", "secrets", "runtime-activation", "collection"}
-		default:
-			return slices.Clone(contracts[id])
-		}
-	}
-	if f.Deployment != "azure-container-apps" {
-		switch id {
-		case "dashboard":
-			return []string{"vm", "postgres", "sign-in-app", "runtime-secrets", "runtime-image", "runtime-activation", "collection"}
-		case "postgres":
-			if f.Deployment == "single-vm" {
-				return []string{"vm", "managed-disk"}
-			}
-			return []string{"network"}
-		case "database-provisioning":
-			return []string{"postgres", "runtime-secrets"}
-		case "collection":
-			return []string{"vm", "database-provisioning", "runtime-image", "runtime-secrets", "collector-app", "collector-inventory"}
-		}
+func dependencies(id string, _ Features) []string {
+	if id == "dashboard" {
+		return []string{"database-provisioning", "job-environment", "registry", "secrets", "runtime-activation", "collection"}
 	}
 	return slices.Clone(contracts[id])
 }

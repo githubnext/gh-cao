@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"maps"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -21,31 +22,8 @@ func (f publisherFunc) Publish(ctx context.Context, output, profile string) erro
 	return f(ctx, output, profile)
 }
 
-// aspireTemplate mimics the parameter surface of `aspire publish` output.
-func aspireTemplate(omit ...string) []byte {
-	names := []string{"location", "resourceGroupName", "dashboard_containerimage"}
-	for _, parameter := range containerAppsParameters {
-		names = append(names, parameter.Aspire)
-	}
-	slices.Sort(names)
-	names = slices.Compact(names)
-	var template strings.Builder
-	template.WriteString("targetScope = 'subscription'\n\n")
-	for _, name := range names {
-		if !slices.Contains(omit, name) {
-			fmt.Fprintf(&template, "param %s string\n", name)
-		}
-	}
-	for _, name := range slices.Sorted(maps.Values(containerAppsSecretParameters)) {
-		if !slices.Contains(omit, name) {
-			fmt.Fprintf(&template, "\n@secure()\nparam %s string\n", name)
-		}
-	}
-	template.WriteString("\nresource rg 'Microsoft.Resources/resourceGroups@2023-07-01' = {\n  name: resourceGroupName\n  location: location\n}\n")
-	return []byte(template.String())
-}
-
-func aspireTestPublisher(t *testing.T, profiles *[]string, omit ...string) Publisher {
+// The fixture models split publication without creating Azure workload resources.
+func aspireTestPublisher(t *testing.T, profiles *[]string) Publisher {
 	t.Helper()
 	return publisherFunc(func(ctx context.Context, output, profile string) error {
 		if err := ctx.Err(); err != nil {
@@ -54,13 +32,42 @@ func aspireTestPublisher(t *testing.T, profiles *[]string, omit ...string) Publi
 		if profiles != nil {
 			*profiles = append(*profiles, profile)
 		}
-		if err := os.MkdirAll(filepath.Join(output, "apps"), 0o700); err != nil {
-			return err
+		common := "location apps_outputs_azure_container_apps_environment_default_domain apps_outputs_azure_container_apps_environment_id " +
+			"apps_outputs_azure_container_registry_endpoint apps_outputs_azure_container_registry_managed_identity_id postgres_run_retention_days_value "
+		collector := "collector_vault_outputs_name github_app_id_value native_inventory_digest_value control_repository_value"
+		workloads := map[string]string{
+			"db-provision": "provision_vault_outputs_name postgres_outputs_hostname",
+			"dashboard": "web_vault_outputs_name trusted_proxy_cidrs_value github_client_id_value github_admin_users_value " +
+				"github_allowed_orgs_value github_allowed_teams_value github_allowed_users_value github_app_id_value native_inventory_digest_value",
+			"collector": collector,
+			"backfill":  collector,
 		}
-		if err := os.WriteFile(filepath.Join(output, "main.bicep"), aspireTemplate(omit...), 0o600); err != nil {
-			return err
+		var infrastructure strings.Builder
+		infrastructure.WriteString("targetScope = 'subscription'\nparam location string\nparam resourceGroupName string\nparam principalId string\n")
+		for _, name := range slices.Sorted(maps.Values(containerAppsSecretParameters)) {
+			fmt.Fprintf(&infrastructure, "@secure()\nparam %s string\n", name)
 		}
-		return os.WriteFile(filepath.Join(output, "apps", "apps.module.bicep"), []byte("param location string\n"), 0o600)
+		for _, name := range []string{"apps_AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN", "apps_AZURE_CONTAINER_APPS_ENVIRONMENT_ID",
+			"apps_AZURE_CONTAINER_REGISTRY_ENDPOINT", "apps_AZURE_CONTAINER_REGISTRY_MANAGED_IDENTITY_ID",
+			"provision_vault_name", "web_vault_name", "collector_vault_name", "postgres_hostName"} {
+			fmt.Fprintf(&infrastructure, "output %s string = 'fixture'\n", name)
+		}
+		for _, workload := range slices.Sorted(maps.Keys(workloads)) {
+			role := strings.ReplaceAll(workload, "-", "_")
+			fmt.Fprintf(&infrastructure, "output %s_identity_id string = 'fixture'\noutput %s_identity_clientId string = 'fixture'\n", role, role)
+			var module strings.Builder
+			for _, name := range strings.Fields(common + workloads[workload] + " " + role + "_containerimage " +
+				role + "_identity_outputs_id " + role + "_identity_outputs_clientid") {
+				fmt.Fprintf(&module, "param %s string\n", name)
+			}
+			if err := os.MkdirAll(filepath.Join(output, workload), 0o700); err != nil {
+				return err
+			}
+			if err := os.WriteFile(filepath.Join(output, workload, workload+".bicep"), []byte(module.String()), 0o600); err != nil {
+				return err
+			}
+		}
+		return os.WriteFile(filepath.Join(output, "main.bicep"), []byte(infrastructure.String()), 0o600)
 	})
 }
 
@@ -176,7 +183,7 @@ func TestContainerAppsAspireBundle(t *testing.T) {
 		example, profile string
 	}{
 		{"azure-container-apps", "azure-container-apps"},
-		{"full-azure", "full-azure"},
+		{"full-azure", "azure-container-apps"},
 	} {
 		t.Run(test.example, func(t *testing.T) {
 			content, err := ExampleFor(test.example)
@@ -209,22 +216,25 @@ func TestContainerAppsAspireBundle(t *testing.T) {
 			if err := json.Unmarshal(raw, &manifest); err != nil {
 				t.Fatal(err)
 			}
-			if !slices.Equal(slices.Sorted(maps.Keys(manifest.Aspire)), []string{"aspire/apps/apps.module.bicep", "aspire/main.bicep"}) {
+			if !slices.Equal(slices.Sorted(maps.Keys(manifest.Aspire)), []string{
+				"aspire/backfill/backfill.bicep", "aspire/collector/collector.bicep", "aspire/dashboard/dashboard.bicep",
+				"aspire/db-provision/db-provision.bicep", "aspire/main.bicep",
+			}) {
 				t.Fatalf("manifest does not hash every published file: %v", manifest.Aspire)
 			}
 			script, err := os.ReadFile(filepath.Join(directory, "scripts", "what-if.sh"))
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !strings.Contains(string(script), `az deployment sub what-if --subscription "$1" --location "$2"`) ||
-				!strings.Contains(string(script), "--template-file aspire/main.bicep --parameters @parameters.json") {
-				t.Fatalf("what-if script does not target the subscription-scoped Aspire template: %s", script)
+			if !strings.Contains(string(script), `az deployment sub what-if --subscription "$subscription" --location "$location"`) ||
+				!strings.Contains(string(script), `--template-file deploy.bicep --parameters @parameters.json "principalId=$principal" "$@"`) {
+				t.Fatalf("what-if script does not target the subscription deployment entry point: %s", script)
 			}
 			validate, err := os.ReadFile(filepath.Join(directory, "scripts", "validate.sh"))
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !strings.Contains(string(validate), "bicep build 'aspire/main.bicep'") || !strings.Contains(string(validate), "bicep build 'aspire/apps/apps.module.bicep'") {
+			if !strings.Contains(string(validate), "bicep build 'deploy.bicep'") || !strings.Contains(string(validate), "bicep build 'aspire/backfill/backfill.bicep'") {
 				t.Fatalf("validation script omits published templates: %s", validate)
 			}
 
@@ -270,10 +280,15 @@ func TestContainerAppsAspireBundleRejectsInvalidPublication(t *testing.T) {
 		want      string
 	}{
 		{"nil-publisher", nil, "requires an Aspire publisher"},
-		{"undeclared-parameter", aspireTestPublisher(t, nil, "github_app_id", "session_secret"), "github_app_id, session_secret"},
 		{"missing-main", publisherFunc(func(_ context.Context, output, _ string) error {
 			return os.MkdirAll(output, 0o700)
-		}), "did not produce aspire/main.bicep"},
+		}), "missing aspire/main.bicep"},
+		{"missing-workload", publisherFunc(func(ctx context.Context, output, profile string) error {
+			if err := aspireTestPublisher(t, nil).Publish(ctx, output, profile); err != nil {
+				return err
+			}
+			return os.Remove(filepath.Join(output, "collector", "collector.bicep"))
+		}), "missing aspire/collector/collector.bicep"},
 		{"symlink", publisherFunc(func(ctx context.Context, output, profile string) error {
 			if err := aspireTestPublisher(t, nil).Publish(ctx, output, profile); err != nil {
 				return err
@@ -298,6 +313,66 @@ func TestContainerAppsAspireBundleRejectsInvalidPublication(t *testing.T) {
 				t.Fatalf("failed generation published output or left staging files: %v, %v", entries, err)
 			}
 		})
+	}
+}
+
+func TestSubscriptionWhatIfPassesReviewedPhase(t *testing.T) {
+	directory := t.TempDir()
+	scripts := filepath.Join(directory, "scripts")
+	if err := os.Mkdir(scripts, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	script := filepath.Join(scripts, "what-if.sh")
+	if err := os.WriteFile(script, []byte(subscriptionWhatIfScript(deploymentTemplate, "parameters.json")), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(directory, "az"), []byte("#!/bin/sh\nprintf '%s\\n' \"$@\"\n"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", directory+string(os.PathListSeparator)+os.Getenv("PATH"))
+	base := []string{"deployment", "sub", "what-if", "--subscription", "subscription", "--location", "eastus",
+		"--template-file", "deploy.bicep", "--parameters", "@parameters.json", "principalId=principal"}
+	for _, phase := range []string{"", `{"phase": "provisioning", "provisioningImage": {"repository": "db-provision", "sha256": "` + strings.Repeat("a", 64) + `"}}`} {
+		args := []string{script, "subscription", "eastus", "principal"}
+		want := slices.Clone(base)
+		if phase != "" {
+			args = append(args, phase)
+			want = append(want, "workloads="+phase)
+		}
+		out, err := exec.Command("sh", args...).CombinedOutput()
+		if err != nil || string(out) != strings.Join(want, "\n")+"\n" {
+			t.Fatalf("unexpected what-if arguments for phase %q: %q, %v", phase, out, err)
+		}
+	}
+}
+
+func TestOptionalWhatIfRequiresDeployedNames(t *testing.T) {
+	directory := t.TempDir()
+	scripts := filepath.Join(directory, "scripts")
+	if err := os.Mkdir(scripts, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	script := filepath.Join(scripts, "what-if-optional.sh")
+	if err := os.WriteFile(script, []byte(optionalWhatIfScript), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(directory, "az"), []byte("#!/bin/sh\nprintf '%s\\n' \"$@\"\n"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", directory+string(os.PathListSeparator)+os.Getenv("PATH"))
+	for _, names := range [][]string{nil, {"", "registry"}, {"aspire-vnet", ""}} {
+		args := append([]string{script, "subscription", "resource-group"}, names...)
+		out, err := exec.Command("sh", args...).CombinedOutput()
+		if err == nil || !bytes.Contains(out, []byte("BASELINE_VNET_NAME REGISTRY_NAME")) || bytes.Contains(out, []byte("deployment\n")) {
+			t.Fatalf("invalid optional parameters reached Azure CLI: %q, %v", out, err)
+		}
+	}
+	out, err := exec.Command("sh", script, "subscription", "resource-group", "aspire-vnet", "registry").CombinedOutput()
+	want := []string{"deployment", "group", "what-if", "--subscription", "subscription", "--resource-group", "resource-group",
+		"--template-file", "optional/hosts.bicep", "--parameters", "@optional/parameters.json",
+		"baselineVirtualNetworkName=aspire-vnet", "containerRegistryName=registry"}
+	if err != nil || string(out) != strings.Join(want, "\n")+"\n" {
+		t.Fatalf("optional what-if did not pass the deployed names: %q, %v", out, err)
 	}
 }
 

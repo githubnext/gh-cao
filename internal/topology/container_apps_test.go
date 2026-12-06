@@ -51,13 +51,9 @@ func TestContainerAppsValidation(t *testing.T) {
 		{"removed-image", func(r *Requirements) {
 			r.Azure.Parameters["dashboardImage"] = "examplecaoacr.azurecr.io/server@sha256:" + strings.Repeat("a", 64)
 		}, "dashboardImage was removed for Container Apps"},
-		{"removed-registry", func(r *Requirements) { r.Azure.Parameters["containerRegistryName"] = "examplecaoacr" }, "builds the images, creates the container registry"},
+		{"removed-registry", func(r *Requirements) { r.Azure.Parameters["containerRegistryName"] = "examplecaoacr" }, "the Aspire AppHost defines the images, container registry and Key Vault names"},
 		{"removed-activation", func(r *Requirements) { r.Azure.Parameters["runtimeEnabled"] = false }, "runtimeEnabled was removed"},
 		{"comma-in-list", func(r *Requirements) { r.Azure.Parameters["githubAllowedTeams"] = []string{"org/a,b"} }, "must not contain commas"},
-		{"hosts-without-baseline-names", func(r *Requirements) {
-			*r = withHosts(t)
-			r.Azure.Hosts.ContainerRegistryName = ""
-		}, "azure.hosts.containerRegistryName"},
 		{"missing-location", func(r *Requirements) { delete(r.Azure.Parameters, "location") }, "dependency missing: location"},
 		{"missing-proxy-policy", func(r *Requirements) { delete(r.Azure.Parameters, "trustedProxyCidrs") }, "reviewed trustedProxyCidrs"},
 		{"public-proxy", func(r *Requirements) { r.Azure.Parameters["trustedProxyCidrs"] = []string{"0.0.0.0/0"} }, "private IPv4 or loopback"},
@@ -180,10 +176,12 @@ func TestContainerAppsBundleAndActivation(t *testing.T) {
 	}
 	for name, aspireName := range containerAppsSecretParameters {
 		ref := raw.Parameters[aspireName].Reference
-		if ref == nil || ref.KeyVault.ID != input.Azure.SecretVaultID || ref.SecretName != input.Azure.Secrets[name] {
+		if ref == nil || ref.KeyVault.ID != input.Azure.SecretVaultID || ref.SecretName != input.Azure.Secrets[name] ||
+			ref.SecretVersion != input.Azure.SecretVersions[name] {
 			t.Fatalf("lost vault reference for %s", name)
 		}
 	}
+
 	want := map[string]string{
 		"location": "eastus", "resourceGroupName": "example-containers", "github_client_id": "example-client-id",
 		"github_allowed_orgs": "example-org", "github_allowed_teams": "", "github_allowed_users": "",
@@ -211,5 +209,22 @@ func TestContainerAppsBundleAndActivation(t *testing.T) {
 	}
 	if !strings.Contains(string(files["README.md"]), "CAO_ASPIRE_DEPLOYMENT=azure-container-apps") {
 		t.Fatal("README omits the Aspire publish profile")
+	}
+}
+
+func TestContainerAppsRequiresPinnedPostgresSecretVersions(t *testing.T) {
+	content, err := Example()
+	if err != nil {
+		t.Fatal(err)
+	}
+	input, err := Parse(content)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, version := range []string{"", "latest"} {
+		input.Azure.SecretVersions["postgresRuntimePassword"] = version
+		if _, err := Solve(context.Background(), input); err == nil || !strings.Contains(err.Error(), "postgresRuntimePassword requires a pinned") {
+			t.Fatalf("accepted runtime password version %q: %v", version, err)
+		}
 	}
 }

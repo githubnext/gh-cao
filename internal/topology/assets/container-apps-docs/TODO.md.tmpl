@@ -10,14 +10,14 @@
 - Create the read-only collection App, store its private key in the input
   vault, review its installations and pin the reviewed source inventory digest.
 - Review MANIFEST.md, RULES.md, GITHUB-APPS.md and AGENT-MCP.md. MCP stays off.
-- Validate Bicep and independently review the subscription-scope what-if of
-  aspire/main.bicep; generation is not apply.
-- Deploy infrastructure without admitting users, then wait for successful
-  exact provisioning and inventory pinning before admitting users. Verify
+- Validate Bicep and review the subscription-scope what-if of deploy.bicep
+  for each phase and the independently approved deployment principal.
+- Deploy infrastructure, then the manual provisioning job. Verify the exact
+  job execution and pin inventory before deploying the runtime phase. Verify
   webhook admission, collection progress and backlog.
 - Confirm HTTPS/OAuth, trusted proxy peers and spoof rejection, private verified
   PostgreSQL TLS, image digests, readiness, logs, retention and restore.
-- Explicitly accept single-replica/database failure domains and the unencrypted
+- Explicitly accept non-HA PostgreSQL and the unencrypted
   private ingress-to-container hop, or design a separately reviewed alternative.
 
 No checkbox is completed by static validation. Missing evidence remains unknown.

@@ -12,6 +12,7 @@ on:
       - internal/dashboardquery/**
       - internal/valueprocedure/**
       - internal/cli/**
+      - internal/topology/**
       - go.mod
       - go.sum
 
@@ -46,6 +47,7 @@ on:
       - internal/dashboardquery/**
       - internal/valueprocedure/**
       - internal/cli/**
+      - internal/topology/**
       - go.mod
       - go.sum
 
@@ -413,26 +415,11 @@ jobs:
             "$RUNNER_TEMP/bicep" | sha256sum --check
           chmod 700 "$RUNNER_TEMP/bicep"
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
-      - name: Publish and compile every deployment profile
+      - name: Generate and check real Aspire deployment bundles
         run: |
           set -euo pipefail
-          args=()
-          for p in postgres-admin-password postgres-owner-password postgres-runtime-password \
-            postgres-run-retention-days github-client-id github-client-secret github-admin-users \
-            github-allowed-orgs github-allowed-teams github-allowed-users trusted-proxy-cidrs \
-            session-secret github-webhook-secret github-app-id native-inventory-digest \
-            control-repository collector-private-key; do
-            args+=("Parameters__${p}=PLACEHOLDER")
-          done
-          for profile in azure-container-apps full-azure; do
-            out="$RUNNER_TEMP/aspire-publish-$profile"
-            env "${args[@]}" CAO_ASPIRE_DEPLOYMENT="$profile" aspire publish \
-              --apphost server/aspire/apphost.go -o "$out" --non-interactive --nologo
-            test -f "$out/main.bicep"
-            while IFS= read -r -d '' template; do
-              bicep build "$template" --stdout > /dev/null
-            done < <(find "$out" -name '*.bicep' -print0)
-          done
+          aspire --version
+          go test ./internal/topology -run '^TestDeploymentSamples$' -count=1
       - name: Install golangci-lint
         run: go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.14.0
       - name: Check formatting

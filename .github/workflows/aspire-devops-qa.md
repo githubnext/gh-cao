@@ -40,7 +40,6 @@ network:
     - github
     - node
     - go
-    - dotnet
     - chrome
     - playwright
 tools:
@@ -104,10 +103,6 @@ pre-agent-steps:
         sudo apt-get install -y --no-install-recommends postgresql
       fi
       ls /usr/lib/postgresql/*/bin/initdb
-  - name: Set up .NET
-    uses: actions/setup-dotnet@d4c94342e560b34958eacfc5d055d21461ed1c5d # v5.0.0
-    with:
-      dotnet-version: 10.0.x
   - name: Install the Aspire CLI and restore the AppHost SDK
     run: |
       curl --fail -sSL --proto '=https' https://aspire.dev/install.sh | bash -s -- --version 17.0.0

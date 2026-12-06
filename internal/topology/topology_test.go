@@ -45,8 +45,7 @@ func withHosts(t *testing.T) Requirements {
 	input.Azure.Hosts = &Hosts{
 		SSHPublicKey:              strings.TrimSpace(string(ssh.MarshalAuthorizedKey(public))),
 		ArchiveAllowedSourceCIDRs: []string{"203.0.113.0/24"}, GatewayAllowedSourceCIDRs: []string{"192.0.2.0/24"},
-		ArchiveRepositories: []string{"octo/api"}, ContainerRegistryName: "exampleacr",
-		BaselineVirtualNetworkName: "network-abc123", PostgresServerName: "postgres-abc123",
+		ArchiveRepositories: []string{"octo/api"},
 	}
 	for _, name := range additionalRuntimeSecrets(input.Features) {
 		input.Azure.Secrets[name] = "test-" + strings.ToLower(name)

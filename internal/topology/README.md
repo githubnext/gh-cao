@@ -1,8 +1,7 @@
 # Topology solver
 
 This Go package resolves CAO deployment requirements offline and generates
-review-only Azure deployment bundles, including Container Apps and compact
-hosted Go deployments.
+review-only Azure Container Apps deployment bundles.
 
 The solver derives dependencies from generated **TOSCA Simple Profile 1.3**
 node-template requirement assignments and uses a deterministic standard-library
@@ -39,14 +38,17 @@ offline bundle checking do not require Bicep, Aspire, Node.js or Azure access.
 Container Apps generation also requires the Aspire CLI 17.0.0 and the CAO Go
 AppHost (`server/aspire/apphost.go`; the CLI's `--apphost` flag selects it).
 `AspireCLI` runs `aspire publish --apphost <apphost.go> -o <stage>/aspire
---non-interactive --nologo` with `CAO_ASPIRE_DEPLOYMENT=azure-container-apps`,
-or `full-azure` when the session data lake is selected, and passes
+--non-interactive --nologo` with `CAO_ASPIRE_DEPLOYMENT=azure-container-apps` and passes
 `PLACEHOLDER` for every AppHost parameter so no secret reaches publication.
-The published subscription-scoped `aspire/main.bicep` and its modules are
-hashed into `manifest.json`; `parameters.json` is an ARM parameter document
-keyed by the AppHost's Bicep parameter names, with Key Vault references for
-secrets. Generation rejects any parameter the published template does not
-declare. Compact profiles keep their embedded Bicep templates.
+The unmodified publication is hashed into `manifest.json`. The generated
+`deploy.bicep` binds `parameters.json` and outputs of `aspire/main.bicep` to
+the separate Aspire workload modules. Generation checks the entry point and
+its module bindings, keeping secrets as ARM Key Vault references. The entry
+point deploys only infrastructure by default; operators explicitly select
+provisioning or runtime and supply image repository/digest pairs. PostgreSQL
+references pin Key Vault secret versions for every phase.
+The optional template, not the AppHost baseline, owns the bundled session
+lake. Deploy it separately with the VNet and registry names emitted by Aspire.
 
 ## Supported profiles
 
@@ -54,9 +56,7 @@ Only the `azure` backend and requirements version `1` are implemented.
 
 | Deployment | Hosting and database | Feature scope |
 | --- | --- | --- |
-| `single-vm` | Hosted Go and local PostgreSQL on one persistent VM | Public OAuth; co-resident continuous collection |
-| `minimal-azure` | Hosted Go VM and private Azure PostgreSQL | Public OAuth; co-resident continuous collection |
-| `azure-container-apps` | Container Apps Consumption and private Azure PostgreSQL | Public OAuth; always-on collector app; staged runtime activation; optional separately staged session lake and webhook gateway hosts |
+| `azure-container-apps` | Container Apps Consumption and private Azure PostgreSQL | Public OAuth; always-on collector app; optional separately staged session lake and webhook gateway hosts |
 
 Continuous native collection is the only hosted acquisition path; Actions
 snapshot ingestion and `features.acquisition` were removed, and requirements
@@ -73,10 +73,10 @@ combinations fail rather than silently adding services or changing profiles.
 1. **Parse requirements** (`model.go`): `Parse` applies feature defaults and
    rejects unknown fields, invalid types, nulls, aliases, multiple YAML documents
    and input larger than 1 MiB.
-2. **Validate the provider contract** (`solve.go`, `compact.go`,
+2. **Validate the provider contract** (`solve.go`, `validation.go`,
    `container_apps.go`): `Solve` checks feature compatibility,
    parameters, OAuth allowlists, explicit retention and Key Vault references
-   against the selected embedded ARM parameter definitions.
+   against the Go requirement contract.
 3. **Resolve dependencies** (`tosca.go`, `graph.go`): extract nodes and edges
    from TOSCA node-template requirement definitions and assignments, then order
    and verify the exact component, dependency and node-kind contract. The
@@ -85,8 +85,9 @@ combinations fail rather than silently adding services or changing profiles.
    errors and advisory warnings. Bundle generation rejects strict errors;
    findings describe declared configuration, not observed readiness.
 5. **Build and check the bundle** (`bundle.go`, `bicep.go`, `diagrams.go`):
-   render embedded templates and runbooks, publish the Aspire AppHost for
-   Container Apps, validate Bicep in a private staging directory, bind outputs with SHA-256 hashes, and check the resulting bundle.
+   render runbooks and optional-host templates, publish the Aspire AppHost,
+   validate Bicep in a private staging directory, bind outputs with SHA-256
+   hashes, and check the resulting bundle.
 
 The main package entry points are:
 
@@ -94,14 +95,14 @@ The main package entry points are:
 | --- | --- |
 | `ExampleFor`, `InitExample` | Read or exclusively write a shipped requirements sample |
 | `Parse`, `Solve` | Convert YAML requirements into validated topology, TOSCA and Azure parameters |
-| `Generate` | Generate a checked bundle; requires a non-nil `BicepValidator`, and a `Publisher` for Container Apps |
+| `Generate` | Generate a checked bundle; requires a non-nil `BicepValidator` and Aspire `Publisher` |
 | `Check` | Re-resolve requirements and verify bundle contents, hashes and dependency order; reject drift, orphaned outputs and symlinks |
 | `CheckTopology` | Validate a topology projection against its selected feature contract |
 
 Bundles include `requirements.yaml`, `parameters.json`, `topology.yaml`,
 `topology.json`, `manifest.json`, architecture diagrams, rule reports, Bicep
-templates (embedded for compact profiles, `aspire/` publish output for
-Container Apps), operator runbooks and validation/what-if scripts. Optional feature
+templates from `aspire/`, the `deploy.bicep` entry point, operator runbooks
+and validation/what-if scripts. Optional feature
 infrastructure is included only when selected.
 
 ## Safety boundaries
@@ -125,20 +126,17 @@ resources.
 Run from the repository root:
 
 ```sh
-go generate ./internal/topology
 go test ./internal/topology
 ```
 
-Regenerate assets after changing the compact template contract. The generator
-compiles the compact ARM parameter contract into
-`assets/compact/main.generated.json`. Do not hand-edit this generated snapshot;
-regeneration requires the official Bicep CLI on `PATH`. The Container Apps
-requirement contract is defined in Go (`parameters.go`); keep
+The Container Apps requirement contract is defined in Go (`parameters.go`); keep
 `AppHostParameters` aligned with `server/aspire/publish.go`.
 
 Tests cover engine constraints, dependency contracts, fail-closed requirements,
 architecture rules, deterministic bundles, drift/symlink rejection, the Aspire
-publish contract and compiler behavior. `TestDeploymentSamples` compiles the
-compact samples with the actual Bicep compiler; missing Bicep is a failure, not
-passing evidence. Container Apps samples publish the real AppHost and are
-skipped when the Aspire CLI is not on `PATH`.
+publish contract and compiler behavior. `TestDeploymentSamples` publishes the
+real AppHost for both samples and compiles the output with the actual Bicep
+compiler; missing Bicep is a failure, not passing evidence. The samples are
+skipped when the Aspire CLI is not on `PATH`. `TestOptionalHostTemplatesCompile`
+also validates the generated optional-host bundle with Bicep independently of
+the Aspire CLI.
