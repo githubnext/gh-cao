@@ -3,6 +3,7 @@ package simulator
 import (
 	"errors"
 	"fmt"
+	"math/rand/v2"
 	"net/http"
 	"strconv"
 	"strings"
@@ -35,16 +36,28 @@ type HistoricalRun struct {
 	Attempt    int       `json:"run_attempt"`
 	CreatedAt  time.Time `json:"created_at"`
 	Status     string    `json:"status"`
-	Conclusion string    `json:"conclusion"`
+	Conclusion *string   `json:"conclusion"`
 }
 
-func (h History) Run(repository, offset int) HistoricalRun {
+func (s Scenario) HistoricalRun(repository, offset int) HistoricalRun {
+	s.defaults()
+	h := s.History
 	asOf, _ := time.Parse(time.RFC3339, h.AsOf)
 	created := asOf.Add(-time.Duration(offset) * (24 * time.Hour / time.Duration(h.RunsPerDay)))
-	return HistoricalRun{
-		ID: int64(repository*h.Days*h.RunsPerDay + offset + 1), Attempt: 1,
-		CreatedAt: created, Status: "completed", Conclusion: "success",
+	id := int64(repository*h.Days*h.RunsPerDay + offset + 1)
+	run := HistoricalRun{ID: id, Attempt: 1, CreatedAt: created, Status: "completed"}
+	// Empirical simulation weights from ten equally weighted workflows. Keep
+	// the draw independent of the PRNG that generates session length and cost.
+	rng := rand.New(rand.NewPCG(^uint64(s.Seed), uint64(id))) // #nosec G115,G404 -- synthetic workload.
+	switch draw := rng.IntN(10); {
+	case draw < 5:
+		run.Conclusion = new("success")
+	case draw == 5:
+		run.Conclusion = new("failure")
+	case draw < 8:
+		run.Conclusion = new("skipped")
 	}
+	return run
 }
 
 func historyPage(request *http.Request, total int) (int, int, int, bool) {
@@ -192,7 +205,7 @@ func (s Scenario) historyRunResource(name, resource string) (any, bool, error) {
 	if !ok {
 		return nil, false, nil
 	}
-	run := s.History.Run(index-1, offset)
+	run := s.HistoricalRun(index-1, offset)
 	switch {
 	case len(parts) == 2 && parts[1] == "artifacts":
 		return map[string]any{"total_count": 1, "artifacts": []any{map[string]any{
@@ -205,6 +218,9 @@ func (s Scenario) historyRunResource(name, resource string) (any, bool, error) {
 		}
 		if len(parts) == 4 && parts[3] == "jobs" {
 			return map[string]any{"total_count": 0, "jobs": []any{}}, true, nil
+		}
+		if len(parts) == 4 && parts[3] == "logs" {
+			return nil, true, errHistoryArtifactNotFound
 		}
 	}
 	return nil, false, nil
@@ -240,7 +256,7 @@ func (s Scenario) historyRuns(writer http.ResponseWriter, request *http.Request,
 	}
 	runs := make([]any, 0, s.History.Days*s.History.RunsPerDay)
 	for offset := 0; offset < s.History.Days*s.History.RunsPerDay; offset++ {
-		run := s.History.Run(index-1, offset)
+		run := s.HistoricalRun(index-1, offset)
 		if !after.IsZero() && (run.CreatedAt.Before(after) || run.CreatedAt.After(before)) {
 			continue
 		}
