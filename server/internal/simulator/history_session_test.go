@@ -186,6 +186,7 @@ func TestHistorySessionSafeOutputs(t *testing.T) {
 func TestHistorySessionBlockedEgress(t *testing.T) {
 	scenario := Scenario{Seed: 17, History: &History{Days: 10, RunsPerDay: 10, AsOf: "2026-12-01T00:00:00Z"}}
 	var blocked, allowed int
+	hosts := map[string]bool{}
 	for offset := range 100 {
 		run := scenario.HistoricalRun(0, offset)
 		session, err := historySession("simulator/repo-00001", run, scenario.Seed)
@@ -209,9 +210,10 @@ func TestHistorySessionBlockedEgress(t *testing.T) {
 			}
 			if string(event.Data.Status) == "403" {
 				blocked++
-				if !strings.Contains(event.Data.Decision, "DENIED") || event.Data.Host == "api.github.com" {
-					t.Fatalf("blocked request is not a denied non-GitHub domain: %+v", event.Data)
+				if !strings.Contains(event.Data.Decision, "DENIED") || !strings.Contains(event.Data.Host, ".contoso") {
+					t.Fatalf("blocked request is not a denied Contoso domain: %+v", event.Data)
 				}
+				hosts[event.Data.Host] = true
 			} else {
 				allowed++
 			}
@@ -219,5 +221,8 @@ func TestHistorySessionBlockedEgress(t *testing.T) {
 	}
 	if blocked == 0 || allowed == 0 {
 		t.Fatalf("blocked=%d allowed=%d, want both kinds of egress", blocked, allowed)
+	}
+	if len(hosts) < 2 {
+		t.Fatalf("blocked hosts %v, want randomized domains", hosts)
 	}
 }

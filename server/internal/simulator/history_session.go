@@ -55,7 +55,9 @@ func historyBlockedEgress(run HistoricalRun, seed int64, turn int) (string, bool
 	if rng.IntN(6) != 0 {
 		return "", false
 	}
-	return [...]string{"registry.npmjs.org", "files.pythonhosted.org", "telemetry.example.net"}[rng.IntN(3)], true
+	service := [...]string{"registry", "packages", "telemetry", "cdn", "api", "mirror"}[rng.IntN(6)]
+	domain := [...]string{"contoso.com", "contoso.net", "contoso.org", "contoso-cdn.com"}[rng.IntN(4)]
+	return fmt.Sprintf("%s-%04x.%s", service, rng.IntN(0x10000), domain), true
 }
 
 // historySession models the request/tool loop with synthetic placeholder prose.
