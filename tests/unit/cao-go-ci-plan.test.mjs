@@ -75,6 +75,9 @@ test("Aspire AppHost changes select only the AppHost module checks", () => {
   assert.match(steps.find((step) => step.name === "Install pinned Aspire CLI").run, /--version 17\.0\.0/);
   assert.equal(steps.find((step) => step.name === "Restore, vet, and test the AppHost").run,
     "npm run dashboard:aspire:test");
+  assert.match(steps.find((step) => step.name === "Generate and check real Aspire deployment bundles").run,
+    /go test \.\/internal\/topology -run '\^TestDeploymentSamples\$'/);
+  assert.equal(goTestPlan(["internal/topology/assets/aspire-entrypoint.bicep"]).aspire, true);
   assert.equal(steps.find((step) => step.name === "Install golangci-lint").run,
     jobs["server-quality"].steps.find((step) => step.name === "Install golangci-lint").run);
 });
@@ -112,6 +115,7 @@ test("Go CI filters are wired before job setup and retain full manual coverage",
     assert.ok(workflow.on[event].paths.includes("scripts/ci-test-plan.mjs"));
     assert.ok(workflow.on[event].paths.includes("scripts/run-unit-area.mjs"));
     assert.ok(workflow.on[event].paths.includes("scripts/test-aspire-apphost.mjs"));
+    assert.ok(workflow.on[event].paths.includes("internal/topology/**"));
   }
 });
 

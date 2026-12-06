@@ -7,40 +7,41 @@ import (
 	"testing"
 )
 
-// TestPublishValuesMatchReviewedTopology keeps the publish-mode comparison
-// model aligned with the reviewed Container Apps Bicep it imitates.
-func TestPublishValuesMatchReviewedTopology(t *testing.T) {
-	reviewed, err := os.ReadFile("../../internal/topology/assets/container-apps/main.bicep")
+// TestPublishMatchesDockerfile keeps the stages and image paths the publish
+// model references aligned with server/Dockerfile.
+func TestPublishMatchesDockerfile(t *testing.T) {
+	dockerfile, err := os.ReadFile("../Dockerfile")
 	if err != nil {
 		t.Fatal(err)
 	}
-	expected := make([]string, 0, 18+len(publishOperationalLimits))
-	expected = append(expected,
-		"'"+publishDatabaseNamespace+"'",
-		"'"+publishOperationalNamespace+"'",
-		"postgresql://"+publishRuntimeLogin+":",
-		":5432/"+publishDatabase+"?sslmode=verify-full&options=-csearch_path%3Dcao",
-		"postgresql://"+publishAdminUser+":",
-		"'"+publishPolicyPath+"'",
-		"'"+publishQueriesPath+"'",
-		"'"+publishRuntimeURLSecret+"'",
-		"targetPort: "+strconv.Itoa(publishDashboardPort),
-		"collectionWindowDays: "+publishCollectWindowDays,
-		"= "+publishCollectQueueMaxLength,
-		"addressPrefixes: ['"+publishNetworkPrefix+"']",
-		"containerSubnet = '"+publishContainerSubnet+"'",
-		"addressPrefix: '"+publishPostgresSubnet+"'",
-		"'0.0.0.0:"+strconv.Itoa(publishHealthPort)+"'",
-		"path: '/startupz', port: "+strconv.Itoa(publishHealthPort),
-		"path: '/livez', port: "+strconv.Itoa(publishHealthPort),
-		"path: '/readyz', port: "+strconv.Itoa(publishHealthPort),
-	)
-	for _, limit := range publishOperationalLimits {
-		expected = append(expected, "= "+limit[1])
+	for _, value := range []string{
+		" AS azure-db-provision\n",
+		" AS azure-container-apps-runtime\n",
+		" AS collector-runtime\n",
+		" " + publishQueriesPath + "\n",
+		" " + publishPolicyPath + "\n",
+		"EXPOSE " + strconv.Itoa(publishDashboardPort) + "\n",
+	} {
+		if !strings.Contains(string(dockerfile), value) {
+			t.Errorf("server/Dockerfile no longer contains %q", value)
+		}
 	}
-	for _, value := range expected {
-		if !strings.Contains(string(reviewed), value) {
-			t.Errorf("reviewed main.bicep no longer contains %q", value)
+}
+
+func TestResolvePublishProfile(t *testing.T) {
+	for value, want := range map[string]string{
+		"":                     profileContainerApps,
+		"azure-container-apps": profileContainerApps,
+		"full-azure":           profileFullAzure,
+	} {
+		got, err := resolvePublishProfile(func(string) string { return value })
+		if err != nil || got != want {
+			t.Errorf("profile %q = %q, %v; want %q", value, got, err, want)
+		}
+	}
+	for _, value := range []string{"single-vm", "minimal-azure", "FULL-AZURE"} {
+		if _, err := resolvePublishProfile(func(string) string { return value }); err == nil {
+			t.Errorf("profile %q was accepted", value)
 		}
 	}
 }

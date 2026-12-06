@@ -1,6 +1,6 @@
 param location string
 param name string
-@allowed(['archive', 'gateway-receive', 'gateway-dispatch', 'dashboard'])
+@allowed(['archive', 'gateway-receive', 'gateway-dispatch'])
 param role string
 param subnetId string
 param administrator string
@@ -9,7 +9,6 @@ param vmSize string
 param containerRegistryName string = ''
 param publicEndpoint bool = false
 param persistentDataDisk bool = false
-param localPostgres bool = false
 @minValue(16)
 param dataDiskSizeGB int = 128
 
@@ -55,7 +54,7 @@ resource disk 'Microsoft.Compute/disks@2024-03-02' = if (persistentDataDisk) {
 resource host 'Microsoft.Compute/virtualMachines@2024-07-01' = {
   name: name
   location: location
-  tags: { workload: role == 'dashboard' ? 'gh-cao-dashboard' : 'gh-cao-optional', role: role, activation: 'staged' }
+  tags: { workload: 'gh-cao-optional', role: role, activation: 'staged' }
   identity: { type: 'SystemAssigned' }
   properties: {
     hardwareProfile: { vmSize: vmSize }
@@ -69,7 +68,7 @@ resource host 'Microsoft.Compute/virtualMachines@2024-07-01' = {
     osProfile: {
       computerName: name
       adminUsername: administrator
-      customData: base64(localPostgres ? loadTextContent('host-init-postgres.yaml') : loadTextContent('host-init.yaml'))
+      customData: base64(loadTextContent('host-init.yaml'))
       linuxConfiguration: {
         disablePasswordAuthentication: true
         provisionVMAgent: true

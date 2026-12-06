@@ -23,10 +23,11 @@ type Requirements struct {
 	Backend  string   `json:"backend" yaml:"backend"`
 	Features Features `json:"features" yaml:"features"`
 	Azure    struct {
-		Parameters    map[string]any    `json:"parameters" yaml:"parameters"`
-		SecretVaultID string            `json:"secretVaultId,omitempty" yaml:"secretVaultId,omitempty"`
-		Secrets       map[string]string `json:"secrets,omitempty" yaml:"secrets,omitempty"`
-		Hosts         *Hosts            `json:"hosts,omitempty" yaml:"hosts,omitempty"`
+		Parameters     map[string]any    `json:"parameters" yaml:"parameters"`
+		SecretVaultID  string            `json:"secretVaultId,omitempty" yaml:"secretVaultId,omitempty"`
+		Secrets        map[string]string `json:"secrets,omitempty" yaml:"secrets,omitempty"`
+		SecretVersions map[string]string `json:"secretVersions,omitempty" yaml:"secretVersions,omitempty"`
+		Hosts          *Hosts            `json:"hosts,omitempty" yaml:"hosts,omitempty"`
 	} `json:"azure" yaml:"azure"`
 }
 
@@ -72,7 +73,14 @@ type SecretReference struct {
 	KeyVault struct {
 		ID string `json:"id"`
 	} `json:"keyVault"`
-	SecretName string `json:"secretName"`
+	SecretName    string `json:"secretName"`
+	SecretVersion string `json:"secretVersion,omitempty"`
+}
+
+func (r Requirements) secretReference(name string) SecretReference {
+	ref := SecretReference{SecretName: r.Azure.Secrets[name], SecretVersion: r.Azure.SecretVersions[name]}
+	ref.KeyVault.ID = r.Azure.SecretVaultID
+	return ref
 }
 
 func (p Parameter) MarshalJSON() ([]byte, error) {

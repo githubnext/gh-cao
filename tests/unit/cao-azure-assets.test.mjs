@@ -186,9 +186,9 @@ test("Azure asset bundle contains exactly the allowlisted Docker build inputs", 
     "dashboard/site/src/",
     "dashboard/site/tsconfig.json",
     "internal/dashboardquery/",
-    "internal/topology/assets/container-apps/",
     "internal/valueprocedure/",
     "server/Dockerfile",
+    "server/aspire/",
     "server/azure/provision.sh",
     "server/azure/provision.sql",
     "server/cmd/cao-dashboard/",
@@ -240,7 +240,7 @@ test("Azure asset manifest records the source revision and every file digest", (
   assert.equal(manifest.schemaVersion, 1);
   assert.equal(manifest.revision, revision);
   assert.equal(manifest.dockerfile, "server/Dockerfile");
-  assert.equal(manifest.template, "internal/topology/assets/container-apps/main.generated.json");
+  assert.equal(manifest.apphost, "server/aspire/apphost.go");
   assert.deepEqual(manifest.targets, ["azure-container-apps-runtime", "collector-runtime", "azure-db-provision"]);
   const contents = entries.filter((entry) => entry.path !== AZURE_ASSET_MANIFEST);
   assert.deepEqual(Object.keys(manifest.files), contents.map((entry) => entry.path));
@@ -356,5 +356,5 @@ test("release bundles consume the reviewed Container Apps asset allowlist", () =
   const shared = readFileSync(path.join(root, "scripts/cao-azure-assets.json"), "utf8");
   assert.deepEqual(AZURE_ASSET_ALLOWLIST, JSON.parse(shared));
   assert.ok(AZURE_ASSET_ALLOWLIST.includes("dashboard/site/manifest.webmanifest"));
-  assert.ok(AZURE_ASSET_ALLOWLIST.includes("internal/topology/assets/container-apps/"));
+  assert.ok(AZURE_ASSET_ALLOWLIST.includes("server/aspire/"));
 });

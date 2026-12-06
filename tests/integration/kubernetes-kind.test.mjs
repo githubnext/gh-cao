@@ -391,14 +391,14 @@ export function assessAspireTelemetry({
   resources = [],
   errorSpans = [],
   errorLogs = [],
-  clusterName = process.env.CAO_LOCAL_KIND_CLUSTER || "cao-local",
 }) {
   const failures = [];
   const byName = new Map(resources.map((resource) => [
     resource.displayName ?? resource.DisplayName ?? resource.name ?? resource.Name,
     resource,
   ]));
-  for (const required of [clusterName, "build", "database"]) {
+  const steps = ["kind", "prepare", "build", "database"];
+  for (const required of steps) {
     if (!byName.has(required)) failures.push(`missing Aspire resource: ${required}`);
   }
   for (const [name, resource] of byName.entries()) {
@@ -406,9 +406,7 @@ export function assessAspireTelemetry({
     const exitCode = resource.exitCode ?? resource.ExitCode;
     const exception = resource.exceptionMessage ?? resource.ExceptionMessage;
     if (exception) failures.push(`Aspire resource ${name} reported exception: ${exception}`);
-    if (name === clusterName) {
-      if (state !== "Running") failures.push(`Aspire cluster resource ${name} is ${state}, want Running`);
-    } else if (["prepare", "build", "database"].includes(name)) {
+    if (steps.includes(name)) {
       if (state !== "Finished" || (exitCode !== undefined && exitCode !== null && exitCode !== 0)) {
         failures.push(`Aspire step ${name} finished with state=${state} exitCode=${exitCode}`);
       }
@@ -516,7 +514,7 @@ async function startOtlpCollector(cluster) {
 }
 
 if (process.argv.some((arg) => arg.replaceAll("\\", "/").endsWith("tests/integration/kubernetes-kind.test.mjs"))) {
-  test("kind runs maintenance, snapshot ingestion, hosted HTTPS and OTel failure checks", {
+  test("kind runs maintenance, snapshot ingestion, Service readiness, hosted HTTPS and OTel failure checks", {
     skip: process.env.CAO_KUBERNETES_INTEGRATION !== "1",
     timeout: 540_000,
   }, async (t) => {
@@ -531,6 +529,24 @@ if (process.argv.some((arg) => arg.replaceAll("\\", "/").endsWith("tests/integra
     }
     const existing = await kubectl("-n", "cao-local", "get", "deployment", "cao-web", "--ignore-not-found", "-o", "name");
     assert.equal(existing.stdout.trim(), "", "Refusing to replace an existing web deployment");
+
+    const waitForServiceReadiness = async (pod, ready) => {
+      let observed = [];
+      for (let attempt = 0; attempt < 30; attempt++) {
+        const { stdout } = await kubectl("-n", "cao-local", "get", "endpointslices",
+          "-l", "kubernetes.io/service-name=cao-web", "-o", "json");
+        observed = JSON.parse(stdout).items.flatMap((slice) => slice.endpoints.map((endpoint) => ({
+          podUID: endpoint.targetRef?.uid,
+          ready: endpoint.conditions?.ready,
+          httpsPort: slice.ports?.find(({ name }) => name === "https")?.port,
+        })));
+        if (observed.length > 0 && observed.every(({ podUID, ready: endpointReady, httpsPort }) =>
+          podUID === pod.metadata.uid && endpointReady === ready && httpsPort === 8443
+        )) return;
+        await delay(1000);
+      }
+      assert.fail(`Expected cao-web Service endpoint for ${pod.metadata.name} on HTTPS port 8443 with ready=${ready}; observed ${JSON.stringify(observed)}`);
+    };
 
     const otel = await startOtlpCollector(cluster);
     t.after(() => otel.close());
@@ -676,6 +692,7 @@ if (process.argv.some((arg) => arg.replaceAll("\\", "/").endsWith("tests/integra
     assert.equal(pods[0].status.phase, "Running");
     assert.equal(pods[0].status.containerStatuses[0].ready, false);
     assert.equal(pods[0].status.containerStatuses[0].restartCount, 0);
+    await waitForServiceReadiness(pods[0], false);
 
     // Ingest a deterministic, hash-verified snapshot fixture and verify readiness transitions to 200.
     const snapshot = join(directory, "snapshot");
@@ -733,6 +750,7 @@ if (process.argv.some((arg) => arg.replaceAll("\\", "/").endsWith("tests/integra
     assert.equal(readyPods[0].status.phase, "Running");
     assert.equal(readyPods[0].status.containerStatuses[0].ready, true);
     assert.equal(readyPods[0].status.containerStatuses[0].restartCount, 0);
+    await waitForServiceReadiness(readyPods[0], true);
 
     const { stdout: doctorStdout } = await kubectl("-n", "cao-local", "exec", "deployment/cao-web", "--",
       "/app/cao-dashboard", "doctor", "--format", "json", "--deep", "--database-queries", "/app/queries/database.json");

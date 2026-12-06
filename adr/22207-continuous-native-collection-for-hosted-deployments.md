@@ -4,6 +4,10 @@
 
 Draft
 
+**Current scope:** The `single-vm` and `minimal-azure` deployment profiles
+have since been retired. References to those profiles and their VM runbooks
+below describe the historical decision, not supported deployment options.
+
 ## Context
 
 - Issue #22205 reports that hosted Azure Container Apps deployments from the v0.3.3 bundle had no supported way to load or refresh real organization activity. The base profile accepted only an explicitly verified operational snapshot or explicit empty evidence. `azure-ingest-runtime` could bake a snapshot in through `CAO_INGEST_SOURCE`, but nothing documented how to produce or refresh that snapshot. Native collection (`CAO_COLLECT_APP_ID`) worked only in the local `cao-dashboard serve` path.

@@ -114,7 +114,7 @@ their mutations, billable token issuance or credential exchange.
 ## Acceptance TODOs
 
 - [ ] Confirm the chosen host actually registers `/mcp`; never infer this
-  from Bicep validation or successful dashboard browser sign-in.
+  from Bicep validation, Aspire publish output or successful dashboard browser sign-in.
 - [ ] Approve the exact caller repository, workflow permissions, data scope
   and runner network path independently.
 - [ ] Verify a current-default-branch job succeeds with BOTH credentials.

@@ -2,8 +2,11 @@ targetScope = 'resourceGroup'
 
 param location string
 param namePrefix string
+@minLength(2)
+@maxLength(64)
 param baselineVirtualNetworkName string
-param postgresServerName string
+@minLength(5)
+@maxLength(50)
 param containerRegistryName string
 param sessionDataLakeEnabled bool = false
 param webhookGatewayEnabled bool = false
@@ -19,7 +22,6 @@ module network 'network.bicep' = if (sessionDataLakeEnabled || webhookGatewayEna
     location: location
     namePrefix: namePrefix
     baselineVirtualNetworkName: baselineVirtualNetworkName
-    postgresServerName: postgresServerName
     archiveAllowedSourceCidrs: archiveAllowedSourceCidrs
     gatewayAllowedSourceCidrs: gatewayAllowedSourceCidrs
   }

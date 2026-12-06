@@ -1,4 +1,5 @@
-# Synthetic review-only sample. Replace identities and image digests before deployment.
+# Synthetic review-only sample. Replace identities before deployment.
+# The Aspire AppHost owns images, the container registry and Key Vault names; `aspire publish` emits them.
 version: 1
 backend: azure
 features:
@@ -7,12 +8,6 @@ azure:
   parameters:
     location: eastus
     deploymentName: example-containers
-    containerRegistryName: examplecaoacr
-    keyVaultName: example-cao-vault
-    dashboardImage: examplecaoacr.azurecr.io/cao-dashboard@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-    provisioningImage: examplecaoacr.azurecr.io/cao-provision@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-    collectorImage: examplecaoacr.azurecr.io/cao-collector@sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
-    runtimeEnabled: false
     # Illustrative only: verify actual ingress peers, not client addresses.
     trustedProxyCidrs: [100.100.0.0/17]
     githubClientId: example-client-id
@@ -31,3 +26,7 @@ azure:
     postgresOwnerPassword: postgres-owner-password
     postgresRuntimePassword: postgres-runtime-password
     collectorPrivateKey: collector-private-key
+  secretVersions:
+    postgresAdministratorPassword: "11111111111111111111111111111111"
+    postgresOwnerPassword: "22222222222222222222222222222222"
+    postgresRuntimePassword: "33333333333333333333333333333333"

@@ -1,15 +1,30 @@
 # Optional infrastructure and activation
 
-Deploy optional/hosts.bicep AFTER the Container Apps main.bicep baseline. Review
-`bash scripts/what-if-optional.sh SUBSCRIPTION_ID RESOURCE_GROUP` separately.
+Deploy `optional/hosts.bicep` AFTER the infrastructure phase of `deploy.bicep`,
+into the baseline resource group named by `deploymentName`. Read the actual
+resource names from the successful Aspire resource-group deployments:
+
+```sh
+az deployment group show --subscription SUBSCRIPTION_ID --resource-group RESOURCE_GROUP \
+  --name network --query properties.outputs.name.value -o tsv
+az deployment group show --subscription SUBSCRIPTION_ID --resource-group RESOURCE_GROUP \
+  --name apps-acr --query properties.outputs.name.value -o tsv
+```
+
+Run `sh scripts/what-if-optional.sh SUBSCRIPTION_ID RESOURCE_GROUP BASELINE_VNET_NAME REGISTRY_NAME`
+with the reviewed names. For the approved group deployment, supply
+`@optional/parameters.json` plus the same `baselineVirtualNetworkName` and
+`containerRegistryName` arguments. Do not edit the generated parameter file.
 No generated script deploys infrastructure or starts a service automatically.
 All optional-role credentials and TLS keys must be referenced in the existing
 input Key Vault. runtime-secret-references.json names them without values.
 Missing required references fail generation rather than bypassing secret custody.
 
-The dedicated 10.43.0.0/16 VNet peers to the baseline's 10.45.0.0/16. Verify
-no overlap with other connected networks. Dedicated subnets/default-deny NSGs
-isolate archive, receive and dispatch. Only reviewed CIDRs reach public HTTPS.
+The dedicated 10.43.0.0/16 VNet peers to the baseline's 10.45.0.0/16 and
+links to the baseline's `privatelink.postgres.database.azure.com` zone. Verify
+private PostgreSQL resolution and no overlap with other connected networks.
+Dedicated subnets/default-deny NSGs isolate archive, receive and dispatch.
+Only reviewed CIDRs reach public HTTPS.
 SSH is NOT exposed; arrange approved private administration/Run Command.
 A NAT gateway provides explicit egress, not an outbound allowlist.
 Ubuntu 24.04 Trusted Launch VMs have distinct identities, ACR-pull permission,

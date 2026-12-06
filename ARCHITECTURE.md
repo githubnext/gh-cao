@@ -1742,19 +1742,24 @@ and nonzero status for failed or skipped checks. Authentication may contact
 GitHub; raw authentication output and subprocess errors are never reported.
 Doctor does not replace production policy/workflow validation, grant authority,
 or bootstrap database storage. There is no Node.js CLI or shell launcher.
-`gh cao deploy` owns both offline bundle generation (`init`, `generate`, `check`)
-and guarded Azure development deployment (`azure`). `internal/topology/` owns
-the TOSCA requirement graph and provider parameter contract, shared by
-YAML bundle generation and JSON-config preflight, planning and apply. Bundle
-generation resolves the generated TOSCA profile without a TOSCA-specific Go
-library, and does not parse arbitrary TOSCA or cloud archives.
-All bundle templates, examples, scripts and runbooks are compiled into Go
-resources; Azure planning defaults to the same embedded ARM baseline, with an
-explicit compiled-template override for development. Apply plans bind the
-resolved topology and reject drift before Azure writes. Bundle generation
-still requires the official Bicep compiler and grants no deployment authority;
-optional bundle profiles do not widen native apply support or its existing
-development-only, fresh-instance, secret-reference and evidence gates.
+`gh cao deploy` owns offline bundle generation (`init`, `generate`, `check`).
+`internal/topology/` owns the TOSCA requirement graph and provider parameter
+contract; it resolves its generated profile without a TOSCA-specific Go library
+and does not parse arbitrary TOSCA or cloud archives. Container Apps bundles
+take their baseline infrastructure from `aspire publish` of the Aspire AppHost
+(`server/aspire/`); examples, scripts, runbooks and separately staged optional
+host templates are embedded in Go. Bundle generation requires the official
+Bicep compiler and grants no deployment authority. There is no native Azure
+apply command; operators separately review and execute deployments.
+Aspire emits the dashboard, collector and job templates separately from its
+root infrastructure template. The generated `deploy.bicep` entry point binds
+their inputs to reviewed parameters and infrastructure outputs without defining
+resources. Infrastructure is the default deployment phase; operators explicitly
+select provisioning, verify the job and inventory, then select runtime.
+The same Go AppHost's opt-in kind mode starts or reuses a local Kubernetes
+cluster and orchestrates the existing evaluation helper in
+`server/kubernetes/local.sh`. The helper and its manifests remain the
+Kubernetes deployment source for both kind and Docker Desktop.
 Node `cao` owns the Actions runtime, `gh cao` owns the operator interface, and
 `cao-dashboard` owns the server. Node onboarding and lifecycle implementations
 and exports are removed: `init`, `setup`, `setup-auth`, campaign `add`, `mode`,
@@ -2105,7 +2110,7 @@ not authorize cross-repository evidence access.
   managed HTTPS ingress and explicitly verified private proxy peers. It reuses
   private PostgreSQL and the separate provisioning job module, but uses Log
   Analytics without Application Insights or Redis.
-  Hosted acquisition is always continuous native collection: the reusable `server/azure/collector.bicep` module deploys an
+  Hosted acquisition is always continuous native collection: the Aspire AppHost publish model (`server/aspire/publish.go`) deploys an
   always-on collector Container App and manual backfill job beside the
   admission-only web app, sharing the PostgreSQL operational queue. The
   collection App's installations bound reach, discovery is windowed to the last

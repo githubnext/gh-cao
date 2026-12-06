@@ -72,12 +72,12 @@ func TestGenerateRequiresSuccessfulBicepValidation(t *testing.T) {
 		if err := bundleTestValidator(t).Validate(ctx, stage, templates); err != nil {
 			return err
 		}
-		if !slices.Contains(templates, "optional/lake.bicep") || !slices.Contains(templates, "optional/host.bicep") {
+		if !slices.Contains(templates, "optional/lake.bicep") || !slices.Contains(templates, "optional/host.bicep") || !slices.Contains(templates, "aspire/main.bicep") {
 			t.Fatal("optional infrastructure bypassed validation")
 		}
 		return rejected
 	})
-	if _, err := Generate(context.Background(), content, output, validator); !errors.Is(err, rejected) {
+	if _, err := Generate(context.Background(), content, output, aspireTestPublisher(t, nil), validator); !errors.Is(err, rejected) {
 		t.Fatalf("expected compiler failure, got %v", err)
 	}
 	if calls != 1 {
@@ -86,10 +86,10 @@ func TestGenerateRequiresSuccessfulBicepValidation(t *testing.T) {
 	if entries, err := os.ReadDir(parent); err != nil || len(entries) != 0 {
 		t.Fatalf("failed validation published output or left staging files: %v, %v", entries, err)
 	}
-	if _, err := Generate(context.Background(), content, output, nil); err == nil {
+	if _, err := Generate(context.Background(), content, output, aspireTestPublisher(t, nil), nil); err == nil {
 		t.Fatal("generation bypassed its required validator")
 	}
-	if _, err := Generate(context.Background(), content, output, validatorFunc(func(_ context.Context, stage string, _ []string) error {
+	if _, err := Generate(context.Background(), content, output, aspireTestPublisher(t, nil), validatorFunc(func(_ context.Context, stage string, _ []string) error {
 		return os.WriteFile(filepath.Join(stage, "main.bicep"), []byte("modified by validator"), 0o600)
 	})); err == nil {
 		t.Fatal("published a bundle modified during validation")
@@ -160,7 +160,7 @@ func TestGeneratedValidationScriptFailsOnCompilerError(t *testing.T) {
 		t.Fatal(err)
 	}
 	directory := filepath.Join(t.TempDir(), "bundle")
-	if _, err := Generate(context.Background(), content, directory, bundleTestValidator(t)); err != nil {
+	if _, err := Generate(context.Background(), content, directory, aspireTestPublisher(t, nil), bundleTestValidator(t)); err != nil {
 		t.Fatal(err)
 	}
 	originalPath := os.Getenv("PATH")

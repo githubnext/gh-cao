@@ -165,7 +165,7 @@ prompts, tool payloads or sensitive data. Do not spawn agents or sessions.
    provisioned resources or illustrative examples into implemented guarantees.
 3. Inspect at most 30 relevant implementation/test files under
    `dashboard/site/src/data/`, `server/internal/`, `server/spec/`,
-   `internal/topology/assets/container-apps/`, `server/azure/` and `activity/`
+   `server/aspire/`, `server/azure/` and `activity/`
    to verify material changed claims. Trace consumer, owned contract, adapter
    and regression tests before describing a boundary. Normative conflicts
    remain explicit qualifications; do not silently reconcile contradictory
@@ -215,7 +215,7 @@ does not complete the proposed ADR or activate native collection.
 Maintain **Azure service mapping as the final section** of the guide, after
 document ownership. Map domain responsibilities and owned interfaces to concrete
 Azure services with a concise table, a bounded accessible topology diagram and
-nearby source citations. Verify `internal/topology/assets/container-apps/main.bicep` and relevant modules,
+nearby source citations. Verify the Aspire AppHost publish model in `server/aspire/publish.go`,
 operational contracts, archive `BlobStore`/`QueryService` adapters and regression
 tests rather than deriving deployment from service names. Cover the complete Go
 handler, canonical and operational PostgreSQL, owner/runtime jobs, optional
