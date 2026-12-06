@@ -41,7 +41,7 @@ func validateSyntheticRunTasks(t *testing.T, ctx context.Context, backfill colle
 			if repository >= scenario.Repositories || offset >= horizon*scenario.History.RunsPerDay {
 				t.Fatal("backfill admitted a run outside its seven-day horizon")
 			}
-			run := scenario.History.Run(repository, offset)
+			run := scenario.HistoricalRun(repository, offset)
 			name := fmt.Sprintf("simulator/repo-%05d", repository+1)
 			if task.Repository != name || task.InstallationID != 1 || task.Attempt != 1 ||
 				!task.CreatedAt.Equal(run.CreatedAt) || task.Key != fmt.Sprintf("%s:%d:1", name, run.ID) {

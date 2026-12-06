@@ -318,7 +318,10 @@ func TestSQLWindowMissingFieldsCannotInjectSQL(t *testing.T) {
 }
 
 func TestCompileSQLTimeWindowPredicateUsesRowTimestamp(t *testing.T) {
-	resolver := func(string) (SQLRelation, error) {
+	resolver := func(name string) (SQLRelation, error) {
+		if name != "facts" {
+			return SQLRelation{}, errors.New("unregistered SQL source")
+		}
 		return SQLRelation{
 			SQL: "(SELECT '2026-09-23T18:00:00Z'::timestamptz AS \"started-at\", NULL::timestamptz AS \"observed-at\") AS facts",
 			Columns: map[string]SQLColumn{
@@ -346,8 +349,11 @@ func TestCompileSQLTimeWindowPredicateUsesRowTimestamp(t *testing.T) {
 		}
 	}
 	definition.Filter = &Filter{Predicates: []Predicate{{Field: "@time", GTE: "2026-09-01T00:00:00Z"}}}
-	plain, err := CompileSQL([]Definition{definition}, []string{"windowed"}, func(string) (SQLRelation, error) {
-		relation, _ := resolver("")
+	plain, err := CompileSQL([]Definition{definition}, []string{"windowed"}, func(name string) (SQLRelation, error) {
+		relation, err := resolver(name)
+		if err != nil {
+			return SQLRelation{}, err
+		}
 		relation.Columns = map[string]SQLColumn{}
 		return relation, nil
 	})

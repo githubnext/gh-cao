@@ -1251,7 +1251,16 @@ Value execution without a snapshot Projector or its dirty-generation lifecycle.
 Native UAS acquisition consumes a separate `collectnative.TraceService` for
 source discovery and download. The composition root selects the GitHub adapter
 by default or an explicitly supplied adapter through `CollectorConfig.Traces`.
-The in-process simulator shares the fake REST API's UAS generator; source keys,
+The in-process simulator shares the fake REST API's UAS generator. The scenario
+seed and unique historical run ID reproduce a session independently of download
+order. Most sessions have 2–5 model requests; a 1-in-16 long-session draw has
+16–32. Requests advance the event clock and may lead to a paired tool execution
+and HTTP observation. These bounds model the short and long tool loops seen in
+AW usage artifacts, not a fitted production distribution. The synthetic fleet
+uses a separate seeded outcome draw: 50% success, 10% failure, 20% skipped
+with usage, and 20% with neither conclusion nor usage recorded. These are
+scenario weights from ten equally weighted workflow observations, not measured
+production fleet rates. No trace content is replayed. Source keys,
 HTTP/ZIP handling and credentials stay behind adapters. Shared collector
 identity verification, bounded extraction, durable claims and canonical
 publication are unchanged.

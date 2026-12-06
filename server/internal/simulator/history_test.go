@@ -107,7 +107,7 @@ func TestSyntheticHistoryPaginatesAndRestrictsSevenDays(t *testing.T) {
 			t.Fatal("synthetic API did not apply the seven-day created filter")
 		}
 		for _, run := range body.Runs {
-			if run.CreatedAt.Before(asOf.Add(-7*24*time.Hour)) || run.ID != scenario.History.Run(49_999, total).ID {
+			if run.CreatedAt.Before(asOf.Add(-7*24*time.Hour)) || run.ID != scenario.HistoricalRun(49_999, total).ID {
 				t.Fatal("paginated history returned a run outside the horizon or in the wrong order")
 			}
 			total++
@@ -168,7 +168,7 @@ func TestSyntheticHistoryServesNativeCollectionEndpoints(t *testing.T) {
 		t.Fatalf("native runs since lower bound = %d, want 2", len(runs.Runs))
 	}
 	run := runs.Runs[0]
-	if run.Path != workflows.Workflows[0].Path || run.Repository.FullName != "simulator/repo-00002" || run.ID != scenario.History.Run(1, 0).ID {
+	if run.Path != workflows.Workflows[0].Path || run.Repository.FullName != "simulator/repo-00002" || run.ID != scenario.HistoricalRun(1, 0).ID {
 		t.Fatalf("native run identity = %+v", run)
 	}
 	if run.Event != "schedule" {

@@ -82,6 +82,11 @@ test("daily calls every suite at the same revision and reports even on failure",
 
 test("daily/manual campaign validation cannot pass with quota-limited evidence", () => {
   const steps = load("workflow-contracts.yml").jobs["campaign-lifecycle"].steps;
+  const build = steps.find((entry) => entry.name === "Build CAO CLI");
+  const lifecycle = steps.find((entry) => entry.name === "Run campaign lifecycle integration");
+  assert.match(build.run, /go build -mod=readonly -o "\$RUNNER_TEMP\/gh-cao" \.\/cmd\/gh-cao/);
+  assert.equal(lifecycle.env.CAO_TEST_CLI, "${{ runner.temp }}/gh-cao");
+  assert.ok(steps.indexOf(build) < steps.indexOf(lifecycle));
   for (const name of ["Check campaign API capacity", "Run campaign lifecycle integration"]) {
     const step = steps.find((entry) => entry.name === name);
     assert.equal(step.env.REQUIRE_COMPLETE,

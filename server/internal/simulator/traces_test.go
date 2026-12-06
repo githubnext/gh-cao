@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"slices"
+	"strconv"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -21,20 +22,20 @@ import (
 func TestSimulatorUASNativeCollection(t *testing.T) {
 	asOf := time.Now().UTC().Truncate(time.Second)
 	scenario := Scenario{
-		Name: "minimal-uas", Repositories: 2,
+		Name: "minimal-uas", Repositories: 2, Seed: 1,
 		History: &History{Days: 3, RunsPerDay: 1, AsOf: asOf.Format(time.RFC3339)},
 	}
 	api, err := NewAPIHandler(scenario, 1)
 	if err != nil {
 		t.Fatal(err)
 	}
-	var downloads atomic.Int64
+	var downloads, logRequests atomic.Int64
 	host := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasSuffix(r.URL.Path, "/zip") {
 			downloads.Add(1)
 		}
 		if strings.HasSuffix(r.URL.Path, "/logs") {
-			t.Error("UAS collection must not need runner logs")
+			logRequests.Add(1)
 		}
 		api.ServeHTTP(w, r)
 	}))
@@ -58,6 +59,7 @@ func TestSimulatorUASNativeCollection(t *testing.T) {
 	}{{"github-rest", provider, 6}, {"in-process-simulator", direct, 0}} {
 		t.Run(source.name, func(t *testing.T) {
 			downloads.Store(0)
+			logRequests.Store(0)
 			store := &simulatorTraceStore{}
 			collector := collectnative.Collector{Provider: provider, Traces: source.service, Store: store}
 			for _, repository := range []string{"simulator/repo-00001", "simulator/repo-00002"} {
@@ -69,6 +71,7 @@ func TestSimulatorUASNativeCollection(t *testing.T) {
 				t.Fatalf("publications=%d ZIP downloads=%d, want 6/%d", len(store.published), downloads.Load(), source.downloads)
 			}
 			seen := map[string]bool{}
+			var failures int64
 			for index, evidence := range store.published {
 				key := fmt.Sprintf("%s/%d/%d", evidence.Identity.Repository, evidence.Identity.RunID, evidence.Identity.Attempt)
 				if seen[key] || evidence.Run["cao_unified_session"] == nil ||
@@ -89,19 +92,41 @@ func TestSimulatorUASNativeCollection(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				for _, collection := range []string{"runs", "tools", "domains", "skills"} {
+				ordinal := int(evidence.Identity.RunID - 1)
+				conclusion := scenario.HistoricalRun(ordinal/3, ordinal%3).Conclusion
+				if conclusion == nil {
+					runs := projection.Collections["runs"]
+					if len(runs) != 1 || runs[0]["aicTotal"] != nil || runs[0]["inputTokens"] != nil {
+						t.Fatalf("missing usage was not preserved: %v", runs)
+					}
+					continue
+				}
+				if *conclusion == "failure" {
+					failures++
+					if !slices.Contains(evidence.Gaps, "workflow-step-logs-unavailable") {
+						t.Fatal("failed run omitted unavailable validation logs")
+					}
+				}
+				for _, collection := range []string{"runs", "skills"} {
 					if len(projection.Collections[collection]) != 1 {
 						t.Fatalf("%s: expected one canonical %s row, got %v", key, collection, projection.Collections[collection])
+					}
+					if len(projection.Collections["tools"]) == 0 || len(projection.Collections["domains"]) == 0 {
+						t.Fatal("UAS tool and firewall observations missing from canonical projection")
 					}
 				}
 				run := projection.Collections["runs"][0]
 				if run["engine"] != "GitHub Copilot CLI" || run["engineId"] != "copilot" || run["event"] != "schedule" {
 					t.Fatalf("synthetic metadata did not populate canonical run: %v", run)
 				}
-				if fmt.Sprint(run["inputTokens"]) != "100" || fmt.Sprint(run["outputTokens"]) != "25" ||
-					fmt.Sprint(run["aicTotal"]) != "0.25" {
-					t.Fatalf("UAS usage did not populate canonical run: %v", run)
+				for _, key := range []string{"inputTokens", "outputTokens", "aicTotal"} {
+					if n, err := strconv.ParseFloat(fmt.Sprint(run[key]), 64); err != nil || n <= 0 {
+						t.Fatalf("UAS usage did not populate %s: %v", key, run[key])
+					}
 				}
+			}
+			if got := logRequests.Load(); got != failures {
+				t.Fatalf("step log requests = %d, want one per failed run (%d)", got, failures)
 			}
 		})
 	}

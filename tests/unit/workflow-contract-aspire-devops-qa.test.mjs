@@ -11,6 +11,32 @@ const source = workflow("aspire-devops-qa.md");
 const config = parse(/^---\n([\s\S]*?)\n---/.exec(source)[1]);
 const compiled = workflow("aspire-devops-qa.lock.yml");
 
+test("Aspire QA keeps PR changes scoped and requests review for protected files", () => {
+  const proposal = config["safe-outputs"]["create-pull-request"];
+  assert.equal(proposal["protected-files"], "request-review");
+  assert.deepEqual(proposal["allowed-files"], [
+    "server/README.md",
+    "server/internal/**",
+    "server/cmd/**",
+    "server/spec/*.tsp",
+    "server/spec/*.mjs",
+    "server/spec/generated/**",
+    "dashboard/site/src/**",
+    "dashboard/site/test/unit/**",
+    "dashboard/report/**",
+  ]);
+  const handler = parse(compiled).jobs.safe_outputs.steps.find(
+    (step) => step.env?.GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG);
+  assert.ok(handler);
+  const pr = JSON.parse(handler.env.GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG).create_pull_request;
+  assert.equal(pr.protected_files_policy, "request-review");
+  assert.deepEqual(pr.allowed_files, proposal["allowed-files"]);
+  assert.ok(pr.protected_files.includes("README.md"));
+  assert.equal(pr.draft, true);
+  assert.equal(pr.max, 1);
+  assert.equal(pr.max_patch_files, 20);
+});
+
 test("Aspire QA exposes its installed CLI and SDK cache without mounting the runner home", () => {
   assert.equal(config.strict, true);
   assert.deepEqual(config.sandbox, {

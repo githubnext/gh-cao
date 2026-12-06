@@ -1,0 +1,228 @@
+{
+  "method": "Author-labeled, hand-modeled scoped replay, not an executed AI reviewer",
+  "wiremap_version": "wiremap 0.1.0",
+  "cases_sha256": "92236d6163e10f3f98f94c98d51e32fd539d28edbd6d2aedaf59574a4c43ff7c",
+  "results": [
+    {
+      "number": 22232,
+      "base": "bdf5e7a47420a35e9b45edc4b4f2859c92dea0ce",
+      "head": "50187b2143bd7c38901d46ae4edfc8a70aea83ea",
+      "author_labeled_meaningful": true,
+      "native_graph_change": true,
+      "source_reads": 7,
+      "sources": [
+        {
+          "revision": "base",
+          "path": "server/internal/collectnative/collector.go",
+          "sha256": "69807b416ff7743c32d8fd9b92baaa418a63f5077d65423cf9aab5599ca62277"
+        },
+        {
+          "revision": "base",
+          "path": "server/internal/collectnative/github.go",
+          "sha256": "f666e54c971060a5833826381ad05feed7656df6f18976371e4fbc34c22b59c8"
+        },
+        {
+          "revision": "base",
+          "path": "server/internal/telemetry/telemetry.go",
+          "sha256": "7136f232b2f5719218ce190f9a917aa08a31a25ac3943d74f5fc58e811d0eb6f"
+        },
+        {
+          "revision": "head",
+          "path": "server/internal/collectnative/collector.go",
+          "sha256": "c895ab871e93970d85a34542af7db919d8f451b2137ea8ef5f36133e592efd3b"
+        },
+        {
+          "revision": "head",
+          "path": "server/internal/collectnative/github.go",
+          "sha256": "7856c5150b69c626c39272bdfdbee79591f3755304861f4ebe0f2ba5c9f33f7e"
+        },
+        {
+          "revision": "head",
+          "path": "server/internal/collectnative/traces.go",
+          "sha256": "f6fccf89309def3cbc9f8ada4a03596160458eae95a3050dca637ab2bc50a4f9"
+        },
+        {
+          "revision": "head",
+          "path": "server/internal/telemetry/telemetry.go",
+          "sha256": "7136f232b2f5719218ce190f9a917aa08a31a25ac3943d74f5fc58e811d0eb6f"
+        }
+      ],
+      "report": "# Architecture change\n\n1 node added; 2 edges added.\n\n## Nodes\n\n- added `service traces`\n  - `at server/internal/collectnative/traces.go | type TraceService interface {`\n\n## Edges\n\n### Added\n\n- `collectnative call telemetry`\n  - `at server/internal/collectnative/collector.go | ctx, span := telemetry.Tracer().Start(ctx, telemetry.SpanCollectionRuns)`\n- `collectnative call traces`\n  - `at server/internal/collectnative/collector.go | traces, err := c.traceService()`\n",
+      "native_duration_ms": 34420,
+      "total_duration_ms": 46381,
+      "ai_credits": null,
+      "reviewer_noise": null,
+      "agent_review_executed": false
+    },
+    {
+      "number": 22212,
+      "base": "9ac8c00310275aa7b5ba52ac81102a444a5131d5",
+      "head": "3d91d068a818413d4d8a56ab6f5dd31056bc5ac1",
+      "author_labeled_meaningful": true,
+      "native_graph_change": true,
+      "source_reads": 4,
+      "sources": [
+        {
+          "revision": "base",
+          "path": "internal/topology/assets/container-apps/main.bicep",
+          "sha256": "4c7187a70b03f63377023230482ddb36e2ddf40221c49c43c916fdfab6e2a956"
+        },
+        {
+          "revision": "base",
+          "path": "server/internal/collectnative/github.go",
+          "sha256": "f666e54c971060a5833826381ad05feed7656df6f18976371e4fbc34c22b59c8"
+        },
+        {
+          "revision": "head",
+          "path": "internal/topology/assets/container-apps/main.bicep",
+          "sha256": "9b6f8fa35d963f04d4a96031ba152b6b5cd31673ac70a8f92210b8db807e3ba3"
+        },
+        {
+          "revision": "head",
+          "path": "server/internal/collectnative/github.go",
+          "sha256": "f666e54c971060a5833826381ad05feed7656df6f18976371e4fbc34c22b59c8"
+        }
+      ],
+      "report": "# Architecture change\n\n1 edge changed.\n\n## Edges\n\n### Changed\n\n- `cao-dashboard call api.github.com via nat`\n  - via: none → `nat`\n  - `at server/internal/collectnative/github.go | value = \"https://api.github.com/\"`\n  - `at internal/topology/assets/container-apps/main.bicep | natGateway: { id: nat.id }`\n",
+      "native_duration_ms": 28421,
+      "total_duration_ms": 34375,
+      "ai_credits": null,
+      "reviewer_noise": null,
+      "agent_review_executed": false
+    },
+    {
+      "number": 22233,
+      "base": "bdf5e7a47420a35e9b45edc4b4f2859c92dea0ce",
+      "head": "aa47ce09bd11681fe25fd4181351a184d2f0e3bc",
+      "author_labeled_meaningful": true,
+      "native_graph_change": false,
+      "source_reads": 2,
+      "sources": [
+        {
+          "revision": "base",
+          "path": "server/internal/query/sql.go",
+          "sha256": "68ec48a97e65f229e47a0134adff6f2ac0760e58bcebb77702368b8da5c164ac"
+        },
+        {
+          "revision": "head",
+          "path": "server/internal/query/sql.go",
+          "sha256": "229205f55ec9ebe3d1bb944eb5455b46d0f12e2f0b18393d863dfa326a085fe1"
+        }
+      ],
+      "report": "# Architecture change\n\nNo architecture change.\n",
+      "native_duration_ms": 27059,
+      "total_duration_ms": 31419,
+      "ai_credits": null,
+      "reviewer_noise": null,
+      "agent_review_executed": false
+    },
+    {
+      "number": 22196,
+      "base": "47d640aa15352444b10dfe6dc70923a8dc776b4f",
+      "head": "a1ff366bc4c58db7303837206aa7976cdd537e73",
+      "author_labeled_meaningful": true,
+      "native_graph_change": false,
+      "source_reads": 4,
+      "sources": [
+        {
+          "revision": "base",
+          "path": "dashboard/site/src/data-worker.js",
+          "sha256": "91810fe7d411c62a194770ee74fb5ea99db441088dd16024f2041eb6742f1b51"
+        },
+        {
+          "revision": "base",
+          "path": "dashboard/site/dashboard-fragments/campaigns.json",
+          "sha256": "5293fca2f007d2ce967728c1105900c3f5f1b155e96cd0d674b3563da3ca183a"
+        },
+        {
+          "revision": "head",
+          "path": "dashboard/site/src/data-worker.js",
+          "sha256": "91810fe7d411c62a194770ee74fb5ea99db441088dd16024f2041eb6742f1b51"
+        },
+        {
+          "revision": "head",
+          "path": "dashboard/site/dashboard-fragments/campaigns.json",
+          "sha256": "815c1693837b527b9a8b1b67e7bb6620b36bbc0ac49af56ea3428d3f7a4e0e39"
+        }
+      ],
+      "report": "# Architecture change\n\nNo architecture change.\n",
+      "native_duration_ms": 21328,
+      "total_duration_ms": 24474,
+      "ai_credits": null,
+      "reviewer_noise": null,
+      "agent_review_executed": false
+    },
+    {
+      "number": 22219,
+      "base": "0af972461743370a9488870c8ebc5470f632a967",
+      "head": "bf3b4f43d98674d720a7179b989cb1e2cf3fbcfa",
+      "author_labeled_meaningful": false,
+      "native_graph_change": false,
+      "source_reads": 4,
+      "sources": [
+        {
+          "revision": "base",
+          "path": "server/internal/query/sql.go",
+          "sha256": "68ec48a97e65f229e47a0134adff6f2ac0760e58bcebb77702368b8da5c164ac"
+        },
+        {
+          "revision": "base",
+          "path": "tests/unit/workflow-contract-repository-automation.test.mjs",
+          "sha256": "ee55e9beacb066f36340f0fc17c3be85adee81f7e2159111ece74ab44ce0b36b"
+        },
+        {
+          "revision": "head",
+          "path": "server/internal/query/sql.go",
+          "sha256": "68ec48a97e65f229e47a0134adff6f2ac0760e58bcebb77702368b8da5c164ac"
+        },
+        {
+          "revision": "head",
+          "path": "tests/unit/workflow-contract-repository-automation.test.mjs",
+          "sha256": "0c2901feab610fee3090d75c0a9a0bd8208e7bd94e843b30ba55bc312388e4fb"
+        }
+      ],
+      "report": "# Architecture change\n\nNo architecture change.\n",
+      "native_duration_ms": 21081,
+      "total_duration_ms": 26202,
+      "ai_credits": null,
+      "reviewer_noise": null,
+      "agent_review_executed": false
+    },
+    {
+      "number": 22192,
+      "base": "50129f6b675c31fd328f4bf2b62376b78c41482b",
+      "head": "8a38312039dad8f05daba8eae160f15b087ec1be",
+      "author_labeled_meaningful": false,
+      "native_graph_change": false,
+      "source_reads": 4,
+      "sources": [
+        {
+          "revision": "base",
+          "path": "internal/cli/dashboard_actions.go",
+          "sha256": "05a00ebd6e4ca08a41a10ac8289164591ac7755ebbcd375f9b9593b65bb89963"
+        },
+        {
+          "revision": "base",
+          "path": "docs/cao-cli.md",
+          "sha256": "d28947b33bf5e96ba44623013ecf52a7d61a754dbae748bd925308afac96b4e0"
+        },
+        {
+          "revision": "head",
+          "path": "internal/cli/dashboard_actions.go",
+          "sha256": "05a00ebd6e4ca08a41a10ac8289164591ac7755ebbcd375f9b9593b65bb89963"
+        },
+        {
+          "revision": "head",
+          "path": "docs/cao-cli.md",
+          "sha256": "d2fddc848aa6d5a290894afde5678783aca841f6bbcf4ee957973f9c3fb4d751"
+        }
+      ],
+      "report": "# Architecture change\n\nNo architecture change.\n",
+      "native_duration_ms": 14005,
+      "total_duration_ms": 17232,
+      "ai_credits": null,
+      "reviewer_noise": null,
+      "agent_review_executed": false
+    }
+  ]
+}

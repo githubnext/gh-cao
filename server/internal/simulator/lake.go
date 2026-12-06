@@ -85,7 +85,7 @@ func (s Scenario) WriteLake(ctx context.Context, directory string, horizonDays i
 				return err
 			}
 			for offset := 0; offset < horizonDays*s.History.RunsPerDay; offset++ {
-				run := s.History.Run(index, offset)
+				run := s.HistoricalRun(index, offset)
 				created := run.CreatedAt.Format("2006-01-02T15:04:05Z07:00")
 				if err := record("runs", model.Row{
 					"id": fmt.Sprintf("run:%d", run.ID), "repositoryId": repositoryID, "workflowId": workflowID,
