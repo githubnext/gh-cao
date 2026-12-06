@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "issues-safe-outputs-triage-default",
+  "area": "issues",
+  "task": "Find how many issues and pull requests agentic workflows created and which repositories created them",
+  "persona": "Platform engineer auditing agentic workflow output",
+  "expected": "Issues page, Overview Issues & PRs station and Repositories top-issues panel show per-repository counts",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "issues-by-repository",
+    "path": "overview-issues-repositories",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "ingestion-health-fleet-coverage-default",
+  "status": "active",
+  "created_run_id": "47663506687",
+  "runs": [
+    {
+      "run_id": "47663506687",
+      "source_sha": "d0168e3df8c8a618709300d9f16f21693a4838dd",
+      "evaluated_at": "2026-12-06-15-20-00",
+      "outcome": "fixed",
+      "note": "Simulator emitted no safe_output.result; added GitHub issue/PR safe outputs to successful synthetic sessions; views populate."
+    }
+  ]
+}

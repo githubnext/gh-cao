@@ -24,6 +24,13 @@
       "evaluated_at": "2026-12-06-14-53-03",
       "outcome": "blocked",
       "note": "No error spans. Issues/graders/experiments/evals sources empty (simulator gap, large); Ingestion table-counts unavailable because union includes unavailable issues/operational-values/transactions (spec DLS-QUERY-014; fragment outside change boundary)."
+    },
+    {
+      "run_id": "47663506687",
+      "source_sha": "d0168e3df8c8a618709300d9f16f21693a4838dd",
+      "evaluated_at": "2026-12-06-15-20-00",
+      "outcome": "blocked",
+      "note": "Repository coverage 0/3, table counts, graders/evals/experiments/friction still empty (simulator gaps / fragment outside boundary); issues views fixed in this run."
     }
   ]
 }
