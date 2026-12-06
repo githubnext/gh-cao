@@ -416,6 +416,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     shards: argument("shards", 20),
     workflows: argument("workflows", 24),
     samplePath: resolve(argument("sample", DEFAULT_SAMPLE)),
+    startedAt: argument("started-at", "2026-09-15T12:00:00Z"),
   });
   process.stdout.write(`${JSON.stringify(manifest)}\n`);
 }

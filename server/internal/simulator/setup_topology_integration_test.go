@@ -258,6 +258,9 @@ func testSetupCapabilityFailures(t *testing.T, ctx context.Context, root, catalo
 			f.api.Repositories["platform/control"].Private = test.private
 			f.api.Repositories["platform/control"].Variables["GH_AW_GITHUB_AUTH_MODE"] = "app"
 			target := "other/app"
+			if test.pat {
+				target = "platform/alpha"
+			}
 			f.api.Repositories[target].Private = test.pat
 			f.setHandler(func(w http.ResponseWriter, r *http.Request) bool {
 				if r.URL.Path != test.path {

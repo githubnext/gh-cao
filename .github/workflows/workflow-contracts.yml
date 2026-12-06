@@ -387,10 +387,20 @@ jobs:
       - name: Install gh-aw
         if: steps.campaign-api.outputs.ready == 'true'
         uses: ./.github/actions/setup-gh-aw # zizmor: ignore[self-repository] - Local actions use the syntax accepted by GitHub Actions and actionlint.
+      - name: Set up Go
+        if: steps.campaign-api.outputs.ready == 'true'
+        uses: actions/setup-go@0a12ed9d6a96ab950c8f026ed9f722fe0da7ef32 # v5.0.2
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - name: Build CAO CLI
+        if: steps.campaign-api.outputs.ready == 'true'
+        run: go build -mod=readonly -o "$RUNNER_TEMP/gh-cao" ./cmd/gh-cao
       - name: Run campaign lifecycle integration
         if: steps.campaign-api.outputs.ready == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          CAO_TEST_CLI: ${{ runner.temp }}/gh-cao
           NODE_OPTIONS: '--test-name-pattern="${{ matrix.test-pattern }}"'
           REQUIRE_COMPLETE: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
         run: |
