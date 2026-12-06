@@ -31,6 +31,13 @@
       "evaluated_at": "2026-12-06-15-20-00",
       "outcome": "blocked",
       "note": "Repository coverage 0/3, table counts, graders/evals/experiments/friction still empty (simulator gaps / fragment outside boundary); issues views fixed in this run."
+    },
+    {
+      "run_id": "47675706792",
+      "source_sha": "11b4ccab4bf0a752ade71f4fc15aa348413a3043",
+      "evaluated_at": "2026-12-06-17-30-00",
+      "outcome": "blocked",
+      "note": "Coverage 0/3 (no dispatch worker runs in simulator), table counts/runs-per-ingestion unavailable (transactions source), friction/evals/graders/experiments still empty."
     }
   ]
 }

@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "firewall-blocked-egress-triage-default",
+  "area": "firewall",
+  "task": "Find which domains the firewall blocked and how many requests were blocked",
+  "persona": "Security engineer reviewing agent egress",
+  "expected": "Firewall page lists blocked domains with counts",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "blocked-domains",
+    "path": "navigation-firewall",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "ingestion-health-fleet-coverage-default",
+  "status": "active",
+  "created_run_id": "47675706792",
+  "runs": [
+    {
+      "run_id": "47675706792",
+      "source_sha": "11b4ccab4bf0a752ade71f4fc15aa348413a3043",
+      "evaluated_at": "2026-12-06-17-30-00",
+      "outcome": "fixed",
+      "note": "Simulator emitted only allowed egress; added denied firewall.http_access events; Most blocked domains populated."
+    }
+  ]
+}
