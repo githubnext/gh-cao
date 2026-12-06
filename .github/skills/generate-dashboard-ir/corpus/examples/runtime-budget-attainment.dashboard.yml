@@ -1,0 +1,125 @@
+language-version: "0.1.0"
+dashboard:
+  id: runtime-budget-attainment
+  title: Dependency update planner runtime budget
+  defaults:
+    scope:
+      repositories:
+        - githubnext/gh-cao
+      workflows:
+        - .github/workflows/dependency-update-planner.md
+    time:
+      range: 30d
+  units:
+    percent:
+      name: Percent
+      symbol: "%"
+      significant: 0.1
+  pages:
+    - id: runtime-budget-attainment
+      kind: custom
+      title: Dependency update planner runtime budget
+      description: Shows completed run durations, the slowest recent runs, and the native runtime-budget attainment of one standalone workflow over time.
+      views:
+        - id: runtime-duration-trend
+          title: Run duration trend
+          description: Elapsed duration of each completed planner run, plotted at its start time without connecting observations.
+          subject: Completed run-performance observations for the dependency update planner workflow.
+          objective: Show whether planner runs are getting slower over the horizon.
+          acceptance: Plots one point per completed run with its recorded duration in seconds; runs without a recorded duration are absent rather than zero.
+          data:
+            source: run-performance
+            filters:
+              workflow: .github/workflows/dependency-update-planner.md
+          mark: chart
+          chart: dot
+          layout: half
+          disclosure: essential
+          encoding:
+            x:
+              field: started-at
+              type: temporal
+              time-unit: day
+              title: Started
+            y:
+              field: run-duration-seconds
+              type: quantitative
+              title: Duration (seconds)
+            color:
+              field: run-conclusion
+              type: nominal
+              title: Conclusion
+        - id: runtime-slowest-runs
+          title: Slowest recent runs
+          description: Completed planner runs ordered by duration, longest first, with a link to each run for job-level inspection.
+          subject: Completed run-performance observations for the dependency update planner workflow.
+          objective: Give the operator the longest recent runs to inspect before changing the planner's prompt or schedule.
+          acceptance: Lists only completed runs for the selected workflow, longest duration first, with a run link and run conclusion.
+          data:
+            source: run-performance
+            filters:
+              workflow: .github/workflows/dependency-update-planner.md
+            order-by:
+              - field: run-duration-seconds
+                direction: desc
+              - field: run
+                direction: asc
+            limit: 20
+          mark: table
+          controls: interactive
+          layout: full
+          disclosure: essential
+          empty-message: No completed runs with a recorded duration are retained for this workflow in the horizon.
+          encoding:
+            href:
+              field: run-link
+              type: nominal
+            columns:
+              - field: run
+                type: nominal
+                title: Run
+              - field: started-at
+                type: temporal
+                title: Started
+              - field: run-duration-seconds
+                type: quantitative
+                title: Duration (seconds)
+              - field: run-conclusion
+                type: ordinal
+                title: Conclusion
+                display: status
+              - field: engine
+                type: nominal
+                title: Engine
+              - field: model
+                type: nominal
+                title: Model
+        - id: runtime-budget-attainment-trend
+          title: Runtime-budget attainment
+          description: Native runtime-budget attainment observations over time, with interim and matured values kept distinct.
+          subject: Published runtime-budget-attainment observations for the dependency update planner workflow.
+          objective: Show whether the planner's runtime budget attainment is rising, flat, or falling without averaging across maturity states.
+          acceptance: Plots each native ratio observation without averaging; maturity status remains visible as a color encoding.
+          data:
+            source: operational-values
+            filters:
+              workflow: .github/workflows/dependency-update-planner.md
+              operational-value-definition: runtime-budget-attainment
+          mark: chart
+          chart: dot
+          layout: half
+          disclosure: essential
+          encoding:
+            x:
+              field: observed-at
+              type: temporal
+              time-unit: day
+              title: Observed
+            y:
+              field: operational-value
+              type: quantitative
+              title: Attainment
+            color:
+              field: maturity-status
+              type: nominal
+              title: Maturity

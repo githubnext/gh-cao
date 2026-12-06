@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "id": "runtime-budget-attainment",
+  "task": {
+    "actor": "Repository operator",
+    "subject": "The dependency update planner standalone workflow in githubnext/gh-cao, its completed run durations, and its native runtime-budget attainment",
+    "intent": "Let an operator see how long the dependency update planner's completed runs take relative to their duration, identify the slowest recent runs to inspect, and follow the native runtime-budget attainment published by gh-aw, so the operator can decide whether the planner needs a narrower prompt or a deterministic pre-step before its next schedule.",
+    "activationConditions": [
+      "The githubnext/gh-cao repository declares a standalone workflow at .github/workflows/dependency-update-planner.md.",
+      "The planner completes at least one run within the 30-day horizon, so its run duration is observed.",
+      "The gh-aw operational-value protocol publishes runtime-budget-attainment observations for that workflow."
+    ],
+    "requiredEffects": [
+      "Each completed run of the workflow in the horizon appears once in the duration trend with its start time and run-duration-seconds at run grain.",
+      "The slowest completed runs appear in a bounded queue, newest-first within equal durations, with a link to each run so the operator can inspect its jobs without opening unrelated findings.",
+      "Each published runtime-budget-attainment observation appears with its native value and maturity status; the run duration is never presented as the attainment metric."
+    ],
+    "noopConditions": [
+      "No completed run of the workflow is observed in the horizon; an empty duration trend is not evidence that the planner was idle.",
+      "No runtime-budget-attainment observation is published in the horizon; the attainment trend has no points and must not be filled with zeros.",
+      "The run-performance or operational-values source is unavailable; the dashboard must report an unavailable state rather than a fast or zero-duration result."
+    ],
+    "successConditions": [
+      "The operator can identify the slowest recent runs and open each run's link without inferring durations from another source.",
+      "Runs with no recorded duration remain absent from the duration trend rather than appearing as zero seconds.",
+      "Attainment observations remain native ratios with maturity visible; interim values are not presented as final attainment."
+    ],
+    "uncertainties": [
+      "Run duration measures elapsed wall-clock time, not the work delivered by the run.",
+      "A short run may reflect an early exit or a skipped no-op rather than an efficient planner.",
+      "Runtime-budget attainment is gh-aw's native result and is maturity-dependent; an interim value is not final attainment."
+    ]
+  },
+  "operationalValue": {
+    "upstream": "gh-aw",
+    "orderedMetrics": [
+      {
+        "id": "runtime-budget-attainment",
+        "unit": "ratio",
+        "direction": "higher_is_better"
+      }
+    ],
+    "preservation": "Preserve the upstream metric identity, order, native finite value or null, ratio unit, higher-is-better direction, and maturity status. Run duration is a separate observed measure and must never replace or be combined with the attainment metric."
+  },
+  "logicalSources": {
+    "run-performance": {
+      "rows": [
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/dependency-update-planner.md",
+          "run": "9201",
+          "started-at": "2026-08-30T06:00:00Z",
+          "run-conclusion": "success",
+          "rollout-mode": "review",
+          "run-duration-seconds": 412,
+          "sandbox-runtime": "awf",
+          "engine": "copilot",
+          "model": "gpt-5",
+          "run-link": {
+            "relation": "run",
+            "href": "https://github.com/githubnext/gh-cao/actions/runs/9201",
+            "label": "Run 9201"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/dependency-update-planner.md",
+          "run": "9202",
+          "started-at": "2026-08-31T06:00:00Z",
+          "run-conclusion": "success",
+          "rollout-mode": "review",
+          "run-duration-seconds": 1875,
+          "sandbox-runtime": "awf",
+          "engine": "copilot",
+          "model": "gpt-5",
+          "run-link": {
+            "relation": "run",
+            "href": "https://github.com/githubnext/gh-cao/actions/runs/9202",
+            "label": "Run 9202"
+          }
+        }
+      ]
+    },
+    "operational-values": {
+      "rows": [
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/dependency-update-planner.md",
+          "operational-value-definition": "runtime-budget-attainment",
+          "operational-value-role": "primary",
+          "operational-value-name": "Runtime budget attainment",
+          "operational-value-unit": "ratio",
+          "operational-value-direction": "higher_is_better",
+          "operational-value": 0.6,
+          "maturity-status": "interim",
+          "observed-at": "2026-08-30T00:00:00Z",
+          "repository-link": {
+            "relation": "repository",
+            "href": "https://github.com/githubnext/gh-cao",
+            "label": "githubnext/gh-cao"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/dependency-update-planner.md",
+          "operational-value-definition": "runtime-budget-attainment",
+          "operational-value-role": "primary",
+          "operational-value-name": "Runtime budget attainment",
+          "operational-value-unit": "ratio",
+          "operational-value-direction": "higher_is_better",
+          "operational-value": 0.8,
+          "maturity-status": "matured",
+          "observed-at": "2026-08-31T00:00:00Z",
+          "repository-link": {
+            "relation": "repository",
+            "href": "https://github.com/githubnext/gh-cao",
+            "label": "githubnext/gh-cao"
+          }
+        }
+      ]
+    }
+  },
+  "dashboard": "runtime-budget-attainment.dashboard.yml"
+}
