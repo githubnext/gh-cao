@@ -1,7 +1,7 @@
 import { expect, test as baseTest } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { startDashboardPagesPreview } from "../helpers/dashboard-pages-preview.mjs";
+import { startDashboardPagesPreview, waitForSyntheticPopulation } from "../helpers/dashboard-pages-preview.mjs";
 import {
   activateViewMode,
   configureDeployedStorageQuota,
@@ -75,6 +75,7 @@ test("synthetic enterprise demo refreshes and renders populated views", async ({
       window.__dashboardTestEvents?.some(({ type, detail }) =>
         type === "dashboard-data" && detail?.status === "completed"
       ), null, { timeout: DEPLOYED_INITIAL_IMPORT_TIMEOUT_MS });
+    await waitForSyntheticPopulation(page, { timeout: DEPLOYED_INITIAL_IMPORT_TIMEOUT_MS });
     reloading = true;
     try {
       await page.reload({ waitUntil: "domcontentloaded" });
@@ -120,6 +121,7 @@ test("synthetic enterprise demo refreshes and renders populated views", async ({
       const activePage = page.locator(`[data-page-id="${pageId}"]`);
       await expect(activePage).toBeVisible({ timeout: 120_000 });
       await expect(activePage).not.toHaveAttribute("aria-busy", "true", { timeout: 120_000 });
+      await expect(activePage).not.toHaveAttribute("data-page-prerequisite-unavailable", "true");
       await page.waitForFunction((nextPageId) =>
         window.__dashboardTestEvents?.some(({ type, detail }) =>
           type === "dashboard-render"

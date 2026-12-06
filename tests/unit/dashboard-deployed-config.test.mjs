@@ -29,7 +29,7 @@ test("deployed dashboard test has enough time for sequential refresh checks", ()
   assert.equal(config.timeout, DEPLOYED_INITIAL_IMPORT_TIMEOUT_MS + 2 * DEPLOYED_REFRESH_TIMEOUT_MS);
   assert.ok(config.timeout < 50 * 60_000, "test deadline must fit within the integration job");
   const deployedTest = readFileSync(resolve(repositoryRoot, "tests/e2e/dashboard-deployed-refresh.spec.mjs"), "utf8");
-  assert.equal((deployedTest.match(/timeout: DEPLOYED_INITIAL_IMPORT_TIMEOUT_MS/g) ?? []).length, 1);
+  assert.equal((deployedTest.match(/timeout: DEPLOYED_INITIAL_IMPORT_TIMEOUT_MS/g) ?? []).length, 2);
   assert.equal((deployedTest.match(/timeout: DEPLOYED_REFRESH_TIMEOUT_MS/g) ?? []).length, 1);
 });
 
