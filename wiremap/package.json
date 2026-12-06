@@ -1,0 +1,11 @@
+{
+  "name": "cao-wiremap-experiment",
+  "private": true,
+  "scripts": {
+    "install-cli": "cd .. && node wiremap/scripts/wiremap.mjs install",
+    "check": "cd .. && wiremap/.tmp/bin/wiremap check",
+    "view": "cd .. && wiremap/.tmp/bin/wiremap view --no-open --out wiremap/.tmp/architecture.html",
+    "replay": "cd .. && node wiremap/scripts/wiremap-replay.mjs",
+    "test": "cd .. && WIREMAP_REQUIRED=1 node --test wiremap/tests/wiremap.test.mjs"
+  }
+}

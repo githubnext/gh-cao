@@ -1,0 +1,101 @@
+service authority {
+  at .github/workflows/shared/authority.mjs | export function resolveAuthority(policy, request = {}) {
+  on javascript at .github/workflows/shared/authority.mjs | export class AuthorityError extends Error {}
+}
+service cao-dashboard {
+  at server/internal/server/server.go | type App struct {
+  on go at server/go.mod | go 1.27.3
+  call collectnative at server/internal/server/native_collecting.go | native.collector = collectnative.Collector{Provider: provider, Traces: traces, Store: acquisition, Timeout: config.CollectionTimeout}
+  call githubwebhook at server/internal/server/server.go | app.webhooks = githubwebhook.NewRegistry()
+  call ingest at server/internal/server/server.go | result, err := ingest.Run(startupCtx, database, a.config.SourceDirectory, ingest.Options{DatabaseQueriesPath: a.config.DatabaseQueriesPath})
+  call postgresx at server/internal/server/server.go | err = a.database.WithReadTransaction(ctx, func(ctx context.Context, reader dashboardstore.Reader) error {
+  call telemetry at server/internal/server/server.go | ctx, span := telemetry.Tracer().Start(request.Context(), telemetry.SpanQueryExecute)
+}
+service collectnative {
+  at server/internal/collectnative/collector.go | type Collector struct {
+  on go at server/go.mod | go 1.27.3
+  call api.github.com at server/internal/collectnative/collector.go | return c.Provider.Runs(ctx, repository, installation, since, func(run Run) error {
+  call api.github.com at server/internal/collectnative/github.go | value = "https://api.github.com/"
+  call telemetry at server/internal/collectnative/collector.go | ctx, span := telemetry.Tracer().Start(ctx, telemetry.SpanCollectionRuns)
+  call traces at server/internal/collectnative/collector.go | traces, err := c.traceService()
+  write cao_dashboard at server/internal/collectnative/collector.go | return c.Store.Publish(ctx, claim, evidence)
+  write cao_dashboard at server/internal/server/native_collecting.go | acquisition := data.Acquisition()
+}
+service dashboard {
+  at dashboard/site/src/remote-data-backend.js | export class DashboardServerError extends Error {
+  on typescript at dashboard/site/package.json | "typescript": "^7.0.2",
+  call cao-dashboard at dashboard/site/src/remote-data-backend.js | response = await fetch(apiUrl(path), {
+  call data-worker at dashboard/site/src/data-processor.js | worker = new Worker(withDebugParameter(new URL('./data-worker.js', import.meta.url)), { type: 'module' });
+}
+service data-worker {
+  at dashboard/site/src/data-worker.js | const workerScope = typeof self !== 'undefined' && 'postMessage' in self ? self : null;
+  on typescript at dashboard/site/package.json | "typescript": "^7.0.2",
+  write indexeddb at dashboard/site/src/data-worker.js | const ingestion = await ingestNormalizedJsonl(
+  write indexeddb at dashboard/site/src/data/storage/indexeddb.js | request = indexedDB.open(name, DATABASE_VERSION);
+}
+service gh-cao {
+  at cmd/gh-cao/main.go | func main() {
+  on go at go.mod | go 1.27.3
+  call gh-aw at internal/cli/dashboard_actions.go | childArgs := append([]string{"aw"}, args...)
+}
+service githubwebhook {
+  at server/internal/githubwebhook/service.go | type Service interface {
+  on go at server/go.mod | go 1.27.3
+}
+service ingest {
+  at server/internal/ingest/ingest.go | func Run(ctx context.Context, store *postgresx.Store, directory string, options Options) (result Result, err error) {
+  on go at server/go.mod | go 1.27.3
+  call postgresx at server/internal/ingest/ingest.go | func Run(ctx context.Context, store *postgresx.Store, directory string, options Options) (result Result, err error) {
+  call telemetry at server/internal/ingest/ingest.go | ctx, span := telemetry.Tracer().Start(ctx, telemetry.SpanIngestRun)
+}
+service operational-postgres {
+  at server/internal/operational/postgres/store.go | var _ operational.Store = (*Store)(nil)
+  on go at server/go.mod | go 1.27.3
+  write cao_dashboard at server/internal/operational/postgres/store.go | INSERT INTO cao_operational_records(namespace,kind,name,field,value,expires_at)
+  write cao_dashboard at server/docker-compose.yml | POSTGRES_DB: cao_dashboard
+}
+service postgresx {
+  at server/internal/postgresx/store.go | var _ dashboardstore.Store = (*Store)(nil)
+  on go at server/go.mod | go 1.27.3
+  call query at server/internal/postgresx/sql_plan.go | plan, err = query.CompileSQL(definitions, requested, resolve)
+  write cao_dashboard at server/internal/postgresx/store.go | DELETE FROM cao_state WHERE namespace = $1
+  write cao_dashboard at server/docker-compose.yml | POSTGRES_DB: cao_dashboard
+}
+service query {
+  at server/internal/query/sql.go | func CompileSQL(definitions []Definition, requested []string, resolve SQLSourceResolver) (SQLPlan, error) {
+  on go at server/go.mod | go 1.27.3
+}
+service sessionarchive {
+  at server/internal/sessionarchive/config.go | type Config struct {
+  on go at server/go.mod | go 1.27.3
+}
+service telemetry {
+  at server/internal/telemetry/telemetry.go | func Setup(ctx context.Context, version string) (Shutdown, error) {
+  on go at server/go.mod | go 1.27.3
+  call otel-exporter-otlp-endpoint at server/internal/telemetry/telemetry.go | exporter, exporterErr := otlptracehttp.New(ctx, options...)
+  call otel-exporter-otlp-endpoint at server/internal/telemetry/telemetry.go | os.Getenv("OTEL_EXPORTER_OTLP_ENDPOINT"),
+}
+service traces {
+  at server/internal/collectnative/traces.go | type TraceService interface {
+  on go at server/go.mod | go 1.27.3
+  call api.github.com at server/internal/server/native_collecting.go | traces = provider
+  call api.github.com at server/internal/collectnative/github.go | value = "https://api.github.com/"
+}
+service webhookgateway {
+  at server/internal/webhookgateway/worker.go | type Worker struct {
+  on go at server/go.mod | go 1.27.3
+  call api.github.com at server/internal/webhookgateway/worker.go | dispatch := w.Dispatcher.Dispatch
+  call api.github.com at server/internal/collectnative/github.go | value = "https://api.github.com/"
+  call telemetry at server/internal/webhookgateway/worker.go | ctx, end := gatewayStage(ctx, "worker", "")
+}
+store cao_dashboard {
+  at server/docker-compose.yml | POSTGRES_DB: cao_dashboard
+  on postgres at server/docker-compose.yml | image: docker.io/library/postgres:16-alpine
+}
+store indexeddb {
+  at dashboard/site/src/data/storage/indexeddb.js | request = indexedDB.open(name, DATABASE_VERSION);
+  on indexeddb at dashboard/site/src/data/storage/indexeddb.js | request = indexedDB.open(name, DATABASE_VERSION);
+}
+external api.github.com {
+  call githubwebhook at server/internal/server/server.go | register("POST /api/github/webhook", a.githubWebhook)
+}

@@ -1,0 +1,87 @@
+{
+  "repository": "githubnext/gh-cao",
+  "method": "Author-labeled, hand-modeled scoped replay, not an executed AI reviewer",
+  "cases": [
+    {
+      "number": 22232,
+      "base": "bdf5e7a47420a35e9b45edc4b4f2859c92dea0ce",
+      "head": "50187b2143bd7c38901d46ae4edfc8a70aea83ea",
+      "meaningful": true,
+      "decision": "New TraceService acquisition boundary and collection telemetry.",
+      "files": ["server/internal/collectnative/collector.go", "server/internal/collectnative/github.go", "server/internal/collectnative/traces.go", "server/internal/telemetry/telemetry.go"],
+      "baseAbsent": ["server/internal/collectnative/traces.go"],
+      "before": {
+        "model": "service collectnative {\n  call api.github.com\n}\nservice telemetry\nexternal api.github.com outside\n",
+        "evidence": "service collectnative {\n  at server/internal/collectnative/collector.go | type Collector struct {\n  call api.github.com at server/internal/collectnative/collector.go | return c.Provider.Runs(ctx, repository, installation, since, func(run Run) error {\n  call api.github.com at server/internal/collectnative/github.go | value = \"https://api.github.com/\"\n}\nservice telemetry {\n  at server/internal/telemetry/telemetry.go | func Setup(ctx context.Context, version string) (Shutdown, error) {\n}\n"
+      },
+      "after": {
+        "model": "service collectnative {\n  call api.github.com\n  call telemetry\n  call traces\n}\nservice telemetry\nservice traces\nexternal api.github.com outside\n",
+        "evidence": "service collectnative {\n  at server/internal/collectnative/collector.go | type Collector struct {\n  call api.github.com at server/internal/collectnative/collector.go | return c.Provider.Runs(ctx, repository, installation, since, func(run Run) error {\n  call api.github.com at server/internal/collectnative/github.go | value = \"https://api.github.com/\"\n  call telemetry at server/internal/collectnative/collector.go | ctx, span := telemetry.Tracer().Start(ctx, telemetry.SpanCollectionRuns)\n  call traces at server/internal/collectnative/collector.go | traces, err := c.traceService()\n}\nservice telemetry {\n  at server/internal/telemetry/telemetry.go | func Setup(ctx context.Context, version string) (Shutdown, error) {\n}\nservice traces {\n  at server/internal/collectnative/traces.go | type TraceService interface {\n}\n"
+      }
+    },
+    {
+      "number": 22212,
+      "base": "9ac8c00310275aa7b5ba52ac81102a444a5131d5",
+      "head": "3d91d068a818413d4d8a56ab6f5dd31056bc5ac1",
+      "meaningful": true,
+      "decision": "Private subnets and explicit NAT egress change the hosted network boundary.",
+      "files": ["internal/topology/assets/container-apps/main.bicep", "server/internal/collectnative/github.go"],
+      "before": {
+        "model": "service cao-dashboard {\n  call api.github.com\n}\nexternal api.github.com outside\n",
+        "evidence": "service cao-dashboard {\n  at internal/topology/assets/container-apps/main.bicep | resource dashboard 'Microsoft.App/containerApps@2024-03-01' = if (runtimeEnabled) {\n  call api.github.com at server/internal/collectnative/github.go | value = \"https://api.github.com/\"\n}\n"
+      },
+      "after": {
+        "model": "service cao-dashboard {\n  call api.github.com via nat\n}\nexternal api.github.com outside\n",
+        "evidence": "service cao-dashboard {\n  at internal/topology/assets/container-apps/main.bicep | resource dashboard 'Microsoft.App/containerApps@2024-03-01' = if (runtimeEnabled) {\n  call api.github.com at server/internal/collectnative/github.go | value = \"https://api.github.com/\"\n  call api.github.com at internal/topology/assets/container-apps/main.bicep | natGateway: { id: nat.id }\n}\n"
+      }
+    },
+    {
+      "number": 22233,
+      "base": "bdf5e7a47420a35e9b45edc4b4f2859c92dea0ce",
+      "head": "aa47ce09bd11681fe25fd4181351a184d2f0e3bc",
+      "meaningful": true,
+      "decision": "Resolved time-window lowering changes cross-backend query semantics without a new component.",
+      "files": ["server/internal/query/sql.go"],
+      "before": {
+        "model": "service query\n",
+        "evidence": "service query {\n  at server/internal/query/sql.go | func CompileSQL(definitions []Definition, requested []string, resolve SQLSourceResolver) (SQLPlan, error) {\n}\n"
+      }
+    },
+    {
+      "number": 22196,
+      "base": "47d640aa15352444b10dfe6dc70923a8dc776b4f",
+      "head": "a1ff366bc4c58db7303837206aa7976cdd537e73",
+      "meaningful": true,
+      "decision": "Moves campaign status aggregation into an authored worker query and updates its consumer contract.",
+      "files": ["dashboard/site/src/data-worker.js", "dashboard/site/dashboard-fragments/campaigns.json"],
+      "before": {
+        "model": "service data-worker\n",
+        "evidence": "service data-worker {\n  at dashboard/site/src/data-worker.js | const workerScope = typeof self !== 'undefined' && 'postMessage' in self ? self : null;\n}\n"
+      }
+    },
+    {
+      "number": 22219,
+      "base": "0af972461743370a9488870c8ebc5470f632a967",
+      "head": "bf3b4f43d98674d720a7179b989cb1e2cf3fbcfa",
+      "meaningful": false,
+      "decision": "Test-only expectation repair; no architectural change in the experiment's scope.",
+      "files": ["server/internal/query/sql.go", "tests/unit/workflow-contract-repository-automation.test.mjs"],
+      "before": {
+        "model": "service query\n",
+        "evidence": "service query {\n  at server/internal/query/sql.go | func CompileSQL(definitions []Definition, requested []string, resolve SQLSourceResolver) (SQLPlan, error) {\n}\n"
+      }
+    },
+    {
+      "number": 22192,
+      "base": "50129f6b675c31fd328f4bf2b62376b78c41482b",
+      "head": "8a38312039dad8f05daba8eae160f15b087ec1be",
+      "meaningful": false,
+      "decision": "Documentation correction describes an existing installed CLI boundary, not a new runtime dependency.",
+      "files": ["internal/cli/dashboard_actions.go", "docs/cao-cli.md"],
+      "before": {
+        "model": "service gh-cao {\n  call gh-aw\n}\nexternal gh-aw outside\n",
+        "evidence": "service gh-cao {\n  at internal/cli/dashboard_actions.go | func dashboardInitArgs(args []string) bool {\n  call gh-aw at internal/cli/dashboard_actions.go | childArgs := append([]string{\"aw\"}, args...)\n}\n"
+      }
+    }
+  ]
+}
