@@ -13,7 +13,7 @@ var errHistoryArtifactNotFound = errors.New("unknown synthetic artifact")
 // Historical usage artifacts contain only the UAS and the identity required by
 // native acquisition, not duplicate telemetry or runner logs.
 func historyUsageFiles(repository string, run HistoricalRun, seed int64) (map[string][]byte, error) {
-	session, err := historySession(run, seed)
+	session, err := historySession(repository, run, seed)
 	if err != nil {
 		return nil, err
 	}

@@ -3,6 +3,7 @@ package simulator
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -19,7 +20,7 @@ func TestHistoryFleetOutcomeMix(t *testing.T) {
 				outcome = *run.Conclusion
 			}
 			if counts[outcome] == 0 {
-				session, err := historySession(run, scenario.Seed)
+				session, err := historySession(repositoryName(repo), run, scenario.Seed)
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -46,11 +47,11 @@ func TestHistorySessionReplayAndTurnShape(t *testing.T) {
 	short, long := false, false
 	prompts := map[string]bool{}
 	for seed := int64(1); seed <= 64; seed++ {
-		content, err := historySession(run, seed)
+		content, err := historySession("simulator/repo-00001", run, seed)
 		if err != nil {
 			t.Fatal(err)
 		}
-		replay, err := historySession(run, seed)
+		replay, err := historySession("simulator/repo-00001", run, seed)
 		if err != nil || !bytes.Equal(content, replay) {
 			t.Fatalf("seed %d did not replay", seed)
 		}
@@ -125,5 +126,59 @@ func BenchmarkHistoryUsageFiles(b *testing.B) {
 		if _, err := historyUsageFiles("simulator/repo-00001", run, 1); err != nil {
 			b.Fatal(err)
 		}
+	}
+}
+
+func TestHistorySessionSafeOutputs(t *testing.T) {
+	scenario := Scenario{Seed: 17, History: &History{Days: 10, RunsPerDay: 10, AsOf: "2026-12-01T00:00:00Z"}}
+	var created, successful int
+	for offset := range 100 {
+		run := scenario.HistoricalRun(0, offset)
+		session, err := historySession("simulator/repo-00001", run, scenario.Seed)
+		if err != nil {
+			t.Fatal(err)
+		}
+		has := bytes.Contains(session, []byte(`"type":"safe_output.result"`))
+		if run.Conclusion == nil || *run.Conclusion != "success" {
+			if has {
+				t.Fatalf("run %d with conclusion %v reported a safe output", run.ID, run.Conclusion)
+			}
+			continue
+		}
+		successful++
+		if !has {
+			continue
+		}
+		created++
+		for line := range bytes.Lines(session) {
+			if !bytes.Contains(line, []byte(`"type":"safe_output.result"`)) {
+				continue
+			}
+			var event struct {
+				Type string
+				Data struct {
+					Type, Repo, Provider, Status, URL string
+					Number                            int64
+				}
+			}
+			if err := json.Unmarshal(line, &event); err != nil {
+				t.Fatal(err)
+			}
+			if event.Type != "safe_output.result" {
+				continue
+			}
+			path := "issues"
+			if event.Data.Type == "create_pull_request" {
+				path = "pull"
+			}
+			want := fmt.Sprintf("https://github.com/simulator/repo-00001/%s/%d", path, run.ID)
+			if event.Data.Provider != "github" || event.Data.Status != "success" || event.Data.Repo != "simulator/repo-00001" ||
+				event.Data.Number != run.ID || event.Data.URL != want {
+				t.Fatalf("invalid safe output %+v, want URL %s", event.Data, want)
+			}
+		}
+	}
+	if created == 0 || created == successful {
+		t.Fatalf("safe outputs on %d of %d successful runs, want a strict subset", created, successful)
 	}
 }
