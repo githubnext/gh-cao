@@ -91,10 +91,10 @@ func TestConnectionTransport(t *testing.T) {
 	}{
 		{"postgres://127.0.0.1/postgres?sslmode=disable", true},
 		{"postgres://localhost/postgres?sslmode=disable", true},
-		{"postgres://db.example.com/postgres?sslmode=disable", false},
-		{"postgres://db.example.com/postgres?sslmode=require", false},
-		{"postgres://db.example.com/postgres?sslmode=verify-ca", false},
-		{"postgres://db.example.com/postgres?sslmode=verify-full", true},
+		{"postgres://db.contoso.com/postgres?sslmode=disable", false},
+		{"postgres://db.contoso.com/postgres?sslmode=require", false},
+		{"postgres://db.contoso.com/postgres?sslmode=verify-ca", false},
+		{"postgres://db.contoso.com/postgres?sslmode=verify-full", true},
 	} {
 		config, err := pgx.ParseConfig(test.endpoint)
 		if err != nil {
@@ -107,7 +107,7 @@ func TestConnectionTransport(t *testing.T) {
 }
 
 func TestRejectsInsecureDSNWithoutLeakingCredentials(t *testing.T) {
-	_, err := New(context.Background(), "postgres://operator:secret@example.com/postgres?sslmode=disable")
+	_, err := New(context.Background(), "postgres://operator:secret@contoso.com/postgres?sslmode=disable")
 	if err == nil || strings.Contains(err.Error(), "secret") {
 		t.Fatalf("unsafe transport failure: %v", err)
 	}

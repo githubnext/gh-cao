@@ -59,7 +59,7 @@ describe('dashboard notification service', () => {
     expect(document.querySelector('.dashboard-notification-message')?.textContent).toBe('Plain message.');
   });
 
-  it.each(['javascript:alert(1)', 'https://example.com', '#page-commands" onclick="alert(1)'])('rejects unsafe notification links %s', (href) => {
+  it.each(['javascript:alert(1)', 'https://contoso.com', '#page-commands" onclick="alert(1)'])('rejects unsafe notification links %s', (href) => {
     const service = createNotificationService(document);
     expect(() => service.publish({ message: 'Upgrade complete.', href })).toThrow('dashboard page');
     expect(document.querySelector('.dashboard-notification')).toBeNull();

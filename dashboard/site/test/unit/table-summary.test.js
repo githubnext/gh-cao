@@ -246,7 +246,7 @@ describe('renderTableSummaryRow', () => {
         field: 'run-link',
         label: 'Run Link',
         type: 'nominal',
-        values: [{ href: 'https://example.com/runs/1', label: 'Run 1' }]
+        values: [{ href: 'https://contoso.com/runs/1', label: 'Run 1' }]
       }
     ]);
 

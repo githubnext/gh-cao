@@ -58,7 +58,7 @@ func setupPublishFixture(t *testing.T, existing bool) (*cobra.Command, ghExecuto
 	git("init", "--bare", "--quiet", "--initial-branch=main", remote)
 	git("symbolic-ref", "HEAD", "refs/heads/main")
 	git("config", "user.name", "CAO setup test")
-	git("config", "user.email", "cao-setup@example.test")
+	git("config", "user.email", "cao-setup@contoso.test")
 	git("config", "commit.gpgsign", "false")
 	git("remote", "add", "origin", remote)
 	files := []string{policyPath}

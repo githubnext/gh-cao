@@ -110,13 +110,13 @@ test("frequent synthetic UI checks stay separate from daily operational benchmar
 test("daily reporting counts runner time, ranks slow jobs, and rejects incomplete suites", () => {
   const jobs = [
     { name: "fast | job", status: "completed", conclusion: "success", started_at: "2026-01-01T00:00:00Z",
-      completed_at: "2026-01-01T00:00:30Z", html_url: "https://example.com/jobs/1" },
+      completed_at: "2026-01-01T00:00:30Z", html_url: "https://contoso.com/jobs/1" },
     { name: "slow", status: "completed", conclusion: "failure", started_at: "2026-01-01T00:00:00Z",
-      completed_at: "2026-01-01T00:02:00Z", html_url: "https://example.com/jobs/2" },
+      completed_at: "2026-01-01T00:02:00Z", html_url: "https://contoso.com/jobs/2" },
     { name: "skipped", status: "completed", conclusion: "skipped" },
     { name: "report", status: "in_progress" },
   ];
-  const report = buildCIReport({ first: { result: "success" }, second: { result: "failure" } }, jobs, "https://example.com/run", "abc");
+  const report = buildCIReport({ first: { result: "success" }, second: { result: "failure" } }, jobs, "https://contoso.com/run", "abc");
   assert.equal(report.status, "incomplete");
   assert.equal(report.runnerMinutes, 2.5);
   assert.deepEqual(report.jobs.map((job) => job.name), ["slow", "fast | job"]);
@@ -151,13 +151,13 @@ test("daily validation opens one failure issue and updates it with the latest ev
       return open;
     },
   };
-  const report = buildCIReport({ server: { result: "failure" } }, [], "https://example.com/run", "first-sha");
+  const report = buildCIReport({ server: { result: "failure" } }, [], "https://contoso.com/run", "first-sha");
   await reportCIFailure(github, repo, report);
   assert.equal(calls.length, 1);
   assert.equal(calls[0][0], "create");
   assert.equal(calls[0][1].title, "Daily full validation failed");
   assert.ok(calls[0][1].body.includes(report.markdown));
-  const latest = buildCIReport({ server: { result: "cancelled" } }, [], "https://example.com/retry", "next-sha");
+  const latest = buildCIReport({ server: { result: "cancelled" } }, [], "https://contoso.com/retry", "next-sha");
   await reportCIFailure(github, repo, latest);
   assert.deepEqual(calls[1], ["update", {
     ...repo, issue_number: 2, body: `<!-- cao-daily-validation-failure -->\n\n${latest.markdown}`,

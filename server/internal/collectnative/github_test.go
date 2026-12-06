@@ -350,7 +350,7 @@ func TestGitHubQuotaAndRedirectFailuresAreClosed(t *testing.T) {
 	if calls.Load() != 1 {
 		t.Fatal("parked installation issued another API call")
 	}
-	provider.BaseURL = "http://example.test/"
+	provider.BaseURL = "http://contoso.test/"
 	if _, err := provider.base(); err == nil {
 		t.Fatal("insecure remote API endpoint accepted")
 	}

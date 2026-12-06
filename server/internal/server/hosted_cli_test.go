@@ -275,7 +275,7 @@ func newHostedCLIFixtureWithOAuth(t *testing.T, admins []string, options hostedC
 	}
 	if err := fixture.app.EnableHostedCLIActions(t.Context(), HostedCLIConfig{
 		Catalog: catalog, ControlRepository: "octo/cao", GitHubURL: "https://github.com",
-		DashboardURL: "https://dashboard.example.com/", Queue: fixture.queue,
+		DashboardURL: "https://dashboard.contoso.com/", Queue: fixture.queue,
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -296,9 +296,9 @@ func (f *hostedCLIFixture) do(t *testing.T, method, path, body string, csrf bool
 	t.Helper()
 	request := azureRequest(t, method, path)
 	if body != "" {
-		request = httptest.NewRequestWithContext(t.Context(), method, "https://dashboard.example.com"+path, strings.NewReader(body))
-		request.Host = "dashboard.example.com"
-		request.Header.Set("X-Forwarded-Host", "dashboard.example.com")
+		request = httptest.NewRequestWithContext(t.Context(), method, "https://dashboard.contoso.com"+path, strings.NewReader(body))
+		request.Host = "dashboard.contoso.com"
+		request.Header.Set("X-Forwarded-Host", "dashboard.contoso.com")
 		request.Header.Set("X-Forwarded-Proto", "https")
 		request.Header.Set("Content-Type", "application/json")
 	}
@@ -428,7 +428,7 @@ func TestHostedCLIRetainsDashboardOriginAcrossDetailAndRetry(t *testing.T) {
 	if err != nil || retried.Origin != "#page-maintenance?repository=octo%2Fapp" {
 		t.Fatalf("retry origin = %+v, %v", retried, err)
 	}
-	invalid := strings.TrimSuffix(strings.TrimSpace(hostedUpgradeRequest), "}") + `,"origin":"https://example.com/"}`
+	invalid := strings.TrimSuffix(strings.TrimSpace(hostedUpgradeRequest), "}") + `,"origin":"https://contoso.com/"}`
 	if response := fixture.do(t, http.MethodPost, "/__cli_commands", invalid, true); response.Code != http.StatusBadRequest {
 		t.Fatalf("external origin = %d: %s", response.Code, response.Body.String())
 	}
@@ -712,23 +712,23 @@ func TestHostedCLIConfigEnvironment(t *testing.T) {
 	t.Setenv("CAO_HOSTED_CLI_CONTROL_REPOSITORY", "")
 	t.Setenv("CAO_COLLECT_CONTROL_REPOSITORY", "octo/cao")
 	t.Setenv("CAO_HOSTED_CLI_DASHBOARD_URL", "")
-	t.Setenv("CAO_GITHUB_REDIRECT_URL", "https://dashboard.example.com/auth/callback")
+	t.Setenv("CAO_GITHUB_REDIRECT_URL", "https://dashboard.contoso.com/auth/callback")
 	config, err := HostedCLIConfigFromEnv(filepath.Join("..", "..", "..", "dashboard", "site", "dashboard.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if config.ControlRepository != "octo/cao" || config.DashboardURL != "https://dashboard.example.com/" {
+	if config.ControlRepository != "octo/cao" || config.DashboardURL != "https://dashboard.contoso.com/" {
 		t.Fatalf("unexpected config %+v", config)
 	}
 	for apiURL, want := range map[string]string{
 		"": "github.com", "https://api.github.com": "github.com",
-		"https://api.octo.ghe.com": "octo.ghe.com", "https://ghes.example.com/api/v3": "ghes.example.com",
+		"https://api.octo.ghe.com": "octo.ghe.com", "https://ghes.contoso.com/api/v3": "ghes.contoso.com",
 	} {
 		if got, err := gitHubHost(apiURL); err != nil || got != want {
 			t.Fatalf("gitHubHost(%q) = %q, %v", apiURL, got, err)
 		}
 	}
-	if _, err := gitHubHost("http://ghes.example.com"); err == nil {
+	if _, err := gitHubHost("http://ghes.contoso.com"); err == nil {
 		t.Fatal("plaintext GitHub API accepted")
 	}
 }

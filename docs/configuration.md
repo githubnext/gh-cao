@@ -69,7 +69,7 @@ this non-secret root field to the local `.github/workflows/cao.json`:
 {
   "git": {
     "name": "CAO Automation",
-    "email": "automation@example.com"
+    "email": "automation@contoso.com"
   }
 }
 ```
@@ -167,7 +167,7 @@ secret environment, not in either JSON document.
 The host extension may also declare `cors` next to `target` and `operational-store`. Omit
 it to keep the dashboard same-origin. When another reviewed origin must call
 the server, list exact origins, for example
-`"cors": { "allowed-origins": ["https://tools.example.com"] }`.
+`"cors": { "allowed-origins": ["https://tools.contoso.com"] }`.
 Wildcards and plaintext non-loopback origins are rejected. CORS is
 credential-less: listed origins can read only anonymous responses and can never
 use or read the signed-in session.
@@ -446,7 +446,7 @@ The dispatcher span is built into `shared/control.md`; exporter configuration de
 CONTROL_REPO="acme/central-agentic-ops"
 gh variable set GH_AW_DEFAULT_OTLP_ENDPOINT \
   --repo "$CONTROL_REPO" \
-  --body "https://collector.example.com/v1/traces"
+  --body "https://collector.contoso.com/v1/traces"
 gh secret set GH_AW_DEFAULT_OTLP_HEADERS --repo "$CONTROL_REPO"
 ```
 

@@ -12,7 +12,7 @@ const { loadRemoteImage, revalidateRemoteImage } = await import(
   new URL("./dist/assets/build/remote.js", pathToFileURL(require.resolve("astro/package.json")))
 );
 const root = new URL("../../", import.meta.url);
-const url = "https://example.invalid/image.png";
+const url = "https://contoso.invalid/image.png";
 
 test("Astro resolves only the local non-caching replacement, not the vulnerable package", () => {
   const replacement = new URL("packages/astro-no-cache/index.js", root);
@@ -38,7 +38,7 @@ test("security-zeroed responses cannot gain lifetime from client max-stale", () 
   ];
   for (const headers of responseHeaders) {
     for (const directive of ["", "max-stale", "max-stale=999999"]) {
-      const request = { url, method: "GET", headers: { host: "example.invalid", "cache-control": directive } };
+      const request = { url, method: "GET", headers: { host: "contoso.invalid", "cache-control": directive } };
       const policy = new Policy(request, { status: 200, headers }, { shared: true });
       policy.now = () => Date.now() + 1000;
       assert.equal(policy.storable(), false);

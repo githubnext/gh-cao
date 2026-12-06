@@ -356,7 +356,7 @@ test("deployed dashboard failure tracking ignores only benign aborted probes", (
   }), false);
   assert.equal(shouldIgnoreRequestFailure({
     method: "HEAD",
-    url: "https://example.com/shard.json",
+    url: "https://contoso.com/shard.json",
     errorText: "net::ERR_ABORTED",
   }), false);
   assert.equal(shouldIgnoreRequestFailure({

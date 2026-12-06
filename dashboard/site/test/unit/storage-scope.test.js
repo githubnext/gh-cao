@@ -24,7 +24,7 @@ describe('dashboard storage scope', () => {
 
   it('falls back to the document path outside a deployed bundle', () => {
     expect(dashboardPagePath('file:///workspace/src/storage-scope.js', '/preview/')).toBe('/preview/');
-    expect(dashboardPagePath('blob:https://example.com/id', undefined)).toBe('/');
+    expect(dashboardPagePath('blob:https://contoso.com/id', undefined)).toBe('/');
   });
 
   it('uses distinct keys and databases for each Pages path', () => {

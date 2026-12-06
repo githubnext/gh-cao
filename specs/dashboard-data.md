@@ -2780,7 +2780,7 @@ Example:
 
   correlationId: null,
   payloadRef: null,
-  domain: "example.com",
+  domain: "contoso.com",
   decision: "blocked",
   requestCount: 1,
 

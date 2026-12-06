@@ -19,7 +19,7 @@ func loadTestCatalog(t *testing.T) *Catalog {
 
 func testContext(t *testing.T) TemplateContext {
 	t.Helper()
-	context, err := NewTemplateContext("octo/cao", "https://github.com", "https://cao.example.com/dashboard")
+	context, err := NewTemplateContext("octo/cao", "https://github.com", "https://cao.contoso.com/dashboard")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -39,7 +39,7 @@ func TestResolveDeclaredUpgradeProducesHostedPlan(t *testing.T) {
 		t.Fatalf("origin was not retained: %q", invocation.Origin)
 	}
 	if !strings.Contains(invocation.Command, "https://github.com/octo/cao") ||
-		!strings.Contains(invocation.Command, "https://cao.example.com/dashboard/#page-maintenance") {
+		!strings.Contains(invocation.Command, "https://cao.contoso.com/dashboard/#page-maintenance") {
 		t.Fatalf("context was not rendered: %s", invocation.Command)
 	}
 	plan, err := PlanCommand(invocation.Command, "octo/cao")

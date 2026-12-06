@@ -375,7 +375,7 @@ func TestHostedMCPConfigurationRequiresRepository(t *testing.T) {
 		HostProfile: hostedHostProfile(), Listen: "127.0.0.1:8080",
 		SiteDirectory: site, MCPEnabled: true,
 		Proxy: ProxyPolicy{
-			AllowedHosts: []string{"dashboard.example.com"}, RequireHTTPS: true,
+			AllowedHosts: []string{"dashboard.contoso.com"}, RequireHTTPS: true,
 		},
 		GitHubOAuth: validOAuthConfig("https://github.test"),
 	})

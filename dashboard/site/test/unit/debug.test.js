@@ -20,8 +20,8 @@ describe('dashboard debug logging', () => {
   });
 
   it('builds a full-debug reload URL without losing the current route', () => {
-    expect(fullDebugUrl('https://example.test/dashboard?local-preview=1#page-settings'))
-      .toBe('https://example.test/dashboard?local-preview=1&debug=1#page-settings');
+    expect(fullDebugUrl('https://contoso.test/dashboard?local-preview=1#page-settings'))
+      .toBe('https://contoso.test/dashboard?local-preview=1&debug=1#page-settings');
   });
 
   it('is disabled without the debug query parameter', () => {
@@ -40,8 +40,8 @@ describe('dashboard debug logging', () => {
   });
 
   it('forwards the debug parameter onto a data worker script URL', () => {
-    const url = withDebugParameter(new URL('https://example.test/data-worker.js'), '?debug=data:*&debug-shard-limit=10&mode=live');
-    expect(url.href).toBe('https://example.test/data-worker.js?debug=data%3A*&debug-shard-limit=10');
+    const url = withDebugParameter(new URL('https://contoso.test/data-worker.js'), '?debug=data:*&debug-shard-limit=10&mode=live');
+    expect(url.href).toBe('https://contoso.test/data-worker.js?debug=data%3A*&debug-shard-limit=10');
   });
 
   it('reads the raw debug parameter for service worker messages', () => {
@@ -50,8 +50,8 @@ describe('dashboard debug logging', () => {
   });
 
   it('leaves a worker script URL untouched when debug is not set', () => {
-    const url = withDebugParameter(new URL('https://example.test/data-worker.js'), '?mode=live');
-    expect(url.href).toBe('https://example.test/data-worker.js');
+    const url = withDebugParameter(new URL('https://contoso.test/data-worker.js'), '?mode=live');
+    expect(url.href).toBe('https://contoso.test/data-worker.js');
   });
 
   it('accepts only positive safe integer debug shard limits', () => {
@@ -70,8 +70,8 @@ describe('dashboard debug logging', () => {
   });
 
   it('forwards the eager ingestion parameter onto the worker script URL', () => {
-    const url = withDebugParameter(new URL('https://example.test/data-worker.js'), '?debug-eager-ingest=1');
-    expect(url.href).toBe('https://example.test/data-worker.js?debug-eager-ingest=1');
+    const url = withDebugParameter(new URL('https://contoso.test/data-worker.js'), '?debug-eager-ingest=1');
+    expect(url.href).toBe('https://contoso.test/data-worker.js?debug-eager-ingest=1');
   });
 
   it('checks the query once when created and prefixes matching output', () => {

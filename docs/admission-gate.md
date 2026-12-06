@@ -62,7 +62,7 @@ Mount the protected policy/accounting snapshot and set:
 
 ```sh
 export CAO_ADMISSION_POLICY_FILE=/run/cao/admission-snapshot.json
-export CAO_ADMISSION_AUDIENCE=https://cao.example.org/api/admission
+export CAO_ADMISSION_AUDIENCE=https://cao.contoso.org/api/admission
 ```
 
 The file must be server-owned and not writable by workflows, targets, or
@@ -78,7 +78,7 @@ cao-dashboard admission validate
 # Or supply the same inputs explicitly:
 cao-dashboard admission validate \
   --policy /run/cao/admission-snapshot.json \
-  --audience https://cao.example.org/api/admission
+  --audience https://cao.contoso.org/api/admission
 ```
 
 The command checks policy structure, enabled enrollment and current accounting
@@ -119,14 +119,14 @@ Preview the exact endpoint and audience:
 
 ```sh
 gh cao setup admission --repo acme/control \
-  --url https://cao.example.org/api/admission --dry-run
+  --url https://cao.contoso.org/api/admission --dry-run
 ```
 
 Apply by omitting `--dry-run`:
 
 ```sh
 gh cao setup admission --repo acme/control \
-  --url https://cao.example.org/api/admission
+  --url https://cao.contoso.org/api/admission
 gh cao admission status --repo acme/control --json
 ```
 

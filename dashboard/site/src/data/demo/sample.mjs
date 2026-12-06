@@ -29,7 +29,7 @@ reef ribbon rice ridge river robin rock rose rosemary ruby rye saffron sage sail
 satin sea seed shell shore silk sky slate snow spruce star stone summit sunflower thyme willow
 `.trim().split(/\s+/));
 export const enterpriseBlockedDomains = Object.freeze(enterpriseRepositoryVocabulary.slice(0, 128)
-  .map(word => `unapproved-${word}.example.invalid`));
+  .map(word => `unapproved-${word}.contoso.invalid`));
 // Public identifiers observed in bounded live usage; volumes remain illustrative.
 const approvedDomains = [
   ["api.githubcopilot.com", 2],
@@ -427,7 +427,7 @@ function valueSample(repository, workflow, now, profile) {
   };
   const facts = [header,
     { "fact-kind": "coverage", "fact-id": "coverage", at: instant(14), "end-at": instant(0), "coverage-status": "complete" },
-    { "fact-kind": "intent-source", "fact-id": "intent", label: "Synthetic workflow intent", url: `https://example.invalid/${repository}/blob/${revision}/${workflow.id}.md` },
+    { "fact-kind": "intent-source", "fact-id": "intent", label: "Synthetic workflow intent", url: `https://contoso.invalid/${repository}/blob/${revision}/${workflow.id}.md` },
     { "fact-kind": "quality-check", "fact-id": "behavior", label: "Behavior preserved", status: "verified", detail: "Synthetic checks passed at each accepted change." },
   ];
   let backlog = sample.poisson(18 * profile.complexity);
@@ -444,7 +444,7 @@ function valueSample(repository, workflow, now, profile) {
       const units = 1 + sample.poisson(1.5);
       facts.push({ "fact-kind": "output", "fact-id": output, label: "Maintenance proposal",
         title: `${workflow.metric}: ${output}`, at: instant(day), state: accepted ? "closed" : "open",
-        origin: "corroborated", url: `https://example.invalid/${repository}/issues/${workflow.id}-${day}-${proposal}` });
+        origin: "corroborated", url: `https://contoso.invalid/${repository}/issues/${workflow.id}-${day}-${proposal}` });
       if (accepted) {
         const acceptanceDay = Math.floor(day - acceptanceDelay);
         acceptedRepairs.set(acceptanceDay, (acceptedRepairs.get(acceptanceDay) ?? 0) + units);
@@ -452,7 +452,7 @@ function valueSample(repository, workflow, now, profile) {
           { "fact-kind": "implementation", "fact-id": implementation, label: `${workflow.metric} accepted`,
             at: instant(day - acceptanceDelay), "accepted-at": instant(day - acceptanceDelay), value: units,
             ref: sha(`${repository}:${workflow.id}:${day}:${proposal}`),
-            origin: "corroborated", url: `https://example.invalid/${repository}/pull/${workflow.id}-${day}-${proposal}` },
+            origin: "corroborated", url: `https://contoso.invalid/${repository}/pull/${workflow.id}-${day}-${proposal}` },
           { "fact-kind": "output-implementation", "fact-id": implementation, "parent-id": output, "related-id": implementation },
           { "fact-kind": "implementation-lineage", "fact-id": output, "parent-id": implementation, "related-id": output, label: "connected" },
         );

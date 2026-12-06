@@ -43,7 +43,7 @@ test("deployed smoke requires fresh latest successful completed evidence, not an
     [{ ...run, created_at: "2026-10-20T17:00:00Z" }],
     [{ ...run, created_at: "invalid" }],
     [{ ...run, created_at: "2026-10-23T17:00:00Z" }],
-    [{ ...run, html_url: "https://example.invalid" }],
+    [{ ...run, html_url: "https://contoso.invalid" }],
   ]) assert.throws(() => checkCanaryWorkflowRuns(evidence, { now }));
 });
 

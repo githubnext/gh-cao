@@ -23,15 +23,15 @@ class PostgresEndpointTest {
     @Test
     void remoteHostsRequireVerifyFull() {
         assertThrows(OperationalStoreException.class,
-            () -> PostgresEndpoint.parse("postgres://u@db.example.com/cao"));
+            () -> PostgresEndpoint.parse("postgres://u@db.contoso.com/cao"));
         assertThrows(OperationalStoreException.class,
-            () -> PostgresEndpoint.parse("postgres://u@db.example.com/cao?sslmode=require"));
+            () -> PostgresEndpoint.parse("postgres://u@db.contoso.com/cao?sslmode=require"));
         assertThrows(OperationalStoreException.class,
-            () -> PostgresEndpoint.parse("postgres://u@db.example.com/cao?sslmode=verify-ca"));
+            () -> PostgresEndpoint.parse("postgres://u@db.contoso.com/cao?sslmode=verify-ca"));
         assertThrows(OperationalStoreException.class,
             () -> PostgresEndpoint.parse("postgres://u@10.0.0.5/cao?sslmode=prefer"));
         PostgresEndpoint ok = PostgresEndpoint.parse(
-            "postgres://u@db.example.com/cao?sslmode=verify-full&sslrootcert=/etc/ca.pem");
+            "postgres://u@db.contoso.com/cao?sslmode=verify-full&sslrootcert=/etc/ca.pem");
         assertEquals("verify-full", ok.connectionProperties().getProperty("sslmode"));
     }
 
@@ -40,7 +40,7 @@ class PostgresEndpointTest {
         for (String url : new String[] {"", "mysql://u@127.0.0.1/cao", "postgres:///cao",
             "postgres://u@127.0.0.1/", "postgres://u@127.0.0.1/cao?sslmode=bogus",
             "postgres://u@127.0.0.1/cao?host=/var/run", "postgres://u@127.0.0.1/cao?options=-c%20statement_timeout=0",
-            "postgres://u@127.0.0.1,db.example.com/cao", "not a url"}) {
+            "postgres://u@127.0.0.1,db.contoso.com/cao", "not a url"}) {
             assertThrows(OperationalStoreException.class, () -> PostgresEndpoint.parse(url), url);
         }
         assertThrows(OperationalStoreException.class, () -> PostgresEndpoint.parse(null));

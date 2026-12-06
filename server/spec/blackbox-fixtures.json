@@ -12,22 +12,22 @@
       "name": "rejected forwarded host",
       "method": "GET",
       "path": "/auth/logged-out",
-      "forwardedHost": "untrusted.example.com",
+      "forwardedHost": "untrusted.contoso.com",
       "status": 421
     },
     {
       "name": "allowed preflight",
       "method": "OPTIONS",
       "path": "/api/v1/events",
-      "origin": "https://tools.example.com",
+      "origin": "https://tools.contoso.com",
       "status": 204,
-      "allowOrigin": "https://tools.example.com"
+      "allowOrigin": "https://tools.contoso.com"
     },
     {
       "name": "unlisted preflight",
       "method": "OPTIONS",
       "path": "/api/v1/events",
-      "origin": "https://untrusted.example.com",
+      "origin": "https://untrusted.contoso.com",
       "status": 401
     }
   ],

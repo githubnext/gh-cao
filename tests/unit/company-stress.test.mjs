@@ -67,7 +67,7 @@ test("company launcher rejects remote PostgreSQL and leaves an incomplete report
   const directory = await mkdtemp(join(tmpdir(), "company-stress-"));
   try {
     await assert.rejects(execute(process.execPath, [launcher, "--report-dir", directory], {
-      env: { ...process.env, POSTGRES_URL: "postgres://example.invalid/company" },
+      env: { ...process.env, POSTGRES_URL: "postgres://contoso.invalid/company" },
     }), /numeric loopback/);
     const report = JSON.parse(await readFile(join(directory, "company-stress.json"), "utf8"));
     assert.equal(report.status, "incomplete");

@@ -42,7 +42,7 @@ func TestPostgresHostedOAuthSurvivesRestartWithoutRedis(t *testing.T) {
 		Database: constructorDatabase(), SiteDirectory: hostedTestSite(t),
 		HostProfile: hostedHostProfile(), Listen: "0.0.0.0:8443",
 		CertFile: "certificate.pem", KeyFile: "key.pem",
-		Proxy:       ProxyPolicy{AllowedHosts: []string{"dashboard.example.com"}, RequireHTTPS: true},
+		Proxy:       ProxyPolicy{AllowedHosts: []string{"dashboard.contoso.com"}, RequireHTTPS: true},
 		GitHubOAuth: validOAuthConfig(github.URL),
 	}
 	first, err := New(t.Context(), focusedTestStore(store), config)

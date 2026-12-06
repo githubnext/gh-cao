@@ -18,8 +18,8 @@ describe('Pages health collector', () => {
   });
 
   it('builds encoded hash routes without losing the site base path', () => {
-    expect(routeUrl('https://example.test/base/', 'cost center'))
-      .toBe('https://example.test/base/#page-cost%20center');
+    expect(routeUrl('https://contoso.test/base/', 'cost center'))
+      .toBe('https://contoso.test/base/#page-cost%20center');
   });
 
   it('defines desktop, mobile, and constrained-network Lighthouse profiles', () => {
@@ -44,7 +44,7 @@ describe('Pages health collector', () => {
     if (!desktop) throw new Error('Expected desktop profile');
     const args = lighthouseArguments(
       '/path/to/lighthouse',
-      'https://example.test/#page-overview',
+      'https://contoso.test/#page-overview',
       '/tmp/evidence/report.json',
       desktop
     );

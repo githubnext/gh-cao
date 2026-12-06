@@ -128,7 +128,7 @@ func TestNativeCollectionFailureSpansPreserveErrors(t *testing.T) {
 	} {
 		t.Run(test.stage, func(t *testing.T) {
 			exporter := nativeSpanExporter(t)
-			failure := errors.New("PRIVATE_TOKEN https://user:secret@example.test raw payload")
+			failure := errors.New("PRIVATE_TOKEN https://user:secret@contoso.test raw payload")
 			store := &telemetryEvidenceStore{fail: test.stage, err: failure}
 			reference := TraceReference{Identity: nativeRun().Identity, Key: "PRIVATE_KEY", Source: "usage"}
 			source := traceServiceFuncs{

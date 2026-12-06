@@ -250,7 +250,7 @@ func TestAddStandaloneRejectsInvalidSourcesAndUnsafeOptions(t *testing.T) {
 		{"add", "./*.md"}, {"add", "daily-repo-status@"},
 		{"add", "daily-repo-status", "--name", "other"}, {"add", "daily-repo-status", "--dir", "elsewhere"},
 		{"add", "daily-repo-status", "--pr"}, {"add", "daily-repo-status", "--create-pull-request"},
-		{"add", "https://user:password@example.test/repo-status.md"},
+		{"add", "https://user:password@contoso.test/repo-status.md"},
 	} {
 		t.Run(strings.Join(args, " "), func(t *testing.T) {
 			root, stdout, _ := testCommand(t, nil, nil)

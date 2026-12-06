@@ -33,7 +33,7 @@ describe('validator-common debug logging', () => {
     const { validateLinkObject, isSafeRepositorySlug, rejectSensitiveStringsInObject, output } =
       await loadValidatorCommonWithDebug('');
 
-    validateLinkObject({ relation: 'external', href: 'https://example.com', label: 'Example' }, 'link', 'Link', []);
+    validateLinkObject({ relation: 'external', href: 'https://contoso.com', label: 'Example' }, 'link', 'Link', []);
     isSafeRepositorySlug('owner/name');
     rejectSensitiveStringsInObject({ token: 'sk-abc123' }, 'metadata', []);
 
@@ -43,7 +43,7 @@ describe('validator-common debug logging', () => {
   it('logs the link-object validation outcome under its predictable category when enabled', async () => {
     const { validateLinkObject, output } = await loadValidatorCommonWithDebug('?debug=validator-common');
 
-    validateLinkObject({ relation: 'external', href: 'https://example.com', label: 'Example' }, 'link', 'Link', []);
+    validateLinkObject({ relation: 'external', href: 'https://contoso.com', label: 'Example' }, 'link', 'Link', []);
     expect(output.debug).toHaveBeenCalledWith(
       '[cao:validator-common]',
       { operation: 'validate-link-object', status: 'ok' }
@@ -95,7 +95,7 @@ describe('validator-common debug logging', () => {
     const { validateLinkObject, isSafeRepositorySlug, rejectSensitiveStringsInObject, output } =
       await loadValidatorCommonWithDebug('?debug=validator-common');
 
-    validateLinkObject({ relation: 'external', href: 'https://example.com', label: 'Example' }, 'link', 'Link', []);
+    validateLinkObject({ relation: 'external', href: 'https://contoso.com', label: 'Example' }, 'link', 'Link', []);
     isSafeRepositorySlug('owner/name');
     rejectSensitiveStringsInObject({ token: 'sk-abc123def456' }, 'metadata', []);
 

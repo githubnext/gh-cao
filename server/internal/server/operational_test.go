@@ -26,7 +26,7 @@ func memoryOAuthApp(t *testing.T, githubURL string) *App {
 		HostProfile: profile, Listen: "0.0.0.0:8443",
 		CertFile: "certificate.pem", KeyFile: "key.pem",
 		SingleReplicaConfirmed: true, AllowVolatile: true,
-		Proxy:       ProxyPolicy{AllowedHosts: []string{"dashboard.example.com"}, RequireHTTPS: true},
+		Proxy:       ProxyPolicy{AllowedHosts: []string{"dashboard.contoso.com"}, RequireHTTPS: true},
 		GitHubOAuth: validOAuthConfig(githubURL),
 	})
 	if err != nil {
@@ -95,8 +95,8 @@ func TestMemoryRequiresOAuthAndExplicitVolatility(t *testing.T) {
 	config.HostProfile.SingleProcess = true
 	config.HostProfile.SingleReplica = true
 	config.AccessToken = ""
-	config.GitHubOAuth = validOAuthConfig("https://api.example.com")
-	config.Proxy = ProxyPolicy{AllowedHosts: []string{"dashboard.example.com"}, RequireHTTPS: true}
+	config.GitHubOAuth = validOAuthConfig("https://api.contoso.com")
+	config.Proxy = ProxyPolicy{AllowedHosts: []string{"dashboard.contoso.com"}, RequireHTTPS: true}
 	config.AllowVolatile = false
 	if _, err := New(t.Context(), store, config); err == nil {
 		t.Fatal("restart loss accepted implicitly")

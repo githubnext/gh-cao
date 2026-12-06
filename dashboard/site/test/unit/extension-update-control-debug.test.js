@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const available = {
   current: 'v0.2.5', channel: 'latest', latest: 'v0.2.14', updateAvailable: true, updatable: true,
-  latestUrl: 'https://example.invalid/secret-release-url'
+  latestUrl: 'https://contoso.invalid/secret-release-url'
 };
 
 /** @param {number} status @param {unknown} body */
@@ -100,7 +100,7 @@ describe('extension-update-control debug logging', () => {
     const logged = JSON.stringify(ownCalls(output));
     expect(logged).not.toContain('sensitive');
     expect(logged).not.toContain('v0.2.14');
-    expect(logged).not.toContain('example.invalid');
+    expect(logged).not.toContain('contoso.invalid');
     for (const [, payload] of ownCalls(output)) {
       for (const value of Object.values(payload)) expect(['string', 'boolean']).toContain(typeof value);
     }

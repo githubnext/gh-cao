@@ -21,7 +21,7 @@ function passedCase(repositories) {
 }
 
 const context = {
-  repository: "owner/repo", serverUrl: "https://github.example.com",
+  repository: "owner/repo", serverUrl: "https://github.contoso.com",
   runId: 42, runAttempt: "1", sha: "abcdef", result: "success",
 };
 
@@ -29,7 +29,7 @@ test("daily report requires all retained matrix cases and exact evidence", () =>
   const body = buildBackfillStressReport({ ...context, cases: BACKFILL_STRESS_REPOSITORIES.map(passedCase) });
   assert.match(body, /Daily synthetic backfill: PASSED/);
   assert.match(body, /50,000.*350000.*125\.8/);
-  assert.match(body, /https:\/\/github\.example\.com\/owner\/repo\/actions\/runs\/42/);
+  assert.match(body, /https:\/\/github\.contoso\.com\/owner\/repo\/actions\/runs\/42/);
   assert.doesNotMatch(body, /100,000/);
 });
 

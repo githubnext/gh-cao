@@ -70,7 +70,7 @@ describe('semantic view prompts', () => {
     expect(prompt).toContain('"repository": "example/target"');
   });
 
-  it.each([undefined, 'https://example.com/control', 'owner/repo?token=secret'])(
+  it.each([undefined, 'https://contoso.com/control', 'owner/repo?token=secret'])(
     'does not invent control-repository links for an absent or invalid identity %s', (repository) => {
       const prompt = semanticViewPrompt({
         queryId: 'summary', repository,
@@ -84,10 +84,10 @@ describe('semantic view prompts', () => {
   );
 
   it.each([
-    ['https://github.example.com/', 'https://github.example.com/example/control/blob/HEAD/.github/workflows/cao.json'],
-    ['http://github.example.com', null],
-    ['https://user:secret@github.example.com', null],
-    ['https://github.example.com?token=secret', null]
+    ['https://github.contoso.com/', 'https://github.contoso.com/example/control/blob/HEAD/.github/workflows/cao.json'],
+    ['http://github.contoso.com', null],
+    ['https://user:secret@github.contoso.com', null],
+    ['https://github.contoso.com?token=secret', null]
   ])('uses only the configured safe GitHub host %s for deployment links', (githubUrlBase, expectedPolicy) => {
     const prompt = semanticViewPrompt({
       queryId: 'summary', repository: 'example/control', githubUrlBase,

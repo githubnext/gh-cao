@@ -76,7 +76,7 @@ export async function prepareDashboardPages({
     const generatedAt = new Date(now).toISOString();
     await buildDashboardSite({
       destination: site, controlSettings: { campaigns: {}, web: { experimental } },
-      githubRepository: `${organization}/platform-api`, githubServerUrl: "https://example.invalid",
+      githubRepository: `${organization}/platform-api`, githubServerUrl: "https://contoso.invalid",
       profile: "demo",
     });
     await writeFile(path.join(site, "llms.txt"),

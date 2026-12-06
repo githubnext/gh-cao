@@ -95,7 +95,7 @@ func (policy CORSPolicy) normalize() (CORSPolicy, error) {
 }
 
 func canonicalCORSOrigin(value string) (string, error) {
-	invalid := errors.New("cors allowed-origins entries must be exact https origins such as https://example.com")
+	invalid := errors.New("cors allowed-origins entries must be exact https origins such as https://contoso.com")
 	value = strings.TrimSpace(value)
 	if value == "" || strings.Contains(value, "*") {
 		return "", invalid

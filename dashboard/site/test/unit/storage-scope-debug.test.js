@@ -60,7 +60,7 @@ describe('storage-scope debug logging', () => {
     );
 
     output.debug.mockClear();
-    dashboardPagePath('blob:https://example.com/id', '');
+    dashboardPagePath('blob:https://contoso.com/id', '');
     expect(output.debug).toHaveBeenCalledWith(
       '[cao:storage-scope]',
       { event: 'page-path-resolved', source: 'default-root' }

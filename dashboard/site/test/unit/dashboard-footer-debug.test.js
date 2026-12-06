@@ -7,7 +7,7 @@ afterEach(() => {
 });
 
 const evaluatedAt = '2026-09-30T00:00:00Z';
-const githubUrlBase = 'https://github.example.com';
+const githubUrlBase = 'https://github.contoso.com';
 const dashboardRepository = 'octo-org/agentic-operations';
 const validCommitSha = '0123456789abcdef0123456789abcdef01234567';
 

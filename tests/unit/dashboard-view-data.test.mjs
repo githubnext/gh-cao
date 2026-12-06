@@ -71,16 +71,16 @@ test("downloads canonical deployed dashboard inputs", async () => {
   try {
     await downloadDeployedDashboardData(
       destination,
-      "https://example.test/cao/payload-hashes.json",
+      "https://contoso.test/cao/payload-hashes.json",
       fetcher,
     );
 
     assert.deepEqual(requested, [
-      "https://example.test/cao/payload-hashes.json",
-      "https://example.test/cao/inventory-sources.json",
-      "https://example.test/cao/memory/manifest.json",
-      "https://example.test/cao/memory/ambient-context/notes.md",
-      "https://example.test/cao/gh-aw-logs-runs/fixture.jsonl",
+      "https://contoso.test/cao/payload-hashes.json",
+      "https://contoso.test/cao/inventory-sources.json",
+      "https://contoso.test/cao/memory/manifest.json",
+      "https://contoso.test/cao/memory/ambient-context/notes.md",
+      "https://contoso.test/cao/gh-aw-logs-runs/fixture.jsonl",
     ]);
     assert.equal(await readFile(join(destination, "gh-aw-logs-runs", "fixture.jsonl"), "utf8"), '{"kind":"run"}\n');
     assert.equal(
@@ -118,17 +118,17 @@ test("limits the downloaded activity shards when requested", async () => {
   try {
     await downloadDeployedDashboardData(
       destination,
-      "https://example.test/cao/payload-hashes.json",
+      "https://contoso.test/cao/payload-hashes.json",
       fetcher,
       2,
     );
 
     assert.deepEqual(requested, [
-      "https://example.test/cao/payload-hashes.json",
-      "https://example.test/cao/inventory-sources.json",
-      "https://example.test/cao/memory/manifest.json",
-      "https://example.test/cao/gh-aw-logs-runs/first.jsonl",
-      "https://example.test/cao/gh-aw-logs-records/second.jsonl",
+      "https://contoso.test/cao/payload-hashes.json",
+      "https://contoso.test/cao/inventory-sources.json",
+      "https://contoso.test/cao/memory/manifest.json",
+      "https://contoso.test/cao/gh-aw-logs-runs/first.jsonl",
+      "https://contoso.test/cao/gh-aw-logs-records/second.jsonl",
     ]);
     assert.equal(await readFile(join(destination, "gh-aw-logs-records", "second.jsonl"), "utf8"), '{"kind":"record"}\n');
   } finally {
@@ -162,7 +162,7 @@ test("waits for both deployed dashboard downloads when one fails", async () => {
     await assert.rejects(
       downloadDeployedDashboardData(
         destination,
-        "https://example.test/cao/payload-hashes.json",
+        "https://contoso.test/cao/payload-hashes.json",
         fetcher,
       ),
       /activity download failed/,
@@ -206,7 +206,7 @@ test("converts predecessor compacted phase JSON to current JSONL", async () => {
   try {
     await downloadDeployedDashboardData(
       destination,
-      "https://example.test/cao/payload-hashes.json",
+      "https://contoso.test/cao/payload-hashes.json",
       fetcher,
     );
     const lines = (await readFile(join(destination, currentName), "utf8"))

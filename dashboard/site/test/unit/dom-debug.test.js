@@ -87,7 +87,7 @@ describe('dom.js debug logging', () => {
     vi.resetModules();
     const { injectStyleOnce } = await import('../../src/dom.js');
 
-    injectStyleOnce(document, 'widget-styles', '.widget { color: red; background: url(https://example.com/secret); }');
+    injectStyleOnce(document, 'widget-styles', '.widget { color: red; background: url(https://contoso.com/secret); }');
 
     for (const call of output.debug.mock.calls) {
       const [, payload] = call;

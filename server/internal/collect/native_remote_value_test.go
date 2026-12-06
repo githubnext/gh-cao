@@ -619,7 +619,7 @@ func TestRemoteValueArtifactRedirectRejectsOtherDestinations(t *testing.T) {
 	}
 	attempted := 0
 	for _, destination := range []string{
-		"http://127.0.0.1/internal", "https://example.invalid/signed",
+		"http://127.0.0.1/internal", "https://contoso.invalid/signed",
 		"https://127.0.0.1:443/internal/../admin",
 	} {
 		upstream := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, _ *http.Request) {

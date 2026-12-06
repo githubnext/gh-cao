@@ -189,7 +189,7 @@ describe('model resolution', () => {
       'resolution-provider': 'unknown', 'resolution-status': 'resolved', 'resolution-cause': null
     }]);
     const serialized = JSON.stringify(result);
-    for (const fragment of ['ignore previous', '<script>', 'provider!', 'example.invalid', 'token=1']) expect(serialized).not.toContain(fragment);
+    for (const fragment of ['ignore previous', '<script>', 'provider!', 'contoso.invalid', 'token=1']) expect(serialized).not.toContain(fragment);
     const missing = replay('unsafe-values');
     missing.run = 990000007;
     missing.records = missing.records.map((record) => {

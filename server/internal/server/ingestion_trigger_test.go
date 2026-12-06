@@ -28,7 +28,7 @@ func TestStartIngestionForwardsToNativeAdapter(t *testing.T) {
 	if response := start(&App{}); response.Code != http.StatusNotFound {
 		t.Fatalf("missing adapter status = %d", response.Code)
 	}
-	unsafe := &App{config: Config{OperatorActions: &LocalOperatorConfig{AdapterURL: "http://example.com" + adapterPrefix}}}
+	unsafe := &App{config: Config{OperatorActions: &LocalOperatorConfig{AdapterURL: "http://contoso.com" + adapterPrefix}}}
 	if response := start(unsafe); response.Code != http.StatusNotFound || calls != 0 {
 		t.Fatalf("non-loopback adapter status = %d calls = %d", response.Code, calls)
 	}

@@ -63,7 +63,7 @@ class PostgresServiceStateTest {
     void startupFailsClosedForUnsafeUnprovisionedOrMissingStore() throws Exception {
         assertEquals(null, Main.openStore(Map.of()));
         assertThrows(OperationalStoreException.class,
-            () -> Main.openStore(Map.of("CAO_POSTGRES_URL", "postgres://u@db.example.com/cao")));
+            () -> Main.openStore(Map.of("CAO_POSTGRES_URL", "postgres://u@db.contoso.com/cao")));
         try (TestPostgres pg = TestPostgres.start()) {
             Map<String, String> env = Map.of("CAO_POSTGRES_URL", pg.endpointUrl(),
                 "CAO_OPERATIONAL_NAMESPACE", "missing");

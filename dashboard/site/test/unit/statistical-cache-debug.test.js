@@ -67,7 +67,7 @@ describe('statistical-cache debug logging', () => {
   it('logs failed and superseded refreshes without error messages', async () => {
     const { createStatisticalCache, output } = await loadStatisticalCacheWithDebug('?debug=statistical-*');
     const cache = createStatisticalCache({ now: () => 0, interval: () => 1 });
-    await cache.get('failing', 'one', async () => { throw new TypeError('token=secret-value https://example.test/?q=private'); });
+    await cache.get('failing', 'one', async () => { throw new TypeError('token=secret-value https://contoso.test/?q=private'); });
     expect(output.debug).toHaveBeenCalledWith(
       '[cao:statistical-cache]',
       { operation: 'refresh', status: 'failed', durationMs: 0, errorName: 'TypeError' }
@@ -87,7 +87,7 @@ describe('statistical-cache debug logging', () => {
 
     const serialized = JSON.stringify(output.debug.mock.calls);
     expect(serialized).not.toContain('secret-value');
-    expect(serialized).not.toContain('example.test');
+    expect(serialized).not.toContain('contoso.test');
     for (const [, payload] of output.debug.mock.calls) {
       for (const value of Object.values(payload)) {
         expect(['string', 'number', 'boolean']).toContain(typeof value);

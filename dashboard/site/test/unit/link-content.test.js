@@ -44,9 +44,9 @@ describe('link content helpers', () => {
   });
 
   it.each([
-    'https://example.com/issues/42',
-    'https://github.example.com/issues/42',
-    'https://github.com.example.com/issues/42',
+    'https://contoso.com/issues/42',
+    'https://github.contoso.com/issues/42',
+    'https://github.com.contoso.com/issues/42',
     'https://gist.github.com/octo/42',
     'https://github.com:8443/octo/repo',
     'https://github.com@evil.example/issues/42',
@@ -78,7 +78,7 @@ describe('link content helpers', () => {
     expect(internal.getAttribute('aria-label')).toBe('Open workflow detail');
 
     const external = /** @type {HTMLElement} */ (renderSafeLink('Run 4', {
-      href: 'https://example.com/run/4',
+      href: 'https://contoso.com/run/4',
       label: 'Run 4'
     }));
     expect(external.getAttribute('target')).toBe('_blank');
@@ -86,24 +86,24 @@ describe('link content helpers', () => {
   });
 
   it('DLS-SAFE-004 finds only safe https links with non-empty labels', () => {
-    expect(findLink({ link: { href: 'https://example.com/run/4', label: 'Run 4' } }, 'link')).toEqual({
-      href: 'https://example.com/run/4',
+    expect(findLink({ link: { href: 'https://contoso.com/run/4', label: 'Run 4' } }, 'link')).toEqual({
+      href: 'https://contoso.com/run/4',
       label: 'Run 4'
     });
-    expect(findLink({ link: { href: 'https://user:secret@example.com/run/1', label: 'Credentialed Run' } }, 'link')).toBeNull();
-    expect(findLink({ link: { href: 'ftp://example.com/run/2', label: 'FTP Run' } }, 'link')).toBeNull();
-    expect(findLink({ link: { href: 'https://example.com/run/3', label: '   ' } }, 'link')).toBeNull();
-    expect(findLink({ link: 'https://example.com/run/4' }, 'link')).toBeNull();
+    expect(findLink({ link: { href: 'https://user:secret@contoso.com/run/1', label: 'Credentialed Run' } }, 'link')).toBeNull();
+    expect(findLink({ link: { href: 'ftp://contoso.com/run/2', label: 'FTP Run' } }, 'link')).toBeNull();
+    expect(findLink({ link: { href: 'https://contoso.com/run/3', label: '   ' } }, 'link')).toBeNull();
+    expect(findLink({ link: 'https://contoso.com/run/4' }, 'link')).toBeNull();
   });
 
   it('DLS-SAFE-004 returns the first available safe link from a row collection', () => {
     const link = findFirstLink([
-      { link: { href: 'ftp://example.com/run/2', label: 'FTP Run' } },
-      { link: { href: 'https://example.com/run/4', label: 'Run 4' } },
-      { link: { href: 'https://example.com/run/5', label: 'Run 5' } }
+      { link: { href: 'ftp://contoso.com/run/2', label: 'FTP Run' } },
+      { link: { href: 'https://contoso.com/run/4', label: 'Run 4' } },
+      { link: { href: 'https://contoso.com/run/5', label: 'Run 5' } }
     ], 'link');
 
-    expect(link).toEqual({ href: 'https://example.com/run/4', label: 'Run 4' });
+    expect(link).toEqual({ href: 'https://contoso.com/run/4', label: 'Run 4' });
   });
 
   it('uses a presentation-only dashboard route while retaining the external repository href', () => {
@@ -140,12 +140,12 @@ describe('link content helpers', () => {
   });
 
   it('DLS-SAFE-010 renders labeled external links and optional linked value content', () => {
-    const link = { href: 'https://example.com/run/4', label: 'Run 4' };
+    const link = { href: 'https://contoso.com/run/4', label: 'Run 4' };
     const anchor = renderExternalLink(link);
     const linkedValue = /** @type {HTMLElement} */ (renderLinkedValue('Summary', link));
     const plainValue = renderLinkedValue('Summary', null);
 
-    expect(anchor.getAttribute('href')).toBe('https://example.com/run/4');
+    expect(anchor.getAttribute('href')).toBe('https://contoso.com/run/4');
     expect(anchor.getAttribute('target')).toBe('_blank');
     expect(anchor.getAttribute('rel')).toBe('noopener noreferrer');
     expect(anchor.getAttribute('aria-label')).toBe('Run 4');
@@ -153,7 +153,7 @@ describe('link content helpers', () => {
     expect(anchor.children).toHaveLength(0);
     expect(linkedValue).toBeInstanceOf(HTMLElement);
     expect(linkedValue.textContent).toBe('Summary');
-    expect(linkedValue.getAttribute('href')).toBe('https://example.com/run/4');
+    expect(linkedValue.getAttribute('href')).toBe('https://contoso.com/run/4');
     expect(linkedValue.getAttribute('aria-label')).toBe('Run 4');
     expect(plainValue).toBe('Summary');
   });
@@ -214,7 +214,7 @@ describe('link content helpers', () => {
   });
 
   it('renderExternalLinkOrFallback renders a labeled external link or falls back when no link exists', () => {
-    const link = { href: 'https://example.com/run/4', label: 'Run 4' };
+    const link = { href: 'https://contoso.com/run/4', label: 'Run 4' };
 
     const withOverride = /** @type {HTMLElement} */ (renderExternalLinkOrFallback(link, 'View run'));
     expect(withOverride.getAttribute('aria-label')).toBe('View run');

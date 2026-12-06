@@ -124,10 +124,10 @@ test('DLS-SAFE-004 runtime links with embedded credentials, ftp schemes, and bla
         runs: {
           source: 'runs',
           rows: [
-            { run: '1', 'run-link': { href: 'https://user:secret@example.com/runs/1', label: 'Credentialed Run' } },
-            { run: '2', 'run-link': { href: 'ftp://example.com/runs/2', label: 'FTP Run' } },
-            { run: '3', 'run-link': { href: 'https://example.com/runs/3', label: '   ' } },
-            { run: '4', 'run-link': { href: 'https://example.com/runs/4', label: 'Run 4' } }
+            { run: '1', 'run-link': { href: 'https://user:secret@contoso.com/runs/1', label: 'Credentialed Run' } },
+            { run: '2', 'run-link': { href: 'ftp://contoso.com/runs/2', label: 'FTP Run' } },
+            { run: '3', 'run-link': { href: 'https://contoso.com/runs/3', label: '   ' } },
+            { run: '4', 'run-link': { href: 'https://contoso.com/runs/4', label: 'Run 4' } }
           ],
           metadata: {
             'source-id': 'runs-fixture',

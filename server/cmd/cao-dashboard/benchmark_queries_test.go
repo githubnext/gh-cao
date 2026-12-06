@@ -84,10 +84,10 @@ func TestBenchmarkPostgresConfigLocalOnly(t *testing.T) {
 		{"ipv4", "postgres://user@127.0.0.1:5432/cao?sslmode=disable", true},
 		{"ipv6", "postgres://user@[::1]:5432/cao?sslmode=disable", true},
 		{"unix socket", "host=/var/run/postgresql dbname=cao", true},
-		{"remote TLS", "host=db.example.com user=secret sslmode=require", false},
+		{"remote TLS", "host=db.contoso.com user=secret sslmode=require", false},
 		{"remote IP", "host=192.0.2.1 sslmode=require", false},
 		{"localhost DNS", "host=localhost", false},
-		{"remote fallback", "host=127.0.0.1,db.example.com sslmode=require", false},
+		{"remote fallback", "host=127.0.0.1,db.contoso.com sslmode=require", false},
 		{"remote fallback IP", "host=127.0.0.1,192.0.2.1 sslmode=require", false},
 		{"invalid", "postgres://bad host/cao", false},
 	} {
@@ -104,7 +104,7 @@ func TestBenchmarkPostgresConfigLocalOnly(t *testing.T) {
 }
 
 func TestBenchmarkPostgresConfigRejectsRemoteEnvironmentFallback(t *testing.T) {
-	t.Setenv("PGHOST", "db.example.com")
+	t.Setenv("PGHOST", "db.contoso.com")
 	if _, err := benchmarkPostgresConfig("dbname=cao"); err == nil {
 		t.Fatal("environment-provided remote host must be rejected")
 	}
@@ -120,7 +120,7 @@ func TestIsLocalPostgresHost(t *testing.T) {
 		{"unix socket directory", "/var/run/postgresql", true},
 		{"relative path is not a socket directory", "var/run/postgresql", false},
 		{"remote ip", "192.0.2.1", false},
-		{"hostname", "db.example.com", false},
+		{"hostname", "db.contoso.com", false},
 		{"localhost dns name is not a parsed loopback address", "localhost", false},
 		{"empty host", "", false},
 	} {

@@ -350,8 +350,8 @@ func TestLocalIngressStillVerifiesSignaturesAndDropsRawData(t *testing.T) {
 
 func TestLocalClientRejectsRedirectsAndUnsafeLocators(t *testing.T) {
 	for _, input := range []struct{ base, repo string }{
-		{"http://example.com", "octo/repo"}, {"http://localhost:8080", "octo/repo"},
-		{"https://example.com?credential=unsafe", "octo/repo"}, {"https://user:pass@example.com", "octo/repo"},
+		{"http://contoso.com", "octo/repo"}, {"http://localhost:8080", "octo/repo"},
+		{"https://contoso.com?credential=unsafe", "octo/repo"}, {"https://user:pass@contoso.com", "octo/repo"},
 		{"https://api.github.com", "../repo"}, {"https://api.github.com", "octo/repo/../another"},
 	} {
 		if _, err := NewClient(input.base, input.repo, ""); err == nil {

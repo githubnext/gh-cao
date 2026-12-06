@@ -31,12 +31,12 @@ func TestExternalHTTPServerDrainLifecycle(t *testing.T) {
 		HostProfile:   profile,
 		SiteDirectory: hostedTestSite(t),
 		Proxy: ProxyPolicy{
-			AllowedHosts: []string{"dashboard.example.com"}, RequireHTTPS: true,
+			AllowedHosts: []string{"dashboard.contoso.com"}, RequireHTTPS: true,
 			TrustForwarded: true, TrustedProxyPrefixes: loopbackProxyPrefixes(),
 		},
 		GitHubOAuth: validOAuthConfig("https://github.test"),
 		CORS: CORSPolicy{
-			AllowedOrigins: []string{"https://tools.example.com"},
+			AllowedOrigins: []string{"https://tools.contoso.com"},
 		},
 	})
 	if err != nil {
@@ -81,7 +81,7 @@ func TestExternalHTTPServerDrainLifecycle(t *testing.T) {
 			t.Fatal(requestErr)
 		}
 		req.Host = "127.0.0.1"
-		req.Header.Set("X-Forwarded-Host", "dashboard.example.com")
+		req.Header.Set("X-Forwarded-Host", "dashboard.contoso.com")
 		req.Header.Set("X-Forwarded-Proto", "https")
 		return req
 	}
@@ -112,7 +112,7 @@ func TestExternalHTTPServerDrainLifecycle(t *testing.T) {
 	checkAndClose(request("/auth/logged-out"), fixture.BeforeStartStatus)
 	preflight := request("/api/v1/events")
 	preflight.Method = http.MethodOptions
-	preflight.Header.Set("Origin", "https://tools.example.com")
+	preflight.Header.Set("Origin", "https://tools.contoso.com")
 	preflight.Header.Set("Access-Control-Request-Method", http.MethodGet)
 	checkAndClose(preflight, http.StatusServiceUnavailable)
 	canceled, cancelStartup := context.WithCancel(t.Context())
@@ -128,16 +128,16 @@ func TestExternalHTTPServerDrainLifecycle(t *testing.T) {
 
 	checkAndClose(request("/auth/logged-out"), fixture.ActiveStatus)
 	invalidHost := request("/auth/logged-out")
-	invalidHost.Header.Set("X-Forwarded-Host", "attacker.example.com")
+	invalidHost.Header.Set("X-Forwarded-Host", "attacker.contoso.com")
 	checkAndClose(invalidHost, http.StatusMisdirectedRequest)
 	invalidProtocol := request("/auth/logged-out")
 	invalidProtocol.Header.Set("X-Forwarded-Proto", "http")
 	checkAndClose(invalidProtocol, http.StatusMisdirectedRequest)
 	invalidPreflight := request("/api/v1/events")
 	invalidPreflight.Method = http.MethodOptions
-	invalidPreflight.Header.Set("Origin", "https://tools.example.com")
+	invalidPreflight.Header.Set("Origin", "https://tools.contoso.com")
 	invalidPreflight.Header.Set("Access-Control-Request-Method", http.MethodGet)
-	invalidPreflight.Header.Set("X-Forwarded-Host", "attacker.example.com")
+	invalidPreflight.Header.Set("X-Forwarded-Host", "attacker.contoso.com")
 	invalid := check(invalidPreflight, http.StatusMisdirectedRequest)
 	if invalid.Header.Get("Access-Control-Allow-Origin") != "" {
 		t.Fatal("invalid host received CORS access")
@@ -146,7 +146,7 @@ func TestExternalHTTPServerDrainLifecycle(t *testing.T) {
 		t.Fatal(err)
 	}
 	allowed := check(preflight, http.StatusNoContent)
-	if allowed.Header.Get("Access-Control-Allow-Origin") != "https://tools.example.com" ||
+	if allowed.Header.Get("Access-Control-Allow-Origin") != "https://tools.contoso.com" ||
 		allowed.Header.Get("Access-Control-Allow-Credentials") != "" {
 		t.Fatalf("incorrect CORS policy: %v", allowed.Header)
 	}
@@ -155,7 +155,7 @@ func TestExternalHTTPServerDrainLifecycle(t *testing.T) {
 	}
 	denied := request("/api/v1/events")
 	denied.Method = http.MethodOptions
-	denied.Header.Set("Origin", "https://attacker.example.com")
+	denied.Header.Set("Origin", "https://attacker.contoso.com")
 	denied.Header.Set("Access-Control-Request-Method", http.MethodGet)
 	deniedResponse := check(denied, http.StatusUnauthorized)
 	if deniedResponse.Header.Get("Access-Control-Allow-Origin") != "" {

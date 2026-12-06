@@ -73,7 +73,7 @@ func TestRelationalSQLExecutesInPostgres(t *testing.T) {
 		}
 	}
 	for _, row := range []model.Row{
-		{"id": "one", "runId": "run-1", "domain": "example.com", "requestCount": json.Number("3")},
+		{"id": "one", "runId": "run-1", "domain": "contoso.com", "requestCount": json.Number("3")},
 		{"id": "two", "runId": "run-1", "domain": nil, "requestCount": json.Number("4")},
 		{"id": "three", "runId": "run-2", "domain": "other.example", "requestCount": json.Number("8")},
 	} {

@@ -13,7 +13,7 @@ func TestWorkloadEnvReplacesProxySettings(t *testing.T) {
 		"PATH=/usr/bin",
 		"http_proxy=http://evil:1",
 		"Https_Proxy=http://evil:2",
-		"NO_PROXY=example.com",
+		"NO_PROXY=contoso.com",
 		"KEEP=a=b",
 	})
 	for _, want := range []string{"PATH=/usr/bin", "KEEP=a=b", "NO_PROXY=", "no_proxy="} {
@@ -22,7 +22,7 @@ func TestWorkloadEnvReplacesProxySettings(t *testing.T) {
 		}
 	}
 	for _, entry := range env {
-		if strings.Contains(entry, "evil") || strings.Contains(entry, "example.com") {
+		if strings.Contains(entry, "evil") || strings.Contains(entry, "contoso.com") {
 			t.Errorf("inherited proxy setting leaked: %q", entry)
 		}
 	}

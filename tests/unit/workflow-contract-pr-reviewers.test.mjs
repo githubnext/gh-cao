@@ -136,7 +136,7 @@ test("imported reviewers retain explicit local invocation and safe-output ceilin
     ["server/internal/githubwebhook/service.go", false],
     ["dashboard/site/src/data/query.js", false],
     [".github/workflows/mattpocock-skills-reviewer.md", false],
-    ["tests/unit/example.test.mjs", false],
+    ["tests/unit/contoso.test.mjs", false],
     ["README.md", true],
     ["docs/operations.md", true],
     ["adr/0001-example.md", true],
@@ -204,8 +204,8 @@ function filePatch(path, body = "+changed") {
 test("production prefetch covers CAO Go, Node, Vitest and Playwright test formats", () => {
   const paths = [
     "internal/cli/example_test.go", "server/internal/server/example_test.go",
-    "tests/unit/example.test.mjs", "scripts/example.test.cjs",
-    "dashboard/site/test/unit/example.test.js", "dashboard/site/test/unit/example.test.ts",
+    "tests/unit/contoso.test.mjs", "scripts/contoso.test.cjs",
+    "dashboard/site/test/unit/contoso.test.js", "dashboard/site/test/unit/contoso.test.ts",
     "dashboard/site/test/e2e/example.spec.js", "dashboard/site/test/e2e/example.spec.ts",
     "tests/e2e/example.mjs", "tests/load/example.mjs", "tests/performance/example.mjs",
   ];
@@ -237,12 +237,12 @@ test("ADR volume covers CAO native runtime and server boundaries, not generated 
 
 test("prefetch filters generated diffs, keeps body-only tests, and exposes truncation", () => {
   const result = prefetch({
-    files: [{ filename: "tests/unit/example.test.mjs", additions: 1 }],
+    files: [{ filename: "tests/unit/contoso.test.mjs", additions: 1 }],
     patch: filePatch(".github/workflows/example.lock.yml", "+generated-lock") +
       filePatch("dashboard/site/dist/example.js", "+generated-dist") +
       filePatch("dashboard/site/src/agent/catalog.generated.json", "+generated-catalog") +
       filePatch("internal/example.go", Array(3100).fill("+production").join("\n")) +
-      filePatch("tests/unit/example.test.mjs", "+assert.equal(actual, expected)"),
+      filePatch("tests/unit/contoso.test.mjs", "+assert.equal(actual, expected)"),
   });
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.diff.trimEnd().split("\n").length, 3000);

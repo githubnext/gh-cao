@@ -746,7 +746,7 @@ cat "$GH_RESPONSE"
   const old = new Date(Date.now() - 60 * 60 * 1000).toISOString();
   const recent = new Date(Date.now() - 60 * 1000).toISOString();
   const idle = Array.from({ length: 75 }, (_, index) => ({
-    number: 75 - index, title: "PR", url: "https://example.test/pr", headRefOid: "abc",
+    number: 75 - index, title: "PR", url: "https://contoso.test/pr", headRefOid: "abc",
     updatedAt: old, isDraft: false,
   }));
   const scheduled = runQueue([...idle, { ...idle[0], number: 76, isDraft: true }, {

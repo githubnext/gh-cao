@@ -808,7 +808,7 @@ func TestNativeSetupAppManifestBrowserProtocol(t *testing.T) {
 		{"valid", "org", "test-app", "https://github.com/org/control", "github.com", false},
 		{"invalid state", "org", "test-app", "https://github.com/org/control", "github.com", true},
 		{"quoted HTML and JSON", "org", `app"></form><script>alert("manifest")</script><input name="injected" value="`, "https://github.com/org/control?q=\"'<>&\\\n\u2028\u2029", "github.com", false},
-		{"quoted action URL", `org"><script>alert("action")</script><input name="injected`, "test-app", "https://github.example.test/org/control", "github.example.test", false},
+		{"quoted action URL", `org"><script>alert("action")</script><input name="injected`, "test-app", "https://github.contoso.test/org/control", "github.contoso.test", false},
 		{"data residency", "org", "test-app", "https://contoso.ghe.com/org/control", "contoso.ghe.com", false},
 	} {
 		t.Run(test.name, func(t *testing.T) {

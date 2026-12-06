@@ -44,7 +44,7 @@ describe('linked-text debug logging', () => {
     );
 
     renderEntityAwareCellValue('repository', 'gh-cao', {});
-    renderEntityAwareCellValue({ field: 'homepage' }, 'https://example.com', {});
+    renderEntityAwareCellValue({ field: 'homepage' }, 'https://contoso.com', {});
 
     expect(output.debug).not.toHaveBeenCalled();
   });
@@ -109,7 +109,7 @@ describe('linked-text debug logging', () => {
       toText
     );
 
-    renderEntityAwareCellValue({ field: 'homepage-url' }, 'https://example.com', {});
+    renderEntityAwareCellValue({ field: 'homepage-url' }, 'https://contoso.com', {});
 
     expect(output.debug).not.toHaveBeenCalled();
   });

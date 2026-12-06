@@ -3457,7 +3457,7 @@ its host overlay:
 
 ```json
 "cors": {
-  "allowed-origins": ["https://tools.example.com"],
+  "allowed-origins": ["https://tools.contoso.com"],
   "max-age": 600
 }
 ```
@@ -4089,7 +4089,7 @@ Use verified TLS for non-local Redis:
 
 ```bash
 go -C server run ./cmd/cao-dashboard serve \
-  --redis-url rediss://redis.example.com:6379/0 \
+  --redis-url rediss://redis.contoso.com:6379/0 \
   --namespace production-dashboard
 ```
 

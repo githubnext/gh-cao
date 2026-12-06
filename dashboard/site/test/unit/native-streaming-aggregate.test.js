@@ -29,7 +29,7 @@ async function seed(count, mixed = false, runCount = 2) {
         id: `event:${String(index).padStart(7, '0')}`,
         runId: `run:${mixed && index % 3 ? '2' : '1'}`,
         source: 'firewall', type: mixed && index % 2 ? 'firewall.http_access' : 'firewall.http_access',
-        domain: mixed && index % 5 ? 'other.example' : 'example.com',
+        domain: mixed && index % 5 ? 'other.example' : 'contoso.com',
         decision: mixed && index % 2 ? 'allowed' : 'denied',
         requestCount: mixed ? index % 7 : 1, timestamp: '2026-10-15T00:00:00Z'
       });
@@ -58,7 +58,7 @@ describe('native streaming canonical aggregates', () => {
       ), [name], { budget }
     );
     expect(result[name].rows).toEqual([{
-      domain: 'example.com', organization: 'org', repository: 'repo', workflow: 'test.md',
+      domain: 'contoso.com', organization: 'org', repository: 'repo', workflow: 'test.md',
       'workflow-source-url': 'https://github.example/org/repo/blob/1/test.md', runs: 1, accepted: 0, blocked: 400001
     }]);
     expect(result[name].metadata.availability).toBe('available');
@@ -77,7 +77,7 @@ describe('native streaming canonical aggregates', () => {
     expect(compiled.aliases).toHaveLength(2);
     for (const alias of compiled.aliases) {
       expect(result[alias].rows).toEqual([
-        { domain: 'example.com', run: 1, accepted: 0, blocked: 200001 }
+        { domain: 'contoso.com', run: 1, accepted: 0, blocked: 200001 }
       ]);
       expect(result[alias].metadata.availability).toBe('available');
       expect(result[alias].metadata['query-name']).toBe(alias);

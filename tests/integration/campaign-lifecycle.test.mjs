@@ -285,7 +285,7 @@ test("root campaign bootstraps an empty CAO and preserves resources during workf
     run("git", ["add", ".github", "dashboard"], consumer);
     run("git", [
       "-c", "user.name=CAO installer test",
-      "-c", "user.email=cao-installer-test@example.invalid",
+      "-c", "user.email=cao-installer-test@contoso.invalid",
       "-c", "commit.gpgsign=false",
       "-c", "core.hooksPath=/dev/null",
       "commit", "--quiet", "-m", "CAO installer smoke",

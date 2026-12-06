@@ -142,7 +142,7 @@ func TestCAOBootstrapIntegration(t *testing.T) {
 		t.Fatalf("repeated setup changed policy: %v", err)
 	}
 	bootstrapRun(t, ctx, consumer, environment, "git", "add", ".")
-	bootstrapRun(t, ctx, consumer, environment, "git", "-c", "user.name=CAO simulator", "-c", "user.email=simulator@example.invalid",
+	bootstrapRun(t, ctx, consumer, environment, "git", "-c", "user.name=CAO simulator", "-c", "user.email=simulator@contoso.invalid",
 		"commit", "-qm", "Bootstrap simulated CAO control plane\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>")
 	bootstrapRun(t, ctx, consumer, environment, "git", "push", "--set-upstream", "origin", "HEAD:main")
 	published := bootstrapRun(t, ctx, root, environment, "git", "--git-dir="+remote, "show", "main:.github/workflows/cao.json")

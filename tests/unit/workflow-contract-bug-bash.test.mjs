@@ -78,7 +78,7 @@ function completeBundle(overrides = {}) {
     "reproduction.md": `Replay at ${STARTER_TARGET.revision} with the recorded command.`,
     "tests.patch": "--- a/test.mjs\n+++ b/test.mjs\n+assert.deepEqual(sorted, expected);\n",
     "production.patch": "--- a/source.mjs\n+++ b/source.mjs\n-return values;\n+return values.toSorted();\n",
-    "validation.txt": "node --test tests/unit/example.test.mjs -> pass",
+    "validation.txt": "node --test tests/unit/contoso.test.mjs -> pass",
     "verification.json": JSON.stringify({ gates: VERIFICATION_GATES, failureClass: "behavior" }),
     ...overrides,
   };

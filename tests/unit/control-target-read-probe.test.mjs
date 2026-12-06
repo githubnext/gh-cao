@@ -13,7 +13,7 @@ import {
 } from "../../scripts/probe-target-read-access.mjs";
 import { controlPolicy, root, workflow } from "./workflow-contract.helpers.mjs";
 
-const apiUrl = "https://api.example.test";
+const apiUrl = "https://api.contoso.test";
 
 function mockFetch(responses) {
   const calls = [];

@@ -42,7 +42,7 @@ func TestKustoBridge(t *testing.T) {
 }
 
 func TestKustoBridgeRejectsUnsafeInput(t *testing.T) {
-	for _, endpoint := range []string{"https://example.invalid:443", "http://localhost:8080", "http://127.0.0.1:8080/path"} {
+	for _, endpoint := range []string{"https://contoso.invalid:443", "http://localhost:8080", "http://127.0.0.1:8080/path"} {
 		if bridge, err := NewKusto(endpoint, "Synthetic", nil); err == nil {
 			bridge.Close()
 			t.Fatalf("accepted endpoint %s", endpoint)

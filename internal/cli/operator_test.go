@@ -194,7 +194,7 @@ func TestOperatorRuntimeArguments(t *testing.T) {
 	}{
 		{[]string{"setup", "--json"}, []string{"setup", "--json"}},
 		{[]string{"setup", "--json=false"}, []string{"setup"}},
-		{[]string{"download", "--url=https://example.test/cao/payload-hashes.json", "--output", "space dir"}, []string{"download", "--output", "space dir", "--url", "https://example.test/cao/payload-hashes.json"}},
+		{[]string{"download", "--url=https://contoso.test/cao/payload-hashes.json", "--output", "space dir"}, []string{"download", "--output", "space dir", "--url", "https://contoso.test/cao/payload-hashes.json"}},
 		{[]string{"pages", "--json", "overview"}, []string{"pages", "overview", "--json"}},
 		{[]string{"queries", "--dashboard", "custom.json"}, []string{"queries", "--dashboard", "custom.json"}},
 		{[]string{"query-info", "cost-by-campaign", "--json"}, []string{"query-info", "cost-by-campaign", "--json"}},

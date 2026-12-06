@@ -7,7 +7,7 @@ afterEach(() => {
 });
 
 const overviewPageHref = '#page-overview';
-const githubUrlBase = 'https://github.example.com';
+const githubUrlBase = 'https://github.contoso.com';
 const dashboardRepository = 'octo-org/agentic-operations';
 
 /** @param {{ search: string, output: { debug: import('vitest').Mock } }} options */

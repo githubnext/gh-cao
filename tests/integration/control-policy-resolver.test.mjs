@@ -28,7 +28,7 @@ function policy() {
         "batch-index": 0,
       },
       web: {
-        favicon: "https://example.com/favicon.svg",
+        favicon: "https://contoso.com/favicon.svg",
       },
       defaults: {
         mode: "review",
@@ -192,7 +192,7 @@ for (const [name, source, expected] of rawPolicyViolations) {
 
 const policyViolations = [
   ["unknown root properties", (value) => { value.unexpected = true; }, "unknown key policy.unexpected"],
-  ["unknown schema URIs", (value) => { value.$schema = "https://example.com/schema.json"; }, "$schema must be"],
+  ["unknown schema URIs", (value) => { value.$schema = "https://contoso.com/schema.json"; }, "$schema must be"],
   ["missing versions", (value) => { delete value.version; }, "version must be an integer in 1..1"],
   ["unsupported versions", (value) => { value.version = 2; }, "version must be an integer in 1..1"],
   ["documents without a role", (value) => {
@@ -263,7 +263,7 @@ const policyViolations = [
     value["control-plane"].web.unexpected = true;
   }, "unknown key control-plane.web.unexpected"],
   ["insecure favicon URLs", (value) => {
-    value["control-plane"].web.favicon = "http://example.com/favicon.svg";
+    value["control-plane"].web.favicon = "http://contoso.com/favicon.svg";
   }, "control-plane.web.favicon must be an absolute HTTPS URL or ./ relative path"],
   ["favicon paths with traversal", (value) => {
     value["control-plane"].web.favicon = "./assets/../favicon.svg";

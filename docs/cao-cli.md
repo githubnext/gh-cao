@@ -558,7 +558,7 @@ provider's canonical resource prefix and native scope, exact destination
 
 ```bash
 gh cao setup linear \
-  --gateway-url https://hooks.example.com \
+  --gateway-url https://hooks.contoso.com \
   --source-id linear-acme \
   --resource-url-prefix https://linear.app/acme/issue/ \
   --scope LINEAR_ORGANIZATION_ID \
@@ -566,7 +566,7 @@ gh cao setup linear \
   --expires-at 2030-01-01T00:00:00Z
 
 gh cao setup jira \
-  --gateway-url https://hooks.example.com \
+  --gateway-url https://hooks.contoso.com \
   --source-id jira-app \
   --resource-url-prefix https://example.atlassian.net/rest/api/3/issue/ \
   --scope APP \
@@ -574,7 +574,7 @@ gh cao setup jira \
   --expires-at 2030-01-01T00:00:00Z
 
 gh cao setup ado \
-  --gateway-url https://hooks.example.com \
+  --gateway-url https://hooks.contoso.com \
   --source-id ado-app \
   --resource-url-prefix https://dev.azure.com/acme/_apis/wit/workItems/ \
   --scope AZURE_PROJECT_ID \
@@ -1009,7 +1009,7 @@ workflow-specific dashboard JSON or code.
 
 ```bash
 gh cao value publish github/gh-aw daily-file-diet \
-  --server https://dashboard.example.com \
+  --server https://dashboard.contoso.com \
   --input daily-file-diet-pulse-evidence.jsonl
 ```
 

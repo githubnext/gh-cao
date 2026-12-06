@@ -75,7 +75,7 @@ func TestContainerAppsProxyLoginBoundary(t *testing.T) {
 		{"100.100.128.1:12345", http.StatusMisdirectedRequest},
 	} {
 		t.Run(test.peer, func(t *testing.T) {
-			request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "http://dashboard.example.com/auth/login", nil)
+			request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "http://dashboard.contoso.com/auth/login", nil)
 			request.RemoteAddr = test.peer
 			request.Header.Set("X-Forwarded-Proto", "https")
 			response := httptest.NewRecorder()

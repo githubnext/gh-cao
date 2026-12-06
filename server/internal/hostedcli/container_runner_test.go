@@ -339,7 +339,7 @@ func TestContainerReconciliationRequiresOriginalDaemonAndConfirmedRemoval(t *tes
 func TestContainerRunnerRejectsRemoteDockerDefaultContext(t *testing.T) {
 	runner, commands, process := containerTest(t)
 	commands.run = func(_ context.Context, _ Process, output OutputFunc) (int, error) {
-		output("stdout", []byte("ssh://docker.example.test\n"))
+		output("stdout", []byte("ssh://docker.contoso.test\n"))
 		return 0, nil
 	}
 	if _, err := runner.Run(t.Context(), process, nil); err == nil || !strings.Contains(err.Error(), "local socket") {

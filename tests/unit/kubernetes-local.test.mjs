@@ -298,7 +298,7 @@ fi
   assert.ok(readFileSync(argsFile, "utf8").split("\n").includes(`GOPROXY=${env.CAO_LOCAL_GO_PROXY}`));
 
   writeFileSync(argsFile, "");
-  const rejected = f.run("build", { ...env, CAO_LOCAL_GO_PROXY: "https://user:password@example.com" });
+  const rejected = f.run("build", { ...env, CAO_LOCAL_GO_PROXY: "https://user:password@contoso.com" });
   assert.notEqual(rejected.status, 0);
   assert.match(rejected.stderr, /must not contain credentials/);
   assert.equal(readFileSync(argsFile, "utf8"), "");
@@ -676,7 +676,7 @@ test("App preflight rejects foreign pagination links and fails closed on token c
       revoked = true;
       return new Response(null, { status: 204 });
     }
-    return new Response('{"repositories":[]}', { headers: { link: '<https://example.invalid/installation/repositories>; rel="next"' } });
+    return new Response('{"repositories":[]}', { headers: { link: '<https://contoso.invalid/installation/repositories>; rel="next"' } });
   };
   await assert.rejects(verifyAppScope("123", key, ["octo/ops"], request), /pagination destination/);
   assert.equal(revoked, true);

@@ -603,9 +603,9 @@ describe('ui primitives', () => {
   });
 
   it('accepts https URLs with no embedded credentials and rejects everything else', () => {
-    expect(isSafeHttpsUrl('https://example.com/path')).toBe(true);
-    expect(isSafeHttpsUrl('http://example.com')).toBe(false);
-    expect(isSafeHttpsUrl('https://user:pass@example.com')).toBe(false);
+    expect(isSafeHttpsUrl('https://contoso.com/path')).toBe(true);
+    expect(isSafeHttpsUrl('http://contoso.com')).toBe(false);
+    expect(isSafeHttpsUrl('https://user:pass@contoso.com')).toBe(false);
     expect(isSafeHttpsUrl('javascript:alert(1)')).toBe(false);
     expect(isSafeHttpsUrl('not a url')).toBe(false);
     expect(isSafeHttpsUrl('')).toBe(false);

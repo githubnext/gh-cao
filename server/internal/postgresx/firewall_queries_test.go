@@ -82,7 +82,7 @@ func TestFirewallTotalsExecuteNatively(t *testing.T) {
 		}
 		domains[index] = model.Row{
 			"id": fmt.Sprintf("domain-%04d", index), "runId": "run",
-			"source": "firewall", "type": eventType, "domain": "example.com",
+			"source": "firewall", "type": eventType, "domain": "contoso.com",
 			"decision": decision, "requestCount": index % 5,
 		}
 		tools[index] = model.Row{
@@ -92,9 +92,9 @@ func TestFirewallTotalsExecuteNatively(t *testing.T) {
 	}
 	domains = append(domains,
 		model.Row{"id": "null-count", "runId": "run", "source": "firewall", "type": "firewall.http_access",
-			"domain": "example.com", "decision": "denied", "requestCount": nil},
+			"domain": "contoso.com", "decision": "denied", "requestCount": nil},
 		model.Row{"id": "missing-count", "runId": "run", "source": "firewall", "type": "firewall.http_access",
-			"domain": "example.com", "decision": "denied"},
+			"domain": "contoso.com", "decision": "denied"},
 		model.Row{"id": "other-source", "runId": "run", "source": "other", "type": "firewall.http_access",
 			"domain": "other.example", "decision": "denied", "requestCount": 999},
 	)
@@ -107,7 +107,7 @@ func TestFirewallTotalsExecuteNatively(t *testing.T) {
 		t.Fatal(err)
 	}
 	expected := []model.Row{{
-		"domain": "example.com", "run": json.Number("1"),
+		"domain": "contoso.com", "run": json.Number("1"),
 		"accepted": json.Number("2000"), "blocked": json.Number("4002"),
 	}}
 	for _, name := range []string{"firewall-domain-totals", "firewall-most-blocked-domains"} {

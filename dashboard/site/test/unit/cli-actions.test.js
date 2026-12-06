@@ -116,7 +116,7 @@ describe('CLI actions', () => {
   it('activates standard server maintenance with exact repository targets and PR defaults', async () => {
     setDeclaredCliActions(
       /** @type {Parameters<typeof setDeclaredCliActions>[0]} */ (authoritativeDashboard.dashboard['cli-actions']),
-      { canExecute: true, context: { 'cao-repository-url': 'https://github.com/octo/control', 'cao-url': 'https://ops.example.com/' } }
+      { canExecute: true, context: { 'cao-repository-url': 'https://github.com/octo/control', 'cao-url': 'https://ops.contoso.com/' } }
     );
     const root = renderDeclaredCliAction('upgrade-repository', {}, {
       rows: [{ repository: 'octo/api' }, { repository: 'octo/web' }],
@@ -175,7 +175,7 @@ describe('CLI actions', () => {
           'workflow-name': 'Review'
         },
         context: {
-          'cao-url': 'https://ops.example.com/central/', 'cao-repository': 'acme/control',
+          'cao-url': 'https://ops.contoso.com/central/', 'cao-repository': 'acme/control',
           'cao-repository-url': 'https://github.com/acme/control'
         }
       });
@@ -203,7 +203,7 @@ describe('CLI actions', () => {
         'https://github.com/acme/control'
       );
       expect(root.querySelector('.cli-action-command')?.textContent).toContain(
-        `https://ops.example.com/central/#page-maintenance${id === 'update-workflow-source' ? '-workflows' : id.startsWith('update') ? '-campaigns' : ''}`
+        `https://ops.contoso.com/central/#page-maintenance${id === 'update-workflow-source' ? '-workflows' : id.startsWith('update') ? '-campaigns' : ''}`
       );
       }
 
@@ -250,7 +250,7 @@ describe('CLI actions', () => {
           'workflow-source': 'acme/workflows/review',
           'workflow-name': 'Review'
         },
-        context: { 'cao-url': 'https://ops.example.com/central/', 'cao-repository-url': 'https://github.com/acme/control' }
+        context: { 'cao-url': 'https://ops.contoso.com/central/', 'cao-repository-url': 'https://github.com/acme/control' }
       });
       expect(root?.querySelector('.cli-action-command')?.textContent).toContain('"cao-repository" is unavailable');
       expect(root?.querySelector('.cli-action-confirm')).toHaveProperty('disabled', true);

@@ -133,7 +133,7 @@ func TestSetupGitHubAppDryRunIsNative(t *testing.T) {
 			t.Fatalf("GitHub App help omits %q: %s", want, stdout)
 		}
 	}
-	for _, host := range []string{"github.com", "contoso-aw.ghe.com", "github.example.test"} {
+	for _, host := range []string{"github.com", "contoso-aw.ghe.com", "github.contoso.test"} {
 		t.Run(host, func(t *testing.T) {
 			t.Setenv("GH_HOST", host)
 			policy := nativeSetupTestPolicy()

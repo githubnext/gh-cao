@@ -17,11 +17,11 @@ async function loadWithDebug(search) {
   return { ...module, output };
 }
 
-const secretTitle = 'SECRET-TITLE https://example.test/private?token=abc';
+const secretTitle = 'SECRET-TITLE https://contoso.test/private?token=abc';
 const base = {
   id: 'output-lifecycle:one', repositoryId: 'repo', workflowId: 'workflow', runId: '1',
   safeOutputType: 'create_issue', deliveryState: 'delivered', deliverySignal: 'safe_output.result',
-  ruleVersion: 'v1', title: secretTitle, targetUrl: 'https://example.test/private?token=abc'
+  ruleVersion: 'v1', title: secretTitle, targetUrl: 'https://contoso.test/private?token=abc'
 };
 
 afterEach(() => {
@@ -42,7 +42,7 @@ describe('safe-output-lifecycle debug logging', () => {
     const { mergeOutputLifecycle, output } = await loadWithDebug('?debug=safe-output-lifecycle');
 
     expect(() => mergeOutputLifecycle(base, { ...base, runId: '2' })).toThrow(TypeError);
-    expect(() => mergeOutputLifecycle(base, { ...base, targetUrl: 'https://example.test/other' })).toThrow(TypeError);
+    expect(() => mergeOutputLifecycle(base, { ...base, targetUrl: 'https://contoso.test/other' })).toThrow(TypeError);
     expect(() => mergeOutputLifecycle(
       { ...base, survivalState: 'observed', survivalObservedAt: '2026-11-15T12:00:00Z' },
       { ...base, survivalState: 'unknown', survivalObservedAt: '2026-11-15T12:00:00Z' }
@@ -53,7 +53,7 @@ describe('safe-output-lifecycle debug logging', () => {
       ['[cao:safe-output-lifecycle]', { event: 'merge-conflict', kind: 'target', field: 'targetUrl' }],
       ['[cao:safe-output-lifecycle]', { event: 'merge-conflict', kind: 'survival', field: 'survivalEvidence' }]
     ]);
-    expect(JSON.stringify(output.debug.mock.calls)).not.toMatch(/SECRET|token|example\.test|output-lifecycle:one/);
+    expect(JSON.stringify(output.debug.mock.calls)).not.toMatch(/SECRET|token|contoso\.test|output-lifecycle:one/);
   });
 
   it('does not log for non-conflicting merges or other categories', async () => {

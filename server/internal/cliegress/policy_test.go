@@ -77,7 +77,7 @@ func TestPolicyRejectsSpecialAddressesAndPrivateMetadataExceptions(t *testing.T)
 		})
 	}
 	for _, raw := range []string{"127.0.0.1", "169.254.169.254", "::ffff:169.254.169.254", "fd00:ec2::254", "fd20:ce::254", "fe80::1", "168.63.129.16", "100.100.100.200", "10.0.0.0/8"} {
-		data := `{"privateEndpoints":[{"host":"ghes.example.com","addresses":["` + raw + `"]}]}`
+		data := `{"privateEndpoints":[{"host":"ghes.contoso.com","addresses":["` + raw + `"]}]}`
 		if _, err := ParsePolicy([]byte(data)); err == nil {
 			t.Fatalf("private exception accepted %s", raw)
 		}
@@ -90,8 +90,8 @@ func TestPolicyRejectsAmbiguousConfiguration(t *testing.T) {
 		`{"hosts":["github.com:443"]}`, `{"hosts":["github.com"],"ports":[443]}`,
 		`{"hosts":["github.com"]} {}`, `{"hosts":["github.com","GITHUB.COM."]}`,
 		`{"hosts":["127.0.0.1"]}`, `{"hosts":["localhost"]}`, `{"hosts":["github.com.."]}`,
-		`{"privateEndpoints":[{"host":"ghes.example.com","addresses":[]}]}`,
-		`{"privateEndpoints":[{"host":"ghes.example.com","addresses":["10.0.0.1","::ffff:10.0.0.1"]}]}`,
+		`{"privateEndpoints":[{"host":"ghes.contoso.com","addresses":[]}]}`,
+		`{"privateEndpoints":[{"host":"ghes.contoso.com","addresses":["10.0.0.1","::ffff:10.0.0.1"]}]}`,
 	} {
 		if _, err := ParsePolicy([]byte(data)); err == nil {
 			t.Fatalf("invalid policy accepted: %s", data)

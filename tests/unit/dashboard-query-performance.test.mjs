@@ -116,7 +116,7 @@ test("deployed proxy targets remain under the trusted dashboard URL", () => {
     `${base}gh-aw-logs-runs/shard.jsonl`,
   );
   assert.equal(
-    deployedProxyTarget("/https://example.com/private", base)?.origin,
+    deployedProxyTarget("/https://contoso.com/private", base)?.origin,
     "https://githubnext.github.io",
   );
   assert.equal(deployedProxyTarget("/../private", base), null);

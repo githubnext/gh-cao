@@ -38,7 +38,7 @@ func TestHostPolicyResolvesGenericRedisURLAndTLS(t *testing.T) {
 	values := map[string]string{
 		"REDIS_URL":              "redis://cache.internal:6379",
 		"CACHE_NAMESPACE":        "production",
-		"CACHE_SERVER_NAME":      "cache.example.com",
+		"CACHE_SERVER_NAME":      "cache.contoso.com",
 		"CACHE_CA":               "certificate",
 		"CAO_DATABASE_NAMESPACE": "canonical",
 	}
@@ -51,7 +51,7 @@ func TestHostPolicyResolvesGenericRedisURLAndTLS(t *testing.T) {
 		t.Fatalf("unexpected Redis resolution: %+v", resolved)
 	}
 	if !resolved.RedisOptions.ForceTLS ||
-		resolved.RedisOptions.TLSServerName != "cache.example.com" ||
+		resolved.RedisOptions.TLSServerName != "cache.contoso.com" ||
 		resolved.RedisOptions.TLSCACertificatePEM != "certificate" {
 		t.Fatalf("TLS settings were not preserved: %+v", resolved.RedisOptions)
 	}
@@ -67,7 +67,7 @@ func TestRedisProviderModulesMapEnvironment(t *testing.T) {
 				Operational: &operationalPolicy{Backend: "redis", Redis: &redisPolicy{Module: module}},
 			}
 			resolved, err := policy.resolve(mapLookup(map[string]string{
-				"REDIS_URL": "rediss://cache.example.com:6379",
+				"REDIS_URL": "rediss://cache.contoso.com:6379",
 			}))
 			if err != nil {
 				t.Fatal(err)
@@ -152,7 +152,7 @@ func TestConfiguredHostPolicyReadsCaoJSON(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Setenv("CAO_POLICY_PATH", path)
-	t.Setenv("REDIS_URL", "rediss://cache.example.com:6379")
+	t.Setenv("REDIS_URL", "rediss://cache.contoso.com:6379")
 	resolved, err := loadHostPolicyFromEnv()
 	if err != nil {
 		t.Fatal(err)
@@ -191,7 +191,7 @@ func TestConfiguredHostPolicyComposesDeploymentProfile(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Setenv("CAO_POLICY_PATH", profilePath)
-	t.Setenv("REDIS_URL", "rediss://cache.example.com:6379")
+	t.Setenv("REDIS_URL", "rediss://cache.contoso.com:6379")
 	resolved, err := loadHostPolicyFromEnv()
 	if err != nil {
 		t.Fatal(err)
@@ -310,7 +310,7 @@ func TestExternalHostProfileComposesWithRedis(t *testing.T) {
 		},
 		Operational: &operationalPolicy{Backend: "redis", Redis: &redisPolicy{Module: "redis-cloud"}},
 	}).resolve(mapLookup(map[string]string{
-		"REDIS_URL": "rediss://cache.example.com:6379",
+		"REDIS_URL": "rediss://cache.contoso.com:6379",
 	}))
 	if err != nil {
 		t.Fatal(err)
@@ -355,7 +355,7 @@ func TestModulesRejectUnknownOrOverriddenCapabilities(t *testing.T) {
 	}
 	for _, policy := range tests {
 		if _, err := policy.resolve(mapLookup(map[string]string{
-			"REDIS_URL": "rediss://cache.example.com:6379",
+			"REDIS_URL": "rediss://cache.contoso.com:6379",
 		})); err == nil {
 			t.Fatalf("accepted invalid module policy: %+v", policy)
 		}
@@ -363,7 +363,7 @@ func TestModulesRejectUnknownOrOverriddenCapabilities(t *testing.T) {
 			Target:      targetPolicy{Module: "container", Replicas: 1},
 			Operational: &operationalPolicy{Backend: "redis", Redis: &redisPolicy{Module: "upstash"}},
 		}).resolve(mapLookup(map[string]string{
-			"REDIS_URL": "rediss://cache.example.com:6379",
+			"REDIS_URL": "rediss://cache.contoso.com:6379",
 		})); err == nil {
 			t.Fatal("Upstash module accepted a non-Upstash endpoint")
 		}
@@ -372,7 +372,7 @@ func TestModulesRejectUnknownOrOverriddenCapabilities(t *testing.T) {
 
 func TestGenericTLSOptionsRejectInvalidCA(t *testing.T) {
 	_, err := redisx.NewWithOptions(
-		"redis://cache.example.com:6379",
+		"redis://cache.contoso.com:6379",
 		redisx.Options{ForceTLS: true, TLSCACertificatePEM: "not a certificate"},
 	)
 	if err == nil {

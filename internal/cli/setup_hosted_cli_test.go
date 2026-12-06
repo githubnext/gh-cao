@@ -24,7 +24,7 @@ func TestHostedCLISetupOfflineContract(t *testing.T) {
 	t.Chdir(t.TempDir())
 	t.Setenv("PATH", "")
 	t.Setenv("GITHUB_API_URL", "")
-	for _, host := range []string{"github.com", "contoso.ghe.com", "github.example.test"} {
+	for _, host := range []string{"github.com", "contoso.ghe.com", "github.contoso.test"} {
 		t.Run(host, func(t *testing.T) {
 			t.Setenv("GH_HOST", host)
 			gh := func(context.Context, ...string) (string, string, error) {

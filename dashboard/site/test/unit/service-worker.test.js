@@ -33,7 +33,7 @@ function serviceWorkerHarness(cacheKeys = [], options = {}) {
   const debugConsole = { debug: vi.fn() };
   const client = {
     type: 'window',
-    url: options.clientUrl ?? 'https://example.test/dashboard/',
+    url: options.clientUrl ?? 'https://contoso.test/dashboard/',
     postMessage: vi.fn((message, ports) => {
       if (message.type === 'REQUEST_DASHBOARD_APP_MODE') {
         ports[0].postMessage({ type: 'DASHBOARD_APP_MODE', appMode: options.appMode === true });
@@ -42,11 +42,11 @@ function serviceWorkerHarness(cacheKeys = [], options = {}) {
   };
   const worker = {
     location: {
-      href: `https://example.test/dashboard/service-worker.js${options.search ?? ''}`,
-      origin: 'https://example.test',
+      href: `https://contoso.test/dashboard/service-worker.js${options.search ?? ''}`,
+      origin: 'https://contoso.test',
       search: options.search ?? ''
     },
-    registration: { scope: 'https://example.test/dashboard/' },
+    registration: { scope: 'https://contoso.test/dashboard/' },
     navigator: {
       connection: { type: 'wifi', saveData: false, effectiveType: '4g' }
     },
@@ -118,10 +118,10 @@ describe('dashboard service worker', () => {
       appAssets: ['./', 'src/main.js', 'src/data-worker.js', 'dashboard-pages/overview.json']
     });
     await dispatchExtendedEvent(listeners.install, {});
-    expect(entries.has('https://example.test/dashboard/')).toBe(true);
-    expect(entries.has('https://example.test/dashboard/dashboard-pages/overview.json')).toBe(true);
-    expect(entries.has('https://example.test/dashboard/src/main.js')).toBe(appMode);
-    expect(entries.has('https://example.test/dashboard/src/data-worker.js')).toBe(appMode);
+    expect(entries.has('https://contoso.test/dashboard/')).toBe(true);
+    expect(entries.has('https://contoso.test/dashboard/dashboard-pages/overview.json')).toBe(true);
+    expect(entries.has('https://contoso.test/dashboard/src/main.js')).toBe(appMode);
+    expect(entries.has('https://contoso.test/dashboard/src/data-worker.js')).toBe(appMode);
     expect(fetch).toHaveBeenCalledTimes(appMode ? 4 : 2);
   });
 
@@ -131,18 +131,18 @@ describe('dashboard service worker', () => {
     });
     worker.clients.matchAll.mockResolvedValue([]);
     await dispatchExtendedEvent(listeners.install, {});
-    expect(entries.has('https://example.test/dashboard/')).toBe(true);
-    expect(entries.has('https://example.test/dashboard/src/main.js')).toBe(false);
+    expect(entries.has('https://contoso.test/dashboard/')).toBe(true);
+    expect(entries.has('https://contoso.test/dashboard/src/main.js')).toBe(false);
   });
 
   it('ignores installed windows outside this dashboard scope', async () => {
     const { listeners, entries, client } = serviceWorkerHarness([], {
       appMode: true,
-      clientUrl: 'https://example.test/another-app/',
+      clientUrl: 'https://contoso.test/another-app/',
       appAssets: ['./', 'src/main.js']
     });
     await dispatchExtendedEvent(listeners.install, {});
-    expect(entries.has('https://example.test/dashboard/src/main.js')).toBe(false);
+    expect(entries.has('https://contoso.test/dashboard/src/main.js')).toBe(false);
     expect(client.postMessage).not.toHaveBeenCalled();
   });
 
@@ -150,7 +150,7 @@ describe('dashboard service worker', () => {
     'does not cache or serve cached browser-tab scripts at %s',
     async (path) => {
       const { listeners, worker, fetch, entries } = serviceWorkerHarness();
-      const request = new Request(`https://example.test/dashboard/${path}`);
+      const request = new Request(`https://contoso.test/dashboard/${path}`);
       const script = { method: request.method, url: request.url, destination: 'script' };
       entries.set(request.url, new Response('cached app script'));
       worker.navigator.connection.effectiveType = '2g';
@@ -177,7 +177,7 @@ describe('dashboard service worker', () => {
     let response;
     listeners.fetch({
       clientId: '',
-      request: new Request('https://example.test/dashboard/src/main.js'),
+      request: new Request('https://contoso.test/dashboard/src/main.js'),
       respondWith: (/** @type {Promise<Response>} */ value) => { response = value; }
     });
     await response;
@@ -189,18 +189,18 @@ describe('dashboard service worker', () => {
     'excludes browser-tab JavaScript from %s without changing data configuration',
     async (type) => {
       const { listeners, entries, fetch } = serviceWorkerHarness();
-      const scripts = ['https://example.test/dashboard/src/main.js', 'https://example.test/dashboard/src/data-worker.js'];
+      const scripts = ['https://contoso.test/dashboard/src/main.js', 'https://contoso.test/dashboard/src/data-worker.js'];
       await dispatchExtendedEvent(listeners.message, {
         data: {
           type,
-          urls: type === 'CACHE_APP_ASSETS' ? scripts : ['https://example.test/dashboard/payload-hashes.json'],
+          urls: type === 'CACHE_APP_ASSETS' ? scripts : ['https://contoso.test/dashboard/payload-hashes.json'],
           assets: scripts
         },
         ports: [{ postMessage: vi.fn() }]
       });
       expect(fetch).not.toHaveBeenCalled();
       for (const script of scripts) expect(entries.has(script)).toBe(false);
-      expect(entries.has('https://example.test/dashboard/.dashboard-data-update-config'))
+      expect(entries.has('https://contoso.test/dashboard/.dashboard-data-update-config'))
         .toBe(type === 'CONFIGURE_BACKGROUND_DATA');
     }
   );
@@ -211,10 +211,10 @@ describe('dashboard service worker', () => {
       appAssets: ['./', 'src/main.js', 'src/data-worker.js']
     });
     await dispatchExtendedEvent(listeners.message, {
-      data: { type: 'CACHE_APP_ASSETS', urls: ['https://example.test/dashboard/'] }
+      data: { type: 'CACHE_APP_ASSETS', urls: ['https://contoso.test/dashboard/'] }
     });
-    expect(entries.has('https://example.test/dashboard/src/main.js')).toBe(true);
-    expect(entries.has('https://example.test/dashboard/src/data-worker.js')).toBe(true);
+    expect(entries.has('https://contoso.test/dashboard/src/main.js')).toBe(true);
+    expect(entries.has('https://contoso.test/dashboard/src/data-worker.js')).toBe(true);
   });
 
   it('fails closed when a window cannot report app mode', async () => {
@@ -225,7 +225,7 @@ describe('dashboard service worker', () => {
       });
       client.postMessage.mockImplementation(() => {});
       const task = dispatchExtendedEvent(listeners.message, {
-        data: { type: 'CACHE_APP_ASSETS', urls: ['https://example.test/dashboard/src/main.js'] }
+        data: { type: 'CACHE_APP_ASSETS', urls: ['https://contoso.test/dashboard/src/main.js'] }
       });
       await vi.advanceTimersByTimeAsync(1000);
       await task;
@@ -241,7 +241,7 @@ describe('dashboard service worker', () => {
 
   it('checks app mode per requesting window rather than reusing another window permission', async () => {
     const { listeners, client, worker, entries, fetch } = serviceWorkerHarness([], { appMode: true });
-    const request = new Request('https://example.test/dashboard/src/main.js');
+    const request = new Request('https://contoso.test/dashboard/src/main.js');
     /** @type {Promise<Response> | undefined} */
     let response;
     const fetchScript = () => listeners.fetch({
@@ -270,9 +270,9 @@ describe('dashboard service worker', () => {
       appAssets: ['./', 'dashboard.json', 'dashboard-pages/overview.json']
     });
     await dispatchExtendedEvent(listeners.install, {});
-    expect(entries.has('https://example.test/dashboard/')).toBe(true);
-    expect(entries.has('https://example.test/dashboard/dashboard.json')).toBe(true);
-    expect(entries.has('https://example.test/dashboard/dashboard-pages/overview.json')).toBe(true);
+    expect(entries.has('https://contoso.test/dashboard/')).toBe(true);
+    expect(entries.has('https://contoso.test/dashboard/dashboard.json')).toBe(true);
+    expect(entries.has('https://contoso.test/dashboard/dashboard-pages/overview.json')).toBe(true);
     expect(fetch).toHaveBeenCalledTimes(3);
   });
 
@@ -290,8 +290,8 @@ describe('dashboard service worker', () => {
 
   it('uses the precached script when its versioned URL cannot be fetched offline', async () => {
     const { listeners, entries, fetch } = serviceWorkerHarness([], { appMode: true });
-    const script = new Request('https://example.test/dashboard/src/main.js?sha=abc');
-    entries.set('https://example.test/dashboard/src/main.js', new Response('cached script'));
+    const script = new Request('https://contoso.test/dashboard/src/main.js?sha=abc');
+    entries.set('https://contoso.test/dashboard/src/main.js', new Response('cached script'));
     fetch.mockRejectedValueOnce(new TypeError('offline'));
     /** @type {Promise<Response> | undefined} */
     let response;
@@ -304,8 +304,8 @@ describe('dashboard service worker', () => {
 
   it('loads the precached data worker when offline debugging parameters are set', async () => {
     const { listeners, entries, fetch } = serviceWorkerHarness([], { appMode: true });
-    const script = new Request('https://example.test/dashboard/src/data-worker.js?debug=1&debug-shard-limit=2&debug-eager-ingest=1');
-    entries.set('https://example.test/dashboard/src/data-worker.js', new Response('cached worker'));
+    const script = new Request('https://contoso.test/dashboard/src/data-worker.js?debug=1&debug-shard-limit=2&debug-eager-ingest=1');
+    entries.set('https://contoso.test/dashboard/src/data-worker.js', new Response('cached worker'));
     fetch.mockRejectedValueOnce(new TypeError('offline'));
     /** @type {Promise<Response> | undefined} */
     let response;
@@ -318,8 +318,8 @@ describe('dashboard service worker', () => {
   it('prefers cached assets and data on slow connections without network requests', async () => {
     const { listeners, worker, fetch, entries } = serviceWorkerHarness();
     worker.navigator.connection.effectiveType = '2g';
-    const asset = new Request('https://example.test/dashboard/dashboard.json', { cache: 'no-store' });
-    const data = new Request('https://example.test/dashboard/payload-hashes.json');
+    const asset = new Request('https://contoso.test/dashboard/dashboard.json', { cache: 'no-store' });
+    const data = new Request('https://contoso.test/dashboard/payload-hashes.json');
     entries.set(asset.url, new Response('cached dashboard'));
     entries.set(String(data), new Response('cached data'));
     for (const request of [asset, data]) {
@@ -338,7 +338,7 @@ describe('dashboard service worker', () => {
   it('prefers the cached manifest on slow connections even for no-store data requests', async () => {
     const { listeners, worker, fetch, entries } = serviceWorkerHarness();
     worker.navigator.connection.effectiveType = 'slow-2g';
-    const request = new Request('https://example.test/dashboard/payload-hashes.json', { cache: 'no-store' });
+    const request = new Request('https://contoso.test/dashboard/payload-hashes.json', { cache: 'no-store' });
     entries.set(String(request), new Response('cached manifest'));
     /** @type {Promise<Response> | undefined} */
     let response;
@@ -351,7 +351,7 @@ describe('dashboard service worker', () => {
   });
   it('caches refreshed activity shards and reuses them on slow connections', async () => {
     const { listeners, worker, fetch, entries } = serviceWorkerHarness();
-    const request = new Request('https://example.test/dashboard/gh-aw-logs-runs/logs-1.jsonl', { cache: 'reload' });
+    const request = new Request('https://contoso.test/dashboard/gh-aw-logs-runs/logs-1.jsonl', { cache: 'reload' });
     /** @type {Promise<Response> | undefined} */
     let response;
     await dispatchExtendedEvent(listeners.fetch, {
@@ -389,7 +389,7 @@ describe('dashboard service worker', () => {
     await dispatchExtendedEvent(listeners.message, {
       data: {
         type: 'DOWNLOAD_DATA',
-        urls: ['https://example.test/dashboard/payload-hashes.json']
+        urls: ['https://contoso.test/dashboard/payload-hashes.json']
       },
       ports: [{ postMessage: completed }]
     });
@@ -415,15 +415,15 @@ describe('dashboard service worker', () => {
     await dispatchExtendedEvent(listeners.message, {
       data: {
         type: 'DOWNLOAD_DATA',
-        urls: ['https://example.test/dashboard/payload-hashes.json']
+        urls: ['https://contoso.test/dashboard/payload-hashes.json']
       },
       ports: [{ postMessage: vi.fn() }]
     });
 
-    expect(entries.has('https://example.test/dashboard/gh-aw-logs-shards/logs-1.jsonl')).toBe(false);
-    expect(entries.has(`https://example.test/dashboard/gh-aw-logs-runs/${firstStem}`)).toBe(true);
-    expect(entries.has(`https://example.test/dashboard/gh-aw-logs-runs/${secondStem}`)).toBe(true);
-    expect(entries.has(`https://example.test/dashboard/gh-aw-logs-records/${secondStem}`)).toBe(true);
+    expect(entries.has('https://contoso.test/dashboard/gh-aw-logs-shards/logs-1.jsonl')).toBe(false);
+    expect(entries.has(`https://contoso.test/dashboard/gh-aw-logs-runs/${firstStem}`)).toBe(true);
+    expect(entries.has(`https://contoso.test/dashboard/gh-aw-logs-runs/${secondStem}`)).toBe(true);
+    expect(entries.has(`https://contoso.test/dashboard/gh-aw-logs-records/${secondStem}`)).toBe(true);
   });
 
   it('downloads currently compacted phase shard names', async () => {
@@ -441,13 +441,13 @@ describe('dashboard service worker', () => {
     await dispatchExtendedEvent(listeners.message, {
       data: {
         type: 'DOWNLOAD_DATA',
-        urls: ['https://example.test/dashboard/payload-hashes.json']
+        urls: ['https://contoso.test/dashboard/payload-hashes.json']
       },
       ports: [{ postMessage: vi.fn() }]
     });
 
-    expect(entries.has(`https://example.test/dashboard/${runName}`)).toBe(true);
-    expect(entries.has(`https://example.test/dashboard/${recordName}`)).toBe(true);
+    expect(entries.has(`https://contoso.test/dashboard/${runName}`)).toBe(true);
+    expect(entries.has(`https://contoso.test/dashboard/${recordName}`)).toBe(true);
   });
 
   it('downloads configured dashboard data during periodic background sync with no page open', async () => {
@@ -464,8 +464,8 @@ describe('dashboard service worker', () => {
       data: {
         type: 'CONFIGURE_BACKGROUND_DATA',
         urls: [
-          'https://example.test/dashboard/payload-hashes.json',
-          'https://example.test/dashboard/inventory-sources.json'
+          'https://contoso.test/dashboard/payload-hashes.json',
+          'https://contoso.test/dashboard/inventory-sources.json'
         ]
       },
       ports: [{ postMessage: configured }]
@@ -479,14 +479,14 @@ describe('dashboard service worker', () => {
     });
 
     expect(fetch).toHaveBeenCalledTimes(3);
-    expect(entries.has(`https://example.test/dashboard/${runName}`)).toBe(true);
-    expect(entries.has('https://example.test/dashboard/payload-hashes.json')).toBe(true);
+    expect(entries.has(`https://contoso.test/dashboard/${runName}`)).toBe(true);
+    expect(entries.has('https://contoso.test/dashboard/payload-hashes.json')).toBe(true);
     entries.set(
-      'https://example.test/dashboard/.dashboard-data-update-config',
+      'https://contoso.test/dashboard/.dashboard-data-update-config',
       new Response(JSON.stringify({
         urls: [
-          'https://example.test/dashboard/payload-hashes.json',
-          'https://example.test/dashboard/inventory-sources.json'
+          'https://contoso.test/dashboard/payload-hashes.json',
+          'https://contoso.test/dashboard/inventory-sources.json'
         ],
         lastSuccess: 0
       }))
@@ -517,19 +517,19 @@ describe('dashboard service worker', () => {
       data: {
         type: 'DOWNLOAD_DATA',
         urls: [
-          'https://example.test/dashboard/payload-hashes.json'
+          'https://contoso.test/dashboard/payload-hashes.json'
         ]
       },
       ports: [{ postMessage: completed }]
     });
 
     expect(completed).toHaveBeenCalledWith(expect.objectContaining({ type: 'DOWNLOAD_FAILED' }));
-    expect(entries.has('https://example.test/dashboard/payload-hashes.json')).toBe(false);
+    expect(entries.has('https://contoso.test/dashboard/payload-hashes.json')).toBe(false);
   });
 
   it('removes an obsolete hash when background downloads fall back to ETags', async () => {
     const { listeners, fetch, entries } = serviceWorkerHarness();
-    const hashesUrl = 'https://example.test/dashboard/payload-hashes.json';
+    const hashesUrl = 'https://contoso.test/dashboard/payload-hashes.json';
     const runName = `gh-aw-logs-runs/logs-${'a'.repeat(64)}-${'b'.repeat(16)}.jsonl`;
     entries.set(hashesUrl, Response.json({ [runName]: 'a'.repeat(64) }));
     fetch.mockImplementation(async (url) => (
@@ -553,7 +553,7 @@ describe('dashboard service worker', () => {
 
   it('serves cached dashboard assets and data while offline', async () => {
     const { listeners, fetch, entries } = serviceWorkerHarness([], { appMode: true });
-    const request = new Request('https://example.test/dashboard/src/main.js');
+    const request = new Request('https://contoso.test/dashboard/src/main.js');
     fetch.mockResolvedValueOnce(new Response('online'));
     /** @type {Promise<Response> | undefined} */
     let response;
@@ -572,7 +572,7 @@ describe('dashboard service worker', () => {
     await expect((await response)?.text()).resolves.toBe('online');
 
     const dataRequest = new Request(
-      `https://example.test/dashboard/gh-aw-logs-runs/logs-${'a'.repeat(64)}-${'b'.repeat(16)}.jsonl`
+      `https://contoso.test/dashboard/gh-aw-logs-runs/logs-${'a'.repeat(64)}-${'b'.repeat(16)}.jsonl`
     );
     entries.set(String(dataRequest), new Response('cached data'));
     fetch.mockRejectedValueOnce(new TypeError('offline'));
@@ -586,11 +586,11 @@ describe('dashboard service worker', () => {
 
   it('fetches the online dashboard shell and its assets without HTTP or offline cache reuse', async () => {
     const { listeners, fetch, entries } = serviceWorkerHarness([], {
-      clientUrl: 'https://example.test/dashboard/?online=1',
+      clientUrl: 'https://contoso.test/dashboard/?online=1',
       appMode: true
     });
-    const shell = new Request('https://example.test/dashboard/?online=1');
-    const asset = new Request('https://example.test/dashboard/src/main.js');
+    const shell = new Request('https://contoso.test/dashboard/?online=1');
+    const asset = new Request('https://contoso.test/dashboard/src/main.js');
     entries.set(String(shell), new Response('stale shell'));
     entries.set(String(asset), new Response('stale asset'));
     /** @type {Promise<Response> | undefined} */
@@ -623,9 +623,9 @@ describe('dashboard service worker', () => {
 
   it('never falls back to cached data for an online dashboard tab', async () => {
     const { listeners, fetch, entries } = serviceWorkerHarness([], {
-      clientUrl: 'https://example.test/dashboard/?online=1'
+      clientUrl: 'https://contoso.test/dashboard/?online=1'
     });
-    const request = new Request('https://example.test/dashboard/payload-hashes.json');
+    const request = new Request('https://contoso.test/dashboard/payload-hashes.json');
     entries.set(String(request), new Response('stale'));
     fetch.mockRejectedValueOnce(new TypeError('offline'));
     /** @type {Promise<Response> | undefined} */
@@ -647,12 +647,12 @@ describe('dashboard service worker', () => {
     fetch.mockImplementation(async (url) => new Response(
       String(url).endsWith('/payload-hashes.json') ? payloadHashes : 'fresh shard'
     ));
-    const urls = ['https://example.test/dashboard/payload-hashes.json'];
+    const urls = ['https://contoso.test/dashboard/payload-hashes.json'];
     const completed = vi.fn();
     for (const sourceUrl of [
-      'https://example.test/dashboard/',
-      'https://example.test/dashboard/',
-      'https://example.test/dashboard/?online=1'
+      'https://contoso.test/dashboard/',
+      'https://contoso.test/dashboard/',
+      'https://contoso.test/dashboard/?online=1'
     ]) {
       await dispatchExtendedEvent(listeners.message, {
         data: { type: 'DOWNLOAD_DATA', urls },
@@ -674,7 +674,7 @@ describe('dashboard service worker', () => {
     });
     fetch.mockResolvedValueOnce(new Response('streamed data'));
     const request = new Request(
-      `https://example.test/dashboard/gh-aw-logs-runs/logs-${'a'.repeat(64)}-${'b'.repeat(16)}.jsonl`
+      `https://contoso.test/dashboard/gh-aw-logs-runs/logs-${'a'.repeat(64)}-${'b'.repeat(16)}.jsonl`
     );
     /** @type {Promise<Response> | undefined} */
     let response;
@@ -696,7 +696,7 @@ describe('dashboard service worker', () => {
 
   it('falls back to the cached application shell for offline navigation', async () => {
     const { listeners, fetch, entries } = serviceWorkerHarness();
-    entries.set('https://example.test/dashboard/', new Response('cached shell'));
+    entries.set('https://contoso.test/dashboard/', new Response('cached shell'));
     fetch.mockRejectedValueOnce(new TypeError('offline'));
     /** @type {Promise<Response> | undefined} */
     let response;
@@ -704,7 +704,7 @@ describe('dashboard service worker', () => {
     listeners.fetch({
       request: {
         method: 'GET',
-        url: 'https://example.test/dashboard/repositories',
+        url: 'https://contoso.test/dashboard/repositories',
         cache: 'default',
         mode: 'navigate'
       },
@@ -721,16 +721,16 @@ describe('dashboard service worker', () => {
       data: {
         type: 'CACHE_APP_ASSETS',
         urls: [
-          'https://example.test/dashboard/',
-          'https://example.test/dashboard/src/main.js',
+          'https://contoso.test/dashboard/',
+          'https://contoso.test/dashboard/src/main.js',
           'https://outside.example/main.js'
         ]
       }
     });
 
     expect(fetch).toHaveBeenCalledTimes(2);
-    expect(entries.has('https://example.test/dashboard/')).toBe(true);
-    expect(entries.has('https://example.test/dashboard/src/main.js')).toBe(true);
+    expect(entries.has('https://contoso.test/dashboard/')).toBe(true);
+    expect(entries.has('https://contoso.test/dashboard/src/main.js')).toBe(true);
   });
 
   it('keeps successful assets when the connection drops part way through caching', async () => {
@@ -744,22 +744,22 @@ describe('dashboard service worker', () => {
       data: {
         type: 'CACHE_APP_ASSETS',
         urls: [
-          'https://example.test/dashboard/',
-          'https://example.test/dashboard/src/main.js',
-          'https://example.test/dashboard/manifest.webmanifest'
+          'https://contoso.test/dashboard/',
+          'https://contoso.test/dashboard/src/main.js',
+          'https://contoso.test/dashboard/manifest.webmanifest'
         ]
       }
     });
 
     expect(fetch).toHaveBeenCalledTimes(3);
-    expect(entries.has('https://example.test/dashboard/')).toBe(true);
-    expect(entries.has('https://example.test/dashboard/src/main.js')).toBe(false);
-    expect(entries.has('https://example.test/dashboard/manifest.webmanifest')).toBe(true);
+    expect(entries.has('https://contoso.test/dashboard/')).toBe(true);
+    expect(entries.has('https://contoso.test/dashboard/src/main.js')).toBe(false);
+    expect(entries.has('https://contoso.test/dashboard/manifest.webmanifest')).toBe(true);
   });
 
   it('preserves a cached asset when its network refresh is interrupted', async () => {
     const { listeners, fetch, entries } = serviceWorkerHarness([], { appMode: true });
-    const request = new Request('https://example.test/dashboard/src/main.js');
+    const request = new Request('https://contoso.test/dashboard/src/main.js');
     entries.set(String(request), new Response('previous version'));
     fetch.mockRejectedValueOnce(new TypeError('connection lost'));
     /** @type {Promise<Response> | undefined} */
@@ -794,7 +794,7 @@ describe('dashboard service worker', () => {
 
   it('does not use stale cached data for hash-identified foreground downloads', async () => {
     const { listeners, fetch, entries } = serviceWorkerHarness();
-    const request = new Request(`https://example.test/dashboard/gh-aw-logs-runs/logs-${'a'.repeat(64)}-${'b'.repeat(16)}.jsonl`, {
+    const request = new Request(`https://contoso.test/dashboard/gh-aw-logs-runs/logs-${'a'.repeat(64)}-${'b'.repeat(16)}.jsonl`, {
       cache: 'no-store'
     });
     entries.set(String(request), new Response('stale data'));
@@ -815,7 +815,7 @@ describe('dashboard service worker', () => {
     await dispatchExtendedEvent(listeners.message, {
       data: {
         type: 'CONFIGURE_BACKGROUND_DATA',
-        urls: ['https://example.test/dashboard/payload-hashes.json']
+        urls: ['https://contoso.test/dashboard/payload-hashes.json']
       },
       ports: [{ postMessage: vi.fn() }]
     });
@@ -843,7 +843,7 @@ describe('dashboard service worker', () => {
     await dispatchExtendedEvent(listeners.message, {
       data: {
         type: 'CONFIGURE_BACKGROUND_DATA',
-        urls: ['https://example.test/dashboard/payload-hashes.json']
+        urls: ['https://contoso.test/dashboard/payload-hashes.json']
       },
       ports: [{ postMessage: configured }]
     });
@@ -874,7 +874,7 @@ describe('dashboard service worker', () => {
     await dispatchExtendedEvent(listeners.message, {
       data: {
         type: 'DOWNLOAD_DATA',
-        urls: ['https://example.test/dashboard/payload-hashes.json'],
+        urls: ['https://contoso.test/dashboard/payload-hashes.json'],
         debug: '*'
       },
       ports: [{ postMessage: completed }]
@@ -897,7 +897,7 @@ describe('dashboard service worker', () => {
     await dispatchExtendedEvent(listeners.message, {
       data: {
         type: 'DOWNLOAD_DATA',
-        urls: ['https://example.test/dashboard/payload-hashes.json'],
+        urls: ['https://contoso.test/dashboard/payload-hashes.json'],
         debug: ''
       },
       ports: [{ postMessage: vi.fn() }]

@@ -199,7 +199,7 @@ describe('canonical ingestion termination', () => {
 
     await expect(ingestNormalizedJsonl(indexedDB, chunks(), {
       payloadIdentity: 'a'.repeat(64),
-      payloadScope: 'https://example.test/gh-aw-logs-runs/quota.jsonl',
+      payloadScope: 'https://contoso.test/gh-aw-logs-runs/quota.jsonl',
       expectedPhase: 'runs',
       now: Date.parse('2026-10-10T00:00:00Z'),
       storage,

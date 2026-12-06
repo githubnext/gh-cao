@@ -354,12 +354,12 @@ func TestCampaignWorkflowFailureIsNotSuccess(t *testing.T) {
 
 func TestNativePolicyValidatesGitIdentity(t *testing.T) {
 	for _, identity := range []map[string]any{
-		{"name": "CAO Automation", "email": "automation@example.test"},
+		{"name": "CAO Automation", "email": "automation@contoso.test"},
 		{}, {"name": "Name"}, {"name": "Name", "email": "bad"},
-		{"name": "Name\n", "email": "a@example.test"},
-		{"name": "Name", "email": "a@example.test\n"},
-		{"name": " Name", "email": "a@example.test"},
-		{"name": "Name", "email": "a@example.test", "password": "not-allowed"},
+		{"name": "Name\n", "email": "a@contoso.test"},
+		{"name": "Name", "email": "a@contoso.test\n"},
+		{"name": " Name", "email": "a@contoso.test"},
+		{"name": "Name", "email": "a@contoso.test", "password": "not-allowed"},
 	} {
 		policy := initialPolicy("octo/control", "v1.2.3")
 		policy["git"] = identity

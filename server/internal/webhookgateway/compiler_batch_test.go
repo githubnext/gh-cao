@@ -129,7 +129,7 @@ func TestCompilerBatchRejectsUnagreedEnvelopesAndURLs(t *testing.T) {
 			case "raw-alert":
 				projection["secret"] = "not-allowed"
 			case "wrong-host":
-				projection["url"] = "https://example.com/repos/approved/exact/dependabot/alerts/42"
+				projection["url"] = "https://contoso.com/repos/approved/exact/dependabot/alerts/42"
 			case "query":
 				projection["url"] = projection["url"].(string) + "?extra=value"
 			case "credentials":

@@ -120,11 +120,11 @@ test("dashboard build uses GitHub Actions repository and server URL for the chro
       controlSettings: { campaigns: {} },
       commitSha: "0123456789abcdef0123456789abcdef01234567",
       githubRepository: "octo-org/operations",
-      githubServerUrl: "https://github.example.com",
+      githubServerUrl: "https://github.contoso.com",
     });
     const dashboard = JSON.parse(await readFile(path.join(root, "output", "dashboard.json"), "utf8"));
     assert.equal(dashboard.dashboard.repository, "octo-org/operations");
-    assert.equal(dashboard.dashboard["github-url-base"], "https://github.example.com");
+    assert.equal(dashboard.dashboard["github-url-base"], "https://github.contoso.com");
     const index = await readFile(path.join(root, "output", "index.html"), "utf8");
     const controlPolicy = JSON.parse(await readFile(path.resolve(".github/workflows/cao.json"), "utf8"));
     assert.ok(index.includes('<meta name="cao-version" content="0.0.0-main.0123456789ab">'));
@@ -151,7 +151,7 @@ test("dashboard build uses GitHub Actions repository and server URL for the chro
       dashboard: {
         ...filterExperimentalDashboardViews(document).dashboard,
         repository: "octo-org/operations",
-        "github-url-base": "https://github.example.com",
+        "github-url-base": "https://github.contoso.com",
       },
     }));
   } finally {
@@ -291,7 +291,7 @@ test("docs dashboard installs renderer assets without experimental campaign page
   const root = await mkdtemp(path.join(tmpdir(), "dashboard-site-build-"));
   const destination = pathToFileURL(`${root}/cao/`);
   const controlSettings = {
-    web: { experimental: true, favicon: "https://example.com/dashboard.svg" },
+    web: { experimental: true, favicon: "https://contoso.com/dashboard.svg" },
     campaigns: { "uk-ai-advisory": {}, dependabot: {} },
   };
 
@@ -304,7 +304,7 @@ test("docs dashboard installs renderer assets without experimental campaign page
     assert.ok(!pageIds.includes("ambient-context-dashboard"));
     assert.match(
       await readFile(new URL("index.html", destination), "utf8"),
-      /<link rel="icon" href="https:\/\/example\.com\/dashboard\.svg">/,
+      /<link rel="icon" href="https:\/\/contoso\.com\/dashboard\.svg">/,
     );
     const builtIndex = await readFile(new URL("index.html", destination), "utf8");
     assert.match(builtIndex, /<link rel="alternate" type="text\/plain" href="\.\/llms\.txt"/);
@@ -439,14 +439,14 @@ test("dashboard cache hashes are stable and change with assembled site content",
   const firstDestination = pathToFileURL(`${root}/first/`);
   const secondDestination = pathToFileURL(`${root}/second/`);
   const changedDestination = pathToFileURL(`${root}/changed/`);
-  const controlSettings = { web: { favicon: "https://example.com/dashboard.svg" } };
+  const controlSettings = { web: { favicon: "https://contoso.com/dashboard.svg" } };
 
   try {
     await buildDashboardSite({ destination: firstDestination, controlSettings });
     await buildDashboardSite({ destination: secondDestination, controlSettings });
     await buildDashboardSite({
       destination: changedDestination,
-      controlSettings: { web: { favicon: "https://example.com/changed.svg" } },
+      controlSettings: { web: { favicon: "https://contoso.com/changed.svg" } },
     });
 
     const firstSha = await builtSiteSha(firstDestination);

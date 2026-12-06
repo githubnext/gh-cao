@@ -42,7 +42,7 @@ function options(overrides = {}) {
   return {
     browserWindow: /** @type {Window} */ (/** @type {unknown} */ (browserWindow)),
     document,
-    sourceUrl: "https://example.test/dashboard/payload-hashes.json",
+    sourceUrl: "https://contoso.test/dashboard/payload-hashes.json",
     dashboardContext: { pages: [], queries: [] },
     pageSourceNames: () => ["runs"],
     pagePaginatedSourceBindings: () => ({}),
