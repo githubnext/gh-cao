@@ -244,6 +244,7 @@ if (process.argv[3] === "verify-native") {
         : command === "ingest" ? [snapshot] : [oauth]))], {
       encoding: "utf8",
       env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, CALL_LOG: log, CLUSTER: cluster,
+        CAO_LOCAL_KIND_CLUSTER: "",
         CAO_LOCAL_POLICY: policy, POLICY_DIGEST: images.POLICY_SHA256, INVENTORY_DIGEST: hash(input.source),
         FOREIGN_NAMESPACE: options.foreign ?? "cao-local", MISSING_NAMESPACE: options.missing ?? "", ...env },
     }),
