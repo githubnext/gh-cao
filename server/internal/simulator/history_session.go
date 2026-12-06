@@ -26,10 +26,30 @@ func historyText(rng *rand.Rand) string {
 	return text.String()
 }
 
+// historySafeOutput reports the GitHub issue or pull request that a successful
+// run created through a gh-aw safe output, as a real run's session would. About
+// one successful run in three produces one; failed runs publish nothing. The
+// separate PRNG keeps every other draw of the session unchanged.
+func historySafeOutput(repository string, run HistoricalRun, seed int64) string {
+	if run.Conclusion == nil || *run.Conclusion != "success" {
+		return ""
+	}
+	rng := rand.New(rand.NewPCG(uint64(seed)^0x5afe0, uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
+	if rng.IntN(3) != 0 {
+		return ""
+	}
+	kind, path := "create_issue", "issues"
+	if rng.IntN(4) == 0 {
+		kind, path = "create_pull_request", "pull"
+	}
+	return fmt.Sprintf(`{"type":"%s","repo":"%s","provider":"github","status":"success","number":%d,"url":"https://github.com/%s/%s/%d"}`,
+		kind, repository, run.ID, repository, path, run.ID)
+}
+
 // historySession models the request/tool loop with synthetic placeholder prose.
 // Run IDs are unique across repositories in a history. A local PRNG makes
 // pagination, concurrent downloads and adapter choice irrelevant to replay.
-func historySession(run HistoricalRun, seed int64) ([]byte, error) {
+func historySession(repository string, run HistoricalRun, seed int64) ([]byte, error) {
 	rng := rand.New(rand.NewPCG(uint64(seed), uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
 	turns := 2 + rng.IntN(4)
 	if rng.IntN(16) == 0 {
@@ -104,6 +124,9 @@ func historySession(run HistoricalRun, seed int64) ([]byte, error) {
 		event("firewall.http_access", "firewall", `{"host":"api.github.com","method":"GET","status":200,"bytes":%d,"durationMs":%d}`, size, duration)
 		event("mcp.tool_call", "mcp", `{"serverName":"github","toolName":"%s","toolCallId":"%s","status":"success","durationMs":%d,"inputSize":%d,"outputSize":%d}`, tool, id, duration, 32+rng.IntN(128), size)
 		event("tool.execution_complete", "agent", `{"toolCallId":"%s","success":true}`, id)
+	}
+	if safeOutput := historySafeOutput(repository, run, seed); safeOutput != "" {
+		event("safe_output.result", "safe-output", "%s", safeOutput)
 	}
 	exitCode := 0
 	if *run.Conclusion == "failure" {
