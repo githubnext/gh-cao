@@ -7,6 +7,11 @@
       "dashboard": "examples/failed-run-investigation.dashboard.yml"
     },
     {
+      "id": "runtime-budget-attainment",
+      "metadata": "examples/runtime-budget-attainment.json",
+      "dashboard": "examples/runtime-budget-attainment.dashboard.yml"
+    },
+    {
       "id": "triage-review-readiness",
       "metadata": "examples/triage-review-readiness.json",
       "dashboard": "examples/triage-review-readiness.dashboard.yml"
