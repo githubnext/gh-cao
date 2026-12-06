@@ -226,3 +226,41 @@ func TestHistorySessionBlockedEgress(t *testing.T) {
 		t.Fatalf("blocked hosts %v, want randomized domains", hosts)
 	}
 }
+
+func TestHistorySessionSteering(t *testing.T) {
+	scenario := Scenario{Seed: 17, History: &History{Days: 10, RunsPerDay: 24, AsOf: "2026-12-01T00:00:00Z"}}
+	codes := map[string]int{}
+	for offset := range 240 {
+		run := scenario.HistoricalRun(0, offset)
+		session, err := historySession("simulator/repo-00001", run, scenario.Seed)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for line := range bytes.Lines(session) {
+			var event struct {
+				Type string
+				Data json.RawMessage
+			}
+			if err := json.Unmarshal(line, &event); err != nil {
+				t.Fatal(err)
+			}
+			if event.Type != "firewall.steering" {
+				continue
+			}
+			var data struct{ Code, Status, Message string }
+			if err := json.Unmarshal(event.Data, &data); err != nil {
+				t.Fatal(err)
+			}
+			if data.Code != data.Status || data.Message == "" {
+				t.Fatalf("invalid steering warning %+v", data)
+			}
+			if data.Code == "timeout_steering" && (run.Conclusion == nil || *run.Conclusion != "failure") {
+				t.Fatalf("run %d warned of a time limit without failing", run.ID)
+			}
+			codes[data.Code]++
+		}
+	}
+	if codes["token_steering"] == 0 || codes["timeout_steering"] == 0 {
+		t.Fatalf("steering warnings %v, want both types", codes)
+	}
+}
