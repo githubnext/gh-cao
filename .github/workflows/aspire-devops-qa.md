@@ -63,9 +63,10 @@ safe-outputs:
     max: 1
     expires: 7d
     if-no-changes: ignore
-    protected-files: fallback-to-issue
+    protected-files: request-review
     max-patch-files: 20
     allowed-files:
+      - "server/README.md"
       - "server/internal/**"
       - "server/cmd/**"
       - "server/spec/*.tsp"
@@ -261,6 +262,8 @@ Follow the repository rules:
 - A dashboard view contract change updates its declarative query, view
   declaration, contract fixture, and focused tests together. After query
   changes run `npm run generate:agent-catalog` from the repository root.
+- Keep changes within the `allowed-files` list above; update `server/README.md`
+  only when directly relevant to the fix.
 - Do not modify workflows, lock files, dependencies, package manifests, the
   AppHost, `specs/` documents, or unrelated code, and never change the
   simulator's synthetic generator only to hide a product defect. Do not weaken tests or error handling to
