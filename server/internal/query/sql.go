@@ -431,6 +431,8 @@ func (c *sqlCompiler) temporalBound(relation SQLRelation, predicate Predicate) (
 		case SQLText:
 			instants = append(instants, "CASE WHEN pg_input_is_valid(("+column.Expression+")::text, 'timestamp with time zone') THEN ("+
 				column.Expression+")::timestamptz ELSE NULL::timestamptz END")
+		default:
+			continue
 		}
 	}
 	var terms []string

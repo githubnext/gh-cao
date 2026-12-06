@@ -173,12 +173,13 @@ async function installCampaign(source) {
     const consumer = mkdtempSync(join(tmpdir(), "central-agentic-ops-campaign-"));
     try {
       run("git", ["init", "--quiet"], consumer);
+      run("git", ["remote", "add", "origin", `https://github.com/${consumerRepository}.git`], consumer);
       if (campaign === "root") {
-        run("git", ["remote", "add", "origin", `https://github.com/${consumerRepository}.git`], consumer);
         run("bash", ["-s", "--", source], consumer, installerSource);
         materializeRuntime("root", consumer);
         return consumer;
       }
+      runCao(["init"], consumer);
       run("gh", [
         "aw",
         "add",
@@ -197,12 +198,18 @@ async function installCampaign(source) {
   });
 }
 
+function runCao(args, cwd) {
+  const command = process.env.CAO_TEST_CLI || "gh";
+  const prefix = process.env.CAO_TEST_CLI ? [] : ["cao"];
+  return run(command, [...prefix, ...args], cwd);
+}
+
 // Without an explicit ref, `gh cao update` maps an installed commit to a
 // published release tag, which unreleased CI commits and branches do not have.
 function materializeRuntime(campaign, cwd) {
   const ref = campaignSource.slice(campaignSource.lastIndexOf("@") + 1);
   const pinned = /^(main|master|[0-9a-f]{7,40})$/i.test(ref) ? [ref] : [];
-  run("gh", ["cao", "update", ...pinned, "--campaign", campaign, "--no-security-scanner"], cwd);
+  runCao(["update", ...pinned, "--campaign", campaign, "--no-security-scanner"], cwd);
 }
 
 function assertInstalledBootstrap(repository, ghAwVersion, controlRepository) {
