@@ -46,6 +46,23 @@ func historySafeOutput(repository string, run HistoricalRun, seed int64) string 
 		kind, repository, run.ID, repository, path, run.ID)
 }
 
+// historySteering reports the gateway steering warning a real run receives when
+// it approaches a declared limit: a long agent loop nears its AI Credit budget
+// (token_steering) and about one failed run in three nears its time limit
+// (timeout_steering). A warning is not a failure. The separate PRNG keeps every
+// other draw of the session unchanged.
+func historySteering(run HistoricalRun, seed int64, turn, turns int) (string, string, bool) {
+	rng := rand.New(rand.NewPCG(uint64(seed)^0x57ee21, uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
+	failed := run.Conclusion != nil && *run.Conclusion == "failure"
+	if turns >= 16 && turn == turns*3/4 {
+		return "token_steering", "The run has used most of its AI Credit budget; finish with the information already gathered.", true
+	}
+	if failed && rng.IntN(3) == 0 && turn == turns-1 {
+		return "timeout_steering", "The run is approaching its time limit; wrap up and report progress.", true
+	}
+	return "", "", false
+}
+
 // historyBlockedEgress reports an egress request the gh-aw firewall denied, as
 // real agent sessions occasionally produce when a tool reaches for a domain
 // outside the workflow's allow list. About one tool call in six is followed by
@@ -127,6 +144,9 @@ func historySession(repository string, run HistoricalRun, seed int64) ([]byte, e
 		event("firewall.token_usage", "firewall",
 			`{"requestId":"synthetic-%d-%d","provider":"copilot","model":"synthetic-model","status":200,"durationMs":%d,"aic":%.4f,"usage":{"inputTokens":%d,"outputTokens":%d}}`,
 			run.ID, turn, latency, float64(input+4*output)/10_000, input, output)
+		if code, message, warned := historySteering(run, seed, turn, turns); warned {
+			event("firewall.steering", "firewall", `{"code":"%s","status":"%s","message":%q}`, code, code, message)
+		}
 		if turn == turns || (turn > 1 && rng.IntN(4) == 0) {
 			continue
 		}
