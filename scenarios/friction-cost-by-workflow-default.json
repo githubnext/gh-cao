@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "friction-cost-by-workflow-default",
+  "area": "friction",
+  "task": "Open Friction and read the share of avoidable AI Credit cost attributed to each workflow",
+  "persona": "FinOps engineer looking for workflows that waste AI Credits on avoidable friction",
+  "expected": "Friction cost by workflow ranks workflows, or shows an honest empty state",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "friction-by-workflow",
+    "path": "navigation-friction",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "ingestion-health-fleet-coverage-default",
+  "status": "active",
+  "created_run_id": "47766384361",
+  "runs": [
+    {
+      "run_id": "47766384361",
+      "source_sha": "4fdecd236dbb2ed77606ee491d1094ba7839f8af",
+      "evaluated_at": "2026-12-07-07-15-00",
+      "outcome": "blocked",
+      "note": "$friction has no rows or quality row (unavailable); native collector reports legacy-friction-unavailable and simulator emits no friction summary; collector design gap, not fixed."
+    }
+  ]
+}

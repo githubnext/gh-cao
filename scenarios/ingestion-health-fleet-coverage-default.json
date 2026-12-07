@@ -19,13 +19,6 @@
   "created_run_id": "47661493370",
   "runs": [
     {
-      "run_id": "47661493370",
-      "source_sha": "f87463e88efe9265e9d120d95a9c21ec5c71ffee",
-      "evaluated_at": "2026-12-06-14-53-03",
-      "outcome": "blocked",
-      "note": "No error spans. Issues/graders/experiments/evals sources empty (simulator gap, large); Ingestion table-counts unavailable because union includes unavailable issues/operational-values/transactions (spec DLS-QUERY-014; fragment outside change boundary)."
-    },
-    {
       "run_id": "47663506687",
       "source_sha": "d0168e3df8c8a618709300d9f16f21693a4838dd",
       "evaluated_at": "2026-12-06-15-20-00",
@@ -87,6 +80,13 @@
       "evaluated_at": "2026-12-07-06-20-00",
       "outcome": "blocked",
       "note": "Replay: table counts/runs-per-ingestion unavailable (transactions/operationalValues lack quality rows; fragment outside boundary); friction unavailable (native collector gap); coverage 0/3 expected. No browser-journey error spans."
+    },
+    {
+      "run_id": "47766384361",
+      "source_sha": "4fdecd236dbb2ed77606ee491d1094ba7839f8af",
+      "evaluated_at": "2026-12-07-07-15-00",
+      "outcome": "blocked",
+      "note": "Replay: table counts/runs-per-ingestion unavailable (transactions/operationalValues have no quality rows; union per DLS-QUERY-014; fragment outside boundary); coverage 0/3 and campaign dispatches expected-empty. No browser-journey error spans."
     }
   ]
 }
