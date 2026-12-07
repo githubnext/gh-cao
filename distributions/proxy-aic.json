@@ -1,81 +1,110 @@
 {
-  "family": "bounded empirical quantile interpolation",
+  "family": "lognormal",
   "parameters": {
-    "probabilities": [
-      0,
-      0.05,
-      0.1,
-      0.2,
-      0.25,
-      0.4,
-      0.5,
-      0.6,
-      0.7,
-      0.75,
-      0.8,
-      0.9,
-      0.95,
-      0.99,
-      1
-    ],
-    "values": [
-      0.6,
-      0.733,
-      0.813,
-      0.894,
-      0.968,
-      1.676,
-      2.669,
-      3.761,
-      4.702,
-      5.094,
-      6.19,
-      8.145,
-      9.527,
-      15.113,
-      17.3
-    ]
+    "log_mean": 0.7748,
+    "log_sigma": 0.9151
   },
   "quantiles": {
-    "p5": 0.733,
-    "p25": 0.968,
-    "p50": 2.669,
-    "p75": 5.094,
-    "p95": 9.527
+    "p5": 0.663,
+    "p25": 0.951,
+    "p50": 1.779,
+    "p75": 4.796,
+    "p95": 9.591
   },
-  "sample_size": 60,
+  "sample_size": 56,
   "evidence_window": {
-    "start": "2026-12-07T14:14:48Z",
-    "end": "2026-12-07T20:12:35Z",
-    "basis": "created_at of distinct completed attempts in the provided summary cohort"
+    "start": "2026-12-07T14:43:17Z",
+    "end": "2026-12-07T21:48:58Z",
+    "basis": "created_at of distinct matched attempts contributing to this metric"
   },
   "source_repositories": [
     "github/gh-aw"
   ],
-  "fitted_at": "2026-12-07T20:39:56+00:00",
-  "run_id": "47911855506",
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "fitted_at": "2026-12-07T22:09:17+00:00",
+  "run_id": "47928886436",
   "outcome": "proposed",
   "goodness_of_fit": {
-    "method": "KS statistic",
-    "value": 0.062,
-    "scope": "in sample"
+    "method": "in-sample KS statistic",
+    "value": 0.1216
   },
-  "notes": "Sum of AIC for eligible request invocations, not a sum of token class rows.",
+  "notes": "Sum of explicit AIC for eligible agent-phase proxy requests within one attempt; eligibility does not imply full session accounting or main-agent ownership.",
   "simulator": {
-    "sample_size": 7964,
+    "sample_size": 9539,
     "before_quantiles": {
-      "p5": 0.839,
-      "p25": 1.908,
-      "p50": 2.97,
-      "p75": 4.356,
-      "p95": 12.788
+      "p5": 0.838,
+      "p25": 1.891,
+      "p50": 2.981,
+      "p75": 4.383,
+      "p95": 13.274
     },
     "after_quantiles": {
-      "p5": 0.839,
-      "p25": 1.908,
-      "p50": 2.97,
-      "p75": 4.356,
-      "p95": 12.788
+      "p5": 0.838,
+      "p25": 1.891,
+      "p50": 2.981,
+      "p75": 4.383,
+      "p95": 13.274
     }
-  }
+  },
+  "prior_windows": [
+    {
+      "family": "bounded empirical quantile interpolation",
+      "parameters": {
+        "probabilities": [
+          0,
+          0.05,
+          0.1,
+          0.2,
+          0.25,
+          0.4,
+          0.5,
+          0.6,
+          0.7,
+          0.75,
+          0.8,
+          0.9,
+          0.95,
+          0.99,
+          1
+        ],
+        "values": [
+          0.6,
+          0.733,
+          0.813,
+          0.894,
+          0.968,
+          1.676,
+          2.669,
+          3.761,
+          4.702,
+          5.094,
+          6.19,
+          8.145,
+          9.527,
+          15.113,
+          17.3
+        ]
+      },
+      "quantiles": {
+        "p5": 0.733,
+        "p25": 0.968,
+        "p50": 2.669,
+        "p75": 5.094,
+        "p95": 9.527
+      },
+      "sample_size": 60,
+      "evidence_window": {
+        "start": "2026-12-07T14:14:48Z",
+        "end": "2026-12-07T20:12:35Z",
+        "basis": "created_at of distinct completed attempts in the provided summary cohort"
+      },
+      "goodness_of_fit": {
+        "method": "KS statistic",
+        "value": 0.062,
+        "scope": "in sample"
+      },
+      "run_id": "47911855506"
+    }
+  ],
+  "window_merge": "Overlapping windows retained separately: no per-attempt history available to identify duplicate observations or refit a deduplicated union."
 }

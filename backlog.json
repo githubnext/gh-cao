@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "47911855506",
+  "run_id": "47928886436",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "Done means implemented and validated for a draft proposal, not necessarily merged. Prefer the highest-priority eligible api-surface feature next. First evidence window, no historical sample to pool. Do not concatenate overlapping windows without deduplication or pool distinct grains.",
+  "last_kind": "api-surface",
+  "notes": "Done means implemented and validated for a draft proposal, not necessarily merged. Check draft status at the next run and reconcile any unmerged proposal before treating its coverage as baseline. Alternate to realism next. Overlapping evidence windows retained separately; no raw prior observations are available for a deduplicated refit.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -17,11 +17,13 @@
     {
       "id": "native-issue-outcomes",
       "kind": "api-surface",
-      "title": "Simulate GitHub issue outcome reads for synthetic safe outputs",
-      "status": "todo",
+      "title": "Serve synthetic safe-output issues through the GitHub API",
+      "status": "done",
       "priority": 97,
-      "evidence": "Usage advertises synthetic issue IDs but REST cannot read their disposition. Simulator issues.go generates webhook events, not object reads.",
-      "pr": null
+      "evidence": "Added exact read-only creation snapshots for synthetic issues emitted in UAS usage. Covered 1,491/1,491 published issues in 12,000 simulated attempts; before, REST returned repository metadata instead.",
+      "pr": "[simulator-realism] Serve synthetic safe-output issues through the GitHub API",
+      "run_id": "47928886436",
+      "outcome": "proposed"
     },
     {
       "id": "agent-request-count",
@@ -29,8 +31,9 @@
       "title": "Fit model request count independently from assistant turns",
       "status": "todo",
       "priority": 96,
-      "evidence": "Proxy requests per attempted session p50/p95: observed 13/32, simulated 4/19.",
-      "pr": null
+      "evidence": "Real p50/p95 12.5/24.25; simulator 4/19. Maximum relative deviation 68% (n=56, run 47928886436).",
+      "pr": null,
+      "run_id": "47928886436"
     },
     {
       "id": "uas-output-tokens",
@@ -38,8 +41,9 @@
       "title": "Calibrate per-request output token volume",
       "status": "todo",
       "priority": 95,
-      "evidence": "Output tokens p50/p95: observed 899/9578, simulated 349/584; preserve timing coupling.",
-      "pr": null
+      "evidence": "Real p50/p95 785/8624; simulator 348/585. Maximum relative deviation 93% (n=741, run 47928886436).",
+      "pr": null,
+      "run_id": "47928886436"
     },
     {
       "id": "session-duration",
@@ -47,8 +51,9 @@
       "title": "Fit session wall time including non-request intervals",
       "status": "todo",
       "priority": 92,
-      "evidence": "After latency fitting, p50/p95 are still about 86%/49% below observed root sessions; distinguish session time from workflow time.",
-      "pr": null
+      "evidence": "Real p50/p95 199026/426249; simulator 32176/286332. Maximum relative deviation 84% (n=36, run 47928886436).",
+      "pr": null,
+      "run_id": "47928886436"
     },
     {
       "id": "uas-turn-count",
@@ -56,8 +61,9 @@
       "title": "Model assistant turns separately from proxy requests",
       "status": "todo",
       "priority": 90,
-      "evidence": "Known turn p50/p95: observed 2/2 vs simulated 4/19; 17 of 60 absent, do not infer missing turns.",
-      "pr": null
+      "evidence": "Real p50/p95 1/2; simulator 4/19. Maximum relative deviation 850% (n=36, run 47928886436).",
+      "pr": null,
+      "run_id": "47928886436"
     },
     {
       "id": "repo-conditional-reads",
@@ -83,8 +89,9 @@
       "title": "Fit native workflow run elapsed time",
       "status": "todo",
       "priority": 86,
-      "evidence": "All synthetic history list run timestamps currently coincide; observed p50/p95 about 658/1048 s.",
-      "pr": null
+      "evidence": "Real p50/p95 599500/977250; simulator 0/0. Maximum relative deviation 100% (n=56, run 47928886436).",
+      "pr": null,
+      "run_id": "47928886436"
     },
     {
       "id": "proxy-aic",
@@ -92,8 +99,9 @@
       "title": "Calibrate successful request AI Credits per session",
       "status": "todo",
       "priority": 81,
-      "evidence": "p95 is about 34% high. Refit after request count and token volume.",
-      "pr": null
+      "evidence": "Real p50/p95 1.779/9.591; simulator 2.981/13.274. Maximum relative deviation 68% (n=56, run 47928886436).",
+      "pr": null,
+      "run_id": "47928886436"
     },
     {
       "id": "actions-secret-metadata",

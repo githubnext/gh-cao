@@ -1,0 +1,48 @@
+{
+  "family": "bernoulli",
+  "parameters": {
+    "p": 0.3725
+  },
+  "quantiles": {
+    "p5": 0,
+    "p25": 0,
+    "p50": 0,
+    "p75": 1,
+    "p95": 1
+  },
+  "sample_size": 51,
+  "evidence_window": {
+    "start": "2026-12-07T14:43:17Z",
+    "end": "2026-12-07T21:48:58Z",
+    "basis": "created_at of distinct matched attempts contributing to this metric"
+  },
+  "source_repositories": [
+    "github/gh-aw"
+  ],
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "fitted_at": "2026-12-07T22:09:17+00:00",
+  "run_id": "47928886436",
+  "outcome": "proposed",
+  "goodness_of_fit": {
+    "method": "in-sample absolute probability error after rounding",
+    "value": 0.000049
+  },
+  "notes": "Observed successful create_issue events per successful attempt with a reconciled safe-output source receipt; not downstream issue state or acceptance.",
+  "simulator": {
+    "sample_size": 5938,
+    "before_quantiles": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 1,
+      "p95": 1
+    },
+    "after_quantiles": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 1,
+      "p95": 1
+    }
+  }
+}

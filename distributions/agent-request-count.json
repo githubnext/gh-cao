@@ -1,36 +1,57 @@
 {
-  "family": "rounded lognormal",
+  "family": "empirical-count-pmf",
   "parameters": {
-    "log_mean": 2.531,
-    "log_sigma": 0.544
+    "probabilities": {
+      "4": 0.0357,
+      "5": 0.1071,
+      "6": 0.0536,
+      "8": 0.0179,
+      "9": 0.0893,
+      "10": 0.1071,
+      "11": 0.0714,
+      "12": 0.0179,
+      "13": 0.1071,
+      "14": 0.0179,
+      "15": 0.0893,
+      "16": 0.0357,
+      "17": 0.0357,
+      "18": 0.0179,
+      "20": 0.0179,
+      "21": 0.0357,
+      "22": 0.0357,
+      "23": 0.0357,
+      "24": 0.0179,
+      "25": 0.0179,
+      "32": 0.0357
+    }
   },
   "quantiles": {
     "p5": 5,
     "p25": 9,
-    "p50": 13,
-    "p75": 17,
-    "p95": 32
+    "p50": 12.5,
+    "p75": 16.25,
+    "p95": 24.25
   },
-  "sample_size": 60,
+  "sample_size": 56,
   "evidence_window": {
-    "start": "2026-12-07T14:14:48Z",
-    "end": "2026-12-07T20:12:35Z",
-    "basis": "created_at of distinct completed attempts in the provided summary cohort"
+    "start": "2026-12-07T14:43:17Z",
+    "end": "2026-12-07T21:48:58Z",
+    "basis": "created_at of distinct matched attempts contributing to this metric"
   },
   "source_repositories": [
     "github/gh-aw"
   ],
-  "fitted_at": "2026-12-07T20:39:56+00:00",
-  "run_id": "47911855506",
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "fitted_at": "2026-12-07T22:09:17+00:00",
+  "run_id": "47928886436",
   "outcome": "proposed",
   "goodness_of_fit": {
-    "method": "max relative quantile error at p50 or p95 (rounded model)",
-    "value": 0.03125,
-    "scope": "in sample"
+    "method": "in-sample total variation after rounding",
+    "value": 0.000307
   },
-  "notes": "Counts of same eligible proxy invocations per attempt; not UAS assistant turns.",
+  "notes": "Count of retained agent-phase proxy observations per attempt with eligible proxy evidence; request identities deduplicated within an attempt. Counts are not assistant turns.",
   "simulator": {
-    "sample_size": 7964,
+    "sample_size": 9539,
     "before_quantiles": {
       "p5": 2,
       "p25": 3,
@@ -45,5 +66,34 @@
       "p75": 5,
       "p95": 19
     }
-  }
+  },
+  "prior_windows": [
+    {
+      "family": "rounded lognormal",
+      "parameters": {
+        "log_mean": 2.531,
+        "log_sigma": 0.544
+      },
+      "quantiles": {
+        "p5": 5,
+        "p25": 9,
+        "p50": 13,
+        "p75": 17,
+        "p95": 32
+      },
+      "sample_size": 60,
+      "evidence_window": {
+        "start": "2026-12-07T14:14:48Z",
+        "end": "2026-12-07T20:12:35Z",
+        "basis": "created_at of distinct completed attempts in the provided summary cohort"
+      },
+      "goodness_of_fit": {
+        "method": "max relative quantile error at p50 or p95 (rounded model)",
+        "value": 0.03125,
+        "scope": "in sample"
+      },
+      "run_id": "47911855506"
+    }
+  ],
+  "window_merge": "Overlapping windows retained separately: no per-attempt history available to identify duplicate observations or refit a deduplicated union."
 }

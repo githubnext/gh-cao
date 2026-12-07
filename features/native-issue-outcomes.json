@@ -1,0 +1,71 @@
+{
+  "id": "native-issue-outcomes",
+  "kind": "api-surface",
+  "run_id": "47928886436",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Serve synthetic safe-output issues through the GitHub API",
+  "scope": "Make the exact issue URL from an existing synthetic safe_output.result readable to the native GitHub outcome adapter. Return the same creation timestamp and repository identity as the usage artifact. No modeled closure, acceptance or mutation.",
+  "goodness_of_fit": {
+    "method": "in-sample absolute probability error after rounding",
+    "value": 0.000049
+  },
+  "notes": "The real Bernoulli fit describes publication only, not later disposition. Kept existing seeded publication draws and did not change model parameters. All 12,000 generated traces were byte-identical before and after for the unrenamed measurement scenario.",
+  "observed_fit": {
+    "family": "bernoulli",
+    "parameters": {
+      "p": 0.3725
+    },
+    "quantiles": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 1,
+      "p95": 1
+    },
+    "sample_size": 51,
+    "evidence_window": {
+      "start": "2026-12-07T14:43:17Z",
+      "end": "2026-12-07T21:48:58Z",
+      "basis": "created_at of distinct matched attempts contributing to this metric"
+    }
+  },
+  "simulator": {
+    "sample_size": 5938,
+    "before_quantiles": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 1,
+      "p95": 1
+    },
+    "after_quantiles": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 1,
+      "p95": 1
+    }
+  },
+  "http_before": {
+    "published_issues": 1491,
+    "repository_metadata": 12000
+  },
+  "http_after": {
+    "matched_published_issues": 1491,
+    "not_found": 10509,
+    "objects": 1491,
+    "published_issues": 1491
+  },
+  "validation": [
+    "gofmt -l ./internal/simulator (clean)",
+    "go vet ./internal/simulator/... (pass)",
+    "go test -count=1 ./internal/simulator/... ./internal/collectnative/... ./cmd/cao-dashboard/... (pass)"
+  ],
+  "history": [
+    {
+      "run_id": "47928886436",
+      "outcome": "proposed",
+      "pr": "[simulator-realism] Serve synthetic safe-output issues through the GitHub API"
+    }
+  ]
+}

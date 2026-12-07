@@ -1,81 +1,195 @@
 {
-  "family": "bounded empirical quantile interpolation",
+  "family": "bounded-empirical-quantile",
   "parameters": {
-    "probabilities": [
-      0,
-      0.05,
-      0.1,
-      0.2,
-      0.25,
-      0.4,
-      0.5,
-      0.6,
-      0.7,
-      0.75,
-      0.8,
-      0.9,
-      0.95,
-      0.99,
-      1
-    ],
-    "values": [
-      12000,
-      16830,
-      18230,
-      25180,
-      63790,
-      183160,
-      226320,
-      282890,
-      361160,
-      403340,
-      421240,
-      462960,
-      552370,
-      661030,
-      670000
+    "knots": [
+      [
+        0,
+        12390
+      ],
+      [
+        0.05,
+        14381.5
+      ],
+      [
+        0.1,
+        17328
+      ],
+      [
+        0.15,
+        19692.75
+      ],
+      [
+        0.2,
+        22206
+      ],
+      [
+        0.25,
+        34431
+      ],
+      [
+        0.3,
+        63792
+      ],
+      [
+        0.35,
+        124704
+      ],
+      [
+        0.4,
+        132192
+      ],
+      [
+        0.45,
+        145751.25
+      ],
+      [
+        0.5,
+        199025.5
+      ],
+      [
+        0.55,
+        213388.5
+      ],
+      [
+        0.6,
+        222468
+      ],
+      [
+        0.65,
+        270494.75
+      ],
+      [
+        0.7,
+        306383
+      ],
+      [
+        0.75,
+        361101
+      ],
+      [
+        0.8,
+        389038
+      ],
+      [
+        0.85,
+        417909
+      ],
+      [
+        0.9,
+        421250.5
+      ],
+      [
+        0.95,
+        426248.75
+      ],
+      [
+        1,
+        436616
+      ]
     ]
   },
   "quantiles": {
-    "p5": 16835,
-    "p25": 63792,
-    "p50": 226324,
-    "p75": 403344,
-    "p95": 552368
+    "p5": 14381.5,
+    "p25": 34431,
+    "p50": 199025.5,
+    "p75": 361101,
+    "p95": 426248.75
   },
-  "sample_size": 43,
+  "sample_size": 36,
   "evidence_window": {
-    "start": "2026-12-07T14:14:48Z",
-    "end": "2026-12-07T20:12:35Z",
-    "basis": "created_at of distinct completed attempts in the provided summary cohort"
+    "start": "2026-12-07T14:43:17Z",
+    "end": "2026-12-07T21:48:58Z",
+    "basis": "created_at of distinct matched attempts contributing to this metric"
   },
   "source_repositories": [
     "github/gh-aw"
   ],
-  "fitted_at": "2026-12-07T20:39:56+00:00",
-  "run_id": "47911855506",
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "fitted_at": "2026-12-07T22:09:17+00:00",
+  "run_id": "47928886436",
   "outcome": "proposed",
   "goodness_of_fit": {
-    "method": "KS statistic",
-    "value": 0.053,
-    "scope": "in sample"
+    "method": "in-sample KS statistic",
+    "value": 0.0477,
+    "rejected_lognormal_ks": 0.1835
   },
-  "notes": "Root agent session.result.durationMs when exactly one positive observation; missing 17 attempts.",
+  "notes": "Exactly one positive root session.result durationMs, excluding subagents. Attempts without this observation are excluded.",
   "simulator": {
-    "sample_size": 7964,
+    "sample_size": 9539,
     "before_quantiles": {
-      "p5": 4523,
-      "p25": 6578,
-      "p50": 9409,
-      "p75": 12286,
-      "p95": 68587
+      "p5": 6656.5,
+      "p25": 16545.5,
+      "p50": 32176,
+      "p75": 52404.5,
+      "p95": 286331.9
     },
     "after_quantiles": {
-      "p5": 6608,
-      "p25": 16622,
-      "p50": 31890,
-      "p75": 52679,
-      "p95": 282292
+      "p5": 6656.5,
+      "p25": 16545.5,
+      "p50": 32176,
+      "p75": 52404.5,
+      "p95": 286331.9
     }
-  }
+  },
+  "prior_windows": [
+    {
+      "family": "bounded empirical quantile interpolation",
+      "parameters": {
+        "probabilities": [
+          0,
+          0.05,
+          0.1,
+          0.2,
+          0.25,
+          0.4,
+          0.5,
+          0.6,
+          0.7,
+          0.75,
+          0.8,
+          0.9,
+          0.95,
+          0.99,
+          1
+        ],
+        "values": [
+          12000,
+          16830,
+          18230,
+          25180,
+          63790,
+          183160,
+          226320,
+          282890,
+          361160,
+          403340,
+          421240,
+          462960,
+          552370,
+          661030,
+          670000
+        ]
+      },
+      "quantiles": {
+        "p5": 16835,
+        "p25": 63792,
+        "p50": 226324,
+        "p75": 403344,
+        "p95": 552368
+      },
+      "sample_size": 43,
+      "evidence_window": {
+        "start": "2026-12-07T14:14:48Z",
+        "end": "2026-12-07T20:12:35Z",
+        "basis": "created_at of distinct completed attempts in the provided summary cohort"
+      },
+      "goodness_of_fit": {
+        "method": "KS statistic",
+        "value": 0.053,
+        "scope": "in sample"
+      },
+      "run_id": "47911855506"
+    }
+  ],
+  "window_merge": "Overlapping windows retained separately: no per-attempt history available to identify duplicate observations or refit a deduplicated union."
 }

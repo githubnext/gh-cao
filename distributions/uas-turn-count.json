@@ -1,36 +1,38 @@
 {
-  "family": "categorical",
+  "family": "empirical-count-pmf",
   "parameters": {
-    "1": 0.465,
-    "2": 0.535
+    "probabilities": {
+      "1": 0.5278,
+      "2": 0.4722
+    }
   },
   "quantiles": {
     "p5": 1,
     "p25": 1,
-    "p50": 2,
+    "p50": 1,
     "p75": 2,
     "p95": 2
   },
-  "sample_size": 43,
+  "sample_size": 36,
   "evidence_window": {
-    "start": "2026-12-07T14:14:48Z",
-    "end": "2026-12-07T20:12:35Z",
-    "basis": "created_at of distinct completed attempts in the provided summary cohort"
+    "start": "2026-12-07T14:43:17Z",
+    "end": "2026-12-07T21:48:58Z",
+    "basis": "created_at of distinct matched attempts contributing to this metric"
   },
   "source_repositories": [
     "github/gh-aw"
   ],
-  "fitted_at": "2026-12-07T20:39:56+00:00",
-  "run_id": "47911855506",
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "fitted_at": "2026-12-07T22:09:17+00:00",
+  "run_id": "47928886436",
   "outcome": "proposed",
   "goodness_of_fit": {
-    "method": "max relative quantile error at p50 or p95",
-    "value": 0,
-    "scope": "in sample"
+    "method": "in-sample total variation after rounding",
+    "value": 0.000022
   },
-  "notes": "Explicit gh-aw run.turns only; 17 attempts absent. Simulator conflates turns with requests.",
+  "notes": "Explicit gh-aw turns only; attempts lacking turns are excluded, not zero.",
   "simulator": {
-    "sample_size": 7964,
+    "sample_size": 9539,
     "before_quantiles": {
       "p5": 2,
       "p25": 3,
@@ -45,5 +47,34 @@
       "p75": 5,
       "p95": 19
     }
-  }
+  },
+  "prior_windows": [
+    {
+      "family": "categorical",
+      "parameters": {
+        "1": 0.465,
+        "2": 0.535
+      },
+      "quantiles": {
+        "p5": 1,
+        "p25": 1,
+        "p50": 2,
+        "p75": 2,
+        "p95": 2
+      },
+      "sample_size": 43,
+      "evidence_window": {
+        "start": "2026-12-07T14:14:48Z",
+        "end": "2026-12-07T20:12:35Z",
+        "basis": "created_at of distinct completed attempts in the provided summary cohort"
+      },
+      "goodness_of_fit": {
+        "method": "max relative quantile error at p50 or p95",
+        "value": 0,
+        "scope": "in sample"
+      },
+      "run_id": "47911855506"
+    }
+  ],
+  "window_merge": "Overlapping windows retained separately: no per-attempt history available to identify duplicate observations or refit a deduplicated union."
 }

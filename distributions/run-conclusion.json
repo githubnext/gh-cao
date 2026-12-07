@@ -1,8 +1,10 @@
 {
-  "family": "categorical",
+  "family": "empirical-categorical",
   "parameters": {
-    "success": 0.9,
-    "failure": 0.1
+    "probabilities": {
+      "failure": 0.0893,
+      "success": 0.9107
+    }
   },
   "quantiles": {
     "p5": null,
@@ -11,22 +13,66 @@
     "p75": null,
     "p95": null
   },
-  "sample_size": 60,
+  "sample_size": 56,
   "evidence_window": {
-    "start": "2026-12-07T14:14:48Z",
-    "end": "2026-12-07T20:12:35Z",
-    "basis": "created_at of distinct completed attempts in the provided summary cohort"
+    "start": "2026-12-07T14:43:17Z",
+    "end": "2026-12-07T21:48:58Z",
+    "basis": "created_at of distinct matched attempts contributing to this metric"
   },
   "source_repositories": [
     "github/gh-aw"
   ],
-  "fitted_at": "2026-12-07T20:39:56+00:00",
-  "run_id": "47911855506",
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "fitted_at": "2026-12-07T22:09:17+00:00",
+  "run_id": "47928886436",
   "outcome": "proposed",
   "goodness_of_fit": {
-    "method": "max fitted category proportion error",
-    "value": 0,
-    "scope": "in sample"
+    "method": "in-sample total variation after rounding",
+    "value": 0.000014
   },
-  "notes": "Empirical proportions for completed attempts in one public-repo cohort; category labels are not ordered quantiles. Nil/missing conclusions were not observed in this sample."
+  "notes": "Completed, distinct workflow attempts with a known conclusion in the prepared summary. The selection is not a fleet baseline.",
+  "simulator": {
+    "sample_size": 12000,
+    "before_counts": {
+      "failure": 1211,
+      "missing": 2461,
+      "skipped": 2390,
+      "success": 5938
+    },
+    "after_counts": {
+      "failure": 1211,
+      "missing": 2461,
+      "skipped": 2390,
+      "success": 5938
+    }
+  },
+  "prior_windows": [
+    {
+      "family": "categorical",
+      "parameters": {
+        "success": 0.9,
+        "failure": 0.1
+      },
+      "quantiles": {
+        "p5": null,
+        "p25": null,
+        "p50": null,
+        "p75": null,
+        "p95": null
+      },
+      "sample_size": 60,
+      "evidence_window": {
+        "start": "2026-12-07T14:14:48Z",
+        "end": "2026-12-07T20:12:35Z",
+        "basis": "created_at of distinct completed attempts in the provided summary cohort"
+      },
+      "goodness_of_fit": {
+        "method": "max fitted category proportion error",
+        "value": 0,
+        "scope": "in sample"
+      },
+      "run_id": "47911855506"
+    }
+  ],
+  "window_merge": "Overlapping windows retained separately: no per-attempt history available to identify duplicate observations or refit a deduplicated union."
 }

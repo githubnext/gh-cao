@@ -1,84 +1,113 @@
 {
-  "family": "bounded empirical quantile interpolation with Gaussian copula",
+  "family": "lognormal",
   "parameters": {
-    "unit": "ms",
-    "probabilities": [
-      0,
-      0.05,
-      0.1,
-      0.2,
-      0.25,
-      0.4,
-      0.5,
-      0.6,
-      0.7,
-      0.75,
-      0.8,
-      0.9,
-      0.95,
-      0.99,
-      1
-    ],
-    "values": [
-      800,
-      1520,
-      1780,
-      2520,
-      2770,
-      3530,
-      4630,
-      6970,
-      11510,
-      14620,
-      18780,
-      31500,
-      41800,
-      64190,
-      110000
-    ],
-    "gaussian_copula_rho": 0.983,
-    "observed_output_latency_spearman_rho": 0.981
+    "log_mean": 8.616,
+    "log_sigma": 1.0439
   },
   "quantiles": {
-    "p5": 1523,
-    "p25": 2772,
-    "p50": 4635,
-    "p75": 14620,
-    "p95": 41804
+    "p5": 1418,
+    "p25": 2592,
+    "p50": 3936,
+    "p75": 11625,
+    "p95": 37531
   },
-  "sample_size": 868,
+  "sample_size": 741,
   "evidence_window": {
-    "start": "2026-12-07T14:14:48Z",
-    "end": "2026-12-07T20:12:35Z",
-    "basis": "created_at of distinct completed attempts in the provided summary cohort"
+    "start": "2026-12-07T14:43:17Z",
+    "end": "2026-12-07T21:48:58Z",
+    "basis": "created_at of distinct matched attempts contributing to this metric"
   },
   "source_repositories": [
     "github/gh-aw"
   ],
-  "fitted_at": "2026-12-07T20:39:56+00:00",
-  "run_id": "47911855506",
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "fitted_at": "2026-12-07T22:09:17+00:00",
+  "run_id": "47928886436",
   "outcome": "proposed",
   "goodness_of_fit": {
-    "method": "KS statistic",
-    "value": 0.022,
-    "scope": "in sample"
+    "method": "in-sample KS statistic",
+    "value": 0.1319
   },
-  "notes": "Successful agent-phase firewall.token_usage with positive durationMs, deduplicated by request ID in each of 60 matched completed attempts; excludes explicitly tagged routing classifiers. Does not assert all remaining traffic is explicitly attributed to a main agent. Single-lognormal KS 0.124. No prior window.",
+  "notes": "Per eligible agent-phase proxy request with a stated positive durationMs; excludes routing classifiers.",
   "simulator": {
-    "sample_size": 38057,
+    "sample_size": 46047,
     "before_quantiles": {
-      "p5": 1563,
-      "p25": 2053,
-      "p50": 2449,
-      "p75": 2861,
-      "p95": 3489
+      "p5": 1494,
+      "p25": 2749,
+      "p50": 4617,
+      "p75": 14610,
+      "p95": 42669.5
     },
     "after_quantiles": {
-      "p5": 1527,
-      "p25": 2775,
-      "p50": 4652,
-      "p75": 14647,
-      "p95": 41579
+      "p5": 1494,
+      "p25": 2749,
+      "p50": 4617,
+      "p75": 14610,
+      "p95": 42669.5
     }
-  }
+  },
+  "prior_windows": [
+    {
+      "family": "bounded empirical quantile interpolation with Gaussian copula",
+      "parameters": {
+        "unit": "ms",
+        "probabilities": [
+          0,
+          0.05,
+          0.1,
+          0.2,
+          0.25,
+          0.4,
+          0.5,
+          0.6,
+          0.7,
+          0.75,
+          0.8,
+          0.9,
+          0.95,
+          0.99,
+          1
+        ],
+        "values": [
+          800,
+          1520,
+          1780,
+          2520,
+          2770,
+          3530,
+          4630,
+          6970,
+          11510,
+          14620,
+          18780,
+          31500,
+          41800,
+          64190,
+          110000
+        ],
+        "gaussian_copula_rho": 0.983,
+        "observed_output_latency_spearman_rho": 0.981
+      },
+      "quantiles": {
+        "p5": 1523,
+        "p25": 2772,
+        "p50": 4635,
+        "p75": 14620,
+        "p95": 41804
+      },
+      "sample_size": 868,
+      "evidence_window": {
+        "start": "2026-12-07T14:14:48Z",
+        "end": "2026-12-07T20:12:35Z",
+        "basis": "created_at of distinct completed attempts in the provided summary cohort"
+      },
+      "goodness_of_fit": {
+        "method": "KS statistic",
+        "value": 0.022,
+        "scope": "in sample"
+      },
+      "run_id": "47911855506"
+    }
+  ],
+  "window_merge": "Overlapping windows retained separately: no per-attempt history available to identify duplicate observations or refit a deduplicated union."
 }

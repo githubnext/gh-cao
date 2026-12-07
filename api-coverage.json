@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "5b7ad78d030292986cacd16a327a2d9abbdebe82",
-  "run_id": "47911855506",
+  "source_sha": "b62b0dad095535df6d14cc85584b35434955c8eb",
+  "run_id": "47928886436",
   "outcome": "proposed",
-  "scan": "Initial baseline of native collection, remote Value, GitHub App, hosted server and setup CLI. activity/ has no active tracked collector. Compared reusable simulator profiles; specialized test adapters are noted separately. Later runs should diff consumers and routes from source_sha.",
+  "scan": "Compared previous source_sha 5b7ad78d030292986cacd16a327a2d9abbdebe82 to the checked-out base using GitHub compare (shallow checkout). Relevant intervening files only calibrated UAS proxy latency; no new API consumers or missing routes. Marks the issue detail route as proposed coverage, pending merge.",
   "common_http": {
     "faults": [
       "healthy",
@@ -21,7 +21,7 @@
       "Retry-After"
     ],
     "pagination": "History Link next on multi-page repository and run lists.",
-    "conditional_requests": "No ETag handling in core history API."
+    "conditional_requests": "Issue detail supports ETag and If-None-Match/304 in the shared fault/quota pipeline. Other core history reads do not yet implement conditional requests."
   },
   "entries": [
     {
@@ -307,12 +307,15 @@
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/issues/{number}",
-      "status": "missing",
+      "status": "simulated",
       "consuming_sources": [
         "server/internal/githubapp/outcomes.go"
       ],
-      "coverage": "Usage advertises synthetic issue IDs but REST cannot read their disposition. Simulator issues.go generates webhook events, not object reads.",
-      "backlog_id": "native-issue-outcomes"
+      "coverage": "Exact GET of an issue advertised by a synthetic usage artifact in the same active repository. GitHub issue identity, open creation snapshot, stable ETag and conditional 304. Singleton with no pagination or filters. Uses regular scenario metering/fault windows; wrong identities and PR/nonpublication numbers return 404. No mutation, later issue state, list/timeline or pull-request detail.",
+      "backlog_id": "native-issue-outcomes",
+      "outcome": "proposed",
+      "run_id": "47928886436",
+      "pr": "[simulator-realism] Serve synthetic safe-output issues through the GitHub API"
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/pulls/{number}",
