@@ -53,7 +53,7 @@ func TestRuntimeMinimumsAreAligned(t *testing.T) {
 }
 
 func TestRuntimeRequirementHelpers(t *testing.T) {
-	for requested, want := range map[string]string{"": minimumGHAWVersion, "v0.93.1": minimumGHAWVersion, minimumGHAWVersion: minimumGHAWVersion, "v9.0.0": "v9.0.0"} {
+	for requested, want := range map[string]string{"": minimumGHAWVersion, "v0.93.1": minimumGHAWVersion, "v1.4.7": minimumGHAWVersion, minimumGHAWVersion: minimumGHAWVersion, "v9.0.0": "v9.0.0"} {
 		if got := requiredGHAWVersion(requested); got != want {
 			t.Errorf("requiredGHAWVersion(%q) = %q, want %q", requested, got, want)
 		}
@@ -70,7 +70,7 @@ func TestRuntimeRequirementHelpers(t *testing.T) {
 		}
 	}
 	if _, err := requireGHAW(t.Context(), func(context.Context, ...string) (string, string, error) {
-		return "gh aw version v1.4.3", "", nil
+		return "gh aw version v1.4.7", "", nil
 	}); err == nil || !strings.Contains(err.Error(), "--pin "+minimumGHAWVersion) {
 		t.Errorf("old gh-aw accepted or remediation missing: %v", err)
 	}
