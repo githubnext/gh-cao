@@ -245,13 +245,13 @@ func checkCompiledDeployment(t *testing.T, template sampleARM) {
 		if !strings.EqualFold(template.Parameters[name].Type, "secureString") {
 			t.Fatalf("deployment parameter %s must remain secure", name)
 		}
-		for _, name := range []string{"postgres_sku_name", "postgres_sku_tier"} {
-			if got := modules["infrastructure"].Properties.Parameters[name].Value; got != "[parameters('"+name+"')]" {
-				t.Fatalf("infrastructure SKU parameter %s is not bound: %q", name, got)
-			}
-		}
 		if got := modules["infrastructure"].Properties.Parameters[name].Value; got != "[parameters('"+name+"')]" {
 			t.Fatalf("infrastructure secret %s is not bound to its reviewed reference: %q", name, got)
+		}
+	}
+	for _, name := range []string{"postgres_sku_name", "postgres_sku_tier"} {
+		if got := modules["infrastructure"].Properties.Parameters[name].Value; got != "[parameters('"+name+"')]" {
+			t.Fatalf("infrastructure SKU parameter %s is not bound: %q", name, got)
 		}
 	}
 	if got := modules["infrastructure"].Properties.Parameters["principalId"].Value; got != "[parameters('principalId')]" {
