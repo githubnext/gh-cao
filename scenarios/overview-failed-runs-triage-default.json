@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-07-00-58-00",
       "outcome": "blocked",
       "note": "10 failed runs listed and counts match Runs page; Error column blank because native collector projects no failure job/step/message (collector gap, not fixed)."
+    },
+    {
+      "run_id": "47725958743",
+      "source_sha": "b2d4e5240765fb71981763e41a397af6813b6f47",
+      "evaluated_at": "2026-12-07-01-35-00",
+      "outcome": "fixed",
+      "note": "Error column blank: simulator returned empty job listing and native projection set no failure fields; added agent job and failureJob/failureDetail; 10 runs show 'Job agent concluded failure'."
     }
   ]
 }

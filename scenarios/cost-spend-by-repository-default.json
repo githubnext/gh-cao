@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "cost-spend-by-repository-default",
+  "area": "cost",
+  "task": "Open Cost and find which repositories and workflows spend the most AI Credits per run and in total",
+  "persona": "FinOps-minded platform engineer",
+  "expected": "Cost per repository, per workflow and per workflow run show AIC totals consistent across repositories",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "cost-by-repository",
+    "path": "navigation-cost",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "model-routing-cost-trend-default",
+  "status": "active",
+  "created_run_id": "47725958743",
+  "runs": [
+    {
+      "run_id": "47725958743",
+      "source_sha": "b2d4e5240765fb71981763e41a397af6813b6f47",
+      "evaluated_at": "2026-12-07-01-35-00",
+      "outcome": "pass",
+      "note": "Cost per repository/workflow/run populated; no blockers."
+    }
+  ]
+}
