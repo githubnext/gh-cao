@@ -616,6 +616,18 @@ describe('additive daily run outcome counts', () => {
         queryContext: { filters: { [field]: ['selected'] } }
       })).toThrow(/Daily run counts do not support the selected/);
     }
+    // Selecting every rollout mode is the filter bar default and restricts nothing.
+    expect(() => compileDashboardViewPayloadQueries(page, contract.page, {
+      queries, viewId: contract.view,
+      queryContext: { filters: { mode: ['review', 'live', 'unknown'] } }
+    })).not.toThrow();
+    // A real rollout-mode restriction still fails closed.
+    for (const modes of [['review'], ['review', 'live']]) {
+      expect(() => compileDashboardViewPayloadQueries(page, contract.page, {
+        queries, viewId: contract.view,
+        queryContext: { filters: { mode: modes } }
+      })).toThrow(/Daily run counts do not support the selected "rollout-mode" filter/);
+    }
     const payload = compileDashboardViewPayloadQueries(page, contract.page, {
       queries, viewId: contract.view, evaluatedAt: '2026-10-06T12:00:00Z',
       queryContext: {
