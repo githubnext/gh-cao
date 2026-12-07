@@ -49,6 +49,15 @@ node agentrx/prepare.cjs --session "$R/usage" --agent-dir "$R/agent" \
 cat "$R/preflight.txt"
 ls -la "$W"
 
+# The raw downloads still contain the failed agent's stated reason unredacted.
+# The pack above is the redacted copy the worker reads, so close the raw
+# directories to it. Permissions only; nothing is deleted.
+for d in "$R/usage" "$R/agent" "$R/probe"; do
+  if [ -d "$d" ]; then chmod 000 "$d"; fi
+done
+# The checker the worker runs must stay the one that was installed.
+chmod a-w "$W"/*.cjs "$W/sealed" "$W/sealed"/* 2>/dev/null || true
+
 # Recurrence evidence: earlier runs of the same workflow, replayed offline by
 # `agentrx recur` once the constraints are final. Download only; nothing is deleted.
 if [ -n "${RUN_ID:-}" ] && [ "$RUN_ID" != "none" ]; then

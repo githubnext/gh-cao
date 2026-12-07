@@ -120,9 +120,12 @@ function copyTree(src, dst) {
 const artifactFiles = copyTree(AGENT_DIR, path.join(OUT, 'agent_artifact'));
 if (JOBS && fs.existsSync(JOBS)) fs.writeFileSync(path.join(OUT, 'jobs.json'), redact(fs.readFileSync(JOBS, 'utf8')));
 if (SOURCE && fs.existsSync(SOURCE)) fs.copyFileSync(SOURCE, path.join(OUT, 'workflow_source.md'));
-fs.writeFileSync(path.join(OUT, 'sealed', 'stated_reason.md'),
+// Stored compressed, not as text: the worker's read commands (cat, head, tail,
+// grep, jq) cannot display it. `agentrx reveal` is the only path that decodes
+// it, and it freezes the diagnosis first.
+fs.writeFileSync(path.join(OUT, 'sealed', 'stated_reason.sealed'), require('zlib').deflateSync(
   reasons.length ? "# The failed agent's own account\n\n" + reasons.map(r => '> ' + r.replace(/\n/g, '\n> ')).join('\n\n') + '\n'
-                 : "# The failed agent's own account\n\nNone recorded.\n");
+                 : "# The failed agent's own account\n\nNone recorded.\n"));
 const info = of('workflow.info')[0] || {};
 
 // ------------------------------------------------------------- vocabulary

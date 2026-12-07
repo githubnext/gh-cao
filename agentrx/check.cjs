@@ -712,7 +712,7 @@ function main(argv) {
       critical_step_at_reveal: hist.frozen.critical_step
       ? { ordinal: hist.frozen.critical_step.ordinal, constraint: hist.frozen.critical_step.constraint } : null };
     fs.writeFileSync(require('path').join(dir, 'reveal_record.json'), JSON.stringify(record, null, 2));
-    console.log(fs.readFileSync(require('path').join(dir, 'sealed', 'stated_reason.md'), 'utf8'));
+    console.log(require('zlib').inflateSync(fs.readFileSync(path.join(dir, 'sealed', 'stated_reason.sealed'))).toString('utf8'));
     console.log('\n(frozen at reveal: version ' + record.frozen_version + ' of ' + record.versions_checked_before_reveal + ', critical step ' + JSON.stringify(record.critical_step_at_reveal) + ')');
     return 0;
   }

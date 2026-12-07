@@ -21,7 +21,7 @@ Declare the campaign and its workers in `.github/workflows/cao.json`. The campai
 - The orchestrator only selects and dispatches. Each worker handles one authorized repository and one run in it.
 - Each worker selects its run deterministically (`agentrx/select.cjs`); the model never chooses which run is analysed. A run is skipped once an issue with the worker's label (`agentrx:diagnose` or `agentrx:cost`) links to it.
 - Every worker files at most one issue in the control repository, refuses to start in any mode other than `review`, and holds only read permissions on analysed repositories. Analysed repositories are never written to.
-- The failed agent's own account stays sealed until the diagnosis is frozen, then is compared with it.
+- The failed agent's own account stays sealed until the diagnosis is frozen, then is compared with it. It is redacted from the evidence pack and stored compressed, the raw downloads are closed to the worker, and the worker's shell is limited to read-only commands (`cat`, `head`, `tail`, `grep`, `jq`, `wc`, `ls`) plus `agentrx`, so `agentrx reveal` is the only command that can display it. This relies on the worker not running as root in the agent sandbox.
 
 ## Tools
 

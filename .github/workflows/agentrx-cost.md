@@ -94,10 +94,8 @@ tools:
     - "tail *"
     - "grep *"
     - "jq *"
-    - "sed *"
     - "wc *"
     - "ls *"
-    - "find *"
     - "agentrx *"
 
 steps:
@@ -202,7 +200,7 @@ cat /tmp/gh-aw/agent/agentrx/GRAMMAR.md
 `cost.md` is the computed ledger: total AIC, per-model split, the most expensive
 requests by ordinal, and the baseline-model estimate when present. Note where the
 expensive requests cluster in the timeline. Then look at what the agent was doing
-around them in `timeline.jsonl` (navigate with `grep`, `jq` and `sed -n`; sessions run
+around them in `timeline.jsonl` (navigate with `grep`, `jq`, `head` and `tail`; sessions run
 to thousands of events, so never `cat` it whole).
 
 If `spec_pack.md` says there is no session, or `cost.md` says no request is priced,

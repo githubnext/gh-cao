@@ -94,10 +94,8 @@ tools:
     - "tail *"
     - "grep *"
     - "jq *"
-    - "sed *"
     - "wc *"
     - "ls *"
-    - "find *"
     - "agentrx *"
 
 steps:
@@ -203,11 +201,11 @@ be retrieved, quote the preflight result, and stop. Do not invent a diagnosis.
 You have everything else too: `timeline.jsonl` (every event, untruncated, tagged with its
 `ordinal`), `session.jsonl`, the run's `agent_artifact/`, `jobs.json`,
 `workflow_source.md`, and the cost ledger. Sessions run to thousands of events — navigate
-with `grep`, `jq` and `sed -n`, don't `cat` the timeline whole.
+with `grep`, `jq`, `head` and `tail`, don't `cat` the timeline whole.
 
 **One thing is withheld:** the failed agent's own stated reason for not finishing. It is
-redacted wherever it appeared, and `sealed/` is off-limits until Stage 4. Do not read it
-and do not try to reconstruct it — it is what your diagnosis is scored against.
+redacted wherever it appeared, and `sealed/` holds it in a form that only `agentrx reveal`
+(Stage 4) can open. Do not try to read or reconstruct it — it is what your diagnosis is scored against.
 
 Write **6–15 constraints** in the grammar to `/tmp/gh-aw/agent/agentrx/constraints.json`
 (a JSON array). Draw them from both places AgentRx does:
