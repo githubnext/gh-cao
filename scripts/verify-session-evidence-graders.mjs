@@ -31,15 +31,16 @@ try {
     const lookups = createSessionLookups(events);
     const { observedInferences, sourceIncomplete } = collectContextEvidence(lookups);
     const scored = analyzeObservedContextMemory(lookups, observedInferences, sourceIncomplete);
-    for (const [id, value, interpretation] of [
-      ["compaction-count", expected.count, "lower-bound"],
-      ["compaction-failure-rate", expected.failureRate, "sample-statistic"],
+    for (const [id, value, sampleSize, interpretation] of [
+      ["compaction-count", expected.count, expected.sampleSize, "lower-bound"],
+      ["compaction-failure-rate", expected.failureRate, expected.sampleSize, "sample-statistic"],
+      ["compaction-latency", expected.latency ?? null, expected.latencySampleSize ?? 0, "lower-bound"],
     ]) {
       assert.equal(scored[id].value, value, `${name}: ${id}`);
-      assert.deepEqual(scored[id].evidence, { mode: "observed", interpretation, sampleSize: expected.sampleSize }, `${name}: ${id} evidence`);
+      assert.deepEqual(scored[id].evidence, { mode: "observed", interpretation, sampleSize }, `${name}: ${id} evidence`);
     }
   }
-  console.log(`${requests.cases.length} request and ${compactions.cases.length} paired observed compaction cases matched ${pins.upstreamRepository}@${pins.upstreamRevision}`);
+  console.log(`${requests.cases.length} request and ${compactions.cases.length} observed compaction cases matched ${pins.upstreamRepository}@${pins.upstreamRevision}`);
 } finally {
   rmSync(directory, { recursive: true, force: true });
 }

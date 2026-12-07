@@ -666,7 +666,24 @@ grader are tracked in
 [`session-archive-grader-queries.md`](session-archive-grader-queries.md); that
 tracker approves no evidence or vocabulary.
 
-Rows expose value, availability, reason, chosen family and exact trace/projection
+Local DuckDB additionally supports `archive-compaction-receipts` for
+`compaction-count`, `compaction-failure-rate` and `compaction-latency` in
+**observed mode**. It reads only the active, approved projection; it does not
+parse new artifacts, persist grades, or authorize capture of receipt fields.
+Each row retains the event's trace binding and `Sequence`. `ReceiptKey` and
+`DataVariant` express equality only within that projection; the source exposes
+neither the original identifiers nor the terminal data. Scoring must use identified,
+nonconflicting terminal receipts rather than a count of event rows. Results
+distinguish zero successful compactions in a nonempty sample from a missing or
+unusable sample. Latency uses a separate sample of measured nonnegative finite
+durations, summed in first-observation order; a total above the upstream safe
+integer bound remains unavailable even when the sample is nonempty. Each
+definition returns its binding, evidence version, `mode`, `interpretation`,
+`sampleSize`, `value` and `availability`. None establishes whole-run coverage
+or a pass/fail verdict. Hosted and native ADX MUST omit this source from `analytical.sources`
+and reject plans that depend on it, including through an earlier stage.
+
+The four execution and working-set definitions above expose value, availability, reason, chosen family and exact trace/projection
 identity; policy digest qualifies configuration. Query metadata adds a query
 digest and compiler implementation/profile provenance. Its `language-version`
 reports the implementing analytical profile (`0.2.0`), which is also the only

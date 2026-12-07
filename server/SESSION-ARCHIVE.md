@@ -53,6 +53,20 @@ or that the producer did not flag a counter overflow. The archive preserves
 approved observations rather than reconciling invocations, usage totals,
 receipts or trajectory visits at capture.
 
+On local DuckDB, the [observed compaction definitions](internal/sessionarchive/testdata/observed-graders/)
+recompute `compaction-count`, `compaction-failure-rate` and `compaction-latency`
+from recorded terminal receipts. Pass a definition as the `query` object to
+`cao_session_query` or the [archive query endpoint](#queries-and-operations)
+when status lists `archive-compaction-receipts`. Interpret the count as a
+lower bound and the rate as a statistic of the returned sample, not of the
+whole run. One failed attempt yields count 0 and failure rate 1; no usable
+sample yields neither. Latency sums recorded milliseconds; its sample size
+counts only attempts with a usable duration. Hosted and native ADX do not
+support these definitions. Check `availability` and `sampleSize` together:
+a missing observation and an overflowing sum both have `value: null`, but the
+latter retains its measured sample. See the [evidence limits](../specs/session-archive-grader-queries.md#observed-compaction-graders)
+before interpreting an unavailable result as missing instrumentation.
+
 Explicit policy `provenanceFields: ["attemptId", "startupAttemptId"]` may retain
 those otherwise excluded harness provenance identifiers. It defaults to empty
 and does not authorize other provenance or new collection. `events` still

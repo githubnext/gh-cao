@@ -47,9 +47,9 @@ model SessionArchiveDefinition {
   @minLength(1) @maxLength(512) subject: string;
   objective?: string;
   acceptance?: string;
-  /** Query chaining (Dashboard Language DLS-QUERY-017): earlier definitions in the same request, evaluated in order before this one. Each reads an archive source or any earlier definition through from or joins, and every earlier definition is read by a later one or by this definition, so no stage is unused. An earlier definition either aggregates with every trace and projection identity field (Namespace, Repository, RunId, RunAttempt, TraceId, ProjectionId) in aggregate.by, outputting its groups, aggregates and computations, or is row-level and selects its input key unrenamed (the trace and projection identity plus Sequence for archive-events, Ordinal for item sources), outputting the selected fields. Earlier definitions must not declare queries, order-by or limit, and aggregating ones must not declare select. Names are unique and never shadow a source. Rejected unless status advertises analytical.chaining at least this length. */
+  /** Query chaining (Dashboard Language DLS-QUERY-017): earlier definitions in the same request, evaluated in order before this one. Each reads an archive source or any earlier definition through from or joins, and every earlier definition is read by a later one or by this definition, so no stage is unused. An earlier definition either aggregates with every trace and projection identity field (Namespace, Repository, RunId, RunAttempt, TraceId, ProjectionId) in aggregate.by, outputting its groups, aggregates and computations, or is row-level and selects its input key unrenamed (the trace and projection identity plus Sequence for archive-events and archive-compaction-receipts, Ordinal for trajectory item sources), outputting the selected fields. Earlier definitions must not declare queries, order-by or limit, and aggregating ones must not declare select. Names are unique and never shadow a source. Rejected unless status advertises analytical.chaining at least this length. */
   @maxItems(8) queries?: SessionArchiveDefinition[];
-  /** One of archive-events, archive-objectives, archive-objective-dependencies, archive-actions, archive-states, archive-ir-events, archive-observations, archive-observation-consumers, archive-tool-calls, archive-resources or archive-reference-patch-files, or the name of an earlier definition in queries. archive-events is the shared event source. The item sources flatten the last agent-phase trajectory.ir collection of each complete active trace at query time, with one anchor row per trace; archive-objective-dependencies and archive-observation-consumers further flatten dependsOn and consumedByActionIds into rows keyed by the parent Ordinal and Position. Local DuckDB and hosted KQL both lower them, and they are rejected unless status advertises them in analytical.sources. Any other value names an earlier definition in queries; an aggregate over it must keep complete trace binding in aggregate.by, and field-state predicates and first are unavailable there. */
+  /** Read archive-events, a source advertised by this backend in analytical.sources, or an earlier definition in queries. The shared trajectory item sources flatten the last agent-phase trajectory.ir of each active trace, with one anchor row per trace; archive-objective-dependencies and archive-observation-consumers further flatten dependsOn and consumedByActionIds into rows keyed by the parent Ordinal and Position. archive-compaction-receipts reads approved terminal compaction evidence for observed-mode queries on local DuckDB only. Hosted and native ADX do not advertise or execute this source. An aggregate over an earlier definition must keep complete trace binding in aggregate.by; field-state predicates and first are unavailable there. */
   @pattern("^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$") @maxLength(128) from: string;
   /** Trace-scoped equality joins (Dashboard Language DLS-QUERY-005..008), applied in order before filter. Both sides always match on the complete trace binding (Namespace, Repository, RunId, RunAttempt, TraceId, ProjectionId, PolicyDigest); on adds integer or string keys, never a binding field. on must cover the right side's row key (an earlier aggregate's by fields, or the source key), so each left row meets at most one right row. Right rows with a null or empty-string key never match. inner drops unmatched left rows; left keeps them with null joined fields (empty string for strings). Imported names must not collide with input fields, case-insensitively, and cannot be targets of field-state predicates. Rejected unless status advertises analytical.joins at least this length. */
   @maxItems(4) joins?: SessionArchiveJoin[];
@@ -149,7 +149,7 @@ model SessionArchiveCounters {
 }
 
 model SessionArchiveSourceCapability {
-  name: "archive-objectives" | "archive-objective-dependencies" | "archive-actions" | "archive-states" | "archive-ir-events" | "archive-observations" | "archive-observation-consumers" | "archive-tool-calls" | "archive-resources" | "archive-reference-patch-files";
+  name: "archive-objectives" | "archive-objective-dependencies" | "archive-actions" | "archive-states" | "archive-ir-events" | "archive-observations" | "archive-observation-consumers" | "archive-tool-calls" | "archive-resources" | "archive-reference-patch-files" | "archive-compaction-receipts";
   fields: SessionArchiveColumn[];
 }
 
@@ -176,7 +176,7 @@ model SessionArchiveCapabilities {
   `language-version`: "0.2.0";
   source: "archive-events";
   fields: SessionArchiveColumn[];
-  /** Additional item sources supported by this backend. Omitted means archive-events only. */
+  /** Additional sources supported by this backend. Omitted means archive-events only. */
   sources?: SessionArchiveSourceCapability[];
   predicates: string[];
   reducers: string[];

@@ -14,8 +14,8 @@ import (
 
 func TestDuckDBObservedCompactionIntegration(t *testing.T) {
 	type expected struct {
-		Count, FailureRate *float64
-		SampleSize         int
+		Count, FailureRate, Latency   *float64
+		SampleSize, LatencySampleSize int
 	}
 	type scenario struct {
 		Name     string
@@ -34,7 +34,12 @@ func TestDuckDBObservedCompactionIntegration(t *testing.T) {
 		t.Fatal("missing pinned upstream oracle", err)
 	}
 	c := testConfig(t)
-	c.Policy.Events["session.compaction_end"] = []string{"agentId", "conversationId", "compactionId", "status", "durationMs"}
+	endFields := []string{"agentId", "conversationId", "compactionId", "status", "durationMs"}
+	c.Policy.Events["session.compaction_end"] = endFields
+	c.Policy.Events["session.compaction_start"] = []string{"agentId", "conversationId", "compactionId"}
+	c.Policy.Events["session.collection_warning"] = []string{"path"}
+	c.Policy.Events["context.coverage"] = []string{"compaction"}
+	c.Policy.Events["session.collection"] = []string{"sources"}
 	archive := openTestArchive(t, c, nil)
 	empty := pinTestArchive(t, archive)
 	cases := oracle.Cases
@@ -54,18 +59,23 @@ func TestDuckDBObservedCompactionIntegration(t *testing.T) {
 	// A single observation does not need full-data equality proof. Unrelated
 	// omitted data is not evidence that its approved and valid keys were lost.
 	one, zero := 1.0, 0.0
-	cases = append(cases, scenario{"unique-with-excluded-sibling", []json.RawMessage{end(`,"extra":1`)}, expected{&one, &zero, 1}})
+	cases = append(cases, scenario{"unique-with-excluded-sibling", []json.RawMessage{end(`,"extra":1`)}, expected{Count: &one, FailureRate: &zero, SampleSize: 1}})
 	cases = append(cases, scenario{"invalid-receipts-do-not-poison-survivor", []json.RawMessage{
 		end(""), bytes.Replace(end(""), []byte(`"conversationId":"c"`), []byte(`"conversationId":"(tRuNcAtEd)"`), 1),
 		bytes.Replace(end(""), []byte(`"compactionId":"r"`), []byte(`"compactionId":"r\u00a0"`), 1),
 		bytes.Replace(end(""), []byte(`"agentId":"a"`), []byte(`"agentId":42`), 1),
-	}, expected{&one, &zero, 1}})
-	withheld("unrelated-warning-conservatively-withheld", end(""), json.RawMessage(`{"type":"session.collection_warning","provenance":{},"data":{"path":"unrelated.txt"}}`))
+	}, expected{Count: &one, FailureRate: &zero, SampleSize: 1}})
+	withheld("unrelated-warning-conservatively-withheld", end(`,"durationMs":5`), json.RawMessage(`{"type":"session.collection_warning","provenance":{},"data":{"path":"unrelated.txt"}}`))
+	// Withholding an observed zero duration does not erase the classified attempt.
+	cases = append(cases, scenario{"excluded-duration", []json.RawMessage{end(`,"durationMs":0`)}, expected{Count: &one, FailureRate: &zero, SampleSize: 1}})
 	projections := make([]Projection, len(cases))
 	now := time.Now().UTC()
+	gaps := 0
 	for i, tc := range cases {
+		if tc.Name == "excluded-duration" {
+			c.Policy.Events["session.compaction_end"] = endFields[:len(endFields)-1]
+		}
 		var raw bytes.Buffer
-		raw.WriteString("{\"type\":\"session.format\",\"provenance\":{},\"data\":{\"version\":1}}\n")
 		for _, event := range tc.Events {
 			raw.Write(event)
 			raw.WriteByte('\n')
@@ -78,14 +88,17 @@ func TestDuckDBObservedCompactionIntegration(t *testing.T) {
 			t.Fatal(err)
 		}
 		projections[i] = p
+		if len(p.Gaps) > 0 {
+			gaps++
+		}
 	}
 	if err := archive.Flush(t.Context()); err != nil {
 		t.Fatal(err)
 	}
 	snapshot := pinTestArchive(t, archive)
-	for _, id := range []string{"compaction-count", "compaction-failure-rate"} {
+	for _, id := range []string{"compaction-count", "compaction-failure-rate", "compaction-latency"} {
 		t.Run(id, func(t *testing.T) {
-			// #nosec G304 -- Two fixed reviewed definitions; no caller-selected path.
+			// #nosec G304 -- Fixed reviewed definitions; no caller-selected path.
 			raw, err := os.ReadFile("testdata/observed-graders/" + id + ".json")
 			if err != nil {
 				t.Fatal(err)
@@ -111,14 +124,17 @@ func TestDuckDBObservedCompactionIntegration(t *testing.T) {
 				t.Fatal(err)
 			}
 			if len(result.Rows) != len(cases) || result.Metadata.Limited || result.Metadata.UpstreamCoverage != "unknown" ||
-				result.Metadata.QueryDigest == "" || result.Metadata.TracesWithGaps != len(cases) {
+				result.Metadata.QueryDigest == "" || result.Metadata.TracesWithGaps != gaps {
 				t.Fatalf("lost trace scope or coverage: %d rows, %+v", len(result.Rows), result.Metadata)
 			}
 			for i, tc := range cases {
 				p := projections[i]
-				v, interpretation := tc.Expected.Count, "lower-bound"
-				if id == "compaction-failure-rate" {
+				v, size, interpretation := tc.Expected.Count, tc.Expected.SampleSize, "lower-bound"
+				switch id {
+				case "compaction-failure-rate":
 					v, interpretation = tc.Expected.FailureRate, "sample-statistic"
+				case "compaction-latency":
+					v, size = tc.Expected.Latency, tc.Expected.LatencySampleSize
 				}
 				row := result.Rows[i]
 				if _, exists := row["value"]; !exists {
@@ -140,8 +156,8 @@ func TestDuckDBObservedCompactionIntegration(t *testing.T) {
 					"availability": availability, "mode": "observed", "interpretation": interpretation, "value": row["value"]}
 				sample, ok := row["sampleSize"].(json.Number)
 				n, err := sample.Float64()
-				if !ok || err != nil || n != float64(tc.Expected.SampleSize) {
-					t.Errorf("%s: sampleSize=%v want %d", tc.Name, sample, tc.Expected.SampleSize)
+				if !ok || err != nil || n != float64(size) {
+					t.Errorf("%s: sampleSize=%v want %d", tc.Name, sample, size)
 				}
 				want["sampleSize"] = sample
 				if !reflect.DeepEqual(row, want) {

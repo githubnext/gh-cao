@@ -22,14 +22,17 @@ grader's semantics.
 
 | Implementation status | Baseline IDs | December additions | Total |
 | --- | ---: | ---: | ---: |
-| Full grader accepted at its replay pin | 23 | 0 | 23 |
+| Grader accepted on DuckDB and Kusto at its replay pin | 23 | 0 | 23 |
+| Observed-mode grader implemented on DuckDB only | 0 | 3 | 3 |
 | Component only; no grader value | 0 | 1 | 1 |
-| No full grader or separately tracked component | 12 | 41 | 53 |
+| No grader or separately tracked component | 12 | 38 | 50 |
 | **Upstream IDs reviewed** | **35** | **42** | **77** |
 
-The one `component-only` entry is [`token-accounting-coverage`](#first-slice-protected-request-accounting).
+The three [observed compaction graders](#observed-compaction-graders)
+emit real sample values, not whole-run scores. The one `component-only` entry is
+[`token-accounting-coverage`](#first-slice-protected-request-accounting).
 The other 12 baseline IDs are 11 vocabulary-gated and one out of scope
-([§4.4](#44-summary-of-the-35-baseline-graders)); the 41 remaining additions
+([§4.4](#44-summary-of-the-35-baseline-graders)); the 38 remaining additions
 are grouped by their missing evidence or operations in [§15](#15-december-upstream-graders).
 
 For the next review, compare upstream `main` with the **last upstream review**
@@ -98,7 +101,7 @@ data.
 | Status | Meaning |
 | --- | --- |
 | `implemented` | A reviewed definition under `server/internal/sessionarchive/testdata/graders/` matches the pinned upstream values and unavailable states in real DuckDB (`TestGraderReplayEvidence`) and, when configured, Kusto (`TestKustoUsageGraderReplay`). |
-| `implemented-local` | A reviewed definition replays on production DuckDB, with explicit fail-closed profile limitations; shared KQL fixtures exist but real Kusto acceptance remains pending. |
+| `implemented-local` | A reviewed definition replays on production DuckDB, with explicit fail-closed limitations. It is not accepted on Kusto. For observed definitions, only the named evidence mode is implemented. |
 | `component-only` | A reviewed query under `server/internal/sessionarchive/testdata/grader-components/` computes diagnostics on retained evidence but does not emit the upstream grader value. It does not count toward either implementation status above. |
 | `extension-ready` | Required evidence is already in the approved archive contract. Only the listed `L*` and `S*` extensions are needed. Feasibility is a reviewed hypothesis until a definition replays. |
 | `evidence-gated` | Requires evidence that no approved family covers. The approved IR families are `objectives`, `actions`, `states`, `events`, `attemptResults` and `startupAttemptResults`, plus, since E1, `observations`, `toolCalls`, `provenanceEdges`, `resources` and `reference`. Any other evidence needs a separate privacy review before any query work. |
@@ -441,7 +444,7 @@ Every backend advertises the item sources, chaining and joins through
 | Local DuckDB | All 23 `implemented` graders | `TestGraderReplayEvidence` and the pinned upstream replay |
 | Hosted and native ADX (Kusto) | All 23 `implemented` graders | `TestKustoUsageGraderReplay` in the `session-archive-kusto` job ([run 43915804728](https://github.com/githubnext/gh-cao/actions/runs/43915804728) for the first 10; [run 43983841793](https://github.com/githubnext/gh-cao/actions/runs/43983841793) for Phase 5; [run 44007200578](https://github.com/githubnext/gh-cao/actions/runs/44007200578) for E1, on the exact tree merged in #21102; [run 44023800174](https://github.com/githubnext/gh-cao/actions/runs/44023800174), on the exact tree merged in #21122 for Phases 6 and 7; [run 44062125110](https://github.com/githubnext/gh-cao/actions/runs/44062125110) for G1 and G2 together, on head `c4e0467`) |
 
-The Kusto replay executes every definition that has a full DuckDB result
+The baseline Kusto replay executes every baseline definition that has a full DuckDB result
 through the real engine over the same synthetic approved events. It is not
 live external-table acceptance.
 
@@ -461,12 +464,15 @@ live external-table acceptance.
 - Results are recomputed scalar observations with an explicit availability and
   reason, distinct from recorded `grader.result`. A backend failure is an
   error, not a null grade.
-- Each definition is one reviewed file under
+- Each baseline definition is one reviewed file under
   `server/internal/sessionarchive/testdata/graders/`. It is added to the
   `supported` set in `scripts/replay-session-archive-graders.mjs` and replayed
   against the pinned upstream code on DuckDB and, when configured, Kusto.
   [`grader-query-attempts.json`](../server/internal/sessionarchive/testdata/grader-query-attempts.json)
   is updated to remove a resolved blocker or record a new one.
+  December observed-mode definitions are kept separately in
+  [`observed-graders/`](../server/internal/sessionarchive/testdata/observed-graders/)
+  and compared with their own pinned analyzer; they do not extend the historical replay.
 
 ## 6. Progress
 
@@ -547,6 +553,10 @@ new evidence approval unless stated.
 - [x] Replay the protected request-accounting **component** on real DuckDB:
   12 synthetic cases, including six whose original events also run through
   the pinned upstream analyzer. The query returns counters, not a grade.
+- [x] Implement **observed** `compaction-count`, `compaction-failure-rate`
+  and `compaction-latency` on local DuckDB. Replay the values and sample sizes against the same
+  original events as upstream, including samples of size zero. Whole-run
+  compaction coverage and hosted execution are not implemented.
 - [ ] Before computing `token-accounting-coverage`, establish whether the
   approved query profile can identify masked request IDs, qualify producer
   overflow flags, and reconcile protected source coordinates with collector
@@ -1116,7 +1126,7 @@ measurement, not just its final count, maximum or division.
 | Revision receipts (2): `repo-memory-saved-version-coverage`, `unconfirmed-publication-head-rate` | Need an identified saved memory plus branch/commit, or an executed mutation receipt with an explicit revision verdict. Staging, a missing legacy verdict, and two pushes to one PR are different cases. Existing safe-output artifact counts cannot substitute. |
 | Network enforcement (1): `network-denial-count` | Need the protected audit stream, original coordinate, explicit Squid decision, consistent inventory and duplicate/conflict checks. HTTP 403 is not `TCP_DENIED`. An allowed access establishes zero denials; an empty stream does not. |
 | Inference and segments (8): `peak-context-tokens`, `mean-context-tokens`, `p95-context-tokens`, `total-conversation-tokens`, `context-depth-work`, `output-weighted-context-depth`, `context-window-utilization`, `context-growth-rate` | Need identified `context.inference` calls, cache-inclusive accounting, scope and coverage. Capacity and segment metrics additionally need effective capacity or ordered segment boundaries. Exact p95 uses nearest rank; weighted work uses wide integer intermediates. Do not apply a generic percentile or ordinary float summation without equivalence evidence. |
-| Compaction (9): `compaction-count`, `compaction-failure-rate`, `compaction-overhead-ratio`, `compaction-retention-ratio`, `compaction-tokens-reclaimed`, `actions-per-compaction`, `compaction-summary-tokens`, `post-compaction-repetition-rate`, `compaction-latency` | Count distinct identified attempts, not terminal rows. Need `(agentId, conversationId, compactionId)`, classification and duplicate checks; size, inference-purpose, action-window or timing evidence varies by grader. Repetition additionally compares action arguments outside the approved raw tool evidence. |
+| Compaction (9): `compaction-count`, `compaction-failure-rate`, `compaction-latency`, `compaction-overhead-ratio`, `compaction-retention-ratio`, `compaction-tokens-reclaimed`, `actions-per-compaction`, `compaction-summary-tokens`, `post-compaction-repetition-rate` | The first three are `implemented-local` in observed mode only. The other six need measured sizes, summary tokens, inference-purpose or action-window evidence, depending on the grader. Repetition additionally compares action arguments outside the approved raw tool evidence. |
 | History (10): `history-retrieval-count`, `history-retrieval-hit-rate`, `history-retrieval-failure-rate`, `history-retrieval-tokens`, `history-retrieval-overhead`, `history-retrieval-redundancy-rate`, `history-retrieval-latency`, `history-retrieval-truncation-rate`, `post-compaction-recall-rate`, `history-retrieval-depth` | Need identified `history.retrieval` attempts, their mechanism and status. Depending on the grader, also need match counts, returned-token attribution, duration, explicit truncation, identity/sequence of retrieved evidence or bounded action windows. Ordinary file reads and searches are not receipts. |
 
 The [upstream context contract](https://github.com/github/gh-aw/blob/b96bac1558ac1d844089e5ee613264756e8f06e8/docs/src/content/docs/experimental/context-research-graders.md)
@@ -1130,6 +1140,55 @@ of zero from one attempt. No usable attempt supports no such count.
 `peak-context-input-tokens` measures protected request input; the current
 `peak-context-tokens` measures the maximum input **plus output** across
 inference receipts. Do not combine them in a time series.
+
+### Observed compaction graders
+
+`compaction-count` and `compaction-failure-rate` need neither a compaction
+start nor a subsequent inference. In **observed mode** the denominator is the
+number of identifiable, nonconflicting `session.compaction_end` attempts with
+status `success` or `failed` in the agent phase and component. Identity is the
+triple `(agentId, conversationId, compactionId)`, not a source path or row
+number. Upstream compares the entire terminal `data` before filtering on
+status: identical copies count once; a conflicting copy disqualifies the key,
+even if the two copies have the same status.
+
+| Recorded evidence | Sample size | `compaction-count` (lower bound) | `compaction-failure-rate` (sample statistic) |
+| --- | ---: | ---: | ---: |
+| One failed terminal | 1 | 0 | 1 |
+| Two successes in distinct scopes, one failure, one identical mirror of a success | 3 | 2 | 1/3 |
+| No eligible terminal, or an upstream source-integrity failure | 0 | unavailable | unavailable |
+
+`compaction-latency` is the sum in milliseconds for the subset of those
+attempts with a measured finite nonnegative duration. It includes failures
+and zeroes, deduplicates copies before summing, and adds fractional
+durations in the original order of first observation, not identity order.
+A sum above `Number.MAX_SAFE_INTEGER` has a null value but keeps the
+nonzero sample size. This metric is a lower bound, **not** a mean latency.
+
+**When the archive withholds a result.** Unlike the upstream analyzer, the
+queries cannot inspect unapproved data. They withhold the trace for any
+collection warning, a canonical coverage report paired with a collector
+inventory, missing or null provenance, or a trace redaction. Terminal data
+containing a Unicode replacement character, an excluded status, or a duplicate
+whose numeric representation cannot certify JavaScript equality also causes
+a hold. Unattributed field loss prevents grading unkeyed or duplicate ends;
+a unique identified end does not need unrelated fields to be approved. An
+excluded duration prevents grading latency without invalidating an otherwise
+classified attempt for count or rate. None of these conditions grants access
+to the missing evidence.
+
+These are observations, not whole-run grades or threshold verdicts. The
+[shared reference cases](../server/internal/sessionarchive/testdata/observed-compaction-oracle.json)
+exercise all three values and their denominators against the [pinned upstream memory
+analyzer](https://github.com/github/gh-aw/blob/b96bac1558ac1d844089e5ee613264756e8f06e8/actions/setup/js/context_memory_evidence_graders.cjs#L61-L162).
+Run `node scripts/verify-session-evidence-graders.mjs` for the upstream side and
+`CAO_SESSION_ARCHIVE_REQUIRE_DUCKDB=1 go -C server test ./internal/sessionarchive -run 'Compaction' -count=1`
+to run the [query definitions](../server/internal/sessionarchive/testdata/observed-graders/)
+through the local archive. The eleven shared cases include a collection warning
+that invalidates an otherwise usable terminal and an overflow that retains the
+number of measured durations. The archive replay also checks nine projection
+and privacy cases and an empty archive. Hosted and native ADX do not advertise
+these queries' `archive-compaction-receipts` source.
 
 ### First slice: protected request accounting
 

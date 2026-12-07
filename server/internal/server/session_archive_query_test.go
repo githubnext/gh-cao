@@ -1,9 +1,12 @@
 package server
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"net/http"
+	"net/http/httptest"
+	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -15,6 +18,38 @@ import (
 const analyticalArchiveRequest = `{"kind":"session-query","repository":"octo/one","language-version":"0.2.0",
 "query":{"name":"event-counts","subject":"Count approved retained events.","from":"archive-events",
 "aggregate":{"by":["Type"],"values":[{"field":"Sequence","as":"events","reducer":"count"}]}}}`
+
+func TestSessionArchiveObservedCompactionBackendScope(t *testing.T) {
+	for _, grader := range []string{"compaction-count", "compaction-failure-rate", "compaction-latency"} {
+		// #nosec G304 -- Only fixed, checked-in query definitions named above.
+		raw, err := os.ReadFile("../sessionarchive/testdata/observed-graders/" + grader + ".json")
+		if err != nil {
+			t.Fatal(err)
+		}
+		body, err := json.Marshal(map[string]any{"kind": "session-query", "repository": "octo/one", "language-version": "0.2.0", "query": json.RawMessage(raw)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, backend := range []sessionArchiveBackend{&localSessionArchive{}, &hostedSessionArchive{}, &nativeSessionArchive{}} {
+			caps := backend.AnalyticalCapabilities()
+			_, local := backend.(*localSessionArchive)
+			advertised := slices.ContainsFunc(caps.Sources, func(s sessionarchive.SourceCapability) bool { return s.Name == "archive-compaction-receipts" })
+			probe := &sessionArchiveProbe{capabilities: &caps}
+			app := &App{accessToken: testAccessToken, sessionArchive: &sessionArchiveService{backend: probe, repositories: []string{"octo/one"}, read: SessionArchiveReadAccess{Approved: true}}}
+			request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/v1/session-archive/query", bytes.NewReader(body))
+			authorize(request)
+			response := httptest.NewRecorder()
+			app.sessionArchiveQuery(response, request)
+			code, calls := http.StatusUnprocessableEntity, 0
+			if local {
+				code, calls = http.StatusOK, 1
+			}
+			if advertised != local || response.Code != code || probe.called != calls {
+				t.Fatalf("%T: %s advertised=%t HTTP=%d executions=%d", backend, grader, advertised, response.Code, probe.called)
+			}
+		}
+	}
+}
 
 func TestSessionArchiveAnalyticalCapabilitiesHTTP(t *testing.T) {
 	app, _ := newLocalPostgresTestApp(t, false)
