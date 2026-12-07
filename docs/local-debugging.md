@@ -187,7 +187,7 @@ backends for the Go server's OTLP/HTTP exports. They are not part of any deploym
 
 | Command | Backend |
 | --- | --- |
-| `npm run dashboard:server:aspire-up` / `aspire-down` | Standalone Aspire dashboard on `http://127.0.0.1:18888`, OTLP/HTTP on port `4318` |
+| `npm run dashboard:server:aspire` | Standalone Aspire dashboard (`aspire dashboard run`) on `http://127.0.0.1:18888`, OTLP/HTTP on port `4318` |
 | `npm run dashboard:server:lgtm-up` / `lgtm-down` | Grafana LGTM (Grafana, Loki, Tempo, Prometheus) on `http://127.0.0.1:3000`, OTLP/HTTP on port `4318` |
 
 Both publish port `4318`, so stop one before starting the other. Their receivers

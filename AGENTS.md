@@ -103,7 +103,7 @@ Always pass `--schedule-seed githubnext/gh-cao` when running `gh aw compile` man
 ### Azure hosting validation
 
 - Azure hosting uses `gh cao deploy init --deployment azure-container-apps`, offline bundle generation/checking, and separately reviewed operator-run deployment. See [the Azure guide](docs/deployment-azure.md).
-- Exercise the existing Go/PostgreSQL server for local development. Azure Functions runtime, Core Tools local harness and native Azure installation simulators are retired. The only local Azurite path is the opt-in `CAO_ASPIRE_AZURITE=true` container in the Aspire AppHost, which tests the session archive Blob adapter only and never points the server at Azurite (see [Local Azure emulation](docs/aspire.md#local-azure-emulation)).
+- Exercise the existing Go/PostgreSQL server for local development. Azure Functions runtime, Core Tools local harness and native Azure installation simulators are retired. The only local Azure emulators are the on-demand Azurite (`storage`) and Kusto (`kusto`) resources in the Aspire AppHost, which run the session archive Blob and ADX adapter tests only and never point the server at an emulator (see [Local Azure emulation](docs/aspire.md#local-azure-emulation)).
 - Run focused topology/template and hosted Go tests for the changed boundary. Offline checks and local server tests do not establish real Azure, managed-identity, OAuth, private-network or deployment acceptance; retain deployment-specific evidence separately.
 
 ### Dashboard site (`dashboard/site/`)

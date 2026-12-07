@@ -16,19 +16,18 @@ yourself.
 The optional [standalone Aspire dashboard](https://aspire.dev/dashboard/overview/)
 receives the Go server's existing OTLP/HTTP traces, metrics, and opt-in structured
 logs without an Aspire AppHost or a .NET SDK. From the repository root, with
-Docker and Docker Compose available:
+the Aspire CLI installed, run it in its own terminal:
 
 ```bash
-npm run dashboard:server:aspire-up
-docker-compose -f server/aspire-compose.yml logs aspire-dashboard
+npm run dashboard:server:aspire
 ```
 
-Open the browser-token login URL printed in the container logs, using
-`http://127.0.0.1:18888` as the browser origin. Browser authentication remains
-enabled. The UI and OTLP/HTTP receiver are bound only to host loopback
-(`18888` and `4318`); ingestion is unauthenticated for local development.
-Do not expose these ports publicly or reuse this configuration for hosting.
-No gRPC port is published: the Go exporters use HTTP/protobuf.
+This runs `aspire dashboard run`. Open the browser-token login URL it prints.
+Browser authentication remains enabled. The UI (`18888`), OTLP/HTTP receiver
+(`4318`), and OTLP/gRPC receiver (`4317`) are bound only to `127.0.0.1`;
+ingestion is unauthenticated for local development. Do not expose these ports
+publicly or reuse this configuration for hosting. The Go exporters use
+HTTP/protobuf.
 
 In a dedicated development shell, clear any previous collector-specific
 endpoints and authentication headers before selecting Aspire. Signal-specific
@@ -65,8 +64,8 @@ credentials and signal endpoints, and fails if export is rejected or unreachable
 It publishes synthetic telemetry as `cao-aspire-integration-test`.
 The existing `otel-smoke` command is OpenObserve-specific, not an Aspire check.
 
-Stop and remove only this stack with `npm run dashboard:server:aspire-down`.
-Telemetry is held in memory and lost when the container is removed. Aspire is
+Stop it with Ctrl+C.
+Telemetry is held in memory and lost when the dashboard stops. Aspire is
 for development diagnostics, not production retention. OpenObserve and the
 PostgreSQL/Redis stack are unchanged and are not started by these commands.
 Close the dedicated shell when finished to discard its exporter configuration.
@@ -79,8 +78,7 @@ Prometheus for metrics in a development container. Start it from the repository
 root:
 
 ```bash
-# Aspire and LGTM both publish port 4318; stop Aspire first if it is running.
-npm run dashboard:server:aspire-down
+# Aspire and LGTM both use port 4318; stop the standalone Aspire dashboard first.
 npm run dashboard:server:lgtm-up
 docker-compose -f server/lgtm-compose.yml logs -f lgtm
 ```
