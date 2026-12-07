@@ -39,6 +39,9 @@ func solveContainerApps(ctx context.Context, input Requirements) (Solution, erro
 	if !nonempty(value("location")) {
 		return result, fmt.Errorf("container apps Azure dependency missing: location")
 	}
+	if !nonempty(value("postgresSkuName")) {
+		return result, fmt.Errorf("postgresSkuName must be nonempty")
+	}
 	if err := validateCollection(value); err != nil {
 		return result, err
 	}

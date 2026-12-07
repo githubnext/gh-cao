@@ -323,7 +323,8 @@ for p in postgres-admin-password postgres-owner-password postgres-runtime-passwo
   control-repository collector-private-key; do
   args+=("Parameters__${p}=PLACEHOLDER")
 done
-env "${args[@]}" CAO_ASPIRE_DEPLOYMENT=azure-container-apps \
+env "${args[@]}" Parameters__postgres-sku-name=Standard_B1ms \
+  Parameters__postgres-sku-tier=Burstable CAO_ASPIRE_DEPLOYMENT=azure-container-apps \
   aspire publish --apphost server/aspire/apphost.go -o .tmp/aspire/publish --non-interactive
 ```
 
@@ -333,6 +334,9 @@ the official Bicep CLI. Aspire emits app and job templates separately from
 infrastructure only. Operators verify the provisioning job and inventory
 before deploying runtime; offline checks do not establish live Azure
 acceptance. See the [deployment bundle guide](deployment-topology.md).
+The bundle defaults to `Standard_B1ms` / `Burstable` and supports reviewed SKU
+overrides. For direct publication, supply both `Parameters__postgres-sku-name`
+and `Parameters__postgres-sku-tier`.
 
 The publish model keeps these runtime contracts:
 
@@ -369,7 +373,7 @@ Aspire 17.0.0 can't express these reviewed settings through the Go SDK:
 |------------------|---------------|
 | Postgres VNet integration in a delegated subnet | Private endpoint and private DNS zone; public access disabled in both |
 | `defaultOutboundAccess: false` on both subnets | Not set; container egress still uses the NAT gateway |
-| Postgres `Standard_B2s` | `Standard_B1ms` |
+| Postgres `Standard_B2s` | `Standard_B1ms` by default; configurable in the deployment bundle |
 | `uriComponent()` on database URL passwords | Raw passwords, so they must be URL-unreserved, for example hex |
 | Key Vault purge protection and 90-day soft delete; one vault with per-secret roles | Defaults; one vault per role |
 | ACR with admin disabled; 30-day Log Analytics with environment diagnostics | Aspire defaults |

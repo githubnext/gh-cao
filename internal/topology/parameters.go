@@ -37,6 +37,8 @@ var containerAppsParameters = map[string]containerAppsParameter{
 	"nativeInventoryDigest":      {"native_inventory_digest", stringDefinition()},
 	"controlRepository":          {"control_repository", stringDefinition()},
 	"postgresRunRetentionDays":   {"postgres_run_retention_days", ParameterDefinition{Type: "int", MinValue: floatPointer(7), MaxValue: floatPointer(3650)}},
+	"postgresSkuName":            {"postgres_sku_name", ParameterDefinition{Type: "string", MinLength: intPointer(1), DefaultValue: []byte(`"Standard_B1ms"`)}},
+	"postgresSkuTier":            {"postgres_sku_tier", ParameterDefinition{Type: "string", AllowedValues: []any{"Burstable", "GeneralPurpose", "MemoryOptimized"}, DefaultValue: []byte(`"Burstable"`)}},
 }
 
 // containerAppsSecretParameters maps vault-referenced requirement secrets to
@@ -56,7 +58,7 @@ const aspireOwnedParameter = "was removed for Container Apps: the Aspire AppHost
 
 var removedContainerAppsParameters = []string{
 	"containerRegistryName", "keyVaultName", "dashboardImage", "provisioningImage", "collectorImage",
-	"runtimeEnabled", "postgresSkuName", "postgresSkuTier",
+	"runtimeEnabled",
 }
 
 // AppHostParameters lists every parameter declared by server/aspire/publish.go
@@ -64,6 +66,7 @@ var removedContainerAppsParameters = []string{
 // each; the deployment entry point forwards reviewed values from parameters.json.
 var AppHostParameters = []string{
 	"postgres-admin-password", "postgres-owner-password", "postgres-runtime-password",
+	"postgres-sku-name", "postgres-sku-tier",
 	"postgres-run-retention-days", "github-client-id", "github-client-secret",
 	"github-admin-users", "github-allowed-orgs", "github-allowed-teams", "github-allowed-users",
 	"trusted-proxy-cidrs", "session-secret", "github-webhook-secret", "github-app-id",

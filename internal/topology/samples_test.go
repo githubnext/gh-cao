@@ -10,6 +10,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"gopkg.in/yaml.v3"
 )
 
 // These are the same inputs shipped by `deploy init --deployment`.
@@ -31,6 +33,20 @@ func TestDeploymentSamples(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
+			wantSKU := map[string]string{"postgres_sku_name": "Standard_B1ms", "postgres_sku_tier": "Burstable"}
+			if sample.name == "full-azure" {
+				input, err := Parse(content)
+				if err != nil {
+					t.Fatal(err)
+				}
+				input.Azure.Parameters["postgresSkuName"] = "Standard_D2ds_v5"
+				input.Azure.Parameters["postgresSkuTier"] = "GeneralPurpose"
+				content, err = yaml.Marshal(input)
+				if err != nil {
+					t.Fatal(err)
+				}
+				wantSKU = map[string]string{"postgres_sku_name": "Standard_D2ds_v5", "postgres_sku_tier": "GeneralPurpose"}
+			}
 			directory := filepath.Join(t.TempDir(), "bundle")
 			var diagnostics bytes.Buffer
 			if _, err := exec.LookPath("aspire"); err != nil {
@@ -48,6 +64,20 @@ func TestDeploymentSamples(t *testing.T) {
 			if _, err := Check(context.Background(), directory); err != nil {
 				t.Fatal(err)
 			}
+			var parameters Parameters
+			rawParameters, err := os.ReadFile(filepath.Join(directory, "parameters.json"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := json.Unmarshal(rawParameters, &parameters); err != nil {
+				t.Fatal(err)
+			}
+			for name, want := range wantSKU {
+				if got := parameters.Parameters[name].Value; got != want {
+					t.Fatalf("%s = %#v, want %q", name, got, want)
+				}
+			}
+			checkPostgresSKUBindings(t, directory)
 			report, err := ReadRuleReport(directory)
 			if err != nil || report.Errors != 0 || report.Warnings == 0 {
 				t.Fatalf("expected explicit advisory tradeoffs, got %+v: %v", report, err)
@@ -215,12 +245,73 @@ func checkCompiledDeployment(t *testing.T, template sampleARM) {
 		if !strings.EqualFold(template.Parameters[name].Type, "secureString") {
 			t.Fatalf("deployment parameter %s must remain secure", name)
 		}
+		for _, name := range []string{"postgres_sku_name", "postgres_sku_tier"} {
+			if got := modules["infrastructure"].Properties.Parameters[name].Value; got != "[parameters('"+name+"')]" {
+				t.Fatalf("infrastructure SKU parameter %s is not bound: %q", name, got)
+			}
+		}
 		if got := modules["infrastructure"].Properties.Parameters[name].Value; got != "[parameters('"+name+"')]" {
 			t.Fatalf("infrastructure secret %s is not bound to its reviewed reference: %q", name, got)
 		}
 	}
 	if got := modules["infrastructure"].Properties.Parameters["principalId"].Value; got != "[parameters('principalId')]" {
 		t.Fatalf("infrastructure does not use the reviewed principal: %q", got)
+	}
+}
+
+func checkPostgresSKUBindings(t *testing.T, directory string) {
+	t.Helper()
+	var main struct {
+		Resources []struct {
+			Name       string `json:"name"`
+			Properties struct {
+				Parameters map[string]struct {
+					Value string `json:"value"`
+				} `json:"parameters"`
+			} `json:"properties"`
+		} `json:"resources"`
+	}
+	if err := json.Unmarshal(compileSampleJSON(t, filepath.Join(directory, "aspire", "main.bicep")), &main); err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, resource := range main.Resources {
+		if resource.Name != "postgres" {
+			continue
+		}
+		found = true
+		for _, name := range []string{"postgres_sku_name", "postgres_sku_tier"} {
+			if got := resource.Properties.Parameters[name].Value; got != "[parameters('"+name+"')]" {
+				t.Fatalf("postgres module parameter %s is not bound: %q", name, got)
+			}
+		}
+	}
+	if !found {
+		t.Fatal("missing postgres module")
+	}
+	var postgres struct {
+		Resources []struct {
+			Type string            `json:"type"`
+			SKU  map[string]string `json:"sku"`
+		} `json:"resources"`
+	}
+	if err := json.Unmarshal(compileSampleJSON(t, filepath.Join(directory, "aspire", "postgres", "postgres.bicep")), &postgres); err != nil {
+		t.Fatal(err)
+	}
+	found = false
+	for _, resource := range postgres.Resources {
+		if resource.Type != "Microsoft.DBforPostgreSQL/flexibleServers" {
+			continue
+		}
+		found = true
+		for field, name := range map[string]string{"name": "postgres_sku_name", "tier": "postgres_sku_tier"} {
+			if got := resource.SKU[field]; got != "[parameters('"+name+"')]" {
+				t.Fatalf("postgres SKU %s is not parameterized: %q", field, got)
+			}
+		}
+	}
+	if !found {
+		t.Fatal("missing PostgreSQL flexible server")
 	}
 }
 

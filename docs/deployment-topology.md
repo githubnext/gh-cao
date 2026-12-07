@@ -100,7 +100,7 @@ container logs; Application Insights and Redis are not provisioned.
 The Aspire AppHost models the `server/Dockerfile` images, container registry
 and role-scoped Key Vault names; publication does not build images or create
 resources. Consequently `containerRegistryName`, `keyVaultName`, the image
-references, `runtimeEnabled` and the PostgreSQL SKU parameters are rejected.
+references and `runtimeEnabled` are rejected.
 Supply `deploymentName` (the resource group name),
 `location`, OAuth allowlists, administrators, explicit retention and the
 collection parameters above. Seven input-vault secret references are required, including
@@ -112,6 +112,21 @@ these credentials pinned across all deployment phases. The collector windows his
 discovery to the last 7 days. The dashboard and
 collector images must contain the operator's reviewed `cao.json` with
 `target.module: container` and `operational-store.backend: postgres`.
+
+The optional `azure.parameters.postgresSkuName` and `postgresSkuTier` select
+the PostgreSQL Flexible Server SKU, defaulting to `Standard_B1ms` and
+`Burstable`. For example:
+
+```yaml
+azure:
+  parameters:
+    postgresSkuName: Standard_D2ds_v5
+    postgresSkuTier: GeneralPurpose
+```
+
+Choose a matching name and tier offered to the subscription in the selected
+region. Supported tiers are `Burstable`, `GeneralPurpose` and
+`MemoryOptimized`; offline validation cannot verify SKU availability.
 
 The fixed VNet is `10.45.0.0/16`, with a delegated Container Apps subnet and a
 separate PostgreSQL private-endpoint subnet and private database DNS.
