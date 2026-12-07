@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "wizard-issue-triage-prompt-default",
+  "area": "wizard",
+  "task": "In the Workflow wizard choose Issue Triage, an Agentic Workflow, workflow dispatch and Copilot, then generate the authoring prompt",
+  "persona": "Platform engineer authoring a new agentic workflow",
+  "expected": "Prompt preview lists the selected type, trigger, safe outputs and engine; nothing is installed",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "wizard-issue-triage-prompt",
+    "path": "navigation-wizard-steps",
+    "data_condition": "interaction-only"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "friction-cost-by-workflow-default",
+  "status": "active",
+  "created_run_id": "47910987223",
+  "runs": [
+    {
+      "run_id": "47910987223",
+      "source_sha": "5b7ad78d030292986cacd16a327a2d9abbdebe82",
+      "evaluated_at": "2026-12-07-20-50-00",
+      "outcome": "pass",
+      "note": "Prompt generated with selected options; no blockers."
+    }
+  ]
+}
