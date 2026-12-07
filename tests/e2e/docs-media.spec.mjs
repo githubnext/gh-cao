@@ -8,23 +8,33 @@ const viewports = [
 
 async function dismissPopups(page) {
   const popups = page.locator('dialog[open]:visible, [role="dialog"]:visible, :popover-open, [role="menu"]:visible');
+  // Retry the whole dismissal: a popup may open while an earlier one closes.
   await expect(async () => {
     if (await popups.count()) await page.keyboard.press("Escape");
+    for (const summary of await page.locator("header details[open] > summary").all()) {
+      await summary.click();
+    }
     await expect(popups).toHaveCount(0, { timeout: 250 });
+    await expect(page.locator("header details[open]")).toHaveCount(0, { timeout: 250 });
   }).toPass({ timeout: 5_000 });
-  for (const summary of await page.locator("header details[open] > summary").all()) {
-    await summary.click();
-  }
-  await expect(popups).toHaveCount(0);
-  await expect(page.locator("header details[open]")).toHaveCount(0);
 }
 
 async function prepareScreenshot(page) {
   await dismissPopups(page);
   for (const image of await page.locator("main img").all()) {
-    if (!await image.isVisible()) continue;
-    await image.scrollIntoViewIfNeeded();
-    await image.evaluate(image => image.decode());
+    // A pending image without intrinsic dimensions has an empty box, so a
+    // box-based visibility check would skip it and let it load mid-screenshot.
+    await image.evaluate(async image => {
+      if (!image.checkVisibility()) return;
+      image.scrollIntoView({ block: "center", behavior: "instant" });
+      if (!image.complete) {
+        await new Promise(resolve => {
+          image.addEventListener("load", resolve, { once: true });
+          image.addEventListener("error", resolve, { once: true });
+        });
+      }
+      await image.decode();
+    });
   }
   await page.evaluate(() => document.fonts.ready);
   await page.evaluate(async () => {
