@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "runs-table-conclusion-repository-filter",
+  "area": "runs",
+  "task": "On Runs, switch to Table view, filter Run Conclusion=failure then Repository=one repo, and read the result count",
+  "persona": "SRE triaging failed runs in one repository",
+  "expected": "Filtered counts reflect all matching runs or clearly state they cover loaded rows only",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "runs-table-facet-filters",
+    "path": "runs-table-view-facets-load-more",
+    "data_condition": "lazy-list-partially-loaded"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "runs-conclusion-mix-default",
+  "status": "active",
+  "created_run_id": "47933771560",
+  "runs": [
+    {
+      "run_id": "47933771560",
+      "source_sha": "b62b0dad095535df6d14cc85584b35434955c8eb",
+      "evaluated_at": "2026-12-07-22-47-00",
+      "outcome": "fixed",
+      "note": "Filtered count 'Showing 8 of 8 results' hid 2 unloaded failures; now labelled as loaded-only until continuation completes."
+    }
+  ]
+}

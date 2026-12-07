@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-07-21-20-00",
       "outcome": "fixed",
       "note": "Chart failed after any window change: all-modes filter sent as rollout-mode to daily counts, then PostgreSQL 42P18 for unbound @time params on a relation without timestamps; fixed both, 1w/24h/30d render, 1h honest empty."
+    },
+    {
+      "run_id": "47933771560",
+      "source_sha": "b62b0dad095535df6d14cc85584b35434955c8eb",
+      "evaluated_at": "2026-12-07-22-47-00",
+      "outcome": "pass",
+      "note": "Replay: 24h/30d/1w render, 1h honest empty, no API errors; fix held."
     }
   ]
 }
