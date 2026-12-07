@@ -11,11 +11,13 @@ W=/tmp/gh-aw/agent/agentrx
 R=$W/raw
 # Sealed directory: everything the worker must not read or change. It holds the
 # raw downloads (which contain the failed agent's stated reason unredacted), the
-# stated reason itself, and the session and tools the answer is recomputed from
-# after the worker finishes. It is handed to root before the agent starts, and
-# the agent runs as the unprivileged runner user. Nothing is deleted.
+# stated reason itself, and the session the answer is recomputed from after the
+# worker finishes. It is handed to root before the agent starts, and the agent
+# runs as the unprivileged runner user. Nothing is deleted.
 P="${AGENTRX_SEALED:-${RUNNER_TEMP:-/tmp}/agentrx-sealed}"
-mkdir -p "$R" "$P/raw" "$P/tools"
+# The tools, installed root-owned outside the pack so the worker cannot change them.
+L=/usr/local/lib/agentrx
+mkdir -p "$R" "$P/raw"
 chmod 700 "$P"
 # Run selection probed candidate sessions into the pack; they belong in the sealed directory.
 if [ -d "$R/probe" ]; then mv "$R/probe" "$P/raw/probe"; fi
@@ -55,8 +57,6 @@ fi
 
 node agentrx/prepare.cjs --session "$P/raw/usage" --agent-dir "$P/raw/agent" \
   --jobs "$R/jobs.json" --source "$R/source.md" --out "$W" --sealed "$P"
-# The tools the answer is recomputed with, out of the worker's reach.
-cp agentrx/*.cjs "$P/tools/"
 cat "$R/preflight.txt"
 ls -la "$W"
 
@@ -72,9 +72,23 @@ if [ -n "${RUN_ID:-}" ] && [ "$RUN_ID" != "none" ]; then
   fi
 fi
 
-# One command, `agentrx`, so the bash allowlist can name it like `cat`.
+# Earlier runs and earlier findings can repeat the same stated reason word for
+# word. Redact them with the selected run's forms. Fail closed.
+if [ -f "$P/redaction_forms.json" ]; then
+  if ! node agentrx/redact.cjs --forms "$P/redaction_forms.json" --dir "$W/history" --dir "$W/prior"; then
+    echo "::error::AgentRx could not redact the earlier-run downloads"
+    exit 1
+  fi
+fi
+
+# One command, `agentrx`, so the bash allowlist can name its subcommands. It
+# runs the root-owned copy of the tools, never a file inside the pack. Fail closed.
+if ! { sudo mkdir -p "$L" && sudo cp agentrx/*.cjs "$L/" && sudo chown -R root:root "$L" && sudo chmod -R a+rX,go-w "$L"; }; then
+  echo "::error::AgentRx could not install its tools in $L"
+  exit 1
+fi
 echo '#!/bin/sh' | sudo tee /usr/local/bin/agentrx > /dev/null
-echo 'exec node /tmp/gh-aw/agent/agentrx/check.cjs "$@"' | sudo tee -a /usr/local/bin/agentrx > /dev/null
+echo "exec node $L/check.cjs \"\$@\"" | sudo tee -a /usr/local/bin/agentrx > /dev/null
 sudo chmod 755 /usr/local/bin/agentrx
 command -v agentrx
 

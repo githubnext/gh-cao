@@ -13,6 +13,7 @@ includes:
   - prepare.cjs
   - prior.cjs
   - recur.cjs
+  - redact.cjs
   - select.cjs
   - waste.cjs
   - .github/workflows/agentrx-cost.md

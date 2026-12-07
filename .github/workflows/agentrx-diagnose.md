@@ -128,8 +128,9 @@ post-steps:
     run: |
       P="${RUNNER_TEMP}/agentrx-sealed"
       sudo chown -R "$(id -u):$(id -g)" "$P" 2>/dev/null || true
-      if [ -f "$P/stated_reason.md" ] && [ -f "$P/tools/check.cjs" ]; then
-        node "$P/tools/check.cjs" reveal --dir /tmp/gh-aw/agent/agentrx --sealed "$P" >> "$GITHUB_STEP_SUMMARY"
+      L=/usr/local/lib/agentrx
+      if [ -f "$P/stated_reason.md" ] && [ -f "$L/check.cjs" ]; then
+        node "$L/check.cjs" reveal --dir /tmp/gh-aw/agent/agentrx --sealed "$P" >> "$GITHUB_STEP_SUMMARY"
       else
         echo "AgentRx: no sealed account for this run; nothing to reveal."
       fi

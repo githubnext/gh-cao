@@ -24,6 +24,7 @@
 const fs = require('fs');
 const path = require('path');
 const cost = require('./cost.cjs');
+const redaction = require('./redact.cjs');
 
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = arg('out');
@@ -35,7 +36,9 @@ const JOBS = arg('jobs');
 const SEALED = arg('sealed');
 fs.mkdirSync(OUT, { recursive: true });
 if (SEALED) fs.mkdirSync(SEALED, { recursive: true });
-for (const f of ['check.cjs', 'waste.cjs', 'recur.cjs', 'prior.cjs', 'followup.cjs', 'GRAMMAR.md']) fs.copyFileSync(path.join(__dirname, f), path.join(OUT, f));
+// Only the grammar is copied into the pack. The tools are installed read-only
+// outside it (see pack.sh), so the worker cannot change the checker it runs.
+fs.copyFileSync(path.join(__dirname, 'GRAMMAR.md'), path.join(OUT, 'GRAMMAR.md'));
 
 function findFile(dir, name) {
   if (!dir || !fs.existsSync(dir)) return null;
@@ -74,24 +77,14 @@ if (ao) {
       if (it && it.type === 'report_incomplete' && it.reason) reasons.push(String(it.reason));
   } catch { /* ignore */ }
 }
-const MASK = '[REDACTED: stated reason withheld]';
-// Every form the text can take: raw, JSON-escaped once (inside a JSON string),
-// and twice (inside a JSON string inside a shell argument inside JSON).
-const forms = [];
-for (const r of reasons) {
-  if (r.length < 8) continue;           // sentinels like "missing_terminal_safe_output"
-  const once = JSON.stringify(r).slice(1, -1);
-  const twice = JSON.stringify(once).slice(1, -1);
-  for (const f of new Set([r, once, twice])) forms.push(f);
-}
-forms.sort((a, b) => b.length - a.length);
+// Every encoding the text can take (see redact.cjs). Sentinels such as
+// "missing_terminal_safe_output" are too short to be the agent's words.
+const forms = redaction.forms(reasons);
 let redactions = 0;
 function redact(text) {
-  for (const f of forms) {
-    const parts = text.split(f);
-    if (parts.length > 1) { redactions += parts.length - 1; text = parts.join(MASK); }
-  }
-  return text;
+  const r = redaction.redactText(text, forms);
+  redactions += r.count;
+  return r.text;
 }
 // Short sentinel reasons are gh-aw-generated codes, not the agent's words; they
 // stay visible because they are structural (and appear in gh-aw's own logs).
@@ -114,8 +107,7 @@ function copyTree(src, dst) {
     if (e.isDirectory()) { n += copyTree(s, d); continue; }
     fs.mkdirSync(dst, { recursive: true });
     const buf = fs.readFileSync(s);
-    const isText = buf.length < 20 * 1024 * 1024 && !buf.subarray(0, 8000).includes(0);
-    fs.writeFileSync(d, isText ? redact(buf.toString('utf8')) : buf);
+    fs.writeFileSync(d, redaction.isText(buf) ? redact(buf.toString('utf8')) : buf);
     n++;
   }
   return n;
@@ -130,6 +122,8 @@ if (SEALED) {
     reasons.length ? "# The failed agent's own account\n\n" + reasons.map(r => '> ' + r.replace(/\n/g, '\n> ')).join('\n\n') + '\n'
                    : "# The failed agent's own account\n\nNone recorded.\n");
   fs.copyFileSync(path.join(OUT, 'session.jsonl'), path.join(SEALED, 'session.jsonl'));
+  // The same forms are applied to earlier runs downloaded later (see pack.sh).
+  fs.writeFileSync(path.join(SEALED, 'redaction_forms.json'), JSON.stringify(forms));
 }
 const info = of('workflow.info')[0] || {};
 
@@ -243,7 +237,7 @@ const pack = [
   '| file | contents |',
   '|---|---|',
   `| \`timeline.jsonl\` | every event, untruncated, one per line, tagged with its \`ordinal\` — cite this |`,
-  '| `session.jsonl` | the raw unified session (what `check.cjs` evaluates) |',
+  '| `session.jsonl` | the raw unified session (what `agentrx check` evaluates) |',
   `| \`agent_artifact/\` | the run's \`agent\` artifact, ${artifactFiles} file(s) |`,
   '| `jobs.json` | GitHub\'s job and step conclusions for the run |',
   '| `workflow_source.md` | the workflow source at the commit that ran |',
