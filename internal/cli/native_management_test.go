@@ -374,7 +374,7 @@ func TestNativeManagementUpgradeOrderingAndFailure(t *testing.T) {
 			cmd, output := nativeManagementCommand()
 			requested := "v1.6.0"
 			if failure == "downgrade" {
-				requested = "v1.4.5"
+				requested = "v1.4.9"
 			}
 			if failure == "below-minimum" {
 				requested = "v1.4.3"

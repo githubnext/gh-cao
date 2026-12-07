@@ -37,7 +37,7 @@ func TestDoctorUnit(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Setenv("GH_HOST", tt.ghHost)
 			t.Chdir(t.TempDir())
-			content := `{"version":1,"gh-aw-version":"v1.4.4","control-plane":{"campaigns":{}}}`
+			content := `{"version":1,"gh-aw-version":"v1.4.8","control-plane":{"campaigns":{}}}`
 			writeTestFile(t, policyPath, content)
 			type contextKey struct{}
 			ctx := context.WithValue(context.Background(), contextKey{}, "marker")
@@ -59,7 +59,7 @@ func TestDoctorUnit(t *testing.T) {
 				checkContext(ctx)
 				calls = append(calls, args)
 				if args[0] == "aw" {
-					return "", "gh-aw version v1.4.4\n", nil
+					return "", "gh-aw version v1.4.8\n", nil
 				}
 				if len(args) == 2 && args[0] == "auth" {
 					return "", "unrelated host login is stale", errors.New("unscoped authentication failed")
@@ -119,12 +119,12 @@ func TestDoctorUnitFindings(t *testing.T) {
 	}{
 		{name: "missing gh", ghError: true, wantName: "github-cli", wantStatus: "fail"},
 		{name: "bad gh version", ghVersion: "unexpected", wantName: "github-cli", wantStatus: "fail"},
-		{name: "old gh", ghVersion: "gh version 2.67.0", policy: `{"version":1,"gh-aw-version":"v1.4.4"}`, awVersion: "v1.4.4", wantName: "github-cli", wantStatus: "fail"},
+		{name: "old gh", ghVersion: "gh version 2.67.0", policy: `{"version":1,"gh-aw-version":"v1.4.8"}`, awVersion: "v1.4.8", wantName: "github-cli", wantStatus: "fail"},
 		{name: "old gh-aw", policy: `{"version":1,"gh-aw-version":"v1.4.3"}`, awVersion: "v1.4.3", wantName: "gh-aw", wantStatus: "fail"},
 		{name: "missing gh-aw", awError: true, wantName: "gh-aw", wantStatus: "fail"},
 		{name: "empty gh-aw version", wantName: "gh-aw", wantStatus: "fail"},
-		{name: "authentication failure", policy: `{"version":1,"gh-aw-version":"v1.4.4"}`, awVersion: "v1.4.4", authError: true, wantName: "authentication", wantStatus: "fail"},
-		{name: "missing policy", awVersion: "v1.4.4", wantName: "policy", wantStatus: "fail"},
+		{name: "authentication failure", policy: `{"version":1,"gh-aw-version":"v1.4.8"}`, awVersion: "v1.4.8", authError: true, wantName: "authentication", wantStatus: "fail"},
+		{name: "missing policy", awVersion: "v1.4.8", wantName: "policy", wantStatus: "fail"},
 		{name: "invalid JSON", policy: "{", wantName: "policy", wantStatus: "fail"},
 		{name: "null policy", policy: "null", wantName: "policy", wantStatus: "fail"},
 		{name: "unsupported policy", policy: `{"version":2}`, wantName: "policy", wantStatus: "fail"},
@@ -133,8 +133,8 @@ func TestDoctorUnitFindings(t *testing.T) {
 		{name: "missing pin", policy: `{"version":1}`, wantName: "gh-aw-version", wantStatus: "fail"},
 		{name: "non-string pin", policy: `{"version":1,"gh-aw-version":1}`, wantName: "gh-aw-version", wantStatus: "fail"},
 		{name: "invalid pin", policy: `{"version":1,"gh-aw-version":"latest"}`, wantName: "gh-aw-version", wantStatus: "fail"},
-		{name: "pin unavailable", policy: `{"version":1,"gh-aw-version":"v1.4.4"}`, awError: true, wantName: "gh-aw-version", wantStatus: "skip"},
-		{name: "pin mismatch", policy: `{"version":1,"gh-aw-version":"v1.4.5"}`, awVersion: "v1.4.4", wantName: "gh-aw-version", wantStatus: "fail"},
+		{name: "pin unavailable", policy: `{"version":1,"gh-aw-version":"v1.4.8"}`, awError: true, wantName: "gh-aw-version", wantStatus: "skip"},
+		{name: "pin mismatch", policy: `{"version":1,"gh-aw-version":"v1.4.9"}`, awVersion: "v1.4.8", wantName: "gh-aw-version", wantStatus: "fail"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -217,7 +217,7 @@ func TestDoctorUnitCancellation(t *testing.T) {
 				if cancelDuring == args[0] {
 					cancel()
 				}
-				return "gh-aw version v1.4.4", "", nil
+				return "gh-aw version v1.4.8", "", nil
 			}, nil)
 			var stdout bytes.Buffer
 			root.SetOut(&stdout)
