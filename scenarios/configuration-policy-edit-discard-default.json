@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "configuration-policy-edit-discard-default",
+  "area": "configuration",
+  "task": "Open Settings, change Max Repositories in the policy, confirm it shows Modified locally with Copy updated JSON enabled, then Discard and confirm No changes",
+  "persona": "Platform engineer reviewing the rollout policy in Settings",
+  "expected": "Edit marks the policy Modified locally; Discard restores the original value and No changes",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "policy-max-repositories",
+    "path": "configuration-edit-discard",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "ingestion-health-fleet-coverage-default",
+  "status": "active",
+  "created_run_id": "47759594315",
+  "runs": [
+    {
+      "run_id": "47759594315",
+      "source_sha": "4fdecd236dbb2ed77606ee491d1094ba7839f8af",
+      "evaluated_at": "2026-12-07-06-20-00",
+      "outcome": "pass",
+      "note": "Edit showed Modified locally; Discard restored 6 and No changes. Only console noise: 404 on extension update (no local operator adapter)."
+    }
+  ]
+}

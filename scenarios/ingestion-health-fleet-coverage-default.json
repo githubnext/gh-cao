@@ -80,6 +80,13 @@
       "evaluated_at": "2026-12-07-05-50-00",
       "outcome": "blocked",
       "note": "Replay: table counts/runs-per-ingestion unavailable (transactions/operationalValues have no quality rows; fragment outside boundary); friction unavailable; coverage 0/3 expected (campaigns disabled). No error spans."
+    },
+    {
+      "run_id": "47759594315",
+      "source_sha": "4fdecd236dbb2ed77606ee491d1094ba7839f8af",
+      "evaluated_at": "2026-12-07-06-20-00",
+      "outcome": "blocked",
+      "note": "Replay: table counts/runs-per-ingestion unavailable (transactions/operationalValues lack quality rows; fragment outside boundary); friction unavailable (native collector gap); coverage 0/3 expected. No browser-journey error spans."
     }
   ]
 }
