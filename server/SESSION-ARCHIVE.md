@@ -46,9 +46,12 @@ every other field and definition is bit-exact). Four attempted candidates (the
 three tool-call graders and retries, whose harness attempt history is not
 expressible) remain unsupported. The
 [grader query feasibility tracker](../specs/session-archive-grader-queries.md)
-classifies all 35 upstream built-ins and the extensions each one needs.
-It preserves every original observation rather than reconciling invocations,
-usage totals, receipts or trajectory visits.
+distinguishes these 35 baseline graders from the [42 newer opt-ins](../specs/session-archive-grader-queries.md#15-december-upstream-graders).
+Protected request-accounting diagnostics are not a 24th accepted grade:
+usable archived counts do not prove that the collector saw every source row
+or that the producer did not flag a counter overflow. The archive preserves
+approved observations rather than reconciling invocations, usage totals,
+receipts or trajectory visits at capture.
 
 Explicit policy `provenanceFields: ["attemptId", "startupAttemptId"]` may retain
 those otherwise excluded harness provenance identifiers. It defaults to empty
