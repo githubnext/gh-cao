@@ -404,3 +404,43 @@ func TestHistorySessionModelRoutingEvidence(t *testing.T) {
 		t.Fatalf("routed=%d unrouted=%d, want most runs routed and some unrouted", routed, unrouted)
 	}
 }
+
+// Real agent requests report prompt-cache and reasoning tokens beside input and
+// output; the dashboard's token statistics need every class to be observable.
+func TestHistorySessionReportsEveryTokenClass(t *testing.T) {
+	for id := int64(1); id <= 40; id++ {
+		run := HistoricalRun{ID: id, Attempt: 1, CreatedAt: time.Unix(1_800_000_000, 0).UTC(), Conclusion: new("success")}
+		content, err := historySession("simulator/repo-00001", run, 9)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var read, wrote, reasoned, requests int
+		for line := range bytes.Lines(content) {
+			var event struct {
+				Type string
+				Data struct {
+					Usage struct {
+						InputTokens, OutputTokens, CacheReadInputTokens, CacheCreationInputTokens, ReasoningOutputTokens int
+					}
+				}
+			}
+			if err := json.Unmarshal(line, &event); err != nil {
+				t.Fatal(err)
+			}
+			if event.Type != "firewall.token_usage" {
+				continue
+			}
+			usage := event.Data.Usage
+			if usage.CacheReadInputTokens < 0 || usage.CacheCreationInputTokens < 0 || usage.ReasoningOutputTokens < 0 || usage.ReasoningOutputTokens > usage.OutputTokens {
+				t.Fatalf("run %d: implausible usage %+v", id, usage)
+			}
+			requests++
+			read += usage.CacheReadInputTokens
+			wrote += usage.CacheCreationInputTokens
+			reasoned += usage.ReasoningOutputTokens
+		}
+		if requests == 0 || read == 0 || wrote == 0 || reasoned == 0 {
+			t.Fatalf("run %d: cacheRead=%d cacheWrite=%d reasoning=%d over %d requests", id, read, wrote, reasoned, requests)
+		}
+	}
+}

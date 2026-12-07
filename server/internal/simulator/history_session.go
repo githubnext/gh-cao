@@ -131,6 +131,26 @@ func historyRoute(run HistoricalRun, seed int64) historyRoutingChoice {
 	return choice
 }
 
+// historyCacheUsage reports the prompt-cache and reasoning token classes a
+// real agent request carries beside its fresh input and output. The first turn
+// writes the shared context into the cache; later turns read it back, and a
+// large fresh input re-writes the part that changed. Reasoning tokens are a
+// share of the output. The values derive from the run, turn and the request's
+// own token counts instead of drawing from the session PRNG, so every other
+// draw of the session, and with it AIC and timing, stays unchanged.
+func historyCacheUsage(run HistoricalRun, turn, input, output int) (cacheRead, cacheWrite, reasoning int) {
+	context := 4_000 + int(uint64(run.ID)*2654435761%12_000) // #nosec G115 -- bounded deterministic fixture value.
+	switch {
+	case turn == 1:
+		cacheWrite = context
+	case input > 2:
+		cacheRead, cacheWrite = context, input/4
+	default:
+		cacheRead = context + (turn-1)*(output/2)
+	}
+	return cacheRead, cacheWrite, output * (10 + (turn+int(run.ID%3))%3*10) / 100
+}
+
 // historySession models the request/tool loop with synthetic placeholder prose.
 // Run IDs are unique across repositories in a history. A local PRNG makes
 // pagination, concurrent downloads and adapter choice irrelevant to replay.
@@ -216,9 +236,10 @@ func historySession(repository string, run HistoricalRun, seed int64) ([]byte, e
 				route.effort, run.ID, turn, route.effort)
 		}
 		mainAIC += float64(input+4*output) / 10_000
+		cacheRead, cacheWrite, reasoning := historyCacheUsage(run, turn, input, output)
 		event("firewall.token_usage", "firewall",
-			`{"requestId":"synthetic-%d-%d","provider":"copilot","model":"synthetic-model","status":200,"durationMs":%d,"aic":%.4f,"usage":{"inputTokens":%d,"outputTokens":%d}}`,
-			run.ID, turn, latency, float64(input+4*output)/10_000, input, output)
+			`{"requestId":"synthetic-%d-%d","provider":"copilot","model":"synthetic-model","status":200,"durationMs":%d,"aic":%.4f,"usage":{"inputTokens":%d,"outputTokens":%d,"cacheReadInputTokens":%d,"cacheCreationInputTokens":%d,"reasoningOutputTokens":%d}}`,
+			run.ID, turn, latency, float64(input+4*output)/10_000, input, output, cacheRead, cacheWrite, reasoning)
 		if code, message, warned := historySteering(run, seed, turn, turns); warned {
 			event("firewall.steering", "firewall", `{"code":"%s","status":"%s","message":%q}`, code, code, message)
 		}
