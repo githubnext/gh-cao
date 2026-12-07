@@ -469,8 +469,8 @@ func (s *Snapshot) activeSQL(ctx context.Context) ([]string, []string, error) {
 
 const activeColumns = "Namespace,Repository,RunId,RunAttempt,TraceId,ProjectionId"
 
-// sourceSQL projects exact pinned event rows. Its projection never includes
-// payload JSON, including for empty archives.
+// sourceSQL projects exact pinned event rows. Only trusted source lowerings
+// may request PayloadJSON internally; it is not an archive-events query field.
 func (s *Snapshot) sourceSQL(ctx context.Context, fields []string) (string, error) {
 	values, paths, err := s.activeSQL(ctx)
 	if err != nil {
@@ -655,7 +655,7 @@ func (s *Snapshot) Analytical(ctx context.Context, definition Definition) (Analy
 	if err != nil {
 		return AnalyticalResult{}, err
 	}
-	if err := plan.Require(AnalyticalCapabilities(10000)); err != nil {
+	if err := plan.Require(DuckDBAnalyticalCapabilities(10000)); err != nil {
 		return AnalyticalResult{}, err
 	}
 	if err := s.check(); err != nil {
@@ -669,7 +669,9 @@ func (s *Snapshot) Analytical(ctx context.Context, definition Definition) (Analy
 	sources := make([]string, 0, len(names))
 	for _, name := range names {
 		var source string
-		if item, ok := lookupItemSource(name); ok {
+		if name == compactionSource {
+			source, err = s.compactionSQL(combined)
+		} else if item, ok := lookupItemSource(name); ok {
 			source, err = s.itemSQL(combined, item)
 		} else {
 			source, err = s.sourceSQL(combined, inputs[name])
