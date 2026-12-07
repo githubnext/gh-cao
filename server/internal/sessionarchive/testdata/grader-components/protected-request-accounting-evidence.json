@@ -1,0 +1,67 @@
+{
+  "name": "protected-request-accounting-evidence",
+  "subject": "Observed protected firewall token-usage rows, grouped internally by nonempty, trim-stable projected string ID.",
+  "objective": "Count duplicate rows and classify ID groups by approved base input/output: withheld, conflicting, complete, or incomplete. Missing, invalid and null counts compare as no value; zero is valid.",
+  "acceptance": "Component only, not token-accounting-coverage. Counts do not certify collector inventory, warning paths, upstream masked IDs or overflow markers. Return no request IDs, token values or score.",
+  "queries": [{
+    "name": "by-key",
+    "subject": "Keep every trace. Only matching protected usage rows may enter a nonempty ID group.",
+    "from": "archive-events",
+    "compute": [
+      {"as":"protected","function":"and","args":[{"function":"and","args":[{"function":"equals","args":[{"field":"Component"},{"value":"firewall"}]},{"function":"equals","args":[{"field":"Phase"},{"value":"agent"}]}]},{"function":"if","args":[{"function":"equals","args":[{"field":"ProvenancePath"},{"value":"sandbox/firewall/logs/api-proxy-logs/token-usage.jsonl"}]},{"value":true},{"function":"equals","args":[{"field":"ProvenancePath"},{"value":"sandbox/firewall/audit/api-proxy-logs/token-usage.jsonl"}]}]}]},
+      {"as":"usageRow","function":"and","args":[{"field":"protected"},{"function":"equals","args":[{"field":"Type"},{"value":"firewall.token_usage"}]}]},
+      {"as":"idKey","function":"if","args":[{"function":"and","args":[{"field":"usageRow"},{"function":"equals","args":[{"field":"RequestIdString"},{"function":"trim","args":[{"field":"RequestIdString"}]}]}]},{"field":"RequestIdString"},{"value":""}]},
+      {"as":"baseOrMissing","function":"coalesce","args":[{"field":"InputTokens"},{"value":-1,"type":"integer"}]},
+      {"as":"outputOrMissing","function":"coalesce","args":[{"field":"OutputTokens"},{"value":-1,"type":"integer"}]}
+    ],
+    "aggregate": {
+      "by": ["Namespace","Repository","RunId","RunAttempt","TraceId","ProjectionId","PolicyDigest","EvidenceVersion","idKey"],
+      "values": [
+        {"field":"Sequence","as":"sourceCount","reducer":"count","filter":{"predicates":[{"field":"protected","equals":true}]}},
+        {"field":"Sequence","as":"usageCount","reducer":"count","filter":{"predicates":[{"field":"usageRow","equals":true}]}},
+        {"field":"Sequence","as":"excludedId","reducer":"count","filter":{"predicates":[{"field":"usageRow","equals":true},{"field":"RequestIdString","state":"excluded"}]}},
+        {"field":"Sequence","as":"redactedId","reducer":"count","filter":{"predicates":[{"field":"usageRow","equals":true},{"field":"RequestIdString","state":"redacted"}]}},
+        {"field":"baseOrMissing","as":"inputVariants","reducer":"distinct-count","filter":{"predicates":[{"field":"usageRow","equals":true}]}},
+        {"field":"outputOrMissing","as":"outputVariants","reducer":"distinct-count","filter":{"predicates":[{"field":"usageRow","equals":true}]}},
+        {"field":"Sequence","as":"both","reducer":"count","filter":{"predicates":[{"field":"usageRow","equals":true},{"field":"InputTokens","state":"valid"},{"field":"OutputTokens","state":"valid"}]}},
+        {"field":"Sequence","as":"excludedInput","reducer":"count","filter":{"predicates":[{"field":"usageRow","equals":true},{"field":"InputTokens","state":"excluded"}]}},
+        {"field":"Sequence","as":"excludedOutput","reducer":"count","filter":{"predicates":[{"field":"usageRow","equals":true},{"field":"OutputTokens","state":"excluded"}]}},
+        {"field":"Sequence","as":"redactedInput","reducer":"count","filter":{"predicates":[{"field":"usageRow","equals":true},{"field":"InputTokens","state":"redacted"}]}},
+        {"field":"Sequence","as":"redactedOutput","reducer":"count","filter":{"predicates":[{"field":"usageRow","equals":true},{"field":"OutputTokens","state":"redacted"}]}}
+      ]
+    },
+    "post-aggregate": [
+      {"as":"hidden","function":"sum","args":[{"function":"sum","args":[{"field":"excludedInput"},{"field":"excludedOutput"}]},{"function":"sum","args":[{"field":"redactedInput"},{"field":"redactedOutput"}]}]},
+      {"as":"consistent","function":"and","args":[{"function":"equals","args":[{"field":"inputVariants"},{"value":1}]},{"function":"equals","args":[{"field":"outputVariants"},{"value":1}]}]},
+      {"as":"classification","function":"if","args":[{"function":"equals","args":[{"field":"idKey"},{"value":""}]},{"value":"unkeyed"},{"function":"if","args":[{"function":"gt","args":[{"field":"hidden"},{"value":0}]},{"value":"withheld"},{"function":"if","args":[{"field":"consistent"},{"function":"if","args":[{"function":"gt","args":[{"field":"both"},{"value":0}]},{"value":"complete"},{"value":"incomplete"}]},{"value":"conflicting"}]}]}]}
+    ]
+  }],
+  "from": "by-key",
+  "aggregate": {
+    "by": ["Namespace","Repository","RunId","RunAttempt","TraceId","ProjectionId","PolicyDigest","EvidenceVersion"],
+    "values": [
+      {"field":"sourceCount","as":"sourceRows","reducer":"sum"},
+      {"field":"usageCount","as":"protectedUsageRows","reducer":"sum"},
+      {"field":"usageCount","as":"unkeyed","reducer":"sum","filter":{"predicates":[{"field":"classification","equals":"unkeyed"}]}},
+      {"field":"excludedId","as":"excludedIdRows","reducer":"sum"},
+      {"field":"redactedId","as":"redactedIdRows","reducer":"sum"},
+      {"field":"idKey","as":"projectedIdGroups","reducer":"count"},
+      {"field":"idKey","as":"completeGroups","reducer":"count","filter":{"predicates":[{"field":"classification","equals":"complete"}]}},
+      {"field":"idKey","as":"incompleteGroups","reducer":"count","filter":{"predicates":[{"field":"classification","equals":"incomplete"}]}},
+      {"field":"idKey","as":"conflictingGroups","reducer":"count","filter":{"predicates":[{"field":"classification","equals":"conflicting"}]}},
+      {"field":"idKey","as":"withheldGroups","reducer":"count","filter":{"predicates":[{"field":"classification","equals":"withheld"}]}}
+    ]
+  },
+  "post-aggregate": [
+    {"as":"unexpectedTypeRows","function":"difference","args":[{"field":"sourceRows"},{"field":"protectedUsageRows"}]},
+    {"as":"ungroupableRows","function":"coalesce","args":[{"field":"unkeyed"},{"value":0}]},
+    {"as":"duplicateRows","function":"difference","args":[{"function":"difference","args":[{"field":"protectedUsageRows"},{"field":"ungroupableRows"}]},{"field":"projectedIdGroups"}]},
+    {"as":"availability","function":"if","args":[{"function":"gt","args":[{"field":"projectedIdGroups"},{"value":0}]},{"value":"observed"},{"value":"unavailable"}]},
+    {"as":"reason","function":"if","args":[{"function":"gt","args":[{"field":"protectedUsageRows"},{"value":0}]},{"function":"if","args":[{"function":"gt","args":[{"field":"projectedIdGroups"},{"value":0}]},{"value":"projected-fields-only"},{"value":"no-groupable-id"}]},{"value":"no-observed-protected-usage"}]}
+  ],
+  "select": [
+    {"field":"Namespace"},{"field":"Repository"},{"field":"RunId"},{"field":"RunAttempt"},{"field":"TraceId"},{"field":"ProjectionId"},{"field":"PolicyDigest"},{"field":"EvidenceVersion"},
+    {"field":"protectedUsageRows"},{"field":"unexpectedTypeRows"},{"field":"ungroupableRows"},{"field":"excludedIdRows"},{"field":"redactedIdRows"},{"field":"projectedIdGroups"},{"field":"duplicateRows"},
+    {"field":"completeGroups"},{"field":"incompleteGroups"},{"field":"conflictingGroups"},{"field":"withheldGroups"},{"field":"availability"},{"field":"reason"}
+  ]
+}
