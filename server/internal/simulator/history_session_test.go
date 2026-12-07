@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -116,6 +117,67 @@ func TestHistorySessionReplayAndTurnShape(t *testing.T) {
 	}
 	if !short || !long {
 		t.Fatal("varying scenario seeds did not exercise both short and long sessions")
+	}
+}
+
+func TestHistoryRequestLatencyDistribution(t *testing.T) {
+	scenario := Scenario{Seed: 17, History: &History{Days: 10, RunsPerDay: 100, AsOf: "2026-12-01T00:00:00Z"}}
+	type request struct{ output, latency int }
+	var requests []request
+	for offset := range 1000 {
+		run := scenario.HistoricalRun(0, offset)
+		content, err := historySession(repositoryName(0), run, scenario.Seed)
+		if err != nil {
+			t.Fatal(err)
+		}
+		previous := run.CreatedAt
+		for line := range bytes.Lines(content) {
+			var event struct {
+				Type      string
+				Timestamp time.Time
+				Data      struct {
+					Stage      string
+					DurationMs int
+					Usage      struct{ OutputTokens int }
+				}
+			}
+			if err := json.Unmarshal(line, &event); err != nil {
+				t.Fatal(err)
+			}
+			if event.Type == "firewall.model_routing" && event.Data.Stage == "request" {
+				continue // routing annotation shares the request timestamp
+			}
+			if event.Type == "firewall.token_usage" {
+				if elapsed := event.Timestamp.Sub(previous).Milliseconds(); elapsed != int64(event.Data.DurationMs) {
+					t.Fatalf("request took %d ms on event clock, reported %d ms", elapsed, event.Data.DurationMs)
+				}
+				requests = append(requests, request{event.Data.Usage.OutputTokens, event.Data.DurationMs})
+			}
+			previous = event.Timestamp
+		}
+	}
+	if len(requests) < 3000 {
+		t.Fatalf("only %d requests in synthetic cohort", len(requests))
+	}
+	checkQuantile := func(label string, sample []request, percentile, want int) {
+		t.Helper()
+		latencies := make([]int, len(sample))
+		for i, r := range sample {
+			latencies[i] = r.latency
+		}
+		slices.Sort(latencies)
+		if got := latencies[(len(sample)-1)*percentile/100]; got < want*85/100 || got > want*115/100 {
+			t.Errorf("%s p%d latency = %d ms; want %d ms within 15%%", label, percentile, got, want)
+		}
+	}
+	checkQuantile("all requests", requests, 50, 4635)
+	checkQuantile("all requests", requests, 95, 41804)
+
+	// Compare by output rank instead of raw output size: token volume itself
+	// has not been recalibrated in this feature.
+	slices.SortStableFunc(requests, func(a, b request) int { return a.output - b.output })
+	for q, want := range []int{1888, 3301, 7553, 27821} {
+		checkQuantile(fmt.Sprintf("output quartile %d", q+1), requests[q*len(requests)/4:(q+1)*len(requests)/4], 50, want)
 	}
 }
 

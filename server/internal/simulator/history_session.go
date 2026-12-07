@@ -156,9 +156,9 @@ func historyCacheUsage(run HistoricalRun, turn, input, output int) (cacheRead, c
 // pagination, concurrent downloads and adapter choice irrelevant to replay.
 func historySession(repository string, run HistoricalRun, seed int64) ([]byte, error) {
 	rng := rand.New(rand.NewPCG(uint64(seed), uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
-	turns := 2 + rng.IntN(4)
-	if rng.IntN(16) == 0 {
-		turns = 16 + rng.IntN(17)
+	turns := historyShortTurnsMin + rng.IntN(historyShortTurnsSpan)
+	if rng.IntN(historyLongSessionEvery) == 0 {
+		turns = historyLongTurnsMin + rng.IntN(historyLongTurnsSpan)
 	}
 	conclusion, err := json.Marshal(run.Conclusion)
 	if err != nil {
@@ -216,6 +216,7 @@ func historySession(repository string, run HistoricalRun, seed int64) ([]byte, e
 			`{"schema":"model-routing/v0.28.70","stage":"selection","provider":"copilot","objective":{"goal":"cost","mode":"economy"},"labels":{"task_type":"chore","scope":"repository","task_complexity":%q},"mode":"economy","classifierAttempts":1,"degradedClassification":false,"selectedModel":"synthetic-model","selectedEffort":%q,"router":{"name":"gh-aw-router","version":"0.1.3"},"latencyMs":%d,"eligibleChoices":3,"catalogueOverlap":3}`,
 			route.complexity, route.effort, route.latencyMs)
 	}
+	latencyRNG := rand.New(rand.NewPCG(uint64(seed)^0x1a7e9c, uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
 	var weightedTokens int
 	var mainAIC float64
 	for turn := 1; turn <= turns; turn++ {
@@ -223,11 +224,12 @@ func historySession(repository string, run HistoricalRun, seed int64) ([]byte, e
 		if turn == 1 || rng.IntN(4) == 0 {
 			input = 1000 + rng.IntN(30_000)
 		}
-		output := 90 + rng.IntN(500)
-		if turns >= 16 && rng.IntN(8) == 0 {
-			output += 1000 + rng.IntN(4000)
+		output := historyOutputMin + rng.IntN(historyOutputSpan)
+		if turns >= historyLongTurnsMin && rng.IntN(historyOutputBoostEvery) == 0 {
+			output += historyBoostMin + rng.IntN(historyBoostSpan)
 		}
-		latency := 900 + 3*output + rng.IntN(1000)
+		_ = rng.IntN(1000) // Preserve the stream position of subsequent token and tool draws.
+		latency := historyRequestLatency(latencyRNG, output)
 		elapsed += latency
 		weightedTokens += input + 4*output
 		if route.routed {
