@@ -277,8 +277,9 @@ function runFailureMetadata(raw, enriched) {
     raw.failureLog,
     raw.failure_log
   );
+  const explicitFailureJob = firstOptionalString(enriched.failure_job, raw.failureJob, raw.failure_job);
   return {
-    failureJob: firstOptionalString(enriched.failure_job, raw.failureJob, raw.failure_job, job.name),
+    failureJob: firstOptionalString(explicitFailureJob, job.name),
     failureMessage: firstOptionalString(
       enriched.failure_message,
       enriched.failure_detail,
@@ -286,8 +287,20 @@ function runFailureMetadata(raw, enriched) {
       raw.failure_message
     ),
     failureStep: firstOptionalString(enriched.failure_step, raw.failureStep, raw.failure_step, step.name),
-    failureLog
+    failureLog,
+    failedJobConclusion: failedJob && !explicitFailureJob ? firstOptionalString(job.conclusion) : undefined
   };
+}
+
+/**
+ * Native collection retains the attempt's job listing but never job steps or
+ * log text, so a failed job's recorded conclusion is the only detail available.
+ * @param {{ failureJob?: string, failedJobConclusion?: string }} failure
+ */
+function failedJobDetail(failure) {
+  return failure.failureJob && failure.failedJobConclusion
+    ? `Job ${failure.failureJob} concluded ${failure.failedJobConclusion}`
+    : undefined;
 }
 
 /** @param {Record<string, unknown>} run */
@@ -1630,7 +1643,7 @@ function createCachedGhAwJsonlAccumulator(options) {
         failureMessage: failure.failureMessage,
         failureStep: failure.failureStep,
         failureLog: failure.failureLog,
-        failureDetail: failure.failureMessage ?? failure.failureStep,
+        failureDetail: failure.failureMessage ?? failure.failureStep ?? failedJobDetail(failure),
         terminalOutcome: reportIncomplete ? 'report_incomplete' : undefined,
         terminalOutcomeDetail: reportIncomplete
           ? 'The agent reported that required evidence or access was unavailable.'

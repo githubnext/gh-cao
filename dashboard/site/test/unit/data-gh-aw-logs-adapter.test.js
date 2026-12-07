@@ -572,6 +572,76 @@ describe('gh-aw logs adapter', () => {
     ]));
   });
 
+  it('names the failed job when native collection retains only the job listing', () => {
+    const content = JSON.stringify({
+      schema_version: 5,
+      kind: 'run',
+      run: {
+        run_id: 405,
+        run_attempt: 1,
+        organization: 'githubnext',
+        repository: 'githubnext/gh-cao',
+        workflow_name: 'Simulated',
+        workflow_path: '.github/workflows/simulated.md',
+        status: 'completed',
+        conclusion: 'failure',
+        created_at: '2026-09-09T04:00:00Z',
+        updated_at: '2026-09-09T04:01:00Z',
+        job_details: [{ id: 91, name: 'agent', conclusion: 'failure' }]
+      }
+    });
+
+    const batch = normalize(adaptCachedGhAwJsonl(content, {
+      context: JSON.parse(readFileSync(join(fixtureRoot, 'context.json'), 'utf8'))
+    }).observations);
+
+    expect(batch.runs).toEqual([expect.objectContaining({
+      failureJob: 'agent',
+      failureDetail: 'Job agent concluded failure'
+    })]);
+    expect(batch.runs[0].failureMessage).toBeUndefined();
+  });
+
+  it('prefers explicit failure metadata over a mismatched failed job listing', () => {
+    const adapt = (/** @type {Record<string, unknown>} */ failure) => {
+      const content = JSON.stringify({
+        schema_version: 5,
+        kind: 'run',
+        run: {
+          run_id: 406,
+          run_attempt: 1,
+          organization: 'githubnext',
+          repository: 'githubnext/gh-cao',
+          workflow_name: 'Simulated',
+          workflow_path: '.github/workflows/simulated.md',
+          status: 'completed',
+          conclusion: 'failure',
+          created_at: '2026-09-09T04:00:00Z',
+          updated_at: '2026-09-09T04:01:00Z',
+          job_details: [{ id: 92, name: 'listed-job', conclusion: 'failure' }],
+          ...failure
+        }
+      });
+
+      return normalize(adaptCachedGhAwJsonl(content, {
+        context: JSON.parse(readFileSync(join(fixtureRoot, 'context.json'), 'utf8'))
+      }).observations).runs[0];
+    };
+
+    expect(adapt({ failure_job: 'explicit-job' })).toMatchObject({
+      failureJob: 'explicit-job'
+    });
+    expect(adapt({ failure_job: 'explicit-job' }).failureDetail).toBeUndefined();
+    expect(adapt({
+      failure_job: 'explicit-job',
+      failure_message: 'Explicit failure message'
+    })).toMatchObject({
+      failureJob: 'explicit-job',
+      failureMessage: 'Explicit failure message',
+      failureDetail: 'Explicit failure message'
+    });
+  });
+
   it('retains failed job diagnostics and runtime metadata for driver exits', () => {
     const content = JSON.stringify({
       schema_version: 2,
