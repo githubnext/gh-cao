@@ -2,6 +2,7 @@
   "upstreamRepository": "github/gh-aw",
   "upstreamRevision": "b96bac1558ac1d844089e5ee613264756e8f06e8",
   "sources": [
+    {"name":"context_memory_evidence_graders.cjs","blob":"3090b9660f48dbf4bf5d357f2d975719d9beda03","sha256":"c26ae97be38d60a8fe11d2d7fd9b735d1278e2a264559e6b11fec70d2862f073"},
     {"name":"request_evidence_graders.cjs","blob":"bc73223a85ffc1366bb1eaff4091a5b6316f23dd","sha256":"041a67c0ad13dda1dbfadd4768394d3dbaec319edbf4eaf0ba40cad662afa430"},
     {"name":"context_evidence_graders.cjs","blob":"e0aab77581311154c9b249dd0e8da776c197b71c","sha256":"de79eaefbeb22b34f727ad38210194f17f2df8cf6cc66f74201d086adac767d0"},
     {"name":"grader_session.cjs","blob":"244b04f41c588dddeb117378befb78e0de5d2785","sha256":"792331db2654e82eed914e01f7d4801804e9bb1c6b9209827c2b1b983bbb3db8"},

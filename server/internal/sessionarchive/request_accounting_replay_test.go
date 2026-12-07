@@ -76,7 +76,7 @@ func TestDuckDBProtectedRequestAccountingIntegration(t *testing.T) {
 			[]string{"requestId"}, counts{rows: 1, groups: 1, held: 1}, "projected-fields-only"},
 		{"no-matching-source", outside, nil, counts{}, "no-observed-protected-usage"},
 	}
-	// The same original events are graded by verify-session-request-accounting.mjs.
+	// The same original events are graded by verify-session-evidence-graders.mjs.
 	// Its upstream expected value can differ even when every projected count agrees.
 	oracle, err := os.ReadFile("testdata/request-accounting-oracle.json")
 	if err != nil {

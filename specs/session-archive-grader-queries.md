@@ -1162,8 +1162,8 @@ include two traces that expose the danger of treating typed validity as
 coverage: identical promoted zero input/output counts score **1** normally
 and **0** when the producer marks input overflowed. A truncated inventory
 makes the score **null** despite a complete-looking row. Run
-`node scripts/verify-session-request-accounting.mjs` to check the cases against
-the actual upstream analyzer and its [pinned dependencies](../server/internal/sessionarchive/testdata/request-accounting-source-pins.json).
+`node scripts/verify-session-evidence-graders.mjs` to check the cases against
+the actual upstream analyzer and its [pinned dependencies](../server/internal/sessionarchive/testdata/december-grader-source-pins.json).
 This does not move the previously accepted replay pin or establish ADX parity.
 
 To use the [protected request accounting definition](../server/internal/sessionarchive/testdata/grader-components/protected-request-accounting-evidence.json),
