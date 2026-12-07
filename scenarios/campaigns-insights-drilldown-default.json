@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "campaigns-insights-drilldown-default",
+  "area": "campaigns",
+  "task": "From Campaigns open one campaign and inspect its Insights, Failures, Reports and Memory tabs, then check Maintenance Campaigns update state",
+  "persona": "Campaign owner checking whether synthetic campaigns are running and up to date",
+  "expected": "Campaign list, tabs and maintenance update states render; empty run/failure/report panels are correct when campaigns are disabled",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "single-campaign-detail",
+    "path": "campaigns-drilldown-tabs",
+    "data_condition": "campaigns-disabled"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "ingestion-health-fleet-coverage-default",
+  "status": "active",
+  "created_run_id": "47756412991",
+  "runs": [
+    {
+      "run_id": "47756412991",
+      "source_sha": "4fdecd236dbb2ed77606ee491d1094ba7839f8af",
+      "evaluated_at": "2026-12-07-05-50-00",
+      "outcome": "expected-empty",
+      "note": "All campaigns disabled so no attempts/dispatches/reports; update-available state for dependency-refresh shown; Marketplace unavailable (no registry credentials)."
+    }
+  ]
+}
