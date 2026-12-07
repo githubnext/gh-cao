@@ -66,6 +66,13 @@
       "evaluated_at": "2026-12-07-03-45-00",
       "outcome": "blocked",
       "note": "Coverage 0/3 (no worker dispatch runs), table counts/runs-per-ingestion (derived union over unavailable transactions/operationalValues; fragment outside boundary), friction unavailable (native collector); no fix in boundary."
+    },
+    {
+      "run_id": "47745388923",
+      "source_sha": "4fdecd236dbb2ed77606ee491d1094ba7839f8af",
+      "evaluated_at": "2026-12-07-04-25-00",
+      "outcome": "blocked",
+      "note": "Replay: coverage 0/3 and campaign dispatches expected-empty (campaigns disabled); table counts/runs-per-ingestion (unavailable transactions/operationalValues union) and friction unavailable remain outside boundary."
     }
   ]
 }

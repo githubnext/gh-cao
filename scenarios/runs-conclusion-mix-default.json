@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "runs-conclusion-mix-default",
+  "area": "runs",
+  "task": "On the Runs page, compare the daily outcome chart with the run table conclusion mix and find runs without a conclusion",
+  "persona": "Release engineer checking run outcome health across the fleet",
+  "expected": "Chart totals equal table counts per conclusion; runs lacking a conclusion are visible",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "run-conclusions",
+    "path": "navigation-runs-chart-vs-table",
+    "data_condition": "unobserved-conclusions"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "ingestion-health-fleet-coverage-default",
+  "status": "active",
+  "created_run_id": "47745388923",
+  "runs": [
+    {
+      "run_id": "47745388923",
+      "source_sha": "4fdecd236dbb2ed77606ee491d1094ba7839f8af",
+      "evaluated_at": "2026-12-07-04-25-00",
+      "outcome": "pass",
+      "note": "Chart 10 failed/39 successful/35 other equals table conclusions; blank conclusions are deliberate simulator unobserved runs."
+    }
+  ]
+}
