@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "engines-models-token-classes-default",
+  "area": "engines-models",
+  "task": "On Models & Agents compare input, output, cache read, cache write and reasoning token statistics per agent/model",
+  "persona": "Platform engineer auditing token and prompt-cache usage of copilot workflows",
+  "expected": "Token statistics table shows min/avg/max for every token class",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "agent-model-token-classes",
+    "path": "navigation-engines-models",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "cost-spend-by-repository-default",
+  "status": "active",
+  "created_run_id": "47847209182",
+  "runs": [
+    {
+      "run_id": "47847209182",
+      "source_sha": "07ad8e8f9906c01d651a1970fbf6cf6274a9cfa6",
+      "evaluated_at": "2026-12-07-15-20-00",
+      "outcome": "fixed",
+      "note": "Cache read/write and reasoning columns were blank; simulator usage lacked those token classes; added them, columns populate."
+    }
+  ]
+}
