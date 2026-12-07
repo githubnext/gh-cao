@@ -82,27 +82,40 @@ func (a *azuriteTransport) RoundTrip(request *http.Request) (*http.Response, err
 	return a.local.RoundTrip(mapped)
 }
 
-func TestAzuriteBlobStoreIntegration(t *testing.T) {
-	endpoint := os.Getenv("CAO_AZURITE_BLOB_URL")
-	if endpoint == "" {
-		t.Skip("requires official Azurite; run CAO_ASPIRE_AZURITE=true npm run dashboard:aspire")
+// azuriteSettings parses the Azurite connection string Aspire injects for the
+// "azurite" reference.
+func azuriteSettings() map[string]string {
+	settings := map[string]string{}
+	for part := range strings.SplitSeq(os.Getenv("ConnectionStrings__azurite"), ";") {
+		if name, value, ok := strings.Cut(part, "="); ok {
+			settings[name] = value
+		}
 	}
-	account := os.Getenv("CAO_AZURITE_ACCOUNT")
+	return settings
+}
+
+func TestAzuriteBlobStoreIntegration(t *testing.T) {
+	settings := azuriteSettings()
+	endpoint := settings["BlobEndpoint"]
+	if endpoint == "" {
+		t.Skip("requires Azurite; run CAO_ASPIRE_AZURITE=true npm run dashboard:aspire")
+	}
+	account := settings["AccountName"]
 	if !accountPattern.MatchString(account) {
-		t.Fatal("Azurite requires an explicit synthetic account")
+		t.Fatal("Azurite requires an explicit emulator account")
 	}
 	target, err := url.Parse(endpoint)
-	if err != nil || target.Path != "/"+account {
-		t.Fatal("Azurite requires the exact path-style synthetic account endpoint")
+	if err != nil || strings.TrimSuffix(target.Path, "/") != "/"+account {
+		t.Fatal("Azurite requires the exact path-style emulator account endpoint")
 	}
 	local, err := simulator.NewLocalTransport(endpoint)
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(local.CloseIdleConnections)
-	key, err := base64.StdEncoding.DecodeString(os.Getenv("CAO_AZURITE_KEY"))
-	if err != nil || len(key) != 32 {
-		t.Fatal("Azurite requires a synthetic 32-byte account key")
+	key, err := base64.StdEncoding.DecodeString(settings["AccountKey"])
+	if err != nil || len(key) == 0 {
+		t.Fatal("Azurite requires the emulator account key")
 	}
 	client := &http.Client{Transport: &azuriteTransport{local: local, target: target, account: account, key: key},
 		Timeout: 5 * time.Second, CheckRedirect: rejectRedirect}

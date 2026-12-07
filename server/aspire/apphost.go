@@ -122,7 +122,7 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	azurite, err := resolveAzurite(os.Getenv)
+	azurite, err := azuriteEnabled(os.Getenv)
 	if err != nil {
 		return err
 	}
@@ -142,7 +142,7 @@ func run() error {
 	accessSecret := builder.AddParameter("dashboard-access-token",
 		&aspire.AddParameterOptions{Value: &accessToken, Secret: ptr(true)})
 
-	var postgres aspire.PostgresServerResource
+	var database aspire.PostgresDatabaseResource
 	var adminURL, runtimeURL *aspire.ReferenceExpression
 	if external != nil {
 		adminURL = aspire.RefExpr(external.connectionFormat("%s:%s", "sslmode=disable"),
@@ -153,15 +153,16 @@ func run() error {
 		// Mirror the CLI-managed container: PostgreSQL 16, the bootstrap
 		// administrator and database, and the raised lock table the canonical
 		// stores need during bootstrap.
-		postgres = builder.AddPostgres("postgres",
+		postgres := builder.AddPostgres("postgres",
 			aspire.AddPostgresUserName(postgresUser), aspire.AddPostgresPassword(postgresPassword)).
 			WithImageTag(postgresImageTag).
-			WithEnvironment("POSTGRES_DB", postgresDatabase).
 			WithArgs([]string{"-c", "max_locks_per_transaction=512"})
 		if !ephemeral {
 			postgres.WithDataVolume(&aspire.WithDataVolumeOptions{Name: ptr(postgresDataVolume)}).
 				WithLifetime(aspire.ContainerLifetimePersistent)
 		}
+		database = postgres.AddDatabase("cao-dashboard-db",
+			&aspire.AddDatabaseOptions{DatabaseName: ptr(postgresDatabase)})
 
 		// provision-local only accepts a loopback IP literal, so the URL is built
 		// from 127.0.0.1 and the allocated host port rather than the "localhost"
@@ -183,8 +184,8 @@ func run() error {
 		WithEnvironment("CAO_DATABASE_ADMIN_URL", adminURL).
 		WithEnvironment("CAO_LOCAL_POSTGRES_RUNTIME_PASSWORD", runtimeSecret).
 		WithEnvironment("DEBUG", "cao:database:*")
-	if postgres != nil {
-		provision.WithParentRelationship(postgres).WaitFor(postgres)
+	if database != nil {
+		provision.WithParentRelationship(database).WaitFor(database)
 	}
 
 	site := builder.AddExecutable("site", "npm", layout.root,
@@ -230,8 +231,8 @@ func run() error {
 		// the Aspire VS Code extension.
 		dashboard.WithDelveServer()
 	}
-	if azurite != nil {
-		configureAzurite(builder, azurite, layout)
+	if azurite {
+		configureAzurite(builder, layout)
 	}
 
 	return buildAndRun(builder)

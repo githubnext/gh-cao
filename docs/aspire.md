@@ -18,14 +18,15 @@ flags and environment variables you would otherwise set by hand.
 
 | Resource | What it is |
 |----------|------------|
-| `postgres` | A PostgreSQL 16 container with the `cao_bootstrap` admin user, the `cao_dashboard` database, and `max_locks_per_transaction=512`. It keeps running between sessions and stores its data in the `cao-aspire-postgres-data` volume. |
+| `postgres` | A PostgreSQL 16 container with the `cao_bootstrap` admin user and `max_locks_per_transaction=512`. It keeps running between sessions and stores its data in the `cao-aspire-postgres-data` volume. |
+| `cao-dashboard-db` | The `cao_dashboard` database on `postgres`, created by Aspire when it doesn't exist. |
 | `provision` | A one-time run of `cao-dashboard database provision-local --namespace <namespace>`. It creates the schema and resets the runtime role password, so each session gets a fresh password. |
 | `site` | Runs `npm --prefix dashboard/site run build -- dist ../../.github/workflows/cao.json` with `CAO_DASHBOARD_PROFILE=server`. |
 | `dashboard` | Runs `cao-dashboard serve --site dashboard/site/dist` on `127.0.0.1` with the runtime database URL, a random access token for this session, the marketplace policy path, and OTLP/HTTP telemetry export. Unless collection is off, `serve` also runs the native collector in the same process: a backfill, then one polling worker that writes to the namespace. |
 | `inventory` | A one-time run of `cao-dashboard provision-inventory`. It pins the reviewed native inventory and its SHA-256 digest in the namespace, because native collection refuses to start without them. It is absent when collection is off. |
 | `github-simulator` | Runs only in `simulator` collection mode. It is `cao-dashboard simulate-api`, a local GitHub REST API that serves synthetic repositories and workflow runs to the collector. |
-| `azurite` | Runs only when `CAO_ASPIRE_AZURITE=true`. It is the official Azurite Blob emulator image, `mcr.microsoft.com/azure-storage/azurite`, started with a random account key for this session. See [Local Azure emulation](#local-azure-emulation). |
-| `azurite-blob-test` | Runs only when `CAO_ASPIRE_AZURITE=true`. It is a one-time run of the session archive Blob adapter conformance test against `azurite`. |
+| `storage`, `blobs` | Run only when `CAO_ASPIRE_AZURITE=true`. An Azure Storage resource run as the Azurite emulator through the Aspire Azure Storage integration, and its Blob service. See [Local Azure emulation](#local-azure-emulation). |
+| `azurite-blob-test` | Runs only when `CAO_ASPIRE_AZURITE=true`. It is a one-time run of the session archive Blob adapter conformance test against `blobs`. |
 
 The dashboard starts only after `provision`, `site`, and (when collecting)
 `inventory` and `github-simulator` are ready. Its health check
@@ -249,11 +250,10 @@ Set `CAO_ASPIRE_AZURITE=true` to emulate that storage locally:
 CAO_ASPIRE_AZURITE=true npm run dashboard:aspire
 ```
 
-The AppHost adds a plain container resource for the official Azurite image from
-the Microsoft Container Registry. It doesn't use the Aspire Azure Storage
-hosting integration. Each session generates a
-fresh 32-byte account key for the synthetic `caoaspire` account and stores it
-as a secret parameter. The `azurite-blob-test` resource then runs
+The AppHost adds an Azure Storage resource with `RunAsEmulator()`, so Aspire
+runs its pinned Azurite image with the well-known emulator account. The
+`azurite-blob-test` resource references the Blob service as `azurite`, reads
+the emulator connection string from `ConnectionStrings__azurite`, and runs
 `TestAzuriteBlobStoreIntegration` against the emulator: immutable object writes,
 leased pointer compare-and-swap, deletion, and cancellation. Re-run it from the
 Aspire dashboard after changing the adapter.
