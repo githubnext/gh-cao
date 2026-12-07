@@ -8,13 +8,13 @@ import { promisify } from "node:util";
 const execute = promisify(execFile);
 const helper = resolve("scripts/container-engine.sh");
 
-test("local telemetry npm commands preserve explicit container engine selection", async () => {
+test("local telemetry npm commands use their respective launchers", async () => {
   const { scripts } = JSON.parse(await readFile(resolve("package.json"), "utf8"));
-  for (const service of ["aspire", "lgtm"]) {
-    for (const [action, args] of [["up", "up -d"], ["down", "down"]]) {
-      assert.equal(scripts[`dashboard:server:${service}-${action}`],
-        `bash scripts/container-compose.sh -f server/${service}-compose.yml ${args}`);
-    }
+  assert.equal(scripts["dashboard:server:aspire"],
+    "ASPIRE_CLI_TELEMETRY_OPTOUT=true aspire dashboard run --frontend-url http://127.0.0.1:18888 --otlp-http-url http://127.0.0.1:4318 --otlp-grpc-url http://127.0.0.1:4317 --non-interactive");
+  for (const [action, args] of [["up", "up -d"], ["down", "down"]]) {
+    assert.equal(scripts[`dashboard:server:lgtm-${action}`],
+      `bash scripts/container-compose.sh -f server/lgtm-compose.yml ${args}`);
   }
 });
 
