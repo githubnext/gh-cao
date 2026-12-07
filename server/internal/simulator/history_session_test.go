@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -338,5 +339,68 @@ func TestHistorySessionExperimentEvidence(t *testing.T) {
 	}
 	if scoreOfSuccess == 0 || scoreOfFailure == 0 || successSum/float64(scoreOfSuccess) <= failureSum/float64(scoreOfFailure) {
 		t.Fatal("successful runs should score higher than failed runs")
+	}
+}
+
+func TestHistorySessionModelRoutingEvidence(t *testing.T) {
+	scenario := Scenario{Seed: 23, History: &History{Days: 10, RunsPerDay: 24, AsOf: "2026-12-01T00:00:00Z"}}
+	var routed, unrouted int
+	for offset := range 240 {
+		run := scenario.HistoricalRun(0, offset)
+		session, err := historySession("simulator/repo-00001", run, scenario.Seed)
+		if err != nil {
+			t.Fatal(err)
+		}
+		replay, _ := historySession("simulator/repo-00001", run, scenario.Seed)
+		if !bytes.Equal(session, replay) {
+			t.Fatalf("run %d did not replay", run.ID)
+		}
+		counts := map[string]int{}
+		stages := map[string]int{}
+		var baselinePhase string
+		var identified bool
+		for line := range bytes.Lines(session) {
+			var event struct {
+				Type       string
+				Provenance struct{ Phase string }
+				Data       struct {
+					Stage      string
+					Repository string
+					RunID      string `json:"runId"`
+				}
+			}
+			if err := json.Unmarshal(line, &event); err != nil {
+				t.Fatal(err)
+			}
+			counts[event.Type]++
+			switch event.Type {
+			case "firewall.model_routing":
+				stages[event.Data.Stage]++
+			case "model.baseline_estimate":
+				baselinePhase = event.Provenance.Phase
+			case "workflow.info":
+				identified = event.Data.Repository == "simulator/repo-00001" && event.Data.RunID == strconv.FormatInt(run.ID, 10)
+			}
+		}
+		if run.Conclusion == nil {
+			continue
+		}
+		if !identified {
+			t.Fatalf("run %d workflow.info lacks its repository and run identity", run.ID)
+		}
+		if counts["model.config"] == 0 {
+			unrouted++
+			if counts["firewall.model_routing"] != 0 || counts["model.baseline_estimate"] != 0 {
+				t.Fatalf("run %d without routing recorded routing evidence", run.ID)
+			}
+			continue
+		}
+		routed++
+		if stages["selection"] != 1 || stages["request"] != counts["firewall.token_usage"] || counts["model.baseline_estimate"] != 1 || baselinePhase != "conclusion" {
+			t.Fatalf("run %d routing evidence: stages=%v counts=%v baseline phase=%q", run.ID, stages, counts, baselinePhase)
+		}
+	}
+	if routed == 0 || unrouted == 0 || routed < unrouted {
+		t.Fatalf("routed=%d unrouted=%d, want most runs routed and some unrouted", routed, unrouted)
 	}
 }

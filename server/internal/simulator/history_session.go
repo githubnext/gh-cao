@@ -110,6 +110,27 @@ func historyEvaluate(run HistoricalRun, seed int64) historyEvaluation {
 	return result
 }
 
+// historyRouting reports whether the workflow runs behind gh-aw model routing
+// and the proxy's pick for the run. About seven runs in ten are routed, as a
+// fleet that has adopted routing for most but not all workflows would be; the
+// pick stays on the synthetic model so token accounting is unchanged. The
+// separate PRNG keeps every other draw of the session unchanged.
+type historyRoutingChoice struct {
+	routed     bool
+	effort     string
+	complexity string
+	latencyMs  int
+}
+
+func historyRoute(run HistoricalRun, seed int64) historyRoutingChoice {
+	rng := rand.New(rand.NewPCG(uint64(seed)^0x20d7e, uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
+	choice := historyRoutingChoice{routed: rng.IntN(10) < 7}
+	choice.effort = [...]string{"low", "medium", "high"}[rng.IntN(3)]
+	choice.complexity = [...]string{"easy", "medium", "hard"}[rng.IntN(3)]
+	choice.latencyMs = 300 + rng.IntN(900)
+	return choice
+}
+
 // historySession models the request/tool loop with synthetic placeholder prose.
 // Run IDs are unique across repositories in a history. A local PRNG makes
 // pagination, concurrent downloads and adapter choice irrelevant to replay.
@@ -127,13 +148,15 @@ func historySession(repository string, run HistoricalRun, seed int64) ([]byte, e
 	elapsed := 0
 	// Only fixed event names/components and simulator-owned JSON formats reach
 	// this hot path. Non-literal strings from outside it must be JSON encoded.
-	event := func(kind, component, data string, args ...any) {
+	eventIn := func(phase, kind, component, data string, args ...any) {
 		if err != nil {
 			return
 		}
 		out = append(out, `{"type":"`...)
 		out = append(out, kind...)
-		out = append(out, `","provenance":{"phase":"agent","component":"`...)
+		out = append(out, `","provenance":{"phase":"`...)
+		out = append(out, phase...)
+		out = append(out, `","component":"`...)
 		out = append(out, component...)
 		out = append(out, `"},"timestamp":"`...)
 		out, err = run.CreatedAt.UTC().Add(time.Duration(elapsed) * time.Millisecond).AppendText(out)
@@ -145,8 +168,9 @@ func historySession(repository string, run HistoricalRun, seed int64) ([]byte, e
 		}
 		out = append(out, '}', '\n')
 	}
+	event := func(kind, component, data string, args ...any) { eventIn("agent", kind, component, data, args...) }
 	event("session.format", "collector", `{"version":1}`)
-	event("workflow.info", "workflow", `{"runId":"%d","engineId":"copilot","model":"synthetic-model"}`, run.ID)
+	event("workflow.info", "workflow", `{"repository":%q,"runId":"%d","runAttempt":"%d","engineId":"copilot","model":"synthetic-model"}`, repository, run.ID, run.Attempt)
 	if run.Conclusion == nil {
 		// The ledger had neither outcome nor usage. Emit only identification,
 		// not a zero-cost session or a fabricated execution result.
@@ -154,6 +178,10 @@ func historySession(repository string, run HistoricalRun, seed int64) ([]byte, e
 			return nil, err
 		}
 		return out, nil
+	}
+	route := historyRoute(run, seed)
+	if route.routed {
+		event("model.config", "workflow", `{"routing":{"enabled":true,"goal":"cost","mode":"economy"}}`)
 	}
 	event("session.start", "agent", `{"sessionId":"synthetic-%d","sourceEngine":"copilot","model":"synthetic-model"}`, run.ID)
 	// Keep prose generation independent of timing and tool choices.
@@ -163,7 +191,13 @@ func historySession(repository string, run HistoricalRun, seed int64) ([]byte, e
 	event("skill.invoked", "skill", `{"name":"synthetic-review","source":"repository","success":true}`)
 	evaluation := historyEvaluate(run, seed)
 	event("experiment.assignment", "experiment", `{"assignments":{"prompt-style":%q}}`, evaluation.variant)
+	if route.routed {
+		event("firewall.model_routing", "firewall",
+			`{"schema":"model-routing/v0.28.70","stage":"selection","provider":"copilot","objective":{"goal":"cost","mode":"economy"},"labels":{"task_type":"chore","scope":"repository","task_complexity":%q},"mode":"economy","classifierAttempts":1,"degradedClassification":false,"selectedModel":"synthetic-model","selectedEffort":%q,"router":{"name":"gh-aw-router","version":"0.1.3"},"latencyMs":%d,"eligibleChoices":3,"catalogueOverlap":3}`,
+			route.complexity, route.effort, route.latencyMs)
+	}
 	var weightedTokens int
+	var mainAIC float64
 	for turn := 1; turn <= turns; turn++ {
 		input := 2
 		if turn == 1 || rng.IntN(4) == 0 {
@@ -176,6 +210,12 @@ func historySession(repository string, run HistoricalRun, seed int64) ([]byte, e
 		latency := 900 + 3*output + rng.IntN(1000)
 		elapsed += latency
 		weightedTokens += input + 4*output
+		if route.routed {
+			event("firewall.model_routing", "firewall",
+				`{"schema":"model-routing/v0.28.70","stage":"request","provider":"copilot","selectedModel":"synthetic-model","selectedEffort":%q,"requestId":"synthetic-%d-%d","routed":"as_selected","deviations":[],"requestedModel":"synthetic-model","requestedEffort":%q,"outcome":"completed","status":200}`,
+				route.effort, run.ID, turn, route.effort)
+		}
+		mainAIC += float64(input+4*output) / 10_000
 		event("firewall.token_usage", "firewall",
 			`{"requestId":"synthetic-%d-%d","provider":"copilot","model":"synthetic-model","status":200,"durationMs":%d,"aic":%.4f,"usage":{"inputTokens":%d,"outputTokens":%d}}`,
 			run.ID, turn, latency, float64(input+4*output)/10_000, input, output)
@@ -196,6 +236,15 @@ func historySession(repository string, run HistoricalRun, seed int64) ([]byte, e
 		}
 		event("mcp.tool_call", "mcp", `{"serverName":"github","toolName":"%s","toolCallId":"%s","status":"success","durationMs":%d,"inputSize":%d,"outputSize":%d}`, tool, id, duration, 32+rng.IntN(128), size)
 		event("tool.execution_complete", "agent", `{"toolCallId":"%s","success":true}`, id)
+	}
+	if route.routed {
+		// The collector compares the routed main requests with the cost of a
+		// named baseline model and records which usage sources it read.
+		eventIn("conclusion", "model.baseline_estimate", "collector",
+			`{"estimated":true,"baselineModel":"synthetic-baseline-model","aic":%.4f,"mainRequests":%d,"pricedRequests":%d,"unpricedRequests":0,"unattributedRequests":0,"complete":true}`,
+			mainAIC*1.6, turns, turns)
+		eventIn("agent", "session.collection", "collector",
+			`{"sources":[{"component":"firewall","phase":"agent","path":"sandbox/firewall/logs/api-proxy-logs/token-usage.jsonl","events":%d}]}`, turns)
 	}
 	if safeOutput := historySafeOutput(repository, run, seed); safeOutput != "" {
 		event("safe_output.result", "safe-output", "%s", safeOutput)
