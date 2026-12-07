@@ -277,8 +277,9 @@ function runFailureMetadata(raw, enriched) {
     raw.failureLog,
     raw.failure_log
   );
+  const explicitFailureJob = firstOptionalString(enriched.failure_job, raw.failureJob, raw.failure_job);
   return {
-    failureJob: firstOptionalString(enriched.failure_job, raw.failureJob, raw.failure_job, job.name),
+    failureJob: firstOptionalString(explicitFailureJob, job.name),
     failureMessage: firstOptionalString(
       enriched.failure_message,
       enriched.failure_detail,
@@ -287,7 +288,7 @@ function runFailureMetadata(raw, enriched) {
     ),
     failureStep: firstOptionalString(enriched.failure_step, raw.failureStep, raw.failure_step, step.name),
     failureLog,
-    failedJobConclusion: failedJob ? firstOptionalString(job.conclusion) : undefined
+    failedJobConclusion: failedJob && !explicitFailureJob ? firstOptionalString(job.conclusion) : undefined
   };
 }
 

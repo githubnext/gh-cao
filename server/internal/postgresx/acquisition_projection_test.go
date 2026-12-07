@@ -162,6 +162,31 @@ func nativeOracleRun(t *testing.T, evidence collectnative.Evidence) map[string]a
 	return result
 }
 
+func TestNativeRunFailureMatchesActivityProjection(t *testing.T) {
+	evidence := acquisitionEvidence(acquisitionIdentity())
+	evidence.Run["status"], evidence.Run["conclusion"] = "completed", "success"
+	evidence.Run["created_at"] = "2026-10-15T10:00:00Z"
+	evidence.Run["updated_at"] = "2026-10-15T11:00:00Z"
+	evidence.Run["job_details"] = []any{
+		map[string]any{"id": 91, "name": "agent", "conclusion": "failure"},
+	}
+
+	expected := nativeOracleRun(t, evidence)
+	projection, err := collectnative.ProjectCanonical(t.Context(), evidence, time.Now(), collectnative.Limits{})
+	if err != nil || len(projection.Collections["runs"]) != 1 {
+		t.Fatalf("native projection failed: %v", err)
+	}
+	actual := projection.Collections["runs"][0]
+	if expected["failureJob"] != "agent" || expected["failureDetail"] != "Job agent concluded failure" {
+		t.Fatalf("fixture did not exercise Activity failed-job projection: %v", expected)
+	}
+	for _, field := range []string{"failureJob", "failureStep", "failureMessage", "failureDetail"} {
+		if !reflect.DeepEqual(actual[field], expected[field]) {
+			t.Errorf("%s: native=%v Activity=%v", field, actual[field], expected[field])
+		}
+	}
+}
+
 func routingValuesEqual(actual, expected []byte) bool {
 	if bytes.Equal(actual, expected) {
 		return true

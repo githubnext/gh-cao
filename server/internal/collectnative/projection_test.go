@@ -166,24 +166,41 @@ func TestNativeCanonicalUnavailableCoverageAndBounds(t *testing.T) {
 }
 
 func TestNativeCanonicalNamesFailedJobWithoutRetainedLogs(t *testing.T) {
-	run := func(job map[string]any) map[string]any {
-		evidence := Evidence{Version: 1, Identity: testIdentity(), Run: map[string]any{
+	run := func(job map[string]any, conclusion string, failureFields map[string]any) map[string]any {
+		input := map[string]any{
 			"organization": "octo", "repository": "octo/api", "run_id": 303, "run_attempt": 1,
 			"workflow_name": "Test", "workflow_path": ".github/workflows/test.lock.yml",
-			"status": "completed", "conclusion": "failure", "created_at": "2026-10-15T10:00:00Z",
+			"status": "completed", "conclusion": conclusion, "created_at": "2026-10-15T10:00:00Z",
 			"updated_at": "2026-10-15T11:00:00Z", "job_details": []any{job},
-		}}
+		}
+		for key, value := range failureFields {
+			input[key] = value
+		}
+		evidence := Evidence{Version: 1, Identity: testIdentity(), Run: input}
 		projection, err := ProjectCanonical(t.Context(), evidence, time.Now(), Limits{})
 		if err != nil || len(projection.Collections["runs"]) != 1 {
 			t.Fatalf("projection failed: %v", err)
 		}
 		return projection.Collections["runs"][0]
 	}
-	failed := run(map[string]any{"id": 91, "name": "agent", "conclusion": "failure"})
+	failedJob := map[string]any{"id": 91, "name": "agent", "conclusion": "failure"}
+	failed := run(failedJob, "failure", nil)
 	if failed["failureJob"] != "agent" || failed["failureDetail"] != "Job agent concluded failure" || failed["failureMessage"] != nil {
 		t.Fatalf("failed job was not named without inventing a message: %v", failed)
 	}
-	if ok := run(map[string]any{"id": 91, "name": "agent", "conclusion": "success"}); ok["failureJob"] != nil || ok["failureDetail"] != nil {
+	if ok := run(map[string]any{"id": 91, "name": "agent", "conclusion": "success"}, "failure", nil); ok["failureJob"] != nil || ok["failureDetail"] != nil {
 		t.Fatalf("successful job reported as a failure: %v", ok)
+	}
+	for _, field := range []string{"failure_message", "failure_detail"} {
+		explicit := run(failedJob, "failure", map[string]any{
+			"failure_job": "explicit", field: "explicit failure message",
+		})
+		if explicit["failureJob"] != "explicit" || explicit["failureDetail"] != "explicit failure message" {
+			t.Errorf("%s did not take precedence over the failed job listing: %v", field, explicit)
+		}
+	}
+	if successful := run(failedJob, "success", nil); successful["failureJob"] != "agent" ||
+		successful["failureDetail"] != "Job agent concluded failure" {
+		t.Fatalf("failed job on a successful run was not retained: %v", successful)
 	}
 }
