@@ -1,6 +1,9 @@
 package simulator
 
 import (
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"math/rand/v2"
@@ -136,6 +139,17 @@ func (s Scenario) historyResponse(writer http.ResponseWriter, request *http.Requ
 	switch {
 	case rest == "actions/runs":
 		return s.historyRuns(writer, request, name, false)
+	case rest == "commits/"+historyDefaultBranch:
+		if _, err := s.historyRepository(name); err != nil {
+			return nil, true, err
+		}
+		return map[string]any{"sha": historyCommitSHA(name)}, true, nil
+	case rest == "contents/"+historyWorkflowPath:
+		index, err := s.historyRepository(name)
+		if err != nil {
+			return nil, true, err
+		}
+		return historyWorkflowContent(index), true, nil
 	case rest == "actions/workflows":
 		if _, err := s.historyRepository(name); err != nil {
 			return nil, true, err
@@ -161,9 +175,36 @@ func (s Scenario) historyResponse(writer http.ResponseWriter, request *http.Requ
 // Native collection lists runs per gh-aw lock workflow; the simulator exposes
 // one synthetic lock workflow per repository.
 const (
-	historyWorkflowID   = 1
-	historyWorkflowPath = ".github/workflows/simulated.lock.yml"
+	historyWorkflowID    = 1
+	historyWorkflowPath  = ".github/workflows/simulated.lock.yml"
+	historyDefaultBranch = "main"
+	// HistoryLatestCompiler is the stable gh-aw release the simulator publishes.
+	HistoryLatestCompiler = "v0.68.3"
+	historyStaleCompiler  = "v0.67.1"
 )
+
+// historyCompilerVersion is the gh-aw compiler that produced a repository's
+// lock file. Every third repository lags one release behind, as in a real fleet.
+func historyCompilerVersion(index int) string {
+	if index%3 == 2 {
+		return historyStaleCompiler
+	}
+	return HistoryLatestCompiler
+}
+
+// historyCommitSHA is a stable synthetic default-branch revision.
+func historyCommitSHA(name string) string {
+	sum := sha256.Sum256([]byte("simulator/repo-" + name))
+	return hex.EncodeToString(sum[:])[:40]
+}
+
+// historyWorkflowContent serves the compiled lock file as the GitHub contents
+// API does, with the gh-aw metadata header that records the compiler version.
+func historyWorkflowContent(index int) map[string]any {
+	source := fmt.Sprintf("# gh-aw-metadata: {\"schema_version\":\"v1\",\"compiler_version\":%q}\nname: Simulated\n", historyCompilerVersion(index))
+	return map[string]any{"type": "file", "encoding": "base64", "name": "simulated.lock.yml", "path": historyWorkflowPath,
+		"size": len(source), "content": base64.StdEncoding.EncodeToString([]byte(source))}
+}
 
 func (s Scenario) historyRepository(name string) (int, error) {
 	index, err := strconv.Atoi(name)
