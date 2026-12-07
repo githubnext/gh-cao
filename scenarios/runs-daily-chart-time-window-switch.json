@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "runs-daily-chart-time-window-switch",
+  "area": "runs",
+  "task": "On Runs, switch the time window from 1 week to 24 hours, 30 days and 1 hour and confirm the daily run health chart updates",
+  "persona": "Release engineer narrowing the Runs page to recent activity",
+  "expected": "Daily health chart re-renders for each window; a window without whole UTC days shows an honest empty state",
+  "dimensions": {
+    "time_window": "switch-1h-24h-30d",
+    "entity": "daily-run-health-chart",
+    "path": "runs-time-window-select",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "runs-conclusion-mix-default",
+  "status": "active",
+  "created_run_id": "47916608997",
+  "runs": [
+    {
+      "run_id": "47916608997",
+      "source_sha": "5b7ad78d030292986cacd16a327a2d9abbdebe82",
+      "evaluated_at": "2026-12-07-21-20-00",
+      "outcome": "fixed",
+      "note": "Chart failed after any window change: all-modes filter sent as rollout-mode to daily counts, then PostgreSQL 42P18 for unbound @time params on a relation without timestamps; fixed both, 1w/24h/30d render, 1h honest empty."
+    }
+  ]
+}
