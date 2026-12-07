@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "mcps-skills-engines-usage-default",
+  "area": "mcps-skills",
+  "task": "Open Models & Agents, MCPs and Skills pages and find top MCP tools, skill invocations and agent/model average cost",
+  "persona": "Platform engineer reviewing tool, skill and agent/model usage across the fleet",
+  "expected": "Each page lists ranked counts from simulated sessions",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "mcp-tools-skills-engines",
+    "path": "navigation-mcps-skills-engines",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "ingestion-health-fleet-coverage-default",
+  "status": "active",
+  "created_run_id": "47742890900",
+  "runs": [
+    {
+      "run_id": "47742890900",
+      "source_sha": "4fdecd236dbb2ed77606ee491d1094ba7839f8af",
+      "evaluated_at": "2026-12-07-03-45-00",
+      "outcome": "pass",
+      "note": "Models & Agents, MCPs (194 calls), Skills (70 invocations) populated; no blockers."
+    }
+  ]
+}

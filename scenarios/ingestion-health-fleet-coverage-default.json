@@ -59,6 +59,13 @@
       "evaluated_at": "2026-12-07-00-58-00",
       "outcome": "blocked",
       "note": "Same blockers: coverage 0/3, campaign dispatches, table counts/runs-per-ingestion, friction unavailable; no fix within boundary."
+    },
+    {
+      "run_id": "47742890900",
+      "source_sha": "4fdecd236dbb2ed77606ee491d1094ba7839f8af",
+      "evaluated_at": "2026-12-07-03-45-00",
+      "outcome": "blocked",
+      "note": "Coverage 0/3 (no worker dispatch runs), table counts/runs-per-ingestion (derived union over unavailable transactions/operationalValues; fragment outside boundary), friction unavailable (native collector); no fix in boundary."
     }
   ]
 }
