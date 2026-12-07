@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "value-campaign-status-default",
+  "area": "value",
+  "task": "Open Value and read entries by type and status for campaigns and standalone workflows",
+  "persona": "Platform lead checking whether campaigns and workflows deliver measured value",
+  "expected": "Campaign and standalone workflow entries are listed; without a value pipeline an honest insufficient/no-result state is shown",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "value-entries",
+    "path": "navigation-value",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "overview-failed-runs-triage-default",
+  "status": "active",
+  "created_run_id": "47738570175",
+  "runs": [
+    {
+      "run_id": "47738570175",
+      "source_sha": "9eb61efdba3b863e6e195e61cab2aabadc54e9b5",
+      "evaluated_at": "2026-12-07-03-30-00",
+      "outcome": "expected-empty",
+      "note": "3 campaign + 3 workflow entries all Insufficient/No result; operational-values source unavailable as simulator runs no Value pipeline."
+    }
+  ]
+}

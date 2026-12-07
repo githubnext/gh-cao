@@ -32,6 +32,13 @@
       "evaluated_at": "2026-12-07-01-35-00",
       "outcome": "fixed",
       "note": "Error column blank: simulator returned empty job listing and native projection set no failure fields; added agent job and failureJob/failureDetail; 10 runs show 'Job agent concluded failure'."
+    },
+    {
+      "run_id": "47738570175",
+      "source_sha": "9eb61efdba3b863e6e195e61cab2aabadc54e9b5",
+      "evaluated_at": "2026-12-07-03-30-00",
+      "outcome": "pass",
+      "note": "Fix held: 10 failed runs list the failing job; counts match Runs page."
     }
   ]
 }
