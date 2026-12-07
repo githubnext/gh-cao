@@ -1,0 +1,81 @@
+{
+  "family": "bounded empirical quantile interpolation",
+  "parameters": {
+    "probabilities": [
+      0,
+      0.05,
+      0.1,
+      0.2,
+      0.25,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.75,
+      0.8,
+      0.9,
+      0.95,
+      0.99,
+      1
+    ],
+    "values": [
+      80,
+      130,
+      200,
+      370,
+      440,
+      680,
+      900,
+      1430,
+      2470,
+      3340,
+      4280,
+      7330,
+      9580,
+      15070,
+      27000
+    ]
+  },
+  "quantiles": {
+    "p5": 129,
+    "p25": 444,
+    "p50": 899,
+    "p75": 3343,
+    "p95": 9578
+  },
+  "sample_size": 868,
+  "evidence_window": {
+    "start": "2026-12-07T14:14:48Z",
+    "end": "2026-12-07T20:12:35Z",
+    "basis": "created_at of distinct completed attempts in the provided summary cohort"
+  },
+  "source_repositories": [
+    "github/gh-aw"
+  ],
+  "fitted_at": "2026-12-07T20:39:56+00:00",
+  "run_id": "47911855506",
+  "outcome": "proposed",
+  "goodness_of_fit": {
+    "method": "KS statistic",
+    "value": 0.017,
+    "scope": "in sample"
+  },
+  "notes": "Same sampled successful agent-phase invocations as latency; output token class only.",
+  "simulator": {
+    "sample_size": 38057,
+    "before_quantiles": {
+      "p5": 116,
+      "p25": 221,
+      "p50": 349,
+      "p75": 479,
+      "p95": 584
+    },
+    "after_quantiles": {
+      "p5": 116,
+      "p25": 221,
+      "p50": 349,
+      "p75": 479,
+      "p95": 584
+    }
+  }
+}

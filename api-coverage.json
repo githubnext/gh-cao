@@ -1,0 +1,531 @@
+{
+  "version": 1,
+  "source_sha": "5b7ad78d030292986cacd16a327a2d9abbdebe82",
+  "run_id": "47911855506",
+  "outcome": "proposed",
+  "scan": "Initial baseline of native collection, remote Value, GitHub App, hosted server and setup CLI. activity/ has no active tracked collector. Compared reusable simulator profiles; specialized test adapters are noted separately. Later runs should diff consumers and routes from source_sha.",
+  "common_http": {
+    "faults": [
+      "healthy",
+      "latency",
+      "timeout",
+      "connection-failure",
+      "intermittent"
+    ],
+    "headers": [
+      "X-RateLimit-Limit",
+      "X-RateLimit-Remaining",
+      "X-RateLimit-Used",
+      "X-RateLimit-Reset",
+      "X-RateLimit-Resource",
+      "Retry-After"
+    ],
+    "pagination": "History Link next on multi-page repository and run lists.",
+    "conditional_requests": "No ETag handling in core history API."
+  },
+  "entries": [
+    {
+      "endpoint": "GET /app",
+      "status": "simulated",
+      "consuming_sources": [
+        "server/internal/githubapp/webhook_gateway_role.go",
+        "internal/cli/native_setup_apps.go"
+      ],
+      "coverage": "App identity in ingestion simulator; setup-specific adapters furnish full bootstrap fields."
+    },
+    {
+      "endpoint": "GET /app/installations",
+      "status": "partial",
+      "consuming_sources": [
+        "server/internal/githubapp/client.go"
+      ],
+      "coverage": "Fixed single installation; page and per_page do not affect listing.",
+      "backlog_id": "app-installation-pagination"
+    },
+    {
+      "endpoint": "GET /app/installations/{id}",
+      "status": "simulated",
+      "consuming_sources": [
+        "server/internal/githubapp/webhook_gateway.go"
+      ],
+      "coverage": "GatewayAPI checks its synthetic installation; not a generic ingestion API lookup."
+    },
+    {
+      "endpoint": "GET /orgs/{owner}/installation",
+      "status": "missing",
+      "consuming_sources": [
+        "internal/cli/native_setup_apps.go"
+      ],
+      "coverage": "No org installation lookup in the reusable ingestion API.",
+      "backlog_id": "organization-installation"
+    },
+    {
+      "endpoint": "POST /app/installations/{id}/access_tokens",
+      "status": "partial",
+      "consuming_sources": [
+        "server/internal/githubapp/scoped_token.go",
+        "internal/cli/native_setup_apps.go"
+      ],
+      "coverage": "History returns subset permissions; scoped gateway/fleet fixtures do not model general repository selection or authorization.",
+      "backlog_id": "app-installation-token-scope"
+    },
+    {
+      "endpoint": "GET /installation/repositories",
+      "status": "simulated",
+      "consuming_sources": [
+        "server/internal/githubapp/client.go",
+        "internal/cli/native_setup_apps.go"
+      ],
+      "coverage": "History exposes repository identity, visibility/archive, page, per_page and Link."
+    },
+    {
+      "endpoint": "GET /app/hook/deliveries",
+      "status": "missing",
+      "consuming_sources": [
+        "server/internal/githubapp/client.go"
+      ],
+      "coverage": "No cursor-paginated App delivery history.",
+      "backlog_id": "app-hook-deliveries"
+    },
+    {
+      "endpoint": "GET /rate_limit",
+      "status": "partial",
+      "consuming_sources": [
+        "server/internal/githubapp/client.go",
+        "server/internal/collect/projector_remote_value_api.go"
+      ],
+      "coverage": "Core quota/reset/used and X-RateLimit headers, Retry-After on fault responses; no independent GraphQL/search resource budgets.",
+      "backlog_id": "github-resource-quota"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}",
+      "status": "partial",
+      "consuming_sources": [
+        "server/internal/server/github_resources.go",
+        "server/internal/server/actions_oidc.go",
+        "internal/cli/native_setup_apps.go"
+      ],
+      "coverage": "Basic metadata shim; no ETag/If-None-Match or realistic not-found for unknown coordinates.",
+      "backlog_id": "repo-conditional-reads"
+    },
+    {
+      "endpoint": "GET /repositories/{id}",
+      "status": "simulated",
+      "consuming_sources": [
+        "server/internal/githubapp/webhook_gateway.go"
+      ],
+      "coverage": "Gateway/Fleet variants return known repository metadata."
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/collaborators/{login}/permission",
+      "status": "missing",
+      "consuming_sources": [
+        "server/internal/githubapp/scoped_token.go"
+      ],
+      "coverage": "No shaped collaborator permission level response.",
+      "backlog_id": "collaborator-permission"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/commits/{ref}",
+      "status": "partial",
+      "consuming_sources": [
+        "server/internal/collectnative/inventory_github.go",
+        "internal/cli/native_management.go"
+      ],
+      "coverage": "History only resolves the synthetic default branch; arbitrary refs not modeled.",
+      "backlog_id": "repository-commit-refs"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/git/ref/{ref}",
+      "status": "partial",
+      "consuming_sources": [
+        "server/internal/githubapp/client.go",
+        "server/internal/githubapp/webhook_gateway_discovery.go"
+      ],
+      "coverage": "Gateway/Fleet serve synthetic heads/main; ingestion returns 404, no ETag/304 for branch reads.",
+      "backlog_id": "git-ref-revalidation"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/git/trees/{sha}?recursive=1",
+      "status": "missing",
+      "consuming_sources": [
+        "server/internal/githubapp/client.go"
+      ],
+      "coverage": "Ingestion simulator deliberately returns 404 for Git tree reads.",
+      "backlog_id": "git-tree"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/git/blobs/{sha}",
+      "status": "missing",
+      "consuming_sources": [
+        "server/internal/githubapp/client.go"
+      ],
+      "coverage": "No raw blob content for configured memory readers.",
+      "backlog_id": "git-blob"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/contents",
+      "status": "missing",
+      "consuming_sources": [
+        "server/internal/server/actions_auth.go"
+      ],
+      "coverage": "Generic metadata fallback is not a GitHub content listing and can mask missing support.",
+      "backlog_id": "root-contents"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/contents/{path}",
+      "status": "partial",
+      "consuming_sources": [
+        "server/internal/collectnative/inventory_github.go",
+        "server/internal/githubapp/webhook_gateway_discovery.go"
+      ],
+      "coverage": "History base64 encodes one lock workflow; Gateway/Fleet offer raw bytes and bounded listings; general contents and ref validation absent.",
+      "backlog_id": "workflow-contents-refs"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/actions/workflows",
+      "status": "partial",
+      "consuming_sources": [
+        "server/internal/collectnative/discovery.go",
+        "server/internal/collectnative/github.go",
+        "server/internal/collectnative/inventory_github.go"
+      ],
+      "coverage": "Singleton lock workflow; page/per_page ignored.",
+      "backlog_id": "workflow-list-pagination"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/actions/runs",
+      "status": "partial",
+      "consuming_sources": [
+        "server/internal/githubapp/client.go",
+        "server/internal/server/actions_auth.go"
+      ],
+      "coverage": "History implements page/per_page/Link and created lower bound or inclusive range. Lightweight payload lacks native run start/update and workflow metadata.",
+      "backlog_id": "repository-run-list-shape"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/actions/workflows/{id}/runs",
+      "status": "simulated",
+      "consuming_sources": [
+        "server/internal/collectnative/discovery.go",
+        "server/internal/collectnative/github.go"
+      ],
+      "coverage": "Known lock workflow, page/per_page/Link, inclusive created lower bound/range, core quota headers."
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/actions/runs/{id}",
+      "status": "missing",
+      "consuming_sources": [
+        "server/internal/collect/projector_remote_value_history.go"
+      ],
+      "coverage": "History offers attempts, not direct reads. Generic repository metadata fallback is wrong shape.",
+      "backlog_id": "direct-run-detail"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/actions/runs/{id}/attempts/{attempt}",
+      "status": "simulated",
+      "consuming_sources": [
+        "server/internal/collectnative/github.go"
+      ],
+      "coverage": "One completed attempt with repository identity in seeded history."
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/actions/runs/{id}/attempts/{attempt}/jobs",
+      "status": "partial",
+      "consuming_sources": [
+        "server/internal/collectnative/jobs.go"
+      ],
+      "coverage": "One agent job; timings collapsed to run creation, no steps or page-specific response.",
+      "backlog_id": "native-job-evidence"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/actions/runs/{id}/attempts/{attempt}/logs",
+      "status": "missing",
+      "consuming_sources": [
+        "server/internal/collectnative/audit_validation.go"
+      ],
+      "coverage": "History deliberately gives 404 for logs and supports evidence-gap handling only.",
+      "backlog_id": "attempt-log-archive"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/actions/jobs/{id}/logs",
+      "status": "missing",
+      "consuming_sources": [
+        "server/internal/collectnative/jobs.go"
+      ],
+      "coverage": "History deliberately gives 404; no runner-log text or redirect.",
+      "backlog_id": "job-logs"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/actions/runs/{id}/artifacts",
+      "status": "partial",
+      "consuming_sources": [
+        "server/internal/collectnative/github.go",
+        "server/internal/collect/projector_remote_value_native.go"
+      ],
+      "coverage": "One usage artifact in history; no page/per_page behavior, expiry mix, or other named artifacts.",
+      "backlog_id": "artifact-page-and-expiry"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/actions/artifacts/{id}",
+      "status": "missing",
+      "consuming_sources": [
+        "server/internal/collect/projector_remote_value_receipts.go"
+      ],
+      "coverage": "Direct artifact metadata is not served.",
+      "backlog_id": "artifact-detail"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/actions/artifacts/{id}/zip",
+      "status": "partial",
+      "consuming_sources": [
+        "server/internal/collectnative/github.go",
+        "server/internal/collect/projector_remote_value_native.go"
+      ],
+      "coverage": "History serves ZIP directly with aw_info.json and aw_session.jsonl; no GitHub download redirect, non-usage variants or runner members.",
+      "backlog_id": "artifact-download-redirect"
+    },
+    {
+      "endpoint": "Usage ZIP: aw_info.json and aw_session.jsonl",
+      "status": "simulated",
+      "consuming_sources": [
+        "server/internal/collectnative/trace.go",
+        "server/internal/collectnative/traces.go"
+      ],
+      "coverage": "Shared Go generator for direct TraceService and HTTP ZIP. This proposal changes only latency telemetry and dependent synthetic timestamps."
+    },
+    {
+      "endpoint": "Auxiliary gh-aw archives: experiment assignments, native logs, and token-usage member variants",
+      "status": "partial",
+      "consuming_sources": [
+        "server/internal/collectnative/session_metadata.go",
+        "server/internal/collectnative/github.go",
+        "dashboard/report/hydrate-local-logs.mjs"
+      ],
+      "coverage": "Unified session carries synthetic assignment and token events; no standalone artifacts or compact member variants.",
+      "backlog_id": "auxiliary-usage-artifacts"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/issues/{number}",
+      "status": "missing",
+      "consuming_sources": [
+        "server/internal/githubapp/outcomes.go"
+      ],
+      "coverage": "Usage advertises synthetic issue IDs but REST cannot read their disposition. Simulator issues.go generates webhook events, not object reads.",
+      "backlog_id": "native-issue-outcomes"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/pulls/{number}",
+      "status": "missing",
+      "consuming_sources": [
+        "server/internal/githubapp/outcomes.go",
+        "server/internal/collect/projector_remote_value_history.go"
+      ],
+      "coverage": "Safe-output pull requests have no shaped readback for lifecycle reconciliation.",
+      "backlog_id": "native-pr-outcomes"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/issues",
+      "status": "missing",
+      "consuming_sources": [
+        "server/internal/server/actions_auth.go"
+      ],
+      "coverage": "Generic repository fallback, no state-filtered or paginated issue list.",
+      "backlog_id": "repository-issue-list"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/pulls",
+      "status": "missing",
+      "consuming_sources": [
+        "server/internal/server/actions_auth.go"
+      ],
+      "coverage": "Generic repository fallback, no paginated pull-request list.",
+      "backlog_id": "repository-pull-list"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/issues/{number}/timeline",
+      "status": "missing",
+      "consuming_sources": [
+        "server/internal/collect/projector_remote_value_history.go"
+      ],
+      "coverage": "No timeline with page/per_page or attributed event shapes.",
+      "backlog_id": "issue-timeline"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/pulls/{number}/files",
+      "status": "missing",
+      "consuming_sources": [
+        "server/internal/collect/projector_remote_value_native.go"
+      ],
+      "coverage": "No file list for native value evidence, including page/per_page.",
+      "backlog_id": "pull-files"
+    },
+    {
+      "endpoint": "GET /search/issues",
+      "status": "missing",
+      "consuming_sources": [
+        "server/internal/collect/projector_remote_value_history.go",
+        "server/internal/collect/native_remote_value_dependabot.go"
+      ],
+      "coverage": "No q, sort/order, pagination or incomplete_results shape.",
+      "backlog_id": "issue-search"
+    },
+    {
+      "endpoint": "POST /repos/{owner}/{repo}/dispatches",
+      "status": "simulated",
+      "consuming_sources": [
+        "server/internal/githubapp/webhook_gateway.go"
+      ],
+      "coverage": "Gateway/Fleet capture local repository dispatch fixtures, with no live execution."
+    },
+    {
+      "endpoint": "POST /repos/{owner}/{repo}/actions/workflows/{id}/dispatches",
+      "status": "missing",
+      "consuming_sources": [
+        "server/internal/githubapp/webhook_gateway.go"
+      ],
+      "coverage": "Repository dispatch fixture is separate; no workflow-dispatch response.",
+      "backlog_id": "workflow-dispatch-shape"
+    },
+    {
+      "endpoint": "POST /graphql: discussion labels",
+      "status": "missing",
+      "consuming_sources": [
+        "server/internal/githubapp/webhook_gateway_labels.go"
+      ],
+      "coverage": "Core ingestion GraphQL returns data:{} and lacks operation-specific results or errors.",
+      "backlog_id": "graphql-discussion-labels"
+    },
+    {
+      "endpoint": "POST /graphql: Projects v2",
+      "status": "missing",
+      "consuming_sources": [
+        "server/internal/githubapp/webhook_gateway_projects.go"
+      ],
+      "coverage": "No project item/status types or mutation shapes in core simulator.",
+      "backlog_id": "graphql-projects"
+    },
+    {
+      "endpoint": "POST /graphql: native value reads",
+      "status": "missing",
+      "consuming_sources": [
+        "server/internal/collect/projector_remote_value_api.go"
+      ],
+      "coverage": "No operation-specific data/errors/cursors in core simulator.",
+      "backlog_id": "graphql-value-reads"
+    },
+    {
+      "endpoint": "POST /graphql: organization and repository selector queries",
+      "status": "partial",
+      "consuming_sources": [
+        "internal/cli/native_setup.go",
+        "internal/cli/setup_hosted_cli.go"
+      ],
+      "coverage": "Bootstrap/setup-specific test adapters cover bounded shapes; ingestion has only empty data.",
+      "backlog_id": "graphql-selector-queries"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/releases",
+      "status": "partial",
+      "consuming_sources": [
+        "server/internal/collectnative/inventory_github.go",
+        "internal/cli/native_management.go"
+      ],
+      "coverage": "Fixed upstream stable release or empty list; no size/page/channel variation.",
+      "backlog_id": "releases-pagination"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/releases/latest",
+      "status": "missing",
+      "consuming_sources": [
+        "server/internal/server/github_resources.go"
+      ],
+      "coverage": "No ETag revalidation, release caching or latest release shape on history API.",
+      "backlog_id": "latest-release-read"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/releases/tags/{tag}",
+      "status": "missing",
+      "consuming_sources": [
+        "internal/cli/native_management.go"
+      ],
+      "coverage": "No specific release lookup by tag.",
+      "backlog_id": "release-by-tag"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/tags",
+      "status": "missing",
+      "consuming_sources": [
+        "internal/cli/native_management.go"
+      ],
+      "coverage": "No paginated refs for release resolution.",
+      "backlog_id": "repository-tags"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/tarball/{ref}",
+      "status": "missing",
+      "consuming_sources": [
+        "internal/cli/campaign_materialize.go"
+      ],
+      "coverage": "No repository archive stream/redirect.",
+      "backlog_id": "repository-tarball"
+    },
+    {
+      "endpoint": "GET /orgs/{org}/repos",
+      "status": "missing",
+      "consuming_sources": [
+        "internal/cli/admission_scope.go"
+      ],
+      "coverage": "No org repository list with type and pagination.",
+      "backlog_id": "org-repositories"
+    },
+    {
+      "endpoint": "GET /user/orgs",
+      "status": "missing",
+      "consuming_sources": [
+        "internal/cli/native_setup.go"
+      ],
+      "coverage": "No authenticated organization list with page/per_page.",
+      "backlog_id": "user-organizations"
+    },
+    {
+      "endpoint": "GET /users/{login}",
+      "status": "missing",
+      "consuming_sources": [
+        "internal/cli/native_setup_apps.go",
+        "internal/cli/setup_hosted_cli.go"
+      ],
+      "coverage": "No shaped owner/account lookup in the reusable history API.",
+      "backlog_id": "user-account-read"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/actions/variables[/{name}]",
+      "status": "partial",
+      "consuming_sources": [
+        "internal/cli/campaign.go",
+        "internal/cli/native_setup_apps.go"
+      ],
+      "coverage": "Setup-specific stubs cover selected fixture values; reusable API lacks list and ref-specific shapes.",
+      "backlog_id": "actions-variables"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/actions/secrets",
+      "status": "partial",
+      "consuming_sources": [
+        "internal/cli/campaign.go",
+        "internal/cli/native_setup_apps.go"
+      ],
+      "coverage": "Setup-specific stubs validate example metadata; reusable API has no scoped names-and-metadata shape.",
+      "backlog_id": "actions-secret-metadata"
+    },
+    {
+      "endpoint": "OAuth user and membership REST lookups",
+      "status": "missing",
+      "consuming_sources": [
+        "server/internal/server/oauth.go"
+      ],
+      "coverage": "GET /user, /user/memberships/orgs/{org} and /orgs/{org}/teams/{team}/memberships/{user} not served by core simulator.",
+      "backlog_id": "oauth-user-membership"
+    }
+  ]
+}

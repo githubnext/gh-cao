@@ -1,0 +1,49 @@
+{
+  "family": "categorical",
+  "parameters": {
+    "1": 0.465,
+    "2": 0.535
+  },
+  "quantiles": {
+    "p5": 1,
+    "p25": 1,
+    "p50": 2,
+    "p75": 2,
+    "p95": 2
+  },
+  "sample_size": 43,
+  "evidence_window": {
+    "start": "2026-12-07T14:14:48Z",
+    "end": "2026-12-07T20:12:35Z",
+    "basis": "created_at of distinct completed attempts in the provided summary cohort"
+  },
+  "source_repositories": [
+    "github/gh-aw"
+  ],
+  "fitted_at": "2026-12-07T20:39:56+00:00",
+  "run_id": "47911855506",
+  "outcome": "proposed",
+  "goodness_of_fit": {
+    "method": "max relative quantile error at p50 or p95",
+    "value": 0,
+    "scope": "in sample"
+  },
+  "notes": "Explicit gh-aw run.turns only; 17 attempts absent. Simulator conflates turns with requests.",
+  "simulator": {
+    "sample_size": 7964,
+    "before_quantiles": {
+      "p5": 2,
+      "p25": 3,
+      "p50": 4,
+      "p75": 5,
+      "p95": 19
+    },
+    "after_quantiles": {
+      "p5": 2,
+      "p25": 3,
+      "p50": 4,
+      "p75": 5,
+      "p95": 19
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "family": "lognormal",
+  "parameters": {
+    "log_mean": 13.424,
+    "log_sigma": 0.273
+  },
+  "quantiles": {
+    "p5": 449750,
+    "p25": 547750,
+    "p50": 657500,
+    "p75": 839000,
+    "p95": 1047700
+  },
+  "sample_size": 60,
+  "evidence_window": {
+    "start": "2026-12-07T14:14:48Z",
+    "end": "2026-12-07T20:12:35Z",
+    "basis": "created_at of distinct completed attempts in the provided summary cohort"
+  },
+  "source_repositories": [
+    "github/gh-aw"
+  ],
+  "fitted_at": "2026-12-07T20:39:56+00:00",
+  "run_id": "47911855506",
+  "outcome": "proposed",
+  "goodness_of_fit": {
+    "method": "KS statistic",
+    "value": 0.09,
+    "scope": "in sample"
+  },
+  "notes": "Workflow updated_at minus started_at, not UAS time. Queue time is unfit: summary started_at equals created_at across cohort; do not interpret as a measured zero-latency population.",
+  "simulator": {
+    "sample_size": 10000,
+    "before_quantiles": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 0,
+      "p95": 0
+    },
+    "after_quantiles": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 0,
+      "p95": 0
+    }
+  }
+}

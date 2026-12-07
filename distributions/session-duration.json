@@ -1,0 +1,81 @@
+{
+  "family": "bounded empirical quantile interpolation",
+  "parameters": {
+    "probabilities": [
+      0,
+      0.05,
+      0.1,
+      0.2,
+      0.25,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.75,
+      0.8,
+      0.9,
+      0.95,
+      0.99,
+      1
+    ],
+    "values": [
+      12000,
+      16830,
+      18230,
+      25180,
+      63790,
+      183160,
+      226320,
+      282890,
+      361160,
+      403340,
+      421240,
+      462960,
+      552370,
+      661030,
+      670000
+    ]
+  },
+  "quantiles": {
+    "p5": 16835,
+    "p25": 63792,
+    "p50": 226324,
+    "p75": 403344,
+    "p95": 552368
+  },
+  "sample_size": 43,
+  "evidence_window": {
+    "start": "2026-12-07T14:14:48Z",
+    "end": "2026-12-07T20:12:35Z",
+    "basis": "created_at of distinct completed attempts in the provided summary cohort"
+  },
+  "source_repositories": [
+    "github/gh-aw"
+  ],
+  "fitted_at": "2026-12-07T20:39:56+00:00",
+  "run_id": "47911855506",
+  "outcome": "proposed",
+  "goodness_of_fit": {
+    "method": "KS statistic",
+    "value": 0.053,
+    "scope": "in sample"
+  },
+  "notes": "Root agent session.result.durationMs when exactly one positive observation; missing 17 attempts.",
+  "simulator": {
+    "sample_size": 7964,
+    "before_quantiles": {
+      "p5": 4523,
+      "p25": 6578,
+      "p50": 9409,
+      "p75": 12286,
+      "p95": 68587
+    },
+    "after_quantiles": {
+      "p5": 6608,
+      "p25": 16622,
+      "p50": 31890,
+      "p75": 52679,
+      "p95": 282292
+    }
+  }
+}

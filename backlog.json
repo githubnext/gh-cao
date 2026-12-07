@@ -1,0 +1,486 @@
+{
+  "version": 1,
+  "run_id": "47911855506",
+  "outcome": "proposed",
+  "last_kind": "realism",
+  "notes": "Done means implemented and validated for a draft proposal, not necessarily merged. Prefer the highest-priority eligible api-surface feature next. First evidence window, no historical sample to pool. Do not concatenate overlapping windows without deduplication or pool distinct grains.",
+  "features": [
+    {
+      "id": "proxy-request-latency",
+      "kind": "realism",
+      "title": "Fit synthetic UAS proxy request latency to observed traffic",
+      "status": "done",
+      "priority": 100,
+      "evidence": "p50 and p95 request latency were 47% and 92% below real; shared timing drives UAS timeline fidelity. See distributions/proxy-request-latency.json.",
+      "pr": "[simulator-realism] Fit synthetic UAS proxy request latency to observed traffic"
+    },
+    {
+      "id": "native-issue-outcomes",
+      "kind": "api-surface",
+      "title": "Simulate GitHub issue outcome reads for synthetic safe outputs",
+      "status": "todo",
+      "priority": 97,
+      "evidence": "Usage advertises synthetic issue IDs but REST cannot read their disposition. Simulator issues.go generates webhook events, not object reads.",
+      "pr": null
+    },
+    {
+      "id": "agent-request-count",
+      "kind": "realism",
+      "title": "Fit model request count independently from assistant turns",
+      "status": "todo",
+      "priority": 96,
+      "evidence": "Proxy requests per attempted session p50/p95: observed 13/32, simulated 4/19.",
+      "pr": null
+    },
+    {
+      "id": "uas-output-tokens",
+      "kind": "realism",
+      "title": "Calibrate per-request output token volume",
+      "status": "todo",
+      "priority": 95,
+      "evidence": "Output tokens p50/p95: observed 899/9578, simulated 349/584; preserve timing coupling.",
+      "pr": null
+    },
+    {
+      "id": "session-duration",
+      "kind": "realism",
+      "title": "Fit session wall time including non-request intervals",
+      "status": "todo",
+      "priority": 92,
+      "evidence": "After latency fitting, p50/p95 are still about 86%/49% below observed root sessions; distinguish session time from workflow time.",
+      "pr": null
+    },
+    {
+      "id": "uas-turn-count",
+      "kind": "realism",
+      "title": "Model assistant turns separately from proxy requests",
+      "status": "todo",
+      "priority": 90,
+      "evidence": "Known turn p50/p95: observed 2/2 vs simulated 4/19; 17 of 60 absent, do not infer missing turns.",
+      "pr": null
+    },
+    {
+      "id": "repo-conditional-reads",
+      "kind": "api-surface",
+      "title": "Simulate repository ETag and 304 revalidation",
+      "status": "todo",
+      "priority": 89,
+      "evidence": "Basic metadata shim; no ETag/If-None-Match or realistic not-found for unknown coordinates.",
+      "pr": null
+    },
+    {
+      "id": "native-pr-outcomes",
+      "kind": "api-surface",
+      "title": "Simulate GET /repos/{owner}/{repo}/pulls/{number}",
+      "status": "todo",
+      "priority": 88,
+      "evidence": "Safe-output pull requests have no shaped readback for lifecycle reconciliation.",
+      "pr": null
+    },
+    {
+      "id": "run-elapsed-time",
+      "kind": "realism",
+      "title": "Fit native workflow run elapsed time",
+      "status": "todo",
+      "priority": 86,
+      "evidence": "All synthetic history list run timestamps currently coincide; observed p50/p95 about 658/1048 s.",
+      "pr": null
+    },
+    {
+      "id": "proxy-aic",
+      "kind": "realism",
+      "title": "Calibrate successful request AI Credits per session",
+      "status": "todo",
+      "priority": 81,
+      "evidence": "p95 is about 34% high. Refit after request count and token volume.",
+      "pr": null
+    },
+    {
+      "id": "actions-secret-metadata",
+      "kind": "api-surface",
+      "title": "Simulate GET /repos/{owner}/{repo}/actions/secrets",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "Setup-specific stubs validate example metadata; reusable API has no scoped names-and-metadata shape.",
+      "pr": null
+    },
+    {
+      "id": "actions-variables",
+      "kind": "api-surface",
+      "title": "Simulate GET /repos/{owner}/{repo}/actions/variables[/{name}]",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "Setup-specific stubs cover selected fixture values; reusable API lacks list and ref-specific shapes.",
+      "pr": null
+    },
+    {
+      "id": "app-hook-deliveries",
+      "kind": "api-surface",
+      "title": "Simulate GET /app/hook/deliveries",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "No cursor-paginated App delivery history.",
+      "pr": null
+    },
+    {
+      "id": "app-installation-pagination",
+      "kind": "api-surface",
+      "title": "Simulate GET /app/installations",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "Fixed single installation; page and per_page do not affect listing.",
+      "pr": null
+    },
+    {
+      "id": "app-installation-token-scope",
+      "kind": "api-surface",
+      "title": "Simulate POST /app/installations/{id}/access_tokens",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "History returns subset permissions; scoped gateway/fleet fixtures do not model general repository selection or authorization.",
+      "pr": null
+    },
+    {
+      "id": "artifact-detail",
+      "kind": "api-surface",
+      "title": "Simulate GET /repos/{owner}/{repo}/actions/artifacts/{id}",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "Direct artifact metadata is not served.",
+      "pr": null
+    },
+    {
+      "id": "artifact-download-redirect",
+      "kind": "api-surface",
+      "title": "Simulate GET /repos/{owner}/{repo}/actions/artifacts/{id}/zip",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "History serves ZIP directly with aw_info.json and aw_session.jsonl; no GitHub download redirect, non-usage variants or runner members.",
+      "pr": null
+    },
+    {
+      "id": "artifact-page-and-expiry",
+      "kind": "api-surface",
+      "title": "Simulate GET /repos/{owner}/{repo}/actions/runs/{id}/artifacts",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "One usage artifact in history; no page/per_page behavior, expiry mix, or other named artifacts.",
+      "pr": null
+    },
+    {
+      "id": "attempt-log-archive",
+      "kind": "api-surface",
+      "title": "Simulate GET /repos/{owner}/{repo}/actions/runs/{id}/attempts/{attempt}/logs",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "History deliberately gives 404 for logs and supports evidence-gap handling only.",
+      "pr": null
+    },
+    {
+      "id": "auxiliary-usage-artifacts",
+      "kind": "api-surface",
+      "title": "Simulate Auxiliary gh-aw archives: experiment assignments, native logs, and token-usage member variants",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "Unified session carries synthetic assignment and token events; no standalone artifacts or compact member variants.",
+      "pr": null
+    },
+    {
+      "id": "collaborator-permission",
+      "kind": "api-surface",
+      "title": "Simulate GET /repos/{owner}/{repo}/collaborators/{login}/permission",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "No shaped collaborator permission level response.",
+      "pr": null
+    },
+    {
+      "id": "direct-run-detail",
+      "kind": "api-surface",
+      "title": "Simulate GET /repos/{owner}/{repo}/actions/runs/{id}",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "History offers attempts, not direct reads. Generic repository metadata fallback is wrong shape.",
+      "pr": null
+    },
+    {
+      "id": "git-blob",
+      "kind": "api-surface",
+      "title": "Simulate GET /repos/{owner}/{repo}/git/blobs/{sha}",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "No raw blob content for configured memory readers.",
+      "pr": null
+    },
+    {
+      "id": "git-ref-revalidation",
+      "kind": "api-surface",
+      "title": "Simulate GET /repos/{owner}/{repo}/git/ref/{ref}",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "Gateway/Fleet serve synthetic heads/main; ingestion returns 404, no ETag/304 for branch reads.",
+      "pr": null
+    },
+    {
+      "id": "git-tree",
+      "kind": "api-surface",
+      "title": "Simulate GET /repos/{owner}/{repo}/git/trees/{sha}?recursive=1",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "Ingestion simulator deliberately returns 404 for Git tree reads.",
+      "pr": null
+    },
+    {
+      "id": "github-resource-quota",
+      "kind": "api-surface",
+      "title": "Simulate GET /rate_limit",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "Core quota/reset/used and X-RateLimit headers, Retry-After on fault responses; no independent GraphQL/search resource budgets.",
+      "pr": null
+    },
+    {
+      "id": "graphql-discussion-labels",
+      "kind": "api-surface",
+      "title": "Simulate POST /graphql: discussion labels",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "Core ingestion GraphQL returns data:{} and lacks operation-specific results or errors.",
+      "pr": null
+    },
+    {
+      "id": "graphql-projects",
+      "kind": "api-surface",
+      "title": "Simulate POST /graphql: Projects v2",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "No project item/status types or mutation shapes in core simulator.",
+      "pr": null
+    },
+    {
+      "id": "graphql-selector-queries",
+      "kind": "api-surface",
+      "title": "Simulate POST /graphql: organization and repository selector queries",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "Bootstrap/setup-specific test adapters cover bounded shapes; ingestion has only empty data.",
+      "pr": null
+    },
+    {
+      "id": "graphql-value-reads",
+      "kind": "api-surface",
+      "title": "Simulate POST /graphql: native value reads",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "No operation-specific data/errors/cursors in core simulator.",
+      "pr": null
+    },
+    {
+      "id": "issue-search",
+      "kind": "api-surface",
+      "title": "Simulate GET /search/issues",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "No q, sort/order, pagination or incomplete_results shape.",
+      "pr": null
+    },
+    {
+      "id": "issue-timeline",
+      "kind": "api-surface",
+      "title": "Simulate GET /repos/{owner}/{repo}/issues/{number}/timeline",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "No timeline with page/per_page or attributed event shapes.",
+      "pr": null
+    },
+    {
+      "id": "job-logs",
+      "kind": "api-surface",
+      "title": "Simulate GET /repos/{owner}/{repo}/actions/jobs/{id}/logs",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "History deliberately gives 404; no runner-log text or redirect.",
+      "pr": null
+    },
+    {
+      "id": "latest-release-read",
+      "kind": "api-surface",
+      "title": "Simulate GET /repos/{owner}/{repo}/releases/latest",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "No ETag revalidation, release caching or latest release shape on history API.",
+      "pr": null
+    },
+    {
+      "id": "native-job-evidence",
+      "kind": "api-surface",
+      "title": "Simulate GET /repos/{owner}/{repo}/actions/runs/{id}/attempts/{attempt}/jobs",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "One agent job; timings collapsed to run creation, no steps or page-specific response.",
+      "pr": null
+    },
+    {
+      "id": "oauth-user-membership",
+      "kind": "api-surface",
+      "title": "Simulate OAuth user and membership REST lookups",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "GET /user, /user/memberships/orgs/{org} and /orgs/{org}/teams/{team}/memberships/{user} not served by core simulator.",
+      "pr": null
+    },
+    {
+      "id": "org-repositories",
+      "kind": "api-surface",
+      "title": "Simulate GET /orgs/{org}/repos",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "No org repository list with type and pagination.",
+      "pr": null
+    },
+    {
+      "id": "organization-installation",
+      "kind": "api-surface",
+      "title": "Simulate GET /orgs/{owner}/installation",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "No org installation lookup in the reusable ingestion API.",
+      "pr": null
+    },
+    {
+      "id": "pull-files",
+      "kind": "api-surface",
+      "title": "Simulate GET /repos/{owner}/{repo}/pulls/{number}/files",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "No file list for native value evidence, including page/per_page.",
+      "pr": null
+    },
+    {
+      "id": "release-by-tag",
+      "kind": "api-surface",
+      "title": "Simulate GET /repos/{owner}/{repo}/releases/tags/{tag}",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "No specific release lookup by tag.",
+      "pr": null
+    },
+    {
+      "id": "releases-pagination",
+      "kind": "api-surface",
+      "title": "Simulate GET /repos/{owner}/{repo}/releases",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "Fixed upstream stable release or empty list; no size/page/channel variation.",
+      "pr": null
+    },
+    {
+      "id": "repository-commit-refs",
+      "kind": "api-surface",
+      "title": "Simulate GET /repos/{owner}/{repo}/commits/{ref}",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "History only resolves the synthetic default branch; arbitrary refs not modeled.",
+      "pr": null
+    },
+    {
+      "id": "repository-issue-list",
+      "kind": "api-surface",
+      "title": "Simulate GET /repos/{owner}/{repo}/issues",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "Generic repository fallback, no state-filtered or paginated issue list.",
+      "pr": null
+    },
+    {
+      "id": "repository-pull-list",
+      "kind": "api-surface",
+      "title": "Simulate GET /repos/{owner}/{repo}/pulls",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "Generic repository fallback, no paginated pull-request list.",
+      "pr": null
+    },
+    {
+      "id": "repository-run-list-shape",
+      "kind": "api-surface",
+      "title": "Simulate GET /repos/{owner}/{repo}/actions/runs",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "History implements page/per_page/Link and created lower bound or inclusive range. Lightweight payload lacks native run start/update and workflow metadata.",
+      "pr": null
+    },
+    {
+      "id": "repository-tags",
+      "kind": "api-surface",
+      "title": "Simulate GET /repos/{owner}/{repo}/tags",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "No paginated refs for release resolution.",
+      "pr": null
+    },
+    {
+      "id": "repository-tarball",
+      "kind": "api-surface",
+      "title": "Simulate GET /repos/{owner}/{repo}/tarball/{ref}",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "No repository archive stream/redirect.",
+      "pr": null
+    },
+    {
+      "id": "root-contents",
+      "kind": "api-surface",
+      "title": "Simulate GET /repos/{owner}/{repo}/contents",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "Generic metadata fallback is not a GitHub content listing and can mask missing support.",
+      "pr": null
+    },
+    {
+      "id": "user-account-read",
+      "kind": "api-surface",
+      "title": "Simulate GET /users/{login}",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "No shaped owner/account lookup in the reusable history API.",
+      "pr": null
+    },
+    {
+      "id": "user-organizations",
+      "kind": "api-surface",
+      "title": "Simulate GET /user/orgs",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "No authenticated organization list with page/per_page.",
+      "pr": null
+    },
+    {
+      "id": "workflow-contents-refs",
+      "kind": "api-surface",
+      "title": "Simulate GET /repos/{owner}/{repo}/contents/{path}",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "History base64 encodes one lock workflow; Gateway/Fleet offer raw bytes and bounded listings; general contents and ref validation absent.",
+      "pr": null
+    },
+    {
+      "id": "workflow-dispatch-shape",
+      "kind": "api-surface",
+      "title": "Simulate POST /repos/{owner}/{repo}/actions/workflows/{id}/dispatches",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "Repository dispatch fixture is separate; no workflow-dispatch response.",
+      "pr": null
+    },
+    {
+      "id": "workflow-list-pagination",
+      "kind": "api-surface",
+      "title": "Simulate GET /repos/{owner}/{repo}/actions/workflows",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "Singleton lock workflow; page/per_page ignored.",
+      "pr": null
+    }
+  ]
+}

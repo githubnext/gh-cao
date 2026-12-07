@@ -1,0 +1,32 @@
+{
+  "family": "categorical",
+  "parameters": {
+    "success": 0.9,
+    "failure": 0.1
+  },
+  "quantiles": {
+    "p5": null,
+    "p25": null,
+    "p50": null,
+    "p75": null,
+    "p95": null
+  },
+  "sample_size": 60,
+  "evidence_window": {
+    "start": "2026-12-07T14:14:48Z",
+    "end": "2026-12-07T20:12:35Z",
+    "basis": "created_at of distinct completed attempts in the provided summary cohort"
+  },
+  "source_repositories": [
+    "github/gh-aw"
+  ],
+  "fitted_at": "2026-12-07T20:39:56+00:00",
+  "run_id": "47911855506",
+  "outcome": "proposed",
+  "goodness_of_fit": {
+    "method": "max fitted category proportion error",
+    "value": 0,
+    "scope": "in sample"
+  },
+  "notes": "Empirical proportions for completed attempts in one public-repo cohort; category labels are not ordered quantiles. Nil/missing conclusions were not observed in this sample."
+}

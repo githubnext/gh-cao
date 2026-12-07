@@ -1,0 +1,49 @@
+{
+  "id": "proxy-request-latency",
+  "kind": "realism",
+  "run_id": "47911855506",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Fit synthetic UAS proxy request latency to observed traffic",
+  "evidence_window": {
+    "start": "2026-12-07T14:14:48Z",
+    "end": "2026-12-07T20:12:35Z",
+    "basis": "created_at of distinct completed attempts in the provided summary cohort"
+  },
+  "source_repositories": [
+    "github/gh-aw"
+  ],
+  "observations": {
+    "run_attempts": 60,
+    "proxy_requests": 868,
+    "synthetic_run_attempts_attempted": 10000,
+    "synthetic_uas_sessions": 7964,
+    "synthetic_requests_each": 38057
+  },
+  "goodness_of_fit": {
+    "method": "KS statistic",
+    "value": 0.022,
+    "scope": "in sample"
+  },
+  "before_quantiles_ms": {
+    "p5": 1563,
+    "p25": 2053,
+    "p50": 2449,
+    "p75": 2861,
+    "p95": 3489
+  },
+  "after_quantiles_ms": {
+    "p5": 1527,
+    "p25": 2775,
+    "p50": 4652,
+    "p75": 14647,
+    "p95": 41579
+  },
+  "notes": "Highest-priority initial UAS timing feature; exact seed replay and 15% quantile tolerances tested. Does not recalibrate work volume, billing, outcome or API coverage. Restricted cohort provides an initial calibration only. Artifact total download bytes are not comparable to the simulator usage-only ZIP.",
+  "history": [
+    {
+      "run_id": "47911855506",
+      "outcome": "proposed",
+      "validation": "gofmt clean, vet and simulator/collector/CLI tests passed, golangci-lint 0 issues"
+    }
+  ]
+}
