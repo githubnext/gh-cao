@@ -1,4 +1,5 @@
 [
+  ".github/value-evidence/daily-file-diet.jsonl.gz",
   ".github/workflows/shared/authority.mjs",
   ".github/workflows/shared/policy.mjs",
   ".github/workflows/shared/actions-log.mjs",
