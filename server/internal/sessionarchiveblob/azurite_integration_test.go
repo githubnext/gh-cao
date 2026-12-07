@@ -98,7 +98,7 @@ func TestAzuriteBlobStoreIntegration(t *testing.T) {
 	settings := azuriteSettings()
 	endpoint := settings["BlobEndpoint"]
 	if endpoint == "" {
-		t.Skip("requires Azurite; run CAO_ASPIRE_AZURITE=true npm run dashboard:aspire")
+		t.Skip("requires Azurite; start the `storage` resource in the Aspire AppHost (npm run dashboard:aspire)")
 	}
 	account := settings["AccountName"]
 	if !accountPattern.MatchString(account) {

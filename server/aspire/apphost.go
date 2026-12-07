@@ -76,29 +76,15 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	// Otherwise the administrator password must outlive the AppHost because
-	// the persistent data volume keeps the role it initialized. It stays in
-	// the ignored .tmp directory with owner-only permissions, never in source.
-	adminUser := postgresAdminUser
-	var adminPassword string
-	switch {
-	case external != nil:
-		adminUser, adminPassword = external.user, external.password
-	case ephemeral:
-		adminPassword, err = randomHex(32)
-	default:
-		adminPassword, err = loadOrCreateSecret(layout.adminPasswordFile())
+	if external == nil && !ephemeral {
+		if err := rejectLegacyAdminPassword(layout.legacyAdminPasswordFile()); err != nil {
+			return err
+		}
 	}
-	if err != nil {
-		return err
-	}
-	// provision-local resets the runtime role password on every run, so a
-	// fresh per-run value keeps the runtime credential short-lived.
+	// provision-local resets the runtime role password on every run and
+	// accepts only 64 lowercase hex characters, which Aspire's generated
+	// parameters cannot produce, so this one value stays AppHost-generated.
 	runtimePassword, err := randomHex(32)
-	if err != nil {
-		return err
-	}
-	accessToken, err := randomHex(32)
 	if err != nil {
 		return err
 	}
@@ -122,25 +108,23 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	azurite, err := azuriteEnabled(os.Getenv)
-	if err != nil {
-		return err
-	}
-	// The co-resident collector authenticates webhook deliveries with this
-	// secret even when no webhook is configured; it never leaves the run.
-	webhookSecret, err := randomHex(32)
-	if err != nil {
-		return err
-	}
 
 	namespace := builder.AddParameter("namespace", &aspire.AddParameterOptions{Value: &namespaceValue})
-	postgresUser := builder.AddParameter("postgres-user", &aspire.AddParameterOptions{Value: &adminUser})
-	postgresPassword := builder.AddParameter("postgres-password",
-		&aspire.AddParameterOptions{Value: &adminPassword, Secret: ptr(true)})
+	var postgresUser, postgresPassword aspire.ParameterResource
+	if external != nil {
+		postgresUser = builder.AddParameter("postgres-user", &aspire.AddParameterOptions{Value: &external.user})
+		postgresPassword = builder.AddParameter("postgres-password",
+			&aspire.AddParameterOptions{Value: &external.password, Secret: ptr(true)})
+	} else {
+		postgresUser = builder.AddParameter("postgres-user", &aspire.AddParameterOptions{Value: ptr(postgresAdminUser)})
+		// The persistent data volume keeps the role it initialized, so Aspire
+		// persists the generated password in the AppHost secret store.
+		// Ephemeral runs get a fresh value that is never stored.
+		postgresPassword = generatedSecret(builder, "postgres-password", !ephemeral)
+	}
 	runtimeSecret := builder.AddParameter("postgres-runtime-password",
 		&aspire.AddParameterOptions{Value: &runtimePassword, Secret: ptr(true)})
-	accessSecret := builder.AddParameter("dashboard-access-token",
-		&aspire.AddParameterOptions{Value: &accessToken, Secret: ptr(true)})
+	accessSecret := generatedSecret(builder, "dashboard-access-token", false)
 
 	var database aspire.PostgresDatabaseResource
 	var adminURL, runtimeURL *aspire.ReferenceExpression
@@ -188,8 +172,12 @@ func run() error {
 		provision.WithParentRelationship(database).WaitFor(database)
 	}
 
-	site := builder.AddExecutable("site", "npm", layout.root,
-		[]string{"--prefix", "dashboard/site", "run", "build", "--", "dist", "../../.github/workflows/cao.json"}).
+	// Aspire installs dependencies with `npm ci` before building, so the
+	// lockfile is never rewritten.
+	site := builder.AddJavaScriptApp("site", layout.siteDirectory(),
+		&aspire.AddJavaScriptAppOptions{RunScriptName: ptr("build")}).
+		WithNpm(&aspire.WithNpmOptions{InstallCommand: ptr("ci")}).
+		WithArgs([]string{"dist", "../../.github/workflows/cao.json"}).
 		WithEnvironment("CAO_DASHBOARD_PROFILE", "server")
 	if os.Getenv("CAO_ASPIRE_SKIP_SITE_BUILD") != "" {
 		site.WithExplicitStart()
@@ -206,7 +194,7 @@ func run() error {
 		serveArgs = append(serveArgs, "--source", layout.resolve(source))
 	}
 	if mode != collectorOff {
-		configureCollector(builder, dashboard, provision, collector, namespace, runtimeURL, goOptions, layout, webhookSecret)
+		configureCollector(builder, dashboard, provision, collector, namespace, runtimeURL, goOptions, layout)
 	}
 	dashboard.
 		WithAppArgs(serveArgs).
@@ -231,8 +219,12 @@ func run() error {
 		// the Aspire VS Code extension.
 		dashboard.WithDelveServer()
 	}
-	if azurite {
+	// Emulators are always modeled but start only on demand from the
+	// dashboard. Hosts without a container runtime (external PostgreSQL)
+	// omit them.
+	if external == nil {
 		configureAzurite(builder, layout)
+		configureKusto(builder, layout)
 	}
 
 	return buildAndRun(builder)
@@ -267,9 +259,10 @@ func buildAndRun(builder aspire.DistributedApplicationBuilder) error {
 // provisioned, digest-matching inventory for the namespace.
 func configureCollector(builder aspire.DistributedApplicationBuilder, dashboard, provision aspire.GoAppResource,
 	collector nativeCollector, namespace aspire.ParameterResource, runtimeURL *aspire.ReferenceExpression,
-	goOptions *aspire.AddGoAppOptions, layout repositoryLayout, webhookSecret string) {
-	webhook := builder.AddParameter("github-webhook-secret",
-		&aspire.AddParameterOptions{Value: &webhookSecret, Secret: ptr(true)})
+	goOptions *aspire.AddGoAppOptions, layout repositoryLayout) {
+	// The co-resident collector authenticates webhook deliveries with this
+	// secret even when no webhook is configured; it never leaves the run.
+	webhook := generatedSecret(builder, "github-webhook-secret", false)
 	inventory := builder.AddGoApp("inventory", layout.server, goOptions).
 		WithAppArgs([]any{"provision-inventory",
 			"--source", collector.inventoryFile,
@@ -322,7 +315,13 @@ func newRepositoryLayout(appHostDirectory string) repositoryLayout {
 	}
 }
 
-func (layout repositoryLayout) adminPasswordFile() string {
+func (layout repositoryLayout) siteDirectory() string {
+	return filepath.Join(layout.root, "dashboard", "site")
+}
+
+// legacyAdminPasswordFile is where earlier AppHost versions stored the
+// PostgreSQL administrator password before it moved to the secret store.
+func (layout repositoryLayout) legacyAdminPasswordFile() string {
 	return filepath.Join(layout.root, ".tmp", "aspire", "postgres-admin-password")
 }
 

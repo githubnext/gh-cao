@@ -21,12 +21,17 @@ flags and environment variables you would otherwise set by hand.
 | `postgres` | A PostgreSQL 16 container with the `cao_bootstrap` admin user and `max_locks_per_transaction=512`. It keeps running between sessions and stores its data in the `cao-aspire-postgres-data` volume. |
 | `cao-dashboard-db` | The `cao_dashboard` database on `postgres`, created by Aspire when it doesn't exist. |
 | `provision` | A one-time run of `cao-dashboard database provision-local --namespace <namespace>`. It creates the schema and resets the runtime role password, so each session gets a fresh password. |
-| `site` | Runs `npm --prefix dashboard/site run build -- dist ../../.github/workflows/cao.json` with `CAO_DASHBOARD_PROFILE=server`. |
+| `site` | An Aspire JavaScript resource that runs `npm run build dist ../../.github/workflows/cao.json` in `dashboard/site` with `CAO_DASHBOARD_PROFILE=server`. Its `site-installer` child runs `npm ci` first, so the lockfile is never rewritten. |
 | `dashboard` | Runs `cao-dashboard serve --site dashboard/site/dist` on `127.0.0.1` with the runtime database URL, a random access token for this session, the marketplace policy path, and OTLP/HTTP telemetry export. Unless collection is off, `serve` also runs the native collector in the same process: a backfill, then one polling worker that writes to the namespace. |
 | `inventory` | A one-time run of `cao-dashboard provision-inventory`. It pins the reviewed native inventory and its SHA-256 digest in the namespace, because native collection refuses to start without them. It is absent when collection is off. |
 | `github-simulator` | Runs only in `simulator` collection mode. It is `cao-dashboard simulate-api`, a local GitHub REST API that serves synthetic repositories and workflow runs to the collector. |
-| `storage`, `blobs` | Run only when `CAO_ASPIRE_AZURITE=true`. An Azure Storage resource run as the Azurite emulator through the Aspire Azure Storage integration, and its Blob service. See [Local Azure emulation](#local-azure-emulation). |
-| `azurite-blob-test` | Runs only when `CAO_ASPIRE_AZURITE=true`. It is a one-time run of the session archive Blob adapter conformance test against `blobs`. |
+| `storage`, `blobs` | An Azure Storage resource run as the Azurite emulator through the Aspire Azure Storage integration, and its Blob service. It doesn't start until you start `storage` from the Aspire dashboard. See [Local Azure emulation](#local-azure-emulation). |
+| `azurite-blob-test` | A one-time run of the session archive Blob adapter conformance test against `blobs`. It runs as soon as `storage` is started. |
+| `kusto` | An Azure Data Explorer cluster run as the Kusto emulator through the Aspire Azure Kusto integration. It doesn't start until you start it from the Aspire dashboard. |
+| `kusto-emulator-test` | A one-time run of the ADX ingestion and session archive Kusto acceptance tests against `kusto`. It runs as soon as `kusto` is started. |
+
+The emulator resources are omitted when `CAO_ASPIRE_POSTGRES_URL` is set,
+because that mode is for hosts without a container runtime.
 
 The dashboard starts only after `provision`, `site`, and (when collecting)
 `inventory` and `github-simulator` are ready. Its health check
@@ -38,7 +43,8 @@ access token.
 
 - Go 1.27.3 or later. The AppHost module (`server/aspire/go.mod`) and the
   server module (`server/go.mod`) declare the same `go` version.
-- Node.js, with dependencies installed in `dashboard/site` (`npm ci`).
+- Node.js and npm. Aspire installs the `dashboard/site` dependencies with
+  `npm ci` on every run.
 - A running Docker-compatible container runtime, such as Docker Desktop,
   colima, or Podman.
 - The Aspire CLI 17.0.0. The AppHost pins SDK and hosting packages
@@ -144,10 +150,12 @@ Set these variables in the shell before you start the AppHost:
 | `CAO_ASPIRE_DELVE` | Runs `dashboard` under a headless Delve server on `127.0.0.1:2345`. The server waits until a debugger attaches. |
 | `CAO_ASPIRE_DEBUG` | Overrides the server's `DEBUG` categories. The default is `cao:server,cao:server:*`. |
 | `CAO_ASPIRE_SOURCE` | Passes `--source` to `serve` so that it ingests a verified canonical snapshot directory into the namespace before serving. Snapshot ingestion and native collection are alternatives, so this turns collection off. |
-| `CAO_ASPIRE_EPHEMERAL_POSTGRES` | Runs PostgreSQL without the persistent data volume, with a new random admin password that is never written to `.tmp/aspire/`. Every run starts from an empty database. The integration test sets it. |
+| `CAO_ASPIRE_EPHEMERAL_POSTGRES` | Runs PostgreSQL without the persistent data volume, with a new generated admin password that is never stored. Every run starts from an empty database. The integration test sets it. |
 | `CAO_ASPIRE_POSTGRES_URL` | Uses an existing PostgreSQL server instead of the container, for hosts without a container runtime. Set it to an admin URL of the form `postgresql://user:password@127.0.0.1:5432/database`. The host must be a loopback IP literal, and the user, password, and database name must not need URL escaping. It can't be combined with `CAO_ASPIRE_EPHEMERAL_POSTGRES`. |
-| `CAO_ASPIRE_AZURITE` | Set to `true` to start the Azurite Blob emulator and run the Blob adapter test against it. Any value other than `true`, `false`, or empty fails. |
 | `CAO_MARKETPLACE_POLICY_PATH` | Overrides the policy file. The default is `.github/workflows/cao.json`. |
+
+Aspire launch profiles aren't supported for Go AppHosts, so these switches stay
+environment variables.
 
 Relative paths in `CAO_ASPIRE_SOURCE`, `CAO_MARKETPLACE_POLICY_PATH`,
 `CAO_ASPIRE_NATIVE_INVENTORY`, and `CAO_COLLECT_PRIVATE_KEY_FILE` are resolved
@@ -242,15 +250,19 @@ inventory, choose a new `CAO_DATABASE_NAMESPACE`.
 
 ## Local Azure emulation
 
-The server's only Azure dependency is the optional session archive in
-`server/internal/sessionarchiveblob`, which stores objects in Azure Blob Storage.
-Set `CAO_ASPIRE_AZURITE=true` to emulate that storage locally:
+The server's Azure data dependencies are the optional session archive in
+`server/internal/sessionarchiveblob`, which stores objects in Azure Blob
+Storage, and the Azure Data Explorer ingestion in `server/internal/adxingest`.
+The AppHost models an emulator for each, started on demand:
 
 ```sh
-CAO_ASPIRE_AZURITE=true npm run dashboard:aspire
+aspire resource storage start --apphost server/aspire/apphost.go
+aspire resource kusto start --apphost server/aspire/apphost.go
 ```
 
-The AppHost adds an Azure Storage resource with `RunAsEmulator()`, so Aspire
+You can also start them from the Aspire dashboard.
+
+`storage` is an Azure Storage resource with `RunAsEmulator()`, so Aspire
 runs its pinned Azurite image with the well-known emulator account. The
 `azurite-blob-test` resource references the Blob service as `azurite`, reads
 the emulator connection string from `ConnectionStrings__azurite`, and runs
@@ -258,13 +270,21 @@ the emulator connection string from `ConnectionStrings__azurite`, and runs
 leased pointer compare-and-swap, deletion, and cancellation. Re-run it from the
 Aspire dashboard after changing the adapter.
 
-The `dashboard` resource is not pointed at Azurite. The archive configuration
-accepts only an `https://<account>.blob.core.windows.net` account, an Azure Data
-Explorer endpoint, Microsoft Entra credentials, data approval, and an acceptance
-binding, and it fails closed otherwise. No local emulator covers Azure Data
-Explorer, Entra, Key Vault, managed identity, or Container Apps networking, so
-the emulator tests the Blob adapter only. Validate an Azure deployment as
-described in [the Azure guide](deployment-azure.md).
+`kusto` is an Azure Data Explorer cluster with `RunAsEmulator()`. Starting it
+accepts the [emulator license](https://aka.ms/adx.emulator.license) and pulls
+a multi-gigabyte x86-64 image. `kusto-emulator-test` then runs the
+`TestKustoEmulator*`, `TestKustoArchiveMembership`, `TestKustoAnalyticalCorpus`,
+and `TestKustoKeywordLowering` acceptance tests with `CAO_KUSTO_EMULATOR_URL`
+set to the emulator. Most of them need a POSIX host. CI keeps running the
+digest-pinned `scripts/test-kusto-emulator.sh` as the acceptance gate.
+
+The `dashboard` resource is not pointed at either emulator. The archive
+configuration accepts only an `https://<account>.blob.core.windows.net`
+account, a `*.kusto.windows.net` Azure Data Explorer endpoint, Microsoft Entra
+credentials, data approval, and an acceptance binding, and it fails closed
+otherwise. No local emulator covers Entra, Key Vault, managed identity, or
+Container Apps networking. Validate an Azure deployment as described in
+[the Azure guide](deployment-azure.md).
 
 ## Publish the Azure infrastructure
 
@@ -547,15 +567,27 @@ If the dashboard's API calls return `401`, open the **Dashboard (signed in)**
 URL again. Each run issues a new access token and can pick a new port, so a
 tab or bookmark from an earlier run keeps a stale token.
 
-- Unless `CAO_ASPIRE_EPHEMERAL_POSTGRES` is set, the PostgreSQL admin
-  password is created on the first run in
-  `.tmp/aspire/postgres-admin-password` with owner-only `0600` permissions.
-  The persistent volume keeps the role that password created, so the file and
-  volume belong together. The AppHost refuses to start if the file is
-  malformed or readable by group or others.
-- The runtime role password, the dashboard access token, and the collector's
-  webhook secret are new random values on every run. They are Aspire secret parameters, so `aspire describe`
-  redacts the environment variables that carry them.
+- Unless `CAO_ASPIRE_EPHEMERAL_POSTGRES` is set, Aspire generates the
+  PostgreSQL admin password on the first run and persists it as
+  `Parameters:postgres-password` in the AppHost secret store
+  (`aspire secret path --apphost server/aspire/apphost.go` shows where).
+  The persistent volume keeps the role that password created, so the secret
+  and volume belong together.
+- Earlier AppHost versions stored that password in
+  `.tmp/aspire/postgres-admin-password`. If that file exists, the AppHost
+  refuses to start until you move it into the secret store and delete it:
+
+  ```bash
+  aspire secret set Parameters:postgres-password "$(cat .tmp/aspire/postgres-admin-password)" --apphost server/aspire/apphost.go
+  rm .tmp/aspire/postgres-admin-password
+  ```
+
+- The dashboard access token and the collector's webhook secret are new
+  Aspire-generated values on every run. The runtime role password is also new
+  on every run; the AppHost generates it itself because `provision-local`
+  requires exactly 64 lowercase hex characters. All of them are Aspire secret
+  parameters, so `aspire describe` redacts the environment variables that
+  carry them.
 - The Go server listens only on `127.0.0.1`, and Delve listens on
   `127.0.0.1:2345`. Aspire's container runtime publishes the PostgreSQL port,
   which is password-protected.
@@ -563,13 +595,13 @@ tab or bookmark from an earlier run keeps a stale token.
   contains the session access token. Don't share it.
 
 To reset local data, stop the AppHost and remove the container, the volume,
-and the password file together:
+and the stored password together:
 
 ```bash
 npm run dashboard:aspire:stop
 docker rm -f $(docker ps -aq --filter volume=cao-aspire-postgres-data)
 docker volume rm cao-aspire-postgres-data
-rm .tmp/aspire/postgres-admin-password
+aspire secret delete Parameters:postgres-password --apphost server/aspire/apphost.go
 ```
 
 If you remove only some of them, the admin password no longer matches the
@@ -582,10 +614,10 @@ role stored in the volume, and `provision` fails.
   is separate from the Aspire volume.
 - `npm run dashboard:local` serves against a PostgreSQL instance you already
   provisioned, without orchestration.
-- `npm run dashboard:server:aspire-up` starts only the standalone Aspire
-  dashboard container (ports `18888` and `4318`), for a server you run
-  yourself. It is independent of the AppHost, which runs its own Aspire
-  dashboard.
+- `npm run dashboard:server:aspire` runs only the standalone Aspire
+  dashboard (`aspire dashboard run` on ports `18888` and `4318`), for a server
+  you run yourself. It is independent of the AppHost, which runs its own
+  Aspire dashboard.
 - `CAO_ASPIRE_MODE=kind` runs the kind integration through the same Go
   AppHost, using the Kubernetes evaluation scripts and manifests.
 

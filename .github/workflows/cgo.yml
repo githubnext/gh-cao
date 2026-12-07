@@ -451,8 +451,6 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: dashboard/site/package-lock.json
-      - name: Install dashboard site dependencies
-        run: npm ci --prefix dashboard/site
       - name: Install pinned Aspire CLI
         run: |
           set -euo pipefail
