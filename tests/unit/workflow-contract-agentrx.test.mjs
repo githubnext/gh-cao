@@ -114,8 +114,17 @@ test("AgentRx redacts earlier-run downloads with the selected run's stated reaso
   assert.equal(readFileSync(join(history, "index.json"), "utf8"), JSON.stringify({ runs: [{ id: 101 }] }));
 });
 
-test("AgentRx redaction leaves gh-aw sentinel codes visible", () => {
-  assert.deepEqual(redaction.forms(["timeout"]), []);
+test("AgentRx redaction withholds short reasons as whole words", () => {
+  const short = redaction.forms(["Timeout"]);
+  assert.deepEqual(redaction.redactText("Stated: Timeout while waiting", short), { text: `Stated: ${redaction.MASK} while waiting`, count: 1 });
+  const line = redaction.redactText('{"type":"tool.Timeout","reason":"Timeout","kind":"TimeoutError","Timeout_ms":5,"ok":true}', short);
+  assert.deepEqual(JSON.parse(line.text), { type: "tool.Timeout", reason: redaction.MASK, kind: "TimeoutError", Timeout_ms: 5, ok: true });
+  assert.equal(line.count, 1);
+  // Nothing to withhold, or nothing that can be withheld without rewriting the data.
+  for (const reason of ["", "   ", "true", "null", "42", "-1.5"]) assert.deepEqual(redaction.forms([reason]), [], JSON.stringify(reason));
+});
+
+test("AgentRx redaction matches every encoding of a reason", () => {
   const forms = redaction.forms(['it\'s "<broken>"']);
   // Each encoding, including one occurrence that mixes them.
   for (const sample of [
@@ -233,17 +242,15 @@ test("AgentRx pack script seals the downloads, installs root-owned tools and fai
   const redact = script.indexOf('node agentrx/redact.cjs --forms "$P/redaction_forms.json" --dir "$W/history" --dir "$W/prior"');
   assert.ok(redact > script.indexOf("node agentrx/history.cjs"));
   assert.ok(redact > script.indexOf("node agentrx/prior.cjs fetch"));
-  assert.match(script, /could not redact the earlier-run downloads[^\n]*\n\s+exit 1/);
+  assert.match(script, /  if ! node agentrx\/redact\.cjs [^\n]*; then\n\s+echo "::error::AgentRx could not redact the earlier-run downloads"\n\s+exit 1\n\s+fi/);
 
   // The command the worker runs is the root-owned copy, never a file in the pack.
   assert.match(script, /\nL=\/usr\/local\/lib\/agentrx\n/);
-  assert.match(script, /sudo cp agentrx\/\*\.cjs "\$L\/" && sudo chown -R root:root "\$L" && sudo chmod -R a\+rX,go-w "\$L"/);
+  assert.match(script, /if ! \{ sudo mkdir -p "\$L" && sudo cp agentrx\/\*\.cjs "\$L\/" && sudo chown -R root:root "\$L" && sudo chmod -R a\+rX,go-w "\$L"; \}; then\n\s+echo "::error::AgentRx could not install its tools[^\n]*\n\s+exit 1\nfi/);
   assert.match(script, /echo "exec node \$L\/check\.cjs \\"\\\$@\\"" \| sudo tee -a \/usr\/local\/bin\/agentrx/);
-  assert.match(script, /could not install its tools[^\n]*\n\s+exit 1/);
   assert.doesNotMatch(script, /node \/tmp\/gh-aw\/agent\/agentrx\/check\.cjs/);
 
-  assert.match(script, /sudo chown -R root:root "\$P" && sudo chmod -R go-rwx "\$P"/);
-  assert.match(script, /could not close the sealed directory[^\n]*\n\s+exit 1/);
+  assert.match(script, /if ! \{ sudo chown -R root:root "\$P" && sudo chmod -R go-rwx "\$P"; \}; then\n\s+echo "::error::AgentRx could not close the sealed directory[^\n]*\n\s+exit 1\nfi/);
 });
 
 test("AgentRx manifest ships every tool the pack script installs", () => {

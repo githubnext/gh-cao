@@ -77,8 +77,8 @@ if (ao) {
       if (it && it.type === 'report_incomplete' && it.reason) reasons.push(String(it.reason));
   } catch { /* ignore */ }
 }
-// Every encoding the text can take (see redact.cjs). Sentinels such as
-// "missing_terminal_safe_output" are too short to be the agent's words.
+// Every stated reason is withheld, whatever its length, in every encoding the
+// text can take (see redact.cjs).
 const forms = redaction.forms(reasons);
 let redactions = 0;
 function redact(text) {
@@ -86,9 +86,9 @@ function redact(text) {
   redactions += r.count;
   return r.text;
 }
-// Short sentinel reasons are gh-aw-generated codes, not the agent's words; they
-// stay visible because they are structural (and appear in gh-aw's own logs).
-const sentinelOnly = reasons.length > 0 && forms.length === 0;
+// The only reasons with no pattern are empty ones and bare JSON literals
+// (true, null, a number), which cannot be withheld without rewriting the data.
+const unredactable = reasons.length > 0 && forms.length === 0;
 
 // ---------------------------------------------- session + full timeline
 const rawSession = fs.readFileSync(sessionPath, 'utf8');
@@ -245,7 +245,7 @@ const pack = [
   '| `GRAMMAR.md` | how to write constraints |',
   '',
   reasons.length === 0 ? '_No stated reason was recorded, so nothing is withheld._'
-    : sentinelOnly ? `_The recorded reason is a gh-aw sentinel code, not the agent's words; it is left visible._`
+    : unredactable ? `_The recorded reason is empty or a bare literal, so there is nothing to withhold._`
     : `**Withheld:** the failed agent's own stated reason. ${redactions} occurrence(s) were redacted across the session, timeline and artifacts. Do not try to reconstruct it.`,
   '',
   '## Verdict signals this run carries about itself',
@@ -274,4 +274,4 @@ fs.writeFileSync(path.join(OUT, 'cost.md'), redact(cost.render(led)));
 
 console.log(`evidence pack: ${events.length} events, ${artifactFiles} artifact files, ` +
   `source ${source ? 'yes' : 'no'}, stated reasons ${reasons.length}, redactions ${redactions}` +
-  (sentinelOnly ? ' (sentinel only, not redacted)' : ''));
+  (unredactable ? ' (empty or a bare literal, not redacted)' : ''));

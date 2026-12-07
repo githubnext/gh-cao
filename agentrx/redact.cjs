@@ -37,15 +37,24 @@ function characterPattern(c) {
   return list.length === 1 ? list[0] : '(?:' + list.join('|') + ')';
 }
 
-// One regular expression source per reason. Reasons under 8 characters are
-// gh-aw sentinel codes, not the agent's words, and are left alone.
+// A reason this short is redacted only where it stands alone, so that a word
+// such as "Timeout" is withheld without rewriting "TimeoutError" or an event
+// type such as "tool.Timeout" that the constraints are written against.
+const SHORT = 8;
+const IDENTIFIER = 'A-Za-z0-9_./-';
+// Withholding a bare JSON literal would rewrite the values of the session itself.
+const LITERAL = /^(?:true|false|null|-?\d+(?:\.\d+)?)$/;
+
+// One regular expression source per reason. Every non-empty reason is withheld,
+// whatever its length; only a bare JSON literal cannot be.
 function forms(reasons) {
   const out = new Set();
   for (const reason of reasons) {
-    const r = String(reason);
-    if (r.length < 8) continue;
+    const r = String(reason).trim();
+    if (!r || LITERAL.test(r)) continue;
     let source = '';
     for (let i = 0; i < r.length; i++) source += characterPattern(r[i]);
+    if (r.length < SHORT) source = '(?<![' + IDENTIFIER + '])' + source + '(?![' + IDENTIFIER + '])';
     out.add(source);
   }
   return [...out].sort((a, b) => b.length - a.length);
