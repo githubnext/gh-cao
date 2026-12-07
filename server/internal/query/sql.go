@@ -435,6 +435,11 @@ func (c *sqlCompiler) temporalBound(relation SQLRelation, predicate Predicate) (
 			continue
 		}
 	}
+	if len(instants) == 0 {
+		// An unbounded relation must not bind the window values: a bound but
+		// unreferenced parameter has no inferable type and fails in PostgreSQL.
+		return "TRUE", c.validateTemporalBounds(predicate)
+	}
 	var terms []string
 	for _, boundary := range []struct {
 		value    any
@@ -452,11 +457,28 @@ func (c *sqlCompiler) temporalBound(relation SQLRelation, predicate Predicate) (
 		}
 		terms = append(terms, "instant "+boundary.operator+" "+c.bind(text)+"::timestamptz")
 	}
-	if len(instants) == 0 || len(terms) == 0 {
+	if len(terms) == 0 {
 		return "TRUE", nil
 	}
 	return "(SELECT instant IS NULL OR (" + strings.Join(terms, " AND ") + ") FROM (SELECT coalesce(" +
 		strings.Join(instants, ", ") + ") AS instant) AS row_time)", nil
+}
+
+// validateTemporalBounds rejects a malformed window bound without binding it.
+func (c *sqlCompiler) validateTemporalBounds(predicate Predicate) error {
+	for _, value := range []any{predicate.GTE, predicate.LT} {
+		if value == nil {
+			continue
+		}
+		text, ok := value.(string)
+		if !ok {
+			return errors.New("time window bound must be an RFC 3339 timestamp")
+		}
+		if _, err := time.Parse(time.RFC3339Nano, text); err != nil {
+			return errors.New("time window bound must be an RFC 3339 timestamp")
+		}
+	}
+	return nil
 }
 
 func (c *sqlCompiler) filter(relation SQLRelation, filter *Filter) (string, error) {

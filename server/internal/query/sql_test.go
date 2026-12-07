@@ -360,4 +360,8 @@ func TestCompileSQLTimeWindowPredicateUsesRowTimestamp(t *testing.T) {
 	if err != nil || strings.Contains(plain.CTEs, "instant") {
 		t.Fatalf("a relation without timestamps must stay unbounded: %v %s", err, plain.CTEs)
 	}
+	if len(plain.Args) != 0 {
+		// PostgreSQL cannot infer the type of a bound parameter that no expression references.
+		t.Fatalf("an unbounded relation must not bind the window values: %#v", plain.Args)
+	}
 }

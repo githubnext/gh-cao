@@ -8,6 +8,7 @@ import { viewBackendAvailable } from '../../view-availability.js';
 import { resolveDashboardQuerySources } from './declarative.js';
 import { dashboardViewSourceNames as getViewSources, viewFilterControls, viewFilterSourceNames } from '../../view-filter-contract.js';
 import { chartFacet } from '../../chart-facet.js';
+import { ROLLOUT_MODE_VALUES } from '../../specification.js';
 import { compileChartFacetQuery } from './chart-facet-compiler.js';
 
 const debugViewPayloadCompiler = createDebug('view-payload-compiler');
@@ -874,6 +875,11 @@ function compileGlobalFilterPredicates(filters) {
   return Object.entries(/** @type {Record<string, unknown>} */ (filters)).flatMap(([configuredField, values]) => {
     const list = asStringList(values);
     if (list.length === 0) return [];
+    // Selecting every rollout mode (the filter bar default) selects every Run, so it is
+    // not a restriction. Emitting it would make additive daily projections reject the
+    // request, because they cannot answer a rollout-mode selection.
+    if ((configuredField === 'mode' || configuredField === 'rollout-mode')
+      && ROLLOUT_MODE_VALUES.every((mode) => list.includes(mode))) return [];
     return [{
       field: configuredField === 'mode' ? 'rollout-mode' : configuredField,
       in: list,
