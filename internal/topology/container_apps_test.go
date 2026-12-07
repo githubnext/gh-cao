@@ -69,6 +69,11 @@ func TestContainerAppsValidation(t *testing.T) {
 		{"invalid-user-login-path", func(r *Requirements) { r.Azure.Parameters["githubAllowedUsers"] = []string{"operator/enterprise"} }, "githubAllowedUsers[0]"},
 		{"invalid-user-login-consecutive-hyphens", func(r *Requirements) { r.Azure.Parameters["githubAllowedUsers"] = []string{"operator--enterprise"} }, "githubAllowedUsers[0]"},
 		{"invalid-user-login-length", func(r *Requirements) { r.Azure.Parameters["githubAllowedUsers"] = []string{strings.Repeat("a", 40)} }, "githubAllowedUsers[0]"},
+		{"invalid-user-login-managed-length", func(r *Requirements) {
+			r.Azure.Parameters["githubAllowedUsers"] = []string{"a_" + strings.Repeat("b", 38)}
+		}, "githubAllowedUsers[0]"},
+		{"invalid-user-login-empty-shortcode", func(r *Requirements) { r.Azure.Parameters["githubAllowedUsers"] = []string{"operator_"} }, "githubAllowedUsers[0]"},
+		{"invalid-admin-login-shortcode", func(r *Requirements) { r.Azure.Parameters["githubAdminUsers"] = []string{"admin_bad-code"} }, "githubAdminUsers[0]"},
 		{"invalid-admin-login", func(r *Requirements) { r.Azure.Parameters["githubAdminUsers"] = []string{"admin/enterprise"} }, "githubAdminUsers[0]"},
 		{"organization-login-underscore", func(r *Requirements) { r.Azure.Parameters["githubAllowedOrganizations"] = []string{"example_org"} }, "githubAllowedOrganizations[0]"},
 		{"organization-login-length", func(r *Requirements) {
@@ -111,13 +116,17 @@ func TestContainerAppsGitHubLoginsPreserveEMUUsers(t *testing.T) {
 	wantUsers := []string{
 		"ordinary-user",
 		"operator_octopus",
+		"alice_abcdefghi",
+		"operator_a",
 		strings.Repeat("a", 39),
 		strings.Repeat("a", 30) + "_abcdefgh",
+		"a_" + strings.Repeat("b", 37),
 	}
 	wantOrganizations := []string{"a" + strings.Repeat("b", 38)}
+	wantAdmins := []string{"operator_octopus", "alice_abcdefghi"}
 	input.Azure.Parameters["githubAllowedUsers"] = wantUsers
 	input.Azure.Parameters["githubAllowedOrganizations"] = wantOrganizations
-	input.Azure.Parameters["githubAdminUsers"] = []string{"operator_octopus"}
+	input.Azure.Parameters["githubAdminUsers"] = wantAdmins
 
 	content, err := yaml.Marshal(input)
 	if err != nil {
@@ -134,7 +143,7 @@ func TestContainerAppsGitHubLoginsPreserveEMUUsers(t *testing.T) {
 	for name, want := range map[string]string{
 		"github_allowed_users": strings.Join(wantUsers, ","),
 		"github_allowed_orgs":  strings.Join(wantOrganizations, ","),
-		"github_admin_users":   "operator_octopus",
+		"github_admin_users":   strings.Join(wantAdmins, ","),
 	} {
 		if got := solution.Parameters.Parameters[name].Value; got != want {
 			t.Fatalf("%s = %#v, want %#v", name, got, want)
