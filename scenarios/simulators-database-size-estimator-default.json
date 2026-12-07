@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "simulators-database-size-estimator-default",
+  "area": "simulators",
+  "task": "Open Simulators (experimental), set a hypothetical fleet workload and read the estimated 30-day PostgreSQL database size",
+  "persona": "Platform engineer sizing PostgreSQL retention for a fleet",
+  "expected": "Estimated size per table and total scale with the workload sliders without errors",
+  "dimensions": {
+    "time_window": "hypothetical-30d",
+    "entity": "database-size-estimate",
+    "path": "navigation-simulators-sliders",
+    "data_condition": "slider-extremes"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "ingestion-health-fleet-coverage-default",
+  "status": "active",
+  "created_run_id": "47841848434",
+  "runs": [
+    {
+      "run_id": "47841848434",
+      "source_sha": "07ad8e8f9906c01d651a1970fbf6cf6274a9cfa6",
+      "evaluated_at": "2026-12-07-14-45-00",
+      "outcome": "pass",
+      "note": "Repositories 1/100/1000/5000 scale linearly; no errors."
+    }
+  ]
+}
