@@ -572,6 +572,36 @@ describe('gh-aw logs adapter', () => {
     ]));
   });
 
+  it('names the failed job when native collection retains only the job listing', () => {
+    const content = JSON.stringify({
+      schema_version: 5,
+      kind: 'run',
+      run: {
+        run_id: 405,
+        run_attempt: 1,
+        organization: 'githubnext',
+        repository: 'githubnext/gh-cao',
+        workflow_name: 'Simulated',
+        workflow_path: '.github/workflows/simulated.md',
+        status: 'completed',
+        conclusion: 'failure',
+        created_at: '2026-09-09T04:00:00Z',
+        updated_at: '2026-09-09T04:01:00Z',
+        job_details: [{ id: 91, name: 'agent', conclusion: 'failure' }]
+      }
+    });
+
+    const batch = normalize(adaptCachedGhAwJsonl(content, {
+      context: JSON.parse(readFileSync(join(fixtureRoot, 'context.json'), 'utf8'))
+    }).observations);
+
+    expect(batch.runs).toEqual([expect.objectContaining({
+      failureJob: 'agent',
+      failureDetail: 'Job agent concluded failure'
+    })]);
+    expect(batch.runs[0].failureMessage).toBeUndefined();
+  });
+
   it('retains failed job diagnostics and runtime metadata for driver exits', () => {
     const content = JSON.stringify({
       schema_version: 2,

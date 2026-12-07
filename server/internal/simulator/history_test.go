@@ -188,11 +188,21 @@ func TestSyntheticHistoryServesNativeCollectionEndpoints(t *testing.T) {
 	}
 	get(fmt.Sprintf("/repos/simulator/repo-00002/actions/runs/%d/artifacts?per_page=100&page=1", run.ID), &artifacts)
 	var jobs struct {
-		Jobs []any `json:"jobs"`
+		Jobs []struct {
+			ID         int64   `json:"id"`
+			RunID      int64   `json:"run_id"`
+			Name       string  `json:"name"`
+			Conclusion *string `json:"conclusion"`
+		} `json:"jobs"`
 	}
 	get(fmt.Sprintf("/repos/simulator/repo-00002/actions/runs/%d/attempts/1/jobs?per_page=100&page=1", run.ID), &jobs)
-	if len(artifacts.Artifacts) != 1 || jobs.Jobs == nil || len(jobs.Jobs) != 0 {
-		t.Fatal("native history must expose one usage artifact and an empty job listing")
+	if len(artifacts.Artifacts) != 1 || len(jobs.Jobs) != 1 || jobs.Jobs[0].Name != "agent" ||
+		jobs.Jobs[0].RunID != run.ID || jobs.Jobs[0].ID != run.ID {
+		t.Fatalf("native history must expose one usage artifact and the agent job: %+v", jobs.Jobs)
+	}
+	if want := scenario.HistoricalRun(1, 0).Conclusion; (jobs.Jobs[0].Conclusion == nil) != (want == nil) ||
+		(want != nil && *jobs.Jobs[0].Conclusion != *want) {
+		t.Fatalf("job conclusion %v must follow run conclusion %v", jobs.Jobs[0].Conclusion, want)
 	}
 }
 

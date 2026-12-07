@@ -145,6 +145,10 @@ func (s Scenario) historyResponse(writer http.ResponseWriter, request *http.Requ
 		}}}, true, nil
 	case rest == fmt.Sprintf("actions/workflows/%d/runs", historyWorkflowID):
 		return s.historyRuns(writer, request, name, true)
+	case strings.HasPrefix(rest, "actions/jobs/") && strings.HasSuffix(rest, "/logs"):
+		// Job logs are not retained, as for expired GitHub logs; collection
+		// records a job-log-unavailable gap instead of failing.
+		return nil, true, errHistoryArtifactNotFound
 	case strings.HasPrefix(rest, "actions/artifacts/"):
 		archive, err := s.historyArtifact(name, strings.TrimPrefix(rest, "actions/artifacts/"))
 		return archive, true, err
@@ -178,6 +182,18 @@ func (s Scenario) nativeRun(index int, run HistoricalRun) map[string]any {
 		"event":      "schedule",
 		"repository": map[string]any{"full_name": repository},
 	}
+}
+
+// nativeJobs lists the single agent job GitHub reports for a completed attempt.
+// Its conclusion follows the run, so a failed run names its failing job. The
+// job ID reuses the run ID, which is unique across the synthetic history.
+func nativeJobs(run HistoricalRun) []any {
+	at := run.CreatedAt.UTC().Format(time.RFC3339)
+	return []any{map[string]any{
+		"id": run.ID, "run_id": run.ID, "run_attempt": run.Attempt, "name": "agent",
+		"status": run.Status, "conclusion": run.Conclusion,
+		"created_at": at, "started_at": at, "completed_at": at,
+	}}
 }
 
 // historyRunOffset maps a run ID to its offset within the repository's
@@ -217,7 +233,8 @@ func (s Scenario) historyRunResource(name, resource string) (any, bool, error) {
 			return s.nativeRun(index, run), true, nil
 		}
 		if len(parts) == 4 && parts[3] == "jobs" {
-			return map[string]any{"total_count": 0, "jobs": []any{}}, true, nil
+			jobs := nativeJobs(run)
+			return map[string]any{"total_count": len(jobs), "jobs": jobs}, true, nil
 		}
 		if len(parts) == 4 && parts[3] == "logs" {
 			return nil, true, errHistoryArtifactNotFound

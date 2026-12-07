@@ -34,7 +34,8 @@ func TestSimulatorUASNativeCollection(t *testing.T) {
 		if strings.HasSuffix(r.URL.Path, "/zip") {
 			downloads.Add(1)
 		}
-		if strings.HasSuffix(r.URL.Path, "/logs") {
+		// Per-job logs are a separate request from the attempt's step-log archive.
+		if strings.HasSuffix(r.URL.Path, "/logs") && !strings.Contains(r.URL.Path, "/actions/jobs/") {
 			logRequests.Add(1)
 		}
 		api.ServeHTTP(w, r)
