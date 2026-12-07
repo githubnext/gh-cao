@@ -46,7 +46,7 @@ func TestHistoryFleetOutcomeMix(t *testing.T) {
 
 func TestHistorySessionReplayAndTurnShape(t *testing.T) {
 	run := HistoricalRun{Attempt: 1, CreatedAt: time.Unix(1_800_000_000, 0).UTC(), Conclusion: new("success")}
-	short, long := false, false
+	short, long, distinctRequests := false, false, false
 	prompts := map[string]bool{}
 	for seed := int64(1); seed <= 64; seed++ {
 		content, err := historySession("simulator/repo-00001", run, seed)
@@ -106,17 +106,78 @@ func TestHistorySessionReplayAndTurnShape(t *testing.T) {
 			}
 		}
 		prompts[prompt] = true
-		if len(pending) != 0 || requests != turns || turns < 2 || turns > 32 {
+		if len(pending) != 0 || requests < 1 || requests > 64 || turns < 2 || turns > 32 {
 			t.Fatalf("seed %d: turns=%d requests=%d pending=%v", seed, turns, requests, pending)
 		}
+		distinctRequests = distinctRequests || requests != turns
 		short = short || turns <= 5
 		long = long || turns >= 16
 	}
 	if len(prompts) < 2 {
 		t.Fatal("prompt text did not vary by seed")
 	}
-	if !short || !long {
-		t.Fatal("varying scenario seeds did not exercise both short and long sessions")
+	if !short || !long || !distinctRequests {
+		t.Fatal("varying seeds did not exercise short sessions, long sessions and distinct request counts")
+	}
+}
+
+func TestHistoryProxyRequestCountDistribution(t *testing.T) {
+	scenario := Scenario{Seed: 17, History: &History{Days: 10, RunsPerDay: 100, AsOf: "2026-12-01T00:00:00Z"}}
+	var counts []int
+	var fewTurns, moreTurns []int
+	for repo := range 4 {
+		for offset := range 1000 {
+			run := scenario.HistoricalRun(repo, offset)
+			if run.Conclusion == nil {
+				continue
+			}
+			content, err := historySession(repositoryName(repo), run, scenario.Seed)
+			if err != nil {
+				t.Fatal(err)
+			}
+			requestIDs := map[string]bool{}
+			var turns int
+			for line := range bytes.Lines(content) {
+				var event struct {
+					Type string
+					Data struct {
+						RequestID string
+						NumTurns  int
+					}
+				}
+				if err := json.Unmarshal(line, &event); err != nil {
+					t.Fatal(err)
+				}
+				switch event.Type {
+				case "firewall.token_usage":
+					if event.Data.RequestID == "" || requestIDs[event.Data.RequestID] {
+						t.Fatalf("run %d has a missing or duplicate request ID", run.ID)
+					}
+					requestIDs[event.Data.RequestID] = true
+				case "session.result":
+					turns = event.Data.NumTurns
+				}
+			}
+			counts = append(counts, len(requestIDs))
+			switch {
+			case turns == 2:
+				fewTurns = append(fewTurns, len(requestIDs))
+			case turns == 5:
+				moreTurns = append(moreTurns, len(requestIDs))
+			}
+		}
+	}
+	if len(counts) < 3000 || len(fewTurns) < 500 || len(moreTurns) < 500 {
+		t.Fatalf("insufficient sampled traces: all=%d two turns=%d five turns=%d", len(counts), len(fewTurns), len(moreTurns))
+	}
+	slices.Sort(counts)
+	for _, target := range []struct{ percentile, want int }{{5, 5}, {25, 9}, {50, 13}, {75, 18}, {95, 32}} {
+		if got := counts[(len(counts)-1)*target.percentile/100]; got*100 < target.want*85 || got*100 > target.want*115 {
+			t.Errorf("proxy requests p%d=%d, want %d within 15%%", target.percentile, got, target.want)
+		}
+	}
+	if fewMax, moreMin := slices.Max(fewTurns), slices.Min(moreTurns); fewMax >= moreMin {
+		t.Errorf("maximum requests over two turns = %d, want below the minimum over five turns = %d", fewMax, moreMin)
 	}
 }
 
@@ -420,15 +481,17 @@ func TestHistorySessionModelRoutingEvidence(t *testing.T) {
 		counts := map[string]int{}
 		stages := map[string]int{}
 		var baselinePhase string
+		var mainRequests, pricedRequests, receiptRequests int
 		var identified bool
 		for line := range bytes.Lines(session) {
 			var event struct {
 				Type       string
 				Provenance struct{ Phase string }
 				Data       struct {
-					Stage      string
-					Repository string
-					RunID      string `json:"runId"`
+					Stage, Repository            string
+					RunID                        string `json:"runId"`
+					MainRequests, PricedRequests int
+					Sources                      []struct{ Events int }
 				}
 			}
 			if err := json.Unmarshal(line, &event); err != nil {
@@ -440,6 +503,11 @@ func TestHistorySessionModelRoutingEvidence(t *testing.T) {
 				stages[event.Data.Stage]++
 			case "model.baseline_estimate":
 				baselinePhase = event.Provenance.Phase
+				mainRequests, pricedRequests = event.Data.MainRequests, event.Data.PricedRequests
+			case "session.collection":
+				for _, source := range event.Data.Sources {
+					receiptRequests += source.Events
+				}
 			case "workflow.info":
 				identified = event.Data.Repository == "simulator/repo-00001" && event.Data.RunID == strconv.FormatInt(run.ID, 10)
 			}
@@ -458,8 +526,12 @@ func TestHistorySessionModelRoutingEvidence(t *testing.T) {
 			continue
 		}
 		routed++
-		if stages["selection"] != 1 || stages["request"] != counts["firewall.token_usage"] || counts["model.baseline_estimate"] != 1 || baselinePhase != "conclusion" {
+		requests := counts["firewall.token_usage"]
+		if stages["selection"] != 1 || stages["request"] != requests || counts["model.baseline_estimate"] != 1 || baselinePhase != "conclusion" {
 			t.Fatalf("run %d routing evidence: stages=%v counts=%v baseline phase=%q", run.ID, stages, counts, baselinePhase)
+		}
+		if mainRequests != requests || pricedRequests != requests || receiptRequests != requests {
+			t.Fatalf("run %d: got %d usage records but %d main, %d priced, %d collected requests", run.ID, requests, mainRequests, pricedRequests, receiptRequests)
 		}
 	}
 	if routed == 0 || unrouted == 0 || routed < unrouted {
