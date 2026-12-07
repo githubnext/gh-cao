@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "workflows-inventory-latest-run-default",
+  "area": "workflows",
+  "task": "On Workflows, confirm each declared workflow's latest run status and compare run-health totals with the workflow runtime page and Runs chart",
+  "persona": "DevOps engineer auditing workflow inventory and latest-run health",
+  "expected": "Inventory lists declared workflows with latest run status; runtime run-health totals match the runs source and Runs page chart",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "workflow-inventory-and-runtime",
+    "path": "workflows-to-workflow-runtime-tabs",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "ingestion-health-fleet-coverage-default",
+  "status": "active",
+  "created_run_id": "47752407292",
+  "runs": [
+    {
+      "run_id": "47752407292",
+      "source_sha": "4fdecd236dbb2ed77606ee491d1094ba7839f8af",
+      "evaluated_at": "2026-12-07-05-10-00",
+      "outcome": "expected-empty",
+      "note": "Latest status and totals match runs source; campaign orchestrators have no runs (campaigns disabled)."
+    }
+  ]
+}

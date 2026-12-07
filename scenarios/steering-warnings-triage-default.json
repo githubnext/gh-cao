@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-06-18-45-00",
       "outcome": "fixed",
       "note": "Simulator emitted no firewall.steering; added token_steering/timeout_steering warnings; page populates."
+    },
+    {
+      "run_id": "47752407292",
+      "source_sha": "4fdecd236dbb2ed77606ee491d1094ba7839f8af",
+      "evaluated_at": "2026-12-07-05-10-00",
+      "outcome": "pass",
+      "note": "Replay: fix held; 5 events, 2 workflows ranked."
     }
   ]
 }
