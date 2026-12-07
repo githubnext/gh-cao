@@ -1908,6 +1908,7 @@ hosted CLI routes. Administrators re-authenticate through `/auth/login`.
 | Variable | Purpose |
 | --- | --- |
 | `CAO_ADMIN_REAUTH_MAX_AGE` | Maximum age of the interactive authentication. The default is `15m`, and the value must be between `1m` and `1h`. |
+| `CAO_GITHUB_ACCOUNT_SELECTION_FIRST` | `true` sends unauthenticated navigation to `/auth/select-account` before GitHub, so users can switch away from a GitHub account that cannot see the App (GitHub shows a 404). Defaults to `false`; Azure Container Apps deployments set `true`. |
 | `CAO_GITHUB_SSO_ORGANIZATIONS` | Comma-separated organizations that the operator attests enforce SAML SSO. A successful membership read with the fresh token counts as assurance. |
 
 Without SSO attestation, GitHub must explicitly report two-factor
@@ -3504,6 +3505,17 @@ restarts sign-in with GitHub's `login` hint and account chooser. It also names
 the configured GitHub host: accounts on another host (another GHE.com
 subdomain or a GitHub Enterprise Server instance) cannot sign in to this
 dashboard. Signing out clears the remembered accounts.
+
+**GitHub shows a 404 instead of the authorization page.** GitHub's authorize
+endpoint returns its own 404 page when the active GitHub account cannot see
+the dashboard's GitHub App (for example an Enterprise Managed User opening a
+private App owned elsewhere). GitHub never redirects back, so CAO cannot
+recover after the fact, and no authorize URL parameter changes this. Set
+`CAO_GITHUB_ACCOUNT_SELECTION_FIRST=true` to send unauthenticated navigation
+to `/auth/select-account` instead of directly to GitHub. The page lists any
+remembered accounts, links to the configured GitHub host to switch accounts,
+and offers **Continue with GitHub** when this browser has no remembered
+accounts. Azure Container Apps deployments enable it by default.
 
 The older `{"error":"GitHub authorization failed"}` response corresponds to
 an authorization failure; current versions show a help page instead. This

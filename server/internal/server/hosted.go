@@ -122,6 +122,14 @@ func newHostedAppWithPolicy(
 	if len(adminUsers) == 0 {
 		return nil, errors.New("CAO_GITHUB_ADMIN_USERS requires at least one GitHub login")
 	}
+	accountSelectionFirst := false
+	switch strings.TrimSpace(os.Getenv("CAO_GITHUB_ACCOUNT_SELECTION_FIRST")) {
+	case "", "false":
+	case "true":
+		accountSelectionFirst = true
+	default:
+		return nil, errors.New("CAO_GITHUB_ACCOUNT_SELECTION_FIRST must be true or false")
+	}
 	trustedProxyPrefixes, err := parseTrustedProxyPrefixes(os.Getenv("CAO_TRUSTED_PROXY_CIDRS"))
 	if err != nil {
 		return nil, err
@@ -195,6 +203,7 @@ func newHostedAppWithPolicy(
 			LocalDevelopmentUser:        os.Getenv("CAO_GITHUB_LOCAL_USER"),
 			AdminReauthenticationMaxAge: envStrictDuration("CAO_ADMIN_REAUTH_MAX_AGE"),
 			SSOOrganizations:            splitCSV(os.Getenv("CAO_GITHUB_SSO_ORGANIZATIONS")),
+			AccountSelectionFirst:       accountSelectionFirst,
 			RevocationKeyPrefix:         revocationKeyPrefix,
 		},
 		Logger: logger,

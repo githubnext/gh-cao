@@ -216,6 +216,10 @@ func configurePublish(builder aspire.DistributedApplicationBuilder, layout repos
 		WithEnvironment("CAO_GITHUB_ALLOWED_ORGS", githubAllowedOrgs).
 		WithEnvironment("CAO_GITHUB_ALLOWED_TEAMS", githubAllowedTeams).
 		WithEnvironment("CAO_GITHUB_ALLOWED_USERS", githubAllowedUsers).
+		// Land unauthenticated visitors on CAO's account selection page so
+		// a GitHub identity that cannot see the App can be switched before
+		// GitHub's authorize endpoint renders a 404.
+		WithEnvironment("CAO_GITHUB_ACCOUNT_SELECTION_FIRST", "true").
 		WithEnvironment("CAO_DATABASE_NAMESPACE", publishDatabaseNamespace).
 		WithEnvironment("CAO_OPERATIONAL_NAMESPACE", publishOperationalNamespace).
 		WithEnvironment("CAO_COLLECT_APP_ID", githubAppID).

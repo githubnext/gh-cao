@@ -303,6 +303,32 @@ func TestOAuthDeniedSignInWithAnotherKnownIdentityOffersAccountSelection(t *test
 	}
 }
 
+func TestOAuthAccountSelectionFirstLandsOnAccountPage(t *testing.T) {
+	github := fakeGitHub(t, fakeGitHubOptions{membershipState: "active", accessExpiresIn: 3600})
+	app := newAzureTestApp(t, github.URL)
+	app.oauth.config.AccountSelectionFirst = true
+
+	entry := httptest.NewRecorder()
+	app.Handler().ServeHTTP(entry, azureRequest(t, http.MethodGet, "/"))
+	if entry.Code != http.StatusFound || entry.Header().Get("Location") != "/auth/select-account" {
+		t.Fatalf("unauthenticated navigation returned %d: %s", entry.Code, entry.Header().Get("Location"))
+	}
+	page := httptest.NewRecorder()
+	app.Handler().ServeHTTP(page, azureRequest(t, http.MethodGet, "/auth/select-account"))
+	body := page.Body.String()
+	if page.Code != http.StatusOK {
+		t.Fatalf("select-account without hints returned %d: %s", page.Code, page.Header().Get("Location"))
+	}
+	for _, want := range []string{`class="continue" href="/auth/login?select_account=1"`, `href="` + github.URL + `/"`} {
+		if !strings.Contains(body, want) {
+			t.Errorf("select-account page missing %q", want)
+		}
+	}
+	if strings.Contains(body, `class="accounts"`) || strings.Contains(body, "Multiple GitHub accounts") {
+		t.Error("select-account page without hints must not list accounts")
+	}
+}
+
 func TestOAuthRevalidatesMembershipBeforeAccessTokenExpires(t *testing.T) {
 	github := fakeGitHub(t, fakeGitHubOptions{membershipState: "active", accessExpiresIn: 3600})
 	app := newAzureTestApp(t, github.URL)
