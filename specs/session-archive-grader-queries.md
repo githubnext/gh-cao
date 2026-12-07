@@ -14,11 +14,11 @@ grader's semantics.
 
 | Item | Value |
 | --- | --- |
-| Upstream pin | `github/gh-aw` `5ac122295e5e839aa15a727ecf4762f3e680cc24` ([`grader-source-pins.json`](../server/internal/sessionarchive/testdata/grader-source-pins.json)) |
-| Last upstream review | `main` `ce49bf98` (2026-11-17); no grader file changed since `3b0e22a4`, and `builtin_graders.json`, `grader_session.cjs`, `trace_graders.cjs`, `trajectory_graders.cjs` and `working_set_metrics.cjs` are byte-identical to the pin. The intervening changes move custom and operational-value graders to a restricted job, which stays out of scope. Previously `3b0e22a4`, `789cc9c2` and `a25e38ee6b9740b10008559bd2c9290ef1f925aa` |
-| Upstream sources | `actions/setup/js/builtin_graders.json`, `grader_session.cjs`, `trace_graders.cjs`, `trajectory_graders.cjs`, `working_set_metrics.cjs`, `operational_value_grader.cjs`, `custom_graders.cjs` |
+| Baseline replay pin | `github/gh-aw` `5ac122295e5e839aa15a727ecf4762f3e680cc24` ([`grader-source-pins.json`](../server/internal/sessionarchive/testdata/grader-source-pins.json)). The 23 accepted definitions below were compared with this revision, not with current `main`. |
+| Last upstream review | 2026-12-06: `main` [`b96bac1558ac1d844089e5ee613264756e8f06e8`](https://github.com/github/gh-aw/blob/b96bac1558ac1d844089e5ee613264756e8f06e8/actions/setup/js/builtin_graders.json). The registry grew from 35 to 77. See [the 42 additions and implementation boundaries](#15-december-upstream-graders). |
+| Upstream sources | The original `actions/setup/js/` registry, session lookups, trace, trajectory and working-set graders; the December revision also registers request, invocation, retry, revision, enforcement, context and memory analyzers. |
 | Query profile | `session-query`, `language-version: "0.2.0"`, source `archive-events` (`AnalyticalCapabilities` in `server/internal/sessionarchive/analytical.go`); every backend also advertises the Phase 1, Phase 5, E1 and Phase 7 item sources, Phase 2 chaining, Phase 4 row-level compute, windows and structured-family states, Phase 5 joins, the Phase 7 `trim` and `strip-prefix` functions, the G1 `keyword-match` function and the G2 `log2` and `concat` functions, within the Phase 6 budgets (8,192-byte requests, nine-field window partitions) |
-| Graders in scope | 35 built-ins; operational-value and custom graders are listed as out of scope |
+| Graders in scope | 10 default and 67 opt-in built-ins. The historical 35 are classified in §4; the 42 additions in §15. Recorded results, custom scripts and operational-value evaluation are not session-query recomputations. |
 
 Re-review when the pin moves: compare the pin with upstream `main` through
 `gh api repos/github/gh-aw/compare/<pin>...<main>`. Reclassify any grader whose
@@ -407,7 +407,7 @@ not executed (§3.1).
 | Operational-value evaluator (`operational_value_grader.cjs`) | `out-of-scope` | Runs a repository-owned shell script over `aw_session.jsonl` |
 | Custom graders (`custom_graders.cjs`) | `out-of-scope` | Run arbitrary script code; retired in CAO |
 
-### 4.4 Summary
+### 4.4 Summary of the 35 baseline graders
 
 | Status | Count | Graders |
 | --- | ---: | --- |
@@ -1062,3 +1062,75 @@ ladder (`excluded`, `incomplete-evidence`, `oversized`, `no-events`,
 **Local quirk.** On macOS, DuckDB intermittently fails
 `COPY ... TO '/dev/stdout'` with "File exists". This flakes random replay
 subtests. It predates G2 and is host-specific; Linux CI is unaffected.
+
+## 15. December upstream graders
+
+At the [December review revision](https://github.com/github/gh-aw/blob/b96bac1558ac1d844089e5ee613264756e8f06e8/actions/setup/js/trace_graders.cjs#L78-L162),
+the 10 defaults and 25 earlier trajectory IDs remain registered. The additions
+are 15 recorded-evidence diagnostics and 27 context-research graders. All are
+deterministic given their inputs; none requires a model judge. Looking up
+`grader.result` would answer what upstream reported, not recompute a grade.
+
+The following groups list all 42 **new IDs** once. “Missing” means not
+available as a qualified analytical field or item source in `session-query`
+0.2.0, even if an operator-approved raw subtree contains it. A grader name is
+not permission to collect a field. The gate applies to the complete upstream
+measurement, not just its final count, maximum or division.
+
+| Family / new IDs | Feasibility with the current archive |
+| --- | --- |
+| Protected requests (5): `token-accounting-coverage`, `peak-context-input-tokens`, `subagent-token-ratio`, `model-routing-call-count`, `model-routing-input-token-ratio` | Start with the protected-row accounting component below. Full coverage also needs source integrity, usable IDs and per-counter overflow checks. The peak and token shares need cache inclusion semantics; routing and caller shares need explicit `purpose` and `callerSource`, never a model-name guess. |
+| Native invocations (4): `tool-result-coverage`, `subagent-trace-coverage`, `subagent-fanout`, `recursion-depth` | Need scoped native start/terminal identities and duplicate/conflict qualification. A successful completion is not proof that a result was recorded; a failed terminal can be evidence. Child coverage needs invocation/target/dispatch alias resolution; topology needs explicit comparable spawn depth or parent evidence. Neither name matching nor the envelope's parent *event* ID supplies that. |
+| Harness retries (3): `retry-duration-overhead`, `retry-recovery-rate`, `repeated-failure-signature-count` | Attempt ordinals and compatibility arrays alone do not establish closed, nonconflicting chains. Need manifest reconciliation, terminal wrapper evidence, outcomes and clocks; signatures also need exit status and distinct failure classes. Do not count wrappers as retries or interrupted chains as failed recoveries. |
+| Revision receipts (2): `repo-memory-saved-version-coverage`, `unconfirmed-publication-head-rate` | Need an identified saved memory plus branch/commit, or an executed mutation receipt with an explicit revision verdict. Staging, a missing legacy verdict, and two pushes to one PR are different cases. Existing safe-output artifact counts cannot substitute. |
+| Network enforcement (1): `network-denial-count` | Need the protected audit stream, original coordinate, explicit Squid decision, consistent inventory and duplicate/conflict checks. HTTP 403 is not `TCP_DENIED`. An allowed access establishes zero denials; an empty stream does not. |
+| Inference and segments (8): `peak-context-tokens`, `mean-context-tokens`, `p95-context-tokens`, `total-conversation-tokens`, `context-depth-work`, `output-weighted-context-depth`, `context-window-utilization`, `context-growth-rate` | Need identified `context.inference` calls, cache-inclusive accounting, scope and coverage. Capacity and segment metrics additionally need effective capacity or ordered segment boundaries. Exact p95 uses nearest rank; weighted work uses wide integer intermediates. Do not apply a generic percentile or ordinary float summation without equivalence evidence. |
+| Compaction (9): `compaction-count`, `compaction-failure-rate`, `compaction-overhead-ratio`, `compaction-retention-ratio`, `compaction-tokens-reclaimed`, `actions-per-compaction`, `compaction-summary-tokens`, `post-compaction-repetition-rate`, `compaction-latency` | Count distinct identified attempts, not terminal rows. Need `(agentId, conversationId, compactionId)`, classification and duplicate checks; size, inference-purpose, action-window or timing evidence varies by grader. Repetition additionally compares action arguments outside the approved raw tool evidence. |
+| History (10): `history-retrieval-count`, `history-retrieval-hit-rate`, `history-retrieval-failure-rate`, `history-retrieval-tokens`, `history-retrieval-overhead`, `history-retrieval-redundancy-rate`, `history-retrieval-latency`, `history-retrieval-truncation-rate`, `post-compaction-recall-rate`, `history-retrieval-depth` | Need identified `history.retrieval` attempts, their mechanism and status. Depending on the grader, also need match counts, returned-token attribution, duration, explicit truncation, identity/sequence of retrieved evidence or bounded action windows. Ordinary file reads and searches are not receipts. |
+
+The [upstream context contract](https://github.com/github/gh-aw/blob/b96bac1558ac1d844089e5ee613264756e8f06e8/docs/src/content/docs/experimental/context-research-graders.md)
+allows **19 of 27** context graders to run in *observed* mode. This is a
+second interpretation of those same IDs, not 19 additional graders. Whole-run
+results need affirmative coverage for the relevant family. Observed results
+still require identifiable, nonconflicting receipts and their source guards;
+they carry a sample size, lower-bound or sample-statistic interpretation, and
+no threshold verdict. One failed compaction supports an observed success count
+of zero from one attempt. No usable attempt supports no such count.
+`peak-context-input-tokens` measures protected request input; the current
+`peak-context-tokens` measures the maximum input **plus output** across
+inference receipts. Do not combine them in a time series.
+
+### First slice: protected request accounting
+
+The [upstream analyzer](https://github.com/github/gh-aw/blob/b96bac1558ac1d844089e5ee613264756e8f06e8/actions/setup/js/request_evidence_graders.cjs)
+counts **distinct stable request IDs**, not events. It accepts only the
+firewall component in the agent phase at the two exact protected
+`token-usage.jsonl` paths. Mirrored observations count once. For
+`token-accounting-coverage`, both base input and output must be usable;
+zero is valid. This metric does **not** require cache-inclusive logical input.
+A disagreement in those counts between copies invalidates the grade, not
+just the duplicate. No identifiable requests does not mean 0% coverage.
+
+There are three distinct evidence boundaries:
+
+1. The archive can group explicitly approved string request IDs and compare
+   promoted input/output fields, scoped to one trace and projection. These
+   are useful component counts, **not a `value` or a pass/fail verdict**.
+2. The upstream `contextTokens` function also checks per-counter
+   `usage.overflowedTokens`; literal `***` anywhere in an ID invalidates the
+   population. Neither a numeric field's `valid` state nor the absence of an
+   archive redaction proves either condition.
+3. Upstream checks all rows at the protected source *before* filtering by
+   event type. A malformed row, collection warning, or inconsistent
+   `session.collection.data.sources` inventory can invalidate the entire
+   denominator. Archive admission and omission metadata do not certify
+   collector source counts.
+
+The [reference cases](../server/internal/sessionarchive/testdata/request-accounting-oracle.json)
+include two traces that expose the danger of treating typed validity as
+coverage: identical promoted zero input/output counts score **1** normally
+and **0** when the producer marks input overflowed. A truncated inventory
+makes the score **null** despite a complete-looking row. Run
+`node scripts/verify-session-request-accounting.mjs` to check the cases against
+the actual upstream analyzer and its [pinned dependencies](../server/internal/sessionarchive/testdata/request-accounting-source-pins.json).
+This does not move the previously accepted replay pin or establish ADX parity.

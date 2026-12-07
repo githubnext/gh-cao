@@ -20,6 +20,7 @@ on:
       - adr/parquet-unified-session-storage.md
       - tests/unit/workflow-contract-session-archive.test.mjs
       - scripts/replay-session-archive-graders.mjs
+      - scripts/verify-session-request-accounting.mjs
       - tests/unit/session-archive-grader-source-pins.test.mjs
   push:
     branches: [main]
@@ -113,6 +114,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/replay-session-archive-graders.mjs "$RUNNER_TEMP/session-archive-grader-replay"
+      - name: Verify request-accounting reference cases at the newer grader pin
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/verify-session-request-accounting.mjs
       - name: Retain archive conformance results
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
