@@ -418,6 +418,11 @@ func writeGitHubSuccess(writer http.ResponseWriter, request *http.Request, rate 
 		// Simulated repositories have no Git refs, trees, or blobs, so memory
 		// branch lookups resolve as absent.
 		writeNotFound(writer)
+	case request.URL.Path == "/repos/github/gh-aw/releases":
+		// The gh-aw compiler is published upstream; inventory compares fleet
+		// lock files against its latest stable release.
+		_ = json.NewEncoder(writer).Encode([]any{map[string]any{
+			"tag_name": HistoryLatestCompiler, "draft": false, "prerelease": false}})
 	case strings.HasPrefix(request.URL.Path, "/repos/") && strings.HasSuffix(request.URL.Path, "/releases"):
 		// Simulated repositories publish no releases.
 		_ = json.NewEncoder(writer).Encode([]any{})
@@ -429,11 +434,12 @@ func writeGitHubSuccess(writer http.ResponseWriter, request *http.Request, rate 
 				first += "-renamed"
 			}
 			_ = json.NewEncoder(writer).Encode(map[string]any{
-				"id":        1,
-				"full_name": parts[1] + "/" + parts[2],
-				"private":   false,
-				"archived":  scenario.ArchiveRepositories && !scenario.UnarchiveRepositories && parts[1]+"/"+parts[2] == first,
-				"owner":     map[string]string{"login": parts[1]},
+				"id":             1,
+				"full_name":      parts[1] + "/" + parts[2],
+				"private":        false,
+				"default_branch": historyDefaultBranch,
+				"archived":       scenario.ArchiveRepositories && !scenario.UnarchiveRepositories && parts[1]+"/"+parts[2] == first,
+				"owner":          map[string]string{"login": parts[1]},
 			})
 			return
 		}

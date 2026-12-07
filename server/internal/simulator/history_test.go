@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -240,6 +241,63 @@ func TestSyntheticLakeIsDeterministicAndManifested(t *testing.T) {
 		hash := sha256.Sum256(content)
 		if hashes["gh-aw-logs-runs/synthetic.jsonl"] != hex.EncodeToString(hash[:]) {
 			t.Fatal("synthetic evidence manifest has an invalid hash")
+		}
+	}
+}
+
+func TestSyntheticHistoryServesCompilerVersionEvidence(t *testing.T) {
+	scenario := Scenario{Name: "compiler-evidence", Repositories: 3,
+		History: &History{Days: 1, RunsPerDay: 1, AsOf: "2026-10-01T12:00:00Z"}}
+	api, err := NewAPIHandler(scenario, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	get := func(path string, target any) {
+		t.Helper()
+		response := httptest.NewRecorder()
+		api.ServeHTTP(response, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "http://127.0.0.1"+path, nil))
+		if response.Code != http.StatusOK {
+			t.Fatalf("%s = %d %s", path, response.Code, response.Body.String())
+		}
+		if err := json.Unmarshal(response.Body.Bytes(), target); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var releases []struct {
+		Tag        string `json:"tag_name"`
+		Draft      bool   `json:"draft"`
+		Prerelease bool   `json:"prerelease"`
+	}
+	get("/repos/github/gh-aw/releases?per_page=100&page=1", &releases)
+	if len(releases) != 1 || releases[0].Tag != HistoryLatestCompiler || releases[0].Draft || releases[0].Prerelease {
+		t.Fatalf("gh-aw releases = %+v", releases)
+	}
+	want := []string{HistoryLatestCompiler, historyStaleCompiler, HistoryLatestCompiler}
+	shas := map[string]bool{}
+	for index, version := range want {
+		name := fmt.Sprintf("simulator/repo-%05d", index+1)
+		var repository struct {
+			DefaultBranch string `json:"default_branch"`
+		}
+		get("/repos/"+name, &repository)
+		var commit struct {
+			SHA string `json:"sha"`
+		}
+		get("/repos/"+name+"/commits/"+repository.DefaultBranch, &commit)
+		if len(commit.SHA) != 40 || shas[commit.SHA] {
+			t.Fatalf("%s head revision %q must be a unique 40-character SHA", name, commit.SHA)
+		}
+		shas[commit.SHA] = true
+		var content struct {
+			Type     string `json:"type"`
+			Encoding string `json:"encoding"`
+			Content  string `json:"content"`
+		}
+		get("/repos/"+name+"/contents/"+historyWorkflowPath+"?ref="+commit.SHA, &content)
+		decoded, err := base64.StdEncoding.DecodeString(content.Content)
+		if err != nil || content.Type != "file" || content.Encoding != "base64" ||
+			!strings.Contains(string(decoded), `"compiler_version":"`+version+`"`) {
+			t.Fatalf("%s lock file = %+v %q (%v), want compiler %s", name, content, decoded, err, version)
 		}
 	}
 }
