@@ -1,0 +1,20 @@
+name: AgentRx
+icon: ":graph:"
+description: Checked diagnoses of agentic workflow failures, and priced findings of avoidable AI Credit spend.
+min-version: v1.4.8
+experimental: true
+includes:
+  - GRAMMAR.md
+  - check.cjs
+  - cost.cjs
+  - followup.cjs
+  - history.cjs
+  - pack.sh
+  - prepare.cjs
+  - prior.cjs
+  - recur.cjs
+  - select.cjs
+  - waste.cjs
+  - .github/workflows/agentrx-cost.md
+  - .github/workflows/agentrx-diagnose.md
+  - .github/workflows/agentrx.md

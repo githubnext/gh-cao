@@ -207,6 +207,32 @@
           }
         }
       },
+      "agentrx": {
+        "icon": "graph",
+        "mode": "review",
+        "max-repositories": 1,
+        "workers": {
+          "cost": {
+            "workflow": "agentrx-cost",
+            "max-mode": "review"
+          },
+          "diagnose": {
+            "workflow": "agentrx-diagnose",
+            "max-mode": "review"
+          }
+        },
+        "targets": {
+          "github/gh-aw": {
+            "mode": "review"
+          },
+          "githubnext/gh-aw-wizard": {
+            "mode": "review"
+          },
+          "githubnext/gh-aw-workshop": {
+            "mode": "review"
+          }
+        }
+      },
       "bug-bash": {
         "icon": "rocket",
         "mode": "review",

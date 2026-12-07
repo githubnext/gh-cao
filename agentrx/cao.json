@@ -1,0 +1,8 @@
+{
+  "campaign": "agentrx",
+  "orchestrator": "agentrx",
+  "workers": {
+    "cost": "agentrx-cost",
+    "diagnose": "agentrx-diagnose"
+  }
+}

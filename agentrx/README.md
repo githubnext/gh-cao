@@ -1,0 +1,41 @@
+# AgentRx Campaign
+
+AgentRx explains agentic workflow runs from checked evidence. A model writes constraints the run should satisfy; a deterministic checker evaluates them over the run's event log and computes the critical step, the first violation the run never recovered from. AI Credit figures come from a computed cost ledger, never from the model.
+
+| Workflow | Responsibility |
+| --- | --- |
+| `agentrx` | Select repositories with undiagnosed failed agentic runs or un-analysed spend and dispatch the workers. Manual dispatch only. |
+| `agentrx-diagnose` | Diagnose the newest undiagnosed failed agentic run in one repository: constraints, computed critical step, the failed agent's own account compared last, proposals, and graders. |
+| `agentrx-cost` | Take the most expensive not-yet-analysed agentic run (failed or successful) in one repository, write cost constraints, and price the spend inside each violation. |
+
+## Install
+
+```bash
+gh aw add githubnext/gh-cao/agentrx
+```
+
+Declare the campaign and its workers in `.github/workflows/cao.json`. The campaign runs in `review` mode only.
+
+## Boundaries
+
+- The orchestrator only selects and dispatches. Each worker handles one authorized repository and one run in it.
+- Each worker selects its run deterministically (`agentrx/select.cjs`); the model never chooses which run is analysed. A run is skipped once an issue with the worker's label (`agentrx:diagnose` or `agentrx:cost`) links to it.
+- Every worker files at most one issue in the control repository, refuses to start in any mode other than `review`, and holds only read permissions on analysed repositories. Analysed repositories are never written to.
+- The failed agent's own account stays sealed until the diagnosis is frozen, then is compared with it.
+
+## Tools
+
+The workers run from a checkout of the control repository and use the tools in `agentrx/`:
+
+| File | Purpose |
+| --- | --- |
+| `select.cjs` | Deterministic run selection. |
+| `pack.sh`, `prepare.cjs` | Build the evidence pack from the run's session and the workflow source at the commit that ran. |
+| `check.cjs` | Constraint checker, critical step, reveal, and grader export. The constraint language is in `GRAMMAR.md`. |
+| `cost.cjs`, `waste.cjs` | Cost ledger, and credits spent during each violation. |
+| `history.cjs`, `recur.cjs` | Replay the constraints over the last 20 runs of the same workflow. |
+| `prior.cjs`, `followup.cjs` | Re-check findings of earlier AgentRx issues about the same workflow. |
+
+## Budget
+
+`max-ai-credits` is 250 for the orchestrator and 600 for each worker. The worker cap is a ceiling, not expected consumption.
