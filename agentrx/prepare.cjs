@@ -8,17 +8,18 @@
  * the commit that ran, the vocabulary and the cost ledger -- with ONE exception:
  *
  *   The failed agent's own stated reason for not finishing (report_incomplete
- *   `reason`) is withheld until the critical step has been computed. It is the
+ *   `reason`) is withheld from the analysing agent for its whole run. It is the
  *   one free label we can score a diagnosis against; if the agent reads it first
- *   it becomes an input and the score means nothing. After the reveal it is
- *   fair game, and should inform the proposals.
+ *   it becomes an input and the score means nothing. It is written only to the
+ *   --sealed directory, which the caller closes to the agent, and is shown by
+ *   `agentrx reveal` in a step that runs after the agent has finished.
  *
  *   The reason is not confined to agent_output.json: an agent that invoked the
  *   safe output through bash leaves the text verbatim in its own session. So the
  *   redaction runs over the session, the timeline and every artifact file, and
  *   the pack records how many occurrences it removed.
  *
- *   node prepare.cjs --session S --out DIR [--agent-dir D] [--source F] [--jobs J]
+ *   node prepare.cjs --session S --out DIR [--sealed DIR] [--agent-dir D] [--source F] [--jobs J]
  */
 const fs = require('fs');
 const path = require('path');
@@ -31,7 +32,9 @@ const AGENT_DIR = arg('agent-dir');
 const SOURCE = arg('source');
 const JOBS = arg('jobs');
 
-fs.mkdirSync(path.join(OUT, 'sealed'), { recursive: true });
+const SEALED = arg('sealed');
+fs.mkdirSync(OUT, { recursive: true });
+if (SEALED) fs.mkdirSync(SEALED, { recursive: true });
 for (const f of ['check.cjs', 'waste.cjs', 'recur.cjs', 'prior.cjs', 'followup.cjs', 'GRAMMAR.md']) fs.copyFileSync(path.join(__dirname, f), path.join(OUT, f));
 
 function findFile(dir, name) {
@@ -71,7 +74,7 @@ if (ao) {
       if (it && it.type === 'report_incomplete' && it.reason) reasons.push(String(it.reason));
   } catch { /* ignore */ }
 }
-const MASK = '[REDACTED: stated reason withheld until Stage 4]';
+const MASK = '[REDACTED: stated reason withheld]';
 // Every form the text can take: raw, JSON-escaped once (inside a JSON string),
 // and twice (inside a JSON string inside a shell argument inside JSON).
 const forms = [];
@@ -120,12 +123,14 @@ function copyTree(src, dst) {
 const artifactFiles = copyTree(AGENT_DIR, path.join(OUT, 'agent_artifact'));
 if (JOBS && fs.existsSync(JOBS)) fs.writeFileSync(path.join(OUT, 'jobs.json'), redact(fs.readFileSync(JOBS, 'utf8')));
 if (SOURCE && fs.existsSync(SOURCE)) fs.copyFileSync(SOURCE, path.join(OUT, 'workflow_source.md'));
-// Stored compressed, not as text: the worker's read commands (cat, head, tail,
-// grep, jq) cannot display it. `agentrx reveal` is the only path that decodes
-// it, and it freezes the diagnosis first.
-fs.writeFileSync(path.join(OUT, 'sealed', 'stated_reason.sealed'), require('zlib').deflateSync(
-  reasons.length ? "# The failed agent's own account\n\n" + reasons.map(r => '> ' + r.replace(/\n/g, '\n> ')).join('\n\n') + '\n'
-                 : "# The failed agent's own account\n\nNone recorded.\n"));
+// The account, and the copy of the session the answer is recomputed from, go
+// only to the sealed directory. Nothing about the account is written to OUT.
+if (SEALED) {
+  fs.writeFileSync(path.join(SEALED, 'stated_reason.md'),
+    reasons.length ? "# The failed agent's own account\n\n" + reasons.map(r => '> ' + r.replace(/\n/g, '\n> ')).join('\n\n') + '\n'
+                   : "# The failed agent's own account\n\nNone recorded.\n");
+  fs.copyFileSync(path.join(OUT, 'session.jsonl'), path.join(SEALED, 'session.jsonl'));
+}
 const info = of('workflow.info')[0] || {};
 
 // ------------------------------------------------------------- vocabulary
@@ -247,7 +252,7 @@ const pack = [
   '',
   reasons.length === 0 ? '_No stated reason was recorded, so nothing is withheld._'
     : sentinelOnly ? `_The recorded reason is a gh-aw sentinel code, not the agent's words; it is left visible._`
-    : `**Withheld:** the failed agent's own stated reason, until Stage 4. ${redactions} occurrence(s) were redacted across the session, timeline and artifacts. Do not try to reconstruct it.`,
+    : `**Withheld:** the failed agent's own stated reason. ${redactions} occurrence(s) were redacted across the session, timeline and artifacts. Do not try to reconstruct it.`,
   '',
   '## Verdict signals this run carries about itself',
   '',

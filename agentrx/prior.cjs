@@ -46,7 +46,8 @@ function findings(body, d, gh) {
   }
   if (!ok) { row.note = `agentrx-files of ${row.producer.repo} run ${row.producer.run} unavailable (expired or not readable)`; return row; }
   row.constraints = findFile(d, 'constraints.frozen.json') || findFile(d, 'constraints.json');
-  const v = findFile(d, 'validation_log.json');
+  // Prefer the log recomputed after the worker finished over the worker's own.
+  const v = findFile(d, 'validation_log.frozen.json') || findFile(d, 'validation_log.json');
   if (v) {
     try {
       const log = JSON.parse(fs.readFileSync(v, 'utf8'));

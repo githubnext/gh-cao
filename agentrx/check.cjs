@@ -583,15 +583,7 @@ function renderLog(log) {
     for (const r of log.constraints_rejected) L.push(`- \`${r.id}\`: ${r.errors.join('; ')}`);
     L.push('');
   }
-  if (log.freeze) {
-    const z = log.freeze;
-    if (z.frozen_version === null) L.push(`> **Not frozen yet** (version ${z.this_version} of ${z.versions_checked}). The result freezes at agentrx reveal: whatever was checked last is the answer.`, '');
-    else if (z.frozen_version !== z.this_version) {
-      L.push(`> **Frozen at version ${z.frozen_version}.** These constraints are version ${z.this_version}. The critical step and failures below are from the frozen version.`);
-      const c = log.current_check.critical_step;
-      L.push(`> This version alone would give: ${c ? 'ordinal ' + c.ordinal + ' (`' + c.constraint + '`)' : 'no critical step'}. Report the frozen result; mention this one only as a revision.`, '');
-    } else L.push(`> Frozen at this version (${z.frozen_version}).`, '');
-  }
+  if (log.version) L.push(`> Version ${log.version.this_version} of ${log.version.versions_checked} checked. The answer is the version checked last when you finish; it is recomputed and frozen after you finish.`, '');
   L.push('## Critical step');
   if (log.critical_step) {
     const c = log.critical_step;
@@ -642,7 +634,7 @@ function main(argv) {
       'usage: agentrx check --session <f> --constraints <f> [--out log.md] [--json]',
       '       agentrx vocab --session <f>',
       '       agentrx grader --constraints <f> [--ids a,b] [--out graders.yml] [--history DIR [--session s.jsonl] [--vet-out vet.json]]',
-      '       agentrx reveal --dir <pack dir>',
+      '       agentrx reveal --dir <pack dir> --sealed <dir>     (step after the agent only)',
       '       agentrx waste --session <f> --log <validation_log.json> [--out waste.md]',
       '       agentrx prior --session <f> --prior <dir> [--source workflow_source.md] [--out prior.md]',
       '       agentrx recur --constraints <f> --history <dir> [--critical <id>] [--log <validation_log.json>] [--out recurrence.md]',
@@ -682,38 +674,62 @@ function main(argv) {
     return 0;
   }
   if (cmd === 'reveal') {
-    // The failed agent's stated reason is withheld until the critical step is
-    // computed. Refuse to reveal it before a validation log exists, and record
-    // the critical step as it stood at reveal time so the order is auditable.
-    const dir = arg('dir');
-    const logPath = require('path').join(dir, 'validation_log.json');
-    if (!fs.existsSync(logPath)) {
-      console.error('refusing to reveal: no validation_log.json yet -- run `check` first');
+    // Runs in a step AFTER the agent has finished, never inside the agent: the
+    // sealed directory is readable only by that step. Nothing the worker wrote
+    // is trusted here. The answer is recomputed from the worker's final
+    // constraints and the protected copy of the session, then the failed
+    // agent's stated reason is shown next to it.
+    const path = require('path'), crypto = require('crypto');
+    const dir = arg('dir'), sealed = arg('sealed');
+    if (!dir || !sealed) { console.error('usage: agentrx reveal --dir <pack dir> --sealed <dir>'); return 2; }
+    let account;
+    try { account = fs.readFileSync(path.join(sealed, 'stated_reason.md'), 'utf8'); }
+    catch {
+      console.error('refusing to reveal: the sealed account is readable only by the step that runs after the agent has finished');
       return 3;
     }
-    const log = JSON.parse(fs.readFileSync(logPath, 'utf8'));
-    // FREEZE AT REVEAL. Before this point the agent cannot see the stated
-    // reason, so revising constraints cannot steer toward it. From here on it
-    // can, so the last checked version becomes the answer.
-    const path = require('path');
-    const histPath = log.history_path || path.join(dir, 'check_history.json');
-    const hist = fs.existsSync(histPath) ? JSON.parse(fs.readFileSync(histPath, 'utf8')) : { versions: [], frozen: null };
-    if (!hist.frozen) {
-      const last = hist.versions.find(x => x.fingerprint === log.fingerprint) || hist.versions[hist.versions.length - 1] || {};
-      hist.frozen = { version: last.version || null, fingerprint: log.fingerprint || null, at: 'reveal',
-                      rejected: log.constraints_rejected ? log.constraints_rejected.length : null,
-                      critical_step: log.critical_step, failures: log.failures };
-      fs.writeFileSync(histPath, JSON.stringify(hist, null, 2));
-      if (log.constraints_path && fs.existsSync(log.constraints_path))
-        fs.copyFileSync(log.constraints_path, path.join(path.dirname(histPath), 'constraints.frozen.json'));
+    const read = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
+    const brief = (c) => (c ? { ordinal: c.ordinal, constraint: c.constraint } : null);
+    const record = { revealed_after: 'agent', constraints_present: false, fingerprint: null, critical_step: null,
+                     failures: null, rejected: null, agent_reported: null, agent_log_matches: null, versions_checked: null };
+    const csPath = path.join(dir, 'constraints.json');
+    const cs = read(csPath);
+    const sessionPath = path.join(sealed, 'session.jsonl');
+    if (Array.isArray(cs) && fs.existsSync(sessionPath)) {
+      const events = loadSession(sessionPath);
+      const log = runCheck(events, cs, vocabulary(events));
+      record.constraints_present = true;
+      record.fingerprint = crypto.createHash('sha256').update(JSON.stringify(cs)).digest('hex').slice(0, 12);
+      record.critical_step = brief(log.critical_step);
+      record.failures = (log.failures || []).length;
+      record.rejected = (log.constraints_rejected || []).length;
+      log.fingerprint = record.fingerprint;
+      fs.copyFileSync(csPath, path.join(dir, 'constraints.frozen.json'));
+      fs.writeFileSync(path.join(dir, 'validation_log.frozen.json'), JSON.stringify(log, null, 2));
+      const reported = read(path.join(dir, 'validation_log.json'));
+      if (reported) {
+        record.agent_reported = { fingerprint: reported.fingerprint || null, critical_step: brief(reported.critical_step) };
+        record.agent_log_matches = record.agent_reported.fingerprint === record.fingerprint
+          && JSON.stringify(record.agent_reported.critical_step) === JSON.stringify(record.critical_step);
+      }
     }
-    const record = { revealed_after: 'check', frozen_version: hist.frozen.version,
-      versions_checked_before_reveal: hist.versions.length,
-      critical_step_at_reveal: hist.frozen.critical_step
-      ? { ordinal: hist.frozen.critical_step.ordinal, constraint: hist.frozen.critical_step.constraint } : null };
-    fs.writeFileSync(require('path').join(dir, 'reveal_record.json'), JSON.stringify(record, null, 2));
-    console.log(require('zlib').inflateSync(fs.readFileSync(path.join(dir, 'sealed', 'stated_reason.sealed'))).toString('utf8'));
-    console.log('\n(frozen at reveal: version ' + record.frozen_version + ' of ' + record.versions_checked_before_reveal + ', critical step ' + JSON.stringify(record.critical_step_at_reveal) + ')');
+    const hist = read(path.join(dir, 'check_history.json'));
+    if (hist && Array.isArray(hist.versions)) record.versions_checked = hist.versions.length;
+    fs.writeFileSync(path.join(dir, 'reveal_record.json'), JSON.stringify(record, null, 2));
+    const step = (c) => (c ? 'ordinal ' + c.ordinal + ' (`' + c.constraint + '`)' : 'none');
+    const L = ['## AgentRx: frozen diagnosis and the failed agent\'s own account', ''];
+    if (!record.constraints_present) L.push('The worker left no usable `constraints.json`, so there is no diagnosis to freeze.', '');
+    else {
+      L.push('Recomputed after the worker finished, from its final constraints and a protected copy of the session.', '',
+        '- Critical step: ' + step(record.critical_step),
+        '- Constraints: fingerprint `' + record.fingerprint + '`, ' + record.rejected + ' rejected, ' + record.failures + ' failure(s)',
+        '- Worker\'s own validation log: ' + (record.agent_reported === null ? 'absent'
+          : record.agent_log_matches ? 'matches the recomputed result'
+          : '**does not match** (it reported fingerprint `' + record.agent_reported.fingerprint + '`, critical step ' + step(record.agent_reported.critical_step) + ')'),
+        '');
+    }
+    L.push(account.trimEnd(), '');
+    console.log(L.join('\n'));
     return 0;
   }
   if (cmd === 'check') {
@@ -722,11 +738,13 @@ function main(argv) {
     const cs = JSON.parse(fs.readFileSync(arg('constraints'), 'utf8'));
     const log = runCheck(events, cs, vocabulary(events));
 
-    // Every checked version is recorded. Nothing is frozen here: the answer
-    // freezes at `reveal` (see there). After the reveal, later versions are
-    // still checked and shown, but the critical step and failures stay frozen.
+    // Every checked version is recorded for the reader. Nothing here decides the
+    // answer: the step that runs after the agent recomputes it from the final
+    // constraints (see `reveal`), so this file being writable does not matter.
     const histPath = path.join(path.dirname(path.resolve(arg('session'))), 'check_history.json');
-    const hist = fs.existsSync(histPath) ? JSON.parse(fs.readFileSync(histPath, 'utf8')) : { versions: [], frozen: null };
+    let hist = null;
+    try { hist = JSON.parse(fs.readFileSync(histPath, 'utf8')); } catch {}
+    if (!hist || !Array.isArray(hist.versions)) hist = { versions: [] };
     const fp = crypto.createHash('sha256').update(JSON.stringify(cs)).digest('hex').slice(0, 12);
     let v = hist.versions.find(x => x.fingerprint === fp);
     if (!v) {
@@ -738,17 +756,7 @@ function main(argv) {
     log.fingerprint = fp;
     log.history_path = histPath;
     log.constraints_path = path.resolve(arg('constraints'));
-    if (hist.frozen) {
-      log.freeze = { frozen_version: hist.frozen.version, this_version: v.version, versions_checked: hist.versions.length };
-      if (hist.frozen.fingerprint !== fp) {
-        log.current_check = { critical_step: log.critical_step, failures: log.failures };
-        log.critical_step = hist.frozen.critical_step;
-        log.failures = hist.frozen.failures;
-      }
-    } else {
-      log.freeze = { frozen_version: null, this_version: v.version, versions_checked: hist.versions.length,
-                     note: 'not frozen yet: freezes at reveal' };
-    }
+    log.version = { this_version: v.version, versions_checked: hist.versions.length };
     fs.writeFileSync(histPath, JSON.stringify(hist, null, 2));
 
     if (arg('out')) fs.writeFileSync(arg('out').replace(/\.md$/, '') + '.json', JSON.stringify(log, null, 2));

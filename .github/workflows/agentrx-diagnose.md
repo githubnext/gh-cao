@@ -96,7 +96,10 @@ tools:
     - "jq *"
     - "wc *"
     - "ls *"
-    - "agentrx *"
+    - "agentrx check *"
+    - "agentrx grader *"
+    - "agentrx prior *"
+    - "agentrx recur *"
 
 steps:
   - name: Select one run and build the AgentRx evidence pack
@@ -117,6 +120,19 @@ steps:
       RUN_ID=$(cat /tmp/gh-aw/agent/agentrx/raw/run_id.txt) bash agentrx/pack.sh
 
 post-steps:
+  # Runs after the agent has finished. The worker cannot run this: the sealed
+  # directory is root-only until this step reopens it. The answer is recomputed
+  # here from the worker's final constraints and the protected session copy.
+  - name: Freeze the diagnosis and reveal the failed agent's own account
+    if: always()
+    run: |
+      P="${RUNNER_TEMP}/agentrx-sealed"
+      sudo chown -R "$(id -u):$(id -g)" "$P" 2>/dev/null || true
+      if [ -f "$P/stated_reason.md" ] && [ -f "$P/tools/check.cjs" ]; then
+        node "$P/tools/check.cjs" reveal --dir /tmp/gh-aw/agent/agentrx --sealed "$P" >> "$GITHUB_STEP_SUMMARY"
+      else
+        echo "AgentRx: no sealed account for this run; nothing to reveal."
+      fi
   - name: Upload the AgentRx machine files
     if: always()
     uses: actions/upload-artifact@v7.0.1
@@ -129,6 +145,7 @@ post-steps:
         /tmp/gh-aw/agent/agentrx/constraints.frozen.json
         /tmp/gh-aw/agent/agentrx/validation_log.json
         /tmp/gh-aw/agent/agentrx/validation_log.md
+        /tmp/gh-aw/agent/agentrx/validation_log.frozen.json
         /tmp/gh-aw/agent/agentrx/check_history.json
         /tmp/gh-aw/agent/agentrx/reveal_record.json
         /tmp/gh-aw/agent/agentrx/issue_body.md
@@ -204,8 +221,9 @@ You have everything else too: `timeline.jsonl` (every event, untruncated, tagged
 with `grep`, `jq`, `head` and `tail`, don't `cat` the timeline whole.
 
 **One thing is withheld:** the failed agent's own stated reason for not finishing. It is
-redacted wherever it appeared, and `sealed/` holds it in a form that only `agentrx reveal`
-(Stage 4) can open. Do not try to read or reconstruct it — it is what your diagnosis is scored against.
+redacted wherever it appeared and is not in your evidence pack. It is shown, next to your
+frozen diagnosis, by a step that runs after you finish. Do not try to reconstruct it — it
+is what your diagnosis is scored against.
 
 Write **6–15 constraints** in the grammar to `/tmp/gh-aw/agent/agentrx/constraints.json`
 (a JSON array). Draw them from both places AgentRx does:
@@ -262,14 +280,14 @@ cat /tmp/gh-aw/agent/agentrx/validation_log.md
 If constraints were rejected before execution, fix them and re-run. Never weaken a
 constraint just to make it pass.
 
-**Until Stage 4 you may revise and re-check.** If the log shows a constraint is wrong
+**You may revise and re-check.** If the log shows a constraint is wrong
 (it cites the wrong events, it rests on bookkeeping or known telemetry, or a failure
 signal you can see is not covered), fix it and check again. Every version is recorded in
 `check_history.json`. Stop at **5 checks** in total.
 
-**The answer freezes at the reveal (Stage 4).** Whatever you checked last before
-`agentrx reveal` is the result. After that, a new check is still shown, but the critical
-step and failures stay frozen, and the new result appears only as a revision.
+**The answer is the version you checked last.** After you finish, a separate step
+recomputes the result from your final `constraints.json` and freezes it, so the issue
+must report the last check and `constraints.json` must not change after it.
 
 If `agentrx` itself cannot be run, **stop**: do not evaluate constraints by hand and do
 not call `report_incomplete`. File the issue with your constraints, the exact error, and
@@ -318,20 +336,12 @@ The critical step is the first of them, not the only one. For each, give:
 
 An independent failure is a second diagnosis, not a footnote.
 
-## Stage 4 — Only now, reveal the agent's own account
+## Stage 4 — Settle the diagnosis
 
-```
-agentrx reveal --dir /tmp/gh-aw/agent/agentrx
-```
-
-This refuses to run before a validation log exists, and **freezes the last checked
-version**: its critical step and failures are your answer. Make sure the last check is
-the one you mean before you run it. Compare the stated reason with your diagnosis and report
-one of **agrees**, **partially agrees**, **disagrees**, or **no account recorded**, with
-one sentence why. Do not revise the diagnosis to match it — a disagreement is a result.
-
-From here on the stated reason is fair game: use it in Stage 6. What the agent *believed*
-blocked it is often exactly what a prompt or configuration change should address.
+Make sure the last check is the one you mean: its critical step and failures are your
+answer. You never see the failed agent's own account. A step that runs after you finish
+recomputes the result from your final constraints, freezes it, and prints the account
+beside it in this run's summary, so that a reader can compare the two.
 
 ## Stage 5 — Cost
 
@@ -344,7 +354,7 @@ supports. If the cache basis is undetermined, say so and make no caching claim.
 
 ## Stage 5b — Recurrence and earlier findings
 
-The diagnosis is frozen, so nothing here can change it.
+The diagnosis is settled, so nothing here may change it.
 Never edit a constraint after reading these files.
 
 **Recurrence.** Replay your final constraints over earlier runs of the same workflow
@@ -386,8 +396,8 @@ If a file says not observable, write that under its section and nothing else.
 ## Stage 6 — Proposals and graders
 
 Propose fixes liberally: as many as the evidence supports, for the critical step, for
-every other failure in **All failures**, and for anything the cost ledger or the agent's
-own account points to. There is no cap. What there is instead is a bar: every proposal
+every other failure in **All failures**, and for anything the cost ledger points to.
+There is no cap. What there is instead is a bar: every proposal
 must be grounded in events you can cite. A plausible idea with no ordinals behind it is
 not a proposal. Each has exactly one type:
 
@@ -400,7 +410,7 @@ not a proposal. Each has exactly one type:
 | `no_action` | the cause is outside this workflow's control |
 
 Every proposal names the failure(s) it addresses (by `from` ordinal and constraint, or
-"cost" / "agent's account"), carries the ordinals it rests on, **the metric that would show whether it
+"cost"), carries the ordinals it rests on, **the metric that would show whether it
 worked**, and a guardrail metric that must not regress. Prefer metrics gh-aw already
 computes: `tool-success-rate`, `retries`, `loops`, `trajectory-efficiency`,
 `execution-step-count`, `execution-duration`, `working-set-rebuild-factor`,
@@ -435,7 +445,7 @@ create_issue tool directly with a body you typed: the pipe is the only way to fi
 
 **Keep the body readable.** Do not paste grader scripts or raw logs into it, and do not
 write "see attached": nothing is attached. The machine files (`graders.yml`, both
-constraint files, the validation log, `check_history.json`, `reveal_record.json`) are
+constraint files, both validation logs, `check_history.json`, `reveal_record.json`) are
 uploaded automatically after you finish as the `agentrx-files` artifact of this run:
 ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
@@ -447,9 +457,9 @@ Source run: https://github.com/<TARGET_REPO>/actions/runs/<run_id>
 ### Outcome
 **<failure | stopped by design | succeeded with issues>** — <one sentence; for stopped by design, quote the workflow_source line>
 
-### Critical step (computed, frozen at version <v>)
+### Critical step (computed, version <v> of <n> checked)
 **ordinal <N>** — first unrecoverable violation of `<constraint id>`
-(For a successful run, title this "First unresolved issue". If constraints were revised after the freeze, add one line: "revised constraints would give <M>".)
+(For a successful run, title this "First unresolved issue".)
 > <constraint statement>
 Category: **<n>. <name>** — <one sentence>
 
@@ -463,8 +473,8 @@ Category: **<n>. <name>** — <one sentence>
 <the log's cited events for the critical step, verbatim>
 
 ### Agent's own account
-<agrees | partially agrees | disagrees | no account recorded> — <one sentence>
-> <the stated reason, quoted>
+Withheld from this analysis. It is printed beside the frozen diagnosis in the summary of this run:
+${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
 ### All failures
 | from | constraint | category | relation | why |

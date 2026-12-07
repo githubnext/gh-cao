@@ -131,8 +131,9 @@ repository, mode or rollout scope.
 ## Workers
 
 - `agentrx-diagnose` diagnoses the newest undiagnosed failed agentic run in one
-  repository: constraints, a computed critical step, the failed agent's own account
-  compared last, proposals and graders.
+  repository: constraints, a computed critical step, proposals and graders. The
+  failed agent's own account is withheld from the worker and shown beside the frozen
+  diagnosis after it finishes.
 - `agentrx-cost` analyses the most expensive not-yet-analysed agentic run (failed or
   successful) in one repository and prices avoidable spend from the computed ledger.
 

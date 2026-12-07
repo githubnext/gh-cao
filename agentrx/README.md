@@ -5,7 +5,7 @@ AgentRx explains agentic workflow runs from checked evidence. A model writes con
 | Workflow | Responsibility |
 | --- | --- |
 | `agentrx` | Select repositories with undiagnosed failed agentic runs or un-analysed spend and dispatch the workers. Manual dispatch only. |
-| `agentrx-diagnose` | Diagnose the newest undiagnosed failed agentic run in one repository: constraints, computed critical step, the failed agent's own account compared last, proposals, and graders. |
+| `agentrx-diagnose` | Diagnose the newest undiagnosed failed agentic run in one repository: constraints, computed critical step, proposals, and graders. The failed agent's own account is withheld from the worker and shown beside the frozen diagnosis in the run summary. |
 | `agentrx-cost` | Take the most expensive not-yet-analysed agentic run (failed or successful) in one repository, write cost constraints, and price the spend inside each violation. |
 
 ## Install
@@ -21,7 +21,7 @@ Declare the campaign and its workers in `.github/workflows/cao.json`. The campai
 - The orchestrator only selects and dispatches. Each worker handles one authorized repository and one run in it.
 - Each worker selects its run deterministically (`agentrx/select.cjs`); the model never chooses which run is analysed. A run is skipped once an issue with the worker's label (`agentrx:diagnose` or `agentrx:cost`) links to it.
 - Every worker files at most one issue in the control repository, refuses to start in any mode other than `review`, and holds only read permissions on analysed repositories. Analysed repositories are never written to.
-- The failed agent's own account stays sealed until the diagnosis is frozen, then is compared with it. It is redacted from the evidence pack and stored compressed, the raw downloads are closed to the worker, and the worker's shell is limited to read-only commands (`cat`, `head`, `tail`, `grep`, `jq`, `wc`, `ls`) plus `agentrx`, so `agentrx reveal` is the only command that can display it. This relies on the worker not running as root in the agent sandbox.
+- The failed agent's own account is never shown to the worker. It is redacted from the evidence pack, and the raw downloads, the account, and the session and tools used to recompute the answer are kept in a root-only directory while the agent runs as the unprivileged runner user. After the agent finishes, a post-step recomputes the critical step from the worker's final constraints, freezes it, and prints the account beside it in the run summary. The worker's shell is limited to `cat`, `head`, `tail`, `grep`, `jq`, `wc`, `ls` and named `agentrx` subcommands, which exclude `reveal`.
 
 ## Tools
 
@@ -31,7 +31,7 @@ The workers run from a checkout of the control repository and use the tools in `
 | --- | --- |
 | `select.cjs` | Deterministic run selection. |
 | `pack.sh`, `prepare.cjs` | Build the evidence pack from the run's session and the workflow source at the commit that ran. |
-| `check.cjs` | Constraint checker, critical step, reveal, and grader export. The constraint language is in `GRAMMAR.md`. |
+| `check.cjs` | Constraint checker, critical step, post-agent reveal, and grader export. The constraint language is in `GRAMMAR.md`. |
 | `cost.cjs`, `waste.cjs` | Cost ledger, and credits spent during each violation. |
 | `history.cjs`, `recur.cjs` | Replay the constraints over the last 20 runs of the same workflow. |
 | `prior.cjs`, `followup.cjs` | Re-check findings of earlier AgentRx issues about the same workflow. |

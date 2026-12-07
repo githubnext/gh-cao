@@ -9,7 +9,16 @@
 set -uo pipefail
 W=/tmp/gh-aw/agent/agentrx
 R=$W/raw
-mkdir -p "$R"
+# Sealed directory: everything the worker must not read or change. It holds the
+# raw downloads (which contain the failed agent's stated reason unredacted), the
+# stated reason itself, and the session and tools the answer is recomputed from
+# after the worker finishes. It is handed to root before the agent starts, and
+# the agent runs as the unprivileged runner user. Nothing is deleted.
+P="${AGENTRX_SEALED:-${RUNNER_TEMP:-/tmp}/agentrx-sealed}"
+mkdir -p "$R" "$P/raw" "$P/tools"
+chmod 700 "$P"
+# Run selection probed candidate sessions into the pack; they belong in the sealed directory.
+if [ -d "$R/probe" ]; then mv "$R/probe" "$P/raw/probe"; fi
 
 if gh api "repos/$SOURCE_REPO" --jq .full_name > "$R/preflight.txt" 2>&1; then
   echo "reachable" >> "$R/preflight.txt"
@@ -19,14 +28,14 @@ fi
 echo "${RUN_ID:-none}" > "$R/run_id.txt"
 
 if [ -n "${RUN_ID:-}" ] && [ "$RUN_ID" != "none" ]; then
-  gh run download "$RUN_ID" --repo "$SOURCE_REPO" --name usage --dir "$R/usage" 2>>"$R/download.err" || true
-  gh run download "$RUN_ID" --repo "$SOURCE_REPO" --name agent --dir "$R/agent" 2>>"$R/download.err" || true
+  gh run download "$RUN_ID" --repo "$SOURCE_REPO" --name usage --dir "$P/raw/usage" 2>>"$R/download.err" || true
+  gh run download "$RUN_ID" --repo "$SOURCE_REPO" --name agent --dir "$P/raw/agent" 2>>"$R/download.err" || true
   gh api "repos/$SOURCE_REPO/actions/runs/$RUN_ID/jobs?per_page=100" > "$R/jobs.json" 2>/dev/null || echo '{}' > "$R/jobs.json"
 else
   echo '{}' > "$R/jobs.json"
 fi
 
-SESSION=$(find "$R/usage" -name aw_session.jsonl 2>/dev/null | head -1)
+SESSION=$(find "$P/raw/usage" -name aw_session.jsonl 2>/dev/null | head -1)
 if [ -n "$SESSION" ]; then
   read -r SRC_PATH SRC_SHA < <(node -e '
     const fs = require("fs");
@@ -44,19 +53,12 @@ if [ -n "$SESSION" ]; then
   fi
 fi
 
-node agentrx/prepare.cjs --session "$R/usage" --agent-dir "$R/agent" \
-  --jobs "$R/jobs.json" --source "$R/source.md" --out "$W"
+node agentrx/prepare.cjs --session "$P/raw/usage" --agent-dir "$P/raw/agent" \
+  --jobs "$R/jobs.json" --source "$R/source.md" --out "$W" --sealed "$P"
+# The tools the answer is recomputed with, out of the worker's reach.
+cp agentrx/*.cjs "$P/tools/"
 cat "$R/preflight.txt"
 ls -la "$W"
-
-# The raw downloads still contain the failed agent's stated reason unredacted.
-# The pack above is the redacted copy the worker reads, so close the raw
-# directories to it. Permissions only; nothing is deleted.
-for d in "$R/usage" "$R/agent" "$R/probe"; do
-  if [ -d "$d" ]; then chmod 000 "$d"; fi
-done
-# The checker the worker runs must stay the one that was installed.
-chmod a-w "$W"/*.cjs "$W/sealed" "$W/sealed"/* 2>/dev/null || true
 
 # Recurrence evidence: earlier runs of the same workflow, replayed offline by
 # `agentrx recur` once the constraints are final. Download only; nothing is deleted.
@@ -75,3 +77,10 @@ echo '#!/bin/sh' | sudo tee /usr/local/bin/agentrx > /dev/null
 echo 'exec node /tmp/gh-aw/agent/agentrx/check.cjs "$@"' | sudo tee -a /usr/local/bin/agentrx > /dev/null
 sudo chmod 755 /usr/local/bin/agentrx
 command -v agentrx
+
+# Close the sealed directory to the worker. Fail closed: if this does not
+# succeed the stated reason is readable and the diagnosis cannot be called blind.
+if ! { sudo chown -R root:root "$P" && sudo chmod -R go-rwx "$P"; }; then
+  echo "::error::AgentRx could not close the sealed directory $P"
+  exit 1
+fi

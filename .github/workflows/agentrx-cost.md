@@ -96,7 +96,12 @@ tools:
     - "jq *"
     - "wc *"
     - "ls *"
-    - "agentrx *"
+    - "agentrx check *"
+    - "agentrx grader *"
+    - "agentrx prior *"
+    - "agentrx recur *"
+    - "agentrx vocab *"
+    - "agentrx waste *"
 
 steps:
   - name: Select one run and build the AgentRx evidence pack
@@ -117,6 +122,10 @@ steps:
       RUN_ID=$(cat /tmp/gh-aw/agent/agentrx/raw/run_id.txt) bash agentrx/pack.sh
 
 post-steps:
+  - name: Reopen the AgentRx sealed directory
+    if: always()
+    run: |
+      sudo chown -R "$(id -u):$(id -g)" "${RUNNER_TEMP}/agentrx-sealed" 2>/dev/null || true
   - name: Upload the AgentRx machine files
     if: always()
     uses: actions/upload-artifact@v7.0.1
@@ -185,8 +194,7 @@ credit figure in your issue comes from `cost.md` or `waste.md`.
 
 The run may have failed or succeeded. A successful run can still waste most of its spend.
 
-Everything lives in `/tmp/gh-aw/agent/agentrx/`. The `sealed/` directory is not part of
-this analysis; do not read it.
+Everything lives in `/tmp/gh-aw/agent/agentrx/`.
 
 ## Stage 1 — Read the spend
 
