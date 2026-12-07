@@ -513,6 +513,27 @@ The script keeps its state, including the generated PostgreSQL password and
 the signed-in dashboard URL, in `/tmp/gh-aw/agent/aspire-qa` with owner-only
 permissions. Override the location with `CAO_ASPIRE_QA_STATE`.
 
+## Agentic simulator realism workflow
+
+`.github/workflows/simulator-realism.md` is another standalone gh-aw workflow
+that improves the synthetic GitHub simulator in `server/internal/simulator/`.
+It runs every 30 minutes and on manual dispatch, and skips while one of its
+draft pull requests is open. Each run:
+
+1. Mines the last seven days of real agentic-workflow activity from
+   `github/gh-aw` (`githubnext/gh-aw` redirects there) with `gh aw logs` in a
+   pre-agent step.
+2. Fits stochastic distributions (durations, turns, tokens, tool mix,
+   conclusions, safe outputs, and similar metrics) and records only aggregate
+   parameters in the `memory/simulator-realism` repo-memory branch. It never
+   copies prompts, log text, or identities into the simulator.
+3. Inventories the GitHub APIs the codebase consumes against those the
+   simulator serves.
+4. Implements one feature at a time, alternating realism fixes for UAS traces
+   and run behavior with new simulated API surface, and adds deterministic and
+   statistical tests.
+5. Proposes the change as one draft pull request with before/after quantiles.
+
 ## Data and secrets
 
 The native collector fills the namespace within about a minute of startup.
