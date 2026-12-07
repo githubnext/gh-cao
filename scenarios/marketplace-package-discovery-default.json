@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "marketplace-package-discovery-default",
+  "area": "marketplace",
+  "task": "Open Marketplace and find a campaign package whose purpose fits an operational need",
+  "persona": "Platform engineer evaluating campaign packages before installation",
+  "expected": "Marketplace lists packages from configured registries, or shows an honest unavailable state",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "marketplace-packages",
+    "path": "navigation-marketplace",
+    "data_condition": "registry-credential-missing"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "friction-cost-by-workflow-default",
+  "status": "active",
+  "created_run_id": "47768506782",
+  "runs": [
+    {
+      "run_id": "47768506782",
+      "source_sha": "4fdecd236dbb2ed77606ee491d1094ba7839f8af",
+      "evaluated_at": "2026-12-07-07-45-00",
+      "outcome": "expected-empty",
+      "note": "Registry PAT secret unavailable in sandbox; source reports unavailable with diagnostics; honest state, no error spans."
+    }
+  ]
+}

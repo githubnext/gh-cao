@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-07-07-15-00",
       "outcome": "blocked",
       "note": "$friction has no rows or quality row (unavailable); native collector reports legacy-friction-unavailable and simulator emits no friction summary; collector design gap, not fixed."
+    },
+    {
+      "run_id": "47768506782",
+      "source_sha": "4fdecd236dbb2ed77606ee491d1094ba7839f8af",
+      "evaluated_at": "2026-12-07-07-45-00",
+      "outcome": "blocked",
+      "note": "Replay: $friction unavailable (native collector legacy-friction-unavailable; no simulator friction summary); outside boundary."
     }
   ]
 }
