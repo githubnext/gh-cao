@@ -3,6 +3,7 @@ package sessionarchive
 import (
 	"encoding/json"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -49,12 +50,13 @@ func TestDuckDBProtectedRequestAccountingIntegration(t *testing.T) {
 		rows, unexpected, ungroupable, excludedIDs, redactedIDs int
 		groups, duplicate, complete, incomplete, conflict, held int
 	}
-	cases := []struct {
+	type scenario struct {
 		name, raw string
 		fields    []string
 		want      counts
 		reason    string
-	}{
+	}
+	cases := []scenario{
 		{"matching-and-partial", outside + usage(logs, `"shared"`, `0`, `0`) + usage(audit, `"shared"`, `0`, `0`) +
 			usage(logs, `"partial"`, `null`, `7`) + usage(audit, `"partial"`, `-1`, `7`) +
 			event("usage.report", "firewall", "agent", audit, data),
@@ -73,12 +75,33 @@ func TestDuckDBProtectedRequestAccountingIntegration(t *testing.T) {
 		{"closed-usage-policy", usage(logs, `"shared"`, `1`, `2`),
 			[]string{"requestId"}, counts{rows: 1, groups: 1, held: 1}, "projected-fields-only"},
 		{"no-matching-source", outside, nil, counts{}, "no-observed-protected-usage"},
-		// The internal mask, overflow and collector manifest would each affect
-		// upstream. Observed counts intentionally do not purport to qualify them.
-		{"unavailable-upstream-guards", event("firewall.token_usage", "firewall", "agent", logs,
-			`{"requestId":"a***b","usage":{"inputTokens":3,"outputTokens":4,"overflowedTokens":["inputTokens"]}}`) +
-			event("session.collection", "collector", "conclusion", "usage/aw_session.jsonl", `{"sources":[]}`),
-			[]string{"requestId", "usage"}, counts{rows: 1, groups: 1, complete: 1}, "projected-fields-only"},
+	}
+	// The same original events are graded by verify-session-request-accounting.mjs.
+	// Its upstream expected value can differ even when every projected count agrees.
+	oracle, err := os.ReadFile("testdata/request-accounting-oracle.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fixture struct {
+		Cases []struct {
+			Name      string
+			Events    []json.RawMessage
+			Component struct{ Rows, Groups, Duplicate, Complete, Incomplete, Conflict int }
+		}
+	}
+	if err := json.Unmarshal(oracle, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	cases = slices.Grow(cases, len(fixture.Cases))
+	for _, reference := range fixture.Cases {
+		var raw strings.Builder
+		for _, item := range reference.Events {
+			raw.Write(item)
+			raw.WriteByte('\n')
+		}
+		n := reference.Component
+		cases = append(cases, scenario{reference.Name, raw.String(), []string{"requestId", "usage"},
+			counts{rows: n.Rows, groups: n.Groups, duplicate: n.Duplicate, complete: n.Complete, incomplete: n.Incomplete, conflict: n.Conflict}, "projected-fields-only"})
 	}
 	c := testConfig(t)
 	archive := openTestArchive(t, c, nil)

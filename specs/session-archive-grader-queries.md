@@ -1134,3 +1134,19 @@ makes the score **null** despite a complete-looking row. Run
 `node scripts/verify-session-request-accounting.mjs` to check the cases against
 the actual upstream analyzer and its [pinned dependencies](../server/internal/sessionarchive/testdata/request-accounting-source-pins.json).
 This does not move the previously accepted replay pin or establish ADX parity.
+
+To use the [protected request accounting definition](../server/internal/sessionarchive/testdata/grader-components/protected-request-accounting-evidence.json),
+pass its JSON object as `query` to `cao_session_query` for one authorized
+repository with `language-version: "0.2.0"`, or use the
+[session-query HTTP envelope](../server/SESSION-ARCHIVE.md#queries-and-operations).
+Serialize the request compactly to fit the 8,192-byte limit. Each result row
+belongs to a single trace, attempt and projection. `completeGroups` counts
+projected ID groups with consistent, valid input and output; the other groups
+are incomplete, conflicting or withheld. Excluded/redacted IDs and other
+ungroupable rows are counted separately. No IDs, token values or scalar grade
+are returned. Here `availability: observed` describes **these diagnostics**;
+it is not the upstream context graders' observed mode.
+
+Run `CAO_SESSION_ARCHIVE_REQUIRE_DUCKDB=1 go -C server test ./internal/sessionarchive -run '^TestDuckDBProtectedRequestAccountingIntegration$' -count=1`
+to exercise the definition on the same reference traces and additional
+source-scope and privacy cases through the real projection and query engine.
