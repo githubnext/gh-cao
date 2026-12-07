@@ -16,6 +16,14 @@ The fail-closed policy/authority kernel for the control-plane subset of
 - `PolicyResolver`: campaign/worker resolution with owner/repository scope, review
   default, exact-target and worker-ceiling narrowing, and narrowing-only dispatch
   requests (widening throws `PolicyException`; expected denials return stable reasons).
+- `WorkerRevalidator.revalidateAtRevision`: requests `.github/workflows/cao.json`
+  only at the running worker's exact commit (CAO-RES-003, T-RES-001), then
+  intersects the result with the parent dispatch. A trusted caller must supply
+  the canonical control repository, workflow commit SHA and a read-only
+  `WorkflowPolicySource` that reports the actual repository, commit and path.
+  Missing, mismatched or invalid policy is fatal, with no fallback to a branch
+  or parent policy. The result carries the commit and digest of the policy bytes.
+  This is a library decision, not gh-aw activation or proof of credential reach.
 
 - `operational` package: PostgreSQL adapter for the operational `AuditLog`
   (`specs/server-operational-storage.md`): tamper-evident SHA-256 hash chain compatible with the Go
@@ -58,3 +66,9 @@ mvn --batch-mode --no-transfer-progress -f experiments/java-backend/pom.xml veri
 
 `verify` runs JUnit 5 tests (including real-PostgreSQL tests that start a disposable loopback instance from local
 PostgreSQL server binaries in `/usr/lib/postgresql/<n>/bin` or `CAO_TEST_POSTGRES_BIN`; they fail, not skip, without them), compiles with `-Xlint:all -Werror`, and enforces Checkstyle.
+
+Exercise just the exact-revision slice with synthetic evidence, without remote access:
+
+```sh
+mvn --batch-mode --no-transfer-progress -f experiments/java-backend/pom.xml -Dtest=WorkerRevisionTest test
+```
