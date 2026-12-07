@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-06-15-20-00",
       "outcome": "fixed",
       "note": "Simulator emitted no safe_output.result; added GitHub issue/PR safe outputs to successful synthetic sessions; views populate."
+    },
+    {
+      "run_id": "47749577377",
+      "source_sha": "4fdecd236dbb2ed77606ee491d1094ba7839f8af",
+      "evaluated_at": "2026-12-07-04-55-00",
+      "outcome": "expected-empty",
+      "note": "Replay: 13 issues+1 PR counts match across Overview/Issues/Repositories; issue status 100% Unknown (no state enrichment evidence), not fixable in simulator alone."
     }
   ]
 }

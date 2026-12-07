@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "repository-detail-drilldown-default",
+  "area": "repositories",
+  "task": "From Repositories open one repository and inspect its Overview, Insights, Workflows, Runs and Settings tabs",
+  "persona": "On-call engineer drilling into a single repository",
+  "expected": "Each tab shows repository-scoped data consistent with the Repositories page counts",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "single-repository-detail",
+    "path": "repositories-drilldown-tabs",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "ingestion-health-fleet-coverage-default",
+  "status": "active",
+  "created_run_id": "47749577377",
+  "runs": [
+    {
+      "run_id": "47749577377",
+      "source_sha": "4fdecd236dbb2ed77606ee491d1094ba7839f8af",
+      "evaluated_at": "2026-12-07-04-55-00",
+      "outcome": "expected-empty",
+      "note": "Overview 4 workflows/28 runs match Repositories; Insights/Workflows/Runs populate; campaign orchestrators 0 runs and Settings upgrade status unavailable are expected (campaigns disabled)."
+    }
+  ]
+}
