@@ -1,0 +1,54 @@
+{
+  "id": "agent-request-count",
+  "kind": "realism",
+  "run_id": "47934453047",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Calibrate synthetic agent proxy request counts",
+  "family": "rounded bounded lognormal",
+  "parameters": {
+    "log_mean": 2.483,
+    "log_sigma": 0.566,
+    "min": 1,
+    "max": 64
+  },
+  "evidence_window": {
+    "start": "2026-12-07T15:15:47Z",
+    "end": "2026-12-07T22:06:23Z",
+    "basis": "Actions creation times of distinct contributing, matched attempts"
+  },
+  "source_repositories": [
+    "github/gh-aw"
+  ],
+  "sample_size": 51,
+  "proxy_requests": 713,
+  "goodness_of_fit": {
+    "method": "in-sample KS statistic",
+    "value": 0.0919
+  },
+  "simulator": {
+    "sample_size_before": 9567,
+    "sample_size_after": 9567,
+    "before_quantiles": {
+      "p5": 2,
+      "p25": 3,
+      "p50": 4,
+      "p75": 5,
+      "p95": 19
+    },
+    "after_quantiles": {
+      "p5": 5,
+      "p25": 8,
+      "p50": 12,
+      "p75": 18,
+      "p95": 30
+    }
+  },
+  "notes": "Count stream is independent of legacy turns/tool draws. A rank coupling retains the observed turn association; latency and output-token marginals are stable. Session totals change with more accounted requests; AIC needs separate calibration. This fit is conditional on usage-bearing completed attempts from one canonical repository. No API route change.",
+  "history": [
+    {
+      "run_id": "47934453047",
+      "outcome": "proposed",
+      "validation": "gofmt -l clean; go vet simulator passed; tests for simulator, native collector, dashboard CLI passed"
+    }
+  ]
+}

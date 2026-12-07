@@ -1,52 +1,111 @@
 {
-  "family": "lognormal",
+  "family": "bounded empirical quantile interpolation",
   "parameters": {
-    "log_mean": 8.616,
-    "log_sigma": 1.0439
+    "probabilities": [
+      0,
+      0.05,
+      0.1,
+      0.2,
+      0.25,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.75,
+      0.8,
+      0.9,
+      0.95,
+      0.99,
+      1
+    ],
+    "values": [
+      880,
+      1376.8,
+      1677.8,
+      2176.8,
+      2566,
+      3256.6,
+      3958,
+      5817.6,
+      9079.6,
+      11363,
+      15030.6,
+      25976.8,
+      34916.2,
+      61868.64,
+      88822
+    ]
   },
   "quantiles": {
-    "p5": 1418,
-    "p25": 2592,
-    "p50": 3936,
-    "p75": 11625,
-    "p95": 37531
+    "p5": 1376.8,
+    "p25": 2566,
+    "p50": 3958,
+    "p75": 11363,
+    "p95": 34916.2
   },
-  "sample_size": 741,
+  "sample_size": 713,
   "evidence_window": {
-    "start": "2026-12-07T14:43:17Z",
-    "end": "2026-12-07T21:48:58Z",
-    "basis": "created_at of distinct matched attempts contributing to this metric"
+    "start": "2026-12-07T15:15:47Z",
+    "end": "2026-12-07T22:06:23Z",
+    "basis": "Actions creation times of distinct contributing, matched attempts"
   },
   "source_repositories": [
     "github/gh-aw"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "fitted_at": "2026-12-07T22:09:17+00:00",
-  "run_id": "47928886436",
+  "fitted_at": "2026-12-07T22:39:36+00:00",
+  "run_id": "47934453047",
   "outcome": "proposed",
   "goodness_of_fit": {
-    "method": "in-sample KS statistic",
-    "value": 0.1319
+    "method": "in-sample maximum relative quantile error at p5/p25/p50/p75/p95",
+    "value": 0,
+    "scope": "at fitted knots"
   },
-  "notes": "Per eligible agent-phase proxy request with a stated positive durationMs; excludes routing classifiers.",
+  "notes": "durationMs on successful non-classifier agent-phase proxy requests. Current calibration is not being changed.",
   "simulator": {
-    "sample_size": 46047,
+    "sample_size_before": 45700,
+    "sample_size_after": 134768,
     "before_quantiles": {
-      "p5": 1494,
-      "p25": 2749,
-      "p50": 4617,
-      "p75": 14610,
-      "p95": 42669.5
+      "p5": 1526.95,
+      "p25": 2769,
+      "p50": 4634,
+      "p75": 14647.5,
+      "p95": 41515.2
     },
     "after_quantiles": {
-      "p5": 1494,
-      "p25": 2749,
-      "p50": 4617,
-      "p75": 14610,
-      "p95": 42669.5
+      "p5": 1523,
+      "p25": 2774.75,
+      "p50": 4618,
+      "p75": 14581,
+      "p95": 41876.3
     }
   },
   "prior_windows": [
+    {
+      "family": "lognormal",
+      "parameters": {
+        "log_mean": 8.616,
+        "log_sigma": 1.0439
+      },
+      "quantiles": {
+        "p5": 1418,
+        "p25": 2592,
+        "p50": 3936,
+        "p75": 11625,
+        "p95": 37531
+      },
+      "sample_size": 741,
+      "evidence_window": {
+        "start": "2026-12-07T14:43:17Z",
+        "end": "2026-12-07T21:48:58Z",
+        "basis": "created_at of distinct matched attempts contributing to this metric"
+      },
+      "goodness_of_fit": {
+        "method": "in-sample KS statistic",
+        "value": 0.1319
+      },
+      "run_id": "47928886436"
+    },
     {
       "family": "bounded empirical quantile interpolation with Gaussian copula",
       "parameters": {
@@ -109,5 +168,11 @@
       "run_id": "47911855506"
     }
   ],
-  "window_merge": "Overlapping windows retained separately: no per-attempt history available to identify duplicate observations or refit a deduplicated union."
+  "retained_window_union": [
+    {
+      "start": "2026-12-07T14:14:48Z",
+      "end": "2026-12-07T22:06:23Z"
+    }
+  ],
+  "window_merge": "Stored aggregate windows are retained within 30 days; overlapping cohorts are not pooled because observation-level overlap cannot be identified. Current fit uses the deduplicated current cohort only."
 }
