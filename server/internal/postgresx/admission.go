@@ -127,6 +127,23 @@ func (s *Store) lockInvocation(ctx context.Context, tx *sql.Tx) error {
 	_, err := tx.ExecContext(ctx, `INSERT INTO cao_state
 		(namespace,revision,workflow_subject_revision,workflow_subject_digest,data_revision,evaluated_at,schema_version)
 		VALUES($1,0,0,'','','epoch',$2) ON CONFLICT(namespace) DO NOTHING`, s.namespace, model.SchemaVersion)
+	if err != nil {
+		return err
+	}
+	return s.seedLocalSourceQuality(ctx, tx)
+}
+
+// Ingestion receipts and native operational-value measurements have no
+// acquisition-time producer, so their tables are readable but hold zero rows
+// until shard ingestion or a value evaluation writes them. Seed an explicit
+// empty, unknown-completeness quality row so derived diagnostics that union
+// every table (DLS-QUERY-014) report the zero count instead of failing the
+// whole union as unavailable. An existing row, including an explicit
+// unavailable one from a failed ingestion, is never replaced.
+func (s *Store) seedLocalSourceQuality(ctx context.Context, tx *sql.Tx) error {
+	_, err := tx.ExecContext(ctx, `INSERT INTO cao_quality(namespace,collection,availability,completeness,freshness)
+		SELECT $1,collection,'empty','unknown','unknown' FROM unnest(ARRAY['$transactions','$operationalValues']) AS collection
+		ON CONFLICT(namespace,collection) DO NOTHING`, s.namespace)
 	return err
 }
 
