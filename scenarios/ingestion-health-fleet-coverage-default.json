@@ -52,6 +52,13 @@
       "evaluated_at": "2026-12-06-22-30-00",
       "outcome": "blocked",
       "note": "Coverage 0/3, campaign dispatches, table counts/runs-per-ingestion (transactions/operationalValues quality) and friction still empty/unavailable; other pages populate."
+    },
+    {
+      "run_id": "47724569671",
+      "source_sha": "b2d4e5240765fb71981763e41a397af6813b6f47",
+      "evaluated_at": "2026-12-07-00-58-00",
+      "outcome": "blocked",
+      "note": "Same blockers: coverage 0/3, campaign dispatches, table counts/runs-per-ingestion, friction unavailable; no fix within boundary."
     }
   ]
 }

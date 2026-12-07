@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "overview-failed-runs-triage-default",
+  "area": "overview",
+  "task": "From Overview Failed runs, find the failed runs of the last 7 days, which repositories they belong to and the error of each",
+  "persona": "SRE triaging recent agentic workflow failures",
+  "expected": "Failed runs list shows date, repository, run and a failure error detail per run; counts match the Runs page",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "failed-runs",
+    "path": "overview-failed-runs",
+    "data_condition": "failures-only"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "ingestion-health-fleet-coverage-default",
+  "status": "active",
+  "created_run_id": "47724569671",
+  "runs": [
+    {
+      "run_id": "47724569671",
+      "source_sha": "b2d4e5240765fb71981763e41a397af6813b6f47",
+      "evaluated_at": "2026-12-07-00-58-00",
+      "outcome": "blocked",
+      "note": "10 failed runs listed and counts match Runs page; Error column blank because native collector projects no failure job/step/message (collector gap, not fixed)."
+    }
+  ]
+}
