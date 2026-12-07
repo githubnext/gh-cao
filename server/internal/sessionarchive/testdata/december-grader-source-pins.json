@@ -1,0 +1,16 @@
+{
+  "upstreamRepository": "github/gh-aw",
+  "upstreamRevision": "b96bac1558ac1d844089e5ee613264756e8f06e8",
+  "sources": [
+    {"name":"context_memory_evidence_graders.cjs","blob":"3090b9660f48dbf4bf5d357f2d975719d9beda03","sha256":"c26ae97be38d60a8fe11d2d7fd9b735d1278e2a264559e6b11fec70d2862f073"},
+    {"name":"request_evidence_graders.cjs","blob":"bc73223a85ffc1366bb1eaff4091a5b6316f23dd","sha256":"041a67c0ad13dda1dbfadd4768394d3dbaec319edbf4eaf0ba40cad662afa430"},
+    {"name":"context_evidence_graders.cjs","blob":"e0aab77581311154c9b249dd0e8da776c197b71c","sha256":"de79eaefbeb22b34f727ad38210194f17f2df8cf6cc66f74201d086adac767d0"},
+    {"name":"grader_session.cjs","blob":"244b04f41c588dddeb117378befb78e0de5d2785","sha256":"792331db2654e82eed914e01f7d4801804e9bb1c6b9209827c2b1b983bbb3db8"},
+    {"name":"agent_session.cjs","blob":"6390f4e24cf7fc3a5851906aa0990ba4a1c2b0cc","sha256":"eaf35f77b5d407dff24a3bbc78526fed624642f3c746172db6ba8bc6df77f3b1"},
+    {"name":"provider_refusal.cjs","blob":"9c4c6cfd9cc4f66ee708c2f0fb27463b2ae9edee","sha256":"6463287490223f8b47fdb1a2e6d0a2b8fd203b0d208059e4117b65cfba862d67"},
+    {"name":"mask_value_matcher.cjs","blob":"4263b6441b6559a2c6428f0591a30d28db28893b","sha256":"512fe5182b245ed810c248d920dd0983dc5030527ec4fb1f455c6e217630c1db"},
+    {"name":"session_checkpoint.cjs","blob":"b313188f2d3ca45ef4ef94af8e5b42ec2fb9387f","sha256":"f3c0da1bbe05d4909fe11aa1aebc583a1012c987a011f49b31806fd390a75978"},
+    {"name":"error_codes.cjs","blob":"400062653d5dcb34c2c8d0db5e75326c6164ab89","sha256":"dfbc5467cccc23883e34c129dfd48097a96dac9990f28b65e986bb4af9e21c49"},
+    {"name":"working_set_metrics_core.cjs","blob":"71ace4c9cfcfcd6b88511b941e73c9ca8ff68434","sha256":"693478f21996c0e4d3c1811961412ab8377c3824a7e230f2665c54c414f1448d"}
+  ]
+}

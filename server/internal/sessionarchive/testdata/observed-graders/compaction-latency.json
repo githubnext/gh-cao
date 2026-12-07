@@ -1,0 +1,56 @@
+{
+  "name": "compaction-latency",
+  "subject": "Sum measured durations of nonconflicting observed compaction attempts in first-receipt order.",
+  "queries": [
+    {
+      "name": "attempts",
+      "subject": "Reconcile the full terminal data before qualifying durations.",
+      "from": "archive-events",
+      "joins": [
+        {"source":"archive-compaction-receipts","type":"left","on":[{"left":"Sequence","right":"Sequence"}],"fields":[{"field":"ReceiptKey"},{"field":"DataVariant"},{"field":"Status","as":"terminalStatus"}]}
+      ],
+      "aggregate": {
+        "by": ["Namespace","Repository","RunId","RunAttempt","TraceId","ProjectionId","PolicyDigest","ReceiptKey"],
+        "values": [
+          {"field":"DataVariant","as":"variants","reducer":"distinct-count"},
+          {"field":"Sequence","as":"terminal","reducer":"count","filter":{"predicates":[{"field":"terminalStatus","in":["success","failed"]}]}},
+          {"field":"Sequence","as":"firstSequence","reducer":"first","order-by":[{"field":"Sequence"}]}
+        ]
+      }
+    }
+  ],
+  "from": "archive-events",
+  "joins": [
+    {"source":"archive-compaction-receipts","type":"left","on":[{"left":"Sequence","right":"Sequence"}],"fields":[{"field":"ReceiptKey","as":"attemptKey"},{"field":"EvidenceHeld","as":"held"},{"field":"SourceKind"}]},
+    {"source":"attempts","type":"left","on":[{"left":"attemptKey","right":"ReceiptKey"}],"fields":[{"field":"variants"},{"field":"terminal"},{"field":"firstSequence"}]}
+  ],
+  "aggregate": {
+    "by": ["Namespace","Repository","RunId","RunAttempt","TraceId","ProjectionId","PolicyDigest","EvidenceVersion"],
+    "values": [
+      {"field":"Sequence","as":"withheld","reducer":"count","filter":{"predicates":[{"field":"held","equals":true}]}},
+      {"field":"Sequence","as":"warnings","reducer":"count","filter":{"predicates":[{"field":"SourceKind","equals":"warning"}]}},
+      {"field":"Sequence","as":"coverage","reducer":"count","filter":{"predicates":[{"field":"SourceKind","equals":"canonical-coverage"}]}},
+      {"field":"Sequence","as":"inventory","reducer":"count","filter":{"predicates":[{"field":"SourceKind","equals":"collector-inventory"}]}},
+      {"field":"Sequence","as":"hiddenDuration","reducer":"count","filter":{"predicates":[{"field":"terminal","gte":1},{"field":"variants","equals":1},{"field":"DurationMs","state":"excluded"}]}},
+      {"field":"Sequence","as":"redactedDuration","reducer":"count","filter":{"predicates":[{"field":"terminal","gte":1},{"field":"variants","equals":1},{"field":"DurationMs","state":"redacted"}]}},
+      {"field":"DurationMs","as":"observations","reducer":"count","filter":{"predicates":[{"field":"firstReceipt","equals":true},{"field":"terminal","gte":1},{"field":"variants","equals":1}]}},
+      {"field":"DurationMs","as":"milliseconds","reducer":"sum","order-by":[{"field":"Sequence"}],"filter":{"predicates":[{"field":"firstReceipt","equals":true},{"field":"terminal","gte":1},{"field":"variants","equals":1}]}}
+    ]
+  },
+  "compute": [
+    {"as":"firstReceipt","function":"equals","args":[{"field":"firstSequence"},{"field":"Sequence"}]}
+  ],
+  "post-aggregate": [
+    {"as":"sourceBlocked","function":"if","args":[{"function":"gt","args":[{"field":"warnings"},{"value":0}]},{"value":true},{"function":"and","args":[{"function":"gt","args":[{"field":"coverage"},{"value":0}]},{"function":"gt","args":[{"field":"inventory"},{"value":0}]}]}]},
+    {"as":"lost","function":"if","args":[{"field":"sourceBlocked"},{"value":true},{"function":"gt","args":[{"function":"sum","args":[{"field":"withheld"},{"function":"sum","args":[{"field":"hiddenDuration"},{"field":"redactedDuration"}]}]},{"value":0}]}]},
+    {"as":"sampleSize","function":"if","args":[{"field":"lost"},{"value":0},{"field":"observations"}]},
+    {"as":"value","function":"if","args":[{"function":"and","args":[{"function":"gt","args":[{"field":"sampleSize"},{"value":0}]},{"function":"lte","args":[{"field":"milliseconds"},{"value":9007199254740991}]}]},{"field":"milliseconds"},{"value":null,"type":"number"}]},
+    {"as":"availability","function":"if","args":[{"function":"is-null","args":[{"field":"value"}]},{"value":"unavailable"},{"value":"observed"}]},
+    {"as":"mode","function":"trim","args":[{"value":"observed"}]},
+    {"as":"interpretation","function":"trim","args":[{"value":"lower-bound"}]}
+  ],
+  "select": [
+    {"field":"Namespace"},{"field":"Repository"},{"field":"RunId"},{"field":"RunAttempt"},{"field":"TraceId"},{"field":"ProjectionId"},{"field":"PolicyDigest"},{"field":"EvidenceVersion"},
+    {"field":"mode"},{"field":"interpretation"},{"field":"sampleSize"},{"field":"value"},{"field":"availability"}
+  ]
+}

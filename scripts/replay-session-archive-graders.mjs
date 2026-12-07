@@ -21,6 +21,27 @@ export function verifyPinnedSource(name, metadata, expected) {
   return { content, blob, sha256 };
 }
 
+export function stagePinnedSources(pins, directory) {
+  return pins.sources.map(({ name, ...expected }) => {
+    const path = `actions/setup/js/${name}`;
+    let metadata;
+    try {
+      metadata = JSON.parse(execFileSync("gh", [
+        "api", `repos/${pins.upstreamRepository}/contents/${path}?ref=${pins.upstreamRevision}`,
+      ], { cwd: root, encoding: "utf8", timeout: 30000, stdio: ["ignore", "pipe", "ignore"] }));
+    } catch {
+      // Fall back only on transport/decoding failure; neither endpoint can change the pins.
+      const content = execFileSync("curl", ["--fail", "--silent", "--show-error", "--location", "--proto", "=https",
+        `https://raw.githubusercontent.com/${pins.upstreamRepository}/${pins.upstreamRevision}/${path}`],
+      { cwd: root, timeout: 30000 });
+      metadata = { encoding: "base64", content: content.toString("base64"), sha: expected.blob };
+    }
+    const { content, blob, sha256 } = verifyPinnedSource(name, metadata, expected);
+    writeFileSync(join(directory, name), content, { mode: 0o600 });
+    return { name, blob, sha256 };
+  });
+}
+
 function replaySessionArchiveGraders() {
   const output = resolve(process.argv[2] ?? join(root, ".tmp/session-archive-grader-replay"));
   const manifest = JSON.parse(readFileSync(join(root, "server/internal/sessionarchive/testdata/evidence.json"), "utf8"));
@@ -37,25 +58,7 @@ function replaySessionArchiveGraders() {
   mkdirSync(upstream, { mode: 0o700 });
 
   try {
-    const sources = [];
-    for (const { name, ...expected } of pins.sources) {
-      let metadata;
-      try {
-        metadata = JSON.parse(execFileSync("gh", [
-          "api", `repos/github/gh-aw/contents/actions/setup/js/${name}?ref=${revision}`,
-        ], { cwd: root, encoding: "utf8", timeout: 30000, stdio: ["ignore", "pipe", "ignore"] }));
-      } catch {
-        // The immutable raw endpoint is usable when the API proxy is unavailable.
-        // Integrity failures below never retry through another endpoint.
-        const content = execFileSync("curl", ["--fail", "--silent", "--show-error", "--location", "--proto", "=https",
-          `https://raw.githubusercontent.com/github/gh-aw/${revision}/actions/setup/js/${name}`],
-        { cwd: root, timeout: 30000 });
-        metadata = { encoding: "base64", content: content.toString("base64"), sha: expected.blob };
-      }
-      const { content, blob, sha256 } = verifyPinnedSource(name, metadata, expected);
-      writeFileSync(join(upstream, name), content, { mode: 0o600 });
-      sources.push({ name, blob, sha256 });
-    }
+    const sources = stagePinnedSources(pins, upstream);
     const command = ["-C", "server", "test", "./internal/sessionarchive", "-run", "^TestGraderReplayEvidence$", "-count=1", "-v"];
     const log = execFileSync("go", command, {
       cwd: root, encoding: "utf8", timeout: 300000,

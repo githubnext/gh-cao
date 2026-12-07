@@ -107,7 +107,7 @@
                     "items": {
                         "$ref": "#/$defs/SessionArchiveSourceCapability"
                     },
-                    "description": "Additional item sources supported by this backend. Omitted means archive-events only."
+                    "description": "Additional sources supported by this backend. Omitted means archive-events only."
                 },
                 "predicates": {
                     "type": "array",
@@ -266,6 +266,10 @@
                         {
                             "type": "string",
                             "const": "archive-reference-patch-files"
+                        },
+                        {
+                            "type": "string",
+                            "const": "archive-compaction-receipts"
                         }
                     ]
                 },

@@ -272,7 +272,7 @@ func (item ItemSource) Columns() []Column {
 // sourceKey names the columns that identify one row of an archive source.
 func sourceKey(source string) []string {
 	key := slices.Clone(traceBinding)
-	if source == eventSource {
+	if source == eventSource || source == compactionSource {
 		return append(key, "Sequence")
 	}
 	key = append(key, "Ordinal")
@@ -284,6 +284,9 @@ func sourceKey(source string) []string {
 
 // sourceColumns returns the ordered public vocabulary of one analytical source.
 func sourceColumns(source string) ([]Column, bool) {
+	if source == compactionSource {
+		return slices.Clone(compactionColumns), true
+	}
 	if source == eventSource {
 		fields := analyticalColumns()
 		var columns []Column
@@ -522,6 +525,13 @@ func AnalyticalCapabilities(maxRows int) Capabilities {
 		fields, _ := sourceColumns(item.Name)
 		c.Sources = append(c.Sources, SourceCapability{Name: item.Name, Fields: fields})
 	}
+	return c
+}
+
+// DuckDBAnalyticalCapabilities adds sources with no accepted hosted lowering.
+func DuckDBAnalyticalCapabilities(maxRows int) Capabilities {
+	c := AnalyticalCapabilities(maxRows)
+	c.Sources = append(c.Sources, SourceCapability{Name: compactionSource, Fields: slices.Clone(compactionColumns)})
 	return c
 }
 

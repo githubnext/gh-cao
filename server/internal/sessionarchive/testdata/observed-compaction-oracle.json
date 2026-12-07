@@ -1,0 +1,103 @@
+{
+  "upstreamRevision": "b96bac1558ac1d844089e5ee613264756e8f06e8",
+  "cases": [
+    {
+      "name": "failed-only",
+      "events": [
+        {"type":"session.compaction_end","provenance":{"phase":"agent","component":"agent","path":"agent-session.jsonl","index":0},"data":{"agentId":"a","conversationId":"c","compactionId":"r1","status":"failed","durationMs":0}}
+      ],
+      "expected": {"count":0,"failureRate":1,"sampleSize":1,"latency":0,"latencySampleSize":1}
+    },
+    {
+      "name": "mirror-and-independent-scopes",
+      "events": [
+        {"type":"session.compaction_end","provenance":{"phase":"agent","component":"agent","path":"agent-session.jsonl","index":0},"data":{"agentId":"a","conversationId":"c","compactionId":"r1","status":"success"}},
+        {"type":"session.compaction_end","provenance":{"phase":"agent","component":"agent","path":"pi-streaming.jsonl","index":0},"data":{"status":"success","compactionId":"r1","conversationId":"c","agentId":"a"}},
+        {"type":"session.compaction_end","provenance":{"phase":"agent","component":"agent","path":"agent-session.jsonl","index":1},"data":{"agentId":"a","conversationId":"d","compactionId":"r1","status":"failed"}},
+        {"type":"session.compaction_end","provenance":{"phase":"agent","component":"agent","path":"agent-session.jsonl","index":2},"data":{"agentId":"b","conversationId":"c","compactionId":"r1","status":"success"}}
+      ],
+      "expected": {"count":2,"failureRate":0.3333333333333333,"sampleSize":3}
+    },
+    {
+      "name": "conflicting-status-with-survivor",
+      "events": [
+        {"type":"session.compaction_end","provenance":{"phase":"agent","component":"agent","path":"agent-session.jsonl","index":0},"data":{"agentId":"a","conversationId":"c","compactionId":"r1","status":"failed"}},
+        {"type":"session.compaction_end","provenance":{"phase":"agent","component":"agent","path":"agent-session.jsonl","index":1},"data":{"agentId":"a","conversationId":"c","compactionId":"r1","status":"pending"}},
+        {"type":"session.compaction_end","provenance":{"phase":"agent","component":"agent","path":"agent-session.jsonl","index":2},"data":{"agentId":"a","conversationId":"c","compactionId":"r2","status":"success"}}
+      ],
+      "expected": {"count":1,"failureRate":0,"sampleSize":1}
+    },
+    {
+      "name": "same-status-different-data",
+      "events": [
+        {"type":"session.compaction_end","provenance":{"phase":"agent","component":"agent","path":"agent-session.jsonl","index":0},"data":{"agentId":"a","conversationId":"c","compactionId":"r1","status":"success","durationMs":1}},
+        {"type":"session.compaction_end","provenance":{"phase":"agent","component":"agent","path":"agent-session.jsonl","index":1},"data":{"agentId":"a","conversationId":"c","compactionId":"r1","status":"success","durationMs":2}}
+      ],
+      "expected": {"count":null,"failureRate":null,"sampleSize":0}
+    },
+    {
+      "name": "ineligible-terminals",
+      "events": [
+        {"type":"session.compaction_start","provenance":{"phase":"agent","component":"agent","path":"agent-session.jsonl","index":0},"data":{"agentId":"a","conversationId":"c","compactionId":"r1"}},
+        {"type":"session.compaction_end","provenance":{"phase":"agent","component":"agent","path":"agent-session.jsonl","index":1},"data":{"agentId":"a","conversationId":"c","compactionId":"r[TrUnCaTeD 4]","status":"success"}},
+        {"type":"session.compaction_end","provenance":{"phase":"agent","component":"agent","path":"agent-session.jsonl","index":2},"data":{"agentId":"a","compactionId":"r1","status":"success"}},
+        {"type":"session.compaction_end","provenance":{"phase":"agent","component":"agent","path":"agent-session.jsonl","index":3},"data":{"agentId":"a","conversationId":"c","compactionId":"r1","status":"cancelled"}},
+        {"type":"session.compaction_end","provenance":{"phase":"agent","component":"harness","path":"agent-session.jsonl","index":4},"data":{"agentId":"a","conversationId":"c","compactionId":"r1","status":"failed"}},
+        {"type":"session.compaction_end","provenance":{"phase":"conclusion","component":"agent","path":"agent-session.jsonl","index":5},"data":{"agentId":"a","conversationId":"c","compactionId":"r1","status":"failed"}}
+      ],
+      "expected": {"count":null,"failureRate":null,"sampleSize":0}
+    },
+    {
+      "name": "warning-without-coverage-report",
+      "events": [
+        {"type":"session.compaction_end","provenance":{"phase":"agent","component":"agent","path":"agent-session.jsonl","index":0},"data":{"agentId":"a","conversationId":"c","compactionId":"r1","status":"success","durationMs":9}},
+        {"type":"session.collection_warning","provenance":{"phase":"conclusion","component":"collector","path":"usage/aw_session.jsonl","index":0},"data":{"path":"agent-session.jsonl"}}
+      ],
+      "expected": {"count":null,"failureRate":null,"sampleSize":0}
+    },
+    {
+      "name": "coverage-with-inconsistent-inventory",
+      "events": [
+        {"type":"context.coverage","provenance":{"phase":"agent","component":"agent","path":"agent-session.jsonl","index":0},"data":{"compaction":true}},
+        {"type":"session.compaction_end","provenance":{"phase":"agent","component":"agent","path":"agent-session.jsonl","index":1},"data":{"agentId":"a","conversationId":"c","compactionId":"r1","status":"success","durationMs":9}},
+        {"type":"session.collection","provenance":{"phase":"conclusion","component":"collector","path":"usage/aw_session.jsonl","index":0},"data":{"sources":[{"phase":"agent","component":"agent","path":"agent-session.jsonl","events":3}]}}
+      ],
+      "expected": {"count":null,"failureRate":null,"sampleSize":0}
+    },
+    {
+      "name": "no-terminal",
+      "events": [
+        {"type":"session.compaction_start","provenance":{"phase":"agent","component":"agent","path":"agent-session.jsonl","index":0},"data":{"agentId":"a","conversationId":"c","compactionId":"r1"}}
+      ],
+      "expected": {"count":null,"failureRate":null,"sampleSize":0}
+    },
+    {
+      "name": "measured-latency-with-duplicate-and-missing",
+      "events": [
+        {"type":"session.compaction_end","provenance":{"phase":"agent","component":"agent","path":"agent-session.jsonl","index":0},"data":{"agentId":"a","conversationId":"c","compactionId":"r1","status":"failed","durationMs":2}},
+        {"type":"session.compaction_end","provenance":{"phase":"agent","component":"agent","path":"pi-streaming.jsonl","index":0},"data":{"agentId":"a","conversationId":"c","compactionId":"r1","status":"failed","durationMs":2}},
+        {"type":"session.compaction_end","provenance":{"phase":"agent","component":"agent","path":"agent-session.jsonl","index":1},"data":{"agentId":"a","conversationId":"c","compactionId":"r2","status":"success","durationMs":0}},
+        {"type":"session.compaction_end","provenance":{"phase":"agent","component":"agent","path":"agent-session.jsonl","index":2},"data":{"agentId":"a","conversationId":"c","compactionId":"r3","status":"success"}},
+        {"type":"session.compaction_end","provenance":{"phase":"agent","component":"agent","path":"agent-session.jsonl","index":3},"data":{"agentId":"a","conversationId":"c","compactionId":"r4","status":"failed","durationMs":-1}}
+      ],
+      "expected": {"count":2,"failureRate":0.5,"sampleSize":4,"latency":2,"latencySampleSize":2}
+    },
+    {
+      "name": "latency-preserves-insertion-order",
+      "events": [
+        {"type":"session.compaction_end","provenance":{"phase":"agent","component":"agent","path":"agent-session.jsonl","index":0},"data":{"agentId":"a","conversationId":"c","compactionId":"z","status":"success","durationMs":4503599627370496}},
+        {"type":"session.compaction_end","provenance":{"phase":"agent","component":"agent","path":"agent-session.jsonl","index":1},"data":{"agentId":"a","conversationId":"c","compactionId":"a","status":"success","durationMs":0.5}},
+        {"type":"session.compaction_end","provenance":{"phase":"agent","component":"agent","path":"agent-session.jsonl","index":2},"data":{"agentId":"a","conversationId":"c","compactionId":"b","status":"success","durationMs":0.5}}
+      ],
+      "expected": {"count":3,"failureRate":0,"sampleSize":3,"latency":4503599627370496,"latencySampleSize":3}
+    },
+    {
+      "name": "latency-overflow-is-not-an-empty-sample",
+      "events": [
+        {"type":"session.compaction_end","provenance":{"phase":"agent","component":"agent","path":"agent-session.jsonl","index":0},"data":{"agentId":"a","conversationId":"c","compactionId":"r1","status":"success","durationMs":9007199254740991}},
+        {"type":"session.compaction_end","provenance":{"phase":"agent","component":"agent","path":"agent-session.jsonl","index":1},"data":{"agentId":"a","conversationId":"c","compactionId":"r2","status":"failed","durationMs":1}}
+      ],
+      "expected": {"count":1,"failureRate":0.5,"sampleSize":2,"latency":null,"latencySampleSize":2}
+    }
+  ]
+}

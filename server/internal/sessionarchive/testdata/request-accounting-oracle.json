@@ -1,0 +1,59 @@
+{
+  "upstreamRevision": "b96bac1558ac1d844089e5ee613264756e8f06e8",
+  "grader": "token-accounting-coverage",
+  "cases": [
+    {
+      "name": "distinct-protected-requests",
+      "events": [
+        {"type":"firewall.token_usage","provenance":{"phase":"agent","component":"firewall","path":"sandbox/firewall/logs/api-proxy-logs/token-usage.jsonl","index":0},"data":{"requestId":"r1","usage":{"inputTokens":0,"outputTokens":0}}},
+        {"type":"firewall.token_usage","provenance":{"phase":"agent","component":"firewall","path":"sandbox/firewall/audit/api-proxy-logs/token-usage.jsonl","index":0},"data":{"requestId":"r1","usage":{"inputTokens":0,"outputTokens":0}}},
+        {"type":"firewall.token_usage","provenance":{"phase":"agent","component":"firewall","path":"sandbox/firewall/logs/api-proxy-logs/token-usage.jsonl","index":1},"data":{"requestId":"r2","usage":{"inputTokens":9}}},
+        {"type":"usage.report","provenance":{"phase":"agent","component":"agent","path":"agent-session.jsonl"},"data":{"requestId":"not-proxy","usage":{"inputTokens":20,"outputTokens":10}}}
+      ],
+      "expected": {"value":0.5,"recordedRequests":2,"unidentifiedRows":0,"duplicateRows":1},
+      "component": {"rows":3,"groups":2,"duplicate":1,"complete":1,"incomplete":1}
+    },
+    {
+      "name": "conflicting-duplicate",
+      "events": [
+        {"type":"firewall.token_usage","provenance":{"phase":"agent","component":"firewall","path":"sandbox/firewall/logs/api-proxy-logs/token-usage.jsonl","index":0},"data":{"requestId":"r1","usage":{"inputTokens":3,"outputTokens":1}}},
+        {"type":"firewall.token_usage","provenance":{"phase":"agent","component":"firewall","path":"sandbox/firewall/audit/api-proxy-logs/token-usage.jsonl","index":0},"data":{"requestId":"r1","usage":{"inputTokens":3,"outputTokens":2}}}
+      ],
+      "expected": {"value":null,"recordedRequests":1,"unidentifiedRows":0,"duplicateRows":1},
+      "component": {"rows":2,"groups":1,"duplicate":1,"conflict":1}
+    },
+    {
+      "name": "complete-zero-counts",
+      "events": [
+        {"type":"firewall.token_usage","provenance":{"phase":"agent","component":"firewall","path":"sandbox/firewall/logs/api-proxy-logs/token-usage.jsonl","index":0},"data":{"requestId":"r1","usage":{"inputTokens":0,"outputTokens":0}}}
+      ],
+      "expected": {"value":1,"recordedRequests":1,"unidentifiedRows":0,"duplicateRows":0},
+      "component": {"rows":1,"groups":1,"complete":1}
+    },
+    {
+      "name": "overflowed-input",
+      "events": [
+        {"type":"firewall.token_usage","provenance":{"phase":"agent","component":"firewall","path":"sandbox/firewall/logs/api-proxy-logs/token-usage.jsonl","index":0},"data":{"requestId":"r1","usage":{"inputTokens":0,"outputTokens":0,"overflowedTokens":["inputTokens"]}}}
+      ],
+      "expected": {"value":0,"recordedRequests":1,"unidentifiedRows":0,"duplicateRows":0},
+      "component": {"rows":1,"groups":1,"complete":1}
+    },
+    {
+      "name": "masked-id",
+      "events": [
+        {"type":"firewall.token_usage","provenance":{"phase":"agent","component":"firewall","path":"sandbox/firewall/logs/api-proxy-logs/token-usage.jsonl","index":0},"data":{"requestId":"r***1","usage":{"inputTokens":0,"outputTokens":0}}}
+      ],
+      "expected": {"value":null,"recordedRequests":0,"unidentifiedRows":1,"duplicateRows":0},
+      "component": {"rows":1,"groups":1,"complete":1}
+    },
+    {
+      "name": "truncated-inventory",
+      "events": [
+        {"type":"firewall.token_usage","provenance":{"phase":"agent","component":"firewall","path":"sandbox/firewall/logs/api-proxy-logs/token-usage.jsonl","index":0},"data":{"requestId":"r1","usage":{"inputTokens":0,"outputTokens":0}}},
+        {"type":"session.collection","provenance":{"phase":"conclusion","component":"collector","path":"usage/aw_session.jsonl"},"data":{"sources":[{"phase":"agent","component":"firewall","path":"sandbox/firewall/logs/api-proxy-logs/token-usage.jsonl","events":2}]}}
+      ],
+      "expected": {"value":null,"recordedRequests":1,"unidentifiedRows":0,"duplicateRows":0},
+      "component": {"rows":1,"groups":1,"complete":1}
+    }
+  ]
+}

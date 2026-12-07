@@ -1,0 +1,46 @@
+{
+  "name": "compaction-failure-rate",
+  "subject": "Observed sample statistic: the fraction of recorded nonconflicting scoped terminal compaction attempts that failed.",
+  "queries": [{
+    "name": "per-receipt",
+    "subject": "Reconcile all statuses by full data equality before admitting success or failure; retain source guards.",
+    "from": "archive-compaction-receipts",
+    "aggregate": {
+      "by": ["Namespace","Repository","RunId","RunAttempt","TraceId","ProjectionId","PolicyDigest","EvidenceVersion","ReceiptKey"],
+      "values": [
+        {"field":"DataVariant","as":"variants","reducer":"distinct-count"},
+        {"field":"ReceiptKey","as":"ok","reducer":"count","filter":{"predicates":[{"field":"Status","equals":"success"}]}},
+        {"field":"ReceiptKey","as":"failed","reducer":"count","filter":{"predicates":[{"field":"Status","equals":"failed"}]}},
+        {"field":"Sequence","as":"held","reducer":"count","filter":{"predicates":[{"field":"EvidenceHeld","equals":true}]}},
+        {"field":"Sequence","as":"warnings","reducer":"count","filter":{"predicates":[{"field":"SourceKind","equals":"warning"}]}},
+        {"field":"Sequence","as":"coverage","reducer":"count","filter":{"predicates":[{"field":"SourceKind","equals":"canonical-coverage"}]}},
+        {"field":"Sequence","as":"inventories","reducer":"count","filter":{"predicates":[{"field":"SourceKind","equals":"collector-inventory"}]}}
+      ]
+    }
+  }],
+  "from": "per-receipt",
+  "aggregate": {
+    "by": ["Namespace","Repository","RunId","RunAttempt","TraceId","ProjectionId","PolicyDigest","EvidenceVersion"],
+    "values": [
+      {"field":"ReceiptKey","as":"successes","reducer":"count","filter":{"predicates":[{"field":"variants","equals":1},{"field":"ok","gte":1}]}},
+      {"field":"ReceiptKey","as":"failures","reducer":"count","filter":{"predicates":[{"field":"variants","equals":1},{"field":"failed","gte":1}]}},
+      {"field":"held","as":"uncertain","reducer":"max"},
+      {"field":"warnings","as":"warning","reducer":"max"},
+      {"field":"coverage","as":"canonical","reducer":"max"},
+      {"field":"inventories","as":"manifest","reducer":"max"}
+    ]
+  },
+  "post-aggregate": [
+    {"as":"inventoryRequired","function":"and","args":[{"function":"gt","args":[{"field":"canonical"},{"value":0}]},{"function":"gt","args":[{"field":"manifest"},{"value":0}]}]},
+    {"as":"qualified","function":"and","args":[{"function":"equals","args":[{"field":"inventoryRequired"},{"value":false}]},{"function":"equals","args":[{"function":"sum","args":[{"field":"uncertain"},{"field":"warning"}]},{"value":0}]}]},
+    {"as":"sampleSize","function":"if","args":[{"field":"qualified"},{"function":"sum","args":[{"field":"successes"},{"field":"failures"}]},{"value":0}]},
+    {"as":"value","function":"quotient","args":[{"field":"failures"},{"field":"sampleSize"}]},
+    {"as":"availability","function":"if","args":[{"function":"is-null","args":[{"field":"value"}]},{"value":"unavailable"},{"value":"observed"}]},
+    {"as":"mode","function":"trim","args":[{"value":"observed"}]},
+    {"as":"interpretation","function":"trim","args":[{"value":"sample-statistic"}]}
+  ],
+  "select": [
+    {"field":"Namespace"},{"field":"Repository"},{"field":"RunId"},{"field":"RunAttempt"},{"field":"TraceId"},{"field":"ProjectionId"},{"field":"PolicyDigest"},{"field":"EvidenceVersion"},
+    {"field":"mode"},{"field":"interpretation"},{"field":"sampleSize"},{"field":"value"},{"field":"availability"}
+  ]
+}
