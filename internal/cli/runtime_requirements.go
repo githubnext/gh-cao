@@ -11,7 +11,7 @@ import (
 // runtime_requirements_test.go enforces that.
 const (
 	minimumGitHubCLIVersion = "v2.68.0"
-	minimumGHAWVersion      = "v1.4.4"
+	minimumGHAWVersion      = "v1.4.8"
 )
 
 // requireMinimumVersion fails closed when current is older than minimum.
