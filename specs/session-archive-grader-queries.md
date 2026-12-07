@@ -15,15 +15,29 @@ grader's semantics.
 | Item | Value |
 | --- | --- |
 | Baseline replay pin | `github/gh-aw` `5ac122295e5e839aa15a727ecf4762f3e680cc24` ([`grader-source-pins.json`](../server/internal/sessionarchive/testdata/grader-source-pins.json)). The 23 accepted definitions below were compared with this revision, not with current `main`. |
-| Last upstream review | 2026-12-06: `main` [`b96bac1558ac1d844089e5ee613264756e8f06e8`](https://github.com/github/gh-aw/blob/b96bac1558ac1d844089e5ee613264756e8f06e8/actions/setup/js/builtin_graders.json). The registry grew from 35 to 77. See [the 42 additions and implementation boundaries](#15-december-upstream-graders). |
+| Last upstream review | 2026-12-06: `main` [`d9c65899`](https://github.com/github/gh-aw/blob/d9c658998e26c51b2f815f0f791a766e62863548/actions/setup/js/builtin_graders.json) still has 77 IDs. The [change since the December replay pin `b96bac15`](https://github.com/github/gh-aw/compare/b96bac1558ac1d844089e5ee613264756e8f06e8...d9c658998e26c51b2f815f0f791a766e62863548) did not change the registry or grader implementations. |
 | Upstream sources | The original `actions/setup/js/` registry, session lookups, trace, trajectory and working-set graders; the December revision also registers request, invocation, retry, revision, enforcement, context and memory analyzers. |
 | Query profile | `session-query`, `language-version: "0.2.0"`, source `archive-events` (`AnalyticalCapabilities` in `server/internal/sessionarchive/analytical.go`); every backend also advertises the Phase 1, Phase 5, E1 and Phase 7 item sources, Phase 2 chaining, Phase 4 row-level compute, windows and structured-family states, Phase 5 joins, the Phase 7 `trim` and `strip-prefix` functions, the G1 `keyword-match` function and the G2 `log2` and `concat` functions, within the Phase 6 budgets (8,192-byte requests, nine-field window partitions) |
 | Graders in scope | 10 default and 67 opt-in built-ins. The historical 35 are classified in §4; the 42 additions in §15. Recorded results, custom scripts and operational-value evaluation are not session-query recomputations. |
 
-Re-review when the pin moves: compare the pin with upstream `main` through
-`gh api repos/github/gh-aw/compare/<pin>...<main>`. Reclassify any grader whose
-source or `builtin_graders.json` entry changed, and update both this tracker and
+| Implementation status | Baseline IDs | December additions | Total |
+| --- | ---: | ---: | ---: |
+| Full grader accepted at its replay pin | 23 | 0 | 23 |
+| Component only; no grader value | 0 | 1 | 1 |
+| No full grader or separately tracked component | 12 | 41 | 53 |
+| **Upstream IDs reviewed** | **35** | **42** | **77** |
+
+The one `component-only` entry is [`token-accounting-coverage`](#first-slice-protected-request-accounting).
+The other 12 baseline IDs are 11 vocabulary-gated and one out of scope
+([§4.4](#44-summary-of-the-35-baseline-graders)); the 41 remaining additions
+are grouped by their missing evidence or operations in [§15](#15-december-upstream-graders).
+
+For the next review, compare upstream `main` with the **last upstream review**
+SHA, including shared lookup and analyzer dependencies. For changed IDs or
+semantics, update this inventory and any affected baseline entries in
 [`grader-query-attempts.json`](../server/internal/sessionarchive/testdata/grader-query-attempts.json).
+Advance an executable replay pin only after replaying the affected definitions;
+a registry review alone is not acceptance.
 
 ## 1. Current profile baseline
 
@@ -85,6 +99,7 @@ data.
 | --- | --- |
 | `implemented` | A reviewed definition under `server/internal/sessionarchive/testdata/graders/` matches the pinned upstream values and unavailable states in real DuckDB (`TestGraderReplayEvidence`) and, when configured, Kusto (`TestKustoUsageGraderReplay`). |
 | `implemented-local` | A reviewed definition replays on production DuckDB, with explicit fail-closed profile limitations; shared KQL fixtures exist but real Kusto acceptance remains pending. |
+| `component-only` | A reviewed query under `server/internal/sessionarchive/testdata/grader-components/` computes diagnostics on retained evidence but does not emit the upstream grader value. It does not count toward either implementation status above. |
 | `extension-ready` | Required evidence is already in the approved archive contract. Only the listed `L*` and `S*` extensions are needed. Feasibility is a reviewed hypothesis until a definition replays. |
 | `evidence-gated` | Requires evidence that no approved family covers. The approved IR families are `objectives`, `actions`, `states`, `events`, `attemptResults` and `startupAttemptResults`, plus, since E1, `observations`, `toolCalls`, `provenanceEdges`, `resources` and `reference`. Any other evidence needs a separate privacy review before any query work. |
 | `vocabulary-gated` | Requires a capability that Dashboard Language does not define or that this profile rejects (`G*`). |
@@ -524,6 +539,22 @@ new evidence approval unless stated.
   `lempel-ziv-trajectory-complexity` and `trajectory-ndtw` need G3;
   `skill-constraint-coverage`, `process-alignment-fitness` and
   `trajectory-ndtw` also need G4. `loops` stays out of scope.
+
+**December additions (§15):**
+
+- [x] Review all 42 additions by evidence source and distinguish whole-run
+  scores from observed samples.
+- [x] Replay the protected request-accounting **component** on real DuckDB:
+  12 synthetic cases, including six whose original events also run through
+  the pinned upstream analyzer. The query returns counters, not a grade.
+- [ ] Before computing `token-accounting-coverage`, establish whether the
+  approved query profile can identify masked request IDs, qualify producer
+  overflow flags, and reconcile protected source coordinates with collector
+  warnings and inventory. If that evidence is unavailable, leave the grade
+  unavailable; do not divide `completeGroups` by `projectedIdGroups`.
+- [ ] Qualify any future full definition against the pinned upstream values
+  **and unavailable states** on DuckDB and real Kusto before counting it as
+  `implemented`. The current component has no real-Kusto replay evidence.
 
 ## 7. Phase 1 implementation notes
 
@@ -1065,7 +1096,7 @@ subtests. It predates G2 and is host-specific; Linux CI is unaffected.
 
 ## 15. December upstream graders
 
-At the [December review revision](https://github.com/github/gh-aw/blob/b96bac1558ac1d844089e5ee613264756e8f06e8/actions/setup/js/trace_graders.cjs#L78-L162),
+At the [December request-accounting oracle pin](https://github.com/github/gh-aw/blob/b96bac1558ac1d844089e5ee613264756e8f06e8/actions/setup/js/trace_graders.cjs#L78-L162),
 the 10 defaults and 25 earlier trajectory IDs remain registered. The additions
 are 15 recorded-evidence diagnostics and 27 context-research graders. All are
 deterministic given their inputs; none requires a model judge. Looking up
@@ -1079,7 +1110,7 @@ measurement, not just its final count, maximum or division.
 
 | Family / new IDs | Feasibility with the current archive |
 | --- | --- |
-| Protected requests (5): `token-accounting-coverage`, `peak-context-input-tokens`, `subagent-token-ratio`, `model-routing-call-count`, `model-routing-input-token-ratio` | Start with the protected-row accounting component below. Full coverage also needs source integrity, usable IDs and per-counter overflow checks. The peak and token shares need cache inclusion semantics; routing and caller shares need explicit `purpose` and `callerSource`, never a model-name guess. |
+| Protected requests (5): `token-accounting-coverage`, `peak-context-input-tokens`, `subagent-token-ratio`, `model-routing-call-count`, `model-routing-input-token-ratio` | `token-accounting-coverage` is `component-only` on DuckDB; the other four have no definition. Full coverage needs source integrity, usable IDs and per-counter overflow checks. The peak and token shares need cache inclusion semantics; routing and caller shares need explicit `purpose` and `callerSource`, never a model-name guess. |
 | Native invocations (4): `tool-result-coverage`, `subagent-trace-coverage`, `subagent-fanout`, `recursion-depth` | Need scoped native start/terminal identities and duplicate/conflict qualification. A successful completion is not proof that a result was recorded; a failed terminal can be evidence. Child coverage needs invocation/target/dispatch alias resolution; topology needs explicit comparable spawn depth or parent evidence. Neither name matching nor the envelope's parent *event* ID supplies that. |
 | Harness retries (3): `retry-duration-overhead`, `retry-recovery-rate`, `repeated-failure-signature-count` | Attempt ordinals and compatibility arrays alone do not establish closed, nonconflicting chains. Need manifest reconciliation, terminal wrapper evidence, outcomes and clocks; signatures also need exit status and distinct failure classes. Do not count wrappers as retries or interrupted chains as failed recoveries. |
 | Revision receipts (2): `repo-memory-saved-version-coverage`, `unconfirmed-publication-head-rate` | Need an identified saved memory plus branch/commit, or an executed mutation receipt with an explicit revision verdict. Staging, a missing legacy verdict, and two pushes to one PR are different cases. Existing safe-output artifact counts cannot substitute. |
