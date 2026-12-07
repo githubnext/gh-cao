@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "memory-campaign-files-browse-default",
+  "area": "memory",
+  "task": "Open Memory, browse campaign repository memory and read a memory file",
+  "persona": "Platform engineer reviewing what campaigns remember between runs",
+  "expected": "Campaign tree lists memory files, or an honest no-files state per campaign",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "campaign-memory-files",
+    "path": "navigation-memory",
+    "data_condition": "no-memory-branches"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "campaigns-insights-drilldown-default",
+  "status": "active",
+  "created_run_id": "47780931485",
+  "runs": [
+    {
+      "run_id": "47780931485",
+      "source_sha": "fd62138c0ae46325218700b16fd8781abe90f9ae",
+      "evaluated_at": "2026-12-07-08-50-00",
+      "outcome": "expected-empty",
+      "note": "Campaigns listed disabled with no-files tooltip; memory API returns null since simulated repos have no memory branches."
+    }
+  ]
+}
