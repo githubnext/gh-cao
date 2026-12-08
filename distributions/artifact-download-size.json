@@ -1,17 +1,4 @@
 {
-  "sample_size": 58,
-  "evidence_window": {
-    "start": "2026-12-07T20:12:35Z",
-    "end": "2026-12-08T06:34:43Z",
-    "basis": "Actions creation time of matched completed attempts contributing this metric"
-  },
-  "quantiles": {
-    "p5": 534715.4,
-    "p25": 616584.5,
-    "p50": 869805.5,
-    "p75": 1060199,
-    "p95": 1877688
-  },
   "family": "bounded empirical quantile interpolation",
   "parameters": {
     "probabilities": [
@@ -24,43 +11,114 @@
       1
     ],
     "values": [
-      526890,
-      534715.4,
-      616584.5,
-      869805.5,
-      1060199,
-      1877688,
-      2615866
+      140378,
+      539707,
+      728698,
+      950598,
+      1230322,
+      2134974.4,
+      2782921
     ]
   },
-  "goodness_of_fit": {
-    "method": "in-sample KS distance",
-    "value": 0.09457
+  "quantiles": {
+    "p5": 539707,
+    "p25": 728698,
+    "p50": 950598,
+    "p75": 1230322,
+    "p95": 2134974.4
   },
-  "run_id": "48006710575",
-  "outcome": "proposed",
-  "fitted_at": "2026-12-08T07:12:05+00:00",
+  "sample_size": 53,
+  "evidence_window": {
+    "start": "2026-12-08T12:02:26Z",
+    "end": "2026-12-08T20:19:15Z",
+    "basis": "Actions creation time of unique contributing completed attempts"
+  },
   "source_repositories": [
-    "github/gh-aw"
+    "one canonical public gh-aw source (coordinate omitted)"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "notes": "Real field is total gh-aw run-summary download bytes; simulation comparator is one usage ZIP. Different grains; diagnostic only.",
+  "fitted_at": "2026-12-08T21:08:38+00:00",
+  "run_id": "48159884765",
+  "outcome": "proposed",
+  "goodness_of_fit": {
+    "method": "in-sample KS distance",
+    "value": 0.079719
+  },
   "retained_window_union": [
     {
       "start": "2026-12-07T15:15:47Z",
       "end": "2026-12-08T06:34:43Z"
+    },
+    {
+      "start": "2026-12-08T12:02:26Z",
+      "end": "2026-12-08T20:19:15Z"
     }
   ],
+  "notes": "Current slice only; retained windows track provenance and earlier fit aggregates are not pooled without deduplicable raw observations. Real downloads count whole bundles (all files collected by the tool), not the compressed usage ZIP. Neither the summary nor extracted file inventory measures provider expiration or full artifact list cardinality. No fidelity claim across these grains.",
   "simulator": {
     "sample_size": 1200,
-    "relative_deviation_after": {
-      "p50": -0.997357,
-      "p95": -0.998207
-    },
     "comparable_grain": false,
+    "quantiles_before": {
+      "p5": 600,
+      "p25": 1811.75,
+      "p50": 2469,
+      "p75": 3041,
+      "p95": 4301.8
+    },
+    "quantiles_after": {
+      "p5": 600,
+      "p25": 1811.75,
+      "p50": 2469,
+      "p75": 3041,
+      "p95": 4301.8
+    },
     "quantiles": {
-      "p50": 2299,
-      "p95": 3366.25
+      "p5": 600,
+      "p25": 1811.75,
+      "p50": 2469,
+      "p75": 3041,
+      "p95": 4301.8
+    }
+  },
+  "previous_fit": {
+    "run_id": "48006710575",
+    "evidence_window": {
+      "start": "2026-12-07T20:12:35Z",
+      "end": "2026-12-08T06:34:43Z",
+      "basis": "Actions creation time of matched completed attempts contributing this metric"
+    },
+    "sample_size": 58,
+    "family": "bounded empirical quantile interpolation",
+    "parameters": {
+      "probabilities": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "values": [
+        526890,
+        534715.4,
+        616584.5,
+        869805.5,
+        1060199,
+        1877688,
+        2615866
+      ]
+    },
+    "quantiles": {
+      "p5": 534715.4,
+      "p25": 616584.5,
+      "p50": 869805.5,
+      "p75": 1060199,
+      "p95": 1877688
+    },
+    "goodness_of_fit": {
+      "method": "in-sample KS distance",
+      "value": 0.09457
     }
   }
 }

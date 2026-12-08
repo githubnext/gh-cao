@@ -1,72 +1,4 @@
 {
-  "sample_size": 59,
-  "evidence_window": {
-    "start": "2026-12-08T07:36:59Z",
-    "end": "2026-12-08T16:50:19Z",
-    "basis": "Actions creation time of unique completed gh-aw attempts with ordered timestamps"
-  },
-  "run_id": "48112721531",
-  "outcome": "proposed",
-  "fitted_at": "2026-12-08T17:09:22Z",
-  "source_repositories": [
-    "one canonical public gh-aw source (coordinate omitted)"
-  ],
-  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "retained_window_union": [
-    {
-      "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-08T16:50:19Z"
-    }
-  ],
-  "previous_fit": {
-    "run_id": "48070583055",
-    "sample_size": 28,
-    "evidence_window": {
-      "start": "2026-12-08T03:38:40Z",
-      "end": "2026-12-08T12:34:12Z",
-      "basis": "Actions creation time of unique contributing completed attempts"
-    },
-    "family": "bounded empirical quantile interpolation",
-    "parameters": {
-      "probabilities": [
-        0,
-        0.05,
-        0.25,
-        0.5,
-        0.75,
-        0.95,
-        1
-      ],
-      "values_ms": [
-        422000,
-        433050,
-        475750,
-        516000,
-        647750,
-        781250,
-        880000
-      ]
-    },
-    "quantiles": {
-      "p5": 433050,
-      "p25": 475750,
-      "p50": 516000,
-      "p75": 647750,
-      "p95": 781250
-    },
-    "goodness_of_fit": {
-      "method": "in-sample KS distance",
-      "value": 0.078063
-    }
-  },
-  "notes": "Current deduplicated sample only; prior aggregate fit kept separately because raw observations are unavailable for overlap-safe pooling. The retained window union records provenance, not combined observations. Three workflow cohorts; not a representative fleet sample.",
-  "quantiles": {
-    "p5": 107800,
-    "p25": 126000,
-    "p50": 140000,
-    "p75": 194500,
-    "p95": 596500
-  },
   "family": "bounded empirical quantile interpolation",
   "parameters": {
     "probabilities": [
@@ -79,21 +11,63 @@
       1
     ],
     "values_ms": [
-      99000,
-      107800,
-      126000,
-      140000,
-      194500,
-      596500,
-      893000
+      441000,
+      467000,
+      539000,
+      691000,
+      893000,
+      1081000,
+      1139000
     ]
   },
+  "quantiles": {
+    "p5": 467000,
+    "p25": 539000,
+    "p50": 691000,
+    "p75": 893000,
+    "p95": 1081000
+  },
+  "sample_size": 53,
+  "evidence_window": {
+    "start": "2026-12-08T12:02:26Z",
+    "end": "2026-12-08T20:19:15Z",
+    "basis": "Actions creation time of unique contributing completed attempts"
+  },
+  "source_repositories": [
+    "one canonical public gh-aw source (coordinate omitted)"
+  ],
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "fitted_at": "2026-12-08T21:08:38+00:00",
+  "run_id": "48159884765",
+  "outcome": "proposed",
   "goodness_of_fit": {
     "method": "in-sample KS distance",
-    "value": 0.081247
+    "value": 0.064231
   },
+  "retained_window_union": [
+    {
+      "start": "2026-12-07T14:14:48Z",
+      "end": "2026-12-08T20:19:15Z"
+    }
+  ],
+  "notes": "Current slice only; retained windows track provenance and earlier fit aggregates are not pooled without deduplicable raw observations. Elapsed time is updated_at minus started_at with ordered timestamps. Single-source sample is not fleet-representative.",
   "simulator": {
-    "sample_size": 8000,
+    "sample_size": 1200,
+    "comparable_grain": true,
+    "quantiles_before": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 0,
+      "p95": 0
+    },
+    "quantiles_after": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 0,
+      "p95": 0
+    },
     "quantiles": {
       "p5": 0,
       "p25": 0,
@@ -104,6 +78,47 @@
     "relative_deviation_after": {
       "p50": -1,
       "p95": -1
+    }
+  },
+  "previous_fit": {
+    "run_id": "48112721531",
+    "evidence_window": {
+      "start": "2026-12-08T07:36:59Z",
+      "end": "2026-12-08T16:50:19Z",
+      "basis": "Actions creation time of unique completed gh-aw attempts with ordered timestamps"
+    },
+    "sample_size": 59,
+    "family": "bounded empirical quantile interpolation",
+    "parameters": {
+      "probabilities": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "values_ms": [
+        99000,
+        107800,
+        126000,
+        140000,
+        194500,
+        596500,
+        893000
+      ]
+    },
+    "quantiles": {
+      "p5": 107800,
+      "p25": 126000,
+      "p50": 140000,
+      "p75": 194500,
+      "p95": 596500
+    },
+    "goodness_of_fit": {
+      "method": "in-sample KS distance",
+      "value": 0.081247
     }
   }
 }

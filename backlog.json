@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "48131330442",
+  "run_id": "48159884765",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "Proposed success-only main-agent tool count calibration. Alternate to API-surface next; prioritize native usage artifact list pagination and expiry.",
+  "last_kind": "api-surface",
+  "notes": "Proposed usage artifact pagination and retention. Alternate to realism next. The mined downloads do not measure provider expiry or compressed per-archive sizes.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -160,7 +160,7 @@
       "title": "Fit native workflow run elapsed time",
       "status": "todo",
       "priority": 86,
-      "evidence": "59 completed attempts: observed p50/p95 140000.0/596500.0 ms vs 0/0 ms in 8,000 synthetic runs. Job transport did not change the run clock.",
+      "evidence": "Refreshed schema-backed completed-attempt comparison; native simulator p50/p95 remain zero (>20% below the observed quantiles). Kept as separate realism work.",
       "pr": null,
       "run_id": "48070583055",
       "latest_comparison": {
@@ -263,10 +263,12 @@
       "id": "artifact-page-and-expiry",
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/actions/runs/{id}/artifacts",
-      "status": "todo",
+      "status": "done",
       "priority": 85,
-      "evidence": "One usage artifact in history; no page/per_page behavior, expiry mix, or other named artifacts.",
-      "pr": null
+      "evidence": "Implemented usage listing pagination, filtering and ETags, with deterministic scenario-age expiry, HTTP 410 and matching in-process discovery. No provider expiry observations in mined summaries. Draft proposal pending merge.",
+      "pr": "[simulator-realism] Paginate synthetic run artifacts and honor retention",
+      "run_id": "48159884765",
+      "outcome": "proposed"
     },
     {
       "id": "attempt-log-archive",

@@ -1,0 +1,48 @@
+{
+  "id": "artifact-page-and-expiry",
+  "kind": "api-surface",
+  "pr": "[simulator-realism] Paginate synthetic run artifacts and honor retention",
+  "run_id": "48159884765",
+  "outcome": "proposed",
+  "history": [
+    {
+      "run_id": "48159884765",
+      "outcome": "proposed",
+      "title": "Paginate synthetic run artifacts and honor retention",
+      "date": "2026-12-08T21:08:38+00:00",
+      "evidence": "Schema-backed run diagnostics only. No live provider artifact expiry/cardinality observations; pulled-file inventory is not an API artifact listing.",
+      "policy": "90-day default for public synthetic history; cutoff configurable and evaluated at AsOf relative to synthetic created_at. No fitted expiry distribution.",
+      "goodness_of_fit": {
+        "run-elapsed-time": {
+          "method": "in-sample KS distance",
+          "value": 0.064231
+        },
+        "artifact-download-size": {
+          "method": "in-sample KS distance",
+          "value": 0.079719
+        }
+      },
+      "before_after": {
+        "sample_size": 4000,
+        "scenario": "two-day retention within ten days of historical runs",
+        "available_before": 4000,
+        "available_after": 800,
+        "availability_before": {
+          "p5": 1,
+          "p25": 1,
+          "p50": 1,
+          "p75": 1,
+          "p95": 1
+        },
+        "availability_after": {
+          "p5": 0,
+          "p25": 0,
+          "p50": 0,
+          "p75": 0,
+          "p95": 1
+        }
+      },
+      "validation": "Simulator gofmt and go vet; Go tests for simulator, collectnative and cao-dashboard; real collector adapter parity via localhost test server."
+    }
+  ]
+}

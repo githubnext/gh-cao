@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "566ea2c162b722c7e4e21bc3a688baad86cdd570",
-  "run_id": "48131330442",
+  "source_sha": "4bbd46028497e6d243f0c8fe24484291c1dd0a6d",
+  "run_id": "48159884765",
   "outcome": "proposed",
-  "scan": "Compared prior inventory source SHA with checkout: no GitHub API consumer changes, existing exact-attempt job enhancements landed. Rechecked attempt jobs and usage ZIP generator; no endpoint, query, rate-limit or ETag changes in this proposal.",
+  "scan": "Compared the previous inventory SHA with this checkout using the repository compare API: the two commits changed simulator UAS generation/tests in scope, not any listed GitHub API consumers. Rechecked native artifact discovery, download and CLI runtime-package discovery; proposed endpoint coverage below is pending merge.",
   "common_http": {
     "faults": [
       "healthy",
@@ -301,7 +301,7 @@
         "server/internal/collect/projector_remote_value_native.go",
         "server/internal/collectnative/github.go"
       ],
-      "coverage": "One usage artifact in history; no page/per_page behavior, expiry mix, or other named artifacts. SHA-resolved runtime-package discovery requires a push/release run and an unexpired runtime bundle; not simulated (runtime-artifact-discovery).",
+      "coverage": "Usage-only history supports page/per_page, name, empty arrays, total_count, conditional ETag, scenario quota/faults, exact run identity and seeded-history AsOf retention metadata. Only one artifact per run, so there is no next page. Multi-artifact listings and runtime-package discovery remain unsupported (auxiliary-usage-artifacts, runtime-artifact-discovery).",
       "backlog_id": "artifact-page-and-expiry"
     },
     {
@@ -320,7 +320,7 @@
         "server/internal/collectnative/github.go",
         "server/internal/collect/projector_remote_value_native.go"
       ],
-      "coverage": "History serves ZIP directly with aw_info.json and aw_session.jsonl. Successful traces now include calibrated paired main-agent tool calls; no download redirect, non-usage variants or runner members.",
+      "coverage": "Usage ZIP bytes unchanged (aw_info.json, aw_session.jsonl); expired usage archives return 410. Signed redirect and non-usage archives remain unsupported.",
       "backlog_id": "artifact-download-redirect"
     },
     {
