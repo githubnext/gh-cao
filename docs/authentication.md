@@ -241,6 +241,15 @@ declared permissions, and repository or organization settings must permit
 the safe outputs it uses (including GitHub Actions creating pull requests
 where applicable). This profile does not change how model inference is billed.
 
+SelfCare creates draft pull requests with the safe-outputs job's `GITHUB_TOKEN`.
+For events from that token, [GitHub Actions creates approval-required runs](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow#triggering-a-workflow-from-a-workflow)
+for workflows that match `pull_request` events of type `opened`, `synchronize`,
+or `reopened`. A user with repository write access can select **Approve
+workflows to run** in the pull request's merge box. Other `pull_request`
+activity types and `push` events from the job token do not start workflows.
+If configured separately, gh-aw can use `GH_AW_CI_TRIGGER_TOKEN` to push an
+extra empty commit that triggers matching CI independently of the job token.
+
 ### Public-only monitoring quickstart
 
 Complete [Set Up CAO](setup-quickstarts.md) for interactive installation and
