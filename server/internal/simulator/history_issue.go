@@ -1,9 +1,7 @@
 package simulator
 
 import (
-	"crypto/sha256"
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"strconv"
 	"strings"
@@ -56,17 +54,5 @@ func (s Scenario) serveHistoryIssue(writer http.ResponseWriter, request *http.Re
 		_ = json.NewEncoder(writer).Encode(map[string]string{"message": "Invalid synthetic issue timestamp"})
 		return
 	}
-	etag := fmt.Sprintf(`"%x"`, sha256.Sum256(body))
-	writer.Header().Set("ETag", etag)
-	for _, value := range request.Header.Values("If-None-Match") {
-		for tag := range strings.SplitSeq(value, ",") {
-			tag = strings.TrimSpace(tag)
-			if tag == "*" || strings.TrimPrefix(tag, "W/") == etag {
-				writer.WriteHeader(http.StatusNotModified)
-				return
-			}
-		}
-	}
-	writer.Header().Set("X-Content-Type-Options", "nosniff")
-	_, _ = writer.Write(body) //nolint:gosec // G705: generated synthetic JSON served as nosniff application/json, not HTML.
+	writeConditionalJSON(writer, request, body)
 }
