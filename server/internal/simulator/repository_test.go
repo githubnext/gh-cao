@@ -1,12 +1,132 @@
 package simulator
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 )
+
+func TestRepositoryConditionalReads(t *testing.T) {
+	base := Scenario{Name: "conditional-repositories", Seed: 19, Repositories: 2,
+		History: &History{Days: 1, RunsPerDay: 1, AsOf: "2026-12-01T00:00:00Z"}}
+	newAPI := func(scenario Scenario) *API {
+		t.Helper()
+		api, err := NewAPIHandler(scenario, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return api
+	}
+	request := func(api *API, method, path string, tags ...string) *httptest.ResponseRecorder {
+		t.Helper()
+		req := httptest.NewRequestWithContext(t.Context(), method, path, nil)
+		for _, tag := range tags {
+			req.Header.Add("If-None-Match", tag)
+		}
+		res := httptest.NewRecorder()
+		api.ServeHTTP(res, req)
+		return res
+	}
+	const path = "/repos/simulator/repo-00002"
+	first := request(newAPI(base), http.MethodGet, path)
+	tag := first.Header().Get("ETag")
+	var repository struct {
+		ID            int    `json:"id"`
+		FullName      string `json:"full_name"`
+		DefaultBranch string `json:"default_branch"`
+		Visibility    string `json:"visibility"`
+		PushedAt      string `json:"pushed_at"`
+	}
+	if err := json.Unmarshal(first.Body.Bytes(), &repository); err != nil {
+		t.Fatal(err)
+	}
+	if first.Code != http.StatusOK || tag == "" || repository.ID != 2 || repository.FullName != repositoryName(1) ||
+		repository.DefaultBranch != historyDefaultBranch || repository.Visibility != "public" || repository.PushedAt != base.History.AsOf {
+		t.Fatalf("repository detail: status %d, ETag %q, body %+v", first.Code, tag, repository)
+	}
+	replay := newAPI(base)
+	for _, tags := range [][]string{{tag}, {`"stale,tag", W/` + tag}, {`"other"`, tag}, {"*"}} {
+		res := request(replay, http.MethodGet, "/api/v3"+path, tags...)
+		if res.Code != http.StatusNotModified || res.Body.Len() != 0 || res.Header().Get("ETag") != tag ||
+			res.Header().Get("X-RateLimit-Resource") != "core" {
+			t.Fatalf("conditional GET %q: status %d, headers %v, body %q", tags, res.Code, res.Header(), res.Body)
+		}
+	}
+	for _, stale := range []string{`"unrelated"`, `"not,a,*,match"`} {
+		res := request(replay, http.MethodGet, path, stale)
+		if res.Code != http.StatusOK || res.Header().Get("ETag") != tag || !bytes.Equal(res.Body.Bytes(), first.Body.Bytes()) {
+			t.Fatalf("nonmatching validator %q did not return the same representation", stale)
+		}
+	}
+
+	firstPath := "/repos/" + repositoryName(0)
+	originalTag := request(replay, http.MethodGet, firstPath).Header().Get("ETag")
+	archived := base
+	archived.ArchiveRepositories = true
+	changed := request(newAPI(archived), http.MethodGet, firstPath, originalTag)
+	if changed.Code != http.StatusOK || changed.Header().Get("ETag") == "" || changed.Header().Get("ETag") == originalTag ||
+		!bytes.Contains(changed.Body.Bytes(), []byte(`"archived":true`)) {
+		t.Fatalf("archiving did not invalidate the validator: %d %v %s", changed.Code, changed.Header(), changed.Body)
+	}
+	if res := request(newAPI(archived), http.MethodGet, path, tag); res.Code != http.StatusNotModified {
+		t.Fatalf("archiving a different repository invalidated this validator: %d", res.Code)
+	}
+	renamed, deleted := base, base
+	renamed.RenameRepositories, deleted.DeleteRepositories = true, true
+	for _, scenario := range []Scenario{renamed, deleted} {
+		res := request(newAPI(scenario), http.MethodGet, firstPath, originalTag, "*")
+		if res.Code != http.StatusNotFound || res.Header().Get("ETag") != "" {
+			t.Fatalf("retired coordinate returned %d %v", res.Code, res.Header())
+		}
+	}
+	if res := request(newAPI(renamed), http.MethodGet, firstPath+"-renamed", originalTag); res.Code != http.StatusOK ||
+		res.Header().Get("ETag") == "" || res.Header().Get("ETag") == originalTag {
+		t.Fatalf("renamed coordinate did not get a fresh representation: %d %v", res.Code, res.Header())
+	}
+	for _, unknown := range []string{"/repos/simulator/repo-00003/", "/repos/simulator/repo-2", "/repos/unknown/repo-00002"} {
+		res := request(replay, http.MethodGet, unknown, "*")
+		if res.Code != http.StatusNotFound || res.Header().Get("ETag") != "" {
+			t.Fatalf("unknown coordinate returned %d %v", res.Code, res.Header())
+		}
+	}
+	if res := request(replay, http.MethodPatch, path, "*"); res.Code != http.StatusMethodNotAllowed ||
+		res.Header().Get("Allow") != http.MethodGet || res.Header().Get("ETag") != "" {
+		t.Fatalf("repository mutation returned %d %v", res.Code, res.Header())
+	}
+}
+
+func TestRepositoryRevalidationUsesScenarioFaultsAndQuota(t *testing.T) {
+	api, err := NewAPIHandler(Scenario{
+		Name: "conditional-repository-faults", Repositories: 1,
+		API:       []APIWindow{{From: "0s", To: "1m", Mode: "intermittent", FailEvery: 2, FailureRate: 0.00001}},
+		RateLimit: &APIRateLimit{Limit: 3, Window: "1m"},
+	}, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var tag string
+	for _, want := range []int{http.StatusOK, http.StatusServiceUnavailable, http.StatusNotModified, http.StatusForbidden} {
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/repos/"+repositoryName(0), nil)
+		req.Header.Set("If-None-Match", tag)
+		res := httptest.NewRecorder()
+		api.ServeHTTP(res, req)
+		if res.Code != want {
+			t.Fatalf("repository fault/limit status = %d, want %d", res.Code, want)
+		}
+		if want == http.StatusOK {
+			tag = res.Header().Get("ETag")
+		}
+		if want == http.StatusNotModified && (res.Body.Len() != 0 || res.Header().Get("X-RateLimit-Remaining") != "0") {
+			t.Fatalf("304 did not retain shared meter headers: %v %q", res.Header(), res.Body)
+		}
+	}
+	if stats := api.Stats(); stats != (APIStats{Requests: 4, Metered: 4, RateLimited: 1}) {
+		t.Fatalf("repository revalidation did not use shared quota: %+v", stats)
+	}
+}
 
 func TestRepositoryScenarioAPIAndDeliveries(t *testing.T) {
 	for _, history := range []bool{false, true} {

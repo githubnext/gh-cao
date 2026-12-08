@@ -147,6 +147,11 @@ func NewAPIHandler(scenario Scenario, timeScale float64) (*API, error) {
 			parts := strings.Split(strings.TrimPrefix(request.URL.Path, "/repos/"), "/")
 			if len(parts) >= 2 {
 				name := parts[0] + "/" + parts[1]
+				if len(parts) == 2 || (len(parts) == 3 && parts[2] == "") {
+					setRateHeaders(writer, rate)
+					scenario.serveRepository(writer, request, name)
+					return
+				}
 				first := repositoryName(0)
 				if scenario.RenameRepositories {
 					first += "-renamed"
@@ -157,7 +162,7 @@ func NewAPIHandler(scenario Scenario, timeScale float64) (*API, error) {
 					writeNotFound(writer)
 					return
 				}
-				if len(parts) > 2 && parts[2] == "issues" {
+				if parts[2] == "issues" {
 					setRateHeaders(writer, rate)
 					scenario.serveHistoryIssue(writer, request, name, parts[3:])
 					return

@@ -358,7 +358,7 @@ func TestFakeGitHubAPIModes(t *testing.T) {
 			}
 			server := httptest.NewServer(handler)
 			defer server.Close()
-			request, err := http.NewRequestWithContext(context.Background(), http.MethodGet, server.URL+"/repos/simulator/repo", nil)
+			request, err := http.NewRequestWithContext(context.Background(), http.MethodGet, server.URL+"/repos/simulator/repo-00001", nil)
 			if err != nil {
 				t.Fatal(err)
 			}
