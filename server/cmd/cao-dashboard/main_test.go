@@ -957,17 +957,17 @@ func TestTelemetrySmokeCommandUsesEnvironmentWithoutReportingSecrets(t *testing.
 }
 
 func TestRootCommandRejectsUnknownSubcommand(t *testing.T) {
-	root := newRootCommand()
-	root.SetArgs([]string{"bogus"})
-	root.SetOut(io.Discard)
-	root.SetErr(io.Discard)
-
-	err := root.Execute()
-	if err == nil {
-		t.Fatal("Execute() error = nil, want non-nil")
-	}
-	if !strings.Contains(err.Error(), `unknown command "bogus"`) {
-		t.Fatalf("Execute() error = %q, want to contain %q", err.Error(), `unknown command "bogus"`)
+	for _, name := range []string{"bogus", "normalize"} {
+		t.Run(name, func(t *testing.T) {
+			root := newRootCommand()
+			root.SetArgs([]string{name})
+			root.SetOut(io.Discard)
+			root.SetErr(io.Discard)
+			err := root.Execute()
+			if err == nil || !strings.Contains(err.Error(), `unknown command "`+name+`"`) {
+				t.Fatalf("Execute() error = %v, want unknown command %q", err, name)
+			}
+		})
 	}
 }
 

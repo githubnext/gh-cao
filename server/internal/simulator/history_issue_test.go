@@ -147,7 +147,11 @@ func historyIssueTestSession(t *testing.T, res *httptest.ResponseRecorder) []byt
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer file.Close()
+	defer func() {
+		if err := file.Close(); err != nil {
+			t.Errorf("close usage archive: %v", err)
+		}
+	}()
 	content, err := io.ReadAll(file)
 	if err != nil {
 		t.Fatal(err)

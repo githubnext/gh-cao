@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/githubnext/gh-cao/internal/dashboardingest"
+	"github.com/githubnext/gh-cao/server/localprojection"
 )
 
 func publishDashboardEvidence(ctx context.Context, repositories []string, cache string, options dashboardOptions, evidence []dashboardRepositoryEvidence, state dashboardIngestion, now time.Time) error {
@@ -29,7 +29,7 @@ func publishDashboardEvidence(ctx context.Context, repositories []string, cache 
 			options.onSessionArchiveRuns(source, batch["runs"])
 		}
 	}
-	batch, err = hydrateDashboardEvidence(ctx, evidence, batch, now)
+	batch, err = hydrateDashboardEvidence(ctx, evidence, batch)
 	options.timings.record("normalization", start)
 	if err != nil {
 		return err
@@ -69,7 +69,7 @@ func publishDashboardEvidence(ctx context.Context, repositories []string, cache 
 	return nil
 }
 
-func hydrateDashboardEvidence(ctx context.Context, evidence []dashboardRepositoryEvidence, batch map[string][]map[string]any, now time.Time) (map[string][]map[string]any, error) {
+func hydrateDashboardEvidence(ctx context.Context, evidence []dashboardRepositoryEvidence, batch map[string][]map[string]any) (map[string][]map[string]any, error) {
 	result := map[string][]map[string]any{}
 	indexes := map[string]map[string]int{}
 	for store, rows := range batch {
@@ -83,7 +83,7 @@ func hydrateDashboardEvidence(ctx context.Context, evidence []dashboardRepositor
 	indexes["runs"] = map[string]int{}
 	for _, source := range evidence {
 		var jsonl strings.Builder
-		artifacts := []map[string]any{}
+		artifacts := []localprojection.Artifact{}
 		selected := map[string]int{}
 		base := map[string]map[string]any{}
 		workflows := map[string]dashboardWorkflow{}
@@ -146,18 +146,7 @@ func hydrateDashboardEvidence(ctx context.Context, evidence []dashboardRepositor
 					return nil, err
 				}
 				if len(files) > 0 {
-					parts := strings.Split(source.Repository, "/")
-					artifacts = append(artifacts, map[string]any{
-						"observedAt": now.Format(time.RFC3339Nano),
-						"repository": map[string]any{"githubId": source.GithubID, "owner": parts[0], "name": parts[1]},
-						"workflow":   map[string]any{"githubId": workflow.ID, "name": workflow.Name, "path": workflow.Path, "state": workflow.State},
-						"run": map[string]any{
-							"githubRunId": id, "attempt": attempt, "event": run["event"], "status": run["status"],
-							"conclusion": run["conclusion"], "createdAt": run["createdAt"], "startedAt": run["startedAt"],
-							"completedAt": run["completedAt"], "url": run["runLink"],
-						},
-						"files": files,
-					})
+					artifacts = append(artifacts, localprojection.Artifact{RunID: id, Attempt: attempt, Files: files})
 				}
 			}
 		}
@@ -173,9 +162,9 @@ func hydrateDashboardEvidence(ctx context.Context, evidence []dashboardRepositor
 		if jsonl.Len() == 0 {
 			continue
 		}
-		normalized, err := dashboardingest.Hydrate(ctx, dashboardingest.Input{JSONL: jsonl.String(), Artifacts: artifacts})
+		normalized, err := localprojection.Hydrate(ctx, localprojection.Input{JSONL: jsonl.String(), Artifacts: artifacts}, time.Now())
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("native gh-aw normalization failed: %w", err)
 		}
 		for store, rows := range normalized {
 			if indexes[store] == nil {
@@ -242,7 +231,7 @@ func dashboardSafeOutputMatchesAttempt(item, enriched map[string]any, attempt in
 	})
 }
 
-func readDashboardArtifacts(ctx context.Context, directory, id string, total *int) (files []map[string]any, err error) {
+func readDashboardArtifacts(ctx context.Context, directory, id string, total *int) (files []localprojection.File, err error) {
 	root, err := os.OpenRoot(directory)
 	if err != nil {
 		return nil, err
@@ -302,7 +291,7 @@ func readDashboardArtifacts(ctx context.Context, directory, id string, total *in
 		if len(content) > 16<<20 || *total > 32<<20 {
 			return nil, errors.New("gh-aw artifacts exceed the 32 MiB repository hydration budget")
 		}
-		files = append(files, map[string]any{"path": "run-" + id + "/" + name, "content": string(content)})
+		files = append(files, localprojection.File{Path: "run-" + id + "/" + name, Content: string(content)})
 	}
 	return files, nil
 }

@@ -175,6 +175,7 @@ func TestDashboardStreamRejectsUnselectedEvidence(t *testing.T) {
 }
 
 func TestDashboardHydratesRichCachedAndUnifiedEvidence(t *testing.T) {
+	t.Setenv("CAO_DASHBOARD_EXECUTABLE", filepath.Join(t.TempDir(), "missing-cao-dashboard"))
 	now := time.Now().UTC().Add(-time.Second)
 	cache := t.TempDir()
 	session, err := os.ReadFile("../../dashboard/site/test/fixtures/unified-telemetry-session.jsonl")

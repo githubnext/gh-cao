@@ -43,6 +43,9 @@ type Projection struct {
 	Collections map[string][]model.Row
 	RunID       string
 	Identity    Identity
+	// line is the run envelope's 1-based position in a local gh-aw JSONL
+	// selection; hosted evidence always projects a single envelope.
+	line int
 }
 
 func nativeID(kind, coordinate string) string {
@@ -224,6 +227,10 @@ func (p *Projection) event(location string, line int, key, at, source, kind stri
 // artifact/session bytes. Observation time is recorded upstream or supplied by
 // the durable publication, so replay never invents a fresh observation.
 func ProjectCanonical(ctx context.Context, evidence Evidence, published time.Time, limits Limits) (Projection, error) {
+	return projectCanonical(ctx, evidence, published, limits, 1)
+}
+
+func projectCanonical(ctx context.Context, evidence Evidence, published time.Time, limits Limits, line int) (Projection, error) {
 	if err := ctx.Err(); err != nil {
 		return Projection{}, err
 	}
@@ -275,7 +282,7 @@ func ProjectCanonical(ctx context.Context, evidence Evidence, published time.Tim
 	sourcePath := strings.TrimSuffix(strings.ToLower(text(input["workflow_path"])), ".lock.yml") + ".md"
 	repositoryID := "repository:" + model.EncodeCoordinate(i.Repository)
 	workflowID := "workflow:" + model.EncodeCoordinate(i.Repository+":"+sourcePath)
-	p := Projection{Collections: map[string][]model.Row{}, RunID: fmt.Sprintf("github:run:%s:%d", i.Repository, i.RunID), Identity: i}
+	p := Projection{Collections: map[string][]model.Row{}, RunID: fmt.Sprintf("github:run:%s:%d", i.Repository, i.RunID), Identity: i, line: max(1, line)}
 	workflowName := firstText(input["workflow_name"], input["workflow_path"])
 	p.add("repositories", "repository:"+i.Repository, at, model.Row{"id": repositoryID, "owner": owner, "name": name, "visibility": "unknown"})
 	p.add("workflows", "workflow:"+i.Repository+":path:"+sourcePath, at, model.Row{"id": workflowID, "repositoryId": repositoryID,
@@ -288,7 +295,7 @@ func ProjectCanonical(ctx context.Context, evidence Evidence, published time.Tim
 		"updatedAt": nullableText(input["updated_at"]), "runLink": nullableText(input["url"]),
 		"agentId":      firstText(input["agent_id"], input["engine_id"], "copilot"),
 		"agentVersion": nullableText(input["agent_version"]),
-		"modelId":      firstText(input["resolved_model"], input["model"], "auto"), "ghAwVersion": nullableText(input["cli_version"]),
+		"modelId":      firstText(input["model_id"], input["resolved_model"], input["model"], "auto"), "ghAwVersion": nullableText(input["cli_version"]),
 		"engine": firstText(input["engine"], "unknown")}
 	if input["status"] == "completed" {
 		run["completedAt"] = run["updatedAt"]
@@ -311,6 +318,9 @@ func ProjectCanonical(ctx context.Context, evidence Evidence, published time.Tim
 		"total_output_tokens": "outputTokens", "total_cache_read_tokens": "cacheReadTokens",
 		"total_cache_write_tokens": "cacheWriteTokens", "total_reasoning_tokens": "reasoningTokens"} {
 		run[to] = canonicalNumber(usage[from])
+	}
+	if run["aicTotal"] == nil {
+		run["aicTotal"] = canonicalNumber(input["aic"])
 	}
 	for _, field := range []string{"actionMinutes", "githubApiCalls", "safeItemsCount", "errorCount", "agenticDurationSeconds",
 		"firewallAllowedCalls", "firewallBlockedCalls", "mcpToolCalls", "mcpResponseBytes", "operationalGrader",
