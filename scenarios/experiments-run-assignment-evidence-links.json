@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "experiments-run-assignment-evidence-links",
+  "area": "experiments-evals-graders",
+  "task": "On Experiments open the Run assignments table and follow each Evidence link to the GitHub run",
+  "persona": "ML/prompt engineer verifying which run produced each experiment variant assignment",
+  "expected": "Evidence column shows a link per assignment labelled with the run id",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "experiment-assignment-evidence-link",
+    "path": "navigation-experiments-table",
+    "data_condition": "hosted-link-object-projection"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "experiments-evals-graders-triage-default",
+  "status": "active",
+  "created_run_id": "48147267676",
+  "runs": [
+    {
+      "run_id": "48147267676",
+      "source_sha": "566ea2c162b722c7e4e21bc3a688baad86cdd570",
+      "evaluated_at": "2026-12-08-20-15-00",
+      "outcome": "fixed",
+      "note": "Evidence cells rendered [object Object]; renderWorkflowRunUrl now accepts run link objects."
+    }
+  ]
+}
