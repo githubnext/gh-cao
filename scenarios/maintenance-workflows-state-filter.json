@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "maintenance-workflows-state-filter",
+  "area": "maintenance",
+  "task": "On Maintenance > Workflows, filter by State (Unknown) and confirm only exact Markdown workflows with that state remain",
+  "persona": "Platform engineer reviewing Markdown workflows to enable or disable",
+  "expected": "State facet offers retained states; Unknown narrows to the source-managed workflows with a filter badge and Clear filters",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "maintenance-workflow-state-filter",
+    "path": "maintenance-workflows-state-facet",
+    "data_condition": "mixed-registry-and-source-managed"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "maintenance-campaigns-update-filter",
+  "status": "active",
+  "created_run_id": "47982312631",
+  "runs": [
+    {
+      "run_id": "47982312631",
+      "source_sha": "c87674b01c735ac61984251b699b9753f272e067",
+      "evaluated_at": "2026-12-08-04-10-00",
+      "outcome": "pass",
+      "note": "6 workflows; Unknown filter returns 3; no blockers."
+    }
+  ]
+}
