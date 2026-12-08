@@ -240,25 +240,20 @@ func (s Scenario) nativeRun(index int, run HistoricalRun, sha string) map[string
 	}
 }
 
-// historyRunDetails projects the exact same revision and fields as the
-// workflow-scoped run list, without walking pages or drawing a second run.
-func (s Scenario) historyRunDetails(index, offset int, run HistoricalRun) map[string]any {
+// historyRunSHA reuses the fitted revision grouping from the workflow-scoped
+// run list, without walking pages or drawing a second revision.
+func (s Scenario) historyRunSHA(index, offset int) string {
 	for span := range s.historyRevisions(index, offset, offset+1) {
-		return s.nativeRun(index, run, s.historyRevisionSHA(index, span.start))
+		return s.historyRevisionSHA(index, span.start)
 	}
-	return nil
+	return ""
 }
 
-// nativeJobs lists the single agent job GitHub reports for a completed attempt.
-// Its conclusion follows the run, so a failed run names its failing job. The
-// job ID reuses the run ID, which is unique across the synthetic history.
-func nativeJobs(run HistoricalRun) []any {
-	at := run.CreatedAt.UTC().Format(time.RFC3339)
-	return []any{map[string]any{
-		"id": run.ID, "run_id": run.ID, "run_attempt": run.Attempt, "name": "agent",
-		"status": run.Status, "conclusion": run.Conclusion,
-		"created_at": at, "started_at": at, "completed_at": at,
-	}}
+func (s Scenario) historyRunDetails(index, offset int, run HistoricalRun) map[string]any {
+	if sha := s.historyRunSHA(index, offset); sha != "" {
+		return s.nativeRun(index, run, sha)
+	}
+	return nil
 }
 
 // historyRunOffset maps a run ID to its offset within the repository's
@@ -299,10 +294,6 @@ func (s Scenario) historyRunResource(name, resource string) (any, bool, error) {
 				return payload, true, nil
 			}
 		}
-		if len(parts) == 4 && parts[3] == "jobs" {
-			jobs := nativeJobs(run)
-			return map[string]any{"total_count": len(jobs), "jobs": jobs}, true, nil
-		}
 		if len(parts) == 4 && parts[3] == "logs" {
 			return nil, true, errHistoryArtifactNotFound
 		}
@@ -310,25 +301,27 @@ func (s Scenario) historyRunResource(name, resource string) (any, bool, error) {
 	return nil, false, nil
 }
 
-func (s Scenario) serveHistoryRunDetail(writer http.ResponseWriter, request *http.Request, repository, rawID string) {
-	writer.Header().Set("Content-Type", "application/json")
+func (s Scenario) historyRunByID(repository, rawID string) (int, int, HistoricalRun, bool) {
 	name, synthetic := strings.CutPrefix(repository, "simulator/repo-")
 	if !synthetic || s.History == nil {
-		writeNotFound(writer)
-		return
+		return 0, 0, HistoricalRun{}, false
 	}
 	index, err := s.historyRepository(strings.TrimSuffix(name, "-renamed"))
 	if err != nil || repository != s.historyRepositoryName(index) || (index == 1 && s.DeleteRepositories) {
-		writeNotFound(writer)
-		return
+		return 0, 0, HistoricalRun{}, false
 	}
 	offset, ok := historyRunOffset(rawID, index, s.History.Days*s.History.RunsPerDay)
 	if !ok {
-		writeNotFound(writer)
-		return
+		return 0, 0, HistoricalRun{}, false
 	}
 	run := s.HistoricalRun(index-1, offset)
-	if strconv.FormatInt(run.ID, 10) != rawID {
+	return index, offset, run, strconv.FormatInt(run.ID, 10) == rawID
+}
+
+func (s Scenario) serveHistoryRunDetail(writer http.ResponseWriter, request *http.Request, repository, rawID string) {
+	writer.Header().Set("Content-Type", "application/json")
+	index, offset, run, ok := s.historyRunByID(repository, rawID)
+	if !ok {
 		writeNotFound(writer)
 		return
 	}

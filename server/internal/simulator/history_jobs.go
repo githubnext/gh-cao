@@ -1,0 +1,49 @@
+package simulator
+
+import (
+	"encoding/json"
+	"net/http"
+	"strconv"
+	"time"
+)
+
+func (s Scenario) serveHistoryAttemptJobs(writer http.ResponseWriter, request *http.Request, repository, rawID, rawAttempt string) {
+	writer.Header().Set("Content-Type", "application/json")
+	index, offset, run, ok := s.historyRunByID(repository, rawID)
+	if !ok || rawAttempt != strconv.Itoa(run.Attempt) {
+		writeNotFound(writer)
+		return
+	}
+	if request.Method != http.MethodGet {
+		writer.Header().Set("Allow", http.MethodGet)
+		writeHistoryRunsError(writer, http.StatusMethodNotAllowed, "Method Not Allowed")
+		return
+	}
+	// The existing scenario represents only the agent job. Do not infer other
+	// runner jobs or a step inventory from partial agent-session evidence.
+	sha := s.historyRunSHA(index, offset)
+	if sha == "" {
+		writeNotFound(writer)
+		return
+	}
+	at := run.CreatedAt.UTC().Format(time.RFC3339)
+	jobs := []any{map[string]any{
+		"id": run.ID, "run_id": run.ID, "run_attempt": run.Attempt, "head_sha": sha, "name": "agent",
+		"status": run.Status, "conclusion": run.Conclusion,
+		"created_at": at, "started_at": at, "completed_at": at,
+	}}
+	start, end, page, valid := historyPage(request, len(jobs))
+	if !valid {
+		writeHistoryRunsError(writer, http.StatusBadRequest, "invalid attempt jobs pagination")
+		return
+	}
+	body, err := json.Marshal(map[string]any{"total_count": len(jobs), "jobs": jobs[start:end]})
+	if err != nil {
+		writeHistoryRunsError(writer, http.StatusInternalServerError, "Invalid synthetic job listing")
+		return
+	}
+	if end < len(jobs) {
+		historyLink(writer, request, page)
+	}
+	writeConditionalJSON(writer, request, body)
+}
