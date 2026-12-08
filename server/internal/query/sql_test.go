@@ -112,6 +112,26 @@ func TestCompileCalendarWeekBooleanInclusion(t *testing.T) {
 	}
 }
 
+func TestCompileSQLSumsBooleanMeasures(t *testing.T) {
+	value := "value"
+	definitions := []Definition{
+		{Name: "flagged", From: "facts", Compute: []ComputedField{{
+			As: "positive", Function: "greater-than", Args: []Argument{{Field: &value}, {Value: 0}},
+		}}},
+		{Name: "totals", From: "flagged", Aggregate: &Aggregate{By: []string{"owner"}, Values: []AggregateValue{
+			{Field: "positive", As: "positive-count", Reducer: "sum"},
+		}}},
+	}
+	plan, err := CompileSQL(definitions, []string{"totals"}, sqlTestResolver)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(plan.CTEs, "THEN 1::numeric ELSE 0::numeric END") ||
+		plan.Outputs["totals"].Columns["positive-count"].Kind != SQLNumber {
+		t.Fatalf("a Boolean sum must count true values rather than lower to NULL: %+v", plan)
+	}
+}
+
 func TestCompileSQLJoinsAndUnions(t *testing.T) {
 	definitions := []Definition{
 		{Name: "combined", From: "facts", Union: []string{"owners"}},

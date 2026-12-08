@@ -370,6 +370,17 @@ func sqlNumeric(column SQLColumn) string {
 		` ~ '^[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]{1,3})?$' THEN (` + text + ")::numeric ELSE NULL::numeric END"
 }
 
+// sqlAggregateNumeric lowers a numeric reducer measure. A Boolean measure
+// contributes 1 for true and 0 for false, matching the browser reducers, so
+// summing a Boolean flag counts the rows where it holds. Compute arguments keep
+// sqlNumeric, where a Boolean is not a number.
+func sqlAggregateNumeric(column SQLColumn) string {
+	if column.Kind == SQLBoolean {
+		return "CASE WHEN (" + column.Expression + ") IS NULL THEN NULL::numeric WHEN (" + column.Expression + ") THEN 1::numeric ELSE 0::numeric END"
+	}
+	return sqlNumeric(column)
+}
+
 func sqlFinite(expression string) string {
 	return "CASE WHEN abs(" + expression + ") <= 1.7976931348623157e308::numeric THEN (" + expression + ") ELSE NULL::numeric END"
 }
@@ -944,13 +955,13 @@ func (c *sqlCompiler) aggregate(input SQLRelation, aggregate *Aggregate, name st
 			if function == "mean" {
 				function = "avg"
 			}
-			expression = function + "(" + sqlNumeric(column) + ") FILTER (WHERE " + where + ")"
+			expression = function + "(" + sqlAggregateNumeric(column) + ") FILTER (WHERE " + where + ")"
 			if value.Reducer == "sum" {
 				expression = "coalesce(" + expression + ", 0::numeric)"
 			}
 		case "median", "p75", "p90", "p95":
 			quantile := map[string]string{"median": "0.5", "p75": "0.75", "p90": "0.9", "p95": "0.95"}[value.Reducer]
-			expression = "percentile_cont(" + quantile + ") WITHIN GROUP (ORDER BY (" + sqlNumeric(column) + ")::double precision) FILTER (WHERE " + where + ")"
+			expression = "percentile_cont(" + quantile + ") WITHIN GROUP (ORDER BY (" + sqlAggregateNumeric(column) + ")::double precision) FILTER (WHERE " + where + ")"
 		case "latest-failure-streak":
 			if column.Point != "failure" {
 				return SQLRelation{}, errors.New("latest-failure-streak requires failure-streak-point values")
