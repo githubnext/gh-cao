@@ -162,9 +162,9 @@ func NewAPIHandler(scenario Scenario, timeScale float64) (*API, error) {
 					writeNotFound(writer)
 					return
 				}
-				if parts[2] == "issues" {
+				if parts[2] == "issues" || parts[2] == "pulls" {
 					setRateHeaders(writer, rate)
-					scenario.serveHistoryIssue(writer, request, name, parts[3:])
+					scenario.serveHistorySafeOutput(writer, request, name, parts[2], parts[3:])
 					return
 				}
 			}
