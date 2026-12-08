@@ -196,6 +196,12 @@ const (
 	// HistoryLatestCompiler is the stable gh-aw release the simulator publishes.
 	HistoryLatestCompiler = "v0.68.3"
 	historyStaleCompiler  = "v0.67.1"
+	// A real gh-aw run records the agent CLI, firewall and MCP gateway versions
+	// in its workflow.info session event; the synthetic runs report the same
+	// component versions as the enterprise simulator.
+	historyAgentVersion    = "1.0.106"
+	historyFirewallVersion = "0.9.0"
+	historyGatewayVersion  = "0.8.0"
 )
 
 // historyCompilerVersion is the gh-aw compiler that produced a repository's

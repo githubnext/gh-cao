@@ -232,7 +232,8 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 	}
 	event := func(kind, component, data string, args ...any) { eventIn("agent", kind, component, data, args...) }
 	event("session.format", "collector", `{"version":1}`)
-	event("workflow.info", "workflow", `{"repository":%q,"runId":"%d","runAttempt":"%d","engineId":"copilot","model":"synthetic-model"}`, repository, run.ID, run.Attempt)
+	event("workflow.info", "workflow", `{"repository":%q,"runId":"%d","runAttempt":"%d","engineId":"copilot","agentVersion":%q,"awfVersion":%q,"mcpgVersion":%q,"model":"synthetic-model"}`,
+		repository, run.ID, run.Attempt, historyAgentVersion, historyFirewallVersion, historyGatewayVersion)
 	if run.Conclusion == nil {
 		// The ledger had neither outcome nor usage. Emit only identification,
 		// not a zero-cost session or a fabricated execution result.
