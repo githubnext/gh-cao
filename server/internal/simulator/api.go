@@ -157,6 +157,11 @@ func NewAPIHandler(scenario Scenario, timeScale float64) (*API, error) {
 					scenario.serveHistoryRunDetail(writer, request, name, parts[4])
 					return
 				}
+				if len(parts) == 8 && parts[2] == "actions" && parts[3] == "runs" && parts[5] == "attempts" && parts[7] == "jobs" {
+					setRateHeaders(writer, rate)
+					scenario.serveHistoryAttemptJobs(writer, request, name, parts[4], parts[6])
+					return
+				}
 				first := repositoryName(0)
 				if scenario.RenameRepositories {
 					first += "-renamed"
