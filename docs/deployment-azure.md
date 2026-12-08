@@ -113,6 +113,85 @@ Provisioning, acquisition enrollment and CAO rollout authority are separate:
 infrastructure credentials and a successful deployment never authorize new
 repositories, operations, safe outputs or live mode.
 
+## Teardown of v0.4.0 private networking
+
+For a v0.4.0 Container Apps deployment, deleting the resource group directly
+can time out while the environment's service association link and subnet NAT
+associations remain. Use the following operator-run order instead; allow about
+30 minutes or longer, mostly for Azure to release the environment subnet.
+Later bundles may have a different topology, so inspect the actual resources
+and their dependencies rather than assuming this layout.
+
+> [!WARNING]
+> This permanently deletes the deployment and, in the final step, **every
+> resource in the selected resource group**, including PostgreSQL data. Verify
+> the subscription, resource group and resource IDs, retain any required
+> backups and evidence, and obtain approval before proceeding. Do not delete a
+> shared resource group. Separately review external resources, credentials,
+> retention and soft-delete or purge policies; deleting the group does not
+> necessarily remove those.
+
+1. Select the intended subscription and inspect the deployment's Container
+   Apps, jobs, environment, VNet and subnets. Replace the placeholders below
+   with the actual names from the deployed resources:
+
+   ```sh
+   az account set --subscription "<subscription-id>"
+   az account show --output table
+   az containerapp list --resource-group "<resource-group>" --output table
+   az containerapp job list --resource-group "<resource-group>" --output table
+   az containerapp env list --resource-group "<resource-group>" --output table
+   az network vnet list --resource-group "<resource-group>" --output table
+   az network vnet subnet list --resource-group "<resource-group>" \
+     --vnet-name "<vnet>" --output json
+   ```
+
+2. Delete each app and job belonging to the environment, then delete the
+   environment. Use the exact resource IDs after verifying ownership, including
+   any dependent workloads outside the group. Repeat the first two commands
+   for each applicable resource; do not delete unrelated workloads.
+
+   ```sh
+   az containerapp delete --ids "<container-app-resource-id>" --yes
+   az containerapp job delete --ids "<container-app-job-resource-id>" --yes
+   az containerapp env delete --ids "<environment-resource-id>" --yes
+   ```
+
+3. Wait for Azure to remove the **Container Apps environment subnet's**
+   service association link. Repeat this inspection until
+   `serviceAssociationLinks` is absent, `null` or an empty array; a failed
+   command is not evidence that the link has cleared. Do not proceed while a
+   link remains. The v0.4.0 PostgreSQL delegated subnet's link can remain
+   until the resource group is deleted, so do not wait for that link.
+
+   ```sh
+   az network vnet subnet show --resource-group "<resource-group>" \
+     --vnet-name "<vnet>" --name "<container-apps-subnet>" \
+     --query '{name:name,serviceAssociationLinks:serviceAssociationLinks}' --output json
+   ```
+
+4. Inspect the subnet list again and detach the NAT gateway from **each**
+   subnet in this deployment to which it is attached. Repeat the following
+   for each such subnet, then verify the associations are gone with the subnet
+   list command above:
+
+   ```sh
+   az network vnet subnet update --resource-group "<resource-group>" \
+     --vnet-name "<vnet>" --name "<subnet-with-nat>" --nat-gateway null
+   ```
+
+5. Once the environment subnet link has cleared and the NAT associations
+   have been removed, delete the dedicated resource group and wait for the
+   command to finish:
+
+   ```sh
+   az group delete --name "<resource-group>" --yes
+   ```
+
+If a step fails or Azure does not release the link, stop and investigate the
+Azure error and remaining dependencies before retrying. Do not treat a timeout
+or an unsuccessful inspection as successful cleanup.
+
 ## Acceptance and maintenance
 
 Bundle generation and offline checks are not live Azure acceptance, production
