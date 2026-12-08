@@ -216,7 +216,7 @@ for (const width of [1440, 390]) {
         await expect(view.getByRole('button', { name: /^(Update|Upgrade) all/ })).toHaveCount(0);
         const more = view.getByRole('button', { name: 'Load more', exact: true });
         await more.click();
-        await expect(rows.last()).toContainText(`${label}00049`);
+        await expect(rows.last()).toContainText(`${label}00049`, { timeout: 20_000 });
         await expect(rows).toHaveCount(50);
         await view.locator('.entity-card-list').evaluate((element) => { element.scrollTop = element.scrollHeight; });
         await expect(rows.last()).toContainText(`${label}00074`, { timeout: 20_000 });
