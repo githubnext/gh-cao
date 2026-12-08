@@ -1,52 +1,30 @@
 {
-  "sample_size": 28,
+  "sample_size": 59,
   "evidence_window": {
-    "start": "2026-12-08T03:38:40Z",
-    "end": "2026-12-08T12:34:12Z",
-    "basis": "Actions creation time of unique contributing completed attempts"
+    "start": "2026-12-08T07:36:59Z",
+    "end": "2026-12-08T16:50:19Z",
+    "basis": "Actions creation time of unique completed gh-aw attempts with ordered timestamps"
   },
-  "quantiles": {
-    "p5": 0,
-    "p25": 0,
-    "p50": 0,
-    "p75": 0,
-    "p95": 0
-  },
-  "family": null,
-  "parameters": {},
-  "goodness_of_fit": null,
-  "notes": "No measurable spread at source precision; no stochastic fit. Fit uses only the available, deduplicated current samples. Retained coverage is the 30-day window union. Older aggregate fits are kept separately; overlapping windows cannot be pooled without the original observations.",
-  "run_id": "48070583055",
+  "run_id": "48112721531",
   "outcome": "proposed",
-  "fitted_at": "2026-12-08T13:38:07+00:00",
+  "fitted_at": "2026-12-08T17:09:22Z",
   "source_repositories": [
-    "one canonical public repository (name omitted)"
+    "one canonical public gh-aw source (coordinate omitted)"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
   "retained_window_union": [
     {
       "start": "2026-12-07T16:25:03Z",
-      "end": "2026-12-08T12:34:12Z"
+      "end": "2026-12-08T16:50:19Z"
     }
   ],
-  "simulator": {
-    "sample_size": 8000,
-    "quantiles": {
-      "p5": 0,
-      "p25": 0,
-      "p50": 0,
-      "p75": 0,
-      "p95": 0
-    },
-    "relative_deviation_after": {}
-  },
   "previous_fit": {
-    "run_id": "48015259825",
-    "sample_size": 57,
+    "run_id": "48070583055",
+    "sample_size": 28,
     "evidence_window": {
-      "start": "2026-12-07T20:23:26Z",
-      "end": "2026-12-08T06:34:43Z",
-      "basis": "Actions creation time of matched completed attempts contributing this metric"
+      "start": "2026-12-08T03:38:40Z",
+      "end": "2026-12-08T12:34:12Z",
+      "basis": "Actions creation time of unique contributing completed attempts"
     },
     "family": null,
     "parameters": {},
@@ -58,5 +36,27 @@
       "p95": 0
     },
     "goodness_of_fit": null
+  },
+  "notes": "Current deduplicated sample only; prior aggregate fit kept separately because raw observations are unavailable for overlap-safe pooling. The retained window union records provenance, not combined observations. Three workflow cohorts; not a representative fleet sample. No spread at source precision; no stochastic fit.",
+  "quantiles": {
+    "p5": 0,
+    "p25": 0,
+    "p50": 0,
+    "p75": 0,
+    "p95": 0
+  },
+  "family": null,
+  "parameters": {},
+  "goodness_of_fit": null,
+  "simulator": {
+    "sample_size": 8000,
+    "quantiles": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 0,
+      "p95": 0
+    },
+    "relative_deviation_after": {}
   }
 }

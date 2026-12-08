@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "14d85e96f6cae32dd89084e9ac1069e49ea06882",
-  "run_id": "48100140758",
+  "source_sha": "6edc0074654322f20efe1f7c17f0ed39ef27d73d",
+  "run_id": "48112721531",
   "outcome": "proposed",
-  "scan": "Incremental GitHub compare against previous inventory SHA: two commits changed the native PostgreSQL projection and the simulator direct-run route and tests; no new live API consumers. Confirmed the merged direct-run detail plus the existing approvals gap against the consuming CLI and history router. This proposal changes UAS timing without adding API routes, methods, filters, pagination or headers.",
+  "scan": "GitHub compare from prior inventory source SHA to checkout: five simulator timing or credit files, no new live API consumers. Rechecked workflow runs, approvals, and exact-attempt job consumers; proposal only extends attempt jobs.",
   "common_http": {
     "faults": [
       "healthy",
@@ -21,7 +21,7 @@
       "Retry-After"
     ],
     "pagination": "History Link next on multi-page repository and run lists.",
-    "conditional_requests": "Ingestion repository, issue, and PR detail support response-derived ETags and bodyless 304 for matching If-None-Match (including weak/list/wildcard). Common quota and fault windows apply. Git ref revalidation is still not covered. Proposed direct workflow run detail also supports ETag/304."
+    "conditional_requests": "Ingestion repository, issue, and PR detail support response-derived ETags and bodyless 304 for matching If-None-Match (including weak/list/wildcard). Common quota and fault windows apply. Git ref revalidation is still not covered. Proposed direct workflow run detail also supports ETag/304. Proposed attempt job pages use the same response ETags and conditional GET behavior."
   },
   "entries": [
     {
@@ -264,10 +264,16 @@
       "endpoint": "GET /repos/{owner}/{repo}/actions/runs/{id}/attempts/{attempt}/jobs",
       "status": "partial",
       "consuming_sources": [
-        "server/internal/collectnative/jobs.go"
+        "server/internal/collectnative/jobs.go",
+        "internal/cli/evidence_release.go"
       ],
-      "coverage": "One agent job; timings collapsed to run creation, no steps or page-specific response.",
-      "backlog_id": "native-job-evidence"
+      "coverage": "Proposed exact repository/run/attempt scoping; parent head_sha projected, page/per_page, total_count, 404/405, ETag/304, and shared quota and faults. The singleton agent job remains; no step list or calibrated runner timings, and no positive next Link possible in this fixture.",
+      "backlog_id": "attempt-job-topology",
+      "simulator_sources": [
+        "server/internal/simulator/api.go",
+        "server/internal/simulator/history_jobs.go",
+        "server/internal/simulator/history.go"
+      ]
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/actions/runs/{id}/attempts/{attempt}/logs",

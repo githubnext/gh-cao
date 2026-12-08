@@ -1,0 +1,37 @@
+{
+  "sample_size": 0,
+  "excluded_attempts": 59,
+  "evidence_window": {
+    "start": "2026-12-08T07:36:59Z",
+    "end": "2026-12-08T16:50:19Z",
+    "basis": "Actions creation time of unique completed gh-aw attempts with ordered timestamps"
+  },
+  "family": null,
+  "parameters": {},
+  "quantiles": null,
+  "goodness_of_fit": null,
+  "source_repositories": [
+    "one canonical public gh-aw source (coordinate omitted)"
+  ],
+  "fitted_at": null,
+  "run_id": "48112721531",
+  "outcome": "blocked",
+  "notes": "All 12 retained run summaries had null job_details. Supplemental attempt REST inventories for 59 completed attempts had total_count inconsistent with the returned job array. UAS job-result telemetry is not a complete runner job inventory. Do not infer empty work or fit job counts from these inputs.",
+  "simulator": {
+    "before": {
+      "p5": 1,
+      "p25": 1,
+      "p50": 1,
+      "p75": 1,
+      "p95": 1
+    },
+    "after": {
+      "p5": 1,
+      "p25": 1,
+      "p50": 1,
+      "p75": 1,
+      "p95": 1
+    },
+    "sample_size_each": 8192
+  }
+}

@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "48100140758",
+  "run_id": "48112721531",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "Proposed tool-exclusive wall time calibration in successful sessions only. Alternate to API-surface next; native job evidence and deployment approval history remain gaps.",
+  "last_kind": "api-surface",
+  "notes": "Proposed exact attempt job readback, pagination, and conditional requests. Job count and timing calibration still require complete source evidence. Alternate to realism next.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -141,7 +141,7 @@
       "title": "Fit native workflow run elapsed time",
       "status": "todo",
       "priority": 86,
-      "evidence": "28 completed attempts: observed p50/p95 516000/781250 ms vs 0/0 ms on the existing synthetic run clock. Direct run detail did not change the clock.",
+      "evidence": "59 completed attempts: observed p50/p95 140000.0/596500.0 ms vs 0/0 ms in 8,000 synthetic runs. Job transport did not change the run clock.",
       "pr": null,
       "run_id": "48070583055",
       "latest_comparison": {
@@ -398,11 +398,13 @@
     {
       "id": "native-job-evidence",
       "kind": "api-surface",
-      "title": "Simulate GET /repos/{owner}/{repo}/actions/runs/{id}/attempts/{attempt}/jobs",
-      "status": "todo",
+      "title": "Bind attempt job listings to workflow revisions and paginate them",
+      "status": "done",
       "priority": 50,
-      "evidence": "One agent job; timings collapsed to run creation, no steps or page-specific response.",
-      "pr": null
+      "evidence": "8,192/8,192 results match their parent run SHA, paginate, and revalidate (0 before). The singleton fixture is unchanged; runner job topology is tracked separately.",
+      "pr": "[simulator-realism] Bind simulated attempt jobs to workflow revisions",
+      "run_id": "48112721531",
+      "outcome": "proposed"
     },
     {
       "id": "oauth-user-membership",
@@ -791,6 +793,17 @@
       "pr": null,
       "run_id": "48100140758",
       "outcome": "no-change"
+    },
+    {
+      "id": "attempt-job-topology",
+      "kind": "api-surface",
+      "title": "Cover full attempt job and step inventory including runner timestamps",
+      "status": "blocked",
+      "priority": 50,
+      "evidence": "All 59 supplemental inventories were inconsistent; none of the 12 retained run summaries carried job_details. Need verified complete inventory and runner timing evidence.",
+      "pr": null,
+      "run_id": "48112721531",
+      "outcome": "blocked"
     }
   ]
 }

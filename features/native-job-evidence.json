@@ -1,0 +1,63 @@
+{
+  "id": "native-job-evidence",
+  "run_id": "48112721531",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Bind simulated attempt jobs to workflow revisions",
+  "evidence": {
+    "source_repositories": [
+      "one canonical public gh-aw source (coordinate omitted)"
+    ],
+    "evidence_window": {
+      "start": "2026-12-08T07:36:59Z",
+      "end": "2026-12-08T16:50:19Z",
+      "basis": "Actions creation time of unique completed gh-aw attempts with ordered timestamps"
+    },
+    "completed_attempts_reviewed": 59,
+    "complete_job_inventories": 0,
+    "cohorts": 3
+  },
+  "goodness_of_fit": {
+    "metric": "jobs exposed per existing synthetic revision, compared with existing workflow-runs-per-head-sha fit",
+    "sample_size": 3998,
+    "max_fitted_category_error": 0.006861,
+    "quantiles": {
+      "p5": 1,
+      "p25": 2,
+      "p50": 2,
+      "p75": 2,
+      "p95": 4
+    }
+  },
+  "before_after": {
+    "runs_each": 8192,
+    "matching_sha": [
+      0,
+      8192
+    ],
+    "empty_second_page": [
+      0,
+      8192
+    ],
+    "conditional_304": [
+      0,
+      8192
+    ],
+    "jobs_per_attempt_p50_p95": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "history": [
+    {
+      "run_id": "48112721531",
+      "outcome": "proposed",
+      "notes": "Implemented the jobs transport contract without adding inferred runner jobs. Preserved the pre-existing revision distribution."
+    }
+  ]
+}
