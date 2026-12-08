@@ -34,6 +34,15 @@ func (h History) Validate(repositories int) error {
 
 func repositoryName(index int) string { return fmt.Sprintf("simulator/repo-%05d", index+1) }
 
+// historyRepositoryName uses the one-based index returned by historyRepository.
+func (s Scenario) historyRepositoryName(index int) string {
+	name := repositoryName(index - 1)
+	if index == 1 && s.RenameRepositories {
+		name += "-renamed"
+	}
+	return name
+}
+
 type HistoricalRun struct {
 	ID         int64     `json:"id"`
 	Attempt    int       `json:"run_attempt"`
@@ -110,12 +119,8 @@ func (s Scenario) historyResponse(writer http.ResponseWriter, request *http.Requ
 		}
 		repositories := make([]any, 0, end-start)
 		for index := start + offset; index < end+offset; index++ {
-			name := repositoryName(index)
-			if index == 0 && s.RenameRepositories {
-				name += "-renamed"
-			}
 			repository := map[string]any{
-				"id": index + 1, "full_name": name, "private": false,
+				"id": index + 1, "full_name": s.historyRepositoryName(index + 1), "private": false,
 				"visibility": "public",
 				"archived":   index == 0 && s.ArchiveRepositories && !s.UnarchiveRepositories,
 			}
@@ -215,7 +220,7 @@ func (s Scenario) historyRepository(name string) (int, error) {
 }
 
 func (s Scenario) nativeRun(index int, run HistoricalRun) map[string]any {
-	repository := repositoryName(index - 1)
+	repository := s.historyRepositoryName(index)
 	return map[string]any{
 		"id": run.ID, "run_attempt": run.Attempt, "created_at": run.CreatedAt, "updated_at": run.CreatedAt,
 		"run_started_at": run.CreatedAt, "html_url": fmt.Sprintf("https://github.com/%s/actions/runs/%d", repository, run.ID),

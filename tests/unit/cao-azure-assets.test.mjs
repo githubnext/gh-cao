@@ -159,6 +159,7 @@ test("Azure asset bundle is byte-for-byte reproducible", () => {
 
 test("Azure asset bundle contains exactly the allowlisted Docker build inputs", () => {
   assert.deepEqual(AZURE_ASSET_ALLOWLIST, [
+    ".github/value-evidence/daily-file-diet.jsonl.gz",
     ".github/workflows/shared/authority.mjs",
     ".github/workflows/shared/policy.mjs",
     ".github/workflows/shared/actions-log.mjs",
@@ -350,6 +351,25 @@ test("Azure Dockerfile legacy ACR targets and their preceding stages read only b
   }
   assert.match(stages.get("cao-policy"), /^COPY \.github\/workflows\/cao\.json \.github\/workflows\/cao\.azure\.json \/$/m);
   assert.match(stages.get("dashboard-build"), /^COPY --from=cao-policy \/ \.github\/workflows\/$/m);
+});
+
+test("Azure Dockerfile workspace copies use bundled inputs", () => {
+  const dockerfile = readFileSync(path.join(root, "server/Dockerfile"), "utf8");
+  const manifest = JSON.parse(entries.find((entry) => entry.path === AZURE_ASSET_MANIFEST).content.toString("utf8"));
+  const generated = "dashboard/site/dist/";
+  const policy = new Set([".github/workflows/cao.json", ".github/workflows/cao.azure.json"]);
+  const sources = [...dockerfile.matchAll(/^COPY (?:--\S+ )*(.+)$/gm)]
+    .flatMap((match) => match[1].trim().split(/\s+/).slice(0, -1))
+    .filter((source) => source.startsWith("/workspace/"))
+    .map((source) => source.slice("/workspace/".length));
+  assert.ok(sources.includes(".github/value-evidence/daily-file-diet.jsonl.gz"));
+  for (const source of sources) {
+    if (policy.has(source) || source.startsWith(generated)) continue;
+    const prefix = source.replace(/\/$/, "");
+    const matching = files.filter((file) => file === prefix || file.startsWith(`${prefix}/`));
+    assert.ok(matching.length, `${source} is missing from the archive`);
+    for (const file of matching) assert.ok(Object.hasOwn(manifest.files, file), `${file} is missing from the manifest`);
+  }
 });
 
 test("release bundles consume the reviewed Container Apps asset allowlist", () => {

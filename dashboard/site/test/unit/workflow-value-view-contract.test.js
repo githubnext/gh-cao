@@ -322,6 +322,25 @@ describe('unified Value view contract', () => {
     });
   });
 
+  it('joins the immediate primary predecessor even when an older assessment has a known value', () => {
+    const result = nativeMovement([
+      measurement(),
+      referenceMeasurement({ id: 'diagnostic', 'metric-role': 'diagnostic', 'observed-at': '2026-11-09T12:00:00Z' }),
+      referenceMeasurement({
+        id: 'missing', value: null, 'coverage-status': 'missing',
+        'missing-reason': 'Reference source inaccessible',
+      }),
+      referenceMeasurement({ id: 'older', 'window-end': '2026-11-01T00:00:00Z' }),
+    ]);
+    expect(result).toMatchObject({
+      id: 'current',
+      'previous-id': 'missing',
+      'previous-value': null,
+      'movement-state': 'Insufficient',
+      'comparison-reason': 'Reference source inaccessible',
+    });
+  });
+
   it('rolls native movement up once per campaign repository and retains zero-measurement campaigns', () => {
     /**
      * @param {string} repository

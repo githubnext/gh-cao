@@ -362,6 +362,8 @@ export const chartStyles = `.chart-widget { min-height: 230px; display: grid; pl
 .pie-chart-layout { min-width: 0; display: grid; grid-column: 2; grid-row: 1 / span 6; grid-template-columns: minmax(120px, 180px) minmax(0, 1fr); align-items: center; gap: 20px; }
 .pie-chart-layout > .view-state-card { grid-column: 1 / -1; grid-row: 1 / span 2; align-self: start; margin: 0; }
 .chart-view-pie[data-view-layout="full"] > .pie-chart-layout { grid-column: 1; grid-row: auto; }
+.chart-view-pie[data-view-layout="full"] > .pie-chart-layout:not([data-chart-table-hidden]) { min-height: 280px; }
+.chart-view-pie:where([data-view-layout="full"]) > .pie-chart-layout > .chart-legend-pie { max-height: 280px; overflow-y: auto; }
 .pie-chart-layout .chart-widget { min-width: 0; min-height: 160px; margin: 0; }
 #page-preview .pie-chart-layout .chart-widget { border: 0; background: transparent; }
 .pie-chart-layout .chart-widget svg { width: 100%; max-width: 160px; height: auto; max-height: none; }

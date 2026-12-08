@@ -412,6 +412,10 @@ function runSample(repository, workflow, workflowIndex, runId, day, ordinal, now
 function valueSample(repository, workflow, now, profile) {
   const sample = distributionFor(`${repository}:${workflow.id}:value`);
   const instant = days => new Date(now - days * dayMs).toISOString();
+  const cadenceDays = 7;
+  const today = Math.floor(now / dayMs);
+  const cutoffAge = today % cadenceDays;
+  const windowBoundary = day => new Date((today - day) * dayMs).toISOString();
   const header = {
     "fact-kind": "contract", "fact-id": "contract", goal: workflow.goal,
     acceptance: "Synthetic change accepted with independent behavior checks.",
@@ -431,7 +435,7 @@ function valueSample(repository, workflow, now, profile) {
     { "fact-kind": "quality-check", "fact-id": "behavior", label: "Behavior preserved", status: "verified", detail: "Synthetic checks passed at each accepted change." },
   ];
   let backlog = sample.poisson(18 * profile.complexity);
-  const dailyValues = [];
+  const snapshots = [];
   const acceptedRepairs = new Map();
   for (let day = 13; day >= 0; day--) {
     const proposals = sample.random() < profile.outputRate
@@ -461,7 +465,7 @@ function valueSample(repository, workflow, now, profile) {
     backlog = Math.max(0, backlog + sample.poisson(profile.activity * 1.5) - (acceptedRepairs.get(day) ?? 0));
     facts.push({ "fact-kind": "snapshot", "fact-id": `backlog-${day}`, at: instant(day), value: backlog,
       ref: sha(`${repository}:${workflow.id}:backlog-${day}`), "items-available": true });
-    dailyValues.push({ day, value: backlog });
+    if (day % cadenceDays === cutoffAge) snapshots.push({ day, value: backlog });
   }
   const packet = {
     schemaVersion: 1, id: operationalValueEvidenceId(repository, workflow.id, "accepted-repairs", "v1"),
@@ -479,20 +483,21 @@ function valueSample(repository, workflow, now, profile) {
   return [
     { schema_version: 2, kind: "operational_value_evidence", operational_value_evidence: packet },
     { schema_version: 2, kind: "workflow_value_collection", workflow_value_collection: collection },
-    ...dailyValues.map(({ day, value }) => ({
+    ...snapshots.map(({ day, value }) => ({
       schema_version: 2, kind: "operational_value", operational_value: {
-        repository, campaign: workflow.campaign, value_id: `${workflow.id}-backlog`,
-        timestamp: new Date(Math.floor(now / dayMs) * dayMs - day * dayMs).toISOString(),
+        repository, campaign: workflow.campaign, value_id: `${workflow.id}.backlog`,
+        timestamp: windowBoundary(day), window_start: windowBoundary(day + cadenceDays), window_end: windowBoundary(day),
         value, metric_name: "Actionable backlog", metric_unit: "items", metric_direction: "decrease",
         workflow_slug: workflow.id, workflow_path: packet.sourcePath, workflow_name: workflow.name,
-        cadence_days: 1, evaluator_digest: sha("synthetic-backlog-v1"), maturity_status: "matured", evaluation_mode: "observed",
+        cadence_days: cadenceDays, evaluator_digest: sha("synthetic-weekly-backlog-v1"), maturity_status: "matured",
+        measurement_kind: "snapshot", coverage_status: "complete", evaluation_mode: "observed",
       },
     })),
   ];
 }
 
 export const enterpriseDemo = Object.freeze({
-  version: 12, repositories: 1_000, runs: 5_000, campaigns: 3, installedWorkflows: 4_000,
+  version: 13, repositories: 1_000, runs: 5_000, campaigns: 3, installedWorkflows: 4_000,
   activeRepositories: 1_000, installedRepositories: 1_000,
 });
 
