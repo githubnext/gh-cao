@@ -1,0 +1,65 @@
+{
+  "run_id": "48100140758",
+  "outcome": "proposed",
+  "id": "uas-exclusive-tool-wall-time",
+  "kind": "realism",
+  "title": "Calibrate synthetic UAS tool wall time",
+  "pr": "[simulator-realism] Calibrate synthetic UAS tool wall time",
+  "evidence_window": {
+    "start": "2026-12-08T02:49:10Z",
+    "end": "2026-12-08T15:38:01Z",
+    "basis": "Actions creation time of matched successful attempts with identifiable timed sessions"
+  },
+  "source_repositories": [
+    "one canonical public gh-aw repository (name omitted)"
+  ],
+  "sample_size": 23,
+  "goodness_of_fit": {
+    "method": "maximum CDF distance to pooled aggregate CDF",
+    "value": 0.086,
+    "fresh_window_diagnostic": 0.1903,
+    "fresh_window_lognormal_mle": 0.3108
+  },
+  "rank_dependence": {
+    "metric": "Spearman with summed successful agent proxy time",
+    "fresh": 0.7833,
+    "before": 0.5927,
+    "after": 0.7833,
+    "fresh_n": 9
+  },
+  "before": {
+    "sample_size": 6018,
+    "quantiles": {
+      "p5": 103,
+      "p25": 373.25,
+      "p50": 614,
+      "p75": 1015.75,
+      "p95": 4344.15
+    }
+  },
+  "after": {
+    "sample_size": 6018,
+    "quantiles": {
+      "p5": 523,
+      "p25": 850.25,
+      "p50": 1724.5,
+      "p75": 3896.25,
+      "p95": 84614.9
+    }
+  },
+  "validation": [
+    "gofmt -l ./internal/simulator (clean)",
+    "go vet ./internal/simulator/... (pass)",
+    "go test ./internal/simulator/... ./internal/collectnative/... ./cmd/cao-dashboard/... (pass)",
+    "golangci-lint v2.14.0 fmt and run on ./internal/simulator (clean, 0 issues)",
+    "Focused serialized-trace test passed after the change and failed all five quantiles with the baseline implementation"
+  ],
+  "notes": "Uses a separate PCG stream, existing simulator proxy-latency rank, and legacy tool draws only as allocation weights. Success only. Provider publication clocks derived from the session advance with it; no API routes, inventory schema, tool mix, or request timing changes. Matching work-payload digests across 6,018 traces confirmed unchanged proxy usage, generated prose, steering, safe outputs and blocked HTTP payloads.",
+  "history": [
+    {
+      "run_id": "48100140758",
+      "outcome": "proposed",
+      "pr": "[simulator-realism] Calibrate synthetic UAS tool wall time"
+    }
+  ]
+}

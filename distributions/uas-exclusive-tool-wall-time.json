@@ -1,4 +1,11 @@
 {
+  "run_id": "48100140758",
+  "outcome": "proposed",
+  "source_repositories": [
+    "one canonical public gh-aw repository (name omitted)"
+  ],
+  "fitted_at": "2026-12-08T16:09:20+00:00",
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
   "family": "bounded empirical quantile interpolation",
   "parameters": {
     "probabilities": [
@@ -7,50 +14,68 @@
       0.25,
       0.5,
       0.75,
+      0.77,
+      0.8,
+      0.82,
+      0.85,
+      0.9,
       0.95,
       1
     ],
     "values_ms": [
-      436,
-      476.5,
-      855.25,
-      1759,
-      4315.75,
-      94293.25,
-      94693
-    ]
+      440,
+      520,
+      830,
+      1650,
+      3840,
+      4130,
+      15560,
+      28500,
+      47900,
+      70340,
+      84450,
+      94690
+    ],
+    "proxy_time_gaussian_rho": 0.8
   },
   "quantiles": {
-    "p5": 476.5,
-    "p25": 855.25,
-    "p50": 1759,
-    "p75": 4315.75,
-    "p95": 94293.25
+    "p5": 520,
+    "p25": 830,
+    "p50": 1650,
+    "p75": 3840,
+    "p95": 84450
   },
-  "sample_size": 16,
+  "sample_size": 23,
   "evidence_window": {
     "start": "2026-12-08T02:49:10Z",
-    "end": "2026-12-08T06:34:43Z",
-    "basis": "Actions creation time of matched completed attempts with a unique top-level agent session duration"
+    "end": "2026-12-08T15:38:01Z",
+    "basis": "Actions creation time of matched successful attempts with identifiable timed sessions"
   },
-  "source_repositories": [
-    "github/gh-aw"
-  ],
-  "fitted_at": "2026-12-08T12:10:21+00:00",
-  "run_id": "48055016934",
-  "outcome": "proposed",
-  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "goodness_of_fit": {
-    "method": "in-sample KS",
-    "value": 0.1482
-  },
-  "notes": "Length of clipped union of paired tool intervals outside the successful proxy interval union. This is a candidate fit only; tool durations are not changed by this patch. Retained evidence window coverage is unioned within 30 days. Prior run-level samples were not retained, so old fits were not pooled or double-counted.",
   "retained_window_union": [
     {
       "start": "2026-12-08T02:49:10Z",
-      "end": "2026-12-08T06:34:43Z"
+      "end": "2026-12-08T15:38:01Z"
     }
   ],
+  "goodness_of_fit": {
+    "method": "maximum CDF distance to pooled aggregate CDF",
+    "value": 0.086,
+    "fresh_window_diagnostic": 0.1903,
+    "fresh_window_lognormal_mle": 0.3108
+  },
+  "fresh_window": {
+    "start": "2026-12-08T06:34:43Z",
+    "end": "2026-12-08T15:38:01Z",
+    "basis": "Actions creation time of matched successful attempts with identifiable timed sessions",
+    "sample_size": 9,
+    "quantiles": {
+      "p5": 698.4,
+      "p25": 887,
+      "p50": 1208,
+      "p75": 2587,
+      "p95": 84950.6
+    }
+  },
   "simulator": {
     "before": {
       "sample_size": 6018,
@@ -65,12 +90,13 @@
     "after": {
       "sample_size": 6018,
       "quantiles": {
-        "p5": 103,
-        "p25": 373.25,
-        "p50": 614,
-        "p75": 1015.75,
-        "p95": 4344.15
+        "p5": 523,
+        "p25": 850.25,
+        "p50": 1724.5,
+        "p75": 3896.25,
+        "p95": 84614.9
       }
     }
-  }
+  },
+  "notes": "Prior rounded inverse CDF weighted by 16 sessions plus the empirical CDF for seven strictly later sessions. Two fresh sessions at the cutoff were excluded from pooling to avoid overlap. Approximate merging of aggregates, not a pooled raw-sample fit. The nine fresh sessions are not a holdout and do not establish generalization. Tool-exclusive time is the union of matched tool intervals minus overlap with successful agent proxy intervals, all clipped to the session. Only the successful-run simulator clocks are calibrated."
 }

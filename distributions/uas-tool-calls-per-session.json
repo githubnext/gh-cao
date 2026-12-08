@@ -1,0 +1,60 @@
+{
+  "run_id": "48100140758",
+  "outcome": "no-change",
+  "source_repositories": [
+    "one canonical public gh-aw repository (name omitted)"
+  ],
+  "fitted_at": "2026-12-08T16:09:20+00:00",
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "family": "negative binomial, method of moments",
+  "parameters": {
+    "size": 5.479,
+    "success_probability": 0.215
+  },
+  "quantiles": {
+    "p5": 7.4,
+    "p25": 11,
+    "p50": 24,
+    "p75": 25,
+    "p95": 32
+  },
+  "sample_size": 9,
+  "evidence_window": {
+    "start": "2026-12-08T06:34:43Z",
+    "end": "2026-12-08T15:38:01Z",
+    "basis": "Actions creation time of matched successful attempts with identifiable timed sessions"
+  },
+  "retained_window_union": [
+    {
+      "start": "2026-12-08T06:34:43Z",
+      "end": "2026-12-08T15:38:01Z"
+    }
+  ],
+  "goodness_of_fit": {
+    "method": "in-sample discrete KS",
+    "value": 0.2428
+  },
+  "simulator": {
+    "before": {
+      "sample_size": 6018,
+      "quantiles": {
+        "p5": 1,
+        "p25": 1,
+        "p50": 2,
+        "p75": 3,
+        "p95": 14
+      }
+    },
+    "after": {
+      "sample_size": 6018,
+      "quantiles": {
+        "p5": 1,
+        "p25": 1,
+        "p50": 2,
+        "p75": 3,
+        "p95": 14
+      }
+    }
+  },
+  "notes": "Diagnostic fit only. Counts use matched start/complete events, scoped by tool-call and agent identity. Includes paired calls for subagents, which the sim does not model separately; stratify before calibration."
+}

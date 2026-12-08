@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "8cfd7841f4eef9dc3b6d77ec7d4de8621c39ff23",
-  "run_id": "48070583055",
+  "source_sha": "14d85e96f6cae32dd89084e9ac1069e49ea06882",
+  "run_id": "48100140758",
   "outcome": "proposed",
-  "scan": "GitHub compare against previous inventory SHA: one commit, changing seeded trace idle timing and tests only. Rechecked direct run readers and history route; direct run detail reflects this proposal. Added approval-history read gap discovered while tracing the release evidence CLI.",
+  "scan": "Incremental GitHub compare against previous inventory SHA: two commits changed the native PostgreSQL projection and the simulator direct-run route and tests; no new live API consumers. Confirmed the merged direct-run detail plus the existing approvals gap against the consuming CLI and history router. This proposal changes UAS timing without adding API routes, methods, filters, pagination or headers.",
   "common_http": {
     "faults": [
       "healthy",
@@ -235,7 +235,7 @@
         "internal/cli/evidence_release.go",
         "server/internal/collect/projector_remote_value_history.go"
       ],
-      "coverage": "Read-only single completed historical run, identical to the native workflow list and attempt payload. Repository/ID scope enforced with 404; known-run non-GET returns 405. Response ETag and 304, metered scenario quota and fault windows, and /api/v3 all apply. No pagination or query filters; no dispatch or reruns.",
+      "coverage": "Read-only single completed historical run, identical to the native workflow list and attempt payload. Repository/ID scope enforced with 404; known-run non-GET returns 405. Response ETag and 304, metered scenario quota and fault windows, and /api/v3 all apply. No pagination or query filters; no dispatch or reruns. API run clocks remain uncalibrated (run-elapsed-time).",
       "backlog_id": "direct-run-detail",
       "simulator_sources": [
         "server/internal/simulator/api.go",

@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "48070583055",
+  "run_id": "48100140758",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "Proposed direct run detail only; it projects the same history as the exact attempt. Elapsed clocks still require calibration. Prefer realism next.",
+  "last_kind": "realism",
+  "notes": "Proposed tool-exclusive wall time calibration in successful sessions only. Alternate to API-surface next; native job evidence and deployment approval history remain gaps.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -53,29 +53,32 @@
       "title": "Fit session wall time including non-request intervals",
       "status": "todo",
       "priority": 92,
-      "evidence": "Idle component proposed separately. Residual wall-time gap: 16 successful sessions, observed p50/p95 178638/413226 ms vs 131985/423294 ms after idle. Investigate tool duration and request overlap/counts rather than inflating idle.",
+      "evidence": "Diagnostic aggregate p50/p95 164,650/428,030 ms, proposed trace p50/p95 134,864/487,212 ms after changing only tool time. Fresh nine-session window is materially different (69,978/371,649 ms); check cohorts and actual request overlap before fitting total wall time.",
       "pr": null,
-      "run_id": "48055016934",
+      "run_id": "48100140758",
       "latest_comparison": {
-        "run_id": "48055016934",
-        "sample_size": 16,
+        "run_id": "48100140758",
+        "sample_size": 23,
         "source": {
-          "p5": 16986.25,
-          "p25": 66717.5,
-          "p50": 178637.5,
-          "p75": 313051,
-          "p95": 413226
+          "p5": 15350,
+          "p25": 31750,
+          "p50": 164650,
+          "p75": 287850,
+          "p95": 428030
         },
         "simulator": {
-          "p5": 32574.25,
-          "p25": 79416,
-          "p50": 131984.5,
-          "p75": 208986.5,
-          "p95": 423294.45
+          "p5": 33070.6,
+          "p25": 80243.5,
+          "p50": 134864,
+          "p75": 227595,
+          "p95": 487212.25
         },
-        "deviation": {
-          "p50": -0.26116,
-          "p95": 0.024365
+        "fresh_window": {
+          "p5": 16591.2,
+          "p25": 21488,
+          "p50": 69978,
+          "p75": 270638,
+          "p95": 371649.4
         }
       }
     },
@@ -761,11 +764,12 @@
       "id": "uas-exclusive-tool-wall-time",
       "kind": "realism",
       "title": "Calibrate synthetic tool wall time",
-      "status": "todo",
+      "status": "done",
       "priority": 93,
-      "evidence": "16 successful matched sessions. Time spent exclusively in tools p50/p95 1759/94293 ms vs 614/4344 ms generated. Validate tool interval scopes and tail cohorts before fitting individual durations.",
-      "pr": null,
-      "run_id": "48055016934"
+      "evidence": "23 aggregate-window successful attempts. Fitted p50/p95 1,650/84,450 ms; baseline 614/4,344 ms, proposed 1,725/84,615 ms. Approximate pooled CDF KS 0.086. See features/uas-exclusive-tool-wall-time.json.",
+      "pr": "[simulator-realism] Calibrate synthetic UAS tool wall time",
+      "run_id": "48100140758",
+      "outcome": "proposed"
     },
     {
       "id": "workflow-run-approvals",
@@ -776,6 +780,17 @@
       "evidence": "Read by internal/cli/evidence_release.go; direct run detail does not include approval history.",
       "pr": null,
       "run_id": "48070583055"
+    },
+    {
+      "id": "uas-tool-calls-per-session",
+      "kind": "realism",
+      "title": "Calibrate paired tool-call counts per session",
+      "status": "todo",
+      "priority": 91,
+      "evidence": "Nine matched successful attempts: p50/p95 24/32 paired calls vs 2/14 in 6,018 synthetic traces. Validate by agent ownership and workflow cohort before fitting the count model; the wall-time calibration deliberately leaves counts unchanged.",
+      "pr": null,
+      "run_id": "48100140758",
+      "outcome": "no-change"
     }
   ]
 }
