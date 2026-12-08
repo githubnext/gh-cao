@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "mcps-tool-detail-run-links-default",
+  "area": "mcps-skills",
+  "task": "From MCPs open a tool detail, switch to its Runs tab and follow a Run ID to the GitHub Actions run",
+  "persona": "Platform engineer investigating which workflow runs invoked a specific MCP tool",
+  "expected": "Related runs table lists calls with Run IDs linked to GitHub Actions runs",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "single-mcp-tool-detail",
+    "path": "mcps-to-tool-insights-to-tool-runs",
+    "data_condition": "run-link-label"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "mcps-skills-engines-usage-default",
+  "status": "active",
+  "created_run_id": "48064191281",
+  "runs": [
+    {
+      "run_id": "48064191281",
+      "source_sha": "fb047470ea47d9a9f6755ec84167f0472e890308",
+      "evaluated_at": "2026-12-08-13-30-00",
+      "outcome": "fixed",
+      "note": "Run IDs were plain text: scalar run-link lacked label; synthesized label in postgresx entityFieldValue; links render after fix."
+    }
+  ]
+}
