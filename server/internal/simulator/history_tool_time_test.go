@@ -64,7 +64,7 @@ func TestHistoryExclusiveToolTimeDistribution(t *testing.T) {
 func historyTraceToolTime(t *testing.T, trace []byte) (tool, proxy int, end time.Time) {
 	t.Helper()
 	var previousEnd, toolStart time.Time
-	var toolID, mcpID string
+	var toolID, toolName, mcpID string
 	var httpDuration, mcpDuration int
 	for line := range bytes.Lines(trace) {
 		var event struct {
@@ -72,6 +72,7 @@ func historyTraceToolTime(t *testing.T, trace []byte) (tool, proxy int, end time
 			Timestamp time.Time
 			Data      struct {
 				ToolCallID string
+				ToolName   string
 				DurationMs int
 				Method     string
 			}
@@ -93,7 +94,7 @@ func historyTraceToolTime(t *testing.T, trace []byte) (tool, proxy int, end time
 			if toolID != "" || event.Data.ToolCallID == "" || event.Timestamp.Before(previousEnd) {
 				t.Fatal("overlapping or unidentified tool start")
 			}
-			toolID, toolStart = event.Data.ToolCallID, event.Timestamp
+			toolID, toolName, toolStart = event.Data.ToolCallID, event.Data.ToolName, event.Timestamp
 			mcpID, httpDuration, mcpDuration = "", 0, 0
 		case "firewall.http_access":
 			if event.Data.Method == "GET" {
@@ -103,7 +104,14 @@ func historyTraceToolTime(t *testing.T, trace []byte) (tool, proxy int, end time
 			mcpID, mcpDuration = event.Data.ToolCallID, event.Data.DurationMs
 		case "tool.execution_complete":
 			duration := int(event.Timestamp.Sub(toolStart).Milliseconds())
-			if toolID == "" || toolID != event.Data.ToolCallID || toolID != mcpID || duration <= 0 || duration != mcpDuration || duration != httpDuration {
+			if toolID == "" || toolID != event.Data.ToolCallID || duration <= 0 {
+				t.Fatal("unpaired or non-positive tool interval")
+			}
+			if toolName == "local_tool" {
+				if mcpID != "" || httpDuration != 0 || duration != event.Data.DurationMs {
+					t.Fatal("local tool reports remote activity or disagrees with its interval")
+				}
+			} else if toolID != mcpID || duration != mcpDuration || duration != httpDuration {
 				t.Fatalf("tool interval disagrees with its observations: interval %d ms, MCP %d ms, HTTP %d ms", duration, mcpDuration, httpDuration)
 			}
 			tool += duration
