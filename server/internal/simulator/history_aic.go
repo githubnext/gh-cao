@@ -21,24 +21,30 @@ var historyAICQuantiles = [...]struct{ rank, latencyMs, aic float64 }{
 
 const historyAICUnits = 10_000 // per credit, matching proxy event precision
 
-func historySessionAIC(run HistoricalRun, seed int64, latencyMs int) int {
-	rng := rand.New(rand.NewPCG(uint64(seed)^0xa1c810, uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
-	latencyRank := 1.0
+func historyProxyLatencyRank(latencyMs int) float64 {
 	for i := 1; i < len(historyAICQuantiles); i++ {
 		lo, hi := historyAICQuantiles[i-1], historyAICQuantiles[i]
 		if float64(latencyMs) <= hi.latencyMs {
 			fraction := max(0, (float64(latencyMs)-lo.latencyMs)/(hi.latencyMs-lo.latencyMs))
-			latencyRank = lo.rank + (hi.rank-lo.rank)*fraction
-			break
+			return lo.rank + (hi.rank-lo.rank)*fraction
 		}
 	}
+	return 1
+}
+
+// Draw a Gaussian-copula rank with the given dependence on the workload rank.
+func historyConditionalRank(rng *rand.Rand, latencyRank, rho float64) float64 {
+	latencyRank = min(0.999999, max(0.000001, latencyRank)) // keep the inverse normal finite
+	z := rho*math.Sqrt2*math.Erfinv(2*latencyRank-1) + math.Sqrt(1-rho*rho)*rng.NormFloat64()
+	return 0.5 * (1 + math.Erf(z/math.Sqrt2))
+}
+
+func historySessionAIC(run HistoricalRun, seed int64, latencyMs int) int {
+	rng := rand.New(rand.NewPCG(uint64(seed)^0xa1c810, uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
 	// Gaussian copula: the measured Spearman rho with summed proxy latency
 	// (0.962) maps to a Gaussian coefficient of 0.965. Latency also shares
 	// workload rank with output tokens and the number of requests.
-	const rho = 0.965
-	latencyRank = min(0.999999, max(0.000001, latencyRank)) // keep the inverse normal finite
-	z := rho*math.Sqrt2*math.Erfinv(2*latencyRank-1) + math.Sqrt(1-rho*rho)*rng.NormFloat64()
-	rank := 0.5 * (1 + math.Erf(z/math.Sqrt2))
+	rank := historyConditionalRank(rng, historyProxyLatencyRank(latencyMs), 0.965)
 	for i := 1; i < len(historyAICQuantiles); i++ {
 		lo, hi := historyAICQuantiles[i-1], historyAICQuantiles[i]
 		if rank <= hi.rank {
