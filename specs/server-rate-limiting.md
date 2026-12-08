@@ -176,6 +176,15 @@ MUST fail closed with `503 Service Unavailable`. Logs MUST identify only the
 fixed policy name and MUST NOT include subjects, keys, headers, cookies, or
 credentials.
 
+With tracing enabled, limiter failures MUST annotate the active OpenTelemetry
+span with `cao_dashboard.rate_limit.policy`, `.stage` (`request` or
+`query_charge`), and `.outcome` (`denied` or `unavailable`). Bucket failures
+include capacity and requested tokens for the attempted charge; denials also
+include remaining tokens and retry/reset seconds. A denied OAuth callback
+that has not reached the callback handler gets a dedicated server span.
+Rate-limit telemetry MUST NOT include bucket keys, subject identities,
+credentials, or raw backend errors.
+
 ## 6. Conformance tests
 
 A conforming implementation MUST test:

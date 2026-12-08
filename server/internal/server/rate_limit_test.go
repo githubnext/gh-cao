@@ -15,6 +15,7 @@ import (
 	"github.com/githubnext/gh-cao/server/internal/model"
 	"github.com/githubnext/gh-cao/server/internal/query"
 	"github.com/githubnext/gh-cao/server/internal/redisx"
+	"github.com/githubnext/gh-cao/server/internal/telemetry"
 )
 
 type serverRateLimitClient struct {
@@ -139,6 +140,32 @@ func TestRateLimitRejectsExhaustedBucketWithCooldown(t *testing.T) {
 	}
 	if remaining := response.Header().Get("RateLimit-Remaining"); remaining != "0" {
 		t.Fatalf("RateLimit-Remaining = %q, want 0", remaining)
+	}
+}
+
+func TestWeightedQueryRateLimitDenialTelemetry(t *testing.T) {
+	exporter := installRateLimitTestTracer(t)
+	client := &serverRateLimitClient{result: []any{int64(0), int64(2), int64(4500), int64(60000)}}
+	app := &App{services: redisx.NewStore(client, "test").OperationalServices()}
+	ctx, span := telemetry.Tracer().Start(t.Context(), telemetry.SpanQueryExecute)
+	ctx = context.WithValue(ctx, rateLimitReservationContextKey{}, rateLimitReservation{
+		key: "query:private-subject", policy: (RateLimitConfig{}).policy("query"),
+	})
+	// MCP doesn't have a response writer during query execution.
+	status, err := app.chargeQueryRateLimit(ctx, nil, queryRateLimit+5)
+	span.End()
+	if status != http.StatusTooManyRequests || err == nil {
+		t.Fatalf("weighted charge returned status=%d err=%v", status, err)
+	}
+	attrs := spanAttributes(findSpan(t, exporter.GetSpans(), telemetry.SpanQueryExecute).Attributes)
+	for key, want := range map[string]any{
+		"policy": "query", "stage": "query_charge", "outcome": "denied",
+		"requested_tokens": int64(queryRateLimit - 1), "capacity": int64(queryRateLimit),
+		"remaining": int64(2), "retry_after_seconds": int64(5), "reset_after_seconds": int64(60),
+	} {
+		if got := attrs["cao_dashboard.rate_limit."+key]; got != want {
+			t.Errorf("%s = %v, want %v", key, got, want)
+		}
 	}
 }
 
