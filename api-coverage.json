@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "58c51195f660c7aafa3696fc52f95757f76dd318",
-  "run_id": "47971626692",
+  "source_sha": "c87674b01c735ac61984251b699b9753f272e067",
+  "run_id": "47975089186",
   "outcome": "proposed",
-  "scan": "Prior source SHA not available in this shallow checkout. Reconciled existing inventory with current scoped caller and simulator route scan. No API route implemented in this proposal.",
+  "scan": "Prior source SHA not present in shallow checkout. Reconciled existing inventory against scoped collector, GitHub App, server, CLI, and simulator routes at the recorded base. PR detail coverage reflects the proposed patch.",
   "common_http": {
     "faults": [
       "healthy",
@@ -21,7 +21,7 @@
       "Retry-After"
     ],
     "pagination": "History Link next on multi-page repository and run lists.",
-    "conditional_requests": "Ingestion issue detail and repository detail support response-derived stable ETags and bodyless 304 on matching If-None-Match (including weak, list, and wildcard validators). Existing scenario quota and fault windows still apply; Git ref conditional GET is not covered."
+    "conditional_requests": "Ingestion repository, issue, and PR detail support response-derived ETags and bodyless 304 for matching If-None-Match (including weak/list/wildcard). Common quota and fault windows apply. Git ref revalidation is still not covered."
   },
   "entries": [
     {
@@ -325,19 +325,25 @@
       "backlog_id": "native-issue-outcomes",
       "simulator_sources": [
         "server/internal/simulator/api.go",
-        "server/internal/simulator/history_issue.go",
+        "server/internal/simulator/history_safe_output.go",
         "server/internal/simulator/history_session.go"
       ]
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/pulls/{number}",
-      "status": "missing",
+      "status": "partial",
       "consuming_sources": [
         "server/internal/githubapp/outcomes.go",
-        "server/internal/collect/projector_remote_value_history.go"
+        "server/internal/collect/projector_remote_value_history.go",
+        "server/internal/collect/lifecycle_refresh.go"
       ],
-      "coverage": "Safe-output pull requests have no shaped readback for lifecycle reconciliation.",
-      "backlog_id": "native-pr-outcomes"
+      "coverage": "Historical exact GET for already-published synthetic PRs: open payload, UAS delivery clock, ETag/304, quota/fault middleware, and explicit 404/405. No pagination for detail. No later disposition, merged/file-diff evidence or GraphQL node/branch data for Value history.",
+      "backlog_id": "native-pr-outcomes",
+      "simulator_sources": [
+        "server/internal/simulator/api.go",
+        "server/internal/simulator/history_safe_output.go",
+        "server/internal/simulator/history_session.go"
+      ]
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/issues",
@@ -606,6 +612,25 @@
       ],
       "coverage": "Named-workflow selector and head_sha filtering are not supported; numeric history workflow routes only handle created, page and per_page.",
       "backlog_id": "workflow-run-head-sha-filter"
+    },
+    {
+      "endpoint": "GET /orgs/{org}/actions/variables",
+      "status": "missing",
+      "consuming_sources": [
+        "internal/cli/admission.go",
+        "internal/cli/admission_scope.go"
+      ],
+      "coverage": "Organization-scoped Actions variables are paged with per_page=100 and Link; no simulator route provides the variables envelope.",
+      "backlog_id": "org-actions-variable-list"
+    },
+    {
+      "endpoint": "DELETE /repos/{owner}/{repo}/issues/{number}/labels/{name}",
+      "status": "missing",
+      "consuming_sources": [
+        "server/internal/githubapp/webhook_gateway_labels.go"
+      ],
+      "coverage": "Gateway consumes an issue/PR label by exact name; simulator lacks a stateful synthetic label route.",
+      "backlog_id": "rest-issue-label-removal"
     }
   ]
 }

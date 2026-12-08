@@ -1,7 +1,13 @@
 {
-  "family": "bernoulli",
+  "sample_size": 34,
+  "evidence_window": {
+    "start": "2026-12-07T17:50:15Z",
+    "end": "2026-12-08T02:49:10Z",
+    "basis": "Actions creation time of matched attempts"
+  },
+  "family": "Bernoulli",
   "parameters": {
-    "p": 0.375
+    "p": 0.352941
   },
   "quantiles": {
     "p5": 0,
@@ -10,24 +16,18 @@
     "p75": 1,
     "p95": 1
   },
-  "sample_size": 48,
-  "evidence_window": {
-    "start": "2026-12-07T16:25:03Z",
-    "end": "2026-12-07T23:34:49Z",
-    "basis": "Actions creation time of contributing matched attempts"
+  "goodness_of_fit": {
+    "method": "in-sample absolute probability error after rounding",
+    "value": 0
   },
   "source_repositories": [
     "github/gh-aw"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "fitted_at": "2026-12-08T00:08:43+00:00",
-  "run_id": "47949459942",
+  "fitted_at": "2026-12-08T03:07:18+00:00",
+  "run_id": "47975089186",
   "outcome": "proposed",
-  "goodness_of_fit": {
-    "method": "in-sample absolute probability error after rounding",
-    "value": 0
-  },
-  "notes": "Distinct GitHub create_issue coordinates per successful matched attempt whose UAS has a safe_outputs source receipt; count the issue, not its URL fragment. Not downstream state or adoption.",
+  "notes": "Distinct successful GitHub issue creations per successful attempt with a safe_outputs item-source receipt; delivery, not adoption.",
   "simulator": {
     "sample_size": 6018,
     "before_quantiles": {
@@ -44,17 +44,35 @@
       "p75": 0,
       "p95": 1
     },
-    "before_probability": 0.244433,
-    "after_probability": 0.244433,
     "relative_deviation_after": {
+      "p50": null,
       "p95": 0
-    }
+    },
+    "before_probability": 0.244433,
+    "after_probability": 0.244433
   },
   "retained_window_union": [
     {
       "start": "2026-12-07T14:43:17Z",
-      "end": "2026-12-07T23:34:49Z"
+      "end": "2026-12-08T02:49:10Z"
     }
   ],
-  "window_merge": "Union of recent evidence intervals; active fit uses latest matched cohort. Overlapping aggregate cohorts are not pooled."
+  "window_merge": "Retain the union of available evidence intervals over 30 days. The active fit uses the latest deduplicated cohort; aggregate-only prior fits cannot be pooled without double-counting overlapping attempts.",
+  "previous_fit": {
+    "run_id": "47949459942",
+    "sample_size": 48,
+    "evidence_window": {
+      "start": "2026-12-07T16:25:03Z",
+      "end": "2026-12-07T23:34:49Z",
+      "basis": "Actions creation time of contributing matched attempts"
+    },
+    "family": "bernoulli",
+    "quantiles": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 1,
+      "p95": 1
+    }
+  }
 }

@@ -1,62 +1,53 @@
 {
-  "sample_size": 41,
+  "sample_size": 40,
+  "evidence_window": {
+    "start": "2026-12-07T17:50:15Z",
+    "end": "2026-12-08T02:49:10Z",
+    "basis": "Actions creation time of matched attempts"
+  },
   "family": "empirical categorical",
   "parameters": {
-    "failure": 0.170732,
-    "success": 0.829268
+    "failure": 0.15,
+    "success": 0.85
   },
   "quantiles": null,
   "goodness_of_fit": {
-    "method": "maximum in-sample frequency approximation error",
+    "method": "maximum in-sample absolute frequency error after rounding",
     "value": 0
   },
   "source_repositories": [
     "github/gh-aw"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "fitted_at": "2026-12-08T02:41:54+00:00",
-  "run_id": "47971626692",
+  "fitted_at": "2026-12-08T03:07:18+00:00",
+  "run_id": "47975089186",
   "outcome": "proposed",
-  "evidence_window": {
-    "start": "2026-12-07T17:50:15Z",
-    "end": "2026-12-08T01:31:46Z",
-    "basis": "Actions creation time of matched completed attempts"
+  "notes": "UAS-matched completed attempts only; not an unbiased sample of fleet outcomes. Unobserved synthetic outcomes stay separate.",
+  "simulator": {
+    "counts": {
+      "failure": 1165,
+      "skipped": 2384,
+      "success": 6018,
+      "unobserved": 2433
+    },
+    "sample_size": 12000
   },
   "retained_window_union": [
     {
       "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-08T01:31:46Z"
+      "end": "2026-12-08T02:49:10Z"
     }
   ],
-  "window_merge": "Retained evidence windows from the last 30 days are unioned. Active fit is the latest deduplicated cohort; older aggregate-only evidence cannot be pooled without double-counting overlap.",
-  "notes": "Matched completed attempts with usage artifacts only. A selected sample, not a fleet-rate fit. Unobserved synthetic outcomes are kept separately.",
+  "window_merge": "Retain the union of available evidence intervals over 30 days. The active fit uses the latest deduplicated cohort; aggregate-only prior fits cannot be pooled without double-counting overlapping attempts.",
   "previous_fit": {
-    "sample_size": 46,
+    "run_id": "47971626692",
+    "sample_size": 41,
     "evidence_window": {
-      "start": "2026-12-07T17:21:38Z",
-      "end": "2026-12-08T01:10:41Z",
-      "basis": "Actions creation time of matched completed attempts contributing this metric"
+      "start": "2026-12-07T17:50:15Z",
+      "end": "2026-12-08T01:31:46Z",
+      "basis": "Actions creation time of matched completed attempts"
     },
-    "family": "empirical categorical PMF",
-    "quantiles": {
-      "p5": null,
-      "p25": null,
-      "p50": null,
-      "p75": null,
-      "p95": null
-    },
-    "goodness_of_fit": {
-      "method": "max in-sample absolute frequency error (rounding only)",
-      "value": 0
-    }
-  },
-  "simulator": {
-    "sample_size": 8000,
-    "counts": {
-      "failure": 780,
-      "skipped": 1585,
-      "success": 4051,
-      "unobserved": 1584
-    }
+    "family": "empirical categorical",
+    "quantiles": null
   }
 }

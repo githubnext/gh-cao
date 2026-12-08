@@ -1,11 +1,9 @@
 {
-  "sample_size": 41,
-  "quantiles": {
-    "p5": 431000,
-    "p25": 525000,
-    "p50": 583000,
-    "p75": 717000,
-    "p95": 996000
+  "sample_size": 40,
+  "evidence_window": {
+    "start": "2026-12-07T17:50:15Z",
+    "end": "2026-12-08T02:49:10Z",
+    "basis": "Actions creation time of matched attempts"
   },
   "family": "bounded empirical quantile interpolation",
   "parameters": {
@@ -24,79 +22,50 @@
     ],
     "values": [
       396000,
-      408000,
-      431000,
-      439000,
-      525000,
-      583000,
-      717000,
-      944000,
-      996000,
-      1003200,
-      1008000
+      407700,
+      430750,
+      438900,
+      524500,
+      580000,
+      694500,
+      949200,
+      996600,
+      1049480,
+      1076000
     ]
   },
+  "quantiles": {
+    "p5": 430750,
+    "p25": 524500,
+    "p50": 580000,
+    "p75": 694500,
+    "p95": 996600
+  },
   "goodness_of_fit": {
-    "method": "in-sample KS distance (rounded sampling for integers)",
-    "value": 0.082316
+    "method": "in-sample KS distance",
+    "value": 0.080631
   },
-  "compared_lognormal": {
-    "log_mean": 13.324082,
-    "log_sigma": 0.25335,
-    "ks": 0.117331
-  },
+  "compared_lognormal_ks": 0.125364,
   "source_repositories": [
     "github/gh-aw"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "fitted_at": "2026-12-08T02:41:54+00:00",
-  "run_id": "47971626692",
+  "fitted_at": "2026-12-08T03:07:18+00:00",
+  "run_id": "47975089186",
   "outcome": "proposed",
-  "evidence_window": {
-    "start": "2026-12-07T17:50:15Z",
-    "end": "2026-12-08T01:31:46Z",
-    "basis": "Actions creation time of matched completed attempts"
-  },
-  "retained_window_union": [
-    {
-      "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-08T01:31:46Z"
-    }
-  ],
-  "window_merge": "Retained evidence windows from the last 30 days are unioned. Active fit is the latest deduplicated cohort; older aggregate-only evidence cannot be pooled without double-counting overlap.",
-  "notes": "Actions updated_at minus run_started_at. The simulator currently assigns the same timestamp to both in nativeRun.",
-  "previous_fit": {
-    "sample_size": 46,
-    "evidence_window": {
-      "start": "2026-12-07T17:21:38Z",
-      "end": "2026-12-08T01:10:41Z",
-      "basis": "Actions creation time of matched completed attempts contributing this metric"
-    },
-    "family": "lognormal",
-    "quantiles": {
-      "p5": 438250,
-      "p25": 537000,
-      "p50": 599500,
-      "p75": 756250,
-      "p95": 1023750
-    },
-    "goodness_of_fit": {
-      "method": "in-sample KS distance",
-      "value": 0.11931
-    }
-  },
+  "notes": "Actions updated_at minus started_at in milliseconds, for completed, UAS-matched attempts. Synthetic history currently sets both clocks to the same value.",
   "simulator": {
-    "sample_size": 8000,
+    "sample_size": 12000,
     "before_quantiles": {
-      "p5": 0,
       "p25": 0,
+      "p5": 0,
       "p50": 0,
       "p75": 0,
       "p95": 0
     },
     "after_quantiles": {
-      "p5": 0,
       "p25": 0,
+      "p5": 0,
       "p50": 0,
       "p75": 0,
       "p95": 0
@@ -104,6 +73,30 @@
     "relative_deviation_after": {
       "p50": 1,
       "p95": 1
+    }
+  },
+  "retained_window_union": [
+    {
+      "start": "2026-12-07T14:14:48Z",
+      "end": "2026-12-08T02:49:10Z"
+    }
+  ],
+  "window_merge": "Retain the union of available evidence intervals over 30 days. The active fit uses the latest deduplicated cohort; aggregate-only prior fits cannot be pooled without double-counting overlapping attempts.",
+  "previous_fit": {
+    "run_id": "47971626692",
+    "sample_size": 41,
+    "evidence_window": {
+      "start": "2026-12-07T17:50:15Z",
+      "end": "2026-12-08T01:31:46Z",
+      "basis": "Actions creation time of matched completed attempts"
+    },
+    "family": "bounded empirical quantile interpolation",
+    "quantiles": {
+      "p5": 431000,
+      "p25": 525000,
+      "p50": 583000,
+      "p75": 717000,
+      "p95": 996000
     }
   }
 }

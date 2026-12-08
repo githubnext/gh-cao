@@ -1,0 +1,91 @@
+{
+  "id": "native-pr-outcomes",
+  "kind": "api-surface",
+  "run_id": "47975089186",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Serve synthetic safe-output pull requests through the GitHub API",
+  "scope": "Exact readback of existing open synthetic PR safe output only. No change to UAS generation, production collectors, or later disposition.",
+  "observed_fit": {
+    "family": "Bernoulli MLE (boundary estimate)",
+    "parameters": {
+      "p": 0
+    },
+    "quantiles": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 0,
+      "p95": 0
+    },
+    "sample_size": 34,
+    "evidence_window": {
+      "start": "2026-12-07T17:50:15Z",
+      "end": "2026-12-08T02:49:10Z",
+      "basis": "Actions creation time of matched attempts"
+    },
+    "goodness_of_fit": {
+      "method": "in-sample absolute probability error after rounding",
+      "value": 0
+    },
+    "upper_p_one_sided_95": 0.08434
+  },
+  "http_readback": {
+    "synthetic_runs": 12000,
+    "synthetic_successes": 6018,
+    "published": 510,
+    "before_exact_readbacks": 0,
+    "after_exact_readbacks": 510,
+    "before_false_200s": 11490,
+    "after_false_200s": 0,
+    "before_exact_readback_quantiles": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 0,
+      "p95": 0
+    },
+    "after_exact_readback_quantiles": {
+      "p25": 0,
+      "p5": 0,
+      "p50": 0,
+      "p75": 0,
+      "p95": 1
+    }
+  },
+  "synthetic_publication": {
+    "sample_size": 6018,
+    "before_quantiles": {
+      "p25": 0,
+      "p5": 0,
+      "p50": 0,
+      "p75": 0,
+      "p95": 1
+    },
+    "after_quantiles": {
+      "p25": 0,
+      "p5": 0,
+      "p50": 0,
+      "p75": 0,
+      "p95": 1
+    },
+    "relative_deviation_after": {
+      "p50": null,
+      "p95": null
+    },
+    "before_probability": 0.084746,
+    "after_probability": 0.084746
+  },
+  "validation": [
+    "gofmt -l ./internal/simulator (clean)",
+    "go vet ./internal/simulator/... (passed)",
+    "go test -count=1 ./internal/simulator/... ./internal/collectnative/... ./cmd/cao-dashboard/... (passed)",
+    "npm run compile (could not run: gh-aw extension unavailable; no workflow files changed)"
+  ],
+  "history": [
+    {
+      "run_id": "47975089186",
+      "outcome": "proposed",
+      "pr": "[simulator-realism] Serve synthetic safe-output pull requests through the GitHub API"
+    }
+  ]
+}

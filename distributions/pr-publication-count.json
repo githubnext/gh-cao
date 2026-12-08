@@ -1,0 +1,62 @@
+{
+  "sample_size": 34,
+  "evidence_window": {
+    "start": "2026-12-07T17:50:15Z",
+    "end": "2026-12-08T02:49:10Z",
+    "basis": "Actions creation time of matched attempts"
+  },
+  "family": "Bernoulli MLE (boundary estimate)",
+  "parameters": {
+    "p": 0
+  },
+  "quantiles": {
+    "p5": 0,
+    "p25": 0,
+    "p50": 0,
+    "p75": 0,
+    "p95": 0
+  },
+  "goodness_of_fit": {
+    "method": "in-sample absolute probability error after rounding",
+    "value": 0
+  },
+  "upper_p_one_sided_95": 0.08434,
+  "source_repositories": [
+    "github/gh-aw"
+  ],
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "fitted_at": "2026-12-08T03:07:18+00:00",
+  "run_id": "47975089186",
+  "outcome": "proposed",
+  "notes": "Distinct successful GitHub PR creations per successful attempt with a safe_outputs item-source receipt. Zero in this selected window does not justify setting the synthetic PR probability to zero. Exact 95% one-sided binomial upper bound assumes independent attempts; workflow clustering makes fleet inference weaker.",
+  "simulator": {
+    "sample_size": 6018,
+    "before_quantiles": {
+      "p25": 0,
+      "p5": 0,
+      "p50": 0,
+      "p75": 0,
+      "p95": 1
+    },
+    "after_quantiles": {
+      "p25": 0,
+      "p5": 0,
+      "p50": 0,
+      "p75": 0,
+      "p95": 1
+    },
+    "relative_deviation_after": {
+      "p50": null,
+      "p95": null
+    },
+    "before_probability": 0.084746,
+    "after_probability": 0.084746
+  },
+  "retained_window_union": [
+    {
+      "start": "2026-12-07T17:50:15Z",
+      "end": "2026-12-08T02:49:10Z"
+    }
+  ],
+  "window_merge": "Retain the union of available evidence intervals over 30 days. The active fit uses the latest deduplicated cohort; aggregate-only prior fits cannot be pooled without double-counting overlapping attempts."
+}

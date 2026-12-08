@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "47971626692",
+  "run_id": "47975089186",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "Proposed one UAS output-token calibration. Next eligible API-surface priority is native pull-request lifecycle readback. Usage-bearing samples are not fleet rates.",
+  "last_kind": "api-surface",
+  "notes": "Proposed exact historical open PR detail only. No calibrated generation change; zero observed PR deliveries in a selected window. Next alternate to realism.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -82,10 +82,11 @@
       "id": "native-pr-outcomes",
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/pulls/{number}",
-      "status": "todo",
+      "status": "done",
       "priority": 88,
-      "evidence": "Safe-output pull requests have no shaped readback for lifecycle reconciliation.",
-      "pr": null
+      "evidence": "The detail route now matches existing create_pull_request usage results: 510/510 exact readbacks in 12,000 runs. No inferred merges or closures.",
+      "pr": "[simulator-realism] Serve synthetic safe-output pull requests through the GitHub API",
+      "run_id": "47975089186"
     },
     {
       "id": "run-elapsed-time",
@@ -93,9 +94,9 @@
       "title": "Fit native workflow run elapsed time",
       "status": "todo",
       "priority": 86,
-      "evidence": "Latest n=41; observed p50/p95 583000/996000 vs synthetic 0/0. See distributions/run-elapsed-time.json.",
+      "evidence": "Matched n=40; observed p50/p95 580000/996600 ms versus synthetic 0/0. See distributions/run-elapsed-time.json.",
       "pr": null,
-      "run_id": "47971626692"
+      "run_id": "47975089186"
     },
     {
       "id": "proxy-aic",
@@ -501,8 +502,8 @@
       "status": "todo",
       "priority": 87,
       "pr": null,
-      "run_id": "47949459942",
-      "evidence": "Observed p50/p95 478672/536037; synthetic 135391/414445. Max relative deviation 72% (n=18); see distributions/issue-publication-delay.json."
+      "run_id": "47975089186",
+      "evidence": "Matched n=12; observed p50/p95 480581/515816 ms versus synthetic 135391/414445. Median is 72% low. See distributions/issue-publication-delay.json."
     },
     {
       "id": "issue-publication-count",
@@ -511,8 +512,8 @@
       "status": "todo",
       "priority": 83,
       "pr": null,
-      "run_id": "47949459942",
-      "evidence": "37.5% of matched successful attempts publish an issue versus 24.44% synthetic; p50/p95 agree but the Bernoulli rate is 35% lower. See distributions/issue-publication-count.json."
+      "run_id": "47975089186",
+      "evidence": "12/34 successful matched attempts publish an issue (35.29%) vs synthetic 24.44%; p50/p95 agree but the simulated Bernoulli rate is 31% lower. See distributions/issue-publication-count.json."
     },
     {
       "id": "repository-commit-list",
@@ -597,6 +598,36 @@
       "pr": null,
       "evidence": "Runtime acquisition selects a workflow by filename and a particular head SHA; history only serves a numeric workflow selector with created/page/per_page.",
       "run_id": "47971626692"
+    },
+    {
+      "id": "pr-publication-count",
+      "kind": "realism",
+      "title": "Validate PR publication probability by workflow cohort",
+      "status": "blocked",
+      "priority": 82,
+      "evidence": "Synthetic p95 is 1 vs observed 0 (12,000 synthetic runs; 34 real eligible attempts, zero deliveries). Relative deviation from zero is undefined. One-sided exact 95% upper bound of 8.43% is near the synthetic 8.47%, and this is not a representative PR-capable cohort. Need delivery-positive and representative windows before calibration.",
+      "pr": null,
+      "run_id": "47975089186"
+    },
+    {
+      "id": "org-actions-variable-list",
+      "kind": "api-surface",
+      "title": "Simulate GET /orgs/{org}/actions/variables",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "Organization-scoped Actions variables are paged with per_page=100 and Link; no simulator route provides the variables envelope.",
+      "pr": null,
+      "run_id": "47975089186"
+    },
+    {
+      "id": "rest-issue-label-removal",
+      "kind": "api-surface",
+      "title": "Simulate DELETE /repos/{owner}/{repo}/issues/{number}/labels/{name}",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "Gateway consumes an issue/PR label by exact name; simulator lacks a stateful synthetic label route.",
+      "pr": null,
+      "run_id": "47975089186"
     }
   ]
 }
