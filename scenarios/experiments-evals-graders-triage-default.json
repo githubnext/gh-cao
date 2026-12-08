@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-06-20-30-00",
       "outcome": "fixed",
       "note": "Simulator emitted no experiment.assignment/grader.result/eval.result session events; added them; three pages and Overview grader observations populate."
+    },
+    {
+      "run_id": "48186338825",
+      "source_sha": "d4086d0647498b9b021077b40ca89d61ef5c44f8",
+      "evaluated_at": "2026-12-08-23-45-00",
+      "outcome": "pass",
+      "note": "Replay: experiments, evals, graders and Overview grader count populated; fix held; no error spans."
     }
   ]
 }

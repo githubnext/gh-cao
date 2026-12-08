@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "runs-rollout-mode-filter-daily-chart",
+  "area": "runs",
+  "task": "On Runs, narrow the horizon controls to a single rollout mode (review, live or unknown) and read the daily run health chart and runs table",
+  "persona": "Release manager checking runs for one rollout mode",
+  "expected": "Daily chart and runs table follow the mode filter or show an honest empty state",
+  "dimensions": {
+    "time_window": "default-1w-then-3d",
+    "entity": "rollout-mode-filter",
+    "path": "horizon-controls-modes",
+    "data_condition": "single-mode-selected-all-runs-unknown-mode"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "runs-daily-chart-time-window-switch",
+  "status": "active",
+  "created_run_id": "48186338825",
+  "runs": [
+    {
+      "run_id": "48186338825",
+      "source_sha": "d4086d0647498b9b021077b40ca89d61ef5c44f8",
+      "evaluated_at": "2026-12-08-23-45-00",
+      "outcome": "blocked",
+      "note": "Daily chart shows a query failure banner for any single rollout-mode selection; spec-mandated explicit rejection (daily-run-counts cannot answer rollout-mode); no error spans; outside change boundary."
+    }
+  ]
+}
