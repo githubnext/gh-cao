@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-08-04-45-00",
       "outcome": "fixed",
       "note": "Simulator denied a unique domain per request so every domain ranked 1; seed-derived recurring destinations added; ranking now unequal; verified in browser."
+    },
+    {
+      "run_id": "48003385225",
+      "source_sha": "6d722751d1b1dfedd018d369e671fe9fc02c2bc1",
+      "evaluated_at": "2026-12-08-06-50-00",
+      "outcome": "pass",
+      "note": "Replay: ranking unequal; 1w/24h/6h/1h windows narrow 32/6/1/1 blocked; fix held; no error spans."
     }
   ]
 }

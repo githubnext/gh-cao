@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "cost-spend-window-switch-repository-ranking",
+  "area": "cost",
+  "task": "On Cost, switch the time window from 1 week to 24 hours, 30 days and 1 hour and check repository, workflow and per-run AI Credit totals stay consistent",
+  "persona": "FinOps engineer comparing short-term and long-term AI Credit spend",
+  "expected": "Cost per repository, workflow and workflow run update with the window and totals stay consistent",
+  "dimensions": {
+    "time_window": "switch-1w-24h-30d-1h",
+    "entity": "cost-by-repository",
+    "path": "cost-time-window-select",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "cost-spend-by-repository-default",
+  "status": "active",
+  "created_run_id": "48003385225",
+  "runs": [
+    {
+      "run_id": "48003385225",
+      "source_sha": "6d722751d1b1dfedd018d369e671fe9fc02c2bc1",
+      "evaluated_at": "2026-12-08-06-50-00",
+      "outcome": "pass",
+      "note": "1w 6.28, 24h 0.96, 30d equals 1w, 1h 0.34 AIC cost; totals match per repository and workflow; no error spans."
+    }
+  ]
+}
