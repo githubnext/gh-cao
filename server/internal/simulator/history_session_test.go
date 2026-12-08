@@ -323,7 +323,7 @@ func TestHistorySessionSafeOutputs(t *testing.T) {
 func TestHistorySessionBlockedEgress(t *testing.T) {
 	scenario := Scenario{Seed: 17, History: &History{Days: 10, RunsPerDay: 10, AsOf: "2026-12-01T00:00:00Z"}}
 	var blocked, allowed int
-	hosts := map[string]bool{}
+	hosts := map[string]int{}
 	for offset := range 100 {
 		run := scenario.HistoricalRun(0, offset)
 		session, err := historySession("simulator/repo-00001", run, scenario.Seed)
@@ -350,7 +350,7 @@ func TestHistorySessionBlockedEgress(t *testing.T) {
 				if !strings.Contains(event.Data.Decision, "DENIED") || !strings.Contains(event.Data.Host, ".contoso") {
 					t.Fatalf("blocked request is not a denied Contoso domain: %+v", event.Data)
 				}
-				hosts[event.Data.Host] = true
+				hosts[event.Data.Host]++
 			} else {
 				allowed++
 			}
@@ -360,7 +360,17 @@ func TestHistorySessionBlockedEgress(t *testing.T) {
 		t.Fatalf("blocked=%d allowed=%d, want both kinds of egress", blocked, allowed)
 	}
 	if len(hosts) < 2 {
-		t.Fatalf("blocked hosts %v, want randomized domains", hosts)
+		t.Fatalf("blocked hosts %v, want several destinations", hosts)
+	}
+	if len(hosts) > blockedEgressDestinations {
+		t.Fatalf("blocked hosts %v, want at most %d recurring destinations", hosts, blockedEgressDestinations)
+	}
+	most, least := 0, blocked
+	for _, count := range hosts {
+		most, least = max(most, count), min(least, count)
+	}
+	if most < 2 || most <= least {
+		t.Fatalf("blocked hosts %v, want recurring destinations with unequal frequency", hosts)
 	}
 }
 
