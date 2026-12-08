@@ -1886,6 +1886,7 @@ settings:
 | `CAO_ALLOWED_HOSTS` | Required comma-separated trusted public host names. |
 | `CAO_TRUSTED_PROXY_CIDRS` | Required when a non-loopback `serve-hosted` listener relies on a TLS proxy. Only private, loopback, or Azure Container Apps reserved CIDRs are accepted, and forwarded headers are rejected unless the direct peer is in one of them. |
 | `CAO_GITHUB_CLIENT_ID`, `CAO_GITHUB_CLIENT_SECRET`, `CAO_GITHUB_REDIRECT_URL` | GitHub OAuth application. |
+| `CAO_GITHUB_WEB_URL` | HTTPS origin where the sign-in app is registered. Defaults to `https://github.com`. Use `https://TENANT.ghe.com` for Enterprise Cloud with data residency or the instance origin for GitHub Enterprise Server. The OAuth and REST endpoints are derived from this origin. |
 | `CAO_SESSION_SECRET` | Current session encryption/signing secret of at least 32 characters. |
 | `CAO_SESSION_SECRET_PREVIOUS` | Optional previous session secret retained only during controlled rotation. |
 | `CAO_GITHUB_ALLOWED_ORGS`, `CAO_GITHUB_ALLOWED_TEAMS` | Explicit authorization policy. |
@@ -3519,9 +3520,11 @@ private App owned elsewhere). GitHub never redirects back, so CAO cannot
 recover after the fact, and no authorize URL parameter changes this. Set
 `CAO_GITHUB_ACCOUNT_SELECTION_FIRST=true` to send unauthenticated navigation
 to `/auth/select-account` instead of directly to GitHub. The page lists any
-remembered accounts, links to the configured GitHub host to switch accounts,
-and offers **Continue with GitHub** when this browser has no remembered
-accounts. Azure Container Apps deployments enable it by default.
+remembered accounts and offers **Choose an account on HOST**, which starts a
+fresh authorization request with GitHub's account picker on the configured
+host. If GitHub still shows a 404 or selects the wrong account, use the separate
+host link to switch manually in GitHub's profile menu before retrying. Azure
+Container Apps deployments enable this startup page by default.
 
 The older `{"error":"GitHub authorization failed"}` response corresponds to
 an authorization failure; current versions show a help page instead. This

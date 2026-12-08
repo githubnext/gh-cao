@@ -191,6 +191,7 @@ func newHostedAppWithPolicy(
 			ClientID:                    os.Getenv("CAO_GITHUB_CLIENT_ID"),
 			ClientSecret:                os.Getenv("CAO_GITHUB_CLIENT_SECRET"),
 			RedirectURL:                 os.Getenv("CAO_GITHUB_REDIRECT_URL"),
+			WebURL:                      os.Getenv("CAO_GITHUB_WEB_URL"),
 			SessionSecret:               os.Getenv("CAO_SESSION_SECRET"),
 			PreviousSessionSecret:       os.Getenv("CAO_SESSION_SECRET_PREVIOUS"),
 			AllowedUsers:                splitCSV(os.Getenv("CAO_GITHUB_ALLOWED_USERS")),

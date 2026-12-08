@@ -329,6 +329,71 @@ func TestOAuthAccountSelectionFirstLandsOnAccountPage(t *testing.T) {
 	}
 }
 
+func TestOAuthStartupAccountPickerUsesConfiguredProvider(t *testing.T) {
+	for _, tc := range []struct {
+		name, webURL, authHost, apiBase string
+	}{
+		{"GitHub.com default", "", "github.com", "https://api.github.com"},
+		{"Enterprise Cloud", "https://tenant.ghe.com/", "tenant.ghe.com", "https://api.tenant.ghe.com"},
+		{"Enterprise Server", "https://git.example.com:8443", "git.example.com:8443", "https://git.example.com:8443/api/v3"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			app := newAzureTestApp(t, "https://github.test")
+			cfg := validOAuthConfig("")
+			cfg.AccountSelectionFirst = true
+			cfg.WebURL = tc.webURL
+			cfg.AuthURL, cfg.TokenURL, cfg.UserURL, cfg.OrgMembershipURL, cfg.RevokeURL = "", "", "", "", ""
+			if err := cfg.validate(); err != nil {
+				t.Fatal(err)
+			}
+			app.oauth.config = *cfg
+
+			entry := httptest.NewRecorder()
+			app.Handler().ServeHTTP(entry, azureRequest(t, http.MethodGet, "/"))
+			if entry.Code != http.StatusFound || entry.Header().Get("Location") != "/auth/select-account" {
+				t.Fatalf("startup did not open the CAO sign-in page: %d %s", entry.Code, entry.Header().Get("Location"))
+			}
+			page := httptest.NewRecorder()
+			app.Handler().ServeHTTP(page, azureRequest(t, http.MethodGet, entry.Header().Get("Location")))
+			const pickerPath = "/auth/login?select_account=1"
+			if page.Code != http.StatusOK || !strings.Contains(page.Body.String(), `href="`+pickerPath+`">Choose an account on `+tc.authHost+`</a>`) {
+				t.Fatalf("startup page did not link the account chooser through CAO: %d %s", page.Code, page.Body.String())
+			}
+			login := httptest.NewRecorder()
+			app.Handler().ServeHTTP(login, azureRequest(t, http.MethodGet, pickerPath))
+			target, err := url.Parse(login.Header().Get("Location"))
+			if err != nil || login.Code != http.StatusFound || target.Scheme != "https" || target.Host != tc.authHost || target.Path != "/login/oauth/authorize" {
+				t.Fatalf("login did not open the configured GitHub authorization page: %d %s (%v)", login.Code, login.Header().Get("Location"), err)
+			}
+			query := target.Query()
+			if query.Get("prompt") != "select_account" || query.Get("login") != "" ||
+				query.Get("client_id") != cfg.ClientID || query.Get("redirect_uri") != cfg.RedirectURL || query.Get("state") == "" {
+				t.Fatal("authorization URL did not request an unhinted account selection with fresh OAuth state")
+			}
+			firstCookie(t, login.Result(), "cao_oauth_state")
+			if cfg.TokenURL != "https://"+tc.authHost+"/login/oauth/access_token" ||
+				cfg.UserURL != tc.apiBase+"/user" ||
+				cfg.OrgMembershipURL != tc.apiBase+"/user/memberships/orgs/{org}" ||
+				cfg.TeamMembershipURL != tc.apiBase+"/orgs/{org}/teams/{team}/memberships/{user}" ||
+				cfg.RevokeURL != tc.apiBase+"/applications/{client_id}/token" {
+				t.Fatal("token and API endpoints must belong to the same GitHub provider as the account chooser")
+			}
+		})
+	}
+}
+
+func TestOAuthWebURLRejectsInvalidProviderOrigins(t *testing.T) {
+	for _, origin := range []string{
+		"http://tenant.ghe.com", "https://api.tenant.ghe.com", "https://api.github.com",
+		"https://user@tenant.ghe.com", "https://git.example.com/api/v3", "https://tenant.ghe.com?query",
+	} {
+		_, _, err := oauthProviderBases(origin)
+		if err == nil {
+			t.Errorf("accepted invalid OAuth web origin %q", origin)
+		}
+	}
+}
+
 func TestOAuthRevalidatesMembershipBeforeAccessTokenExpires(t *testing.T) {
 	github := fakeGitHub(t, fakeGitHubOptions{membershipState: "active", accessExpiresIn: 3600})
 	app := newAzureTestApp(t, github.URL)
