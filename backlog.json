@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "47962947517",
+  "run_id": "47971626692",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "One proposed API feature. Latest matched workflow cohort is usage-bearing, not a fleet sample. Future realism comparisons use aggregate fits and unchanged synthetic runs.",
+  "last_kind": "realism",
+  "notes": "Proposed one UAS output-token calibration. Next eligible API-surface priority is native pull-request lifecycle readback. Usage-bearing samples are not fleet rates.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -39,12 +39,13 @@
     {
       "id": "uas-output-tokens",
       "kind": "realism",
-      "title": "Calibrate per-request output token volume",
-      "status": "todo",
+      "title": "Calibrate synthetic UAS output token counts",
+      "status": "done",
       "priority": 95,
-      "evidence": "Latest fit n=659, empirical p50/p95 837.0/8693.6; simulated 350/584.",
-      "pr": null,
-      "run_id": "47949459942"
+      "evidence": "548 invocations from 41 attempts; p50/p95 802/8524.45 observed, 349/584 before, 801/8594.15 after. KS 0.0135; timing and AIC unchanged.",
+      "pr": "[simulator-realism] Calibrate synthetic UAS output token counts",
+      "run_id": "47971626692",
+      "outcome": "proposed"
     },
     {
       "id": "session-duration",
@@ -52,9 +53,9 @@
       "title": "Fit session wall time including non-request intervals",
       "status": "todo",
       "priority": 92,
-      "evidence": "Latest fit n=32, empirical p50/p95 213769.0/529048.8; simulated 131653/421135.3.",
+      "evidence": "Latest n=28; observed p50/p95 197354/529626 vs synthetic 131022/420887. See distributions/session-duration.json.",
       "pr": null,
-      "run_id": "47949459942"
+      "run_id": "47971626692"
     },
     {
       "id": "uas-turn-count",
@@ -62,9 +63,9 @@
       "title": "Model assistant turns separately from proxy requests",
       "status": "todo",
       "priority": 90,
-      "evidence": "Latest fit n=46, empirical p50/p95 12.5/24.75; simulated 4/19.",
+      "evidence": "Latest n=41; observed p50/p95 11/21 vs synthetic 4/19. See distributions/uas-turn-count.json.",
       "pr": null,
-      "run_id": "47949459942"
+      "run_id": "47971626692"
     },
     {
       "id": "repo-conditional-reads",
@@ -92,9 +93,9 @@
       "title": "Fit native workflow run elapsed time",
       "status": "todo",
       "priority": 86,
-      "evidence": "Latest fit n=46, empirical p50/p95 599500.0/1023750.0; simulated 0/0.",
+      "evidence": "Latest n=41; observed p50/p95 583000/996000 vs synthetic 0/0. See distributions/run-elapsed-time.json.",
       "pr": null,
-      "run_id": "47949459942"
+      "run_id": "47971626692"
     },
     {
       "id": "proxy-aic",
@@ -102,9 +103,9 @@
       "title": "Calibrate successful request AI Credits per session",
       "status": "todo",
       "priority": 94,
-      "evidence": "Latest fit n=46, empirical p50/p95 1.830297/11.193833; simulated 7.9136/21.77148.",
+      "evidence": "Latest n=41; observed p50/p95 1.56431/10.1706 vs synthetic 7.8982/21.7825. See distributions/proxy-aic.json.",
       "pr": null,
-      "run_id": "47949459942"
+      "run_id": "47971626692"
     },
     {
       "id": "actions-secret-metadata",
@@ -566,6 +567,36 @@
       "priority": 50,
       "evidence": "No lock-file name selector or path/state detail payload.",
       "pr": null
+    },
+    {
+      "id": "agent-request-tail-cohorts",
+      "kind": "realism",
+      "title": "Validate and fit the proxy request-count tail by workflow cohort",
+      "priority": 78,
+      "status": "todo",
+      "pr": null,
+      "evidence": "Latest p95 25 vs 31 synthetic (24% high, n=41); previous n=46 cohort p95 31.25. Require independent cohort coverage before refitting.",
+      "run_id": "47971626692"
+    },
+    {
+      "id": "usage-archive-size-fidelity",
+      "kind": "realism",
+      "title": "Match synthetic usage ZIP sizes at archive grain",
+      "priority": 74,
+      "status": "todo",
+      "pr": null,
+      "evidence": "Latest run summary download-byte p50/p95 806637/1848609 vs usage ZIP 2438.5/4132.25. Confirm per-artifact byte coverage before fitting; run-level downloads and individual ZIPs are not interchangeable.",
+      "run_id": "47971626692"
+    },
+    {
+      "id": "workflow-run-head-sha-filter",
+      "kind": "api-surface",
+      "title": "Simulate head_sha filtering for workflow run discovery",
+      "priority": 58,
+      "status": "todo",
+      "pr": null,
+      "evidence": "Runtime acquisition selects a workflow by filename and a particular head SHA; history only serves a numeric workflow selector with created/page/per_page.",
+      "run_id": "47971626692"
     }
   ]
 }

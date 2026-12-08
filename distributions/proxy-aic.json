@@ -1,4 +1,12 @@
 {
+  "sample_size": 41,
+  "quantiles": {
+    "p5": 0.639298,
+    "p25": 0.96753,
+    "p50": 1.564311,
+    "p75": 5.179626,
+    "p95": 10.170615
+  },
   "family": "bounded empirical quantile interpolation",
   "parameters": {
     "probabilities": [
@@ -16,79 +24,86 @@
     ],
     "values": [
       0.518841,
-      0.559202,
-      0.637209,
-      0.73582,
-      1.017339,
-      1.830297,
-      6.553269,
-      9.718375,
-      11.193833,
-      16.065548,
-      17.215326
+      0.56591,
+      0.639298,
+      0.754057,
+      0.96753,
+      1.564311,
+      5.179626,
+      9.372442,
+      10.170615,
+      13.410121,
+      14.660264
     ]
-  },
-  "quantiles": {
-    "p5": 0.637209,
-    "p25": 1.017339,
-    "p50": 1.830297,
-    "p75": 6.553269,
-    "p95": 11.193833
-  },
-  "sample_size": 46,
-  "evidence_window": {
-    "start": "2026-12-07T17:21:38Z",
-    "end": "2026-12-08T01:10:41Z",
-    "basis": "Actions creation time of matched completed attempts contributing this metric"
   },
   "goodness_of_fit": {
     "method": "in-sample KS distance",
-    "value": 0.070804
+    "value": 0.075708
+  },
+  "compared_lognormal": {
+    "log_mean": 0.809472,
+    "log_sigma": 0.994899,
+    "ks": 0.167655
   },
   "source_repositories": [
     "github/gh-aw"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "fitted_at": "2026-12-08T01:38:40+00:00",
-  "run_id": "47962947517",
+  "fitted_at": "2026-12-08T02:41:54+00:00",
+  "run_id": "47971626692",
   "outcome": "proposed",
+  "evidence_window": {
+    "start": "2026-12-07T17:50:15Z",
+    "end": "2026-12-08T01:31:46Z",
+    "basis": "Actions creation time of matched completed attempts"
+  },
   "retained_window_union": [
     {
       "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-08T01:10:41Z"
+      "end": "2026-12-08T01:31:46Z"
     }
   ],
-  "window_merge": "30-day evidence-window union. Active fit uses latest deduplicated cohort; overlapping aggregates are not pooled.",
-  "notes": "Sum of known request AIC from eligible successful agent-phase chat completion requests; not whole workflow spend.",
-  "simulator": {
-    "sample_size": 9567,
-    "before_quantiles": {
-      "p25": 5.12405,
-      "p5": 2.49957,
-      "p50": 7.9136,
-      "p75": 11.7192,
-      "p95": 21.77148
+  "window_merge": "Retained evidence windows from the last 30 days are unioned. Active fit is the latest deduplicated cohort; older aggregate-only evidence cannot be pooled without double-counting overlap.",
+  "notes": "Sum of observed nonnegative AIC from precisely the eligible chat completions, not all-phase spend. Existing synthetic pricing unchanged.",
+  "previous_fit": {
+    "sample_size": 46,
+    "evidence_window": {
+      "start": "2026-12-07T17:21:38Z",
+      "end": "2026-12-08T01:10:41Z",
+      "basis": "Actions creation time of matched completed attempts contributing this metric"
     },
-    "after_quantiles": {
-      "p25": 5.12405,
-      "p5": 2.49957,
-      "p50": 7.9136,
-      "p75": 11.7192,
-      "p95": 21.77148
+    "family": "bounded empirical quantile interpolation",
+    "quantiles": {
+      "p5": 0.637209,
+      "p25": 1.017339,
+      "p50": 1.830297,
+      "p75": 6.553269,
+      "p95": 11.193833
     },
-    "relative_deviation_after": {
-      "p50": 3.32367,
-      "p95": 0.944953
+    "goodness_of_fit": {
+      "method": "in-sample KS distance",
+      "value": 0.070804
     }
   },
-  "correlations": {
-    "request_count_vs_turns": {
-      "spearman": 0.9262,
-      "sample_size": 46
+  "simulator": {
+    "sample_size": 6416,
+    "before_quantiles": {
+      "p25": 5.07765,
+      "p5": 2.482125,
+      "p50": 7.8982,
+      "p75": 11.706125,
+      "p95": 21.7825
     },
-    "output_tokens_vs_request_latency": {
-      "spearman": 0.9803,
-      "sample_size": 659
+    "after_quantiles": {
+      "p25": 5.07765,
+      "p5": 2.482125,
+      "p50": 7.8982,
+      "p75": 11.706125,
+      "p95": 21.7825
+    },
+    "relative_deviation_after": {
+      "p50": 4.048996,
+      "p95": 1.141709
     }
   }
 }

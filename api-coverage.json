@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "907cc5dcc99858e6a5e6f82baf9625dfbc28cb05",
-  "run_id": "47962947517",
+  "source_sha": "58c51195f660c7aafa3696fc52f95757f76dd318",
+  "run_id": "47971626692",
   "outcome": "proposed",
-  "scan": "Previous source SHA absent in shallow checkout; refreshed scoped REST/GraphQL caller and simulator route scan at HEAD. Repository ETag support is the proposed draft delta, not yet in source_sha.",
+  "scan": "Prior source SHA not available in this shallow checkout. Reconciled existing inventory with current scoped caller and simulator route scan. No API route implemented in this proposal.",
   "common_http": {
     "faults": [
       "healthy",
@@ -21,7 +21,7 @@
       "Retry-After"
     ],
     "pagination": "History Link next on multi-page repository and run lists.",
-    "conditional_requests": "Ingestion issue detail and proposed repository detail support response-derived stable ETags and bodyless 304 on matching If-None-Match (including weak, list, and wildcard validators). Existing scenario quota and fault windows still apply; Git ref conditional GET is not covered."
+    "conditional_requests": "Ingestion issue detail and repository detail support response-derived stable ETags and bodyless 304 on matching If-None-Match (including weak, list, and wildcard validators). Existing scenario quota and fault windows still apply; Git ref conditional GET is not covered."
   },
   "entries": [
     {
@@ -108,7 +108,7 @@
         "internal/cli/native_management.go",
         "internal/cli/native_setup_auth.go"
       ],
-      "coverage": "Proposed delta: canonical synthetic repository coordinates, stable identity, archived state, visibility and default branch; explicit 404 for unknown/deleted/old names and 405 for non-GET on present repositories. ETag and If-None-Match/304 share existing quota and faults. No pagination, authentication or real repository lookup.",
+      "coverage": "Canonical synthetic repository coordinates, stable identity, archived state, visibility and default branch; explicit 404 for unknown/deleted/old names and 405 for non-GET on present repositories. ETag and If-None-Match/304 share existing quota and faults. No pagination, authentication or real repository lookup.",
       "backlog_id": "repo-conditional-reads",
       "simulator_sources": [
         "server/internal/simulator/api.go",
@@ -206,7 +206,8 @@
       "status": "partial",
       "consuming_sources": [
         "server/internal/githubapp/client.go",
-        "server/internal/server/actions_auth.go"
+        "server/internal/server/actions_auth.go",
+        "internal/cli/dashboard_backfill.go"
       ],
       "coverage": "History implements page/per_page/Link and created lower bound or inclusive range. Lightweight payload lacks native run start/update and workflow metadata.",
       "backlog_id": "repository-run-list-shape"
@@ -224,7 +225,8 @@
       "endpoint": "GET /repos/{owner}/{repo}/actions/runs/{id}",
       "status": "missing",
       "consuming_sources": [
-        "server/internal/collect/projector_remote_value_history.go"
+        "server/internal/collect/projector_remote_value_history.go",
+        "internal/cli/add_workflow_publish.go"
       ],
       "coverage": "History offers attempts, not direct reads. Generic repository metadata fallback is wrong shape.",
       "backlog_id": "direct-run-detail"
@@ -300,7 +302,7 @@
         "server/internal/collectnative/trace.go",
         "server/internal/collectnative/traces.go"
       ],
-      "coverage": "Shared generator for direct TraceService and HTTP ZIP. Agent-phase proxy request counts are generated separately from assistant turns."
+      "coverage": "Shared generator for direct TraceService and HTTP ZIP. Agent-phase proxy request counts are generated separately from assistant turns. Proposed: calibrated per-invocation outputTokens without changing the UAS envelope, timing or pricing."
     },
     {
       "endpoint": "Auxiliary gh-aw archives: experiment assignments, native logs, and token-usage member variants",
@@ -595,6 +597,15 @@
       ],
       "coverage": "No lock-file name selector or path/state detail payload.",
       "backlog_id": "workflow-detail-read"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/actions/workflows/{workflow_file}/runs?head_sha={sha}",
+      "status": "missing",
+      "consuming_sources": [
+        "internal/cli/native_management_runtime.go"
+      ],
+      "coverage": "Named-workflow selector and head_sha filtering are not supported; numeric history workflow routes only handle created, page and per_page.",
+      "backlog_id": "workflow-run-head-sha-filter"
     }
   ]
 }

@@ -1,4 +1,12 @@
 {
+  "sample_size": 548,
+  "quantiles": {
+    "p5": 1402.05,
+    "p25": 2526.5,
+    "p50": 4293.5,
+    "p75": 12829.25,
+    "p95": 37181.45
+  },
   "family": "bounded empirical quantile interpolation",
   "parameters": {
     "probabilities": [
@@ -16,79 +24,91 @@
     ],
     "values": [
       645,
-      1031.18,
-      1416.6,
-      1685,
-      2571,
-      4346,
-      13301,
-      28557,
-      37679.2,
-      62134.08,
+      1013.7,
+      1402.05,
+      1675.2,
+      2526.5,
+      4293.5,
+      12829.25,
+      28372.5,
+      37181.45,
+      61316.16,
       78317
     ]
   },
-  "quantiles": {
-    "p5": 1416.6,
-    "p25": 2571,
-    "p50": 4346,
-    "p75": 13301,
-    "p95": 37679.2
-  },
-  "sample_size": 659,
-  "evidence_window": {
-    "start": "2026-12-07T17:21:38Z",
-    "end": "2026-12-08T01:10:41Z",
-    "basis": "Actions creation time of matched completed attempts contributing this metric"
-  },
   "goodness_of_fit": {
-    "method": "in-sample KS distance",
-    "value": 0.049538
+    "method": "in-sample KS distance (rounded sampling for integers)",
+    "value": 0.048559
+  },
+  "compared_lognormal": {
+    "log_mean": 8.636826,
+    "log_sigma": 1.056843,
+    "ks": 0.120737
   },
   "source_repositories": [
     "github/gh-aw"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "fitted_at": "2026-12-08T01:38:40+00:00",
-  "run_id": "47962947517",
+  "fitted_at": "2026-12-08T02:41:54+00:00",
+  "run_id": "47971626692",
   "outcome": "proposed",
+  "evidence_window": {
+    "start": "2026-12-07T17:50:15Z",
+    "end": "2026-12-08T01:31:46Z",
+    "basis": "Actions creation time of matched completed attempts"
+  },
   "retained_window_union": [
     {
       "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-08T01:10:41Z"
+      "end": "2026-12-08T01:31:46Z"
     }
   ],
-  "window_merge": "30-day evidence-window union. Active fit uses latest deduplicated cohort; overlapping aggregates are not pooled.",
-  "notes": "DurationMs for positive-duration eligible successful agent-phase chat completion requests; classifier and detection paths excluded.",
-  "simulator": {
-    "sample_size": 134768,
-    "before_quantiles": {
-      "p25": 2774.75,
-      "p5": 1523,
-      "p50": 4618,
-      "p75": 14581,
-      "p95": 41876.3
+  "window_merge": "Retained evidence windows from the last 30 days are unioned. Active fit is the latest deduplicated cohort; older aggregate-only evidence cannot be pooled without double-counting overlap.",
+  "notes": "Positive durationMs from the same eligible requests as the output-token fit.",
+  "previous_fit": {
+    "sample_size": 659,
+    "evidence_window": {
+      "start": "2026-12-07T17:21:38Z",
+      "end": "2026-12-08T01:10:41Z",
+      "basis": "Actions creation time of matched completed attempts contributing this metric"
     },
-    "after_quantiles": {
-      "p25": 2774.75,
-      "p5": 1523,
-      "p50": 4618,
-      "p75": 14581,
-      "p95": 41876.3
+    "family": "bounded empirical quantile interpolation",
+    "quantiles": {
+      "p5": 1416.6,
+      "p25": 2571,
+      "p50": 4346,
+      "p75": 13301,
+      "p95": 37679.2
     },
-    "relative_deviation_after": {
-      "p50": 0.062586,
-      "p95": 0.11139
+    "goodness_of_fit": {
+      "method": "in-sample KS distance",
+      "value": 0.049538
     }
   },
-  "correlations": {
-    "request_count_vs_turns": {
-      "spearman": 0.9262,
-      "sample_size": 46
+  "simulator": {
+    "sample_size": 90258,
+    "before_quantiles": {
+      "p25": 2769,
+      "p5": 1526,
+      "p50": 4617,
+      "p75": 14525,
+      "p95": 41939.45
     },
-    "output_tokens_vs_request_latency": {
-      "spearman": 0.9803,
-      "sample_size": 659
+    "after_quantiles": {
+      "p25": 2769,
+      "p5": 1526,
+      "p50": 4617,
+      "p75": 14525,
+      "p95": 41939.45
+    },
+    "relative_deviation_after": {
+      "p50": 0.075346,
+      "p95": 0.127967
     }
+  },
+  "output_latency_spearman": {
+    "observed": 0.97905,
+    "before": 0.981214,
+    "after": 0.981212
   }
 }

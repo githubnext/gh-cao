@@ -1,72 +1,106 @@
 {
-  "family": "rounded bounded lognormal",
-  "parameters": {
-    "log_mean": 2.49624,
-    "log_sigma": 0.58982,
-    "min": 1,
-    "max": 64
-  },
+  "sample_size": 41,
   "quantiles": {
     "p5": 5,
-    "p25": 9,
-    "p50": 13,
-    "p75": 20.25,
-    "p95": 31.25
+    "p25": 8,
+    "p50": 11,
+    "p75": 18,
+    "p95": 25
   },
-  "sample_size": 46,
-  "evidence_window": {
-    "start": "2026-12-07T17:21:38Z",
-    "end": "2026-12-08T01:10:41Z",
-    "basis": "Actions creation time of matched completed attempts contributing this metric"
+  "family": "empirical count PMF",
+  "parameters": {
+    "5": 0.195122,
+    "6": 0.04878,
+    "8": 0.02439,
+    "9": 0.097561,
+    "10": 0.073171,
+    "11": 0.073171,
+    "12": 0.02439,
+    "13": 0.04878,
+    "15": 0.097561,
+    "16": 0.02439,
+    "18": 0.04878,
+    "19": 0.02439,
+    "21": 0.04878,
+    "22": 0.04878,
+    "23": 0.02439,
+    "24": 0.02439,
+    "25": 0.02439,
+    "29": 0.02439,
+    "33": 0.02439
   },
   "goodness_of_fit": {
-    "method": "in-sample KS distance",
-    "value": 0.084102
+    "method": "maximum in-sample frequency error (rounded PMF)",
+    "value": 0
+  },
+  "compared_lognormal": {
+    "log_mean": 2.440023,
+    "log_sigma": 0.564563,
+    "ks": 0.098728
   },
   "source_repositories": [
     "github/gh-aw"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "fitted_at": "2026-12-08T01:38:40+00:00",
-  "run_id": "47962947517",
+  "fitted_at": "2026-12-08T02:41:54+00:00",
+  "run_id": "47971626692",
   "outcome": "proposed",
+  "evidence_window": {
+    "start": "2026-12-07T17:50:15Z",
+    "end": "2026-12-08T01:31:46Z",
+    "basis": "Actions creation time of matched completed attempts"
+  },
   "retained_window_union": [
     {
       "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-08T01:10:41Z"
+      "end": "2026-12-08T01:31:46Z"
     }
   ],
-  "window_merge": "30-day evidence-window union. Active fit uses latest deduplicated cohort; overlapping aggregates are not pooled.",
-  "notes": "Distinct successful agent-phase chat completion request IDs containing usage, including both agent- and user-initiated requests; classifier and detection paths excluded.",
+  "window_merge": "Retained evidence windows from the last 30 days are unioned. Active fit is the latest deduplicated cohort; older aggregate-only evidence cannot be pooled without double-counting overlap.",
+  "notes": "Distinct eligible usage-bearing requests per completed attempt; independent grain from assistant turns.",
+  "previous_fit": {
+    "sample_size": 46,
+    "evidence_window": {
+      "start": "2026-12-07T17:21:38Z",
+      "end": "2026-12-08T01:10:41Z",
+      "basis": "Actions creation time of matched completed attempts contributing this metric"
+    },
+    "family": "rounded bounded lognormal",
+    "quantiles": {
+      "p5": 5,
+      "p25": 9,
+      "p50": 13,
+      "p75": 20.25,
+      "p95": 31.25
+    },
+    "goodness_of_fit": {
+      "method": "in-sample KS distance",
+      "value": 0.084102
+    }
+  },
   "simulator": {
-    "sample_size": 9567,
+    "sample_size": 6416,
     "before_quantiles": {
       "p25": 8,
       "p5": 5,
       "p50": 12,
-      "p75": 18,
-      "p95": 30
+      "p75": 17,
+      "p95": 31
     },
     "after_quantiles": {
       "p25": 8,
       "p5": 5,
       "p50": 12,
-      "p75": 18,
-      "p95": 30
+      "p75": 17,
+      "p95": 31
     },
     "relative_deviation_after": {
-      "p50": 0.076923,
-      "p95": 0.04
+      "p50": 0.090909,
+      "p95": 0.24
     }
   },
-  "correlations": {
-    "request_count_vs_turns": {
-      "spearman": 0.9262,
-      "sample_size": 46
-    },
-    "output_tokens_vs_request_latency": {
-      "spearman": 0.9803,
-      "sample_size": 659
-    }
+  "request_count_vs_turns": {
+    "spearman": 0.91913,
+    "sample_size": 41
   }
 }

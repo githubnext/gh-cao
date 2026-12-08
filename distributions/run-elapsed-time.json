@@ -1,53 +1,102 @@
 {
-  "family": "lognormal",
-  "parameters": {
-    "log_mean": 13.372036,
-    "log_sigma": 0.267782
-  },
+  "sample_size": 41,
   "quantiles": {
-    "p5": 438250,
-    "p25": 537000,
-    "p50": 599500,
-    "p75": 756250,
-    "p95": 1023750
+    "p5": 431000,
+    "p25": 525000,
+    "p50": 583000,
+    "p75": 717000,
+    "p95": 996000
   },
-  "sample_size": 46,
-  "evidence_window": {
-    "start": "2026-12-07T17:21:38Z",
-    "end": "2026-12-08T01:10:41Z",
-    "basis": "Actions creation time of matched completed attempts contributing this metric"
+  "family": "bounded empirical quantile interpolation",
+  "parameters": {
+    "probabilities": [
+      0,
+      0.01,
+      0.05,
+      0.1,
+      0.25,
+      0.5,
+      0.75,
+      0.9,
+      0.95,
+      0.99,
+      1
+    ],
+    "values": [
+      396000,
+      408000,
+      431000,
+      439000,
+      525000,
+      583000,
+      717000,
+      944000,
+      996000,
+      1003200,
+      1008000
+    ]
   },
   "goodness_of_fit": {
-    "method": "in-sample KS distance",
-    "value": 0.11931
+    "method": "in-sample KS distance (rounded sampling for integers)",
+    "value": 0.082316
+  },
+  "compared_lognormal": {
+    "log_mean": 13.324082,
+    "log_sigma": 0.25335,
+    "ks": 0.117331
   },
   "source_repositories": [
     "github/gh-aw"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "fitted_at": "2026-12-08T01:38:40+00:00",
-  "run_id": "47962947517",
+  "fitted_at": "2026-12-08T02:41:54+00:00",
+  "run_id": "47971626692",
   "outcome": "proposed",
+  "evidence_window": {
+    "start": "2026-12-07T17:50:15Z",
+    "end": "2026-12-08T01:31:46Z",
+    "basis": "Actions creation time of matched completed attempts"
+  },
   "retained_window_union": [
     {
       "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-08T01:10:41Z"
+      "end": "2026-12-08T01:31:46Z"
     }
   ],
-  "window_merge": "30-day evidence-window union. Active fit uses latest deduplicated cohort; overlapping aggregates are not pooled.",
-  "notes": "Completed matching Actions attempt updated_at minus created_at in ms, including any queue time.",
+  "window_merge": "Retained evidence windows from the last 30 days are unioned. Active fit is the latest deduplicated cohort; older aggregate-only evidence cannot be pooled without double-counting overlap.",
+  "notes": "Actions updated_at minus run_started_at. The simulator currently assigns the same timestamp to both in nativeRun.",
+  "previous_fit": {
+    "sample_size": 46,
+    "evidence_window": {
+      "start": "2026-12-07T17:21:38Z",
+      "end": "2026-12-08T01:10:41Z",
+      "basis": "Actions creation time of matched completed attempts contributing this metric"
+    },
+    "family": "lognormal",
+    "quantiles": {
+      "p5": 438250,
+      "p25": 537000,
+      "p50": 599500,
+      "p75": 756250,
+      "p95": 1023750
+    },
+    "goodness_of_fit": {
+      "method": "in-sample KS distance",
+      "value": 0.11931
+    }
+  },
   "simulator": {
-    "sample_size": 9567,
+    "sample_size": 8000,
     "before_quantiles": {
-      "p25": 0,
       "p5": 0,
+      "p25": 0,
       "p50": 0,
       "p75": 0,
       "p95": 0
     },
     "after_quantiles": {
-      "p25": 0,
       "p5": 0,
+      "p25": 0,
       "p50": 0,
       "p75": 0,
       "p95": 0
