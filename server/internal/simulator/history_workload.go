@@ -17,6 +17,7 @@ type historyWorkload struct {
 	turns       [historyLongTurnsMin + historyLongTurnsSpan - 1]historyTurn
 	proxyMillis int
 	priceWeight int
+	toolCalls   int
 }
 
 // Plan the existing draws before serialization so each request can receive a
@@ -69,6 +70,7 @@ func (w *historyWorkload) draw(run HistoricalRun, seed int64, rng *rand.Rand, tu
 		if turn == turns || (turn > 1 && rng.IntN(4) == 0) {
 			continue
 		}
+		w.toolCalls++
 		t.tool = [...]string{"get_file_contents", "list_issues"}[rng.IntN(2)]
 		t.toolDuration, t.size, t.inputSize = 10+rng.IntN(600), 128+rng.IntN(8192), 32+rng.IntN(128)
 	}

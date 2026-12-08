@@ -246,6 +246,9 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 		event("model.config", "workflow", `{"routing":{"enabled":true,"goal":"cost","mode":"economy"}}`)
 	}
 	event("session.start", "agent", `{"sessionId":"synthetic-%d","sourceEngine":"copilot","model":"synthetic-model"}`, run.ID)
+	requests := historyRequestCount(run, seed, turns)
+	idle := historySessionIdle(run, seed, requests)
+	elapsed += idle.startup
 	// Keep prose generation independent of timing and tool choices.
 	prose := rand.New(rand.NewPCG(uint64(run.ID), ^uint64(seed))) // #nosec G115,G404 -- deterministic fixture text.
 	event("prompt.user", "prompt", `{"content":%q}`, historyText(prose))
@@ -258,14 +261,13 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 			`{"schema":"model-routing/v0.28.70","stage":"selection","provider":"copilot","objective":{"goal":"cost","mode":"economy"},"labels":{"task_type":"chore","scope":"repository","task_complexity":%q},"mode":"economy","classifierAttempts":1,"degradedClassification":false,"selectedModel":"synthetic-model","selectedEffort":%q,"router":{"name":"gh-aw-router","version":"0.1.3"},"latencyMs":%d,"eligibleChoices":3,"catalogueOverlap":3}`,
 			route.complexity, route.effort, route.latencyMs)
 	}
-	requests := historyRequestCount(run, seed, turns)
 	var workload historyWorkload
 	workload.draw(run, seed, rng, turns, requests, serialize)
 	var totalAIC int
 	if serialize {
 		totalAIC = historySessionAIC(run, seed, workload.proxyMillis)
 	}
-	var requestNumber, cumulativeWeight, allocatedAIC int
+	var requestNumber, cumulativeWeight, allocatedAIC, tools, allocatedIdle int
 	for turn := 1; turn <= turns; turn++ {
 		plan := workload.turns[turn-1]
 		for requestNumber < plan.throughRequest {
@@ -297,6 +299,13 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 		if plan.tool == "" {
 			continue
 		}
+		// Allocate the sampled inter-call budget at tool boundaries without
+		// changing any request or tool duration. Cumulative shares avoid loss
+		// from rounding individual gaps.
+		tools++
+		nextIdle := idle.between * tools / workload.toolCalls
+		elapsed += nextIdle - allocatedIdle
+		allocatedIdle = nextIdle
 		id := "synthetic-call-" + strconv.Itoa(turn)
 		event("tool.execution_start", "agent", `{"toolCallId":"%s","toolName":"%s"}`, id, plan.tool)
 		duration, size := plan.toolDuration, plan.size
@@ -308,6 +317,7 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 		event("mcp.tool_call", "mcp", `{"serverName":"github","toolName":"%s","toolCallId":"%s","status":"success","durationMs":%d,"inputSize":%d,"outputSize":%d}`, plan.tool, id, duration, plan.inputSize, size)
 		event("tool.execution_complete", "agent", `{"toolCallId":"%s","success":true}`, id)
 	}
+	elapsed += idle.wrapup
 	if route.routed {
 		// The collector compares the routed main requests with the cost of a
 		// named baseline model and records which usage sources it read.
