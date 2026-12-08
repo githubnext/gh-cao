@@ -99,6 +99,36 @@ belong in that demo. Agents receive neither Pages deployment permission nor
 mode-promotion authority. See [Actions artifacts and the Pages demo](deployment-actions.md)
 for publication and legacy-data migration boundaries.
 
+## Hosted deployment and campaign visibility
+
+A hosted dashboard is not a control plane and does not install campaigns.
+Prepare a control repository with `.github/workflows/cao.json`, the
+`cao-validate.yml` workflow and shared CAO runtime; then install a selected,
+reviewed campaign with `gh cao add` at a pinned catalog commit. Review its
+workflow sources and generated locks, `.github/aw/campaigns/` ownership
+record, and campaign and worker entries in policy. Commit the workflow and
+policy changes together; retain explicit target scope and `review` mode.
+See [setup](setup-reference.md) and [campaign-level control](#campaign-level-control).
+
+Install the gh-aw version required by the selected catalog revision and
+control policy. In this checkout, the root and campaign manifests require
+`v1.4.8`, and the control policy pins `v1.4.8`. Older releases, including
+`v0.3.0`, have a bare-only inventory producer; campaign-bearing inventory
+requires a reviewed revision containing the newer producer and compatible runtime.
+
+The operator produces and reviews native inventory from the control repository
+at an immutable commit, pins its digest in PostgreSQL, and configures the
+hosted collector with that same digest. The collector publishes the inventory
+to canonical PostgreSQL and the hosted dashboard queries that projection;
+collection of runs by itself does not register campaigns. A displayed campaign
+does not prove enablement, readiness, or authority to run. Treat missing or
+partial evidence as incomplete.
+
+For the producer command, credentials, Azure bundle requirements, and safe
+redeployment when inventory changes, see
+[Campaigns and reviewed inventory](deployment-azure.md#campaigns-and-reviewed-inventory)
+and [Changing a pinned inventory](deployment-azure.md#changing-a-pinned-inventory).
+
 ## `workflow_dispatch` Runs
 
 A `workflow_dispatch` run can set the `target_repo`, `max_repos`, `rollout_percent`, `safe_output_mode`, and `safe_output_repo` workflow inputs. These DispatchOps runs are useful for a controlled canary or incident diagnosis. They do not update checked-in policy. Mode and numeric requests may narrow the resolved campaign policy but cannot widen it.

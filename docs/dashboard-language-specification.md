@@ -1362,12 +1362,25 @@ available page without loading it. Commands and command-output require
 `cli-queue`; Governance requires `admin`, independently of queue availability.
 
 A source requirement enables navigation only for non-empty, available query
-results, including partial evidence. Missing, empty or unavailable results
-disable links; direct routes show `message` without loading page queries or
+results, including partial evidence, unless it declares `empty-state`. Missing,
+empty or unavailable results otherwise disable links; direct routes show `message` without loading page queries or
 chunks. Shell queries and lazy stubs preserve prerequisites. Dashboard-owned,
 abort-scoped background subscriptions refresh navigation and active gated pages
 on revisions. Combined capability and source requirements must both hold.
 These presentation gates grant no data access or execution authority.
+
+`requires.empty-state` may be declared only with `source`; it contains a
+non-empty `message` and a non-empty `links` sequence of Section 9.1 link
+objects. When that source has `empty` availability and zero rows, navigation
+remains enabled and the presenter shows the message and links instead of
+loading page queries or chunks. Missing or unavailable sources retain the
+unavailable state. Empty results may be partial, stale, or of unknown quality;
+the authored message must not treat them as proof of absence and must disclose
+that evidence may be incomplete or out of date. Authors must select a
+prerequisite query whose scope is appropriate to the message; page-level
+interactive filters are not applied to background prerequisite subscriptions.
+Transitions between empty, available and unavailable states refresh the active
+page.
 
 A table or list encoding may declare row `actions`. A `copy-prompt` action materializes an intent as an icon-and-label button and may reference a row-placed `gh agent-task create --from-file -` CLI action by `action` ID. In server-authorized CLI-action mode the prompt preview then starts an agent task after explicit approval; in other modes it retains the clipboard control. A `cli-action` action references a dashboard CLI action by `action` ID and is rendered only in server-authorized CLI-action mode; its `context` fields provide validated scalar values for `{{field}}` tokens in the declared command. Each action declares `level: explore | propose | operate` independently of presentation, and may declare a concrete `verb` and canonical Octicon `icon`; omitted icons resolve from the semantic level and verb. Existing actions without a level migrate as `propose` for prompts and `operate` for CLI commands. The dashboard's `cli-actions` declarations use the same `level` and optional `verb` keys; an explicit row action may override the referenced command's level. An `explore` CLI command must be a supported read-only operation without optional boolean arguments; this is a safety validation, not a rule for inferring level. The `label` may be omitted to use `Investigate` or `Propose fix`; operational actions must supply a concrete label. Each action has a non-empty `presentation` and a non-empty `context` sequence of unique source fields. An action may use `when` with a source field and scalar `equals` value to limit the action to rows whose field has the same scalar type and value. Activating a prompt action opens a modal preview containing the complete prompt; opening the preview does not write to the clipboard or start a task. Activating a CLI action opens the same per-run command approval used by dashboard-level CLI actions. The prompt contains the intent followed by only the available scalar values selected by `context`, serialized as an ordered JSON object and explicitly identified as untrusted data. Link objects contribute only their HTTPS `href`. Authors do not interpolate row values into prompt intents, and undeclared row fields are not copied.
 

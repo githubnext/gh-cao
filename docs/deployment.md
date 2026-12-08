@@ -70,7 +70,11 @@ The browser uses server-side PostgreSQL queries; a hosted failure does not
 switch to browser storage or the Pages deployment.
 
 > [!NOTE]
-> Your credential profile still matters for server-backed deployments. Acquire operational evidence explicitly through a trusted direct manifest or native collection. Dashboard users sign in separately through GitHub OAuth. Independently configured hosted native collection requires its own GitHub App and enrollment; it is not supported by the base Container Apps review bundle.
+> Your credential profile still matters for server-backed deployments. Dashboard
+> users sign in separately through GitHub OAuth. The base Container Apps bundle
+> includes native collection, but its GitHub App, reviewed inventory and
+> enrollment require separate operator preparation and verification. See
+> [Campaigns and reviewed inventory](deployment-azure.md#campaigns-and-reviewed-inventory).
 
 ## About the shared data flow
 

@@ -19,11 +19,14 @@ Install the native CAO CLI, the [Aspire CLI](https://aspire.dev/get-started/inst
 17.0.0 and the official standalone
 [Bicep CLI](https://learn.microsoft.com/azure/azure-resource-manager/bicep/install)
 on `PATH`. Run generation from a gh-cao checkout, or pass `--apphost` pointing
-at `server/aspire/apphost.go` in an extracted `cao-azure` release asset:
+at `server/aspire/apphost.go` in an extracted `cao-azure` release asset.
+First prepare and review the native inventory described below, then set its
+digest in the requirements before generating the bundle:
 
 ```sh
 gh cao deploy init --deployment azure-container-apps --out /private/operator/containers.yaml
-# Replace sample identities, networks, secret names and PostgreSQL secret versions.
+# Replace sample identities, networks, secret names, PostgreSQL secret versions
+# and nativeInventoryDigest with reviewed values.
 gh cao deploy generate --config /private/operator/containers.yaml \
   --out /private/operator/containers-plan
 gh cao deploy check /private/operator/containers-plan
@@ -38,6 +41,55 @@ credentials, install GitHub Apps or verify live prerequisites. Operators
 separately review and execute the Container Apps templates. See
 [deployment bundle generation](deployment-topology.md#azure-container-apps)
 for the complete parameter and activation contract.
+
+## Campaigns and reviewed inventory
+
+Dashboard deployment does not install a campaign. First set up the control
+repository and review its baseline `.github/workflows/cao.json`, CAO validation
+workflow and shared runtime. Install an approved, pinned campaign with
+`gh cao add`, review its installed workflow sources, generated locks and
+`.github/aw/campaigns/` ownership record, and commit the workflow and policy
+together. The campaign and its workers must be declared in policy; installation
+alone does not enable execution or authorize targets. Start with one explicitly
+scoped target in `review`, and follow the separate
+[campaign rollout gates](rollout-and-routing.md) before any live work.
+The [setup reference](setup-reference.md) describes the baseline and credentials.
+
+Use the gh-aw minimum from the **selected catalog revision**, not an assumed
+version from an older release. This checkout's root and campaign manifests
+require `v1.4.8`, and its control policy pins `v1.4.8`; a different release
+can require a different version. Older releases, including `v0.3.0`, have a
+bare-only inventory producer and cannot produce campaign-bearing inventory.
+Use a reviewed CAO revision containing the campaign-capable producer and
+compatible runtime rather than assuming any particular release includes it.
+
+The hosted collector reads a separately reviewed, digest-pinned native
+inventory. It projects the control repository's policy and installed campaign
+metadata into canonical PostgreSQL; the dashboard queries that projection.
+Collection of runs alone does not register campaigns, and a campaign's
+presence in the dashboard does not grant rollout authority. The collection
+App's installations and access bound the evidence it can collect, independently
+of policy. Missing or partial evidence is not proof of no campaigns.
+
+From a matching gh-cao **checkout** with Node.js, root dependencies and an
+authenticated `gh` able to read the control repository's policy, source tree,
+and file contents at the reviewed commit:
+
+```sh
+node server/kubernetes/review-inventory.mjs OWNER/CONTROL_REPO COMMIT_SHA ./inventory.json
+```
+
+Use the full immutable 40-character commit SHA, not a branch. Review the
+produced file and its printed SHA-256 digest; keep the file private and use that
+exact digest as `azure.parameters.nativeInventoryDigest` when generating the
+bundle. The output path must not already exist. The producer bounds combined
+GitHub responses to 16 MiB and source files to 1,000, rejects missing
+policy-declared campaign orchestrators, and skips installed campaigns absent
+from policy. It does not establish campaign readiness or execution authority.
+The `cao-azure` release asset
+contains the AppHost for bundle generation but does **not** contain
+`server/kubernetes`; it is not sufficient to run this producer. Use a
+checkout of the matching reviewed revision, not a mismatched release asset.
 
 ## Azure resources and boundaries
 
@@ -89,10 +141,20 @@ Follow the generated runbook for the exact reviewed configuration:
    use the `provisioning` phase with the provisioning image repository and
    SHA-256 digest to deploy the manual job definition. Use the same reviewed
    bundle across phases so its pinned PostgreSQL secret versions cannot drift.
-3. Run privileged database provisioning to successful completion, then pin
-   the reviewed source inventory with `cao-dashboard provision-inventory`
-   using the bundle's `nativeInventoryDigest`. Neither ARM dependencies nor bundle checks run or verify these steps. Do
-   not silently substitute empty or synthetic demo data.
+3. Run privileged database provisioning to successful completion. From an
+   operator-controlled environment with network access to the private database,
+   the reviewed inventory file and the appropriate provisioned PostgreSQL
+   runtime credentials, use the matching `cao-dashboard` binary to pin it:
+
+   ```sh
+   cao-dashboard provision-inventory --source ./inventory.json \
+     --sha256 "<reviewed-nativeInventoryDigest>" --namespace azure-dashboard
+   ```
+
+   Supply the database connection through `CAO_POSTGRES_URL` without putting
+   credentials in command arguments or logs. Neither ARM dependencies nor
+   bundle checks run or verify these steps. Do not silently substitute empty
+   or synthetic demo data.
 4. Only after independent verification, review and deploy the `runtime` phase
    with the dashboard and collector image digests. It deploys the
    web app, the always-on collector and the manual backfill job. The web and
@@ -112,6 +174,25 @@ Keep schema-owner credentials out of the web runtime and collector, and keep the
 Provisioning, acquisition enrollment and CAO rollout authority are separate:
 infrastructure credentials and a successful deployment never authorize new
 repositories, operations, safe outputs or live mode.
+
+### Changing a pinned inventory
+
+`provision-inventory` is idempotent for the same reviewed inventory; it rejects
+a different inventory in the same canonical namespace. Redeploying images or
+changing `nativeInventoryDigest` alone does not replace the pin. The current
+Azure AppHost hard-codes canonical `azure-dashboard` and operational
+`azure-dashboard-operational`; its bundle has no namespace parameter. Do not
+rely on a local Aspire `CAO_DATABASE_NAMESPACE` override for Azure.
+
+For a changed policy or campaign inventory, prepare and review a new inventory
+and bundle. Until a supported Azure inventory replacement or namespace
+selection procedure is available, use a separately provisioned deployment with
+a fresh PostgreSQL database and distinct deployment resources, provision and
+pin the new inventory there, and validate collection and sign-in before an
+operator-controlled cutover. Plan migration or retention of the old operational
+state, audit history, secrets and backups separately; a fresh database is not a
+transparent in-place upgrade. Keep the prior deployment for an approved rollback
+and do not delete data as a shortcut to changing the pin.
 
 ## Teardown of v0.4.0 private networking
 

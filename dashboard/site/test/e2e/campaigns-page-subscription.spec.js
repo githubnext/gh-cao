@@ -2,6 +2,43 @@ import { authoritativeDashboard, expect, registerSmokeRoutes, selectViewMode, te
 
 registerSmokeRoutes();
 
+test('Campaigns shows an honest empty state and updates as inventory changes', async ({ page }) => {
+  const dashboard = authoritativeDashboard.dashboard;
+  const campaigns = dashboard.pages.find((/** @type {{ id: string }} */ candidate) => candidate.id === 'campaigns');
+  const model = { ...authoritativeDashboard, dashboard: { ...dashboard, pages: [campaigns] } };
+  await page.evaluate(async documentModel => {
+    const { renderDashboard } = await import(`${location.origin}/src/presenter.js`);
+    const name = 'campaign-navigation-availability';
+    /** @param {'available'|'empty'|'unavailable'} availability @param {Array<Record<string, unknown>>} rows @returns {Record<string, import('../../src/presenter.js').LogicalSourceInput>} */
+    const source = (availability, rows) => ({ [name]: {
+      source: name, rows, metadata: { availability, completeness: 'partial', freshness: 'unknown',
+        'as-of': '2026-11-06T12:00:00Z', 'retrieved-at': '2026-11-06T12:00:00Z',
+        'source-id': name, 'source-kind': 'derived' }
+    } });
+    /** @type {import('../../src/presenter.js').PageSourceLoader} */
+    const loader = Object.assign(async () => ({}), {
+      subscribeBackgroundSources: async (/** @type {string[]} */ _names, /** @type {import('../../src/presenter.js').PageSourceLoadOptions} */ options) => {
+        Reflect.set(window, '__updateCampaignPrerequisite',
+          (/** @type {'available'|'empty'|'unavailable'} */ availability, /** @type {Array<Record<string, unknown>>} */ rows) =>
+            options.onUpdate(source(availability, rows)));
+        return source('empty', []);
+      }
+    });
+    history.replaceState({}, '', '#page-campaigns');
+    document.querySelector('#root')?.replaceChildren(renderDashboard({ document: documentModel, sources: {}, loadPageSources: loader }));
+  }, model);
+  const root = page.locator('[data-page-id="campaigns"]');
+  await expect(root.locator('[data-view-state="empty"]')).toContainText('No campaigns to show');
+  await expect(root).toContainText('may be incomplete or out of date');
+  await expect(root.getByRole('link', { name: 'Explore the campaign catalog' })).toHaveAttribute('href', 'https://githubnext.github.io/gh-cao/catalog/');
+  await expect(root.getByRole('link', { name: 'Read rollout guidance' })).toHaveAttribute('href', 'https://githubnext.github.io/gh-cao/rollout-and-routing/');
+  await page.evaluate(() => Reflect.get(window, '__updateCampaignPrerequisite')('unavailable', []));
+  await expect(root.locator('[data-view-state="unavailable"]')).toBeVisible();
+  await expect(root).not.toContainText('No campaigns to show');
+  await page.evaluate(() => Reflect.get(window, '__updateCampaignPrerequisite')('empty', []));
+  await expect(root.locator('[data-view-state="empty"]')).toBeVisible();
+});
+
 test('page-bound Campaigns loads its second page through the production continuation loader', async ({ page }) => {
   const dashboard = authoritativeDashboard.dashboard;
   const campaigns = dashboard.pages.find((/** @type {{ id: string }} */ candidate) => candidate.id === 'campaigns');

@@ -33,10 +33,23 @@ export function pageRequiredSource(page) {
  * @param {Record<string, { rows?: unknown[], metadata?: Record<string, unknown> } | undefined>} sources
  */
 export function pageSourceAvailable(page, sources) {
+  return pageSourceState(page, sources) !== 'unavailable';
+}
+
+/**
+ * @param {unknown} page
+ * @param {Record<string, { rows?: unknown[], metadata?: Record<string, unknown> } | undefined>} sources
+ * @returns {'ready'|'empty'|'unavailable'}
+ */
+export function pageSourceState(page, sources) {
   const name = pageRequiredSource(page);
-  if (!name) return true;
+  if (!name) return 'ready';
   const source = sources[name];
-  return Boolean(source?.rows?.length) && (source?.metadata?.availability ?? 'available') === 'available';
+  if (source?.rows?.length && (source.metadata?.availability ?? 'available') === 'available') return 'ready';
+  const requirement = typeof page === 'object' && page !== null ? Reflect.get(page, 'requires') : null;
+  if (requirement && typeof requirement === 'object' && Reflect.get(requirement, 'empty-state')
+      && source?.rows?.length === 0 && source.metadata?.availability === 'empty') return 'empty';
+  return 'unavailable';
 }
 
 /** @param {Document} [document] @returns {DashboardDataBackend} */

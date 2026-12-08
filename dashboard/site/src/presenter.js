@@ -51,7 +51,7 @@ import { enablePullRefresh } from './components/pull-refresh.js';
 import { resolveModeIndicator } from './components/mode-indicator.js';
 import { createDebug } from './debug.js';
 import { navigationIndicatorSourceNames } from './navigation-indicator.js';
-import { dashboardDataBackend, pageCapabilityAvailable, pageRequiredSource, pageSourceAvailable, viewBackendAvailable, viewBackendHidden, viewBackendUnavailableMessage } from './view-availability.js';
+import { dashboardDataBackend, pageCapabilityAvailable, pageRequiredSource, pageSourceState, viewBackendAvailable, viewBackendHidden, viewBackendUnavailableMessage } from './view-availability.js';
 import { dashboardViewSourceNames as getViewSources, normalizeViewFilters, viewDataSourceNames, viewFilterControls, viewFilterSourceNames } from './view-filter-contract.js';
 import { captureCardFilterState, renderCardFilterBar, restoreCardFilterState } from './components/card-filter-bar.js';
 
@@ -87,11 +87,12 @@ import {
  */
 
 /**
- * @typedef {{ id: string, kind: 'built-in', page: string, title?: string, ['navigation-label']?: string, ['navigation-indicator']?: Record<string, unknown>, description?: string, tooltip?: import('./components/dashboard-header.js').PageTooltip, requires?: { capability?: 'cli-queue'|'admin', source?: string, message?: string }, icon?: string, ['class-name']?: string, experimental?: boolean, ['filter-bar']?: boolean, ['view-mode-control']?: boolean, ['pull-refresh']?: boolean, ['mode-indicator']?: boolean, ['query-binding']?: 'view'|'page', form?: Record<string, unknown>, chunk?: string, ['source-names']?: string[], ['lazy-source-names']?: string[], ['table-source-names']?: string[], definition?: { views?: Array<unknown>, sections?: PresentablePageSection[], ['data-state']?: Record<string, boolean> } }} PresentableBuiltInPage
+ * @typedef {{ capability?: 'cli-queue'|'admin', source?: string, message?: string, ['empty-state']?: { message: string, links: Array<{ href: string, label: string }> } }} PageRequirement
+ * @typedef {{ id: string, kind: 'built-in', page: string, title?: string, ['navigation-label']?: string, ['navigation-indicator']?: Record<string, unknown>, description?: string, tooltip?: import('./components/dashboard-header.js').PageTooltip, requires?: PageRequirement, icon?: string, ['class-name']?: string, experimental?: boolean, ['filter-bar']?: boolean, ['view-mode-control']?: boolean, ['pull-refresh']?: boolean, ['mode-indicator']?: boolean, ['query-binding']?: 'view'|'page', form?: Record<string, unknown>, chunk?: string, ['source-names']?: string[], ['lazy-source-names']?: string[], ['table-source-names']?: string[], definition?: { views?: Array<unknown>, sections?: PresentablePageSection[], ['data-state']?: Record<string, boolean> } }} PresentableBuiltInPage
  */
 
 /**
- * @typedef {{ id: string, kind: 'custom', title?: string, ['navigation-label']?: string, ['navigation-indicator']?: Record<string, unknown>, description?: string, tooltip?: import('./components/dashboard-header.js').PageTooltip, requires?: { capability?: 'cli-queue'|'admin', source?: string, message?: string }, icon?: string, ['class-name']?: string, experimental?: boolean, ['filter-bar']?: boolean, ['view-mode-control']?: boolean, ['pull-refresh']?: boolean, ['mode-indicator']?: boolean, ['retain-on-navigation']?: boolean, ['query-binding']?: 'view'|'page', form?: Record<string, unknown>, chunk?: string, ['source-names']?: string[], ['lazy-source-names']?: string[], ['table-source-names']?: string[], route?: { ['hash-query-parameter']?: string, ['navigation-page']?: string, ['availability-view']?: string, ['availability-message']?: string, ['partial-message']?: string, ['title-format']?: 'title-case', breadcrumbs?: import('./components/dashboard-header.js').RouteBreadcrumb[] }, views: unknown[], sections?: PresentablePageSection[] }} PresentableCustomPage
+ * @typedef {{ id: string, kind: 'custom', title?: string, ['navigation-label']?: string, ['navigation-indicator']?: Record<string, unknown>, description?: string, tooltip?: import('./components/dashboard-header.js').PageTooltip, requires?: PageRequirement, icon?: string, ['class-name']?: string, experimental?: boolean, ['filter-bar']?: boolean, ['view-mode-control']?: boolean, ['pull-refresh']?: boolean, ['mode-indicator']?: boolean, ['retain-on-navigation']?: boolean, ['query-binding']?: 'view'|'page', form?: Record<string, unknown>, chunk?: string, ['source-names']?: string[], ['lazy-source-names']?: string[], ['table-source-names']?: string[], route?: { ['hash-query-parameter']?: string, ['navigation-page']?: string, ['availability-view']?: string, ['availability-message']?: string, ['partial-message']?: string, ['title-format']?: 'title-case', breadcrumbs?: import('./components/dashboard-header.js').RouteBreadcrumb[] }, views: unknown[], sections?: PresentablePageSection[] }} PresentableCustomPage
  */
 
 /**
@@ -466,13 +467,22 @@ export function renderDashboard(input) {
         };
         return renderedPage instanceof Promise ? renderedPage.then(annotate) : annotate(renderedPage);
       };
-      if (!pageSourceAvailable(resolvedPage(), navigationSources.get())) {
+      const prerequisite = pageSourceState(resolvedPage(), navigationSources.get());
+      if (prerequisite !== 'ready') {
         const page = resolvedPage();
         const unavailable = renderPagePlaceholder(page);
         unavailable.removeAttribute('data-page-pending');
-        unavailable.dataset.pagePrerequisiteUnavailable = 'true';
-        unavailable.append(renderCustomViewState(pageId, getPageTitle(page), pageRequiredSource(page) ?? '', 'unavailable',
-          [], 'h2', page.requires?.message ?? 'Required data is unavailable.'));
+        const empty = prerequisite === 'empty' ? page.requires?.['empty-state'] : undefined;
+        if (!empty) unavailable.dataset.pagePrerequisiteUnavailable = 'true';
+        const section = renderCustomViewState(pageId, getPageTitle(page), pageRequiredSource(page) ?? '', empty ? 'empty' : 'unavailable',
+          [], 'h2', empty?.message ?? page.requires?.message ?? 'Required data is unavailable.');
+        if (empty) {
+          const body = section.querySelector('.view-state-card-body');
+          body?.append(h('p', null, ...empty.links.flatMap((link, index) => [
+            ...(index ? [' · '] : []), h('a', externalAnchorAttrs(link.href, link.label), link.label)
+          ])));
+        }
+        unavailable.append(section);
         return unavailable;
       }
       const page = resolvedPage();
@@ -492,7 +502,7 @@ export function renderDashboard(input) {
     )))
   );
   enableNavigationIndicatorUpdates(root, pages, input.loadPageSources, dashboardOwner.signal, (next) => {
-    const changed = pages.filter((page) => pageSourceAvailable(page, navigationSources.get()) !== pageSourceAvailable(page, next))
+    const changed = pages.filter((page) => pageSourceState(page, navigationSources.get()) !== pageSourceState(page, next))
       .map((page) => page.id);
     navigationSources.set(next);
     syncDashboardNavigationAvailability(root, pages, next);

@@ -5499,8 +5499,8 @@
     {
       "id": "campaign-navigation-availability",
       "subject": "Detect available campaign inventory for dashboard navigation.",
-      "objective": "Enable Campaigns only when collected campaign information is present.",
-      "acceptance": "Return at most one canonical campaign identity; missing or empty inventory does not enable Campaigns, and partial inventory does not imply complete campaign coverage.",
+      "objective": "Find campaigns to show without applying page filters.",
+      "acceptance": "Return at most one canonical campaign identity; an empty or incomplete inventory does not establish an empty policy.",
       "description": "",
       "parameters": [],
       "sources": [

@@ -3,7 +3,7 @@ import { DATABASE_QUERY_SOURCE_TABLES } from './specification.js';
 import { BUILT_IN_PAGE_KEYS, BUILT_IN_PAGE_VALUES, CUSTOM_PAGE_KEYS, BUILT_IN_PAGE_DATA_STATE_KEYS, BUILT_IN_PAGE_DEFINITION_KEYS, ERROR_CODES, IDENTIFIER_PATTERN, NAVIGATION_INDICATOR_KEYS, NAVIGATION_SECTION_KEYS, PAGE_ROUTE_KEYS, PAGE_ROUTE_TITLE_FORMAT_VALUES, PAGE_ROUTE_TAB_KEYS, MAX_PAGE_ROUTE_TABS, PAGE_ICON_VALUES, PAGE_KIND_VALUES, PAGE_SECTION_KEYS, PAGE_SECTION_LAYOUT_VALUES, QUERY_SOURCE_VALUES, TOOLTIP_KEYS, BUILT_IN_PAGE_REQUIRED_SOURCES, BUILT_IN_PAGE_REQUIRED_FIELDS, VIEW_ELEMENT_VALUES } from './specification.js';
 import { validateView, validateViewActions, validateViewFilterBar, validateViewDataArguments, validateListDrill, validateTableActions, validateProgressiveDisclosure, validateGraphicalLayout, validatePageForm } from './validator-views.js';
 import { validateSource, sourceFieldNames, validateSourceSequence } from './validator-queries.js';
-import { validateRequiredIdentifier, validateStringField, validateSemanticMetadataLength, validateOptionalStringField, validateObjectKeys, createError, isPlainObject, getValueNodeByKey, getSequenceItemNode } from './validator-common.js';
+import { validateLinkObject, validateRequiredIdentifier, validateStringField, validateSemanticMetadataLength, validateOptionalStringField, validateObjectKeys, createError, isPlainObject, getValueNodeByKey, getSequenceItemNode } from './validator-common.js';
 import { createDebug } from './debug.js';
 
 /** @typedef {import('./validator.js').ValidationError} ValidationError */
@@ -168,7 +168,8 @@ export function validatePage(page, pageNode, path, pageIds, errors) {
     if (!isPlainObject(page.requires)) {
       errors.push(createError(ERROR_CODES.missingOrInvalidRequiredField, 'page requires must be a mapping.', requiresPath));
     } else {
-      validateObjectKeys(getValueNodeByKey(pageNode, 'requires'), ['capability', 'source', 'message'], requiresPath, errors);
+      const requiresNode = getValueNodeByKey(pageNode, 'requires');
+      validateObjectKeys(requiresNode, ['capability', 'source', 'message', 'empty-state'], requiresPath, errors);
       if (page.requires.capability === undefined && page.requires.source === undefined) {
         errors.push(createError(ERROR_CODES.missingOrInvalidRequiredField,
           'page requires must declare a capability or source.', requiresPath));
@@ -179,6 +180,21 @@ export function validatePage(page, pageNode, path, pageIds, errors) {
       }
       if (page.requires.source !== undefined) validateSource(page.requires.source, `${requiresPath}.source`, errors);
       validateOptionalStringField(page.requires.message, `${requiresPath}.message`, errors);
+      if (page.requires['empty-state'] !== undefined) {
+        const empty = page.requires['empty-state'];
+        const emptyPath = `${requiresPath}.empty-state`;
+        if (!isPlainObject(empty) || page.requires.source === undefined) {
+          errors.push(createError(ERROR_CODES.missingOrInvalidRequiredField, 'empty-state requires a source and a mapping.', emptyPath));
+        } else {
+          validateObjectKeys(getValueNodeByKey(requiresNode, 'empty-state'), ['message', 'links'], emptyPath, errors);
+          validateStringField(empty.message, `${emptyPath}.message`, true, errors);
+          if (!Array.isArray(empty.links) || !empty.links.length) {
+            errors.push(createError(ERROR_CODES.missingOrInvalidRequiredField, 'empty-state links must be a non-empty sequence.', `${emptyPath}.links`));
+          } else {
+            empty.links.forEach((link, index) => validateLinkObject(link, `${emptyPath}.links[${index}]`, 'empty-state link', errors));
+          }
+        }
+      }
     }
   }
   validateOptionalStringField(page['navigation-label'], `${path}.navigation-label`, errors);

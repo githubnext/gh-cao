@@ -2,7 +2,14 @@
   "page": "campaigns",
   "requires": {
     "source": "campaign-navigation-availability",
-    "message": "Campaign information is unavailable. Collect campaign inventory to enable this view."
+    "message": "Campaign information is unavailable or incomplete.",
+    "empty-state": {
+      "message": "No campaigns to show. Campaigns are opt-in, and campaign information may be incomplete or out of date. Explore the catalog and review rollout guidance to get started.",
+      "links": [
+        { "relation": "external", "href": "https://githubnext.github.io/gh-cao/catalog/", "label": "Explore the campaign catalog" },
+        { "relation": "external", "href": "https://githubnext.github.io/gh-cao/rollout-and-routing/", "label": "Read rollout guidance" }
+      ]
+    }
   },
   "query-binding": "page",
   "source": "campaign-inventory",

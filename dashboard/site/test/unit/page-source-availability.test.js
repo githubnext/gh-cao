@@ -4,6 +4,9 @@ import { pageCapabilityAvailable, pageSourceAvailable } from '../../src/view-ava
 import { navigationIndicatorSourceNames } from '../../src/navigation-indicator.js';
 import { splitDashboardDocument } from '../../src/dashboard-chunks.js';
 import { validateDashboardDocument } from '../../src/validator.js';
+import { queryRemoteDashboard } from '../../src/remote-data-backend.js';
+import { authoritativeDashboard } from '../authoritative-dashboard.js';
+import campaignContract from '../fixtures/campaigns-page-query-contract.json' with { type: 'json' };
 
 const requirement = { source: 'campaign-navigation-availability', message: 'Campaign information is unavailable.' };
 /** @type {import('../../src/presenter.js').PresentableCustomPage} */
@@ -133,4 +136,85 @@ it('validates declared sources and rejects unknown sources or empty requirements
     } };
     expect(validate(invalid).ok).toBe(false);
   }
+});
+
+it('renders an honest empty state for incomplete evidence and reacts to revisions', async () => {
+  const campaignInput = { ...input, dashboard: { ...input.dashboard, pages: [
+    input.dashboard.pages[0], { ...pageDefinition, requires: campaignContract.requires }
+  ] } };
+  window.history.replaceState(null, '', '/#page-inventory');
+  /** @type {import('../../src/presenter.js').PageSourceLoadOptions | undefined} */
+  let subscription;
+  const loader = Object.assign(vi.fn(async () => ({})), {
+    subscribeBackgroundSources: vi.fn(async (_names, options) => {
+      subscription = options;
+      return evidence('unavailable');
+    })
+  });
+  const root = renderDashboard({ document: campaignInput, sources: {}, loadPageSources: loader });
+  roots.push(root);
+  document.body.append(root);
+  await vi.waitFor(() => expect(subscription).toBeDefined());
+  if (!subscription) throw new Error('Expected the prerequisite source subscription.');
+  const empty = evidence('empty');
+  empty[requirement.source].metadata.freshness = 'unknown';
+  subscription.onUpdate(empty);
+  await vi.waitFor(() => expect(root.querySelector('#page-inventory [data-view-state="empty"]')?.textContent)
+    .toContain('No campaigns to show'));
+  const links = root.querySelectorAll('#page-inventory .view-state-card a');
+  expect([...links].map(link => [link.textContent, link.getAttribute('href')])).toEqual(
+    campaignContract.requires['empty-state'].links.map(link => [link.label, link.href])
+  );
+  expect(root.querySelector('#page-inventory')?.textContent).not.toMatch(/collect/i);
+  expect(root.querySelector('#page-inventory')?.textContent).toContain('may be incomplete or out of date');
+  for (const link of root.querySelectorAll('a[href="#page-inventory"]')) expect(link.getAttribute('aria-disabled')).toBe('false');
+  expect(loader).not.toHaveBeenCalled();
+
+  subscription.onUpdate(evidence('available'));
+  await vi.waitFor(() => expect(root.querySelector('#page-inventory')?.textContent).toContain('Inventory ready'));
+  subscription.onUpdate(evidence('unavailable'));
+  await vi.waitFor(() => expect(root.querySelector('#page-inventory [data-view-state="unavailable"]')).not.toBeNull());
+  expect(root.querySelector('#page-inventory')?.textContent).not.toContain('No campaigns to show');
+  subscription.onUpdate(empty);
+  await vi.waitFor(() => expect(root.querySelector('#page-inventory [data-view-state="empty"]')).not.toBeNull());
+  subscription.onUpdate(evidence('unavailable'));
+  await vi.waitFor(() => expect(root.querySelector('#page-inventory [data-view-state="unavailable"]')).not.toBeNull());
+});
+
+it('rejects unsafe and malformed empty-state links', () => {
+  const requires = structuredClone(campaignContract.requires);
+  const validate = () => validateDashboardDocument(JSON.stringify({
+    'language-version': input.languageVersion,
+    dashboard: { ...input.dashboard, pages: [input.dashboard.pages[0], { ...pageDefinition, requires }] }
+  }));
+  expect(validate().ok).toBe(true);
+  requires['empty-state'].links[0].href = 'javascript:alert(1)';
+  expect(validate().ok).toBe(false);
+});
+
+it('renders a hosted empty query result with native inventory quality without page filters', async () => {
+  const name = requirement.source;
+  const source = evidence('empty')[name];
+  source.metadata.freshness = 'unknown';
+  const fetchMock = vi.fn(async (/** @type {RequestInfo | URL} */ url, /** @type {RequestInit} */ _options) => Response.json(
+    String(url).endsWith('/refresh')
+      ? { revision: 1, evaluatedAt: '2026-11-06T12:00:00Z' }
+      : { revision: 1, sources: { [name]: source } }
+  ));
+  vi.stubGlobal('fetch', fetchMock);
+  const result = await queryRemoteDashboard([name], authoritativeDashboard.dashboard);
+  const request = JSON.parse(String(fetchMock.mock.calls.at(-1)?.[1]?.body));
+  expect(request.queryContext).toBeUndefined();
+  expect(request.queries.find((/** @type {{ name: string }} */ query) => query.name === name))
+    .toMatchObject({ from: 'campaigns', limit: 1 });
+  const campaignInput = { ...input, dashboard: { ...input.dashboard, pages: [
+    input.dashboard.pages[0], { ...pageDefinition, requires: campaignContract.requires }
+  ] } };
+  window.history.replaceState(null, '', '/#page-inventory');
+  const root = renderDashboard({ document: campaignInput, sources: result.sources });
+  roots.push(root);
+  document.body.append(root);
+  await vi.waitFor(() => expect(root.querySelector('#page-inventory [data-view-state="empty"]')?.textContent)
+    .toContain('No campaigns to show'));
+  expect(root.querySelector('#page-inventory')?.textContent).toContain('may be incomplete or out of date');
 });

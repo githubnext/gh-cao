@@ -3,8 +3,8 @@
     {
       "name": "campaign-navigation-availability",
       "subject": "Detect available campaign inventory for dashboard navigation.",
-      "objective": "Enable Campaigns only when collected campaign information is present.",
-      "acceptance": "Return at most one canonical campaign identity; missing or empty inventory does not enable Campaigns, and partial inventory does not imply complete campaign coverage.",
+      "objective": "Find campaigns to show without applying page filters.",
+      "acceptance": "Return at most one canonical campaign identity; an empty or incomplete inventory does not establish an empty policy.",
       "from": "campaigns",
       "select": [{ "field": "campaign" }],
       "limit": 1
@@ -624,7 +624,14 @@
       "description": "Compare campaign delivery and adoption evidence before investigating execution, reach, or operational Value.",
       "requires": {
         "source": "campaign-navigation-availability",
-        "message": "Campaign information is unavailable. Collect campaign inventory to enable this view."
+        "message": "Campaign information is unavailable or incomplete.",
+        "empty-state": {
+          "message": "No campaigns to show. Campaigns are opt-in, and campaign information may be incomplete or out of date. Explore the catalog and review rollout guidance to get started.",
+          "links": [
+            { "relation": "external", "href": "https://githubnext.github.io/gh-cao/catalog/", "label": "Explore the campaign catalog" },
+            { "relation": "external", "href": "https://githubnext.github.io/gh-cao/rollout-and-routing/", "label": "Read rollout guidance" }
+          ]
+        }
       },
       "mode-indicator": true,
       "query-binding": "page",
