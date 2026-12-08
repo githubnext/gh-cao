@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "firewall-blocked-domain-ranking-window",
+  "area": "firewall",
+  "task": "On Firewall read Most blocked domains and identify the destinations blocked most often, then narrow the window to 24h, 6h and 1h",
+  "persona": "Security engineer ranking recurring blocked egress destinations to tune allow lists",
+  "expected": "Ranking shows recurring domains with different blocked counts that follow the time window",
+  "dimensions": {
+    "time_window": "switch-1w-24h-6h-1h",
+    "entity": "blocked-domain-ranking",
+    "path": "firewall-time-window-select",
+    "data_condition": "recurring-blocked-destinations"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "firewall-blocked-egress-triage-default",
+  "status": "active",
+  "created_run_id": "47986582561",
+  "runs": [
+    {
+      "run_id": "47986582561",
+      "source_sha": "c87674b01c735ac61984251b699b9753f272e067",
+      "evaluated_at": "2026-12-08-04-45-00",
+      "outcome": "fixed",
+      "note": "Simulator denied a unique domain per request so every domain ranked 1; seed-derived recurring destinations added; ranking now unequal; verified in browser."
+    }
+  ]
+}
