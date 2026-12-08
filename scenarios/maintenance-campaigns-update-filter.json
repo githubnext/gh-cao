@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "maintenance-campaigns-update-filter",
+  "area": "maintenance",
+  "task": "On Maintenance Campaigns, filter campaign packages to those with an update available and read installed vs latest version",
+  "persona": "Platform engineer deciding which campaign packages to update",
+  "expected": "Only packages with a newer catalog version remain, with installed and latest versions shown",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "campaign-package-update-filter",
+    "path": "maintenance-campaigns-update-filter",
+    "data_condition": "campaigns-disabled-update-available"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "maintenance-gh-aw-upgrade-status-default",
+  "status": "active",
+  "created_run_id": "47971150169",
+  "runs": [
+    {
+      "run_id": "47971150169",
+      "source_sha": "58c51195f660c7aafa3696fc52f95757f76dd318",
+      "evaluated_at": "2026-12-08-02-50-00",
+      "outcome": "pass",
+      "note": "Update filter narrows 3 packages to Synthetic Dependency Refresh (v1.0.0 -> v1.1.0); no blockers."
+    }
+  ]
+}
