@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "evals-table-sort-answer-load-more",
+  "area": "experiments-evals-graders",
+  "task": "On Evals switch to Table view, sort by Answer, press Load more rows until all observations are shown and confirm ordering holds",
+  "persona": "ML engineer auditing eval answers across workflows",
+  "expected": "Rows loaded by continuation keep the active Answer sort order and the count reaches the total",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "eval-answer-table",
+    "path": "evals-table-sort-load-more",
+    "data_condition": "lazy-list-70-rows"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "experiments-evals-graders-triage-default",
+  "status": "active",
+  "created_run_id": "48111590973",
+  "runs": [
+    {
+      "run_id": "48111590973",
+      "source_sha": "6edc0074654322f20efe1f7c17f0ed39ef27d73d",
+      "evaluated_at": "2026-12-08-17-10-00",
+      "outcome": "pass",
+      "note": "Showing 70 of 70 after two loads; order monotonic; DOM windowed to 50 rows; no blockers."
+    }
+  ]
+}
