@@ -12,7 +12,14 @@ import (
 	"strings"
 	"time"
 
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/codes"
+	semconv "go.opentelemetry.io/otel/semconv/v1.43.0"
+	"go.opentelemetry.io/otel/trace"
+
 	"github.com/githubnext/gh-cao/server/internal/model"
+	"github.com/githubnext/gh-cao/server/internal/operational"
+	"github.com/githubnext/gh-cao/server/internal/telemetry"
 )
 
 const (
@@ -157,7 +164,7 @@ func (a *App) enforceRateLimit(
 	result, err := a.services.RequestLimiter.TakeRateLimitToken(ctx, key, policy.capacity, policy.window)
 	if err != nil {
 		serverLog.PrintfContext(request.Context(), "rate limit unavailable policy=%s", policy.name)
-		writeError(request.Context(), response, http.StatusServiceUnavailable, "request rate limiter is unavailable")
+		writeRateLimitFailure(response, request, policy, result, http.StatusServiceUnavailable)
 		return
 	}
 	resetSeconds := cooldownSeconds(result.ResetAfter)
@@ -170,7 +177,7 @@ func (a *App) enforceRateLimit(
 	)
 	if !result.Allowed {
 		response.Header().Set("Retry-After", strconv.Itoa(cooldownSeconds(result.RetryAfter)))
-		writeError(request.Context(), response, http.StatusTooManyRequests, "rate limit exceeded")
+		writeRateLimitFailure(response, request, policy, result, http.StatusTooManyRequests)
 		return
 	}
 	if policy.name == "query" {
@@ -204,6 +211,7 @@ func (a *App) chargeQueryRateLimit(
 	)
 	if err != nil {
 		serverLog.PrintfContext(ctx, "rate limit unavailable policy=%s", reservation.policy.name)
+		recordBucketFailure(ctx, reservation.policy, "query_charge", cost-1, result, http.StatusServiceUnavailable)
 		return http.StatusServiceUnavailable, errors.New("request rate limiter is unavailable")
 	}
 	if response != nil {
@@ -211,12 +219,62 @@ func (a *App) chargeQueryRateLimit(
 		response.Header().Set("RateLimit-Reset", strconv.Itoa(cooldownSeconds(result.ResetAfter)))
 	}
 	if !result.Allowed {
+		recordBucketFailure(ctx, reservation.policy, "query_charge", cost-1, result, http.StatusTooManyRequests)
 		if response != nil {
 			response.Header().Set("Retry-After", strconv.Itoa(cooldownSeconds(result.RetryAfter)))
 		}
 		return http.StatusTooManyRequests, errors.New("rate limit exceeded")
 	}
 	return http.StatusOK, nil
+}
+
+func writeRateLimitFailure(response http.ResponseWriter, request *http.Request, policy requestRatePolicy, result operational.RateLimitResult, status int) {
+	ctx := request.Context()
+	if request.Method == http.MethodGet && request.URL.Path == "/auth/callback" {
+		// The callback owns its span after admission; an early rejection never reaches it.
+		var span trace.Span
+		ctx, span = telemetry.Tracer().Start(ctx, "GET /auth/callback",
+			trace.WithSpanKind(trace.SpanKindServer),
+			trace.WithAttributes(semconv.HTTPRoute("/auth/callback"), semconv.HTTPRequestMethodGet, semconv.HTTPResponseStatusCode(status)),
+		)
+		defer span.End()
+		telemetry.SetResponseTraceHeaders(response, span.SpanContext())
+		if status == http.StatusServiceUnavailable {
+			span.SetAttributes(semconv.ErrorTypeKey.String(strconv.Itoa(status)))
+			span.SetStatus(codes.Error, "")
+		}
+	}
+	recordBucketFailure(ctx, policy, "request", 1, result, status)
+	message := "rate limit exceeded"
+	if status == http.StatusServiceUnavailable {
+		message = "request rate limiter is unavailable"
+	}
+	writeError(ctx, response, status, message)
+}
+
+func recordBucketFailure(ctx context.Context, policy requestRatePolicy, stage string, cost int, result operational.RateLimitResult, status int) {
+	outcome := "unavailable"
+	attrs := []attribute.KeyValue{
+		attribute.Int("cao_dashboard.rate_limit.capacity", policy.capacity),
+		attribute.Int("cao_dashboard.rate_limit.requested_tokens", cost),
+	}
+	if status == http.StatusTooManyRequests {
+		outcome = "denied"
+		attrs = append(attrs,
+			attribute.Int64("cao_dashboard.rate_limit.remaining", result.Remaining),
+			attribute.Int("cao_dashboard.rate_limit.retry_after_seconds", cooldownSeconds(result.RetryAfter)),
+			attribute.Int("cao_dashboard.rate_limit.reset_after_seconds", cooldownSeconds(result.ResetAfter)),
+		)
+	}
+	recordRateLimitFailure(ctx, policy.name, stage, outcome, attrs...)
+}
+
+func recordRateLimitFailure(ctx context.Context, policy, stage, outcome string, attrs ...attribute.KeyValue) {
+	trace.SpanFromContext(ctx).SetAttributes(append(attrs,
+		attribute.String("cao_dashboard.rate_limit.policy", policy),
+		attribute.String("cao_dashboard.rate_limit.stage", stage),
+		attribute.String("cao_dashboard.rate_limit.outcome", outcome),
+	)...)
 }
 
 func queryRateLimitCost(metrics model.Metrics) int {

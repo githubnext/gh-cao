@@ -10,6 +10,8 @@ import (
 	"strconv"
 	"strings"
 
+	"go.opentelemetry.io/otel/attribute"
+
 	"github.com/githubnext/gh-cao/server/internal/logger"
 	"github.com/githubnext/gh-cao/server/internal/repositorymemory"
 )
@@ -183,6 +185,8 @@ func repositoryMemorySnapshot(
 func writeRepositoryMemoryError(ctx context.Context, response http.ResponseWriter, err error) {
 	if retryAfter, throttled := repositorymemory.RetryAfterSeconds(err); throttled {
 		response.Header().Set("Retry-After", strconv.Itoa(retryAfter))
+		recordRateLimitFailure(ctx, "repository_memory", "downstream", "denied",
+			attribute.Int("cao_dashboard.rate_limit.retry_after_seconds", retryAfter))
 		writeError(ctx, response, http.StatusTooManyRequests, "repository memory is temporarily throttled")
 		return
 	}

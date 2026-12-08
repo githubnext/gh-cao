@@ -11,9 +11,11 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/githubnext/gh-cao/server/internal/redisx"
 	"github.com/githubnext/gh-cao/server/internal/repositorymemory"
+	"github.com/githubnext/gh-cao/server/internal/telemetry"
 )
 
 func TestRepositoryMemoryHandlers(t *testing.T) {
@@ -98,6 +100,22 @@ func TestRepositoryMemoryHandlerReportsConcurrentRefresh(t *testing.T) {
 
 	if response.Code != http.StatusTooManyRequests || response.Header().Get("Retry-After") != "1" {
 		t.Fatalf("throttled response = %d Retry-After=%q", response.Code, response.Header().Get("Retry-After"))
+	}
+}
+
+func TestRepositoryMemoryThrottleTelemetry(t *testing.T) {
+	exporter := installRateLimitTestTracer(t)
+	ctx, span := telemetry.Tracer().Start(t.Context(), "GET /api/v1/memory/{campaign}")
+	response := httptest.NewRecorder()
+	writeRepositoryMemoryError(ctx, response, &repositorymemory.ThrottledError{RetryAfter: 2 * time.Second})
+	span.End()
+	attrs := spanAttributes(findSpan(t, exporter.GetSpans(), "GET /api/v1/memory/{campaign}").Attributes)
+	if response.Code != http.StatusTooManyRequests || response.Header().Get("Retry-After") != "2" ||
+		attrs["cao_dashboard.rate_limit.policy"] != "repository_memory" ||
+		attrs["cao_dashboard.rate_limit.stage"] != "downstream" ||
+		attrs["cao_dashboard.rate_limit.outcome"] != "denied" ||
+		attrs["cao_dashboard.rate_limit.retry_after_seconds"] != int64(2) {
+		t.Fatalf("HTTP status=%d retry=%q trace attributes=%v", response.Code, response.Header().Get("Retry-After"), attrs)
 	}
 }
 
