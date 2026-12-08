@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "repositories-table-failure-rate-sort",
+  "area": "repositories",
+  "task": "Open Repositories table view and sort by Failure rate to find the repository with the highest and lowest failure rate",
+  "persona": "SRE ranking repositories by failure rate",
+  "expected": "Sorting orders repositories by numeric failure rate, not by text",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "repository-table-sort",
+    "path": "repositories-table-sort-failure-rate",
+    "data_condition": "mixed-single-and-double-digit-percentages"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "runs-table-sort-then-load-more",
+  "status": "active",
+  "created_run_id": "48005988184",
+  "runs": [
+    {
+      "run_id": "48005988184",
+      "source_sha": "6d722751d1b1dfedd018d369e671fe9fc02c2bc1",
+      "evaluated_at": "2026-12-08-07-20-00",
+      "outcome": "fixed",
+      "note": "Failure rate column sorted lexically (3.6% after 17.9%); compareValues now orders leading percentages numerically; verified after restart."
+    }
+  ]
+}
