@@ -1,9 +1,9 @@
 {
-  "sample_size": 57,
+  "sample_size": 28,
   "evidence_window": {
-    "start": "2026-12-07T20:23:26Z",
-    "end": "2026-12-08T06:34:43Z",
-    "basis": "Actions creation time of matched completed attempts contributing this metric"
+    "start": "2026-12-08T03:38:40Z",
+    "end": "2026-12-08T12:34:12Z",
+    "basis": "Actions creation time of unique contributing completed attempts"
   },
   "quantiles": {
     "p5": 0,
@@ -15,18 +15,18 @@
   "family": null,
   "parameters": {},
   "goodness_of_fit": null,
-  "run_id": "48015259825",
+  "notes": "No measurable spread at source precision; no stochastic fit. Fit uses only the available, deduplicated current samples. Retained coverage is the 30-day window union. Older aggregate fits are kept separately; overlapping windows cannot be pooled without the original observations.",
+  "run_id": "48070583055",
   "outcome": "proposed",
-  "fitted_at": "2026-12-08T08:09:41+00:00",
+  "fitted_at": "2026-12-08T13:38:07+00:00",
   "source_repositories": [
-    "github/gh-aw"
+    "one canonical public repository (name omitted)"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "notes": "Completed Actions attempts: created_at to started_at in milliseconds, zero at source precision in this sample. No stochastic fit. Retained window coverage is unioned (30-day cap); overlapping samples are not pooled from aggregate fits.",
   "retained_window_union": [
     {
       "start": "2026-12-07T16:25:03Z",
-      "end": "2026-12-08T06:34:43Z"
+      "end": "2026-12-08T12:34:12Z"
     }
   ],
   "simulator": {
@@ -39,5 +39,24 @@
       "p95": 0
     },
     "relative_deviation_after": {}
+  },
+  "previous_fit": {
+    "run_id": "48015259825",
+    "sample_size": 57,
+    "evidence_window": {
+      "start": "2026-12-07T20:23:26Z",
+      "end": "2026-12-08T06:34:43Z",
+      "basis": "Actions creation time of matched completed attempts contributing this metric"
+    },
+    "family": null,
+    "parameters": {},
+    "quantiles": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 0,
+      "p95": 0
+    },
+    "goodness_of_fit": null
   }
 }

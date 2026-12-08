@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "fb047470ea47d9a9f6755ec84167f0472e890308",
-  "run_id": "48055016934",
+  "source_sha": "8cfd7841f4eef9dc3b6d77ec7d4de8621c39ff23",
+  "run_id": "48070583055",
   "outcome": "proposed",
-  "scan": "Shallow checkout: GitHub compare against previous inventory SHA found two commits. Rechecked named-workflow revision listing and attempt payloads after the history changes; pagination and head_sha are already inventoried. No new GitHub routes or uncovered API gaps were found in the delta. Trace format coverage includes the proposed patch.",
+  "scan": "GitHub compare against previous inventory SHA: one commit, changing seeded trace idle timing and tests only. Rechecked direct run readers and history route; direct run detail reflects this proposal. Added approval-history read gap discovered while tracing the release evidence CLI.",
   "common_http": {
     "faults": [
       "healthy",
@@ -21,7 +21,7 @@
       "Retry-After"
     ],
     "pagination": "History Link next on multi-page repository and run lists.",
-    "conditional_requests": "Ingestion repository, issue, and PR detail support response-derived ETags and bodyless 304 for matching If-None-Match (including weak/list/wildcard). Common quota and fault windows apply. Git ref revalidation is still not covered."
+    "conditional_requests": "Ingestion repository, issue, and PR detail support response-derived ETags and bodyless 304 for matching If-None-Match (including weak/list/wildcard). Common quota and fault windows apply. Git ref revalidation is still not covered. Proposed direct workflow run detail also supports ETag/304."
   },
   "entries": [
     {
@@ -229,13 +229,28 @@
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/actions/runs/{id}",
-      "status": "missing",
+      "status": "simulated",
       "consuming_sources": [
         "internal/cli/add_workflow_publish.go",
+        "internal/cli/evidence_release.go",
         "server/internal/collect/projector_remote_value_history.go"
       ],
-      "coverage": "History offers attempts, not direct reads. Generic repository metadata fallback is wrong shape.",
-      "backlog_id": "direct-run-detail"
+      "coverage": "Read-only single completed historical run, identical to the native workflow list and attempt payload. Repository/ID scope enforced with 404; known-run non-GET returns 405. Response ETag and 304, metered scenario quota and fault windows, and /api/v3 all apply. No pagination or query filters; no dispatch or reruns.",
+      "backlog_id": "direct-run-detail",
+      "simulator_sources": [
+        "server/internal/simulator/api.go",
+        "server/internal/simulator/history.go",
+        "server/internal/simulator/history_revisions.go"
+      ]
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/actions/runs/{id}/approvals",
+      "status": "missing",
+      "consuming_sources": [
+        "internal/cli/evidence_release.go"
+      ],
+      "coverage": "The release evidence CLI consumes deployment protection review records; no approvals route is simulated.",
+      "backlog_id": "workflow-run-approvals"
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/actions/runs/{id}/attempts/{attempt}",

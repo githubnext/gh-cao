@@ -1,0 +1,61 @@
+{
+  "id": "direct-run-detail",
+  "kind": "api-surface",
+  "run_id": "48070583055",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Serve synthetic workflow run details",
+  "notes": "No new draw: exact-read projection, using the existing attempt/revision sequence. Name of evidence source omitted. Deployment approvals and workflow dispatch remain out of scope.",
+  "goodness_of_fit": {
+    "run-elapsed-time": {
+      "method": "in-sample KS distance",
+      "value": 0.078063
+    },
+    "run-queue-time": null,
+    "run-conclusion": {
+      "method": "maximum in-sample category frequency error (rounded)",
+      "value": 0
+    }
+  },
+  "before": {
+    "sample_size": 0,
+    "quantiles": null,
+    "reason": "No valid direct run payload; returned repository metadata."
+  },
+  "after": {
+    "sample_size": 8000,
+    "run_elapsed_ms": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 0,
+      "p95": 0
+    },
+    "run_queue_ms": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 0,
+      "p95": 0
+    },
+    "conclusion_counts": {
+      "failure": 821,
+      "skipped": 1589,
+      "success": 4033,
+      "unobserved": 1557
+    }
+  },
+  "validation": [
+    "gofmt -l ./internal/simulator (clean)",
+    "go vet ./internal/simulator/... (pass)",
+    "go test ./internal/simulator/... ./internal/collectnative/... ./cmd/cao-dashboard/... (pass)",
+    "golangci-lint v2.14.0 fmt and run on ./internal/simulator (clean, 0 issues)",
+    "npm run compile (gh-aw CLI unavailable; no workflow changes)"
+  ],
+  "history": [
+    {
+      "run_id": "48070583055",
+      "outcome": "proposed",
+      "pr": "[simulator-realism] Serve synthetic workflow run details"
+    }
+  ]
+}
