@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "6edc0074654322f20efe1f7c17f0ed39ef27d73d",
-  "run_id": "48112721531",
+  "source_sha": "566ea2c162b722c7e4e21bc3a688baad86cdd570",
+  "run_id": "48131330442",
   "outcome": "proposed",
-  "scan": "GitHub compare from prior inventory source SHA to checkout: five simulator timing or credit files, no new live API consumers. Rechecked workflow runs, approvals, and exact-attempt job consumers; proposal only extends attempt jobs.",
+  "scan": "Compared prior inventory source SHA with checkout: no GitHub API consumer changes, existing exact-attempt job enhancements landed. Rechecked attempt jobs and usage ZIP generator; no endpoint, query, rate-limit or ETag changes in this proposal.",
   "common_http": {
     "faults": [
       "healthy",
@@ -267,7 +267,7 @@
         "server/internal/collectnative/jobs.go",
         "internal/cli/evidence_release.go"
       ],
-      "coverage": "Proposed exact repository/run/attempt scoping; parent head_sha projected, page/per_page, total_count, 404/405, ETag/304, and shared quota and faults. The singleton agent job remains; no step list or calibrated runner timings, and no positive next Link possible in this fixture.",
+      "coverage": "Read-only exact repository/run/attempt scoping; parent head_sha projected, page/per_page, total_count, 404/405, ETag/304, and shared quota and faults. The singleton agent job remains; no step list or calibrated runner timings, and no positive next Link possible in this fixture.",
       "backlog_id": "attempt-job-topology",
       "simulator_sources": [
         "server/internal/simulator/api.go",
@@ -320,7 +320,7 @@
         "server/internal/collectnative/github.go",
         "server/internal/collect/projector_remote_value_native.go"
       ],
-      "coverage": "History serves ZIP directly with aw_info.json and aw_session.jsonl; no GitHub download redirect, non-usage variants or runner members.",
+      "coverage": "History serves ZIP directly with aw_info.json and aw_session.jsonl. Successful traces now include calibrated paired main-agent tool calls; no download redirect, non-usage variants or runner members.",
       "backlog_id": "artifact-download-redirect"
     },
     {

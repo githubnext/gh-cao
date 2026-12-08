@@ -1,16 +1,29 @@
 {
-  "run_id": "48100140758",
-  "outcome": "proposed",
-  "source_repositories": [
-    "one canonical public gh-aw repository (name omitted)"
-  ],
-  "fitted_at": "2026-12-08T16:09:20+00:00",
+  "run_id": "48131330442",
+  "outcome": "no-change",
+  "fitted_at": "2026-12-08T18:42:46+00:00",
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "family": "bounded empirical quantile interpolation",
+  "sample_size": 42,
+  "evidence_window": {
+    "start": "2026-12-08T02:49:10Z",
+    "end": "2026-12-08T18:12:05Z",
+    "basis": "Actions creation time of matched successful attempts with identifiable timed sessions"
+  },
+  "retained_window_union": [
+    {
+      "start": "2026-12-07T14:14:48Z",
+      "end": "2026-12-08T18:12:05Z"
+    }
+  ],
+  "source_repositories": [
+    "one canonical upstream gh-aw repository (configured mining source)"
+  ],
+  "family": "bounded empirical inverse CDF",
   "parameters": {
     "probabilities": [
       0,
       0.05,
+      0.1,
       0.25,
       0.5,
       0.75,
@@ -21,62 +34,50 @@
     ],
     "values_ms": [
       14940,
-      15350,
-      31750,
-      164650,
-      287850,
-      361570,
-      397570,
-      428030,
-      481840
+      18740,
+      26220,
+      116660,
+      218220,
+      367110,
+      467800,
+      489700,
+      494020,
+      589550
     ]
   },
   "quantiles": {
-    "p5": 15350,
-    "p25": 31750,
-    "p50": 164650,
-    "p75": 287850,
-    "p95": 428030
-  },
-  "sample_size": 23,
-  "evidence_window": {
-    "start": "2026-12-08T02:49:10Z",
-    "end": "2026-12-08T15:38:01Z",
-    "basis": "Actions creation time of matched successful attempts with identifiable timed sessions"
-  },
-  "retained_window_union": [
-    {
-      "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-08T15:38:01Z"
-    }
-  ],
-  "goodness_of_fit": {
-    "method": "maximum CDF distance to pooled aggregate CDF",
-    "value": 0.0743,
-    "fresh_window_diagnostic": 0.2883
+    "p5": 18740,
+    "p25": 116660,
+    "p50": 218220,
+    "p75": 367110,
+    "p95": 494020
   },
   "fresh_window": {
-    "start": "2026-12-08T06:34:43Z",
-    "end": "2026-12-08T15:38:01Z",
+    "start": "2026-12-08T12:02:26Z",
+    "end": "2026-12-08T18:12:05Z",
     "basis": "Actions creation time of matched successful attempts with identifiable timed sessions",
-    "sample_size": 9,
+    "sample_size": 25,
     "quantiles": {
-      "p5": 16591.2,
-      "p25": 21488,
-      "p50": 69978,
-      "p75": 270638,
-      "p95": 371649.4
+      "p5": 19068.2,
+      "p25": 122241,
+      "p50": 305072,
+      "p75": 434932,
+      "p95": 499689.8
     }
+  },
+  "goodness_of_fit": {
+    "method": "maximum CDF distance to pooled aggregate CDF",
+    "value": 0.0557
   },
   "simulator": {
     "before": {
       "sample_size": 6018,
       "quantiles": {
-        "p5": 32574.25,
-        "p25": 79416,
-        "p50": 131984.5,
-        "p75": 208986.5,
-        "p95": 423294.45
+        "p5": 33070.6,
+        "p25": 80243.5,
+        "p50": 134864,
+        "p75": 227595,
+        "p95": 487212.25
       }
     },
     "after": {
@@ -90,5 +91,5 @@
       }
     }
   },
-  "notes": "Prior rounded inverse CDF weighted by 16 sessions plus the empirical CDF for seven strictly later sessions. Two fresh sessions at the cutoff were excluded from pooling to avoid overlap. Approximate merging of aggregates, not a pooled raw-sample fit. The nine fresh sessions are not a holdout and do not establish generalization. Diagnostic only: changing the tool budget changes the overall wall clock, but does not fit total session duration or overlapping request history."
+  "notes": "Diagnostic only. Approximate mixture of the prior 23-sample aggregate CDF and 19 strictly later observations; no raw prior sample or overlap assumed. Two workflow cohorts, not representative of the fleet. Existing simulator schedule unchanged."
 }

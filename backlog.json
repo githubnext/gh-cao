@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "48112721531",
+  "run_id": "48131330442",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "Proposed exact attempt job readback, pagination, and conditional requests. Job count and timing calibration still require complete source evidence. Alternate to realism next.",
+  "last_kind": "realism",
+  "notes": "Proposed success-only main-agent tool count calibration. Alternate to API-surface next; prioritize native usage artifact list pagination and expiry.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -34,7 +34,29 @@
       "evidence": "51 matched completed attempts, 713 eligible responses; p50/p95 13/32 observed, 4/19 before, 12/30 after. Rounded log-normal KS 0.0919. See distributions/agent-request-count.json.",
       "pr": "[simulator-realism] Calibrate synthetic agent proxy request counts",
       "run_id": "47934453047",
-      "outcome": "proposed"
+      "outcome": "proposed",
+      "latest_comparison": {
+        "run_id": "48131330442",
+        "sample_size": 91,
+        "source": {
+          "p5": 5,
+          "p25": 7,
+          "p50": 12,
+          "p75": 18.5,
+          "p95": 33
+        },
+        "simulator": {
+          "p5": 5,
+          "p25": 8,
+          "p50": 12,
+          "p75": 18,
+          "p95": 31
+        },
+        "deviation": {
+          "p50": 0,
+          "p95": -0.0606
+        }
+      }
     },
     {
       "id": "uas-output-tokens",
@@ -53,18 +75,18 @@
       "title": "Fit session wall time including non-request intervals",
       "status": "todo",
       "priority": 92,
-      "evidence": "Diagnostic aggregate p50/p95 164,650/428,030 ms, proposed trace p50/p95 134,864/487,212 ms after changing only tool time. Fresh nine-session window is materially different (69,978/371,649 ms); check cohorts and actual request overlap before fitting total wall time.",
+      "evidence": "Fresh successes show that the simulator wall-time median is low and successful proxy intervals account for most wall time. Fit coherent request workload cohorts before changing the session clock; adding idle time would contradict measured idle gaps.",
       "pr": null,
-      "run_id": "48100140758",
+      "run_id": "48131330442",
       "latest_comparison": {
-        "run_id": "48100140758",
-        "sample_size": 23,
+        "run_id": "48131330442",
+        "sample_size": 42,
         "source": {
-          "p5": 15350,
-          "p25": 31750,
-          "p50": 164650,
-          "p75": 287850,
-          "p95": 428030
+          "p5": 18740,
+          "p25": 116660,
+          "p50": 218220,
+          "p75": 367110,
+          "p95": 494020
         },
         "simulator": {
           "p5": 33070.6,
@@ -73,12 +95,9 @@
           "p75": 227595,
           "p95": 487212.25
         },
-        "fresh_window": {
-          "p5": 16591.2,
-          "p25": 21488,
-          "p50": 69978,
-          "p75": 270638,
-          "p95": 371649.4
+        "deviation": {
+          "p50": -0.382,
+          "p95": -0.0138
         }
       }
     },
@@ -88,18 +107,18 @@
       "title": "Model assistant turns separately from proxy requests",
       "status": "todo",
       "priority": 90,
-      "evidence": "Matched 58 attempts; observed p50/p95 10.5/29.45 vs synthetic 4/19. Both differ by >20%.",
+      "evidence": "Refreshed pooled categorical diagnostic; inspect requested assistant turns independently of proxy request count and preserve both marginals.",
       "pr": null,
-      "run_id": "48006710575",
+      "run_id": "48131330442",
       "latest_comparison": {
-        "run_id": "48015259825",
-        "sample_size": 57,
+        "run_id": "48131330442",
+        "sample_size": 90,
         "source": {
           "p5": 5,
           "p25": 7,
           "p50": 11,
-          "p75": 15,
-          "p95": 32
+          "p75": 16.75,
+          "p95": 28.55
         },
         "simulator": {
           "p5": 2,
@@ -109,8 +128,8 @@
           "p95": 19
         },
         "deviation": {
-          "p50": -0.636364,
-          "p95": -0.40625
+          "p50": -0.6364,
+          "p95": -0.3345
         }
       }
     },
@@ -236,7 +255,7 @@
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/actions/artifacts/{id}/zip",
       "status": "todo",
-      "priority": 50,
+      "priority": 84,
       "evidence": "History serves ZIP directly with aw_info.json and aw_session.jsonl; no GitHub download redirect, non-usage variants or runner members.",
       "pr": null
     },
@@ -245,7 +264,7 @@
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/actions/runs/{id}/artifacts",
       "status": "todo",
-      "priority": 50,
+      "priority": 85,
       "evidence": "One usage artifact in history; no page/per_page behavior, expiry mix, or other named artifacts.",
       "pr": null
     },
@@ -786,13 +805,13 @@
     {
       "id": "uas-tool-calls-per-session",
       "kind": "realism",
-      "title": "Calibrate paired tool-call counts per session",
-      "status": "todo",
-      "priority": 91,
-      "evidence": "Nine matched successful attempts: p50/p95 24/32 paired calls vs 2/14 in 6,018 synthetic traces. Validate by agent ownership and workflow cohort before fitting the count model; the wall-time calibration deliberately leaves counts unchanged.",
-      "pr": null,
-      "run_id": "48100140758",
-      "outcome": "no-change"
+      "title": "Calibrate paired tool-call counts in synthetic sessions",
+      "status": "done",
+      "priority": 94,
+      "evidence": "25 matched successes: main-agent paired-tool p50/p95 24/40.8 vs 2/14 before and 24/41 after (6,018 traces). Updated priority for the largest actionable UAS count deviation. Active-clock and proxy marginals are unchanged.",
+      "pr": "[simulator-realism] Calibrate paired tool-call counts in synthetic sessions",
+      "run_id": "48131330442",
+      "outcome": "proposed"
     },
     {
       "id": "attempt-job-topology",
@@ -804,6 +823,16 @@
       "pr": null,
       "run_id": "48112721531",
       "outcome": "blocked"
+    },
+    {
+      "id": "uas-tool-wall-time-tail",
+      "kind": "realism",
+      "title": "Refit the long tool wall-time tail by workload cohort",
+      "status": "todo",
+      "priority": 88,
+      "pr": null,
+      "run_id": "48131330442",
+      "evidence": "Fresh successful attempts show a heavier p95 for exclusive tool time. Validate cohort stability and refit the budget independently of call count."
     }
   ]
 }

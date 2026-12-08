@@ -1,136 +1,173 @@
 {
-  "sample_size": 57,
+  "run_id": "48131330442",
+  "outcome": "no-change",
+  "fitted_at": "2026-12-08T18:42:46+00:00",
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "sample_size": 90,
   "evidence_window": {
     "start": "2026-12-07T20:23:26Z",
-    "end": "2026-12-08T06:34:43Z",
+    "end": "2026-12-08T18:12:05Z",
     "basis": "Actions creation time of matched completed attempts contributing this metric"
+  },
+  "retained_window_union": [
+    {
+      "start": "2026-12-07T14:14:48Z",
+      "end": "2026-12-08T18:12:05Z"
+    }
+  ],
+  "source_repositories": [
+    "one canonical upstream gh-aw repository (configured mining source)"
+  ],
+  "family": "discrete empirical categorical",
+  "parameters": {
+    "probability_mass": [
+      [
+        5,
+        0.166667
+      ],
+      [
+        6,
+        0.066667
+      ],
+      [
+        7,
+        0.077778
+      ],
+      [
+        8,
+        0.044444
+      ],
+      [
+        9,
+        0.044444
+      ],
+      [
+        10,
+        0.088889
+      ],
+      [
+        11,
+        0.022222
+      ],
+      [
+        12,
+        0.033333
+      ],
+      [
+        13,
+        0.044444
+      ],
+      [
+        14,
+        0.044444
+      ],
+      [
+        15,
+        0.088889
+      ],
+      [
+        16,
+        0.022222
+      ],
+      [
+        17,
+        0.066667
+      ],
+      [
+        18,
+        0.022222
+      ],
+      [
+        19,
+        0.022222
+      ],
+      [
+        20,
+        0.022222
+      ],
+      [
+        21,
+        0.011111
+      ],
+      [
+        23,
+        0.011111
+      ],
+      [
+        25,
+        0.011111
+      ],
+      [
+        26,
+        0.022222
+      ],
+      [
+        28,
+        0.011111
+      ],
+      [
+        29,
+        0.011111
+      ],
+      [
+        30,
+        0.011111
+      ],
+      [
+        32,
+        0.022222
+      ],
+      [
+        33,
+        0.011111
+      ]
+    ]
   },
   "quantiles": {
     "p5": 5,
     "p25": 7,
     "p50": 11,
-    "p75": 15,
-    "p95": 32
-  },
-  "family": "bounded empirical categorical",
-  "parameters": {
-    "probability_mass": [
-      [
-        5,
-        0.157895
-      ],
-      [
-        6,
-        0.070175
-      ],
-      [
-        7,
-        0.087719
-      ],
-      [
-        8,
-        0.052632
-      ],
-      [
-        9,
-        0.017544
-      ],
-      [
-        10,
-        0.087719
-      ],
-      [
-        11,
-        0.035088
-      ],
-      [
-        12,
-        0.035088
-      ],
-      [
-        13,
-        0.052632
-      ],
-      [
-        14,
-        0.035088
-      ],
-      [
-        15,
-        0.122807
-      ],
-      [
-        16,
-        0.035088
-      ],
-      [
-        17,
-        0.052632
-      ],
-      [
-        18,
-        0.017544
-      ],
-      [
-        19,
-        0.017544
-      ],
-      [
-        20,
-        0.017544
-      ],
-      [
-        21,
-        0.017544
-      ],
-      [
-        26,
-        0.017544
-      ],
-      [
-        29,
-        0.017544
-      ],
-      [
-        32,
-        0.035088
-      ],
-      [
-        33,
-        0.017544
-      ]
-    ]
+    "p75": 16.75,
+    "p95": 28.55
   },
   "goodness_of_fit": {
-    "method": "max in-sample category frequency error after rounding",
-    "value": 0
+    "method": "maximum CDF rounding error vs empirical mass",
+    "value": 0.000003
   },
-  "run_id": "48015259825",
-  "outcome": "proposed",
-  "fitted_at": "2026-12-08T08:09:41+00:00",
-  "source_repositories": [
-    "github/gh-aw"
-  ],
-  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "notes": "Unambiguous top-level agent-phase UAS session.result.numTurns. Only exact repository/run/attempt metadata matches were used. Retained window coverage is unioned (30-day cap); overlapping samples are not pooled from aggregate fits.",
-  "retained_window_union": [
-    {
-      "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-08T06:34:43Z"
-    }
-  ],
-  "simulator": {
-    "sample_size": 6416,
+  "fresh_window": {
+    "start": "2026-12-08T12:02:26Z",
+    "end": "2026-12-08T18:12:05Z",
+    "basis": "Actions creation time of matched completed attempts contributing this metric",
+    "sample_size": 33,
     "quantiles": {
-      "p5": 2,
-      "p25": 3,
-      "p50": 4,
-      "p75": 5,
-      "p95": 19
-    },
-    "relative_deviation_after": {
-      "p50": -0.636364,
-      "p95": -0.40625
+      "p5": 5,
+      "p25": 7,
+      "p50": 10,
+      "p75": 17,
+      "p95": 26.8
     }
-  }
+  },
+  "simulator": {
+    "before": {
+      "sample_size": 6018,
+      "quantiles": {
+        "p5": 2,
+        "p25": 3,
+        "p50": 4,
+        "p75": 5,
+        "p95": 19
+      }
+    },
+    "after": {
+      "sample_size": 6018,
+      "quantiles": {
+        "p5": 2,
+        "p25": 3,
+        "p50": 4,
+        "p75": 5,
+        "p95": 19
+      }
+    }
+  },
+  "notes": "Prior histogram counts recovered exactly at the stored precision and pooled only with strictly later attempts with identifiable main-agent sessions. Real pooled sample is mixed conclusions; comparator reports successful synthetic sessions (turn/request model does not depend on outcome). Empirical fit is diagnostic, not a holdout result."
 }

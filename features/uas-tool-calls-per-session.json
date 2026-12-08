@@ -1,0 +1,60 @@
+{
+  "run_id": "48131330442",
+  "outcome": "proposed",
+  "title": "Calibrate paired tool-call counts in synthetic sessions",
+  "pr": "[simulator-realism] Calibrate paired tool-call counts in synthetic sessions",
+  "evidence_window": {
+    "start": "2026-12-08T12:02:26Z",
+    "end": "2026-12-08T18:12:05Z",
+    "basis": "Actions creation time of matched successful attempts with identifiable timed main-agent sessions"
+  },
+  "sample_size": 25,
+  "source_repositories": [
+    "one canonical upstream gh-aw repository (configured mining source)"
+  ],
+  "goodness_of_fit": {
+    "method": "in-sample maximum absolute discrete CDF difference (KS)",
+    "value": 0.105
+  },
+  "target": {
+    "p5": 8.2,
+    "p25": 15,
+    "p50": 24,
+    "p75": 33,
+    "p95": 40.8
+  },
+  "simulator": {
+    "before": {
+      "sample_size": 6018,
+      "quantiles": {
+        "p5": 1,
+        "p25": 1,
+        "p50": 2,
+        "p75": 3,
+        "p95": 14
+      }
+    },
+    "after": {
+      "sample_size": 6018,
+      "quantiles": {
+        "p5": 8,
+        "p25": 15,
+        "p50": 24,
+        "p75": 33,
+        "p95": 41
+      }
+    }
+  },
+  "history": [
+    {
+      "run_id": "48006710575",
+      "outcome": "proposed",
+      "notes": "All-agent diagnostic, including child agents."
+    },
+    {
+      "run_id": "48131330442",
+      "outcome": "proposed",
+      "notes": "Fit main-agent count conditioned on proxy request rank; keep request mix, tool budget, publication clock and API routes."
+    }
+  ]
+}

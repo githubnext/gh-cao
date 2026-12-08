@@ -1,38 +1,62 @@
 {
-  "run_id": "48100140758",
-  "outcome": "no-change",
-  "source_repositories": [
-    "one canonical public gh-aw repository (name omitted)"
-  ],
-  "fitted_at": "2026-12-08T16:09:20+00:00",
+  "run_id": "48131330442",
+  "outcome": "proposed",
+  "fitted_at": "2026-12-08T18:42:46+00:00",
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "family": "negative binomial, method of moments",
-  "parameters": {
-    "size": 5.479,
-    "success_probability": 0.215
-  },
-  "quantiles": {
-    "p5": 7.4,
-    "p25": 11,
-    "p50": 24,
-    "p75": 25,
-    "p95": 32
-  },
-  "sample_size": 9,
+  "sample_size": 25,
   "evidence_window": {
-    "start": "2026-12-08T06:34:43Z",
-    "end": "2026-12-08T15:38:01Z",
-    "basis": "Actions creation time of matched successful attempts with identifiable timed sessions"
+    "start": "2026-12-08T12:02:26Z",
+    "end": "2026-12-08T18:12:05Z",
+    "basis": "Actions creation time of matched successful attempts with identifiable timed main-agent sessions"
   },
   "retained_window_union": [
     {
       "start": "2026-12-08T06:34:43Z",
-      "end": "2026-12-08T15:38:01Z"
+      "end": "2026-12-08T18:12:05Z"
     }
   ],
+  "source_repositories": [
+    "one canonical upstream gh-aw repository (configured mining source)"
+  ],
+  "family": "bounded empirical inverse CDF rounded to integers, with Gaussian copula on request-count rank",
+  "parameters": {
+    "probabilities": [
+      0,
+      0.05,
+      0.1,
+      0.25,
+      0.5,
+      0.75,
+      0.85,
+      0.9,
+      0.95,
+      1
+    ],
+    "counts": [
+      7,
+      8.2,
+      9.4,
+      15,
+      24,
+      33,
+      34,
+      35.2,
+      40.8,
+      52
+    ],
+    "request_count_gaussian_rho": 0.91,
+    "observed_request_count_spearman_rho": 0.898
+  },
+  "quantiles": {
+    "p5": 8.2,
+    "p25": 15,
+    "p50": 24,
+    "p75": 33,
+    "p95": 40.8
+  },
   "goodness_of_fit": {
-    "method": "in-sample discrete KS",
-    "value": 0.2428
+    "method": "in-sample maximum absolute discrete CDF difference (KS)",
+    "value": 0.105
   },
   "simulator": {
     "before": {
@@ -48,13 +72,30 @@
     "after": {
       "sample_size": 6018,
       "quantiles": {
-        "p5": 1,
-        "p25": 1,
-        "p50": 2,
-        "p75": 3,
-        "p95": 14
+        "p5": 8,
+        "p25": 15,
+        "p50": 24,
+        "p75": 33,
+        "p95": 41
       }
     }
   },
-  "notes": "Diagnostic fit only. Counts use matched start/complete events, scoped by tool-call and agent identity. Includes paired calls for subagents, which the sim does not model separately; stratify before calibration."
+  "previous_scope": {
+    "grain": "all agents, including child agents; not pooled with main agent",
+    "family": "negative binomial, method of moments",
+    "sample_size": 9,
+    "quantiles": {
+      "p5": 7.4,
+      "p25": 11,
+      "p50": 24,
+      "p75": 25,
+      "p95": 32
+    },
+    "evidence_window": {
+      "start": "2026-12-08T06:34:43Z",
+      "end": "2026-12-08T15:38:01Z",
+      "basis": "Actions creation time of matched successful attempts with identifiable timed sessions"
+    }
+  },
+  "notes": "25 successful attempts across two workflow cohorts; 611 tool pairs by scoped call identity. Child-agent events and other run conclusions are outside the calibration. Per-call tool names, individual tool durations and MCP counts are not fitted. Count-only calibration shares the existing tool budget and does not change request or session clocks."
 }

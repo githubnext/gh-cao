@@ -1,149 +1,181 @@
 {
-  "sample_size": 58,
+  "run_id": "48131330442",
+  "outcome": "no-change",
+  "fitted_at": "2026-12-08T18:42:46+00:00",
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "sample_size": 91,
   "evidence_window": {
     "start": "2026-12-07T20:12:35Z",
-    "end": "2026-12-08T06:34:43Z",
+    "end": "2026-12-08T18:12:05Z",
     "basis": "Actions creation time of matched completed attempts contributing this metric"
   },
-  "quantiles": {
-    "p5": 5,
-    "p25": 7,
-    "p50": 11.5,
-    "p75": 17,
-    "p95": 33.45
-  },
+  "retained_window_union": [
+    {
+      "start": "2026-12-07T14:14:48Z",
+      "end": "2026-12-08T18:12:05Z"
+    }
+  ],
+  "source_repositories": [
+    "one canonical upstream gh-aw repository (configured mining source)"
+  ],
   "family": "discrete empirical categorical",
   "parameters": {
     "probability_mass": [
       [
         5,
-        0.172414
+        0.10989
       ],
       [
         6,
-        0.068966
+        0.098901
       ],
       [
         7,
-        0.068966
+        0.065934
       ],
       [
         8,
-        0.051724
+        0.043956
       ],
       [
         9,
-        0.017241
+        0.021978
       ],
       [
         10,
-        0.068966
+        0.087912
       ],
       [
         11,
-        0.051724
+        0.054945
       ],
       [
         12,
-        0.017241
+        0.021978
       ],
       [
         13,
-        0.051724
+        0.054945
       ],
       [
         14,
-        0.051724
+        0.032967
       ],
       [
         15,
-        0.068966
+        0.054945
       ],
       [
         16,
-        0.034483
+        0.043956
       ],
       [
         17,
-        0.034483
+        0.032967
       ],
       [
         18,
-        0.017241
+        0.021978
       ],
       [
         19,
-        0.017241
+        0.021978
       ],
       [
         20,
-        0.017241
+        0.043956
       ],
       [
         21,
-        0.017241
+        0.010989
       ],
       [
         22,
-        0.034483
+        0.021978
       ],
       [
         23,
-        0.017241
+        0.010989
       ],
       [
         24,
-        0.017241
+        0.021978
+      ],
+      [
+        28,
+        0.010989
       ],
       [
         29,
-        0.034483
+        0.032967
+      ],
+      [
+        30,
+        0.010989
       ],
       [
         33,
-        0.017241
+        0.021978
       ],
       [
         36,
-        0.017241
+        0.021978
       ],
       [
         37,
-        0.017241
+        0.010989
       ],
       [
         54,
-        0.017241
+        0.010989
       ]
     ]
   },
-  "goodness_of_fit": {
-    "method": "maximum in-sample category frequency error",
-    "value": 0
+  "quantiles": {
+    "p5": 5,
+    "p25": 7,
+    "p50": 12,
+    "p75": 18.5,
+    "p95": 33
   },
-  "run_id": "48006710575",
-  "outcome": "proposed",
-  "fitted_at": "2026-12-08T07:12:05+00:00",
-  "source_repositories": [
-    "github/gh-aw"
-  ],
-  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "notes": "Distinct successful agent-phase inference proxy responses per completed attempt; request count is independent in grain from assistant turns.",
-  "retained_window_union": [
-    {
-      "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-08T06:34:43Z"
-    }
-  ],
-  "simulator": {
-    "sample_size": 6416,
-    "relative_deviation_after": {
-      "p50": 0.043478,
-      "p95": -0.073244
-    },
+  "goodness_of_fit": {
+    "method": "maximum CDF rounding error vs empirical mass",
+    "value": 0.000001
+  },
+  "fresh_window": {
+    "start": "2026-12-08T12:02:26Z",
+    "end": "2026-12-08T18:12:05Z",
+    "basis": "Actions creation time of matched completed attempts contributing this metric",
+    "sample_size": 33,
     "quantiles": {
-      "p50": 12,
-      "p95": 31
+      "p5": 6,
+      "p25": 9,
+      "p50": 13,
+      "p75": 20,
+      "p95": 31.2
     }
-  }
+  },
+  "simulator": {
+    "before": {
+      "sample_size": 6018,
+      "quantiles": {
+        "p5": 5,
+        "p25": 8,
+        "p50": 12,
+        "p75": 18,
+        "p95": 31
+      }
+    },
+    "after": {
+      "sample_size": 6018,
+      "quantiles": {
+        "p5": 5,
+        "p25": 8,
+        "p50": 12,
+        "p75": 18,
+        "p95": 31
+      }
+    }
+  },
+  "notes": "Prior histogram counts recovered exactly at the stored precision and pooled only with strictly later attempts with identifiable main-agent sessions. Real pooled sample is mixed conclusions; comparator reports successful synthetic sessions (turn/request model does not depend on outcome). Empirical fit is diagnostic, not a holdout result."
 }
