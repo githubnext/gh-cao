@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "model-routing-repository-filter-empty-state",
+  "area": "model-routing",
+  "task": "On Model routing, scope to one repository, then to a nonexistent repository, and confirm charts and tables follow the filter and show honest empty states",
+  "persona": "Platform engineer checking model routing health for a single repository",
+  "expected": "Filter narrows picks, cost chart and tables to the repository; a nonexistent repository yields explicit empty states naming the affected source",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "routing-repository-filter",
+    "path": "model-routing-scope-form-filter",
+    "data_condition": "single-repository-and-no-match"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "model-routing-cost-trend-default",
+  "status": "active",
+  "created_run_id": "48170315943",
+  "runs": [
+    {
+      "run_id": "48170315943",
+      "source_sha": "4bbd46028497e6d243f0c8fe24484291c1dd0a6d",
+      "evaluated_at": "2026-12-08-22-10-00",
+      "outcome": "pass",
+      "note": "Filter narrowed 39->14 picks; no-match shows empty states; no blockers."
+    }
+  ]
+}
