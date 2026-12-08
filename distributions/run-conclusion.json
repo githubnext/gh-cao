@@ -1,9 +1,9 @@
 {
-  "family": "empirical-categorical",
+  "family": "empirical categorical PMF",
   "parameters": {
     "probabilities": {
-      "failure": 0.09804,
-      "success": 0.90196
+      "failure": 0.127273,
+      "success": 0.872727
     }
   },
   "quantiles": {
@@ -13,99 +13,39 @@
     "p75": null,
     "p95": null
   },
-  "sample_size": 51,
+  "sample_size": 55,
   "evidence_window": {
-    "start": "2026-12-07T15:15:47Z",
-    "end": "2026-12-07T22:06:23Z",
-    "basis": "Actions creation times of distinct contributing, matched attempts"
+    "start": "2026-12-07T16:25:03Z",
+    "end": "2026-12-07T23:34:49Z",
+    "basis": "Actions creation time of contributing matched attempts"
   },
   "source_repositories": [
     "github/gh-aw"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "fitted_at": "2026-12-07T22:39:36+00:00",
-  "run_id": "47934453047",
+  "fitted_at": "2026-12-08T00:08:43+00:00",
+  "run_id": "47949459942",
   "outcome": "proposed",
   "goodness_of_fit": {
-    "method": "in-sample total variation after rounding",
-    "value": 0.000001
+    "method": "maximum in-sample category probability error after rounding",
+    "value": 2.7e-7
   },
-  "notes": "Completed, distinct attempts in the prepared usage-bearing summary, not an unbiased fleet sample. No inference about unobserved or skipped runs.",
+  "notes": "Completed, matched usage-bearing attempts only; not a fleet rate or a measure of skipped runs.",
   "simulator": {
     "sample_size": 12000,
-    "before_counts": {
+    "before_after_counts": {
+      "success": 6018,
       "failure": 1165,
       "skipped": 2384,
-      "success": 6018,
-      "unobserved": 2433
+      "missing_conclusion": 2433
     },
-    "after_counts": {
-      "failure": 1165,
-      "skipped": 2384,
-      "success": 6018,
-      "unobserved": 2433
-    }
+    "notes": "The simulation scenario is not filtered to the usage-bearing current evidence cohort; counts are not a calibrated fleet conclusion comparison."
   },
-  "prior_windows": [
-    {
-      "family": "empirical-categorical",
-      "parameters": {
-        "probabilities": {
-          "failure": 0.0893,
-          "success": 0.9107
-        }
-      },
-      "quantiles": {
-        "p5": null,
-        "p25": null,
-        "p50": null,
-        "p75": null,
-        "p95": null
-      },
-      "sample_size": 56,
-      "evidence_window": {
-        "start": "2026-12-07T14:43:17Z",
-        "end": "2026-12-07T21:48:58Z",
-        "basis": "created_at of distinct matched attempts contributing to this metric"
-      },
-      "goodness_of_fit": {
-        "method": "in-sample total variation after rounding",
-        "value": 0.000014
-      },
-      "run_id": "47928886436"
-    },
-    {
-      "family": "categorical",
-      "parameters": {
-        "success": 0.9,
-        "failure": 0.1
-      },
-      "quantiles": {
-        "p5": null,
-        "p25": null,
-        "p50": null,
-        "p75": null,
-        "p95": null
-      },
-      "sample_size": 60,
-      "evidence_window": {
-        "start": "2026-12-07T14:14:48Z",
-        "end": "2026-12-07T20:12:35Z",
-        "basis": "created_at of distinct completed attempts in the provided summary cohort"
-      },
-      "goodness_of_fit": {
-        "method": "max fitted category proportion error",
-        "value": 0,
-        "scope": "in sample"
-      },
-      "run_id": "47911855506"
-    }
-  ],
   "retained_window_union": [
     {
       "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-07T22:06:23Z"
+      "end": "2026-12-07T23:34:49Z"
     }
   ],
-  "window_merge": "Stored aggregate windows are retained within 30 days; overlapping cohorts are not pooled because observation-level overlap cannot be identified. Current fit uses the deduplicated current cohort only."
+  "window_merge": "Union of recent evidence intervals; active fit uses latest matched cohort. Overlapping aggregate cohorts are not pooled."
 }

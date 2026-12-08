@@ -1,19 +1,14 @@
 {
   "id": "native-issue-outcomes",
   "kind": "api-surface",
-  "run_id": "47928886436",
+  "run_id": "47949459942",
   "outcome": "proposed",
   "pr": "[simulator-realism] Serve synthetic safe-output issues through the GitHub API",
-  "scope": "Make the exact issue URL from an existing synthetic safe_output.result readable to the native GitHub outcome adapter. Return the same creation timestamp and repository identity as the usage artifact. No modeled closure, acceptance or mutation.",
-  "goodness_of_fit": {
-    "method": "in-sample absolute probability error after rounding",
-    "value": 0.000049
-  },
-  "notes": "The real Bernoulli fit describes publication only, not later disposition. Kept existing seeded publication draws and did not change model parameters. All 12,000 generated traces were byte-identical before and after for the unrenamed measurement scenario.",
+  "scope": "Exact history issue readback only. Shares trace publication and event clock. No modeled closure, acceptance, listing, PR reads, or mutation.",
   "observed_fit": {
     "family": "bernoulli",
     "parameters": {
-      "p": 0.3725
+      "p": 0.375
     },
     "quantiles": {
       "p5": 0,
@@ -22,48 +17,90 @@
       "p75": 1,
       "p95": 1
     },
-    "sample_size": 51,
+    "sample_size": 48,
     "evidence_window": {
-      "start": "2026-12-07T14:43:17Z",
-      "end": "2026-12-07T21:48:58Z",
-      "basis": "created_at of distinct matched attempts contributing to this metric"
+      "start": "2026-12-07T16:25:03Z",
+      "end": "2026-12-07T23:34:49Z",
+      "basis": "Actions creation time of contributing matched attempts"
+    },
+    "goodness_of_fit": {
+      "method": "in-sample absolute probability error after rounding",
+      "value": 0
+    }
+  },
+  "observed_issue_delay": {
+    "family": "lognormal",
+    "parameters": {
+      "log_mean": 13.0771,
+      "log_sigma": 0.0719
+    },
+    "quantiles": {
+      "p5": 433950.65,
+      "p25": 447071.5,
+      "p50": 478672.5,
+      "p75": 504534.5,
+      "p95": 536037.4
+    },
+    "sample_size": 18,
+    "goodness_of_fit": {
+      "method": "in-sample KS distance",
+      "value": 0.18808
     }
   },
   "simulator": {
-    "sample_size": 5938,
+    "sample_size": 6018,
     "before_quantiles": {
-      "p5": 0,
       "p25": 0,
+      "p5": 0,
       "p50": 0,
-      "p75": 1,
+      "p75": 0,
       "p95": 1
     },
     "after_quantiles": {
-      "p5": 0,
       "p25": 0,
+      "p5": 0,
       "p50": 0,
-      "p75": 1,
+      "p75": 0,
       "p95": 1
+    },
+    "before_probability": 0.244433,
+    "after_probability": 0.244433,
+    "relative_deviation_after": {
+      "p95": 0
     }
   },
   "http_before": {
-    "published_issues": 1491,
-    "repository_metadata": 12000
+    "failure": 1165,
+    "missing_conclusion": 2433,
+    "published": 1471,
+    "repository-metadata": 12000,
+    "skipped": 2384,
+    "success": 6018
   },
   "http_after": {
-    "matched_published_issues": 1491,
-    "not_found": 10509,
-    "objects": 1491,
-    "published_issues": 1491
+    "failure": 1165,
+    "http-404": 10529,
+    "matched-issue": 1471,
+    "missing_conclusion": 2433,
+    "published": 1471,
+    "skipped": 2384,
+    "success": 6018
   },
+  "synthetic_session_sha256": "bd56f36278cc194812bc5f4fad42b9c5a35f4d12bb3e49ad540956dd3ce147d8",
   "validation": [
     "gofmt -l ./internal/simulator (clean)",
-    "go vet ./internal/simulator/... (pass)",
-    "go test -count=1 ./internal/simulator/... ./internal/collectnative/... ./cmd/cao-dashboard/... (pass)"
+    "go vet ./internal/simulator/... (passed)",
+    "go test -count=1 ./internal/simulator/... ./internal/collectnative/... ./cmd/cao-dashboard/... (passed)",
+    "npm run compile (unavailable: gh-aw extension not installed; no workflow files changed)"
   ],
   "history": [
     {
       "run_id": "47928886436",
+      "outcome": "proposed",
+      "pr": "[simulator-realism] Serve synthetic safe-output issues through the GitHub API"
+    },
+    {
+      "run_id": "47949459942",
       "outcome": "proposed",
       "pr": "[simulator-realism] Serve synthetic safe-output issues through the GitHub API"
     }

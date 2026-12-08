@@ -1,8 +1,8 @@
 {
   "family": "rounded bounded lognormal",
   "parameters": {
-    "log_mean": 2.483,
-    "log_sigma": 0.566,
+    "log_mean": 2.5169,
+    "log_sigma": 0.5622,
     "min": 1,
     "max": 64
   },
@@ -10,124 +10,48 @@
     "p5": 5,
     "p25": 9,
     "p50": 13,
-    "p75": 17.5,
+    "p75": 18,
     "p95": 32
   },
-  "sample_size": 51,
+  "sample_size": 55,
   "evidence_window": {
-    "start": "2026-12-07T15:15:47Z",
-    "end": "2026-12-07T22:06:23Z",
-    "basis": "Actions creation times of distinct contributing, matched attempts"
+    "start": "2026-12-07T16:25:03Z",
+    "end": "2026-12-07T23:34:49Z",
+    "basis": "Actions creation time of contributing matched attempts"
   },
   "source_repositories": [
     "github/gh-aw"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "fitted_at": "2026-12-07T22:39:36+00:00",
-  "run_id": "47934453047",
+  "fitted_at": "2026-12-08T00:08:43+00:00",
+  "run_id": "47949459942",
   "outcome": "proposed",
   "goodness_of_fit": {
-    "method": "in-sample KS statistic",
-    "value": 0.0919
+    "method": "in-sample KS distance",
+    "value": 0.08935
   },
-  "notes": "Distinct successful agent-phase firewall.token_usage records with a request identity and observed usage, deduplicated per matched attempt. Classifier and non-agent traffic excluded; status/usage-unknown records do not count as successful responses. Correlation with top-level UAS turns (Spearman 0.986) retained by stratified ranks; simulated turn marginal itself is unchanged.",
+  "notes": "Distinct successful agent-phase chat completion request IDs containing usage, including both agent- and user-initiated requests; classifier and detection paths excluded.",
   "simulator": {
-    "sample_size_before": 9567,
-    "sample_size_after": 9567,
-    "before_quantiles": {
-      "p5": 2,
-      "p25": 3,
-      "p50": 4,
-      "p75": 5,
-      "p95": 19
+    "sample_size": 9567,
+    "relative_deviation_after": {
+      "p50": 0.0769,
+      "p95": 0.0625
     },
-    "after_quantiles": {
-      "p5": 5,
-      "p25": 8,
-      "p50": 12,
-      "p75": 18,
-      "p95": 30
-    }
+    "unchanged_p50_p95": [
+      12,
+      30
+    ]
   },
-  "prior_windows": [
-    {
-      "family": "empirical-count-pmf",
-      "parameters": {
-        "probabilities": {
-          "4": 0.0357,
-          "5": 0.1071,
-          "6": 0.0536,
-          "8": 0.0179,
-          "9": 0.0893,
-          "10": 0.1071,
-          "11": 0.0714,
-          "12": 0.0179,
-          "13": 0.1071,
-          "14": 0.0179,
-          "15": 0.0893,
-          "16": 0.0357,
-          "17": 0.0357,
-          "18": 0.0179,
-          "20": 0.0179,
-          "21": 0.0357,
-          "22": 0.0357,
-          "23": 0.0357,
-          "24": 0.0179,
-          "25": 0.0179,
-          "32": 0.0357
-        }
-      },
-      "quantiles": {
-        "p5": 5,
-        "p25": 9,
-        "p50": 12.5,
-        "p75": 16.25,
-        "p95": 24.25
-      },
-      "sample_size": 56,
-      "evidence_window": {
-        "start": "2026-12-07T14:43:17Z",
-        "end": "2026-12-07T21:48:58Z",
-        "basis": "created_at of distinct matched attempts contributing to this metric"
-      },
-      "goodness_of_fit": {
-        "method": "in-sample total variation after rounding",
-        "value": 0.000307
-      },
-      "run_id": "47928886436"
-    },
-    {
-      "family": "rounded lognormal",
-      "parameters": {
-        "log_mean": 2.531,
-        "log_sigma": 0.544
-      },
-      "quantiles": {
-        "p5": 5,
-        "p25": 9,
-        "p50": 13,
-        "p75": 17,
-        "p95": 32
-      },
-      "sample_size": 60,
-      "evidence_window": {
-        "start": "2026-12-07T14:14:48Z",
-        "end": "2026-12-07T20:12:35Z",
-        "basis": "created_at of distinct completed attempts in the provided summary cohort"
-      },
-      "goodness_of_fit": {
-        "method": "max relative quantile error at p50 or p95 (rounded model)",
-        "value": 0.03125,
-        "scope": "in sample"
-      },
-      "run_id": "47911855506"
-    }
-  ],
+  "spearman": {
+    "other_metric": "uas-turn-count",
+    "rho": 0.9839,
+    "pair_count": 55
+  },
   "retained_window_union": [
     {
       "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-07T22:06:23Z"
+      "end": "2026-12-07T23:34:49Z"
     }
   ],
-  "window_merge": "Stored aggregate windows are retained within 30 days; overlapping cohorts are not pooled because observation-level overlap cannot be identified. Current fit uses the deduplicated current cohort only."
+  "window_merge": "Union of recent evidence intervals; active fit uses latest matched cohort. Overlapping aggregate cohorts are not pooled."
 }

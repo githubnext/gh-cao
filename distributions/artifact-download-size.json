@@ -1,32 +1,39 @@
 {
   "family": "lognormal",
   "parameters": {
-    "log_mean": 13.685,
-    "log_sigma": 0.4014
+    "log_mean": 13.7226,
+    "log_sigma": 0.3995
   },
   "quantiles": {
-    "p5": 524556.5,
-    "p25": 663570.5,
-    "p50": 857620,
-    "p75": 1085655.5,
-    "p95": 1863687.5
+    "p5": 529246.9,
+    "p25": 674525,
+    "p50": 875037,
+    "p75": 1123537.5,
+    "p95": 1893873.9
   },
-  "sample_size": 51,
+  "sample_size": 55,
   "evidence_window": {
-    "start": "2026-12-07T15:15:47Z",
-    "end": "2026-12-07T22:06:23Z",
-    "basis": "Actions creation times of distinct contributing, matched attempts"
+    "start": "2026-12-07T16:25:03Z",
+    "end": "2026-12-07T23:34:49Z",
+    "basis": "Actions creation time of contributing matched attempts"
   },
   "source_repositories": [
     "github/gh-aw"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "fitted_at": "2026-12-07T22:39:36+00:00",
-  "run_id": "47934453047",
+  "fitted_at": "2026-12-08T00:08:43+00:00",
+  "run_id": "47949459942",
   "outcome": "proposed",
   "goodness_of_fit": {
-    "method": "in-sample KS statistic",
-    "value": 0.1032
+    "method": "in-sample KS distance",
+    "value": 0.09994
   },
-  "notes": "Summary-level download_size_bytes, not a usage ZIP member or a size attributed to a particular ZIP. Not comparable to the simulator usage-only archive."
+  "notes": "Summary-level download_size_bytes; aggregate downloads, not comparable to the simulator usage-only ZIP.",
+  "retained_window_union": [
+    {
+      "start": "2026-12-07T15:15:47Z",
+      "end": "2026-12-07T23:34:49Z"
+    }
+  ],
+  "window_merge": "Union of recent evidence intervals; active fit uses latest matched cohort. Overlapping aggregate cohorts are not pooled."
 }

@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "b62b0dad095535df6d14cc85584b35434955c8eb",
-  "run_id": "47934453047",
+  "source_sha": "65954b2688c125032afc9a66d843d357421a80e5",
+  "run_id": "47949459942",
   "outcome": "proposed",
-  "scan": "The inventory source SHA is unchanged; incremental consumer/route scan found no base diff. Reconciled the previously proposed issue detail against the checked-out routes and open PRs. Request-count calibration changes UAS values, not API routes, transport behavior or ZIP member formats.",
+  "scan": "Incremental compare from the previous source SHA found only request-count/latency generator and session test changes under inventoried consumers/routes, with no changed endpoint or ZIP member surface. Reviewed hosted lifecycle consumer and updated the issue routing inventory for the draft delta; the draft delta is not present at source_sha.",
   "common_http": {
     "faults": [
       "healthy",
@@ -21,7 +21,7 @@
       "Retry-After"
     ],
     "pagination": "History Link next on multi-page repository and run lists.",
-    "conditional_requests": "Core history general reads do not implement conditional revalidation on this base; the previously proposed issue detail ETag/304 implementation is not present."
+    "conditional_requests": "Issue detail supports stable ETag/If-None-Match (including weak/list/wildcard conditions), and a bodyless 304. Uses the shared scenario meter and fault windows. General repository revalidation remains missing."
   },
   "entries": [
     {
@@ -307,12 +307,17 @@
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/issues/{number}",
-      "status": "missing",
+      "status": "simulated",
       "consuming_sources": [
         "server/internal/githubapp/outcomes.go"
       ],
-      "coverage": "History emits safe-output issue identities in UAS, but the GET path still falls through to generic repository metadata. The previous proposed scoped read and conditional 304 are not in this base.",
-      "backlog_id": "native-issue-outcomes"
+      "coverage": "Draft delta: exact existing safe-output issues in historical ingestion; deterministic open issue shape, UAS delivery clock, ETag/304 and 404 for absent or out-of-scope objects. No pagination, mutation or later issue disposition.",
+      "backlog_id": "native-issue-outcomes",
+      "simulator_sources": [
+        "server/internal/simulator/api.go",
+        "server/internal/simulator/history_issue.go",
+        "server/internal/simulator/history_session.go"
+      ]
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/pulls/{number}",
@@ -330,7 +335,7 @@
       "consuming_sources": [
         "server/internal/server/actions_auth.go"
       ],
-      "coverage": "Generic repository fallback, no state-filtered or paginated issue list.",
+      "coverage": "The history API returns 404 for this unsupported listing instead of generic repository metadata; no page, per_page, or issue filters.",
       "backlog_id": "repository-issue-list"
     },
     {
@@ -348,7 +353,7 @@
       "consuming_sources": [
         "server/internal/collect/projector_remote_value_history.go"
       ],
-      "coverage": "No timeline with page/per_page or attributed event shapes.",
+      "coverage": "The history API returns 404 for timeline reads; no page/per_page or attributed event shapes.",
       "backlog_id": "issue-timeline"
     },
     {

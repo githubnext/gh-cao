@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "47934453047",
+  "run_id": "47949459942",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "Done means implemented and validated for a draft proposal, not necessarily merged. Alternate to API surface next; reconcile proposals against the checked-out source. Overlapping evidence cohorts are retained separately rather than counted twice.",
+  "last_kind": "api-surface",
+  "notes": "Done means validated for a draft proposal or already present on base; reconcile against the next checked-out source and open PRs. Alternate to realism next. Overlapping aggregate evidence is retained as window provenance, not pooled.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -18,12 +18,12 @@
       "id": "native-issue-outcomes",
       "kind": "api-surface",
       "title": "Serve synthetic safe-output issues through the GitHub API",
-      "status": "todo",
+      "status": "done",
       "priority": 97,
-      "evidence": "Prior proposal is not present on the checked-out base and no matching open PR was found. History issue detail still falls through to repository metadata. See features/native-issue-outcomes.json for prior proposal evidence.",
-      "pr": null,
-      "run_id": "47934453047",
-      "outcome": "no-change"
+      "evidence": "Exact UAS-backed issue detail and 304s. Verified 1,471 exact readbacks and 10,529 404s over 12,000 generated runs; no trace changes for the baseline scenario. See features/native-issue-outcomes.json.",
+      "pr": "[simulator-realism] Serve synthetic safe-output issues through the GitHub API",
+      "run_id": "47949459942",
+      "outcome": "proposed"
     },
     {
       "id": "agent-request-count",
@@ -42,9 +42,9 @@
       "title": "Calibrate per-request output token volume",
       "status": "todo",
       "priority": 95,
-      "evidence": "Observed p50/p95 782/7916.8; measured synthetic after this change 350/584. Max deviation 93% (n=713); see distributions/uas-output-tokens.json.",
+      "evidence": "Observed p50/p95 858/9033.55; synthetic 350/584. Max relative deviation 94% (n=792); see distributions/uas-output-tokens.json.",
       "pr": null,
-      "run_id": "47934453047"
+      "run_id": "47949459942"
     },
     {
       "id": "session-duration",
@@ -52,9 +52,9 @@
       "title": "Fit session wall time including non-request intervals",
       "status": "todo",
       "priority": 92,
-      "evidence": "Observed p50/p95 214530/446903; measured synthetic after this change 131653/421135. Max deviation 39% (n=31); see distributions/session-duration.json.",
+      "evidence": "Observed p50/p95 231714/528472; synthetic 131653/421135. Max relative deviation 43% (n=36); see distributions/session-duration.json.",
       "pr": null,
-      "run_id": "47934453047"
+      "run_id": "47949459942"
     },
     {
       "id": "uas-turn-count",
@@ -62,9 +62,9 @@
       "title": "Model assistant turns separately from proxy requests",
       "status": "todo",
       "priority": 90,
-      "evidence": "Observed p50/p95 13/24; measured synthetic after this change 4/19. Max deviation 69% (n=51); see distributions/uas-turn-count.json.",
+      "evidence": "Observed p50/p95 13/26.3; synthetic 4/19. Max relative deviation 69% (n=55); see distributions/uas-turn-count.json.",
       "pr": null,
-      "run_id": "47934453047"
+      "run_id": "47949459942"
     },
     {
       "id": "repo-conditional-reads",
@@ -90,9 +90,9 @@
       "title": "Fit native workflow run elapsed time",
       "status": "todo",
       "priority": 86,
-      "evidence": "Observed p50/p95 614000/1.0035e+06; measured synthetic after this change 0/0. Max deviation 100% (n=51); see distributions/run-elapsed-time.json.",
+      "evidence": "Observed p50/p95 614000/1.0143e+06; synthetic 0/0. Max relative deviation 100% (n=55); see distributions/run-elapsed-time.json.",
       "pr": null,
-      "run_id": "47934453047"
+      "run_id": "47949459942"
     },
     {
       "id": "proxy-aic",
@@ -100,9 +100,9 @@
       "title": "Calibrate successful request AI Credits per session",
       "status": "todo",
       "priority": 94,
-      "evidence": "Observed p50/p95 1.7339/9.7184; measured synthetic after this change 7.9136/21.7715. Max deviation 356% (n=51); see distributions/proxy-aic.json.",
+      "evidence": "Observed p50/p95 1.8249/9.9338; synthetic 7.9136/21.7715. Max relative deviation 334% (n=55); see distributions/proxy-aic.json.",
       "pr": null,
-      "run_id": "47934453047"
+      "run_id": "47949459942"
     },
     {
       "id": "actions-secret-metadata",
@@ -490,6 +490,26 @@
       "priority": 50,
       "evidence": "Singleton lock workflow; page/per_page ignored.",
       "pr": null
+    },
+    {
+      "id": "issue-publication-delay",
+      "kind": "realism",
+      "title": "Fit the safe-output publication clock including non-agent phases",
+      "status": "todo",
+      "priority": 87,
+      "pr": null,
+      "run_id": "47949459942",
+      "evidence": "Observed p50/p95 478672/536037; synthetic 135391/414445. Max relative deviation 72% (n=18); see distributions/issue-publication-delay.json."
+    },
+    {
+      "id": "issue-publication-count",
+      "kind": "realism",
+      "title": "Calibrate issue publication rate without modeling adoption",
+      "status": "todo",
+      "priority": 83,
+      "pr": null,
+      "run_id": "47949459942",
+      "evidence": "37.5% of matched successful attempts publish an issue versus 24.44% synthetic; p50/p95 agree but the Bernoulli rate is 35% lower. See distributions/issue-publication-count.json."
     }
   ]
 }

@@ -1,0 +1,60 @@
+{
+  "family": "lognormal",
+  "parameters": {
+    "log_mean": 13.0771,
+    "log_sigma": 0.0719
+  },
+  "quantiles": {
+    "p5": 433950.65,
+    "p25": 447071.5,
+    "p50": 478672.5,
+    "p75": 504534.5,
+    "p95": 536037.4
+  },
+  "sample_size": 18,
+  "evidence_window": {
+    "start": "2026-12-07T16:25:03Z",
+    "end": "2026-12-07T23:33:45Z",
+    "basis": "Actions creation time of contributing matched attempts"
+  },
+  "source_repositories": [
+    "github/gh-aw"
+  ],
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "fitted_at": "2026-12-08T00:08:43+00:00",
+  "run_id": "47949459942",
+  "outcome": "proposed",
+  "goodness_of_fit": {
+    "method": "in-sample KS distance",
+    "value": 0.18808
+  },
+  "notes": "Actions creation to safe_outputs event timestamp for observed successful issue publications. Includes real activation, queue, agent and detection timing; synthetic event timing currently includes just the modeled trace.",
+  "simulator": {
+    "sample_size": 1471,
+    "before_quantiles": {
+      "p25": 79387.5,
+      "p5": 33277,
+      "p50": 135391,
+      "p75": 208372.5,
+      "p95": 414445
+    },
+    "after_quantiles": {
+      "p25": 79387.5,
+      "p5": 33277,
+      "p50": 135391,
+      "p75": 208372.5,
+      "p95": 414445
+    },
+    "relative_deviation_after": {
+      "p50": 0.7172,
+      "p95": 0.2268
+    }
+  },
+  "retained_window_union": [
+    {
+      "start": "2026-12-07T16:25:03Z",
+      "end": "2026-12-07T23:33:45Z"
+    }
+  ],
+  "window_merge": "Union of recent evidence intervals; active fit uses latest matched cohort. Overlapping aggregate cohorts are not pooled."
+}

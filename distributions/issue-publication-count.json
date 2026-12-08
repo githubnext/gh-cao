@@ -1,7 +1,7 @@
 {
   "family": "bernoulli",
   "parameters": {
-    "p": 0.3725
+    "p": 0.375
   },
   "quantiles": {
     "p5": 0,
@@ -10,39 +10,51 @@
     "p75": 1,
     "p95": 1
   },
-  "sample_size": 51,
+  "sample_size": 48,
   "evidence_window": {
-    "start": "2026-12-07T14:43:17Z",
-    "end": "2026-12-07T21:48:58Z",
-    "basis": "created_at of distinct matched attempts contributing to this metric"
+    "start": "2026-12-07T16:25:03Z",
+    "end": "2026-12-07T23:34:49Z",
+    "basis": "Actions creation time of contributing matched attempts"
   },
   "source_repositories": [
     "github/gh-aw"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "fitted_at": "2026-12-07T22:09:17+00:00",
-  "run_id": "47928886436",
+  "fitted_at": "2026-12-08T00:08:43+00:00",
+  "run_id": "47949459942",
   "outcome": "proposed",
   "goodness_of_fit": {
     "method": "in-sample absolute probability error after rounding",
-    "value": 0.000049
+    "value": 0
   },
-  "notes": "Observed successful create_issue events per successful attempt with a reconciled safe-output source receipt; not downstream issue state or acceptance.",
+  "notes": "Distinct GitHub create_issue coordinates per successful matched attempt whose UAS has a safe_outputs source receipt; count the issue, not its URL fragment. Not downstream state or adoption.",
   "simulator": {
-    "sample_size": 5938,
+    "sample_size": 6018,
     "before_quantiles": {
-      "p5": 0,
       "p25": 0,
+      "p5": 0,
       "p50": 0,
-      "p75": 1,
+      "p75": 0,
       "p95": 1
     },
     "after_quantiles": {
-      "p5": 0,
       "p25": 0,
+      "p5": 0,
       "p50": 0,
-      "p75": 1,
+      "p75": 0,
       "p95": 1
+    },
+    "before_probability": 0.244433,
+    "after_probability": 0.244433,
+    "relative_deviation_after": {
+      "p95": 0
     }
-  }
+  },
+  "retained_window_union": [
+    {
+      "start": "2026-12-07T14:43:17Z",
+      "end": "2026-12-07T23:34:49Z"
+    }
+  ],
+  "window_merge": "Union of recent evidence intervals; active fit uses latest matched cohort. Overlapping aggregate cohorts are not pooled."
 }

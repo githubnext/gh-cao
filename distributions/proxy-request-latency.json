@@ -19,160 +19,69 @@
       1
     ],
     "values": [
-      880,
-      1376.8,
-      1677.8,
-      2176.8,
-      2566,
-      3256.6,
-      3958,
-      5817.6,
-      9079.6,
-      11363,
-      15030.6,
-      25976.8,
-      34916.2,
-      61868.64,
+      645,
+      1402.65,
+      1713.4,
+      2386.6,
+      2629.25,
+      3451.6,
+      4427.5,
+      6962.8,
+      10826.2,
+      14168,
+      17692,
+      29011.3,
+      40062.95,
+      62624.82,
       88822
     ]
   },
   "quantiles": {
-    "p5": 1376.8,
-    "p25": 2566,
-    "p50": 3958,
-    "p75": 11363,
-    "p95": 34916.2
+    "p5": 1402.65,
+    "p25": 2629.25,
+    "p50": 4427.5,
+    "p75": 14168,
+    "p95": 40062.95
   },
-  "sample_size": 713,
+  "sample_size": 792,
   "evidence_window": {
-    "start": "2026-12-07T15:15:47Z",
-    "end": "2026-12-07T22:06:23Z",
-    "basis": "Actions creation times of distinct contributing, matched attempts"
+    "start": "2026-12-07T16:25:03Z",
+    "end": "2026-12-07T23:34:49Z",
+    "basis": "Actions creation time of contributing matched attempts"
   },
   "source_repositories": [
     "github/gh-aw"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "fitted_at": "2026-12-07T22:39:36+00:00",
-  "run_id": "47934453047",
+  "fitted_at": "2026-12-08T00:08:43+00:00",
+  "run_id": "47949459942",
   "outcome": "proposed",
   "goodness_of_fit": {
-    "method": "in-sample maximum relative quantile error at p5/p25/p50/p75/p95",
-    "value": 0,
-    "scope": "at fitted knots"
+    "method": "maximum in-sample absolute quantile knot error after rounding",
+    "value": 0
   },
-  "notes": "durationMs on successful non-classifier agent-phase proxy requests. Current calibration is not being changed.",
+  "notes": "DurationMs for positive-duration eligible successful agent-phase chat completion requests; classifier and detection paths excluded.",
   "simulator": {
-    "sample_size_before": 45700,
-    "sample_size_after": 134768,
-    "before_quantiles": {
-      "p5": 1526.95,
-      "p25": 2769,
-      "p50": 4634,
-      "p75": 14647.5,
-      "p95": 41515.2
+    "sample_size": 134768,
+    "relative_deviation_after": {
+      "p50": 0.043,
+      "p95": 0.0453
     },
-    "after_quantiles": {
-      "p5": 1523,
-      "p25": 2774.75,
-      "p50": 4618,
-      "p75": 14581,
-      "p95": 41876.3
-    }
+    "unchanged_p50_p95": [
+      4618,
+      41876.3
+    ]
   },
-  "prior_windows": [
-    {
-      "family": "lognormal",
-      "parameters": {
-        "log_mean": 8.616,
-        "log_sigma": 1.0439
-      },
-      "quantiles": {
-        "p5": 1418,
-        "p25": 2592,
-        "p50": 3936,
-        "p75": 11625,
-        "p95": 37531
-      },
-      "sample_size": 741,
-      "evidence_window": {
-        "start": "2026-12-07T14:43:17Z",
-        "end": "2026-12-07T21:48:58Z",
-        "basis": "created_at of distinct matched attempts contributing to this metric"
-      },
-      "goodness_of_fit": {
-        "method": "in-sample KS statistic",
-        "value": 0.1319
-      },
-      "run_id": "47928886436"
-    },
-    {
-      "family": "bounded empirical quantile interpolation with Gaussian copula",
-      "parameters": {
-        "unit": "ms",
-        "probabilities": [
-          0,
-          0.05,
-          0.1,
-          0.2,
-          0.25,
-          0.4,
-          0.5,
-          0.6,
-          0.7,
-          0.75,
-          0.8,
-          0.9,
-          0.95,
-          0.99,
-          1
-        ],
-        "values": [
-          800,
-          1520,
-          1780,
-          2520,
-          2770,
-          3530,
-          4630,
-          6970,
-          11510,
-          14620,
-          18780,
-          31500,
-          41800,
-          64190,
-          110000
-        ],
-        "gaussian_copula_rho": 0.983,
-        "observed_output_latency_spearman_rho": 0.981
-      },
-      "quantiles": {
-        "p5": 1523,
-        "p25": 2772,
-        "p50": 4635,
-        "p75": 14620,
-        "p95": 41804
-      },
-      "sample_size": 868,
-      "evidence_window": {
-        "start": "2026-12-07T14:14:48Z",
-        "end": "2026-12-07T20:12:35Z",
-        "basis": "created_at of distinct completed attempts in the provided summary cohort"
-      },
-      "goodness_of_fit": {
-        "method": "KS statistic",
-        "value": 0.022,
-        "scope": "in sample"
-      },
-      "run_id": "47911855506"
-    }
-  ],
+  "spearman": {
+    "other_metric": "uas-output-tokens",
+    "rho": 0.9815,
+    "pair_count": 792
+  },
   "retained_window_union": [
     {
       "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-07T22:06:23Z"
+      "end": "2026-12-07T23:34:49Z"
     }
   ],
-  "window_merge": "Stored aggregate windows are retained within 30 days; overlapping cohorts are not pooled because observation-level overlap cannot be identified. Current fit uses the deduplicated current cohort only."
+  "window_merge": "Union of recent evidence intervals; active fit uses latest matched cohort. Overlapping aggregate cohorts are not pooled."
 }

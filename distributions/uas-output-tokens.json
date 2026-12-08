@@ -19,157 +19,64 @@
       1
     ],
     "values": [
-      73,
-      124,
-      175.2,
-      292,
-      382,
-      600.4,
-      782,
-      1170,
-      1950.6,
-      2466,
-      3419,
-      5961.8,
-      7916.8,
-      14130.92,
+      70,
+      128,
+      178.3,
+      332.6,
+      413,
+      654,
+      858,
+      1364.8,
+      2294.8,
+      3201.5,
+      4030,
+      6681.7,
+      9033.55,
+      14795.35,
       20481
     ]
   },
   "quantiles": {
-    "p5": 124,
-    "p25": 382,
-    "p50": 782,
-    "p75": 2466,
-    "p95": 7916.8
+    "p5": 128,
+    "p25": 413,
+    "p50": 858,
+    "p75": 3201.5,
+    "p95": 9033.55
   },
-  "sample_size": 713,
+  "sample_size": 792,
   "evidence_window": {
-    "start": "2026-12-07T15:15:47Z",
-    "end": "2026-12-07T22:06:23Z",
-    "basis": "Actions creation times of distinct contributing, matched attempts"
+    "start": "2026-12-07T16:25:03Z",
+    "end": "2026-12-07T23:34:49Z",
+    "basis": "Actions creation time of contributing matched attempts"
   },
   "source_repositories": [
     "github/gh-aw"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "fitted_at": "2026-12-07T22:39:36+00:00",
-  "run_id": "47934453047",
+  "fitted_at": "2026-12-08T00:08:43+00:00",
+  "run_id": "47949459942",
   "outcome": "proposed",
   "goodness_of_fit": {
-    "method": "in-sample maximum relative quantile error at p5/p25/p50/p75/p95",
-    "value": 0,
-    "scope": "at fitted knots"
+    "method": "maximum in-sample absolute quantile knot error after rounding",
+    "value": 0
   },
-  "notes": "Positive output tokens for successful, deduplicated non-classifier agent-phase proxy requests; no fallback to engine totals.",
+  "notes": "Positive output token counts for eligible successful agent-phase chat completion requests.",
   "simulator": {
-    "sample_size_before": 45700,
-    "sample_size_after": 134768,
-    "before_quantiles": {
-      "p5": 116,
-      "p25": 220,
-      "p50": 349,
-      "p75": 479,
-      "p95": 584
+    "sample_size": 134768,
+    "relative_deviation_after": {
+      "p50": 0.5921,
+      "p95": 0.9354
     },
-    "after_quantiles": {
-      "p5": 116,
-      "p25": 220,
-      "p50": 350,
-      "p75": 479,
-      "p95": 584
-    }
+    "unchanged_p50_p95": [
+      350,
+      584
+    ]
   },
-  "prior_windows": [
-    {
-      "family": "lognormal",
-      "parameters": {
-        "log_mean": 6.8733,
-        "log_sigma": 1.2979
-      },
-      "quantiles": {
-        "p5": 128,
-        "p25": 392,
-        "p50": 785,
-        "p75": 2629,
-        "p95": 8624
-      },
-      "sample_size": 741,
-      "evidence_window": {
-        "start": "2026-12-07T14:43:17Z",
-        "end": "2026-12-07T21:48:58Z",
-        "basis": "created_at of distinct matched attempts contributing to this metric"
-      },
-      "goodness_of_fit": {
-        "method": "in-sample KS statistic",
-        "value": 0.0689
-      },
-      "run_id": "47928886436"
-    },
-    {
-      "family": "bounded empirical quantile interpolation",
-      "parameters": {
-        "probabilities": [
-          0,
-          0.05,
-          0.1,
-          0.2,
-          0.25,
-          0.4,
-          0.5,
-          0.6,
-          0.7,
-          0.75,
-          0.8,
-          0.9,
-          0.95,
-          0.99,
-          1
-        ],
-        "values": [
-          80,
-          130,
-          200,
-          370,
-          440,
-          680,
-          900,
-          1430,
-          2470,
-          3340,
-          4280,
-          7330,
-          9580,
-          15070,
-          27000
-        ]
-      },
-      "quantiles": {
-        "p5": 129,
-        "p25": 444,
-        "p50": 899,
-        "p75": 3343,
-        "p95": 9578
-      },
-      "sample_size": 868,
-      "evidence_window": {
-        "start": "2026-12-07T14:14:48Z",
-        "end": "2026-12-07T20:12:35Z",
-        "basis": "created_at of distinct completed attempts in the provided summary cohort"
-      },
-      "goodness_of_fit": {
-        "method": "KS statistic",
-        "value": 0.017,
-        "scope": "in sample"
-      },
-      "run_id": "47911855506"
-    }
-  ],
   "retained_window_union": [
     {
       "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-07T22:06:23Z"
+      "end": "2026-12-07T23:34:49Z"
     }
   ],
-  "window_merge": "Stored aggregate windows are retained within 30 days; overlapping cohorts are not pooled because observation-level overlap cannot be identified. Current fit uses the deduplicated current cohort only."
+  "window_merge": "Union of recent evidence intervals; active fit uses latest matched cohort. Overlapping aggregate cohorts are not pooled."
 }
