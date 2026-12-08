@@ -74,6 +74,13 @@
       "evaluated_at": "2026-12-07-21-20-00",
       "outcome": "blocked",
       "note": "Replay: $friction still unavailable (legacy-friction-unavailable); outside boundary."
+    },
+    {
+      "run_id": "47962391329",
+      "source_sha": "907cc5dcc99858e6a5e6f82baf9625dfbc28cb05",
+      "evaluated_at": "2026-12-08-01-45-00",
+      "outcome": "blocked",
+      "note": "Replay: $friction still unavailable (legacy-friction-unavailable); outside boundary."
     }
   ]
 }

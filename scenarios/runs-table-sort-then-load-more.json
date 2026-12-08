@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "runs-table-sort-then-load-more",
+  "area": "runs",
+  "task": "On Runs, switch to Table view, sort by Repository, then press Load more rows repeatedly and confirm rows stay ordered",
+  "persona": "SRE paging through all observed runs grouped by repository",
+  "expected": "Rows loaded by continuation join the active sort order",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "runs-table-sort",
+    "path": "runs-table-sort-then-load-more",
+    "data_condition": "lazy-list-partially-loaded"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "runs-table-conclusion-repository-filter",
+  "status": "active",
+  "created_run_id": "47962391329",
+  "runs": [
+    {
+      "run_id": "47962391329",
+      "source_sha": "907cc5dcc99858e6a5e6f82baf9625dfbc28cb05",
+      "evaluated_at": "2026-12-08-01-45-00",
+      "outcome": "fixed",
+      "note": "Appended continuation rows trailed unsorted under an active sort header; table-region now re-applies the active sort after each load; verified in browser, unit test added."
+    }
+  ]
+}
