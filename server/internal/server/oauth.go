@@ -124,7 +124,13 @@ type GitHubOAuthConfig struct {
 	// OIDC single sign-on. An active membership read with a fresh token proves
 	// GitHub accepted that token's SSO authorization.
 	SSOOrganizations []string
-	loginStateSecret string
+	// AccountSelectionFirst sends unauthenticated navigation to the CAO
+	// account selection page instead of directly to GitHub, so users signed
+	// in to an account that GitHub hides the app from (for example an
+	// Enterprise Managed User and a private GitHub App) can switch accounts
+	// before GitHub renders a 404.
+	AccountSelectionFirst bool
+	loginStateSecret      string
 }
 
 const (

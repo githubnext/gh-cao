@@ -27,6 +27,32 @@ import (
 
 const testAccessToken = "0123456789abcdef0123456789abcdef"
 
+func TestParseAccountSelectionFirst(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		value   string
+		want    bool
+		wantErr string
+	}{
+		{name: "unset", value: "", want: false},
+		{name: "false", value: "false", want: false},
+		{name: "true", value: "true", want: true},
+		{name: "invalid", value: "yes", wantErr: "CAO_GITHUB_ACCOUNT_SELECTION_FIRST must be true or false"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := parseAccountSelectionFirst(tc.value)
+			gotErr := ""
+			if err != nil {
+				gotErr = err.Error()
+			}
+			if gotErr != tc.wantErr || got != tc.want {
+				t.Fatalf("parseAccountSelectionFirst(%q) = (%t, %v), want (%t, error=%q)",
+					tc.value, got, err, tc.want, tc.wantErr)
+			}
+		})
+	}
+}
+
 func TestQueryPlanLimitErrorResponse(t *testing.T) {
 	response := httptest.NewRecorder()
 	writeQueryError(t.Context(), response, http.StatusBadRequest, &query.PlanLimitError{
