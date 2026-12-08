@@ -427,7 +427,10 @@ function enableTableFilter(region, options, rows) {
      const total = unfiltered && typeof continuationTotal === 'number' && Number.isSafeInteger(continuationTotal)
        ? continuationTotal
        : processed.length;
-     resultText.set(formatResultCount(shown, total, options.resultNoun, options.resultNounPlural));
+     // Search and facet filters only see rows already loaded; while a continuation
+     // remains, a filtered count must not claim to cover the complete result set.
+     const filteredLoadedOnly = !unfiltered && Boolean(continuationToken);
+     resultText.set(formatResultCount(shown, total, options.resultNoun, options.resultNounPlural, filteredLoadedOnly));
      moreHidden.set(!continuationToken && shown >= processed.length);
    });
   };
@@ -542,8 +545,10 @@ function applyProcessed(result, apply) {
  * @returns {string}
  * @param {string} [noun]
  * @param {string} [pluralNoun]
+ * @param {boolean} [loadedOnly] The matches cover only rows loaded so far; more remain unloaded.
  */
-function formatResultCount(shown, matched, noun = 'result', pluralNoun = `${noun}s`) {
+function formatResultCount(shown, matched, noun = 'result', pluralNoun = `${noun}s`, loadedOnly = false) {
+  if (loadedOnly) return `Showing ${formatCount(shown)} of ${formatCount(matched)} loaded ${matched === 1 ? noun : pluralNoun}, more not yet loaded`;
   return `Showing ${formatCount(shown)} of ${formatCount(matched)} ${matched === 1 ? noun : pluralNoun}`;
 }
 

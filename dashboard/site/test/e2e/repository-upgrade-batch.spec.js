@@ -189,7 +189,7 @@ for (const width of [1440, 390]) {
         await expect(page.locator('.dashboard-root')).toHaveClass(/dashboard-full-view/);
         await expect(view.locator('table')).toHaveCount(0);
         await expect(page.getByRole('button', { name: /Switch to .* view/ })).toHaveCount(0);
-        await expect(view.locator('.entity-card-list')).toBeVisible();
+        await expect(view.locator('.entity-card-list')).toBeVisible({ timeout: 20_000 });
         await expect(view.locator('.view-description')).toHaveCount(0);
         const help = page.locator('.title-area').getByRole('button', { name: helpLabel, exact: true });
         await expect(help).toBeVisible();

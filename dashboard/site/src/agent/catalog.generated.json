@@ -749,6 +749,7 @@
       ],
       "queries": [
         "campaign-insight-tab-counts",
+        "campaign-issue-status-counts",
         "campaign-issue-tab-counts",
         "campaign-problem-tab-counts",
         "campaign-worker-issues"
@@ -1569,9 +1570,9 @@
       "experimental": false,
       "parameters": [],
       "queries": [
-        "cost-by-repository",
         "cost-by-workflow",
         "cost-per-workflow-run",
+        "cost-repository-pie",
         "engines-models-usage"
       ]
     },
@@ -2791,9 +2792,9 @@
       }
     },
     {
-      "id": "value-measurement-predecessor-core",
-      "subject": "Immediate prior assessments for each exact repository, workflow, campaign and native measure.",
-      "objective": "Retain the predecessor before selecting the latest assessment.",
+      "id": "value-measurement-order",
+      "subject": "Latest-first primary assessment order with immediate predecessor identity.",
+      "objective": "Identify the latest assessment and its predecessor before joining their evidence.",
       "acceptance": "Ordering includes unavailable assessments and uses exact period, assessment and identity tie-breakers.",
       "description": "",
       "parameters": [],
@@ -2810,33 +2811,14 @@
       }
     },
     {
-      "id": "value-measurement-predecessor-contract",
-      "subject": "Contract and quality fields from each immediate prior assessment.",
-      "objective": "Make every comparison requirement explicit before movement is classified.",
-      "acceptance": "Unit, direction, kind, cadence, duration, coverage, maturity and population remain native fields.",
+      "id": "value-latest-measurements",
+      "subject": "Latest retained primary assessment for each exact repository, workflow, campaign and native measure.",
+      "objective": "Limit predecessor lookups to current assessments.",
+      "acceptance": "A newer unavailable, partial, immature or null assessment remains selected.",
       "description": "",
       "parameters": [],
       "sources": [
-        "value-measurement-predecessor-core"
-      ],
-      "used-by-pages": [],
-      "execution": {
-        "local": true,
-        "backend": "postgres",
-        "requirements": [
-          "workflow-value-measurements"
-        ]
-      }
-    },
-    {
-      "id": "value-measurement-order",
-      "subject": "Latest-first primary assessment order with immediate predecessor context.",
-      "objective": "Select the latest assessment only after preserving the preceding retained assessment.",
-      "acceptance": "A newer unavailable, partial, immature or null assessment remains rank one.",
-      "description": "",
-      "parameters": [],
-      "sources": [
-        "value-measurement-predecessor-contract"
+        "value-measurement-order"
       ],
       "used-by-pages": [],
       "execution": {
@@ -2855,7 +2837,8 @@
       "description": "",
       "parameters": [],
       "sources": [
-        "value-measurement-order"
+        "value-latest-measurements",
+        "value-primary-measurements"
       ],
       "used-by-pages": [],
       "execution": {
@@ -5717,6 +5700,33 @@
         "campaign-repositories",
         "campaign-runs",
         "campaign-workflows"
+      ],
+      "execution": {
+        "local": true,
+        "backend": "postgres",
+        "requirements": [
+          "outcomes",
+          "workflows"
+        ]
+      }
+    },
+    {
+      "id": "campaign-issue-status-counts",
+      "subject": "Count retained campaign worker issues by current open state or closing reason.",
+      "objective": "Identify the issue dispositions that warrant review first.",
+      "acceptance": "Each count equals the rows in campaign-worker-issues for the same campaign and issue-status-detail; closure is not treated as resolution and an empty result is not proof that no issues were generated.",
+      "description": "Worker-side distribution of retained campaign-generated issues by current status.",
+      "parameters": [
+        {
+          "name": "campaign",
+          "field": "campaign"
+        }
+      ],
+      "sources": [
+        "campaign-worker-issues"
+      ],
+      "used-by-pages": [
+        "campaign-issues"
       ],
       "execution": {
         "local": true,
@@ -14422,6 +14432,98 @@
       "parameters": [],
       "sources": [
         "repository-aic-totals"
+      ],
+      "used-by-pages": [],
+      "execution": {
+        "local": true,
+        "backend": "postgres",
+        "requirements": [
+          "runs"
+        ]
+      }
+    },
+    {
+      "id": "cost-repository-pie-ranked",
+      "subject": "Repository cost rows ranked by observed AI Credit totals.",
+      "objective": "Identify the largest repository cost contributors without changing the full cost inventory.",
+      "acceptance": "Equal costs are ordered by repository coordinate.",
+      "description": "",
+      "parameters": [],
+      "sources": [
+        "cost-by-repository"
+      ],
+      "used-by-pages": [],
+      "execution": {
+        "local": true,
+        "backend": "postgres",
+        "requirements": [
+          "runs"
+        ]
+      }
+    },
+    {
+      "id": "cost-repository-pie-buckets",
+      "subject": "Ranked repository costs tagged as individual slices or remainder.",
+      "description": "",
+      "parameters": [],
+      "sources": [
+        "cost-repository-pie-ranked"
+      ],
+      "used-by-pages": [],
+      "execution": {
+        "local": true,
+        "backend": "postgres",
+        "requirements": [
+          "runs"
+        ]
+      }
+    },
+    {
+      "id": "cost-repository-pie-top",
+      "subject": "Individually linked slices for the twelve highest-cost repositories.",
+      "description": "",
+      "parameters": [],
+      "sources": [
+        "cost-repository-pie-buckets"
+      ],
+      "used-by-pages": [],
+      "execution": {
+        "local": true,
+        "backend": "postgres",
+        "requirements": [
+          "runs"
+        ]
+      }
+    },
+    {
+      "id": "cost-repository-pie-remainder",
+      "subject": "Observed AI Credit totals for repositories outside the leading twelve.",
+      "objective": "Preserve the full pie denominator without rendering every repository as a slice.",
+      "acceptance": "Emit one unlinked remainder only when additional repositories have observed cost.",
+      "description": "",
+      "parameters": [],
+      "sources": [
+        "cost-repository-pie-buckets"
+      ],
+      "used-by-pages": [],
+      "execution": {
+        "local": true,
+        "backend": "postgres",
+        "requirements": [
+          "runs"
+        ]
+      }
+    },
+    {
+      "id": "cost-repository-pie",
+      "subject": "The leading twelve repositories and the remainder of observed AI Credit spend.",
+      "objective": "Show cost concentration while keeping the chart bounded.",
+      "acceptance": "Visible values sum to the complete observed repository total, and leading repositories retain their drill-down links.",
+      "description": "",
+      "parameters": [],
+      "sources": [
+        "cost-repository-pie-remainder",
+        "cost-repository-pie-top"
       ],
       "used-by-pages": [
         "cost"
