@@ -3,16 +3,12 @@
   "parameters": {
     "probabilities": [
       0,
+      0.01,
       0.05,
       0.1,
-      0.2,
       0.25,
-      0.4,
       0.5,
-      0.6,
-      0.7,
       0.75,
-      0.8,
       0.9,
       0.95,
       0.99,
@@ -20,63 +16,69 @@
     ],
     "values": [
       12390,
-      12868.5,
-      14269,
-      22206,
-      69109.25,
-      213008,
-      231713.5,
-      299042,
-      361197,
-      394698,
-      422078,
-      476733,
-      528472,
-      560057.9,
+      12449.52,
+      12792.1,
+      14089,
+      33939.5,
+      213769,
+      331119,
+      492367.4,
+      529048.8,
+      561868.54,
       575901
     ]
   },
   "quantiles": {
-    "p5": 12868.5,
-    "p25": 69109.25,
-    "p50": 231713.5,
-    "p75": 394698,
-    "p95": 528472
+    "p5": 12792.1,
+    "p25": 33939.5,
+    "p50": 213769,
+    "p75": 331119,
+    "p95": 529048.8
   },
-  "sample_size": 36,
+  "sample_size": 32,
   "evidence_window": {
-    "start": "2026-12-07T16:28:05Z",
-    "end": "2026-12-07T23:34:49Z",
-    "basis": "Actions creation time of contributing matched attempts"
+    "start": "2026-12-07T17:21:38Z",
+    "end": "2026-12-08T01:10:41Z",
+    "basis": "Actions creation time of matched completed attempts contributing this metric"
+  },
+  "goodness_of_fit": {
+    "method": "in-sample KS distance",
+    "value": 0.075218
   },
   "source_repositories": [
     "github/gh-aw"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "fitted_at": "2026-12-08T00:08:43+00:00",
-  "run_id": "47949459942",
+  "fitted_at": "2026-12-08T01:38:40+00:00",
+  "run_id": "47962947517",
   "outcome": "proposed",
-  "goodness_of_fit": {
-    "method": "maximum in-sample absolute quantile knot error after rounding",
-    "value": 0
-  },
-  "notes": "Unambiguous top-level UAS session.result.durationMs where present. No substitution from Actions wall time.",
-  "simulator": {
-    "sample_size": 9567,
-    "relative_deviation_after": {
-      "p50": 0.4318,
-      "p95": 0.2031
-    },
-    "unchanged_p50_p95": [
-      131653,
-      421135.3
-    ]
-  },
   "retained_window_union": [
     {
       "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-07T23:34:49Z"
+      "end": "2026-12-08T01:10:41Z"
     }
   ],
-  "window_merge": "Union of recent evidence intervals; active fit uses latest matched cohort. Overlapping aggregate cohorts are not pooled."
+  "window_merge": "30-day evidence-window union. Active fit uses latest deduplicated cohort; overlapping aggregates are not pooled.",
+  "notes": "Unambiguous top-level UAS session.result.durationMs where present. No substitution from Actions wall time.",
+  "simulator": {
+    "sample_size": 9567,
+    "before_quantiles": {
+      "p25": 79618,
+      "p5": 31909.9,
+      "p50": 131653,
+      "p75": 208293,
+      "p95": 421135.3
+    },
+    "after_quantiles": {
+      "p25": 79618,
+      "p5": 31909.9,
+      "p50": 131653,
+      "p75": 208293,
+      "p95": 421135.3
+    },
+    "relative_deviation_after": {
+      "p50": 0.384134,
+      "p95": 0.203976
+    }
+  }
 }

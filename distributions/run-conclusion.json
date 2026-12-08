@@ -1,10 +1,8 @@
 {
   "family": "empirical categorical PMF",
   "parameters": {
-    "probabilities": {
-      "failure": 0.127273,
-      "success": 0.872727
-    }
+    "failure": 0.173913,
+    "success": 0.826087
   },
   "quantiles": {
     "p5": null,
@@ -13,39 +11,29 @@
     "p75": null,
     "p95": null
   },
-  "sample_size": 55,
+  "sample_size": 46,
   "evidence_window": {
-    "start": "2026-12-07T16:25:03Z",
-    "end": "2026-12-07T23:34:49Z",
-    "basis": "Actions creation time of contributing matched attempts"
+    "start": "2026-12-07T17:21:38Z",
+    "end": "2026-12-08T01:10:41Z",
+    "basis": "Actions creation time of matched completed attempts contributing this metric"
+  },
+  "goodness_of_fit": {
+    "method": "max in-sample absolute frequency error (rounding only)",
+    "value": 0
   },
   "source_repositories": [
     "github/gh-aw"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "fitted_at": "2026-12-08T00:08:43+00:00",
-  "run_id": "47949459942",
+  "fitted_at": "2026-12-08T01:38:40+00:00",
+  "run_id": "47962947517",
   "outcome": "proposed",
-  "goodness_of_fit": {
-    "method": "maximum in-sample category probability error after rounding",
-    "value": 2.7e-7
-  },
-  "notes": "Completed, matched usage-bearing attempts only; not a fleet rate or a measure of skipped runs.",
-  "simulator": {
-    "sample_size": 12000,
-    "before_after_counts": {
-      "success": 6018,
-      "failure": 1165,
-      "skipped": 2384,
-      "missing_conclusion": 2433
-    },
-    "notes": "The simulation scenario is not filtered to the usage-bearing current evidence cohort; counts are not a calibrated fleet conclusion comparison."
-  },
   "retained_window_union": [
     {
       "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-07T23:34:49Z"
+      "end": "2026-12-08T01:10:41Z"
     }
   ],
-  "window_merge": "Union of recent evidence intervals; active fit uses latest matched cohort. Overlapping aggregate cohorts are not pooled."
+  "window_merge": "30-day evidence-window union. Active fit uses latest deduplicated cohort; overlapping aggregates are not pooled.",
+  "notes": "Completed, matched usage-bearing attempts only; not a fleet rate or a measure of skipped runs."
 }

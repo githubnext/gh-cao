@@ -3,16 +3,12 @@
   "parameters": {
     "probabilities": [
       0,
+      0.01,
       0.05,
       0.1,
-      0.2,
       0.25,
-      0.4,
       0.5,
-      0.6,
-      0.7,
       0.75,
-      0.8,
       0.9,
       0.95,
       0.99,
@@ -20,68 +16,79 @@
     ],
     "values": [
       645,
-      1402.65,
-      1713.4,
-      2386.6,
-      2629.25,
-      3451.6,
-      4427.5,
-      6962.8,
-      10826.2,
-      14168,
-      17692,
-      29011.3,
-      40062.95,
-      62624.82,
-      88822
+      1031.18,
+      1416.6,
+      1685,
+      2571,
+      4346,
+      13301,
+      28557,
+      37679.2,
+      62134.08,
+      78317
     ]
   },
   "quantiles": {
-    "p5": 1402.65,
-    "p25": 2629.25,
-    "p50": 4427.5,
-    "p75": 14168,
-    "p95": 40062.95
+    "p5": 1416.6,
+    "p25": 2571,
+    "p50": 4346,
+    "p75": 13301,
+    "p95": 37679.2
   },
-  "sample_size": 792,
+  "sample_size": 659,
   "evidence_window": {
-    "start": "2026-12-07T16:25:03Z",
-    "end": "2026-12-07T23:34:49Z",
-    "basis": "Actions creation time of contributing matched attempts"
+    "start": "2026-12-07T17:21:38Z",
+    "end": "2026-12-08T01:10:41Z",
+    "basis": "Actions creation time of matched completed attempts contributing this metric"
+  },
+  "goodness_of_fit": {
+    "method": "in-sample KS distance",
+    "value": 0.049538
   },
   "source_repositories": [
     "github/gh-aw"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "fitted_at": "2026-12-08T00:08:43+00:00",
-  "run_id": "47949459942",
+  "fitted_at": "2026-12-08T01:38:40+00:00",
+  "run_id": "47962947517",
   "outcome": "proposed",
-  "goodness_of_fit": {
-    "method": "maximum in-sample absolute quantile knot error after rounding",
-    "value": 0
-  },
-  "notes": "DurationMs for positive-duration eligible successful agent-phase chat completion requests; classifier and detection paths excluded.",
-  "simulator": {
-    "sample_size": 134768,
-    "relative_deviation_after": {
-      "p50": 0.043,
-      "p95": 0.0453
-    },
-    "unchanged_p50_p95": [
-      4618,
-      41876.3
-    ]
-  },
-  "spearman": {
-    "other_metric": "uas-output-tokens",
-    "rho": 0.9815,
-    "pair_count": 792
-  },
   "retained_window_union": [
     {
       "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-07T23:34:49Z"
+      "end": "2026-12-08T01:10:41Z"
     }
   ],
-  "window_merge": "Union of recent evidence intervals; active fit uses latest matched cohort. Overlapping aggregate cohorts are not pooled."
+  "window_merge": "30-day evidence-window union. Active fit uses latest deduplicated cohort; overlapping aggregates are not pooled.",
+  "notes": "DurationMs for positive-duration eligible successful agent-phase chat completion requests; classifier and detection paths excluded.",
+  "simulator": {
+    "sample_size": 134768,
+    "before_quantiles": {
+      "p25": 2774.75,
+      "p5": 1523,
+      "p50": 4618,
+      "p75": 14581,
+      "p95": 41876.3
+    },
+    "after_quantiles": {
+      "p25": 2774.75,
+      "p5": 1523,
+      "p50": 4618,
+      "p75": 14581,
+      "p95": 41876.3
+    },
+    "relative_deviation_after": {
+      "p50": 0.062586,
+      "p95": 0.11139
+    }
+  },
+  "correlations": {
+    "request_count_vs_turns": {
+      "spearman": 0.9262,
+      "sample_size": 46
+    },
+    "output_tokens_vs_request_latency": {
+      "spearman": 0.9803,
+      "sample_size": 659
+    }
+  }
 }

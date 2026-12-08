@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "47949459942",
+  "run_id": "47962947517",
   "outcome": "proposed",
   "last_kind": "api-surface",
-  "notes": "Done means validated for a draft proposal or already present on base; reconcile against the next checked-out source and open PRs. Alternate to realism next. Overlapping aggregate evidence is retained as window provenance, not pooled.",
+  "notes": "One proposed API feature. Latest matched workflow cohort is usage-bearing, not a fleet sample. Future realism comparisons use aggregate fits and unchanged synthetic runs.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -42,7 +42,7 @@
       "title": "Calibrate per-request output token volume",
       "status": "todo",
       "priority": 95,
-      "evidence": "Observed p50/p95 858/9033.55; synthetic 350/584. Max relative deviation 94% (n=792); see distributions/uas-output-tokens.json.",
+      "evidence": "Latest fit n=659, empirical p50/p95 837.0/8693.6; simulated 350/584.",
       "pr": null,
       "run_id": "47949459942"
     },
@@ -52,7 +52,7 @@
       "title": "Fit session wall time including non-request intervals",
       "status": "todo",
       "priority": 92,
-      "evidence": "Observed p50/p95 231714/528472; synthetic 131653/421135. Max relative deviation 43% (n=36); see distributions/session-duration.json.",
+      "evidence": "Latest fit n=32, empirical p50/p95 213769.0/529048.8; simulated 131653/421135.3.",
       "pr": null,
       "run_id": "47949459942"
     },
@@ -62,7 +62,7 @@
       "title": "Model assistant turns separately from proxy requests",
       "status": "todo",
       "priority": 90,
-      "evidence": "Observed p50/p95 13/26.3; synthetic 4/19. Max relative deviation 69% (n=55); see distributions/uas-turn-count.json.",
+      "evidence": "Latest fit n=46, empirical p50/p95 12.5/24.75; simulated 4/19.",
       "pr": null,
       "run_id": "47949459942"
     },
@@ -70,10 +70,12 @@
       "id": "repo-conditional-reads",
       "kind": "api-surface",
       "title": "Simulate repository ETag and 304 revalidation",
-      "status": "todo",
+      "status": "done",
       "priority": 89,
-      "evidence": "Basic metadata shim; no ETag/If-None-Match or realistic not-found for unknown coordinates.",
-      "pr": null
+      "evidence": "Hosted metadata cache sends If-None-Match; baseline ignores it. Scenario repository detail now revalidates exact synthetic representations without changing workload draws.",
+      "pr": "[simulator-realism] Simulate repository metadata ETag revalidation",
+      "run_id": "47962947517",
+      "outcome": "proposed"
     },
     {
       "id": "native-pr-outcomes",
@@ -90,7 +92,7 @@
       "title": "Fit native workflow run elapsed time",
       "status": "todo",
       "priority": 86,
-      "evidence": "Observed p50/p95 614000/1.0143e+06; synthetic 0/0. Max relative deviation 100% (n=55); see distributions/run-elapsed-time.json.",
+      "evidence": "Latest fit n=46, empirical p50/p95 599500.0/1023750.0; simulated 0/0.",
       "pr": null,
       "run_id": "47949459942"
     },
@@ -100,7 +102,7 @@
       "title": "Calibrate successful request AI Credits per session",
       "status": "todo",
       "priority": 94,
-      "evidence": "Observed p50/p95 1.8249/9.9338; synthetic 7.9136/21.7715. Max relative deviation 334% (n=55); see distributions/proxy-aic.json.",
+      "evidence": "Latest fit n=46, empirical p50/p95 1.830297/11.193833; simulated 7.9136/21.77148.",
       "pr": null,
       "run_id": "47949459942"
     },
@@ -510,6 +512,60 @@
       "pr": null,
       "run_id": "47949459942",
       "evidence": "37.5% of matched successful attempts publish an issue versus 24.44% synthetic; p50/p95 agree but the Bernoulli rate is 35% lower. See distributions/issue-publication-count.json."
+    },
+    {
+      "id": "repository-commit-list",
+      "kind": "api-surface",
+      "title": "Simulate GET /repos/{owner}/{repo}/commits",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "No commit listing with path or until, per_page, or Link pagination.",
+      "pr": null
+    },
+    {
+      "id": "dependabot-alert-list",
+      "kind": "api-surface",
+      "title": "Simulate GET /repos/{owner}/{repo}/dependabot/alerts",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "No lifecycle array, state filter, per_page, or after cursor.",
+      "pr": null
+    },
+    {
+      "id": "dependent-org-variables",
+      "kind": "api-surface",
+      "title": "Simulate GET /repos/{owner}/{repo}/actions/organization-variables",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "No inherited Actions variable listing or pagination in the ingestion simulator.",
+      "pr": null
+    },
+    {
+      "id": "dependent-org-secret-metadata",
+      "kind": "api-surface",
+      "title": "Simulate GET /repos/{owner}/{repo}/actions/organization-secrets",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "No inherited secret names-and-metadata listing or pagination; secret values are not in scope.",
+      "pr": null
+    },
+    {
+      "id": "enterprise-organization-selector",
+      "kind": "api-surface",
+      "title": "Simulate POST /graphql: enterprise organization selector",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "No enterprise organizations connection with first/after and pageInfo.",
+      "pr": null
+    },
+    {
+      "id": "workflow-detail-read",
+      "kind": "api-surface",
+      "title": "Simulate GET /repos/{owner}/{repo}/actions/workflows/{id}",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "No lock-file name selector or path/state detail payload.",
+      "pr": null
     }
   ]
 }

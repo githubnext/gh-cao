@@ -1,0 +1,46 @@
+{
+  "id": "repo-conditional-reads",
+  "kind": "api-surface",
+  "run_id": "47962947517",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Simulate repository metadata ETag revalidation",
+  "evidence_window": {
+    "start": "2026-12-07T17:21:38Z",
+    "end": "2026-12-08T01:10:41Z",
+    "basis": "Actions creation time of matched completed attempts contributing this metric"
+  },
+  "source_repositories": [
+    "github/gh-aw"
+  ],
+  "workflow_attempts": 46,
+  "fit_for_feature": "Not applicable: revalidation is a protocol invariant; no values or distributions were added to the generator.",
+  "before": {
+    "initial_has_etag": false,
+    "initial_status": 200,
+    "revalidation_body_bytes": 131,
+    "revalidation_status": 200,
+    "unchanged_with_wildcard_status": 200,
+    "unknown_with_wildcard_status": 200
+  },
+  "after": {
+    "initial_has_etag": true,
+    "initial_status": 200,
+    "revalidation_body_bytes": 0,
+    "revalidation_status": 304,
+    "unchanged_with_wildcard_status": 304,
+    "unknown_with_wildcard_status": 404
+  },
+  "history": [
+    {
+      "run_id": "47962947517",
+      "outcome": "proposed",
+      "pr": "[simulator-realism] Simulate repository metadata ETag revalidation"
+    }
+  ],
+  "validation": [
+    "gofmt -l ./internal/simulator (clean)",
+    "go vet ./internal/simulator/... (passed)",
+    "go test ./internal/simulator/... ./internal/collectnative/... ./cmd/cao-dashboard/... (passed)",
+    "Both new regression tests fail with the baseline simulator router."
+  ]
+}

@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "65954b2688c125032afc9a66d843d357421a80e5",
-  "run_id": "47949459942",
+  "source_sha": "907cc5dcc99858e6a5e6f82baf9625dfbc28cb05",
+  "run_id": "47962947517",
   "outcome": "proposed",
-  "scan": "Incremental compare from the previous source SHA found only request-count/latency generator and session test changes under inventoried consumers/routes, with no changed endpoint or ZIP member surface. Reviewed hosted lifecycle consumer and updated the issue routing inventory for the draft delta; the draft delta is not present at source_sha.",
+  "scan": "Previous source SHA absent in shallow checkout; refreshed scoped REST/GraphQL caller and simulator route scan at HEAD. Repository ETag support is the proposed draft delta, not yet in source_sha.",
   "common_http": {
     "faults": [
       "healthy",
@@ -21,7 +21,7 @@
       "Retry-After"
     ],
     "pagination": "History Link next on multi-page repository and run lists.",
-    "conditional_requests": "Issue detail supports stable ETag/If-None-Match (including weak/list/wildcard conditions), and a bodyless 304. Uses the shared scenario meter and fault windows. General repository revalidation remains missing."
+    "conditional_requests": "Ingestion issue detail and proposed repository detail support response-derived stable ETags and bodyless 304 on matching If-None-Match (including weak, list, and wildcard validators). Existing scenario quota and fault windows still apply; Git ref conditional GET is not covered."
   },
   "entries": [
     {
@@ -99,14 +99,21 @@
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}",
-      "status": "partial",
+      "status": "simulated",
       "consuming_sources": [
         "server/internal/server/github_resources.go",
         "server/internal/server/actions_oidc.go",
-        "internal/cli/native_setup_apps.go"
+        "internal/cli/native_setup_apps.go",
+        "server/internal/collectnative/inventory_github.go",
+        "internal/cli/native_management.go",
+        "internal/cli/native_setup_auth.go"
       ],
-      "coverage": "Basic metadata shim; no ETag/If-None-Match or realistic not-found for unknown coordinates.",
-      "backlog_id": "repo-conditional-reads"
+      "coverage": "Proposed delta: canonical synthetic repository coordinates, stable identity, archived state, visibility and default branch; explicit 404 for unknown/deleted/old names and 405 for non-GET on present repositories. ETag and If-None-Match/304 share existing quota and faults. No pagination, authentication or real repository lookup.",
+      "backlog_id": "repo-conditional-reads",
+      "simulator_sources": [
+        "server/internal/simulator/api.go",
+        "server/internal/simulator/repository.go"
+      ]
     },
     {
       "endpoint": "GET /repositories/{id}",
@@ -130,7 +137,8 @@
       "status": "partial",
       "consuming_sources": [
         "server/internal/collectnative/inventory_github.go",
-        "internal/cli/native_management.go"
+        "internal/cli/native_management.go",
+        "internal/cli/setup_runtime.go"
       ],
       "coverage": "History only resolves the synthetic default branch; arbitrary refs not modeled.",
       "backlog_id": "repository-commit-refs"
@@ -292,7 +300,7 @@
         "server/internal/collectnative/trace.go",
         "server/internal/collectnative/traces.go"
       ],
-      "coverage": "Shared Go generator for direct TraceService and HTTP ZIP. Proposal fits agent-phase proxy request counts separately from assistant turns; ZIP members, route, and pagination are unchanged."
+      "coverage": "Shared generator for direct TraceService and HTTP ZIP. Agent-phase proxy request counts are generated separately from assistant turns."
     },
     {
       "endpoint": "Auxiliary gh-aw archives: experiment assignments, native logs, and token-usage member variants",
@@ -311,7 +319,7 @@
       "consuming_sources": [
         "server/internal/githubapp/outcomes.go"
       ],
-      "coverage": "Draft delta: exact existing safe-output issues in historical ingestion; deterministic open issue shape, UAS delivery clock, ETag/304 and 404 for absent or out-of-scope objects. No pagination, mutation or later issue disposition.",
+      "coverage": "Exact existing safe-output issues in historical ingestion; deterministic open issue shape, UAS delivery clock, ETag/304 and 404 for absent or out-of-scope objects. No pagination, mutation or later issue disposition.",
       "backlog_id": "native-issue-outcomes",
       "simulator_sources": [
         "server/internal/simulator/api.go",
@@ -531,6 +539,62 @@
       ],
       "coverage": "GET /user, /user/memberships/orgs/{org} and /orgs/{org}/teams/{team}/memberships/{user} not served by core simulator.",
       "backlog_id": "oauth-user-membership"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/commits",
+      "status": "missing",
+      "consuming_sources": [
+        "server/internal/collect/projector_remote_value_history.go",
+        "server/internal/collect/projector_remote_value_native.go"
+      ],
+      "coverage": "No commit listing with path or until, per_page, or Link pagination.",
+      "backlog_id": "repository-commit-list"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/dependabot/alerts",
+      "status": "missing",
+      "consuming_sources": [
+        "server/internal/collect/native_remote_value_dependabot.go"
+      ],
+      "coverage": "No lifecycle array, state filter, per_page, or after cursor.",
+      "backlog_id": "dependabot-alert-list"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/actions/organization-variables",
+      "status": "missing",
+      "consuming_sources": [
+        "internal/cli/admission.go",
+        "internal/cli/admission_scope.go"
+      ],
+      "coverage": "No inherited Actions variable listing or pagination in the ingestion simulator.",
+      "backlog_id": "dependent-org-variables"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/actions/organization-secrets",
+      "status": "missing",
+      "consuming_sources": [
+        "internal/cli/native_setup_auth.go"
+      ],
+      "coverage": "No inherited secret names-and-metadata listing or pagination; secret values are not in scope.",
+      "backlog_id": "dependent-org-secret-metadata"
+    },
+    {
+      "endpoint": "POST /graphql: enterprise organization selector",
+      "status": "missing",
+      "consuming_sources": [
+        "internal/cli/admission_scope.go"
+      ],
+      "coverage": "No enterprise organizations connection with first/after and pageInfo.",
+      "backlog_id": "enterprise-organization-selector"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/actions/workflows/{id}",
+      "status": "missing",
+      "consuming_sources": [
+        "internal/cli/add_workflow_publish.go"
+      ],
+      "coverage": "No lock-file name selector or path/state detail payload.",
+      "backlog_id": "workflow-detail-read"
     }
   ]
 }
