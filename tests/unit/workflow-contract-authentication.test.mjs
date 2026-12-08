@@ -220,6 +220,52 @@ test("repository-local SelfCare uses organization-billed Copilot authentication"
   }
 });
 
+test("compiled self-campaign jobs select the workflow token rather than configured fleet credentials", () => {
+  for (const name of readdirSync(workflowsDirectory).filter(name => /^self-care(?:-[\w-]+)?\.md$/.test(name))) {
+    const source = parse(workflow(name).split("---")[1]);
+    const lock = parse(workflow(name.replace(/\.md$/, ".lock.yml")));
+    assert.equal(source.imports.find(entry => entry.uses === "shared/control.md").with.self_campaign, true, name);
+    assert.equal(lock.env.CAO_SELF_CAMPAIGN, "true", name);
+    assert.equal(source.tools.github.mode, "gh-proxy", name);
+    assert.equal(source.checkout["github-token"], "${{ github.token }}", name);
+    for (const job of [lock.jobs.agent, lock.jobs.safe_outputs]) {
+      const checkouts = job?.steps?.filter(step => step.uses?.startsWith("actions/checkout@")) ?? [];
+      for (const checkout of checkouts) {
+        assert.equal(checkout.with.repository, undefined, name);
+        assert.equal(checkout.with.token, "${{ github.token }}", name);
+      }
+    }
+    const steps = Object.values(lock.jobs).flatMap(job => job.steps ?? []);
+    const precompute = steps.find(step => step.id === "cao_precompute");
+    const read = steps.find(step => step.id === "cao_target_read_credential");
+    const write = steps.filter(step => step.with?.["github-token"]?.includes("steps.safe-outputs-app-token.outputs.token"));
+    const appSteps = steps.filter(step => step.uses?.startsWith("actions/create-github-app-token@"));
+    assert.ok(write.length > 0 && appSteps.length > 0, name);
+    for (const mode of ["app", "pat", ""]) {
+      const context = {
+        env: { ...lock.env, CAO_GITHUB_APP_ID: "app-id", CAO_GITHUB_APP_PRIVATE_KEY: "app-key", CAO_GITHUB_TOOLS: "true" },
+        github: { repository: "acme/control", token: "workflow-token" },
+        vars: { GH_AW_GITHUB_AUTH_MODE: mode, GH_AW_GITHUB_READ_APP_ID: "read-app", GH_AW_GITHUB_WRITE_APP_ID: "write-app" },
+        secrets: {
+          GH_AW_GITHUB_READ_APP_PRIVATE_KEY: "read-key", GH_AW_GITHUB_WRITE_APP_PRIVATE_KEY: "write-key",
+          GH_AW_GITHUB_READ_PAT: "read-pat", GH_AW_GITHUB_WRITE_PAT: "write-pat", GH_AW_GITHUB_TOKEN: "legacy-pat",
+        },
+        steps: { cao_admission: { outputs: { authorized: "true" } } },
+      };
+      assert.equal(interpolate(precompute.env.CAO_AUTH_MODE, context), "workflow-token", name);
+      assert.equal(interpolate(read.env.CAO_TARGET_READ_TOKEN, context), "workflow-token", name);
+      for (const step of appSteps) {
+        if (step.id.startsWith("cao_")) {
+          assert.ok(!interpolate(step.if, context), `${name}: ${step.id}`);
+        } else {
+          assert.equal(interpolate(step.env.GH_AW_IGNORE_IF_MISSING_PRIVATE_KEY, context), "", `${name}: ${step.id}`);
+        }
+      }
+      for (const step of write) assert.equal(interpolate(step.with["github-token"], context), "workflow-token", name);
+    }
+  }
+});
+
 test("Repo Assist uses configured CAO GitHub authentication and organization-billed Copilot", () => {
   const workflowIds = [
     "repo-assist",
@@ -303,15 +349,15 @@ test("authentication preserves explicit credential boundaries and informed PAT c
   const control = workflow("shared/control.md");
   const precompute = controlPrecompute();
 
-  assert.match(control, /github-app:\n\s+client-id: \$\{\{ \(vars\.GH_AW_GITHUB_AUTH_MODE == 'app' \|\| vars\.GH_AW_GITHUB_AUTH_MODE == ''\)[\s\S]*?vars\.GH_AW_GITHUB_READ_APP_ID/);
-  assert.match(control, /private-key: \$\{\{ \(vars\.GH_AW_GITHUB_AUTH_MODE == 'app' \|\| vars\.GH_AW_GITHUB_AUTH_MODE == ''\)[\s\S]*?secrets\.GH_AW_GITHUB_READ_APP_PRIVATE_KEY/);
-  assert.match(control, /safe-outputs:\n\s+github-app:\n\s+client-id: \$\{\{ \(vars\.GH_AW_GITHUB_AUTH_MODE == 'app' \|\| vars\.GH_AW_GITHUB_AUTH_MODE == ''\)[\s\S]*?vars\.GH_AW_GITHUB_WRITE_APP_ID/);
-  assert.match(control, /private-key: \$\{\{ \(vars\.GH_AW_GITHUB_AUTH_MODE == 'app' \|\| vars\.GH_AW_GITHUB_AUTH_MODE == ''\)[\s\S]*?secrets\.GH_AW_GITHUB_WRITE_APP_PRIVATE_KEY/);
-  assert.match(control, /github-token: \$\{\{ vars\.GH_AW_GITHUB_AUTH_MODE == 'pat'[\s\S]*?GH_AW_GITHUB_READ_PAT[\s\S]*?GH_AW_GITHUB_AUTH_MODE == '' && secrets\.GH_AW_GITHUB_READ_PAT/);
+  assert.match(control, /github-app:\n\s+client-id: .*?\(vars\.GH_AW_GITHUB_AUTH_MODE == 'app' \|\| vars\.GH_AW_GITHUB_AUTH_MODE == ''\) && vars\.GH_AW_GITHUB_READ_APP_ID/);
+  assert.match(control, /private-key: .*?\(vars\.GH_AW_GITHUB_AUTH_MODE == 'app' \|\| vars\.GH_AW_GITHUB_AUTH_MODE == ''\) && secrets\.GH_AW_GITHUB_READ_APP_PRIVATE_KEY/);
+  assert.match(control, /safe-outputs:\n\s+github-app:\n\s+client-id: .*?\(vars\.GH_AW_GITHUB_AUTH_MODE == 'app' \|\| vars\.GH_AW_GITHUB_AUTH_MODE == ''\) && vars\.GH_AW_GITHUB_WRITE_APP_ID/);
+  assert.match(control, /private-key: .*?\(vars\.GH_AW_GITHUB_AUTH_MODE == 'app' \|\| vars\.GH_AW_GITHUB_AUTH_MODE == ''\) && secrets\.GH_AW_GITHUB_WRITE_APP_PRIVATE_KEY/);
+  assert.match(control, /^github-token: .*?vars\.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets\.GH_AW_GITHUB_READ_PAT.*?GH_AW_GITHUB_AUTH_MODE == '' && secrets\.GH_AW_GITHUB_READ_PAT/m);
   assert.doesNotMatch(control, /GH_AW_GITHUB_AUTH_MODE != 'pat' && secrets\.GH_AW_GITHUB_(?:READ|WRITE)_PAT/);
   assert.match(
     control,
-    /safe-outputs:[\s\S]*?github-token: \$\{\{ env\.CAO_ROLE == 'orchestrator' && \(\(inputs\.safe_output_mode[\s\S]*?== github\.repository && github\.token \|\| vars\.GH_AW_GITHUB_AUTH_MODE == 'pat'[\s\S]*?GH_AW_GITHUB_WRITE_PAT[\s\S]*?GH_AW_GITHUB_AUTH_MODE == '' && secrets\.GH_AW_GITHUB_WRITE_PAT/,
+    /safe-outputs:[\s\S]*?github-token: .*?env\.CAO_ROLE == 'orchestrator' && \(\(inputs\.safe_output_mode.*?== github\.repository && github\.token \|\| vars\.GH_AW_GITHUB_AUTH_MODE == 'pat'.*?GH_AW_GITHUB_WRITE_PAT.*?GH_AW_GITHUB_AUTH_MODE == '' && secrets\.GH_AW_GITHUB_WRITE_PAT/,
   );
   assert.match(control, /ignore-if-missing: true/);
   assert.doesNotMatch(control, /repositories: \["\*"\]/);
@@ -320,7 +366,7 @@ test("authentication preserves explicit credential boundaries and informed PAT c
     /safe-outputs:\n\s+github-app:\n\s+client-id:[\s\S]*?ignore-if-missing: true\n\s+repositories:\n\s+- \$\{\{ env\.CAO_ROLE == 'direct' && inputs\.safe_output_mode == 'live' && inputs\.target_repo \|\| inputs\.safe_output_repo \|\| github\.repository \}\}/,
   );
   assert.doesNotMatch(control, /PAT_SLOTS|CAO_(?:READ|WRITE)_PAT_\d/);
-  assert.match(control, /CAO_LEGACY_READ_TOKEN: \$\{\{ vars\.GH_AW_GITHUB_AUTH_MODE == '' && \(secrets\.GH_AW_GITHUB_READ_PAT \|\| secrets\.GH_AW_GITHUB_TOKEN\)/);
+  assert.match(control, /CAO_LEGACY_READ_TOKEN: .*?vars\.GH_AW_GITHUB_AUTH_MODE == '' && \(secrets\.GH_AW_GITHUB_READ_PAT \|\| secrets\.GH_AW_GITHUB_TOKEN\)/);
   assert.match(control, /CAO_WORKFLOW_TOKEN: \$\{\{ github\.token \}\}/);
   assert.match(control, /name: Resolve CAO GitHub read scope[\s\S]*?CAO_READ_REPOSITORY: \$\{\{ github\.aw\.import-inputs\.read_repository \}\}/);
   assert.match(control, /name: Generate CAO target-scoped read App token[\s\S]*?owner: \$\{\{ steps\.cao_target_read_scope\.outputs\.owner \}\}/);

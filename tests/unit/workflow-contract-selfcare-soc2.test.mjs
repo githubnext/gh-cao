@@ -56,6 +56,7 @@ test("SOC2 admission and compiled jobs enforce exact target and live mode", () =
     campaign: "self-care",
     role: "worker",
     worker: "server-soc2",
+    self_campaign: true,
     read_repository: "${{ inputs.target_repo }}",
     read_actions: "read",
     read_contents: "read",
