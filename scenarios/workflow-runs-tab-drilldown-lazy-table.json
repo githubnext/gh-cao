@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "workflow-runs-tab-drilldown-lazy-table",
+  "area": "workflows",
+  "task": "From Workflows inventory open one workflow, read its runtime health, Reports tab and Runs tab table and check counts agree",
+  "persona": "SRE drilling from the workflow inventory into one workflow's run history",
+  "expected": "Runtime counts, daily failure chart and Runs table (28 rows) agree; lazy table renders on scroll",
+  "dimensions": {
+    "time_window": "default-30d-runtime-7d-runs",
+    "entity": "workflow-runs",
+    "path": "navigation-workflows-runtime-reports-runs",
+    "data_condition": "lazy-view-offscreen"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "workflows-inventory-latest-run-default",
+  "status": "active",
+  "created_run_id": "48135607521",
+  "runs": [
+    {
+      "run_id": "48135607521",
+      "source_sha": "566ea2c162b722c7e4e21bc3a688baad86cdd570",
+      "evaluated_at": "2026-12-08-19-10-00",
+      "outcome": "pass",
+      "note": "28 runtime runs = 28 table rows; 4 failures match chart; Reports 5 pending matches 5 issues; no error spans."
+    }
+  ]
+}
