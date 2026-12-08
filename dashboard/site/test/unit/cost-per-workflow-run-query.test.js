@@ -3,12 +3,18 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { executeDashboardQueries } from '../../src/data/queries/declarative.js';
 import { processDataRequest } from '../../src/data-worker.js';
 import { compileDashboardViewPayloadQueries } from '../../src/data/queries/view-payload-compiler.js';
+import { DATABASE_NAME } from '../../src/data/storage/indexeddb.js';
 import { authoritativeDashboard } from '../authoritative-dashboard.js';
 import contract from '../fixtures/workflow-aic-ranking-contract.json' with { type: 'json' };
 
-beforeEach(() => {
+beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-10-15T12:00:00Z'));
+  await new Promise((resolve, reject) => {
+    const request = indexedDB.deleteDatabase(DATABASE_NAME);
+    request.onsuccess = () => resolve(undefined);
+    request.onerror = () => reject(request.error);
+  });
 });
 
 afterEach(() => vi.useRealTimers());
@@ -133,6 +139,43 @@ it('excludes zero and missing AIC from per-run averages without changing run cou
   expect(rowFor('campaign-performance-baseline-totals', 'campaign', 'two')).toMatchObject({
     'successful-runs': 1, 'aic-per-successful-run': null
   });
+});
+
+it('keeps the repository cost pie bounded without losing the denominator or leading links', async () => {
+  const dashboard = authoritativeDashboard.dashboard;
+  const page = dashboard.pages.find((/** @type {{ id: string }} */ candidate) => candidate.id === 'cost');
+  const compiled = compileDashboardViewPayloadQueries(page, 'cost', {
+    queries: dashboard.queries, viewId: 'cost-by-repository'
+  });
+  const metadata = {
+    'source-id': 'repository-cost-pie', 'source-kind': 'fixture',
+    'as-of': '2026-10-15T12:00:00Z', 'retrieved-at': '2026-10-15T12:00:00Z',
+    availability: 'available', completeness: 'complete', freshness: 'fresh'
+  };
+  const runs = Array.from({ length: 16 }, (_, index) => ({
+    organization: 'example', repository: `repo-${String(index).padStart(2, '0')}`,
+    workflow: '.github/workflows/worker.md', run: String(index + 1), 'run-attempt': 1,
+    'started-at': metadata['as-of'], 'aic-total': index < 11 ? 16 - index : index < 13 ? 5 : 1
+  }));
+  const repositories = runs.map(({ organization, repository }) => ({ organization, repository }));
+  const results = /** @type {ReturnType<typeof executeDashboardQueries>} */ (await processDataRequest({
+    operation: 'load-dashboard-query-sources', ingest: true,
+    queries: [...dashboard.queries, ...compiled.queries],
+    sourceNames: [...compiled.aliases, 'cost-by-repository'],
+    sources: {
+      repositories: { source: 'repositories', rows: repositories, metadata },
+      runs: { source: 'runs', rows: runs.reverse(), metadata }
+    }
+  }));
+  const pie = results[compiled.aliases[0]];
+  expect(pie.metadata.availability).toBe('available');
+  expect(pie.rows).toHaveLength(13);
+  expect(results['cost-by-repository'].rows).toHaveLength(16);
+  expect(pie.rows.find(row => row['repository-coordinate'] === 'Other repositories')).toMatchObject({ aic: 8 });
+  expect(pie.rows.find(row => row['repository-coordinate'] === 'Other repositories')?.['repository-dashboard-link']).toBeFalsy();
+  expect(pie.rows.find(row => row['repository-coordinate'] === 'example/repo-11')?.['repository-dashboard-link']).toBeTruthy();
+  expect(pie.rows.find(row => row['repository-coordinate'] === 'example/repo-12')).toBeUndefined();
+  expect(pie.rows.reduce((sum, row) => sum + Number(row.aic), 0)).toBe(runs.reduce((sum, row) => sum + row['aic-total'], 0));
 });
 
 it('ranks measured workflow costs through canonical ingestion and the worker view-payload boundary', async () => {

@@ -12,6 +12,10 @@ const (
 	historyOutputMin, historyOutputSpan         = 90, 500
 	historyBoostMin, historyBoostSpan           = 1000, 4000
 	historyOutputBoostEvery                     = 8
+
+	historyShortMean           = historyShortTurnsMin + (historyShortTurnsSpan-1)/2.0
+	historyLongMean            = historyLongTurnsMin + (historyLongTurnsSpan-1)/2.0
+	historyBoostedRequestShare = (historyLongMean / ((historyLongSessionEvery-1)*historyShortMean + historyLongMean)) / historyOutputBoostEvery
 )
 
 // Rounded empirical latency quantiles from 868 successful agent-phase proxy
@@ -23,13 +27,11 @@ var historyLatencyQuantiles = [...]struct{ rank, ms float64 }{
 	{0.80, 18780}, {0.90, 31500}, {0.95, 41800}, {0.99, 64190}, {1, 110000},
 }
 
-// Rank by the synthetic token distribution, not by real token counts. Its
-// rare boosted outputs are more common per request than per session because
-// only long sessions can boost. Midpoints keep ranks strictly inside (0, 1).
+// Rank by the synthetic token distribution, not by real token counts. The
+// boost share is weighted by request, since legacy long sessions have more
+// requests. Midpoints keep ranks strictly inside (0, 1).
 func historyOutputRank(output int) float64 {
-	const shortMean = historyShortTurnsMin + (historyShortTurnsSpan-1)/2.0
-	const longMean = historyLongTurnsMin + (historyLongTurnsSpan-1)/2.0
-	const boostShare = (longMean / ((historyLongSessionEvery-1)*shortMean + longMean)) / historyOutputBoostEvery
+	const boostShare = historyBoostedRequestShare
 	const firstBoosted = historyOutputMin + historyBoostMin
 	if output < firstBoosted {
 		return (1 - boostShare) * (float64(output-historyOutputMin) + 0.5) / historyOutputSpan
