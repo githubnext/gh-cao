@@ -32,6 +32,8 @@ async function scenario({
   api: options = {},
   role = "orchestrator",
   excludeControl = false,
+  selfCampaign = false,
+  outputRepository = target,
   requestedMode = "live",
   mutateHandoff,
 } = {}) {
@@ -47,13 +49,13 @@ async function scenario({
   writeFileSync(summary, "");
   const context = {
     status: "success",
-    env: { CAO_ROLE: role },
+    env: { CAO_ROLE: role, CAO_SELF_CAMPAIGN: String(selfCampaign) },
     vars: { GH_AW_GITHUB_AUTH_MODE: mode, GH_AW_GITHUB_READ_APP_ID: "read-app" },
     secrets: { GH_AW_GITHUB_READ_APP_PRIVATE_KEY: api.privatePem },
     inputs: {
       target_repo: target, safe_output_mode: requestedMode,
+      ...(outputRepository ? { safe_output_repo: outputRepository } : {}),
       ...(role === "worker" ? {
-        safe_output_repo: target,
         ...(requestedMode === "debug" ? {} : {
           correlation_id: "123-1", central_repo: "acme/control",
           control_plane_run_url: "https://github.com/acme/control/actions/runs/123",
@@ -66,6 +68,7 @@ async function scenario({
         campaign, workflow, role, worker: role === "worker" ? "update-planner" : "__none__",
         dispatch_max: 3, orchestrator_credits: 0, worker_credits_per_target: 0,
         inventory_exclude_control: excludeControl,
+        self_campaign: selfCampaign,
       } },
     },
     steps: {
@@ -89,6 +92,7 @@ async function scenario({
       GITHUB_RUN_ID: "123", GITHUB_RUN_ATTEMPT: "1",
       GITHUB_OUTPUT: output, GITHUB_STEP_SUMMARY: summary, RUNNER_TEMP: directory,
       CAO_CAMPAIGN: campaign, CAO_WORKFLOW: workflow, CAO_ROLE: role, CAO_WORKER: role === "worker" ? "update-planner" : "",
+      CAO_SELF_CAMPAIGN: context.env.CAO_SELF_CAMPAIGN,
       CAO_TARGET_REPOSITORY: target, CAO_REQUESTED_MODE: requestedMode, CAO_SAFE_OUTPUT_REPOSITORY: target,
       CAO_DEFAULT_TARGET_REPOSITORY: defaultTarget,
       CAO_REQUESTED_SAFE_OUTPUT_REPOSITORY: context.inputs.safe_output_repo || "",
@@ -156,22 +160,56 @@ test("scheduled exact fleet excludes the control repository before token minting
   assert.equal(explicit.precompute.activation_ready, true, "only the selected target consumes the scan bound");
 });
 
-test("repository-local scheduled inventory avoids unrelated PAT mappings", async () => {
+test("self campaigns use only the job token, even under the repository App or PAT profile", async () => {
   const source = parse(readFileSync(join(root, ".github/workflows/self-care.md"), "utf8").split("---")[1]);
-  const defaultTarget = interpolate(source.env.CAO_DEFAULT_TARGET_REPOSITORY, {
-    github: { repository: "acme/control" },
+  const selfCampaign = source.imports.find(entry => entry.uses === "shared/control.md").with.self_campaign;
+  assert.equal(selfCampaign, true);
+  const document = policy({
+    campaignPolicy: { mode: "review", targets: { "acme/control": { mode: "live" } } },
   });
-  assert.equal(defaultTarget, "acme/control");
-  const env = {
-    CAO_READ_PAT: "control-pat",
-  };
-  const result = await scenario({ target: "", defaultTarget, eventName: "schedule", mode: "pat", env });
-  assert.equal(result.exitCode, 0);
-  assert.equal(result.admission.authorized, true);
-  assert.equal(result.precompute.activation_ready, true);
-  assert.deepEqual(result.precompute.candidate_repositories.map(repo => repo.full_name), ["acme/control"]);
-  assert.ok(!result.calls.some(call => /\/repos\/acme\/private-/.test(call.path)));
-  assert.equal(result.minted.length, 0);
+  for (const mode of ["app", "pat"]) {
+    const result = await scenario({ document, target: "", eventName: "schedule", requestedMode: "", mode, selfCampaign });
+    assert.equal(result.exitCode, 0);
+    assert.equal(result.admission.authorized, true);
+    assert.equal(result.precompute.activation_ready, true);
+    assert.deepEqual(result.precompute.candidate_repositories.map(repo => repo.full_name), ["acme/control"]);
+    assert.equal(result.precompute.candidate_repositories[0].safe_output_mode, "live");
+    assert.ok(result.calls.every(call => call.token === "workflow-token"));
+    assert.ok(!result.calls.some(call => /\/repos\/acme\/private-/.test(call.path)));
+    assert.equal(result.minted.length, 0);
+  }
+  const worker = await scenario({ target: "acme/control", role: "worker", selfCampaign });
+  assert.equal(worker.admission.authorized, true);
+  assert.equal(worker.precompute.authorized, true);
+  assert.equal(worker.precompute.safe_output_repo, "acme/control");
+  assert.equal(worker.output.split("\n").filter(line => line === "authorized=true").length, 2);
+  assert.equal(worker.exitCode, 0);
+  assert.ok(worker.calls.every(call => call.token === "workflow-token"));
+  const review = await scenario({ document, target: "", requestedMode: "review", selfCampaign });
+  assert.equal(review.precompute.candidate_repositories[0].safe_output_mode, "review");
+});
+
+test("self campaign scope is denied before quota checks or credential resolution", async () => {
+  for (const [target, outputRepository, field] of [
+    ["acme/private-a", "acme/control", "target_repo"],
+    ["acme/control", "acme/private-a", "safe_output_repo"],
+  ]) {
+    for (const role of ["orchestrator", "worker"]) {
+      const result = await scenario({ selfCampaign: true, target, outputRepository, role });
+      assert.equal(result.admission.authorized, false);
+      assert.equal(result.admission.reason, `${field} must be the control repository for a self campaign`);
+      assert.ok(result.calls.every(call => call.path.endsWith("/contents/.github/workflows/cao.json")));
+    }
+  }
+  const excluded = await scenario({
+    selfCampaign: true, target: "acme/control",
+    document: policy({ scope: { "allowed-repositories": ["acme/private-a"] } }),
+  });
+  assert.equal(excluded.admission.authorized, false);
+  assert.match(excluded.admission.reason, /target_repo is not allowed/);
+  const missingTarget = await scenario({ selfCampaign: true, target: "", defaultTarget: "acme/control", role: "worker" });
+  assert.equal(missingTarget.admission.authorized, false);
+  assert.match(missingTarget.admission.reason, /target_repo must be the control repository/);
 });
 
 test("shared control supports scheduled same-owner PAT fleet inventory", async () => {

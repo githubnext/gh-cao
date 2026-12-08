@@ -85,7 +85,7 @@ test("read App grants every declarable target read permission without widening r
   }
 });
 
-test("every worker mints its read credential for the dispatched target with its declared permissions", () => {
+test("workers resolve a scoped read credential for their dispatched target", () => {
   assert.ok(workers.length > 0);
   for (const { name, controlImport, lock } of workers) {
     assert.equal(controlImport.with.read_repository, "${{ inputs.target_repo }}", `${name} must read its dispatched target`);
@@ -116,7 +116,7 @@ test("every worker mints its read credential for the dispatched target with its 
     assert.equal(appToken.with.repositories, "${{ steps.cao_target_read_scope.outputs.repository }}", name);
 
     assert.ok(
-      credential.env.CAO_TARGET_READ_TOKEN.startsWith("${{ steps.cao_target_read_app_token.outputs.token || vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_READ_PAT"),
+      credential.env.CAO_TARGET_READ_TOKEN.includes("steps.cao_target_read_app_token.outputs.token || vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_READ_PAT"),
       `${name} must prefer the target-scoped read App token, then the current owner's read PAT`,
     );
     assert.doesNotMatch(credential.env.CAO_TARGET_READ_TOKEN, /secrets\[/, `${name} must not select a secret dynamically`);
