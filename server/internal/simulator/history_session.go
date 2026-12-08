@@ -48,12 +48,16 @@ func historySafeOutput(repository string, run HistoricalRun, seed int64) string 
 	if kind == "" {
 		return ""
 	}
+	return fmt.Sprintf(`{"type":"%s","repo":"%s","provider":"github","status":"success","number":%d,"url":"%s"}`,
+		kind, repository, run.ID, historySafeOutputURL(repository, kind, run.ID))
+}
+
+func historySafeOutputURL(repository, kind string, number int64) string {
 	path := "issues"
 	if kind == "create_pull_request" {
 		path = "pull"
 	}
-	return fmt.Sprintf(`{"type":"%s","repo":"%s","provider":"github","status":"success","number":%d,"url":"https://github.com/%s/%s/%d"}`,
-		kind, repository, run.ID, repository, path, run.ID)
+	return fmt.Sprintf("https://github.com/%s/%s/%d", repository, path, number)
 }
 
 // historySteering reports the gateway steering warning a real run receives when
