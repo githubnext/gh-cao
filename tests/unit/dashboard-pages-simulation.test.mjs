@@ -15,7 +15,7 @@ import {
 } from "../../scripts/dashboard-demo-data.mjs";
 import { demoSha256 } from "../../dashboard/site/src/data/demo/hash.mjs";
 import { loadDashboardSourceSync } from "../../dashboard/report/bundle-dashboards.mjs";
-import { queryDatabaseSources } from "../../dashboard/site/src/data/queries/database.js";
+import { loadDatabaseQuerySources, queryDatabaseSources } from "../../dashboard/site/src/data/queries/database.js";
 import { compileDashboardViewPayloadQueries } from "../../dashboard/site/src/data/queries/view-payload-compiler.js";
 import { processDataRequest } from "../../dashboard/site/src/data-worker.js";
 import { readCollection } from "../../dashboard/site/src/data/storage/indexeddb.js";
@@ -35,9 +35,11 @@ test("the browser enterprise sample streams exactly 5,000 distinct runs in bound
   const mcpServers = new Set();
   let firstBatchRepositories;
   let runs = 0;
+  let measurements = 0;
   for (const batch of enterpriseActivityBatches(now)) {
     assert.ok(batch.runs <= 100, "normalization batches stay within the existing query budgets");
     const records = batch.records.filter(record => record.kind === "run");
+    measurements += batch.records.filter(record => record.kind === "operational_value").length;
     assert.equal(records.length, batch.runs);
     if (runs === 0) firstBatchRepositories = new Set(records.map(({ run }) => run.repository)).size;
     for (const { run } of records) {
@@ -59,6 +61,8 @@ test("the browser enterprise sample streams exactly 5,000 distinct runs in bound
     runs += batch.runs;
   }
   assert.equal(runs, 5_000);
+  assert.equal(measurements, enterpriseDemo.installedWorkflows * 2, "each workflow has current and previous weekly measurements");
+  assert.ok(measurements <= 20_000, "fleet Value evidence fits the browser measurement row budget");
   assert.equal(ids.size, 5_000);
   assert.equal(earlyCoverage.size, 1_000, "cover the fleet within the first 3,000 randomly interleaved runs");
   assert.ok(firstBatchRepositories >= 50 && firstBatchRepositories < 100,
@@ -398,7 +402,7 @@ test("unified demo telemetry survives canonical ingestion with exact run account
       .filter(call => call.server_name !== "bash").map(call => `${call.server_name}/${call.tool_name}`))));
 });
 
-test("rebuilding the enterprise sample does not duplicate daily Value observations", async () => {
+test("weekly demo Value observations remain comparable through the canonical worker and stable on rebuild", async () => {
   const indexedDB = new IDBFactory();
   const now = Date.parse("2040-06-15T12:00:00.000Z");
   let identities;
@@ -410,11 +414,38 @@ test("rebuilding the enterprise sample does not duplicate daily Value observatio
     const result = await ingestCachedGhAwJsonl(indexedDB, records.map(record => JSON.stringify(record)).join("\n"), { now: clock });
     assert.equal(result.updated, true, "rebuild must ingest changed evidence, not skip a cached payload");
     const values = await readCollection(indexedDB, "operationalValues");
-    assert.equal(values.length, 672);
+    assert.equal(values.length, 96);
     const current = values.map(value => value.id).sort();
     if (identities) assert.deepEqual(current, identities);
     identities = current;
   }
+  const { queries } = loadDashboardSourceSync(path.join(root, "dashboard/site/dashboard.json")).document.dashboard;
+  const sources = await queryDatabaseSources(indexedDB, {}, ["workflow-value-measurements"]);
+  const measurements = processDataRequest({
+    operation: "execute-dashboard-queries", queries, sources, sourceNames: ["value-current-measurements"],
+  })["value-current-measurements"];
+  assert.equal(measurements.metadata.availability, "available");
+  assert.equal(measurements.rows.length, 48);
+  assert.ok(measurements.rows.every(row => row["workflow-route"] && row["comparison-valid"] === true));
+});
+
+test("the full fleet's native Value movement fits the worker query budget", async () => {
+  const indexedDB = new IDBFactory();
+  const now = Date.parse("2040-06-15T12:00:00.000Z");
+  let batchIndex = 0;
+  for (const batch of enterpriseActivityBatches(now, { runs: 0 })) {
+    const measurements = batch.records.filter(record => record.kind === "operational_value");
+    await ingestCachedGhAwJsonl(indexedDB, measurements.map(record => JSON.stringify(record)).join("\n"), {
+      now, deferMaintenance: true, payloadScope: `synthetic-demo-test/value/${batchIndex++}`,
+    });
+  }
+  const { queries } = loadDashboardSourceSync(path.join(root, "dashboard/site/dashboard.json")).document.dashboard;
+  const { "value-current-measurements": measurements } = await loadDatabaseQuerySources(indexedDB, {}, {
+    queries, sourceNames: ["value-current-measurements"],
+  });
+  assert.equal(measurements.metadata.availability, "available", measurements.metadata["collection-reason"]);
+  assert.equal(measurements.rows.length, enterpriseDemo.installedWorkflows);
+  assert.ok(measurements.rows.every(row => row["comparison-valid"] === true));
 });
 
 async function workspace(t) {

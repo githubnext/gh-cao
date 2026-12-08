@@ -248,15 +248,15 @@ test('a chart with composed semantics offers a prompt preview and returns focus'
     <script type="module">
       import { renderDashboard } from ${JSON.stringify(buildPresenterModuleUrl())};
       const metadata = {
-        'source-id': 'cost-by-repository', 'source-kind': 'fixture',
+        'source-id': 'cost-repository-pie', 'source-kind': 'fixture',
         'as-of': '2026-09-01T00:00:00Z', 'retrieved-at': '2026-09-01T00:00:00Z',
         availability: 'available', completeness: 'complete', freshness: 'fresh'
       };
       document.querySelector('#root').append(renderDashboard({
         document: ${JSON.stringify(authoritativeDashboard)},
         sources: {
-          'cost-by-repository': {
-            source: 'cost-by-repository',
+          'cost-repository-pie': {
+            source: 'cost-repository-pie',
             rows: [{ 'repository-coordinate': 'example/repo', aic: 12 }],
             metadata
           },

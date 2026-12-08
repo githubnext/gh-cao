@@ -29,127 +29,14 @@
       "filter": { "predicates": [{ "field": "metric-role", "equals": "primary" }] }
     },
     {
-      "name": "value-measurement-predecessor-core",
-      "subject": "Immediate prior assessments for each exact repository, workflow, campaign and native measure.",
-      "objective": "Retain the predecessor before selecting the latest assessment.",
+      "name": "value-measurement-order",
+      "subject": "Latest-first primary assessment order with immediate predecessor identity.",
+      "objective": "Identify the latest assessment and its predecessor before joining their evidence.",
       "acceptance": "Ordering includes unavailable assessments and uses exact period, assessment and identity tie-breakers.",
       "from": "value-primary-measurements",
       "window": [
         {
           "operation": "previous", "field": "id", "as": "previous-id",
-          "groupby": ["repository", "workflow-route", "campaign", "value-id"],
-          "order-by": [{ "field": "window-end", "direction": "asc" }, { "field": "observed-at", "direction": "asc" }, { "field": "id", "direction": "asc" }]
-        },
-        {
-          "operation": "previous", "field": "value", "as": "previous-value",
-          "groupby": ["repository", "workflow-route", "campaign", "value-id"],
-          "order-by": [{ "field": "window-end", "direction": "asc" }, { "field": "observed-at", "direction": "asc" }, { "field": "id", "direction": "asc" }]
-        },
-        {
-          "operation": "previous", "field": "window-start", "as": "previous-window-start",
-          "groupby": ["repository", "workflow-route", "campaign", "value-id"],
-          "order-by": [{ "field": "window-end", "direction": "asc" }, { "field": "observed-at", "direction": "asc" }, { "field": "id", "direction": "asc" }]
-        },
-        {
-          "operation": "previous", "field": "window-end", "as": "previous-window-end",
-          "groupby": ["repository", "workflow-route", "campaign", "value-id"],
-          "order-by": [{ "field": "window-end", "direction": "asc" }, { "field": "observed-at", "direction": "asc" }, { "field": "id", "direction": "asc" }]
-        },
-        {
-          "operation": "previous", "field": "observed-at", "as": "previous-observed-at",
-          "groupby": ["repository", "workflow-route", "campaign", "value-id"],
-          "order-by": [{ "field": "window-end", "direction": "asc" }, { "field": "observed-at", "direction": "asc" }, { "field": "id", "direction": "asc" }]
-        },
-        {
-          "operation": "previous", "field": "evaluator-digest", "as": "previous-evaluator-digest",
-          "groupby": ["repository", "workflow-route", "campaign", "value-id"],
-          "order-by": [{ "field": "window-end", "direction": "asc" }, { "field": "observed-at", "direction": "asc" }, { "field": "id", "direction": "asc" }]
-        },
-        {
-          "operation": "previous", "field": "metric-name", "as": "previous-metric-name",
-          "groupby": ["repository", "workflow-route", "campaign", "value-id"],
-          "order-by": [{ "field": "window-end", "direction": "asc" }, { "field": "observed-at", "direction": "asc" }, { "field": "id", "direction": "asc" }]
-        },
-        {
-          "operation": "previous", "field": "metric-unit", "as": "previous-metric-unit",
-          "groupby": ["repository", "workflow-route", "campaign", "value-id"],
-          "order-by": [{ "field": "window-end", "direction": "asc" }, { "field": "observed-at", "direction": "asc" }, { "field": "id", "direction": "asc" }]
-        }
-      ]
-    },
-    {
-      "name": "value-measurement-predecessor-contract",
-      "subject": "Contract and quality fields from each immediate prior assessment.",
-      "objective": "Make every comparison requirement explicit before movement is classified.",
-      "acceptance": "Unit, direction, kind, cadence, duration, coverage, maturity and population remain native fields.",
-      "from": "value-measurement-predecessor-core",
-      "window": [
-        {
-          "operation": "previous", "field": "metric-direction", "as": "previous-metric-direction",
-          "groupby": ["repository", "workflow-route", "campaign", "value-id"],
-          "order-by": [{ "field": "window-end", "direction": "asc" }, { "field": "observed-at", "direction": "asc" }, { "field": "id", "direction": "asc" }]
-        },
-        {
-          "operation": "previous", "field": "measurement-kind", "as": "previous-measurement-kind",
-          "groupby": ["repository", "workflow-route", "campaign", "value-id"],
-          "order-by": [{ "field": "window-end", "direction": "asc" }, { "field": "observed-at", "direction": "asc" }, { "field": "id", "direction": "asc" }]
-        },
-        {
-          "operation": "previous", "field": "cadence-days", "as": "previous-cadence-days",
-          "groupby": ["repository", "workflow-route", "campaign", "value-id"],
-          "order-by": [{ "field": "window-end", "direction": "asc" }, { "field": "observed-at", "direction": "asc" }, { "field": "id", "direction": "asc" }]
-        },
-        {
-          "operation": "previous", "field": "period-duration-ms", "as": "previous-period-duration-ms",
-          "groupby": ["repository", "workflow-route", "campaign", "value-id"],
-          "order-by": [{ "field": "window-end", "direction": "asc" }, { "field": "observed-at", "direction": "asc" }, { "field": "id", "direction": "asc" }]
-        },
-        {
-          "operation": "previous", "field": "coverage-status", "as": "previous-coverage-status",
-          "groupby": ["repository", "workflow-route", "campaign", "value-id"],
-          "order-by": [{ "field": "window-end", "direction": "asc" }, { "field": "observed-at", "direction": "asc" }, { "field": "id", "direction": "asc" }]
-        },
-        {
-          "operation": "previous", "field": "maturity-status", "as": "previous-maturity-status",
-          "groupby": ["repository", "workflow-route", "campaign", "value-id"],
-          "order-by": [{ "field": "window-end", "direction": "asc" }, { "field": "observed-at", "direction": "asc" }, { "field": "id", "direction": "asc" }]
-        },
-        {
-          "operation": "previous", "field": "eligible-count", "as": "previous-eligible-count",
-          "groupby": ["repository", "workflow-route", "campaign", "value-id"],
-          "order-by": [{ "field": "window-end", "direction": "asc" }, { "field": "observed-at", "direction": "asc" }, { "field": "id", "direction": "asc" }]
-        },
-        {
-          "operation": "previous", "field": "population-digest", "as": "previous-population-digest",
-          "groupby": ["repository", "workflow-route", "campaign", "value-id"],
-          "order-by": [{ "field": "window-end", "direction": "asc" }, { "field": "observed-at", "direction": "asc" }, { "field": "id", "direction": "asc" }]
-        }
-      ]
-    },
-    {
-      "name": "value-measurement-order",
-      "subject": "Latest-first primary assessment order with immediate predecessor context.",
-      "objective": "Select the latest assessment only after preserving the preceding retained assessment.",
-      "acceptance": "A newer unavailable, partial, immature or null assessment remains rank one.",
-      "from": "value-measurement-predecessor-contract",
-      "window": [
-        {
-          "operation": "previous", "field": "missing-reason", "as": "previous-missing-reason",
-          "groupby": ["repository", "workflow-route", "campaign", "value-id"],
-          "order-by": [{ "field": "window-end", "direction": "asc" }, { "field": "observed-at", "direction": "asc" }, { "field": "id", "direction": "asc" }]
-        },
-        {
-          "operation": "previous", "field": "evidence-digest", "as": "previous-evidence-digest",
-          "groupby": ["repository", "workflow-route", "campaign", "value-id"],
-          "order-by": [{ "field": "window-end", "direction": "asc" }, { "field": "observed-at", "direction": "asc" }, { "field": "id", "direction": "asc" }]
-        },
-        {
-          "operation": "previous", "field": "evaluation-mode", "as": "previous-evaluation-mode",
-          "groupby": ["repository", "workflow-route", "campaign", "value-id"],
-          "order-by": [{ "field": "window-end", "direction": "asc" }, { "field": "observed-at", "direction": "asc" }, { "field": "id", "direction": "asc" }]
-        },
-        {
-          "operation": "previous", "field": "adoption-at", "as": "previous-adoption-at",
           "groupby": ["repository", "workflow-route", "campaign", "value-id"],
           "order-by": [{ "field": "window-end", "direction": "asc" }, { "field": "observed-at", "direction": "asc" }, { "field": "id", "direction": "asc" }]
         },
@@ -161,12 +48,45 @@
       ]
     },
     {
+      "name": "value-latest-measurements",
+      "subject": "Latest retained primary assessment for each exact repository, workflow, campaign and native measure.",
+      "objective": "Limit predecessor lookups to current assessments.",
+      "acceptance": "A newer unavailable, partial, immature or null assessment remains selected.",
+      "from": "value-measurement-order",
+      "filter": { "predicates": [{ "field": "latest-assessment-rank", "equals": 1 }] }
+    },
+    {
       "name": "value-current-measurement-quality",
       "subject": "Quality gates for the latest primary assessment and its immediate predecessor.",
       "objective": "Distinguish a valid baseline from unavailable, partial, immature or unsupported current evidence.",
       "acceptance": "Complete mature non-null native evidence with explicit evaluator, unit, cadence and period is required.",
-      "from": "value-measurement-order",
-      "filter": { "predicates": [{ "field": "latest-assessment-rank", "equals": 1 }] },
+      "from": "value-latest-measurements",
+      "joins": [{
+        "source": "value-primary-measurements",
+        "type": "left",
+        "on": [{ "left": "previous-id", "right": "id" }],
+        "fields": [
+          { "field": "value", "as": "previous-value" },
+          { "field": "window-start", "as": "previous-window-start" },
+          { "field": "window-end", "as": "previous-window-end" },
+          { "field": "observed-at", "as": "previous-observed-at" },
+          { "field": "evaluator-digest", "as": "previous-evaluator-digest" },
+          { "field": "metric-name", "as": "previous-metric-name" },
+          { "field": "metric-unit", "as": "previous-metric-unit" },
+          { "field": "metric-direction", "as": "previous-metric-direction" },
+          { "field": "measurement-kind", "as": "previous-measurement-kind" },
+          { "field": "cadence-days", "as": "previous-cadence-days" },
+          { "field": "period-duration-ms", "as": "previous-period-duration-ms" },
+          { "field": "coverage-status", "as": "previous-coverage-status" },
+          { "field": "maturity-status", "as": "previous-maturity-status" },
+          { "field": "eligible-count", "as": "previous-eligible-count" },
+          { "field": "population-digest", "as": "previous-population-digest" },
+          { "field": "missing-reason", "as": "previous-missing-reason" },
+          { "field": "evidence-digest", "as": "previous-evidence-digest" },
+          { "field": "evaluation-mode", "as": "previous-evaluation-mode" },
+          { "field": "adoption-at", "as": "previous-adoption-at" }
+        ]
+      }],
       "compute": [
         { "as": "current-value-known", "function": "equals-any", "args": [{ "field": "measurement-missing" }, { "value": false }] },
         { "as": "current-coverage-complete", "function": "equals-any", "args": [{ "field": "coverage-status" }, { "value": "complete" }] },
