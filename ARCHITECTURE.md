@@ -222,8 +222,10 @@ discovers a legacy dashboard bundle or bootstraps empty operational evidence.
 
 Production uses the same-origin Go/PostgreSQL host. Local development uses the
 same Go handler, PostgreSQL adapters and declarative views. Pages is only a
-synthetic enterprise demo: raw samples generated on demand in the browser pass
-through production normalization, canonical ingestion, worker queries, and the
+synthetic enterprise demo: raw samples generated on demand in the browser by
+CAO's single simulator, the Go enterprise simulator
+(`server/internal/simulator/enterprise`) compiled to WebAssembly
+(`server/cmd/cao-simulator-wasm`), pass through production normalization, canonical ingestion, worker queries, and the
 same views. It has no real-data input option, SQLite download, agent summary, or
 live services. Its declarative **Synthetic enterprise demo** Overview callout identifies
 the evidence. Synthesis, ingestion, persistence, and queries run in a

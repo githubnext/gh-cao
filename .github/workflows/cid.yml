@@ -6,6 +6,8 @@ on:
       - .github/workflows/cid.yml
       - dashboard/site/**
       - server/cmd/cao-dashboard/serve_pages*.go
+      - server/cmd/cao-simulator-wasm/**
+      - server/internal/simulator/enterprise/**
       - scripts/simulate-dashboard-pages.mjs
       - tests/helpers/dashboard-pages-preview.mjs
       - tests/e2e/dashboard-pages.spec.mjs
@@ -21,6 +23,8 @@ on:
       - dashboard/report/query-complexity.mjs
       - dashboard/site/**
       - server/cmd/cao-dashboard/serve_pages*.go
+      - server/cmd/cao-simulator-wasm/**
+      - server/internal/simulator/enterprise/**
       - scripts/simulate-dashboard-pages.mjs
       - tests/helpers/dashboard-pages-preview.mjs
       - tests/e2e/dashboard-pages.spec.mjs
@@ -91,6 +95,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-go@0a12ed9d6a96ab950c8f026ed9f722fe0da7ef32 # v5.0.2
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 24
@@ -456,6 +464,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-go@0a12ed9d6a96ab950c8f026ed9f722fe0da7ef32 # v5.0.2
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 24
