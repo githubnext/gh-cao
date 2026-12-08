@@ -3,8 +3,9 @@
 \* GitHub identities. GitHub chooses the callback identity nondeterministically:
 \* prompt=select_account and the login hint are advisory, never trusted.
 EXTENDS Naturals, Sequences, FiniteSets
-CONSTANTS Accounts, Allowed, MaxHints, None
+CONSTANTS Accounts, Allowed, MaxHints, None, AccountSelectionFirst
 ASSUME Allowed \subseteq Accounts /\ None \notin Accounts /\ MaxHints >= 2
+    /\ AccountSelectionFirst \in BOOLEAN
 
 Pages == {"idle", "github", "dashboard", "failure", "select", "loggedOut"}
 Hint == [id : Accounts, authorized : BOOLEAN]
@@ -48,11 +49,11 @@ Callback(a) ==
                ELSE /\ hints' = Remember(hints, a, FALSE)
                     /\ page' = IF HasOther(hints', a) THEN "select" ELSE "failure"
 
-\* Direct /auth/select-account visit: fewer than two hints redirects to a
-\* plain account-selection login.
+\* Direct /auth/select-account visit: with fewer than two hints, the optional
+\* first-selection setting controls whether the dialog renders or login starts.
 VisitSelect ==
     /\ page # "github"
-    /\ IF Len(hints) >= 2
+    /\ IF Len(hints) >= 2 \/ AccountSelectionFirst
        THEN page' = "select" /\ UNCHANGED <<pendingHint, pendingConsent>>
        ELSE page' = "github" /\ pendingHint' = None /\ pendingConsent' = FALSE
     /\ UNCHANGED <<session, hints, seen, lastAccount>>
@@ -84,7 +85,8 @@ SessionAuthorized == session # None => session \in Allowed
 HintsUnique == \A i, j \in DOMAIN hints : i # j => hints[i].id # hints[j].id
 HintsFromCallbacks == HintIds(hints) \subseteq seen
 AuthorizedHintsAccurate == \A i \in DOMAIN hints : hints[i].authorized => hints[i].id \in Allowed
-SelectionNeedsAlternatives == page = "select" => Len(hints) >= 2
+SelectionPageAvailable ==
+    page = "select" => Len(hints) >= 2 \/ AccountSelectionFirst
 
 \* Hints are advisory: a session changes only through an allowed callback or
 \* logout, never from the hint cookie or selection page.

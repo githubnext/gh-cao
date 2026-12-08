@@ -112,7 +112,7 @@ func (oauth *githubOAuth) providerHome() (string, string) {
 
 func (oauth *githubOAuth) selectAccount(response http.ResponseWriter, request *http.Request) {
 	hints := oauth.accountHints(request)
-	if len(hints) < 2 {
+	if len(hints) < 2 && !oauth.config.AccountSelectionFirst {
 		oauth.logBranch(request.Context(), "select_account.single_identity")
 		http.Redirect(response, request, "/auth/login?select_account=1", http.StatusFound)
 		return
@@ -125,11 +125,12 @@ func (oauth *githubOAuth) selectAccount(response http.ResponseWriter, request *h
 	home, host := oauth.providerHome()
 	view := struct {
 		Denied       string
+		Multiple     bool
 		Host         string
 		ProviderHome string
 		Accounts     []accountChoice
-	}{Host: host, ProviderHome: home}
-	if !hints[0].Authorized {
+	}{Multiple: len(hints) > 1, Host: host, ProviderHome: home}
+	if len(hints) > 0 && !hints[0].Authorized {
 		view.Denied = hints[0].Login
 	}
 	// Offer accounts that previously had access first.

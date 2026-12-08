@@ -1201,6 +1201,11 @@ func (a *App) requireGitHubAccess(next http.Handler) http.Handler {
 				writeError(request.Context(), response, http.StatusUnauthorized, "GitHub authentication is required")
 				return
 			}
+			if a.oauth.config.AccountSelectionFirst {
+				a.logAuthBranch(request.Context(), "access.account_selection_redirected")
+				http.Redirect(response, request, "/auth/select-account", http.StatusFound)
+				return
+			}
 			a.logAuthBranch(request.Context(), "access.login_redirected")
 			http.Redirect(response, request, "/auth/login", http.StatusFound)
 			return

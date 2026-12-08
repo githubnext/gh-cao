@@ -82,15 +82,16 @@ code { overflow-wrap: anywhere; color: var(--fg); font-family: ui-monospace, SFM
 <span>Central Agentic Ops</span>
 </div>
 <section class="error-card" aria-labelledby="select-title">
-<div class="error-heading"><span class="error-icon" aria-hidden="true">?</span><div><p class="eyebrow">Multiple GitHub accounts</p><h1 id="select-title">Choose the GitHub account for this dashboard</h1></div></div>
-{{if .Denied}}<p class="message">GitHub signed you in as <strong>@{{.Denied}}</strong>, which doesn’t have access to this dashboard. This browser has used more than one GitHub account here, so GitHub may have picked the wrong one.</p>
-{{else}}<p class="message">This browser has used more than one GitHub account with this dashboard. Choose the account to sign in with.</p>{{end}}
+<div class="error-heading"><span class="error-icon" aria-hidden="true">?</span><div><p class="eyebrow">{{if .Multiple}}Multiple GitHub accounts{{else}}Sign in with GitHub{{end}}</p><h1 id="select-title">Choose the GitHub account for this dashboard</h1></div></div>
+{{if .Denied}}<p class="message">GitHub signed you in as <strong>@{{.Denied}}</strong>, which doesn’t have access to this dashboard.{{if .Multiple}} This browser has used more than one GitHub account here, so GitHub may have picked the wrong one.{{end}}</p>
+{{else if .Multiple}}<p class="message">This browser has used more than one GitHub account with this dashboard. Choose the account to sign in with.</p>
+{{else}}<p class="message">GitHub signs you in with the account currently active on <strong>{{.Host}}</strong>. If that account can’t access this dashboard, GitHub may show a 404 page, so switch accounts there first.</p>{{end}}
 <p class="message">This dashboard signs in with accounts on <strong>{{.Host}}</strong>. Accounts on a different GitHub host, such as a GitHub Enterprise Server instance or another GHE.com subdomain, can’t sign in here.</p>
-<ul class="accounts" aria-label="GitHub accounts used in this browser">
+{{if .Accounts}}<ul class="accounts" aria-label="GitHub accounts used in this browser">
 {{range .Accounts}}<li class="account"><span class="account-name"><span class="account-login">@{{.Login}}</span>{{if .Authorized}}<span class="account-status">Signed in to this dashboard before</span>{{else}}<span class="account-status denied">Doesn’t have access to this dashboard</span>{{end}}</span><a class="continue{{if not .Authorized}} secondary{{end}}" href="{{.LoginURL}}">Continue as @{{.Login}}</a></li>
-{{end}}</ul>
+{{end}}</ul>{{end}}
 <p class="message">If GitHub keeps choosing the same account, switch accounts with GitHub’s profile menu, then continue.</p>
-<div class="actions"><a href="/auth/login?select_account=1">Use another account <span aria-hidden="true">→</span></a><a href="{{.ProviderHome}}" target="_blank" rel="noreferrer noopener">Switch account on {{.Host}} <span aria-hidden="true">→</span></a><a href="https://github.com/githubnext/gh-cao/blob/main/server/README.md#oauth-sign-in-troubleshooting" rel="noreferrer noopener">Sign-in troubleshooting <span aria-hidden="true">→</span></a></div>
+<div class="actions">{{if .Accounts}}<a href="/auth/login?select_account=1">Use another account <span aria-hidden="true">→</span></a>{{else}}<a class="continue" href="/auth/login?select_account=1">Continue with GitHub</a>{{end}}<a href="{{.ProviderHome}}" target="_blank" rel="noreferrer noopener">Switch account on {{.Host}} <span aria-hidden="true">→</span></a><a href="https://github.com/githubnext/gh-cao/blob/main/server/README.md#oauth-sign-in-troubleshooting" rel="noreferrer noopener">Sign-in troubleshooting <span aria-hidden="true">→</span></a></div>
 </section>
 </main></body>
 </html>
