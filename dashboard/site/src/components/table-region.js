@@ -237,25 +237,49 @@ function enableTableSort(region, sourceRows) {
     .filter((header) => header instanceof HTMLTableCellElement);
   let revision = 0;
 
+  /** @type {{ header: HTMLTableCellElement, columnIndex: number, direction: 'ascending' | 'descending' } | null} */
+  let active = null;
+
+  /**
+   * Orders the loaded rows by the active column and resolves once applied.
+   * @returns {Promise<void>}
+   */
+  const sortRows = () => new Promise((resolve) => {
+    if (!active) { resolve(); return; }
+    const { columnIndex, direction } = active;
+    const requestRevision = ++revision;
+    const rows = sourceRows ?? [...body.rows];
+    const result = processRows(
+      rows.map((row, index) => ({ index, value: cellSortKey(row, columnIndex) })),
+      [{ op: 'arrange', by: [{ field: 'value', direction: direction === 'descending' ? 'desc' : 'asc' }] }]
+    );
+    applyProcessed(result, (processed) => {
+      if (requestRevision !== revision) { resolve(); return; }
+      const orderedRows = processed.map((item) => rows[Number(item.index)]).filter(Boolean);
+      if (sourceRows) sourceRows.splice(0, sourceRows.length, ...orderedRows);
+      for (const row of orderedRows) body.append(row);
+      resolve();
+    });
+  });
+
+  // Rows appended by a continuation load must join the active ordering rather
+  // than trail the sorted rows while the header still reports a sort.
+  region.addEventListener('table-rows-appended', (event) => {
+    if (!active) return;
+    const pending = /** @type {CustomEvent<{ pending: Promise<void>[] }>} */ (event).detail?.pending;
+    if (Array.isArray(pending)) pending.push(sortRows());
+  });
+
   for (const header of headers) {
     const control = header.querySelector('[data-table-sort]');
     if (!(control instanceof HTMLButtonElement)) continue;
     const columnIndex = Number(control.dataset.tableSort);
     control.addEventListener('click', () => {
       const direction = header.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
-      const requestRevision = ++revision;
       for (const other of headers) other.setAttribute('aria-sort', 'none');
       header.setAttribute('aria-sort', direction);
-      const rows = sourceRows ?? [...body.rows];
-      const result = processRows(
-        rows.map((row, index) => ({ index, value: cellSortKey(row, columnIndex) })),
-        [{ op: 'arrange', by: [{ field: 'value', direction: direction === 'descending' ? 'desc' : 'asc' }] }]
-      );
-      applyProcessed(result, (processed) => {
-        if (requestRevision !== revision) return;
-        const orderedRows = processed.map((item) => rows[Number(item.index)]).filter(Boolean);
-        if (sourceRows) sourceRows.splice(0, sourceRows.length, ...orderedRows);
-        for (const row of orderedRows) body.append(row);
+      active = { header, columnIndex, direction };
+      void sortRows().then(() => {
         region.dispatchEvent(new Event('table-sorted'));
       });
     });
@@ -474,6 +498,12 @@ function enableTableFilter(region, options, rows) {
        const next = await options.continuation.load(continuationToken);
        if (continuationScope.signal.aborted) return;
        rows.push(...next.rows);
+       const pendingOrdering = /** @type {Promise<void>[]} */ ([]);
+       region.dispatchEvent(new CustomEvent('table-rows-appended', { detail: { pending: pendingOrdering } }));
+       if (pendingOrdering.length > 0) {
+         await Promise.all(pendingOrdering);
+         if (continuationScope.signal.aborted) return;
+       }
        refreshFacets();
        continuationToken = next.continuationToken;
        continuationLoadFailed.set(false);

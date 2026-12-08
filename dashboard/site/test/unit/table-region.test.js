@@ -417,6 +417,34 @@ describe('renderTableRegion', () => {
     expect(rendered.querySelector('[data-table-more]')?.hasAttribute('hidden')).toBe(true);
   });
 
+  it('keeps the active sort order when a continuation appends rows', async () => {
+    const row = (/** @type {string} */ repo) => /** @type {HTMLTableRowElement} */ (h('tr', null, h('td', null, repo)));
+    const load = vi.fn(async () => ({
+      rows: [row('repo-1'), row('repo-4'), row('repo-2')],
+      continuationToken: undefined
+    }));
+    const rendered = renderTableRegion({
+      tableClassName: 'custom-table',
+      emptyMessage: 'No runs available.',
+      colSpan: 1,
+      headCells: ['Repository'],
+      bodyRows: [row('repo-3'), row('repo-5'), row('repo-1')],
+      filterLabel: 'Filter runs',
+      lazyList: true,
+      pageSize: 20,
+      continuation: { token: 'next-page', totalRows: 6, load }
+    });
+    const order = () => [...rendered.querySelectorAll('tbody > tr')].map((item) => item.textContent);
+
+    await vi.waitFor(() => expect(order()).toHaveLength(3));
+    /** @type {HTMLButtonElement} */ (rendered.querySelector('[data-table-sort]')).click();
+    await vi.waitFor(() => expect(order()).toEqual(['repo-1', 'repo-3', 'repo-5']));
+    /** @type {HTMLButtonElement} */ (rendered.querySelector('[data-table-more]')).click();
+    await vi.waitFor(() => expect(order()).toHaveLength(6));
+
+    expect(order()).toEqual(['repo-1', 'repo-1', 'repo-2', 'repo-3', 'repo-4', 'repo-5']);
+  });
+
   it('labels a filtered count as loaded rows only while a continuation remains', async () => {
     const load = vi.fn(async () => ({
       rows: [h('tr', null, h('td', null, '6'), h('td', null, 'failure'))]
