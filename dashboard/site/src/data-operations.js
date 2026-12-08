@@ -795,6 +795,17 @@ function arrange(rows, operator) {
   });
 }
 
+/**
+ * Reads the leading percentage of a formatted cell such as `3.6% · 1 failed`
+ * so rates order by magnitude rather than by their text.
+ * @param {unknown} value
+ * @returns {number | null}
+ */
+function leadingPercent(value) {
+  const match = /^\s*(-?\d+(?:\.\d+)?)\s*%(?:\s|$)/.exec(String(value));
+  return match ? Number(match[1]) : null;
+}
+
 /** @param {unknown} left @param {unknown} right */
 function compareValues(left, right) {
   if (left === right) return 0;
@@ -803,6 +814,9 @@ function compareValues(left, right) {
   const leftNumber = Number(String(left).replace(/,/g, ''));
   const rightNumber = Number(String(right).replace(/,/g, ''));
   if (Number.isFinite(leftNumber) && Number.isFinite(rightNumber)) return leftNumber - rightNumber;
+  const leftPercent = leadingPercent(left);
+  const rightPercent = leadingPercent(right);
+  if (leftPercent !== null && rightPercent !== null && leftPercent !== rightPercent) return leftPercent - rightPercent;
   const leftDate = Date.parse(String(left));
   const rightDate = Date.parse(String(right));
   if (Number.isFinite(leftDate) && Number.isFinite(rightDate)) return leftDate - rightDate;

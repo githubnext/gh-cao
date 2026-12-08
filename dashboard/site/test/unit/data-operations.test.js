@@ -29,6 +29,21 @@ describe('dashboard data operations', () => {
     ]);
   });
 
+  it('arranges formatted percentage cells by magnitude rather than text', () => {
+    const cells = [
+      { repository: 'a', rate: '14.3% · 4 failed' },
+      { repository: 'b', rate: '3.6% · 1 failed' },
+      { repository: 'c', rate: '17.9% · 5 failed' },
+      { repository: 'd', rate: '100%' },
+      { repository: 'e', rate: '0%' }
+    ];
+    const order = (/** @type {'asc'|'desc'} */ direction) => tidy(cells, [
+      { op: 'arrange', by: [{ field: 'rate', direction }] }
+    ]).map(row => row.repository);
+    expect(order('asc')).toEqual(['e', 'b', 'a', 'c', 'd']);
+    expect(order('desc')).toEqual(['d', 'c', 'a', 'b', 'e']);
+  });
+
   it.each([
     ['2026-09-23-0000-0123456789abcdef.jsonl', '2026-09-23'],
     ['gh-aw-logs-runs/2026-09-23-0001-0123456789abcdef.jsonl', '2026-09-23'],
