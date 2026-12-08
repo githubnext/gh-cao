@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -8,15 +9,72 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path"
 	"reflect"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
-
-	"github.com/githubnext/gh-cao/internal/dashboardingest"
 )
+
+const (
+	maxDashboardNormalizeOutputBytes = 64 << 20
+	dashboardNormalizeTimeout        = 30 * time.Second
+)
+
+// normalizeDashboardSelection projects one bounded local gh-aw selection with
+// the native `cao-dashboard normalize` projection shared with hosted collection.
+func normalizeDashboardSelection(ctx context.Context, executable string, jsonl string, artifacts []map[string]any) (map[string][]map[string]any, error) {
+	if executable == "" {
+		resolved, cleanup, err := nativeDashboardExecutable()
+		if err != nil {
+			return nil, err
+		}
+		defer cleanup()
+		executable = resolved
+	}
+	input, err := json.Marshal(map[string]any{"jsonl": jsonl, "artifacts": artifacts})
+	if err != nil {
+		return nil, err
+	}
+	ctx, cancel := context.WithTimeout(ctx, dashboardNormalizeTimeout)
+	defer cancel()
+	command := exec.CommandContext(ctx, executable, "normalize")
+	command.Stdin = bytes.NewReader(input)
+	output := &boundedDashboardBuffer{limit: maxDashboardNormalizeOutputBytes}
+	diagnostics := &boundedDashboardBuffer{limit: 64 << 10}
+	command.Stdout, command.Stderr = output, diagnostics
+	if err := command.Run(); err != nil {
+		if output.exceeded {
+			return nil, errors.New("native gh-aw normalization output exceeds its bound")
+		}
+		if message := strings.TrimSpace(diagnostics.String()); message != "" {
+			return nil, fmt.Errorf("native gh-aw normalization failed: %w: %s", err, message)
+		}
+		return nil, fmt.Errorf("native gh-aw normalization failed: %w", err)
+	}
+	var batch map[string][]map[string]any
+	if err := json.Unmarshal(output.Bytes(), &batch); err != nil {
+		return nil, fmt.Errorf("decode native gh-aw normalization: %w", err)
+	}
+	return batch, nil
+}
+
+// boundedDashboardBuffer fails the writer once a subprocess exceeds its bound.
+type boundedDashboardBuffer struct {
+	bytes.Buffer
+	limit    int
+	exceeded bool
+}
+
+func (b *boundedDashboardBuffer) Write(content []byte) (int, error) {
+	if b.Len()+len(content) > b.limit {
+		b.exceeded = true
+		return 0, errors.New("output exceeds its bound")
+	}
+	return b.Buffer.Write(content)
+}
 
 func publishDashboardEvidence(ctx context.Context, repositories []string, cache string, options dashboardOptions, evidence []dashboardRepositoryEvidence, state dashboardIngestion, now time.Time) error {
 	start := time.Now()
@@ -29,7 +87,7 @@ func publishDashboardEvidence(ctx context.Context, repositories []string, cache 
 			options.onSessionArchiveRuns(source, batch["runs"])
 		}
 	}
-	batch, err = hydrateDashboardEvidence(ctx, evidence, batch, now)
+	batch, err = hydrateDashboardEvidence(ctx, options.normalizer, evidence, batch, now)
 	options.timings.record("normalization", start)
 	if err != nil {
 		return err
@@ -69,7 +127,7 @@ func publishDashboardEvidence(ctx context.Context, repositories []string, cache 
 	return nil
 }
 
-func hydrateDashboardEvidence(ctx context.Context, evidence []dashboardRepositoryEvidence, batch map[string][]map[string]any, now time.Time) (map[string][]map[string]any, error) {
+func hydrateDashboardEvidence(ctx context.Context, normalizer string, evidence []dashboardRepositoryEvidence, batch map[string][]map[string]any, now time.Time) (map[string][]map[string]any, error) {
 	result := map[string][]map[string]any{}
 	indexes := map[string]map[string]int{}
 	for store, rows := range batch {
@@ -173,7 +231,7 @@ func hydrateDashboardEvidence(ctx context.Context, evidence []dashboardRepositor
 		if jsonl.Len() == 0 {
 			continue
 		}
-		normalized, err := dashboardingest.Hydrate(ctx, dashboardingest.Input{JSONL: jsonl.String(), Artifacts: artifacts})
+		normalized, err := normalizeDashboardSelection(ctx, normalizer, jsonl.String(), artifacts)
 		if err != nil {
 			return nil, err
 		}

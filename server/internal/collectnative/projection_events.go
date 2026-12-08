@@ -13,10 +13,11 @@ func (p *Projection) runEvents(input map[string]any, at string) error {
 	if input["status"] == "completed" {
 		closed = firstText(eventClock(input["updated_at"]), at)
 	}
-	sequence := 1000
+	sequence := p.line * 1000
+	payload := fmt.Sprintf("gh-aw-logs-shards#L%d", p.line)
 	emit := func(kind, clock, summary, status, source string, identity any, fields map[string]any) (string, model.Row) {
 		row := model.Row{"runId": p.RunID, "type": kind, "timestamp": clock, "source": source, "summary": summary,
-			"payloadRef": "gh-aw-logs-shards#L1", "sourceSequence": sequence}
+			"payloadRef": payload, "sourceSequence": sequence}
 		if status != "" {
 			row["status"] = status
 		}
@@ -82,8 +83,8 @@ func (p *Projection) runEvents(input map[string]any, at string) error {
 				Errors  any    `json:"errorCount,omitempty"`
 			}{"failure", input["failure_kind"], input["error_count"]}, nil)
 	}
-	if usage := first(input["token_usage_summary"], input["token_usage"]); usage != nil {
-		total := canonicalNumber(object(usage)["total_aic"])
+	if usage := first(input["token_usage_summary"], input["token_usage"]); usage != nil || input["aic"] != nil {
+		total := first(canonicalNumber(object(usage)["total_aic"]), canonicalNumber(input["aic"]))
 		summary := "unknown"
 		if total != nil {
 			summary = fmt.Sprint(total)
@@ -91,8 +92,9 @@ func (p *Projection) runEvents(input map[string]any, at string) error {
 		emit("workflow_run_usage", closed, "AIC "+summary, "observed", "gh-aw-logs",
 			struct {
 				Type  string `json:"type"`
-				Usage any    `json:"tokenUsage"`
-			}{"usage", usage}, nil)
+				Usage any    `json:"tokenUsage,omitempty"`
+				AIC   any    `json:"aic,omitempty"`
+			}{"usage", usage, input["aic"]}, nil)
 	}
 	if value, present := input["working_set"]; present {
 		emit("workflow_run_working_set", closed, "Working set measured", "observed", "gh-aw-logs", struct {
@@ -169,7 +171,7 @@ func (p *Projection) runEvents(input map[string]any, at string) error {
 	})
 	for index, candidate := range array(input["safe_outputs"]) {
 		record := object(candidate)
-		fields := map[string]any{"payloadRef": firstText(record["sessionPayloadRef"], "gh-aw-logs-shards#L1")}
+		fields := map[string]any{"payloadRef": firstText(record["sessionPayloadRef"], payload)}
 		for from, to := range map[string]string{"url": "correlationId", "type": "safeOutputType"} {
 			if value, present := record[from]; present {
 				fields[to] = value
