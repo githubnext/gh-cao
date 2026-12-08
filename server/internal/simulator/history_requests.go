@@ -5,6 +5,8 @@ import (
 	"math/rand/v2"
 )
 
+const historyMaxRequests = 64
+
 // historyRequestCount samples a rounded log-normal fit to 51 completed
 // attempts on 2026-12-07 UTC (successful agent-phase proxy requests, excluding
 // routing classification). Bound the far tail to keep synthetic traces small.
@@ -24,5 +26,5 @@ func historyRequestCount(run HistoricalRun, seed int64, turns int) int {
 		rank = 1 - longShare + longShare*(float64(turns-historyLongTurnsMin)+rng.Float64())/historyLongTurnsSpan
 	}
 	count := math.Round(math.Exp(logMean + logSigma*math.Sqrt2*math.Erfinv(2*rank-1)))
-	return int(min(64, max(1, count)))
+	return int(min(historyMaxRequests, max(1, count)))
 }
