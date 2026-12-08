@@ -1906,6 +1906,57 @@
       ]
     },
     {
+      "name": "cost-repository-pie-ranked",
+      "subject": "Repository cost rows ranked by observed AI Credit totals.",
+      "objective": "Identify the largest repository cost contributors without changing the full cost inventory.",
+      "acceptance": "Equal costs are ordered by repository coordinate.",
+      "from": "cost-by-repository",
+      "window": [{
+        "operation": "row-number", "field": "repository-coordinate", "as": "cost-rank",
+        "order-by": [{ "field": "aic", "direction": "desc" }, { "field": "repository-coordinate", "direction": "asc" }]
+      }]
+    },
+    {
+      "name": "cost-repository-pie-buckets",
+      "subject": "Ranked repository costs tagged as individual slices or remainder.",
+      "from": "cost-repository-pie-ranked",
+      "compute": [
+        { "as": "outside-top-repositories", "function": "greater-than", "args": [{ "field": "cost-rank" }, { "value": 12 }] }
+      ]
+    },
+    {
+      "name": "cost-repository-pie-top",
+      "subject": "Individually linked slices for the twelve highest-cost repositories.",
+      "from": "cost-repository-pie-buckets",
+      "filter": { "predicates": [{ "field": "outside-top-repositories", "equals": false }] }
+    },
+    {
+      "name": "cost-repository-pie-remainder",
+      "subject": "Observed AI Credit totals for repositories outside the leading twelve.",
+      "objective": "Preserve the full pie denominator without rendering every repository as a slice.",
+      "acceptance": "Emit one unlinked remainder only when additional repositories have observed cost.",
+      "from": "cost-repository-pie-buckets",
+      "filter": { "predicates": [{ "field": "outside-top-repositories", "equals": true }] },
+      "compute": [
+        { "as": "remainder-label", "function": "coalesce", "args": [{ "value": "Other repositories" }, { "value": null }] }
+      ],
+      "aggregate": {
+        "by": ["remainder-label"],
+        "values": [{ "field": "aic", "as": "aic", "reducer": "sum" }]
+      },
+      "select": [{ "field": "remainder-label", "as": "repository-coordinate" }, { "field": "aic" }]
+    },
+    {
+      "name": "cost-repository-pie",
+      "subject": "The leading twelve repositories and the remainder of observed AI Credit spend.",
+      "objective": "Show cost concentration while keeping the chart bounded.",
+      "acceptance": "Visible values sum to the complete observed repository total, and leading repositories retain their drill-down links.",
+      "union": ["cost-repository-pie-remainder"],
+      "from": "cost-repository-pie-top",
+      "select": [{ "field": "repository-coordinate" }, { "field": "repository-dashboard-link" }, { "field": "aic" }],
+      "order-by": [{ "field": "aic", "direction": "desc" }, { "field": "repository-coordinate", "direction": "asc" }]
+    },
+    {
       "name": "cost-by-workflow",
       "subject": "Present observed AI Credit cost grouped by repository-owned workflow.",
       "objective": "Locate repository workflows with higher observed AI Credit totals and open their workflow evidence.",
@@ -2254,9 +2305,9 @@
           "subject": "Compare observed AI Credit cost across repositories in the selected scope and time window.",
           "objective": "Identify repositories whose cost merits closer inspection.",
           "acceptance": "Any unusual repository cost is checked against fresh run evidence, without inferring value from cost alone.",
-          "description": "All costs shown are estimates. Review your billing dashboard for precise numbers. The share of observed AI Credit cost attributed to each repository.",
+          "description": "All costs shown are estimates. Review your billing dashboard for precise numbers. The twelve highest-cost repositories are shown individually; all remaining spend is grouped under Other repositories.",
           "data": {
-            "source": "cost-by-repository"
+            "source": "cost-repository-pie"
           },
           "mark": "chart",
           "chart": "pie",

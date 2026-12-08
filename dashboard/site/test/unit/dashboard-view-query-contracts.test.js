@@ -327,7 +327,7 @@ describe('dashboard view query contracts', () => {
       {
         id: 'cost-by-repository',
         title: 'Cost per repository',
-        data: { source: 'cost-by-repository' },
+        data: { source: 'cost-repository-pie' },
         mark: 'chart',
         chart: 'pie',
         encoding: {

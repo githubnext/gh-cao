@@ -7,7 +7,12 @@ const { startDashboardServer } = await import(new URL("../../../../tests/helpers
 for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   test(`server data unavailability preserves navigation and retry at ${viewport.width}px`, async ({ page }) => {
     const preview = await startDashboardServer({
-      prepareSnapshot: (/** @type {string} */ destination) => writeServerArtifact(destination),
+      prepareSnapshot: (/** @type {string} */ destination) => writeServerArtifact(destination, { sources: {
+        repositories: {
+          metadata: { "as-of": new Date().toISOString(), availability: "available", completeness: "complete", freshness: "fresh" },
+          rows: [{ organization: "acme", repository: "control" }],
+        },
+      } }),
     });
     try {
       await page.setExtraHTTPHeaders(preview.headers);
@@ -31,16 +36,17 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       await page.goto(`${preview.url}/`);
       await expect(page.locator(".dashboard-root")).toBeVisible();
       await expect(page.getByText("Your factory status is unavailable.", { exact: true })).toBeVisible();
-      await expect(page.getByRole("region", { name: "Notifications" })
-        .getByText("A complete dashboard snapshot is not available yet.", { exact: true })).toBeVisible();
+      const notifications = page.getByRole("region", { name: "Notifications" });
+      await expect(notifications.getByText("A complete dashboard snapshot is not available yet.", { exact: true })).toBeVisible();
       await expect(page.getByRole("dialog", { name: "Preparing your dashboard" })).toHaveCount(0);
       unavailable = false;
-      await page.getByRole("button", { name: "Retry", exact: true }).click();
-      await expect(page.getByText("Your factory status is unavailable.", { exact: true })).toHaveCount(0);
-      await expect(page.locator("#root .custom-view").first()).toBeVisible();
+      await Promise.all([
+        page.waitForResponse(response => response.url().endsWith("/api/v1/query") && response.ok()),
+        notifications.getByRole("button", { name: "Retry", exact: true }).click(),
+      ]);
+      await expect(page.getByRole("heading", { name: "Your factory is idle.", exact: true })).toBeVisible();
     } finally {
-      await page.goto("about:blank");
-      await preview.close();
+      try { await page.goto("about:blank"); } finally { await preview.close(); }
     }
   });
 

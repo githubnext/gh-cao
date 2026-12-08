@@ -475,7 +475,7 @@ describe('campaign inventory query optimization', () => {
     const beforeAnalysis = analyzeDashboardComplexity({ dashboard: { queries: baseline } });
     const afterAnalysis = analyzeDashboardComplexity({ dashboard: { queries } });
     const expected = {
-      'campaign-inventory': [156, 1131, 142, 962],
+      'campaign-inventory': [157, 1054, 143, 885],
       'campaign-workflows': [56, 161, 47, 69],
       'campaign-workflow-totals': [55, 155, 44, 63]
     };

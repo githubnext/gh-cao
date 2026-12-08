@@ -159,10 +159,10 @@ func TestHistoryProxyRequestCountDistribution(t *testing.T) {
 				}
 			}
 			counts = append(counts, len(requestIDs))
-			switch {
-			case turns == 2:
+			switch turns {
+			case 2:
 				fewTurns = append(fewTurns, len(requestIDs))
-			case turns == 5:
+			case 5:
 				moreTurns = append(moreTurns, len(requestIDs))
 			}
 		}
