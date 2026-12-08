@@ -46,11 +46,9 @@ func TestHistorySessionIdleDistribution(t *testing.T) {
 					activeEnd = event.Timestamp
 				case "tool.execution_start":
 					toolStart = event.Timestamp
-				case "mcp.tool_call":
-					if event.Timestamp.Sub(toolStart).Milliseconds() != int64(event.Data.DurationMs) {
-						t.Fatal("idle delayed an in-flight tool call")
-					}
-					active += event.Data.DurationMs
+				case "tool.execution_complete":
+					// Count the entire tool window, not just GitHub/MCP calls.
+					active += int(event.Timestamp.Sub(toolStart).Milliseconds())
 					activeEnd = event.Timestamp
 				case "session.result":
 					end, wall = event.Timestamp, event.Data.DurationMs

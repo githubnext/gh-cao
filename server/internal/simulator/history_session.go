@@ -263,11 +263,19 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 	}
 	var workload historyWorkload
 	workload.draw(run, seed, rng, turns, requests, serialize)
-	var totalAIC int
+	var totalAIC, localCalls, toolSlots int
 	if serialize {
 		totalAIC = historySessionAIC(run, seed, workload.proxyMillis)
+		if *run.Conclusion == "success" {
+			for _, plan := range workload.turns[:turns] {
+				if plan.tool != "" {
+					toolSlots += plan.toolDuration - 1 // Reserve one millisecond for each existing GitHub call.
+				}
+			}
+			localCalls = min(toolSlots, max(0, historyToolCallCount(run, seed, requests)-workload.toolCalls))
+		}
 	}
-	var requestNumber, cumulativeWeight, allocatedAIC, tools, allocatedIdle int
+	var requestNumber, cumulativeWeight, allocatedAIC, tools, allocatedIdle, usedToolSlots, emittedLocal int
 	for turn := 1; turn <= turns; turn++ {
 		plan := workload.turns[turn-1]
 		for requestNumber < plan.throughRequest {
@@ -306,9 +314,26 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 		nextIdle := idle.between * tools / workload.toolCalls
 		elapsed += nextIdle - allocatedIdle
 		allocatedIdle = nextIdle
+		duration, size := plan.toolDuration, plan.size
+		if localCalls > 0 {
+			// Divide the existing tool window; keep the request clock, total
+			// tool time and publication clock unchanged. Local calls have no
+			// corresponding GitHub/MCP or firewall observation.
+			usedToolSlots += duration - 1
+			nextLocal := localCalls * usedToolSlots / toolSlots
+			inWindow := nextLocal - emittedLocal
+			for i := 1; i <= inWindow; i++ {
+				localID := emittedLocal + i
+				span := duration*i/(inWindow+1) - duration*(i-1)/(inWindow+1)
+				event("tool.execution_start", "agent", `{"toolCallId":"synthetic-local-%d","toolName":"local_tool"}`, localID)
+				elapsed += span
+				event("tool.execution_complete", "agent", `{"toolCallId":"synthetic-local-%d","success":true,"durationMs":%d}`, localID, span)
+			}
+			duration -= duration * inWindow / (inWindow + 1)
+			emittedLocal = nextLocal
+		}
 		id := "synthetic-call-" + strconv.Itoa(turn)
 		event("tool.execution_start", "agent", `{"toolCallId":"%s","toolName":"%s"}`, id, plan.tool)
-		duration, size := plan.toolDuration, plan.size
 		elapsed += duration
 		event("firewall.http_access", "firewall", `{"host":"api.github.com","method":"GET","status":200,"bytes":%d,"durationMs":%d}`, size, duration)
 		if host, blocked := historyBlockedEgress(run, seed, turn); blocked {
