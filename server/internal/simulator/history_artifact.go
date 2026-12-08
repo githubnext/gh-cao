@@ -58,5 +58,5 @@ func (s Scenario) historyArtifact(name, resource string) ([]byte, error) {
 	if !ok {
 		return nil, errHistoryArtifactNotFound
 	}
-	return historyUsageArchive(repositoryName(index-1), s.HistoricalRun(index-1, offset), s.Seed)
+	return historyUsageArchive(s.historyRepositoryName(index), s.HistoricalRun(index-1, offset), s.Seed)
 }
