@@ -27,18 +27,18 @@ var historyLatencyQuantiles = [...]struct{ rank, ms float64 }{
 	{0.80, 18780}, {0.90, 31500}, {0.95, 41800}, {0.99, 64190}, {1, 110000},
 }
 
-// Rank by the synthetic token distribution, not by real token counts. The
-// boost share is weighted by request, since legacy long sessions have more
-// requests. Midpoints keep ranks strictly inside (0, 1).
-func historyOutputRank(output int) float64 {
+// Rank the legacy output slot under its synthetic mixture. Both latency and
+// calibrated output tokens use this latent rank. Latency keeps the midpoint
+// of each slot, while the output sampler jitters within the slot.
+func historyOutputRank(output int, withinSlot float64) float64 {
 	const boostShare = historyBoostedRequestShare
 	const firstBoosted = historyOutputMin + historyBoostMin
 	if output < firstBoosted {
-		return (1 - boostShare) * (float64(output-historyOutputMin) + 0.5) / historyOutputSpan
+		return (1 - boostShare) * (float64(output-historyOutputMin) + withinSlot) / historyOutputSpan
 	}
 	// The boosted output is a sum of two independent uniforms, giving a
-	// trapezoidal density. Use its continuous CDF at the discrete midpoint.
-	x := float64(output-firstBoosted) + 1
+	// trapezoidal density. The extra half slot centers the integer sum.
+	x := float64(output-firstBoosted) + 0.5 + withinSlot
 	switch {
 	case x < historyOutputSpan:
 		x = x * x / (2 * historyOutputSpan * historyBoostSpan)
@@ -53,10 +53,10 @@ func historyOutputRank(output int) float64 {
 
 func historyRequestLatency(rng *rand.Rand, output int) int {
 	// The sample's output/latency Spearman rho (0.981) corresponds to a
-	// Gaussian copula coefficient of 0.983. Coupling ranks preserves the
-	// latency marginal without changing the request's synthetic token counts.
+	// Gaussian copula coefficient of 0.983. Keep the legacy slot midpoint
+	// so that calibrating the output token marginal does not move this clock.
 	const rho = 0.983
-	z := rho*math.Sqrt2*math.Erfinv(2*historyOutputRank(output)-1) + math.Sqrt(1-rho*rho)*rng.NormFloat64()
+	z := rho*math.Sqrt2*math.Erfinv(2*historyOutputRank(output, 0.5)-1) + math.Sqrt(1-rho*rho)*rng.NormFloat64()
 	u := 0.5 * (1 + math.Erf(z/math.Sqrt2))
 	for i := 1; i < len(historyLatencyQuantiles); i++ {
 		hi := historyLatencyQuantiles[i]
