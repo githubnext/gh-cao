@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"testing"
 	"time"
 )
@@ -54,6 +55,9 @@ func TestLocalHydrationActivityOracle(t *testing.T) {
 // hydrator and native projection: display sequence is assigned by canonical
 // convergence, parent rows only gap-fill existing catalog records, and native
 // artifact audits use run clocks and derived durations as hosted collection does.
+// When unified-session totals enter token_usage_summary, the usage audit identity
+// digest differs: JavaScript hashes insertion-ordered keys, while Go hashes the
+// sorted keys that hosted collection already persists. Only that digest is masked.
 func localDivergence(fixture string, collections map[string]any) {
 	for collection, value := range collections {
 		values := value.([]any)
@@ -67,7 +71,7 @@ func localDivergence(fixture string, collections map[string]any) {
 			}
 			if fixture == "unified-session.json" {
 				if row["type"] == "workflow_run_usage" {
-					continue
+					maskUsageDigest(row)
 				}
 				for _, field := range []string{"duration", "actionMinutes", "timestamp", "observedAt", "adoptionObservedAt"} {
 					delete(row, field)
@@ -79,6 +83,15 @@ func localDivergence(fixture string, collections map[string]any) {
 			kept = append(kept, row)
 		}
 		collections[collection] = kept
+	}
+}
+
+var usageDigest = regexp.MustCompile(`workflow_run_usage(:|%3A)[0-9a-f]{8}$`)
+
+func maskUsageDigest(row map[string]any) {
+	row["id"] = usageDigest.ReplaceAllString(row["id"].(string), "workflow_run_usage${1}digest")
+	if provenance, ok := row["provenance"].(map[string]any); ok {
+		provenance["sourceId"] = usageDigest.ReplaceAllString(provenance["sourceId"].(string), "workflow_run_usage${1}digest")
 	}
 }
 
