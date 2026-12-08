@@ -159,14 +159,14 @@ func (s Scenario) Validate() error {
 	if s.WebhookRetryLimit < 0 || s.WebhookRetryLimit > 30 {
 		return errors.New("simulator webhook_retry_limit must be between 0 and 30")
 	}
+	if s.History != nil {
+		if err := s.History.Validate(s.Repositories); err != nil {
+			return err
+		}
+	}
 	if s.RateLimit != nil {
 		if s.RateLimit.Limit < 1 || s.RateLimit.Limit > 1_000_000 {
 			return errors.New("simulator rate_limit.limit must be between 1 and 1000000")
-		}
-		if s.History != nil {
-			if err := s.History.Validate(s.Repositories); err != nil {
-				return err
-			}
 		}
 		if len(s.Faults) > 100 {
 			return errors.New("simulator cannot have more than 100 proxy faults")

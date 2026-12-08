@@ -157,6 +157,16 @@ func NewAPIHandler(scenario Scenario, timeScale float64) (*API, error) {
 					scenario.serveHistoryRunDetail(writer, request, name, parts[4])
 					return
 				}
+				if len(parts) == 6 && parts[2] == "actions" && parts[3] == "runs" && parts[5] == "artifacts" {
+					setRateHeaders(writer, rate)
+					scenario.serveHistoryRunArtifacts(writer, request, name, parts[4])
+					return
+				}
+				if len(parts) >= 5 && parts[2] == "actions" && parts[3] == "artifacts" {
+					setRateHeaders(writer, rate)
+					scenario.serveHistoryArtifactDownload(writer, request, name, parts[4:])
+					return
+				}
 				if len(parts) == 8 && parts[2] == "actions" && parts[3] == "runs" && parts[5] == "attempts" && parts[7] == "jobs" {
 					setRateHeaders(writer, rate)
 					scenario.serveHistoryAttemptJobs(writer, request, name, parts[4], parts[6])
@@ -195,12 +205,6 @@ func NewAPIHandler(scenario Scenario, timeScale float64) (*API, error) {
 				}
 				writer.WriteHeader(http.StatusBadRequest)
 				_ = json.NewEncoder(writer).Encode(map[string]string{"message": err.Error()})
-				return
-			}
-			if archive, ok := payload.([]byte); ok {
-				writer.Header().Set("Content-Type", "application/zip")
-				writer.Header().Set("X-Content-Type-Options", "nosniff")
-				_, _ = writer.Write(archive) //nolint:gosec // G705: generated synthetic ZIP served as nosniff application/zip, not HTML.
 				return
 			}
 			_ = json.NewEncoder(writer).Encode(payload)
