@@ -241,6 +241,11 @@ a collision-free 32-bit permutation. Workflow display names vary across 64 safe
 labels while keeping inventory, run, and Value identities aligned. A small
 three-day-old coverage cohort guarantees 128 distinct blocked `.invalid` domains
 in retained firewall evidence; remaining blocked activity is probabilistic.
+Value batches retain daily backlog facts in evidence packets and emit two
+weekly native observations per workflow, so the full fleet can compare
+adjacent snapshots within the browser's bounded measurement read.
+The Value query ranks assessments and resolves predecessor IDs before joining
+reference fields for the latest assessments only.
 Completed samples are reused within the same UTC day. A new day or incompatible
 generator/schema resets only the scoped demo database before regeneration, so
 regenerated runs cannot inherit stale outcomes or aggregate receipts. Interrupted

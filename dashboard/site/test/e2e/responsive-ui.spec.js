@@ -582,7 +582,7 @@ test('full-view chart mode scrolls without shrinking or overlapping chart sectio
                       <div class="pie-chart-layout">
                         <div class="chart-widget"><svg viewBox="0 0 100 100"></svg></div>
                         <ul class="chart-legend chart-legend-pie">
-                          ${'<li><i></i><span>Campaign</span><strong>100</strong><small>10%</small></li>'.repeat(10)}
+                          ${'<li><i></i><span>Campaign</span><strong>100</strong><small>10%</small></li>'.repeat(100)}
                         </ul>
                       </div>
                   </section>
@@ -624,6 +624,13 @@ test('full-view chart mode scrolls without shrinking or overlapping chart sectio
     expect(first.headingLeft).toBeGreaterThan(0);
     expect(first.headingLeft).toBe(second.headingLeft);
     expect(second.top).toBeGreaterThanOrEqual(first.bottom + 15);
+    const legend = charts.first().locator('.chart-legend-pie');
+    expect(await legend.locator('li').count()).toBe(100);
+    expect(await legend.evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+      return element.scrollTop;
+    })).toBeGreaterThan(0);
+    expect(second.top - first.top).toBeLessThan(640);
     await grid.evaluate((element) => { element.scrollTop = element.scrollHeight; });
     await expect(charts.last().locator('.horizontal-bar-chart-row').last()).toBeInViewport();
     await grid.evaluate((element) => { element.scrollTop = 0; });
