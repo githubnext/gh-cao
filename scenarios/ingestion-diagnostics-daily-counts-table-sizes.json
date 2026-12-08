@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "ingestion-diagnostics-daily-counts-table-sizes",
+  "area": "ingestion-health",
+  "task": "On Ingestion, read database table counts and observed daily runs, and cross-check them against Runs and Repositories pages",
+  "persona": "Platform SRE verifying ingestion diagnostics match what the run and repository pages report",
+  "expected": "Table counts and daily run counts agree across pages (runs = repos x runs/day x 7); runs-per-ingestion shows an honest empty state",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "ingestion-diagnostics-cross-check",
+    "path": "indexing-to-runs-to-repositories",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "ingestion-health-fleet-coverage-default",
+  "status": "active",
+  "created_run_id": "48164794463",
+  "runs": [
+    {
+      "run_id": "48164794463",
+      "source_sha": "4bbd46028497e6d243f0c8fe24484291c1dd0a6d",
+      "evaluated_at": "2026-12-08-21-35-00",
+      "outcome": "pass",
+      "note": "Counts consistent across Ingestion, Runs, Repositories; runs-per-ingestion honest empty; no error spans."
+    }
+  ]
+}
