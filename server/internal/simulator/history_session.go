@@ -312,7 +312,7 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 		elapsed += duration
 		event("firewall.http_access", "firewall", `{"host":"api.github.com","method":"GET","status":200,"bytes":%d,"durationMs":%d}`, size, duration)
 		if host, blocked := historyBlockedEgress(run, seed, turn); blocked {
-			event("firewall.http_access", "firewall", `{"host":"%s","method":"CONNECT","status":403,"decision":"TCP_DENIED:HIER_NONE","bytes":0,"durationMs":%d}`, host, 5+duration%40)
+			event("firewall.http_access", "firewall", `{"host":"%s","method":"CONNECT","status":403,"decision":"TCP_DENIED:HIER_NONE","bytes":0,"durationMs":%d}`, host, plan.blockedDuration)
 		}
 		event("mcp.tool_call", "mcp", `{"serverName":"github","toolName":"%s","toolCallId":"%s","status":"success","durationMs":%d,"inputSize":%d,"outputSize":%d}`, plan.tool, id, duration, plan.inputSize, size)
 		event("tool.execution_complete", "agent", `{"toolCallId":"%s","success":true}`, id)

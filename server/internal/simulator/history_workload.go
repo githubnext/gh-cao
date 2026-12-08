@@ -7,9 +7,9 @@ type historyRequest struct {
 }
 
 type historyTurn struct {
-	throughRequest                int
-	tool                          string
-	toolDuration, inputSize, size int
+	throughRequest                                 int
+	tool                                           string
+	toolDuration, blockedDuration, inputSize, size int
 }
 
 type historyWorkload struct {
@@ -26,7 +26,7 @@ func (w *historyWorkload) draw(run HistoricalRun, seed int64, rng *rand.Rand, tu
 	latencyRNG := rand.New(rand.NewPCG(uint64(seed)^0x1a7e9c, uint64(run.ID)))    // #nosec G115,G404 -- reproducible simulation, not security.
 	additionalRNG := rand.New(rand.NewPCG(uint64(seed)^0xa6e17d, uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
 	outputRNG := rand.New(rand.NewPCG(uint64(seed)^0x0f7489, uint64(run.ID)))     // #nosec G115,G404 -- reproducible simulation, not security.
-	var requestNumber int
+	var requestNumber, toolWeight int
 	for turn := 1; turn <= turns; turn++ {
 		input := 2
 		if turn == 1 || rng.IntN(4) == 0 {
@@ -73,5 +73,10 @@ func (w *historyWorkload) draw(run HistoricalRun, seed int64, rng *rand.Rand, tu
 		w.toolCalls++
 		t.tool = [...]string{"get_file_contents", "list_issues"}[rng.IntN(2)]
 		t.toolDuration, t.size, t.inputSize = 10+rng.IntN(600), 128+rng.IntN(8192), 32+rng.IntN(128)
+		t.blockedDuration = 5 + t.toolDuration%40 // Keep denied HTTP timing independent of the tool budget.
+		toolWeight += t.toolDuration
+	}
+	if w.toolCalls > 0 && run.Conclusion != nil && *run.Conclusion == "success" {
+		w.fitToolDurations(run, seed, turns, toolWeight)
 	}
 }
