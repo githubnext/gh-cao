@@ -15,9 +15,18 @@ func TestLocalHydrationActivityOracle(t *testing.T) {
 	if err != nil || len(names) == 0 {
 		t.Fatal("missing local hydration fixtures", err)
 	}
+	root, err := os.OpenRoot("testdata/local-hydrate")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := root.Close(); err != nil {
+			t.Error(err)
+		}
+	})
 	for _, name := range names {
 		t.Run(filepath.Base(name), func(t *testing.T) {
-			content, err := os.ReadFile(name)
+			content, err := root.ReadFile(filepath.Base(name))
 			if err != nil {
 				t.Fatal(err)
 			}

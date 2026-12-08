@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/githubnext/gh-cao/internal/dashboardquery"
+
 	"github.com/githubnext/gh-cao/server/internal/model"
 )
 
