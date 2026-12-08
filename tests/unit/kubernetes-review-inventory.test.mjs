@@ -92,6 +92,27 @@ test("campaign inventory retains exact policy, source-bound workflows and honest
   assert.equal(noRevision.sources.campaigns.rows[0]["campaign-version"], "unknown");
 });
 
+test("package coordinates reject long invalid paths without backtracking", () => {
+  const recordPath = ".github/aw/campaigns/security.json";
+  const makeFiles = (coordinate) => ({
+    ...files, [recordPath]: JSON.stringify({
+      package: coordinate, resolvedCommit: "b".repeat(40),
+      files: [{ destination: ".github/workflows/security.md" }],
+    }),
+  });
+  const nested = JSON.parse(reviewedCampaignInventory(policy, "octo/ops", sha, makeFiles("octo/catalog/a/b")));
+  assert.equal(nested.sources.campaigns.rows[0]["campaign-source"], "octo/catalog/a/b");
+  const invalid = `0/-/${"-/".repeat(10000)}!`;
+  const child = spawnSync(process.execPath, ["--input-type=module", "-e", `
+    import { readFileSync } from "node:fs";
+    import { reviewedCampaignInventory } from "./server/kubernetes/review-inventory.mjs";
+    const { policy, sha, files } = JSON.parse(readFileSync(0, "utf8"));
+    const inventory = JSON.parse(reviewedCampaignInventory(policy, "octo/ops", sha, files));
+    if (inventory.sources.campaigns.rows[0]["campaign-source"] !== "") process.exitCode = 1;
+  `], { cwd: root, encoding: "utf8", input: JSON.stringify({ policy, sha, files: makeFiles(invalid) }), timeout: 5000 });
+  assert.equal(child.status, 0, child.error?.message || child.stderr);
+});
+
 test("campaign inventory omits workers not bound by reviewed policy", () => {
   const worker = files[".github/workflows/security-audit.md"];
   for (const [description, changed, expectedWorkers] of [

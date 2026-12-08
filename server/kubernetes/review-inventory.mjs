@@ -58,7 +58,7 @@ export function reviewedCampaignInventory(raw, repository, revision, files) {
     const record = JSON.parse(content);
     if (!record || typeof record !== "object" || Array.isArray(record)) throw new Error(`Invalid package record: ${path}`);
     const coordinate = String(record.package || record.campaign || record.source || "").split("@")[0];
-    if (!/^[A-Za-z0-9][A-Za-z0-9-]*\/[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._/-]+)*$/.test(coordinate)) continue;
+    if (!/^[A-Za-z0-9][A-Za-z0-9-]*\/[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._/-]+)?$/.test(coordinate)) continue;
     const revision = /^[a-f0-9]{40}$/i.test(record.resolvedCommit || "") ? record.resolvedCommit.toLowerCase() : "";
     for (const file of Array.isArray(record.files) ? record.files : []) {
       const destination = typeof file === "string" ? file : file?.destination;
