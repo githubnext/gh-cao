@@ -122,13 +122,9 @@ func newHostedAppWithPolicy(
 	if len(adminUsers) == 0 {
 		return nil, errors.New("CAO_GITHUB_ADMIN_USERS requires at least one GitHub login")
 	}
-	accountSelectionFirst := false
-	switch strings.TrimSpace(os.Getenv("CAO_GITHUB_ACCOUNT_SELECTION_FIRST")) {
-	case "", "false":
-	case "true":
-		accountSelectionFirst = true
-	default:
-		return nil, errors.New("CAO_GITHUB_ACCOUNT_SELECTION_FIRST must be true or false")
+	accountSelectionFirst, err := parseAccountSelectionFirst(os.Getenv("CAO_GITHUB_ACCOUNT_SELECTION_FIRST"))
+	if err != nil {
+		return nil, err
 	}
 	trustedProxyPrefixes, err := parseTrustedProxyPrefixes(os.Getenv("CAO_TRUSTED_PROXY_CIDRS"))
 	if err != nil {
@@ -218,6 +214,17 @@ func newHostedAppWithPolicy(
 		initialized = true
 	}
 	return app, err
+}
+
+func parseAccountSelectionFirst(value string) (bool, error) {
+	switch strings.TrimSpace(value) {
+	case "", "false":
+		return false, nil
+	case "true":
+		return true, nil
+	default:
+		return false, errors.New("CAO_GITHUB_ACCOUNT_SELECTION_FIRST must be true or false")
+	}
 }
 
 func validateHostedIngestion(sourceDirectory string, collectorConfigured bool, external string) error {

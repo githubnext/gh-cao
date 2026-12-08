@@ -25,7 +25,7 @@ namespace Auth {
   @route("/auth/logged-out")
   @get op loggedOut(): { @header contentType: "text/html; charset=utf-8"; @body body: string };
 
-  /** OAuth profiles only. A public HTML dialog listing GitHub accounts recorded in the cao_accounts cookie, each linking to /auth/login with a login hint, and naming the configured GitHub host. Redirects to an account-selection login when fewer than two accounts are recorded. The logged-out page clears the cookie. */
+  /** OAuth profiles only. A public HTML dialog listing GitHub accounts recorded in the cao_accounts cookie, each linking to /auth/login with a login hint, and naming the configured GitHub host. Redirects to /auth/login?select_account=1 when fewer than two accounts are recorded, unless the server is configured with CAO_GITHUB_ACCOUNT_SELECTION_FIRST=true; with that option, renders the dialog even with zero or one recorded account and provides its generic continue link. The logged-out page clears the cookie. */
   @route("/auth/select-account")
   @get op selectAccount(): { @header contentType: "text/html; charset=utf-8"; @body body: string } | { @statusCode code: 302; @header location: string };
 

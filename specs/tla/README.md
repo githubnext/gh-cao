@@ -204,7 +204,7 @@ configuration uses three accounts, one allowed, and a two-entry hint bound
 | --- | --- |
 | `SessionAuthorized`; `HintsNeverGrantAuthority` | `authorizedAccount` gates `setSessionCookies` in `callback`; denied credentials are revoked by the deferred cleanup, and the `cao_accounts` cookie is never read for authorization |
 | `HintsUnique`; `HintsFromCallbacks`; `AuthorizedHintsAccurate` | `rememberAccount` records only callback-resolved identities, newest first, deduplicated by account ID and bounded by `maxAccountHints` |
-| `SelectionOnlyAfterOrdinaryDenial`; `SelectionNeedsAlternatives` | `callback` redirects to `/auth/select-account` only for non-consent `errAccountNotAuthorized` with another known ID; `selectAccount` redirects to login with fewer than two hints |
+| `SelectionOnlyAfterOrdinaryDenial`; `SelectionPageAvailable` | `callback` redirects to `/auth/select-account` only for non-consent `errAccountNotAuthorized` with another known ID; `selectAccount` redirects to login with fewer than two hints unless `CAO_GITHUB_ACCOUNT_SELECTION_FIRST=true`, which renders the dialog even with zero or one hint |
 | `ConsentFailureUnchanged` | Administrator-consent callbacks keep the failure page and do not record hints |
 | `LogoutForgetsIdentities` | `loggedOut` clears session, state, and `cao_accounts` cookies |
 
@@ -221,6 +221,10 @@ identity.
 java -Xmx512m -cp "$TLA2TOOLS_JAR" tlc2.TLC -workers 1 \
   -metadir test-results/tla/oauth-account-selection \
   -config specs/tla/OAuthAccountSelection.cfg specs/tla/OAuthAccountSelection.tla
+java -Xmx512m -cp "$TLA2TOOLS_JAR" tlc2.TLC -workers 1 \
+  -metadir test-results/tla/oauth-account-selection-first \
+  -config specs/tla/OAuthAccountSelection.first.cfg specs/tla/OAuthAccountSelection.tla
 ```
 
-The configuration explores 313 distinct states.
+The default configuration models the option as false; the `.first.cfg`
+configuration checks the opt-in behavior.

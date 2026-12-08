@@ -2832,6 +2832,12 @@ quotas. The normative contract is `specs/server-rate-limiting.md`.
 | Hosted pre-authentication edge | 1,200 per client IP | 1 minute |
 | Hosted public health/readiness (shared across probe paths) | 600 per client IP | 1 minute |
 
+With `CAO_GITHUB_ACCOUNT_SELECTION_FIRST=true`, an unauthenticated navigation
+uses `/auth/select-account` before `/auth/login`. Both entry requests share the
+10-per-5-minute client-IP OAuth bucket, so a sign-in uses two of its tokens;
+users behind the same egress address share that budget. The callback has its
+own bucket keyed by OAuth state.
+
 Local health/readiness probes remain exempt. Hosted probes can return `429`
 when their shared per-client bucket is exhausted, or `503` when Redis cannot
 enforce it. GitHub webhooks are exempt from user/API

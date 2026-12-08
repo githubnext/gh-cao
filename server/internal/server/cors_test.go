@@ -334,3 +334,18 @@ func TestUnauthenticatedSubresourceIsNotRedirectedToGitHub(t *testing.T) {
 		}
 	}
 }
+
+func TestAccountSelectionFirstDoesNotRedirectUnauthenticatedSubresource(t *testing.T) {
+	github := fakeGitHub(t, fakeGitHubOptions{membershipState: "active", accessExpiresIn: 3600})
+	app := newAzureTestApp(t, github.URL)
+	app.oauth.config.AccountSelectionFirst = true
+
+	request := azureRequest(t, http.MethodGet, "/manifest.webmanifest")
+	request.Header.Set("Sec-Fetch-Mode", "cors")
+	response := httptest.NewRecorder()
+	app.Handler().ServeHTTP(response, request)
+	if response.Code != http.StatusUnauthorized || response.Header().Get("Location") != "" {
+		t.Fatalf("expected 401 without redirect, got %d location=%q",
+			response.Code, response.Header().Get("Location"))
+	}
+}
