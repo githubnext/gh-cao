@@ -1,0 +1,34 @@
+{
+  "run_id": "48055016934",
+  "outcome": "proposed",
+  "title": "Calibrate inactive gaps in synthetic agent sessions",
+  "pr": "[simulator-realism] Calibrate inactive gaps in synthetic agent sessions",
+  "parent": "session-duration",
+  "goodness_of_fit": {
+    "startup_ks": 0.1667,
+    "interior_conditional_pit_ks": 0.1308,
+    "wrapup_ks": 0.1375
+  },
+  "evidence_window": {
+    "start": "2026-12-08T02:49:10Z",
+    "end": "2026-12-08T06:34:43Z",
+    "basis": "Actions creation time of matched completed attempts with a unique top-level agent session duration"
+  },
+  "source_repositories": [
+    "github/gh-aw"
+  ],
+  "sample_size": 16,
+  "notes": "Milliseconds outside the union of eligible successful agent proxy intervals and completed paired tool intervals, clipped to session.start through the matching duration-bearing session.result. Proxy request timestamps represent interval ends. Session evidence is successful only and one repository; no claim of coverage for failures. Conditional fit is evaluated using the observed request count per attempt. Full-fleet idle p95 also depends on the synthetic request-count mix.",
+  "history": [
+    {
+      "run_id": "48055016934",
+      "outcome": "proposed",
+      "tested": "gofmt, go vet, three Go package test groups, scoped golangci-lint and formatting"
+    }
+  ],
+  "distributions": [
+    "session-idle-time",
+    "session-duration",
+    "uas-exclusive-tool-wall-time"
+  ]
+}

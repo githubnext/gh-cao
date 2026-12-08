@@ -1,0 +1,76 @@
+{
+  "family": "bounded empirical quantile interpolation",
+  "parameters": {
+    "probabilities": [
+      0,
+      0.05,
+      0.25,
+      0.5,
+      0.75,
+      0.95,
+      1
+    ],
+    "values_ms": [
+      436,
+      476.5,
+      855.25,
+      1759,
+      4315.75,
+      94293.25,
+      94693
+    ]
+  },
+  "quantiles": {
+    "p5": 476.5,
+    "p25": 855.25,
+    "p50": 1759,
+    "p75": 4315.75,
+    "p95": 94293.25
+  },
+  "sample_size": 16,
+  "evidence_window": {
+    "start": "2026-12-08T02:49:10Z",
+    "end": "2026-12-08T06:34:43Z",
+    "basis": "Actions creation time of matched completed attempts with a unique top-level agent session duration"
+  },
+  "source_repositories": [
+    "github/gh-aw"
+  ],
+  "fitted_at": "2026-12-08T12:10:21+00:00",
+  "run_id": "48055016934",
+  "outcome": "proposed",
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "goodness_of_fit": {
+    "method": "in-sample KS",
+    "value": 0.1482
+  },
+  "notes": "Length of clipped union of paired tool intervals outside the successful proxy interval union. This is a candidate fit only; tool durations are not changed by this patch. Retained evidence window coverage is unioned within 30 days. Prior run-level samples were not retained, so old fits were not pooled or double-counted.",
+  "retained_window_union": [
+    {
+      "start": "2026-12-08T02:49:10Z",
+      "end": "2026-12-08T06:34:43Z"
+    }
+  ],
+  "simulator": {
+    "before": {
+      "sample_size": 6018,
+      "quantiles": {
+        "p5": 103,
+        "p25": 373.25,
+        "p50": 614,
+        "p75": 1015.75,
+        "p95": 4344.15
+      }
+    },
+    "after": {
+      "sample_size": 6018,
+      "quantiles": {
+        "p5": 103,
+        "p25": 373.25,
+        "p50": 614,
+        "p75": 1015.75,
+        "p95": 4344.15
+      }
+    }
+  }
+}

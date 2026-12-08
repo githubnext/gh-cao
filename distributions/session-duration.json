@@ -1,17 +1,4 @@
 {
-  "sample_size": 38,
-  "evidence_window": {
-    "start": "2026-12-07T20:28:34Z",
-    "end": "2026-12-08T06:34:43Z",
-    "basis": "Actions creation time of matched completed attempts contributing this metric"
-  },
-  "quantiles": {
-    "p5": 14264.5,
-    "p25": 46200.5,
-    "p50": 206465.5,
-    "p75": 336261.25,
-    "p95": 528183.6
-  },
   "family": "bounded empirical quantile interpolation",
   "parameters": {
     "probabilities": [
@@ -23,28 +10,41 @@
       0.95,
       1
     ],
-    "values": [
-      12582,
-      14264.5,
-      46200.5,
-      206465.5,
-      336261.25,
-      528183.6,
-      575901
+    "values_ms": [
+      14935,
+      16986.25,
+      66717.5,
+      178637.5,
+      313051,
+      413226,
+      481836
     ]
   },
-  "goodness_of_fit": {
-    "method": "in-sample KS distance",
-    "value": 0.124038
+  "quantiles": {
+    "p5": 16986.25,
+    "p25": 66717.5,
+    "p50": 178637.5,
+    "p75": 313051,
+    "p95": 413226
   },
-  "run_id": "48015259825",
-  "outcome": "proposed",
-  "fitted_at": "2026-12-08T08:09:41+00:00",
+  "sample_size": 16,
+  "evidence_window": {
+    "start": "2026-12-08T02:49:10Z",
+    "end": "2026-12-08T06:34:43Z",
+    "basis": "Actions creation time of matched completed attempts with a unique top-level agent session duration"
+  },
   "source_repositories": [
     "github/gh-aw"
   ],
+  "fitted_at": "2026-12-08T12:10:21+00:00",
+  "run_id": "48055016934",
+  "outcome": "proposed",
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "notes": "Milliseconds from unambiguous top-level agent-phase UAS session.result.durationMs. Synthetic samples use the existing event clock. Retained window coverage is unioned (30-day cap); overlapping samples are not pooled from aggregate fits.",
+  "goodness_of_fit": {
+    "method": "in-sample KS",
+    "value": 0.0945
+  },
+  "notes": "Top-level UAS session.result.durationMs. This aggregate is diagnostic only; the measured idle correction does not fit total wall time by inflating unoccupied time. Retained evidence window coverage is unioned within 30 days. Prior run-level samples were not retained, so old fits were not pooled or double-counted.",
   "retained_window_union": [
     {
       "start": "2026-12-07T14:14:48Z",
@@ -52,17 +52,25 @@
     }
   ],
   "simulator": {
-    "sample_size": 6416,
-    "quantiles": {
-      "p5": 31561,
-      "p25": 78903,
-      "p50": 130995,
-      "p75": 207469,
-      "p95": 420940
+    "before": {
+      "sample_size": 6018,
+      "quantiles": {
+        "p5": 32245.05,
+        "p25": 78918.75,
+        "p50": 131458,
+        "p75": 208219,
+        "p95": 422206.15
+      }
     },
-    "relative_deviation_after": {
-      "p50": -0.365536,
-      "p95": -0.203042
+    "after": {
+      "sample_size": 6018,
+      "quantiles": {
+        "p5": 32574.25,
+        "p25": 79416,
+        "p50": 131984.5,
+        "p75": 208986.5,
+        "p95": 423294.45
+      }
     }
   }
 }

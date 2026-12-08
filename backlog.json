@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "48015259825",
+  "run_id": "48055016934",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "After a realism run, proposed only the workflow-run head_sha read. The next run should alternate back to realism. Timing and turn comparisons remain backlogged.",
+  "last_kind": "realism",
+  "notes": "Proposed only the calibrated idle component of the session clock. Tool wall time and total session duration remain separate gaps. Alternate to API-surface next run.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -53,29 +53,29 @@
       "title": "Fit session wall time including non-request intervals",
       "status": "todo",
       "priority": 92,
-      "evidence": "Matched 38 attempts; observed p50/p95 191965/500997 ms vs synthetic 131023/420887 ms. Median is 32% low.",
+      "evidence": "Idle component proposed separately. Residual wall-time gap: 16 successful sessions, observed p50/p95 178638/413226 ms vs 131985/423294 ms after idle. Investigate tool duration and request overlap/counts rather than inflating idle.",
       "pr": null,
-      "run_id": "48006710575",
+      "run_id": "48055016934",
       "latest_comparison": {
-        "run_id": "48015259825",
-        "sample_size": 38,
+        "run_id": "48055016934",
+        "sample_size": 16,
         "source": {
-          "p5": 14264.5,
-          "p25": 46200.5,
-          "p50": 206465.5,
-          "p75": 336261.25,
-          "p95": 528183.6
+          "p5": 16986.25,
+          "p25": 66717.5,
+          "p50": 178637.5,
+          "p75": 313051,
+          "p95": 413226
         },
         "simulator": {
-          "p5": 31561,
-          "p25": 78903,
-          "p50": 130995,
-          "p75": 207469,
-          "p95": 420940
+          "p5": 32574.25,
+          "p25": 79416,
+          "p50": 131984.5,
+          "p75": 208986.5,
+          "p95": 423294.45
         },
         "deviation": {
-          "p50": -0.365536,
-          "p95": -0.203042
+          "p50": -0.26116,
+          "p95": 0.024365
         }
       }
     },
@@ -643,7 +643,26 @@
       "status": "todo",
       "pr": null,
       "evidence": "58 matched attempts; synthetic p50/p95 12/31 vs observed 11.5/33.45. Prior window had a shorter tail; validate independent workflow cohorts first.",
-      "run_id": "48006710575"
+      "run_id": "48055016934",
+      "latest_comparison": {
+        "run_id": "48055016934",
+        "sample_size": 16,
+        "source": {
+          "p5": 6,
+          "p25": 7,
+          "p50": 14.5,
+          "p75": 18.75,
+          "p95": 42.25
+        },
+        "simulator": {
+          "p5": 5,
+          "p25": 8,
+          "p50": 12,
+          "p75": 18,
+          "p95": 31
+        },
+        "notes": "For the duration-bearing success cohort p95 request count stays lower by 27%; no request draws changed here."
+      }
     },
     {
       "id": "usage-archive-size-fidelity",
@@ -724,6 +743,27 @@
       "priority": 50,
       "evidence": "native_management_runtime.go expects a push or release run at the selected revision and a matching, unexpired runtime artifact. The history fixture serves only a scheduled lock workflow and usage artifacts.",
       "pr": null
+    },
+    {
+      "id": "session-idle-time",
+      "kind": "realism",
+      "title": "Calibrate inactive gaps in synthetic agent sessions",
+      "status": "done",
+      "priority": 92,
+      "evidence": "Narrowed the session-duration candidate to measured time outside both requests and tools. 16 sessions; idle p50/p95 632/1513 ms observed, 0/0 before, 560/1157 after. Conditioned interior p50/p95 at 12 requests: 317/448 fit, 318/467 generated.",
+      "pr": "[simulator-realism] Calibrate inactive gaps in synthetic agent sessions",
+      "run_id": "48055016934",
+      "outcome": "proposed"
+    },
+    {
+      "id": "uas-exclusive-tool-wall-time",
+      "kind": "realism",
+      "title": "Calibrate synthetic tool wall time",
+      "status": "todo",
+      "priority": 93,
+      "evidence": "16 successful matched sessions. Time spent exclusively in tools p50/p95 1759/94293 ms vs 614/4344 ms generated. Validate tool interval scopes and tail cohorts before fitting individual durations.",
+      "pr": null,
+      "run_id": "48055016934"
     }
   ]
 }

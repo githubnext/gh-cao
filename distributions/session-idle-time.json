@@ -1,0 +1,195 @@
+{
+  "family": "sum of bounded empirical endpoint gaps and a conditional log-normal interior gap",
+  "parameters": {
+    "startup": {
+      "probabilities": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "values_ms": [
+        126,
+        127,
+        156,
+        190,
+        202,
+        216,
+        217
+      ]
+    },
+    "interior": {
+      "log_intercept": 3.132,
+      "log_requests_coefficient": 1.057,
+      "log_sigma": 0.21
+    },
+    "wrapup": {
+      "probabilities": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "values_ms": [
+        38,
+        41,
+        50,
+        60,
+        66,
+        83,
+        91
+      ]
+    }
+  },
+  "quantiles": {
+    "p5": 308.25,
+    "p25": 476.75,
+    "p50": 631.5,
+    "p75": 795.5,
+    "p95": 1513.25
+  },
+  "sample_size": 16,
+  "evidence_window": {
+    "start": "2026-12-08T02:49:10Z",
+    "end": "2026-12-08T06:34:43Z",
+    "basis": "Actions creation time of matched completed attempts with a unique top-level agent session duration"
+  },
+  "source_repositories": [
+    "github/gh-aw"
+  ],
+  "fitted_at": "2026-12-08T12:10:21+00:00",
+  "run_id": "48055016934",
+  "outcome": "proposed",
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "goodness_of_fit": {
+    "method": "in-sample KS, probability integral transform for the conditional component",
+    "startup_ks": 0.1667,
+    "interior_conditional_pit_ks": 0.1308,
+    "wrapup_ks": 0.1375
+  },
+  "notes": "Milliseconds outside the union of eligible successful agent proxy intervals and completed paired tool intervals, clipped to session.start through the matching duration-bearing session.result. Proxy request timestamps represent interval ends. Session evidence is successful only and one repository; no claim of coverage for failures. Conditional fit is evaluated using the observed request count per attempt. Full-fleet idle p95 also depends on the synthetic request-count mix.",
+  "retained_window_union": [
+    {
+      "start": "2026-12-08T02:49:10Z",
+      "end": "2026-12-08T06:34:43Z"
+    }
+  ],
+  "simulator": {
+    "total": {
+      "before": {
+        "sample_size": 6018,
+        "quantiles": {
+          "p5": 0,
+          "p25": 0,
+          "p50": 0,
+          "p75": 0,
+          "p95": 0
+        }
+      },
+      "after": {
+        "sample_size": 6018,
+        "quantiles": {
+          "p5": 348,
+          "p25": 443,
+          "p50": 560,
+          "p75": 730,
+          "p95": 1157
+        }
+      }
+    },
+    "startup": {
+      "before": {
+        "sample_size": 6018,
+        "quantiles": {
+          "p5": 0,
+          "p25": 0,
+          "p50": 0,
+          "p75": 0,
+          "p95": 0
+        }
+      },
+      "after": {
+        "sample_size": 6018,
+        "quantiles": {
+          "p5": 127,
+          "p25": 156,
+          "p50": 190,
+          "p75": 202,
+          "p95": 216
+        }
+      }
+    },
+    "interior": {
+      "before": {
+        "sample_size": 6018,
+        "quantiles": {
+          "p5": 0,
+          "p25": 0,
+          "p50": 0,
+          "p75": 0,
+          "p95": 0
+        }
+      },
+      "after": {
+        "sample_size": 6018,
+        "quantiles": {
+          "p5": 113,
+          "p25": 206,
+          "p50": 317.5,
+          "p75": 486,
+          "p95": 906.3
+        }
+      }
+    },
+    "wrapup": {
+      "before": {
+        "sample_size": 6018,
+        "quantiles": {
+          "p5": 0,
+          "p25": 0,
+          "p50": 0,
+          "p75": 0,
+          "p95": 0
+        }
+      },
+      "after": {
+        "sample_size": 6018,
+        "quantiles": {
+          "p5": 41,
+          "p25": 50,
+          "p50": 60,
+          "p75": 66,
+          "p95": 83
+        }
+      }
+    },
+    "interior_given_12_requests": {
+      "before": {
+        "sample_size": 368,
+        "quantiles": {
+          "p5": 0,
+          "p25": 0,
+          "p50": 0,
+          "p75": 0,
+          "p95": 0
+        }
+      },
+      "after": {
+        "sample_size": 368,
+        "quantiles": {
+          "p5": 220,
+          "p25": 273.75,
+          "p50": 317.5,
+          "p75": 370.5,
+          "p95": 466.5
+        }
+      }
+    }
+  }
+}
