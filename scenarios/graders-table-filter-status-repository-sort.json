@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "graders-table-filter-status-repository-sort",
+  "area": "experiments-evals-graders",
+  "task": "On Graders, load all rows of the observed grader results table, filter Status to failed and Repository to one repository, then sort by Value both ways to find the lowest scoring runs",
+  "persona": "ML engineer hunting the lowest scoring grader results of one repository",
+  "expected": "Only failed rows of the chosen repository remain and are ordered by value ascending and descending",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "grader-observations-table",
+    "path": "graders-table-filter-sort",
+    "data_condition": "lazy-list-fully-loaded"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "experiments-evals-graders-triage-default",
+  "status": "active",
+  "created_run_id": "48123709405",
+  "runs": [
+    {
+      "run_id": "48123709405",
+      "source_sha": "6edc0074654322f20efe1f7c17f0ed39ef27d73d",
+      "evaluated_at": "2026-12-08-18-10-00",
+      "outcome": "pass",
+      "note": "Filters and both sort directions ordered rows correctly; no error spans."
+    }
+  ]
+}
