@@ -108,6 +108,7 @@ type GitHubOAuthConfig struct {
 	// LocalDevelopmentUser replaces membership authorization for one
 	// explicitly configured login, only on a validated loopback TLS server.
 	LocalDevelopmentUser string
+	WebURL               string
 	AuthURL              string
 	TokenURL             string
 	UserURL              string
@@ -280,25 +281,57 @@ func (config *GitHubOAuthConfig) validate() error {
 			return errors.New("CAO_GITHUB_SSO_ORGANIZATIONS must list organization logins")
 		}
 	}
+	webBase, apiBase, err := oauthProviderBases(config.WebURL)
+	if err != nil {
+		return err
+	}
 	if config.AuthURL == "" {
-		config.AuthURL = "https://github.com/login/oauth/authorize"
+		config.AuthURL = webBase + "/login/oauth/authorize"
 	}
 	if config.TokenURL == "" {
-		config.TokenURL = "https://github.com/login/oauth/access_token"
+		config.TokenURL = webBase + "/login/oauth/access_token"
 	}
 	if config.UserURL == "" {
-		config.UserURL = "https://api.github.com/user"
+		config.UserURL = apiBase + "/user"
 	}
 	if config.OrgMembershipURL == "" {
-		config.OrgMembershipURL = "https://api.github.com/user/memberships/orgs/{org}"
+		config.OrgMembershipURL = apiBase + "/user/memberships/orgs/{org}"
 	}
 	if config.TeamMembershipURL == "" {
-		config.TeamMembershipURL = "https://api.github.com/orgs/{org}/teams/{team}/memberships/{user}"
+		config.TeamMembershipURL = apiBase + "/orgs/{org}/teams/{team}/memberships/{user}"
 	}
 	if config.RevokeURL == "" {
-		config.RevokeURL = "https://api.github.com/applications/{client_id}/token"
+		config.RevokeURL = apiBase + "/applications/{client_id}/token"
 	}
 	return nil
+}
+
+func oauthProviderBases(raw string) (web, api string, err error) {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		raw = "https://github.com"
+	}
+	target, err := url.Parse(raw)
+	if err != nil || target.Scheme != "https" || target.Hostname() == "" || target.User != nil ||
+		target.ForceQuery || target.RawQuery != "" || strings.Contains(raw, "#") ||
+		(target.EscapedPath() != "" && target.EscapedPath() != "/") {
+		return "", "", errors.New("CAO_GITHUB_WEB_URL must be an HTTPS GitHub web origin")
+	}
+	host := strings.ToLower(target.Hostname())
+	web = "https://" + target.Host
+	if host == "api.github.com" || (strings.HasPrefix(host, "api.") && strings.HasSuffix(host, ".ghe.com")) {
+		return "", "", errors.New("CAO_GITHUB_WEB_URL must use the GitHub web host, not the API host")
+	}
+	switch {
+	case host == "github.com", strings.HasSuffix(host, ".ghe.com"):
+		if target.Port() != "" {
+			return "", "", errors.New("CAO_GITHUB_WEB_URL must not use a custom port for GitHub Cloud")
+		}
+		api = "https://api." + host
+	default:
+		api = web + "/api/v3"
+	}
+	return web, api, nil
 }
 
 func newGitHubOAuth(config GitHubOAuthConfig, sessions operational.SessionStore, invalidator operational.SessionInvalidator, revocations operational.RevocationQueue) *githubOAuth {
