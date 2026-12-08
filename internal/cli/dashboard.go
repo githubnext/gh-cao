@@ -22,16 +22,13 @@ const dashboardMaximumDuration = 48 * time.Hour
 const dashboardMaximumWindow = 7 * 24 * time.Hour
 
 type dashboardOptions struct {
-	uiManaged    bool
-	repositories []string
-	cache        string
-	logs         string
-	listen       string
-	server       string
-	site         string
-	// normalizer is the resolved cao-dashboard executable for local gh-aw
-	// projection; empty resolves it on demand.
-	normalizer       string
+	uiManaged        bool
+	repositories     []string
+	cache            string
+	logs             string
+	listen           string
+	server           string
+	site             string
 	postgresURL      string
 	containerEngine  string
 	postgresEngine   *dashboardEngine

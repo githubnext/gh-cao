@@ -38,36 +38,7 @@ func TestMain(m *testing.M) {
 		fmt.Fprintln(os.Stderr, "GitHub acquisition intentionally unavailable in serving fixture")
 		os.Exit(1)
 	}
-	os.Exit(runWithDashboardExecutable(m))
-}
-
-// runWithDashboardExecutable builds the native cao-dashboard once so local gh-aw
-// projection exercises the same `normalize` subcommand releases bundle.
-func runWithDashboardExecutable(m *testing.M) int {
-	if os.Getenv("CAO_DASHBOARD_EXECUTABLE") != "" {
-		return m.Run()
-	}
-	directory, err := os.MkdirTemp("", "cao-dashboard-test-")
-	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		return 1
-	}
-	defer func() { _ = os.RemoveAll(directory) }()
-	executable := filepath.Join(directory, "cao-dashboard")
-	if runtime.GOOS == "windows" {
-		executable += ".exe"
-	}
-	build := exec.Command("go", "build", "-mod=readonly", "-o", executable, "./cmd/cao-dashboard")
-	build.Dir = filepath.Join("..", "..", "server")
-	if output, err := build.CombinedOutput(); err != nil {
-		fmt.Fprintf(os.Stderr, "build cao-dashboard: %v\n%s", err, output)
-		return 1
-	}
-	if err := os.Setenv("CAO_DASHBOARD_EXECUTABLE", executable); err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		return 1
-	}
-	return m.Run()
+	os.Exit(m.Run())
 }
 
 // This exercises the real native child, built site and PostgreSQL adapters;

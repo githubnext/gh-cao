@@ -380,7 +380,7 @@ func TestDashboardCachedUsageUnionIsBoundedAndAttemptSafe(t *testing.T) {
 	evidence := []dashboardRepositoryEvidence{{Repository: "octo/api", Workflows: workflows, Runs: merged, Enriched: cached.Enriched}}
 	batch, err := projectDashboardEvidence(evidence, now.Add(-48*time.Hour), now)
 	if err == nil {
-		batch, err = hydrateDashboardEvidence(t.Context(), "", evidence, batch, now)
+		batch, err = hydrateDashboardEvidence(t.Context(), evidence, batch)
 	}
 	if err != nil || len(batch["runs"]) != 2 {
 		t.Fatalf("usage union did not project: %v %v", batch, err)

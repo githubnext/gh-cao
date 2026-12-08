@@ -125,7 +125,6 @@ func serveDashboard(cmd *cobra.Command, version string, repositories []string, c
 		return err
 	}
 	defer cleanup()
-	options.normalizer = server
 	namespace := dashboardPostgresNamespace(repositories)
 	configuration := &dashboardConfiguration{path: policyPath, builtins: slices.Clone(repositories)}
 	if options.uiManaged {

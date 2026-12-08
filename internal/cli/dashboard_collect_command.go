@@ -51,7 +51,6 @@ work. This measures wall time, not CPU time or exhaustive upstream coverage.`,
 			return err
 		}
 		defer cleanup()
-		options.normalizer = server
 		if err := ensureDashboardCacheIgnored(cache); err != nil {
 			return err
 		}

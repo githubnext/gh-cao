@@ -1054,14 +1054,15 @@ cache semantics, and combines that evidence with fresh
 bounded GitHub workflow/run reads. It publishes verified canonical JSONL in the
 scope-keyed `.github/cao/dashboard/` cache and ingests it into PostgreSQL,
 never a browser database or writable server overlay. The CLI projects supplied
-gh-aw evidence through the bundled `cao-dashboard normalize` subcommand, which
-reuses the native Go projection and routing (`server/internal/collectnative`)
-shared with hosted collection; no JavaScript runtime is embedded. Selected
-matching-attempt artifact reads use an OS-rooted directory boundary, reject
+gh-aw evidence by calling the Go package `server/localprojection` directly. It
+uses the native projection and routing (`server/internal/collectnative`) shared
+with hosted collection; no normalizer subprocess or JavaScript runtime is
+required. Selected matching-attempt artifact reads use an OS-rooted directory boundary, reject
 symlinks/nonregular files, and admit at most 16 MiB per file and 32 MiB per
-repository. Encoded input/output and execution have explicit 128 MiB / 64 MiB
-and 30-second bounds. `npm run generate:dashboard-ingest` regenerates the
-embedded canonical schema version; release checks reject stale artifacts.
+repository. Normalization has a 128 MiB source-data bound, a 64 MiB encoded
+output bound, and a 30-second context deadline.
+`npm run generate:dashboard-ingest` regenerates the embedded canonical schema
+version; release checks reject stale artifacts.
 Acquisition names exact remote workflow IDs from the observed Actions inventory,
 not local lock files. Background passes rotate through the selected repositories,
 persist fixed-interval page checkpoints, and split intervals exceeding GitHub's

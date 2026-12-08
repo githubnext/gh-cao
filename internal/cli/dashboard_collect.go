@@ -462,7 +462,7 @@ func collectDashboardPass(ctx context.Context, repositories []string, cache stri
 			options.onSessionArchiveRuns(source, batch["runs"])
 		}
 	}
-	batch, err = hydrateDashboardEvidence(ctx, options.normalizer, evidence, batch, now)
+	batch, err = hydrateDashboardEvidence(ctx, evidence, batch)
 	options.timings.record("normalization", normalizationStart)
 	if err != nil {
 		return nil, fmt.Errorf("hydrate canonical gh-aw evidence; previous snapshot preserved: %w", err)

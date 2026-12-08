@@ -66,6 +66,10 @@ func HydrateLocal(ctx context.Context, input LocalInput, published time.Time, li
 		if byID[id] == nil {
 			return nil, errors.New("local artifacts have no selected parent run")
 		}
+		attempt, err := strconv.Atoi(scalar(jsonNumber(artifact.Run.Attempt)))
+		if err != nil || attempt != byID[id].identity.Attempt {
+			return nil, errors.New("local artifacts do not match the selected run attempt")
+		}
 		if _, duplicate := artifacts[id]; duplicate {
 			return nil, errors.New("ambiguous local artifacts for one run")
 		}

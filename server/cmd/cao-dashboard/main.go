@@ -339,7 +339,6 @@ func newRootCommand() *cobra.Command {
 		newServePagesCommand(),
 		newServeHostedCommand(),
 		newIngestCommand(),
-		newNormalizeCommand(),
 		newProvisionInventoryCommand(),
 		newReadCommand(),
 		newCollectCommand(),
