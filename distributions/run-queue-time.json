@@ -1,12 +1,10 @@
 {
-  "sample_size": 58,
+  "sample_size": 57,
   "evidence_window": {
-    "start": "2026-12-07T20:12:35Z",
+    "start": "2026-12-07T20:23:26Z",
     "end": "2026-12-08T06:34:43Z",
     "basis": "Actions creation time of matched completed attempts contributing this metric"
   },
-  "family": null,
-  "parameters": {},
   "quantiles": {
     "p5": 0,
     "p25": 0,
@@ -14,15 +12,17 @@
     "p75": 0,
     "p95": 0
   },
+  "family": null,
+  "parameters": {},
   "goodness_of_fit": null,
-  "run_id": "48006710575",
+  "run_id": "48015259825",
   "outcome": "proposed",
-  "fitted_at": "2026-12-08T07:12:05+00:00",
+  "fitted_at": "2026-12-08T08:09:41+00:00",
   "source_repositories": [
     "github/gh-aw"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "notes": "Milliseconds from Actions created_at to started_at. All observations equal zero at source precision; no stochastic fit.",
+  "notes": "Completed Actions attempts: created_at to started_at in milliseconds, zero at source precision in this sample. No stochastic fit. Retained window coverage is unioned (30-day cap); overlapping samples are not pooled from aggregate fits.",
   "retained_window_union": [
     {
       "start": "2026-12-07T16:25:03Z",
@@ -32,8 +32,12 @@
   "simulator": {
     "sample_size": 8000,
     "quantiles": {
+      "p5": 0,
+      "p25": 0,
       "p50": 0,
+      "p75": 0,
       "p95": 0
-    }
+    },
+    "relative_deviation_after": {}
   }
 }

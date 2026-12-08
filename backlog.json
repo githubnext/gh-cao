@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "48006710575",
+  "run_id": "48015259825",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "Proposed session proxy-AIC calibration only. Next alternate to api-surface; current highest-priority API gap is the workflow-run head_sha filter.",
+  "last_kind": "api-surface",
+  "notes": "After a realism run, proposed only the workflow-run head_sha read. The next run should alternate back to realism. Timing and turn comparisons remain backlogged.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -55,7 +55,29 @@
       "priority": 92,
       "evidence": "Matched 38 attempts; observed p50/p95 191965/500997 ms vs synthetic 131023/420887 ms. Median is 32% low.",
       "pr": null,
-      "run_id": "48006710575"
+      "run_id": "48006710575",
+      "latest_comparison": {
+        "run_id": "48015259825",
+        "sample_size": 38,
+        "source": {
+          "p5": 14264.5,
+          "p25": 46200.5,
+          "p50": 206465.5,
+          "p75": 336261.25,
+          "p95": 528183.6
+        },
+        "simulator": {
+          "p5": 31561,
+          "p25": 78903,
+          "p50": 130995,
+          "p75": 207469,
+          "p95": 420940
+        },
+        "deviation": {
+          "p50": -0.365536,
+          "p95": -0.203042
+        }
+      }
     },
     {
       "id": "uas-turn-count",
@@ -65,7 +87,29 @@
       "priority": 90,
       "evidence": "Matched 58 attempts; observed p50/p95 10.5/29.45 vs synthetic 4/19. Both differ by >20%.",
       "pr": null,
-      "run_id": "48006710575"
+      "run_id": "48006710575",
+      "latest_comparison": {
+        "run_id": "48015259825",
+        "sample_size": 57,
+        "source": {
+          "p5": 5,
+          "p25": 7,
+          "p50": 11,
+          "p75": 15,
+          "p95": 32
+        },
+        "simulator": {
+          "p5": 2,
+          "p25": 3,
+          "p50": 4,
+          "p75": 5,
+          "p95": 19
+        },
+        "deviation": {
+          "p50": -0.636364,
+          "p95": -0.40625
+        }
+      }
     },
     {
       "id": "repo-conditional-reads",
@@ -96,7 +140,29 @@
       "priority": 86,
       "evidence": "58 completed matched attempts; p50/p95 549500/996000 ms vs 0/0 from the native run payload.",
       "pr": null,
-      "run_id": "48006710575"
+      "run_id": "48006710575",
+      "latest_comparison": {
+        "run_id": "48015259825",
+        "sample_size": 57,
+        "source": {
+          "p5": 425800,
+          "p25": 485000,
+          "p50": 551000,
+          "p75": 717000,
+          "p95": 996000
+        },
+        "simulator": {
+          "p5": 0,
+          "p25": 0,
+          "p50": 0,
+          "p75": 0,
+          "p95": 0
+        },
+        "deviation": {
+          "p50": -1,
+          "p95": -1
+        }
+      }
     },
     {
       "id": "proxy-aic",
@@ -594,10 +660,11 @@
       "kind": "api-surface",
       "title": "Simulate head_sha filtering for workflow run discovery",
       "priority": 58,
-      "status": "todo",
-      "pr": null,
-      "evidence": "Runtime acquisition selects a workflow by filename and a particular head SHA; history only serves a numeric workflow selector with created/page/per_page.",
-      "run_id": "47971626692"
+      "status": "done",
+      "pr": "[simulator-realism] Filter synthetic workflow runs by head SHA",
+      "evidence": "32/32 synthetic rows now carry head SHA by either selector; seeded revision-group fit from 28 observed groups (57 runs).",
+      "run_id": "48015259825",
+      "outcome": "proposed"
     },
     {
       "id": "pr-publication-count",
@@ -648,6 +715,15 @@
       "evidence": "Operator setup attachment REST call; not simulated. No real mutation is proposed.",
       "pr": null,
       "run_id": "48006710575"
+    },
+    {
+      "id": "runtime-artifact-discovery",
+      "kind": "api-surface",
+      "title": "Simulate runtime package artifact discovery",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "native_management_runtime.go expects a push or release run at the selected revision and a matching, unexpired runtime artifact. The history fixture serves only a scheduled lock workflow and usage artifacts.",
+      "pr": null
     }
   ]
 }

@@ -1,0 +1,47 @@
+{
+  "id": "workflow-run-head-sha-filter",
+  "kind": "api-surface",
+  "run_id": "48015259825",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Filter synthetic workflow runs by head SHA",
+  "notes": "Only seeded Actions workflow run history was extended. SHA groups are scoped by repository and the branch head resolves to the most recent group. No general-purpose Git commit or revision checkout support.",
+  "goodness_of_fit": {
+    "method": "max in-sample category frequency error after rounding",
+    "value": 0
+  },
+  "before": {
+    "sample_size": 0,
+    "quantiles": null,
+    "reason": "No head_sha in numeric workflow run payloads; filename route returned repository metadata."
+  },
+  "after": {
+    "sample_size": 16069,
+    "quantiles": {
+      "p5": 1,
+      "p25": 2,
+      "p50": 2,
+      "p75": 2,
+      "p95": 4
+    },
+    "category_counts": [
+      2846,
+      10924,
+      1122,
+      1177
+    ],
+    "max_fitted_category_error": 0.001818
+  },
+  "history": [
+    {
+      "run_id": "48015259825",
+      "outcome": "proposed",
+      "pr": "[simulator-realism] Filter synthetic workflow runs by head SHA"
+    }
+  ],
+  "validation": [
+    "gofmt -l ./internal/simulator (clean)",
+    "go vet ./internal/simulator/... (pass)",
+    "go test ./internal/simulator/... ./internal/collectnative/... ./cmd/cao-dashboard/... (pass)",
+    "golangci-lint v2.14.0 run (0 issues)"
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "sample_size": 28,
+  "evidence_window": {
+    "start": "2026-12-07T20:23:26Z",
+    "end": "2026-12-08T06:34:43Z",
+    "basis": "Actions creation time of matched completed attempts contributing this metric"
+  },
+  "quantiles": {
+    "p5": 1,
+    "p25": 2,
+    "p50": 2,
+    "p75": 2,
+    "p95": 4
+  },
+  "family": "bounded empirical categorical",
+  "parameters": {
+    "probability_mass": [
+      [
+        1,
+        0.178571
+      ],
+      [
+        2,
+        0.678571
+      ],
+      [
+        3,
+        0.071429
+      ],
+      [
+        4,
+        0.071429
+      ]
+    ]
+  },
+  "goodness_of_fit": {
+    "method": "max in-sample category frequency error after rounding",
+    "value": 0
+  },
+  "run_id": "48015259825",
+  "outcome": "proposed",
+  "fitted_at": "2026-12-08T08:09:41+00:00",
+  "source_repositories": [
+    "github/gh-aw"
+  ],
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "notes": "57 selected completed runs across 21 source branches. Counted branch-local runs per contiguous observed head SHA; not a full commit census. Groups may be censored by run selection.",
+  "retained_window_union": [
+    {
+      "start": "2026-12-07T20:23:26Z",
+      "end": "2026-12-08T06:34:43Z"
+    }
+  ],
+  "simulator": {
+    "before": {
+      "sample_size": 0,
+      "quantiles": null,
+      "reason": "No head_sha in numeric workflow run payloads; filename route returned repository metadata."
+    },
+    "after": {
+      "sample_size": 16069,
+      "quantiles": {
+        "p5": 1,
+        "p25": 2,
+        "p50": 2,
+        "p75": 2,
+        "p95": 4
+      },
+      "category_counts": [
+        2846,
+        10924,
+        1122,
+        1177
+      ],
+      "max_fitted_category_error": 0.001818
+    }
+  },
+  "observed_runs": 57,
+  "observed_branches": 21
+}

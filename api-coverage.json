@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "6d722751d1b1dfedd018d369e671fe9fc02c2bc1",
-  "run_id": "48006710575",
+  "source_sha": "d17c2c17a7fa0efd22a92a13f78652d6b15f0b5b",
+  "run_id": "48015259825",
   "outcome": "proposed",
-  "scan": "Previous base SHA unavailable in the shallow checkout. Reconciled stored entries against current native/legacy collection, GitHub App, hosted server and CLI consumers and the simulator adapters. No routes changed in this patch.",
+  "scan": "Shallow checkout: GitHub compare from 6d722751d1b1dfedd018d369e671fe9fc02c2bc1 shows 3 commits; relevant changes only in simulator UAS generation. Rechecked named-workflow revision filter against the CLI consumer and current historical run-list/attempt adapters. Coverage includes the proposed patch.",
   "common_http": {
     "faults": [
       "healthy",
@@ -220,7 +220,12 @@
         "server/internal/collectnative/discovery.go",
         "server/internal/collectnative/github.go"
       ],
-      "coverage": "Numeric synthetic workflow ID only. History supports page/per_page, Link rel=next and created bounds; workflow file identifiers and head_sha are not covered."
+      "coverage": "Numeric ID and the registered synthetic workflow filename share a read-only list. Pagination with Link rel=next; intersect created bounds with head_sha before counting or paging; successful GET returns a page ETag/304 and the existing scenario rate/fault behavior.",
+      "simulator_sources": [
+        "server/internal/simulator/api.go",
+        "server/internal/simulator/history.go",
+        "server/internal/simulator/history_revisions.go"
+      ]
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/actions/runs/{id}",
@@ -238,7 +243,7 @@
       "consuming_sources": [
         "server/internal/collectnative/github.go"
       ],
-      "coverage": "One completed attempt with repository identity in seeded history."
+      "coverage": "One completed attempt with repository identity and the same synthetic head_sha as the workflow run list."
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/actions/runs/{id}/attempts/{attempt}/jobs",
@@ -275,7 +280,7 @@
         "server/internal/collect/projector_remote_value_native.go",
         "server/internal/collectnative/github.go"
       ],
-      "coverage": "One usage artifact in history; no page/per_page behavior, expiry mix, or other named artifacts.",
+      "coverage": "One usage artifact in history; no page/per_page behavior, expiry mix, or other named artifacts. SHA-resolved runtime-package discovery requires a push/release run and an unexpired runtime bundle; not simulated (runtime-artifact-discovery).",
       "backlog_id": "artifact-page-and-expiry"
     },
     {
@@ -304,7 +309,7 @@
         "server/internal/collectnative/trace.go",
         "server/internal/collectnative/traces.go"
       ],
-      "coverage": "Shared generator for direct TraceService and HTTP ZIP. Agent-phase proxy request counts are generated separately from assistant turns. Proposed: calibrated per-invocation outputTokens without changing the UAS envelope, timing or pricing."
+      "coverage": "Shared generator for direct TraceService and HTTP ZIP. Agent-phase proxy request counts are generated separately from assistant turns; outputTokens and successful request AI Credits are calibrated without changing the UAS envelope."
     },
     {
       "endpoint": "Auxiliary gh-aw archives: experiment assignments, native logs, and token-usage member variants",
@@ -609,12 +614,16 @@
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/actions/workflows/{workflow_file}/runs?head_sha={sha}",
-      "status": "missing",
+      "status": "simulated",
       "consuming_sources": [
         "internal/cli/native_management_runtime.go"
       ],
-      "coverage": "Named-workflow selector and head_sha filtering are not supported; numeric history workflow routes only handle created, page and per_page.",
-      "backlog_id": "workflow-run-head-sha-filter"
+      "coverage": "Registered workflow filename and numeric ID accept head_sha. Exact matches are scoped to the repository and use the same SHA as attempt details; the latest group shares the default-branch commit SHA. The fixture does not serve a CAO runtime workflow, push/release events, or runtime-package downloads.",
+      "backlog_id": "workflow-run-head-sha-filter",
+      "simulator_sources": [
+        "server/internal/simulator/history.go",
+        "server/internal/simulator/history_revisions.go"
+      ]
     },
     {
       "endpoint": "GET /orgs/{org}/actions/variables",

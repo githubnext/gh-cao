@@ -1,15 +1,15 @@
 {
-  "sample_size": 58,
+  "sample_size": 57,
   "evidence_window": {
-    "start": "2026-12-07T20:12:35Z",
+    "start": "2026-12-07T20:23:26Z",
     "end": "2026-12-08T06:34:43Z",
     "basis": "Actions creation time of matched completed attempts contributing this metric"
   },
   "quantiles": {
-    "p5": 425850,
-    "p25": 487250,
-    "p50": 549500,
-    "p75": 681750,
+    "p5": 425800,
+    "p25": 485000,
+    "p50": 551000,
+    "p75": 717000,
     "p95": 996000
   },
   "family": "bounded empirical quantile interpolation",
@@ -25,26 +25,26 @@
     ],
     "values": [
       396000,
-      425850,
-      487250,
-      549500,
-      681750,
+      425800,
+      485000,
+      551000,
+      717000,
       996000,
       1076000
     ]
   },
   "goodness_of_fit": {
     "method": "in-sample KS distance",
-    "value": 0.051692
+    "value": 0.057335
   },
-  "run_id": "48006710575",
+  "run_id": "48015259825",
   "outcome": "proposed",
-  "fitted_at": "2026-12-08T07:12:05+00:00",
+  "fitted_at": "2026-12-08T08:09:41+00:00",
   "source_repositories": [
     "github/gh-aw"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "notes": "Milliseconds from Actions started_at to updated_at, for completed mined attempts; synthetic history currently keeps both clocks equal.",
+  "notes": "Completed Actions attempts: started_at to updated_at in milliseconds. Synthetic history retains equal clocks. Retained window coverage is unioned (30-day cap); overlapping samples are not pooled from aggregate fits.",
   "retained_window_union": [
     {
       "start": "2026-12-07T14:14:48Z",
@@ -53,13 +53,16 @@
   ],
   "simulator": {
     "sample_size": 8000,
+    "quantiles": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 0,
+      "p95": 0
+    },
     "relative_deviation_after": {
       "p50": -1,
       "p95": -1
-    },
-    "quantiles": {
-      "p50": 0,
-      "p95": 0
     }
   }
 }

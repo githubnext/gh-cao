@@ -1,16 +1,16 @@
 {
   "sample_size": 38,
   "evidence_window": {
-    "start": "2026-12-07T20:22:12Z",
+    "start": "2026-12-07T20:28:34Z",
     "end": "2026-12-08T06:34:43Z",
     "basis": "Actions creation time of matched completed attempts contributing this metric"
   },
   "quantiles": {
     "p5": 14264.5,
-    "p25": 38368.25,
-    "p50": 191964.5,
-    "p75": 316776.75,
-    "p95": 500997.25
+    "p25": 46200.5,
+    "p50": 206465.5,
+    "p75": 336261.25,
+    "p95": 528183.6
   },
   "family": "bounded empirical quantile interpolation",
   "parameters": {
@@ -26,25 +26,25 @@
     "values": [
       12582,
       14264.5,
-      38368.25,
-      191964.5,
-      316776.75,
-      500997.25,
+      46200.5,
+      206465.5,
+      336261.25,
+      528183.6,
       575901
     ]
   },
   "goodness_of_fit": {
     "method": "in-sample KS distance",
-    "value": 0.112181
+    "value": 0.124038
   },
-  "run_id": "48006710575",
+  "run_id": "48015259825",
   "outcome": "proposed",
-  "fitted_at": "2026-12-08T07:12:05+00:00",
+  "fitted_at": "2026-12-08T08:09:41+00:00",
   "source_repositories": [
     "github/gh-aw"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "notes": "Milliseconds from unambiguous top-level agent-phase session.result.durationMs; comparable to the synthetic agent event clock, which currently lacks time outside requests/tools.",
+  "notes": "Milliseconds from unambiguous top-level agent-phase UAS session.result.durationMs. Synthetic samples use the existing event clock. Retained window coverage is unioned (30-day cap); overlapping samples are not pooled from aggregate fits.",
   "retained_window_union": [
     {
       "start": "2026-12-07T14:14:48Z",
@@ -53,13 +53,16 @@
   ],
   "simulator": {
     "sample_size": 6416,
-    "relative_deviation_after": {
-      "p50": -0.317465,
-      "p95": -0.159902
-    },
     "quantiles": {
-      "p50": 131022.5,
-      "p95": 420886.75
+      "p5": 31561,
+      "p25": 78903,
+      "p50": 130995,
+      "p75": 207469,
+      "p95": 420940
+    },
+    "relative_deviation_after": {
+      "p50": -0.365536,
+      "p95": -0.203042
     }
   }
 }
