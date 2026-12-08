@@ -4,10 +4,13 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"math/rand/v2"
 	"net/http"
+	"path"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -51,11 +54,15 @@ type HistoricalRun struct {
 	Conclusion *string   `json:"conclusion"`
 }
 
+func (h History) runTime(asOf time.Time, offset int) time.Time {
+	return asOf.Add(-time.Duration(offset) * (24 * time.Hour / time.Duration(h.RunsPerDay)))
+}
+
 func (s Scenario) HistoricalRun(repository, offset int) HistoricalRun {
 	s.defaults()
 	h := s.History
 	asOf, _ := time.Parse(time.RFC3339, h.AsOf)
-	created := asOf.Add(-time.Duration(offset) * (24 * time.Hour / time.Duration(h.RunsPerDay)))
+	created := h.runTime(asOf, offset)
 	id := int64(repository*h.Days*h.RunsPerDay + offset + 1)
 	run := HistoricalRun{ID: id, Attempt: 1, CreatedAt: created, Status: "completed"}
 	// Empirical simulation weights from ten equally weighted workflows. Keep
@@ -143,7 +150,12 @@ func (s Scenario) historyResponse(writer http.ResponseWriter, request *http.Requ
 	}
 	switch {
 	case rest == "actions/runs":
-		return s.historyRuns(writer, request, name, false)
+		index, err := s.historyRepository(name)
+		if err != nil {
+			return nil, true, err
+		}
+		payload, err := s.historyRuns(writer, request, index, false)
+		return payload, true, err
 	case rest == "commits/"+historyDefaultBranch:
 		if _, err := s.historyRepository(name); err != nil {
 			return nil, true, err
@@ -162,8 +174,6 @@ func (s Scenario) historyResponse(writer http.ResponseWriter, request *http.Requ
 		return map[string]any{"total_count": 1, "workflows": []any{map[string]any{
 			"id": historyWorkflowID, "name": "Simulated", "path": historyWorkflowPath, "state": "active",
 		}}}, true, nil
-	case rest == fmt.Sprintf("actions/workflows/%d/runs", historyWorkflowID):
-		return s.historyRuns(writer, request, name, true)
 	case strings.HasPrefix(rest, "actions/jobs/") && strings.HasSuffix(rest, "/logs"):
 		// Job logs are not retained, as for expired GitHub logs; collection
 		// records a job-log-unavailable gap instead of failing.
@@ -219,13 +229,13 @@ func (s Scenario) historyRepository(name string) (int, error) {
 	return index, nil
 }
 
-func (s Scenario) nativeRun(index int, run HistoricalRun) map[string]any {
+func (s Scenario) nativeRun(index int, run HistoricalRun, sha string) map[string]any {
 	repository := s.historyRepositoryName(index)
 	return map[string]any{
 		"id": run.ID, "run_attempt": run.Attempt, "created_at": run.CreatedAt, "updated_at": run.CreatedAt,
 		"run_started_at": run.CreatedAt, "html_url": fmt.Sprintf("https://github.com/%s/actions/runs/%d", repository, run.ID),
 		"status": run.Status, "conclusion": run.Conclusion, "path": historyWorkflowPath, "workflow_id": historyWorkflowID,
-		"event":      "schedule",
+		"event": "schedule", "head_sha": sha,
 		"repository": map[string]any{"full_name": repository},
 	}
 }
@@ -276,7 +286,9 @@ func (s Scenario) historyRunResource(name, resource string) (any, bool, error) {
 		}}}, true, nil
 	case len(parts) >= 3 && parts[1] == "attempts" && parts[2] == strconv.Itoa(run.Attempt):
 		if len(parts) == 3 {
-			return s.nativeRun(index, run), true, nil
+			for span := range s.historyRevisions(index, offset, offset+1) {
+				return s.nativeRun(index, run, s.historyRevisionSHA(index, span.start)), true, nil
+			}
 		}
 		if len(parts) == 4 && parts[3] == "jobs" {
 			jobs := nativeJobs(run)
@@ -289,52 +301,95 @@ func (s Scenario) historyRunResource(name, resource string) (any, bool, error) {
 	return nil, false, nil
 }
 
-func (s Scenario) historyRuns(writer http.ResponseWriter, request *http.Request, name string, native bool) (any, bool, error) {
-	index, err := s.historyRepository(name)
-	if err != nil {
-		return nil, true, err
+func (s Scenario) serveHistoryWorkflowRuns(writer http.ResponseWriter, request *http.Request, repository, workflow string) {
+	writer.Header().Set("Content-Type", "application/json")
+	name, synthetic := strings.CutPrefix(repository, "simulator/repo-")
+	if !synthetic || s.History == nil || (workflow != strconv.Itoa(historyWorkflowID) && workflow != path.Base(historyWorkflowPath)) {
+		writeNotFound(writer)
+		return
 	}
+	index, err := s.historyRepository(strings.TrimSuffix(name, "-renamed"))
+	if err != nil || repository != s.historyRepositoryName(index) {
+		writeNotFound(writer)
+		return
+	}
+	if request.Method != http.MethodGet {
+		writer.Header().Set("Allow", http.MethodGet)
+		writeHistoryRunsError(writer, http.StatusMethodNotAllowed, "Method Not Allowed")
+		return
+	}
+	payload, err := s.historyRuns(writer, request, index, true)
+	if err != nil {
+		writeHistoryRunsError(writer, http.StatusBadRequest, err.Error())
+		return
+	}
+	body, err := json.Marshal(payload)
+	if err != nil {
+		writeHistoryRunsError(writer, http.StatusInternalServerError, "Invalid synthetic run timestamp")
+		return
+	}
+	writeConditionalJSON(writer, request, body)
+}
+
+func writeHistoryRunsError(writer http.ResponseWriter, status int, message string) {
+	writer.WriteHeader(status)
+	_ = json.NewEncoder(writer).Encode(map[string]string{"message": message})
+}
+
+func (s Scenario) historyRuns(writer http.ResponseWriter, request *http.Request, index int, native bool) (any, error) {
 	var after, before time.Time
+	var err error
 	if created := request.URL.Query().Get("created"); created != "" {
 		if since, open := strings.CutPrefix(created, ">="); open {
 			after, err = time.Parse(time.RFC3339, since)
 			if err != nil {
-				return nil, true, errors.New("invalid created lower bound")
+				return nil, errors.New("invalid created lower bound")
 			}
 			before = time.Unix(1<<40, 0)
 		} else {
 			start, end, found := strings.Cut(created, "..")
 			if !found {
-				return nil, true, errors.New("created filter must be an inclusive time range")
+				return nil, errors.New("created filter must be an inclusive time range")
 			}
 			after, err = time.Parse(time.RFC3339, start)
 			if err != nil {
-				return nil, true, errors.New("invalid created range start")
+				return nil, errors.New("invalid created range start")
 			}
 			before, err = time.Parse(time.RFC3339, end)
 			if err != nil || before.Before(after) {
-				return nil, true, errors.New("invalid created range end")
+				return nil, errors.New("invalid created range end")
 			}
 		}
 	}
-	runs := make([]any, 0, s.History.Days*s.History.RunsPerDay)
-	for offset := 0; offset < s.History.Days*s.History.RunsPerDay; offset++ {
-		run := s.HistoricalRun(index-1, offset)
-		if !after.IsZero() && (run.CreatedAt.Before(after) || run.CreatedAt.After(before)) {
-			continue
-		}
-		if native {
-			runs = append(runs, s.nativeRun(index, run))
-		} else {
-			runs = append(runs, run)
-		}
+	first, last := 0, s.History.Days*s.History.RunsPerDay
+	if !after.IsZero() {
+		asOf, _ := time.Parse(time.RFC3339, s.History.AsOf)
+		first = sort.Search(last, func(offset int) bool { return !s.History.runTime(asOf, offset).After(before) })
+		last = sort.Search(last, func(offset int) bool { return s.History.runTime(asOf, offset).Before(after) })
 	}
-	start, end, page, valid := historyPage(request, len(runs))
+	if sha := request.URL.Query().Get("head_sha"); native && sha != "" {
+		first, last = s.historyRevisionRange(index, first, last, sha)
+	}
+	total := last - first
+	start, end, page, valid := historyPage(request, total)
 	if !valid {
-		return nil, true, errors.New("invalid run pagination")
+		return nil, errors.New("invalid run pagination")
 	}
-	if end < len(runs) {
+	if end < total {
 		historyLink(writer, request, page)
 	}
-	return map[string]any{"total_count": len(runs), "workflow_runs": runs[start:end]}, true, nil
+	runs := make([]any, 0, end-start)
+	if native {
+		for span := range s.historyRevisions(index, first+start, first+end) {
+			sha := s.historyRevisionSHA(index, span.start)
+			for offset := max(span.start, first+start); offset < min(span.end, first+end); offset++ {
+				runs = append(runs, s.nativeRun(index, s.HistoricalRun(index-1, offset), sha))
+			}
+		}
+	} else {
+		for offset := first + start; offset < first+end; offset++ {
+			runs = append(runs, s.HistoricalRun(index-1, offset))
+		}
+	}
+	return map[string]any{"total_count": total, "workflow_runs": runs}, nil
 }
