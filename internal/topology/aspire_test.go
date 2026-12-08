@@ -43,7 +43,7 @@ func aspireTestPublisher(t *testing.T, profiles *[]string) Publisher {
 			"backfill":  collector,
 		}
 		var infrastructure strings.Builder
-		infrastructure.WriteString("targetScope = 'subscription'\nparam location string\nparam resourceGroupName string\nparam principalId string\n")
+		infrastructure.WriteString("targetScope = 'subscription'\nparam location string\nparam resourceGroupName string\nparam principalId string\nparam postgres_sku_name string\nparam postgres_sku_tier string\n")
 		for _, name := range slices.Sorted(maps.Values(containerAppsSecretParameters)) {
 			fmt.Fprintf(&infrastructure, "@secure()\nparam %s string\n", name)
 		}

@@ -82,6 +82,16 @@ func TestContainerAppsValidation(t *testing.T) {
 		}, "githubAllowedOrganizations[0]"},
 		{"missing-retention", func(r *Requirements) { delete(r.Azure.Parameters, "postgresRunRetentionDays") }, "explicit postgresRunRetentionDays"},
 		{"invalid-retention", func(r *Requirements) { r.Azure.Parameters["postgresRunRetentionDays"] = 1 }, "minValue"},
+		{"empty-postgres-sku", func(r *Requirements) { r.Azure.Parameters["postgresSkuName"] = "" }, "postgresSkuName"},
+		{"blank-postgres-sku", func(r *Requirements) { r.Azure.Parameters["postgresSkuName"] = "  " }, "postgresSkuName"},
+		{"postgres-sku-name-with-default-tier", func(r *Requirements) {
+			r.Azure.Parameters["postgresSkuName"] = "Standard_D2ds_v5"
+		}, "postgresSkuName and postgresSkuTier must be overridden together"},
+		{"postgres-sku-tier-with-default-name", func(r *Requirements) {
+			r.Azure.Parameters["postgresSkuTier"] = "GeneralPurpose"
+		}, "postgresSkuName and postgresSkuTier must be overridden together"},
+		{"invalid-postgres-tier", func(r *Requirements) { r.Azure.Parameters["postgresSkuTier"] = "Unknown" }, "postgresSkuTier"},
+		{"invalid-postgres-sku-type", func(r *Requirements) { r.Azure.Parameters["postgresSkuName"] = 123 }, "postgresSkuName"},
 		{"private", func(r *Requirements) { r.Features.Ingress = "private" }, "public hosted OAuth only"},
 		{"adx", func(r *Requirements) { r.Features.Analytics = "adx" }, "public hosted OAuth only"},
 		{"telemetry", func(r *Requirements) { r.Features.Telemetry = "otlp" }, "public hosted OAuth only"},
@@ -197,7 +207,7 @@ func TestContainerAppsBundleAndActivation(t *testing.T) {
 		"github_allowed_orgs": "example-org", "github_allowed_teams": "", "github_allowed_users": "",
 		"github_admin_users": "example-admin", "trusted_proxy_cidrs": "100.100.0.0/17", "github_app_id": "123456",
 		"native_inventory_digest": strings.Repeat("d", 64), "control_repository": "example-org/cao-control",
-		"postgres_run_retention_days": "45",
+		"postgres_run_retention_days": "45", "postgres_sku_name": "Standard_B1ms", "postgres_sku_tier": "Burstable",
 	}
 	for name, value := range want {
 		if raw.Parameters[name].Value != value || raw.Parameters[name].Reference != nil {
@@ -219,6 +229,24 @@ func TestContainerAppsBundleAndActivation(t *testing.T) {
 	}
 	if !strings.Contains(string(files["README.md"]), "CAO_ASPIRE_DEPLOYMENT=azure-container-apps") {
 		t.Fatal("README omits the Aspire publish profile")
+	}
+}
+
+func TestContainerAppsPostgresSKUOverrides(t *testing.T) {
+	input := containerAppsRequirements(t)
+	input.Azure.Parameters["postgresSkuName"] = "Standard_D2ds_v5"
+	input.Azure.Parameters["postgresSkuTier"] = "GeneralPurpose"
+	solution, err := Solve(context.Background(), input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, want := range map[string]string{
+		"postgres_sku_name": "Standard_D2ds_v5",
+		"postgres_sku_tier": "GeneralPurpose",
+	} {
+		if got := solution.Parameters.Parameters[name].Value; got != want {
+			t.Fatalf("%s = %#v, want %q", name, got, want)
+		}
 	}
 }
 

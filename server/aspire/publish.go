@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"log"
 	"strconv"
 
 	"apphost/modules/aspire"
@@ -81,6 +82,8 @@ func configurePublish(builder aspire.DistributedApplicationBuilder, layout repos
 	adminPassword := secret("postgres-admin-password")
 	ownerPassword := secret("postgres-owner-password")
 	runtimePassword := secret("postgres-runtime-password")
+	skuName := value("postgres-sku-name")
+	skuTier := value("postgres-sku-tier")
 	retentionDays := value("postgres-run-retention-days")
 	githubClientID := value("github-client-id")
 	githubClientSecret := secret("github-client-secret")
@@ -135,6 +138,13 @@ func configurePublish(builder aspire.DistributedApplicationBuilder, layout repos
 			aspire.PasswordAuthenticationKeyVaultBuilder(builder.AddAzureKeyVault("postgres-vault")),
 			aspire.PasswordAuthenticationUserName(adminUser),
 			aspire.PasswordAuthenticationPassword(adminPassword))
+	postgres.ConfigureInfrastructure(func(infrastructure aspire.AzureResourceInfrastructure) {
+		sku := infrastructure.GetPostgreSqlFlexibleServer().Sku()
+		if err := sku.SetName(infrastructure.Bicep().Parameter(skuName)).
+			SetTier(infrastructure.Bicep().Parameter(skuTier)).Err(); err != nil {
+			log.Fatal(aspire.FormatError(err))
+		}
+	})
 	postgres.AddDatabase(publishDatabase)
 	databaseSubnet.AddPrivateEndpoint(postgres)
 	host := postgres.GetConnectionProperty("Host")

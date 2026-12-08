@@ -21,6 +21,8 @@ param github_webhook_secret string
 param collector_private_key string
 
 param postgres_run_retention_days string
+param postgres_sku_name string
+param postgres_sku_tier string
 param trusted_proxy_cidrs string
 param github_client_id string
 param github_admin_users string
@@ -68,6 +70,8 @@ module infrastructure 'aspire/main.bicep' = {
     postgres_admin_password: postgres_admin_password
     postgres_owner_password: postgres_owner_password
     postgres_runtime_password: postgres_runtime_password
+    postgres_sku_name: postgres_sku_name
+    postgres_sku_tier: postgres_sku_tier
     github_client_secret: github_client_secret
     session_secret: session_secret
     github_webhook_secret: github_webhook_secret
