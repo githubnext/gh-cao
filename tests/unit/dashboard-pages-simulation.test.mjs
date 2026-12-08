@@ -13,7 +13,6 @@ import {
   enterpriseActivityBatches, enterpriseBlockedDomains, enterpriseDemo, enterpriseRepository,
   enterpriseRepositorySources, enterpriseRepositoryVocabulary, enterpriseSample as generateEnterpriseSample, enterpriseWorkflowNames,
 } from "../../scripts/dashboard-demo-data.mjs";
-import { demoSha256 } from "../../dashboard/site/src/data/demo/hash.mjs";
 import { loadDashboardSourceSync } from "../../dashboard/report/bundle-dashboards.mjs";
 import { loadDatabaseQuerySources, queryDatabaseSources } from "../../dashboard/site/src/data/queries/database.js";
 import { compileDashboardViewPayloadQueries } from "../../dashboard/site/src/data/queries/view-payload-compiler.js";
@@ -145,12 +144,6 @@ test("workflow names vary safely across repositories and agree with run and Valu
     const source = installed.find(workflow => `${workflow.organization}/${workflow.repository}` === packet.repository
       && workflow.workflow === packet.sourcePath);
     assert.equal(contract["workflow-name"], source?.["workflow-name"]);
-  }
-});
-
-test("browser sample SHA-256 matches standard UTF-8 hashing across block boundaries", () => {
-  for (const input of ["", "abc", "👩🏽‍💻 synthetic enterprise", "a".repeat(55), "b".repeat(64), "c".repeat(1_000)]) {
-    assert.equal(demoSha256(input), createHash("sha256").update(input).digest("hex"));
   }
 });
 

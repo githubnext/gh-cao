@@ -437,7 +437,10 @@ serving/query boundary and PostgreSQL storage, ingesting explicitly acquired
 operational artifacts. Neither profile SHALL fall back to Pages or browser ingestion.
 
 Pages SHALL contain only a synthetic enterprise sample. Its browser data worker SHALL
-generate raw sample evidence on demand and pass it through the production normalization,
+generate raw sample evidence on demand with CAO's single simulator implementation, the
+Go enterprise simulator (`server/internal/simulator/enterprise`) compiled to WebAssembly
+and deployed under `simulator/`; JavaScript SHALL NOT reimplement simulation. The worker
+SHALL pass that evidence through the production normalization,
 canonical ingestion, Dashboard Language queries, and shared declarative views.
 Generation and writes SHALL be bounded, never retaining the enterprise population
 in memory. Defaults SHALL be 1,000 repositories, exactly 5,000 runs, three campaigns,

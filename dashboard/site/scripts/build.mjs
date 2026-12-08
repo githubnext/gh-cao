@@ -1,4 +1,6 @@
+import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
+import { promisify } from "node:util";
 import { access, cp, mkdir, readFile, readdir, realpath, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,6 +17,19 @@ import { OCTICON_SPRITE } from "../src/octicon-sprite.js";
 import octiconNames from "../src/octicon-names.json" with { type: "json" };
 
 const siteRoot = new URL("../", import.meta.url);
+
+// The demo's only simulator is the Go enterprise simulator compiled to
+// WebAssembly; deploy it with the Go runtime shim under simulator/, beside the
+// bundled src/ chunks that load it.
+async function buildDemoSimulator(repositoryPath, demoPath) {
+  const run = promisify(execFile);
+  const goroot = (await run("go", ["env", "GOROOT"])).stdout.trim();
+  await mkdir(demoPath, { recursive: true });
+  await run("go", ["build", "-trimpath", "-ldflags=-s -w", "-o", join(demoPath, "simulator.wasm"), "./cmd/cao-simulator-wasm"], {
+    cwd: join(repositoryPath, "server"), env: { ...process.env, GOOS: "js", GOARCH: "wasm" }, maxBuffer: 16 * 1024 * 1024,
+  });
+  await cp(join(goroot, "lib/wasm/wasm_exec.js"), join(demoPath, "wasm_exec.js"));
+}
 
 export async function buildDashboardSite({
   destination,
@@ -57,7 +72,7 @@ export async function buildDashboardSite({
   await build({
     entryPoints: [fileURLToPath(new URL("src/data/demo/sample.mjs", siteRoot))],
     outfile: join(destinationPath, "src/data/demo/sample.mjs"),
-    bundle: true, format: "esm", platform: "browser", target: "es2022",
+    bundle: true, format: "esm", platform: "browser", target: "es2022", external: ["node:*"],
   });
 
   const indexPath = join(destinationPath, "index.html");
@@ -134,6 +149,7 @@ export async function buildDashboardSite({
     activityDataPath,
   });
   await bundleSiteJavascript(destinationPath);
+  if (profile === "demo") await buildDemoSimulator(repositoryPath, join(destinationPath, "simulator"));
   await rm(join(destinationPath, "dashboard-fragments"), { force: true, recursive: true });
   await cacheBustSiteImports(destinationPath);
 
@@ -362,6 +378,7 @@ async function bundleSiteJavascript(destinationPath) {
       minify: true,
       outdir: bundlePath,
       platform: "browser",
+      external: ["node:*"],
       loader: { ".css": "text" },
       sourcemap: true,
       target: "es2022",
