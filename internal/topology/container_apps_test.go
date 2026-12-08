@@ -73,6 +73,7 @@ func TestContainerAppsValidation(t *testing.T) {
 			r.Azure.Parameters["githubAllowedUsers"] = []string{"a_" + strings.Repeat("b", 38)}
 		}, "githubAllowedUsers[0]"},
 		{"invalid-user-login-empty-shortcode", func(r *Requirements) { r.Azure.Parameters["githubAllowedUsers"] = []string{"operator_"} }, "githubAllowedUsers[0]"},
+		{"invalid-user-login-short-shortcode", func(r *Requirements) { r.Azure.Parameters["githubAllowedUsers"] = []string{"operator_ab"} }, "githubAllowedUsers[0]"},
 		{"invalid-admin-login-shortcode", func(r *Requirements) { r.Azure.Parameters["githubAdminUsers"] = []string{"admin_bad-code"} }, "githubAdminUsers[0]"},
 		{"invalid-admin-login", func(r *Requirements) { r.Azure.Parameters["githubAdminUsers"] = []string{"admin/enterprise"} }, "githubAdminUsers[0]"},
 		{"organization-login-underscore", func(r *Requirements) { r.Azure.Parameters["githubAllowedOrganizations"] = []string{"example_org"} }, "githubAllowedOrganizations[0]"},
@@ -116,8 +117,8 @@ func TestContainerAppsGitHubLoginsPreserveEMUUsers(t *testing.T) {
 	wantUsers := []string{
 		"ordinary-user",
 		"operator_octopus",
+		"operator_abc",
 		"alice_abcdefghi",
-		"operator_a",
 		strings.Repeat("a", 39),
 		strings.Repeat("a", 30) + "_abcdefgh",
 		"a_" + strings.Repeat("b", 37),
