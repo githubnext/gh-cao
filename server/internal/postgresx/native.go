@@ -49,6 +49,10 @@ func entityFieldValue(row model.Row, path string) (any, bool) {
 			return text, present
 		case "relation":
 			return strings.TrimSuffix(strings.TrimSuffix(field, "Link"), "-link"), present
+		case "label":
+			// DLS-LINK-001 requires a non-empty label; a scalar URL has none,
+			// so presenters would otherwise drop the link entirely.
+			return linkLabel(strings.TrimSuffix(strings.TrimSuffix(field, "Link"), "-link"), text), present
 		default:
 			return nil, false
 		}
@@ -62,6 +66,17 @@ func entityFieldValue(row model.Row, path string) (any, bool) {
 		return field, exists
 	}
 	return nil, false
+}
+
+// linkLabel names a scalar-URL link by its relation and, for a run, the run ID
+// in the final path segment.
+func linkLabel(relation, href string) string {
+	if relation == "run" {
+		if index := strings.LastIndex(href, "/"); index >= 0 && index < len(href)-1 {
+			return "View run " + href[index+1:]
+		}
+	}
+	return "View " + relation
 }
 
 func (column entityColumn) bind(value any) (any, error) {
