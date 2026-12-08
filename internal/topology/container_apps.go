@@ -42,6 +42,11 @@ func solveContainerApps(ctx context.Context, input Requirements) (Solution, erro
 	if !nonempty(value("postgresSkuName")) {
 		return result, fmt.Errorf("postgresSkuName must be nonempty")
 	}
+	_, postgresSkuNameSet := input.Azure.Parameters["postgresSkuName"]
+	_, postgresSkuTierSet := input.Azure.Parameters["postgresSkuTier"]
+	if postgresSkuNameSet != postgresSkuTierSet {
+		return result, fmt.Errorf("postgresSkuName and postgresSkuTier must be overridden together")
+	}
 	if err := validateCollection(value); err != nil {
 		return result, err
 	}

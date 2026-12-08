@@ -78,6 +78,12 @@ func TestContainerAppsValidation(t *testing.T) {
 		{"invalid-retention", func(r *Requirements) { r.Azure.Parameters["postgresRunRetentionDays"] = 1 }, "minValue"},
 		{"empty-postgres-sku", func(r *Requirements) { r.Azure.Parameters["postgresSkuName"] = "" }, "postgresSkuName"},
 		{"blank-postgres-sku", func(r *Requirements) { r.Azure.Parameters["postgresSkuName"] = "  " }, "postgresSkuName"},
+		{"postgres-sku-name-with-default-tier", func(r *Requirements) {
+			r.Azure.Parameters["postgresSkuName"] = "Standard_D2ds_v5"
+		}, "postgresSkuName and postgresSkuTier must be overridden together"},
+		{"postgres-sku-tier-with-default-name", func(r *Requirements) {
+			r.Azure.Parameters["postgresSkuTier"] = "GeneralPurpose"
+		}, "postgresSkuName and postgresSkuTier must be overridden together"},
 		{"invalid-postgres-tier", func(r *Requirements) { r.Azure.Parameters["postgresSkuTier"] = "Unknown" }, "postgresSkuTier"},
 		{"invalid-postgres-sku-type", func(r *Requirements) { r.Azure.Parameters["postgresSkuName"] = 123 }, "postgresSkuName"},
 		{"private", func(r *Requirements) { r.Features.Ingress = "private" }, "public hosted OAuth only"},

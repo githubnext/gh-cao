@@ -334,8 +334,8 @@ the official Bicep CLI. Aspire emits app and job templates separately from
 infrastructure only. Operators verify the provisioning job and inventory
 before deploying runtime; offline checks do not establish live Azure
 acceptance. See the [deployment bundle guide](deployment-topology.md).
-The bundle defaults to `Standard_B1ms` / `Burstable` (rather than the previous
-`Standard_B2s`) and supports reviewed SKU overrides. For direct publication,
+The bundle defaults to `Standard_B1ms` / `Burstable`, matching the SKU Aspire
+already emitted, and supports reviewed SKU overrides. For direct publication,
 supply both `Parameters__postgres-sku-name` and `Parameters__postgres-sku-tier`.
 
 The publish model keeps these runtime contracts:
@@ -367,12 +367,13 @@ is disabled.
 The environment keeps the Aspire dashboard component. Container Apps allows
 only Contributor or Owner on the environment to open it.
 
-Aspire 17.0.0 can't express these reviewed settings through the Go SDK:
+These reviewed settings differ from Aspire 17.0.0's Go SDK output:
 
 | Reviewed setting | Aspire output |
 |------------------|---------------|
 | Postgres VNet integration in a delegated subnet | Private endpoint and private DNS zone; public access disabled in both |
 | `defaultOutboundAccess: false` on both subnets | Not set; container egress still uses the NAT gateway |
+| Postgres SKU `Standard_B2s` (supported as a reviewed override) | `Standard_B1ms` default |
 | `uriComponent()` on database URL passwords | Raw passwords, so they must be URL-unreserved, for example hex |
 | Key Vault purge protection and 90-day soft delete; one vault with per-secret roles | Defaults; one vault per role |
 | ACR with admin disabled; 30-day Log Analytics with environment diagnostics | Aspire defaults |
