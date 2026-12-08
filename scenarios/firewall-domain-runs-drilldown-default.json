@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "firewall-domain-runs-drilldown-default",
+  "area": "firewall",
+  "task": "From Firewall open the top blocked domain, then its Runs tab, and confirm the related runs match the blocked request count and link to GitHub Actions",
+  "persona": "Network security engineer investigating a single blocked destination",
+  "expected": "Domain Insights shows the decision split; Runs tab lists as many runs as the table count with working run links",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "single-domain-detail",
+    "path": "firewall-to-domain-insights-to-domain-runs",
+    "data_condition": "blocked-and-allowed-domains"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "firewall-blocked-egress-triage-default",
+  "status": "active",
+  "created_run_id": "48117928244",
+  "runs": [
+    {
+      "run_id": "48117928244",
+      "source_sha": "6edc0074654322f20efe1f7c17f0ed39ef27d73d",
+      "evaluated_at": "2026-12-08-17-45-00",
+      "outcome": "pass",
+      "note": "Blocked 15 matches 15 denied runs; api.github.com 194 allowed matches Runs tab; run links render."
+    }
+  ]
+}
