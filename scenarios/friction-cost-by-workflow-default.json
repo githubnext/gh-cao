@@ -20,13 +20,6 @@
   "created_run_id": "47766384361",
   "runs": [
     {
-      "run_id": "47766384361",
-      "source_sha": "4fdecd236dbb2ed77606ee491d1094ba7839f8af",
-      "evaluated_at": "2026-12-07-07-15-00",
-      "outcome": "blocked",
-      "note": "$friction has no rows or quality row (unavailable); native collector reports legacy-friction-unavailable and simulator emits no friction summary; collector design gap, not fixed."
-    },
-    {
       "run_id": "47768506782",
       "source_sha": "4fdecd236dbb2ed77606ee491d1094ba7839f8af",
       "evaluated_at": "2026-12-07-07-45-00",
@@ -88,6 +81,13 @@
       "evaluated_at": "2026-12-08-02-50-00",
       "outcome": "blocked",
       "note": "Replay: $friction still unavailable (legacy-friction-unavailable); no error spans; outside boundary."
+    },
+    {
+      "run_id": "47974439417",
+      "source_sha": "c87674b01c735ac61984251b699b9753f272e067",
+      "evaluated_at": "2026-12-08-03-20-00",
+      "outcome": "blocked",
+      "note": "Replay: $friction still unavailable (legacy-friction-unavailable); outside boundary."
     }
   ]
 }
