@@ -13,6 +13,7 @@ func TestEntityFieldValue(t *testing.T) {
 		"provenance": map[string]any{"source": "session", "null": nil},
 		"typed":      model.Row{"source": "canonical"},
 		"sourceLink": "https://contoso.test/run", "source-link": "https://contoso.test/run",
+		"runLink": "https://github.com/o/r/actions/runs/42",
 	}
 	for _, test := range []struct {
 		path    string
@@ -34,6 +35,9 @@ func TestEntityFieldValue(t *testing.T) {
 		{"sourceLink.relation", "source", true},
 		{"source-link.href", "https://contoso.test/run", true},
 		{"source-link.relation", "source", true},
+		{"sourceLink.label", "View source", true},
+		{"source-link.label", "View source", true},
+		{"runLink.label", "View run 42", true},
 		{"sourceLink.other", nil, false},
 		{"provenance.source.extra", "session", true},
 	} {
