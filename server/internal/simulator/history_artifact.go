@@ -38,6 +38,7 @@ func historyUsageFiles(repository string, run HistoricalRun, seed int64) (map[st
 	}
 	info, err := json.Marshal(map[string]any{
 		"repository": repository, "run_id": run.ID, "run_attempt": run.Attempt, "engine_id": "copilot", "engine_name": "GitHub Copilot CLI",
+		"agent_version": historyAgentVersion, "firewall_version": historyFirewallVersion, "awmg_version": historyGatewayVersion,
 	})
 	if err != nil {
 		return nil, err

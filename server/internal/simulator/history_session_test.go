@@ -601,3 +601,34 @@ func TestHistorySessionReportsEveryTokenClass(t *testing.T) {
 		}
 	}
 }
+
+func TestHistorySessionIdentifiesComponentVersions(t *testing.T) {
+	scenario := Scenario{Seed: 17}
+	for _, conclusion := range []*string{nil, new("success"), new("failure")} {
+		run := HistoricalRun{ID: 7, Attempt: 1, CreatedAt: time.Unix(1_800_000_000, 0).UTC(), Conclusion: conclusion}
+		session, err := historySession("simulator/repo-00001", run, scenario.Seed)
+		if err != nil {
+			t.Fatal(err)
+		}
+		found := false
+		for line := range bytes.Lines(session) {
+			var event struct {
+				Type string
+				Data struct{ AgentVersion, AwfVersion, McpgVersion string }
+			}
+			if err := json.Unmarshal(line, &event); err != nil {
+				t.Fatal(err)
+			}
+			if event.Type != "workflow.info" {
+				continue
+			}
+			found = true
+			if event.Data.AgentVersion != historyAgentVersion || event.Data.AwfVersion != historyFirewallVersion || event.Data.McpgVersion != historyGatewayVersion {
+				t.Fatalf("workflow.info versions = %+v, want agent %s firewall %s gateway %s", event.Data, historyAgentVersion, historyFirewallVersion, historyGatewayVersion)
+			}
+		}
+		if !found {
+			t.Fatal("session has no workflow.info event")
+		}
+	}
+}
