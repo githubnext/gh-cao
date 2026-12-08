@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "skills-invocations-table-sort-toggle",
+  "area": "mcps-skills",
+  "task": "On Skills, switch to Table view, sort by Invocations ascending then descending and confirm rows reorder and counts match the cards view",
+  "persona": "Platform engineer auditing skill usage per repository",
+  "expected": "Table rows reorder per sort and counts equal card totals and the skills source",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "skills-table-sort",
+    "path": "skills-cards-to-table-sort",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "mcps-skills-engines-usage-default",
+  "status": "active",
+  "created_run_id": "48105941081",
+  "runs": [
+    {
+      "run_id": "48105941081",
+      "source_sha": "14d85e96f6cae32dd89084e9ac1069e49ea06882",
+      "evaluated_at": "2026-12-08-16-45-00",
+      "outcome": "pass",
+      "note": "No blockers; sort and counts correct (24/23/23). Only extension/update 404 console noise."
+    }
+  ]
+}
