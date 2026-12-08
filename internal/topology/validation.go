@@ -36,10 +36,10 @@ func deploymentParameters(input Requirements, definitions map[string]ParameterDe
 }
 
 // GitHub.com usernames are at most 39 characters; managed accounts append a
-// 3-8 character alphanumeric shortcode.
+// shortcode of at least three alphanumeric characters within the same limit.
 const (
 	githubUsernamePattern  = `^[A-Za-z0-9](?:[A-Za-z0-9]|-[A-Za-z0-9])*$`
-	githubShortcodePattern = `^[A-Za-z0-9]{3,8}$`
+	githubShortcodePattern = `^[A-Za-z0-9]{3,}$`
 	githubLoginMaxLength   = 39
 )
 

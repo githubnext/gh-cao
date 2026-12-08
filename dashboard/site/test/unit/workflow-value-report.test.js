@@ -129,7 +129,7 @@ describe('native workflow value report', () => {
     filter.value = firstSortedLabel;
     filter.dispatchEvent(new Event('input'));
     await vi.waitFor(() => expect(attachedRows()).toHaveLength(1));
-    expect(table.querySelector('.table-filter-result')?.textContent).toBe('Showing 1 of 1 output');
+    expect(table.querySelector('.table-filter-result')?.textContent).toBe('Showing 1 of 1 loaded output, more not yet loaded');
 
     filter.value = '';
     filter.dispatchEvent(new Event('input'));

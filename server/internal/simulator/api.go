@@ -157,6 +157,11 @@ func NewAPIHandler(scenario Scenario, timeScale float64) (*API, error) {
 					writeNotFound(writer)
 					return
 				}
+				if len(parts) > 2 && parts[2] == "issues" {
+					setRateHeaders(writer, rate)
+					scenario.serveHistoryIssue(writer, request, name, parts[3:])
+					return
+				}
 			}
 		}
 		payload, handled, err := scenario.historyResponse(writer, request)
