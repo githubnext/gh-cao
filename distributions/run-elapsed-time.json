@@ -1,102 +1,65 @@
 {
-  "sample_size": 40,
+  "sample_size": 58,
   "evidence_window": {
-    "start": "2026-12-07T17:50:15Z",
-    "end": "2026-12-08T02:49:10Z",
-    "basis": "Actions creation time of matched attempts"
+    "start": "2026-12-07T20:12:35Z",
+    "end": "2026-12-08T06:34:43Z",
+    "basis": "Actions creation time of matched completed attempts contributing this metric"
+  },
+  "quantiles": {
+    "p5": 425850,
+    "p25": 487250,
+    "p50": 549500,
+    "p75": 681750,
+    "p95": 996000
   },
   "family": "bounded empirical quantile interpolation",
   "parameters": {
     "probabilities": [
       0,
-      0.01,
       0.05,
-      0.1,
       0.25,
       0.5,
       0.75,
-      0.9,
       0.95,
-      0.99,
       1
     ],
     "values": [
       396000,
-      407700,
-      430750,
-      438900,
-      524500,
-      580000,
-      694500,
-      949200,
-      996600,
-      1049480,
+      425850,
+      487250,
+      549500,
+      681750,
+      996000,
       1076000
     ]
   },
-  "quantiles": {
-    "p5": 430750,
-    "p25": 524500,
-    "p50": 580000,
-    "p75": 694500,
-    "p95": 996600
-  },
   "goodness_of_fit": {
     "method": "in-sample KS distance",
-    "value": 0.080631
+    "value": 0.051692
   },
-  "compared_lognormal_ks": 0.125364,
+  "run_id": "48006710575",
+  "outcome": "proposed",
+  "fitted_at": "2026-12-08T07:12:05+00:00",
   "source_repositories": [
     "github/gh-aw"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "fitted_at": "2026-12-08T03:07:18+00:00",
-  "run_id": "47975089186",
-  "outcome": "proposed",
-  "notes": "Actions updated_at minus started_at in milliseconds, for completed, UAS-matched attempts. Synthetic history currently sets both clocks to the same value.",
-  "simulator": {
-    "sample_size": 12000,
-    "before_quantiles": {
-      "p25": 0,
-      "p5": 0,
-      "p50": 0,
-      "p75": 0,
-      "p95": 0
-    },
-    "after_quantiles": {
-      "p25": 0,
-      "p5": 0,
-      "p50": 0,
-      "p75": 0,
-      "p95": 0
-    },
-    "relative_deviation_after": {
-      "p50": 1,
-      "p95": 1
-    }
-  },
+  "notes": "Milliseconds from Actions started_at to updated_at, for completed mined attempts; synthetic history currently keeps both clocks equal.",
   "retained_window_union": [
     {
       "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-08T02:49:10Z"
+      "end": "2026-12-08T06:34:43Z"
     }
   ],
-  "window_merge": "Retain the union of available evidence intervals over 30 days. The active fit uses the latest deduplicated cohort; aggregate-only prior fits cannot be pooled without double-counting overlapping attempts.",
-  "previous_fit": {
-    "run_id": "47971626692",
-    "sample_size": 41,
-    "evidence_window": {
-      "start": "2026-12-07T17:50:15Z",
-      "end": "2026-12-08T01:31:46Z",
-      "basis": "Actions creation time of matched completed attempts"
+  "simulator": {
+    "sample_size": 8000,
+    "relative_deviation_after": {
+      "p50": -1,
+      "p95": -1
     },
-    "family": "bounded empirical quantile interpolation",
     "quantiles": {
-      "p5": 431000,
-      "p25": 525000,
-      "p50": 583000,
-      "p75": 717000,
-      "p95": 996000
+      "p50": 0,
+      "p95": 0
     }
   }
 }

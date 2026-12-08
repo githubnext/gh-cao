@@ -1,11 +1,21 @@
 {
-  "sample_size": 41,
+  "sample_size": 58,
+  "evidence_window": {
+    "start": "2026-12-07T20:12:35Z",
+    "end": "2026-12-08T06:34:43Z",
+    "basis": "Actions creation time of matched completed attempts contributing this metric"
+  },
   "quantiles": {
-    "p5": 0.639298,
-    "p25": 0.96753,
-    "p50": 1.564311,
-    "p75": 5.179626,
-    "p95": 10.170615
+    "p5": 0.661769,
+    "p25": 0.87715,
+    "p50": 1.502477,
+    "p75": 5.109896,
+    "p95": 11.828379
+  },
+  "compared_lognormal": {
+    "log_mean": 0.791076,
+    "log_sigma": 1.019957,
+    "ks": 0.177983
   },
   "family": "bounded empirical quantile interpolation",
   "parameters": {
@@ -14,9 +24,18 @@
       0.01,
       0.05,
       0.1,
+      0.15,
       0.25,
+      0.35,
+      0.45,
       0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
       0.75,
+      0.8,
+      0.85,
       0.9,
       0.95,
       0.99,
@@ -24,86 +43,128 @@
     ],
     "values": [
       0.518841,
-      0.56591,
-      0.639298,
-      0.754057,
-      0.96753,
-      1.564311,
-      5.179626,
-      9.372442,
-      10.170615,
-      13.410121,
-      14.660264
+      0.585914,
+      0.661769,
+      0.711244,
+      0.774285,
+      0.87715,
+      1.146345,
+      1.429546,
+      1.502477,
+      1.64279,
+      2.881652,
+      3.961618,
+      4.496881,
+      5.109896,
+      6.455555,
+      8.256072,
+      9.774297,
+      11.828379,
+      16.260266,
+      18.381199
     ]
   },
   "goodness_of_fit": {
-    "method": "in-sample KS distance",
-    "value": 0.075708
+    "method": "in-sample KS distance (continuous interpolation; tied knots retain mass)",
+    "value": 0.041775
   },
-  "compared_lognormal": {
-    "log_mean": 0.809472,
-    "log_sigma": 0.994899,
-    "ks": 0.167655
+  "dependence": {
+    "spearman_aic_vs_request_count": 0.887416,
+    "spearman_aic_vs_total_output_tokens": 0.95269,
+    "spearman_aic_vs_summed_request_latency": 0.961672,
+    "request_output_rank_correlation": 0.469972,
+    "request_count": 814,
+    "gaussian_copula_coefficient": 0.965,
+    "latency_rank_calibration_sample_size": 6391,
+    "latency_rank_calibration_ms": [
+      4800,
+      14700,
+      32500,
+      46700,
+      57400,
+      76100,
+      96500,
+      117300,
+      128900,
+      140600,
+      153200,
+      168200,
+      185500,
+      203400,
+      227800,
+      256900,
+      303900,
+      415500,
+      701200,
+      1221000
+    ]
   },
+  "run_id": "48006710575",
+  "outcome": "proposed",
+  "fitted_at": "2026-12-08T07:12:05+00:00",
   "source_repositories": [
     "github/gh-aw"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "fitted_at": "2026-12-08T02:41:54+00:00",
-  "run_id": "47971626692",
-  "outcome": "proposed",
-  "evidence_window": {
-    "start": "2026-12-07T17:50:15Z",
-    "end": "2026-12-08T01:31:46Z",
-    "basis": "Actions creation time of matched completed attempts"
-  },
+  "notes": "Sum over distinct successful agent-phase proxy inference responses with known AIC, excluding classification, detection, and evals. The cohort measures observed inference spend, not main-agent attribution or full run billing.",
   "retained_window_union": [
     {
       "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-08T01:31:46Z"
+      "end": "2026-12-08T06:34:43Z"
     }
   ],
-  "window_merge": "Retained evidence windows from the last 30 days are unioned. Active fit is the latest deduplicated cohort; older aggregate-only evidence cannot be pooled without double-counting overlap.",
-  "notes": "Sum of observed nonnegative AIC from precisely the eligible chat completions, not all-phase spend. Existing synthetic pricing unchanged.",
+  "window_merge": "Union of measured intervals capped at 30 days. Active fit uses the latest deduplicated attempts only; older aggregate-only fits cannot be pooled across overlapping windows.",
   "previous_fit": {
-    "sample_size": 46,
+    "sample_size": 41,
     "evidence_window": {
-      "start": "2026-12-07T17:21:38Z",
-      "end": "2026-12-08T01:10:41Z",
-      "basis": "Actions creation time of matched completed attempts contributing this metric"
+      "start": "2026-12-07T17:50:15Z",
+      "end": "2026-12-08T01:31:46Z",
+      "basis": "Actions creation time of matched completed attempts"
     },
     "family": "bounded empirical quantile interpolation",
     "quantiles": {
-      "p5": 0.637209,
-      "p25": 1.017339,
-      "p50": 1.830297,
-      "p75": 6.553269,
-      "p95": 11.193833
+      "p5": 0.639298,
+      "p25": 0.96753,
+      "p50": 1.564311,
+      "p75": 5.179626,
+      "p95": 10.170615
     },
     "goodness_of_fit": {
       "method": "in-sample KS distance",
-      "value": 0.070804
+      "value": 0.075708
     }
   },
   "simulator": {
     "sample_size": 6416,
     "before_quantiles": {
-      "p25": 5.07765,
       "p5": 2.482125,
+      "p25": 5.07765,
       "p50": 7.8982,
       "p75": 11.706125,
       "p95": 21.7825
     },
     "after_quantiles": {
-      "p25": 5.07765,
-      "p5": 2.482125,
-      "p50": 7.8982,
-      "p75": 11.706125,
-      "p95": 21.7825
+      "p5": 0.660675,
+      "p25": 0.89245,
+      "p50": 1.5173,
+      "p75": 5.2033,
+      "p95": 11.91795
     },
     "relative_deviation_after": {
-      "p50": 4.048996,
-      "p95": 1.141709
+      "p50": 0.009866,
+      "p95": 0.007573
+    },
+    "spearman": {
+      "before": {
+        "count": 0.7831,
+        "output": 0.7161,
+        "latency": 0.7282
+      },
+      "after": {
+        "count": 0.8093,
+        "output": 0.9534,
+        "latency": 0.9623
+      }
     }
   }
 }

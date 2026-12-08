@@ -1,39 +1,24 @@
 {
   "sample_size": 0,
   "evidence_window": null,
-  "family": null,
-  "parameters": null,
   "quantiles": null,
+  "family": null,
+  "parameters": {},
   "goodness_of_fit": null,
+  "run_id": "48006710575",
+  "outcome": "proposed",
+  "fitted_at": "2026-12-08T07:12:05+00:00",
   "source_repositories": [
     "github/gh-aw"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "fitted_at": "2026-12-08T03:07:18+00:00",
-  "run_id": "47975089186",
-  "outcome": "proposed",
-  "notes": "No matched PR delivery, so there is no observed timing fit. Synthetic PRs reuse the existing event clock.",
-  "simulator": {
-    "sample_size": 510,
-    "before_quantiles": {
-      "p25": 84447.75,
-      "p5": 31538.65,
-      "p50": 136841,
-      "p75": 219035.25,
-      "p95": 499998.4
-    },
-    "after_quantiles": {
-      "p25": 84447.75,
-      "p5": 31538.65,
-      "p50": 136841,
-      "p75": 219035.25,
-      "p95": 499998.4
-    },
-    "relative_deviation_after": {
-      "p50": null,
-      "p95": null
-    }
-  },
+  "notes": "No observed PR deliveries; no timing fit. Synthetic PRs reuse the existing event clock.",
   "retained_window_union": [],
-  "window_merge": "Retain the union of available evidence intervals over 30 days. The active fit uses the latest deduplicated cohort; aggregate-only prior fits cannot be pooled without double-counting overlapping attempts."
+  "simulator": {
+    "sample_size": 335,
+    "quantiles": {
+      "p50": 138235,
+      "p95": 528397.2
+    }
+  }
 }

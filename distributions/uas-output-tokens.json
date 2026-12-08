@@ -1,160 +1,65 @@
 {
-  "sample_size": 548,
+  "sample_size": 814,
+  "evidence_window": {
+    "start": "2026-12-07T20:12:35Z",
+    "end": "2026-12-08T06:34:43Z",
+    "basis": "Actions creation time of matched completed attempts contributing this metric"
+  },
   "quantiles": {
-    "p5": 121.35,
-    "p25": 398.25,
-    "p50": 802,
-    "p75": 2949.25,
-    "p95": 8524.45
+    "p5": 111.65,
+    "p25": 348.5,
+    "p50": 757.5,
+    "p75": 2651.25,
+    "p95": 8484.55
   },
   "family": "bounded empirical quantile interpolation",
   "parameters": {
     "probabilities": [
       0,
-      0.01,
       0.05,
-      0.1,
-      0.15,
       0.25,
-      0.35,
-      0.45,
       0.5,
-      0.55,
-      0.6,
-      0.65,
-      0.7,
       0.75,
-      0.8,
-      0.85,
-      0.9,
       0.95,
-      0.99,
       1
     ],
     "values": [
-      70,
-      92,
-      121,
-      173,
-      243,
-      398,
-      536,
-      717,
-      802,
-      997,
-      1198,
-      1558,
-      2102,
-      2949,
-      3626,
-      4678,
-      6329,
-      8524,
-      14785,
+      56,
+      111.65,
+      348.5,
+      757.5,
+      2651.25,
+      8484.55,
       17769
     ]
   },
   "goodness_of_fit": {
-    "method": "in-sample KS distance (rounded sampling for integers)",
-    "value": 0.013465
+    "method": "in-sample KS distance",
+    "value": 0.067387
   },
-  "compared_lognormal": {
-    "log_mean": 6.886775,
-    "log_sigma": 1.306556,
-    "ks": 0.06199
-  },
+  "run_id": "48006710575",
+  "outcome": "proposed",
+  "fitted_at": "2026-12-08T07:12:05+00:00",
   "source_repositories": [
     "github/gh-aw"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "fitted_at": "2026-12-08T02:41:54+00:00",
-  "run_id": "47971626692",
-  "outcome": "proposed",
-  "evidence_window": {
-    "start": "2026-12-07T17:50:15Z",
-    "end": "2026-12-08T01:31:46Z",
-    "basis": "Actions creation time of matched completed attempts"
-  },
+  "notes": "Output tokens per distinct successful agent-phase inference proxy response, not per-run totals.",
   "retained_window_union": [
     {
       "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-08T01:31:46Z"
+      "end": "2026-12-08T06:34:43Z"
     }
   ],
-  "window_merge": "Retained evidence windows from the last 30 days are unioned. Active fit is the latest deduplicated cohort; older aggregate-only evidence cannot be pooled without double-counting overlap.",
-  "notes": "Positive outputTokens from distinct successful agent-phase chat completion responses with usage. Excludes routing classification, detection and evals. Not run-level output totals.",
-  "previous_fit": {
-    "sample_size": 659,
-    "evidence_window": {
-      "start": "2026-12-07T17:21:38Z",
-      "end": "2026-12-08T01:10:41Z",
-      "basis": "Actions creation time of matched completed attempts contributing this metric"
-    },
-    "family": "bounded empirical quantile interpolation",
-    "parameters": {
-      "probabilities": [
-        0,
-        0.01,
-        0.05,
-        0.1,
-        0.25,
-        0.5,
-        0.75,
-        0.9,
-        0.95,
-        0.99,
-        1
-      ],
-      "values": [
-        70,
-        92,
-        121,
-        168.4,
-        383.5,
-        837,
-        2986,
-        6468.6,
-        8693.6,
-        14800.3,
-        17769
-      ]
-    },
-    "quantiles": {
-      "p5": 121,
-      "p25": 383.5,
-      "p50": 837,
-      "p75": 2986,
-      "p95": 8693.6
-    },
-    "goodness_of_fit": {
-      "method": "in-sample KS distance",
-      "value": 0.063494
-    }
-  },
   "simulator": {
     "sample_size": 90258,
-    "before_quantiles": {
-      "p25": 220,
-      "p5": 116,
-      "p50": 349,
-      "p75": 479,
-      "p95": 584
-    },
-    "after_quantiles": {
-      "p25": 398,
-      "p5": 122,
-      "p50": 801,
-      "p75": 2923,
-      "p95": 8594.15
-    },
     "relative_deviation_after": {
-      "p50": 0.001247,
-      "p95": 0.008176
+      "p50": 0.057426,
+      "p95": 0.012918
+    },
+    "quantiles": {
+      "p50": 801,
+      "p95": 8594.15
     }
-  },
-  "output_latency_spearman": {
-    "observed": 0.97905,
-    "before": 0.981214,
-    "after": 0.981212
   }
 }

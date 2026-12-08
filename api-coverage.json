@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "c87674b01c735ac61984251b699b9753f272e067",
-  "run_id": "47975089186",
+  "source_sha": "6d722751d1b1dfedd018d369e671fe9fc02c2bc1",
+  "run_id": "48006710575",
   "outcome": "proposed",
-  "scan": "Prior source SHA not present in shallow checkout. Reconciled existing inventory against scoped collector, GitHub App, server, CLI, and simulator routes at the recorded base. PR detail coverage reflects the proposed patch.",
+  "scan": "Previous base SHA unavailable in the shallow checkout. Reconciled stored entries against current native/legacy collection, GitHub App, hosted server and CLI consumers and the simulator adapters. No routes changed in this patch.",
   "common_http": {
     "faults": [
       "healthy",
@@ -184,6 +184,7 @@
       "endpoint": "GET /repos/{owner}/{repo}/contents/{path}",
       "status": "partial",
       "consuming_sources": [
+        "internal/cli/setup_runtime.go",
         "server/internal/collectnative/inventory_github.go",
         "server/internal/githubapp/webhook_gateway_discovery.go"
       ],
@@ -219,14 +220,14 @@
         "server/internal/collectnative/discovery.go",
         "server/internal/collectnative/github.go"
       ],
-      "coverage": "Known lock workflow, page/per_page/Link, inclusive created lower bound/range, core quota headers."
+      "coverage": "Numeric synthetic workflow ID only. History supports page/per_page, Link rel=next and created bounds; workflow file identifiers and head_sha are not covered."
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/actions/runs/{id}",
       "status": "missing",
       "consuming_sources": [
-        "server/internal/collect/projector_remote_value_history.go",
-        "internal/cli/add_workflow_publish.go"
+        "internal/cli/add_workflow_publish.go",
+        "server/internal/collect/projector_remote_value_history.go"
       ],
       "coverage": "History offers attempts, not direct reads. Generic repository metadata fallback is wrong shape.",
       "backlog_id": "direct-run-detail"
@@ -270,8 +271,9 @@
       "endpoint": "GET /repos/{owner}/{repo}/actions/runs/{id}/artifacts",
       "status": "partial",
       "consuming_sources": [
-        "server/internal/collectnative/github.go",
-        "server/internal/collect/projector_remote_value_native.go"
+        "internal/cli/native_management_runtime.go",
+        "server/internal/collect/projector_remote_value_native.go",
+        "server/internal/collectnative/github.go"
       ],
       "coverage": "One usage artifact in history; no page/per_page behavior, expiry mix, or other named artifacts.",
       "backlog_id": "artifact-page-and-expiry"
@@ -388,7 +390,7 @@
         "server/internal/collect/projector_remote_value_history.go",
         "server/internal/collect/native_remote_value_dependabot.go"
       ],
-      "coverage": "No q, sort/order, pagination or incomplete_results shape.",
+      "coverage": "Missing q (including Dependabot PR search), sort/order, page/per_page, and incomplete_results shape.",
       "backlog_id": "issue-search"
     },
     {
@@ -449,8 +451,9 @@
       "endpoint": "GET /repos/{owner}/{repo}/releases",
       "status": "partial",
       "consuming_sources": [
-        "server/internal/collectnative/inventory_github.go",
-        "internal/cli/native_management.go"
+        "internal/cli/extension_update.go",
+        "internal/cli/native_management.go",
+        "server/internal/collectnative/inventory_github.go"
       ],
       "coverage": "Fixed upstream stable release or empty list; no size/page/channel variation.",
       "backlog_id": "releases-pagination"
@@ -631,6 +634,35 @@
       ],
       "coverage": "Gateway consumes an issue/PR label by exact name; simulator lacks a stateful synthetic label route.",
       "backlog_id": "rest-issue-label-removal"
+    },
+    {
+      "endpoint": "GET /.well-known/jwks (Actions OIDC issuer)",
+      "status": "simulated",
+      "consuming_sources": [
+        "server/internal/server/actions_oidc.go"
+      ],
+      "coverage": "Actions simulator serves the synthetic issuer JWKS for local verification.",
+      "simulator_sources": [
+        "server/internal/simulator/oidc.go"
+      ]
+    },
+    {
+      "endpoint": "POST /login/oauth/access_token",
+      "status": "missing",
+      "consuming_sources": [
+        "server/internal/server/oauth.go"
+      ],
+      "coverage": "No synthetic browser OAuth code exchange in the simulator. Provider OAuth is a separate boundary from GitHub REST and Actions OIDC.",
+      "backlog_id": "oauth-code-exchange"
+    },
+    {
+      "endpoint": "PUT /user/installations/{id}/repositories/{repository_id}",
+      "status": "missing",
+      "consuming_sources": [
+        "internal/cli/setup_hosted_cli.go"
+      ],
+      "coverage": "Operator setup attachment REST call; not simulated. No real mutation is proposed.",
+      "backlog_id": "user-installation-attach"
     }
   ]
 }

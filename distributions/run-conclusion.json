@@ -1,53 +1,43 @@
 {
-  "sample_size": 40,
+  "sample_size": 58,
   "evidence_window": {
-    "start": "2026-12-07T17:50:15Z",
-    "end": "2026-12-08T02:49:10Z",
-    "basis": "Actions creation time of matched attempts"
+    "start": "2026-12-07T20:12:35Z",
+    "end": "2026-12-08T06:34:43Z",
+    "basis": "Actions creation time of matched completed attempts contributing this metric"
   },
-  "family": "empirical categorical",
+  "family": "categorical",
   "parameters": {
-    "failure": 0.15,
-    "success": 0.85
+    "probabilities": {
+      "success": 0.913793,
+      "failure": 0.086207
+    }
   },
   "quantiles": null,
   "goodness_of_fit": {
-    "method": "maximum in-sample absolute frequency error after rounding",
+    "method": "maximum in-sample category frequency error",
     "value": 0
   },
+  "run_id": "48006710575",
+  "outcome": "proposed",
+  "fitted_at": "2026-12-08T07:12:05+00:00",
   "source_repositories": [
     "github/gh-aw"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "fitted_at": "2026-12-08T03:07:18+00:00",
-  "run_id": "47975089186",
-  "outcome": "proposed",
-  "notes": "UAS-matched completed attempts only; not an unbiased sample of fleet outcomes. Unobserved synthetic outcomes stay separate.",
-  "simulator": {
-    "counts": {
-      "failure": 1165,
-      "skipped": 2384,
-      "success": 6018,
-      "unobserved": 2433
-    },
-    "sample_size": 12000
-  },
+  "notes": "Completed mined attempts only; not an unbiased sample of fleet outcomes. Unobserved simulated outcomes are separate.",
   "retained_window_union": [
     {
       "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-08T02:49:10Z"
+      "end": "2026-12-08T06:34:43Z"
     }
   ],
-  "window_merge": "Retain the union of available evidence intervals over 30 days. The active fit uses the latest deduplicated cohort; aggregate-only prior fits cannot be pooled without double-counting overlapping attempts.",
-  "previous_fit": {
-    "run_id": "47971626692",
-    "sample_size": 41,
-    "evidence_window": {
-      "start": "2026-12-07T17:50:15Z",
-      "end": "2026-12-08T01:31:46Z",
-      "basis": "Actions creation time of matched completed attempts"
-    },
-    "family": "empirical categorical",
-    "quantiles": null
+  "simulator": {
+    "sample_size": 8000,
+    "fractions": {
+      "failure": 0.0975,
+      "success": 0.506375,
+      "unobserved": 0.198,
+      "skipped": 0.198125
+    }
   }
 }

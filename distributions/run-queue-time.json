@@ -1,12 +1,12 @@
 {
-  "sample_size": 40,
+  "sample_size": 58,
   "evidence_window": {
-    "start": "2026-12-07T17:50:15Z",
-    "end": "2026-12-08T02:49:10Z",
-    "basis": "Actions creation time of matched attempts"
+    "start": "2026-12-07T20:12:35Z",
+    "end": "2026-12-08T06:34:43Z",
+    "basis": "Actions creation time of matched completed attempts contributing this metric"
   },
   "family": null,
-  "parameters": null,
+  "parameters": {},
   "quantiles": {
     "p5": 0,
     "p25": 0,
@@ -15,56 +15,24 @@
     "p95": 0
   },
   "goodness_of_fit": null,
+  "run_id": "48006710575",
+  "outcome": "proposed",
+  "fitted_at": "2026-12-08T07:12:05+00:00",
   "source_repositories": [
     "github/gh-aw"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "fitted_at": "2026-12-08T03:07:18+00:00",
-  "run_id": "47975089186",
-  "outcome": "proposed",
-  "notes": "Actions started_at minus created_at in milliseconds. All matched values equal zero at second precision; no stochastic fit.",
-  "simulator": {
-    "sample_size": 12000,
-    "before_quantiles": {
-      "p25": 0,
-      "p5": 0,
-      "p50": 0,
-      "p75": 0,
-      "p95": 0
-    },
-    "after_quantiles": {
-      "p25": 0,
-      "p5": 0,
-      "p50": 0,
-      "p75": 0,
-      "p95": 0
-    },
-    "relative_deviation_after": {
-      "p50": null,
-      "p95": null
-    }
-  },
+  "notes": "Milliseconds from Actions created_at to started_at. All observations equal zero at source precision; no stochastic fit.",
   "retained_window_union": [
     {
       "start": "2026-12-07T16:25:03Z",
-      "end": "2026-12-08T02:49:10Z"
+      "end": "2026-12-08T06:34:43Z"
     }
   ],
-  "window_merge": "Retain the union of available evidence intervals over 30 days. The active fit uses the latest deduplicated cohort; aggregate-only prior fits cannot be pooled without double-counting overlapping attempts.",
-  "previous_fit": {
-    "run_id": "47971626692",
-    "sample_size": 41,
-    "evidence_window": {
-      "start": "2026-12-07T17:50:15Z",
-      "end": "2026-12-08T01:31:46Z",
-      "basis": "Actions creation time of matched completed attempts"
-    },
-    "family": null,
+  "simulator": {
+    "sample_size": 8000,
     "quantiles": {
-      "p5": 0,
-      "p25": 0,
       "p50": 0,
-      "p75": 0,
       "p95": 0
     }
   }

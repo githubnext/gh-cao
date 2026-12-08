@@ -1,114 +1,65 @@
 {
-  "sample_size": 548,
+  "sample_size": 814,
+  "evidence_window": {
+    "start": "2026-12-07T20:12:35Z",
+    "end": "2026-12-08T06:34:43Z",
+    "basis": "Actions creation time of matched completed attempts contributing this metric"
+  },
   "quantiles": {
-    "p5": 1402.05,
-    "p25": 2526.5,
-    "p50": 4293.5,
-    "p75": 12829.25,
-    "p95": 37181.45
+    "p5": 1349.3,
+    "p25": 2344.5,
+    "p50": 3899,
+    "p75": 11873,
+    "p95": 36901.55
   },
   "family": "bounded empirical quantile interpolation",
   "parameters": {
     "probabilities": [
       0,
-      0.01,
       0.05,
-      0.1,
       0.25,
       0.5,
       0.75,
-      0.9,
       0.95,
-      0.99,
       1
     ],
     "values": [
       645,
-      1013.7,
-      1402.05,
-      1675.2,
-      2526.5,
-      4293.5,
-      12829.25,
-      28372.5,
-      37181.45,
-      61316.16,
+      1349.3,
+      2344.5,
+      3899,
+      11873,
+      36901.55,
       78317
     ]
   },
   "goodness_of_fit": {
-    "method": "in-sample KS distance (rounded sampling for integers)",
-    "value": 0.048559
+    "method": "in-sample KS distance",
+    "value": 0.05214
   },
-  "compared_lognormal": {
-    "log_mean": 8.636826,
-    "log_sigma": 1.056843,
-    "ks": 0.120737
-  },
+  "run_id": "48006710575",
+  "outcome": "proposed",
+  "fitted_at": "2026-12-08T07:12:05+00:00",
   "source_repositories": [
     "github/gh-aw"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "fitted_at": "2026-12-08T02:41:54+00:00",
-  "run_id": "47971626692",
-  "outcome": "proposed",
-  "evidence_window": {
-    "start": "2026-12-07T17:50:15Z",
-    "end": "2026-12-08T01:31:46Z",
-    "basis": "Actions creation time of matched completed attempts"
-  },
+  "notes": "Milliseconds from distinct successful agent-phase inference proxy responses.",
   "retained_window_union": [
     {
       "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-08T01:31:46Z"
+      "end": "2026-12-08T06:34:43Z"
     }
   ],
-  "window_merge": "Retained evidence windows from the last 30 days are unioned. Active fit is the latest deduplicated cohort; older aggregate-only evidence cannot be pooled without double-counting overlap.",
-  "notes": "Positive durationMs from the same eligible requests as the output-token fit.",
-  "previous_fit": {
-    "sample_size": 659,
-    "evidence_window": {
-      "start": "2026-12-07T17:21:38Z",
-      "end": "2026-12-08T01:10:41Z",
-      "basis": "Actions creation time of matched completed attempts contributing this metric"
-    },
-    "family": "bounded empirical quantile interpolation",
-    "quantiles": {
-      "p5": 1416.6,
-      "p25": 2571,
-      "p50": 4346,
-      "p75": 13301,
-      "p95": 37679.2
-    },
-    "goodness_of_fit": {
-      "method": "in-sample KS distance",
-      "value": 0.049538
-    }
-  },
   "simulator": {
     "sample_size": 90258,
-    "before_quantiles": {
-      "p25": 2769,
-      "p5": 1526,
-      "p50": 4617,
-      "p75": 14525,
-      "p95": 41939.45
-    },
-    "after_quantiles": {
-      "p25": 2769,
-      "p5": 1526,
-      "p50": 4617,
-      "p75": 14525,
-      "p95": 41939.45
-    },
     "relative_deviation_after": {
-      "p50": 0.075346,
-      "p95": 0.127967
+      "p50": 0.18415,
+      "p95": 0.136523
+    },
+    "quantiles": {
+      "p50": 4617,
+      "p95": 41939.45
     }
-  },
-  "output_latency_spearman": {
-    "observed": 0.97905,
-    "before": 0.981214,
-    "after": 0.981212
   }
 }

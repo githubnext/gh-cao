@@ -1,0 +1,66 @@
+{
+  "id": "proxy-aic",
+  "run_id": "48006710575",
+  "outcome": "proposed",
+  "pr_title": "[simulator-realism] Calibrate synthetic proxy AI Credits per session",
+  "source_repositories": [
+    "github/gh-aw"
+  ],
+  "evidence_window": {
+    "start": "2026-12-07T20:12:35Z",
+    "end": "2026-12-08T06:34:43Z",
+    "basis": "Actions creation time of matched completed attempts contributing this metric"
+  },
+  "sample_size": 58,
+  "governance_note": "Aggregate-only telemetry; no real content retained. No endpoint or archive member changes.",
+  "goodness_of_fit": {
+    "method": "in-sample KS distance (continuous interpolation; tied knots retain mass)",
+    "value": 0.041775
+  },
+  "simulator": {
+    "sample_size": 6416,
+    "before_quantiles": {
+      "p5": 2.482125,
+      "p25": 5.07765,
+      "p50": 7.8982,
+      "p75": 11.706125,
+      "p95": 21.7825
+    },
+    "after_quantiles": {
+      "p5": 0.660675,
+      "p25": 0.89245,
+      "p50": 1.5173,
+      "p75": 5.2033,
+      "p95": 11.91795
+    },
+    "relative_deviation_after": {
+      "p50": 0.009866,
+      "p95": 0.007573
+    },
+    "spearman": {
+      "before": {
+        "count": 0.7831,
+        "output": 0.7161,
+        "latency": 0.7282
+      },
+      "after": {
+        "count": 0.8093,
+        "output": 0.9534,
+        "latency": 0.9623
+      }
+    }
+  },
+  "validation": [
+    "gofmt -l ./internal/simulator (no output)",
+    "go vet ./internal/simulator/... (pass)",
+    "go test ./internal/simulator/... ./internal/collectnative/... ./cmd/cao-dashboard/... (pass)",
+    "Focused regression fails with previous renderer (expected)."
+  ],
+  "history": [
+    {
+      "run_id": "48006710575",
+      "outcome": "proposed",
+      "pr_title": "[simulator-realism] Calibrate synthetic proxy AI Credits per session"
+    }
+  ]
+}

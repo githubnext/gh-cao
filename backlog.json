@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "47975089186",
+  "run_id": "48006710575",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "Proposed exact historical open PR detail only. No calibrated generation change; zero observed PR deliveries in a selected window. Next alternate to realism.",
+  "last_kind": "realism",
+  "notes": "Proposed session proxy-AIC calibration only. Next alternate to api-surface; current highest-priority API gap is the workflow-run head_sha filter.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -53,9 +53,9 @@
       "title": "Fit session wall time including non-request intervals",
       "status": "todo",
       "priority": 92,
-      "evidence": "Latest n=28; observed p50/p95 197354/529626 vs synthetic 131022/420887. See distributions/session-duration.json.",
+      "evidence": "Matched 38 attempts; observed p50/p95 191965/500997 ms vs synthetic 131023/420887 ms. Median is 32% low.",
       "pr": null,
-      "run_id": "47971626692"
+      "run_id": "48006710575"
     },
     {
       "id": "uas-turn-count",
@@ -63,9 +63,9 @@
       "title": "Model assistant turns separately from proxy requests",
       "status": "todo",
       "priority": 90,
-      "evidence": "Latest n=41; observed p50/p95 11/21 vs synthetic 4/19. See distributions/uas-turn-count.json.",
+      "evidence": "Matched 58 attempts; observed p50/p95 10.5/29.45 vs synthetic 4/19. Both differ by >20%.",
       "pr": null,
-      "run_id": "47971626692"
+      "run_id": "48006710575"
     },
     {
       "id": "repo-conditional-reads",
@@ -94,19 +94,19 @@
       "title": "Fit native workflow run elapsed time",
       "status": "todo",
       "priority": 86,
-      "evidence": "Matched n=40; observed p50/p95 580000/996600 ms versus synthetic 0/0. See distributions/run-elapsed-time.json.",
+      "evidence": "58 completed matched attempts; p50/p95 549500/996000 ms vs 0/0 from the native run payload.",
       "pr": null,
-      "run_id": "47975089186"
+      "run_id": "48006710575"
     },
     {
       "id": "proxy-aic",
       "kind": "realism",
       "title": "Calibrate successful request AI Credits per session",
-      "status": "todo",
+      "status": "done",
       "priority": 94,
-      "evidence": "Latest n=41; observed p50/p95 1.56431/10.1706 vs synthetic 7.8982/21.7825. See distributions/proxy-aic.json.",
-      "pr": null,
-      "run_id": "47971626692"
+      "evidence": "Matched 58 attempts; observed p50/p95 1.5025/11.8284, simulator 7.8982/21.7825 before and 1.5173/11.9180 after. See distributions/proxy-aic.json.",
+      "pr": "[simulator-realism] Calibrate synthetic proxy AI Credits per session",
+      "run_id": "48006710575"
     },
     {
       "id": "actions-secret-metadata",
@@ -502,8 +502,8 @@
       "status": "todo",
       "priority": 87,
       "pr": null,
-      "run_id": "47975089186",
-      "evidence": "Matched n=12; observed p50/p95 480581/515816 ms versus synthetic 135391/414445. Median is 72% low. See distributions/issue-publication-delay.json."
+      "run_id": "48006710575",
+      "evidence": "18 matched deliveries; p50/p95 436472/507835 ms vs synthetic 133146/399132 ms. Median is 69% low."
     },
     {
       "id": "issue-publication-count",
@@ -512,8 +512,8 @@
       "status": "todo",
       "priority": 83,
       "pr": null,
-      "run_id": "47975089186",
-      "evidence": "12/34 successful matched attempts publish an issue (35.29%) vs synthetic 24.44%; p50/p95 agree but the simulated Bernoulli rate is 31% lower. See distributions/issue-publication-count.json."
+      "run_id": "48006710575",
+      "evidence": "18/53 successful matched attempts publish an issue vs synthetic near 25%; count p50/p95 agree. Need a representative workflow cohort for rate calibration."
     },
     {
       "id": "repository-commit-list",
@@ -576,8 +576,8 @@
       "priority": 78,
       "status": "todo",
       "pr": null,
-      "evidence": "Latest p95 25 vs 31 synthetic (24% high, n=41); previous n=46 cohort p95 31.25. Require independent cohort coverage before refitting.",
-      "run_id": "47971626692"
+      "evidence": "58 matched attempts; synthetic p50/p95 12/31 vs observed 11.5/33.45. Prior window had a shorter tail; validate independent workflow cohorts first.",
+      "run_id": "48006710575"
     },
     {
       "id": "usage-archive-size-fidelity",
@@ -586,8 +586,8 @@
       "priority": 74,
       "status": "todo",
       "pr": null,
-      "evidence": "Latest run summary download-byte p50/p95 806637/1848609 vs usage ZIP 2438.5/4132.25. Confirm per-artifact byte coverage before fitting; run-level downloads and individual ZIPs are not interchangeable.",
-      "run_id": "47971626692"
+      "evidence": "58 run summaries vs 1200 synthetic usage ZIPs. Real total download bytes and single usage ZIP sizes are not directly comparable; no real ZIPs were retained.",
+      "run_id": "48006710575"
     },
     {
       "id": "workflow-run-head-sha-filter",
@@ -605,9 +605,9 @@
       "title": "Validate PR publication probability by workflow cohort",
       "status": "blocked",
       "priority": 82,
-      "evidence": "Synthetic p95 is 1 vs observed 0 (12,000 synthetic runs; 34 real eligible attempts, zero deliveries). Relative deviation from zero is undefined. One-sided exact 95% upper bound of 8.43% is near the synthetic 8.47%, and this is not a representative PR-capable cohort. Need delivery-positive and representative windows before calibration.",
+      "evidence": "Zero deliveries on 53 successful attempts; one-sided exact 95% upper bound 5.5%, assuming independent attempts. Synthetic p95 is 1. Relative error from observed zero is undefined; require a representative PR-capable cohort.",
       "pr": null,
-      "run_id": "47975089186"
+      "run_id": "48006710575"
     },
     {
       "id": "org-actions-variable-list",
@@ -628,6 +628,26 @@
       "evidence": "Gateway consumes an issue/PR label by exact name; simulator lacks a stateful synthetic label route.",
       "pr": null,
       "run_id": "47975089186"
+    },
+    {
+      "id": "oauth-code-exchange",
+      "kind": "api-surface",
+      "title": "Simulate POST /login/oauth/access_token",
+      "status": "todo",
+      "priority": 49,
+      "evidence": "No synthetic browser OAuth code exchange in the simulator. Provider OAuth is a separate boundary from GitHub REST and Actions OIDC.",
+      "pr": null,
+      "run_id": "48006710575"
+    },
+    {
+      "id": "user-installation-attach",
+      "kind": "api-surface",
+      "title": "Simulate PUT /user/installations/{id}/repositories/{repository_id}",
+      "status": "todo",
+      "priority": 49,
+      "evidence": "Operator setup attachment REST call; not simulated. No real mutation is proposed.",
+      "pr": null,
+      "run_id": "48006710575"
     }
   ]
 }

@@ -1,109 +1,65 @@
 {
-  "sample_size": 28,
+  "sample_size": 38,
+  "evidence_window": {
+    "start": "2026-12-07T20:22:12Z",
+    "end": "2026-12-08T06:34:43Z",
+    "basis": "Actions creation time of matched completed attempts contributing this metric"
+  },
   "quantiles": {
-    "p5": 13342,
-    "p25": 23710.5,
-    "p50": 197354.5,
-    "p75": 309772.75,
-    "p95": 529625.6
+    "p5": 14264.5,
+    "p25": 38368.25,
+    "p50": 191964.5,
+    "p75": 316776.75,
+    "p95": 500997.25
   },
   "family": "bounded empirical quantile interpolation",
   "parameters": {
     "probabilities": [
       0,
-      0.01,
       0.05,
-      0.1,
       0.25,
       0.5,
       0.75,
-      0.9,
       0.95,
-      0.99,
       1
     ],
     "values": [
       12582,
-      12685.14,
-      13342,
-      14359,
-      23710.5,
-      197354.5,
-      309772.75,
-      505718.5,
-      529625.6,
-      563679.18,
+      14264.5,
+      38368.25,
+      191964.5,
+      316776.75,
+      500997.25,
       575901
     ]
   },
   "goodness_of_fit": {
-    "method": "in-sample KS distance (rounded sampling for integers)",
-    "value": 0.065202
+    "method": "in-sample KS distance",
+    "value": 0.112181
   },
-  "compared_lognormal": {
-    "log_mean": 11.616464,
-    "log_sigma": 1.354649,
-    "ks": 0.188621
-  },
+  "run_id": "48006710575",
+  "outcome": "proposed",
+  "fitted_at": "2026-12-08T07:12:05+00:00",
   "source_repositories": [
     "github/gh-aw"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "fitted_at": "2026-12-08T02:41:54+00:00",
-  "run_id": "47971626692",
-  "outcome": "proposed",
-  "evidence_window": {
-    "start": "2026-12-07T17:50:15Z",
-    "end": "2026-12-08T01:31:46Z",
-    "basis": "Actions creation time of matched completed attempts"
-  },
+  "notes": "Milliseconds from unambiguous top-level agent-phase session.result.durationMs; comparable to the synthetic agent event clock, which currently lacks time outside requests/tools.",
   "retained_window_union": [
     {
       "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-08T01:31:46Z"
+      "end": "2026-12-08T06:34:43Z"
     }
   ],
-  "window_merge": "Retained evidence windows from the last 30 days are unioned. Active fit is the latest deduplicated cohort; older aggregate-only evidence cannot be pooled without double-counting overlap.",
-  "notes": "Unambiguous top-level agent-phase session.result.durationMs; not substituted with Actions elapsed time.",
-  "previous_fit": {
-    "sample_size": 32,
-    "evidence_window": {
-      "start": "2026-12-07T17:21:38Z",
-      "end": "2026-12-08T01:10:41Z",
-      "basis": "Actions creation time of matched completed attempts contributing this metric"
-    },
-    "family": "bounded empirical quantile interpolation",
-    "quantiles": {
-      "p5": 12792.1,
-      "p25": 33939.5,
-      "p50": 213769,
-      "p75": 331119,
-      "p95": 529048.8
-    },
-    "goodness_of_fit": {
-      "method": "in-sample KS distance",
-      "value": 0.075218
-    }
-  },
   "simulator": {
     "sample_size": 6416,
-    "before_quantiles": {
-      "p25": 78906.75,
-      "p5": 31565.5,
-      "p50": 131022.5,
-      "p75": 207495.75,
-      "p95": 420886.75
-    },
-    "after_quantiles": {
-      "p25": 78906.75,
-      "p5": 31565.5,
-      "p50": 131022.5,
-      "p75": 207495.75,
-      "p95": 420886.75
-    },
     "relative_deviation_after": {
-      "p50": 0.336106,
-      "p95": 0.205313
+      "p50": -0.317465,
+      "p95": -0.159902
+    },
+    "quantiles": {
+      "p50": 131022.5,
+      "p95": 420886.75
     }
   }
 }

@@ -1,102 +1,65 @@
 {
-  "sample_size": 12,
+  "sample_size": 18,
   "evidence_window": {
-    "start": "2026-12-07T17:50:15Z",
-    "end": "2026-12-07T23:33:45Z",
-    "basis": "Actions creation time of matched attempts"
+    "start": "2026-12-07T20:12:35Z",
+    "end": "2026-12-08T05:12:49Z",
+    "basis": "Actions creation time of matched completed attempts contributing this metric"
+  },
+  "quantiles": {
+    "p5": 348448.5,
+    "p25": 410562.75,
+    "p50": 436471.5,
+    "p75": 470007.25,
+    "p95": 507835.1
   },
   "family": "bounded empirical quantile interpolation",
   "parameters": {
     "probabilities": [
       0,
-      0.01,
       0.05,
-      0.1,
       0.25,
       0.5,
       0.75,
-      0.9,
       0.95,
-      0.99,
       1
     ],
     "values": [
-      434234,
-      434531.55,
-      435721.75,
-      437871.8,
-      446722.25,
-      480581,
-      502191.5,
-      511797.2,
-      515815.7,
-      519083.14,
+      338325,
+      348448.5,
+      410562.75,
+      436471.5,
+      470007.25,
+      507835.1,
       519900
     ]
   },
-  "quantiles": {
-    "p5": 435721.75,
-    "p25": 446722.25,
-    "p50": 480581,
-    "p75": 502191.5,
-    "p95": 515815.7
-  },
   "goodness_of_fit": {
     "method": "in-sample KS distance",
-    "value": 0.159713
+    "value": 0.145076
   },
-  "compared_lognormal_ks": 0.235625,
+  "run_id": "48006710575",
+  "outcome": "proposed",
+  "fitted_at": "2026-12-08T07:12:05+00:00",
   "source_repositories": [
     "github/gh-aw"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "fitted_at": "2026-12-08T03:07:18+00:00",
-  "run_id": "47975089186",
-  "outcome": "proposed",
-  "notes": "Milliseconds from Actions creation to the successful issue delivery event in the safe_outputs phase, not the run completion clock.",
-  "simulator": {
-    "sample_size": 1471,
-    "before_quantiles": {
-      "p25": 79387.5,
-      "p5": 33277,
-      "p50": 135391,
-      "p75": 208372.5,
-      "p95": 414445
-    },
-    "after_quantiles": {
-      "p25": 79387.5,
-      "p5": 33277,
-      "p50": 135391,
-      "p75": 208372.5,
-      "p95": 414445
-    },
-    "relative_deviation_after": {
-      "p50": 0.718276,
-      "p95": 0.196525
-    }
-  },
+  "notes": "Milliseconds from Actions creation to the successful issue delivery event in the safe_outputs phase.",
   "retained_window_union": [
     {
       "start": "2026-12-07T16:25:03Z",
-      "end": "2026-12-07T23:33:45Z"
+      "end": "2026-12-08T05:12:49Z"
     }
   ],
-  "window_merge": "Retain the union of available evidence intervals over 30 days. The active fit uses the latest deduplicated cohort; aggregate-only prior fits cannot be pooled without double-counting overlapping attempts.",
-  "previous_fit": {
-    "run_id": "47949459942",
-    "sample_size": 18,
-    "evidence_window": {
-      "start": "2026-12-07T16:25:03Z",
-      "end": "2026-12-07T23:33:45Z",
-      "basis": "Actions creation time of contributing matched attempts"
+  "simulator": {
+    "sample_size": 1014,
+    "relative_deviation_after": {
+      "p50": -0.69495,
+      "p95": -0.214053
     },
-    "family": "lognormal",
     "quantiles": {
-      "p5": 433950.65,
-      "p25": 447071.5,
-      "p50": 478672.5,
-      "p75": 504534.5,
-      "p95": 536037.4
+      "p50": 133145.5,
+      "p95": 399131.55
     }
   }
 }
