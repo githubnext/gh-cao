@@ -1,0 +1,51 @@
+{
+  "run_id": "48187034424",
+  "outcome": "proposed",
+  "title": "Calibrate synthetic assistant turns from proxy request counts",
+  "pr": "[simulator-realism] Calibrate synthetic assistant turns from proxy request counts",
+  "distribution": "distributions/uas-turn-count.json",
+  "sample_size": 45,
+  "pooled_marginal_sample_size": 110,
+  "evidence_window": {
+    "start": "2026-12-08T14:58:39Z",
+    "end": "2026-12-08T23:18:53Z"
+  },
+  "source_repositories": [
+    "One canonical public gh-aw upstream (configured mining source; coordinate omitted)"
+  ],
+  "goodness_of_fit": {
+    "method": "in-sample KS on turn-count marginal with observed request mix",
+    "value": 0.0376
+  },
+  "synthetic_sample_size": 6416,
+  "target": {
+    "p5": 5,
+    "p25": 7,
+    "p50": 12,
+    "p75": 17,
+    "p95": 28.55
+  },
+  "simulator": {
+    "before": {
+      "p5": 2,
+      "p25": 3,
+      "p50": 4,
+      "p75": 5,
+      "p95": 19
+    },
+    "after": {
+      "p5": 4,
+      "p25": 8,
+      "p50": 12,
+      "p75": 16,
+      "p95": 26
+    }
+  },
+  "evidence": "Only session.result.numTurns changes; request and non-turn quantiles are unchanged. Go formatting, vet, and the specified package tests passed.",
+  "history": [
+    {
+      "run_id": "48187034424",
+      "outcome": "proposed"
+    }
+  ]
+}

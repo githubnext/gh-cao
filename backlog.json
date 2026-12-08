@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "48159884765",
+  "run_id": "48187034424",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "Proposed usage artifact pagination and retention. Alternate to realism next. The mined downloads do not measure provider expiry or compressed per-archive sizes.",
+  "last_kind": "realism",
+  "notes": "Proposed request-conditioned turn counts. Alternate to API surface next. Session duration still needs the underlying proxy-time cohort fit; padding the gap would contradict measured idle time.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -73,63 +73,64 @@
       "id": "session-duration",
       "kind": "realism",
       "title": "Fit session wall time including non-request intervals",
-      "status": "todo",
+      "status": "blocked",
       "priority": 92,
-      "evidence": "Fresh successes show that the simulator wall-time median is low and successful proxy intervals account for most wall time. Fit coherent request workload cohorts before changing the session clock; adding idle time would contradict measured idle gaps.",
+      "evidence": "Fresh successful Copilot median 315 s versus 135 s synthetic; summed proxy time explains most of this gap. Blocked on a request-workload cohort fit that preserves calibrated per-request latency and avoids inventing idle intervals.",
       "pr": null,
-      "run_id": "48131330442",
+      "run_id": "48187034424",
       "latest_comparison": {
-        "run_id": "48131330442",
-        "sample_size": 42,
+        "run_id": "48187034424",
+        "sample_size": 38,
         "source": {
-          "p5": 18740,
-          "p25": 116660,
-          "p50": 218220,
-          "p75": 367110,
-          "p95": 494020
+          "p5": 20189.6,
+          "p25": 163666.75,
+          "p50": 314755.5,
+          "p75": 428853,
+          "p95": 510185.7
         },
         "simulator": {
-          "p5": 33070.6,
-          "p25": 80243.5,
-          "p50": 134864,
-          "p75": 227595,
-          "p95": 487212.25
+          "p5": 32561,
+          "p25": 79539,
+          "p50": 135354,
+          "p75": 228842,
+          "p95": 483459
         },
         "deviation": {
-          "p50": -0.382,
-          "p95": -0.0138
+          "p50": -0.57,
+          "p95": -0.0524
         }
-      }
+      },
+      "blocked_by": "proxy-session-latency-cohorts"
     },
     {
       "id": "uas-turn-count",
       "kind": "realism",
-      "title": "Model assistant turns separately from proxy requests",
-      "status": "todo",
+      "title": "Calibrate synthetic assistant turns from proxy request counts",
+      "status": "done",
       "priority": 90,
-      "evidence": "Refreshed pooled categorical diagnostic; inspect requested assistant turns independently of proxy request count and preserve both marginals.",
-      "pr": null,
-      "run_id": "48131330442",
+      "evidence": "Proposed count in session.result; no request, tool, steering or timestamp changes. Conditional KS 0.0376 across 45 Copilot attempts. Pooled target median 12, p95 28.55.",
+      "pr": "[simulator-realism] Calibrate synthetic assistant turns from proxy request counts",
+      "run_id": "48187034424",
       "latest_comparison": {
-        "run_id": "48131330442",
-        "sample_size": 90,
+        "run_id": "48187034424",
+        "sample_size": 110,
         "source": {
           "p5": 5,
           "p25": 7,
-          "p50": 11,
-          "p75": 16.75,
+          "p50": 12,
+          "p75": 17,
           "p95": 28.55
         },
         "simulator": {
-          "p5": 2,
-          "p25": 3,
-          "p50": 4,
-          "p75": 5,
-          "p95": 19
+          "p5": 4,
+          "p25": 8,
+          "p50": 12,
+          "p75": 16,
+          "p95": 26
         },
         "deviation": {
-          "p50": -0.6364,
-          "p95": -0.3345
+          "p50": 0,
+          "p95": -0.0893
         }
       }
     },
@@ -835,6 +836,112 @@
       "pr": null,
       "run_id": "48131330442",
       "evidence": "Fresh successful attempts show a heavier p95 for exclusive tool time. Validate cohort stability and refit the budget independently of call count."
+    },
+    {
+      "id": "oauth-token-cleanup",
+      "kind": "api-surface",
+      "title": "Simulate OAuth token cleanup in the synthetic provider",
+      "status": "todo",
+      "priority": 49,
+      "evidence": "Hosted OAuth consumes DELETE /applications/{client_id}/token. Do not invoke the live endpoint.",
+      "pr": null,
+      "run_id": "48187034424"
+    },
+    {
+      "id": "proxy-session-latency-cohorts",
+      "kind": "realism",
+      "title": "Fit summed proxy time by synthetic session workload cohort",
+      "status": "todo",
+      "priority": 91,
+      "evidence": "Session proxy wall-time median is low despite calibrated per-request durations; fit within-session workload relationships without artificially adding idle time.",
+      "pr": null,
+      "run_id": "48187034424",
+      "latest_comparison": {
+        "run_id": "48187034424",
+        "sample_size": 38,
+        "source": {
+          "p5": 18919.55,
+          "p25": 137315.25,
+          "p50": 285472,
+          "p75": 361871.75,
+          "p95": 446458.95
+        },
+        "simulator": {
+          "p5": 31482,
+          "p25": 77786,
+          "p50": 130563,
+          "p75": 208095,
+          "p95": 414829
+        },
+        "deviation": {
+          "p50": -0.5426,
+          "p95": -0.0708
+        }
+      }
+    },
+    {
+      "id": "session-output-token-total-cohorts",
+      "kind": "realism",
+      "title": "Match session output-token totals by workload cohort",
+      "status": "todo",
+      "priority": 81,
+      "evidence": "Per-call calibration does not guarantee matching per-session totals. Diagnose within-session aggregation and workflow mix.",
+      "pr": null,
+      "run_id": "48187034424",
+      "latest_comparison": {
+        "run_id": "48187034424",
+        "sample_size": 38,
+        "source": {
+          "p5": 3984.5,
+          "p25": 30517,
+          "p50": 62718.5,
+          "p75": 82982.25,
+          "p95": 101436.55
+        },
+        "simulator": {
+          "p5": 5336,
+          "p25": 14203,
+          "p50": 24754,
+          "p75": 39739,
+          "p95": 81647
+        },
+        "deviation": {
+          "p50": -0.6053,
+          "p95": -0.1951
+        }
+      }
+    },
+    {
+      "id": "session-proxy-aic-cohorts",
+      "kind": "realism",
+      "title": "Check proxy AI Credit differences across workload cohorts",
+      "status": "todo",
+      "priority": 80,
+      "evidence": "Fresh successful Copilot attempts have a higher median than both retained and simulated fits. Inspect cohort composition before retuning the calibrated proxy charge model.",
+      "pr": null,
+      "run_id": "48187034424",
+      "latest_comparison": {
+        "run_id": "48187034424",
+        "sample_size": 38,
+        "source": {
+          "p5": 0.889,
+          "p25": 2.674,
+          "p50": 6.053,
+          "p75": 7.965,
+          "p95": 11.439
+        },
+        "simulator": {
+          "p5": 0.6605,
+          "p25": 0.8852,
+          "p50": 1.5181,
+          "p75": 5.2028,
+          "p95": 12.0757
+        },
+        "deviation": {
+          "p50": -0.7492,
+          "p95": 0.0557
+        }
+      }
     }
   ]
 }

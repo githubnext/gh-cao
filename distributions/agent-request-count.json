@@ -1,181 +1,190 @@
 {
-  "run_id": "48131330442",
+  "run_id": "48187034424",
   "outcome": "no-change",
-  "fitted_at": "2026-12-08T18:42:46+00:00",
+  "fitted_at": "2026-12-08T23:38:11+00:00",
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "sample_size": 91,
+  "sample_size": 111,
   "evidence_window": {
     "start": "2026-12-07T20:12:35Z",
-    "end": "2026-12-08T18:12:05Z",
-    "basis": "Actions creation time of matched completed attempts contributing this metric"
+    "end": "2026-12-08T23:18:53Z",
+    "basis": "Actions creation time of matched completed attempts with version-1 UAS evidence"
   },
   "retained_window_union": [
     {
       "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-08T18:12:05Z"
+      "end": "2026-12-08T23:18:53Z"
     }
   ],
   "source_repositories": [
-    "one canonical upstream gh-aw repository (configured mining source)"
+    "One canonical public gh-aw upstream (configured mining source; coordinate omitted)"
   ],
-  "family": "discrete empirical categorical",
+  "family": "discrete empirical categorical marginal",
   "parameters": {
     "probability_mass": [
       [
         5,
-        0.10989
+        0.108108
       ],
       [
         6,
-        0.098901
+        0.09009
       ],
       [
         7,
-        0.065934
+        0.054054
       ],
       [
         8,
-        0.043956
+        0.036036
       ],
       [
         9,
-        0.021978
+        0.027027
       ],
       [
         10,
-        0.087912
+        0.072072
       ],
       [
         11,
-        0.054945
+        0.072072
       ],
       [
         12,
-        0.021978
+        0.036036
       ],
       [
         13,
-        0.054945
+        0.045045
       ],
       [
         14,
-        0.032967
+        0.045045
       ],
       [
         15,
-        0.054945
+        0.045045
       ],
       [
         16,
-        0.043956
+        0.036036
       ],
       [
         17,
-        0.032967
+        0.027027
       ],
       [
         18,
-        0.021978
+        0.027027
       ],
       [
         19,
-        0.021978
+        0.045045
       ],
       [
         20,
-        0.043956
+        0.036036
       ],
       [
         21,
-        0.010989
+        0.009009
       ],
       [
         22,
-        0.021978
+        0.018018
       ],
       [
         23,
-        0.010989
+        0.018018
       ],
       [
         24,
-        0.021978
+        0.018018
       ],
       [
         28,
-        0.010989
+        0.009009
       ],
       [
         29,
-        0.032967
+        0.036036
       ],
       [
         30,
-        0.010989
+        0.009009
+      ],
+      [
+        31,
+        0.009009
       ],
       [
         33,
-        0.021978
+        0.018018
       ],
       [
         36,
-        0.021978
+        0.018018
       ],
       [
         37,
-        0.010989
+        0.009009
+      ],
+      [
+        39,
+        0.018018
       ],
       [
         54,
-        0.010989
+        0.009009
       ]
     ]
   },
   "quantiles": {
     "p5": 5,
-    "p25": 7,
-    "p50": 12,
-    "p75": 18.5,
-    "p95": 33
-  },
-  "goodness_of_fit": {
-    "method": "maximum CDF rounding error vs empirical mass",
-    "value": 0.000001
+    "p25": 7.5,
+    "p50": 13,
+    "p75": 19,
+    "p95": 34.5
   },
   "fresh_window": {
-    "start": "2026-12-08T12:02:26Z",
-    "end": "2026-12-08T18:12:05Z",
-    "basis": "Actions creation time of matched completed attempts contributing this metric",
-    "sample_size": 33,
+    "start": "2026-12-08T12:34:12Z",
+    "end": "2026-12-08T23:18:53Z",
+    "basis": "Actions creation time of matched completed attempts with version-1 UAS evidence",
+    "sample_size": 54,
     "quantiles": {
-      "p5": 6,
-      "p25": 9,
-      "p50": 13,
-      "p75": 20,
-      "p95": 31.2
-    }
+      "p5": 5,
+      "p25": 9.25,
+      "p50": 14,
+      "p75": 19,
+      "p95": 33.4
+    },
+    "strictly_new_samples": 20
+  },
+  "goodness_of_fit": {
+    "method": "maximum absolute CDF rounding error vs empirical mass",
+    "value": 0.000001
   },
   "simulator": {
     "before": {
-      "sample_size": 6018,
+      "sample_size": 6416,
       "quantiles": {
         "p5": 5,
         "p25": 8,
         "p50": 12,
-        "p75": 18,
+        "p75": 17,
         "p95": 31
       }
     },
     "after": {
-      "sample_size": 6018,
+      "sample_size": 6416,
       "quantiles": {
         "p5": 5,
         "p25": 8,
         "p50": 12,
-        "p75": 18,
+        "p75": 17,
         "p95": 31
       }
     }
   },
-  "notes": "Prior histogram counts recovered exactly at the stored precision and pooled only with strictly later attempts with identifiable main-agent sessions. Real pooled sample is mixed conclusions; comparator reports successful synthetic sessions (turn/request model does not depend on outcome). Empirical fit is diagnostic, not a holdout result."
+  "notes": "Pooled the retained integer histogram with strictly later attempts by creation time to avoid double counting; no identities retained. Marginal cohort includes multiple engines; generated traffic is Copilot shaped."
 }

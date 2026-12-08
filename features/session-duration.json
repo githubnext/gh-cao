@@ -1,0 +1,22 @@
+{
+  "run_id": "48187034424",
+  "outcome": "blocked",
+  "title": "Fit session wall time including non-request intervals",
+  "sample_size": 38,
+  "evidence_window": {
+    "start": "2026-12-08T14:58:39Z",
+    "end": "2026-12-08T23:18:53Z",
+    "basis": "Actions creation time of matched completed attempts with version-1 UAS evidence"
+  },
+  "source_repositories": [
+    "One canonical public gh-aw upstream (configured mining source; coordinate omitted)"
+  ],
+  "evidence": "Fresh successful Copilot median 315 s versus 135 s synthetic; summed proxy time explains most of this gap. Blocked on a request-workload cohort fit that preserves calibrated per-request latency and avoids inventing idle intervals.",
+  "history": [
+    {
+      "run_id": "48187034424",
+      "outcome": "blocked",
+      "reason": "Proxy workload cohort fit required before changing wall time."
+    }
+  ]
+}

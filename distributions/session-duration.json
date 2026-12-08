@@ -1,95 +1,118 @@
 {
-  "run_id": "48131330442",
+  "run_id": "48187034424",
   "outcome": "no-change",
-  "fitted_at": "2026-12-08T18:42:46+00:00",
+  "fitted_at": "2026-12-08T23:38:11+00:00",
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "sample_size": 42,
+  "sample_size": 38,
   "evidence_window": {
-    "start": "2026-12-08T02:49:10Z",
-    "end": "2026-12-08T18:12:05Z",
-    "basis": "Actions creation time of matched successful attempts with identifiable timed sessions"
+    "start": "2026-12-08T14:58:39Z",
+    "end": "2026-12-08T23:18:53Z",
+    "basis": "Actions creation time of matched completed attempts with version-1 UAS evidence"
   },
   "retained_window_union": [
     {
       "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-08T18:12:05Z"
+      "end": "2026-12-08T23:18:53Z"
     }
   ],
   "source_repositories": [
-    "one canonical upstream gh-aw repository (configured mining source)"
+    "One canonical public gh-aw upstream (configured mining source; coordinate omitted)"
   ],
-  "family": "bounded empirical inverse CDF",
+  "family": "bounded empirical quantile interpolation",
   "parameters": {
     "probabilities": [
       0,
       0.05,
-      0.1,
       0.25,
       0.5,
       0.75,
-      0.85,
-      0.9,
       0.95,
       1
     ],
-    "values_ms": [
-      14940,
-      18740,
-      26220,
-      116660,
-      218220,
-      367110,
-      467800,
-      489700,
-      494020,
-      589550
+    "values": [
+      15997,
+      20189.6,
+      163666.75,
+      314755.5,
+      428853,
+      510185.7,
+      631916
     ]
   },
   "quantiles": {
-    "p5": 18740,
-    "p25": 116660,
-    "p50": 218220,
-    "p75": 367110,
-    "p95": 494020
-  },
-  "fresh_window": {
-    "start": "2026-12-08T12:02:26Z",
-    "end": "2026-12-08T18:12:05Z",
-    "basis": "Actions creation time of matched successful attempts with identifiable timed sessions",
-    "sample_size": 25,
-    "quantiles": {
-      "p5": 19068.2,
-      "p25": 122241,
-      "p50": 305072,
-      "p75": 434932,
-      "p95": 499689.8
-    }
+    "p5": 20189.6,
+    "p25": 163666.75,
+    "p50": 314755.5,
+    "p75": 428853,
+    "p95": 510185.7
   },
   "goodness_of_fit": {
-    "method": "maximum CDF distance to pooled aggregate CDF",
-    "value": 0.0557
+    "method": "in-sample KS distance",
+    "value": 0.0984
   },
   "simulator": {
     "before": {
-      "sample_size": 6018,
+      "sample_size": 4051,
       "quantiles": {
-        "p5": 33070.6,
-        "p25": 80243.5,
-        "p50": 134864,
-        "p75": 227595,
-        "p95": 487212.25
+        "p5": 32561,
+        "p25": 79539,
+        "p50": 135354,
+        "p75": 228842,
+        "p95": 483459
       }
     },
     "after": {
-      "sample_size": 6018,
+      "sample_size": 4051,
       "quantiles": {
-        "p5": 33070.6,
-        "p25": 80243.5,
-        "p50": 134864,
-        "p75": 227595,
-        "p95": 487212.25
+        "p5": 32561,
+        "p25": 79539,
+        "p50": 135354,
+        "p75": 228842,
+        "p95": 483459
       }
     }
   },
-  "notes": "Diagnostic only. Approximate mixture of the prior 23-sample aggregate CDF and 19 strictly later observations; no raw prior sample or overlap assumed. Two workflow cohorts, not representative of the fleet. Existing simulator schedule unchanged."
+  "notes": "Successful Copilot attempts with matched version-1 UAS evidence. Fresh fit only: retained windows track provenance; older aggregates cannot deduplicate overlapping observations or isolate the same cohorts.",
+  "previous_fit": {
+    "sample_size": 42,
+    "evidence_window": {
+      "start": "2026-12-08T02:49:10Z",
+      "end": "2026-12-08T18:12:05Z",
+      "basis": "Actions creation time of matched successful attempts with identifiable timed sessions"
+    },
+    "quantiles": {
+      "p5": 18740,
+      "p25": 116660,
+      "p50": 218220,
+      "p75": 367110,
+      "p95": 494020
+    },
+    "family": "bounded empirical inverse CDF",
+    "parameters": {
+      "probabilities": [
+        0,
+        0.05,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        0.85,
+        0.9,
+        0.95,
+        1
+      ],
+      "values_ms": [
+        14940,
+        18740,
+        26220,
+        116660,
+        218220,
+        367110,
+        467800,
+        489700,
+        494020,
+        589550
+      ]
+    }
+  }
 }

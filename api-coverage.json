@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "4bbd46028497e6d243f0c8fe24484291c1dd0a6d",
-  "run_id": "48159884765",
+  "source_sha": "d4086d0647498b9b021077b40ca89d61ef5c44f8",
+  "run_id": "48187034424",
   "outcome": "proposed",
-  "scan": "Compared the previous inventory SHA with this checkout using the repository compare API: the two commits changed simulator UAS generation/tests in scope, not any listed GitHub API consumers. Rechecked native artifact discovery, download and CLI runtime-package discovery; proposed endpoint coverage below is pending merge.",
+  "scan": "Incremental repository comparison (five commits) and inspection of changed Go server consumers. Hosted repository-memory fallback still consumes ref, tree, raw blob and quota operations through the existing adapter. Hosted OAuth now derives provider origins; exchange and membership gaps remain and the previously unlisted OAuth token cleanup endpoint is recorded. The enterprise WASM generator adds no GitHub API handlers. Artifact listing already includes the prior pagination and expiration proposal; artifact ZIP redirects remain missing. Assistant-turn work changes only the usage ZIP payload value, not its wire contract.",
   "common_http": {
     "faults": [
       "healthy",
@@ -148,7 +148,9 @@
       "status": "partial",
       "consuming_sources": [
         "server/internal/githubapp/client.go",
-        "server/internal/githubapp/webhook_gateway_discovery.go"
+        "server/internal/githubapp/webhook_gateway_discovery.go",
+        "server/internal/repositorymemory/remote.go",
+        "server/internal/server/repository_memory.go"
       ],
       "coverage": "Gateway/Fleet serve synthetic heads/main; ingestion returns 404, no ETag/304 for branch reads.",
       "backlog_id": "git-ref-revalidation"
@@ -157,7 +159,9 @@
       "endpoint": "GET /repos/{owner}/{repo}/git/trees/{sha}?recursive=1",
       "status": "missing",
       "consuming_sources": [
-        "server/internal/githubapp/client.go"
+        "server/internal/githubapp/client.go",
+        "server/internal/repositorymemory/remote.go",
+        "server/internal/server/repository_memory.go"
       ],
       "coverage": "Ingestion simulator deliberately returns 404 for Git tree reads.",
       "backlog_id": "git-tree"
@@ -166,9 +170,11 @@
       "endpoint": "GET /repos/{owner}/{repo}/git/blobs/{sha}",
       "status": "missing",
       "consuming_sources": [
-        "server/internal/githubapp/client.go"
+        "server/internal/githubapp/client.go",
+        "server/internal/repositorymemory/remote.go",
+        "server/internal/server/repository_memory.go"
       ],
-      "coverage": "No raw blob content for configured memory readers.",
+      "coverage": "Git backend requests raw blob bytes; no raw blob response for the hosted memory fallback.",
       "backlog_id": "git-blob"
     },
     {
@@ -301,7 +307,7 @@
         "server/internal/collect/projector_remote_value_native.go",
         "server/internal/collectnative/github.go"
       ],
-      "coverage": "Usage-only history supports page/per_page, name, empty arrays, total_count, conditional ETag, scenario quota/faults, exact run identity and seeded-history AsOf retention metadata. Only one artifact per run, so there is no next page. Multi-artifact listings and runtime-package discovery remain unsupported (auxiliary-usage-artifacts, runtime-artifact-discovery).",
+      "coverage": "Usage-only history supports page/per_page, name, empty arrays, total_count, conditional ETag, shared scenario quota/faults, exact run identity and seeded-history AsOf retention metadata. Only one artifact per run, so there is no next page. Multi-artifact listings and runtime-package discovery remain unsupported (auxiliary-usage-artifacts, runtime-artifact-discovery).",
       "backlog_id": "artifact-page-and-expiry"
     },
     {
@@ -682,7 +688,7 @@
       "consuming_sources": [
         "server/internal/server/oauth.go"
       ],
-      "coverage": "No synthetic browser OAuth code exchange in the simulator. Provider OAuth is a separate boundary from GitHub REST and Actions OIDC.",
+      "coverage": "No synthetic browser OAuth code exchange or refresh grant. Hosted provider bases support public, cloud enterprise, and server origins; OAuth stays separate from Actions OIDC.",
       "backlog_id": "oauth-code-exchange"
     },
     {
@@ -693,6 +699,15 @@
       ],
       "coverage": "Operator setup attachment REST call; not simulated. No real mutation is proposed.",
       "backlog_id": "user-installation-attach"
+    },
+    {
+      "endpoint": "DELETE /applications/{client_id}/token",
+      "status": "missing",
+      "consuming_sources": [
+        "server/internal/server/oauth.go"
+      ],
+      "coverage": "Hosted OAuth cleanup expects a bodyless success and tolerates a missing token; no simulator route. Fake-provider-only coverage, no live mutation.",
+      "backlog_id": "oauth-token-cleanup"
     }
   ]
 }
