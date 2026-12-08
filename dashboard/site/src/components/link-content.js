@@ -137,9 +137,12 @@ export function externalAnchorAttrs(href, label) {
  * @returns {HTMLElement | null}
  */
 export function renderWorkflowRunUrl(value) {
-  if (typeof value !== 'string') return null;
+  // Hosted PostgreSQL sources project run links as `{ relation, href, label }`
+  // objects, while browser storage projects the plain URL string.
+  const href = isPlainObject(value) && value.relation === 'run' ? value.href : value;
+  if (typeof href !== 'string') return null;
   try {
-    const url = new URL(value);
+    const url = new URL(href);
     const match = url.pathname.match(/^\/[^/]+\/[^/]+\/actions\/runs\/([1-9]\d*)\/?$/);
     if (url.protocol !== 'https:' || url.hostname !== 'github.com' || !match) {
       debugLinkContent({ event: 'workflow-run-url-rejected', protocol: url.protocol, hostname: url.hostname });

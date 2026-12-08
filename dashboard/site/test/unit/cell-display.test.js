@@ -77,6 +77,18 @@ describe('table cell display helper', () => {
     expect(workflowRun.textContent).toContain('12345');
     expect(workflowRun.target).toBe('_blank');
     expect(workflowRun.rel).toBe('noopener noreferrer');
+    const linkObject = /** @type {HTMLAnchorElement} */ (renderCellDisplay(
+      undefined,
+      { relation: 'run', href: 'https://github.com/githubnext/gh-cao/actions/runs/12345', label: 'View run 12345' },
+      toText,
+      null,
+      'nominal',
+      'workflow-run-url'
+    ));
+    expect(linkObject.tagName).toBe('A');
+    expect(linkObject.href).toBe('https://github.com/githubnext/gh-cao/actions/runs/12345');
+    expect(linkObject.textContent).toBe('12345');
+    expect(linkObject.rel).toBe('noopener noreferrer');
     expect(renderCellDisplay(undefined, 'https://contoso.com/actions/runs/12345', toText, null, 'nominal', 'workflow-run-url'))
       .toBe('https://contoso.com/actions/runs/12345');
     const shortenedUrl = /** @type {HTMLAnchorElement} */ (renderCellDisplay(
