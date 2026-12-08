@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "runs-table-engine-version-facet",
+  "area": "runs",
+  "task": "On Runs Table, read the Engine Version column and filter by version to find runs on outdated agent CLI builds",
+  "persona": "Release engineer auditing agent CLI versions across the fleet",
+  "expected": "Engine Version is populated for completed runs and facets list the versions",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "run-engine-version",
+    "path": "runs-table-column-facet",
+    "data_condition": "component-version-metadata"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "runs-conclusion-mix-default",
+  "status": "active",
+  "created_run_id": "48181086535",
+  "runs": [
+    {
+      "run_id": "48181086535",
+      "source_sha": "0e59f9a970d645603d90009defb93dbef4d0deb0",
+      "evaluated_at": "2026-12-08-23-30-00",
+      "outcome": "fixed",
+      "note": "Engine/agent/firewall/gateway versions were null for all runs; historical simulator session now emits them in workflow.info and aw_info.json."
+    }
+  ]
+}
