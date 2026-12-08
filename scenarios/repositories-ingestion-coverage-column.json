@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "repositories-ingestion-coverage-column",
+  "area": "repositories",
+  "task": "Open Repositories table and read the Ingestion % column to see which repositories have imported run evidence",
+  "persona": "Platform engineer checking import coverage per repository",
+  "expected": "Ingestion % reflects the share of runs with imported audit/tool/domain/issue records (about 100% for the simulator)",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "repository-ingestion-percent",
+    "path": "navigation-repositories-table",
+    "data_condition": "boolean-flag-sum-aggregate"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "repositories-table-failure-rate-sort",
+  "status": "active",
+  "created_run_id": "48014460733",
+  "runs": [
+    {
+      "run_id": "48014460733",
+      "source_sha": "d17c2c17a7fa0efd22a92a13f78652d6b15f0b5b",
+      "evaluated_at": "2026-12-08-08-30-00",
+      "outcome": "fixed",
+      "note": "Ingestion % was 0% because server SQL sum of a Boolean measure lowered to NULL; sqlAggregateNumeric maps true/false to 1/0; 100% after restart."
+    }
+  ]
+}
