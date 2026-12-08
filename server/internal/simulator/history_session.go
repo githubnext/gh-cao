@@ -242,19 +242,20 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 	requests := historyRequestCount(run, seed, turns)
 	latencyRNG := rand.New(rand.NewPCG(uint64(seed)^0x1a7e9c, uint64(run.ID)))    // #nosec G115,G404 -- reproducible simulation, not security.
 	additionalRNG := rand.New(rand.NewPCG(uint64(seed)^0xa6e17d, uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
-	var requestNumber, weightedTokens int
+	outputRNG := rand.New(rand.NewPCG(uint64(seed)^0x0f7489, uint64(run.ID)))     // #nosec G115,G404 -- reproducible simulation, not security.
+	var requestNumber, pricingWeight int
 	var mainAIC float64
 	for turn := 1; turn <= turns; turn++ {
 		input := 2
 		if turn == 1 || rng.IntN(4) == 0 {
 			input = 1000 + rng.IntN(30_000)
 		}
-		output := historyOutputMin + rng.IntN(historyOutputSpan)
+		outputSlot := historyOutputMin + rng.IntN(historyOutputSpan)
 		if turns >= historyLongTurnsMin && rng.IntN(historyOutputBoostEvery) == 0 {
-			output += historyBoostMin + rng.IntN(historyBoostSpan)
+			outputSlot += historyBoostMin + rng.IntN(historyBoostSpan)
 		}
 		_ = rng.IntN(1000) // Preserve the stream position of subsequent token and tool draws.
-		latency := historyRequestLatency(latencyRNG, output)
+		latency := historyRequestLatency(latencyRNG, outputSlot)
 		// Spread proxy requests over turns, rounding up so the first turn
 		// always has a request. Draw the legacy slots even when they are not
 		// emitted so the later token, tool and latency draws still replay.
@@ -267,20 +268,27 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 				if additionalRNG.IntN(4) == 0 {
 					input = 1000 + additionalRNG.IntN(30_000)
 				}
-				output = historyOutputMin + additionalRNG.IntN(historyOutputSpan)
+				outputSlot = historyOutputMin + additionalRNG.IntN(historyOutputSpan)
 				if additionalRNG.Float64() < historyBoostedRequestShare {
-					output += historyBoostMin + additionalRNG.IntN(historyBoostSpan)
+					outputSlot += historyBoostMin + additionalRNG.IntN(historyBoostSpan)
 				}
-				latency = historyRequestLatency(additionalRNG, output)
+				latency = historyRequestLatency(additionalRNG, outputSlot)
 			}
 			elapsed += latency
-			weightedTokens += input + 4*output
+			if !serialize {
+				continue
+			}
+			output := historyRequestOutputTokens(outputRNG, outputSlot)
+			// Keep the synthetic price tied to the same workload rank without
+			// changing the existing AIC distribution when calibrating raw tokens.
+			weight := input + 4*outputSlot
+			pricingWeight += weight
 			if route.routed {
 				event("firewall.model_routing", "firewall",
 					`{"schema":"model-routing/v0.28.70","stage":"request","provider":"copilot","selectedModel":"synthetic-model","selectedEffort":%q,"requestId":"synthetic-%d-%d","routed":"as_selected","deviations":[],"requestedModel":"synthetic-model","requestedEffort":%q,"outcome":"completed","status":200}`,
 					route.effort, run.ID, requestNumber, route.effort)
 			}
-			aic := float64(input+4*output) / 10_000
+			aic := float64(weight) / 10_000
 			mainAIC += aic
 			cacheRead, cacheWrite, reasoning := historyCacheUsage(run, requestNumber, input, output)
 			event("firewall.token_usage", "firewall",
@@ -330,7 +338,7 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 		exitCode = 1
 	}
 	event("assistant.message", "agent", `{"channel":"final","content":%q}`, historyText(prose))
-	event("session.result", "agent", `{"status":%s,"numTurns":%d,"durationMs":%d,"totalCostUsd":%.6f}`, conclusion, turns, elapsed, float64(weightedTokens)/1_000_000)
+	event("session.result", "agent", `{"status":%s,"numTurns":%d,"durationMs":%d,"totalCostUsd":%.6f}`, conclusion, turns, elapsed, float64(pricingWeight)/1_000_000)
 	event("execution.result", "execution", `{"outcome":%s,"exitCode":%d,"durationMs":%d}`, conclusion, exitCode, elapsed)
 	if err != nil {
 		return nil, time.Time{}, err

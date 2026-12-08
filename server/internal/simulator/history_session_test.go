@@ -181,7 +181,7 @@ func TestHistoryProxyRequestCountDistribution(t *testing.T) {
 	}
 }
 
-func TestHistoryRequestLatencyDistribution(t *testing.T) {
+func TestHistoryRequestOutputAndLatencyDistributions(t *testing.T) {
 	scenario := Scenario{Seed: 17, History: &History{Days: 10, RunsPerDay: 100, AsOf: "2026-12-01T00:00:00Z"}}
 	type request struct{ output, latency int }
 	var requests []request
@@ -190,6 +190,12 @@ func TestHistoryRequestLatencyDistribution(t *testing.T) {
 		content, err := historySession(repositoryName(0), run, scenario.Seed)
 		if err != nil {
 			t.Fatal(err)
+		}
+		if offset == 0 {
+			replay, err := historySession(repositoryName(0), run, scenario.Seed)
+			if err != nil || !bytes.Equal(content, replay) {
+				t.Fatalf("request output did not replay for the same seed and run: %v", err)
+			}
 		}
 		previous := run.CreatedAt
 		for line := range bytes.Lines(content) {
@@ -234,9 +240,16 @@ func TestHistoryRequestLatencyDistribution(t *testing.T) {
 	checkQuantile("all requests", requests, 50, 4635)
 	checkQuantile("all requests", requests, 95, 41804)
 
-	// Compare by output rank instead of raw output size: token volume itself
-	// has not been recalibrated in this feature.
 	slices.SortStableFunc(requests, func(a, b request) int { return a.output - b.output })
+	for _, target := range []struct{ percentile, want int }{{5, 121}, {25, 398}, {50, 802}, {75, 2949}, {95, 8524}} {
+		if got := requests[(len(requests)-1)*target.percentile/100].output; got*100 < target.want*85 || got*100 > target.want*115 {
+			t.Errorf("output tokens p%d = %d; want %d within 15%%", target.percentile, got, target.want)
+		}
+	}
+	if requests[0].output < 70 || requests[len(requests)-1].output > 17769 {
+		t.Error("generated output tokens escaped the fitted bounds")
+	}
+	// Check the output-latency dependence as well as both marginals.
 	for q, want := range []int{1888, 3301, 7553, 27821} {
 		checkQuantile(fmt.Sprintf("output quartile %d", q+1), requests[q*len(requests)/4:(q+1)*len(requests)/4], 50, want)
 	}
