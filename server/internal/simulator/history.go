@@ -240,6 +240,15 @@ func (s Scenario) nativeRun(index int, run HistoricalRun, sha string) map[string
 	}
 }
 
+// historyRunDetails projects the exact same revision and fields as the
+// workflow-scoped run list, without walking pages or drawing a second run.
+func (s Scenario) historyRunDetails(index, offset int, run HistoricalRun) map[string]any {
+	for span := range s.historyRevisions(index, offset, offset+1) {
+		return s.nativeRun(index, run, s.historyRevisionSHA(index, span.start))
+	}
+	return nil
+}
+
 // nativeJobs lists the single agent job GitHub reports for a completed attempt.
 // Its conclusion follows the run, so a failed run names its failing job. The
 // job ID reuses the run ID, which is unique across the synthetic history.
@@ -286,8 +295,8 @@ func (s Scenario) historyRunResource(name, resource string) (any, bool, error) {
 		}}}, true, nil
 	case len(parts) >= 3 && parts[1] == "attempts" && parts[2] == strconv.Itoa(run.Attempt):
 		if len(parts) == 3 {
-			for span := range s.historyRevisions(index, offset, offset+1) {
-				return s.nativeRun(index, run, s.historyRevisionSHA(index, span.start)), true, nil
+			if payload := s.historyRunDetails(index, offset, run); payload != nil {
+				return payload, true, nil
 			}
 		}
 		if len(parts) == 4 && parts[3] == "jobs" {
@@ -299,6 +308,46 @@ func (s Scenario) historyRunResource(name, resource string) (any, bool, error) {
 		}
 	}
 	return nil, false, nil
+}
+
+func (s Scenario) serveHistoryRunDetail(writer http.ResponseWriter, request *http.Request, repository, rawID string) {
+	writer.Header().Set("Content-Type", "application/json")
+	name, synthetic := strings.CutPrefix(repository, "simulator/repo-")
+	if !synthetic || s.History == nil {
+		writeNotFound(writer)
+		return
+	}
+	index, err := s.historyRepository(strings.TrimSuffix(name, "-renamed"))
+	if err != nil || repository != s.historyRepositoryName(index) || (index == 1 && s.DeleteRepositories) {
+		writeNotFound(writer)
+		return
+	}
+	offset, ok := historyRunOffset(rawID, index, s.History.Days*s.History.RunsPerDay)
+	if !ok {
+		writeNotFound(writer)
+		return
+	}
+	run := s.HistoricalRun(index-1, offset)
+	if strconv.FormatInt(run.ID, 10) != rawID {
+		writeNotFound(writer)
+		return
+	}
+	if request.Method != http.MethodGet {
+		writer.Header().Set("Allow", http.MethodGet)
+		writeHistoryRunsError(writer, http.StatusMethodNotAllowed, "Method Not Allowed")
+		return
+	}
+	payload := s.historyRunDetails(index, offset, run)
+	if payload == nil {
+		writeNotFound(writer)
+		return
+	}
+	body, err := json.Marshal(payload)
+	if err != nil {
+		writeHistoryRunsError(writer, http.StatusInternalServerError, "Invalid synthetic run timestamp")
+		return
+	}
+	writeConditionalJSON(writer, request, body)
 }
 
 func (s Scenario) serveHistoryWorkflowRuns(writer http.ResponseWriter, request *http.Request, repository, workflow string) {
