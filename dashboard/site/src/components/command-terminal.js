@@ -115,6 +115,7 @@ export function renderCommandTerminal(context) {
         if (scope.signal.aborted) return;
         const previousId = currentId;
         currentId = command.id;
+        debugCommandTerminal({ event: 'retry', outcome: 'requeued', reusedId: previousId === currentId });
         window.location.hash = `page-command?command=${encodeURIComponent(command.id)}`;
         if (previousId === currentId) void attach();
       } catch (error) {
@@ -170,8 +171,10 @@ export function renderCommandTerminal(context) {
   }, { signal: scope.signal });
   scope.bind(root);
   if (!cliQueueAvailable()) {
+    debugCommandTerminal({ event: 'mount', outcome: 'queue-unavailable' });
     message.set('Commands require an authorized local or hosted command service.');
   } else if (!id) {
+    debugCommandTerminal({ event: 'mount', outcome: 'no-command-selected' });
     message.set('Select a command from Maintenance → Commands.');
   } else void attach();
   return root;

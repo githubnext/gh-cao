@@ -114,6 +114,48 @@ describe('command-terminal debug logging', () => {
     expect(output.debug).not.toHaveBeenCalled();
   });
 
+  it('logs why the terminal did not attach, without ids', async () => {
+    queue.available.mockReturnValue(false);
+    const unavailable = await load('?debug=command-terminal');
+    unavailable.renderCommandTerminal(context);
+    expect(unavailable.output.debug).toHaveBeenCalledWith('[cao:command-terminal]',
+      { event: 'mount', outcome: 'queue-unavailable' });
+
+    queue.available.mockReturnValue(true);
+    const unselected = await load('?debug=command-terminal');
+    unselected.renderCommandTerminal({ ...context, routeParameters: {} });
+    expect(unselected.output.debug).toHaveBeenCalledWith('[cao:command-terminal]',
+      { event: 'mount', outcome: 'no-command-selected' });
+    expect(queue.get).not.toHaveBeenCalled();
+    expect(JSON.stringify(unselected.output.debug.mock.calls)).not.toContain('secret-command-id');
+  });
+
+  it('logs a requeued retry as scalar metadata only and stays silent by default', async () => {
+    queue.available.mockReturnValue(true);
+    queue.get.mockResolvedValue({ id: 'secret-command-id', status: 'failed' });
+    queue.attach.mockResolvedValue({ command: { id: 'secret-command-id', status: 'failed' }, result: { ok: false } });
+    queue.retry.mockResolvedValue({ id: 'secret-retry-id' });
+    for (const [search, expected] of [['?debug=command-terminal', true], ['', false]]) {
+      queue.retry.mockClear();
+      const { renderCommandTerminal, output } = await load(String(search));
+      const root = renderCommandTerminal(context);
+      document.body.append(root);
+      const retry = /** @type {HTMLButtonElement} */ (root.querySelector('.command-terminal-retry'));
+      await vi.waitFor(() => expect(retry.hidden).toBe(false));
+      retry.click();
+      await vi.waitFor(() => expect(queue.retry).toHaveBeenCalled());
+      await vi.waitFor(() => expect(retry.disabled).toBe(false));
+      if (expected) {
+        expect(output.debug).toHaveBeenCalledWith('[cao:command-terminal]',
+          { event: 'retry', outcome: 'requeued', reusedId: false });
+        expect(JSON.stringify(output.debug.mock.calls)).not.toContain('secret-');
+      } else {
+        expect(output.debug).not.toHaveBeenCalled();
+      }
+      root.remove();
+    }
+  });
+
   it('stays off for excluded categories', async () => {
     const { output } = await runFailedAttach('?debug=1,-command-terminal');
     expect(output.debug.mock.calls.some(([category]) => category === '[cao:command-terminal]')).toBe(false);
