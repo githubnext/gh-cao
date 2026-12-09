@@ -105,7 +105,7 @@ func (s Scenario) serveHistoryRunArtifacts(writer http.ResponseWriter, request *
 	writeConditionalJSON(writer, request, body)
 }
 
-func (s Scenario) serveHistoryArtifactDownload(writer http.ResponseWriter, request *http.Request, repository string, parts []string) {
+func (s Scenario) serveHistoryArtifactDownload(writer http.ResponseWriter, request *http.Request, repository string, parts []string, storageOrigin string) {
 	writer.Header().Set("Content-Type", "application/json")
 	if len(parts) != 2 || parts[1] != "zip" {
 		writeNotFound(writer)
@@ -125,6 +125,16 @@ func (s Scenario) serveHistoryArtifactDownload(writer http.ResponseWriter, reque
 		writeHistoryRunsError(writer, http.StatusGone, errHistoryArtifactExpired.Error())
 		return
 	}
+	if storageOrigin != "" {
+		writer.Header().Set("Location", storageOrigin+historyArtifactStoragePrefix+repository+"/"+parts[0]+".zip")
+		writer.Header().Set("Cache-Control", "no-store")
+		writer.WriteHeader(http.StatusFound)
+		return
+	}
+	s.serveHistoryUsageZIP(writer, request, repository, run, false)
+}
+
+func (s Scenario) serveHistoryUsageZIP(writer http.ResponseWriter, request *http.Request, repository string, run HistoricalRun, storage bool) {
 	archive, err := historyUsageArchive(repository, run, s.Seed)
 	if err != nil {
 		writeHistoryRunsError(writer, http.StatusInternalServerError, "Invalid synthetic usage archive")
@@ -132,5 +142,10 @@ func (s Scenario) serveHistoryArtifactDownload(writer http.ResponseWriter, reque
 	}
 	writer.Header().Set("Content-Type", "application/zip")
 	writer.Header().Set("X-Content-Type-Options", "nosniff")
+	if storage {
+		writer.Header().Set("ETag", historyArtifactETag(archive))
+		http.ServeContent(writer, request, "usage.zip", time.Time{}, bytes.NewReader(archive))
+		return
+	}
 	_, _ = writer.Write(archive) //nolint:gosec // G705: generated synthetic ZIP served as nosniff application/zip, not HTML.
 }
