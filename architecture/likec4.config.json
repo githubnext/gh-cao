@@ -1,0 +1,11 @@
+{
+  "$schema": "https://likec4.dev/schemas/config.json",
+  "name": "cao",
+  "title": "Central Agentic Ops architecture map",
+  "styles": {
+    "customCss": ["styles.css"]
+  },
+  "manualLayouts": {
+    "outDir": "layouts"
+  }
+}

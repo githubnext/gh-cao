@@ -1,5 +1,29 @@
 import { expect, test } from "@playwright/test";
 
+for (const width of [390, 1440]) {
+  test(`architecture diagrams open at reading size and still fit at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("architecture-map/");
+    for (const viewId of ["index", "distribution", "flowDispatch", "flowEvidence", "deployment"]) {
+      const diagram = page.locator(`cao-architecture-view[view-id="${viewId}"]`);
+      const section = page.locator(".arch-map-section").filter({ has: diagram });
+      const frame = section.getByRole("region");
+      const fit = section.getByRole("checkbox", { name: "Fit whole diagram" });
+      const title = diagram.locator(".likec4-element-title").first();
+      const renderedTitleSize = () => title.evaluate(el => {
+        const viewport = el.closest(".react-flow__viewport");
+        return parseFloat(getComputedStyle(el).fontSize) * new DOMMatrix(getComputedStyle(viewport).transform).a;
+      });
+      await expect.poll(renderedTitleSize).toBeGreaterThanOrEqual(18);
+      await fit.check();
+      await expect.poll(() => frame.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+      await fit.uncheck();
+      await expect.poll(renderedTitleSize).toBeGreaterThanOrEqual(18);
+    }
+    expect(await page.locator("html").evaluate(el => el.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+}
+
 for (const colorScheme of ["light", "dark"]) {
   for (const width of [390, 1280]) {
     test(`landing workflow reads as highlighted Markdown at ${width}px in ${colorScheme}`, async ({ page }, testInfo) => {

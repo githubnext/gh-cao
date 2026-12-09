@@ -15,7 +15,9 @@ CAO separates evidence collection from execution authority. Observing a workflow
 does not change where it runs or who owns it. Explicitly integrated workflows
 use the control plane for policy-governed execution. For the operating flow,
 start with [What is CAO?](architecture-at-a-glance.md#how-it-works); this page
-explains the components and trust boundaries.
+explains the components and trust boundaries. To explore components, data
+flows, and deployment profiles interactively, open the
+[Architecture Map](https://githubnext.github.io/gh-cao/architecture-map/).
 
 ## Control plane and dashboard
 

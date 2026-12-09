@@ -1,0 +1,113 @@
+// Shared vocabulary for the CAO architecture map. See architecture/README.md.
+specification {
+  element actor {
+    notation "Person"
+    style {
+      shape person
+      color green
+      textSize lg
+    }
+  }
+  element system {
+    notation "System"
+    style {
+      textSize lg
+    }
+  }
+  element container {
+    notation "Container"
+    style {
+      color secondary
+      textSize lg
+    }
+  }
+  element component {
+    notation "Component"
+    style {
+      color muted
+      textSize lg
+    }
+  }
+  element store {
+    notation "Data store"
+    style {
+      shape storage
+      color amber
+      textSize lg
+    }
+  }
+  element external {
+    notation "External system"
+    style {
+      color gray
+      textSize lg
+    }
+  }
+
+  // Layer tags: every top-level element carries exactly one
+  // (enforced by tests/unit/architecture-model.test.mjs).
+  // Installed by the control-plane installer or required to operate it.
+  tag core {
+    color #16a34a
+  }
+  // Separate distribution or opt-in add-on; may depend on core, never the reverse.
+  tag extension {
+    color #db2777
+  }
+  // Non-runtime documentation and demo surfaces.
+  tag tooling {
+    color #a16207
+  }
+  // Actors, external platforms, and repositories CAO acts on.
+  tag context {
+    color #6b7280
+  }
+
+  // Not installed or enabled by default.
+  tag optional {
+    color #8b5cf6
+  }
+  // An explicitly selected alternative to the default path.
+  tag alternative {
+    color #0ea5e9
+  }
+  // Synthetic enterprise demo only; never real operational evidence.
+  tag demo {
+    color #f59e0b
+  }
+  // Compiler or generator output; never edited directly.
+  tag generated {
+    color #64748b
+  }
+
+  relationship dispatch {
+    color green
+    line solid
+  }
+  relationship safeOutput {
+    color amber
+    line solid
+  }
+  relationship evidence {
+    color sky
+    line dashed
+  }
+  relationship query {
+    color indigo
+    line solid
+  }
+  relationship install {
+    color gray
+    line dotted
+  }
+
+  deploymentNode environment {
+    notation "Environment"
+    style {
+      color gray
+    }
+  }
+  deploymentNode node {
+    notation "Runtime node"
+  }
+}
