@@ -1,37 +1,7 @@
 {
  "source_sha": "81cc553645dccbdbc96f8661c68d195abc4a4537",
- "next_category": "reusable dashboard generation",
+ "next_category": "artifact transfer and Pages packaging",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-09T13:21:34Z",
-   "worker_run_id": "48310648133",
-   "correlation_id": "48309701124-5775",
-   "category": "Astro documentation generation",
-   "evidence_run_ids": [
-    "48287360828",
-    "48261285023",
-    "48243840614",
-    "48242788706",
-    "48236512125",
-    "48221747679",
-    "48216482728",
-    "48209946126",
-    "48209318312",
-    "48189946005",
-    "48172937323",
-    "48159555688",
-    "48127568353",
-    "48012411043",
-    "48012255926",
-    "47994184639",
-    "47968246493",
-    "47968026955",
-    "47964084983",
-    "47961209193"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 48287360828 (push, bd7ffc8, 2026-12-09T11:02:54Z) .. 47961209193 (push, fc43ddd, 2026-12-08T01:16:54Z); 19 success, 1 failed (48012255926 excluded, disclosed), 0 cancelled; live list at 13:21Z unchanged. Build documentation medians reused from astro_category_last_checked (11:40Z, same IDs and source_sha): median 14, p90 16, min 9, max 18, n 19; exec median 636 s; 15 pct gate 95.4 s and 60 s gate unmet even at full removal (step 2.2 pct). docs:build now runs architecture:validate (bd7ffc8); head run step 18 s, not material. Full removal blocked by deploy dist/ dependency and PUBLIC_PAGES_BUILD_COMMIT provenance. Open investigator issues: 22341 only (capture-gate topology; not re-proposed). Next category: reusable dashboard generation."
-  },
   {
    "evaluated_at": "2026-12-09T13:39:17Z",
    "worker_run_id": "48313796698",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 48426923296 (push, e921da6, 2026-12-09T23:05:09Z) .. 48127568353 (push, 566ea2c, 2026-12-08T18:13:16Z); 19 push, 1 schedule (48236512125); 20 success, 0 failed, 0 cancelled; 48012411043 left the window. New run 48426923296 read via Jobs API (build docs 19 s; build job 572 s; exec 587 s). Build documentation n 20: median 16.0, p90 22, min 9, max 24; exec median 680.5 s, 15 pct gate 102.1 s and 60 s gate unmet even at full removal (16 s = 2.4 pct). Full removal blocked by deploy dist/ dependency and PUBLIC_PAGES_BUILD_COMMIT provenance (unchanged). Documentation-media step (median 180 s, n 20; Playwright against astro preview of built output) attributed here: per-project split unmeasured; documentation-media artifacts for 48426923296 and 48361605617 returned HTTP 404 on the signed URL (not retried further); no saving claimed. Open #22341 only (capture gate; not re-proposed). Next category: reusable dashboard generation."
+  },
+  {
+   "evaluated_at": "2026-12-09T23:36:45Z",
+   "worker_run_id": "48431240852",
+   "correlation_id": "48430320761-5806",
+   "category": "reusable dashboard generation",
+   "evidence_run_ids": [
+    48427373751,
+    48426923296,
+    48412179440,
+    48385234472,
+    48361605617,
+    48361539992,
+    48334833419,
+    48334332994,
+    48287360828,
+    48261285023,
+    48243840614,
+    48242788706,
+    48236512125,
+    48221747679,
+    48216482728,
+    48209946126,
+    48209318312,
+    48189946005,
+    48172937323,
+    48159555688
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 48427373751 (push, 81cc553, 2026-12-09T23:07:46Z) .. 48159555688 (push, 4bbd460, 2026-12-08T20:56:53Z); 19 push + 1 schedule; 20 success, 0 failed, 0 cancelled. New run 48427373751 (HEAD 81cc553 = source_sha; touched only dashboard/site/src/components/command-terminal.js and its unit test, build-consumed) read via Jobs API: capture 230 s, demo 2 s, build job 496 s, exec 510 s, queue 439 s (behind 48426923296 under documentation-pages concurrency). Window (n 20): capture median 285.5 s p90 362 = 42.0 pct of exec median 680.5 s; demo median 2.0 s = 0.3 pct; 15 pct gate 102.1 s and 60 s gate unmet by the demo step. Capture is already covered by open #22341 (OPEN, updatedAt 2026-12-09T00:56:44Z; not re-proposed; median not materially changed vs 291 s). Reusing the demo output saves about 2 s (below threshold); go build of cao-dashboard and eager-ingest sub-steps unmeasured (build job logs 403 DIFC again on 148748790825; not retried). No suggestion; next_category advanced to artifact transfer and Pages packaging."
   }
  ],
  "docs_cache_model": {
@@ -1013,10 +1013,6 @@
   }
  ],
  "run_timings": {
-  "evaluated_at": "2026-12-09T23:22:29Z",
-  "worker_run_id": "48428724734",
-  "correlation_id": "48427773441-5805",
-  "window": "48426923296 (push, e921da6, 2026-12-09T23:05:09Z) .. 48127568353 (push, 566ea2c, 2026-12-08T18:13:16Z); 19 push + 1 schedule; 20 success, 0 failed, 0 cancelled",
   "columns": [
    "run",
    "event",
@@ -1038,7 +1034,48 @@
    "build_docs_s"
   ],
   "note": "Jobs API step timestamps; queue = run created to build start; exec = build start to deploy end; capture = populated-dashboard gate inside build; build_docs_s = Build documentation step.",
+  "summary": {
+   "n": 20,
+   "exec_median": 680.5,
+   "exec_p90": 754,
+   "exec_max": 1925,
+   "queue_median": 4.0,
+   "queue_p90": 333,
+   "queue_max": 631,
+   "capture_median": 285.5,
+   "capture_p90": 362,
+   "media_median": 180.0,
+   "pw_median": 41.0,
+   "pw_p90": 121,
+   "build_docs_median": 16.0,
+   "build_docs_p90": 22,
+   "demo_median": 2.0
+  },
+  "evaluated_at": "2026-12-09T23:36:45Z",
+  "worker_run_id": "48431240852",
+  "correlation_id": "48430320761-5806",
+  "window": "48427373751 (push, 81cc553, 2026-12-09T23:07:46Z) .. 48159555688 (push, 4bbd460, 2026-12-08T20:56:53Z); 19 push + 1 schedule (48236512125); 20 success, 0 failed, 0 cancelled",
   "rows": [
+   [
+    48427373751,
+    "push",
+    "success",
+    "81cc553",
+    439,
+    496,
+    25,
+    3,
+    9,
+    0,
+    9,
+    35,
+    148,
+    230,
+    2,
+    9,
+    510,
+    15
+   ],
    [
     48426923296,
     "push",
@@ -1418,45 +1455,8 @@
     11,
     1925,
     14
-   ],
-   [
-    48127568353,
-    "push",
-    "success",
-    "566ea2c",
-    6,
-    443,
-    26,
-    3,
-    6,
-    0,
-    6,
-    40,
-    138,
-    195,
-    1,
-    16,
-    463,
-    11
    ]
-  ],
-  "summary": {
-   "n": 20,
-   "exec_median": 680.5,
-   "exec_p90": 754,
-   "exec_max": 1925,
-   "queue_median": 4.0,
-   "queue_p90": 333,
-   "queue_max": 631,
-   "capture_median": 285.5,
-   "capture_p90": 362,
-   "media_median": 180.0,
-   "pw_median": 41.0,
-   "pw_p90": 121,
-   "build_docs_median": 16.0,
-   "build_docs_p90": 22,
-   "demo_median": 2.0
-  }
+  ]
  },
  "transfer_model": {
   "verified_at": "2026-12-09T15:40:35Z",
@@ -1597,11 +1597,11 @@
   "verdict": "not actionable; re-open only if Pages reuse can be proven commit-correct or build_docs median exceeds about 13 s with repeated runs"
  },
  "dashboard_generation_last_checked": {
-  "evaluated_at": "2026-12-09T21:36:37Z",
-  "worker_run_id": "48409919539",
-  "correlation_id": "48409063712-5800",
-  "source_sha": "479c7943af0daad60803d3944430f4e605992445",
-  "result": "not actionable (unchanged): capture 291 s median (p90 369) = 42.8 pct covered by open #22341 (not re-proposed); demo step 2 s = 0.3 pct; duplicate demo build saves at most about 2 s; repeat synthesis guarded by receipt (synthesis.js:59,108)"
+  "evaluated_at": "2026-12-09T23:36:45Z",
+  "worker_run_id": "48431240852",
+  "correlation_id": "48430320761-5806",
+  "source_sha": "81cc553645dccbdbc96f8661c68d195abc4a4537",
+  "result": "not actionable (unchanged): capture 285.5 s median (p90 362) = 42.0 pct covered by open #22341 (not re-proposed); demo step 2 s = 0.3 pct; duplicate demo build saves at most about 2 s; build job logs 403 DIFC (148748790825)"
  },
  "superseding_builds": {
   "evaluated_at": "2026-11-30T23:33:53Z",
@@ -1725,9 +1725,9 @@
   "finding": "main exact key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 07:16:28Z; no save since creation, so every window run restored it; lock files last changed 7c8faf4 (2026-11-13)"
  },
  "window_current": {
-  "set_at": "2026-12-09T23:22:29Z",
-  "worker_run_id": "48428724734",
-  "window": "48426923296 (push, e921da6, 2026-12-09T23:05:09Z) .. 48127568353 (push, 566ea2c, 2026-12-08T18:13:16Z); 19 push + 1 schedule; 20 success, 0 failed, 0 cancelled"
+  "set_at": "2026-12-09T23:36:45Z",
+  "worker_run_id": "48431240852",
+  "window": "48427373751 (push, 81cc553, 2026-12-09T23:07:46Z) .. 48159555688 (push, 4bbd460, 2026-12-08T20:56:53Z); 19 push + 1 schedule (48236512125); 20 success, 0 failed, 0 cancelled"
  },
  "scheduling_live_check": {
   "observed_at": "2026-11-29T17:18:00Z",
@@ -1947,5 +1947,13 @@
   "window": "48426923296 (push, e921da6, 2026-12-09T23:05:09Z) .. 48127568353 (push, 566ea2c, 2026-12-08T18:13:16Z); 19 push + 1 schedule; 20 success, 0 failed, 0 cancelled",
   "finding": "Check documentation media before publishing (Playwright against astro preview of built output; tests/e2e/docs-media.spec.mjs; workers 1; chromium and webkit; 62 tests). Second-largest build cost after capture.",
   "status": "pending: documentation-media artifacts for 48426923296 and 48361605617 returned HTTP 404 on signed URL (2026-12-09T23:2xZ; not retried); per-project split still unmeasured; step median 180 s over n 20. No saving claimed; measure before any suggestion."
+ },
+ "queue_observation_latest": {
+  "observed_at": "2026-12-09T23:36:45Z",
+  "worker_run_id": "48431240852",
+  "run": 48427373751,
+  "queue_s": 439,
+  "blocked_by": "48426923296 (push e921da6, exec ended about 23:15:00Z)",
+  "note": "Serialization by documentation-pages concurrency (cancel-in-progress false). Window queue median 4.0 s, p90 nearest-rank 439 s. Scheduling category (rejected cancel-in-progress) stays unchanged; input for the next scheduling cycle."
  }
 }
