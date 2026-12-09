@@ -30,6 +30,14 @@ func TestNativeCollectionConfigurationHasFeatureSpecificDependencies(t *testing.
 		{"missing-inventory", func(c *CollectorConfig) { c.NativeInventoryDigest = "" }},
 		{"malformed-digest", func(c *CollectorConfig) { c.NativeInventoryDigest = "reviewed" }},
 		{"uppercase-digest", func(c *CollectorConfig) { c.NativeInventoryDigest = strings.Repeat("A", 64) }},
+		{"mutable-revision", func(c *CollectorConfig) {
+			c.NativeInventoryDigest = ""
+			c.NativeInventoryRevision = "main"
+		}},
+		{"ambiguous-source", func(c *CollectorConfig) {
+			c.NativeInventoryRevision = strings.Repeat("a", 40)
+			c.NativeInventory = &collectnative.InventorySnapshot{}
+		}},
 		{"negative-workers", func(c *CollectorConfig) { c.Workers = -1 }},
 		{"negative-window", func(c *CollectorConfig) { c.WindowDays = -1 }},
 		{"negative-timeout", func(c *CollectorConfig) { c.CollectionTimeout = -time.Second }},
@@ -41,6 +49,12 @@ func TestNativeCollectionConfigurationHasFeatureSpecificDependencies(t *testing.
 			testCase.mutate(&invalid)
 			if err := invalid.validateNative(); err == nil {
 				t.Fatal("invalid native configuration was silently accepted")
+			}
+			reviewedSource := config
+			reviewedSource.NativeInventoryDigest = ""
+			reviewedSource.NativeInventoryRevision = strings.Repeat("a", 40)
+			if err := reviewedSource.validateNative(); err != nil {
+				t.Fatalf("explicit immutable revision required pre-provisioned bytes: %v", err)
 			}
 		})
 	}
@@ -66,6 +80,7 @@ func TestNativeCollectionConfigurationHasFeatureSpecificDependencies(t *testing.
 		func(c *CollectorConfig) { c.RecoverDeliveries = true },
 		func(c *CollectorConfig) { c.NativeValues = true },
 		func(c *CollectorConfig) { c.Traces = collectnative.GitHub{} },
+		func(c *CollectorConfig) { c.NativeInventoryRevision = strings.Repeat("a", 40) },
 	} {
 		invalid := admission
 		mutate(&invalid)

@@ -2289,7 +2289,14 @@ not authorize cross-repository evidence access.
   relax ADX's single-exporter activation restriction.
   `CollectorConfig.NativeAcquisition` explicitly selects the hosted native
   profile; environment deployments use `CAO_COLLECT_NATIVE=true` and an exact
-  provisioned inventory digest. `Acquisition.PinInventoryConfiguration` provisions
+  provisioned inventory digest or an explicitly reviewed full control commit
+  (`CAO_COLLECT_NATIVE_INVENTORY_REVISION`). Hosted source resolution invokes
+  the shared Go `BuildInventory` function through an App-authenticated GitHub
+  adapter, not Git or Node. Successful immutable builds use the operational TTL
+  cache and a bounded cross-replica lease, isolated by builder version, API/App,
+  repository and revision. Cache hits retain visibility checks; failed builds,
+  incomplete source trees and cache/lease errors never become empty inventory.
+  `Acquisition.PinInventoryConfiguration` provisions
   reviewed bytes once; replacement requires an explicit expected-digest CAS.
   Default audit adapters cover Copilot, Claude, Codex, Pi and Gemini. Unsupported
   custom engines, expanded-report requests, external baselines, training and

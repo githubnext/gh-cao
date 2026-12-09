@@ -310,6 +310,27 @@ Server-side Go callers can build the same validated snapshot on demand with
 an immutable `collectnative.InventorySnapshot`; the CLI command is only the
 operator-facing file export.
 
+Hosted workers can instead set `CAO_COLLECT_NATIVE_INVENTORY_REVISION` to a
+reviewed full commit SHA alongside `CAO_COLLECT_NATIVE=true` and the collection
+App/control-repository settings. The Go server calls `BuildInventory` with its
+GitHub source adapter, reading the committed policy, package records, manifests
+and workflows through the App's quota-governed API. No checkout, Git, Node or
+intermediate inventory file is required. If
+`CAO_COLLECT_NATIVE_INVENTORY_DIGEST` is also set, it must match the result.
+Supplying source revision and programmatic inventory bytes together is rejected.
+
+Successful builds are cached for 24 hours in the shared operational cache,
+isolated by API/App, repository, revision and builder version. A two-minute
+cross-replica lease bounds a 90-second build, with a cache recheck after locking.
+Concurrent initialization reports a retryable build-in-progress error rather
+than duplicating acquisition. Failed builds are not cached; invalid cache
+entries, capacity errors and acquisition errors fail initialization explicitly.
+App repository visibility is still checked on every startup, including cache
+hits. Cache expiry never changes the reviewed commit or replaces a PostgreSQL
+inventory pin. Existing deployment helpers continue to provision reviewed bytes
+and select their digest; source-based initialization is an alternative for
+directly configured hosted workers.
+
 The command requires the full immutable commit SHA to exist in the checkout,
 validates the installed package records, workflow digests and source paths,
 creates the inventory file with owner-only permissions, refuses to overwrite

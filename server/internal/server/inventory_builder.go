@@ -25,14 +25,28 @@ var inventoryFileSHA256 = regexp.MustCompile(`^[a-fA-F0-9]{64}$`)
 // local control-repository checkout. The returned snapshot is ready for use
 // by Go server code without writing an intermediate file or invoking the CLI.
 func BuildInventoryFromGit(ctx context.Context, checkout, repository, revision string) (collectnative.InventorySnapshot, error) {
+	return BuildInventory(ctx, gitInventorySource{checkout: checkout}, repository, revision)
+}
+
+// InventorySource reads immutable control-repository files. Adapters must reject
+// incomplete listings and must never substitute working-tree or mutable files.
+type InventorySource interface {
+	ValidateCommit(context.Context, string) error
+	ReadFile(context.Context, string, string) ([]byte, error)
+	ListFiles(context.Context, string, string) ([]string, error)
+}
+
+// BuildInventory resolves campaign membership using a local or hosted source.
+// The result is observability input, not authorization or a replacement pin.
+func BuildInventory(ctx context.Context, source InventorySource, repository, revision string) (collectnative.InventorySnapshot, error) {
 	revision = strings.ToLower(strings.TrimSpace(revision))
-	if !inventorySourceRevision.MatchString(revision) {
+	if source == nil || !inventorySourceRevision.MatchString(revision) {
 		return collectnative.InventorySnapshot{}, errors.New("an immutable full commit SHA is required")
 	}
-	if err := validateInventoryGitCommit(ctx, checkout, revision); err != nil {
+	if err := source.ValidateCommit(ctx, revision); err != nil {
 		return collectnative.InventorySnapshot{}, err
 	}
-	policyBytes, err := readInventoryGitObject(ctx, checkout, revision, ".github/workflows/cao.json")
+	policyBytes, err := source.ReadFile(ctx, revision, ".github/workflows/cao.json")
 	if err != nil {
 		return collectnative.InventorySnapshot{}, fmt.Errorf("read reviewed control policy: %w", err)
 	}
@@ -59,7 +73,7 @@ func BuildInventoryFromGit(ctx context.Context, checkout, repository, revision s
 		}
 		campaignIDs[id] = true
 	}
-	records, err := readInstalledCampaignRecords(ctx, checkout, revision, campaignIDs)
+	records, err := readInstalledCampaignRecords(ctx, source, revision, campaignIDs)
 	if err != nil {
 		return collectnative.InventorySnapshot{}, err
 	}
@@ -69,7 +83,7 @@ func BuildInventoryFromGit(ctx context.Context, checkout, repository, revision s
 		if !ok {
 			return collectnative.InventorySnapshot{}, fmt.Errorf("campaign %q is declared but has no installed gh-aw package record", id)
 		}
-		campaign, err := readInstalledCampaign(ctx, checkout, revision, id, recordBytes)
+		campaign, err := readInstalledCampaign(ctx, source, revision, id, recordBytes)
 		if err != nil {
 			return collectnative.InventorySnapshot{}, err
 		}
@@ -88,12 +102,12 @@ func BuildInventoryFromGit(ctx context.Context, checkout, repository, revision s
 	return collectnative.NewInventorySnapshot(content, hex.EncodeToString(sum[:]), provenance)
 }
 
-func readInstalledCampaignRecords(ctx context.Context, checkout, revision string, campaignIDs map[string]bool) (map[string][]byte, error) {
+func readInstalledCampaignRecords(ctx context.Context, source InventorySource, revision string, campaignIDs map[string]bool) (map[string][]byte, error) {
 	const catalogRepository = "githubnext/gh-cao"
 	if len(campaignIDs) == 0 {
 		return map[string][]byte{}, nil
 	}
-	paths, err := inventoryGitPaths(ctx, checkout, revision, ".github/aw/packages")
+	paths, err := source.ListFiles(ctx, revision, ".github/aw/packages")
 	if err != nil {
 		return nil, fmt.Errorf("list installed gh-aw package records: %w", err)
 	}
@@ -102,7 +116,7 @@ func readInstalledCampaignRecords(ctx context.Context, checkout, revision string
 		if path.Dir(recordPath) != ".github/aw/packages" || !strings.HasSuffix(recordPath, ".json") {
 			continue
 		}
-		recordBytes, err := readInventoryGitObject(ctx, checkout, revision, recordPath)
+		recordBytes, err := source.ReadFile(ctx, revision, recordPath)
 		if err != nil {
 			return nil, fmt.Errorf("read installed package record %q: %w", recordPath, err)
 		}
@@ -134,7 +148,7 @@ func readInstalledCampaignRecords(ctx context.Context, checkout, revision string
 	return records, nil
 }
 
-func readInstalledCampaign(ctx context.Context, checkout, revision, id string, recordBytes []byte) (collectnative.ReviewedCampaign, error) {
+func readInstalledCampaign(ctx context.Context, source InventorySource, revision, id string, recordBytes []byte) (collectnative.ReviewedCampaign, error) {
 	decoded, err := collectnative.DecodeUniqueJSON(recordBytes)
 	if err != nil {
 		return collectnative.ReviewedCampaign{}, fmt.Errorf("installed campaign record %q is invalid: %w", id, err)
@@ -192,7 +206,7 @@ func readInstalledCampaign(ctx context.Context, checkout, revision, id string, r
 			if !inventoryFileSHA256.MatchString(fileSHA) {
 				return collectnative.ReviewedCampaign{}, fmt.Errorf("installed campaign record %q contains an invalid workflow SHA256", id)
 			}
-			content, err := readInventoryGitObject(ctx, checkout, revision, destination)
+			content, err := source.ReadFile(ctx, revision, destination)
 			if err != nil {
 				return collectnative.ReviewedCampaign{}, fmt.Errorf("read campaign workflow %q: %w", destination, err)
 			}
@@ -206,14 +220,14 @@ func readInstalledCampaign(ctx context.Context, checkout, revision, id string, r
 	}
 	for workflowPath := range workflowFiles {
 		lockPath := strings.TrimSuffix(workflowPath, ".md") + ".lock.yml"
-		compiled, err := inventoryGitObjectExists(ctx, checkout, revision, lockPath)
+		compiled, err := inventorySourceHasFile(ctx, source, revision, lockPath)
 		if err != nil {
 			return collectnative.ReviewedCampaign{}, fmt.Errorf("check compiled campaign workflow %q: %w", lockPath, err)
 		}
 		workflowFiles[workflowPath] = compiled
 	}
 	manifestPath := id + "/aw.yml"
-	manifest, err := readInventoryGitObject(ctx, checkout, revision, manifestPath)
+	manifest, err := source.ReadFile(ctx, revision, manifestPath)
 	if err != nil {
 		return collectnative.ReviewedCampaign{}, fmt.Errorf("read campaign manifest %q: %w", manifestPath, err)
 	}
@@ -222,7 +236,7 @@ func readInstalledCampaign(ctx context.Context, checkout, revision, id string, r
 	campaign.MinVersion = inventoryYAMLScalar(manifest, "min-version")
 	if campaign.ReadmePath == "" {
 		readmePath := id + "/README.md"
-		if exists, err := inventoryGitObjectExists(ctx, checkout, revision, readmePath); err != nil {
+		if exists, err := inventorySourceHasFile(ctx, source, revision, readmePath); err != nil {
 			return collectnative.ReviewedCampaign{}, fmt.Errorf("check campaign README %q: %w", readmePath, err)
 		} else if exists {
 			campaign.ReadmePath = readmePath
@@ -239,13 +253,15 @@ func readInstalledCampaign(ctx context.Context, checkout, revision, id string, r
 	return campaign, nil
 }
 
-func inventoryGitPaths(ctx context.Context, checkout, revision, directory string) ([]string, error) {
+type gitInventorySource struct{ checkout string }
+
+func (source gitInventorySource) ListFiles(ctx context.Context, revision, directory string) ([]string, error) {
 	if !safeInventoryPath(directory) {
 		return nil, errors.New("unsafe committed source directory")
 	}
 	var output inventoryOutputBuffer
 	output.limit = collectnative.InventoryMaxBytes
-	command := exec.CommandContext(ctx, "git", "-C", checkout, "ls-tree", "-r", "-z", "--name-only", revision, "--", directory) // #nosec G204 -- Fixed git subcommand; revision and path are validated and no shell is used.
+	command := exec.CommandContext(ctx, "git", "-C", source.checkout, "ls-tree", "-r", "-z", "--name-only", revision, "--", directory) // #nosec G204 -- Fixed git subcommand; revision and path are validated and no shell is used.
 	command.Stdout = &output
 	command.Stderr = io.Discard
 	if err := command.Run(); err != nil {
@@ -264,13 +280,13 @@ func inventoryGitPaths(ctx context.Context, checkout, revision, directory string
 	return paths, nil
 }
 
-func readInventoryGitObject(ctx context.Context, checkout, revision, object string) ([]byte, error) {
+func (source gitInventorySource) ReadFile(ctx context.Context, revision, object string) ([]byte, error) {
 	if !safeInventoryPath(object) {
 		return nil, errors.New("unsafe committed source path")
 	}
 	var output inventoryOutputBuffer
 	output.limit = collectnative.InventoryMaxBytes
-	command := exec.CommandContext(ctx, "git", "-C", checkout, "show", revision+":"+object) // #nosec G204 -- Fixed git subcommand; revision and object path are validated and no shell is used.
+	command := exec.CommandContext(ctx, "git", "-C", source.checkout, "show", revision+":"+object) // #nosec G204 -- Fixed git subcommand; revision and object path are validated and no shell is used.
 	command.Stdout = &output
 	command.Stderr = io.Discard
 	if err := command.Run(); err != nil {
@@ -282,11 +298,11 @@ func readInventoryGitObject(ctx context.Context, checkout, revision, object stri
 	return bytes.Clone(output.Bytes()), nil
 }
 
-func inventoryGitObjectExists(ctx context.Context, checkout, revision, object string) (bool, error) {
+func inventorySourceHasFile(ctx context.Context, source InventorySource, revision, object string) (bool, error) {
 	if !safeInventoryPath(object) {
 		return false, errors.New("unsafe committed source path")
 	}
-	paths, err := inventoryGitPaths(ctx, checkout, revision, object)
+	paths, err := source.ListFiles(ctx, revision, object)
 	if err != nil {
 		return false, err
 	}
@@ -298,10 +314,10 @@ func inventoryGitObjectExists(ctx context.Context, checkout, revision, object st
 	return false, nil
 }
 
-func validateInventoryGitCommit(ctx context.Context, checkout, revision string) error {
+func (source gitInventorySource) ValidateCommit(ctx context.Context, revision string) error {
 	var output inventoryOutputBuffer
 	output.limit = 64
-	command := exec.CommandContext(ctx, "git", "-C", checkout, "cat-file", "-t", revision) // #nosec G204 -- Fixed git subcommand and validated full object SHA; no shell is used.
+	command := exec.CommandContext(ctx, "git", "-C", source.checkout, "cat-file", "-t", revision) // #nosec G204 -- Fixed git subcommand and validated full object SHA; no shell is used.
 	command.Stdout = &output
 	command.Stderr = io.Discard
 	if err := command.Run(); err != nil {

@@ -61,7 +61,7 @@ func CollectorConfigFromEnv() (*CollectorConfig, error) {
 	rawAppID := strings.TrimSpace(os.Getenv("CAO_COLLECT_APP_ID"))
 	profile := classifyCollectorProfile(rawAppID)
 	if profile == collectorProfileActionsSnapshot {
-		if native || values || inventoryDigest != "" {
+		if native || values || inventoryDigest != "" || strings.TrimSpace(os.Getenv("CAO_COLLECT_NATIVE_INVENTORY_REVISION")) != "" {
 			return nil, errors.New("native collection features require CAO_COLLECT_APP_ID")
 		}
 		collectEnvLog.Printf("collector profile resolved profile=%s", profile)
