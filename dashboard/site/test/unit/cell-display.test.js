@@ -89,6 +89,19 @@ describe('table cell display helper', () => {
     expect(linkObject.href).toBe('https://github.com/githubnext/gh-cao/actions/runs/12345');
     expect(linkObject.textContent).toBe('12345');
     expect(linkObject.rel).toBe('noopener noreferrer');
+    const entityLink = /** @type {HTMLAnchorElement} */ (renderCellDisplay(
+      undefined,
+      { relation: 'run', href: 'https://github.com/githubnext/gh-cao/actions/runs/12345', label: 'View run 12345' },
+      toText,
+      null,
+      'nominal'
+    ));
+    expect(entityLink.tagName).toBe('A');
+    expect(entityLink.href).toBe('https://github.com/githubnext/gh-cao/actions/runs/12345');
+    expect(entityLink.textContent).toBe('View run 12345');
+    expect(entityLink.rel).toBe('noopener noreferrer');
+    expect(renderCellDisplay(undefined, { relation: 'run', href: 'http://insecure.example/x', label: 'x' }, toText, null, 'nominal')).toBe('');
+    expect(renderCellDisplay(undefined, { unexpected: true }, toText, null, 'nominal')).toBe('');
     expect(renderCellDisplay(undefined, 'https://contoso.com/actions/runs/12345', toText, null, 'nominal', 'workflow-run-url'))
       .toBe('https://contoso.com/actions/runs/12345');
     const shortenedUrl = /** @type {HTMLAnchorElement} */ (renderCellDisplay(
