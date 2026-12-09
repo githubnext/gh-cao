@@ -1,37 +1,7 @@
 {
  "source_sha": "479c7943af0daad60803d3944430f4e605992445",
- "next_category": "artifact transfer and Pages packaging",
+ "next_category": "scheduling, concurrency, and avoidable rebuilds",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-09T09:55:42Z",
-   "worker_run_id": "48274957125",
-   "correlation_id": "48274146366-5765",
-   "category": "reusable dashboard generation",
-   "evidence_run_ids": [
-    "48261285023",
-    "48243840614",
-    "48242788706",
-    "48236512125",
-    "48221747679",
-    "48216482728",
-    "48209946126",
-    "48209318312",
-    "48189946005",
-    "48172937323",
-    "48159555688",
-    "48127568353",
-    "48012411043",
-    "48012255926",
-    "47994184639",
-    "47968246493",
-    "47968026955",
-    "47964084983",
-    "47961209193",
-    "47956627445"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 48261285023 (push, 998bae6, 2026-12-09T08:29:18Z) .. 47956627445 (push, b6f9c6b, 2026-12-08T00:45:34Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 kept, excluded from timing medians, disclosed), 0 cancelled. Live gh run list at 09:53Z: same 20 IDs, none queued or in progress; source_sha ede1092 = HEAD. Stored run_timings recomputed (n=19): demo step (Build synthetic enterprise demo) median 2 s, p90 2, max 3 = 0.3 pct of exec median 661 s; 15 pct gate 99.15 s and 60 s gate unmet even at full removal. Spot check 48261285023 Jobs API demo step 08:40:32-08:40:34Z = 2 s (matches row). Populated capture median 295 s (p90 362) = 44.6 pct, covered by open self-care:docs-build-time-investigator #22341 (capture-gate move; not re-proposed). Open self-care:docs-build-time-investigator issues: 22341 only. Reuse still blocked by Date.now default at scripts/simulate-dashboard-pages.mjs:67. No suggestion; next_category advanced to artifact transfer and Pages packaging."
-  },
   {
    "evaluated_at": "2026-12-09T10:21:48Z",
    "worker_run_id": "48279530598",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 48385234472 (push, 479c794, 2026-12-09T19:23:05Z) .. 48012255926 (push, b59c9dc, failed, excluded from timing medians, disclosed); 19 push, 1 schedule; 19 success, 1 failed, 0 cancelled; live list at 19:56Z: same 20 IDs, none queued or in progress; HEAD 479c794 = source_sha. Exec median 680 s (p90 823). Capture gate median 291 s (p90 369) = 42.8 pct of exec median; covered by open #22341 (not re-proposed; median moved 280 to 291 s, not material). Demo step median 2 s = 0.3 pct; reuse saves at most about 2 s. Repeat population is prevented: synthesis.js returns early when the synthetic-demo-complete receipt exists (lines 59 and 108), and the light/dark capture passes share one persistent context. Capture sub-step split unmeasured; does not change the verdict. No suggestion; next_category advanced to artifact transfer and Pages packaging."
+  },
+  {
+   "evaluated_at": "2026-12-09T20:20:35Z",
+   "worker_run_id": "48395692082",
+   "correlation_id": "48394773559-5796",
+   "category": "artifact transfer and Pages packaging",
+   "evidence_run_ids": [
+    "48385234472",
+    "48361605617",
+    "48361539992",
+    "48334833419",
+    "48334332994",
+    "48287360828",
+    "48261285023",
+    "48243840614",
+    "48242788706",
+    "48236512125",
+    "48221747679",
+    "48216482728",
+    "48209946126",
+    "48209318312",
+    "48189946005",
+    "48172937323",
+    "48159555688",
+    "48127568353",
+    "48012411043",
+    "48012255926"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 48385234472 (push, 479c794, 2026-12-09T19:23:05Z) .. 48012255926 (push, b59c9dc, failed, excluded from timing medians, disclosed); 19 push + 1 schedule (48236512125); 19 success, 1 failed, 0 cancelled; live docs.yml list at 2026-12-09T20:20:35Z: 0 queued or in progress; HEAD 479c794 = source_sha. Jobs API per-step timings recomputed for all 20 runs (n=19). Removable (handoff + Configure Pages + Upload Pages artifact + deploy Set up job) median 9, p90 10 = 1.3 pct of exec median 680 s; with Preserve documentation media upload median 19, p90 21 = 2.8 pct. Deploy Pages (GitHub-managed) median 7, p90 43; tails 46/43/26 s in 3 of 19 runs; github-pages artifact 10.82 MB in both the 46 s run 48361605617 and the 7 s run 48334332994, so size does not track the tail. Whole deploy job median 11 s. 15 pct gate 102.0 s and 60 s gate unmet even at full removal of removable plus evidence upload. No open issue in this category. No suggestion; next_category advanced to scheduling, concurrency, and avoidable rebuilds."
   }
  ],
  "docs_cache_model": {
@@ -1571,12 +1571,12 @@
   "status": "build job logs for 45562958524 (job 139030808661) return HTTP 403 DIFC (difc_forbidden) again; sub-step split remains unmeasured; not retried or bypassed"
  },
  "artifact_transfer_last_checked": {
-  "evaluated_at": "2026-12-09T18:41:38Z",
-  "worker_run_id": "48375428724",
-  "correlation_id": "48374334156-5791",
-  "source_sha": "2ff213e13276a66765416e95996c793ac570a711",
-  "window": "48361605617 (push, fa08eac, 2026-12-09T17:26:14Z) .. 47994184639 (schedule, c87674b, 2026-12-08T05:25:46Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from timing medians, disclosed), 0 cancelled",
-  "result": "not actionable (unchanged verdict): removable median 9 s (p90 10) = 1.4 pct of exec median 642 s; with preserve-media upload median 18 s = 2.8 pct; 15 pct gate 96.3 s and 60 s gate unmet"
+  "evaluated_at": "2026-12-09T20:20:35Z",
+  "worker_run_id": "48395692082",
+  "correlation_id": "48394773559-5796",
+  "source_sha": "479c7943af0daad60803d3944430f4e605992445",
+  "window": "48385234472 (push, 479c794, 2026-12-09T19:23:05Z) .. 48012255926 (push, b59c9dc, failed, excluded from timing medians, disclosed); 19 success, 1 failed, 0 cancelled",
+  "result": "not actionable (unchanged verdict): removable median 9 s (p90 10) = 1.3 pct of exec median 680 s; with evidence upload median 19 s = 2.8 pct; 15 pct gate 102.0 s and 60 s gate unmet; Deploy Pages tails (46/43/26 s) not explained by artifact size (10.8 MB in slow and fast runs)"
  },
  "astro_same_commit_schedule_reuse": {
   "verified_at": "2026-11-26T02:22:57Z",
