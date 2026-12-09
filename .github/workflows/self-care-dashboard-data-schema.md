@@ -14,6 +14,7 @@ on:
 checkout:
   github-token: ${{ github.token }}
   fetch-depth: 0
+  current: true
 
 jobs:
   pre-activation:

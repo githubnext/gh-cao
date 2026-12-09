@@ -162,7 +162,7 @@ test("scheduled exact fleet excludes the control repository before token minting
 
 test("self campaigns use only the job token, even under the repository App or PAT profile", async () => {
   const source = parse(readFileSync(join(root, ".github/workflows/self-care.md"), "utf8").split("---")[1]);
-  const selfCampaign = source.imports.find(entry => entry.uses === "shared/control.md").with.self_campaign;
+  const selfCampaign = source.imports.find(entry => /^shared\/control(?:-wq)?\.md$/.test(entry.uses)).with.self_campaign;
   assert.equal(selfCampaign, true);
   const document = policy({
     campaignPolicy: { mode: "review", targets: { "acme/control": { mode: "live" } } },
