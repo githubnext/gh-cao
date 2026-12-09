@@ -1,0 +1,31 @@
+{
+  "id": "session-output-token-total-cohorts",
+  "run_id": "48262346399",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Calibrate output-token throughput for successful routed sessions",
+  "source_sha": "ede1092ab5bea49befe799abd6176195d0c7229e",
+  "scope": "Successful routed Copilot agent-phase proxy inference only; no other cohort, clock, request count, pricing draw, or artifact format changed.",
+  "goodness_of_fit": {
+    "method": "in-sample conditional residual KS",
+    "value": 0.0733,
+    "temporal_check": {
+      "train_n": 23,
+      "later_n": 4,
+      "median_absolute_relative_error": 0.02483,
+      "notes": "Held-out trend accuracy only; not independent validation of residual tails."
+    }
+  },
+  "distributions": [
+    "session-output-token-throughput",
+    "session-output-token-total",
+    "session-proxy-wall-time",
+    "agent-request-count-success"
+  ],
+  "history": [
+    {
+      "run_id": "48262346399",
+      "outcome": "proposed",
+      "summary": "Output-token throughput conditional on mean proxy request duration; exact seeded budget allocation and byte-for-byte replay verified."
+    }
+  ]
+}

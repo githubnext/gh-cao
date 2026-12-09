@@ -131,13 +131,13 @@
     }
   },
   "latest_measurement": {
-    "run_id": "48248525886",
-    "outcome": "no-change",
-    "fitted_at": "2026-12-09T07:11:49Z",
     "source_repositories": [
-      "one configured public gh-aw source (coordinate omitted)"
+      "One configured public gh-aw upstream; coordinate omitted for privacy"
     ],
+    "fitted_at": "2026-12-09T08:46:34Z",
+    "run_id": "48262346399",
     "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "outcome": "proposed",
     "family": "bounded empirical inverse CDF",
     "parameters": {
       "probabilities": [
@@ -150,60 +150,73 @@
         1
       ],
       "values": [
-        2603,
-        3212.8,
-        6851.5,
-        43386,
-        69644,
-        95668,
+        2510,
+        2637.8,
+        5502,
+        46305,
+        74120,
+        97225.6,
         139198
       ]
     },
+    "quantiles": {
+      "p5": 2637.8,
+      "p25": 5502,
+      "p50": 46305,
+      "p75": 74120,
+      "p95": 97225.6
+    },
     "sample_size": 27,
     "evidence_window": {
-      "start": "2026-12-08T18:12:05Z",
-      "end": "2026-12-09T06:43:48Z",
+      "start": "2026-12-08T19:57:33Z",
+      "end": "2026-12-09T08:25:22Z",
       "basis": "Actions creation time of identity-matched successful Copilot attempts with a timed, version-1 UAS root session and keyed successful agent-phase proxy inference observations; routing classification excluded."
     },
-    "quantiles": {
-      "p5": 3212.8,
-      "p25": 6851.5,
-      "p50": 43386,
-      "p75": 69644,
-      "p95": 95668
-    },
     "goodness_of_fit": {
-      "method": "in-sample KS distance (including jump limits)",
-      "value": 0.085431,
-      "lognormal_comparison_ks": 0.189005
+      "method": "in-sample KS, including jump limits",
+      "value": 0.08772
+    },
+    "simulator": {
+      "evidence_n": 27,
+      "synthetic_n": 4162,
+      "quantiles": {
+        "observed": {
+          "p5": 2637.8,
+          "p25": 5502,
+          "p50": 46305,
+          "p75": 74120,
+          "p95": 97225.6
+        },
+        "before": {
+          "p5": 5410.8,
+          "p25": 14954,
+          "p50": 25471,
+          "p75": 38867.5,
+          "p95": 82472.05
+        },
+        "after": {
+          "p5": 6472.15,
+          "p25": 17341,
+          "p50": 29132,
+          "p75": 44705.25,
+          "p95": 94669.55
+        }
+      },
+      "before_relative_error": {
+        "p50": -0.44993,
+        "p95": -0.15175
+      },
+      "after_relative_error": {
+        "p50": -0.37087,
+        "p95": -0.02629
+      }
     },
     "retained_window_union": [
       {
         "start": "2026-12-08T14:58:39Z",
-        "end": "2026-12-09T06:43:48Z"
+        "end": "2026-12-09T08:25:22Z"
       }
     ],
-    "simulator": {
-      "sample_size": 6027,
-      "before": {
-        "p5": 5317,
-        "p25": 14405,
-        "p50": 24571,
-        "p75": 39605,
-        "p95": 81744.1
-      },
-      "after": {
-        "p5": 5317,
-        "p25": 14405,
-        "p50": 24571,
-        "p75": 39605,
-        "p95": 81744.1
-      },
-      "relative_deviation": {
-        "p50": -0.43367,
-        "p95": -0.14554
-      }
-    },
     "rolling_fit": {
       "family": "bounded quantile sketch of weighted marginal CDF",
       "parameters": {
@@ -217,31 +230,31 @@
           1
         ],
         "values": [
-          2603,
-          3434,
-          22740,
+          2510,
+          2823.4694,
+          20770,
           51929.456,
-          81294.447,
-          104329.7504,
+          83644.9882,
+          103859.6422,
           139198
         ]
       },
       "quantiles": {
-        "p5": 3434,
-        "p25": 22740,
+        "p5": 2823.4694,
+        "p25": 20770,
         "p50": 51929.456,
-        "p75": 81294.447,
-        "p95": 104329.7504
+        "p75": 83644.9882,
+        "p95": 103859.6422
       },
-      "sample_size": 49,
-      "retained_aggregate_n": 43,
-      "strictly_later_n": 6,
+      "sample_size": 53,
+      "retained_aggregate_n": 49,
+      "strictly_later_n": 4,
       "evidence_window": {
         "start": "2026-12-08T14:58:39Z",
-        "end": "2026-12-09T06:43:48Z",
+        "end": "2026-12-09T08:25:22Z",
         "basis": "Actions creation time of identity-matched successful Copilot attempts with a timed, version-1 UAS root session and keyed successful agent-phase proxy inference observations; routing classification excluded."
       },
-      "notes": "Approximate union of the prior same-scope sketch and observations strictly later than its cutoff; not an exact pooled sample or a joint fit."
+      "notes": "Approximate 30-day union: prior compatible marginal sketch and observations strictly later than its cutoff. Not a pooled joint fit."
     }
   }
 }

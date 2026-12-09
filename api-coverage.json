@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "29c8488377368d5702597ae0cfb559ad65ea197d",
-  "run_id": "48248525886",
+  "source_sha": "ede1092ab5bea49befe799abd6176195d0c7229e",
+  "run_id": "48262346399",
   "outcome": "proposed",
-  "scan": "Recorded source SHA is already the checkout baseline. Rechecked the hosted native inventory consumer, App client decode, local repository routing and shared installation list. One repository installation lookup changes; reviewed Git tree, Git blob and Git ref reads remain missing or partial.",
+  "scan": "Compared recorded baseline to checkout using the GitHub compare read: two commits, one configuration-view logging change and repository installation simulator routing. Rechecked installation lookup and the nearby commit/ref/tree/blob routes against collectors. This proposal changes one Usage ZIP field calibration and no HTTP routes, pagination, quota, ETags, or artifact members.",
   "common_http": {
     "faults": [
       "healthy",
@@ -339,7 +339,7 @@
         "server/internal/collectnative/trace.go",
         "server/internal/collectnative/traces.go"
       ],
-      "coverage": "Shared generator for direct TraceService and HTTP ZIP. Agent-phase proxy request counts are generated separately from assistant turns; outputTokens and successful request AI Credits are calibrated without changing the UAS envelope. Session wall time now includes fitted three-part idle timing through the same event clock used for safe-output object timestamps. Successful traces use a fitted two-regime exclusive tool-time budget; schema is unchanged."
+      "coverage": "Shared generator for direct TraceService and HTTP ZIP. Agent-phase proxy request counts are generated separately from assistant turns; outputTokens and successful request AI Credits are calibrated without changing the UAS envelope. Session wall time now includes fitted three-part idle timing through the same event clock used for safe-output object timestamps. Successful traces use a fitted two-regime exclusive tool-time budget; schema is unchanged. Successful routed sessions calibrate proxy output-token throughput by mean proxy seconds per request, retaining the original request latencies and UAS schema."
     },
     {
       "endpoint": "Auxiliary gh-aw archives: experiment assignments, native logs, and token-usage member variants",

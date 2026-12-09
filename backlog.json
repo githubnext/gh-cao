@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "48248525886",
+  "run_id": "48262346399",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "Repository installation lookup proposed. Alternate to one realism feature next; investigate workload cohort effects without refitting unrelated marginals.",
+  "last_kind": "realism",
+  "notes": "One conditional session output-token calibration proposed; alternate to one API-surface feature next. Proxy clocks, request counts, and the residual token marginal gap remain separate.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -674,27 +674,13 @@
       "status": "todo",
       "pr": null,
       "evidence": "Fresh p50/p95 are within 20%; retained marginal sketch p50 still differs from simulation by 27%. Verify the mix by workload before changing request counts.",
-      "run_id": "48248525886",
+      "run_id": "48262346399",
       "latest_comparison": {
-        "run_id": "48248525886",
-        "sample_size": 27,
-        "source": {
-          "p5": 5,
-          "p25": 7,
-          "p50": 14,
-          "p75": 20,
-          "p95": 36.9
-        },
-        "simulator": {
-          "p5": 5,
-          "p25": 8,
-          "p50": 12,
-          "p75": 18,
-          "p95": 30
-        },
-        "deviation": {
+        "evidence_n": 27,
+        "synthetic_n": 4162,
+        "after_relative_error": {
           "p50": -0.14286,
-          "p95": -0.18699
+          "p95": -0.2
         }
       }
     },
@@ -858,16 +844,15 @@
       "title": "Fit summed proxy time by synthetic session workload cohort",
       "status": "blocked",
       "priority": 91,
-      "evidence": "Summed proxy-time p50 is 50% lower; isolate workload counts and output length from remaining latency differences across more workflows.",
+      "evidence": "Routed successful sessions still show a 42% low proxy-time p50; the source sample is two workflow cohorts only. Isolate workload mixture and collect additional cohorts before fitting the proxy clock.",
       "pr": null,
-      "run_id": "48246195173",
+      "run_id": "48262346399",
       "latest_comparison": {
-        "run_id": "48246195173",
-        "evidence_n": 26,
-        "synthetic_n": 6018,
-        "before_relative_error": {
-          "p50": -0.49789,
-          "p95": -0.0121
+        "evidence_n": 27,
+        "synthetic_n": 4162,
+        "after_relative_error": {
+          "p50": -0.41875,
+          "p95": 0.0096
         }
       }
     },
@@ -875,33 +860,20 @@
       "id": "session-output-token-total-cohorts",
       "kind": "realism",
       "title": "Match session output-token totals by workload cohort",
-      "status": "todo",
+      "status": "done",
       "priority": 95,
-      "evidence": "Output-token total p50 is 43% below this cohort; investigate request count and output-per-request mix together.",
-      "pr": null,
-      "run_id": "48248525886",
+      "evidence": "Calibrated conditional output throughput in successful routed Copilot sessions. The session token p50 gap narrowed from 45.0% to 37.1%; residual workload-mix gap tracked separately.",
+      "pr": "[simulator-realism] Calibrate output-token throughput for successful routed sessions",
+      "run_id": "48262346399",
       "latest_comparison": {
-        "run_id": "48248525886",
-        "sample_size": 27,
-        "source": {
-          "p5": 3212.8,
-          "p25": 6851.5,
-          "p50": 43386,
-          "p75": 69644,
-          "p95": 95668
-        },
-        "simulator": {
-          "p5": 5317,
-          "p25": 14405,
-          "p50": 24571,
-          "p75": 39605,
-          "p95": 81744.1
-        },
-        "deviation": {
-          "p50": -0.43367,
-          "p95": -0.14554
+        "evidence_n": 27,
+        "synthetic_n": 4162,
+        "after_relative_error": {
+          "p50": -0.37087,
+          "p95": -0.02629
         }
-      }
+      },
+      "outcome": "proposed"
     },
     {
       "id": "session-proxy-aic-cohorts",
@@ -1071,6 +1043,25 @@
         "deviation": {
           "p50": -0.67115,
           "p95": -0.0246
+        }
+      }
+    },
+    {
+      "id": "session-output-token-marginal-workload-mix",
+      "kind": "realism",
+      "title": "Recheck the residual session output-token median after workload calibration",
+      "status": "blocked",
+      "priority": 92,
+      "evidence": "After fitting throughput, output-token p50 remains 37.1% low alongside a 42% low proxy-time p50. Requires a representative workload mix before touching the token model again.",
+      "blocked_by": "proxy-session-latency-cohorts",
+      "pr": null,
+      "run_id": "48262346399",
+      "latest_comparison": {
+        "evidence_n": 27,
+        "synthetic_n": 4162,
+        "after_relative_error": {
+          "p50": -0.37087,
+          "p95": -0.02629
         }
       }
     }
