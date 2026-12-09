@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "runs-table-free-text-filter-no-match",
+  "area": "runs",
+  "task": "On Runs, switch to Table view, type free text into Filter Runs (repository, conclusion, then a string with no match), read the result count and use Load more rows",
+  "persona": "On-call engineer narrowing the runs table by typing a repository or conclusion",
+  "expected": "Result count follows the text filter, no-match shows 0 of 0 honestly, clearing restores the list",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "runs-table-text-filter",
+    "path": "runs-table-search-input",
+    "data_condition": "no-match-and-lazy-list"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "runs-table-conclusion-repository-filter",
+  "status": "active",
+  "created_run_id": "48204497358",
+  "runs": [
+    {
+      "run_id": "48204497358",
+      "source_sha": "9ad16fe2cba11ce3d27e08cd484b61b7cff75730",
+      "evaluated_at": "2026-12-09-01-45-00",
+      "outcome": "pass",
+      "note": "Counts consistent with facets; 0 of 0 on no match; load more 25/75/84; only aborted-query 503 noise."
+    }
+  ]
+}
