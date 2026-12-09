@@ -116,12 +116,9 @@ func historyLink(writer http.ResponseWriter, request *http.Request, page int) {
 func (s Scenario) historyResponse(writer http.ResponseWriter, request *http.Request) (any, bool, error) {
 	switch request.URL.Path {
 	case "/app/installations":
-		return []any{map[string]any{"id": 1, "account": map[string]string{"login": "simulator"}}}, true, nil
+		return []any{map[string]any{"id": historyInstallationID, "account": map[string]string{"login": "simulator"}}}, true, nil
 	case "/installation/repositories":
-		offset := 0
-		if s.DeleteRepositories || s.RemoveRepositories {
-			offset = 1
-		}
+		offset := s.firstInstalledRepository() - 1
 		total := s.Repositories - offset
 		start, end, page, valid := historyPage(request, total)
 		if !valid {

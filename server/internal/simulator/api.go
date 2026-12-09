@@ -156,6 +156,11 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 					scenario.serveRepository(writer, request, name)
 					return
 				}
+				if parts[2] == "installation" {
+					setRateHeaders(writer, rate)
+					scenario.serveRepositoryInstallation(writer, request, name, parts[3:])
+					return
+				}
 				if len(parts) == 5 && parts[2] == "actions" && parts[3] == "runs" {
 					setRateHeaders(writer, rate)
 					scenario.serveHistoryRunDetail(writer, request, name, parts[4])
@@ -439,7 +444,7 @@ func writeGitHubSuccess(writer http.ResponseWriter, request *http.Request, rate 
 			}},
 		})
 	case request.URL.Path == "/app":
-		_ = json.NewEncoder(writer).Encode(map[string]any{"id": 1, "name": "CAO Simulator"})
+		_ = json.NewEncoder(writer).Encode(map[string]any{"id": historyAppID, "name": "CAO Simulator"})
 	case request.Method == http.MethodPost && strings.Contains(request.URL.Path, "/access_tokens"):
 		_ = json.NewEncoder(writer).Encode(map[string]any{
 			"token":       "simulator-installation-token",
