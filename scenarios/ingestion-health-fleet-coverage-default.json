@@ -19,13 +19,6 @@
   "created_run_id": "47661493370",
   "runs": [
     {
-      "run_id": "47675706792",
-      "source_sha": "11b4ccab4bf0a752ade71f4fc15aa348413a3043",
-      "evaluated_at": "2026-12-06-17-30-00",
-      "outcome": "blocked",
-      "note": "Coverage 0/3 (no dispatch worker runs in simulator), table counts/runs-per-ingestion unavailable (transactions source), friction/evals/graders/experiments still empty."
-    },
-    {
       "run_id": "47694133824",
       "source_sha": "3d516385a43352e33aff3e553d66bf83303b3964",
       "evaluated_at": "2026-12-06-20-30-00",
@@ -87,6 +80,13 @@
       "evaluated_at": "2026-12-07-07-45-00",
       "outcome": "fixed",
       "note": "Table counts were unavailable because $transactions/$operationalValues had no quality row; seeded empty quality rows, counts render and runs-per-ingestion shows honest empty state. Coverage 0/3 expected."
+    },
+    {
+      "run_id": "48224449692",
+      "source_sha": "0a0d30577d7ac2d8b7f9fb085c3739ee33170858",
+      "evaluated_at": "2026-12-09-04-20-00",
+      "outcome": "expected-empty",
+      "note": "Replay: table counts, runs, repositories, workflows populate (earlier fix held); coverage 0/3, campaign dispatches, runs-per-ingestion, friction empty/unavailable by design; no journey error spans."
     }
   ]
 }

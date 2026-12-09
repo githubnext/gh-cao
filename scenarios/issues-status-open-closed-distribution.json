@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "issues-status-open-closed-distribution",
+  "area": "issues",
+  "task": "On Issues, read how many agent-created issues are open versus closed in the Open and closed issues panel",
+  "persona": "Engineering manager checking whether agent-created issues are still open",
+  "expected": "Status panel splits retained issues into Open and Closed with closing reasons, or shows an honest unavailable state",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "issues-by-status",
+    "path": "navigation-issues",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "issues-safe-outputs-triage-default",
+  "status": "active",
+  "created_run_id": "48224449692",
+  "runs": [
+    {
+      "run_id": "48224449692",
+      "source_sha": "0a0d30577d7ac2d8b7f9fb085c3739ee33170858",
+      "evaluated_at": "2026-12-09-04-20-00",
+      "outcome": "blocked",
+      "note": "Status pie 100% Unknown (13/13): issues rows carry no state/closed fields; native collector does not enrich issue state into issues and simulator session events omit it; fix needs a new outcome-to-issue data flow outside boundary; no error spans."
+    }
+  ]
+}
