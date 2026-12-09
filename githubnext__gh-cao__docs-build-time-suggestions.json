@@ -1,37 +1,7 @@
 {
   "source_sha": "bd7ffc8f3abd0277d15572c95dfddb548a9ca221",
-  "next_category": "Astro documentation generation",
+  "next_category": "reusable dashboard generation",
   "evaluations": [
-    {
-      "evaluated_at": "2026-12-09T02:37:03Z",
-      "worker_run_id": "48213983489",
-      "correlation_id": "48213383233-5744",
-      "category": "Astro documentation generation",
-      "evidence_run_ids": [
-        "48209946126",
-        "48209318312",
-        "48189946005",
-        "48172937323",
-        "48159555688",
-        "48127568353",
-        "48012411043",
-        "48012255926",
-        "47994184639",
-        "47968246493",
-        "47968026955",
-        "47964084983",
-        "47961209193",
-        "47956627445",
-        "47928869324",
-        "47928096042",
-        "47907893893",
-        "47756549675",
-        "47739292300",
-        "47737999936"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 48209946126 (push, eb1d09c, 2026-12-09T02:03:36Z) .. 47737999936 (push, 9eb61ef, 2026-12-07T02:47:50Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from medians, disclosed), 0 cancelled. Main = source_sha 0d6d1eb (commits API), no new docs.yml input since the prior window. Jobs API Build documentation median 14, nearest-rank p90 16, min 9, max 16 (n 19); exec median 661 s; 15 pct gate 99.1 s and 60 s gate both exceed the step (step is 2.1 pct of exec median; full removal still blocked by deploy consuming dist/ and PUBLIC_PAGES_BUILD_COMMIT cross-commit provenance). Job logs not read; Jobs API step timings used. Open self-care:docs-build-time-investigator issues: 22341 only (capture-gate topology, not Astro). No suggestion; next_category advanced to reusable dashboard generation."
-    },
     {
       "evaluated_at": "2026-12-09T02:56:05Z",
       "worker_run_id": "48216139725",
@@ -901,6 +871,36 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window 48287360828 (push, bd7ffc8, 2026-12-09T11:02:54Z) .. 47961209193 (push, fc43ddd, 2026-12-08T01:16:54Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from medians, disclosed), 0 cancelled. Live gh run list at worker start: same 20 IDs, no newer docs.yml run; HEAD bd7ffc8 = source_sha; docs.yml last changed 0af9724 (2026-12-04). Recomputed from stored rows (n 19): setup-node 4 (p90 8), install 8 (p90 11), post 0, setup-go 8, Playwright 39 (p90 57; 1357 s outlier in 48159555688 retained; Jobs API browser install 20:58:11-21:20:48Z). Dependency-phase sum median 57 s (p90 77) = 9.0 pct of exec median 636 s; 60 s and 15 pct (95.4 s) gates unmet even at full removal; Playwright alone 6.1 pct. Spot check 48287360828 Jobs API matched stored row. Cache: root lock hashFiles b43f8e33 reproduced locally; docs.yml exact-key entry created 11:03:23Z; post Set up Node 1 s = hit. Dashboard lock hash f284d4a8 matches Playwright key used by other workflows, not docs.yml. Next category: Astro documentation generation."
+    },
+    {
+      "evaluated_at": "2026-12-09T13:21:34Z",
+      "worker_run_id": "48310648133",
+      "correlation_id": "48309701124-5775",
+      "category": "Astro documentation generation",
+      "evidence_run_ids": [
+        "48287360828",
+        "48261285023",
+        "48243840614",
+        "48242788706",
+        "48236512125",
+        "48221747679",
+        "48216482728",
+        "48209946126",
+        "48209318312",
+        "48189946005",
+        "48172937323",
+        "48159555688",
+        "48127568353",
+        "48012411043",
+        "48012255926",
+        "47994184639",
+        "47968246493",
+        "47968026955",
+        "47964084983",
+        "47961209193"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 48287360828 (push, bd7ffc8, 2026-12-09T11:02:54Z) .. 47961209193 (push, fc43ddd, 2026-12-08T01:16:54Z); 19 success, 1 failed (48012255926 excluded, disclosed), 0 cancelled; live list at 13:21Z unchanged. Build documentation medians reused from astro_category_last_checked (11:40Z, same IDs and source_sha): median 14, p90 16, min 9, max 18, n 19; exec median 636 s; 15 pct gate 95.4 s and 60 s gate unmet even at full removal (step 2.2 pct). docs:build now runs architecture:validate (bd7ffc8); head run step 18 s, not material. Full removal blocked by deploy dist/ dependency and PUBLIC_PAGES_BUILD_COMMIT provenance. Open investigator issues: 22341 only (capture-gate topology; not re-proposed). Next category: reusable dashboard generation."
     }
   ],
   "docs_cache_model": {
