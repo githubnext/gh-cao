@@ -44,7 +44,7 @@ export function renderFactoryRhythm(source, scope) {
     renderItem: () => createRhythmDay(),
     updateItem: (element, day) => {
       const description = rhythmDayDescription(day);
-      element.classList.toggle('factory-rhythm-day-future', !day.reached);
+      element.classList.toggle('factory-rhythm-day-future', !day.reached && day.date !== '');
       element.setAttribute('aria-label', description);
       element.title = description;
       const current = element.querySelector('.factory-rhythm-current');
@@ -80,7 +80,9 @@ function rhythmDayDescription(day) {
   if (day.count > 0) counts.push(`${formatCount(day.count)} workflow ${day.count === 1 ? 'run' : 'runs'} this week`);
   if (day.previous > 0) counts.push(`${formatCount(day.previous)} workflow ${day.previous === 1 ? 'run' : 'runs'} last week`);
   const summary = counts.length ? counts.join('; ') : 'No workflow runs this week or last week';
-  return `${day.label}${day.date ? ` ${day.date}` : ''}: ${summary}${day.reached ? '' : ' (day not yet reached)'}.`;
+  // Without a dated payload (no runs in scope) the calendar position is unknown, so never claim the day lies in the future.
+  const future = day.date && !day.reached ? ' (day not yet reached)' : '';
+  return `${day.label}${day.date ? ` ${day.date}` : ''}: ${summary}${future}.`;
 }
 
 /** @param {RhythmSource} source @returns {{ days: RhythmDay[] }} */
