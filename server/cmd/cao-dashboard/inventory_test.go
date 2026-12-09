@@ -107,23 +107,33 @@ func TestReviewInventoryBuildsCampaignAndBareSnapshots(t *testing.T) {
 				if got := r.URL.Query().Get("ref"); got != revision && got != packageRevision {
 					t.Errorf("request revision = %q", got)
 				}
-				if got := r.Header.Get("Authorization"); got != "******" {
+				if got := r.Header.Get("Authorization"); !strings.HasPrefix(got, "Bearer ") {
 					t.Errorf("request authorization = %q", got)
 				}
 				switch r.URL.Path {
 				case "/repos/octo/ops/contents/.github/workflows/cao.json":
-					if r.Header.Get("Accept") != "application/vnd.github.raw" {
+					if r.Header.Get("Accept") != "application/vnd.github.raw+json" {
 						t.Errorf("policy accept = %q", r.Header.Get("Accept"))
 					}
 					_, _ = w.Write([]byte(tt.policy))
 				case "/repos/octo/ops/contents/.github/aw/campaigns":
-					w.WriteHeader(http.StatusNotFound)
+					if !tt.campaign {
+						w.WriteHeader(http.StatusNotFound)
+						return
+					}
+					_, _ = fmt.Fprint(w, `[{"name":"dependabot.json","path":".github/aw/campaigns/dependabot.json","type":"file"}]`)
+				case "/repos/octo/ops/contents/.github/aw/campaigns/dependabot.json":
+					_, _ = fmt.Fprint(w, `{"campaign":"dependabot","files":[]}`)
 				case "/repos/octo/ops/contents/.github/aw/packages":
 					if !tt.campaign {
 						w.WriteHeader(http.StatusNotFound)
 						return
 					}
-					_, _ = fmt.Fprint(w, `[{"name":"dependabot.json","path":".github/aw/packages/dependabot.json","type":"file"}]`)
+					_, _ = fmt.Fprint(w, `[
+						{"name":"root.json","path":".github/aw/packages/root.json","type":"file"},
+						{"name":"dependabot.json","path":".github/aw/packages/dependabot.json","type":"file"}]`)
+				case "/repos/octo/ops/contents/.github/aw/packages/root.json":
+					_, _ = fmt.Fprintf(w, `{"package":"octo/gh-cao","resolvedCommit":%q}`, packageRevision)
 				case "/repos/octo/ops/contents/.github/aw/packages/dependabot.json":
 					_, _ = fmt.Fprintf(w, `{"package":"octo/catalog/dependabot","resolvedCommit":%q}`, packageRevision)
 				case "/repos/octo/catalog/contents/dependabot/cao.json":
@@ -182,9 +192,15 @@ func TestReviewInventoryRejectsDuplicatePolicyKeysAndManifestMismatch(t *testing
 		case "/repos/octo/ops/contents/.github/workflows/cao.json":
 			_, _ = fmt.Fprint(w, `{"version":1,"control-plane":{"campaigns":{"dependabot":{"workers":{"update-planner":{"workflow":"wrong-worker"}}}}}}`)
 		case "/repos/octo/ops/contents/.github/aw/campaigns":
-			w.WriteHeader(http.StatusNotFound)
+			_, _ = fmt.Fprint(w, `[{"name":"dependabot.json","path":".github/aw/campaigns/dependabot.json","type":"file"}]`)
+		case "/repos/octo/ops/contents/.github/aw/campaigns/dependabot.json":
+			_, _ = fmt.Fprint(w, `{"campaign":"dependabot","files":[]}`)
 		case "/repos/octo/ops/contents/.github/aw/packages":
-			_, _ = fmt.Fprint(w, `[{"name":"dependabot.json","path":".github/aw/packages/dependabot.json","type":"file"}]`)
+			_, _ = fmt.Fprint(w, `[
+				{"name":"root.json","path":".github/aw/packages/root.json","type":"file"},
+				{"name":"dependabot.json","path":".github/aw/packages/dependabot.json","type":"file"}]`)
+		case "/repos/octo/ops/contents/.github/aw/packages/root.json":
+			_, _ = fmt.Fprintf(w, `{"package":"octo/gh-cao","resolvedCommit":%q}`, packageRevision)
 		case "/repos/octo/ops/contents/.github/aw/packages/dependabot.json":
 			_, _ = fmt.Fprintf(w, `{"package":"octo/catalog/dependabot","resolvedCommit":%q}`, packageRevision)
 		case "/repos/octo/catalog/contents/dependabot/cao.json":

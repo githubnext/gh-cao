@@ -4,7 +4,7 @@ import { basename } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { pathToFileURL } from "node:url";
 import { parseAllDocuments } from "yaml";
-import { reviewedBareInventory } from "./review-inventory.mjs";
+import { parsePolicy } from "../../.github/workflows/shared/policy.mjs";
 
 const hash = (content) => createHash("sha256").update(content).digest("hex");
 const collectorKeys = ["CAO_COLLECT_APP_ID", "CAO_COLLECT_CONTROL_REPOSITORY",
@@ -93,9 +93,20 @@ export function nativeInputs(source, configuration, policy, key) {
     throw new Error("Invalid App identity, repository limit or reviewed inventory digest.");
   }
   const inventory = JSON.parse(source);
-  const reviewed = JSON.parse(reviewedBareInventory(policy, config.CAO_COLLECT_CONTROL_REPOSITORY, inventory.sourceSHA));
-  if (!isDeepStrictEqual(inventory, reviewed)) throw new Error("Inventory does not match the reviewed policy and control repository.");
-  const control = reviewed.sources["configuration-policy"].rows[0].document["control-plane"];
+  const reviewedPolicy = parsePolicy(policy);
+  const policyRows = inventory.sources?.["configuration-policy"]?.rows;
+  if (inventory.version !== 1 || inventory.policyResolution !== "available" ||
+      inventory.sourceRepository !== config.CAO_COLLECT_CONTROL_REPOSITORY ||
+      !/^[a-f0-9]{40}$/.test(inventory.sourceSHA) || inventory.policySHA !== inventory.sourceSHA ||
+      inventory.controlRepository !== config.CAO_COLLECT_CONTROL_REPOSITORY ||
+      !Array.isArray(inventory.sources?.campaigns?.rows) ||
+      !Array.isArray(inventory.sources?.workflows?.rows) || !Array.isArray(policyRows) ||
+      policyRows.length !== 1 || policyRows[0].path !== ".github/workflows/cao.json" ||
+      policyRows[0].raw !== policy || !isDeepStrictEqual(policyRows[0].document, reviewedPolicy)) {
+    throw new Error("Inventory does not match the reviewed policy and control repository.");
+  }
+  const control = reviewedPolicy["control-plane"];
+  validateCampaignInventory(inventory, control);
   const declared = control.scope?.["allowed-repositories"];
   const activity = control.activity?.repositories;
   if (!Array.isArray(declared) || !Array.isArray(activity) ||
@@ -111,6 +122,86 @@ export function nativeInputs(source, configuration, policy, key) {
   }
   const publicKey = createPublicKey(key).export({ type: "spki", format: "der" });
   return { config, repositories, name: `cao-native-${hash(configuration + hash(source) + hash(publicKey)).slice(0, 24)}` };
+}
+
+function validateCampaignInventory(inventory, control) {
+  const campaigns = control.campaigns ?? {};
+  const campaignRows = inventory.sources.campaigns.rows;
+  const workflowRows = inventory.sources.workflows.rows;
+  const campaignRowsByName = new Map();
+  for (const row of campaignRows) {
+    if (typeof row.campaign !== "string" || campaignRowsByName.has(row.campaign)) {
+      throw new Error("Inventory campaign rows do not match the reviewed policy.");
+    }
+    campaignRowsByName.set(row.campaign, row);
+  }
+  if (campaignRowsByName.size !== Object.keys(campaigns).length) {
+    throw new Error("Inventory campaign rows do not match the reviewed policy.");
+  }
+
+  const workflowRowsByCampaign = new Map();
+  for (const [campaign, campaignPolicy] of Object.entries(campaigns)) {
+    const row = campaignRowsByName.get(campaign);
+    const workers = campaignPolicy.workers ?? {};
+    if (!row || row["campaign-mode"] !== (campaignPolicy.mode ?? "review") ||
+        row["campaign-enabled"] !== (campaignPolicy.enabled !== false) ||
+        row["campaign-worker-count"] !== Object.keys(workers).length) {
+      throw new Error("Inventory campaign rows do not match the reviewed policy.");
+    }
+    workflowRowsByCampaign.set(campaign, new Map());
+  }
+
+  const repository = inventory.sourceRepository.split("/");
+  for (const row of workflowRows) {
+    const campaign = row.campaign;
+    const campaignPolicy = campaigns[campaign];
+    const workflow = typeof row.workflow === "string" &&
+      /^\.github\/workflows\/([a-z0-9][a-z0-9-]*)\.md$/.exec(row.workflow)?.[1];
+    const workflowRows = workflowRowsByCampaign.get(campaign);
+    if (!campaignPolicy || !workflow || !workflowRows ||
+        row.organization !== repository[0] || row.repository !== repository[1] ||
+        row["rollout-mode"] !== (campaignPolicy.mode ?? "review") || workflowRows.has(row.workflow)) {
+      throw new Error("Inventory workflow rows do not match the reviewed policy.");
+    }
+    workflowRows.set(row.workflow, row);
+  }
+
+  for (const [campaign, campaignPolicy] of Object.entries(campaigns)) {
+    const campaignEnabled = campaignPolicy.enabled !== false;
+    const rows = workflowRowsByCampaign.get(campaign);
+    const workers = campaignPolicy.workers ?? {};
+    let orchestrators = 0;
+    for (const row of rows.values()) {
+      const workflow = row.workflow.slice(".github/workflows/".length, -".md".length);
+      if (row["workflow-role"] === "orchestrator") {
+        orchestrators++;
+        if (row.worker !== undefined) throw new Error("Inventory workflow rows do not match the reviewed policy.");
+      } else if (row["workflow-role"] === "worker") {
+        const worker = workers[row.worker];
+        if (!worker || worker.workflow !== workflow) {
+          throw new Error("Inventory workflow rows do not match the reviewed policy.");
+        }
+      } else if (row["workflow-role"] !== "standalone" || row.worker !== undefined) {
+        throw new Error("Inventory workflow rows do not match the reviewed policy.");
+      }
+
+      const disabledWorker = row["workflow-role"] === "worker" && workers[row.worker]?.enabled === false;
+      const authorized = campaignEnabled && !disabledWorker;
+      if (row["admission-status"] !== (authorized ? "authorized" : "blocked") ||
+          row["admission-reason"] !== (authorized ? "authorized" :
+            row["workflow-role"] === "worker" ? "campaign-or-worker-disabled" : "campaign-disabled")) {
+        throw new Error("Inventory workflow admission does not match the reviewed policy.");
+      }
+    }
+    if (orchestrators !== 1) throw new Error("Inventory must declare exactly one orchestrator per campaign.");
+    for (const [worker, declaration] of Object.entries(workers)) {
+      const path = `.github/workflows/${declaration.workflow}.md`;
+      const row = rows.get(path);
+      if (!row || row["workflow-role"] !== "worker" || row.worker !== worker) {
+        throw new Error("Inventory worker rows do not match the reviewed policy.");
+      }
+    }
+  }
 }
 
 export async function verifyAppScope(appID, key, expected, request = fetch) {

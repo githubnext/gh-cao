@@ -292,13 +292,18 @@ requires operator authorization; no campaigns, Actions enablement or workflow
 dispatch is necessary. Prepare immutable input from the actual GitHub commit:
 
 ```sh
-node server/kubernetes/review-inventory.mjs OWNER/OPS_REPO COMMIT_SHA /private/path/inventory.json
+cd server
+go run ./cmd/cao-dashboard review-inventory \
+  --repository OWNER/OPS_REPO --revision COMMIT_SHA \
+  --output /private/path/inventory.json
 ```
 
-This operator-only Node helper authenticates through `gh`, retrieves the exact
-remote policy revision, validates it with the production CAO policy resolver,
-and prints the inventory SHA-256. It refuses to overwrite a file. The runtime
-does not require Node, GitHub CLI or local source files.
+The Go command uses `GH_TOKEN` or `GITHUB_TOKEN` to retrieve the exact policy,
+installed campaign ownership manifests, immutable package records and campaign
+manifests at the reviewed revision. It prints the inventory SHA-256 and refuses
+to overwrite a file. `provision-inventory` validates and pins those exact bytes;
+the Go collector then maintains dashboard inventory in PostgreSQL. The runtime
+does not require GitHub CLI or local source files.
 Create a non-secret env file with exactly these four reviewed settings:
 Use canonical lowercase `owner/repository` for the control repository. Inventory
 generation and App membership verification normalize GitHub's display casing

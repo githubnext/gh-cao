@@ -225,8 +225,8 @@ artifact without downloading the larger usage bundle or weakening identity check
 To collect real evidence, use a GitHub App installed on the control
 repository and on the repositories it monitors, and a reviewed inventory. The
 [Kubernetes guide](https://github.com/githubnext/gh-cao/blob/main/server/kubernetes/README.md)
-describes how to produce `inventory.json` and its digest with
-`server/kubernetes/review-inventory.mjs`.
+describes how to produce `inventory.json` and its digest with the Go
+`cao-dashboard review-inventory` command.
 
 ```bash
 export CAO_COLLECT_APP_ID=123456

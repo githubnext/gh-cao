@@ -33,6 +33,8 @@ type reviewInventoryAPI struct {
 	base   *url.URL
 	token  string
 	client *http.Client
+	used   int
+	bytes  int
 }
 
 type reviewInventoryFile struct {
@@ -53,6 +55,11 @@ type reviewCampaignDeclaration struct {
 	StandaloneWorkflows []string          `json:"standalone-workflows"`
 }
 
+type reviewWorkflowRole struct {
+	role   string
+	worker string
+}
+
 func newReviewInventoryCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "review-inventory",
@@ -62,7 +69,7 @@ func newReviewInventoryCommand() *cobra.Command {
 	repository := cmd.Flags().String("repository", "", "control repository owner/name (required)")
 	revision := cmd.Flags().String("revision", "", "immutable 40-character control-repository commit (required)")
 	output := cmd.Flags().String("output", "", "new inventory JSON file (required)")
-	apiURL := cmd.Flags().String("api-url", "", "GitHub API URL; defaults to https://api.github.com")
+	apiURL := cmd.Flags().String("api-url", "", "GitHub.com API URL; defaults to https://api.github.com")
 	cmd.RunE = func(cmd *cobra.Command, _ []string) error {
 		if strings.TrimSpace(*repository) == "" || strings.TrimSpace(*revision) == "" ||
 			strings.TrimSpace(*output) == "" {
@@ -106,8 +113,11 @@ func newReviewInventoryAPI(apiURL, token string) (*reviewInventoryAPI, error) {
 	}
 	base, err := url.Parse(value)
 	address := net.ParseIP(baseHostname(base))
+	githubAPI := base != nil && strings.EqualFold(base.Hostname(), "api.github.com") &&
+		(base.Port() == "" || base.Port() == "443")
 	if err != nil || base.User != nil || base.RawQuery != "" || base.Fragment != "" ||
-		base.Host == "" || (base.Scheme != "https" && !(base.Scheme == "http" && address != nil && address.IsLoopback())) {
+		base.Host == "" || !(base.Scheme == "https" && githubAPI ||
+		base.Scheme == "http" && address != nil && address.IsLoopback()) {
 		return nil, errors.New("review inventory requires GitHub HTTPS or a numeric loopback API URL")
 	}
 	if !strings.HasSuffix(base.Path, "/") {
@@ -130,6 +140,10 @@ func baseHostname(base *url.URL) string {
 }
 
 func (a *reviewInventoryAPI) request(ctx context.Context, endpoint, accept string) ([]byte, bool, error) {
+	if a.used >= 4096 {
+		return nil, false, collectnative.ErrCapacity
+	}
+	a.used++
 	relative, err := url.Parse(endpoint)
 	if err != nil || relative.IsAbs() || relative.Host != "" || strings.HasPrefix(endpoint, "/") {
 		return nil, false, errors.New("invalid GitHub API endpoint")
@@ -158,9 +172,11 @@ func (a *reviewInventoryAPI) request(ctx context.Context, endpoint, accept strin
 		return nil, false, fmt.Errorf("GitHub API returned HTTP %d", response.StatusCode)
 	}
 	content, err := io.ReadAll(io.LimitReader(response.Body, collectnative.InventoryMaxBytes+1))
-	if err != nil || len(content) > collectnative.InventoryMaxBytes {
+	if err != nil || len(content) > collectnative.InventoryMaxBytes ||
+		len(content) > collectnative.InventoryMaxBytes-a.bytes {
 		return nil, false, collectnative.ErrCapacity
 	}
+	a.bytes += len(content)
 	return content, false, nil
 }
 
@@ -180,7 +196,7 @@ func (a *reviewInventoryAPI) content(ctx context.Context, repository, revision, 
 	}
 	endpoint := "repos/" + url.PathEscape(owner) + "/" + url.PathEscape(name) + "/contents/" +
 		strings.Join(parts, "/") + "?ref=" + url.QueryEscape(revision)
-	return a.request(ctx, endpoint, "application/vnd.github.raw")
+	return a.request(ctx, endpoint, "application/vnd.github.raw+json")
 }
 
 func (a *reviewInventoryAPI) directory(ctx context.Context, repository, revision, directory string) ([]reviewInventoryFile, error) {
@@ -211,55 +227,88 @@ func (a *reviewInventoryAPI) directory(ctx context.Context, repository, revision
 	return entries, nil
 }
 
-func (a *reviewInventoryAPI) installedCampaigns(ctx context.Context, repository, revision string) ([]installedCampaignPackage, error) {
+func (a *reviewInventoryAPI) installedCampaigns(ctx context.Context, repository, revision string) ([]installedCampaignPackage, map[string]bool, error) {
 	var records []installedCampaignPackage
-	for _, directory := range []string{".github/aw/campaigns", ".github/aw/packages"} {
-		entries, err := a.directory(ctx, repository, revision, directory)
+	manifests := map[string]bool{}
+	entries, err := a.directory(ctx, repository, revision, ".github/aw/campaigns")
+	if err != nil {
+		return nil, nil, err
+	}
+	for _, entry := range entries {
+		slug := strings.TrimSuffix(entry.Name, ".json")
+		if entry.Type != "file" || !strings.HasSuffix(entry.Name, ".json") ||
+			entry.Path != path.Join(".github/aw/campaigns", entry.Name) || !reviewSlug.MatchString(slug) {
+			continue
+		}
+		content, missing, err := a.content(ctx, repository, revision, entry.Path)
+		if err != nil || missing {
+			if err != nil {
+				return nil, nil, err
+			}
+			return nil, nil, errors.New("installed campaign manifest disappeared at the reviewed revision")
+		}
+		value, err := decodeReviewJSON(content)
 		if err != nil {
-			return nil, err
+			return nil, nil, errors.New("invalid installed campaign ownership manifest")
 		}
-		for _, entry := range entries {
-			if entry.Type != "file" || !strings.HasSuffix(entry.Name, ".json") ||
-				entry.Path != path.Join(directory, entry.Name) {
-				continue
-			}
-			content, missing, err := a.content(ctx, repository, revision, entry.Path)
-			if err != nil || missing {
-				if err != nil {
-					return nil, err
-				}
-				return nil, errors.New("installed campaign record disappeared at the reviewed revision")
-			}
-			var fields map[string]json.RawMessage
-			if err := json.Unmarshal(content, &fields); err != nil {
-				return nil, errors.New("invalid installed campaign package record")
-			}
-			text := func(key string) string {
-				var value string
-				_ = json.Unmarshal(fields[key], &value)
-				return strings.TrimSpace(value)
-			}
-			name := text("package")
-			if name == "" {
-				name = text("campaign")
-			}
-			if name == "" {
-				name, _, _ = strings.Cut(text("source"), "@")
-			}
-			commit := text("resolvedCommit")
-			if name == "" && commit == "" {
-				continue
-			}
-			if !reviewPackagePath(name) || !reviewCommit.MatchString(commit) {
-				return nil, errors.New("installed campaign record requires a package identity and immutable resolvedCommit")
-			}
-			records = append(records, installedCampaignPackage{name: name, resolvedCommit: commit})
+		document, ok := value.(map[string]any)
+		if !ok {
+			return nil, nil, errors.New("installed campaign ownership manifest must be an object")
 		}
+		if campaign, exists := document["campaign"]; exists && campaign != slug {
+			return nil, nil, errors.New("installed campaign ownership manifest identity mismatch")
+		}
+		manifests[slug] = true
+	}
+
+	entries, err = a.directory(ctx, repository, revision, ".github/aw/packages")
+	if err != nil {
+		return nil, nil, err
+	}
+	for _, entry := range entries {
+		if entry.Type != "file" || !strings.HasSuffix(entry.Name, ".json") ||
+			entry.Path != path.Join(".github/aw/packages", entry.Name) {
+			continue
+		}
+		content, missing, err := a.content(ctx, repository, revision, entry.Path)
+		if err != nil || missing {
+			if err != nil {
+				return nil, nil, err
+			}
+			return nil, nil, errors.New("installed campaign package record disappeared at the reviewed revision")
+		}
+		value, err := decodeReviewJSON(content)
+		if err != nil {
+			return nil, nil, errors.New("invalid installed campaign package record")
+		}
+		fields, ok := value.(map[string]any)
+		if !ok {
+			return nil, nil, errors.New("installed campaign package record must be an object")
+		}
+		text := func(key string) string {
+			value, _ := fields[key].(string)
+			return strings.TrimSpace(value)
+		}
+		name := text("package")
+		if name == "" {
+			name = text("campaign")
+		}
+		if name == "" {
+			name, _, _ = strings.Cut(text("source"), "@")
+		}
+		if name == "" || len(strings.Split(name, "/")) == 2 {
+			continue
+		}
+		commit := text("resolvedCommit")
+		if !reviewPackagePath(name) || !reviewCommit.MatchString(commit) {
+			return nil, nil, errors.New("installed campaign package record requires a package identity and immutable resolvedCommit")
+		}
+		records = append(records, installedCampaignPackage{name: name, resolvedCommit: commit})
 	}
 	slices.SortFunc(records, func(left, right installedCampaignPackage) int {
 		return strings.Compare(left.name, right.name)
 	})
-	return records, nil
+	return records, manifests, nil
 }
 
 func reviewPackagePath(value string) bool {
@@ -298,6 +347,9 @@ func (a *reviewInventoryAPI) build(ctx context.Context, repository, revision str
 		return nil, "", errors.New("reviewed policy requires an explicit control-plane.campaigns mapping")
 	}
 	campaignIDs := make([]string, 0, len(campaignPolicies))
+	if len(campaignPolicies) > 512 {
+		return nil, "", collectnative.ErrCapacity
+	}
 	for slug, value := range campaignPolicies {
 		if !reviewSlug.MatchString(slug) {
 			return nil, "", errors.New("reviewed campaign policy has an invalid campaign identity")
@@ -332,11 +384,14 @@ func (a *reviewInventoryAPI) build(ctx context.Context, repository, revision str
 			}
 		}
 	} else {
-		installed, err := a.installedCampaigns(ctx, repository, revision)
+		installed, installedManifests, err := a.installedCampaigns(ctx, repository, revision)
 		if err != nil {
 			return nil, "", err
 		}
 		for _, slug := range campaignIDs {
+			if !installedManifests[slug] {
+				return nil, "", fmt.Errorf("campaign %s has no installed ownership manifest", slug)
+			}
 			var matches []installedCampaignPackage
 			for _, record := range installed {
 				if path.Base(record.name) == slug {
@@ -363,7 +418,8 @@ func (a *reviewInventoryAPI) build(ctx context.Context, repository, revision str
 			decoder := json.NewDecoder(bytes.NewReader(rawDeclaration))
 			decoder.DisallowUnknownFields()
 			if err := decoder.Decode(&declaration); err != nil || declaration.Campaign != slug ||
-				!reviewSlug.MatchString(declaration.Orchestrator) || len(declaration.Workers) == 0 {
+				!reviewSlug.MatchString(declaration.Orchestrator) || len(declaration.Workers) == 0 ||
+				len(declaration.Workers) > 32 || len(declaration.StandaloneWorkflows) > 64 {
 				return nil, "", fmt.Errorf("installed campaign %s has an invalid CAO manifest", slug)
 			}
 			if err := decoder.Decode(new(any)); !errors.Is(err, io.EOF) {
@@ -374,14 +430,30 @@ func (a *reviewInventoryAPI) build(ctx context.Context, repository, revision str
 			if !ok || len(policyWorkers) != len(declaration.Workers) {
 				return nil, "", fmt.Errorf("campaign %s policy workers do not match its installed manifest", slug)
 			}
+			workflowOwners := map[string]reviewWorkflowRole{
+				declaration.Orchestrator: {role: "orchestrator"},
+			}
 			for worker, workflow := range declaration.Workers {
 				if !reviewSlug.MatchString(worker) || !reviewSlug.MatchString(workflow) {
 					return nil, "", fmt.Errorf("campaign %s installed workflow identity is invalid", slug)
 				}
+				if _, exists := workflowOwners[workflow]; exists {
+					return nil, "", fmt.Errorf("campaign %s declares a workflow more than once", slug)
+				}
+				workflowOwners[workflow] = reviewWorkflowRole{role: "worker", worker: worker}
 				entry, ok := policyWorkers[worker].(map[string]any)
 				if !ok || entry["workflow"] != workflow {
 					return nil, "", fmt.Errorf("campaign %s policy workers do not match its installed manifest", slug)
 				}
+			}
+			for _, workflow := range declaration.StandaloneWorkflows {
+				if !reviewSlug.MatchString(workflow) {
+					return nil, "", fmt.Errorf("campaign %s installed standalone workflow identity is invalid", slug)
+				}
+				if _, exists := workflowOwners[workflow]; exists {
+					return nil, "", fmt.Errorf("campaign %s declares a workflow more than once", slug)
+				}
+				workflowOwners[workflow] = reviewWorkflowRole{role: "standalone"}
 			}
 			mode := "review"
 			if rawMode, exists := policyCampaign["mode"]; exists {
@@ -404,12 +476,14 @@ func (a *reviewInventoryAPI) build(ctx context.Context, repository, revision str
 			}
 			coordinate := matches[0].name
 			version := matches[0].resolvedCommit[:12]
-			sources["campaigns"].Rows = append(sources["campaigns"].Rows, model.Row{
+			campaignSource := sources["campaigns"]
+			campaignSource.Rows = append(campaignSource.Rows, model.Row{
 				"campaign": slug, "campaign-name": slug, "campaign-mode": mode, "campaign-enabled": enabled,
 				"campaign-worker-count": len(declaration.Workers), "campaign-source": coordinate,
 				"campaign-version": version, "campaign-current-version": "unknown", "campaign-update-state": "unknown",
 			})
-			for _, workflow := range append([]string{declaration.Orchestrator}, workerWorkflowNames(declaration.Workers)...) {
+			sources["campaigns"] = campaignSource
+			for _, workflow := range sortedReviewWorkflows(workflowOwners) {
 				workflowPath := ".github/workflows/" + workflow + ".md"
 				_, missing, err := a.content(ctx, repository, revision, workflowPath)
 				if err != nil || missing {
@@ -418,28 +492,21 @@ func (a *reviewInventoryAPI) build(ctx context.Context, repository, revision str
 					}
 					return nil, "", fmt.Errorf("campaign %s installed workflow %s is missing at the reviewed revision", slug, workflow)
 				}
-				role := "orchestrator"
+				workflowRole := workflowOwners[workflow]
 				row := model.Row{
 					"organization": strings.Split(repository, "/")[0], "repository": strings.Split(repository, "/")[1],
 					"campaign": slug, "campaign-name": slug, "workflow": workflowPath, "workflow-name": workflow,
 					"workflow-source-kind": "source-managed", "workflow-source": coordinate,
-					"workflow-source-version": version, "workflow-role": role,
+					"workflow-source-version": version, "workflow-role": workflowRole.role,
 					"workflow-active": "unknown", "rollout-mode": mode,
 				}
-				if workflow != declaration.Orchestrator {
-					role = "worker"
-					row["workflow-role"] = role
-					for worker, name := range declaration.Workers {
-						if name == workflow {
-							row["worker"] = worker
-							if workerPolicy, ok := policyWorkers[worker].(map[string]any); ok {
-								if workerPolicy["enabled"] == false || !enabled {
-									row["admission-status"], row["admission-reason"] = "blocked", "campaign-or-worker-disabled"
-								} else {
-									row["admission-status"], row["admission-reason"] = "authorized", "authorized"
-								}
-							}
-							break
+				if workflowRole.worker != "" {
+					row["worker"] = workflowRole.worker
+					if workerPolicy, ok := policyWorkers[workflowRole.worker].(map[string]any); ok {
+						if workerPolicy["enabled"] == false || !enabled {
+							row["admission-status"], row["admission-reason"] = "blocked", "campaign-or-worker-disabled"
+						} else {
+							row["admission-status"], row["admission-reason"] = "authorized", "authorized"
 						}
 					}
 				} else if !enabled {
@@ -447,7 +514,9 @@ func (a *reviewInventoryAPI) build(ctx context.Context, repository, revision str
 				} else {
 					row["admission-status"], row["admission-reason"] = "authorized", "authorized"
 				}
-				sources["workflows"].Rows = append(sources["workflows"].Rows, row)
+				workflowSource := sources["workflows"]
+				workflowSource.Rows = append(workflowSource.Rows, row)
+				sources["workflows"] = workflowSource
 			}
 		}
 	}
@@ -475,9 +544,9 @@ func (a *reviewInventoryAPI) build(ctx context.Context, repository, revision str
 	return content, sha, nil
 }
 
-func workerWorkflowNames(workers map[string]string) []string {
-	names := make([]string, 0, len(workers))
-	for _, workflow := range workers {
+func sortedReviewWorkflows(workflows map[string]reviewWorkflowRole) []string {
+	names := make([]string, 0, len(workflows))
+	for workflow := range workflows {
 		names = append(names, workflow)
 	}
 	slices.Sort(names)

@@ -9,6 +9,60 @@ Review is real execution, not a no-write simulation. Verify
 [authority and admission](architecture.md#authority-and-admission) before
 following the campaign-specific policy fields and procedures below.
 
+## Hosted deployments
+
+Hosted dashboards show campaigns only when the reviewed inventory pinned in
+PostgreSQL includes them. Setup does not install or enable campaigns.
+
+Before installing a campaign for an Azure Container Apps deployment:
+
+1. Use gh-aw **v1.4.8 or newer**, as required by the catalog campaign, and
+   update the control repository's `gh-aw-version` pin accordingly.
+2. Ensure the CAO runtime baseline is installed at
+   `.github/workflows/shared/control.mjs`,
+   `.github/workflows/shared/policy.mjs`, and
+   `.github/workflows/shared/value-acquisition.mjs`. Keep these runtime files,
+   campaign workflows, package/ownership manifests, and policy in the same
+   reviewed revision.
+3. Deliberately install the catalog campaign (for example,
+   `gh aw add githubnext/gh-cao/dependabot`), compile its workflows, and declare
+   it in `.github/workflows/cao.json` in `review` mode. Review and commit the
+   installation, baseline, and policy together. The campaign's
+   `.github/aw/campaigns/*.json` ownership manifest and
+   `.github/aw/packages/*.json` record identify the installed files and pin the
+   package's full `resolvedCommit`; they do not enable execution by themselves.
+4. Build a source-bound inventory from that exact control-repository commit
+   with the Go `cao-dashboard review-inventory` command. Run it from the
+   repository's `server/` directory, with `GH_TOKEN` or `GITHUB_TOKEN` set:
+
+   ```sh
+   go run ./cmd/cao-dashboard review-inventory \
+     --repository OWNER/CONTROL_REPOSITORY \
+     --revision FULL_CONTROL_REPOSITORY_COMMIT_SHA \
+     --output /private/path/inventory.json
+   ```
+
+   The command reads the pinned policy, installed ownership/package records,
+   the campaign's `cao.json` at its immutable package commit, and the declared
+   workflow files. It prints `inventoryDigest`. Use the same inventory file and
+   digest with `cao-dashboard provision-inventory` and set
+   `azure.parameters.nativeInventoryDigest` to that digest when generating the
+   hosted deployment bundle. Provisioning validates the inventory before
+   pinning it; the Go collector then maintains the campaign and workflow
+   inventory in PostgreSQL, where the hosted dashboard queries it. A campaign
+   does not reach the dashboard merely because its files exist in the catalog.
+
+Adding a campaign or changing its policy does not replace the inventory already
+pinned in a hosted namespace. There is no in-place re-pin. Redeploy with a new
+canonical `CAO_DATABASE_NAMESPACE`: keep the old namespace intact, use the new
+namespace consistently for schema provisioning, inventory pinning, and the
+runtime, and deploy a bundle generated from the new reviewed control-repository
+revision and its new inventory digest. The new namespace starts with no
+canonical history unless a separately reviewed migration is performed. Verify
+the new runtime and campaign inventory before changing traffic or retiring the
+old namespace. See the [Azure deployment guide](deployment-azure.md) for the
+operator-run bundle and provisioning sequence.
+
 ## Promotion at a Glance
 
 1. Run the installed campaign in `review` against one target.

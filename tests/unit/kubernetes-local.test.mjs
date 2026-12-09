@@ -1,13 +1,12 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash, generateKeyPairSync } from "node:crypto";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
 import { nativeInputs, readImages, renderManifest, verifyAppScope } from "../../server/kubernetes/deployment.mjs";
-import { reviewedBareInventory } from "../../server/kubernetes/review-inventory.mjs";
 import {
   assessAspireTelemetry,
   assessKubernetesTelemetry,
@@ -23,6 +22,23 @@ const hash = (content) => createHash("sha256").update(content).digest("hex");
 const key = generateKeyPairSync("rsa", { modulusLength: 2048 }).privateKey.export({ type: "pkcs8", format: "pem" });
 const shellQuote = (value) => `'${value.replaceAll("'", "'\\''")}'`;
 
+function inventorySource(raw, repository = "octo/ops", revision = "a".repeat(40), campaigns = [], workflows = []) {
+  const document = JSON.parse(raw);
+  const sources = Object.fromEntries(["campaigns", "repositories", "workflows"].map((source) => [
+    source, { source, rows: source === "campaigns" ? campaigns : source === "workflows" ? workflows : [] },
+  ]));
+  sources["configuration-policy"] = {
+    source: "configuration-policy",
+    rows: [{ path: ".github/workflows/cao.json", raw, document,
+      diagnostics: [{ severity: "valid", title: "Policy and installed campaign declarations were source-verified" }] }],
+  };
+  return `${JSON.stringify({
+    version: 1, sourceRepository: repository.toLowerCase(), sourceSHA: revision,
+    policySHA: revision, controlRepository: repository.toLowerCase(),
+    policyResolution: "available", sources,
+  })}\n`;
+}
+
 // Shebang parsing differs across Linux, macOS and Git Bash, so quoted paths stay in sh.
 function nodeScript(path, source, interpreter = process.execPath) {
   writeFileSync(`${path}.cjs`, source);
@@ -35,7 +51,7 @@ function reviewedInput() {
   policy["control-plane"].scope = { "allowed-owners": ["octo"], "allowed-repositories": ["octo/ops", "octo/target"] };
   policy["control-plane"].activity = { repositories: ["octo/ops", "octo/target"] };
   const raw = JSON.stringify(policy);
-  const source = reviewedBareInventory(raw, "octo/ops", "a".repeat(40));
+  const source = inventorySource(raw);
   const configuration = [
     "CAO_COLLECT_APP_ID=123",
     "CAO_COLLECT_CONTROL_REPOSITORY=octo/ops",
@@ -45,21 +61,6 @@ function reviewedInput() {
   ].join("\n");
   return { raw, source, configuration };
 }
-
-test("bare inventory is source-bound to policy validated by the production resolver", () => {
-  const policy = JSON.parse(readFileSync(new URL("../../server/kubernetes/policy.json", import.meta.url), "utf8"));
-  policy["control-plane"].campaigns = {};
-  const raw = JSON.stringify(policy);
-  const content = reviewedBareInventory(raw, "octo/ops", "a".repeat(40));
-  const inventory = JSON.parse(content);
-  assert.equal(inventory.sourceSHA, "a".repeat(40));
-  assert.equal(inventory.sources["configuration-policy"].rows[0].raw, raw);
-  assert.deepEqual(inventory.sources.campaigns.rows, []);
-  policy["control-plane"].campaigns = { security: {} };
-  assert.throws(() => reviewedBareInventory(JSON.stringify(policy), "octo/ops", "a".repeat(40)));
-  assert.throws(() => reviewedBareInventory(raw, "octo/ops", "main"), /immutable commit/);
-  assert.throws(() => reviewedBareInventory('{"version":1}', "octo/ops", "a".repeat(40)));
-});
 
 test("prepare creates a CA and valid server certificates", (t) => {
   mkdirSync(join(root, ".tmp"), { recursive: true });
@@ -145,10 +146,14 @@ function fixture(t, options = {}) {
   const state = join(directory, ".tmp/cao-kubernetes-local");
   const bin = join(directory, "bin");
   for (const path of [localAssets, state, bin]) mkdirSync(path, { recursive: true });
+  const shared = join(directory, ".github/workflows/shared");
+  mkdirSync(shared, { recursive: true });
+  for (const file of ["policy.mjs", "authority.mjs", "value-acquisition.mjs"]) {
+    copyFileSync(join(root, ".github/workflows/shared", file), join(shared, file));
+  }
   for (const file of ["local.sh", "deployment.mjs", "web.yaml", "collector.yaml", "inventory.yaml", "ingest.yaml", "postgres.yaml", "bootstrap.yaml", "maintenance.yaml"]) {
     copyFileSync(join(assets, file), join(localAssets, file));
   }
-  symlinkSync(join(assets, "review-inventory.mjs"), join(localAssets, "review-inventory.mjs"));
   const input = reviewedInput();
   const policy = join(localAssets, "policy.json");
   writeFileSync(policy, input.raw);
@@ -633,9 +638,38 @@ test("native preflight rejects source/policy and repository-limit mismatches", (
   assert.throws(() => nativeInputs(input.source, input.configuration.replace("LIMIT=2", "LIMIT=3"), input.raw, key), /matching explicit/);
 });
 
+test("native preflight accepts a campaign-bearing source inventory", () => {
+  const input = reviewedInput();
+  const policy = JSON.parse(input.raw);
+  policy["control-plane"].campaigns = {
+    dependabot: { mode: "review", workers: { update: { workflow: "dependabot-update" } } },
+  };
+  const raw = JSON.stringify(policy);
+  const source = inventorySource(raw, "octo/ops", "a".repeat(40),
+    [{ campaign: "dependabot", "campaign-mode": "review", "campaign-enabled": true, "campaign-worker-count": 1 }],
+    [
+      { organization: "octo", repository: "ops", campaign: "dependabot", workflow: ".github/workflows/dependabot.md",
+        "workflow-role": "orchestrator", "rollout-mode": "review", "admission-status": "authorized", "admission-reason": "authorized" },
+      { organization: "octo", repository: "ops", campaign: "dependabot", workflow: ".github/workflows/dependabot-update.md",
+        "workflow-role": "worker", worker: "update", "rollout-mode": "review",
+        "admission-status": "authorized", "admission-reason": "authorized" },
+    ]);
+  const configuration = input.configuration.replace(hash(input.source), hash(source));
+  assert.deepEqual(nativeInputs(source, configuration, raw, key).repositories, ["octo/ops", "octo/target"]);
+
+  const missingCampaign = inventorySource(raw, "octo/ops");
+  assert.throws(() => nativeInputs(missingCampaign,
+    configuration.replace(hash(source), hash(missingCampaign)), raw, key), /campaign rows do not match/);
+  const mismatchedWorker = JSON.parse(source);
+  mismatchedWorker.sources.workflows.rows[1].workflow = ".github/workflows/other.md";
+  const invalid = `${JSON.stringify(mismatchedWorker)}\n`;
+  assert.throws(() => nativeInputs(invalid, configuration.replace(hash(source), hash(invalid)), raw, key),
+    /workflow rows do not match/);
+});
+
 test("mixed-case GitHub identity is canonicalized without rewriting reviewed policy bytes", () => {
   const raw = reviewedInput().raw.replaceAll("octo/ops", "Octo/Ops").replaceAll("octo/target", "Octo/Target");
-  const source = reviewedBareInventory(raw, "Octo/Ops", "a".repeat(40));
+  const source = inventorySource(raw, "Octo/Ops");
   const configuration = reviewedInput().configuration.replace(hash(reviewedInput().source), hash(source));
   const inventory = JSON.parse(source);
   assert.equal(inventory.sourceRepository, "octo/ops");

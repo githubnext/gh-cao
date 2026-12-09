@@ -5,7 +5,13 @@ import { navigationIndicatorSourceNames } from '../../src/navigation-indicator.j
 import { splitDashboardDocument } from '../../src/dashboard-chunks.js';
 import { validateDashboardDocument } from '../../src/validator.js';
 
-const requirement = { source: 'campaign-navigation-availability', message: 'Campaign information is unavailable.' };
+const requirement = {
+  source: 'campaign-navigation-availability', message: 'Campaign information is unavailable.',
+  links: [
+    { label: 'Campaign catalog', href: 'https://github.com/githubnext/gh-cao/tree/main' },
+    { label: 'Roll out a campaign', href: 'https://github.com/githubnext/gh-cao/blob/main/docs/rollout-and-routing.md' }
+  ]
+};
 /** @type {import('../../src/presenter.js').PresentableCustomPage} */
 const pageDefinition = {
   id: 'inventory', kind: 'custom', title: 'Inventory', requires: requirement,
@@ -65,6 +71,22 @@ it.each([
   for (const link of links) expect(link.getAttribute('aria-disabled')).toBe(String(!available));
   expect(loader.mock.calls.length > 0).toBe(available);
   expect(loader.prepare).not.toHaveBeenCalled();
+});
+
+it('renders validated resource links with safe external-link attributes while unavailable', async () => {
+  window.history.replaceState(null, '', '/#page-inventory');
+  const root = renderDashboard({ document: input, sources: {} });
+  roots.push(root);
+  document.body.append(root);
+  await vi.waitFor(() => expect(root.querySelector('#page-inventory')?.textContent).toContain(requirement.message));
+  const links = /** @type {HTMLAnchorElement[]} */ (
+    [...root.querySelectorAll('.page-prerequisite-links a')]
+  );
+  expect(links.map(link => [link.textContent, link.href])).toEqual(requirement.links.map(link => [link.label, link.href]));
+  for (const link of links) {
+    expect(link.target).toBe('_blank');
+    expect(link.rel).toBe('noopener noreferrer');
+  }
 });
 
 it('reacts to prerequisite appearance/disappearance and stops updates on disposal', async () => {
@@ -127,6 +149,13 @@ it('validates declared sources and rejects unknown sources or empty requirements
   }));
   expect(validate(input).errors).toEqual([]);
   expect(validate(input).ok).toBe(true);
+  const unsafeLinks = { ...input, dashboard: {
+    ...input.dashboard, pages: [input.dashboard.pages[0], {
+      ...pageDefinition,
+      requires: { ...requirement, links: [{ label: 'unsafe', href: 'javascript:alert(1)' }] }
+    }]
+  } };
+  expect(validate(unsafeLinks).ok).toBe(false);
   for (const requires of [{ source: 'unknown-source' }, {}, { capability: 'unknown' }]) {
     const invalid = { ...input, dashboard: {
       ...input.dashboard, pages: [input.dashboard.pages[0], { ...pageDefinition, requires }]
