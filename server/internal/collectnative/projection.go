@@ -394,7 +394,7 @@ func projectCanonical(ctx context.Context, evidence Evidence, published time.Tim
 		observed := published.UTC().Format("2006-01-02T15:04:05.000Z")
 		row := model.Row{"id": "audit:cao-native:" + model.EncodeCoordinate(coordinate), "runId": p.RunID,
 			"source": "cao-native", "type": "collection.coverage", "code": gap,
-			"status": "unavailable", "summary": "Native collection evidence unavailable"}
+			"status": "unavailable", "summary": "Native collection evidence unavailable: " + gap}
 		p.add("audits", coordinate, observed, row)
 		row["provenance"] = model.Row{"source": "cao-native", "sourceId": coordinate, "observedAt": observed}
 	}
