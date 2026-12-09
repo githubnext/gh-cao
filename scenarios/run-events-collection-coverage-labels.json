@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "run-events-collection-coverage-labels",
+  "area": "runs",
+  "task": "From Runs or a workflow's run cards open a run's events page and identify which evidence was not collected",
+  "persona": "SRE investigating which evidence is missing for one run",
+  "expected": "Each unavailable-evidence event is distinguishable by its coverage code",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "run-events-coverage",
+    "path": "workflow-run-cards-to-run-events",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "workflows-inventory-latest-run-default",
+  "status": "active",
+  "created_run_id": "48402867014",
+  "runs": [
+    {
+      "run_id": "48402867014",
+      "source_sha": "479c7943af0daad60803d3944430f4e605992445",
+      "evaluated_at": "2026-12-09-21-30-00",
+      "outcome": "fixed",
+      "note": "Coverage gap events all titled identically; summary now includes the gap code; verified after restart."
+    }
+  ]
+}
