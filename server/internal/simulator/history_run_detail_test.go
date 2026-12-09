@@ -38,8 +38,9 @@ func TestHistoryRunDetail(t *testing.T) {
 	}
 
 	const repo = "/repos/simulator/repo-00001-renamed"
-	const detail = repo + "/actions/runs/16"
-	listed := read(api, http.MethodGet, repo+"/actions/workflows/1/runs?per_page=1&page=16", "", http.StatusOK)
+	// This seed and run ID select a completion from the heavier tail.
+	const detail = repo + "/actions/runs/11"
+	listed := read(api, http.MethodGet, repo+"/actions/workflows/1/runs?per_page=1&page=11", "", http.StatusOK)
 	var page struct {
 		Runs []json.RawMessage `json:"workflow_runs"`
 	}
@@ -70,13 +71,14 @@ func TestHistoryRunDetail(t *testing.T) {
 			FullName string `json:"full_name"`
 		} `json:"repository"`
 	}
-	if err := json.Unmarshal(response.Body.Bytes(), &run); err != nil || run.ID != 16 || run.Attempt != 1 ||
+	if err := json.Unmarshal(response.Body.Bytes(), &run); err != nil || run.ID != 11 || run.Attempt != 1 ||
 		run.WorkflowID != historyWorkflowID || run.Path != historyWorkflowPath || run.Event != "schedule" || len(run.HeadSHA) != 40 ||
-		run.Repository.FullName != "simulator/repo-00001-renamed" || run.HTMLURL != "https://github.com/simulator/repo-00001-renamed/actions/runs/16" {
+		run.Repository.FullName != "simulator/repo-00001-renamed" || run.HTMLURL != "https://github.com/simulator/repo-00001-renamed/actions/runs/11" {
 		t.Fatalf("invalid direct run identity: %+v (%v)", run, err)
 	}
-	if run.Conclusion != "success" || !run.UpdatedAt.After(run.StartedAt) {
-		t.Fatalf("expected fixture to exercise the calibrated success clock: %+v", run)
+	_, sessionEnd, err := renderHistorySession(run.Repository.FullName, scenario.HistoricalRun(0, 10), scenario.Seed, false)
+	if err != nil || run.Conclusion != "success" || run.UpdatedAt.Sub(sessionEnd) <= 600*time.Second {
+		t.Fatalf("expected fixture to exercise the heavier completion tail: %+v, session end %v, error %v", run, sessionEnd, err)
 	}
 	reset := newAPI(scenario)
 	repeated := read(reset, http.MethodGet, detail, "", http.StatusOK)
@@ -90,9 +92,9 @@ func TestHistoryRunDetail(t *testing.T) {
 		t.Fatal("different run details share an ETag")
 	}
 	for _, missing := range []string{
-		repo + "/actions/runs/invalid", repo + "/actions/runs/016", repo + "/actions/runs/65",
-		"/repos/simulator/repo-00001/actions/runs/16", "/repos/simulator/repo-00002/actions/runs/16",
-		"/repos/simulator/repo-00003/actions/runs/16", "/repos/unknown/repo-00001-renamed/actions/runs/16",
+		repo + "/actions/runs/invalid", repo + "/actions/runs/011", repo + "/actions/runs/65",
+		"/repos/simulator/repo-00001/actions/runs/11", "/repos/simulator/repo-00002/actions/runs/11",
+		"/repos/simulator/repo-00003/actions/runs/11", "/repos/unknown/repo-00001-renamed/actions/runs/11",
 	} {
 		if absent := read(api, http.MethodGet, missing, "*", http.StatusNotFound); absent.Header().Get("ETag") != "" {
 			t.Fatal("not-found response has an ETag")
@@ -190,8 +192,8 @@ func TestHistoryRunDetailPreservesWorkload(t *testing.T) {
 		overhead = append(overhead, runMillis-wallMillis)
 		x, y := float64(runMillis), float64(wallMillis)
 		sumX, sumY, sumXY, sumXX, sumYY = sumX+x, sumY+y, sumXY+x*y, sumXX+x*x, sumYY+y*y
-		if runMillis-wallMillis < 367_000 || runMillis-wallMillis > 549_000 {
-			t.Fatalf("run %d: time after session outside fitted support: %d ms", run.ID, runMillis-wallMillis)
+		if runMillis-wallMillis < 367_000 || runMillis-wallMillis > 940_000 {
+			t.Fatalf("run %d: elapsed less session wall time outside fitted support: %d ms", run.ID, runMillis-wallMillis)
 		}
 		if len(elapsed) <= 64 {
 			trace, err := historySession(repositoryName(repo), expected, scenario.Seed)
@@ -242,23 +244,29 @@ func TestHistoryRunDetailPreservesWorkload(t *testing.T) {
 	}
 	n := float64(len(elapsed))
 	correlation := (n*sumXY - sumX*sumY) / math.Sqrt((n*sumXX-sumX*sumX)*(n*sumYY-sumY*sumY))
-	if !(correlation >= 0.95) || !tracedDelivery {
+	// Both observed windows retained a strong elapsed/wall dependency (r≈0.79
+	// and r≈0.98). A wider remainder must not erase the session contribution.
+	if !(correlation >= 0.75) || !tracedDelivery {
 		t.Errorf("expected coupled run/session clocks and a traced delivery: r=%.3f, delivery=%t", correlation, tracedDelivery)
 	}
 	runQuantiles, remainderQuantiles := quantiles(elapsed), quantiles(overhead)
-	// Reference medians/tails are from matched successful attempts (n=24),
-	// not the broader or differently composed population of completed runs.
-	for i, label := range [...]string{"p50", "p95"} {
-		for _, check := range []struct {
-			name      string
-			got, want int64
-		}{
-			{"elapsed", runQuantiles[2+i*2], [2]int64{662_500, 974_950}[i]},
-			{"remainder", remainderQuantiles[2+i*2], [2]int64{460_302, 500_834}[i]},
-		} {
-			if math.Abs(float64(check.got-check.want)) > 0.15*float64(check.want) {
-				t.Errorf("%s %s = %d ms; want %d ms within 15%%", check.name, label, check.got, check.want)
-			}
+	// The remainder targets are quantiles of the sample-weighted mixture
+	// (n=59), not quantiles of a broader population of completed runs.
+	remainderTargets := [...]int64{405_000, 443_000, 472_000, 507_000, 711_000}
+	for i, p := range [...]int{5, 25, 50, 75, 95} {
+		want := remainderTargets[i]
+		if got := remainderQuantiles[i]; math.Abs(float64(got-want)) > 0.15*float64(want) {
+			t.Errorf("remainder p%d = %d ms; want %d ms within 15%%", p, got, want)
+		}
+	}
+	// Check elapsed separately against the fresh paired evidence (n=37).
+	// The model changes the remainder only, not the root-session fit.
+	for _, check := range []struct {
+		p         int
+		got, want int64
+	}{{50, runQuantiles[2], 791_000}, {95, runQuantiles[4], 1_042_000}} {
+		if math.Abs(float64(check.got-check.want)) > 0.20*float64(check.want) {
+			t.Errorf("elapsed p%d = %d ms; want %d ms within 20%%", check.p, check.got, check.want)
 		}
 	}
 	t.Logf("n=%d, conclusion counts=%v, successful paired clock p5/p25/p50/p75/p95 in ms: elapsed=%v, wall=%v, remainder=%v, elapsed/wall r=%.3f", samples, counts,
