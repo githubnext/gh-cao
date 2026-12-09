@@ -285,20 +285,37 @@ The worker inherits the App's granted permissions, even if acquisition only read
 Use a dedicated App; do not activate an existing broadly installed App accidentally.
 OAuth login credentials are separate and do not authorize collection.
 
-For bare monitoring, use a real committed Ops policy with explicit empty
-`control-plane.campaigns`, no declared workflows/operations, an exact reviewed
-scope and the container/PostgreSQL host settings above. Publishing that policy
-requires operator authorization; no campaigns, Actions enablement or workflow
-dispatch is necessary. Prepare immutable input from the actual GitHub commit:
+Generate the inventory with the Go `cao-dashboard` binary from a local checkout
+that contains the exact committed control-repository revision. The command reads
+policy, installed campaign records, manifests and workflow files from that Git
+commit, not from the checkout's working tree. A declared campaign must have its
+gh-aw package ownership record under `.github/aw/packages/`, its materialized
+`<slug>/aw.yml` manifest and owned workflow files in the same revision. For
+bare monitoring, the policy must declare an explicit
+empty `control-plane.campaigns` map and no standalone workflows or operations.
+Publishing that policy requires operator authorization; no Actions enablement
+or workflow dispatch is necessary.
 
 ```sh
-node server/kubernetes/review-inventory.mjs OWNER/OPS_REPO COMMIT_SHA /private/path/inventory.json
+cd server
+go run ./cmd/cao-dashboard build-inventory \
+  --repository OWNER/OPS_REPO \
+  --revision COMMIT_SHA \
+  --checkout /path/to/control-repository \
+  --output /private/path/inventory.json
 ```
 
-This operator-only Node helper authenticates through `gh`, retrieves the exact
-remote policy revision, validates it with the production CAO policy resolver,
-and prints the inventory SHA-256. It refuses to overwrite a file. The runtime
-does not require Node, GitHub CLI or local source files.
+The command requires the full immutable commit SHA to exist in the checkout,
+validates the installed package records, workflow digests and source paths,
+creates the inventory file with owner-only permissions, refuses to overwrite
+it, and prints its SHA-256. Deployment preflight also validates the policy with
+the production CAO policy resolver and checks that inventory campaign/workflow
+membership matches that policy. The collector runtime does not require Git,
+Node or GitHub CLI.
+
+An inventory is immutable once pinned in a namespace. To change the declared
+campaign set or source revision, build and review a new inventory and deploy it
+under a new namespace; an existing namespace cannot replace its pin.
 Create a non-secret env file with exactly these four reviewed settings:
 Use canonical lowercase `owner/repository` for the control repository. Inventory
 generation and App membership verification normalize GitHub's display casing

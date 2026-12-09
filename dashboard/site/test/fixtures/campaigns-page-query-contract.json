@@ -2,7 +2,17 @@
   "page": "campaigns",
   "requires": {
     "source": "campaign-navigation-availability",
-    "message": "Campaign information is unavailable. Collect campaign inventory to enable this view."
+    "message": "No campaign inventory is available. If no campaigns are declared in the control repository policy, campaigns are opt-in. Otherwise build and pin a Go-generated inventory from the reviewed commit.",
+    "links": [
+      {
+        "label": "Browse the campaign catalog",
+        "href": "https://github.com/githubnext/gh-cao/tree/main"
+      },
+      {
+        "label": "Roll out a campaign",
+        "href": "https://github.com/githubnext/gh-cao/blob/main/docs/rollout-and-routing.md"
+      }
+    ]
   },
   "query-binding": "page",
   "source": "campaign-inventory",

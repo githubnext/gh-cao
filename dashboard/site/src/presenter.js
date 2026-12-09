@@ -87,11 +87,11 @@ import {
  */
 
 /**
- * @typedef {{ id: string, kind: 'built-in', page: string, title?: string, ['navigation-label']?: string, ['navigation-indicator']?: Record<string, unknown>, description?: string, tooltip?: import('./components/dashboard-header.js').PageTooltip, requires?: { capability?: 'cli-queue'|'admin', source?: string, message?: string }, icon?: string, ['class-name']?: string, experimental?: boolean, ['filter-bar']?: boolean, ['view-mode-control']?: boolean, ['pull-refresh']?: boolean, ['mode-indicator']?: boolean, ['query-binding']?: 'view'|'page', form?: Record<string, unknown>, chunk?: string, ['source-names']?: string[], ['lazy-source-names']?: string[], ['table-source-names']?: string[], definition?: { views?: Array<unknown>, sections?: PresentablePageSection[], ['data-state']?: Record<string, boolean> } }} PresentableBuiltInPage
+ * @typedef {{ id: string, kind: 'built-in', page: string, title?: string, ['navigation-label']?: string, ['navigation-indicator']?: Record<string, unknown>, description?: string, tooltip?: import('./components/dashboard-header.js').PageTooltip, requires?: { capability?: 'cli-queue'|'admin', source?: string, message?: string, links?: Array<{ label: string, href: string }> }, icon?: string, ['class-name']?: string, experimental?: boolean, ['filter-bar']?: boolean, ['view-mode-control']?: boolean, ['pull-refresh']?: boolean, ['mode-indicator']?: boolean, ['query-binding']?: 'view'|'page', form?: Record<string, unknown>, chunk?: string, ['source-names']?: string[], ['lazy-source-names']?: string[], ['table-source-names']?: string[], definition?: { views?: Array<unknown>, sections?: PresentablePageSection[], ['data-state']?: Record<string, boolean> } }} PresentableBuiltInPage
  */
 
 /**
- * @typedef {{ id: string, kind: 'custom', title?: string, ['navigation-label']?: string, ['navigation-indicator']?: Record<string, unknown>, description?: string, tooltip?: import('./components/dashboard-header.js').PageTooltip, requires?: { capability?: 'cli-queue'|'admin', source?: string, message?: string }, icon?: string, ['class-name']?: string, experimental?: boolean, ['filter-bar']?: boolean, ['view-mode-control']?: boolean, ['pull-refresh']?: boolean, ['mode-indicator']?: boolean, ['retain-on-navigation']?: boolean, ['query-binding']?: 'view'|'page', form?: Record<string, unknown>, chunk?: string, ['source-names']?: string[], ['lazy-source-names']?: string[], ['table-source-names']?: string[], route?: { ['hash-query-parameter']?: string, ['navigation-page']?: string, ['availability-view']?: string, ['availability-message']?: string, ['partial-message']?: string, ['title-format']?: 'title-case', breadcrumbs?: import('./components/dashboard-header.js').RouteBreadcrumb[] }, views: unknown[], sections?: PresentablePageSection[] }} PresentableCustomPage
+ * @typedef {{ id: string, kind: 'custom', title?: string, ['navigation-label']?: string, ['navigation-indicator']?: Record<string, unknown>, description?: string, tooltip?: import('./components/dashboard-header.js').PageTooltip, requires?: { capability?: 'cli-queue'|'admin', source?: string, message?: string, links?: Array<{ label: string, href: string }> }, icon?: string, ['class-name']?: string, experimental?: boolean, ['filter-bar']?: boolean, ['view-mode-control']?: boolean, ['pull-refresh']?: boolean, ['mode-indicator']?: boolean, ['retain-on-navigation']?: boolean, ['query-binding']?: 'view'|'page', form?: Record<string, unknown>, chunk?: string, ['source-names']?: string[], ['lazy-source-names']?: string[], ['table-source-names']?: string[], route?: { ['hash-query-parameter']?: string, ['navigation-page']?: string, ['availability-view']?: string, ['availability-message']?: string, ['partial-message']?: string, ['title-format']?: 'title-case', breadcrumbs?: import('./components/dashboard-header.js').RouteBreadcrumb[] }, views: unknown[], sections?: PresentablePageSection[] }} PresentableCustomPage
  */
 
 /**
@@ -473,6 +473,8 @@ export function renderDashboard(input) {
         unavailable.dataset.pagePrerequisiteUnavailable = 'true';
         unavailable.append(renderCustomViewState(pageId, getPageTitle(page), pageRequiredSource(page) ?? '', 'unavailable',
           [], 'h2', page.requires?.message ?? 'Required data is unavailable.'));
+        const requirementLinks = renderPageRequirementLinks(page?.requires?.links);
+        if (requirementLinks) unavailable.querySelector('.view-state-card-body')?.append(requirementLinks);
         return unavailable;
       }
       const page = resolvedPage();
@@ -2913,6 +2915,23 @@ function renderCustomViewState(pageId, title, sourceName, availability, contextD
       )
     )
   ], headingTag);
+}
+
+/**
+ * @param {unknown} links
+ * @returns {HTMLElement | null}
+ */
+function renderPageRequirementLinks(links) {
+  if (!Array.isArray(links)) return null;
+  const anchors = links.flatMap((link) => {
+    if (!isPlainObject(link) || typeof link.label !== 'string' || typeof link.href !== 'string') return [];
+    /** @type {URL} */
+    let url;
+    try { url = new URL(link.href); } catch { return []; }
+    if (url.protocol !== 'https:' || url.username || url.password) return [];
+    return [h('a', { href: link.href, target: '_blank', rel: 'noopener noreferrer' }, link.label)];
+  });
+  return anchors.length > 0 ? h('p', { className: 'view-state-links' }, ...anchors) : null;
 }
 
 /**

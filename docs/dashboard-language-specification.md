@@ -323,7 +323,7 @@ Language keys and enumerated values use canonical kebab-case. Human-readable tit
 | Query `select` entry | `field`, `as` |
 | Built-in page | `id`, `kind`, `page`, `title`, `navigation-label`, `navigation-indicator`, `description`, `tooltip`, `intent`, `subject`, `objective`, `acceptance`, `icon`, `class-name`, `experimental`, `filter-bar`, `view-mode-control`, `pull-refresh`, `mode-indicator`, `query-binding`, `requires`, `form`, `definition` |
 | Custom page | `id`, `kind`, `title`, `navigation-label`, `navigation-indicator`, `description`, `tooltip`, `intent`, `subject`, `objective`, `acceptance`, `icon`, `class-name`, `experimental`, `filter-bar`, `view-mode-control`, `pull-refresh`, `mode-indicator`, `query-binding`, `requires`, `form`, `route`, `views`, `sections` |
-| Page `requires` | `capability`, `source`, `message` |
+| Page `requires` | `capability`, `source`, `message`, `links` |
 | Page `form` | `title`, `description`, `update`, `fields` |
 | Form `update` | `strategy`, `delay-ms` |
 | Form field | `id`, `label`, `description`, `control`, `default`, `min`, `max`, `step`, `options` |
@@ -1291,6 +1291,7 @@ For pages that opt in to `filter-bar: true`, the presenter renders a filter bar 
 - **DLS-PAGE-022:** `pull-refresh`, when present, **MUST** be Boolean and defaults to `false`. When `true`, a presenter **MUST** enable a mobile pull-down gesture that requests a dashboard refresh only while that page is active and its scroller is already at its top; the presenter **MUST NOT** wire the gesture to any other page or infer eligibility from a page `id` or built-in page name.
 - **DLS-PAGE-023:** `mode-indicator`, when present, **MUST** be Boolean and defaults to `false`. When `true`, a presenter **MUST** read a `mode` value from the page's URL query string and render a **Review** or **Live** badge beside the page title only when that value is exactly `review` or `live`; the presenter **MUST NOT** show the badge for any page that does not declare `mode-indicator: true`, and **MUST NOT** infer eligibility from a page `id` or built-in page name.
 - **DLS-PAGE-024:** A page's `query-binding`, when present, **MUST** be `view` or `page` and defaults to `view`. `page` **MUST** bind all ordinary views on the active page, across presentation modes, through one abort-scoped canonical subscription, preserve distinct view payload aliases and query contexts, and reevaluate on database changes. Continuation requests **MUST** retain the originating subscription's compilation scope and source set. Authored `data.partial-source` previews **MUST** retain their backend eligibility, phase-gated publication, and pending-cell semantics; publishing a ready preview **MUST NOT** evaluate another view's deferred complete graph. Equivalent dependencies **MAY** share evaluation only within that request. Named elements that own subscriptions **MUST** retain their ownership.
+- **DLS-PAGE-025:** Page `requires`, when present, **MAY** declare `links`, a non-empty sequence of `{label, href}` mappings with no other keys. Each label **MUST** be non-empty, and each href **MUST** be an HTTPS URL without credentials. A presenter **MUST** render these links with the unavailable prerequisite message when the page requirement is unmet, and **MUST NOT** render unsafe or malformed links.
 
 ---
 

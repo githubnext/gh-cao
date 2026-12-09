@@ -159,6 +159,7 @@ export const viewStyles = `.dashboard-pages { display: flex; flex-direction: col
 .view-state-card-body { min-width: 0; display: grid; gap: 4px; }
 .view-state-card :is(p, ul) { margin: 0; }
 .view-state-message { font-weight: 600; }
+.view-state-links { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
 .view-state-card .view-source, .view-state-card .view-context, .view-state-card .view-diagnostic { color: var(--muted); font-size: .8125rem; }
 .view-state-card .view-diagnostic { overflow-wrap: anywhere; }
 .view-state-card .view-context { padding-inline-start: 1.25em; }

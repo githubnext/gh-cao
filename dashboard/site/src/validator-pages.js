@@ -168,7 +168,8 @@ export function validatePage(page, pageNode, path, pageIds, errors) {
     if (!isPlainObject(page.requires)) {
       errors.push(createError(ERROR_CODES.missingOrInvalidRequiredField, 'page requires must be a mapping.', requiresPath));
     } else {
-      validateObjectKeys(getValueNodeByKey(pageNode, 'requires'), ['capability', 'source', 'message'], requiresPath, errors);
+      const requiresNode = getValueNodeByKey(pageNode, 'requires');
+      validateObjectKeys(requiresNode, ['capability', 'source', 'message', 'links'], requiresPath, errors);
       if (page.requires.capability === undefined && page.requires.source === undefined) {
         errors.push(createError(ERROR_CODES.missingOrInvalidRequiredField,
           'page requires must declare a capability or source.', requiresPath));
@@ -179,6 +180,42 @@ export function validatePage(page, pageNode, path, pageIds, errors) {
       }
       if (page.requires.source !== undefined) validateSource(page.requires.source, `${requiresPath}.source`, errors);
       validateOptionalStringField(page.requires.message, `${requiresPath}.message`, errors);
+      if (page.requires.links !== undefined) {
+        const linksPath = `${requiresPath}.links`;
+        const links = page.requires.links;
+        const linksNode = getValueNodeByKey(requiresNode, 'links');
+        if (!Array.isArray(links) || links.length === 0) {
+          errors.push(createError(ERROR_CODES.missingOrInvalidRequiredField,
+            'page requirement links must be a non-empty sequence.', linksPath));
+        } else {
+          links.forEach((link, index) => {
+            const linkPath = `${linksPath}[${index}]`;
+            const linkNode = getSequenceItemNode(linksNode, index);
+            if (!isPlainObject(link)) {
+              errors.push(createError(ERROR_CODES.missingOrInvalidRequiredField,
+                'page requirement link must be a mapping.', linkPath));
+              return;
+            }
+            validateObjectKeys(linkNode, ['label', 'href'], linkPath, errors);
+            validateStringField(link.label, `${linkPath}.label`, true, errors);
+            validateStringField(link.href, `${linkPath}.href`, true, errors);
+            if (typeof link.href === 'string') {
+              const validHttps = (() => {
+                try {
+                  const url = new URL(link.href);
+                  return url.protocol === 'https:' && !url.username && !url.password;
+                } catch {
+                  return false;
+                }
+              })();
+              if (!validHttps) {
+                errors.push(createError(ERROR_CODES.missingOrInvalidRequiredField,
+                  'page requirement link href must be an HTTPS URL without credentials.', `${linkPath}.href`));
+              }
+            }
+          });
+        }
+      }
     }
   }
   validateOptionalStringField(page['navigation-label'], `${path}.navigation-label`, errors);
