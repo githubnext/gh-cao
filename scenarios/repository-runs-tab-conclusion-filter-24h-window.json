@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "repository-runs-tab-conclusion-filter-24h-window",
+  "area": "repositories",
+  "task": "From Repositories open one repository, go to its Runs tab, filter Conclusion to failure, then narrow the time window to 24 hours and check counts",
+  "persona": "On-call SRE triaging failures of a single repository",
+  "expected": "Filtered counts match the failures in the window; window narrows the rows; unobserved conclusions are shown honestly",
+  "dimensions": {
+    "time_window": "default-1w-then-24h",
+    "entity": "repository-runs-tab",
+    "path": "repositories-detail-runs-tab-filters",
+    "data_condition": "runs-with-unobserved-conclusion"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "repository-detail-drilldown-default",
+  "status": "active",
+  "created_run_id": "48385642073",
+  "runs": [
+    {
+      "run_id": "48385642073",
+      "source_sha": "479c7943af0daad60803d3944430f4e605992445",
+      "evaluated_at": "2026-12-09-19-45-00",
+      "outcome": "pass",
+      "note": "28 runs/7d match Repositories; failure filter 2 of 2; 24h window 4 of 4 matching source; blank-conclusion runs are the deliberate simulator unobserved cohort; two navigation-aborted 503 query spans are noise."
+    }
+  ]
+}

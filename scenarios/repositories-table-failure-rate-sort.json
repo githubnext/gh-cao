@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-08-07-20-00",
       "outcome": "fixed",
       "note": "Failure rate column sorted lexically (3.6% after 17.9%); compareValues now orders leading percentages numerically; verified after restart."
+    },
+    {
+      "run_id": "48385642073",
+      "source_sha": "479c7943af0daad60803d3944430f4e605992445",
+      "evaluated_at": "2026-12-09-19-45-00",
+      "outcome": "pass",
+      "note": "Replay: failure rate sorts numerically asc/desc in Table view; fix held; no error spans."
     }
   ]
 }
