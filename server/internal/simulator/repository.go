@@ -8,16 +8,21 @@ import (
 	"strings"
 )
 
-func (s Scenario) serveRepository(writer http.ResponseWriter, request *http.Request, name string) {
-	writer.Header().Set("Content-Type", "application/json")
+// repositoryIndex resolves only current, existing coordinates. Removal from
+// an installation does not delete repository metadata.
+func (s Scenario) repositoryIndex(name string) (int, bool) {
 	coordinate, ok := strings.CutPrefix(name, "simulator/repo-")
 	if !ok {
-		writeNotFound(writer)
-		return
+		return 0, false
 	}
 	index, err := s.historyRepository(strings.TrimSuffix(coordinate, "-renamed"))
-	// Installation removal changes discovery, not whether the repository exists.
-	if err != nil || s.historyRepositoryName(index) != name || (index == 1 && s.DeleteRepositories) {
+	return index, err == nil && s.historyRepositoryName(index) == name && (index != 1 || !s.DeleteRepositories)
+}
+
+func (s Scenario) serveRepository(writer http.ResponseWriter, request *http.Request, name string) {
+	writer.Header().Set("Content-Type", "application/json")
+	index, exists := s.repositoryIndex(name)
+	if !exists {
 		writeNotFound(writer)
 		return
 	}
