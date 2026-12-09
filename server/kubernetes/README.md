@@ -305,6 +305,11 @@ go run ./cmd/cao-dashboard build-inventory \
   --output /private/path/inventory.json
 ```
 
+Server-side Go callers can build the same validated snapshot on demand with
+`server.BuildInventoryFromGit(ctx, checkout, repository, revision)`. It returns
+an immutable `collectnative.InventorySnapshot`; the CLI command is only the
+operator-facing file export.
+
 The command requires the full immutable commit SHA to exist in the checkout,
 validates the installed package records, workflow digests and source paths,
 creates the inventory file with owner-only permissions, refuses to overwrite

@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/githubnext/gh-cao/server/internal/model"
+	"github.com/githubnext/gh-cao/server/internal/server"
 )
 
 func TestReviewedInventoryFromGitBuildsDeclaredCampaignAtPinnedRevision(t *testing.T) {
@@ -58,14 +59,22 @@ func TestReviewedInventoryFromGitBuildsDeclaredCampaignAtPinnedRevision(t *testi
 	revision := strings.TrimSpace(string(runInventoryGitTest(t, checkout, "rev-parse", "HEAD")))
 
 	badRecord := strings.Replace(string(recordBytes), fmt.Sprintf("%x", sha256.Sum256([]byte(planner))), strings.Repeat("0", 64), 1)
-	if _, err := readInstalledCampaign(t.Context(), checkout, revision, "demo", []byte(badRecord)); err == nil {
+	recordPath := filepath.Join(checkout, ".github/aw/packages/opaque-package-id.json")
+	if err := os.WriteFile(recordPath, []byte(badRecord), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	runInventoryGitTest(t, checkout, "add", ".github/aw/packages/opaque-package-id.json")
+	runInventoryGitTest(t, checkout, "commit", "-m", "corrupt package ownership digest")
+	badRevision := strings.TrimSpace(string(runInventoryGitTest(t, checkout, "rev-parse", "HEAD")))
+	if _, err := server.BuildInventoryFromGit(t.Context(), checkout, "octo/ops", badRevision); err == nil {
 		t.Fatal("workflow content that differs from the package ownership digest was accepted")
 	}
 
-	content, digest, err := reviewedInventoryFromGit(t.Context(), checkout, "octo/ops", revision)
+	snapshot, err := server.BuildInventoryFromGit(t.Context(), checkout, "octo/ops", revision)
 	if err != nil {
 		t.Fatal(err)
 	}
+	content, digest := snapshot.Bytes(), snapshot.Digest
 	if len(digest) != 64 {
 		t.Fatalf("inventory digest length = %d, want 64", len(digest))
 	}
@@ -91,7 +100,7 @@ func TestReviewedInventoryFromGitBuildsDeclaredCampaignAtPinnedRevision(t *testi
 		t.Fatalf("compiled workflow readiness did not follow committed lock files: %+v", readiness)
 	}
 	tree := strings.TrimSpace(string(runInventoryGitTest(t, checkout, "rev-parse", revision+"^{tree}")))
-	if _, _, err := reviewedInventoryFromGit(t.Context(), checkout, "octo/ops", tree); err == nil {
+	if _, err := server.BuildInventoryFromGit(t.Context(), checkout, "octo/ops", tree); err == nil {
 		t.Fatal("tree object was accepted as an immutable source commit")
 	}
 }
