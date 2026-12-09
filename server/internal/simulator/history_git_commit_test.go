@@ -208,7 +208,7 @@ func TestHistoryGitCommitChainPreservesRevisionFit(t *testing.T) {
 		}
 	}
 	slices.Sort(sizes)
-	var got []int
+	got := make([]int, 0, 5)
 	for _, p := range []int{5, 25, 50, 75, 95} {
 		got = append(got, sizes[(p*len(sizes)+99)/100-1])
 	}
