@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "cost-workflow-panels-review-mode-filter",
+  "area": "cost",
+  "task": "On Cost, select only the review rollout mode and compare the per-repository, per-workflow and per-workflow-run cost panels",
+  "persona": "FinOps engineer checking AI Credit spend of review-mode runs only",
+  "expected": "All three cost panels follow the mode filter consistently (data or the same honest empty state)",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "cost-panels-rollout-mode",
+    "path": "cost-modes-filter",
+    "data_condition": "single-mode-selected-all-runs-unknown-mode"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "cost-spend-by-repository-default",
+  "status": "active",
+  "created_run_id": "48255926873",
+  "runs": [
+    {
+      "run_id": "48255926873",
+      "source_sha": "29c8488377368d5702597ae0cfb559ad65ea197d",
+      "evaluated_at": "2026-12-09-08-55-00",
+      "outcome": "fixed",
+      "note": "Repository cost pie ignored the mode filter (window blocked optional predicate pushdown) while workflow panels emptied; pushdown fixed and verified."
+    }
+  ]
+}
