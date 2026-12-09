@@ -32,6 +32,13 @@
       "evaluated_at": "2026-12-09-04-58-00",
       "outcome": "blocked",
       "note": "Replay: Open/closed panel still 100% Unknown (13/13); issues rows carry no state fields; collector/simulator omit github_issue_status; outside boundary; no UI error spans."
+    },
+    {
+      "run_id": "48232000245",
+      "source_sha": "950e27b688d240fcecd09fea20e242e5b7ff4b0f",
+      "evaluated_at": "2026-12-09-05-30-00",
+      "outcome": "blocked",
+      "note": "Re-check: still 100% Unknown; cao.issues.state NULL, no acquisition outcomes in a short-lived stack, RecordOutcome never updates issues rows; outside boundary."
     }
   ]
 }

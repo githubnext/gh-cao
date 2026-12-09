@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "overview-mobile-viewport-window-switch",
+  "area": "overview",
+  "task": "On a phone-sized viewport open Overview, switch the horizon from 1 week to 30 days, then open Runs and Issues and check the pages stay usable",
+  "persona": "On-call DevOps engineer checking fleet health from a phone",
+  "expected": "No horizontal overflow, no error banners, KPIs consistent across windows (or honest empty states)",
+  "dimensions": {
+    "time_window": "1w-then-30d",
+    "entity": "overview-kpis-runs-issues",
+    "path": "mobile-390x844-navigation",
+    "data_condition": "default-simulator-mobile-viewport"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "overview-kpi-card-drilldown-links",
+  "status": "active",
+  "created_run_id": "48232000245",
+  "runs": [
+    {
+      "run_id": "48232000245",
+      "source_sha": "950e27b688d240fcecd09fea20e242e5b7ff4b0f",
+      "evaluated_at": "2026-12-09-05-30-00",
+      "outcome": "pass",
+      "note": "No overflow at 390px on Overview/Runs/Issues; KPIs identical across 1w/30d as simulator keeps 7 days; no blockers."
+    }
+  ]
+}
