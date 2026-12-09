@@ -1,0 +1,59 @@
+{
+  "id": "run-elapsed-time",
+  "title": "Calibrate successful workflow run elapsed time",
+  "run_id": "48355880510",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Calibrate successful workflow run elapsed time",
+  "evidence_window": {
+    "start": "2026-12-09T03:31:21Z",
+    "end": "2026-12-09T15:15:23Z",
+    "basis": "Actions creation time of unique successful attempts with matching Actions and version-1 UAS root-session identity and ordered clocks"
+  },
+  "sample_size": 24,
+  "source_repositories": [
+    "One canonical public gh-aw upstream; coordinate omitted for privacy"
+  ],
+  "goodness_of_fit": {
+    "method": "in-sample KS, including jump limits",
+    "value": 0.08443
+  },
+  "simulator": {
+    "sample_size": 4033,
+    "quantiles_before": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 0,
+      "p95": 0
+    },
+    "quantiles_after": {
+      "p5": 470159,
+      "p25": 542032,
+      "p50": 617665,
+      "p75": 731743,
+      "p95": 991197
+    },
+    "relative_deviation_after": {
+      "p50": -0.06768,
+      "p95": 0.01666
+    }
+  },
+  "paired_pearson": {
+    "elapsed_vs_session_observed": 0.979,
+    "elapsed_vs_session_simulated_after": 0.978,
+    "session_vs_remainder_observed": 0.174
+  },
+  "scope": "Native successful historical runs only. No new API, queue, job, artifact, trace, conclusion-mix, or fleet behavior.",
+  "validation": {
+    "gofmt -l ./internal/simulator": "clean",
+    "go vet ./internal/simulator/...": "pass",
+    "go test ./internal/simulator/... ./internal/collectnative/... ./cmd/cao-dashboard/...": "pass"
+  },
+  "history": [
+    {
+      "run_id": "48355880510",
+      "outcome": "proposed",
+      "reason": "Successful native elapsed distribution and run-to-session dependency pass fixed-seed validation."
+    }
+  ]
+}

@@ -1,47 +1,13 @@
 {
-  "sample_size": 59,
-  "evidence_window": {
-    "start": "2026-12-08T07:36:59Z",
-    "end": "2026-12-08T16:50:19Z",
-    "basis": "Actions creation time of unique completed gh-aw attempts with ordered timestamps"
+  "family": "empirical categorical (point mass at source precision)",
+  "parameters": {
+    "mass": [
+      [
+        0,
+        1
+      ]
+    ]
   },
-  "run_id": "48112721531",
-  "outcome": "proposed",
-  "fitted_at": "2026-12-08T17:09:22Z",
-  "source_repositories": [
-    "one canonical public gh-aw source (coordinate omitted)"
-  ],
-  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "retained_window_union": [
-    {
-      "start": "2026-12-07T16:25:03Z",
-      "end": "2026-12-08T16:50:19Z"
-    },
-    {
-      "start": "2026-12-08T17:06:38Z",
-      "end": "2026-12-09T03:31:21Z"
-    }
-  ],
-  "previous_fit": {
-    "run_id": "48070583055",
-    "sample_size": 28,
-    "evidence_window": {
-      "start": "2026-12-08T03:38:40Z",
-      "end": "2026-12-08T12:34:12Z",
-      "basis": "Actions creation time of unique contributing completed attempts"
-    },
-    "family": null,
-    "parameters": {},
-    "quantiles": {
-      "p5": 0,
-      "p25": 0,
-      "p50": 0,
-      "p75": 0,
-      "p95": 0
-    },
-    "goodness_of_fit": null
-  },
-  "notes": "Current deduplicated sample only; prior aggregate fit kept separately because raw observations are unavailable for overlap-safe pooling. The retained window union records provenance, not combined observations. Three workflow cohorts; not a representative fleet sample. No spread at source precision; no stochastic fit.",
   "quantiles": {
     "p5": 0,
     "p25": 0,
@@ -49,12 +15,33 @@
     "p75": 0,
     "p95": 0
   },
-  "family": null,
-  "parameters": {},
-  "goodness_of_fit": null,
+  "sample_size": 97,
+  "evidence_window": {
+    "start": "2026-12-09T00:36:22Z",
+    "end": "2026-12-09T16:50:14Z",
+    "basis": "Actions creation time of unique completed attempts with known conclusion and ordered Actions metadata clocks (usage not required)"
+  },
+  "source_repositories": [
+    "One canonical public gh-aw upstream; coordinate omitted for privacy"
+  ],
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "fitted_at": "2026-12-09T17:10:50Z",
+  "run_id": "48355880510",
+  "outcome": "no-change",
+  "goodness_of_fit": {
+    "method": "empirical categorical distance",
+    "value": 0
+  },
   "simulator": {
     "sample_size": 8000,
-    "quantiles": {
+    "quantiles_before": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 0,
+      "p95": 0
+    },
+    "quantiles_after": {
       "p5": 0,
       "p25": 0,
       "p50": 0,
@@ -63,7 +50,18 @@
     },
     "relative_deviation_after": {}
   },
-  "latest_measurement": {
+  "notes": "All observations have zero queue delta at the exposed provider precision; descriptive point mass, not a justification for a new stochastic generator. No overlap-safe pooling with prior aggregates.",
+  "retained_window_union": [
+    {
+      "start": "2026-12-07T16:25:03Z",
+      "end": "2026-12-08T16:50:19Z"
+    },
+    {
+      "start": "2026-12-08T17:06:38Z",
+      "end": "2026-12-09T16:50:14Z"
+    }
+  ],
+  "previous_fit": {
     "family": "discrete empirical categorical at provider precision",
     "parameters": {
       "counts": [
@@ -91,40 +89,6 @@
       "value": 0
     },
     "run_id": "48337731519",
-    "outcome": "proposed",
-    "fitted_at": "2026-12-09T15:43:01Z",
-    "source_repositories": [
-      "One configured public gh-aw upstream; coordinate omitted for privacy"
-    ],
-    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-    "retained_window_union": [
-      {
-        "start": "2026-12-07T16:25:03Z",
-        "end": "2026-12-08T16:50:19Z"
-      },
-      {
-        "start": "2026-12-08T17:06:38Z",
-        "end": "2026-12-09T15:15:23Z"
-      }
-    ],
-    "notes": "All observations have identical starts and creation times at provider precision. Provenance windows are unioned; no prior raw counts available for a compatible rolling fit. No generator change.",
-    "simulator": {
-      "sample_size": 4932,
-      "before": {
-        "p5": 0,
-        "p25": 0,
-        "p50": 0,
-        "p75": 0,
-        "p95": 0
-      },
-      "after": {
-        "p5": 0,
-        "p25": 0,
-        "p50": 0,
-        "p75": 0,
-        "p95": 0
-      },
-      "relative_deviation": {}
-    }
+    "outcome": "proposed"
   }
 }

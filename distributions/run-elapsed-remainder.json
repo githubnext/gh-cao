@@ -1,0 +1,75 @@
+{
+  "family": "bounded empirical inverse CDF",
+  "parameters": {
+    "probabilities": [
+      0,
+      0.05,
+      0.25,
+      0.5,
+      0.75,
+      0.95,
+      1
+    ],
+    "values_ms": [
+      367000,
+      393000,
+      427000,
+      460000,
+      472000,
+      501000,
+      549000
+    ]
+  },
+  "quantiles": {
+    "p5": 392921,
+    "p25": 426564,
+    "p50": 460301.5,
+    "p75": 471968.5,
+    "p95": 500833.9
+  },
+  "sample_size": 24,
+  "evidence_window": {
+    "start": "2026-12-09T03:31:21Z",
+    "end": "2026-12-09T15:15:23Z",
+    "basis": "Actions creation time of unique successful attempts with matching Actions and version-1 UAS root-session identity and ordered clocks"
+  },
+  "source_repositories": [
+    "One canonical public gh-aw upstream; coordinate omitted for privacy"
+  ],
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "fitted_at": "2026-12-09T17:10:50Z",
+  "run_id": "48355880510",
+  "outcome": "proposed",
+  "goodness_of_fit": {
+    "method": "in-sample KS, including jump limits",
+    "value": 0.08443
+  },
+  "simulator": {
+    "sample_size": 4033,
+    "quantiles_before": {
+      "p5": -533741,
+      "p25": -274779,
+      "p50": -162365,
+      "p75": -90583,
+      "p95": -34684
+    },
+    "quantiles_after": {
+      "p5": 393028,
+      "p25": 427334,
+      "p50": 459285,
+      "p75": 472190,
+      "p95": 500433
+    },
+    "relative_deviation_after": {
+      "p50": -0.00221,
+      "p95": -0.0008
+    }
+  },
+  "notes": "Actions updated_at minus run_started_at minus the measured root session wall duration; the simulation adds that residual to the existing last session timestamp. It is not a fit for individual workflow phases or jobs.",
+  "retained_window_union": [
+    {
+      "start": "2026-12-09T03:31:21Z",
+      "end": "2026-12-09T15:15:23Z"
+    }
+  ]
+}

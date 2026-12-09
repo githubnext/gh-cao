@@ -1,5 +1,5 @@
 {
-  "family": "bounded empirical quantile interpolation",
+  "family": "bounded empirical inverse CDF",
   "parameters": {
     "probabilities": [
       0,
@@ -11,49 +11,41 @@
       1
     ],
     "values_ms": [
-      441000,
-      467000,
-      539000,
-      691000,
-      893000,
-      1081000,
-      1139000
+      444000,
+      448800,
+      495500,
+      662500,
+      808000,
+      974950,
+      1089000
     ]
   },
   "quantiles": {
-    "p5": 467000,
-    "p25": 539000,
-    "p50": 691000,
-    "p75": 893000,
-    "p95": 1081000
+    "p5": 448800,
+    "p25": 495500,
+    "p50": 662500,
+    "p75": 808000,
+    "p95": 974950
   },
-  "sample_size": 53,
+  "sample_size": 24,
   "evidence_window": {
-    "start": "2026-12-08T12:02:26Z",
-    "end": "2026-12-08T20:19:15Z",
-    "basis": "Actions creation time of unique contributing completed attempts"
+    "start": "2026-12-09T03:31:21Z",
+    "end": "2026-12-09T15:15:23Z",
+    "basis": "Actions creation time of unique successful attempts with matching Actions and version-1 UAS root-session identity and ordered clocks"
   },
   "source_repositories": [
-    "one canonical public gh-aw source (coordinate omitted)"
+    "One canonical public gh-aw upstream; coordinate omitted for privacy"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "fitted_at": "2026-12-08T21:08:38+00:00",
-  "run_id": "48159884765",
+  "fitted_at": "2026-12-09T17:10:50Z",
+  "run_id": "48355880510",
   "outcome": "proposed",
   "goodness_of_fit": {
-    "method": "in-sample KS distance",
-    "value": 0.064231
+    "method": "in-sample KS, including jump limits",
+    "value": 0.07495
   },
-  "retained_window_union": [
-    {
-      "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-09T03:31:21Z"
-    }
-  ],
-  "notes": "Current slice only; retained windows track provenance and earlier fit aggregates are not pooled without deduplicable raw observations. Elapsed time is updated_at minus started_at with ordered timestamps. Single-source sample is not fleet-representative.",
   "simulator": {
-    "sample_size": 1200,
-    "comparable_grain": true,
+    "sample_size": 4033,
     "quantiles_before": {
       "p5": 0,
       "p25": 0,
@@ -62,66 +54,127 @@
       "p95": 0
     },
     "quantiles_after": {
-      "p5": 0,
-      "p25": 0,
-      "p50": 0,
-      "p75": 0,
-      "p95": 0
-    },
-    "quantiles": {
-      "p5": 0,
-      "p25": 0,
-      "p50": 0,
-      "p75": 0,
-      "p95": 0
+      "p5": 470159,
+      "p25": 542032,
+      "p50": 617665,
+      "p75": 731743,
+      "p95": 991197
     },
     "relative_deviation_after": {
-      "p50": -1,
-      "p95": -1
+      "p50": -0.06768,
+      "p95": 0.01666
     }
   },
-  "previous_fit": {
-    "run_id": "48112721531",
-    "evidence_window": {
-      "start": "2026-12-08T07:36:59Z",
-      "end": "2026-12-08T16:50:19Z",
-      "basis": "Actions creation time of unique completed gh-aw attempts with ordered timestamps"
-    },
-    "sample_size": 59,
-    "family": "bounded empirical quantile interpolation",
-    "parameters": {
-      "probabilities": [
-        0,
-        0.05,
-        0.25,
-        0.5,
-        0.75,
-        0.95,
-        1
+  "paired_pearson": {
+    "elapsed_vs_session_observed": 0.979,
+    "elapsed_vs_session_simulated_after": 0.978,
+    "session_vs_remainder_observed": 0.174
+  },
+  "diagnostic_metadata_grain": {
+    "completed": {
+      "family": "bounded empirical inverse CDF",
+      "parameters": {
+        "probabilities": [
+          0,
+          0.05,
+          0.25,
+          0.5,
+          0.75,
+          0.95,
+          1
+        ],
+        "values_ms": [
+          100000,
+          131800,
+          158000,
+          187000,
+          522000,
+          814200,
+          1089000
+        ]
+      },
+      "quantiles": {
+        "p5": 131800,
+        "p25": 158000,
+        "p50": 187000,
+        "p75": 522000,
+        "p95": 814200
+      },
+      "sample_size": 97,
+      "evidence_window": {
+        "start": "2026-12-09T00:36:22Z",
+        "end": "2026-12-09T16:50:14Z",
+        "basis": "Actions creation time of unique completed attempts with known conclusion and ordered Actions metadata clocks (usage not required)"
+      },
+      "source_repositories": [
+        "One canonical public gh-aw upstream; coordinate omitted for privacy"
       ],
-      "values_ms": [
-        99000,
-        107800,
-        126000,
-        140000,
-        194500,
-        596500,
-        893000
-      ]
+      "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+      "fitted_at": "2026-12-09T17:10:50Z",
+      "run_id": "48355880510",
+      "outcome": "no-change",
+      "goodness_of_fit": {
+        "method": "in-sample KS, including jump limits",
+        "value": 0.08423
+      }
     },
-    "quantiles": {
-      "p5": 107800,
-      "p25": 126000,
-      "p50": 140000,
-      "p75": 194500,
-      "p95": 596500
+    "success": {
+      "family": "bounded empirical inverse CDF",
+      "parameters": {
+        "probabilities": [
+          0,
+          0.05,
+          0.25,
+          0.5,
+          0.75,
+          0.95,
+          1
+        ],
+        "values_ms": [
+          100000,
+          131700,
+          158000,
+          187000,
+          521500,
+          814300,
+          1089000
+        ]
+      },
+      "quantiles": {
+        "p5": 131700,
+        "p25": 158000,
+        "p50": 187000,
+        "p75": 521500,
+        "p95": 814300
+      },
+      "sample_size": 95,
+      "evidence_window": {
+        "start": "2026-12-09T00:36:22Z",
+        "end": "2026-12-09T16:50:14Z",
+        "basis": "Actions creation time of unique completed attempts with known conclusion and ordered Actions metadata clocks (usage not required); successful subset"
+      },
+      "source_repositories": [
+        "One canonical public gh-aw upstream; coordinate omitted for privacy"
+      ],
+      "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+      "fitted_at": "2026-12-09T17:10:50Z",
+      "run_id": "48355880510",
+      "outcome": "no-change",
+      "goodness_of_fit": {
+        "method": "in-sample KS, including jump limits",
+        "value": 0.08674
+      }
     },
-    "goodness_of_fit": {
-      "method": "in-sample KS distance",
-      "value": 0.081247
-    }
+    "caution": "97 completed attempts, of which 95 succeeded; the unpaired workload mix is not represented by the fitted cohort."
   },
-  "latest_measurement": {
+  "notes": "Runtime fit is the existing seeded UAS session wall clock plus a fresh independent bounded empirical remainder (see run-elapsed-remainder). This file also describes the resulting elapsed marginal. Retained windows merge provenance only: old aggregate marginals overlap and do not have paired evidence for an overlap-safe pooled fit. One upstream, two matched workflow cohorts; not fleet-representative.",
+  "retained_window_union": [
+    {
+      "start": "2026-12-07T14:14:48Z",
+      "end": "2026-12-09T15:15:23Z"
+    }
+  ],
+  "previous_fit": {
     "family": "bounded empirical inverse CDF",
     "parameters": {
       "probabilities": [
@@ -161,77 +214,6 @@
       "value": 0.099353
     },
     "run_id": "48337731519",
-    "outcome": "proposed",
-    "fitted_at": "2026-12-09T15:43:01Z",
-    "source_repositories": [
-      "One configured public gh-aw upstream; coordinate omitted for privacy"
-    ],
-    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-    "retained_window_union": [
-      {
-        "start": "2026-12-07T14:14:48Z",
-        "end": "2026-12-09T15:15:23Z"
-      }
-    ],
-    "rolling_fit": {
-      "family": "bounded quantile sketch of weighted marginal CDF",
-      "parameters": {
-        "probabilities": [
-          0,
-          0.05,
-          0.25,
-          0.5,
-          0.75,
-          0.95,
-          1
-        ],
-        "values": [
-          167000,
-          465725.5435,
-          549000,
-          665631.1361,
-          814000,
-          997854.8387,
-          1139000
-        ]
-      },
-      "quantiles": {
-        "p5": 465725.5435,
-        "p25": 549000,
-        "p50": 665631.1361,
-        "p75": 814000,
-        "p95": 997854.8387
-      },
-      "sample_size": 80,
-      "retained_aggregate_n": 62,
-      "strictly_later_n": 18,
-      "evidence_window": {
-        "start": "2026-12-08T17:06:38Z",
-        "end": "2026-12-09T15:15:23Z",
-        "basis": "Completed attempts with known conclusion and ordered timestamps; updated_at minus started_at in ms."
-      },
-      "notes": "Previous compatible marginal sketch plus fresh samples strictly later than the old end. This approximation cannot refit joint parameters."
-    },
-    "simulator": {
-      "sample_size": 4932,
-      "before": {
-        "p5": 0,
-        "p25": 0,
-        "p50": 0,
-        "p75": 0,
-        "p95": 0
-      },
-      "after": {
-        "p5": 0,
-        "p25": 0,
-        "p50": 0,
-        "p75": 0,
-        "p95": 0
-      },
-      "relative_deviation": {
-        "p50": -1,
-        "p95": -1
-      }
-    }
+    "outcome": "proposed"
   }
 }

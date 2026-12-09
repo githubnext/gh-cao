@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "48337731519",
+  "run_id": "48355880510",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "One API feature proposed: Git tree reads by full SHA. Next run should consider one realism feature. Fresh UAS and Actions timing comparisons did not change the generator.",
+  "last_kind": "realism",
+  "notes": "One realism proposal: successful native Actions run elapsed time coupled to the existing synthetic session. Queue and session timing were remeasured without generator changes. Prefer an API-surface feature on the next alternating run.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -75,32 +75,33 @@
       "title": "Fit session wall time including non-request intervals",
       "status": "blocked",
       "priority": 92,
-      "evidence": "Root UAS duration still differs at p50. The summed proxy clock and workload mix differ at similar scale; do not inflate idle time to compensate.",
+      "evidence": "Matched successful root UAS timing has p50/p95 224.05/510.33 s vs synthetic 162.37/533.74 s; median still differs by 27.5%. Do not compensate for workload mix by altering idle. The generator was unchanged.",
       "pr": null,
-      "run_id": "48229759836",
+      "run_id": "48355880510",
       "latest_comparison": {
-        "sample_size": 31,
-        "run_id": "48229759836",
+        "run_id": "48355880510",
+        "sample_size": 24,
         "source": {
-          "p5": 21829,
-          "p25": 172099,
-          "p50": 312677,
-          "p75": 390068.5,
-          "p95": 493680
+          "p5": 15162.4,
+          "p25": 36557.2,
+          "p50": 224053,
+          "p75": 306535.3,
+          "p95": 510328.2
         },
         "simulator": {
-          "p5": 35348.4,
-          "p25": 93053.5,
-          "p50": 163954,
-          "p75": 275493.5,
-          "p95": 525291.6
+          "p5": 34684,
+          "p25": 90583,
+          "p50": 162365,
+          "p75": 274779,
+          "p95": 533741
         },
         "deviation": {
-          "p50": -0.47564,
-          "p95": 0.06403
+          "p50": -0.27533,
+          "p95": 0.04588
         }
       },
-      "blocked_by": "proxy-session-latency-cohorts"
+      "blocked_by": "proxy-session-latency-cohorts",
+      "outcome": "blocked"
     },
     {
       "id": "uas-turn-count",
@@ -159,33 +160,34 @@
       "id": "run-elapsed-time",
       "kind": "realism",
       "title": "Fit native workflow run elapsed time",
-      "status": "todo",
+      "status": "done",
       "priority": 92,
-      "evidence": "41 completed attempts with ordered timestamps: elapsed p50/p95 617/935 s vs 0/0 from the simulator. Fit the joint provider/session clocks, not an independent duration.",
-      "pr": null,
-      "run_id": "48248525886",
+      "evidence": "24 matched successful attempts: native elapsed p50/p95 662.50/974.95 s, simulation 0/0 before and 617.67/991.20 s after. The paired UAS clock is unchanged; run-to-session r=0.978 (observed 0.979).",
+      "pr": "[simulator-realism] Calibrate successful workflow run elapsed time",
+      "run_id": "48355880510",
       "latest_comparison": {
-        "run_id": "48337731519",
-        "sample_size": 41,
+        "run_id": "48355880510",
+        "sample_size": 24,
         "source": {
-          "p5": 447000,
-          "p25": 521000,
-          "p50": 617000,
-          "p75": 773000,
-          "p95": 935000
+          "p5": 448800,
+          "p25": 495500,
+          "p50": 662500,
+          "p75": 808000,
+          "p95": 974950
         },
         "simulator": {
-          "p5": 0,
-          "p25": 0,
-          "p50": 0,
-          "p75": 0,
-          "p95": 0
+          "p5": 470159,
+          "p25": 542032,
+          "p50": 617665,
+          "p75": 731743,
+          "p95": 991197
         },
         "deviation": {
-          "p50": -1,
-          "p95": -1
+          "p50": -0.06768,
+          "p95": 0.01666
         }
-      }
+      },
+      "outcome": "proposed"
     },
     {
       "id": "proxy-aic",
@@ -1104,6 +1106,16 @@
       "evidence": "Full-SHA tree reads cover the native collector; GitHub also permits ref names. Revisit once a consumer needs aliases and the simulator models branch/tag refs.",
       "pr": null,
       "run_id": "48337731519"
+    },
+    {
+      "id": "run-elapsed-workload-cohorts",
+      "kind": "realism",
+      "title": "Calibrate elapsed time across workflow and outcome cohorts",
+      "status": "todo",
+      "priority": 79,
+      "evidence": "Broader Actions coverage includes short successful attempts outside the timed-UAS cohort (metadata-only observable p50/p95 187/814 s across 95 successful attempts, vs 618/991 s in the calibrated synthetic successful workload). Collect corroborated timing across both long/short workflows and more non-success examples before introducing a new workload mix.",
+      "pr": null,
+      "run_id": "48355880510"
     }
   ]
 }

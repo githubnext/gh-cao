@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "0927aa764af72b1c0ded37785063f26e0313fe99",
-  "run_id": "48337731519",
+  "source_sha": "935ef12593119ec6c63ee25849836a909434a61f",
+  "run_id": "48355880510",
   "outcome": "proposed",
-  "scan": "GitHub compare from ede1092ab5bea49befe799abd6176195d0c7229e to checkout: four commits, none changed a consuming API call in the collector/server/CLI. Rechecked native inventory, App Git tree, repository memory and marketplace consumers. This proposal handles full-SHA root and subtree reads in the history REST API.",
+  "scan": "Incremental GitHub compare found one upstream commit: historical Git tree routing and fixtures only; no new production consumer. The full-SHA and recursive tree coverage is now in checkout; ref aliases remain partial. This proposal changes elapsed timing in existing native run responses only.",
   "common_http": {
     "faults": [
       "healthy",
@@ -233,7 +233,7 @@
         "server/internal/collectnative/discovery.go",
         "server/internal/collectnative/github.go"
       ],
-      "coverage": "Numeric ID and the registered synthetic workflow filename share a read-only list. Pagination with Link rel=next; intersect created bounds with head_sha before counting or paging; successful GET returns a page ETag/304 and the existing scenario rate/fault behavior.",
+      "coverage": "Numeric ID and the registered synthetic workflow filename share a read-only list. Pagination with Link rel=next; intersect created bounds with head_sha before counting or paging; successful GET returns a page ETag/304 and the existing scenario rate/fault behavior. Successful historical runs now project elapsed time coupled to their seeded session; non-success and queue clocks remain placeholders.",
       "simulator_sources": [
         "server/internal/simulator/api.go",
         "server/internal/simulator/history.go",
@@ -248,7 +248,7 @@
         "internal/cli/evidence_release.go",
         "server/internal/collect/projector_remote_value_history.go"
       ],
-      "coverage": "Read-only single completed historical run, identical to the native workflow list and attempt payload. Repository/ID scope enforced with 404; known-run non-GET returns 405. Response ETag and 304, metered scenario quota and fault windows, and /api/v3 all apply. No pagination or query filters; no dispatch or reruns. API run clocks remain uncalibrated (run-elapsed-time).",
+      "coverage": "Read-only single completed historical run, identical to the native workflow list and attempt payload. Repository/ID scope enforced with 404; known-run non-GET returns 405. Response ETag and 304, metered scenario quota and fault windows, and /api/v3 all apply. No pagination or query filters; no dispatch or reruns. Successful attempts project the same calibrated elapsed clock as the native list; non-success and queue clocks remain placeholders.",
       "backlog_id": "direct-run-detail",
       "simulator_sources": [
         "server/internal/simulator/api.go",
@@ -271,7 +271,7 @@
       "consuming_sources": [
         "server/internal/collectnative/github.go"
       ],
-      "coverage": "One completed attempt with repository identity and the same synthetic head_sha as the workflow run list."
+      "coverage": "One completed attempt with repository identity and the same synthetic head_sha as the workflow run list. The native list, direct detail and exact attempt agree on the fitted successful-run updated_at."
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/actions/runs/{id}/attempts/{attempt}/jobs",
