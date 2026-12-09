@@ -15,3 +15,8 @@
 .likec4-edge-label-container > :first-child {
   max-width: 420px !important;
 }
+
+/* Inline previews scroll in the docs page; the expanded viewer owns its gestures. */
+.likec4-static-view .react-flow__pane {
+  touch-action: auto;
+}

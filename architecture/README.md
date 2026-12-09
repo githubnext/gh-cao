@@ -90,9 +90,10 @@ npm run docs:build                   # validates, then builds the docs page
 
 The docs site loads the model through `LikeC4VitePlugin` in `astro.config.mjs`.
 `docs/pages/architecture-map.astro` registers the `<cao-architecture-view>` web
-component. Inline diagrams are static previews; selecting one opens the
-interactive browser with drill-down navigation and the step-through walkthrough
-for dynamic views.
+component. Inline diagrams start at reading size. Scroll or swipe inside a
+diagram (or focus it and use the arrow keys); choose **Fit whole diagram** to
+see its full extent. Selecting the diagram opens the interactive browser with
+drill-down navigation and the step-through walkthrough for dynamic views.
 
 ## Rules
 
