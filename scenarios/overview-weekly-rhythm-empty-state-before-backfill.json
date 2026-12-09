@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "overview-weekly-rhythm-empty-state-before-backfill",
+  "area": "overview",
+  "task": "Open Overview immediately after start while the collector is still backfilling and read the Weekly rhythm bars",
+  "persona": "On-call SRE opening Overview right after the dashboard starts",
+  "expected": "With no runs yet the bars are honestly empty and past weekdays are not described as not yet reached; populated state flags only future days",
+  "dimensions": {
+    "time_window": "week-this-vs-last",
+    "entity": "weekly-rhythm-empty-fallback",
+    "path": "overview-initial-load",
+    "data_condition": "no-runs-before-backfill"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "overview-weekly-rhythm-matches-runs-daily-chart",
+  "status": "active",
+  "created_run_id": "48430359306",
+  "runs": [
+    {
+      "run_id": "48430359306",
+      "source_sha": "81cc553645dccbdbc96f8661c68d195abc4a4537",
+      "evaluated_at": "2026-12-09-23-55-00",
+      "outcome": "fixed",
+      "note": "Empty fallback labelled every weekday 'day not yet reached'; now only dated future days are flagged; verified empty and populated states."
+    }
+  ]
+}
