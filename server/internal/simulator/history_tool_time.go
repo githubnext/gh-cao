@@ -5,28 +5,38 @@ import (
 	"math/rand/v2"
 )
 
-// Exclusive tool wall time in 23 successful attempts on Dec 8, 2026 UTC:
-// paired tool intervals clipped to the session and excluding overlapping
-// successful agent proxy time. The broad right tail is kept as empirical
-// quantiles rather than extending it with an unbounded parametric fit.
-var historyToolTimeQuantiles = [...]struct{ rank, millis float64 }{
-	{0, 440}, {.05, 520}, {.25, 830}, {.50, 1650}, {.75, 3840},
-	{.77, 4130}, {.80, 15560}, {.82, 28500}, {.85, 47900},
-	{.90, 70340}, {.95, 84450}, {1, 94690},
-}
+// Exclusive tool wall time in 38 successful attempts on Dec 8–9, 2026 UTC:
+// paired tool intervals clipped to the session, excluding overlapping proxy
+// intervals. Fit separately on either side of the gap around 10 seconds so
+// interpolation does not fill the gap between the short and extended modes.
+const historyShortToolTimeShare = 0.605 // 23 of 38 attempts
+
+var (
+	historyToolTimeRanks    = [...]float64{0, .05, .25, .50, .75, .90, .95, 1}
+	historyShortToolTime    = [...]float64{550, 700, 950, 1_350, 1_800, 2_950, 5_150, 9_200}
+	historyExtendedToolTime = [...]float64{23_000, 30_000, 48_000, 83_000, 151_000, 209_000, 244_000, 277_000}
+)
 
 func historyToolTime(run HistoricalRun, seed int64, proxyMillis int) int {
 	rng := rand.New(rand.NewPCG(uint64(seed)^0x70017, uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
-	// In nine freshly observed sessions, exclusive tool time and successful
-	// proxy wall time had Spearman rho 0.78 (Gaussian coefficient 0.80).
-	rank := historyConditionalRank(rng, historyProxyLatencyRank(proxyMillis), 0.80)
-	for i := 1; i < len(historyToolTimeQuantiles); i++ {
-		lo, hi := historyToolTimeQuantiles[i-1], historyToolTimeQuantiles[i]
-		if rank <= hi.rank {
-			return int(math.Round(lo.millis + (hi.millis-lo.millis)*(rank-lo.rank)/(hi.rank-lo.rank)))
+	// Observed Spearman rho 0.365 with summed proxy time corresponds to a
+	// Gaussian copula coefficient of 0.38. The same rank chooses the mode
+	// and a duration within it; the proxy clock itself is unchanged.
+	rank := historyConditionalRank(rng, historyProxyLatencyRank(proxyMillis), 0.38)
+	if rank <= historyShortToolTimeShare {
+		return historyToolTimeQuantile(rank/historyShortToolTimeShare, historyShortToolTime)
+	}
+	return historyToolTimeQuantile((rank-historyShortToolTimeShare)/(1-historyShortToolTimeShare), historyExtendedToolTime)
+}
+
+func historyToolTimeQuantile(rank float64, millis [len(historyToolTimeRanks)]float64) int {
+	for i := 1; i < len(millis); i++ {
+		if rank <= historyToolTimeRanks[i] {
+			lo, hi := historyToolTimeRanks[i-1], historyToolTimeRanks[i]
+			return int(math.Round(millis[i-1] + (millis[i]-millis[i-1])*(rank-lo)/(hi-lo)))
 		}
 	}
-	return int(historyToolTimeQuantiles[len(historyToolTimeQuantiles)-1].millis)
+	return int(millis[len(millis)-1])
 }
 
 // Synthetic tool intervals are serial, so their sum is the exclusive budget.

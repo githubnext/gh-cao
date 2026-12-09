@@ -11,6 +11,7 @@ import (
 func TestHistoryExclusiveToolTimeDistribution(t *testing.T) {
 	scenario := Scenario{Seed: 17, History: &History{Days: 10, RunsPerDay: 100, AsOf: "2026-12-01T00:00:00Z"}}
 	var all, light, heavy []int
+	var extended int
 	for repo := range 4 {
 		for offset := range 1000 {
 			run := scenario.HistoricalRun(repo, offset)
@@ -36,6 +37,12 @@ func TestHistoryExclusiveToolTimeDistribution(t *testing.T) {
 				}
 			}
 			all = append(all, tool)
+			if tool >= 10_000 {
+				extended++
+				if tool < 23_000 {
+					t.Fatalf("tool time %d ms falls in the gap between modes", tool)
+				}
+			}
 			switch {
 			case proxy <= 76_100:
 				light = append(light, tool)
@@ -48,11 +55,15 @@ func TestHistoryExclusiveToolTimeDistribution(t *testing.T) {
 		t.Fatalf("too few traces: all=%d light=%d heavy=%d", len(all), len(light), len(heavy))
 	}
 	slices.Sort(all)
-	for _, target := range []struct{ percentile, want int }{{5, 520}, {25, 830}, {50, 1650}, {75, 3840}, {95, 84450}} {
+	// Successful sessions, Dec 8–9 UTC. Check both modes, not just the tail.
+	for _, target := range []struct{ percentile, want int }{{5, 776}, {25, 1220}, {50, 2290}, {75, 63_900}, {95, 186_700}} {
 		got := all[(len(all)-1)*target.percentile/100]
 		if got*100 < target.want*85 || got*100 > target.want*115 {
 			t.Errorf("exclusive tool time p%d = %d ms; want %d ms within 15%%", target.percentile, got, target.want)
 		}
+	}
+	if share := float64(extended) / float64(len(all)); share < 0.365 || share > 0.425 {
+		t.Errorf("extended tool-time share %.3f, want about 0.395", share)
 	}
 	slices.Sort(light)
 	slices.Sort(heavy)
