@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "runs-custom-range-daily-chart-vs-table",
+  "area": "runs",
+  "task": "On Runs, set a custom time window (2026-12-05 to 2026-12-07 UTC), then compare the daily run health chart with the runs table conclusions",
+  "persona": "Release manager auditing a past two-day window",
+  "expected": "Chart day buckets and conclusion totals match the runs table and direct runs source for the custom window",
+  "dimensions": {
+    "time_window": "custom-2d",
+    "entity": "daily-run-health-chart",
+    "path": "runs-time-window-custom-apply",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "runs-daily-chart-time-window-switch",
+  "status": "active",
+  "created_run_id": "48200637811",
+  "runs": [
+    {
+      "run_id": "48200637811",
+      "source_sha": "9ad16fe2cba11ce3d27e08cd484b61b7cff75730",
+      "evaluated_at": "2026-12-09-01-25-00",
+      "outcome": "pass",
+      "note": "Custom range chart (24 runs: 8 success, 5 failure, 11 other) matches direct runs source; 1h honest empty; cosmetic fixed 'last week' title outside boundary."
+    }
+  ]
+}
