@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-08-23-45-00",
       "outcome": "blocked",
       "note": "Daily chart shows a query failure banner for any single rollout-mode selection; spec-mandated explicit rejection (daily-run-counts cannot answer rollout-mode); no error spans; outside change boundary."
+    },
+    {
+      "run_id": "48190971708",
+      "source_sha": "7436a8c1a1efba59ba723096e96e4af799099de3",
+      "evaluated_at": "2026-12-09-00-05-00",
+      "outcome": "blocked",
+      "note": "Replay: rollout-mode filter still rejected by daily-run-counts by design; no error spans; outside boundary."
     }
   ]
 }

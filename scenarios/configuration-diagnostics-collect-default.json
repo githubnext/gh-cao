@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "configuration-diagnostics-collect-default",
+  "area": "configuration",
+  "task": "On Settings, press Collect diagnostics and confirm a result is reported",
+  "persona": "Platform engineer preparing a support bundle for dashboard troubleshooting",
+  "expected": "Diagnostics run reports a passed summary with no unavailable views or relationship errors",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "dashboard-diagnostics",
+    "path": "settings-collect-diagnostics",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "configuration-policy-edit-discard-default",
+  "status": "active",
+  "created_run_id": "48190971708",
+  "runs": [
+    {
+      "run_id": "48190971708",
+      "source_sha": "7436a8c1a1efba59ba723096e96e4af799099de3",
+      "evaluated_at": "2026-12-09-00-05-00",
+      "outcome": "pass",
+      "note": "Diagnostics collected, passed:true, no unavailable views; only by-design 404 on extension update probe."
+    }
+  ]
+}
