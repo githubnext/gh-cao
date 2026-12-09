@@ -1,37 +1,7 @@
 {
  "source_sha": "0927aa764af72b1c0ded37785063f26e0313fe99",
- "next_category": "dependency installation and caching",
+ "next_category": "Astro documentation generation",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-09T05:40:43Z",
-   "worker_run_id": "48237087828",
-   "correlation_id": "48236427827-5753",
-   "category": "dependency installation and caching",
-   "evidence_run_ids": [
-    "48221747679",
-    "48216482728",
-    "48209946126",
-    "48209318312",
-    "48189946005",
-    "48172937323",
-    "48159555688",
-    "48127568353",
-    "48012411043",
-    "48012255926",
-    "47994184639",
-    "47968246493",
-    "47968026955",
-    "47964084983",
-    "47961209193",
-    "47956627445",
-    "47928869324",
-    "47928096042",
-    "47907893893",
-    "47756549675"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window 48221747679 (push, 02e70aa, 2026-12-09T03:33:10Z) .. 47756549675 (schedule, 4fdecd2, 2026-12-07T05:28:33Z); 19 success, 1 failed (48012255926 excluded from medians, disclosed), 0 cancelled; in-progress schedule 48236512125 excluded. Live docs.yml completed list at 05:39Z: same 20 IDs. main = source_sha 950e27b. Live cache node-cache-Linux-x64-npm-84922a71 (root-lock hash reproduced locally) created 2026-12-03T17:05:38Z, lastAccessed 05:33Z, no save since = exact-key hit. Recomputed from run_timings (n 19): setup+install+post median 13 p90 16 (1.9 pct of exec median 677 s); setup-go median 8; Playwright install median 39 p90 1357 (5.8 pct), outliers 468/1357/2135 unattributed (job 147017511096 log 403 DIFC again, not retried). All dependency steps median-of-sums 60 s (8.9 pct). Removing Playwright install entirely leaves median 39 s, below 60 s and 15 pct gate 101.55 s; a browser cache could save only part of it and its save cost and browser-vs-apt split are unmeasured, so not validated. Spot check 47907893893 Jobs API: Set up Node.js 2 s, Install 8 s, Post 0 s, matches rows. Open self-care:docs-build-time-investigator issues: 22341 only (capture gate, different category). No suggestion; next_category advanced to Astro documentation generation."
-  },
   {
    "evaluated_at": "2026-12-09T05:58:00Z",
    "worker_run_id": "48239274347",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 48334833419 (push, 0927aa7, 2026-12-09T15:19:28Z) .. 47968026955 (push, 9dd73a3, 2026-12-08T02:05:55Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from medians, disclosed), 0 cancelled; none queued or in progress except stale 37642403569 (outside window). source_sha 0927aa7 = HEAD; 0927aa7 and af67587 both touch build-consumed dashboard/site/src files, 0 avoidable pushes. Queue (n 19): median 4, p90 nearest-rank 384, max 618, mean 99.5. Five runs queued over 200 s behind an in-progress documentation-pages run: 48334833419 behind 48334332994 (618 s; the blocker ran 754 s exec), 48243840614 (234), 48209946126 (333), 48012411043 behind failed 48012255926 (268), 47968246493 (384). Median queue saving from any queue-only change is 0 s; the 15 pct gate is 99.2 s of 661 s exec median. Cancel-in-progress stays rejected (drops a green commit when the next run fails; freshness). The 618 s sample is consistent with open #22341 (capture gate serializes behind build) but capture timing is unchanged (median 291, p90 369), so #22341 is not re-proposed. Open self-care:docs-build-time-investigator issues: 22341 only. No suggestion; next_category advanced to dependency installation and caching."
+  },
+  {
+   "evaluated_at": "2026-12-09T16:27:01Z",
+   "worker_run_id": "48347524480",
+   "correlation_id": "48346358249-5784",
+   "category": "dependency installation and caching",
+   "evidence_run_ids": [
+    "48334833419",
+    "48334332994",
+    "48287360828",
+    "48261285023",
+    "48243840614",
+    "48242788706",
+    "48236512125",
+    "48221747679",
+    "48216482728",
+    "48209946126",
+    "48209318312",
+    "48189946005",
+    "48172937323",
+    "48159555688",
+    "48127568353",
+    "48012411043",
+    "48012255926",
+    "47994184639",
+    "47968246493",
+    "47968026955"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window 48334833419 (push, 0927aa7, 2026-12-09T15:19:28Z) .. 47968026955 (push, 9dd73a3, 2026-12-08T02:05:55Z); 19 success, 1 failed (48012255926 excluded from medians, stopped at media check), 0 cancelled. Jobs API re-read for all 20 runs; step timings match stored run_timings. HEAD 0927aa7 = source_sha, so no source change. Per-run dependency-phase sum (setup-node, install, post, setup-go, Playwright install) median 65 s (p90 149, max 1383) = 10.1 pct of build exec median 645 s; 15 pct gate 96.8 s and 60 s gate unmet even if every dependency step were removed, and build and capture consume node_modules and browsers, so removal is not a concrete change. Playwright install median 40 s (p90 121, max 1357 on 48159555688, cause unattributed; build-job logs not re-read after prior 403 DIFC). A browser cache ceiling is about 40 s before restore cost, below both gates. Playwright config webkit is a docs-media project, so dropping it weakens cross-browser evidence and is rejected. Cache: main node-cache-Linux-x64-npm-b43f8e33 live (created 2026-12-09T11:03:23Z); post-setup-node 0-1 s in all successes, so exact-key hit. Open self-care:docs-build-time-investigator issues: 22341 only (capture-gate topology, not re-proposed). No suggestion; next_category advanced to Astro documentation generation."
   }
  ],
  "docs_cache_model": {
@@ -1875,26 +1875,23 @@
   "verdict": "not actionable (unchanged, re-verified 15:52Z): median queue saving 0 s; mean-only saving needs freshness-weakening cancel (rejected); 0 avoidable rebuilds"
  },
  "dependency_cycle_latest": {
-  "evaluated_at": "2026-12-09T13:01:45Z",
-  "worker_run_id": "48306522872",
-  "source_sha": "bd7ffc8f3abd0277d15572c95dfddb548a9ca221",
-  "window": "47961209193 .. 48287360828",
+  "evaluated_at": "2026-12-09T16:27:01Z",
+  "worker_run_id": "48347524480",
+  "source_sha": "0927aa764af72b1c0ded37785063f26e0313fe99",
+  "window": "48334833419 .. 47968026955",
   "n": 19,
-  "exec_median_s": 636,
-  "exec_p90_s": 713,
+  "build_exec_median_s": 645,
+  "build_exec_p90_s": 738,
+  "dependency_sum_median_s": 65,
+  "dependency_sum_p90_s": 149,
   "setup_node_median_s": 4,
-  "install_median_s": 8,
-  "install_p90_s": 11,
-  "node_phase_median_s": 12,
-  "node_phase_p90_s": 16,
+  "install_median_s": 9,
   "setup_go_median_s": 8,
-  "playwright_median_s": 39,
-  "playwright_p90_s": 57,
+  "playwright_median_s": 40,
+  "playwright_p90_s": 121,
   "playwright_outliers_s": [
    1357
   ],
-  "dependency_sum_median_s": 57,
-  "dependency_sum_p90_s": 77,
-  "verdict": "not actionable (unchanged): full removal of every dependency phase (57 s per-run median) misses 60 s and 15 pct (95.4 s) gates; Playwright alone 39 s; tail cause unattributed"
+  "verdict": "not actionable (unchanged): full dependency removal is not concrete; browser cache ceiling about 40 s before restore cost, below 60 s and 15 pct (96.8 s) gates"
  }
 }
