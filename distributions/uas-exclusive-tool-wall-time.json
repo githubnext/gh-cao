@@ -1,132 +1,146 @@
 {
-  "run_id": "48131330442",
-  "outcome": "no-change",
-  "fitted_at": "2026-12-08T18:42:46+00:00",
+  "run_id": "48222206510",
+  "fitted_at": "2026-12-09T03:49:11+00:00",
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "sample_size": 42,
-  "evidence_window": {
-    "start": "2026-12-08T02:49:10Z",
-    "end": "2026-12-08T18:12:05Z",
-    "basis": "Actions creation time of matched successful attempts with identifiable timed sessions"
-  },
-  "retained_window_union": [
-    {
-      "start": "2026-12-08T02:49:10Z",
-      "end": "2026-12-08T18:12:05Z"
-    }
-  ],
   "source_repositories": [
-    "one canonical upstream gh-aw repository (configured mining source)"
+    "One configured public gh-aw upstream; coordinate omitted"
   ],
-  "family": "bounded empirical inverse CDF",
+  "outcome": "proposed",
+  "sample_size": 38,
+  "evidence_window": {
+    "start": "2026-12-08T17:00:15Z",
+    "end": "2026-12-09T03:31:21Z",
+    "basis": "Actions creation time of matched successful Copilot attempts with identifiable version-1 UAS sessions"
+  },
+  "family": "two-regime bounded empirical inverse CDF with Gaussian copula on proxy time rank",
   "parameters": {
+    "short_share": 0.605,
     "probabilities": [
       0,
       0.05,
-      0.1,
       0.25,
       0.5,
       0.75,
-      0.77,
-      0.8,
-      0.82,
-      0.85,
       0.9,
       0.95,
       1
     ],
-    "values_ms": [
-      440,
-      580,
-      730,
-      1220,
-      1840,
-      66440,
-      66940,
-      70300,
-      79420,
-      82820,
-      115220,
-      151870,
-      179180
-    ]
+    "short_ms": [
+      550,
+      700,
+      950,
+      1350,
+      1800,
+      2950,
+      5150,
+      9200
+    ],
+    "extended_ms": [
+      23000,
+      30000,
+      48000,
+      83000,
+      151000,
+      209000,
+      244000,
+      277000
+    ],
+    "proxy_time_gaussian_rho": 0.38
   },
   "quantiles": {
-    "p5": 580,
-    "p25": 1220,
-    "p50": 1840,
-    "p75": 66440,
-    "p95": 151870
-  },
-  "fresh_window": {
-    "start": "2026-12-08T12:02:26Z",
-    "end": "2026-12-08T18:12:05Z",
-    "basis": "Actions creation time of matched successful attempts with identifiable timed sessions",
-    "sample_size": 25,
-    "quantiles": {
-      "p5": 722.2,
-      "p25": 1248,
-      "p50": 1717,
-      "p75": 70337,
-      "p95": 153861.4
-    }
+    "p5": 775.8,
+    "p25": 1219.5,
+    "p50": 2288.5,
+    "p75": 63899.5,
+    "p95": 186703.5
   },
   "goodness_of_fit": {
-    "method": "maximum CDF distance to pooled aggregate CDF",
-    "value": 0.1624
+    "method": "in-sample KS distance",
+    "value": 0.0607
   },
   "simulator": {
     "before": {
       "sample_size": 6018,
       "quantiles": {
         "p5": 523,
-        "p25": 850.25,
-        "p50": 1724.5,
-        "p75": 3896.25,
-        "p95": 84614.9
-      }
+        "p25": 850,
+        "p50": 1724,
+        "p75": 3894,
+        "p95": 84614
+      },
+      "extended_share": 0.217
     },
     "after": {
       "sample_size": 6018,
       "quantiles": {
-        "p5": 523,
-        "p25": 850.25,
-        "p50": 1724.5,
-        "p75": 3896.25,
-        "p95": 84614.9
-      }
+        "p5": 739,
+        "p25": 1224,
+        "p50": 2535,
+        "p75": 66643,
+        "p95": 197016
+      },
+      "extended_share": 0.404
     }
   },
-  "notes": "Diagnostic only. Approximate mixture of the prior 23-sample aggregate CDF and 19 strictly later observations; no raw prior sample or overlap assumed. Two workflow cohorts, not representative of the fleet. Existing simulator schedule unchanged.",
-  "unchanged_production_fit": {
-    "probabilities": [
-      0,
-      0.05,
-      0.25,
-      0.5,
-      0.75,
-      0.77,
-      0.8,
-      0.82,
-      0.85,
-      0.9,
-      0.95,
-      1
+  "rolling_fit": {
+    "family": "bounded quantile approximation to a weighted pooled CDF",
+    "parameters": {
+      "probabilities": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "values": [
+        440,
+        566.6667,
+        1142.2222,
+        2645,
+        54135.2381,
+        154470.9524,
+        277159
+      ]
+    },
+    "quantiles": {
+      "p5": 566.6667,
+      "p25": 1142.2222,
+      "p50": 2645,
+      "p75": 54135.2381,
+      "p95": 154470.9524
+    },
+    "sample_size": 58,
+    "retained_aggregate_n": 42,
+    "strictly_later_n": 16,
+    "retained_window_union": [
+      {
+        "start": "2026-12-08T02:49:10Z",
+        "end": "2026-12-08T18:12:05Z"
+      },
+      {
+        "start": "2026-12-08T19:26:23Z",
+        "end": "2026-12-09T03:31:21Z"
+      }
     ],
-    "values_ms": [
-      440,
-      520,
-      830,
-      1650,
-      3840,
-      4130,
-      15560,
-      28500,
-      47900,
-      70340,
-      84450,
-      94690
-    ],
-    "proxy_time_gaussian_rho": 0.8
-  }
+    "evidence_window": {
+      "start": "2026-12-08T02:49:10Z",
+      "end": "2026-12-09T03:31:21Z",
+      "basis": "Actions creation time of matched successful Copilot attempts with identifiable version-1 UAS sessions"
+    },
+    "notes": "Previous CDF approximation plus strictly later observations only; not a refit of raw prior rows. Used as a rolling comparison, not as the production cohort fit."
+  },
+  "retained_window_union": [
+    {
+      "start": "2026-12-08T02:49:10Z",
+      "end": "2026-12-08T18:12:05Z"
+    },
+    {
+      "start": "2026-12-08T19:26:23Z",
+      "end": "2026-12-09T03:31:21Z"
+    }
+  ],
+  "notes": "38 successes across two workflow cohorts; all 15 extended sessions came from one cohort. Tool time is the union of matched agent-phase tool intervals clipped to the main session, minus overlapping successful agent proxy time. Request revisions are deduplicated; classifier traffic is excluded. The rolling fit supplements the fresh cohort but does not imply independent validation.",
+  "observed_extended_share": 0.3947
 }

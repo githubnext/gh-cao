@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "9ad16fe2cba11ce3d27e08cd484b61b7cff75730",
-  "run_id": "48198967265",
+  "source_sha": "1162ee11eb4a5fb1c0db7d1fad7bae5b6399f8e1",
+  "run_id": "48222206510",
   "outcome": "proposed",
-  "scan": "GitHub comparison covered two commits since the prior inventory SHA. Go and Activity consumer paths did not change; changed simulator workload files alter synthetic values but not the API contract. Rechecked consumer download handling, run artifacts, and ZIP serving against the current checkout. Proposed opt-in redirect mode exercises the native HTTPS blob handoff; default CLI mode is unchanged.",
+  "scan": "Compared seven upstream commits since the retained SHA. Hosted inventory adds commit-to-tree and repository installation reads. Updated tree and pinned contents consumers, and verified prior artifact redirect coverage in the checkout. This proposal changes UAS timing only; routes and transport contracts are unchanged.",
   "common_http": {
     "faults": [
       "healthy",
@@ -21,7 +21,7 @@
       "Retry-After"
     ],
     "pagination": "History Link next on multi-page repository and run lists.",
-    "conditional_requests": "Ingestion repository, issue, and PR detail support response-derived ETags and bodyless 304 for matching If-None-Match (including weak/list/wildcard). Common quota and fault windows apply. Git ref revalidation is still not covered. Proposed direct workflow run detail also supports ETag/304. Proposed attempt job pages use the same response ETags and conditional GET behavior."
+    "conditional_requests": "Ingestion repository, issue, and PR detail support response-derived ETags and bodyless 304 for matching If-None-Match (including weak/list/wildcard). Common quota and fault windows apply. Git ref revalidation is still not covered. Proposed direct workflow run detail also supports ETag/304. Proposed attempt job pages use the same response ETags and conditional GET behavior. Historical artifact listings use ETags and the redirect storage endpoint serves ZIP content with ETags; the no-store redirect has no ETag."
   },
   "entries": [
     {
@@ -159,11 +159,12 @@
       "endpoint": "GET /repos/{owner}/{repo}/git/trees/{sha}?recursive=1",
       "status": "missing",
       "consuming_sources": [
+        "server/internal/collectnative/inventory_source.go",
         "server/internal/githubapp/client.go",
         "server/internal/repositorymemory/remote.go",
         "server/internal/server/repository_memory.go"
       ],
-      "coverage": "Ingestion simulator deliberately returns 404 for Git tree reads.",
+      "coverage": "Ingestion simulator deliberately returns 404 for Git tree reads. Hosted inventory validates matching tree SHA, truncation, entry modes and bounded size.",
       "backlog_id": "git-tree"
     },
     {
@@ -192,9 +193,10 @@
       "consuming_sources": [
         "internal/cli/setup_runtime.go",
         "server/internal/collectnative/inventory_github.go",
+        "server/internal/collectnative/inventory_source.go",
         "server/internal/githubapp/webhook_gateway_discovery.go"
       ],
-      "coverage": "History base64 encodes one lock workflow; Gateway/Fleet offer raw bytes and bounded listings; general contents and ref validation absent.",
+      "coverage": "History base64 encodes one lock workflow; Gateway/Fleet offer raw bytes and bounded listings; general contents and ref validation absent. Hosted inventory requires a pinned ref and inline base64 file content.",
       "backlog_id": "workflow-contents-refs"
     },
     {
@@ -336,7 +338,7 @@
         "server/internal/collectnative/trace.go",
         "server/internal/collectnative/traces.go"
       ],
-      "coverage": "Shared generator for direct TraceService and HTTP ZIP. Agent-phase proxy request counts are generated separately from assistant turns; outputTokens and successful request AI Credits are calibrated without changing the UAS envelope. Session wall time now includes fitted three-part idle timing through the same event clock used for safe-output object timestamps."
+      "coverage": "Shared generator for direct TraceService and HTTP ZIP. Agent-phase proxy request counts are generated separately from assistant turns; outputTokens and successful request AI Credits are calibrated without changing the UAS envelope. Session wall time now includes fitted three-part idle timing through the same event clock used for safe-output object timestamps. Successful traces use a fitted two-regime exclusive tool-time budget; schema is unchanged."
     },
     {
       "endpoint": "Auxiliary gh-aw archives: experiment assignments, native logs, and token-usage member variants",
@@ -708,6 +710,25 @@
       ],
       "coverage": "Hosted OAuth cleanup expects a bodyless success and tolerates a missing token; no simulator route. Fake-provider-only coverage, no live mutation.",
       "backlog_id": "oauth-token-cleanup"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/git/commits/{sha}",
+      "status": "missing",
+      "consuming_sources": [
+        "server/internal/collectnative/inventory_source.go"
+      ],
+      "coverage": "Hosted inventory requires a matching commit SHA and tree SHA. The /commits/{ref} route does not serve the Git object route; no response ETag or conditional semantics there.",
+      "backlog_id": "git-commit-object"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/installation",
+      "status": "missing",
+      "consuming_sources": [
+        "server/internal/githubapp/scoped_token.go",
+        "server/internal/server/native_collecting.go"
+      ],
+      "coverage": "Reusable ingestion API does not resolve the repository installation; hosted inventory tests use a dedicated stub. This lookup differs from listing installation repositories.",
+      "backlog_id": "repository-installation-lookup"
     }
   ]
 }

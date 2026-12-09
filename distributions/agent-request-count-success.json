@@ -1,0 +1,65 @@
+{
+  "run_id": "48222206510",
+  "fitted_at": "2026-12-09T03:49:11+00:00",
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "source_repositories": [
+    "One configured public gh-aw upstream; coordinate omitted"
+  ],
+  "outcome": "no-change",
+  "sample_size": 38,
+  "evidence_window": {
+    "start": "2026-12-08T17:00:15Z",
+    "end": "2026-12-09T03:31:21Z",
+    "basis": "Actions creation time of matched successful Copilot attempts with identifiable version-1 UAS sessions"
+  },
+  "family": "bounded empirical inverse CDF",
+  "parameters": {
+    "probabilities": [
+      0,
+      0.05,
+      0.25,
+      0.5,
+      0.75,
+      0.95,
+      1
+    ],
+    "values": [
+      6,
+      6,
+      12.25,
+      18.5,
+      24,
+      37.45,
+      40
+    ]
+  },
+  "quantiles": {
+    "p5": 6,
+    "p25": 12.25,
+    "p50": 18.5,
+    "p75": 24,
+    "p95": 37.45
+  },
+  "goodness_of_fit": {
+    "method": "in-sample KS distance",
+    "value": 0.116
+  },
+  "simulator": {
+    "unchanged": {
+      "sample_size": 6018,
+      "quantiles": {
+        "p5": 5,
+        "p25": 8,
+        "p50": 12,
+        "p75": 18,
+        "p95": 31
+      }
+    }
+  },
+  "retained_window_union": [
+    {
+      "start": "2026-12-08T17:00:15Z",
+      "end": "2026-12-09T03:31:21Z"
+    }
+  ]
+}

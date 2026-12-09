@@ -1,24 +1,18 @@
 {
-  "run_id": "48187034424",
-  "outcome": "no-change",
-  "fitted_at": "2026-12-08T23:38:11+00:00",
+  "run_id": "48222206510",
+  "fitted_at": "2026-12-09T03:49:11+00:00",
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "source_repositories": [
+    "One configured public gh-aw upstream; coordinate omitted"
+  ],
+  "outcome": "no-change",
   "sample_size": 38,
   "evidence_window": {
-    "start": "2026-12-08T14:58:39Z",
-    "end": "2026-12-08T23:18:53Z",
-    "basis": "Actions creation time of matched completed attempts with version-1 UAS evidence"
+    "start": "2026-12-08T17:00:15Z",
+    "end": "2026-12-09T03:31:21Z",
+    "basis": "Actions creation time of matched successful Copilot attempts with identifiable version-1 UAS sessions"
   },
-  "retained_window_union": [
-    {
-      "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-08T23:18:53Z"
-    }
-  ],
-  "source_repositories": [
-    "One canonical public gh-aw upstream (configured mining source; coordinate omitted)"
-  ],
-  "family": "bounded empirical quantile interpolation",
+  "family": "bounded empirical inverse CDF",
   "parameters": {
     "probabilities": [
       0,
@@ -31,88 +25,104 @@
     ],
     "values": [
       15997,
-      20189.6,
-      163666.75,
-      314755.5,
-      428853,
+      22780.65,
+      194367.75,
+      318564,
+      425106,
       510185.7,
       631916
     ]
   },
   "quantiles": {
-    "p5": 20189.6,
-    "p25": 163666.75,
-    "p50": 314755.5,
-    "p75": 428853,
+    "p5": 22780.65,
+    "p25": 194367.75,
+    "p50": 318564,
+    "p75": 425106,
     "p95": 510185.7
   },
   "goodness_of_fit": {
     "method": "in-sample KS distance",
-    "value": 0.0984
+    "value": 0.1028
   },
   "simulator": {
     "before": {
-      "sample_size": 4051,
+      "sample_size": 6018,
       "quantiles": {
-        "p5": 32561,
-        "p25": 79539,
-        "p50": 135354,
-        "p75": 228842,
-        "p95": 483459
+        "p5": 33023,
+        "p25": 80199,
+        "p50": 134858,
+        "p75": 227592,
+        "p95": 486772
       }
     },
     "after": {
-      "sample_size": 4051,
+      "sample_size": 6018,
       "quantiles": {
-        "p5": 32561,
-        "p25": 79539,
-        "p50": 135354,
-        "p75": 228842,
-        "p95": 483459
+        "p5": 36531,
+        "p25": 94696,
+        "p50": 162289,
+        "p75": 275291,
+        "p95": 548676
       }
     }
   },
-  "notes": "Successful Copilot attempts with matched version-1 UAS evidence. Fresh fit only: retained windows track provenance; older aggregates cannot deduplicate overlapping observations or isolate the same cohorts.",
-  "previous_fit": {
-    "sample_size": 42,
-    "evidence_window": {
-      "start": "2026-12-08T02:49:10Z",
-      "end": "2026-12-08T18:12:05Z",
-      "basis": "Actions creation time of matched successful attempts with identifiable timed sessions"
-    },
-    "quantiles": {
-      "p5": 18740,
-      "p25": 116660,
-      "p50": 218220,
-      "p75": 367110,
-      "p95": 494020
-    },
-    "family": "bounded empirical inverse CDF",
+  "rolling_fit": {
+    "family": "bounded quantile approximation to a weighted pooled CDF",
     "parameters": {
       "probabilities": [
         0,
         0.05,
-        0.1,
         0.25,
         0.5,
         0.75,
-        0.85,
-        0.9,
         0.95,
         1
       ],
-      "values_ms": [
-        14940,
-        18740,
-        26220,
-        116660,
-        218220,
-        367110,
-        467800,
-        489700,
-        494020,
-        589550
+      "values": [
+        15997,
+        21133.5286,
+        149507.8207,
+        306803.4605,
+        425850.4342,
+        509650.6164,
+        631916
       ]
+    },
+    "quantiles": {
+      "p5": 21133.5286,
+      "p25": 149507.8207,
+      "p50": 306803.4605,
+      "p75": 425850.4342,
+      "p95": 509650.6164
+    },
+    "sample_size": 39,
+    "retained_aggregate_n": 38,
+    "strictly_later_n": 1,
+    "retained_window_union": [
+      {
+        "start": "2026-12-07T14:14:48Z",
+        "end": "2026-12-08T23:18:53Z"
+      },
+      {
+        "start": "2026-12-09T03:31:21Z",
+        "end": "2026-12-09T03:31:21Z"
+      }
+    ],
+    "evidence_window": {
+      "start": "2026-12-08T14:58:39Z",
+      "end": "2026-12-09T03:31:21Z",
+      "basis": "Actions creation time of matched successful Copilot attempts with identifiable version-1 UAS sessions"
+    },
+    "notes": "Previous CDF approximation plus strictly later observations only; not a refit of raw prior rows. Used as a rolling comparison, not as the production cohort fit."
+  },
+  "retained_window_union": [
+    {
+      "start": "2026-12-07T14:14:48Z",
+      "end": "2026-12-08T23:18:53Z"
+    },
+    {
+      "start": "2026-12-09T03:31:21Z",
+      "end": "2026-12-09T03:31:21Z"
     }
-  }
+  ]
 }

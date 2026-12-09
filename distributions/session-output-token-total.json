@@ -1,24 +1,18 @@
 {
-  "run_id": "48187034424",
-  "outcome": "no-change",
-  "fitted_at": "2026-12-08T23:38:11+00:00",
+  "run_id": "48222206510",
+  "fitted_at": "2026-12-09T03:49:11+00:00",
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "source_repositories": [
+    "One configured public gh-aw upstream; coordinate omitted"
+  ],
+  "outcome": "no-change",
   "sample_size": 38,
   "evidence_window": {
-    "start": "2026-12-08T14:58:39Z",
-    "end": "2026-12-08T23:18:53Z",
-    "basis": "Actions creation time of matched completed attempts with version-1 UAS evidence"
+    "start": "2026-12-08T17:00:15Z",
+    "end": "2026-12-09T03:31:21Z",
+    "basis": "Actions creation time of matched successful Copilot attempts with identifiable version-1 UAS sessions"
   },
-  "retained_window_union": [
-    {
-      "start": "2026-12-08T14:58:39Z",
-      "end": "2026-12-08T23:18:53Z"
-    }
-  ],
-  "source_repositories": [
-    "One canonical public gh-aw upstream (configured mining source; coordinate omitted)"
-  ],
-  "family": "bounded empirical quantile interpolation",
+  "family": "bounded empirical inverse CDF",
   "parameters": {
     "probabilities": [
       0,
@@ -30,47 +24,95 @@
       1
     ],
     "values": [
-      3118,
-      3984.5,
-      30517,
-      62718.5,
-      82982.25,
-      101436.55,
-      110591
+      3122,
+      4119.3,
+      42705.25,
+      62927,
+      76885.5,
+      101440.55,
+      110595
     ]
   },
   "quantiles": {
-    "p5": 3984.5,
-    "p25": 30517,
-    "p50": 62718.5,
-    "p75": 82982.25,
-    "p95": 101436.55
+    "p5": 4119.3,
+    "p25": 42705.25,
+    "p50": 62927,
+    "p75": 76885.5,
+    "p95": 101440.55
   },
   "goodness_of_fit": {
     "method": "in-sample KS distance",
-    "value": 0.1094
+    "value": 0.0915
   },
   "simulator": {
-    "before": {
-      "sample_size": 4051,
+    "unchanged": {
+      "sample_size": 6018,
       "quantiles": {
-        "p5": 5336,
-        "p25": 14203,
-        "p50": 24754,
-        "p75": 39739,
-        "p95": 81647
-      }
-    },
-    "after": {
-      "sample_size": 4051,
-      "quantiles": {
-        "p5": 5336,
-        "p25": 14203,
-        "p50": 24754,
-        "p75": 39739,
-        "p95": 81647
+        "p5": 5352,
+        "p25": 14455,
+        "p50": 24893,
+        "p75": 39701,
+        "p95": 82726
       }
     }
   },
-  "notes": "Successful Copilot attempts with matched version-1 UAS evidence. Fresh fit only: retained windows track provenance; older aggregates cannot deduplicate overlapping observations or isolate the same cohorts."
+  "rolling_fit": {
+    "family": "bounded quantile approximation to a weighted pooled CDF",
+    "parameters": {
+      "probabilities": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "values": [
+        3118,
+        4159.0559,
+        27898.6612,
+        61023.6842,
+        82448.9934,
+        101315.1401,
+        110591
+      ]
+    },
+    "quantiles": {
+      "p5": 4159.0559,
+      "p25": 27898.6612,
+      "p50": 61023.6842,
+      "p75": 82448.9934,
+      "p95": 101315.1401
+    },
+    "sample_size": 39,
+    "retained_aggregate_n": 38,
+    "strictly_later_n": 1,
+    "retained_window_union": [
+      {
+        "start": "2026-12-08T14:58:39Z",
+        "end": "2026-12-08T23:18:53Z"
+      },
+      {
+        "start": "2026-12-09T03:31:21Z",
+        "end": "2026-12-09T03:31:21Z"
+      }
+    ],
+    "evidence_window": {
+      "start": "2026-12-08T14:58:39Z",
+      "end": "2026-12-09T03:31:21Z",
+      "basis": "Actions creation time of matched successful Copilot attempts with identifiable version-1 UAS sessions"
+    },
+    "notes": "Previous CDF approximation plus strictly later observations only; not a refit of raw prior rows. Used as a rolling comparison, not as the production cohort fit."
+  },
+  "retained_window_union": [
+    {
+      "start": "2026-12-08T14:58:39Z",
+      "end": "2026-12-08T23:18:53Z"
+    },
+    {
+      "start": "2026-12-09T03:31:21Z",
+      "end": "2026-12-09T03:31:21Z"
+    }
+  ]
 }

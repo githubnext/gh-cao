@@ -1,0 +1,55 @@
+{
+  "run_id": "48222206510",
+  "fitted_at": "2026-12-09T03:49:11+00:00",
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "source_repositories": [
+    "One configured public gh-aw upstream; coordinate omitted"
+  ],
+  "id": "uas-tool-wall-time-tail",
+  "kind": "realism",
+  "title": "Fit the extended UAS tool wall-time tail",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Fit the extended UAS tool wall-time tail",
+  "evidence_window": {
+    "start": "2026-12-08T17:00:15Z",
+    "end": "2026-12-09T03:31:21Z",
+    "basis": "Actions creation time of matched successful Copilot attempts with identifiable version-1 UAS sessions"
+  },
+  "sample_size": 38,
+  "distribution": "distributions/uas-exclusive-tool-wall-time.json",
+  "goodness_of_fit": {
+    "method": "in-sample KS distance",
+    "value": 0.0607
+  },
+  "simulator": {
+    "before": {
+      "sample_size": 6018,
+      "quantiles": {
+        "p5": 523,
+        "p25": 850,
+        "p50": 1724,
+        "p75": 3894,
+        "p95": 84614
+      },
+      "extended_share": 0.217
+    },
+    "after": {
+      "sample_size": 6018,
+      "quantiles": {
+        "p5": 739,
+        "p25": 1224,
+        "p50": 2535,
+        "p75": 66643,
+        "p95": 197016
+      },
+      "extended_share": 0.404
+    }
+  },
+  "history": [
+    {
+      "run_id": "48222206510",
+      "outcome": "proposed",
+      "validation": "gofmt clean; go vet, requested Go packages, and golangci-lint passed; regression failed before refit"
+    }
+  ]
+}
