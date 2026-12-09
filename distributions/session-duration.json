@@ -12,37 +12,37 @@
     ],
     "values": [
       14605,
-      15943.8,
-      172023,
-      283434,
-      350409,
-      450528.6,
-      483972
+      18348,
+      184833,
+      291934,
+      361598,
+      517601,
+      641919
     ]
   },
   "quantiles": {
-    "p5": 15943.8,
-    "p25": 172023,
-    "p50": 283434,
-    "p75": 350409,
-    "p95": 450528.6
+    "p5": 18348,
+    "p25": 184833,
+    "p50": 291934,
+    "p75": 361598,
+    "p95": 517601
   },
-  "sample_size": 37,
+  "sample_size": 45,
   "evidence_window": {
-    "start": "2026-12-09T15:15:23Z",
-    "end": "2026-12-09T20:59:43Z",
+    "start": "2026-12-09T18:31:13Z",
+    "end": "2026-12-09T23:08:27Z",
     "basis": "Actions creation time of unique successful attempts with matching Actions and version-1 UAS root-session identity and ordered clocks"
   },
   "goodness_of_fit": {
     "method": "in-sample KS, including jump limits",
-    "value": 0.0836
+    "value": 0.065489
   },
   "source_repositories": [
     "One canonical public gh-aw upstream; coordinate omitted for privacy"
   ],
-  "fitted_at": "2026-12-09T22:09:24Z",
+  "fitted_at": "2026-12-09T23:40:00Z",
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "run_id": "48415140554",
+  "run_id": "48430874814",
   "outcome": "no-change",
   "simulator": {
     "sample_size": 4033,
@@ -61,31 +61,35 @@
       "p95": 533741
     },
     "relative_deviation_after": {
-      "p50": -0.42715,
-      "p95": 0.1847
+      "p50": -0.44383,
+      "p95": 0.031182
     }
-  },
-  "previous_fit": {
-    "sample_size": 36,
-    "evidence_window": {
-      "start": "2026-12-09T15:08:58Z",
-      "end": "2026-12-09T19:21:58Z",
-      "basis": "Actions creation time of unique successful attempts with matching Actions and version-1 UAS root-session identity and ordered clocks"
-    },
-    "quantiles": {
-      "p5": 16556.25,
-      "p25": 183574.25,
-      "p50": 289869,
-      "p75": 346478.25,
-      "p95": 476348.25
-    },
-    "run_id": "48386331097"
   },
   "retained_window_union": [
     {
       "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-09T20:59:43Z"
+      "end": "2026-12-09T23:08:27Z"
     }
   ],
-  "notes": "Overlapping windows are retained as time coverage only; aggregate values were not double-counted."
+  "notes": "Current deduplicated observations only; overlapping stored summaries cannot be pooled. The retained union describes time coverage, not pooled samples.",
+  "previous_fit": {
+    "run_id": "48415140554",
+    "evidence_window": {
+      "start": "2026-12-09T15:15:23Z",
+      "end": "2026-12-09T20:59:43Z",
+      "basis": "Actions creation time of unique successful attempts with matching Actions and version-1 UAS root-session identity and ordered clocks"
+    },
+    "sample_size": 37,
+    "quantiles": {
+      "p5": 15943.8,
+      "p25": 172023,
+      "p50": 283434,
+      "p75": 350409,
+      "p95": 450528.6
+    },
+    "goodness_of_fit": {
+      "method": "in-sample KS, including jump limits",
+      "value": 0.0836
+    }
+  }
 }

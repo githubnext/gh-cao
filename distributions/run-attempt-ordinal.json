@@ -1,0 +1,75 @@
+{
+  "family": "observed point mass (descriptive only)",
+  "parameters": {
+    "probabilities": [
+      0,
+      0.05,
+      0.25,
+      0.5,
+      0.75,
+      0.95,
+      1
+    ],
+    "values": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "quantiles": {
+    "p5": 1,
+    "p25": 1,
+    "p50": 1,
+    "p75": 1,
+    "p95": 1
+  },
+  "sample_size": 75,
+  "evidence_window": {
+    "start": "2026-12-09T18:31:13Z",
+    "end": "2026-12-09T23:24:05Z",
+    "basis": "Actions creation time of unique completed attempts with known conclusion and ordered metadata clocks"
+  },
+  "goodness_of_fit": {
+    "method": "in-sample KS, including jump limits",
+    "value": 0
+  },
+  "source_repositories": [
+    "One canonical public gh-aw upstream; coordinate omitted for privacy"
+  ],
+  "fitted_at": "2026-12-09T23:40:00Z",
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "run_id": "48430874814",
+  "outcome": "no-change",
+  "simulator": {
+    "sample_size": 8000,
+    "quantiles_before": {
+      "p5": 1,
+      "p25": 1,
+      "p50": 1,
+      "p75": 1,
+      "p95": 1
+    },
+    "quantiles_after": {
+      "p5": 1,
+      "p25": 1,
+      "p50": 1,
+      "p75": 1,
+      "p95": 1
+    },
+    "relative_deviation_after": {
+      "p50": 0,
+      "p95": 0
+    }
+  },
+  "retained_window_union": [
+    {
+      "start": "2026-12-09T18:31:13Z",
+      "end": "2026-12-09T23:24:05Z"
+    }
+  ],
+  "notes": "Current deduplicated observations only; overlapping stored summaries cannot be pooled. The retained union describes time coverage, not pooled samples. No later attempt was observed in this cohort; this is not a rerun-rate estimate."
+}

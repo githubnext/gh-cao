@@ -1,5 +1,5 @@
 {
-  "family": "observed zero point mass (descriptive only)",
+  "family": "observed point mass (descriptive only)",
   "parameters": {
     "probabilities": [
       0,
@@ -27,11 +27,11 @@
     "p75": 0,
     "p95": 0
   },
-  "sample_size": 50,
+  "sample_size": 75,
   "evidence_window": {
-    "start": "2026-12-09T15:15:23Z",
-    "end": "2026-12-09T21:15:59Z",
-    "basis": "Unique completed attempts with ordered metadata clocks; Actions creation and start have the same exposed second"
+    "start": "2026-12-09T18:31:13Z",
+    "end": "2026-12-09T23:24:05Z",
+    "basis": "Actions creation time of unique completed attempts with known conclusion and ordered metadata clocks"
   },
   "goodness_of_fit": {
     "method": "in-sample KS, including jump limits",
@@ -40,9 +40,9 @@
   "source_repositories": [
     "One canonical public gh-aw upstream; coordinate omitted for privacy"
   ],
-  "fitted_at": "2026-12-09T22:09:24Z",
+  "fitted_at": "2026-12-09T23:40:00Z",
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "run_id": "48415140554",
+  "run_id": "48430874814",
   "outcome": "no-change",
   "simulator": {
     "sample_size": 8000,
@@ -62,22 +62,6 @@
     },
     "relative_deviation_after": {}
   },
-  "previous_fit": {
-    "sample_size": 97,
-    "evidence_window": {
-      "start": "2026-12-09T00:36:22Z",
-      "end": "2026-12-09T16:50:14Z",
-      "basis": "Actions creation time of unique completed attempts with known conclusion and ordered Actions metadata clocks (usage not required)"
-    },
-    "quantiles": {
-      "p5": 0,
-      "p25": 0,
-      "p50": 0,
-      "p75": 0,
-      "p95": 0
-    },
-    "run_id": "48355880510"
-  },
   "retained_window_union": [
     {
       "start": "2026-12-07T16:25:03Z",
@@ -85,8 +69,28 @@
     },
     {
       "start": "2026-12-08T17:06:38Z",
-      "end": "2026-12-09T21:15:59Z"
+      "end": "2026-12-09T23:24:05Z"
     }
   ],
-  "notes": "Overlapping windows are retained as time coverage only; aggregate values were not double-counted."
+  "notes": "Current deduplicated observations only; overlapping stored summaries cannot be pooled. The retained union describes time coverage, not pooled samples. Actions exposed equal whole-second creation and start clocks, not a measured queue latency of zero.",
+  "previous_fit": {
+    "run_id": "48415140554",
+    "evidence_window": {
+      "start": "2026-12-09T15:15:23Z",
+      "end": "2026-12-09T21:15:59Z",
+      "basis": "Unique completed attempts with ordered metadata clocks; Actions creation and start have the same exposed second"
+    },
+    "sample_size": 50,
+    "quantiles": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 0,
+      "p95": 0
+    },
+    "goodness_of_fit": {
+      "method": "in-sample KS, including jump limits",
+      "value": 0
+    }
+  }
 }

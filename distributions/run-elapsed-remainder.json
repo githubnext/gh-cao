@@ -100,7 +100,7 @@
   "retained_window_union": [
     {
       "start": "2026-12-09T03:31:21Z",
-      "end": "2026-12-09T20:59:43Z"
+      "end": "2026-12-09T23:08:27Z"
     }
   ],
   "previous_fit": {
@@ -123,5 +123,80 @@
     },
     "run_id": "48386331097"
   },
-  "notes": "Remainder includes time on both sides of the root session. Prior overlapping 36-attempt fit is not added to the model. Two workflow grains in the later window show different tails; sample weights are not fleet prevalence."
+  "notes": "Remainder includes time on both sides of the root session. Prior overlapping 36-attempt fit is not added to the model. Two workflow grains in the later window show different tails; sample weights are not fleet prevalence.",
+  "latest_measurement": {
+    "family": "bounded empirical inverse CDF (linear interpolation; diagnostic)",
+    "parameters": {
+      "probabilities": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "values": [
+        406797,
+        412512,
+        457092,
+        487315,
+        514592,
+        680869,
+        833312
+      ]
+    },
+    "quantiles": {
+      "p5": 412512,
+      "p25": 457092,
+      "p50": 487315,
+      "p75": 514592,
+      "p95": 680869
+    },
+    "sample_size": 45,
+    "evidence_window": {
+      "start": "2026-12-09T18:31:13Z",
+      "end": "2026-12-09T23:08:27Z",
+      "basis": "Actions creation time of unique successful attempts with matching Actions and version-1 UAS root-session identity and ordered clocks"
+    },
+    "goodness_of_fit": {
+      "method": "in-sample KS, including jump limits",
+      "value": 0.052176
+    },
+    "source_repositories": [
+      "One canonical public gh-aw upstream; coordinate omitted for privacy"
+    ],
+    "fitted_at": "2026-12-09T23:40:00Z",
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "run_id": "48430874814",
+    "outcome": "no-change",
+    "simulator": {
+      "sample_size": 4033,
+      "quantiles_before": {
+        "p5": 405466,
+        "p25": 441929,
+        "p50": 472297,
+        "p75": 506952,
+        "p95": 703833
+      },
+      "quantiles_after": {
+        "p5": 405466,
+        "p25": 441929,
+        "p50": 472297,
+        "p75": 506952,
+        "p95": 703833
+      },
+      "relative_deviation_after": {
+        "p50": -0.030818,
+        "p95": 0.033727
+      }
+    },
+    "retained_window_union": [
+      {
+        "start": "2026-12-09T03:31:21Z",
+        "end": "2026-12-09T23:08:27Z"
+      }
+    ],
+    "notes": "Current deduplicated observations only; overlapping stored summaries cannot be pooled. The retained union describes time coverage, not pooled samples."
+  }
 }

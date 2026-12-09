@@ -1,0 +1,161 @@
+{
+  "id": "workflow-attempt-read-contract",
+  "kind": "api-surface",
+  "run_id": "48430874814",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Align exact workflow attempt reads with run detail",
+  "source_repositories": [
+    "One canonical public gh-aw upstream; coordinate omitted for privacy"
+  ],
+  "notes": "Reuses direct run detail; no changes to RNG, jobs, logs, reruns or fitted source parameters.",
+  "goodness_of_fit": {
+    "method": "in-sample KS, including jump limits",
+    "value": 0.060265
+  },
+  "paired_elapsed_vs_root_wall_pearson": {
+    "source": 0.85634,
+    "simulator_before": 0.879,
+    "simulator_after": 0.879
+  },
+  "validation": [
+    "gofmt -l ./internal/simulator: clean",
+    "go vet ./internal/simulator/...: pass",
+    "go test ./internal/simulator/... ./internal/collectnative/... ./cmd/cao-dashboard/...: pass (four packages)",
+    "golangci-lint fmt --diff on changed files: clean",
+    "golangci-lint run --new-from-rev=HEAD ./internal/simulator/...: 0 changed-line issues; full scope flags four pre-existing findings in unchanged files"
+  ],
+  "history": [
+    {
+      "run_id": "48430874814",
+      "outcome": "proposed",
+      "pr": "[simulator-realism] Align exact workflow attempt reads with run detail"
+    }
+  ],
+  "measurements": {
+    "ordinal": {
+      "sample_size": 75,
+      "quantiles": {
+        "p5": 1,
+        "p25": 1,
+        "p50": 1,
+        "p75": 1,
+        "p95": 1
+      },
+      "goodness_of_fit": {
+        "method": "in-sample KS, including jump limits",
+        "value": 0
+      },
+      "synthetic_after": {
+        "p5": 1,
+        "p25": 1,
+        "p50": 1,
+        "p75": 1,
+        "p95": 1
+      },
+      "synthetic_before_equals_after": true
+    },
+    "queue": {
+      "sample_size": 75,
+      "quantiles": {
+        "p5": 0,
+        "p25": 0,
+        "p50": 0,
+        "p75": 0,
+        "p95": 0
+      },
+      "goodness_of_fit": {
+        "method": "in-sample KS, including jump limits",
+        "value": 0
+      },
+      "synthetic_after": {
+        "p5": 0,
+        "p25": 0,
+        "p50": 0,
+        "p75": 0,
+        "p95": 0
+      },
+      "synthetic_before_equals_after": true
+    },
+    "paired_elapsed": {
+      "sample_size": 45,
+      "quantiles": {
+        "p5": 501200,
+        "p25": 664000,
+        "p50": 810000,
+        "p75": 889000,
+        "p95": 1038600
+      },
+      "goodness_of_fit": {
+        "method": "in-sample KS, including jump limits",
+        "value": 0.060265
+      },
+      "synthetic_after": {
+        "p5": 486186,
+        "p25": 565076,
+        "p50": 651854,
+        "p75": 787110,
+        "p95": 1070081
+      },
+      "synthetic_before_equals_after": true
+    },
+    "paired_wall": {
+      "sample_size": 45,
+      "quantiles": {
+        "p5": 18348,
+        "p25": 184833,
+        "p50": 291934,
+        "p75": 361598,
+        "p95": 517601
+      },
+      "goodness_of_fit": {
+        "method": "in-sample KS, including jump limits",
+        "value": 0.065489
+      },
+      "synthetic_after": {
+        "p5": 34684,
+        "p25": 90583,
+        "p50": 162365,
+        "p75": 274779,
+        "p95": 533741
+      },
+      "synthetic_before_equals_after": true
+    },
+    "paired_remainder": {
+      "sample_size": 45,
+      "quantiles": {
+        "p5": 412512,
+        "p25": 457092,
+        "p50": 487315,
+        "p75": 514592,
+        "p95": 680869
+      },
+      "goodness_of_fit": {
+        "method": "in-sample KS, including jump limits",
+        "value": 0.052176
+      },
+      "synthetic_after": {
+        "p5": 405466,
+        "p25": 441929,
+        "p50": 472297,
+        "p75": 506952,
+        "p95": 703833
+      },
+      "synthetic_before_equals_after": true
+    },
+    "conclusion": {
+      "sample_size": 75,
+      "quantiles": null,
+      "goodness_of_fit": {
+        "method": "maximum in-sample category frequency error after rounding",
+        "value": 3.33e-7
+      },
+      "synthetic_after": {
+        "success": 4033,
+        "failure": 821,
+        "skipped": 1589,
+        "unobserved": 1557
+      },
+      "synthetic_before_equals_after": true
+    }
+  }
+}

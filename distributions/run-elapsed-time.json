@@ -12,46 +12,46 @@
     ],
     "values": [
       422000,
-      496800,
-      657000,
-      791000,
-      877000,
-      1042000,
-      1399000
+      501200,
+      664000,
+      810000,
+      889000,
+      1038600,
+      1174000
     ]
   },
   "quantiles": {
-    "p5": 496800,
-    "p25": 657000,
-    "p50": 791000,
-    "p75": 877000,
-    "p95": 1042000
+    "p5": 501200,
+    "p25": 664000,
+    "p50": 810000,
+    "p75": 889000,
+    "p95": 1038600
   },
-  "sample_size": 37,
+  "sample_size": 45,
   "evidence_window": {
-    "start": "2026-12-09T15:15:23Z",
-    "end": "2026-12-09T20:59:43Z",
+    "start": "2026-12-09T18:31:13Z",
+    "end": "2026-12-09T23:08:27Z",
     "basis": "Actions creation time of unique successful attempts with matching Actions and version-1 UAS root-session identity and ordered clocks"
   },
   "goodness_of_fit": {
     "method": "in-sample KS, including jump limits",
-    "value": 0.078
+    "value": 0.060265
   },
   "source_repositories": [
     "One canonical public gh-aw upstream; coordinate omitted for privacy"
   ],
-  "fitted_at": "2026-12-09T22:09:24Z",
+  "fitted_at": "2026-12-09T23:40:00Z",
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "run_id": "48415140554",
+  "run_id": "48430874814",
   "outcome": "no-change",
   "simulator": {
     "sample_size": 4033,
     "quantiles_before": {
-      "p5": 470159,
-      "p25": 542032,
-      "p50": 617665,
-      "p75": 731743,
-      "p95": 991197
+      "p5": 486186,
+      "p25": 565076,
+      "p50": 651854,
+      "p75": 787110,
+      "p95": 1070081
     },
     "quantiles_after": {
       "p5": 486186,
@@ -61,36 +61,20 @@
       "p95": 1070081
     },
     "relative_deviation_after": {
-      "p50": -0.17591,
-      "p95": 0.02695
+      "p50": -0.195242,
+      "p95": 0.030311
     }
-  },
-  "previous_fit": {
-    "sample_size": 36,
-    "evidence_window": {
-      "start": "2026-12-09T15:08:58Z",
-      "end": "2026-12-09T19:21:58Z",
-      "basis": "Actions creation time of unique successful attempts with matching Actions and version-1 UAS root-session identity and ordered clocks"
-    },
-    "quantiles": {
-      "p5": 543250,
-      "p25": 678250,
-      "p50": 790000,
-      "p75": 868500,
-      "p95": 1044250
-    },
-    "run_id": "48386331097"
   },
   "retained_window_union": [
     {
       "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-09T20:59:43Z"
+      "end": "2026-12-09T23:08:27Z"
     }
   ],
-  "notes": "Overlapping windows are retained as time coverage only; aggregate values were not double-counted.",
+  "notes": "Current deduplicated observations only; overlapping stored summaries cannot be pooled. The retained union describes time coverage, not pooled samples.",
   "diagnostic_metadata_grain": {
-    "success": {
-      "family": "bounded empirical inverse CDF (linear interpolation)",
+    "failure": {
+      "family": "bounded empirical inverse CDF (linear interpolation; diagnostic)",
       "parameters": {
         "probabilities": [
           0,
@@ -101,42 +85,94 @@
           0.95,
           1
         ],
-        "values_ms": [
-          100000,
-          132250,
-          159250,
-          343000,
-          725500,
-          951750,
-          1399000
+        "values": [
+          437000,
+          446800,
+          486000,
+          490000,
+          594000,
+          921200,
+          1003000
         ]
       },
       "quantiles": {
-        "p5": 132250,
-        "p25": 159250,
-        "p50": 343000,
-        "p75": 725500,
-        "p95": 951750
+        "p5": 446800,
+        "p25": 486000,
+        "p50": 490000,
+        "p75": 594000,
+        "p95": 921200
       },
-      "sample_size": 86,
+      "sample_size": 5,
       "evidence_window": {
-        "start": "2026-12-09T08:35:20Z",
-        "end": "2026-12-09T19:21:58Z",
-        "basis": "Actions creation time of unique completed successful attempts with ordered metadata clocks; no usage requirement"
+        "start": "2026-12-09T18:34:09Z",
+        "end": "2026-12-09T23:06:16Z",
+        "basis": "Actions creation time of unique completed attempts with known conclusion and ordered metadata clocks"
       },
       "goodness_of_fit": {
         "method": "in-sample KS, including jump limits",
-        "value": 0.150894
-      },
-      "source_repositories": [
-        "One canonical public gh-aw upstream; coordinate omitted for privacy"
-      ],
-      "fitted_at": "2026-12-09T19:36:55Z",
-      "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-      "run_id": "48386331097",
-      "outcome": "no-change"
+        "value": 0.2
+      }
     },
-    "caution": "No UAS requirement; observed cohort mix is not representable by the timed-session fit alone."
+    "success": {
+      "family": "bounded empirical inverse CDF (linear interpolation; diagnostic)",
+      "parameters": {
+        "probabilities": [
+          0,
+          0.05,
+          0.25,
+          0.5,
+          0.75,
+          0.95,
+          1
+        ],
+        "values": [
+          125000,
+          139050,
+          538250,
+          674500,
+          839750,
+          1007350,
+          1174000
+        ]
+      },
+      "quantiles": {
+        "p5": 139050,
+        "p25": 538250,
+        "p50": 674500,
+        "p75": 839750,
+        "p95": 1007350
+      },
+      "sample_size": 70,
+      "evidence_window": {
+        "start": "2026-12-09T18:31:13Z",
+        "end": "2026-12-09T23:24:05Z",
+        "basis": "Actions creation time of unique completed attempts with known conclusion and ordered metadata clocks"
+      },
+      "goodness_of_fit": {
+        "method": "in-sample KS, including jump limits",
+        "value": 0.086627
+      }
+    }
   },
-  "observed_elapsed_vs_root_wall_pearson": 0.7873
+  "observed_elapsed_vs_root_wall_pearson": 0.85634,
+  "previous_fit": {
+    "run_id": "48415140554",
+    "evidence_window": {
+      "start": "2026-12-09T15:15:23Z",
+      "end": "2026-12-09T20:59:43Z",
+      "basis": "Actions creation time of unique successful attempts with matching Actions and version-1 UAS root-session identity and ordered clocks"
+    },
+    "sample_size": 37,
+    "quantiles": {
+      "p5": 496800,
+      "p25": 657000,
+      "p50": 791000,
+      "p75": 877000,
+      "p95": 1042000
+    },
+    "goodness_of_fit": {
+      "method": "in-sample KS, including jump limits",
+      "value": 0.078
+    }
+  }
 }

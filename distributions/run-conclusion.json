@@ -20,6 +20,10 @@
     {
       "start": "2026-12-08T17:06:38Z",
       "end": "2026-12-09T03:31:21Z"
+    },
+    {
+      "start": "2026-12-09T18:31:13Z",
+      "end": "2026-12-09T23:24:05Z"
     }
   ],
   "previous_fit": {
@@ -66,30 +70,45 @@
     }
   },
   "latest_measurement": {
-    "run_id": "48248525886",
-    "outcome": "no-change",
-    "fitted_at": "2026-12-09T07:11:49Z",
-    "source_repositories": [
-      "one configured public gh-aw source (coordinate omitted)"
-    ],
-    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-    "family": "categorical",
+    "family": "empirical categorical (diagnostic)",
+    "sample_size": 75,
+    "evidence_window": {
+      "start": "2026-12-09T18:31:13Z",
+      "end": "2026-12-09T23:24:05Z",
+      "basis": "Actions creation time of unique completed attempts with known conclusion and ordered metadata clocks"
+    },
     "parameters": {
       "probabilities": {
-        "failure": 0.136364,
-        "success": 0.863636
+        "failure": 0.066667,
+        "success": 0.933333
       }
-    },
-    "sample_size": 44,
-    "evidence_window": {
-      "start": "2026-12-08T18:12:05Z",
-      "end": "2026-12-09T06:51:50Z",
-      "basis": "Actions creation time of selected completed attempts with a known conclusion"
     },
     "quantiles": null,
     "goodness_of_fit": {
-      "method": "maximum in-sample absolute frequency error after rounding",
-      "value": 3.6e-7
+      "method": "maximum in-sample category frequency error after rounding",
+      "value": 3.33e-7
+    },
+    "source_repositories": [
+      "One canonical public gh-aw upstream; coordinate omitted for privacy"
+    ],
+    "fitted_at": "2026-12-09T23:40:00Z",
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "run_id": "48430874814",
+    "outcome": "no-change",
+    "simulator": {
+      "sample_size": 8000,
+      "counts_before": {
+        "success": 4033,
+        "failure": 821,
+        "skipped": 1589,
+        "unobserved": 1557
+      },
+      "counts_after": {
+        "success": 4033,
+        "failure": 821,
+        "skipped": 1589,
+        "unobserved": 1557
+      }
     },
     "retained_window_union": [
       {
@@ -98,18 +117,13 @@
       },
       {
         "start": "2026-12-08T17:06:38Z",
-        "end": "2026-12-09T06:51:50Z"
+        "end": "2026-12-09T03:31:21Z"
+      },
+      {
+        "start": "2026-12-09T18:31:13Z",
+        "end": "2026-12-09T23:24:05Z"
       }
     ],
-    "simulator": {
-      "sample_size": 8000,
-      "before_and_after": {
-        "failure": 821,
-        "skipped": 1589,
-        "success": 4033,
-        "unobserved": 1557
-      }
-    },
-    "notes": "Selected completed attempts are not representative of the full synthetic outcome population."
+    "notes": "Current deduplicated observations only; overlapping stored summaries cannot be pooled. The retained union describes time coverage, not pooled samples. Selected completed attempts are not representative of the full synthetic outcome population."
   }
 }

@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "48415140554",
+  "run_id": "48430874814",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "One proposal: refit the successful workflow remainder tail. Prefer API-surface next. Issue publication is still cohort-dependent; no fleet-wide refit.",
+  "last_kind": "api-surface",
+  "notes": "One proposal: exact workflow-attempt read semantics. Keep the seeded workload unchanged; prefer realism next.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -75,9 +75,9 @@
       "title": "Fit session wall time including non-request intervals",
       "status": "blocked",
       "priority": 92,
-      "evidence": "37 matched timed root sessions: p50/p95 283.43/450.53 s; synthetic 162.37/533.74 s, median 42.7% low. Retain the proxy-cohort blocker and do not inflate idle.",
+      "evidence": "45 identity-matched timed root sessions: p50/p95 291.93/517.60 s vs synthetic 162.37/533.74 s (44.4% low at p50). Preserve the proxy-cohort blocker and do not inflate idle.",
       "pr": null,
-      "run_id": "48415140554",
+      "run_id": "48430874814",
       "latest_comparison": {
         "run_id": "48386331097",
         "sample_size": 36,
@@ -1098,9 +1098,9 @@
       "title": "Calibrate elapsed time across workflow and outcome cohorts",
       "status": "todo",
       "priority": 79,
-      "evidence": "Matched timed UAS p50/p95 791/1042 s (n=37); after remainder-tail fit synthetic 652/1070 s. Mixed-workload metadata-only evidence is still incomparable; validate the cohort mix separately.",
+      "evidence": "45 matched successful timed UAS attempts: elapsed p50/p95 810/1038.6 s vs 651.9/1070.1 s (19.5% low at p50). Unpaired and non-success clocks still differ in grain; 5 selected failures are insufficient to calibrate a population.",
       "pr": null,
-      "run_id": "48415140554"
+      "run_id": "48430874814"
     },
     {
       "id": "applied-safe-output-receipt-artifact",
@@ -1135,11 +1135,32 @@
       "id": "workflow-attempt-read-contract",
       "kind": "api-surface",
       "title": "Align exact workflow attempt GET errors and ETags with historical run detail",
-      "status": "todo",
+      "status": "done",
       "priority": 71,
-      "evidence": "Exact-attempt fallback ignores If-None-Match, has no GET method gate and does not reject zero-padded run IDs. The collector requires exact attempt identity; keep this as an HTTP fidelity gap.",
+      "evidence": "Exact-attempt fallback replaced by the shared run-detail handler: scoped 404/405, matching ETag and 304, 8000 seeded responses retain payload fields and duration quantiles.",
+      "pr": "[simulator-realism] Align exact workflow attempt reads with run detail",
+      "run_id": "48430874814",
+      "outcome": "proposed"
+    },
+    {
+      "id": "app-hook-redelivery",
+      "kind": "api-surface",
+      "title": "Simulate POST /app/hook/deliveries/{delivery_id}/attempts",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "GitHub App adapter requests replay by delivery ID; scenario-controlled duplicate webhooks do not expose the provider redelivery operation. No route or delivery result is simulated.",
       "pr": null,
-      "run_id": "48415140554"
+      "run_id": "48430874814"
+    },
+    {
+      "id": "installation-token-revocation",
+      "kind": "api-surface",
+      "title": "Simulate DELETE /installation/token",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "GitHub App adapter revokes scoped installation tokens and accepts already-invalid 401 as cleanup success. No simulator lifecycle or revocation response is modeled.",
+      "pr": null,
+      "run_id": "48430874814"
     }
   ]
 }
