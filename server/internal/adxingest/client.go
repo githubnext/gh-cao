@@ -69,7 +69,12 @@ type tokenTransport struct {
 func (t *tokenTransport) RoundTrip(request *http.Request) (*http.Response, error) {
 	t.mu.Lock()
 	if !t.token.Valid() {
-		token, err := t.credential.Token(request.Context())
+		// The token endpoint receives the client secret, so it uses the same
+		// no-redirect policy as ADX service requests.
+		ctx := context.WithValue(request.Context(), oauth2.HTTPClient, &http.Client{
+			Transport: t.base, CheckRedirect: noRedirect, Timeout: 20 * time.Second,
+		})
+		token, err := t.credential.Token(ctx)
 		if err != nil {
 			t.mu.Unlock()
 			return nil, errors.New("ADX application token acquisition failed")
