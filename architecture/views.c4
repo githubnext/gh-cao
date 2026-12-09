@@ -1,0 +1,192 @@
+// Responsibility-oriented overview, distribution view, and one drill-down
+// view per major component.
+views {
+
+  view index {
+    title "CAO architecture overview"
+    description "A responsibility view: operator interface, control plane, execution, evidence, and repositories. Packaging boundaries are shown separately in the distribution view."
+    group "Operator interface" {
+      color blue
+      include operator, ghCao with { navigateTo cli }
+    }
+    group "Control plane · control repository" {
+      color green
+      include control with { navigateTo controlPlane }
+    }
+    group "Execution plane · GitHub Actions + gh-aw" {
+      color gray
+      include ghaw
+    }
+    group "Observability · no rollout authority" {
+      color sky
+      include dashboard with { navigateTo evidence }
+    }
+    group "Repositories" {
+      color muted
+      include reviewRepo, targetRepo
+    }
+    // Packaging and optional gateway flows belong in their focused views.
+    exclude
+      ghCao -> ghaw,
+      ghaw -> control,
+      ghaw -> gateway,
+      gateway -> control,
+      gateway -> ghaw,
+      control.orchestrator -> targetRepo,
+      control.worker -> targetRepo,
+      ghCao -> dashboard
+
+    style element.tag = #core {
+      color primary
+    }
+    style element.tag = #extension {
+      color indigo
+      border dashed
+    }
+    style element.tag = #context {
+      color muted
+    }
+    style ghaw {
+      color gray
+    }
+
+    rank source {
+      operator
+    }
+    rank same {
+      ghCao,
+      control,
+      ghaw
+    }
+    rank sink {
+      dashboard,
+      reviewRepo,
+      targetRepo
+    }
+    autoLayout LeftRight 120 60
+  }
+
+  view distribution {
+    title "CAO distributions and installation"
+    description "Packaging and installation are shown separately from runtime responsibilities. Dashed element outlines identify separate distributions; the gateway is opt-in."
+    group "Root installer · aw.yml" {
+      color green
+      include
+        control with { navigateTo controlPlane },
+        dashboard with { navigateTo evidence }
+    }
+    group "Required CLI · separate gh extension" {
+      color blue
+      include ghCao with { navigateTo cli }
+    }
+    group "Catalog and per-campaign packages" {
+      color muted
+      include
+        catalog,
+        campaigns
+    }
+    group "Agent Plugin · separate install" {
+      color indigo
+      border dashed
+      include agentPlugin
+    }
+    group "Webhook gateway · opt-in binary" {
+      color indigo
+      border dashed
+      include gateway with { navigateTo webhookGateway }
+    }
+    include operator
+    exclude
+      operator -> control,
+      operator -> dashboard,
+      ghCao -> dashboard,
+      agentPlugin -> dashboard,
+      agentPlugin -> ghCao,
+      campaigns -> control.sharedControl,
+      gateway -> control,
+      gateway -> ghaw,
+      ghaw -> control,
+      ghaw -> dashboard,
+      ghaw -> gateway
+    style element.tag = #core {
+      color primary
+    }
+    style element.tag = #extension {
+      color indigo
+      border dashed
+    }
+    style element.tag = #context {
+      color muted
+    }
+    style ghaw {
+      color gray
+    }
+    rank source {
+      operator,
+      catalog
+    }
+    rank same {
+      ghCao,
+      agentPlugin
+    }
+    rank same {
+      control,
+      campaigns,
+      gateway
+    }
+    rank sink {
+      dashboard
+    }
+    autoLayout LeftRight 120 60
+  }
+
+
+
+
+  view controlPlane of control {
+    title "Core / Control plane"
+    description "Policy resolution, admission, and bounded dispatch. Orchestrators decide rollout; workers are single-target enforcement points."
+    include *
+    include control.*
+    include ghaw, reviewRepo, targetRepo
+    style element.tag = #alternative {
+      border dashed
+    }
+  }
+
+  view evidence of dashboard {
+    title "Core / Evidence and data"
+    description "Collection, canonical ingestion, PostgreSQL storage, and declarative queries. The synthetic demo path is tagged #demo."
+    include *
+    include dashboard.*
+    include dashboard.postgres.dailyRunCounts
+    include dashboard.server with { navigateTo dashboardServer }
+    include ghaw, ghCao, pagesDemo
+    exclude dashboard.redis, dashboard.memoryState, dashboard.operationalState
+  }
+
+  view dashboardServer of dashboard.server {
+    title "Core / Dashboard server"
+    description "One Go origin for site, OAuth, query API, revision events, webhooks, and rebuilds. Operational state defaults to PostgreSQL."
+    include *
+    include dashboard.server.*
+    include dashboard.postgres, dashboard.operationalState, dashboard.redis, dashboard.memoryState, dashboard.browserUi
+    style element.tag = #alternative {
+      border dashed
+    }
+  }
+
+  view cli of ghCao {
+    title "Core / gh cao CLI"
+    description "Go extension for onboarding, policy, queries, computations, deployment bundles, and MCP; delegates package ownership to gh aw."
+    include *
+    include ghCao.*
+  }
+
+  view webhookGateway of gateway {
+    title "Extensions / Optional webhook gateway"
+    description "Separate receive and dispatch processes and credential domains; fails closed without fresh exact-SHA policy."
+    include *
+    include gateway.*
+  }
+}

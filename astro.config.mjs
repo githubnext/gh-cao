@@ -1,9 +1,11 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "astro/config";
 import { unified } from "@astrojs/markdown-remark";
 import starlight from "@astrojs/starlight";
 import mermaid from "astro-mermaid";
 import starlightGitHubAlerts from "starlight-github-alerts";
 import starlightLlmsTxt from "starlight-llms-txt";
+import { LikeC4VitePlugin } from "likec4/vite-plugin";
 import starlightAgent from "./docs/plugins/starlight-agent/index.mjs";
 import rewriteDocsLinks from "./docs/rewrite-docs-links.mjs";
 
@@ -18,6 +20,15 @@ export default defineConfig({
     "/setup": "/gh-cao/setup-quickstarts/",
   },
   srcDir: "./docs",
+  vite: {
+    plugins: [
+      LikeC4VitePlugin({
+        workspace: fileURLToPath(new URL("./architecture", import.meta.url)),
+        throwIfInvalid: true,
+        ai: "disabled",
+      }),
+    ],
+  },
   markdown: {
     processor: unified({
       remarkPlugins: [[rewriteDocsLinks, { base: "/gh-cao" }]],
@@ -66,6 +77,7 @@ export default defineConfig({
             "agent-*",
             "agentic-*",
             "architecture",
+            "architecture-map",
             "aspire",
             "authentication",
             "authority-envelopes",
@@ -266,6 +278,7 @@ export default defineConfig({
             { label: "What is Central Agentic Ops?", link: "/architecture-at-a-glance/" },
             { label: "Who is CAO for?", link: "/personas/" },
             { label: "Architecture", link: "/architecture/" },
+            { label: "Architecture Map", link: "/architecture-map/" },
           ],
         },
         {

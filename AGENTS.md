@@ -14,6 +14,7 @@ Apply the guidance for every role that is present. Do not infer a role from the 
 ## Sources of truth
 
 - `ARCHITECTURE.md` is the human-oriented architecture source of truth. Read it with the relevant files under `specs/` for complete boundaries, relationships, generation locations, validation guidance, and normative contracts; do not treat agent-specific instruction files as architecture sources.
+- The LikeC4 model in `architecture/` (the interactive Architecture Map) is derived from `ARCHITECTURE.md`. When a change adds, removes, or renames a system, container, boundary, data flow, deployment profile, or distribution there, update the model, its `ARCHITECTURE.md#section` links, and `npm run architecture:layout` in the same change.
 - In the catalog, root and campaign `aw.yml` manifests define campaign contents. The root manifest installs validation; the CAO runtime package supplies shared activity and dashboard modules. The legacy Activity and Dashboard component manifests are removed. Editable gh-aw workflow sources are `.github/workflows/*.md`; shared control is `.github/workflows/shared/control.md` and its dependencies.
 - For authoritative information about the dashboard data model, read the checked-out `specs/dashboard-data.md` at the revision being changed or reviewed. Use https://github.com/githubnext/gh-cao/blob/main/specs/dashboard-data.md only when no checkout is available; main may not describe an unmerged feature.
 - Hosted dashboards are served by the Go server, not GitHub Pages or a separate static frontend. Keep the built dashboard, assets, OAuth routes, query API, and revision events behind the same hosted handler and origin, including container and external-listener deployments. Azure uses the Container Apps offline review bundle and separate operator-run deployment, with an always-on native collector by default; Azure Functions support is retired. The server-injected `server-http` bootstrap selects server-side PostgreSQL queries; do not fall back to browser IndexedDB, static data shards, or a Pages app when hosted services fail. Local development uses the same Go server; `gh cao dashboard` collects real evidence natively into PostgreSQL.
@@ -97,6 +98,7 @@ Run `npm run check` for complete repository validation. It executes, in order: `
 | `npm run compile` | Dry-run compile of workflow `.md` sources with `gh aw compile` (no lock-file writes) |
 | `npm run compile:locks` | Compile and update `.lock.yml` files |
 | `npm run docs:build` | Build the Astro/Starlight documentation site |
+| `npm run architecture:validate` | Strictly validate the LikeC4 architecture model in `architecture/` (also run by `docs:build`) |
 
 Always pass `--schedule-seed githubnext/gh-cao` when running `gh aw compile` manually (the `compile` script already includes it); omitting the seed causes non-deterministic cron scattering in lock files.
 
@@ -167,6 +169,7 @@ After UI changes, when Playwright loads the full website, capture and include de
 - Editing Azure hosting/service boundaries → run focused topology/template and hosted Go tests; separately verify changed deployment assumptions in the target Azure environment
 - Editing SVGs → `npm run check:svg`
 - Editing documentation under `docs/` → `npm run docs:build`
+- Editing the LikeC4 model under `architecture/`, or renaming an `ARCHITECTURE.md` heading it links → `npm run architecture:layout && npm run architecture:validate && node --test tests/unit/architecture-model.test.mjs`, then `npm run docs:build`
 - Editing the PostgreSQL schema (`server/spec/storage.tsp`, `server/spec/postgres-emitter.mjs`, or generated `server/internal/postgresx/schema.*`) → from `server/spec/`, run `npm run generate` and `npm test`, commit all changed generated files (including `generated/openapi.json`), then run `npm run check` as a required gate. The check compares generated artifacts against the commit, so it cannot pass before those changes are committed.
 - Unsure what's affected → `npm run check`
 

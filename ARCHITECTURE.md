@@ -1685,6 +1685,7 @@ and removal remain authenticated and never hydrate notification payloads.
 | `skills/` | The portable `central-agentic-ops` Agent Plugin router. gh-aw installs it into control repositories at `.github/skills/central-agentic-ops/`. The gh-aw-provided `agentic-workflows` skill lives at `.github/skills/agentic-workflows/`. |
 | `specs/` | Normative control, Activity, dashboard, and data contracts. |
 | `docs/` | Explanatory and operator-facing documentation site. |
+| `architecture/` | LikeC4 model rendered as the interactive Architecture Map; derived from this document, never authoritative. |
 | `adr/` | Durable architectural decision history; normative contracts remain in `specs/` and specification-style documentation. |
 | `tests/` | Unit, integration, load, and workflow-contract tests. |
 | `scripts/` | Repository validation and maintenance utilities. |
@@ -1835,13 +1836,14 @@ Campaign manifests are the catalog's source of truth for installed workflows and
 the trusted materializer bootstrap. The materializer copies executable resources
 from the package's immutable full `resolvedCommit` SHA to the same top-level
 paths they occupy in the catalog, replacing each bounded campaign-owned
-destination so removed files cannot survive an update. Exact focused Activity
-or Dashboard records retain ownership of their directories when root
-materialization runs; all selected revisions are preflighted before replacement.
-The Activity and Dashboard manifests are root-package components rather than
-complete standalone installation entry points because gh-aw cannot invoke the
-materialization hook. Source-managed and installed control repositories
-therefore execute one layout. `.github/aw/` remains exclusively gh-aw-owned.
+destination so removed files cannot survive an update. Activity and Dashboard
+have no component manifests: installing the root package makes `gh cao`
+materialize the verified CAO runtime archive, which supplies their modules. A
+legacy focused Dashboard package record from an existing installation retains
+ownership of its directory when root materialization runs; all selected
+revisions are preflighted before replacement. Source-managed and installed
+control repositories therefore execute one layout. `.github/aw/` remains
+exclusively gh-aw-owned.
 
 Activity and Dashboard use the standard npm `files` contract in the dedicated
 `runtime/package.json`, rather than copying their development directories
@@ -2369,6 +2371,10 @@ not authorize cross-repository evidence access.
 - `specs/dashboard.md` defines the dashboard product contract.
 - `specs/repository-layout-and-installation.md` defines canonical runtime layout and installation conformance.
 - `docs/architecture.md` explains the control plane for operators.
+- `architecture/` holds the LikeC4 model behind the interactive
+  [Architecture Map](https://githubnext.github.io/gh-cao/architecture-map/);
+  this document remains authoritative when they differ. Model elements link the
+  sections they derive from; tests fail when a linked heading is renamed.
 - `AGENTS.md` records repository conventions and focused validation commands.
 
 Update this file when a top-level subsystem, dependency direction, authority

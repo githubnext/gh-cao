@@ -1,0 +1,142 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+const sections = [
+  {
+    id: "overview",
+    title: "Runtime responsibilities",
+    viewId: "index",
+    body: "This view groups the system by responsibility: operator interface, control plane, GitHub Actions execution, observability, and output repositories. The dashboard is an evidence side channel and grants no rollout or write authority. Open a system to drill into its internal components.",
+  },
+  {
+    id: "distribution",
+    title: "Distributions and installation",
+    viewId: "distribution",
+    body: "This separate view shows packaging rather than runtime roles: the root aw.yml installer, the separately installed gh cao CLI extension, per-campaign packages, the Agent Plugin, and the opt-in webhook gateway. Extensions are separate distributions, not core runtime dependencies.",
+  },
+  {
+    id: "flow-dispatch",
+    title: "Flow: operation dispatch to safe output",
+    viewId: "flowDispatch",
+    body: "An orchestrator resolves policy at the exact workflow SHA, selects targets, and dispatches one worker per target. The worker emits only declared safe outputs: a review-repository proposal by default, or a target write when live mode is authorized.",
+  },
+  {
+    id: "flow-evidence",
+    title: "Flow: Activity evidence to dashboard query",
+    viewId: "flowEvidence",
+    body: "Native collection normalizes run evidence into canonical PostgreSQL records. Revision events keep the active view subscribed, and the Go query engine answers each Dashboard Language query. The synthetic Pages demo uses a browser worker and IndexedDB instead.",
+  },
+  {
+    id: "deployment",
+    title: "Deployment profiles",
+    viewId: "deployment",
+    body: "GitHub Actions execution and the dashboard storage profiles: hosted and local PostgreSQL behind the same Go handler, the optional Azure Container Apps profile, and the synthetic Pages demo with browser IndexedDB. Dashed and tagged nodes are optional, alternative, or demo-only.",
+  },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: "Architecture Map",
+    description: "Interactive LikeC4 map of CAO components, data flows, and deployment profiles.",
+    editUrl: false,
+  }}
+>
+  <p>
+    This map is generated from the LikeC4 model in
+    <a href="https://github.com/githubnext/gh-cao/tree/main/architecture"><code>architecture/</code></a>.
+    <a href={`${basePath}/architecture/`}>Architecture</a> and
+    <a href="https://github.com/githubnext/gh-cao/blob/main/ARCHITECTURE.md"><code>ARCHITECTURE.md</code></a>
+    remain the source of truth; each element links to the file that implements or specifies it.
+  </p>
+
+  <aside class="arch-map-help" aria-label="How to use the map">
+    <p><strong>Using the map</strong></p>
+    <ul>
+      <li>Select a diagram to open it full screen.</li>
+      <li>Select the zoom icon on a component to drill into its view; use the back arrow to return.</li>
+      <li>In a flow view, select <strong>Start</strong> to animate it step by step with notes. A zoom icon on a step label opens its nested flow.</li>
+      <li>The runtime view groups by responsibility; the distributions view groups by installation boundary.</li>
+      <li><span class="arch-tag arch-tag-core">#core</span> marks the control-plane installation or required tools; <span class="arch-tag arch-tag-extension">#extension</span> marks a separate distribution and uses a dashed element border; <span class="arch-tag arch-tag-optional">#optional</span> marks opt-in components.</li>
+      <li><code>#tooling</code> and <code>#context</code> identify documentation/demo and surrounding actors or systems. <code>#alternative</code>, <code>#demo</code>, and <code>#generated</code> mark specific scope or lifecycle.</li>
+      <li>The observability group is evidence-only: it grants no rollout or write authority.</li>
+    </ul>
+  </aside>
+
+  {
+    sections.map((section) => (
+      <section class="arch-map-section not-content" aria-labelledby={`arch-map-${section.id}`}>
+        <h2 id={`arch-map-${section.id}`}>{section.title}</h2>
+        <p>{section.body}</p>
+        <div class="arch-map-frame">
+          <cao-architecture-view view-id={section.viewId} />
+        </div>
+      </section>
+    ))
+  }
+
+  <noscript>
+    <p>The interactive map requires JavaScript. Read <a href={`${basePath}/architecture/`}>Architecture</a> instead.</p>
+  </noscript>
+</StarlightPage>
+
+<script>
+  import { defineWebcomponent } from "likec4:webcomponents/cao";
+
+  defineWebcomponent("cao-architecture-view");
+</script>
+
+<style>
+  .arch-map-help {
+    border-left: 4px solid var(--sl-color-accent);
+    padding: 0.5rem 1rem;
+    background: var(--sl-color-gray-6);
+  }
+
+  .arch-map-help li + li {
+    margin-top: 0.25rem;
+  }
+
+  .arch-tag {
+    display: inline-block;
+    padding: 0.025rem 0.3rem;
+    border-radius: 0.25rem;
+    font-family: var(--sl-font-mono);
+    font-size: 0.9em;
+    white-space: nowrap;
+  }
+
+  .arch-tag-core {
+    border: 1px solid #16a34a;
+  }
+
+  .arch-tag-extension {
+    border: 1px dashed #db2777;
+  }
+
+  .arch-tag-optional {
+    border: 1px dashed #8b5cf6;
+  }
+
+  .arch-map-section {
+    margin-top: 2.5rem;
+  }
+
+  .arch-map-section h2 {
+    font-size: var(--sl-text-h3);
+    margin-bottom: 0.5rem;
+  }
+
+  .arch-map-frame {
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+    overflow: hidden;
+  }
+
+  .arch-map-frame cao-architecture-view {
+    display: block;
+    width: 100%;
+  }
+</style>

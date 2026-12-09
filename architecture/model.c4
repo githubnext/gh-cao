@@ -1,0 +1,308 @@
+// Core CAO and its context, derived from ARCHITECTURE.md and
+// specs/repository-layout-and-installation.md. Extensions and separate
+// distributions live in extensions.c4; core never depends on them.
+// Every `link` points at repository evidence; tests/unit/architecture-model.test.mjs
+// fails when a linked path no longer exists.
+model {
+
+  operator = actor "Operator" {
+    #context
+    icon bootstrap:person-gear
+    style {
+      shape rectangle
+    }
+    description "Maintainer who reviews policy, installs campaigns, and inspects evidence."
+  }
+
+  catalog = system "CAO catalog" {
+    #context
+    icon tech:github
+    description "Publishes versioned operation campaigns through the root and per-campaign aw.yml manifests."
+    link https://github.com/githubnext/gh-cao/blob/main/aw.yml "Root catalog manifest"
+    link https://github.com/githubnext/gh-cao/blob/main/ARCHITECTURE.md#system-context "ARCHITECTURE.md › System context"
+  }
+
+  ghaw = external "GitHub Actions + gh-aw" {
+    #context
+    icon tech:github-actions
+    description "Compiles workflow sources and owns execution capabilities, limits, authentication, and safe-output mechanics."
+    technology "GitHub Actions, gh-aw"
+  }
+
+  control = system "Control repository" {
+    #core
+    metadata {
+      distribution "control-plane installer (root aw.yml)"
+      installedBy "gh aw add of the root manifest"
+    }
+    description "Owns rollout policy, credentials, installed workflows, and workflow runs."
+    link https://github.com/githubnext/gh-cao/blob/main/specs/control-architecture.md "Control architecture spec"
+    link https://github.com/githubnext/gh-cao/blob/main/ARCHITECTURE.md#operation-execution "ARCHITECTURE.md › Operation execution"
+
+    policy = store "cao.json rollout policy" {
+      description "Sole persistent, non-secret rollout policy, loaded at the exact workflow SHA."
+      technology "JSON"
+      link https://github.com/githubnext/gh-cao/blob/main/.github/workflows/cao.json
+    }
+    workflowSources = component "Workflow sources" {
+      description "Editable gh-aw Markdown workflow sources."
+      technology "Markdown"
+      link https://github.com/githubnext/gh-cao/tree/main/.github/workflows
+    }
+    lockFiles = component "Compiled lock files" {
+      #generated
+      description "Generated .lock.yml workflow artifacts produced by gh aw compile; never edited directly."
+      technology "YAML"
+    }
+    sharedControl = component "Shared control and admission" {
+      description "Loads policy, verifies workflow identity, checks API capacity, and resolves the effective run envelope."
+      technology "gh-aw import, Node.js"
+      link https://github.com/githubnext/gh-cao/blob/main/.github/workflows/shared/control.md
+    }
+    authority = component "Authority kernel" {
+      description "Resolves mode and target ceilings, checks scope, and validates scoped grants. No discovery, GitHub requests, credentials, or dispatch."
+      technology "Node.js"
+      link https://github.com/githubnext/gh-cao/blob/main/.github/workflows/shared/authority.mjs
+    }
+    orchestrator = component "Campaign orchestrator" {
+      description "Discovers, filters, ranks, and selects repositories within the envelope, then dispatches one worker per target."
+    }
+    worker = component "One-target worker" {
+      description "Revalidates the envelope, analyzes only its dispatched target, and emits only declared safe outputs."
+    }
+    standalone = component "Standalone workflow" {
+      #alternative
+      description "Imports shared control with role standalone; acts directly on an admitted, capped repository set without orchestrator or workers."
+    }
+    directOperation = component "Direct operation" {
+      #alternative
+      description "Exact workflow slug under control-plane.operations with an explicit target or target set; multiple targets are review-only."
+      link https://github.com/githubnext/gh-cao/blob/main/.github/workflows/shared/operations.mjs
+      link https://github.com/githubnext/gh-cao/blob/main/docs/authority-envelopes.md
+    }
+    safeOutputs = component "Declared safe outputs" {
+      description "Write capabilities compiled into the workflow by gh-aw; agent GitHub tools stay read-only."
+    }
+  }
+
+  reviewRepo = system "Review repository" {
+    #context
+    icon tech:github
+    description "Receives review-mode safe outputs (the default mode)."
+  }
+  targetRepo = system "Target repositories" {
+    #context
+    icon tech:github
+    description "Explicitly enrolled repositories. Supply source data and receive safe outputs only in authorized live mode."
+  }
+
+  dashboard = system "Evidence and dashboard" {
+    #core
+    metadata {
+      distribution "control-plane installer (root aw.yml) and Go server"
+      installedBy "gh cao materializes the verified CAO runtime archive (runtime/package.json) for the root package; no separate component manifest"
+    }
+    description "Separate Activity evidence pipeline and Go-served dashboard. Supports observability; grants no rollout or write authority."
+    link https://github.com/githubnext/gh-cao/blob/main/specs/dashboard-data.md "Dashboard data spec"
+    link https://github.com/githubnext/gh-cao/blob/main/specs/server-ingestion.md "Server ingestion spec"
+    link https://github.com/githubnext/gh-cao/blob/main/ARCHITECTURE.md#activity-computations-and-dashboard-data "ARCHITECTURE.md › Activity, computations, and dashboard data"
+
+    collector = container "Native collector" {
+      description "Collects real evidence natively from GitHub and gh-aw logs; no Actions workflow publishes a snapshot artifact."
+      technology "Go"
+      link https://github.com/githubnext/gh-cao/tree/main/server/internal/collectnative
+    }
+    ingest = container "Normalization and canonical ingestion" {
+      description "Validates manifests and canonical versions, then transactionally replaces current canonical data."
+      technology "Go"
+      link https://github.com/githubnext/gh-cao/tree/main/server/internal/ingest
+      link https://github.com/githubnext/gh-cao/tree/main/dashboard/report
+    }
+
+    server = container "Go dashboard server" {
+      description "Unified local and hosted serving runtime: one origin for HTML, assets, OAuth, query API, and revision events."
+      technology "Go"
+      link https://github.com/githubnext/gh-cao/tree/main/server
+      link https://github.com/githubnext/gh-cao/tree/main/server/cmd/cao-dashboard
+
+      handler = component "Same-origin handler" {
+        description "Serves the built site and injects the server-http backend bootstrap; no fallback to Pages."
+        link https://github.com/githubnext/gh-cao/tree/main/server/internal/server
+      }
+      assets = component "Embedded site assets" {
+        description "Immutable built site plus declarative query/MCP resources; --site selects a disk build for local iteration."
+        link https://github.com/githubnext/gh-cao/tree/main/server/internal/dashboardassets
+      }
+      oauth = component "OAuth and sessions" {
+        description "OAuth routes, session/CSRF authorization, and rate limits; credentials stay server-side."
+      }
+      queryEngine = component "Dashboard Language query engine" {
+        description "Compiles declarative plans to bounded, parameterized SQL in one repeatable-read transaction."
+        link https://github.com/githubnext/gh-cao/tree/main/server/internal/query
+        link https://github.com/githubnext/gh-cao/tree/main/server/internal/dashboardstore
+      }
+      revisionEvents = component "Revision events" {
+        description "Pushes canonical revision changes so subscribed views re-query."
+      }
+      webhookRebuild = component "Webhook reconciliation and rebuild" {
+        description "Verifies GitHub webhooks and rebuild input for collection; distinct from the optional webhook gateway."
+        link https://github.com/githubnext/gh-cao/tree/main/server/internal/githubwebhook
+      }
+      hostedValue = component "Hosted Operational Value" {
+        #optional
+        description "Collector-enabled hosts run reviewed metric definitions through the Dashboard Language SQL boundary and publish revision-checked results."
+        link https://github.com/githubnext/gh-cao/tree/main/server/internal/operationalvalue
+        link https://github.com/githubnext/gh-cao/blob/main/specs/value.md
+      }
+    }
+
+    postgres = store "PostgreSQL canonical store" {
+      icon tech:postgresql
+      description "Current dashboard entities, quality metadata, diagnostics, and revision state (postgresx)."
+      technology "PostgreSQL"
+      link https://github.com/githubnext/gh-cao/tree/main/server/internal/postgresx
+
+      dailyRunCounts = store "Daily run-count projection" {
+        description "The only persisted daily-projection exception: six additive counters at whole-UTC-day grain for migrated health queries."
+        link https://github.com/githubnext/gh-cao/blob/main/server/internal/postgresx/daily-schema.sql
+      }
+    }
+    operationalState = store "Operational state (PostgreSQL)" {
+      description "Default durable operational adapter in separate cao_operational_* tables; never stores dashboard entities."
+      technology "PostgreSQL"
+      link https://github.com/githubnext/gh-cao/tree/main/server/internal/operational
+    }
+    redis = store "Redis" {
+      #alternative
+      icon tech:redis
+      description "Explicit alternative operational adapter for sessions, rate limits, queues, and coordination; never a dashboard database."
+      technology "Redis"
+      link https://github.com/githubnext/gh-cao/tree/main/server/internal/redisx
+    }
+    memoryState = store "In-process memory" {
+      #alternative
+      description "Bounded, volatile operational state for an explicitly acknowledged single-process host."
+    }
+
+    browserUi = container "Dashboard browser UI" {
+      icon tech:javascript
+      description "Shared declarative views; dashboard documents declare every query in Dashboard Language."
+      technology "JavaScript, Dashboard Language"
+      link https://github.com/githubnext/gh-cao/tree/main/dashboard/site
+    }
+    demoWorker = container "Synthetic demo data worker" {
+      #demo
+      description "Pages only: generates synthetic raw samples on demand and runs production normalization, ingestion, and queries in a Web Worker."
+      technology "Web Worker"
+      link https://github.com/githubnext/gh-cao/tree/main/dashboard/site/src/data
+    }
+    indexeddb = store "IndexedDB projection" {
+      description "Canonical browser storage adapter: disposable, per-browser derived state including the daily run-count stores. Serves the synthetic Pages demo (synthetic-demo keys) and cross-adapter conformance; not a live operational serving mode at this revision (dashboard-data spec §25)."
+      technology "IndexedDB"
+      link https://github.com/githubnext/gh-cao/blob/main/dashboard/site/src/data/storage/indexeddb.js
+    }
+  }
+
+  ghCao = system "gh cao CLI" {
+    #core
+    icon tech:go
+    metadata {
+      distribution "GitHub CLI extension (gh extension install githubnext/gh-cao)"
+      installedBy "operator; the only CAO CLI entry point"
+    }
+    description "Go GitHub CLI extension for onboarding, policy management, PostgreSQL-backed queries, computations, deployment, and MCP."
+    technology "Go"
+    link https://github.com/githubnext/gh-cao/tree/main/cmd/gh-cao
+    link https://github.com/githubnext/gh-cao/blob/main/ARCHITECTURE.md#operator-onboarding "ARCHITECTURE.md › Operator onboarding"
+
+    entrypoint = component "cmd/gh-cao" {
+      description "Owns process lifecycle."
+      link https://github.com/githubnext/gh-cao/tree/main/cmd/gh-cao
+    }
+    commands = component "Command layer" {
+      description "All extension commands, argument validation, and help; campaign install, policy init, and mode changes run natively."
+      link https://github.com/githubnext/gh-cao/tree/main/internal/cli
+    }
+    ghcli = component "GitHub CLI client" {
+      description "GitHub CLI execution through go-gh."
+      link https://github.com/githubnext/gh-cao/tree/main/internal/ghcli
+    }
+    dashboardQuery = component "Native Dashboard Language evaluation" {
+      description "Independent Go module owning bounded evaluation and the canonical read-session contract."
+      link https://github.com/githubnext/gh-cao/tree/main/internal/dashboardquery
+    }
+    topology = component "Deployment topology" {
+      description "gh cao deploy init and offline review bundles, including Azure Container Apps templates."
+      link https://github.com/githubnext/gh-cao/tree/main/internal/topology
+    }
+  }
+
+  docsSite = system "Documentation site" {
+    #tooling
+    icon tech:astro
+    description "Astro/Starlight documentation; never consumes operational artifacts."
+    technology "Astro, Starlight"
+    link https://github.com/githubnext/gh-cao/tree/main/docs
+  }
+  pagesDemo = system "Synthetic Pages demo" {
+    #tooling #demo
+    description "Synthetic enterprise demo only: same views over browser-generated samples; no real-data input, SQLite, or live services."
+    link https://github.com/githubnext/gh-cao/blob/main/.github/workflows/docs.yml
+  }
+
+  // Installation and policy
+  operator -[install]-> catalog "reviews releases"
+  catalog -[install]-> control "root aw.yml installs control plane, Activity, and Dashboard"
+  operator -> control.policy "reviews policy and workflow changes in one commit"
+  operator -> ghCao "runs gh cao"
+  ghCao.entrypoint -> ghCao.commands "runs"
+  ghCao.commands -> ghCao.ghcli "GitHub CLI calls"
+  ghCao.commands -> ghCao.dashboardQuery "evaluates queries"
+  ghCao.commands -> ghCao.topology "builds deployment bundles"
+  ghCao.commands -[install]-> ghaw "delegates gh aw add and compile"
+  ghaw -> control.lockFiles "compiles"
+  control.workflowSources -> control.lockFiles "compiled from"
+  control -> ghaw "runs compiled workflows"
+
+  // Operation execution
+  ghaw -[dispatch]-> control.orchestrator "schedule or manual dispatch"
+  control.orchestrator -> control.sharedControl "imports"
+  control.worker -> control.sharedControl "imports"
+  control.standalone -> control.sharedControl "imports with role standalone"
+  control.directOperation -> control.authority "re-resolves exact-revision policy"
+  control.sharedControl -> control.policy "loads at exact workflow SHA"
+  control.sharedControl -> control.authority "resolves envelope"
+  control.orchestrator -[dispatch]-> control.worker "one run per selected target"
+  control.orchestrator -> targetRepo "discovers and ranks (read-only)"
+  control.worker -> targetRepo "analyzes dispatched target (read-only)"
+  control.worker -> control.safeOutputs "emits declared outputs"
+  control.standalone -> control.safeOutputs "emits declared outputs"
+  control.directOperation -> control.safeOutputs "emits target-bound outputs"
+  control.safeOutputs -[safeOutput]-> reviewRepo "review mode (default)"
+  control.safeOutputs -[safeOutput]-> targetRepo "authorized live"
+
+  // Evidence and dashboard
+  ghaw -[evidence]-> dashboard.collector "run logs and authoritative state"
+  ghCao -[evidence]-> dashboard.collector "gh cao dashboard collects natively"
+  dashboard.collector -[evidence]-> dashboard.ingest "normalized canonical records"
+  dashboard.ingest -> dashboard.postgres "atomic canonical replacement"
+  dashboard.server.webhookRebuild -> dashboard.collector "webhooks and rebuild input"
+  dashboard.server.queryEngine -[query]-> dashboard.postgres "bounded SQL"
+  dashboard.server.queryEngine -[query]-> dashboard.postgres.dailyRunCounts "migrated additive health queries"
+  dashboard.server.oauth -> dashboard.operationalState "sessions and rate limits"
+  dashboard.server.oauth -> dashboard.redis "sessions and rate limits (alternative)"
+  dashboard.server.oauth -> dashboard.memoryState "single-process state (alternative)"
+  dashboard.server.hostedValue -[query]-> dashboard.server.queryEngine "repository-scoped queries"
+  dashboard.server.hostedValue -> dashboard.postgres "revision-checked publication"
+  dashboard.server.revisionEvents -> dashboard.browserUi "revision changes"
+  dashboard.server.handler -> dashboard.server.assets "serves"
+  dashboard.browserUi -[query]-> dashboard.server.queryEngine "Dashboard Language query (server-http)"
+  operator -> dashboard.browserUi "inspects evidence"
+  ghCao.dashboardQuery -[query]-> dashboard.postgres "canonical read session via server adapter"
+
+  // Synthetic demo
+  pagesDemo -> dashboard.browserUi "same shared views"
+  dashboard.browserUi -[query]-> dashboard.demoWorker "Dashboard Language query (demo)"
+  dashboard.demoWorker -> dashboard.indexeddb "synthesize, normalize, ingest, query"
+  docsSite -> pagesDemo "links to"
+}

@@ -1,0 +1,102 @@
+// Extensions and separate distributions. specs/repository-layout-and-installation.md
+// keeps these outside the control-plane installer. They may depend on core
+// (model.c4); core must never depend on them. Enforced by
+// tests/unit/architecture-model.test.mjs.
+model {
+
+  campaigns = system "Operational campaigns" {
+    #extension
+    metadata {
+      distribution "per-campaign aw.yml in the catalog"
+      installedBy "gh cao add, after the control plane is installed"
+    }
+    description "Catalog operations such as repo-assist or dependabot. Each adds orchestrator and worker workflows that import shared control."
+    link https://github.com/githubnext/gh-cao/blob/main/specs/repository-layout-and-installation.md "Repository layout and installation spec"
+    link https://github.com/githubnext/gh-cao/blob/main/repo-assist/aw.yml "Example: repo-assist campaign manifest"
+    link https://github.com/githubnext/gh-cao/blob/main/ARCHITECTURE.md#source-tree "ARCHITECTURE.md › Source tree"
+  }
+
+  agentPlugin = system "CAO Agent Plugin" {
+    #extension
+    icon tech:github-copilot
+    metadata {
+      distribution "Agent Plugin (plugin.json)"
+      installedBy "Copilot CLI plugin install; never the control-plane installer"
+    }
+    description "Separate distribution for agents: skill router, read-only Dashboard Language tools, and bundled specifications. Grants no rollout or write authority."
+    link https://github.com/githubnext/gh-cao/blob/main/plugin.json "Plugin manifest"
+    link https://github.com/githubnext/gh-cao/blob/main/ARCHITECTURE.md#source-tree "ARCHITECTURE.md › Source tree"
+
+    skill = component "central-agentic-ops skill" {
+      description "Routes CAO tasks to one guide. gh-aw also installs this router into control repositories at .github/skills/central-agentic-ops/."
+      link https://github.com/githubnext/gh-cao/tree/main/skills/central-agentic-ops
+    }
+    copilotExtension = container "cao-dashboard Copilot extension" {
+      description "Contributes cao_dashboard_execute_query and cao_dashboard_read_data_specification. Registers no canvas, requests no GitHub credentials, starts no dashboard."
+      technology "Copilot SDK extension, JavaScript"
+      link https://github.com/githubnext/gh-cao/tree/main/com.github.copilot/extensions/cao-dashboard
+    }
+    bundledResources = store "Bundled resources" {
+      description "Resolved inside the plugin root only: the declarative query module, dashboard data and language specifications, and authoring skills."
+      link https://github.com/githubnext/gh-cao/blob/main/com.github.copilot/extensions/cao-dashboard/bundled-resources.mjs
+    }
+  }
+
+  gateway = system "Webhook gateway" {
+    #extension #optional
+    icon tech:go
+    metadata {
+      distribution "opt-in server binary (webhook-gateway-runtime image target)"
+      installedBy "explicit operator deployment; never the control-plane installer"
+    }
+    description "Standalone, opt-in receiver/dispatcher; not installed or enabled by default and cannot widen campaign authority."
+    link https://github.com/githubnext/gh-cao/tree/main/server/cmd/cao-webhook-gateway
+    link https://github.com/githubnext/gh-cao/blob/main/ARCHITECTURE.md#optional-webhook-gateway "ARCHITECTURE.md › Optional webhook gateway"
+
+    receive = container "Receive process" {
+      description "Verifies bounded raw deliveries with source-specific HMAC secrets; holds no App private keys."
+      technology "Go"
+    }
+    decisions = component "Gateway decisions" {
+      description "Consumer-owned contracts with pure subscription, filter, authorization, and outcome decisions."
+      link https://github.com/githubnext/gh-cao/tree/main/server/internal/webhookgateway
+    }
+    dispatcher = container "Dispatch process" {
+      description "Holds receiving-App and dispatch-App keys; independently rechecks live grants before egress."
+      technology "Go"
+      link https://github.com/githubnext/gh-cao/tree/main/server/internal/webhookgatewayhost
+    }
+    queue = store "Gateway queue (PostgreSQL)" {
+      description "Durable state extending the existing PostgreSQL operational adapter."
+      technology "PostgreSQL"
+    }
+    localRole = container "Local role" {
+      #alternative
+      description "Non-authoritative local profile: polls the repository Events API, cannot issue GitHub writes."
+      link https://github.com/githubnext/gh-cao/tree/main/server/internal/webhookgatewaylocal
+    }
+  }
+
+
+  // Campaigns
+  catalog -[install]-> campaigns "publishes per-campaign aw.yml"
+  campaigns -[install]-> control.workflowSources "installs workflows"
+  campaigns -> control.sharedControl "workflows import shared control"
+
+  // Agent Plugin
+  operator -> agentPlugin "uses from Copilot CLI"
+  agentPlugin.skill -> ghCao "routes to gh cao, gh aw, and gh"
+  agentPlugin.copilotExtension -> agentPlugin.bundledResources "reads specs and loads query module"
+  agentPlugin.bundledResources -> dashboard.browserUi "bundles dashboard/site declarative query module"
+
+  // Optional webhook gateway
+  operator -[install]-> gateway "explicitly deploys opt-in binary"
+  ghaw -[evidence]-> gateway.receive "signed webhook deliveries"
+  gateway.receive -> gateway.queue "admits deliveries"
+  gateway.receive -> gateway.decisions "uses"
+  gateway.dispatcher -> gateway.queue "claims work"
+  gateway.dispatcher -> gateway.decisions "uses"
+  gateway.dispatcher -[dispatch]-> ghaw "authorized workflow or repository dispatch"
+  gateway.localRole -> gateway.queue "dedicated local queue"
+  gateway.dispatcher -> control.policy "rechecks fresh exact-SHA control-plane.webhook-gateway policy"
+}

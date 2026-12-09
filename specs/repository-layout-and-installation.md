@@ -69,20 +69,23 @@ defined by the control architecture specification.
 
 ## 3. Catalog manifest and ownership rules
 
-The root `aw.yml` MUST include Activity and Dashboard as the deterministic
-components of a complete CAO installation. Operational campaign manifests
+A complete CAO installation MUST deliver Activity and Dashboard
+deterministically by materializing the verified CAO runtime archive for the
+root package; the root `aw.yml` lists no separate Activity or Dashboard
+component. Operational campaign manifests
 MUST identify only the workflows and catalog resources that they own and MUST
 NOT import the root catalog package. Operational campaigns MUST be installed
 through `cao add` after control-plane installation so the lifecycle command can
 materialize their canonical runtime without reinstalling control-plane or Agent
 Plugin resources.
 
-Activity and Dashboard component manifests are root-campaign components. Direct
-`gh aw add` of either component MAY install its supported manifest resources,
-but it MUST be treated as incomplete until canonical runtime materialization
-has succeeded. Documentation and tooling MUST direct operators to the root CAO
-installer or CAO lifecycle commands for a complete Activity and Dashboard
-installation.
+Activity and Dashboard component manifests are removed. An existing
+installation MAY retain a legacy focused Dashboard package record; root
+materialization MUST preserve its directory ownership. Direct `gh aw add` of the
+root package MUST be treated as incomplete until canonical runtime
+materialization has succeeded. Documentation and tooling MUST direct operators
+to the root CAO installer or CAO lifecycle commands for a complete Activity and
+Dashboard installation.
 
 A campaign-owned canonical directory is replaceable by the materializer.
 Operators MUST NOT rely on uncommitted local changes inside `activity/`,

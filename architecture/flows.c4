@@ -1,0 +1,94 @@
+// Animated end-to-end flows. Open a view in the expanded browser and use the
+// walkthrough controls to step through them.
+views {
+
+  dynamic view flowDispatch {
+    title "Flows / Operation dispatch to safe output"
+    description "ARCHITECTURE.md › Operation execution. Effective authority is the intersection of policy, dispatch request, worker ceilings, credential reach, and gh-aw capabilities."
+    link https://github.com/githubnext/gh-cao/blob/main/ARCHITECTURE.md#operation-execution
+
+    ghaw -> control.orchestrator "schedule or manual dispatch" {
+      notes "A schedule or manual dispatch starts an orchestrator in the control repository."
+    }
+    control.orchestrator -> control.sharedControl "admit run" {
+      notes "Shared control and its Node.js modules verify the compiled workflow identity and check API capacity."
+    }
+    control.sharedControl -> control.policy "load cao.json at exact workflow SHA" {
+      notes "Policy and workflow changes ship in one reviewed commit because runs resolve policy at the exact SHA."
+    }
+    control.sharedControl -> control.authority "resolve effective envelope" {
+      notes "The authority kernel resolves mode and target ceilings and checks scope. Missing policy or authority fails closed."
+    }
+    control.orchestrator -> targetRepo "discover, filter, rank, select" {
+      notes "Selection stays within the envelope. Agent GitHub tools are read-only."
+    }
+    control.orchestrator -> control.worker "dispatch one run per selected target" {
+      notes "Orchestrators decide rollout and selection; they never widen the requested mode."
+      navigateTo flowWorker
+    }
+    control.worker -> control.safeOutputs "emit declared safe output" {
+      notes "Workers cannot discover more repositories or dispatch more work."
+    }
+    alt {
+      when "review mode (default)" {
+        control.safeOutputs -> reviewRepo "proposal in review repository"
+      }
+      else "authorized live mode" {
+        control.safeOutputs -> targetRepo "write to target repository" {
+          notes "Live requires explicit scope and mode in reviewed policy. Credential reach alone does not widen it."
+        }
+      }
+    }
+  }
+
+  dynamic view flowWorker {
+    title "Flows / Detail: one-target worker"
+    description "Each worker is an independent, single-target enforcement point."
+    link https://github.com/githubnext/gh-cao/blob/main/specs/control-architecture.md
+
+    control.worker -> control.sharedControl "revalidate envelope"
+    control.sharedControl -> control.policy "reload policy at exact SHA"
+    control.sharedControl -> control.authority "recheck scope and mode ceilings"
+    control.worker -> targetRepo "analyze only the dispatched target" {
+      notes "Redirected, archived, disabled, or incompletely observed repositories block execution."
+    }
+    control.worker -> control.safeOutputs "emit only compiled safe outputs"
+  }
+
+
+  dynamic view flowEvidence {
+    title "Flows / Activity evidence to dashboard query"
+    description "ARCHITECTURE.md › Activity, computations, and dashboard data. Evidence supports observability and grants no rollout or write authority."
+    link https://github.com/githubnext/gh-cao/blob/main/ARCHITECTURE.md#activity-computations-and-dashboard-data
+
+    ghaw -> dashboard.collector "run logs and authoritative state" {
+      notes "Real evidence is collected natively (gh cao dashboard locally, or the hosted collector). No Actions workflow publishes a snapshot."
+    }
+    opt "explicit operator acquisition" {
+      ghCao -> dashboard.ingest "verified canonical JSONL (--source)" {
+        notes "Requires an explicit operational payload-hashes.json URL. Manifest SHA-256 and canonical-version checks run before ingestion."
+      }
+    }
+    dashboard.collector -> dashboard.ingest "normalized canonical records"
+    dashboard.ingest -> dashboard.postgres "atomic canonical replacement" {
+      notes "PostgreSQL and IndexedDB are independently rebuildable projections, never sources for one another."
+    }
+    dashboard.server.revisionEvents -> dashboard.browserUi "revision changed" {
+      notes "The active view stays subscribed and re-queries on every database change."
+    }
+    dashboard.browserUi -> dashboard.server.queryEngine "Dashboard Language query" {
+      notes "All selection, joins, and aggregation are declared in the dashboard document, not JavaScript."
+    }
+    dashboard.server.queryEngine -> dashboard.postgres "bounded parameterized SQL" {
+      notes "One repeatable-read transaction; storage errors propagate instead of becoming empty data."
+    }
+    dashboard.browserUi <- dashboard.server.queryEngine "fresh view payload"
+    opt "synthetic Pages demo only" {
+      dashboard.browserUi -> dashboard.demoWorker "Dashboard Language query" {
+        notes "Pages generates synthetic samples in a Web Worker and stores them in IndexedDB. It has no real-data input or live services."
+      }
+      dashboard.demoWorker -> dashboard.indexeddb "synthesize, normalize, ingest, query"
+    }
+  }
+
+}

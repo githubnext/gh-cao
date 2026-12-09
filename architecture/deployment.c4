@@ -1,0 +1,106 @@
+// Where the logical model runs. Optional, alternative, and demo environments are tagged.
+deployment {
+
+  environment actions "GitHub Actions" {
+    description "Control-plane workflow runs in the control repository."
+    node runner "Actions runner" {
+      technology "gh-aw compiled workflow"
+      instanceOf control.orchestrator
+      instanceOf control.worker
+      instanceOf control.sharedControl
+      instanceOf control.safeOutputs
+    }
+  }
+
+  environment local "Local development" {
+    description "Same Go handler and PostgreSQL adapters as hosted serving (dashboard-data spec §3.2.1). gh cao dashboard manages a Docker/Podman PostgreSQL container with an ignored bind-mounted cache; npm run dashboard:local serves provisioned PostgreSQL. Evidence arrives only through native collection or verified canonical JSONL (cao-dashboard ingest --source); there is no local SQLite backend at this revision."
+    link https://github.com/githubnext/gh-cao/tree/main/server/internal/collectnative
+    link https://github.com/githubnext/gh-cao/blob/main/specs/dashboard-data.md
+    link https://github.com/githubnext/gh-cao/blob/main/ARCHITECTURE.md#local-postgresql-serving "ARCHITECTURE.md › Local PostgreSQL serving"
+    node workstation "Developer machine" {
+      instanceOf ghCao
+      instanceOf dashboard.collector
+      instanceOf dashboard.server
+    }
+    node localPostgres "Managed PostgreSQL container" {
+      technology "Docker or Podman"
+      instanceOf dashboard.postgres
+    }
+    node aspire "Aspire AppHost" {
+      #alternative
+      description "Runs PostgreSQL, provisioning, the site build, and the Go server with its native collector (synthetic simulate-api data by default)."
+      link https://github.com/githubnext/gh-cao/blob/main/docs/aspire.md
+      link https://github.com/githubnext/gh-cao/tree/main/server/aspire
+    }
+  }
+
+  environment hosted "Hosted (container)" {
+    description "Same-origin Go/PostgreSQL host; container or externally owned listener exposing the complete CAO handler."
+    link https://github.com/githubnext/gh-cao/blob/main/server/Dockerfile
+    link https://github.com/githubnext/gh-cao/tree/main/server/hosting
+    link https://github.com/githubnext/gh-cao/blob/main/ARCHITECTURE.md#hosted-storage-boundary "ARCHITECTURE.md › Hosted storage boundary"
+    node app "Dashboard container" {
+      instanceOf dashboard.server
+      collector = instanceOf dashboard.collector {
+        #optional
+      }
+    }
+    node database "PostgreSQL" {
+      instanceOf dashboard.postgres
+      instanceOf dashboard.operationalState
+    }
+    node cache "Redis" {
+      #alternative
+      instanceOf dashboard.redis
+    }
+    node gatewayHost "Webhook gateway runtime" {
+      #optional
+      technology "webhook-gateway-runtime image target"
+      instanceOf gateway.receive
+      instanceOf gateway.dispatcher
+    }
+  }
+
+  environment azure "Azure Container Apps" {
+    #optional
+    description "Generated offline review bundle; deployment is a separate, operator-run step. The base profile provisions no Redis."
+    link https://github.com/githubnext/gh-cao/blob/main/docs/deployment-azure.md
+    link https://github.com/githubnext/gh-cao/blob/main/internal/topology/container_apps.go
+    node webApp "Dashboard Container App" {
+      technology "One minimum replica"
+      instanceOf dashboard.server
+    }
+    node collectorApp "Collector Container App" {
+      technology "Always-on, read-only GitHub App"
+      instanceOf dashboard.collector
+    }
+    node azurePostgres "Private PostgreSQL Flexible Server" {
+      instanceOf dashboard.postgres
+      instanceOf dashboard.operationalState
+    }
+  }
+
+  environment pages "GitHub Pages" {
+    #demo
+    description "Synthetic enterprise demo built by docs.yml (npm run dashboard:pages:build); static assets only, no live services or operational data. npm run dashboard:pages previews the same build locally through the Go serve-pages handler, which rejects SQLite, agent-summary, and snapshot exports."
+    link https://github.com/githubnext/gh-cao/blob/main/.github/workflows/docs.yml
+    link https://github.com/githubnext/gh-cao/blob/main/server/cmd/cao-dashboard/serve_pages.go
+    node staticSite "Static site" {
+      instanceOf docsSite
+      instanceOf pagesDemo
+    }
+    node visitorBrowser "Visitor browser" {
+      instanceOf dashboard.browserUi
+      instanceOf dashboard.demoWorker
+      instanceOf dashboard.indexeddb
+    }
+  }
+}
+
+views {
+  deployment view deployment {
+    title "Deployment / Deployment profiles"
+    description "Actions runs; dashboard storage profiles: hosted and local PostgreSQL behind the same Go handler, optional Azure Container Apps, and the synthetic Pages demo with browser IndexedDB."
+    include actions.**, local.**, hosted.**, azure.**, pages.**
+  }
+}

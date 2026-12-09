@@ -1,0 +1,17 @@
+/*
+ * Relationship labels. LikeC4 has no relationship text-size property, so the
+ * edge-label font is enlarged here to match the `lg` element text. Keep
+ * LABEL_SCALE in scripts/architecture-layout.mjs equal to 20 / 14.
+ */
+.likec4-edge-label .likec4-edge-label__text {
+  font-size: 20px !important;
+  line-height: 1.25 !important;
+}
+
+.likec4-edge-label .likec4-edge-label__technology {
+  font-size: 15px !important;
+}
+
+.likec4-edge-label-container > :first-child {
+  max-width: 420px !important;
+}

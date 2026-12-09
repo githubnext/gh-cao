@@ -1,0 +1,963 @@
+{
+  "_type": "element",
+  "tags": null,
+  "links": null,
+  "_stage": "layouted",
+  "sourcePath": "views.c4",
+  "description": {
+    "txt": "A responsibility view: operator interface, control plane, execution, evidence, and repositories. Packaging boundaries are shown separately in the distribution view."
+  },
+  "title": "CAO architecture overview",
+  "id": "index",
+  "autoLayout": {
+    "direction": "LR",
+    "nodeSep": 60,
+    "rankSep": 120
+  },
+  "notation": {
+    "nodes": [
+      {
+        "title": "External system",
+        "shape": "rectangle",
+        "color": "gray",
+        "kinds": [
+          "external"
+        ]
+      },
+      {
+        "title": "Person",
+        "shape": "rectangle",
+        "color": "muted",
+        "kinds": [
+          "actor"
+        ]
+      },
+      {
+        "title": "System",
+        "shape": "rectangle",
+        "color": "primary",
+        "kinds": [
+          "system"
+        ]
+      },
+      {
+        "title": "System",
+        "shape": "rectangle",
+        "color": "muted",
+        "kinds": [
+          "system"
+        ]
+      }
+    ]
+  },
+  "ranks": [
+    {
+      "type": "source",
+      "nodes": [
+        "operator"
+      ]
+    },
+    {
+      "type": "same",
+      "nodes": [
+        "ghCao",
+        "control",
+        "ghaw"
+      ]
+    },
+    {
+      "type": "sink",
+      "nodes": [
+        "reviewRepo",
+        "targetRepo",
+        "dashboard"
+      ]
+    }
+  ],
+  "hash": "SAVLM5vjOUzkXlJk13CeeAzI54xZgwmD3IEici3QiYs",
+  "bounds": {
+    "x": 350,
+    "y": -58,
+    "width": 1605,
+    "height": 1474
+  },
+  "nodes": [
+    {
+      "id": "@gr1",
+      "parent": null,
+      "kind": "@group",
+      "title": "Operator interface",
+      "color": "blue",
+      "shape": "rectangle",
+      "children": [
+        "operator",
+        "ghCao"
+      ],
+      "inEdges": [],
+      "outEdges": [
+        "19e43xp",
+        "1ql6fn2"
+      ],
+      "level": 0,
+      "depth": 1,
+      "tags": [],
+      "style": {
+        "border": "dashed",
+        "opacity": 15
+      },
+      "x": 350,
+      "y": -58,
+      "width": 850,
+      "height": 674,
+      "labelBBox": {
+        "x": 366,
+        "y": -46,
+        "width": 132,
+        "height": 15
+      }
+    },
+    {
+      "id": "operator",
+      "parent": "@gr1",
+      "level": 1,
+      "children": [],
+      "inEdges": [],
+      "outEdges": [
+        "1rg9ueg",
+        "19e43xp",
+        "1ql6fn2"
+      ],
+      "title": "Operator",
+      "modelRef": "operator",
+      "shape": "rectangle",
+      "color": "muted",
+      "icon": "bootstrap:person-gear",
+      "style": {
+        "opacity": 15,
+        "size": "md",
+        "textSize": "lg"
+      },
+      "description": {
+        "txt": "Maintainer who reviews policy, installs campaigns, and inspects evidence."
+      },
+      "tags": [
+        "context"
+      ],
+      "notation": "Person",
+      "kind": "actor",
+      "x": 840,
+      "y": 24,
+      "width": 320,
+      "height": 252,
+      "labelBBox": {
+        "x": 45,
+        "y": 28,
+        "width": 260,
+        "height": 120
+      }
+    },
+    {
+      "id": "ghCao",
+      "parent": "@gr1",
+      "level": 1,
+      "children": [],
+      "inEdges": [
+        "1rg9ueg"
+      ],
+      "outEdges": [],
+      "title": "gh cao CLI",
+      "modelRef": "ghCao",
+      "shape": "rectangle",
+      "color": "primary",
+      "icon": "tech:go",
+      "style": {
+        "opacity": 15,
+        "size": "md",
+        "textSize": "lg"
+      },
+      "description": {
+        "txt": "Go GitHub CLI extension for onboarding, policy management, PostgreSQL-backed queries, computations, deployment, and MCP."
+      },
+      "tags": [
+        "core"
+      ],
+      "metadata": {
+        "distribution": "GitHub CLI extension (gh extension install githubnext/gh-cao)",
+        "installedBy": "operator; the only CAO CLI entry point"
+      },
+      "notation": "System",
+      "links": [
+        {
+          "url": "https://github.com/githubnext/gh-cao/tree/main/cmd/gh-cao"
+        },
+        {
+          "url": "https://github.com/githubnext/gh-cao/blob/main/ARCHITECTURE.md#operator-onboarding",
+          "title": "ARCHITECTURE.md › Operator onboarding"
+        }
+      ],
+      "technology": "Go",
+      "kind": "system",
+      "navigateTo": "cli",
+      "isCustomized": true,
+      "x": 390,
+      "y": 324,
+      "width": 320,
+      "height": 252,
+      "labelBBox": {
+        "x": 44,
+        "y": 15,
+        "width": 262,
+        "height": 163
+      }
+    },
+    {
+      "id": "@gr2",
+      "parent": null,
+      "kind": "@group",
+      "title": "Control plane · control repository",
+      "color": "green",
+      "shape": "rectangle",
+      "children": [
+        "control"
+      ],
+      "inEdges": [
+        "19e43xp"
+      ],
+      "outEdges": [
+        "13cni1g",
+        "4c7knz",
+        "1c86r10"
+      ],
+      "level": 0,
+      "depth": 1,
+      "tags": [],
+      "style": {
+        "border": "dashed",
+        "opacity": 15
+      },
+      "x": 800,
+      "y": 542,
+      "width": 400,
+      "height": 374,
+      "labelBBox": {
+        "x": 816,
+        "y": 554,
+        "width": 241,
+        "height": 15
+      }
+    },
+    {
+      "id": "control",
+      "parent": "@gr2",
+      "level": 1,
+      "children": [],
+      "inEdges": [
+        "19e43xp"
+      ],
+      "outEdges": [
+        "13cni1g",
+        "4c7knz",
+        "1c86r10"
+      ],
+      "title": "Control repository",
+      "modelRef": "control",
+      "shape": "rectangle",
+      "color": "primary",
+      "style": {
+        "opacity": 15,
+        "size": "md",
+        "textSize": "lg"
+      },
+      "description": {
+        "txt": "Owns rollout policy, credentials, installed workflows, and workflow runs."
+      },
+      "tags": [
+        "core"
+      ],
+      "metadata": {
+        "distribution": "control-plane installer (root aw.yml)",
+        "installedBy": "gh aw add of the root manifest"
+      },
+      "notation": "System",
+      "links": [
+        {
+          "url": "https://github.com/githubnext/gh-cao/blob/main/specs/control-architecture.md",
+          "title": "Control architecture spec"
+        },
+        {
+          "url": "https://github.com/githubnext/gh-cao/blob/main/ARCHITECTURE.md#operation-execution",
+          "title": "ARCHITECTURE.md › Operation execution"
+        }
+      ],
+      "kind": "system",
+      "navigateTo": "controlPlane",
+      "isCustomized": true,
+      "x": 840,
+      "y": 624,
+      "width": 320,
+      "height": 252,
+      "labelBBox": {
+        "x": 26,
+        "y": 39,
+        "width": 269,
+        "height": 98
+      }
+    },
+    {
+      "id": "@gr3",
+      "parent": null,
+      "kind": "@group",
+      "title": "Execution plane · GitHub Actions + gh-aw",
+      "color": "gray",
+      "shape": "rectangle",
+      "children": [
+        "ghaw"
+      ],
+      "inEdges": [
+        "13cni1g"
+      ],
+      "outEdges": [
+        "1ln89kn"
+      ],
+      "level": 0,
+      "depth": 1,
+      "tags": [],
+      "style": {
+        "border": "dashed",
+        "opacity": 15
+      },
+      "x": 1450,
+      "y": 542,
+      "width": 400,
+      "height": 374,
+      "labelBBox": {
+        "x": 1466,
+        "y": 554,
+        "width": 266,
+        "height": 15
+      }
+    },
+    {
+      "id": "@gr5",
+      "parent": null,
+      "kind": "@group",
+      "title": "Repositories",
+      "color": "muted",
+      "shape": "rectangle",
+      "children": [
+        "reviewRepo",
+        "targetRepo"
+      ],
+      "inEdges": [
+        "4c7knz",
+        "1c86r10"
+      ],
+      "outEdges": [],
+      "level": 0,
+      "depth": 1,
+      "tags": [],
+      "style": {
+        "border": "dashed",
+        "opacity": 15
+      },
+      "x": 550,
+      "y": 1042,
+      "width": 900,
+      "height": 374,
+      "labelBBox": {
+        "x": 566,
+        "y": 1054,
+        "width": 87,
+        "height": 15
+      }
+    },
+    {
+      "id": "ghaw",
+      "parent": "@gr3",
+      "level": 1,
+      "children": [],
+      "inEdges": [
+        "13cni1g"
+      ],
+      "outEdges": [
+        "1ln89kn"
+      ],
+      "title": "GitHub Actions + gh-aw",
+      "modelRef": "ghaw",
+      "shape": "rectangle",
+      "color": "gray",
+      "icon": "tech:github-actions",
+      "style": {
+        "opacity": 15,
+        "size": "md",
+        "textSize": "lg"
+      },
+      "description": {
+        "txt": "Compiles workflow sources and owns execution capabilities, limits, authentication, and safe-output mechanics."
+      },
+      "tags": [
+        "context"
+      ],
+      "notation": "External system",
+      "technology": "GitHub Actions, gh-aw",
+      "kind": "external",
+      "x": 1490,
+      "y": 624,
+      "width": 320,
+      "height": 252,
+      "labelBBox": {
+        "x": 56,
+        "y": 16,
+        "width": 238,
+        "height": 192
+      }
+    },
+    {
+      "id": "reviewRepo",
+      "parent": "@gr5",
+      "level": 1,
+      "children": [],
+      "inEdges": [
+        "4c7knz"
+      ],
+      "outEdges": [],
+      "title": "Review repository",
+      "modelRef": "reviewRepo",
+      "shape": "rectangle",
+      "color": "muted",
+      "icon": "tech:github",
+      "style": {
+        "opacity": 15,
+        "size": "md",
+        "textSize": "lg"
+      },
+      "description": {
+        "txt": "Receives review-mode safe outputs (the default mode)."
+      },
+      "tags": [
+        "context"
+      ],
+      "notation": "System",
+      "technology": "Github",
+      "kind": "system",
+      "x": 590,
+      "y": 1124,
+      "width": 320,
+      "height": 252,
+      "labelBBox": {
+        "x": 48,
+        "y": 28,
+        "width": 255,
+        "height": 120
+      }
+    },
+    {
+      "id": "targetRepo",
+      "parent": "@gr5",
+      "level": 1,
+      "children": [],
+      "inEdges": [
+        "1c86r10"
+      ],
+      "outEdges": [],
+      "title": "Target repositories",
+      "modelRef": "targetRepo",
+      "shape": "rectangle",
+      "color": "muted",
+      "icon": "tech:github",
+      "style": {
+        "opacity": 15,
+        "size": "md",
+        "textSize": "lg"
+      },
+      "description": {
+        "txt": "Explicitly enrolled repositories. Supply source data and receive safe outputs only in authorized live mode."
+      },
+      "tags": [
+        "context"
+      ],
+      "notation": "System",
+      "technology": "Github",
+      "kind": "system",
+      "x": 1090,
+      "y": 1124,
+      "width": 320,
+      "height": 252,
+      "labelBBox": {
+        "x": 44,
+        "y": 15,
+        "width": 262,
+        "height": 163
+      }
+    },
+    {
+      "id": "@gr4",
+      "parent": null,
+      "kind": "@group",
+      "title": "Observability · no rollout authority",
+      "color": "sky",
+      "shape": "rectangle",
+      "children": [
+        "dashboard"
+      ],
+      "inEdges": [
+        "1ql6fn2",
+        "1ln89kn"
+      ],
+      "outEdges": [],
+      "level": 0,
+      "depth": 1,
+      "tags": [],
+      "style": {
+        "border": "dashed",
+        "opacity": 15
+      },
+      "x": 1450,
+      "y": -58,
+      "width": 400,
+      "height": 374,
+      "labelBBox": {
+        "x": 1466,
+        "y": -46,
+        "width": 245,
+        "height": 15
+      }
+    },
+    {
+      "id": "dashboard",
+      "parent": "@gr4",
+      "level": 1,
+      "children": [],
+      "inEdges": [
+        "1ql6fn2",
+        "1ln89kn"
+      ],
+      "outEdges": [],
+      "title": "Evidence and dashboard",
+      "modelRef": "dashboard",
+      "shape": "rectangle",
+      "color": "primary",
+      "style": {
+        "opacity": 15,
+        "size": "md",
+        "textSize": "lg"
+      },
+      "description": {
+        "txt": "Separate Activity evidence pipeline and Go-served dashboard. Supports observability; grants no rollout or write authority."
+      },
+      "tags": [
+        "core"
+      ],
+      "metadata": {
+        "distribution": "control-plane installer (root aw.yml) and Go server",
+        "installedBy": "gh cao materializes the verified CAO runtime archive (runtime/package.json) for the root package; no separate component manifest"
+      },
+      "notation": "System",
+      "links": [
+        {
+          "url": "https://github.com/githubnext/gh-cao/blob/main/specs/dashboard-data.md",
+          "title": "Dashboard data spec"
+        },
+        {
+          "url": "https://github.com/githubnext/gh-cao/blob/main/specs/server-ingestion.md",
+          "title": "Server ingestion spec"
+        },
+        {
+          "url": "https://github.com/githubnext/gh-cao/blob/main/ARCHITECTURE.md#activity-computations-and-dashboard-data",
+          "title": "ARCHITECTURE.md › Activity, computations, and dashboard data"
+        }
+      ],
+      "kind": "system",
+      "navigateTo": "evidence",
+      "isCustomized": true,
+      "x": 1490,
+      "y": 24,
+      "width": 320,
+      "height": 252,
+      "labelBBox": {
+        "x": 19,
+        "y": 28,
+        "width": 283,
+        "height": 120
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "1rg9ueg",
+      "source": "operator",
+      "target": "ghCao",
+      "label": "runs gh cao",
+      "points": [
+        [
+          840,
+          150
+        ],
+        [
+          751,
+          150
+        ],
+        [
+          663,
+          150
+        ],
+        [
+          574,
+          150
+        ],
+        [
+          561,
+          150
+        ],
+        [
+          550,
+          161
+        ],
+        [
+          550,
+          174
+        ],
+        [
+          550,
+          224
+        ],
+        [
+          550,
+          274
+        ],
+        [
+          550,
+          324
+        ]
+      ],
+      "labelBBox": {
+        "x": 421,
+        "y": 219,
+        "width": 121,
+        "height": 36
+      },
+      "parent": "@gr1",
+      "relations": [],
+      "color": "gray",
+      "line": "dashed",
+      "head": "normal",
+      "controlPoints": null
+    },
+    {
+      "id": "19e43xp",
+      "source": "operator",
+      "target": "control",
+      "label": "reviews policy and workflow\nchanges in one commit",
+      "points": [
+        [
+          1000,
+          276
+        ],
+        [
+          1000,
+          392
+        ],
+        [
+          1000,
+          508
+        ],
+        [
+          1000,
+          624
+        ]
+      ],
+      "labelBBox": {
+        "x": 1008,
+        "y": 420,
+        "width": 270,
+        "height": 60
+      },
+      "parent": null,
+      "relations": [],
+      "color": "gray",
+      "line": "dashed",
+      "head": "normal",
+      "controlPoints": null
+    },
+    {
+      "id": "13cni1g",
+      "source": "control",
+      "target": "ghaw",
+      "label": "runs compiled workflows",
+      "points": [
+        [
+          1160,
+          750
+        ],
+        [
+          1270,
+          750
+        ],
+        [
+          1380,
+          750
+        ],
+        [
+          1490,
+          750
+        ]
+      ],
+      "labelBBox": {
+        "x": 1204,
+        "y": 706,
+        "width": 243,
+        "height": 36
+      },
+      "parent": null,
+      "relations": [],
+      "color": "gray",
+      "line": "dashed",
+      "head": "normal",
+      "controlPoints": null
+    },
+    {
+      "id": "1ql6fn2",
+      "source": "operator",
+      "target": "dashboard",
+      "label": "inspects evidence",
+      "points": [
+        [
+          1160,
+          150
+        ],
+        [
+          1270,
+          150
+        ],
+        [
+          1380,
+          150
+        ],
+        [
+          1490,
+          150
+        ]
+      ],
+      "labelBBox": {
+        "x": 1236,
+        "y": 106,
+        "width": 179,
+        "height": 36
+      },
+      "parent": null,
+      "relations": [],
+      "color": "gray",
+      "line": "dashed",
+      "head": "normal",
+      "controlPoints": null
+    },
+    {
+      "id": "1ln89kn",
+      "source": "ghaw",
+      "target": "dashboard",
+      "label": "run logs and authoritative state",
+      "points": [
+        [
+          1650,
+          624
+        ],
+        [
+          1650,
+          508
+        ],
+        [
+          1650,
+          392
+        ],
+        [
+          1650,
+          276
+        ]
+      ],
+      "labelBBox": {
+        "x": 1658,
+        "y": 432,
+        "width": 297,
+        "height": 36
+      },
+      "parent": null,
+      "relations": [],
+      "color": "sky",
+      "line": "dashed",
+      "head": "normal",
+      "kind": "evidence",
+      "controlPoints": null
+    },
+    {
+      "id": "4c7knz",
+      "source": "control",
+      "target": "reviewRepo",
+      "label": "review mode (default)",
+      "points": [
+        [
+          1000,
+          876
+        ],
+        [
+          1000,
+          933
+        ],
+        [
+          1000,
+          989
+        ],
+        [
+          1000,
+          1046
+        ],
+        [
+          1000,
+          1059
+        ],
+        [
+          989,
+          1070
+        ],
+        [
+          976,
+          1070
+        ],
+        [
+          909,
+          1070
+        ],
+        [
+          841,
+          1070
+        ],
+        [
+          774,
+          1070
+        ],
+        [
+          761,
+          1070
+        ],
+        [
+          750,
+          1081
+        ],
+        [
+          750,
+          1094
+        ],
+        [
+          750,
+          1104
+        ],
+        [
+          750,
+          1114
+        ],
+        [
+          750,
+          1124
+        ]
+      ],
+      "labelBBox": {
+        "x": 768,
+        "y": 1026,
+        "width": 214,
+        "height": 36
+      },
+      "parent": null,
+      "relations": [],
+      "color": "amber",
+      "line": "solid",
+      "head": "normal",
+      "kind": "safeOutput",
+      "controlPoints": null
+    },
+    {
+      "id": "1c86r10",
+      "source": "control",
+      "target": "targetRepo",
+      "label": "authorized live",
+      "points": [
+        [
+          1000,
+          876
+        ],
+        [
+          1000,
+          933
+        ],
+        [
+          1000,
+          989
+        ],
+        [
+          1000,
+          1046
+        ],
+        [
+          1000,
+          1059
+        ],
+        [
+          1011,
+          1070
+        ],
+        [
+          1024,
+          1070
+        ],
+        [
+          1091,
+          1070
+        ],
+        [
+          1159,
+          1070
+        ],
+        [
+          1226,
+          1070
+        ],
+        [
+          1239,
+          1070
+        ],
+        [
+          1250,
+          1081
+        ],
+        [
+          1250,
+          1094
+        ],
+        [
+          1250,
+          1104
+        ],
+        [
+          1250,
+          1114
+        ],
+        [
+          1250,
+          1124
+        ]
+      ],
+      "labelBBox": {
+        "x": 1050,
+        "y": 1026,
+        "width": 150,
+        "height": 36
+      },
+      "parent": null,
+      "relations": [],
+      "color": "amber",
+      "line": "solid",
+      "head": "normal",
+      "kind": "safeOutput",
+      "controlPoints": null
+    }
+  ],
+  "_layout": "manual"
+}

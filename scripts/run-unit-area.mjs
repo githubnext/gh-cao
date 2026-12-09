@@ -27,7 +27,7 @@ export const unitTestAreas = {
   ],
   documentation: [
     /^docs-/, /^landing-page-/, /^catalog-page\./,
-    /^agent-docs-validation\./, /^svg-visual-language\./,
+    /^agent-docs-validation\./, /^architecture-model\./, /^svg-visual-language\./,
   ],
 };
 
