@@ -1,0 +1,75 @@
+{
+  "id": "artifact-detail",
+  "kind": "api-surface",
+  "pr": "[simulator-realism] Simulate GitHub Actions usage artifact metadata",
+  "run_id": "48362465445",
+  "outcome": "proposed",
+  "history": [
+    {
+      "run_id": "48362465445",
+      "outcome": "proposed",
+      "title": "Simulate GitHub Actions usage artifact metadata",
+      "date": "2026-12-09T17:40:23Z",
+      "evidence": {
+        "sample_size": 38,
+        "evidence_window": {
+          "start": "2026-12-09T03:31:21Z",
+          "end": "2026-12-09T17:11:06Z",
+          "basis": "Actions creation time of unique completed attempts with a positive whole-run download size"
+        },
+        "source_repositories": [
+          "one canonical public gh-aw source (coordinate omitted)"
+        ],
+        "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+        "comparable_usage_zip_sample_size": 0,
+        "goodness_of_fit": {
+          "method": "in-sample KS distance",
+          "value": 0.079364,
+          "comparison_lognormal": {
+            "mu": 13.778936,
+            "sigma": 0.814997,
+            "ks": 0.255306
+          }
+        }
+      },
+      "before_after": {
+        "sample_size": 600,
+        "quantile_method": "nearest rank",
+        "comparable_grain": false,
+        "zip_bytes_before": {
+          "p5": 646,
+          "p25": 1772,
+          "p50": 2452,
+          "p75": 3001,
+          "p95": 4328
+        },
+        "zip_bytes_after": {
+          "p5": 646,
+          "p25": 1772,
+          "p50": 2452,
+          "p75": 3001,
+          "p95": 4328
+        },
+        "metadata_bytes_before": null,
+        "metadata_bytes_after": {
+          "p5": 646,
+          "p25": 1772,
+          "p50": 2452,
+          "p75": 3001,
+          "p95": 4328
+        },
+        "detail_successes_before": 0,
+        "detail_successes_after": 600,
+        "advertised_sizes_matching_archive_after": 600
+      },
+      "validation": {
+        "gofmt -l ./internal/simulator": "pass, no files listed",
+        "go vet ./internal/simulator/...": "pass",
+        "go test ./internal/simulator/... ./internal/collectnative/... ./cmd/cao-dashboard/...": "pass (four packages)",
+        "focused detail tests": "pass (wire contract, expiry, ETag, scenario quota and fault behavior, 600-run seeded cohort)",
+        "npm run compile": "unavailable: gh-aw extension not installed; no workflows changed"
+      },
+      "distribution": "distributions/artifact-download-size.json"
+    }
+  ]
+}
