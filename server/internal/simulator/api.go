@@ -181,10 +181,17 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 					scenario.serveHistoryAttemptJobs(writer, request, name, parts[4], parts[6])
 					return
 				}
-				if len(parts) >= 4 && parts[2] == "git" && parts[3] == "commits" {
-					setRateHeaders(writer, rate)
-					scenario.serveHistoryGitCommit(writer, request, name, parts[4:])
-					return
+				if len(parts) >= 4 && parts[2] == "git" {
+					switch parts[3] {
+					case "commits":
+						setRateHeaders(writer, rate)
+						scenario.serveHistoryGitCommit(writer, request, name, parts[4:])
+						return
+					case "trees":
+						setRateHeaders(writer, rate)
+						scenario.serveHistoryGitTree(writer, request, name, parts[4:])
+						return
+					}
 				}
 				first := repositoryName(0)
 				if scenario.RenameRepositories {

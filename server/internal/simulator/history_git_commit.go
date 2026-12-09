@@ -1,8 +1,6 @@
 package simulator
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"net/http"
 	"strings"
@@ -11,13 +9,8 @@ import (
 
 func (s Scenario) serveHistoryGitCommit(writer http.ResponseWriter, request *http.Request, repository string, parts []string) {
 	writer.Header().Set("Content-Type", "application/json")
-	name, synthetic := strings.CutPrefix(repository, "simulator/repo-")
-	if len(parts) != 1 || !synthetic || s.History == nil {
-		writeNotFound(writer)
-		return
-	}
-	index, err := s.historyRepository(strings.TrimSuffix(name, "-renamed"))
-	if err != nil || repository != s.historyRepositoryName(index) || (index == 1 && s.DeleteRepositories) {
+	index, ok := s.historyGitRepository(repository)
+	if len(parts) != 1 || !ok {
 		writeNotFound(writer)
 		return
 	}
@@ -67,9 +60,12 @@ func (s Scenario) serveHistoryGitCommit(writer http.ResponseWriter, request *htt
 	writeConditionalJSON(writer, request, body)
 }
 
-// Match tree identity to the synthetic snapshot served by the contents API.
-// This is a fixture identity; Git tree and blob reads remain unsupported.
-func historyCommitTreeSHA(index int) string {
-	sum := sha256.Sum256([]byte("history-tree\x00" + historyWorkflowPath + "\x00" + historyWorkflowSource(index)))
-	return hex.EncodeToString(sum[:20])
+// Git objects are scoped to the current coordinates of a historical repository.
+func (s Scenario) historyGitRepository(repository string) (int, bool) {
+	name, synthetic := strings.CutPrefix(repository, "simulator/repo-")
+	if !synthetic || s.History == nil {
+		return 0, false
+	}
+	index, err := s.historyRepository(strings.TrimSuffix(name, "-renamed"))
+	return index, err == nil && repository == s.historyRepositoryName(index) && !(index == 1 && s.DeleteRepositories)
 }
