@@ -1,37 +1,7 @@
 {
  "source_sha": "134653c64281c2c0566e23aad724ef29bc32dd21",
- "next_category": "dependency installation and caching",
+ "next_category": "Astro documentation generation",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-09T12:47:34Z",
-   "worker_run_id": "48304168393",
-   "correlation_id": "48303338882-5773",
-   "category": "scheduling, concurrency, and avoidable rebuilds",
-   "evidence_run_ids": [
-    "48287360828",
-    "48261285023",
-    "48243840614",
-    "48242788706",
-    "48236512125",
-    "48221747679",
-    "48216482728",
-    "48209946126",
-    "48209318312",
-    "48189946005",
-    "48172937323",
-    "48159555688",
-    "48127568353",
-    "48012411043",
-    "48012255926",
-    "47994184639",
-    "47968246493",
-    "47968026955",
-    "47964084983",
-    "47961209193"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 48287360828 (push, bd7ffc8, 2026-12-09T11:02:54Z) .. 47961209193 (push, fc43ddd, 2026-12-08T01:16:54Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from medians, disclosed), 0 cancelled. Live at worker start: HEAD bd7ffc8 = source_sha; no docs.yml run in progress; only queued run 37642403569 (2026-10-07) outside window. Queue (created to build start, n=19): median 4, p90 nearest-rank 333, max 384, mean 67. Four blocked runs (queue over 60 s): 48243840614 234 s behind 48242788706; 48209946126 333 s behind 48209318312; 48012411043 268 s behind failed 48012255926; 47968246493 384 s behind 47968026955. Cancel-model mean saving 1219 s over 20 runs = about 61 s per run; median 0 s; rejected (cancelling an in-progress green build drops that commit from publishing if the next run fails; deploy-safety review still needed). Exec median 636 s (p90 713): 15 pct gate 95.4 s and 60 s gate unmet on the median basis; queue is not execution time. Avoidable heads: bd7ffc8, 998bae6 and 02e70aa (new since 10:57 pass) match docs.yml on.push.paths; 0 avoidable. Capture gate: open #22341 (OPEN; capture median 291 s p90 362, not materially changed from 295 s); not re-proposed. Next category: dependency installation and caching."
-  },
   {
    "evaluated_at": "2026-12-09T13:01:45Z",
    "worker_run_id": "48306522872",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 48412179440 (push, 4db76fa, 2026-12-09T21:42:38Z) .. 48012411043 (push, d17c2c1, 2026-12-08T07:38:42Z); 19 push + 1 schedule (48236512125); 20 success, 0 failed, 0 cancelled. Failed 48012255926 (2026-12-08) is now outside the 20-run window and is not counted. Live gh run list at 22:35Z: same 20 IDs completed, none queued or in progress. HEAD 134653c = source_sha; no docs.yml change since 0af9724. Queue (created to build start, n 20): median 4, p90 nearest-rank 333, max 631, mean 107; 5 of 20 blocked 234-631 s behind a prior documentation-pages run (48361605617 631 s behind 48361539992, confirmed via Jobs API; 48334833419 618 behind 48334332994; 48243840614 234 behind 48242788706; 48209946126 333 behind 48209318312; 48012411043 268 behind failed 48012255926). Queue median 0.6 pct of exec median 680.5 s; 15 pct gate 102.1 s and 60 s gate unmet. Exec p90 754. Avoidable check: 4db76fa (dashboard/site/src/dashboard-data-updates.js) is build-consumed (build.mjs copies src); 566ea2c (test-only, run 48127568353, exec 463 s) remains the only test-only watch, 0 s median effect. Rejected again: cancel-in-progress and build/deploy group split (freshness; superseded green commit lost, see 48012255926). Open investigator issue 22341 (capture gate, 291 s median, 43 pct of exec) not re-proposed. Next category: dependency installation and caching."
+  },
+  {
+   "evaluated_at": "2026-12-09T22:53:00Z",
+   "worker_run_id": "48424380775",
+   "correlation_id": "48423393171-5804",
+   "category": "dependency installation and caching",
+   "evidence_run_ids": [
+    "48412179440",
+    "48385234472",
+    "48361605617",
+    "48361539992",
+    "48334833419",
+    "48334332994",
+    "48287360828",
+    "48261285023",
+    "48243840614",
+    "48242788706",
+    "48236512125",
+    "48221747679",
+    "48216482728",
+    "48209946126",
+    "48209318312",
+    "48189946005",
+    "48172937323",
+    "48159555688",
+    "48127568353",
+    "48012411043"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window 48412179440 (push, 4db76fa, 2026-12-09T21:42:38Z) .. 48012411043 (push, d17c2c1, 2026-12-08T07:38:42Z); 19 push + 1 schedule (48236512125); 20 success, 0 failed, 0 cancelled; failed 48012255926 now outside window. Live gh run list at 22:52Z: no docs.yml run queued or in progress (stale 37642403569 outside window); HEAD 134653c = source_sha. Jobs API (n 20): setup-node median 4 (p90 5); install median 9.5 (p90 12; below 11.4 s watch trigger); post Set up Node 0; setup-go median 8; Playwright install median 41 (p90 121; outlier 1357 in 48159555688 retained, unattributed, job log 403 DIFC). Dependency-phase sum median 67.5 s (p90 147) = 9.9 pct of exec median 680.5 s; 15 pct gate 102.1 s unmet; 60 s gate unmet by any feasible change (full removal of setup/install/setup-go is build-required; Playwright median 41 s is the only non-cached phase and is below 60 s even with its full removal, before restore/save and apt --with-deps costs). Cache: root lock hashFiles b43f8e33 reproduces the live exact entry node-cache-Linux-x64-npm-b43f8e33... (created 11:03:23Z); restore hits consistent with setup-node 4 s and post 0 s. Checkout median 29.5 s noted outside category (gate unmet; blobless fingerprint not re-proposed). No suggestion; next_category advanced to Astro documentation generation."
   }
  ],
  "docs_cache_model": {
@@ -1013,10 +1013,10 @@
   }
  ],
  "run_timings": {
-  "evaluated_at": "2026-12-09T19:57:00Z",
-  "worker_run_id": "48390502540",
-  "correlation_id": "48389467744-5795",
-  "window": "48385234472 (push, 479c794, 2026-12-09T19:23:05Z) .. 48012255926 (push, b59c9dc, failed, excluded from timing medians, disclosed); 19 push + 1 schedule; 19 success, 1 failed, 0 cancelled",
+  "evaluated_at": "2026-12-09T22:53:00Z",
+  "worker_run_id": "48424380775",
+  "correlation_id": "48423393171-5804",
+  "window": "48412179440 (push, 4db76fa, 2026-12-09T21:42:38Z) .. 48012411043 (push, d17c2c1, 2026-12-08T07:38:42Z); 19 push + 1 schedule; 20 success, 0 failed, 0 cancelled",
   "columns": [
    "run",
    "event",
@@ -1039,6 +1039,26 @@
   ],
   "note": "Jobs API step timestamps; queue = run created to build start; exec = build start to deploy end; capture = populated-dashboard gate inside build; build_docs_s = Build documentation step.",
   "rows": [
+   [
+    48412179440,
+    "push",
+    "success",
+    "4db76fa",
+    3,
+    695,
+    26,
+    5,
+    14,
+    0,
+    9,
+    54,
+    184,
+    356,
+    2,
+    18,
+    717,
+    23
+   ],
    [
     48385234472,
     "push",
@@ -1418,51 +1438,24 @@
     9,
     636,
     13
-   ],
-   [
-    48012255926,
-    "push",
-    "failure",
-    "b59c9dc",
-    4,
-    326,
-    29,
-    4,
-    9,
-    0,
-    7,
-    36,
-    207,
-    0,
-    0,
-    -1,
-    326,
-    17
    ]
   ],
   "summary": {
-   "n": 19,
-   "exec_median": 680,
-   "exec_p90": 823,
+   "n": 20,
+   "exec_median": 680.5,
+   "exec_p90": 754,
    "exec_max": 1925,
    "queue_median": 4,
-   "queue_p90": 618,
+   "queue_p90": 333,
    "queue_max": 631,
-   "capture_median": 291,
-   "capture_p90": 369,
-   "capture_max": 377,
-   "media_median": 177,
-   "media_p90": 199,
-   "media_max": 200,
-   "pw_median": 40,
-   "pw_p90": 151,
-   "pw_max": 1357,
+   "capture_median": 293,
+   "capture_p90": 362,
+   "media_median": 180.5,
+   "pw_median": 41,
+   "pw_p90": 121,
    "build_docs_median": 16,
    "build_docs_p90": 22,
-   "build_docs_max": 24,
-   "demo_median": 2,
-   "demo_p90": 2,
-   "demo_max": 3
+   "demo_median": 2
   }
  },
  "transfer_model": {
@@ -1535,10 +1528,10 @@
   "window_classification_note": "Window 46112002022..45562958524: 17 push heads, all build-consumed (verified 2026-11-28 by commit file lists; earlier note for 3a1cef8 retained). Push heads with no trigger-matching files would be avoidable; none in window."
  },
  "dependency_phase_last_checked": {
-  "evaluated_at": "2026-12-09T14:39:45Z",
-  "worker_run_id": "48325320436",
-  "source_sha": "bd7ffc8f3abd0277d15572c95dfddb548a9ca221",
-  "verdict": "not actionable (unchanged): dependency-phase sum median 57 s = 9.0 pct of exec median 636 s; 15 pct gate 95.4 s and 60 s gate unmet even at full removal"
+  "evaluated_at": "2026-12-09T22:53:00Z",
+  "worker_run_id": "48424380775",
+  "source_sha": "134653c64281c2c0566e23aad724ef29bc32dd21",
+  "verdict": "not actionable (unchanged): dependency-phase sum median 67.5 s = 9.9 pct of exec median 680.5 s; 15 pct gate 102.1 s unmet; 60 s gate unmet by feasible changes"
  },
  "job_topology_note": {
   "verified_at": "2026-11-18T22:20:34Z",
@@ -1732,8 +1725,8 @@
   "finding": "main exact key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 07:16:28Z; no save since creation, so every window run restored it; lock files last changed 7c8faf4 (2026-11-13)"
  },
  "window_current": {
-  "set_at": "2026-12-09T22:36:16Z",
-  "worker_run_id": "48420738056",
+  "set_at": "2026-12-09T22:53:00Z",
+  "worker_run_id": "48424380775",
   "window": "48412179440 (push, 4db76fa, 2026-12-09T21:42:38Z) .. 48012411043 (push, d17c2c1, 2026-12-08T07:38:42Z); 19 push + 1 schedule; 20 success, 0 failed, 0 cancelled"
  },
  "scheduling_live_check": {
@@ -1916,25 +1909,25 @@
   "verdict": "not actionable (unchanged): median queue 4 s = 0.6 pct of exec median 680.5 s; 15 pct gate 102.1 s unmet; cancel-in-progress and build/deploy split rejected (freshness, deploy safety)"
  },
  "dependency_cycle_latest": {
-  "evaluated_at": "2026-12-09T20:53:00Z",
-  "worker_run_id": "48401997222",
-  "correlation_id": "48401038152-5798",
-  "source_sha": "479c7943af0daad60803d3944430f4e605992445",
-  "window": "48385234472 .. 48012255926 (19 success, 1 failed excluded, 0 cancelled)",
-  "n": 19,
-  "exec_median_s": 680,
-  "exec_p90_s": 823,
-  "dependency_sum_median_s": 67,
-  "dependency_sum_p90_s": 174,
+  "evaluated_at": "2026-12-09T22:53:00Z",
+  "worker_run_id": "48424380775",
+  "correlation_id": "48423393171-5804",
+  "source_sha": "134653c64281c2c0566e23aad724ef29bc32dd21",
+  "window": "48412179440 (push, 4db76fa, 2026-12-09T21:42:38Z) .. 48012411043 (push, d17c2c1, 2026-12-08T07:38:42Z); 19 push + 1 schedule; 20 success, 0 failed, 0 cancelled",
+  "n": 20,
+  "exec_median_s": 680.5,
+  "exec_p90_s": 754,
+  "dependency_sum_median_s": 67.5,
+  "dependency_sum_p90_s": 147,
   "setup_node_median_s": 4,
-  "install_median_s": 9,
+  "install_median_s": 9.5,
   "setup_go_median_s": 8,
-  "playwright_median_s": 40,
-  "playwright_p90_s": 151,
+  "playwright_median_s": 41,
+  "playwright_p90_s": 121,
   "playwright_outliers_s": [
    1357
   ],
-  "verdict": "not actionable (unchanged): Playwright browser install is the only non-cached dependency phase; ceiling 40 s is below 60 s and 15 pct (102.0 s) gates; full removal of build-consumed dependencies infeasible"
+  "verdict": "not actionable (unchanged): Playwright browser install is the only non-cached dependency phase; median 41 s is below 60 s and 15 pct (102.1 s) gates even at full removal"
  },
  "docs_build_script_watch": {
   "observed_at": "2026-12-09T16:40:49Z",
