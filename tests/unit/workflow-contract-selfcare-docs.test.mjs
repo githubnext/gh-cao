@@ -126,15 +126,15 @@ test("SelfCare runs every 20 minutes", () => {
   assert.doesNotMatch(compiled, /GH_AW_INFO_MODEL: "copilot\/gpt-5\.4"/);
 });
 
-test("SelfCare confirms safe-output requests before claiming dispatches", () => {
+test("SelfCare confirms queue requests before claiming queued workers", () => {
   const source = workflow("self-care.md");
 
-  assert.match(source, /safeoutputs <tool_name> '<JSON>'/);
-  assert.match(source, /wait for the complete result/);
-  assert.match(source, /Never pipe `safeoutputs` output to `head` or another truncating consumer/);
-  assert.match(source, /Count a dispatch only after the tool confirms that its safe-output request was recorded/);
-  assert.match(source, /this confirms dispatch intent, not downstream worker completion/);
-  assert.match(source, /unconfirmed, record that worker as deferred and call the configured `report_incomplete` safe-output tool without retrying/);
+  assert.match(source, /work-queue <tool_name> '<JSON>'/);
+  assert.match(source, /wait for the complete result of each call/);
+  assert.match(source, /Never pipe tool output to `head` or another truncating consumer/);
+  assert.match(source, /Count a worker as queued only after `work_queue_submit` confirms/);
+  assert.match(source, /this confirms queue intent, not worker launch or completion/);
+  assert.match(source, /call the configured `report_incomplete` safe-output tool without retrying the call/);
   assert.match(source, /If no workers are eligible, call the configured `noop` safe-output tool/);
   assert.match(source, /A prose report alone is not a terminal safe output/);
 });
@@ -169,7 +169,7 @@ test("SelfCare documentation discoverability audits the public agent entry point
 test("SelfCare accessibility checker audits the served docs site with axe-core evidence", () => {
   const source = workflow("self-care-accessibility-checker.md");
   const compiled = workflow("self-care-accessibility-checker.lock.yml");
-  const liveGuard = "if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}";
+  const liveGuard = "if: ${{ github.repository == 'githubnext/gh-cao' && env.CAO_SAFE_OUTPUT_MODE == 'live' }}";
 
   assert.match(source, /^name: "SelfCare \/ Accessibility"$/m);
   assert.match(source, /workflow_dispatch:/);
@@ -197,7 +197,7 @@ test("SelfCare accessibility checker audits the served docs site with axe-core e
   assert.match(source, /colorScheme: "dark"/);
   assert.match(source, /prefers-reduced-motion/);
   assert.match(source, /safe-outputs:\n\s+allowed-domains:\n\s+- githubnext\.github\.io\n\s+create-pull-request:/);
-  assert.match(source, /create-pull-request:\n\s+target-repo:.*\n\s+title-prefix: "\[self-care:accessibility-checker\] "/);
+  assert.match(source, /create-pull-request:\n\s+title-prefix: "\[self-care:accessibility-checker\] "/);
   assert.match(source, /labels: \[self-care, self-care:accessibility-checker\]/);
   assert.match(source, /draft: true/);
   assert.match(source, /if-no-changes: ignore/);
@@ -269,7 +269,7 @@ test("SelfCare specs maintainer fixes missing specification updates in W3C style
 
   assert.match(source, /^name: "SelfCare \/ Specs Maintainer"$/m);
   assert.match(source, /on:\n\s+bots: \["github-actions\[bot\]", "cao-githubnext-gh-aw-cao-write\[bot\]"\]/);
-  assert.match(source, /imports:\n\s+- uses: shared\/control\.md/);
+  assert.match(source, /imports:\n\s+- uses: shared\/control-wq\.md/);
   assert.match(source, /campaign: self-care\n\s+role: worker\n\s+worker: specs-maintainer/);
   assert.match(source, /safe_output_mode` is `live`/);
   assert.match(source, /evidence-watermark\.json/);
@@ -301,7 +301,8 @@ test("SelfCare docs build-time investigator rotates evidenced recommendations", 
   assert.match(source, /safe_output_mode` is `live`/);
   assert.match(source, /at most the latest 20 completed `docs\.yml` runs from the last 14 days/);
   assert.match(source, /median and p90 durations/);
-  assert.match(source, /repo-memory:\n\s+branch-name: memory\/self-care-docs-build-time/);
+  assert.match(source, /cache-memory:\n\s+key: self-care-docs-build-time-\$\{\{ github\.workflow \}\}/);
+  assert.match(source, /\/tmp\/gh-aw\/cache-memory\/githubnext__gh-cao__docs-build-time-suggestions\.json/);
   assert.match(source, /githubnext__gh-cao__docs-build-time-suggestions\.json/);
   assert.match(source, /Advance `next_category` after every complete evaluation/);
   assert.match(source, /noop cap is two only to tolerate one accidental placeholder call/);

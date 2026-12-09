@@ -14,6 +14,7 @@ on:
     paths:
       - .github/workflows/target-read-access-probe.yml
       - .github/workflows/shared/control.md
+      - .github/workflows/shared/control-wq.md
       - .github/workflows/shared/github-apps.mjs
       - .github/workflows/shared/value-acquisition.mjs
       - scripts/probe-target-read-access.mjs

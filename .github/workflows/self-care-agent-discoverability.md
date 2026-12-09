@@ -5,44 +5,13 @@ intent: Keep operational CAO evidence discoverable to agents through safe, effic
 on:
   bots: ["github-actions[bot]", "cao-githubnext-gh-aw-cao-write[bot]"]
   workflow_dispatch:
-    inputs:
-      target_repo:
-        required: true
-        type: string
-      safe_output_repo:
-        required: true
-        type: string
-      max_repos:
-        type: number
-      rollout_percent:
-        type: number
-      safe_output_mode:
-        required: true
-        type: string
-      correlation_id:
-        type: string
-      central_repo:
-        type: string
-      control_plane_run_url:
-        type: string
-      batch_label:
-        type: string
   skip-if-match: 'is:pr is:open "gh-aw-workflow-id: self-care-agent-discoverability" in:body'
   permissions:
     contents: read
     actions: read
 
 checkout:
-  repository: ${{ inputs.target_repo }}
-  github-token: ${{ vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_READ_PAT || vars.GH_AW_GITHUB_AUTH_MODE != 'pat' && secrets.GH_AW_GITHUB_READ_PAT || vars.GH_AW_GITHUB_AUTH_MODE != 'pat' && secrets.GH_AW_GITHUB_TOKEN || vars.GH_AW_GITHUB_AUTH_MODE != 'pat' && secrets.GITHUB_TOKEN }}
   fetch-depth: 0
-  current: true
-
-env:
-  GH_AW_SAFE_OUTPUT_MODE: ${{ inputs.safe_output_mode || 'review' }}
-  REVIEW_OUTPUT_REPO: ${{ inputs.safe_output_repo || github.repository }}
-  SAFE_OUTPUT_REPO: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}
-  TARGET_REPO: ${{ inputs.target_repo || '' }}
 
 jobs:
   pre-activation:
@@ -53,12 +22,12 @@ jobs:
 if: needs.pre_activation.outputs.cao_authorized == 'true'
 
 imports:
-  - uses: shared/control.md
+  - uses: shared/control-wq.md
     with:
       campaign: self-care
       role: worker
       worker: agent-discoverability
-      read_repository: ${{ inputs.target_repo }}
+      read_repository: ${{ github.repository }}
       read_actions: read
       read_contents: read
 
@@ -73,12 +42,9 @@ max-ai-credits: 250
 max-daily-ai-credits: -1
 timeout-minutes: 30
 tracker-id: self-care-agent-discoverability
-run-name: "SelfCare agent discoverability · ${{ inputs.target_repo }} · ${{ inputs.safe_output_mode || 'review' }}"
 
 concurrency:
-  group: "${{ github.workflow }}-${{ inputs.target_repo }}"
   job-discriminator: ${{ github.run_id }}
-  cancel-in-progress: true
 
 runtimes:
   node:
@@ -90,12 +56,14 @@ network:
     - github
 
 tools:
+  work-queue:
+    require-assignment: true
+    worker: true
   bash: ["cat", "curl", "grep", "node", "npm"]
   edit:
 
 safe-outputs:
   create-issue:
-    target-repo: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}
     title-prefix: "[self-care:agent-discoverability] "
     labels: [self-care, self-care:agent-discoverability]
     deduplicate-by-title: true
@@ -104,7 +72,6 @@ safe-outputs:
     max: 1
     expires: 14d
   create-pull-request:
-    target-repo: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}
     title-prefix: "[self-care:agent-discoverability] "
     labels: [self-care, self-care:agent-discoverability]
     draft: true

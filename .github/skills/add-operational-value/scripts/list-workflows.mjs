@@ -49,7 +49,7 @@ if (campaign) {
       fail(`campaign workflow is invalid: .github/workflows/${name}.md: ${error.message}`);
     }
     return (workflow?.imports ?? []).some(
-      (entry) => entry?.uses === "shared/control.md" && entry?.with?.role === "worker",
+      (entry) => ["shared/control.md", "shared/control-wq.md"].includes(entry?.uses) && entry?.with?.role === "worker",
     );
   });
 } else {

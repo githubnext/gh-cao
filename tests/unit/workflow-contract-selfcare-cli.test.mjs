@@ -62,7 +62,7 @@ test("CLI consistency inherits fail-closed admission and compiled safe-output li
     "docs/**/*.md", "specs/**/*.md", "README.md", "package.json", "Makefile",
   ]);
   for (const step of config["pre-agent-steps"]) {
-    assert.equal(step.if, "${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}");
+    assert.equal(step.if, "${{ github.repository == 'githubnext/gh-cao' && env.CAO_SAFE_OUTPUT_MODE == 'live' }}");
     assert.doesNotMatch(step.run ?? "", /\bgh\s+cao\b|\bgo\s+run\b/);
   }
   assert.match(source, /Use `gh cao` for workflow runtime operations/);
@@ -106,7 +106,6 @@ test("CLI consistency requires focused baseline, complete validation, and action
     "without Node.js on `PATH`", "shellcheck", "npm run docs:build", "npm run compile",
     "Missing tooling", "before/after command map", "removed-reference search results",
     "Call `create_pull_request` exactly once", "Call `noop` exactly once",
-    "### Control Plane", "${{ inputs.correlation_id }}",
   ]) {
     assert.ok(source.includes(required), `missing validation/output contract: ${required}`);
   }

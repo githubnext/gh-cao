@@ -5,6 +5,7 @@ import test from "node:test";
 import { parse } from "yaml";
 import { interpolate } from "../helpers/actions-runtime/expressions.mjs";
 import {
+  CONTROL_IMPORTS,
   controlPrecompute,
   root,
   workflow,
@@ -361,12 +362,12 @@ test("CAO workflows bind GitHub tools to exact declared read permissions", () =>
 
   for (const name of readdirSync(workflowsDirectory).filter((entry) => entry.endsWith(".md"))) {
     const source = workflow(name);
-    if (!/uses: shared\/control\.md/.test(source)) continue;
+    if (!/uses: shared\/control(?:-wq)?\.md/.test(source)) continue;
 
     const frontmatter = /^---\n([\s\S]*?)\n---/.exec(source)?.[1];
     assert.ok(frontmatter, `${name} must have frontmatter`);
     const config = parse(frontmatter);
-    const controlImport = config.imports.find((entry) => entry?.uses === "shared/control.md");
+    const controlImport = config.imports.find((entry) => CONTROL_IMPORTS.includes(entry?.uses));
     assert.ok(controlImport, `${name} must import shared control`);
 
     const expected = [...permissionInputs]

@@ -5,44 +5,13 @@ intent: Remove duplicate commands and inconsistent CLI contracts one complete, t
 on:
   bots: ["github-actions[bot]", "cao-githubnext-gh-aw-cao-write[bot]"]
   workflow_dispatch:
-    inputs:
-      target_repo:
-        required: true
-        type: string
-      safe_output_repo:
-        required: true
-        type: string
-      max_repos:
-        type: number
-      rollout_percent:
-        type: number
-      safe_output_mode:
-        required: true
-        type: string
-      correlation_id:
-        type: string
-      central_repo:
-        type: string
-      control_plane_run_url:
-        type: string
-      batch_label:
-        type: string
   skip-if-match: 'is:pr is:open "gh-aw-workflow-id: self-care-cli-consistency" in:body'
   permissions:
     contents: read
     actions: read
 
 checkout:
-  repository: ${{ inputs.target_repo }}
-  github-token: ${{ vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_READ_PAT || vars.GH_AW_GITHUB_AUTH_MODE != 'pat' && secrets.GH_AW_GITHUB_READ_PAT || vars.GH_AW_GITHUB_AUTH_MODE != 'pat' && secrets.GH_AW_GITHUB_TOKEN || vars.GH_AW_GITHUB_AUTH_MODE != 'pat' && secrets.GITHUB_TOKEN }}
   fetch-depth: 0
-  current: true
-
-env:
-  GH_AW_SAFE_OUTPUT_MODE: ${{ inputs.safe_output_mode || 'review' }}
-  REVIEW_OUTPUT_REPO: ${{ inputs.safe_output_repo || github.repository }}
-  SAFE_OUTPUT_REPO: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}
-  TARGET_REPO: ${{ inputs.target_repo || '' }}
 
 jobs:
   pre-activation:
@@ -53,12 +22,12 @@ jobs:
 if: needs.pre_activation.outputs.cao_authorized == 'true'
 
 imports:
-  - uses: shared/control.md
+  - uses: shared/control-wq.md
     with:
       campaign: self-care
       role: worker
       worker: cli-consistency
-      read_repository: ${{ inputs.target_repo }}
+      read_repository: ${{ github.repository }}
       read_actions: read
       read_contents: read
       read_pull_requests: read
@@ -75,11 +44,8 @@ max-ai-credits: 500
 max-daily-ai-credits: -1
 timeout-minutes: 60
 concurrency:
-  group: "${{ github.workflow }}-${{ inputs.target_repo }}"
   job-discriminator: ${{ github.run_id }}
-  cancel-in-progress: true
 tracker-id: self-care-cli-consistency
-run-name: "SelfCare CLI consistency · ${{ inputs.target_repo }} · ${{ inputs.safe_output_mode || 'review' }}"
 runtimes:
   node:
     version: "24"
@@ -90,6 +56,9 @@ network:
     - node
     - go
 tools:
+  work-queue:
+    require-assignment: true
+    worker: true
   github:
     mode: gh-proxy
     min-integrity: approved
@@ -101,7 +70,6 @@ tools:
     - "*"
 safe-outputs:
   create-pull-request:
-    target-repo: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}
     title-prefix: "[self-care:cli-consistency] "
     labels: [self-care, self-care:cli-consistency]
     draft: true
@@ -126,13 +94,13 @@ safe-outputs:
       - "Makefile"
 pre-agent-steps:
   - name: Set up Go
-    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
+    if: ${{ github.repository == 'githubnext/gh-cao' && env.CAO_SAFE_OUTPUT_MODE == 'live' }}
     uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
     with:
       go-version-file: go.mod
       cache: false
   - name: Install CLI validation dependencies
-    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
+    if: ${{ github.repository == 'githubnext/gh-cao' && env.CAO_SAFE_OUTPUT_MODE == 'live' }}
     run: |
       npm ci --ignore-scripts --no-audit --no-fund
       go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.14.0
@@ -187,7 +155,7 @@ Before editing, run the focused existing tests for the selected behavior to esta
 
 Missing tooling, incomplete inventory/caller evidence, baseline failures, or failed required checks are blockers, not permission to skip validation. Review the final diff for unrelated edits and secrets.
 
-Call `create_pull_request` exactly once only for a complete migration with passing required checks. Supply an unprefixed subject; the configured `title-prefix` is added automatically. Do not repeat it or add a semantically equivalent category prefix. The draft PR must include the selected ownership boundary, evidence of duplication or misplacement, before/after command map, intentional breaking changes, callers/docs migrated, removed-reference search results, tests and checks, and any remaining inventory gaps. Include a `### Control Plane` section with correlation ID `${{ inputs.correlation_id }}`, central repository `${{ inputs.central_repo }}`, and control plane run `${{ inputs.control_plane_run_url }}`.
+Call `create_pull_request` exactly once only for a complete migration with passing required checks. Supply an unprefixed subject; the configured `title-prefix` is added automatically. Do not repeat it or add a semantically equivalent category prefix. The draft PR must include the selected ownership boundary, evidence of duplication or misplacement, before/after command map, intentional breaking changes, callers/docs migrated, removed-reference search results, tests and checks, and any remaining inventory gaps.
 
 Call `noop` exactly once and make no visible write when no actionable non-duplicate cleanup fits, evidence is incomplete for the selected migration, or validation fails. Never finish with only a textual report, create multiple PRs, or modify another contributor's PR.
 

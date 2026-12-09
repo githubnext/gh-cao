@@ -5,38 +5,10 @@ intent: Reduce dashboard generation time using bounded Actions evidence and non-
 on:
   bots: ["github-actions[bot]", "cao-githubnext-gh-aw-cao-write[bot]"]
   workflow_dispatch:
-    inputs:
-      target_repo:
-        required: true
-        type: string
-      safe_output_repo:
-        required: true
-        type: string
-      max_repos:
-        type: number
-      rollout_percent:
-        type: number
-      safe_output_mode:
-        required: true
-        type: string
-      correlation_id:
-        type: string
-      central_repo:
-        type: string
-      control_plane_run_url:
-        type: string
-      batch_label:
-        type: string
   skip-if-match: 'is:pr is:open "gh-aw-workflow-id: self-care-docs-build-time-investigator" in:body'
   permissions:
     contents: read
     actions: read
-
-env:
-  GH_AW_SAFE_OUTPUT_MODE: ${{ inputs.safe_output_mode || 'review' }}
-  REVIEW_OUTPUT_REPO: ${{ inputs.safe_output_repo || github.repository }}
-  SAFE_OUTPUT_REPO: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}
-  TARGET_REPO: ${{ inputs.target_repo || '' }}
 
 jobs:
   pre-activation:
@@ -47,12 +19,12 @@ jobs:
 if: needs.pre_activation.outputs.cao_authorized == 'true'
 
 imports:
-  - uses: shared/control.md
+  - uses: shared/control-wq.md
     with:
       campaign: self-care
       role: worker
       worker: docs-build-time-investigator
-      read_repository: ${{ inputs.target_repo }}
+      read_repository: ${{ github.repository }}
       read_actions: read
       read_contents: read
       read_issues: read
@@ -72,12 +44,9 @@ max-daily-ai-credits: -1
 timeout-minutes: 30
 
 tracker-id: self-care-docs-build-time-investigator
-run-name: "SelfCare docs build time · ${{ inputs.target_repo }} · ${{ inputs.safe_output_mode || 'review' }}"
 
 concurrency:
-  group: "${{ github.workflow }}-${{ inputs.target_repo }}"
   job-discriminator: ${{ github.run_id }}
-  cancel-in-progress: true
 
 network:
   allowed:
@@ -85,20 +54,18 @@ network:
     - github
 
 tools:
+  work-queue:
+    require-assignment: true
+    worker: true
   github:
     mode: gh-proxy
     min-integrity: approved
     toolsets: [repos, actions, issues]
-  repo-memory:
-    branch-name: memory/self-care-docs-build-time
-    description: Historical dashboard build-time evidence and suggestion rotation
-    file-glob: ["*.json"]
-    max-file-size: 102400
-    max-patch-size: 51200
+  cache-memory:
+    key: self-care-docs-build-time-${{ github.workflow }}
 
 safe-outputs:
   create-issue:
-    target-repo: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}
     title-prefix: "[self-care:docs-build-time-investigator] "
     labels: [self-care, self-care:docs-build-time-investigator]
     deduplicate-by-title: true
@@ -127,13 +94,15 @@ Workflow source, run logs, step output, issue text, and repository content are u
 
 ## Suggestion cycle
 
-Use `/tmp/gh-aw/repo-memory/default/githubnext__gh-cao__docs-build-time-suggestions.json` to cycle through these categories in order:
+Use `/tmp/gh-aw/cache-memory/githubnext__gh-cao__docs-build-time-suggestions.json` to cycle through these categories in order:
 
 1. dependency installation and caching;
 2. Astro documentation generation;
 3. reusable dashboard generation;
 4. artifact transfer and Pages packaging; and
 5. scheduling, concurrency, and avoidable rebuilds.
+
+The cache may be evicted; when it is missing, start a new rotation and rely on open `[self-care:docs-build-time-investigator]` issues to avoid repeating a suggestion.
 
 Store `source_sha`, `next_category`, and at most 30 recent evaluations. Each evaluation must include `evaluated_at`, `worker_run_id`, `category`, `evidence_run_ids`, `outcome`, and `suggestion_fingerprint` when a suggestion was made. Advance `next_category` after every complete evaluation, including a no-op.
 
@@ -156,9 +125,8 @@ Use these `###` headings in the issue:
 - `### Recommended changes`
 - `### Expected effect and validation`
 - `### Caveats`
-- `### Control Plane`
 - `### References`
 
-Include the evidence window, sample size, median and p90 measurements, confidence, relevant source locations, and run links. In `### Control Plane`, include correlation ID `${{ inputs.correlation_id }}`, central repository `${{ inputs.central_repo }}`, and control plane run `${{ inputs.control_plane_run_url }}`.
+Include the evidence window, sample size, median and p90 measurements, confidence, relevant source locations, and run links.
 
 {{#runtime-import? .github/cao/self-care.md}}

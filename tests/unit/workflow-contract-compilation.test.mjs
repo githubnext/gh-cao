@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { parse } from "yaml";
-import { generatedJobs, ghAwVersion, root, stepBlock, workflow, workflowsDirectory } from "./workflow-contract.helpers.mjs";
+import { CONTROL_IMPORTS, generatedJobs, ghAwVersion, root, stepBlock, workflow, workflowsDirectory } from "./workflow-contract.helpers.mjs";
 
 // Compiled workflow output contracts.
 
@@ -59,7 +59,7 @@ test("clean-room compilation emits the expected GitHub Actions settings", { time
     }
     const controlContracts = sourceNames.flatMap((sourceName) => {
       const controlImport = workflowConfig(sourceName, generatedDirectory).imports
-        ?.find((entry) => entry.uses === "shared/control.md");
+        ?.find((entry) => CONTROL_IMPORTS.includes(entry?.uses));
       if (!controlImport) return [];
       return [{
         sourceName,
@@ -67,6 +67,7 @@ test("clean-room compilation emits the expected GitHub Actions settings", { time
         campaignName: controlImport.with.campaign,
         role: controlImport.with.role,
         workerName: controlImport.with.worker ?? "__none__",
+        workQueue: controlImport.uses === "shared/control-wq.md",
       }];
     });
 
@@ -135,7 +136,7 @@ test("clean-room compilation emits the expected GitHub Actions settings", { time
       assert.doesNotMatch(generated, /safe_output_mode == 'private'/);
     }
 
-    for (const { lockName, campaignName, workerName } of controlContracts.filter(({ role }) => role === "orchestrator")) {
+    for (const { lockName, campaignName, workerName, workQueue } of controlContracts.filter(({ role }) => role === "orchestrator")) {
       const generated = workflow(lockName, generatedDirectory);
       assert.match(generated, new RegExp(`CAO_CAMPAIGN: ${campaignName}`));
       assert.match(generated, /CAO_ROLE: orchestrator/);
@@ -150,6 +151,12 @@ test("clean-room compilation emits the expected GitHub Actions settings", { time
       const agent = jobs.get("agent").block;
       const safeOutputs = jobs.get("safe_outputs").block;
       assert.doesNotMatch(agent, /name: Emit control-plane dispatcher telemetry/);
+      if (workQueue) {
+        // gh-aw rejects raw safe-outputs.steps for queue participants; launches go through trusted queue controls.
+        assert.doesNotMatch(generated, /name: Emit control-plane dispatcher telemetry/, lockName);
+        assert.match(generated, /GH_AW_WORK_QUEUE_ROLE: "dispatcher"/, lockName);
+        continue;
+      }
       const outputSetup = safeOutputs.indexOf("name: Setup agent output environment variable");
       const precomputeDownload = safeOutputs.indexOf("name: Download CAO dispatcher precompute artifact");
       const dispatcherTelemetry = safeOutputs.indexOf("name: Emit control-plane dispatcher telemetry");
@@ -160,14 +167,20 @@ test("clean-room compilation emits the expected GitHub Actions settings", { time
       assert.match(safeOutputs, /otlp\.logSpan\('central-agentic-ops\.dispatcher'/);
     }
 
-    for (const { lockName, campaignName, workerName } of controlContracts.filter(({ role }) => role === "worker")) {
+    for (const { lockName, campaignName, workerName, workQueue } of controlContracts.filter(({ role }) => role === "worker")) {
       const generated = workflow(lockName, generatedDirectory);
       assert.match(generated, new RegExp(`CAO_CAMPAIGN: ${campaignName}`));
       assert.match(generated, /CAO_ROLE: worker/);
       assert.match(generated, new RegExp(`CAO_WORKER: ${workerName}`));
-      assert.match(generated, /GH_AW_SAFE_OUTPUT_MODE: \$\{\{ inputs\.safe_output_mode \|\| 'review' \}\}/);
-      assert.match(generated, /SAFE_OUTPUT_REPO:.*safe_output_mode.*'review'.*safe_output_repo.*github\.repository.*inputs\.target_repo/);
-      assert.match(generated, /CAO_REQUESTED_ROLLOUT_PERCENT: \$\{\{ inputs\.rollout_percent \|\| '' \}\}/);
+      if (workQueue) {
+        assert.match(generated, /work_queue_assignment:/, lockName);
+        assert.match(generated, /name: Resolve CAO work-queue envelope/, lockName);
+        assert.doesNotMatch(generated, /GH_AW_SAFE_OUTPUT_MODE:/, lockName);
+      } else {
+        assert.match(generated, /GH_AW_SAFE_OUTPUT_MODE: \$\{\{ inputs\.safe_output_mode \|\| 'review' \}\}/);
+        assert.match(generated, /SAFE_OUTPUT_REPO:.*safe_output_mode.*'review'.*safe_output_repo.*github\.repository.*inputs\.target_repo/);
+        assert.match(generated, /CAO_REQUESTED_ROLLOUT_PERCENT: \$\{\{ inputs\.rollout_percent \|\| '' \}\}/);
+      }
       assert.match(generated, /GH_AW_SAFE_OUTPUTS_CONFIG:/);
     }
 

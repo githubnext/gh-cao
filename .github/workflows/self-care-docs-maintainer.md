@@ -5,44 +5,13 @@ intent: Keep user-facing CAO documentation accurate by applying small, evidence-
 on:
   bots: ["github-actions[bot]", "cao-githubnext-gh-aw-cao-write[bot]"]
   workflow_dispatch:
-    inputs:
-      target_repo:
-        required: true
-        type: string
-      safe_output_repo:
-        required: true
-        type: string
-      max_repos:
-        type: number
-      rollout_percent:
-        type: number
-      safe_output_mode:
-        required: true
-        type: string
-      correlation_id:
-        type: string
-      central_repo:
-        type: string
-      control_plane_run_url:
-        type: string
-      batch_label:
-        type: string
   skip-if-match: 'is:pr is:open "gh-aw-workflow-id: self-care-docs-maintainer" in:body'
   permissions:
     contents: read
     actions: read
 
 checkout:
-  repository: ${{ inputs.target_repo }}
-  github-token: ${{ vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_READ_PAT || vars.GH_AW_GITHUB_AUTH_MODE != 'pat' && secrets.GH_AW_GITHUB_READ_PAT || vars.GH_AW_GITHUB_AUTH_MODE != 'pat' && secrets.GH_AW_GITHUB_TOKEN || vars.GH_AW_GITHUB_AUTH_MODE != 'pat' && secrets.GITHUB_TOKEN }}
   fetch-depth: 0
-  current: true
-
-env:
-  GH_AW_SAFE_OUTPUT_MODE: ${{ inputs.safe_output_mode || 'review' }}
-  REVIEW_OUTPUT_REPO: ${{ inputs.safe_output_repo || github.repository }}
-  SAFE_OUTPUT_REPO: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}
-  TARGET_REPO: ${{ inputs.target_repo || '' }}
 
 jobs:
   pre-activation:
@@ -53,12 +22,12 @@ jobs:
 if: needs.pre_activation.outputs.cao_authorized == 'true'
 
 imports:
-  - uses: shared/control.md
+  - uses: shared/control-wq.md
     with:
       campaign: self-care
       role: worker
       worker: docs-maintainer
-      read_repository: ${{ inputs.target_repo }}
+      read_repository: ${{ github.repository }}
       read_actions: read
       read_contents: read
       read_pull_requests: read
@@ -76,12 +45,9 @@ max-daily-ai-credits: -1
 timeout-minutes: 30
 
 tracker-id: self-care-docs-maintainer
-run-name: "SelfCare docs maintainer · ${{ inputs.target_repo }} · ${{ inputs.safe_output_mode || 'review' }}"
 
 concurrency:
-  group: "${{ github.workflow }}-${{ inputs.target_repo }}"
   job-discriminator: ${{ github.run_id }}
-  cancel-in-progress: true
 
 runtimes:
   node:
@@ -93,6 +59,9 @@ network:
     - github
     - node
 tools:
+  work-queue:
+    require-assignment: true
+    worker: true
   github:
     mode: gh-proxy
     min-integrity: approved
@@ -105,7 +74,6 @@ tools:
 
 safe-outputs:
   create-pull-request:
-    target-repo: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}
     title-prefix: "[self-care:docs-maintainer] "
     labels: [self-care, self-care:docs-maintainer]
     draft: true
@@ -120,10 +88,10 @@ safe-outputs:
 
 pre-agent-steps:
   - name: Install documentation dependencies
-    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
+    if: ${{ github.repository == 'githubnext/gh-cao' && env.CAO_SAFE_OUTPUT_MODE == 'live' }}
     run: npm ci --ignore-scripts
   - name: Validate documentation baseline
-    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
+    if: ${{ github.repository == 'githubnext/gh-cao' && env.CAO_SAFE_OUTPUT_MODE == 'live' }}
     run: npm run docs:build
 ---
 
@@ -165,7 +133,7 @@ After editing, run:
 
 Review the final diff and scan every changed file for secrets. Call `create_pull_request` exactly once only when the evidence supports a material documentation correction and both validations pass.
 
-Provide only the unprefixed subject because the configured `title-prefix` is added automatically; do not repeat it or add a semantically equivalent category prefix. The pull request body must begin with a concise unheaded executive summary followed immediately by `**Action:** Review the documentation changes and merge only when each cited source supports the correction.` Keep only critical findings visible, use `###` for headings, place secondary evidence and every table in clearly named `<details>` sections, and use GitHub alert syntax for callouts. List the exact supporting merged pull request numbers and ADR commit SHAs plus current repository paths, report validation results, and include a `### Control Plane` section with correlation ID `${{ inputs.correlation_id }}`, central repository `${{ inputs.central_repo }}`, and control plane run `${{ inputs.control_plane_run_url }}`. Do not cite pull request descriptions as evidence.
+Provide only the unprefixed subject because the configured `title-prefix` is added automatically; do not repeat it or add a semantically equivalent category prefix. The pull request body must begin with a concise unheaded executive summary followed immediately by `**Action:** Review the documentation changes and merge only when each cited source supports the correction.` Keep only critical findings visible, use `###` for headings, place secondary evidence and every table in clearly named `<details>` sections, and use GitHub alert syntax for callouts. List the exact supporting merged pull request numbers and ADR commit SHAs plus current repository paths, and report validation results. Do not cite pull request descriptions as evidence.
 
 Call `noop` exactly once with a short reason when there are no qualifying merged changes or ADR updates, documentation is already accurate, evidence is insufficient or conflicting, a matching pull request is open, validation fails, or the required correction exceeds the allowed file boundary.
 

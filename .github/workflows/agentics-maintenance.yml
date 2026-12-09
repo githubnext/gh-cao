@@ -40,6 +40,7 @@ name: Agentic Maintenance
 on:
   schedule:
     - cron: "37 */2 * * *"  # Every 2 hours (based on minimum expires: 1 days)
+    - cron: "12 */1 * * *"  # Work queue dispatcher: every 1h (pools: default, self-care)
   workflow_dispatch:
     inputs:
       operation:
@@ -91,13 +92,13 @@ permissions: {}
 
 # Serialize maintenance runs to avoid overlapping writes to repository resources.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.repository }}
+  group: ${{ github.workflow }}-${{ github.repository }}${{ github.event_name == 'schedule' && github.event.schedule != '37 */2 * * *' && format('-work-queue-dispatch-{0}', github.event.schedule) || '' }}
   cancel-in-progress: false
 
 jobs:
   close-expired-discussions:
     name: Close expired discussions
-    if: ${{ (!(github.event.repository.fork)) && github.event_name != 'push' && (github.event_name != 'workflow_dispatch' && github.event_name != 'workflow_call' || inputs.operation == '' || inputs.operation == 'none') }}
+    if: ${{ (!(github.event.repository.fork)) && github.event_name != 'push' && (github.event_name != 'workflow_dispatch' && github.event_name != 'workflow_call' || inputs.operation == '' || inputs.operation == 'none') && (github.event_name != 'schedule' || github.event.schedule == '37 */2 * * *') }}
     runs-on: ubuntu-slim
     # Closing expired resources requires write access to this resource type only.
     permissions:
@@ -120,7 +121,7 @@ jobs:
             await main();
   close-expired-issues:
     name: Close expired issues
-    if: ${{ (!(github.event.repository.fork)) && github.event_name != 'push' && (github.event_name != 'workflow_dispatch' && github.event_name != 'workflow_call' || inputs.operation == '' || inputs.operation == 'none') }}
+    if: ${{ (!(github.event.repository.fork)) && github.event_name != 'push' && (github.event_name != 'workflow_dispatch' && github.event_name != 'workflow_call' || inputs.operation == '' || inputs.operation == 'none') && (github.event_name != 'schedule' || github.event.schedule == '37 */2 * * *') }}
     runs-on: ubuntu-slim
     # Closing expired resources requires write access to this resource type only.
     permissions:
@@ -143,7 +144,7 @@ jobs:
             await main();
   close-expired-pull-requests:
     name: Close expired pull requests
-    if: ${{ (!(github.event.repository.fork)) && github.event_name != 'push' && (github.event_name != 'workflow_dispatch' && github.event_name != 'workflow_call' || inputs.operation == '' || inputs.operation == 'none') }}
+    if: ${{ (!(github.event.repository.fork)) && github.event_name != 'push' && (github.event_name != 'workflow_dispatch' && github.event_name != 'workflow_call' || inputs.operation == '' || inputs.operation == 'none') && (github.event_name != 'schedule' || github.event.schedule == '37 */2 * * *') }}
     runs-on: ubuntu-slim
     # Closing expired resources requires write access to this resource type only.
     permissions:
@@ -167,7 +168,7 @@ jobs:
 
   cleanup-cache-memory:
     name: Cleanup cache memory
-    if: ${{ (!(github.event.repository.fork)) && github.event_name != 'push' && (github.event_name != 'workflow_dispatch' && github.event_name != 'workflow_call' || inputs.operation == '' || inputs.operation == 'none' || inputs.operation == 'clean_cache_memories') }}
+    if: ${{ (!(github.event.repository.fork)) && github.event_name != 'push' && (github.event_name != 'workflow_dispatch' && github.event_name != 'workflow_call' || inputs.operation == '' || inputs.operation == 'none' || inputs.operation == 'clean_cache_memories') && (github.event_name != 'schedule' || github.event.schedule == '37 */2 * * *') }}
     runs-on: ubuntu-slim
     # Removing obsolete Actions caches requires actions: write.
     permissions:
@@ -701,4 +702,100 @@ jobs:
             const { setupGlobals } = require(path.join(actionsDir, 'setup_globals.cjs'));
             setupGlobals(core, github, context, exec, io, getOctokit);
             const { main } = require(path.join(actionsDir, 'run_validate_workflows.cjs'));
+            await main();
+
+  work_queue_compaction:
+    name: Reconcile and checkpoint work queue
+    if: ${{ (!(github.event.repository.fork)) && github.event_name != 'push' && (github.event_name != 'workflow_dispatch' && github.event_name != 'workflow_call' || inputs.operation == '' || inputs.operation == 'none') && (github.event_name != 'schedule' || github.event.schedule == '37 */2 * * *') }}
+    runs-on: ubuntu-slim
+    permissions:
+      actions: read # Read workflow runs and artifacts for workflow context.
+      contents: write # Create or update repository contents.
+      issues: write # Create or update issues and comments.
+    steps:
+      - name: Setup Scripts
+        uses: github/gh-aw-actions/setup@77d9990c6365a3aec005be071518ac236abafce5 # v1.4.8
+        with:
+          destination: ${{ runner.temp }}/gh-aw/actions
+
+      - name: Reconcile and checkpoint work queue
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          GH_AW_JOB_CHECK_RUN_ID: ${{ job.check_run_id }}
+          GH_AW_WORKFLOW_ID: "agentics-maintenance"
+          GH_AW_WORK_QUEUE_POLICY: "{\"version\":5,\"pending_limit\":4096,\"issues\":false,\"effect_scope\":\"${{ github.repository }}\",\"workers\":[\"self-care-accessibility-checker\",\"self-care-agent-discoverability\",\"self-care-calesi-design-principles\",\"self-care-cli-consistency\",\"self-care-code-improvement\",\"self-care-dashboard-data-schema\",\"self-care-dashboard-debug-logging\",\"self-care-dashboard-language-refactor\",\"self-care-dashboard-performance\",\"self-care-dashboard-review\",\"self-care-data-acquisition-audit\",\"self-care-database-architecture\",\"self-care-docs-build-time-investigator\",\"self-care-docs-maintainer\",\"self-care-documentation-discoverability\",\"self-care-glossary\",\"self-care-pages-health\",\"self-care-primer-brand-checker\",\"self-care-reactive-ui-expert\",\"self-care-server-go-logging\",\"self-care-server-soc2\",\"self-care-specs-maintainer\"],\"pools\":{\"default\":{\"concurrency\":1,\"per_account_limit\":0,\"max_attempts\":1},\"self-care\":{\"concurrency\":22,\"per_account_limit\":0,\"max_attempts\":1}}}"
+        with:
+          script: |
+            const path = require('path');
+            const actionsDir = path.join(process.env.RUNNER_TEMP, 'gh-aw', 'actions');
+            const { setupGlobals } = require(path.join(actionsDir, 'setup_globals.cjs'));
+            setupGlobals(core, github, context, exec, io, getOctokit);
+            const { maintenance } = require(path.join(actionsDir, 'reconcile_work_queue_run.cjs'));
+            await maintenance({ projectIssues: true });
+
+  work_queue_dispatch_default:
+    name: Dispatch work queue pool default
+    if: ${{ (!(github.event.repository.fork)) && github.event_name == 'schedule' && github.event.schedule == '12 */1 * * *' }}
+    runs-on: ubuntu-slim
+    # Launching workers needs actions: write, the queue ledger contents: write; dependency refresh reads Issues
+    # and pull requests, and Issue mirroring rewrites task cards and boards (issues: write).
+    permissions:
+      actions: write # Create or update workflow runs and artifacts.
+      contents: write # Create or update repository contents.
+      issues: read # Read issues and comments for workflow context.
+      pull-requests: read # Read pull requests and review comments for workflow context.
+    steps:
+      - name: Setup Scripts
+        uses: github/gh-aw-actions/setup@77d9990c6365a3aec005be071518ac236abafce5 # v1.4.8
+        with:
+          destination: ${{ runner.temp }}/gh-aw/actions
+
+      - name: Dispatch work queue pool default
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          GH_AW_JOB_CHECK_RUN_ID: ${{ job.check_run_id }}
+          GH_AW_WORKFLOW_ID: "agentics-maintenance"
+          GH_AW_WORK_QUEUE_POLICY: "{\"version\":5,\"pending_limit\":4096,\"issues\":false,\"effect_scope\":\"${{ github.repository }}\",\"workers\":[\"self-care-accessibility-checker\",\"self-care-agent-discoverability\",\"self-care-calesi-design-principles\",\"self-care-cli-consistency\",\"self-care-code-improvement\",\"self-care-dashboard-data-schema\",\"self-care-dashboard-debug-logging\",\"self-care-dashboard-language-refactor\",\"self-care-dashboard-performance\",\"self-care-dashboard-review\",\"self-care-data-acquisition-audit\",\"self-care-database-architecture\",\"self-care-docs-build-time-investigator\",\"self-care-docs-maintainer\",\"self-care-documentation-discoverability\",\"self-care-glossary\",\"self-care-pages-health\",\"self-care-primer-brand-checker\",\"self-care-reactive-ui-expert\",\"self-care-server-go-logging\",\"self-care-server-soc2\",\"self-care-specs-maintainer\"],\"pools\":{\"default\":{\"concurrency\":1,\"per_account_limit\":0,\"max_attempts\":1},\"self-care\":{\"concurrency\":22,\"per_account_limit\":0,\"max_attempts\":1}}}"
+          GH_AW_WORK_QUEUE_DISPATCHER: "{\"pool\":\"default\",\"parallel\":1,\"retry\":1,\"frequency\":\"every 1h\"}"
+        with:
+          script: |
+            const path = require('path');
+            const actionsDir = path.join(process.env.RUNNER_TEMP, 'gh-aw', 'actions');
+            const { setupGlobals } = require(path.join(actionsDir, 'setup_globals.cjs'));
+            setupGlobals(core, github, context, exec, io, getOctokit);
+            const { main } = require(path.join(actionsDir, 'workqueue.cjs'));
+            await main();
+
+  work_queue_dispatch_self_care:
+    needs: work_queue_dispatch_default
+    name: Dispatch work queue pool self-care
+    if: ${{ !cancelled() && ((!(github.event.repository.fork)) && github.event_name == 'schedule' && github.event.schedule == '12 */1 * * *') }}
+    runs-on: ubuntu-slim
+    # Launching workers needs actions: write, the queue ledger contents: write; dependency refresh reads Issues
+    # and pull requests, and Issue mirroring rewrites task cards and boards (issues: write).
+    permissions:
+      actions: write # Create or update workflow runs and artifacts.
+      contents: write # Create or update repository contents.
+      issues: read # Read issues and comments for workflow context.
+      pull-requests: read # Read pull requests and review comments for workflow context.
+    steps:
+      - name: Setup Scripts
+        uses: github/gh-aw-actions/setup@77d9990c6365a3aec005be071518ac236abafce5 # v1.4.8
+        with:
+          destination: ${{ runner.temp }}/gh-aw/actions
+
+      - name: Dispatch work queue pool self-care
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          GH_AW_JOB_CHECK_RUN_ID: ${{ job.check_run_id }}
+          GH_AW_WORKFLOW_ID: "agentics-maintenance"
+          GH_AW_WORK_QUEUE_POLICY: "{\"version\":5,\"pending_limit\":4096,\"issues\":false,\"effect_scope\":\"${{ github.repository }}\",\"workers\":[\"self-care-accessibility-checker\",\"self-care-agent-discoverability\",\"self-care-calesi-design-principles\",\"self-care-cli-consistency\",\"self-care-code-improvement\",\"self-care-dashboard-data-schema\",\"self-care-dashboard-debug-logging\",\"self-care-dashboard-language-refactor\",\"self-care-dashboard-performance\",\"self-care-dashboard-review\",\"self-care-data-acquisition-audit\",\"self-care-database-architecture\",\"self-care-docs-build-time-investigator\",\"self-care-docs-maintainer\",\"self-care-documentation-discoverability\",\"self-care-glossary\",\"self-care-pages-health\",\"self-care-primer-brand-checker\",\"self-care-reactive-ui-expert\",\"self-care-server-go-logging\",\"self-care-server-soc2\",\"self-care-specs-maintainer\"],\"pools\":{\"default\":{\"concurrency\":1,\"per_account_limit\":0,\"max_attempts\":1},\"self-care\":{\"concurrency\":22,\"per_account_limit\":0,\"max_attempts\":1}}}"
+          GH_AW_WORK_QUEUE_DISPATCHER: "{\"pool\":\"self-care\",\"parallel\":22,\"retry\":1,\"frequency\":\"every 1h\"}"
+        with:
+          script: |
+            const path = require('path');
+            const actionsDir = path.join(process.env.RUNNER_TEMP, 'gh-aw', 'actions');
+            const { setupGlobals } = require(path.join(actionsDir, 'setup_globals.cjs'));
+            setupGlobals(core, github, context, exec, io, getOctokit);
+            const { main } = require(path.join(actionsDir, 'workqueue.cjs'));
             await main();

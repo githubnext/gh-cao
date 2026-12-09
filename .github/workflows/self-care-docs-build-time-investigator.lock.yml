@@ -1,5 +1,5 @@
-# gh-aw-metadata: {"schema_version":"v4","frontmatter_hash":"1da5baaff9e201e389c2330f9fb1477ce0f444f4991a55d13f607d3432fa86b5","body_hash":"064dc0ee3c0e8dfb8fd7331328d9e451b5eda282a1fa2200d2fca8c143471ad0","compiler_version":"v1.4.8","strict":true,"agent_id":"pi","engine_versions":{"pi":"1.6.1"}}
-# gh-aw-manifest: {"version":1,"secrets":["GH_AW_DEFAULT_OTLP_ENDPOINT","GH_AW_DEFAULT_OTLP_HEADERS","GH_AW_GITHUB_MCP_SERVER_TOKEN","GH_AW_GITHUB_READ_APP_PRIVATE_KEY","GH_AW_GITHUB_READ_PAT","GH_AW_GITHUB_TOKEN","GH_AW_GITHUB_WRITE_APP_PRIVATE_KEY","GH_AW_GITHUB_WRITE_PAT","GITHUB_TOKEN"],"actions":[{"repo":"actions/checkout","sha":"3d3c42e5aac5ba805825da76410c181273ba90b1","version":"v7.0.1"},{"repo":"actions/create-github-app-token","sha":"bcd2ba49218906704ab6c1aa796996da409d3eb1","version":"v3.2.0"},{"repo":"actions/create-github-app-token","sha":"f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc","version":"v3.4.0"},{"repo":"actions/download-artifact","sha":"3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c","version":"v8.0.1"},{"repo":"actions/download-artifact","sha":"9000827ccba6bdab643e8b6fd33ac0654aef8333","version":"v8.0.2"},{"repo":"actions/github-script","sha":"3a2844b7e9c422d3c10d287c895573f7108da1b3","version":"v9.0.0"},{"repo":"actions/setup-node","sha":"8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce","version":"v7.2.0"},{"repo":"actions/upload-artifact","sha":"043fb46d1a93c77aae656e7c1c64a875d1fc6a0a","version":"v7.0.1"},{"repo":"actions/upload-artifact","sha":"cf430e030ddbb5b0abf93d22962f4752f3646cd9","version":"v7.0.2"},{"repo":"github/gh-aw-actions/setup","sha":"77d9990c6365a3aec005be071518ac236abafce5","version":"v1.4.8"}],"containers":[{"image":"ghcr.io/github/gh-aw-firewall/agent:0.29.23@sha256:eadd6294db82f613ec5be5a5c281c7ca9860aed389b4ce9cd61a7e635d156709"},{"image":"ghcr.io/github/gh-aw-firewall/api-proxy:0.29.23@sha256:d108c634a496c11cc62f579b0e05ef47295e91ae97cfeec9ae6b9798dfdc0347"},{"image":"ghcr.io/github/gh-aw-firewall/cli-proxy:0.29.23@sha256:6f2f20fd32a507c687756664bdfc6a4e3fb49d75e6b3c6422c9e6542c35f9d06"},{"image":"ghcr.io/github/gh-aw-firewall/router:0.29.23@sha256:a606beb60fca03f05594911f3ada916f7ca4fd0342707c192b94710383dd5b66"},{"image":"ghcr.io/github/gh-aw-firewall/squid:0.29.23@sha256:b19f240211cbdeee913165252b91078a5dd1118c25292365ef5dea343adcc6f2"},{"image":"ghcr.io/github/gh-aw-mcpg:v0.5.17","digest":"sha256:729e3f7660f5111f89141e4f1797b3a96020cbcd581978482fb072e78e69a343","pinned_image":"ghcr.io/github/gh-aw-mcpg:v0.5.17@sha256:729e3f7660f5111f89141e4f1797b3a96020cbcd581978482fb072e78e69a343"},{"image":"ghcr.io/github/gh-aw-node","digest":"sha256:11c2c544876cdbaffefe0f7f1283b74838c209654b4934a78e23ed11f750490f","pinned_image":"ghcr.io/github/gh-aw-node@sha256:11c2c544876cdbaffefe0f7f1283b74838c209654b4934a78e23ed11f750490f"},{"image":"ghcr.io/github/github-mcp-server:v2.3.0","digest":"sha256:f8ee4dedc7d5c8cb32854ab91cc92a31c55a8a5510708cf8742e9f9427588ca6","pinned_image":"ghcr.io/github/github-mcp-server:v2.3.0@sha256:f8ee4dedc7d5c8cb32854ab91cc92a31c55a8a5510708cf8742e9f9427588ca6"}],"mcp_servers":[{"name":"safeoutputs","tools":["create_issue","noop","report_incomplete","report_missing_data","report_missing_tool"]}],"threat_detection":{"mode":"enabled"},"admission":false,"agent_metadata":{"d0b9e7072036c3cc9c38":{"name":"W3C Specification"},"fbd10cd783979952bdc7":{"name":"Agentic Workflows"}}}
+# gh-aw-metadata: {"schema_version":"v4","frontmatter_hash":"0bfad6624614181eb0fa4f24fc7ed8567e415bfc8cc01f93115a3a15247bce36","body_hash":"3a2ccd79edfb70d3a09704dd91bdbea20ca8c0806d83f0bad3ea18abb7f90cf5","compiler_version":"v1.4.8","strict":true,"agent_id":"pi","engine_versions":{"pi":"1.6.1"}}
+# gh-aw-manifest: {"version":1,"secrets":["GH_AW_DEFAULT_OTLP_ENDPOINT","GH_AW_DEFAULT_OTLP_HEADERS","GH_AW_GITHUB_MCP_SERVER_TOKEN","GH_AW_GITHUB_READ_APP_PRIVATE_KEY","GH_AW_GITHUB_READ_PAT","GH_AW_GITHUB_TOKEN","GH_AW_GITHUB_WRITE_APP_PRIVATE_KEY","GH_AW_GITHUB_WRITE_PAT","GITHUB_TOKEN"],"actions":[{"repo":"actions/cache/restore","sha":"55cc8345863c7cc4c66a329aec7e433d2d1c52a9","version":"v6.1.0"},{"repo":"actions/cache/save","sha":"55cc8345863c7cc4c66a329aec7e433d2d1c52a9","version":"v6.1.0"},{"repo":"actions/checkout","sha":"3d3c42e5aac5ba805825da76410c181273ba90b1","version":"v7.0.1"},{"repo":"actions/create-github-app-token","sha":"bcd2ba49218906704ab6c1aa796996da409d3eb1","version":"v3.2.0"},{"repo":"actions/create-github-app-token","sha":"f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc","version":"v3.4.0"},{"repo":"actions/download-artifact","sha":"3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c","version":"v8.0.1"},{"repo":"actions/download-artifact","sha":"9000827ccba6bdab643e8b6fd33ac0654aef8333","version":"v8.0.2"},{"repo":"actions/github-script","sha":"3a2844b7e9c422d3c10d287c895573f7108da1b3","version":"v9.0.0"},{"repo":"actions/setup-node","sha":"8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce","version":"v7.2.0"},{"repo":"actions/upload-artifact","sha":"043fb46d1a93c77aae656e7c1c64a875d1fc6a0a","version":"v7.0.1"},{"repo":"actions/upload-artifact","sha":"cf430e030ddbb5b0abf93d22962f4752f3646cd9","version":"v7.0.2"},{"repo":"github/gh-aw-actions/setup","sha":"77d9990c6365a3aec005be071518ac236abafce5","version":"v1.4.8"}],"containers":[{"image":"ghcr.io/github/gh-aw-firewall/agent:0.29.23@sha256:eadd6294db82f613ec5be5a5c281c7ca9860aed389b4ce9cd61a7e635d156709"},{"image":"ghcr.io/github/gh-aw-firewall/api-proxy:0.29.23@sha256:d108c634a496c11cc62f579b0e05ef47295e91ae97cfeec9ae6b9798dfdc0347"},{"image":"ghcr.io/github/gh-aw-firewall/cli-proxy:0.29.23@sha256:6f2f20fd32a507c687756664bdfc6a4e3fb49d75e6b3c6422c9e6542c35f9d06"},{"image":"ghcr.io/github/gh-aw-firewall/router:0.29.23@sha256:a606beb60fca03f05594911f3ada916f7ca4fd0342707c192b94710383dd5b66"},{"image":"ghcr.io/github/gh-aw-firewall/squid:0.29.23@sha256:b19f240211cbdeee913165252b91078a5dd1118c25292365ef5dea343adcc6f2"},{"image":"ghcr.io/github/gh-aw-mcpg:v0.5.17","digest":"sha256:729e3f7660f5111f89141e4f1797b3a96020cbcd581978482fb072e78e69a343","pinned_image":"ghcr.io/github/gh-aw-mcpg:v0.5.17@sha256:729e3f7660f5111f89141e4f1797b3a96020cbcd581978482fb072e78e69a343"},{"image":"ghcr.io/github/gh-aw-node","digest":"sha256:11c2c544876cdbaffefe0f7f1283b74838c209654b4934a78e23ed11f750490f","pinned_image":"ghcr.io/github/gh-aw-node@sha256:11c2c544876cdbaffefe0f7f1283b74838c209654b4934a78e23ed11f750490f"},{"image":"ghcr.io/github/github-mcp-server:v2.3.0","digest":"sha256:f8ee4dedc7d5c8cb32854ab91cc92a31c55a8a5510708cf8742e9f9427588ca6","pinned_image":"ghcr.io/github/github-mcp-server:v2.3.0@sha256:f8ee4dedc7d5c8cb32854ab91cc92a31c55a8a5510708cf8742e9f9427588ca6"}],"mcp_servers":[{"name":"safeoutputs","tools":["create_issue","noop","report_incomplete","report_missing_data","report_missing_tool"]},{"name":"work-queue","tools":["work_queue_claim_finish","work_queue_dispatch_next","work_queue_read","work_queue_submit"]}],"threat_detection":{"mode":"enabled"},"admission":false,"work_queue":{"worker":true},"agent_metadata":{"d0b9e7072036c3cc9c38":{"name":"W3C Specification"},"fbd10cd783979952bdc7":{"name":"Agentic Workflows"}}}
 # This file was automatically generated by gh-aw (v1.4.8). DO NOT EDIT. To debug this workflow, load the skill at https://github.com/github/gh-aw/blob/main/debug.md
 #
 #    ___                   _   _
@@ -29,17 +29,13 @@
 #
 # Resolved workflow manifest:
 #   Imports:
-#     - shared/control.md
+#     - shared/control-wq.md
 #
 # Frontmatter env variables:
-#   - CAO_CAMPAIGN: shared/control.md
-#   - CAO_ROLE: shared/control.md
-#   - CAO_WORKER: shared/control.md
-#   - CAO_WORKFLOW: shared/control.md
-#   - GH_AW_SAFE_OUTPUT_MODE: (main workflow)
-#   - REVIEW_OUTPUT_REPO: (main workflow)
-#   - SAFE_OUTPUT_REPO: (main workflow)
-#   - TARGET_REPO: (main workflow)
+#   - CAO_CAMPAIGN: shared/control-wq.md
+#   - CAO_ROLE: shared/control-wq.md
+#   - CAO_WORKER: shared/control-wq.md
+#   - CAO_WORKFLOW: shared/control-wq.md
 #
 # Secrets used:
 #   - GH_AW_DEFAULT_OTLP_ENDPOINT
@@ -53,6 +49,8 @@
 #   - GITHUB_TOKEN
 #
 # Custom actions used:
+#   - actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+#   - actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
 #   - actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 #   - actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
 #   - actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
@@ -85,51 +83,31 @@ on:
   # skip-if-match: "is:pr is:open \"gh-aw-workflow-id: self-care-docs-build-time-investigator\" in:body" # Skip-if-match processed as search check in pre-activation job
   workflow_dispatch:
     inputs:
+      work_queue_assignment:
+        default: ""
+        description: "Trusted work queue assignment (Reserved for Agentic Workflows)."
+        required: false
+        type: string
       aw_context:
         default: ""
         description: "Agent caller context (Reserved for Agentic Workflows)."
         required: false
-        type: string
-      batch_label:
-        type: string
-      central_repo:
-        type: string
-      control_plane_run_url:
-        type: string
-      correlation_id:
-        type: string
-      max_repos:
-        type: number
-      rollout_percent:
-        type: number
-      safe_output_mode:
-        required: true
-        type: string
-      safe_output_repo:
-        required: true
-        type: string
-      target_repo:
-        required: true
         type: string
 
 # Jobs receive only their explicitly declared permissions.
 permissions: {}
 
 concurrency:
-  cancel-in-progress: true
-  group: ${{ github.workflow }}-${{ inputs.target_repo }}
+  group: "gh-aw-${{ github.workflow }}"
+  queue: max
 
-run-name: SelfCare docs build time · ${{ inputs.target_repo }} · ${{ inputs.safe_output_mode || 'review' }}
+run-name: "${{ github.event_name == 'workflow_dispatch' && inputs.work_queue_assignment != '' && format('gh-aw work-queue {0}', fromJSON(inputs.work_queue_assignment).dispatch_id) || 'gh-aw work-queue unassigned' }}"
 
 env:
   CAO_CAMPAIGN: self-care
   CAO_ROLE: worker
   CAO_WORKER: docs-build-time-investigator
   CAO_WORKFLOW: __none__
-  GH_AW_SAFE_OUTPUT_MODE: ${{ inputs.safe_output_mode || 'review' }}
-  REVIEW_OUTPUT_REPO: ${{ inputs.safe_output_repo || github.repository }}
-  SAFE_OUTPUT_REPO: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}
-  TARGET_REPO: ${{ inputs.target_repo || '' }}
   OTEL_EXPORTER_OTLP_ENDPOINT: ${{ secrets.GH_AW_DEFAULT_OTLP_ENDPOINT || vars.GH_AW_DEFAULT_OTLP_ENDPOINT }}
   OTEL_EXPORTER_OTLP_PROTOCOL: ${{ vars.OTEL_EXPORTER_OTLP_PROTOCOL }}
   GH_AW_OTEL_METRICS: ${{ vars.GH_AW_OTEL_METRICS || 'true' }}
@@ -150,7 +128,7 @@ jobs:
     # Permissions for the activation job (workflow permissions default to none).
     permissions:
       actions: read # Read workflow runs and artifacts for workflow context.
-      contents: read
+      contents: write # Create or update repository contents.
       id-token: write # Request an OIDC token for authenticated services.
       issues: write # Create or update issues and comments.
     env:
@@ -168,6 +146,7 @@ jobs:
       setup-span-id: ${{ steps.setup.outputs.span-id }}
       setup-trace-id: ${{ steps.setup.outputs.trace-id }}
       stale_lock_file_failed: ${{ steps.check-lock-file.outputs.stale_lock_file_failed == 'true' }}
+      work_queue_assignment_settled: ${{ steps.work_queue_snapshot.outputs.work_queue_assignment_settled }}
     steps:
       - name: Setup Scripts
         id: setup
@@ -209,6 +188,7 @@ jobs:
           GH_AW_INFO_AGENT_RUNTIME: ""
           GH_AW_INFO_MODEL_CONFIG: '{"routing":{"enabled":true,"goal":"cost","mode":"auto","requested":"router"},"models":{"allowed":[],"blocked":[]},"max_ai_credits_source":"frontmatter"}'
           GH_AW_INFO_MAX_AI_CREDITS: "400"
+          GH_AW_INFO_CACHE_MEMORY: "true"
           GH_AW_COMPILED_STRICT: "true"
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
@@ -312,16 +292,13 @@ jobs:
           GH_AW_GITHUB_RUN_NUMBER: ${{ github.run_number }}
           GH_AW_GITHUB_SERVER_URL: ${{ github.server_url }}
           GH_AW_GITHUB_WORKSPACE: ${{ github.workspace }}
-          GH_AW_INPUTS_CENTRAL_REPO: ${{ inputs.central_repo }}
-          GH_AW_INPUTS_CONTROL_PLANE_RUN_URL: ${{ inputs.control_plane_run_url }}
-          GH_AW_INPUTS_CORRELATION_ID: ${{ inputs.correlation_id }}
           GH_AW_OTEL_METRICS: ""
           GH_AW_OTLP_ENDPOINTS: ""
           GH_AW_OTLP_IF_MISSING: ""
           GH_AW_OTLP_LOGS_ENABLED: ""
           GH_AW_OTLP_LOGS_MAX_BYTES: ""
           GH_AW_PROMPT: ${{ runner.temp }}/gh-aw/aw-prompts/prompt.txt
-          GH_AW_PROMPT_CONFIG: "{\"items\":[{\"content_env\":\"GH_AW_PROMPT_CONTENT_0000\"},{\"file\":\"xpia.md\"},{\"file\":\"temp_folder_prompt.md\"},{\"file\":\"markdown.md\"},{\"file\":\"repo_memory_prompt.md\"},{\"file\":\"safe_outputs_mcp_transport_prompt.md\"},{\"file\":\"safe_outputs_prompt.md\"},{\"content_env\":\"GH_AW_PROMPT_CONTENT_0001\"},{\"content_env\":\"GH_AW_PROMPT_CONTENT_0002\"},{\"file\":\"mcp_cli_tools_with_safeoutputs_prompt.md\"},{\"content_env\":\"GH_AW_PROMPT_CONTENT_0003\"},{\"file\":\"cli_proxy_with_safeoutputs_prompt.md\"},{\"content_env\":\"GH_AW_PROMPT_CONTENT_0004\"},{\"content_env\":\"GH_AW_PROMPT_CONTENT_0005\"},{\"author_file\":\".github/workflows/self-care-docs-build-time-investigator.md\"}],\"system_item_count\":13,\"author_expressions\":{\"github.repository\":\"GH_AW_GITHUB_REPOSITORY\",\"github.run_id\":\"GH_AW_GITHUB_RUN_ID\",\"github.run_number\":\"GH_AW_GITHUB_RUN_NUMBER\",\"github.server_url\":\"GH_AW_GITHUB_SERVER_URL\",\"inputs.central_repo\":\"GH_AW_INPUTS_CENTRAL_REPO\",\"inputs.control_plane_run_url\":\"GH_AW_INPUTS_CONTROL_PLANE_RUN_URL\",\"inputs.correlation_id\":\"GH_AW_INPUTS_CORRELATION_ID\"}}"
+          GH_AW_PROMPT_CONFIG: "{\"items\":[{\"content_env\":\"GH_AW_PROMPT_CONTENT_0000\"},{\"file\":\"xpia.md\"},{\"file\":\"temp_folder_prompt.md\"},{\"file\":\"markdown.md\"},{\"file\":\"cache_memory_prompt.md\"},{\"file\":\"safe_outputs_mcp_transport_prompt.md\"},{\"file\":\"safe_outputs_prompt.md\"},{\"content_env\":\"GH_AW_PROMPT_CONTENT_0001\"},{\"content_env\":\"GH_AW_PROMPT_CONTENT_0002\"},{\"file\":\"mcp_cli_tools_with_safeoutputs_prompt.md\"},{\"content_env\":\"GH_AW_PROMPT_CONTENT_0003\"},{\"file\":\"cli_proxy_with_safeoutputs_prompt.md\"},{\"content_env\":\"GH_AW_PROMPT_CONTENT_0004\"},{\"content_env\":\"GH_AW_PROMPT_CONTENT_0005\"},{\"author_file\":\".github/workflows/self-care-docs-build-time-investigator.md\"}],\"system_item_count\":13,\"author_expressions\":{\"github.repository\":\"GH_AW_GITHUB_REPOSITORY\",\"github.run_id\":\"GH_AW_GITHUB_RUN_ID\",\"github.run_number\":\"GH_AW_GITHUB_RUN_NUMBER\",\"github.server_url\":\"GH_AW_GITHUB_SERVER_URL\"}}"
           GH_AW_PROMPT_CONTENT_0000: |
             <system>
           GH_AW_PROMPT_CONTENT_0001: |
@@ -335,13 +312,7 @@ jobs:
           GH_AW_PROMPT_CONTENT_0005: |
             Read `/tmp/gh-aw/agent/control-precompute.json` before making control decisions. Treat it as authoritative for `control_role`, campaign enablement state, target repository inputs, safe-output routing, and worker workflow availability.
 
-            If `control_role` is `direct`, execute the importing operation's mission only against `candidate_repositories`. The versioned `authority_envelope` records the exact run and policy binding, scoped target/mode/destination grants, and required enforcement controls. Do not discover more targets, dispatch work, or treat this record as a credential or new gh-aw capability. Use each candidate's output routing. Multiple targets are supported only for review into one common review destination; live execution requires one explicit `target_repo` and compiled target-bound safe outputs. If compiled tools, credentials, or safe outputs cannot perform the admitted work, report incomplete rather than substituting another destination or mechanism. Skip all campaign and standalone instructions below.
-
-            If `control_role` is `standalone`, execute the importing workflow's mission directly against only `candidate_repositories` from precompute. This is a complete, deterministically admitted set, already narrowed by scope, inventory cell and batch, rollout percentage, and `max_repos`; do not discover additional repositories, dispatch workflows, or invent campaign/worker identities or dispatcher correlation. Process at most `effective_max_repos` targets. Use each candidate's `safe_output_mode` and `safe_output_repo`, never a raw input or the run's default in place of that target's routing. Review candidates permit proposals only in their admitted review repository; live candidates permit only the importing workflow's compiled safe outputs against that candidate. CAO does not provision extra credentials, tools, or output capabilities for fleet execution. If required evidence or a declared output cannot be accessed within the compiled capabilities, report incomplete instead of falling back to another repository or output channel. If the admitted set is empty, call `noop`. Skip all orchestrator dispatch instructions below.
-
-            If `control_role` is `worker`, this workflow is a dispatched worker. Do not select repositories and do not dispatch workflows. Use the importing workflow's mission instructions, and treat `target_repo`, `safe_output_mode`, `safe_output_repo`, `correlation_id`, `central_repo`, and `control_plane_run_url` as the standard control-plane envelope. When `correlation_id` is present, append one final blockquote line to safe-output issues, pull requests, or comments: `> cao: <central_repo>, correlation: [<correlation_id>](<control_plane_run_url>)`. Use the envelope values, not the placeholder text. Replace any importing workflow's `### Control Plane` section requirement with this footer; do not include both. Safe outputs are created in `SAFE_OUTPUT_REPO`.
-
-            If `safe_output_mode` is `debug`, this is a manually launched single-target worker, not a dispatcher run. Follow the mission's live analysis and proposed-output path, but never perform direct writes: every declared safe output is forcibly staged by gh-aw and is only a preview. Automatic activation/failure issues are disabled. Repository-memory staging is owned by gh-aw, not CAO. Use only the admitted `target_repo` and `safe_output_repo`; do not discover targets or dispatch work. There is no originating orchestrator, so leave correlation fields empty and do not invent a Control Plane footer. Debug does not grant live authority.
+            If `control_role` is `worker`, this workflow is a work-queue worker launched for exactly one Claim. Do not select repositories, dispatch workflows, or call `work_queue_submit`. Trusted pre-activation resolved the CAO envelope from the Claim's Work payload and CAO admission validated it; read `target_repo`, `safe_output_mode`, `safe_output_repo`, `correlation_id`, `central_repo`, and `control_plane_run_url` only from `/tmp/gh-aw/agent/control-precompute.json`, never from the Work payload, `work_queue_read`, or workflow inputs. `target_repo` and `safe_output_repo` are always this repository. Append one final blockquote line to safe-output issues, pull requests, or comments: `> cao: <central_repo>, correlation: [<correlation_id>](<control_plane_run_url>)`, using the precompute values. Replace any importing workflow's `### Control Plane` section requirement with this footer; do not include both. Scope every safe output to the assignment's single Claim. After staging the mission's terminal safe output (its issue, pull request, comment, `noop`, or `report_incomplete`), call `work_queue_claim_finish` with `{"outcome":"completed"}`; call it with `{"outcome":"failed"}` only when no terminal safe output could be staged. Staged outputs are applied only for a `completed` Claim.
 
             Every human-facing durable worker output must be concise, easy to scan, and use progressive disclosure. Begin directly with a short, plain-language executive summary of the decision-relevant result, critical findings, key metrics, and recommended next action; do not add a heading for this opening summary. Immediately follow it with one visible `**Action:**` sentence that says who should do what next and the acceptance check. When a repository change can be delegated safely, tell the maintainer to assign the issue to Copilot and provide the exact prompt inside `<details><summary><b>Agent prompt</b></summary>...</details>`. When human judgment or authority is required, name the reviewer and decision instead; when no action is required, say `**Action:** None.` Keep only the summary, action, and critical findings visible. Put non-essential background, verbose supporting evidence, logs, secondary metrics, and per-item breakdowns inside clearly named `<details><summary>...</summary>...</details>` sections. In comments and reviews, use `###` for every heading; never use `#`, `##`, or `####` and deeper headings. Put every Markdown table inside a clearly named `<details>` element. Do not repeat the summary or add a table of contents. Metadata markers may precede the opening summary when another contract requires them.
 
@@ -355,7 +326,7 @@ jobs:
 
             Minimize GitHub API traffic when collecting evidence. Reuse data already fetched in the current run; for direct REST requests, persist response `ETag` values and send them as `If-None-Match` on subsequent requests so unchanged data receives a lightweight `304 Not Modified` response. When related data spans multiple repositories or resources, prefer one bounded GraphQL query selecting only the required fields over repeated REST lookups. These optimizations do not authorize extra scope, replace precomputed inventory, or justify polling after a rate limit.
 
-            If a worker encounters an API rate limit, exhausted AI Credit budget, or another resource limit after the agent starts, stop additional API and model work. Do not loop, wait for replenishment, or redispatch itself. Preserve any correlation data already available and report the run as incomplete with the limiting resource and unresolved work. If the runtime rejects the run before the agent starts, the failed GitHub Actions run is the audit record. A later schedule or authorized manual run is a new attempt; this workflow has no durable internal queue.
+            If a worker encounters an API rate limit, exhausted AI Credit budget, or another resource limit after the agent starts, stop additional API and model work. Do not loop, wait for replenishment, or redispatch itself. Preserve any correlation data already available and report the run as incomplete with the limiting resource and unresolved work. If the runtime rejects the run before the agent starts, the failed GitHub Actions run is the audit record. A later orchestrator run may submit new Work; the queue does not retry a Claim beyond the pool's configured attempts.
 
             In `review` mode, built-in safe outputs operate against `SAFE_OUTPUT_REPO`. Never pass an issue, pull request, discussion, comment, or other item identifier from `target_repo` to an item-based safe output scoped to `SAFE_OUTPUT_REPO`; use an item-based output only after verifying that the item exists in `SAFE_OUTPUT_REPO`. Report findings about an item in `target_repo` by creating an issue in `SAFE_OUTPUT_REPO` that contains the review guidance and identifies the target repository and item without creating a cross-reference in the target item's timeline. Render the target reference as inline code or plain text that GitHub will not autolink; do not use a Markdown link or autolink. Represent target-bound git mutations through the existing artifact-backed review-bundle mechanism. These review-mode routing rules do not change `live` mode behavior.
 
@@ -393,19 +364,15 @@ jobs:
 
             4. If no eligible target repositories are found, dispatch zero workers and report the targeting decision.
 
-            5. Dispatch each eligible worker workflow for each selected target repository with this standard input envelope:
-              - call the configured `dispatch-workflow` tool from `<safe-output-tools>`; its name is the worker workflow slug with hyphens replaced by underscores
-              - do not use `gh workflow run` or the Actions workflow-dispatch API; those bypass safe-output validation and do not count as safe outputs
-              - when using shell transport, pipe the final JSON envelope to `safeoutputs <tool_name> .`; never invoke `<tool_name>`, `noop`, or `report_incomplete` as a bare shell command
-              - `target_repo`: selected target repository
-              - `safe_output_mode`: `effective_safe_output_mode`
-              - `safe_output_repo`: `effective_safe_output_repo`
-              - `correlation_id`: `__GH_AW_GITHUB_RUN_ID__-__GH_AW_GITHUB_RUN_NUMBER__`
-              - `central_repo`: `__GH_AW_GITHUB_REPOSITORY__`
-              - `control_plane_run_url`: `__GH_AW_GITHUB_SERVER_URL__/__GH_AW_GITHUB_REPOSITORY__/actions/runs/__GH_AW_GITHUB_RUN_ID__`
-              - `batch_label`: omitted unless a worker requires it
+            5. Queue each eligible worker workflow for each selected target repository:
+              - use the pool and dispatch request stated in the importing workflow's `## Work queue` section
+              - call `work_queue_read` with `{"pool":"<pool>","limit":64}`; when Work for the same `worker_profile` and payload `target_repo` is `available` or `claimed`, do not submit it again and record that pair as deferred `already queued`
+              - call `work_queue_submit` once with one node per remaining pair: `{"pool":"<pool>","worker_profile":"<worker workflow ID>","payload":{"title":"<worker workflow ID> · <target_repo>","target_repo":"<selected target>","safe_output_mode":"<effective_safe_output_mode>","safe_output_repo":"<effective_safe_output_repo>","correlation_id":"__GH_AW_GITHUB_RUN_ID__-__GH_AW_GITHUB_RUN_NUMBER__","central_repo":"__GH_AW_GITHUB_REPOSITORY__","control_plane_run_url":"__GH_AW_GITHUB_SERVER_URL__/__GH_AW_GITHUB_REPOSITORY__/actions/runs/__GH_AW_GITHUB_RUN_ID__"}}`; the payload must contain exactly these seven string fields; omit `graph_id`, `node_key`, `priority`, and every other node field
+              - always call `work_queue_dispatch_next` exactly once with the importing workflow's stated dispatch request, even when nothing was submitted or the campaign is disabled; a dispatcher run that stages no queue intent fails
+              - never call a `dispatch-workflow` tool, `gh workflow run`, or the Actions dispatch API; the queue's trusted controls launch workers
+              - when using shell transport, invoke the tools as `work-queue <tool_name> '<JSON>'`; never invoke a tool name as a bare shell command
 
-              If a dispatch fails or is rate-limited, do not retry it in the same run. Record that target and worker as deferred, continue only when doing so stays within all remaining caps, and report the partial outcome as incomplete.
+              If a queue tool call fails, do not retry it in the same run. Record the affected pairs as deferred and report the outcome as incomplete with `report_incomplete`. When no Work was submitted and nothing failed, call `noop`.
 
             6. Finish with the exact report structure below. Keep every heading and field, using `0`, `none`, or `not applicable` rather than omitting empty fields. Use the exact `total_repositories_scanned` value from precompute; compute eligible candidates after applying repository exclusions and before ranking or `max_repos`.
 
@@ -438,18 +405,16 @@ jobs:
               <concise result, no-op explanation, or incomplete reason>
               ```
 
+              In `### Dispatches`, `Dispatched` counts submitted Work; `Details` lists each target-to-worker pair as `queued` or `deferred (<reason>)`.
+
               Campaign-specific completion instructions may add details to this report but must not rename or omit its standard fields.
-          GH_AW_PROMPT_ENV: "[\"GH_AW_ACTIONS_DIR\",\"GH_AW_EXPR_0FB38B2A\",\"GH_AW_EXPR_76DF9333\",\"GH_AW_EXPR_77C1A4D2\",\"GH_AW_EXPR_7C248226\",\"GH_AW_EXPR_C19C384F\",\"GH_AW_GITHUB_ACTOR\",\"GH_AW_GITHUB_REPOSITORY\",\"GH_AW_GITHUB_RUN_ID\",\"GH_AW_GITHUB_RUN_NUMBER\",\"GH_AW_GITHUB_SERVER_URL\",\"GH_AW_GITHUB_WORKSPACE\",\"GH_AW_INPUTS_CENTRAL_REPO\",\"GH_AW_INPUTS_CONTROL_PLANE_RUN_URL\",\"GH_AW_INPUTS_CORRELATION_ID\",\"GH_AW_PROMPT\",\"GH_AW_PROMPT_CONFIG\",\"GH_AW_PROMPT_CONTENT_0000\",\"GH_AW_PROMPT_CONTENT_0001\",\"GH_AW_PROMPT_CONTENT_0002\",\"GH_AW_PROMPT_CONTENT_0003\",\"GH_AW_PROMPT_CONTENT_0004\",\"GH_AW_PROMPT_CONTENT_0005\",\"GH_AW_SAFE_OUTPUTS\"]"
+          GH_AW_PROMPT_ENV: "[\"GH_AW_ACTIONS_DIR\",\"GH_AW_EXPR_0FB38B2A\",\"GH_AW_EXPR_76DF9333\",\"GH_AW_EXPR_77C1A4D2\",\"GH_AW_EXPR_7C248226\",\"GH_AW_EXPR_C19C384F\",\"GH_AW_GITHUB_ACTOR\",\"GH_AW_GITHUB_REPOSITORY\",\"GH_AW_GITHUB_RUN_ID\",\"GH_AW_GITHUB_RUN_NUMBER\",\"GH_AW_GITHUB_SERVER_URL\",\"GH_AW_GITHUB_WORKSPACE\",\"GH_AW_PROMPT\",\"GH_AW_PROMPT_CONFIG\",\"GH_AW_PROMPT_CONTENT_0000\",\"GH_AW_PROMPT_CONTENT_0001\",\"GH_AW_PROMPT_CONTENT_0002\",\"GH_AW_PROMPT_CONTENT_0003\",\"GH_AW_PROMPT_CONTENT_0004\",\"GH_AW_PROMPT_CONTENT_0005\",\"GH_AW_SAFE_OUTPUTS\"]"
           GH_AW_SAFE_OUTPUTS: ${{ runner.temp }}/gh-aw/safeoutputs/outputs.jsonl
-          GH_AW_SAFE_OUTPUT_MODE: ""
           OTEL_EXPORTER_OTLP_ENDPOINT: ""
           OTEL_EXPORTER_OTLP_HEADERS: ""
           OTEL_EXPORTER_OTLP_PROTOCOL: ""
           OTEL_RESOURCE_ATTRIBUTES: ""
           OTEL_SERVICE_NAME: ""
-          REVIEW_OUTPUT_REPO: ""
-          SAFE_OUTPUT_REPO: ""
-          TARGET_REPO: ""
       - name: Interpolate variables and render templates
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
@@ -458,13 +423,16 @@ jobs:
             const { setupPromptGlobals } = require(process.env.GH_AW_ACTIONS_DIR + '/setup_prompt_globals.cjs');
             setupPromptGlobals(core, context);
             const { main } = require(process.env.GH_AW_ACTIONS_DIR + '/interpolate_prompt.cjs');
-            await main({ authorExpressions: {"github.repository":"GH_AW_GITHUB_REPOSITORY","github.run_id":"GH_AW_GITHUB_RUN_ID","github.run_number":"GH_AW_GITHUB_RUN_NUMBER","github.server_url":"GH_AW_GITHUB_SERVER_URL","inputs.central_repo":"GH_AW_INPUTS_CENTRAL_REPO","inputs.control_plane_run_url":"GH_AW_INPUTS_CONTROL_PLANE_RUN_URL","inputs.correlation_id":"GH_AW_INPUTS_CORRELATION_ID","needs.pre_activation.outputs.activated":"GH_AW_NEEDS_PRE_ACTIVATION_OUTPUTS_ACTIVATED"} });
+            await main({ authorExpressions: {"github.repository":"GH_AW_GITHUB_REPOSITORY","github.run_id":"GH_AW_GITHUB_RUN_ID","github.run_number":"GH_AW_GITHUB_RUN_NUMBER","github.server_url":"GH_AW_GITHUB_SERVER_URL","needs.pre_activation.outputs.activated":"GH_AW_NEEDS_PRE_ACTIVATION_OUTPUTS_ACTIVATED"} });
         env:
           CAO_CAMPAIGN: ""
           CAO_ROLE: ""
           CAO_WORKER: ""
           CAO_WORKFLOW: ""
           GH_AW_ACTIONS_DIR: ${{ runner.temp }}/gh-aw/actions
+          GH_AW_ALLOWED_EXTENSIONS: ""
+          GH_AW_CACHE_DESCRIPTION: ""
+          GH_AW_CACHE_DIR: /tmp/gh-aw/cache-memory/
           GH_AW_ENGINE_ID: pi
           GH_AW_EXPR_0FB38B2A: ${{ fromJSON(steps.generate_aw_info.outputs.aw_context || '{}').issue_status || (github.event_name == 'issues' && github.event.action == 'status_changed' && github.event.issue != null && github.event.issue.status != null) }}
           GH_AW_EXPR_76DF9333: ${{ github.event.pull_request.number || (fromJSON(steps.generate_aw_info.outputs.aw_context || '{}').item_type == 'pull_request' && fromJSON(steps.generate_aw_info.outputs.aw_context || '{}').item_number) }}
@@ -477,23 +445,7 @@ jobs:
           GH_AW_GITHUB_RUN_NUMBER: ${{ github.run_number }}
           GH_AW_GITHUB_SERVER_URL: ${{ github.server_url }}
           GH_AW_GITHUB_WORKSPACE: ${{ github.workspace }}
-          GH_AW_INPUTS_CENTRAL_REPO: ${{ inputs.central_repo }}
-          GH_AW_INPUTS_CONTROL_PLANE_RUN_URL: ${{ inputs.control_plane_run_url }}
-          GH_AW_INPUTS_CORRELATION_ID: ${{ inputs.correlation_id }}
           GH_AW_MCP_CLI_SERVERS_LIST: "- `safeoutputs` — run `safeoutputs --help` to see available tools"
-          GH_AW_MEMORY_BRANCH_NAME: memory/self-care-docs-build-time
-          GH_AW_MEMORY_CONSTRAINTS: |
-
-
-            **Constraints:**
-            - **Allowed Files**: Only files matching patterns: *.json
-            - **Max File Size**: 102400 bytes (0.10 MB) per file
-            - **Max File Count**: 100 files per commit
-            - **Max Patch Size**: 51200 bytes (50 KB) total per push (max: 1024 KB)
-
-          GH_AW_MEMORY_DESCRIPTION: " Historical dashboard build-time evidence and suggestion rotation"
-          GH_AW_MEMORY_DIR: /tmp/gh-aw/repo-memory/default/
-          GH_AW_MEMORY_TARGET_REPO: " of the current repository"
           GH_AW_NEEDS_PRE_ACTIVATION_OUTPUTS_ACTIVATED: ${{ needs.pre_activation.outputs.activated }}
           GH_AW_OTEL_METRICS: ""
           GH_AW_OTLP_ENDPOINTS: ""
@@ -501,21 +453,16 @@ jobs:
           GH_AW_OTLP_LOGS_ENABLED: ""
           GH_AW_OTLP_LOGS_MAX_BYTES: ""
           GH_AW_PROMPT: ${{ runner.temp }}/gh-aw/aw-prompts/prompt.txt
-          GH_AW_PROMPT_ENV: "[\"GH_AW_ENGINE_ID\",\"GH_AW_EXPR_0FB38B2A\",\"GH_AW_EXPR_76DF9333\",\"GH_AW_EXPR_77C1A4D2\",\"GH_AW_EXPR_7C248226\",\"GH_AW_EXPR_C19C384F\",\"GH_AW_GITHUB_ACTOR\",\"GH_AW_GITHUB_REPOSITORY\",\"GH_AW_GITHUB_RUN_ID\",\"GH_AW_GITHUB_RUN_NUMBER\",\"GH_AW_GITHUB_SERVER_URL\",\"GH_AW_GITHUB_WORKSPACE\",\"GH_AW_INPUTS_CENTRAL_REPO\",\"GH_AW_INPUTS_CONTROL_PLANE_RUN_URL\",\"GH_AW_INPUTS_CORRELATION_ID\",\"GH_AW_MCP_CLI_SERVERS_LIST\",\"GH_AW_MEMORY_BRANCH_NAME\",\"GH_AW_MEMORY_CONSTRAINTS\",\"GH_AW_MEMORY_DESCRIPTION\",\"GH_AW_MEMORY_DIR\",\"GH_AW_MEMORY_TARGET_REPO\",\"GH_AW_NEEDS_PRE_ACTIVATION_OUTPUTS_ACTIVATED\",\"GH_AW_PROMPT\",\"GH_AW_SKILL_DIR\",\"GH_AW_SKILL_EXT\",\"GH_AW_SUB_AGENT_DIR\",\"GH_AW_SUB_AGENT_EXT\",\"GH_AW_WIKI_NOTE\"]"
-          GH_AW_SAFE_OUTPUT_MODE: ""
+          GH_AW_PROMPT_ENV: "[\"GH_AW_ALLOWED_EXTENSIONS\",\"GH_AW_CACHE_DESCRIPTION\",\"GH_AW_CACHE_DIR\",\"GH_AW_ENGINE_ID\",\"GH_AW_EXPR_0FB38B2A\",\"GH_AW_EXPR_76DF9333\",\"GH_AW_EXPR_77C1A4D2\",\"GH_AW_EXPR_7C248226\",\"GH_AW_EXPR_C19C384F\",\"GH_AW_GITHUB_ACTOR\",\"GH_AW_GITHUB_REPOSITORY\",\"GH_AW_GITHUB_RUN_ID\",\"GH_AW_GITHUB_RUN_NUMBER\",\"GH_AW_GITHUB_SERVER_URL\",\"GH_AW_GITHUB_WORKSPACE\",\"GH_AW_MCP_CLI_SERVERS_LIST\",\"GH_AW_NEEDS_PRE_ACTIVATION_OUTPUTS_ACTIVATED\",\"GH_AW_PROMPT\",\"GH_AW_SKILL_DIR\",\"GH_AW_SKILL_EXT\",\"GH_AW_SUB_AGENT_DIR\",\"GH_AW_SUB_AGENT_EXT\"]"
           GH_AW_SKILL_DIR: .pi/skills
           GH_AW_SKILL_EXT: /SKILL.md
           GH_AW_SUB_AGENT_DIR: .pi/agents
           GH_AW_SUB_AGENT_EXT: .md
-          GH_AW_WIKI_NOTE: ""
           OTEL_EXPORTER_OTLP_ENDPOINT: ""
           OTEL_EXPORTER_OTLP_HEADERS: ""
           OTEL_EXPORTER_OTLP_PROTOCOL: ""
           OTEL_RESOURCE_ATTRIBUTES: ""
           OTEL_SERVICE_NAME: ""
-          REVIEW_OUTPUT_REPO: ""
-          SAFE_OUTPUT_REPO: ""
-          TARGET_REPO: ""
       - name: Substitute placeholders
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
@@ -530,6 +477,9 @@ jobs:
             return await substitutePlaceholders({
               file: process.env.GH_AW_PROMPT,
               substitutions: {
+                GH_AW_ALLOWED_EXTENSIONS: process.env.GH_AW_ALLOWED_EXTENSIONS,
+                GH_AW_CACHE_DESCRIPTION: process.env.GH_AW_CACHE_DESCRIPTION,
+                GH_AW_CACHE_DIR: process.env.GH_AW_CACHE_DIR,
                 GH_AW_EXPR_0FB38B2A: process.env.GH_AW_EXPR_0FB38B2A,
                 GH_AW_EXPR_76DF9333: process.env.GH_AW_EXPR_76DF9333,
                 GH_AW_EXPR_77C1A4D2: process.env.GH_AW_EXPR_77C1A4D2,
@@ -541,17 +491,8 @@ jobs:
                 GH_AW_GITHUB_RUN_NUMBER: process.env.GH_AW_GITHUB_RUN_NUMBER,
                 GH_AW_GITHUB_SERVER_URL: process.env.GH_AW_GITHUB_SERVER_URL,
                 GH_AW_GITHUB_WORKSPACE: process.env.GH_AW_GITHUB_WORKSPACE,
-                GH_AW_INPUTS_CENTRAL_REPO: process.env.GH_AW_INPUTS_CENTRAL_REPO,
-                GH_AW_INPUTS_CONTROL_PLANE_RUN_URL: process.env.GH_AW_INPUTS_CONTROL_PLANE_RUN_URL,
-                GH_AW_INPUTS_CORRELATION_ID: process.env.GH_AW_INPUTS_CORRELATION_ID,
                 GH_AW_MCP_CLI_SERVERS_LIST: process.env.GH_AW_MCP_CLI_SERVERS_LIST,
-                GH_AW_MEMORY_BRANCH_NAME: process.env.GH_AW_MEMORY_BRANCH_NAME,
-                GH_AW_MEMORY_CONSTRAINTS: process.env.GH_AW_MEMORY_CONSTRAINTS,
-                GH_AW_MEMORY_DESCRIPTION: process.env.GH_AW_MEMORY_DESCRIPTION,
-                GH_AW_MEMORY_DIR: process.env.GH_AW_MEMORY_DIR,
-                GH_AW_MEMORY_TARGET_REPO: process.env.GH_AW_MEMORY_TARGET_REPO,
-                GH_AW_NEEDS_PRE_ACTIVATION_OUTPUTS_ACTIVATED: process.env.GH_AW_NEEDS_PRE_ACTIVATION_OUTPUTS_ACTIVATED,
-                GH_AW_WIKI_NOTE: process.env.GH_AW_WIKI_NOTE
+                GH_AW_NEEDS_PRE_ACTIVATION_OUTPUTS_ACTIVATED: process.env.GH_AW_NEEDS_PRE_ACTIVATION_OUTPUTS_ACTIVATED
               }
             });
         env:
@@ -560,6 +501,9 @@ jobs:
           CAO_WORKER: ""
           CAO_WORKFLOW: ""
           GH_AW_ACTIONS_DIR: ${{ runner.temp }}/gh-aw/actions
+          GH_AW_ALLOWED_EXTENSIONS: ""
+          GH_AW_CACHE_DESCRIPTION: ""
+          GH_AW_CACHE_DIR: /tmp/gh-aw/cache-memory/
           GH_AW_EXPR_0FB38B2A: ${{ fromJSON(steps.generate_aw_info.outputs.aw_context || '{}').issue_status || (github.event_name == 'issues' && github.event.action == 'status_changed' && github.event.issue != null && github.event.issue.status != null) }}
           GH_AW_EXPR_76DF9333: ${{ github.event.pull_request.number || (fromJSON(steps.generate_aw_info.outputs.aw_context || '{}').item_type == 'pull_request' && fromJSON(steps.generate_aw_info.outputs.aw_context || '{}').item_number) }}
           GH_AW_EXPR_77C1A4D2: ${{ github.event.comment.id || fromJSON(steps.generate_aw_info.outputs.aw_context || '{}').comment_id }}
@@ -571,23 +515,7 @@ jobs:
           GH_AW_GITHUB_RUN_NUMBER: ${{ github.run_number }}
           GH_AW_GITHUB_SERVER_URL: ${{ github.server_url }}
           GH_AW_GITHUB_WORKSPACE: ${{ github.workspace }}
-          GH_AW_INPUTS_CENTRAL_REPO: ${{ inputs.central_repo }}
-          GH_AW_INPUTS_CONTROL_PLANE_RUN_URL: ${{ inputs.control_plane_run_url }}
-          GH_AW_INPUTS_CORRELATION_ID: ${{ inputs.correlation_id }}
           GH_AW_MCP_CLI_SERVERS_LIST: "- `safeoutputs` — run `safeoutputs --help` to see available tools"
-          GH_AW_MEMORY_BRANCH_NAME: memory/self-care-docs-build-time
-          GH_AW_MEMORY_CONSTRAINTS: |
-
-
-            **Constraints:**
-            - **Allowed Files**: Only files matching patterns: *.json
-            - **Max File Size**: 102400 bytes (0.10 MB) per file
-            - **Max File Count**: 100 files per commit
-            - **Max Patch Size**: 51200 bytes (50 KB) total per push (max: 1024 KB)
-
-          GH_AW_MEMORY_DESCRIPTION: " Historical dashboard build-time evidence and suggestion rotation"
-          GH_AW_MEMORY_DIR: /tmp/gh-aw/repo-memory/default/
-          GH_AW_MEMORY_TARGET_REPO: " of the current repository"
           GH_AW_NEEDS_PRE_ACTIVATION_OUTPUTS_ACTIVATED: ${{ needs.pre_activation.outputs.activated }}
           GH_AW_OTEL_METRICS: ""
           GH_AW_OTLP_ENDPOINTS: ""
@@ -595,17 +523,12 @@ jobs:
           GH_AW_OTLP_LOGS_ENABLED: ""
           GH_AW_OTLP_LOGS_MAX_BYTES: ""
           GH_AW_PROMPT: ${{ runner.temp }}/gh-aw/aw-prompts/prompt.txt
-          GH_AW_PROMPT_ENV: "[\"GH_AW_EXPR_0FB38B2A\",\"GH_AW_EXPR_76DF9333\",\"GH_AW_EXPR_77C1A4D2\",\"GH_AW_EXPR_7C248226\",\"GH_AW_EXPR_C19C384F\",\"GH_AW_GITHUB_ACTOR\",\"GH_AW_GITHUB_REPOSITORY\",\"GH_AW_GITHUB_RUN_ID\",\"GH_AW_GITHUB_RUN_NUMBER\",\"GH_AW_GITHUB_SERVER_URL\",\"GH_AW_GITHUB_WORKSPACE\",\"GH_AW_INPUTS_CENTRAL_REPO\",\"GH_AW_INPUTS_CONTROL_PLANE_RUN_URL\",\"GH_AW_INPUTS_CORRELATION_ID\",\"GH_AW_MCP_CLI_SERVERS_LIST\",\"GH_AW_MEMORY_BRANCH_NAME\",\"GH_AW_MEMORY_CONSTRAINTS\",\"GH_AW_MEMORY_DESCRIPTION\",\"GH_AW_MEMORY_DIR\",\"GH_AW_MEMORY_TARGET_REPO\",\"GH_AW_NEEDS_PRE_ACTIVATION_OUTPUTS_ACTIVATED\",\"GH_AW_PROMPT\",\"GH_AW_WIKI_NOTE\"]"
-          GH_AW_SAFE_OUTPUT_MODE: ""
-          GH_AW_WIKI_NOTE: ""
+          GH_AW_PROMPT_ENV: "[\"GH_AW_ALLOWED_EXTENSIONS\",\"GH_AW_CACHE_DESCRIPTION\",\"GH_AW_CACHE_DIR\",\"GH_AW_EXPR_0FB38B2A\",\"GH_AW_EXPR_76DF9333\",\"GH_AW_EXPR_77C1A4D2\",\"GH_AW_EXPR_7C248226\",\"GH_AW_EXPR_C19C384F\",\"GH_AW_GITHUB_ACTOR\",\"GH_AW_GITHUB_REPOSITORY\",\"GH_AW_GITHUB_RUN_ID\",\"GH_AW_GITHUB_RUN_NUMBER\",\"GH_AW_GITHUB_SERVER_URL\",\"GH_AW_GITHUB_WORKSPACE\",\"GH_AW_MCP_CLI_SERVERS_LIST\",\"GH_AW_NEEDS_PRE_ACTIVATION_OUTPUTS_ACTIVATED\",\"GH_AW_PROMPT\"]"
           OTEL_EXPORTER_OTLP_ENDPOINT: ""
           OTEL_EXPORTER_OTLP_HEADERS: ""
           OTEL_EXPORTER_OTLP_PROTOCOL: ""
           OTEL_RESOURCE_ATTRIBUTES: ""
           OTEL_SERVICE_NAME: ""
-          REVIEW_OUTPUT_REPO: ""
-          SAFE_OUTPUT_REPO: ""
-          TARGET_REPO: ""
       - name: Validate prompt placeholders
         run: |
           bash "${RUNNER_TEMP}/gh-aw/actions/validate_prompt_placeholders.sh"
@@ -620,15 +543,11 @@ jobs:
           GH_AW_OTLP_LOGS_ENABLED: ""
           GH_AW_OTLP_LOGS_MAX_BYTES: ""
           GH_AW_PROMPT: ${{ runner.temp }}/gh-aw/aw-prompts/prompt.txt
-          GH_AW_SAFE_OUTPUT_MODE: ""
           OTEL_EXPORTER_OTLP_ENDPOINT: ""
           OTEL_EXPORTER_OTLP_HEADERS: ""
           OTEL_EXPORTER_OTLP_PROTOCOL: ""
           OTEL_RESOURCE_ATTRIBUTES: ""
           OTEL_SERVICE_NAME: ""
-          REVIEW_OUTPUT_REPO: ""
-          SAFE_OUTPUT_REPO: ""
-          TARGET_REPO: ""
       - name: Print prompt
         run: |
           bash "${RUNNER_TEMP}/gh-aw/actions/print_prompt_summary.sh"
@@ -643,15 +562,27 @@ jobs:
           GH_AW_OTLP_LOGS_ENABLED: ""
           GH_AW_OTLP_LOGS_MAX_BYTES: ""
           GH_AW_PROMPT: ${{ runner.temp }}/gh-aw/aw-prompts/prompt.txt
-          GH_AW_SAFE_OUTPUT_MODE: ""
           OTEL_EXPORTER_OTLP_ENDPOINT: ""
           OTEL_EXPORTER_OTLP_HEADERS: ""
           OTEL_EXPORTER_OTLP_PROTOCOL: ""
           OTEL_RESOURCE_ATTRIBUTES: ""
           OTEL_SERVICE_NAME: ""
-          REVIEW_OUTPUT_REPO: ""
-          SAFE_OUTPUT_REPO: ""
-          TARGET_REPO: ""
+      - name: Snapshot work queue state
+        id: work_queue_snapshot
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          GH_AW_WORK_QUEUE_ENABLED: "true"
+          GH_AW_WORK_QUEUE_ROLE: "worker"
+          GH_AW_WORK_QUEUE_POLICY: "{\"version\":5,\"pending_limit\":4096,\"issues\":false,\"effect_scope\":\"${{ github.repository }}\",\"workers\":[\"self-care-accessibility-checker\",\"self-care-agent-discoverability\",\"self-care-calesi-design-principles\",\"self-care-cli-consistency\",\"self-care-code-improvement\",\"self-care-dashboard-data-schema\",\"self-care-dashboard-debug-logging\",\"self-care-dashboard-language-refactor\",\"self-care-dashboard-performance\",\"self-care-dashboard-review\",\"self-care-data-acquisition-audit\",\"self-care-database-architecture\",\"self-care-docs-build-time-investigator\",\"self-care-docs-maintainer\",\"self-care-documentation-discoverability\",\"self-care-glossary\",\"self-care-pages-health\",\"self-care-primer-brand-checker\",\"self-care-reactive-ui-expert\",\"self-care-server-go-logging\",\"self-care-server-soc2\",\"self-care-specs-maintainer\"],\"pools\":{\"default\":{\"concurrency\":1,\"per_account_limit\":0,\"max_attempts\":1},\"self-care\":{\"concurrency\":22,\"per_account_limit\":0,\"max_attempts\":1}}}"
+          GH_AW_SAFE_OUTPUTS_STAGED: "${{ inputs.safe_output_mode == 'debug' }}"
+        with:
+          script: |
+            const path = require('path');
+            const actionsDir = path.join(process.env.RUNNER_TEMP, 'gh-aw', 'actions');
+            const { setupGlobals } = require(path.join(actionsDir, 'setup_globals.cjs'));
+            setupGlobals(core, github, context, exec, io, getOctokit);
+            const { main } = require(path.join(actionsDir, 'write_work_queue_snapshot.cjs'));
+            await main();
       - name: Inventory installed skills
         if: success() || failure()
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
@@ -685,6 +616,7 @@ jobs:
           include-hidden-files: true
           path: |
             /tmp/gh-aw/aw_info.json
+            /tmp/gh-aw/work-queue.snapshot.json
             /tmp/gh-aw/models.json
             /tmp/gh-aw/aw-prompts/prompt.txt
             /tmp/gh-aw/aw-prompts/system.txt
@@ -703,6 +635,7 @@ jobs:
   agent:
     name: agent
     needs: activation
+    if: needs.activation.outputs.work_queue_assignment_settled != 'true'
     runs-on: ubuntu-latest
     # Permissions for the agent job (workflow permissions default to none).
     permissions:
@@ -711,9 +644,6 @@ jobs:
       copilot-requests: write # Authenticate requests to the Copilot engine.
       issues: read # Read issues and comments for workflow context.
     cache-mode: read
-    concurrency:
-      group: "gh-aw-pi-${{ github.workflow }}-${{ github.run_id }}"
-      queue: max
     timeout-minutes: 60
     env:
       DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
@@ -734,11 +664,15 @@ jobs:
       GH_AW_RUNTIME_FEATURES: ${{ vars.GH_AW_RUNTIME_FEATURES }}
       GH_AW_TARGET_REPO_SLUG: ""
       GH_AW_WORKFLOW_ID_SANITIZED: selfcaredocsbuildtimeinvestigator
+      GH_AW_WORK_QUEUE_ENABLED: "true"
+      GH_AW_WORK_QUEUE_ROLE: "worker"
     outputs:
       agentic_engine_timeout: ${{ steps.detect-agent-errors.outputs.agentic_engine_timeout || 'false' }}
       ai_credits_rate_limit_error: ${{ steps.parse-mcp-gateway.outputs.ai_credits_rate_limit_error || 'false' }}
       aic: ${{ steps.parse-token-usage.outputs.aic }}
       ambient_context: ${{ steps.parse-token-usage.outputs.ambient_context }}
+      cache_memory_restore_0_cache_hit: ${{ steps.restore_cache_memory_0.outputs.cache-hit || 'false' }}
+      cache_memory_restore_0_matched_key: ${{ steps.restore_cache_memory_0.outputs.cache-matched-key || '' }}
       has_patch: ${{ steps.collect_output.outputs.has_patch }}
       http_400_response_error: ${{ steps.detect-agent-errors.outputs.http_400_response_error || 'false' }}
       inference_access_error: ${{ steps.detect-agent-errors.outputs.inference_access_error || 'false' }}
@@ -754,7 +688,6 @@ jobs:
       model_routing_status: ${{ steps.parse-token-usage.outputs.model_routing_status }}
       output: ${{ steps.collect_output.outputs.output }}
       output_types: ${{ steps.collect_output.outputs.output_types }}
-      repo_memory_base_commit_default: ${{ steps.clone_repo_memory_default.outputs.head }}
       setup-parent-span-id: ${{ steps.setup.outputs.parent-span-id || steps.setup.outputs.span-id }}
       setup-span-id: ${{ steps.setup.outputs.span-id }}
       setup-trace-id: ${{ steps.setup.outputs.trace-id }}
@@ -789,7 +722,7 @@ jobs:
           echo "repository=$repository" >> "$GITHUB_OUTPUT"
           echo "full_name=$owner/$repository" >> "$GITHUB_OUTPUT"
         env:
-          CAO_READ_REPOSITORY: ${{ inputs.target_repo }}
+          CAO_READ_REPOSITORY: ${{ github.repository }}
       - name: Generate CAO target-scoped read App token
         id: cao_target_read_app_token
         if: ${{ env.CAO_GITHUB_TOOLS == 'true' && env.CAO_GITHUB_APP_ID != '' && env.CAO_GITHUB_APP_PRIVATE_KEY != '' }}
@@ -833,6 +766,14 @@ jobs:
         with:
           name: cao-control-precompute
           path: /tmp/gh-aw/agent
+      - name: Export CAO work-queue envelope
+        id: cao_work_queue_env
+        if: ${{ env.CAO_ROLE == 'worker' }}
+        run: |
+          set -euo pipefail
+          mode="$(jq -er '.safe_output_mode' /tmp/gh-aw/agent/control-precompute.json)"
+          case "$mode" in review|live) ;; *) echo "Invalid CAO safe_output_mode: $mode" >&2; exit 1 ;; esac
+          echo "CAO_SAFE_OUTPUT_MODE=$mode" >> "$GITHUB_ENV"
       - name: Log CAO activation handoff
         id: cao_activation_handoff_log
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
@@ -909,17 +850,22 @@ jobs:
         with:
           name: activation
           path: /tmp/gh-aw
-      # Repo memory git-based storage configuration from frontmatter processed below
-      - name: Clone repo-memory branch (default)
-        id: clone_repo_memory_default
+      # Cache memory file share configuration from frontmatter processed below
+      - name: Create cache-memory directory
+        run: bash "${RUNNER_TEMP}/gh-aw/actions/create_cache_memory_dir.sh"
+      - name: Restore cache-memory file share data
+        id: restore_cache_memory_0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: memory-approved-6f25a3c0-self-care-docs-build-time-${{ github.workflow }}-${{ github.run_id }}
+          path: /tmp/gh-aw/cache-memory
+          restore-keys: |
+            memory-approved-6f25a3c0-self-care-docs-build-time-${{ github.workflow }}-
+      - name: Setup cache-memory git repository
         env:
-          GH_TOKEN: ${{ github.token }}
-          GITHUB_SERVER_URL: ${{ github.server_url }}
-          BRANCH_NAME: memory/self-care-docs-build-time
-          TARGET_REPO: ${{ github.repository }}
-          MEMORY_DIR: /tmp/gh-aw/repo-memory/default
-          CREATE_ORPHAN: true
-        run: bash "${RUNNER_TEMP}/gh-aw/actions/clone_repo_memory_branch.sh"
+          GH_AW_CACHE_DIR: /tmp/gh-aw/cache-memory
+          GH_AW_MIN_INTEGRITY: approved
+        run: bash "${RUNNER_TEMP}/gh-aw/actions/setup_cache_memory_git.sh"
       - name: Configure Git credentials
         env:
           GH_AW_GIT_REPOSITORY: ${{ github.repository }}
@@ -983,7 +929,7 @@ jobs:
         env:
           GH_AW_FILE_ROOT: "${{ runner.temp }}/gh-aw"
           GH_AW_FILE_CONFIG: "{\"files\":[{\"path\":\"safeoutputs/config.json\",\"content_env\":\"GH_AW_SAFE_OUTPUTS_CONFIG\"}]}"
-          GH_AW_SAFE_OUTPUTS_CONFIG: "{\"create_issue\":{\"deduplicate_by_title\":true,\"expires\":336,\"labels\":[\"self-care\",\"self-care:docs-build-time-investigator\"],\"max\":1,\"max_issue_artifact_size\":1048576,\"max_issue_artifacts\":10,\"target-repo\":\"${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}\",\"title_prefix\":\"[self-care:docs-build-time-investigator] \"},\"create_report_incomplete_issue\":{},\"noop\":{\"max\":2,\"report-as-issue\":\"false\"},\"push_repo_memory\":{\"memories\":[{\"dir\":\"/tmp/gh-aw/repo-memory/default\",\"file_glob\":\"*.json\",\"id\":\"default\",\"max_file_count\":100,\"max_file_size\":102400,\"max_patch_size\":51200}]},\"report_incomplete\":{},\"report_missing_data\":{},\"report_missing_tool\":{}}"
+          GH_AW_SAFE_OUTPUTS_CONFIG: "{\"create_issue\":{\"deduplicate_by_title\":true,\"expires\":336,\"labels\":[\"self-care\",\"self-care:docs-build-time-investigator\"],\"max\":1,\"max_issue_artifact_size\":1048576,\"max_issue_artifacts\":10,\"title_prefix\":\"[self-care:docs-build-time-investigator] \"},\"create_report_incomplete_issue\":{},\"noop\":{\"max\":2,\"report-as-issue\":\"false\"},\"report_incomplete\":{},\"report_missing_data\":{},\"report_missing_tool\":{}}"
         with:
           script: |
             const path = require('path');
@@ -997,10 +943,11 @@ jobs:
           GH_AW_TOOLS_META_JSON: |
             {
               "description_suffixes": {
-                "create_issue": " CONSTRAINTS: Maximum 1 issue(s) can be created. Title will be prefixed with \"[self-care:docs-build-time-investigator] \". Labels [\"self-care\" \"self-care:docs-build-time-investigator\"] will be automatically added. Maximum 10 artifact(s) can be attached per issue. Maximum artifact body size: 1048576 UTF-8 bytes. Issues will be created in repository \"${GH_AW_EXPR_07671AC8}\"."
+                "create_issue": " CONSTRAINTS: Maximum 1 issue(s) can be created. Title will be prefixed with \"[self-care:docs-build-time-investigator] \". Labels [\"self-care\" \"self-care:docs-build-time-investigator\"] will be automatically added. Maximum 10 artifact(s) can be attached per issue. Maximum artifact body size: 1048576 UTF-8 bytes."
               },
               "repo_params": {},
-              "dynamic_tools": []
+              "dynamic_tools": [],
+              "work_queue_scoped": true
             }
           GH_AW_VALIDATION_JSON: |
             {
@@ -1057,16 +1004,6 @@ jobs:
                     "type": "string",
                     "sanitize": true,
                     "maxLength": 65000
-                  }
-                }
-              },
-              "push_repo_memory": {
-                "defaultMax": 1,
-                "fields": {
-                  "memory_id": {
-                    "type": "string",
-                    "sanitize": true,
-                    "maxLength": 128
                   }
                 }
               },
@@ -1133,7 +1070,6 @@ jobs:
                 }
               }
             }
-          GH_AW_EXPR_07671AC8: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
@@ -1192,12 +1128,12 @@ jobs:
 
           export GH_AW_PI_NATIVE_MCP=1
           GH_AW_NODE=$(which node 2>/dev/null || command -v node 2>/dev/null || echo node)
-          cat << GH_AW_MCP_CONFIG_4d3897039c7d8750_EOF | "$GH_AW_NODE" "${RUNNER_TEMP}/gh-aw/actions/start_mcp_gateway.cjs"
+          cat << GH_AW_MCP_CONFIG_3507dcdb3db27a82_EOF | "$GH_AW_NODE" "${RUNNER_TEMP}/gh-aw/actions/start_mcp_gateway.cjs"
           {
             "mcpServers": {
               "safeoutputs": {
                 "container": "ghcr.io/github/gh-aw-node@sha256:11c2c544876cdbaffefe0f7f1283b74838c209654b4934a78e23ed11f750490f",
-                "mounts": ["\${GITHUB_WORKSPACE}:\${GITHUB_WORKSPACE}:rw", "${RUNNER_TEMP}/gh-aw/safeoutputs:${RUNNER_TEMP}/gh-aw/safeoutputs:rw", "/tmp/gh-aw:/tmp/gh-aw:rw"],
+                "mounts": ["\${GITHUB_WORKSPACE}:\${GITHUB_WORKSPACE}:rw", "${RUNNER_TEMP}/gh-aw/safeoutputs:${RUNNER_TEMP}/gh-aw/safeoutputs:rw", "/tmp/gh-aw:/tmp/gh-aw:rw", "/tmp/gh-aw/work-queue.snapshot.json:/tmp/gh-aw/work-queue.snapshot.json:ro"],
                 "args": ["-w", "\${GITHUB_WORKSPACE}"],
                 "entrypoint": "sh",
                 "entrypointArgs": ["-c", "sh ${RUNNER_TEMP}/gh-aw/safeoutputs/start_safe_outputs_mcp.sh"],
@@ -1229,7 +1165,9 @@ jobs:
                   "GH_AW_OBJECT_PACK_MAX_BYTES": "\${GH_AW_OBJECT_PACK_MAX_BYTES}",
                   "GH_AW_OBJECT_PACK_MAX_OBJECTS": "\${GH_AW_OBJECT_PACK_MAX_OBJECTS}",
                   "GH_AW_OBJECT_PACK_TIMEOUT_MS": "\${GH_AW_OBJECT_PACK_TIMEOUT_MS}",
-                  "GH_AW_OBJECT_PACK_FETCH_DEPTHS": "\${GH_AW_OBJECT_PACK_FETCH_DEPTHS}"
+                  "GH_AW_OBJECT_PACK_FETCH_DEPTHS": "\${GH_AW_OBJECT_PACK_FETCH_DEPTHS}",
+                  "GH_AW_WORK_QUEUE_ENABLED": "true",
+                  "GH_AW_WORK_QUEUE_ROLE": "worker"
                 },
                 "guard-policies": {
                   "write-sink": {
@@ -1239,6 +1177,17 @@ jobs:
                     "sink-visibility": "${GH_AW_SINK_VISIBILITY}"
                   }
                 }
+              },
+              "work-queue": {
+                "container": "ghcr.io/github/gh-aw-node@sha256:11c2c544876cdbaffefe0f7f1283b74838c209654b4934a78e23ed11f750490f",
+                "mounts": ["${RUNNER_TEMP}/gh-aw:${RUNNER_TEMP}/gh-aw:ro", "/tmp/gh-aw/work-queue.snapshot.json:/tmp/gh-aw/work-queue.snapshot.json:ro", "${RUNNER_TEMP}/gh-aw/safeoutputs/work-queue:${RUNNER_TEMP}/gh-aw/safeoutputs/work-queue:rw"],
+                "env": {
+                  "RUNNER_TEMP": "\${RUNNER_TEMP}",
+                  "GITHUB_SERVER_URL": "\${GITHUB_SERVER_URL}",
+                  "GH_AW_WORK_QUEUE_ROLE": "worker"
+                },
+                "entrypoint": "node",
+                "entrypointArgs": ["${RUNNER_TEMP}/gh-aw/actions/work_queue_mcp_server.cjs"]
               }
             },
             "gateway": {
@@ -1254,7 +1203,7 @@ jobs:
               }
             }
           }
-          GH_AW_MCP_CONFIG_4d3897039c7d8750_EOF
+          GH_AW_MCP_CONFIG_3507dcdb3db27a82_EOF
       - name: Mount MCP servers as CLIs
         id: mount-mcp-clis
         continue-on-error: true
@@ -1428,6 +1377,15 @@ jobs:
           GATEWAY_PID: ${{ steps.start-mcp-gateway.outputs.gateway-pid }}
         run: |
           bash "${RUNNER_TEMP}/gh-aw/actions/stop_mcp_gateway.sh" "$GATEWAY_PID"
+      - name: Collect work queue intents
+        if: always()
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const path = require('path');
+            const actionsDir = path.join(process.env.RUNNER_TEMP, 'gh-aw', 'actions');
+            const { main } = require(path.join(actionsDir, 'collect_work_queue_intents.cjs'));
+            main({ core });
       - name: Redact secrets in logs
         id: redact_secrets
         if: always()
@@ -1471,6 +1429,17 @@ jobs:
           GH_AW_SAFE_OUTPUTS: ${{ steps.set-runtime-paths.outputs.GH_AW_SAFE_OUTPUTS }}
         run: |
           bash "${RUNNER_TEMP}/gh-aw/actions/safe_copy.sh" file "$GH_AW_SAFE_OUTPUTS" /tmp/gh-aw/safeoutputs.jsonl || true
+      - name: Copy work queue claim finish intent
+        if: always()
+        env:
+          GH_AW_SAFE_OUTPUTS: ${{ steps.set-runtime-paths.outputs.GH_AW_SAFE_OUTPUTS }}
+        run: |
+          finish_intent_dir="$(dirname "$GH_AW_SAFE_OUTPUTS")/work-queue"
+          if [ -f "$finish_intent_dir/work-queue.finish.jsonl" ] && bash "${RUNNER_TEMP}/gh-aw/actions/safe_copy.sh" file "$finish_intent_dir/work-queue.finish.jsonl" /tmp/gh-aw/work-queue.finish.jsonl; then
+            echo 'Work queue: copied finish intent into agent artifact'
+          else
+            echo 'Work queue: no finish intent to copy (tool not called or file unavailable)'
+          fi
       - name: Ingest agent output
         id: collect_output
         if: always()
@@ -1570,31 +1539,19 @@ jobs:
           if [ ! -f /tmp/gh-aw/agent_output.json ]; then
             echo '{"items":[]}' > /tmp/gh-aw/agent_output.json
           fi
-      # Upload repo memory as artifacts for push job
-      - name: Sanitize repo-memory filenames (default)
+      - name: Commit cache-memory changes
+        if: always()
+        env:
+          GH_AW_CACHE_DIR: /tmp/gh-aw/cache-memory
+        run: bash "${RUNNER_TEMP}/gh-aw/actions/commit_cache_memory_git.sh"
+      - name: Check cache-memory git integrity
         if: always()
         continue-on-error: true
         env:
-          MEMORY_DIR: /tmp/gh-aw/repo-memory/default
-        run: bash "${RUNNER_TEMP}/gh-aw/actions/sanitize_repo_memory_filenames.sh"
-      - name: Filter repo-memory files (default)
-        id: filter_repo_memory_64656661756c74
-        if: always()
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        env:
-          MEMORY_DIR: /tmp/gh-aw/repo-memory/default
-          ALLOWED_EXTENSIONS: '[]'
-          FILE_GLOB_FILTER: "*.json"
-        with:
-          script: |
-            const path = require('path');
-            const actionsDir = path.join(process.env.RUNNER_TEMP, 'gh-aw', 'actions');
-            const { setupGlobals } = require(path.join(actionsDir, 'setup_globals.cjs'));
-            setupGlobals(core, github, context, exec, io, getOctokit);
-            const { main } = require(path.join(actionsDir, 'memory_file_eligibility.cjs'));
-            await main();
+          GH_AW_CACHE_DIR: /tmp/gh-aw/cache-memory
+        run: bash "${RUNNER_TEMP}/gh-aw/actions/check_cache_memory_git_integrity.sh"
       - name: Validate recovery envelopes before upload
-        id: validate_recovery_repo_default
+        id: validate_recovery_cache_default
         if: always() && steps.redact_secrets.outcome == 'success'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
@@ -1602,21 +1559,21 @@ jobs:
           GH_AW_OBJECT_PACK_MAX_OBJECTS: ${{ vars.GH_AW_OBJECT_PACK_MAX_OBJECTS }}
           GH_AW_OBJECT_PACK_TIMEOUT_MS: ${{ vars.GH_AW_OBJECT_PACK_TIMEOUT_MS }}
           GH_AW_OBJECT_PACK_FETCH_DEPTHS: ${{ vars.GH_AW_OBJECT_PACK_FETCH_DEPTHS }}
-          GH_AW_RECOVERY_ADDITIONAL_ROOTS: '["/tmp/gh-aw/repo-memory/default"]'
+          GH_AW_RECOVERY_ADDITIONAL_ROOTS: '["/tmp/gh-aw/cache-memory"]'
         with:
           script: |
             const path = require('path');
             const actionsDir = path.join(process.env.RUNNER_TEMP, 'gh-aw', 'actions');
             const { main } = require(path.join(actionsDir, 'validate_recovery_envelopes.cjs'));
             main({ core, additionalRoots: JSON.parse(process.env.GH_AW_RECOVERY_ADDITIONAL_ROOTS) });
-      - name: Upload repo-memory artifact (default)
-        if: always() && steps.redact_secrets.outcome == 'success' && steps.validate_recovery_envelopes.outcome == 'success' && steps.validate_recovery_repo_default.outcome == 'success' && steps.filter_repo_memory_64656661756c74.outcome == 'success'
+      - name: Upload cache-memory data as artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && steps.redact_secrets.outcome == 'success' && steps.validate_recovery_envelopes.outcome == 'success' && steps.validate_recovery_cache_default.outcome == 'success'
         with:
-          name: repo-memory-default
-          path: /tmp/gh-aw/repo-memory/default
-          retention-days: ${{ vars.GH_AW_DEFAULT_ARTIFACT_RETENTION_DAYS || '1' }}
-          if-no-files-found: ignore
+          name: cache-memory
+          include-hidden-files: true
+          path: /tmp/gh-aw/cache-memory
+          retention-days: ${{ vars.GH_AW_DEFAULT_ARTIFACT_RETENTION_DAYS || '0' }}
       - name: Emit OTLP job conclusion before artifacts
         if: always() && env.GH_AW_OTEL_METRICS == 'true'
         continue-on-error: true
@@ -1634,7 +1591,7 @@ jobs:
           GH_AW_OBJECT_PACK_MAX_OBJECTS: ${{ vars.GH_AW_OBJECT_PACK_MAX_OBJECTS }}
           GH_AW_OBJECT_PACK_TIMEOUT_MS: ${{ vars.GH_AW_OBJECT_PACK_TIMEOUT_MS }}
           GH_AW_OBJECT_PACK_FETCH_DEPTHS: ${{ vars.GH_AW_OBJECT_PACK_FETCH_DEPTHS }}
-          GH_AW_RECOVERY_ADDITIONAL_ROOTS: '["/tmp/gh-aw/aw-prompts/prompt.txt","/tmp/gh-aw/agent_execution.json","/tmp/gh-aw/agent_execution_exit_code.txt","/tmp/gh-aw/agent-session.jsonl","/tmp/gh-aw/agent-errors.jsonl","/tmp/gh-aw/aw-prompts/user.txt","/tmp/gh-aw/aw-prompts/system.txt","/tmp/gh-aw/skill_inventory.json","/tmp/gh-aw/sandbox/agent/logs/pi-streaming.jsonl","/tmp/gh-aw/agent/pi-sessions","/tmp/gh-aw/pi-agent-dir/session.html","/tmp/gh-aw/redacted-urls.log","/tmp/gh-aw/mcp-logs/","/tmp/gh-aw/proxy-logs/","/tmp/gh-aw/agent_usage.json","/tmp/gh-aw/agent/aw_info.json","/tmp/gh-aw/agent/awf-routing-outcome.json","/tmp/gh-aw/runtime/aw_info.json","/tmp/gh-aw/agent/model-resolution.json","/tmp/gh-aw/agent-stdio.log","/tmp/gh-aw/agent/harness_retry.json","/tmp/gh-aw/pre-agent-audit.txt","/tmp/gh-aw/github_rate_limits.jsonl","/tmp/gh-aw/otel.jsonl","/tmp/gh-aw/otlp-export-errors.jsonl","/tmp/gh-aw/safeoutputs.jsonl","/tmp/gh-aw/agent_output.json","/tmp/gh-aw","/tmp/gh-aw","/tmp/gh-aw/awf-config.json","/tmp/gh-aw/awf-resolved-config.json","/tmp/gh-aw/sandbox/firewall/logs/","/tmp/gh-aw/sandbox/firewall/audit/"]'
+          GH_AW_RECOVERY_ADDITIONAL_ROOTS: '["/tmp/gh-aw/aw-prompts/prompt.txt","/tmp/gh-aw/agent_execution.json","/tmp/gh-aw/agent_execution_exit_code.txt","/tmp/gh-aw/agent-session.jsonl","/tmp/gh-aw/agent-errors.jsonl","/tmp/gh-aw/aw-prompts/user.txt","/tmp/gh-aw/aw-prompts/system.txt","/tmp/gh-aw/skill_inventory.json","/tmp/gh-aw/sandbox/agent/logs/pi-streaming.jsonl","/tmp/gh-aw/agent/pi-sessions","/tmp/gh-aw/pi-agent-dir/session.html","/tmp/gh-aw/redacted-urls.log","/tmp/gh-aw/mcp-logs/","/tmp/gh-aw/proxy-logs/","/tmp/gh-aw/agent_usage.json","/tmp/gh-aw/agent/aw_info.json","/tmp/gh-aw/agent/awf-routing-outcome.json","/tmp/gh-aw/runtime/aw_info.json","/tmp/gh-aw/agent/model-resolution.json","/tmp/gh-aw/agent-stdio.log","/tmp/gh-aw/agent/harness_retry.json","/tmp/gh-aw/pre-agent-audit.txt","/tmp/gh-aw/github_rate_limits.jsonl","/tmp/gh-aw/otel.jsonl","/tmp/gh-aw/otlp-export-errors.jsonl","/tmp/gh-aw/safeoutputs.jsonl","/tmp/gh-aw/agent_output.json","/tmp/gh-aw/work-queue.finish.jsonl","/tmp/gh-aw/work-queue.intents.jsonl","/tmp/gh-aw/claims","/tmp/gh-aw/claims","/tmp/gh-aw/claims","/tmp/gh-aw/claims","/tmp/gh-aw/claims","/tmp/gh-aw/claims","/tmp/gh-aw/claims","/tmp/gh-aw/claims","/tmp/gh-aw/claims","/tmp/gh-aw","/tmp/gh-aw","/tmp/gh-aw/awf-config.json","/tmp/gh-aw/awf-resolved-config.json","/tmp/gh-aw/sandbox/firewall/logs/","/tmp/gh-aw/sandbox/firewall/audit/"]'
         with:
           script: |
             const path = require('path');
@@ -1709,6 +1666,17 @@ jobs:
             /tmp/gh-aw/otlp-export-errors.jsonl
             /tmp/gh-aw/safeoutputs.jsonl
             /tmp/gh-aw/agent_output.json
+            /tmp/gh-aw/work-queue.finish.jsonl
+            /tmp/gh-aw/work-queue.intents.jsonl
+            /tmp/gh-aw/claims/**/*.txt
+            /tmp/gh-aw/claims/**/*.json
+            /tmp/gh-aw/claims/**/*.log
+            /tmp/gh-aw/claims/**/*.md
+            /tmp/gh-aw/claims/**/*.mdx
+            /tmp/gh-aw/claims/**/*.yml
+            /tmp/gh-aw/claims/**/*.jsonl
+            /tmp/gh-aw/claims/**/*.patch
+            /tmp/gh-aw/claims/**/*.html
             /tmp/gh-aw/aw-*.patch
             /tmp/gh-aw/aw-*.bundle
             /tmp/gh-aw/awf-config.json
@@ -1725,35 +1693,25 @@ jobs:
       - activation
       - agent
       - detection
-      - push_repo_memory
       - safe_outputs
-    if: >
-      always() && (needs.agent.result != 'skipped' || needs.activation.result == 'failure' || needs.activation.outputs.lockdown_check_failed == 'true' ||
-      needs.activation.outputs.oauth_token_check_failed == 'true' || needs.activation.outputs.stale_lock_file_failed == 'true')
+      - update_cache_memory
+    if: always()
     runs-on: ubuntu-slim
     # Permissions for the conclusion job (workflow permissions default to none).
     permissions:
       actions: read # Read workflow runs and artifacts for workflow context.
-      checks: read # Read check runs for workflow context.
+      contents: write # Create or update repository contents.
       id-token: write # Request an OIDC token for authenticated services.
       issues: write # Enabled by issue reporting, safe outputs, steering, work queues, reaction cleanup, or explicit job permissions.
-      pull-requests: read # Read pull requests and review comments for workflow context.
     concurrency:
-      group: "gh-aw-conclusion-self-care-docs-build-time-investigator"
+      group: "gh-aw-conclusion-self-care-docs-build-time-investigator-${{ github.run_id }}"
       cancel-in-progress: false
       queue: max
     env:
-      GH_AW_JOB_DISPLAY_NAMES: "{\"activation\":\"activation\",\"agent\":\"agent\",\"conclusion\":\"conclusion\",\"detection\":\"detection\",\"pre_activation\":\"pre_activation\",\"push_repo_memory\":\"push_repo_memory\",\"safe_outputs\":\"safe_outputs\"}"
-      GH_AW_JOB_RESULTS: "{\"activation\":{\"result\":\"${{ needs.activation.result }}\"},\"agent\":{\"result\":\"${{ needs.agent.result }}\"},\"detection\":{\"result\":\"${{ needs.detection.result }}\"},\"push_repo_memory\":{\"result\":\"${{ needs.push_repo_memory.result }}\"},\"safe_outputs\":{\"result\":\"${{ needs.safe_outputs.result }}\"}}"
-      GH_AW_JOB_TIMING_ELIGIBLE: "{\"activation\":true,\"agent\":true,\"conclusion\":true,\"detection\":true,\"pre_activation\":true,\"push_repo_memory\":true,\"safe_outputs\":true}"
-      GH_AW_MEMORY_SAVE_RESULTS: "{\"default\":{\"branch\":${{ toJSON(needs.push_repo_memory.outputs.save_branch_default) }},\"commit\":${{ toJSON(needs.push_repo_memory.outputs.save_commit_default) }},\"jobResult\":\"${{ needs.push_repo_memory.result }}\",\"outcome\":\"${{ needs.push_repo_memory.outputs.save_outcome_default }}\",\"status\":\"${{ needs.push_repo_memory.outputs.save_status_default }}\"}}"
+      GH_AW_JOB_DISPLAY_NAMES: "{\"activation\":\"activation\",\"agent\":\"agent\",\"conclusion\":\"conclusion\",\"detection\":\"detection\",\"pre_activation\":\"pre_activation\",\"safe_outputs\":\"safe_outputs\",\"update_cache_memory\":\"update_cache_memory\"}"
+      GH_AW_JOB_RESULTS: "{\"activation\":{\"result\":\"${{ needs.activation.result }}\"},\"agent\":{\"result\":\"${{ needs.agent.result }}\"},\"detection\":{\"result\":\"${{ needs.detection.result }}\"},\"safe_outputs\":{\"result\":\"${{ needs.safe_outputs.result }}\"},\"update_cache_memory\":{\"result\":\"${{ needs.update_cache_memory.result }}\"}}"
+      GH_AW_JOB_TIMING_ELIGIBLE: "{\"activation\":true,\"agent\":true,\"conclusion\":true,\"detection\":true,\"pre_activation\":true,\"safe_outputs\":true,\"update_cache_memory\":true}"
       GH_AW_RUNTIME_FEATURES: ${{ vars.GH_AW_RUNTIME_FEATURES }}
-    outputs:
-      incomplete_count: ${{ steps.report_incomplete.outputs.incomplete_count }}
-      noop_comment_body: ${{ steps.noop.outputs.noop_comment_body }}
-      noop_message: ${{ steps.noop.outputs.noop_message }}
-      tools_reported: ${{ steps.missing_tool.outputs.tools_reported }}
-      total_count: ${{ steps.missing_tool.outputs.total_count }}
     steps:
       - name: Setup Scripts
         id: setup
@@ -1784,9 +1742,8 @@ jobs:
           repositories: ${{ env.CAO_ROLE == 'direct' && inputs.safe_output_mode == 'live' && inputs.target_repo || inputs.safe_output_repo || github.repository }}
           github-api-url: ${{ github.api_url }}
           permission-actions: read
-          permission-checks: read
+          permission-contents: write
           permission-issues: write
-          permission-pull-requests: read
       - name: Download agent output artifact
         id: download-agent-output
         continue-on-error: true
@@ -1851,37 +1808,41 @@ jobs:
           test ! -L /tmp/gh-aw
           rm -rf -- /tmp/gh-aw/azure-broker
           test ! -e /tmp/gh-aw/azure-broker && test ! -L /tmp/gh-aw/azure-broker
-      - name: Process no-op messages
-        id: noop
+      - name: Terminate work queue worker
+        id: worker_termination
+        if: always()
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
-          GH_AW_AGENT_OUTPUT: ${{ steps.setup-agent-output-env.outputs.GH_AW_AGENT_OUTPUT }}
-          GH_AW_NOOP_MAX: "2"
-          GH_AW_WORKFLOW_NAME: "SelfCare / Docs Build Time"
-          GH_AW_WORKFLOW_SOURCE_URL: "${{ github.server_url }}/${{ github.repository }}/blob/${{ github.ref_name }}/.github/workflows/self-care-docs-build-time-investigator.md"
-          GH_AW_TRACKER_ID: "self-care-docs-build-time-investigator"
-          GH_AW_ENGINE_ID: "pi"
-          GH_AW_ENGINE_MODEL: ${{ needs.agent.outputs.model }}
-          GH_AW_ENGINE_MODEL_EFFORT: ${{ needs.agent.outputs.model_effort }}
-          GH_AW_MODEL_ROUTING_STATUS: ${{ needs.agent.outputs.model_routing_status }}
-          GH_AW_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          GH_AW_AGENT_CONCLUSION: ${{ needs.agent.result }}
-          GH_AW_NOOP_REPORT_AS_ISSUE: "false"
-          GH_AW_AIC: ${{ needs.agent.outputs.aic }}
-          GH_AW_THREAT_DETECTION_AIC: ${{ needs.detection.outputs.aic }}
-          GH_AW_AMBIENT_CONTEXT: ${{ needs.agent.outputs.ambient_context }}
-          GH_AW_WORKFLOW_ID: "self-care-docs-build-time-investigator"
+          GH_AW_WORK_QUEUE_ENABLED: "true"
+          GH_AW_WORK_QUEUE_ROLE: "worker"
+          GH_AW_WORK_QUEUE_POLICY: "{\"version\":5,\"pending_limit\":4096,\"issues\":false,\"effect_scope\":\"${{ github.repository }}\",\"workers\":[\"self-care-accessibility-checker\",\"self-care-agent-discoverability\",\"self-care-calesi-design-principles\",\"self-care-cli-consistency\",\"self-care-code-improvement\",\"self-care-dashboard-data-schema\",\"self-care-dashboard-debug-logging\",\"self-care-dashboard-language-refactor\",\"self-care-dashboard-performance\",\"self-care-dashboard-review\",\"self-care-data-acquisition-audit\",\"self-care-database-architecture\",\"self-care-docs-build-time-investigator\",\"self-care-docs-maintainer\",\"self-care-documentation-discoverability\",\"self-care-glossary\",\"self-care-pages-health\",\"self-care-primer-brand-checker\",\"self-care-reactive-ui-expert\",\"self-care-server-go-logging\",\"self-care-server-soc2\",\"self-care-specs-maintainer\"],\"pools\":{\"default\":{\"concurrency\":1,\"per_account_limit\":0,\"max_attempts\":1},\"self-care\":{\"concurrency\":22,\"per_account_limit\":0,\"max_attempts\":1}}}"
+          GH_AW_SAFE_OUTPUTS_STAGED: "${{ inputs.safe_output_mode == 'debug' }}"
         with:
-          github-token: ${{ steps.safe-outputs-app-token.outputs.token || env.CAO_ROLE == 'orchestrator' && ((inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo || github.repository) == github.repository && github.token || vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_TOKEN || (vars.GH_AW_GITHUB_AUTH_MODE == '' || vars.GH_AW_GITHUB_AUTH_MODE == 'workflow-token') && secrets.GITHUB_TOKEN }}
           script: |
             const path = require('path');
             const actionsDir = path.join(process.env.RUNNER_TEMP, 'gh-aw', 'actions');
-            const { setupGlobals } = require(path.join(actionsDir, 'setup_globals.cjs'));
-            setupGlobals(core, github, context, exec, io, getOctokit);
-            const { main } = require(path.join(actionsDir, 'handle_noop_message.cjs'));
-            await main();
+            const { main } = require(path.join(actionsDir, 'reconcile_work_queue_run.cjs'));
+            await main({ core, githubClient: github, context });
+      - name: Download activation artifact for work queue summary
+        if: always()
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: activation
+          path: ${{ runner.temp }}/gh-aw-activation
+      - name: Summarize work queue activity
+        if: always()
+        continue-on-error: true
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const path = require('path');
+            const actionsDir = path.join(process.env.RUNNER_TEMP, 'gh-aw', 'actions');
+            const { main } = require(path.join(actionsDir, 'work_queue_summary.cjs'));
+            await main({ core, githubClient: github, context, snapshotPath: '${{ runner.temp }}/gh-aw-activation/work-queue.snapshot.json' });
       - name: Log detection run
         id: detection_runs
+        if: always()
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           GH_AW_AGENT_OUTPUT: ${{ steps.setup-agent-output-env.outputs.GH_AW_AGENT_OUTPUT }}
@@ -1904,136 +1865,6 @@ jobs:
             setupGlobals(core, github, context, exec, io, getOctokit);
             const { main } = require(path.join(actionsDir, 'handle_detection_runs.cjs'));
             await main();
-      - name: Record missing tool
-        id: missing_tool
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        env:
-          GH_AW_AGENT_OUTPUT: ${{ steps.setup-agent-output-env.outputs.GH_AW_AGENT_OUTPUT }}
-          GH_AW_MISSING_TOOL_CREATE_ISSUE: "true"
-          GH_AW_WORKFLOW_NAME: "SelfCare / Docs Build Time"
-          GH_AW_WORKFLOW_SOURCE_URL: "${{ github.server_url }}/${{ github.repository }}/blob/${{ github.ref_name }}/.github/workflows/self-care-docs-build-time-investigator.md"
-          GH_AW_TRACKER_ID: "self-care-docs-build-time-investigator"
-          GH_AW_ENGINE_ID: "pi"
-          GH_AW_ENGINE_MODEL: ${{ needs.agent.outputs.model }}
-          GH_AW_ENGINE_MODEL_EFFORT: ${{ needs.agent.outputs.model_effort }}
-          GH_AW_MODEL_ROUTING_STATUS: ${{ needs.agent.outputs.model_routing_status }}
-        with:
-          github-token: ${{ steps.safe-outputs-app-token.outputs.token || env.CAO_ROLE == 'orchestrator' && ((inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo || github.repository) == github.repository && github.token || vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_TOKEN || (vars.GH_AW_GITHUB_AUTH_MODE == '' || vars.GH_AW_GITHUB_AUTH_MODE == 'workflow-token') && secrets.GITHUB_TOKEN }}
-          script: |
-            const path = require('path');
-            const actionsDir = path.join(process.env.RUNNER_TEMP, 'gh-aw', 'actions');
-            const { setupGlobals } = require(path.join(actionsDir, 'setup_globals.cjs'));
-            setupGlobals(core, github, context, exec, io, getOctokit);
-            const { main } = require(path.join(actionsDir, 'missing_tool.cjs'));
-            await main();
-      - name: Record incomplete
-        id: report_incomplete
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        env:
-          GH_AW_AGENT_OUTPUT: ${{ steps.setup-agent-output-env.outputs.GH_AW_AGENT_OUTPUT }}
-          GH_AW_REPORT_INCOMPLETE_CREATE_ISSUE: "true"
-          GH_AW_WORKFLOW_NAME: "SelfCare / Docs Build Time"
-          GH_AW_WORKFLOW_SOURCE_URL: "${{ github.server_url }}/${{ github.repository }}/blob/${{ github.ref_name }}/.github/workflows/self-care-docs-build-time-investigator.md"
-          GH_AW_TRACKER_ID: "self-care-docs-build-time-investigator"
-          GH_AW_ENGINE_ID: "pi"
-          GH_AW_ENGINE_MODEL: ${{ needs.agent.outputs.model }}
-          GH_AW_ENGINE_MODEL_EFFORT: ${{ needs.agent.outputs.model_effort }}
-          GH_AW_MODEL_ROUTING_STATUS: ${{ needs.agent.outputs.model_routing_status }}
-        with:
-          github-token: ${{ steps.safe-outputs-app-token.outputs.token || env.CAO_ROLE == 'orchestrator' && ((inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo || github.repository) == github.repository && github.token || vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_TOKEN || (vars.GH_AW_GITHUB_AUTH_MODE == '' || vars.GH_AW_GITHUB_AUTH_MODE == 'workflow-token') && secrets.GITHUB_TOKEN }}
-          script: |
-            const path = require('path');
-            const actionsDir = path.join(process.env.RUNNER_TEMP, 'gh-aw', 'actions');
-            const { setupGlobals } = require(path.join(actionsDir, 'setup_globals.cjs'));
-            setupGlobals(core, github, context, exec, io, getOctokit);
-            const { main } = require(path.join(actionsDir, 'report_incomplete_handler.cjs'));
-            await main();
-      - name: Handle agent failure
-        id: handle_agent_failure
-        if: always()
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        env:
-          GH_AW_AGENT_OUTPUT: ${{ steps.setup-agent-output-env.outputs.GH_AW_AGENT_OUTPUT }}
-          GH_AW_WORKFLOW_NAME: "SelfCare / Docs Build Time"
-          GH_AW_WORKFLOW_SOURCE_URL: "${{ github.server_url }}/${{ github.repository }}/blob/${{ github.ref_name }}/.github/workflows/self-care-docs-build-time-investigator.md"
-          GH_AW_TRACKER_ID: "self-care-docs-build-time-investigator"
-          GH_AW_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          GH_AW_AGENT_CONCLUSION: ${{ needs.agent.result }}
-          GH_AW_ACTIVATION_RESULT: ${{ needs.activation.result }}
-          GH_AW_WORKFLOW_ID: "self-care-docs-build-time-investigator"
-          GH_AW_ENGINE_MODEL: ${{ needs.agent.outputs.model }}
-          GH_AW_ENGINE_MODEL_EFFORT: ${{ needs.agent.outputs.model_effort }}
-          GH_AW_MODEL_ROUTING_STATUS: ${{ needs.agent.outputs.model_routing_status }}
-          GH_AW_ACTION_FAILURE_ISSUE_EXPIRES_HOURS: "24"
-          GH_AW_ENGINE_ID: "pi"
-          GH_AW_AI_CREDITS_RATE_LIMIT_ERROR: ${{ needs.agent.outputs.ai_credits_rate_limit_error || 'false' }}
-          GH_AW_UNKNOWN_MODEL_AI_CREDITS: ${{ needs.agent.outputs.unknown_model_ai_credits || 'false' }}
-          GH_AW_AIC: ${{ needs.agent.outputs.aic }}
-          GH_AW_THREAT_DETECTION_AIC: ${{ needs.detection.outputs.aic }}
-          GH_AW_DETECTION_JOB_RESULT: ${{ needs.detection.result }}
-          GH_AW_DETECTION_ACCEPTED: ${{ needs.detection.result == 'success' && needs.detection.outputs.detection_success == 'true' }}
-          GH_AW_DETECTION_CONCLUSION: ${{ needs.detection.outputs.detection_conclusion }}
-          GH_AW_DETECTION_REASON: ${{ needs.detection.outputs.detection_reason }}
-          GH_AW_DETECTION_MODELS: ${{ needs.detection.outputs.detection_models || '[]' }}
-          GH_AW_DETECTION_MODEL_NAMES_UNAVAILABLE: ${{ needs.detection.outputs.detection_model_names_unavailable || 'false' }}
-          GH_AW_RUN_DETECTION: ${{ needs.detection.outputs.run_detection }}
-          GH_AW_MAX_AI_CREDITS: "400"
-          GH_AW_DEFAULT_CHECKOUT_USES_TRIGGER_REF: "true"
-          GH_AW_INFERENCE_ACCESS_ERROR: ${{ needs.agent.outputs.inference_access_error }}
-          GH_AW_MCP_POLICY_ERROR: ${{ needs.agent.outputs.mcp_policy_error }}
-          GH_AW_AGENTIC_ENGINE_TIMEOUT: ${{ needs.agent.outputs.agentic_engine_timeout }}
-          GH_AW_MODEL_NOT_SUPPORTED_ERROR: ${{ needs.agent.outputs.model_not_supported_error }}
-          GH_AW_MODEL_ENDPOINT_MISMATCH_ERROR: ${{ needs.agent.outputs.model_endpoint_mismatch_error }}
-          GH_AW_HTTP_400_RESPONSE_ERROR: ${{ needs.agent.outputs.http_400_response_error }}
-          GH_AW_MAX_CACHE_MISSES_EXCEEDED: ${{ needs.agent.outputs.max_cache_misses_exceeded }}
-          GH_AW_MISSING_MODEL_PRICING_ERROR: ${{ needs.agent.outputs.missing_model_pricing_error }}
-          GH_AW_MISSING_MODEL_PRICING_MODEL_NAME: ${{ needs.agent.outputs.missing_model_pricing_model_name }}
-          GH_AW_SHELL_EXPANSION_GUARD_REJECTED: ${{ needs.agent.outputs.shell_expansion_guard_rejected }}
-          GH_AW_SAFE_OUTPUTS_APP_TOKEN_MINTING_FAILED: ${{ needs.safe_outputs.outputs.app_token_minting_failed }}
-          GH_AW_CONCLUSION_APP_TOKEN_MINTING_FAILED: ${{ steps.safe-outputs-app-token.outcome == 'failure' }}
-          GH_AW_ACTIVATION_APP_TOKEN_MINTING_FAILED: ${{ needs.activation.outputs.activation_app_token_minting_failed }}
-          GH_AW_LOCKDOWN_CHECK_FAILED: ${{ needs.activation.outputs.lockdown_check_failed }}
-          GH_AW_OAUTH_TOKEN_CHECK_FAILED: ${{ needs.activation.outputs.oauth_token_check_failed }}
-          GH_AW_STALE_LOCK_FILE_FAILED: ${{ needs.activation.outputs.stale_lock_file_failed }}
-          GH_AW_SAFE_OUTPUT_MESSAGES: "{\"footerInstall\":\"\\u003c!-- --\\u003e\",\"activationComments\":\"${{ inputs.safe_output_mode != 'debug' }}\"}"
-          GH_AW_PUSH_REPO_MEMORY_RESULT: ${{ needs.push_repo_memory.result }}
-          GH_AW_REPO_MEMORY_VALIDATION_FAILED_default: ${{ needs.push_repo_memory.outputs.validation_failed_default }}
-          GH_AW_REPO_MEMORY_VALIDATION_ERROR_default: ${{ needs.push_repo_memory.outputs.validation_error_default }}
-          GH_AW_REPO_MEMORY_PATCH_SIZE_EXCEEDED_default: ${{ needs.push_repo_memory.outputs.patch_size_exceeded_default }}
-          GH_AW_GROUP_REPORTS: "false"
-          GH_AW_FAILURE_REPORT_AS_ISSUE: ${{ inputs.safe_output_mode != 'debug' }}
-          GH_AW_MISSING_TOOL_REPORT_AS_FAILURE: "true"
-          GH_AW_MISSING_DATA_REPORT_AS_FAILURE: "true"
-          GH_AW_TIMEOUT_MINUTES: "30"
-        with:
-          github-token: ${{ steps.safe-outputs-app-token.outputs.token || env.CAO_ROLE == 'orchestrator' && ((inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo || github.repository) == github.repository && github.token || vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_TOKEN || (vars.GH_AW_GITHUB_AUTH_MODE == '' || vars.GH_AW_GITHUB_AUTH_MODE == 'workflow-token') && secrets.GITHUB_TOKEN || github.token }}
-          script: |
-            const path = require('path');
-            const actionsDir = path.join(process.env.RUNNER_TEMP, 'gh-aw', 'actions');
-            const { setupGlobals } = require(path.join(actionsDir, 'setup_globals.cjs'));
-            setupGlobals(core, github, context, exec, io, getOctokit);
-            const { main } = require(path.join(actionsDir, 'handle_agent_failure.cjs'));
-            await main();
-      - name: Report failed jobs
-        id: report_failed_jobs
-        if: always()
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        env:
-          GH_AW_AGENT_OUTPUT: ${{ steps.setup-agent-output-env.outputs.GH_AW_AGENT_OUTPUT }}
-          GH_AW_WORKFLOW_NAME: "SelfCare / Docs Build Time"
-          GH_AW_WORKFLOW_SOURCE_URL: "${{ github.server_url }}/${{ github.repository }}/blob/${{ github.ref_name }}/.github/workflows/self-care-docs-build-time-investigator.md"
-          GH_AW_TRACKER_ID: "self-care-docs-build-time-investigator"
-          GH_AW_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          GH_AW_REPORT_FAILED_JOBS: "true"
-        with:
-          github-token: ${{ steps.safe-outputs-app-token.outputs.token || env.CAO_ROLE == 'orchestrator' && ((inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo || github.repository) == github.repository && github.token || vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_TOKEN || (vars.GH_AW_GITHUB_AUTH_MODE == '' || vars.GH_AW_GITHUB_AUTH_MODE == 'workflow-token') && secrets.GITHUB_TOKEN || github.token }}
-          script: |
-            const path = require('path');
-            const actionsDir = path.join(process.env.RUNNER_TEMP, 'gh-aw', 'actions');
-            const { setupGlobals } = require(path.join(actionsDir, 'setup_globals.cjs'));
-            setupGlobals(core, github, context, exec, io, getOctokit);
-            const { main } = require(path.join(actionsDir, 'report_failed_jobs.cjs'));
-            await main();
       - name: Collect usage artifact files
         if: always()
         continue-on-error: true
@@ -2048,7 +1879,6 @@ jobs:
           GH_AW_DETECTION_JOB_RESULT: ${{ needs.detection.result }}
           GH_AW_DETECTION_CONCLUSION: ${{ needs.detection.outputs.detection_conclusion }}
           GH_AW_DETECTION_REASON: ${{ needs.detection.outputs.detection_reason }}
-          GH_AW_JOB_DURATIONS: ${{ steps.report_failed_jobs.outputs.job_durations }}
         with:
           script: |
             const path = require('path');
@@ -2533,23 +2363,60 @@ jobs:
           fi
           echo "runtime=$runtime" >> "$GITHUB_OUTPUT"
           echo "[cao] Control runtime resolved."
+      - name: Resolve CAO work-queue envelope
+        id: cao_work_queue_envelope
+        if: ${{ env.CAO_ROLE == 'worker' }}
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          github-token: ${{ github.token }}
+          script: |
+            const path = require('path');
+            const actionsDir = path.join(process.env.RUNNER_TEMP, 'gh-aw', 'actions');
+            const { setupGlobals } = require(path.join(actionsDir, 'setup_globals.cjs'));
+            setupGlobals(core, github, context, exec, io, getOctokit);
+            const { resolveWorkQueueRuntime } = require(path.join(actionsDir, 'aw_context.cjs'));
+            const { loadQueue } = require(path.join(actionsDir, 'work_queue_binding.cjs'));
+            const { assignmentForDispatch } = require(path.join(actionsDir, 'work_queue_scheduler.cjs'));
+            const fail = (message) => { throw new Error(`CAO work-queue envelope rejected: ${message}`); };
+            const { assignment } = resolveWorkQueueRuntime(context.payload, { role: 'worker', requireAssignment: true });
+            const dispatchId = assignment.dispatch_id;
+            const queue = await loadQueue({ githubClient: github, context, role: 'worker', core });
+            const dispatch = queue.state.dispatches.get(dispatchId);
+            if (!dispatch) fail(`dispatch ${dispatchId} is not in the ledger`);
+            if (dispatch.launch?.run_id !== String(context.runId)) fail('the dispatch was not launched as this run');
+            const { claims } = assignmentForDispatch(queue.state, dispatchId);
+            if (claims.length !== 1) fail('the assignment must hold exactly one open Claim');
+            const work = claims[0].work;
+            const keys = ['central_repo', 'control_plane_run_url', 'correlation_id', 'safe_output_mode', 'safe_output_repo', 'target_repo', 'title'];
+            if (!work || typeof work !== 'object' || Array.isArray(work)
+              || Object.keys(work).sort().join(',') !== keys.join(',')
+              || keys.some((key) => typeof work[key] !== 'string' || work[key] === '')) {
+              fail(`payload must contain exactly ${keys.join(', ')} as non-empty strings`);
+            }
+            if (!['review', 'live'].includes(work.safe_output_mode)) fail('safe_output_mode must be review or live');
+            const current = process.env.GITHUB_REPOSITORY.toLowerCase();
+            for (const key of ['target_repo', 'safe_output_repo', 'central_repo']) {
+              if (work[key].toLowerCase() !== current) fail(`${key} must equal ${process.env.GITHUB_REPOSITORY}`);
+            }
+            for (const key of keys.filter((key) => key !== 'title')) core.setOutput(key, work[key]);
+            core.info(`[cao] ${JSON.stringify({ decision: 'work-queue-envelope', outcome: 'resolved', dispatch_id: dispatchId, mode: work.safe_output_mode })}`);
       - name: Evaluate Central Agentic Ops admission
         id: cao_admission
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           CAO_API_TOKEN: ${{ github.token }}
           CAO_CAMPAIGN: self-care
-          CAO_CENTRAL_REPOSITORY: ${{ inputs.central_repo || '' }}
-          CAO_CONTROL_PLANE_RUN_URL: ${{ inputs.control_plane_run_url || '' }}
+          CAO_CENTRAL_REPOSITORY: ${{ steps.cao_work_queue_envelope.outputs.central_repo || inputs.central_repo || '' }}
+          CAO_CONTROL_PLANE_RUN_URL: ${{ steps.cao_work_queue_envelope.outputs.control_plane_run_url || inputs.control_plane_run_url || '' }}
           CAO_CONTROL_RUNTIME: ${{ steps.cao_control_source.outputs.runtime }}
-          CAO_CORRELATION_ID: ${{ inputs.correlation_id || '' }}
+          CAO_CORRELATION_ID: ${{ steps.cao_work_queue_envelope.outputs.correlation_id || inputs.correlation_id || '' }}
           CAO_REQUESTED_MAX_REPOSITORIES: ${{ inputs.max_repos || '' }}
-          CAO_REQUESTED_MODE: ${{ inputs.safe_output_mode || '' }}
+          CAO_REQUESTED_MODE: ${{ steps.cao_work_queue_envelope.outputs.safe_output_mode || inputs.safe_output_mode || '' }}
           CAO_REQUESTED_ROLLOUT_PERCENT: ${{ inputs.rollout_percent || '' }}
-          CAO_REQUESTED_SAFE_OUTPUT_REPOSITORY: ${{ inputs.safe_output_repo || '' }}
+          CAO_REQUESTED_SAFE_OUTPUT_REPOSITORY: ${{ steps.cao_work_queue_envelope.outputs.safe_output_repo || inputs.safe_output_repo || '' }}
           CAO_ROLE: worker
           CAO_TARGET_REPOSITORIES: ${{ inputs.target_repos || '' }}
-          CAO_TARGET_REPOSITORY: ${{ inputs.target_repo || '' }}
+          CAO_TARGET_REPOSITORY: ${{ steps.cao_work_queue_envelope.outputs.target_repo || inputs.target_repo || '' }}
           CAO_WORKER: docs-build-time-investigator
           CAO_WORKFLOW: __none__
           GH_TOKEN: ${{ github.token }}
@@ -2633,11 +2500,11 @@ jobs:
         env:
           CAO_AUTH_MODE: ${{ vars.GH_AW_GITHUB_AUTH_MODE }}
           CAO_CAMPAIGN: self-care
-          CAO_CENTRAL_REPOSITORY: ${{ inputs.central_repo || '' }}
-          CAO_CONTROL_PLANE_RUN_URL: ${{ inputs.control_plane_run_url || '' }}
+          CAO_CENTRAL_REPOSITORY: ${{ steps.cao_work_queue_envelope.outputs.central_repo || inputs.central_repo || '' }}
+          CAO_CONTROL_PLANE_RUN_URL: ${{ steps.cao_work_queue_envelope.outputs.control_plane_run_url || inputs.control_plane_run_url || '' }}
           CAO_CONTROL_READ_TOKEN: ${{ steps.cao_pre_activation_app_token.outputs.token }}
           CAO_CONTROL_RUNTIME: ${{ steps.cao_control_source.outputs.runtime }}
-          CAO_CORRELATION_ID: ${{ inputs.correlation_id || '' }}
+          CAO_CORRELATION_ID: ${{ steps.cao_work_queue_envelope.outputs.correlation_id || inputs.correlation_id || '' }}
           CAO_DISPATCH_MAX: "1"
           CAO_INVENTORY_EXCLUDE_CONTROL: "false"
           CAO_LEGACY_READ_TOKEN: ${{ vars.GH_AW_GITHUB_AUTH_MODE == '' && (secrets.GH_AW_GITHUB_READ_PAT || secrets.GH_AW_GITHUB_TOKEN) || '' }}
@@ -2646,18 +2513,18 @@ jobs:
           CAO_READ_APP_PRIVATE_KEY: ${{ (vars.GH_AW_GITHUB_AUTH_MODE == 'app' || vars.GH_AW_GITHUB_AUTH_MODE == '') && secrets.GH_AW_GITHUB_READ_APP_PRIVATE_KEY || '' }}
           CAO_READ_PAT: ${{ vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_READ_PAT || '' }}
           CAO_REQUESTED_MAX_REPOSITORIES: ${{ inputs.max_repos || '' }}
-          CAO_REQUESTED_MODE: ${{ inputs.safe_output_mode || '' }}
+          CAO_REQUESTED_MODE: ${{ steps.cao_work_queue_envelope.outputs.safe_output_mode || inputs.safe_output_mode || '' }}
           CAO_REQUESTED_ROLLOUT_PERCENT: ${{ inputs.rollout_percent || '' }}
-          CAO_REQUESTED_SAFE_OUTPUT_REPOSITORY: ${{ inputs.safe_output_repo || '' }}
+          CAO_REQUESTED_SAFE_OUTPUT_REPOSITORY: ${{ steps.cao_work_queue_envelope.outputs.safe_output_repo || inputs.safe_output_repo || '' }}
           CAO_ROLE: worker
-          CAO_SAFE_OUTPUT_REPOSITORY: ${{ env.CAO_ROLE == 'standalone' && (inputs.safe_output_repo || github.repository) || (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo || '' }}
+          CAO_SAFE_OUTPUT_REPOSITORY: ${{ (steps.cao_work_queue_envelope.outputs.safe_output_mode || inputs.safe_output_mode || 'review') == 'review' && (steps.cao_work_queue_envelope.outputs.safe_output_repo || inputs.safe_output_repo || github.repository) || steps.cao_work_queue_envelope.outputs.target_repo || inputs.target_repo || '' }}
           CAO_TARGET_REPOSITORIES: ${{ inputs.target_repos || '' }}
-          CAO_TARGET_REPOSITORY: ${{ inputs.target_repo || '' }}
+          CAO_TARGET_REPOSITORY: ${{ steps.cao_work_queue_envelope.outputs.target_repo || inputs.target_repo || '' }}
           CAO_WORKER: docs-build-time-investigator
           CAO_WORKER_CREDITS_PER_TARGET: "0"
           CAO_WORKFLOW: __none__
           CAO_WORKFLOW_TOKEN: ${{ github.token }}
-          CAO_WRITE_PAT_REPOSITORY: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo || github.repository }}
+          CAO_WRITE_PAT_REPOSITORY: ${{ (steps.cao_work_queue_envelope.outputs.safe_output_mode || inputs.safe_output_mode || 'review') == 'review' && (steps.cao_work_queue_envelope.outputs.safe_output_repo || inputs.safe_output_repo || github.repository) || steps.cao_work_queue_envelope.outputs.target_repo || inputs.target_repo || github.repository }}
           GITHUB_WORKFLOW_SHA: ${{ github.workflow_sha }}
         with:
           github-token: ${{ github.token }}
@@ -2904,108 +2771,20 @@ jobs:
             const { main } = require(path.join(actionsDir, 'check_skip_if_match.cjs'));
             await main();
 
-  push_repo_memory:
-    name: push_repo_memory
-    needs:
-      - activation
-      - agent
-      - detection
-      - safe_outputs
-    if: >
-      always() && (!cancelled()) && (needs.detection.result == 'success' || needs.detection.result == 'skipped') &&
-      needs.agent.result != 'skipped'
-    runs-on: ubuntu-slim
-    # Permissions for the push_repo_memory job (workflow permissions default to none).
-    permissions:
-      contents: write # Create or update repository contents.
-    timeout-minutes: 10
-    env:
-      GH_AW_RUNTIME_FEATURES: ${{ vars.GH_AW_RUNTIME_FEATURES }}
-    outputs:
-      patch_size_exceeded_default: ${{ steps.push_repo_memory_default.outputs.patch_size_exceeded }}
-      save_branch_default: ${{ steps.push_repo_memory_default.outputs.save_branch }}
-      save_commit_default: ${{ steps.push_repo_memory_default.outputs.save_commit }}
-      save_outcome_default: ${{ steps.push_repo_memory_default.outcome }}
-      save_status_default: ${{ steps.push_repo_memory_default.outputs.save_status }}
-      validation_error_default: ${{ steps.push_repo_memory_default.outputs.validation_error }}
-      validation_failed_default: ${{ steps.push_repo_memory_default.outputs.validation_failed }}
-    steps:
-      - name: Setup Scripts
-        id: setup
-        uses: github/gh-aw-actions/setup@77d9990c6365a3aec005be071518ac236abafce5 # v1.4.8
-        with:
-          destination: ${{ runner.temp }}/gh-aw/actions
-          job-name: ${{ github.job }}
-          trace-id: ${{ needs.activation.outputs.setup-trace-id }}
-          parent-span-id: ${{ needs.activation.outputs.setup-parent-span-id || needs.activation.outputs.setup-span-id }}
-        env:
-          GH_AW_SETUP_WORKFLOW_NAME: "SelfCare / Docs Build Time"
-          GH_AW_CURRENT_WORKFLOW_REF: ${{ github.repository }}/.github/workflows/self-care-docs-build-time-investigator.lock.yml@${{ github.ref }}
-          GH_AW_INFO_VERSION: "1.6.1"
-          GH_AW_INFO_AWF_VERSION: "v0.29.23"
-          GH_AW_INFO_ENGINE_ID: "pi"
-          GH_AW_SETUP_AW_CONTEXT: ${{ inputs.aw_context }}
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          sparse-checkout: .
-      - name: Configure Git credentials
-        env:
-          GH_AW_GIT_REPOSITORY: ${{ github.repository }}
-          GITHUB_SERVER_URL: ${{ github.server_url }}
-          GITHUB_TOKEN: ${{ github.token }}
-        run: bash "${RUNNER_TEMP}/gh-aw/actions/configure_git_credentials.sh"
-      - name: Download safe-output temporary ID map
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        continue-on-error: true
-        with:
-          name: safe-outputs-items
-          path: /tmp/gh-aw/safe-outputs-items
-      - name: Download repo-memory artifact (default)
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        continue-on-error: true
-        with:
-          name: repo-memory-default
-          path: /tmp/gh-aw/repo-memory/default
-      - name: Push repo-memory changes (default)
-        id: push_repo_memory_default
-        if: always()
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GITHUB_RUN_ID: ${{ github.run_id }}
-          GITHUB_SERVER_URL: ${{ github.server_url }}
-          REPO_MEMORY_BASE_COMMIT: ${{ needs.agent.outputs.repo_memory_base_commit_default }}
-          GH_AW_TEMPORARY_ID_MAP_FILE: /tmp/gh-aw/safe-outputs-items/temporary-id-map.json
-          ARTIFACT_DIR: /tmp/gh-aw/repo-memory/default
-          MEMORY_ID: default
-          TARGET_REPO: ${{ github.repository }}
-          BRANCH_NAME: memory/self-care-docs-build-time
-          MAX_FILE_SIZE: 102400
-          MAX_FILE_COUNT: 100
-          MAX_PATCH_SIZE: 51200
-          ALLOWED_EXTENSIONS: '[]'
-          FILE_GLOB_FILTER: "*.json"
-        with:
-          script: |
-            const path = require('path');
-            const actionsDir = path.join(process.env.RUNNER_TEMP, 'gh-aw', 'actions');
-            const { setupGlobals } = require(path.join(actionsDir, 'setup_globals.cjs'));
-            setupGlobals(core, github, context, exec, io, getOctokit);
-            const { main } = require(path.join(actionsDir, 'push_repo_memory.cjs'));
-            await main();
-
   safe_outputs:
     name: safe_outputs
     needs:
       - activation
       - agent
       - detection
-    if: (!cancelled()) && needs.agent.result != 'skipped' && needs.detection.result == 'success'
+    if: >
+      (!cancelled()) && needs.agent.result != 'skipped' && needs.activation.outputs.work_queue_assignment_settled != 'true' &&
+      needs.detection.result == 'success'
     runs-on: ubuntu-slim
     # Permissions for the safe_outputs job (workflow permissions default to none).
     permissions:
+      actions: write # Create or update workflow runs and artifacts.
+      contents: write # Create or update repository contents.
       issues: write # Create or update issues and comments.
     timeout-minutes: 15
     env:
@@ -3035,6 +2814,9 @@ jobs:
       GH_AW_WORKFLOW_ID: "self-care-docs-build-time-investigator"
       GH_AW_WORKFLOW_NAME: "SelfCare / Docs Build Time"
       GH_AW_WORKFLOW_SOURCE_URL: "${{ github.server_url }}/${{ github.repository }}/blob/${{ github.ref_name }}/.github/workflows/self-care-docs-build-time-investigator.md"
+      GH_AW_WORK_QUEUE_ENABLED: "true"
+      GH_AW_WORK_QUEUE_ROLE: "worker"
+      GH_AW_WORK_QUEUE_SNAPSHOT: "/tmp/gh-aw/work-queue.snapshot.json"
     outputs:
       app_token_minting_failed: ${{ steps.safe-outputs-app-token.outcome == 'failure' }}
       code_push_failure_count: ${{ steps.process_safe_outputs.outputs.code_push_failure_count }}
@@ -3052,6 +2834,8 @@ jobs:
       process_safe_outputs_items_warnings: ${{ steps.process_safe_outputs.outputs.items_warnings }}
       process_safe_outputs_processed_count: ${{ steps.process_safe_outputs.outputs.processed_count }}
       process_safe_outputs_status: ${{ steps.process_safe_outputs.outputs.status }}
+      work_queue_outcome: ${{ steps.work_queue_finish.outputs.work_queue_outcome }}
+      work_queue_requests: ${{ steps.work_queue_controls.outputs.work_queue_requests }}
     steps:
       - name: Setup Scripts
         id: setup
@@ -3087,6 +2871,12 @@ jobs:
           if [ -f "/tmp/gh-aw/agent_output.json" ]; then
             echo "GH_AW_AGENT_OUTPUT=/tmp/gh-aw/agent_output.json" >> "$GITHUB_OUTPUT"
           fi
+      - name: Download activation artifact for work queue
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: activation
+          path: /tmp/gh-aw/
       - name: Generate GitHub App token
         id: safe-outputs-app-token
         env:
@@ -3101,6 +2891,29 @@ jobs:
           repositories: ${{ env.CAO_ROLE == 'direct' && inputs.safe_output_mode == 'live' && inputs.target_repo || inputs.safe_output_repo || github.repository }}
           github-api-url: ${{ github.api_url }}
           permission-issues: write
+      - name: Process trusted work queue controls
+        id: work_queue_controls
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          GH_AW_WORK_QUEUE_ENABLED: "true"
+          GH_AW_WORK_QUEUE_ROLE: "worker"
+          GH_AW_WORK_QUEUE_POLICY: "{\"version\":5,\"pending_limit\":4096,\"issues\":false,\"effect_scope\":\"${{ github.repository }}\",\"workers\":[\"self-care-accessibility-checker\",\"self-care-agent-discoverability\",\"self-care-calesi-design-principles\",\"self-care-cli-consistency\",\"self-care-code-improvement\",\"self-care-dashboard-data-schema\",\"self-care-dashboard-debug-logging\",\"self-care-dashboard-language-refactor\",\"self-care-dashboard-performance\",\"self-care-dashboard-review\",\"self-care-data-acquisition-audit\",\"self-care-database-architecture\",\"self-care-docs-build-time-investigator\",\"self-care-docs-maintainer\",\"self-care-documentation-discoverability\",\"self-care-glossary\",\"self-care-pages-health\",\"self-care-primer-brand-checker\",\"self-care-reactive-ui-expert\",\"self-care-server-go-logging\",\"self-care-server-soc2\",\"self-care-specs-maintainer\"],\"pools\":{\"default\":{\"concurrency\":1,\"per_account_limit\":0,\"max_attempts\":1},\"self-care\":{\"concurrency\":22,\"per_account_limit\":0,\"max_attempts\":1}}}"
+          GH_AW_JOB_CHECK_RUN_ID: ${{ job.check_run_id }}
+          GH_AW_SAFE_OUTPUTS_STAGED: "${{ inputs.safe_output_mode == 'debug' }}"
+          GH_AW_GITHUB_TOKEN_SOURCE: ${{ steps.safe-outputs-app-token.outputs.token != '' && 'app' || 'unknown' }}
+          GH_AW_WORK_QUEUE_TOKEN: ${{ steps.safe-outputs-app-token.outputs.token || env.CAO_ROLE == 'orchestrator' && ((inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo || github.repository) == github.repository && github.token || vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_TOKEN || (vars.GH_AW_GITHUB_AUTH_MODE == '' || vars.GH_AW_GITHUB_AUTH_MODE == 'workflow-token') && secrets.GITHUB_TOKEN }}
+          GH_AW_WORK_QUEUE_INTENTS: /tmp/gh-aw/work-queue.intents.jsonl
+          GH_AW_WORK_QUEUE_CONTROL_CONFIG: "{\"aw_context_workflows\":null,\"work_queue_enabled\":true,\"work_queue_workflows\":null}"
+        with:
+          github-token: ${{ steps.safe-outputs-app-token.outputs.token || env.CAO_ROLE == 'orchestrator' && ((inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo || github.repository) == github.repository && github.token || vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_TOKEN || (vars.GH_AW_GITHUB_AUTH_MODE == '' || vars.GH_AW_GITHUB_AUTH_MODE == 'workflow-token') && secrets.GITHUB_TOKEN }}
+          script: |
+            const path = require('path');
+            const actionsDir = path.join(process.env.RUNNER_TEMP, 'gh-aw', 'actions');
+            const { setupGlobals } = require(path.join(actionsDir, 'setup_globals.cjs'));
+            setupGlobals(core, github, context, exec, io, getOctokit, process.env.GH_AW_GITHUB_TOKEN_SOURCE);
+            const { main } = require(path.join(actionsDir, 'work_queue_control_adapter.cjs'));
+            const config = JSON.parse(process.env.GH_AW_WORK_QUEUE_CONTROL_CONFIG);
+            await main({ core, github, context, config, maxDispatches: Number(process.env.GH_AW_WORK_QUEUE_DISPATCH_BUDGET || 1), requireAssignment: true });
       - name: Configure GH_HOST for enterprise compatibility
         id: ghes-host-config
         shell: bash
@@ -3110,87 +2923,21 @@ jobs:
           GH_HOST="${GITHUB_SERVER_URL#https://}"
           GH_HOST="${GH_HOST#http://}"
           echo "GH_HOST=${GH_HOST}" >> "$GITHUB_ENV"
-      - name: Download CAO dispatcher precompute artifact
-        id: cao_dispatcher_precompute_download
-        if: ${{ github.job == 'safe_outputs' && env.CAO_ROLE == 'orchestrator' }}
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: cao-control-precompute
-          path: ${{ runner.temp }}/cao-dispatcher
-        continue-on-error: true
-      - name: Emit control-plane dispatcher telemetry
-        if: ${{ always() && github.job == 'safe_outputs' && env.CAO_ROLE == 'orchestrator' && steps.cao_dispatcher_precompute_download.outcome == 'success' }}
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        env:
-          GH_AW_AGENT_OUTPUT: ${{ steps.setup-agent-output-env.outputs.GH_AW_AGENT_OUTPUT }}
-        with:
-          script: |
-            const fs = require('fs');
-            const path = require('path');
-            const otlp = require(path.join(process.env.RUNNER_TEMP, 'gh-aw', 'actions', 'otlp.cjs'));
-
-            function count(value) {
-              const parsed = Number(value);
-              return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : 0;
-            }
-
-            const precompute = JSON.parse(fs.readFileSync(path.join(process.env.RUNNER_TEMP, 'cao-dispatcher', 'control-precompute.json'), 'utf8'));
-            if (precompute.control_role !== 'orchestrator') {
-              throw new Error('Dispatcher telemetry requires orchestrator precompute evidence');
-            }
-
-            const output = JSON.parse(fs.readFileSync(process.env.GH_AW_AGENT_OUTPUT, 'utf8'));
-            if (!Array.isArray(output.items)) {
-              throw new Error('Dispatcher telemetry requires normalized safe-output items');
-            }
-            const items = output.items;
-            const dispatches = items.filter(item => item?.type === 'dispatch_workflow');
-            const incompleteCount = items.filter(item => item?.type === 'report_incomplete').length;
-            const noopCount = items.filter(item => item?.type === 'noop').length;
-            const targetCount = new Set(dispatches.map(item => item?.inputs?.target_repo).filter(Boolean)).size;
-            const workflowCount = new Set(dispatches.map(item => item?.workflow_name).filter(Boolean)).size;
-            const dispatchModes = new Set(dispatches.map(item => item?.inputs?.safe_output_mode).filter(Boolean));
-            const effectiveMode = dispatchModes.size === 0
-              ? String(precompute.safe_output_mode || 'unknown')
-              : dispatchModes.size === 1
-                ? [...dispatchModes][0]
-                : 'mixed';
-            const status = incompleteCount > 0
-              ? 'incomplete'
-              : dispatches.length > 0
-                ? 'requested'
-                : noopCount > 0
-                  ? 'noop'
-                  : 'empty';
-
-            await otlp.logSpan('central-agentic-ops.dispatcher', {
-              'central_agentic_ops.dispatcher.campaign': String(precompute.campaign || precompute.bundle || 'unknown'),
-              'central_agentic_ops.dispatcher.status': status,
-              'central_agentic_ops.dispatcher.enabled': precompute.enabled === true,
-              'central_agentic_ops.dispatcher.safe_output_mode': effectiveMode,
-              'central_agentic_ops.dispatcher.candidate_count': Array.isArray(precompute.candidate_repositories) ? precompute.candidate_repositories.length : 0,
-              'central_agentic_ops.dispatcher.target_limit': count(precompute.effective_max_repos),
-              'central_agentic_ops.dispatcher.dispatch_requested_count': dispatches.length,
-              'central_agentic_ops.dispatcher.target_count': targetCount,
-              'central_agentic_ops.dispatcher.workflow_count': workflowCount,
-              'central_agentic_ops.dispatcher.incomplete_count': incompleteCount,
-            }, {
-              isError: incompleteCount > 0,
-              errorMessage: incompleteCount > 0 ? 'dispatcher reported incomplete' : undefined,
-            });
-        continue-on-error: true
       - name: Process Safe Outputs
         id: process_safe_outputs
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           GH_AW_JOB_CHECK_RUN_ID: ${{ job.check_run_id }}
+          GH_AW_WORK_QUEUE_FINISH_INTENT: /tmp/gh-aw/work-queue.finish.jsonl
+          GH_AW_WORK_QUEUE_EFFECTS: /tmp/gh-aw/work-queue.effects.jsonl
+          GH_AW_WORK_QUEUE_POLICY: "{\"version\":5,\"pending_limit\":4096,\"issues\":false,\"effect_scope\":\"${{ github.repository }}\",\"workers\":[\"self-care-accessibility-checker\",\"self-care-agent-discoverability\",\"self-care-calesi-design-principles\",\"self-care-cli-consistency\",\"self-care-code-improvement\",\"self-care-dashboard-data-schema\",\"self-care-dashboard-debug-logging\",\"self-care-dashboard-language-refactor\",\"self-care-dashboard-performance\",\"self-care-dashboard-review\",\"self-care-data-acquisition-audit\",\"self-care-database-architecture\",\"self-care-docs-build-time-investigator\",\"self-care-docs-maintainer\",\"self-care-documentation-discoverability\",\"self-care-glossary\",\"self-care-pages-health\",\"self-care-primer-brand-checker\",\"self-care-reactive-ui-expert\",\"self-care-server-go-logging\",\"self-care-server-soc2\",\"self-care-specs-maintainer\"],\"pools\":{\"default\":{\"concurrency\":1,\"per_account_limit\":0,\"max_attempts\":1},\"self-care\":{\"concurrency\":22,\"per_account_limit\":0,\"max_attempts\":1}}}"
           GH_AW_AGENT_OUTPUT: ${{ steps.setup-agent-output-env.outputs.GH_AW_AGENT_OUTPUT }}
           GH_AW_COMMENT_ID: ${{ needs.activation.outputs.comment_id }}
           GH_AW_MENTIONS_GITHUB_TOKEN: ${{ github.token }}
           GH_AW_ALLOWED_DOMAINS: "*.githubusercontent.com,archive.ubuntu.com,azure.archive.ubuntu.com,codeload.github.com,crl.geotrust.com,crl.globalsign.com,crl.identrust.com,crl.sectigo.com,crl.thawte.com,crl.usertrust.com,crl.verisign.com,crl3.digicert.com,crl4.digicert.com,crls.ssl.com,docs.github.com,github-cloud.githubusercontent.com,github-cloud.s3.amazonaws.com,github.blog,github.com,github.githubassets.com,json-schema.org,json.schemastore.org,keyserver.ubuntu.com,lfs.github.com,objects.githubusercontent.com,ocsp.digicert.com,ocsp.geotrust.com,ocsp.globalsign.com,ocsp.identrust.com,ocsp.sectigo.com,ocsp.ssl.com,ocsp.thawte.com,ocsp.usertrust.com,ocsp.verisign.com,patch-diff.githubusercontent.com,patchdiff.githubusercontent.com,raw.githubusercontent.com,s.symcb.com,s.symcd.com,security.ubuntu.com,ts-crl.ws.symantec.com,ts-ocsp.ws.symantec.com"
           GITHUB_SERVER_URL: ${{ github.server_url }}
           GITHUB_API_URL: ${{ github.api_url }}
-          GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG: "{\"create_issue\":{\"deduplicate_by_title\":true,\"expires\":336,\"labels\":[\"self-care\",\"self-care:docs-build-time-investigator\"],\"max\":1,\"max_issue_artifact_size\":1048576,\"max_issue_artifacts\":10,\"target-repo\":\"${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}\",\"title_prefix\":\"[self-care:docs-build-time-investigator] \"},\"create_report_incomplete_issue\":{},\"noop\":{\"max\":2,\"report-as-issue\":\"false\"},\"report_incomplete\":{},\"report_missing_data\":{},\"report_missing_tool\":{}}"
+          GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG: "{\"create_issue\":{\"deduplicate_by_title\":true,\"expires\":336,\"labels\":[\"self-care\",\"self-care:docs-build-time-investigator\"],\"max\":1,\"max_issue_artifact_size\":1048576,\"max_issue_artifacts\":10,\"title_prefix\":\"[self-care:docs-build-time-investigator] \"},\"create_report_incomplete_issue\":{},\"noop\":{\"max\":2,\"report-as-issue\":\"false\"},\"report_incomplete\":{},\"report_missing_data\":{},\"report_missing_tool\":{}}"
           GH_AW_SAFE_OUTPUTS_STAGED: ${{ inputs.safe_output_mode == 'debug' }}
           GH_AW_GITHUB_TOKEN_SOURCE: ${{ steps.safe-outputs-app-token.outputs.token != '' && 'app' || 'unknown' }}
         with:
@@ -3202,8 +2949,61 @@ jobs:
             setupGlobals(core, github, context, exec, io, getOctokit, process.env.GH_AW_GITHUB_TOKEN_SOURCE);
             const { main } = require(path.join(actionsDir, 'process_safe_outputs.cjs'));
             await main();
-      - name: Upload Safe Outputs Items
+      - name: Finish work queue claim
+        id: work_queue_finish
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          GH_AW_WORK_QUEUE_ENABLED: "true"
+          GH_AW_WORK_QUEUE_ROLE: "worker"
+          GH_AW_WORK_QUEUE_POLICY: "{\"version\":5,\"pending_limit\":4096,\"issues\":false,\"effect_scope\":\"${{ github.repository }}\",\"workers\":[\"self-care-accessibility-checker\",\"self-care-agent-discoverability\",\"self-care-calesi-design-principles\",\"self-care-cli-consistency\",\"self-care-code-improvement\",\"self-care-dashboard-data-schema\",\"self-care-dashboard-debug-logging\",\"self-care-dashboard-language-refactor\",\"self-care-dashboard-performance\",\"self-care-dashboard-review\",\"self-care-data-acquisition-audit\",\"self-care-database-architecture\",\"self-care-docs-build-time-investigator\",\"self-care-docs-maintainer\",\"self-care-documentation-discoverability\",\"self-care-glossary\",\"self-care-pages-health\",\"self-care-primer-brand-checker\",\"self-care-reactive-ui-expert\",\"self-care-server-go-logging\",\"self-care-server-soc2\",\"self-care-specs-maintainer\"],\"pools\":{\"default\":{\"concurrency\":1,\"per_account_limit\":0,\"max_attempts\":1},\"self-care\":{\"concurrency\":22,\"per_account_limit\":0,\"max_attempts\":1}}}"
+          GH_AW_JOB_CHECK_RUN_ID: ${{ job.check_run_id }}
+          GH_AW_WORK_QUEUE_FINISH_INTENT: /tmp/gh-aw/work-queue.finish.jsonl
+          GH_AW_WORK_QUEUE_EFFECTS: /tmp/gh-aw/work-queue.effects.jsonl
+          GH_AW_SAFE_OUTPUTS_STAGED: ${{ inputs.safe_output_mode == 'debug' }}
+        with:
+          script: |
+            const path = require('path');
+            const actionsDir = path.join(process.env.RUNNER_TEMP, 'gh-aw', 'actions');
+            const { setupGlobals } = require(path.join(actionsDir, 'setup_globals.cjs'));
+            setupGlobals(core, github, context, exec, io, getOctokit);
+            const { main } = require(path.join(actionsDir, 'finish_work_queue_claim.cjs'));
+            await main({ core, github, context, requireAssignment: true });
+      - name: Redact secrets in logs
+        id: redact_secrets
         if: always()
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const path = require('path');
+            const actionsDir = path.join(process.env.RUNNER_TEMP, 'gh-aw', 'actions');
+            const { setupGlobals } = require(path.join(actionsDir, 'setup_globals.cjs'));
+            setupGlobals(core, github, context, exec, io, getOctokit);
+            const { main } = require(path.join(actionsDir, 'redact_secrets.cjs'));
+            await main();
+        env:
+          GH_AW_SECRET_NAMES: 'GH_AW_GITHUB_TOKEN,GH_AW_GITHUB_WRITE_APP_PRIVATE_KEY,GH_AW_GITHUB_WRITE_PAT,GITHUB_TOKEN'
+          SECRET_GH_AW_GITHUB_TOKEN: ${{ secrets.GH_AW_GITHUB_TOKEN }}
+          SECRET_GH_AW_GITHUB_WRITE_APP_PRIVATE_KEY: ${{ secrets.GH_AW_GITHUB_WRITE_APP_PRIVATE_KEY }}
+          SECRET_GH_AW_GITHUB_WRITE_PAT: ${{ secrets.GH_AW_GITHUB_WRITE_PAT }}
+          SECRET_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Validate recovery envelopes before upload
+        id: validate_recovery_envelopes
+        if: always() && steps.redact_secrets.outcome == 'success'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          GH_AW_OBJECT_PACK_MAX_BYTES: ${{ vars.GH_AW_OBJECT_PACK_MAX_BYTES }}
+          GH_AW_OBJECT_PACK_MAX_OBJECTS: ${{ vars.GH_AW_OBJECT_PACK_MAX_OBJECTS }}
+          GH_AW_OBJECT_PACK_TIMEOUT_MS: ${{ vars.GH_AW_OBJECT_PACK_TIMEOUT_MS }}
+          GH_AW_OBJECT_PACK_FETCH_DEPTHS: ${{ vars.GH_AW_OBJECT_PACK_FETCH_DEPTHS }}
+          GH_AW_RECOVERY_ADDITIONAL_ROOTS: '[]'
+        with:
+          script: |
+            const path = require('path');
+            const actionsDir = path.join(process.env.RUNNER_TEMP, 'gh-aw', 'actions');
+            const { main } = require(path.join(actionsDir, 'validate_recovery_envelopes.cjs'));
+            main({ core, additionalRoots: JSON.parse(process.env.GH_AW_RECOVERY_ADDITIONAL_ROOTS) });
+      - name: Upload Safe Outputs Items
+        if: always() && steps.redact_secrets.outcome == 'success' && steps.validate_recovery_envelopes.outcome == 'success'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: safe-outputs-items
@@ -3212,5 +3012,68 @@ jobs:
             /tmp/gh-aw/safe-output-executions.jsonl
             /tmp/gh-aw/temporary-id-map.json
             /tmp/gh-aw/safe-output-errors.json
+            /tmp/gh-aw/claims/*/safe-output-items.jsonl
+            /tmp/gh-aw/claims/*/safe-output-executions.jsonl
+            /tmp/gh-aw/claims/*/temporary-id-map.json
+            /tmp/gh-aw/claims/*/safe-output-errors.json
+            /tmp/gh-aw/claims/*/claim-delivery-errors.json
           if-no-files-found: ignore
-          retention-days: ${{ vars.GH_AW_DEFAULT_ARTIFACT_RETENTION_DAYS || '0' }}
+          retention-days: ${{ vars.GH_AW_DEFAULT_ARTIFACT_RETENTION_DAYS || (job.status == 'failure' && 7 || 1) }}
+
+  update_cache_memory:
+    name: update_cache_memory
+    needs:
+      - activation
+      - agent
+      - detection
+    if: >
+      always() && needs.detection.result == 'success' && needs.detection.outputs.detection_success == 'true' &&
+      needs.agent.result == 'success' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'repository_dispatch' || github.event_name == 'delete' || github.event_name == 'registry_package' ||
+      github.event_name == 'page_build' || github.event_name == 'schedule' || github.event_name == 'pull_request')
+    runs-on: ubuntu-slim
+    # Permissions for the update_cache_memory job (workflow permissions default to none).
+    permissions:
+      actions: write # Create or update workflow runs and artifacts.
+    cache-mode: write-only
+    env:
+      GH_AW_RUNTIME_FEATURES: ${{ vars.GH_AW_RUNTIME_FEATURES }}
+      GH_AW_WORKFLOW_ID_SANITIZED: selfcaredocsbuildtimeinvestigator
+    steps:
+      - name: Setup Scripts
+        id: setup
+        uses: github/gh-aw-actions/setup@77d9990c6365a3aec005be071518ac236abafce5 # v1.4.8
+        with:
+          destination: ${{ runner.temp }}/gh-aw/actions
+          job-name: ${{ github.job }}
+          trace-id: ${{ needs.activation.outputs.setup-trace-id }}
+          parent-span-id: ${{ needs.activation.outputs.setup-parent-span-id || needs.activation.outputs.setup-span-id }}
+        env:
+          GH_AW_SETUP_WORKFLOW_NAME: "SelfCare / Docs Build Time"
+          GH_AW_CURRENT_WORKFLOW_REF: ${{ github.repository }}/.github/workflows/self-care-docs-build-time-investigator.lock.yml@${{ github.ref }}
+          GH_AW_INFO_VERSION: "1.6.1"
+          GH_AW_INFO_AWF_VERSION: "v0.29.23"
+          GH_AW_INFO_ENGINE_ID: "pi"
+          GH_AW_SETUP_AW_CONTEXT: ${{ inputs.aw_context }}
+      - name: Download cache-memory artifact (default)
+        id: download_cache_default
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: cache-memory
+          path: /tmp/gh-aw/cache-memory
+      - name: Check if cache-memory folder has content (default)
+        id: check_cache_default
+        shell: bash
+        run: |
+          if [ -d "/tmp/gh-aw/cache-memory" ] && [ "$(ls -A /tmp/gh-aw/cache-memory 2>/dev/null)" ]; then
+            echo "has_content=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_content=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Save cache-memory to cache (default)
+        if: steps.check_cache_default.outputs.has_content == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: memory-approved-6f25a3c0-self-care-docs-build-time-${{ github.workflow }}-${{ github.run_id }}
+          path: /tmp/gh-aw/cache-memory

@@ -115,7 +115,7 @@ const selfCareExpectedFiles = [
   ".github/workflows/self-care-server-go-logging.md",
   ".github/workflows/self-care-specs-maintainer.md",
   ".github/workflows/self-care.md",
-  ".github/workflows/shared/control.md",
+  ".github/workflows/shared/control-wq.md",
 ];
 const softwareDevelopmentPracticesExpectedFiles = [
   "software-development-practices/software-development-guidance-operational-value-runtime.bash",

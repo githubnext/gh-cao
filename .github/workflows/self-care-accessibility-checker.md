@@ -5,48 +5,13 @@ description: Audits and fixes accessibility barriers in the Central Agentic Ops 
 on:
   bots: ["github-actions[bot]", "cao-githubnext-gh-aw-cao-write[bot]"]
   workflow_dispatch:
-    inputs:
-      target_repo:
-        required: true
-        type: string
-      safe_output_repo:
-        required: true
-        type: string
-      max_repos:
-        type: number
-      rollout_percent:
-        type: number
-      safe_output_mode:
-        required: true
-        type: string
-      correlation_id:
-        type: string
-      central_repo:
-        type: string
-      control_plane_run_url:
-        type: string
-      batch_label:
-        type: string
-      pages:
-        description: "Optional comma-separated site paths to audit (defaults to a representative sample discovered from the build output)"
-        required: false
-        type: string
   skip-if-match: 'is:pr is:open "gh-aw-workflow-id: self-care-accessibility-checker" in:body'
   permissions:
     contents: read
     actions: read
 
 checkout:
-  repository: ${{ inputs.target_repo }}
-  github-token: ${{ vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_READ_PAT || vars.GH_AW_GITHUB_AUTH_MODE != 'pat' && secrets.GH_AW_GITHUB_READ_PAT || vars.GH_AW_GITHUB_AUTH_MODE != 'pat' && secrets.GH_AW_GITHUB_TOKEN || vars.GH_AW_GITHUB_AUTH_MODE != 'pat' && secrets.GITHUB_TOKEN }}
   fetch-depth: 0
-  current: true
-
-env:
-  GH_AW_SAFE_OUTPUT_MODE: ${{ inputs.safe_output_mode || 'review' }}
-  REVIEW_OUTPUT_REPO: ${{ inputs.safe_output_repo || github.repository }}
-  SAFE_OUTPUT_REPO: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}
-  TARGET_REPO: ${{ inputs.target_repo || '' }}
 
 jobs:
   pre-activation:
@@ -57,12 +22,12 @@ jobs:
 if: needs.pre_activation.outputs.cao_authorized == 'true'
 
 imports:
-  - uses: shared/control.md
+  - uses: shared/control-wq.md
     with:
       campaign: self-care
       role: worker
       worker: accessibility-checker
-      read_repository: ${{ inputs.target_repo }}
+      read_repository: ${{ github.repository }}
       read_actions: read
       read_contents: read
       read_pull_requests: read
@@ -82,10 +47,7 @@ model: router
 strict: true
 timeout-minutes: 30
 concurrency:
-  group: "${{ github.workflow }}-${{ inputs.target_repo }}"
   job-discriminator: ${{ github.run_id }}
-  cancel-in-progress: true
-run-name: "SelfCare accessibility · ${{ inputs.target_repo }} · ${{ inputs.safe_output_mode || 'review' }}"
 runtimes:
   node:
     version: "24"
@@ -98,6 +60,9 @@ network:
     - playwright
     - local
 tools:
+  work-queue:
+    require-assignment: true
+    worker: true
   cli-proxy: true
   timeout: 120  # Accessibility sweeps include preview startup and per-page axe-core runs
   github:
@@ -112,7 +77,6 @@ safe-outputs:
   allowed-domains:
     - githubnext.github.io
   create-pull-request:
-    target-repo: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}
     title-prefix: "[self-care:accessibility-checker] "
     labels: [self-care, self-care:accessibility-checker]
     draft: true
@@ -128,13 +92,13 @@ safe-outputs:
 
 pre-agent-steps:
   - name: Install documentation dependencies
-    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
+    if: ${{ github.repository == 'githubnext/gh-cao' && env.CAO_SAFE_OUTPUT_MODE == 'live' }}
     run: timeout 10m npm ci --ignore-scripts
   - name: Build documentation
-    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
+    if: ${{ github.repository == 'githubnext/gh-cao' && env.CAO_SAFE_OUTPUT_MODE == 'live' }}
     run: timeout 10m npm run docs:build
   - name: Fetch the axe-core accessibility engine
-    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
+    if: ${{ github.repository == 'githubnext/gh-cao' && env.CAO_SAFE_OUTPUT_MODE == 'live' }}
     env:
       EXPR_GITHUB_WORKSPACE: ${{ github.workspace }}
     run: |
@@ -146,7 +110,7 @@ pre-agent-steps:
       mv package/axe.min.js axe.min.js
       rm -rf package axe-core-4.13.0.tgz
   - name: Install the workspace Playwright browser build
-    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
+    if: ${{ github.repository == 'githubnext/gh-cao' && env.CAO_SAFE_OUTPUT_MODE == 'live' }}
     env:
       PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/gh-aw/playwright-browsers
     # The preinstalled playwright-cli (0.1.18) bundles a different playwright-core
@@ -156,7 +120,7 @@ pre-agent-steps:
     # launch it without downloading anything at agent run time.
     run: timeout 5m node_modules/.bin/playwright install chromium
   - name: Configure Playwright CLI launch options
-    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
+    if: ${{ github.repository == 'githubnext/gh-cao' && env.CAO_SAFE_OUTPUT_MODE == 'live' }}
     env:
       EXPR_GITHUB_WORKSPACE: ${{ github.workspace }}
     run: |
@@ -172,7 +136,7 @@ pre-agent-steps:
       }
       EOF
   - name: Playwright browser launch preflight
-    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
+    if: ${{ github.repository == 'githubnext/gh-cao' && env.CAO_SAFE_OUTPUT_MODE == 'live' }}
     env:
       EXPR_GITHUB_WORKSPACE: ${{ github.workspace }}
     run: |
@@ -188,7 +152,7 @@ pre-agent-steps:
         echo "Playwright preflight failed; agent will report the infrastructure blocker."
       fi
   - name: Node Playwright package launch preflight
-    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
+    if: ${{ github.repository == 'githubnext/gh-cao' && env.CAO_SAFE_OUTPUT_MODE == 'live' }}
     env:
       EXPR_GITHUB_WORKSPACE: ${{ github.workspace }}
       PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/gh-aw/playwright-browsers
@@ -219,10 +183,9 @@ You are an accessibility specialist. Audit this repository's web interface — t
 
 ## Context
 
-- Repository: ${{ inputs.target_repo }}
+- Repository: ${{ github.repository }}
 - Triggered by: @${{ github.actor }}
 - Workflow run: [§${{ github.run_id }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
-- Requested pages: ${{ inputs.pages || 'auto-discovered sample' }}
 - Working directory: ${{ github.workspace }}
 - Standard: WCAG 2.2 Level AA
 
@@ -242,7 +205,7 @@ Before browsing, inspect `${{ github.workspace }}/.playwright/preflight-chrome.l
 
 ## Step 2: Select pages
 
-If `${{ inputs.pages }}` is set, audit exactly those paths. Otherwise enumerate the generated HTML pages under the documentation build output and select a representative sample of at most eight pages that covers:
+Enumerate the generated HTML pages under the documentation build output and select a representative sample of at most eight pages that covers:
 
 - the site landing page;
 - a getting-started or tutorial page;
@@ -286,7 +249,7 @@ Choose the single highest-impact reproducible barrier that can be fixed within t
 
 Run `git diff --check` and `npm run docs:build`. Serve the updated build and repeat the affected page's axe audit in both color schemes, plus the relevant manual keyboard, focus, reflow, and motion checks from Step 3. Confirm the original violation is gone without introducing new violations. Review the final diff and scan every changed file for secrets.
 
-Call `create_pull_request` exactly once only when the fix is supported by rendered evidence, remains within the allowed files, and all validation succeeds. Provide only the unprefixed fix summary as the title; the configured `title-prefix` is added automatically, so do not repeat it or add a semantically equivalent category prefix. Begin the PR body with a concise unheaded summary of the barrier and fix. Include the affected URLs, original WCAG finding and before/after browser evidence, audit coverage and any remaining barriers or skipped checks, the validation results, and a `### Control Plane` section with correlation ID `${{ inputs.correlation_id }}`, central repository `${{ inputs.central_repo }}`, and control plane run `${{ inputs.control_plane_run_url }}`. Cite the [workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}).
+Call `create_pull_request` exactly once only when the fix is supported by rendered evidence, remains within the allowed files, and all validation succeeds. Provide only the unprefixed fix summary as the title; the configured `title-prefix` is added automatically, so do not repeat it or add a semantically equivalent category prefix. Begin the PR body with a concise unheaded summary of the barrier and fix. Include the affected URLs, original WCAG finding and before/after browser evidence, audit coverage and any remaining barriers or skipped checks, and the validation results. Cite the [workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}).
 
 Call `noop` exactly once instead if the audit is clean, tooling fails, evidence is insufficient, the fix is outside the allowed files, validation fails, or no safe improvement can be made. Never claim skipped checks passed or publish an issue as a fallback.
 

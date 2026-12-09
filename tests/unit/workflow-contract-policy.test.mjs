@@ -6,7 +6,7 @@ import { runInNewContext } from "node:vm";
 import { parse } from "yaml";
 import { effectivePolicy, parsePolicy } from "../../.github/workflows/shared/policy.mjs";
 import { policyCases, userFacingScenarios } from "./workflow-contract.matrix.mjs";
-import { controlPolicy, controlPrecompute, generatedJobs, modes, caoTaskGuide, resolvePolicy, root, stepBlock, transitivelyNeeds, workflow, workflowsDirectory } from "./workflow-contract.helpers.mjs";
+import { CONTROL_IMPORTS, controlPolicy, controlPrecompute, generatedJobs, modes, caoTaskGuide, resolvePolicy, root, stepBlock, transitivelyNeeds, workflow, workflowsDirectory } from "./workflow-contract.helpers.mjs";
 
 // Central policy resolution, rollout limits, and activation contracts.
 
@@ -386,7 +386,11 @@ test("enterprise defaults, budgets, timeouts, and concurrency are finite", () =>
     const source = workflow(name);
     assert.match(source, new RegExp(`max-ai-credits: ${limits.credits}`), name);
     assert.match(source, new RegExp(`timeout-minutes: ${limits.timeout}`), name);
-    assert.match(source, /concurrency:\n\s+group:.*\n\s+job-discriminator: \$\{\{ github\.run_id \}\}\n\s+cancel-in-progress: true/, name);
+    if (/^self-care-.+\.md$/.test(name)) {
+      assert.deepEqual(workflowConfig(name).concurrency, { "job-discriminator": "${{ github.run_id }}" }, name);
+    } else {
+      assert.match(source, /concurrency:\n\s+group:.*\n\s+job-discriminator: \$\{\{ github\.run_id \}\}\n\s+cancel-in-progress: true/, name);
+    }
     assert.doesNotMatch(source, /^\s+(contents|actions|issues|pull-requests): write$/m, name);
     if (limits.dispatchMax) {
       assert.match(source, new RegExp(`dispatch_max: ${limits.dispatchMax}`), name);
@@ -425,7 +429,7 @@ test("control workflows deny before activation through one shared admission cont
     .filter((name) => name.endsWith(".md") && !name.endsWith(".lock.md"))
     .map((name) => [name, workflow(name)])
     .filter(([name]) =>
-      workflowConfig(name).imports?.some((entry) => entry.uses === "shared/control.md"));
+      workflowConfig(name).imports?.some((entry) => CONTROL_IMPORTS.includes(entry?.uses)));
 
   assert.deepEqual(
     controlled.map(([name]) => name).sort(),
@@ -526,7 +530,7 @@ test("control workflows deny before activation through one shared admission cont
   assert.match(sharedControl, /const reason = 'cannot read or execute the CAO control modules at github\.workflow_sha'/);
   for (const { name, campaignName, workflowName, role, workerName } of registrations) {
     const source = workflow(name);
-    const controlImport = workflowConfig(name).imports.find((entry) => entry.uses === "shared/control.md");
+    const controlImport = workflowConfig(name).imports.find((entry) => CONTROL_IMPORTS.includes(entry?.uses));
 
     assert.equal(controlImport.with.campaign, campaignName, name);
     assert.equal(controlImport.with.workflow, workflowName, name);
@@ -546,7 +550,7 @@ test("control workflows deny before activation through one shared admission cont
     const expectedGuard = name === "cao-issue-handoff.md"
       ? "needs.pre_activation.outputs.cao_authorized == 'true' && needs.pre_activation.outputs.handoff_live == 'true'"
       : ["self-care-server-soc2.md", "self-care-calesi-design-principles.md", "self-care-database-architecture.md"].includes(name)
-        ? "needs.pre_activation.outputs.cao_authorized == 'true' && inputs.target_repo == 'githubnext/gh-cao' && inputs.safe_output_mode == 'live'"
+        ? "needs.pre_activation.outputs.cao_authorized == 'true' && github.repository == 'githubnext/gh-cao' && needs.pre_activation.outputs.cao_safe_output_mode == 'live'"
         : "needs.pre_activation.outputs.cao_authorized == 'true'";
     assert.equal(workflowConfig(name).if, expectedGuard, name);
 
@@ -643,9 +647,14 @@ test("persistent modes remain review and live; manual debug forces compiled stag
     const generated = workflow(name.replace(/\.md$/, ".lock.yml"));
     const jobs = parse(generated).jobs;
     assert.equal(jobs.safe_outputs.env.GH_AW_SAFE_OUTPUTS_STAGED, "${{ inputs.safe_output_mode == 'debug' }}", name);
+    const workQueue = workflowConfig(name).imports.some((entry) => entry?.uses === "shared/control-wq.md");
     const failureStep = jobs.conclusion.steps.find((step) => step.env?.GH_AW_FAILURE_REPORT_AS_ISSUE);
-    assert.equal(failureStep?.env.GH_AW_FAILURE_REPORT_AS_ISSUE, "${{ inputs.safe_output_mode != 'debug' }}", name);
-    if (role === "worker") {
+    // gh-aw queue workflows settle failed runs in the ledger and compile no failure-issue reporter.
+    assert.equal(failureStep?.env.GH_AW_FAILURE_REPORT_AS_ISSUE, workQueue ? undefined : "${{ inputs.safe_output_mode != 'debug' }}", name);
+    if (role === "worker" && workQueue) {
+      assert.equal(workflowConfig(name).on.workflow_dispatch?.inputs, undefined, name);
+      assert.match(generated, /work_queue_assignment:/, name);
+    } else if (role === "worker") {
       assert.equal(workflowConfig(name).on.workflow_dispatch.inputs.safe_output_mode.type, "string", name);
       assert.match(generated, /debug requires a manual, human-authorized worker|safe_output_mode` is `debug`/, name);
     } else {

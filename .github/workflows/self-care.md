@@ -58,7 +58,7 @@ jobs:
 if: needs.pre_activation.outputs.cao_authorized == 'true'
 
 imports:
-  - uses: shared/control.md
+  - uses: shared/control-wq.md
     with:
       campaign: self-care
       role: orchestrator
@@ -83,6 +83,7 @@ tools:
     mode: remote
     min-integrity: approved
     toolsets: [repos, actions]
+  work-queue: true
 
 network:
   allowed:
@@ -133,6 +134,10 @@ The single eligible repository contains the documentation site and dashboard mai
 
 For a selected `live` target, dispatch every enabled non-cadence-limited worker. Require a matching `worker_workflows` entry with `configured` equal to the workflow ID, `policy_enabled == true` and `eligible == true` in `/tmp/gh-aw/agent/control-precompute.json` before each dispatch; missing or disabled entries are ineligible and must be recorded as skipped, never enabled by the agent. Dispatch `self-care-agent-discoverability`, `self-care-dashboard-data-schema`, `self-care-data-acquisition-audit`, `self-care-docs-maintainer`, `self-care-glossary`, and `self-care-specs-maintainer` only when no run of the respective workflow is in progress or started during the preceding 24 hours. Inspect at most the ten most recent runs of each workflow to make this decision. Dispatch `self-care-documentation-discoverability` only when no run of that workflow is queued, in progress, or started during the preceding seven days. Inspect at most its ten most recent runs. Dispatch `self-care-pages-health` only when no run of that workflow is queued, in progress, or started during the preceding six hours. Inspect at most the 20 most recent Pages Health workflow runs to make this decision. If any run history is unavailable or ambiguous, fail closed by not dispatching the affected cadence-limited worker and record the incomplete cadence check. Never dispatch any worker in review mode or for another repository.
 
+## Work queue
+
+Pool: `self-care`. Dispatch request: `{"pool":"self-care","max_claims":22,"max_dispatches":22}`. Workers are work-queue workers: queue them and request launches as `shared/control-wq.md` describes, never through a `dispatch-workflow` tool. Also treat a worker as not eligible when `work_queue_read` shows `available` or `claimed` Work for its profile in pool `self-care`, and record it as deferred `already queued`.
+
 ## Dispatch execution
 
 Dispatch `self-care-database-architecture` only when no run is queued, in
@@ -151,9 +156,9 @@ this worker and recording the incomplete cadence check. The worker's
 pre-activation check skips assessment while its own PR remains open. Include its daily eligibility
 and confirmed dispatch/defer reason in `Outcome`.
 
-Submit each dispatch through its configured safe-output tool and wait for the complete result. When using the supported CLI transport, pass the standard dispatch envelope as one inline JSON argument: `safeoutputs <tool_name> '<JSON>'`. Never pipe `safeoutputs` output to `head` or another truncating consumer, run dispatch calls in the background, or treat bridge startup logs as confirmation. Count a dispatch only after the tool confirms that its safe-output request was recorded; this confirms dispatch intent, not downstream worker completion.
+Submit queued Work only through `work_queue_submit` and request launches only through `work_queue_dispatch_next`, and wait for the complete result of each call. When using the supported CLI transport, pass one inline JSON argument: `work-queue <tool_name> '<JSON>'`. Never pipe tool output to `head` or another truncating consumer, run queue calls in the background, or treat bridge startup logs as confirmation. Count a worker as queued only after `work_queue_submit` confirms that its Work was staged; this confirms queue intent, not worker launch or completion.
 
-If a dispatch fails or its result is unconfirmed, record that worker as deferred and call the configured `report_incomplete` safe-output tool without retrying the dispatch. If no workers are eligible, call the configured `noop` safe-output tool. A prose report alone is not a terminal safe output, and must not claim that an unconfirmed worker was dispatched.
+If a queue call fails or its result is unconfirmed, record the affected workers as deferred and call the configured `report_incomplete` safe-output tool without retrying the call. If no workers are eligible, call the configured `noop` safe-output tool. A prose report alone is not a terminal safe output, and must not claim that an unconfirmed worker was queued.
 
 ## Completion
 

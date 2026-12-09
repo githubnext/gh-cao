@@ -83,14 +83,14 @@ test("production policy resolution denies the disabled worker in every requested
 
 test("Calesi uses the existing dispatch envelope, admission and open-PR activation guard", () => {
   assert.equal(config.on.schedule, undefined);
-  assert.equal(config.on.workflow_dispatch.inputs.safe_output_mode.required, true);
-  assert.equal(config.on.workflow_dispatch.inputs.safe_output_mode.default, undefined);
+  assert.equal(config.on.workflow_dispatch?.inputs, undefined);
+  assert.deepEqual(config.tools["work-queue"], { "require-assignment": true, worker: true });
   assert.equal(config.on["skip-if-match"], `is:pr is:open "gh-aw-workflow-id: ${id}" in:body`);
   assert.equal(config["tracker-id"], id);
-  assert.equal(config.if, "needs.pre_activation.outputs.cao_authorized == 'true' && inputs.target_repo == 'githubnext/gh-cao' && inputs.safe_output_mode == 'live'");
+  assert.equal(config.if, "needs.pre_activation.outputs.cao_authorized == 'true' && github.repository == 'githubnext/gh-cao' && needs.pre_activation.outputs.cao_safe_output_mode == 'live'");
   assert.deepEqual(config.imports[0].with, {
     campaign: "self-care", role: "worker", worker,
-    read_repository: "${{ inputs.target_repo }}",
+    read_repository: "${{ github.repository }}",
     read_actions: "read", read_contents: "read", read_pull_requests: "read",
   });
   assert.deepEqual(config.permissions, {
@@ -101,8 +101,8 @@ test("Calesi uses the existing dispatch envelope, admission and open-PR activati
   const jobs = generatedJobs(compiled);
   assert.ok(transitivelyNeeds(jobs, "agent", "pre_activation"));
   assert.ok(transitivelyNeeds(jobs, "agent", "activation"));
-  assert.match(jobs.get("activation").block, /inputs\.target_repo == 'githubnext\/gh-cao'/);
-  assert.match(jobs.get("activation").block, /inputs\.safe_output_mode == 'live'/);
+  assert.match(jobs.get("activation").block, /github\.repository == 'githubnext\/gh-cao'/);
+  assert.match(jobs.get("activation").block, /needs\.pre_activation\.outputs\.cao_safe_output_mode == 'live'/);
   assert.match(source, /Do not discover repositories, dispatch workflows/);
   assert.ok(source.trimEnd().endsWith("{{#runtime-import? .github/cao/self-care.md}}"));
 });
@@ -122,7 +122,7 @@ test("compiled Calesi outputs serialize bounded draft proposals and preserve rev
   assert.deepEqual(pr["allowed-files"], ["server/internal/**/*.go"]);
   assert.equal(pr["title-prefix"], `[self-care:${worker}] `);
   assert.deepEqual(pr.labels, ["self-care", `self-care:${worker}`]);
-  assert.equal(pr["target-repo"], "${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}");
+  assert.equal(pr["target-repo"], undefined);
   const compiled = parse(workflow(`${id}.lock.yml`));
   assert.deepEqual(compiled.jobs.safe_outputs.concurrency, {
     group: config["safe-outputs"]["concurrency-group"], "cancel-in-progress": false,
@@ -181,7 +181,6 @@ test("Calesi remediation requires a before/after regression and complete real-ad
     "Call `create_pull_request` exactly once", "Call `noop` exactly once",
     "Call the inherited `report_incomplete` once instead",
     "Mark the fix as proposed, not deployed or accepted",
-    "### Control Plane", "${{ inputs.correlation_id }}",
   ]) {
     assert.ok(source.includes(required), required);
   }

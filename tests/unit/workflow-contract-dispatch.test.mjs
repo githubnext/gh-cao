@@ -220,26 +220,6 @@ test("every worker uses the standard dispatch envelope and safe mode vocabulary"
     ["optimization-token-optimizer.md", "optimization", "token-optimizer"],
     ["software-development-practices-github-well-architected.md", "software-development-practices", "github-well-architected"],
     ["software-development-practices-nist-ssdf.md", "software-development-practices", "nist-ssdf"],
-    ["self-care-accessibility-checker.md", "self-care", "accessibility-checker"],
-    ["self-care-agent-discoverability.md", "self-care", "agent-discoverability"],
-    ["self-care-calesi-design-principles.md", "self-care", "calesi-design-principles"],
-    ["self-care-cli-consistency.md", "self-care", "cli-consistency"],
-    ["self-care-code-improvement.md", "self-care", "code-improvement"],
-    ["self-care-dashboard-data-schema.md", "self-care", "dashboard-data-schema"],
-    ["self-care-dashboard-debug-logging.md", "self-care", "dashboard-debug-logging"],
-    ["self-care-dashboard-performance.md", "self-care", "dashboard-performance"],
-    ["self-care-data-acquisition-audit.md", "self-care", "data-acquisition-audit"],
-    ["self-care-dashboard-language-refactor.md", "self-care", "dashboard-language-refactor"],
-    ["self-care-dashboard-review.md", "self-care", "dashboard-review"],
-    ["self-care-docs-build-time-investigator.md", "self-care", "docs-build-time-investigator"],
-    ["self-care-docs-maintainer.md", "self-care", "docs-maintainer"],
-    ["self-care-glossary.md", "self-care", "glossary"],
-    ["self-care-pages-health.md", "self-care", "pages-health"],
-    ["self-care-primer-brand-checker.md", "self-care", "primer-brand-checker"],
-    ["self-care-reactive-ui-expert.md", "self-care", "reactive-ui-expert"],
-    ["self-care-server-go-logging.md", "self-care", "server-go-logging"],
-    ["self-care-server-soc2.md", "self-care", "server-soc2"],
-    ["self-care-specs-maintainer.md", "self-care", "specs-maintainer"],
   ];
 
   for (const [name, campaignName, workerName] of workerNames) {
@@ -283,4 +263,35 @@ test("every worker uses the standard dispatch envelope and safe mode vocabulary"
       assert.match(line, /safe_output_mode.*'review'.*safe_output_repo.*github\.repository.*target_repo/);
     }
   }
+});
+
+test("SelfCare workers are work-queue workers", () => {
+  const frontmatter = (name) => parse(/^---\n([\s\S]*?)\n---/.exec(workflow(name))[1]);
+  const workerNames = readdirSync(workflowsDirectory).filter((name) => /^self-care-.+\.md$/.test(name));
+  assert.equal(workerNames.length, 22);
+
+  for (const name of workerNames) {
+    const source = workflow(name);
+    const config = frontmatter(name);
+    const controlImport = config.imports.find((entry) => entry?.uses?.startsWith("shared/control"));
+    const lock = workflow(name.replace(/\.md$/, ".lock.yml"));
+
+    assert.equal(controlImport.uses, "shared/control-wq.md", name);
+    assert.equal(controlImport.with.role, "worker", name);
+    assert.ok(Object.hasOwn(config.on, "workflow_dispatch"), name);
+    assert.equal(config.on.workflow_dispatch?.inputs, undefined, name);
+    assert.deepEqual(config.tools["work-queue"], { "require-assignment": true, worker: true }, name);
+    assert.doesNotMatch(source, /\binputs\.[a-z]/, name);
+    assert.doesNotMatch(source, /^\s+target-repo:/m, name);
+    assert.doesNotMatch(source, /GH_AW_SAFE_OUTPUT_MODE/, name);
+    assert.match(lock, /work_queue_assignment:/, name);
+    assert.match(lock, /name: Resolve CAO work-queue envelope/, name);
+  }
+
+  const orchestrator = frontmatter("self-care.md");
+  const orchestratorImport = orchestrator.imports.find((entry) => entry?.uses?.startsWith("shared/control"));
+  assert.equal(orchestrator.tools["work-queue"], true);
+  assert.equal(orchestratorImport.uses, "shared/control-wq.md");
+  assert.equal(orchestratorImport.with.role, "orchestrator");
+  assert.match(workflow("self-care.md"), /max_claims":22,"max_dispatches":22/);
 });

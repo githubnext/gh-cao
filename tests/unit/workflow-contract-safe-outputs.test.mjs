@@ -6,7 +6,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { parse } from "yaml";
 import { evaluate } from "../helpers/actions-runtime/expressions.mjs";
-import { caoTaskGuide, root, stepBlock, workflow, workflowsDirectory } from "./workflow-contract.helpers.mjs";
+import { CONTROL_IMPORTS, caoTaskGuide, root, stepBlock, workflow, workflowsDirectory } from "./workflow-contract.helpers.mjs";
 
 // Safe-output reporting, issue, and pull request contracts.
 
@@ -219,7 +219,7 @@ test("workflow issue outputs are bounded, deduplicated, and centrally quiet on n
       assert.ok(typeof issue["title-prefix"] === "string" && issue["title-prefix"].length > 0, `${name} must prefix issue titles`);
     }
 
-    const importsControl = config.imports?.some((entry) => entry.uses === "shared/control.md");
+    const importsControl = config.imports?.some((entry) => CONTROL_IMPORTS.includes(entry?.uses));
     if (importsControl) {
       if (name === "self-care-docs-build-time-investigator.md") {
         assert.deepEqual(safeOutputs.noop, { max: 2, "report-as-issue": false }, name);
@@ -515,8 +515,8 @@ test("comment-producing safe outputs expose one formatting contract", () => {
     if (outputs.length === 0) continue;
     producers.push([name, outputs.toSorted()]);
 
-    const importsSharedControl = config.imports?.some((entry) => entry.uses === "shared/control.md");
-    const formattingContract = importsSharedControl ? workflow("shared/control.md") : source;
+    const sharedControlImport = config.imports?.find((entry) => CONTROL_IMPORTS.includes(entry?.uses));
+    const formattingContract = sharedControlImport ? workflow(sharedControlImport.uses) : source;
     assert.match(formattingContract, /use `###` for every heading/);
     assert.match(formattingContract, /never use `#`, `##`, or `####` and deeper headings/);
     assert.match(formattingContract, /every Markdown table inside a clearly named `<details>` element/);

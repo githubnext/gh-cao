@@ -8,6 +8,8 @@ import { fileURLToPath } from "node:url";
 export const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 export const workflowsDirectory = join(root, ".github", "workflows");
 export const modes = ["review", "live"];
+// Shared CAO control imports: the dispatch-envelope variant and the work-queue variant.
+export const CONTROL_IMPORTS = ["shared/control.md", "shared/control-wq.md"];
 export const controlPolicy = JSON.parse(readFileSync(join(workflowsDirectory, "cao.json"), "utf8"));
 export const ghAwVersion = controlPolicy["gh-aw-version"];
 export const escapedGhAwVersion = ghAwVersion.replaceAll(".", "\\.");

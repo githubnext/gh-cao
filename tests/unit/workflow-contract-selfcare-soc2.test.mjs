@@ -39,7 +39,7 @@ test("SOC2 cadence uses daily fail-closed dispatch history and open-PR activatio
   assert.equal(dispatch.on.schedule, "every 20 minutes");
   assert.equal(config.on.schedule, undefined);
   assert.equal(config.on["skip-if-match"], `is:pr is:open "gh-aw-workflow-id: ${id}" in:body`);
-  assert.ok(config.on.workflow_dispatch);
+  assert.ok(Object.hasOwn(config.on, "workflow_dispatch"));
   assert.match(orchestrator, /Dispatch `self-care-server-soc2` only when no run is queued, in progress, or\nstarted during the preceding 24 hours/);
   assert.match(orchestrator, /at most its ten most recent\nruns, including failed and cancelled runs/);
   assert.match(orchestrator, /truncated before the time boundary, or ambiguous, fail closed/);
@@ -51,12 +51,12 @@ test("SOC2 cadence uses daily fail-closed dispatch history and open-PR activatio
 });
 
 test("SOC2 admission and compiled jobs enforce exact target and live mode", () => {
-  assert.equal(config.if, "needs.pre_activation.outputs.cao_authorized == 'true' && inputs.target_repo == 'githubnext/gh-cao' && inputs.safe_output_mode == 'live'");
+  assert.equal(config.if, "needs.pre_activation.outputs.cao_authorized == 'true' && github.repository == 'githubnext/gh-cao' && needs.pre_activation.outputs.cao_safe_output_mode == 'live'");
   assert.deepEqual(config.imports[0].with, {
     campaign: "self-care",
     role: "worker",
     worker: "server-soc2",
-    read_repository: "${{ inputs.target_repo }}",
+    read_repository: "${{ github.repository }}",
     read_actions: "read",
     read_contents: "read",
     read_pull_requests: "read",
@@ -69,8 +69,8 @@ test("SOC2 admission and compiled jobs enforce exact target and live mode", () =
   const jobs = generatedJobs(compiled);
   assert.ok(transitivelyNeeds(jobs, "agent", "pre_activation"));
   assert.ok(transitivelyNeeds(jobs, "agent", "activation"));
-  assert.match(jobs.get("activation").block, /inputs\.target_repo == 'githubnext\/gh-cao'/);
-  assert.match(jobs.get("activation").block, /inputs\.safe_output_mode == 'live'/);
+  assert.match(jobs.get("activation").block, /github\.repository == 'githubnext\/gh-cao'/);
+  assert.match(jobs.get("activation").block, /needs\.pre_activation\.outputs\.cao_safe_output_mode == 'live'/);
   assert.match(compiled, /github\.workflow_sha/);
 });
 

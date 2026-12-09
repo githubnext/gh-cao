@@ -3,7 +3,7 @@ import { readdirSync } from "node:fs";
 import test from "node:test";
 import { parse } from "yaml";
 import { APP_PROFILES } from "../../.github/workflows/shared/github-apps.mjs";
-import { workflow, workflowsDirectory } from "./workflow-contract.helpers.mjs";
+import { CONTROL_IMPORTS, workflow, workflowsDirectory } from "./workflow-contract.helpers.mjs";
 
 // Control-plane contract: every worker reads its dispatched target's metadata
 // (Dependabot alerts, code scanning, secret scanning, checks, statuses, ...)
@@ -35,9 +35,9 @@ const controlledWorkflows = readdirSync(workflowsDirectory)
   .filter((name) => name.endsWith(".md"))
   .map((name) => {
     const source = workflow(name);
-    if (!/uses: shared\/control\.md/.test(source)) return null;
+    if (!/uses: shared\/control(?:-wq)?\.md/.test(source)) return null;
     const config = frontmatter(source, name);
-    const controlImport = config.imports.find((entry) => entry?.uses === "shared/control.md");
+    const controlImport = config.imports.find((entry) => CONTROL_IMPORTS.includes(entry?.uses));
     const lock = parse(workflow(name.replace(/\.md$/, ".lock.yml")));
     return { name, config, controlImport, lock };
   })
@@ -88,7 +88,9 @@ test("read App grants every declarable target read permission without widening r
 test("every worker mints its read credential for the dispatched target with its declared permissions", () => {
   assert.ok(workers.length > 0);
   for (const { name, controlImport, lock } of workers) {
-    assert.equal(controlImport.with.read_repository, "${{ inputs.target_repo }}", `${name} must read its dispatched target`);
+    // Work-queue workers act only on the current repository (gh-aw effect scope).
+    const expectedReadRepository = controlImport.uses === "shared/control-wq.md" ? "${{ github.repository }}" : "${{ inputs.target_repo }}";
+    assert.equal(controlImport.with.read_repository, expectedReadRepository, `${name} must read its dispatched target`);
 
     const scope = agentStep(lock, "cao_target_read_scope");
     const appToken = agentStep(lock, "cao_target_read_app_token");
@@ -98,7 +100,7 @@ test("every worker mints its read credential for the dispatched target with its 
     assert.ok(steps.indexOf(scope) < steps.indexOf(appToken), name);
     assert.ok(steps.indexOf(appToken) < steps.indexOf(credential), name);
 
-    assert.equal(scope.env.CAO_READ_REPOSITORY, "${{ inputs.target_repo }}", `${name} read scope must be the target`);
+    assert.equal(scope.env.CAO_READ_REPOSITORY, expectedReadRepository, `${name} read scope must be the target`);
     for (const input of readInputs) {
       const declared = controlImport.with[input] === "read" ? "read" : "";
       assert.equal(

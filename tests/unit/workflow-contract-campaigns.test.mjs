@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import { parse } from "yaml";
-import { escapedGhAwVersion, ghAwVersion, caoTaskGuide, root, script, workflow, workflowsDirectory } from "./workflow-contract.helpers.mjs";
+import { CONTROL_IMPORTS, escapedGhAwVersion, ghAwVersion, caoTaskGuide, root, script, workflow, workflowsDirectory } from "./workflow-contract.helpers.mjs";
 
 // Campaign manifest, bundle, and catalog ownership contracts.
 
@@ -156,7 +156,7 @@ test("operational packages own their workflows without reinstalling the control 
         assert.match(includePath, /^\.github\/workflows\/[^/]+\.md$/, `${campaignName} manifest workflow path`);
         assert.ok(existsSync(join(root, includePath)), `${campaignName} manifest source ${includePath}`);
         const sourceName = includePath.replace(".github/workflows/", "");
-        return workflowConfig(sourceName).imports?.some((entry) => entry.uses === "shared/control.md");
+        return workflowConfig(sourceName).imports?.some((entry) => CONTROL_IMPORTS.includes(entry?.uses));
       });
       assert.deepEqual(
         includedControlledWorkflowPaths.filter((includePath) => !declaredWorkflowPaths.includes(includePath)),
@@ -183,7 +183,7 @@ test("operational packages own their workflows without reinstalling the control 
     .filter((name) =>
       name.endsWith(".md")
       && workflowConfig(name).imports?.some((entry) =>
-        entry.uses === "shared/control.md"
+        CONTROL_IMPORTS.includes(entry?.uses)
         && typeof entry.with.campaign === "string"
         && existsSync(join(root, entry.with.campaign, "cao.json"))))
     .sort();
