@@ -203,6 +203,7 @@ func TestHistoryRunDetailPreservesWorkload(t *testing.T) {
 				var event struct {
 					Type      string
 					Timestamp time.Time
+					Data      struct{ Type string }
 				}
 				if err := json.Unmarshal(line, &event); err != nil {
 					t.Fatal(err)
@@ -212,8 +213,11 @@ func TestHistoryRunDetailPreservesWorkload(t *testing.T) {
 					sessionResult = event.Timestamp
 				case "safe_output.result":
 					tracedDelivery = true
-					if event.Timestamp.After(end) {
+					if !event.Timestamp.Before(run.UpdatedAt) {
 						t.Fatal("run update must follow safe-output delivery")
+					}
+					if event.Data.Type == "create_pull_request" && !event.Timestamp.Equal(end) {
+						t.Fatal("issue calibration changed the PR publication clock")
 					}
 				}
 			}

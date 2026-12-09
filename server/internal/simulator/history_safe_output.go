@@ -46,6 +46,9 @@ func (s Scenario) serveHistorySafeOutput(writer http.ResponseWriter, request *ht
 		return
 	}
 	_, publishedAt, _ := renderHistorySession(repository, run, s.Seed, false)
+	if kind == "create_issue" {
+		publishedAt = historyIssuePublishedAt(run, s.Seed, publishedAt)
+	}
 	repositoryURL := "https://api.github.com/repos/" + repository
 	object := map[string]any{
 		"id": run.ID, "number": run.ID, "state": "open", "locked": false,

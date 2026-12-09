@@ -43,11 +43,7 @@ func historySafeOutputKind(run HistoricalRun, seed int64) string {
 	return "create_issue"
 }
 
-func historySafeOutput(repository string, run HistoricalRun, seed int64) string {
-	kind := historySafeOutputKind(run, seed)
-	if kind == "" {
-		return ""
-	}
+func historySafeOutput(repository string, run HistoricalRun, kind string) string {
 	return fmt.Sprintf(`{"type":"%s","repo":"%s","provider":"github","status":"success","number":%d,"url":"%s"}`,
 		kind, repository, run.ID, historySafeOutputURL(repository, kind, run.ID))
 }
@@ -188,9 +184,9 @@ func historySession(repository string, run HistoricalRun, seed int64) ([]byte, e
 	return out, err
 }
 
-// renderHistorySession can replay just the event clock for a provider object
-// read. The publication event occurs at the final clock; there is no separate
-// timing draw or need to build and parse a session archive.
+// renderHistorySession can replay just the agent end clock for run and object
+// reads, without building or parsing a session archive. Issue delivery occurs
+// after that clock; PR publication still uses the agent end.
 func renderHistorySession(repository string, run HistoricalRun, seed int64, serialize bool) ([]byte, time.Time, error) {
 	rng := rand.New(rand.NewPCG(uint64(seed), uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
 	// Retain the legacy workload slots for request, tool and clock replay.
@@ -365,8 +361,9 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 		eventIn("agent", "session.collection", "collector",
 			`{"sources":[{"component":"firewall","phase":"agent","path":"sandbox/firewall/logs/api-proxy-logs/token-usage.jsonl","events":%d}]}`, requests)
 	}
-	if safeOutput := historySafeOutput(repository, run, seed); safeOutput != "" {
-		event("safe_output.result", "safe-output", "%s", safeOutput)
+	kind := historySafeOutputKind(run, seed)
+	if kind == "create_pull_request" {
+		event("safe_output.result", "safe-output", "%s", historySafeOutput(repository, run, kind))
 	}
 	if evaluation.graded {
 		event("grader.result", "grader",
@@ -382,8 +379,13 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 	event("session.result", "agent", `{"status":%s,"numTurns":%d,"durationMs":%d,"totalCostUsd":%.6f}`,
 		conclusion, historyTurnCount(run, seed, requests), elapsed, float64(workload.priceWeight)/1_000_000)
 	event("execution.result", "execution", `{"outcome":%s,"exitCode":%d,"durationMs":%d}`, conclusion, exitCode, elapsed)
+	end := clock()
+	if kind == "create_issue" {
+		elapsed += int(historyIssuePublishedAt(run, seed, end).Sub(end).Milliseconds())
+		eventIn("safe_outputs", "safe_output.result", "safe-output", "%s", historySafeOutput(repository, run, kind))
+	}
 	if err != nil {
 		return nil, time.Time{}, err
 	}
-	return out, clock(), nil
+	return out, end, nil
 }
