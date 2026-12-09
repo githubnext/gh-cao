@@ -133,7 +133,7 @@ templates, callbacks, or network requests. This keeps results deterministic,
 reviewable, and executable in the dashboard data worker. It also keeps data
 selection and business calculations out of UI components.
 
-## Build an interactive simulator
+## Bind a page form to a query
 
 A page can declare a typed `form` whose values feed query `parameters`.
 Use a `slider` for a bounded numeric assumption, a `checkbox` for one Boolean
@@ -142,22 +142,22 @@ presenter lays fields out automatically and keeps their values in page memory.
 
 ```yaml
 queries:
-  - name: simulated-usage
+  - name: adjusted-usage
     subject: Estimate AIC under an operator-selected multiplier.
     parameters:
       - { name: multiplier, type: number }
     from: usage
     compute:
-      - as: simulated-aic
+      - as: adjusted-aic
         function: product
         args:
           - { field: aic }
           - { parameter: multiplier }
 
 pages:
-  - id: simulator
+  - id: usage-estimate
     kind: custom
-    title: Performance simulator
+    title: Usage estimate
     form:
       title: Scenario
       update: { strategy: debounce, delay-ms: 250 }
@@ -170,37 +170,19 @@ pages:
           max: 4
           step: 0.25
     views:
-      - id: simulated-aic
-        data: { source: simulated-usage }
+      - id: adjusted-aic
+        data: { source: adjusted-usage }
         mark: chart
         chart: line
         encoding:
           x: { field: observed-at, type: temporal }
-          y: { field: simulated-aic, type: quantitative }
+          y: { field: adjusted-aic, type: quantitative }
 ```
 
 Use `debounce` for sliders that should settle before execution or `throttle`
 for continuously sampled feedback. The runtime aborts superseded page
 projections and only renders the newest complete result. Form components never
 filter or compute data themselves.
-
-The built-in **Simulators > Pull request** page demonstrates a standalone company
-calculator. Its six editable inputs are repositories, developers, PRs per
-developer per day, AW runs per PR, duration, and AIC per AW run (default 100).
-The default 10,000-developer scenario produces 100,000 PRs, 500,000 AW runs,
-and 50 million modeled AIC each day. Repository count affects per-repository
-averages, not the total number of PRs.
-
-Its queries use the intrinsic `simulation-days` synthetic source, restrict it to
-one row, and multiply daily values by the selected duration. This does not extend
-the source's fixed 30-row calendar or read observed activity. All arithmetic
-remains in Dashboard Language. Outputs are estimates, not measured capacity,
-actual spending, or authorization to execute workflows.
-
-For real ingestion/storage/query measurements from generated AW evidence, run
-`npm run test:stress:company -- --preset large` with disposable local PostgreSQL;
-see the [company stress runner](../server/README.md#configurable-company-ingestion-stress).
-The calculator itself never starts that test.
 
 ## Present the result
 

@@ -33,7 +33,6 @@ import {
 } from './declarative.js';
 import { SERVER_SOURCE_VALUES, SYNTHETIC_SOURCE_FIELDS } from '../../specification.js';
 import { isGitHubQuerySource } from '../github-query-sources.js';
-import { SIMULATION_DAYS, simulationDaysSource } from './simulation-days.js';
 import { createDebug } from '../../debug.js';
 import { operationalValueEvidenceMetadata, operationalValueEvidenceRows } from '../model/operational-value-evidence.js';
 import { DAILY_RUN_COUNT_STATE_ID } from '../model/daily-run-counts.js';
@@ -1589,9 +1588,6 @@ async function queryDatabaseSourcesUncached(indexedDB, logicalSources, sourceNam
         source: name, rows: [],
         metadata: { ...queryMetadata(sources, 'runs', name, false), error: statisticalError }
       };
-    }
-    if (name === SIMULATION_DAYS) {
-      return simulationDaysSource();
     }
     const logical = /** @type {import('../../presenter.js').LogicalSourceInput | undefined} */ (sources[name]);
     const definition = databaseQueryIndex.get(name);

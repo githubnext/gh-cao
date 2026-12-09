@@ -32,8 +32,7 @@ const runtimeNames = new Map([
   ['cliCommandStatuses', 'cli-command-statuses'],
   ['collectionHealth', 'collection-health'], ['githubQuotaUsage', 'github-quota-usage'],
   ['webhookStatus', 'webhook-status'], ['configurationPolicy', 'configuration-policy'],
-  ['valueCollectionCosts', 'value-collection-costs'],
-  ['simulationDays', 'simulation-days']
+  ['valueCollectionCosts', 'value-collection-costs']
 ]);
 
 export async function $onEmit(context) {
