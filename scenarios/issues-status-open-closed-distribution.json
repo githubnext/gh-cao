@@ -46,6 +46,13 @@
       "evaluated_at": "2026-12-09-06-10-00",
       "outcome": "blocked",
       "note": "Replay: still 100% Unknown; lifecycle refresh never ran in short-lived stack, outcomes table empty; outside boundary; no error spans."
+    },
+    {
+      "run_id": "48248261671",
+      "source_sha": "29c8488377368d5702597ae0cfb559ad65ea197d",
+      "evaluated_at": "2026-12-09-07-45-00",
+      "outcome": "blocked",
+      "note": "Replay: still 100% Unknown; issues rows carry no lifecycle fields, no outcome.observed audits even with 2m refresh interval; RecordOutcome never updates issues rows; no UI error spans."
     }
   ]
 }

@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "maintenance-repository-mixed-evidence-upgrade-status",
+  "area": "maintenance",
+  "task": "On Maintenance Repositories and Workflows, reconcile each repository's installed/latest gh-aw version and upgrade state with its per-workflow version evidence",
+  "persona": "Platform engineer reconciling per-repository upgrade state with per-workflow evidence",
+  "expected": "Repository states are consistent with workflow rows; absent version evidence shows as an honest unavailable state",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "repository-vs-workflow-compiler-evidence",
+    "path": "maintenance-repositories-then-workflows",
+    "data_condition": "mixed-evidence-source-managed-workflows"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "maintenance-gh-aw-upgrade-status-default",
+  "status": "active",
+  "created_run_id": "48248261671",
+  "runs": [
+    {
+      "run_id": "48248261671",
+      "source_sha": "29c8488377368d5702597ae0cfb559ad65ea197d",
+      "evaluated_at": "2026-12-09-07-45-00",
+      "outcome": "expected-empty",
+      "note": "repo-00001 shows Upgrade status unavailable because source-managed workflows carry unknown versions; honest by design; no blockers."
+    }
+  ]
+}
