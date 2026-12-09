@@ -65,13 +65,13 @@ func historySafeOutputURL(repository, kind string, number int64) string {
 // (token_steering) and about one failed run in three nears its time limit
 // (timeout_steering). A warning is not a failure. The separate PRNG keeps every
 // other draw of the session unchanged.
-func historySteering(run HistoricalRun, seed int64, turn, turns int) (string, string, bool) {
+func historySteering(run HistoricalRun, seed int64, turn, slots int) (string, string, bool) {
 	rng := rand.New(rand.NewPCG(uint64(seed)^0x57ee21, uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
 	failed := run.Conclusion != nil && *run.Conclusion == "failure"
-	if turns >= 16 && turn == turns*3/4 {
+	if slots >= 16 && turn == slots*3/4 {
 		return "token_steering", "The run has used most of its AI Credit budget; finish with the information already gathered.", true
 	}
-	if failed && rng.IntN(3) == 0 && turn == turns-1 {
+	if failed && rng.IntN(3) == 0 && turn == slots-1 {
 		return "timeout_steering", "The run is approaching its time limit; wrap up and report progress.", true
 	}
 	return "", "", false
