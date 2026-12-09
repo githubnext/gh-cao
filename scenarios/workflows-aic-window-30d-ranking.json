@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "workflows-aic-window-30d-ranking",
+  "area": "workflows",
+  "task": "On Workflows widen the Time window to 30 days and read the average AIC per run ranking by workflow",
+  "persona": "FinOps engineer comparing workflow AI Credit cost over a longer window",
+  "expected": "Ranking of declared workflows by average AIC per run stays populated with no errors after the window change",
+  "dimensions": {
+    "time_window": "30d",
+    "entity": "workflow-aic-ranking",
+    "path": "workflows-time-window-select",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "cost-workflow-runtime-drilldown-default",
+  "status": "active",
+  "created_run_id": "48252594053",
+  "runs": [
+    {
+      "run_id": "48252594053",
+      "source_sha": "29c8488377368d5702597ae0cfb559ad65ea197d",
+      "evaluated_at": "2026-12-09-08-15-00",
+      "outcome": "pass",
+      "note": "Ranking of 3 workflows unchanged ($0.04/$0.04/$0.02); no failed API responses or error spans."
+    }
+  ]
+}
