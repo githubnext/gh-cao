@@ -4,6 +4,10 @@
 // Node builds it from the checkout, or loads the module named by
 // CAO_SIMULATOR_WASM.
 
+import { createDebug } from "../../debug.js";
+
+const debugSimulator = createDebug("simulator");
+
 /** Go's wasm_exec.js and the simulator publish their entry points on globalThis. */
 const host = /** @type {any} */ (globalThis);
 
@@ -100,12 +104,19 @@ export const simulatorMemory = now => result(api.memory(now));
  */
 export function* simulatorActivity(now, options) {
   const { handle, plan } = result(api.activityStart(now, JSON.stringify(options)));
+  debugSimulator({ event: "activity-started" });
+  let batches = 0;
+  let exhausted = false;
   try {
     yield { plan };
     for (;;) {
       const transfer = api.activityNext(handle);
       const batch = result(Array.isArray(transfer) ? transfer[0] : transfer);
-      if (!batch) return;
+      if (!batch) {
+        exhausted = true;
+        return;
+      }
+      batches++;
       for (const record of batch.records) {
         if (record.kind === "run") record.session = transfer[record.session];
       }
@@ -113,5 +124,6 @@ export function* simulatorActivity(now, options) {
     }
   } finally {
     api.activityClose(handle);
+    debugSimulator({ event: "activity-closed", batches, exhausted });
   }
 }
