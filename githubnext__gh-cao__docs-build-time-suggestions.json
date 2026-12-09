@@ -1,37 +1,7 @@
 {
  "source_sha": "ede1092ab5bea49befe799abd6176195d0c7229e",
- "next_category": "scheduling, concurrency, and avoidable rebuilds",
+ "next_category": "dependency installation and caching",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-03T13:45:53Z",
-   "worker_run_id": "47118087230",
-   "correlation_id": "47116671112-5354",
-   "category": "scheduling, concurrency, and avoidable rebuilds",
-   "evidence_run_ids": [
-    "47109426298",
-    "47106561707",
-    "47104532482",
-    "47103456678",
-    "47100504669",
-    "47055487601",
-    "47055341711",
-    "47043803124",
-    "47043533501",
-    "47009412346",
-    "46962434585",
-    "46918862451",
-    "46903923619",
-    "46903804636",
-    "46880220431",
-    "46877038801",
-    "46854877519",
-    "46849646961",
-    "46840465938",
-    "46824588841"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 47109426298 (push, 9ce3a69, 2026-12-03T12:49:34Z) .. 46824588841 (push, 9d1b325, 2026-12-02T06:26:02Z); 19 push, 1 schedule (47043533501), 20 success, 0 failed, 0 cancelled (47055428820 cancelled excluded). Live gh run list and main HEAD 50129f6 = source_sha (no newer docs.yml run; none queued or in progress). Queue (run created to build started, Jobs API, n=20): median 3, p90 4, max 4 s; spot checks 47109426298, 47043803124, 47043533501, 47055341711, 47055487601 reproduce stored rows; 47055487601 waited 3 s behind 47055341711 deploy (documentation-pages concurrency). Ceiling: removing all queue wait saves 3 s median = 3.7 pct of exec median 81 s; 15 pct gate 12.15 s and 60 s gate unmet. Avoidable pushes: 19 push heads, 0 avoidable; five heads new since last pass (9ce3a69 dashboard/site/src + docs/*; 3ac33be docs/dashboard-data-architecture.md; bb7f7d2 docs/cao-cli.md; 2a27f36 docs/authentication.md; 41e886b docs/setup, docs/onboarding) are build-consumed. Schedule 47043533501 is the intended daily synthetic-date refresh, not avoidable. Cancelled 47055428820 (5e219ec) was superseded while pending with 0 jobs; excluded. cancel-in-progress still rejected (median saving 0). Open self-care:docs-build-time-investigator issues: none. No suggestion; next_category advanced to dependency installation and caching."
-  },
   {
    "evaluated_at": "2026-12-03T13:58:07Z",
    "worker_run_id": "47120494834",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 48261285023 (push, 998bae6, 2026-12-09T08:29:18Z) .. 47956627445 (push, b6f9c6b, 2026-12-08T00:45:34Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from medians, disclosed), 0 cancelled. Live gh run list at 2026-12-09T10:21:48Z: same 20 IDs, none queued or in progress; HEAD ede1092 = source_sha. Jobs API spot checks 48261285023, 48243840614, 48012255926 reproduce stored rows; Preserve evidence upload 10 s and 8 s. Removable (handoff + Configure Pages + Upload Pages artifact + deploy setup) median 8, p90 10 = 1.2 pct of exec median 661 s; with evidence upload median 11 (19 s combined) = 2.9 pct; 15 pct gate 99.15 s and 60 s gate unmet even at full removal. Deploy Pages (GitHub-managed) excluded. Capture gate (median 295 s) is covered by open #22341 and not re-proposed. No suggestion; next_category advanced to scheduling, concurrency, and avoidable rebuilds."
+  },
+  {
+   "evaluated_at": "2026-12-09T10:57:38Z",
+   "worker_run_id": "48285206547",
+   "correlation_id": "48284287212-5768",
+   "category": "scheduling, concurrency, and avoidable rebuilds",
+   "evidence_run_ids": [
+    "48261285023",
+    "48243840614",
+    "48242788706",
+    "48236512125",
+    "48221747679",
+    "48216482728",
+    "48209946126",
+    "48209318312",
+    "48189946005",
+    "48172937323",
+    "48159555688",
+    "48127568353",
+    "48012411043",
+    "48012255926",
+    "47994184639",
+    "47968246493",
+    "47968026955",
+    "47964084983",
+    "47961209193",
+    "47956627445"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 48261285023 (push, 998bae6, 2026-12-09T08:29:18Z) .. 47956627445 (push, b6f9c6b, 2026-12-08T00:45:34Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from timing medians, disclosed), 0 cancelled. Live gh run list at 2026-12-09T10:57:38Z: same 20 IDs completed, none queued or in progress; HEAD ede1092 = source_sha, server/internal/simulator/* only, no docs.yml trigger, no run expected. Queue (run created to build start, n 19, recomputed from stored rows): median 4, p90 nearest-rank 333, max 384, mean 67; spot check 48243840614 Jobs API build start 06:31:00Z, queue 234 s, matches row. Exec median 661 s; 15 pct gate 99.15 s and 60 s median gate unmet (median saving 4 s = 0.6 pct). Mean-based saving (about 67 s per run) needs cancel-in-progress or a build/deploy group split, which drops a green commit when the next run fails or allows out-of-order deploys: freshness and deploy safety weakened, rejected. Avoidable rebuilds: same window as the 08:58 pass, 0 avoidable. Capture gate under open #22341 not re-proposed (median 295 s). Open self-care:docs-build-time-investigator issues: 22341 only. No suggestion; next_category advanced to dependency installation and caching."
   }
  ],
  "docs_cache_model": {
@@ -1691,8 +1691,8 @@
   "finding": "main exact key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 07:16:28Z; no save since creation, so every window run restored it; lock files last changed 7c8faf4 (2026-11-13)"
  },
  "window_current": {
-  "set_at": "2026-12-09T10:21:48Z",
-  "worker_run_id": "48279530598",
+  "set_at": "2026-12-09T10:57:38Z",
+  "worker_run_id": "48285206547",
   "window": "48261285023 (push, 998bae6, 2026-12-09T08:29:18Z) .. 47956627445 (push, b6f9c6b, 2026-12-08T00:45:34Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded), 0 cancelled"
  },
  "scheduling_live_check": {
@@ -1833,9 +1833,9 @@
   "verified": "capture spec runs Go pages preview over dashboard/site output (tests/helpers/dashboard-pages-preview.mjs via scripts/simulate-dashboard-pages.mjs), not root Astro dist/; no dist dependency. Do not re-propose in scheduling/topology category while open unless its timing evidence changes materially."
  },
  "scheduling_cycle_latest": {
-  "evaluated_at": "2026-12-09T08:58:09Z",
-  "worker_run_id": "48264702191",
-  "correlation_id": "48264012497-5762",
+  "evaluated_at": "2026-12-09T10:57:38Z",
+  "worker_run_id": "48285206547",
+  "correlation_id": "48284287212-5768",
   "source_sha": "ede1092ab5bea49befe799abd6176195d0c7229e",
   "queue_s": {
    "n": 19,
