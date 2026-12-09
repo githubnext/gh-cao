@@ -1,37 +1,7 @@
 {
  "source_sha": "950e27b688d240fcecd09fea20e242e5b7ff4b0f",
- "next_category": "scheduling, concurrency, and avoidable rebuilds",
+ "next_category": "dependency installation and caching",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-03T08:29:40Z",
-   "worker_run_id": "47066216366",
-   "correlation_id": "47065317469-5339",
-   "category": "scheduling, concurrency, and avoidable rebuilds",
-   "evidence_run_ids": [
-    "47055487601",
-    "47055341711",
-    "47043803124",
-    "47043533501",
-    "47009412346",
-    "46962434585",
-    "46918862451",
-    "46903923619",
-    "46903804636",
-    "46880220431",
-    "46877038801",
-    "46854877519",
-    "46849646961",
-    "46840465938",
-    "46824588841",
-    "46821493848",
-    "46817846701",
-    "46772169212",
-    "46750875205",
-    "46722430627"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 47055487601 (push, 8fa906a, 2026-12-03T07:08:19Z) .. 46722430627 (push, 6a658eb, 2026-12-01T19:06:09Z); 18 push, 2 schedule, 20 success, 0 failed, 0 cancelled; cancelled 47055428820 excluded. Live gh run list and Jobs API (build+deploy, n 20) at 2026-12-03T08:29:40Z: same 20 IDs, all completed, none queued or in progress. Build created to started (queue) median 3, p90 3, max 4; run created to build created median 1, p90 2, max 32 (two concurrency-serialized runs: 47055487601 behind 47055341711 deploy, 46903923619 behind 46903804636 deploy); total wait median 4, p90 5, max 34 = 5.0 pct of exec median 80.5 s. Handoff median 5.5 (p90 6); deploy-job wait median 5. 15 pct gate 12.08 s and 60 s gate unmet even at zero wait. Avoidable rebuilds: 0 of 18 push heads (build-consumed); 8fa906a touches docs/components/DispatchIllustration.astro (docs/**), 38d3810 touches dashboard/site/src (copied by build.mjs), 05e3856 touches docs/release-controls.md; other heads carried from 2026-12-02 re-check. Rejected unchanged: build-stage cancel-in-progress (superseding-events median saving 0 s), build/deploy concurrency split, same-commit schedule skip (1-1.5 s). Open self-care:docs-build-time-investigator issues: none. No suggestion; next_category advanced to dependency installation and caching."
-  },
   {
    "evaluated_at": "2026-12-03T08:49:04Z",
    "worker_run_id": "47069000866",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 48221747679 (push, 02e70aa, 2026-12-09T03:33:10Z) .. 47756549675 (schedule, 4fdecd2, 2026-12-07T05:28:33Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from medians, disclosed), 0 cancelled. Live gh run list and Jobs API (n 20): same IDs completed, none queued or in progress; stale queued 37642403569 outside window; main = source_sha 950e27b. Removable set (handoff + Configure Pages + Upload Pages artifact + deploy Set up job) median 8 s (p90 9) = 1.2 pct of exec median 677 s. Including the Preserve documentation media evidence upload (median 11 s, newly tallied): median 19 s = 2.8 pct. 15 pct gate 101.55 s and 60 s gate unmet even at full removal. Deploy Pages median 7 s GitHub-managed, not removable. Outliers 47928869324 (exec 2847 s) and 48159555688 (1925 s) retained; medians unaffected. Open self-care:docs-build-time-investigator issues: 22341 only (capture gate, other category; not re-proposed). No suggestion; next_category advanced to scheduling, concurrency, and avoidable rebuilds."
+  },
+  {
+   "evaluated_at": "2026-12-09T05:27:19Z",
+   "worker_run_id": "48234881060",
+   "correlation_id": "48234296617-5752",
+   "category": "scheduling, concurrency, and avoidable rebuilds",
+   "evidence_run_ids": [
+    "48221747679",
+    "48216482728",
+    "48209946126",
+    "48209318312",
+    "48189946005",
+    "48172937323",
+    "48159555688",
+    "48127568353",
+    "48012411043",
+    "48012255926",
+    "47994184639",
+    "47968246493",
+    "47968026955",
+    "47964084983",
+    "47961209193",
+    "47956627445",
+    "47928869324",
+    "47928096042",
+    "47907893893",
+    "47756549675"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; freshness-gated; verdict unchanged). Window 48221747679 (push, 02e70aa, 2026-12-09T03:33:10Z) .. 47756549675 (schedule, 4fdecd2, 2026-12-07T05:28:33Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from medians, disclosed), 0 cancelled. Live gh run list at 05:2xZ: same 20 IDs completed, none queued or in progress (stale queued 37642403569 outside window). main 950e27b = source_sha (compare identical); 950e27b touches only server/cmd/cao-dashboard, no docs.yml trigger, no run expected. Queue (created to build start, n=19): median 4, p90 nearest-rank 384, max 539, mean 83; all 20 mean 79. Four blocked runs (268-539 s) queued behind in-flight documentation-pages runs: 47968026955->47968246493 (384), 47928096042->47928869324 (539), 48012255926 failed->48012411043 (268), 48209318312->48209946126 (333). Cancel-model mean saving about 79 s per run, median 0 s; 15 pct gate 101.55 s and 60 s median gate unmet. Mean-only saving needs cancelling in-progress green builds, which drops a green commit when the next run fails (freshness weakened): rejected. Build/deploy group split still needs deploy-ordering review (older deploy could publish after newer). Avoidable rebuilds: 1 new push head 02e70aa (dashboard/site/** and docs/** trigger paths, build-consumed), 0 avoidable; schedule runs 47994184639 and 47756549675 refresh date-dependent synthetic demo (Date.now), not avoidable. Queue tails track build-group duration (capture 45.6 pct median, Playwright tail); open #22341 covers the capture gate and is not re-proposed. Open self-care:docs-build-time-investigator issues: 22341 only. No suggestion; next_category advanced to dependency installation and caching."
   }
  ],
  "docs_cache_model": {
@@ -1860,11 +1860,11 @@
   }
  },
  "scheduling_last_checked": {
-  "evaluated_at": "2026-12-03T13:45:53Z",
-  "worker_run_id": "47118087230",
-  "correlation_id": "47116671112-5354",
-  "source_sha": "50129f6b675c31fd328f4bf2b62376b78c41482b",
-  "verdict": "not actionable (unchanged): same 20-run window; queue median 3 p90 4 max 4; 19 push heads, 0 avoidable (five new heads build-consumed); cancel-in-progress rejected; 15 pct gate 12.15 s unmet (queue ceiling 3 s = 3.7 pct)"
+  "evaluated_at": "2026-12-09T05:27:19Z",
+  "worker_run_id": "48234881060",
+  "correlation_id": "48234296617-5752",
+  "source_sha": "950e27b688d240fcecd09fea20e242e5b7ff4b0f",
+  "verdict": "not actionable (unchanged): window 48221747679..47756549675; queue median 4 p90 384 max 539; 19 push heads, 0 avoidable; cancel-in-progress rejected (freshness); 15 pct gate 101.55 s unmet on median"
  },
  "checkout_issue_status": {
   "observed_at": "2026-11-30T22:20:48Z",
@@ -1936,9 +1936,9 @@
   "finding": "main exact key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 07:16:28Z; no save since creation, so every window run restored it; lock files last changed 7c8faf4 (2026-11-13)"
  },
  "window_current": {
-  "set_at": "2026-12-09T03:46:00Z",
-  "worker_run_id": "48222274660",
-  "window": "48216482728 (push, 7c42288, 2026-12-09T02:52:13Z) .. 47739292300 (push, 4fdecd2, 2026-12-07T02:59:53Z)"
+  "set_at": "2026-12-09T05:27:19Z",
+  "worker_run_id": "48234881060",
+  "window": "48221747679 (push, 02e70aa, 2026-12-09T03:33:10Z) .. 47756549675 (schedule, 4fdecd2, 2026-12-07T05:28:33Z)"
  },
  "scheduling_live_check": {
   "observed_at": "2026-11-29T17:18:00Z",
@@ -2076,56 +2076,6 @@
   "topic": "move dashboard capture gate out of Documentation Pages build job (parallel job; deploy needs build and dashboard-capture)",
   "verified": "capture spec runs Go pages preview over dashboard/site output (tests/helpers/dashboard-pages-preview.mjs via scripts/simulate-dashboard-pages.mjs), not root Astro dist/; no dist dependency. Do not re-propose in scheduling/topology category while open unless its timing evidence changes materially."
  },
- "scheduling_cycle_2026_12_09": {
-  "evaluated_at": "2026-12-09T03:46:00Z",
-  "worker_run_id": "48222274660",
-  "correlation_id": "48221722418-5747",
-  "source_sha": "7c4228816c6d8304a23fc0e0ebff150cc2e76d6a",
-  "queue_s": {
-   "n": 19,
-   "median": 4,
-   "p90_nearest_rank": 384,
-   "max": 539,
-   "mean": 86
-  },
-  "in_flight_supersession": [
-   {
-    "older": "47968026955",
-    "newer": "47968246493",
-    "older_build_s_at_arrival": 93,
-    "newer_queue_s": 384
-   },
-   {
-    "older": "47928096042",
-    "newer": "47928869324",
-    "older_build_s_at_arrival": 248,
-    "newer_queue_s": 539
-   },
-   {
-    "older": "48012255926 (failed)",
-    "newer": "48012411043",
-    "older_build_s_at_arrival": 61,
-    "newer_queue_s": 268
-   },
-   {
-    "older": "48209318312",
-    "newer": "48209946126",
-    "older_build_s_at_arrival": 267,
-    "newer_queue_s": 333
-   },
-   {
-    "older": "47737999936 (outside window)",
-    "newer": "47739292300",
-    "newer_queue_s": 55
-   }
-  ],
-  "cancel_model_saving": {
-   "mean_per_run_s_approx": "79 (20 runs) / 83 (19 success)",
-   "median_per_run_s": 0
-  },
-  "reopen_condition": "Mean at or above 60 s held in windows 02:05Z (about 62-69 s) and this window (86 s). Freshness trade-off (in-progress green commit unpublished when next run fails) needs maintainer decision before any build-group cancel; candidate design (not validated): build job concurrency group docs-build-ref cancel-in-progress true; deploy job group documentation-pages cancel-in-progress false.",
-  "verdict": "not actionable: median saving 0 s; mean saving only via freshness-weakening cancel"
- },
  "dependency_cycle_2026_12_09": {
   "evaluated_at": "2026-12-09T03:58:16Z",
   "worker_run_id": "48224168316",
@@ -2146,5 +2096,46 @@
    2135
   ],
   "verdict": "not actionable: max median saving without Playwright 23 s (3.4 pct); Playwright median 39 s (5.8 pct); 15 pct gate 101.55 s and 60 s gate unmet; Playwright tail unattributed (log 403 DIFC)"
+ },
+ "scheduling_cycle_latest": {
+  "evaluated_at": "2026-12-09T05:27:19Z",
+  "worker_run_id": "48234881060",
+  "correlation_id": "48234296617-5752",
+  "source_sha": "950e27b688d240fcecd09fea20e242e5b7ff4b0f",
+  "queue_s": {
+   "n": 19,
+   "median": 4,
+   "p90_nearest_rank": 384,
+   "max": 539,
+   "mean": 83
+  },
+  "blocked_runs": [
+   {
+    "older": "47968026955",
+    "newer": "47968246493",
+    "queue_s": 384
+   },
+   {
+    "older": "47928096042",
+    "newer": "47928869324",
+    "queue_s": 539
+   },
+   {
+    "older": "48012255926 (failed)",
+    "newer": "48012411043",
+    "queue_s": 268
+   },
+   {
+    "older": "48209318312",
+    "newer": "48209946126",
+    "queue_s": 333
+   }
+  ],
+  "cancel_model_saving": {
+   "mean_per_run_s_approx": "79 (20 runs)",
+   "median_per_run_s": 0
+  },
+  "reopen_condition": "Only with a maintainer freshness decision on cancelling in-progress green builds, plus deploy-ordering review for a build/deploy group split (not validated in Actions).",
+  "verdict": "not actionable: median saving 0 s; mean saving only via freshness-weakening cancel"
  }
 }
