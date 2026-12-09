@@ -41,7 +41,14 @@ export function parseCliActionTokens(command) {
       tokenStarted = true;
     }
   }
-  if (escaping || quote) return null;
+  if (escaping || quote) {
+    debugActionValidator({
+      event: 'cli-tokenization-failed',
+      reason: quote ? 'unterminated-quote' : 'dangling-escape',
+      length: command.length
+    });
+    return null;
+  }
   if (tokenStarted) tokens.push(token);
   return tokens;
 }
