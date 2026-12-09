@@ -222,10 +222,14 @@ func historyCommitSHA(name string) string {
 	return hex.EncodeToString(sum[:])[:40]
 }
 
+func historyWorkflowSource(index int) string {
+	return fmt.Sprintf("# gh-aw-metadata: {\"schema_version\":\"v1\",\"compiler_version\":%q}\nname: Simulated\n", historyCompilerVersion(index))
+}
+
 // historyWorkflowContent serves the compiled lock file as the GitHub contents
 // API does, with the gh-aw metadata header that records the compiler version.
 func historyWorkflowContent(index int) map[string]any {
-	source := fmt.Sprintf("# gh-aw-metadata: {\"schema_version\":\"v1\",\"compiler_version\":%q}\nname: Simulated\n", historyCompilerVersion(index))
+	source := historyWorkflowSource(index)
 	return map[string]any{"type": "file", "encoding": "base64", "name": "simulated.lock.yml", "path": historyWorkflowPath,
 		"size": len(source), "content": base64.StdEncoding.EncodeToString([]byte(source))}
 }
