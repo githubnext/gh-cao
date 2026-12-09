@@ -134,6 +134,24 @@ Forwarding headers MUST be used only after the request has crossed a configured
 trusted proxy boundary and its effective host and HTTPS protocol have been
 validated. A directly exposed listener MUST ignore forwarding headers.
 
+A trusted proxy boundary is defined by the trusted proxy CIDR configuration
+(`CAO_TRUSTED_PROXY_CIDRS`, a comma-separated list). When prefixes are
+configured, the server MUST honor forwarding headers only for requests whose
+direct peer address lies within a configured prefix, and MUST ignore them for
+every other peer. Each configured prefix MUST be wholly contained in one of the
+following ranges, and the server MUST reject configuration that includes any
+other prefix:
+
+- the private IPv4 ranges `10.0.0.0/8`, `172.16.0.0/12`, and `192.168.0.0/16`;
+- the loopback ranges `127.0.0.0/8` and `::1/128`;
+- the IPv6 unique local range `fc00::/7`; and
+- the Azure Container Apps reserved ingress ranges `100.100.0.0/17`,
+  `100.100.128.0/19`, `100.100.160.0/19`, and `100.100.192.0/19`.
+
+A hosted deployment that trusts forwarding headers MUST configure explicit
+trusted proxy prefixes. The only exception is a process-served loopback listener
+without direct TLS, which MUST default to the loopback prefixes.
+
 At a trusted boundary, the server MUST select only the final non-empty value
 from the final header field. It MUST NOT scan leftward for a parseable value,
 because preceding values can be supplied by a client or an upstream enterprise
@@ -239,3 +257,4 @@ GitHub API budget governor.
 - Defined trusted enterprise proxy and shared-egress behavior.
 - Added duration-weighted query costs.
 - Specified uniform bucket argument validation across storage adapters.
+- Specified trusted proxy CIDR admission, including Azure Container Apps reserved ingress ranges.
