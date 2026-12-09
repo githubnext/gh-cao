@@ -1,37 +1,7 @@
 {
  "source_sha": "36ca8da79bd24792d5d1dbf9e660f87f2799c54f",
- "next_category": "reusable dashboard generation",
+ "next_category": "artifact transfer and Pages packaging",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-09T07:56:02Z",
-   "worker_run_id": "48255473247",
-   "correlation_id": "48254796368-5759",
-   "category": "Astro documentation generation",
-   "evidence_run_ids": [
-    "48243840614",
-    "48242788706",
-    "48236512125",
-    "48221747679",
-    "48216482728",
-    "48209946126",
-    "48209318312",
-    "48189946005",
-    "48172937323",
-    "48159555688",
-    "48127568353",
-    "48012411043",
-    "48012255926",
-    "47994184639",
-    "47968246493",
-    "47968026955",
-    "47964084983",
-    "47961209193",
-    "47956627445",
-    "47928869324"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 48243840614 (push, 50a4e49, 2026-12-09T06:27:06Z) .. 47928869324 (push, b62b0da, 2026-12-07T21:58:26Z); 18 push, 2 schedule, 19 success, 1 failed (48012255926 excluded from medians), 0 cancelled. Live gh run list at evaluation: same 20 IDs, all completed. HEAD 29c8488 = source_sha; compare 50a4e49..29c8488 touches only server/internal/simulator/* (not build inputs). Jobs API for all 20 runs: Build documentation median 14, p90 nearest-rank 16, min 9, max 16 (n=19 success); 2.1 pct of exec median 661 s; 15 pct gate 99.15 s and 60 s gate unmet even at full removal (halving saves about 7 s). Full removal blocked: deploy consumes dist/, validators gate deploy, PUBLIC_PAGES_BUILD_COMMIT blocks cross-commit reuse. No Astro-specific cache exists (only node-cache npm entries). Open self-care:docs-build-time-investigator issues: 22341 (capture gate topology, not Astro; not re-proposed). No suggestion; next_category advanced to reusable dashboard generation."
-  },
   {
    "evaluated_at": "2026-12-09T08:26:22Z",
    "worker_run_id": "48260060412",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 48361605617 (push, fa08eac, 2026-12-09T17:26:14Z) .. 47994184639 (schedule, c87674b, 2026-12-08T05:25:46Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from timing medians), 0 cancelled. Live docs.yml list at 18:00Z: same 20 IDs, all completed. Checkout HEAD 36ca8da = source_sha. Build documentation (astro build + validate-agent-docs + agent-docs-discovery test; plus architecture:validate since bd7ffc8): median 15, p90 18, min 9, max 24 (n=19) = 2.3 pct of exec median 642 s; 15 pct gate 96.3 s and 60 s gate unmet even at full removal. Full removal blocked: deploy consumes dist/, validators gate deploy, PUBLIC_PAGES_BUILD_COMMIT blocks cross-commit reuse. No Astro-specific cache (node-cache only). Open self-care:docs-build-time-investigator issues: 22341 only (capture gate; not re-proposed). Observation for a later pass, not evaluated here: Check documentation media before publishing median 172 s (p90 199) = 26.8 pct of exec median, not attributed to any category; serial Playwright (workers 1, chromium and webkit, 62 tests); per-test timing unavailable (documentation-media artifact download HTTP 404). No suggestion; next_category advanced to reusable dashboard generation."
+  },
+  {
+   "evaluated_at": "2026-12-09T18:21:00Z",
+   "worker_run_id": "48372169380",
+   "correlation_id": "48371107958-5790",
+   "category": "reusable dashboard generation",
+   "evidence_run_ids": [
+    "48361605617",
+    "48361539992",
+    "48334833419",
+    "48334332994",
+    "48287360828",
+    "48261285023",
+    "48243840614",
+    "48242788706",
+    "48236512125",
+    "48221747679",
+    "48216482728",
+    "48209946126",
+    "48209318312",
+    "48189946005",
+    "48172937323",
+    "48159555688",
+    "48127568353",
+    "48012411043",
+    "48012255926",
+    "47994184639"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 48361605617 (push, fa08eac, 2026-12-09T17:26:14Z) .. 47994184639 (schedule, c87674b, 2026-12-08T05:25:46Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from timing medians, disclosed), 0 cancelled. Live docs.yml list at 18:21Z: same 20 IDs, all completed, none queued. source_sha 36ca8da = HEAD; compare 0927aa7..36ca8da (4 commits) touches dashboard/site/src, dashboard/site/test and server/internal/simulator only, no docs.yml trigger-path change. Recomputed from stored run_timings (n 19): capture step median 280 s (p90 369) = 43.6 pct of exec median 642 s; demo step median 2 s = 0.3 pct. Capture is covered by open #22341 (OPEN, updatedAt 2026-12-09T00:56:44Z, capture-gate topology; median moved 291 to 280, not material), so not re-proposed. Duplicate demo build (watch, not actionable): tests/e2e/docs-dashboard-capture.spec.mjs beforeAll calls prepareDashboardPages (same buildDashboardSite demo profile as the Build synthetic enterprise demo step); the later step measures 2 s, so removing it saves at most about 2 s against a 96 s 15 pct gate. Sub-steps inside capture (cold Go compile, wasm build, in-browser population) unmeasured: build-job logs 403 DIFC, not retried; local Go module proxy blocked in sandbox, so no local cold-build timing. No suggestion; next_category advanced to artifact transfer and Pages packaging."
   }
  ],
  "docs_cache_model": {
@@ -1597,11 +1597,11 @@
   "verdict": "not actionable; re-open only if Pages reuse can be proven commit-correct or build_docs median exceeds about 13 s with repeated runs"
  },
  "dashboard_generation_last_checked": {
-  "evaluated_at": "2026-12-09T16:57:11Z",
-  "worker_run_id": "48354109294",
-  "correlation_id": "48353102885-5786",
-  "source_sha": "0927aa764af72b1c0ded37785063f26e0313fe99",
-  "result": "not actionable (unchanged): demo 2 s = 0.3 pct; capture 291 s median (p90 369) = 44 pct covered by open #22341 (not re-proposed)"
+  "evaluated_at": "2026-12-09T18:21:00Z",
+  "worker_run_id": "48372169380",
+  "correlation_id": "48371107958-5790",
+  "source_sha": "36ca8da79bd24792d5d1dbf9e660f87f2799c54f",
+  "result": "not actionable (unchanged): capture 280 s median (p90 369) = 43.6 pct covered by open #22341 (not re-proposed); demo step 2 s = 0.3 pct; duplicate demo build saves at most about 2 s"
  },
  "superseding_builds": {
   "evaluated_at": "2026-11-30T23:33:53Z",
@@ -1939,6 +1939,7 @@
   "worker_run_id": "48366137621",
   "window": "48361605617 (push, fa08eac, 2026-12-09T17:26:14Z) .. 47994184639 (schedule, c87674b, 2026-12-08T05:25:46Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from timing medians, disclosed), 0 cancelled",
   "finding": "Check documentation media before publishing is the second-largest build cost after capture and has never been attributed to a category; runs tests/e2e/docs-media.spec.mjs via tests/playwright/configs/docs-media.config.mjs with workers 1 across chromium and webkit (62 tests). Parallelism or sharding feasibility is unmeasured; a future pass in its rotated category must measure it before any suggestion.",
-  "status": "pending: evaluate in its rotated category; no suggestion made this pass"
+  "status": "pending: evaluate in its rotated category; no suggestion made this pass",
+  "artifact_availability": "At 18:21Z documentation-media artifact for run 48361605617 is present (302721769 B, not expired), so per-project and per-test durations in results.json could be measured in its rotated category before any suggestion. Not downloaded in this pass (302 MB transfer, out of scope for the dashboard category)."
  }
 }
