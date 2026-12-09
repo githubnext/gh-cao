@@ -126,6 +126,16 @@ The map is coupled to its sources in two ways:
    change adds, removes, or renames a system, container, boundary, data flow,
    deployment profile, or distribution.
 
+The repository-local
+[LikeC4 Architecture Maintainer](../.github/workflows/likec4-architecture-maintainer.md)
+also checks daily (or on manual dispatch) for source-backed drift in the model,
+derived diagrams, and related architecture documentation. It proposes at most
+one validated draft PR at a time; it does not replace same-change updates or
+human architectural decisions. Its history window is bounded to the latest
+100 commits from 30 days, and it performs source/build checks, not rendered
+visual inspection. Standalone SVG generation and Wiremap evidence maintenance
+remain separate workflows.
+
 ## Overview layout
 
 The `index` view uses a manual layout to keep the runtime roles visually
