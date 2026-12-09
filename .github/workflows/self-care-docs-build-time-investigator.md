@@ -13,7 +13,7 @@ on:
 jobs:
   pre-activation:
     outputs:
-      cao_authorized: ${{ steps.cao_admission.outputs.authorized == 'true' && steps.cao_precompute.outputs.authorized != 'false' }}
+      cao_authorized: ${{ steps.cao_admission.outputs.authorized == 'true' && steps.cao_precompute.outputs.authorized == 'true' }}
       cao_reason: ${{ steps.cao_precompute.outputs.reason || steps.cao_admission.outputs.reason }}
 
 if: needs.pre_activation.outputs.cao_authorized == 'true'
@@ -24,6 +24,7 @@ imports:
       campaign: self-care
       role: worker
       worker: docs-build-time-investigator
+      self_campaign: true
       read_repository: ${{ github.repository }}
       read_actions: read
       read_contents: read
@@ -39,6 +40,9 @@ engine:
   id: pi
 model: router
 strict: true
+checkout:
+  github-token: ${{ github.token }}
+
 max-ai-credits: 400
 max-daily-ai-credits: -1
 timeout-minutes: 30

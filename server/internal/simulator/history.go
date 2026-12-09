@@ -22,12 +22,18 @@ type History struct {
 	Days       int    `json:"days"`
 	RunsPerDay int    `json:"runs_per_day"`
 	AsOf       string `json:"as_of"`
+	// ArtifactRetentionDays overrides the public-repository default of 90 days.
+	// Artifact availability is evaluated at AsOf, not against wall time.
+	ArtifactRetentionDays int `json:"artifact_retention_days,omitempty"`
 }
 
 func (h History) Validate(repositories int) error {
 	if repositories < 1 || repositories > maxRepositories || h.Days < 1 || h.Days > 31 || h.RunsPerDay < 1 ||
 		h.RunsPerDay > 5_000_000/(repositories*h.Days) {
 		return errors.New("synthetic history requires 1-31 days, positive daily runs, and at most 5000000 runs")
+	}
+	if h.ArtifactRetentionDays < 0 || h.ArtifactRetentionDays > defaultArtifactRetentionDays {
+		return errors.New("synthetic history artifact_retention_days must be between 0 and 90 (0 uses the default)")
 	}
 	if _, err := time.Parse(time.RFC3339, h.AsOf); err != nil {
 		return errors.New("synthetic history as_of must be an RFC3339 timestamp")
@@ -178,9 +184,6 @@ func (s Scenario) historyResponse(writer http.ResponseWriter, request *http.Requ
 		// Job logs are not retained, as for expired GitHub logs; collection
 		// records a job-log-unavailable gap instead of failing.
 		return nil, true, errHistoryArtifactNotFound
-	case strings.HasPrefix(rest, "actions/artifacts/"):
-		archive, err := s.historyArtifact(name, strings.TrimPrefix(rest, "actions/artifacts/"))
-		return archive, true, err
 	case strings.HasPrefix(rest, "actions/runs/"):
 		return s.historyRunResource(name, strings.TrimPrefix(rest, "actions/runs/"))
 	}
@@ -196,6 +199,12 @@ const (
 	// HistoryLatestCompiler is the stable gh-aw release the simulator publishes.
 	HistoryLatestCompiler = "v0.68.3"
 	historyStaleCompiler  = "v0.67.1"
+	// A real gh-aw run records the agent CLI, firewall and MCP gateway versions
+	// in its workflow.info session event; the synthetic runs report the same
+	// component versions as the enterprise simulator.
+	historyAgentVersion    = "1.0.106"
+	historyFirewallVersion = "0.9.0"
+	historyGatewayVersion  = "0.8.0"
 )
 
 // historyCompilerVersion is the gh-aw compiler that produced a repository's
@@ -282,13 +291,7 @@ func (s Scenario) historyRunResource(name, resource string) (any, bool, error) {
 		return nil, false, nil
 	}
 	run := s.HistoricalRun(index-1, offset)
-	switch {
-	case len(parts) == 2 && parts[1] == "artifacts":
-		return map[string]any{"total_count": 1, "artifacts": []any{map[string]any{
-			"id": run.ID, "name": "usage", "expired": false,
-			"workflow_run": map[string]any{"id": run.ID},
-		}}}, true, nil
-	case len(parts) >= 3 && parts[1] == "attempts" && parts[2] == strconv.Itoa(run.Attempt):
+	if len(parts) >= 3 && parts[1] == "attempts" && parts[2] == strconv.Itoa(run.Attempt) {
 		if len(parts) == 3 {
 			if payload := s.historyRunDetails(index, offset, run); payload != nil {
 				return payload, true, nil

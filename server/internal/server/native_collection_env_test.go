@@ -45,9 +45,32 @@ func TestNativeInventorySelectionCannotSilentlyUseActionsProfile(t *testing.T) {
 	t.Setenv("CAO_COLLECT_APP_ID", "")
 	t.Setenv("CAO_COLLECT_NATIVE", "")
 	t.Setenv("CAO_COLLECT_NATIVE_VALUES", "")
-	t.Setenv("CAO_COLLECT_NATIVE_INVENTORY_DIGEST", strings.Repeat("a", 64))
-	if config, err := CollectorConfigFromEnv(); config != nil || err == nil {
-		t.Fatal("explicit native inventory selection silently became Actions snapshot ingestion")
+	for _, selection := range []string{"CAO_COLLECT_NATIVE_INVENTORY_DIGEST", "CAO_COLLECT_NATIVE_INVENTORY_REVISION"} {
+		t.Run(selection, func(t *testing.T) {
+			t.Setenv("CAO_COLLECT_NATIVE_INVENTORY_DIGEST", "")
+			t.Setenv("CAO_COLLECT_NATIVE_INVENTORY_REVISION", "")
+			t.Setenv(selection, strings.Repeat("a", 40))
+			if config, err := CollectorConfigFromEnv(); config != nil || err == nil {
+				t.Fatal("explicit native inventory selection silently became Actions snapshot ingestion")
+			}
+		})
+	}
+}
+
+func TestNativeInventoryRevisionEnvironmentSelectsInProcessResolution(t *testing.T) {
+	config := CollectorConfig{NativeAcquisition: true, AppID: 7, PrivateKeyPEM: []byte("validated by App adapter"),
+		ControlRepository: "octo/api"}
+	settings := map[string]string{
+		"CAO_COLLECT_NATIVE": "true", "CAO_COLLECT_NATIVE_INVENTORY_REVISION": strings.Repeat("a", 40),
+	}
+	if err := config.ApplyNativeEnvironment(func(name string) string { return settings[name] }); err != nil {
+		t.Fatal(err)
+	}
+	if config.NativeInventoryRevision != settings["CAO_COLLECT_NATIVE_INVENTORY_REVISION"] {
+		t.Fatal("source revision did not reach hosted collector configuration")
+	}
+	if err := config.Validate(); err != nil {
+		t.Fatalf("explicit source resolution required a provisioned inventory file/digest: %v", err)
 	}
 }
 

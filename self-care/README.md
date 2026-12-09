@@ -1,5 +1,11 @@
 # SelfCare
 
+SelfCare is a repository-local [self campaign](../docs/authentication.md#self-campaigns).
+It uses the GitHub Actions job token rather than a GitHub App or PAT,
+regardless of the control repository's fleet authentication setting.
+The campaign still requires checked-in policy admission and does not
+dispatch unless its own repository is eligible for `live`.
+
 SelfCare runs repository-local maintenance for `githubnext/gh-cao`. Its orchestrator registers twenty-three live-only workers and dispatches only enabled workers, including:
 
 - **Accessibility Checker** audits the rendered documentation site and publishes one prioritized accessibility issue.

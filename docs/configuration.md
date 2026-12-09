@@ -220,6 +220,13 @@ For example, this policy keeps Dependabot in review across its scope while promo
 
 Shared control applies schema defaults, then `control-plane.defaults`, campaign values, the exact target mode, and any explicit worker ceiling, in that order. A dispatch request may narrow the result. Workers independently resolve their exact target from the policy revision at `github.workflow_sha`; an envelope that requests a wider mode fails before agent execution. Campaign repository and percentage caps still apply across all candidates regardless of target mode.
 
+For repository-local campaigns such as SelfCare, use `self_campaign: true`
+on every orchestrator and worker import of `shared/control.md`. This is a
+workflow source setting, not a `cao.json` key or dispatch input. It narrows
+the target and safe-output destination to the control repository and selects
+the job-scoped `GITHUB_TOKEN`; ordinary campaign and worker rollout policy
+still applies. See [Self campaigns](authentication.md#self-campaigns).
+
 ### Standalone Agentic Workflows
 
 Start with a regular workflow, such as

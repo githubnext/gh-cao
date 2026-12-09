@@ -250,6 +250,8 @@ const (
 )
 
 type Cache interface {
+	CachedInventoryBuild(context.Context, string) ([]byte, error)
+	CacheInventoryBuild(context.Context, string, []byte, time.Duration) error
 	CachedQueryResult(context.Context, string, int64, int64) ([]byte, QueryCacheStats, error)
 	CacheQueryResult(context.Context, string, []byte, int64, int64) (bool, QueryCacheStats, error)
 	CachedMarketplaceRegistry(context.Context, string, string) ([]byte, error)

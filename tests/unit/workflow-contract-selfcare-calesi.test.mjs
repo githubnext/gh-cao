@@ -89,7 +89,7 @@ test("Calesi uses the existing dispatch envelope, admission and open-PR activati
   assert.equal(config["tracker-id"], id);
   assert.equal(config.if, "needs.pre_activation.outputs.cao_authorized == 'true' && github.repository == 'githubnext/gh-cao' && needs.pre_activation.outputs.cao_safe_output_mode == 'live'");
   assert.deepEqual(config.imports[0].with, {
-    campaign: "self-care", role: "worker", worker,
+    campaign: "self-care", role: "worker", worker, self_campaign: true,
     read_repository: "${{ github.repository }}",
     read_actions: "read", read_contents: "read", read_pull_requests: "read",
   });

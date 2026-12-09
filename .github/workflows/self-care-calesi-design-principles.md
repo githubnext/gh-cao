@@ -11,12 +11,13 @@ on:
     actions: read
 
 checkout:
+  github-token: ${{ github.token }}
   fetch-depth: 0
 
 jobs:
   pre-activation:
     outputs:
-      cao_authorized: ${{ steps.cao_admission.outputs.authorized == 'true' && steps.cao_precompute.outputs.authorized != 'false' }}
+      cao_authorized: ${{ steps.cao_admission.outputs.authorized == 'true' && steps.cao_precompute.outputs.authorized == 'true' }}
       cao_reason: ${{ steps.cao_precompute.outputs.reason || steps.cao_admission.outputs.reason }}
       cao_safe_output_mode: ${{ steps.cao_work_queue_envelope.outputs.safe_output_mode }}
 
@@ -28,6 +29,7 @@ imports:
       campaign: self-care
       role: worker
       worker: calesi-design-principles
+      self_campaign: true
       read_repository: ${{ github.repository }}
       read_actions: read
       read_contents: read

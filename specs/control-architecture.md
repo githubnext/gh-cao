@@ -159,6 +159,13 @@ CAO governs **whether and where** an operation may run. gh-aw governs **how** an
 
 **CAO-ARC-004:** CAO policy, credential reach, dispatch narrowing, and compiled gh-aw capabilities MUST be cumulative boundaries. No boundary substitutes for another.
 
+A campaign that opts into the repository-local `self_campaign` workflow
+profile MUST use the job-scoped `GITHUB_TOKEN` for repository access and safe
+outputs. Admission MUST reject targets or output destinations outside the
+control repository and MUST still enforce the ordinary policy and run gates.
+The profile is declared in workflow source, not the policy JSON or dispatch
+envelope, and does not grant `live` authority.
+
 ### 4.2 gh-aw Execution Ownership
 
 gh-aw source owns engine and model selection, `max-turns`, `max-ai-credits`, timeouts, tools, network access, permissions, generated job topology, authentication mechanics, and safe-output primitives.

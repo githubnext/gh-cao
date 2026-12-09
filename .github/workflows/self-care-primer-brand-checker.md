@@ -12,13 +12,14 @@ on:
     actions: read
 
 checkout:
+  github-token: ${{ github.token }}
   fetch-depth: 0
   fetch: ["*"]
 
 jobs:
   pre-activation:
     outputs:
-      cao_authorized: ${{ steps.cao_admission.outputs.authorized == 'true' && steps.cao_precompute.outputs.authorized != 'false' }}
+      cao_authorized: ${{ steps.cao_admission.outputs.authorized == 'true' && steps.cao_precompute.outputs.authorized == 'true' }}
       cao_reason: ${{ steps.cao_precompute.outputs.reason || steps.cao_admission.outputs.reason }}
 
 if: needs.pre_activation.outputs.cao_authorized == 'true'
@@ -29,6 +30,7 @@ imports:
       campaign: self-care
       role: worker
       worker: primer-brand-checker
+      self_campaign: true
       read_repository: ${{ github.repository }}
       read_actions: read
       read_contents: read
@@ -50,7 +52,7 @@ tools:
     require-assignment: true
     worker: true
   github:
-    mode: remote
+    mode: gh-proxy
     min-integrity: approved
     toolsets: [repos, actions]
   cli-proxy: true

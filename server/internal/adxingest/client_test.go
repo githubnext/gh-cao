@@ -54,6 +54,35 @@ func TestTokenTransportCachesTokensAndHonorsCancellation(t *testing.T) {
 	}
 }
 
+func TestTokenTransportRejectsTokenEndpointRedirects(t *testing.T) {
+	for _, status := range []int{http.StatusFound, http.StatusTemporaryRedirect, http.StatusPermanentRedirect} {
+		t.Run(http.StatusText(status), func(t *testing.T) {
+			leaked := false
+			destination := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				leaked = true
+				w.Header().Set("Content-Type", "application/json")
+				_, _ = w.Write([]byte(`{"access_token":"redirected-token","token_type":"Bearer","expires_in":3600}`))
+			}))
+			defer destination.Close()
+			source := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				http.Redirect(w, r, destination.URL, status)
+			}))
+			defer source.Close()
+			resourceCalls := 0
+			resource := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { resourceCalls++ }))
+			defer resource.Close()
+			transport := &tokenTransport{base: http.DefaultTransport, credential: clientcredentials.Config{
+				ClientID: "test-client", ClientSecret: "test-secret", TokenURL: source.URL,
+				Scopes: []string{"https://kusto.kusto.windows.net/.default"}, AuthStyle: oauth2.AuthStyleInParams,
+			}}
+			client := &Client{endpoint: resource.URL, http: &http.Client{Transport: transport, Timeout: time.Second}}
+			if _, err := client.request(t.Context(), "/data", nil); err == nil || leaked || resourceCalls != 0 {
+				t.Fatalf("token endpoint redirect followed: err=%v leaked=%t resource_calls=%d", err, leaked, resourceCalls)
+			}
+		})
+	}
+}
+
 func TestClientRejectsRedirectsAndRedactsResponseFailures(t *testing.T) {
 	for _, status := range []int{http.StatusFound, http.StatusTooManyRequests, http.StatusForbidden, http.StatusInternalServerError} {
 		t.Run(http.StatusText(status), func(t *testing.T) {

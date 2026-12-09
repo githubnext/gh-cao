@@ -11,12 +11,13 @@ on:
     actions: read
 
 checkout:
+  github-token: ${{ github.token }}
   fetch-depth: 0
 
 jobs:
   pre-activation:
     outputs:
-      cao_authorized: ${{ steps.cao_admission.outputs.authorized == 'true' && steps.cao_precompute.outputs.authorized != 'false' }}
+      cao_authorized: ${{ steps.cao_admission.outputs.authorized == 'true' && steps.cao_precompute.outputs.authorized == 'true' }}
       cao_reason: ${{ steps.cao_precompute.outputs.reason || steps.cao_admission.outputs.reason }}
 
 if: needs.pre_activation.outputs.cao_authorized == 'true'
@@ -27,6 +28,7 @@ imports:
       campaign: self-care
       role: worker
       worker: pages-health
+      self_campaign: true
       read_repository: ${{ github.repository }}
       read_actions: read
       read_contents: read

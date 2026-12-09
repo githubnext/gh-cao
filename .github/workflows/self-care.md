@@ -52,7 +52,7 @@ env:
 jobs:
   pre-activation:
     outputs:
-      cao_authorized: ${{ steps.cao_admission.outputs.authorized == 'true' && steps.cao_precompute.outputs.authorized != 'false' }}
+      cao_authorized: ${{ steps.cao_admission.outputs.authorized == 'true' && steps.cao_precompute.outputs.authorized == 'true' }}
       cao_reason: ${{ steps.cao_precompute.outputs.reason || steps.cao_admission.outputs.reason }}
 
 if: needs.pre_activation.outputs.cao_authorized == 'true'
@@ -62,6 +62,7 @@ imports:
     with:
       campaign: self-care
       role: orchestrator
+      self_campaign: true
       read_repository: ${{ github.repository }}
       dispatch_max: 22
       orchestrator_credits: 200
@@ -78,9 +79,12 @@ engine: copilot
 
 strict: true
 
+checkout:
+  github-token: ${{ github.token }}
+
 tools:
   github:
-    mode: remote
+    mode: gh-proxy
     min-integrity: approved
     toolsets: [repos, actions]
   work-queue: true

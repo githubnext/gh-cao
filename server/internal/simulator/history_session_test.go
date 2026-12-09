@@ -106,7 +106,7 @@ func TestHistorySessionReplayAndTurnShape(t *testing.T) {
 			}
 		}
 		prompts[prompt] = true
-		if len(pending) != 0 || requests < 1 || requests > 64 || turns < 2 || turns > 32 {
+		if len(pending) != 0 || requests < 1 || requests > historyMaxRequests || turns < 1 || turns > requests {
 			t.Fatalf("seed %d: turns=%d requests=%d pending=%v", seed, turns, requests, pending)
 		}
 		distinctRequests = distinctRequests || requests != turns
@@ -121,10 +121,10 @@ func TestHistorySessionReplayAndTurnShape(t *testing.T) {
 	}
 }
 
-func TestHistoryProxyRequestCountDistribution(t *testing.T) {
+func TestHistoryTurnAndProxyRequestCountDistributions(t *testing.T) {
 	scenario := Scenario{Seed: 17, History: &History{Days: 10, RunsPerDay: 100, AsOf: "2026-12-01T00:00:00Z"}}
-	var counts []int
-	var fewTurns, moreTurns []int
+	var counts, turnCounts []int
+	var equal, distinct int
 	for repo := range 4 {
 		for offset := range 1000 {
 			run := scenario.HistoricalRun(repo, offset)
@@ -158,26 +158,67 @@ func TestHistoryProxyRequestCountDistribution(t *testing.T) {
 					turns = event.Data.NumTurns
 				}
 			}
-			counts = append(counts, len(requestIDs))
-			switch turns {
-			case 2:
-				fewTurns = append(fewTurns, len(requestIDs))
-			case 5:
-				moreTurns = append(moreTurns, len(requestIDs))
+			requests := len(requestIDs)
+			if turns < 1 || turns > requests {
+				t.Fatalf("turn count %d outside [1, %d] for run %d", turns, requests, run.ID)
+			}
+			counts = append(counts, requests)
+			turnCounts = append(turnCounts, turns)
+			if turns == requests {
+				equal++
+			} else {
+				distinct++
 			}
 		}
 	}
-	if len(counts) < 3000 || len(fewTurns) < 500 || len(moreTurns) < 500 {
-		t.Fatalf("insufficient sampled traces: all=%d two turns=%d five turns=%d", len(counts), len(fewTurns), len(moreTurns))
+	if len(counts) < 3000 {
+		t.Fatalf("insufficient sampled traces: %d", len(counts))
 	}
-	slices.Sort(counts)
-	for _, target := range []struct{ percentile, want int }{{5, 5}, {25, 9}, {50, 13}, {75, 18}, {95, 32}} {
-		if got := counts[(len(counts)-1)*target.percentile/100]; got*100 < target.want*85 || got*100 > target.want*115 {
-			t.Errorf("proxy requests p%d=%d, want %d within 15%%", target.percentile, got, target.want)
+	if equal == 0 || distinct == 0 {
+		t.Fatal("expected both equal and distinct turn/request counts")
+	}
+	checkQuantiles := func(label string, sample []int, targets map[int]int) {
+		t.Helper()
+		slices.Sort(sample)
+		for percentile, want := range targets {
+			if got := sample[(len(sample)-1)*percentile/100]; got*100 < want*85 || got*100 > want*115 {
+				t.Errorf("%s p%d=%d, want %d within 15%%", label, percentile, got, want)
+			}
 		}
 	}
-	if fewMax, moreMin := slices.Max(fewTurns), slices.Min(moreTurns); fewMax >= moreMin {
-		t.Errorf("maximum requests over two turns = %d, want below the minimum over five turns = %d", fewMax, moreMin)
+	checkQuantiles("proxy requests", counts, map[int]int{5: 5, 25: 9, 50: 13, 75: 18, 95: 32})
+	// Pooled aggregate turn counts, Dec 7–8 UTC. Do not recalibrate the
+	// underlying request-count workload to chase the lowest turn counts.
+	checkQuantiles("assistant turns", turnCounts, map[int]int{25: 7, 50: 12, 75: 17, 95: 29})
+}
+
+func TestHistoryTurnCountConditionalOnProxyRequests(t *testing.T) {
+	const samples = 5000
+	for _, tc := range []struct {
+		requests            int
+		equalPercent        float64
+		p50Min, p50Max, p95 int
+	}{
+		{12, 82, 0, 0, 2},
+		{20, 46, 2, 2, 5},
+		{30, 0, 4, 5, 11},
+	} {
+		var equal int
+		extras := make([]int, 0, samples)
+		for id := int64(1); id <= samples; id++ {
+			extra := tc.requests - historyTurnCount(HistoricalRun{ID: id}, 17, tc.requests)
+			if extra == 0 {
+				equal++
+			}
+			extras = append(extras, extra)
+		}
+		slices.Sort(extras)
+		if pct := float64(equal) * 100 / samples; pct < tc.equalPercent-3 || pct > tc.equalPercent+3 {
+			t.Errorf("%d requests: equal count rate %.1f%%, want %.1f%% within 3 percentage points", tc.requests, pct, tc.equalPercent)
+		}
+		if p50, p95 := extras[(samples-1)*50/100], extras[(samples-1)*95/100]; p50 < tc.p50Min || p50 > tc.p50Max || p95 != tc.p95 {
+			t.Errorf("%d requests: extra request p50/p95 = %d/%d, want [%d, %d]/%d", tc.requests, p50, p95, tc.p50Min, tc.p50Max, tc.p95)
+		}
 	}
 }
 
@@ -598,6 +639,37 @@ func TestHistorySessionReportsEveryTokenClass(t *testing.T) {
 		}
 		if requests == 0 || read == 0 || wrote == 0 || reasoned == 0 {
 			t.Fatalf("run %d: cacheRead=%d cacheWrite=%d reasoning=%d over %d requests", id, read, wrote, reasoned, requests)
+		}
+	}
+}
+
+func TestHistorySessionIdentifiesComponentVersions(t *testing.T) {
+	scenario := Scenario{Seed: 17}
+	for _, conclusion := range []*string{nil, new("success"), new("failure")} {
+		run := HistoricalRun{ID: 7, Attempt: 1, CreatedAt: time.Unix(1_800_000_000, 0).UTC(), Conclusion: conclusion}
+		session, err := historySession("simulator/repo-00001", run, scenario.Seed)
+		if err != nil {
+			t.Fatal(err)
+		}
+		found := false
+		for line := range bytes.Lines(session) {
+			var event struct {
+				Type string
+				Data struct{ AgentVersion, AwfVersion, McpgVersion string }
+			}
+			if err := json.Unmarshal(line, &event); err != nil {
+				t.Fatal(err)
+			}
+			if event.Type != "workflow.info" {
+				continue
+			}
+			found = true
+			if event.Data.AgentVersion != historyAgentVersion || event.Data.AwfVersion != historyFirewallVersion || event.Data.McpgVersion != historyGatewayVersion {
+				t.Fatalf("workflow.info versions = %+v, want agent %s firewall %s gateway %s", event.Data, historyAgentVersion, historyFirewallVersion, historyGatewayVersion)
+			}
+		}
+		if !found {
+			t.Fatal("session has no workflow.info event")
 		}
 	}
 }

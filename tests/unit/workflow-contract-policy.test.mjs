@@ -546,7 +546,9 @@ test("control workflows deny before activation through one shared admission cont
       /on:[\s\S]*?permissions:\n\s+(?:actions: read\n\s+contents: read|contents: read\n\s+actions: read)/,
       name,
     );
-    assert.match(source, /jobs:\n  pre-activation:\n    outputs:\n      cao_authorized: \$\{\{ steps\.cao_admission\.outputs\.authorized == 'true' && steps\.cao_precompute\.outputs\.authorized != 'false' \}\}/, name);
+    const precomputeGate = campaignName === "self-care" ? "== 'true'" : "!= 'false'";
+    const admissionGate = "${{ steps.cao_admission.outputs.authorized == 'true' && steps.cao_precompute.outputs.authorized " + precomputeGate + " }}";
+    assert.equal(workflowConfig(name).jobs["pre-activation"].outputs.cao_authorized, admissionGate, name);
     const expectedGuard = name === "cao-issue-handoff.md"
       ? "needs.pre_activation.outputs.cao_authorized == 'true' && needs.pre_activation.outputs.handoff_live == 'true'"
       : ["self-care-server-soc2.md", "self-care-calesi-design-principles.md", "self-care-database-architecture.md"].includes(name)
@@ -560,7 +562,7 @@ test("control workflows deny before activation through one shared admission cont
     const preActivation = jobs.get("pre_activation")?.block ?? "";
     const activation = jobs.get("activation")?.block ?? "";
 
-    assert.match(preActivation, /cao_authorized: "?\$\{\{ steps\.cao_admission\.outputs\.authorized == 'true' && steps\.cao_precompute\.outputs\.authorized != 'false' \}\}"?/, generatedName);
+    assert.ok(preActivation.includes(admissionGate), generatedName);
     assert.match(preActivation, /Evaluate Central Agentic Ops admission/, generatedName);
     assert.match(preActivation, /Generate CAO pre-activation GitHub App token/, generatedName);
     assert.doesNotMatch(preActivation, /github\/gh-aw-actions\/setup-cli@/, generatedName);

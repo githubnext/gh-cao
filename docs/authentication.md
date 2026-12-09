@@ -221,6 +221,35 @@ operations and the public-only monitoring profile below. Public visibility alone
 does not guarantee access to another repository's logs, artifacts, security
 data, authenticated enrichments, or write APIs.
 
+### Self campaigns
+
+For a campaign that runs only against its own control repository, set
+`self_campaign: true` on the `shared/control.md` import in its orchestrator
+and every worker. SelfCare uses this profile. The workflows use their
+job-scoped `GITHUB_TOKEN` for admission, inventory, checkout, GitHub tools,
+and same-repository safe outputs, even when `GH_AW_GITHUB_AUTH_MODE` is
+`app` or `pat` for other campaigns. Keep checkout in the current repository,
+set its `github-token` to `${{ github.token }}`, and use GitHub tools that support the workflow token,
+such as `gh-proxy`; hosted remote GitHub MCP requires a different credential.
+
+The orchestrator defaults to `github.repository`; workers must explicitly
+receive that same repository. An explicit target or safe-output repository
+anywhere else is denied before activation. The profile does not enable a
+campaign or worker, grant `live` mode, or bypass policy, API capacity,
+dispatch-envelope, or gh-aw permission checks. Each job still needs its
+declared permissions, and repository or organization settings must permit
+the safe outputs it uses (including GitHub Actions creating pull requests
+where applicable). This profile does not change how model inference is billed.
+
+SelfCare creates draft pull requests with the safe-outputs job's `GITHUB_TOKEN`.
+For events from that token, [GitHub Actions creates approval-required runs](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow#triggering-a-workflow-from-a-workflow)
+for workflows that match `pull_request` events of type `opened`, `synchronize`,
+or `reopened`. A user with repository write access can select **Approve
+workflows to run** in the pull request's merge box. Other `pull_request`
+activity types and `push` events from the job token do not start workflows.
+If configured separately, gh-aw can use `GH_AW_CI_TRIGGER_TOKEN` to push an
+extra empty commit that triggers matching CI independently of the job token.
+
 ### Public-only monitoring quickstart
 
 Complete [Set Up CAO](setup-quickstarts.md) for interactive installation and
@@ -422,7 +451,7 @@ The built-in token removes a *GitHub credential* requirement. It does not remove
 - worker workflows receive repository names and routing policy, never credentials.
 - Each Orchestrator and worker workflow run resolves its own token through imported shared control.
 - Tokens must not appear in prompts, logs, safe outputs, Repo Memory, review bundles, or correlation metadata.
-- For campaigns outside the public read-only profile, the App installation or PAT repository selection must cover every repository the enabled campaigns may read or update.
+- For App or PAT campaigns, the installation or PAT repository selection must cover every repository the enabled campaigns may read or update.
 
 ## Permissions
 

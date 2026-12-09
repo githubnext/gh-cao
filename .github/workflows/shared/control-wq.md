@@ -26,6 +26,9 @@ import-schema:
   github_tools:
     type: boolean
     default: true
+  self_campaign:
+    type: boolean
+    default: false
   inventory_exclude_control:
     type: boolean
     default: false
@@ -66,11 +69,11 @@ import-schema:
 max-daily-ai-credits: -1
 
 github-app:
-  client-id: ${{ (vars.GH_AW_GITHUB_AUTH_MODE == 'app' || vars.GH_AW_GITHUB_AUTH_MODE == '') && vars.GH_AW_GITHUB_READ_APP_ID || '' }}
-  private-key: ${{ (vars.GH_AW_GITHUB_AUTH_MODE == 'app' || vars.GH_AW_GITHUB_AUTH_MODE == '') && secrets.GH_AW_GITHUB_READ_APP_PRIVATE_KEY || '' }}
+  client-id: ${{ env.CAO_SELF_CAMPAIGN != 'true' && (vars.GH_AW_GITHUB_AUTH_MODE == 'app' || vars.GH_AW_GITHUB_AUTH_MODE == '') && vars.GH_AW_GITHUB_READ_APP_ID || '' }}
+  private-key: ${{ env.CAO_SELF_CAMPAIGN != 'true' && (vars.GH_AW_GITHUB_AUTH_MODE == 'app' || vars.GH_AW_GITHUB_AUTH_MODE == '') && secrets.GH_AW_GITHUB_READ_APP_PRIVATE_KEY || '' }}
   ignore-if-missing: true
 
-github-token: ${{ vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_READ_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_READ_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_TOKEN || (vars.GH_AW_GITHUB_AUTH_MODE == '' || vars.GH_AW_GITHUB_AUTH_MODE == 'workflow-token') && secrets.GITHUB_TOKEN }}
+github-token: ${{ env.CAO_SELF_CAMPAIGN == 'true' && github.token || env.CAO_SELF_CAMPAIGN != 'true' && (vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_READ_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_READ_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_TOKEN || (vars.GH_AW_GITHUB_AUTH_MODE == '' || vars.GH_AW_GITHUB_AUTH_MODE == 'workflow-token') && secrets.GITHUB_TOKEN) }}
 
 # CAO workflows never check out a triggering pull request in the agent job; keep
 # safe-output write credentials out of the agent job and its log redaction.
@@ -79,12 +82,12 @@ checkout:
 
 safe-outputs:
   github-app:
-    client-id: ${{ (vars.GH_AW_GITHUB_AUTH_MODE == 'app' || vars.GH_AW_GITHUB_AUTH_MODE == '') && vars.GH_AW_GITHUB_WRITE_APP_ID || '' }}
-    private-key: ${{ (vars.GH_AW_GITHUB_AUTH_MODE == 'app' || vars.GH_AW_GITHUB_AUTH_MODE == '') && secrets.GH_AW_GITHUB_WRITE_APP_PRIVATE_KEY || '' }}
+    client-id: ${{ env.CAO_SELF_CAMPAIGN != 'true' && (vars.GH_AW_GITHUB_AUTH_MODE == 'app' || vars.GH_AW_GITHUB_AUTH_MODE == '') && vars.GH_AW_GITHUB_WRITE_APP_ID || '' }}
+    private-key: ${{ env.CAO_SELF_CAMPAIGN != 'true' && (vars.GH_AW_GITHUB_AUTH_MODE == 'app' || vars.GH_AW_GITHUB_AUTH_MODE == '') && secrets.GH_AW_GITHUB_WRITE_APP_PRIVATE_KEY || '' }}
     ignore-if-missing: true
     repositories:
       - ${{ env.CAO_ROLE == 'direct' && inputs.safe_output_mode == 'live' && inputs.target_repo || inputs.safe_output_repo || github.repository }}
-  github-token: ${{ env.CAO_ROLE == 'orchestrator' && ((inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo || github.repository) == github.repository && github.token || vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_TOKEN || (vars.GH_AW_GITHUB_AUTH_MODE == '' || vars.GH_AW_GITHUB_AUTH_MODE == 'workflow-token') && secrets.GITHUB_TOKEN }}
+  github-token: ${{ env.CAO_SELF_CAMPAIGN == 'true' && github.token || env.CAO_SELF_CAMPAIGN != 'true' && (env.CAO_ROLE == 'orchestrator' && ((inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo || github.repository) == github.repository && github.token || vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_TOKEN || (vars.GH_AW_GITHUB_AUTH_MODE == '' || vars.GH_AW_GITHUB_AUTH_MODE == 'workflow-token') && secrets.GITHUB_TOKEN) }}
   noop:
     report-as-issue: false
   messages:
@@ -101,6 +104,7 @@ env:
   CAO_WORKFLOW: ${{ github.aw.import-inputs.workflow }}
   CAO_ROLE: ${{ github.aw.import-inputs.role }}
   CAO_WORKER: ${{ github.aw.import-inputs.worker }}
+  CAO_SELF_CAMPAIGN: "${{ github.aw.import-inputs.self_campaign }}"
 
 tools:
   github:
@@ -260,7 +264,7 @@ jobs:
         env:
           CAO_GITHUB_APP_ID: ${{ (vars.GH_AW_GITHUB_AUTH_MODE == 'app' || vars.GH_AW_GITHUB_AUTH_MODE == '') && vars.GH_AW_GITHUB_READ_APP_ID || '' }}
           CAO_GITHUB_APP_PRIVATE_KEY: ${{ (vars.GH_AW_GITHUB_AUTH_MODE == 'app' || vars.GH_AW_GITHUB_AUTH_MODE == '') && secrets.GH_AW_GITHUB_READ_APP_PRIVATE_KEY || '' }}
-        if: ${{ steps.cao_admission.outputs.authorized == 'true' && env.CAO_GITHUB_APP_ID != '' && env.CAO_GITHUB_APP_PRIVATE_KEY != '' }}
+        if: ${{ env.CAO_SELF_CAMPAIGN != 'true' && steps.cao_admission.outputs.authorized == 'true' && env.CAO_GITHUB_APP_ID != '' && env.CAO_GITHUB_APP_PRIVATE_KEY != '' }}
         uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
         with:
           client-id: ${{ (vars.GH_AW_GITHUB_AUTH_MODE == 'app' || vars.GH_AW_GITHUB_AUTH_MODE == '') && vars.GH_AW_GITHUB_READ_APP_ID || '' }}
@@ -276,13 +280,13 @@ jobs:
         if: ${{ steps.cao_admission.outputs.authorized == 'true' }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
-          CAO_AUTH_MODE: ${{ vars.GH_AW_GITHUB_AUTH_MODE }}
+          CAO_AUTH_MODE: ${{ env.CAO_SELF_CAMPAIGN == 'true' && 'workflow-token' || vars.GH_AW_GITHUB_AUTH_MODE }}
           CAO_CONTROL_READ_TOKEN: ${{ steps.cao_pre_activation_app_token.outputs.token }}
-          CAO_READ_APP_ID: ${{ (vars.GH_AW_GITHUB_AUTH_MODE == 'app' || vars.GH_AW_GITHUB_AUTH_MODE == '') && vars.GH_AW_GITHUB_READ_APP_ID || '' }}
-          CAO_READ_APP_PRIVATE_KEY: ${{ (vars.GH_AW_GITHUB_AUTH_MODE == 'app' || vars.GH_AW_GITHUB_AUTH_MODE == '') && secrets.GH_AW_GITHUB_READ_APP_PRIVATE_KEY || '' }}
+          CAO_READ_APP_ID: ${{ env.CAO_SELF_CAMPAIGN != 'true' && (vars.GH_AW_GITHUB_AUTH_MODE == 'app' || vars.GH_AW_GITHUB_AUTH_MODE == '') && vars.GH_AW_GITHUB_READ_APP_ID || '' }}
+          CAO_READ_APP_PRIVATE_KEY: ${{ env.CAO_SELF_CAMPAIGN != 'true' && (vars.GH_AW_GITHUB_AUTH_MODE == 'app' || vars.GH_AW_GITHUB_AUTH_MODE == '') && secrets.GH_AW_GITHUB_READ_APP_PRIVATE_KEY || '' }}
           CAO_WRITE_PAT_REPOSITORY: ${{ (steps.cao_work_queue_envelope.outputs.safe_output_mode || inputs.safe_output_mode || 'review') == 'review' && (steps.cao_work_queue_envelope.outputs.safe_output_repo || inputs.safe_output_repo || github.repository) || steps.cao_work_queue_envelope.outputs.target_repo || inputs.target_repo || github.repository }}
-          CAO_READ_PAT: ${{ vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_READ_PAT || '' }}
-          CAO_LEGACY_READ_TOKEN: ${{ vars.GH_AW_GITHUB_AUTH_MODE == '' && (secrets.GH_AW_GITHUB_READ_PAT || secrets.GH_AW_GITHUB_TOKEN) || '' }}
+          CAO_READ_PAT: ${{ env.CAO_SELF_CAMPAIGN != 'true' && vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_READ_PAT || '' }}
+          CAO_LEGACY_READ_TOKEN: ${{ env.CAO_SELF_CAMPAIGN != 'true' && vars.GH_AW_GITHUB_AUTH_MODE == '' && (secrets.GH_AW_GITHUB_READ_PAT || secrets.GH_AW_GITHUB_TOKEN) || '' }}
           CAO_WORKFLOW_TOKEN: ${{ github.token }}
           CAO_INVENTORY_EXCLUDE_CONTROL: "${{ github.aw.import-inputs.inventory_exclude_control }}"
           GITHUB_WORKFLOW_SHA: ${{ github.workflow_sha }}
@@ -536,7 +540,7 @@ jobs:
           CAO_GITHUB_TOOLS: ${{ github.aw.import-inputs.github_tools }}
           CAO_GITHUB_APP_ID: ${{ (vars.GH_AW_GITHUB_AUTH_MODE == 'app' || vars.GH_AW_GITHUB_AUTH_MODE == '') && vars.GH_AW_GITHUB_READ_APP_ID || '' }}
           CAO_GITHUB_APP_PRIVATE_KEY: ${{ (vars.GH_AW_GITHUB_AUTH_MODE == 'app' || vars.GH_AW_GITHUB_AUTH_MODE == '') && secrets.GH_AW_GITHUB_READ_APP_PRIVATE_KEY || '' }}
-        if: ${{ env.CAO_GITHUB_TOOLS == 'true' && env.CAO_GITHUB_APP_ID != '' && env.CAO_GITHUB_APP_PRIVATE_KEY != '' }}
+        if: ${{ env.CAO_SELF_CAMPAIGN != 'true' && env.CAO_GITHUB_TOOLS == 'true' && env.CAO_GITHUB_APP_ID != '' && env.CAO_GITHUB_APP_PRIVATE_KEY != '' }}
         uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
         with:
           client-id: ${{ (vars.GH_AW_GITHUB_AUTH_MODE == 'app' || vars.GH_AW_GITHUB_AUTH_MODE == '') && vars.GH_AW_GITHUB_READ_APP_ID || '' }}
@@ -559,8 +563,8 @@ jobs:
         id: cao_target_read_credential
         if: ${{ github.aw.import-inputs.github_tools }}
         env:
-          CAO_AUTH_MODE: ${{ vars.GH_AW_GITHUB_AUTH_MODE }}
-          CAO_TARGET_READ_TOKEN: ${{ steps.cao_target_read_app_token.outputs.token || vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_READ_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_READ_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_TOKEN || (vars.GH_AW_GITHUB_AUTH_MODE == '' || vars.GH_AW_GITHUB_AUTH_MODE == 'workflow-token') && secrets.GITHUB_TOKEN }}
+          CAO_AUTH_MODE: ${{ env.CAO_SELF_CAMPAIGN == 'true' && 'workflow-token' || vars.GH_AW_GITHUB_AUTH_MODE }}
+          CAO_TARGET_READ_TOKEN: ${{ env.CAO_SELF_CAMPAIGN == 'true' && github.token || env.CAO_SELF_CAMPAIGN != 'true' && (steps.cao_target_read_app_token.outputs.token || vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_READ_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_READ_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_TOKEN || (vars.GH_AW_GITHUB_AUTH_MODE == '' || vars.GH_AW_GITHUB_AUTH_MODE == 'workflow-token') && secrets.GITHUB_TOKEN) }}
         run: |
           set -euo pipefail
           if [[ -z "$CAO_TARGET_READ_TOKEN" ]]; then

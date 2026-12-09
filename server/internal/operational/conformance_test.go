@@ -350,6 +350,18 @@ func conformance(t *testing.T, store operational.Store) {
 	})
 	t.Run("focused-cache-limits-state-and-metadata", func(t *testing.T) {
 		cache := services.Cache
+		if err := cache.CacheInventoryBuild(ctx, "reviewed-source", []byte("inventory"), time.Hour); err != nil {
+			t.Fatal(err)
+		}
+		if value, err := cache.CachedInventoryBuild(ctx, "reviewed-source"); err != nil || string(value) != "inventory" {
+			t.Fatalf("inventory build cache: %q, %v", value, err)
+		}
+		if value, err := cache.CachedInventoryBuild(ctx, "other-source"); err != nil || value != nil {
+			t.Fatalf("inventory cache crossed source identities: %q, %v", value, err)
+		}
+		if err := cache.CacheInventoryBuild(ctx, "reviewed-source", []byte("inventory"), 0); err == nil {
+			t.Fatal("inventory cache accepted a non-expiring entry")
+		}
 		if err := cache.CacheMarketplaceRegistry(ctx, "registry", "generation", []byte("cached"), time.Hour); err != nil {
 			t.Fatal(err)
 		}

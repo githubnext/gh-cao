@@ -452,6 +452,17 @@ func marketplaceCacheKey(registryID, generation string) string {
 	return repositoryMemoryCacheKey(registryID, generation)
 }
 
+func (s *Store) CachedInventoryBuild(ctx context.Context, identity string) ([]byte, error) {
+	return s.cachedValue(ctx, s.Key("inventory-build:"+repositoryMemoryCacheKey(identity)))
+}
+
+func (s *Store) CacheInventoryBuild(ctx context.Context, identity string, content []byte, ttl time.Duration) error {
+	if ttl <= 0 {
+		return errors.New("inventory build cache TTL must be positive")
+	}
+	return s.cacheValue(ctx, s.Key("inventory-build:"+repositoryMemoryCacheKey(identity)), content, ttl.Milliseconds())
+}
+
 // CachedMarketplaceRegistry returns one registry's cached, already-normalized
 // package list for the given data revision, or nil if no entry is cached.
 // The cache key isolates both registry identity and revision.

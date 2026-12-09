@@ -370,19 +370,40 @@ async function applyGithubApiAdmission(result, options) {
 
 function policyOptions({ normalizeOrchestrator = false } = {}) {
   const role = environment("CAO_ROLE");
+  const controlRepository = environment("GITHUB_REPOSITORY");
+  const selfCampaign = environment("CAO_SELF_CAMPAIGN") === "true";
+  const defaultTarget = selfCampaign
+    ? (role === "orchestrator" ? controlRepository : "")
+    : environment("CAO_DEFAULT_TARGET_REPOSITORY");
   return {
     campaignName: importIdentity("CAO_CAMPAIGN"),
     workflowName: importIdentity("CAO_WORKFLOW"),
     role,
     workerName: (normalizeOrchestrator && role === "orchestrator")
       || (["standalone", "direct"].includes(role) && environment("CAO_WORKER") === "__none__") ? "" : environment("CAO_WORKER"),
-    controlRepository: environment("GITHUB_REPOSITORY"),
+    controlRepository,
+    selfCampaign,
     requestedMode: environment("CAO_REQUESTED_MODE"),
     requestedMaxRepositories: environment("CAO_REQUESTED_MAX_REPOSITORIES"),
     requestedRolloutPercent: environment("CAO_REQUESTED_ROLLOUT_PERCENT"),
-    targetRepository: environment("CAO_TARGET_REPOSITORY") || environment("CAO_DEFAULT_TARGET_REPOSITORY"),
+    targetRepository: environment("CAO_TARGET_REPOSITORY") || defaultTarget,
     eventName: environment("GITHUB_EVENT_NAME"),
   };
+}
+
+function validateSelfCampaign(policy, options) {
+  if (!options.selfCampaign) return;
+  if (!["orchestrator", "worker"].includes(options.role)) {
+    throw new ControlError("self_campaign requires a campaign orchestrator or worker");
+  }
+  if (!options.targetRepository || !repositoryEqual(options.targetRepository, options.controlRepository)) {
+    throw new ControlError("target_repo must be the control repository for a self campaign");
+  }
+  validateTargetRepository(options.targetRepository, policy);
+  const destination = environment("CAO_REQUESTED_SAFE_OUTPUT_REPOSITORY");
+  if (destination && !repositoryEqual(destination, options.controlRepository)) {
+    throw new ControlError("safe_output_repo must be the control repository for a self campaign");
+  }
 }
 
 async function validateDebugLaunch(policy, options) {
@@ -515,7 +536,10 @@ async function admit() {
     const effective = options.role === "direct"
       ? resolveOperation(document, operationRequest(process.env), operationBinding(process.env))
       : effectivePolicy(document, options);
-    if (effective.authorized) await validateDebugLaunch(effective, options);
+    if (effective.authorized) {
+      validateSelfCampaign(effective, options);
+      await validateDebugLaunch(effective, options);
+    }
     logDecision("effective-policy", effective.authorized ? "authorized" : "denied", {
       reason: effective.reason,
     });
@@ -793,6 +817,7 @@ function validateWorkerDispatch(context) {
 }
 
 function createContext(policy) {
+  const { targetRepository, controlRepository, selfCampaign } = policyOptions();
   const campaignName = importIdentity("CAO_CAMPAIGN");
   const workflowName = importIdentity("CAO_WORKFLOW");
   const role = environment("CAO_ROLE");
@@ -807,16 +832,16 @@ function createContext(policy) {
     workflowName,
     role,
     worker,
-    targetRepository: environment("CAO_TARGET_REPOSITORY") || environment("CAO_DEFAULT_TARGET_REPOSITORY"),
+    targetRepository,
     dispatchMaximum: parseInteger(environment("CAO_DISPATCH_MAX"), 1),
-    safeOutputRepository: environment("CAO_SAFE_OUTPUT_REPOSITORY"),
+    safeOutputRepository: selfCampaign ? controlRepository : environment("CAO_SAFE_OUTPUT_REPOSITORY"),
     correlationId: environment("CAO_CORRELATION_ID"),
     centralRepository: role === "orchestrator" || debug ? environment("GITHUB_REPOSITORY") : environment("CAO_CENTRAL_REPOSITORY"),
     controlPlaneRunUrl: environment("CAO_CONTROL_PLANE_RUN_URL"),
     orchestratorCredits: parseInteger(environment("CAO_ORCHESTRATOR_CREDITS"), 0),
     workerCreditsPerTarget: parseInteger(environment("CAO_WORKER_CREDITS_PER_TARGET"), 0),
     workflowSha: environment("GITHUB_WORKFLOW_SHA"),
-    controlRepository: environment("GITHUB_REPOSITORY"),
+    controlRepository,
     mode: policy.safe_output_mode,
     workerPolicy: {
       enabled: workerPolicy?.enabled ?? true,
@@ -1260,6 +1285,7 @@ async function precompute() {
         ? resolveOperation(document, operationRequest(process.env), operationBinding(process.env)) : null;
       const current = operation ?? effectivePolicy(document, options);
       if (!current.authorized) throw new InventoryError("policy-handoff-denied", "Policy no longer admits this exact workflow request.");
+      validateSelfCampaign(current, options);
       if (operation) validateOperationHandoff(policy, operation, operationBinding(process.env));
       policy = current;
       const repositories = options.role === "worker" ? []

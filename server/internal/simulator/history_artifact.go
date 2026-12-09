@@ -5,10 +5,29 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
-	"strings"
+	"net/http"
+	"time"
 )
 
-var errHistoryArtifactNotFound = errors.New("unknown synthetic artifact")
+const defaultArtifactRetentionDays = 90
+
+var (
+	errHistoryArtifactNotFound = errors.New("unknown synthetic artifact")
+	errHistoryArtifactExpired  = errors.New("synthetic usage artifact has expired")
+)
+
+// Retention is a scenario policy, not a random outcome. Keep expired metadata
+// visible for discovery while refusing downloads at or after the cutoff.
+func (h History) usageArtifactExpiry(run HistoricalRun) (at time.Time, expired bool) {
+	days := h.ArtifactRetentionDays
+	if days == 0 {
+		days = defaultArtifactRetentionDays
+	}
+	// Historical runs currently have no separate artifact upload timestamp.
+	at = run.CreatedAt.UTC().Add(time.Duration(days) * 24 * time.Hour)
+	asOf, _ := time.Parse(time.RFC3339, h.AsOf)
+	return at, !asOf.Before(at)
+}
 
 // Historical usage artifacts contain only the UAS and the identity required by
 // native acquisition, not duplicate telemetry or runner logs.
@@ -19,6 +38,7 @@ func historyUsageFiles(repository string, run HistoricalRun, seed int64) (map[st
 	}
 	info, err := json.Marshal(map[string]any{
 		"repository": repository, "run_id": run.ID, "run_attempt": run.Attempt, "engine_id": "copilot", "engine_name": "GitHub Copilot CLI",
+		"agent_version": historyAgentVersion, "firewall_version": historyFirewallVersion, "awmg_version": historyGatewayVersion,
 	})
 	if err != nil {
 		return nil, err
@@ -48,15 +68,69 @@ func historyUsageArchive(repository string, run HistoricalRun, seed int64) ([]by
 	return content.Bytes(), nil
 }
 
-func (s Scenario) historyArtifact(name, resource string) ([]byte, error) {
-	id, found := strings.CutSuffix(resource, "/zip")
-	index, err := s.historyRepository(name)
-	if !found || err != nil {
-		return nil, errHistoryArtifactNotFound
-	}
-	offset, ok := historyRunOffset(id, index, s.History.Days*s.History.RunsPerDay)
+func (s Scenario) serveHistoryRunArtifacts(writer http.ResponseWriter, request *http.Request, repository, rawID string) {
+	writer.Header().Set("Content-Type", "application/json")
+	_, _, run, ok := s.historyRunByID(repository, rawID)
 	if !ok {
-		return nil, errHistoryArtifactNotFound
+		writeNotFound(writer)
+		return
 	}
-	return historyUsageArchive(s.historyRepositoryName(index), s.HistoricalRun(index-1, offset), s.Seed)
+	if request.Method != http.MethodGet {
+		writer.Header().Set("Allow", http.MethodGet)
+		writeHistoryRunsError(writer, http.StatusMethodNotAllowed, "Method Not Allowed")
+		return
+	}
+
+	// Only the usage ZIP is implemented. Filter this singleton before paging;
+	// do not advertise extra artifacts or next links for unsupported archives.
+	artifacts := []any{}
+	if name := request.URL.Query().Get("name"); name == "" || name == "usage" {
+		at, expired := s.History.usageArtifactExpiry(run)
+		artifacts = append(artifacts, map[string]any{
+			"id": run.ID, "name": "usage", "expired": expired,
+			"created_at": run.CreatedAt.UTC(), "expires_at": at,
+			"workflow_run": map[string]any{"id": run.ID},
+		})
+	}
+	start, end, _, valid := historyPage(request, len(artifacts))
+	if !valid {
+		writeHistoryRunsError(writer, http.StatusBadRequest, "invalid run artifacts pagination")
+		return
+	}
+	body, err := json.Marshal(map[string]any{"total_count": len(artifacts), "artifacts": artifacts[start:end]})
+	if err != nil {
+		writeHistoryRunsError(writer, http.StatusInternalServerError, "Invalid synthetic artifact listing")
+		return
+	}
+	writeConditionalJSON(writer, request, body)
+}
+
+func (s Scenario) serveHistoryArtifactDownload(writer http.ResponseWriter, request *http.Request, repository string, parts []string) {
+	writer.Header().Set("Content-Type", "application/json")
+	if len(parts) != 2 || parts[1] != "zip" {
+		writeNotFound(writer)
+		return
+	}
+	_, _, run, ok := s.historyRunByID(repository, parts[0])
+	if !ok {
+		writeNotFound(writer)
+		return
+	}
+	if request.Method != http.MethodGet {
+		writer.Header().Set("Allow", http.MethodGet)
+		writeHistoryRunsError(writer, http.StatusMethodNotAllowed, "Method Not Allowed")
+		return
+	}
+	if _, expired := s.History.usageArtifactExpiry(run); expired {
+		writeHistoryRunsError(writer, http.StatusGone, errHistoryArtifactExpired.Error())
+		return
+	}
+	archive, err := historyUsageArchive(repository, run, s.Seed)
+	if err != nil {
+		writeHistoryRunsError(writer, http.StatusInternalServerError, "Invalid synthetic usage archive")
+		return
+	}
+	writer.Header().Set("Content-Type", "application/zip")
+	writer.Header().Set("X-Content-Type-Options", "nosniff")
+	_, _ = writer.Write(archive) //nolint:gosec // G705: generated synthetic ZIP served as nosniff application/zip, not HTML.
 }

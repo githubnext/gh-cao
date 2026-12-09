@@ -5,7 +5,14 @@ import { navigationIndicatorSourceNames } from '../../src/navigation-indicator.j
 import { splitDashboardDocument } from '../../src/dashboard-chunks.js';
 import { validateDashboardDocument } from '../../src/validator.js';
 
-const requirement = { source: 'campaign-navigation-availability', message: 'Campaign information is unavailable.' };
+const requirement = {
+  source: 'campaign-navigation-availability',
+  message: 'Campaign information is unavailable.',
+  links: [
+    { label: 'Campaign catalog', href: 'https://github.com/githubnext/gh-cao/tree/main' },
+    { label: 'Rollout guide', href: 'https://github.com/githubnext/gh-cao/blob/main/docs/rollout-and-routing.md' }
+  ]
+};
 /** @type {import('../../src/presenter.js').PresentableCustomPage} */
 const pageDefinition = {
   id: 'inventory', kind: 'custom', title: 'Inventory', requires: requirement,
@@ -60,6 +67,12 @@ it.each([
   document.body.append(root);
   await vi.waitFor(() => expect(root.querySelector('#page-inventory')?.textContent)
     .toContain(available ? 'Inventory ready' : requirement.message));
+  if (!available) {
+    const links = root.querySelectorAll('#page-inventory .view-state-links a');
+    expect(links).toHaveLength(2);
+    expect(links[0].getAttribute('href')).toBe(requirement.links[0].href);
+    expect(links[0].getAttribute('rel')).toBe('noopener noreferrer');
+  }
   const links = root.querySelectorAll('a[href="#page-inventory"]');
   expect(links).toHaveLength(2);
   for (const link of links) expect(link.getAttribute('aria-disabled')).toBe(String(!available));
@@ -133,4 +146,11 @@ it('validates declared sources and rejects unknown sources or empty requirements
     } };
     expect(validate(invalid).ok).toBe(false);
   }
+  const unsafeLinks = { ...input, dashboard: {
+    ...input.dashboard, pages: [input.dashboard.pages[0], {
+      ...pageDefinition,
+      requires: { ...requirement, links: [{ label: 'unsafe', href: 'javascript:alert(1)' }] }
+    }]
+  } };
+  expect(validate(unsafeLinks).ok).toBe(false);
 });

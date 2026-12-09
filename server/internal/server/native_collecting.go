@@ -59,6 +59,41 @@ func newNativeCollector(ctx context.Context, services operational.OperationalSer
 		}
 		return collector, nil
 	}
+	client, err := githubapp.New(githubapp.Config{AppID: config.AppID, PrivateKeyPEM: config.PrivateKeyPEM,
+		BaseURL: config.BaseURL, UploadURL: config.UploadURL, Transport: config.Transport})
+	if err != nil {
+		return nil, err
+	}
+	if err := client.ValidateRepositoryAccess(ctx, config.ControlRepository); err != nil {
+		return nil, fmt.Errorf("validate native control repository visibility: %w", err)
+	}
+	provider := collectnative.GitHub{BaseURL: config.BaseURL, Tokens: client, Quota: quota, App: quotaApp,
+		HTTP: &http.Client{Transport: config.Transport, Timeout: time.Minute}}
+	if config.NativeInventoryRevision != "" {
+		authority := fmt.Sprintf("%s:%s", quotaApp, config.BaseURL)
+		snapshot, err := resolveInventoryBuild(ctx, services, authority, config.ControlRepository, config.NativeInventoryRevision,
+			func(ctx context.Context) (collectnative.InventorySnapshot, error) {
+				installation, err := client.FindRepositoryInstallation(ctx, config.ControlRepository)
+				if err != nil {
+					return collectnative.InventorySnapshot{}, err
+				}
+				observation, err := client.QuotaRateLimit(ctx, installation)
+				if err != nil {
+					return collectnative.InventorySnapshot{}, err
+				}
+				if err := quota.Observe(ctx, githubquota.BucketID{
+					App: quotaApp, Installation: installation, Resource: githubquota.ResourceCore,
+				}, observation.Observation); err != nil {
+					return collectnative.InventorySnapshot{}, err
+				}
+				source := &collectnative.InventorySource{GitHub: provider, Repository: config.ControlRepository, InstallationID: installation}
+				return BuildInventory(ctx, source, config.ControlRepository, config.NativeInventoryRevision)
+			})
+		if err != nil {
+			return nil, fmt.Errorf("resolve reviewed hosted inventory: %w", err)
+		}
+		config.NativeInventory = &snapshot
+	}
 	if config.NativeInventory == nil {
 		if config.NativeInventoryDigest == "" {
 			return nil, fmt.Errorf("%w: native collection requires immutable reviewed inventory bytes or its provisioned digest",
@@ -69,8 +104,8 @@ func newNativeCollector(ctx context.Context, services operational.OperationalSer
 			return nil, fmt.Errorf("load selected native inventory: %w", err)
 		}
 		config.NativeInventory = &snapshot
-		collector.config = config
 	}
+	collector.config = config
 	if config.NativeInventoryDigest != "" && config.NativeInventory.Digest != config.NativeInventoryDigest {
 		return nil, errors.New("native inventory bytes differ from the selected reviewed digest")
 	}
@@ -84,16 +119,6 @@ func newNativeCollector(ctx context.Context, services operational.OperationalSer
 	if err != nil {
 		return nil, err
 	}
-	client, err := githubapp.New(githubapp.Config{AppID: config.AppID, PrivateKeyPEM: config.PrivateKeyPEM,
-		BaseURL: config.BaseURL, UploadURL: config.UploadURL, Transport: config.Transport})
-	if err != nil {
-		return nil, err
-	}
-	if err := client.ValidateRepositoryAccess(ctx, config.ControlRepository); err != nil {
-		return nil, fmt.Errorf("validate native control repository visibility: %w", err)
-	}
-	provider := collectnative.GitHub{BaseURL: config.BaseURL, Tokens: client, Quota: quota, App: quotaApp,
-		HTTP: &http.Client{Transport: config.Transport, Timeout: time.Minute}}
 	inventory, err := collect.NewNativeInventoryService(ctx, *config.NativeInventory, provider, acquisition)
 	if err != nil {
 		return nil, err

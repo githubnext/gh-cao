@@ -65,13 +65,13 @@ func historySafeOutputURL(repository, kind string, number int64) string {
 // (token_steering) and about one failed run in three nears its time limit
 // (timeout_steering). A warning is not a failure. The separate PRNG keeps every
 // other draw of the session unchanged.
-func historySteering(run HistoricalRun, seed int64, turn, turns int) (string, string, bool) {
+func historySteering(run HistoricalRun, seed int64, turn, slots int) (string, string, bool) {
 	rng := rand.New(rand.NewPCG(uint64(seed)^0x57ee21, uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
 	failed := run.Conclusion != nil && *run.Conclusion == "failure"
-	if turns >= 16 && turn == turns*3/4 {
+	if slots >= 16 && turn == slots*3/4 {
 		return "token_steering", "The run has used most of its AI Credit budget; finish with the information already gathered.", true
 	}
-	if failed && rng.IntN(3) == 0 && turn == turns-1 {
+	if failed && rng.IntN(3) == 0 && turn == slots-1 {
 		return "timeout_steering", "The run is approaching its time limit; wrap up and report progress.", true
 	}
 	return "", "", false
@@ -193,9 +193,11 @@ func historySession(repository string, run HistoricalRun, seed int64) ([]byte, e
 // timing draw or need to build and parse a session archive.
 func renderHistorySession(repository string, run HistoricalRun, seed int64, serialize bool) ([]byte, time.Time, error) {
 	rng := rand.New(rand.NewPCG(uint64(seed), uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
-	turns := historyShortTurnsMin + rng.IntN(historyShortTurnsSpan)
+	// Retain the legacy workload slots for request, tool and clock replay.
+	// They are not the engine's reported assistant turn count.
+	slots := historyShortTurnsMin + rng.IntN(historyShortTurnsSpan)
 	if rng.IntN(historyLongSessionEvery) == 0 {
-		turns = historyLongTurnsMin + rng.IntN(historyLongTurnsSpan)
+		slots = historyLongTurnsMin + rng.IntN(historyLongTurnsSpan)
 	}
 	var out, conclusion []byte
 	var err error
@@ -204,7 +206,7 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 		if err != nil {
 			return nil, time.Time{}, err
 		}
-		out = make([]byte, 0, 1600+turns*1000)
+		out = make([]byte, 0, 1600+slots*1000)
 	}
 	elapsed := 0
 	clock := func() time.Time { return run.CreatedAt.UTC().Add(time.Duration(elapsed) * time.Millisecond) }
@@ -232,7 +234,8 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 	}
 	event := func(kind, component, data string, args ...any) { eventIn("agent", kind, component, data, args...) }
 	event("session.format", "collector", `{"version":1}`)
-	event("workflow.info", "workflow", `{"repository":%q,"runId":"%d","runAttempt":"%d","engineId":"copilot","model":"synthetic-model"}`, repository, run.ID, run.Attempt)
+	event("workflow.info", "workflow", `{"repository":%q,"runId":"%d","runAttempt":"%d","engineId":"copilot","agentVersion":%q,"awfVersion":%q,"mcpgVersion":%q,"model":"synthetic-model"}`,
+		repository, run.ID, run.Attempt, historyAgentVersion, historyFirewallVersion, historyGatewayVersion)
 	if run.Conclusion == nil {
 		// The ledger had neither outcome nor usage. Emit only identification,
 		// not a zero-cost session or a fabricated execution result.
@@ -246,7 +249,7 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 		event("model.config", "workflow", `{"routing":{"enabled":true,"goal":"cost","mode":"economy"}}`)
 	}
 	event("session.start", "agent", `{"sessionId":"synthetic-%d","sourceEngine":"copilot","model":"synthetic-model"}`, run.ID)
-	requests := historyRequestCount(run, seed, turns)
+	requests := historyRequestCount(run, seed, slots)
 	idle := historySessionIdle(run, seed, requests)
 	elapsed += idle.startup
 	// Keep prose generation independent of timing and tool choices.
@@ -262,12 +265,12 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 			route.complexity, route.effort, route.latencyMs)
 	}
 	var workload historyWorkload
-	workload.draw(run, seed, rng, turns, requests, serialize)
+	workload.draw(run, seed, rng, slots, requests, serialize)
 	var totalAIC, localCalls, toolSlots int
 	if serialize {
 		totalAIC = historySessionAIC(run, seed, workload.proxyMillis)
 		if *run.Conclusion == "success" {
-			for _, plan := range workload.turns[:turns] {
+			for _, plan := range workload.turns[:slots] {
 				if plan.tool != "" {
 					toolSlots += plan.toolDuration - 1 // Reserve one millisecond for each existing GitHub call.
 				}
@@ -276,7 +279,7 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 		}
 	}
 	var requestNumber, cumulativeWeight, allocatedAIC, tools, allocatedIdle, usedToolSlots, emittedLocal int
-	for turn := 1; turn <= turns; turn++ {
+	for turn := 1; turn <= slots; turn++ {
 		plan := workload.turns[turn-1]
 		for requestNumber < plan.throughRequest {
 			request := workload.requests[requestNumber]
@@ -301,7 +304,7 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 				`{"requestId":"synthetic-%d-%d","provider":"copilot","model":"synthetic-model","status":200,"durationMs":%d,"aic":%.4f,"usage":{"inputTokens":%d,"outputTokens":%d,"cacheReadInputTokens":%d,"cacheCreationInputTokens":%d,"reasoningOutputTokens":%d}}`,
 				run.ID, requestNumber, request.latency, aic, request.input, request.output, cacheRead, cacheWrite, reasoning)
 		}
-		if code, message, warned := historySteering(run, seed, turn, turns); warned {
+		if code, message, warned := historySteering(run, seed, turn, slots); warned {
 			event("firewall.steering", "firewall", `{"code":"%s","status":"%s","message":%q}`, code, code, message)
 		}
 		if plan.tool == "" {
@@ -368,7 +371,10 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 		exitCode = 1
 	}
 	event("assistant.message", "agent", `{"channel":"final","content":%q}`, historyText(prose))
-	event("session.result", "agent", `{"status":%s,"numTurns":%d,"durationMs":%d,"totalCostUsd":%.6f}`, conclusion, turns, elapsed, float64(workload.priceWeight)/1_000_000)
+	if serialize {
+		event("session.result", "agent", `{"status":%s,"numTurns":%d,"durationMs":%d,"totalCostUsd":%.6f}`,
+			conclusion, historyTurnCount(run, seed, requests), elapsed, float64(workload.priceWeight)/1_000_000)
+	}
 	event("execution.result", "execution", `{"outcome":%s,"exitCode":%d,"durationMs":%d}`, conclusion, exitCode, elapsed)
 	if err != nil {
 		return nil, time.Time{}, err
