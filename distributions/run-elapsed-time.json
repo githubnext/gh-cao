@@ -1,5 +1,5 @@
 {
-  "family": "bounded empirical inverse CDF",
+  "family": "bounded empirical inverse CDF (linear interpolation)",
   "parameters": {
     "probabilities": [
       0,
@@ -11,47 +11,48 @@
       1
     ],
     "values_ms": [
-      444000,
-      448800,
-      495500,
-      662500,
-      808000,
-      974950,
-      1089000
+      422000,
+      543250,
+      678250,
+      790000,
+      868500,
+      1044250,
+      1399000
     ]
   },
   "quantiles": {
-    "p5": 448800,
-    "p25": 495500,
-    "p50": 662500,
-    "p75": 808000,
-    "p95": 974950
+    "p5": 543250,
+    "p25": 678250,
+    "p50": 790000,
+    "p75": 868500,
+    "p95": 1044250
   },
-  "sample_size": 24,
+  "sample_size": 36,
   "evidence_window": {
-    "start": "2026-12-09T03:31:21Z",
-    "end": "2026-12-09T15:15:23Z",
+    "start": "2026-12-09T15:08:58Z",
+    "end": "2026-12-09T19:21:58Z",
     "basis": "Actions creation time of unique successful attempts with matching Actions and version-1 UAS root-session identity and ordered clocks"
   },
+  "goodness_of_fit": {
+    "method": "in-sample KS, including jump limits",
+    "value": 0.071125
+  },
+  "observed_elapsed_vs_root_wall_pearson": 0.764,
   "source_repositories": [
     "One canonical public gh-aw upstream; coordinate omitted for privacy"
   ],
+  "fitted_at": "2026-12-09T19:36:55Z",
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "fitted_at": "2026-12-09T17:10:50Z",
-  "run_id": "48355880510",
-  "outcome": "proposed",
-  "goodness_of_fit": {
-    "method": "in-sample KS, including jump limits",
-    "value": 0.07495
-  },
+  "run_id": "48386331097",
+  "outcome": "no-change",
   "simulator": {
     "sample_size": 4033,
     "quantiles_before": {
-      "p5": 0,
-      "p25": 0,
-      "p50": 0,
-      "p75": 0,
-      "p95": 0
+      "p5": 470159,
+      "p25": 542032,
+      "p50": 617665,
+      "p75": 731743,
+      "p95": 991197
     },
     "quantiles_after": {
       "p5": 470159,
@@ -61,65 +62,13 @@
       "p95": 991197
     },
     "relative_deviation_after": {
-      "p50": -0.06768,
-      "p95": 0.01666
+      "p50": -0.21815,
+      "p95": -0.0508
     }
   },
-  "paired_pearson": {
-    "elapsed_vs_session_observed": 0.979,
-    "elapsed_vs_session_simulated_after": 0.978,
-    "session_vs_remainder_observed": 0.174
-  },
   "diagnostic_metadata_grain": {
-    "completed": {
-      "family": "bounded empirical inverse CDF",
-      "parameters": {
-        "probabilities": [
-          0,
-          0.05,
-          0.25,
-          0.5,
-          0.75,
-          0.95,
-          1
-        ],
-        "values_ms": [
-          100000,
-          131800,
-          158000,
-          187000,
-          522000,
-          814200,
-          1089000
-        ]
-      },
-      "quantiles": {
-        "p5": 131800,
-        "p25": 158000,
-        "p50": 187000,
-        "p75": 522000,
-        "p95": 814200
-      },
-      "sample_size": 97,
-      "evidence_window": {
-        "start": "2026-12-09T00:36:22Z",
-        "end": "2026-12-09T16:50:14Z",
-        "basis": "Actions creation time of unique completed attempts with known conclusion and ordered Actions metadata clocks (usage not required)"
-      },
-      "source_repositories": [
-        "One canonical public gh-aw upstream; coordinate omitted for privacy"
-      ],
-      "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-      "fitted_at": "2026-12-09T17:10:50Z",
-      "run_id": "48355880510",
-      "outcome": "no-change",
-      "goodness_of_fit": {
-        "method": "in-sample KS, including jump limits",
-        "value": 0.08423
-      }
-    },
     "success": {
-      "family": "bounded empirical inverse CDF",
+      "family": "bounded empirical inverse CDF (linear interpolation)",
       "parameters": {
         "probabilities": [
           0,
@@ -132,88 +81,62 @@
         ],
         "values_ms": [
           100000,
-          131700,
-          158000,
-          187000,
-          521500,
-          814300,
-          1089000
+          132250,
+          159250,
+          343000,
+          725500,
+          951750,
+          1399000
         ]
       },
       "quantiles": {
-        "p5": 131700,
-        "p25": 158000,
-        "p50": 187000,
-        "p75": 521500,
-        "p95": 814300
+        "p5": 132250,
+        "p25": 159250,
+        "p50": 343000,
+        "p75": 725500,
+        "p95": 951750
       },
-      "sample_size": 95,
+      "sample_size": 86,
       "evidence_window": {
-        "start": "2026-12-09T00:36:22Z",
-        "end": "2026-12-09T16:50:14Z",
-        "basis": "Actions creation time of unique completed attempts with known conclusion and ordered Actions metadata clocks (usage not required); successful subset"
+        "start": "2026-12-09T08:35:20Z",
+        "end": "2026-12-09T19:21:58Z",
+        "basis": "Actions creation time of unique completed successful attempts with ordered metadata clocks; no usage requirement"
+      },
+      "goodness_of_fit": {
+        "method": "in-sample KS, including jump limits",
+        "value": 0.150894
       },
       "source_repositories": [
         "One canonical public gh-aw upstream; coordinate omitted for privacy"
       ],
+      "fitted_at": "2026-12-09T19:36:55Z",
       "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-      "fitted_at": "2026-12-09T17:10:50Z",
-      "run_id": "48355880510",
-      "outcome": "no-change",
-      "goodness_of_fit": {
-        "method": "in-sample KS, including jump limits",
-        "value": 0.08674
-      }
+      "run_id": "48386331097",
+      "outcome": "no-change"
     },
-    "caution": "97 completed attempts, of which 95 succeeded; the unpaired workload mix is not represented by the fitted cohort."
+    "caution": "No UAS requirement; observed cohort mix is not representable by the timed-session fit alone."
   },
-  "notes": "Runtime fit is the existing seeded UAS session wall clock plus a fresh independent bounded empirical remainder (see run-elapsed-remainder). This file also describes the resulting elapsed marginal. Retained windows merge provenance only: old aggregate marginals overlap and do not have paired evidence for an overlap-safe pooled fit. One upstream, two matched workflow cohorts; not fleet-representative.",
   "retained_window_union": [
     {
       "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-09T15:15:23Z"
+      "end": "2026-12-09T19:21:58Z"
     }
   ],
   "previous_fit": {
-    "family": "bounded empirical inverse CDF",
-    "parameters": {
-      "probabilities": [
-        0,
-        0.05,
-        0.25,
-        0.5,
-        0.75,
-        0.95,
-        1
-      ],
-      "values": [
-        167000,
-        447000,
-        521000,
-        617000,
-        773000,
-        935000,
-        1089000
-      ]
+    "sample_size": 24,
+    "evidence_window": {
+      "start": "2026-12-09T03:31:21Z",
+      "end": "2026-12-09T15:15:23Z",
+      "basis": "Actions creation time of unique successful attempts with matching Actions and version-1 UAS root-session identity and ordered clocks"
     },
     "quantiles": {
-      "p5": 447000,
-      "p25": 521000,
-      "p50": 617000,
-      "p75": 773000,
-      "p95": 935000
+      "p5": 448800,
+      "p25": 495500,
+      "p50": 662500,
+      "p75": 808000,
+      "p95": 974950
     },
-    "sample_size": 41,
-    "evidence_window": {
-      "start": "2026-12-08T23:18:44Z",
-      "end": "2026-12-09T15:15:23Z",
-      "basis": "Completed attempts with known conclusion and ordered timestamps; updated_at minus started_at in ms."
-    },
-    "goodness_of_fit": {
-      "method": "in-sample KS, including jump limits",
-      "value": 0.099353
-    },
-    "run_id": "48337731519",
-    "outcome": "proposed"
-  }
+    "run_id": "48355880510"
+  },
+  "notes": "Aggregate-only evidence windows may overlap. Retained union is temporal provenance capped at 30 days; observed fits are not pooled and were not applied to the simulator."
 }

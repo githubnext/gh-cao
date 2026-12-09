@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "2ff213e13276a66765416e95996c793ac570a711",
-  "run_id": "48375208610",
+  "source_sha": "479c7943af0daad60803d3944430f4e605992445",
+  "run_id": "48386331097",
   "outcome": "proposed",
-  "scan": "Incremental GitHub comparison from the previous inventory SHA found only the upstream simulator usage-artifact detail implementation and its tests, no new consumers. Rechecked historical issue delivery against the native lifecycle reader; no endpoint, query, ETag, pagination or quota additions.",
+  "scan": "Prior source SHA was unavailable in the shallow checkout. Rechecked current REST/GraphQL and artifact call sites in server/internal/collect*, github*, server, marketplace, repositorymemory, internal/cli and activity against simulator routes and existing inventory. Added the setup App manifest conversion gap; noted the marketplace commit SHA representation requirement. The only implemented route change is Git blob detail.",
   "common_http": {
     "faults": [
       "healthy",
@@ -21,7 +21,7 @@
       "Retry-After"
     ],
     "pagination": "History Link next on multi-page repository and run lists.",
-    "conditional_requests": "Ingestion repository, issue, and PR detail support response-derived ETags and bodyless 304 for matching If-None-Match (including weak/list/wildcard). Common quota and fault windows apply. Git ref revalidation is still not covered. Proposed direct workflow run detail also supports ETag/304. Proposed attempt job pages use the same response ETags and conditional GET behavior. Historical artifact listings use ETags and the redirect storage endpoint serves ZIP content with ETags; the no-store redirect has no ETag. Historical Git commit objects now support strong ETags and bodyless conditional 304 under the same middleware. Repository installation lookup shares the same conditional GET behavior and core repo quota. Historical Git trees support body-derived ETags and bodyless conditional 304 under the same middleware. Proposed usage artifact detail uses the same strong conditional JSON under the shared fault/quota middleware."
+    "conditional_requests": "Ingestion repository, issue, and PR detail support response-derived ETags and bodyless 304 for matching If-None-Match (including weak/list/wildcard). Common quota and fault windows apply. Git ref revalidation is still not covered. Proposed direct workflow run detail also supports ETag/304. Proposed attempt job pages use the same response ETags and conditional GET behavior. Historical artifact listings use ETags and the redirect storage endpoint serves ZIP content with ETags; the no-store redirect has no ETag. Historical Git commit objects now support strong ETags and bodyless conditional 304 under the same middleware. Repository installation lookup shares the same conditional GET behavior and core repo quota. Historical Git trees support body-derived ETags and bodyless conditional 304 under the same middleware. Proposed usage artifact detail uses the same strong conditional JSON under the shared fault/quota middleware. Historical Git blob raw and JSON representations have distinct strong ETags and Vary: Accept."
   },
   "entries": [
     {
@@ -138,9 +138,10 @@
       "consuming_sources": [
         "server/internal/collectnative/inventory_github.go",
         "internal/cli/native_management.go",
-        "internal/cli/setup_runtime.go"
+        "internal/cli/setup_runtime.go",
+        "server/internal/marketplace/resolve.go"
       ],
-      "coverage": "History only resolves the synthetic default branch; arbitrary refs not modeled.",
+      "coverage": "History only resolves the synthetic default branch; arbitrary refs not modeled. The marketplace also requires Accept: application/vnd.github.sha (plain SHA); history only returns JSON.",
       "backlog_id": "repository-commit-refs"
     },
     {
@@ -165,7 +166,7 @@
         "server/internal/server/repository_memory.go",
         "server/internal/marketplace/resolve.go"
       ],
-      "coverage": "History serves the exact synthetic root SHA returned by Git commits and the fixture subtrees by full SHA. Presence of recursive enables traversal; omitted returns direct children. GitHub-shaped paths, types, modes, synthetic IDs, file size and URLs; never truncated for the bounded snapshot. GET only, not paginated, supports ETag/304, core quota and scenario faults. Branch/tag aliases, blob downloads and broader repository contents remain unsupported.",
+      "coverage": "History serves the exact synthetic root SHA returned by Git commits and the fixture subtrees by full SHA. Presence of recursive enables traversal; omitted returns direct children. GitHub-shaped paths, types, modes, synthetic IDs, file size and URLs; never truncated for the bounded snapshot. GET only, not paginated, supports ETag/304, core quota and scenario faults. The advertised file is readable through Git blob detail. Branch/tag aliases and broader repository contents remain unsupported.",
       "backlog_id": "git-tree-refs",
       "simulator_sources": [
         "server/internal/simulator/api.go",
@@ -174,14 +175,21 @@
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/git/blobs/{sha}",
-      "status": "missing",
+      "status": "simulated",
       "consuming_sources": [
         "server/internal/githubapp/client.go",
         "server/internal/repositorymemory/remote.go",
-        "server/internal/server/repository_memory.go"
+        "server/internal/server/repository_memory.go",
+        "server/internal/marketplace/resolve.go"
       ],
-      "coverage": "Git backend requests raw blob bytes; no raw blob response for the hosted memory fallback.",
-      "backlog_id": "git-blob"
+      "coverage": "History supports full synthetic object IDs advertised in the repository tree, with exact raw bytes for GitHub raw media types and JSON base64, sha, size and URL by default. GET only, not paginated; core quota, scenario faults, Vary: Accept and representation-specific ETag/304. Unknown, old or deleted repository coordinates, repos without history, and absent object IDs return 404. Unsupported media (including unmodeled Accept lists) return 406. Only the existing lock-file snapshot is modeled.",
+      "backlog_id": "git-blob",
+      "simulator_sources": [
+        "server/internal/simulator/api.go",
+        "server/internal/simulator/history_git_blob.go",
+        "server/internal/simulator/history_git_tree.go",
+        "server/internal/simulator/repository.go"
+      ]
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/contents",
@@ -761,6 +769,18 @@
         "server/internal/simulator/history.go",
         "server/internal/simulator/repository_installation.go"
       ]
+    },
+    {
+      "endpoint": "POST /app-manifests/{code}/conversions",
+      "status": "partial",
+      "consuming_sources": [
+        "internal/cli/native_setup_apps.go"
+      ],
+      "simulator_sources": [
+        "server/internal/simulator/setup_hosted_cli_integration_test.go"
+      ],
+      "coverage": "Dedicated setup integration fixture only; no clean reusable local manifest exchange contract. Never use real manifest codes or App secrets.",
+      "backlog_id": "app-manifest-conversion"
     }
   ],
   "proposed_feature": "issue-publication-delay"

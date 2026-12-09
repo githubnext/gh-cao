@@ -1,5 +1,5 @@
 {
-  "family": "bounded empirical inverse CDF",
+  "family": "bounded empirical inverse CDF (linear interpolation)",
   "parameters": {
     "probabilities": [
       0,
@@ -11,39 +11,39 @@
       1
     ],
     "values_ms": [
-      14237,
-      15162.4,
-      36557.2,
-      224053,
-      306535.3,
-      510328.2,
-      625307
+      15214,
+      16556.25,
+      183574.25,
+      289869,
+      346478.25,
+      476348.25,
+      516774
     ]
   },
   "quantiles": {
-    "p5": 15162.4,
-    "p25": 36557.2,
-    "p50": 224053,
-    "p75": 306535.3,
-    "p95": 510328.2
+    "p5": 16556.25,
+    "p25": 183574.25,
+    "p50": 289869,
+    "p75": 346478.25,
+    "p95": 476348.25
   },
-  "sample_size": 24,
+  "sample_size": 36,
   "evidence_window": {
-    "start": "2026-12-09T03:31:21Z",
-    "end": "2026-12-09T15:15:23Z",
+    "start": "2026-12-09T15:08:58Z",
+    "end": "2026-12-09T19:21:58Z",
     "basis": "Actions creation time of unique successful attempts with matching Actions and version-1 UAS root-session identity and ordered clocks"
+  },
+  "goodness_of_fit": {
+    "method": "in-sample KS, including jump limits",
+    "value": 0.097466
   },
   "source_repositories": [
     "One canonical public gh-aw upstream; coordinate omitted for privacy"
   ],
+  "fitted_at": "2026-12-09T19:36:55Z",
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "fitted_at": "2026-12-09T17:10:50Z",
-  "run_id": "48355880510",
+  "run_id": "48386331097",
   "outcome": "no-change",
-  "goodness_of_fit": {
-    "method": "in-sample KS, including jump limits",
-    "value": 0.08324
-  },
   "simulator": {
     "sample_size": 4033,
     "quantiles_before": {
@@ -61,106 +61,31 @@
       "p95": 533741
     },
     "relative_deviation_after": {
-      "p50": -0.27533,
-      "p95": 0.04588
+      "p50": -0.43987,
+      "p95": 0.12048
     }
   },
-  "notes": "Timed root session with explicit session.result.durationMs and identity-matched version-1 UAS; duration corroborated by timestamps. The synthetic wall median differs by more than 20%; previous evidence points to workload mix, not missing idle time. Session generation was not changed. No overlap-safe pooling with prior aggregates.",
   "retained_window_union": [
     {
       "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-09T15:15:23Z"
+      "end": "2026-12-09T19:21:58Z"
     }
   ],
   "previous_fit": {
-    "family": "bounded empirical inverse CDF",
-    "parameters": {
-      "probabilities": [
-        0,
-        0.05,
-        0.25,
-        0.5,
-        0.75,
-        0.95,
-        1
-      ],
-      "values": [
-        15985,
-        21829,
-        172099,
-        312677,
-        390068.5,
-        493680,
-        631899
-      ]
+    "sample_size": 24,
+    "evidence_window": {
+      "start": "2026-12-09T03:31:21Z",
+      "end": "2026-12-09T15:15:23Z",
+      "basis": "Actions creation time of unique successful attempts with matching Actions and version-1 UAS root-session identity and ordered clocks"
     },
     "quantiles": {
-      "p5": 21829,
-      "p25": 172099,
-      "p50": 312677,
-      "p75": 390068.5,
-      "p95": 493680
+      "p5": 15162.4,
+      "p25": 36557.2,
+      "p50": 224053,
+      "p75": 306535.3,
+      "p95": 510328.2
     },
-    "sample_size": 31,
-    "evidence_window": {
-      "start": "2026-12-08T17:06:46Z",
-      "end": "2026-12-09T03:31:21Z",
-      "basis": "Actions creation time of identity-matched successful Copilot attempts with a timed, version-1 root UAS session"
-    },
-    "goodness_of_fit": {
-      "method": "in-sample maximum absolute CDF error",
-      "value": 0.094373
-    },
-    "run_id": "48229759836",
-    "outcome": "proposed"
+    "run_id": "48355880510"
   },
-  "prior_marginal_sketch": {
-    "family": "bounded quantile approximation to a weighted pooled CDF",
-    "parameters": {
-      "probabilities": [
-        0,
-        0.05,
-        0.25,
-        0.5,
-        0.75,
-        0.95,
-        1
-      ],
-      "values": [
-        15997,
-        21133.5286,
-        149507.8207,
-        306803.4605,
-        425850.4342,
-        509650.6164,
-        631916
-      ]
-    },
-    "quantiles": {
-      "p5": 21133.5286,
-      "p25": 149507.8207,
-      "p50": 306803.4605,
-      "p75": 425850.4342,
-      "p95": 509650.6164
-    },
-    "sample_size": 39,
-    "retained_aggregate_n": 38,
-    "strictly_later_n": 1,
-    "retained_window_union": [
-      {
-        "start": "2026-12-07T14:14:48Z",
-        "end": "2026-12-08T23:18:53Z"
-      },
-      {
-        "start": "2026-12-09T03:31:21Z",
-        "end": "2026-12-09T03:31:21Z"
-      }
-    ],
-    "evidence_window": {
-      "start": "2026-12-08T14:58:39Z",
-      "end": "2026-12-09T03:31:21Z",
-      "basis": "Actions creation time of matched successful Copilot attempts with identifiable version-1 UAS sessions"
-    },
-    "notes": "Previous CDF approximation plus strictly later observations only; not a refit of raw prior rows. Used as a rolling comparison, not as the production cohort fit."
-  }
+  "notes": "Aggregate-only evidence windows may overlap. Retained union is temporal provenance capped at 30 days; observed fits are not pooled and were not applied to the simulator."
 }

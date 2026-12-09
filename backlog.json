@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "48375208610",
+  "run_id": "48386331097",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "One realism proposal for issue-delivery timing; prefer an API-surface item next. Current repository inventory scan found no newly introduced consumer gaps.",
+  "last_kind": "api-surface",
+  "notes": "One proposal for historical Git blob detail. Prefer an eligible realism feature next. Observed elapsed/session residuals still warrant cohort validation.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -75,18 +75,18 @@
       "title": "Fit session wall time including non-request intervals",
       "status": "blocked",
       "priority": 92,
-      "evidence": "Matched successful root UAS timing has p50/p95 224.05/510.33 s vs synthetic 162.37/533.74 s; median still differs by 27.5%. Do not compensate for workload mix by altering idle. The generator was unchanged.",
+      "evidence": "36 matched successful timed root sessions: observed p50/p95 289.87/476.35 s vs synthetic 162.37/533.74 s; median 44% low. Retain the proxy-cohort blocker; do not inflate idle.",
       "pr": null,
-      "run_id": "48355880510",
+      "run_id": "48386331097",
       "latest_comparison": {
-        "run_id": "48355880510",
-        "sample_size": 24,
+        "run_id": "48386331097",
+        "sample_size": 36,
         "source": {
-          "p5": 15162.4,
-          "p25": 36557.2,
-          "p50": 224053,
-          "p75": 306535.3,
-          "p95": 510328.2
+          "p5": 16556.25,
+          "p25": 183574.25,
+          "p50": 289869,
+          "p75": 346478.25,
+          "p95": 476348.25
         },
         "simulator": {
           "p5": 34684,
@@ -96,8 +96,8 @@
           "p95": 533741
         },
         "deviation": {
-          "p50": -0.27533,
-          "p95": 0.04588
+          "p50": -0.43987,
+          "p95": 0.12048
         }
       },
       "blocked_by": "proxy-session-latency-cohorts",
@@ -166,14 +166,14 @@
       "pr": "[simulator-realism] Calibrate successful workflow run elapsed time",
       "run_id": "48355880510",
       "latest_comparison": {
-        "run_id": "48355880510",
-        "sample_size": 24,
+        "run_id": "48386331097",
+        "sample_size": 36,
         "source": {
-          "p5": 448800,
-          "p25": 495500,
-          "p50": 662500,
-          "p75": 808000,
-          "p95": 974950
+          "p5": 543250,
+          "p25": 678250,
+          "p50": 790000,
+          "p75": 868500,
+          "p95": 1044250
         },
         "simulator": {
           "p5": 470159,
@@ -183,8 +183,8 @@
           "p95": 991197
         },
         "deviation": {
-          "p50": -0.06768,
-          "p95": 0.01666
+          "p50": -0.21815,
+          "p95": -0.0508
         }
       },
       "outcome": "proposed"
@@ -318,11 +318,13 @@
     {
       "id": "git-blob",
       "kind": "api-surface",
-      "title": "Simulate GET /repos/{owner}/{repo}/git/blobs/{sha}",
-      "status": "todo",
+      "title": "Serve historical Git blobs in the simulator",
+      "status": "done",
       "priority": 50,
-      "evidence": "No raw blob content for configured memory readers.",
-      "pr": null
+      "evidence": "Seeded 600-repository replay: 0/600 to 600/600 exact advertised blob readbacks, with no synthetic content or timing generation change. Validated raw go-github and base64 JSON, ETag/304, fault and quota handling. See features/git-blob.json.",
+      "pr": "[simulator-realism] Serve historical Git blobs in the simulator",
+      "outcome": "proposed",
+      "run_id": "48386331097"
     },
     {
       "id": "git-ref-revalidation",
@@ -702,8 +704,8 @@
       "priority": 74,
       "status": "todo",
       "pr": null,
-      "evidence": "38 whole-run transfer sizes; 38 empty usage markers and no retained compressed archives. There is still no comparable real usage ZIP sample. Do not infer a deviation across grains.",
-      "run_id": "48362465445"
+      "evidence": "46 whole-run transfer sizes and 46 empty usage markers, with no retained ZIPs. No same-grain deviation estimate.",
+      "run_id": "48386331097"
     },
     {
       "id": "workflow-run-head-sha-filter",
@@ -1096,9 +1098,9 @@
       "title": "Calibrate elapsed time across workflow and outcome cohorts",
       "status": "todo",
       "priority": 79,
-      "evidence": "Broader Actions coverage includes short successful attempts outside the timed-UAS cohort (metadata-only observable p50/p95 187/814 s across 95 successful attempts, vs 618/991 s in the calibrated synthetic successful workload). Collect corroborated timing across both long/short workflows and more non-success examples before introducing a new workload mix.",
+      "evidence": "86 metadata-only-scope successful attempts: p50/p95 343/952 s vs synthetic 618/991 s. Matched timed-UAS success p50/p95 790/1044 s (n=36). Corroborate the workload mix before changing timing.",
       "pr": null,
-      "run_id": "48355880510"
+      "run_id": "48386331097"
     },
     {
       "id": "applied-safe-output-receipt-artifact",
@@ -1109,6 +1111,25 @@
       "evidence": "Native Value collector needs list/detail/ZIP agreement for the safe-outputs-items archive and a bounded safe-output-items.jsonl applied receipt. Usage ZIP support does not exercise this contract.",
       "run_id": "48362465445",
       "pr": null
+    },
+    {
+      "id": "app-manifest-conversion",
+      "kind": "api-surface",
+      "title": "Cover local simulator setup App manifest conversion",
+      "status": "todo",
+      "priority": 49,
+      "evidence": "Native setup consumes the manifest conversion endpoint; currently handled only by a dedicated hosted-setup test fixture. Fixture inputs and outputs only.",
+      "pr": null
+    },
+    {
+      "id": "run-elapsed-remainder-tail",
+      "kind": "realism",
+      "title": "Validate the successful run post-session timing tail",
+      "status": "todo",
+      "priority": 81,
+      "evidence": "36 matched successful attempts: elapsed minus root wall time p95 743345 ms vs synthetic 500433 ms (32.7% lower); paired elapsed/wall r=0.764 vs 0.978 synthetic. Validate cohorts before changing the remainder and preserve the joint timing distribution.",
+      "pr": null,
+      "run_id": "48386331097"
     }
   ]
 }

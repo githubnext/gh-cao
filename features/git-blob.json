@@ -1,0 +1,57 @@
+{
+  "id": "git-blob",
+  "kind": "api-surface",
+  "pr": "[simulator-realism] Serve historical Git blobs in the simulator",
+  "run_id": "48386331097",
+  "outcome": "proposed",
+  "history": [
+    {
+      "run_id": "48386331097",
+      "outcome": "proposed",
+      "title": "Serve historical Git blobs in the simulator",
+      "date": "2026-12-09T19:36:55Z",
+      "evidence": {
+        "contract": "GitHub raw client and the existing history tree/contents fixture, no mined blob bytes",
+        "run_metadata_sample_size": 46,
+        "usage_zip_sample_size": 0,
+        "run_metadata_window": {
+          "start": "2026-12-09T08:46:32Z",
+          "end": "2026-12-09T19:21:58Z",
+          "basis": "Actions creation time of unique completed attempts with a positive whole-run download size"
+        }
+      },
+      "goodness_of_fit": {
+        "method": "exact paired fixture equality, not a real-data fit",
+        "absolute_quantile_error_bytes": 0
+      },
+      "before_after": {
+        "sample_size": 600,
+        "scenario_seed": 42,
+        "quantile_method": "nearest rank",
+        "fixture_bytes_quantiles": {
+          "p5": 87,
+          "p25": 87,
+          "p50": 87,
+          "p75": 87,
+          "p95": 87
+        },
+        "returned_blob_bytes_quantiles_before": null,
+        "returned_blob_bytes_quantiles_after": {
+          "p5": 87,
+          "p25": 87,
+          "p50": 87,
+          "p75": 87,
+          "p95": 87
+        },
+        "exact_readbacks_before": 0,
+        "exact_readbacks_after": 600
+      },
+      "validation": {
+        "gofmt -l ./internal/simulator": "pass, no files listed",
+        "go vet ./internal/simulator/...": "pass",
+        "go test ./internal/simulator/... ./internal/collectnative/... ./cmd/cao-dashboard/...": "pass (four packages)",
+        "focused tests": "pass; the 600-repository cohort failed before the route existed"
+      }
+    }
+  ]
+}
