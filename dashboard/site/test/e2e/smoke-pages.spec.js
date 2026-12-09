@@ -1351,8 +1351,7 @@ test('clean navigation preserves the Overview decision hierarchy across desktop 
   await expect(experimentalSection.getByRole('link')).toHaveText([
     'Workflow wizard',
     'Model routing',
-    'Steering',
-    'Simulators'
+    'Steering'
   ]);
   await expect(cleanNavigation.first().locator('.octicon-home')).toBeVisible();
   await expect(page.locator('.account-menu')).toHaveCount(0);
