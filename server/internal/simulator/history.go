@@ -60,8 +60,15 @@ type HistoricalRun struct {
 	Conclusion *string   `json:"conclusion"`
 }
 
+// historyCompletionLag keeps the newest run's start far enough before AsOf that
+// its agent session, safe-output delivery and Actions updated_at all end at or
+// before AsOf. Real GitHub never reports a completed run, or evidence for it,
+// dated after the instant the history was observed. The bound covers the longest
+// fitted session plus the fitted time outside the session.
+const historyCompletionLag = 40 * time.Minute
+
 func (h History) runTime(asOf time.Time, offset int) time.Time {
-	return asOf.Add(-time.Duration(offset) * (24 * time.Hour / time.Duration(h.RunsPerDay)))
+	return asOf.Add(-historyCompletionLag - time.Duration(offset)*(24*time.Hour/time.Duration(h.RunsPerDay)))
 }
 
 func (s Scenario) HistoricalRun(repository, offset int) HistoricalRun {
