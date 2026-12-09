@@ -1,37 +1,7 @@
 {
  "source_sha": "36ca8da79bd24792d5d1dbf9e660f87f2799c54f",
- "next_category": "Astro documentation generation",
+ "next_category": "reusable dashboard generation",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-09T07:38:40Z",
-   "worker_run_id": "48253290680",
-   "correlation_id": "48252563639-5758",
-   "category": "dependency installation and caching",
-   "evidence_run_ids": [
-    "48243840614",
-    "48242788706",
-    "48236512125",
-    "48221747679",
-    "48216482728",
-    "48209946126",
-    "48209318312",
-    "48189946005",
-    "48172937323",
-    "48159555688",
-    "48127568353",
-    "48012411043",
-    "48012255926",
-    "47994184639",
-    "47968246493",
-    "47968026955",
-    "47964084983",
-    "47961209193",
-    "47956627445",
-    "47928869324"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window 48243840614 (push, 50a4e49, 2026-12-09T06:27:06Z) .. 47928869324 (push, b62b0da, 2026-12-07T21:58:26Z); 18 push, 2 schedule; 19 success, 1 failure (48012255926 excluded from medians), 0 cancelled. Live gh run list at 07:38Z: same 20 IDs, none queued or in progress; HEAD 29c8488 = source_sha (no docs trigger-matching files). Stored run_timings (n 19): install median 8 (p90 10) = 1.2 pct of exec median 661 s; setup-node+install+post median 12 (p90 16); Playwright install median 38 (p90 1357; outliers 1357 and 2135 in window). Per-run dependency-phase sum (setup-node, install, post, setup-go, Playwright) median 57 s = 8.6 pct; 60 s and 15 pct (99.15 s) gates unmet even if every dependency step were removed, which build/capture consume. Cache: main docs key 84922a71 (created 2026-12-03T17:05:38Z, 202277439 B, lastAccessed 2026-12-09T07:34Z); post-setup-node 0 s in all window runs (exact-key hit). Playwright browser-cache ceiling is 38 s median before restore cost; tail cause unmeasured (build-job logs not re-read; prior passes HTTP 403 DIFC). Open self-care:docs-build-time-investigator issues: 22341 only (topology, already tracked). No suggestion; next_category advanced to Astro documentation generation."
-  },
   {
    "evaluated_at": "2026-12-09T07:56:02Z",
    "worker_run_id": "48255473247",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window 48334833419 (push, 0927aa7, 2026-12-09T15:19:28Z) .. 47968026955 (push, 9dd73a3, 2026-12-08T02:05:55Z); 19 success, 1 failed (48012255926 excluded from medians, disclosed), 0 cancelled. Live docs.yml list: same 20 completed IDs; 48361539992 (queued) and 48361605617 (pending) are newer and excluded. HEAD 36ca8da; compare 0927aa7..36ca8da (4 commits) touches dashboard/site and server/internal/simulator only; package-lock.json last changed bd7ffc8 (in window, already in stored runs); no lock change after. Recomputed from stored run_timings (n 19): setup-node 4, install 9 (p90 11), post-node 0 (exact-key hit, 0-1 s in all 19), setup-go 8, Playwright 40 (p90 121, max 1357); dependency sum median 63 s (p90 147) = 9.5 pct of exec median 661 s; 15 pct gate 99.15 s and 60 s gate unmet by Playwright alone; full removal blocked (build consumes node_modules; media gates need Playwright with webkit). Spot check 48334833419 Jobs API: setup-node 6, install 11, setup-go 9, Playwright 121 match row. Open self-care:docs-build-time-investigator issues: 22341 only (not re-proposed). No suggestion; next_category advanced to Astro documentation generation."
+  },
+  {
+   "evaluated_at": "2026-12-09T18:00:20Z",
+   "worker_run_id": "48366137621",
+   "correlation_id": "48365168328-5789",
+   "category": "Astro documentation generation",
+   "evidence_run_ids": [
+    "48361605617",
+    "48361539992",
+    "48334833419",
+    "48334332994",
+    "48287360828",
+    "48261285023",
+    "48243840614",
+    "48242788706",
+    "48236512125",
+    "48221747679",
+    "48216482728",
+    "48209946126",
+    "48209318312",
+    "48189946005",
+    "48172937323",
+    "48159555688",
+    "48127568353",
+    "48012411043",
+    "48012255926",
+    "47994184639"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 48361605617 (push, fa08eac, 2026-12-09T17:26:14Z) .. 47994184639 (schedule, c87674b, 2026-12-08T05:25:46Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from timing medians), 0 cancelled. Live docs.yml list at 18:00Z: same 20 IDs, all completed. Checkout HEAD 36ca8da = source_sha. Build documentation (astro build + validate-agent-docs + agent-docs-discovery test; plus architecture:validate since bd7ffc8): median 15, p90 18, min 9, max 24 (n=19) = 2.3 pct of exec median 642 s; 15 pct gate 96.3 s and 60 s gate unmet even at full removal. Full removal blocked: deploy consumes dist/, validators gate deploy, PUBLIC_PAGES_BUILD_COMMIT blocks cross-commit reuse. No Astro-specific cache (node-cache only). Open self-care:docs-build-time-investigator issues: 22341 only (capture gate; not re-proposed). Observation for a later pass, not evaluated here: Check documentation media before publishing median 172 s (p90 199) = 26.8 pct of exec median, not attributed to any category; serial Playwright (workers 1, chromium and webkit, 62 tests); per-test timing unavailable (documentation-media artifact download HTTP 404). No suggestion; next_category advanced to reusable dashboard generation."
   }
  ],
  "docs_cache_model": {
@@ -1013,9 +1013,10 @@
   }
  ],
  "run_timings": {
-  "evaluated_at": "2026-12-09T15:52:00Z",
-  "worker_run_id": "48341185427",
-  "window": "48334833419 (push, 0927aa7, 2026-12-09T15:19:28Z) .. 47968026955 (push, 9dd73a3, 2026-12-08T02:05:55Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from medians, disclosed), 0 cancelled",
+  "evaluated_at": "2026-12-09T18:00:20Z",
+  "worker_run_id": "48366137621",
+  "correlation_id": "48365168328-5789",
+  "window": "48361605617 (push, fa08eac, 2026-12-09T17:26:14Z) .. 47994184639 (schedule, c87674b, 2026-12-08T05:25:46Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from timing medians, disclosed), 0 cancelled",
   "columns": [
    "run",
    "event",
@@ -1033,10 +1034,51 @@
    "capture_s",
    "demo_s",
    "deploy_job_s",
-   "exec_s"
+   "exec_s",
+   "build_docs_s"
   ],
-  "note": "Jobs API step timestamps; queue = run created to build start; exec = build start to deploy end; capture is the populated-dashboard gate inside build.",
+  "note": "Jobs API step timestamps; queue = run created to build start; exec = build start to deploy end; capture = populated-dashboard gate inside build; build_docs_s = Build documentation step.",
   "rows": [
+   [
+    48361605617,
+    "push",
+    "success",
+    "fa08eac",
+    631,
+    581,
+    52,
+    4,
+    9,
+    0,
+    7,
+    33,
+    171,
+    263,
+    2,
+    50,
+    636,
+    18
+   ],
+   [
+    48361539992,
+    "push",
+    "success",
+    "0afdc1e",
+    4,
+    591,
+    31,
+    3,
+    10,
+    0,
+    14,
+    40,
+    170,
+    280,
+    2,
+    46,
+    642,
+    18
+   ],
    [
     48334833419,
     "push",
@@ -1054,7 +1096,8 @@
     259,
     2,
     30,
-    681
+    681,
+    18
    ],
    [
     48334332994,
@@ -1073,7 +1116,8 @@
     377,
     2,
     11,
-    754
+    754,
+    24
    ],
    [
     48287360828,
@@ -1092,7 +1136,8 @@
     263,
     2,
     20,
-    598
+    598,
+    18
    ],
    [
     48261285023,
@@ -1111,7 +1156,8 @@
     362,
     2,
     11,
-    696
+    696,
+    16
    ],
    [
     48243840614,
@@ -1130,7 +1176,8 @@
     219,
     1,
     9,
-    474
+    474,
+    11
    ],
    [
     48242788706,
@@ -1149,7 +1196,8 @@
     344,
     2,
     9,
-    705
+    705,
+    15
    ],
    [
     48236512125,
@@ -1168,7 +1216,8 @@
     207,
     2,
     9,
-    502
+    502,
+    11
    ],
    [
     48221747679,
@@ -1187,7 +1236,8 @@
     334,
     2,
     8,
-    680
+    680,
+    15
    ],
    [
     48216482728,
@@ -1206,7 +1256,8 @@
     369,
     2,
     11,
-    713
+    713,
+    16
    ],
    [
     48209946126,
@@ -1225,7 +1276,8 @@
     209,
     2,
     8,
-    446
+    446,
+    9
    ],
    [
     48209318312,
@@ -1244,7 +1296,8 @@
     291,
     2,
     9,
-    597
+    597,
+    12
    ],
    [
     48189946005,
@@ -1263,7 +1316,8 @@
     350,
     3,
     9,
-    683
+    683,
+    16
    ],
    [
     48172937323,
@@ -1282,7 +1336,8 @@
     351,
     2,
     10,
-    694
+    694,
+    16
    ],
    [
     48159555688,
@@ -1301,7 +1356,8 @@
     267,
     2,
     11,
-    1925
+    1925,
+    14
    ],
    [
     48127568353,
@@ -1320,7 +1376,8 @@
     195,
     1,
     16,
-    463
+    463,
+    11
    ],
    [
     48012411043,
@@ -1339,7 +1396,8 @@
     295,
     1,
     9,
-    636
+    636,
+    13
    ],
    [
     48012255926,
@@ -1358,7 +1416,8 @@
     0,
     0,
     -1,
-    326
+    326,
+    17
    ],
    [
     47994184639,
@@ -1377,57 +1436,26 @@
     272,
     2,
     9,
-    610
-   ],
-   [
-    47968246493,
-    "push",
-    "success",
-    "58c5119",
-    384,
-    645,
-    26,
-    2,
-    9,
-    0,
-    8,
-    36,
-    201,
-    324,
-    2,
-    12,
-    661
-   ],
-   [
-    47968026955,
-    "push",
-    "success",
-    "9dd73a3",
-    4,
-    459,
-    24,
-    6,
-    6,
-    0,
-    8,
-    37,
-    137,
-    212,
-    1,
-    10,
-    474
+    610,
+    14
    ]
   ],
   "summary": {
    "n": 19,
-   "exec_median": 661,
+   "exec_median": 642,
    "exec_p90": 754,
    "queue_median": 4,
-   "queue_p90": 384,
-   "queue_max": 618,
-   "queue_mean": 99.5,
-   "capture_median": 291,
-   "capture_p90": 369
+   "queue_p90": 618,
+   "queue_max": 631,
+   "queue_mean": 112.5,
+   "capture_median": 280,
+   "capture_p90": 369,
+   "media_median": 172,
+   "media_p90": 199,
+   "build_docs_median": 15,
+   "build_docs_p90": 18,
+   "build_docs_min": 9,
+   "build_docs_max": 24
   }
  },
  "transfer_model": {
@@ -1692,9 +1720,9 @@
   "finding": "main exact key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 07:16:28Z; no save since creation, so every window run restored it; lock files last changed 7c8faf4 (2026-11-13)"
  },
  "window_current": {
-  "set_at": "2026-12-09T15:52:00Z",
-  "worker_run_id": "48341185427",
-  "window": "48334833419 (push, 0927aa7, 2026-12-09T15:19:28Z) .. 47968026955 (push, 9dd73a3, 2026-12-08T02:05:55Z); 19 success, 1 failed (48012255926 excluded), 0 cancelled"
+  "set_at": "2026-12-09T18:00:20Z",
+  "worker_run_id": "48366137621",
+  "window": "48361605617 (push, fa08eac, 2026-12-09T17:26:14Z) .. 47994184639 (schedule, c87674b, 2026-12-08T05:25:46Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from timing medians, disclosed), 0 cancelled"
  },
  "scheduling_live_check": {
   "observed_at": "2026-11-29T17:18:00Z",
@@ -1905,5 +1933,12 @@
   ],
   "pre_change_median_s": 14,
   "verdict": "watch only; correctness gate, not a speed suggestion; re-open only if Build documentation median is shown to exceed the 15 pct gate, which needs removal of about 90 pct of the step"
+ },
+ "media_observation": {
+  "observed_at": "2026-12-09T18:00:20Z",
+  "worker_run_id": "48366137621",
+  "window": "48361605617 (push, fa08eac, 2026-12-09T17:26:14Z) .. 47994184639 (schedule, c87674b, 2026-12-08T05:25:46Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from timing medians, disclosed), 0 cancelled",
+  "finding": "Check documentation media before publishing is the second-largest build cost after capture and has never been attributed to a category; runs tests/e2e/docs-media.spec.mjs via tests/playwright/configs/docs-media.config.mjs with workers 1 across chromium and webkit (62 tests). Parallelism or sharding feasibility is unmeasured; a future pass in its rotated category must measure it before any suggestion.",
+  "status": "pending: evaluate in its rotated category; no suggestion made this pass"
  }
 }
