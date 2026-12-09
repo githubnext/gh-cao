@@ -744,7 +744,13 @@ function predicatesBeforeQuery(definition, predicates) {
     const field = selected ? selected.get(predicate.field) ?? (predicate.optional ? predicate.field : undefined) : predicate.field;
     if (typeof field !== 'string' || computed.has(field) || joined.has(field)
         || (groups && !groups.has(field) && !predicate.optional)
-        || windows.some((window) => !Array.isArray(window.groupby) || !window.groupby.includes(field))) return [];
+        || windows.some((window) => (
+          // An optional global scope filter (rollout mode) selects the population before a
+          // whole-input ranking; only partitioned windows need their complete partition.
+          predicate.optional && !Array.isArray(window.groupby)
+            ? false
+            : !Array.isArray(window.groupby) || !window.groupby.includes(field)
+        ))) return [];
     return [{ ...predicate, field }];
   });
 }

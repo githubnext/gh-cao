@@ -753,6 +753,36 @@ it('compiles request search into the worker query alias', () => {
   });
 });
 
+it('applies an optional global filter before a whole-input ranking window', () => {
+  const page = { views: [{ id: 'ranked', data: { source: 'ranked' } }] };
+  const definitions = [
+    {
+      name: 'totals', from: 'runs',
+      aggregate: { by: ['repository'], values: [{ field: 'aic', as: 'aic', reducer: 'sum' }] }
+    },
+    {
+      name: 'ranked', from: 'totals',
+      window: [{ operation: 'row-number', field: 'repository', as: 'rank', 'order-by': [{ field: 'aic', direction: 'desc' }] }]
+    }
+  ];
+  const payload = compileDashboardViewPayloadQueries(page, 'ranked', {
+    queries: definitions,
+    queryContext: { filters: { mode: ['review'] } }
+  });
+  const results = executeDashboardQueries(payload.queries, {
+    runs: {
+      source: 'runs',
+      rows: [
+        { run: '1', repository: 'alpha', aic: 5, 'rollout-mode': 'live' },
+        { run: '2', repository: 'beta', aic: 3, 'rollout-mode': 'review' }
+      ],
+      metadata
+    }
+  }, payload.aliases);
+
+  expect(results[payload.aliases[0]].rows).toEqual([{ repository: 'beta', aic: 3, rank: 1 }]);
+});
+
 it('supports optional filters, temporal bounds, and UTC-day computation in row operators', () => {
   const rows = tidy([
     { id: 'missing-mode', 'started-at': '2026-09-10T23:30:00-02:00' },
