@@ -1,37 +1,7 @@
 {
- "source_sha": "ede1092ab5bea49befe799abd6176195d0c7229e",
- "next_category": "dependency installation and caching",
+ "source_sha": "bd7ffc8f3abd0277d15572c95dfddb548a9ca221",
+ "next_category": "Astro documentation generation",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-03T13:58:07Z",
-   "worker_run_id": "47120494834",
-   "correlation_id": "47119588329-5355",
-   "category": "dependency installation and caching",
-   "evidence_run_ids": [
-    "47109426298",
-    "47106561707",
-    "47104532482",
-    "47103456678",
-    "47100504669",
-    "47055487601",
-    "47055341711",
-    "47043803124",
-    "47043533501",
-    "47009412346",
-    "46962434585",
-    "46918862451",
-    "46903923619",
-    "46903804636",
-    "46880220431",
-    "46877038801",
-    "46854877519",
-    "46849646961",
-    "46840465938",
-    "46824588841"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window 47109426298 (push, 9ce3a69, 2026-12-03T12:49:34Z) .. 46824588841 (push, 9d1b325, 2026-12-02T06:26:02Z); 19 push, 1 schedule, 20 success, 0 failed, 0 cancelled (47055428820 cancelled excluded). Live checks at 13:4x-13:5xZ: no queued or in-progress docs.yml runs (only stale 37642403569, outside window); HEAD 50129f6 = source_sha; package-lock.json, dashboard/site/package-lock.json and docs.yml have no commits since late Nov; compare 9ce3a69..HEAD touches only server/spec files; main cache 7808ecf8 live (created 2026-11-13T20:57:12Z, 263412733 B, no save since creation, lastAccessed 2026-12-03T13:52Z). Recomputed from stored run_timings (n=20, nearest-rank p90): install median 10 p90 11 = 12.3 pct of exec median 81 s; 15 pct gate 12.15 s unmet even at full install removal; setup+install+post median 14 p90 19 = 17.3 pct, but removal would delete node_modules that the build consumes and a validated replacement would need to cost at most 1.85 s (unvalidated). Spot checks: Jobs API 47109426298 Checkout 25, Set up Node 4, Install 12, Post 0; 47055487601 Checkout 37, Set up Node 10, Install 9, Post 0. Build-job log read for 47109426298 (job 144263875785) returned HTTP 403 again; not retried or bypassed, so the npm ci vs dashboard/site split stays unmeasured. Suggestion: none. Next category: Astro documentation generation."
-  },
   {
    "evaluated_at": "2026-12-03T14:24:00Z",
    "worker_run_id": "47125580570",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 48261285023 (push, 998bae6, 2026-12-09T08:29:18Z) .. 47956627445 (push, b6f9c6b, 2026-12-08T00:45:34Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from timing medians, disclosed), 0 cancelled. Live gh run list at 2026-12-09T10:57:38Z: same 20 IDs completed, none queued or in progress; HEAD ede1092 = source_sha, server/internal/simulator/* only, no docs.yml trigger, no run expected. Queue (run created to build start, n 19, recomputed from stored rows): median 4, p90 nearest-rank 333, max 384, mean 67; spot check 48243840614 Jobs API build start 06:31:00Z, queue 234 s, matches row. Exec median 661 s; 15 pct gate 99.15 s and 60 s median gate unmet (median saving 4 s = 0.6 pct). Mean-based saving (about 67 s per run) needs cancel-in-progress or a build/deploy group split, which drops a green commit when the next run fails or allows out-of-order deploys: freshness and deploy safety weakened, rejected. Avoidable rebuilds: same window as the 08:58 pass, 0 avoidable. Capture gate under open #22341 not re-proposed (median 295 s). Open self-care:docs-build-time-investigator issues: 22341 only. No suggestion; next_category advanced to dependency installation and caching."
+  },
+  {
+   "evaluated_at": "2026-12-09T11:19:04Z",
+   "worker_run_id": "48289688694",
+   "correlation_id": "48288780798-5769",
+   "category": "dependency installation and caching",
+   "evidence_run_ids": [
+    "48287360828",
+    "48261285023",
+    "48243840614",
+    "48242788706",
+    "48236512125",
+    "48221747679",
+    "48216482728",
+    "48209946126",
+    "48209318312",
+    "48189946005",
+    "48172937323",
+    "48159555688",
+    "48127568353",
+    "48012411043",
+    "48012255926",
+    "47994184639",
+    "47968246493",
+    "47968026955",
+    "47964084983",
+    "47961209193"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window 48287360828 (push, bd7ffc8, 2026-12-09T11:02:54Z) .. 47961209193 (push, fc43ddd, 2026-12-08T01:16:54Z); 19 push/schedule success, 1 failed (48012255926 excluded from timing medians, disclosed), 0 cancelled; live docs.yml list at 11:19Z: 0 queued or in progress. HEAD bd7ffc8 = new source_sha (previous ede1092). Jobs API spot check 48287360828: Set up Node 4 s, Install 11 s, Post Set up Node 1 s, Playwright 42 s. Root package-lock.json changed in bd7ffc8 (commits?path); live node-cache-Linux-x64-npm-b43f8e33 (root-lock hash verified locally) created 11:03:23Z, before this run restore at 11:03:41Z; post 1 s = restore hit, no save (inferred from timestamps, not trusted run cache metadata). Dashboard lock unchanged since 7c8faf4 (not in cache-dependency-path; watch unchanged). Medians (n=19 success): exec 636 s (p90 713); setup-node 4 (p90 8); install 8 (p90 11); post 0; setup-go 8; Playwright install 39 (p90 57; 1357 s outlier from run 48159555688 remains in window); per-run dependency-phase sum median 57 s (p90 77) = 9.0 pct of exec median; 15 pct gate 95.4 s and 60 s gate unmet even at full removal of every dependency phase; Playwright alone 6.1 pct; full removal infeasible (build consumes node_modules and Playwright browsers for capture/media gates). Tail cause unattributed (job logs 403 DIFC, not retried). Suggestion: none. Next category: Astro documentation generation."
   }
  ],
  "docs_cache_model": {
@@ -1013,9 +1013,9 @@
   }
  ],
  "run_timings": {
-  "evaluated_at": "2026-12-09T08:44:16Z",
-  "worker_run_id": "48262769243",
-  "window": "48261285023 (push, 998bae6, 2026-12-09T08:29:18Z) .. 47956627445 (push, 2026-12-08T00:45:34Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 kept, excluded from medians); 0 cancelled",
+  "evaluated_at": "2026-12-09T11:19:04Z",
+  "worker_run_id": "48289688694",
+  "window": "48287360828 (push, bd7ffc8, 2026-12-09T11:02:54Z) .. 47961209193 (push, fc43ddd, 2026-12-08T01:16:54Z); 19 success, 1 failed (48012255926 kept, excluded from medians), 0 cancelled",
   "columns": [
    "run",
    "event",
@@ -1037,6 +1037,25 @@
   ],
   "note": "Jobs API step timestamps; queue = run created to build start; exec = build start to deploy end; capture is the populated-dashboard gate inside build.",
   "rows": [
+   [
+    48287360828,
+    "push",
+    "success",
+    "bd7ffc8",
+    4,
+    574,
+    36,
+    4,
+    11,
+    1,
+    10,
+    42,
+    166,
+    263,
+    2,
+    20,
+    598
+   ],
    [
     48261285023,
     "push",
@@ -1397,25 +1416,6 @@
     2,
     9,
     696
-   ],
-   [
-    47956627445,
-    "push",
-    "success",
-    "b6f9c6b",
-    4,
-    662,
-    25,
-    2,
-    11,
-    0,
-    8,
-    38,
-    189,
-    352,
-    1,
-    10,
-    677
    ]
   ],
   "summary_n19": {
@@ -1437,19 +1437,19 @@
   "method": "Jobs API step timestamps; handoff = deploy started_at minus build completed_at; removable = handoff + Configure Pages + Upload Pages artifact + deploy Set up job; Deploy Pages excluded (GitHub-managed)",
   "summary": {
    "n": 19,
-   "exec_median": 661.0,
-   "exec_p90": 713.0,
-   "exec_max": 1925.0,
-   "handoff_median": 4.0,
-   "removable_median": 8.0,
-   "removable_p90": 10.0,
-   "removable_max": 10.0,
+   "exec_median": 661,
+   "exec_p90": 713,
+   "exec_max": 1925,
+   "handoff_median": 4,
+   "removable_median": 8,
+   "removable_p90": 10,
+   "removable_max": 10,
    "removable_pct_of_exec_median": 1.2,
-   "evidence_upload_median": 11.0,
-   "evidence_upload_p90": 12.0,
-   "removable_plus_evidence_median": 19.0,
+   "evidence_upload_median": 11,
+   "evidence_upload_p90": 12,
+   "removable_plus_evidence_median": 19,
    "removable_plus_evidence_pct_of_exec_median": 2.9,
-   "deploy_pages_median": 7.0,
+   "deploy_pages_median": 7,
    "gate_15pct_s": 99.15
   }
  },
@@ -1499,11 +1499,10 @@
   "window_classification_note": "Window 46112002022..45562958524: 17 push heads, all build-consumed (verified 2026-11-28 by commit file lists; earlier note for 3a1cef8 retained). Push heads with no trigger-matching files would be avoidable; none in window."
  },
  "dependency_phase_last_checked": {
-  "evaluated_at": "2026-12-09T07:38:40Z",
-  "worker_run_id": "48253290680",
-  "correlation_id": "48252563639-5758",
-  "source_sha": "29c8488377368d5702597ae0cfb559ad65ea197d",
-  "verdict": "not actionable (unchanged): install median 8 (p90 10) = 1.2 pct of exec median 661 s; setup-node+install+post median 12 (p90 16); Playwright install median 38 (p90 1357; 2135 confirmed on 47928869324 via Jobs API); per-run dependency-phase sum median 57 s = 8.6 pct, below 60 s and 99.15 s gates even at full removal; Playwright browser-cache ceiling 38 s median before restore cost; tail cause unmeasured"
+  "evaluated_at": "2026-12-09T11:19:04Z",
+  "worker_run_id": "48289688694",
+  "source_sha": "bd7ffc8f3abd0277d15572c95dfddb548a9ca221",
+  "verdict": "not actionable (unchanged): install median 8 (p90 11) = 1.3 pct of exec median 636 s; per-run dependency-phase sum median 57 s = 9.0 pct; 15 pct gate 95.4 s and 60 s gate unmet even at full removal"
  },
  "job_topology_note": {
   "verified_at": "2026-11-18T22:20:34Z",
@@ -1595,12 +1594,12 @@
   "verdict": "not actionable: median saving 0 s; per-event 45-62 s savings do not meet 60 s per-run or 15 pct gates; in-flight cancel rejected for deploy safety"
  },
  "cache_entry_metadata": {
-  "verified_at": "2026-12-09T01:06:51Z",
-  "worker_run_id": "48200607124",
-  "method": "gh cache list --key node-cache-Linux-x64-npm --ref refs/heads/main (createdAt, lastAccessedAt, size); root lock hash via hashFiles method; Post Set up Node.js 0-1 s in all window runs (no save = restored exact-key hit)",
-  "root_lock": "package-lock.json last changed a9d86f6 (2026-12-03T17:04:59Z, Update dependencies across all npm packages)",
-  "live_main_exact_key": "node-cache-Linux-x64-npm-84922a71befb2b2b2caf3d672ff82dc36d4f5ca162e6862f71a27bf7adf1b255 (created 2026-12-03T17:05:38Z, 202277439 B, lastAccessed 2026-12-09T00:59:50Z)",
-  "superseded": "7808ecf8 entry (2026-11-13) no longer listed; main key rotated at a9d86f6",
+  "verified_at": "2026-12-09T11:19:04Z",
+  "worker_run_id": "48289688694",
+  "method": "gh cache list --key node-cache-Linux-x64-npm --ref refs/heads/main; root lock hash computed locally (hashFiles method, matches b43f8e33)",
+  "root_lock": "package-lock.json last changed bd7ffc8 (2026-12-09T11:02:49Z, architecture map); previously a9d86f6 (2026-12-03)",
+  "live_root_exact_key": "node-cache-Linux-x64-npm-b43f8e338cadb929dad3a69c62aa5e2021bf05ba082b19e4891d3797264a59b9 (created 2026-12-09T11:03:23Z, 225919353 B; probably restored by run 48287360828: restore step 11:03:37-41Z, Post Set up Node 1 s, inferred from timestamps not run cache metadata; entry may come from another workflow sharing the key)",
+  "prior_key_84922a71": "still listed (lastAccessed 2026-12-09T10:58:52Z, 202277439 B)",
   "dashboard_lock": "dashboard/site/package-lock.json last changed 7c8faf4 (2026-11-13), not in cache-dependency-path"
  },
  "astro_upgrade_check": {
@@ -1691,9 +1690,9 @@
   "finding": "main exact key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 07:16:28Z; no save since creation, so every window run restored it; lock files last changed 7c8faf4 (2026-11-13)"
  },
  "window_current": {
-  "set_at": "2026-12-09T10:57:38Z",
-  "worker_run_id": "48285206547",
-  "window": "48261285023 (push, 998bae6, 2026-12-09T08:29:18Z) .. 47956627445 (push, b6f9c6b, 2026-12-08T00:45:34Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded), 0 cancelled"
+  "set_at": "2026-12-09T11:19:04Z",
+  "worker_run_id": "48289688694",
+  "window": "48287360828 (push, bd7ffc8, 2026-12-09T11:02:54Z) .. 47961209193 (push, fc43ddd, 2026-12-08T01:16:54Z); 19 success, 1 failed (48012255926 excluded), 0 cancelled"
  },
  "scheduling_live_check": {
   "observed_at": "2026-11-29T17:18:00Z",
@@ -1869,12 +1868,12 @@
   "verdict": "not actionable (unchanged): median saving 4 s; mean-based saving only via freshness-weakening cancel or group split (rejected)"
  },
  "dependency_cycle_latest": {
-  "evaluated_at": "2026-12-09T09:24:05Z",
-  "worker_run_id": "48269351905",
-  "source_sha": "ede1092ab5bea49befe799abd6176195d0c7229e",
-  "window": "47956627445 .. 48261285023",
+  "evaluated_at": "2026-12-09T11:19:04Z",
+  "worker_run_id": "48289688694",
+  "source_sha": "bd7ffc8f3abd0277d15572c95dfddb548a9ca221",
+  "window": "47961209193 .. 48287360828",
   "n": 19,
-  "exec_median_s": 661,
+  "exec_median_s": 636,
   "exec_p90_s": 713,
   "setup_node_median_s": 4,
   "install_median_s": 8,
@@ -1882,12 +1881,13 @@
   "node_phase_median_s": 12,
   "node_phase_p90_s": 16,
   "setup_go_median_s": 8,
-  "playwright_median_s": 38,
+  "playwright_median_s": 39,
   "playwright_p90_s": 57,
   "playwright_outliers_s": [
    1357
   ],
-  "all_dependency_phases_median_s": 59,
-  "verdict": "not actionable (unchanged): full removal of Playwright (38 s) or all dependency phases (59 s) misses 60 s and 15 pct (99.15 s) gates; tail cause unattributed (403 DIFC)"
+  "dependency_sum_median_s": 57,
+  "dependency_sum_p90_s": 77,
+  "verdict": "not actionable (unchanged): full removal of every dependency phase (57 s per-run median) misses 60 s and 15 pct (95.4 s) gates; Playwright alone 39 s; tail cause unattributed"
  }
 }
