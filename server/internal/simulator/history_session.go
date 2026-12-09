@@ -266,20 +266,30 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 	}
 	var workload historyWorkload
 	workload.draw(run, seed, rng, slots, requests, serialize)
-	var totalAIC, localCalls, toolSlots int
-	if serialize {
-		totalAIC = historySessionAIC(run, seed, workload.proxyMillis)
-		if *run.Conclusion == "success" {
-			if route.routed {
-				workload.fitOutputTokens(run, seed, requests)
-			}
-			for _, plan := range workload.turns[:slots] {
-				if plan.tool != "" {
-					toolSlots += plan.toolDuration - 1 // Reserve one millisecond for each existing GitHub call.
-				}
-			}
-			localCalls = min(toolSlots, max(0, historyToolCallCount(run, seed, requests)-workload.toolCalls))
+	if !serialize {
+		// Replay the clock without visiting individual events or drawing
+		// payload-only fields. The timing plan already contains each interval.
+		elapsed += workload.proxyMillis + idle.wrapup
+		if workload.toolCalls > 0 {
+			elapsed += idle.between
 		}
+		for _, plan := range workload.turns[:slots] {
+			elapsed += plan.toolDuration
+		}
+		return nil, clock(), nil
+	}
+	totalAIC := historySessionAIC(run, seed, workload.proxyMillis)
+	var localCalls, toolSlots int
+	if *run.Conclusion == "success" {
+		if route.routed {
+			workload.fitOutputTokens(run, seed, requests)
+		}
+		for _, plan := range workload.turns[:slots] {
+			if plan.tool != "" {
+				toolSlots += plan.toolDuration - 1 // Reserve one millisecond for each existing GitHub call.
+			}
+		}
+		localCalls = min(toolSlots, max(0, historyToolCallCount(run, seed, requests)-workload.toolCalls))
 	}
 	var requestNumber, cumulativeWeight, allocatedAIC, tools, allocatedIdle, usedToolSlots, emittedLocal int
 	for turn := 1; turn <= slots; turn++ {
@@ -288,9 +298,6 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 			request := workload.requests[requestNumber]
 			requestNumber++
 			elapsed += request.latency
-			if !serialize {
-				continue
-			}
 			// Round cumulative shares so the emitted request costs sum to
 			// exactly the sampled total at the event's four-decimal precision.
 			cumulativeWeight += request.priceWeight
@@ -358,10 +365,8 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 		eventIn("agent", "session.collection", "collector",
 			`{"sources":[{"component":"firewall","phase":"agent","path":"sandbox/firewall/logs/api-proxy-logs/token-usage.jsonl","events":%d}]}`, requests)
 	}
-	if serialize {
-		if safeOutput := historySafeOutput(repository, run, seed); safeOutput != "" {
-			event("safe_output.result", "safe-output", "%s", safeOutput)
-		}
+	if safeOutput := historySafeOutput(repository, run, seed); safeOutput != "" {
+		event("safe_output.result", "safe-output", "%s", safeOutput)
 	}
 	if evaluation.graded {
 		event("grader.result", "grader",
@@ -374,10 +379,8 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 		exitCode = 1
 	}
 	event("assistant.message", "agent", `{"channel":"final","content":%q}`, historyText(prose))
-	if serialize {
-		event("session.result", "agent", `{"status":%s,"numTurns":%d,"durationMs":%d,"totalCostUsd":%.6f}`,
-			conclusion, historyTurnCount(run, seed, requests), elapsed, float64(workload.priceWeight)/1_000_000)
-	}
+	event("session.result", "agent", `{"status":%s,"numTurns":%d,"durationMs":%d,"totalCostUsd":%.6f}`,
+		conclusion, historyTurnCount(run, seed, requests), elapsed, float64(workload.priceWeight)/1_000_000)
 	event("execution.result", "execution", `{"outcome":%s,"exitCode":%d,"durationMs":%d}`, conclusion, exitCode, elapsed)
 	if err != nil {
 		return nil, time.Time{}, err

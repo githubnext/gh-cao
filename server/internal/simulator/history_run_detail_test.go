@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"slices"
@@ -37,8 +38,8 @@ func TestHistoryRunDetail(t *testing.T) {
 	}
 
 	const repo = "/repos/simulator/repo-00001-renamed"
-	const detail = repo + "/actions/runs/17"
-	listed := read(api, http.MethodGet, repo+"/actions/workflows/1/runs?per_page=1&page=17", "", http.StatusOK)
+	const detail = repo + "/actions/runs/16"
+	listed := read(api, http.MethodGet, repo+"/actions/workflows/1/runs?per_page=1&page=16", "", http.StatusOK)
 	var page struct {
 		Runs []json.RawMessage `json:"workflow_runs"`
 	}
@@ -55,21 +56,27 @@ func TestHistoryRunDetail(t *testing.T) {
 		t.Fatal("detail disagrees with list or exact attempt")
 	}
 	var run struct {
-		ID         int64  `json:"id"`
-		Attempt    int    `json:"run_attempt"`
-		WorkflowID int    `json:"workflow_id"`
-		Path       string `json:"path"`
-		Event      string `json:"event"`
-		HeadSHA    string `json:"head_sha"`
-		HTMLURL    string `json:"html_url"`
+		ID         int64     `json:"id"`
+		Attempt    int       `json:"run_attempt"`
+		WorkflowID int       `json:"workflow_id"`
+		Path       string    `json:"path"`
+		Event      string    `json:"event"`
+		HeadSHA    string    `json:"head_sha"`
+		HTMLURL    string    `json:"html_url"`
+		Conclusion string    `json:"conclusion"`
+		StartedAt  time.Time `json:"run_started_at"`
+		UpdatedAt  time.Time `json:"updated_at"`
 		Repository struct {
 			FullName string `json:"full_name"`
 		} `json:"repository"`
 	}
-	if err := json.Unmarshal(response.Body.Bytes(), &run); err != nil || run.ID != 17 || run.Attempt != 1 ||
+	if err := json.Unmarshal(response.Body.Bytes(), &run); err != nil || run.ID != 16 || run.Attempt != 1 ||
 		run.WorkflowID != historyWorkflowID || run.Path != historyWorkflowPath || run.Event != "schedule" || len(run.HeadSHA) != 40 ||
-		run.Repository.FullName != "simulator/repo-00001-renamed" || run.HTMLURL != "https://github.com/simulator/repo-00001-renamed/actions/runs/17" {
+		run.Repository.FullName != "simulator/repo-00001-renamed" || run.HTMLURL != "https://github.com/simulator/repo-00001-renamed/actions/runs/16" {
 		t.Fatalf("invalid direct run identity: %+v (%v)", run, err)
+	}
+	if run.Conclusion != "success" || !run.UpdatedAt.After(run.StartedAt) {
+		t.Fatalf("expected fixture to exercise the calibrated success clock: %+v", run)
 	}
 	reset := newAPI(scenario)
 	repeated := read(reset, http.MethodGet, detail, "", http.StatusOK)
@@ -79,13 +86,13 @@ func TestHistoryRunDetail(t *testing.T) {
 	if conditional := read(reset, http.MethodGet, detail, "W/"+etag, http.StatusNotModified); conditional.Body.Len() != 0 || conditional.Header().Get("ETag") != etag {
 		t.Fatal("304 must retain the ETag without a body")
 	}
-	if other := read(api, http.MethodGet, repo+"/actions/runs/18", etag, http.StatusOK); other.Header().Get("ETag") == etag {
+	if other := read(api, http.MethodGet, repo+"/actions/runs/19", etag, http.StatusOK); other.Header().Get("ETag") == etag {
 		t.Fatal("different run details share an ETag")
 	}
 	for _, missing := range []string{
-		repo + "/actions/runs/invalid", repo + "/actions/runs/017", repo + "/actions/runs/65",
-		"/repos/simulator/repo-00001/actions/runs/17", "/repos/simulator/repo-00002/actions/runs/17",
-		"/repos/simulator/repo-00003/actions/runs/17", "/repos/unknown/repo-00001-renamed/actions/runs/17",
+		repo + "/actions/runs/invalid", repo + "/actions/runs/016", repo + "/actions/runs/65",
+		"/repos/simulator/repo-00001/actions/runs/16", "/repos/simulator/repo-00002/actions/runs/16",
+		"/repos/simulator/repo-00003/actions/runs/16", "/repos/unknown/repo-00001-renamed/actions/runs/16",
 	} {
 		if absent := read(api, http.MethodGet, missing, "*", http.StatusNotFound); absent.Header().Get("ETag") != "" {
 			t.Fatal("not-found response has an ETag")
@@ -138,7 +145,9 @@ func TestHistoryRunDetailPreservesWorkload(t *testing.T) {
 		t.Fatal(err)
 	}
 	counts := map[string]int{}
-	elapsed, queued := make([]int64, 0, samples), make([]int64, 0, samples)
+	var elapsed, wall, overhead []int64
+	var sumX, sumY, sumXY, sumXX, sumYY float64
+	var tracedDelivery bool
 	for i := range samples {
 		repo, offset := i/scenario.History.RunsPerDay, i%scenario.History.RunsPerDay
 		expected := scenario.HistoricalRun(repo, offset)
@@ -161,8 +170,57 @@ func TestHistoryRunDetailPreservesWorkload(t *testing.T) {
 			category = *run.Conclusion
 		}
 		counts[category]++
-		queued = append(queued, run.StartedAt.Sub(run.CreatedAt).Milliseconds())
-		elapsed = append(elapsed, run.UpdatedAt.Sub(run.StartedAt).Milliseconds())
+		if !run.StartedAt.Equal(run.CreatedAt) {
+			t.Fatalf("elapsed calibration changed the queue clock: run %d", run.ID)
+		}
+		if category != "success" {
+			if !run.UpdatedAt.Equal(run.StartedAt) {
+				t.Fatalf("uncalibrated conclusion %q acquired elapsed time: run %d", category, run.ID)
+			}
+			continue
+		}
+		_, end, err := renderHistorySession(repositoryName(repo), expected, scenario.Seed, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		runMillis := run.UpdatedAt.Sub(run.StartedAt).Milliseconds()
+		wallMillis := end.Sub(run.StartedAt).Milliseconds()
+		elapsed = append(elapsed, runMillis)
+		wall = append(wall, wallMillis)
+		overhead = append(overhead, runMillis-wallMillis)
+		x, y := float64(runMillis), float64(wallMillis)
+		sumX, sumY, sumXY, sumXX, sumYY = sumX+x, sumY+y, sumXY+x*y, sumXX+x*x, sumYY+y*y
+		if runMillis-wallMillis < 367_000 || runMillis-wallMillis > 549_000 {
+			t.Fatalf("run %d: time after session outside fitted support: %d ms", run.ID, runMillis-wallMillis)
+		}
+		if len(elapsed) <= 64 {
+			trace, err := historySession(repositoryName(repo), expected, scenario.Seed)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var sessionResult time.Time
+			for line := range bytes.Lines(trace) {
+				var event struct {
+					Type      string
+					Timestamp time.Time
+				}
+				if err := json.Unmarshal(line, &event); err != nil {
+					t.Fatal(err)
+				}
+				switch event.Type {
+				case "session.result":
+					sessionResult = event.Timestamp
+				case "safe_output.result":
+					tracedDelivery = true
+					if event.Timestamp.After(end) {
+						t.Fatal("run update must follow safe-output delivery")
+					}
+				}
+			}
+			if !sessionResult.Equal(end) || !run.UpdatedAt.After(sessionResult) {
+				t.Fatal("Actions clock disagrees with the serialized session clock")
+			}
+		}
 	}
 	// This endpoint projects the scenario weights, not the mined population.
 	for category, want := range map[string]int{"success": 50, "failure": 10, "skipped": 20, "unobserved": 20} {
@@ -170,8 +228,35 @@ func TestHistoryRunDetailPreservesWorkload(t *testing.T) {
 			t.Errorf("%s: %d of %d runs, want %d%% ±2 pp", category, n, samples, want)
 		}
 	}
-	slices.Sort(elapsed)
-	slices.Sort(queued)
-	t.Logf("n=%d, conclusion counts=%v, elapsed p50/p95=%d/%d ms, queue p50/p95=%d/%d ms", samples, counts,
-		elapsed[samples/2-1], elapsed[95*samples/100-1], queued[samples/2-1], queued[95*samples/100-1])
+	quantiles := func(values []int64) [5]int64 {
+		slices.Sort(values)
+		var q [5]int64
+		for i, p := range [...]int{5, 25, 50, 75, 95} {
+			q[i] = values[(p*len(values)+99)/100-1]
+		}
+		return q
+	}
+	n := float64(len(elapsed))
+	correlation := (n*sumXY - sumX*sumY) / math.Sqrt((n*sumXX-sumX*sumX)*(n*sumYY-sumY*sumY))
+	if !(correlation >= 0.95) || !tracedDelivery {
+		t.Errorf("expected coupled run/session clocks and a traced delivery: r=%.3f, delivery=%t", correlation, tracedDelivery)
+	}
+	runQuantiles, remainderQuantiles := quantiles(elapsed), quantiles(overhead)
+	// Reference medians/tails are from matched successful attempts (n=24),
+	// not the broader or differently composed population of completed runs.
+	for i, label := range [...]string{"p50", "p95"} {
+		for _, check := range []struct {
+			name      string
+			got, want int64
+		}{
+			{"elapsed", runQuantiles[2+i*2], [2]int64{662_500, 974_950}[i]},
+			{"remainder", remainderQuantiles[2+i*2], [2]int64{460_302, 500_834}[i]},
+		} {
+			if math.Abs(float64(check.got-check.want)) > 0.15*float64(check.want) {
+				t.Errorf("%s %s = %d ms; want %d ms within 15%%", check.name, label, check.got, check.want)
+			}
+		}
+	}
+	t.Logf("n=%d, conclusion counts=%v, successful paired clock p5/p25/p50/p75/p95 in ms: elapsed=%v, wall=%v, remainder=%v, elapsed/wall r=%.3f", samples, counts,
+		runQuantiles, quantiles(wall), remainderQuantiles, correlation)
 }

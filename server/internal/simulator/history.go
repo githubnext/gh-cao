@@ -242,7 +242,7 @@ func (s Scenario) historyRepository(name string) (int, error) {
 func (s Scenario) nativeRun(index int, run HistoricalRun, sha string) map[string]any {
 	repository := s.historyRepositoryName(index)
 	return map[string]any{
-		"id": run.ID, "run_attempt": run.Attempt, "created_at": run.CreatedAt, "updated_at": run.CreatedAt,
+		"id": run.ID, "run_attempt": run.Attempt, "created_at": run.CreatedAt, "updated_at": historyRunUpdatedAt(run, s.Seed),
 		"run_started_at": run.CreatedAt, "html_url": fmt.Sprintf("https://github.com/%s/actions/runs/%d", repository, run.ID),
 		"status": run.Status, "conclusion": run.Conclusion, "path": historyWorkflowPath, "workflow_id": historyWorkflowID,
 		"event": "schedule", "head_sha": sha,
