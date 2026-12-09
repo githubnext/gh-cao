@@ -100,7 +100,8 @@ export function nativeInputs(source, configuration, policy, key) {
   const control = reviewed["control-plane"];
   const sources = inventory.sources;
   const policyRows = sources?.["configuration-policy"]?.rows;
-  if (!/^[a-f0-9]{40}$/.test(inventory.sourceSHA) || inventory.policySHA !== inventory.sourceSHA ||
+  if (inventory.version !== 1 || !/^[a-f0-9]{40}$/.test(inventory.sourceSHA) ||
+      inventory.policySHA !== inventory.sourceSHA ||
       inventory.sourceRepository !== config.CAO_COLLECT_CONTROL_REPOSITORY ||
       inventory.controlRepository !== config.CAO_COLLECT_CONTROL_REPOSITORY ||
       inventory.policyResolution !== "available" || !Array.isArray(policyRows) || policyRows.length !== 1 ||
@@ -129,7 +130,8 @@ export function nativeInputs(source, configuration, policy, key) {
     const expectedEnabled = declaration.enabled ?? true;
     const workers = declaration.workers ?? {};
     if (campaign["campaign-mode"] !== expectedMode || campaign["campaign-enabled"] !== expectedEnabled ||
-        campaign["campaign-worker-count"] !== Object.keys(workers).length) {
+        campaign["campaign-worker-count"] !== Object.keys(workers).length ||
+        typeof campaign["campaign-source"] !== "string" || !campaign["campaign-source"]) {
       throw new Error("Inventory campaign metadata does not match the reviewed policy.");
     }
     campaignsByID.set(campaign.campaign, campaign);
@@ -142,7 +144,8 @@ export function nativeInputs(source, configuration, policy, key) {
         workflow.repository !== config.CAO_COLLECT_CONTROL_REPOSITORY.split("/")[1] ||
         workflow["workflow-source-kind"] !== "source-managed" ||
         workflow["workflow-source"] !== campaign["campaign-source"] ||
-        !/^\.github\/workflows\/[A-Za-z0-9._-]+\.md$/.test(workflow.workflow)) {
+        !/^\.github\/workflows\/[A-Za-z0-9][A-Za-z0-9._-]*\.md$/.test(workflow.workflow) ||
+        workflow["rollout-mode"] !== campaign["campaign-mode"]) {
       throw new Error("Inventory workflows do not match the reviewed campaign declarations.");
     }
     const identity = `${workflow.campaign}\0${workflow.workflow}`;
@@ -151,16 +154,27 @@ export function nativeInputs(source, configuration, policy, key) {
     }
     workflowKeys.add(identity);
     const declaration = campaignPolicy[workflow.campaign];
-    const expectedWorker = Object.values(declaration.workers ?? {}).some(({ workflow: slug }) =>
-      workflow.workflow === `.github/workflows/${slug}.md`);
-    const expectedRole = expectedWorker ? "worker" : "orchestrator";
-    if (workflow["workflow-role"] !== expectedRole) {
+    const workerEntry = Object.entries(declaration.workers ?? {}).find(([, worker]) =>
+      workflow.workflow === `.github/workflows/${worker.workflow}.md`);
+    const role = workflow["workflow-role"];
+    if (workerEntry && (role !== "worker" ||
+        workflow.worker !== undefined && workflow.worker !== workerEntry[0]) ||
+        !workerEntry && role !== "orchestrator" && role !== "standalone" ||
+        role !== "worker" && workflow.worker !== undefined) {
       throw new Error("Inventory workflow roles do not match the reviewed campaign declarations.");
     }
     const counts = workflowCounts.get(workflow.campaign) ?? { orchestrators: 0, workers: new Set() };
-    if (expectedWorker) counts.workers.add(workflow.workflow);
-    else counts.orchestrators += 1;
+    if (role === "worker") counts.workers.add(workflow.workflow);
+    if (role === "orchestrator") counts.orchestrators += 1;
     workflowCounts.set(workflow.campaign, counts);
+
+    const enabled = campaign.enabled !== false && workerEntry?.[1].enabled !== false;
+    const expectedStatus = enabled ? "authorized" : "blocked";
+    const reasons = enabled ? ["authorized"] : campaign.enabled === false
+      ? ["campaign-disabled"] : ["worker-disabled", "campaign-or-worker-disabled"];
+    if (workflow["admission-status"] !== expectedStatus || !reasons.includes(workflow["admission-reason"])) {
+      throw new Error("Inventory workflow admission does not match the reviewed policy.");
+    }
   }
   for (const [id, declaration] of Object.entries(campaignPolicy)) {
     const counts = workflowCounts.get(id);

@@ -10,7 +10,7 @@ const requirement = {
   message: 'Campaign information is unavailable.',
   links: [
     { label: 'Campaign catalog', href: 'https://github.com/githubnext/gh-cao/tree/main' },
-    { label: 'Rollout guide', href: 'https://github.com/githubnext/gh-cao/blob/main/docs/rollout-and-routing.md' }
+    { label: 'Roll out a campaign', href: 'https://github.com/githubnext/gh-cao/blob/main/docs/rollout-and-routing.md' }
   ]
 };
 /** @type {import('../../src/presenter.js').PresentableCustomPage} */
@@ -80,6 +80,22 @@ it.each([
   expect(loader.prepare).not.toHaveBeenCalled();
 });
 
+it('renders validated resource links with safe external-link attributes while unavailable', async () => {
+  window.history.replaceState(null, '', '/#page-inventory');
+  const root = renderDashboard({ document: input, sources: {} });
+  roots.push(root);
+  document.body.append(root);
+  await vi.waitFor(() => expect(root.querySelector('#page-inventory')?.textContent).toContain(requirement.message));
+  const links = /** @type {HTMLAnchorElement[]} */ (
+    [...root.querySelectorAll('.view-state-links a')]
+  );
+  expect(links.map(link => [link.textContent, link.href])).toEqual(requirement.links.map(link => [link.label, link.href]));
+  for (const link of links) {
+    expect(link.target).toBe('_blank');
+    expect(link.rel).toBe('noopener noreferrer');
+  }
+});
+
 it('reacts to prerequisite appearance/disappearance and stops updates on disposal', async () => {
   window.history.replaceState(null, '', '/#page-inventory');
   /** @type {import('../../src/presenter.js').PageSourceLoadOptions | undefined} */
@@ -140,12 +156,6 @@ it('validates declared sources and rejects unknown sources or empty requirements
   }));
   expect(validate(input).errors).toEqual([]);
   expect(validate(input).ok).toBe(true);
-  for (const requires of [{ source: 'unknown-source' }, {}, { capability: 'unknown' }]) {
-    const invalid = { ...input, dashboard: {
-      ...input.dashboard, pages: [input.dashboard.pages[0], { ...pageDefinition, requires }]
-    } };
-    expect(validate(invalid).ok).toBe(false);
-  }
   const unsafeLinks = { ...input, dashboard: {
     ...input.dashboard, pages: [input.dashboard.pages[0], {
       ...pageDefinition,
@@ -153,4 +163,10 @@ it('validates declared sources and rejects unknown sources or empty requirements
     }]
   } };
   expect(validate(unsafeLinks).ok).toBe(false);
+  for (const requires of [{ source: 'unknown-source' }, {}, { capability: 'unknown' }]) {
+    const invalid = { ...input, dashboard: {
+      ...input.dashboard, pages: [input.dashboard.pages[0], { ...pageDefinition, requires }]
+    } };
+    expect(validate(invalid).ok).toBe(false);
+  }
 });

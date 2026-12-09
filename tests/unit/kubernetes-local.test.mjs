@@ -632,6 +632,14 @@ test("native preflight accepts Go-built campaign inventory matching the reviewed
   });
   const configuration = input.configuration.replace(hash(input.source), hash(source));
   assert.deepEqual(nativeInputs(source, configuration, raw, key).repositories, ["octo/ops", "octo/target"]);
+  const missingCampaign = inventoryFixture(raw, "octo/ops", "a".repeat(40));
+  assert.throws(() => nativeInputs(missingCampaign,
+    configuration.replace(hash(source), hash(missingCampaign)), raw, key), /campaign membership/);
+  const mismatchedWorker = JSON.parse(source);
+  mismatchedWorker.sources.workflows.rows[1].workflow = ".github/workflows/other.md";
+  const invalid = `${JSON.stringify(mismatchedWorker)}\n`;
+  assert.throws(() => nativeInputs(invalid, configuration.replace(hash(source), hash(invalid)), raw, key),
+    /workflow roles do not match/);
 });
 
 test("mixed-case GitHub identity is canonicalized without rewriting reviewed policy bytes", () => {
@@ -662,7 +670,8 @@ function inventoryFixture(raw, repository, revision, campaign = null) {
     ...campaign.workers.map((slug) => ({ workflow: `.github/workflows/${slug}.md`, "workflow-role": "worker" })),
   ].map((workflow) => ({
     organization, repository: name, campaign: campaign.campaign,
-    "workflow-source-kind": "source-managed", "workflow-source": campaign.source, ...workflow,
+    "workflow-source-kind": "source-managed", "workflow-source": campaign.source,
+    "rollout-mode": "review", "admission-status": "authorized", "admission-reason": "authorized", ...workflow,
   })) : [];
   return `${JSON.stringify({
     version: 1,

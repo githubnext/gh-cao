@@ -93,19 +93,36 @@ derived from the corresponding committed lock files. Admission resolves the
 policy and runtime files at the exact workflow SHA; missing files fail closed.
 
 Build the hosted inventory from that exact control-repository commit with the Go
-`cao-dashboard build-inventory` command, then provision and deploy it using the
-hosted deployment guide. The Go builder reads the committed policy and
-installed campaign files to emit source-bound campaign and workflow rows. The
-hosted Go server consumes that pinned inventory for the dashboard; it does not
-discover campaigns from target repositories or execute workflow changes.
+`cao-dashboard build-inventory` command. Run it from the `server/` directory in
+a checkout containing the commit:
+
+```sh
+go run ./cmd/cao-dashboard build-inventory \
+  --repository OWNER/CONTROL_REPOSITORY \
+  --revision FULL_CONTROL_REPOSITORY_COMMIT_SHA \
+  --checkout /path/to/control-repository \
+  --output /private/path/inventory.json
+```
+
+The Go builder reads the committed policy and installed campaign files to emit
+source-bound campaign and workflow rows. Provision this same inventory with
+`cao-dashboard provision-inventory`, and set the bundle's
+`azure.parameters.nativeInventoryDigest` to its printed digest. Provisioning
+validates and pins the inventory in PostgreSQL; the hosted Go server maintains
+the pinned campaign and workflow inventory that the dashboard queries. It does
+not discover campaigns from target repositories or execute workflow changes.
+See the [Azure deployment guide](deployment-azure.md) for the operator-run
+bundle and provisioning sequence.
 An empty campaign map is intentional and leaves the Campaigns page unavailable
 with guidance that campaigns are opt-in.
 
 Inventory pins are immutable within a namespace. To add, remove, or update a
 campaign after deployment, build and review a new inventory and redeploy under
-a new namespace; inventory sync cannot replace the existing pin in place. See
-the [Kubernetes deployment guide](../server/kubernetes/README.md) for the
-producer and deployment steps.
+a new canonical `CAO_DATABASE_NAMESPACE`; inventory sync cannot replace the
+existing pin in place. Keep the old namespace intact while deploying and
+verifying the new one. The new namespace has no canonical history unless a
+separately reviewed migration is performed. See the [Kubernetes deployment
+guide](../server/kubernetes/README.md) for the producer and deployment steps.
 
 ## Modes
 

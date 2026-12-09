@@ -184,9 +184,9 @@ export function validatePage(page, pageNode, path, pageIds, errors) {
         const linksPath = `${requiresPath}.links`;
         const links = page.requires.links;
         const linksNode = getValueNodeByKey(requiresNode, 'links');
-        if (!Array.isArray(links) || links.length === 0) {
+        if (!Array.isArray(links) || links.length === 0 || links.length > 8) {
           errors.push(createError(ERROR_CODES.missingOrInvalidRequiredField,
-            'page requirement links must be a non-empty sequence.', linksPath));
+            'page requirement links must be a non-empty sequence with at most 8 entries.', linksPath));
         } else {
           links.forEach((link, index) => {
             const linkPath = `${linksPath}[${index}]`;
@@ -203,7 +203,8 @@ export function validatePage(page, pageNode, path, pageIds, errors) {
               const validHttps = (() => {
                 try {
                   const url = new URL(link.href);
-                  return url.protocol === 'https:' && !url.username && !url.password;
+                  return url.protocol === 'https:' && Boolean(url.hostname) &&
+                    !url.username && !url.password;
                 } catch {
                   return false;
                 }

@@ -2,10 +2,10 @@
   "page": "campaigns",
   "requires": {
     "source": "campaign-navigation-availability",
-    "message": "No campaign inventory is available. If no campaigns are declared in the control repository policy, campaigns are opt-in. Otherwise build and pin a Go-generated inventory from the reviewed commit.",
+    "message": "No campaigns are declared in this control repository's policy, or hosted campaign inventory needs redeployment after a policy change. Campaigns are opt-in.",
     "links": [
       {
-        "label": "Browse the campaign catalog",
+        "label": "Campaign catalog",
         "href": "https://github.com/githubnext/gh-cao/tree/main"
       },
       {
