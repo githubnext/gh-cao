@@ -21,6 +21,25 @@ const dataSourceNames = new Set([...tableNames, ...SERVER_SOURCE_VALUES]);
 const queriesByName = new Map(queries.map((/** @type {{ name: string }} */ query) => [query.name, query]));
 const serverSourceNames = new Set(SERVER_SOURCE_VALUES);
 
+it.each(['load-dashboard-query-sources', 'execute-dashboard-queries'])(
+  'keeps the retired simulator input unavailable through %s',
+  async (operation) => {
+    vi.stubGlobal('indexedDB', new IDBFactory());
+    try {
+      const result = await processDataRequest({
+        operation, sources: {},
+        sourceNames: ['retired-source'],
+        queries: [{ name: 'retired-source', from: 'simulation-days' }]
+      });
+      expect(result).toMatchObject({
+        'retired-source': { rows: [], metadata: { availability: 'unavailable' } }
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  }
+);
+
 describe('Commands view contract', () => {
   it('resolves durable card rows through the production worker and declares the console route', async () => {
     const page = dashboard.pages.find((/** @type {{ id: string }} */ page) => page.id === commandsContract.page);
@@ -290,8 +309,7 @@ describe('dashboard view query contracts', () => {
       pages: [
         'wizard',
         'model-routing',
-        'steering',
-        'simulators'
+        'steering'
       ]
     }]);
   });

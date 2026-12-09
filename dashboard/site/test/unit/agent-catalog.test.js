@@ -115,19 +115,12 @@ describe("agent catalog", () => {
     expect(queryParameters(document, "configuration-policy")).toEqual([]);
   });
 
-  it("publishes the simulator form bounds for transitive named-query operands", () => {
-    const growth = describeQuery(authoritativeDashboard, "simulator-database-size");
-    expect(growth?.parameters).toHaveLength(5);
-    expect(growth?.parameters.find((parameter) => parameter.name === "repositories")).toMatchObject({
-      name: "repositories",
-      type: "number",
-      required: true,
-      schema: { type: "number", minimum: 1, maximum: 100000, multipleOf: 1 }
-    });
-    expect(queryExecutionRequirements(authoritativeDashboard, "simulator-database-size")).toMatchObject({
-      local: true, requirements: ["simulation-days"]
-    });
-    expect(listPages(authoritativeDashboard).some((page) => page.id === "simulators")).toBe(true);
+  it("does not publish retired simulator pages or named queries", () => {
+    expect(describeQuery(authoritativeDashboard, "simulator-database-size")).toBeNull();
+    expect(describeQuery(authoritativeDashboard, "simulator-pr-summary")).toBeNull();
+    const pages = listPages(authoritativeDashboard).map(({ id }) => id);
+    expect(pages).not.toContain("simulators");
+    expect(pages).not.toContain("simulator-pull-request");
   });
 
   it("resolves transitive source requirements", () => {

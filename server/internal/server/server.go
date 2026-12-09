@@ -1971,9 +1971,6 @@ func (loader *databaseLoader) runtimeSource(ctx context.Context, name string, de
 	if name == "cli-commands" || name == "cli-command-summary" || name == "cli-command-statuses" {
 		return unavailableSource(name), nil
 	}
-	if name == simulationDaysSourceName {
-		return simulationDaysSource(), nil
-	}
 	if name == collectionHealthSourceName {
 		if loader.app == nil {
 			return model.Source{}, errors.New("collection-health provider is unavailable")
@@ -2027,7 +2024,7 @@ func (loader *databaseLoader) runtimeSource(ctx context.Context, name string, de
 // stored as Postgres dashboard entities.
 func RuntimeQuerySourceNames() []string {
 	return []string{collectionHealthSourceName, gitHubQuotaUsageSourceName, valueCollectionCostsSourceName,
-		webhookStatusSourceName, configurationPolicySourceName, marketplace.SourceName, simulationDaysSourceName,
+		webhookStatusSourceName, configurationPolicySourceName, marketplace.SourceName,
 		"cli-commands", "cli-command-summary", "cli-command-statuses"}
 }
 

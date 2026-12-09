@@ -341,11 +341,6 @@ func (c *nativeCatalog) runQueryWithEvidenceSelections(
 		case strings.HasPrefix(source, "$"):
 			canonicalRead, otherCanonicalRead = true, true
 			rows, err = readNativeCollection(ctx, db, strings.TrimPrefix(source, "$"))
-		case source == "simulation-days":
-			rows = []map[string]any{}
-			for day := 1; day <= 30; day++ {
-				rows = append(rows, map[string]any{"day": float64(day), "date": fmt.Sprintf("2025-01-%02dT00:00:00.000Z", day)})
-			}
 		default:
 			definition := c.index[source]
 			isDashboard := definition != nil

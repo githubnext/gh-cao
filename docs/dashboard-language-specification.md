@@ -547,19 +547,7 @@ IndexedDB. Their statuses are exactly `queued`, `running`, `completed`, `failed`
 `canceled`, and `timed-out`. Unavailable queue authority is not an empty queue.
 Published dashboards **MUST NOT** request these providers.
 
-- **DLS-SEM-016a:** `simulation-days` is a built-in synthetic query input, not
-  a canonical table or provider source. It **MUST** yield exactly 30 rows with
-  numeric `day` values from 1 through 30 in order and a temporal `date` field
-  of ISO UTC midnight timestamps from `2025-01-01T00:00:00.000Z` through
-  `2025-01-30T00:00:00.000Z` (a fixed, deterministic plotting axis).
-  The query worker **MUST** materialize it without reading canonical storage,
-  regardless of page identity or supplied logical sources. Queries **MAY**
-  use `from: simulation-days` and derive additional fields through ordinary
-  Dashboard Language clauses; a query **MUST NOT** shadow its name. Its rows
-  have no observed operational provenance and **MUST NOT** be represented as
-  measured activity.
-
-- **DLS-SEM-017:** Views **MUST** use only §5.1 tables/projection, §5.4 sources, `simulation-days`, or declared queries. `metric`/`table`/`list`/`chart` `data.source` names exactly one; `element` `data.sources` lists unique sources, nonempty except for `query-editor`, `command-terminal`, `environment-defaults`, `prompt-wizard`, `storage-info`. Optional `data.route-field` **MUST** name a source field.
+- **DLS-SEM-017:** Views **MUST** use only §5.1 tables/projection, §5.4 sources, or declared queries. `metric`/`table`/`list`/`chart` `data.source` names exactly one; `element` `data.sources` lists unique sources, nonempty except for `query-editor`, `command-terminal`, `environment-defaults`, `prompt-wizard`, `storage-info`. Optional `data.route-field` **MUST** name a source field.
 - **DLS-SEM-018:** Each database table **MUST** preserve the grain declared in Section 5.1; duplicated observations **MUST** retain distinct observation identifiers in provenance.
 - **DLS-SEM-019:** A `usage` row **MUST** represent one model invocation and **MUST NOT** repeat invocation-level AIC across token-class rows.
 - **DLS-SEM-020:** Grader values, operational-grader results, eval results, AIC, each raw-token measure, outcome states, and operational value **MUST** remain separately named throughout filtering, aggregation, and presentation.
@@ -824,7 +812,7 @@ return the untransformed observations.
 
 - **DLS-QUERY-001:** `queries`, when present, **MUST** be a non-empty sequence of mappings. Each query **MUST** declare a `name` matching the canonical identifier pattern in **DLS-DOC-005**, a non-empty `subject` describing what its data is about or intended to show, and one `from` input; **MAY** declare non-empty `objective` and `acceptance` semantic annotations, `description`, `parameters`, `union`, `time`, `joins`, `filter`, `compute`, `temporal-series`, `aggregate`, `predict`, `window`, `select`, `order-by`, `page`, `limit`, and `facet`; and **MUST NOT** declare any other key. The combined `subject`, `objective`, and `acceptance` of each query **MUST NOT** exceed 512 Unicode characters. Query execution **MUST** treat semantic annotations as inert metadata.
 - **DLS-QUERY-002:** A query `name` **MUST** be unique among queries and **MUST NOT** shadow a Section 5.1 database table or registered Section 5.4 runtime source. A declared query name **MAY** be used wherever a view selects data.
-- **DLS-QUERY-003:** `from`, every `union[]`, and every `joins[].source` **MUST** name one Section 5.1 database table, registered Section 5.4 runtime source, built-in `simulation-days` source, or query declared earlier in the sequence. Forward references, self references, and cycles **MUST** be rejected. `union`, when present, **MUST** be a non-empty sequence; its rows are appended in declaration order, fields from every unioned table, runtime source, or query are available to later clauses, and a field absent from one row has a null value for query operations.
+- **DLS-QUERY-003:** `from`, every `union[]`, and every `joins[].source` **MUST** name one Section 5.1 database table, registered Section 5.4 runtime source, or query declared earlier in the sequence. Forward references, self references, and cycles **MUST** be rejected. `union`, when present, **MUST** be a non-empty sequence; its rows are appended in declaration order, fields from every unioned table, runtime source, or query are available to later clauses, and a field absent from one row has a null value for query operations.
 - **DLS-QUERY-004:** Clause execution order **MUST** be `from`, then `union` in declaration order, then `joins` in declaration order, then `filter`, `compute` in declaration order, `temporal-series`, `aggregate`, `predict` in declaration order, `window` in declaration order, `select`, `order-by`, `limit`, and finally `facet`.
 - **DLS-QUERY-005:** A join **MUST** declare `source`, a non-empty `on` sequence of `left`/`right` equality key pairs, and a non-empty `fields` sequence of aliased fields imported from the joined source. `type` **MUST** be `inner`, `left`, or `inner-many` and defaults to `inner`. `inner-many` explicitly expands matching right rows in source order, retaining left input order, within the same row, operation, cancellation and memory budgets. No keyless cross joins or join expressions are defined. A query **MUST NOT** declare more than four joins.
 - **DLS-QUERY-006:** Join keys **MUST** address table or query fields, not canonical entity identities. `left` **MUST** name a field available after the preceding clauses and `right` **MUST** name a field declared by the joined table or query. Key values **MUST** be compared as trimmed text; a null, missing, empty, or structured key value **MUST NOT** match any row.
@@ -868,7 +856,7 @@ the URL or persistent browser storage.
   "dashboard": {
     "queries": [
       {
-        "name": "simulated-usage",
+        "name": "adjusted-usage",
         "subject": "Estimate observed AIC under an operator-selected multiplier.",
         "parameters": [
           { "name": "multiplier", "type": "number" },
@@ -887,7 +875,7 @@ the URL or persistent browser storage.
             ]
           },
           {
-            "as": "simulated-aic",
+            "as": "adjusted-aic",
             "function": "product",
             "args": [
               { "field": "selected-aic" },
@@ -907,9 +895,9 @@ the URL or persistent browser storage.
     ],
     "pages": [
       {
-        "id": "simulator",
+        "id": "usage-estimate",
         "kind": "custom",
-        "title": "Performance simulator",
+        "title": "Usage estimate",
         "form": {
           "title": "Scenario",
           "update": { "strategy": "debounce", "delay-ms": 250 },
@@ -930,13 +918,13 @@ the URL or persistent browser storage.
         },
         "views": [
           {
-            "id": "simulated-aic",
-            "data": { "source": "simulated-usage" },
+            "id": "adjusted-aic",
+            "data": { "source": "adjusted-usage" },
             "mark": "chart",
             "chart": "line",
             "encoding": {
               "x": { "field": "observed-at", "type": "temporal", "time-unit": "day" },
-              "y": { "field": "simulated-aic", "type": "quantitative" }
+              "y": { "field": "adjusted-aic", "type": "quantitative" }
             }
           }
         ]

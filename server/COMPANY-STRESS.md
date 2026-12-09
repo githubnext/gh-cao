@@ -60,6 +60,3 @@ and includes its outcome in the aggregate daily report. The reusable
 `.github/workflows/company-stress.yml` also accepts manual preset or complete
 scenario JSON inputs and uploads evidence even on failure. Existing fleet,
 backfill, and monthly-budget tests retain their separate coverage.
-
-The dashboard's **Simulators > Pull request** tab is a side-effect-free calculator
-for the same assumptions. It does not launch this runner.

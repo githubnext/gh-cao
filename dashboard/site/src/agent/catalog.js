@@ -27,7 +27,6 @@ const RUN_RECORD_SOURCES = ['audits', 'domains', 'issues', 'tools'];
  */
 const LOCAL_SOURCES = new Set([
   ...RUN_RECORD_SOURCES,
-  'simulation-days',
   ...(Array.isArray(databaseQueries) ? databaseQueries : [])
     .filter((query) => isPlainObject(query)
       && typeof query.name === 'string'

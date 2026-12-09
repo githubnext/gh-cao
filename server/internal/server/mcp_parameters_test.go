@@ -1,9 +1,9 @@
 package server
 
 import (
-	"context"
 	"encoding/json"
 	"math"
+	"net/http"
 	"strings"
 	"testing"
 
@@ -11,18 +11,32 @@ import (
 	"github.com/githubnext/gh-cao/server/internal/query"
 )
 
-func TestMCPBindsSimulatorOperandsInDependencies(t *testing.T) {
+func TestDashboardQueryRejectsRetiredSimulatorSource(t *testing.T) {
+	app := newMCPTestApp(t, false)
+	database := integrationDatabase(t)
+	seedDatabase(t, database, map[string]model.Source{})
+	app.database = database
+	_, status, err := app.executeQuery(t.Context(), queryRequest{
+		Queries:     []query.Definition{{Name: "retired-source", From: "simulation-days"}},
+		SourceNames: []string{"retired-source"},
+	}, false)
+	if status != http.StatusBadRequest || err == nil || !strings.Contains(err.Error(), "simulation-days") {
+		t.Fatalf("status=%d, err=%v; want an invalid source error", status, err)
+	}
+}
+
+func TestMCPBindsQueryOperandsInDependencies(t *testing.T) {
 	min, max, defaultValue, step := float64(1), float64(100000), float64(1000), float64(1)
 	input := query.Definition{
-		Name: "simulator-database-inputs", From: "simulation-days",
+		Name: "cost-inputs", From: "usage",
 		Compute: []query.ComputedField{{
 			As: "runs-daily", Function: "product",
 			Args: []query.Argument{{Parameter: "repositories"}, {Value: float64(10)}},
 		}},
-		Filter: &query.Filter{Predicates: []query.Predicate{{Field: "day", LT: map[string]any{"parameter": "repositories"}}}},
+		Filter: &query.Filter{Predicates: []query.Predicate{{Field: "aic", LT: map[string]any{"parameter": "repositories"}}}},
 	}
 
-	final := query.Definition{Name: "simulator-database-size", From: input.Name,
+	final := query.Definition{Name: "projected-cost", From: input.Name,
 		Compute: []query.ComputedField{{As: "bytes", Function: "product", Args: []query.Argument{
 			{Field: stringPointer("runs-daily")}, {Value: float64(512)},
 		}}},
@@ -142,66 +156,11 @@ func TestResolveParameterValue(t *testing.T) {
 
 func TestMCPDecodesParameterizedComputeOperand(t *testing.T) {
 	var definition query.Definition
-	if err := json.Unmarshal([]byte(`{"name":"simulator-database-inputs","from":"simulation-days","compute":[{"as":"daily","function":"literal","args":[{"parameter":"repositories"}]}]}`), &definition); err != nil {
+	if err := json.Unmarshal([]byte(`{"name":"cost-inputs","from":"usage","compute":[{"as":"daily","function":"literal","args":[{"parameter":"repositories"}]}]}`), &definition); err != nil {
 		t.Fatal(err)
 	}
 	if definition.Compute[0].Args[0].Parameter != "repositories" {
 		t.Fatalf("lost parameter reference: %+v", definition.Compute[0].Args[0])
-	}
-}
-
-func TestMCPExecutesGeneratedSimulatorQuery(t *testing.T) {
-	app := newMCPTestApp(t, true)
-	database := integrationDatabase(t)
-	app.database = database
-	seedDatabase(t, database, map[string]model.Source{})
-	catalog, err := readJSONFile[agentCatalog](testAgentCatalog)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	runtime := &mcpRuntime{app: app, catalog: catalog}
-	runtime.contract.Limits.MaxParameters = 16
-	runtime.contract.Limits.MaxParameterLength = 256
-	runtime.contract.Limits.DefaultQueryRows = 100
-	runtime.contract.Limits.MaxQueryRows = 5000
-	for _, params := range []map[string]any{
-		{"repositories": float64(1000), "runs-per-day": float64(10), "skip-rate": float64(20), "tools-per-run": float64(10), "issues-per-run": float64(1)},
-		{"repositories": float64(2), "runs-per-day": float64(3), "skip-rate": float64(20), "tools-per-run": float64(10), "issues-per-run": float64(1)},
-	} {
-		payload, err := runtime.callQuery(context.Background(), map[string]any{
-			"id": "simulator-database-summary", "parameters": params,
-		})
-		if err != nil {
-			t.Fatal(err)
-		}
-		rows := payload.(map[string]any)["rows"].([]model.Row)
-		if len(rows) != 4 {
-			t.Fatalf("got %d simulator rows, want 4", len(rows))
-		}
-		runBytes := params["repositories"].(float64) * params["runs-per-day"].(float64) * 30 * 512
-		activeRuns := params["repositories"].(float64) * params["runs-per-day"].(float64) * 30 * (1 - params["skip-rate"].(float64)/100)
-		toolBytes := activeRuns * params["tools-per-run"].(float64) * 256
-		issueBytes := activeRuns * params["issues-per-run"].(float64) * 512
-		want := map[string]float64{
-			"Run summaries":       runBytes,
-			"Tools (30-day TTL)":  toolBytes,
-			"Issues (30-day TTL)": issueBytes,
-			"Total":               runBytes + toolBytes + issueBytes,
-		}
-		for _, row := range rows {
-			numeric, valid := row["bytes"].(json.Number)
-			value, _ := numeric.Float64()
-			table, ok := row["table"].(string)
-			expected, known := want[table]
-			if !valid || !ok || !known || value != expected {
-				t.Fatalf("unexpected simulator row: %+v, want %v", row, want)
-			}
-			delete(want, table)
-		}
-		if len(want) != 0 {
-			t.Fatalf("missing simulator tables: %v", want)
-		}
 	}
 }
 
@@ -241,7 +200,7 @@ func TestMCPParameterOptionalBoundsAndEnums(t *testing.T) {
 			entry := agentQuery{ID: "operand", Parameters: []queryParameter{parameter}}
 			runtime := &mcpRuntime{
 				app: &App{config: Config{DashboardQueries: []query.Definition{{
-					Name: "operand", From: "simulation-days",
+					Name: "operand", From: "usage",
 					Compute: []query.ComputedField{{As: "choice", Function: "literal", Args: []query.Argument{{Parameter: "choice"}}}},
 				}}}},
 				catalog: agentCatalog{Queries: []agentQuery{entry}},

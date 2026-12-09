@@ -120,6 +120,10 @@ func (l *primaryLimiter) peek(now time.Time) rateHeaders {
 // NewAPIHandler creates a fake GitHub REST API backed by the scenario's
 // time-varying failure windows and optional primary rate limit.
 func NewAPIHandler(scenario Scenario, timeScale float64) (*API, error) {
+	return newAPIHandler(scenario, timeScale, "")
+}
+
+func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin string) (*API, error) {
 	scenario.defaults()
 	if err := scenario.Validate(); err != nil {
 		return nil, err
@@ -164,7 +168,7 @@ func NewAPIHandler(scenario Scenario, timeScale float64) (*API, error) {
 				}
 				if len(parts) >= 5 && parts[2] == "actions" && parts[3] == "artifacts" {
 					setRateHeaders(writer, rate)
-					scenario.serveHistoryArtifactDownload(writer, request, name, parts[4:])
+					scenario.serveHistoryArtifactDownload(writer, request, name, parts[4:], artifactStorageOrigin)
 					return
 				}
 				if len(parts) == 8 && parts[2] == "actions" && parts[3] == "runs" && parts[5] == "attempts" && parts[7] == "jobs" {

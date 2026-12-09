@@ -444,7 +444,7 @@ func (c *nativeCatalog) execution(id string) map[string]any {
 		seen[name] = true
 		if query := c.index[name]; query != nil {
 			pending = append(pending, nativeInputs(query)...)
-		} else if name == "simulation-days" || len(nativeArray(c.database[name]["stores"])) > 0 ||
+		} else if len(nativeArray(c.database[name]["stores"])) > 0 ||
 			slices.Contains([]string{"audits", "domains", "issues", "tools"}, name) {
 			requirements = append(requirements, name)
 		} else {

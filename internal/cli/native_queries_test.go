@@ -33,7 +33,7 @@ func TestNativeNamedQueriesFailClosed(t *testing.T) {
 		{id: "campaign-runs", parameters: map[string]any{"campaign": strings.Repeat("x", 257)}, limit: 5, message: "exceeds 256 characters"},
 		{id: "campaign-runs", parameters: map[string]any{"campaign": strings.Repeat("\U0001f600", 129)}, limit: 5, message: "exceeds 256 characters"},
 		{id: "campaign-runs", limit: 0, message: "positive integer"},
-		{id: "simulator-database-inputs", limit: 5, message: "requires parameter"},
+		{id: "simulator-database-inputs", limit: 5, message: "Unknown dashboard query"},
 	} {
 		t.Run(tt.id+"/"+tt.message, func(t *testing.T) {
 			if _, err := catalog.runQuery(context.Background(), db, tt.id, tt.parameters, tt.limit); err == nil || !strings.Contains(err.Error(), tt.message) {
@@ -44,7 +44,8 @@ func TestNativeNamedQueriesFailClosed(t *testing.T) {
 	catalog.index["cycle-a"] = map[string]any{"name": "cycle-a", "from": "cycle-b"}
 	catalog.index["cycle-b"] = map[string]any{"name": "cycle-b", "from": "cycle-a"}
 	catalog.index["absent"] = map[string]any{"name": "absent", "from": "not-a-source"}
-	for _, id := range []string{"cycle-a", "absent"} {
+	catalog.index["retired-source"] = map[string]any{"name": "retired-source", "from": "simulation-days"}
+	for _, id := range []string{"cycle-a", "absent", "retired-source"} {
 		result, err := catalog.runQuery(context.Background(), db, id, nil, 5)
 		if err != nil {
 			t.Fatal(err)

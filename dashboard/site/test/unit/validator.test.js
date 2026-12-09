@@ -33,6 +33,17 @@ dashboard:
 `;
 
 describe('dashboard document validation', () => {
+  it('rejects the retired simulator input as an undeclared query source', () => {
+    const document = parse(validDocument);
+    document.dashboard.queries = [{ name: 'retired-source', from: 'simulation-days' }];
+    expect(validateDashboardDocument(JSON.stringify(document))).toMatchObject({
+      ok: false,
+      errors: expect.arrayContaining([
+        expect.objectContaining({ path: '$.dashboard.queries[0].from' })
+      ])
+    });
+  });
+
   it('accepts lazy selection identities and commands from the referenced card row contract', () => {
     const document = JSON.parse(authoritativeDashboardSource);
     expect(validateDashboardDocument(JSON.stringify(document)).ok).toBe(true);

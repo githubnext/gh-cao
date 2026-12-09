@@ -822,10 +822,6 @@ var entityTables = map[string]entityTable{
 		{field: "requested-model", name: "requested_model", kind: "", sql: "TEXT"},
 		{field: "resolved-model", name: "resolved_model", kind: "", sql: "TEXT"},
 	}},
-	"simulation-days": {name: "simulation_days", runtime: true, canonical: false, partitioned: false, columns: []entityColumn{
-		{field: "day", name: "day", kind: "numeric", sql: "BIGINT"},
-		{field: "date", name: "date", kind: "timestamp", sql: "TIMESTAMPTZ"},
-	}},
 	"$skills": {name: "skills", runtime: false, canonical: true, partitioned: true, columns: []entityColumn{
 		{field: "activationSource", name: "activation_source", kind: "", sql: "TEXT"},
 		{field: "correlationId", name: "correlation_id", kind: "", sql: "TEXT"},

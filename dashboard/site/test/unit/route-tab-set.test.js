@@ -44,10 +44,10 @@ describe('renderRouteTabSet', () => {
 describe('renderPageTabs', () => {
   it('renders a declarative tab without requiring a route value', () => {
     const rendered = renderPageTabs({
-      currentTab: 'database-size',
-      tabs: [{ id: 'database-size', label: 'Database size', icon: 'database', page: 'simulators' }]
+      currentTab: 'usage',
+      tabs: [{ id: 'usage', label: 'Usage', icon: 'graph', page: 'usage' }]
     });
-    expect(rendered.querySelector('[aria-current="page"]')?.textContent).toBe('Database size');
-    expect(rendered.querySelector('a')?.getAttribute('href')).toBe('#page-simulators');
+    expect(rendered.querySelector('[aria-current="page"]')?.textContent).toBe('Usage');
+    expect(rendered.querySelector('a')?.getAttribute('href')).toBe('#page-usage');
   });
 });

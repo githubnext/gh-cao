@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"strconv"
 	"time"
 )
 
@@ -105,7 +106,7 @@ func (s Scenario) serveHistoryRunArtifacts(writer http.ResponseWriter, request *
 	writeConditionalJSON(writer, request, body)
 }
 
-func (s Scenario) serveHistoryArtifactDownload(writer http.ResponseWriter, request *http.Request, repository string, parts []string) {
+func (s Scenario) serveHistoryArtifactDownload(writer http.ResponseWriter, request *http.Request, repository string, parts []string, storageOrigin string) {
 	writer.Header().Set("Content-Type", "application/json")
 	if len(parts) != 2 || parts[1] != "zip" {
 		writeNotFound(writer)
@@ -125,12 +126,27 @@ func (s Scenario) serveHistoryArtifactDownload(writer http.ResponseWriter, reque
 		writeHistoryRunsError(writer, http.StatusGone, errHistoryArtifactExpired.Error())
 		return
 	}
-	archive, err := historyUsageArchive(s.historyRepositoryName(index), run, s.Seed)
+	if storageOrigin != "" {
+		writer.Header().Set("Location", storageOrigin+historyArtifactStoragePrefix+s.historyRepositoryName(index)+"/"+strconv.FormatInt(run.ID, 10)+".zip")
+		writer.Header().Set("Cache-Control", "no-store")
+		writer.WriteHeader(http.StatusFound)
+		return
+	}
+	s.serveHistoryUsageZIP(writer, request, index, run, false)
+}
+
+func (s Scenario) serveHistoryUsageZIP(writer http.ResponseWriter, request *http.Request, repositoryIndex int, run HistoricalRun, storage bool) {
+	archive, err := historyUsageArchive(s.historyRepositoryName(repositoryIndex), run, s.Seed)
 	if err != nil {
 		writeHistoryRunsError(writer, http.StatusInternalServerError, "Invalid synthetic usage archive")
 		return
 	}
 	writer.Header().Set("Content-Type", "application/zip")
 	writer.Header().Set("X-Content-Type-Options", "nosniff")
+	if storage {
+		writer.Header().Set("ETag", strongETag(archive))
+		http.ServeContent(writer, request, "usage.zip", time.Time{}, bytes.NewReader(archive))
+		return
+	}
 	_, _ = writer.Write(archive) //nolint:gosec // G705: generated synthetic ZIP served as nosniff application/zip, not HTML.
 }
