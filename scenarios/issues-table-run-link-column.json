@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "issues-table-run-link-column",
+  "area": "issues",
+  "task": "On Issues table view read the Run and Run link columns for each issue and follow the link to the producing Actions run",
+  "persona": "SRE tracing an agent-created issue back to its producing workflow run",
+  "expected": "Run link column shows a clickable link to the Actions run for every issue",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "issues-table-run-link",
+    "path": "navigation-issues-table",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "issues-status-open-closed-distribution",
+  "status": "active",
+  "created_run_id": "48236371630",
+  "runs": [
+    {
+      "run_id": "48236371630",
+      "source_sha": "950e27b688d240fcecd09fea20e242e5b7ff4b0f",
+      "evaluated_at": "2026-12-09-06-10-00",
+      "outcome": "fixed",
+      "note": "Run link cells rendered [object Object] (object-valued link projected by hosted PostgreSQL); cell-display now renders safe link; verified, no [object Object] on any page."
+    }
+  ]
+}

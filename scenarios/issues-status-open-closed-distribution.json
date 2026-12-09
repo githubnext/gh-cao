@@ -39,6 +39,13 @@
       "evaluated_at": "2026-12-09-05-30-00",
       "outcome": "blocked",
       "note": "Re-check: still 100% Unknown; cao.issues.state NULL, no acquisition outcomes in a short-lived stack, RecordOutcome never updates issues rows; outside boundary."
+    },
+    {
+      "run_id": "48236371630",
+      "source_sha": "950e27b688d240fcecd09fea20e242e5b7ff4b0f",
+      "evaluated_at": "2026-12-09-06-10-00",
+      "outcome": "blocked",
+      "note": "Replay: still 100% Unknown; lifecycle refresh never ran in short-lived stack, outcomes table empty; outside boundary; no error spans."
     }
   ]
 }
