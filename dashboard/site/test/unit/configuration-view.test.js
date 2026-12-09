@@ -1054,6 +1054,31 @@ describe('Configuration dashboard view', () => {
       expect(debug).not.toHaveBeenCalled();
     });
 
+    it('logs only the reason a policy document is unavailable, never its raw content', async () => {
+      const raw = '{"token": "ghp_secret_policy_value"';
+      const render = async (/** @type {string} */ search, /** @type {Record<string, unknown>} */ row) => {
+        window.history.replaceState(null, '', `/${search}`);
+        vi.resetModules();
+        const module = await import('../../src/components/configuration-view.js');
+        module.renderConfigurationView(context(row));
+      };
+      const debug = vi.spyOn(console, 'debug').mockImplementation(() => {});
+
+      await render('', { raw });
+      await render('?debug=render', { raw });
+      expect(debug).not.toHaveBeenCalled();
+
+      await render('?debug=configuration-view', { raw });
+      await render('?debug=configuration-view', { raw: '[]' });
+      await render('?debug=configuration-view', {});
+      expect(debug.mock.calls).toEqual([
+        ['[cao:configuration-view]', 'policy document unavailable', { reason: 'invalid-json' }],
+        ['[cao:configuration-view]', 'policy document unavailable', { reason: 'not-object' }],
+        ['[cao:configuration-view]', 'policy document unavailable', { reason: 'missing-raw' }]
+      ]);
+      expect(JSON.stringify(debug.mock.calls)).not.toContain('ghp_secret_policy_value');
+    });
+
     it('logs sanitized draft and diagnostics metadata when the category is enabled', async () => {
       window.history.replaceState(null, '', '/?debug=configuration-view');
       Object.defineProperty(navigator, 'clipboard', {
