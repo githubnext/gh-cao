@@ -60,6 +60,13 @@
       "evaluated_at": "2026-12-09-08-15-00",
       "outcome": "blocked",
       "note": "Replay: still 100% Unknown. Lifecycle-repair tasks die with 'outcome target is outside the configured GitHub host' (ReadOutcome host check vs simulator API host 127.0.0.1 vs github.com targets); attribution also never writes issues.state. Needs security-boundary and data-flow change; outside boundary."
+    },
+    {
+      "run_id": "48374316450",
+      "source_sha": "2ff213e13276a66765416e95996c793ac570a711",
+      "evaluated_at": "2026-12-09-18-55-00",
+      "outcome": "blocked",
+      "note": "Replay: still 100% Unknown (13/13); issues rows carry no state fields, safe_output.result session metadata allowlist and lifecycle repair host check keep it unreachable; outside boundary; no UI error spans."
     }
   ]
 }

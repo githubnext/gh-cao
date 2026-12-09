@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "outcome-detail-reports-route-drilldown",
+  "area": "outcome-detail",
+  "task": "From a workflow Reports tab open a published issue and a pull-request safe output and read its delivery, adoption and survival disposition on the Outcome detail page",
+  "persona": "Release engineer auditing what a workflow published and whether humans adopted it",
+  "expected": "Outcome detail shows the selected output's delivery and adoption state, provenance links and metadata, or an honest not-found state for an unknown route",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "outcome-detail-route",
+    "path": "workflow-reports-tab-to-outcome-detail",
+    "data_condition": "default-simulator-pending-adoption-only"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "issues-status-open-closed-distribution",
+  "status": "active",
+  "created_run_id": "48374316450",
+  "runs": [
+    {
+      "run_id": "48374316450",
+      "source_sha": "2ff213e13276a66765416e95996c793ac570a711",
+      "evaluated_at": "2026-12-09-18-55-00",
+      "outcome": "expected-empty",
+      "note": "Issue and PR outcomes render delivered/pending with links; metadata section is lazy until scrolled; unlinked title route gives honest Outcome not found; only pending adoption exists because simulator has no accepted/rejected dispositions (same lifecycle gap as issues status); no UI error spans."
+    }
+  ]
+}
