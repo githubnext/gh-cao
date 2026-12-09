@@ -28,11 +28,11 @@ func historyIssuePublishedAt(run HistoricalRun, seed int64, agentEnd time.Time) 
 }
 
 func historyIssueWorkflowRank(elapsed time.Duration) float64 {
-	// Approximate the unchanged workflow elapsed CDF for synthetic issue
-	// producers (988 runs). Use rank rather than elapsed directly so the
-	// broader synthetic workload does not widen the fitted delivery times.
+	// Approximate the refitted workflow elapsed CDF for synthetic issue
+	// producers (988 runs). Keep delivery conditioned on completion rank
+	// without applying the wider elapsed distribution to the delivery delay.
 	type knot struct{ millis, rank float64 }
-	knots := [...]knot{{386_000, 0}, {462_000, .05}, {542_000, .25}, {614_000, .5}, {732_000, .75}, {989_000, .95}, {1_584_000, 1}}
+	knots := [...]knot{{386_000, 0}, {483_000, .05}, {562_000, .25}, {649_000, .5}, {788_000, .75}, {1_072_000, .95}, {1_598_000, 1}}
 	millis := float64(elapsed.Milliseconds())
 	for i := 1; i < len(knots); i++ {
 		lo, hi := knots[i-1], knots[i]

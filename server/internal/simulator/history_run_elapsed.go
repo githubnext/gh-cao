@@ -16,11 +16,18 @@ func historyRunUpdatedAt(run HistoricalRun, seed int64) time.Time {
 }
 
 func historyRunRemainder(run HistoricalRun, seed int64) time.Duration {
-	// Actions updated_at minus run_started_at, less the root agent session wall
-	// time: 24 matched successful attempts on 2026-12-09 UTC. These bounded
-	// empirical quantiles cover time outside the session, not an extra agent
-	// job. Add it to the same clock used by UAS and safe-output delivery.
+	// Actions elapsed time less root-session wall time includes time on both
+	// sides of the session, not a separate job. Fit a sample-weighted mixture
+	// of bounded empirical quantiles from two disjoint 2026-12-09 UTC windows
+	// (24 early and 35 later matched successful attempts). The later window
+	// captures a heavier tail without assuming it occurs in every workload.
 	rng := rand.New(rand.NewPCG(uint64(seed)^0xe1a95ed, uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
-	remainder := historyClockQuantile(rng.Float64(), [7]int{367_000, 393_000, 427_000, 460_000, 472_000, 501_000, 549_000})
-	return time.Duration(remainder) * time.Millisecond
+	rank := rng.Float64()
+	const earlyShare = 24.0 / 59
+	if rank < earlyShare {
+		return time.Duration(historyClockQuantile(rank/earlyShare,
+			[7]int{367_000, 393_000, 427_000, 460_000, 472_000, 501_000, 549_000})) * time.Millisecond
+	}
+	return time.Duration(historyClockQuantile((rank-earlyShare)/(1-earlyShare),
+		[7]int{407_000, 414_000, 463_000, 491_000, 528_000, 749_000, 940_000})) * time.Millisecond
 }
