@@ -1,37 +1,7 @@
 {
  "source_sha": "0927aa764af72b1c0ded37785063f26e0313fe99",
- "next_category": "Astro documentation generation",
+ "next_category": "reusable dashboard generation",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-09T05:58:00Z",
-   "worker_run_id": "48239274347",
-   "correlation_id": "48238529350-5754",
-   "category": "Astro documentation generation",
-   "evidence_run_ids": [
-    "48236512125",
-    "48221747679",
-    "48216482728",
-    "48209946126",
-    "48209318312",
-    "48189946005",
-    "48172937323",
-    "48159555688",
-    "48127568353",
-    "48012411043",
-    "48012255926",
-    "47994184639",
-    "47968246493",
-    "47968026955",
-    "47964084983",
-    "47961209193",
-    "47956627445",
-    "47928869324",
-    "47928096042",
-    "47907893893"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 48236512125 (schedule, 950e27b, 2026-12-09T05:30:21Z) .. 47907893893 (push, 5b7ad78); 18 push, 2 schedule; 19 success, 1 failed (48012255926 disclosed, excluded from medians); 0 cancelled. Live docs.yml list at 05:54Z: same 20 IDs completed, none queued; source_sha 950e27b = HEAD. Build documentation (Jobs API, n 19) median 14, p90 16, min 9, max 16 (push 15 n 17; schedule 12.5 n 2). Exec median 677 s, p90 1925. 15 pct gate 101.55 s needs ~725 pct of the step; 60 s gate exceeds the step. Full removal blocked (deploy consumes dist/; PUBLIC_PAGES_BUILD_COMMIT blocks cross-commit reuse). package.json and astro config unchanged in window (no Astro bump). Open self-care:docs-build-time-investigator issues: #22341 (dashboard capture gate, not an Astro suggestion). No suggestion; next_category advanced to reusable dashboard generation."
-  },
   {
    "evaluated_at": "2026-12-09T06:28:26Z",
    "worker_run_id": "48243651463",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window 48334833419 (push, 0927aa7, 2026-12-09T15:19:28Z) .. 47968026955 (push, 9dd73a3, 2026-12-08T02:05:55Z); 19 success, 1 failed (48012255926 excluded from medians, stopped at media check), 0 cancelled. Jobs API re-read for all 20 runs; step timings match stored run_timings. HEAD 0927aa7 = source_sha, so no source change. Per-run dependency-phase sum (setup-node, install, post, setup-go, Playwright install) median 65 s (p90 149, max 1383) = 10.1 pct of build exec median 645 s; 15 pct gate 96.8 s and 60 s gate unmet even if every dependency step were removed, and build and capture consume node_modules and browsers, so removal is not a concrete change. Playwright install median 40 s (p90 121, max 1357 on 48159555688, cause unattributed; build-job logs not re-read after prior 403 DIFC). A browser cache ceiling is about 40 s before restore cost, below both gates. Playwright config webkit is a docs-media project, so dropping it weakens cross-browser evidence and is rejected. Cache: main node-cache-Linux-x64-npm-b43f8e33 live (created 2026-12-09T11:03:23Z); post-setup-node 0-1 s in all successes, so exact-key hit. Open self-care:docs-build-time-investigator issues: 22341 only (capture-gate topology, not re-proposed). No suggestion; next_category advanced to Astro documentation generation."
+  },
+  {
+   "evaluated_at": "2026-12-09T16:40:49Z",
+   "worker_run_id": "48350880256",
+   "correlation_id": "48349789788-5785",
+   "category": "Astro documentation generation",
+   "evidence_run_ids": [
+    "48334833419",
+    "48334332994",
+    "48287360828",
+    "48261285023",
+    "48243840614",
+    "48242788706",
+    "48236512125",
+    "48221747679",
+    "48216482728",
+    "48209946126",
+    "48209318312",
+    "48189946005",
+    "48172937323",
+    "48159555688",
+    "48127568353",
+    "48012411043",
+    "48012255926",
+    "47994184639",
+    "47968246493",
+    "47968026955"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 48334833419 (push, 0927aa7, 2026-12-09T15:19:28Z) .. 47968026955 (push, 9dd73a3, 2026-12-08T02:05:55Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from timing medians, disclosed), 0 cancelled. Live gh run list and Jobs API (n 20): same IDs, none queued or in progress. source_sha 0927aa7 = HEAD. Build documentation step (n 19): median 15, p90 nearest-rank 18, min 9, max 24 = 2.3 pct of exec median 661 s; exec p90 754 (nearest rank; 1925 only in outlier 48159555688). 15 pct gate 99.15 s and 60 s gate unmet even at full step removal. Halving saves about 7.5 s. Full removal blocked (deploy consumes dist/; validators gate deploy; PUBLIC_PAGES_BUILD_COMMIT blocks cross-commit reuse). Source delta since 9dd73a3 is trigger-matched (dashboard, docs, architecture, package/lock, shared/**); no Astro input changed beyond bd7ffc8. Watch (not actionable): bd7ffc8 changed package.json/lock/astro config and prepended architecture:validate (likec4 validate) to docs:build; post-change n=3 Build documentation 18, 24, 18 s vs pre-change median 14 (n 16). Gate unmet by a wide margin, so no suggestion. Open self-care:docs-build-time-investigator issues: 22341 only (capture gate, not re-proposed). No suggestion; next_category advanced to reusable dashboard generation."
   }
  ],
  "docs_cache_model": {
@@ -1774,21 +1774,21 @@
   "spot_check": "46583838322 Build documentation 05:34:20-05:34:35Z"
  },
  "astro_category_last_checked": {
-  "evaluated_at": "2026-12-09T14:54:00Z",
-  "worker_run_id": "48328602210",
-  "correlation_id": "48327645677-5780",
-  "source_sha": "bd7ffc8f3abd0277d15572c95dfddb548a9ca221",
-  "window": "48287360828..47961209193",
+  "evaluated_at": "2026-12-09T16:40:49Z",
+  "worker_run_id": "48350880256",
+  "correlation_id": "48349789788-5785",
+  "source_sha": "0927aa764af72b1c0ded37785063f26e0313fe99",
+  "window": "48334833419..47968026955",
   "build_docs_s": {
-   "median": 14,
-   "p90": 16,
+   "median": 15,
+   "p90": 18,
    "min": 9,
-   "max": 18,
+   "max": 24,
    "n": 19
   },
-  "exec_s_median": 636,
-  "gate_15pct_s": 95.4,
-  "verdict": "not actionable (unchanged)"
+  "exec_s_median": 661,
+  "gate_15pct_s": 99.15,
+  "verdict": "not actionable (unchanged); bd7ffc8 likec4 validate prepended to docs:build adds about 4 s on n=3 (watch only)"
  },
  "reliability_blocker_latest": {
   "observed_at": "2026-12-02T12:34:15Z",
@@ -1893,5 +1893,17 @@
    1357
   ],
   "verdict": "not actionable (unchanged): full dependency removal is not concrete; browser cache ceiling about 40 s before restore cost, below 60 s and 15 pct (96.8 s) gates"
+ },
+ "docs_build_script_watch": {
+  "observed_at": "2026-12-09T16:40:49Z",
+  "commit": "bd7ffc8",
+  "change": "docs:build now runs architecture:validate (likec4 validate --max-warnings 0 plus layout check) before astro build",
+  "post_change_build_docs_s": [
+   18,
+   24,
+   18
+  ],
+  "pre_change_median_s": 14,
+  "verdict": "watch only; correctness gate, not a speed suggestion; re-open only if Build documentation median is shown to exceed the 15 pct gate, which needs removal of about 90 pct of the step"
  }
 }
