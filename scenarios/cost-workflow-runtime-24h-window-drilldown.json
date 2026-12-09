@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "cost-workflow-runtime-24h-window-drilldown",
+  "area": "workflows",
+  "task": "Set the Time window to 24h on Cost, open a workflow runtime page and compare its AI Credits and AIC telemetry run count with the Cost page and usage source",
+  "persona": "FinOps on-call engineer checking the last day's AI Credit spend",
+  "expected": "Runtime page AI Credits and telemetry count match the Cost page and retained usage rows within the 24h window",
+  "dimensions": {
+    "time_window": "24h",
+    "entity": "workflow-runtime",
+    "path": "cost-window-switch-to-workflow-runtime",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "cost-workflow-runtime-drilldown-default",
+  "status": "active",
+  "created_run_id": "48341986246",
+  "runs": [
+    {
+      "run_id": "48341986246",
+      "source_sha": "0927aa764af72b1c0ded37785063f26e0313fe99",
+      "evaluated_at": "2026-12-09-16-20-00",
+      "outcome": "pass",
+      "note": "After the usage filter fix: 24h cost $0.18 and runtime page 17.6 AIC / 4 telemetry runs match source; no error spans."
+    }
+  ]
+}
