@@ -1,64 +1,110 @@
 {
-  "sample_size": 28,
-  "evidence_window": {
-    "start": "2026-12-07T20:23:26Z",
-    "end": "2026-12-08T06:34:43Z",
-    "basis": "Actions creation time of matched completed attempts contributing this metric"
-  },
-  "quantiles": {
-    "p5": 1,
-    "p25": 2,
-    "p50": 2,
-    "p75": 2,
-    "p95": 4
-  },
+  "run_id": "48229759836",
+  "outcome": "proposed",
+  "source_repositories": [
+    "github/gh-aw"
+  ],
+  "fitted_at": "2026-12-09T04:56:43Z",
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
   "family": "bounded empirical categorical",
   "parameters": {
     "probability_mass": [
       [
         1,
-        0.178571
+        0.269231
       ],
       [
         2,
-        0.678571
+        0.692308
       ],
       [
         3,
-        0.071429
-      ],
-      [
-        4,
-        0.071429
+        0.038462
       ]
     ]
   },
-  "goodness_of_fit": {
-    "method": "max in-sample category frequency error after rounding",
-    "value": 0
+  "sample_size": 26,
+  "quantiles": {
+    "p5": 1,
+    "p25": 1,
+    "p50": 2,
+    "p75": 2,
+    "p95": 2
   },
-  "run_id": "48015259825",
-  "outcome": "proposed",
-  "fitted_at": "2026-12-08T08:09:41+00:00",
-  "source_repositories": [
-    "github/gh-aw"
-  ],
-  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "notes": "57 selected completed runs across 21 source branches. Counted branch-local runs per contiguous observed head SHA; not a full commit census. Groups may be censored by run selection.",
+  "goodness_of_fit": {
+    "method": "maximum in-sample category frequency error after rounding",
+    "value": 4.6e-7
+  },
+  "evidence_window": {
+    "start": "2026-12-08T17:06:38Z",
+    "end": "2026-12-09T03:31:21Z",
+    "basis": "Actions creation time of sampled completed runs grouped by branch-local head SHA"
+  },
   "retained_window_union": [
     {
       "start": "2026-12-07T20:23:26Z",
       "end": "2026-12-08T06:34:43Z"
+    },
+    {
+      "start": "2026-12-08T17:06:38Z",
+      "end": "2026-12-09T03:31:21Z"
     }
   ],
-  "simulator": {
-    "before": {
-      "sample_size": 0,
-      "quantiles": null,
-      "reason": "No head_sha in numeric workflow run payloads; filename route returned repository metadata."
+  "observed_runs": 46,
+  "observed_branches": 20,
+  "rolling_fit": {
+    "family": "bounded empirical categorical",
+    "parameters": {
+      "probability_mass": [
+        [
+          1,
+          0.222222
+        ],
+        [
+          2,
+          0.685185
+        ],
+        [
+          3,
+          0.055556
+        ],
+        [
+          4,
+          0.037037
+        ]
+      ]
     },
-    "after": {
+    "sample_size": 54,
+    "quantiles": {
+      "p5": 1,
+      "p25": 2,
+      "p50": 2,
+      "p75": 2,
+      "p95": 3
+    },
+    "goodness_of_fit": {
+      "method": "maximum in-sample category frequency error after rounding",
+      "value": 4.4e-7
+    },
+    "notes": "Counts pooled across disjoint observation windows at the per-window group grain; commit identities are not retained and may recur across windows. Sample selection and window boundaries can censor run counts."
+  },
+  "simulator": {
+    "runs_list_before": {
       "sample_size": 16069,
+      "quantiles": {
+        "p5": 1,
+        "p25": 2,
+        "p50": 2,
+        "p75": 2,
+        "p95": 4
+      }
+    },
+    "commit_objects_before": {
+      "sample_size": 0,
+      "quantiles": null
+    },
+    "commit_objects_after": {
+      "sample_size": 3018,
       "quantiles": {
         "p5": 1,
         "p25": 2,
@@ -67,14 +113,26 @@
         "p95": 4
       },
       "category_counts": [
-        2846,
-        10924,
-        1122,
-        1177
+        545,
+        2045,
+        203,
+        225
       ],
-      "max_fitted_category_error": 0.001818
+      "max_absolute_frequency_delta_vs_production_fit": 0.004165
+    },
+    "production_fit": {
+      "sample_size": 28,
+      "category_counts": [
+        5,
+        19,
+        2,
+        2
+      ],
+      "evidence_window": {
+        "start": "2026-12-07T20:23:26Z",
+        "end": "2026-12-08T06:34:43Z"
+      }
     }
   },
-  "observed_runs": 57,
-  "observed_branches": 21
+  "notes": "Current selection had no noncontiguous recurrence within a branch. The simulator exposes its existing branch-local groups without refitting."
 }

@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "48222206510",
+  "run_id": "48229759836",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "Proposed the extended UAS tool wall-time fit. Alternate to API-surface next. Summed proxy time remains blocked on a representative joint workload fit, not idle inflation.",
+  "last_kind": "api-surface",
+  "notes": "Exact Git commit reads proposed. Alternate to one realism feature next; prefer cohort validation over pooling unrepresentative UAS workload observations.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -75,29 +75,29 @@
       "title": "Fit session wall time including non-request intervals",
       "status": "blocked",
       "priority": 92,
-      "evidence": "Active tool time improved; most remaining median gap is summed proxy inference, not idle.",
+      "evidence": "Root UAS duration still differs at p50. The summed proxy clock and workload mix differ at similar scale; do not inflate idle time to compensate.",
       "pr": null,
-      "run_id": "48222206510",
+      "run_id": "48229759836",
       "latest_comparison": {
-        "run_id": "48222206510",
-        "sample_size": 38,
+        "sample_size": 31,
+        "run_id": "48229759836",
         "source": {
-          "p5": 22780.65,
-          "p25": 194367.75,
-          "p50": 318564,
-          "p75": 425106,
-          "p95": 510185.7
+          "p5": 21829,
+          "p25": 172099,
+          "p50": 312677,
+          "p75": 390068.5,
+          "p95": 493680
         },
         "simulator": {
-          "p5": 36531,
-          "p25": 94696,
-          "p50": 162289,
-          "p75": 275291,
-          "p95": 548676
+          "p5": 35348.4,
+          "p25": 93053.5,
+          "p50": 163954,
+          "p75": 275493.5,
+          "p95": 525291.6
         },
         "deviation": {
-          "p50": -0.4906,
-          "p95": 0.0754
+          "p50": -0.47564,
+          "p95": 0.06403
         }
       },
       "blocked_by": "proxy-session-latency-cohorts"
@@ -160,19 +160,19 @@
       "kind": "realism",
       "title": "Fit native workflow run elapsed time",
       "status": "todo",
-      "priority": 86,
-      "evidence": "Refreshed schema-backed completed-attempt comparison; native simulator p50/p95 remain zero (>20% below the observed quantiles). Kept as separate realism work.",
+      "priority": 89,
+      "evidence": "46 completed attempts with ordered timestamps: elapsed p50/p95 about 700/1000 s versus equal synthetic timestamps. Fit joint clocks, not an independent duration.",
       "pr": null,
-      "run_id": "48070583055",
+      "run_id": "48229759836",
       "latest_comparison": {
-        "run_id": "48070583055",
-        "sample_size": 28,
+        "sample_size": 46,
+        "run_id": "48229759836",
         "source": {
-          "p5": 433050,
-          "p25": 475750,
-          "p50": 516000,
-          "p75": 647750,
-          "p95": 781250
+          "p5": 491750,
+          "p25": 597750,
+          "p50": 699500,
+          "p75": 852000,
+          "p95": 1000000
         },
         "simulator": {
           "p5": 0,
@@ -335,7 +335,7 @@
       "title": "Simulate GET /repos/{owner}/{repo}/git/trees/{sha}?recursive=1",
       "status": "todo",
       "priority": 60,
-      "evidence": "Ingestion simulator deliberately returns 404 for Git tree reads.",
+      "evidence": "Needed after exact commit resolution. Hosted inventory validates matching tree SHA, truncation, entry modes and size; marketplace also consumes recursive Git tree reads.",
       "pr": null
     },
     {
@@ -670,31 +670,31 @@
       "id": "agent-request-tail-cohorts",
       "kind": "realism",
       "title": "Validate and fit the proxy request-count tail by workflow cohort",
-      "priority": 78,
+      "priority": 90,
       "status": "todo",
       "pr": null,
-      "evidence": "Fresh success-only cohort has a shifted request median; confirm more workflow cohorts before changing the shared request distribution.",
-      "run_id": "48222206510",
+      "evidence": "Agent-phase request counts for successful Copilot attempts differ at p50; expanded cohort evidence is needed before updating the body or tail.",
+      "run_id": "48229759836",
       "latest_comparison": {
-        "run_id": "48222206510",
-        "sample_size": 38,
+        "sample_size": 31,
+        "run_id": "48229759836",
         "source": {
-          "p5": 6,
-          "p25": 12.25,
-          "p50": 18.5,
-          "p75": 24,
-          "p95": 37.45
+          "p5": 5,
+          "p25": 11,
+          "p50": 16,
+          "p75": 20,
+          "p95": 37.5
         },
         "simulator": {
           "p5": 5,
           "p25": 8,
           "p50": 12,
           "p75": 18,
-          "p95": 31
+          "p95": 30
         },
         "deviation": {
-          "p50": -0.3514,
-          "p95": -0.1722
+          "p50": -0.25,
+          "p95": -0.2
         }
       }
     },
@@ -705,8 +705,8 @@
       "priority": 74,
       "status": "todo",
       "pr": null,
-      "evidence": "57 latest whole-run download observations vs 600 synthetic usage ZIPs. Different grains; exact compressed usage ZIP lengths needed before fitting generation.",
-      "run_id": "48198967265"
+      "evidence": "46 whole-run download observations, but all usage download markers are empty, so compressed usage ZIP size remains unverified. Do not compare different grains.",
+      "run_id": "48229759836"
     },
     {
       "id": "workflow-run-head-sha-filter",
@@ -858,29 +858,29 @@
       "title": "Fit summed proxy time by synthetic session workload cohort",
       "status": "blocked",
       "priority": 91,
-      "evidence": "Two anonymous workflow cohorts; higher proxy time accompanies higher request count and output totals (Spearman with summed output 0.993). Need broader paired evidence and a joint workload fit before changing the per-request clock.",
+      "evidence": "The successful Copilot session proxy median is ~53% lower in simulation; need paired workload cohorts before isolating latency rather than request count and output.",
       "pr": null,
-      "run_id": "48222206510",
+      "run_id": "48229759836",
       "latest_comparison": {
-        "run_id": "48222206510",
-        "sample_size": 38,
+        "sample_size": 31,
+        "run_id": "48229759836",
         "source": {
-          "p5": 22012.95,
-          "p25": 189172.25,
-          "p50": 288927,
-          "p75": 352293.75,
-          "p95": 444569.6
+          "p5": 20556.5,
+          "p25": 153842.5,
+          "p50": 274321,
+          "p75": 355777,
+          "p95": 460005
         },
         "simulator": {
-          "p5": 31851,
-          "p25": 78510,
-          "p50": 130700,
-          "p75": 207324,
-          "p95": 417343
+          "p5": 31135,
+          "p25": 77534,
+          "p50": 129926,
+          "p75": 206218.5,
+          "p95": 416327.6
         },
         "deviation": {
-          "p50": -0.5476,
-          "p95": -0.0612
+          "p50": -0.52637,
+          "p95": -0.09495
         }
       }
     },
@@ -889,30 +889,30 @@
       "kind": "realism",
       "title": "Match session output-token totals by workload cohort",
       "status": "todo",
-      "priority": 81,
-      "evidence": "Fresh success cohort differs from the synthetic workload at session grain; validate the larger output totals across more workflows before changing token generation.",
+      "priority": 95,
+      "evidence": "Successful Copilot agent-phase proxy output totals differ at p50 and p95; check request count and output per request jointly before changing generation.",
       "pr": null,
-      "run_id": "48222206510",
+      "run_id": "48229759836",
       "latest_comparison": {
-        "run_id": "48222206510",
-        "sample_size": 38,
+        "sample_size": 31,
+        "run_id": "48229759836",
         "source": {
-          "p5": 4119.3,
-          "p25": 42705.25,
-          "p50": 62927,
-          "p75": 76885.5,
-          "p95": 101440.55
+          "p5": 4109,
+          "p25": 34561,
+          "p50": 62402,
+          "p75": 79854.5,
+          "p95": 104025.5
         },
         "simulator": {
-          "p5": 5352,
-          "p25": 14455,
-          "p50": 24893,
-          "p75": 39701,
-          "p95": 82726
+          "p5": 5317,
+          "p25": 14405,
+          "p50": 24571,
+          "p75": 39605,
+          "p95": 81744.1
         },
         "deviation": {
-          "p50": -0.6044,
-          "p95": -0.1845
+          "p50": -0.60625,
+          "p95": -0.21419
         }
       }
     },
@@ -921,30 +921,30 @@
       "kind": "realism",
       "title": "Check proxy AI Credit differences across workload cohorts",
       "status": "todo",
-      "priority": 80,
-      "evidence": "Fresh success-only comparison; validate across more workflows before changing pricing.",
+      "priority": 96,
+      "evidence": "Successful Copilot agent-phase proxy AIC median is ~75% lower in simulation; validate across workload cohorts and cost coverage before changing the joint generator.",
       "pr": null,
-      "run_id": "48222206510",
+      "run_id": "48229759836",
       "latest_comparison": {
-        "run_id": "48222206510",
-        "sample_size": 38,
+        "sample_size": 31,
+        "run_id": "48229759836",
         "source": {
-          "p5": 0.8892,
-          "p25": 3.2306,
-          "p50": 6.0535,
-          "p75": 7.6219,
-          "p95": 11.4386
+          "p5": 0.8682,
+          "p25": 2.828,
+          "p50": 5.9757,
+          "p75": 7.4246,
+          "p95": 11.5254
         },
         "simulator": {
-          "p5": 0.6635,
-          "p25": 0.8897,
-          "p50": 1.5181,
-          "p75": 5.2964,
-          "p95": 12.0522
+          "p5": 0.6574,
+          "p25": 0.882,
+          "p50": 1.5177,
+          "p75": 5.2906,
+          "p95": 11.6002
         },
         "deviation": {
-          "p50": -0.7492,
-          "p95": 0.0536
+          "p50": -0.74602,
+          "p95": 0.00649
         }
       }
     },
@@ -1026,11 +1026,11 @@
       "id": "git-commit-object",
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/git/commits/{sha}",
-      "status": "todo",
+      "status": "done",
       "priority": 62,
-      "pr": null,
-      "evidence": "Hosted inventory requires a matching commit SHA and tree SHA. The /commits/{ref} route does not serve the Git object route; no response ETag or conditional semantics there.",
-      "run_id": "48222206510"
+      "pr": "[simulator-realism] Simulate Git commit object reads",
+      "evidence": "Previously absent. 3,018 synthetic revisions from 6,144 runs resolve and chain in API tests. Reuses existing revision-size fit; tree listing and pinned source reads remain follow-ups.",
+      "run_id": "48229759836"
     },
     {
       "id": "repository-installation-lookup",
@@ -1041,6 +1041,16 @@
       "pr": null,
       "evidence": "Reusable ingestion API does not resolve the repository installation; hosted inventory tests use a dedicated stub. This lookup differs from listing installation repositories.",
       "run_id": "48222206510"
+    },
+    {
+      "id": "revision-group-tail-cohorts",
+      "kind": "realism",
+      "title": "Validate runs-per-revision tail across workflow cohorts",
+      "status": "todo",
+      "priority": 67,
+      "pr": null,
+      "run_id": "48229759836",
+      "evidence": "Current p95 2 across 26 observed branch-local SHA groups; rolling per-window p95 3 across 54, versus simulator p95 4. Validate selection and censoring across additional cohorts before refitting."
     }
   ]
 }

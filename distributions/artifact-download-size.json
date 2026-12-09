@@ -51,7 +51,7 @@
     },
     {
       "start": "2026-12-08T12:02:26Z",
-      "end": "2026-12-08T23:42:22Z"
+      "end": "2026-12-09T03:31:21Z"
     }
   ],
   "notes": "The mined summary reports a whole-run download, not the compressed usage ZIP. Neither raw provider redirect responses nor compressed usage ZIP lengths were retained. The fit is descriptive only. Overlapping prior windows retain provenance; pooling historical aggregate-only fits would double-count unknown attempts.",
@@ -123,5 +123,77 @@
       "method": "in-sample KS distance",
       "value": 0.079719
     }
+  },
+  "latest_measurement": {
+    "run_id": "48229759836",
+    "outcome": "proposed",
+    "source_repositories": [
+      "github/gh-aw"
+    ],
+    "fitted_at": "2026-12-09T04:56:43Z",
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "family": "bounded empirical inverse CDF",
+    "parameters": {
+      "probabilities": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "values": [
+        140378,
+        539691,
+        759834.25,
+        1005068,
+        1227367.5,
+        1833700.25,
+        1873126
+      ]
+    },
+    "sample_size": 46,
+    "evidence_window": {
+      "start": "2026-12-08T17:06:38Z",
+      "end": "2026-12-09T03:31:21Z",
+      "basis": "Actions creation time of completed attempts with recorded whole-run download bytes, not usage ZIP lengths"
+    },
+    "quantiles": {
+      "p5": 539691,
+      "p25": 759834.25,
+      "p50": 1005068,
+      "p75": 1227367.5,
+      "p95": 1833700.25
+    },
+    "retained_window_union": [
+      {
+        "start": "2026-12-07T15:15:47Z",
+        "end": "2026-12-08T06:34:43Z"
+      },
+      {
+        "start": "2026-12-08T12:02:26Z",
+        "end": "2026-12-09T03:31:21Z"
+      }
+    ],
+    "goodness_of_fit": {
+      "method": "in-sample maximum absolute CDF error",
+      "value": 0.087671
+    },
+    "simulator": {
+      "before_and_after": {
+        "sample_size": 600,
+        "quantiles": {
+          "p5": 646.95,
+          "p25": 1940.5,
+          "p50": 2566.5,
+          "p75": 3149.25,
+          "p95": 4281.95
+        }
+      },
+      "comparable_grain": false,
+      "relative_deviation": {}
+    },
+    "notes": "Observational one-repository sample; not fleet-representative. No workload generator change in this proposal. Simulator values describe only compressed usage ZIPs. Download markers were empty; real compressed archive size is unavailable. Prior aggregate scopes may differ and windows overlap; retained-window union is provenance only, not pooled n."
   }
 }

@@ -47,7 +47,7 @@
   "retained_window_union": [
     {
       "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-08T20:19:15Z"
+      "end": "2026-12-09T03:31:21Z"
     }
   ],
   "notes": "Current slice only; retained windows track provenance and earlier fit aggregates are not pooled without deduplicable raw observations. Elapsed time is updated_at minus started_at with ordered timestamps. Single-source sample is not fleet-representative.",
@@ -120,5 +120,76 @@
       "method": "in-sample KS distance",
       "value": 0.081247
     }
+  },
+  "latest_measurement": {
+    "run_id": "48229759836",
+    "outcome": "proposed",
+    "source_repositories": [
+      "github/gh-aw"
+    ],
+    "fitted_at": "2026-12-09T04:56:43Z",
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "family": "bounded empirical inverse CDF",
+    "parameters": {
+      "probabilities": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "values": [
+        441000,
+        491750,
+        597750,
+        699500,
+        852000,
+        1000000,
+        1139000
+      ]
+    },
+    "sample_size": 46,
+    "evidence_window": {
+      "start": "2026-12-08T17:06:38Z",
+      "end": "2026-12-09T03:31:21Z",
+      "basis": "Actions creation time of completed attempts with ordered Actions timestamps"
+    },
+    "quantiles": {
+      "p5": 491750,
+      "p25": 597750,
+      "p50": 699500,
+      "p75": 852000,
+      "p95": 1000000
+    },
+    "retained_window_union": [
+      {
+        "start": "2026-12-07T14:14:48Z",
+        "end": "2026-12-09T03:31:21Z"
+      }
+    ],
+    "goodness_of_fit": {
+      "method": "in-sample maximum absolute CDF error",
+      "value": 0.069063
+    },
+    "simulator": {
+      "before_and_after": {
+        "sample_size": 8000,
+        "quantiles": {
+          "p5": 0,
+          "p25": 0,
+          "p50": 0,
+          "p75": 0,
+          "p95": 0
+        }
+      },
+      "comparable_grain": true,
+      "relative_deviation": {
+        "p50": -1,
+        "p95": -1
+      }
+    },
+    "notes": "Observational one-repository sample; not fleet-representative. No workload generator change in this proposal. Prior aggregate scopes may differ and windows overlap; retained-window union is provenance only, not pooled n."
   }
 }

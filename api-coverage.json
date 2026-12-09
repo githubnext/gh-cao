@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "1162ee11eb4a5fb1c0db7d1fad7bae5b6399f8e1",
-  "run_id": "48222206510",
+  "source_sha": "950e27b688d240fcecd09fea20e242e5b7ff4b0f",
+  "run_id": "48229759836",
   "outcome": "proposed",
-  "scan": "Compared seven upstream commits since the retained SHA. Hosted inventory adds commit-to-tree and repository installation reads. Updated tree and pinned contents consumers, and verified prior artifact redirect coverage in the checkout. This proposal changes UAS timing only; routes and transport contracts are unchanged.",
+  "scan": "Compared four upstream commits since retained source SHA via the GitHub compare API (the checkout is shallow). The affected simulator changes normalize repository names and update tool timing; they introduce no additional routes. Cross-checked the hosted inventory adapter and marketplace tree use. This proposal adds one history API route; tree, blob, and ref routes are unchanged.",
   "common_http": {
     "faults": [
       "healthy",
@@ -21,7 +21,7 @@
       "Retry-After"
     ],
     "pagination": "History Link next on multi-page repository and run lists.",
-    "conditional_requests": "Ingestion repository, issue, and PR detail support response-derived ETags and bodyless 304 for matching If-None-Match (including weak/list/wildcard). Common quota and fault windows apply. Git ref revalidation is still not covered. Proposed direct workflow run detail also supports ETag/304. Proposed attempt job pages use the same response ETags and conditional GET behavior. Historical artifact listings use ETags and the redirect storage endpoint serves ZIP content with ETags; the no-store redirect has no ETag."
+    "conditional_requests": "Ingestion repository, issue, and PR detail support response-derived ETags and bodyless 304 for matching If-None-Match (including weak/list/wildcard). Common quota and fault windows apply. Git ref revalidation is still not covered. Proposed direct workflow run detail also supports ETag/304. Proposed attempt job pages use the same response ETags and conditional GET behavior. Historical artifact listings use ETags and the redirect storage endpoint serves ZIP content with ETags; the no-store redirect has no ETag. Historical Git commit objects now support strong ETags and bodyless conditional 304 under the same middleware."
   },
   "entries": [
     {
@@ -162,7 +162,8 @@
         "server/internal/collectnative/inventory_source.go",
         "server/internal/githubapp/client.go",
         "server/internal/repositorymemory/remote.go",
-        "server/internal/server/repository_memory.go"
+        "server/internal/server/repository_memory.go",
+        "server/internal/marketplace/resolve.go"
       ],
       "coverage": "Ingestion simulator deliberately returns 404 for Git tree reads. Hosted inventory validates matching tree SHA, truncation, entry modes and bounded size.",
       "backlog_id": "git-tree"
@@ -713,12 +714,17 @@
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/git/commits/{sha}",
-      "status": "missing",
+      "status": "simulated",
       "consuming_sources": [
         "server/internal/collectnative/inventory_source.go"
       ],
-      "coverage": "Hosted inventory requires a matching commit SHA and tree SHA. The /commits/{ref} route does not serve the Git object route; no response ETag or conditional semantics there.",
-      "backlog_id": "git-commit-object"
+      "coverage": "Ingestion history GET takes a full lowercase SHA from the same repository branch head or workflow history. Returns Git-shaped commit, parent and tree identities, actor and timestamp. Strong body ETag, weak/list/wildcard If-None-Match, 304, 404/405, shared rate headers/quota and fault windows, no pagination. Tree SHA is synthetic; tree, blob and ref reads are not added. Gateway/Fleet unchanged.",
+      "backlog_id": "git-commit-object",
+      "simulator_sources": [
+        "server/internal/simulator/api.go",
+        "server/internal/simulator/history_git_commit.go",
+        "server/internal/simulator/history_revisions.go"
+      ]
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/installation",

@@ -108,11 +108,78 @@
   "retained_window_union": [
     {
       "start": "2026-12-08T14:58:39Z",
-      "end": "2026-12-08T23:18:53Z"
-    },
-    {
-      "start": "2026-12-09T03:31:21Z",
       "end": "2026-12-09T03:31:21Z"
     }
-  ]
+  ],
+  "latest_measurement": {
+    "run_id": "48229759836",
+    "outcome": "proposed",
+    "source_repositories": [
+      "github/gh-aw"
+    ],
+    "fitted_at": "2026-12-09T04:56:43Z",
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "family": "bounded empirical inverse CDF",
+    "parameters": {
+      "probabilities": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "values": [
+        0.7975,
+        0.8682,
+        2.828,
+        5.9757,
+        7.4246,
+        11.5254,
+        13.8317
+      ]
+    },
+    "sample_size": 31,
+    "evidence_window": {
+      "start": "2026-12-08T17:06:46Z",
+      "end": "2026-12-09T03:31:21Z",
+      "basis": "Actions creation time of identity-matched successful Copilot attempts with a timed, version-1 root UAS session; deduplicated successful agent-phase proxy requests excluding explicit non-agent purposes and child ownership"
+    },
+    "quantiles": {
+      "p5": 0.8682,
+      "p25": 2.828,
+      "p50": 5.9757,
+      "p75": 7.4246,
+      "p95": 11.5254
+    },
+    "retained_window_union": [
+      {
+        "start": "2026-12-08T14:58:39Z",
+        "end": "2026-12-09T03:31:21Z"
+      }
+    ],
+    "goodness_of_fit": {
+      "method": "in-sample maximum absolute CDF error",
+      "value": 0.08331
+    },
+    "simulator": {
+      "before_and_after": {
+        "sample_size": 6027,
+        "quantiles": {
+          "p5": 0.6574,
+          "p25": 0.882,
+          "p50": 1.5177,
+          "p75": 5.2906,
+          "p95": 11.6002
+        }
+      },
+      "comparable_grain": true,
+      "relative_deviation": {
+        "p50": -0.74602,
+        "p95": 0.00649
+      }
+    },
+    "notes": "Observational one-repository sample; not fleet-representative. No workload generator change in this proposal. Prior aggregate scopes may differ and windows overlap; retained-window union is provenance only, not pooled n."
+  }
 }

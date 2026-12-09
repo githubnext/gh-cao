@@ -1,0 +1,72 @@
+{
+  "id": "git-commit-object",
+  "run_id": "48229759836",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Simulate Git commit object reads",
+  "scope": "One ingestion-history Git Database commit GET. No new PRNG draws, tree endpoint, or production inventory validation change.",
+  "coverage": "Ingestion history GET takes a full lowercase SHA from the same repository branch head or workflow history. Returns Git-shaped commit, parent and tree identities, actor and timestamp. Strong body ETag, weak/list/wildcard If-None-Match, 304, 404/405, shared rate headers/quota and fault windows, no pagination. Tree SHA is synthetic; tree, blob and ref reads are not added. Gateway/Fleet unchanged.",
+  "goodness_of_fit": {
+    "method": "maximum in-sample category frequency error after rounding",
+    "value": 4.6e-7
+  },
+  "simulator": {
+    "runs_list_before": {
+      "sample_size": 16069,
+      "quantiles": {
+        "p5": 1,
+        "p25": 2,
+        "p50": 2,
+        "p75": 2,
+        "p95": 4
+      }
+    },
+    "commit_objects_before": {
+      "sample_size": 0,
+      "quantiles": null
+    },
+    "commit_objects_after": {
+      "sample_size": 3018,
+      "quantiles": {
+        "p5": 1,
+        "p25": 2,
+        "p50": 2,
+        "p75": 2,
+        "p95": 4
+      },
+      "category_counts": [
+        545,
+        2045,
+        203,
+        225
+      ],
+      "max_absolute_frequency_delta_vs_production_fit": 0.004165
+    },
+    "production_fit": {
+      "sample_size": 28,
+      "category_counts": [
+        5,
+        19,
+        2,
+        2
+      ],
+      "evidence_window": {
+        "start": "2026-12-07T20:23:26Z",
+        "end": "2026-12-08T06:34:43Z"
+      }
+    }
+  },
+  "observed": {
+    "p5": 1,
+    "p25": 1,
+    "p50": 2,
+    "p75": 2,
+    "p95": 2
+  },
+  "history": [
+    {
+      "run_id": "48229759836",
+      "outcome": "proposed",
+      "validation": "gofmt, go vet, simulator + enterprise + collectnative + CLI package tests pass."
+    }
+  ]
+}

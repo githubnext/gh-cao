@@ -61,5 +61,76 @@
       "start": "2026-12-08T17:00:15Z",
       "end": "2026-12-09T03:31:21Z"
     }
-  ]
+  ],
+  "latest_measurement": {
+    "run_id": "48229759836",
+    "outcome": "proposed",
+    "source_repositories": [
+      "github/gh-aw"
+    ],
+    "fitted_at": "2026-12-09T04:56:43Z",
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "family": "bounded empirical inverse CDF",
+    "parameters": {
+      "probabilities": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "values": [
+        5,
+        5,
+        10.5,
+        15,
+        18,
+        29.5,
+        33
+      ]
+    },
+    "sample_size": 31,
+    "evidence_window": {
+      "start": "2026-12-08T17:06:46Z",
+      "end": "2026-12-09T03:31:21Z",
+      "basis": "Actions creation time of identity-matched successful Copilot attempts with a timed, version-1 root UAS session"
+    },
+    "quantiles": {
+      "p5": 5,
+      "p25": 10.5,
+      "p50": 15,
+      "p75": 18,
+      "p95": 29.5
+    },
+    "retained_window_union": [
+      {
+        "start": "2026-12-08T17:00:15Z",
+        "end": "2026-12-09T03:31:21Z"
+      }
+    ],
+    "goodness_of_fit": {
+      "method": "in-sample maximum absolute CDF error",
+      "value": 0.086022
+    },
+    "simulator": {
+      "before_and_after": {
+        "sample_size": 6027,
+        "quantiles": {
+          "p5": 4,
+          "p25": 8,
+          "p50": 12,
+          "p75": 16,
+          "p95": 25
+        }
+      },
+      "comparable_grain": true,
+      "relative_deviation": {
+        "p50": -0.2,
+        "p95": -0.15254
+      }
+    },
+    "notes": "Observational one-repository sample; not fleet-representative. No workload generator change in this proposal. Prior aggregate scopes may differ and windows overlap; retained-window union is provenance only, not pooled n."
+  }
 }

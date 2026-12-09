@@ -16,6 +16,10 @@
     {
       "start": "2026-12-07T16:25:03Z",
       "end": "2026-12-08T16:50:19Z"
+    },
+    {
+      "start": "2026-12-08T17:06:38Z",
+      "end": "2026-12-09T03:31:21Z"
     }
   ],
   "previous_fit": {
@@ -58,5 +62,55 @@
       "p95": 0
     },
     "relative_deviation_after": {}
+  },
+  "latest_measurement": {
+    "run_id": "48229759836",
+    "outcome": "proposed",
+    "source_repositories": [
+      "github/gh-aw"
+    ],
+    "fitted_at": "2026-12-09T04:56:43Z",
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "family": null,
+    "parameters": null,
+    "sample_size": 46,
+    "evidence_window": {
+      "start": "2026-12-08T17:06:38Z",
+      "end": "2026-12-09T03:31:21Z",
+      "basis": "Actions creation time of completed attempts with ordered Actions timestamps"
+    },
+    "quantiles": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 0,
+      "p95": 0
+    },
+    "retained_window_union": [
+      {
+        "start": "2026-12-07T16:25:03Z",
+        "end": "2026-12-08T16:50:19Z"
+      },
+      {
+        "start": "2026-12-08T17:06:38Z",
+        "end": "2026-12-09T03:31:21Z"
+      }
+    ],
+    "goodness_of_fit": null,
+    "simulator": {
+      "before_and_after": {
+        "sample_size": 8000,
+        "quantiles": {
+          "p5": 0,
+          "p25": 0,
+          "p50": 0,
+          "p75": 0,
+          "p95": 0
+        }
+      },
+      "comparable_grain": true,
+      "relative_deviation": {}
+    },
+    "notes": "Observational one-repository sample; not fleet-representative. No workload generator change in this proposal. Zero spread at observed timestamp resolution; not a stochastic fit. Prior aggregate scopes may differ and windows overlap; retained-window union is provenance only, not pooled n."
   }
 }
