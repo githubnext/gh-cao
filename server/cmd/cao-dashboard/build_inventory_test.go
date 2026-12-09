@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -107,6 +108,9 @@ func TestReviewedInventoryFromGitBuildsDeclaredCampaignAtPinnedRevision(t *testi
 }
 
 func TestWriteInventoryFileCreatesOwnerOnlyFile(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("POSIX permission bits are not enforced on Windows")
+	}
 	path := filepath.Join(t.TempDir(), "inventory.json")
 	content := []byte(`{"inventory":true}`)
 	if err := writeInventoryFile(path, content); err != nil {
