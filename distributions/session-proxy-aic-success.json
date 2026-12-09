@@ -167,5 +167,119 @@
       "value": 0.07408
     }
   },
-  "notes": "Measured proxy inference AIC, not complete billable run AIC or an accounting claim about unknown-purpose requests. Previous measurements need wider workflow coverage before generalizing."
+  "notes": "Measured proxy inference AIC, not complete billable run AIC or an accounting claim about unknown-purpose requests. Previous measurements need wider workflow coverage before generalizing.",
+  "latest_measurement": {
+    "run_id": "48248525886",
+    "outcome": "no-change",
+    "fitted_at": "2026-12-09T07:11:49Z",
+    "source_repositories": [
+      "one configured public gh-aw source (coordinate omitted)"
+    ],
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "family": "bounded empirical inverse CDF",
+    "parameters": {
+      "probabilities": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "values": [
+        0.6626,
+        0.7338,
+        1.0766,
+        4.6152,
+        7.329,
+        11.8928,
+        13.8317
+      ]
+    },
+    "sample_size": 27,
+    "evidence_window": {
+      "start": "2026-12-08T18:12:05Z",
+      "end": "2026-12-09T06:43:48Z",
+      "basis": "Actions creation time of identity-matched successful Copilot attempts with a timed, version-1 UAS root session and keyed successful agent-phase proxy inference observations; routing classification excluded."
+    },
+    "quantiles": {
+      "p5": 0.7338,
+      "p25": 1.0766,
+      "p50": 4.6152,
+      "p75": 7.329,
+      "p95": 11.8928
+    },
+    "goodness_of_fit": {
+      "method": "in-sample KS distance (including jump limits)",
+      "value": 0.096897,
+      "lognormal_comparison_ks": 0.180459
+    },
+    "retained_window_union": [
+      {
+        "start": "2026-12-08T14:58:39Z",
+        "end": "2026-12-09T06:43:48Z"
+      }
+    ],
+    "simulator": {
+      "sample_size": 6027,
+      "before": {
+        "p5": 0.6574,
+        "p25": 0.882,
+        "p50": 1.5177,
+        "p75": 5.2906,
+        "p95": 11.6002
+      },
+      "after": {
+        "p5": 0.6574,
+        "p25": 0.882,
+        "p50": 1.5177,
+        "p75": 5.2906,
+        "p95": 11.6002
+      },
+      "relative_deviation": {
+        "p50": -0.67115,
+        "p95": -0.0246
+      }
+    },
+    "rolling_fit": {
+      "family": "bounded quantile sketch of weighted marginal CDF",
+      "parameters": {
+        "probabilities": [
+          0,
+          0.05,
+          0.25,
+          0.5,
+          0.75,
+          0.95,
+          1
+        ],
+        "values": [
+          0.662594,
+          0.7948,
+          2.1713,
+          4.9557,
+          7.5818,
+          11.8548,
+          13.832
+        ]
+      },
+      "quantiles": {
+        "p5": 0.7948,
+        "p25": 2.1713,
+        "p50": 4.9557,
+        "p75": 7.5818,
+        "p95": 11.8548
+      },
+      "sample_size": 49,
+      "retained_aggregate_n": 43,
+      "strictly_later_n": 6,
+      "evidence_window": {
+        "start": "2026-12-08T14:58:39Z",
+        "end": "2026-12-09T06:43:48Z",
+        "basis": "Actions creation time of identity-matched successful Copilot attempts with a timed, version-1 UAS root session and keyed successful agent-phase proxy inference observations; routing classification excluded."
+      },
+      "notes": "Approximate union of the prior same-scope sketch and observations strictly later than its cutoff; not an exact pooled sample or a joint fit."
+    }
+  }
 }

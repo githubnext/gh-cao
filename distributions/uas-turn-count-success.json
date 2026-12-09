@@ -63,74 +63,101 @@
     }
   ],
   "latest_measurement": {
-    "run_id": "48229759836",
-    "outcome": "proposed",
+    "run_id": "48248525886",
+    "outcome": "no-change",
+    "fitted_at": "2026-12-09T07:11:49Z",
     "source_repositories": [
-      "github/gh-aw"
+      "one configured public gh-aw source (coordinate omitted)"
     ],
-    "fitted_at": "2026-12-09T04:56:43Z",
     "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-    "family": "bounded empirical inverse CDF",
+    "family": "rounded log-normal",
     "parameters": {
-      "probabilities": [
-        0,
-        0.05,
-        0.25,
-        0.5,
-        0.75,
-        0.95,
-        1
-      ],
-      "values": [
-        5,
-        5,
-        10.5,
-        15,
-        18,
-        29.5,
-        33
-      ]
+      "mu_log": 2.470888,
+      "sigma_log": 0.588951
     },
-    "sample_size": 31,
+    "sample_size": 27,
     "evidence_window": {
-      "start": "2026-12-08T17:06:46Z",
-      "end": "2026-12-09T03:31:21Z",
-      "basis": "Actions creation time of identity-matched successful Copilot attempts with a timed, version-1 root UAS session"
+      "start": "2026-12-08T18:12:05Z",
+      "end": "2026-12-09T06:43:48Z",
+      "basis": "Actions creation time of identity-matched successful Copilot attempts with a timed, version-1 UAS root session and a root turn count."
     },
     "quantiles": {
       "p5": 5,
-      "p25": 10.5,
-      "p50": 15,
+      "p25": 7,
+      "p50": 13,
       "p75": 18,
-      "p95": 29.5
+      "p95": 27.7
+    },
+    "goodness_of_fit": {
+      "method": "in-sample KS distance (including jump limits)",
+      "value": 0.088531,
+      "empirical_sketch_comparison_ks": 0.135185
     },
     "retained_window_union": [
       {
         "start": "2026-12-08T17:00:15Z",
-        "end": "2026-12-09T03:31:21Z"
+        "end": "2026-12-09T06:43:48Z"
       }
     ],
-    "goodness_of_fit": {
-      "method": "in-sample maximum absolute CDF error",
-      "value": 0.086022
-    },
     "simulator": {
-      "before_and_after": {
-        "sample_size": 6027,
-        "quantiles": {
-          "p5": 4,
-          "p25": 8,
-          "p50": 12,
-          "p75": 16,
-          "p95": 25
-        }
+      "sample_size": 6027,
+      "before": {
+        "p5": 4,
+        "p25": 8,
+        "p50": 12,
+        "p75": 16,
+        "p95": 25
       },
-      "comparable_grain": true,
+      "after": {
+        "p5": 4,
+        "p25": 8,
+        "p50": 12,
+        "p75": 16,
+        "p95": 25
+      },
       "relative_deviation": {
-        "p50": -0.2,
-        "p95": -0.15254
+        "p50": -0.07692,
+        "p95": -0.09747
       }
     },
-    "notes": "Observational one-repository sample; not fleet-representative. No workload generator change in this proposal. Prior aggregate scopes may differ and windows overlap; retained-window union is provenance only, not pooled n."
+    "rolling_fit": {
+      "family": "bounded quantile sketch of weighted marginal CDF",
+      "parameters": {
+        "probabilities": [
+          0,
+          0.05,
+          0.25,
+          0.5,
+          0.75,
+          0.95,
+          1
+        ],
+        "values": [
+          5,
+          5,
+          9,
+          13.2581,
+          17.8065,
+          28.5726,
+          33
+        ]
+      },
+      "quantiles": {
+        "p5": 5,
+        "p25": 9,
+        "p50": 13.2581,
+        "p75": 17.8065,
+        "p95": 28.5726
+      },
+      "sample_size": 41,
+      "retained_aggregate_n": 31,
+      "strictly_later_n": 10,
+      "evidence_window": {
+        "start": "2026-12-08T17:06:46Z",
+        "end": "2026-12-09T06:43:48Z",
+        "basis": "Actions creation time of identity-matched successful Copilot attempts with a timed, version-1 UAS root session and a root turn count."
+      },
+      "notes": "Approximate union of the prior same-scope sketch and observations strictly later than its cutoff; not an exact pooled sample or a joint fit."
+    }
   }
 }

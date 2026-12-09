@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "48246195173",
+  "run_id": "48248525886",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "Proxy AIC calibration proposed for successful Copilot workloads only. Next alternate to one API-surface feature. Remaining proxy workload differences need additional cohort evidence.",
+  "last_kind": "api-surface",
+  "notes": "Repository installation lookup proposed. Alternate to one realism feature next; investigate workload cohort effects without refitting unrelated marginals.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -161,18 +161,18 @@
       "title": "Fit native workflow run elapsed time",
       "status": "todo",
       "priority": 89,
-      "evidence": "46 completed attempts with ordered timestamps: elapsed p50/p95 about 700/1000 s versus equal synthetic timestamps. Fit joint clocks, not an independent duration.",
+      "evidence": "44 completed attempts with ordered timestamps: elapsed p50/p95 620.5/950.5 s versus equal synthetic timestamps. Fit joint clocks, not an independent duration.",
       "pr": null,
-      "run_id": "48229759836",
+      "run_id": "48248525886",
       "latest_comparison": {
-        "sample_size": 46,
-        "run_id": "48229759836",
+        "run_id": "48248525886",
+        "sample_size": 44,
         "source": {
-          "p5": 491750,
-          "p25": 597750,
-          "p50": 699500,
-          "p75": 852000,
-          "p95": 1000000
+          "p5": 444450,
+          "p25": 522750,
+          "p50": 620500,
+          "p75": 734500,
+          "p95": 950500
         },
         "simulator": {
           "p5": 0,
@@ -673,15 +673,28 @@
       "priority": 90,
       "status": "todo",
       "pr": null,
-      "evidence": "Proxy request count p50 is 23% lower; check the cohort mix before changing request counts.",
-      "run_id": "48246195173",
+      "evidence": "Fresh p50/p95 are within 20%; retained marginal sketch p50 still differs from simulation by 27%. Verify the mix by workload before changing request counts.",
+      "run_id": "48248525886",
       "latest_comparison": {
-        "run_id": "48246195173",
-        "evidence_n": 26,
-        "synthetic_n": 6018,
-        "before_relative_error": {
-          "p50": -0.22581,
-          "p95": -0.18954
+        "run_id": "48248525886",
+        "sample_size": 27,
+        "source": {
+          "p5": 5,
+          "p25": 7,
+          "p50": 14,
+          "p75": 20,
+          "p95": 36.9
+        },
+        "simulator": {
+          "p5": 5,
+          "p25": 8,
+          "p50": 12,
+          "p75": 18,
+          "p95": 30
+        },
+        "deviation": {
+          "p50": -0.14286,
+          "p95": -0.18699
         }
       }
     },
@@ -864,16 +877,29 @@
       "title": "Match session output-token totals by workload cohort",
       "status": "todo",
       "priority": 95,
-      "evidence": "Output-token total p50 is 58% lower; leave generation unchanged and investigate the request count and output-per-request mix together.",
+      "evidence": "Output-token total p50 is 43% below this cohort; investigate request count and output-per-request mix together.",
       "pr": null,
-      "run_id": "48246195173",
+      "run_id": "48248525886",
       "latest_comparison": {
-        "run_id": "48246195173",
-        "evidence_n": 26,
-        "synthetic_n": 6018,
-        "before_relative_error": {
-          "p50": -0.57912,
-          "p95": -0.17188
+        "run_id": "48248525886",
+        "sample_size": 27,
+        "source": {
+          "p5": 3212.8,
+          "p25": 6851.5,
+          "p50": 43386,
+          "p75": 69644,
+          "p95": 95668
+        },
+        "simulator": {
+          "p5": 5317,
+          "p25": 14405,
+          "p50": 24571,
+          "p75": 39605,
+          "p95": 81744.1
+        },
+        "deviation": {
+          "p50": -0.43367,
+          "p95": -0.14554
         }
       }
     },
@@ -927,28 +953,28 @@
       "status": "todo",
       "priority": 76,
       "pr": null,
-      "run_id": "48222206510",
-      "evidence": "Successful-session turn counts in two workflow cohorts have a higher median than the simulator; check conditional on request-count mix before any refit.",
+      "run_id": "48248525886",
+      "evidence": "Fresh p50/p95 are within 20%; retain the cohort follow-up until replicated across workload groups.",
       "latest_comparison": {
-        "run_id": "48222206510",
-        "sample_size": 38,
+        "run_id": "48248525886",
+        "sample_size": 27,
         "source": {
           "p5": 5,
-          "p25": 11.25,
-          "p50": 16,
-          "p75": 19.75,
-          "p95": 28.45
+          "p25": 7,
+          "p50": 13,
+          "p75": 18,
+          "p95": 27.7
         },
         "simulator": {
           "p5": 4,
           "p25": 8,
           "p50": 12,
           "p75": 16,
-          "p95": 26
+          "p95": 25
         },
         "deviation": {
-          "p50": -0.25,
-          "p95": -0.0861
+          "p50": -0.07692,
+          "p95": -0.09747
         }
       }
     },
@@ -998,11 +1024,12 @@
       "id": "repository-installation-lookup",
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/installation",
-      "status": "todo",
+      "status": "done",
       "priority": 61,
-      "pr": null,
-      "evidence": "Reusable ingestion API does not resolve the repository installation; hosted inventory tests use a dedicated stub. This lookup differs from listing installation repositories.",
-      "run_id": "48222206510"
+      "pr": "[simulator-realism] Simulate repository installation lookup",
+      "evidence": "1200/1200 listed synthetic repositories resolve to the same installation; a withdrawn repository returns 404 while its metadata remains. No seeded workload changes. See features/repository-installation-lookup.json.",
+      "run_id": "48248525886",
+      "outcome": "proposed"
     },
     {
       "id": "revision-group-tail-cohorts",
@@ -1013,6 +1040,39 @@
       "pr": null,
       "run_id": "48229759836",
       "evidence": "Current p95 2 across 26 observed branch-local SHA groups; rolling per-window p95 3 across 54, versus simulator p95 4. Validate selection and censoring across additional cohorts before refitting."
+    },
+    {
+      "id": "session-proxy-aic-workload-mix",
+      "kind": "realism",
+      "title": "Validate residual session AIC gap after workload calibration",
+      "status": "blocked",
+      "priority": 92,
+      "evidence": "Observed p50 4.615 versus checked-out baseline 1.518 (67% low); p95 differs by 2.5%. Re-measure after the separate conditional AIC proposal before attributing remaining differences to workload composition.",
+      "blocked_by": "session-proxy-aic-cohorts",
+      "pr": null,
+      "run_id": "48248525886",
+      "latest_comparison": {
+        "run_id": "48248525886",
+        "sample_size": 27,
+        "source": {
+          "p5": 0.7338,
+          "p25": 1.0766,
+          "p50": 4.6152,
+          "p75": 7.329,
+          "p95": 11.8928
+        },
+        "simulator": {
+          "p5": 0.6574,
+          "p25": 0.882,
+          "p50": 1.5177,
+          "p75": 5.2906,
+          "p95": 11.6002
+        },
+        "deviation": {
+          "p50": -0.67115,
+          "p95": -0.0246
+        }
+      }
     }
   ]
 }

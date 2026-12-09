@@ -1,9 +1,9 @@
 {
   "version": 1,
   "source_sha": "29c8488377368d5702597ae0cfb559ad65ea197d",
-  "run_id": "48246195173",
+  "run_id": "48248525886",
   "outcome": "proposed",
-  "scan": "Used GitHub compare for the three commits since the retained source SHA because the checkout is shallow. Cross-checked changed simulator routing and its native inventory adapter. Git commit object reads in the existing inventory are now in the baseline; the tree remains missing. Other changes are demo client or presentation, with no GitHub API additions. This proposal changes only numbers in existing usage artifacts.",
+  "scan": "Recorded source SHA is already the checkout baseline. Rechecked the hosted native inventory consumer, App client decode, local repository routing and shared installation list. One repository installation lookup changes; reviewed Git tree, Git blob and Git ref reads remain missing or partial.",
   "common_http": {
     "faults": [
       "healthy",
@@ -21,7 +21,7 @@
       "Retry-After"
     ],
     "pagination": "History Link next on multi-page repository and run lists.",
-    "conditional_requests": "Ingestion repository, issue, and PR detail support response-derived ETags and bodyless 304 for matching If-None-Match (including weak/list/wildcard). Common quota and fault windows apply. Git ref revalidation is still not covered. Proposed direct workflow run detail also supports ETag/304. Proposed attempt job pages use the same response ETags and conditional GET behavior. Historical artifact listings use ETags and the redirect storage endpoint serves ZIP content with ETags; the no-store redirect has no ETag. Historical Git commit objects now support strong ETags and bodyless conditional 304 under the same middleware."
+    "conditional_requests": "Ingestion repository, issue, and PR detail support response-derived ETags and bodyless 304 for matching If-None-Match (including weak/list/wildcard). Common quota and fault windows apply. Git ref revalidation is still not covered. Proposed direct workflow run detail also supports ETag/304. Proposed attempt job pages use the same response ETags and conditional GET behavior. Historical artifact listings use ETags and the redirect storage endpoint serves ZIP content with ETags; the no-store redirect has no ETag. Historical Git commit objects now support strong ETags and bodyless conditional 304 under the same middleware. Repository installation lookup shares the same conditional GET behavior and core repo quota."
   },
   "entries": [
     {
@@ -728,13 +728,18 @@
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/installation",
-      "status": "missing",
+      "status": "simulated",
       "consuming_sources": [
         "server/internal/githubapp/scoped_token.go",
         "server/internal/server/native_collecting.go"
       ],
-      "coverage": "Reusable ingestion API does not resolve the repository installation; hosted inventory tests use a dedicated stub. This lookup differs from listing installation repositories.",
-      "backlog_id": "repository-installation-lookup"
+      "coverage": "Ingestion API GET returns the single synthetic installation for exact current member coordinates. Archived and renamed repositories retain installation identity; unknown, deleted, retired, and withdrawn coordinates return 404. Non-GET on a covered member returns 405. Strong ETag and bodyless conditional 304; common metering, rate headers and fault windows; no pagination, real authorization, or external lookup.",
+      "backlog_id": "repository-installation-lookup",
+      "simulator_sources": [
+        "server/internal/simulator/api.go",
+        "server/internal/simulator/history.go",
+        "server/internal/simulator/repository_installation.go"
+      ]
     }
   ]
 }

@@ -1,0 +1,32 @@
+{
+  "id": "repository-installation-lookup",
+  "run_id": "48248525886",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Simulate repository installation lookup",
+  "scope": "Ingestion API GET returns the single synthetic installation for exact current member coordinates. Archived and renamed repositories retain installation identity; unknown, deleted, retired, and withdrawn coordinates return 404. Non-GET on a covered member returns 405. Strong ETag and bodyless conditional 304; common metering, rate headers and fault windows; no pagination, real authorization, or external lookup.",
+  "source_sha": "29c8488377368d5702597ae0cfb559ad65ea197d",
+  "goodness_of_fit": null,
+  "fit_note": "Scenario-defined installation membership is structural, not an estimated probability; observed workload fits below did not change the generator.",
+  "api_comparison": {
+    "listed_repositories": 1200,
+    "before": "Generic repository response, not an installation; no membership check.",
+    "after_valid_installation_responses": 1200,
+    "withdrawn_status_after": 404
+  },
+  "workload_fit_metrics": [
+    "agent-request-count-success",
+    "run-conclusion",
+    "run-elapsed-time",
+    "run-queue-time",
+    "session-output-token-total",
+    "session-proxy-aic-success",
+    "uas-turn-count-success"
+  ],
+  "history": [
+    {
+      "run_id": "48248525886",
+      "outcome": "proposed",
+      "validation": "gofmt, Go vet, diff-scoped Go lint, simulator/enterprise/native collector/dashboard CLI tests passed; 6027 seeded successful-session measurements identical before/after."
+    }
+  ]
+}
