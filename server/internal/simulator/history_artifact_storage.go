@@ -55,7 +55,7 @@ func (s Scenario) serveHistoryArtifactStorage(w http.ResponseWriter, r *http.Req
 	}
 	id, ok := strings.CutSuffix(parts[2], ".zip")
 	repository := parts[0] + "/" + parts[1]
-	_, _, run, found := s.historyRunByID(repository, id)
+	index, _, run, found := s.historyRunByID(repository, id)
 	if !ok || !found {
 		writeNotFound(w)
 		return
@@ -69,5 +69,5 @@ func (s Scenario) serveHistoryArtifactStorage(w http.ResponseWriter, r *http.Req
 		writeHistoryRunsError(w, http.StatusGone, errHistoryArtifactExpired.Error())
 		return
 	}
-	s.serveHistoryUsageZIP(w, r, repository, run, true)
+	s.serveHistoryUsageZIP(w, r, index, run, true)
 }

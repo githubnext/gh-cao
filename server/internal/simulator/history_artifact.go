@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"strconv"
 	"time"
 )
 
@@ -111,7 +112,7 @@ func (s Scenario) serveHistoryArtifactDownload(writer http.ResponseWriter, reque
 		writeNotFound(writer)
 		return
 	}
-	_, _, run, ok := s.historyRunByID(repository, parts[0])
+	index, _, run, ok := s.historyRunByID(repository, parts[0])
 	if !ok {
 		writeNotFound(writer)
 		return
@@ -126,16 +127,16 @@ func (s Scenario) serveHistoryArtifactDownload(writer http.ResponseWriter, reque
 		return
 	}
 	if storageOrigin != "" {
-		writer.Header().Set("Location", storageOrigin+historyArtifactStoragePrefix+repository+"/"+parts[0]+".zip")
+		writer.Header().Set("Location", storageOrigin+historyArtifactStoragePrefix+s.historyRepositoryName(index)+"/"+strconv.FormatInt(run.ID, 10)+".zip")
 		writer.Header().Set("Cache-Control", "no-store")
 		writer.WriteHeader(http.StatusFound)
 		return
 	}
-	s.serveHistoryUsageZIP(writer, request, repository, run, false)
+	s.serveHistoryUsageZIP(writer, request, index, run, false)
 }
 
-func (s Scenario) serveHistoryUsageZIP(writer http.ResponseWriter, request *http.Request, repository string, run HistoricalRun, storage bool) {
-	archive, err := historyUsageArchive(repository, run, s.Seed)
+func (s Scenario) serveHistoryUsageZIP(writer http.ResponseWriter, request *http.Request, repositoryIndex int, run HistoricalRun, storage bool) {
+	archive, err := historyUsageArchive(s.historyRepositoryName(repositoryIndex), run, s.Seed)
 	if err != nil {
 		writeHistoryRunsError(writer, http.StatusInternalServerError, "Invalid synthetic usage archive")
 		return

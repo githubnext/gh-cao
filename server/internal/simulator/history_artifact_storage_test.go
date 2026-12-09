@@ -143,7 +143,7 @@ func TestHistoryArtifactRedirectNativeCollector(t *testing.T) {
 func TestHistoryArtifactRedirectPreservesZIPBytes(t *testing.T) {
 	const count = 600
 	const origin = "https://127.0.0.1:8443"
-	scenario := Scenario{Name: "artifact-redirect-cohort", Seed: 42, Repositories: 3,
+	scenario := Scenario{Name: "artifact-redirect-cohort", Seed: 42, Repositories: 3, RenameRepositories: true,
 		History: &History{Days: 2, RunsPerDay: 100, AsOf: "2026-12-01T00:00:00Z"}}
 	direct := newUsageArtifactAPI(t, scenario)
 	api, storage, err := NewAPIHandlerWithArtifactRedirects(scenario, 1, origin)
@@ -155,10 +155,17 @@ func TestHistoryArtifactRedirectPreservesZIPBytes(t *testing.T) {
 		t.Fatal(err)
 	}
 	for i := range count {
-		path := fmt.Sprintf("/repos/%s/actions/artifacts/%d/zip", repositoryName(i/200), i+1)
+		repository := repositoryName(i / 200)
+		if i < 200 {
+			repository += "-renamed"
+		}
+		path := fmt.Sprintf("/repos/%s/actions/artifacts/%d/zip", repository, i+1)
 		zip := requestUsageArtifact(t, direct, http.MethodGet, path, "", http.StatusOK)
 		res := requestUsageArtifact(t, api, http.MethodGet, path, "", http.StatusFound)
 		dest := res.Header().Get("Location")
+		if want := fmt.Sprintf("%s/synthetic-artifacts/%s/%d.zip", origin, repository, i+1); dest != want {
+			t.Fatalf("artifact %d: redirect = %q, want %q", i+1, dest, want)
+		}
 		if repeated := requestUsageArtifact(t, restarted, http.MethodGet, path, "", http.StatusFound); repeated.Header().Get("Location") != dest {
 			t.Fatal("redirect changed across restarts for the same synthetic artifact")
 		}
