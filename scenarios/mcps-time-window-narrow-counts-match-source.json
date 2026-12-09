@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "mcps-time-window-narrow-counts-match-source",
+  "area": "mcps-skills",
+  "task": "On MCP activity, narrow the horizon from 1 week to 1h, 6h, 24h, 3d and 30d and compare Top MCP tools call totals with the tools source",
+  "persona": "Platform engineer checking MCP load in a recent incident window",
+  "expected": "Top MCP tools totals follow the time window and match direct mcp.tool_call counts",
+  "dimensions": {
+    "time_window": "1h-6h-24h-3d-30d",
+    "entity": "mcp-top-tools",
+    "path": "mcps-horizon-select",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "mcps-skills-engines-usage-default",
+  "status": "active",
+  "created_run_id": "48208585537",
+  "runs": [
+    {
+      "run_id": "48208585537",
+      "source_sha": "9ad16fe2cba11ce3d27e08cd484b61b7cff75730",
+      "evaluated_at": "2026-12-09-02-10-00",
+      "outcome": "pass",
+      "note": "Totals consistent with direct source counts across windows; no error spans."
+    }
+  ]
+}
