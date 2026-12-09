@@ -94,6 +94,28 @@ describe('action-validator debug logging', () => {
     );
   });
 
+  it('logs why CLI tokenization failed without logging the command', async () => {
+    const { parseCliActionTokens, output } = await loadActionValidatorWithDebug('?debug=action-validator');
+
+    expect(parseCliActionTokens('gh cao query "secret-token')).toBeNull();
+    expect(parseCliActionTokens('gh cao query secret-token\\')).toBeNull();
+    expect(parseCliActionTokens('gh cao query ok')).toEqual(['gh', 'cao', 'query', 'ok']);
+
+    expect(output.debug.mock.calls).toEqual([
+      ['[cao:action-validator]', { event: 'cli-tokenization-failed', reason: 'unterminated-quote', length: 26 }],
+      ['[cao:action-validator]', { event: 'cli-tokenization-failed', reason: 'dangling-escape', length: 26 }]
+    ]);
+    expect(JSON.stringify(output.debug.mock.calls)).not.toContain('secret-token');
+  });
+
+  it('does not log tokenization failures when disabled or excluded', async () => {
+    for (const search of ['', '?debug=*,-action-validator']) {
+      const { parseCliActionTokens, output } = await loadActionValidatorWithDebug(search);
+      expect(parseCliActionTokens("gh 'oops")).toBeNull();
+      expect(output.debug).not.toHaveBeenCalled();
+    }
+  });
+
   it('never logs sensitive payload content, only scalar metadata', async () => {
     const { isReadOnlyCliAction, validWorkflowDispatchArguments, validateActionLevel, output } =
       await loadActionValidatorWithDebug('?debug=action-validator');
