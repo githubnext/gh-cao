@@ -569,6 +569,15 @@ describe('dashboard view query contracts', () => {
     expect(status.encoding.y).toEqual({ field: 'issues', type: 'quantitative', title: 'Issues' });
   });
 
+  it('counts workflow report statuses in a declarative worker query', () => {
+    const page = dashboard.pages.find((/** @type {Record<string, unknown>} */ candidate) => candidate.id === 'workflow-detail');
+    const status = /** @type {Record<string, any>} */ (viewsOf(page).find((view) => view.id === 'workflow-report-status'));
+
+    expect(status.data).toEqual({ source: 'workflow-report-status-counts', 'route-field': 'workflow-route' });
+    expect(status.encoding.x.field).toBe('outcome-status');
+    expect(status.encoding.y).toEqual({ field: 'reports', type: 'quantitative', title: 'Reports' });
+  });
+
   it('keeps campaign content data-driven through reusable views and templates', () => {
     const insights = dashboard.pages.find((/** @type {Record<string, unknown>} */ candidate) => candidate.id === 'campaign-insights');
     const problems = dashboard.pages.find((/** @type {Record<string, unknown>} */ candidate) => candidate.id === 'campaign-problems');

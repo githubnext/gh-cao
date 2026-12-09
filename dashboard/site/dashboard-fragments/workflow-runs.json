@@ -408,6 +408,24 @@
           "direction": "asc"
         }
       ]
+    },
+    {
+      "name": "workflow-report-status-counts",
+      "subject": "Count retained workflow reports by recorded adoption disposition.",
+      "objective": "Identify delivered outputs that still need an authoritative decision.",
+      "acceptance": "Each count equals the rows in workflow-reports for the same workflow route and outcome-status; missing status stays labeled unknown, and report counts are not verified impact or Value.",
+      "description": "Worker-side distribution of retained workflow reports by recorded status.",
+      "from": "workflow-reports",
+      "aggregate": {
+        "by": ["workflow-route", "outcome-status"],
+        "values": [
+          { "field": "safe-output", "as": "reports", "reducer": "count" }
+        ]
+      },
+      "order-by": [
+        { "field": "reports", "direction": "desc" },
+        { "field": "outcome-status", "direction": "asc" }
+      ]
     }
   ],
   "views": [
@@ -561,7 +579,7 @@
           "acceptance": "Adoption reflects retained lifecycle evidence and is not equated with verified impact or Value.",
           "description": "Delivery and adoption are universal lifecycle facts; impact remains separate.",
           "data": {
-            "source": "workflow-reports",
+            "source": "workflow-report-status-counts",
             "route-field": "workflow-route"
           },
           "mark": "chart",
@@ -574,9 +592,8 @@
               "title": "Status"
             },
             "y": {
-              "field": "safe-output",
+              "field": "reports",
               "type": "quantitative",
-              "aggregate": "count",
               "title": "Reports"
             }
           }

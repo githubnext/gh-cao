@@ -767,6 +767,7 @@ test('data worker avoids unavailable legacy boundaries on initial and navigated 
     const sourceNames = [
       'usage',
       'outcomes',
+      'workflow-report-status-counts',
       'findings',
       'security-findings',
       'detection-observations',
@@ -808,6 +809,11 @@ test('data worker avoids unavailable legacy boundaries on initial and navigated 
       run: '12345',
       'outcome-category': 'issue'
     });
+    expect(payload['workflow-report-status-counts'].rows).toEqual([
+      expect.objectContaining({
+        'workflow-route': expect.stringContaining('githubnext/gh-cao:'), 'outcome-status': expect.any(String), reports: 1
+      })
+    ]);
     expect(payload['security-findings'].rows).toEqual([]);
     expect(payload['work-items'].rows).toEqual([
       expect.objectContaining({ 'lifecycle-state': 'blocked' })
