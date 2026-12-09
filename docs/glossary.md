@@ -54,6 +54,10 @@ An evidence-backed warning that a workflow may be harder to control, secure, ope
 
 The persisted, per-repository queue of discovered agentic runs whose artifacts have not yet been collected, kept newest first, capped at 5,000 runs, and pruned to the collection window. Each collection pass requests artifacts for up to `--count` backlog runs, so runs deferred by the two-minute or quota ceiling still have their safe outputs, including issue references, ingested after the history cursor has moved on. See the [Architecture](https://github.com/githubnext/gh-cao/blob/main/ARCHITECTURE.md) local dashboard collection notes.
 
+## Aspire AppHost
+
+The Aspire Go AppHost in `server/aspire/` that starts the local dashboard stack for development and debugging: PostgreSQL, one-time provisioning, the site build, and `cao-dashboard serve` with its co-resident native collector. It is a development tool only. It does not change hosted deployments, `gh cao dashboard`, or the server's configuration contract, and in publish mode it is the source of the Azure Container Apps infrastructure. See [Local Dashboard with Aspire](aspire.md).
+
 ## Attributed contribution
 
 The diagnostic that evaluates a frozen operational-value function around an adoption event, and credits it only when the adopted effect survives the complete post-adoption measurement window. It remains a diagnostic beside the actor-independent primary repository measure. Attribution supports an operational claim, not exclusive causation, and zero and negative measured effects are retained. See the [Value specification](https://github.com/githubnext/gh-cao/blob/main/specs/value.md#22-delivery-adoption-survival-and-attributed-contribution).
@@ -290,6 +294,10 @@ The effective mode in which a campaign runs for an admitted target: `review`, `l
 
 A declared, bounded way for a workflow to produce an external effect, such as creating an issue or dispatching a worker. See the canonical gh-aw definition of [Safe Outputs](https://github.github.com/gh-aw/reference/glossary/#safe-outputs).
 
+## Self campaign
+
+A campaign that runs only against its own control repository. Its orchestrator and workers set `self_campaign: true` on their `shared/control.md` import, which requires the target and any safe-output repository to be the control repository and uses the job-scoped `GITHUB_TOKEN` instead of a configured app or PAT. It does not enable a campaign, grant `live` mode, or bypass policy. See [Self campaigns](authentication.md#self-campaigns).
+
 ## Session archive
 
 An independently default-off, private analytics store of approved complete unified-session traces, kept as immutable Parquet files (local DuckDB queries) or Blob objects (hosted ADX queries). It adds analytics without changing PostgreSQL schemas, canonical queries, ingestion, retention, or operational state, and cannot authorize collection or widen policy. See the [session archive specification](https://github.com/githubnext/gh-cao/blob/main/specs/session-archive.md).
@@ -309,6 +317,10 @@ The `statistical-runs` source: a separate, bounded, lazy query projection that n
 ## Survival gate
 
 The check an adopted effect must pass over the half-open post-adoption window `(acceptedAt, windowEnd]`. A human reversal, unknown-actor reversal, resource deletion, content removal, reopened decision, parent rejection, downstream failure, or loss of complete observation coverage prevents positive attributed Value. A reversal after the window is recorded as a post-window reversal and never rewrites a finalized result. See the [Value specification](https://github.com/githubnext/gh-cao/blob/main/specs/value.md#22-delivery-adoption-survival-and-attributed-contribution).
+
+## Synthetic enterprise demo
+
+The public Pages dashboard: a synthetic enterprise sample with no live services, not operational evidence. Its browser data worker generates raw samples on demand with CAO's single Go enterprise simulator (`server/internal/simulator/enterprise`) compiled to WebAssembly, then passes them through production normalization, canonical ingestion, Dashboard Language queries, and shared views. It publishes no operational SQLite snapshot or agent summary. See the [dashboard specification](https://github.com/githubnext/gh-cao/blob/main/specs/dashboard-data.md).
 
 ## Target repository
 
