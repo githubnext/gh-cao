@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-07-15-20-00",
       "outcome": "fixed",
       "note": "Cache read/write and reasoning columns were blank; simulator usage lacked those token classes; added them, columns populate."
+    },
+    {
+      "run_id": "48361689368",
+      "source_sha": "fa08eac296cc21cd24ab4dac796bc30ea201c3b5",
+      "evaluated_at": "2026-12-09-17-50-00",
+      "outcome": "pass",
+      "note": "Replay: all five token classes min/avg/max populated for copilot / synthetic-model (84 runs); fix held; no error spans."
     }
   ]
 }

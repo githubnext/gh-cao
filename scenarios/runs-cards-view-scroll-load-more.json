@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "runs-cards-view-scroll-load-more",
+  "area": "runs",
+  "task": "On Runs switch from Table to Cards view and scroll the card list to read all retained runs, then compare the count with the table",
+  "persona": "On-call engineer skimming recent runs in card form",
+  "expected": "Cards progressively append until every retained run is shown, matching the table and the runs source",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "runs-card-list",
+    "path": "runs-table-to-cards-scroll",
+    "data_condition": "lazy-list-partially-loaded"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "runs-table-sort-then-load-more",
+  "status": "active",
+  "created_run_id": "48361689368",
+  "runs": [
+    {
+      "run_id": "48361689368",
+      "source_sha": "fa08eac296cc21cd24ab4dac796bc30ea201c3b5",
+      "evaluated_at": "2026-12-09-17-55-00",
+      "outcome": "expected-empty",
+      "note": "25 cards then 84 after scrolling the card list container; matches table and source; 14 runs lack conclusion (deliberate unobserved draw); no error spans."
+    }
+  ]
+}
