@@ -1,37 +1,7 @@
 {
   "source_sha": "bd7ffc8f3abd0277d15572c95dfddb548a9ca221",
-  "next_category": "reusable dashboard generation",
+  "next_category": "artifact transfer and Pages packaging",
   "evaluations": [
-    {
-      "evaluated_at": "2026-12-09T02:56:05Z",
-      "worker_run_id": "48216139725",
-      "correlation_id": "48215574496-5745",
-      "category": "reusable dashboard generation",
-      "evidence_run_ids": [
-        "48209946126",
-        "48209318312",
-        "48189946005",
-        "48172937323",
-        "48159555688",
-        "48127568353",
-        "48012411043",
-        "48012255926",
-        "47994184639",
-        "47968246493",
-        "47968026955",
-        "47964084983",
-        "47961209193",
-        "47956627445",
-        "47928869324",
-        "47928096042",
-        "47907893893",
-        "47756549675",
-        "47739292300",
-        "47737999936"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 48209946126 (push, eb1d09c, 2026-12-09T02:03:36Z) .. 47737999936 (push, 9eb61ef, 2026-12-07T02:47:50Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from medians; media gate failed at 207 s, capture never ran), 0 cancelled. Live docs.yml list at 02:52Z: same 20 IDs completed; new push 48216482728 (7c42288) in progress, outside window, excluded. Jobs API step timings recomputed for all 20 (n 19 success, nearest-rank): Build synthetic enterprise demo median 1 s, p90 2, max 3 = 0.15 pct of exec median 661 s; 15 pct gate 99.15 s and 60 s gate unmet even at full removal. Capture step median 303 s p90 400 (46 pct of exec median) is not reusable from the 1 s demo output: tests/e2e/docs-dashboard-capture.spec.mjs beforeAll calls prepareDashboardPages and go build via tests/helpers/dashboard-pages-preview.mjs; that go build and its duration are unmeasured (logs 403 DIFC), so no saving is claimed. Reuse still blocked by Date.now default at scripts/simulate-dashboard-pages.mjs:67 (freshness contract). Capture-gate topology already tracked by open issue 22341 (not re-proposed). Open self-care:docs-build-time-investigator issues: 22341 only. Next category: artifact transfer and Pages packaging."
-    },
     {
       "evaluated_at": "2026-12-09T03:23:28Z",
       "worker_run_id": "48219966008",
@@ -901,6 +871,36 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 48287360828 (push, bd7ffc8, 2026-12-09T11:02:54Z) .. 47961209193 (push, fc43ddd, 2026-12-08T01:16:54Z); 19 success, 1 failed (48012255926 excluded, disclosed), 0 cancelled; live list at 13:21Z unchanged. Build documentation medians reused from astro_category_last_checked (11:40Z, same IDs and source_sha): median 14, p90 16, min 9, max 18, n 19; exec median 636 s; 15 pct gate 95.4 s and 60 s gate unmet even at full removal (step 2.2 pct). docs:build now runs architecture:validate (bd7ffc8); head run step 18 s, not material. Full removal blocked by deploy dist/ dependency and PUBLIC_PAGES_BUILD_COMMIT provenance. Open investigator issues: 22341 only (capture-gate topology; not re-proposed). Next category: reusable dashboard generation."
+    },
+    {
+      "evaluated_at": "2026-12-09T13:39:17Z",
+      "worker_run_id": "48313796698",
+      "correlation_id": "48312799475-5776",
+      "category": "reusable dashboard generation",
+      "evidence_run_ids": [
+        "48287360828",
+        "48261285023",
+        "48243840614",
+        "48242788706",
+        "48236512125",
+        "48221747679",
+        "48216482728",
+        "48209946126",
+        "48209318312",
+        "48189946005",
+        "48172937323",
+        "48159555688",
+        "48127568353",
+        "48012411043",
+        "48012255926",
+        "47994184639",
+        "47968246493",
+        "47968026955",
+        "47964084983",
+        "47961209193"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 48287360828 (push, bd7ffc8, 2026-12-09T11:02:54Z) .. 47961209193 (push, fc43ddd, 2026-12-08T01:16:54Z); 19 success, 1 failed (48012255926 excluded from medians, disclosed), 0 cancelled. Live gh run list at 13:37Z: same 20 IDs completed, none in progress or newer; queued 37642403569 is stale and outside window. Source HEAD bd7ffc8 = source_sha; no commit since, so no docs.yml or build-input change. Stored Jobs API rows recomputed (n 19): demo step median 2 s, p90 2, max 3 = 0.3 pct of exec median 636 s; 15 pct gate 95.4 s and 60 s gate unmet. Capture step median 291 s, p90 362 = 45.8 pct of exec median; already open #22341 (OPEN, updated 2026-12-09T00:56:44Z; capture-gate topology, not re-proposed; timing not materially changed vs 295-309 s). Unmeasured inside capture: go build of cao-dashboard (tests/helpers/dashboard-pages-preview.mjs:56) and eager ingest for two colour schemes; job-log reads unavailable (403 DIFC), so no saving claimed. Reusing demo output saves about 2 s (below threshold). Next category: artifact transfer and Pages packaging."
     }
   ],
   "docs_cache_model": {
@@ -1567,11 +1567,11 @@
     "verdict": "not actionable; re-open only if Pages reuse can be proven commit-correct or build_docs median exceeds about 13 s with repeated runs"
   },
   "dashboard_generation_last_checked": {
-    "evaluated_at": "2026-12-09T11:55:21Z",
-    "worker_run_id": "48295202167",
-    "correlation_id": "48294371213-5771",
+    "evaluated_at": "2026-12-09T13:39:17Z",
+    "worker_run_id": "48313796698",
+    "correlation_id": "48312799475-5776",
     "source_sha": "bd7ffc8f3abd0277d15572c95dfddb548a9ca221",
-    "result": "not actionable (unchanged): demo step median 2 s, p90 2, max 3 = 0.3 pct of exec median 636 s; 15 pct gate 95.4 s and 60 s gate unmet; capture step median 291 s (p90 362) = 45.8 pct, covered by open #22341 (not re-proposed); go build cost unmeasured, no saving claimed"
+    "result": "not actionable (unchanged): demo 2 s = 0.3 pct; capture 291 s = 45.8 pct covered by open #22341 (not re-proposed); go build and eager-ingest sub-steps unmeasured, no saving claimed"
   },
   "superseding_builds": {
     "evaluated_at": "2026-11-30T23:33:53Z",
