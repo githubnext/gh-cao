@@ -46,10 +46,14 @@ func (s Scenario) serveRepository(writer http.ResponseWriter, request *http.Requ
 	writeConditionalJSON(writer, request, body)
 }
 
+func strongETag(body []byte) string {
+	return fmt.Sprintf(`"%x"`, sha256.Sum256(body))
+}
+
 // writeConditionalJSON hashes the bytes served, independent of the API clock,
 // current quota, and restarts. Call it only for a successful JSON GET.
 func writeConditionalJSON(writer http.ResponseWriter, request *http.Request, body []byte) {
-	etag := fmt.Sprintf(`"%x"`, sha256.Sum256(body))
+	etag := strongETag(body)
 	writer.Header().Set("ETag", etag)
 	for _, value := range request.Header.Values("If-None-Match") {
 		if matchesIfNoneMatch(value, etag) {
