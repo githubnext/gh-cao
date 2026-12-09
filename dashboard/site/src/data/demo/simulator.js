@@ -4,6 +4,10 @@
 // Node builds it from the checkout, or loads the module named by
 // CAO_SIMULATOR_WASM.
 
+import { createDebug } from "../../debug.js";
+
+const debugSimulator = createDebug("simulator");
+
 /** Go's wasm_exec.js and the simulator publish their entry points on globalThis. */
 const host = /** @type {any} */ (globalThis);
 
@@ -76,6 +80,7 @@ function result(text) {
   const response = JSON.parse(text);
   if (response.error) {
     const Type = response.error.type === "RangeError" ? RangeError : response.error.type === "TypeError" ? TypeError : Error;
+    debugSimulator({ event: "result-error", errorType: Type.name });
     throw new Type(response.error.message);
   }
   return response.value;
@@ -100,6 +105,7 @@ export const simulatorMemory = now => result(api.memory(now));
  */
 export function* simulatorActivity(now, options) {
   const { handle, plan } = result(api.activityStart(now, JSON.stringify(options)));
+  debugSimulator({ event: "activity-started" });
   try {
     yield { plan };
     for (;;) {
@@ -113,5 +119,6 @@ export function* simulatorActivity(now, options) {
     }
   } finally {
     api.activityClose(handle);
+    debugSimulator({ event: "activity-closed" });
   }
 }
