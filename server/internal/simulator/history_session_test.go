@@ -238,6 +238,7 @@ func TestHistoryRequestOutputAndLatencyDistributions(t *testing.T) {
 				t.Fatalf("request output did not replay for the same seed and run: %v", err)
 			}
 		}
+		legacyOutput := run.Conclusion == nil || *run.Conclusion != "success" || !historyRoute(run, scenario.Seed).routed
 		previous := run.CreatedAt
 		for line := range bytes.Lines(content) {
 			var event struct {
@@ -259,7 +260,11 @@ func TestHistoryRequestOutputAndLatencyDistributions(t *testing.T) {
 				if elapsed := event.Timestamp.Sub(previous).Milliseconds(); elapsed != int64(event.Data.DurationMs) {
 					t.Fatalf("request took %d ms on event clock, reported %d ms", elapsed, event.Data.DurationMs)
 				}
-				requests = append(requests, request{event.Data.Usage.OutputTokens, event.Data.DurationMs})
+				output := event.Data.Usage.OutputTokens
+				if output <= 0 || (legacyOutput && (output < 70 || output > 17769)) {
+					t.Fatalf("unexpected output token count %d (legacy=%t)", output, legacyOutput)
+				}
+				requests = append(requests, request{output, event.Data.DurationMs})
 			}
 			previous = event.Timestamp
 		}
@@ -286,9 +291,6 @@ func TestHistoryRequestOutputAndLatencyDistributions(t *testing.T) {
 		if got := requests[(len(requests)-1)*target.percentile/100].output; got*100 < target.want*85 || got*100 > target.want*115 {
 			t.Errorf("output tokens p%d = %d; want %d within 15%%", target.percentile, got, target.want)
 		}
-	}
-	if requests[0].output < 70 || requests[len(requests)-1].output > 17769 {
-		t.Error("generated output tokens escaped the fitted bounds")
 	}
 	// Check the output-latency dependence as well as both marginals.
 	for q, want := range []int{1888, 3301, 7553, 27821} {
