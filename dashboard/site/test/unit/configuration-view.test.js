@@ -1054,6 +1054,37 @@ describe('Configuration dashboard view', () => {
       expect(debug).not.toHaveBeenCalled();
     });
 
+    it('logs only the enabled flag for automatic data update changes, and nothing by default', async () => {
+      const toggle = async (/** @type {string} */ search) => {
+        localStorage.clear();
+        window.history.replaceState(null, '', `/${search}`);
+        vi.resetModules();
+        const module = await import('../../src/components/configuration-view.js');
+        const updates = await import('../../src/dashboard-data-updates.js');
+        const rendered = module.renderConfigurationView(context({ document: { version: 1 }, raw: '', diagnostics: [] }));
+        if (!rendered) throw new Error('configuration view did not render');
+        document.body.append(rendered);
+        const checkbox = /** @type {HTMLInputElement} */ (rendered.querySelector('#configuration-automatic-dashboard-data-updates'));
+        checkbox.disabled = false;
+        checkbox.checked = true;
+        checkbox.dispatchEvent(new Event('change'));
+        updates.setAutomaticDashboardDataUpdatesEnabled(false);
+        rendered.remove();
+        await new Promise((resolve) => queueMicrotask(() => resolve(undefined)));
+      };
+      const debug = vi.spyOn(console, 'debug').mockImplementation(() => {});
+
+      await toggle('');
+      await toggle('?debug=render');
+      expect(debug).not.toHaveBeenCalled();
+
+      await toggle('?debug=configuration-view');
+      expect(debug.mock.calls).toEqual([
+        ['[cao:configuration-view]', 'automatic data updates toggled', { enabled: true }],
+        ['[cao:configuration-view]', 'automatic data updates status changed', { enabled: false }]
+      ]);
+    });
+
     it('logs only the reason a policy document is unavailable, never its raw content', async () => {
       const raw = '{"token": "ghp_secret_policy_value"';
       const render = async (/** @type {string} */ search, /** @type {Record<string, unknown>} */ row) => {
