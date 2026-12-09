@@ -3,9 +3,13 @@ package simulator
 import (
 	"archive/zip"
 	"bytes"
+	"crypto/sha256"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
+	"net/url"
 	"strconv"
 	"time"
 )
@@ -101,6 +105,51 @@ func (s Scenario) serveHistoryRunArtifacts(writer http.ResponseWriter, request *
 	body, err := json.Marshal(map[string]any{"total_count": len(artifacts), "artifacts": artifacts[start:end]})
 	if err != nil {
 		writeHistoryRunsError(writer, http.StatusInternalServerError, "Invalid synthetic artifact listing")
+		return
+	}
+	writeConditionalJSON(writer, request, body)
+}
+
+func (s Scenario) serveHistoryArtifactDetail(writer http.ResponseWriter, request *http.Request, repository, rawID string) {
+	writer.Header().Set("Content-Type", "application/json")
+	index, offset, run, ok := s.historyRunByID(repository, rawID)
+	if !ok {
+		writeNotFound(writer)
+		return
+	}
+	if request.Method != http.MethodGet {
+		writer.Header().Set("Allow", http.MethodGet)
+		writeHistoryRunsError(writer, http.StatusMethodNotAllowed, "Method Not Allowed")
+		return
+	}
+
+	// Measure the same ZIP as the download route, not independently sampled
+	// metadata. Expiry gates downloads, but does not erase artifact metadata.
+	archive, err := historyUsageArchive(s.historyRepositoryName(index), run, s.Seed)
+	if err != nil {
+		writeHistoryRunsError(writer, http.StatusInternalServerError, "Invalid synthetic usage archive")
+		return
+	}
+	expiresAt, expired := s.History.usageArtifactExpiry(run)
+	// Link back to the simulator API even if ZIP downloads use a separate
+	// storage origin. Both the root route and its GHES alias serve this path.
+	scheme := "http"
+	if request.TLS != nil || request.URL.Scheme == "https" {
+		scheme = "https"
+	}
+	endpoint := url.URL{Scheme: scheme, Host: request.Host, Path: request.URL.Path}
+	body, err := json.Marshal(map[string]any{
+		"id": run.ID, "name": "usage", "node_id": base64.StdEncoding.EncodeToString([]byte("08:Artifact" + rawID)),
+		"size_in_bytes": len(archive), "digest": fmt.Sprintf("sha256:%x", sha256.Sum256(archive)),
+		"url": endpoint.String(), "archive_download_url": endpoint.String() + "/zip",
+		"created_at": run.CreatedAt.UTC(), "updated_at": run.CreatedAt.UTC(), "expires_at": expiresAt, "expired": expired,
+		"workflow_run": map[string]any{
+			"id": run.ID, "repository_id": index, "head_repository_id": index,
+			"head_branch": historyDefaultBranch, "head_sha": s.historyRunSHA(index, offset),
+		},
+	})
+	if err != nil {
+		writeHistoryRunsError(writer, http.StatusInternalServerError, "Invalid synthetic artifact metadata")
 		return
 	}
 	writeConditionalJSON(writer, request, body)

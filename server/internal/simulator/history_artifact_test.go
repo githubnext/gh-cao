@@ -98,7 +98,7 @@ func TestHistoryUsageArtifactPages(t *testing.T) {
 	for _, path := range []string{
 		repo + "/actions/runs/01/artifacts", repo + "/actions/runs/5/artifacts",
 		"/repos/simulator/repo-00002/actions/runs/1/artifacts", "/repos/simulator/repo-00001/actions/runs/1/artifacts",
-		"/repos/unknown/repo-00001/actions/runs/1/artifacts", repo + "/actions/artifacts/1",
+		"/repos/unknown/repo-00001/actions/runs/1/artifacts",
 	} {
 		requestUsageArtifact(t, api, http.MethodGet, path, "*", http.StatusNotFound)
 	}
