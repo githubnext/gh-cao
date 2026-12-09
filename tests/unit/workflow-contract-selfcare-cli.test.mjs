@@ -62,7 +62,7 @@ test("CLI consistency inherits fail-closed admission and compiled safe-output li
     "docs/**/*.md", "specs/**/*.md", "README.md", "package.json", "Makefile",
   ]);
   for (const step of config["pre-agent-steps"]) {
-    assert.equal(step.if, "${{ github.repository == 'githubnext/gh-cao' && env.CAO_SAFE_OUTPUT_MODE == 'live' }}");
+    assert.equal(step.if, "${{ env.TARGET_REPO == 'githubnext/gh-cao' && env.GH_AW_SAFE_OUTPUT_MODE == 'live' }}");
     assert.doesNotMatch(step.run ?? "", /\bgh\s+cao\b|\bgo\s+run\b/);
   }
   assert.match(source, /Use `gh cao` for workflow runtime operations/);

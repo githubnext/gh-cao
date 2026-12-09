@@ -225,8 +225,7 @@ test("compiled self-campaign jobs select the workflow token rather than configur
   for (const name of readdirSync(workflowsDirectory).filter(name => /^self-care(?:-[\w-]+)?\.md$/.test(name))) {
     const source = parse(workflow(name).split("---")[1]);
     const lock = parse(workflow(name.replace(/\.md$/, ".lock.yml")));
-    const sharedControl = source.imports.find(entry => ["shared/control.md", "shared/control-wq.md"].includes(entry.uses));
-    assert.equal(sharedControl?.with.self_campaign, true, name);
+    assert.equal(source.imports.find(entry => /^shared\/control(?:-wq)?\.md$/.test(entry.uses)).with.self_campaign, true, name);
     assert.equal(lock.env.CAO_SELF_CAMPAIGN, "true", name);
     assert.equal(source.tools.github.mode, "gh-proxy", name);
     assert.equal(source.checkout["github-token"], "${{ github.token }}", name);

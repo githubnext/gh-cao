@@ -552,7 +552,7 @@ test("control workflows deny before activation through one shared admission cont
     const expectedGuard = name === "cao-issue-handoff.md"
       ? "needs.pre_activation.outputs.cao_authorized == 'true' && needs.pre_activation.outputs.handoff_live == 'true'"
       : ["self-care-server-soc2.md", "self-care-calesi-design-principles.md", "self-care-database-architecture.md"].includes(name)
-        ? "needs.pre_activation.outputs.cao_authorized == 'true' && github.repository == 'githubnext/gh-cao' && needs.pre_activation.outputs.cao_safe_output_mode == 'live'"
+        ? "needs.pre_activation.outputs.cao_authorized == 'true' && needs.pre_activation.outputs.cao_target_repo == 'githubnext/gh-cao' && needs.pre_activation.outputs.cao_safe_output_mode == 'live'"
         : "needs.pre_activation.outputs.cao_authorized == 'true'";
     assert.equal(workflowConfig(name).if, expectedGuard, name);
 

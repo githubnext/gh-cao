@@ -63,7 +63,7 @@ test("database architecture publication is admission-gated and documentation-onl
   assert.equal(config.imports[0].with.campaign, "self-care");
   assert.equal(config.imports[0].with.role, "worker");
   assert.equal(config.imports[0].with.worker, "database-architecture");
-  assert.equal(config.if, "needs.pre_activation.outputs.cao_authorized == 'true' && github.repository == 'githubnext/gh-cao' && needs.pre_activation.outputs.cao_safe_output_mode == 'live'");
+  assert.equal(config.if, "needs.pre_activation.outputs.cao_authorized == 'true' && needs.pre_activation.outputs.cao_target_repo == 'githubnext/gh-cao' && needs.pre_activation.outputs.cao_safe_output_mode == 'live'");
   for (const permission of ["actions", "contents", "pull-requests"]) {
     assert.equal(config.permissions[permission], "read");
   }
@@ -81,7 +81,7 @@ test("database architecture publication is admission-gated and documentation-onl
   assert.match(source, /date\/version-only churn/);
   const jobs = generatedJobs(workflow(`${id}.lock.yml`));
   assert.ok(transitivelyNeeds(jobs, "agent", "pre_activation"));
-  assert.match(jobs.get("activation").block, /github\.repository == 'githubnext\/gh-cao'/);
+  assert.match(jobs.get("activation").block, /needs\.pre_activation\.outputs\.cao_target_repo == 'githubnext\/gh-cao'/);
   assert.match(jobs.get("activation").block, /needs\.pre_activation\.outputs\.cao_safe_output_mode == 'live'/);
 });
 

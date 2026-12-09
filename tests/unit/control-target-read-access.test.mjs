@@ -88,8 +88,8 @@ test("read App grants every declarable target read permission without widening r
 test("workers resolve a scoped read credential for their dispatched target", () => {
   assert.ok(workers.length > 0);
   for (const { name, controlImport, lock } of workers) {
-    // Work-queue workers act only on the current repository (gh-aw effect scope).
-    const expectedReadRepository = controlImport.uses === "shared/control-wq.md" ? "${{ github.repository }}" : "${{ inputs.target_repo }}";
+    // Work-queue workers read the target_repo exported from their admitted Work payload.
+    const expectedReadRepository = controlImport.uses === "shared/control-wq.md" ? "${{ env.TARGET_REPO }}" : "${{ inputs.target_repo }}";
     assert.equal(controlImport.with.read_repository, expectedReadRepository, `${name} must read its dispatched target`);
 
     const scope = agentStep(lock, "cao_target_read_scope");

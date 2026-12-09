@@ -87,10 +87,10 @@ test("Calesi uses the existing dispatch envelope, admission and open-PR activati
   assert.deepEqual(config.tools["work-queue"], { "require-assignment": true, worker: true });
   assert.equal(config.on["skip-if-match"], `is:pr is:open "gh-aw-workflow-id: ${id}" in:body`);
   assert.equal(config["tracker-id"], id);
-  assert.equal(config.if, "needs.pre_activation.outputs.cao_authorized == 'true' && github.repository == 'githubnext/gh-cao' && needs.pre_activation.outputs.cao_safe_output_mode == 'live'");
+  assert.equal(config.if, "needs.pre_activation.outputs.cao_authorized == 'true' && needs.pre_activation.outputs.cao_target_repo == 'githubnext/gh-cao' && needs.pre_activation.outputs.cao_safe_output_mode == 'live'");
   assert.deepEqual(config.imports[0].with, {
     campaign: "self-care", role: "worker", worker, self_campaign: true,
-    read_repository: "${{ github.repository }}",
+    read_repository: "${{ env.TARGET_REPO }}",
     read_actions: "read", read_contents: "read", read_pull_requests: "read",
   });
   assert.deepEqual(config.permissions, {
@@ -101,7 +101,7 @@ test("Calesi uses the existing dispatch envelope, admission and open-PR activati
   const jobs = generatedJobs(compiled);
   assert.ok(transitivelyNeeds(jobs, "agent", "pre_activation"));
   assert.ok(transitivelyNeeds(jobs, "agent", "activation"));
-  assert.match(jobs.get("activation").block, /github\.repository == 'githubnext\/gh-cao'/);
+  assert.match(jobs.get("activation").block, /needs\.pre_activation\.outputs\.cao_target_repo == 'githubnext\/gh-cao'/);
   assert.match(jobs.get("activation").block, /needs\.pre_activation\.outputs\.cao_safe_output_mode == 'live'/);
   assert.match(source, /Do not discover repositories, dispatch workflows/);
   assert.ok(source.trimEnd().endsWith("{{#runtime-import? .github/cao/self-care.md}}"));

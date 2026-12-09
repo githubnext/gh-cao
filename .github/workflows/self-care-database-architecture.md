@@ -20,8 +20,9 @@ jobs:
       cao_authorized: ${{ steps.cao_admission.outputs.authorized == 'true' && steps.cao_precompute.outputs.authorized == 'true' }}
       cao_reason: ${{ steps.cao_precompute.outputs.reason || steps.cao_admission.outputs.reason }}
       cao_safe_output_mode: ${{ steps.cao_work_queue_envelope.outputs.safe_output_mode }}
+      cao_target_repo: ${{ steps.cao_work_queue_envelope.outputs.target_repo }}
 
-if: needs.pre_activation.outputs.cao_authorized == 'true' && github.repository == 'githubnext/gh-cao' && needs.pre_activation.outputs.cao_safe_output_mode == 'live'
+if: needs.pre_activation.outputs.cao_authorized == 'true' && needs.pre_activation.outputs.cao_target_repo == 'githubnext/gh-cao' && needs.pre_activation.outputs.cao_safe_output_mode == 'live'
 
 imports:
   - uses: shared/control-wq.md
@@ -30,7 +31,7 @@ imports:
       role: worker
       worker: database-architecture
       self_campaign: true
-      read_repository: ${{ github.repository }}
+      read_repository: ${{ env.TARGET_REPO }}
       read_actions: read
       read_contents: read
       read_pull_requests: read
@@ -80,14 +81,14 @@ safe-outputs:
       - "docs/dashboard-data-architecture.md"
 pre-agent-steps:
   - name: Install documentation dependencies and pinned compiler
-    if: ${{ github.repository == 'githubnext/gh-cao' && env.CAO_SAFE_OUTPUT_MODE == 'live' }}
+    if: ${{ env.TARGET_REPO == 'githubnext/gh-cao' && env.GH_AW_SAFE_OUTPUT_MODE == 'live' }}
     run: |
       set -euo pipefail
       npm ci --ignore-scripts
       npm run install:gh-aw
       node_modules/.bin/playwright install --with-deps chromium
   - name: Validate documentation baseline
-    if: ${{ github.repository == 'githubnext/gh-cao' && env.CAO_SAFE_OUTPUT_MODE == 'live' }}
+    if: ${{ env.TARGET_REPO == 'githubnext/gh-cao' && env.GH_AW_SAFE_OUTPUT_MODE == 'live' }}
     run: npm run docs:build
 ---
 

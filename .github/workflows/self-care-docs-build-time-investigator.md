@@ -25,7 +25,7 @@ imports:
       role: worker
       worker: docs-build-time-investigator
       self_campaign: true
-      read_repository: ${{ github.repository }}
+      read_repository: ${{ env.TARGET_REPO }}
       read_actions: read
       read_contents: read
       read_issues: read

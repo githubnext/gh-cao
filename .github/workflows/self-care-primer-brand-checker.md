@@ -31,7 +31,7 @@ imports:
       role: worker
       worker: primer-brand-checker
       self_campaign: true
-      read_repository: ${{ github.repository }}
+      read_repository: ${{ env.TARGET_REPO }}
       read_actions: read
       read_contents: read
       read_pull_requests: read
@@ -84,16 +84,16 @@ runtimes:
     version: "24"
 pre-agent-steps:
   - name: Install dashboard dependencies
-    if: ${{ github.repository == 'githubnext/gh-cao' && env.CAO_SAFE_OUTPUT_MODE == 'live' }}
+    if: ${{ env.TARGET_REPO == 'githubnext/gh-cao' && env.GH_AW_SAFE_OUTPUT_MODE == 'live' }}
     run: npm ci --prefix dashboard/site --ignore-scripts
   - name: Cache Chromium
-    if: ${{ github.repository == 'githubnext/gh-cao' && env.CAO_SAFE_OUTPUT_MODE == 'live' }}
+    if: ${{ env.TARGET_REPO == 'githubnext/gh-cao' && env.GH_AW_SAFE_OUTPUT_MODE == 'live' }}
     uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
     with:
       path: ~/.cache/ms-playwright
       key: ${{ runner.os }}-${{ runner.arch }}-playwright-${{ hashFiles('dashboard/site/package-lock.json') }}-chromium
   - name: Install Chromium
-    if: ${{ github.repository == 'githubnext/gh-cao' && env.CAO_SAFE_OUTPUT_MODE == 'live' }}
+    if: ${{ env.TARGET_REPO == 'githubnext/gh-cao' && env.GH_AW_SAFE_OUTPUT_MODE == 'live' }}
     run: npm exec --prefix dashboard/site -- playwright install --with-deps chromium
 ---
 

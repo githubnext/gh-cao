@@ -29,7 +29,7 @@ imports:
       role: worker
       worker: cli-consistency
       self_campaign: true
-      read_repository: ${{ github.repository }}
+      read_repository: ${{ env.TARGET_REPO }}
       read_actions: read
       read_contents: read
       read_pull_requests: read
@@ -96,13 +96,13 @@ safe-outputs:
       - "Makefile"
 pre-agent-steps:
   - name: Set up Go
-    if: ${{ github.repository == 'githubnext/gh-cao' && env.CAO_SAFE_OUTPUT_MODE == 'live' }}
+    if: ${{ env.TARGET_REPO == 'githubnext/gh-cao' && env.GH_AW_SAFE_OUTPUT_MODE == 'live' }}
     uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
     with:
       go-version-file: go.mod
       cache: false
   - name: Install CLI validation dependencies
-    if: ${{ github.repository == 'githubnext/gh-cao' && env.CAO_SAFE_OUTPUT_MODE == 'live' }}
+    if: ${{ env.TARGET_REPO == 'githubnext/gh-cao' && env.GH_AW_SAFE_OUTPUT_MODE == 'live' }}
     run: |
       npm ci --ignore-scripts --no-audit --no-fund
       go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.14.0

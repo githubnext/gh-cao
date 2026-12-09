@@ -278,14 +278,16 @@ test("SelfCare workers are work-queue workers", () => {
 
     assert.equal(controlImport.uses, "shared/control-wq.md", name);
     assert.equal(controlImport.with.role, "worker", name);
+    assert.equal(controlImport.with.read_repository, "${{ env.TARGET_REPO }}", name);
     assert.ok(Object.hasOwn(config.on, "workflow_dispatch"), name);
     assert.equal(config.on.workflow_dispatch?.inputs, undefined, name);
     assert.deepEqual(config.tools["work-queue"], { "require-assignment": true, worker: true }, name);
     assert.doesNotMatch(source, /\binputs\.[a-z]/, name);
     assert.doesNotMatch(source, /^\s+target-repo:/m, name);
-    assert.doesNotMatch(source, /GH_AW_SAFE_OUTPUT_MODE/, name);
+    assert.doesNotMatch(source, /github\.repository [!=]= 'githubnext\/gh-cao'/, name);
     assert.match(lock, /work_queue_assignment:/, name);
     assert.match(lock, /name: Resolve CAO work-queue envelope/, name);
+    assert.match(lock, /echo "TARGET_REPO=\$target"/, name);
   }
 
   const orchestrator = frontmatter("self-care.md");

@@ -29,7 +29,7 @@ imports:
       role: worker
       worker: documentation-discoverability
       self_campaign: true
-      read_repository: ${{ github.repository }}
+      read_repository: ${{ env.TARGET_REPO }}
       read_actions: read
       read_contents: read
       read_issues: read
@@ -96,7 +96,7 @@ safe-outputs:
 
 pre-agent-steps:
   - name: Fetch public agent documentation entry points
-    if: ${{ github.repository == 'githubnext/gh-cao' && env.CAO_SAFE_OUTPUT_MODE == 'live' }}
+    if: ${{ env.TARGET_REPO == 'githubnext/gh-cao' && env.GH_AW_SAFE_OUTPUT_MODE == 'live' }}
     env:
       AUDIT_DIR: /tmp/gh-aw/agent/documentation-discoverability
     run: |

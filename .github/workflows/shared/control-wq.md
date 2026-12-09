@@ -1,5 +1,5 @@
 ---
-# Work-queue variant of shared/control.md. Roles: orchestrator (queue producer/dispatcher) and worker (queue worker). Queue workers act only on github.repository (gh-aw effect scope). Importers declare tools.work-queue themselves.
+# Work-queue variant of shared/control.md. Roles: orchestrator (queue producer/dispatcher) and worker (queue worker). Queue-worker safe outputs land only in github.repository (gh-aw effect scope), so the Work payload's safe_output_repo and central_repo must equal it; target_repo may differ only in review mode. Importers declare tools.work-queue themselves.
 import-schema:
   campaign:
     type: string
@@ -173,9 +173,14 @@ jobs:
               fail(`payload must contain exactly ${keys.join(', ')} as non-empty strings`);
             }
             if (!['review', 'live'].includes(work.safe_output_mode)) fail('safe_output_mode must be review or live');
+            // gh-aw effect scope: safe outputs always land in the current repository. A review
+            // Work item may name another enrolled target for reading; live work must be in-repo.
             const current = process.env.GITHUB_REPOSITORY.toLowerCase();
-            for (const key of ['target_repo', 'safe_output_repo', 'central_repo']) {
+            for (const key of ['safe_output_repo', 'central_repo']) {
               if (work[key].toLowerCase() !== current) fail(`${key} must equal ${process.env.GITHUB_REPOSITORY}`);
+            }
+            if (work.safe_output_mode === 'live' && work.target_repo.toLowerCase() !== current) {
+              fail(`live target_repo must equal ${process.env.GITHUB_REPOSITORY}`);
             }
             for (const key of keys.filter((key) => key !== 'title')) core.setOutput(key, work[key]);
             core.info(`[cao] ${JSON.stringify({ decision: 'work-queue-envelope', outcome: 'resolved', dispatch_id: dispatchId, mode: work.safe_output_mode })}`);
@@ -518,6 +523,32 @@ jobs:
 
   agent:
     pre-steps:
+      - name: Download CAO control precompute artifact
+        id: cao_precompute_download
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: cao-control-precompute
+          path: /tmp/gh-aw/agent
+
+      # Restores the dispatch-era worker environment (TARGET_REPO, SAFE_OUTPUT_REPO,
+      # GH_AW_SAFE_OUTPUT_MODE) from the admitted precompute so importer step gates
+      # and read_repository can use env.* in place of the removed dispatch inputs.
+      - name: Export CAO work-queue envelope
+        id: cao_work_queue_env
+        if: ${{ env.CAO_ROLE == 'worker' }}
+        run: |
+          set -euo pipefail
+          precompute=/tmp/gh-aw/agent/control-precompute.json
+          mode="$(jq -er '.safe_output_mode' "$precompute")"
+          case "$mode" in review|live) ;; *) echo "Invalid CAO safe_output_mode: $mode" >&2; exit 1 ;; esac
+          target="$(jq -er '.target_repo | select(type == "string" and test("^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+$"))' "$precompute")"
+          destination="$(jq -er '.safe_output_repo | select(type == "string" and test("^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+$"))' "$precompute")"
+          {
+            echo "GH_AW_SAFE_OUTPUT_MODE=$mode"
+            echo "TARGET_REPO=$target"
+            echo "SAFE_OUTPUT_REPO=$destination"
+          } >> "$GITHUB_ENV"
+
       - name: Resolve CAO GitHub read scope
         id: cao_target_read_scope
         if: ${{ github.aw.import-inputs.github_tools }}
@@ -573,22 +604,6 @@ jobs:
           fi
           echo "::add-mask::$CAO_TARGET_READ_TOKEN"
           echo "token=$CAO_TARGET_READ_TOKEN" >> "$GITHUB_OUTPUT"
-
-      - name: Download CAO control precompute artifact
-        id: cao_precompute_download
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: cao-control-precompute
-          path: /tmp/gh-aw/agent
-
-      - name: Export CAO work-queue envelope
-        id: cao_work_queue_env
-        if: ${{ env.CAO_ROLE == 'worker' }}
-        run: |
-          set -euo pipefail
-          mode="$(jq -er '.safe_output_mode' /tmp/gh-aw/agent/control-precompute.json)"
-          case "$mode" in review|live) ;; *) echo "Invalid CAO safe_output_mode: $mode" >&2; exit 1 ;; esac
-          echo "CAO_SAFE_OUTPUT_MODE=$mode" >> "$GITHUB_ENV"
 
       - name: Log CAO activation handoff
         id: cao_activation_handoff_log

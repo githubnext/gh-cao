@@ -29,7 +29,7 @@ imports:
       role: worker
       worker: agent-discoverability
       self_campaign: true
-      read_repository: ${{ github.repository }}
+      read_repository: ${{ env.TARGET_REPO }}
       read_actions: read
       read_contents: read
 
@@ -58,11 +58,11 @@ network:
     - github
 
 tools:
-  github:
-    mode: gh-proxy
   work-queue:
     require-assignment: true
     worker: true
+  github:
+    mode: gh-proxy
   bash: ["cat", "curl", "grep", "node", "npm"]
   edit:
 

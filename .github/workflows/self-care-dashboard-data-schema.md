@@ -30,7 +30,7 @@ imports:
       role: worker
       worker: dashboard-data-schema
       self_campaign: true
-      read_repository: ${{ github.repository }}
+      read_repository: ${{ env.TARGET_REPO }}
       read_actions: read
       read_contents: read
       read_pull_requests: read
@@ -60,11 +60,11 @@ network:
     - defaults
 
 tools:
-  github:
-    mode: gh-proxy
   work-queue:
     require-assignment: true
     worker: true
+  github:
+    mode: gh-proxy
   bash:
     - "*"
 
@@ -84,7 +84,7 @@ safe-outputs:
 
 pre-agent-steps:
   - name: Capture canonical dashboard data contract
-    if: ${{ github.repository == 'githubnext/gh-cao' && env.CAO_SAFE_OUTPUT_MODE == 'live' }}
+    if: ${{ env.TARGET_REPO == 'githubnext/gh-cao' && env.GH_AW_SAFE_OUTPUT_MODE == 'live' }}
     run: |
       node --input-type=module <<'EOF'
       import { mkdirSync, writeFileSync } from "node:fs";

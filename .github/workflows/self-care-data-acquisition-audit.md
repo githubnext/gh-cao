@@ -29,7 +29,7 @@ imports:
       role: worker
       worker: data-acquisition-audit
       self_campaign: true
-      read_repository: ${{ github.repository }}
+      read_repository: ${{ env.TARGET_REPO }}
       read_actions: read
       read_contents: read
       read_pull_requests: read
@@ -47,11 +47,11 @@ max-daily-ai-credits: -1
 timeout-minutes: 20
 tracker-id: self-care-data-acquisition-audit
 tools:
-  github:
-    mode: gh-proxy
   work-queue:
     require-assignment: true
     worker: true
+  github:
+    mode: gh-proxy
   bash:
     - "*"
 safe-outputs:

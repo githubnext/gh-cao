@@ -27,7 +27,7 @@ imports:
       role: worker
       worker: dashboard-review
       self_campaign: true
-      read_repository: ${{ github.repository }}
+      read_repository: ${{ env.TARGET_REPO }}
       read_actions: read
       read_contents: read
       read_issues: read
@@ -77,7 +77,7 @@ safe-outputs:
     expires: 14d
 pre-agent-steps:
   - name: Configure Playwright CLI launch options
-    if: ${{ github.repository == 'githubnext/gh-cao' && env.CAO_SAFE_OUTPUT_MODE == 'live' }}
+    if: ${{ env.TARGET_REPO == 'githubnext/gh-cao' && env.GH_AW_SAFE_OUTPUT_MODE == 'live' }}
     env:
       EXPR_GITHUB_WORKSPACE: ${{ github.workspace }}
     run: |
@@ -93,7 +93,7 @@ pre-agent-steps:
       }
       EOF
   - name: Playwright browser launch preflight
-    if: ${{ github.repository == 'githubnext/gh-cao' && env.CAO_SAFE_OUTPUT_MODE == 'live' }}
+    if: ${{ env.TARGET_REPO == 'githubnext/gh-cao' && env.GH_AW_SAFE_OUTPUT_MODE == 'live' }}
     env:
       EXPR_GITHUB_WORKSPACE: ${{ github.workspace }}
       PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/gh-aw/playwright-browsers
@@ -110,7 +110,7 @@ pre-agent-steps:
         echo "Playwright preflight failed; agent will report the infrastructure blocker."
       fi
   - name: Build and grade the checked-out dashboard contract
-    if: ${{ github.repository == 'githubnext/gh-cao' }}
+    if: ${{ env.TARGET_REPO == 'githubnext/gh-cao' }}
     run: |
       set -euo pipefail
       review_dir=/tmp/gh-aw/agent/self-care-dashboard-review
@@ -130,7 +130,7 @@ Read `/tmp/gh-aw/agent/control-precompute.json` first. This worker is authorized
 
 ## Context
 
-- Repository: `${{ github.repository }}`
+- Target repository: precomputed `target_repo`
 - Synthetic demo UI only: `https://githubnext.github.io/gh-cao/cao/`
 - Reviewed policy and workflow declarations: `.github/workflows/cao.json` and the checked-out workflow sources
 - Checked-out dashboard contract (not production data): `/tmp/gh-aw/agent/self-care-dashboard-review/dashboard-contract`

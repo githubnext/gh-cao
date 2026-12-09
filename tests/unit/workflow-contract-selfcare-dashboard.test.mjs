@@ -66,7 +66,7 @@ test("SelfCare dashboard data schema worker compares canonical contracts without
 test("SelfCare Primer brand checker audits the dashboard against retrieved guidance", () => {
   const source = workflow("self-care-primer-brand-checker.md");
   const compiled = workflow("self-care-primer-brand-checker.lock.yml");
-  const liveGuard = "if: ${{ github.repository == 'githubnext/gh-cao' && env.CAO_SAFE_OUTPUT_MODE == 'live' }}";
+  const liveGuard = "if: ${{ env.TARGET_REPO == 'githubnext/gh-cao' && env.GH_AW_SAFE_OUTPUT_MODE == 'live' }}";
 
   assert.match(source, /^name: "SelfCare \/ Primer"$/m);
   assert.match(source, /campaign: self-care/);
@@ -209,7 +209,7 @@ test("SelfCare dashboard reviewer checks deployments through stakeholder persona
   assert.match(source, /close-older-key: self-care-dashboard-review/);
   assert.match(source, /labels: \[self-care, self-care:dashboard-review\]/);
   const dashboardArtifact = stepBlock(source, "Build and grade the checked-out dashboard contract");
-  const targetGuard = /^\s+if: \$\{\{ github\.repository == 'githubnext\/gh-cao' \}\}$/m;
+  const targetGuard = /^\s+if: \$\{\{ env\.TARGET_REPO == 'githubnext\/gh-cao' \}\}$/m;
   assert.match(dashboardArtifact, targetGuard);
   assert.doesNotMatch(source, /central-agentic-ops-dashboard|actions\/artifacts|gh run download/);
   assert.match(source, /view-grader\.mjs/);
@@ -238,7 +238,7 @@ test("SelfCare dashboard reviewer checks deployments through stakeholder persona
 
 test("SelfCare dashboard performance worker selects one highest-ROI small win", () => {
   const source = workflow("self-care-dashboard-performance.md");
-  const liveGuard = "if: ${{ github.repository == 'githubnext/gh-cao' && env.CAO_SAFE_OUTPUT_MODE == 'live' }}";
+  const liveGuard = "if: ${{ env.TARGET_REPO == 'githubnext/gh-cao' && env.GH_AW_SAFE_OUTPUT_MODE == 'live' }}";
   assert.match(source, /^name: "SelfCare \/ Dashboard Performance"$/m);
   assert.match(source, /campaign: self-care\n\s+role: worker\n\s+worker: dashboard-performance/);
   assert.match(source, /^engine:\n +id: pi$/m);
@@ -247,7 +247,7 @@ test("SelfCare dashboard performance worker selects one highest-ROI small win", 
   const noopGate = stepBlock(source, "Emit noop for unsupported dashboard performance dispatch");
   assert.match(
     noopGate,
-    /if: \$\{\{ github\.repository != 'githubnext\/gh-cao' \|\| env\.CAO_SAFE_OUTPUT_MODE != 'live' \}\}[\s\S]*\{"type":"noop","message":"Dashboard performance runs only in live mode for githubnext\/gh-cao\."\}[\s\S]*>> "\$GH_AW_SAFE_OUTPUTS"/,
+    /if: \$\{\{ env\.TARGET_REPO != 'githubnext\/gh-cao' \|\| env\.GH_AW_SAFE_OUTPUT_MODE != 'live' \}\}[\s\S]*\{"type":"noop","message":"Dashboard performance runs only in live mode for githubnext\/gh-cao\."\}[\s\S]*>> "\$GH_AW_SAFE_OUTPUTS"/,
   );
   for (const name of [
     "Install dashboard dependencies",
@@ -383,7 +383,7 @@ ${collector.run}
 
 test("SelfCare code improvement preserves its focused dashboard component mission", () => {
   const source = workflow("self-care-code-improvement.md");
-  const liveGuard = "if: ${{ github.repository == 'githubnext/gh-cao' && env.CAO_SAFE_OUTPUT_MODE == 'live' }}";
+  const liveGuard = "if: ${{ env.TARGET_REPO == 'githubnext/gh-cao' && env.GH_AW_SAFE_OUTPUT_MODE == 'live' }}";
 
   assert.match(source, /^name: "SelfCare \/ Code Quality"$/m);
   assert.match(source, /campaign: self-care/);
@@ -398,7 +398,7 @@ test("SelfCare code improvement preserves its focused dashboard component missio
 
 test("SelfCare view reuse worker generalizes one Dashboard Language view", () => {
   const source = workflow("self-care-dashboard-language-refactor.md");
-  const liveGuard = "if: ${{ github.repository == 'githubnext/gh-cao' && env.CAO_SAFE_OUTPUT_MODE == 'live' }}";
+  const liveGuard = "if: ${{ env.TARGET_REPO == 'githubnext/gh-cao' && env.GH_AW_SAFE_OUTPUT_MODE == 'live' }}";
 
   assert.match(source, /^name: "SelfCare \/ View Reuse"$/m);
   assert.match(source, /campaign: self-care\n\s+role: worker\n\s+worker: dashboard-language-refactor/);

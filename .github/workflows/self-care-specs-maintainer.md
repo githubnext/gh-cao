@@ -29,7 +29,7 @@ imports:
       role: worker
       worker: specs-maintainer
       self_campaign: true
-      read_repository: ${{ github.repository }}
+      read_repository: ${{ env.TARGET_REPO }}
       read_actions: read
       read_contents: read
       read_pull_requests: read
@@ -89,7 +89,7 @@ safe-outputs:
 
 pre-agent-steps:
   - name: Install validation dependencies
-    if: ${{ github.repository == 'githubnext/gh-cao' && env.CAO_SAFE_OUTPUT_MODE == 'live' }}
+    if: ${{ env.TARGET_REPO == 'githubnext/gh-cao' && env.GH_AW_SAFE_OUTPUT_MODE == 'live' }}
     run: npm ci --ignore-scripts
 ---
 # SelfCare Specs Maintainer
