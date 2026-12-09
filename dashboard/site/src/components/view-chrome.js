@@ -3,11 +3,24 @@
  */
 
 import { h } from '../dom.js';
-import { renderDisclosureSummaryLabel, renderDlRow, renderListWithFallback, renderSectionHeading } from './ui-primitives.js';
+import { isPlainObject, isSafeHttpsUrl, renderDisclosureSummaryLabel, renderDlRow, renderListWithFallback, renderSectionHeading } from './ui-primitives.js';
 import { formatCount, slugify, titleCase } from './count-formatters.js';
 import { createDebug } from '../debug.js';
 
 const debugViewChrome = createDebug('view-chrome');
+
+/**
+ * @param {unknown} links
+ * @returns {HTMLElement | null}
+ */
+export function renderPageRequirementLinks(links) {
+  if (!Array.isArray(links)) return null;
+  const anchors = links.flatMap((link) => {
+    if (!isPlainObject(link) || typeof link.label !== 'string' || typeof link.href !== 'string' || !isSafeHttpsUrl(link.href)) return [];
+    return [h('a', { href: link.href, target: '_blank', rel: 'noopener noreferrer' }, link.label)];
+  });
+  return anchors.length > 0 ? h('p', { className: 'view-state-links' }, ...anchors) : null;
+}
 
 /**
  * @param {string} pageId

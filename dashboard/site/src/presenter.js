@@ -9,7 +9,7 @@ import { octicon } from './octicons.js';
 import { renderDataStateMetrics } from './components/data-state.js';
 import { titleCase } from './components/count-formatters.js';
 import { formatMediumUtcDateTime, renderDashboardViewSkeleton, renderEmptyMessage } from './components/ui-primitives.js';
-import { customViewAvailabilityMessage, renderCustomViewStateDetails, renderLayoutSectionChrome, renderPageSection, renderViewDisclosure } from './components/view-chrome.js';
+import { customViewAvailabilityMessage, renderCustomViewStateDetails, renderLayoutSectionChrome, renderPageRequirementLinks, renderPageSection, renderViewDisclosure } from './components/view-chrome.js';
 import { externalAnchorAttrs, findLink } from './components/link-content.js';
 import {
   elementBindsPageSources,
@@ -2915,23 +2915,6 @@ function renderCustomViewState(pageId, title, sourceName, availability, contextD
       )
     )
   ], headingTag);
-}
-
-/**
- * @param {unknown} links
- * @returns {HTMLElement | null}
- */
-function renderPageRequirementLinks(links) {
-  if (!Array.isArray(links)) return null;
-  const anchors = links.flatMap((link) => {
-    if (!isPlainObject(link) || typeof link.label !== 'string' || typeof link.href !== 'string') return [];
-    /** @type {URL} */
-    let url;
-    try { url = new URL(link.href); } catch { return []; }
-    if (url.protocol !== 'https:' || url.username || url.password) return [];
-    return [h('a', { href: link.href, target: '_blank', rel: 'noopener noreferrer' }, link.label)];
-  });
-  return anchors.length > 0 ? h('p', { className: 'view-state-links' }, ...anchors) : null;
 }
 
 /**
