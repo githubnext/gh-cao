@@ -290,13 +290,19 @@ function cloneDocument(value) {
 /** @param {Record<string, unknown> | undefined} row */
 function policyDocumentFromRow(row) {
   if (isPlainObject(row?.document)) return structuredClone(row.document);
-  if (typeof row?.raw !== 'string') return null;
-  try {
-    const document = JSON.parse(row.raw);
-    return isPlainObject(document) ? document : null;
-  } catch {
-    return null;
+  /** @type {Record<string, unknown> | null} */
+  let document = null;
+  let reason = typeof row?.raw === 'string' ? 'not-object' : row ? 'missing-raw' : 'missing-row';
+  if (typeof row?.raw === 'string') {
+    try {
+      const parsed = JSON.parse(row.raw);
+      if (isPlainObject(parsed)) document = parsed;
+    } catch {
+      reason = 'invalid-json';
+    }
   }
+  if (!document) debugConfigurationView('policy document unavailable', { reason });
+  return document;
 }
 
 /** @param {Record<string, unknown>} policyDocument */
