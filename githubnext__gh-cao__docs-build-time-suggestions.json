@@ -1,37 +1,7 @@
 {
  "source_sha": "0a0d30577d7ac2d8b7f9fb085c3739ee33170858",
- "next_category": "Astro documentation generation",
+ "next_category": "reusable dashboard generation",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-03T07:12:00Z",
-   "worker_run_id": "47055287344",
-   "correlation_id": "47054620498-5336",
-   "category": "Astro documentation generation",
-   "evidence_run_ids": [
-    "47055341711",
-    "47043803124",
-    "47043533501",
-    "47009412346",
-    "46962434585",
-    "46918862451",
-    "46903923619",
-    "46903804636",
-    "46880220431",
-    "46877038801",
-    "46854877519",
-    "46849646961",
-    "46840465938",
-    "46824588841",
-    "46821493848",
-    "46817846701",
-    "46772169212",
-    "46750875205",
-    "46722430627",
-    "46719644633"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 47055341711 (push, 38d3810, 2026-12-03T07:07:12Z) .. 46719644633 (push, 5df056a, 2026-12-01T18:51:40Z); 18 push, 2 schedule, 20 success, 0 failed, 0 cancelled; excluded 47055428820 (cancelled) and 47055487601 (in progress). Source HEAD 8fa906a; a67ce03..8fa906a touched dashboard/site/src/**, docs/components/DispatchIllustration.astro, server/**, specs/** only; no docs.yml, package/lock, astro.config, or docs:build composition change. Build documentation median 12.5, nearest-rank p90 15, min 9, max 16 (n 20); exec median 80.5 s; 15 pct gate 12.07 s needs about 97 pct of that step removed; 60 s gate exceeds the step. Full removal still blocked: deploy consumes dist/ and validators gate deploy. Job logs not read (403 DIFC not bypassed); Jobs API step timings used. Open self-care:docs-build-time-investigator issues: none. No suggestion; next_category advanced to reusable dashboard generation."
-  },
   {
    "evaluated_at": "2026-12-03T07:34:00Z",
    "worker_run_id": "47058341628",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window 47756549675 (schedule, 4fdecd2, 2026-12-07T05:28:33Z) .. 48221747679 (push, 02e70aa, 2026-12-09T03:33:10Z); 17 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from medians, disclosed), 0 cancelled. Main 0a0d305 = source_sha; no package.json or lock change since a9d86f6 (2026-12-03). Live key node-cache-Linux-x64-npm-84922a71 matches hashFiles(root lock) reproduced locally. Post Set up Node.js median 0 s: exact-key hit in all window runs. Jobs API medians (n 19): node setup 4 s (p90 8), install 8 s (p90 10); node+install+post 13 s (p90 16) = 1.9 pct of exec median 677 s; with setup-go 8 s + post 2 s = 23 s (3.4 pct). Playwright browser install median 39 s (5.8 pct), p90 1357 s; outliers 468, 1357, 2135 s in 3 of 19 runs; tail unattributed (job-log read 403 DIFC, not retried). Largest median saving without Playwright is 23 s; 15 pct gate 101.55 s and 60 s gate unmet. Open self-care:docs-build-time-investigator issues: 22341 only (capture-gate topology; not this category). No suggestion; next_category advanced to Astro documentation generation."
+  },
+  {
+   "evaluated_at": "2026-12-09T04:22:51Z",
+   "worker_run_id": "48227474461",
+   "correlation_id": "48226900965-5749",
+   "category": "Astro documentation generation",
+   "evidence_run_ids": [
+    "48221747679",
+    "48216482728",
+    "48209946126",
+    "48209318312",
+    "48189946005",
+    "48172937323",
+    "48159555688",
+    "48127568353",
+    "48012411043",
+    "48012255926",
+    "47994184639",
+    "47968246493",
+    "47968026955",
+    "47964084983",
+    "47961209193",
+    "47956627445",
+    "47928869324",
+    "47928096042",
+    "47907893893",
+    "47756549675"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 48221747679 (push, 02e70aa, 2026-12-09T03:33:10Z) .. 47756549675 (schedule, 4fdecd2, 2026-12-07T05:28:33Z); 17 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from medians, disclosed), 0 cancelled. Source HEAD 0a0d305 = source_sha; no docs.yml, package, lock, astro.config, or docs/scripts/dashboard-report change since 0a0d305 at evaluation. Jobs API step timings (n 19): Build documentation median 14 s, p90 16, min 9, max 16 = 2.1 pct of exec median 677 s; 15 pct gate 101.55 s and 60 s gate unmet even if the step were removed entirely. Full removal blocked: deploy consumes dist/ and validators gate deploy; output reuse blocked by PUBLIC_PAGES_BUILD_COMMIT provenance (SiteFooter.astro:9, resource.ts:233, validate-agent-docs.mjs:584). No actions/cache step in docs.yml; Astro cache-hit evidence unavailable (job logs 403 DIFC). Open self-care:docs-build-time-investigator issues: 22341 only (capture-gate topology, not Astro; not re-proposed). Next category: reusable dashboard generation."
   }
  ],
  "docs_cache_model": {
@@ -1985,10 +1985,10 @@
   "spot_check": "46583838322 Build documentation 05:34:20-05:34:35Z"
  },
  "astro_category_last_checked": {
-  "evaluated_at": "2026-12-09T02:37:03Z",
-  "worker_run_id": "48213983489",
-  "correlation_id": "48213383233-5744",
-  "source_sha": "0d6d1eb6d0d6a0b42a636e5249096929c9a4cc23",
+  "evaluated_at": "2026-12-09T04:22:51Z",
+  "worker_run_id": "48227474461",
+  "correlation_id": "48226900965-5749",
+  "source_sha": "0a0d30577d7ac2d8b7f9fb085c3739ee33170858",
   "build_docs_s": {
    "median": 14,
    "p90": 16,
@@ -1996,9 +1996,9 @@
    "max": 16,
    "n": 19
   },
-  "exec_s_median": 661,
-  "gate_15pct_s": 99.15,
-  "verdict": "not actionable (unchanged): build docs step 2.1 pct of exec median; full removal blocked by dist/ dependency and provenance"
+  "exec_s_median": 677,
+  "gate_15pct_s": 101.55,
+  "verdict": "not actionable (unchanged): build docs step 2.1 pct of exec median; full removal blocked by dist/ dependency and PUBLIC_PAGES_BUILD_COMMIT provenance"
  },
  "reliability_blocker_latest": {
   "observed_at": "2026-12-02T12:34:15Z",
