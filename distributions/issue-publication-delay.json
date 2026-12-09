@@ -1,18 +1,5 @@
 {
-  "sample_size": 18,
-  "evidence_window": {
-    "start": "2026-12-07T20:12:35Z",
-    "end": "2026-12-08T05:12:49Z",
-    "basis": "Actions creation time of matched completed attempts contributing this metric"
-  },
-  "quantiles": {
-    "p5": 348448.5,
-    "p25": 410562.75,
-    "p50": 436471.5,
-    "p75": 470007.25,
-    "p95": 507835.1
-  },
-  "family": "bounded empirical quantile interpolation",
+  "family": "bounded empirical inverse CDF with Gaussian-copula conditioning on Actions elapsed rank and chronology bounds",
   "parameters": {
     "probabilities": [
       0,
@@ -24,42 +11,176 @@
       1
     ],
     "values": [
-      338325,
-      348448.5,
-      410562.75,
-      436471.5,
-      470007.25,
-      507835.1,
-      519900
+      338000,
+      357000,
+      425000,
+      457000,
+      486000,
+      546000,
+      570000
+    ],
+    "gaussian_rho": 0.86,
+    "elapsed_rank_knots_ms": [
+      386000,
+      462000,
+      542000,
+      614000,
+      732000,
+      989000,
+      1584000
     ]
   },
-  "goodness_of_fit": {
-    "method": "in-sample KS distance",
-    "value": 0.145076
+  "quantiles": {
+    "p5": 357000,
+    "p25": 425000,
+    "p50": 457000,
+    "p75": 486000,
+    "p95": 546000
   },
-  "run_id": "48006710575",
-  "outcome": "proposed",
-  "fitted_at": "2026-12-08T07:12:05+00:00",
+  "sample_size": 28,
+  "evidence_window": {
+    "start": "2026-12-07T20:12:35Z",
+    "end": "2026-12-09T17:48:03Z",
+    "basis": "Actions creation time of unique successful attempts with a matching version-1 UAS and one observed successful same-repository GitHub create_issue delivery in safe_outputs"
+  },
   "source_repositories": [
-    "github/gh-aw"
+    "One configured canonical public gh-aw upstream; coordinate omitted"
   ],
+  "fitted_at": "2026-12-09T18:44:36Z",
+  "run_id": "48375208610",
+  "outcome": "proposed",
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "notes": "Milliseconds from Actions creation to the successful issue delivery event in the safe_outputs phase.",
+  "goodness_of_fit": {
+    "method": "max absolute CDF error against weighted previous sketch + fresh empirical CDF, including jump limits",
+    "value": 0.085228,
+    "fresh_only_KS": 0.131217,
+    "pooled_model_vs_fresh_KS": 0.298437
+  },
   "retained_window_union": [
     {
-      "start": "2026-12-07T16:25:03Z",
+      "start": "2026-12-07T20:12:35Z",
       "end": "2026-12-08T05:12:49Z"
+    },
+    {
+      "start": "2026-12-09T05:32:07Z",
+      "end": "2026-12-09T17:48:03Z"
     }
   ],
-  "simulator": {
-    "sample_size": 1014,
-    "relative_deviation_after": {
-      "p50": -0.69495,
-      "p95": -0.214053
+  "fresh_measurement": {
+    "family": "bounded empirical inverse CDF",
+    "parameters": {
+      "probabilities": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "values": [
+        428269,
+        434712.1,
+        458079.5,
+        466834.5,
+        497700,
+        558892.35,
+        569529
+      ]
     },
     "quantiles": {
-      "p50": 133145.5,
-      "p95": 399131.55
+      "p5": 434712.1,
+      "p25": 458079.5,
+      "p50": 466834.5,
+      "p75": 497700,
+      "p95": 558892.35
+    },
+    "sample_size": 10,
+    "evidence_window": {
+      "start": "2026-12-09T05:32:07Z",
+      "end": "2026-12-09T17:48:03Z",
+      "basis": "Actions creation time of unique successful attempts with a matching version-1 UAS and one observed successful same-repository GitHub create_issue delivery in safe_outputs"
+    },
+    "source_repositories": [
+      "One configured canonical public gh-aw upstream; coordinate omitted"
+    ],
+    "fitted_at": "2026-12-09T18:44:36Z",
+    "run_id": "48375208610",
+    "outcome": "no-change",
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "goodness_of_fit": {
+      "method": "in-sample KS, including jump limits",
+      "value": 0.131217
+    }
+  },
+  "retained_aggregate_n": 18,
+  "notes": "Nonoverlapping intervals pooled at their contributing attempt counts (18 historical sketch, 10 new observations). The new observations are concentrated in two workflow cohorts (9 and 1); no timed agent end for these producers, so conditioning uses Actions elapsed time, not an invented post-agent observed gap. Absolute timing is in ms. This is a conditional fixture fit, not a fleet prevalence model.",
+  "paired_elapsed": {
+    "n": 10,
+    "pearson": 0.803,
+    "spearman": 0.851,
+    "elapsed_quantiles": {
+      "p5": 517150,
+      "p25": 529500,
+      "p50": 581500,
+      "p75": 594500,
+      "p95": 636050
+    },
+    "completion_minus_delivery_quantiles": {
+      "p5": 53149.4,
+      "p25": 73706.5,
+      "p50": 86406.5,
+      "p75": 100308.75,
+      "p95": 133483.2
+    }
+  },
+  "simulator": {
+    "sample_size": 988,
+    "seed": 42,
+    "quantiles_before": {
+      "p5": 31458,
+      "p25": 84603,
+      "p50": 156581,
+      "p75": 270505,
+      "p95": 526602
+    },
+    "quantiles_after": {
+      "p5": 359673,
+      "p25": 423789,
+      "p50": 453351,
+      "p75": 483046,
+      "p95": 554097
+    },
+    "elapsed_before_and_after": {
+      "p5": 462345,
+      "p25": 542028,
+      "p50": 613658,
+      "p75": 731640,
+      "p95": 988857
+    },
+    "requests_before_and_after": {
+      "p5": 5,
+      "p25": 8,
+      "p50": 12,
+      "p75": 18,
+      "p95": 30
+    },
+    "turns_before_and_after": {
+      "p5": 4,
+      "p25": 8,
+      "p50": 12,
+      "p75": 16,
+      "p95": 25
+    },
+    "pearson_before": 0.977,
+    "pearson_after": 0.855,
+    "relative_error_before": {
+      "p50": -0.65737,
+      "p95": -0.03553
+    },
+    "relative_error_after": {
+      "p50": -0.00798,
+      "p95": 0.01483
     }
   }
 }

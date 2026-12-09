@@ -58,8 +58,8 @@
   },
   "retained_window_union": [
     {
-      "start": "2026-12-08T17:00:15Z",
-      "end": "2026-12-09T03:31:21Z"
+      "start": "2026-12-08T17:06:46Z",
+      "end": "2026-12-09T18:18:54Z"
     }
   ],
   "latest_measurement": {
@@ -77,43 +77,37 @@
       "values": [
         5,
         5,
+        5,
         7,
-        13,
         15,
-        22.6,
-        27
+        16.6,
+        18
       ]
     },
     "quantiles": {
       "p5": 5,
-      "p25": 7,
-      "p50": 13,
+      "p25": 5,
+      "p50": 7,
       "p75": 15,
-      "p95": 22.6
+      "p95": 16.6
     },
-    "sample_size": 29,
+    "sample_size": 15,
     "evidence_window": {
-      "start": "2026-12-08T23:18:44Z",
-      "end": "2026-12-09T15:15:23Z",
-      "basis": "Version-1 UAS matched to completed successful Copilot attempts; unique positive agent-phase session.result numTurns for the main session."
+      "start": "2026-12-09T05:59:54Z",
+      "end": "2026-12-09T18:18:54Z",
+      "basis": "Completed successful Copilot attempts with timed version-1 root UAS and unambiguous positive root-session numTurns; conflicting result counters excluded"
     },
-    "goodness_of_fit": {
-      "method": "in-sample KS, including jump limits",
-      "value": 0.122414
-    },
-    "run_id": "48337731519",
-    "outcome": "proposed",
-    "fitted_at": "2026-12-09T15:43:01Z",
     "source_repositories": [
-      "One configured public gh-aw upstream; coordinate omitted for privacy"
+      "One configured canonical public gh-aw upstream; coordinate omitted"
     ],
+    "fitted_at": "2026-12-09T18:44:36Z",
+    "run_id": "48375208610",
+    "outcome": "no-change",
     "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-    "retained_window_union": [
-      {
-        "start": "2026-12-08T17:00:15Z",
-        "end": "2026-12-09T15:15:23Z"
-      }
-    ],
+    "goodness_of_fit": {
+      "method": "in-sample KS including jump limits",
+      "value": 0.25
+    },
     "rolling_fit": {
       "family": "bounded quantile sketch of weighted marginal CDF",
       "parameters": {
@@ -129,32 +123,39 @@
         "values": [
           5,
           5,
-          9,
-          13.2581,
-          16.6971,
-          27.6535,
+          8.5455,
+          13.1033,
+          16.5095,
+          27.5041,
           33
         ]
       },
       "quantiles": {
         "p5": 5,
-        "p25": 9,
-        "p50": 13.2581,
-        "p75": 16.6971,
-        "p95": 27.6535
+        "p25": 8.5455,
+        "p50": 13.1033,
+        "p75": 16.5095,
+        "p95": 27.5041
       },
-      "sample_size": 55,
-      "retained_aggregate_n": 41,
-      "strictly_later_n": 14,
+      "sample_size": 58,
+      "retained_aggregate_n": 55,
+      "strictly_later_n": 3,
       "evidence_window": {
         "start": "2026-12-08T17:06:46Z",
-        "end": "2026-12-09T15:15:23Z",
-        "basis": "Version-1 UAS matched to completed successful Copilot attempts; unique positive agent-phase session.result numTurns for the main session."
+        "end": "2026-12-09T18:18:54Z",
+        "basis": "Completed successful Copilot attempts with timed version-1 root UAS and unambiguous positive root-session numTurns; conflicting result counters excluded"
       },
-      "notes": "Previous compatible marginal sketch plus fresh samples strictly later than the old end. This approximation cannot refit joint parameters."
+      "notes": "Previous compatible sketch plus observations strictly later than the old maximum; no raw identifiers retained. The sketch does not recover joint or cohort distributions."
     },
+    "retained_window_union": [
+      {
+        "start": "2026-12-08T17:06:46Z",
+        "end": "2026-12-09T18:18:54Z"
+      }
+    ],
     "simulator": {
-      "sample_size": 3086,
+      "sample_size": 988,
+      "cohort": "Synthetic successful issue producers; issue selection is independent of the agent workload draw",
       "before": {
         "p5": 4,
         "p25": 8,
@@ -168,11 +169,19 @@
         "p50": 12,
         "p75": 16,
         "p95": 25
-      },
-      "relative_deviation": {
-        "p50": -0.07692,
-        "p95": 0.10619
       }
-    }
+    },
+    "cohorts": [
+      {
+        "sample_size": 15,
+        "quantiles": {
+          "p5": 5,
+          "p25": 5,
+          "p50": 7,
+          "p75": 15,
+          "p95": 16.6
+        }
+      }
+    ]
   }
 }

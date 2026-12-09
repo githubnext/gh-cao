@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "36ca8da79bd24792d5d1dbf9e660f87f2799c54f",
-  "run_id": "48362465445",
+  "source_sha": "2ff213e13276a66765416e95996c793ac570a711",
+  "run_id": "48375208610",
   "outcome": "proposed",
-  "scan": "Incremental GitHub compare found three upstream commits. Dashboard query/validator changes add no GitHub API consumers; simulator session/run timing changes preserve existing routes. Rechecked Actions artifact consumers across the native and Value collectors and CLI. This proposal adds usage artifact detail and records the remaining applied-receipt gap.",
+  "scan": "Incremental GitHub comparison from the previous inventory SHA found only the upstream simulator usage-artifact detail implementation and its tests, no new consumers. Rechecked historical issue delivery against the native lifecycle reader; no endpoint, query, ETag, pagination or quota additions.",
   "common_http": {
     "faults": [
       "healthy",
@@ -324,7 +324,7 @@
       "consuming_sources": [
         "server/internal/collect/projector_remote_value_receipts.go"
       ],
-      "coverage": "Proposed GET-only synthetic usage metadata: size_in_bytes and SHA-256 digest from the deterministic ZIP, producing workflow_run identity and head SHA, simulator URLs, and AsOf expiry. Shared scenario quota/faults, /api/v3, strong ETag/304, exact repo/ID 404 and known-identity non-GET 405. Singleton, no pagination. Non-usage content, including safe-outputs-items receipts used by the Value collector, remains unsupported.",
+      "coverage": "GET-only synthetic usage metadata: size_in_bytes and SHA-256 digest from the deterministic ZIP, producing workflow_run identity and head SHA, simulator URLs, and AsOf expiry. Shared scenario quota/faults, /api/v3, strong ETag/304, exact repo/ID 404 and known-identity non-GET 405. Singleton, no pagination. Non-usage content, including safe-outputs-items receipts used by the Value collector, remains unsupported.",
       "backlog_id": "artifact-detail",
       "simulator_sources": [
         "server/internal/simulator/api.go",
@@ -379,7 +379,7 @@
       "consuming_sources": [
         "server/internal/githubapp/outcomes.go"
       ],
-      "coverage": "Exact existing safe-output issues in historical ingestion; deterministic open issue shape, UAS delivery clock, ETag/304 and 404 for absent or out-of-scope objects. No pagination, mutation or later issue disposition.",
+      "coverage": "Exact existing safe-output issues in historical ingestion; deterministic open issue shape and calibrated safe_outputs delivery time shared with UAS (after agent end and before workflow completion). Body-derived ETag/304 and explicit 404/405, shared quota and fault windows. No pagination, mutation or later disposition.",
       "backlog_id": "native-issue-outcomes",
       "simulator_sources": [
         "server/internal/simulator/api.go",
@@ -763,5 +763,5 @@
       ]
     }
   ],
-  "proposed_feature": "artifact-detail"
+  "proposed_feature": "issue-publication-delay"
 }

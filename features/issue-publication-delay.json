@@ -1,0 +1,87 @@
+{
+  "id": "issue-publication-delay",
+  "kind": "realism",
+  "title": "Calibrate synthetic issue delivery timing",
+  "pr": "[simulator-realism] Calibrate synthetic issue delivery timing",
+  "run_id": "48375208610",
+  "outcome": "proposed",
+  "history": [
+    {
+      "run_id": "48375208610",
+      "outcome": "proposed",
+      "recorded_at": "2026-12-09T18:44:36Z",
+      "sample_size": 28,
+      "evidence_window": {
+        "start": "2026-12-07T20:12:35Z",
+        "end": "2026-12-09T17:48:03Z",
+        "basis": "Actions creation time of unique successful attempts with a matching version-1 UAS and one observed successful same-repository GitHub create_issue delivery in safe_outputs"
+      },
+      "source_repositories": [
+        "One configured canonical public gh-aw upstream; coordinate omitted"
+      ],
+      "goodness_of_fit": {
+        "method": "max absolute CDF error against weighted previous sketch + fresh empirical CDF, including jump limits",
+        "value": 0.085228,
+        "fresh_only_KS": 0.131217,
+        "pooled_model_vs_fresh_KS": 0.298437
+      },
+      "simulator": {
+        "sample_size": 988,
+        "seed": 42,
+        "quantiles_before": {
+          "p5": 31458,
+          "p25": 84603,
+          "p50": 156581,
+          "p75": 270505,
+          "p95": 526602
+        },
+        "quantiles_after": {
+          "p5": 359673,
+          "p25": 423789,
+          "p50": 453351,
+          "p75": 483046,
+          "p95": 554097
+        },
+        "elapsed_before_and_after": {
+          "p5": 462345,
+          "p25": 542028,
+          "p50": 613658,
+          "p75": 731640,
+          "p95": 988857
+        },
+        "requests_before_and_after": {
+          "p5": 5,
+          "p25": 8,
+          "p50": 12,
+          "p75": 18,
+          "p95": 30
+        },
+        "turns_before_and_after": {
+          "p5": 4,
+          "p25": 8,
+          "p50": 12,
+          "p75": 16,
+          "p95": 25
+        },
+        "pearson_before": 0.977,
+        "pearson_after": 0.855,
+        "relative_error_before": {
+          "p50": -0.65737,
+          "p95": -0.03553
+        },
+        "relative_error_after": {
+          "p50": -0.00798,
+          "p95": 0.01483
+        }
+      },
+      "validation": {
+        "gofmt -l ./internal/simulator": "pass; no files listed",
+        "go vet ./internal/simulator/...": "pass",
+        "go test ./internal/simulator/... ./internal/collectnative/... ./cmd/cao-dashboard/...": "pass; four packages",
+        "focused timing and readback tests": "pass; original implementation failed chronology/phase",
+        "npm run compile": "unavailable: gh-aw extension not installed; no workflows or Markdown changed"
+      }
+    }
+  ],
+  "distribution": "distributions/issue-publication-delay.json"
+}

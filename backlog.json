@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "48362465445",
+  "run_id": "48375208610",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "One realism proposal: successful native Actions run elapsed time coupled to the existing synthetic session. Queue and session timing were remeasured without generator changes. Prefer an API-surface feature on the next alternating run.",
+  "last_kind": "realism",
+  "notes": "One realism proposal for issue-delivery timing; prefer an API-surface item next. Current repository inventory scan found no newly introduced consumer gaps.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -602,11 +602,12 @@
       "id": "issue-publication-delay",
       "kind": "realism",
       "title": "Fit the safe-output publication clock including non-agent phases",
-      "status": "todo",
+      "status": "done",
       "priority": 87,
-      "pr": null,
-      "run_id": "48006710575",
-      "evidence": "18 matched deliveries; p50/p95 436472/507835 ms vs synthetic 133146/399132 ms. Median is 69% low."
+      "pr": "[simulator-realism] Calibrate synthetic issue delivery timing",
+      "run_id": "48375208610",
+      "evidence": "28 nonoverlapping matched issue deliveries (18 retained sketch plus 10 current). Fitted p50/p95 457/546 s; simulator 157/527 s before and 453/554 s after. Threaded the same clock through UAS and REST without changing the run clock or publication rate.",
+      "outcome": "proposed"
     },
     {
       "id": "issue-publication-count",
@@ -615,8 +616,8 @@
       "status": "todo",
       "priority": 83,
       "pr": null,
-      "run_id": "48006710575",
-      "evidence": "18/53 successful matched attempts publish an issue vs synthetic near 25%; count p50/p95 agree. Need a representative workflow cohort for rate calibration."
+      "run_id": "48375208610",
+      "evidence": "28/89 matched successful usage-bearing attempts had a delivered issue across two disjoint windows; synthetic 988/4033. p50/p95 0/1 in both. Evidence remains workflow-selected; no rate change."
     },
     {
       "id": "repository-commit-list",
@@ -677,30 +678,20 @@
       "kind": "realism",
       "title": "Validate and fit the proxy request-count tail by workflow cohort",
       "priority": 90,
-      "status": "todo",
+      "status": "blocked",
       "pr": null,
-      "evidence": "Fresh p50/p95 are within 20%; retained marginal sketch p50 still differs from simulation by 27%. Verify the mix by workload before changing request counts.",
-      "run_id": "48262346399",
+      "evidence": "Fresh pooled request p50/p95 14/29.5 (n=26) vs synthetic 12/30 (n=988); within 20%. Two source workflow groups differ (p50 7 vs 16) and neither maps to a separate synthetic workload. Need a stable, representative mapping before changing request volume.",
+      "run_id": "48375208610",
       "latest_comparison": {
-        "run_id": "48337731519",
-        "sample_size": 29,
+        "run_id": "48375208610",
+        "sample_size": 26,
         "source": {
-          "p5": 5,
-          "p25": 7,
           "p50": 14,
-          "p75": 16,
-          "p95": 28
+          "p95": 29.5
         },
         "simulator": {
-          "p5": 5,
-          "p25": 8,
           "p50": 12,
-          "p75": 18,
           "p95": 30
-        },
-        "deviation": {
-          "p50": -0.14286,
-          "p95": 0.07143
         }
       }
     },
@@ -945,28 +936,18 @@
       "status": "todo",
       "priority": 76,
       "pr": null,
-      "run_id": "48248525886",
-      "evidence": "Fresh p50/p95 are within 20%; retain the cohort follow-up until replicated across workload groups.",
+      "run_id": "48375208610",
+      "evidence": "Unambiguous-counters-only source has p50/p95 7/16.6 (n=15) vs synthetic 12/25 (n=988). All unambiguous samples came from one workflow; 11 timed traces from another provided conflicting root counters. Keep the cohort feature; reconcile counter semantics and broaden coverage before fitting.",
       "latest_comparison": {
-        "run_id": "48337731519",
-        "sample_size": 29,
+        "run_id": "48375208610",
+        "sample_size": 15,
         "source": {
-          "p5": 5,
-          "p25": 7,
-          "p50": 13,
-          "p75": 15,
-          "p95": 22.6
+          "p50": 7,
+          "p95": 16.6
         },
         "simulator": {
-          "p5": 4,
-          "p25": 8,
           "p50": 12,
-          "p75": 16,
           "p95": 25
-        },
-        "deviation": {
-          "p50": -0.07692,
-          "p95": 0.10619
         }
       }
     },

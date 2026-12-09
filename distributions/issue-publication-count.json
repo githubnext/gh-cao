@@ -1,16 +1,7 @@
 {
-  "sample_size": 53,
-  "evidence_window": {
-    "start": "2026-12-07T20:12:35Z",
-    "end": "2026-12-08T06:34:43Z",
-    "basis": "Actions creation time of matched completed attempts contributing this metric"
-  },
-  "family": "discrete empirical categorical",
+  "family": "empirical Bernoulli",
   "parameters": {
-    "probabilities": {
-      "0": 0.660377,
-      "1": 0.339623
-    }
+    "probability": 0.314607
   },
   "quantiles": {
     "p5": 0,
@@ -19,34 +10,53 @@
     "p75": 1,
     "p95": 1
   },
+  "sample_size": 89,
+  "evidence_window": {
+    "start": "2026-12-07T20:12:35Z",
+    "end": "2026-12-09T18:18:54Z",
+    "basis": "Actions creation time of successful identity-matched version-1 UAS attempts including zero observed successful same-repository GitHub issue results"
+  },
+  "source_repositories": [
+    "One configured canonical public gh-aw upstream; coordinate omitted"
+  ],
+  "fitted_at": "2026-12-09T18:44:36Z",
+  "run_id": "48375208610",
+  "outcome": "no-change",
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
   "goodness_of_fit": {
-    "method": "maximum in-sample category frequency error",
+    "method": "discrete empirical KS, zero by construction",
     "value": 0
   },
-  "observed_nonzero": 18,
-  "run_id": "48006710575",
-  "outcome": "proposed",
-  "fitted_at": "2026-12-08T07:12:05+00:00",
-  "source_repositories": [
-    "github/gh-aw"
-  ],
-  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "notes": "Distinct successful issue publications per successful attempt with a safe-output items receipt; delivery, not adoption.",
+  "observed_nonzero": 28,
   "retained_window_union": [
     {
-      "start": "2026-12-07T14:43:17Z",
+      "start": "2026-12-07T20:12:35Z",
       "end": "2026-12-08T06:34:43Z"
+    },
+    {
+      "start": "2026-12-09T05:32:07Z",
+      "end": "2026-12-09T18:18:54Z"
     }
   ],
+  "fresh": {
+    "sample_size": 36,
+    "observed_nonzero": 10,
+    "evidence_window": {
+      "start": "2026-12-09T05:32:07Z",
+      "end": "2026-12-09T18:18:54Z",
+      "basis": "Actions creation time of successful identity-matched version-1 UAS attempts including zero observed successful same-repository GitHub issue results"
+    }
+  },
   "simulator": {
-    "sample_size": 4051,
-    "relative_deviation_after": {
-      "p95": 0
-    },
-    "observed_nonzero_fraction": 0.250309,
+    "sample_size": 4033,
+    "observed_nonzero": 988,
     "quantiles": {
+      "p5": 0,
+      "p25": 0,
       "p50": 0,
+      "p75": 0,
       "p95": 1
     }
-  }
+  },
+  "notes": "Conditional on selected usage-bearing attempts, not a representative prevalence fit. Zero means no delivered issue was observed in the selected trace. No publication-count change."
 }
