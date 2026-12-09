@@ -1,37 +1,7 @@
 {
- "source_sha": "2ff213e13276a66765416e95996c793ac570a711",
- "next_category": "Astro documentation generation",
+ "source_sha": "479c7943af0daad60803d3944430f4e605992445",
+ "next_category": "reusable dashboard generation",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-09T09:24:05Z",
-   "worker_run_id": "48269351905",
-   "correlation_id": "48268583123-5763",
-   "category": "dependency installation and caching",
-   "evidence_run_ids": [
-    48261285023,
-    48243840614,
-    48242788706,
-    48236512125,
-    48221747679,
-    48216482728,
-    48209946126,
-    48209318312,
-    48189946005,
-    48172937323,
-    48159555688,
-    48127568353,
-    48012411043,
-    48012255926,
-    47994184639,
-    47968246493,
-    47968026955,
-    47964084983,
-    47961209193,
-    47956627445
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window 48261285023 (push, 998bae6, 2026-12-09T08:29:18Z) .. 47956627445 (push, b6f9c6b, 2026-12-08T00:45:34Z); 18 push, 2 schedule, 19 success, 1 failed (48012255926 excluded from timing medians), 0 cancelled. Live docs.yml list: same 20 IDs, none queued or in progress; HEAD ede1092 = source_sha. Lock files last changed a9d86f6 (2026-12-03), no lock change in window. Node cache exact key node-cache-Linux-x64-npm-84922a71 (root lock hash verified) live since 2026-12-03T17:05:38Z; Post Set up Node.js 0-1 s in all 19 successes = restore hit. Jobs API medians (n 19): setup-node 4, install 8 (p90 11), post-node 0; node phase 12 s (p90 16) = 1.8 pct of exec median 661 s; setup-go 8; Playwright install 38 (p90 57, max 1357 in 48159555688) = 5.7 pct; all dependency phases median 59 s = 8.9 pct. Even full removal of Playwright (38 s) or all dependency phases (59 s) misses 60 s and 15 pct (99.15 s) gates; full removal infeasible (build consumes node_modules). Playwright mean 110 s driven by one 1357 s outlier; tail cause unattributed (job logs 403 DIFC, not retried). docs.yml does not restore the existing Linux-X64-playwright-84922a71 cache. Dashboard lock not in cache-dependency-path: share inside the 8 s install step, not separately measurable, not actionable. Open self-care:docs-build-time-investigator issues: 22341 only (capture gate; not re-proposed). Next category: Astro documentation generation."
-  },
   {
    "evaluated_at": "2026-12-09T09:39:44Z",
    "worker_run_id": "48272346263",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window 48361605617 (push, fa08eac, 2026-12-09T17:26:14Z) .. 47994184639 (schedule, c87674b, 2026-12-08T05:25:46Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from timing medians, disclosed), 0 cancelled. Live docs.yml list at 19:18Z: same 20 IDs, all completed. source_sha 2ff213e = HEAD. Jobs API medians (n 19): setup-node 4 (p90 8), install 9 (p90 11), post-node 0, setup-go 8 (p90 10), Playwright install 40 (p90 121, max 1357 in 48159555688). Dependency-phase sum median 67 s (p90 147) = 10.4 pct of exec median 642 s; 15 pct gate 96.3 s and 60 s gate unmet. Playwright step removal is the whole browser-cache ceiling: 40 s = 6.2 pct before restore cost; full dependency removal infeasible (build consumes node_modules; browsers feed media and capture gates). Node cache: post-node 0-1 s in all 19 successes (restore hit); root-lock key b43f8e33 live since 11:03:23Z. docs.yml has no Playwright cache restore (syntax check). Correction: dashboard/site/package-lock.json last changed a9d86f6 (2026-12-03), not 7c8faf4; still outside cache-dependency-path; install median 9 s is below the 11.4 s watch trigger. Open self-care:docs-build-time-investigator issues: 22341 only (capture gate; not re-proposed). Next category: Astro documentation generation."
+  },
+  {
+   "evaluated_at": "2026-12-09T19:34:00Z",
+   "worker_run_id": "48386777641",
+   "correlation_id": "48385559705-5794",
+   "category": "Astro documentation generation",
+   "evidence_run_ids": [
+    48361605617,
+    48361539992,
+    48334833419,
+    48334332994,
+    48287360828,
+    48261285023,
+    48243840614,
+    48242788706,
+    48236512125,
+    48221747679,
+    48216482728,
+    48209946126,
+    48209318312,
+    48189946005,
+    48172937323,
+    48159555688,
+    48127568353,
+    48012411043,
+    48012255926,
+    47994184639
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 48361605617 (push, fa08eac, 2026-12-09T17:26:14Z) .. 47994184639 (schedule, c87674b, 2026-12-08T05:25:46Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from medians, disclosed), 0 cancelled. Live gh run list at 19:34Z: 48385234472 in progress (source 479c794, outside window); no other queued docs.yml run in window. source_sha 479c794 (previous 2ff213e); compare 2ff213e..479c794 = 2 commits (dashboard/site and server/internal/simulator files); the in-progress run 48385234472 (head 479c794, push, dashboard/site/** is a trigger path) is outside the window and is not a sample. Jobs API Build documentation step (n 19): median 15, p90 nearest-rank 18, min 9, max 24; exec median 642 s (p90 754) => Astro 2.3 pct; 15 pct gate 96.3 s and 60 s gate both exceed the whole step, so even full removal (15 s) misses both gates. Full removal blocked (deploy consumes dist/; validators gate deploy; PUBLIC_PAGES_BUILD_COMMIT blocks cross-commit reuse); no Astro cache exists. Open self-care:docs-build-time-investigator issues: 22341 only (capture gate, not Astro; not re-proposed). Suggestion: none. Next category: reusable dashboard generation."
   }
  ],
  "docs_cache_model": {
@@ -1807,11 +1807,11 @@
   "spot_check": "46583838322 Build documentation 05:34:20-05:34:35Z"
  },
  "astro_category_last_checked": {
-  "evaluated_at": "2026-12-09T16:40:49Z",
-  "worker_run_id": "48350880256",
-  "correlation_id": "48349789788-5785",
-  "source_sha": "0927aa764af72b1c0ded37785063f26e0313fe99",
-  "window": "48334833419..47968026955",
+  "evaluated_at": "2026-12-09T19:34:00Z",
+  "worker_run_id": "48386777641",
+  "correlation_id": "48385559705-5794",
+  "source_sha": "479c7943af0daad60803d3944430f4e605992445",
+  "window": "48361605617..47994184639",
   "build_docs_s": {
    "median": 15,
    "p90": 18,
@@ -1819,9 +1819,9 @@
    "max": 24,
    "n": 19
   },
-  "exec_s_median": 661,
-  "gate_15pct_s": 99.15,
-  "verdict": "not actionable (unchanged); bd7ffc8 likec4 validate prepended to docs:build adds about 4 s on n=3 (watch only)"
+  "exec_s_median": 642,
+  "gate_15pct_s": 96.3,
+  "verdict": "not actionable (unchanged): Astro step 2.3 pct of exec median; full removal (15 s) misses 60 s and 15 pct gates; full removal blocked by dist/ dependency and PUBLIC_PAGES_BUILD_COMMIT"
  },
  "reliability_blocker_latest": {
   "observed_at": "2026-12-02T12:34:15Z",
