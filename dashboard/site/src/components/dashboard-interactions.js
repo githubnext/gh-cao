@@ -2,7 +2,7 @@
  * Dashboard-wide navigation interactions.
  */
 
-import { createDebug } from '../debug.js';
+import { createDebug, diagnosticErrorName } from '../debug.js';
 import { trackViewTransition } from './lazy-view.js';
 
 const navigationTransitions = new WeakMap();
@@ -57,7 +57,9 @@ export function updateWithViewTransition(document, update, direction, kind = 'pa
     cleanup();
     return;
   }
-  void Promise.resolve(transition.finished).catch(() => {}).then(cleanup);
+  void Promise.resolve(transition.finished).catch((error) => {
+    debugInteractions({ event: 'transition-rejected', kind, errorName: diagnosticErrorName(error) });
+  }).then(cleanup);
 }
 
 /**
