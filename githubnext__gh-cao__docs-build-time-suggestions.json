@@ -1,37 +1,7 @@
 {
   "source_sha": "bd7ffc8f3abd0277d15572c95dfddb548a9ca221",
-  "next_category": "scheduling, concurrency, and avoidable rebuilds",
+  "next_category": "dependency installation and caching",
   "evaluations": [
-    {
-      "evaluated_at": "2026-12-09T03:46:00Z",
-      "worker_run_id": "48222274660",
-      "correlation_id": "48221722418-5747",
-      "category": "scheduling, concurrency, and avoidable rebuilds",
-      "evidence_run_ids": [
-        "48216482728",
-        "48209946126",
-        "48209318312",
-        "48189946005",
-        "48172937323",
-        "48159555688",
-        "48127568353",
-        "48012411043",
-        "48012255926",
-        "47994184639",
-        "47968246493",
-        "47968026955",
-        "47964084983",
-        "47961209193",
-        "47956627445",
-        "47928869324",
-        "47928096042",
-        "47907893893",
-        "47756549675",
-        "47739292300"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; freshness-gated). Window 48216482728 (push, 7c42288, 2026-12-09T02:52:13Z) .. 47739292300 (push, 4fdecd2, 2026-12-07T02:59:53Z); 18 push (1 failed), 2 schedule, 19 success, 0 cancelled. Queue (created to build start, n=19): median 4, p90 nearest-rank 384, max 539, mean 86. Four in-flight supersessions with blocker build in progress at arrival: 47968026955->47968246493 (93 s, queue 384), 47928096042->47928869324 (248 s, queue 539), 48012255926(failed)->48012411043 (61 s, queue 268), 48209318312->48209946126 (267 s, queue 333); plus 47737999936->47739292300 (queue 55, blocker outside window). Cancel-model saving: queue waits of the five blocked runs sum to 1579 s, about 79 s per run over 20 runs (83 s over 19 successes); median 0 s. Avoidable push heads: 0 in the 2 new heads checked this pass (eb1d09c, 100cff5 build-consumed); earlier windows classified 0 avoidable. Verdict not actionable: median basis gives 0 s (15 pct gate 99.15 s and 60 s gate unmet on median); mean basis only via cancelling in-progress green builds, which drops a green commit from publishing whenever the next run fails (freshness weakened); job-level split (build group cancel true, deploy group documentation-pages cancel false) is unvalidated in Actions. Re-open only with a maintainer freshness decision. Live: 48221747679 (02e70aa, push) in progress at 03:40Z, outside window. Open self-care:docs-build-time-investigator issues: 22341 only (capture-gate topology, not re-proposed). Next category: dependency installation and caching."
-    },
     {
       "evaluated_at": "2026-12-09T03:58:16Z",
       "worker_run_id": "48224168316",
@@ -901,6 +871,36 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 48287360828 (push, bd7ffc8, 2026-12-09T11:02:54Z) .. 47961209193 (push, fc43ddd, 2026-12-08T01:16:54Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from medians, disclosed), 0 cancelled. Source bd7ffc8 = HEAD = source_sha; no new docs.yml run since 12:25Z evaluation. Jobs API (n 19): handoff median 4 (p90 6); Configure Pages median 0 (p90 1); Upload Pages artifact median 3 (p90 3); deploy Set up job median 1; removable median 8 (p90 10) = 1.3 pct of exec median 636 s. Preserve-media upload median 10 (p90 12); removable plus upload median 18 = 2.8 pct. Deploy Pages median 7 (GitHub-managed, not removable). 15 pct gate 95.4 s and 60 s gate unmet even at full removal. No suggestion; next_category advanced to scheduling, concurrency, and avoidable rebuilds."
+    },
+    {
+      "evaluated_at": "2026-12-09T14:20:35Z",
+      "worker_run_id": "48322052352",
+      "correlation_id": "48321131435-5778",
+      "category": "scheduling, concurrency, and avoidable rebuilds",
+      "evidence_run_ids": [
+        "48287360828",
+        "48261285023",
+        "48243840614",
+        "48242788706",
+        "48236512125",
+        "48221747679",
+        "48216482728",
+        "48209946126",
+        "48209318312",
+        "48189946005",
+        "48172937323",
+        "48159555688",
+        "48127568353",
+        "48012411043",
+        "48012255926",
+        "47994184639",
+        "47968246493",
+        "47968026955",
+        "47964084983",
+        "47961209193"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 48287360828 (push, bd7ffc8, 2026-12-09T11:02:54Z) .. 47961209193 (push, fc43ddd, 2026-12-08T01:16:54Z); 17 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from medians, disclosed), 0 cancelled. Live at 14:20Z: same 20 IDs completed, none in progress; only queued run 37642403569 (2026-10-07) outside window; HEAD bd7ffc8 = source_sha; #22341 OPEN, updatedAt unchanged 00:56:44Z. Queue (created to build start, recomputed from stored rows n 19): median 4, p90 nearest-rank 333, max 384, mean 67. Live cross-check of the 4 blocked runs (run-list createdAt + queue vs predecessor updatedAt): 48243840614 06:27:06Z+234 s = 06:31:00 vs 48242788706 updatedAt 06:30:58; 48209946126 02:03:36Z+333 s = 02:09:09 vs 48209318312 02:09:07; 48012411043 07:38:42Z+268 s = 07:43:10 vs failed 48012255926 07:43:08; 47968246493 02:07:32Z+384 s = 02:13:56 vs 47968026955 02:13:53. Cancel-in-progress of an in-flight build: mean saving about 61 s per run, median 0 s; rejected again (a superseded green build is never published if the newer build fails; deploy-safety review still needed). Avoidable rebuilds: 0; bd7ffc8 (astro.config.mjs, docs, package*.json), 998bae6 (dashboard/site/src) and 02e70aa (dashboard/site/src, fragments) re-checked by commit file lists; all build-consumed. Exec median 636 s (p90 713); 15 pct gate 95.4 s unmet with 0 s median saving. Next category: dependency installation and caching."
     }
   ],
   "docs_cache_model": {
@@ -1833,9 +1833,9 @@
     "verified": "capture spec runs Go pages preview over dashboard/site output (tests/helpers/dashboard-pages-preview.mjs via scripts/simulate-dashboard-pages.mjs), not root Astro dist/; no dist dependency. Do not re-propose in scheduling/topology category while open unless its timing evidence changes materially."
   },
   "scheduling_cycle_latest": {
-    "evaluated_at": "2026-12-09T12:47:34Z",
-    "worker_run_id": "48304168393",
-    "correlation_id": "48303338882-5773",
+    "evaluated_at": "2026-12-09T14:20:35Z",
+    "worker_run_id": "48322052352",
+    "correlation_id": "48321131435-5778",
     "source_sha": "bd7ffc8f3abd0277d15572c95dfddb548a9ca221",
     "queue_s": {
       "n": 19,
@@ -1866,7 +1866,7 @@
         "queue_s": 384
       }
     ],
-    "verdict": "not actionable (unchanged): median saving 0 s; mean saving about 61 s only via freshness-weakening cancel (rejected)"
+    "verdict": "not actionable (unchanged, re-verified 14:20Z): median saving 0 s; mean about 61 s only via freshness-weakening cancel (rejected); 0 avoidable rebuilds"
   },
   "dependency_cycle_latest": {
     "evaluated_at": "2026-12-09T13:01:45Z",
