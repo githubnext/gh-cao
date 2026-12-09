@@ -9,9 +9,9 @@ import (
 
 // serveHistorySafeOutput exposes only the initially open object recorded in
 // the usage artifact. It does not infer later disposition or adoption.
-func (s Scenario) serveHistorySafeOutput(writer http.ResponseWriter, request *http.Request, repository, category string, resource []string) {
+func (s Scenario) serveHistorySafeOutput(writer http.ResponseWriter, request *http.Request, requestedRepository, category string, resource []string) {
 	writer.Header().Set("Content-Type", "application/json")
-	name, synthetic := strings.CutPrefix(repository, "simulator/repo-")
+	name, synthetic := strings.CutPrefix(requestedRepository, "simulator/repo-")
 	if !synthetic || s.History == nil || len(resource) != 1 || resource[0] == "" {
 		writeNotFound(writer)
 		return
@@ -20,7 +20,8 @@ func (s Scenario) serveHistorySafeOutput(writer http.ResponseWriter, request *ht
 		name = "00001"
 	}
 	index, err := s.historyRepository(name)
-	if err != nil || repository != s.historyRepositoryName(index) || (index == 1 && s.RemoveRepositories) {
+	repository := s.historyRepositoryName(index)
+	if err != nil || requestedRepository != repository || (index == 1 && s.RemoveRepositories) {
 		writeNotFound(writer)
 		return
 	}

@@ -111,7 +111,7 @@ func (s Scenario) serveHistoryArtifactDownload(writer http.ResponseWriter, reque
 		writeNotFound(writer)
 		return
 	}
-	_, _, run, ok := s.historyRunByID(repository, parts[0])
+	index, _, run, ok := s.historyRunByID(repository, parts[0])
 	if !ok {
 		writeNotFound(writer)
 		return
@@ -125,7 +125,7 @@ func (s Scenario) serveHistoryArtifactDownload(writer http.ResponseWriter, reque
 		writeHistoryRunsError(writer, http.StatusGone, errHistoryArtifactExpired.Error())
 		return
 	}
-	archive, err := historyUsageArchive(repository, run, s.Seed)
+	archive, err := historyUsageArchive(s.historyRepositoryName(index), run, s.Seed)
 	if err != nil {
 		writeHistoryRunsError(writer, http.StatusInternalServerError, "Invalid synthetic usage archive")
 		return
