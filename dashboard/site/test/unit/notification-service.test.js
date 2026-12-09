@@ -187,6 +187,7 @@ describe('dashboard notification service', () => {
       clientHeight: { configurable: true, value: 100 },
       scrollHeight: { configurable: true, get: () => 100 + details.children.length * 50 }
     });
+    /** @type {HTMLButtonElement} */ (document.querySelector('.dashboard-notification-toggle')).click();
     details.scrollTop = 100;
     const firstEntry = details.firstElementChild;
 
@@ -207,6 +208,25 @@ describe('dashboard notification service', () => {
     });
 
     expect(details.scrollTop).toBe(20);
+  });
+
+  it('does not measure collapsed progress notifications until expanded', () => {
+    const service = createNotificationService(document);
+    const handle = service.publish({ message: 'Preparing...', duration: 0, details: ['Preparing...'] });
+    const details = /** @type {HTMLElement} */ (document.querySelector('.dashboard-notification-details'));
+    const measure = vi.fn(() => 100);
+    Object.defineProperties(details, {
+      clientHeight: { configurable: true, get: measure },
+      scrollHeight: { configurable: true, get: measure }
+    });
+
+    handle.update({ message: 'Storing...', duration: 0, details: ['Preparing...', 'Storing...'] });
+    expect(details.children).toHaveLength(2);
+    expect(measure).not.toHaveBeenCalled();
+
+    /** @type {HTMLButtonElement} */ (document.querySelector('.dashboard-notification-toggle')).click();
+    expect(measure).toHaveBeenCalled();
+    expect(details.scrollTop).toBe(100);
   });
 
   it('captures wheel scrolling in expanded progress history', () => {

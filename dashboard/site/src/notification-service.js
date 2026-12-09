@@ -209,15 +209,18 @@ function normalizeNotification(input) {
 
 /** @param {HTMLElement} details @param {string[]} messages */
 export function updateNotificationDetails(details, messages) {
-  const followsLatest = details.scrollTop + details.clientHeight >= details.scrollHeight - 1;
-  const scrollTop = details.scrollTop;
+  // Closed progress disclosures have no scroll viewport; measuring them still
+  // forces layout of the dashboard on every ingestion update.
+  const visible = !details.closest('details:not([open]), [hidden]');
+  const followsLatest = visible && details.scrollTop + details.clientHeight >= details.scrollHeight - 1;
+  const scrollTop = visible ? details.scrollTop : 0;
   messages.forEach((detail, index) => {
     const item = details.children[index] ?? h('li', {});
-    item.textContent = detail;
+    if (item.textContent !== detail) item.textContent = detail;
     if (item.parentElement !== details) details.append(item);
   });
   while (details.children.length > messages.length) details.lastElementChild?.remove();
-  details.scrollTop = followsLatest ? details.scrollHeight : scrollTop;
+  if (visible) details.scrollTop = followsLatest ? details.scrollHeight : scrollTop;
 }
 
 /** @param {HTMLElement} element @param {Array<{ label: string, run: () => void }>} actions */
@@ -277,8 +280,8 @@ function renderNotification(initial, container, onRemove, onDismiss) {
     const open = expanded.get();
     const details = element.querySelector('.dashboard-notification-details');
     followsLatest = !details || (open && !wasExpanded)
-      || details.scrollTop + details.clientHeight >= details.scrollHeight - 1;
-    scrollTop = details?.scrollTop ?? 0;
+      || (open && details.scrollTop + details.clientHeight >= details.scrollHeight - 1);
+    scrollTop = open ? details?.scrollTop ?? 0 : 0;
     wasExpanded = open;
     const link = value.href ? h('a', {
       className: 'dashboard-notification-link', href: value.href
@@ -341,9 +344,9 @@ function renderNotification(initial, container, onRemove, onDismiss) {
   }, { signal: scope.signal });
   effect(() => {
     const value = current.get();
-    expanded.get();
+    const open = expanded.get();
     const details = element.querySelector('.dashboard-notification-details');
-    if (details) details.scrollTop = followsLatest ? details.scrollHeight : scrollTop;
+    if (details && open) details.scrollTop = followsLatest ? details.scrollHeight : scrollTop;
     const search = element.ownerDocument.defaultView?.location.search ?? '';
     const jsonPath = value.jsonPath;
     if (jsonPath && new URLSearchParams(search).get('debug') === '1') {

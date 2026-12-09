@@ -130,6 +130,43 @@ describe('browser first-load presentation', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
+  it('updates collapsed ingestion history without forcing layout or replacing unchanged entries', () => {
+    mountFirstLoadOverlay({ document, signal: owner.signal, retry: vi.fn() });
+    const ingestion = {
+      id: 'ingestion-progress-1',
+      message: 'Preparing data...',
+      details: ['Preparing data...']
+    };
+    browserFirstLoad.set((current) => ({ ...current, ingestion }));
+    const history = /** @type {HTMLElement} */ (document.querySelector('.first-load-ingestion-details ul'));
+    const disclosure = /** @type {HTMLDetailsElement} */ (history.closest('details'));
+    const entry = history.firstChild?.firstChild;
+    const measure = vi.fn(() => 100);
+    Object.defineProperties(history, {
+      clientHeight: { configurable: true, get: measure },
+      scrollHeight: { configurable: true, get: measure }
+    });
+
+    browserFirstLoad.set((current) => ({
+      ...current, ingestion: { ...ingestion, details: [...ingestion.details, 'Storing data...'] }
+    }));
+
+    expect(measure).not.toHaveBeenCalled();
+    expect(history.firstChild?.firstChild).toBe(entry);
+    expect(history.children).toHaveLength(2);
+
+    disclosure.open = true;
+    browserFirstLoad.set((current) => ({
+      ...current, ingestion: { ...ingestion, details: [...ingestion.details, 'Finished.'] }
+    }));
+    expect(measure).toHaveBeenCalled();
+    expect(history.scrollTop).toBe(100);
+    history.scrollTop = 10;
+    Object.defineProperty(history, 'scrollHeight', { configurable: true, value: 300 });
+    browserFirstLoad.set((current) => ({ ...current, ingestion }));
+    expect(history.scrollTop).toBe(10);
+  });
+
   it('loads mascot artwork relative to a dashboard deployed under a subpath', () => {
     const base = document.createElement('base');
     base.href = '/gh-cao/';
