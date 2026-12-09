@@ -270,6 +270,9 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 	if serialize {
 		totalAIC = historySessionAIC(run, seed, workload.proxyMillis)
 		if *run.Conclusion == "success" {
+			if route.routed {
+				workload.fitOutputTokens(run, seed, requests)
+			}
 			for _, plan := range workload.turns[:slots] {
 				if plan.tool != "" {
 					toolSlots += plan.toolDuration - 1 // Reserve one millisecond for each existing GitHub call.
