@@ -1,37 +1,7 @@
 {
- "source_sha": "935ef12593119ec6c63ee25849836a909434a61f",
- "next_category": "dependency installation and caching",
+ "source_sha": "36ca8da79bd24792d5d1dbf9e660f87f2799c54f",
+ "next_category": "Astro documentation generation",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-09T07:24:13Z",
-   "worker_run_id": "48250702647",
-   "correlation_id": "48250083341-5757",
-   "category": "scheduling, concurrency, and avoidable rebuilds",
-   "evidence_run_ids": [
-    "48243840614",
-    "48242788706",
-    "48236512125",
-    "48221747679",
-    "48216482728",
-    "48209946126",
-    "48209318312",
-    "48189946005",
-    "48172937323",
-    "48159555688",
-    "48127568353",
-    "48012411043",
-    "48012255926",
-    "47994184639",
-    "47968246493",
-    "47968026955",
-    "47964084983",
-    "47961209193",
-    "47956627445",
-    "47928869324"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 48243840614 (push, 50a4e49, 2026-12-09T06:27:06Z) .. 47928869324 (push, created 2026-12-07T21:58:26Z, oldest in window); 18 push, 2 schedule, 19 success, 1 failed (48012255926 kept, excluded from medians), 0 cancelled. Live gh run list at 07:24Z: same 20 IDs completed, none queued. source_sha 29c8488 is server-only and triggered no docs run. New push heads 50a4e49 (dashboard/site/src/data/demo/simulator.js) and 152f8c4 (dashboard/site/src/components/cell-display.js) are build-consumed, 0 avoidable. Queue (run created to build start, n 19) median 4, p90 384, max 539 s; 234 s on 48243840614 is concurrency serialization behind in-progress 48242788706, not avoidable without cancel-in-progress (freshness rejected). Exec median 661 s, p90 1925 s; 15 pct gate 99.15 s unmet by every non-topology candidate. Capture gate median 295 s, p90 369 s; open issue 22341 (topology change) not materially changed, not re-proposed. Open self-care:docs-build-time-investigator issues: 22341 only. No suggestion; next_category advanced to dependency installation and caching."
-  },
   {
    "evaluated_at": "2026-12-09T07:38:40Z",
    "worker_run_id": "48253290680",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 48334833419 (push, 0927aa7, 2026-12-09T15:19:28Z) .. 47968026955 (push, 9dd73a3, 2026-12-08T02:05:55Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from medians, disclosed), 0 cancelled. Live gh run list at 2026-12-09T17:19:53Z: same 20 IDs completed, none queued or in progress except stale 37642403569 (created 2026-10-07, outside window). source_sha advanced 0927aa7 to 935ef12 (HEAD, 5 files under server/internal/simulator/, no docs.yml trigger path, no docs run). Queue (n 19): median 4, p90 nearest-rank 384, max 618, mean 99.5; queue-only change saves 0 s median; cancel-in-progress rejected again (freshness, deploy safety). Avoidable rebuilds 0. Exec median 661 s, 15 pct gate 99.15 s unmet. Open self-care:docs-build-time-investigator issues: 22341 only (capture-gate topology, not re-proposed). No suggestion; next_category advanced to dependency installation and caching."
+  },
+  {
+   "evaluated_at": "2026-12-09T17:38:50Z",
+   "worker_run_id": "48362564995",
+   "correlation_id": "48361695138-5788",
+   "category": "dependency installation and caching",
+   "evidence_run_ids": [
+    "48334833419",
+    "48334332994",
+    "48287360828",
+    "48261285023",
+    "48243840614",
+    "48242788706",
+    "48236512125",
+    "48221747679",
+    "48216482728",
+    "48209946126",
+    "48209318312",
+    "48189946005",
+    "48172937323",
+    "48159555688",
+    "48127568353",
+    "48012411043",
+    "48012255926",
+    "47994184639",
+    "47968246493",
+    "47968026955"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window 48334833419 (push, 0927aa7, 2026-12-09T15:19:28Z) .. 47968026955 (push, 9dd73a3, 2026-12-08T02:05:55Z); 19 success, 1 failed (48012255926 excluded from medians, disclosed), 0 cancelled. Live docs.yml list: same 20 completed IDs; 48361539992 (queued) and 48361605617 (pending) are newer and excluded. HEAD 36ca8da; compare 0927aa7..36ca8da (4 commits) touches dashboard/site and server/internal/simulator only; package-lock.json last changed bd7ffc8 (in window, already in stored runs); no lock change after. Recomputed from stored run_timings (n 19): setup-node 4, install 9 (p90 11), post-node 0 (exact-key hit, 0-1 s in all 19), setup-go 8, Playwright 40 (p90 121, max 1357); dependency sum median 63 s (p90 147) = 9.5 pct of exec median 661 s; 15 pct gate 99.15 s and 60 s gate unmet by Playwright alone; full removal blocked (build consumes node_modules; media gates need Playwright with webkit). Spot check 48334833419 Jobs API: setup-node 6, install 11, setup-go 9, Playwright 121 match row. Open self-care:docs-build-time-investigator issues: 22341 only (not re-proposed). No suggestion; next_category advanced to Astro documentation generation."
   }
  ],
  "docs_cache_model": {
@@ -1875,15 +1875,15 @@
   "verdict": "not actionable (unchanged, re-verified 2026-12-09T17:19:53Z): same 20-run window; queue median 4, p90 384, max 618; 0 avoidable rebuilds; cancel-in-progress rejected (freshness)"
  },
  "dependency_cycle_latest": {
-  "evaluated_at": "2026-12-09T16:27:01Z",
-  "worker_run_id": "48347524480",
-  "source_sha": "0927aa764af72b1c0ded37785063f26e0313fe99",
+  "evaluated_at": "2026-12-09T17:38:50Z",
+  "worker_run_id": "48362564995",
+  "source_sha": "36ca8da79bd24792d5d1dbf9e660f87f2799c54f",
   "window": "48334833419 .. 47968026955",
   "n": 19,
-  "build_exec_median_s": 645,
-  "build_exec_p90_s": 738,
-  "dependency_sum_median_s": 65,
-  "dependency_sum_p90_s": 149,
+  "exec_median_s": 661,
+  "exec_p90_s": 754,
+  "dependency_sum_median_s": 63,
+  "dependency_sum_p90_s": 147,
   "setup_node_median_s": 4,
   "install_median_s": 9,
   "setup_go_median_s": 8,
@@ -1892,7 +1892,7 @@
   "playwright_outliers_s": [
    1357
   ],
-  "verdict": "not actionable (unchanged): full dependency removal is not concrete; browser cache ceiling about 40 s before restore cost, below 60 s and 15 pct (96.8 s) gates"
+  "verdict": "not actionable (unchanged): browser-cache ceiling about 40 s before restore cost, below 60 s and 15 pct (99.15 s) gates; full dependency removal infeasible"
  },
  "docs_build_script_watch": {
   "observed_at": "2026-12-09T16:40:49Z",
