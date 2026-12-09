@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-07-09-20-00",
       "outcome": "fixed",
       "note": "Simulator emitted no compiler version evidence (no releases, commit, lock file); added it; repository versions and upgrade states render."
+    },
+    {
+      "run_id": "48391381957",
+      "source_sha": "479c7943af0daad60803d3944430f4e605992445",
+      "evaluated_at": "2026-12-09-20-15-00",
+      "outcome": "pass",
+      "note": "Replay: repo-00001 unavailable (unknown source-managed versions), repo-00002 Upgrade Recommended, repo-00003 Current; no error spans; fix held."
     }
   ]
 }
