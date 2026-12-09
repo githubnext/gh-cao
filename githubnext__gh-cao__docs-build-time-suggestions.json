@@ -1,37 +1,7 @@
 {
- "source_sha": "950e27b688d240fcecd09fea20e242e5b7ff4b0f",
- "next_category": "reusable dashboard generation",
+ "source_sha": "152f8c4eec6fd2f44a576cb2805e342cb6d7a803",
+ "next_category": "artifact transfer and Pages packaging",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-03T09:24:00Z",
-   "worker_run_id": "47074898486",
-   "correlation_id": "47074118751-5342",
-   "category": "reusable dashboard generation",
-   "evidence_run_ids": [
-    "47055487601",
-    "47055341711",
-    "47043803124",
-    "47043533501",
-    "47009412346",
-    "46962434585",
-    "46918862451",
-    "46903923619",
-    "46903804636",
-    "46880220431",
-    "46877038801",
-    "46854877519",
-    "46849646961",
-    "46840465938",
-    "46824588841",
-    "46821493848",
-    "46817846701",
-    "46772169212",
-    "46750875205",
-    "46722430627"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 47055487601 (push, 8fa906a, 2026-12-03T07:08:19Z) .. 46722430627 (push, 6a658eb, 2026-12-01T19:06:09Z); 18 push, 2 schedule, 20 success, 0 failed; 47055428820 cancelled excluded. Live docs.yml list at 09:23Z matches the same 20 IDs; source_sha 8fa906a = HEAD. Demo step (Jobs API, n 20) median 1 s, p90 3, max 3 = 1.2 pct of exec median 80.5 s; 15 pct gate 12.07 s and 60 s gate unmet even at full removal; reuse blocked by Date.now default (scripts/simulate-dashboard-pages.mjs:67). Open self-care:docs-build-time-investigator issues: none. No suggestion; next_category advanced to artifact transfer and Pages packaging."
-  },
   {
    "evaluated_at": "2026-12-03T09:44:22Z",
    "worker_run_id": "47078216564",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 48236512125 (schedule, 950e27b, 2026-12-09T05:30:21Z) .. 47907893893 (push, 5b7ad78); 18 push, 2 schedule; 19 success, 1 failed (48012255926 disclosed, excluded from medians); 0 cancelled. Live docs.yml list at 05:54Z: same 20 IDs completed, none queued; source_sha 950e27b = HEAD. Build documentation (Jobs API, n 19) median 14, p90 16, min 9, max 16 (push 15 n 17; schedule 12.5 n 2). Exec median 677 s, p90 1925. 15 pct gate 101.55 s needs ~725 pct of the step; 60 s gate exceeds the step. Full removal blocked (deploy consumes dist/; PUBLIC_PAGES_BUILD_COMMIT blocks cross-commit reuse). package.json and astro config unchanged in window (no Astro bump). Open self-care:docs-build-time-investigator issues: #22341 (dashboard capture gate, not an Astro suggestion). No suggestion; next_category advanced to reusable dashboard generation."
+  },
+  {
+   "evaluated_at": "2026-12-09T06:28:26Z",
+   "worker_run_id": "48243651463",
+   "correlation_id": "48242999914-5755",
+   "category": "reusable dashboard generation",
+   "evidence_run_ids": [
+    "48236512125",
+    "48221747679",
+    "48216482728",
+    "48209946126",
+    "48209318312",
+    "48189946005",
+    "48172937323",
+    "48159555688",
+    "48127568353",
+    "48012411043",
+    "48012255926",
+    "47994184639",
+    "47968246493",
+    "47968026955",
+    "47964084983",
+    "47961209193",
+    "47956627445",
+    "47928869324",
+    "47928096042",
+    "47907893893"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 48236512125 (schedule, 950e27b, 2026-12-09T05:30:21Z) .. 47907893893 (push, 5b7ad78, 2026-12-07T20:08:40Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from medians, disclosed), 0 cancelled; pending 48243840614 and in-progress 48242788706 excluded. Live docs.yml list at 06:28Z: same 20 IDs completed. HEAD 152f8c4 vs prior source_sha 950e27b: compare lists only dashboard/site/src/components/cell-display.js and its unit test (build-consumed via dashboard/site/** trigger); docs.yml, lock, docs, scripts unchanged. Recomputed from stored run_timings (n 19): demo step median 2 s, p90 2, max 3 = 0.3 pct of exec median 677 s; capture step median 309 s, p90 369 = 45.6 pct, covered by open #22341 (OPEN, updated 2026-12-09T00:56Z, 0 comments; not re-proposed, timing unchanged). Capture's preview calls prepareDashboardPages, the same site build the demo step runs (about 2 s, inferred, not separately measured); the Go build and browser-population sub-steps inside capture are unmeasured (job logs previously 403 DIFC; not re-attempted). Open self-care:docs-build-time-investigator issues: #22341 only. No suggestion; next_category advanced to artifact transfer and Pages packaging."
   }
  ],
  "docs_cache_model": {
@@ -1817,11 +1817,11 @@
   "verdict": "not actionable; re-open only if Pages reuse can be proven commit-correct or build_docs median exceeds about 13 s with repeated runs"
  },
  "dashboard_generation_last_checked": {
-  "evaluated_at": "2026-12-09T04:45:00Z",
-  "worker_run_id": "48229788335",
-  "correlation_id": "48229135989-5750",
-  "source_sha": "950e27b688d240fcecd09fea20e242e5b7ff4b0f",
-  "result": "not actionable (unchanged): demo step median 2 s, p90 2, max 3 = 0.3 pct of exec median 677 s; 15 pct gate 101.55 s and 60 s gate unmet; capture step median 309 s (p90 369) = 45.6 pct, covered by open #22341 (not re-proposed); go build inside capture unmeasured; job log 403 DIFC"
+  "evaluated_at": "2026-12-09T06:28:26Z",
+  "worker_run_id": "48243651463",
+  "correlation_id": "48242999914-5755",
+  "source_sha": "152f8c4eec6fd2f44a576cb2805e342cb6d7a803",
+  "result": "not actionable (unchanged): demo step median 2 s, p90 2, max 3 = 0.3 pct of exec median 677 s; 15 pct gate 101.55 s and 60 s gate unmet; capture step median 309 s (p90 369) = 45.6 pct, covered by open #22341 (not re-proposed); go build and browser population inside capture unmeasured (logs 403 DIFC)"
  },
  "superseding_builds": {
   "evaluated_at": "2026-11-30T23:33:53Z",
@@ -1940,8 +1940,8 @@
   "finding": "main exact key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 07:16:28Z; no save since creation, so every window run restored it; lock files last changed 7c8faf4 (2026-11-13)"
  },
  "window_current": {
-  "set_at": "2026-12-09T05:58:00Z",
-  "worker_run_id": "48239274347",
+  "set_at": "2026-12-09T06:28:26Z",
+  "worker_run_id": "48243651463",
   "window": "48236512125 (schedule, 950e27b, 2026-12-09T05:30:21Z) .. 47907893893 (push, 5b7ad78, 2026-12-07T20:08:40Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 kept, excluded from medians); 0 cancelled"
  },
  "scheduling_live_check": {
