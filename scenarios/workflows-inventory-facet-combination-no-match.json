@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "workflows-inventory-facet-combination-no-match",
+  "area": "workflows",
+  "task": "On Workflows, combine the Latest run status facet (success) with the Repository facet (a repository whose only workflow was skipped) and read the result count",
+  "persona": "Platform engineer looking for successful workflows in one repository",
+  "expected": "Table shows an honest empty result (0 of 0) that follows the facets and survives reload",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "workflow-inventory-facets",
+    "path": "workflows-table-facet-combination",
+    "data_condition": "facet-combination-no-match"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "workflows-inventory-latest-run-default",
+  "status": "active",
+  "created_run_id": "48397957636",
+  "runs": [
+    {
+      "run_id": "48397957636",
+      "source_sha": "479c7943af0daad60803d3944430f4e605992445",
+      "evaluated_at": "2026-12-09-20-50-00",
+      "outcome": "expected-empty",
+      "note": "Facets combine to 0 of 0 with URL state persisted over reload; lazy table body is empty without an inline empty-row message (minor UX, result count is honest); no error spans."
+    }
+  ]
+}

@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-08-01-45-00",
       "outcome": "fixed",
       "note": "Appended continuation rows trailed unsorted under an active sort header; table-region now re-applies the active sort after each load; verified in browser, unit test added."
+    },
+    {
+      "run_id": "48397957636",
+      "source_sha": "479c7943af0daad60803d3944430f4e605992445",
+      "evaluated_at": "2026-12-09-20-50-00",
+      "outcome": "pass",
+      "note": "Replay: sort by Repository stays ascending after 4 Load more clicks; 84 of 84 reached; no error spans from the journey."
     }
   ]
 }
