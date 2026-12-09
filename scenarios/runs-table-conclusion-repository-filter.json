@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-07-22-47-00",
       "outcome": "fixed",
       "note": "Filtered count 'Showing 8 of 8 results' hid 2 unloaded failures; now labelled as loaded-only until continuation completes."
+    },
+    {
+      "run_id": "48379293561",
+      "source_sha": "2ff213e13276a66765416e95996c793ac570a711",
+      "evaluated_at": "2026-12-09-19-20-00",
+      "outcome": "pass",
+      "note": "Replay: failure+repository filters narrow 25->1->4 rows, labelled loaded-only until continuation completes; earlier fix held; no blockers."
     }
   ]
 }

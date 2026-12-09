@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "campaigns-overview-window-switch-disabled",
+  "area": "campaigns",
+  "task": "On Campaigns read delivered and accepted outputs, dispatches and repository coverage by campaign, switching the window between 1h, 24h, 1w and 30d",
+  "persona": "Platform lead checking campaign delivery and coverage after rollout",
+  "expected": "Campaign charts follow the window or show honest empty states for disabled campaigns",
+  "dimensions": {
+    "time_window": "switch-1h-24h-1w-30d",
+    "entity": "campaign-overview-charts",
+    "path": "campaigns-window-select",
+    "data_condition": "campaigns-disabled"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "campaigns-insights-drilldown-default",
+  "status": "active",
+  "created_run_id": "48379293561",
+  "runs": [
+    {
+      "run_id": "48379293561",
+      "source_sha": "2ff213e13276a66765416e95996c793ac570a711",
+      "evaluated_at": "2026-12-09-19-20-00",
+      "outcome": "expected-empty",
+      "note": "All three campaigns disabled: zero delivered/accepted/coverage and no dispatches in every window; honest empty states; no error spans."
+    }
+  ]
+}
