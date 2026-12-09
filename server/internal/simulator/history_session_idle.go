@@ -16,13 +16,13 @@ type historyIdle struct {
 func historySessionIdle(run HistoricalRun, seed int64, requests int) historyIdle {
 	rng := rand.New(rand.NewPCG(uint64(seed)^0x1d1e, uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
 	return historyIdle{
-		startup: historyIdleQuantile(rng.Float64(), [7]int{126, 127, 156, 190, 202, 216, 217}),
+		startup: historyClockQuantile(rng.Float64(), [7]int{126, 127, 156, 190, 202, 216, 217}),
 		between: int(math.Round(math.Exp(3.132 + 1.057*math.Log(float64(requests)) + 0.210*rng.NormFloat64()))),
-		wrapup:  historyIdleQuantile(rng.Float64(), [7]int{38, 41, 50, 60, 66, 83, 91}),
+		wrapup:  historyClockQuantile(rng.Float64(), [7]int{38, 41, 50, 60, 66, 83, 91}),
 	}
 }
 
-func historyIdleQuantile(rank float64, millis [7]int) int {
+func historyClockQuantile(rank float64, millis [7]int) int {
 	ranks := [...]float64{0, 0.05, 0.25, 0.50, 0.75, 0.95, 1}
 	for i := 1; i < len(ranks); i++ {
 		if rank <= ranks[i] {
