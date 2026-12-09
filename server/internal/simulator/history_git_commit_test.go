@@ -91,7 +91,6 @@ func TestHistoryGitCommit(t *testing.T) {
 		commits + "main", commits + branch.SHA[:7], commits + strings.Repeat("z", 40), commits + strings.Repeat("0", 40),
 		strings.TrimSuffix(commits, "/"), path + "/logs", other + branch.SHA, other + commit.Parents[0].SHA,
 		strings.Replace(path, "-renamed", "", 1), strings.Replace(path, "simulator/", "unknown/", 1),
-		repo + "/git/trees/" + commit.Tree.SHA,
 	} {
 		if absent := read(api, http.MethodGet, missing, "*", http.StatusNotFound); absent.Header().Get("ETag") != "" {
 			t.Fatal("not-found response has an ETag")
@@ -182,6 +181,12 @@ func TestHistoryGitCommitChainPreservesRevisionFit(t *testing.T) {
 			get(repo+"/git/commits/"+sha, &commit)
 			if commit.SHA != sha || !commit.Committer.Date.Equal(listed.Runs[end-1].CreatedAt) || commit.Parents == nil {
 				t.Fatalf("unexpected commit for a run group: %+v", commit)
+			}
+			var tree testGitTree
+			get(repo+"/git/trees/"+commit.Tree.SHA+"?recursive=1", &tree)
+			if tree.SHA != commit.Tree.SHA || tree.Truncated == nil || *tree.Truncated ||
+				len(tree.Entries) != 3 || tree.Entries[2].Path != historyWorkflowPath {
+				t.Fatalf("run group does not resolve to a complete fixture tree: %+v", tree)
 			}
 			size := end - start
 			if size < 1 || size > 4 {
