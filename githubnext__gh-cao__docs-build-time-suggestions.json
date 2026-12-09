@@ -1,37 +1,7 @@
 {
  "source_sha": "bd7ffc8f3abd0277d15572c95dfddb548a9ca221",
- "next_category": "scheduling, concurrency, and avoidable rebuilds",
+ "next_category": "dependency installation and caching",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-09T02:05:00Z",
-   "worker_run_id": "48207834821",
-   "correlation_id": "48207270801-5742",
-   "category": "scheduling, concurrency, and avoidable rebuilds",
-   "evidence_run_ids": [
-    "48189946005",
-    "48172937323",
-    "48159555688",
-    "48127568353",
-    "48012411043",
-    "48012255926",
-    "47994184639",
-    "47968246493",
-    "47968026955",
-    "47964084983",
-    "47961209193",
-    "47956627445",
-    "47928869324",
-    "47928096042",
-    "47907893893",
-    "47756549675",
-    "47739292300",
-    "47737999936",
-    "47684381612",
-    "47680788297"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged on median basis). Window 48189946005 (push, 7436a8c, 2026-12-08T23:46:56Z) .. 47680788297 (push, e891d18, 2026-12-06T17:42:56Z); 17 push, 2 schedule, 19 success, 1 failed (48012255926, excluded from exec medians), 0 cancelled. Live docs.yml list at 01:5xZ: same 20 IDs, none queued or in progress; main = source_sha 9ad16fe. Avoidable rebuilds: 17 push heads classified from commit file lists against docs.yml on.push.paths; all 17 match a trigger path (0 avoidable). Queue (created to build started, n=19 success): median 4, p90 nearest-rank 384, max 539. Four in-flight supersession events (newer push created while older build job ran): 9dd73a3 at 93 s -> 58c5119 (queue 384); d0e9998 at 248 s -> b62b0da (queue 539); 9eb61ef at 720 s -> 4fdecd2 (queue 55); failed b59c9dc at 61 s -> d17c2c1 (queue 268). Cancel-model expected saving (cancel superseded in-progress build; deploy serialization unchanged): queue waits removed 1246 s over the 20-run window = about 62 s mean per run; median 0 s. Not actionable on the median basis used in prior verdicts (15 pct gate 101.5 s unmet; 60 s only met in aggregate); the build-stage cancel also changes which commit publishes when the newer build fails (freshness) and needs deploy-safety review. Borderline: re-open with a deploy-safety design if repeated windows keep the mean at or above 60 s. Open self-care:docs-build-time-investigator issues: 22341 only (capture-gate topology; not re-proposed in this category). Next category: dependency installation and caching."
-  },
   {
    "evaluated_at": "2026-12-09T02:27:27Z",
    "worker_run_id": "48212102147",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 48287360828 (push, bd7ffc8, 2026-12-09T11:02:54Z) .. 47961209193 (push, fc43ddd, 2026-12-08T01:16:54Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from medians, disclosed), 0 cancelled. Source bd7ffc8 = source_sha; window identical to the 11:19-11:55Z evaluations. Jobs API step timestamps (n 19): handoff median 4 (p90 6), Configure Pages median 0 (p90 1), Upload Pages artifact median 3 (p90 3), deploy Set up job median 1; removable median 8 (p90 10, max 10) = 1.3 pct of build exec median 623 s. With Preserve documentation media evidence (if: always, retention; median 10, p90 12) median 18 = 2.9 pct. Deploy Pages (GitHub-managed) median 7 excluded. 15 pct gate 93.5 s and 60 s gate unmet even at full removal. Workflow has jobs build and deploy only; 'dashboard' is the Build synthetic enterprise demo step (median 2 s). Open self-care:docs-build-time-investigator issue 22341 (capture-gate topology, not transfer) not re-proposed. Next category: scheduling, concurrency, and avoidable rebuilds."
+  },
+  {
+   "evaluated_at": "2026-12-09T12:47:34Z",
+   "worker_run_id": "48304168393",
+   "correlation_id": "48303338882-5773",
+   "category": "scheduling, concurrency, and avoidable rebuilds",
+   "evidence_run_ids": [
+    "48287360828",
+    "48261285023",
+    "48243840614",
+    "48242788706",
+    "48236512125",
+    "48221747679",
+    "48216482728",
+    "48209946126",
+    "48209318312",
+    "48189946005",
+    "48172937323",
+    "48159555688",
+    "48127568353",
+    "48012411043",
+    "48012255926",
+    "47994184639",
+    "47968246493",
+    "47968026955",
+    "47964084983",
+    "47961209193"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 48287360828 (push, bd7ffc8, 2026-12-09T11:02:54Z) .. 47961209193 (push, fc43ddd, 2026-12-08T01:16:54Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from medians, disclosed), 0 cancelled. Live at worker start: HEAD bd7ffc8 = source_sha; no docs.yml run in progress; only queued run 37642403569 (2026-10-07) outside window. Queue (created to build start, n=19): median 4, p90 nearest-rank 333, max 384, mean 67. Four blocked runs (queue over 60 s): 48243840614 234 s behind 48242788706; 48209946126 333 s behind 48209318312; 48012411043 268 s behind failed 48012255926; 47968246493 384 s behind 47968026955. Cancel-model mean saving 1219 s over 20 runs = about 61 s per run; median 0 s; rejected (cancelling an in-progress green build drops that commit from publishing if the next run fails; deploy-safety review still needed). Exec median 636 s (p90 713): 15 pct gate 95.4 s and 60 s gate unmet on the median basis; queue is not execution time. Avoidable heads: bd7ffc8, 998bae6 and 02e70aa (new since 10:57 pass) match docs.yml on.push.paths; 0 avoidable. Capture gate: open #22341 (OPEN; capture median 291 s p90 362, not materially changed from 295 s); not re-proposed. Next category: dependency installation and caching."
   }
  ],
  "docs_cache_model": {
@@ -1832,10 +1832,10 @@
   "verified": "capture spec runs Go pages preview over dashboard/site output (tests/helpers/dashboard-pages-preview.mjs via scripts/simulate-dashboard-pages.mjs), not root Astro dist/; no dist dependency. Do not re-propose in scheduling/topology category while open unless its timing evidence changes materially."
  },
  "scheduling_cycle_latest": {
-  "evaluated_at": "2026-12-09T10:57:38Z",
-  "worker_run_id": "48285206547",
-  "correlation_id": "48284287212-5768",
-  "source_sha": "ede1092ab5bea49befe799abd6176195d0c7229e",
+  "evaluated_at": "2026-12-09T12:47:34Z",
+  "worker_run_id": "48304168393",
+  "correlation_id": "48303338882-5773",
+  "source_sha": "bd7ffc8f3abd0277d15572c95dfddb548a9ca221",
   "queue_s": {
    "n": 19,
    "median": 4,
@@ -1845,14 +1845,9 @@
   },
   "blocked_runs": [
    {
-    "older": "47968026955",
-    "newer": "47968246493",
-    "queue_s": 384
-   },
-   {
-    "older": "48012255926 (failed)",
-    "newer": "48012411043",
-    "queue_s": 268
+    "older": "48242788706",
+    "newer": "48243840614",
+    "queue_s": 234
    },
    {
     "older": "48209318312",
@@ -1860,12 +1855,17 @@
     "queue_s": 333
    },
    {
-    "older": "48242788706",
-    "newer": "48243840614",
-    "queue_s": 234
+    "older": "48012255926 (failed)",
+    "newer": "48012411043",
+    "queue_s": 268
+   },
+   {
+    "older": "47968026955",
+    "newer": "47968246493",
+    "queue_s": 384
    }
   ],
-  "verdict": "not actionable (unchanged): median saving 4 s; mean-based saving only via freshness-weakening cancel or group split (rejected)"
+  "verdict": "not actionable (unchanged): median saving 0 s; mean saving about 61 s only via freshness-weakening cancel (rejected)"
  },
  "dependency_cycle_latest": {
   "evaluated_at": "2026-12-09T11:19:04Z",
