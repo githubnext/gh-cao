@@ -176,6 +176,11 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 					scenario.serveHistoryAttemptJobs(writer, request, name, parts[4], parts[6])
 					return
 				}
+				if len(parts) >= 4 && parts[2] == "git" && parts[3] == "commits" {
+					setRateHeaders(writer, rate)
+					scenario.serveHistoryGitCommit(writer, request, name, parts[4:])
+					return
+				}
 				first := repositoryName(0)
 				if scenario.RenameRepositories {
 					first += "-renamed"
@@ -448,8 +453,8 @@ func writeGitHubSuccess(writer http.ResponseWriter, request *http.Request, rate 
 	case strings.HasSuffix(request.URL.Path, "/logs"):
 		writer.WriteHeader(http.StatusNoContent)
 	case strings.HasPrefix(request.URL.Path, "/repos/") && strings.Contains(request.URL.Path, "/git/"):
-		// Simulated repositories have no Git refs, trees, or blobs, so memory
-		// branch lookups resolve as absent.
+		// Git data routes not explicitly implemented here remain absent,
+		// including repository memory branch lookups.
 		writeNotFound(writer)
 	case request.URL.Path == "/repos/github/gh-aw/releases":
 		// The gh-aw compiler is published upstream; inventory compares fleet
