@@ -603,12 +603,11 @@ statistical context for older retained examples, never an exact population.
 | `operations.json`: `engines-models-usage`, skill breakdowns, experiment coverage, grader/eval ledgers and distributions | Detail/dedicated evidence or valid statistical distributions; no new model/skill/experiment aggregate dimensions. Preserve existing evidence retention. |
 | `operations.json`: ingestion health, API usage, shard receipts, table counts, marketplace; `commands.json`: `command-queue` | Keep operational/structural sources. Physical retained-row counts are not population activity totals. |
 | `workflow-value.json`: all `value-*` queries | Keep dedicated Operational Value evidence contracts and retention; no inference of accepted outcomes from execution success. |
-| `simulators.json`: all `simulator-*` queries | Keep explicitly synthetic inputs; revise obsolete modeled retention assumptions when implementing this architecture. |
 | `overview-attention.json`: `failed-runs`, `overview-repeated-failure-groups`, `overview-needs-attention` | Detail/mixed: recent incident identity and failure streaks require hot sequence evidence; sampled context cannot prove an uninterrupted streak. |
 | `wizard.json`, `governance.json`, `controls.json`, `overview.json` and remaining inventory/presentation dependencies | Preserve controls, declarations, and presentation-only composition; recursively classify every dependency before migration. |
 
 This is a family-level discovery inventory. Implementation must produce a
-complete per-query ledger from the composed root and all 21 referenced fragments,
+complete per-query ledger from the composed root and all referenced fragments,
 including intermediate queries: ID, source, semantic metadata, required fields,
 filters, exactness, selected layer, blockers, and regression fixture. No query
 is considered migrated because its family appears here.

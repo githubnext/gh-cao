@@ -254,12 +254,12 @@ it('resolves parameters only in the selected view query dependency graph', () =>
     { name: 'chosen', from: 'runs' },
     {
       name: 'unrelated',
-      from: 'simulation-days',
+      from: 'usage',
       parameters: [{ name: 'multiplier', type: 'number' }],
       compute: [{
         as: 'score',
         function: 'product',
-        args: [{ field: 'day' }, { parameter: 'multiplier' }]
+        args: [{ field: 'aic' }, { parameter: 'multiplier' }]
       }]
     }
   ];

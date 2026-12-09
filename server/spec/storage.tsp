@@ -989,10 +989,6 @@ namespace Inputs {
     model cliCommandStatuses {
       status: string;
     }
-    model simulationDays {
-      day: int64;
-      date: utcDateTime;
-    }
     model githubQuotaUsage {
       `observed-at`: utcDateTime;
       scope: string;

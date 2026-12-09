@@ -1,7 +1,6 @@
 import { state } from './validator-state.js';
 import { DASHBOARD_QUERY_LIMITS, COMPUTE_FUNCTION_ARITY, NUMERIC_COMPUTE_FUNCTIONS, QUERY_AGGREGATE_FILTER_PREDICATE_KEYS, QUERY_AGGREGATE_KEYS, QUERY_AGGREGATE_VALUE_KEYS, QUERY_COMPUTE_ARGUMENT_KEYS, QUERY_COMPUTE_KEYS, QUERY_TEMPORAL_SERIES_KEYS, QUERY_TEMPORAL_SERIES_MAP_KEYS, QUERY_TEMPORAL_SERIES_MEASURE_KEYS, QUERY_TEMPORAL_SERIES_TREND_KEYS, QUERY_FILTER_KEYS, QUERY_JOIN_FIELD_KEYS, QUERY_JOIN_KEYS, QUERY_JOIN_ON_KEYS, QUERY_JOIN_TYPE_VALUES, QUERY_KEYS, QUERY_PAGE_COMPARATOR_VALUES, QUERY_PAGE_KEYS, QUERY_PAGE_REVISION_VALUES, QUERY_PARAMETER_KEYS, QUERY_PARAMETER_TYPE_VALUES, QUERY_MAX_JOINS, QUERY_PREDICATE_KEYS, QUERY_PREDICT_KEYS, QUERY_REDUCER_VALUES, QUERY_NUMERIC_REDUCER_VALUES, QUERY_SELECT_KEYS, PREDICTION_METHODS, INFERRED_FIELD_NAMES, DATASET_AVAILABILITY_VALUES, DATASET_COMPLETENESS_VALUES, DATASET_FRESHNESS_VALUES, DATASET_METADATA_KEYS, ERROR_CODES, LINK_FIELD_NAMES, FILTER_DIMENSION_VALUES, ORDER_BY_KEYS, ORDER_DIRECTION_VALUES, SCOPE_KEYS, QUERY_SOURCE_FIELDS, QUERY_SOURCE_VALUES, TEMPORAL_FIELD_NAMES, TIME_KEYS } from './specification.js';
 import { executeDashboardQueries, resolveDashboardQuerySources } from './data/queries/declarative.js';
-import { SIMULATION_DAYS, simulationDaysSource } from './data/queries/simulation-days.js';
 import { compileDashboardViewPayloadQueries } from './data/queries/view-payload-compiler.js';
 import { validateQueryWindow } from './query-window-validator.js';
 import { dashboardViewSourceNames } from './view-filter-contract.js';
@@ -1074,7 +1073,6 @@ export function validateViewQueryMaterialization(dashboard, errors) {
       name,
       { source: name, rows: [], metadata }
     ]));
-    querySources[SIMULATION_DAYS] = simulationDaysSource();
 
     dashboard.pages.forEach((page, pageIndex) => {
       const resolvedPage = resolveReusablePageViews(page);

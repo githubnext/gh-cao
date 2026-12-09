@@ -175,8 +175,6 @@ func runCompanyStress(t *testing.T, explicit bool) {
 		}
 	}
 	report["queryLatencyMs"], report["queryResult"] = latencies, result.Sources
-	assertCompanyCalculator(t, ctx, local, company, totals)
-	report["dashboardCalculatorParity"] = true
 	report["stage"] = "idempotency"
 	again, err := ingest.Run(ctx, data, lake, options)
 	if err != nil || again.Revision != state.Revision {
