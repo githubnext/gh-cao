@@ -299,15 +299,8 @@ func (s Scenario) historyRunResource(name, resource string) (any, bool, error) {
 		return nil, false, nil
 	}
 	run := s.HistoricalRun(index-1, offset)
-	if len(parts) >= 3 && parts[1] == "attempts" && parts[2] == strconv.Itoa(run.Attempt) {
-		if len(parts) == 3 {
-			if payload := s.historyRunDetails(index, offset, run); payload != nil {
-				return payload, true, nil
-			}
-		}
-		if len(parts) == 4 && parts[3] == "logs" {
-			return nil, true, errHistoryArtifactNotFound
-		}
+	if len(parts) == 4 && parts[1] == "attempts" && parts[2] == strconv.Itoa(run.Attempt) && parts[3] == "logs" {
+		return nil, true, errHistoryArtifactNotFound
 	}
 	return nil, false, nil
 }
@@ -329,10 +322,12 @@ func (s Scenario) historyRunByID(repository, rawID string) (int, int, Historical
 	return index, offset, run, strconv.FormatInt(run.ID, 10) == rawID
 }
 
-func (s Scenario) serveHistoryRunDetail(writer http.ResponseWriter, request *http.Request, repository, rawID string) {
+// A nil rawAttempt selects the run detail. Exact attempt requests must match
+// the canonical attempt number, including rejecting an empty path segment.
+func (s Scenario) serveHistoryRunDetail(writer http.ResponseWriter, request *http.Request, repository, rawID string, rawAttempt *string) {
 	writer.Header().Set("Content-Type", "application/json")
 	index, offset, run, ok := s.historyRunByID(repository, rawID)
-	if !ok {
+	if !ok || (rawAttempt != nil && *rawAttempt != strconv.Itoa(run.Attempt)) {
 		writeNotFound(writer)
 		return
 	}
