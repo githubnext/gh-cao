@@ -143,7 +143,7 @@ func (s Scenario) serveHistoryUsageZIP(writer http.ResponseWriter, request *http
 	writer.Header().Set("Content-Type", "application/zip")
 	writer.Header().Set("X-Content-Type-Options", "nosniff")
 	if storage {
-		writer.Header().Set("ETag", historyArtifactETag(archive))
+		writer.Header().Set("ETag", strongETag(archive))
 		http.ServeContent(writer, request, "usage.zip", time.Time{}, bytes.NewReader(archive))
 		return
 	}

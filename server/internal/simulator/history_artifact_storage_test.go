@@ -7,7 +7,6 @@ import (
 	"maps"
 	"net/http"
 	"net/http/httptest"
-	"slices"
 	"testing"
 
 	"github.com/githubnext/gh-cao/server/internal/collectnative"
@@ -141,7 +140,7 @@ func TestHistoryArtifactRedirectNativeCollector(t *testing.T) {
 	}
 }
 
-func TestHistoryArtifactRedirectPreservesZIPSizeCohort(t *testing.T) {
+func TestHistoryArtifactRedirectPreservesZIPBytes(t *testing.T) {
 	const count = 600
 	const origin = "https://127.0.0.1:8443"
 	scenario := Scenario{Name: "artifact-redirect-cohort", Seed: 42, Repositories: 3,
@@ -155,7 +154,6 @@ func TestHistoryArtifactRedirectPreservesZIPSizeCohort(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	before, after := make([]int, 0, count), make([]int, 0, count)
 	for i := range count {
 		path := fmt.Sprintf("/repos/%s/actions/artifacts/%d/zip", repositoryName(i/200), i+1)
 		zip := requestUsageArtifact(t, direct, http.MethodGet, path, "", http.StatusOK)
@@ -169,12 +167,5 @@ func TestHistoryArtifactRedirectPreservesZIPSizeCohort(t *testing.T) {
 		if blob.Code != http.StatusOK || !bytes.Equal(zip.Body.Bytes(), blob.Body.Bytes()) {
 			t.Fatalf("artifact %d: redirect changed the generated archive (storage status %d)", i+1, blob.Code)
 		}
-		before, after = append(before, zip.Body.Len()), append(after, blob.Body.Len())
-	}
-	slices.Sort(before)
-	slices.Sort(after)
-	for _, p := range []int{5, 25, 50, 75, 95} {
-		index := (count*p+99)/100 - 1 // nearest rank
-		t.Logf("ZIP bytes p%d: before=%d after=%d (n=%d)", p, before[index], after[index], count)
 	}
 }

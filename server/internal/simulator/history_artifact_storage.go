@@ -1,9 +1,7 @@
 package simulator
 
 import (
-	"crypto/sha256"
 	"errors"
-	"fmt"
 	"net"
 	"net/http"
 	"net/url"
@@ -72,8 +70,4 @@ func (s Scenario) serveHistoryArtifactStorage(w http.ResponseWriter, r *http.Req
 		return
 	}
 	s.serveHistoryUsageZIP(w, r, repository, run, true)
-}
-
-func historyArtifactETag(archive []byte) string {
-	return fmt.Sprintf(`"%x"`, sha256.Sum256(archive))
 }
