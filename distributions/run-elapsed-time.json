@@ -1,5 +1,5 @@
 {
-  "family": "bounded empirical inverse CDF (linear interpolation)",
+  "family": "bounded empirical inverse CDF (linear interpolation; diagnostic)",
   "parameters": {
     "probabilities": [
       0,
@@ -10,40 +10,39 @@
       0.95,
       1
     ],
-    "values_ms": [
+    "values": [
       422000,
-      543250,
-      678250,
-      790000,
-      868500,
-      1044250,
+      496800,
+      657000,
+      791000,
+      877000,
+      1042000,
       1399000
     ]
   },
   "quantiles": {
-    "p5": 543250,
-    "p25": 678250,
-    "p50": 790000,
-    "p75": 868500,
-    "p95": 1044250
+    "p5": 496800,
+    "p25": 657000,
+    "p50": 791000,
+    "p75": 877000,
+    "p95": 1042000
   },
-  "sample_size": 36,
+  "sample_size": 37,
   "evidence_window": {
-    "start": "2026-12-09T15:08:58Z",
-    "end": "2026-12-09T19:21:58Z",
+    "start": "2026-12-09T15:15:23Z",
+    "end": "2026-12-09T20:59:43Z",
     "basis": "Actions creation time of unique successful attempts with matching Actions and version-1 UAS root-session identity and ordered clocks"
   },
   "goodness_of_fit": {
     "method": "in-sample KS, including jump limits",
-    "value": 0.071125
+    "value": 0.078
   },
-  "observed_elapsed_vs_root_wall_pearson": 0.764,
   "source_repositories": [
     "One canonical public gh-aw upstream; coordinate omitted for privacy"
   ],
-  "fitted_at": "2026-12-09T19:36:55Z",
+  "fitted_at": "2026-12-09T22:09:24Z",
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "run_id": "48386331097",
+  "run_id": "48415140554",
   "outcome": "no-change",
   "simulator": {
     "sample_size": 4033,
@@ -55,17 +54,40 @@
       "p95": 991197
     },
     "quantiles_after": {
-      "p5": 470159,
-      "p25": 542032,
-      "p50": 617665,
-      "p75": 731743,
-      "p95": 991197
+      "p5": 486186,
+      "p25": 565076,
+      "p50": 651854,
+      "p75": 787110,
+      "p95": 1070081
     },
     "relative_deviation_after": {
-      "p50": -0.21815,
-      "p95": -0.0508
+      "p50": -0.17591,
+      "p95": 0.02695
     }
   },
+  "previous_fit": {
+    "sample_size": 36,
+    "evidence_window": {
+      "start": "2026-12-09T15:08:58Z",
+      "end": "2026-12-09T19:21:58Z",
+      "basis": "Actions creation time of unique successful attempts with matching Actions and version-1 UAS root-session identity and ordered clocks"
+    },
+    "quantiles": {
+      "p5": 543250,
+      "p25": 678250,
+      "p50": 790000,
+      "p75": 868500,
+      "p95": 1044250
+    },
+    "run_id": "48386331097"
+  },
+  "retained_window_union": [
+    {
+      "start": "2026-12-07T14:14:48Z",
+      "end": "2026-12-09T20:59:43Z"
+    }
+  ],
+  "notes": "Overlapping windows are retained as time coverage only; aggregate values were not double-counted.",
   "diagnostic_metadata_grain": {
     "success": {
       "family": "bounded empirical inverse CDF (linear interpolation)",
@@ -116,27 +138,5 @@
     },
     "caution": "No UAS requirement; observed cohort mix is not representable by the timed-session fit alone."
   },
-  "retained_window_union": [
-    {
-      "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-09T19:21:58Z"
-    }
-  ],
-  "previous_fit": {
-    "sample_size": 24,
-    "evidence_window": {
-      "start": "2026-12-09T03:31:21Z",
-      "end": "2026-12-09T15:15:23Z",
-      "basis": "Actions creation time of unique successful attempts with matching Actions and version-1 UAS root-session identity and ordered clocks"
-    },
-    "quantiles": {
-      "p5": 448800,
-      "p25": 495500,
-      "p50": 662500,
-      "p75": 808000,
-      "p95": 974950
-    },
-    "run_id": "48355880510"
-  },
-  "notes": "Aggregate-only evidence windows may overlap. Retained union is temporal provenance capped at 30 days; observed fits are not pooled and were not applied to the simulator."
+  "observed_elapsed_vs_root_wall_pearson": 0.7873
 }

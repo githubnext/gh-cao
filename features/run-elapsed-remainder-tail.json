@@ -1,0 +1,44 @@
+{
+  "id": "run-elapsed-remainder-tail",
+  "title": "Calibrate the successful workflow run completion tail",
+  "run_id": "48415140554",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Calibrate the successful workflow run completion tail",
+  "evidence_window": {
+    "start": "2026-12-09T03:31:21Z",
+    "end": "2026-12-09T20:59:43Z",
+    "basis": "Actions creation time of unique successful attempts with matching Actions and version-1 UAS root-session identity and ordered clocks"
+  },
+  "sample_size": 59,
+  "source_repositories": [
+    "One canonical public gh-aw upstream; coordinate omitted for privacy"
+  ],
+  "goodness_of_fit": {
+    "method": "KS on 35 disjoint fresh observations, both mixture and later-only in-sample; no pooled raw KS",
+    "max_cdf_rounding_error": 0.0023,
+    "ks_against_disjoint_fresh": 0.2348,
+    "rounded_later_component_in_sample_ks": 0.0748,
+    "ks_old_model_against_disjoint_fresh": 0.4772
+  },
+  "paired_pearson_elapsed_vs_wall": {
+    "observed_early": 0.979,
+    "observed_later_inclusive": 0.7874,
+    "before": 0.978,
+    "after": 0.879
+  },
+  "scope": "Successful historical Actions completion and dependent issue timing rank only; no new routes, no queue, root-session, outcome-rate or adoption model.",
+  "validation": {
+    "gofmt -l ./internal/simulator": "clean",
+    "go vet ./internal/simulator/...": "pass",
+    "go test ./internal/simulator/... ./internal/collectnative/... ./cmd/cao-dashboard/...": "pass",
+    "baseline overlay: new focused assertions": "failed as expected with original 500.433 s remainder p95 and 617.665 s elapsed p50"
+  },
+  "history": [
+    {
+      "run_id": "48415140554",
+      "outcome": "proposed",
+      "reason": "Refitted completion lag tail while keeping root-session wall time and run/attempt identity unchanged."
+    }
+  ],
+  "distribution": "distributions/run-elapsed-remainder.json"
+}

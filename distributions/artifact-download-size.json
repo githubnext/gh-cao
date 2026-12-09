@@ -1,5 +1,5 @@
 {
-  "family": "bounded empirical inverse CDF (linear interpolation)",
+  "family": "bounded empirical inverse CDF (linear interpolation; diagnostic)",
   "parameters": {
     "probabilities": [
       0,
@@ -10,41 +10,39 @@
       0.95,
       1
     ],
-    "values_bytes": [
+    "values": [
       536556,
-      546266.75,
+      548213.3,
       791943.75,
-      988091,
-      1137909,
-      1533724.25,
+      971515,
+      1136831.75,
+      1599043.4,
       2256037
     ]
   },
   "quantiles": {
-    "p5": 546266.75,
+    "p5": 548213.3,
     "p25": 791943.75,
-    "p50": 988091,
-    "p75": 1137909,
-    "p95": 1533724.25
+    "p50": 971515,
+    "p75": 1136831.75,
+    "p95": 1599043.4
   },
-  "sample_size": 46,
+  "sample_size": 50,
   "evidence_window": {
-    "start": "2026-12-09T08:46:32Z",
-    "end": "2026-12-09T19:21:58Z",
-    "basis": "Actions creation time of unique completed attempts with a positive whole-run download size"
+    "start": "2026-12-09T15:15:23Z",
+    "end": "2026-12-09T21:15:59Z",
+    "basis": "Positive whole-attempt transfer size, not a usage ZIP size"
   },
   "goodness_of_fit": {
     "method": "in-sample KS, including jump limits",
-    "value": 0.084095
+    "value": 0.0702
   },
-  "empty_usage_markers": 46,
-  "comparable_usage_zip_sample_size": 0,
   "source_repositories": [
     "One canonical public gh-aw upstream; coordinate omitted for privacy"
   ],
-  "fitted_at": "2026-12-09T19:36:55Z",
+  "fitted_at": "2026-12-09T22:09:24Z",
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "run_id": "48386331097",
+  "run_id": "48415140554",
   "outcome": "no-change",
   "simulator": {
     "sample_size": 600,
@@ -58,6 +56,22 @@
       "p95": 4328
     }
   },
+  "previous_fit": {
+    "sample_size": 46,
+    "evidence_window": {
+      "start": "2026-12-09T08:46:32Z",
+      "end": "2026-12-09T19:21:58Z",
+      "basis": "Actions creation time of unique completed attempts with a positive whole-run download size"
+    },
+    "quantiles": {
+      "p5": 546266.75,
+      "p25": 791943.75,
+      "p50": 988091,
+      "p75": 1137909,
+      "p95": 1533724.25
+    },
+    "run_id": "48386331097"
+  },
   "retained_window_union": [
     {
       "start": "2026-12-07T15:15:47Z",
@@ -65,24 +79,8 @@
     },
     {
       "start": "2026-12-08T12:02:26Z",
-      "end": "2026-12-09T19:21:58Z"
+      "end": "2026-12-09T21:15:59Z"
     }
   ],
-  "previous_fit": {
-    "sample_size": 38,
-    "evidence_window": {
-      "start": "2026-12-09T03:31:21Z",
-      "end": "2026-12-09T17:11:06Z",
-      "basis": "Actions creation time of unique completed attempts with a positive whole-run download size"
-    },
-    "quantiles": {
-      "p5": 540091.8,
-      "p25": 680606.2,
-      "p50": 812864.5,
-      "p75": 1027648.2,
-      "p95": 1881762.3
-    },
-    "run_id": "48362465445"
-  },
-  "notes": "Aggregate-only evidence windows may overlap. Retained union is temporal provenance capped at 30 days; observed fits are not pooled and were not applied to the simulator. Whole-attempt transfer size is not comparable to one compressed usage archive."
+  "notes": "Overlapping windows are retained as time coverage only; aggregate values were not double-counted. Incomparable grain; compare once exact archive bytes are available."
 }

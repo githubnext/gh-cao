@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "48386331097",
+  "run_id": "48415140554",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "One proposal for historical Git blob detail. Prefer an eligible realism feature next. Observed elapsed/session residuals still warrant cohort validation.",
+  "last_kind": "realism",
+  "notes": "One proposal: refit the successful workflow remainder tail. Prefer API-surface next. Issue publication is still cohort-dependent; no fleet-wide refit.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -75,9 +75,9 @@
       "title": "Fit session wall time including non-request intervals",
       "status": "blocked",
       "priority": 92,
-      "evidence": "36 matched successful timed root sessions: observed p50/p95 289.87/476.35 s vs synthetic 162.37/533.74 s; median 44% low. Retain the proxy-cohort blocker; do not inflate idle.",
+      "evidence": "37 matched timed root sessions: p50/p95 283.43/450.53 s; synthetic 162.37/533.74 s, median 42.7% low. Retain the proxy-cohort blocker and do not inflate idle.",
       "pr": null,
-      "run_id": "48386331097",
+      "run_id": "48415140554",
       "latest_comparison": {
         "run_id": "48386331097",
         "sample_size": 36,
@@ -618,8 +618,8 @@
       "status": "todo",
       "priority": 83,
       "pr": null,
-      "run_id": "48375208610",
-      "evidence": "28/89 matched successful usage-bearing attempts had a delivered issue across two disjoint windows; synthetic 988/4033. p50/p95 0/1 in both. Evidence remains workflow-selected; no rate change."
+      "run_id": "48415140554",
+      "evidence": "47 successful usage-bearing attempts, 10 with a published issue; all 10 scheduled and none of 37 pull-request attempts. Quantiles 0/1 still match and do not support a fleet-wide rate change."
     },
     {
       "id": "repository-commit-list",
@@ -938,8 +938,8 @@
       "status": "todo",
       "priority": 76,
       "pr": null,
-      "run_id": "48375208610",
-      "evidence": "Unambiguous-counters-only source has p50/p95 7/16.6 (n=15) vs synthetic 12/25 (n=988). All unambiguous samples came from one workflow; 11 timed traces from another provided conflicting root counters. Keep the cohort feature; reconcile counter semantics and broaden coverage before fitting.",
+      "run_id": "48415140554",
+      "evidence": "37 selected successful Copilot attempts with a unique root numTurns: 12/20 at p50/p95 vs prior synthetic 12/26. Validate workload/counter comparability before refitting.",
       "latest_comparison": {
         "run_id": "48375208610",
         "sample_size": 15,
@@ -960,8 +960,8 @@
       "status": "todo",
       "priority": 76,
       "pr": null,
-      "run_id": "48222206510",
-      "evidence": "Fresh extract counts all agent-phase pairs, while the active fit is main-agent-only. Validate main-agent and child-agent scopes separately before changing call volume.",
+      "run_id": "48415140554",
+      "evidence": "37 selected successful Copilot attempts: unique start IDs across all agents p50/p95 25/41.4 vs prior synthetic 24/41; root and child-agent scopes still need matched validation.",
       "latest_comparison": {
         "run_id": "48222206510",
         "sample_size": 38,
@@ -1098,9 +1098,9 @@
       "title": "Calibrate elapsed time across workflow and outcome cohorts",
       "status": "todo",
       "priority": 79,
-      "evidence": "86 metadata-only-scope successful attempts: p50/p95 343/952 s vs synthetic 618/991 s. Matched timed-UAS success p50/p95 790/1044 s (n=36). Corroborate the workload mix before changing timing.",
+      "evidence": "Matched timed UAS p50/p95 791/1042 s (n=37); after remainder-tail fit synthetic 652/1070 s. Mixed-workload metadata-only evidence is still incomparable; validate the cohort mix separately.",
       "pr": null,
-      "run_id": "48386331097"
+      "run_id": "48415140554"
     },
     {
       "id": "applied-safe-output-receipt-artifact",
@@ -1124,12 +1124,22 @@
     {
       "id": "run-elapsed-remainder-tail",
       "kind": "realism",
-      "title": "Validate the successful run post-session timing tail",
-      "status": "todo",
+      "title": "Calibrate the successful workflow run completion tail",
+      "status": "done",
       "priority": 81,
-      "evidence": "36 matched successful attempts: elapsed minus root wall time p95 743345 ms vs synthetic 500433 ms (32.7% lower); paired elapsed/wall r=0.764 vs 0.978 synthetic. Validate cohorts before changing the remainder and preserve the joint timing distribution.",
+      "evidence": "Mixture of 24 early and 35 disjoint later matched successful attempts: remainder p95 711 s, simulated 500 s before and 704 s after; root session quantiles unchanged.",
+      "pr": "[simulator-realism] Calibrate the successful workflow run completion tail",
+      "run_id": "48415140554"
+    },
+    {
+      "id": "workflow-attempt-read-contract",
+      "kind": "api-surface",
+      "title": "Align exact workflow attempt GET errors and ETags with historical run detail",
+      "status": "todo",
+      "priority": 71,
+      "evidence": "Exact-attempt fallback ignores If-None-Match, has no GET method gate and does not reject zero-padded run IDs. The collector requires exact attempt identity; keep this as an HTTP fidelity gap.",
       "pr": null,
-      "run_id": "48386331097"
+      "run_id": "48415140554"
     }
   ]
 }

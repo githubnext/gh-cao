@@ -1,18 +1,5 @@
 {
-  "run_id": "48222206510",
-  "fitted_at": "2026-12-09T03:49:11+00:00",
-  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "source_repositories": [
-    "One configured public gh-aw upstream; coordinate omitted"
-  ],
-  "outcome": "no-change",
-  "sample_size": 38,
-  "evidence_window": {
-    "start": "2026-12-08T17:00:15Z",
-    "end": "2026-12-09T03:31:21Z",
-    "basis": "Actions creation time of matched successful Copilot attempts with identifiable version-1 UAS sessions"
-  },
-  "family": "bounded empirical inverse CDF",
+  "family": "bounded empirical inverse CDF (linear interpolation; diagnostic)",
   "parameters": {
     "probabilities": [
       0,
@@ -24,113 +11,85 @@
       1
     ],
     "values": [
-      7,
-      8.7,
-      19.5,
-      30.5,
-      37.75,
-      52.3,
-      60
+      6,
+      6.8,
+      19,
+      25,
+      34,
+      41.4,
+      47
     ]
   },
   "quantiles": {
-    "p5": 8.7,
-    "p25": 19.5,
-    "p50": 30.5,
-    "p75": 37.75,
-    "p95": 52.3
+    "p5": 6.8,
+    "p25": 19,
+    "p50": 25,
+    "p75": 34,
+    "p95": 41.4
+  },
+  "sample_size": 37,
+  "evidence_window": {
+    "start": "2026-12-09T15:15:23Z",
+    "end": "2026-12-09T20:59:43Z",
+    "basis": "Distinct tool.execution_start IDs across all agents at selected engine attempt; not MCP-only"
   },
   "goodness_of_fit": {
-    "method": "in-sample KS distance",
-    "value": 0.098
+    "method": "diagnostic KS of interpolated count knots, including jump limits",
+    "value": 0.134
   },
+  "source_repositories": [
+    "One canonical public gh-aw upstream; coordinate omitted for privacy"
+  ],
+  "fitted_at": "2026-12-09T22:09:24Z",
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "run_id": "48415140554",
+  "outcome": "no-change",
   "simulator": {
-    "unchanged": {
-      "sample_size": 6018,
-      "quantiles": {
-        "p5": 8,
-        "p25": 15,
-        "p50": 24,
-        "p75": 33,
-        "p95": 41
-      }
+    "sample_size": 6018,
+    "quantiles_before": {
+      "p5": 8,
+      "p25": 15,
+      "p50": 24,
+      "p75": 33,
+      "p95": 41
+    },
+    "quantiles_after": {
+      "p5": 8,
+      "p25": 15,
+      "p50": 24,
+      "p75": 33,
+      "p95": 41
+    },
+    "relative_deviation_after": {
+      "p50": -0.04,
+      "p95": -0.00966
     }
+  },
+  "previous_fit": {
+    "sample_size": 38,
+    "evidence_window": {
+      "start": "2026-12-08T17:00:15Z",
+      "end": "2026-12-09T03:31:21Z",
+      "basis": "Actions creation time of matched successful Copilot attempts with identifiable version-1 UAS sessions"
+    },
+    "quantiles": {
+      "p5": 8.7,
+      "p25": 19.5,
+      "p50": 30.5,
+      "p75": 37.75,
+      "p95": 52.3
+    },
+    "run_id": "48222206510"
   },
   "retained_window_union": [
     {
       "start": "2026-12-08T17:00:15Z",
       "end": "2026-12-09T03:31:21Z"
+    },
+    {
+      "start": "2026-12-09T15:15:23Z",
+      "end": "2026-12-09T20:59:43Z"
     }
   ],
-  "latest_measurement": {
-    "run_id": "48229759836",
-    "outcome": "proposed",
-    "source_repositories": [
-      "github/gh-aw"
-    ],
-    "fitted_at": "2026-12-09T04:56:43Z",
-    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-    "family": "bounded empirical inverse CDF",
-    "parameters": {
-      "probabilities": [
-        0,
-        0.05,
-        0.25,
-        0.5,
-        0.75,
-        0.95,
-        1
-      ],
-      "values": [
-        7,
-        8,
-        18.5,
-        29,
-        34,
-        51,
-        60
-      ]
-    },
-    "sample_size": 31,
-    "evidence_window": {
-      "start": "2026-12-08T17:06:46Z",
-      "end": "2026-12-09T03:31:21Z",
-      "basis": "Actions creation time of identity-matched successful Copilot attempts with a timed, version-1 root UAS session; paired tool identities including child agents"
-    },
-    "quantiles": {
-      "p5": 8,
-      "p25": 18.5,
-      "p50": 29,
-      "p75": 34,
-      "p95": 51
-    },
-    "retained_window_union": [
-      {
-        "start": "2026-12-08T17:00:15Z",
-        "end": "2026-12-09T03:31:21Z"
-      }
-    ],
-    "goodness_of_fit": {
-      "method": "in-sample maximum absolute CDF error",
-      "value": 0.069355
-    },
-    "simulator": {
-      "before_and_after": {
-        "sample_size": 6027,
-        "quantiles": {
-          "p5": 8,
-          "p25": 15,
-          "p50": 24,
-          "p75": 33,
-          "p95": 41
-        }
-      },
-      "comparable_grain": true,
-      "relative_deviation": {
-        "p50": -0.17241,
-        "p95": -0.19608
-      }
-    },
-    "notes": "Observational one-repository sample; not fleet-representative. No workload generator change in this proposal. Prior aggregate scopes may differ and windows overlap; retained-window union is provenance only, not pooled n."
-  }
+  "notes": "Overlapping windows are retained as time coverage only; aggregate values were not double-counted."
 }

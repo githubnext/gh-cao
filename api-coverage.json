@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "479c7943af0daad60803d3944430f4e605992445",
-  "run_id": "48386331097",
+  "source_sha": "134653c64281c2c0566e23aad724ef29bc32dd21",
+  "run_id": "48415140554",
   "outcome": "proposed",
-  "scan": "Prior source SHA was unavailable in the shallow checkout. Rechecked current REST/GraphQL and artifact call sites in server/internal/collect*, github*, server, marketplace, repositorymemory, internal/cli and activity against simulator routes and existing inventory. Added the setup App manifest conversion gap; noted the marketplace commit SHA representation requirement. The only implemented route change is Git blob detail.",
+  "scan": "Prior SHA unavailable in the shallow checkout. Reviewed current collector, GitHub adapter, server and CLI routes against stored inventory, focusing on Actions, artifact and safe-output call sites. Exact attempt read has an HTTP fidelity gap. No route is added by the timing change.",
   "common_http": {
     "faults": [
       "healthy",
@@ -241,7 +241,7 @@
         "server/internal/collectnative/discovery.go",
         "server/internal/collectnative/github.go"
       ],
-      "coverage": "Numeric ID and the registered synthetic workflow filename share a read-only list. Pagination with Link rel=next; intersect created bounds with head_sha before counting or paging; successful GET returns a page ETag/304 and the existing scenario rate/fault behavior. Successful historical runs now project elapsed time coupled to their seeded session; non-success and queue clocks remain placeholders.",
+      "coverage": "Numeric ID and the registered synthetic workflow filename share a read-only list. Pagination with Link rel=next; intersect created bounds with head_sha before counting or paging; successful GET returns a page ETag/304 and the existing scenario rate/fault behavior. Successful historical runs now project elapsed time coupled to their seeded session; non-success and queue clocks remain placeholders. Successful updated_at uses the proposed two-window elapsed remainder tail; no routing or middleware changes.",
       "simulator_sources": [
         "server/internal/simulator/api.go",
         "server/internal/simulator/history.go",
@@ -256,7 +256,7 @@
         "internal/cli/evidence_release.go",
         "server/internal/collect/projector_remote_value_history.go"
       ],
-      "coverage": "Read-only single completed historical run, identical to the native workflow list and attempt payload. Repository/ID scope enforced with 404; known-run non-GET returns 405. Response ETag and 304, metered scenario quota and fault windows, and /api/v3 all apply. No pagination or query filters; no dispatch or reruns. Successful attempts project the same calibrated elapsed clock as the native list; non-success and queue clocks remain placeholders.",
+      "coverage": "Read-only single completed historical run, identical to the native workflow list and attempt payload. Repository/ID scope enforced with 404; known-run non-GET returns 405. Response ETag and 304, metered scenario quota and fault windows, and /api/v3 all apply. No pagination or query filters; no dispatch or reruns. Successful attempts project the same calibrated elapsed clock as the native list; non-success and queue clocks remain placeholders. Successful updated_at uses the proposed two-window elapsed remainder tail; no routing or middleware changes.",
       "backlog_id": "direct-run-detail",
       "simulator_sources": [
         "server/internal/simulator/api.go",
@@ -275,11 +275,16 @@
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/actions/runs/{id}/attempts/{attempt}",
-      "status": "simulated",
+      "status": "partial",
       "consuming_sources": [
         "server/internal/collectnative/github.go"
       ],
-      "coverage": "One completed attempt with repository identity and the same synthetic head_sha as the workflow run list. The native list, direct detail and exact attempt agree on the fitted successful-run updated_at."
+      "coverage": "One completed attempt with the same seeded identity, head SHA and successful updated_at as the native list and direct detail. Core quota and scenario faults apply. No pagination. The legacy handler does not gate methods, enforce canonical numeric run IDs or support ETag/304.",
+      "backlog_id": "workflow-attempt-read-contract",
+      "simulator_sources": [
+        "server/internal/simulator/api.go",
+        "server/internal/simulator/history.go"
+      ]
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/actions/runs/{id}/attempts/{attempt}/jobs",
@@ -302,7 +307,7 @@
       "consuming_sources": [
         "server/internal/collectnative/audit_validation.go"
       ],
-      "coverage": "History deliberately gives 404 for logs and supports evidence-gap handling only.",
+      "coverage": "404 gap only; the collector also accepts 410 for unavailable logs, 200 ZIP or 302 signed download for positive evidence. ZIP must contain numbered top-level or one-level-deep .txt step entries. No positive archive, redirect or ETag is simulated.",
       "backlog_id": "attempt-log-archive"
     },
     {
@@ -783,5 +788,5 @@
       "backlog_id": "app-manifest-conversion"
     }
   ],
-  "proposed_feature": "issue-publication-delay"
+  "proposed_feature": "run-elapsed-remainder-tail"
 }

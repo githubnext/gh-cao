@@ -1,5 +1,5 @@
 {
-  "family": "bounded empirical inverse CDF (linear interpolation)",
+  "family": "sample-weighted two-window mixture of bounded empirical inverse CDFs",
   "parameters": {
     "probabilities": [
       0,
@@ -10,40 +10,72 @@
       0.95,
       1
     ],
-    "values_ms": [
-      406243,
-      413414.5,
-      460749.75,
-      489154.5,
-      541309.25,
-      743345.25,
-      940485
+    "components": [
+      {
+        "weight": 0.40678,
+        "sample_size": 24,
+        "values_ms": [
+          367000,
+          393000,
+          427000,
+          460000,
+          472000,
+          501000,
+          549000
+        ],
+        "evidence_window": {
+          "start": "2026-12-09T03:31:21Z",
+          "end": "2026-12-09T15:15:23Z",
+          "basis": "Actions creation time of unique successful attempts with matching Actions and version-1 UAS root-session identity and ordered clocks"
+        }
+      },
+      {
+        "weight": 0.59322,
+        "sample_size": 35,
+        "values_ms": [
+          407000,
+          414000,
+          463000,
+          491000,
+          528000,
+          749000,
+          940000
+        ],
+        "evidence_window": {
+          "start": "2026-12-09T16:46:58Z",
+          "end": "2026-12-09T20:59:43Z",
+          "basis": "Actions creation time of unique successful attempts with matching Actions and version-1 UAS root-session identity and ordered clocks; exclude the entire boundary second to avoid overlap"
+        }
+      }
     ]
   },
   "quantiles": {
-    "p5": 413414.5,
-    "p25": 460749.75,
-    "p50": 489154.5,
-    "p75": 541309.25,
-    "p95": 743345.25
+    "p5": 405187,
+    "p25": 442800,
+    "p50": 471859,
+    "p75": 506980,
+    "p95": 711405
   },
-  "sample_size": 36,
+  "sample_size": 59,
   "evidence_window": {
-    "start": "2026-12-09T15:08:58Z",
-    "end": "2026-12-09T19:21:58Z",
+    "start": "2026-12-09T03:31:21Z",
+    "end": "2026-12-09T20:59:43Z",
     "basis": "Actions creation time of unique successful attempts with matching Actions and version-1 UAS root-session identity and ordered clocks"
-  },
-  "goodness_of_fit": {
-    "method": "in-sample KS, including jump limits",
-    "value": 0.088186
   },
   "source_repositories": [
     "One canonical public gh-aw upstream; coordinate omitted for privacy"
   ],
-  "fitted_at": "2026-12-09T19:36:55Z",
+  "fitted_at": "2026-12-09T22:09:24Z",
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "run_id": "48386331097",
-  "outcome": "no-change",
+  "run_id": "48415140554",
+  "outcome": "proposed",
+  "goodness_of_fit": {
+    "method": "KS on 35 disjoint fresh observations, both mixture and later-only in-sample; no pooled raw KS",
+    "max_cdf_rounding_error": 0.0023,
+    "ks_against_disjoint_fresh": 0.2348,
+    "rounded_later_component_in_sample_ks": 0.0748,
+    "ks_old_model_against_disjoint_fresh": 0.4772
+  },
   "simulator": {
     "sample_size": 4033,
     "quantiles_before": {
@@ -54,58 +86,42 @@
       "p95": 500433
     },
     "quantiles_after": {
-      "p5": 393028,
-      "p25": 427334,
-      "p50": 459285,
-      "p75": 472190,
-      "p95": 500433
+      "p5": 405466,
+      "p25": 441929,
+      "p50": 472297,
+      "p75": 506952,
+      "p95": 703833
     },
     "relative_deviation_after": {
-      "p50": -0.06106,
-      "p95": -0.32678
+      "p50": 0.00093,
+      "p95": -0.01064
     }
   },
   "retained_window_union": [
     {
       "start": "2026-12-09T03:31:21Z",
-      "end": "2026-12-09T19:21:58Z"
+      "end": "2026-12-09T20:59:43Z"
     }
   ],
   "previous_fit": {
-    "sample_size": 24,
+    "sample_size": 36,
     "evidence_window": {
-      "start": "2026-12-09T03:31:21Z",
-      "end": "2026-12-09T15:15:23Z",
+      "start": "2026-12-09T15:08:58Z",
+      "end": "2026-12-09T19:21:58Z",
       "basis": "Actions creation time of unique successful attempts with matching Actions and version-1 UAS root-session identity and ordered clocks"
     },
     "quantiles": {
-      "p5": 392921,
-      "p25": 426564,
-      "p50": 460301.5,
-      "p75": 471968.5,
-      "p95": 500833.9
+      "p5": 413414.5,
+      "p25": 460749.75,
+      "p50": 489154.5,
+      "p75": 541309.25,
+      "p95": 743345.25
     },
-    "run_id": "48355880510"
+    "goodness_of_fit": {
+      "method": "in-sample KS, including jump limits",
+      "value": 0.088186
+    },
+    "run_id": "48386331097"
   },
-  "notes": "Aggregate-only evidence windows may overlap. Retained union is temporal provenance capped at 30 days; observed fits are not pooled and were not applied to the simulator. Fit is elapsed minus root-session wall time, not an individual job duration.",
-  "runtime_parameters": {
-    "probabilities": [
-      0,
-      0.05,
-      0.25,
-      0.5,
-      0.75,
-      0.95,
-      1
-    ],
-    "values_ms": [
-      367000,
-      393000,
-      427000,
-      460000,
-      472000,
-      501000,
-      549000
-    ]
-  }
+  "notes": "Remainder includes time on both sides of the root session. Prior overlapping 36-attempt fit is not added to the model. Two workflow grains in the later window show different tails; sample weights are not fleet prevalence."
 }

@@ -1,18 +1,5 @@
 {
-  "run_id": "48222206510",
-  "fitted_at": "2026-12-09T03:49:11+00:00",
-  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "source_repositories": [
-    "One configured public gh-aw upstream; coordinate omitted"
-  ],
-  "outcome": "no-change",
-  "sample_size": 38,
-  "evidence_window": {
-    "start": "2026-12-08T17:00:15Z",
-    "end": "2026-12-09T03:31:21Z",
-    "basis": "Actions creation time of matched successful Copilot attempts with identifiable version-1 UAS sessions"
-  },
-  "family": "bounded empirical inverse CDF",
+  "family": "bounded empirical inverse CDF (linear interpolation; diagnostic)",
   "parameters": {
     "probabilities": [
       0,
@@ -26,162 +13,79 @@
     "values": [
       5,
       5,
-      11.25,
-      16,
-      19.75,
-      28.45,
-      33
+      11,
+      12,
+      17,
+      20,
+      24
     ]
   },
   "quantiles": {
     "p5": 5,
-    "p25": 11.25,
-    "p50": 16,
-    "p75": 19.75,
-    "p95": 28.45
+    "p25": 11,
+    "p50": 12,
+    "p75": 17,
+    "p95": 20
+  },
+  "sample_size": 37,
+  "evidence_window": {
+    "start": "2026-12-09T15:15:23Z",
+    "end": "2026-12-09T20:59:43Z",
+    "basis": "Unique successful Copilot attempt with one numeric root numTurns at selected engine attempt"
   },
   "goodness_of_fit": {
-    "method": "in-sample KS distance",
-    "value": 0.0549
+    "method": "diagnostic KS of interpolated count knots, including jump limits",
+    "value": 0.1486
   },
-  "simulator": {
-    "unchanged": {
-      "sample_size": 6018,
-      "quantiles": {
-        "p5": 4,
-        "p25": 8,
-        "p50": 12,
-        "p75": 16,
-        "p95": 26
-      }
-    }
-  },
-  "retained_window_union": [
-    {
-      "start": "2026-12-08T17:06:46Z",
-      "end": "2026-12-09T18:18:54Z"
-    }
+  "source_repositories": [
+    "One canonical public gh-aw upstream; coordinate omitted for privacy"
   ],
-  "latest_measurement": {
-    "family": "bounded empirical inverse CDF",
-    "parameters": {
-      "probabilities": [
-        0,
-        0.05,
-        0.25,
-        0.5,
-        0.75,
-        0.95,
-        1
-      ],
-      "values": [
-        5,
-        5,
-        5,
-        7,
-        15,
-        16.6,
-        18
-      ]
+  "fitted_at": "2026-12-09T22:09:24Z",
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "run_id": "48415140554",
+  "outcome": "no-change",
+  "simulator": {
+    "sample_size": 6018,
+    "quantiles_before": {
+      "p5": 4,
+      "p25": 8,
+      "p50": 12,
+      "p75": 16,
+      "p95": 26
+    },
+    "quantiles_after": {
+      "p5": 4,
+      "p25": 8,
+      "p50": 12,
+      "p75": 16,
+      "p95": 26
+    },
+    "relative_deviation_after": {
+      "p50": 0,
+      "p95": 0.3
+    }
+  },
+  "previous_fit": {
+    "sample_size": 38,
+    "evidence_window": {
+      "start": "2026-12-08T17:00:15Z",
+      "end": "2026-12-09T03:31:21Z",
+      "basis": "Actions creation time of matched successful Copilot attempts with identifiable version-1 UAS sessions"
     },
     "quantiles": {
       "p5": 5,
-      "p25": 5,
-      "p50": 7,
-      "p75": 15,
-      "p95": 16.6
+      "p25": 11.25,
+      "p50": 16,
+      "p75": 19.75,
+      "p95": 28.45
     },
-    "sample_size": 15,
-    "evidence_window": {
-      "start": "2026-12-09T05:59:54Z",
-      "end": "2026-12-09T18:18:54Z",
-      "basis": "Completed successful Copilot attempts with timed version-1 root UAS and unambiguous positive root-session numTurns; conflicting result counters excluded"
-    },
-    "source_repositories": [
-      "One configured canonical public gh-aw upstream; coordinate omitted"
-    ],
-    "fitted_at": "2026-12-09T18:44:36Z",
-    "run_id": "48375208610",
-    "outcome": "no-change",
-    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-    "goodness_of_fit": {
-      "method": "in-sample KS including jump limits",
-      "value": 0.25
-    },
-    "rolling_fit": {
-      "family": "bounded quantile sketch of weighted marginal CDF",
-      "parameters": {
-        "probabilities": [
-          0,
-          0.05,
-          0.25,
-          0.5,
-          0.75,
-          0.95,
-          1
-        ],
-        "values": [
-          5,
-          5,
-          8.5455,
-          13.1033,
-          16.5095,
-          27.5041,
-          33
-        ]
-      },
-      "quantiles": {
-        "p5": 5,
-        "p25": 8.5455,
-        "p50": 13.1033,
-        "p75": 16.5095,
-        "p95": 27.5041
-      },
-      "sample_size": 58,
-      "retained_aggregate_n": 55,
-      "strictly_later_n": 3,
-      "evidence_window": {
-        "start": "2026-12-08T17:06:46Z",
-        "end": "2026-12-09T18:18:54Z",
-        "basis": "Completed successful Copilot attempts with timed version-1 root UAS and unambiguous positive root-session numTurns; conflicting result counters excluded"
-      },
-      "notes": "Previous compatible sketch plus observations strictly later than the old maximum; no raw identifiers retained. The sketch does not recover joint or cohort distributions."
-    },
-    "retained_window_union": [
-      {
-        "start": "2026-12-08T17:06:46Z",
-        "end": "2026-12-09T18:18:54Z"
-      }
-    ],
-    "simulator": {
-      "sample_size": 988,
-      "cohort": "Synthetic successful issue producers; issue selection is independent of the agent workload draw",
-      "before": {
-        "p5": 4,
-        "p25": 8,
-        "p50": 12,
-        "p75": 16,
-        "p95": 25
-      },
-      "after": {
-        "p5": 4,
-        "p25": 8,
-        "p50": 12,
-        "p75": 16,
-        "p95": 25
-      }
-    },
-    "cohorts": [
-      {
-        "sample_size": 15,
-        "quantiles": {
-          "p5": 5,
-          "p25": 5,
-          "p50": 7,
-          "p75": 15,
-          "p95": 16.6
-        }
-      }
-    ]
-  }
+    "run_id": "48222206510"
+  },
+  "retained_window_union": [
+    {
+      "start": "2026-12-08T17:00:15Z",
+      "end": "2026-12-09T20:59:43Z"
+    }
+  ],
+  "notes": "Overlapping windows are retained as time coverage only; aggregate values were not double-counted. Counter availability and mixed workloads still need broader validation."
 }
