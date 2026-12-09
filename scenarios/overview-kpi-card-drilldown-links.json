@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "overview-kpi-card-drilldown-links",
+  "area": "overview",
+  "task": "On Overview read the weekly rhythm and the four KPI cards, then follow each KPI link to its page and check the numbers agree",
+  "persona": "SRE starting a shift from the Overview landing page",
+  "expected": "Each KPI link opens the matching page with populated or honestly empty data and counts consistent with Runs",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "overview-kpi-cards",
+    "path": "overview-kpi-links",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "overview-failed-runs-triage-default",
+  "status": "active",
+  "created_run_id": "48213388282",
+  "runs": [
+    {
+      "run_id": "48213388282",
+      "source_sha": "0d6d1eb6d0d6a0b42a636e5249096929c9a4cc23",
+      "evaluated_at": "2026-12-09-02-45-00",
+      "outcome": "pass",
+      "note": "All four KPI links land on populated pages; weekly rhythm matches Runs chart; repository coverage 0/3 is expected (campaigns disabled); no error spans."
+    }
+  ]
+}

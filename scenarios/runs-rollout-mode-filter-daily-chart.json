@@ -39,6 +39,13 @@
       "evaluated_at": "2026-12-09-01-45-00",
       "outcome": "blocked",
       "note": "Replay: single rollout-mode still rejected by daily-run-counts by design (400); outside boundary."
+    },
+    {
+      "run_id": "48213388282",
+      "source_sha": "0d6d1eb6d0d6a0b42a636e5249096929c9a4cc23",
+      "evaluated_at": "2026-12-09-02-45-00",
+      "outcome": "blocked",
+      "note": "Replay: rollout-mode selection still rejected by daily-run-counts by design (also breaks Repositories daily runs panel); no error spans; outside boundary."
     }
   ]
 }
