@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-08-03-20-00",
       "outcome": "fixed",
       "note": "Telemetry count included usage rows with null aic (28 vs 24); aggregate filter added; verified."
+    },
+    {
+      "run_id": "48336769543",
+      "source_sha": "0927aa764af72b1c0ded37785063f26e0313fe99",
+      "evaluated_at": "2026-12-09-16-00-00",
+      "outcome": "blocked",
+      "note": "Regression: runtime page says 28 runs with AIC telemetry vs 24 positive-AIC usage rows (telemetry-count reducer lost its positive-aic filter in workflow-runs.json). Fix verified locally but fragment is outside PR allowed-files; no PR."
     }
   ]
 }
