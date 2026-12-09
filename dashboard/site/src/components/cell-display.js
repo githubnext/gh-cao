@@ -5,9 +5,9 @@
 import { h } from '../dom.js';
 import { createDebug } from '../debug.js';
 import { renderActiveStateBadge, renderGraderStatusBadge, renderModeBadge, renderStatusBadge } from './badge.js';
-import { renderShortenedUrl, renderWorkflowRunUrl } from './link-content.js';
+import { findLink, renderExternalLink, renderShortenedUrl, renderWorkflowRunUrl } from './link-content.js';
 import { formatHumanFriendlyTimestamp, formatNumber, formatString, stringOrFallback } from '../view-formatters.js';
-import { formatUtcDateTime, formatMediumUtcDateTimeWithSuffix, renderDigest, renderMissingValue } from './ui-primitives.js';
+import { formatUtcDateTime, formatMediumUtcDateTimeWithSuffix, isPlainObject, renderDigest, renderMissingValue } from './ui-primitives.js';
 
 const debugCellDisplay = createDebug('cell-display');
 
@@ -63,6 +63,14 @@ export function renderCellDisplay(display, value, toText, unit = null, type, for
     return h('time', { dateTime: value, title, ariaLabel }, text);
   }
   if (unit && typeof value === 'number' && Number.isFinite(value)) return formatNumber(value, unit);
+  if (isPlainObject(value) && format === undefined) {
+    // Hosted PostgreSQL sources project entity links as `{ relation, href, label }`
+    // objects; render a safe link rather than the object's string coercion.
+    const link = findLink({ value }, 'value');
+    if (link) return renderExternalLink({ href: link.externalHref ?? link.href, label: link.label });
+    debugCellDisplay({ event: 'object-value-unrenderable', type });
+    return '';
+  }
   if (format === 'workflow-run-url') return renderWorkflowRunUrl(value) ?? toText(value);
   if (format === 'shortened-url') return renderShortenedUrl(value) ?? toText(value);
   if (format !== undefined) return formatString(value, format);
