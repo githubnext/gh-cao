@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "model-routing-run-drilldown-from-problems",
+  "area": "model-routing",
+  "task": "On Model routing open Problems, pick a failing run and open its routing-run drill-down to read requests, attribution, timeline and model resolution",
+  "persona": "Platform engineer diagnosing a routing failure on one run",
+  "expected": "Problems rows link to a run page listing per-request routing, attribution and timeline with baseline estimate; absent model resolution shows an honest empty state",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "routing-run-drilldown",
+    "path": "model-routing-problems-to-routing-run",
+    "data_condition": "default-simulator-steering-failure"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "model-routing-cost-trend-default",
+  "status": "active",
+  "created_run_id": "48198557112",
+  "runs": [
+    {
+      "run_id": "48198557112",
+      "source_sha": "9ad16fe2cba11ce3d27e08cd484b61b7cff75730",
+      "evaluated_at": "2026-12-09-01-10-00",
+      "outcome": "pass",
+      "note": "4 Problems rows; run 45 drill-down shows 12 requests, 12 attribution rows, 32 timeline events; model resolution honest empty; no error spans."
+    }
+  ]
+}
