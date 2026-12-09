@@ -1,37 +1,7 @@
 {
- "source_sha": "0a0d30577d7ac2d8b7f9fb085c3739ee33170858",
- "next_category": "reusable dashboard generation",
+ "source_sha": "950e27b688d240fcecd09fea20e242e5b7ff4b0f",
+ "next_category": "artifact transfer and Pages packaging",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-03T07:34:00Z",
-   "worker_run_id": "47058341628",
-   "correlation_id": "47057712197-5337",
-   "category": "reusable dashboard generation",
-   "evidence_run_ids": [
-    "47055487601",
-    "47055341711",
-    "47043803124",
-    "47043533501",
-    "47009412346",
-    "46962434585",
-    "46918862451",
-    "46903923619",
-    "46903804636",
-    "46880220431",
-    "46877038801",
-    "46854877519",
-    "46849646961",
-    "46840465938",
-    "46824588841",
-    "46821493848",
-    "46817846701",
-    "46772169212",
-    "46750875205",
-    "46722430627"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 47055487601 (push, 8fa906a, 2026-12-03T07:08:19Z) .. 46722430627 (push, 6a658eb, 2026-12-01T19:06:09Z); 18 push, 2 schedule, 20 success, 0 failed, 0 cancelled (47055428820 cancelled excluded). Live docs.yml list at 07:32Z: same 20 IDs, none queued or in progress; main = source_sha = HEAD 8fa906a. Demo step median 1 s, p90 3, max 3 = 1.2 pct of exec median 80.5 s; 15 pct gate 12.07 s and 60 s gate unmet even at full removal. Spot checks 47055487601 and 47055341711 Jobs API match stored demo values. Reuse still blocked by Date.now default (scripts/simulate-dashboard-pages.mjs:67, freshness contract). Open self-care:docs-build-time-investigator issues: none. No suggestion; next_category advanced to artifact transfer and Pages packaging."
-  },
   {
    "evaluated_at": "2026-12-03T08:00:56Z",
    "worker_run_id": "47062140118",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 48221747679 (push, 02e70aa, 2026-12-09T03:33:10Z) .. 47756549675 (schedule, 4fdecd2, 2026-12-07T05:28:33Z); 17 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from medians, disclosed), 0 cancelled. Source HEAD 0a0d305 = source_sha; no docs.yml, package, lock, astro.config, or docs/scripts/dashboard-report change since 0a0d305 at evaluation. Jobs API step timings (n 19): Build documentation median 14 s, p90 16, min 9, max 16 = 2.1 pct of exec median 677 s; 15 pct gate 101.55 s and 60 s gate unmet even if the step were removed entirely. Full removal blocked: deploy consumes dist/ and validators gate deploy; output reuse blocked by PUBLIC_PAGES_BUILD_COMMIT provenance (SiteFooter.astro:9, resource.ts:233, validate-agent-docs.mjs:584). No actions/cache step in docs.yml; Astro cache-hit evidence unavailable (job logs 403 DIFC). Open self-care:docs-build-time-investigator issues: 22341 only (capture-gate topology, not Astro; not re-proposed). Next category: reusable dashboard generation."
+  },
+  {
+   "evaluated_at": "2026-12-09T04:45:00Z",
+   "worker_run_id": "48229788335",
+   "correlation_id": "48229135989-5750",
+   "category": "reusable dashboard generation",
+   "evidence_run_ids": [
+    "48221747679",
+    "48216482728",
+    "48209946126",
+    "48209318312",
+    "48189946005",
+    "48172937323",
+    "48159555688",
+    "48127568353",
+    "48012411043",
+    "48012255926",
+    "47994184639",
+    "47968246493",
+    "47968026955",
+    "47964084983",
+    "47961209193",
+    "47956627445",
+    "47928869324",
+    "47928096042",
+    "47907893893",
+    "47756549675"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 48221747679 (push, 02e70aa, 2026-12-09T03:33:10Z) .. 47756549675 (schedule, 4fdecd2, 2026-12-07T05:28:33Z); 17 push + 2 schedule; 19 success, 1 failed (48012255926 excluded from medians, disclosed), 0 cancelled. Live gh run list at 04:45Z: same 20 IDs completed, none in progress; queued 37642403569 is stale and outside window. Local HEAD 950e27b is 3 commits past prior source_sha 0a0d305; compare lists only server/ files (not docs.yml trigger paths). Demo step (Build synthetic enterprise demo, Jobs API n 19) median 2 s, p90 2, max 3 = 0.3 pct of exec median 677 s. Capture step (Check populated dashboard snapshot captures) median 309 s, p90 369, max 400 = 45.6 pct of exec median; already the open proposal #22341 (capture gate out of build job), timing stable vs 303 s, so not re-proposed. Unmeasured inside capture: go build of cao-dashboard in startDashboardPagesPreview and eager ingest for two colour schemes. Job-log read for job 148023396190 returned 403 DIFC (not retried); local Go toolchain download blocked. Duplicate demo rebuild in capture (prepareDashboardPages) is about 2 s, below threshold. Open self-care:docs-build-time-investigator issues: 22341 only. No suggestion; next_category advanced to artifact transfer and Pages packaging."
   }
  ],
  "docs_cache_model": {
@@ -1780,11 +1780,11 @@
   "verdict": "not actionable; re-open only if Pages reuse can be proven commit-correct or build_docs median exceeds about 13 s with repeated runs"
  },
  "dashboard_generation_last_checked": {
-  "evaluated_at": "2026-12-09T02:56:05Z",
-  "worker_run_id": "48216139725",
-  "correlation_id": "48215574496-5745",
-  "source_sha": "0d6d1eb6d0d6a0b42a636e5249096929c9a4cc23",
-  "result": "not actionable (unchanged): demo step median 1 s, p90 2, max 3 = 0.15 pct of exec median 661 s; 15 pct gate 99.15 s and 60 s gate unmet; capture step median 303 s (go build inside it unmeasured); reuse blocked by Date.now default (scripts/simulate-dashboard-pages.mjs:67)"
+  "evaluated_at": "2026-12-09T04:45:00Z",
+  "worker_run_id": "48229788335",
+  "correlation_id": "48229135989-5750",
+  "source_sha": "950e27b688d240fcecd09fea20e242e5b7ff4b0f",
+  "result": "not actionable (unchanged): demo step median 2 s, p90 2, max 3 = 0.3 pct of exec median 677 s; 15 pct gate 101.55 s and 60 s gate unmet; capture step median 309 s (p90 369) = 45.6 pct, covered by open #22341 (not re-proposed); go build inside capture unmeasured; job log 403 DIFC"
  },
  "superseding_builds": {
   "evaluated_at": "2026-11-30T23:33:53Z",
