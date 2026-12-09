@@ -12,37 +12,37 @@
     ],
     "values": [
       140378,
-      539707,
-      728698,
-      950598,
-      1230322,
-      2134974.4,
+      547541.6,
+      748891,
+      1001324,
+      1243269,
+      2004050.2,
       2782921
     ]
   },
   "quantiles": {
-    "p5": 539707,
-    "p25": 728698,
-    "p50": 950598,
-    "p75": 1230322,
-    "p95": 2134974.4
+    "p5": 547541.6,
+    "p25": 748891,
+    "p50": 1001324,
+    "p75": 1243269,
+    "p95": 2004050.2
   },
-  "sample_size": 53,
+  "sample_size": 57,
   "evidence_window": {
-    "start": "2026-12-08T12:02:26Z",
-    "end": "2026-12-08T20:19:15Z",
+    "start": "2026-12-08T14:58:39Z",
+    "end": "2026-12-08T23:42:22Z",
     "basis": "Actions creation time of unique contributing completed attempts"
   },
   "source_repositories": [
     "one canonical public gh-aw source (coordinate omitted)"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "fitted_at": "2026-12-08T21:08:38+00:00",
-  "run_id": "48159884765",
+  "fitted_at": "2026-12-09T00:55:28+00:00",
+  "run_id": "48198967265",
   "outcome": "proposed",
   "goodness_of_fit": {
     "method": "in-sample KS distance",
-    "value": 0.079719
+    "value": 0.068258
   },
   "retained_window_union": [
     {
@@ -51,43 +51,46 @@
     },
     {
       "start": "2026-12-08T12:02:26Z",
-      "end": "2026-12-08T20:19:15Z"
+      "end": "2026-12-08T23:42:22Z"
     }
   ],
-  "notes": "Current slice only; retained windows track provenance and earlier fit aggregates are not pooled without deduplicable raw observations. Real downloads count whole bundles (all files collected by the tool), not the compressed usage ZIP. Neither the summary nor extracted file inventory measures provider expiration or full artifact list cardinality. No fidelity claim across these grains.",
+  "notes": "The mined summary reports a whole-run download, not the compressed usage ZIP. Neither raw provider redirect responses nor compressed usage ZIP lengths were retained. The fit is descriptive only. Overlapping prior windows retain provenance; pooling historical aggregate-only fits would double-count unknown attempts.",
   "simulator": {
-    "sample_size": 1200,
+    "sample_size": 600,
     "comparable_grain": false,
+    "quantile_method": "nearest rank",
     "quantiles_before": {
-      "p5": 600,
-      "p25": 1811.75,
-      "p50": 2469,
-      "p75": 3041,
-      "p95": 4301.8
+      "p5": 644,
+      "p25": 1772,
+      "p50": 2445,
+      "p75": 2995,
+      "p95": 4328
     },
     "quantiles_after": {
-      "p5": 600,
-      "p25": 1811.75,
-      "p50": 2469,
-      "p75": 3041,
-      "p95": 4301.8
+      "p5": 644,
+      "p25": 1772,
+      "p50": 2445,
+      "p75": 2995,
+      "p95": 4328
     },
     "quantiles": {
-      "p5": 600,
-      "p25": 1811.75,
-      "p50": 2469,
-      "p75": 3041,
-      "p95": 4301.8
-    }
+      "p5": 644,
+      "p25": 1772,
+      "p50": 2445,
+      "p75": 2995,
+      "p95": 4328
+    },
+    "redirects_before": 0,
+    "redirects_after": 600
   },
   "previous_fit": {
-    "run_id": "48006710575",
+    "run_id": "48159884765",
     "evidence_window": {
-      "start": "2026-12-07T20:12:35Z",
-      "end": "2026-12-08T06:34:43Z",
-      "basis": "Actions creation time of matched completed attempts contributing this metric"
+      "start": "2026-12-08T12:02:26Z",
+      "end": "2026-12-08T20:19:15Z",
+      "basis": "Actions creation time of unique contributing completed attempts"
     },
-    "sample_size": 58,
+    "sample_size": 53,
     "family": "bounded empirical quantile interpolation",
     "parameters": {
       "probabilities": [
@@ -100,25 +103,25 @@
         1
       ],
       "values": [
-        526890,
-        534715.4,
-        616584.5,
-        869805.5,
-        1060199,
-        1877688,
-        2615866
+        140378,
+        539707,
+        728698,
+        950598,
+        1230322,
+        2134974.4,
+        2782921
       ]
     },
     "quantiles": {
-      "p5": 534715.4,
-      "p25": 616584.5,
-      "p50": 869805.5,
-      "p75": 1060199,
-      "p95": 1877688
+      "p5": 539707,
+      "p25": 728698,
+      "p50": 950598,
+      "p75": 1230322,
+      "p95": 2134974.4
     },
     "goodness_of_fit": {
       "method": "in-sample KS distance",
-      "value": 0.09457
+      "value": 0.079719
     }
   }
 }

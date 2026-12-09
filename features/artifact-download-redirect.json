@@ -1,0 +1,60 @@
+{
+  "id": "artifact-download-redirect",
+  "kind": "api-surface",
+  "pr": "[simulator-realism] Exercise GitHub artifact download redirects in the simulator",
+  "run_id": "48198967265",
+  "outcome": "proposed",
+  "history": [
+    {
+      "run_id": "48198967265",
+      "outcome": "proposed",
+      "title": "Exercise GitHub artifact download redirects in the simulator",
+      "date": "2026-12-09T00:55:28+00:00",
+      "evidence": {
+        "sample_size": 57,
+        "evidence_window": {
+          "start": "2026-12-08T14:58:39Z",
+          "end": "2026-12-08T23:42:22Z",
+          "basis": "Actions creation time of unique contributing completed attempts"
+        },
+        "source_repositories": [
+          "one canonical public gh-aw source (coordinate omitted)"
+        ],
+        "goodness_of_fit": {
+          "method": "in-sample KS distance",
+          "value": 0.068258
+        }
+      },
+      "limitations": "The mined summary reports a whole-run download, not the compressed usage ZIP. Neither raw provider redirect responses nor compressed usage ZIP lengths were retained. The fit is descriptive only. Overlapping prior windows retain provenance; pooling historical aggregate-only fits would double-count unknown attempts.",
+      "before_after": {
+        "sample_size": 600,
+        "comparable_grain": false,
+        "quantile_method": "nearest rank",
+        "quantiles_before": {
+          "p5": 644,
+          "p25": 1772,
+          "p50": 2445,
+          "p75": 2995,
+          "p95": 4328
+        },
+        "quantiles_after": {
+          "p5": 644,
+          "p25": 1772,
+          "p50": 2445,
+          "p75": 2995,
+          "p95": 4328
+        },
+        "redirects_before": 0,
+        "redirects_after": 600
+      },
+      "validation": {
+        "gofmt -l ./internal/simulator": "pass, no files listed",
+        "go vet ./internal/simulator/...": "pass",
+        "go test ./internal/simulator/... ./internal/collectnative/... ./cmd/cao-dashboard/...": "pass (all four packages)",
+        "focused redirect tests": "pass (wire contract, real native adapter over two loopback origins, 600-run seeded cohort)",
+        "npm run compile": "not run to completion: gh-aw extension not installed; no workflow sources changed"
+      },
+      "distribution": "distributions/artifact-download-size.json"
+    }
+  ]
+}

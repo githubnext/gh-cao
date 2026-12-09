@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "d4086d0647498b9b021077b40ca89d61ef5c44f8",
-  "run_id": "48187034424",
+  "source_sha": "9ad16fe2cba11ce3d27e08cd484b61b7cff75730",
+  "run_id": "48198967265",
   "outcome": "proposed",
-  "scan": "Incremental repository comparison (five commits) and inspection of changed Go server consumers. Hosted repository-memory fallback still consumes ref, tree, raw blob and quota operations through the existing adapter. Hosted OAuth now derives provider origins; exchange and membership gaps remain and the previously unlisted OAuth token cleanup endpoint is recorded. The enterprise WASM generator adds no GitHub API handlers. Artifact listing already includes the prior pagination and expiration proposal; artifact ZIP redirects remain missing. Assistant-turn work changes only the usage ZIP payload value, not its wire contract.",
+  "scan": "GitHub comparison covered two commits since the prior inventory SHA. Go and Activity consumer paths did not change; changed simulator workload files alter synthetic values but not the API contract. Rechecked consumer download handling, run artifacts, and ZIP serving against the current checkout. Proposed opt-in redirect mode exercises the native HTTPS blob handoff; default CLI mode is unchanged.",
   "common_http": {
     "faults": [
       "healthy",
@@ -326,7 +326,7 @@
         "server/internal/collectnative/github.go",
         "server/internal/collect/projector_remote_value_native.go"
       ],
-      "coverage": "Usage ZIP bytes unchanged (aw_info.json, aw_session.jsonl); expired usage archives return 410. Signed redirect and non-usage archives remain unsupported.",
+      "coverage": "GET-only. Default historical API serves a usage ZIP directly. With opt-in loopback storage, sends 302/no-store with an HTTPS Location; first hop uses shared scenario quota and fault windows. The separate synthetic ZIP endpoint uses content ETags and no GitHub quota; exact repo/run identity and 410 retention checks apply at both hops. Provider-specific signatures and short URL leases, non-usage archives, and artifact detail remain unmodeled.",
       "backlog_id": "artifact-download-redirect"
     },
     {

@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "48187034424",
+  "run_id": "48198967265",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "Proposed request-conditioned turn counts. Alternate to API surface next. Session duration still needs the underlying proxy-time cohort fit; padding the gap would contradict measured idle time.",
+  "last_kind": "api-surface",
+  "notes": "Proposed usage ZIP redirects. Alternate to realism next. Artifact-size calibration still needs like-for-like compressed usage ZIP observations.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -255,10 +255,12 @@
       "id": "artifact-download-redirect",
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/actions/artifacts/{id}/zip",
-      "status": "todo",
+      "status": "done",
       "priority": 84,
-      "evidence": "History serves ZIP directly with aw_info.json and aw_session.jsonl; no GitHub download redirect, non-usage variants or runner members.",
-      "pr": null
+      "evidence": "Configurable loopback HTTPS redirect mode tested against the native GitHub adapter; 600/600 matched direct usage ZIP bytes. See features/artifact-download-redirect.json.",
+      "pr": "[simulator-realism] Exercise GitHub artifact download redirects in the simulator",
+      "run_id": "48198967265",
+      "outcome": "proposed"
     },
     {
       "id": "artifact-page-and-expiry",
@@ -700,8 +702,8 @@
       "priority": 74,
       "status": "todo",
       "pr": null,
-      "evidence": "58 run summaries vs 1200 synthetic usage ZIPs. Real total download bytes and single usage ZIP sizes are not directly comparable; no real ZIPs were retained.",
-      "run_id": "48006710575"
+      "evidence": "57 latest whole-run download observations vs 600 synthetic usage ZIPs. Different grains; exact compressed usage ZIP lengths needed before fitting generation.",
+      "run_id": "48198967265"
     },
     {
       "id": "workflow-run-head-sha-filter",
@@ -942,6 +944,16 @@
           "p95": 0.0557
         }
       }
+    },
+    {
+      "id": "artifact-redirect-lease",
+      "kind": "api-surface",
+      "title": "Exercise short-lived synthetic artifact download URLs",
+      "status": "todo",
+      "priority": 45,
+      "evidence": "Redirect locations are synthetic locators; they honor artifact retention but have no independent lease expiry. Consider a local-clock-driven lease test if provider-expired links become an important collection scenario.",
+      "pr": null,
+      "run_id": "48198967265"
     }
   ]
 }
