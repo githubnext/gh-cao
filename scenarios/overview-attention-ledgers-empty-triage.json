@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "overview-attention-ledgers-empty-triage",
+  "area": "overview",
+  "task": "From Overview open the Blocked work, Awaiting review and Security findings ledgers and check each shows rows or an honest empty state consistent with the KPI cards",
+  "persona": "Engineering manager triaging attention items across the fleet",
+  "expected": "Each ledger shows rows or an honest empty state; empty states are explained by the underlying data",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "attention-ledgers",
+    "path": "overview-attention-subpages",
+    "data_condition": "pending-outputs-without-latest-run-output"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "overview-failed-runs-triage-default",
+  "status": "active",
+  "created_run_id": "48216682885",
+  "runs": [
+    {
+      "run_id": "48216682885",
+      "source_sha": "7c4228816c6d8304a23fc0e0ebff150cc2e76d6a",
+      "evaluated_at": "2026-12-09-03-10-00",
+      "outcome": "expected-empty",
+      "note": "All three ledgers empty: no failed latest runs, no detected threats, work-items keys latest run attempt which carries no pending output; no error spans."
+    }
+  ]
+}

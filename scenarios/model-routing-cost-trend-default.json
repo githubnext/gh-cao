@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-06-22-30-00",
       "outcome": "fixed",
       "note": "Simulator emitted no model routing events; added model.config, firewall.model_routing, model.baseline_estimate and identified workflow.info; both panels populate."
+    },
+    {
+      "run_id": "48216682885",
+      "source_sha": "7c4228816c6d8304a23fc0e0ebff150cc2e76d6a",
+      "evaluated_at": "2026-12-09-03-10-00",
+      "outcome": "pass",
+      "note": "Replay: fix held; both routing panels populate; no error spans."
     }
   ]
 }
