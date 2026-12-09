@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "audit-event-insights-runs-drilldown",
+  "area": "audit-events",
+  "task": "Open an audit event page by its summary, read the observations-by-status chart on Insights, then open the Runs tab and compare its result count",
+  "persona": "SRE tracing an audit event signal back to the runs that produced it",
+  "expected": "Insights counts by status match the Related runs count; the entity route resolves for a real audit summary",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "audit-event-entity-route",
+    "path": "direct-hash-route-insights-to-runs-tab",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "ingestion-health-fleet-coverage-default",
+  "status": "active",
+  "created_run_id": "48245819494",
+  "runs": [
+    {
+      "run_id": "48245819494",
+      "source_sha": "29c8488377368d5702597ae0cfb559ad65ea197d",
+      "evaluated_at": "2026-12-09-07-10-00",
+      "outcome": "expected-empty",
+      "note": "Counts agree (262/262, 84/84); Related runs repeats a run once per audit observation (view outside boundary); null-summary rows give Entity not found, not linked from UI; no error spans."
+    }
+  ]
+}
