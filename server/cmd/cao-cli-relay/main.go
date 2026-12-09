@@ -61,11 +61,18 @@ func run() int {
 		return 125
 	}
 	defer func() { _ = listener.Close() }()
+	return runWorkload(ctx, os.Args[1:], os.Environ())
+}
+
+// runWorkload runs the workload (executable first) with the relay-only proxy
+// environment and the relay's own standard streams, returning the relay exit
+// status for its result.
+func runWorkload(ctx context.Context, workload, environ []string) int {
 	// #nosec G204 G702 -- fixed bootstrap and validated CLI arguments supplied by the Docker lifecycle, never host execution.
-	command := exec.CommandContext(ctx, os.Args[1], os.Args[2:]...)
+	command := exec.CommandContext(ctx, workload[0], workload[1:]...)
 	command.Stdin, command.Stdout, command.Stderr = os.Stdin, os.Stdout, os.Stderr
-	command.Env = workloadEnv(os.Environ())
-	relayLog.Printf("starting workload: args=%d", len(os.Args)-2)
+	command.Env = workloadEnv(environ)
+	relayLog.Printf("starting workload: args=%d", len(workload)-1)
 	return workloadExitCode(command.Run())
 }
 
