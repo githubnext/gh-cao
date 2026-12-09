@@ -1,37 +1,7 @@
 {
  "source_sha": "2ff213e13276a66765416e95996c793ac570a711",
- "next_category": "dependency installation and caching",
+ "next_category": "Astro documentation generation",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-09T08:58:09Z",
-   "worker_run_id": "48264702191",
-   "correlation_id": "48264012497-5762",
-   "category": "scheduling, concurrency, and avoidable rebuilds",
-   "evidence_run_ids": [
-    "48261285023",
-    "48243840614",
-    "48242788706",
-    "48236512125",
-    "48221747679",
-    "48216482728",
-    "48209946126",
-    "48209318312",
-    "48189946005",
-    "48172937323",
-    "48159555688",
-    "48127568353",
-    "48012411043",
-    "48012255926",
-    "47994184639",
-    "47968246493",
-    "47968026955",
-    "47964084983",
-    "47961209193",
-    "47956627445"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 48261285023 (push, 998bae6, 2026-12-09T08:29:18Z) .. 47956627445 (push, b6f9c6b, 2026-12-08T00:45:34Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from timing medians, disclosed), 0 cancelled. Live docs.yml list at evaluation: 40 completed, none queued or in progress; HEAD ede1092 = source_sha. Queue (run created to build job started, n 19): median 4, p90 333 nearest-rank, max 384, mean 67 s; 4 waits over 200 s (48243840614 234, 48209946126 333, 48012411043 268, 47968246493 384) behind documentation-pages group (cancel-in-progress false). Median queue ceiling 4 s = 0.6 pct of build exec median 645 s; 15 pct gate 96.8 s and 60 s gate unmet on median. Mean-based 67 s saving only via cancel-in-progress or a build/deploy group split, both rejected for freshness and deploy safety. Avoidable pushes: 19 push heads checked, 0 avoidable (7436a8c has 107 files; docs/authentication.md and docs/configuration.md are build-consumed). Open self-care:docs-build-time-investigator issues: #22341 only; not re-proposed (capture median 295 s vs 324 s, build exec 645 vs 662 s; not material). Next category: dependency installation and caching."
-  },
   {
    "evaluated_at": "2026-12-09T09:24:05Z",
    "worker_run_id": "48269351905",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 48361605617 (push, fa08eac, 2026-12-09T17:26:14Z) .. 47994184639 (schedule, c87674b, 2026-12-08T05:25:46Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from timing medians, disclosed), 0 cancelled; 0 queued or in progress live; source_sha 2ff213e = HEAD. Queue (created to build start, n 19): median 4, p90 nearest-rank 618, max 631, mean 112.5 s; 5 waits over 200 s, each serialized by the documentation-pages concurrency group (631 s: 48361605617 behind 48361539992, created 19 s apart). Median queue 4 s = 0.6 pct of exec median 642 s; 15 pct gate 96.3 s and 60 s gate unmet. Mean saving needs cancel-in-progress or a build/deploy split, both rejected (freshness and deploy safety). Avoidable pushes: 4 new heads (fa08eac, 0afdc1e, af67587, 0927aa7) all touch dashboard/site/src, build-consumed; 0 avoidable. Freshness watch only: server/cmd/cao-simulator-wasm and server/internal/simulator/enterprise feed the demo WASM but are not docs.yml triggers; the daily schedule refreshes them. Open self-care:docs-build-time-investigator issues: 22341 only (not re-proposed). Next category: dependency installation and caching."
+  },
+  {
+   "evaluated_at": "2026-12-09T19:21:10Z",
+   "worker_run_id": "48383598715",
+   "correlation_id": "48382429664-5793",
+   "category": "dependency installation and caching",
+   "evidence_run_ids": [
+    "48361605617",
+    "48361539992",
+    "48334833419",
+    "48334332994",
+    "48287360828",
+    "48261285023",
+    "48243840614",
+    "48242788706",
+    "48236512125",
+    "48221747679",
+    "48216482728",
+    "48209946126",
+    "48209318312",
+    "48189946005",
+    "48172937323",
+    "48159555688",
+    "48127568353",
+    "48012411043",
+    "48012255926",
+    "47994184639"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window 48361605617 (push, fa08eac, 2026-12-09T17:26:14Z) .. 47994184639 (schedule, c87674b, 2026-12-08T05:25:46Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from timing medians, disclosed), 0 cancelled. Live docs.yml list at 19:18Z: same 20 IDs, all completed. source_sha 2ff213e = HEAD. Jobs API medians (n 19): setup-node 4 (p90 8), install 9 (p90 11), post-node 0, setup-go 8 (p90 10), Playwright install 40 (p90 121, max 1357 in 48159555688). Dependency-phase sum median 67 s (p90 147) = 10.4 pct of exec median 642 s; 15 pct gate 96.3 s and 60 s gate unmet. Playwright step removal is the whole browser-cache ceiling: 40 s = 6.2 pct before restore cost; full dependency removal infeasible (build consumes node_modules; browsers feed media and capture gates). Node cache: post-node 0-1 s in all 19 successes (restore hit); root-lock key b43f8e33 live since 11:03:23Z. docs.yml has no Playwright cache restore (syntax check). Correction: dashboard/site/package-lock.json last changed a9d86f6 (2026-12-03), not 7c8faf4; still outside cache-dependency-path; install median 9 s is below the 11.4 s watch trigger. Open self-care:docs-build-time-investigator issues: 22341 only (capture gate; not re-proposed). Next category: Astro documentation generation."
   }
  ],
  "docs_cache_model": {
@@ -1630,7 +1630,12 @@
   "root_lock": "package-lock.json last changed bd7ffc8 (2026-12-09T11:02:49Z, architecture map); previously a9d86f6 (2026-12-03)",
   "live_root_exact_key": "node-cache-Linux-x64-npm-b43f8e338cadb929dad3a69c62aa5e2021bf05ba082b19e4891d3797264a59b9 (created 2026-12-09T11:03:23Z, 225919353 B; probably restored by run 48287360828: restore step 11:03:37-41Z, Post Set up Node 1 s, inferred from timestamps not run cache metadata; entry may come from another workflow sharing the key)",
   "prior_key_84922a71": "still listed (lastAccessed 2026-12-09T10:58:52Z, 202277439 B)",
-  "dashboard_lock": "dashboard/site/package-lock.json last changed 7c8faf4 (2026-11-13), not in cache-dependency-path"
+  "dashboard_lock": "dashboard/site/package-lock.json last changed 7c8faf4 (2026-11-13), not in cache-dependency-path",
+  "dashboard_lock_correction": {
+   "verified_at": "2026-12-09T19:21:10Z",
+   "worker_run_id": "48383598715",
+   "note": "dashboard/site/package-lock.json last changed a9d86f6 (2026-12-03T17:04:59Z; commit file list +2070 -1606), superseding the earlier 7c8faf4 note; still not in cache-dependency-path"
+  }
  },
  "astro_upgrade_check": {
   "verified_at": "2026-11-27T03:35:40Z",
