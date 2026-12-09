@@ -117,7 +117,7 @@ func TestHistoryGitTree(t *testing.T) {
 
 	for _, missing := range []string{
 		strings.TrimSuffix(trees, "/"), trees, trees + "main", trees + commit.Tree.SHA[:7], root + "/extra",
-		trees + branch.SHA, trees + recursive.Entries[2].SHA, repo + "/git/blobs/" + recursive.Entries[2].SHA,
+		trees + branch.SHA, trees + recursive.Entries[2].SHA,
 		strings.Replace(root, "repo-00001-renamed", "repo-00002", 1), // different lock-file contents
 		strings.Replace(root, "-renamed", "", 1), strings.Replace(root, "simulator/", "unknown/", 1),
 	} {

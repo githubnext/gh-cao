@@ -62,7 +62,7 @@ func (s Scenario) serveHistoryGitTree(writer http.ResponseWriter, request *http.
 			entry.URL = base + "trees/" + entry.SHA
 		} else {
 			entry.Mode, entry.Type = "100644", "blob"
-			entry.SHA = historyGitObjectSHA("history-blob", "", source)
+			entry.SHA = historyBlobSHA(source)
 			entry.Size = new(len(source))
 			entry.URL = base + "blobs/" + entry.SHA
 		}
@@ -82,9 +82,13 @@ func (s Scenario) serveHistoryGitTree(writer http.ResponseWriter, request *http.
 }
 
 // Preserve the fixture identity returned by the Git commit route. These are
-// synthetic object IDs rather than Git wire-format hashes; blob reads are not served.
+// synthetic object IDs rather than Git wire-format hashes.
 func historyCommitTreeSHA(index int) string {
 	return historyGitObjectSHA("history-tree", historyWorkflowPath, historyWorkflowSource(index))
+}
+
+func historyBlobSHA(source string) string {
+	return historyGitObjectSHA("history-blob", "", source)
 }
 
 func historyGitObjectSHA(kind, path, content string) string {

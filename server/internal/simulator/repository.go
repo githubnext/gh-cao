@@ -55,9 +55,14 @@ func strongETag(body []byte) string {
 	return fmt.Sprintf(`"%x"`, sha256.Sum256(body))
 }
 
-// writeConditionalJSON hashes the bytes served, independent of the API clock,
-// current quota, and restarts. Call it only for a successful JSON GET.
 func writeConditionalJSON(writer http.ResponseWriter, request *http.Request, body []byte) {
+	writeConditionalBody(writer, request, "application/json", body)
+}
+
+// writeConditionalBody hashes the selected representation, independent of the API
+// clock, current quota, and restarts. Call it only for a successful synthetic GET.
+func writeConditionalBody(writer http.ResponseWriter, request *http.Request, contentType string, body []byte) {
+	writer.Header().Set("Content-Type", contentType)
 	etag := strongETag(body)
 	writer.Header().Set("ETag", etag)
 	for _, value := range request.Header.Values("If-None-Match") {
@@ -67,7 +72,7 @@ func writeConditionalJSON(writer http.ResponseWriter, request *http.Request, bod
 		}
 	}
 	writer.Header().Set("X-Content-Type-Options", "nosniff")
-	_, _ = writer.Write(body) //nolint:gosec // G705: generated synthetic JSON served as nosniff application/json, not HTML.
+	_, _ = writer.Write(body) //nolint:gosec // G705: only generated synthetic JSON and fixture bytes, served with nosniff.
 }
 
 func matchesIfNoneMatch(value, etag string) bool {
