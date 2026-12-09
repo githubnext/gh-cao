@@ -842,6 +842,7 @@
     "name": "usage",
     "stores": ["runs"],
     "from": "$runs",
+    "filter": { "predicates": [{ "field": "aicTotal", "gte": 0 }] },
     "compute": [
       { "as": "estimated-usd", "function": "literal", "args": [{ "value": null }] }
     ],

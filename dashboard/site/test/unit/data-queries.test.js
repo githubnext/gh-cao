@@ -509,6 +509,19 @@ describe('declarative dashboard queries', () => {
     expect(rows).toHaveLength(4);
   });
 
+  it('projects usage only from runs with measured AI Credits', () => {
+    const rows = [
+      { id: 'r1', owner: 'octo', repository: 'a', workflowPath: 'a.md', githubRunId: '1', aicTotal: 1.5 },
+      { id: 'r2', owner: 'octo', repository: 'a', workflowPath: 'a.md', githubRunId: '2', aicTotal: 0 },
+      { id: 'r3', owner: 'octo', repository: 'a', workflowPath: 'a.md', githubRunId: '3' },
+      { id: 'r4', owner: 'octo', repository: 'a', workflowPath: 'a.md', githubRunId: '4', aicTotal: null }
+    ];
+    const sources = { '$runs': { source: '$runs', rows, metadata: metadata('$runs') } };
+    const result = executeDashboardQueries(databaseQueries, sources, ['usage']);
+    expect(result.usage.rows.map((row) => row.run)).toEqual(['1', '2']);
+    expect(rows).toHaveLength(4);
+  });
+
   it('executes built-in aggregate-local filters with the same filtered totals', () => {
     const runRows = [
       { organization: 'githubnext', repository: 'gh-cao', workflow: 'a.md', run: '1', 'run-attempt': 1, event: 'workflow_dispatch', 'run-conclusion': 'success', 'run-status': 'completed', 'rollout-mode': 'live' },
