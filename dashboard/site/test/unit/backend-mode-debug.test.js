@@ -84,6 +84,54 @@ describe('backend-mode debug logging', () => {
     );
   });
 
+  it('logs enumeration failures and incomplete cleanup without error messages or cache names', async () => {
+    const { disableRemoteDashboardPwa, output } = await loadBackendModeWithDebug('?debug=backend-mode');
+
+    await disableRemoteDashboardPwa(/** @type {any} */ ({
+      serviceWorkers: { getRegistrations: async () => { throw new TypeError('secret registration detail'); } },
+      cacheStorage: {
+        keys: async () => ['central-agentic-ops-dashboard-secret-token', 'central-agentic-ops-dashboard-v1'],
+        delete: async (/** @type {string} */ key) => {
+          if (key.endsWith('token')) throw new Error('secret delete detail');
+          return true;
+        }
+      }
+    }));
+    await disableRemoteDashboardPwa(/** @type {any} */ ({
+      serviceWorkers: { getRegistrations: async () => [{ unregister: async () => { throw new Error('nope'); } }] },
+      cacheStorage: { keys: async () => { throw new DOMException('secret keys detail', 'SecurityError'); } }
+    }));
+
+    expect(output.debug).toHaveBeenCalledWith(
+      '[cao:backend-mode]',
+      { operation: 'disable-remote-pwa', status: 'enumeration-failed', target: 'service-workers', errorName: 'TypeError' }
+    );
+    expect(output.debug).toHaveBeenCalledWith(
+      '[cao:backend-mode]',
+      { operation: 'disable-remote-pwa', status: 'enumeration-failed', target: 'caches', errorName: 'SecurityError' }
+    );
+    expect(output.debug).toHaveBeenCalledWith(
+      '[cao:backend-mode]',
+      { operation: 'disable-remote-pwa', status: 'cleanup-incomplete', unregisterFailed: 0, deleteFailed: 1 }
+    );
+    expect(output.debug).toHaveBeenCalledWith(
+      '[cao:backend-mode]',
+      { operation: 'disable-remote-pwa', status: 'cleanup-incomplete', unregisterFailed: 1, deleteFailed: 0 }
+    );
+    expect(JSON.stringify(output.debug.mock.calls)).not.toMatch(/secret/);
+  });
+
+  it('stays silent about cleanup failures when debug is disabled', async () => {
+    const { disableRemoteDashboardPwa, output } = await loadBackendModeWithDebug('');
+
+    await disableRemoteDashboardPwa(/** @type {any} */ ({
+      serviceWorkers: { getRegistrations: async () => { throw new Error('boom'); } },
+      cacheStorage: { keys: async () => { throw new Error('boom'); } }
+    }));
+
+    expect(output.debug).not.toHaveBeenCalled();
+  });
+
   it('never logs sensitive payload content, only scalar metadata', async () => {
     const { usesRemoteDataBackend, disableRemoteDashboardPwa, output } = await loadBackendModeWithDebug('?debug=backend-mode');
 
