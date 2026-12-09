@@ -9,7 +9,7 @@ import { octicon } from './octicons.js';
 import { renderDataStateMetrics } from './components/data-state.js';
 import { titleCase } from './components/count-formatters.js';
 import { formatMediumUtcDateTime, renderDashboardViewSkeleton, renderEmptyMessage } from './components/ui-primitives.js';
-import { customViewAvailabilityMessage, renderCustomViewStateDetails, renderLayoutSectionChrome, renderPageSection, renderViewDisclosure } from './components/view-chrome.js';
+import { customViewAvailabilityMessage, renderCustomViewStateDetails, renderLayoutSectionChrome, renderPageRequirementLinks, renderPageSection, renderViewDisclosure } from './components/view-chrome.js';
 import { externalAnchorAttrs, findLink } from './components/link-content.js';
 import {
   elementBindsPageSources,
@@ -473,14 +473,8 @@ export function renderDashboard(input) {
         unavailable.dataset.pagePrerequisiteUnavailable = 'true';
         unavailable.append(renderCustomViewState(pageId, getPageTitle(page), pageRequiredSource(page) ?? '', 'unavailable',
           [], 'h2', page.requires?.message ?? 'Required data is unavailable.'));
-        const links = page.requires?.links;
-        if (links?.length) {
-          unavailable.append(h('p', { className: 'page-prerequisite-links' },
-            ...links.flatMap((item, index) => [
-              ...(index > 0 ? [' · '] : []),
-              h('a', externalAnchorAttrs(item.href, item.label), item.label)
-            ])));
-        }
+        const requirementLinks = renderPageRequirementLinks(page?.requires?.links);
+        if (requirementLinks) unavailable.querySelector('.view-state-card-body')?.append(requirementLinks);
         return unavailable;
       }
       const page = resolvedPage();

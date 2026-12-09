@@ -223,9 +223,19 @@ PostgreSQL canonical writer verifies the exact inventory snapshot's readiness
 inside the activation transaction. Native session archive and shared trace
 destinations use their scoped durable admission and enrollment authority.
 Environment deployments MUST explicitly select `CAO_COLLECT_NATIVE=true` and,
-for workers, the exact reviewed inventory digest already provisioned through
-`Acquisition.PinInventoryConfiguration`. Programmatic callers MAY provide the
-immutable reviewed bytes directly. Replacing the shared configuration MUST use
+for workers, either the exact reviewed inventory digest already provisioned through
+`Acquisition.PinInventoryConfiguration` or `CAO_COLLECT_NATIVE_INVENTORY_REVISION`
+naming a full immutable control-repository commit. The latter MUST invoke the Go
+server's `BuildInventory` through an App-authenticated, quota-governed source;
+it MUST NOT require Git, Node, a checkout or an inventory file. A supplied
+`CAO_COLLECT_NATIVE_INVENTORY_DIGEST` MUST also match the built snapshot.
+Successful builds MUST use the shared operational TTL cache, keyed by builder
+version, API origin, App identity, repository and revision, with a bounded
+cross-replica lease and cache recheck before acquisition. Failures MUST NOT be
+cached; contention, cache errors and invalid cached evidence MUST fail explicitly.
+Cache hits MUST retain App repository visibility checks and immutable pinning.
+Programmatic callers MAY provide immutable reviewed bytes directly instead.
+Replacing the shared configuration MUST use
 the explicit expected-digest CAS; replicas MUST NOT choose a newer configuration
 implicitly. Native activation MUST NOT require an Activity directory, Node or a
 local inventory file. Operators MAY initially provision immutable reviewed bytes

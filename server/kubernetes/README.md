@@ -285,25 +285,63 @@ The worker inherits the App's granted permissions, even if acquisition only read
 Use a dedicated App; do not activate an existing broadly installed App accidentally.
 OAuth login credentials are separate and do not authorize collection.
 
-For bare monitoring, use a real committed Ops policy with explicit empty
-`control-plane.campaigns`, no declared workflows/operations, an exact reviewed
-scope and the container/PostgreSQL host settings above. Publishing that policy
-requires operator authorization; no campaigns, Actions enablement or workflow
-dispatch is necessary. Prepare immutable input from the actual GitHub commit:
+Generate the inventory with the Go `cao-dashboard` binary from a local checkout
+that contains the exact committed control-repository revision. The command reads
+policy, installed campaign records, manifests and workflow files from that Git
+commit, not from the checkout's working tree. A declared campaign must have its
+gh-aw package ownership record under `.github/aw/packages/`, its materialized
+`<slug>/aw.yml` manifest and owned workflow files in the same revision. For
+bare monitoring, the policy must declare an explicit
+empty `control-plane.campaigns` map and no standalone workflows or operations.
+Publishing that policy requires operator authorization; no Actions enablement
+or workflow dispatch is necessary.
 
 ```sh
 cd server
-go run ./cmd/cao-dashboard review-inventory \
-  --repository OWNER/OPS_REPO --revision COMMIT_SHA \
+go run ./cmd/cao-dashboard build-inventory \
+  --repository OWNER/OPS_REPO \
+  --revision COMMIT_SHA \
+  --checkout /path/to/control-repository \
   --output /private/path/inventory.json
 ```
 
-The Go command uses `GH_TOKEN` or `GITHUB_TOKEN` to retrieve the exact policy,
-installed campaign ownership manifests, immutable package records and campaign
-manifests at the reviewed revision. It prints the inventory SHA-256 and refuses
-to overwrite a file. `provision-inventory` validates and pins those exact bytes;
-the Go collector then maintains dashboard inventory in PostgreSQL. The runtime
-does not require GitHub CLI or local source files.
+Server-side Go callers can build the same validated snapshot on demand with
+`server.BuildInventoryFromGit(ctx, checkout, repository, revision)`. It returns
+an immutable `collectnative.InventorySnapshot`; the CLI command is only the
+operator-facing file export.
+
+Hosted workers can instead set `CAO_COLLECT_NATIVE_INVENTORY_REVISION` to a
+reviewed full commit SHA alongside `CAO_COLLECT_NATIVE=true` and the collection
+App/control-repository settings. The Go server calls `BuildInventory` with its
+GitHub source adapter, reading the committed policy, package records, manifests
+and workflows through the App's quota-governed API. No checkout, Git, Node or
+intermediate inventory file is required. If
+`CAO_COLLECT_NATIVE_INVENTORY_DIGEST` is also set, it must match the result.
+Supplying source revision and programmatic inventory bytes together is rejected.
+
+Successful builds are cached for 24 hours in the shared operational cache,
+isolated by API/App, repository, revision and builder version. A two-minute
+cross-replica lease bounds a 90-second build, with a cache recheck after locking.
+Concurrent initialization reports a retryable build-in-progress error rather
+than duplicating acquisition. Failed builds are not cached; invalid cache
+entries, capacity errors and acquisition errors fail initialization explicitly.
+App repository visibility is still checked on every startup, including cache
+hits. Cache expiry never changes the reviewed commit or replaces a PostgreSQL
+inventory pin. Existing deployment helpers continue to provision reviewed bytes
+and select their digest; source-based initialization is an alternative for
+directly configured hosted workers.
+
+The command requires the full immutable commit SHA to exist in the checkout,
+validates the installed package records, workflow digests and source paths,
+creates the inventory file with owner-only permissions, refuses to overwrite
+it, and prints its SHA-256. Deployment preflight also validates the policy with
+the production CAO policy resolver and checks that inventory campaign/workflow
+membership matches that policy. The collector runtime does not require Git,
+Node or GitHub CLI.
+
+An inventory is immutable once pinned in a namespace. To change the declared
+campaign set or source revision, build and review a new inventory and deploy it
+under a new namespace; an existing namespace cannot replace its pin.
 Create a non-secret env file with exactly these four reviewed settings:
 Use canonical lowercase `owner/repository` for the control repository. Inventory
 generation and App membership verification normalize GitHub's display casing

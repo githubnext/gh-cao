@@ -93,7 +93,7 @@ Follow the generated runbook for the exact reviewed configuration:
    the reviewed source inventory with `cao-dashboard provision-inventory`
    using the bundle's `nativeInventoryDigest`. For a campaign-bearing inventory,
    produce it from the exact committed control-repository revision with the Go
-   `cao-dashboard review-inventory` command described in
+   `cao-dashboard build-inventory` command described in
    [hosted campaign rollout](rollout-and-routing.md#hosted-deployments). Pass
    its digest into the reviewed bundle and provision the same inventory file;
    neither ARM dependencies nor bundle checks run or verify these steps. Do

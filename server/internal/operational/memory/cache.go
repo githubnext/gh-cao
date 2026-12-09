@@ -278,6 +278,14 @@ func (s *Store) cacheValue(ctx context.Context, kind string, data []byte, ttl ti
 	return nil
 }
 
+func (s *Store) CachedInventoryBuild(ctx context.Context, identity string) ([]byte, error) {
+	return s.cached(ctx, "inventory-build", identity)
+}
+
+func (s *Store) CacheInventoryBuild(ctx context.Context, identity string, data []byte, ttl time.Duration) error {
+	return s.cacheValue(ctx, "inventory-build", data, ttl, identity)
+}
+
 func (s *Store) CachedMarketplaceRegistry(ctx context.Context, id, generation string) ([]byte, error) {
 	return s.cached(ctx, "marketplace", id, generation)
 }
