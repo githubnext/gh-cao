@@ -1,9 +1,10 @@
 import { scopedStorageKey } from './storage-scope.js';
-import { createDebug, debugParameter } from './debug.js';
+import { createDebug, debugParameter, diagnosticErrorName } from './debug.js';
 import { publishNotification } from './notification-service.js';
 import { dashboardAppUpdateDownloading } from './dashboard-app-update-state.js';
 
 const debugServiceWorker = createDebug('data:ingestion:sw-client');
+const debugDataUpdates = createDebug('dashboard-data-updates');
 
 const ENABLED_STORAGE_KEY = scopedStorageKey('central-agentic-ops.dashboard.automatic-data-updates');
 const LAST_SUCCESS_STORAGE_KEY = scopedStorageKey('central-agentic-ops.dashboard.automatic-data-update-last-success');
@@ -619,6 +620,11 @@ export function startAutomaticDashboardDataUpdates(dataUrls, dependencies = {}) 
         healthyWorker = undefined;
         backgroundConfigured = false;
         backgroundSyncUnavailable = error instanceof NonRetryableBackgroundSyncError;
+        debugDataUpdates({
+          event: 'background-configuration-failed',
+          errorName: diagnosticErrorName(error),
+          retryable: !backgroundSyncUnavailable
+        });
         if (automaticDashboardDataUpdatesEnabled(storage)
             && !backgroundSyncUnavailable) {
           schedule(RETRY_INTERVAL_MS);
@@ -631,13 +637,16 @@ export function startAutomaticDashboardDataUpdates(dataUrls, dependencies = {}) 
       battery?.addEventListener?.('chargingchange', onConstraintChange);
       battery?.addEventListener?.('levelchange', onConstraintChange);
     }
-    if (dashboardDataUpdateBlockedReason(connection, battery)) {
+    const blockedReason = dashboardDataUpdateBlockedReason(connection, battery);
+    if (blockedReason) {
+      debugDataUpdates({ event: 'download-deferred', reason: blockedReason });
       schedule(RETRY_INTERVAL_MS);
       return;
     }
     const lastSuccess = Number(storage.getItem(LAST_SUCCESS_STORAGE_KEY) ?? 0);
     const remaining = UPDATE_INTERVAL_MS - (now() - lastSuccess);
     if (!onlineRefreshPending && lastSuccess > 0 && remaining > 0) {
+      debugDataUpdates({ event: 'download-skipped', reason: 'recent-success', remainingMinutes: Math.ceil(remaining / 60000) });
       schedule(remaining, true);
       return;
     }
