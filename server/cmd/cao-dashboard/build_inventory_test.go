@@ -3,10 +3,12 @@ package main
 import (
 	"crypto/sha256"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -102,6 +104,48 @@ func TestReviewedInventoryFromGitBuildsDeclaredCampaignAtPinnedRevision(t *testi
 	tree := strings.TrimSpace(string(runInventoryGitTest(t, checkout, "rev-parse", revision+"^{tree}")))
 	if _, err := server.BuildInventoryFromGit(t.Context(), checkout, "octo/ops", tree); err == nil {
 		t.Fatal("tree object was accepted as an immutable source commit")
+	}
+}
+
+func TestWriteInventoryFileCreatesOwnerOnlyFile(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("POSIX permission bits are not enforced on Windows")
+	}
+	path := filepath.Join(t.TempDir(), "inventory.json")
+	content := []byte(`{"inventory":true}`)
+	if err := writeInventoryFile(path, content); err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(path)
+	if err != nil || string(got) != string(content) {
+		t.Fatalf("inventory file = %q, %v; want %q", got, err, content)
+	}
+	info, err := os.Stat(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.Mode().Perm()&0o077 != 0 {
+		t.Fatalf("inventory file mode = %v, want owner-only", info.Mode().Perm())
+	}
+}
+
+func TestWriteInventoryFileNeverReplacesExistingOutput(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "inventory.json")
+	if err := os.WriteFile(path, []byte("reviewed"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := writeInventoryFile(path, []byte("replacement")); !errors.Is(err, os.ErrExist) {
+		t.Fatalf("error = %v, want os.ErrExist", err)
+	}
+	if got, _ := os.ReadFile(path); string(got) != "reviewed" {
+		t.Fatalf("existing output was modified: %q", got)
+	}
+}
+
+func TestWriteInventoryFileRejectsMissingDirectory(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "missing", "inventory.json")
+	if err := writeInventoryFile(path, []byte("{}")); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("error = %v, want os.ErrNotExist", err)
 	}
 }
 

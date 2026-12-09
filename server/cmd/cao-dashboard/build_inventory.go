@@ -8,8 +8,30 @@ import (
 
 	"github.com/spf13/cobra"
 
+	debuglogger "github.com/githubnext/gh-cao/server/internal/logger"
 	"github.com/githubnext/gh-cao/server/internal/server"
 )
+
+var buildInventoryLog = debuglogger.New("cao:dashboard:build-inventory")
+
+// writeInventoryFile creates path exclusively with owner-only permissions. A
+// partially written file is removed, but a pre-existing file is never touched.
+func writeInventoryFile(path string, content []byte) error {
+	file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if err != nil {
+		buildInventoryLog.Printf("inventory output rejected: reason=create_failed")
+		return err
+	}
+	_, writeErr := file.Write(content)
+	closeErr := file.Close()
+	if err := errors.Join(writeErr, closeErr); err != nil {
+		_ = os.Remove(path)
+		buildInventoryLog.Printf("inventory output rejected: reason=write_failed")
+		return err
+	}
+	buildInventoryLog.Printf("inventory output written: bytes=%d", len(content))
+	return nil
+}
 
 func newBuildInventoryCommand() *cobra.Command {
 	cmd := &cobra.Command{
@@ -29,17 +51,7 @@ func newBuildInventoryCommand() *cobra.Command {
 		if err != nil {
 			return err
 		}
-		file, err := os.OpenFile(*output, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
-		if err != nil {
-			return err
-		}
-		if _, err := file.Write(snapshot.Bytes()); err != nil {
-			_ = file.Close()
-			_ = os.Remove(*output)
-			return err
-		}
-		if err := file.Close(); err != nil {
-			_ = os.Remove(*output)
+		if err := writeInventoryFile(*output, snapshot.Bytes()); err != nil {
 			return err
 		}
 		return json.NewEncoder(cmd.OutOrStdout()).Encode(map[string]string{
