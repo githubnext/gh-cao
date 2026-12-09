@@ -195,6 +195,10 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 						setRateHeaders(writer, rate)
 						scenario.serveHistoryGitTree(writer, request, name, parts[4:])
 						return
+					case "blobs":
+						setRateHeaders(writer, rate)
+						scenario.serveHistoryGitBlob(writer, request, name, parts[4:])
+						return
 					}
 				}
 				first := repositoryName(0)
