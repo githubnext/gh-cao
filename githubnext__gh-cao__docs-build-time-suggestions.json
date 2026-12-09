@@ -1,37 +1,7 @@
 {
  "source_sha": "0d6d1eb6d0d6a0b42a636e5249096929c9a4cc23",
- "next_category": "reusable dashboard generation",
+ "next_category": "artifact transfer and Pages packaging",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-03T05:22:06Z",
-   "worker_run_id": "47041718847",
-   "correlation_id": "47041056903-5332",
-   "category": "reusable dashboard generation",
-   "evidence_run_ids": [
-    "47009412346",
-    "46962434585",
-    "46918862451",
-    "46903923619",
-    "46903804636",
-    "46880220431",
-    "46877038801",
-    "46854877519",
-    "46849646961",
-    "46840465938",
-    "46824588841",
-    "46821493848",
-    "46817846701",
-    "46772169212",
-    "46750875205",
-    "46722430627",
-    "46719644633",
-    "46583838322",
-    "46535513602",
-    "46535469746"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 47009412346 (push, cbd9ba2, 2026-12-03T01:11:04Z) .. 46535469746 (push, 130f96f, 2026-11-30T23:18:48Z); 18 push, 2 schedule, 20 success, 0 failed, 0 cancelled. Live gh run list at 05:22Z: same 20 IDs, all completed; source_sha cbd9ba2 = HEAD (no new docs.yml run). Stored run_timings recomputed (n 20, nearest-rank p90): demo step median 1 s, p90 2, max 3 = 1.3 pct of exec median 74.5 s; 15 pct gate 11.17 s and 60 s gate unmet even at full removal. Live Jobs API spot check 47009412346: Build synthetic enterprise demo 1 s, matches stored row. Reuse still blocked by Date.now default in scripts/simulate-dashboard-pages.mjs:67 (freshness contract). Open self-care:docs-build-time-investigator issues: none. No suggestion; next_category advanced to artifact transfer and Pages packaging."
-  },
   {
    "evaluated_at": "2026-12-03T05:46:00Z",
    "worker_run_id": "47044139147",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 48209946126 (push, eb1d09c, 2026-12-09T02:03:36Z) .. 47737999936 (push, 9eb61ef, 2026-12-07T02:47:50Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from medians, disclosed), 0 cancelled. Main = source_sha 0d6d1eb (commits API), no new docs.yml input since the prior window. Jobs API Build documentation median 14, nearest-rank p90 16, min 9, max 16 (n 19); exec median 661 s; 15 pct gate 99.1 s and 60 s gate both exceed the step (step is 2.1 pct of exec median; full removal still blocked by deploy consuming dist/ and PUBLIC_PAGES_BUILD_COMMIT cross-commit provenance). Job logs not read; Jobs API step timings used. Open self-care:docs-build-time-investigator issues: 22341 only (capture-gate topology, not Astro). No suggestion; next_category advanced to reusable dashboard generation."
+  },
+  {
+   "evaluated_at": "2026-12-09T02:56:05Z",
+   "worker_run_id": "48216139725",
+   "correlation_id": "48215574496-5745",
+   "category": "reusable dashboard generation",
+   "evidence_run_ids": [
+    "48209946126",
+    "48209318312",
+    "48189946005",
+    "48172937323",
+    "48159555688",
+    "48127568353",
+    "48012411043",
+    "48012255926",
+    "47994184639",
+    "47968246493",
+    "47968026955",
+    "47964084983",
+    "47961209193",
+    "47956627445",
+    "47928869324",
+    "47928096042",
+    "47907893893",
+    "47756549675",
+    "47739292300",
+    "47737999936"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 48209946126 (push, eb1d09c, 2026-12-09T02:03:36Z) .. 47737999936 (push, 9eb61ef, 2026-12-07T02:47:50Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from medians; media gate failed at 207 s, capture never ran), 0 cancelled. Live docs.yml list at 02:52Z: same 20 IDs completed; new push 48216482728 (7c42288) in progress, outside window, excluded. Jobs API step timings recomputed for all 20 (n 19 success, nearest-rank): Build synthetic enterprise demo median 1 s, p90 2, max 3 = 0.15 pct of exec median 661 s; 15 pct gate 99.15 s and 60 s gate unmet even at full removal. Capture step median 303 s p90 400 (46 pct of exec median) is not reusable from the 1 s demo output: tests/e2e/docs-dashboard-capture.spec.mjs beforeAll calls prepareDashboardPages and go build via tests/helpers/dashboard-pages-preview.mjs; that go build and its duration are unmeasured (logs 403 DIFC), so no saving is claimed. Reuse still blocked by Date.now default at scripts/simulate-dashboard-pages.mjs:67 (freshness contract). Capture-gate topology already tracked by open issue 22341 (not re-proposed). Open self-care:docs-build-time-investigator issues: 22341 only. Next category: artifact transfer and Pages packaging."
   }
  ],
  "docs_cache_model": {
@@ -1787,11 +1787,11 @@
   "verdict": "not actionable; re-open only if Pages reuse can be proven commit-correct or build_docs median exceeds about 13 s with repeated runs"
  },
  "dashboard_generation_last_checked": {
-  "evaluated_at": "2026-12-03T14:42:31Z",
-  "worker_run_id": "47129000333",
-  "correlation_id": "47127928730-5357",
-  "source_sha": "50129f6b675c31fd328f4bf2b62376b78c41482b",
-  "result": "not actionable (unchanged): demo step median 2 s, p90 3, max 3 = 2.5 pct of exec median 81 s; 15 pct gate 12.15 s and 60 s gate unmet even at full removal; reuse blocked by Date.now default (scripts/simulate-dashboard-pages.mjs:67) and scheduled synthetic-date refresh"
+  "evaluated_at": "2026-12-09T02:56:05Z",
+  "worker_run_id": "48216139725",
+  "correlation_id": "48215574496-5745",
+  "source_sha": "0d6d1eb6d0d6a0b42a636e5249096929c9a4cc23",
+  "result": "not actionable (unchanged): demo step median 1 s, p90 2, max 3 = 0.15 pct of exec median 661 s; 15 pct gate 99.15 s and 60 s gate unmet; capture step median 303 s (go build inside it unmeasured); reuse blocked by Date.now default (scripts/simulate-dashboard-pages.mjs:67)"
  },
  "superseding_builds": {
   "evaluated_at": "2026-11-30T23:33:53Z",
@@ -1910,8 +1910,8 @@
   "finding": "main exact key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 07:16:28Z; no save since creation, so every window run restored it; lock files last changed 7c8faf4 (2026-11-13)"
  },
  "window_current": {
-  "set_at": "2026-12-09T02:37:03Z",
-  "worker_run_id": "48213983489",
+  "set_at": "2026-12-09T02:56:05Z",
+  "worker_run_id": "48216139725",
   "window": "48209946126 (push, eb1d09c, 2026-12-09T02:03:36Z) .. 47737999936 (push, 9eb61ef, 2026-12-07T02:47:50Z)"
  },
  "scheduling_live_check": {
