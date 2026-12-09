@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "maintenance-repositories-update-filter-upgrade-recommended",
+  "area": "maintenance",
+  "task": "On Maintenance > Repositories, open the Update filter, select Upgrade recommended, apply, and confirm only repositories needing a gh-aw compiler upgrade remain",
+  "persona": "Platform engineer preparing a compiler upgrade batch",
+  "expected": "Filter offers Current / Upgrade recommended / Upgrade status unavailable; applying narrows to repositories with an outdated compiler and an Upgrade action",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "repository-upgrade-state-filter",
+    "path": "maintenance-repositories-update-facet",
+    "data_condition": "mixed-current-stale-unknown-compiler"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "maintenance-gh-aw-upgrade-status-default",
+  "status": "active",
+  "created_run_id": "48229191943",
+  "runs": [
+    {
+      "run_id": "48229191943",
+      "source_sha": "950e27b688d240fcecd09fea20e242e5b7ff4b0f",
+      "evaluated_at": "2026-12-09-04-58-00",
+      "outcome": "pass",
+      "note": "Filter narrows 3 to 1 (repo-00002 stale v0.67.1 vs v0.68.3 with Upgrade action); repo-00001 unavailable due to unknown-version source-managed workflows by documented semantics; no blockers."
+    }
+  ]
+}

@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-09-04-20-00",
       "outcome": "blocked",
       "note": "Status pie 100% Unknown (13/13): issues rows carry no state/closed fields; native collector does not enrich issue state into issues and simulator session events omit it; fix needs a new outcome-to-issue data flow outside boundary; no error spans."
+    },
+    {
+      "run_id": "48229191943",
+      "source_sha": "950e27b688d240fcecd09fea20e242e5b7ff4b0f",
+      "evaluated_at": "2026-12-09-04-58-00",
+      "outcome": "blocked",
+      "note": "Replay: Open/closed panel still 100% Unknown (13/13); issues rows carry no state fields; collector/simulator omit github_issue_status; outside boundary; no UI error spans."
     }
   ]
 }
