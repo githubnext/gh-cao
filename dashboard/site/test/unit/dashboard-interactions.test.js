@@ -88,4 +88,54 @@ describe('dashboard-interactions debug logging', () => {
       kind: 'page'
     });
   });
+
+  it('logs only the sanitized error name when a view transition is rejected', async () => {
+    const { output, updateWithViewTransition: update } = await importWithDebug('?debug=dashboard-interactions');
+    const rejection = new Error('secret transition detail');
+    rejection.name = 'AbortError';
+    const finished = Promise.reject(rejection);
+    Object.defineProperty(document, 'startViewTransition', {
+      configurable: true,
+      value: vi.fn((/** @type {() => void} */ callback) => {
+        callback();
+        return { finished };
+      })
+    });
+
+    update(document, vi.fn(), undefined, 'tab');
+    await finished.catch(() => {});
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(output.debug).toHaveBeenCalledWith('[cao:dashboard-interactions]', {
+      event: 'transition-rejected',
+      kind: 'tab',
+      errorName: 'AbortError'
+    });
+    expect(JSON.stringify(output.debug.mock.calls)).not.toContain('secret transition detail');
+    expect(output.debug).toHaveBeenCalledWith('[cao:dashboard-interactions]', {
+      event: 'transition-finished',
+      direction: null,
+      kind: 'tab'
+    });
+  });
+
+  it('does not log a rejected transition when debug is disabled', async () => {
+    const { output, updateWithViewTransition: update } = await importWithDebug('');
+    const finished = Promise.reject(new Error('x'));
+    Object.defineProperty(document, 'startViewTransition', {
+      configurable: true,
+      value: vi.fn((/** @type {() => void} */ callback) => {
+        callback();
+        return { finished };
+      })
+    });
+
+    update(document, vi.fn());
+    await finished.catch(() => {});
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(output.debug).not.toHaveBeenCalled();
+  });
 });
