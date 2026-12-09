@@ -197,7 +197,8 @@ func TestHistoryUsageArtifactRetentionCohort(t *testing.T) {
 			id := repo*days*perDay + offset + 1
 			path := fmt.Sprintf("/repos/%s/actions/runs/%d/artifacts", repositoryName(repo), id)
 			page := readUsageArtifactPage(t, requestUsageArtifact(t, api, http.MethodGet, path, "", http.StatusOK))
-			if len(page.Artifacts) != 1 || page.Artifacts[0].ID != int64(id) || page.Artifacts[0].Expired != (offset >= retention*perDay) {
+			age := historyCompletionLag + time.Duration(offset)*(24*time.Hour/perDay)
+			if len(page.Artifacts) != 1 || page.Artifacts[0].ID != int64(id) || page.Artifacts[0].Expired != (age >= retention*24*time.Hour) {
 				t.Fatalf("run %d did not match its age cohort: %+v", id, page)
 			}
 			if !page.Artifacts[0].Expired {
@@ -206,7 +207,15 @@ func TestHistoryUsageArtifactRetentionCohort(t *testing.T) {
 		}
 	}
 	const runs = repos * days * perDay
-	if available != repos*retention*perDay {
+	// The newest run starts historyCompletionLag before AsOf, so its age cohort
+	// is shifted by that lag rather than by a whole number of runs.
+	wantAvailable := 0
+	for offset := range days * perDay {
+		if historyCompletionLag+time.Duration(offset)*(24*time.Hour/perDay) < retention*24*time.Hour {
+			wantAvailable++
+		}
+	}
+	if available != repos*wantAvailable {
 		t.Fatalf("available artifacts: %d/%d", available, runs)
 	}
 	t.Logf("available artifacts: %d/%d; per-run availability p50=0, p95=1", available, runs)
