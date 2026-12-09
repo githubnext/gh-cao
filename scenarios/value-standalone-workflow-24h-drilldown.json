@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "value-standalone-workflow-24h-drilldown",
+  "area": "value",
+  "task": "On Value, switch the window to Last 24 hours and drill from Value entries by status into Standalone workflow / No result to compare entries",
+  "persona": "Platform lead checking whether standalone workflows show measured value",
+  "expected": "Standalone workflow entries appear for the window with an honest reason when no Value result is retained",
+  "dimensions": {
+    "time_window": "last-24h",
+    "entity": "standalone-workflow-value-entries",
+    "path": "value-status-drilldown",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "value-campaign-status-default",
+  "status": "active",
+  "created_run_id": "48221645537",
+  "runs": [
+    {
+      "run_id": "48221645537",
+      "source_sha": "7c4228816c6d8304a23fc0e0ebff150cc2e76d6a",
+      "evaluated_at": "2026-12-09-03-55-00",
+      "outcome": "expected-empty",
+      "note": "3 standalone entries show No retained Value result (simulator has no Value pipeline); window switch does not change counts; no error spans."
+    }
+  ]
+}
