@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "overview-weekly-rhythm-matches-runs-daily-chart",
+  "area": "overview",
+  "task": "On Overview read the weekly rhythm bars (runs per weekday this week vs last week) and cross-check them against the Runs daily health chart and source totals",
+  "persona": "Engineering lead checking that the Overview weekly rhythm agrees with Runs",
+  "expected": "Per-day counts equal the Runs chart per-day totals and future weekdays are flagged as not yet reached",
+  "dimensions": {
+    "time_window": "week-this-vs-last",
+    "entity": "weekly-rhythm-runs",
+    "path": "overview-to-runs-chart-crosscheck",
+    "data_condition": "default-simulator-mid-week"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "overview-kpi-card-drilldown-links",
+  "status": "active",
+  "created_run_id": "48367087799",
+  "runs": [
+    {
+      "run_id": "48367087799",
+      "source_sha": "36ca8da79bd24792d5d1dbf9e660f87f2799c54f",
+      "evaluated_at": "2026-12-09-18-15-00",
+      "outcome": "pass",
+      "note": "Rhythm per-day counts (12/12/9 this week, 3 + 12s last week) equal Runs chart and $runs; future days flagged; no error spans."
+    }
+  ]
+}
