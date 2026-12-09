@@ -7,7 +7,6 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
 import { nativeInputs, readImages, renderManifest, verifyAppScope } from "../../server/kubernetes/deployment.mjs";
-import { reviewedBareInventory } from "../../server/kubernetes/review-inventory.mjs";
 import {
   assessAspireTelemetry,
   assessKubernetesTelemetry,
@@ -35,7 +34,7 @@ function reviewedInput() {
   policy["control-plane"].scope = { "allowed-owners": ["octo"], "allowed-repositories": ["octo/ops", "octo/target"] };
   policy["control-plane"].activity = { repositories: ["octo/ops", "octo/target"] };
   const raw = JSON.stringify(policy);
-  const source = reviewedBareInventory(raw, "octo/ops", "a".repeat(40));
+  const source = inventoryFixture(raw, "octo/ops", "a".repeat(40));
   const configuration = [
     "CAO_COLLECT_APP_ID=123",
     "CAO_COLLECT_CONTROL_REPOSITORY=octo/ops",
@@ -45,21 +44,6 @@ function reviewedInput() {
   ].join("\n");
   return { raw, source, configuration };
 }
-
-test("bare inventory is source-bound to policy validated by the production resolver", () => {
-  const policy = JSON.parse(readFileSync(new URL("../../server/kubernetes/policy.json", import.meta.url), "utf8"));
-  policy["control-plane"].campaigns = {};
-  const raw = JSON.stringify(policy);
-  const content = reviewedBareInventory(raw, "octo/ops", "a".repeat(40));
-  const inventory = JSON.parse(content);
-  assert.equal(inventory.sourceSHA, "a".repeat(40));
-  assert.equal(inventory.sources["configuration-policy"].rows[0].raw, raw);
-  assert.deepEqual(inventory.sources.campaigns.rows, []);
-  policy["control-plane"].campaigns = { security: {} };
-  assert.throws(() => reviewedBareInventory(JSON.stringify(policy), "octo/ops", "a".repeat(40)));
-  assert.throws(() => reviewedBareInventory(raw, "octo/ops", "main"), /immutable commit/);
-  assert.throws(() => reviewedBareInventory('{"version":1}', "octo/ops", "a".repeat(40)));
-});
 
 test("prepare creates a CA and valid server certificates", (t) => {
   mkdirSync(join(root, ".tmp"), { recursive: true });
@@ -148,7 +132,7 @@ function fixture(t, options = {}) {
   for (const file of ["local.sh", "deployment.mjs", "web.yaml", "collector.yaml", "inventory.yaml", "ingest.yaml", "postgres.yaml", "bootstrap.yaml", "maintenance.yaml"]) {
     copyFileSync(join(assets, file), join(localAssets, file));
   }
-  symlinkSync(join(assets, "review-inventory.mjs"), join(localAssets, "review-inventory.mjs"));
+  symlinkSync(join(root, ".github"), join(directory, ".github"), "dir");
   const input = reviewedInput();
   const policy = join(localAssets, "policy.json");
   writeFileSync(policy, input.raw);
@@ -626,16 +610,33 @@ test("OTLP decoders and Kubernetes telemetry gate detect error spans, DB errors,
   }).failures.join("\n"), /Aspire step kind[\s\S]*Aspire step build[\s\S]*Aspire OTel reported 1 error span[\s\S]*2 error log/);
 });
 
-test("native preflight rejects source/policy and repository-limit mismatches", () => {
+test("native preflight verifies bare inventory policy identity and repository scope", () => {
   const input = reviewedInput();
   assert.equal(nativeInputs(input.source, input.configuration, input.raw, key).repositories.length, 2);
   assert.throws(() => nativeInputs(input.source, input.configuration, input.raw + " ", key), /does not match/);
   assert.throws(() => nativeInputs(input.source, input.configuration.replace("LIMIT=2", "LIMIT=3"), input.raw, key), /matching explicit/);
 });
 
+test("native preflight accepts Go-built campaign inventory matching the reviewed policy", () => {
+  const input = reviewedInput();
+  const policy = JSON.parse(input.raw);
+  policy["control-plane"].campaigns = {
+    security: { mode: "review", workers: { planner: { workflow: "security-planner" } } },
+  };
+  const raw = JSON.stringify(policy);
+  const source = inventoryFixture(raw, "octo/ops", "a".repeat(40), {
+    campaign: "security",
+    name: "Security",
+    source: `githubnext/gh-cao/security@${"b".repeat(40)}`,
+    workers: ["security-planner"],
+  });
+  const configuration = input.configuration.replace(hash(input.source), hash(source));
+  assert.deepEqual(nativeInputs(source, configuration, raw, key).repositories, ["octo/ops", "octo/target"]);
+});
+
 test("mixed-case GitHub identity is canonicalized without rewriting reviewed policy bytes", () => {
   const raw = reviewedInput().raw.replaceAll("octo/ops", "Octo/Ops").replaceAll("octo/target", "Octo/Target");
-  const source = reviewedBareInventory(raw, "Octo/Ops", "a".repeat(40));
+  const source = inventoryFixture(raw, "Octo/Ops", "a".repeat(40));
   const configuration = reviewedInput().configuration.replace(hash(reviewedInput().source), hash(source));
   const inventory = JSON.parse(source);
   assert.equal(inventory.sourceRepository, "octo/ops");
@@ -644,6 +645,45 @@ test("mixed-case GitHub identity is canonicalized without rewriting reviewed pol
   assert.deepEqual(nativeInputs(source, configuration, raw, key).repositories, ["octo/ops", "octo/target"]);
   assert.throws(() => nativeInputs(source, configuration.replace("octo/ops", "Octo/Ops"), raw, key), /canonical lowercase/);
 });
+
+function inventoryFixture(raw, repository, revision, campaign = null) {
+  repository = repository.toLowerCase();
+  const [organization, name] = repository.split("/");
+  const campaignRows = campaign ? [{
+    campaign: campaign.campaign,
+    "campaign-name": campaign.name,
+    "campaign-mode": "review",
+    "campaign-enabled": true,
+    "campaign-worker-count": campaign.workers.length,
+    "campaign-source": campaign.source,
+  }] : [];
+  const workflowRows = campaign ? [
+    { workflow: `.github/workflows/${campaign.campaign}.md`, "workflow-role": "orchestrator" },
+    ...campaign.workers.map((slug) => ({ workflow: `.github/workflows/${slug}.md`, "workflow-role": "worker" })),
+  ].map((workflow) => ({
+    organization, repository: name, campaign: campaign.campaign,
+    "workflow-source-kind": "source-managed", "workflow-source": campaign.source, ...workflow,
+  })) : [];
+  return `${JSON.stringify({
+    version: 1,
+    sourceRepository: repository,
+    sourceSHA: revision,
+    policySHA: revision,
+    controlRepository: repository,
+    policyResolution: "available",
+    sources: {
+      campaigns: { source: "campaigns", rows: campaignRows },
+      repositories: { source: "repositories", rows: [{ organization, repository: name }] },
+      workflows: { source: "workflows", rows: workflowRows },
+      "configuration-policy": { source: "configuration-policy", rows: [{
+        path: ".github/workflows/cao.json",
+        raw,
+        document: JSON.parse(raw),
+        diagnostics: [{ severity: "valid", title: "Production CAO policy validation passed" }],
+      }] },
+    },
+  })}\n`;
+}
 
 test("App preflight follows empty pages, ignores aggregate count and revokes verification tokens", async () => {
   const calls = [];

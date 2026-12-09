@@ -29,6 +29,7 @@ func (config *CollectorConfig) ApplyNativeEnvironment(lookup func(string) string
 		*field.value = value
 	}
 	config.NativeInventoryDigest = strings.TrimSpace(lookup("CAO_COLLECT_NATIVE_INVENTORY_DIGEST"))
+	config.NativeInventoryRevision = strings.TrimSpace(lookup("CAO_COLLECT_NATIVE_INVENTORY_REVISION"))
 	if !config.NativeAcquisition {
 		return nil
 	}
@@ -119,8 +120,17 @@ func (config *CollectorConfig) validateNative() error {
 			return errors.New("native inventory digest must be a lowercase SHA-256 digest")
 		}
 	}
+	if config.NativeInventoryRevision != "" {
+		if !inventorySourceRevision.MatchString(config.NativeInventoryRevision) {
+			return errors.New("native inventory revision must be a full immutable commit SHA")
+		}
+		config.NativeInventoryRevision = strings.ToLower(config.NativeInventoryRevision)
+		if config.NativeInventory != nil {
+			return errors.New("native inventory revision cannot be combined with supplied inventory bytes")
+		}
+	}
 	if config.AdmitOnly {
-		if len(config.PrivateKeyPEM) != 0 || config.Workers != 0 || config.RecoverDeliveries || config.NativeValues || config.Traces != nil {
+		if len(config.PrivateKeyPEM) != 0 || config.Workers != 0 || config.RecoverDeliveries || config.NativeValues || config.Traces != nil || config.NativeInventoryRevision != "" {
 			return errors.New("native admission must not hold App credentials, run workers, acquire traces, execute Value or replay App deliveries")
 		}
 	} else {
@@ -132,8 +142,8 @@ func (config *CollectorConfig) validateNative() error {
 			return fmt.Errorf("native collection control repository: %w", err)
 		}
 		config.ControlRepository = name
-		if config.NativeInventory == nil && config.NativeInventoryDigest == "" {
-			return errors.New("native collection requires reviewed inventory bytes or its provisioned digest")
+		if config.NativeInventory == nil && config.NativeInventoryDigest == "" && config.NativeInventoryRevision == "" {
+			return errors.New("native collection requires reviewed inventory bytes, its provisioned digest or an explicit source revision")
 		}
 		if config.NativeValues && (strings.TrimSpace(config.CatalogRoot) == "" || strings.TrimSpace(config.PolicyPath) == "") {
 			return errors.New("selected native Value execution requires its reviewed catalog and policy")

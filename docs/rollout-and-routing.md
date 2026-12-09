@@ -72,6 +72,41 @@ The control repository's `.github/workflows/cao.json` is the sole live-activatio
 
 If an enterprise and organization runtime both select the same target and campaign, keep both in `review` until operators choose one control repository and remove live scope from the other. Do not rely on run timing or workflow concurrency to resolve the conflict. Separate control repositories have independent queues and kill switches.
 
+## Hosted campaign inventory
+
+Campaigns are opt-in for hosted deployments. Installing a catalog campaign and
+declaring it in `.github/workflows/cao.json` makes it eligible for inventory;
+it does not enable or dispatch the campaign. For the `dependabot` catalog
+campaign, use gh-aw v1.4.8 or newer, and honor the selected campaign manifest's
+declared minimum version.
+
+The control repository revision must contain the gh-aw package ownership record
+under `.github/aw/packages/`, the materialized campaign source at
+`<slug>/aw.yml`, its installed workflows, and the CAO runtime files
+`.github/workflows/shared/control.mjs`,
+`.github/workflows/shared/policy.mjs`, and
+`.github/workflows/shared/value-acquisition.mjs`. Keep those files, campaign
+ownership records, compiled workflows, and policy declarations in the same
+reviewed revision. The Go inventory builder reads package-owned workflow
+destinations and verifies their recorded SHA-256 digests; compiled readiness is
+derived from the corresponding committed lock files. Admission resolves the
+policy and runtime files at the exact workflow SHA; missing files fail closed.
+
+Build the hosted inventory from that exact control-repository commit with the Go
+`cao-dashboard build-inventory` command, then provision and deploy it using the
+hosted deployment guide. The Go builder reads the committed policy and
+installed campaign files to emit source-bound campaign and workflow rows. The
+hosted Go server consumes that pinned inventory for the dashboard; it does not
+discover campaigns from target repositories or execute workflow changes.
+An empty campaign map is intentional and leaves the Campaigns page unavailable
+with guidance that campaigns are opt-in.
+
+Inventory pins are immutable within a namespace. To add, remove, or update a
+campaign after deployment, build and review a new inventory and redeploy under
+a new namespace; inventory sync cannot replace the existing pin in place. See
+the [Kubernetes deployment guide](../server/kubernetes/README.md) for the
+producer and deployment steps.
+
 ## Modes
 
 | Mode | Target behavior | Intended use |

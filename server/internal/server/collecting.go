@@ -39,6 +39,9 @@ type CollectorConfig struct {
 	// NativeInventoryDigest selects a previously provisioned shared document
 	// instead of requiring a local inventory file on every replica.
 	NativeInventoryDigest string
+	// NativeInventoryRevision explicitly selects an immutable control commit
+	// to resolve through GitHub and the shared operational build cache.
+	NativeInventoryRevision string
 	// NativeValues separately selects the existing reviewed Value execution
 	// lane. Only this feature requires its reviewed catalog and policy.
 	NativeValues bool
