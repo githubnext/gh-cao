@@ -1,17 +1,4 @@
 {
-  "run_id": "48222206510",
-  "fitted_at": "2026-12-09T03:49:11+00:00",
-  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "source_repositories": [
-    "One configured public gh-aw upstream; coordinate omitted"
-  ],
-  "outcome": "no-change",
-  "sample_size": 38,
-  "evidence_window": {
-    "start": "2026-12-08T17:00:15Z",
-    "end": "2026-12-09T03:31:21Z",
-    "basis": "Actions creation time of matched successful Copilot attempts with identifiable version-1 UAS sessions"
-  },
   "family": "bounded empirical inverse CDF",
   "parameters": {
     "probabilities": [
@@ -24,53 +11,41 @@
       1
     ],
     "values": [
-      6,
-      6,
-      12.25,
-      18.5,
-      24,
-      37.45,
-      40
+      5,
+      5,
+      9.25,
+      15.5,
+      22.5,
+      38.25,
+      39
     ]
   },
   "quantiles": {
-    "p5": 6,
-    "p25": 12.25,
-    "p50": 18.5,
-    "p75": 24,
-    "p95": 37.45
+    "p5": 5,
+    "p25": 9.25,
+    "p50": 15.5,
+    "p75": 22.5,
+    "p95": 38.25
   },
-  "goodness_of_fit": {
-    "method": "in-sample KS distance",
-    "value": 0.116
+  "sample_size": 26,
+  "evidence_window": {
+    "start": "2026-12-08T18:09:53Z",
+    "end": "2026-12-09T06:00:22Z",
+    "basis": "Actions creation time of identity-matched successful Copilot attempts with a timed, version-1 UAS root session and keyed successful agent-phase proxy inference observations; routing classification excluded."
   },
-  "simulator": {
-    "unchanged": {
-      "sample_size": 6018,
-      "quantiles": {
-        "p5": 5,
-        "p25": 8,
-        "p50": 12,
-        "p75": 18,
-        "p95": 31
-      }
-    }
-  },
-  "retained_window_union": [
-    {
-      "start": "2026-12-08T17:00:15Z",
-      "end": "2026-12-09T03:31:21Z"
-    }
+  "source_repositories": [
+    "One configured public gh-aw upstream; coordinate omitted"
   ],
-  "latest_measurement": {
-    "run_id": "48229759836",
-    "outcome": "proposed",
-    "source_repositories": [
-      "github/gh-aw"
-    ],
-    "fitted_at": "2026-12-09T04:56:43Z",
-    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-    "family": "bounded empirical inverse CDF",
+  "fitted_at": "2026-12-09T06:56:02Z",
+  "run_id": "48246195173",
+  "outcome": "no-change",
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "goodness_of_fit": {
+    "method": "in-sample KS for interpolated marginal knots",
+    "value": 0.10385
+  },
+  "rolling_fit": {
+    "family": "bounded quantile sketch of a weighted pooled empirical CDF",
     "parameters": {
       "probabilities": [
         0,
@@ -83,54 +58,76 @@
       ],
       "values": [
         5,
-        5,
+        6,
         11,
-        16,
-        20,
-        37.5,
-        39
+        17.8421,
+        24,
+        37.0961,
+        40
       ]
     },
-    "sample_size": 31,
-    "evidence_window": {
-      "start": "2026-12-08T17:06:46Z",
-      "end": "2026-12-09T03:31:21Z",
-      "basis": "Actions creation time of identity-matched successful Copilot attempts with a timed, version-1 root UAS session; deduplicated successful agent-phase proxy requests excluding explicit non-agent purposes and child ownership"
-    },
     "quantiles": {
-      "p5": 5,
+      "p5": 6,
       "p25": 11,
-      "p50": 16,
-      "p75": 20,
-      "p95": 37.5
+      "p50": 17.8421,
+      "p75": 24,
+      "p95": 37.0961
+    },
+    "sample_size": 42,
+    "retained_aggregate_n": 38,
+    "strictly_later_n": 4,
+    "evidence_window": {
+      "start": "2026-12-08T17:00:15Z",
+      "end": "2026-12-09T06:00:22Z",
+      "basis": "Actions creation time of identity-matched successful Copilot attempts with a timed, version-1 UAS root session and keyed successful agent-phase proxy inference observations; routing classification excluded."
     },
     "retained_window_union": [
       {
         "start": "2026-12-08T17:00:15Z",
-        "end": "2026-12-09T03:31:21Z"
+        "end": "2026-12-09T06:00:22Z"
       }
     ],
-    "goodness_of_fit": {
-      "method": "in-sample maximum absolute CDF error",
-      "value": 0.076613
-    },
-    "simulator": {
-      "before_and_after": {
-        "sample_size": 6027,
-        "quantiles": {
-          "p5": 5,
-          "p25": 8,
-          "p50": 12,
-          "p75": 18,
-          "p95": 30
-        }
+    "notes": "Indicative marginal only: previous same-phase aggregate sketch plus strictly later observations. Covers the most recent 30 days at most. The sketches cannot be used to refit joint parameters or infer overlap by workload."
+  },
+  "retained_window_union": [
+    {
+      "start": "2026-12-08T17:00:15Z",
+      "end": "2026-12-09T06:00:22Z"
+    }
+  ],
+  "simulator": {
+    "evidence_n": 26,
+    "synthetic_n": 6018,
+    "quantiles": {
+      "observed": {
+        "p5": 5,
+        "p25": 9.25,
+        "p50": 15.5,
+        "p75": 22.5,
+        "p95": 38.25
       },
-      "comparable_grain": true,
-      "relative_deviation": {
-        "p50": -0.25,
-        "p95": -0.2
+      "before": {
+        "p5": 5,
+        "p25": 8,
+        "p50": 12,
+        "p75": 18,
+        "p95": 31
+      },
+      "after": {
+        "p5": 5,
+        "p25": 8,
+        "p50": 12,
+        "p75": 18,
+        "p95": 31
       }
     },
-    "notes": "Observational one-repository sample; not fleet-representative. No workload generator change in this proposal. Prior aggregate scopes may differ and windows overlap; retained-window union is provenance only, not pooled n."
+    "before_relative_error": {
+      "p50": -0.22581,
+      "p95": -0.18954
+    },
+    "after_relative_error": {
+      "p50": -0.22581,
+      "p95": -0.18954
+    }
   }
 }

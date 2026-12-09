@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "950e27b688d240fcecd09fea20e242e5b7ff4b0f",
-  "run_id": "48229759836",
+  "source_sha": "29c8488377368d5702597ae0cfb559ad65ea197d",
+  "run_id": "48246195173",
   "outcome": "proposed",
-  "scan": "Compared four upstream commits since retained source SHA via the GitHub compare API (the checkout is shallow). The affected simulator changes normalize repository names and update tool timing; they introduce no additional routes. Cross-checked the hosted inventory adapter and marketplace tree use. This proposal adds one history API route; tree, blob, and ref routes are unchanged.",
+  "scan": "Used GitHub compare for the three commits since the retained source SHA because the checkout is shallow. Cross-checked changed simulator routing and its native inventory adapter. Git commit object reads in the existing inventory are now in the baseline; the tree remains missing. Other changes are demo client or presentation, with no GitHub API additions. This proposal changes only numbers in existing usage artifacts.",
   "common_http": {
     "faults": [
       "healthy",

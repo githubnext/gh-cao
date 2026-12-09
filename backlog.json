@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "48229759836",
+  "run_id": "48246195173",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "Exact Git commit reads proposed. Alternate to one realism feature next; prefer cohort validation over pooling unrepresentative UAS workload observations.",
+  "last_kind": "realism",
+  "notes": "Proxy AIC calibration proposed for successful Copilot workloads only. Next alternate to one API-surface feature. Remaining proxy workload differences need additional cohort evidence.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -673,28 +673,15 @@
       "priority": 90,
       "status": "todo",
       "pr": null,
-      "evidence": "Agent-phase request counts for successful Copilot attempts differ at p50; expanded cohort evidence is needed before updating the body or tail.",
-      "run_id": "48229759836",
+      "evidence": "Proxy request count p50 is 23% lower; check the cohort mix before changing request counts.",
+      "run_id": "48246195173",
       "latest_comparison": {
-        "sample_size": 31,
-        "run_id": "48229759836",
-        "source": {
-          "p5": 5,
-          "p25": 11,
-          "p50": 16,
-          "p75": 20,
-          "p95": 37.5
-        },
-        "simulator": {
-          "p5": 5,
-          "p25": 8,
-          "p50": 12,
-          "p75": 18,
-          "p95": 30
-        },
-        "deviation": {
-          "p50": -0.25,
-          "p95": -0.2
+        "run_id": "48246195173",
+        "evidence_n": 26,
+        "synthetic_n": 6018,
+        "before_relative_error": {
+          "p50": -0.22581,
+          "p95": -0.18954
         }
       }
     },
@@ -858,29 +845,16 @@
       "title": "Fit summed proxy time by synthetic session workload cohort",
       "status": "blocked",
       "priority": 91,
-      "evidence": "The successful Copilot session proxy median is ~53% lower in simulation; need paired workload cohorts before isolating latency rather than request count and output.",
+      "evidence": "Summed proxy-time p50 is 50% lower; isolate workload counts and output length from remaining latency differences across more workflows.",
       "pr": null,
-      "run_id": "48229759836",
+      "run_id": "48246195173",
       "latest_comparison": {
-        "sample_size": 31,
-        "run_id": "48229759836",
-        "source": {
-          "p5": 20556.5,
-          "p25": 153842.5,
-          "p50": 274321,
-          "p75": 355777,
-          "p95": 460005
-        },
-        "simulator": {
-          "p5": 31135,
-          "p25": 77534,
-          "p50": 129926,
-          "p75": 206218.5,
-          "p95": 416327.6
-        },
-        "deviation": {
-          "p50": -0.52637,
-          "p95": -0.09495
+        "run_id": "48246195173",
+        "evidence_n": 26,
+        "synthetic_n": 6018,
+        "before_relative_error": {
+          "p50": -0.49789,
+          "p95": -0.0121
         }
       }
     },
@@ -890,29 +864,16 @@
       "title": "Match session output-token totals by workload cohort",
       "status": "todo",
       "priority": 95,
-      "evidence": "Successful Copilot agent-phase proxy output totals differ at p50 and p95; check request count and output per request jointly before changing generation.",
+      "evidence": "Output-token total p50 is 58% lower; leave generation unchanged and investigate the request count and output-per-request mix together.",
       "pr": null,
-      "run_id": "48229759836",
+      "run_id": "48246195173",
       "latest_comparison": {
-        "sample_size": 31,
-        "run_id": "48229759836",
-        "source": {
-          "p5": 4109,
-          "p25": 34561,
-          "p50": 62402,
-          "p75": 79854.5,
-          "p95": 104025.5
-        },
-        "simulator": {
-          "p5": 5317,
-          "p25": 14405,
-          "p50": 24571,
-          "p75": 39605,
-          "p95": 81744.1
-        },
-        "deviation": {
-          "p50": -0.60625,
-          "p95": -0.21419
+        "run_id": "48246195173",
+        "evidence_n": 26,
+        "synthetic_n": 6018,
+        "before_relative_error": {
+          "p50": -0.57912,
+          "p95": -0.17188
         }
       }
     },
@@ -920,11 +881,11 @@
       "id": "session-proxy-aic-cohorts",
       "kind": "realism",
       "title": "Check proxy AI Credit differences across workload cohorts",
-      "status": "todo",
+      "status": "done",
       "priority": 96,
-      "evidence": "Successful Copilot agent-phase proxy AIC median is ~75% lower in simulation; validate across workload cohorts and cost coverage before changing the joint generator.",
-      "pr": null,
-      "run_id": "48229759836",
+      "evidence": "At fixed workload, simulation agrees with the fitted residual quantiles. Pooled successful-session AIC median improves from 1.52 to 3.43 vs 6.05 observed; workload inputs remain unlike the observed mix. See distributions/session-proxy-aic-success.json.",
+      "pr": "[simulator-realism] Calibrate synthetic proxy AI Credits by workload",
+      "run_id": "48246195173",
       "latest_comparison": {
         "sample_size": 31,
         "run_id": "48229759836",
@@ -946,7 +907,8 @@
           "p50": -0.74602,
           "p95": 0.00649
         }
-      }
+      },
+      "outcome": "proposed"
     },
     {
       "id": "artifact-redirect-lease",

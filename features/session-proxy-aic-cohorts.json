@@ -1,0 +1,197 @@
+{
+  "id": "session-proxy-aic-cohorts",
+  "run_id": "48246195173",
+  "outcome": "proposed",
+  "pr_title": "[simulator-realism] Calibrate synthetic proxy AI Credits by workload",
+  "source_repositories": [
+    "One configured public gh-aw upstream; coordinate omitted"
+  ],
+  "evidence_window": {
+    "start": "2026-12-08T18:09:53Z",
+    "end": "2026-12-09T06:00:22Z",
+    "basis": "Actions creation time of identity-matched successful Copilot attempts with a timed, version-1 UAS root session and keyed successful agent-phase proxy inference observations; routing classification excluded."
+  },
+  "sample_size": 26,
+  "eligible_attempts": 26,
+  "workflows": 2,
+  "model": {
+    "parameters": {
+      "log_intercept": -1.026,
+      "log_request_count_coefficient": 0.791,
+      "log_summed_proxy_minutes_coefficient": 0.388,
+      "residual_probabilities": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "residual_factors": [
+        0.751,
+        0.765,
+        0.889,
+        1.023,
+        1.09,
+        1.299,
+        1.322
+      ]
+    },
+    "goodness_of_fit": {
+      "method": "in-sample KS on multiplicative residuals",
+      "value": 0.07408
+    },
+    "cross_workflow_check": {
+      "training_on_one_workflow_and_testing_on_the_other_median_observed_over_predicted_range": [
+        0.825,
+        1.417
+      ],
+      "note": "Weak transfer between workflows; the same-workload fit is not a fleet-wide rate card."
+    }
+  },
+  "metrics": {
+    "session-proxy-aic-success": {
+      "evidence_n": 26,
+      "synthetic_n": 6018,
+      "quantiles": {
+        "observed": {
+          "p5": 0.8077,
+          "p25": 2.2564,
+          "p50": 6.0535,
+          "p75": 9.0507,
+          "p95": 11.9102
+        },
+        "before": {
+          "p5": 0.6636,
+          "p25": 0.8897,
+          "p50": 1.5183,
+          "p75": 5.3084,
+          "p95": 12.0557
+        },
+        "after": {
+          "p5": 1.0169,
+          "p25": 2.0725,
+          "p50": 3.4338,
+          "p75": 5.535,
+          "p95": 11.7586
+        }
+      },
+      "before_relative_error": {
+        "p50": -0.74919,
+        "p95": 0.01222
+      },
+      "after_relative_error": {
+        "p50": -0.43276,
+        "p95": -0.01273
+      }
+    }
+  },
+  "request_count_cohorts": {
+    "up_to_12_requests": {
+      "observed": {
+        "sample_size": 10,
+        "aic_relative_to_workload": {
+          "p5": 0.7738,
+          "p25": 0.8895,
+          "p50": 1.0412,
+          "p75": 1.1185,
+          "p95": 1.2675
+        }
+      },
+      "before": {
+        "sample_size": 3204,
+        "aic_relative_to_workload": {
+          "p5": 0.3332,
+          "p25": 0.4295,
+          "p50": 0.534,
+          "p75": 0.7314,
+          "p95": 1.5481
+        }
+      },
+      "after": {
+        "sample_size": 3204,
+        "aic_relative_to_workload": {
+          "p5": 0.7633,
+          "p25": 0.8814,
+          "p50": 1.0193,
+          "p75": 1.0948,
+          "p95": 1.3022
+        }
+      }
+    },
+    "over_12_requests": {
+      "observed": {
+        "sample_size": 16,
+        "aic_relative_to_workload": {
+          "p5": 0.7855,
+          "p25": 0.9357,
+          "p50": 1.0165,
+          "p75": 1.0785,
+          "p95": 1.2817
+        }
+      },
+      "before": {
+        "sample_size": 2814,
+        "aic_relative_to_workload": {
+          "p5": 0.2753,
+          "p25": 0.4703,
+          "p50": 0.8703,
+          "p75": 1.1341,
+          "p95": 1.5267
+        }
+      },
+      "after": {
+        "sample_size": 2814,
+        "aic_relative_to_workload": {
+          "p5": 0.7656,
+          "p25": 0.8932,
+          "p50": 1.0234,
+          "p75": 1.087,
+          "p95": 1.2996
+        }
+      }
+    }
+  },
+  "spearman_aic": {
+    "observed": {
+      "request_count": 0.9433,
+      "summed_proxy_time": 0.8024,
+      "output_tokens": 0.7778
+    },
+    "before": {
+      "request_count": 0.8104,
+      "summed_proxy_time": 0.962,
+      "output_tokens": 0.9528
+    },
+    "after": {
+      "request_count": 0.9522,
+      "summed_proxy_time": 0.9129,
+      "output_tokens": 0.8955
+    }
+  },
+  "limitations": [
+    "Only successful Copilot history sessions are calibrated; no failed, skipped, other-engine, or fleet comparison is inferred.",
+    "Unknown purpose observed in the agent phase is not reclassified as main-agent ownership; this is a phase-inference sum and not an all-request billing completeness claim.",
+    "The fitted AIC residual is bounded; extrapolation over simulated request/latency bounds is not independently calibrated.",
+    "Unchanged request count, output tokens and summed proxy time produce a different workload mix, so the marginal AIC median remains low."
+  ],
+  "validation": [
+    "gofmt -l ./internal/simulator: no output",
+    "go vet ./internal/simulator/...: pass",
+    "go test ./internal/simulator/... ./internal/collectnative/... ./cmd/cao-dashboard/...: pass",
+    "Focused statistical regression reproduced the shortfall on the old renderer."
+  ],
+  "history": [
+    {
+      "run_id": "48246195173",
+      "outcome": "proposed",
+      "pr_title": "[simulator-realism] Calibrate synthetic proxy AI Credits by workload"
+    }
+  ],
+  "related_distributions": [
+    "agent-request-count-success",
+    "session-proxy-wall-time",
+    "session-output-token-total"
+  ]
+}
