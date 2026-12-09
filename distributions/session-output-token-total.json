@@ -131,13 +131,6 @@
     }
   },
   "latest_measurement": {
-    "source_repositories": [
-      "One configured public gh-aw upstream; coordinate omitted for privacy"
-    ],
-    "fitted_at": "2026-12-09T08:46:34Z",
-    "run_id": "48262346399",
-    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-    "outcome": "proposed",
     "family": "bounded empirical inverse CDF",
     "parameters": {
       "probabilities": [
@@ -151,70 +144,42 @@
       ],
       "values": [
         2510,
-        2637.8,
-        5502,
-        46305,
-        74120,
-        97225.6,
+        2649.4,
+        7643,
+        34811,
+        65592,
+        117276.2,
         139198
       ]
     },
     "quantiles": {
-      "p5": 2637.8,
-      "p25": 5502,
-      "p50": 46305,
-      "p75": 74120,
-      "p95": 97225.6
+      "p5": 2649.4,
+      "p25": 7643,
+      "p50": 34811,
+      "p75": 65592,
+      "p95": 117276.2
     },
-    "sample_size": 27,
+    "sample_size": 29,
     "evidence_window": {
-      "start": "2026-12-08T19:57:33Z",
-      "end": "2026-12-09T08:25:22Z",
-      "basis": "Actions creation time of identity-matched successful Copilot attempts with a timed, version-1 UAS root session and keyed successful agent-phase proxy inference observations; routing classification excluded."
+      "start": "2026-12-08T23:18:44Z",
+      "end": "2026-12-09T15:15:23Z",
+      "basis": "Matched successful Copilot attempts; timed version-1 UAS root and unique agent-phase successful keyed proxy observations excluding routing classification."
     },
     "goodness_of_fit": {
       "method": "in-sample KS, including jump limits",
-      "value": 0.08772
+      "value": 0.102368
     },
-    "simulator": {
-      "evidence_n": 27,
-      "synthetic_n": 4162,
-      "quantiles": {
-        "observed": {
-          "p5": 2637.8,
-          "p25": 5502,
-          "p50": 46305,
-          "p75": 74120,
-          "p95": 97225.6
-        },
-        "before": {
-          "p5": 5410.8,
-          "p25": 14954,
-          "p50": 25471,
-          "p75": 38867.5,
-          "p95": 82472.05
-        },
-        "after": {
-          "p5": 6472.15,
-          "p25": 17341,
-          "p50": 29132,
-          "p75": 44705.25,
-          "p95": 94669.55
-        }
-      },
-      "before_relative_error": {
-        "p50": -0.44993,
-        "p95": -0.15175
-      },
-      "after_relative_error": {
-        "p50": -0.37087,
-        "p95": -0.02629
-      }
-    },
+    "run_id": "48337731519",
+    "outcome": "proposed",
+    "fitted_at": "2026-12-09T15:43:01Z",
+    "source_repositories": [
+      "One configured public gh-aw upstream; coordinate omitted for privacy"
+    ],
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
     "retained_window_union": [
       {
         "start": "2026-12-08T14:58:39Z",
-        "end": "2026-12-09T08:25:22Z"
+        "end": "2026-12-09T15:15:23Z"
       }
     ],
     "rolling_fit": {
@@ -231,30 +196,51 @@
         ],
         "values": [
           2510,
-          2823.4694,
-          20770,
-          51929.456,
-          83644.9882,
-          103859.6422,
+          3670.0039,
+          24297.4856,
+          54323.0811,
+          82448.1757,
+          110552,
           139198
         ]
       },
       "quantiles": {
-        "p5": 2823.4694,
-        "p25": 20770,
-        "p50": 51929.456,
-        "p75": 83644.9882,
-        "p95": 103859.6422
+        "p5": 3670.0039,
+        "p25": 24297.4856,
+        "p50": 54323.0811,
+        "p75": 82448.1757,
+        "p95": 110552
       },
-      "sample_size": 53,
-      "retained_aggregate_n": 49,
-      "strictly_later_n": 4,
+      "sample_size": 63,
+      "retained_aggregate_n": 53,
+      "strictly_later_n": 10,
       "evidence_window": {
         "start": "2026-12-08T14:58:39Z",
-        "end": "2026-12-09T08:25:22Z",
-        "basis": "Actions creation time of identity-matched successful Copilot attempts with a timed, version-1 UAS root session and keyed successful agent-phase proxy inference observations; routing classification excluded."
+        "end": "2026-12-09T15:15:23Z",
+        "basis": "Matched successful Copilot attempts; timed version-1 UAS root and unique agent-phase successful keyed proxy observations excluding routing classification."
       },
-      "notes": "Approximate 30-day union: prior compatible marginal sketch and observations strictly later than its cutoff. Not a pooled joint fit."
+      "notes": "Previous compatible marginal sketch plus fresh samples strictly later than the old end. This approximation cannot refit joint parameters."
+    },
+    "simulator": {
+      "sample_size": 3086,
+      "before": {
+        "p5": 5623.25,
+        "p25": 15947.25,
+        "p50": 27188.5,
+        "p75": 43819,
+        "p95": 92204
+      },
+      "after": {
+        "p5": 5623.25,
+        "p25": 15947.25,
+        "p50": 27188.5,
+        "p75": 43819,
+        "p95": 92204
+      },
+      "relative_deviation": {
+        "p50": -0.21897,
+        "p95": -0.21379
+      }
     }
   }
 }

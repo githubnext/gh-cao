@@ -122,13 +122,6 @@
     }
   },
   "latest_measurement": {
-    "run_id": "48248525886",
-    "outcome": "no-change",
-    "fitted_at": "2026-12-09T07:11:49Z",
-    "source_repositories": [
-      "one configured public gh-aw source (coordinate omitted)"
-    ],
-    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
     "family": "bounded empirical inverse CDF",
     "parameters": {
       "probabilities": [
@@ -142,40 +135,85 @@
       ],
       "values": [
         167000,
-        444450,
-        522750,
-        620500,
-        734500,
-        950500,
-        1139000
+        447000,
+        521000,
+        617000,
+        773000,
+        935000,
+        1089000
       ]
     },
-    "sample_size": 44,
-    "evidence_window": {
-      "start": "2026-12-08T18:12:05Z",
-      "end": "2026-12-09T06:51:50Z",
-      "basis": "Actions creation time of selected completed attempts with a known conclusion and ordered provider timestamps"
-    },
     "quantiles": {
-      "p5": 444450,
-      "p25": 522750,
-      "p50": 620500,
-      "p75": 734500,
-      "p95": 950500
+      "p5": 447000,
+      "p25": 521000,
+      "p50": 617000,
+      "p75": 773000,
+      "p95": 935000
+    },
+    "sample_size": 41,
+    "evidence_window": {
+      "start": "2026-12-08T23:18:44Z",
+      "end": "2026-12-09T15:15:23Z",
+      "basis": "Completed attempts with known conclusion and ordered timestamps; updated_at minus started_at in ms."
     },
     "goodness_of_fit": {
-      "method": "in-sample KS distance (including jump limits)",
-      "value": 0.069478,
-      "lognormal_comparison_ks": 0.115157
+      "method": "in-sample KS, including jump limits",
+      "value": 0.099353
     },
+    "run_id": "48337731519",
+    "outcome": "proposed",
+    "fitted_at": "2026-12-09T15:43:01Z",
+    "source_repositories": [
+      "One configured public gh-aw upstream; coordinate omitted for privacy"
+    ],
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
     "retained_window_union": [
       {
         "start": "2026-12-07T14:14:48Z",
-        "end": "2026-12-09T06:51:50Z"
+        "end": "2026-12-09T15:15:23Z"
       }
     ],
+    "rolling_fit": {
+      "family": "bounded quantile sketch of weighted marginal CDF",
+      "parameters": {
+        "probabilities": [
+          0,
+          0.05,
+          0.25,
+          0.5,
+          0.75,
+          0.95,
+          1
+        ],
+        "values": [
+          167000,
+          465725.5435,
+          549000,
+          665631.1361,
+          814000,
+          997854.8387,
+          1139000
+        ]
+      },
+      "quantiles": {
+        "p5": 465725.5435,
+        "p25": 549000,
+        "p50": 665631.1361,
+        "p75": 814000,
+        "p95": 997854.8387
+      },
+      "sample_size": 80,
+      "retained_aggregate_n": 62,
+      "strictly_later_n": 18,
+      "evidence_window": {
+        "start": "2026-12-08T17:06:38Z",
+        "end": "2026-12-09T15:15:23Z",
+        "basis": "Completed attempts with known conclusion and ordered timestamps; updated_at minus started_at in ms."
+      },
+      "notes": "Previous compatible marginal sketch plus fresh samples strictly later than the old end. This approximation cannot refit joint parameters."
+    },
     "simulator": {
-      "sample_size": 8000,
+      "sample_size": 4932,
       "before": {
         "p5": 0,
         "p25": 0,
@@ -194,45 +232,6 @@
         "p50": -1,
         "p95": -1
       }
-    },
-    "rolling_fit": {
-      "family": "bounded quantile sketch of weighted marginal CDF",
-      "parameters": {
-        "probabilities": [
-          0,
-          0.05,
-          0.25,
-          0.5,
-          0.75,
-          0.95,
-          1
-        ],
-        "values": [
-          167000,
-          459000,
-          551663.0435,
-          655260.8696,
-          816000,
-          1012086.9565,
-          1139000
-        ]
-      },
-      "quantiles": {
-        "p5": 459000,
-        "p25": 551663.0435,
-        "p50": 655260.8696,
-        "p75": 816000,
-        "p95": 1012086.9565
-      },
-      "sample_size": 62,
-      "retained_aggregate_n": 46,
-      "strictly_later_n": 16,
-      "evidence_window": {
-        "start": "2026-12-08T17:06:38Z",
-        "end": "2026-12-09T06:51:50Z",
-        "basis": "Actions creation time of selected completed attempts with a known conclusion and ordered provider timestamps"
-      },
-      "notes": "Approximate union of the prior same-scope sketch and observations strictly later than its cutoff; not an exact pooled sample or a joint fit."
     }
   }
 }

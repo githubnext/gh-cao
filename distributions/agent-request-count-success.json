@@ -131,13 +131,6 @@
     }
   },
   "latest_measurement": {
-    "source_repositories": [
-      "One configured public gh-aw upstream; coordinate omitted for privacy"
-    ],
-    "fitted_at": "2026-12-09T08:46:34Z",
-    "run_id": "48262346399",
-    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-    "outcome": "no-change",
     "family": "bounded empirical inverse CDF",
     "parameters": {
       "probabilities": [
@@ -152,69 +145,41 @@
       "values": [
         5,
         5,
-        6.5,
+        7,
         14,
-        22,
-        37.5,
-        39
+        16,
+        28,
+        34
       ]
     },
     "quantiles": {
       "p5": 5,
-      "p25": 6.5,
+      "p25": 7,
       "p50": 14,
-      "p75": 22,
-      "p95": 37.5
+      "p75": 16,
+      "p95": 28
     },
-    "sample_size": 27,
+    "sample_size": 29,
     "evidence_window": {
-      "start": "2026-12-08T19:57:33Z",
-      "end": "2026-12-09T08:25:22Z",
-      "basis": "Actions creation time of identity-matched successful Copilot attempts with a timed, version-1 UAS root session and keyed successful agent-phase proxy inference observations; routing classification excluded."
+      "start": "2026-12-08T23:18:44Z",
+      "end": "2026-12-09T15:15:23Z",
+      "basis": "Matched successful Copilot attempts; timed version-1 UAS root and unique agent-phase successful keyed proxy observations excluding routing classification."
     },
     "goodness_of_fit": {
       "method": "in-sample KS, including jump limits",
-      "value": 0.17222
+      "value": 0.122414
     },
-    "simulator": {
-      "evidence_n": 27,
-      "synthetic_n": 4162,
-      "quantiles": {
-        "observed": {
-          "p5": 5,
-          "p25": 6.5,
-          "p50": 14,
-          "p75": 22,
-          "p95": 37.5
-        },
-        "before": {
-          "p5": 5,
-          "p25": 8,
-          "p50": 12,
-          "p75": 17,
-          "p95": 30
-        },
-        "after": {
-          "p5": 5,
-          "p25": 8,
-          "p50": 12,
-          "p75": 17,
-          "p95": 30
-        }
-      },
-      "before_relative_error": {
-        "p50": -0.14286,
-        "p95": -0.2
-      },
-      "after_relative_error": {
-        "p50": -0.14286,
-        "p95": -0.2
-      }
-    },
+    "run_id": "48337731519",
+    "outcome": "proposed",
+    "fitted_at": "2026-12-09T15:43:01Z",
+    "source_repositories": [
+      "One configured public gh-aw upstream; coordinate omitted for privacy"
+    ],
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
     "retained_window_union": [
       {
         "start": "2026-12-08T17:00:15Z",
-        "end": "2026-12-09T08:25:22Z"
+        "end": "2026-12-09T15:15:23Z"
       }
     ],
     "rolling_fit": {
@@ -231,30 +196,51 @@
         ],
         "values": [
           5,
-          5.1667,
-          9.6446,
-          16.0028,
-          23.1203,
-          36.347,
+          5.382,
+          10,
+          15.5137,
+          22,
+          35.7111,
           40
         ]
       },
       "quantiles": {
-        "p5": 5.1667,
-        "p25": 9.6446,
-        "p50": 16.0028,
-        "p75": 23.1203,
-        "p95": 36.347
+        "p5": 5.382,
+        "p25": 10,
+        "p50": 15.5137,
+        "p75": 22,
+        "p95": 35.7111
       },
-      "sample_size": 52,
-      "retained_aggregate_n": 48,
-      "strictly_later_n": 4,
+      "sample_size": 62,
+      "retained_aggregate_n": 52,
+      "strictly_later_n": 10,
       "evidence_window": {
         "start": "2026-12-08T17:00:15Z",
-        "end": "2026-12-09T08:25:22Z",
-        "basis": "Actions creation time of identity-matched successful Copilot attempts with a timed, version-1 UAS root session and keyed successful agent-phase proxy inference observations; routing classification excluded."
+        "end": "2026-12-09T15:15:23Z",
+        "basis": "Matched successful Copilot attempts; timed version-1 UAS root and unique agent-phase successful keyed proxy observations excluding routing classification."
       },
-      "notes": "Approximate 30-day union: prior compatible marginal sketch and observations strictly later than its cutoff. Not a pooled joint fit."
+      "notes": "Previous compatible marginal sketch plus fresh samples strictly later than the old end. This approximation cannot refit joint parameters."
+    },
+    "simulator": {
+      "sample_size": 3086,
+      "before": {
+        "p5": 5,
+        "p25": 8,
+        "p50": 12,
+        "p75": 18,
+        "p95": 30
+      },
+      "after": {
+        "p5": 5,
+        "p25": 8,
+        "p50": 12,
+        "p75": 18,
+        "p95": 30
+      },
+      "relative_deviation": {
+        "p50": -0.14286,
+        "p95": 0.07143
+      }
     }
   }
 }

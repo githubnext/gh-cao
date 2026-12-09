@@ -64,20 +64,14 @@
     "relative_deviation_after": {}
   },
   "latest_measurement": {
-    "run_id": "48248525886",
-    "outcome": "no-change",
-    "fitted_at": "2026-12-09T07:11:49Z",
-    "source_repositories": [
-      "one configured public gh-aw source (coordinate omitted)"
-    ],
-    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-    "family": null,
-    "parameters": {},
-    "sample_size": 44,
-    "evidence_window": {
-      "start": "2026-12-08T18:12:05Z",
-      "end": "2026-12-09T06:51:50Z",
-      "basis": "Actions creation time of selected completed attempts with a known conclusion and ordered provider timestamps"
+    "family": "discrete empirical categorical at provider precision",
+    "parameters": {
+      "counts": [
+        [
+          0,
+          41
+        ]
+      ]
     },
     "quantiles": {
       "p5": 0,
@@ -86,7 +80,23 @@
       "p75": 0,
       "p95": 0
     },
-    "goodness_of_fit": null,
+    "sample_size": 41,
+    "evidence_window": {
+      "start": "2026-12-08T23:18:44Z",
+      "end": "2026-12-09T15:15:23Z",
+      "basis": "Completed attempts with known conclusion and ordered timestamps; started_at minus created_at in ms."
+    },
+    "goodness_of_fit": {
+      "method": "in-sample KS, including jump limits",
+      "value": 0
+    },
+    "run_id": "48337731519",
+    "outcome": "proposed",
+    "fitted_at": "2026-12-09T15:43:01Z",
+    "source_repositories": [
+      "One configured public gh-aw upstream; coordinate omitted for privacy"
+    ],
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
     "retained_window_union": [
       {
         "start": "2026-12-07T16:25:03Z",
@@ -94,12 +104,12 @@
       },
       {
         "start": "2026-12-08T17:06:38Z",
-        "end": "2026-12-09T06:51:50Z"
+        "end": "2026-12-09T15:15:23Z"
       }
     ],
-    "notes": "No observed spread; not fitted as stochastic timing.",
+    "notes": "All observations have identical starts and creation times at provider precision. Provenance windows are unioned; no prior raw counts available for a compatible rolling fit. No generator change.",
     "simulator": {
-      "sample_size": 8000,
+      "sample_size": 4932,
       "before": {
         "p5": 0,
         "p25": 0,

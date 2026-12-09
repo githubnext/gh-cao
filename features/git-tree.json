@@ -1,0 +1,91 @@
+{
+  "id": "git-tree",
+  "kind": "api-surface",
+  "run_id": "48337731519",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Serve historical Git trees in the simulator",
+  "source_sha": "0927aa764af72b1c0ded37785063f26e0313fe99",
+  "observed_runs_for_context": 41,
+  "source_repositories": [
+    "One configured public gh-aw upstream; coordinate omitted for privacy"
+  ],
+  "evidence_window": {
+    "start": "2026-12-08T23:18:44Z",
+    "end": "2026-12-09T15:15:23Z",
+    "basis": "Completed attempts with known conclusion and ordered timestamps; updated_at minus started_at in ms."
+  },
+  "sample_size": 3018,
+  "family": null,
+  "goodness_of_fit": null,
+  "notes": "Protocol-only; no new random draw or real repository content. Existing history fixes compiler metadata and shares a snapshot across each repository revision. Comparisons below are synthetic before/after on the same cohort. Independent observational refresh is recorded in distributions/*.json.",
+  "before": {
+    "runs_per_revision": {
+      "sample_size": 3018,
+      "quantiles": {
+        "p5": 1,
+        "p25": 2,
+        "p50": 2,
+        "p75": 2,
+        "p95": 4
+      }
+    },
+    "tree_status": {
+      "sample_size": 3018,
+      "quantiles": {
+        "p5": 404,
+        "p25": 404,
+        "p50": 404,
+        "p75": 404,
+        "p95": 404
+      }
+    }
+  },
+  "after": {
+    "blob_bytes": {
+      "sample_size": 3018,
+      "quantiles": {
+        "p5": 87,
+        "p25": 87,
+        "p50": 87,
+        "p75": 87,
+        "p95": 87
+      }
+    },
+    "runs_per_revision": {
+      "sample_size": 3018,
+      "quantiles": {
+        "p5": 1,
+        "p25": 2,
+        "p50": 2,
+        "p75": 2,
+        "p95": 4
+      }
+    },
+    "tree_entries": {
+      "sample_size": 3018,
+      "quantiles": {
+        "p5": 3,
+        "p25": 3,
+        "p50": 3,
+        "p75": 3,
+        "p95": 3
+      }
+    },
+    "tree_status": {
+      "sample_size": 3018,
+      "quantiles": {
+        "p5": 200,
+        "p25": 200,
+        "p50": 200,
+        "p75": 200,
+        "p95": 200
+      }
+    }
+  },
+  "history": [
+    {
+      "run_id": "48337731519",
+      "outcome": "proposed"
+    }
+  ]
+}

@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "ede1092ab5bea49befe799abd6176195d0c7229e",
-  "run_id": "48262346399",
+  "source_sha": "0927aa764af72b1c0ded37785063f26e0313fe99",
+  "run_id": "48337731519",
   "outcome": "proposed",
-  "scan": "Compared recorded baseline to checkout using the GitHub compare read: two commits, one configuration-view logging change and repository installation simulator routing. Rechecked installation lookup and the nearby commit/ref/tree/blob routes against collectors. This proposal changes one Usage ZIP field calibration and no HTTP routes, pagination, quota, ETags, or artifact members.",
+  "scan": "GitHub compare from ede1092ab5bea49befe799abd6176195d0c7229e to checkout: four commits, none changed a consuming API call in the collector/server/CLI. Rechecked native inventory, App Git tree, repository memory and marketplace consumers. This proposal handles full-SHA root and subtree reads in the history REST API.",
   "common_http": {
     "faults": [
       "healthy",
@@ -21,7 +21,7 @@
       "Retry-After"
     ],
     "pagination": "History Link next on multi-page repository and run lists.",
-    "conditional_requests": "Ingestion repository, issue, and PR detail support response-derived ETags and bodyless 304 for matching If-None-Match (including weak/list/wildcard). Common quota and fault windows apply. Git ref revalidation is still not covered. Proposed direct workflow run detail also supports ETag/304. Proposed attempt job pages use the same response ETags and conditional GET behavior. Historical artifact listings use ETags and the redirect storage endpoint serves ZIP content with ETags; the no-store redirect has no ETag. Historical Git commit objects now support strong ETags and bodyless conditional 304 under the same middleware. Repository installation lookup shares the same conditional GET behavior and core repo quota."
+    "conditional_requests": "Ingestion repository, issue, and PR detail support response-derived ETags and bodyless 304 for matching If-None-Match (including weak/list/wildcard). Common quota and fault windows apply. Git ref revalidation is still not covered. Proposed direct workflow run detail also supports ETag/304. Proposed attempt job pages use the same response ETags and conditional GET behavior. Historical artifact listings use ETags and the redirect storage endpoint serves ZIP content with ETags; the no-store redirect has no ETag. Historical Git commit objects now support strong ETags and bodyless conditional 304 under the same middleware. Repository installation lookup shares the same conditional GET behavior and core repo quota. Historical Git trees support body-derived ETags and bodyless conditional 304 under the same middleware."
   },
   "entries": [
     {
@@ -156,8 +156,8 @@
       "backlog_id": "git-ref-revalidation"
     },
     {
-      "endpoint": "GET /repos/{owner}/{repo}/git/trees/{sha}?recursive=1",
-      "status": "missing",
+      "endpoint": "GET /repos/{owner}/{repo}/git/trees/{tree_sha}",
+      "status": "partial",
       "consuming_sources": [
         "server/internal/collectnative/inventory_source.go",
         "server/internal/githubapp/client.go",
@@ -165,8 +165,12 @@
         "server/internal/server/repository_memory.go",
         "server/internal/marketplace/resolve.go"
       ],
-      "coverage": "Ingestion simulator deliberately returns 404 for Git tree reads. Hosted inventory validates matching tree SHA, truncation, entry modes and bounded size.",
-      "backlog_id": "git-tree"
+      "coverage": "History serves the exact synthetic root SHA returned by Git commits and the fixture subtrees by full SHA. Presence of recursive enables traversal; omitted returns direct children. GitHub-shaped paths, types, modes, synthetic IDs, file size and URLs; never truncated for the bounded snapshot. GET only, not paginated, supports ETag/304, core quota and scenario faults. Branch/tag aliases, blob downloads and broader repository contents remain unsupported.",
+      "backlog_id": "git-tree-refs",
+      "simulator_sources": [
+        "server/internal/simulator/api.go",
+        "server/internal/simulator/history_git_tree.go"
+      ]
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/git/blobs/{sha}",
@@ -718,7 +722,7 @@
       "consuming_sources": [
         "server/internal/collectnative/inventory_source.go"
       ],
-      "coverage": "Ingestion history GET takes a full lowercase SHA from the same repository branch head or workflow history. Returns Git-shaped commit, parent and tree identities, actor and timestamp. Strong body ETag, weak/list/wildcard If-None-Match, 304, 404/405, shared rate headers/quota and fault windows, no pagination. Tree SHA is synthetic; tree, blob and ref reads are not added. Gateway/Fleet unchanged.",
+      "coverage": "Ingestion history GET takes a full lowercase SHA from the same repository branch head or workflow history. Returns Git-shaped commit, parent and tree identities, actor and timestamp. Strong body ETag, weak/list/wildcard If-None-Match, 304, 404/405, shared rate headers/quota and fault windows, no pagination. Tree SHA is synthetic; it resolves through the historical Git tree route; blob and ref reads remain unsupported. Gateway/Fleet unchanged.",
       "backlog_id": "git-commit-object",
       "simulator_sources": [
         "server/internal/simulator/api.go",

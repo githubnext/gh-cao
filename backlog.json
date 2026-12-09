@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "48262346399",
+  "run_id": "48337731519",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "One conditional session output-token calibration proposed; alternate to one API-surface feature next. Proxy clocks, request counts, and the residual token marginal gap remain separate.",
+  "last_kind": "api-surface",
+  "notes": "One API feature proposed: Git tree reads by full SHA. Next run should consider one realism feature. Fresh UAS and Actions timing comparisons did not change the generator.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -160,19 +160,19 @@
       "kind": "realism",
       "title": "Fit native workflow run elapsed time",
       "status": "todo",
-      "priority": 89,
-      "evidence": "44 completed attempts with ordered timestamps: elapsed p50/p95 620.5/950.5 s versus equal synthetic timestamps. Fit joint clocks, not an independent duration.",
+      "priority": 92,
+      "evidence": "41 completed attempts with ordered timestamps: elapsed p50/p95 617/935 s vs 0/0 from the simulator. Fit the joint provider/session clocks, not an independent duration.",
       "pr": null,
       "run_id": "48248525886",
       "latest_comparison": {
-        "run_id": "48248525886",
-        "sample_size": 44,
+        "run_id": "48337731519",
+        "sample_size": 41,
         "source": {
-          "p5": 444450,
-          "p25": 522750,
-          "p50": 620500,
-          "p75": 734500,
-          "p95": 950500
+          "p5": 447000,
+          "p25": 521000,
+          "p50": 617000,
+          "p75": 773000,
+          "p95": 935000
         },
         "simulator": {
           "p5": 0,
@@ -333,10 +333,12 @@
       "id": "git-tree",
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/git/trees/{sha}?recursive=1",
-      "status": "todo",
+      "status": "done",
       "priority": 60,
-      "evidence": "Needed after exact commit resolution. Hosted inventory validates matching tree SHA, truncation, entry modes and size; marketplace also consumes recursive Git tree reads.",
-      "pr": null
+      "evidence": "Full-SHA tree resolution for 3,018 synthetic revisions (0/3018 before, 3018/3018 after); existing PCG revision group distribution unchanged. Native inventory contract reads fixture contents through the resolved tree.",
+      "pr": "[simulator-realism] Serve historical Git trees in the simulator",
+      "outcome": "proposed",
+      "run_id": "48337731519"
     },
     {
       "id": "github-resource-quota",
@@ -676,11 +678,25 @@
       "evidence": "Fresh p50/p95 are within 20%; retained marginal sketch p50 still differs from simulation by 27%. Verify the mix by workload before changing request counts.",
       "run_id": "48262346399",
       "latest_comparison": {
-        "evidence_n": 27,
-        "synthetic_n": 4162,
-        "after_relative_error": {
+        "run_id": "48337731519",
+        "sample_size": 29,
+        "source": {
+          "p5": 5,
+          "p25": 7,
+          "p50": 14,
+          "p75": 16,
+          "p95": 28
+        },
+        "simulator": {
+          "p5": 5,
+          "p25": 8,
+          "p50": 12,
+          "p75": 18,
+          "p95": 30
+        },
+        "deviation": {
           "p50": -0.14286,
-          "p95": -0.2
+          "p95": 0.07143
         }
       }
     },
@@ -928,14 +944,14 @@
       "run_id": "48248525886",
       "evidence": "Fresh p50/p95 are within 20%; retain the cohort follow-up until replicated across workload groups.",
       "latest_comparison": {
-        "run_id": "48248525886",
-        "sample_size": 27,
+        "run_id": "48337731519",
+        "sample_size": 29,
         "source": {
           "p5": 5,
           "p25": 7,
           "p50": 13,
-          "p75": 18,
-          "p95": 27.7
+          "p75": 15,
+          "p95": 22.6
         },
         "simulator": {
           "p5": 4,
@@ -946,7 +962,7 @@
         },
         "deviation": {
           "p50": -0.07692,
-          "p95": -0.09747
+          "p95": 0.10619
         }
       }
     },
@@ -1052,18 +1068,42 @@
       "title": "Recheck the residual session output-token median after workload calibration",
       "status": "blocked",
       "priority": 92,
-      "evidence": "After fitting throughput, output-token p50 remains 37.1% low alongside a 42% low proxy-time p50. Requires a representative workload mix before touching the token model again.",
+      "evidence": "Fresh successful Copilot cohort n=29 has p50/p95 34811/117276.2 vs synthetic 27188.5/92204 (22% under at both). Inspect workload mix and the proxy clock together; single-source evidence is not a fleet fit.",
       "blocked_by": "proxy-session-latency-cohorts",
       "pr": null,
       "run_id": "48262346399",
       "latest_comparison": {
-        "evidence_n": 27,
-        "synthetic_n": 4162,
-        "after_relative_error": {
-          "p50": -0.37087,
-          "p95": -0.02629
+        "run_id": "48337731519",
+        "sample_size": 29,
+        "source": {
+          "p5": 2649.4,
+          "p25": 7643,
+          "p50": 34811,
+          "p75": 65592,
+          "p95": 117276.2
+        },
+        "simulator": {
+          "p5": 5623.25,
+          "p25": 15947.25,
+          "p50": 27188.5,
+          "p75": 43819,
+          "p95": 92204
+        },
+        "deviation": {
+          "p50": -0.21897,
+          "p95": -0.21379
         }
       }
+    },
+    {
+      "id": "git-tree-refs",
+      "kind": "api-surface",
+      "title": "Resolve Git tree refs by branch or tag",
+      "status": "todo",
+      "priority": 45,
+      "evidence": "Full-SHA tree reads cover the native collector; GitHub also permits ref names. Revisit once a consumer needs aliases and the simulator models branch/tag refs.",
+      "pr": null,
+      "run_id": "48337731519"
     }
   ]
 }
