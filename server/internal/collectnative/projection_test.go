@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"reflect"
 	"strings"
 	"testing"
@@ -144,17 +145,22 @@ func TestNativeCanonicalUnavailableCoverageAndBounds(t *testing.T) {
 		t.Fatal(err)
 	}
 	gaps := 0
+	summaries := map[string]bool{}
 	for _, row := range projection.Collections["audits"] {
 		if row["source"] != "cao-native" {
 			continue
 		}
 		gaps++
+		summaries[fmt.Sprint(row["summary"])] = true
 		if row["timestamp"] != nil || row["observedAt"] == nil || row["status"] != "unavailable" {
 			t.Fatal("missing source was hidden or gained an invented event clock")
 		}
 	}
 	if gaps != 2 {
 		t.Fatal("canonical consumer lost acquisition coverage gaps")
+	}
+	if len(summaries) != 2 || !summaries["Native collection evidence unavailable: session-unavailable"] {
+		t.Fatalf("coverage gaps are not distinguishable by their summary: %v", summaries)
 	}
 	if _, err := ProjectCanonical(t.Context(), evidence, published, Limits{Entries: 1}); !errors.Is(err, ErrCapacity) {
 		t.Fatal("canonical fanout exceeded its explicit row ceiling")
