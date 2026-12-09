@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-08-20-15-00",
       "outcome": "fixed",
       "note": "Evidence cells rendered [object Object]; renderWorkflowRunUrl now accepts run link objects."
+    },
+    {
+      "run_id": "48414161984",
+      "source_sha": "134653c64281c2c0566e23aad724ef29bc32dd21",
+      "evaluated_at": "2026-12-09-22-20-00",
+      "outcome": "pass",
+      "note": "Replay: Evidence links labelled with run ids and pointing at the run; fix held."
     }
   ]
 }

@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "experiments-observed-at-not-in-future",
+  "area": "experiments-evals-graders",
+  "task": "On Experiments and Runs, confirm that Observed at, Last observed and run end times are never dated after the current time",
+  "persona": "On-call SRE checking whether the freshest evidence is current",
+  "expected": "Newest observations are in the past; no 'in N minutes' timestamps and no run ended after now",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "observation-timestamps",
+    "path": "navigation-experiments-then-runs",
+    "data_condition": "newest-run-near-as-of"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "experiments-run-assignment-evidence-links",
+  "status": "active",
+  "created_run_id": "48414161984",
+  "runs": [
+    {
+      "run_id": "48414161984",
+      "source_sha": "134653c64281c2c0566e23aad724ef29bc32dd21",
+      "evaluated_at": "2026-12-09-22-20-00",
+      "outcome": "fixed",
+      "note": "Simulator ended newest runs after as_of (future 'in 4 minutes'); runs now start historyCompletionLag before as_of; verified 0/84 future ends."
+    }
+  ]
+}
