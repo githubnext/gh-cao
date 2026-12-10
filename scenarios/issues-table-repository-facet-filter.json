@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "issues-table-repository-facet-filter",
+  "area": "issues",
+  "task": "On Issues, narrow the issues table to one repository with the Repository column facet and check the rows against the Top repositories with issues chart",
+  "persona": "Engineering manager checking which repository's agent-created issues need follow-up",
+  "expected": "Table shows only that repository's issues (3 for repo-00002), route keeps the filter, Clear filters restores all rows",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "issues-by-repository",
+    "path": "issues-table-column-facet",
+    "data_condition": "single-repository-selected"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "issues-status-open-closed-distribution",
+  "status": "active",
+  "created_run_id": "48460189508",
+  "runs": [
+    {
+      "run_id": "48460189508",
+      "source_sha": "e85d2c126a0c3e88e90dd9fff1039bab72ccea5e",
+      "evaluated_at": "2026-12-10-03-20-00",
+      "outcome": "expected-empty",
+      "note": "Facet filter gave 3 of 3 rows matching chart and Clear filters restored 13; only Unknown status (known simulator limitation); no error spans."
+    }
+  ]
+}

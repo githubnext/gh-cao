@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-08-13-30-00",
       "outcome": "fixed",
       "note": "Run IDs were plain text: scalar run-link lacked label; synthesized label in postgresx entityFieldValue; links render after fix."
+    },
+    {
+      "run_id": "48460189508",
+      "source_sha": "e85d2c126a0c3e88e90dd9fff1039bab72ccea5e",
+      "evaluated_at": "2026-12-10-03-20-00",
+      "outcome": "fixed",
+      "note": "Replay: Run IDs in tool Runs tab link to GitHub Actions runs (107 calls match MCPs page); earlier fix held; no error spans."
     }
   ]
 }
