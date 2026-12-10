@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "repositories-table-text-filter-status-facet",
+  "area": "repositories",
+  "task": "On Repositories, switch to the table view, filter rows by text for one repository, apply the Status facet, then a no-match text, and confirm result counts",
+  "persona": "DevOps lead looking for one repository needing attention",
+  "expected": "Table narrows with accurate result counts; no-match shows 0 results; clearing restores all rows",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "repositories-table-filters",
+    "path": "navigation-repositories-view-mode-toggle-table",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "repositories-table-failure-rate-sort",
+  "status": "active",
+  "created_run_id": "48515270205",
+  "runs": [
+    {
+      "run_id": "48515270205",
+      "source_sha": "b9427d080be9aff6c75afa21ff77e577a559fb28",
+      "evaluated_at": "2026-12-10-10-00-00",
+      "outcome": "pass",
+      "note": "Text filter 1 of 1, status facet 3 of 3, no-match 0 of 0, clear restores 3; no error spans."
+    }
+  ]
+}

@@ -81,6 +81,13 @@
       "evaluated_at": "2026-12-10-09-30-00",
       "outcome": "blocked",
       "note": "Replay: still 100% Unknown (13/13); no error spans. Also found issue-state compare is case-sensitive (equals-any OPEN/CLOSED), lowercase GitHub states would show Unknown; query lives in dashboard-fragments, outside boundary."
+    },
+    {
+      "run_id": "48515270205",
+      "source_sha": "b9427d080be9aff6c75afa21ff77e577a559fb28",
+      "evaluated_at": "2026-12-10-10-00-00",
+      "outcome": "blocked",
+      "note": "Replay: still 100% Unknown (13/13); cao.issues.state NULL, outcomes table empty; lifecycle host check and missing issue-state flow keep it outside boundary; no error spans."
     }
   ]
 }
