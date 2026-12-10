@@ -148,7 +148,13 @@ func historyAttemptZIPClocks(t *testing.T, archive []byte) (start time.Time, del
 	if err != nil || closeErr != nil {
 		t.Fatalf("cannot read step log: %v, %v", err, closeErr)
 	}
-	lines := strings.Split(strings.TrimSuffix(string(content), "\n"), "\n")
+	start, delay, duration = historyStepLogClocks(t, string(content))
+	return start, delay, duration, string(content)
+}
+
+func historyStepLogClocks(t *testing.T, log string) (start time.Time, delay, duration int) {
+	t.Helper()
+	lines := strings.Split(strings.TrimSuffix(log, "\n"), "\n")
 	if len(lines) != 3 {
 		t.Fatalf("log has %d lines; want 3", len(lines))
 	}
@@ -156,13 +162,14 @@ func historyAttemptZIPClocks(t *testing.T, archive []byte) (start time.Time, del
 	var previous time.Time
 	for i := range clocks {
 		stamp, _, _ := strings.Cut(lines[i], " ")
-		clocks[i], err = time.Parse(time.RFC3339Nano, stamp)
+		parsed, err := time.Parse(time.RFC3339Nano, stamp)
+		clocks[i] = parsed
 		if err != nil || !clocks[i].After(previous) {
 			t.Fatalf("invalid or out-of-order step log clock at line %d: %v", i+1, err)
 		}
 		previous = clocks[i]
 	}
-	return clocks[0], int(clocks[1].Sub(clocks[0]).Milliseconds()), int(clocks[2].Sub(clocks[0]).Milliseconds()), string(content)
+	return clocks[0], int(clocks[1].Sub(clocks[0]).Milliseconds()), int(clocks[2].Sub(clocks[0]).Milliseconds())
 }
 
 func TestHistoryAttemptLogTimingDistribution(t *testing.T) {

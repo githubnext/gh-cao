@@ -102,6 +102,11 @@ func TestSimulatorUASNativeCollection(t *testing.T) {
 				}
 				ordinal := int(evidence.Identity.RunID - 1)
 				conclusion := scenario.HistoricalRun(ordinal/3, ordinal%3).Conclusion
+				wantJobLog := conclusion != nil && (*conclusion == "success" || *conclusion == "failure")
+				if hasGap := slices.Contains(evidence.Gaps, "job-log-unavailable"); hasGap != !wantJobLog ||
+					slices.Contains(evidence.Gaps, "invalid-job-log") || slices.Contains(evidence.Gaps, "unsupported-job-log") {
+					t.Fatalf("unexpected job log coverage: want log=%v gaps=%v", wantJobLog, evidence.Gaps)
+				}
 				if conclusion == nil {
 					runs := projection.Collections["runs"]
 					if len(runs) != 1 || runs[0]["aicTotal"] != nil || runs[0]["inputTokens"] != nil {
@@ -109,17 +114,28 @@ func TestSimulatorUASNativeCollection(t *testing.T) {
 					}
 					continue
 				}
+				annotations, _ := evidence.Run["actions_annotations"].([]any)
 				if *conclusion == "failure" {
 					failures++
 					audit, _ := evidence.Run["audit"].(map[string]any)
 					diagnostics, _ := audit["errors"].([]any)
-					if slices.Contains(evidence.Gaps, "workflow-step-logs-unavailable") || !slices.Contains(evidence.Gaps, "job-log-unavailable") || len(diagnostics) != 1 {
-						t.Fatalf("expected step validation but no per-job stdout: gaps=%v diagnostics=%v", evidence.Gaps, diagnostics)
+					if slices.Contains(evidence.Gaps, "workflow-step-logs-unavailable") || len(diagnostics) != 1 {
+						t.Fatalf("expected separate step validation: gaps=%v diagnostics=%v", evidence.Gaps, diagnostics)
 					}
 					diagnostic, _ := diagnostics[0].(map[string]any)
 					if diagnostic["type"] != "step_failure" || diagnostic["message"] != "Actions step reported an error" {
 						t.Fatalf("step annotation did not become a safe diagnostic: %v", diagnostic)
 					}
+					var annotation map[string]any
+					if len(annotations) == 1 {
+						annotation, _ = annotations[0].(map[string]any)
+					}
+					if annotation["code"] != "actions_error" || fmt.Sprint(annotation["job_id"]) != strconv.FormatInt(evidence.Identity.RunID, 10) ||
+						fmt.Sprint(annotation["line"]) != "3" || strings.Contains(string(content), "Synthetic agent execution failed.") {
+						t.Fatalf("expected the job error location without runner stdout: %v", annotations)
+					}
+				} else if len(annotations) != 0 {
+					t.Fatalf("unexpected job annotations: %v", annotations)
 				}
 				for _, collection := range []string{"runs", "skills"} {
 					if len(projection.Collections[collection]) != 1 {

@@ -21,6 +21,7 @@ func (s Scenario) serveHistoryAttemptJobs(writer http.ResponseWriter, request *h
 	}
 	// The existing scenario represents only the agent job. Do not infer other
 	// runner jobs or a step inventory from partial agent-session evidence.
+	// The per-job log route resolves this job by its run ID.
 	sha := s.historyRunSHA(index, offset)
 	if sha == "" {
 		writeNotFound(writer)

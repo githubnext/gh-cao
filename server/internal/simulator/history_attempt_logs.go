@@ -1,8 +1,6 @@
 package simulator
 
 import (
-	"archive/zip"
-	"bytes"
 	"fmt"
 	"math/rand/v2"
 	"net/http"
@@ -21,7 +19,11 @@ func historyAgentLoopDelay(run HistoricalRun, seed int64) time.Duration {
 	return time.Duration(historyClockQuantile(rng.Float64(), [7]int{103, 114, 128, 150, 162, 185, 186})) * time.Millisecond
 }
 
-func historyAttemptLogArchive(run HistoricalRun, seed int64) ([]byte, error) {
+const historyAgentStepLogName = "agent/1_Run agent.txt"
+
+// Both downloads expose the same checkpoints for the single modeled agent step.
+// The attempt endpoint wraps the text in a ZIP; the job endpoint serves plain text.
+func historyAgentStepLog(run HistoricalRun, seed int64) ([]byte, error) {
 	_, times, err := buildHistorySession("", run, seed, false)
 	if err != nil {
 		return nil, err
@@ -34,20 +36,16 @@ func historyAttemptLogArchive(run HistoricalRun, seed int64) ([]byte, error) {
 	// One step-file fixture for the modeled agent job, not a replay of
 	// runner stdout or a fitted count of steps or error annotations.
 	const layout = "2006-01-02T15:04:05.000Z"
-	var content bytes.Buffer
-	archive := zip.NewWriter(&content)
-	entry, err := archive.Create("agent/1_Run agent.txt")
+	return fmt.Appendf(nil, "%s Agent execution started.\n%s Agent loop started.\n%s %s\n",
+		times.start.Format(layout), loop.Format(layout), times.end.Format(layout), result), nil
+}
+
+func historyAttemptLogArchive(run HistoricalRun, seed int64) ([]byte, error) {
+	log, err := historyAgentStepLog(run, seed)
 	if err != nil {
 		return nil, err
 	}
-	if _, err := fmt.Fprintf(entry, "%s Agent execution started.\n%s Agent loop started.\n%s %s\n",
-		times.start.Format(layout), loop.Format(layout), times.end.Format(layout), result); err != nil {
-		return nil, err
-	}
-	if err := archive.Close(); err != nil {
-		return nil, err
-	}
-	return content.Bytes(), nil
+	return historyArtifactZIP(map[string][]byte{historyAgentStepLogName: log}, historyAgentStepLogName)
 }
 
 func (s Scenario) serveHistoryAttemptLogs(w http.ResponseWriter, r *http.Request, repository, rawID, rawAttempt, storageOrigin string) {
@@ -57,17 +55,7 @@ func (s Scenario) serveHistoryAttemptLogs(w http.ResponseWriter, r *http.Request
 		writeNotFound(w)
 		return
 	}
-	if r.Method != http.MethodGet {
-		w.Header().Set("Allow", http.MethodGet)
-		writeHistoryRunsError(w, http.StatusMethodNotAllowed, "Method Not Allowed")
-		return
-	}
-	if run.Conclusion == nil || (*run.Conclusion != "success" && *run.Conclusion != "failure") {
-		writeNotFound(w)
-		return
-	}
-	if _, expired := s.History.historyArchiveExpiry(run); expired {
-		writeHistoryRunsError(w, http.StatusGone, "Synthetic attempt logs have expired")
+	if !s.allowHistoryLogDownload(w, r, run, "Synthetic attempt logs have expired") {
 		return
 	}
 	if storageOrigin != "" {

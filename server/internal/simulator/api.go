@@ -182,6 +182,16 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 						return
 					}
 				}
+				if len(parts) >= 4 && parts[2] == "actions" && parts[3] == "jobs" {
+					setRateHeaders(writer, rate)
+					if len(parts) == 6 && parts[5] == "logs" {
+						scenario.serveHistoryJobLog(writer, request, name, parts[4], artifactStorageOrigin)
+					} else {
+						writer.Header().Set("Content-Type", "application/json")
+						writeNotFound(writer)
+					}
+					return
+				}
 				if len(parts) == 6 && parts[2] == "actions" && parts[3] == "runs" && parts[5] == "artifacts" {
 					setRateHeaders(writer, rate)
 					scenario.serveHistoryRunArtifacts(writer, request, name, parts[4])
@@ -244,10 +254,6 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 			setRateHeaders(writer, rate)
 			writer.Header().Set("Content-Type", "application/json")
 			if err != nil {
-				if errors.Is(err, errHistoryArtifactNotFound) {
-					writeNotFound(writer)
-					return
-				}
 				writer.WriteHeader(http.StatusBadRequest)
 				_ = json.NewEncoder(writer).Encode(map[string]string{"message": err.Error()})
 				return
