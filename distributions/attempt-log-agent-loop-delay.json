@@ -34,11 +34,11 @@
     "basis": "Actions creation time of identity-matched Copilot version-1 UAS and completed Actions attempts with ordered root clocks"
   },
   "source_repositories": [
-    "One canonical public gh-aw upstream; coordinate omitted for privacy"
+    "source-1 (canonical public gh-aw upstream; redirected alias deduplicated)"
   ],
   "fitted_at": "2026-12-10T04:49:35Z",
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "run_id": "48473279491",
+  "run_id": "48530686060",
   "outcome": "proposed",
   "goodness_of_fit": {
     "method": "in-sample KS, including jump limits, before integer output rounding",
@@ -56,5 +56,65 @@
       "p95": 185
     }
   },
-  "notes": "Proxy for a synthetic checkpoint: first root assistant turn minus root session start. No runner step logs were available. The checkpoint shares the session start, the file terminal timestamp shares the session end, and the marker delay uses its own sampling stream. The observed sample includes 31 successes and four failures; the failure cohort is too small for its own fit."
+  "notes": "Proxy for a synthetic checkpoint: first root assistant turn minus root session start. No runner step logs were available. The checkpoint shares the session start, the file terminal timestamp shares the session end, and the marker delay uses its own sampling stream. The observed sample includes 31 successes and four failures; the failure cohort is too small for its own fit.",
+  "retained_window_union": [
+    {
+      "start": "2026-12-10T01:00:00Z",
+      "end": "2026-12-10T10:00:00Z"
+    }
+  ],
+  "latest_validation": {
+    "run_id": "48530686060",
+    "measured_at": "2026-12-10T11:08:47Z",
+    "sample_size": 22,
+    "evidence_window": {
+      "start": "2026-12-10T01:00:00Z",
+      "end": "2026-12-10T10:00:00Z",
+      "basis": "Actions creation hour bounds rounded outward"
+    },
+    "quantiles_ms": {
+      "p5": 106.15,
+      "p25": 127.75,
+      "p50": 147.5,
+      "p75": 156,
+      "p95": 173.55
+    },
+    "goodness_of_fit": {
+      "method": "Existing fit KS on current UAS proxy slice (overlap with training window; not an independent holdout)",
+      "value": 0.1477
+    },
+    "current_slice_diagnostic_refit": {
+      "family": "bounded empirical inverse CDF (linear interpolation)",
+      "parameters": {
+        "probabilities": [
+          0,
+          0.05,
+          0.25,
+          0.5,
+          0.75,
+          0.95,
+          1
+        ],
+        "values_ms": [
+          103,
+          106.15,
+          127.75,
+          147.5,
+          156,
+          173.55,
+          180
+        ]
+      },
+      "goodness_of_fit": {
+        "method": "in-sample KS",
+        "value": 0.0842
+      }
+    },
+    "relative_deviation_after": {
+      "p50": 0.02373,
+      "p95": 0.06598
+    },
+    "policy": "Keep the existing production fit. Preserve overlapping evidence windows without summing samples or pooling quantiles from retained aggregates. This measures UAS checkpoint timing, not provider stdout."
+  },
+  "simulator_feature_ref": "features/job-logs.json"
 }

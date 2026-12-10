@@ -1,0 +1,88 @@
+{
+  "id": "job-logs",
+  "kind": "api-surface",
+  "run_id": "48530686060",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Serve synthetic Actions job logs",
+  "source_sha": "3aee57ef2d5f4e58b9a8265ff194ddf0044f7dd1",
+  "source_repositories": [
+    "source-1 (canonical public gh-aw upstream; redirected alias deduplicated)"
+  ],
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "evidence_window": {
+    "start": "2026-12-10T01:00:00Z",
+    "end": "2026-12-10T10:00:00Z",
+    "basis": "Actions creation hour bounds rounded outward"
+  },
+  "sample_size": 22,
+  "stdout_sample_size": 0,
+  "parameters": {
+    "probabilities": [
+      0,
+      0.05,
+      0.25,
+      0.5,
+      0.75,
+      0.95,
+      1
+    ],
+    "values_ms": [
+      103,
+      114,
+      128,
+      150,
+      162,
+      185,
+      186
+    ]
+  },
+  "goodness_of_fit": {
+    "method": "Existing fit KS on current UAS proxy slice (overlap with training window; not an independent holdout)",
+    "value": 0.1477
+  },
+  "simulator": {
+    "sample_size": 4000,
+    "seed": 42,
+    "quantile_method": "sorted index floor((n-1)*p)",
+    "available_before": 0,
+    "available_after": 2410,
+    "checkpoint_quantiles_before_ms": null,
+    "checkpoint_quantiles_after_ms": {
+      "p5": 114,
+      "p25": 128,
+      "p50": 151,
+      "p75": 162,
+      "p95": 185
+    },
+    "stdout_fixture_quantiles_before_bytes": null,
+    "stdout_fixture_quantiles_after_bytes": {
+      "p5": 147,
+      "p25": 147,
+      "p50": 147,
+      "p75": 147,
+      "p95": 163
+    },
+    "attempt_zip_checkpoint_quantiles_before_ms": {
+      "p5": 114,
+      "p25": 128,
+      "p50": 151,
+      "p75": 162,
+      "p95": 185
+    },
+    "attempt_zip_checkpoint_quantiles_after_ms": {
+      "p5": 114,
+      "p25": 128,
+      "p50": 151,
+      "p75": 162,
+      "p95": 185
+    }
+  },
+  "notes": "Uses the same clocks, seed stream, closed text, and retention as the existing attempt log. Distinct text and ZIP representations; the native collector projects only annotation class/location and preserves independent attempt validation. Full job topology and complete stdout remain partial.",
+  "history": [
+    {
+      "run_id": "48530686060",
+      "outcome": "proposed",
+      "at": "2026-12-10T11:08:47Z"
+    }
+  ]
+}

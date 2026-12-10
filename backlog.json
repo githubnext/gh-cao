@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "48520169339",
+  "run_id": "48530686060",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "One proposal: place successful root sessions within the existing Actions run timing envelope. API surface is next. Receipt API coverage is now on the base. Other candidates are diagnostics only.",
+  "last_kind": "api-surface",
+  "notes": "One proposal: scoped, retained Actions job logs from the modeled agent step. Realism is next. Current timing evidence did not exceed the 20% p50/p95 drift threshold for the checkpoint.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -415,10 +415,12 @@
       "id": "job-logs",
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/actions/jobs/{id}/logs",
-      "status": "todo",
+      "status": "done",
       "priority": 82,
-      "evidence": "History deliberately gives 404; no runner-log text or redirect.",
-      "pr": null
+      "evidence": "The native auditor now reads exact-job text, directly or through local HTTPS storage. 2,410/4,000 synthetic requests returned stdout; current root timing proxy n=22, KS=0.1477 with the unchanged fit. No actual runner stdout was mined; see features/job-logs.json.",
+      "pr": "[simulator-realism] Serve synthetic Actions job logs",
+      "run_id": "48530686060",
+      "outcome": "proposed"
     },
     {
       "id": "latest-release-read",
@@ -1280,6 +1282,17 @@
       "run_id": "48520169339",
       "pr": null,
       "evidence": "Pre/post p95 266/265 s observed versus 320/380 s generated. Existing pooled remainder retains older heavy tails; the new fraction transfers poorly between the two anonymous workflows (holdout KS 0.62–0.65). Only two failed attempts had matched root clocks. Collect broader nonoverlapping paired windows and a supported cohort mapping."
+    },
+    {
+      "id": "job-log-full-runner-output",
+      "kind": "api-surface",
+      "title": "Cover additional runner jobs and steps in per-job logs",
+      "status": "blocked",
+      "priority": 47,
+      "evidence": "Depends on attempt-job-topology and exact-job runner log evidence. Snapshot had 0 stdout samples; standalone synthetic diagnostics remain partial.",
+      "pr": null,
+      "run_id": "48530686060",
+      "outcome": "blocked"
     }
   ]
 }

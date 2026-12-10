@@ -1,0 +1,21 @@
+{
+  "run_id": "48530686060",
+  "outcome": "no-change",
+  "family": null,
+  "parameters": null,
+  "quantiles": null,
+  "sample_size": 0,
+  "evidence_window": {
+    "start": "2026-12-09T23:00:00Z",
+    "end": "2026-12-10T10:00:00Z",
+    "basis": "Actions creation hour bounds rounded outward"
+  },
+  "source_repositories": [
+    "source-1 (canonical public gh-aw upstream; redirected alias deduplicated)"
+  ],
+  "fitted_at": null,
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "goodness_of_fit": null,
+  "note": "No stdout, step archives or populated job details in the 32 completed attempt summaries; no fit for log sizes or annotation rates. See attempt-log-agent-loop-delay.json for the bounded UAS timing proxy.",
+  "simulator_feature_ref": "features/job-logs.json"
+}
