@@ -20,13 +20,6 @@
   "created_run_id": "48224449692",
   "runs": [
     {
-      "run_id": "48232000245",
-      "source_sha": "950e27b688d240fcecd09fea20e242e5b7ff4b0f",
-      "evaluated_at": "2026-12-09-05-30-00",
-      "outcome": "blocked",
-      "note": "Re-check: still 100% Unknown; cao.issues.state NULL, no acquisition outcomes in a short-lived stack, RecordOutcome never updates issues rows; outside boundary."
-    },
-    {
       "run_id": "48236371630",
       "source_sha": "950e27b688d240fcecd09fea20e242e5b7ff4b0f",
       "evaluated_at": "2026-12-09-06-10-00",
@@ -88,6 +81,13 @@
       "evaluated_at": "2026-12-10-11-25-00",
       "outcome": "blocked",
       "note": "Replay: still 100% Unknown (13/13); $issues rows carry no state fields; simulator serves only open objects, lifecycle host check and metadata allowlist keep it outside boundary; no error spans."
+    },
+    {
+      "run_id": "48556818641",
+      "source_sha": "3aee57ef2d5f4e58b9a8265ff194ddf0044f7dd1",
+      "evaluated_at": "2026-12-10-13-50-00",
+      "outcome": "blocked",
+      "note": "Replay: still 100% Unknown (13/13); issues.state NULL, outcomes table empty, no error spans; outside boundary."
     }
   ]
 }

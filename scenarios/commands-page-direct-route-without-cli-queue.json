@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "commands-page-direct-route-without-cli-queue",
+  "area": "navigation",
+  "task": "Open the Commands, Command and Governance routes directly by hash and look for matching navigation entries",
+  "persona": "Platform engineer bookmarking the durable commands queue",
+  "expected": "Pages gated on cli-queue/admin capability are omitted and direct links fall back to the default available page without error",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "capability-gated-pages",
+    "path": "direct-hash-route-gated-pages",
+    "data_condition": "no-cli-queue-capability"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "navigation-deep-links-back-forward-unknown-routes",
+  "status": "active",
+  "created_run_id": "48556818641",
+  "runs": [
+    {
+      "run_id": "48556818641",
+      "source_sha": "3aee57ef2d5f4e58b9a8265ff194ddf0044f7dd1",
+      "evaluated_at": "2026-12-10-13-50-00",
+      "outcome": "expected-empty",
+      "note": "All three routes fall back to Overview; no nav entry; matches spec; no error spans."
+    }
+  ]
+}
