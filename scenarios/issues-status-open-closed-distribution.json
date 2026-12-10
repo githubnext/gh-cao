@@ -20,13 +20,6 @@
   "created_run_id": "48224449692",
   "runs": [
     {
-      "run_id": "48224449692",
-      "source_sha": "0a0d30577d7ac2d8b7f9fb085c3739ee33170858",
-      "evaluated_at": "2026-12-09-04-20-00",
-      "outcome": "blocked",
-      "note": "Status pie 100% Unknown (13/13): issues rows carry no state/closed fields; native collector does not enrich issue state into issues and simulator session events omit it; fix needs a new outcome-to-issue data flow outside boundary; no error spans."
-    },
-    {
       "run_id": "48229191943",
       "source_sha": "950e27b688d240fcecd09fea20e242e5b7ff4b0f",
       "evaluated_at": "2026-12-09-04-58-00",
@@ -88,6 +81,13 @@
       "evaluated_at": "2026-12-10-10-00-00",
       "outcome": "blocked",
       "note": "Replay: still 100% Unknown (13/13); cao.issues.state NULL, outcomes table empty; lifecycle host check and missing issue-state flow keep it outside boundary; no error spans."
+    },
+    {
+      "run_id": "48519291011",
+      "source_sha": "b9427d080be9aff6c75afa21ff77e577a559fb28",
+      "evaluated_at": "2026-12-10-10-30-00",
+      "outcome": "blocked",
+      "note": "Replay: still 100% Unknown (13/13); issues rows carry no state fields; simulator/collector omit issue status and lifecycle repair is outside boundary; no journey error spans."
     }
   ]
 }

@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "firewall-mobile-viewport-blocked-domain-totals-match-source",
+  "area": "firewall",
+  "task": "At a 390x844 viewport open Firewall, read the blocked-domain ranking, open the top domain and its Runs tab, and compare counts with the canonical domains source",
+  "persona": "On-call security engineer triaging blocked egress from a phone",
+  "expected": "No horizontal overflow; ranking total equals canonical denied requests; related runs count equals blocked request count; run links go to Actions",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "blocked-domain-ranking-mobile",
+    "path": "navigation-firewall-to-domain-insights-to-runs",
+    "data_condition": "mobile-viewport-default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "firewall-domain-runs-drilldown-default",
+  "status": "active",
+  "created_run_id": "48519291011",
+  "runs": [
+    {
+      "run_id": "48519291011",
+      "source_sha": "b9427d080be9aff6c75afa21ff77e577a559fb28",
+      "evaluated_at": "2026-12-10-10-30-00",
+      "outcome": "pass",
+      "note": "Ranking 32 blocked over 8 domains matches domains source; top domain 15/15 runs rows with working links; no overflow; no journey error spans."
+    }
+  ]
+}
