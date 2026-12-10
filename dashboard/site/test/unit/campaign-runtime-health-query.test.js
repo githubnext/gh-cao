@@ -316,3 +316,22 @@ it('counts retained workflow reports by status in the worker query', () => {
   ).sort()).toEqual(['o/r:a.md:pending:2', 'o/r:a.md:unknown:1', 'o/r:b.md:pending:1']);
   expect(result['workflow-report-status-counts'].rows[0].reports).toBe(2);
 });
+
+it('counts retained campaign reports by status in the worker query', () => {
+  const query = dashboard.queries.find(
+    (/** @type {{ name?: string }} */ candidate) => candidate.name === 'campaign-report-status-counts'
+  );
+  const reports = [
+    { campaign: 'a', 'safe-output': 's1', 'outcome-status': 'pending' },
+    { campaign: 'a', 'safe-output': 's2', 'outcome-status': 'pending' },
+    { campaign: 'a', 'safe-output': 's3', 'outcome-status': 'unknown' },
+    { campaign: 'b', 'safe-output': 's4', 'outcome-status': 'pending' }
+  ];
+  const result = executeDashboardQueries([query], {
+    'campaign-reports': { source: 'campaign-reports', metadata, rows: reports }
+  }, ['campaign-report-status-counts']);
+  expect(result['campaign-report-status-counts'].rows.map(
+    (/** @type {Record<string, unknown>} */ row) => `${row.campaign}:${row['outcome-status']}:${row.reports}`
+  ).sort()).toEqual(['a:pending:2', 'a:unknown:1', 'b:pending:1']);
+  expect(result['campaign-report-status-counts'].rows[0].reports).toBe(2);
+});

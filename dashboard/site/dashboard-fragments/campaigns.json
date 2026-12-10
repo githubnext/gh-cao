@@ -344,6 +344,37 @@
       ]
     },
     {
+      "name": "campaign-report-status-counts",
+      "subject": "Count retained campaign reports by recorded disposition.",
+      "objective": "Identify reports that need follow-up in their durable output records.",
+      "acceptance": "Each count equals the rows in campaign-reports for the same campaign and outcome-status; missing status stays labeled unknown, and report counts are not verified impact.",
+      "description": "Worker-side distribution of retained campaign reports by recorded status.",
+      "from": "campaign-reports",
+      "aggregate": {
+        "by": [
+          "campaign",
+          "outcome-status"
+        ],
+        "values": [
+          {
+            "field": "safe-output",
+            "as": "reports",
+            "reducer": "count"
+          }
+        ]
+      },
+      "order-by": [
+        {
+          "field": "reports",
+          "direction": "desc"
+        },
+        {
+          "field": "outcome-status",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
       "name": "campaign-worker-issues",
       "subject": "Project issue outcomes created by campaign worker workflows.",
       "objective": "Choose a campaign worker issue whose current recorded disposition needs review.",
@@ -1671,7 +1702,7 @@
           "acceptance": "The reported status is checked against its source record and is not treated as verified impact.",
           "description": "The disposition of durable outputs is the leading outcome signal for this campaign.",
           "data": {
-            "source": "campaign-reports",
+            "source": "campaign-report-status-counts",
             "route-field": "campaign"
           },
           "mark": "chart",
@@ -1684,9 +1715,8 @@
               "title": "Status"
             },
             "y": {
-              "field": "safe-output",
+              "field": "reports",
               "type": "quantitative",
-              "aggregate": "count",
               "title": "Reports"
             }
           }

@@ -768,6 +768,7 @@ test('data worker avoids unavailable legacy boundaries on initial and navigated 
       'usage',
       'outcomes',
       'workflow-report-status-counts',
+      'campaign-report-status-counts',
       'findings',
       'security-findings',
       'detection-observations',
@@ -813,6 +814,10 @@ test('data worker avoids unavailable legacy boundaries on initial and navigated 
       expect.objectContaining({
         'workflow-route': expect.stringContaining('githubnext/gh-cao:'), 'outcome-status': expect.any(String), reports: 1
       })
+    ]);
+    expect(payload['campaign-report-status-counts'].metadata.availability).not.toBe('unavailable');
+    expect(payload['campaign-report-status-counts'].rows).toEqual([
+      expect.objectContaining({ campaign: expect.any(String), 'outcome-status': expect.any(String), reports: 1 })
     ]);
     expect(payload['security-findings'].rows).toEqual([]);
     expect(payload['work-items'].rows).toEqual([
