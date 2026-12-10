@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "repository-insights-window-narrow-matches-runs-tab",
+  "area": "repositories",
+  "task": "Open one repository's Insights tab, read the daily run conclusion chart, then narrow the horizon from 1 week to 24h, 6h and 1h and compare with the repository Runs tab and direct run counts",
+  "persona": "Release engineer checking one repository's run health over narrowing horizons",
+  "expected": "Chart counts per day and conclusion match the Runs tab and the runs source for each horizon; single-point windows show an honest not-enough-data state",
+  "dimensions": {
+    "time_window": "switch-1w-24h-6h-1h",
+    "entity": "repository-insights-run-health",
+    "path": "repositories-to-detail-insights-tab",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "repository-runs-tab-conclusion-filter-24h-window",
+  "status": "active",
+  "created_run_id": "48568486552",
+  "runs": [
+    {
+      "run_id": "48568486552",
+      "source_sha": "3aee57ef2d5f4e58b9a8265ff194ddf0044f7dd1",
+      "evaluated_at": "2026-12-10-15-00-00",
+      "outcome": "pass",
+      "note": "Chart matches direct runs aggregation (28 runs); 24h/6h/1h show 4/1/1 runs matching Runs tab; no error spans."
+    }
+  ]
+}
