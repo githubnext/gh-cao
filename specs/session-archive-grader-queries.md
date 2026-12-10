@@ -15,10 +15,10 @@ grader's semantics.
 | Item | Value |
 | --- | --- |
 | Baseline replay pin | `github/gh-aw` `5ac122295e5e839aa15a727ecf4762f3e680cc24` ([`grader-source-pins.json`](../server/internal/sessionarchive/testdata/grader-source-pins.json)). The 23 accepted definitions below were compared with this revision, not with current `main`. |
-| Last upstream review | 2026-12-06: `main` [`d9c65899`](https://github.com/github/gh-aw/blob/d9c658998e26c51b2f815f0f791a766e62863548/actions/setup/js/builtin_graders.json) still has 77 IDs. The [change since the December replay pin `b96bac15`](https://github.com/github/gh-aw/compare/b96bac1558ac1d844089e5ee613264756e8f06e8...d9c658998e26c51b2f815f0f791a766e62863548) did not change the registry or grader implementations. |
+| Last upstream review | 2026-12-10: [`3b9d4f9d`](https://github.com/github/gh-aw/blob/3b9d4f9dd603610638d3d8f49926a7ec59c67c5b/actions/setup/js/builtin_graders.json) retains 77 IDs and 70 [defaults](https://github.com/github/gh-aw/blob/3b9d4f9dd603610638d3d8f49926a7ec59c67c5b/actions/setup/js/default_graders.json). The new [upstream Lean model](#upstream-lean-correspondence) covers ten. Comparison budgets affect trajectory grade availability; see [current recurrence queries](#current-recurrence-queries). |
 | Upstream sources | The original `actions/setup/js/` registry, session lookups, trace, trajectory and working-set graders; the December revision also registers request, invocation, retry, revision, enforcement, context and memory analyzers. |
 | Query profile | `session-query`, `language-version: "0.2.0"`, source `archive-events` (`AnalyticalCapabilities` in `server/internal/sessionarchive/analytical.go`); every backend also advertises the Phase 1, Phase 5, E1 and Phase 7 item sources, Phase 2 chaining, Phase 4 row-level compute, windows and structured-family states, Phase 5 joins, the Phase 7 `trim` and `strip-prefix` functions, the G1 `keyword-match` function and the G2 `log2` and `concat` functions, within the Phase 6 budgets (8,192-byte requests, nine-field window partitions) |
-| Graders in scope | 10 default and 67 opt-in built-ins. The historical 35 are classified in §4; the 42 additions in §15. Recorded results, custom scripts and operational-value evaluation are not session-query recomputations. |
+| Graders in scope | 70 default and 7 opt-in built-ins. The opt-ins are the three code search/read/edit metrics, process alignment, skill constraints, tool-wise score and trajectory nDTW. The historical 35 are classified in §4; the 42 additions in §15. Recorded results, custom scripts and operational-value evaluation are not session-query recomputations. |
 
 | Implementation status | Baseline IDs | December additions | Total |
 | --- | ---: | ---: | ---: |
@@ -41,6 +41,56 @@ semantics, update this inventory and any affected baseline entries in
 [`grader-query-attempts.json`](../server/internal/sessionarchive/testdata/grader-query-attempts.json).
 Advance an executable replay pin only after replaying the affected definitions;
 a registry review alone is not acceptance.
+
+### Current recurrence queries
+
+For the December 10 revision, run
+`node scripts/session-recurrence-query.mjs recurrence-determinism` (also accepts
+`recurrence-laminarity` and `recurrence-trapping-time`). Pass its JSON output as
+the `query` in a `session-query` 0.2.0 request. The generator reads only the
+historical definition; the database executes the calculation. The original
+23 definitions and their replay pins are unchanged. These are updated versions
+of three existing graders, not three additional IDs.
+
+For an isolated enabled grader with a fresh budget, gh-aw charges
+`n*(n-1)/2` comparisons for determinism and `n*n` for either vertical scan,
+where `n` counts canonical visits, not raw array elements. Beyond 10 million
+comparisons, a previously measurable value is now null (`comparison-budget`).
+The inherited archive qualifications still apply. These definitions do **not**
+reproduce an arbitrary manifest batch: its remaining 20-million shared budget
+depends on earlier enabled graders, including the data-dependent LZ scan.
+Registry membership does not supply that execution history.
+
+The [pinned comparison charges](https://github.com/github/gh-aw/blob/f1f2e3bafee75e85994af99b7a211732a5f73687/actions/setup/js/trajectory_graders.cjs)
+allow up to 4,472 visits for determinism and 3,162 for either vertical scan.
+`CAO_SESSION_ARCHIVE_REQUIRE_DUCKDB=1 go -C server test
+./internal/sessionarchive -run '^TestDuckDBRecurrenceComparisonBudget$' -count=1`
+compares the emitted queries against upstream values and nulls immediately
+around both cutoffs. This is local replay, not new Kusto acceptance.
+The pinned upstream Lean model does not cover recurrence.
+
+### Upstream Lean correspondence
+
+The [pinned grader model and axiom audit](https://github.com/github/gh-aw/tree/3b9d4f9dd603610638d3d8f49926a7ec59c67c5b/specs/graders/lean)
+prove equality of two scoring formulations on typed evidence for the original
+ten built-ins. Five have full archive definitions: `execution-step-count`,
+`execution-duration`, `working-set-rebuild-factor`, `context-growth`, and
+`artifact-production`. The [correspondence check](../scripts/verify-session-grader-lean.mjs)
+fetches both hash-pinned Lean files into a temporary directory, compiles the
+upstream model and audit unchanged, and compares the model's values and
+availability to the production DuckDB replay. CAO maintains no Lean models. Run
+`node scripts/verify-session-grader-lean.mjs` with Lean 4.24.0 on PATH (or set
+`GH_AW_GRADER_LEAN_BIN` to its absolute executable path). It requires DuckDB,
+Go and access to the pinned public sources. The synthetic sessions exercise
+source precedence, suppressed artifacts, missing versus zero, wide token sums,
+ordered fractional durations and overflow fallback. This is executable
+correspondence on those inputs, not a proof of SQL lowering or ADX parity.
+
+`tool-failure-count`, `tool-success-rate`, and `trajectory-efficiency` take
+already reconciled calls in Lean; `retries` takes already qualified records;
+`loops` also assumes canonical argument keys. These are precisely the missing
+or excluded inputs in §4.1. The proof does not authorize collecting them or
+turn a component count into a grader.
 
 ## 1. Current profile baseline
 
