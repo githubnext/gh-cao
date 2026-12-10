@@ -250,9 +250,21 @@ func TestHistoryRunDetailPreservesWorkload(t *testing.T) {
 		if !run.StartedAt.Equal(run.CreatedAt) {
 			t.Fatalf("elapsed calibration changed the queue clock: run %d", run.ID)
 		}
-		if category != "success" {
+		if category == "unobserved" {
 			if !run.UpdatedAt.Equal(run.StartedAt) {
-				t.Fatalf("uncalibrated conclusion %q acquired elapsed time: run %d", category, run.ID)
+				t.Fatalf("run %d without a conclusion acquired elapsed time", run.ID)
+			}
+			continue
+		}
+		if category != "success" {
+			// Uncalibrated conclusions model no queue or overhead time, but the
+			// run still lasts as long as its agent session.
+			_, times, err := buildHistorySession(repositoryName(repo), expected, scenario.Seed, false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !run.UpdatedAt.Equal(times.end) || !run.UpdatedAt.After(run.StartedAt) {
+				t.Fatalf("%s run %d must end with its session at %s, got %s", category, run.ID, times.end, run.UpdatedAt)
 			}
 			continue
 		}
