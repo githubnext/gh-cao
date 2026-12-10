@@ -13,6 +13,10 @@
     {
       "start": "2026-12-08T06:34:43Z",
       "end": "2026-12-08T18:12:05Z"
+    },
+    {
+      "start": "2026-12-09T20:55:02Z",
+      "end": "2026-12-10T01:53:38Z"
     }
   ],
   "source_repositories": [
@@ -97,5 +101,42 @@
       "basis": "Actions creation time of matched successful attempts with identifiable timed sessions"
     }
   },
-  "notes": "25 successful attempts across two workflow cohorts; 611 tool pairs by scoped call identity. Child-agent events and other run conclusions are outside the calibration. Per-call tool names, individual tool durations and MCP counts are not fitted. Count-only calibration shares the existing tool budget and does not change request or session clocks."
+  "notes": "25 successful attempts across two workflow cohorts; 611 tool pairs by scoped call identity. Child-agent events and other run conclusions are outside the calibration. Per-call tool names, individual tool durations and MCP counts are not fitted. Count-only calibration shares the existing tool budget and does not change request or session clocks.",
+  "latest_observation": {
+    "run_id": "48460808722",
+    "outcome": "no-change",
+    "sample_size": 23,
+    "evidence_window": {
+      "start": "2026-12-09T20:55:02Z",
+      "end": "2026-12-10T01:53:38Z",
+      "basis": "Actions creation time of unique successful Copilot attempts with matching Actions and version-1 UAS root-session identity"
+    },
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "family": "bounded empirical inverse CDF (interpolated diagnostic only)",
+    "quantiles": {
+      "p5": 13,
+      "p25": 23,
+      "p50": 28,
+      "p75": 34,
+      "p95": 44.6
+    },
+    "goodness_of_fit": {
+      "method": "in-sample KS, including jump limits",
+      "value": 0.1413
+    },
+    "simulator_sample_size": 1991,
+    "simulator_seed": 17,
+    "simulator_quantiles": {
+      "p5": 8,
+      "p25": 15,
+      "p50": 24,
+      "p75": 33,
+      "p95": 41
+    },
+    "relative_deviation": {
+      "p50": -0.14286,
+      "p95": -0.08072
+    },
+    "notes": "Distinct root tool starts against existing synthetic root calls; excludes child agents and non-agent phases. Full diagnostic CDF knots are in this run’s aggregate evidence artifact."
+  }
 }

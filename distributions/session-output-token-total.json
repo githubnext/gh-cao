@@ -93,6 +93,10 @@
     {
       "start": "2026-12-08T14:58:39Z",
       "end": "2026-12-09T06:00:22Z"
+    },
+    {
+      "start": "2026-12-09T20:55:02Z",
+      "end": "2026-12-10T01:53:38Z"
     }
   ],
   "simulator": {
@@ -242,5 +246,42 @@
         "p95": -0.21379
       }
     }
+  },
+  "latest_observation": {
+    "run_id": "48460808722",
+    "outcome": "no-change",
+    "sample_size": 23,
+    "evidence_window": {
+      "start": "2026-12-09T20:55:02Z",
+      "end": "2026-12-10T01:53:38Z",
+      "basis": "Actions creation time of unique successful Copilot attempts with matching Actions and version-1 UAS root-session identity"
+    },
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "family": "bounded empirical inverse CDF (interpolated diagnostic only)",
+    "quantiles": {
+      "p5": 14502.7,
+      "p25": 43926,
+      "p50": 58664,
+      "p75": 90917.5,
+      "p95": 137169.6
+    },
+    "goodness_of_fit": {
+      "method": "in-sample KS, including jump limits",
+      "value": 0.07366
+    },
+    "simulator_sample_size": 1991,
+    "simulator_seed": 17,
+    "simulator_quantiles": {
+      "p5": 6020,
+      "p25": 15890,
+      "p50": 27279,
+      "p75": 43783,
+      "p95": 91486
+    },
+    "relative_deviation": {
+      "p50": -0.535,
+      "p95": -0.33304
+    },
+    "notes": "Sum output tokens once per keyed selected agent proxy observation. Do not infer model adoption. Full diagnostic CDF knots are in this run’s aggregate evidence artifact."
   }
 }

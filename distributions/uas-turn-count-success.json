@@ -84,26 +84,34 @@
   "retained_window_union": [
     {
       "start": "2026-12-08T17:00:15Z",
-      "end": "2026-12-09T23:08:27Z"
+      "end": "2026-12-10T01:53:38Z"
     }
   ],
   "notes": "Overlapping windows are retained as time coverage only; aggregate values were not double-counted. Counter availability and mixed workloads still need broader validation.",
   "latest_observation": {
-    "run_id": "48443735443",
+    "run_id": "48460808722",
     "outcome": "no-change",
-    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-    "sample_size": 25,
+    "sample_size": 23,
     "evidence_window": {
-      "start": "2026-12-09T19:21:58Z",
-      "end": "2026-12-09T23:08:27Z"
+      "start": "2026-12-09T20:55:02Z",
+      "end": "2026-12-10T01:53:38Z",
+      "basis": "Actions creation time of unique successful Copilot attempts with matching Actions and version-1 UAS root-session identity"
     },
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "family": "bounded empirical inverse CDF (interpolated diagnostic only)",
     "quantiles": {
-      "p5": 5,
-      "p25": 11,
-      "p50": 13,
+      "p5": 9.1,
+      "p25": 12,
+      "p50": 16,
       "p75": 20,
-      "p95": 27.2
+      "p95": 30.7
     },
+    "goodness_of_fit": {
+      "method": "in-sample KS, including jump limits",
+      "value": 0.1413
+    },
+    "simulator_sample_size": 1991,
+    "simulator_seed": 17,
     "simulator_quantiles": {
       "p5": 4,
       "p25": 8,
@@ -111,9 +119,10 @@
       "p75": 16,
       "p95": 26
     },
-    "simulator_seed": 17,
-    "simulator_sample_size": 1991,
-    "status": "diagnostic",
-    "notes": "One numeric root numTurns per successful Copilot attempt. P50 and p95 are within 20%; two workflow cohorts differ in the latest window."
+    "relative_deviation": {
+      "p50": -0.25,
+      "p95": -0.15309
+    },
+    "notes": "Use the root UAS result carrying numTurns with matching root identity and selected agent attempt, not the raw summary or the separate wall-time result. Full diagnostic CDF knots are in this run’s aggregate evidence artifact."
   }
 }

@@ -96,7 +96,7 @@
     },
     {
       "start": "2026-12-09T19:21:58Z",
-      "end": "2026-12-09T23:08:27Z"
+      "end": "2026-12-10T01:53:38Z"
     }
   ],
   "simulator": {
@@ -262,21 +262,29 @@
     }
   },
   "latest_observation": {
-    "run_id": "48443735443",
+    "run_id": "48460808722",
     "outcome": "no-change",
-    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-    "sample_size": 25,
+    "sample_size": 23,
     "evidence_window": {
-      "start": "2026-12-09T19:21:58Z",
-      "end": "2026-12-09T23:08:27Z"
+      "start": "2026-12-09T20:55:02Z",
+      "end": "2026-12-10T01:53:38Z",
+      "basis": "Actions creation time of unique successful Copilot attempts with matching Actions and version-1 UAS root-session identity"
     },
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "family": "bounded empirical inverse CDF (interpolated diagnostic only)",
     "quantiles": {
-      "p5": 16278.2,
-      "p25": 151001,
-      "p50": 269412,
-      "p75": 413511,
-      "p95": 569352.6
+      "p5": 71057.4,
+      "p25": 198142,
+      "p50": 268991,
+      "p75": 397008,
+      "p95": 592883.4
     },
+    "goodness_of_fit": {
+      "method": "in-sample KS, including jump limits",
+      "value": 0.07021
+    },
+    "simulator_sample_size": 1991,
+    "simulator_seed": 17,
     "simulator_quantiles": {
       "p5": 30915,
       "p25": 78643,
@@ -284,9 +292,10 @@
       "p75": 209814,
       "p95": 419171
     },
-    "simulator_seed": 17,
-    "simulator_sample_size": 1991,
-    "status": "diagnostic",
-    "notes": "Sum numeric durations on unique keyed agent-phase proxy usage observations. Two workflow cohorts differ in request count and proxy time; observed medians 212123 and 399024 ms. Do not fit a pooled fleet shift."
+    "relative_deviation": {
+      "p50": -0.51159,
+      "p95": -0.293
+    },
+    "notes": "Sum keyed successful agent-phase proxy inference response durations. Cohort medians differ, so do not refit as a single population. Full diagnostic CDF knots are in this run’s aggregate evidence artifact."
   }
 }

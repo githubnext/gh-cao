@@ -93,6 +93,10 @@
     {
       "start": "2026-12-08T14:58:39Z",
       "end": "2026-12-09T06:00:22Z"
+    },
+    {
+      "start": "2026-12-09T20:55:02Z",
+      "end": "2026-12-10T01:53:38Z"
     }
   ],
   "simulator": {
@@ -281,5 +285,42 @@
       },
       "notes": "Approximate union of the prior same-scope sketch and observations strictly later than its cutoff; not an exact pooled sample or a joint fit."
     }
+  },
+  "latest_observation": {
+    "run_id": "48460808722",
+    "outcome": "no-change",
+    "sample_size": 23,
+    "evidence_window": {
+      "start": "2026-12-09T20:55:02Z",
+      "end": "2026-12-10T01:53:38Z",
+      "basis": "Actions creation time of unique successful Copilot attempts with matching Actions and version-1 UAS root-session identity"
+    },
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "family": "bounded empirical inverse CDF (interpolated diagnostic only)",
+    "quantiles": {
+      "p5": 2.231,
+      "p25": 4.109,
+      "p50": 5.022,
+      "p75": 7.515,
+      "p95": 10.825
+    },
+    "goodness_of_fit": {
+      "method": "in-sample KS, including jump limits",
+      "value": 0.08087
+    },
+    "simulator_sample_size": 1991,
+    "simulator_seed": 17,
+    "simulator_quantiles": {
+      "p5": 0.659,
+      "p25": 0.894,
+      "p50": 1.532,
+      "p75": 5.292,
+      "p95": 12.166
+    },
+    "relative_deviation": {
+      "p50": -0.69494,
+      "p95": 0.12388
+    },
+    "notes": "Sum AIC once per keyed selected agent proxy observation; no aggregate rows added. Single-source mixture is not a fleet estimate. Full diagnostic CDF knots are in this run’s aggregate evidence artifact."
   }
 }

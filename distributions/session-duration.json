@@ -94,32 +94,41 @@
     }
   },
   "latest_observation": {
-    "run_id": "48443735443",
+    "run_id": "48460808722",
     "outcome": "no-change",
-    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-    "sample_size": 25,
+    "sample_size": 23,
     "evidence_window": {
-      "start": "2026-12-09T19:21:58Z",
-      "end": "2026-12-09T23:08:27Z"
+      "start": "2026-12-09T20:55:02Z",
+      "end": "2026-12-10T01:53:38Z",
+      "basis": "Actions creation time of unique successful Copilot attempts with matching Actions and version-1 UAS root-session identity"
     },
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "family": "bounded empirical inverse CDF (interpolated diagnostic only)",
     "quantiles": {
-      "p5": 17171.6,
-      "p25": 189188,
+      "p5": 72896.9,
+      "p25": 216921.5,
       "p50": 291945,
-      "p75": 408922,
-      "p95": 568481
+      "p75": 397317,
+      "p95": 579047.4
     },
-    "simulator_quantiles": {
-      "p5": 34684,
-      "p25": 90583,
-      "p50": 162365,
-      "p75": 274779,
-      "p95": 533741
+    "goodness_of_fit": {
+      "method": "in-sample KS, including jump limits",
+      "value": 0.07503
     },
+    "simulator_sample_size": 1991,
     "simulator_seed": 17,
-    "simulator_sample_size": 4033,
-    "status": "diagnostic",
-    "notes": "Latest matched successful Copilot root results, native durationMs. Baseline from seed 17, n=4033 (unchanged clocks). Most of the gap is summed proxy wall time, not idle."
+    "simulator_quantiles": {
+      "p5": 34586,
+      "p25": 93174,
+      "p50": 164701,
+      "p75": 274239,
+      "p95": 530722
+    },
+    "relative_deviation": {
+      "p50": -0.43585,
+      "p95": -0.08346
+    },
+    "notes": "Root result wall milliseconds. Current window overlaps previously summarized evidence; union is coverage only, not pooled samples. Full diagnostic CDF knots are in this run’s aggregate evidence artifact."
   },
   "approximate_nonoverlapping_union": {
     "family": "sample-weighted mixture of two interpolated quantile tables",

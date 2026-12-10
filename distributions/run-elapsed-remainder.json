@@ -100,7 +100,7 @@
   "retained_window_union": [
     {
       "start": "2026-12-09T03:31:21Z",
-      "end": "2026-12-09T23:08:27Z"
+      "end": "2026-12-10T01:53:38Z"
     }
   ],
   "previous_fit": {
@@ -198,5 +198,42 @@
       }
     ],
     "notes": "Current deduplicated observations only; overlapping stored summaries cannot be pooled. The retained union describes time coverage, not pooled samples."
+  },
+  "latest_observation": {
+    "run_id": "48460808722",
+    "outcome": "no-change",
+    "sample_size": 23,
+    "evidence_window": {
+      "start": "2026-12-09T20:55:02Z",
+      "end": "2026-12-10T01:53:38Z",
+      "basis": "Actions creation time of unique successful Copilot attempts with matching Actions and version-1 UAS root-session identity"
+    },
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "family": "bounded empirical inverse CDF (interpolated diagnostic only)",
+    "quantiles": {
+      "p5": 417538.1,
+      "p25": 436645.5,
+      "p50": 468055,
+      "p75": 508293,
+      "p95": 568687
+    },
+    "goodness_of_fit": {
+      "method": "in-sample KS, including jump limits",
+      "value": 0.11341
+    },
+    "simulator_sample_size": 1991,
+    "simulator_seed": 17,
+    "simulator_quantiles": {
+      "p5": 403645,
+      "p25": 444867,
+      "p50": 472419,
+      "p75": 505222,
+      "p95": 708450
+    },
+    "relative_deviation": {
+      "p50": 0.00932,
+      "p95": 0.24576
+    },
+    "notes": "Elapsed Actions time minus the root session wall duration; not a job or a queue time. Pearson r=0.059 with root wall time in this cohort. Full diagnostic CDF knots are in this run’s aggregate evidence artifact."
   }
 }
