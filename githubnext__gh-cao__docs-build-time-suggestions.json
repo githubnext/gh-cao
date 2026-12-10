@@ -1,37 +1,7 @@
 {
   "source_sha": "85cbc59049564b316b9c9d3e75a69dd81040faa7",
-  "next_category": "reusable dashboard generation",
+  "next_category": "artifact transfer and Pages packaging",
   "evaluations": [
-    {
-      "evaluated_at": "2026-12-09T23:36:45Z",
-      "worker_run_id": "48431240852",
-      "correlation_id": "48430320761-5806",
-      "category": "reusable dashboard generation",
-      "evidence_run_ids": [
-        48427373751,
-        48426923296,
-        48412179440,
-        48385234472,
-        48361605617,
-        48361539992,
-        48334833419,
-        48334332994,
-        48287360828,
-        48261285023,
-        48243840614,
-        48242788706,
-        48236512125,
-        48221747679,
-        48216482728,
-        48209946126,
-        48209318312,
-        48189946005,
-        48172937323,
-        48159555688
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 48427373751 (push, 81cc553, 2026-12-09T23:07:46Z) .. 48159555688 (push, 4bbd460, 2026-12-08T20:56:53Z); 19 push + 1 schedule; 20 success, 0 failed, 0 cancelled. New run 4842..."
-    },
     {
       "evaluated_at": "2026-12-09T23:53:40Z",
       "worker_run_id": "48433988497",
@@ -881,6 +851,34 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 48512128957 (push, ff11233, 2026-12-10T09:12:19Z) .. 48334833419 (push, 0927aa7, 2026-12-09T15:19:28Z); 18 success; excluded 48512172389 (failure at Check documentation media, log DIFC-blocked) and 48453332802 (cancelled while pending). Build documentation median 19.5 s, p90 24, n 18 = 3.0 pct of exec median 640.5 s; 15 pct gate 96.1 s and 60 s gate both exceed the whole step; full removal blocked (deploy consumes dist/; PUBLIC_PAGES_BUILD_COMMIT blocks cross-commit reuse). Jobs API spot check 48512128957: Build documentation 09:13:17-09:13:41Z = 24 s, matches row. HEAD 85cbc59 changes only server/internal/simulator/* (not a docs.yml trigger path); window unchanged; live docs.yml list at 10:2xZ shows no queued or in-progress run. No suggestion; next_category advanced to reusable dashboard generation."
+    },
+    {
+      "evaluated_at": "2026-12-10T10:38:30Z",
+      "worker_run_id": "48526450050",
+      "correlation_id": "48525465395-5837",
+      "category": "reusable dashboard generation",
+      "evidence_run_ids": [
+        "48512128957",
+        "48504508376",
+        "48504434820",
+        "48480118499",
+        "48468943105",
+        "48464681379",
+        "48459244107",
+        "48453451503",
+        "48453293274",
+        "48441344016",
+        "48441099964",
+        "48427373751",
+        "48426923296",
+        "48412179440",
+        "48385234472",
+        "48361605617",
+        "48361539992",
+        "48334833419"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 48512128957 (push, ff11233, 2026-12-10T09:12:19Z) .. 48334833419 (push, 0927aa7, 2026-12-09T15:19:28Z); 18 success; excluded 48512172389 (failure, DIFC log) and 48453332802 (cancelled). Live docs.yml list at 10:38Z: no new run since 48512172389. Capture median 297.5 s (p90 365, n 18) = 46.4 pct of exec median 640.5 s; 15 pct gate 96.1 s. Covered by open #22341 (OPEN, updatedAt 2026-12-09T00:56:44Z), not re-proposed. Demo 2 s; duplicate prepare is at most about 2 s; Go build inside capture beforeAll unmeasured (job logs HTTP 403 DIFC). No suggestion; next_category advanced to artifact transfer and Pages packaging."
     }
   ],
   "docs_cache_model": {
@@ -1544,11 +1542,11 @@
     "verdict": "not actionable; re-open only if Pages reuse can be proven commit-correct or build_docs median exceeds about 13 s with repeated runs"
   },
   "dashboard_generation_last_checked": {
-    "evaluated_at": "2026-12-10T08:45:53Z",
-    "worker_run_id": "48506681490",
-    "correlation_id": "48505846512-5831",
-    "source_sha": "2fd98d21fad83e8974ed74450b98517dedc7098d",
-    "result": "not actionable (unchanged): capture median 288 s (p90 377, n 19) = 45.1 pct of workflow median 639 s; covered by open #22341 (not re-proposed); demo 2 s; Go build of cao-dashboard unmeasured (job logs HTTP 403)"
+    "evaluated_at": "2026-12-10T10:38:30Z",
+    "worker_run_id": "48526450050",
+    "correlation_id": "48525465395-5837",
+    "source_sha": "85cbc59049564b316b9c9d3e75a69dd81040faa7",
+    "result": "not actionable (unchanged): capture median 297.5 s (p90 365, n 18) = 46.4 pct of exec median 640.5 s; covered by open #22341 (not re-proposed); demo about 2 s; Go build inside capture unmeasured (job logs HTTP 403 DIFC)"
   },
   "superseding_builds": {
     "evaluated_at": "2026-11-30T23:33:53Z",
