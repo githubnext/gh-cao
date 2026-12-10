@@ -494,6 +494,44 @@ describe('time-window filter bar', () => {
     vi.resetModules();
   });
 
+  it('logs filter persistence failures and range fallbacks without the filter text or raw error', async () => {
+    const output = { debug: vi.fn() };
+    vi.doMock('../../src/debug.js', async () => {
+      const actual = /** @type {typeof import('../../src/debug.js')} */ (
+        await vi.importActual('../../src/debug.js')
+      );
+      return {
+        ...actual,
+        createDebug: (/** @type {string} */ category) => actual.createDebug(category, { search: () => '?debug=filter-bar', output })
+      };
+    });
+    vi.resetModules();
+    const {
+      renderFilterBar: renderFilterBarWithDebug,
+      relativeTimeWindow: relativeTimeWindowWithDebug
+    } = await import('../../src/components/filter-bar.js');
+
+    const filterBar = renderFilterBarWithDebug(vi.fn(), { defaultRange: '24h' });
+    document.body.append(filterBar);
+    await Promise.resolve();
+    const setItemSpy = vi.spyOn(window.localStorage.__proto__, 'setItem').mockImplementation(() => {
+      throw new DOMException('secret-quota-detail', 'QuotaExceededError');
+    });
+    const search = /** @type {HTMLInputElement} */ (filterBar.querySelector('[aria-label="Current filters"]'));
+    search.value = 'repository:private-repo';
+    search.dispatchEvent(new Event('input'));
+    setItemSpy.mockRestore();
+
+    expect(relativeTimeWindowWithDebug('not-a-range', '2026-09-04T12:00:00Z').range).toBe('not-a-range');
+
+    expect(output.debug).toHaveBeenCalledWith('[cao:filter-bar]', { event: 'persist-filters-failed', errorName: 'QuotaExceededError' });
+    expect(output.debug).toHaveBeenCalledWith('[cao:filter-bar]', { event: 'range-fallback', fallback: '1w' });
+    expect(JSON.stringify(output.debug.mock.calls)).not.toMatch(/private-repo|secret-quota-detail|not-a-range/);
+
+    vi.doUnmock('../../src/debug.js');
+    vi.resetModules();
+  });
+
   it('is disabled by default (no debug output) when the debug query is absent', async () => {
     const output = { debug: vi.fn() };
     vi.doMock('../../src/debug.js', async () => {
