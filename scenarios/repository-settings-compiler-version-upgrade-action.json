@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "repository-settings-compiler-version-upgrade-action",
+  "area": "repositories",
+  "task": "For each repository open Repository > Settings and read installed vs latest gh-aw version, upgrade state and the Update agentic workflows action",
+  "persona": "Platform engineer deciding which repositories need a gh-aw compiler upgrade",
+  "expected": "Lagging repository shows Upgrade recommended with an update action; current repository shows Current; unknown source-managed evidence shows an honest unavailable state",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "repository-settings-compiler-version",
+    "path": "direct-hash-route-repository-settings-per-repository",
+    "data_condition": "fleet-with-compiler-lag"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "maintenance-repository-mixed-evidence-upgrade-status",
+  "status": "active",
+  "created_run_id": "48499656510",
+  "runs": [
+    {
+      "run_id": "48499656510",
+      "source_sha": "b1efd411678c0c8c5d23d7a6a09bdb469d0c0292",
+      "evaluated_at": "2026-12-10-08-30-00",
+      "outcome": "expected-empty",
+      "note": "repo-00002 Upgrade recommended with update action, repo-00003 Current, repo-00001 status unavailable (unknown source-managed versions, honest); matches workflows source and Runs engine-version filter; no error spans from the journey."
+    }
+  ]
+}
