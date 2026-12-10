@@ -276,6 +276,7 @@ export default defineConfig({
           label: "Introduction",
           items: [
             { label: "What is Central Agentic Ops?", link: "/architecture-at-a-glance/" },
+            { label: "Project timeline", link: "/cracktro/" },
             { label: "Who is CAO for?", link: "/personas/" },
             { label: "Architecture", link: "/architecture/" },
             { label: "Architecture Map", link: "/architecture-map/" },
