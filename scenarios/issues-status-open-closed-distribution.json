@@ -20,13 +20,6 @@
   "created_run_id": "48224449692",
   "runs": [
     {
-      "run_id": "48229191943",
-      "source_sha": "950e27b688d240fcecd09fea20e242e5b7ff4b0f",
-      "evaluated_at": "2026-12-09-04-58-00",
-      "outcome": "blocked",
-      "note": "Replay: Open/closed panel still 100% Unknown (13/13); issues rows carry no state fields; collector/simulator omit github_issue_status; outside boundary; no UI error spans."
-    },
-    {
       "run_id": "48232000245",
       "source_sha": "950e27b688d240fcecd09fea20e242e5b7ff4b0f",
       "evaluated_at": "2026-12-09-05-30-00",
@@ -88,6 +81,13 @@
       "evaluated_at": "2026-12-10-10-30-00",
       "outcome": "blocked",
       "note": "Replay: still 100% Unknown (13/13); issues rows carry no state fields; simulator/collector omit issue status and lifecycle repair is outside boundary; no journey error spans."
+    },
+    {
+      "run_id": "48529838839",
+      "source_sha": "3aee57ef2d5f4e58b9a8265ff194ddf0044f7dd1",
+      "evaluated_at": "2026-12-10-11-25-00",
+      "outcome": "blocked",
+      "note": "Replay: still 100% Unknown (13/13); $issues rows carry no state fields; simulator serves only open objects, lifecycle host check and metadata allowlist keep it outside boundary; no error spans."
     }
   ]
 }

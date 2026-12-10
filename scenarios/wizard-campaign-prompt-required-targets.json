@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "wizard-campaign-prompt-required-targets",
+  "area": "wizard",
+  "task": "In the Workflow wizard choose Repo Maintainer as a Campaign, try to generate without target repositories, then supply targets, trigger and engine and generate the authoring prompt",
+  "persona": "Platform engineer drafting a campaign proposal and hitting validation",
+  "expected": "Generate is blocked with a required-field error focused on the targets field; after fixing it the prompt includes the selected targets, trigger, safe outputs and engine in review mode",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "wizard-campaign-prompt",
+    "path": "navigation-wizard-validation-error-recovery",
+    "data_condition": "interaction-only"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "wizard-issue-triage-prompt-default",
+  "status": "active",
+  "created_run_id": "48529838839",
+  "runs": [
+    {
+      "run_id": "48529838839",
+      "source_sha": "3aee57ef2d5f4e58b9a8265ff194ddf0044f7dd1",
+      "evaluated_at": "2026-12-10-11-25-00",
+      "outcome": "pass",
+      "note": "Required-target error shown and focused; prompt generated with selections after correction; no error spans."
+    }
+  ]
+}
