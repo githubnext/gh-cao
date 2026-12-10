@@ -70,6 +70,10 @@ socket, `localhost`, and loopback-address hosts are exempt. Selection MUST NOT c
 move the canonical namespace, migrate existing operational state, provide
 automatic fallback, or dual-write.
 
+PostgreSQL 16 or newer is REQUIRED. Every canonical, operational, and local
+provisioning connection MUST read `server_version_num` when it opens and MUST
+fail closed on an older or unrecognized value before reading or changing state.
+
 `CAO_DATABASE_NAMESPACE` selects canonical dataset identity.
 `CAO_OPERATIONAL_NAMESPACE`, or the environment variable named by
 `operational-store.namespace-env`, selects operational identity and defaults to

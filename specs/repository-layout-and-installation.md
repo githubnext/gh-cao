@@ -183,6 +183,12 @@ or unparseable versions before repository creation or file writes. Installation
 MUST NOT invoke npm. Existing dashboard build dependency installation is
 unchanged apart from omitting development dependencies.
 
+CAO requires gh-aw v1.4.8 or newer. When the catalog manifest declares a higher
+`min-version`, that version applies instead; a lower manifest or policy
+`gh-aw-version` MUST be raised to v1.4.8. Workflow frontmatter parsing and
+`gh cao setup` MUST reject an older or unparseable installed gh-aw rather than
+use it.
+
 The control-plane installer MUST NOT install the Agent Plugin manifest,
 Copilot extension, bundled specification documents, or repository-only
 dashboard authoring skills. Those resources belong to the separate Agent
