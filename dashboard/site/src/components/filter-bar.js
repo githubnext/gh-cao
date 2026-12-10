@@ -1,5 +1,5 @@
 import { h } from '../dom.js';
-import { createDebug } from '../debug.js';
+import { createDebug, diagnosticErrorName } from '../debug.js';
 import { debounce } from '../debounce.js';
 import { dashboardHorizonHours, formatDashboardHorizon } from '../horizon.js';
 import { effect, state } from '../reactive.js';
@@ -325,8 +325,9 @@ function persistFilterText(filters) {
     if (filters) settings.filters = filters;
     else delete settings.filters;
     globalThis.window?.localStorage?.setItem(HORIZON_FILTER_STORAGE_KEY, JSON.stringify(settings));
-  } catch {
+  } catch (error) {
     // The filters still work for the current page when storage is unavailable.
+    debug({ event: 'persist-filters-failed', errorName: diagnosticErrorName(error) });
   }
 }
 
@@ -414,6 +415,7 @@ export function relativeTimeWindow(range, referenceEnd) {
   try {
     hours = dashboardHorizonHours(range);
   } catch {
+    debug({ event: 'range-fallback', fallback: '1w' });
     hours = dashboardHorizonHours('1w');
   }
   const start = end - hours * 3_600_000;
