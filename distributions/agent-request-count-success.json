@@ -267,20 +267,20 @@
     ]
   },
   "latest_observation": {
-    "run_id": "48520169339",
-    "outcome": "no-change",
-    "fitted_at": "2026-12-10T10:11:21Z",
-    "sample_size": 20,
-    "evidence_window": {
-      "start": "2026-12-10T01:00:00Z",
-      "end": "2026-12-10T10:00:00Z",
-      "basis": "Creation hour (rounded outward) of matched unique completed successful Copilot attempts with agreeing Actions identity and ordered version-1 UAS root-session clocks; agent-phase proxy usage records, not engine turns or isolated root ownership"
-    },
+    "run_id": "48574495947",
+    "fitted_at": "2026-12-10T15:09:11Z",
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
     "source_repositories": [
       "One canonical public gh-aw upstream; coordinate omitted for privacy"
     ],
-    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-    "family": "bounded empirical inverse CDF (linear interpolation; diagnostic unless noted)",
+    "sample_size": 18,
+    "evidence_window": {
+      "start": "2026-12-10T01:00:00Z",
+      "end": "2026-12-10T10:00:00Z",
+      "basis": "Distinct successful keyed agent-phase proxy inference observations; routing classification excluded. Rounded creation hours of unique completed successful Copilot attempts with agreeing Actions, gh-aw summary, and version-1 UAS metadata, a timed root session, and paired tool intervals."
+    },
+    "outcome": "no-change",
+    "family": "bounded empirical inverse CDF (linear interpolation; diagnostic)",
     "parameters": {
       "probabilities": [
         0,
@@ -292,31 +292,29 @@
         1
       ],
       "values": [
-        6,
-        6,
-        13.5,
-        19,
-        25,
-        41.05,
-        42
+        5,
+        5,
+        11.5,
+        18,
+        26,
+        40.15,
+        41
       ]
     },
     "quantiles": {
-      "p5": 6,
-      "p25": 13.5,
-      "p50": 19,
-      "p75": 25,
-      "p95": 41.05
+      "p5": 5,
+      "p25": 11.5,
+      "p50": 18,
+      "p75": 26,
+      "p95": 40.15
     },
     "goodness_of_fit": {
       "method": "in-sample KS, including jump limits",
-      "value": 0.12333
+      "value": 0.14145
     },
-    "notes": "Prior and current evidence windows are unioned as time coverage only; overlapping stored summaries were not counted as new observations.",
     "simulator": {
       "seed": 42,
       "sample_size": 4033,
-      "quantile_method": "nearest rank",
       "quantiles_before": {
         "p5": 5,
         "p25": 8,
@@ -331,14 +329,11 @@
         "p75": 18,
         "p95": 30
       },
-      "relative_deviation_before": {
-        "p50": -0.36842,
-        "p95": -0.26918
-      },
       "relative_deviation_after": {
-        "p50": -0.36842,
-        "p95": -0.26918
+        "p50": -0.33333,
+        "p95": -0.2528
       }
-    }
+    },
+    "notes": "Prior and current evidence windows are unioned as time coverage only; overlapping aggregates are not independent observations."
   }
 }

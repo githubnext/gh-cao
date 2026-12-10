@@ -96,7 +96,7 @@
     },
     {
       "start": "2026-12-09T19:21:58Z",
-      "end": "2026-12-10T01:53:38Z"
+      "end": "2026-12-10T10:00:00Z"
     }
   ],
   "simulator": {
@@ -262,40 +262,73 @@
     }
   },
   "latest_observation": {
-    "run_id": "48460808722",
-    "outcome": "no-change",
-    "sample_size": 23,
-    "evidence_window": {
-      "start": "2026-12-09T20:55:02Z",
-      "end": "2026-12-10T01:53:38Z",
-      "basis": "Actions creation time of unique successful Copilot attempts with matching Actions and version-1 UAS root-session identity"
-    },
+    "run_id": "48574495947",
+    "fitted_at": "2026-12-10T15:09:11Z",
     "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-    "family": "bounded empirical inverse CDF (interpolated diagnostic only)",
+    "source_repositories": [
+      "One canonical public gh-aw upstream; coordinate omitted for privacy"
+    ],
+    "sample_size": 18,
+    "evidence_window": {
+      "start": "2026-12-10T01:00:00Z",
+      "end": "2026-12-10T10:00:00Z",
+      "basis": "Summed successful agent-phase proxy inference milliseconds; not elapsed session time. Rounded creation hours of unique completed successful Copilot attempts with agreeing Actions, gh-aw summary, and version-1 UAS metadata, a timed root session, and paired tool intervals."
+    },
+    "outcome": "no-change",
+    "family": "bounded empirical inverse CDF (linear interpolation; diagnostic)",
+    "parameters": {
+      "probabilities": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "values": [
+        14873,
+        15660.1,
+        111189,
+        259092.5,
+        396826.75,
+        558779,
+        602214
+      ]
+    },
     "quantiles": {
-      "p5": 71057.4,
-      "p25": 198142,
-      "p50": 268991,
-      "p75": 397008,
-      "p95": 592883.4
+      "p5": 15660.1,
+      "p25": 111189,
+      "p50": 259092.5,
+      "p75": 396826.75,
+      "p95": 558779
     },
     "goodness_of_fit": {
       "method": "in-sample KS, including jump limits",
-      "value": 0.07021
+      "value": 0.16055
     },
-    "simulator_sample_size": 1991,
-    "simulator_seed": 17,
-    "simulator_quantiles": {
-      "p5": 30915,
-      "p25": 78643,
-      "p50": 131378,
-      "p75": 209814,
-      "p95": 419171
+    "simulator": {
+      "seed": 42,
+      "sample_size": 4033,
+      "quantiles_before": {
+        "p5": 30201,
+        "p25": 76584,
+        "p50": 129470,
+        "p75": 205583,
+        "p95": 426873.2
+      },
+      "quantiles_after": {
+        "p5": 30201,
+        "p25": 76584,
+        "p50": 129470,
+        "p75": 205583,
+        "p95": 426873.2
+      },
+      "relative_deviation_after": {
+        "p50": -0.50029,
+        "p95": -0.23606
+      }
     },
-    "relative_deviation": {
-      "p50": -0.51159,
-      "p95": -0.293
-    },
-    "notes": "Sum keyed successful agent-phase proxy inference response durations. Cohort medians differ, so do not refit as a single population. Full diagnostic CDF knots are in this run’s aggregate evidence artifact."
+    "notes": "Prior and current evidence windows are unioned as time coverage only; overlapping aggregates are not independent observations."
   }
 }

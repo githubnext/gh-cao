@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "48530686060",
+  "run_id": "48574495947",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "One proposal: scoped, retained Actions job logs from the modeled agent step. Realism is next. Current timing evidence did not exceed the 20% p50/p95 drift threshold for the checkpoint.",
+  "last_kind": "realism",
+  "notes": "One proposal: calibrate the file-read share within existing non-shell local tool slots. Wider workload counts were not changed; api-surface is next.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -77,27 +77,21 @@
       "priority": 92,
       "evidence": "Wall time remains unchanged; broader workload calibration is needed.",
       "pr": null,
-      "run_id": "48520169339",
+      "run_id": "48574495947",
       "latest_comparison": {
-        "run_id": "48520169339",
-        "sample_size": 20,
+        "run_id": "48574495947",
+        "sample_size": 18,
         "source": {
-          "p5": 17014.7,
-          "p25": 194431,
-          "p50": 285957.5,
-          "p75": 394386.5,
-          "p95": 553885.85
+          "p50": 277598,
+          "p95": 554750.6
         },
         "simulator": {
-          "p5": 34684,
-          "p25": 90583,
           "p50": 162365,
-          "p75": 274779,
-          "p95": 533741
+          "p95": 532668.8
         },
         "deviation": {
-          "p50": -0.43221,
-          "p95": -0.03637
+          "p50": -0.41511,
+          "p95": -0.0398
         }
       },
       "blocked_by": "proxy-session-latency-cohorts",
@@ -420,7 +414,7 @@
       "evidence": "The native auditor now reads exact-job text, directly or through local HTTPS storage. 2,410/4,000 synthetic requests returned stdout; current root timing proxy n=22, KS=0.1477 with the unchanged fit. No actual runner stdout was mined; see features/job-logs.json.",
       "pr": "[simulator-realism] Serve synthetic Actions job logs",
       "run_id": "48530686060",
-      "outcome": "proposed"
+      "outcome": "landed"
     },
     {
       "id": "latest-release-read",
@@ -695,27 +689,21 @@
       "status": "blocked",
       "pr": null,
       "evidence": "Agent-phase proxy usage counts are not a root-only ownership fit.",
-      "run_id": "48520169339",
+      "run_id": "48574495947",
       "latest_comparison": {
-        "run_id": "48520169339",
-        "sample_size": 20,
+        "run_id": "48574495947",
+        "sample_size": 18,
         "source": {
-          "p5": 6,
-          "p25": 13.5,
-          "p50": 19,
-          "p75": 25,
-          "p95": 41.05
+          "p50": 18,
+          "p95": 40.15
         },
         "simulator": {
-          "p5": 5,
-          "p25": 8,
           "p50": 12,
-          "p75": 18,
           "p95": 30
         },
         "deviation": {
-          "p50": -0.36842,
-          "p95": -0.26918
+          "p50": -0.33333,
+          "p95": -0.2528
         }
       }
     },
@@ -726,8 +714,8 @@
       "priority": 74,
       "status": "todo",
       "pr": null,
-      "evidence": "33 positive whole-attempt transfer measurements; no exact retained usage ZIP bytes. Not comparable to the synthetic usage ZIP.",
-      "run_id": "48520169339"
+      "evidence": "Mined usage files are unpacked. The gh-aw summary transfer byte count is not a comparable usage ZIP measurement.",
+      "run_id": "48574495947"
     },
     {
       "id": "workflow-run-head-sha-filter",
@@ -881,27 +869,21 @@
       "priority": 91,
       "evidence": "23 matched successful Copilot attempts, observed/synthetic p50 268991.0/131378, p95 592883.4/419171. Two successful workflow cohorts differ in the request/time relationship; no supported synthetic cohort mapping yet.",
       "pr": null,
-      "run_id": "48460808722",
+      "run_id": "48574495947",
       "latest_comparison": {
-        "run_id": "48460808722",
-        "sample_size": 23,
+        "run_id": "48574495947",
+        "sample_size": 18,
         "source": {
-          "p5": 71057.4,
-          "p25": 198142,
-          "p50": 268991,
-          "p75": 397008,
-          "p95": 592883.4
+          "p50": 259092.5,
+          "p95": 558779
         },
         "simulator": {
-          "p5": 30915,
-          "p25": 78643,
-          "p50": 131378,
-          "p75": 209814,
-          "p95": 419171
+          "p50": 129470,
+          "p95": 426873.2
         },
         "deviation": {
-          "p50": -0.51159,
-          "p95": -0.293
+          "p50": -0.50029,
+          "p95": -0.23606
         }
       }
     },
@@ -974,28 +956,22 @@
       "status": "todo",
       "priority": 76,
       "pr": null,
-      "run_id": "48520169339",
+      "run_id": "48574495947",
       "evidence": "Engine-reported root turns; request counts differ as well.",
       "latest_comparison": {
-        "run_id": "48520169339",
-        "sample_size": 20,
+        "run_id": "48574495947",
+        "sample_size": 18,
         "source": {
-          "p5": 5,
-          "p25": 10.75,
-          "p50": 16.5,
-          "p75": 20,
-          "p95": 29.35
+          "p50": 17.5,
+          "p95": 30.05
         },
         "simulator": {
-          "p5": 4,
-          "p25": 8,
           "p50": 12,
-          "p75": 16,
           "p95": 26
         },
         "deviation": {
-          "p50": -0.27273,
-          "p95": -0.11414
+          "p50": -0.31429,
+          "p95": -0.13478
         }
       }
     },
@@ -1006,28 +982,38 @@
       "status": "todo",
       "priority": 76,
       "pr": null,
-      "run_id": "48520169339",
+      "run_id": "48574495947",
       "evidence": "All-agent tool starts include child work; synthetic only emits root tool starts. Observed root-only p95 is 53.15.",
       "latest_comparison": {
-        "run_id": "48520169339",
-        "sample_size": 20,
+        "run_id": "48574495947",
+        "sample_size": 18,
         "source": {
-          "p5": 8.85,
-          "p25": 19.75,
-          "p50": 29,
-          "p75": 40.75,
-          "p95": 59.45
+          "p50": 27,
+          "p95": 60.35
         },
         "simulator": {
-          "p5": 8,
-          "p25": 15,
           "p50": 24,
-          "p75": 33,
-          "p95": 42
+          "p95": 41.4
         },
         "deviation": {
-          "p50": -0.17241,
-          "p95": -0.29352
+          "p50": -0.11111,
+          "p95": -0.314
+        }
+      },
+      "root_only_comparison": {
+        "run_id": "48574495947",
+        "sample_size": 18,
+        "source": {
+          "p50": 26.5,
+          "p95": 53.45
+        },
+        "simulator": {
+          "p50": 24,
+          "p95": 41.4
+        },
+        "deviation": {
+          "p50": -0.09434,
+          "p95": -0.22544
         }
       }
     },
@@ -1071,27 +1057,21 @@
       "evidence": "23 matched successful Copilot attempts, observed/synthetic p50 5.022/1.532, p95 10.825/12.166. Median remains low in this narrow cohort; keep the workload calibration blocker.",
       "blocked_by": "session-proxy-aic-cohorts",
       "pr": null,
-      "run_id": "48460808722",
+      "run_id": "48574495947",
       "latest_comparison": {
-        "run_id": "48460808722",
-        "sample_size": 23,
+        "run_id": "48574495947",
+        "sample_size": 18,
         "source": {
-          "p5": 2.231,
-          "p25": 4.109,
-          "p50": 5.022,
-          "p75": 7.515,
-          "p95": 10.825
+          "p50": 5.2977,
+          "p95": 14.6955
         },
         "simulator": {
-          "p5": 0.659,
-          "p25": 0.894,
-          "p50": 1.532,
-          "p75": 5.292,
-          "p95": 12.166
+          "p50": 1.5196,
+          "p95": 11.6557
         },
         "deviation": {
-          "p50": -0.69494,
-          "p95": 0.12388
+          "p50": -0.71316,
+          "p95": -0.20685
         }
       }
     },
@@ -1104,27 +1084,21 @@
       "evidence": "23 matched successful Copilot attempts, observed/synthetic p50 58664.0/27279, p95 137169.6/91486. Median and upper tail remain below the matched cohort; do not retune output without separating workload and proxy duration.",
       "blocked_by": "proxy-session-latency-cohorts",
       "pr": null,
-      "run_id": "48460808722",
+      "run_id": "48574495947",
       "latest_comparison": {
-        "run_id": "48460808722",
-        "sample_size": 23,
+        "run_id": "48574495947",
+        "sample_size": 18,
         "source": {
-          "p5": 14502.7,
-          "p25": 43926,
-          "p50": 58664,
-          "p75": 90917.5,
-          "p95": 137169.6
+          "p50": 59425,
+          "p95": 128990.8
         },
         "simulator": {
-          "p5": 6020,
-          "p25": 15890,
-          "p50": 27279,
-          "p75": 43783,
-          "p95": 91486
+          "p50": 26944,
+          "p95": 91989.2
         },
         "deviation": {
-          "p50": -0.535,
-          "p95": -0.33304
+          "p50": -0.54659,
+          "p95": -0.28685
         }
       }
     },
@@ -1293,6 +1267,27 @@
       "pr": null,
       "run_id": "48530686060",
       "outcome": "blocked"
+    },
+    {
+      "id": "root-file-read-tool-mix",
+      "kind": "realism",
+      "title": "Model file-read tool calls in historical sessions",
+      "status": "done",
+      "priority": 80,
+      "evidence": "Both before quantiles were zero. Measured 122 reads over 232 non-shell root opportunities (18 successful UAS traces, two workflow cohorts). Conditional sample matches fitted quantiles. See features/root-file-read-tool-mix.json.",
+      "pr": "[simulator-realism] Model file-read tool calls in historical sessions",
+      "run_id": "48574495947",
+      "outcome": "proposed"
+    },
+    {
+      "id": "root-local-tool-capacity",
+      "kind": "realism",
+      "title": "Calibrate non-shell local tool capacity across workload cohorts",
+      "status": "todo",
+      "priority": 75,
+      "evidence": "Observed p50/p95 non-shell root opportunities 10/33; synthetic eligible non-shell local slots 7/19. Root-only tool-call tail and MCP share also differ. Validate across additional workflows before re-fitting capacity independently of labels.",
+      "pr": null,
+      "run_id": "48574495947"
     }
   ]
 }

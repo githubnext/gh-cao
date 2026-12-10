@@ -1,0 +1,100 @@
+{
+  "run_id": "48574495947",
+  "fitted_at": "2026-12-10T15:09:11Z",
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "source_repositories": [
+    "One canonical public gh-aw upstream; coordinate omitted for privacy"
+  ],
+  "sample_size": 18,
+  "evidence_window": {
+    "start": "2026-12-10T01:00:00Z",
+    "end": "2026-12-10T10:00:00Z",
+    "basis": "Rounded creation hours of unique completed successful Copilot attempts with agreeing Actions, gh-aw summary, and version-1 UAS metadata, a timed root session, and paired tool intervals."
+  },
+  "family": "Opportunity-conditioned binomial / beta-binomial",
+  "parameters": {
+    "small_max_opportunities": 6,
+    "small_slot_probability": 0.118,
+    "beta_alpha": 1.79,
+    "beta_beta": 1.36
+  },
+  "quantile_method": "nearest rank",
+  "quantiles": {
+    "p5": 0,
+    "p25": 0,
+    "p50": 4,
+    "p75": 10,
+    "p95": 24
+  },
+  "quantiles_fitted_at_observed_exposure_mix": {
+    "p5": 0,
+    "p25": 0,
+    "p50": 5,
+    "p75": 10,
+    "p95": 25
+  },
+  "sample_opportunities": 232,
+  "sample_view_calls": 122,
+  "workflow_cohorts": 2,
+  "goodness_of_fit": {
+    "method": "in-sample discrete KS, marginalizing conditional fit over observed opportunity counts",
+    "value": 0.08809
+  },
+  "pearson_observed_views_vs_opportunities": 0.8613,
+  "outcome": "proposed",
+  "retained_window_union": [
+    {
+      "start": "2026-12-10T01:00:00Z",
+      "end": "2026-12-10T10:00:00Z"
+    }
+  ],
+  "simulator": {
+    "seed": 42,
+    "sample_size": 4033,
+    "quantiles_before": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 0,
+      "p95": 0
+    },
+    "quantiles_after": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 2,
+      "p75": 6,
+      "p95": 13
+    },
+    "conditional_model_quantiles_at_synthetic_exposure_mix": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 2,
+      "p75": 6,
+      "p95": 13
+    },
+    "ks_before_at_synthetic_mix": 0.64825,
+    "ks_after_at_synthetic_mix": 0.00729,
+    "zero_share_before": 1,
+    "zero_share_after": 0.359,
+    "zero_share_observed": 0.2778,
+    "source_opportunity_quantiles": {
+      "p5": 1,
+      "p25": 4.25,
+      "p50": 10,
+      "p75": 16,
+      "p95": 33
+    },
+    "simulator_opportunity_quantiles": {
+      "p5": 0,
+      "p25": 3,
+      "p50": 7,
+      "p75": 11,
+      "p95": 19
+    }
+  },
+  "notes": [
+    "Only the label on existing non-shell root-local synthetic events is calibrated. No root count, shell calls, timing, MCP, or accounting changes.",
+    "Unadjusted simulator p50/p95 remain lower than observed because synthetic sessions have fewer non-shell local slots. Fit and sample tests condition on the opportunity count.",
+    "The downloaded evidence covers two workflow cohorts in one upstream repository and overlaps previous timing evidence. It is not a representative fleet prevalence estimate."
+  ]
+}

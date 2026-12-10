@@ -96,7 +96,7 @@
     },
     {
       "start": "2026-12-09T20:55:02Z",
-      "end": "2026-12-10T01:53:38Z"
+      "end": "2026-12-10T10:00:00Z"
     }
   ],
   "simulator": {
@@ -248,40 +248,73 @@
     }
   },
   "latest_observation": {
-    "run_id": "48460808722",
-    "outcome": "no-change",
-    "sample_size": 23,
-    "evidence_window": {
-      "start": "2026-12-09T20:55:02Z",
-      "end": "2026-12-10T01:53:38Z",
-      "basis": "Actions creation time of unique successful Copilot attempts with matching Actions and version-1 UAS root-session identity"
-    },
+    "run_id": "48574495947",
+    "fitted_at": "2026-12-10T15:09:11Z",
     "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-    "family": "bounded empirical inverse CDF (interpolated diagnostic only)",
+    "source_repositories": [
+      "One canonical public gh-aw upstream; coordinate omitted for privacy"
+    ],
+    "sample_size": 18,
+    "evidence_window": {
+      "start": "2026-12-10T01:00:00Z",
+      "end": "2026-12-10T10:00:00Z",
+      "basis": "Sum of successful keyed agent-phase proxy outputTokens, not an engine usage snapshot. Rounded creation hours of unique completed successful Copilot attempts with agreeing Actions, gh-aw summary, and version-1 UAS metadata, a timed root session, and paired tool intervals."
+    },
+    "outcome": "no-change",
+    "family": "bounded empirical inverse CDF (linear interpolation; diagnostic)",
+    "parameters": {
+      "probabilities": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "values": [
+        2585,
+        3244.6,
+        22349.5,
+        59425,
+        88024.75,
+        128990.8,
+        139507
+      ]
+    },
     "quantiles": {
-      "p5": 14502.7,
-      "p25": 43926,
-      "p50": 58664,
-      "p75": 90917.5,
-      "p95": 137169.6
+      "p5": 3244.6,
+      "p25": 22349.5,
+      "p50": 59425,
+      "p75": 88024.75,
+      "p95": 128990.8
     },
     "goodness_of_fit": {
       "method": "in-sample KS, including jump limits",
-      "value": 0.07366
+      "value": 0.15566
     },
-    "simulator_sample_size": 1991,
-    "simulator_seed": 17,
-    "simulator_quantiles": {
-      "p5": 6020,
-      "p25": 15890,
-      "p50": 27279,
-      "p75": 43783,
-      "p95": 91486
+    "simulator": {
+      "seed": 42,
+      "sample_size": 4033,
+      "quantiles_before": {
+        "p5": 5684.6,
+        "p25": 15767,
+        "p50": 26944,
+        "p75": 43887,
+        "p95": 91989.2
+      },
+      "quantiles_after": {
+        "p5": 5684.6,
+        "p25": 15767,
+        "p50": 26944,
+        "p75": 43887,
+        "p95": 91989.2
+      },
+      "relative_deviation_after": {
+        "p50": -0.54659,
+        "p95": -0.28685
+      }
     },
-    "relative_deviation": {
-      "p50": -0.535,
-      "p95": -0.33304
-    },
-    "notes": "Sum output tokens once per keyed selected agent proxy observation. Do not infer model adoption. Full diagnostic CDF knots are in this run’s aggregate evidence artifact."
+    "notes": "Prior and current evidence windows are unioned as time coverage only; overlapping aggregates are not independent observations."
   }
 }
