@@ -442,6 +442,7 @@ function renderAutomaticDataUpdatesSetting() {
       const checked = /** @type {HTMLInputElement} */ (event.currentTarget).checked;
       setAutomaticDashboardDataUpdatesEnabled(checked);
       enabled.set(checked);
+      debugConfigurationView('automatic data updates toggled', { enabled: checked });
     }
   });
   const status = h('p', { className: 'configuration-browser-setting-status', 'aria-live': 'polite' });
@@ -465,7 +466,9 @@ function renderAutomaticDataUpdatesSetting() {
     status.textContent = statusText();
   }, { signal: scope.signal });
   const stopStatusUpdates = onAutomaticDashboardBackgroundUpdateStatus(() => {
-    enabled.set(automaticDashboardDataUpdatesEnabled());
+    const currentlyEnabled = automaticDashboardDataUpdatesEnabled();
+    enabled.set(currentlyEnabled);
+    debugConfigurationView('automatic data updates status changed', { enabled: currentlyEnabled });
   });
   scope.signal.addEventListener('abort', stopStatusUpdates, { once: true });
   scope.bind(section);
