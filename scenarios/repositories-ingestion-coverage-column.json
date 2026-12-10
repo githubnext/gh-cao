@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-08-08-30-00",
       "outcome": "fixed",
       "note": "Ingestion % was 0% because server SQL sum of a Boolean measure lowered to NULL; sqlAggregateNumeric maps true/false to 1/0; 100% after restart."
+    },
+    {
+      "run_id": "48443385192",
+      "source_sha": "01a12c9a5cd5810e6f34a49d6ba4ad99f8729fc3",
+      "evaluated_at": "2026-12-10-01-30-00",
+      "outcome": "pass",
+      "note": "Replay: Ingestion % 100% for all 3 repositories (28 runs each); earlier fix held; no error spans."
     }
   ]
 }
