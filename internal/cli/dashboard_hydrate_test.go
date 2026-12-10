@@ -427,8 +427,9 @@ func TestDashboardSchemaV8AICCoveragePrecedence(t *testing.T) {
 
 func TestDashboardStreamedV8UnavailableSuppressesStaleCachedAIC(t *testing.T) {
 	for _, tc := range []struct {
-		name   string
-		record map[string]any
+		name       string
+		record     map[string]any
+		wantTokens float64
 	}{
 		{
 			name: "unavailable",
@@ -437,6 +438,7 @@ func TestDashboardStreamedV8UnavailableSuppressesStaleCachedAIC(t *testing.T) {
 				"workflow_path": ".github/workflows/agent.lock.yml",
 				"aic":           nil, "aic_coverage": "unavailable",
 			},
+			wantTokens: 100,
 		},
 		{
 			name: "available-omitting-aic",
@@ -445,6 +447,16 @@ func TestDashboardStreamedV8UnavailableSuppressesStaleCachedAIC(t *testing.T) {
 				"workflow_path": ".github/workflows/agent.lock.yml",
 				"aic_coverage":  "available",
 			},
+			wantTokens: 100,
+		},
+		{
+			name: "legacy-summary-omitting-aic",
+			record: map[string]any{
+				"run_id": 123, "run_attempt": "1", "repository": "octo/api",
+				"workflow_path":       ".github/workflows/agent.lock.yml",
+				"token_usage_summary": map[string]any{"total_input_tokens": 10},
+			},
+			wantTokens: 10,
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -465,7 +477,7 @@ func TestDashboardStreamedV8UnavailableSuppressesStaleCachedAIC(t *testing.T) {
 				return nil
 			}}
 			logs := func(ctx context.Context, request dashboardLogRequest) error {
-				staleCachedLine := `{"schema_version":7,"kind":"run","run":{"run_id":123,"run_attempt":"1","repository":"octo/api","workflow_path":".github/workflows/agent.lock.yml","created_at":"` + now.Format(time.RFC3339Nano) + `","updated_at":"` + now.Format(time.RFC3339Nano) + `","status":"completed","aic":5.0,"token_usage_summary":{"total_aic":5.0,"total_input_tokens":100}}}`
+				staleCachedLine := `{"schema_version":8,"kind":"run","run":{"run_id":123,"run_attempt":"1","repository":"octo/api","workflow_path":".github/workflows/agent.lock.yml","created_at":"` + now.Format(time.RFC3339Nano) + `","updated_at":"` + now.Format(time.RFC3339Nano) + `","status":"completed","aic":5.0,"aic_coverage":"available","token_usage_summary":{"total_aic":5.0,"total_input_tokens":100}}}`
 				writeTestFile(t, request.Cache, staleCachedLine+"\n"+v8CachedLine+"\n"+lifecycleLine+"\n")
 				return streamDashboardLogs(ctx, request, nil, func(_ context.Context, _ []string, output io.Writer) error {
 					encoder := json.NewEncoder(output)
@@ -488,7 +500,7 @@ func TestDashboardStreamedV8UnavailableSuppressesStaleCachedAIC(t *testing.T) {
 			for _, row := range readDashboardPublishedCollection(t, cache, "runs") {
 				byID[nativeScalar(row["githubRunId"])] = row
 			}
-			if byID["123"] == nil || byID["123"]["aicTotal"] != nil || byID["123"]["inputTokens"] != float64(100) {
+			if byID["123"] == nil || byID["123"]["aicTotal"] != nil || byID["123"]["inputTokens"] != tc.wantTokens {
 				t.Fatalf("final run 123 leaked stale cached AIC or dropped tokens: %+v", byID["123"])
 			}
 			if byID["125"] == nil || byID["125"]["aicTotal"] != float64(0) {

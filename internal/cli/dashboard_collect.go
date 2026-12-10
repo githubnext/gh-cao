@@ -446,6 +446,9 @@ func collectDashboardPass(ctx context.Context, repositories []string, cache stri
 			} else if _, hasAIC := record["aic"]; hasAIC {
 				delete(merged, "aic_coverage")
 			} else if _, hasUsage := record["token_usage_summary"]; hasUsage {
+				if _, hadCoverage := merged["aic_coverage"]; hadCoverage {
+					delete(merged, "aic")
+				}
 				delete(merged, "aic_coverage")
 			}
 			cached.Enriched[id] = merged
