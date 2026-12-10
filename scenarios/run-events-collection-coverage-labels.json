@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-09-21-30-00",
       "outcome": "fixed",
       "note": "Coverage gap events all titled identically; summary now includes the gap code; verified after restart."
+    },
+    {
+      "run_id": "48505841784",
+      "source_sha": "2fd98d21fad83e8974ed74450b98517dedc7098d",
+      "evaluated_at": "2026-12-10-08-55-00",
+      "outcome": "fixed",
+      "note": "Replay: coverage-gap events carry distinct codes; 39/39 events load; fix held; no error spans."
     }
   ]
 }

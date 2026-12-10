@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "run-events-unobserved-conclusion-vs-failed-run",
+  "area": "runs",
+  "task": "Open the events page of a run with no recorded conclusion and compare it with a failed run's events",
+  "persona": "On-call SRE comparing an unobserved-conclusion run with a failed run",
+  "expected": "Run without conclusion shows its coverage gaps and real events without any fabricated failure or result event",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "run-events-unobserved-conclusion",
+    "path": "workflow-run-cards-to-run-events",
+    "data_condition": "runs-without-conclusion"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "run-events-collection-coverage-labels",
+  "status": "active",
+  "created_run_id": "48505841784",
+  "runs": [
+    {
+      "run_id": "48505841784",
+      "source_sha": "2fd98d21fad83e8974ed74450b98517dedc7098d",
+      "evaluated_at": "2026-12-10-08-55-00",
+      "outcome": "pass",
+      "note": "Run 2 events render coverage gaps and session events with no invented result; no error spans."
+    }
+  ]
+}
