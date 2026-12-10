@@ -1,9 +1,18 @@
 import { expect, test } from "@playwright/test";
 
 for (const width of [390, 1440]) {
-  test(`architecture diagrams open at reading size and still fit at ${width}px`, async ({ page }) => {
+  test(`architecture diagrams fit by default and can open at reading size at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("architecture-map/");
+    const help = page.locator("summary").filter({ hasText: "Using the map" });
+    const instructions = page.getByText("Diagrams fit by default.", { exact: false });
+    await expect(help).toBeVisible();
+    await expect(instructions).toBeHidden();
+    await help.press("Enter");
+    await expect(instructions).toBeVisible();
+    await help.press("Enter");
+    await expect(instructions).toBeHidden();
+
     for (const viewId of ["index", "distribution", "flowDispatch", "flowEvidence", "deployment"]) {
       const diagram = page.locator(`cao-architecture-view[view-id="${viewId}"]`);
       const section = page.locator(".arch-map-section").filter({ has: diagram });
@@ -14,11 +23,15 @@ for (const width of [390, 1440]) {
         const viewport = el.closest(".react-flow__viewport");
         return parseFloat(getComputedStyle(el).fontSize) * new DOMMatrix(getComputedStyle(viewport).transform).a;
       });
-      await expect.poll(renderedTitleSize).toBeGreaterThanOrEqual(18);
-      await fit.check();
-      await expect.poll(() => frame.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+      const frameOverflow = () => frame.evaluate(el =>
+        Math.max(el.scrollWidth - el.clientWidth, el.scrollHeight - el.clientHeight));
+      await expect(fit).toBeChecked();
+      await expect(title).toBeVisible();
+      await expect.poll(frameOverflow).toBeLessThanOrEqual(1);
       await fit.uncheck();
       await expect.poll(renderedTitleSize).toBeGreaterThanOrEqual(18);
+      await fit.check();
+      await expect.poll(frameOverflow).toBeLessThanOrEqual(1);
     }
     expect(await page.locator("html").evaluate(el => el.scrollWidth)).toBeLessThanOrEqual(width);
   });
