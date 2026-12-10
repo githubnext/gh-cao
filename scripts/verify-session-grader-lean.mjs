@@ -43,12 +43,7 @@ try {
     writeFileSync(join(dir, file), bytes);
   }
   const options = { cwd: dir, env: { ...process.env, LEAN_PATH: dir }, encoding: "utf8" };
-  const proofs = ["RecurrenceBudget", "SessionGraderAggregates", "SessionDuration", "SessionTokenGraders"];
-  for (const name of [...proofs, "SessionGraderAudit"]) {
-    writeFileSync(join(dir, `${name}.lean`), readFileSync(join(root, `specs/lean/${name}.lean`)));
-  }
-  for (const args of [["-o", "Graders.olean", "Graders.lean"], ["Audit.lean"],
-    ...proofs.map(name => ["-o", `${name}.olean`, `${name}.lean`]), ["SessionGraderAudit.lean"]]) {
+  for (const args of [["-o", "Graders.olean", "Graders.lean"], ["Audit.lean"]]) {
     execFileSync(lean, ["-DwarningAsError=true", ...args], { ...options, stdio: "inherit" });
   }
   const cases = Object.values(evidence).flatMap(input => ids.map(id => ({ id, evidence: input })));

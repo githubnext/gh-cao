@@ -61,15 +61,13 @@ reproduce an arbitrary manifest batch: its remaining 20-million shared budget
 depends on earlier enabled graders, including the data-dependent LZ scan.
 Registry membership does not supply that execution history.
 
-[Lean](lean/RecurrenceBudget.lean) proves the two cutoff predicates equivalent
-to the [pinned comparison charges](https://github.com/github/gh-aw/blob/f1f2e3bafee75e85994af99b7a211732a5f73687/actions/setup/js/trajectory_graders.cjs)
-for every natural visit count. Run `lean specs/lean/RecurrenceBudget.lean`
-with Lean 4.24.0. `CAO_SESSION_ARCHIVE_REQUIRE_DUCKDB=1 go -C server test
+The [pinned comparison charges](https://github.com/github/gh-aw/blob/f1f2e3bafee75e85994af99b7a211732a5f73687/actions/setup/js/trajectory_graders.cjs)
+allow up to 4,472 visits for determinism and 3,162 for either vertical scan.
+`CAO_SESSION_ARCHIVE_REQUIRE_DUCKDB=1 go -C server test
 ./internal/sessionarchive -run '^TestDuckDBRecurrenceComparisonBudget$' -count=1`
 compares the emitted queries against upstream values and nulls immediately
 around both cutoffs. This is local replay, not new Kusto acceptance.
-The upstream grader model does not cover recurrence. The cutoff theorems do
-not prove the full archive projection, score or SQL lowering.
+The pinned upstream Lean model does not cover recurrence.
 
 ### Upstream Lean correspondence
 
@@ -78,24 +76,9 @@ prove equality of two scoring formulations on typed evidence for the original
 ten built-ins. Five have full archive definitions: `execution-step-count`,
 `execution-duration`, `working-set-rebuild-factor`, `context-growth`, and
 `artifact-production`. The [correspondence check](../scripts/verify-session-grader-lean.mjs)
-fetches both hash-pinned Lean files and compiles the model and audit.
-The [step and artifact theorems](lean/SessionGraderAggregates.lean) cover
-selecting the request family before or after counting and summing eligible
-artifact counts across type groups. The [duration theorem](lean/SessionDuration.lean)
-covers count-based completeness, null on an empty group, ordered binary64 sums,
-and first-valid fallback. It assumes agent-phase, sequence-ordered rows and
-that a selected total at or below the safe upper bound is finite.
-
-The [token theorems](lean/SessionTokenGraders.lean) cover valid-input count,
-exact sum and positive peak for working-set rebuild factor; and valid-pair
-count, first-row denominator and safe totals for context growth. These start
-after family selection and token projection. For wide integer accumulation
-the backend must preserve the sum and round its conversion correctly; the
-context-growth bridge explicitly requires binary64 zero and addition behavior
-in and beyond the safe range. The [archive axiom audit](lean/SessionGraderAudit.lean)
-checks each named theorem against the same axiom allowlist as upstream.
-
-The verifier then compares model values and availability to the production DuckDB replay. Run
+fetches both hash-pinned Lean files into a temporary directory, compiles the
+upstream model and audit unchanged, and compares the model's values and
+availability to the production DuckDB replay. CAO maintains no Lean models. Run
 `node scripts/verify-session-grader-lean.mjs` with Lean 4.24.0 on PATH (or set
 `GH_AW_GRADER_LEAN_BIN` to its absolute executable path). It requires DuckDB,
 Go and access to the pinned public sources. The synthetic sessions exercise
