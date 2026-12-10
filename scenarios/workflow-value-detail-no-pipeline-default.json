@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "workflow-value-detail-no-pipeline-default",
+  "area": "value",
+  "task": "From Value open a standalone workflow's Value detail and read its native measurements and repository outcome movement, then check Value movement, snapshot and report routes",
+  "persona": "Platform owner checking whether a standalone workflow produces measurable outcomes",
+  "expected": "Measurements and movement render, or an honest unavailable state that does not present missing evidence as zero value",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "standalone-workflow-value-detail",
+    "path": "value-to-workflow-value-route-and-value-subpages",
+    "data_condition": "no-value-pipeline-evidence"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "value-standalone-workflow-24h-drilldown",
+  "status": "active",
+  "created_run_id": "48525534142",
+  "runs": [
+    {
+      "run_id": "48525534142",
+      "source_sha": "85cbc59049564b316b9c9d3e75a69dd81040faa7",
+      "evaluated_at": "2026-12-10-10-58-00",
+      "outcome": "expected-empty",
+      "note": "Workflow value detail, movement, snapshot and report show explicit unavailable copy; simulator runs no Value pipeline; no error spans."
+    }
+  ]
+}
