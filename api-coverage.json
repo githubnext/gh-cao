@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "a6d4e40e207534793f7d14447462a7732829edab",
-  "run_id": "48581223134",
+  "source_sha": "4a588b2c76510e35309d49a14461e8da961e1c53",
+  "run_id": "48599684071",
   "outcome": "proposed",
-  "scan": "Incremental GitHub comparison from the previous inventory SHA: no collector, GitHub adapter, server, CLI, Activity or simulator API changes upstream. Rechecked workflow detail against the CLI consumer and historical registry and run routes.",
+  "scan": "Compared previous inventory SHA to this shallow checkout via GitHub compare. Of 10 upstream files, only historical workflow routes and their test touched the relevant simulator/consumer paths. Exact GET workflow detail is now in the base with the previously inventoried shape; existing alias/pagination limitations and API backlog are unchanged. Reconciled the usage ZIP entry against the shared renderer and trace adapters.",
   "common_http": {
     "faults": [
       "healthy",
@@ -408,15 +408,15 @@
         "server/internal/collectnative/trace.go",
         "server/internal/collectnative/traces.go"
       ],
-      "coverage": "Shared generator for direct TraceService and HTTP ZIP. Agent-phase proxy request counts are generated separately from assistant turns; outputTokens and successful request AI Credits are calibrated without changing the UAS envelope. Session wall time now includes fitted three-part idle timing through the same event clock used for safe-output object timestamps. Successful traces use a fitted two-regime exclusive tool-time budget; schema is unchanged. Successful routed sessions calibrate proxy output-token throughput by mean proxy seconds per request, retaining the original request latencies and UAS schema. Successful historical Copilot traces distinguish shell starts from other local tools using a conditional beta-binomial count; both trace adapters share the label draw and the UAS schema is unchanged. Successful root clocks are placed within the existing Actions run envelope using the fitted non-session time share. The proposed tool-label split distinguishes root local file reads (view) without changing archive shape.",
+      "coverage": "Shared generator for direct TraceService and HTTP ZIP. Agent-phase proxy request counts are generated separately from assistant turns; outputTokens and successful request AI Credits are calibrated without changing the UAS envelope. Session wall time now includes fitted three-part idle timing through the same event clock used for safe-output object timestamps. Successful traces use a fitted two-regime exclusive tool-time budget; schema is unchanged. Successful routed sessions calibrate proxy output-token throughput by mean proxy seconds per request, retaining the original request latencies and UAS schema. Successful historical Copilot traces distinguish shell starts from other local tools using a conditional beta-binomial count; both trace adapters share the label draw and the UAS schema is unchanged. Successful root clocks are placed within the existing Actions run envelope using the fitted non-session time share. The proposed opportunity-conditioned split labels a subset of non-shell root local calls as view without changing archive members, timeline, identity or API behavior.",
       "simulator_sources": [
         "server/internal/simulator/history_artifact.go",
         "server/internal/simulator/history_session.go",
         "server/internal/simulator/history_shell_tools.go",
         "server/internal/simulator/traces.go",
-        "server/internal/simulator/history_view_tools.go"
+        "server/internal/simulator/history_file_reads.go"
       ],
-      "run_id": "48574495947"
+      "run_id": "48599684071"
     },
     {
       "endpoint": "Auxiliary gh-aw archives: experiment assignments, native logs, and token-usage member variants",

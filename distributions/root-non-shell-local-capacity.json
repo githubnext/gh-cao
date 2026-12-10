@@ -1,0 +1,115 @@
+{
+  "sample_size": 16,
+  "source_repositories": [
+    "One canonical public gh-aw upstream; coordinate omitted for privacy"
+  ],
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "family": "bounded empirical inverse CDF (diagnostic)",
+  "evidence_window": {
+    "start": "2026-12-10T03:00:00Z",
+    "end": "2026-12-10T16:00:00Z",
+    "basis": "Outward-rounded UTC Actions creation hours of identity-matched completed successful Copilot v1 UAS attempts with a timed root result and paired agent-phase tool starts/completions."
+  },
+  "parameters": {
+    "probabilities": [
+      0,
+      0.05,
+      0.25,
+      0.5,
+      0.75,
+      0.95,
+      1
+    ],
+    "values": [
+      1,
+      1,
+      4.75,
+      10,
+      13.75,
+      33.5,
+      50
+    ]
+  },
+  "quantiles": {
+    "p5": 1,
+    "p25": 4.75,
+    "p50": 10,
+    "p75": 13.75,
+    "p95": 33.5
+  },
+  "fitted_at": "2026-12-10T17:13:45Z",
+  "goodness_of_fit": {
+    "method": "in-sample KS including jumps",
+    "value": 0.09226
+  },
+  "run_id": "48599684071",
+  "outcome": "no-change",
+  "retained_window_union": [
+    {
+      "start": "2026-12-10T03:00:00Z",
+      "end": "2026-12-10T16:00:00Z"
+    }
+  ],
+  "compared_at": "2026-12-10T17:13:45Z",
+  "latest_observation": {
+    "sample_size": 16,
+    "evidence_window": {
+      "start": "2026-12-10T03:00:00Z",
+      "end": "2026-12-10T16:00:00Z",
+      "basis": "Outward-rounded UTC Actions creation hours of identity-matched completed successful Copilot v1 UAS attempts with a timed root result and paired agent-phase tool starts/completions."
+    },
+    "family": "bounded empirical inverse CDF (diagnostic)",
+    "parameters": {
+      "probabilities": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "values": [
+        1,
+        1,
+        4.75,
+        10,
+        13.75,
+        33.5,
+        50
+      ]
+    },
+    "quantiles": {
+      "p5": 1,
+      "p25": 4.75,
+      "p50": 10,
+      "p75": 13.75,
+      "p95": 33.5
+    },
+    "goodness_of_fit": {
+      "method": "in-sample KS including jumps",
+      "value": 0.09226
+    },
+    "simulator": {
+      "seed": 42,
+      "sample_size": 4033,
+      "quantile_method": "nearest rank",
+      "quantiles_before": {
+        "p5": 0,
+        "p25": 3,
+        "p50": 7,
+        "p75": 11,
+        "p95": 19
+      },
+      "quantiles_after": {
+        "p5": 0,
+        "p25": 3,
+        "p50": 7,
+        "p75": 11,
+        "p95": 19
+      }
+    },
+    "strictly_later_than_previous_window": null,
+    "notes": "Root non-shell local opportunities, including reads. This is a capacity comparison, not a label-fit target. Overlapping observations were not pooled into any previous fit."
+  }
+}

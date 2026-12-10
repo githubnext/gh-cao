@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "48581223134",
+  "run_id": "48599684071",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "One proposal: exact historical workflow detail GET. No new gaps in the source diff. The latest evidence window overlaps the previous pass; existing turn and tool-call cohort backlog items remain relevant, not new independent evidence. Realism is next.",
+  "last_kind": "realism",
+  "notes": "One feature: file-read labels in successful historical Copilot sessions. The previous proposal was absent from the source and not open; this pass reproduced the gap and validated the retained fit against the overlapping refresh. API-surface is next.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -958,24 +958,19 @@
       "status": "todo",
       "priority": 76,
       "pr": null,
-      "run_id": "48581223134",
+      "run_id": "48599684071",
       "evidence": "Engine-reported root turns; request counts differ as well.",
       "latest_comparison": {
-        "run_id": "48581223134",
-        "sample_size": 18,
+        "sample_size": 16,
         "source": {
-          "p50": 17.5,
-          "p95": 30.05
+          "p50": 15,
+          "p95": 28.25
         },
         "simulator": {
           "p50": 12,
           "p95": 26
         },
-        "deviation": {
-          "p50": -0.3143,
-          "p95": -0.1348
-        },
-        "notes": "Reanalysis of the same narrow recent window; mixture with older disjoint aggregate knots is below the 20% threshold. Collect broader independent workflow cohorts before fitting."
+        "notes": "Existing conditional model was not retuned; two observed cohorts differ substantially in request workload."
       }
     },
     {
@@ -983,26 +978,21 @@
       "kind": "realism",
       "title": "Validate uas tool calls per session all agents across workload cohorts",
       "status": "todo",
-      "priority": 76,
+      "priority": 77,
       "pr": null,
-      "run_id": "48581223134",
+      "run_id": "48599684071",
       "evidence": "All-agent tool starts include child work; synthetic only emits root tool starts. Observed root-only p95 is 53.15.",
       "latest_comparison": {
-        "run_id": "48581223134",
-        "sample_size": 18,
+        "sample_size": 16,
         "source": {
           "p50": 27,
-          "p95": 60.35
+          "p95": 53.75
         },
         "simulator": {
           "p50": 24,
-          "p95": 41.4
+          "p95": 42
         },
-        "deviation": {
-          "p50": -0.1111,
-          "p95": -0.314
-        },
-        "notes": "Reanalysis of the same narrow recent window; mixture with older disjoint aggregate knots is below the 20% threshold. Collect broader independent workflow cohorts before fitting."
+        "notes": "Latest source p95 from linear empirical knots; compared with synthetic nearest rank. Overlap not pooled. Validate the root/child split across wider evidence."
       },
       "root_only_comparison": {
         "run_id": "48574495947",
@@ -1275,12 +1265,12 @@
     {
       "id": "root-file-read-tool-mix",
       "kind": "realism",
-      "title": "Model file-read tool calls in historical sessions",
+      "title": "Calibrate file-read labels in synthetic Copilot sessions",
       "status": "done",
       "priority": 80,
-      "evidence": "Both before quantiles were zero. Measured 122 reads over 232 non-shell root opportunities (18 successful UAS traces, two workflow cohorts). Conditional sample matches fitted quantiles. See features/root-file-read-tool-mix.json.",
-      "pr": "[simulator-realism] Model file-read tool calls in historical sessions",
-      "run_id": "48574495947",
+      "evidence": "Before p50/p95 0/0; after 2/13 at the existing synthetic opportunity mix, matching the retained fitted p50/p95. Retained 18-attempt fit compared with 16 fresh matched attempts, only 2 strictly later. See features/root-file-read-tool-mix.json.",
+      "pr": "[simulator-realism] Calibrate file-read labels in synthetic Copilot sessions",
+      "run_id": "48599684071",
       "outcome": "proposed"
     },
     {
@@ -1288,10 +1278,10 @@
       "kind": "realism",
       "title": "Calibrate non-shell local tool capacity across workload cohorts",
       "status": "todo",
-      "priority": 75,
-      "evidence": "Observed p50/p95 non-shell root opportunities 10/33; synthetic eligible non-shell local slots 7/19. Root-only tool-call tail and MCP share also differ. Validate across additional workflows before re-fitting capacity independently of labels.",
+      "priority": 78,
+      "evidence": "16 matched successful attempts, two anonymous cohorts. Nearest-rank non-shell local opportunity p50/p95 10/50 observed vs 7/19 synthetic (linear source p95 33.5). Validate across broader workloads before refitting capacity independently of labels.",
       "pr": null,
-      "run_id": "48574495947"
+      "run_id": "48599684071"
     }
   ]
 }

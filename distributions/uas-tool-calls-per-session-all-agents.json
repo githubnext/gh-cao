@@ -52,9 +52,9 @@
     "One canonical public gh-aw upstream; coordinate omitted for privacy"
   ],
   "fitted_at": "2026-12-10T15:39:40Z",
-  "run_id": "48581223134",
+  "run_id": "48599684071",
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "outcome": "proposed",
+  "outcome": "no-change",
   "goodness_of_fit": {
     "method": "KS versus newest component observations only; older raw samples unavailable",
     "value": 0.1804
@@ -118,6 +118,13 @@
     "run_id": "48415140554"
   },
   "latest_observation": {
+    "sample_size": 16,
+    "evidence_window": {
+      "start": "2026-12-10T03:00:00Z",
+      "end": "2026-12-10T16:00:00Z",
+      "basis": "Outward-rounded UTC Actions creation hours of identity-matched completed successful Copilot v1 UAS attempts with a timed root result and paired agent-phase tool starts/completions."
+    },
+    "family": "bounded empirical inverse CDF (diagnostic)",
     "parameters": {
       "probabilities": [
         0,
@@ -130,37 +137,46 @@
       ],
       "values": [
         6,
-        8.55,
-        19.25,
+        8.25,
+        19,
         27,
-        42.25,
-        60.35,
+        37,
+        53.75,
         68
       ]
     },
     "quantiles": {
-      "p5": 8.55,
-      "p25": 19.25,
+      "p5": 8.25,
+      "p25": 19,
       "p50": 27,
-      "p75": 42.25,
-      "p95": 60.35
-    },
-    "sample_size": 18,
-    "evidence_window": {
-      "start": "2026-12-10T01:00:00Z",
-      "end": "2026-12-10T10:00:00Z",
-      "basis": "Outward-rounded UTC Actions creation hours of matched completed successful Copilot attempts with a unique timed version-1 UAS. Distinct paired tool starts across agents at the selected engine attempt, not MCP-only."
+      "p75": 37,
+      "p95": 53.75
     },
     "goodness_of_fit": {
-      "method": "in-sample KS, including jump limits",
-      "value": 0.0824
+      "method": "in-sample KS including jumps",
+      "value": 0.125
     },
     "simulator": {
-      "relative_deviation_after": {
-        "p50": -0.1111,
-        "p95": -0.314
+      "seed": 42,
+      "sample_size": 4033,
+      "quantile_method": "nearest rank",
+      "quantiles_before": {
+        "p5": 8,
+        "p25": 15,
+        "p50": 24,
+        "p75": 33,
+        "p95": 42
+      },
+      "quantiles_after": {
+        "p5": 8,
+        "p25": 15,
+        "p50": 24,
+        "p75": 33,
+        "p95": 42
       }
-    }
+    },
+    "strictly_later_than_previous_window": 2,
+    "notes": "Paired tool starts across all agents. Root-only refresh p95 is 56 (nearest rank) vs synthetic 42; child work and root capacity are separate backlog items. Overlapping observations were not pooled into any previous fit."
   },
   "retained_window_union": [
     {
@@ -169,7 +185,7 @@
     },
     {
       "start": "2026-12-09T15:15:23Z",
-      "end": "2026-12-10T10:00:00Z"
+      "end": "2026-12-10T16:00:00Z"
     }
   ],
   "notes": "Aggregate-only evidence. Overlapping prior windows are not added to the model. Validation is descriptive, not held-out or workflow-representative. No simulator parameter was changed.",
@@ -188,5 +204,6 @@
       "p95": 52.3
     },
     "run_id": "48222206510"
-  }
+  },
+  "compared_at": "2026-12-10T17:13:45Z"
 }
