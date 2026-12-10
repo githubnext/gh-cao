@@ -1,0 +1,60 @@
+{
+  "family": "empirical Bernoulli (observed creation count in this sample)",
+  "parameters": {
+    "probability_of_one": 0.068966
+  },
+  "quantiles": {
+    "p5": 0,
+    "p25": 0,
+    "p50": 0,
+    "p75": 0,
+    "p95": 1
+  },
+  "sample_size": 29,
+  "evidence_window": {
+    "start": "2026-12-09T23:00:00Z",
+    "end": "2026-12-10T10:00:00Z",
+    "basis": "Outward-rounded UTC creation window for successful Actions attempts with matching summary, usage info and version-1 UAS"
+  },
+  "source_repositories": [
+    "One configured canonical public gh-aw upstream; coordinate omitted for privacy"
+  ],
+  "fitted_at": "2026-12-10T09:46:21Z",
+  "run_id": "48516062685",
+  "outcome": "proposed",
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "goodness_of_fit": {
+    "method": "Discrete KS for the Bernoulli CDF",
+    "in_sample": 0,
+    "simulated_publication_vs_observed": 0.262
+  },
+  "retained_window_union": [
+    {
+      "start": "2026-12-09T23:00:00Z",
+      "end": "2026-12-10T10:00:00Z",
+      "basis": "Outward-rounded UTC creation window for successful Actions attempts with matching summary, usage info and version-1 UAS"
+    }
+  ],
+  "positive_count": 2,
+  "retained_receipt_sample_size": 0,
+  "simulator": {
+    "successful_sample_size": 1991,
+    "published_count": 659,
+    "publication_probability": 0.330989,
+    "receipt_count_quantiles_before": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 0,
+      "p95": 0
+    },
+    "receipt_count_quantiles_after": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 1,
+      "p95": 1
+    }
+  },
+  "notes": "Missing separately retained receipt members are not zeros. This fit is for distinct same-repository successful issue/PR creation results observed in UAS, not receipt bytes or retention. Do not pool with older issue-only or PR-only summaries with potentially different observation grains; no model parameters changed."
+}

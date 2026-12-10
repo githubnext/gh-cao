@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "48506452994",
+  "run_id": "48516062685",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "One proposal: refit the successful run completion remainder with a third disjoint window. API-surface is next. Compare diagnostics without pooling overlapping summaries; window weights are not fleet prevalence.",
+  "last_kind": "api-surface",
+  "notes": "One proposal: applied safe-output receipt list, detail and ZIP, tied to the existing publication draw. Realism is next. No receipt archives in the mining inputs; observed UAS creations are diagnostics, not receipt retention evidence.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -622,7 +622,14 @@
       "pr": null,
       "run_id": "48443735443",
       "evidence": "Fresh 40 successes: 15/15 scheduled attempts publish an issue vs 0/25 PR attempts. The marginal is driven by workflow mix and the synthetic schedule trigger alone does not identify issue capability.",
-      "outcome": "blocked"
+      "outcome": "blocked",
+      "latest_observation": {
+        "run_id": "48516062685",
+        "sample_size": 29,
+        "positive": 2,
+        "metric": "Distinct same-repository successful creation results in a v1 UAS; both positives were issues",
+        "notes": "One upstream and two positives are not enough to calibrate broad workflow or outcome cohorts. Simulator still uses the existing publication rate."
+      }
     },
     {
       "id": "repository-commit-list",
@@ -1165,11 +1172,12 @@
       "id": "applied-safe-output-receipt-artifact",
       "kind": "api-surface",
       "title": "Simulate an applied safe-output receipt archive",
-      "status": "todo",
+      "status": "done",
       "priority": 84,
-      "evidence": "Native Value collector needs list/detail/ZIP agreement for the safe-outputs-items archive and a bounded safe-output-items.jsonl applied receipt. Usage ZIP support does not exercise this contract.",
-      "run_id": "48362465445",
-      "pr": null
+      "evidence": "Receipts reuse exact synthetic UAS/REST issue or PR identities. Fixed 4,000-run cohort (1,991 successful) measured zero receipts before and 659 after; mined artifacts had no retained receipt member.",
+      "run_id": "48516062685",
+      "pr": "[simulator-realism] Simulate applied safe-output receipt archives",
+      "outcome": "proposed"
     },
     {
       "id": "app-manifest-conversion",

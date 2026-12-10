@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "2fd98d21fad83e8974ed74450b98517dedc7098d",
-  "run_id": "48506452994",
+  "source_sha": "b9427d080be9aff6c75afa21ff77e577a559fb28",
+  "run_id": "48516062685",
   "outcome": "proposed",
-  "scan": "GitHub compare from previous source SHA to the checked-out base (local history is shallow): no collector/provider endpoint changes. The prior exact-attempt logs proposal is now present on base. Verified known retained attempts, separate storage redirects, exact run detail, and remaining runner-step inventory, individual job logs and applied safe-output receipt gaps. This proposal changes timestamps only.",
+  "scan": "Compared the previous source SHA with the checked-out base via GitHub (shallow checkout): three commits, no collector/provider endpoint changes. Reviewed native Value and native trace consumers and historical Actions artifact routes. Receipt coverage below is proposed, not yet on the base.",
   "common_http": {
     "faults": [
       "healthy",
@@ -20,8 +20,8 @@
       "X-RateLimit-Resource",
       "Retry-After"
     ],
-    "pagination": "History Link next on multi-page repository and run lists.",
-    "conditional_requests": "Ingestion repository, issue, and PR detail support response-derived ETags and bodyless 304 for matching If-None-Match (including weak/list/wildcard). Common quota and fault windows apply. Git ref revalidation is still not covered. Proposed direct workflow run detail also supports ETag/304. Proposed attempt job pages use the same response ETags and conditional GET behavior. Historical artifact listings use ETags and the redirect storage endpoint serves ZIP content with ETags; the no-store redirect has no ETag. Historical Git commit objects now support strong ETags and bodyless conditional 304 under the same middleware. Repository installation lookup shares the same conditional GET behavior and core repo quota. Historical Git trees support body-derived ETags and bodyless conditional 304 under the same middleware. Proposed usage artifact detail uses the same strong conditional JSON under the shared fault/quota middleware. Historical Git blob raw and JSON representations have distinct strong ETags and Vary: Accept. Exact historical attempt GET now uses the same byte representation and ETag as direct run detail. Proposed attempt log ZIP supports strong conditional GET in both modes; the no-store 302 has no ETag."
+    "pagination": "History next Link on multi-page repository, run, job and run artifact lists; artifact name filter precedes paging.",
+    "conditional_requests": "Ingestion repository, issue, and PR detail support response-derived ETags and bodyless 304 for matching If-None-Match (including weak/list/wildcard). Common quota and fault windows apply. Git ref revalidation is still not covered. Proposed direct workflow run detail also supports ETag/304. Proposed attempt job pages use the same response ETags and conditional GET behavior. Historical artifact listings use ETags and the redirect storage endpoint serves ZIP content with ETags; the no-store redirect has no ETag. Historical Git commit objects now support strong ETags and bodyless conditional 304 under the same middleware. Repository installation lookup shares the same conditional GET behavior and core repo quota. Historical Git trees support body-derived ETags and bodyless conditional 304 under the same middleware. Proposed usage artifact detail uses the same strong conditional JSON under the shared fault/quota middleware. Historical Git blob raw and JSON representations have distinct strong ETags and Vary: Accept. Exact historical attempt GET now uses the same byte representation and ETag as direct run detail. Proposed attempt log ZIP supports strong conditional GET in both modes; the no-store 302 has no ETag. Proposed applied safe-output receipts support conditional list/detail, direct ZIP and separate storage ZIP; no-store redirects have no ETag."
   },
   "entries": [
     {
@@ -334,45 +334,55 @@
         "internal/cli/evidence_release.go",
         "internal/cli/native_management_runtime.go",
         "server/internal/collect/projector_remote_value_native.go",
-        "server/internal/collectnative/github.go"
+        "server/internal/collectnative/github.go",
+        "server/internal/collect/projector_remote_value_receipts.go"
       ],
-      "coverage": "Usage-only history supports page/per_page, name, empty arrays, total_count, conditional ETag, shared scenario quota/faults, exact run identity and seeded-history AsOf retention metadata. Only one artifact per run, so there is no next page. Multi-artifact listings and runtime-package discovery remain unsupported (auxiliary-usage-artifacts, runtime-artifact-discovery). Usage listing does not expose digests; only the detail resource does.",
-      "backlog_id": "artifact-page-and-expiry"
+      "coverage": "Usage plus a separate safe-outputs-items receipt for a modeled issue/PR. name filter before page/per_page, total_count, next Link, empty arrays, strong ETag, scenario quota/faults, AsOf expiry, exact run identity. Receipt digest and producer identity match detail and ZIP. Usage list remains lightweight; auxiliary usage archives and runtime-package discovery remain unsupported.",
+      "backlog_id": "artifact-page-and-expiry",
+      "run_id": "48516062685"
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/actions/artifacts/{id}",
       "status": "partial",
       "consuming_sources": [
-        "server/internal/collect/projector_remote_value_receipts.go"
+        "server/internal/collect/projector_remote_value_receipts.go",
+        "server/internal/collectnative/github.go"
       ],
-      "coverage": "GET-only synthetic usage metadata: size_in_bytes and SHA-256 digest from the deterministic ZIP, producing workflow_run identity and head SHA, simulator URLs, and AsOf expiry. Shared scenario quota/faults, /api/v3, strong ETag/304, exact repo/ID 404 and known-identity non-GET 405. Singleton, no pagination. Non-usage content, including safe-outputs-items receipts used by the Value collector, remains unsupported.",
+      "coverage": "GET-only usage and safe-outputs-items metadata with SHA-256 digest and size from the deterministic ZIP, producing workflow_run identity and head SHA, simulator URLs, and AsOf expiry. Shared quota/faults, /api/v3, strong ETag/304, exact repo/ID 404 and known-identity non-GET 405. Other artifact kinds remain unsupported.",
       "backlog_id": "artifact-detail",
       "simulator_sources": [
         "server/internal/simulator/api.go",
         "server/internal/simulator/history_artifact.go"
       ],
-      "remaining_backlog": [
-        "applied-safe-output-receipt-artifact"
-      ]
+      "run_id": "48516062685"
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/actions/artifacts/{id}/zip",
       "status": "partial",
       "consuming_sources": [
         "server/internal/collectnative/github.go",
-        "server/internal/collect/projector_remote_value_native.go"
+        "server/internal/collect/projector_remote_value_native.go",
+        "server/internal/collect/projector_remote_value_receipts.go"
       ],
-      "coverage": "GET-only. Default historical API serves a usage ZIP directly. With opt-in loopback storage, sends 302/no-store with an HTTPS Location; first hop uses shared scenario quota and fault windows. The separate synthetic ZIP endpoint uses content ETags and no GitHub quota; exact repo/run identity and 410 retention checks apply at both hops. Provider-specific signatures and short URL leases and non-usage archives remain unmodeled.",
-      "backlog_id": "artifact-download-redirect"
+      "coverage": "GET-only usage and applied receipt ZIP. Direct ZIP (receipt supports conditional GET) or opt-in loopback HTTPS 302/no-store under shared quota/faults with a conditional storage ZIP outside GitHub quota. Exact artifact identity and 410 retention at both hops. Provider-specific signatures, short URL leases and other archive kinds remain unmodeled.",
+      "backlog_id": "artifact-download-redirect",
+      "run_id": "48516062685"
     },
     {
       "endpoint": "Actions ZIP artifact safe-outputs-items: safe-output-items.jsonl",
-      "status": "missing",
+      "status": "simulated",
       "consuming_sources": [
-        "server/internal/collect/projector_remote_value_receipts.go"
+        "server/internal/collect/projector_remote_value_receipts.go",
+        "server/internal/collectnative/audit.go"
       ],
-      "coverage": "Native Value expects an unexpired safe-outputs-items listing entry with a digest, matching artifact detail and verified archive identity, and a single bounded applied-receipt JSONL member. The simulator generates usage ZIPs only; this proposal does not satisfy the Value receipt acquisition path.",
-      "backlog_id": "applied-safe-output-receipt-artifact"
+      "coverage": "Proposed: one bounded safe-output-items.jsonl row for an already-published same-repository issue or PR. Discovery, detail and ZIP share digest and run identity; receipt bytes are also available from the in-process TraceService. Multi-result, non-creation and cross-repository deliveries are not modeled.",
+      "backlog_id": "applied-safe-output-receipt-artifact",
+      "run_id": "48516062685",
+      "simulator_sources": [
+        "server/internal/simulator/history_artifact.go",
+        "server/internal/simulator/history_artifact_storage.go",
+        "server/internal/simulator/traces.go"
+      ]
     },
     {
       "endpoint": "Usage ZIP: aw_info.json and aw_session.jsonl",

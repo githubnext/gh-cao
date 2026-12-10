@@ -1,0 +1,57 @@
+{
+  "id": "applied-safe-output-receipt-artifact",
+  "kind": "api-surface",
+  "run_id": "48516062685",
+  "source_sha": "b9427d080be9aff6c75afa21ff77e577a559fb28",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Simulate applied safe-output receipt archives",
+  "source_repositories": [
+    "One configured canonical public gh-aw upstream; coordinate omitted for privacy"
+  ],
+  "evidence_window": {
+    "start": "2026-12-09T23:00:00Z",
+    "end": "2026-12-10T10:00:00Z",
+    "basis": "Outward-rounded UTC creation window for successful Actions attempts with matching summary, usage info and version-1 UAS"
+  },
+  "sample_size": 29,
+  "receipt_archive_sample_size": 0,
+  "fit": "same-repository-applied-creation-count",
+  "goodness_of_fit": {
+    "method": "Discrete KS for the Bernoulli CDF",
+    "in_sample": 0,
+    "simulated_publication_vs_observed": 0.262
+  },
+  "simulator": {
+    "runs": 4000,
+    "successful": 1991,
+    "before": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 0,
+      "p95": 0
+    },
+    "after": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 1,
+      "p95": 1
+    },
+    "receipt_count_before": 0,
+    "receipt_count_after": 659
+  },
+  "validation": [
+    "gofmt -l ./internal/simulator (no output)",
+    "go vet ./internal/simulator/... (passed)",
+    "go test ./internal/simulator/... ./internal/collectnative/... ./cmd/cao-dashboard/... (passed)",
+    "fixed-seed baseline overlay and current count test (passed)"
+  ],
+  "history": [
+    {
+      "run_id": "48516062685",
+      "outcome": "proposed",
+      "pr": "[simulator-realism] Simulate applied safe-output receipt archives"
+    }
+  ]
+}
