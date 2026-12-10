@@ -52,9 +52,8 @@ func TestHistoryRunDetail(t *testing.T) {
 	if etag == "" || response.Header().Get("Link") != "" {
 		t.Fatalf("unexpected detail headers: %v", response.Header())
 	}
-	attempt := read(api, http.MethodGet, detail+"/attempts/1", "", http.StatusOK)
-	if !bytes.Equal(response.Body.Bytes(), page.Runs[0]) || !bytes.Equal(response.Body.Bytes(), bytes.TrimSpace(attempt.Body.Bytes())) {
-		t.Fatal("detail disagrees with list or exact attempt")
+	if !bytes.Equal(response.Body.Bytes(), page.Runs[0]) {
+		t.Fatal("detail disagrees with list")
 	}
 	var run struct {
 		ID         int64     `json:"id"`
@@ -111,7 +110,76 @@ func TestHistoryRunDetail(t *testing.T) {
 	read(newAPI(noHistory), http.MethodGet, detail, "", http.StatusNotFound)
 }
 
-func TestHistoryRunDetailUsesScenarioMiddleware(t *testing.T) {
+func TestHistoryAttemptDetail(t *testing.T) {
+	scenario := Scenario{Name: "attempt-detail", Seed: 42, Repositories: 2, RenameRepositories: true,
+		History: &History{Days: 1, RunsPerDay: 10, AsOf: "2026-10-01T12:00:00Z"}}
+	newAPI := func(s Scenario) *API {
+		t.Helper()
+		api, err := NewAPIHandler(s, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return api
+	}
+	read := func(api *API, method, path, etag string, want int) *httptest.ResponseRecorder {
+		t.Helper()
+		request := httptest.NewRequestWithContext(t.Context(), method, path, nil)
+		request.Header.Set("If-None-Match", etag)
+		response := httptest.NewRecorder()
+		api.ServeHTTP(response, request)
+		if response.Code != want || response.Header().Get("Content-Type") != "application/json" ||
+			response.Header().Get("X-RateLimit-Resource") != "core" || response.Header().Get("Link") != "" {
+			t.Fatalf("%s %s: got %d, want %d with JSON, core quota and no pagination; body=%s", method, path, response.Code, want, response.Body)
+		}
+		return response
+	}
+
+	const repo = "/repos/simulator/repo-00001-renamed"
+	const detail = repo + "/actions/runs/1"
+	const attempt = detail + "/attempts/1"
+	api := newAPI(scenario)
+	parent := read(api, http.MethodGet, detail, "", http.StatusOK)
+	first := read(api, http.MethodGet, attempt, "", http.StatusOK)
+	etag := first.Header().Get("ETag")
+	if etag == "" || etag != parent.Header().Get("ETag") || !bytes.Equal(first.Body.Bytes(), parent.Body.Bytes()) {
+		t.Fatal("attempt and parent run must serve the same bytes and ETag")
+	}
+	reset := newAPI(scenario)
+	repeated := read(reset, http.MethodGet, "/api/v3"+attempt, `"different"`, http.StatusOK)
+	if repeated.Header().Get("ETag") != etag || !bytes.Equal(repeated.Body.Bytes(), first.Body.Bytes()) {
+		t.Fatal("attempt representation changed after restart or under /api/v3")
+	}
+	for _, match := range []string{etag, `"different", W/` + etag, "*"} {
+		if cached := read(reset, http.MethodGet, attempt, match, http.StatusNotModified); cached.Body.Len() != 0 || cached.Header().Get("ETag") != etag {
+			t.Fatal("conditional attempt read must retain the ETag without a body")
+		}
+	}
+	for _, missing := range []string{
+		detail + "/attempts/invalid", detail + "/attempts/", detail + "/attempts/2", detail + "/attempts/01",
+		repo + "/actions/runs/01/attempts/1", repo + "/actions/runs/invalid/attempts/1", repo + "/actions/runs/11/attempts/1",
+		"/repos/simulator/repo-00001/actions/runs/1/attempts/1", "/repos/simulator/repo-00002/actions/runs/1/attempts/1",
+		"/repos/simulator/repo-00003/actions/runs/1/attempts/1", "/repos/unknown/repo-00001-renamed/actions/runs/1/attempts/1",
+	} {
+		absent := read(api, http.MethodGet, missing, "*", http.StatusNotFound)
+		if absent.Header().Get("ETag") != "" {
+			t.Fatal("missing attempt has an ETag")
+		}
+	}
+	denied := read(api, http.MethodPost, attempt, "*", http.StatusMethodNotAllowed)
+	if denied.Header().Get("Allow") != http.MethodGet || denied.Header().Get("ETag") != "" {
+		t.Fatal("exact attempt is GET-only")
+	}
+	deleted := scenario
+	deleted.DeleteRepositories = true
+	read(newAPI(deleted), http.MethodGet, attempt, "", http.StatusNotFound)
+	noHistory := scenario
+	noHistory.History = nil
+	read(newAPI(noHistory), http.MethodGet, attempt, "", http.StatusNotFound)
+	read(api, http.MethodGet, attempt+"/logs", "", http.StatusNotFound)
+	read(api, http.MethodGet, attempt+"/jobs", "", http.StatusOK)
+}
+
+func TestHistoryAttemptDetailUsesScenarioMiddleware(t *testing.T) {
 	scenario := Scenario{Name: "run-detail-faults", Repositories: 1,
 		History:   &History{Days: 1, RunsPerDay: 1, AsOf: "2026-10-01T12:00:00Z"},
 		API:       []APIWindow{{From: "0s", To: "1h", Mode: "intermittent", FailEvery: 2, FailureRate: 0.00001}},
@@ -122,7 +190,7 @@ func TestHistoryRunDetailUsesScenarioMiddleware(t *testing.T) {
 	}
 	var etag string
 	for i, want := range []int{http.StatusOK, http.StatusServiceUnavailable, http.StatusNotModified, http.StatusForbidden} {
-		request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/repos/simulator/repo-00001/actions/runs/1", nil)
+		request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/repos/simulator/repo-00001/actions/runs/1/attempts/1", nil)
 		request.Header.Set("If-None-Match", etag)
 		response := httptest.NewRecorder()
 		api.ServeHTTP(response, request)
@@ -153,15 +221,22 @@ func TestHistoryRunDetailPreservesWorkload(t *testing.T) {
 	for i := range samples {
 		repo, offset := i/scenario.History.RunsPerDay, i%scenario.History.RunsPerDay
 		expected := scenario.HistoricalRun(repo, offset)
-		request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, fmt.Sprintf("/repos/%s/actions/runs/%d", repositoryName(repo), expected.ID), nil)
+		path := fmt.Sprintf("/repos/%s/actions/runs/%d", repositoryName(repo), expected.ID)
+		request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, path, nil)
 		response := httptest.NewRecorder()
 		api.ServeHTTP(response, request)
+		attemptRequest := httptest.NewRequestWithContext(t.Context(), http.MethodGet, path+"/attempts/1", nil)
+		attempt := httptest.NewRecorder()
+		api.ServeHTTP(attempt, attemptRequest)
+		if attempt.Code != http.StatusOK || !bytes.Equal(response.Body.Bytes(), attempt.Body.Bytes()) {
+			t.Fatalf("exact attempt changed the seeded history draw at index %d: status=%d", i, attempt.Code)
+		}
 		var run struct {
 			HistoricalRun
 			StartedAt time.Time `json:"run_started_at"`
 			UpdatedAt time.Time `json:"updated_at"`
 		}
-		if err := json.Unmarshal(response.Body.Bytes(), &run); err != nil || response.Code != http.StatusOK ||
+		if err := json.Unmarshal(attempt.Body.Bytes(), &run); err != nil || response.Code != http.StatusOK ||
 			run.ID != expected.ID || !run.CreatedAt.Equal(expected.CreatedAt) || run.Status != expected.Status ||
 			(run.Conclusion == nil) != (expected.Conclusion == nil) || (run.Conclusion != nil && *run.Conclusion != *expected.Conclusion) ||
 			run.StartedAt.Before(run.CreatedAt) || run.UpdatedAt.Before(run.StartedAt) {

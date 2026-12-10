@@ -161,10 +161,17 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 					scenario.serveRepositoryInstallation(writer, request, name, parts[3:])
 					return
 				}
-				if len(parts) == 5 && parts[2] == "actions" && parts[3] == "runs" {
-					setRateHeaders(writer, rate)
-					scenario.serveHistoryRunDetail(writer, request, name, parts[4])
-					return
+				if len(parts) >= 5 && parts[2] == "actions" && parts[3] == "runs" {
+					switch {
+					case len(parts) == 5:
+						setRateHeaders(writer, rate)
+						scenario.serveHistoryRunDetail(writer, request, name, parts[4], nil)
+						return
+					case len(parts) == 7 && parts[5] == "attempts":
+						setRateHeaders(writer, rate)
+						scenario.serveHistoryRunDetail(writer, request, name, parts[4], &parts[6])
+						return
+					}
 				}
 				if len(parts) == 6 && parts[2] == "actions" && parts[3] == "runs" && parts[5] == "artifacts" {
 					setRateHeaders(writer, rate)
