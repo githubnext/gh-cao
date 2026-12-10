@@ -236,7 +236,15 @@ func refreshDashboardLogListings(filename string) (err error) {
 	if err != nil {
 		return err
 	}
-	defer func() { err = errors.Join(err, input.Close()) }()
+	closeInput := func() error {
+		if input == nil {
+			return nil
+		}
+		file := input
+		input = nil
+		return file.Close()
+	}
+	defer func() { err = errors.Join(err, closeInput()) }()
 	output, err := os.CreateTemp(filepath.Dir(filename), ".dashboard-logs-*.jsonl")
 	if err != nil {
 		return err
@@ -268,7 +276,8 @@ func refreshDashboardLogListings(filename string) (err error) {
 			}
 		}
 	}
-	err = errors.Join(err, scanner.Err(), output.Close())
+	// Close input before renaming; Windows rejects replacing an open file.
+	err = errors.Join(err, scanner.Err(), closeInput(), output.Close())
 	if err != nil {
 		return err
 	}

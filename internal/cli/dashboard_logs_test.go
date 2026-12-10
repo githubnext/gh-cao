@@ -195,8 +195,40 @@ func TestDashboardRemoteCollectionDoesNotDiscoverLocalWorkflows(t *testing.T) {
 	}
 }
 
+func TestDashboardListingRefreshConsecutiveReplacesExistingCache(t *testing.T) {
+	dir := t.TempDir()
+	cache := filepath.Join(dir, "cached.jsonl")
+	firstRun := `{"schema_version":5,"kind":"run","run":{"run_id":123}}`
+	secondRun := `{"schema_version":5,"kind":"run","run":{"run_id":124}}`
+	writeTestFile(t, cache, firstRun+"\n"+`{"kind":"workflow_runs","payload":[]}`+"\n")
+
+	if err := refreshDashboardLogListings(cache); err != nil {
+		t.Fatalf("first refresh failed: %v", err)
+	}
+	actual, err := os.ReadFile(cache)
+	if err != nil || strings.TrimSpace(string(actual)) != firstRun {
+		t.Fatalf("unexpected cache after first refresh: %q, %v", actual, err)
+	}
+
+	writeTestFile(t, cache, string(actual)+secondRun+"\n"+`{"kind":"workflow_runs","payload":[{"databaseId":124}]}`+"\n")
+	if err := refreshDashboardLogListings(cache); err != nil {
+		t.Fatalf("second consecutive refresh failed: %v", err)
+	}
+	actual, err = os.ReadFile(cache)
+	want := firstRun + "\n" + secondRun
+	if err != nil || strings.TrimSpace(string(actual)) != want {
+		t.Fatalf("unexpected cache after second refresh: %q, %v", actual, err)
+	}
+
+	entries, err := os.ReadDir(dir)
+	if err != nil || len(entries) != 1 || entries[0].Name() != "cached.jsonl" {
+		t.Fatalf("refresh left temporary files behind: %v, %v", entries, err)
+	}
+}
+
 func TestDashboardListingRefreshPreservesInvalidCache(t *testing.T) {
-	cache := filepath.Join(t.TempDir(), "cached.jsonl")
+	dir := t.TempDir()
+	cache := filepath.Join(dir, "cached.jsonl")
 	content := "{\"kind\":\"workflow_runs\"}\ninvalid\n"
 	writeTestFile(t, cache, content)
 	if err := refreshDashboardLogListings(cache); err == nil {
@@ -206,6 +238,10 @@ func TestDashboardListingRefreshPreservesInvalidCache(t *testing.T) {
 	actual, err := os.ReadFile(cache)
 	if err != nil || string(actual) != content {
 		t.Fatalf("failed refresh replaced the original cache: %v", err)
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil || len(entries) != 1 || entries[0].Name() != "cached.jsonl" {
+		t.Fatalf("failed refresh left temporary files behind: %v, %v", entries, err)
 	}
 }
 
