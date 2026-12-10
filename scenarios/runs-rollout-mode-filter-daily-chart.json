@@ -81,6 +81,13 @@
       "evaluated_at": "2026-12-10-12-15-00",
       "outcome": "blocked",
       "note": "Replay: review-only mode still rejected by daily-run-counts by design; no error spans; outside boundary."
+    },
+    {
+      "run_id": "48593094668",
+      "source_sha": "a6d4e40e207534793f7d14447462a7732829edab",
+      "evaluated_at": "2026-12-10-16-58-00",
+      "outcome": "blocked",
+      "note": "Replay: review-off still rejected by daily-run-counts by design (400, also Repositories daily panel); outside boundary."
     }
   ]
 }

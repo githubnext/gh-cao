@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "workflow-runtime-health-window-3d-daily-observations",
+  "area": "workflows",
+  "task": "Open a workflow runtime page, narrow the horizon to 3 days and compare the runtime health trend header with the Run health (daily observations) pie",
+  "persona": "SRE reading one workflow's runtime health",
+  "expected": "Header run count and daily-observation pie follow the selected window",
+  "dimensions": {
+    "time_window": "3d",
+    "entity": "workflow-runtime-health-summary",
+    "path": "workflows-to-workflow-runtime-window-select",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "cost-workflow-runtime-24h-window-drilldown",
+  "status": "active",
+  "created_run_id": "48593094668",
+  "runs": [
+    {
+      "run_id": "48593094668",
+      "source_sha": "a6d4e40e207534793f7d14447462a7732829edab",
+      "evaluated_at": "2026-12-10-16-58-00",
+      "outcome": "blocked",
+      "note": "Header 28->12 runs at 3d but daily-observations pie stays 28 (workflow-runtime-health-summary lacks day-bucket selection); fix is in dashboard-fragments/workflow-runs.json, outside allowed-files; no error spans."
+    }
+  ]
+}
