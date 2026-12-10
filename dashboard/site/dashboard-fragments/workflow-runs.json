@@ -70,6 +70,24 @@
       ]
     },
     {
+      "name": "outcome-disposition-counts",
+      "subject": "Count retained outcomes by recorded disposition for the outcome route.",
+      "objective": "Identify outcomes requiring review of their durable records.",
+      "acceptance": "Each count equals the rows in outcomes for the same safe output and outcome-state; the count reflects retained disposition only, not independently verified operational impact.",
+      "description": "Worker-side distribution of retained outcomes by recorded disposition.",
+      "from": "outcomes",
+      "aggregate": {
+        "by": ["safe-output", "outcome-state"],
+        "values": [
+          { "field": "safe-output", "as": "outcomes", "reducer": "count" }
+        ]
+      },
+      "order-by": [
+        { "field": "outcomes", "direction": "desc" },
+        { "field": "outcome-state", "direction": "asc" }
+      ]
+    },
+    {
       "name": "entity-runs",
       "subject": "Project run entities for reusable run cards and workflow drill-down.",
       "objective": "Expose retained run-attempt identity, execution timing, conclusion, and link for a bounded workflow-run inspection.",
@@ -1049,7 +1067,7 @@
           "acceptance": "The chart reflects retained disposition only, not independently verified operational impact.",
           "description": "The current disposition is the leading signal for this retained outcome.",
           "data": {
-            "source": "outcomes",
+            "source": "outcome-disposition-counts",
             "route-field": "safe-output"
           },
           "mark": "chart",
@@ -1062,9 +1080,8 @@
               "title": "Disposition"
             },
             "y": {
-              "field": "safe-output",
+              "field": "outcomes",
               "type": "quantitative",
-              "aggregate": "count",
               "title": "Outcomes"
             }
           }
