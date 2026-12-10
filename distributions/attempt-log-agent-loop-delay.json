@@ -1,0 +1,60 @@
+{
+  "family": "bounded empirical inverse CDF (linear interpolation, rounded to ms)",
+  "parameters": {
+    "probabilities": [
+      0,
+      0.05,
+      0.25,
+      0.5,
+      0.75,
+      0.95,
+      1
+    ],
+    "values_ms": [
+      103,
+      114,
+      128,
+      150,
+      162,
+      185,
+      186
+    ]
+  },
+  "quantiles": {
+    "p5": 114,
+    "p25": 128,
+    "p50": 150,
+    "p75": 162,
+    "p95": 185
+  },
+  "sample_size": 35,
+  "evidence_window": {
+    "start": "2026-12-09T20:55:02Z",
+    "end": "2026-12-10T04:04:29Z",
+    "basis": "Actions creation time of identity-matched Copilot version-1 UAS and completed Actions attempts with ordered root clocks"
+  },
+  "source_repositories": [
+    "One canonical public gh-aw upstream; coordinate omitted for privacy"
+  ],
+  "fitted_at": "2026-12-10T04:49:35Z",
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "run_id": "48473279491",
+  "outcome": "proposed",
+  "goodness_of_fit": {
+    "method": "in-sample KS, including jump limits, before integer output rounding",
+    "value": 0.08106
+  },
+  "simulator": {
+    "sample_size": 2410,
+    "seed": 42,
+    "quantiles_before": null,
+    "quantiles_after": {
+      "p5": 114,
+      "p25": 128,
+      "p50": 151,
+      "p75": 162,
+      "p95": 185
+    }
+  },
+  "notes": "Proxy for a synthetic checkpoint: first root assistant turn minus root session start. No runner step logs were available. The checkpoint shares the session start, the file terminal timestamp shares the session end, and the marker delay uses its own sampling stream. The observed sample includes 31 successes and four failures; the failure cohort is too small for its own fit."
+}

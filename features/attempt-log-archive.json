@@ -1,37 +1,41 @@
 {
   "id": "attempt-log-archive",
-  "run_id": "48457996015",
+  "run_id": "48473279491",
   "outcome": "proposed",
   "kind": "api-surface",
   "pr": "[simulator-realism] Simulate exact Actions attempt log archives",
-  "source_sha": "69deffc20ad923055fe30f194ed6926abfe49da8",
+  "source_sha": "24743c86973af5a264df54f24bd5aa44e6f61003",
   "history": [
     {
       "run_id": "48457996015",
       "outcome": "proposed",
       "recorded_at": "2026-12-10T02:47:33Z"
+    },
+    {
+      "run_id": "48473279491",
+      "outcome": "proposed",
+      "recorded_at": "2026-12-10T04:49:35Z"
     }
   ],
   "evidence": {
-    "runs": 46,
-    "conclusions": {
-      "success": 42,
-      "failure": 4
-    },
     "evidence_window": {
-      "start": "2026-12-09T19:37:16Z",
-      "end": "2026-12-10T01:53:38Z",
-      "basis": "Actions creation time of completed, identity-deduplicated mined attempts"
+      "start": "2026-12-09T20:55:02Z",
+      "end": "2026-12-10T04:04:29Z",
+      "basis": "Actions creation time of unique completed matched attempts"
     },
-    "step_zip_sample_size": 0,
     "source_repositories": [
       "One canonical public gh-aw upstream; coordinate omitted for privacy"
     ],
-    "success_eligible_clock_sample": 29,
-    "failure_eligible_clock_sample": 3
+    "completed_attempts": 46,
+    "conclusions": {
+      "success": 41,
+      "failure": 5
+    },
+    "matched_eligible_root_sessions": 35,
+    "step_log_zip_samples": 0
   },
-  "reference_clock_fit": {
-    "family": "bounded empirical inverse CDF (linear interpolation; diagnostic)",
+  "fit": {
+    "family": "bounded empirical inverse CDF (linear interpolation, rounded to ms)",
     "parameters": {
       "probabilities": [
         0,
@@ -42,62 +46,98 @@
         0.95,
         1
       ],
-      "values": [
-        14605,
-        41969.6,
-        194725,
-        291934,
-        408901,
-        573567.4,
-        641919
+      "values_ms": [
+        103,
+        114,
+        128,
+        150,
+        162,
+        185,
+        186
       ]
     },
     "quantiles": {
-      "p5": 41969.6,
-      "p25": 194725,
-      "p50": 291934,
-      "p75": 408901,
-      "p95": 573567.4
+      "p5": 114,
+      "p25": 128,
+      "p50": 150,
+      "p75": 162,
+      "p95": 185
     },
-    "sample_size": 29,
+    "sample_size": 35,
     "evidence_window": {
-      "start": "2026-12-09T19:37:16Z",
-      "end": "2026-12-10T01:53:38Z",
-      "basis": "Actions creation time of unique successful Copilot attempts with matching Actions and version-1 UAS root-session identity and ordered clocks"
+      "start": "2026-12-09T20:55:02Z",
+      "end": "2026-12-10T04:04:29Z",
+      "basis": "Actions creation time of identity-matched Copilot version-1 UAS and completed Actions attempts with ordered root clocks"
     },
     "source_repositories": [
       "One canonical public gh-aw upstream; coordinate omitted for privacy"
     ],
+    "fitted_at": "2026-12-10T04:49:35Z",
     "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-    "fitted_at": "2026-12-10T02:47:33Z",
-    "run_id": "48457996015",
+    "run_id": "48473279491",
+    "outcome": "proposed",
     "goodness_of_fit": {
-      "method": "in-sample KS, including jump limits",
-      "value": 0.064635
-    }
+      "method": "in-sample KS, including jump limits, before integer output rounding",
+      "value": 0.08106
+    },
+    "simulator": {
+      "sample_size": 2410,
+      "seed": 42,
+      "quantiles_before": null,
+      "quantiles_after": {
+        "p5": 114,
+        "p25": 128,
+        "p50": 151,
+        "p75": 162,
+        "p95": 185
+      }
+    },
+    "notes": "Proxy for a synthetic checkpoint: first root assistant turn minus root session start. No runner step logs were available. The checkpoint shares the session start, the file terminal timestamp shares the session end, and the marker delay uses its own sampling stream. The observed sample includes 31 successes and four failures; the failure cohort is too small for its own fit."
   },
   "simulator": {
-    "endpoint_before": "404; no ZIP quantiles",
-    "endpoint_after": {
-      "p5": 34684,
-      "p25": 90583,
-      "p50": 162365,
-      "p75": 274779,
-      "p95": 531954
+    "archive_before": "404; no ZIP quantiles",
+    "archive_after": {
+      "n": 2410,
+      "bytes": {
+        "p5": 242,
+        "p25": 244,
+        "p50": 244,
+        "p75": 245,
+        "p95": 263
+      }
     },
-    "unchanged_reference": {
-      "p5": 34684,
-      "p25": 90583,
-      "p50": 162365,
-      "p75": 274779,
-      "p95": 531954
+    "success_wall_ms_before_and_after": {
+      "n": 2000,
+      "quantiles": {
+        "p5": 35254,
+        "p25": 94710,
+        "p50": 165588,
+        "p75": 282126,
+        "p95": 560749
+      }
     },
-    "sample_size": 4033
+    "source_success_wall_ms": {
+      "n": 31,
+      "quantiles": {
+        "p5": 16625,
+        "p25": 194982,
+        "p50": 284749,
+        "p75": 397305.5,
+        "p95": 571746.5
+      },
+      "relative_deviation": {
+        "p50": -0.41848,
+        "p95": -0.01923
+      }
+    }
   },
   "validation": {
-    "gofmt -l ./internal/simulator": "passed",
+    "gofmt -l ./internal/simulator": "passed; no files listed",
     "go vet ./internal/simulator/...": "passed",
-    "go test ./internal/simulator/... ./internal/collectnative/... ./cmd/cao-dashboard/...": "passed",
-    "golangci-lint run ./internal/simulator/... (new diagnostics only)": "passed"
+    "go test ./internal/simulator/... ./internal/collectnative/... ./cmd/cao-dashboard/...": "passed; 4 packages",
+    "golangci-lint fmt --diff": "passed; no formatting diff",
+    "golangci-lint run --new-from-rev=HEAD ./internal/simulator/...": "passed; 0 new issues",
+    "focused tests": "passed; direct and redirected HTTP ZIP, conditional reads, quota and faults, native safe diagnostic, and quantiles",
+    "checked-out baseline": "passed existing 404 assertion; sampled 2000 successful session clocks independently"
   }
 }

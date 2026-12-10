@@ -42,7 +42,7 @@
   ],
   "fitted_at": "2026-12-10T02:47:33Z",
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "run_id": "48457996015",
+  "run_id": "48473279491",
   "outcome": "no-change",
   "simulator": {
     "sample_size": 4033,
@@ -69,7 +69,7 @@
   "retained_window_union": [
     {
       "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-10T01:53:38Z"
+      "end": "2026-12-10T04:04:29Z"
     }
   ],
   "notes": "Archive response preserves the synthetic UAS timing draw. Observed runner-step log durations and sizes were unavailable. Success remains below p50 evidence; do not retune idle to compensate. Failure n=3 is too small for calibration.",
@@ -94,41 +94,61 @@
     }
   },
   "latest_observation": {
-    "run_id": "48460808722",
+    "run_id": "48473279491",
     "outcome": "no-change",
-    "sample_size": 23,
+    "sample_size": 31,
     "evidence_window": {
       "start": "2026-12-09T20:55:02Z",
-      "end": "2026-12-10T01:53:38Z",
-      "basis": "Actions creation time of unique successful Copilot attempts with matching Actions and version-1 UAS root-session identity"
+      "end": "2026-12-10T04:04:29Z",
+      "basis": "Actions creation time of identity-matched Copilot version-1 UAS and completed Actions attempts with ordered root clocks"
     },
     "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
     "family": "bounded empirical inverse CDF (interpolated diagnostic only)",
+    "parameters": {
+      "probabilities": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "values_ms": [
+        14605,
+        16625,
+        194982,
+        284749,
+        397305.5,
+        571746.5,
+        641919
+      ]
+    },
     "quantiles": {
-      "p5": 72896.9,
-      "p25": 216921.5,
-      "p50": 291945,
-      "p75": 397317,
-      "p95": 579047.4
+      "p5": 16625,
+      "p25": 194982,
+      "p50": 284749,
+      "p75": 397305.5,
+      "p95": 571746.5
     },
     "goodness_of_fit": {
       "method": "in-sample KS, including jump limits",
-      "value": 0.07503
+      "value": 0.09236
     },
-    "simulator_sample_size": 1991,
-    "simulator_seed": 17,
+    "simulator_sample_size": 2000,
+    "simulator_seed": 42,
     "simulator_quantiles": {
-      "p5": 34586,
-      "p25": 93174,
-      "p50": 164701,
-      "p75": 274239,
-      "p95": 530722
+      "p5": 35254,
+      "p25": 94710,
+      "p50": 165588,
+      "p75": 282126,
+      "p95": 560749
     },
     "relative_deviation": {
-      "p50": -0.43585,
-      "p95": -0.08346
+      "p50": -0.41848,
+      "p95": -0.01923
     },
-    "notes": "Root result wall milliseconds. Current window overlaps previously summarized evidence; union is coverage only, not pooled samples. Full diagnostic CDF knots are in this run’s aggregate evidence artifact."
+    "notes": "Matched successful attempts only. Historical base and proposed ZIP clocks are unchanged. Overlapping aggregate windows cannot be pooled without the original observations, so this snapshot is separate."
   },
   "approximate_nonoverlapping_union": {
     "family": "sample-weighted mixture of two interpolated quantile tables",

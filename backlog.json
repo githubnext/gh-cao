@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "48460808722",
+  "run_id": "48473279491",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "One proposal: recoverable shell tool outcomes. API surface is next; track proposed versus checked-out coverage separately. Overlapping prior evidence is not pooled with fresh observations.",
+  "last_kind": "api-surface",
+  "notes": "One proposal: exact-attempt log ZIP with a bounded synthetic agent step. Realism is next. Distinguish checked-out coverage from the proposal; overlapping aggregate windows are not pooled.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -75,29 +75,29 @@
       "title": "Fit session wall time including non-request intervals",
       "status": "blocked",
       "priority": 92,
-      "evidence": "23 matched successful Copilot attempts, observed/synthetic p50 291945.0/164701, p95 579047.4/530722. Root wall median still low; keep proxy-workload blocker.",
+      "evidence": "31 matched successful attempts: the root-session wall median is 42% low while p95 is 2% low. Existing proxy-workload blocker still applies; this endpoint only mirrors the unchanged session clock.",
       "pr": null,
-      "run_id": "48460808722",
+      "run_id": "48473279491",
       "latest_comparison": {
-        "run_id": "48460808722",
-        "sample_size": 23,
+        "run_id": "48473279491",
+        "sample_size": 31,
         "source": {
-          "p5": 72896.9,
-          "p25": 216921.5,
-          "p50": 291945,
-          "p75": 397317,
-          "p95": 579047.4
+          "p5": 16625,
+          "p25": 194982,
+          "p50": 284749,
+          "p75": 397305.5,
+          "p95": 571746.5
         },
         "simulator": {
-          "p5": 34586,
-          "p25": 93174,
-          "p50": 164701,
-          "p75": 274239,
-          "p95": 530722
+          "p5": 35254,
+          "p25": 94710,
+          "p50": 165588,
+          "p75": 282126,
+          "p95": 560749
         },
         "deviation": {
-          "p50": -0.43585,
-          "p95": -0.08346
+          "p50": -0.41848,
+          "p95": -0.01923
         }
       },
       "blocked_by": "proxy-session-latency-cohorts",
@@ -281,12 +281,12 @@
       "id": "attempt-log-archive",
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/actions/runs/{id}/attempts/{attempt}/logs",
-      "status": "todo",
+      "status": "done",
       "priority": 86,
-      "evidence": "Checked-out exact-attempt history still returns 404. Prior proposal is not in this base and no matching open PR was visible. Prior proposal title retained as history.",
+      "evidence": "Checked-out base returns 404; no open simulator-realism PR found. Proposed ZIP closes native attempt validation discovery gap without replaying logs. A matched 35-session UAS checkpoint fit is used; no real step files or ZIP bytes were mined.",
       "pr": "[simulator-realism] Simulate exact Actions attempt log archives",
-      "outcome": "no-change",
-      "run_id": "48460808722"
+      "outcome": "proposed",
+      "run_id": "48473279491"
     },
     {
       "id": "auxiliary-usage-artifacts",
@@ -1252,6 +1252,17 @@
       "pr": "[simulator-realism] Simulate recoverable shell tool failures in successful runs",
       "outcome": "proposed",
       "run_id": "48460808722"
+    },
+    {
+      "id": "attempt-log-runner-step-inventory",
+      "kind": "api-surface",
+      "title": "Extend attempt archives to full runner step inventories",
+      "status": "blocked",
+      "priority": 47,
+      "evidence": "The exact attempt archive proposal models a single agent step. Full job and step shapes and runner-clock coverage require aggregate evidence not present in the mined usage data.",
+      "pr": null,
+      "outcome": "blocked",
+      "run_id": "48473279491"
     }
   ]
 }
