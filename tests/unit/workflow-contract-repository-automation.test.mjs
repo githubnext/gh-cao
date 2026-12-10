@@ -7,6 +7,49 @@ import { generatedJobs, root, workflow } from "./workflow-contract.helpers.mjs";
 
 // Repository maintenance automation and release workflow contracts.
 
+test("LikeC4 daily maintenance confines draft PRs to architecture sources and docs", () => {
+  const source = workflow("likec4-architecture-maintainer.md");
+  const config = parse(source.split("---")[1]);
+  assert.equal(config.on.schedule, "daily");
+  assert.ok(Object.hasOwn(config.on, "workflow_dispatch"));
+  assert.equal(config.on["skip-if-match"], 'is:pr is:open "gh-aw-workflow-id: likec4-architecture-maintainer" in:body');
+  assert.equal(config.if, "github.repository == 'githubnext/gh-cao' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)");
+  assert.deepEqual(config.permissions, {
+    contents: "read", "pull-requests": "read", "copilot-requests": "write",
+  });
+  assert.equal(config.checkout.ref, "${{ github.sha }}");
+  assert.equal(config.checkout["pull-request"], false);
+  assert.deepEqual(config.network.allowed, []);
+  const output = config["safe-outputs"]["create-pull-request"];
+  assert.equal(output.draft, true);
+  assert.equal(output.max, 1);
+  assert.deepEqual(output["allowed-files"], [
+    "architecture/*.c4",
+    "architecture/README.md",
+    "architecture/layouts/index.likec4.snap",
+    "ARCHITECTURE.md",
+    "docs/*.md",
+    "docs/**/*.md",
+  ]);
+  assert.equal(config["safe-outputs"]["report-incomplete"]["create-issue"], false);
+  assert.match(source, /git log -100 --since='30 days ago'/);
+  for (const command of [
+    "npm run architecture:layout",
+    "npm run architecture:validate",
+    "node --test tests/unit/architecture-model.test.mjs",
+    "npm run docs:build",
+    "git diff --check",
+  ]) {
+    assert.ok(source.includes(`\`${command}\``), `missing required validation: ${command}`);
+  }
+  assert.match(source, /call `report_incomplete` with the exact limitation; do not create a PR/);
+
+  const jobs = parse(workflow("likec4-architecture-maintainer.lock.yml")).jobs;
+  assert.equal(jobs.agent.permissions.contents, "read");
+  assert.equal(jobs.agent.permissions["pull-requests"], "read");
+  assert.equal(jobs.agent.permissions["copilot-requests"], "write");
+});
+
 test("Copilot branch cleaner limits weekly discovery and starts in dry-run mode", () => {
   const source = workflow("copilot-branch-cleaner.yml");
   const cleanerStart = source.indexOf("const dryRun");
