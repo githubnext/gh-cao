@@ -22,7 +22,8 @@ export const EXTENSION_UPDATE_CHECK_INTERVAL_MS = 60 * 60 * 1000;
 function storedChannel() {
   try {
     return globalThis.localStorage?.getItem(EXTENSION_UPDATE_CHANNEL_KEY) === 'prerelease' ? 'prerelease' : 'latest';
-  } catch {
+  } catch (error) {
+    debugExtensionUpdate({ event: 'channel-read-failed', errorName: diagnosticErrorName(error) });
     return 'latest';
   }
 }
@@ -31,8 +32,9 @@ function storedChannel() {
 function storeChannel(channel) {
   try {
     globalThis.localStorage?.setItem(EXTENSION_UPDATE_CHANNEL_KEY, channel);
-  } catch {
+  } catch (error) {
     // Storage may be unavailable; the selection still applies to this page.
+    debugExtensionUpdate({ event: 'channel-persist-failed', channel, errorName: diagnosticErrorName(error) });
   }
 }
 

@@ -106,6 +106,36 @@ describe('extension-update-control debug logging', () => {
     }
   });
 
+  it('logs unavailable channel storage as sanitized error names without stored values', async () => {
+    const { renderExtensionUpdateControl, output } = await loadWithDebug('?debug=extension-update');
+    stubFetch(() => jsonResponse(200, available));
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new TypeError('secret read detail'); });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('secret write detail'); });
+    document.body.append(/** @type {HTMLElement} */ (renderExtensionUpdateControl()));
+    await settle();
+    const select = /** @type {HTMLSelectElement} */ (document.body.querySelector('select'));
+    select.value = 'prerelease';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    await settle();
+    const events = ownCalls(output).map(([, payload]) => payload).filter((payload) => payload.event.startsWith('channel-'));
+    expect(events).toEqual([
+      { event: 'channel-read-failed', errorName: 'TypeError' },
+      { event: 'channel-persist-failed', channel: 'prerelease', errorName: 'Error' }
+    ]);
+    expect(JSON.stringify(ownCalls(output))).not.toContain('secret');
+    vi.restoreAllMocks();
+  });
+
+  it('stays silent about channel storage failures by default', async () => {
+    const { renderExtensionUpdateControl, output } = await loadWithDebug('');
+    stubFetch(() => jsonResponse(200, available));
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('blocked'); });
+    document.body.append(/** @type {HTMLElement} */ (renderExtensionUpdateControl()));
+    await settle();
+    expect(output.debug).not.toHaveBeenCalled();
+    vi.restoreAllMocks();
+  });
+
   it('can be filtered away from other categories', async () => {
     const { renderExtensionUpdateControl, output } = await loadWithDebug('?debug=*,-extension-update');
     stubFetch(() => jsonResponse(200, available));
