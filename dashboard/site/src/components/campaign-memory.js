@@ -330,7 +330,10 @@ function renderCampaignTree(campaigns, signal) {
     });
     readRepositoryMemoryFile(selected.campaign, selected.entry.path, controller.signal).then(async (result) => {
       const view = await renderMemoryFileContent(selected.entry.path, result.content, controller.signal);
-      if (!controller.signal.aborted) fileState.set({ status: 'ready', view, error: '' });
+      if (!controller.signal.aborted) {
+        debugCampaignMemory({ operation: 'read-file', status: 'ready', scope: 'all-campaigns', contentLength: result.content.length });
+        fileState.set({ status: 'ready', view, error: '' });
+      }
     }).catch((error) => {
       if (controller.signal.aborted || error?.name === 'AbortError') return;
       debugCampaignMemory({ operation: 'read-file', status: 'error', scope: 'all-campaigns', errorName: diagnosticErrorName(error) });
@@ -339,7 +342,14 @@ function renderCampaignTree(campaigns, signal) {
   }, { signal });
 
   listRepositoryMemoryCampaigns(campaigns.map(({ campaign }) => campaign), signal).then((manifests) => {
-    if (!signal.aborted) manifests.forEach((manifest, index) => {
+    if (signal.aborted) return;
+    debugCampaignMemory({
+      operation: 'list-campaigns',
+      status: 'ready',
+      campaignCount: campaigns.length,
+      manifestCount: manifests.length
+    });
+    manifests.forEach((manifest, index) => {
       if (manifest && 'error' in manifest) showErrors[index](manifest.error);
       else showManifests[index](manifest);
     });

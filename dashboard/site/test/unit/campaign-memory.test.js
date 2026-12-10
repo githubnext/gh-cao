@@ -1009,6 +1009,34 @@ describe('campaign repository memory', () => {
       expect(logged).not.toContain('private/path.md');
     });
 
+    it('logs all-campaign listing and file read success as scalar counts without paths or content', async () => {
+      const { output, module } = await loadWithDebug('?debug=campaign-memory');
+      memoryApi.listAll.mockResolvedValue([{
+        branch: 'memory/ambient-context',
+        commit: 'a'.repeat(40),
+        files: [{ path: 'private/path.md', oid: 'b'.repeat(40), size: 5 }],
+        omitted: {},
+      }]);
+      memoryApi.read.mockResolvedValue({ content: '# secret-token' });
+
+      const rendered = module.renderAllCampaignMemory(campaignContext());
+      document.body.append(rendered);
+      await vi.waitFor(() => expect(rendered.querySelector('.campaign-memory-file')).not.toBeNull());
+      /** @type {HTMLButtonElement} */ (rendered.querySelector('.campaign-memory-file')).click();
+
+      await vi.waitFor(() => expect(output.debug).toHaveBeenCalledWith(
+        '[cao:campaign-memory]',
+        { operation: 'list-campaigns', status: 'ready', campaignCount: 1, manifestCount: 1 }
+      ));
+      await vi.waitFor(() => expect(output.debug).toHaveBeenCalledWith(
+        '[cao:campaign-memory]',
+        { operation: 'read-file', status: 'ready', scope: 'all-campaigns', contentLength: '# secret-token'.length }
+      ));
+      const logged = JSON.stringify(output.debug.mock.calls);
+      expect(logged).not.toContain('secret-token');
+      expect(logged).not.toContain('private/path.md');
+    });
+
     it('emits nothing for the failures when the category is not selected or is excluded', async () => {
       for (const search of ['', '?debug=other-category', '?debug=*,-campaign-memory']) {
         const { output, module } = await loadWithDebug(search);
