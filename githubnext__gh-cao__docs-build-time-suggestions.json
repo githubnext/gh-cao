@@ -1,37 +1,7 @@
 {
   "source_sha": "24743c86973af5a264df54f24bd5aa44e6f61003",
-  "next_category": "artifact transfer and Pages packaging",
+  "next_category": "scheduling, concurrency, and avoidable rebuilds",
   "evaluations": [
-    {
-      "evaluated_at": "2026-12-09T18:41:38Z",
-      "worker_run_id": "48375428724",
-      "correlation_id": "48374334156-5791",
-      "category": "artifact transfer and Pages packaging",
-      "evidence_run_ids": [
-        "48361605617",
-        "48361539992",
-        "48334833419",
-        "48334332994",
-        "48287360828",
-        "48261285023",
-        "48243840614",
-        "48242788706",
-        "48236512125",
-        "48221747679",
-        "48216482728",
-        "48209946126",
-        "48209318312",
-        "48189946005",
-        "48172937323",
-        "48159555688",
-        "48127568353",
-        "48012411043",
-        "48012255926",
-        "47994184639"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 48361605617 (push, fa08eac, 2026-12-09T17:26:14Z) .. 47994184639 (schedule, c87674b, 2026-12-08T05:25:46Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 ex..."
-    },
     {
       "evaluated_at": "2026-12-09T18:55:00Z",
       "worker_run_id": "48378354379",
@@ -895,6 +865,35 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged, duplicate of open #22341). Window 48468943105 (push, b75fc1a, 2026-12-10T04:02:38Z) .. 48242788706 (push, 152f8c4, 2026-12-09T06:19:08Z); 19 push, 0 schedule; 19 success, 1 cancelled excluded (48453332802). Capture median 288 s, p90 362 s (nearest rank), n 19 = 45.1 pct of exec median 639 s; demo 2 s; 15 pct gate 95.85 s. Capture gate topology covered by OPEN #22341 (updatedAt 2026-12-09T00:56:44Z, no comments); timing change vs 03:25Z (297.5 s) not material; not re-proposed. Go build inside capture still unmeasured (job logs HTTP 403 DIFC; not retried). Checkout 24743c8 adds only server/internal/simulator files (not in docs.yml on.push.paths); no new docs.yml run since 48468943105. Source checked at 24743c8 (ahead of b75fc1a by one commit touching server/internal/simulator only)."
+    },
+    {
+      "evaluated_at": "2026-12-10T05:22:19Z",
+      "worker_run_id": "48478532338",
+      "correlation_id": "48477923829-5822",
+      "category": "artifact transfer and Pages packaging",
+      "evidence_run_ids": [
+        "48468943105",
+        "48464681379",
+        "48459244107",
+        "48453451503",
+        "48453293274",
+        "48441344016",
+        "48441099964",
+        "48427373751",
+        "48426923296",
+        "48412179440",
+        "48385234472",
+        "48361605617",
+        "48361539992",
+        "48334833419",
+        "48334332994",
+        "48287360828",
+        "48261285023",
+        "48243840614",
+        "48242788706"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 48468943105 (push, b75fc1a, 2026-12-10T04:02:38Z) .. 48242788706 (push, 152f8c4, 2026-12-09T06:19:08Z); 19 push, 19 success, 1 cancelled excluded (48453332802). Source 24743c8 unchanged, no new docs.yml run since 48468943105. Removable set (handoff + Configure Pages + Upload Pages artifact + deploy Set up job) median 9 s (p90 10) = 1.4 pct of exec median 639 s; with Preserve documentation media evidence (median 10 s, p90 12) median 18 s = 2.8 pct. 15 pct gate 95.85 s and 60 s gate unmet even at full removal. Deploy Pages (GitHub-managed) median 7 s, p90 43, max 46 (tails 43 s on 48361539992 and 46 s on 48361605617; neither over 60 s). Live artifacts at 04:12Z: github-pages 10821697 B, documentation-media 302702850 B (not expired). Job/step timings re-read from Jobs API for all 19 runs (no ETag captured). No suggestion; next_category advanced to scheduling, concurrency, and avoidable rebuilds."
     }
   ],
   "docs_cache_model": {
@@ -1455,6 +1454,13 @@
       "removable_plus_evidence_pct_of_exec_median": 2.8,
       "deploy_pages_median": 7,
       "gate_15pct_s": 95.4
+    },
+    "artifact_transfer_last_checked": {
+      "evaluated_at": "2026-12-10T05:22:19Z",
+      "worker_run_id": "48478532338",
+      "correlation_id": "48477923829-5822",
+      "source_sha": "24743c86973af5a264df54f24bd5aa44e6f61003",
+      "result": "not actionable (unchanged verdict): removable median 9 s (p90 10) = 1.4 pct of exec median 639 s; with evidence upload median 18 s = 2.8 pct; 15 pct gate 95.85 s and 60 s gate unmet; Deploy Pages (GitHub-managed) median 7 s, p90 43, max 46"
     }
   },
   "commit_paths": {
