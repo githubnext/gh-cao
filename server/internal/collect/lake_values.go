@@ -28,30 +28,55 @@ func (l Lake) filterOperationalValues(keep func(string) bool) error {
 		filepath.Join(l.RunsDirectory(), ".payloads"),
 		filepath.Join(l.RecordsDirectory(), ".payloads"),
 	} {
-		entries, err := os.ReadDir(directory)
-		if errors.Is(err, os.ErrNotExist) {
-			continue
-		}
-		if err != nil {
+		if _, err := discardWithdrawnFiles(directory, keep); err != nil {
 			return err
-		}
-		for _, entry := range entries {
-			if !entry.Type().IsRegular() || !strings.HasSuffix(entry.Name(), ".jsonl") {
-				continue
-			}
-			path := filepath.Join(directory, entry.Name())
-			discard, err := containsWithdrawnValue(path, keep)
-			if err != nil {
-				return err
-			}
-			if discard {
-				if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
-					return fmt.Errorf("remove derived operational values: %w", err)
-				}
-			}
 		}
 	}
 	return nil
+}
+
+// discardWithdrawnFiles removes every normalized JSONL file in directory that
+// holds an operational value for a repository keep rejects, and returns how
+// many files it removed. A missing directory has nothing to discard.
+func discardWithdrawnFiles(directory string, keep func(string) bool) (int, error) {
+	entries, err := os.ReadDir(directory)
+	if errors.Is(err, os.ErrNotExist) {
+		return 0, nil
+	}
+	if err != nil {
+		return 0, err
+	}
+	discarded := 0
+	for _, entry := range entries {
+		if !entry.Type().IsRegular() || !strings.HasSuffix(entry.Name(), ".jsonl") {
+			continue
+		}
+		path := filepath.Join(directory, entry.Name())
+		discard, err := containsWithdrawnValue(path, keep)
+		if err != nil {
+			return discarded, err
+		}
+		if !discard {
+			continue
+		}
+		if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return discarded, fmt.Errorf("remove derived operational values: %w", err)
+		}
+		discarded++
+	}
+	if discarded > 0 {
+		lakeLog.Printf("discarded derived operational value files: count=%d", discarded)
+	}
+	return discarded, nil
+}
+
+// valueRepository resolves a record's repository identifier to its normalized
+// owner/name coordinate.
+func valueRepository(repositoryID string) (string, bool) {
+	coordinate, found := strings.CutPrefix(repositoryID, "repository:")
+	coordinate = strings.ReplaceAll(coordinate, "%2F", "/")
+	repository, err := NormalizeRepository(coordinate)
+	return repository, found && err == nil
 }
 
 func containsWithdrawnValue(path string, keep func(string) bool) (bool, error) {
@@ -79,10 +104,9 @@ func containsWithdrawnValue(path string, keep func(string) bool) (bool, error) {
 		if item.Kind != "record" || item.Collection != "operationalValues" && item.Collection != "workflowValueCollections" {
 			continue
 		}
-		coordinate, found := strings.CutPrefix(item.Record.RepositoryID, "repository:")
-		coordinate = strings.ReplaceAll(coordinate, "%2F", "/")
-		repository, err := NormalizeRepository(coordinate)
-		if !found || err != nil {
+		repository, ok := valueRepository(item.Record.RepositoryID)
+		if !ok {
+			lakeLog.Printf("normalized operational value rejected: reason=invalid_repository")
 			return false, errors.New("invalid normalized operational value repository")
 		}
 		if !keep(repository) {
