@@ -58,10 +58,10 @@ const sections = [
     remain the source of truth; each element links to the file that implements or specifies it.
   </p>
 
-  <aside class="arch-map-help" aria-label="How to use the map">
-    <p><strong>Using the map</strong></p>
+  <details class="arch-map-help">
+    <summary>Using the map</summary>
     <ul>
-      <li>Scroll a diagram to read its labels, fit the whole diagram for context, or select it to open full screen.</li>
+      <li>Diagrams fit by default. Uncheck <strong>Fit whole diagram</strong> to scroll and read labels at full size, or select the diagram to open full screen.</li>
       <li>Select the zoom icon on a component to drill into its view; use the back arrow to return.</li>
       <li>In a flow view, select <strong>Start</strong> to animate it step by step with notes. A zoom icon on a step label opens its nested flow.</li>
       <li>The runtime view groups by responsibility; the distributions view groups by installation boundary.</li>
@@ -69,7 +69,7 @@ const sections = [
       <li><code>#tooling</code> and <code>#context</code> identify documentation/demo and surrounding actors or systems. <code>#alternative</code>, <code>#demo</code>, and <code>#generated</code> mark specific scope or lifecycle.</li>
       <li>The observability group is evidence-only: it grants no rollout or write authority.</li>
     </ul>
-  </aside>
+  </details>
 
   {
     sections.map((section) => (
@@ -77,8 +77,8 @@ const sections = [
         <h2 id={`arch-map-${section.id}`}>{section.title}</h2>
         <p>{section.body}</p>
         <div class="arch-map-toolbar">
-          <span id={`arch-hint-${section.id}`}>Scroll to read. Select to expand.</span>
-          <label class="arch-map-fit"><input type="checkbox" aria-controls={`arch-frame-${section.id}`} /> Fit whole diagram</label>
+          <span id={`arch-hint-${section.id}`}>Select to expand.</span>
+          <label class="arch-map-fit"><input type="checkbox" checked aria-controls={`arch-frame-${section.id}`} /> Fit whole diagram</label>
         </div>
         <div class="arch-map-frame" id={`arch-frame-${section.id}`} role="region" aria-labelledby={`arch-map-${section.id}`} aria-describedby={`arch-hint-${section.id}`} tabindex="0">
           <cao-architecture-view view-id={section.viewId} />
@@ -134,6 +134,11 @@ const sections = [
     border-left: 4px solid var(--sl-color-accent);
     padding: 0.5rem 1rem;
     background: var(--sl-color-gray-6);
+  }
+
+  .arch-map-help summary {
+    font-weight: 600;
+    cursor: pointer;
   }
 
   .arch-map-help li + li {
