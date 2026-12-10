@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "ingestion-github-api-usage-quota-panel",
+  "area": "ingestion-health",
+  "task": "On Ingestion, read the GitHub API usage panel and cross-check its buckets and percentages with the github-quota-usage source",
+  "persona": "Platform engineer checking whether the CAO GitHub App is approaching its rate limit",
+  "expected": "Panel charts quota used per bucket plus an all-buckets aggregate, matching the github-quota-usage source, or shows an honest unavailable state",
+  "dimensions": {
+    "time_window": "last-24h-hourly",
+    "entity": "github-quota-bucket",
+    "path": "navigation-ingestion",
+    "data_condition": "simulator-without-rate-limit"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "ingestion-health-fleet-coverage-default",
+  "status": "active",
+  "created_run_id": "48535663918",
+  "runs": [
+    {
+      "run_id": "48535663918",
+      "source_sha": "3aee57ef2d5f4e58b9a8265ff194ddf0044f7dd1",
+      "evaluated_at": "2026-12-10-11-45-00",
+      "outcome": "expected-empty",
+      "note": "Two series at 0% (used 0/5000, reserved 2) match direct source; simulator reports full remaining quota unless a rate_limit scenario is set; no error spans; no bounded fix."
+    }
+  ]
+}

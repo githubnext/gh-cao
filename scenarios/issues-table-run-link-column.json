@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-09-06-10-00",
       "outcome": "fixed",
       "note": "Run link cells rendered [object Object] (object-valued link projected by hosted PostgreSQL); cell-display now renders safe link; verified, no [object Object] on any page."
+    },
+    {
+      "run_id": "48535663918",
+      "source_sha": "3aee57ef2d5f4e58b9a8265ff194ddf0044f7dd1",
+      "evaluated_at": "2026-12-10-11-45-00",
+      "outcome": "pass",
+      "note": "Replay: 13 rows each with working View run link; no [object Object]; no error spans."
     }
   ]
 }
