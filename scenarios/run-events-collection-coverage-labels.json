@@ -32,6 +32,13 @@
       "evaluated_at": "2026-12-10-08-55-00",
       "outcome": "fixed",
       "note": "Replay: coverage-gap events carry distinct codes; 39/39 events load; fix held; no error spans."
+    },
+    {
+      "run_id": "48598390679",
+      "source_sha": "a6d4e40e207534793f7d14447462a7732829edab",
+      "evaluated_at": "2026-12-10-17-40-00",
+      "outcome": "pass",
+      "note": "Replay: coverage-gap codes distinct on run 1 events; fix held; no error spans."
     }
   ]
 }
