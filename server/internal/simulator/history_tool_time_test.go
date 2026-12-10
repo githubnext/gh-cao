@@ -118,7 +118,7 @@ func historyTraceToolTime(t *testing.T, trace []byte) (tool, proxy int, end time
 			if toolID == "" || toolID != event.Data.ToolCallID || duration <= 0 {
 				t.Fatal("unpaired or non-positive tool interval")
 			}
-			if toolName == "local_tool" {
+			if toolName == historyOtherLocal || toolName == historyShellTool {
 				if mcpID != "" || httpDuration != 0 || duration != event.Data.DurationMs {
 					t.Fatal("local tool reports remote activity or disagrees with its interval")
 				}

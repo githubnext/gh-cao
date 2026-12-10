@@ -287,6 +287,7 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 		}
 		localCalls = min(toolSlots, max(0, historyToolCallCount(run, seed, requests)-workload.toolCalls))
 	}
+	localLabels := historySampleLocalToolLabels(run, seed, workload.toolCalls+localCalls, localCalls)
 	var requestNumber, cumulativeWeight, allocatedAIC, tools, allocatedIdle, usedToolSlots, emittedLocal int
 	for turn := 1; turn <= slots; turn++ {
 		plan := workload.turns[turn-1]
@@ -334,7 +335,7 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 			for i := 1; i <= inWindow; i++ {
 				localID := emittedLocal + i
 				span := duration*i/(inWindow+1) - duration*(i-1)/(inWindow+1)
-				event("tool.execution_start", "agent", `{"toolCallId":"synthetic-local-%d","toolName":"local_tool"}`, localID)
+				event("tool.execution_start", "agent", `{"toolCallId":"synthetic-local-%d","toolName":"%s"}`, localID, localLabels.next())
 				elapsed += span
 				event("tool.execution_complete", "agent", `{"toolCallId":"synthetic-local-%d","success":true,"durationMs":%d}`, localID, span)
 			}

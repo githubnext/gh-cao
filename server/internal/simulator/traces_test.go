@@ -72,6 +72,7 @@ func TestSimulatorUASNativeCollection(t *testing.T) {
 				t.Fatalf("publications=%d ZIP downloads=%d, want 6/%d", len(store.published), downloads.Load(), source.downloads)
 			}
 			seen := map[string]bool{}
+			var sawShell bool
 			var failures int64
 			for index, evidence := range store.published {
 				key := fmt.Sprintf("%s/%d/%d", evidence.Identity.Repository, evidence.Identity.RunID, evidence.Identity.Attempt)
@@ -116,6 +117,14 @@ func TestSimulatorUASNativeCollection(t *testing.T) {
 						t.Fatal("UAS tool and firewall observations missing from canonical projection")
 					}
 				}
+				for _, tool := range projection.Collections["tools"] {
+					if tool["type"] == "tool.execution_start" && tool["toolName"] == "bash" {
+						if tool["toolType"] != "bash" || *conclusion != "success" {
+							t.Fatal("synthetic shell start was not classified as bash on a successful run")
+						}
+						sawShell = true
+					}
+				}
 				run := projection.Collections["runs"][0]
 				if run["engine"] != "GitHub Copilot CLI" || run["engineId"] != "copilot" || run["event"] != "schedule" {
 					t.Fatalf("synthetic metadata did not populate canonical run: %v", run)
@@ -125,6 +134,9 @@ func TestSimulatorUASNativeCollection(t *testing.T) {
 						t.Fatalf("UAS usage did not populate %s: %v", key, run[key])
 					}
 				}
+			}
+			if !sawShell {
+				t.Fatal("no shell starts in the canonical tool collection")
 			}
 			if got := logRequests.Load(); got != failures {
 				t.Fatalf("step log requests = %d, want one per failed run (%d)", got, failures)
