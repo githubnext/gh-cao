@@ -20,13 +20,6 @@
   "created_run_id": "48224449692",
   "runs": [
     {
-      "run_id": "48236371630",
-      "source_sha": "950e27b688d240fcecd09fea20e242e5b7ff4b0f",
-      "evaluated_at": "2026-12-09-06-10-00",
-      "outcome": "blocked",
-      "note": "Replay: still 100% Unknown; lifecycle refresh never ran in short-lived stack, outcomes table empty; outside boundary; no error spans."
-    },
-    {
       "run_id": "48248261671",
       "source_sha": "29c8488377368d5702597ae0cfb559ad65ea197d",
       "evaluated_at": "2026-12-09-07-45-00",
@@ -88,6 +81,13 @@
       "evaluated_at": "2026-12-10-13-50-00",
       "outcome": "blocked",
       "note": "Replay: still 100% Unknown (13/13); issues.state NULL, outcomes table empty, no error spans; outside boundary."
+    },
+    {
+      "run_id": "48580418324",
+      "source_sha": "a6d4e40e207534793f7d14447462a7732829edab",
+      "evaluated_at": "2026-12-10-15-50-00",
+      "outcome": "blocked",
+      "note": "Replay: still 100% Unknown (13/13); issues.state NULL; collector drops github_issue_status, lifecycle host check, case-sensitive OPEN/CLOSED compare; no error spans; outside bounded verifiable fix."
     }
   ]
 }

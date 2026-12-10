@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "configuration-theme-dark-persist-reload",
+  "area": "configuration",
+  "task": "On Settings choose the Dark theme, reload, then open Runs and confirm the choice persisted",
+  "persona": "DevOps engineer on night shift who prefers a dark dashboard",
+  "expected": "Dark stays selected after reload and Runs renders in dark colours with its chart intact",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "theme-preference",
+    "path": "settings-theme-reload-runs",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "configuration-policy-edit-discard-default",
+  "status": "active",
+  "created_run_id": "48580418324",
+  "runs": [
+    {
+      "run_id": "48580418324",
+      "source_sha": "a6d4e40e207534793f7d14447462a7732829edab",
+      "evaluated_at": "2026-12-10-15-50-00",
+      "outcome": "pass",
+      "note": "Dark persisted across reload and Runs rendered dark; only a sandbox 404 on extension update; no error spans."
+    }
+  ]
+}
