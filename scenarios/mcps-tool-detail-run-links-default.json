@@ -32,6 +32,13 @@
       "evaluated_at": "2026-12-10-03-20-00",
       "outcome": "fixed",
       "note": "Replay: Run IDs in tool Runs tab link to GitHub Actions runs (107 calls match MCPs page); earlier fix held; no error spans."
+    },
+    {
+      "run_id": "48550923100",
+      "source_sha": "3aee57ef2d5f4e58b9a8265ff194ddf0044f7dd1",
+      "evaluated_at": "2026-12-10-13-25-00",
+      "outcome": "pass",
+      "note": "Replay: 107 calls, Run IDs link to Actions runs; fix held; no error spans."
     }
   ]
 }

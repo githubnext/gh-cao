@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "repository-workflows-tab-counts-match-workflows-page",
+  "area": "repositories",
+  "task": "From Repositories open each repository, read the Workflows tab and compare workflows and run totals with the Workflows page, Runs tab and workflow runtime",
+  "persona": "Platform engineer auditing per-repository workflow inventory",
+  "expected": "Workflows tab lists the repository's workflows; run totals match the Runs tab and workflow runtime; workflows without runs show an honest empty state",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "repository-workflow-inventory-tab",
+    "path": "repositories-to-repository-workflows-tab",
+    "data_condition": "default-simulator-orchestrators-without-runs"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "repository-detail-drilldown-default",
+  "status": "active",
+  "created_run_id": "48550923100",
+  "runs": [
+    {
+      "run_id": "48550923100",
+      "source_sha": "3aee57ef2d5f4e58b9a8265ff194ddf0044f7dd1",
+      "evaluated_at": "2026-12-10-13-25-00",
+      "outcome": "expected-empty",
+      "note": "Counts agree (6 workflows, 28 runs per repo); orchestrators without runs expected-empty; 14/84 runs null conclusion is deliberate simulator draw; no error spans."
+    }
+  ]
+}
