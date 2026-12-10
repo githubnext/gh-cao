@@ -132,7 +132,7 @@ describe('Overview component boundaries', () => {
     expect(rendered.querySelector('.graph-widget-y-axis-label')).toBeNull();
     expect(rendered.querySelectorAll('.factory-rhythm-bar-pair i')).toHaveLength(14);
     expect(rendered.querySelector('.factory-rhythm-day')?.getAttribute('aria-label'))
-      .toBe('Mon: No workflow runs this week or last week (day not yet reached).');
+      .toBe('Mon: No workflow runs this week or last week.');
     expect(rendered.querySelectorAll('.factory-rhythm-bar-pair i:not([hidden])')).toHaveLength(0);
     expect(barHeight(rendered.querySelector('.factory-rhythm-current'))).toBe(0);
     controller.abort();
