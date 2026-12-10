@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "runs-text-filter-engine-version-lagging-repository",
+  "area": "runs",
+  "task": "Type an old agent CLI version into the Runs table filter and compare the matching repositories with Maintenance Upgrade recommended",
+  "persona": "Platform engineer cross-checking outdated agent CLI builds against gh-aw upgrade state",
+  "expected": "Filter matches runs of the repository Maintenance marks Upgrade recommended",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "engine-version-vs-compiler-lag",
+    "path": "runs-text-filter-then-maintenance",
+    "data_condition": "fleet-with-compiler-lag"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "runs-table-engine-version-facet",
+  "status": "active",
+  "created_run_id": "48465312556",
+  "runs": [
+    {
+      "run_id": "48465312556",
+      "source_sha": "eb6bf75e74c853ac9800288e2c3be9ae140bc8a7",
+      "evaluated_at": "2026-12-10-03-55-00",
+      "outcome": "fixed",
+      "note": "Filter 1.0.94 matched 0 rows before; after fix 8 loaded rows, all repo-00002 (Upgrade recommended)."
+    }
+  ]
+}

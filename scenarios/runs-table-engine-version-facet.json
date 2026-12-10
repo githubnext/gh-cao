@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-08-23-30-00",
       "outcome": "fixed",
       "note": "Engine/agent/firewall/gateway versions were null for all runs; historical simulator session now emits them in workflow.info and aw_info.json."
+    },
+    {
+      "run_id": "48465312556",
+      "source_sha": "eb6bf75e74c853ac9800288e2c3be9ae140bc8a7",
+      "evaluated_at": "2026-12-10-03-55-00",
+      "outcome": "fixed",
+      "note": "Replay: all runs reported one engine/firewall/gateway version so no Engine Version facet; simulator now pins older component builds on the compiler-lagging repository; facet lists 1.0.106/1.0.94."
     }
   ]
 }
