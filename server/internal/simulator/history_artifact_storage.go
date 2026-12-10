@@ -11,12 +11,12 @@ import (
 
 const historyArtifactStoragePrefix = "/synthetic-artifacts/"
 
-// NewAPIHandlerWithArtifactRedirects opts historical artifact and attempt log
-// downloads into GitHub's two-hop ZIP flow. Mount the storage handler at a
+// NewAPIHandlerWithArtifactRedirects opts historical artifact and log
+// downloads into GitHub's two-hop flow. Mount the storage handler at a
 // separate numeric-loopback HTTPS origin. Its URLs are synthetic locators, not
 // provider signatures; retention still applies at both hops. Storage does not
 // consume GitHub quota or share API fault windows. The ordinary local HTTP
-// simulator keeps serving direct ZIPs.
+// simulator keeps serving direct downloads.
 func NewAPIHandlerWithArtifactRedirects(scenario Scenario, timeScale float64, storageOrigin string) (*API, http.Handler, error) {
 	origin, err := url.Parse(storageOrigin)
 	if err != nil || origin.Scheme != "https" || origin.User != nil || origin.ForceQuery ||
@@ -41,11 +41,14 @@ func NewAPIHandlerWithArtifactRedirects(scenario Scenario, timeScale float64, st
 			writeNotFound(w)
 			return
 		}
-		if strings.HasPrefix(r.URL.Path, historyAttemptLogStoragePrefix) {
+		switch {
+		case strings.HasPrefix(r.URL.Path, historyAttemptLogStoragePrefix):
 			scenario.serveHistoryAttemptLogStorage(w, r)
-			return
+		case strings.HasPrefix(r.URL.Path, historyJobLogStoragePrefix):
+			scenario.serveHistoryJobLogStorage(w, r)
+		default:
+			scenario.serveHistoryArtifactStorage(w, r)
 		}
-		scenario.serveHistoryArtifactStorage(w, r)
 	})
 	return api, storage, nil
 }

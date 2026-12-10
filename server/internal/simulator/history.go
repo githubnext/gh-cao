@@ -23,7 +23,7 @@ type History struct {
 	RunsPerDay int    `json:"runs_per_day"`
 	AsOf       string `json:"as_of"`
 	// ArtifactRetentionDays overrides the public-repository default of 90 days
-	// for both artifacts and attempt log archives, evaluated at AsOf.
+	// for artifacts and Actions logs, evaluated at AsOf.
 	ArtifactRetentionDays int `json:"artifact_retention_days,omitempty"`
 }
 
@@ -184,10 +184,6 @@ func (s Scenario) historyResponse(writer http.ResponseWriter, request *http.Requ
 		return map[string]any{"total_count": 1, "workflows": []any{map[string]any{
 			"id": historyWorkflowID, "name": "Simulated", "path": historyWorkflowPath, "state": "active",
 		}}}, true, nil
-	case strings.HasPrefix(rest, "actions/jobs/") && strings.HasSuffix(rest, "/logs"):
-		// Job logs are not retained, as for expired GitHub logs; collection
-		// records a job-log-unavailable gap instead of failing.
-		return nil, true, errHistoryArtifactNotFound
 	}
 	return nil, false, nil
 }
