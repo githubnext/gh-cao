@@ -173,4 +173,51 @@ describe('agent catalog debug logging', () => {
       expect(JSON.stringify(payload)).not.toContain('does not provide');
     }
   });
+  it('logs unknown page query lookups with only the identifier length, once per cached key', async () => {
+    const output = { debug: vi.fn() };
+    vi.doMock('../../src/debug.js', async () => {
+      const actual = /** @type {typeof import('../../src/debug.js')} */ (
+        await vi.importActual('../../src/debug.js')
+      );
+      return {
+        ...actual,
+        createDebug: (/** @type {string} */ category) =>
+          actual.createDebug(category, { search: () => '?debug=catalog', output })
+      };
+    });
+    vi.resetModules();
+    const { queriesForPage } = await import('../../src/agent/catalog.js');
+
+    expect(queriesForPage(document, 'insights')).toEqual(['usage-by-workflow']);
+    expect(output.debug).not.toHaveBeenCalledWith('[cao:catalog]', expect.objectContaining({ event: 'page-queries' }));
+
+    expect(queriesForPage(document, 'secret-page-name')).toEqual([]);
+    expect(output.debug).toHaveBeenCalledWith(
+      '[cao:catalog]',
+      { event: 'page-queries', status: 'not-found', idLength: 16 }
+    );
+    expect(JSON.stringify(output.debug.mock.calls)).not.toContain('secret-page-name');
+
+    output.debug.mockClear();
+    expect(queriesForPage(document, 'secret-page-name')).toEqual([]);
+    expect(output.debug).not.toHaveBeenCalled();
+  });
+
+  it('stays silent for unknown page query lookups when debug is disabled', async () => {
+    const output = { debug: vi.fn() };
+    vi.doMock('../../src/debug.js', async () => {
+      const actual = /** @type {typeof import('../../src/debug.js')} */ (
+        await vi.importActual('../../src/debug.js')
+      );
+      return {
+        ...actual,
+        createDebug: (/** @type {string} */ category) => actual.createDebug(category, { search: () => '', output })
+      };
+    });
+    vi.resetModules();
+    const { queriesForPage } = await import('../../src/agent/catalog.js');
+
+    expect(queriesForPage(document, 'missing')).toEqual([]);
+    expect(output.debug).not.toHaveBeenCalled();
+  });
 });
