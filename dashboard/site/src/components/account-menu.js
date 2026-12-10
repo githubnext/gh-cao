@@ -9,6 +9,7 @@ import { enableDetailsMenuDismissal, renderActionLabel } from './ui-primitives.j
 import { actionPresentation, normalizeAction } from '../action-model.js';
 
 const debugAuth = createDebug('auth');
+const debugAccountMenu = createDebug('account-menu');
 
 /**
  * @param {(event: string) => void} debug
@@ -50,6 +51,7 @@ async function loadAccount(debug) {
     } catch {
       avatarUrl = null;
     }
+    if (avatarUrl === null) debugAccountMenu({ event: 'avatar-rejected', fallback: 'person-icon' });
   }
   debug('session.available');
   setGitHubResourcePrincipal(account.login);
@@ -236,7 +238,10 @@ export function renderAccountMenu(options = {}) {
   }, { signal: scope.signal });
 
   avatarImage.addEventListener('load', () => avatarLoaded.set(true), { signal: scope.signal });
-  avatarImage.addEventListener('error', () => avatarLoaded.set(false), { signal: scope.signal });
+  avatarImage.addEventListener('error', () => {
+    avatarLoaded.set(false);
+    debugAccountMenu({ event: 'avatar-load-failed', fallback: 'person-icon' });
+  }, { signal: scope.signal });
   switchButton.addEventListener('click', () => {
     void switchAccount(switchBusy, debug).then((result) => {
       debug('switch.navigation_started');
