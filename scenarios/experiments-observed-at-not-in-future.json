@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-09-22-20-00",
       "outcome": "fixed",
       "note": "Simulator ended newest runs after as_of (future 'in 4 minutes'); runs now start historyCompletionLag before as_of; verified 0/84 future ends."
+    },
+    {
+      "run_id": "48547511913",
+      "source_sha": "3aee57ef2d5f4e58b9a8265ff194ddf0044f7dd1",
+      "evaluated_at": "2026-12-10-13-05-00",
+      "outcome": "fixed",
+      "note": "Replay: Last observed 36-37 min ago, newest run end 12:11Z vs now 12:47Z; no future timestamps; fix held; no error spans."
     }
   ]
 }

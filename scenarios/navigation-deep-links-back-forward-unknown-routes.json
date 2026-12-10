@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "navigation-deep-links-back-forward-unknown-routes",
+  "area": "navigation",
+  "task": "Use browser back/forward and reload across Runs, Cost and Friction, then open an unknown page id, a workflow route with no or an unknown workflow, and malformed query strings",
+  "persona": "New on-call engineer sharing dashboard deep links",
+  "expected": "History navigation restores each page; unknown routes degrade to an honest page or empty state; navigation causes no failed API calls",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "hash-routes",
+    "path": "browser-history-and-direct-unknown-hash-routes",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "runs-daily-chart-time-window-switch",
+  "status": "active",
+  "created_run_id": "48547511913",
+  "runs": [
+    {
+      "run_id": "48547511913",
+      "source_sha": "3aee57ef2d5f4e58b9a8265ff194ddf0044f7dd1",
+      "evaluated_at": "2026-12-10-13-05-00",
+      "outcome": "expected-empty",
+      "note": "Back/forward/reload restore pages; unknown page id falls back to Overview; unknown workflow shows honest no-observations state; only by-design 404 on extension update; no error spans from the journey."
+    }
+  ]
+}
