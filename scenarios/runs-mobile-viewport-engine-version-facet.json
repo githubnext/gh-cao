@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "runs-mobile-viewport-engine-version-facet",
+  "area": "runs",
+  "task": "On a phone-sized viewport open Runs, switch to the table with the mobile view toggle and filter the Engine Version facet to find runs on an older agent CLI build",
+  "persona": "On-call release engineer checking agent CLI versions from a phone",
+  "expected": "Mobile toggle reaches the table, Engine Version facet lists the versions and filtering narrows rows without page overflow",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "run-engine-version-mobile",
+    "path": "mobile-view-toggle-table-facet",
+    "data_condition": "mobile-viewport-390x844"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "runs-table-engine-version-facet",
+  "status": "active",
+  "created_run_id": "48573492492",
+  "runs": [
+    {
+      "run_id": "48573492492",
+      "source_sha": "3aee57ef2d5f4e58b9a8265ff194ddf0044f7dd1",
+      "evaluated_at": "2026-12-10-15-20-00",
+      "outcome": "pass",
+      "note": "Toggle chart/table/cards works; facet filters to 1.0.94 rows only; no overflow; no error spans."
+    }
+  ]
+}

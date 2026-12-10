@@ -32,6 +32,13 @@
       "evaluated_at": "2026-12-10-03-55-00",
       "outcome": "fixed",
       "note": "Replay: all runs reported one engine/firewall/gateway version so no Engine Version facet; simulator now pins older component builds on the compiler-lagging repository; facet lists 1.0.106/1.0.94."
+    },
+    {
+      "run_id": "48573492492",
+      "source_sha": "3aee57ef2d5f4e58b9a8265ff194ddf0044f7dd1",
+      "evaluated_at": "2026-12-10-15-20-00",
+      "outcome": "pass",
+      "note": "Replay: Engine Version column populated, facet lists 1.0.106/1.0.94, filtering narrows rows; earlier fix held; no error spans."
     }
   ]
 }
