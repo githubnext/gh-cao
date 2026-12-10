@@ -88,45 +88,78 @@
     },
     {
       "start": "2026-12-09T15:15:23Z",
-      "end": "2026-12-10T01:53:38Z"
+      "end": "2026-12-10T08:00:00Z"
     }
   ],
   "notes": "Overlapping windows are retained as time coverage only; aggregate values were not double-counted.",
   "latest_observation": {
-    "run_id": "48460808722",
-    "outcome": "no-change",
-    "sample_size": 23,
+    "source_repositories": [
+      "One canonical public gh-aw upstream; coordinate omitted for privacy"
+    ],
     "evidence_window": {
-      "start": "2026-12-09T20:55:02Z",
-      "end": "2026-12-10T01:53:38Z",
-      "basis": "Actions creation time of unique successful Copilot attempts with matching Actions and version-1 UAS root-session identity"
+      "start": "2026-12-09T23:00:00Z",
+      "end": "2026-12-10T08:00:00Z",
+      "basis": "Paired UAS tool calls across all agents per paired successful Copilot attempt; matched by scoped tool-call identity; creation window rounded outward to UTC hours"
     },
-    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-    "family": "bounded empirical inverse CDF (interpolated diagnostic only)",
+    "sample_size": 21,
+    "family": "bounded empirical inverse CDF (linear interpolation; diagnostic only)",
+    "parameters": {
+      "probabilities": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "values": [
+        6,
+        9,
+        19,
+        28,
+        41,
+        59,
+        68
+      ]
+    },
     "quantiles": {
-      "p5": 13.2,
-      "p25": 23,
-      "p50": 30,
-      "p75": 37.5,
-      "p95": 50.5
+      "p5": 9,
+      "p25": 19,
+      "p50": 28,
+      "p75": 41,
+      "p95": 59
     },
     "goodness_of_fit": {
       "method": "in-sample KS, including jump limits",
-      "value": 0.12112
+      "value": 0.12302
     },
-    "simulator_sample_size": 1991,
-    "simulator_seed": 17,
-    "simulator_quantiles": {
-      "p5": 8,
-      "p25": 15,
-      "p50": 24,
-      "p75": 33,
-      "p95": 41
+    "simulator": {
+      "seed": 42,
+      "sample_size": 4033,
+      "quantiles_before": {
+        "p5": 8,
+        "p25": 15,
+        "p50": 24,
+        "p75": 33,
+        "p95": 42
+      },
+      "quantiles_after": {
+        "p5": 8,
+        "p25": 15,
+        "p50": 24,
+        "p75": 33,
+        "p95": 42
+      },
+      "relative_deviation_after": {
+        "p50": -0.14286,
+        "p95": -0.28814
+      }
     },
-    "relative_deviation": {
-      "p50": -0.2,
-      "p95": -0.18812
-    },
-    "notes": "Synthetic side is still root-only; all-agent gap is diagnostic, not evidence for changing root call count. Full diagnostic CDF knots are in this run’s aggregate evidence artifact."
+    "notes": "Synthetic source has root-agent tool calls only; 9 matched source attempts had child-agent calls. Compare all-agent source vs simulator as a coverage diagnostic, not evidence for inflating root counts.",
+    "outcome": "no-change",
+    "run_id": "48506452994",
+    "fitted_at": "2026-12-10T08:49:48Z",
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7"
   }
 }

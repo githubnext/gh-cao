@@ -1,5 +1,5 @@
 {
-  "family": "sample-weighted two-window mixture of bounded empirical inverse CDFs",
+  "family": "sample-weighted three-window mixture of bounded empirical inverse CDFs",
   "parameters": {
     "probabilities": [
       0,
@@ -12,7 +12,7 @@
     ],
     "components": [
       {
-        "weight": 0.40678,
+        "weight": 0.3,
         "sample_size": 24,
         "values_ms": [
           367000,
@@ -30,7 +30,7 @@
         }
       },
       {
-        "weight": 0.59322,
+        "weight": 0.4375,
         "sample_size": 35,
         "values_ms": [
           407000,
@@ -46,86 +46,119 @@
           "end": "2026-12-09T20:59:43Z",
           "basis": "Actions creation time of unique successful attempts with matching Actions and version-1 UAS root-session identity and ordered clocks; exclude the entire boundary second to avoid overlap"
         }
+      },
+      {
+        "weight": 0.2625,
+        "sample_size": 21,
+        "values_ms": [
+          387000,
+          402000,
+          428000,
+          439000,
+          468000,
+          532000,
+          534000
+        ],
+        "evidence_window": {
+          "start": "2026-12-09T23:00:00Z",
+          "end": "2026-12-10T08:00:00Z",
+          "basis": "Matched successful completed Copilot attempt with ordered Actions start/update and version-1 UAS root-session start/result clocks; creation window rounded outward to UTC hours"
+        }
       }
     ]
   },
   "quantiles": {
-    "p5": 405187,
-    "p25": 442800,
-    "p50": 471859,
-    "p75": 506980,
-    "p95": 711405
+    "p5": 403584,
+    "p25": 434009,
+    "p50": 465925,
+    "p75": 499759,
+    "p95": 677965
   },
-  "sample_size": 59,
+  "sample_size": 80,
   "evidence_window": {
-    "start": "2026-12-09T03:31:21Z",
-    "end": "2026-12-09T20:59:43Z",
-    "basis": "Actions creation time of unique successful attempts with matching Actions and version-1 UAS root-session identity and ordered clocks"
+    "start": "2026-12-09T03:00:00Z",
+    "end": "2026-12-10T08:00:00Z",
+    "basis": "Matched successful completed Copilot attempt with ordered Actions start/update and version-1 UAS root-session start/result clocks; disjoint component windows within 30 days"
   },
   "source_repositories": [
     "One canonical public gh-aw upstream; coordinate omitted for privacy"
   ],
-  "fitted_at": "2026-12-09T22:09:24Z",
+  "fitted_at": "2026-12-10T08:49:48Z",
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "run_id": "48415140554",
+  "run_id": "48506452994",
   "outcome": "proposed",
   "goodness_of_fit": {
-    "method": "KS on 35 disjoint fresh observations, both mixture and later-only in-sample; no pooled raw KS",
-    "max_cdf_rounding_error": 0.0023,
-    "ks_against_disjoint_fresh": 0.2348,
-    "rounded_later_component_in_sample_ks": 0.0748,
-    "ks_old_model_against_disjoint_fresh": 0.4772
+    "method": "CDF KS on newest 21 disjoint attempts; pooled raw samples unavailable; newest component is in-sample",
+    "old_mixture_vs_fresh_ks": 0.36552,
+    "updated_mixture_vs_fresh_ks": 0.2774,
+    "fresh_component_in_sample_ks": 0.0903
   },
   "simulator": {
-    "sample_size": 4033,
+    "seed": 42,
+    "sample_size": 128000,
     "quantiles_before": {
-      "p5": 393028,
-      "p25": 427334,
-      "p50": 459285,
-      "p75": 472190,
-      "p95": 500433
+      "p5": 405135,
+      "p25": 443036,
+      "p50": 471865,
+      "p75": 506790,
+      "p95": 709827
     },
     "quantiles_after": {
-      "p5": 405466,
-      "p25": 441929,
-      "p50": 472297,
-      "p75": 506952,
-      "p95": 703833
+      "p5": 403361,
+      "p25": 433974,
+      "p50": 465817,
+      "p75": 499492,
+      "p95": 675095
     },
-    "relative_deviation_after": {
-      "p50": 0.00093,
-      "p95": -0.01064
-    }
+    "share_above_600s_before": 0.1086,
+    "share_above_600s_after": 0.0792,
+    "measurement": "Independent remainder draws from stable synthetic run identities."
   },
   "retained_window_union": [
     {
       "start": "2026-12-09T03:31:21Z",
-      "end": "2026-12-10T01:53:38Z"
+      "end": "2026-12-10T08:00:00Z"
     }
   ],
   "previous_fit": {
-    "sample_size": 36,
+    "run_id": "48415140554",
     "evidence_window": {
-      "start": "2026-12-09T15:08:58Z",
-      "end": "2026-12-09T19:21:58Z",
+      "start": "2026-12-09T03:31:21Z",
+      "end": "2026-12-09T20:59:43Z",
       "basis": "Actions creation time of unique successful attempts with matching Actions and version-1 UAS root-session identity and ordered clocks"
     },
+    "sample_size": 59,
     "quantiles": {
-      "p5": 413414.5,
-      "p25": 460749.75,
-      "p50": 489154.5,
-      "p75": 541309.25,
-      "p95": 743345.25
+      "p5": 405187,
+      "p25": 442800,
+      "p50": 471859,
+      "p75": 506980,
+      "p95": 711405
     },
     "goodness_of_fit": {
-      "method": "in-sample KS, including jump limits",
-      "value": 0.088186
-    },
-    "run_id": "48386331097"
+      "method": "KS on 35 disjoint fresh observations, both mixture and later-only in-sample; no pooled raw KS",
+      "max_cdf_rounding_error": 0.0023,
+      "ks_against_disjoint_fresh": 0.2348,
+      "rounded_later_component_in_sample_ks": 0.0748,
+      "ks_old_model_against_disjoint_fresh": 0.4772
+    }
   },
-  "notes": "Remainder includes time on both sides of the root session. Prior overlapping 36-attempt fit is not added to the model. Two workflow grains in the later window show different tails; sample weights are not fleet prevalence.",
+  "notes": "Aggregate empirical curves for three nonoverlapping windows, weighted by sample count. Other overlapping observations are not pooled. The newest group represents two workflow strata, not fleet prevalence. Workflow-specific tail assignment is not learned.",
   "latest_measurement": {
-    "family": "bounded empirical inverse CDF (linear interpolation; diagnostic)",
+    "run_id": "48506452994",
+    "outcome": "proposed",
+    "fitted_at": "2026-12-10T08:49:48Z",
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "source_repositories": [
+      "One canonical public gh-aw upstream; coordinate omitted for privacy"
+    ],
+    "sample_size": 21,
+    "evidence_window": {
+      "start": "2026-12-09T23:00:00Z",
+      "end": "2026-12-10T08:00:00Z",
+      "basis": "Matched successful completed Copilot attempt with ordered Actions start/update and version-1 UAS root-session start/result clocks; creation window rounded outward to UTC hours"
+    },
+    "family": "bounded empirical inverse CDF (linear interpolation; diagnostic only)",
     "parameters": {
       "probabilities": [
         0,
@@ -137,40 +170,28 @@
         1
       ],
       "values": [
-        406797,
-        412512,
-        457092,
-        487315,
-        514592,
-        680869,
-        833312
+        386761,
+        401575,
+        427660,
+        438555,
+        468066,
+        532081,
+        533942
       ]
     },
     "quantiles": {
-      "p5": 412512,
-      "p25": 457092,
-      "p50": 487315,
-      "p75": 514592,
-      "p95": 680869
-    },
-    "sample_size": 45,
-    "evidence_window": {
-      "start": "2026-12-09T18:31:13Z",
-      "end": "2026-12-09T23:08:27Z",
-      "basis": "Actions creation time of unique successful attempts with matching Actions and version-1 UAS root-session identity and ordered clocks"
+      "p5": 401575,
+      "p25": 427660,
+      "p50": 438555,
+      "p75": 468066,
+      "p95": 532081
     },
     "goodness_of_fit": {
       "method": "in-sample KS, including jump limits",
-      "value": 0.052176
+      "value": 0.09006
     },
-    "source_repositories": [
-      "One canonical public gh-aw upstream; coordinate omitted for privacy"
-    ],
-    "fitted_at": "2026-12-09T23:40:00Z",
-    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-    "run_id": "48430874814",
-    "outcome": "no-change",
     "simulator": {
+      "seed": 42,
       "sample_size": 4033,
       "quantiles_before": {
         "p5": 405466,
@@ -180,24 +201,17 @@
         "p95": 703833
       },
       "quantiles_after": {
-        "p5": 405466,
-        "p25": 441929,
-        "p50": 472297,
-        "p75": 506952,
-        "p95": 703833
+        "p5": 403144,
+        "p25": 433141,
+        "p50": 466394,
+        "p75": 499192,
+        "p95": 661418
       },
       "relative_deviation_after": {
-        "p50": -0.030818,
-        "p95": 0.033727
+        "p50": 0.06348,
+        "p95": 0.24308
       }
-    },
-    "retained_window_union": [
-      {
-        "start": "2026-12-09T03:31:21Z",
-        "end": "2026-12-09T23:08:27Z"
-      }
-    ],
-    "notes": "Current deduplicated observations only; overlapping stored summaries cannot be pooled. The retained union describes time coverage, not pooled samples."
+    }
   },
   "latest_observation": {
     "run_id": "48460808722",

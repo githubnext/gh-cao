@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "48473279491",
+  "run_id": "48506452994",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "One proposal: exact-attempt log ZIP with a bounded synthetic agent step. Realism is next. Distinguish checked-out coverage from the proposal; overlapping aggregate windows are not pooled.",
+  "last_kind": "realism",
+  "notes": "One proposal: refit the successful run completion remainder with a third disjoint window. API-surface is next. Compare diagnostics without pooling overlapping summaries; window weights are not fleet prevalence.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -75,9 +75,9 @@
       "title": "Fit session wall time including non-request intervals",
       "status": "blocked",
       "priority": 92,
-      "evidence": "31 matched successful attempts: the root-session wall median is 42% low while p95 is 2% low. Existing proxy-workload blocker still applies; this endpoint only mirrors the unchanged session clock.",
+      "evidence": "21 matched successful attempts: wall p50/p95 281/563 s vs 162/534 s generated; the proxy workload remains the main blocker. The remainder change leaves the UAS clock unchanged.",
       "pr": null,
-      "run_id": "48473279491",
+      "run_id": "48506452994",
       "latest_comparison": {
         "run_id": "48473279491",
         "sample_size": 31,
@@ -685,8 +685,8 @@
       "priority": 90,
       "status": "blocked",
       "pr": null,
-      "evidence": "23 matched successful Copilot attempts, observed/synthetic p50 16.0/12, p95 37.5/31. P50 is 25% low; retain blocker on synthetic workload mapping.",
-      "run_id": "48460808722",
+      "evidence": "21 matched successful Copilot attempts: observed request p50/p95 17/39 vs 12/30 synthetic. Mapping the workflow workload mix remains blocked.",
+      "run_id": "48506452994",
       "latest_comparison": {
         "run_id": "48460808722",
         "sample_size": 23,
@@ -965,8 +965,8 @@
       "status": "todo",
       "priority": 76,
       "pr": null,
-      "run_id": "48460808722",
-      "evidence": "23 matched successful Copilot attempts, observed/synthetic p50 16.0/12, p95 30.7/26. Fresh root-result p50 deviation exceeds 20%; recheck workload/request-count conditions before changing only the turn model.",
+      "run_id": "48506452994",
+      "evidence": "21 matched successful Copilot attempts: root turns p50/p95 16/28 observed vs 12/26 synthetic. Fresh proxy requests p50 also shifts (17 vs 12); compare conditional turn counts before retuning the marginal.",
       "latest_comparison": {
         "run_id": "48460808722",
         "sample_size": 23,
@@ -997,8 +997,8 @@
       "status": "todo",
       "priority": 76,
       "pr": null,
-      "run_id": "48460808722",
-      "evidence": "23 matched successful Copilot attempts, observed/synthetic p50 30.0/24, p95 50.5/41. All-agent p50 is 20% low; root-only p50/p95 is 28/44.6. Keep child-agent scope separate.",
+      "run_id": "48506452994",
+      "evidence": "21 matched successful Copilot attempts: all-agent calls p50/p95 28/59 vs 24/42 root-only generated; root source p50/p95 27/53. Child activity occurs in 9 attempts and differs by workflow; keep the scopes separate.",
       "latest_comparison": {
         "run_id": "48460808722",
         "sample_size": 23,
@@ -1135,29 +1135,29 @@
       "title": "Calibrate elapsed time across workflow and outcome cohorts",
       "status": "todo",
       "priority": 79,
-      "evidence": "23 matched successful Copilot attempts, observed/synthetic p50 797000.0/658875, p95 1034000.0/1095220. Successful elapsed p50/p95 both within 20%; only three matched failures.",
+      "evidence": "21 matched successful Copilot attempts: elapsed p50/p95 742/980 s vs 641/1058 s proposed, within 20%. Only three failed attempts have matched UAS clocks, so do not infer a failure or workflow-specific fit.",
       "pr": null,
-      "run_id": "48460808722",
+      "run_id": "48506452994",
       "latest_comparison": {
-        "run_id": "48460808722",
-        "sample_size": 23,
+        "run_id": "48506452994",
+        "sample_size": 21,
         "source": {
-          "p5": 511100,
-          "p25": 683500,
-          "p50": 797000,
-          "p75": 899000,
-          "p95": 1034000
+          "p5": 483000,
+          "p25": 557000,
+          "p50": 742000,
+          "p75": 819000,
+          "p95": 980000
         },
         "simulator": {
-          "p5": 488411,
-          "p25": 564977,
-          "p50": 658875,
-          "p75": 791191,
-          "p95": 1095220
+          "p5": 480335,
+          "p25": 557720,
+          "p50": 641225,
+          "p75": 771520,
+          "p95": 1058175
         },
         "deviation": {
-          "p50": -0.17331,
-          "p95": 0.05921
+          "p50": -0.13582,
+          "p95": 0.07977
         }
       }
     },
@@ -1235,12 +1235,13 @@
     {
       "id": "run-remainder-tail-workload-cohorts",
       "kind": "realism",
-      "title": "Validate run elapsed remainder tail outside the root session",
-      "status": "todo",
+      "title": "Refit the successful run completion tail with newer evidence",
+      "status": "done",
       "priority": 73,
-      "evidence": "23 successes: outside-session remainder p50/p95 468055/568687 ms observed vs 472419/708450 ms generated. Validate the upper tail across independent windows before a refit.",
-      "run_id": "48460808722",
-      "pr": null
+      "evidence": "Added 21 matches to two older disjoint window fits (aggregate n=80). Remainder p95: 532 s newest sample, 710 s baseline, 675 s proposal; 21-attempt KS 0.366 to 0.277. Heavy-tail component retained.",
+      "run_id": "48506452994",
+      "pr": "[simulator-realism] Refit the successful run completion tail with newer evidence",
+      "outcome": "proposed"
     },
     {
       "id": "root-shell-tool-failures",

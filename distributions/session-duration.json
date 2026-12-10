@@ -69,7 +69,7 @@
   "retained_window_union": [
     {
       "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-10T04:04:29Z"
+      "end": "2026-12-10T08:00:00Z"
     }
   ],
   "notes": "Archive response preserves the synthetic UAS timing draw. Observed runner-step log durations and sizes were unavailable. Success remains below p50 evidence; do not retune idle to compensate. Failure n=3 is too small for calibration.",
@@ -94,16 +94,16 @@
     }
   },
   "latest_observation": {
-    "run_id": "48473279491",
-    "outcome": "no-change",
-    "sample_size": 31,
+    "source_repositories": [
+      "One canonical public gh-aw upstream; coordinate omitted for privacy"
+    ],
     "evidence_window": {
-      "start": "2026-12-09T20:55:02Z",
-      "end": "2026-12-10T04:04:29Z",
-      "basis": "Actions creation time of identity-matched Copilot version-1 UAS and completed Actions attempts with ordered root clocks"
+      "start": "2026-12-09T23:00:00Z",
+      "end": "2026-12-10T08:00:00Z",
+      "basis": "Matched successful completed Copilot attempt with ordered Actions start/update and version-1 UAS root-session start/result clocks; creation window rounded outward to UTC hours"
     },
-    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-    "family": "bounded empirical inverse CDF (interpolated diagnostic only)",
+    "sample_size": 21,
+    "family": "bounded empirical inverse CDF (linear interpolation; diagnostic only)",
     "parameters": {
       "probabilities": [
         0,
@@ -114,41 +114,53 @@
         0.95,
         1
       ],
-      "values_ms": [
-        14605,
-        16625,
-        194982,
-        284749,
-        397305.5,
-        571746.5,
+      "values": [
+        16192,
+        17058,
+        121802,
+        281056,
+        383085,
+        562642,
         641919
       ]
     },
     "quantiles": {
-      "p5": 16625,
-      "p25": 194982,
-      "p50": 284749,
-      "p75": 397305.5,
-      "p95": 571746.5
+      "p5": 17058,
+      "p25": 121802,
+      "p50": 281056,
+      "p75": 383085,
+      "p95": 562642
     },
     "goodness_of_fit": {
       "method": "in-sample KS, including jump limits",
-      "value": 0.09236
+      "value": 0.12989
     },
-    "simulator_sample_size": 2000,
-    "simulator_seed": 42,
-    "simulator_quantiles": {
-      "p5": 35254,
-      "p25": 94710,
-      "p50": 165588,
-      "p75": 282126,
-      "p95": 560749
+    "simulator": {
+      "seed": 42,
+      "sample_size": 4033,
+      "quantiles_before": {
+        "p5": 34684,
+        "p25": 90583,
+        "p50": 162365,
+        "p75": 274779,
+        "p95": 533741
+      },
+      "quantiles_after": {
+        "p5": 34684,
+        "p25": 90583,
+        "p50": 162365,
+        "p75": 274779,
+        "p95": 533741
+      },
+      "relative_deviation_after": {
+        "p50": -0.4223,
+        "p95": -0.05137
+      }
     },
-    "relative_deviation": {
-      "p50": -0.41848,
-      "p95": -0.01923
-    },
-    "notes": "Matched successful attempts only. Historical base and proposed ZIP clocks are unchanged. Overlapping aggregate windows cannot be pooled without the original observations, so this snapshot is separate."
+    "outcome": "no-change",
+    "run_id": "48506452994",
+    "fitted_at": "2026-12-10T08:49:48Z",
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7"
   },
   "approximate_nonoverlapping_union": {
     "family": "sample-weighted mixture of two interpolated quantile tables",

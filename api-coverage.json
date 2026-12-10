@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "24743c86973af5a264df54f24bd5aa44e6f61003",
-  "run_id": "48473279491",
+  "source_sha": "2fd98d21fad83e8974ed74450b98517dedc7098d",
+  "run_id": "48506452994",
   "outcome": "proposed",
-  "scan": "Compared prior inventory source SHA against the checked-out base via GitHub compare because local history is shallow. Intervening dashboard UI updates and UAS shell-result changes did not add or remove simulator endpoints. Verified the exact-attempt logs consumer, history 404 and generic no-history fallback, shared quota/fault and ZIP storage, and existing separate job log and applied receipt gaps. Proposal coverage is identified separately from the checked-out base.",
+  "scan": "GitHub compare from previous source SHA to the checked-out base (local history is shallow): no collector/provider endpoint changes. The prior exact-attempt logs proposal is now present on base. Verified known retained attempts, separate storage redirects, exact run detail, and remaining runner-step inventory, individual job logs and applied safe-output receipt gaps. This proposal changes timestamps only.",
   "common_http": {
     "faults": [
       "healthy",
@@ -307,9 +307,8 @@
       "consuming_sources": [
         "server/internal/collectnative/audit_validation.go"
       ],
-      "coverage": "Proposed: bounded agent step-log ZIP for a known retained successful or failed attempt (GET only, no query filters or pagination). Direct ZIP with strong ETag/304 or configured numeric-loopback HTTPS 302 with no-store and a conditional storage ZIP outside GitHub quota; API hop retains scenario fault and quota handling. 404 for unavailable or wrong identity, 405 for unsupported methods, and 410 after scenario retention. Not full runner step inventory or per-job stdout.",
+      "coverage": "Bounded agent step-log ZIP for a known retained successful or failed attempt (GET only, no query filters or pagination). Direct ZIP with strong ETag/304 or configured numeric-loopback HTTPS 302 with no-store and a conditional storage ZIP outside GitHub quota; API hop retains scenario fault and quota handling. 404 for unavailable or wrong identity, 405 for unsupported methods, and 410 after scenario retention. Not full runner step inventory or per-job stdout.",
       "backlog_id": "attempt-log-archive",
-      "base_status": "missing",
       "simulator_sources": [
         "server/internal/simulator/api.go",
         "server/internal/simulator/history_attempt_logs.go",

@@ -1,0 +1,86 @@
+{
+  "id": "run-remainder-tail-workload-cohorts",
+  "kind": "realism",
+  "run_id": "48506452994",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Refit the successful run completion tail with newer evidence",
+  "source_repositories": [
+    "One canonical public gh-aw upstream; coordinate omitted for privacy"
+  ],
+  "sample_size": 80,
+  "fresh_sample_size": 21,
+  "evidence_window": {
+    "start": "2026-12-09T03:00:00Z",
+    "end": "2026-12-10T08:00:00Z",
+    "basis": "Matched successful completed Copilot attempt with ordered Actions start/update and version-1 UAS root-session start/result clocks; disjoint component windows within 30 days"
+  },
+  "distribution": "distributions/run-elapsed-remainder.json",
+  "goodness_of_fit": {
+    "method": "CDF KS on newest 21 disjoint attempts; pooled raw samples unavailable; newest component is in-sample",
+    "old_mixture_vs_fresh_ks": 0.36552,
+    "updated_mixture_vs_fresh_ks": 0.2774,
+    "fresh_component_in_sample_ks": 0.0903
+  },
+  "remainder": {
+    "seed": 42,
+    "sample_size": 128000,
+    "quantiles_before": {
+      "p5": 405135,
+      "p25": 443036,
+      "p50": 471865,
+      "p75": 506790,
+      "p95": 709827
+    },
+    "quantiles_after": {
+      "p5": 403361,
+      "p25": 433974,
+      "p50": 465817,
+      "p75": 499492,
+      "p95": 675095
+    },
+    "share_above_600s_before": 0.1086,
+    "share_above_600s_after": 0.0792,
+    "measurement": "Independent remainder draws from stable synthetic run identities."
+  },
+  "elapsed": {
+    "seed": 42,
+    "sample_size": 4033,
+    "quantiles_before": {
+      "p5": 486186,
+      "p25": 565076,
+      "p50": 651854,
+      "p75": 787110,
+      "p95": 1070081
+    },
+    "quantiles_after": {
+      "p5": 480335,
+      "p25": 557720,
+      "p50": 641225,
+      "p75": 771520,
+      "p95": 1058175
+    },
+    "relative_deviation_after": {
+      "p50": -0.13582,
+      "p95": 0.07977
+    }
+  },
+  "paired_pearson": {
+    "observed": 0.976,
+    "before": 0.879,
+    "after": 0.899
+  },
+  "validation": [
+    "gofmt -l ./internal/simulator: clean",
+    "go vet ./internal/simulator/...: pass",
+    "go test ./internal/simulator/... ./internal/collectnative/... ./cmd/cao-dashboard/...: pass (four packages)",
+    "golangci-lint fmt on changed files and golangci-lint run --new-from-rev=HEAD ./internal/simulator/...: clean",
+    "new remainder assertions fail on the baseline, pass with the refit"
+  ],
+  "history": [
+    {
+      "run_id": "48506452994",
+      "outcome": "proposed",
+      "reason": "Added one disjoint light-tail component and kept existing runtime draws independent."
+    }
+  ]
+}

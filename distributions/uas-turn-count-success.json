@@ -84,45 +84,77 @@
   "retained_window_union": [
     {
       "start": "2026-12-08T17:00:15Z",
-      "end": "2026-12-10T01:53:38Z"
+      "end": "2026-12-10T08:00:00Z"
     }
   ],
   "notes": "Overlapping windows are retained as time coverage only; aggregate values were not double-counted. Counter availability and mixed workloads still need broader validation.",
   "latest_observation": {
-    "run_id": "48460808722",
-    "outcome": "no-change",
-    "sample_size": 23,
+    "source_repositories": [
+      "One canonical public gh-aw upstream; coordinate omitted for privacy"
+    ],
     "evidence_window": {
-      "start": "2026-12-09T20:55:02Z",
-      "end": "2026-12-10T01:53:38Z",
-      "basis": "Actions creation time of unique successful Copilot attempts with matching Actions and version-1 UAS root-session identity"
+      "start": "2026-12-09T23:00:00Z",
+      "end": "2026-12-10T08:00:00Z",
+      "basis": "One numeric root UAS session.result turn count per paired successful Copilot attempt; creation window rounded outward to UTC hours"
     },
-    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-    "family": "bounded empirical inverse CDF (interpolated diagnostic only)",
+    "sample_size": 21,
+    "family": "bounded empirical inverse CDF (linear interpolation; diagnostic only)",
+    "parameters": {
+      "probabilities": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "values": [
+        5,
+        5,
+        10,
+        16,
+        20,
+        28,
+        36
+      ]
+    },
     "quantiles": {
-      "p5": 9.1,
-      "p25": 12,
+      "p5": 5,
+      "p25": 10,
       "p50": 16,
       "p75": 20,
-      "p95": 30.7
+      "p95": 28
     },
     "goodness_of_fit": {
       "method": "in-sample KS, including jump limits",
-      "value": 0.1413
+      "value": 0.12976
     },
-    "simulator_sample_size": 1991,
-    "simulator_seed": 17,
-    "simulator_quantiles": {
-      "p5": 4,
-      "p25": 8,
-      "p50": 12,
-      "p75": 16,
-      "p95": 26
+    "simulator": {
+      "seed": 42,
+      "sample_size": 4033,
+      "quantiles_before": {
+        "p5": 4,
+        "p25": 8,
+        "p50": 12,
+        "p75": 16,
+        "p95": 26
+      },
+      "quantiles_after": {
+        "p5": 4,
+        "p25": 8,
+        "p50": 12,
+        "p75": 16,
+        "p95": 26
+      },
+      "relative_deviation_after": {
+        "p50": -0.25,
+        "p95": -0.07143
+      }
     },
-    "relative_deviation": {
-      "p50": -0.25,
-      "p95": -0.15309
-    },
-    "notes": "Use the root UAS result carrying numTurns with matching root identity and selected agent attempt, not the raw summary or the separate wall-time result. Full diagnostic CDF knots are in this run’s aggregate evidence artifact."
+    "outcome": "no-change",
+    "run_id": "48506452994",
+    "fitted_at": "2026-12-10T08:49:48Z",
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7"
   }
 }
