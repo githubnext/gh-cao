@@ -48,7 +48,7 @@ func TestHistoryExactAttemptLogs(t *testing.T) {
 	if first.Header().Get("Content-Type") != "application/zip" || first.Header().Get("X-Content-Type-Options") != "nosniff" || etag == "" || first.Header().Get("Link") != "" {
 		t.Fatalf("unexpected ZIP headers: %v", first.Header())
 	}
-	_, _, log := historyAttemptZIPClocks(t, first.Body.Bytes())
+	_, _, _, log := historyAttemptZIPClocks(t, first.Body.Bytes())
 	if strings.Count(log, "##[error]") != 1 {
 		t.Fatal("failed execution must have one synthetic validation annotation")
 	}
@@ -133,7 +133,7 @@ func TestHistoryAttemptLogRedirectAndQuota(t *testing.T) {
 	}
 }
 
-func historyAttemptZIPClocks(t *testing.T, archive []byte) (delay, duration int, log string) {
+func historyAttemptZIPClocks(t *testing.T, archive []byte) (start time.Time, delay, duration int, log string) {
 	t.Helper()
 	z, err := zip.NewReader(bytes.NewReader(archive), int64(len(archive)))
 	if err != nil || len(z.File) != 1 || z.File[0].Name != "agent/1_Run agent.txt" {
@@ -162,7 +162,7 @@ func historyAttemptZIPClocks(t *testing.T, archive []byte) (delay, duration int,
 		}
 		previous = clocks[i]
 	}
-	return int(clocks[1].Sub(clocks[0]).Milliseconds()), int(clocks[2].Sub(clocks[0]).Milliseconds()), string(content)
+	return clocks[0], int(clocks[1].Sub(clocks[0]).Milliseconds()), int(clocks[2].Sub(clocks[0]).Milliseconds()), string(content)
 }
 
 func TestHistoryAttemptLogTimingDistribution(t *testing.T) {
@@ -179,10 +179,10 @@ func TestHistoryAttemptLogTimingDistribution(t *testing.T) {
 			}
 			path := historyAttemptLogPath(repositoryName(i), run)
 			res := requestHistoryJobs(t, api, http.MethodGet, path, "", http.StatusOK)
-			delay, wall, log := historyAttemptZIPClocks(t, res.Body.Bytes())
-			_, end, err := renderHistorySession("", run, s.Seed, false)
-			if err != nil || wall != int(end.Sub(run.CreatedAt).Milliseconds()) {
-				t.Fatalf("step log terminal clock did not match its session: %v", err)
+			start, delay, wall, log := historyAttemptZIPClocks(t, res.Body.Bytes())
+			_, times, err := buildHistorySession("", run, s.Seed, false)
+			if err != nil || !start.Equal(times.start) || wall != int(times.end.Sub(times.start).Milliseconds()) {
+				t.Fatalf("step log clocks did not match its session: %v", err)
 			}
 			if *run.Conclusion == "success" {
 				if strings.Contains(log, "##[error]") {

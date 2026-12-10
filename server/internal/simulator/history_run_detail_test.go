@@ -75,9 +75,10 @@ func TestHistoryRunDetail(t *testing.T) {
 		run.Repository.FullName != "simulator/repo-00001-renamed" || run.HTMLURL != "https://github.com/simulator/repo-00001-renamed/actions/runs/11" {
 		t.Fatalf("invalid direct run identity: %+v (%v)", run, err)
 	}
-	_, sessionEnd, err := renderHistorySession(run.Repository.FullName, scenario.HistoricalRun(0, 10), scenario.Seed, false)
-	if err != nil || run.Conclusion != "success" || run.UpdatedAt.Sub(sessionEnd) <= 600*time.Second {
-		t.Fatalf("expected fixture to exercise the heavier completion tail: %+v, session end %v, error %v", run, sessionEnd, err)
+	_, times, err := buildHistorySession(run.Repository.FullName, scenario.HistoricalRun(0, 10), scenario.Seed, false)
+	remainder := times.start.Sub(run.StartedAt) + run.UpdatedAt.Sub(times.end)
+	if err != nil || run.Conclusion != "success" || remainder <= 600*time.Second {
+		t.Fatalf("expected fixture to exercise the heavier completion tail: remainder %v, error %v", remainder, err)
 	}
 	reset := newAPI(scenario)
 	repeated := read(reset, http.MethodGet, detail, "", http.StatusOK)
@@ -255,12 +256,12 @@ func TestHistoryRunDetailPreservesWorkload(t *testing.T) {
 			}
 			continue
 		}
-		_, end, err := renderHistorySession(repositoryName(repo), expected, scenario.Seed, false)
+		_, times, err := buildHistorySession(repositoryName(repo), expected, scenario.Seed, false)
 		if err != nil {
 			t.Fatal(err)
 		}
 		runMillis := run.UpdatedAt.Sub(run.StartedAt).Milliseconds()
-		wallMillis := end.Sub(run.StartedAt).Milliseconds()
+		wallMillis := times.end.Sub(times.start).Milliseconds()
 		elapsed = append(elapsed, runMillis)
 		wall = append(wall, wallMillis)
 		overhead = append(overhead, runMillis-wallMillis)
@@ -274,7 +275,7 @@ func TestHistoryRunDetailPreservesWorkload(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			var sessionResult time.Time
+			var sessionStart, sessionResult time.Time
 			for line := range bytes.Lines(trace) {
 				var event struct {
 					Type      string
@@ -285,6 +286,8 @@ func TestHistoryRunDetailPreservesWorkload(t *testing.T) {
 					t.Fatal(err)
 				}
 				switch event.Type {
+				case "session.start":
+					sessionStart = event.Timestamp
 				case "session.result":
 					sessionResult = event.Timestamp
 				case "safe_output.result":
@@ -292,12 +295,12 @@ func TestHistoryRunDetailPreservesWorkload(t *testing.T) {
 					if !event.Timestamp.Before(run.UpdatedAt) {
 						t.Fatal("run update must follow safe-output delivery")
 					}
-					if event.Data.Type == "create_pull_request" && !event.Timestamp.Equal(end) {
+					if event.Data.Type == "create_pull_request" && !event.Timestamp.Equal(times.end) {
 						t.Fatal("issue calibration changed the PR publication clock")
 					}
 				}
 			}
-			if !sessionResult.Equal(end) || !run.UpdatedAt.After(sessionResult) {
+			if !sessionStart.Equal(times.start) || !sessionResult.Equal(times.end) || !run.UpdatedAt.After(sessionResult) {
 				t.Fatal("Actions clock disagrees with the serialized session clock")
 			}
 		}

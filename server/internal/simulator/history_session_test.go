@@ -59,6 +59,7 @@ func TestHistorySessionReplayAndTurnShape(t *testing.T) {
 		}
 		var requests, turns int
 		var prompt, reply string
+		var sessionStart time.Time
 		previous := run.CreatedAt
 		pending := map[string]bool{}
 		for line := range bytes.Lines(content) {
@@ -80,6 +81,8 @@ func TestHistorySessionReplayAndTurnShape(t *testing.T) {
 			}
 			previous = event.Timestamp
 			switch event.Type {
+			case "session.start":
+				sessionStart = event.Timestamp
 			case "prompt.user":
 				prompt = event.Data.Content
 			case "assistant.message":
@@ -95,7 +98,7 @@ func TestHistorySessionReplayAndTurnShape(t *testing.T) {
 				delete(pending, event.Data.ToolCallID)
 			case "session.result":
 				turns = event.Data.NumTurns
-				if event.Data.DurationMs <= 0 || event.Data.DurationMs != event.Timestamp.Sub(run.CreatedAt).Milliseconds() {
+				if event.Data.DurationMs <= 0 || event.Data.DurationMs != event.Timestamp.Sub(sessionStart).Milliseconds() {
 					t.Fatal("session duration disagrees with event clock")
 				}
 			}
