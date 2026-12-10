@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "engines-models-review-mode-filter-empty-state",
+  "area": "engines-models",
+  "task": "On Models & Agents, keep only the review rollout mode and read sample composition, average AIC per run and token statistics",
+  "persona": "Platform engineer checking agent/model usage of review-mode runs only",
+  "expected": "Panels follow the mode filter consistently (data or honest empty state) and repopulate when all modes are restored",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "engines-models-rollout-mode",
+    "path": "engines-models-modes-filter",
+    "data_condition": "single-mode-selected-all-runs-unknown-mode"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "cost-workflow-panels-review-mode-filter",
+  "status": "active",
+  "created_run_id": "48496281594",
+  "runs": [
+    {
+      "run_id": "48496281594",
+      "source_sha": "b1efd411678c0c8c5d23d7a6a09bdb469d0c0292",
+      "evaluated_at": "2026-12-10-07-50-00",
+      "outcome": "expected-empty",
+      "note": "Review-only: sample composition, AIC and token panels show honest empty states; all modes restore copilot / synthetic-model data; no error spans."
+    }
+  ]
+}

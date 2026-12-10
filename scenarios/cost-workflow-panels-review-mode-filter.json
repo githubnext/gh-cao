@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-09-08-55-00",
       "outcome": "fixed",
       "note": "Repository cost pie ignored the mode filter (window blocked optional predicate pushdown) while workflow panels emptied; pushdown fixed and verified."
+    },
+    {
+      "run_id": "48496281594",
+      "source_sha": "b1efd411678c0c8c5d23d7a6a09bdb469d0c0292",
+      "evaluated_at": "2026-12-10-07-50-00",
+      "outcome": "expected-empty",
+      "note": "Replay: review-only all three cost panels share the same honest empty state (all 84 runs have rollout-mode unknown); fix held; no error spans."
     }
   ]
 }
