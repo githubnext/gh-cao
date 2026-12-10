@@ -67,6 +67,13 @@
       "evaluated_at": "2026-12-09-18-55-00",
       "outcome": "blocked",
       "note": "Replay: still 100% Unknown (13/13); issues rows carry no state fields, safe_output.result session metadata allowlist and lifecycle repair host check keep it unreachable; outside boundary; no UI error spans."
+    },
+    {
+      "run_id": "48449277058",
+      "source_sha": "01a12c9a5cd5810e6f34a49d6ba4ad99f8729fc3",
+      "evaluated_at": "2026-12-10-02-05-00",
+      "outcome": "blocked",
+      "note": "Replay: still 100% Unknown (13/13); issues rows carry no state fields; collector/simulator omit issue status; outside boundary; no error spans."
     }
   ]
 }

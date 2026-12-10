@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "skills-horizon-narrow-counts-match-source",
+  "area": "mcps-skills",
+  "task": "On Skills narrow the horizon from 30 days to 1w, 3d, 24h, 6h and 1h and compare Most invoked skills totals with the skills source",
+  "persona": "Platform engineer auditing skill usage over shrinking windows",
+  "expected": "Skill totals follow the selected horizon and equal direct skills source counts",
+  "dimensions": {
+    "time_window": "30d-1w-3d-24h-6h-1h",
+    "entity": "skill-invocations-totals",
+    "path": "skills-horizon-select",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "mcps-time-window-narrow-counts-match-source",
+  "status": "active",
+  "created_run_id": "48449277058",
+  "runs": [
+    {
+      "run_id": "48449277058",
+      "source_sha": "01a12c9a5cd5810e6f34a49d6ba4ad99f8729fc3",
+      "evaluated_at": "2026-12-10-02-05-00",
+      "outcome": "pass",
+      "note": "Totals 70/70/29/11/3/3 match direct $skills counts; no error spans."
+    }
+  ]
+}
