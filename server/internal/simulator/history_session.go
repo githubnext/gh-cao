@@ -295,6 +295,7 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 	}
 	localLabels := historySampleLocalToolLabels(run, seed, workload.toolCalls+localCalls, localCalls)
 	shellFailures := historySampleShellFailures(run, seed, localLabels.shell)
+	fileReadLabels := historySampleFileReadLabels(run, seed, localCalls-localLabels.shell)
 	var requestNumber, cumulativeWeight, allocatedAIC, tools, allocatedIdle, usedToolSlots, emittedLocal int
 	for turn := 1; turn <= slots; turn++ {
 		plan := workload.turns[turn-1]
@@ -343,6 +344,9 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 				localID := emittedLocal + i
 				span := duration*i/(inWindow+1) - duration*(i-1)/(inWindow+1)
 				label := localLabels.next()
+				if label == historyOtherLocal {
+					label = fileReadLabels.next()
+				}
 				failed := label == historyShellTool && shellFailures.next()
 				event("tool.execution_start", "agent", `{"toolCallId":"synthetic-local-%d","toolName":"%s"}`, localID, label)
 				elapsed += span
