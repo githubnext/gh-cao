@@ -3,6 +3,12 @@
 // github/gh-aw at the HEAD of a branch (main by default). The generated locks
 // pin runtime actions to the same commit through --gh-aw-ref.
 //
+// --gh-aw-ref implies release mode, so setup resolves to
+// github/gh-aw/actions/setup@<sha> instead of the github/gh-aw-actions refs that
+// compile:locks emits. This is intentional: github/gh-aw-actions only receives
+// release-tag syncs, so an unreleased gh-aw commit does not exist there and
+// --action-mode action --action-tag <sha> would emit an unresolvable pin.
+//
 // Usage:
 //   node scripts/compile-self-care-gh-aw-main.mjs [--ref main] [--source DIR] [--no-emit] [-- extra compile args]
 //
