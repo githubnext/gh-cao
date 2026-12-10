@@ -8,7 +8,7 @@ import { viewBackendAvailable } from '../../view-availability.js';
 import { resolveDashboardQuerySources } from './declarative.js';
 import { dashboardViewSourceNames as getViewSources, viewFilterControls, viewFilterSourceNames } from '../../view-filter-contract.js';
 import { chartFacet } from '../../chart-facet.js';
-import { ROLLOUT_MODE_VALUES } from '../../specification.js';
+import { ROLLOUT_MODE_VALUES } from '../../render-specification.js';
 import { compileChartFacetQuery } from './chart-facet-compiler.js';
 
 const debugViewPayloadCompiler = createDebug('view-payload-compiler');

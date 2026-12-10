@@ -17,7 +17,7 @@ var buildInventoryLog = debuglogger.New("cao:dashboard:build-inventory")
 // writeInventoryFile creates path exclusively with owner-only permissions. A
 // partially written file is removed, but a pre-existing file is never touched.
 func writeInventoryFile(path string, content []byte) error {
-	file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600) // #nosec G304 -- Explicit operator-selected output; exclusive creation never overwrites an existing file.
 	if err != nil {
 		buildInventoryLog.Printf("inventory output rejected: reason=create_failed")
 		return err

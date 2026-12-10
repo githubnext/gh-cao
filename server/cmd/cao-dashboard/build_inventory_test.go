@@ -116,7 +116,7 @@ func TestWriteInventoryFileCreatesOwnerOnlyFile(t *testing.T) {
 	if err := writeInventoryFile(path, content); err != nil {
 		t.Fatal(err)
 	}
-	got, err := os.ReadFile(path)
+	got, err := os.ReadFile(path) // #nosec G304 -- Fixture path is within testing.T.TempDir.
 	if err != nil || string(got) != string(content) {
 		t.Fatalf("inventory file = %q, %v; want %q", got, err, content)
 	}
@@ -137,7 +137,7 @@ func TestWriteInventoryFileNeverReplacesExistingOutput(t *testing.T) {
 	if err := writeInventoryFile(path, []byte("replacement")); !errors.Is(err, os.ErrExist) {
 		t.Fatalf("error = %v, want os.ErrExist", err)
 	}
-	if got, _ := os.ReadFile(path); string(got) != "reviewed" {
+	if got, _ := os.ReadFile(path); string(got) != "reviewed" { // #nosec G304 -- Fixture path is within testing.T.TempDir.
 		t.Fatalf("existing output was modified: %q", got)
 	}
 }

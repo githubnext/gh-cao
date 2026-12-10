@@ -674,11 +674,17 @@ test('DLS-SAFE-004 DLS-SAFE-007 DLS-SAFE-008 DLS-SAFE-010 custom findings table 
   await expect(page.locator('[data-page-id="finding-review"] .custom-table tbody td').first()).toContainText('<img src=x onerror=alert(1)>');
   await expect(page.locator('[data-page-id="finding-review"] .custom-table tbody img')).toHaveCount(0);
 
-  const issueLink = page.getByRole('link', { name: 'Issue 1 label' });
-  await expect(issueLink).toBeVisible();
-  await expect(issueLink).toHaveAttribute('href', 'https://contoso.com/issues/1');
-  await expect(issueLink).toHaveAttribute('target', '_blank');
-  await expect(issueLink).toHaveAttribute('rel', 'noopener noreferrer');
+  const findingCells = page.locator('[data-view-id="finding-review-table"] .custom-table tbody tr').getByRole('cell');
+  const summaryLink = findingCells.nth(0).getByRole('link', { name: 'Issue 1 label', exact: true });
+  const issueLink = findingCells.nth(1).getByRole('link', { name: 'Issue 1 label', exact: true });
+  await expect(summaryLink).toHaveText('<img src=x onerror=alert(1)>');
+  await expect(issueLink).toHaveText('Issue 1 label');
+  for (const link of [summaryLink, issueLink]) {
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute('href', 'https://contoso.com/issues/1');
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  }
 
   const externalLinkMask = await page.locator('#plain-external-link').evaluate((link) => getComputedStyle(link, '::after').maskImage);
   const repositoryLinkMask = await page.locator('.repository-link').evaluate((link) => getComputedStyle(link, '::after').maskImage);

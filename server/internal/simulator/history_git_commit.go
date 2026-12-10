@@ -22,7 +22,7 @@ func (s Scenario) serveHistoryGitCommit(writer http.ResponseWriter, request *htt
 	sha := parts[0]
 	// Reject malformed and abbreviated SHAs before searching the revision history.
 	if len(sha) != 40 || strings.IndexFunc(sha, func(r rune) bool {
-		return !(r >= '0' && r <= '9' || r >= 'a' && r <= 'f')
+		return (r < '0' || r > '9') && (r < 'a' || r > 'f')
 	}) >= 0 {
 		writeNotFound(writer)
 		return
@@ -67,5 +67,5 @@ func (s Scenario) historyGitRepository(repository string) (int, bool) {
 		return 0, false
 	}
 	index, err := s.historyRepository(strings.TrimSuffix(name, "-renamed"))
-	return index, err == nil && repository == s.historyRepositoryName(index) && !(index == 1 && s.DeleteRepositories)
+	return index, err == nil && repository == s.historyRepositoryName(index) && (index != 1 || !s.DeleteRepositories)
 }

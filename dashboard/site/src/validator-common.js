@@ -1,8 +1,11 @@
 import { DISPATCH_STATUS_VALUES, ERROR_CODES, LINK_OBJECT_KEYS, LINK_RELATION_VALUES, EVAL_RESULT_VALUES, DETECTION_STATE_VALUES, FINDING_SEVERITY_VALUES, FINDING_STATUS_VALUES, GRADER_STATUS_VALUES, IDENTIFIER_PATTERN, OUTCOME_STATE_VALUES, ROLLOUT_MODE_VALUES, RUN_CONCLUSION_VALUES, RUN_STATUS_VALUES, WORKFLOW_ACTIVE_VALUES, WORKFLOW_ROLE_VALUES } from './specification.js';
 import { createDebug } from './debug.js';
+import { isSafeHttpsUrl, looksSensitive } from './safe-github-references.js';
 import { MAX_SEMANTIC_METADATA_CHARACTERS, SEMANTIC_METADATA_FIELDS, semanticMetadataLength } from './semantic-metadata.js';
 
 const debugValidatorCommon = createDebug('validator-common');
+
+export { isSafeGithubUrlBase, isSafeRepositorySlug } from './safe-github-references.js';
 
 /** @typedef {import('./validator.js').ValidationError} ValidationError */
 
@@ -110,54 +113,6 @@ export function validateLinkObject(value, path, fieldLabel, errors, options = {}
 }
 
 /**
- * @param {unknown} value
- * @returns {value is string}
- */
-function isSafeHttpsUrl(value) {
-  if (typeof value !== 'string' || value.length === 0) {
-    return false;
-  }
-
-  try {
-    const url = new URL(value);
-    return url.protocol === 'https:' && url.username === '' && url.password === '';
-  } catch {
-    return false;
-  }
-}
-
-/**
- * @param {unknown} value
- * @returns {value is string}
- */
-export function isSafeGithubUrlBase(value) {
-  if (!isSafeHttpsUrl(value)) {
-    return false;
-  }
-
-  const url = new URL(/** @type {string} */ (value));
-  return url.search === '' && url.hash === '';
-}
-
-const REPOSITORY_OWNER_PATTERN = /^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/;
-const REPOSITORY_NAME_PATTERN = /^[A-Za-z0-9._-]+$/;
-
-/**
- * @param {unknown} value
- * @returns {value is string}
- */
-export function isSafeRepositorySlug(value) {
-  const segments = typeof value === 'string' && !looksSensitive(value) ? value.split('/') : [];
-  const [owner, name] = segments;
-  const safe = segments.length === 2
-    && REPOSITORY_OWNER_PATTERN.test(owner)
-    && REPOSITORY_NAME_PATTERN.test(name)
-    && !name.includes('..');
-  debugValidatorCommon({ operation: 'validate-repository-slug', status: safe ? 'accepted' : 'rejected' });
-  return safe;
-}
-
-/**
  * @param {Record<string, unknown>} value
  * @param {string} path
  * @param {ValidationError[]} errors
@@ -179,25 +134,6 @@ export function rejectSensitiveStringsInObject(value, path, errors) {
     ));
   }
   debugValidatorCommon({ operation: 'reject-sensitive-strings', status: rejectedCount > 0 ? 'rejected' : 'ok', rejectedCount });
-}
-
-/**
- * @param {string} value
- * @returns {boolean}
- */
-function looksSensitive(value) {
-  const normalized = value.trim();
-  if (normalized.length === 0) {
-    return false;
-  }
-
-  return normalized.includes('-----BEGIN')
-    || /^gh[pousr]_[A-Za-z0-9_]+$/i.test(normalized)
-    || /^github_pat_[A-Za-z0-9_]+$/i.test(normalized)
-    || /^sk-[A-Za-z0-9]+$/i.test(normalized)
-    || /^AKIA[A-Z0-9]{16}$/.test(normalized)
-    || /^AIza[0-9A-Za-z\-_]{20,}$/.test(normalized)
-    || /^xox[baprs]-[A-Za-z0-9-]+$/.test(normalized);
 }
 
 /** @type {Record<string, string[]>} */
