@@ -1,37 +1,7 @@
 {
   "source_sha": "24743c86973af5a264df54f24bd5aa44e6f61003",
-  "next_category": "dependency installation and caching",
+  "next_category": "Astro documentation generation",
   "evaluations": [
-    {
-      "evaluated_at": "2026-12-09T19:21:10Z",
-      "worker_run_id": "48383598715",
-      "correlation_id": "48382429664-5793",
-      "category": "dependency installation and caching",
-      "evidence_run_ids": [
-        "48361605617",
-        "48361539992",
-        "48334833419",
-        "48334332994",
-        "48287360828",
-        "48261285023",
-        "48243840614",
-        "48242788706",
-        "48236512125",
-        "48221747679",
-        "48216482728",
-        "48209946126",
-        "48209318312",
-        "48189946005",
-        "48172937323",
-        "48159555688",
-        "48127568353",
-        "48012411043",
-        "48012255926",
-        "47994184639"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window 48361605617 (push, fa08eac, 2026-12-09T17:26:14Z) .. 47994184639 (schedule, c87674b, 2026-12-08T05:25:46Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excl..."
-    },
     {
       "evaluated_at": "2026-12-09T19:34:00Z",
       "worker_run_id": "48386777641",
@@ -893,6 +863,35 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 48480118499 (schedule, 24743c8, 2026-12-10T05:30:53Z) .. 48243840614 (push, 50a4e49, 2026-12-09T06:27:06Z); 18 push, 1 schedule; 19 success, 1 cancelled excluded (48453332802, pending-superseded, 0 jobs). Queue median 4 s, p90 618 s; 6 of 19 queued >60 s, each behind an in-progress documentation-pages build (serialization). Queue median 0.6 pct of exec median 638 s; 15 pct gate 95.7 s unmet. Avoidable pushes 0 (commit file lists for all 19 window push heads verified this run). Cancel-in-progress and build/deploy split rejected; #22341 open, not re-proposed."
+    },
+    {
+      "evaluated_at": "2026-12-10T05:55:00Z",
+      "worker_run_id": "48482645179",
+      "correlation_id": "48482108898-5824",
+      "category": "dependency installation and caching",
+      "evidence_run_ids": [
+        "48480118499",
+        "48468943105",
+        "48464681379",
+        "48459244107",
+        "48453451503",
+        "48453293274",
+        "48441344016",
+        "48441099964",
+        "48427373751",
+        "48426923296",
+        "48412179440",
+        "48385234472",
+        "48361605617",
+        "48361539992",
+        "48334833419",
+        "48334332994",
+        "48287360828",
+        "48261285023",
+        "48243840614"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window 48480118499 (schedule, 24743c8, 2026-12-10T05:30:53Z) .. 48243840614 (push, 50a4e49, 2026-12-09T06:27:06Z); 18 push, 1 schedule; 19 success, 0 failed, 1 cancelled excluded (48453332802). Stored run_timings rows (n 19) spot-checked against Jobs API for 48480118499 (match). Dependency-phase sum (setup-node + install + post + setup-go + Playwright) median 65 s (p90 147) = 10.2 pct of exec median 638 s; 15 pct gate 95.7 s unmet even at full removal. Best realistic removal (Playwright 41 s + setup-go 9 s = 50 s median) stays below the 60 s gate before restore/save costs; npm ci and setup-node cannot be removed. Live node-cache-Linux-x64-npm-b43f8e33 (root lock bd7ffc8, unchanged) listed, lastAccessed 05:46Z. HEAD 86053b6 touches no docs.yml trigger path. Open issues: #22341 only (capture gate, other category). No suggestion; next_category advanced to Astro documentation generation."
     }
   ],
   "docs_cache_model": {
@@ -1508,11 +1507,11 @@
     "window_classification_note": "Window 46112002022..45562958524: 17 push heads, all build-consumed (verified 2026-11-28 by commit file lists; earlier note for 3a1cef8 retained). Push heads with no trigger-matching files would be avoidable; none in window."
   },
   "dependency_phase_last_checked": {
-    "evaluated_at": "2026-12-10T04:25:30Z",
-    "worker_run_id": "48471030126",
-    "correlation_id": "48470434859-5819",
-    "source_sha": "b75fc1a3153970bc966545d94ea9c86e518c0f5d",
-    "verdict": "not actionable (unchanged verdict): dependency-phase median 67 s = 10.5 pct of exec median 639 s; 15 pct gate 95.8 s unmet; Playwright median 42 s p90 121 s; largest single step cannot reach 60 s"
+    "evaluated_at": "2026-12-10T05:55:00Z",
+    "worker_run_id": "48482645179",
+    "correlation_id": "48482108898-5824",
+    "source_sha": "24743c86973af5a264df54f24bd5aa44e6f61003",
+    "verdict": "not actionable (unchanged verdict): dependency-phase median 65 s = 10.2 pct of exec median 638 s; 15 pct gate 95.7 s unmet; best realistic removal (Playwright + setup-go median 50 s) below 60 s gate"
   },
   "job_topology_note": {
     "verified_at": "2026-11-18T22:20:34Z",
@@ -1716,9 +1715,9 @@
     "note": "Corrects the 0-of-16 avoidable-rebuild wording: d7200f9 (46083736881) matched only */aw.yml; no shared/** push in window; e895f23 matched package.json and docs/** (build-consumed). Run-level createdAt equals startedAt for waiting runs, so queue must be measured as run created to build job started, not run-level startedAt."
   },
   "compaction": {
-    "at": "2026-12-10T05:43:57Z",
-    "worker_run_id": "48480623109",
-    "note": "Dropped oldest evaluation (2026-12-09T18:55:00Z) and oldest run_timings row (48242788706) to keep 30 evaluations and a 19-row window."
+    "at": "2026-12-10T05:55:00Z",
+    "worker_run_id": "48482645179",
+    "note": "Dropped oldest evaluation (2026-12-09T19:21:10Z) to keep 30 evaluations."
   },
   "live_entry_last_accessed": "2026-12-03T14:23:40Z (gh cache list at worker 47125580570; main key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B)",
   "avoidable_rebuild_resolution": {
