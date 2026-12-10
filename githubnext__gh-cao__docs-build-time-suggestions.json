@@ -1,37 +1,7 @@
 {
-  "source_sha": "eb6bf75e74c853ac9800288e2c3be9ae140bc8a7",
-  "next_category": "dependency installation and caching",
+  "source_sha": "b75fc1a3153970bc966545d94ea9c86e518c0f5d",
+  "next_category": "Astro documentation generation",
   "evaluations": [
-    {
-      "evaluated_at": "2026-12-09T17:38:50Z",
-      "worker_run_id": "48362564995",
-      "correlation_id": "48361695138-5788",
-      "category": "dependency installation and caching",
-      "evidence_run_ids": [
-        "48334833419",
-        "48334332994",
-        "48287360828",
-        "48261285023",
-        "48243840614",
-        "48242788706",
-        "48236512125",
-        "48221747679",
-        "48216482728",
-        "48209946126",
-        "48209318312",
-        "48189946005",
-        "48172937323",
-        "48159555688",
-        "48127568353",
-        "48012411043",
-        "48012255926",
-        "47994184639",
-        "47968246493",
-        "47968026955"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window 48334833419 (push, 0927aa7, 2026-12-09T15:19:28Z) .. 47968026955 (push, 9dd73a3, 2026-12-08T02:05:55Z); 19 success, 1 failed (48012255926 excluded from medians, disclo..."
-    },
     {
       "evaluated_at": "2026-12-09T18:00:20Z",
       "worker_run_id": "48366137621",
@@ -898,6 +868,35 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 48464681379 (push, eb6bf75, 2026-12-10T03:28:57Z) .. 48236512125 (schedule, 950e27b, 2026-12-09T05:30:21Z); 19 success, 1 cancelled excluded (48453332802). Queue median 4 s, p90 618 s; 6 of 19 runs waited 234-631 s behind an in-flight documentation-pages run (concurrency serialization; cancel-in-progress still rejected for freshness). Median queue 0.6 pct of exec median 638 s; 15 pct gate 95.7 s and 60 s gate unmet. Avoidable pushes 0 (18 of 18 push heads match docs.yml trigger paths). #22341 not re-proposed. next_category advanced to dependency installation and caching."
+    },
+    {
+      "evaluated_at": "2026-12-10T04:25:30Z",
+      "worker_run_id": "48471030126",
+      "correlation_id": "48470434859-5819",
+      "category": "dependency installation and caching",
+      "evidence_run_ids": [
+        "48468943105",
+        "48464681379",
+        "48459244107",
+        "48453451503",
+        "48453293274",
+        "48441344016",
+        "48441099964",
+        "48427373751",
+        "48426923296",
+        "48412179440",
+        "48385234472",
+        "48361605617",
+        "48361539992",
+        "48334833419",
+        "48334332994",
+        "48287360828",
+        "48261285023",
+        "48243840614",
+        "48242788706"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window 48468943105 (push, b75fc1a, 2026-12-10T04:02:38Z) .. 48242788706 (push, 152f8c4, 2026-12-09T06:19:08Z); 19 push, 19 success, 0 failed, 1 cancelled excluded (48453332802). Dependency phase (setup-node+install+setup-go+Playwright) median 67 s = 10.5 pct of exec median 639 s; p90 147 s. Largest step Playwright median 42 s (includes --with-deps apt; removing it saves at most 42 s median and would drop browser gates, so not a candidate). 15 pct gate 95.8 s unmet; 60 s gate unmet by any feasible single change (cache restore already exact-key hit, post Set up Node 0-1 s). Root lock hashFiles b43f8e33 matches live key created 2026-12-09T11:03:23Z after last root-lock change bd7ffc8 (11:02:49Z). Logs not read (403 DIFC, not bypassed). Live window changed: 48468943105 added, 48236512125 (schedule) dropped; timing unchanged materially."
     }
   ],
   "docs_cache_model": {
@@ -982,7 +981,7 @@
     "recovered_at": "2026-11-22T13:33:09Z",
     "recovery_note": "REST and gh run/issue reads succeeded again in worker 45027755659 (13:32Z-13:33Z); no retry loop was needed."
   },
-  "etag_note": "06:35Z 11-21 and 15:25Z 11-23: gh api -i on docs.yml jobs endpoint returned no ETag header; 03:18Z 11-22: gh api -i on actions/caches returned no ETag header; completed-run rows are immutable: reuse run_timings and transfer_model. 2026-12-10T02:29Z (worker 48456106644): jobs, commits and issue REST reads issued without ETag persistence; completed-run rows reused from memory and only new runs fetched. 2026-12-10T04:02Z (worker 48467727283): jobs and commits REST reads returned no ETag header; only the 2 new runs and 18 new commit heads were fetched.",
+  "etag_note": "06:35Z 11-21 and 15:25Z 11-23: gh api -i on docs.yml jobs endpoint returned no ETag header; 03:18Z 11-22: gh api -i on actions/caches returned no ETag header; completed-run rows are immutable: reuse run_timings and transfer_model. 2026-12-10T02:29Z (worker 48456106644): jobs, commits and issue REST reads issued without ETag persistence; completed-run rows reused from memory and only new runs fetched. 2026-12-10T04:02Z (worker 48467727283): jobs and commits REST reads returned no ETag header; only the 2 new runs and 18 new commit heads were fetched. 2026-12-10T04:22Z (worker 48471030126): gh api jobs and commits reads issued without ETag capture; only the 1 new run (48468943105) and 1 new commit (b75fc1a) fetched; cache list read once.",
   "observations_pending": [
     {
       "observed_at": "2026-11-16T19:31:11Z",
@@ -1033,14 +1032,14 @@
     "note": "Jobs API step timestamps; queue = run created to build start; exec = build start to deploy end; capture = populated-dashboard gate inside build; build_docs_s = Build documentation step.",
     "summary": {
       "n": 19,
-      "exec_median": 638,
+      "exec_median": 639,
       "exec_p90": 754,
       "exec_max": 823,
       "queue_median": 4,
       "queue_p90": 618,
       "queue_max": 631,
-      "queue_mean": 162.9,
-      "capture_median": 280,
+      "queue_mean": 163,
+      "capture_median": 288,
       "capture_p90": 362,
       "media_median": 170,
       "pw_median": 42,
@@ -1048,12 +1047,32 @@
       "build_docs_median": 18,
       "build_docs_p90": 23,
       "demo_median": 2,
-      "window": "48464681379 (push, eb6bf75) .. 48236512125 (schedule, 950e27b); 18 push + 1 schedule; 19 success, 1 cancelled excluded (48453332802)"
+      "window": "48468943105 (push, b75fc1a, 2026-12-10T04:02:38Z) .. 48242788706 (push, 152f8c4, 2026-12-09T06:19:08Z); 19 push, 0 schedule; 19 success, 1 cancelled excluded (48453332802)"
     },
-    "evaluated_at": "2026-12-10T04:03:48Z",
-    "worker_run_id": "48467727283",
-    "correlation_id": "48467116387-5818",
+    "evaluated_at": "2026-12-10T04:25:30Z",
+    "worker_run_id": "48471030126",
+    "correlation_id": "48470434859-5819",
     "rows": [
+      [
+        48468943105,
+        "push",
+        "success",
+        "b75fc1a",
+        4,
+        626,
+        30,
+        2,
+        12,
+        0,
+        8,
+        41,
+        179,
+        311,
+        3,
+        9,
+        639,
+        21
+      ],
       [
         48464681379,
         "push",
@@ -1413,26 +1432,6 @@
         9,
         705,
         15
-      ],
-      [
-        48236512125,
-        "schedule",
-        "success",
-        "950e27b",
-        3,
-        489,
-        49,
-        4,
-        5,
-        0,
-        6,
-        37,
-        149,
-        207,
-        2,
-        9,
-        502,
-        11
       ]
     ]
   },
@@ -1506,10 +1505,11 @@
     "window_classification_note": "Window 46112002022..45562958524: 17 push heads, all build-consumed (verified 2026-11-28 by commit file lists; earlier note for 3a1cef8 retained). Push heads with no trigger-matching files would be avoidable; none in window."
   },
   "dependency_phase_last_checked": {
-    "evaluated_at": "2026-12-10T02:45:17Z",
-    "worker_run_id": "48458307469",
-    "source_sha": "69deffc20ad923055fe30f194ed6926abfe49da8",
-    "verdict": "not actionable (unchanged verdict): dependency-phase median 67 s = 9.9 pct of exec median 680 s; 15 pct gate 102 s and 60 s gate unmet even at full removal; Playwright median 42 s mean 52.9 s"
+    "evaluated_at": "2026-12-10T04:25:30Z",
+    "worker_run_id": "48471030126",
+    "correlation_id": "48470434859-5819",
+    "source_sha": "b75fc1a3153970bc966545d94ea9c86e518c0f5d",
+    "verdict": "not actionable (unchanged verdict): dependency-phase median 67 s = 10.5 pct of exec median 639 s; 15 pct gate 95.8 s unmet; Playwright median 42 s p90 121 s; largest single step cannot reach 60 s"
   },
   "job_topology_note": {
     "verified_at": "2026-11-18T22:20:34Z",
@@ -1703,9 +1703,9 @@
     "finding": "main exact key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 07:16:28Z; no save since creation, so every window run restored it; lock files last changed 7c8faf4 (2026-11-13)"
   },
   "window_current": {
-    "set_at": "2026-12-10T04:03:48Z",
-    "worker_run_id": "48467727283",
-    "window": "48464681379 (push, eb6bf75, 2026-12-10T03:28:57Z) .. 48236512125 (schedule, 950e27b, 2026-12-09T05:30:21Z); 19 success, 1 cancelled excluded (48453332802)"
+    "set_at": "2026-12-10T04:25:30Z",
+    "worker_run_id": "48471030126",
+    "window": "48468943105 (push, b75fc1a, 2026-12-10T04:02:38Z) .. 48242788706 (push, 152f8c4, 2026-12-09T06:19:08Z); 19 push, 0 schedule; 19 success, 1 cancelled excluded (48453332802)"
   },
   "scheduling_live_check": {
     "observed_at": "2026-11-29T17:18:00Z",
@@ -1713,9 +1713,9 @@
     "note": "Corrects the 0-of-16 avoidable-rebuild wording: d7200f9 (46083736881) matched only */aw.yml; no shared/** push in window; e895f23 matched package.json and docs/** (build-consumed). Run-level createdAt equals startedAt for waiting runs, so queue must be measured as run created to build job started, not run-level startedAt."
   },
   "compaction": {
-    "at": "2026-12-10T03:41:51Z",
-    "worker_run_id": "48465803280",
-    "note": "Dropped oldest evaluation (2026-12-09T16:57:11Z) to keep 30 records."
+    "at": "2026-12-10T04:25:30Z",
+    "worker_run_id": "48471030126",
+    "note": "Dropped oldest evaluation (2026-12-09T17:38:50Z) to keep 30 records."
   },
   "live_entry_last_accessed": "2026-12-03T14:23:40Z (gh cache list at worker 47125580570; main key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B)",
   "avoidable_rebuild_resolution": {
@@ -1873,28 +1873,27 @@
     "verdict": "not actionable (unchanged): median queue 4 s = 0.6 pct of exec median 638 s; 15 pct gate 95.7 s unmet; cancel-in-progress and build/deploy split rejected; #22341 not re-proposed; avoidable rebuilds 0"
   },
   "dependency_cycle_latest": {
-    "evaluated_at": "2026-12-10T02:45:17Z",
-    "worker_run_id": "48458307469",
-    "correlation_id": "48457658819-5814",
-    "source_sha": "69deffc20ad923055fe30f194ed6926abfe49da8",
-    "window": "48453451503 .. 48216482728 (19 success, 1 cancelled excluded)",
-    "live_npm_key": "node-cache-Linux-x64-npm-b43f8e338cadb929dad3a69c62aa5e2021bf05ba082b19e4891d3797264a59b9 (created 2026-12-09T11:03:23Z, 225919353 B)",
+    "evaluated_at": "2026-12-10T04:25:30Z",
+    "worker_run_id": "48471030126",
+    "correlation_id": "48470434859-5819",
+    "source_sha": "b75fc1a3153970bc966545d94ea9c86e518c0f5d",
+    "window": "48468943105 (push, b75fc1a, 2026-12-10T04:02:38Z) .. 48242788706 (push, 152f8c4, 2026-12-09T06:19:08Z); 19 push, 0 schedule; 19 success, 1 cancelled excluded (48453332802)",
+    "live_npm_key": "node-cache-Linux-x64-npm-b43f8e338cadb929dad3a69c62aa5e2021bf05ba082b19e4891d3797264a59b9 (created 2026-12-09T11:03:23Z, 225919353 B; lastAccessed 2026-12-10T04:22:50Z)",
     "n": 19,
-    "exec_median_s": 680,
+    "exec_median_s": 639,
     "exec_p90_s": 754,
     "dependency_sum_median_s": 67,
     "dependency_sum_p90_s": 147,
-    "dependency_sum_mean_s": 75.3,
-    "dep_share_pct": 9.9,
-    "setup_node_median_s": 4,
-    "install_median_s": 10,
+    "dependency_sum_mean_s": 76.3,
+    "dep_share_pct": 10.5,
+    "setup_node_median_s": 3,
+    "install_median_s": 11,
     "setup_go_median_s": 8,
     "playwright_median_s": 42,
-    "playwright_mean_s": 52.9,
     "playwright_p90_s": 121,
     "playwright_max_s": 151,
-    "gate_15pct_s": 102,
-    "verdict": "not actionable (unchanged verdict): dependency-phase median 67 s = 9.9 pct of exec median 680 s; 15 pct gate 102 s and 60 s gate unmet even at full removal; Playwright median 42 s mean 52.9 s"
+    "gate_15pct_s": 95.8,
+    "verdict": "not actionable (unchanged verdict): see dependency_phase_last_checked"
   },
   "docs_build_script_watch": {
     "observed_at": "2026-12-09T16:40:49Z",
