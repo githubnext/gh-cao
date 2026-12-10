@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "48516062685",
+  "run_id": "48520169339",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "One proposal: applied safe-output receipt list, detail and ZIP, tied to the existing publication draw. Realism is next. No receipt archives in the mining inputs; observed UAS creations are diagnostics, not receipt retention evidence.",
+  "last_kind": "realism",
+  "notes": "One proposal: place successful root sessions within the existing Actions run timing envelope. API surface is next. Receipt API coverage is now on the base. Other candidates are diagnostics only.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -75,29 +75,29 @@
       "title": "Fit session wall time including non-request intervals",
       "status": "blocked",
       "priority": 92,
-      "evidence": "21 matched successful attempts: wall p50/p95 281/563 s vs 162/534 s generated; the proxy workload remains the main blocker. The remainder change leaves the UAS clock unchanged.",
+      "evidence": "Wall time remains unchanged; broader workload calibration is needed.",
       "pr": null,
-      "run_id": "48506452994",
+      "run_id": "48520169339",
       "latest_comparison": {
-        "run_id": "48473279491",
-        "sample_size": 31,
+        "run_id": "48520169339",
+        "sample_size": 20,
         "source": {
-          "p5": 16625,
-          "p25": 194982,
-          "p50": 284749,
-          "p75": 397305.5,
-          "p95": 571746.5
+          "p5": 17014.7,
+          "p25": 194431,
+          "p50": 285957.5,
+          "p75": 394386.5,
+          "p95": 553885.85
         },
         "simulator": {
-          "p5": 35254,
-          "p25": 94710,
-          "p50": 165588,
-          "p75": 282126,
-          "p95": 560749
+          "p5": 34684,
+          "p25": 90583,
+          "p50": 162365,
+          "p75": 274779,
+          "p95": 533741
         },
         "deviation": {
-          "p50": -0.41848,
-          "p95": -0.01923
+          "p50": -0.43221,
+          "p95": -0.03637
         }
       },
       "blocked_by": "proxy-session-latency-cohorts",
@@ -692,28 +692,28 @@
       "priority": 90,
       "status": "blocked",
       "pr": null,
-      "evidence": "21 matched successful Copilot attempts: observed request p50/p95 17/39 vs 12/30 synthetic. Mapping the workflow workload mix remains blocked.",
-      "run_id": "48506452994",
+      "evidence": "Agent-phase proxy usage counts are not a root-only ownership fit.",
+      "run_id": "48520169339",
       "latest_comparison": {
-        "run_id": "48460808722",
-        "sample_size": 23,
+        "run_id": "48520169339",
+        "sample_size": 20,
         "source": {
-          "p5": 10.1,
-          "p25": 12,
-          "p50": 16,
-          "p75": 21,
-          "p95": 37.5
+          "p5": 6,
+          "p25": 13.5,
+          "p50": 19,
+          "p75": 25,
+          "p95": 41.05
         },
         "simulator": {
           "p5": 5,
           "p25": 8,
           "p50": 12,
           "p75": 18,
-          "p95": 31
+          "p95": 30
         },
         "deviation": {
-          "p50": -0.25,
-          "p95": -0.17333
+          "p50": -0.36842,
+          "p95": -0.26918
         }
       }
     },
@@ -724,8 +724,8 @@
       "priority": 74,
       "status": "todo",
       "pr": null,
-      "evidence": "46 whole-run transfer sizes and 46 empty usage markers, with no retained ZIPs. No same-grain deviation estimate.",
-      "run_id": "48386331097"
+      "evidence": "33 positive whole-attempt transfer measurements; no exact retained usage ZIP bytes. Not comparable to the synthetic usage ZIP.",
+      "run_id": "48520169339"
     },
     {
       "id": "workflow-run-head-sha-filter",
@@ -972,17 +972,17 @@
       "status": "todo",
       "priority": 76,
       "pr": null,
-      "run_id": "48506452994",
-      "evidence": "21 matched successful Copilot attempts: root turns p50/p95 16/28 observed vs 12/26 synthetic. Fresh proxy requests p50 also shifts (17 vs 12); compare conditional turn counts before retuning the marginal.",
+      "run_id": "48520169339",
+      "evidence": "Engine-reported root turns; request counts differ as well.",
       "latest_comparison": {
-        "run_id": "48460808722",
-        "sample_size": 23,
+        "run_id": "48520169339",
+        "sample_size": 20,
         "source": {
-          "p5": 9.1,
-          "p25": 12,
-          "p50": 16,
+          "p5": 5,
+          "p25": 10.75,
+          "p50": 16.5,
           "p75": 20,
-          "p95": 30.7
+          "p95": 29.35
         },
         "simulator": {
           "p5": 4,
@@ -992,8 +992,8 @@
           "p95": 26
         },
         "deviation": {
-          "p50": -0.25,
-          "p95": -0.15309
+          "p50": -0.27273,
+          "p95": -0.11414
         }
       }
     },
@@ -1004,28 +1004,28 @@
       "status": "todo",
       "priority": 76,
       "pr": null,
-      "run_id": "48506452994",
-      "evidence": "21 matched successful Copilot attempts: all-agent calls p50/p95 28/59 vs 24/42 root-only generated; root source p50/p95 27/53. Child activity occurs in 9 attempts and differs by workflow; keep the scopes separate.",
+      "run_id": "48520169339",
+      "evidence": "All-agent tool starts include child work; synthetic only emits root tool starts. Observed root-only p95 is 53.15.",
       "latest_comparison": {
-        "run_id": "48460808722",
-        "sample_size": 23,
+        "run_id": "48520169339",
+        "sample_size": 20,
         "source": {
-          "p5": 13.2,
-          "p25": 23,
-          "p50": 30,
-          "p75": 37.5,
-          "p95": 50.5
+          "p5": 8.85,
+          "p25": 19.75,
+          "p50": 29,
+          "p75": 40.75,
+          "p95": 59.45
         },
         "simulator": {
           "p5": 8,
           "p25": 15,
           "p50": 24,
           "p75": 33,
-          "p95": 41
+          "p95": 42
         },
         "deviation": {
-          "p50": -0.2,
-          "p95": -0.18812
+          "p50": -0.17241,
+          "p95": -0.29352
         }
       }
     },
@@ -1139,34 +1139,31 @@
     {
       "id": "run-elapsed-workload-cohorts",
       "kind": "realism",
-      "title": "Calibrate elapsed time across workflow and outcome cohorts",
-      "status": "todo",
+      "title": "Place successful root sessions within the Actions run clock",
+      "status": "done",
       "priority": 79,
-      "evidence": "21 matched successful Copilot attempts: elapsed p50/p95 742/980 s vs 641/1058 s proposed, within 20%. Only three failed attempts have matched UAS clocks, so do not infer a failure or workflow-specific fit.",
-      "pr": null,
-      "run_id": "48506452994",
+      "evidence": "20 matched successful Copilot attempts, pooled across two anonymous workflows. Fitted pre-session share p50/p95 501/549 per mille; synthetic 0/0 before and 499/548 after (unconstrained). Absolute medians improve while duration and issue delivery clocks remain unchanged.",
+      "pr": "[simulator-realism] Place successful root sessions within the Actions run clock",
+      "run_id": "48520169339",
       "latest_comparison": {
-        "run_id": "48506452994",
-        "sample_size": 21,
-        "source": {
-          "p5": 483000,
-          "p25": 557000,
-          "p50": 742000,
-          "p75": 819000,
-          "p95": 980000
-        },
-        "simulator": {
-          "p5": 480335,
-          "p25": 557720,
-          "p50": 641225,
-          "p75": 771520,
-          "p95": 1058175
-        },
-        "deviation": {
-          "p50": -0.13582,
-          "p95": 0.07977
-        }
-      }
+        "run_id": "48520169339",
+        "sample_size": 20,
+        "synthetic_sample_size": 4033,
+        "source_median_pre_post_ms": [
+          213663,
+          215772
+        ],
+        "simulated_median_before_ms": [
+          0,
+          466394
+        ],
+        "simulated_median_after_ms": [
+          229470,
+          235067
+        ],
+        "distribution": "distributions/run-session-pre-share.json"
+      },
+      "outcome": "proposed"
     },
     {
       "id": "applied-safe-output-receipt-artifact",
@@ -1272,6 +1269,17 @@
       "pr": null,
       "outcome": "blocked",
       "run_id": "48473279491"
+    },
+    {
+      "id": "session-phase-tail-cohorts",
+      "kind": "realism",
+      "title": "Calibrate absolute pre/post-session tails by workflow and outcome",
+      "status": "blocked",
+      "priority": 79,
+      "outcome": "blocked",
+      "run_id": "48520169339",
+      "pr": null,
+      "evidence": "Pre/post p95 266/265 s observed versus 320/380 s generated. Existing pooled remainder retains older heavy tails; the new fraction transfers poorly between the two anonymous workflows (holdout KS 0.62–0.65). Only two failed attempts had matched root clocks. Collect broader nonoverlapping paired windows and a supported cohort mapping."
     }
   ]
 }

@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "b9427d080be9aff6c75afa21ff77e577a559fb28",
-  "run_id": "48516062685",
+  "source_sha": "85cbc59049564b316b9c9d3e75a69dd81040faa7",
+  "run_id": "48520169339",
   "outcome": "proposed",
-  "scan": "Compared the previous source SHA with the checked-out base via GitHub (shallow checkout): three commits, no collector/provider endpoint changes. Reviewed native Value and native trace consumers and historical Actions artifact routes. Receipt coverage below is proposed, not yet on the base.",
+  "scan": "Compared prior source SHA with checked-out base via GitHub because the checkout is shallow. One commit, adding applied receipt discovery/detail/download and TraceService support; no collector/provider endpoint changes. The proposal changes usage and attempt log timing, not clients, routes, filters or transport semantics.",
   "common_http": {
     "faults": [
       "healthy",
@@ -256,13 +256,14 @@
         "internal/cli/evidence_release.go",
         "server/internal/collect/projector_remote_value_history.go"
       ],
-      "coverage": "Read-only single completed historical run, identical to the native workflow list and attempt payload. Repository/ID scope enforced with 404; known-run non-GET returns 405. Response ETag and 304, metered scenario quota and fault windows, and /api/v3 all apply. No pagination or query filters; no dispatch or reruns. Successful attempts project the same calibrated elapsed clock as the native list; non-success and queue clocks remain placeholders. Successful updated_at uses the proposed two-window elapsed remainder tail; no routing or middleware changes.",
+      "coverage": "Read-only single completed historical run, identical to the native workflow list and attempt payload. Repository/ID scope enforced with 404; known-run non-GET returns 405. Response ETag and 304, metered scenario quota and fault windows, and /api/v3 all apply. No pagination or query filters; no dispatch or reruns. Successful attempts project the same calibrated elapsed clock as the native list; non-success and queue clocks remain placeholders. The session phase split proposed in this run leaves updated_at and queue timestamps unchanged.",
       "backlog_id": "direct-run-detail",
       "simulator_sources": [
         "server/internal/simulator/api.go",
         "server/internal/simulator/history.go",
         "server/internal/simulator/history_revisions.go"
-      ]
+      ],
+      "run_id": "48520169339"
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/actions/runs/{id}/approvals",
@@ -307,7 +308,7 @@
       "consuming_sources": [
         "server/internal/collectnative/audit_validation.go"
       ],
-      "coverage": "Bounded agent step-log ZIP for a known retained successful or failed attempt (GET only, no query filters or pagination). Direct ZIP with strong ETag/304 or configured numeric-loopback HTTPS 302 with no-store and a conditional storage ZIP outside GitHub quota; API hop retains scenario fault and quota handling. 404 for unavailable or wrong identity, 405 for unsupported methods, and 410 after scenario retention. Not full runner step inventory or per-job stdout.",
+      "coverage": "Bounded agent step-log ZIP for a known retained successful or failed attempt (GET only, no query filters or pagination). Direct ZIP with strong ETag/304 or configured numeric-loopback HTTPS 302 with no-store and a conditional storage ZIP outside GitHub quota; API hop retains scenario fault and quota handling. 404 for unavailable or wrong identity, 405 for unsupported methods, and 410 after scenario retention. Not full runner step inventory or per-job stdout. Proposed: successful agent log clocks align to the same root session as the usage artifact; no new steps or job log support.",
       "backlog_id": "attempt-log-archive",
       "simulator_sources": [
         "server/internal/simulator/api.go",
@@ -316,7 +317,8 @@
       ],
       "remaining_backlog": [
         "attempt-log-runner-step-inventory"
-      ]
+      ],
+      "run_id": "48520169339"
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/actions/jobs/{id}/logs",
@@ -339,7 +341,7 @@
       ],
       "coverage": "Usage plus a separate safe-outputs-items receipt for a modeled issue/PR. name filter before page/per_page, total_count, next Link, empty arrays, strong ETag, scenario quota/faults, AsOf expiry, exact run identity. Receipt digest and producer identity match detail and ZIP. Usage list remains lightweight; auxiliary usage archives and runtime-package discovery remain unsupported.",
       "backlog_id": "artifact-page-and-expiry",
-      "run_id": "48516062685"
+      "run_id": "48520169339"
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/actions/artifacts/{id}",
@@ -354,7 +356,7 @@
         "server/internal/simulator/api.go",
         "server/internal/simulator/history_artifact.go"
       ],
-      "run_id": "48516062685"
+      "run_id": "48520169339"
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/actions/artifacts/{id}/zip",
@@ -366,7 +368,7 @@
       ],
       "coverage": "GET-only usage and applied receipt ZIP. Direct ZIP (receipt supports conditional GET) or opt-in loopback HTTPS 302/no-store under shared quota/faults with a conditional storage ZIP outside GitHub quota. Exact artifact identity and 410 retention at both hops. Provider-specific signatures, short URL leases and other archive kinds remain unmodeled.",
       "backlog_id": "artifact-download-redirect",
-      "run_id": "48516062685"
+      "run_id": "48520169339"
     },
     {
       "endpoint": "Actions ZIP artifact safe-outputs-items: safe-output-items.jsonl",
@@ -375,9 +377,9 @@
         "server/internal/collect/projector_remote_value_receipts.go",
         "server/internal/collectnative/audit.go"
       ],
-      "coverage": "Proposed: one bounded safe-output-items.jsonl row for an already-published same-repository issue or PR. Discovery, detail and ZIP share digest and run identity; receipt bytes are also available from the in-process TraceService. Multi-result, non-creation and cross-repository deliveries are not modeled.",
+      "coverage": "One bounded safe-output-items.jsonl row for an already-published same-repository issue or PR. Discovery, detail and ZIP share digest and run identity; receipt bytes are also available from the in-process TraceService. Multi-result, non-creation and cross-repository deliveries are not modeled.",
       "backlog_id": "applied-safe-output-receipt-artifact",
-      "run_id": "48516062685",
+      "run_id": "48520169339",
       "simulator_sources": [
         "server/internal/simulator/history_artifact.go",
         "server/internal/simulator/history_artifact_storage.go",
@@ -391,13 +393,14 @@
         "server/internal/collectnative/trace.go",
         "server/internal/collectnative/traces.go"
       ],
-      "coverage": "Shared generator for direct TraceService and HTTP ZIP. Agent-phase proxy request counts are generated separately from assistant turns; outputTokens and successful request AI Credits are calibrated without changing the UAS envelope. Session wall time now includes fitted three-part idle timing through the same event clock used for safe-output object timestamps. Successful traces use a fitted two-regime exclusive tool-time budget; schema is unchanged. Successful routed sessions calibrate proxy output-token throughput by mean proxy seconds per request, retaining the original request latencies and UAS schema. Successful historical Copilot traces distinguish shell starts from other local tools using a conditional beta-binomial count; both trace adapters share the label draw and the UAS schema is unchanged.",
+      "coverage": "Shared generator for direct TraceService and HTTP ZIP. Agent-phase proxy request counts are generated separately from assistant turns; outputTokens and successful request AI Credits are calibrated without changing the UAS envelope. Session wall time now includes fitted three-part idle timing through the same event clock used for safe-output object timestamps. Successful traces use a fitted two-regime exclusive tool-time budget; schema is unchanged. Successful routed sessions calibrate proxy output-token throughput by mean proxy seconds per request, retaining the original request latencies and UAS schema. Successful historical Copilot traces distinguish shell starts from other local tools using a conditional beta-binomial count; both trace adapters share the label draw and the UAS schema is unchanged. Proposed: successful root clocks are placed within the existing Actions run envelope using the fitted non-session time share.",
       "simulator_sources": [
         "server/internal/simulator/history_artifact.go",
         "server/internal/simulator/history_session.go",
         "server/internal/simulator/history_shell_tools.go",
         "server/internal/simulator/traces.go"
-      ]
+      ],
+      "run_id": "48520169339"
     },
     {
       "endpoint": "Auxiliary gh-aw archives: experiment assignments, native logs, and token-usage member variants",

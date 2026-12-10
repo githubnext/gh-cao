@@ -23,7 +23,7 @@
     },
     {
       "start": "2026-12-09T18:31:13Z",
-      "end": "2026-12-09T23:24:05Z"
+      "end": "2026-12-10T10:00:00Z"
     }
   ],
   "previous_fit": {
@@ -125,5 +125,44 @@
       }
     ],
     "notes": "Current deduplicated observations only; overlapping stored summaries cannot be pooled. The retained union describes time coverage, not pooled samples. Selected completed attempts are not representative of the full synthetic outcome population."
+  },
+  "latest_observation": {
+    "run_id": "48520169339",
+    "outcome": "no-change",
+    "fitted_at": "2026-12-10T10:11:21Z",
+    "sample_size": 33,
+    "evidence_window": {
+      "start": "2026-12-09T23:00:00Z",
+      "end": "2026-12-10T10:00:00Z",
+      "basis": "Creation hour (rounded outward) of unique downloaded completed attempts with matching Actions and gh-aw summary identity; download-selected sample only"
+    },
+    "source_repositories": [
+      "One canonical public gh-aw upstream; coordinate omitted for privacy"
+    ],
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "family": "categorical",
+    "parameters": {
+      "counts": {
+        "success": 29,
+        "failure": 4
+      }
+    },
+    "quantiles": null,
+    "goodness_of_fit": {
+      "method": "in-sample categorical proportion error",
+      "value": 0
+    },
+    "simulator": {
+      "seed": 42,
+      "sample_size": 8000,
+      "counts": {
+        "success": 4033,
+        "failure": 821,
+        "skipped": 1589,
+        "unknown": 1557
+      },
+      "comparable_grain": false
+    },
+    "notes": "Download-selected sample is not a denominator for fleet conclusion rates."
   }
 }

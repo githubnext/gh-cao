@@ -84,21 +84,25 @@
   "retained_window_union": [
     {
       "start": "2026-12-08T17:00:15Z",
-      "end": "2026-12-10T08:00:00Z"
+      "end": "2026-12-10T10:00:00Z"
     }
   ],
   "notes": "Overlapping windows are retained as time coverage only; aggregate values were not double-counted. Counter availability and mixed workloads still need broader validation.",
   "latest_observation": {
+    "run_id": "48520169339",
+    "outcome": "no-change",
+    "fitted_at": "2026-12-10T10:11:21Z",
+    "sample_size": 20,
+    "evidence_window": {
+      "start": "2026-12-10T01:00:00Z",
+      "end": "2026-12-10T10:00:00Z",
+      "basis": "Creation hour (rounded outward) of matched unique completed successful Copilot attempts with agreeing Actions identity and ordered version-1 UAS root-session clocks; engine-reported root numTurns, not gh-aw summary turns"
+    },
     "source_repositories": [
       "One canonical public gh-aw upstream; coordinate omitted for privacy"
     ],
-    "evidence_window": {
-      "start": "2026-12-09T23:00:00Z",
-      "end": "2026-12-10T08:00:00Z",
-      "basis": "One numeric root UAS session.result turn count per paired successful Copilot attempt; creation window rounded outward to UTC hours"
-    },
-    "sample_size": 21,
-    "family": "bounded empirical inverse CDF (linear interpolation; diagnostic only)",
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "family": "bounded empirical inverse CDF (linear interpolation; diagnostic unless noted)",
     "parameters": {
       "probabilities": [
         0,
@@ -112,27 +116,29 @@
       "values": [
         5,
         5,
-        10,
-        16,
+        10.75,
+        16.5,
         20,
-        28,
+        29.35,
         36
       ]
     },
     "quantiles": {
       "p5": 5,
-      "p25": 10,
-      "p50": 16,
+      "p25": 10.75,
+      "p50": 16.5,
       "p75": 20,
-      "p95": 28
+      "p95": 29.35
     },
     "goodness_of_fit": {
       "method": "in-sample KS, including jump limits",
-      "value": 0.12976
+      "value": 0.13478
     },
+    "notes": "Prior and current evidence windows are unioned as time coverage only; overlapping stored summaries were not counted as new observations.",
     "simulator": {
       "seed": 42,
       "sample_size": 4033,
+      "quantile_method": "nearest rank",
       "quantiles_before": {
         "p5": 4,
         "p25": 8,
@@ -147,14 +153,14 @@
         "p75": 16,
         "p95": 26
       },
+      "relative_deviation_before": {
+        "p50": -0.27273,
+        "p95": -0.11414
+      },
       "relative_deviation_after": {
-        "p50": -0.25,
-        "p95": -0.07143
+        "p50": -0.27273,
+        "p95": -0.11414
       }
-    },
-    "outcome": "no-change",
-    "run_id": "48506452994",
-    "fitted_at": "2026-12-10T08:49:48Z",
-    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7"
+    }
   }
 }

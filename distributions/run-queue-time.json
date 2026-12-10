@@ -69,7 +69,7 @@
     },
     {
       "start": "2026-12-08T17:06:38Z",
-      "end": "2026-12-09T23:24:05Z"
+      "end": "2026-12-10T10:00:00Z"
     }
   ],
   "notes": "Current deduplicated observations only; overlapping stored summaries cannot be pooled. The retained union describes time coverage, not pooled samples. Actions exposed equal whole-second creation and start clocks, not a measured queue latency of zero.",
@@ -92,5 +92,37 @@
       "method": "in-sample KS, including jump limits",
       "value": 0
     }
+  },
+  "latest_observation": {
+    "run_id": "48520169339",
+    "outcome": "no-change",
+    "fitted_at": "2026-12-10T10:11:21Z",
+    "sample_size": 33,
+    "evidence_window": {
+      "start": "2026-12-09T23:00:00Z",
+      "end": "2026-12-10T10:00:00Z",
+      "basis": "Creation hour (rounded outward) of unique downloaded completed attempts with matching Actions and gh-aw summary identity; download-selected sample only"
+    },
+    "source_repositories": [
+      "One canonical public gh-aw upstream; coordinate omitted for privacy"
+    ],
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "family": "point mass observed in this sample only",
+    "parameters": {
+      "seconds": 0,
+      "count": 33
+    },
+    "quantiles": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 0,
+      "p95": 0
+    },
+    "goodness_of_fit": {
+      "method": "empirical CDF vs point mass (both limits of jump)",
+      "value": 0
+    },
+    "notes": "No recorded queue time in this selected sample; no change to synthetic queue clocks."
   }
 }

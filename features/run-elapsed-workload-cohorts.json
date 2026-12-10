@@ -1,0 +1,43 @@
+{
+  "id": "run-elapsed-workload-cohorts",
+  "kind": "realism",
+  "pr": "[simulator-realism] Place successful root sessions within the Actions run clock",
+  "run_id": "48520169339",
+  "outcome": "proposed",
+  "fitted_at": "2026-12-10T10:11:21Z",
+  "sample_size": 20,
+  "evidence_window": {
+    "start": "2026-12-10T01:00:00Z",
+    "end": "2026-12-10T10:00:00Z",
+    "basis": "Creation hour (rounded outward) of matched unique completed successful Copilot attempts with agreeing Actions identity and ordered version-1 UAS root-session clocks"
+  },
+  "source_repositories": [
+    "One canonical public gh-aw upstream; coordinate omitted for privacy"
+  ],
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "distribution": "distributions/run-session-pre-share.json",
+  "goodness_of_fit": {
+    "method": "In-sample KS of rounded CDF vs 20 matched successful observations, including jump limits",
+    "value": 0.12467,
+    "cross_workflow_ks_range": [
+      0.6158,
+      0.6464
+    ],
+    "cross_workflow_basis": "Train on either of two anonymous 10-attempt workflow strata and score the other; narrow sample is not a fleet fit."
+  },
+  "history": [
+    {
+      "run_id": "48520169339",
+      "outcome": "proposed",
+      "reason": "Split the unchanged successful run remainder around the UAS root session, keeping the existing issue delivery deadline and transporting the session clock consistently to attempt logs."
+    }
+  ],
+  "validation": [
+    "gofmt -l ./internal/simulator: clean",
+    "go vet ./internal/simulator/...: pass",
+    "go test ./internal/simulator/... ./internal/collectnative/... ./cmd/cao-dashboard/...: pass",
+    "golangci-lint fmt --diff ./internal/simulator: clean",
+    "golangci-lint run --new-from-rev=HEAD ./internal/simulator/...: 0 issues",
+    "New fixed-seed archive quantile test fails on baseline (all pre-session shares are zero), passes on the proposal."
+  ]
+}

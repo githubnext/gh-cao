@@ -96,7 +96,7 @@
     },
     {
       "start": "2026-12-09T19:21:58Z",
-      "end": "2026-12-10T08:00:00Z"
+      "end": "2026-12-10T10:00:00Z"
     }
   ],
   "simulator": {
@@ -267,16 +267,20 @@
     ]
   },
   "latest_observation": {
+    "run_id": "48520169339",
+    "outcome": "no-change",
+    "fitted_at": "2026-12-10T10:11:21Z",
+    "sample_size": 20,
+    "evidence_window": {
+      "start": "2026-12-10T01:00:00Z",
+      "end": "2026-12-10T10:00:00Z",
+      "basis": "Creation hour (rounded outward) of matched unique completed successful Copilot attempts with agreeing Actions identity and ordered version-1 UAS root-session clocks; agent-phase proxy usage records, not engine turns or isolated root ownership"
+    },
     "source_repositories": [
       "One canonical public gh-aw upstream; coordinate omitted for privacy"
     ],
-    "evidence_window": {
-      "start": "2026-12-09T23:00:00Z",
-      "end": "2026-12-10T08:00:00Z",
-      "basis": "Agent-phase UAS proxy invocations per paired successful Copilot attempt, excluding routing classification; creation window rounded outward to UTC hours"
-    },
-    "sample_size": 21,
-    "family": "bounded empirical inverse CDF (linear interpolation; diagnostic only)",
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "family": "bounded empirical inverse CDF (linear interpolation; diagnostic unless noted)",
     "parameters": {
       "probabilities": [
         0,
@@ -290,27 +294,29 @@
       "values": [
         6,
         6,
-        12,
-        17,
-        22,
-        39,
+        13.5,
+        19,
+        25,
+        41.05,
         42
       ]
     },
     "quantiles": {
       "p5": 6,
-      "p25": 12,
-      "p50": 17,
-      "p75": 22,
-      "p95": 39
+      "p25": 13.5,
+      "p50": 19,
+      "p75": 25,
+      "p95": 41.05
     },
     "goodness_of_fit": {
       "method": "in-sample KS, including jump limits",
-      "value": 0.17619
+      "value": 0.12333
     },
+    "notes": "Prior and current evidence windows are unioned as time coverage only; overlapping stored summaries were not counted as new observations.",
     "simulator": {
       "seed": 42,
       "sample_size": 4033,
+      "quantile_method": "nearest rank",
       "quantiles_before": {
         "p5": 5,
         "p25": 8,
@@ -325,14 +331,14 @@
         "p75": 18,
         "p95": 30
       },
+      "relative_deviation_before": {
+        "p50": -0.36842,
+        "p95": -0.26918
+      },
       "relative_deviation_after": {
-        "p50": -0.29412,
-        "p95": -0.23077
+        "p50": -0.36842,
+        "p95": -0.26918
       }
-    },
-    "outcome": "no-change",
-    "run_id": "48506452994",
-    "fitted_at": "2026-12-10T08:49:48Z",
-    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7"
+    }
   }
 }

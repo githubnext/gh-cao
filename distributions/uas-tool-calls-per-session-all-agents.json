@@ -88,21 +88,25 @@
     },
     {
       "start": "2026-12-09T15:15:23Z",
-      "end": "2026-12-10T08:00:00Z"
+      "end": "2026-12-10T10:00:00Z"
     }
   ],
   "notes": "Overlapping windows are retained as time coverage only; aggregate values were not double-counted.",
   "latest_observation": {
+    "run_id": "48520169339",
+    "outcome": "no-change",
+    "fitted_at": "2026-12-10T10:11:21Z",
+    "sample_size": 20,
+    "evidence_window": {
+      "start": "2026-12-10T01:00:00Z",
+      "end": "2026-12-10T10:00:00Z",
+      "basis": "Creation hour (rounded outward) of matched unique completed successful Copilot attempts with agreeing Actions identity and ordered version-1 UAS root-session clocks; distinct agent-phase tool start IDs across all agents"
+    },
     "source_repositories": [
       "One canonical public gh-aw upstream; coordinate omitted for privacy"
     ],
-    "evidence_window": {
-      "start": "2026-12-09T23:00:00Z",
-      "end": "2026-12-10T08:00:00Z",
-      "basis": "Paired UAS tool calls across all agents per paired successful Copilot attempt; matched by scoped tool-call identity; creation window rounded outward to UTC hours"
-    },
-    "sample_size": 21,
-    "family": "bounded empirical inverse CDF (linear interpolation; diagnostic only)",
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "family": "bounded empirical inverse CDF (linear interpolation; diagnostic unless noted)",
     "parameters": {
       "probabilities": [
         0,
@@ -115,28 +119,30 @@
       ],
       "values": [
         6,
-        9,
-        19,
-        28,
-        41,
-        59,
+        8.85,
+        19.75,
+        29,
+        40.75,
+        59.45,
         68
       ]
     },
     "quantiles": {
-      "p5": 9,
-      "p25": 19,
-      "p50": 28,
-      "p75": 41,
-      "p95": 59
+      "p5": 8.85,
+      "p25": 19.75,
+      "p50": 29,
+      "p75": 40.75,
+      "p95": 59.45
     },
     "goodness_of_fit": {
       "method": "in-sample KS, including jump limits",
-      "value": 0.12302
+      "value": 0.08624
     },
+    "notes": "Prior and current evidence windows are unioned as time coverage only; overlapping stored summaries were not counted as new observations.",
     "simulator": {
       "seed": 42,
       "sample_size": 4033,
+      "quantile_method": "nearest rank",
       "quantiles_before": {
         "p5": 8,
         "p25": 15,
@@ -151,15 +157,14 @@
         "p75": 33,
         "p95": 42
       },
+      "relative_deviation_before": {
+        "p50": -0.17241,
+        "p95": -0.29352
+      },
       "relative_deviation_after": {
-        "p50": -0.14286,
-        "p95": -0.28814
+        "p50": -0.17241,
+        "p95": -0.29352
       }
-    },
-    "notes": "Synthetic source has root-agent tool calls only; 9 matched source attempts had child-agent calls. Compare all-agent source vs simulator as a coverage diagnostic, not evidence for inflating root counts.",
-    "outcome": "no-change",
-    "run_id": "48506452994",
-    "fitted_at": "2026-12-10T08:49:48Z",
-    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7"
+    }
   }
 }

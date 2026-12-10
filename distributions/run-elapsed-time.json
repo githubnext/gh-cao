@@ -68,7 +68,7 @@
   "retained_window_union": [
     {
       "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-10T08:00:00Z"
+      "end": "2026-12-10T10:00:00Z"
     }
   ],
   "notes": "Current deduplicated observations only; overlapping stored summaries cannot be pooled. The retained union describes time coverage, not pooled samples.",
@@ -176,16 +176,20 @@
     }
   },
   "latest_observation": {
+    "run_id": "48520169339",
+    "outcome": "no-change",
+    "fitted_at": "2026-12-10T10:11:21Z",
+    "sample_size": 20,
+    "evidence_window": {
+      "start": "2026-12-10T01:00:00Z",
+      "end": "2026-12-10T10:00:00Z",
+      "basis": "Creation hour (rounded outward) of matched unique completed successful Copilot attempts with agreeing Actions identity and ordered version-1 UAS root-session clocks"
+    },
     "source_repositories": [
       "One canonical public gh-aw upstream; coordinate omitted for privacy"
     ],
-    "evidence_window": {
-      "start": "2026-12-09T23:00:00Z",
-      "end": "2026-12-10T08:00:00Z",
-      "basis": "Matched successful completed Copilot attempt with ordered Actions start/update and version-1 UAS root-session start/result clocks; creation window rounded outward to UTC hours"
-    },
-    "sample_size": 21,
-    "family": "bounded empirical inverse CDF (linear interpolation; diagnostic only)",
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "family": "bounded empirical inverse CDF (linear interpolation; diagnostic unless noted)",
     "parameters": {
       "probabilities": [
         0,
@@ -198,34 +202,36 @@
       ],
       "values": [
         447000,
-        483000,
-        557000,
-        742000,
-        819000,
-        980000,
-        1174000
+        481200,
+        600000,
+        760000,
+        823000,
+        956250,
+        980000
       ]
     },
     "quantiles": {
-      "p5": 483000,
-      "p25": 557000,
-      "p50": 742000,
-      "p75": 819000,
-      "p95": 980000
+      "p5": 481200,
+      "p25": 600000,
+      "p50": 760000,
+      "p75": 823000,
+      "p95": 956250
     },
     "goodness_of_fit": {
       "method": "in-sample KS, including jump limits",
-      "value": 0.09369
+      "value": 0.0835
     },
+    "notes": "Prior and current evidence windows are unioned as time coverage only; overlapping stored summaries were not counted as new observations.",
     "simulator": {
       "seed": 42,
       "sample_size": 4033,
+      "quantile_method": "nearest rank",
       "quantiles_before": {
-        "p5": 486186,
-        "p25": 565076,
-        "p50": 651854,
-        "p75": 787110,
-        "p95": 1070081
+        "p5": 480335,
+        "p25": 557720,
+        "p50": 641225,
+        "p75": 771520,
+        "p95": 1058175
       },
       "quantiles_after": {
         "p5": 480335,
@@ -234,19 +240,14 @@
         "p75": 771520,
         "p95": 1058175
       },
+      "relative_deviation_before": {
+        "p50": -0.15628,
+        "p95": 0.10659
+      },
       "relative_deviation_after": {
-        "p50": -0.13582,
-        "p95": 0.07977
+        "p50": -0.15628,
+        "p95": 0.10659
       }
-    },
-    "paired_pearson": {
-      "observed": 0.976,
-      "before": 0.879,
-      "after": 0.899
-    },
-    "outcome": "proposed",
-    "run_id": "48506452994",
-    "fitted_at": "2026-12-10T08:49:48Z",
-    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7"
+    }
   }
 }

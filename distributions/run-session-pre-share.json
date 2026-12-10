@@ -1,0 +1,169 @@
+{
+  "run_id": "48520169339",
+  "outcome": "proposed",
+  "fitted_at": "2026-12-10T10:11:21Z",
+  "sample_size": 20,
+  "evidence_window": {
+    "start": "2026-12-10T01:00:00Z",
+    "end": "2026-12-10T10:00:00Z",
+    "basis": "Creation hour (rounded outward) of matched unique completed successful Copilot attempts with agreeing Actions identity and ordered version-1 UAS root-session clocks"
+  },
+  "source_repositories": [
+    "One canonical public gh-aw upstream; coordinate omitted for privacy"
+  ],
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "family": "bounded empirical inverse CDF (linear interpolation, per mille)",
+  "parameters": {
+    "probabilities": [
+      0,
+      0.05,
+      0.25,
+      0.5,
+      0.75,
+      0.95,
+      1
+    ],
+    "values": [
+      443,
+      453,
+      472,
+      501,
+      525,
+      549,
+      598
+    ]
+  },
+  "quantiles": {
+    "p5": 452.649,
+    "p25": 471.604,
+    "p50": 501.443,
+    "p75": 524.714,
+    "p95": 548.746
+  },
+  "goodness_of_fit": {
+    "method": "In-sample KS of rounded CDF vs 20 matched successful observations, including jump limits",
+    "value": 0.12467,
+    "cross_workflow_ks_range": [
+      0.6158,
+      0.6464
+    ],
+    "cross_workflow_basis": "Train on either of two anonymous 10-attempt workflow strata and score the other; narrow sample is not a fleet fit."
+  },
+  "phase_delay_ms": {
+    "before_root_session": {
+      "quantiles": {
+        "p5": 189474.5,
+        "p25": 201917.75,
+        "p50": 213663,
+        "p75": 231923,
+        "p95": 265881.1
+      },
+      "goodness_of_fit": {
+        "method": "in-sample KS, including jump limits",
+        "value": 0.09809
+      },
+      "simulator": {
+        "seed": 42,
+        "sample_size": 4033,
+        "quantile_method": "nearest rank",
+        "quantiles_before": {
+          "p5": 0,
+          "p25": 0,
+          "p50": 0,
+          "p75": 0,
+          "p95": 0
+        },
+        "quantiles_after": {
+          "p5": 164764,
+          "p25": 209646,
+          "p50": 229470,
+          "p75": 251133,
+          "p95": 319581
+        },
+        "relative_deviation_before": {
+          "p50": -1,
+          "p95": -1
+        },
+        "relative_deviation_after": {
+          "p50": 0.07398,
+          "p95": 0.20197
+        }
+      }
+    },
+    "after_root_session": {
+      "quantiles": {
+        "p5": 185651.65,
+        "p25": 200064.75,
+        "p50": 215772,
+        "p75": 233468.75,
+        "p95": 264720.55
+      },
+      "goodness_of_fit": {
+        "method": "in-sample KS, including jump limits",
+        "value": 0.07471
+      },
+      "simulator": {
+        "seed": 42,
+        "sample_size": 4033,
+        "quantile_method": "nearest rank",
+        "quantiles_before": {
+          "p5": 403144,
+          "p25": 433141,
+          "p50": 466394,
+          "p75": 499192,
+          "p95": 661418
+        },
+        "quantiles_after": {
+          "p5": 192372,
+          "p25": 216508,
+          "p50": 235067,
+          "p75": 260151,
+          "p95": 379792
+        },
+        "relative_deviation_before": {
+          "p50": 1.16151,
+          "p95": 1.49855
+        },
+        "relative_deviation_after": {
+          "p50": 0.08942,
+          "p95": 0.43469
+        }
+      }
+    }
+  },
+  "notes": "A separate seeded PCG draw places the root session within the existing remainder, constrained by the established synthetic issue publication deadline. Run completion, session wall time, request/tool draws and issue publication are unchanged. PR publication remains aligned to the root session result. The absolute delay upper tail still reflects the older heavier remainder mixture; no mapping of workflow strata or fitting of other conclusions is claimed.",
+  "retained_window_union": [
+    {
+      "start": "2026-12-10T01:00:00Z",
+      "end": "2026-12-10T10:00:00Z"
+    }
+  ],
+  "simulator": {
+    "seed": 42,
+    "sample_size": 3045,
+    "quantile_method": "nearest rank",
+    "quantiles_before": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 0,
+      "p95": 0
+    },
+    "quantiles_after": {
+      "p5": 453,
+      "p25": 471,
+      "p50": 499,
+      "p75": 524,
+      "p95": 548
+    },
+    "relative_deviation_before": {
+      "p50": -1,
+      "p95": -1
+    },
+    "relative_deviation_after": {
+      "p50": -0.00487,
+      "p95": -0.00136
+    },
+    "cohort": "Successful runs without a synthetic issue deadline"
+  }
+}

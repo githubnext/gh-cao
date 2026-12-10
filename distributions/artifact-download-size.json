@@ -80,7 +80,63 @@
     {
       "start": "2026-12-08T12:02:26Z",
       "end": "2026-12-09T21:15:59Z"
+    },
+    {
+      "start": "2026-12-09T23:00:00Z",
+      "end": "2026-12-10T10:00:00Z"
     }
   ],
-  "notes": "Overlapping windows are retained as time coverage only; aggregate values were not double-counted. Incomparable grain; compare once exact archive bytes are available."
+  "notes": "Overlapping windows are retained as time coverage only; aggregate values were not double-counted. Incomparable grain; compare once exact archive bytes are available.",
+  "latest_observation": {
+    "run_id": "48520169339",
+    "outcome": "no-change",
+    "fitted_at": "2026-12-10T10:11:21Z",
+    "sample_size": 33,
+    "evidence_window": {
+      "start": "2026-12-09T23:00:00Z",
+      "end": "2026-12-10T10:00:00Z",
+      "basis": "Creation hour (rounded outward) of unique downloaded completed attempts with matching Actions and gh-aw summary identity; download-selected sample only; whole-run transfer, not a usage ZIP"
+    },
+    "source_repositories": [
+      "One canonical public gh-aw upstream; coordinate omitted for privacy"
+    ],
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "family": "bounded empirical inverse CDF (linear interpolation; diagnostic unless noted)",
+    "parameters": {
+      "probabilities": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "values": [
+        259791,
+        428086,
+        698622,
+        966295,
+        1234434,
+        2060660,
+        2133222
+      ]
+    },
+    "quantiles": {
+      "p5": 428086,
+      "p25": 698622,
+      "p50": 966295,
+      "p75": 1234434,
+      "p95": 2060660
+    },
+    "goodness_of_fit": {
+      "method": "in-sample KS, including jump limits",
+      "value": 0.07756
+    },
+    "notes": "Prior and current evidence windows are unioned as time coverage only; overlapping stored summaries were not counted as new observations.",
+    "simulator": {
+      "comparable_grain": false,
+      "notes": "The downloaded usage paths are unpacked; the summary records transfer bytes, not exact usage ZIP bytes."
+    }
+  }
 }
