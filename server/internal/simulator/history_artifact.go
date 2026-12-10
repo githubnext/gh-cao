@@ -23,10 +23,7 @@ const (
 	historyReceiptMember = "safe-output-items.jsonl"
 )
 
-var (
-	errHistoryArtifactNotFound = errors.New("unknown synthetic artifact")
-	errHistoryArtifactExpired  = errors.New("synthetic usage artifact has expired")
-)
+var errHistoryArtifactExpired = errors.New("synthetic usage artifact has expired")
 
 // Retention is a scenario policy, not a random outcome. Keep expired metadata
 // visible for discovery while refusing downloads at or after the cutoff.
