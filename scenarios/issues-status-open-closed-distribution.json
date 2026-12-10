@@ -74,6 +74,13 @@
       "evaluated_at": "2026-12-10-02-05-00",
       "outcome": "blocked",
       "note": "Replay: still 100% Unknown (13/13); issues rows carry no state fields; collector/simulator omit issue status; outside boundary; no error spans."
+    },
+    {
+      "run_id": "48509272309",
+      "source_sha": "2fd98d21fad83e8974ed74450b98517dedc7098d",
+      "evaluated_at": "2026-12-10-09-30-00",
+      "outcome": "blocked",
+      "note": "Replay: still 100% Unknown (13/13); no error spans. Also found issue-state compare is case-sensitive (equals-any OPEN/CLOSED), lowercase GitHub states would show Unknown; query lives in dashboard-fragments, outside boundary."
     }
   ]
 }

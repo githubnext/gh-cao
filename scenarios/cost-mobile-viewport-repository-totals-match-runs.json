@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "cost-mobile-viewport-repository-totals-match-runs",
+  "area": "cost",
+  "task": "On a phone-sized viewport open Cost and check the repository, workflow and per-run AI Credit figures against the underlying runs",
+  "persona": "FinOps engineer checking AI Credit spend from a phone",
+  "expected": "Per-repository and per-run cost match runs aic-total, no horizontal overflow, no errors",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "cost-by-repository",
+    "path": "navigation-cost-mobile-viewport",
+    "data_condition": "default-simulator-mobile"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "cost-spend-by-repository-default",
+  "status": "active",
+  "created_run_id": "48509272309",
+  "runs": [
+    {
+      "run_id": "48509272309",
+      "source_sha": "2fd98d21fad83e8974ed74450b98517dedc7098d",
+      "evaluated_at": "2026-12-10-09-30-00",
+      "outcome": "pass",
+      "note": "Totals $0.92/$0.86/$0.64 and per-run values match direct runs query; no overflow or error spans."
+    }
+  ]
+}
