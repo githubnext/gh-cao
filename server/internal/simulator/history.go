@@ -22,8 +22,8 @@ type History struct {
 	Days       int    `json:"days"`
 	RunsPerDay int    `json:"runs_per_day"`
 	AsOf       string `json:"as_of"`
-	// ArtifactRetentionDays overrides the public-repository default of 90 days.
-	// Artifact availability is evaluated at AsOf, not against wall time.
+	// ArtifactRetentionDays overrides the public-repository default of 90 days
+	// for both artifacts and attempt log archives, evaluated at AsOf.
 	ArtifactRetentionDays int `json:"artifact_retention_days,omitempty"`
 }
 
@@ -188,8 +188,6 @@ func (s Scenario) historyResponse(writer http.ResponseWriter, request *http.Requ
 		// Job logs are not retained, as for expired GitHub logs; collection
 		// records a job-log-unavailable gap instead of failing.
 		return nil, true, errHistoryArtifactNotFound
-	case strings.HasPrefix(rest, "actions/runs/"):
-		return s.historyRunResource(name, strings.TrimPrefix(rest, "actions/runs/"))
 	}
 	return nil, false, nil
 }
@@ -306,24 +304,6 @@ func historyRunOffset(raw string, index, total int) (int, bool) {
 		return 0, false
 	}
 	return id - first, true
-}
-
-func (s Scenario) historyRunResource(name, resource string) (any, bool, error) {
-	index, err := s.historyRepository(name)
-	if err != nil {
-		return nil, true, err
-	}
-	parts := strings.Split(resource, "/")
-	total := s.History.Days * s.History.RunsPerDay
-	offset, ok := historyRunOffset(parts[0], index, total)
-	if !ok {
-		return nil, false, nil
-	}
-	run := s.HistoricalRun(index-1, offset)
-	if len(parts) == 4 && parts[1] == "attempts" && parts[2] == strconv.Itoa(run.Attempt) && parts[3] == "logs" {
-		return nil, true, errHistoryArtifactNotFound
-	}
-	return nil, false, nil
 }
 
 func (s Scenario) historyRunByID(repository, rawID string) (int, int, HistoricalRun, bool) {

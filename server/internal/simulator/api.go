@@ -171,6 +171,15 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 						setRateHeaders(writer, rate)
 						scenario.serveHistoryRunDetail(writer, request, name, parts[4], &parts[6])
 						return
+					case len(parts) >= 8 && parts[5] == "attempts" && parts[7] == "logs":
+						setRateHeaders(writer, rate)
+						if len(parts) == 8 {
+							scenario.serveHistoryAttemptLogs(writer, request, name, parts[4], parts[6], artifactStorageOrigin)
+						} else {
+							writer.Header().Set("Content-Type", "application/json")
+							writeNotFound(writer)
+						}
+						return
 					}
 				}
 				if len(parts) == 6 && parts[2] == "actions" && parts[3] == "runs" && parts[5] == "artifacts" {

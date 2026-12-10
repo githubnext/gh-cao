@@ -105,8 +105,14 @@ func TestSimulatorUASNativeCollection(t *testing.T) {
 				}
 				if *conclusion == "failure" {
 					failures++
-					if !slices.Contains(evidence.Gaps, "workflow-step-logs-unavailable") {
-						t.Fatal("failed run omitted unavailable validation logs")
+					audit, _ := evidence.Run["audit"].(map[string]any)
+					diagnostics, _ := audit["errors"].([]any)
+					if slices.Contains(evidence.Gaps, "workflow-step-logs-unavailable") || !slices.Contains(evidence.Gaps, "job-log-unavailable") || len(diagnostics) != 1 {
+						t.Fatalf("expected step validation but no per-job stdout: gaps=%v diagnostics=%v", evidence.Gaps, diagnostics)
+					}
+					diagnostic, _ := diagnostics[0].(map[string]any)
+					if diagnostic["type"] != "step_failure" || diagnostic["message"] != "Actions step reported an error" {
+						t.Fatalf("step annotation did not become a safe diagnostic: %v", diagnostic)
 					}
 				}
 				for _, collection := range []string{"runs", "skills"} {
@@ -138,7 +144,7 @@ func TestSimulatorUASNativeCollection(t *testing.T) {
 			if !sawShell {
 				t.Fatal("no shell starts in the canonical tool collection")
 			}
-			if got := logRequests.Load(); got != failures {
+			if got := logRequests.Load(); failures == 0 || got != failures {
 				t.Fatalf("step log requests = %d, want one per failed run (%d)", got, failures)
 			}
 		})
