@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "mcps-table-filter-sort-no-match",
+  "area": "mcps-skills",
+  "task": "On MCP activity switch to Table view, filter rows by text, try a no-match string, then sort by Calls and compare with the Top MCP tools pie",
+  "persona": "Platform engineer auditing MCP tool usage",
+  "expected": "Filter and sort follow input, no-match shows an honest empty count, and totals agree with the pie",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "mcp-tool-table",
+    "path": "mcps-table-filter-sort",
+    "data_condition": "no-match-filter"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "mcps-tool-detail-run-links-default",
+  "status": "active",
+  "created_run_id": "48452401077",
+  "runs": [
+    {
+      "run_id": "48452401077",
+      "source_sha": "01a12c9a5cd5810e6f34a49d6ba4ad99f8729fc3",
+      "evaluated_at": "2026-12-10-02-25-00",
+      "outcome": "pass",
+      "note": "Filter, no-match (0 of 0) and Calls sort work; table agrees with pie (194 calls); tool detail runs link to GitHub Actions; no product error spans."
+    }
+  ]
+}
