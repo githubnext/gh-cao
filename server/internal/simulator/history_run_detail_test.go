@@ -325,8 +325,8 @@ func TestHistoryRunDetailPreservesWorkload(t *testing.T) {
 	}
 	runQuantiles, remainderQuantiles := quantiles(elapsed), quantiles(overhead)
 	// The remainder targets are quantiles of the sample-weighted mixture
-	// (n=59), not quantiles of a broader population of completed runs.
-	remainderTargets := [...]int64{405_000, 443_000, 472_000, 507_000, 711_000}
+	// (n=80), not quantiles of a broader population of completed runs.
+	remainderTargets := [...]int64{404_000, 434_000, 466_000, 500_000, 678_000}
 	for i, p := range [...]int{5, 25, 50, 75, 95} {
 		want := remainderTargets[i]
 		if got := remainderQuantiles[i]; math.Abs(float64(got-want)) > 0.15*float64(want) {

@@ -1,9 +1,44 @@
 package simulator
 
 import (
+	"slices"
 	"testing"
 	"time"
 )
+
+func TestHistoryRunRemainderDistribution(t *testing.T) {
+	const samples = 128_000
+	remainders := make([]int, 0, samples)
+	var heavy int
+	for i := range samples {
+		run := HistoricalRun{ID: int64(i + 1)}
+		draw := historyRunRemainder(run, 42)
+		if draw < 367*time.Second || draw > 940*time.Second {
+			t.Fatalf("remainder %s is outside fitted support", draw)
+		}
+		if draw > 600*time.Second {
+			heavy++
+		}
+		remainders = append(remainders, int(draw.Milliseconds()))
+	}
+	if got := historyRunRemainder(HistoricalRun{ID: samples / 2}, 42); got.Milliseconds() != int64(remainders[samples/2-1]) {
+		t.Fatal("replaying a run with the same seed did not reproduce its remainder")
+	}
+	slices.Sort(remainders)
+	var quantiles [5]int
+	// Inverse CDF of the sample-weighted mixture, not an average of percentiles.
+	for i, target := range [...]struct{ p, millis int }{{5, 404_000}, {25, 434_000}, {50, 466_000}, {75, 500_000}, {95, 678_000}} {
+		got := remainders[samples*target.p/100-1]
+		quantiles[i] = got
+		if got*100 < target.millis*98 || got*100 > target.millis*102 {
+			t.Errorf("remainder p%d = %d ms; want %d ms within 2%%", target.p, got, target.millis)
+		}
+	}
+	if share := float64(heavy) / samples; share < .075 || share > .087 {
+		t.Errorf("remainder above 600 s: %.2f%%; want 8.1%% ±0.6 pp", 100*share)
+	}
+	t.Logf("n=%d; remainder ms p5/p25/p50/p75/p95=%v; above 600 s=%.2f%%", samples, quantiles, 100*float64(heavy)/samples)
+}
 
 // A history observed at AsOf cannot contain a run, session or safe output that
 // finishes later; the dashboard would show completed runs ending in the future.
