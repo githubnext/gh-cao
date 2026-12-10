@@ -175,7 +175,6 @@ func TestHistoryAttemptDetail(t *testing.T) {
 	noHistory := scenario
 	noHistory.History = nil
 	read(newAPI(noHistory), http.MethodGet, attempt, "", http.StatusNotFound)
-	read(api, http.MethodGet, attempt+"/logs", "", http.StatusNotFound)
 	read(api, http.MethodGet, attempt+"/jobs", "", http.StatusOK)
 }
 

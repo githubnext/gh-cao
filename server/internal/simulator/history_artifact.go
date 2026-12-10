@@ -23,12 +23,12 @@ var (
 
 // Retention is a scenario policy, not a random outcome. Keep expired metadata
 // visible for discovery while refusing downloads at or after the cutoff.
-func (h History) usageArtifactExpiry(run HistoricalRun) (at time.Time, expired bool) {
+func (h History) historyArchiveExpiry(run HistoricalRun) (at time.Time, expired bool) {
 	days := h.ArtifactRetentionDays
 	if days == 0 {
 		days = defaultArtifactRetentionDays
 	}
-	// Historical runs currently have no separate artifact upload timestamp.
+	// Historical runs have no separate archive upload timestamp.
 	at = run.CreatedAt.UTC().Add(time.Duration(days) * 24 * time.Hour)
 	asOf, _ := time.Parse(time.RFC3339, h.AsOf)
 	return at, !asOf.Before(at)
@@ -90,7 +90,7 @@ func (s Scenario) serveHistoryRunArtifacts(writer http.ResponseWriter, request *
 	// do not advertise extra artifacts or next links for unsupported archives.
 	artifacts := []any{}
 	if name := request.URL.Query().Get("name"); name == "" || name == "usage" {
-		at, expired := s.History.usageArtifactExpiry(run)
+		at, expired := s.History.historyArchiveExpiry(run)
 		artifacts = append(artifacts, map[string]any{
 			"id": run.ID, "name": "usage", "expired": expired,
 			"created_at": run.CreatedAt.UTC(), "expires_at": at,
@@ -130,7 +130,7 @@ func (s Scenario) serveHistoryArtifactDetail(writer http.ResponseWriter, request
 		writeHistoryRunsError(writer, http.StatusInternalServerError, "Invalid synthetic usage archive")
 		return
 	}
-	expiresAt, expired := s.History.usageArtifactExpiry(run)
+	expiresAt, expired := s.History.historyArchiveExpiry(run)
 	// Link back to the simulator API even if ZIP downloads use a separate
 	// storage origin. Both the root route and its GHES alias serve this path.
 	scheme := "http"
@@ -171,7 +171,7 @@ func (s Scenario) serveHistoryArtifactDownload(writer http.ResponseWriter, reque
 		writeHistoryRunsError(writer, http.StatusMethodNotAllowed, "Method Not Allowed")
 		return
 	}
-	if _, expired := s.History.usageArtifactExpiry(run); expired {
+	if _, expired := s.History.historyArchiveExpiry(run); expired {
 		writeHistoryRunsError(writer, http.StatusGone, errHistoryArtifactExpired.Error())
 		return
 	}

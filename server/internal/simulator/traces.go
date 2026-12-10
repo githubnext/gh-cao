@@ -49,7 +49,7 @@ func (s traceService) DiscoverTraces(ctx context.Context, run collectnative.Run,
 	if err != nil {
 		return err
 	}
-	if _, expired := s.scenario.History.usageArtifactExpiry(historical); expired {
+	if _, expired := s.scenario.History.historyArchiveExpiry(historical); expired {
 		return nil
 	}
 	return visit(collectnative.TraceReference{Identity: run.Identity, Key: strconv.FormatInt(run.RunID, 10), Source: "usage"})
@@ -66,7 +66,7 @@ func (s traceService) DownloadTrace(ctx context.Context, reference collectnative
 	if err != nil {
 		return collectnative.TraceBundle{}, err
 	}
-	if _, expired := s.scenario.History.usageArtifactExpiry(run); expired {
+	if _, expired := s.scenario.History.historyArchiveExpiry(run); expired {
 		return collectnative.TraceBundle{}, errHistoryArtifactExpired
 	}
 	files, err := historyUsageFiles(reference.Repository, run, s.scenario.Seed)

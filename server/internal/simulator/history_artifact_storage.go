@@ -11,11 +11,11 @@ import (
 
 const historyArtifactStoragePrefix = "/synthetic-artifacts/"
 
-// NewAPIHandlerWithArtifactRedirects opts historical artifact downloads into
-// GitHub's two-hop ZIP flow. Mount the returned storage handler at a separate
-// numeric-loopback HTTPS origin. Its URLs are synthetic locators, not provider
-// signatures; retention still applies at both hops. Storage does not consume
-// GitHub quota or share GitHub API fault windows. The ordinary local HTTP
+// NewAPIHandlerWithArtifactRedirects opts historical artifact and attempt log
+// downloads into GitHub's two-hop ZIP flow. Mount the storage handler at a
+// separate numeric-loopback HTTPS origin. Its URLs are synthetic locators, not
+// provider signatures; retention still applies at both hops. Storage does not
+// consume GitHub quota or share API fault windows. The ordinary local HTTP
 // simulator keeps serving direct ZIPs.
 func NewAPIHandlerWithArtifactRedirects(scenario Scenario, timeScale float64, storageOrigin string) (*API, http.Handler, error) {
 	origin, err := url.Parse(storageOrigin)
@@ -39,6 +39,10 @@ func NewAPIHandlerWithArtifactRedirects(scenario Scenario, timeScale float64, st
 		w.Header().Set("Content-Type", "application/json")
 		if r.TLS == nil || r.Host != origin.Host {
 			writeNotFound(w)
+			return
+		}
+		if strings.HasPrefix(r.URL.Path, historyAttemptLogStoragePrefix) {
+			scenario.serveHistoryAttemptLogStorage(w, r)
 			return
 		}
 		scenario.serveHistoryArtifactStorage(w, r)
@@ -65,7 +69,7 @@ func (s Scenario) serveHistoryArtifactStorage(w http.ResponseWriter, r *http.Req
 		writeHistoryRunsError(w, http.StatusMethodNotAllowed, "Method Not Allowed")
 		return
 	}
-	if _, expired := s.History.usageArtifactExpiry(run); expired {
+	if _, expired := s.History.historyArchiveExpiry(run); expired {
 		writeHistoryRunsError(w, http.StatusGone, errHistoryArtifactExpired.Error())
 		return
 	}
