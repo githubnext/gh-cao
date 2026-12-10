@@ -647,9 +647,24 @@ func TestHistorySessionReportsEveryTokenClass(t *testing.T) {
 
 func TestHistorySessionIdentifiesComponentVersions(t *testing.T) {
 	scenario := Scenario{Seed: 17}
+	for _, repository := range []string{"simulator/repo-00001", "simulator/repo-00002", "simulator/repo-00003"} {
+		testHistorySessionComponentVersions(t, scenario, repository)
+	}
+	if historyComponentVersions("simulator/repo-00001") != historyComponentVersions("simulator/repo-00003") {
+		t.Fatal("repositories on the same compiler must share component versions")
+	}
+	stale, current := historyComponentVersions("simulator/repo-00002"), historyComponentVersions("simulator/repo-00001")
+	if stale.agent == current.agent {
+		t.Fatalf("repository lagging the compiler runs agent %s, same as the current fleet", stale.agent)
+	}
+}
+
+func testHistorySessionComponentVersions(t *testing.T, scenario Scenario, repository string) {
+	t.Helper()
+	want := historyComponentVersions(repository)
 	for _, conclusion := range []*string{nil, new("success"), new("failure")} {
 		run := HistoricalRun{ID: 7, Attempt: 1, CreatedAt: time.Unix(1_800_000_000, 0).UTC(), Conclusion: conclusion}
-		session, err := historySession("simulator/repo-00001", run, scenario.Seed)
+		session, err := historySession(repository, run, scenario.Seed)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -666,8 +681,8 @@ func TestHistorySessionIdentifiesComponentVersions(t *testing.T) {
 				continue
 			}
 			found = true
-			if event.Data.AgentVersion != historyAgentVersion || event.Data.AwfVersion != historyFirewallVersion || event.Data.McpgVersion != historyGatewayVersion {
-				t.Fatalf("workflow.info versions = %+v, want agent %s firewall %s gateway %s", event.Data, historyAgentVersion, historyFirewallVersion, historyGatewayVersion)
+			if event.Data.AgentVersion != want.agent || event.Data.AwfVersion != want.firewall || event.Data.McpgVersion != want.gateway {
+				t.Fatalf("%s workflow.info versions = %+v, want %+v", repository, event.Data, want)
 			}
 		}
 		if !found {

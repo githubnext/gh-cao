@@ -209,7 +209,28 @@ const (
 	historyAgentVersion    = "1.0.106"
 	historyFirewallVersion = "0.9.0"
 	historyGatewayVersion  = "0.8.0"
+	// Repositories whose lock file lags one gh-aw release still run the agent
+	// CLI, firewall and gateway builds pinned by that older compiler.
+	historyStaleAgentVersion    = "1.0.94"
+	historyStaleFirewallVersion = "0.8.4"
+	historyStaleGatewayVersion  = "0.7.9"
 )
+
+// historyComponentVersionSet is the agent CLI, firewall and MCP gateway build
+// that a repository's compiled workflow runs with.
+type historyComponentVersionSet struct{ agent, firewall, gateway string }
+
+// historyComponentVersions pins the component builds to the repository's
+// compiler lag (see historyCompilerVersion), so a fleet runs a mix of agent CLI
+// versions as a real fleet does while a given repository stays deterministic.
+func historyComponentVersions(repository string) historyComponentVersionSet {
+	name, _ := strings.CutPrefix(repository, "simulator/repo-")
+	index, err := strconv.Atoi(strings.TrimSuffix(name, "-renamed"))
+	if err == nil && historyCompilerVersion(index) == historyStaleCompiler {
+		return historyComponentVersionSet{historyStaleAgentVersion, historyStaleFirewallVersion, historyStaleGatewayVersion}
+	}
+	return historyComponentVersionSet{historyAgentVersion, historyFirewallVersion, historyGatewayVersion}
+}
 
 // historyCompilerVersion is the gh-aw compiler that produced a repository's
 // lock file. Every third repository lags one release behind, as in a real fleet.
