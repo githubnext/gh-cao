@@ -353,3 +353,21 @@ it('counts retained issue safe outputs by status detail in the worker query', ()
     (/** @type {Record<string, unknown>} */ row) => `${row['issue-status-detail']}:${row.issues}`
   )).toEqual(['Open:2', 'Closed: Completed:1', 'Unknown:1']);
 });
+
+it('counts retained outcomes by disposition per safe output in the worker query', () => {
+  const query = dashboard.queries.find(
+    (/** @type {{ name?: string }} */ candidate) => candidate.name === 'outcome-disposition-counts'
+  );
+  const rows = [
+    { 'safe-output': 's1', 'outcome-state': 'pending' },
+    { 'safe-output': 's1', 'outcome-state': 'pending' },
+    { 'safe-output': 's1', 'outcome-state': 'unknown' },
+    { 'safe-output': 's2', 'outcome-state': 'accepted' }
+  ];
+  const result = executeDashboardQueries([query], {
+    outcomes: { source: 'outcomes', metadata, rows }
+  }, ['outcome-disposition-counts']);
+  expect(result['outcome-disposition-counts'].rows.map(
+    (/** @type {Record<string, unknown>} */ row) => `${row['safe-output']}:${row['outcome-state']}:${row.outcomes}`
+  )).toEqual(['s1:pending:2', 's2:accepted:1', 's1:unknown:1']);
+});
