@@ -1,37 +1,7 @@
 {
-  "source_sha": "86053b6b30144bdd0cf5b9a94fd10d3369e30ab0",
-  "next_category": "scheduling, concurrency, and avoidable rebuilds",
+  "source_sha": "b1efd411678c0c8c5d23d7a6a09bdb469d0c0292",
+  "next_category": "dependency installation and caching",
   "evaluations": [
-    {
-      "evaluated_at": "2026-12-09T20:42:02Z",
-      "worker_run_id": "48398918669",
-      "correlation_id": "48398012481-5797",
-      "category": "scheduling, concurrency, and avoidable rebuilds",
-      "evidence_run_ids": [
-        "48385234472",
-        "48361605617",
-        "48361539992",
-        "48334833419",
-        "48334332994",
-        "48287360828",
-        "48261285023",
-        "48243840614",
-        "48242788706",
-        "48236512125",
-        "48221747679",
-        "48216482728",
-        "48209946126",
-        "48209318312",
-        "48189946005",
-        "48172937323",
-        "48159555688",
-        "48127568353",
-        "48012411043",
-        "48012255926"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 48385234472 (push, 479c794, 2026-12-09T19:23:05Z) .. 48012255926 (push, b59c9dc, failed, excluded from timing medians); 19 success, 1 failed, 0 cancelled; ..."
-    },
     {
       "evaluated_at": "2026-12-09T20:53:00Z",
       "worker_run_id": "48401997222",
@@ -890,6 +860,35 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 48480118499 (schedule, 24743c8, 2026-12-10T05:30:53Z) .. 48243840614 (push, 50a4e49, 2026-12-09T06:27:06Z); 18 push, 1 schedule; 19 success, 1 cancelled excluded (48453332802). Source HEAD 86053b6 touches no docs.yml push path; no new docs.yml run since 48480118499. Removable set (handoff + Configure Pages + Upload Pages artifact + deploy Set up job) median 9 s (p90 10) = 1.4 pct of exec median 638 s; with Preserve documentation media evidence (median 10 s, p90 11) median 18 s = 2.8 pct. Deploy Pages (GitHub-managed) median 7 s, p90 43, max 46. 15 pct gate 95.7 s and 60 s gate unmet; no suggestion. Step timings for 48480118499 and all 19 window runs re-read from Jobs API; match stored run_timings."
+    },
+    {
+      "evaluated_at": "2026-12-10T07:44:47Z",
+      "worker_run_id": "48497037337",
+      "correlation_id": "48496264718-5828",
+      "category": "scheduling, concurrency, and avoidable rebuilds",
+      "evidence_run_ids": [
+        "48480118499",
+        "48468943105",
+        "48464681379",
+        "48459244107",
+        "48453451503",
+        "48453293274",
+        "48441344016",
+        "48441099964",
+        "48427373751",
+        "48426923296",
+        "48412179440",
+        "48385234472",
+        "48361605617",
+        "48361539992",
+        "48334833419",
+        "48334332994",
+        "48287360828",
+        "48261285023",
+        "48243840614"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 48480118499 (schedule, 24743c8, 2026-12-10T05:30:53Z) .. 48243840614 (push, 50a4e49, 2026-12-09T06:27:06Z); 18 push + 1 schedule; 19 success, 0 failed, 1 cancelled excluded (48453332802). Live gh run list (top 20) unchanged; no docs.yml run queued or in progress. Queue median 4 s, p90 618 s (nearest rank, n 19) = 0.6 pct of exec median 638 s; 6 of 19 queued 234-631 s behind an in-progress documentation-pages run (concurrency serialization, not wasted compute); 15 pct gate 95.7 s unmet. HEAD b1efd41 (new since 86053b6) changes only server/internal/simulator/history*.go, outside docs.yml on.push.paths. Freshness watch only, not a speed suggestion: server/** is absent from on.push.paths while the capture gate builds cao-dashboard (imports internal/simulator) and the demo builds cao-simulator-wasm; static import check only, Go toolchain download blocked. #22341 open, not re-proposed."
     }
   ],
   "docs_cache_model": {
@@ -1703,8 +1702,8 @@
     "finding": "main exact key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 07:16:28Z; no save since creation, so every window run restored it; lock files last changed 7c8faf4 (2026-11-13)"
   },
   "window_current": {
-    "set_at": "2026-12-10T06:53:05Z",
-    "worker_run_id": "48490439966",
+    "set_at": "2026-12-10T07:44:47Z",
+    "worker_run_id": "48497037337",
     "window": "48480118499 (schedule, 24743c8, 2026-12-10T05:30:53Z) .. 48243840614 (push, 50a4e49, 2026-12-09T06:27:06Z); 18 push, 1 schedule; 19 success, 1 cancelled excluded (48453332802)"
   },
   "scheduling_live_check": {
@@ -1713,9 +1712,9 @@
     "note": "Corrects the 0-of-16 avoidable-rebuild wording: d7200f9 (46083736881) matched only */aw.yml; no shared/** push in window; e895f23 matched package.json and docs/** (build-consumed). Run-level createdAt equals startedAt for waiting runs, so queue must be measured as run created to build job started, not run-level startedAt."
   },
   "compaction": {
-    "at": "2026-12-10T06:53:05Z",
-    "worker_run_id": "48490439966",
-    "note": "Dropped oldest evaluation (2026-12-09T19:57:00Z) to keep 30 evaluations."
+    "at": "2026-12-10T07:44:47Z",
+    "worker_run_id": "48497037337",
+    "note": "Dropped oldest evaluation (2026-12-09T20:42:02Z) to keep 30 evaluations."
   },
   "live_entry_last_accessed": "2026-12-03T14:23:40Z (gh cache list at worker 47125580570; main key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B)",
   "avoidable_rebuild_resolution": {
@@ -1845,18 +1844,18 @@
     "verified": "capture spec runs Go pages preview over dashboard/site output (tests/helpers/dashboard-pages-preview.mjs via scripts/simulate-dashboard-pages.mjs), not root Astro dist/; no dist dependency. Do not re-propose in scheduling/topology category while open unless its timing evidence changes materially."
   },
   "scheduling_cycle_latest": {
-    "evaluated_at": "2026-12-10T05:43:57Z",
-    "worker_run_id": "48480623109",
-    "correlation_id": "48480091437-5823",
-    "source_sha": "24743c86973af5a264df54f24bd5aa44e6f61003",
-    "window": "48480118499 (schedule, 24743c8, 2026-12-10T05:30:53Z) .. 48243840614 (push, 50a4e49, 2026-12-09T06:27:06Z); 18 push, 1 schedule; 19 success, 0 failed, 1 cancelled excluded (48453332802)",
+    "evaluated_at": "2026-12-10T07:44:47Z",
+    "worker_run_id": "48497037337",
+    "correlation_id": "48496264718-5828",
+    "source_sha": "b1efd411678c0c8c5d23d7a6a09bdb469d0c0292",
+    "window": "48480118499 (schedule, 24743c8, 2026-12-10T05:30:53Z) .. 48243840614 (push, 50a4e49, 2026-12-09T06:27:06Z); 18 push, 1 schedule; 19 success, 1 cancelled excluded (48453332802)",
     "queue_s": {
       "n": 19,
       "median": 4,
       "p90_nearest_rank": 618,
       "max": 631
     },
-    "verdict": "not actionable (unchanged): median queue 4 s = 0.6 pct of exec median 638 s; 15 pct gate 95.7 s unmet; 6 of 19 runs queued >60 s, each behind an in-progress documentation-pages build (concurrency serialization, not wasted compute); pending-superseded cancel 48453332802 saved no build time; cancel-in-progress and build/deploy split rejected; #22341 open, not re-proposed; avoidable pushes 0 (all 19 window push heads touch build-consumed dashboard/site/src, dashboard-fragments, docs, or package paths)"
+    "verdict": "not actionable (unchanged): queue median 4 s = 0.6 pct of exec median 638 s; 15 pct gate 95.7 s unmet; cancel-in-progress and build/deploy split remain rejected; #22341 open, not re-proposed; server/** freshness-trigger watch recorded, not a speed item"
   },
   "dependency_cycle_latest": {
     "evaluated_at": "2026-12-10T04:25:30Z",
@@ -1922,5 +1921,12 @@
     },
     "config_facts": "tests/playwright/configs/docs.config.mjs workers 1 (inherited by docs-media.config.mjs); chromium and webkit projects run sequentially; docs-media spec has 4 test blocks, viewport test over 14 viewports x 2 schemes",
     "status": "pending: per-project split unmeasured (job logs HTTP 403 DIFC; documentation-media artifact ~300 MB, prior signed URL 404); no change claimed. A workers>1 or split-job candidate needs per-project durations and a deploy-safety review before any saving is claimed; not an Astro build-step saving and not covered by #22341 (capture gate only)."
+  },
+  "trigger_gap_server_watch": {
+    "observed_at": "2026-12-10T07:44:47Z",
+    "worker_run_id": "48497037337",
+    "commit": "b1efd41",
+    "finding": "docs.yml on.push.paths has no server/**. Static imports: dashboard capture gate (tests/helpers/dashboard-pages-preview.mjs) builds ./cmd/cao-dashboard, which imports server/internal/simulator; demo builds ./cmd/cao-simulator-wasm, which imports server/internal/simulator/enterprise only. A server-only push therefore does not refresh Pages until the daily schedule.",
+    "verdict": "freshness watch only; a trigger addition adds build time and saves none, so not a speed suggestion; go list not run (toolchain download blocked), so the import graph is static-only"
   }
 }
