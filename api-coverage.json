@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "00bde0221afbc7aadbae1ffe51c20bb04b74fd8d",
-  "run_id": "48574495947",
+  "source_sha": "a6d4e40e207534793f7d14447462a7732829edab",
+  "run_id": "48581223134",
   "outcome": "proposed",
-  "scan": "Incremental GitHub comparison (two commits): checked historical job-log routes, usage producers and native consumers. The diff adds no unrecorded endpoints or gaps.",
+  "scan": "Incremental GitHub comparison from the previous inventory SHA: no collector, GitHub adapter, server, CLI, Activity or simulator API changes upstream. Rechecked workflow detail against the CLI consumer and historical registry and run routes.",
   "common_http": {
     "faults": [
       "healthy",
@@ -21,7 +21,7 @@
       "Retry-After"
     ],
     "pagination": "History next Link on multi-page repository, run, job and run artifact lists; artifact name filter precedes paging.",
-    "conditional_requests": "Ingestion repository, issue, and PR detail support response-derived ETags and bodyless 304 for matching If-None-Match (including weak/list/wildcard). Common quota and fault windows apply. Git ref revalidation is still not covered. Proposed direct workflow run detail also supports ETag/304. Proposed attempt job pages use the same response ETags and conditional GET behavior. Historical artifact listings use ETags and the redirect storage endpoint serves ZIP content with ETags; the no-store redirect has no ETag. Historical Git commit objects now support strong ETags and bodyless conditional 304 under the same middleware. Repository installation lookup shares the same conditional GET behavior and core repo quota. Historical Git trees support body-derived ETags and bodyless conditional 304 under the same middleware. Proposed usage artifact detail uses the same strong conditional JSON under the shared fault/quota middleware. Historical Git blob raw and JSON representations have distinct strong ETags and Vary: Accept. Exact historical attempt GET now uses the same byte representation and ETag as direct run detail. Proposed attempt log ZIP supports strong conditional GET in both modes; the no-store 302 has no ETag. Proposed applied safe-output receipts support conditional list/detail, direct ZIP and separate storage ZIP; no-store redirects have no ETag. Historical job logs use strong ETags and bodyless conditional 304 for direct and storage text; the opt-in quota-metered 302 is no-store and has no validator."
+    "conditional_requests": "Ingestion repository, issue, and PR detail support response-derived ETags and bodyless 304 for matching If-None-Match (including weak/list/wildcard). Common quota and fault windows apply. Git ref revalidation is still not covered. Proposed direct workflow run detail also supports ETag/304. Proposed attempt job pages use the same response ETags and conditional GET behavior. Historical artifact listings use ETags and the redirect storage endpoint serves ZIP content with ETags; the no-store redirect has no ETag. Historical Git commit objects now support strong ETags and bodyless conditional 304 under the same middleware. Repository installation lookup shares the same conditional GET behavior and core repo quota. Historical Git trees support body-derived ETags and bodyless conditional 304 under the same middleware. Proposed usage artifact detail uses the same strong conditional JSON under the shared fault/quota middleware. Historical Git blob raw and JSON representations have distinct strong ETags and Vary: Accept. Exact historical attempt GET now uses the same byte representation and ETag as direct run detail. Proposed attempt log ZIP supports strong conditional GET in both modes; the no-store 302 has no ETag. Proposed applied safe-output receipts support conditional list/detail, direct ZIP and separate storage ZIP; no-store redirects have no ETag. Historical job logs use strong ETags and bodyless conditional 304 for direct and storage text; the opt-in quota-metered 302 is no-store and has no validator. Historical workflow details return strong ETags and bodyless conditional 304 for either selector."
   },
   "entries": [
     {
@@ -519,7 +519,7 @@
       "consuming_sources": [
         "server/internal/githubapp/webhook_gateway.go"
       ],
-      "coverage": "Repository dispatch fixture is separate; no workflow-dispatch response.",
+      "coverage": "Repository dispatch is separate; workflow-specific dispatch returns 404.",
       "backlog_id": "workflow-dispatch-shape"
     },
     {
@@ -712,11 +712,11 @@
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/actions/workflows/{id}",
-      "status": "missing",
+      "status": "simulated",
       "consuming_sources": [
         "internal/cli/add_workflow_publish.go"
       ],
-      "coverage": "No lock-file name selector or path/state detail payload.",
+      "coverage": "Historical synthetic repositories: exact workflow ID or lock-file basename, with the registry identity and state, GitHub-shaped links, conditional ETag/304, and common quota and faults. No pagination or query selectors for this singleton. Unknown selectors and repository coordinates return 404; known workflow details reject non-GET. Workflow dispatch remains unsupported.",
       "backlog_id": "workflow-detail-read"
     },
     {

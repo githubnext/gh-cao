@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "48574495947",
+  "run_id": "48581223134",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "One proposal: calibrate the file-read share within existing non-shell local tool slots. Wider workload counts were not changed; api-surface is next.",
+  "last_kind": "api-surface",
+  "notes": "One proposal: exact historical workflow detail GET. No new gaps in the source diff. The latest evidence window overlaps the previous pass; existing turn and tool-call cohort backlog items remain relevant, not new independent evidence. Realism is next.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -676,10 +676,12 @@
       "id": "workflow-detail-read",
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/actions/workflows/{id}",
-      "status": "todo",
+      "status": "done",
       "priority": 50,
-      "evidence": "No lock-file name selector or path/state detail payload.",
-      "pr": null
+      "evidence": "CLI publication verification consumes path/state by lock-file basename. History now supports ID and filename aliases for its registry workflow with ETag and common faults/quota, and rejects missing workflows and write operations explicitly.",
+      "pr": "Simulate Actions workflow detail reads by ID and filename",
+      "outcome": "proposed",
+      "run_id": "48581223134"
     },
     {
       "id": "agent-request-tail-cohorts",
@@ -956,10 +958,10 @@
       "status": "todo",
       "priority": 76,
       "pr": null,
-      "run_id": "48574495947",
+      "run_id": "48581223134",
       "evidence": "Engine-reported root turns; request counts differ as well.",
       "latest_comparison": {
-        "run_id": "48574495947",
+        "run_id": "48581223134",
         "sample_size": 18,
         "source": {
           "p50": 17.5,
@@ -970,9 +972,10 @@
           "p95": 26
         },
         "deviation": {
-          "p50": -0.31429,
-          "p95": -0.13478
-        }
+          "p50": -0.3143,
+          "p95": -0.1348
+        },
+        "notes": "Reanalysis of the same narrow recent window; mixture with older disjoint aggregate knots is below the 20% threshold. Collect broader independent workflow cohorts before fitting."
       }
     },
     {
@@ -982,10 +985,10 @@
       "status": "todo",
       "priority": 76,
       "pr": null,
-      "run_id": "48574495947",
+      "run_id": "48581223134",
       "evidence": "All-agent tool starts include child work; synthetic only emits root tool starts. Observed root-only p95 is 53.15.",
       "latest_comparison": {
-        "run_id": "48574495947",
+        "run_id": "48581223134",
         "sample_size": 18,
         "source": {
           "p50": 27,
@@ -996,9 +999,10 @@
           "p95": 41.4
         },
         "deviation": {
-          "p50": -0.11111,
+          "p50": -0.1111,
           "p95": -0.314
-        }
+        },
+        "notes": "Reanalysis of the same narrow recent window; mixture with older disjoint aggregate knots is below the 20% threshold. Collect broader independent workflow cohorts before fitting."
       },
       "root_only_comparison": {
         "run_id": "48574495947",

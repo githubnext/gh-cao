@@ -1,0 +1,60 @@
+{
+  "id": "workflow-detail-read",
+  "kind": "api-surface",
+  "run_id": "48581223134",
+  "source_sha": "a6d4e40e207534793f7d14447462a7732829edab",
+  "outcome": "proposed",
+  "pr": "Simulate Actions workflow detail reads by ID and filename",
+  "source_repositories": [
+    "One canonical public gh-aw upstream; coordinate omitted for privacy"
+  ],
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "evidence_window": {
+    "start": "2026-12-10T01:00:00Z",
+    "end": "2026-12-10T10:00:00Z",
+    "basis": "Outward-rounded UTC Actions creation hours of matched completed successful Copilot attempts with a unique timed version-1 UAS. Engine-reported root numTurns (separate from proxy requests)."
+  },
+  "sample_size": 18,
+  "contract": {
+    "consumer": "internal/cli/add_workflow_publish.go:offerWorkflowFirstRun",
+    "route": "GET /repos/{owner}/{repo}/actions/workflows/{workflow_id}",
+    "behavior": "Resolve ID and lock-file basename to the same historical workflow. Return path, state and synthetic links with a common ETag/304. Reject unsupported workflow subroutes rather than falling back to repository JSON."
+  },
+  "goodness_of_fit": {
+    "method": "Not applicable to deterministic lookup; diagnostic KS values on a reread of the matching UAS corpus",
+    "diagnostics": {
+      "uas-turn-count-success": {
+        "method": "KS versus newest component observations only; older raw samples unavailable",
+        "value": 0.307
+      },
+      "uas-tool-calls-per-session-all-agents": {
+        "method": "KS versus newest component observations only; older raw samples unavailable",
+        "value": 0.1804
+      },
+      "run-elapsed-time": {
+        "method": "KS versus newest component observations only; older raw samples unavailable",
+        "value": 0.185
+      }
+    }
+  },
+  "simulator": {
+    "seed": 42,
+    "success_sample_size": 4033,
+    "before_after": "Identical at all measured quantiles; see metric files."
+  },
+  "notes": "No new draws or embedded aggregate parameters. Newest cohort window overlaps prior observation and is not counted twice. Workflow registry pagination and dispatch remain separate gaps.",
+  "validation": {
+    "gofmt": "pass, no output",
+    "go vet": "pass",
+    "go test": "pass",
+    "baseline_regression": "fails without fixture route (no ETag)",
+    "before_after": "Identical p5/p25/p50/p75/p95 for 4033 success sessions remeasured through the workflow run API and UAS generator."
+  },
+  "history": [
+    {
+      "run_id": "48581223134",
+      "outcome": "proposed",
+      "title": "Simulate Actions workflow detail reads by ID and filename"
+    }
+  ]
+}

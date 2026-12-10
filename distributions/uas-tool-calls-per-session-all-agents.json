@@ -1,5 +1,5 @@
 {
-  "family": "bounded empirical inverse CDF (linear interpolation; diagnostic)",
+  "family": "sample-weighted two-window mixture of bounded empirical inverse CDFs",
   "parameters": {
     "probabilities": [
       0,
@@ -10,103 +10,114 @@
       0.95,
       1
     ],
-    "values": [
-      6,
-      6.8,
-      19,
-      25,
-      34,
-      41.4,
-      47
+    "component_values": [
+      [
+        6,
+        6.8,
+        19,
+        25,
+        34,
+        41.4,
+        47
+      ],
+      [
+        6,
+        8.55,
+        19.25,
+        27,
+        42.25,
+        60.35,
+        68
+      ]
+    ],
+    "component_weights": [
+      0.672727,
+      0.327273
     ]
   },
   "quantiles": {
-    "p5": 6.8,
-    "p25": 19,
-    "p50": 25,
-    "p75": 34,
-    "p95": 41.4
+    "p5": 7.444,
+    "p25": 19.045,
+    "p50": 25.722,
+    "p75": 35.88,
+    "p95": 51.049
   },
-  "sample_size": 37,
+  "sample_size": 55,
   "evidence_window": {
     "start": "2026-12-09T15:15:23Z",
-    "end": "2026-12-09T20:59:43Z",
-    "basis": "Distinct tool.execution_start IDs across all agents at selected engine attempt; not MCP-only"
-  },
-  "goodness_of_fit": {
-    "method": "diagnostic KS of interpolated count knots, including jump limits",
-    "value": 0.134
+    "end": "2026-12-10T10:00:00Z",
+    "basis": "Two disjoint windows with comparable grains; older raw samples are unavailable."
   },
   "source_repositories": [
     "One canonical public gh-aw upstream; coordinate omitted for privacy"
   ],
-  "fitted_at": "2026-12-09T22:09:24Z",
+  "fitted_at": "2026-12-10T15:39:40Z",
+  "run_id": "48581223134",
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "run_id": "48415140554",
-  "outcome": "no-change",
+  "outcome": "proposed",
+  "goodness_of_fit": {
+    "method": "KS versus newest component observations only; older raw samples unavailable",
+    "value": 0.1804
+  },
   "simulator": {
-    "sample_size": 6018,
+    "seed": 42,
+    "sample_size": 4033,
     "quantiles_before": {
-      "p5": 8,
       "p25": 15,
+      "p5": 8,
       "p50": 24,
       "p75": 33,
-      "p95": 41
+      "p95": 41.4
     },
     "quantiles_after": {
-      "p5": 8,
       "p25": 15,
+      "p5": 8,
       "p50": 24,
       "p75": 33,
-      "p95": 41
+      "p95": 41.4
     },
     "relative_deviation_after": {
-      "p50": -0.04,
-      "p95": -0.00966
+      "p50": -0.0669,
+      "p95": -0.189
     }
   },
-  "previous_fit": {
-    "sample_size": 38,
+  "historical_component": {
+    "parameters": {
+      "probabilities": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "values": [
+        6,
+        6.8,
+        19,
+        25,
+        34,
+        41.4,
+        47
+      ]
+    },
     "evidence_window": {
-      "start": "2026-12-08T17:00:15Z",
-      "end": "2026-12-09T03:31:21Z",
-      "basis": "Actions creation time of matched successful Copilot attempts with identifiable version-1 UAS sessions"
-    },
-    "quantiles": {
-      "p5": 8.7,
-      "p25": 19.5,
-      "p50": 30.5,
-      "p75": 37.75,
-      "p95": 52.3
-    },
-    "run_id": "48222206510"
-  },
-  "retained_window_union": [
-    {
-      "start": "2026-12-08T17:00:15Z",
-      "end": "2026-12-09T03:31:21Z"
-    },
-    {
       "start": "2026-12-09T15:15:23Z",
-      "end": "2026-12-10T10:00:00Z"
-    }
-  ],
-  "notes": "Overlapping windows are retained as time coverage only; aggregate values were not double-counted.",
-  "latest_observation": {
-    "run_id": "48574495947",
-    "fitted_at": "2026-12-10T15:09:11Z",
-    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-    "source_repositories": [
-      "One canonical public gh-aw upstream; coordinate omitted for privacy"
-    ],
-    "sample_size": 18,
-    "evidence_window": {
-      "start": "2026-12-10T01:00:00Z",
-      "end": "2026-12-10T10:00:00Z",
-      "basis": "All paired tool starts; child-agent tool starts included. Rounded creation hours of unique completed successful Copilot attempts with agreeing Actions, gh-aw summary, and version-1 UAS metadata, a timed root session, and paired tool intervals."
+      "end": "2026-12-09T20:59:43Z",
+      "basis": "Distinct tool.execution_start IDs across all agents at selected engine attempt; not MCP-only"
     },
-    "outcome": "no-change",
-    "family": "bounded empirical inverse CDF (linear interpolation; diagnostic)",
+    "sample_size": 37,
+    "quantiles": {
+      "p5": 6.8,
+      "p25": 19,
+      "p50": 25,
+      "p75": 34,
+      "p95": 41.4
+    },
+    "run_id": "48415140554"
+  },
+  "latest_observation": {
     "parameters": {
       "probabilities": [
         0,
@@ -134,32 +145,48 @@
       "p75": 42.25,
       "p95": 60.35
     },
+    "sample_size": 18,
+    "evidence_window": {
+      "start": "2026-12-10T01:00:00Z",
+      "end": "2026-12-10T10:00:00Z",
+      "basis": "Outward-rounded UTC Actions creation hours of matched completed successful Copilot attempts with a unique timed version-1 UAS. Distinct paired tool starts across agents at the selected engine attempt, not MCP-only."
+    },
     "goodness_of_fit": {
       "method": "in-sample KS, including jump limits",
-      "value": 0.08244
+      "value": 0.0824
     },
     "simulator": {
-      "seed": 42,
-      "sample_size": 4033,
-      "quantiles_before": {
-        "p5": 8,
-        "p25": 15,
-        "p50": 24,
-        "p75": 33,
-        "p95": 41.4
-      },
-      "quantiles_after": {
-        "p5": 8,
-        "p25": 15,
-        "p50": 24,
-        "p75": 33,
-        "p95": 41.4
-      },
       "relative_deviation_after": {
-        "p50": -0.11111,
+        "p50": -0.1111,
         "p95": -0.314
       }
+    }
+  },
+  "retained_window_union": [
+    {
+      "start": "2026-12-08T17:00:15Z",
+      "end": "2026-12-09T03:31:21Z"
     },
-    "notes": "Prior and current evidence windows are unioned as time coverage only; overlapping aggregates are not independent observations."
+    {
+      "start": "2026-12-09T15:15:23Z",
+      "end": "2026-12-10T10:00:00Z"
+    }
+  ],
+  "notes": "Aggregate-only evidence. Overlapping prior windows are not added to the model. Validation is descriptive, not held-out or workflow-representative. No simulator parameter was changed.",
+  "previous_fit": {
+    "sample_size": 38,
+    "evidence_window": {
+      "start": "2026-12-08T17:00:15Z",
+      "end": "2026-12-09T03:31:21Z",
+      "basis": "Actions creation time of matched successful Copilot attempts with identifiable version-1 UAS sessions"
+    },
+    "quantiles": {
+      "p5": 8.7,
+      "p25": 19.5,
+      "p50": 30.5,
+      "p75": 37.75,
+      "p95": 52.3
+    },
+    "run_id": "48222206510"
   }
 }
