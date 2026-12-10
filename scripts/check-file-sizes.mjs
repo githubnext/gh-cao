@@ -17,11 +17,15 @@ const excludedFiles = new Set([
   "dashboard/site/dashboard.json",
   "dashboard/site/src/agent/catalog.generated.json",
   "dashboard/site/src/agent/queries.generated.json",
+  // Release-pinned Cracktro distribution assets, copied unchanged by its scaffold.
+  "public/cracktro/fonts/MonaSansVF.woff2",
+  "public/cracktro/runtime.js",
 ]);
 const lineCountExclusions = new Set([
   "dashboard/site/test/unit/data-view.test.js",
   "dashboard/site/test/unit/presenter.test.js",
   "dashboard/site/test/unit/validator.test.js",
+  "public/cracktro/runtime.js",
 ]);
 const root = path.resolve(import.meta.dirname, "..");
 let trackedFiles;

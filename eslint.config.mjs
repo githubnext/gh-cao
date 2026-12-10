@@ -7,6 +7,7 @@ export default [
       ".tmp/**",
       "dashboard/site/**",
       "node_modules/**",
+      "public/cracktro/**",
       "server/internal/dashboardassets/resources/site/**",
       "test-results/**",
       "tests/**",

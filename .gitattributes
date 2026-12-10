@@ -1,1 +1,3 @@
 .github/workflows/*.lock.yml linguist-generated=true
+public/cracktro/** text=auto eol=lf
+public/cracktro/fonts/*.woff* -text

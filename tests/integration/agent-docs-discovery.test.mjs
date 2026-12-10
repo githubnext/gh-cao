@@ -28,6 +28,21 @@ function fileForPublicUrl(url) {
   return path.join(dist, relative || "index.html");
 }
 
+test("the docs link to the published Cracktro timeline and its local scripts", async () => {
+  const overview = await readFile(path.join(dist, "architecture-at-a-glance", "index.html"), "utf8");
+  assert.match(overview, /href="\/gh-cao\/cracktro\/"[^>]*>\s*(?:<span[^>]*>)?\s*Project timeline/);
+
+  const deckUrl = new URL("cracktro/", publicBase);
+  const html = await readFile(path.join(fileForPublicUrl(deckUrl), "index.html"), "utf8");
+  assert.equal(hrefForRel(html, "canonical"), deckUrl.href);
+  const scripts = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(([, src]) => src);
+  assert.ok(scripts.includes("./history.generated.js"));
+  for (const script of scripts) {
+    assert.ok(script.startsWith("./"), `${script} must be relative to the deck`);
+    assert.ok((await readFile(fileForPublicUrl(new URL(script, deckUrl)))).length > 0);
+  }
+});
+
 test("documentation links expose complete static social cards for Teams", async () => {
   function meta(html, key) {
     const tags = (html.match(/<meta\b[^>]*>/g) ?? [])
