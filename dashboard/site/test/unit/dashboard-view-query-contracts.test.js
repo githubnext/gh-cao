@@ -895,12 +895,12 @@ describe('dashboard view query contracts', () => {
       },
       {
         id: 'issues-by-status',
-        data: { source: 'issue-safe-outputs' },
+        data: { source: 'issue-status-counts' },
         mark: 'chart',
         chart: 'pie',
         encoding: {
           x: { field: 'issue-status-detail' },
-          y: { field: 'entity-url', aggregate: 'count' }
+          y: { field: 'issues', type: 'quantitative', title: 'Issues' }
         }
       },
       {

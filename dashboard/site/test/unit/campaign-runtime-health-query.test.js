@@ -335,3 +335,21 @@ it('counts retained campaign reports by status in the worker query', () => {
   ).sort()).toEqual(['a:pending:2', 'a:unknown:1', 'b:pending:1']);
   expect(result['campaign-report-status-counts'].rows[0].reports).toBe(2);
 });
+
+it('counts retained issue safe outputs by status detail in the worker query', () => {
+  const query = dashboard.queries.find(
+    (/** @type {{ name?: string }} */ candidate) => candidate.name === 'issue-status-counts'
+  );
+  const rows = [
+    { 'entity-url': 'u1', 'issue-status-detail': 'Open' },
+    { 'entity-url': 'u2', 'issue-status-detail': 'Open' },
+    { 'entity-url': 'u3', 'issue-status-detail': 'Closed: Completed' },
+    { 'entity-url': 'u4', 'issue-status-detail': 'Unknown' }
+  ];
+  const result = executeDashboardQueries([query], {
+    'issue-safe-outputs': { source: 'issue-safe-outputs', metadata, rows }
+  }, ['issue-status-counts']);
+  expect(result['issue-status-counts'].rows.map(
+    (/** @type {Record<string, unknown>} */ row) => `${row['issue-status-detail']}:${row.issues}`
+  )).toEqual(['Open:2', 'Closed: Completed:1', 'Unknown:1']);
+});
