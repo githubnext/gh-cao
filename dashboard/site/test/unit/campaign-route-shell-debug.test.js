@@ -203,6 +203,45 @@ describe('campaign route shell debug logging', () => {
     }
   });
 
+  it('logs why the campaign source link is unresolved without logging link content', async () => {
+    const output = { debug: vi.fn() };
+    vi.doMock('../../src/debug.js', async () => {
+      const actual = /** @type {typeof import('../../src/debug.js')} */ (
+        await vi.importActual('../../src/debug.js')
+      );
+      return {
+        ...actual,
+        createDebug: (/** @type {string} */ category) =>
+          actual.createDebug(category, { search: () => '?debug=campaign-route-shell', output })
+      };
+    });
+    vi.resetModules();
+    const { renderCampaignRouteVariant } = await import('../../src/components/campaign-route-view.js');
+    const { resetSourceStore: resetStoreForTest } = await import('../../src/source-store.js');
+    const unresolved = [{
+      ...workflows[0],
+      'campaign-readme-path': 'README.md',
+      'repository-link': { href: 'https://github.com/githubnext/private-repo', label: 'private-repo' }
+    }];
+
+    for (const [rows, linkedCount] of /** @type {const} */ ([[unresolved, 1], [workflows, 0]])) {
+      output.debug.mockClear();
+      resetStoreForTest();
+      const rendered = renderCampaignRouteVariant({
+        ...context(),
+        sources: { workflows: { source: 'workflows', metadata, rows } }
+      }, 'overview');
+      rendered.dispatchEvent(new CustomEvent('dashboard-route-change', {
+        detail: { parameter: 'campaign', value: 'ambient-context' }
+      }));
+      expect(output.debug).toHaveBeenCalledWith(
+        '[cao:campaign-route-shell]',
+        { event: 'title-link-unresolved', workflowCount: 1, linkedCount }
+      );
+      expect(JSON.stringify(output.debug.mock.calls)).not.toMatch(/private-repo|github\.com|README/);
+    }
+  });
+
   it('never logs sensitive payload content, only scalar route metadata', async () => {
     const output = { debug: vi.fn() };
     vi.doMock('../../src/debug.js', async () => {
