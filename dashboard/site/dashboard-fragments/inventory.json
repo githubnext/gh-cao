@@ -902,7 +902,7 @@
             "acceptance": "Status is interpreted from retained issue evidence, without assuming closure means the underlying problem is resolved.",
             "description": "The current split of retained issue safe outputs by open state or closing reason.",
             "data": {
-              "source": "issue-safe-outputs"
+              "source": "issue-status-counts"
             },
             "mark": "chart",
             "chart": "pie",
@@ -915,9 +915,8 @@
                 "title": "Current status"
               },
               "y": {
-                "field": "entity-url",
+                "field": "issues",
                 "type": "quantitative",
-                "aggregate": "count",
                 "title": "Issues"
               }
             }

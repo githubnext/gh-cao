@@ -769,6 +769,7 @@ test('data worker avoids unavailable legacy boundaries on initial and navigated 
       'outcomes',
       'workflow-report-status-counts',
       'campaign-report-status-counts',
+      'issue-status-counts',
       'findings',
       'security-findings',
       'detection-observations',
@@ -818,6 +819,10 @@ test('data worker avoids unavailable legacy boundaries on initial and navigated 
     expect(payload['campaign-report-status-counts'].metadata.availability).not.toBe('unavailable');
     expect(payload['campaign-report-status-counts'].rows).toEqual([
       expect.objectContaining({ campaign: expect.any(String), 'outcome-status': expect.any(String), reports: 1 })
+    ]);
+    expect(payload['issue-status-counts'].metadata.availability).not.toBe('unavailable');
+    expect(payload['issue-status-counts'].rows).toEqual([
+      expect.objectContaining({ 'issue-status-detail': expect.any(String), issues: 1 })
     ]);
     expect(payload['security-findings'].rows).toEqual([]);
     expect(payload['work-items'].rows).toEqual([

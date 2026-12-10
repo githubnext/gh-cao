@@ -264,6 +264,22 @@
       "order-by": [{ "field": "issue-status-detail", "direction": "asc" }]
     },
     {
+      "name": "issue-status-counts",
+      "subject": "Count retained GitHub issue safe outputs by current open state or closing reason.",
+      "objective": "Identify the issue dispositions that warrant review first.",
+      "acceptance": "Each count equals the rows in issue-safe-outputs for the same issue-status-detail; Unknown remains distinct from Open and Closed, and closure is not treated as resolution.",
+      "description": "Worker-side distribution of retained issue safe outputs by current status.",
+      "from": "issue-safe-outputs",
+      "aggregate": {
+        "by": ["issue-status-detail"],
+        "values": [{ "field": "entity-url", "as": "issues", "reducer": "count" }]
+      },
+      "order-by": [
+        { "field": "issues", "direction": "desc" },
+        { "field": "issue-status-detail", "direction": "asc" }
+      ]
+    },
+    {
       "name": "issue-repository-totals",
       "subject": "Rank the ten repositories with the most retained GitHub issue safe outputs.",
       "objective": "Locate repositories with the largest observed issue-safe-output volume for a bounded review of linked records.",
