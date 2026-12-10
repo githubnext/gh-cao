@@ -1,37 +1,7 @@
 {
-  "source_sha": "24743c86973af5a264df54f24bd5aa44e6f61003",
-  "next_category": "reusable dashboard generation",
+  "source_sha": "86053b6b30144bdd0cf5b9a94fd10d3369e30ab0",
+  "next_category": "artifact transfer and Pages packaging",
   "evaluations": [
-    {
-      "evaluated_at": "2026-12-09T19:57:00Z",
-      "worker_run_id": "48390502540",
-      "correlation_id": "48389467744-5795",
-      "category": "reusable dashboard generation",
-      "evidence_run_ids": [
-        48385234472,
-        48361605617,
-        48361539992,
-        48334833419,
-        48334332994,
-        48287360828,
-        48261285023,
-        48243840614,
-        48242788706,
-        48236512125,
-        48221747679,
-        48216482728,
-        48209946126,
-        48209318312,
-        48189946005,
-        48172937323,
-        48159555688,
-        48127568353,
-        48012411043,
-        48012255926
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 48385234472 (push, 479c794, 2026-12-09T19:23:05Z) .. 48012255926 (push, b59c9dc, failed, excluded from timing medians, disclosed); 19 push, 1 schedule; 19 success, 1 failed,..."
-    },
     {
       "evaluated_at": "2026-12-09T20:20:35Z",
       "worker_run_id": "48395692082",
@@ -891,6 +861,36 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 48480118499 (schedule, 24743c8, 2026-12-10T05:30:53Z) .. 48243840614 (push, 50a4e49, 2026-12-09T06:27:06Z); 19 success, 1 cancelled excluded (48453332802). Build documentation median 18 s, p90 23 (n 19) = 2.8 pct of exec median 638 s; 15 pct gate 95.7 s and 60 s gate both exceed the whole step (max saving 18 s if removed, but deploy needs dist/ and PUBLIC_PAGES_BUILD_COMMIT). Live Jobs API spot check of 48480118499: Build documentation 20 s, matches row. Sub-step split still unmeasured (job logs 403 DIFC; not retried)."
+    },
+    {
+      "evaluated_at": "2026-12-10T06:53:05Z",
+      "worker_run_id": "48490439966",
+      "correlation_id": "48489830672-5826",
+      "category": "reusable dashboard generation",
+      "evidence_run_ids": [
+        "48480118499",
+        "48468943105",
+        "48464681379",
+        "48459244107",
+        "48453451503",
+        "48453332802",
+        "48453293274",
+        "48441344016",
+        "48441099964",
+        "48427373751",
+        "48426923296",
+        "48412179440",
+        "48385234472",
+        "48361605617",
+        "48361539992",
+        "48334833419",
+        "48334332994",
+        "48287360828",
+        "48261285023",
+        "48243840614"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged, duplicate of open #22341 with no new comments). Window 48480118499 (schedule, 24743c8, 2026-12-10T05:30:53Z) .. 48243840614 (push, 50a4e49, 2026-12-09T06:27:06Z); 18 push, 1 schedule; 19 success, 1 cancelled excluded (48453332802). Capture median 280 s, p90 362 s (nearest rank), n 19 = 43.9 pct of exec median 638 s; prior eval 288 s, change -8 s not material. Demo 2 s. #22341 OPEN, updatedAt 2026-12-09T00:56:44Z, 0 comments. Source HEAD 86053b6 is 1 commit ahead of 24743c8 and touches architecture/README.md, likec4 workflow files and a workflow-contract test only, none on docs.yml push paths. Cold Go build probe not run: toolchain download blocked by TLS in sandbox; not bypassed."
     }
   ],
   "docs_cache_model": {
@@ -1576,11 +1576,11 @@
     "verdict": "not actionable; re-open only if Pages reuse can be proven commit-correct or build_docs median exceeds about 13 s with repeated runs"
   },
   "dashboard_generation_last_checked": {
-    "evaluated_at": "2026-12-10T04:55:43Z",
-    "worker_run_id": "48475254645",
-    "correlation_id": "48474616599-5821",
-    "source_sha": "b75fc1a3153970bc966545d94ea9c86e518c0f5d",
-    "result": "not actionable (unchanged): capture median 288 s (p90 362, n 19) = 45.1 pct of exec median 639 s, covered by open #22341 (not re-proposed); demo 2 s = 0.3 pct; Go build inside capture unmeasured (logs 403 DIFC; not bypassed)"
+    "evaluated_at": "2026-12-10T06:53:05Z",
+    "worker_run_id": "48490439966",
+    "correlation_id": "48489830672-5826",
+    "source_sha": "86053b6b30144bdd0cf5b9a94fd10d3369e30ab0",
+    "result": "not actionable (unchanged): capture median 280 s (p90 362, n 19) = 43.9 pct of exec median 638 s; covered by open #22341 (0 comments, not re-proposed); demo 2 s; Go cold build probe blocked by sandbox TLS toolchain download"
   },
   "superseding_builds": {
     "evaluated_at": "2026-11-30T23:33:53Z",
@@ -1704,9 +1704,9 @@
     "finding": "main exact key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 07:16:28Z; no save since creation, so every window run restored it; lock files last changed 7c8faf4 (2026-11-13)"
   },
   "window_current": {
-    "set_at": "2026-12-10T06:30:21Z",
-    "worker_run_id": "48487333897",
-    "window": "48480118499 (schedule, 24743c8, 2026-12-10T05:30:53Z) .. 48243840614 (push, 50a4e49, 2026-12-09T06:27:06Z); 18 push, 1 schedule; 19 success, 0 failed, 1 cancelled excluded (48453332802)"
+    "set_at": "2026-12-10T06:53:05Z",
+    "worker_run_id": "48490439966",
+    "window": "48480118499 (schedule, 24743c8, 2026-12-10T05:30:53Z) .. 48243840614 (push, 50a4e49, 2026-12-09T06:27:06Z); 18 push, 1 schedule; 19 success, 1 cancelled excluded (48453332802)"
   },
   "scheduling_live_check": {
     "observed_at": "2026-11-29T17:18:00Z",
@@ -1714,9 +1714,9 @@
     "note": "Corrects the 0-of-16 avoidable-rebuild wording: d7200f9 (46083736881) matched only */aw.yml; no shared/** push in window; e895f23 matched package.json and docs/** (build-consumed). Run-level createdAt equals startedAt for waiting runs, so queue must be measured as run created to build job started, not run-level startedAt."
   },
   "compaction": {
-    "at": "2026-12-10T05:55:00Z",
-    "worker_run_id": "48482645179",
-    "note": "Dropped oldest evaluation (2026-12-09T19:21:10Z) to keep 30 evaluations."
+    "at": "2026-12-10T06:53:05Z",
+    "worker_run_id": "48490439966",
+    "note": "Dropped oldest evaluation (2026-12-09T19:57:00Z) to keep 30 evaluations."
   },
   "live_entry_last_accessed": "2026-12-03T14:23:40Z (gh cache list at worker 47125580570; main key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B)",
   "avoidable_rebuild_resolution": {
