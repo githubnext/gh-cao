@@ -50,6 +50,10 @@ The reasoning component that interprets an agentic workflow's instructions, uses
 
 An evidence-backed warning that a workflow may be harder to control, secure, operate, or justify than necessary; a reason to investigate, not proof of a defect. The dashboard classifies each observation as an agent smell, workflow smell, security finding, or control-plane smell based on what the evidence describes, and normalizes all four into unified Home attention signals.
 
+## Architecture Map
+
+The interactive LikeC4 map of CAO components, data flows, and deployment profiles, generated from the `architecture/` model. The model is derived from [ARCHITECTURE.md](https://github.com/githubnext/gh-cao/blob/main/ARCHITECTURE.md) and the specs it cites; when the map and those documents disagree, the documents win and the map is corrected. Each element links to the section it derives from.
+
 ## Artifact backlog
 
 The persisted, per-repository queue of discovered agentic runs whose artifacts have not yet been collected, kept newest first, capped at 5,000 runs, and pruned to the collection window. Each collection pass requests artifacts for up to `--count` backlog runs, so runs deferred by the two-minute or quota ceiling still have their safe outputs, including issue references, ingested after the history cursor has moved on. See the [Architecture](https://github.com/githubnext/gh-cao/blob/main/ARCHITECTURE.md) local dashboard collection notes.
@@ -73,6 +77,10 @@ Continuous centralized agentic work that pursues your goals for your enterprise 
 ## Bug Bash
 
 The recommended getting-started campaign for a new control repository: it selects at most one target repository, runs one bounded defect investigation, verifies the result adversarially, and hands a maintainer either one reviewable finding or an honest `no-finding`. Nothing is written to the investigated repository; the campaign's `bug-bash` orchestrator and `bug-bash-investigation` worker publish review evidence only to the control repository. See [Bug Bash](https://github.com/githubnext/gh-cao/blob/main/bug-bash/README.md).
+
+## Campaign inventory
+
+The set of installed campaigns and workflows that a hosted deployment shows on its dashboard, built from one exact control-repository commit. `cao-dashboard build-inventory` reads that commit's committed policy and installed campaign files and emits source-bound campaign and workflow rows; `cao-dashboard provision-inventory` validates and pins the result in PostgreSQL. Campaigns are opt-in, so an empty inventory leaves the Campaigns page unavailable. A pin is immutable within a namespace; changing it requires a new inventory under a new `CAO_DATABASE_NAMESPACE`. See [Hosted campaign inventory](rollout-and-routing.md#hosted-campaign-inventory) and the [dashboard data specification](https://github.com/githubnext/gh-cao/blob/main/specs/dashboard-data.md#53-maintenance-inventory).
 
 ## Canonical data
 
