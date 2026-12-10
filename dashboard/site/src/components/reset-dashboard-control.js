@@ -2,13 +2,13 @@ import { h } from '../dom.js';
 import { deleteCanonicalDatabase } from '../data/storage/canonical-database.js';
 import { octicon } from '../octicons.js';
 import { clearScopedStorage } from '../storage-scope.js';
-import { createDebug } from '../debug.js';
+import { createDebug, diagnosticErrorName } from '../debug.js';
 import { effect, state } from '../reactive.js';
 import { createFactoryScope } from './factory-elements.js';
 import { createModalDialog, renderCloseButton, renderLiveRegion } from './ui-primitives.js';
 import { actionPresentation, normalizeAction } from '../action-model.js';
 
-const debug = createDebug('data:reset');
+const debugResetDashboardControl = createDebug('reset-dashboard-control');
 
 /**
  * @param {IDBFactory} indexedDB
@@ -24,12 +24,11 @@ async function deleteAppDatabases(indexedDB, options = {}) {
  * @param {{ onBlocked?: () => void }} [options]
  */
 export async function resetLocalDashboardData(storage, indexedDB, options = {}) {
-  debug('resetting local dashboard data');
   try {
     await deleteAppDatabases(indexedDB, options);
-    debug('reset local dashboard data succeeded');
+    debugResetDashboardControl({ event: 'reset-finished', status: 'succeeded' });
   } catch (error) {
-    debug('reset local dashboard data failed', error);
+    debugResetDashboardControl({ event: 'reset-finished', status: 'failed', errorName: diagnosticErrorName(error) });
     throw error;
   } finally {
     clearScopedStorage(storage);
@@ -122,6 +121,7 @@ export function renderResetDashboardControl(options = {}) {
       try {
         await resetLocalDashboardData(storage, indexedDB, {
           onBlocked: () => {
+            debugResetDashboardControl({ event: 'delete-blocked', clearApp });
             statusMessage.set('Waiting for other open dashboard tabs to close…');
           }
         });
