@@ -437,6 +437,17 @@ func collectDashboardPass(ctx context.Context, repositories []string, cache stri
 				merged = map[string]any{}
 			}
 			maps.Copy(merged, record)
+			if _, hasCoverage := record["aic_coverage"]; hasCoverage {
+				// Treat aic_coverage and aic as a pair so an incoming coverage
+				// declaration never inherits stale cached aic when aic is omitted.
+				if _, hasAIC := record["aic"]; !hasAIC {
+					delete(merged, "aic")
+				}
+			} else if _, hasAIC := record["aic"]; hasAIC {
+				delete(merged, "aic_coverage")
+			} else if _, hasUsage := record["token_usage_summary"]; hasUsage {
+				delete(merged, "aic_coverage")
+			}
 			cached.Enriched[id] = merged
 		}
 		runs = slices.DeleteFunc(mergeDashboardCachedRuns(runs, workflows, cached, options.count), dashboardRunNotExecuted)
@@ -517,12 +528,26 @@ type dashboardCachedLogs struct {
 	SafeOutputs []map[string]any
 }
 
+func supportedDashboardLogCacheVersion(version int) bool {
+	switch version {
+	case 2, 4, 5, 6, 7, 8:
+		return true
+	default:
+		return false
+	}
+}
+
 func readDashboardLogCache(filename, repository string) (result dashboardCachedLogs, err error) {
 	file, err := os.Open(filename)
 	if err != nil {
 		return result, fmt.Errorf("read gh-aw cached JSONL: %w", err)
 	}
-	defer func() { err = errors.Join(err, file.Close()) }()
+	defer func() {
+		err = errors.Join(err, file.Close())
+		if err != nil {
+			result = dashboardCachedLogs{}
+		}
+	}()
 	result = dashboardCachedLogs{Enriched: map[string]map[string]any{}, Runs: map[string]map[string]any{}}
 	scanner := bufio.NewScanner(io.LimitReader(file, (256<<20)+1))
 	scanner.Buffer(make([]byte, 64<<10), 4<<20)
@@ -530,7 +555,7 @@ func readDashboardLogCache(filename, repository string) (result dashboardCachedL
 	for scanner.Scan() {
 		total += len(scanner.Bytes()) + 1
 		if total > 256<<20 {
-			return result, errors.New("gh-aw JSONL cache exceeds the 256 MiB collection budget")
+			return dashboardCachedLogs{}, errors.New("gh-aw JSONL cache exceeds the 256 MiB collection budget")
 		}
 		if strings.TrimSpace(scanner.Text()) == "" {
 			continue
@@ -544,13 +569,13 @@ func readDashboardLogCache(filename, repository string) (result dashboardCachedL
 			SafeOutput map[string]any   `json:"safe_output"`
 		}
 		if err := json.Unmarshal(scanner.Bytes(), &envelope); err != nil {
-			return result, errors.New("gh-aw cache contains malformed JSONL")
+			return dashboardCachedLogs{}, errors.New("gh-aw cache contains malformed JSONL")
+		}
+		if !supportedDashboardLogCacheVersion(envelope.Version) {
+			return dashboardCachedLogs{}, errors.New("gh-aw cache uses an unsupported run schema version")
 		}
 		if envelope.Kind != "run" && envelope.Kind != "workflow_runs" && envelope.Kind != "safe_output_item" {
 			continue
-		}
-		if envelope.Version != 2 && envelope.Version != 4 && envelope.Version != 5 {
-			return result, errors.New("gh-aw cache uses an unsupported run schema version")
 		}
 		if envelope.Kind == "safe_output_item" {
 			if !dashboardRunID.MatchString(nativeScalar(envelope.SafeOutput["run_id"])) {
