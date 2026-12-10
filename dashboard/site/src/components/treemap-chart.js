@@ -1,6 +1,6 @@
 import { h } from '../dom.js';
 import { formatNumber } from '../view-formatters.js';
-import { MAX_TREEMAP_LEAVES } from '../specification.js';
+import { MAX_TREEMAP_LEAVES } from '../render-specification.js';
 import { createDebug } from '../debug.js';
 import { renderEmptyMessage, renderTooltip } from './ui-primitives.js';
 import { renderSafeLink } from './link-content.js';

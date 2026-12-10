@@ -5,6 +5,8 @@
 import octiconNames from './octicon-names.json' with { type: 'json' };
 import { DASHBOARD_QUERY_LIMITS } from './data/queries/declarative.js';
 import { GITHUB_QUERY_SOURCE_FIELDS } from './data/github-query-sources.js';
+import { FIELD_DEFINITION_KEYS } from './render-specification.js';
+export { FIELD_DEFINITION_KEYS, MAX_TREEMAP_LEAVES, ROLLOUT_MODE_VALUES, TEMPORAL_FIELD_NAMES } from './render-specification.js';
 export {
   OUTCOME_DETAIL_SECTION_BODY_VALUES,
   CAMPAIGN_ROUTE_BODY_VALUES,
@@ -129,7 +131,6 @@ export const VIEW_ELEMENT_VALUES = [
 export const VIEW_CHART_VALUES = ['area', 'bar', 'dot', 'heatmap', 'histogram', 'horizontal-bar', 'line', 'pie', 'scatter', 'swimlane', 'treemap'];
 export const TREEMAP_KEYS = ['method', 'ratio', 'padding'];
 export const TREEMAP_METHOD_VALUES = ['squarify', 'binary', 'slicedice'];
-export const MAX_TREEMAP_LEAVES = 100;
 export const VIEW_METRIC_KEYS = ['style', 'icon', 'tone', 'navigation-page', 'animate'];
 export const VIEW_METRIC_STYLE_VALUES = ['card'];
 export const VIEW_METRIC_TONE_VALUES = ['attention', 'danger', 'neutral', 'review'];
@@ -168,7 +169,6 @@ export const TABLE_ACTION_KEYS = ['intent', 'action', 'presentation', 'level', '
 export const TABLE_ACTION_PRESENTATION_VALUES = ['copy-prompt', 'cli-action', 'external-link'];
 export const TABLE_ACTION_WHEN_KEYS = ['field', 'equals'];
 export const TREE_TABLE_KEYS = ['id-field', 'parent-field'];
-export const FIELD_DEFINITION_KEYS = ['field', 'type', 'aggregate', 'time-unit', 'title', 'as', 'display', 'filter', 'format', 'unit'];
 export const CARD_TIMING_FIELD_KEYS = [...FIELD_DEFINITION_KEYS, 'icon'];
 export const FIELD_TYPE_VALUES = ['nominal', 'ordinal', 'quantitative', 'temporal'];
 export const FIELD_DISPLAY_VALUES = ['text', 'status', 'grader-status', 'mode', 'active-state', 'label', 'ref', 'digest', 'outcome-link', 'run-link', 'repository-link', 'workflow-link', 'evidence-link'];
@@ -624,7 +624,6 @@ for (const [name, source] of /** @type {const} */ ([
 
 TABLE_FIELDS['statistical-runs'].push('sample-stratum', 'sample-probability', 'sample-weight');
 
-export const ROLLOUT_MODE_VALUES = ['review', 'live', 'unknown'];
 export const DETECTION_STATE_VALUES = ['clean', 'threat', 'degraded', 'tooling-failure', 'skipped', 'unknown'];
 export const WORKFLOW_ACTIVE_VALUES = ['true', 'false', 'unknown'];
 export const WORKFLOW_ROLE_VALUES = ['orchestrator', 'worker', 'standalone'];
@@ -798,35 +797,6 @@ export const QUERY_SOURCE_FIELDS = {
   ...SYNTHETIC_SOURCE_FIELDS
 };
 
-export const TEMPORAL_FIELD_NAMES = [
-  'date',
-  'observed-at',
-  'started-at',
-  'activity-hour',
-  'ended-at',
-  'requested-evidence-at',
-  'evidence-cutoff',
-  'window-start',
-  'window-end',
-  'maturity-at',
-  'published-at',
-  'delivered-at',
-  'delivery-observed-at',
-  'adoption-at',
-  'adoption-observed-at',
-  'reversed-at',
-  'survival-observed-at',
-  'reset-at',
-  'projected-exhaustion-at',
-  'evidence-horizon-start',
-  'evidence-horizon-end',
-  'requested-horizon-start',
-  'requested-horizon-end',
-  'last-successful-collection-at',
-  'first-seen-at',
-  'last-seen-at',
-  'waiting-since'
-];
 
 export const ADDITIVE_MEASURE_FIELDS = [
   'input-tokens',

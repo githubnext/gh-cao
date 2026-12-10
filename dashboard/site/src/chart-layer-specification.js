@@ -1,4 +1,4 @@
-import { FIELD_DEFINITION_KEYS, TEMPORAL_FIELD_NAMES } from './specification.js';
+import { FIELD_DEFINITION_KEYS, TEMPORAL_FIELD_NAMES } from './render-specification.js';
 import { createDebug } from './debug.js';
 
 const debugChartLayerSpecification = createDebug('chart-layer-specification');

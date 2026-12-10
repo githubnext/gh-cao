@@ -1,4 +1,4 @@
-import { isSafeRepositorySlug } from './validator-common.js';
+import { isSafeRepositorySlug } from './safe-github-references.js';
 import { createDebug } from './debug.js';
 import octiconNames from './octicon-names.json' with { type: 'json' };
 

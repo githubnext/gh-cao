@@ -1,6 +1,6 @@
 import { createDebug } from './debug.js';
 import { assertActionLevel } from './action-model.js';
-import { isSafeGithubUrlBase, isSafeRepositorySlug } from './validator-common.js';
+import { isSafeGithubUrlBase, isSafeRepositorySlug } from './safe-github-references.js';
 
 const debugViewSemantics = createDebug('view-semantics');
 
