@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "01a12c9a5cd5810e6f34a49d6ba4ad99f8729fc3",
-  "run_id": "48443735443",
+  "source_sha": "69deffc20ad923055fe30f194ed6926abfe49da8",
+  "run_id": "48457996015",
   "outcome": "proposed",
-  "scan": "Compared the prior source SHA with the checked-out SHA via the GitHub compare API because the local history is shallow. Three relevant files changed: the exact historical attempt route, its history helper and tests. Confirmed the recorded exact-attempt 304/404/405, quota and fault behavior. Cross-checked collector, GitHub adapter, server and CLI routes; no newly consumed endpoint identified. This proposal changes only UAS payload labelling.",
+  "scan": "Compared the last recorded source SHA with the checked-out base via GitHub compare because local history is shallow. Changed relevant files were UAS generation/tests; no new consuming endpoint. Rechecked exact attempt archive against native StepLogs, job log acquisition and applied receipt acquisition. Exact attempt log coverage below is proposed, not confirmed merged.",
   "common_http": {
     "faults": [
       "healthy",
@@ -303,11 +303,11 @@
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/actions/runs/{id}/attempts/{attempt}/logs",
-      "status": "missing",
+      "status": "simulated",
       "consuming_sources": [
         "server/internal/collectnative/audit_validation.go"
       ],
-      "coverage": "404 gap only; the collector also accepts 410 for unavailable logs, 200 ZIP or 302 signed download for positive evidence. ZIP must contain numbered top-level or one-level-deep .txt step entries. No positive archive, redirect or ETag is simulated.",
+      "coverage": "Proposed: GET-only exact attempt; 200 deterministic ZIP with one synthetic numbered .txt step, strong ETag/304; optional 302 no-store to the configured loopback HTTPS origin; 404 for unavailable/unknown attempts, 410 for expiry, 405 for unsupported methods. No pagination. Shared API quota/fault windows; storage rechecks identity and retention without API quota. No job logs or runner step inventory.",
       "backlog_id": "attempt-log-archive"
     },
     {
@@ -812,5 +812,5 @@
       "backlog_id": "installation-token-revocation"
     }
   ],
-  "proposed_feature": "uas-shell-tool-mix"
+  "proposed_feature": "attempt-log-archive"
 }

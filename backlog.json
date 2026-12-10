@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "48443735443",
+  "run_id": "48457996015",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "One proposal: calibrate shell labels in historical usage traces. Keep issue publication rate blocked on cohort evidence; prefer API coverage next.",
+  "last_kind": "api-surface",
+  "notes": "One proposal: exact Actions attempt log archive. Prefer realism next; session-duration remains blocked on separating the proxy-workload contribution.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -75,29 +75,29 @@
       "title": "Fit session wall time including non-request intervals",
       "status": "blocked",
       "priority": 92,
-      "evidence": "25 timed successful Copilot attempts: root wall p50/p95 291.95/568.48 s vs 162.37/533.74 s; avoid inflating idle to compensate for unmatched proxy workload.",
+      "evidence": "29 timed successful Copilot attempts: p50/p95 291.93/573.57 s vs archive projection of existing UAS clock 162.37/531.95 s. Keep prior proxy-workload blocker; no timing refit in the API proposal.",
       "pr": null,
-      "run_id": "48443735443",
+      "run_id": "48457996015",
       "latest_comparison": {
-        "run_id": "48386331097",
-        "sample_size": 36,
+        "run_id": "48457996015",
+        "sample_size": 29,
         "source": {
-          "p5": 16556.25,
-          "p25": 183574.25,
-          "p50": 289869,
-          "p75": 346478.25,
-          "p95": 476348.25
+          "p5": 41969.6,
+          "p25": 194725,
+          "p50": 291934,
+          "p75": 408901,
+          "p95": 573567.4
         },
         "simulator": {
           "p5": 34684,
           "p25": 90583,
           "p50": 162365,
           "p75": 274779,
-          "p95": 533741
+          "p95": 531954
         },
         "deviation": {
-          "p50": -0.43987,
-          "p95": 0.12048
+          "p50": -0.44383,
+          "p95": -0.07255
         }
       },
       "blocked_by": "proxy-session-latency-cohorts",
@@ -281,10 +281,12 @@
       "id": "attempt-log-archive",
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/actions/runs/{id}/attempts/{attempt}/logs",
-      "status": "todo",
+      "status": "done",
       "priority": 86,
-      "evidence": "History deliberately gives 404 for logs and supports evidence-gap handling only.",
-      "pr": null
+      "evidence": "Proposed exact-attempt conditional step ZIP and optional validated storage redirect; failed synthetic runs now emit one sanitized native validation finding. No observed runner logs to fit.",
+      "pr": "[simulator-realism] Simulate exact Actions attempt log archives",
+      "outcome": "proposed",
+      "run_id": "48457996015"
     },
     {
       "id": "auxiliary-usage-artifacts",

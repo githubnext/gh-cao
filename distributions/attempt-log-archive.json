@@ -1,0 +1,20 @@
+{
+  "family": null,
+  "parameters": null,
+  "quantiles": null,
+  "sample_size": 0,
+  "evidence_window": {
+    "start": "2026-12-09T19:37:16Z",
+    "end": "2026-12-10T01:53:38Z",
+    "basis": "Actions creation time of completed, identity-deduplicated mined attempts"
+  },
+  "source_repositories": [
+    "One canonical public gh-aw upstream; coordinate omitted for privacy"
+  ],
+  "fitted_at": "2026-12-10T02:47:33Z",
+  "run_id": "48457996015",
+  "outcome": "no-change",
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "goodness_of_fit": null,
+  "notes": "Only run summaries and usage artifacts in the mined cohort; no attempt step-log archive bytes or runner-step timestamps. Do not infer archive size, failure annotation rate, or step count from the usage ZIP."
+}

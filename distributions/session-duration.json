@@ -12,37 +12,37 @@
     ],
     "values": [
       14605,
-      18348,
-      184833,
+      41969.6,
+      194725,
       291934,
-      361598,
-      517601,
+      408901,
+      573567.4,
       641919
     ]
   },
   "quantiles": {
-    "p5": 18348,
-    "p25": 184833,
+    "p5": 41969.6,
+    "p25": 194725,
     "p50": 291934,
-    "p75": 361598,
-    "p95": 517601
+    "p75": 408901,
+    "p95": 573567.4
   },
-  "sample_size": 45,
+  "sample_size": 29,
   "evidence_window": {
-    "start": "2026-12-09T18:31:13Z",
-    "end": "2026-12-09T23:08:27Z",
-    "basis": "Actions creation time of unique successful attempts with matching Actions and version-1 UAS root-session identity and ordered clocks"
+    "start": "2026-12-09T19:37:16Z",
+    "end": "2026-12-10T01:53:38Z",
+    "basis": "Actions creation time of unique successful Copilot attempts with matching Actions and version-1 UAS root-session identity and ordered clocks"
   },
   "goodness_of_fit": {
     "method": "in-sample KS, including jump limits",
-    "value": 0.065489
+    "value": 0.064635
   },
   "source_repositories": [
     "One canonical public gh-aw upstream; coordinate omitted for privacy"
   ],
-  "fitted_at": "2026-12-09T23:40:00Z",
+  "fitted_at": "2026-12-10T02:47:33Z",
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "run_id": "48430874814",
+  "run_id": "48457996015",
   "outcome": "no-change",
   "simulator": {
     "sample_size": 4033,
@@ -51,27 +51,28 @@
       "p25": 90583,
       "p50": 162365,
       "p75": 274779,
-      "p95": 533741
+      "p95": 531954
     },
     "quantiles_after": {
       "p5": 34684,
       "p25": 90583,
       "p50": 162365,
       "p75": 274779,
-      "p95": 533741
+      "p95": 531954
     },
     "relative_deviation_after": {
       "p50": -0.44383,
-      "p95": 0.031182
-    }
+      "p95": -0.07255
+    },
+    "measurement": "seed 42; success only; new archive timestamps match the unchanged clock-only UAS path for each run"
   },
   "retained_window_union": [
     {
       "start": "2026-12-07T14:14:48Z",
-      "end": "2026-12-09T23:08:27Z"
+      "end": "2026-12-10T01:53:38Z"
     }
   ],
-  "notes": "Current deduplicated observations only; overlapping stored summaries cannot be pooled. The retained union describes time coverage, not pooled samples.",
+  "notes": "Archive response preserves the synthetic UAS timing draw. Observed runner-step log durations and sizes were unavailable. Success remains below p50 evidence; do not retune idle to compensate. Failure n=3 is too small for calibration.",
   "previous_fit": {
     "run_id": "48415140554",
     "evidence_window": {
@@ -119,5 +120,92 @@
     "simulator_sample_size": 4033,
     "status": "diagnostic",
     "notes": "Latest matched successful Copilot root results, native durationMs. Baseline from seed 17, n=4033 (unchanged clocks). Most of the gap is summed proxy wall time, not idle."
+  },
+  "approximate_nonoverlapping_union": {
+    "family": "sample-weighted mixture of two interpolated quantile tables",
+    "components": [
+      {
+        "sample_size": 45,
+        "evidence_window": {
+          "start": "2026-12-09T18:31:13Z",
+          "end": "2026-12-09T23:08:27Z",
+          "basis": "Actions creation time of unique successful attempts with matching Actions and version-1 UAS root-session identity and ordered clocks"
+        },
+        "family": "bounded empirical inverse CDF (linear interpolation; diagnostic)",
+        "parameters": {
+          "probabilities": [
+            0,
+            0.05,
+            0.25,
+            0.5,
+            0.75,
+            0.95,
+            1
+          ],
+          "values": [
+            14605,
+            18348,
+            184833,
+            291934,
+            361598,
+            517601,
+            641919
+          ]
+        },
+        "quantiles": {
+          "p5": 18348,
+          "p25": 184833,
+          "p50": 291934,
+          "p75": 361598,
+          "p95": 517601
+        },
+        "goodness_of_fit": {
+          "method": "in-sample KS, including jump limits",
+          "value": 0.065489
+        }
+      },
+      {
+        "sample_size": 4,
+        "evidence_window": {
+          "start": "2026-12-10T01:48:48Z",
+          "end": "2026-12-10T01:53:38Z",
+          "basis": "Actions creation time of unique successful Copilot attempts with matching Actions and version-1 UAS root-session identity and ordered clocks; strictly newer than the retained fit"
+        },
+        "parameters": {
+          "probabilities": [
+            0,
+            0.05,
+            0.25,
+            0.5,
+            0.75,
+            0.95,
+            1
+          ],
+          "values": [
+            281056,
+            287287.45,
+            312213.25,
+            352842,
+            427974.25,
+            535708.45,
+            562642
+          ]
+        }
+      }
+    ],
+    "sample_size": 49,
+    "quantiles": {
+      "p5": 22047.67,
+      "p25": 194353.09,
+      "p50": 300461.88,
+      "p75": 374040.9,
+      "p95": 522868.9
+    },
+    "goodness_of_fit": null,
+    "evidence_window": {
+      "start": "2026-12-09T18:31:13Z",
+      "end": "2026-12-10T01:53:38Z"
+    },
+    "notes": "Approximation from retained aggregate parameters. No pooled KS without the old raw observations."
   }
 }

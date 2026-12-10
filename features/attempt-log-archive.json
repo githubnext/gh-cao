@@ -1,0 +1,103 @@
+{
+  "id": "attempt-log-archive",
+  "run_id": "48457996015",
+  "outcome": "proposed",
+  "kind": "api-surface",
+  "pr": "[simulator-realism] Simulate exact Actions attempt log archives",
+  "source_sha": "69deffc20ad923055fe30f194ed6926abfe49da8",
+  "history": [
+    {
+      "run_id": "48457996015",
+      "outcome": "proposed",
+      "recorded_at": "2026-12-10T02:47:33Z"
+    }
+  ],
+  "evidence": {
+    "runs": 46,
+    "conclusions": {
+      "success": 42,
+      "failure": 4
+    },
+    "evidence_window": {
+      "start": "2026-12-09T19:37:16Z",
+      "end": "2026-12-10T01:53:38Z",
+      "basis": "Actions creation time of completed, identity-deduplicated mined attempts"
+    },
+    "step_zip_sample_size": 0,
+    "source_repositories": [
+      "One canonical public gh-aw upstream; coordinate omitted for privacy"
+    ],
+    "success_eligible_clock_sample": 29,
+    "failure_eligible_clock_sample": 3
+  },
+  "reference_clock_fit": {
+    "family": "bounded empirical inverse CDF (linear interpolation; diagnostic)",
+    "parameters": {
+      "probabilities": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "values": [
+        14605,
+        41969.6,
+        194725,
+        291934,
+        408901,
+        573567.4,
+        641919
+      ]
+    },
+    "quantiles": {
+      "p5": 41969.6,
+      "p25": 194725,
+      "p50": 291934,
+      "p75": 408901,
+      "p95": 573567.4
+    },
+    "sample_size": 29,
+    "evidence_window": {
+      "start": "2026-12-09T19:37:16Z",
+      "end": "2026-12-10T01:53:38Z",
+      "basis": "Actions creation time of unique successful Copilot attempts with matching Actions and version-1 UAS root-session identity and ordered clocks"
+    },
+    "source_repositories": [
+      "One canonical public gh-aw upstream; coordinate omitted for privacy"
+    ],
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "fitted_at": "2026-12-10T02:47:33Z",
+    "run_id": "48457996015",
+    "goodness_of_fit": {
+      "method": "in-sample KS, including jump limits",
+      "value": 0.064635
+    }
+  },
+  "simulator": {
+    "endpoint_before": "404; no ZIP quantiles",
+    "endpoint_after": {
+      "p5": 34684,
+      "p25": 90583,
+      "p50": 162365,
+      "p75": 274779,
+      "p95": 531954
+    },
+    "unchanged_reference": {
+      "p5": 34684,
+      "p25": 90583,
+      "p50": 162365,
+      "p75": 274779,
+      "p95": 531954
+    },
+    "sample_size": 4033
+  },
+  "validation": {
+    "gofmt -l ./internal/simulator": "passed",
+    "go vet ./internal/simulator/...": "passed",
+    "go test ./internal/simulator/... ./internal/collectnative/... ./cmd/cao-dashboard/...": "passed",
+    "golangci-lint run ./internal/simulator/... (new diagnostics only)": "passed"
+  }
+}
