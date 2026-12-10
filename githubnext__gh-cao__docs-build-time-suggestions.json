@@ -1,37 +1,7 @@
 {
   "source_sha": "3aee57ef2d5f4e58b9a8265ff194ddf0044f7dd1",
-  "next_category": "Astro documentation generation",
+  "next_category": "reusable dashboard generation",
   "evaluations": [
-    {
-      "evaluated_at": "2026-12-10T02:59:18Z",
-      "worker_run_id": "48460158770",
-      "correlation_id": "48459311403-5815",
-      "category": "Astro documentation generation",
-      "evidence_run_ids": [
-        "48459244107",
-        "48453451503",
-        "48453293274",
-        "48441344016",
-        "48441099964",
-        "48427373751",
-        "48426923296",
-        "48412179440",
-        "48385234472",
-        "48361605617",
-        "48361539992",
-        "48334833419",
-        "48334332994",
-        "48287360828",
-        "48261285023",
-        "48243840614",
-        "48242788706",
-        "48236512125",
-        "48221747679",
-        "48216482728"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 48459244107 (push, e85d2c1, 2026-12-10T02:46:55Z) .. 48216482728 (push, 7c42288, 2026-12-09T02:52:13Z); 19 push + 1 schedule (48236512125); 20 success, 0 failed, 0 cancelled (48453332802 cancelled excluded). Build documentation median 18 s p90 23 s n=20 vs exec median 661 s; full removal 2.7 pct misses 99 s 15 pct and 60 s gates; dist/ and PUBLIC_PAGES_BUILD_COMMIT block removal."
-    },
     {
       "evaluated_at": "2026-12-10T03:25:36Z",
       "worker_run_id": "48463543892",
@@ -872,6 +842,34 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window 48512172389 (failure at Check documentation media, DIFC log, excluded) .. 48334833419 (push, 0927aa7, 2026-12-09T15:19:28Z); 20 completed = 18 success + 1 failure + 1 cancelled (48453332802, excluded); live run list confirmed no new docs.yml run since 48512172389 and source 3aee57e unchanged. Stored run_timings re-derived without re-reading jobs: dependency phase (setup-node+install+post+setup-go+Playwright) median 65 s = 10.1 pct of exec median 640.5 s; p90 147 s driven by Playwright tails. Playwright median 41.5 s alone is below the 60 s gate; the 60 s gate is met only by removing the whole 65 s phase, which is infeasible because npm ci and browser install are required by the media and capture gates. 15 pct gate 96.1 s unmet. Live npm key b43f8e33 still present (created 2026-12-09T11:03:23Z, 225919353 B; lastAccessed 2026-12-10T13:20Z). No suggestion; next_category advanced to Astro documentation generation."
+    },
+    {
+      "evaluated_at": "2026-12-10T13:37:22Z",
+      "worker_run_id": "48557702966",
+      "correlation_id": "48556864340-5846",
+      "category": "Astro documentation generation",
+      "evidence_run_ids": [
+        "48512128957",
+        "48504508376",
+        "48504434820",
+        "48480118499",
+        "48468943105",
+        "48464681379",
+        "48459244107",
+        "48453451503",
+        "48453293274",
+        "48441344016",
+        "48441099964",
+        "48427373751",
+        "48426923296",
+        "48412179440",
+        "48385234472",
+        "48361605617",
+        "48361539992",
+        "48334833419"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 48512172389 (failure at Check documentation media, DIFC log, 718 s queue, excluded) .. 48334833419 (push, 0927aa7, 2026-12-09T15:19:28Z); live run list re-read at 13:37Z matches window; 18 success, 1 failure and 1 cancelled (48453332802) excluded. Build documentation median 19.5 s p90 24 (n 18) = 3.0 pct of exec median 640.5 s; 15 pct gate 96.1 s and 60 s gate exceed the entire step; deploy consumes dist/ and PUBLIC_PAGES_BUILD_COMMIT blocks cross-commit reuse. Jobs API spot check 48512128957 Build documentation 09:13:17-09:13:41Z = 24 s matches row. No suggestion; next_category advanced to reusable dashboard generation."
     }
   ],
   "docs_cache_model": {
@@ -1668,10 +1666,10 @@
     "finding": "main exact key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 07:16:28Z; no save since creation, so every window run restored it; lock files last changed 7c8faf4 (2026-11-13)"
   },
   "window_current": {
-    "set_at": "2026-12-10T13:24:16Z",
-    "worker_run_id": "48554513750",
+    "set_at": "2026-12-10T13:37:22Z",
+    "worker_run_id": "48557702966",
     "window": "48512172389 .. 48334833419 (20 completed; 18 success, 1 failure, 1 cancelled excluded)",
-    "note": "unchanged at 13:2xZ; no new docs.yml run since 48512172389"
+    "note": "unchanged at 13:37Z; no new docs.yml run since 48512172389"
   },
   "scheduling_live_check": {
     "observed_at": "2026-11-29T17:18:00Z",
@@ -1679,9 +1677,9 @@
     "note": "Corrects the 0-of-16 avoidable-rebuild wording: d7200f9 (46083736881) matched only */aw.yml; no shared/** push in window; e895f23 matched package.json and docs/** (build-consumed). Run-level createdAt equals startedAt for waiting runs, so queue must be measured as run created to build job started, not run-level startedAt."
   },
   "compaction": {
-    "at": "2026-12-10T13:24:16Z",
-    "worker_run_id": "48554513750",
-    "note": "Dropped oldest evaluation (2026-12-10T02:45:17Z, worker 48458307469) to keep 30 evaluations."
+    "at": "2026-12-10T13:37:22Z",
+    "worker_run_id": "48557702966",
+    "note": "Dropped oldest evaluation (2026-12-10T02:59:18Z, worker 48460158770) to keep 30 evaluations."
   },
   "live_entry_last_accessed": "2026-12-03T14:23:40Z (gh cache list at worker 47125580570; main key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B)",
   "avoidable_rebuild_resolution": {
@@ -1751,11 +1749,11 @@
     "spot_check": "46583838322 Build documentation 05:34:20-05:34:35Z"
   },
   "astro_category_last_checked": {
-    "evaluated_at": "2026-12-10T11:55:18Z",
-    "worker_run_id": "48539198805",
-    "correlation_id": "48538457611-5841",
+    "evaluated_at": "2026-12-10T13:37:22Z",
+    "worker_run_id": "48557702966",
+    "correlation_id": "48556864340-5846",
     "source_sha": "3aee57ef2d5f4e58b9a8265ff194ddf0044f7dd1",
-    "window": "48512172389 .. 48334833419; 18 success; 48512172389 failure and 48453332802 cancelled excluded",
+    "window": "48512172389 .. 48334833419; 18 success",
     "build_docs_s": {
       "median": 19.5,
       "p90": 24,
@@ -1763,7 +1761,7 @@
     },
     "exec_median_s": 640.5,
     "gate_15pct_s": 96.1,
-    "verdict": "not actionable (unchanged): whole-step removal saves 19.5 s, below 60 s and 15 pct gates; deploy depends on dist/"
+    "verdict": "not actionable (unchanged): whole-step removal saves 19.5 s, 3.0 pct; below 60 s and 15 pct gates; deploy depends on dist/"
   },
   "reliability_blocker_latest": {
     "observed_at": "2026-12-02T12:34:15Z",
@@ -1816,7 +1814,7 @@
     "window": "48512172389 (failure, b9427d0) .. 48334833419 (push, 0927aa7); 18 success; excluded 48512172389 (failure) and 48453332802 (cancelled)",
     "queue_s": {
       "n": 18,
-      "median": 4.0,
+      "median": 4,
       "p90_nearest_rank": 631,
       "max": 710
     },
