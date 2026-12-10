@@ -1,37 +1,7 @@
 {
   "source_sha": "3aee57ef2d5f4e58b9a8265ff194ddf0044f7dd1",
-  "next_category": "scheduling, concurrency, and avoidable rebuilds",
+  "next_category": "dependency installation and caching",
   "evaluations": [
-    {
-      "evaluated_at": "2026-12-10T00:44:03Z",
-      "worker_run_id": "48441097205",
-      "correlation_id": "48440117299-5808",
-      "category": "scheduling, concurrency, and avoidable rebuilds",
-      "evidence_run_ids": [
-        "48427373751",
-        "48426923296",
-        "48412179440",
-        "48385234472",
-        "48361605617",
-        "48361539992",
-        "48334833419",
-        "48334332994",
-        "48287360828",
-        "48261285023",
-        "48243840614",
-        "48242788706",
-        "48236512125",
-        "48221747679",
-        "48216482728",
-        "48209946126",
-        "48209318312",
-        "48189946005",
-        "48172937323",
-        "48159555688"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 48427373751 (push, 81cc553, 2026-12-09T23:07:46Z) .. 48159555688 (push, 4bbd460, 2026-12-08T20:56:53Z); 19 push + 1 schedule (48236512125); 20 success, 0 f..."
-    },
     {
       "evaluated_at": "2026-12-10T01:14:07Z",
       "worker_run_id": "48445552627",
@@ -877,6 +847,36 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 48512128957 (push, ff11233, 2026-12-10T09:12:19Z) .. 48334833419 (push, 0927aa7, 2026-12-09T15:19:28Z); 18 success; excluded 48512172389 (failure at Check documentation media, DIFC log, 718 s queue) and 48453332802 (cancelled while pending). HEAD 3aee57e touches no docs trigger path; no docs.yml run since 48512172389. Jobs API re-read for the 18 window runs without ETag capture (redundant with stored run_timings; disclosed). Removable set (handoff 5 s + Configure Pages 0 s + Upload Pages artifact 2 s + deploy Set up job 1 s) median 8 s p90 10 = 1.25 pct of exec median 640.5 s. Evidence upload (Preserve documentation media) median 10 s p90 12; with removable set 18 s median = 2.8 pct. Deploy Pages (GitHub-managed) median 7 s p90 43 max 46, not workflow-controllable. 15 pct gate 96.1 s and 60 s gate unmet even at full removal; no open issue for this category. No suggestion; next_category advanced to scheduling, concurrency, and avoidable rebuilds."
+    },
+    {
+      "evaluated_at": "2026-12-10T11:21:18Z",
+      "worker_run_id": "48533622349",
+      "correlation_id": "48532837097-5839",
+      "category": "scheduling, concurrency, and avoidable rebuilds",
+      "evidence_run_ids": [
+        "48512172389",
+        "48512128957",
+        "48504508376",
+        "48504434820",
+        "48480118499",
+        "48468943105",
+        "48464681379",
+        "48459244107",
+        "48453451503",
+        "48453332802",
+        "48453293274",
+        "48441344016",
+        "48441099964",
+        "48427373751",
+        "48426923296",
+        "48412179440",
+        "48385234472",
+        "48361605617",
+        "48361539992",
+        "48334833419"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged, same 20-run window as 09:45Z evaluation). Window 48512172389 (failure, b9427d0, 2026-12-10T09:12:34Z) .. 48334833419 (push, 0927aa7, 2026-12-09T15:19:28Z); 19 push + 1 schedule (48480118499); 18 success; excluded 48512172389 (failure, DIFC log) and 48453332802 (cancelled while pending). Live at 11:18Z: gh run list top 40 shows the same 20 completed IDs, no docs.yml queued or in-progress run; only queued item is stale 37642403569 (workflow_run, 0 jobs, created 2026-10-07, outside window, no observed effect). HEAD 3aee57e = source_sha (unchanged). Queue (n 18, stored run_timings) median 4 s, p90 631 s; queue-only change saves 0 s median. Exec median 640.5 s, p90 730; 15 pct gate 96.1 s; no scheduling change reduces execution; cancel-in-progress rejected again (freshness, deploy safety). Avoidable rebuilds 0: trigger-matching window push heads are build-consumed (dashboard/site/**, dashboard-fragments, docs/**); 24743c8 is the schedule head with server-only files (no push trigger). Capture gate median 297.5 s covered by open #22341 (OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z), not re-proposed. No suggestion; next_category advanced to dependency installation and caching."
     }
   ],
   "docs_cache_model": {
@@ -1668,9 +1668,10 @@
     "finding": "main exact key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 07:16:28Z; no save since creation, so every window run restored it; lock files last changed 7c8faf4 (2026-11-13)"
   },
   "window_current": {
-    "set_at": "2026-12-10T10:56:43Z",
-    "worker_run_id": "48529083678",
-    "window": "48512128957 (push, ff11233, 2026-12-10T09:12:19Z) .. 48334833419 (push, 0927aa7, 2026-12-09T15:19:28Z); 18 success; excluded: 48512172389 (failure, DIFC log), 48453332802 (cancelled while pending); unchanged at 10:59Z"
+    "set_at": "2026-12-10T11:21:18Z",
+    "worker_run_id": "48533622349",
+    "window": "48512172389 .. 48334833419 (20 completed; 18 success, 1 failure, 1 cancelled excluded)",
+    "note": "unchanged at 11:18Z; no new docs.yml run since 48512172389"
   },
   "scheduling_live_check": {
     "observed_at": "2026-11-29T17:18:00Z",
@@ -1678,9 +1679,9 @@
     "note": "Corrects the 0-of-16 avoidable-rebuild wording: d7200f9 (46083736881) matched only */aw.yml; no shared/** push in window; e895f23 matched package.json and docs/** (build-consumed). Run-level createdAt equals startedAt for waiting runs, so queue must be measured as run created to build job started, not run-level startedAt."
   },
   "compaction": {
-    "at": "2026-12-10T10:56:43Z",
-    "worker_run_id": "48529083678",
-    "note": "Dropped oldest evaluation (2026-12-09T23:53:40Z) to keep 30 evaluations; run_timings window unchanged (18 success)."
+    "at": "2026-12-10T11:21:18Z",
+    "worker_run_id": "48533622349",
+    "note": "Dropped oldest evaluation (2026-12-10T00:44:03Z) to keep 30 evaluations."
   },
   "live_entry_last_accessed": "2026-12-03T14:23:40Z (gh cache list at worker 47125580570; main key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B)",
   "avoidable_rebuild_resolution": {
