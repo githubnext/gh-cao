@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "runs-conclusion-blank-completed-vs-daily-other-bucket",
+  "area": "runs",
+  "task": "Reconcile the Runs table Run Conclusion column, including completed runs with a blank conclusion, against the daily run health chart Other bucket",
+  "persona": "Release manager reconciling the Runs table with the daily run health chart",
+  "expected": "Chart buckets sum to total runs; completed runs show a conclusion or an honest unknown/unobserved state",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "run-conclusion-blank",
+    "path": "runs-chart-then-table-load-more",
+    "data_condition": "completed-runs-without-conclusion"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "runs-conclusion-mix-default",
+  "status": "active",
+  "created_run_id": "48561268866",
+  "runs": [
+    {
+      "run_id": "48561268866",
+      "source_sha": "3aee57ef2d5f4e58b9a8265ff194ddf0044f7dd1",
+      "evaluated_at": "2026-12-10-14-30-00",
+      "outcome": "expected-empty",
+      "note": "Chart buckets sum to 84; 9/50 loaded completed rows have blank conclusion (simulator weight, folded into Other); no error spans."
+    }
+  ]
+}
