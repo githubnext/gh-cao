@@ -143,7 +143,7 @@ func TestHistoryUsageArtifactDetailSizeDistribution(t *testing.T) {
 	scenario := Scenario{Name: "artifact-detail-cohort", Seed: 42, Repositories: 3, RenameRepositories: true,
 		History: &History{Days: 2, RunsPerDay: 100, AsOf: "2026-12-01T00:00:00Z"}}
 	api := newUsageArtifactAPI(t, scenario)
-	var sizes []int
+	sizes := make([]int, 0, count)
 	for i := range count {
 		path := fmt.Sprintf("/repos/%s/actions/artifacts/%d", scenario.historyRepositoryName(i/200+1), i+1)
 		artifact := readUsageArtifactDetail(t, requestUsageArtifact(t, api, http.MethodGet, path, "", http.StatusOK))

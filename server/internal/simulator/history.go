@@ -158,26 +158,26 @@ func (s Scenario) historyResponse(writer http.ResponseWriter, request *http.Requ
 	if s.RenameRepositories && name == "00001-renamed" {
 		name = "00001"
 	}
-	switch {
-	case rest == "actions/runs":
+	switch rest {
+	case "actions/runs":
 		index, err := s.historyRepository(name)
 		if err != nil {
 			return nil, true, err
 		}
 		payload, err := s.historyRuns(writer, request, index, false)
 		return payload, true, err
-	case rest == "commits/"+historyDefaultBranch:
+	case "commits/" + historyDefaultBranch:
 		if _, err := s.historyRepository(name); err != nil {
 			return nil, true, err
 		}
 		return map[string]any{"sha": historyCommitSHA(name)}, true, nil
-	case rest == "contents/"+historyWorkflowPath:
+	case "contents/" + historyWorkflowPath:
 		index, err := s.historyRepository(name)
 		if err != nil {
 			return nil, true, err
 		}
 		return historyWorkflowContent(index), true, nil
-	case rest == "actions/workflows":
+	case "actions/workflows":
 		if _, err := s.historyRepository(name); err != nil {
 			return nil, true, err
 		}

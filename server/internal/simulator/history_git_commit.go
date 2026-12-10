@@ -67,5 +67,5 @@ func (s Scenario) historyGitRepository(repository string) (int, bool) {
 		return 0, false
 	}
 	index, err := s.historyRepository(strings.TrimSuffix(name, "-renamed"))
-	return index, err == nil && repository == s.historyRepositoryName(index) && !(index == 1 && s.DeleteRepositories)
+	return index, err == nil && repository == s.historyRepositoryName(index) && (index != 1 || !s.DeleteRepositories)
 }
