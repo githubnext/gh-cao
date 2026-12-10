@@ -97,6 +97,7 @@ Run `npm run check` for complete repository validation. It executes, in order: `
 | `npm run dashboard:pages -- --base-path /gh-cao/` | Preview the prepared synthetic demo through Go with browser IndexedDB |
 | `npm run compile` | Dry-run compile of workflow `.md` sources with `gh aw compile` (no lock-file writes) |
 | `npm run compile:locks` | Compile and update `.lock.yml` files |
+| `npm run compile:self-care:gh-aw-main` | Build gh-aw from `github/gh-aw@main` HEAD (Go required) and recompile the `self-care*` locks with `--gh-aw-ref` pinned to that commit; accepts `--ref`, `--source DIR`, `--no-emit` |
 | `npm run docs:build` | Build the Astro/Starlight documentation site |
 | `npm run architecture:validate` | Strictly validate the LikeC4 architecture model in `architecture/` (also run by `docs:build`) |
 
