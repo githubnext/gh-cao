@@ -17,14 +17,13 @@ export function cliActionTemplateFields(command, options = {}) {
 
 /** @param {string} value */
 export function validateCliActionUrl(value) {
-  if (value.length > 2048 || !SAFE_URL_PATTERN.test(value)) {
+  const unsafe = value.length > 2048 || !SAFE_URL_PATTERN.test(value);
+  const url = unsafe ? null : new URL(value);
+  if (unsafe || url?.username || url?.password || url?.search || url?.hash) {
+    debugCliActionTemplate({ event: 'url-rejected', reason: unsafe ? 'unsafe-characters-or-length' : 'disallowed-component' });
     throw new Error('CAO URL must be an HTTPS URL without credentials, query, fragment, or command delimiters.');
   }
-  const url = new URL(value);
-  if (url.username || url.password || url.search || url.hash) {
-    throw new Error('CAO URL must be an HTTPS URL without credentials, query, fragment, or command delimiters.');
-  }
-  return url.href.replace(/\/?$/, '/');
+  return /** @type {URL} */ (url).href.replace(/\/?$/, '/');
 }
 
 /**
@@ -35,7 +34,10 @@ export function cliActionTemplateContext({ repository, githubUrlBase = 'https://
   /** @type {Record<string, string>} */
   const context = {};
   if (repository !== undefined) {
-    if (!REPOSITORY_SLUG_PATTERN.test(repository)) throw new Error('CAO repository must be an OWNER/REPOSITORY name.');
+    if (!REPOSITORY_SLUG_PATTERN.test(repository)) {
+      debugCliActionTemplate({ event: 'context-rejected', field: 'cao-repository', reason: 'invalid-slug' });
+      throw new Error('CAO repository must be an OWNER/REPOSITORY name.');
+    }
     context['cao-repository'] = repository;
     context['cao-repository-url'] = `${validateCliActionUrl(githubUrlBase)}${repository}`;
   }
