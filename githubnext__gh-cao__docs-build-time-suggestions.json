@@ -1,37 +1,7 @@
 {
   "source_sha": "86053b6b30144bdd0cf5b9a94fd10d3369e30ab0",
-  "next_category": "artifact transfer and Pages packaging",
+  "next_category": "scheduling, concurrency, and avoidable rebuilds",
   "evaluations": [
-    {
-      "evaluated_at": "2026-12-09T20:20:35Z",
-      "worker_run_id": "48395692082",
-      "correlation_id": "48394773559-5796",
-      "category": "artifact transfer and Pages packaging",
-      "evidence_run_ids": [
-        "48385234472",
-        "48361605617",
-        "48361539992",
-        "48334833419",
-        "48334332994",
-        "48287360828",
-        "48261285023",
-        "48243840614",
-        "48242788706",
-        "48236512125",
-        "48221747679",
-        "48216482728",
-        "48209946126",
-        "48209318312",
-        "48189946005",
-        "48172937323",
-        "48159555688",
-        "48127568353",
-        "48012411043",
-        "48012255926"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 48385234472 (push, 479c794, 2026-12-09T19:23:05Z) .. 48012255926 (push, b59c9dc, failed, excluded from timing medians, disclosed); 19 push + 1 schedule (48236512125)..."
-    },
     {
       "evaluated_at": "2026-12-09T20:42:02Z",
       "worker_run_id": "48398918669",
@@ -891,6 +861,35 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged, duplicate of open #22341 with no new comments). Window 48480118499 (schedule, 24743c8, 2026-12-10T05:30:53Z) .. 48243840614 (push, 50a4e49, 2026-12-09T06:27:06Z); 18 push, 1 schedule; 19 success, 1 cancelled excluded (48453332802). Capture median 280 s, p90 362 s (nearest rank), n 19 = 43.9 pct of exec median 638 s; prior eval 288 s, change -8 s not material. Demo 2 s. #22341 OPEN, updatedAt 2026-12-09T00:56:44Z, 0 comments. Source HEAD 86053b6 is 1 commit ahead of 24743c8 and touches architecture/README.md, likec4 workflow files and a workflow-contract test only, none on docs.yml push paths. Cold Go build probe not run: toolchain download blocked by TLS in sandbox; not bypassed."
+    },
+    {
+      "evaluated_at": "2026-12-10T07:23:47Z",
+      "worker_run_id": "48494604176",
+      "correlation_id": "48493870487-5827",
+      "category": "artifact transfer and Pages packaging",
+      "evidence_run_ids": [
+        "48480118499",
+        "48468943105",
+        "48464681379",
+        "48459244107",
+        "48453451503",
+        "48453293274",
+        "48441344016",
+        "48441099964",
+        "48427373751",
+        "48426923296",
+        "48412179440",
+        "48385234472",
+        "48361605617",
+        "48361539992",
+        "48334833419",
+        "48334332994",
+        "48287360828",
+        "48261285023",
+        "48243840614"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 48480118499 (schedule, 24743c8, 2026-12-10T05:30:53Z) .. 48243840614 (push, 50a4e49, 2026-12-09T06:27:06Z); 18 push, 1 schedule; 19 success, 1 cancelled excluded (48453332802). Source HEAD 86053b6 touches no docs.yml push path; no new docs.yml run since 48480118499. Removable set (handoff + Configure Pages + Upload Pages artifact + deploy Set up job) median 9 s (p90 10) = 1.4 pct of exec median 638 s; with Preserve documentation media evidence (median 10 s, p90 11) median 18 s = 2.8 pct. Deploy Pages (GitHub-managed) median 7 s, p90 43, max 46. 15 pct gate 95.7 s and 60 s gate unmet; no suggestion. Step timings for 48480118499 and all 19 window runs re-read from Jobs API; match stored run_timings."
     }
   ],
   "docs_cache_model": {
@@ -1543,12 +1542,12 @@
     "status": "build job logs for 45562958524 (job 139030808661) return HTTP 403 DIFC (difc_forbidden) again; sub-step split remains unmeasured; not retried or bypassed"
   },
   "artifact_transfer_last_checked": {
-    "evaluated_at": "2026-12-10T03:41:51Z",
-    "worker_run_id": "48465803280",
-    "correlation_id": "48465280289-5817",
-    "source_sha": "eb6bf75e74c853ac9800288e2c3be9ae140bc8a7",
-    "window": "48464681379 .. 48236512125 (19 success, 1 cancelled excluded)",
-    "result": "not actionable (unchanged verdict): removable median 9 s (p90 10) = 1.4 pct of exec median 638 s; with evidence upload median 18 s = 2.8 pct; 15 pct gate 95.7 s and 60 s gate unmet; Deploy Pages (GitHub-managed) median 7 s, p90 43, max 46, none over 60 s"
+    "evaluated_at": "2026-12-10T07:23:47Z",
+    "worker_run_id": "48494604176",
+    "correlation_id": "48493870487-5827",
+    "source_sha": "86053b6b30144bdd0cf5b9a94fd10d3369e30ab0",
+    "window": "48480118499 (schedule) .. 48243840614 (push); 19 success, 1 cancelled excluded (48453332802)",
+    "result": "not actionable (unchanged verdict): removable median 9 s (p90 10) = 1.4 pct of exec median 638 s; with evidence upload median 18 s = 2.8 pct; 15 pct gate 95.7 s and 60 s gate unmet; Deploy Pages (GitHub-managed) median 7 s, p90 43, max 46"
   },
   "astro_same_commit_schedule_reuse": {
     "verified_at": "2026-11-26T02:22:57Z",
