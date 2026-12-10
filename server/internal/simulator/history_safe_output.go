@@ -45,9 +45,10 @@ func (s Scenario) serveHistorySafeOutput(writer http.ResponseWriter, request *ht
 		_ = json.NewEncoder(writer).Encode(map[string]string{"message": "Method Not Allowed"})
 		return
 	}
-	_, publishedAt, _ := renderHistorySession(repository, run, s.Seed, false)
+	_, times, _ := buildHistorySession(repository, run, s.Seed, false)
+	publishedAt := times.end
 	if kind == "create_issue" {
-		publishedAt = historyIssuePublishedAt(run, s.Seed, publishedAt)
+		publishedAt = times.issue
 	}
 	repositoryURL := "https://api.github.com/repos/" + repository
 	object := map[string]any{

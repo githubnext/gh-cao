@@ -5,8 +5,7 @@ import (
 	"time"
 )
 
-func historyIssuePublishedAt(run HistoricalRun, seed int64, agentEnd time.Time) time.Time {
-	workflowEnd := agentEnd.Add(historyRunRemainder(run, seed))
+func historyIssuePublishedAt(run HistoricalRun, seed int64, earliestAgentEnd, workflowEnd time.Time) time.Time {
 	rng := rand.New(rand.NewPCG(uint64(seed)^0x1550e, uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
 
 	// Creation-to-delivery quantiles pooled from 28 matched issue deliveries
@@ -16,9 +15,9 @@ func historyIssuePublishedAt(run HistoricalRun, seed int64, agentEnd time.Time) 
 	delay := historyClockQuantile(rank, [7]int{338_000, 357_000, 425_000, 457_000, 486_000, 546_000, 570_000})
 	candidate := run.CreatedAt.Add(time.Duration(delay) * time.Millisecond)
 
-	// Keep the existing agent and workflow clocks. A long agent loop can push
-	// delivery past the fitted range, but never past workflow completion.
-	if earliest := agentEnd.Add(time.Millisecond); candidate.Before(earliest) {
+	// A long agent loop can push delivery past the fitted range, but never
+	// past workflow completion. Place the session within that budget.
+	if earliest := earliestAgentEnd.Add(time.Millisecond); candidate.Before(earliest) {
 		return earliest
 	}
 	if latest := workflowEnd.Add(-time.Millisecond); candidate.After(latest) {

@@ -184,10 +184,14 @@ func historySession(repository string, run HistoricalRun, seed int64) ([]byte, e
 	return out, err
 }
 
-// renderHistorySession can replay just the agent end clock for run and object
-// reads, without building or parsing a session archive. Issue delivery occurs
-// after that clock; PR publication still uses the agent end.
 func renderHistorySession(repository string, run HistoricalRun, seed int64, serialize bool) ([]byte, time.Time, error) {
+	out, times, err := buildHistorySession(repository, run, seed, serialize)
+	return out, times.end, err
+}
+
+// buildHistorySession can replay the same timeline for run, log and object
+// reads without building or parsing a session archive.
+func buildHistorySession(repository string, run HistoricalRun, seed int64, serialize bool) ([]byte, historySessionTiming, error) {
 	rng := rand.New(rand.NewPCG(uint64(seed), uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
 	// Retain the legacy workload slots for request, tool and clock replay.
 	// They are not the engine's reported assistant turn count.
@@ -200,12 +204,13 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 	if serialize {
 		conclusion, err = json.Marshal(run.Conclusion)
 		if err != nil {
-			return nil, time.Time{}, err
+			return nil, historySessionTiming{}, err
 		}
 		out = make([]byte, 0, 1600+slots*1000)
 	}
 	elapsed := 0
-	clock := func() time.Time { return run.CreatedAt.UTC().Add(time.Duration(elapsed) * time.Millisecond) }
+	base := run.CreatedAt.UTC()
+	clock := func() time.Time { return base.Add(time.Duration(elapsed) * time.Millisecond) }
 	// Only fixed event names/components and simulator-owned JSON formats reach
 	// this hot path. Non-literal strings from outside it must be JSON encoded.
 	eventIn := func(phase, kind, component, data string, args ...any) {
@@ -237,17 +242,31 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 		// The ledger had neither outcome nor usage. Emit only identification,
 		// not a zero-cost session or a fabricated execution result.
 		if err != nil {
-			return nil, time.Time{}, err
+			return nil, historySessionTiming{}, err
 		}
-		return out, clock(), nil
+		return out, historyPlanSessionTiming(run, seed, 0), nil
+	}
+	requests := historyRequestCount(run, seed, slots)
+	idle := historySessionIdle(run, seed, requests)
+	var workload historyWorkload
+	workload.draw(run, seed, rng, slots, requests, serialize)
+	wall := workload.proxyMillis + idle.startup + idle.wrapup
+	if workload.toolCalls > 0 {
+		wall += idle.between
+	}
+	for _, plan := range workload.turns[:slots] {
+		wall += plan.toolDuration
+	}
+	timing := historyPlanSessionTiming(run, seed, time.Duration(wall)*time.Millisecond)
+	if !serialize {
+		return nil, timing, nil
 	}
 	route := historyRoute(run, seed)
 	if route.routed {
 		event("model.config", "workflow", `{"routing":{"enabled":true,"goal":"cost","mode":"economy"}}`)
 	}
+	base = timing.start
 	event("session.start", "agent", `{"sessionId":"synthetic-%d","sourceEngine":"copilot","model":"synthetic-model"}`, run.ID)
-	requests := historyRequestCount(run, seed, slots)
-	idle := historySessionIdle(run, seed, requests)
 	elapsed += idle.startup
 	// Keep prose generation independent of timing and tool choices.
 	prose := rand.New(rand.NewPCG(uint64(run.ID), ^uint64(seed))) // #nosec G115,G404 -- deterministic fixture text.
@@ -260,20 +279,6 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 		event("firewall.model_routing", "firewall",
 			`{"schema":"model-routing/v0.28.70","stage":"selection","provider":"copilot","objective":{"goal":"cost","mode":"economy"},"labels":{"task_type":"chore","scope":"repository","task_complexity":%q},"mode":"economy","classifierAttempts":1,"degradedClassification":false,"selectedModel":"synthetic-model","selectedEffort":%q,"router":{"name":"gh-aw-router","version":"0.1.3"},"latencyMs":%d,"eligibleChoices":3,"catalogueOverlap":3}`,
 			route.complexity, route.effort, route.latencyMs)
-	}
-	var workload historyWorkload
-	workload.draw(run, seed, rng, slots, requests, serialize)
-	if !serialize {
-		// Replay the clock without visiting individual events or drawing
-		// payload-only fields. The timing plan already contains each interval.
-		elapsed += workload.proxyMillis + idle.wrapup
-		if workload.toolCalls > 0 {
-			elapsed += idle.between
-		}
-		for _, plan := range workload.turns[:slots] {
-			elapsed += plan.toolDuration
-		}
-		return nil, clock(), nil
 	}
 	totalAIC := historySessionAIC(run, seed, workload.proxyMillis)
 	var localCalls, toolSlots int
@@ -384,13 +389,12 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 	event("session.result", "agent", `{"status":%s,"numTurns":%d,"durationMs":%d,"totalCostUsd":%.6f}`,
 		conclusion, historyTurnCount(run, seed, requests), elapsed, float64(workload.priceWeight)/1_000_000)
 	event("execution.result", "execution", `{"outcome":%s,"exitCode":%d,"durationMs":%d}`, conclusion, exitCode, elapsed)
-	end := clock()
 	if kind == "create_issue" {
-		elapsed += int(historyIssuePublishedAt(run, seed, end).Sub(end).Milliseconds())
+		elapsed = int(timing.issue.Sub(base).Milliseconds())
 		eventIn("safe_outputs", "safe_output.result", "safe-output", "%s", historySafeOutput(repository, run, kind))
 	}
 	if err != nil {
-		return nil, time.Time{}, err
+		return nil, historySessionTiming{}, err
 	}
-	return out, end, nil
+	return out, timing, nil
 }

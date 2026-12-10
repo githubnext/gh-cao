@@ -22,12 +22,11 @@ func historyAgentLoopDelay(run HistoricalRun, seed int64) time.Duration {
 }
 
 func historyAttemptLogArchive(run HistoricalRun, seed int64) ([]byte, error) {
-	_, end, err := renderHistorySession("", run, seed, false)
+	_, times, err := buildHistorySession("", run, seed, false)
 	if err != nil {
 		return nil, err
 	}
-	start := run.CreatedAt.UTC()
-	loop := start.Add(historyAgentLoopDelay(run, seed))
+	loop := times.start.Add(historyAgentLoopDelay(run, seed))
 	result := "Agent execution completed."
 	if *run.Conclusion == "failure" {
 		result = "##[error]Synthetic agent execution failed."
@@ -42,7 +41,7 @@ func historyAttemptLogArchive(run HistoricalRun, seed int64) ([]byte, error) {
 		return nil, err
 	}
 	if _, err := fmt.Fprintf(entry, "%s Agent execution started.\n%s Agent loop started.\n%s %s\n",
-		start.Format(layout), loop.Format(layout), end.Format(layout), result); err != nil {
+		times.start.Format(layout), loop.Format(layout), times.end.Format(layout), result); err != nil {
 		return nil, err
 	}
 	if err := archive.Close(); err != nil {

@@ -5,14 +5,48 @@ import (
 	"time"
 )
 
+type historySessionTiming struct {
+	start, end, completion, issue time.Time
+}
+
 func historyRunUpdatedAt(run HistoricalRun, seed int64) time.Time {
 	// The fitted cohort is successful runs with agent timing evidence. Leave
 	// the placeholder clock for other conclusions and do not model queue time.
 	if run.Conclusion == nil || *run.Conclusion != "success" {
 		return run.CreatedAt
 	}
-	_, end, _ := renderHistorySession("", run, seed, false)
-	return end.Add(historyRunRemainder(run, seed))
+	_, times, _ := buildHistorySession("", run, seed, false)
+	return times.completion
+}
+
+func historyPlanSessionTiming(run HistoricalRun, seed int64, wall time.Duration) historySessionTiming {
+	start := run.CreatedAt.UTC()
+	times := historySessionTiming{start: start, end: start.Add(wall), completion: run.CreatedAt}
+	if run.Conclusion == nil || *run.Conclusion != "success" {
+		return times
+	}
+	remainder := historyRunRemainder(run, seed)
+	times.completion = times.end.Add(remainder)
+	before := historyPreSessionDelay(run, seed, remainder)
+	if historySafeOutputKind(run, seed) == "create_issue" {
+		// Keep the independently fitted issue delivery clock. On runs with
+		// little slack, leave enough room after the agent for delivery.
+		times.issue = historyIssuePublishedAt(run, seed, times.end, times.completion)
+		before = min(before, times.issue.Sub(times.end)-time.Millisecond)
+	}
+	times.start = times.start.Add(before)
+	times.end = times.end.Add(before)
+	return times
+}
+
+func historyPreSessionDelay(run HistoricalRun, seed int64, remainder time.Duration) time.Duration {
+	// Bounded empirical share of non-session time before the root session
+	// (parts per thousand): 20 matched successful Copilot attempts from two
+	// workflow cohorts, 2026-12-10 01:00–10:00 UTC. Split the existing total
+	// rather than fitting two independent delays and changing run duration.
+	rng := rand.New(rand.NewPCG(uint64(seed)^0x70a5e570, uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
+	share := historyClockQuantile(rng.Float64(), [7]int{443, 453, 472, 501, 525, 549, 598})
+	return time.Duration(remainder.Milliseconds()*int64(share)/1000) * time.Millisecond
 }
 
 func historyRunRemainder(run HistoricalRun, seed int64) time.Duration {
