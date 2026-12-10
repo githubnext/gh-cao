@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "skills-workflow-drilldown-runtime-counts",
+  "area": "mcps-skills",
+  "task": "On Skills, read invocations per workflow, follow the workflow link to its runtime page and compare skill invocation counts with the workflow's runs",
+  "persona": "Platform engineer checking which workflows invoke a skill and whether counts agree with run history",
+  "expected": "Per-workflow invocation counts agree with the skills source; link opens the workflow runtime page; runs lacking evidence are not counted",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "skill-to-workflow-runtime",
+    "path": "skills-to-workflow-runtime-link",
+    "data_condition": "runs-without-conclusion-no-session"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "cost-workflow-runtime-drilldown-default",
+  "status": "active",
+  "created_run_id": "48457657747",
+  "runs": [
+    {
+      "run_id": "48457657747",
+      "source_sha": "69deffc20ad923055fe30f194ed6926abfe49da8",
+      "evaluated_at": "2026-12-10-02-55-00",
+      "outcome": "pass",
+      "note": "Skills 24/23/23 per workflow match $skills rows (24 distinct runs for repo-00001); link resolves; no error spans."
+    }
+  ]
+}

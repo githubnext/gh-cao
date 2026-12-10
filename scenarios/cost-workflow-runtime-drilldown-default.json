@@ -39,6 +39,13 @@
       "evaluated_at": "2026-12-09-16-20-00",
       "outcome": "fixed",
       "note": "Telemetry count 28 vs 24: usage source projected null-AIC runs; added aicTotal gte 0 filter to usage in database.json; runtime page shows 24."
+    },
+    {
+      "run_id": "48457657747",
+      "source_sha": "69deffc20ad923055fe30f194ed6926abfe49da8",
+      "evaluated_at": "2026-12-10-02-55-00",
+      "outcome": "pass",
+      "note": "Replay: runtime page 91.6 AIC / 24 telemetry runs match positive-AIC usage rows; Cost panels consistent; no error spans."
     }
   ]
 }
