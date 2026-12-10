@@ -53,11 +53,17 @@ func TestSimulatorUASNativeCollection(t *testing.T) {
 		t.Fatal(err)
 	}
 	var expected [][]byte
+	var expectedDownloads int64 = 6 // one usage ZIP per run
+	for i := range 6 {
+		if historySafeOutputKind(scenario.HistoricalRun(i/3, i%3), scenario.Seed) != "" {
+			expectedDownloads++
+		}
+	}
 	for _, source := range []struct {
 		name      string
 		service   collectnative.TraceService
 		downloads int64
-	}{{"github-rest", provider, 6}, {"in-process-simulator", direct, 0}} {
+	}{{"github-rest", provider, expectedDownloads}, {"in-process-simulator", direct, 0}} {
 		t.Run(source.name, func(t *testing.T) {
 			downloads.Store(0)
 			logRequests.Store(0)

@@ -86,10 +86,10 @@ func TestHistoryUsageArtifactPages(t *testing.T) {
 		}
 	}
 	restarted := newUsageArtifactAPI(t, scenario)
-	if repeated := requestUsageArtifact(t, restarted, http.MethodGet, endpoint, "", http.StatusOK); repeated.Header().Get("ETag") != etag || !bytes.Equal(first.Body.Bytes(), repeated.Body.Bytes()) {
+	if repeated := requestUsageArtifact(t, restarted, http.MethodGet, endpoint+"?name=usage", "", http.StatusOK); repeated.Header().Get("ETag") != etag || !bytes.Equal(first.Body.Bytes(), repeated.Body.Bytes()) {
 		t.Fatal("fixed seed and scenario must give the same listing across restarts")
 	}
-	if cached := requestUsageArtifact(t, restarted, http.MethodGet, endpoint, "W/"+etag, http.StatusNotModified); cached.Header().Get("ETag") != etag || cached.Body.Len() != 0 {
+	if cached := requestUsageArtifact(t, restarted, http.MethodGet, endpoint+"?name=usage", "W/"+etag, http.StatusNotModified); cached.Header().Get("ETag") != etag || cached.Body.Len() != 0 {
 		t.Fatal("304 must retain the ETag without a body")
 	}
 	for _, query := range []string{"?page=0", "?per_page=101"} {
@@ -152,12 +152,16 @@ func TestHistoryUsageArtifactRetentionAdapters(t *testing.T) {
 	for offset := range 4 {
 		id := int64(offset + 1)
 		expired := offset >= 2 // 0h, 12h, exactly 24h, then 36h old.
-		listing := fmt.Sprintf("/repos/%s/actions/runs/%d/artifacts", repository, id)
+		listing := fmt.Sprintf("/repos/%s/actions/runs/%d/artifacts?name=usage", repository, id)
 		page := readUsageArtifactPage(t, requestUsageArtifact(t, api, http.MethodGet, listing, "", http.StatusOK))
 		if len(page.Artifacts) != 1 || page.Artifacts[0].Expired != expired {
 			t.Fatalf("run %d: wrong expiry: %+v", id, page)
 		}
 		want, wantReferences := http.StatusOK, 1
+		hasReceipt := historySafeOutputKind(scenario.HistoricalRun(0, offset), scenario.Seed) != ""
+		if hasReceipt {
+			wantReferences++
+		}
 		if expired {
 			want, wantReferences = http.StatusGone, 0
 		}
@@ -175,6 +179,16 @@ func TestHistoryUsageArtifactRetentionAdapters(t *testing.T) {
 			})
 			if err != nil || len(references) != wantReferences || (!expired && references[0].Key != strconv.FormatInt(id, 10)) {
 				t.Fatalf("%T: run %d: invalid trace discovery: %+v (%v)", service, id, references, err)
+			}
+			if hasReceipt && !expired {
+				ref := collectnative.TraceReference{Identity: identity, Key: strconv.FormatInt(historyReceiptIDBase+id, 10), Source: historyReceiptName}
+				if references[1] != ref {
+					t.Fatalf("%T: receipt reference = %+v, want %+v", service, references[1], ref)
+				}
+				bundle, err := service.DownloadTrace(t.Context(), ref)
+				if err != nil || len(bundle.Files) != 1 || len(bundle.Files[historyReceiptMember]) == 0 {
+					t.Fatalf("%T: missing safe-output receipt: %v", service, err)
+				}
 			}
 		}
 		if expired {
@@ -195,7 +209,7 @@ func TestHistoryUsageArtifactRetentionCohort(t *testing.T) {
 	for repo := range repos {
 		for offset := range days * perDay {
 			id := repo*days*perDay + offset + 1
-			path := fmt.Sprintf("/repos/%s/actions/runs/%d/artifacts", repositoryName(repo), id)
+			path := fmt.Sprintf("/repos/%s/actions/runs/%d/artifacts?name=usage", repositoryName(repo), id)
 			page := readUsageArtifactPage(t, requestUsageArtifact(t, api, http.MethodGet, path, "", http.StatusOK))
 			age := historyCompletionLag + time.Duration(offset)*(24*time.Hour/perDay)
 			if len(page.Artifacts) != 1 || page.Artifacts[0].ID != int64(id) || page.Artifacts[0].Expired != (age >= retention*24*time.Hour) {
