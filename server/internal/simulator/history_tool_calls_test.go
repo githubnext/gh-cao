@@ -19,7 +19,7 @@ func TestHistoryPairedToolCallDistribution(t *testing.T) {
 				t.Fatal(err)
 			}
 			if run.Conclusion == nil || *run.Conclusion != "success" {
-				if bytes.Contains(trace, []byte(`"toolName":"local_tool"`)) {
+				if bytes.Contains(trace, []byte(`"toolCallId":"synthetic-local-`)) {
 					t.Fatal("applied the successful-attempt calibration to a run without a successful conclusion")
 				}
 				continue
@@ -41,7 +41,7 @@ func TestHistoryPairedToolCallDistribution(t *testing.T) {
 				}
 				switch event.Type {
 				case "tool.execution_start":
-					if event.Data.ToolName == "local_tool" {
+					if event.Data.ToolName == historyOtherLocal || event.Data.ToolName == historyShellTool {
 						local++
 					}
 				case "tool.execution_complete":
