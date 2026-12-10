@@ -227,6 +227,19 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 						return
 					}
 				}
+				if len(parts) >= 5 && parts[2] == "actions" && parts[3] == "workflows" {
+					setRateHeaders(writer, rate)
+					switch {
+					case len(parts) == 5:
+						scenario.serveHistoryWorkflowDetail(writer, request, name, parts[4])
+					case len(parts) == 6 && parts[5] == "runs":
+						scenario.serveHistoryWorkflowRuns(writer, request, name, parts[4])
+					default:
+						writer.Header().Set("Content-Type", "application/json")
+						writeNotFound(writer)
+					}
+					return
+				}
 				first := repositoryName(0)
 				if scenario.RenameRepositories {
 					first += "-renamed"
@@ -235,11 +248,6 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 					(scenario.DeleteRepositories && name == first) {
 					setRateHeaders(writer, rate)
 					writeNotFound(writer)
-					return
-				}
-				if len(parts) == 6 && parts[2] == "actions" && parts[3] == "workflows" && parts[5] == "runs" {
-					setRateHeaders(writer, rate)
-					scenario.serveHistoryWorkflowRuns(writer, request, name, parts[4])
 					return
 				}
 				if parts[2] == "issues" || parts[2] == "pulls" {

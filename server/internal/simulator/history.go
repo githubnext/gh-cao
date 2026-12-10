@@ -181,9 +181,7 @@ func (s Scenario) historyResponse(writer http.ResponseWriter, request *http.Requ
 		if _, err := s.historyRepository(name); err != nil {
 			return nil, true, err
 		}
-		return map[string]any{"total_count": 1, "workflows": []any{map[string]any{
-			"id": historyWorkflowID, "name": "Simulated", "path": historyWorkflowPath, "state": "active",
-		}}}, true, nil
+		return map[string]any{"total_count": 1, "workflows": []any{historyWorkflowMetadata()}}, true, nil
 	}
 	return nil, false, nil
 }
@@ -346,15 +344,43 @@ func (s Scenario) serveHistoryRunDetail(writer http.ResponseWriter, request *htt
 	writeConditionalJSON(writer, request, body)
 }
 
-func (s Scenario) serveHistoryWorkflowRuns(writer http.ResponseWriter, request *http.Request, repository, workflow string) {
+func historyWorkflowMetadata() map[string]any {
+	return map[string]any{"id": historyWorkflowID, "name": "Simulated", "path": historyWorkflowPath, "state": "active"}
+}
+
+func (s Scenario) historyWorkflowRepository(repository, workflow string) (int, bool) {
+	if s.History == nil || (workflow != strconv.Itoa(historyWorkflowID) && workflow != path.Base(historyWorkflowPath)) {
+		return 0, false
+	}
+	return s.repositoryIndex(repository)
+}
+
+func (s Scenario) serveHistoryWorkflowDetail(writer http.ResponseWriter, request *http.Request, repository, workflow string) {
 	writer.Header().Set("Content-Type", "application/json")
-	name, synthetic := strings.CutPrefix(repository, "simulator/repo-")
-	if !synthetic || s.History == nil || (workflow != strconv.Itoa(historyWorkflowID) && workflow != path.Base(historyWorkflowPath)) {
+	if _, ok := s.historyWorkflowRepository(repository, workflow); !ok {
 		writeNotFound(writer)
 		return
 	}
-	index, err := s.historyRepository(strings.TrimSuffix(name, "-renamed"))
-	if err != nil || repository != s.historyRepositoryName(index) {
+	if request.Method != http.MethodGet {
+		writer.Header().Set("Allow", http.MethodGet)
+		writeHistoryRunsError(writer, http.StatusMethodNotAllowed, "Method Not Allowed")
+		return
+	}
+	metadata := historyWorkflowMetadata()
+	metadata["url"] = fmt.Sprintf("https://api.github.com/repos/%s/actions/workflows/%d", repository, historyWorkflowID)
+	metadata["html_url"] = "https://github.com/" + repository + "/blob/" + historyDefaultBranch + "/" + historyWorkflowPath
+	body, err := json.Marshal(metadata)
+	if err != nil {
+		writeHistoryRunsError(writer, http.StatusInternalServerError, "Invalid synthetic workflow metadata")
+		return
+	}
+	writeConditionalJSON(writer, request, body)
+}
+
+func (s Scenario) serveHistoryWorkflowRuns(writer http.ResponseWriter, request *http.Request, repository, workflow string) {
+	writer.Header().Set("Content-Type", "application/json")
+	index, ok := s.historyWorkflowRepository(repository, workflow)
+	if !ok {
 		writeNotFound(writer)
 		return
 	}
