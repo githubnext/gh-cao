@@ -1,37 +1,7 @@
 {
- "source_sha": "81cc553645dccbdbc96f8661c68d195abc4a4537",
- "next_category": "scheduling, concurrency, and avoidable rebuilds",
+ "source_sha": "e816183dee9fe4929d43d71857b283c6190bb174",
+ "next_category": "dependency installation and caching",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-09T13:55:01Z",
-   "worker_run_id": "48316814484",
-   "correlation_id": "48315748233-5777",
-   "category": "artifact transfer and Pages packaging",
-   "evidence_run_ids": [
-    "48287360828",
-    "48261285023",
-    "48243840614",
-    "48242788706",
-    "48236512125",
-    "48221747679",
-    "48216482728",
-    "48209946126",
-    "48209318312",
-    "48189946005",
-    "48172937323",
-    "48159555688",
-    "48127568353",
-    "48012411043",
-    "48012255926",
-    "47994184639",
-    "47968246493",
-    "47968026955",
-    "47964084983",
-    "47961209193"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 48287360828 (push, bd7ffc8, 2026-12-09T11:02:54Z) .. 47961209193 (push, fc43ddd, 2026-12-08T01:16:54Z); 18 push, 2 schedule; 19 success, 1 failed (48012255926 excluded from medians, disclosed), 0 cancelled. Source bd7ffc8 = HEAD = source_sha; no new docs.yml run since 12:25Z evaluation. Jobs API (n 19): handoff median 4 (p90 6); Configure Pages median 0 (p90 1); Upload Pages artifact median 3 (p90 3); deploy Set up job median 1; removable median 8 (p90 10) = 1.3 pct of exec median 636 s. Preserve-media upload median 10 (p90 12); removable plus upload median 18 = 2.8 pct. Deploy Pages median 7 (GitHub-managed, not removable). 15 pct gate 95.4 s and 60 s gate unmet even at full removal. No suggestion; next_category advanced to scheduling, concurrency, and avoidable rebuilds."
-  },
   {
    "evaluated_at": "2026-12-09T14:20:35Z",
    "worker_run_id": "48322052352",
@@ -901,6 +871,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 48427373751 (push, 81cc553, 2026-12-09T23:07:46Z) .. 48159555688 (push, 4bbd460, 2026-12-08T20:56:53Z); 19 push + 1 schedule (48236512125); 20 success, 0 failed, 0 cancelled; equals window_current. Source HEAD 81cc553 = source_sha; docs.yml last changed 0af9724 (2026-12-04), no workflow change in window. Jobs API step timings recomputed from live rows (n 20): handoff (deploy start minus build completion) median 4 s p90 5; Configure Pages median 0 p90 1; Upload Pages artifact median 3 p90 3; deploy Set up job median 1 p90 1; removable sum median 8.5 s p90 10 = 1.25 pct of exec median 680.5 s. Preserve-media upload median 10 p90 11; removable plus upload median 19 s = 2.8 pct. Deploy Pages (GitHub-managed) median 7 s, tail 14-46 s on 6 of 20 runs; github-pages artifact 10.82 MB on tail runs 48361539992 (43 s) and 48361605617 (46 s) and on fast 48427373751 (7 s), so tail not size-driven. 60 s gate unmet; 15 pct gate 102.1 s unmet even with full removal of every transfer step. No suggestion; next_category advanced to scheduling, concurrency, and avoidable rebuilds."
+  },
+  {
+   "evaluated_at": "2026-12-10T00:44:03Z",
+   "worker_run_id": "48441097205",
+   "correlation_id": "48440117299-5808",
+   "category": "scheduling, concurrency, and avoidable rebuilds",
+   "evidence_run_ids": [
+    "48427373751",
+    "48426923296",
+    "48412179440",
+    "48385234472",
+    "48361605617",
+    "48361539992",
+    "48334833419",
+    "48334332994",
+    "48287360828",
+    "48261285023",
+    "48243840614",
+    "48242788706",
+    "48236512125",
+    "48221747679",
+    "48216482728",
+    "48209946126",
+    "48209318312",
+    "48189946005",
+    "48172937323",
+    "48159555688"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 48427373751 (push, 81cc553, 2026-12-09T23:07:46Z) .. 48159555688 (push, 4bbd460, 2026-12-08T20:56:53Z); 19 push + 1 schedule (48236512125); 20 success, 0 failed, 0 cancelled; in-progress 48441099964 (push e816183) and pending 48441344016 excluded. Live gh run list at 00:38Z: same 20 IDs completed. Queue (created to build start, n 20): median 4, p90 nearest-rank 439, max 631, mean 115.5; 5 of 20 queued 234-631 s behind a prior documentation-pages run (concurrency group, cancel-in-progress false). Median queue 0.6 pct of exec median 680.5 s; 15 pct gate 102.1 s and 60 s gate unmet (median saving 0 s). Avoidable rebuilds 0: window pushes touch build-consumed dashboard/site src, fragments and tests (81cc553 command-terminal.js; e921da6 dashboard-fragments copied by build.mjs:66). Rejected again: cancel-in-progress (superseded green build not published if newer build fails; freshness and deploy safety) and build/deploy group split (deploy safety). HEAD e816183 (configuration-view.js bundled via ui-elements.js dynamic import; test file) triggers a run, build-consumed, not in window; source_sha advanced. Open self-care:docs-build-time-investigator issues: 22341 only (capture gate, other category; not re-proposed). No suggestion; next_category advanced to dependency installation and caching."
   }
  ],
  "docs_cache_model": {
@@ -1725,8 +1725,8 @@
   "finding": "main exact key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 07:16:28Z; no save since creation, so every window run restored it; lock files last changed 7c8faf4 (2026-11-13)"
  },
  "window_current": {
-  "set_at": "2026-12-09T23:36:45Z",
-  "worker_run_id": "48431240852",
+  "set_at": "2026-12-10T00:44:03Z",
+  "worker_run_id": "48441097205",
   "window": "48427373751 (push, 81cc553, 2026-12-09T23:07:46Z) .. 48159555688 (push, 4bbd460, 2026-12-08T20:56:53Z); 19 push + 1 schedule (48236512125); 20 success, 0 failed, 0 cancelled"
  },
  "scheduling_live_check": {
@@ -1867,46 +1867,19 @@
   "verified": "capture spec runs Go pages preview over dashboard/site output (tests/helpers/dashboard-pages-preview.mjs via scripts/simulate-dashboard-pages.mjs), not root Astro dist/; no dist dependency. Do not re-propose in scheduling/topology category while open unless its timing evidence changes materially."
  },
  "scheduling_cycle_latest": {
-  "evaluated_at": "2026-12-09T22:36:16Z",
-  "worker_run_id": "48420738056",
-  "correlation_id": "48420016601-5803",
-  "source_sha": "134653c64281c2c0566e23aad724ef29bc32dd21",
+  "evaluated_at": "2026-12-10T00:44:03Z",
+  "worker_run_id": "48441097205",
+  "correlation_id": "48440117299-5808",
+  "source_sha": "e816183dee9fe4929d43d71857b283c6190bb174",
+  "window": "48427373751 .. 48159555688 (20 completed, 0 failed, 0 cancelled)",
   "queue_s": {
    "n": 20,
    "median": 4,
-   "p90_nearest_rank": 333,
+   "p90_nearest_rank": 439,
    "max": 631,
-   "mean": 107
+   "mean": 115.5
   },
-  "blocked_runs": [
-   {
-    "older": "48361539992",
-    "newer": "48361605617",
-    "queue_s": 631
-   },
-   {
-    "older": "48334332994",
-    "newer": "48334833419",
-    "queue_s": 618
-   },
-   {
-    "older": "48242788706",
-    "newer": "48243840614",
-    "queue_s": 234
-   },
-   {
-    "older": "48209318312",
-    "newer": "48209946126",
-    "queue_s": 333
-   },
-   {
-    "older": "48012255926 (failed, now outside window)",
-    "newer": "48012411043",
-    "queue_s": 268
-   }
-  ],
-  "test_only_push_watch": "566ea2c (run 48127568353) touched only dashboard/site/test/e2e; watch only (0 s median effect).",
-  "verdict": "not actionable (unchanged): median queue 4 s = 0.6 pct of exec median 680.5 s; 15 pct gate 102.1 s unmet; cancel-in-progress and build/deploy split rejected (freshness, deploy safety)"
+  "verdict": "not actionable (unchanged): median queue 4 s = 0.6 pct of exec median 680.5 s; 15 pct gate 102.1 s unmet; cancel-in-progress and build/deploy split rejected (freshness, deploy safety); avoidable rebuilds 0"
  },
  "dependency_cycle_latest": {
   "evaluated_at": "2026-12-09T22:53:00Z",
