@@ -1,37 +1,7 @@
 {
   "source_sha": "b1efd411678c0c8c5d23d7a6a09bdb469d0c0292",
-  "next_category": "Astro documentation generation",
+  "next_category": "reusable dashboard generation",
   "evaluations": [
-    {
-      "evaluated_at": "2026-12-09T21:18:35Z",
-      "worker_run_id": "48407029167",
-      "correlation_id": "48406171782-5799",
-      "category": "Astro documentation generation",
-      "evidence_run_ids": [
-        "48385234472",
-        "48361605617",
-        "48361539992",
-        "48334833419",
-        "48334332994",
-        "48287360828",
-        "48261285023",
-        "48243840614",
-        "48242788706",
-        "48236512125",
-        "48221747679",
-        "48216482728",
-        "48209946126",
-        "48209318312",
-        "48189946005",
-        "48172937323",
-        "48159555688",
-        "48127568353",
-        "48012411043",
-        "48012255926"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 48385234472 (push, 479c794, 2026-12-09T19:23:05Z) .. 48012255926 (push, b59c9dc, failed, excluded from timing medians, disclosed); 19 push + 1 schedule; 19 success, 1 faile..."
-    },
     {
       "evaluated_at": "2026-12-09T21:36:37Z",
       "worker_run_id": "48409919539",
@@ -888,6 +858,35 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window 48480118499 (schedule, 24743c8, 2026-12-10T05:30:53Z) .. 48243840614 (push, 50a4e49, 2026-12-09T06:27:06Z); 18 push, 1 schedule; 19 success, 0 failed, 1 cancelled excluded (48453332802). No new docs.yml run since 48480118499. Dependency phase median 65 s = 10.2 pct of exec median 638 s (p90 147); 15 pct gate 95.7 s unmet. Playwright step median 41 s (p90 121) is the largest item that could be trimmed and alone stays below the 60 s gate; setup-go 9 s and npm install 11 s are required for the build. npm exact-key cache restored (post-node 0 s in 18 of 19 runs). Live key b43f8e33 unchanged."
+    },
+    {
+      "evaluated_at": "2026-12-10T08:26:00Z",
+      "worker_run_id": "48503763009",
+      "correlation_id": "48503038847-5830",
+      "category": "Astro documentation generation",
+      "evidence_run_ids": [
+        "48480118499",
+        "48468943105",
+        "48464681379",
+        "48459244107",
+        "48453451503",
+        "48453293274",
+        "48441344016",
+        "48441099964",
+        "48427373751",
+        "48426923296",
+        "48412179440",
+        "48385234472",
+        "48361605617",
+        "48361539992",
+        "48334833419",
+        "48334332994",
+        "48287360828",
+        "48261285023",
+        "48243840614"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 48480118499 (schedule, 24743c8, 2026-12-10T05:30:53Z) .. 48243840614 (push, 50a4e49, 2026-12-09T06:27:06Z); 18 push, 1 schedule; 19 success, 0 failed, 1 cancelled excluded (48453332802). Build documentation median 18 s, p90 23 (nearest rank, n 19; recomputed from stored run_timings) = 2.8 pct of exec median 638 s; 15 pct gate 95.7 s and 60 s gate unmet even at full removal (18 s); deploy depends on dist/ and validators gate deploy. Jobs API spot check 48480118499: Build documentation 20 s. Newer push run 48504434820 (710dbc1, created 2026-12-10T08:25:16Z) in progress at evaluation, excluded from sample. Astro build cache still rejected (PUBLIC_PAGES_BUILD_COMMIT embedding; job logs HTTP 403 DIFC, not bypassed)."
     }
   ],
   "docs_cache_model": {
@@ -1783,10 +1782,10 @@
     "spot_check": "46583838322 Build documentation 05:34:20-05:34:35Z"
   },
   "astro_category_last_checked": {
-    "evaluated_at": "2026-12-10T06:30:21Z",
-    "worker_run_id": "48487333897",
-    "correlation_id": "48486667799-5825",
-    "source_sha": "24743c86973af5a264df54f24bd5aa44e6f61003",
+    "evaluated_at": "2026-12-10T08:26:00Z",
+    "worker_run_id": "48503763009",
+    "correlation_id": "48503038847-5830",
+    "source_sha": "b1efd411678c0c8c5d23d7a6a09bdb469d0c0292",
     "window": "48480118499 (schedule, 24743c8) .. 48243840614 (push, 50a4e49); 19 success, 1 cancelled excluded (48453332802)",
     "build_docs_s": {
       "median": 18,
@@ -1797,7 +1796,7 @@
     },
     "exec_median_s": 638,
     "gate_15pct_s": 95.7,
-    "verdict": "not actionable (unchanged): Build documentation 2.8 pct of exec median; whole step removal saves 18 s, below 60 s and 15 pct gates; deploy depends on dist/"
+    "verdict": "not actionable (unchanged): Build documentation 2.8 pct of exec median; whole step removal saves 18 s, below 60 s and 15 pct gates; deploy depends on dist/; in-progress run 48504434820 excluded"
   },
   "reliability_blocker_latest": {
     "observed_at": "2026-12-02T12:34:15Z",
