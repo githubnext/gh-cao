@@ -31,7 +31,7 @@
   "retained_window_union": [
     {
       "start": "2026-12-07T20:12:35Z",
-      "end": "2026-12-09T21:15:59Z"
+      "end": "2026-12-10T00:36:07Z"
     }
   ],
   "fresh": {
@@ -62,5 +62,33 @@
       "p95": 1
     }
   },
-  "notes": "Strong workflow selection; no prevalence fit or change applied. Window overlap precludes pooling prior counts with these counts. Quantiles are unchanged versus the simulator."
+  "notes": "Strong workflow selection; no prevalence fit or change applied. Window overlap precludes pooling prior counts with these counts. Quantiles are unchanged versus the simulator.",
+  "latest_observation": {
+    "run_id": "48443735443",
+    "outcome": "no-change",
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "sample_size": 40,
+    "evidence_window": {
+      "start": "2026-12-09T18:58:58Z",
+      "end": "2026-12-10T00:36:07Z"
+    },
+    "quantiles": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 1,
+      "p95": 1
+    },
+    "simulator_quantiles": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 0,
+      "p95": 1
+    },
+    "simulator_seed": 17,
+    "simulator_sample_size": 1991,
+    "status": "blocked",
+    "notes": "Bernoulli p=0.375 in selected attempts (KS 0 on observed binary outcomes), simulator p=0.240080. All 15 scheduled successes publish exactly one issue, none of 25 Copilot PR successes publish; event and workflow are confounded. Do not tune the fleet fraction."
+  }
 }

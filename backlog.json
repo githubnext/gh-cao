@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "48430874814",
+  "run_id": "48443735443",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "One proposal: exact workflow-attempt read semantics. Keep the seeded workload unchanged; prefer realism next.",
+  "last_kind": "realism",
+  "notes": "One proposal: calibrate shell labels in historical usage traces. Keep issue publication rate blocked on cohort evidence; prefer API coverage next.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -75,9 +75,9 @@
       "title": "Fit session wall time including non-request intervals",
       "status": "blocked",
       "priority": 92,
-      "evidence": "45 identity-matched timed root sessions: p50/p95 291.93/517.60 s vs synthetic 162.37/533.74 s (44.4% low at p50). Preserve the proxy-cohort blocker and do not inflate idle.",
+      "evidence": "25 timed successful Copilot attempts: root wall p50/p95 291.95/568.48 s vs 162.37/533.74 s; avoid inflating idle to compensate for unmatched proxy workload.",
       "pr": null,
-      "run_id": "48430874814",
+      "run_id": "48443735443",
       "latest_comparison": {
         "run_id": "48386331097",
         "sample_size": 36,
@@ -282,7 +282,7 @@
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/actions/runs/{id}/attempts/{attempt}/logs",
       "status": "todo",
-      "priority": 50,
+      "priority": 86,
       "evidence": "History deliberately gives 404 for logs and supports evidence-gap handling only.",
       "pr": null
     },
@@ -414,7 +414,7 @@
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/actions/jobs/{id}/logs",
       "status": "todo",
-      "priority": 50,
+      "priority": 82,
       "evidence": "History deliberately gives 404; no runner-log text or redirect.",
       "pr": null
     },
@@ -615,11 +615,12 @@
       "id": "issue-publication-count",
       "kind": "realism",
       "title": "Calibrate issue publication rate without modeling adoption",
-      "status": "todo",
+      "status": "blocked",
       "priority": 83,
       "pr": null,
-      "run_id": "48415140554",
-      "evidence": "47 successful usage-bearing attempts, 10 with a published issue; all 10 scheduled and none of 37 pull-request attempts. Quantiles 0/1 still match and do not support a fleet-wide rate change."
+      "run_id": "48443735443",
+      "evidence": "Fresh 40 successes: 15/15 scheduled attempts publish an issue vs 0/25 PR attempts. The marginal is driven by workflow mix and the synthetic schedule trigger alone does not identify issue capability.",
+      "outcome": "blocked"
     },
     {
       "id": "repository-commit-list",
@@ -682,8 +683,8 @@
       "priority": 90,
       "status": "blocked",
       "pr": null,
-      "evidence": "Fresh pooled request p50/p95 14/29.5 (n=26) vs synthetic 12/30 (n=988); within 20%. Two source workflow groups differ (p50 7 vs 16) and neither maps to a separate synthetic workload. Need a stable, representative mapping before changing request volume.",
-      "run_id": "48375208610",
+      "evidence": "25 selected Copilot successes p50/p95 16/33.8 vs 12/31. Workflow medians 12 and 26 without a comparable workload mapping.",
+      "run_id": "48443735443",
       "latest_comparison": {
         "run_id": "48375208610",
         "sample_size": 26,
@@ -857,9 +858,9 @@
       "title": "Fit summed proxy time by synthetic session workload cohort",
       "status": "blocked",
       "priority": 91,
-      "evidence": "Routed successful sessions still show a 42% low proxy-time p50; the source sample is two workflow cohorts only. Isolate workload mixture and collect additional cohorts before fitting the proxy clock.",
+      "evidence": "25 identity-matched Copilot successes: summed proxy p50/p95 269.41/569.35 s vs 131.38/419.17 s. Two selected workflow cohorts have proxy medians 212.12/399.02 s. Workload mapping remains unresolved.",
       "pr": null,
-      "run_id": "48262346399",
+      "run_id": "48443735443",
       "latest_comparison": {
         "evidence_n": 27,
         "synthetic_n": 4162,
@@ -938,8 +939,8 @@
       "status": "todo",
       "priority": 76,
       "pr": null,
-      "run_id": "48415140554",
-      "evidence": "37 selected successful Copilot attempts with a unique root numTurns: 12/20 at p50/p95 vs prior synthetic 12/26. Validate workload/counter comparability before refitting.",
+      "run_id": "48443735443",
+      "evidence": "25 successful Copilot root-result p50/p95 13/27.2 vs synthetic 12/26; no new count fit justified.",
       "latest_comparison": {
         "run_id": "48375208610",
         "sample_size": 15,
@@ -960,8 +961,8 @@
       "status": "todo",
       "priority": 76,
       "pr": null,
-      "run_id": "48415140554",
-      "evidence": "37 selected successful Copilot attempts: unique start IDs across all agents p50/p95 25/41.4 vs prior synthetic 24/41; root and child-agent scopes still need matched validation.",
+      "run_id": "48443735443",
+      "evidence": "25 successful Copilot attempts: all-agent p50/p95 30/45.4, root-only 29/41, root-only simulator 24/41. Keep child-agent and root scopes separate.",
       "latest_comparison": {
         "run_id": "48222206510",
         "sample_size": 38,
@@ -1098,16 +1099,16 @@
       "title": "Calibrate elapsed time across workflow and outcome cohorts",
       "status": "todo",
       "priority": 79,
-      "evidence": "45 matched successful timed UAS attempts: elapsed p50/p95 810/1038.6 s vs 651.9/1070.1 s (19.5% low at p50). Unpaired and non-success clocks still differ in grain; 5 selected failures are insufficient to calibrate a population.",
+      "evidence": "25 matched successful timed Copilot attempts: p50/p95 806/1027.2 s vs 658.9/1095.2 s; within 20%, and 3 matched failures do not justify an outcome calibration.",
       "pr": null,
-      "run_id": "48430874814"
+      "run_id": "48443735443"
     },
     {
       "id": "applied-safe-output-receipt-artifact",
       "kind": "api-surface",
       "title": "Simulate an applied safe-output receipt archive",
       "status": "todo",
-      "priority": 50,
+      "priority": 84,
       "evidence": "Native Value collector needs list/detail/ZIP agreement for the safe-outputs-items archive and a bounded safe-output-items.jsonl applied receipt. Usage ZIP support does not exercise this contract.",
       "run_id": "48362465445",
       "pr": null
@@ -1161,6 +1162,17 @@
       "evidence": "GitHub App adapter revokes scoped installation tokens and accepts already-invalid 401 as cleanup success. No simulator lifecycle or revocation response is modeled.",
       "pr": null,
       "run_id": "48430874814"
+    },
+    {
+      "id": "uas-shell-tool-mix",
+      "kind": "realism",
+      "title": "Calibrate shell tool labels in synthetic UAS traces",
+      "status": "done",
+      "priority": 98,
+      "evidence": "25 matched successes, 359 of 660 paired root tools shell-classified. Observed shell count p50/p95 14/25.4; synthetic 0/0 before and 12/25 after. Count-CDF fit distance 0.0922.",
+      "pr": "[simulator-realism] Calibrate shell tool labels in synthetic UAS traces",
+      "run_id": "48443735443",
+      "outcome": "proposed"
     }
   ]
 }

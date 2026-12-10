@@ -174,5 +174,33 @@
       "method": "in-sample KS, including jump limits",
       "value": 0.078
     }
+  },
+  "latest_observation": {
+    "run_id": "48443735443",
+    "outcome": "no-change",
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "sample_size": 25,
+    "evidence_window": {
+      "start": "2026-12-09T19:21:58Z",
+      "end": "2026-12-09T23:08:27Z"
+    },
+    "quantiles": {
+      "p5": 461600,
+      "p25": 614000,
+      "p50": 806000,
+      "p75": 889000,
+      "p95": 1027200
+    },
+    "simulator_quantiles": {
+      "p5": 488411,
+      "p25": 564977,
+      "p50": 658875,
+      "p75": 791191,
+      "p95": 1095220
+    },
+    "simulator_seed": 17,
+    "simulator_sample_size": 1991,
+    "status": "diagnostic",
+    "notes": "Matched timed successful Copilot attempts; elapsed minus root wall is not a queue time. Elapsed/agent wall Pearson 0.966. Simulated p50 differs by -18.3% and p95 by +6.6%."
   }
 }

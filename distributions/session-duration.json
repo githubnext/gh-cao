@@ -91,5 +91,33 @@
       "method": "in-sample KS, including jump limits",
       "value": 0.0836
     }
+  },
+  "latest_observation": {
+    "run_id": "48443735443",
+    "outcome": "no-change",
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "sample_size": 25,
+    "evidence_window": {
+      "start": "2026-12-09T19:21:58Z",
+      "end": "2026-12-09T23:08:27Z"
+    },
+    "quantiles": {
+      "p5": 17171.6,
+      "p25": 189188,
+      "p50": 291945,
+      "p75": 408922,
+      "p95": 568481
+    },
+    "simulator_quantiles": {
+      "p5": 34684,
+      "p25": 90583,
+      "p50": 162365,
+      "p75": 274779,
+      "p95": 533741
+    },
+    "simulator_seed": 17,
+    "simulator_sample_size": 4033,
+    "status": "diagnostic",
+    "notes": "Latest matched successful Copilot root results, native durationMs. Baseline from seed 17, n=4033 (unchanged clocks). Most of the gap is summed proxy wall time, not idle."
   }
 }

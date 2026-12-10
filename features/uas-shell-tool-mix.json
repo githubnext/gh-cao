@@ -1,0 +1,61 @@
+{
+  "id": "uas-shell-tool-mix",
+  "kind": "realism",
+  "run_id": "48443735443",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Calibrate shell tool labels in synthetic UAS traces",
+  "source_repositories": [
+    "One canonical public gh-aw upstream; coordinate omitted for privacy"
+  ],
+  "evidence_window": {
+    "start": "2026-12-09T19:21:58Z",
+    "end": "2026-12-09T23:08:27Z",
+    "basis": "Actions creation time of successful Copilot attempts with a unique matching usage artifact and version-1 UAS. Count agent-phase root tool.execution_start by distinct toolCallId with exactly one matching call identity at completion; classify shell by the native projection rule."
+  },
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "notes": "Use independent seeded Pólya urn draws and sample shell-labelled local slots without replacement; cap the shell count at existing local call capacity, preserving remote observations and all clocks. Other local tools retain the generic label. The fit describes a bounded historical Copilot fixture, not enterprise-wide or non-success prevalence.",
+  "sample_size": 25,
+  "goodness_of_fit": {
+    "method": "In-sample maximum count-CDF distance, combining fitted conditional PMFs at the observed paired-tool totals",
+    "cdf_distance": 0.0922,
+    "binomial_cdf_distance": 0.1101,
+    "negative_log_likelihood": 71.664,
+    "binomial_negative_log_likelihood": 90.115,
+    "notes": "No held-out claims. The observed sample spans two selected workflow cohorts, 12 and 13 attempts."
+  },
+  "measurements": {
+    "sample_size": 1991,
+    "scenario_seed": 17,
+    "quantiles_before": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 0,
+      "p95": 0
+    },
+    "quantiles_after": {
+      "p5": 3,
+      "p25": 7,
+      "p50": 12,
+      "p75": 18,
+      "p95": 25
+    },
+    "pearson_shell_vs_total": {
+      "observed": 0.7018,
+      "before": null,
+      "after": 0.776
+    }
+  },
+  "validation": [
+    "gofmt -l ./internal/simulator (empty)",
+    "go vet ./internal/simulator/... (passed)",
+    "go test ./internal/simulator/... ./internal/collectnative/... ./cmd/cao-dashboard/... (passed)"
+  ],
+  "history": [
+    {
+      "run_id": "48443735443",
+      "outcome": "proposed",
+      "summary": "Synthetic local shell telemetry now projects as canonical bash through both native trace adapters. No API change."
+    }
+  ]
+}

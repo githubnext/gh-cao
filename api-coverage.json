@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "81cc553645dccbdbc96f8661c68d195abc4a4537",
-  "run_id": "48430874814",
+  "source_sha": "01a12c9a5cd5810e6f34a49d6ba4ad99f8729fc3",
+  "run_id": "48443735443",
   "outcome": "proposed",
-  "scan": "Prior source SHA is not available in the shallow checkout. Refreshed against the current native collector, GitHub adapter, server and CLI routes. Recorded SDK redelivery and revocation gaps and updated the exact-attempt read contract along with its simulator source locations.",
+  "scan": "Compared the prior source SHA with the checked-out SHA via the GitHub compare API because the local history is shallow. Three relevant files changed: the exact historical attempt route, its history helper and tests. Confirmed the recorded exact-attempt 304/404/405, quota and fault behavior. Cross-checked collector, GitHub adapter, server and CLI routes; no newly consumed endpoint identified. This proposal changes only UAS payload labelling.",
   "common_http": {
     "faults": [
       "healthy",
@@ -373,7 +373,13 @@
         "server/internal/collectnative/trace.go",
         "server/internal/collectnative/traces.go"
       ],
-      "coverage": "Shared generator for direct TraceService and HTTP ZIP. Agent-phase proxy request counts are generated separately from assistant turns; outputTokens and successful request AI Credits are calibrated without changing the UAS envelope. Session wall time now includes fitted three-part idle timing through the same event clock used for safe-output object timestamps. Successful traces use a fitted two-regime exclusive tool-time budget; schema is unchanged. Successful routed sessions calibrate proxy output-token throughput by mean proxy seconds per request, retaining the original request latencies and UAS schema."
+      "coverage": "Shared generator for direct TraceService and HTTP ZIP. Agent-phase proxy request counts are generated separately from assistant turns; outputTokens and successful request AI Credits are calibrated without changing the UAS envelope. Session wall time now includes fitted three-part idle timing through the same event clock used for safe-output object timestamps. Successful traces use a fitted two-regime exclusive tool-time budget; schema is unchanged. Successful routed sessions calibrate proxy output-token throughput by mean proxy seconds per request, retaining the original request latencies and UAS schema. Successful historical Copilot traces distinguish shell starts from other local tools using a conditional beta-binomial count; both trace adapters share the label draw and the UAS schema is unchanged.",
+      "simulator_sources": [
+        "server/internal/simulator/history_artifact.go",
+        "server/internal/simulator/history_session.go",
+        "server/internal/simulator/history_shell_tools.go",
+        "server/internal/simulator/traces.go"
+      ]
     },
     {
       "endpoint": "Auxiliary gh-aw archives: experiment assignments, native logs, and token-usage member variants",
@@ -752,7 +758,7 @@
       "consuming_sources": [
         "server/internal/collectnative/inventory_source.go"
       ],
-      "coverage": "Ingestion history GET takes a full lowercase SHA from the same repository branch head or workflow history. Returns Git-shaped commit, parent and tree identities, actor and timestamp. Strong body ETag, weak/list/wildcard If-None-Match, 304, 404/405, shared rate headers/quota and fault windows, no pagination. Tree SHA is synthetic; it resolves through the historical Git tree route; blob and ref reads remain unsupported. Gateway/Fleet unchanged.",
+      "coverage": "Ingestion history GET takes a full lowercase SHA from the same repository branch head or workflow history. Returns Git-shaped commit, parent and tree identities, actor and timestamp. Strong body ETag, weak/list/wildcard If-None-Match, 304, 404/405, shared rate headers/quota and fault windows, no pagination. Tree SHA is synthetic; it resolves through the historical Git tree route; blob reads are separately covered; ref reads remain unsupported in history. Gateway/Fleet unchanged.",
       "backlog_id": "git-commit-object",
       "simulator_sources": [
         "server/internal/simulator/api.go",
@@ -806,5 +812,5 @@
       "backlog_id": "installation-token-revocation"
     }
   ],
-  "proposed_feature": "workflow-attempt-read-contract"
+  "proposed_feature": "uas-shell-tool-mix"
 }

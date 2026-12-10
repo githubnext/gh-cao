@@ -84,8 +84,36 @@
   "retained_window_union": [
     {
       "start": "2026-12-08T17:00:15Z",
-      "end": "2026-12-09T20:59:43Z"
+      "end": "2026-12-09T23:08:27Z"
     }
   ],
-  "notes": "Overlapping windows are retained as time coverage only; aggregate values were not double-counted. Counter availability and mixed workloads still need broader validation."
+  "notes": "Overlapping windows are retained as time coverage only; aggregate values were not double-counted. Counter availability and mixed workloads still need broader validation.",
+  "latest_observation": {
+    "run_id": "48443735443",
+    "outcome": "no-change",
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "sample_size": 25,
+    "evidence_window": {
+      "start": "2026-12-09T19:21:58Z",
+      "end": "2026-12-09T23:08:27Z"
+    },
+    "quantiles": {
+      "p5": 5,
+      "p25": 11,
+      "p50": 13,
+      "p75": 20,
+      "p95": 27.2
+    },
+    "simulator_quantiles": {
+      "p5": 4,
+      "p25": 8,
+      "p50": 12,
+      "p75": 16,
+      "p95": 26
+    },
+    "simulator_seed": 17,
+    "simulator_sample_size": 1991,
+    "status": "diagnostic",
+    "notes": "One numeric root numTurns per successful Copilot attempt. P50 and p95 are within 20%; two workflow cohorts differ in the latest window."
+  }
 }

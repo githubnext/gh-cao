@@ -88,8 +88,36 @@
     },
     {
       "start": "2026-12-09T15:15:23Z",
-      "end": "2026-12-09T20:59:43Z"
+      "end": "2026-12-09T23:08:27Z"
     }
   ],
-  "notes": "Overlapping windows are retained as time coverage only; aggregate values were not double-counted."
+  "notes": "Overlapping windows are retained as time coverage only; aggregate values were not double-counted.",
+  "latest_observation": {
+    "run_id": "48443735443",
+    "outcome": "no-change",
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "sample_size": 25,
+    "evidence_window": {
+      "start": "2026-12-09T19:21:58Z",
+      "end": "2026-12-09T23:08:27Z"
+    },
+    "quantiles": {
+      "p5": 9.4,
+      "p25": 21,
+      "p50": 30,
+      "p75": 39,
+      "p95": 45.4
+    },
+    "simulator_quantiles": {
+      "p5": 8,
+      "p25": 15,
+      "p50": 24,
+      "p75": 33,
+      "p95": 41
+    },
+    "simulator_seed": 17,
+    "simulator_sample_size": 1991,
+    "status": "diagnostic",
+    "notes": "Distinct agent-phase tool start IDs across all agents. A root-only simulator is 20% low at p50; the fresh matched root-only p50/p95 is 29/41. Do not retrofit child-agent counts into the root budget."
+  }
 }
