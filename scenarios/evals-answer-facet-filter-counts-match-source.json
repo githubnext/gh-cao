@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "evals-answer-facet-filter-counts-match-source",
+  "area": "experiments-evals-graders",
+  "task": "On Evals, filter the observations table by Answer (YES, NO, UNKNOWN), load all rows and compare counts with the chart and the eval-observations source",
+  "persona": "Reliability engineer counting how many eval observations answered NO",
+  "expected": "Filtered counts sum to the total and match the distribution chart and the canonical source",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "eval-answer-facet",
+    "path": "evals-table-answer-facet-url-filter",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "evals-table-sort-answer-load-more",
+  "status": "active",
+  "created_run_id": "48540071398",
+  "runs": [
+    {
+      "run_id": "48540071398",
+      "source_sha": "3aee57ef2d5f4e58b9a8265ff194ddf0044f7dd1",
+      "evaluated_at": "2026-12-10-12-15-00",
+      "outcome": "pass",
+      "note": "YES 56, NO 9, UNKNOWN 5 = 70; matches source and chart; no error spans."
+    }
+  ]
+}
