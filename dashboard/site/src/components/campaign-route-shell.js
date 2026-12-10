@@ -170,10 +170,12 @@ export function renderCampaignRouteShell(context, config) {
  * @returns {{ href: string, label: string } | null}
  */
 function campaignTitleLink(campaignName, workflows) {
+  let linkedCount = 0;
   for (const workflow of workflows) {
     const repositoryLink = findLink(workflow, 'repository-link');
     const repositoryHref = repositoryLink?.externalHref ?? repositoryLink?.href;
     if (!repositoryHref || repositoryHref.startsWith('#')) continue;
+    linkedCount += 1;
     const href = campaignFolderHref(repositoryHref, text(workflow['campaign-readme-path']));
     if (href) {
       return {
@@ -182,6 +184,7 @@ function campaignTitleLink(campaignName, workflows) {
       };
     }
   }
+  debugCampaignRouteShell({ event: 'title-link-unresolved', workflowCount: workflows.length, linkedCount });
   return null;
 }
 
