@@ -23,54 +23,72 @@ func NewTraceService(scenario Scenario) (collectnative.TraceService, error) {
 	return traceService{scenario: scenario}, nil
 }
 
-func (s traceService) run(identity collectnative.Identity) (HistoricalRun, error) {
+func (s traceService) run(identity collectnative.Identity) (int, HistoricalRun, error) {
 	name, found := strings.CutPrefix(identity.Repository, "simulator/repo-")
 	if !found || identity.Validate() != nil || identity.Attempt != 1 {
-		return HistoricalRun{}, collectnative.ErrIdentity
+		return 0, HistoricalRun{}, collectnative.ErrIdentity
 	}
 	index, err := s.scenario.historyRepository(name)
 	if err != nil || identity.Repository != repositoryName(index-1) ||
 		index == 1 && (s.scenario.DeleteRepositories || s.scenario.RemoveRepositories || s.scenario.RenameRepositories) {
-		return HistoricalRun{}, collectnative.ErrIdentity
+		return 0, HistoricalRun{}, collectnative.ErrIdentity
 	}
 	offset, ok := historyRunOffset(strconv.FormatInt(identity.RunID, 10), index,
 		s.scenario.History.Days*s.scenario.History.RunsPerDay)
 	if !ok {
-		return HistoricalRun{}, collectnative.ErrIdentity
+		return 0, HistoricalRun{}, collectnative.ErrIdentity
 	}
-	return s.scenario.HistoricalRun(index-1, offset), nil
+	return index, s.scenario.HistoricalRun(index-1, offset), nil
 }
 
 func (s traceService) DiscoverTraces(ctx context.Context, run collectnative.Run, visit func(collectnative.TraceReference) error) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	historical, err := s.run(run.Identity)
+	index, historical, err := s.run(run.Identity)
 	if err != nil {
 		return err
 	}
 	if _, expired := s.scenario.History.historyArchiveExpiry(historical); expired {
 		return nil
 	}
-	return visit(collectnative.TraceReference{Identity: run.Identity, Key: strconv.FormatInt(run.RunID, 10), Source: "usage"})
+	if err := visit(collectnative.TraceReference{Identity: run.Identity, Key: strconv.FormatInt(run.RunID, 10), Source: "usage"}); err != nil {
+		return err
+	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if receipt, exists := s.scenario.historyReceiptArtifact(index, historical); exists {
+		return visit(collectnative.TraceReference{Identity: run.Identity, Key: strconv.FormatInt(receipt.id, 10), Source: receipt.name})
+	}
+	return nil
 }
 
 func (s traceService) DownloadTrace(ctx context.Context, reference collectnative.TraceReference) (collectnative.TraceBundle, error) {
 	if err := ctx.Err(); err != nil {
 		return collectnative.TraceBundle{}, err
 	}
-	if reference.Source != "usage" || reference.Key != strconv.FormatInt(reference.RunID, 10) {
-		return collectnative.TraceBundle{}, collectnative.ErrIdentity
-	}
-	run, err := s.run(reference.Identity)
+	index, run, err := s.run(reference.Identity)
 	if err != nil {
 		return collectnative.TraceBundle{}, err
+	}
+	artifact := usageHistoryArtifact(run)
+	if reference.Source == historyReceiptName {
+		var exists bool
+		if artifact, exists = s.scenario.historyReceiptArtifact(index, run); !exists {
+			return collectnative.TraceBundle{}, collectnative.ErrIdentity
+		}
+	}
+	if reference.Source != artifact.name || reference.Key != strconv.FormatInt(artifact.id, 10) {
+		return collectnative.TraceBundle{}, collectnative.ErrIdentity
 	}
 	if _, expired := s.scenario.History.historyArchiveExpiry(run); expired {
 		return collectnative.TraceBundle{}, errHistoryArtifactExpired
 	}
-	files, err := historyUsageFiles(reference.Repository, run, s.scenario.Seed)
-	if err != nil {
+	var files map[string][]byte
+	if artifact.kind != "" {
+		files = artifact.receiptFiles(reference.Repository, run)
+	} else if files, err = historyUsageFiles(reference.Repository, run, s.scenario.Seed); err != nil {
 		return collectnative.TraceBundle{}, err
 	}
 	size := 0

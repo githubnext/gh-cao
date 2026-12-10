@@ -187,7 +187,7 @@ func TestSyntheticHistoryServesNativeCollectionEndpoints(t *testing.T) {
 	var artifacts struct {
 		Artifacts []any `json:"artifacts"`
 	}
-	get(fmt.Sprintf("/repos/simulator/repo-00002/actions/runs/%d/artifacts?per_page=100&page=1", run.ID), &artifacts)
+	get(fmt.Sprintf("/repos/simulator/repo-00002/actions/runs/%d/artifacts?per_page=100&page=1&name=usage", run.ID), &artifacts)
 	var jobs struct {
 		Jobs []struct {
 			ID         int64   `json:"id"`
