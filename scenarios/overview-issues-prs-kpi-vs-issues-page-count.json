@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "overview-issues-prs-kpi-vs-issues-page-count",
+  "area": "overview",
+  "task": "On Overview read the Issues & PRs KPI, follow it to the Issues page and check the page lists the same number of retained safe outputs",
+  "persona": "Engineering manager reconciling the Overview Issues & PRs counter with the evidence page",
+  "expected": "Issues page lists the same retained safe outputs as the KPI, or states that pull requests are excluded",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "issues-prs-kpi-count",
+    "path": "overview-kpi-to-issues-page",
+    "data_condition": "issues-plus-one-pull-request"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "overview-kpi-card-drilldown-links",
+  "status": "active",
+  "created_run_id": "48586301283",
+  "runs": [
+    {
+      "run_id": "48586301283",
+      "source_sha": "a6d4e40e207534793f7d14447462a7732829edab",
+      "evaluated_at": "2026-12-10-16-45-00",
+      "outcome": "blocked",
+      "note": "KPI shows 14 (13 issues + 1 PR in $issues) but Issues page lists 13 issues only (issue-safe-outputs filters is-pull-request=false) with no note; fix is in dashboard-fragments, outside allowed files."
+    }
+  ]
+}
