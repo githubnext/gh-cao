@@ -139,4 +139,41 @@ describe('CLI action command templates', () => {
     vi.doUnmock('../../src/debug.js');
     vi.resetModules();
   });
+
+  it.each([
+    ['', 0],
+    ['?debug=cli-action-template', 3],
+    ['?debug=*,-cli-action-template', 0]
+  ])('logs context rejections without their values for debug query %j', async (search, expected) => {
+    const output = { debug: vi.fn() };
+    vi.doMock('../../src/debug.js', async () => {
+      const actual = /** @type {typeof import('../../src/debug.js')} */ (
+        await vi.importActual('../../src/debug.js')
+      );
+      return {
+        ...actual,
+        createDebug: (/** @type {string} */ category) => actual.createDebug(category, { search: () => search, output })
+      };
+    });
+    vi.resetModules();
+    const module = await import('../../src/cli-action-template.js');
+
+    expect(() => module.validateCliActionUrl('https://user:SECRET@example.test/')).toThrow('CAO URL');
+    expect(() => module.validateCliActionUrl('https://example.test/?token=SECRET')).toThrow('CAO URL');
+    expect(() => module.cliActionTemplateContext({ repository: 'SECRET repo' })).toThrow('OWNER/REPOSITORY');
+    expect(module.validateCliActionUrl('https://example.test/path')).toBe('https://example.test/path/');
+
+    expect(output.debug).toHaveBeenCalledTimes(expected);
+    if (expected > 0) {
+      expect(output.debug.mock.calls).toEqual([
+        ['[cao:cli-action-template]', { event: 'url-rejected', reason: 'unsafe-characters-or-length' }],
+        ['[cao:cli-action-template]', { event: 'url-rejected', reason: 'unsafe-characters-or-length' }],
+        ['[cao:cli-action-template]', { event: 'context-rejected', field: 'cao-repository', reason: 'invalid-slug' }]
+      ]);
+      expect(JSON.stringify(output.debug.mock.calls)).not.toContain('SECRET');
+    }
+
+    vi.doUnmock('../../src/debug.js');
+    vi.resetModules();
+  });
 });
