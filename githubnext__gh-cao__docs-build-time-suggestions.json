@@ -1,30 +1,7 @@
 {
- "source_sha": "e1f901e",
- "next_category": "Astro documentation generation",
+ "source_sha": "d077238",
+ "next_category": "reusable dashboard generation",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-11T11:18:08Z",
-   "worker_run_id": "48771344461",
-   "correlation_id": "48770671719-5909",
-   "category": "Astro documentation generation",
-   "evidence_run_ids": [
-    "48721164960",
-    "48710832606",
-    "48705238141",
-    "48705145527",
-    "48698940156",
-    "48691088881",
-    "48690292079",
-    "48608451950",
-    "48579606344",
-    "48574500727",
-    "48512128957",
-    "48504508376",
-    "48504434820"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window: latest 20 completed docs.yml runs, 48721164960 (schedule, a238aa3, 2026-12-11T05:30:22Z) .. 48504434820 (push, 710dbc1, 2026-12-10T08:25:16Z); no newer completed or in-progress run at evaluation; 13 success analysed; excluded 48598710949 (attempt-1 Pages 500, attempt-2 deploy-only rerun), 48620098454 and 48512172389 (media-gate failures), cancelled 48690969644, 48690944727, 48690624782, 48690456525. Build documentation median 19 s, p90 24 (nearest rank, n 13, min 14, max 24) = 3.1 pct of exec median 609 s; 15 pct gate 91.35 s and 60 s gate both unmet; whole-step removal saves at most 19 s and deploy needs dist/. Live Jobs API spot check 48721164960 Build documentation 15 s (05:31:08-05:31:23Z) matches stored row. Build-job sub-step split unmeasured (job logs HTTP 403 DIFC; not retried). docs.yml last changed 0af9724 (2026-12-04, before window); astro 7.4.13 and docs:build script unchanged at a238aa3. Open #22341 (OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z) not re-proposed. Next category: reusable dashboard generation."
-  },
   {
    "evaluated_at": "2026-12-11T11:35:00Z",
    "worker_run_id": "48774154989",
@@ -664,6 +641,29 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged since 19:19Z). Window: latest 20 completed docs.yml runs, 48811585137 (push, e1f901e, 2026-12-11T15:16:08Z) .. 48512128957 (push, ff11233, 2026-12-10T09:12:19Z); 13 success analysed; excluded 48598710949 (attempt-2 deploy-only rerun), 48620098454 and 48512172389 (failures), cancelled 48690969644, 48690944727, 48690624782, 48690456525. Live at 20:53Z: no completed docs.yml run newer than 48811585137; main d077238 is one commit ahead of source e1f901e (touches docs/setup-reference.md, which matches the docs/** trigger, plus Go CLI and ADR files; no lockfile); its run 48873413550 is in progress and excluded. Recomputed from run_timings (no job or log reads): dependency sum (setup-node+install+setup-go+Playwright) median 61 s, p90 nearest-rank 83 s = 10.0 pct of exec median 609 s; 15 pct gate 91.35 s unmet; Playwright median 37 s alone is below the 60 s gate; whole-phase removal infeasible (npm ci required). Playwright 1467 s on successful 48811585137 is the single outlier in the window; medians unchanged. Live node-cache key b43f8e33 still listed (created 2026-12-09T11:03:23Z, 215.45 MiB). No suggestion; next_category advanced to Astro documentation generation."
+  },
+  {
+   "evaluated_at": "2026-12-11T21:20:56Z",
+   "worker_run_id": "48877191172",
+   "correlation_id": "48876439519-5939",
+   "category": "Astro documentation generation",
+   "evidence_run_ids": [
+    "48873413550",
+    "48811585137",
+    "48784127470",
+    "48721164960",
+    "48710832606",
+    "48705238141",
+    "48705145527",
+    "48698940156",
+    "48691088881",
+    "48690292079",
+    "48608451950",
+    "48579606344",
+    "48574500727"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window: 48873413550 .. 48512172389 (latest 20 completed docs.yml runs; 13 success analysed). Build documentation median 19 s, p90 23 (nearest rank, n 13, min 14, max 24) = 3.1 pct of exec median 609 s; 60 s and 15 pct (91.35 s) gates unmet; whole-step removal saves at most 19 s and deploy needs dist/. New run 48873413550 (push, d077238) Jobs API: Build documentation 19 s (20:53:46-20:54:05Z). Source d077238 = main; one commit after e1f901e (docs/setup-reference.md, build-consumed docs/** push). No in-progress docs.yml run; only stale queued 37642403569 (outside window). Sub-step split unmeasured (job logs 403 DIFC earlier; not retried). Next category: reusable dashboard generation."
   }
  ],
  "docs_cache_model": {
@@ -810,23 +810,23 @@
    "build_docs_s"
   ],
   "note": "Jobs API step timestamps; queue = run created to build start; exec = build start to deploy end; capture = populated-dashboard gate inside build; build_docs_s = Build documentation step. Rows hold only the current 13-success window (older rows pruned to bound file size; their medians are in prior evaluations).",
-  "evaluated_at": "2026-12-11T16:25:27Z",
-  "worker_run_id": "48823544606",
-  "correlation_id": "48822514140-5924",
+  "evaluated_at": "2026-12-11T21:20:56Z",
+  "worker_run_id": "48877191172",
+  "correlation_id": "48876439519-5939",
   "summary": {
    "n": 13,
    "exec_median": 609,
-   "exec_p90": 758,
+   "exec_p90": 871,
    "capture_median": 274,
-   "capture_p90": 363,
+   "capture_p90": 359,
    "build_docs_median": 19,
-   "build_docs_p90": 24,
+   "build_docs_p90": 23,
    "queue_median": 6,
    "queue_p90": 197,
    "media_median": 164,
    "pw_median": 37,
-   "pw_p90": 56,
-   "window": "48811585137 .. 48512128957 (latest 20 completed; 13 success; excluded 48598710949 attempt-1 Pages 500 and attempt-2 deploy-only rerun, 48620098454 and 48512172389 failures, cancelled 48690969644, 48690944727, 48690624782, 48690456525; 48504508376 slid out of window)"
+   "pw_p90": 336,
+   "window": "48873413550 .. 48512172389 (latest 20 completed; 13 success; excluded 48598710949 attempt-2 deploy-only rerun, 48620098454 and 48512172389 failures, cancelled 48690969644, 48690944727, 48690624782, 48690456525; 48512128957 slid out)"
   },
   "rows": [
    [
@@ -1010,26 +1010,6 @@
     22
    ],
    [
-    "48512128957",
-    "push",
-    "success",
-    "ff11233",
-    3,
-    706,
-    26,
-    3,
-    15,
-    0,
-    9,
-    43,
-    197,
-    365,
-    2,
-    15,
-    726,
-    24
-   ],
-   [
     "48721164960",
     "schedule",
     "success",
@@ -1088,6 +1068,26 @@
     18,
     2154,
     23
+   ],
+   [
+    "48873413550",
+    "push",
+    "success",
+    "d077238",
+    3,
+    840,
+    25,
+    2,
+    10,
+    0,
+    9,
+    336,
+    158,
+    261,
+    2,
+    27,
+    871,
+    19
    ]
   ],
   "window": "48705238141 .. 48468943105 (latest 20 completed; 13 success; excluded 4 cancelled, 48620098454 and 48512172389 media-gate failures, 48598710949 attempt-1 deploy failure)"
@@ -1386,9 +1386,9 @@
   "finding": "main exact key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 07:16:28Z; no save since creation, so every window run restored it; lock files last changed 7c8faf4 (2026-11-13)"
  },
  "window_current": {
-  "set_at": "2026-12-11T20:54:25Z",
-  "worker_run_id": "48872735496",
-  "window": "48811585137 .. 48512128957 (latest 20 completed; 13 success; excluded 48598710949, 48620098454, 48512172389, cancelled 48690969644, 48690944727, 48690624782, 48690456525)"
+  "set_at": "2026-12-11T21:20:56Z",
+  "worker_run_id": "48877191172",
+  "window": "48873413550 .. 48512172389 (latest 20 completed; 13 success; excluded 48598710949 attempt-2 deploy-only rerun, 48620098454 and 48512172389 failures, cancelled 48690969644, 48690944727, 48690624782, 48690456525; 48512128957 slid out)"
  },
  "scheduling_live_check": {
   "observed_at": "2026-11-29T17:18:00Z",
@@ -1468,14 +1468,14 @@
   "spot_check": "46583838322 Build documentation 05:34:20-05:34:35Z"
  },
  "astro_category_last_checked": {
-  "evaluated_at": "2026-12-11T19:36:49Z",
-  "worker_run_id": "48859368688",
-  "correlation_id": "48858195041-5934",
-  "source_sha": "e1f901e",
-  "window": "48811585137 .. 48512128957 (latest 20 completed; 13 success)",
+  "evaluated_at": "2026-12-11T21:20:56Z",
+  "worker_run_id": "48877191172",
+  "correlation_id": "48876439519-5939",
+  "source_sha": "d077238",
+  "window": "48873413550 .. 48512172389 (latest 20 completed; 13 success; excluded 48598710949 attempt-2 deploy-only rerun, 48620098454 and 48512172389 failures, cancelled 48690969644, 48690944727, 48690624782, 48690456525; 48512128957 slid out)",
   "build_docs_s": {
    "median": 19,
-   "p90": 24,
+   "p90": 23,
    "n": 13
   },
   "exec_median_s": 609,
@@ -1561,7 +1561,7 @@
   "exec_p90_s": 758,
   "dependency_sum_median_s": 61,
   "dependency_sum_p90_s": 83,
-  "dep_share_pct": 10.0,
+  "dep_share_pct": 10,
   "setup_node_median_s": 4,
   "install_median_s": 12,
   "setup_go_median_s": 8,
@@ -1667,26 +1667,22 @@
    "exec_s"
   ],
   "note": "Jobs API step timestamps; removable = handoff + Configure Pages + Upload Pages artifact + deploy Set up job; evidence = Preserve documentation media evidence; completed rows immutable. Holds the current 13-success window only (older rows pruned to bound file size; their medians are in prior evaluations).",
-  "evaluated_at": "2026-12-11T16:25:27Z",
-  "worker_run_id": "48823544606",
+  "evaluated_at": "2026-12-11T21:20:56Z",
+  "worker_run_id": "48877191172",
   "summary": {
    "n": 13,
    "exec_median": 609,
-   "exec_p90": 758,
+   "exec_p90": 871,
    "removable_median": 11,
    "removable_p90": 18,
-   "removable_max": 39,
    "evidence_median": 9,
    "evidence_p90": 12,
    "combined_median": 21,
    "combined_p90": 27,
    "deploy_pages_median": 7,
-   "deploy_pages_p90": 15,
-   "deploy_pages_max": 69,
-   "removable_pct_of_exec_median": 1.5,
-   "combined_pct_of_exec_median": 3.4,
-   "gate_15pct_s": 91.3,
-   "window": "48811585137 .. 48512128957 (13 success; same exclusions as run_timings)"
+   "deploy_pages_p90": 23,
+   "gate_15pct_s": 91.35,
+   "window": "48873413550 .. 48574500727 (13 success; same exclusions)"
   },
   "rows": [
    [
@@ -1789,17 +1785,6 @@
     690
    ],
    [
-    "48512128957",
-    5,
-    0,
-    3,
-    1,
-    13,
-    12,
-    9,
-    726
-   ],
-   [
     "48721164960",
     4,
     1,
@@ -1831,6 +1816,17 @@
     11,
     11,
     2154
+   ],
+   [
+    "48873413550",
+    4,
+    0,
+    2,
+    1,
+    23,
+    9,
+    7,
+    871
    ]
   ]
  },
