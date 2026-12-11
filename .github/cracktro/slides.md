@@ -81,16 +81,47 @@ CAO, The product, none, Router
 
 #### Summary
 
-Installing the extension and running one dashboard command starts a local Go server and PostgreSQL that refresh every 5 minutes over a bounded 48-hour window.
+Three gh commands start a local PostgreSQL and Go server that read GitHub with your own access, refresh every 5 minutes and run for at most 48 hours, with no CAO cloud setup.
 
 #### Keywords
 
-CAO, The product, none, Scenario console
+CAO, The product, local dashboard, gh cao dashboard, gh extension install, gh auth status, PostgreSQL, Docker, Podman, Go server, loopback, five-minute refresh, 48-hour session, partial coverage, terminal
 
 #### Captions
 
-- Evaluation must start cheaply.
-- Installing the extension and running one dashboard command starts a local Go server and PostgreSQL that refresh every 5 minutes over a bounded 48-hour window.
+- Say I lead a platform team and just want a first look. What do I have to deploy?
+- Nothing in the cloud. Check your GitHub login, install the extension, then run one dashboard command against a repository.
+- So the dashboard lives on my laptop. Does that mean it works offline?
+- No, it reads GitHub live with your own access. Docker or Podman starts PostgreSQL, a small server listens only on your machine, and fresh evidence arrives every five minutes.
+- And how long does it keep running?
+- Up to two days, then it stops and keeps its cache. Anything it has not collected yet shows as unavailable, never as a reassuring zero.
+
+#### Steps
+
+- An empty terminal sits beside a dim column of the six things that will start on your machine.
+- gh auth status confirms the GitHub CLI login, and the identity layer lights.
+- gh extension install githubnext/gh-cao adds the extension, and the extension layer lights.
+- gh cao dashboard with a repository starts PostgreSQL through Docker or Podman and prints its namespace.
+- The ready block shows a loopback dashboard URL, a 5-minute refresh, a 48-hour session and coverage flagged as partial, not zero.
+
+#### Reading
+
+deck
+
+#### Visualization
+
+slide-type: diagram
+techniques: custom:terminal-transcript, custom:layer-stack
+composition: juxtaposed
+animation: progressive-reveal
+devices: highlight, annotation, evidence-drill
+
+#### Evidence
+
+docs: README.md
+docs: docs/setup-reference.md
+code: internal/cli/dashboard_output.go
+code: internal/cli/dashboard.go
 
 ### A green run is not an outcome, and missing evidence is not a healthy zero {#cao-evidence-not-run-success}
 
