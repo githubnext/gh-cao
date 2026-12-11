@@ -314,16 +314,46 @@ config: .github/workflows/cao.json
 
 #### Summary
 
-Policy declares 22 self-care workers in four crews; twelve run on the 20-minute clock and the rest are gated to every 6 hours, day or week.
+Policy declares 22 SelfCare workers; grouped by what they maintain they form four crews. Twelve are dispatched on every 20-minute orchestrator tick (about 1,704 runs each from November 11 to December 11), while gates hold the other ten to every six hours, once a day or once a week.
 
 #### Keywords
 
-CAO, Self-care, Stepped timeline and crew clusters
+CAO, Self-care, SelfCare workers, crews, cadence gates, 20-minute clock, cao.json, dashboard code, rendered experience, docs and discoverability, server and data, worker runs
 
 #### Captions
 
-- Readers need the cast before the cluster bands.
-- Policy declares 22 self-care workers in four crews; twelve run on the 20-minute clock and the rest are gated to every 6 hours, day or week.
+- Meet the maintenance team behind this repository, and the rhythm each member keeps.
+- Sorting them by what they look after gives us the next four bands of this talk.
+- More than half never wait: the hub wakes them all month, which is why their counts sit near seventeen hundred.
+- The rest are held on purpose. A daily look at docs is enough, and a weekly one at discoverability; a gate is cheaper than an empty run.
+- So the fastest rhythm belongs to the code that changes fastest. We start with that crew.
+
+#### Steps
+
+- Twenty-two worker chips cluster into four crew rows, coloured like the bands that follow, beside a count of 22 workers in policy.
+- An "every 20 minutes" column opens with a ticking clock; the twelve ungated workers slide into it, turn purple and pulse on every tick, and a bar reads about 1,704 runs each.
+- Three gated columns open under a "cadence gates" bracket; the other ten workers slide into every 6 hours (116 runs), daily (27 to 35 runs each) and weekly (6 runs).
+- The other crews dim and an arrow hands off to the dashboard-code crew, all five of whose workers sit on the fast clock.
+
+#### Reading
+
+deck
+
+#### Visualization
+
+slide-type: data
+analytical-intent: comparison, part-to-whole
+narrative-pattern: accumulation, contrast
+techniques: table, bar-chart, custom:crew-clusters
+composition: nested
+animation: staged-transition, ambient
+devices: direct-labels, highlight, evidence-drill
+
+#### Evidence
+
+verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
+config: .github/workflows/cao.json
+config: .github/workflows/self-care.md
 
 ### Dashboard code health {#dashboard-code-health}
 
