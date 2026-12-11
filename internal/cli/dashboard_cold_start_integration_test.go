@@ -20,6 +20,26 @@ import (
 	"time"
 )
 
+func TestDashboardColdStartArtifactBackfillSpans(t *testing.T) {
+	simulator := newDashboardColdStartGitHub(t)
+	simulator.ghAWInstalled = true
+	cache := t.TempDir()
+	options := dashboardOptions{window: dashboardMaximumWindow, count: 200, refresh: time.Minute}
+	for range 8 {
+		if _, err := collectDashboard(t.Context(), []string{"octo/api"}, cache, options, simulator.execute, simulator.logs); err != nil {
+			t.Fatal(err)
+		}
+		state, err := readDashboardIngestion(t.Context(), cache)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if state.Status == "watching" {
+			return
+		}
+	}
+	t.Fatal("cold-start backfill did not reach steady state")
+}
+
 // This opt-in gate needs no GitHub credentials: acquisition crosses a strict
 // loopback HTTP simulator, then production normalization, ingestion and queries.
 func TestDashboardColdStartIntegration(t *testing.T) {
@@ -526,7 +546,8 @@ func (g *dashboardColdStartGitHub) logs(ctx context.Context, request dashboardLo
 		g.mutex.Lock()
 		g.violations = append(g.violations, "artifact selection included skipped/waiting or out-of-scope attempts")
 		g.mutex.Unlock()
-		return fmt.Errorf("artifact selection included skipped/waiting or out-of-scope attempts")
+		return fmt.Errorf("artifact selection included skipped/waiting or out-of-scope attempts: ids=(%d,%d) expected=%d observed=%d",
+			request.AfterRunID, request.BeforeRunID, request.Count, selected)
 	}
 	g.mutex.Lock()
 	g.artifactRequests++

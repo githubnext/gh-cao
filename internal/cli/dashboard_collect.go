@@ -396,7 +396,7 @@ func collectDashboardPass(ctx context.Context, repositories []string, cache stri
 		checked := map[string]bool{}
 		var incoming dashboardCachedLogs
 		if !limited && len(workflowIDs) > 0 {
-			knownAcquired := dashboardKnownAcquiredByWorkflow(runs, prior.Enriched, workflows, richRuns)
+			knownAcquired := dashboardKnownAcquiredByWorkflow(slices.Concat(runs, backlog), prior.Enriched, workflows, richRuns)
 			var acquireErr error
 			incoming, limited, acquireErr = acquireDashboardRepositoryLogs(ctx, dashboardRepoAcquireParams{
 				repositories:  repositories,
