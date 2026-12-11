@@ -1,20 +1,7 @@
 {
  "source_sha": "e1f901e",
- "next_category": "scheduling, concurrency, and avoidable rebuilds",
+ "next_category": "dependency installation and caching",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-11T05:23:09Z",
-   "worker_run_id": "48719683514",
-   "correlation_id": "48719034907-5892",
-   "category": "reusable dashboard generation",
-   "evidence_run_ids": [
-    "48710832606",
-    "48705238141",
-    "48705145527"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation; duplicate of open #22341, capture timing change not material). Window 48710832606 (push, a238aa3, 2026-12-11T04:07:14Z) .. 48480118499 (schedule, 24743c8, 2026-12-10T05:30:53Z); la..."
-  },
   {
    "evaluated_at": "2026-12-11T05:38:30Z",
    "worker_run_id": "48721778842",
@@ -524,6 +511,29 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window: latest 20 completed docs.yml runs 48784127470 (push, 42bf691, 2026-12-11T12:37:39Z) .. 48504508376 (push, 2fd98d2, 2026-12-10T08:25:43Z); 13 success; excluded 48598710949, 48620098454, 48512172389, cancelled 48690969644, 48690944727, 48690624782, 48690456525. Removable (handoff + Configure Pages + Upload artifact + deploy setup) median 10 s p90 18; evidence upload median 9 s; combined median 21 s = 3.4 pct of exec median 609 s; 60 s and 15 pct (91.35 s) gates unmet; Deploy Pages (GitHub-managed) median 7 s p90 15 max 69 not removable. Recomputed from stored transfer_rows (no Jobs API or log reads). Live: main e1f901e is 1 commit ahead (18 files incl. docs/cao-cli.md and docs/dashboard-data-ingestion.md, which are docs/** trigger paths and build-consumed; docs.yml itself unchanged since 0af9724); newest docs.yml run 48811585137 (e1f901e) in progress and excluded; window unchanged. No open issue for this category."
+  },
+  {
+   "evaluated_at": "2026-12-11T15:40:16Z",
+   "worker_run_id": "48814936496",
+   "correlation_id": "48813967872-5922",
+   "category": "scheduling, concurrency, and avoidable rebuilds",
+   "evidence_run_ids": [
+    "48784127470",
+    "48721164960",
+    "48710832606",
+    "48705238141",
+    "48705145527",
+    "48698940156",
+    "48691088881",
+    "48690292079",
+    "48608451950",
+    "48579606344",
+    "48574500727",
+    "48512128957",
+    "48504508376"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged since 14:15Z). Window: latest 20 completed docs.yml runs, 48784127470 (push, 42bf691, 2026-12-11T12:37:39Z) .. 48504508376 (push, 2fd98d2, 2026-12-10T08:25:43Z); 13 success; excluded 48598710949, 48620098454, 48512172389, cancelled 48690969644, 48690944727, 48690624782, 48690456525; in-progress 48811585137 (e1f901e, build started 15:16:11Z) excluded. Queue median 15 s, p90 581 s (n 13; 3 over 60 s, behind documentation-pages serialization); exec median 609 s, 15 pct gate 91.35 s; queue-only change saves 0 s of median execution; cancel-in-progress rejected (freshness, deploy safety); avoidable rebuilds 0 (12 window push heads each touch a build-consumed path; schedule run 48721164960 is the synthetic-date refresh); only other group member is docs.yml itself; capture-gate split duplicates OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z); not proposed."
   }
  ],
  "docs_cache_model": {
@@ -1387,10 +1397,10 @@
   "note": "Re-read in reusable-dashboard cycle at 2026-12-11T14:55:08Z: OPEN, 0 comments; not re-proposed (duplicate)."
  },
  "scheduling_cycle_latest": {
-  "evaluated_at": "2026-12-11T14:15:06Z",
-  "worker_run_id": "48796089061",
-  "correlation_id": "48795134316-5917",
-  "source_sha": "42bf691e012a46be17266f0bef2bd39095d7dbae",
+  "evaluated_at": "2026-12-11T15:40:16Z",
+  "worker_run_id": "48814936496",
+  "correlation_id": "48813967872-5922",
+  "source_sha": "e1f901e",
   "window": "48784127470 .. 48504508376 (latest 20 completed; 13 success)",
   "queue_s": {
    "n": 13,
@@ -1401,7 +1411,7 @@
   },
   "exec_median_s": 609,
   "gate_15pct_s": 91.35,
-  "verdict": "not actionable (unchanged): queue-only change saves 0 s median execution; cancel-in-progress rejected; avoidable rebuilds 0; media-gate split is a substitute for open #22341 (0 s marginal once it lands)"
+  "verdict": "not actionable (unchanged): queue-only change saves 0 s median execution; cancel-in-progress rejected; avoidable rebuilds 0; #22341 remains the open capture-gate item"
  },
  "dependency_cycle_latest": {
   "evaluated_at": "2026-12-11T14:25:00Z",
