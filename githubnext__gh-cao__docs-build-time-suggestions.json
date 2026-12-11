@@ -1,30 +1,7 @@
 {
  "source_sha": "d077238",
- "next_category": "reusable dashboard generation",
+ "next_category": "artifact transfer and Pages packaging",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-11T13:23:25Z",
-   "worker_run_id": "48790505498",
-   "correlation_id": "48789706251-5915",
-   "category": "reusable dashboard generation",
-   "evidence_run_ids": [
-    "48784127470",
-    "48721164960",
-    "48710832606",
-    "48705238141",
-    "48705145527",
-    "48698940156",
-    "48691088881",
-    "48690292079",
-    "48608451950",
-    "48579606344",
-    "48574500727",
-    "48512128957",
-    "48504508376"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window: latest 20 completed docs.yml runs, 48784127470 (push, 42bf691) .. 48504508376 (push, 2fd98d2); 13 success; no docs.yml run newer than 48784127470 at evaluation; main 42bf691 == source. Capture gate median 274 s, p90 359 (45 pct of exec median 609 s), recomputed from run_timings; unchanged. Covered by OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z, re-read this run); not re-proposed. Build synthetic demo median 2 s. Single-load dual-scheme capture idea recorded as watch only (per-navigation split unmeasured). No suggestion; next_category advanced to artifact transfer and Pages packaging."
-  },
   {
    "evaluated_at": "2026-12-11T13:38:00Z",
    "worker_run_id": "48793167054",
@@ -664,6 +641,29 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window: latest 20 completed docs.yml runs, 48873413550 (push, d077238, 2026-12-11T20:52:55Z) .. 48512172389 (push, b9427d0, failure, excluded); 13 success analysed; excluded 48598710949 (attempt-2 deploy-only rerun), 48620098454 and 48512172389 (failures), cancelled 48690969644, 48690944727, 48690624782, 48690456525. Live at 22:51Z: newest docs.yml run is 48873413550 (completed), no docs.yml run queued or in progress; main d077238 == source. Build documentation median 19 s, p90 23 (nearest rank, n 13, min 14, max 24) = 3.1 pct of exec median 609 s; 15 pct gate 91.35 s and 60 s gate unmet; whole-step removal saves at most 19 s and deploy needs dist/. Rows reused from run_timings (completed rows immutable; no job-log reads). Next category: reusable dashboard generation."
+  },
+  {
+   "evaluated_at": "2026-12-11T23:18:46Z",
+   "worker_run_id": "48896311857",
+   "correlation_id": "48895665284-5945",
+   "category": "reusable dashboard generation",
+   "evidence_run_ids": [
+    "48873413550",
+    "48811585137",
+    "48784127470",
+    "48721164960",
+    "48710832606",
+    "48705238141",
+    "48705145527",
+    "48698940156",
+    "48691088881",
+    "48690292079",
+    "48608451950",
+    "48579606344",
+    "48574500727"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window: latest 20 completed docs.yml runs 48873413550 (push, d077238, 2026-12-11T20:52:55Z) .. 48512172389 (push, b9427d0, failure, excluded); 13 success analysed; excluded 48598710949 (attempt-2 deploy-only rerun), 48620098454 and 48512172389 (failures), cancelled 48690969644, 48690944727, 48690624782, 48690456525. Live freshness check (gh run list, one call, no ETag captured): no docs.yml run newer than 48873413550 and no in-progress run; source d077238 == main. Capture gate median 274 s, p90 359 (45 pct of exec median 609 s), recomputed from stored run_timings; unchanged. Covered by OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z, re-read at this run); not re-proposed (duplicate). Build synthetic demo median 2 s. No suggestion; next_category advanced to artifact transfer and Pages packaging."
   }
  ],
  "docs_cache_model": {
@@ -1250,9 +1250,9 @@
   "verdict": "not actionable; re-open only if Pages reuse can be proven commit-correct or build_docs median exceeds about 13 s with repeated runs"
  },
  "dashboard_generation_last_checked": {
-  "evaluated_at": "2026-12-11T21:34:00Z",
-  "worker_run_id": "48879961515",
-  "correlation_id": "48879033747-5940",
+  "evaluated_at": "2026-12-11T23:18:46Z",
+  "worker_run_id": "48896311857",
+  "correlation_id": "48895665284-5945",
   "source_sha": "d077238",
   "window": "48873413550 .. 48512172389 (latest 20 completed; 13 success)",
   "capture_median_s": 274,
@@ -1260,7 +1260,7 @@
   "exec_median_s": 609,
   "gate_15pct_s": 91.35,
   "build_synthetic_demo_median_s": 2,
-  "verdict": "not actionable (unchanged): capture gate covered by open #22341 (0 comments); demo reuse saves at most about 2 s; not re-proposed"
+  "verdict": "not actionable (unchanged): capture gate covered by open #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z); window unchanged (no run newer than 48873413550); demo reuse saves at most about 2 s; not re-proposed"
  },
  "superseding_builds": {
   "evaluated_at": "2026-11-30T23:33:53Z",
