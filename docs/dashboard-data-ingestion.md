@@ -134,6 +134,9 @@ Native collection produces a rolling operational snapshot, not a full historical
 | Browser storage | IndexedDB keeps all published run summaries and expires run-linked detail after seven days. |
 
 Cached JSONL can repeat the same run in later snapshots. These are repeated observations, not duplicate database records. Raw runs are deduplicated by GitHub run ID and attempt. Enriched runs are deduplicated by run ID and attempt, with the newest observation winning. Cached `safe_output_item` entries are replaced per run with the latest retained run observation so repeated passes preserve stable delivery evidence IDs and do not multiply safe-output records.
+If an append stops partway through a run's item list, the reader uses the
+complete nested list instead. See the [JSONL mapping rules](../specs/dashboard-gh-aw-jsonl-mapping.md)
+for how the local cache detects an incomplete list.
 
 ### Collection and ingestion validation
 
