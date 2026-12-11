@@ -1431,6 +1431,36 @@ describe('dashboard DOM provenance', () => {
     expect(rendered.hasAttribute('data-json-path')).toBe(false);
   });
 
+  it('moves focus to the main region from the skip link without leaving the routed page', async () => {
+    window.history.pushState(null, '', '/#page-trace');
+    try {
+      const rendered = renderDashboard({
+        document: {
+          languageVersion: '0.1.0',
+          dashboard: {
+            id: 'skip-link-dashboard',
+            title: 'Skip link dashboard',
+            pages: [
+              { id: 'home', kind: 'custom', title: 'Home', views: [], sections: [] },
+              { id: 'trace', kind: 'custom', title: 'Trace', views: [], sections: [] }
+            ]
+          }
+        },
+        sources: {}
+      });
+      document.body.append(rendered);
+      const skipLink = rendered.querySelector('.skip-link');
+      expect(skipLink).toBeInstanceOf(HTMLAnchorElement);
+      const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+      skipLink?.dispatchEvent(click);
+      expect(click.defaultPrevented).toBe(true);
+      expect(document.activeElement?.id).toBe('main-content');
+      expect(window.location.hash).toBe('#page-trace');
+    } finally {
+      window.history.pushState(null, '', '/');
+    }
+  });
+
   it('keeps pie chart headings and authored descriptions in loading skeletons', async () => {
     const rendered = renderDashboard({
       document: {
