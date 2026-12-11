@@ -128,7 +128,15 @@ func TestNativePostgresDailyCounts(t *testing.T) {
 	}
 }
 
-func TestNativePostgresRepeatedCacheSnapshotRefresh(t *testing.T) {
+type nativePostgresRefreshHarness struct {
+	dsn        string
+	executable string
+	namespace  string
+	directory  string
+}
+
+func newNativePostgresRefreshHarness(t *testing.T, namespace string) nativePostgresRefreshHarness {
+	t.Helper()
 	endpoint := os.Getenv("POSTGRES_URL")
 	if endpoint == "" {
 		t.Skip("POSTGRES_URL is required for native PostgreSQL query tests")
@@ -161,15 +169,41 @@ func TestNativePostgresRepeatedCacheSnapshotRefresh(t *testing.T) {
 	parameters.Set("search_path", schema)
 	connection.RawQuery = parameters.Encode()
 	dsn := connection.String()
-	namespace := "native-lifecycle-refresh"
 	t.Setenv("CAO_DATABASE_NAMESPACE", namespace)
 	bootstrap := exec.CommandContext(t.Context(), executable, "database", "bootstrap", "--store", "canonical", "--namespace", namespace)
 	bootstrap.Env = append(os.Environ(), "CAO_DATABASE_ADMIN_URL="+dsn, "OTEL_SDK_DISABLED=true")
 	if output, err := bootstrap.CombinedOutput(); err != nil {
 		t.Fatalf("bootstrap canonical PostgreSQL: %v\n%s", err, output)
 	}
+	return nativePostgresRefreshHarness{
+		dsn:        dsn,
+		executable: executable,
+		namespace:  namespace,
+		directory:  t.TempDir(),
+	}
+}
 
-	directory := t.TempDir()
+func (h nativePostgresRefreshHarness) ingestSnapshot(t *testing.T) (int64, string, error) {
+	t.Helper()
+	command := exec.CommandContext(t.Context(), h.executable, "ingest", "--source", h.directory, "--postgres-url", h.dsn,
+		"--namespace", h.namespace, "--database-queries", "../../dashboard/site/src/data/queries/database.json")
+	command.Env = append(os.Environ(), "OTEL_SDK_DISABLED=true")
+	output, err := command.CombinedOutput()
+	if err != nil {
+		return 0, string(output), err
+	}
+	var result struct {
+		Revision int64 `json:"revision"`
+	}
+	if err := json.Unmarshal(output, &result); err != nil {
+		t.Fatalf("parse ingest result: %v\n%s", err, output)
+	}
+	return result.Revision, string(output), nil
+}
+
+func TestNativePostgresRepeatedCacheSnapshotRefresh(t *testing.T) {
+	harness := newNativePostgresRefreshHarness(t, "native-lifecycle-refresh")
+	directory := harness.directory
 	cachePath := filepath.Join(t.TempDir(), "logs.jsonl")
 	now := time.Now().UTC().Truncate(time.Second)
 	created := now.Add(-10 * time.Minute).Format(time.RFC3339)
@@ -239,29 +273,12 @@ func TestNativePostgresRepeatedCacheSnapshotRefresh(t *testing.T) {
 		return hydrated
 	}
 
-	ingestSnapshot := func() (int64, string, error) {
-		command := exec.CommandContext(t.Context(), executable, "ingest", "--source", directory, "--postgres-url", dsn,
-			"--namespace", namespace, "--database-queries", "../../dashboard/site/src/data/queries/database.json")
-		command.Env = append(os.Environ(), "OTEL_SDK_DISABLED=true")
-		output, err := command.CombinedOutput()
-		if err != nil {
-			return 0, string(output), err
-		}
-		var result struct {
-			Revision int64 `json:"revision"`
-		}
-		if err := json.Unmarshal(output, &result); err != nil {
-			t.Fatalf("parse ingest result: %v\n%s", err, output)
-		}
-		return result.Revision, string(output), nil
-	}
-
 	// Pass 1: commit initial full snapshot.
 	batch1 := buildBatch(pass1Lines, "in_progress", pass1Updated)
 	if err := publishDashboardSnapshot(t.Context(), directory, batch1); err != nil {
 		t.Fatal(err)
 	}
-	rev1, out1, err := ingestSnapshot()
+	rev1, out1, err := harness.ingestSnapshot(t)
 	if err != nil || rev1 != 1 {
 		t.Fatalf("initial snapshot ingest failed: rev=%d err=%v\n%s", rev1, err, out1)
 	}
@@ -279,8 +296,8 @@ func TestNativePostgresRepeatedCacheSnapshotRefresh(t *testing.T) {
 	if err := writeDashboardSnapshotWithBundles(t.Context(), directory, batch1, true, bundles); err != nil {
 		t.Fatalf("writeDashboardSnapshotWithBundles: %v", err)
 	}
-	streamCmd := exec.CommandContext(t.Context(), executable, "ingest", "--stdin", "--source", directory, "--postgres-url", dsn,
-		"--namespace", namespace, "--database-queries", "../../dashboard/site/src/data/queries/database.json")
+	streamCmd := exec.CommandContext(t.Context(), harness.executable, "ingest", "--stdin", "--source", directory, "--postgres-url", harness.dsn,
+		"--namespace", harness.namespace, "--database-queries", "../../dashboard/site/src/data/queries/database.json")
 	streamCmd.Env = append(os.Environ(), "OTEL_SDK_DISABLED=true")
 	streamCmd.Stdin = strings.NewReader("{\"type\":\"ingest\",\"mode\":\"run-bundles\"}\n")
 	if output, err := streamCmd.CombinedOutput(); err != nil || !strings.Contains(string(output), `"type":"complete"`) {
@@ -292,18 +309,18 @@ func TestNativePostgresRepeatedCacheSnapshotRefresh(t *testing.T) {
 	if err := publishDashboardSnapshot(t.Context(), directory, batch2); err != nil {
 		t.Fatal(err)
 	}
-	rev2, out2, err := ingestSnapshot()
+	rev2, out2, err := harness.ingestSnapshot(t)
 	if err != nil || rev2 <= rev1 {
 		t.Fatalf("repeated-pass snapshot ingest failed: rev1=%d rev2=%d err=%v\n%s", rev1, rev2, err, out2)
 	}
 
 	// Unchanged replay is idempotent and keeps revision unchanged.
-	revReplay, outReplay, err := ingestSnapshot()
+	revReplay, outReplay, err := harness.ingestSnapshot(t)
 	if err != nil || revReplay != rev2 {
 		t.Fatalf("unchanged snapshot replay was not idempotent: rev2=%d replay=%d err=%v\n%s", rev2, revReplay, err, outReplay)
 	}
 
-	db, err := openNativeSnapshot(dsn)
+	db, err := openNativeSnapshot(harness.dsn)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -331,7 +348,7 @@ func TestNativePostgresRepeatedCacheSnapshotRefresh(t *testing.T) {
 	if err := publishDashboardSnapshot(t.Context(), directory, batch2); err != nil {
 		t.Fatal(err)
 	}
-	if _, out3, err := ingestSnapshot(); err == nil || !strings.Contains(out3, "conflicting output lifecycle replacement evidence") {
+	if _, out3, err := harness.ingestSnapshot(t); err == nil || !strings.Contains(out3, "conflicting output lifecycle replacement evidence") {
 		t.Fatalf("expected conflicting lifecycle error, got err=%v\n%s", err, out3)
 	}
 	afterConflict, err := dashboardquery.ReadCollection(t.Context(), db, "outputLifecycles", 0, 0)
@@ -342,5 +359,107 @@ func TestNativePostgresRepeatedCacheSnapshotRefresh(t *testing.T) {
 		if row["deliveryEvidenceId"] == "tampered:conflict:evidence" {
 			t.Fatalf("conflicting evidence leaked into committed storage: %+v", row)
 		}
+	}
+}
+
+func TestNativePostgresMultiChunkWindowIdempotentRefresh(t *testing.T) {
+	harness := newNativePostgresRefreshHarness(t, "native-multichunk-refresh")
+	origJSONL, origArtifacts := dashboardHydrationChunkJSONLBytes, dashboardHydrationChunkArtifactBytes
+	dashboardHydrationChunkJSONLBytes, dashboardHydrationChunkArtifactBytes = 1, 1
+	t.Cleanup(func() {
+		dashboardHydrationChunkJSONLBytes, dashboardHydrationChunkArtifactBytes = origJSONL, origArtifacts
+	})
+
+	now := time.Now().UTC().Truncate(time.Second)
+	options := dashboardOptions{window: dashboardMaximumDuration, count: 2}
+	workflows := []dashboardWorkflow{{42, "Check", ".github/workflows/check.lock.yml", "active"}}
+	raw := []map[string]any{
+		{
+			"databaseId": 101, "workflowDatabaseId": 42, "attempt": 1, "status": "completed", "conclusion": "success",
+			"createdAt": now.Add(-3 * time.Hour).Format(time.RFC3339), "updatedAt": now.Add(-3*time.Hour + time.Minute).Format(time.RFC3339),
+		},
+		{
+			"databaseId": 103, "workflowDatabaseId": 42, "attempt": 1, "status": "completed", "conclusion": "success",
+			"createdAt": now.Add(-1 * time.Hour).Format(time.RFC3339), "updatedAt": now.Add(-1*time.Hour + time.Minute).Format(time.RFC3339),
+		},
+		{
+			"databaseId": 102, "workflowDatabaseId": 42, "attempt": 1, "status": "completed", "conclusion": "success",
+			"createdAt": now.Add(-2 * time.Hour).Format(time.RFC3339), "updatedAt": now.Add(-2*time.Hour + time.Minute).Format(time.RFC3339),
+		},
+	}
+	issue101 := map[string]any{
+		"type": "create_issue", "status": "success", "repo": "octo/api", "provider": "github",
+		"url": "https://github.com/octo/api/issues/7", "number": 7,
+		"timestamp": now.Add(-3*time.Hour + time.Minute).Format("2006-01-02T15:04:05.000Z"),
+	}
+	evidence := []dashboardRepositoryEvidence{{
+		Repository: "octo/api", GithubID: "R_octo_api", Workflows: workflows, Runs: raw,
+		Enriched: map[string]map[string]any{
+			"101": {
+				"run_id": 101, "run_attempt": "1",
+				"graders":      map[string]any{"results": []any{map[string]any{"id": "latency", "name": "Latency", "unit": "ms", "value": 10, "status": "passed", "timestamp": now.Add(-3*time.Hour + time.Minute).Format(time.RFC3339)}}},
+				"safe_outputs": []any{issue101},
+			},
+			"102": {
+				"run_id": 102, "run_attempt": "1",
+				"graders": map[string]any{"results": []any{map[string]any{"id": "latency", "name": "Latency", "unit": "s", "value": 20, "status": "passed", "timestamp": now.Add(-2*time.Hour + time.Minute).Format(time.RFC3339)}}},
+			},
+			"103": {
+				"run_id": 103, "run_attempt": "1",
+				"graders": map[string]any{"results": []any{map[string]any{"id": "latency", "name": "Latency", "value": 30, "status": "passed", "timestamp": now.Add(-1*time.Hour + time.Minute).Format(time.RFC3339)}}},
+			},
+		},
+		SafeOutputs: []map[string]any{
+			{"run_id": 101, "type": "create_issue", "status": "success", "repo": "octo/api", "provider": "github", "url": "https://github.com/octo/api/issues/7", "number": 7, "timestamp": now.Add(-3*time.Hour + time.Minute).Format("2006-01-02T15:04:05.000Z")},
+		},
+	}}
+
+	publish := func() {
+		t.Helper()
+		batch, err := projectDashboardEvidence(evidence, now.Add(-24*time.Hour), now)
+		if err != nil {
+			t.Fatalf("projectDashboardEvidence: %v", err)
+		}
+		hydrated, err := hydrateDashboardEvidence(t.Context(), evidence, batch)
+		if err != nil {
+			t.Fatalf("hydrateDashboardEvidence: %v", err)
+		}
+		hydrated["transactions"] = []map[string]any{
+			dashboardObservationMetadata([]string{"octo/api"}, options, now, nil),
+		}
+		if err := options.publishSnapshot(t.Context(), harness.directory, hydrated); err != nil {
+			t.Fatalf("options.publishSnapshot: %v", err)
+		}
+	}
+
+	publish()
+	rev1, out1, err := harness.ingestSnapshot(t)
+	if err != nil {
+		t.Fatalf("initial multi-chunk ingest failed: %v\n%s", err, out1)
+	}
+	publish()
+	rev2, out2, err := harness.ingestSnapshot(t)
+	if err != nil {
+		t.Fatalf("second multi-chunk ingest failed: %v\n%s", err, out2)
+	}
+	if rev2 != rev1 {
+		t.Fatalf("repeated multi-chunk full-snapshot refresh was not idempotent: rev1=%d rev2=%d", rev1, rev2)
+	}
+	db, err := openNativeSnapshot(harness.dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = db.Close() }()
+	runs, err := readNativeCollection(t.Context(), db, "runs")
+	if err != nil || len(runs) != 3 {
+		t.Fatalf("expected 3 committed runs across chunks, got %d (err=%v)", len(runs), err)
+	}
+	graders, err := dashboardquery.ReadCollection(t.Context(), db, "graders", 0, 0)
+	if err != nil || len(graders) != 1 || graders[0]["unit"] != "s" {
+		t.Fatalf("expected 1 converged grader with unit \"s\", got %+v (err=%v)", graders, err)
+	}
+	lifecycles, err := dashboardquery.ReadCollection(t.Context(), db, "outputLifecycles", 0, 0)
+	if err != nil || len(lifecycles) != 1 {
+		t.Fatalf("expected 1 committed outputLifecycle, got %d (err=%v)", len(lifecycles), err)
 	}
 }

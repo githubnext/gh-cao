@@ -121,3 +121,53 @@ func TestJSONRowsPreservesValuesAndExactOutputBound(t *testing.T) {
 		t.Fatalf("JSON values differ: got %v, want %v", got, want)
 	}
 }
+
+func TestHydratorMatchesSingleBatchAcrossInterleavedChunks(t *testing.T) {
+	published := time.Date(2026, time.December, 10, 12, 0, 0, 0, time.UTC)
+	run1 := `{"schema_version":5,"kind":"run","run":{"repository":"octo/api","organization":"octo","run_id":"101","run_attempt":"1","workflow_path":".github/workflows/check.lock.yml","workflow_name":"Check","status":"completed","conclusion":"success","created_at":"2026-12-10T01:00:00Z","updated_at":"2026-12-10T01:05:00Z","experiments":{"assignments":{"rollout":"control"}},"graders":{"results":[{"id":"latency","name":"Latency","unit":"ms","value":10,"status":"passed","timestamp":"2026-12-10T01:05:00Z"}]},"evals":[{"id":"quality","answer":"YES","runId":"101","runAttempt":"1","timestamp":"2026-12-10T01:05:00Z"}]}}`
+	run2 := `{"schema_version":5,"kind":"run","run":{"repository":"octo/api","organization":"octo","run_id":"102","run_attempt":"1","workflow_path":".github/workflows/check.lock.yml","workflow_name":"Check","status":"completed","conclusion":"success","created_at":"2026-12-10T02:00:00Z","updated_at":"2026-12-10T02:05:00Z","experiments":{"assignments":{"rollout":"treatment"}},"graders":{"results":[{"id":"latency","name":"Latency","unit":"s","value":20,"status":"passed","timestamp":"2026-12-10T02:05:00Z"}]},"evals":[{"id":"quality","answer":"NO","runId":"102","runAttempt":"1","timestamp":"2026-12-10T02:05:00Z"}]}}`
+	run3 := `{"schema_version":5,"kind":"run","run":{"repository":"octo/api","organization":"octo","run_id":"103","run_attempt":"1","workflow_path":".github/workflows/check.lock.yml","workflow_name":"Check","status":"completed","conclusion":"success","created_at":"2026-12-10T03:00:00Z","updated_at":"2026-12-10T03:05:00Z","experiments":{"assignments":{"rollout":"treatment"}},"graders":{"results":[{"id":"latency","name":"Latency","value":30,"status":"passed","timestamp":"2026-12-10T03:05:00Z"}]},"evals":[{"id":"quality","answer":"YES","runId":"103","runAttempt":"1","timestamp":"2026-12-10T03:05:00Z"}]}}`
+	item1 := `{"schema_version":5,"kind":"safe_output_item","safe_output":{"run_id":"101","type":"create_issue","status":"success","repo":"octo/api","provider":"github","url":"https://github.com/octo/api/issues/7","number":7,"timestamp":"2026-12-10T01:05:00Z"}}`
+	item3 := `{"schema_version":5,"kind":"safe_output_item","safe_output":{"run_id":"103","type":"create_issue","status":"success","repo":"octo/api","provider":"github","url":"https://github.com/octo/api/issues/7","number":7,"timestamp":"2026-12-10T03:05:00Z"}}`
+
+	single, err := Hydrate(t.Context(), Input{JSONL: strings.Join([]string{run1, run2, run3, item1, item3}, "\n") + "\n"}, published)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Put run1 and run3 in chunk 1 (oldest + newest) and run2 (middle) in chunk 2?
+	// No: preserve repository-wide run order across chunks, with each run in its own chunk.
+	item1Ref := strings.Replace(item1, `"run_id":"101"`, `"run_id":"101","sessionPayloadRef":"gh-aw-logs-shards#L4"`, 1)
+	item3Ref := strings.Replace(item3, `"run_id":"103"`, `"run_id":"103","sessionPayloadRef":"gh-aw-logs-shards#L5"`, 1)
+	hydrator := NewHydrator(published)
+	for _, chunk := range []Input{
+		{JSONL: run1 + "\n" + item1Ref + "\n", LineOffset: 0},
+		{JSONL: run2 + "\n", LineOffset: 1},
+		{JSONL: run3 + "\n" + item3Ref + "\n", LineOffset: 2},
+	} {
+		if err := hydrator.Add(t.Context(), chunk); err != nil {
+			t.Fatal(err)
+		}
+	}
+	chunked, err := hydrator.Finish(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(chunked, single) {
+		t.Fatalf("chunked hydration diverged from single-batch hydration:\nchunked=%+v\nsingle=%+v", chunked, single)
+	}
+	if got := chunked["graders"][0]["unit"]; got != "s" {
+		t.Fatalf("expected middle observation unit \"s\" to survive omitted newest unit, got %#v", got)
+	}
+
+	dup := NewHydrator(published)
+	if err := dup.Add(t.Context(), Input{JSONL: run1 + "\n"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := dup.Add(t.Context(), Input{JSONL: run1 + "\n", LineOffset: 1}); err == nil || !strings.Contains(err.Error(), "duplicate") {
+		t.Fatalf("duplicate run across chunks was accepted: %v", err)
+	}
+	if err := NewHydrator(published).Add(t.Context(), Input{JSONL: run1 + "\n", LineOffset: -1}); err == nil {
+		t.Fatal("negative line offset was accepted")
+	}
+}

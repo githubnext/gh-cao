@@ -6,9 +6,12 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
+	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -529,4 +532,245 @@ func readDashboardPublishedCollection(t *testing.T, directory, collection string
 		t.Fatal(err)
 	}
 	return batch[collection]
+}
+
+func TestDashboardHydrationChunkEquivalenceAcrossSharedEntities(t *testing.T) {
+	now := time.Date(2026, time.December, 10, 12, 0, 0, 0, time.UTC)
+	workflows := []dashboardWorkflow{{42, "Check", ".github/workflows/check.lock.yml", "active"}}
+	// Order raw runs as [oldest, newest, middle] so chunk boundaries split
+	// interleaved observations for the same grader/eval/experiment/issue.
+	raw := []map[string]any{
+		{
+			"databaseId": 101, "workflowDatabaseId": 42, "attempt": 1, "status": "completed", "conclusion": "success",
+			"createdAt": now.Add(-3 * time.Hour).Format(time.RFC3339Nano), "updatedAt": now.Add(-3*time.Hour + time.Minute).Format(time.RFC3339Nano),
+		},
+		{
+			"databaseId": 103, "workflowDatabaseId": 42, "attempt": 1, "status": "completed", "conclusion": "success",
+			"createdAt": now.Add(-1 * time.Hour).Format(time.RFC3339Nano), "updatedAt": now.Add(-1*time.Hour + time.Minute).Format(time.RFC3339Nano),
+		},
+		{
+			"databaseId": 102, "workflowDatabaseId": 42, "attempt": 1, "status": "completed", "conclusion": "success",
+			"createdAt": now.Add(-2 * time.Hour).Format(time.RFC3339Nano), "updatedAt": now.Add(-2*time.Hour + time.Minute).Format(time.RFC3339Nano),
+		},
+	}
+	issue101 := map[string]any{
+		"type": "create_issue", "status": "success", "repo": "octo/api", "provider": "github",
+		"url": "https://github.com/octo/api/issues/7", "number": 7,
+		"timestamp": now.Add(-3*time.Hour + time.Minute).Format(time.RFC3339Nano),
+	}
+	issue102 := map[string]any{
+		"type": "create_issue", "status": "success", "repo": "octo/api", "provider": "github",
+		"url": "https://github.com/octo/api/issues/7", "number": 7,
+		"timestamp": now.Add(-2*time.Hour + time.Minute).Format(time.RFC3339Nano),
+	}
+	enriched := map[string]map[string]any{
+		"101": {
+			"run_id": 101, "run_attempt": "1",
+			"experiments":  map[string]any{"assignments": map[string]any{"rollout": "control"}},
+			"graders":      map[string]any{"results": []any{map[string]any{"id": "latency", "name": "Latency", "unit": "ms", "value": 10, "status": "passed", "timestamp": now.Add(-3*time.Hour + time.Minute).Format(time.RFC3339Nano)}}},
+			"evals":        []any{map[string]any{"id": "quality", "answer": "YES", "runId": "101", "runAttempt": "1", "timestamp": now.Add(-3*time.Hour + time.Minute).Format(time.RFC3339Nano)}},
+			"safe_outputs": []any{issue101},
+		},
+		"102": {
+			"run_id": 102, "run_attempt": "1",
+			"experiments":  map[string]any{"assignments": map[string]any{"rollout": "treatment"}},
+			"graders":      map[string]any{"results": []any{map[string]any{"id": "latency", "name": "Latency", "unit": "s", "value": 20, "status": "passed", "timestamp": now.Add(-2*time.Hour + time.Minute).Format(time.RFC3339Nano)}}},
+			"evals":        []any{map[string]any{"id": "quality", "answer": "NO", "runId": "102", "runAttempt": "1", "timestamp": now.Add(-2*time.Hour + time.Minute).Format(time.RFC3339Nano)}},
+			"safe_outputs": []any{issue102},
+		},
+		"103": {
+			"run_id": 103, "run_attempt": "1",
+			"experiments": map[string]any{"assignments": map[string]any{"rollout": "treatment"}},
+			"graders":     map[string]any{"results": []any{map[string]any{"id": "latency", "name": "Latency", "value": 30, "status": "passed", "timestamp": now.Add(-1*time.Hour + time.Minute).Format(time.RFC3339Nano)}}},
+			"evals":       []any{map[string]any{"id": "quality", "answer": "YES", "runId": "103", "runAttempt": "1", "timestamp": now.Add(-1*time.Hour + time.Minute).Format(time.RFC3339Nano)}},
+		},
+	}
+	safeOutputs := []map[string]any{
+		{"run_id": 101, "type": "create_issue", "status": "success", "repo": "octo/api", "provider": "github", "url": "https://github.com/octo/api/issues/7", "number": 7, "timestamp": now.Add(-3*time.Hour + time.Minute).Format(time.RFC3339Nano)},
+		{"run_id": 102, "type": "create_issue", "status": "success", "repo": "octo/api", "provider": "github", "url": "https://github.com/octo/api/issues/7", "number": 7, "timestamp": now.Add(-2*time.Hour + time.Minute).Format(time.RFC3339Nano)},
+	}
+	evidence := []dashboardRepositoryEvidence{{
+		Repository: "octo/api", Workflows: workflows, Runs: raw, Enriched: enriched, SafeOutputs: safeOutputs,
+	}}
+	baseBatch, err := projectDashboardEvidence(evidence, now.Add(-24*time.Hour), now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	single, err := hydrateDashboardEvidence(t.Context(), evidence, baseBatch)
+	if err != nil {
+		t.Fatalf("single-batch hydration failed: %v", err)
+	}
+
+	origJSONL, origArtifacts := dashboardHydrationChunkJSONLBytes, dashboardHydrationChunkArtifactBytes
+	dashboardHydrationChunkJSONLBytes, dashboardHydrationChunkArtifactBytes = 1, 1
+	t.Cleanup(func() {
+		dashboardHydrationChunkJSONLBytes, dashboardHydrationChunkArtifactBytes = origJSONL, origArtifacts
+	})
+	chunked, err := hydrateDashboardEvidence(t.Context(), evidence, baseBatch)
+	if err != nil {
+		t.Fatalf("chunked hydration failed: %v", err)
+	}
+	if !reflect.DeepEqual(chunked, single) {
+		t.Fatalf("chunked snapshot differed from single-batch snapshot:\nchunked=%+v\nsingle=%+v", chunked, single)
+	}
+	if len(chunked["graders"]) != 1 || chunked["graders"][0]["unit"] != "s" {
+		t.Fatalf("shared grader convergence did not preserve middle unit \"s\": %+v", chunked["graders"])
+	}
+	if safeOutputs[0]["sessionPayloadRef"] != nil || safeOutputs[1]["sessionPayloadRef"] != nil {
+		t.Fatal("hydration mutated caller-owned safeOutputs")
+	}
+}
+
+func TestDashboardHydrationExceeds32MiBAndKeepsPerRunBounds(t *testing.T) {
+	now := time.Date(2026, time.December, 10, 12, 0, 0, 0, time.UTC)
+	workflows := []dashboardWorkflow{{42, "Agent", ".github/workflows/agent.lock.yml", "active"}}
+
+	t.Run("artifacts-over-32mib", func(t *testing.T) {
+		dir := t.TempDir()
+		raw := make([]map[string]any, 0, 4)
+		enriched := map[string]map[string]any{}
+		// 4 runs x ~9 MiB aw_session.jsonl = ~36 MiB (> 32 MiB repository total, each <= 16 MiB file limit).
+		header := `{"type":"session.format","timestamp":"2026-12-10T10:00:00Z","data":{"version":1}}` + "\n"
+		padLine := `{"type":"assistant.message","timestamp":"2026-12-10T10:00:01Z","data":{"text":"` + strings.Repeat("a", 8000) + `"}}` + "\n"
+		session := header + strings.Repeat(padLine, 1150) // ~9.2 MiB per run
+		for i := 1; i <= 4; i++ {
+			id := 200 + i
+			idStr := strconv.Itoa(id)
+			at := now.Add(-time.Duration(i) * time.Minute).Format(time.RFC3339Nano)
+			raw = append(raw, map[string]any{
+				"databaseId": id, "workflowDatabaseId": 42, "attempt": 1,
+				"status": "completed", "conclusion": "success", "createdAt": at, "updatedAt": at,
+			})
+			enriched[idStr] = map[string]any{"run_id": id, "run_attempt": "1"}
+			usageDir := filepath.Join(dir, "run-"+idStr, "usage")
+			if err := os.MkdirAll(usageDir, 0o700); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(usageDir, "aw_session.jsonl"), []byte(session), 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		evidence := []dashboardRepositoryEvidence{{
+			Repository: "octo/api", Workflows: workflows, Runs: raw, Enriched: enriched, Directory: dir,
+		}}
+		batch, err := projectDashboardEvidence(evidence, now.Add(-time.Hour), now)
+		if err == nil {
+			batch, err = hydrateDashboardEvidence(t.Context(), evidence, batch)
+		}
+		if err != nil || len(batch["runs"]) != 4 {
+			t.Fatalf("multi-run >32 MiB artifacts did not hydrate cleanly: runs=%d err=%v", len(batch["runs"]), err)
+		}
+	})
+
+	t.Run("envelopes-over-32mib", func(t *testing.T) {
+		raw := make([]map[string]any, 0, 4)
+		enriched := map[string]map[string]any{}
+		// 4 runs x ~9 MiB serialized JSONL envelope = ~36 MiB (> 32 MiB repository total).
+		bigPayload := strings.Repeat("x", 9<<20)
+		for i := 1; i <= 4; i++ {
+			id := 300 + i
+			idStr := strconv.Itoa(id)
+			at := now.Add(-time.Duration(i) * time.Minute).Format(time.RFC3339Nano)
+			raw = append(raw, map[string]any{
+				"databaseId": id, "workflowDatabaseId": 42, "attempt": 1,
+				"status": "completed", "conclusion": "success", "createdAt": at, "updatedAt": at,
+			})
+			enriched[idStr] = map[string]any{"run_id": id, "run_attempt": "1", "unused_metadata": bigPayload}
+		}
+		evidence := []dashboardRepositoryEvidence{{
+			Repository: "octo/api", Workflows: workflows, Runs: raw, Enriched: enriched,
+		}}
+		batch, err := projectDashboardEvidence(evidence, now.Add(-time.Hour), now)
+		if err == nil {
+			batch, err = hydrateDashboardEvidence(t.Context(), evidence, batch)
+		}
+		if err != nil || len(batch["runs"]) != 4 {
+			t.Fatalf("multi-run >32 MiB envelopes did not hydrate cleanly: runs=%d err=%v", len(batch["runs"]), err)
+		}
+	})
+
+	t.Run("single-run-artifacts-over-32mib-rejected", func(t *testing.T) {
+		dir := t.TempDir()
+		runDir := filepath.Join(dir, "run-401", "usage")
+		if err := os.MkdirAll(runDir, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		// 3 files x 12 MiB = 36 MiB in one run (each file <= 16 MiB, combined > 32 MiB per-run bound).
+		payload := []byte(strings.Repeat(" ", 12<<20))
+		for _, name := range []string{"evals.jsonl", "grader_results.json", "grader_manifest.json"} {
+			if err := os.WriteFile(filepath.Join(runDir, name), payload, 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		at := now.Add(-time.Minute).Format(time.RFC3339Nano)
+		evidence := []dashboardRepositoryEvidence{{
+			Repository: "octo/api", Workflows: workflows, Directory: dir,
+			Runs:     []map[string]any{{"databaseId": 401, "workflowDatabaseId": 42, "attempt": 1, "status": "completed", "createdAt": at, "updatedAt": at}},
+			Enriched: map[string]map[string]any{"401": {"run_id": 401, "run_attempt": "1"}},
+		}}
+		batch, err := projectDashboardEvidence(evidence, now.Add(-time.Hour), now)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := hydrateDashboardEvidence(t.Context(), evidence, batch); err == nil {
+			t.Fatal("single run exceeding 32 MiB artifacts was accepted")
+		}
+	})
+
+	t.Run("single-run-envelopes-over-32mib-rejected", func(t *testing.T) {
+		at := now.Add(-time.Minute).Format(time.RFC3339Nano)
+		evidence := []dashboardRepositoryEvidence{{
+			Repository: "octo/api", Workflows: workflows,
+			Runs:     []map[string]any{{"databaseId": 402, "workflowDatabaseId": 42, "attempt": 1, "status": "completed", "createdAt": at, "updatedAt": at}},
+			Enriched: map[string]map[string]any{"402": {"run_id": 402, "run_attempt": "1", "unused_metadata": strings.Repeat("x", (32<<20)+1024)}},
+		}}
+		batch, err := projectDashboardEvidence(evidence, now.Add(-time.Hour), now)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := hydrateDashboardEvidence(t.Context(), evidence, batch); err == nil {
+			t.Fatal("single run exceeding 32 MiB JSONL envelopes was accepted")
+		}
+	})
+}
+
+func TestDashboardRetainsInWindowCachedRunsBeyondCount(t *testing.T) {
+	now := time.Now().UTC().Add(-time.Second)
+	cache := t.TempDir()
+	shard := filepath.Join(cache, dashboardCoordinate("octo/api")+".jsonl")
+	var lines []string
+	// 5 cached in-window runs (beyond --count 2) plus 1 out-of-window run.
+	for i := 1; i <= 5; i++ {
+		at := now.Add(-time.Duration(i) * time.Hour).Format(time.RFC3339Nano)
+		lines = append(lines, fmt.Sprintf(
+			`{"schema_version":5,"kind":"run","run":{"run_id":%d,"run_attempt":"1","repository":"octo/api","workflow_path":".github/workflows/agent.lock.yml","created_at":%q,"updated_at":%q,"status":"completed","conclusion":"success","aic":%d}}`,
+			500+i, at, at, i,
+		))
+	}
+	expiredAt := now.Add(-dashboardMaximumDuration - 2*time.Hour).Format(time.RFC3339Nano)
+	lines = append(lines, fmt.Sprintf(
+		`{"schema_version":5,"kind":"run","run":{"run_id":599,"run_attempt":"1","repository":"octo/api","workflow_path":".github/workflows/agent.lock.yml","created_at":%q,"updated_at":%q,"status":"completed","conclusion":"success","aic":99}}`,
+		expiredAt, expiredAt,
+	))
+	writeTestFile(t, shard, strings.Join(lines, "\n")+"\n")
+
+	logs := func(context.Context, dashboardLogRequest) error { return nil }
+	if _, err := collectDashboard(t.Context(), []string{"octo/api"}, cache,
+		dashboardOptions{window: dashboardMaximumDuration, count: 2}, dashboardTestGH(t, now), logs); err != nil {
+		t.Fatal(err)
+	}
+	rows := readDashboardPublishedCollection(t, cache, "runs")
+	got := map[string]bool{}
+	for _, row := range rows {
+		got[nativeScalar(row["githubRunId"])] = true
+	}
+	// Run 123 from dashboardTestGH + all 5 in-window cached runs (501..505), excluding expired 599.
+	for _, want := range []string{"123", "501", "502", "503", "504", "505"} {
+		if !got[want] {
+			t.Fatalf("in-window run %s was dropped under --count 2: got %v", want, got)
+		}
+	}
+	if got["599"] {
+		t.Fatalf("out-of-window run 599 should not be retained: got %v", got)
+	}
 }
