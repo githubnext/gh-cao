@@ -52,7 +52,7 @@ window.CracktroDeck.slide({
     const ctx = canvas.getContext("2d");
     ctx.scale(2, 2);
 
-    const el = h("section", { class: "ci", "data-beat": "0" },
+    const el = h("section", { class: "slide ci", "data-beat": "0" },
       h("header", {},
         kicker("Interlude"),
         h("h2", {}, "A ward round that never misses a shift"),
