@@ -17,6 +17,8 @@ import (
 	"time"
 )
 
+const dashboardRetainedRunBudget = 10000
+
 var dashboardRunID = regexp.MustCompile(`^[1-9][0-9]{0,18}$`)
 
 type dashboardWorkflow struct {
@@ -453,7 +455,7 @@ func collectDashboardPass(ctx context.Context, repositories []string, cache stri
 			}
 			cached.Enriched[id] = merged
 		}
-		runs = slices.DeleteFunc(mergeDashboardCachedRuns(runs, workflows, cached, options.count), dashboardRunNotExecuted)
+		runs = slices.DeleteFunc(mergeDashboardCachedRuns(runs, workflows, cached, dashboardRetainedRunBudget), dashboardRunNotExecuted)
 		evidence = append(evidence, dashboardRepositoryEvidence{
 			Repository: repository, Workflows: workflows, AgenticWorkflows: agentic, Campaigns: campaigns, Runs: runs, Enriched: cached.Enriched,
 			Directory: directory, SafeOutputs: cached.SafeOutputs,
@@ -632,7 +634,7 @@ func readDashboardLogCache(filename, repository string) (result dashboardCachedL
 					result.Runs[id] = run
 				}
 			}
-			if len(result.Runs) > 10000 {
+			if len(result.Runs) > dashboardRetainedRunBudget {
 				return dashboardCachedLogs{}, errors.New("gh-aw cache exceeds the retained run budget")
 			}
 			continue
@@ -658,7 +660,7 @@ func readDashboardLogCache(filename, repository string) (result dashboardCachedL
 		} else {
 			safeOutputState[id] = cachedSafeOutputsIgnore
 		}
-		if len(result.Enriched) > 10000 {
+		if len(result.Enriched) > dashboardRetainedRunBudget {
 			return dashboardCachedLogs{}, errors.New("gh-aw cache exceeds the retained run budget")
 		}
 	}

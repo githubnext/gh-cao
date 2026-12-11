@@ -71,6 +71,16 @@ func publishDashboardEvidence(ctx context.Context, repositories []string, cache 
 	return nil
 }
 
+const (
+	dashboardMaxRunJSONLBytes    = 32 << 20
+	dashboardMaxRunArtifactBytes = 32 << 20
+)
+
+var (
+	dashboardHydrationChunkJSONLBytes    = dashboardMaxRunJSONLBytes
+	dashboardHydrationChunkArtifactBytes = dashboardMaxRunArtifactBytes
+)
+
 func hydrateDashboardEvidence(ctx context.Context, evidence []dashboardRepositoryEvidence, batch map[string][]map[string]any) (map[string][]map[string]any, error) {
 	result := map[string][]map[string]any{}
 	indexes := map[string]map[string]int{}
@@ -83,91 +93,25 @@ func hydrateDashboardEvidence(ctx context.Context, evidence []dashboardRepositor
 	}
 	result["runs"] = nil
 	indexes["runs"] = map[string]int{}
+	published := time.Now()
 	for _, source := range evidence {
-		var jsonl strings.Builder
-		artifacts := []localprojection.Artifact{}
+		repoRuns := make([]map[string]any, 0, len(batch["runs"]))
 		selected := map[string]int{}
 		base := map[string]map[string]any{}
-		workflows := map[string]dashboardWorkflow{}
-		for _, workflow := range source.Workflows {
-			workflows[strconv.FormatInt(workflow.ID, 10)] = workflow
-		}
-		rawByID := map[string]map[string]any{}
-		for _, raw := range source.Runs {
-			rawByID[nativeScalar(raw["databaseId"])] = raw
-		}
-		appendEnvelope := func(envelope map[string]any) error {
-			content, err := json.Marshal(envelope)
-			if err != nil {
-				return err
-			}
-			if jsonl.Len()+len(content)+1 > 32<<20 {
-				return errors.New("selected gh-aw cache evidence exceeds the 32 MiB hydration budget")
-			}
-			jsonl.Write(content)
-			jsonl.WriteByte('\n')
-			return nil
-		}
-		artifactBytes := 0
 		for _, run := range batch["runs"] {
 			if run["repositoryFullName"] != source.Repository {
 				continue
 			}
-			id := nativeScalar(run["githubRunId"])
-			attempt := int(nativeNumber(run["attempt"]))
-			raw := rawByID[id]
-			workflow := workflows[nativeScalar(raw["workflowDatabaseId"])]
-			enriched := source.Enriched[id]
-			matching := enriched != nil && nativeScalar(enriched["run_attempt"]) == strconv.Itoa(attempt)
-			value := map[string]any{}
-			if matching {
-				for key, field := range enriched {
-					value[key] = field
-				}
-				adaptDashboardRunPayload(value)
-			}
-			for from, to := range map[string]string{
-				"createdAt": "created_at", "startedAt": "started_at", "updatedAt": "updated_at",
-				"status": "status", "conclusion": "conclusion", "event": "event", "url": "url",
-				"displayTitle": "display_title", "headBranch": "branch", "headSha": "head_sha",
-			} {
-				if field, exists := raw[from]; exists {
-					value[to] = field
-				}
-			}
-			value["run_id"], value["run_attempt"] = id, strconv.Itoa(attempt)
-			value["organization"] = strings.Split(source.Repository, "/")[0]
-			value["repository"] = source.Repository
-			value["workflow_name"], value["workflow_path"] = workflow.Name, workflow.Path
-			if err := appendEnvelope(map[string]any{"schema_version": 5, "kind": "run", "run": value}); err != nil {
-				return nil, err
-			}
-			selected[id], base[nativeText(run["id"])] = attempt, run
-			if matching && source.Directory != "" {
-				files, err := readDashboardArtifacts(ctx, source.Directory, id, &artifactBytes)
-				if err != nil {
-					return nil, err
-				}
-				if len(files) > 0 {
-					artifacts = append(artifacts, localprojection.Artifact{RunID: id, Attempt: attempt, Files: files})
-				}
-			}
+			repoRuns = append(repoRuns, run)
+			selected[nativeScalar(run["githubRunId"])] = int(nativeNumber(run["attempt"]))
+			base[nativeText(run["id"])] = run
 		}
-		for _, item := range source.SafeOutputs {
-			attempt, exists := selected[nativeScalar(item["run_id"])]
-			if !exists || !dashboardSafeOutputMatchesAttempt(item, source.Enriched[nativeScalar(item["run_id"])], attempt) {
-				continue
-			}
-			if err := appendEnvelope(map[string]any{"schema_version": 5, "kind": "safe_output_item", "safe_output": item}); err != nil {
-				return nil, err
-			}
-		}
-		if jsonl.Len() == 0 {
+		if len(repoRuns) == 0 {
 			continue
 		}
-		normalized, err := localprojection.Hydrate(ctx, localprojection.Input{JSONL: jsonl.String(), Artifacts: artifacts}, time.Now())
+		normalized, err := hydrateDashboardRepository(ctx, source, repoRuns, selected, published)
 		if err != nil {
-			return nil, fmt.Errorf("native gh-aw normalization failed: %w", err)
+			return nil, err
 		}
 		for store, rows := range normalized {
 			if indexes[store] == nil {
@@ -214,6 +158,154 @@ func hydrateDashboardEvidence(ctx context.Context, evidence []dashboardRepositor
 		}
 	}
 	return result, nil
+}
+
+func hydrateDashboardRepository(ctx context.Context, source dashboardRepositoryEvidence, repoRuns []map[string]any, selected map[string]int, published time.Time) (map[string][]map[string]any, error) {
+	workflows := map[string]dashboardWorkflow{}
+	for _, workflow := range source.Workflows {
+		workflows[strconv.FormatInt(workflow.ID, 10)] = workflow
+	}
+	rawByID := map[string]map[string]any{}
+	for _, raw := range source.Runs {
+		rawByID[nativeScalar(raw["databaseId"])] = raw
+	}
+	// Index each matching safe-output item with its repository-wide envelope
+	// line so chunked projection emits identical payload references without
+	// buffering serialized envelopes across the whole repository upfront.
+	type indexedSafeOutput struct {
+		item map[string]any
+		line int
+	}
+	safeOutputsByRun := map[string][]indexedSafeOutput{}
+	itemLine := len(repoRuns)
+	for _, item := range source.SafeOutputs {
+		runID := nativeScalar(item["run_id"])
+		attempt, exists := selected[runID]
+		if !exists || !dashboardSafeOutputMatchesAttempt(item, source.Enriched[runID], attempt) {
+			continue
+		}
+		itemLine++
+		safeOutputsByRun[runID] = append(safeOutputsByRun[runID], indexedSafeOutput{item: item, line: itemLine})
+	}
+
+	hydrator := localprojection.NewHydrator(published)
+	var chunkRunLines, chunkItemLines [][]byte
+	var chunkArtifacts []localprojection.Artifact
+	chunkJSONLBytes, chunkArtifactBytes, lineOffset := 0, 0, 0
+	flush := func() error {
+		if len(chunkRunLines) == 0 {
+			return nil
+		}
+		var jsonl strings.Builder
+		jsonl.Grow(chunkJSONLBytes)
+		for _, line := range chunkRunLines {
+			jsonl.Write(line)
+			jsonl.WriteByte('\n')
+		}
+		for _, line := range chunkItemLines {
+			jsonl.Write(line)
+			jsonl.WriteByte('\n')
+		}
+		if err := hydrator.Add(ctx, localprojection.Input{
+			JSONL:      jsonl.String(),
+			Artifacts:  chunkArtifacts,
+			LineOffset: lineOffset,
+		}); err != nil {
+			return fmt.Errorf("native gh-aw normalization failed: %w", err)
+		}
+		lineOffset += len(chunkRunLines)
+		chunkRunLines, chunkItemLines, chunkArtifacts = nil, nil, nil
+		chunkJSONLBytes, chunkArtifactBytes = 0, 0
+		return nil
+	}
+
+	owner := strings.Split(source.Repository, "/")[0]
+	for _, run := range repoRuns {
+		id := nativeScalar(run["githubRunId"])
+		attempt := int(nativeNumber(run["attempt"]))
+		raw := rawByID[id]
+		workflow := workflows[nativeScalar(raw["workflowDatabaseId"])]
+		enriched := source.Enriched[id]
+		matching := enriched != nil && nativeScalar(enriched["run_attempt"]) == strconv.Itoa(attempt)
+		value := map[string]any{}
+		if matching {
+			for key, field := range enriched {
+				value[key] = field
+			}
+			adaptDashboardRunPayload(value)
+		}
+		for from, to := range map[string]string{
+			"createdAt": "created_at", "startedAt": "started_at", "updatedAt": "updated_at",
+			"status": "status", "conclusion": "conclusion", "event": "event", "url": "url",
+			"displayTitle": "display_title", "headBranch": "branch", "headSha": "head_sha",
+		} {
+			if field, exists := raw[from]; exists {
+				value[to] = field
+			}
+		}
+		value["run_id"], value["run_attempt"] = id, strconv.Itoa(attempt)
+		value["organization"] = owner
+		value["repository"] = source.Repository
+		value["workflow_name"], value["workflow_path"] = workflow.Name, workflow.Path
+		runLine, err := json.Marshal(map[string]any{"schema_version": 5, "kind": "run", "run": value})
+		if err != nil {
+			return nil, err
+		}
+		runJSONLBytes := len(runLine) + 1
+		if runJSONLBytes > dashboardMaxRunJSONLBytes {
+			return nil, errors.New("selected gh-aw cache evidence exceeds the 32 MiB hydration budget")
+		}
+		indexedItems := safeOutputsByRun[id]
+		var itemLines [][]byte
+		if len(indexedItems) > 0 {
+			itemLines = make([][]byte, 0, len(indexedItems))
+			for _, entry := range indexedItems {
+				payload := entry.item
+				if payload["sessionPayloadRef"] == nil {
+					payload = maps.Clone(entry.item)
+					payload["sessionPayloadRef"] = fmt.Sprintf("gh-aw-logs-shards#L%d", entry.line)
+				}
+				content, err := json.Marshal(map[string]any{"schema_version": 5, "kind": "safe_output_item", "safe_output": payload})
+				if err != nil {
+					return nil, err
+				}
+				runJSONLBytes += len(content) + 1
+				if runJSONLBytes > dashboardMaxRunJSONLBytes {
+					return nil, errors.New("selected gh-aw cache evidence exceeds the 32 MiB hydration budget")
+				}
+				itemLines = append(itemLines, content)
+			}
+		}
+		var files []localprojection.File
+		runArtifactBytes := 0
+		if matching && source.Directory != "" {
+			files, err = readDashboardArtifacts(ctx, source.Directory, id, &runArtifactBytes)
+			if err != nil {
+				return nil, err
+			}
+		}
+		if len(chunkRunLines) > 0 && (chunkJSONLBytes+runJSONLBytes > dashboardHydrationChunkJSONLBytes ||
+			chunkArtifactBytes+runArtifactBytes > dashboardHydrationChunkArtifactBytes) {
+			if err := flush(); err != nil {
+				return nil, err
+			}
+		}
+		chunkRunLines = append(chunkRunLines, runLine)
+		chunkItemLines = append(chunkItemLines, itemLines...)
+		chunkJSONLBytes += runJSONLBytes
+		chunkArtifactBytes += runArtifactBytes
+		if len(files) > 0 {
+			chunkArtifacts = append(chunkArtifacts, localprojection.Artifact{RunID: id, Attempt: attempt, Files: files})
+		}
+	}
+	if err := flush(); err != nil {
+		return nil, err
+	}
+	normalized, err := hydrator.Finish(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("native gh-aw normalization failed: %w", err)
+	}
+	return normalized, nil
 }
 
 func adaptDashboardRunPayload(value map[string]any) {
@@ -332,8 +424,8 @@ func readDashboardArtifacts(ctx context.Context, directory, id string, total *in
 			return nil, err
 		}
 		*total += len(content)
-		if len(content) > 16<<20 || *total > 32<<20 {
-			return nil, errors.New("gh-aw artifacts exceed the 32 MiB repository hydration budget")
+		if len(content) > 16<<20 || *total > dashboardMaxRunArtifactBytes {
+			return nil, errors.New("gh-aw artifacts exceed the 32 MiB per-run hydration budget")
 		}
 		files = append(files, localprojection.File{Path: "run-" + id + "/" + name, Content: string(content)})
 	}

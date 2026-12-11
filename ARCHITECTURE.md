@@ -1061,8 +1061,16 @@ uses the native projection and routing (`server/internal/collectnative`) shared
 with hosted collection; no normalizer subprocess or JavaScript runtime is
 required. Selected matching-attempt artifact reads use an OS-rooted directory boundary, reject
 symlinks/nonregular files, and admit at most 16 MiB per file and 32 MiB per
-repository. Normalization has a 128 MiB source-data bound, a 64 MiB encoded
-output bound, and a 30-second context deadline.
+run (and 32 MiB of serialized envelopes per run), batched into 32 MiB chunks
+with repository-wide envelope positions preserved across chunks. Each `Add`
+chunk has a 128 MiB source-data bound and a 30-second cooperative deadline,
+enforces a cumulative pre-convergence ceiling of 512 MiB estimated projected
+bytes and 1,000,000 projected rows before retaining rows, and `Finish` runs
+repository-wide convergence under its own 30-second deadline with a fixed
+256 MiB encoded output bound independent of chunk count (single-batch `Hydrate`
+retains its 64 MiB encoded output bound). `--count` limits recent-run lookup
+and per-pass artifact acquisition, while the local cache retains in-window runs
+across passes up to the 10,000-run budget.
 `npm run generate:dashboard-ingest` regenerates the embedded canonical schema
 version; release checks reject stale artifacts.
 Acquisition names exact remote workflow IDs from the observed Actions inventory,

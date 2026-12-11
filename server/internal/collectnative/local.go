@@ -36,8 +36,9 @@ type LocalArtifacts struct {
 // LocalInput is the CLI's bounded gh-aw cache selection: schema 5 run and
 // safe_output_item envelopes plus optional per-run artifact files.
 type LocalInput struct {
-	JSONL     string           `json:"jsonl"`
-	Artifacts []LocalArtifacts `json:"artifacts"`
+	JSONL      string           `json:"jsonl"`
+	Artifacts  []LocalArtifacts `json:"artifacts"`
+	LineOffset int              `json:"lineOffset,omitempty"`
 }
 
 type localRun struct {
@@ -51,10 +52,25 @@ type localRun struct {
 // native session, artifact, canonical and declarative routing projection as
 // hosted collection. It never reads files, the network or a database.
 func HydrateLocal(ctx context.Context, input LocalInput, published time.Time, limits Limits) (map[string][]model.Row, error) {
-	limits = limits.defaults()
-	runs, err := localEnvelopes(ctx, input.JSONL, limits)
+	collections, runCount, err := ProjectLocal(ctx, input, published, limits)
 	if err != nil {
 		return nil, err
+	}
+	return ConvergeLocal(collections, runCount, limits)
+}
+
+// ProjectLocal projects one bounded local chunk without running cross-run
+// canonical convergence, preserving repository-wide envelope line positions via
+// input.LineOffset so multiple chunks can converge once into the exact result
+// of single-batch HydrateLocal.
+func ProjectLocal(ctx context.Context, input LocalInput, published time.Time, limits Limits) (map[string][]model.Row, int, error) {
+	limits = limits.defaults()
+	if input.LineOffset < 0 {
+		return nil, 0, ErrIdentity
+	}
+	runs, err := localEnvelopes(ctx, input.JSONL, input.LineOffset, limits)
+	if err != nil {
+		return nil, 0, err
 	}
 	byID := map[string]*localRun{}
 	for _, run := range runs {
@@ -64,49 +80,58 @@ func HydrateLocal(ctx context.Context, input LocalInput, published time.Time, li
 	for _, artifact := range input.Artifacts {
 		id := scalar(jsonNumber(artifact.Run.GithubRunID))
 		if byID[id] == nil {
-			return nil, errors.New("local artifacts have no selected parent run")
+			return nil, 0, errors.New("local artifacts have no selected parent run")
 		}
 		attempt, err := strconv.Atoi(scalar(jsonNumber(artifact.Run.Attempt)))
 		if err != nil || attempt != byID[id].identity.Attempt {
-			return nil, errors.New("local artifacts do not match the selected run attempt")
+			return nil, 0, errors.New("local artifacts do not match the selected run attempt")
 		}
 		if _, duplicate := artifacts[id]; duplicate {
-			return nil, errors.New("ambiguous local artifacts for one run")
+			return nil, 0, errors.New("ambiguous local artifacts for one run")
 		}
 		artifacts[id] = artifact
 	}
 	collections := map[string][]model.Row{}
 	for _, run := range runs {
 		if err := ctx.Err(); err != nil {
-			return nil, err
+			return nil, 0, err
 		}
 		id := strconv.FormatInt(run.identity.RunID, 10)
 		if artifact, present := artifacts[id]; present {
 			if err := localArtifacts(ctx, run, artifact, limits); err != nil {
-				return nil, err
+				return nil, 0, err
 			}
 		}
 		localSafeOutputs(run)
 		projection, err := projectCanonical(ctx, Evidence{Version: 1, Identity: run.identity, Run: run.fields}, published, limits, run.line)
 		if err != nil {
-			return nil, fmt.Errorf("project local run %s: %w", id, err)
+			return nil, 0, fmt.Errorf("project local run %s: %w", id, err)
 		}
 		if err := LocalRouting(ctx, &projection); err != nil {
-			return nil, err
+			return nil, 0, err
 		}
 		for collection, rows := range projection.Collections {
 			collections[collection] = append(collections[collection], rows...)
 		}
 	}
+	return collections, len(runs), ctx.Err()
+}
+
+// ConvergeLocal runs canonical record convergence once across all projected
+// local chunks and enforces the per-run output entry bound.
+func ConvergeLocal(collections map[string][]model.Row, runCount int, limits Limits) (map[string][]model.Row, error) {
+	limits = limits.defaults()
+	converged := make(map[string][]model.Row, len(collections))
 	total := 0
 	for collection, rows := range collections {
-		collections[collection] = convergeRecords(collection, rows)
-		total += len(collections[collection])
+		merged := convergeRecords(collection, rows)
+		converged[collection] = merged
+		total += len(merged)
 	}
-	if total > limits.Entries*max(1, len(runs)) {
+	if total > limits.Entries*max(1, runCount) {
 		return nil, ErrCapacity
 	}
-	return collections, ctx.Err()
+	return converged, nil
 }
 
 func jsonNumber(value any) any {
@@ -121,7 +146,7 @@ func jsonNumber(value any) any {
 	return value
 }
 
-func localEnvelopes(ctx context.Context, content string, limits Limits) ([]*localRun, error) {
+func localEnvelopes(ctx context.Context, content string, lineOffset int, limits Limits) ([]*localRun, error) {
 	if len(content) > limits.Bytes {
 		return nil, ErrCapacity
 	}
@@ -130,7 +155,7 @@ func localEnvelopes(ctx context.Context, content string, limits Limits) ([]*loca
 	runs := []*localRun{}
 	byID := map[string]*localRun{}
 	items := []map[string]any{}
-	lineNumber := 0
+	lineNumber := lineOffset
 	for scanner.Scan() {
 		lineNumber++
 		if err := ctx.Err(); err != nil {
