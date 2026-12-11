@@ -20,13 +20,6 @@
   "created_run_id": "48224449692",
   "runs": [
     {
-      "run_id": "48374316450",
-      "source_sha": "2ff213e13276a66765416e95996c793ac570a711",
-      "evaluated_at": "2026-12-09-18-55-00",
-      "outcome": "blocked",
-      "note": "Replay: still 100% Unknown (13/13); issues rows carry no state fields, safe_output.result session metadata allowlist and lifecycle repair host check keep it unreachable; outside boundary; no UI error spans."
-    },
-    {
       "run_id": "48449277058",
       "source_sha": "01a12c9a5cd5810e6f34a49d6ba4ad99f8729fc3",
       "evaluated_at": "2026-12-10-02-05-00",
@@ -88,6 +81,13 @@
       "evaluated_at": "2026-12-11-06-30-00",
       "outcome": "blocked",
       "note": "Replay: still 100% Unknown (13/13); issues.state NULL, acquisition outcomes table empty; lifecycle host check and open-only simulator objects keep it outside bounded fix; no UI error spans."
+    },
+    {
+      "run_id": "48730430967",
+      "source_sha": "a238aa3123a8e25f5328b82c428f48cf238a4c5a",
+      "evaluated_at": "2026-12-11-07-05-00",
+      "outcome": "blocked",
+      "note": "Replay: still 100% Unknown (13/13); issues state never acquired by simulator stack, fragment outside allowed files; no error spans."
     }
   ]
 }

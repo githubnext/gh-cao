@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "navigation-skip-link-keeps-routed-page",
+  "area": "navigation",
+  "task": "On the Runs page, Tab to the Skip to main content link and activate it with Enter, then continue tabbing",
+  "persona": "Keyboard-only user bypassing the sidebar",
+  "expected": "Focus moves to the main region and the Runs page stays routed",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "skip-link",
+    "path": "direct-hash-route-keyboard-skip-link",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "navigation-deep-links-back-forward-unknown-routes",
+  "status": "active",
+  "created_run_id": "48730430967",
+  "runs": [
+    {
+      "run_id": "48730430967",
+      "source_sha": "a238aa3123a8e25f5328b82c428f48cf238a4c5a",
+      "evaluated_at": "2026-12-11-07-05-00",
+      "outcome": "fixed",
+      "note": "Skip link replaced #page-runs hash with #main-content and switched to Overview; click handler now focuses main without navigating; verified after restart."
+    }
+  ]
+}
