@@ -333,6 +333,22 @@ func collectDashboardPass(ctx context.Context, repositories []string, cache stri
 		// through a persisted backlog so runs left by a time or quota ceiling
 		// or missing verified usage bytes are retried via clean staging.
 		queue := dashboardArtifactQueue(backlog, eligible, verifiedPrior, cutoff)
+		// Prioritize untouched backlog runs ahead of runs already recorded for
+		// the current attempt without verified usage so a newest cancelled run
+		// cannot starve older runs under a small --count.
+		slices.SortStableFunc(queue, func(left, right map[string]any) int {
+			leftID, rightID := nativeScalar(left["databaseId"]), nativeScalar(right["databaseId"])
+			leftTried := prior.Enriched[leftID] != nil && nativeScalar(prior.Enriched[leftID]["run_attempt"]) == nativeScalar(left["attempt"])
+			rightTried := prior.Enriched[rightID] != nil && nativeScalar(prior.Enriched[rightID]["run_attempt"]) == nativeScalar(right["attempt"])
+			switch {
+			case !leftTried && rightTried:
+				return -1
+			case leftTried && !rightTried:
+				return 1
+			default:
+				return 0
+			}
+		})
 		richRuns := queue[:min(len(queue), options.count)]
 		workflowIDs := dashboardObservedWorkflowIDs(workflows, richRuns)
 		streamed := map[string]map[string]any{}
@@ -378,9 +394,22 @@ func collectDashboardPass(ctx context.Context, repositories []string, cache stri
 			return nil, err
 		}
 		cached := mergeDashboardLogCaches(prior, incoming, streamed, cutoff)
+		for _, run := range runs {
+			id := nativeScalar(run["databaseId"])
+			record := cached.Enriched[id]
+			if record == nil {
+				continue
+			}
+			if nativeText(record["created_at"]) == "" && nativeText(run["createdAt"]) != "" {
+				record["created_at"] = run["createdAt"]
+			}
+			if nativeText(record["updated_at"]) == "" && nativeText(run["updatedAt"]) != "" {
+				record["updated_at"] = run["updatedAt"]
+			}
+		}
 		if len(incoming.Enriched) > 0 || len(incoming.Runs) > 0 || len(incoming.SafeOutputs) > 0 || len(streamed) > 0 ||
-			len(cached.Enriched) < len(prior.Enriched) {
-			if err := writeDashboardLogCache(shard, cached); err != nil {
+			len(cached.Enriched) < len(prior.Enriched) || len(cached.Runs) < len(prior.Runs) {
+			if err := writeDashboardLogCache(shard, repository, cached); err != nil {
 				return nil, err
 			}
 		}
@@ -492,6 +521,8 @@ func supportedDashboardLogCacheVersion(version int) bool {
 	}
 }
 
+const dashboardLogCacheMaxLineBytes = 4 << 20
+
 func readDashboardLogCache(filename, repository string) (result dashboardCachedLogs, err error) {
 	file, err := os.Open(filename)
 	if err != nil {
@@ -514,7 +545,7 @@ func readDashboardLogCache(filename, repository string) (result dashboardCachedL
 	safeOutputState := map[string]uint8{}
 	retainedSafeOutputs := 0
 	scanner := bufio.NewScanner(io.LimitReader(file, (256<<20)+1))
-	scanner.Buffer(make([]byte, 64<<10), 4<<20)
+	scanner.Buffer(make([]byte, 64<<10), dashboardLogCacheMaxLineBytes)
 	total := 0
 	for scanner.Scan() {
 		total += len(scanner.Bytes()) + 1
@@ -914,8 +945,8 @@ func mergeDashboardLogCaches(prior, incoming dashboardCachedLogs, streamed map[s
 	return merged
 }
 
-func writeDashboardLogCache(filename string, cached dashboardCachedLogs) (err error) {
-	if len(cached.Enriched) > dashboardRetainedRunBudget {
+func writeDashboardLogCache(filename, repository string, cached dashboardCachedLogs) (err error) {
+	if len(cached.Enriched) > dashboardRetainedRunBudget || len(cached.Runs) > dashboardRetainedRunBudget {
 		return errors.New("gh-aw cache exceeds the retained run budget")
 	}
 	if len(cached.SafeOutputs) > dashboardRetainedRunBudget {
@@ -938,6 +969,9 @@ func writeDashboardLogCache(filename string, cached dashboardCachedLogs) (err er
 		if err != nil {
 			return err
 		}
+		if len(encoded)+1 > dashboardLogCacheMaxLineBytes {
+			return errors.New("gh-aw JSONL cache envelope exceeds the 4 MiB line budget")
+		}
 		totalBytes += len(encoded) + 1
 		if totalBytes > 256<<20 {
 			return errors.New("gh-aw JSONL cache exceeds the 256 MiB collection budget")
@@ -946,6 +980,53 @@ func writeDashboardLogCache(filename string, cached dashboardCachedLogs) (err er
 			return err
 		}
 		return writer.WriteByte('\n')
+	}
+	if len(cached.Runs) > 0 {
+		runIDs := make([]string, 0, len(cached.Runs))
+		for id := range cached.Runs {
+			runIDs = append(runIDs, id)
+		}
+		slices.Sort(runIDs)
+		request := map[string]any{"host": "github.com", "repository": repository}
+		// Keep each workflow_runs envelope strictly under the reader's 4 MiB
+		// line scanner limit by chunking payloads as serialized bytes grow.
+		const runChunkLimit = dashboardLogCacheMaxLineBytes - (64 << 10)
+		var chunk []map[string]any
+		chunkBytes := 0
+		flushRuns := func() error {
+			if len(chunk) == 0 {
+				return nil
+			}
+			err := writeEnvelope(map[string]any{
+				"schema_version": 8,
+				"kind":           "workflow_runs",
+				"request":        request,
+				"payload":        chunk,
+			})
+			chunk = nil
+			chunkBytes = 0
+			return err
+		}
+		for _, id := range runIDs {
+			run := cached.Runs[id]
+			encodedRun, err := json.Marshal(run)
+			if err != nil {
+				_ = file.Close()
+				return err
+			}
+			if len(chunk) > 0 && chunkBytes+len(encodedRun)+1 > runChunkLimit {
+				if err := flushRuns(); err != nil {
+					_ = file.Close()
+					return err
+				}
+			}
+			chunk = append(chunk, run)
+			chunkBytes += len(encodedRun) + 1
+		}
+		if err := flushRuns(); err != nil {
+			_ = file.Close()
+			return err
+		}
 	}
 	safeOutputsByRun := map[string][]map[string]any{}
 	for _, item := range cached.SafeOutputs {

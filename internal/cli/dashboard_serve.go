@@ -160,6 +160,11 @@ func serveDashboard(cmd *cobra.Command, version string, repositories []string, c
 	if err := ensureDashboardCacheIgnored(cache); err != nil {
 		return err
 	}
+	if configuration.monitoringPath != "" {
+		if err := ensureDashboardCacheIgnored(filepath.Dir(configuration.monitoringPath)); err != nil {
+			return err
+		}
+	}
 	if err := initializeDashboardSnapshot(ctx, cache, repositories, options); err != nil {
 		return err
 	}

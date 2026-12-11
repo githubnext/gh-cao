@@ -275,7 +275,8 @@ func runDashboardServingSessionArchive(t *testing.T, parent context.Context, bin
 	if err != nil || capability.Query().Get("access_token") == "" {
 		t.Fatal("session archive dashboard did not announce its local access capability")
 	}
-	if !strings.Contains(output.diagnostics(), "Session archive: "+filepath.Join(cache, "session-archive")) {
+	storage := dashboardStorageDir(cache)
+	if !strings.Contains(output.diagnostics(), "Session archive: "+filepath.Join(storage, "session-archive")) {
 		t.Fatalf("ready message did not report the session archive:\n%s", output.diagnostics())
 	}
 	origin := capability.Scheme + "://" + capability.Host
@@ -333,9 +334,9 @@ func runDashboardServingSessionArchive(t *testing.T, parent context.Context, bin
 		if time.Now().After(deadline) {
 			_, archiveStatus, _ := request(http.MethodGet, "/api/v1/session-archive/status", "", token)
 			var files []string
-			_ = filepath.WalkDir(filepath.Join(cache, "session-archive"), func(path string, entry os.DirEntry, err error) error {
+			_ = filepath.WalkDir(filepath.Join(storage, "session-archive"), func(path string, entry os.DirEntry, err error) error {
 				if err == nil && !entry.IsDir() {
-					files = append(files, strings.TrimPrefix(path, cache))
+					files = append(files, strings.TrimPrefix(path, storage))
 				}
 				return nil
 			})
@@ -348,7 +349,7 @@ func runDashboardServingSessionArchive(t *testing.T, parent context.Context, bin
 		t.Fatalf("archive status unavailable: status=%d error=%v body=%s", status, err, content)
 	}
 	for _, path := range []string{"session-archive", "session-archive/store"} {
-		info, err := os.Stat(filepath.Join(cache, path))
+		info, err := os.Stat(filepath.Join(storage, path))
 		if err != nil || info.Mode().Perm() != 0o700 {
 			t.Fatalf("%s is not a private archive directory: %v", path, err)
 		}
@@ -641,7 +642,7 @@ func runDashboardServingIntegration(t *testing.T, ctx context.Context, binary, b
 	// Keep the command's .gitignore update inside the uniquely owned workspace.
 	t.Chdir(directory)
 	cache := filepath.Join(directory, "private canonical cache")
-	postgres := filepath.Join(cache, "postgres")
+	postgres := filepath.Join(dashboardStorageDir(cache), "postgres")
 	if engine != nil {
 		t.Cleanup(func() { cleanupDashboardServingPostgres(t, *engine, postgres) })
 	}

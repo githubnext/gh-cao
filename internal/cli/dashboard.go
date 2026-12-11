@@ -264,6 +264,14 @@ func resolveDashboardOptions(cmd *cobra.Command, options *dashboardOptions, gh g
 		if dashboardPathsOverlap(cacheRoot, logsAbs) {
 			return nil, "", errors.New("--logs-dir must not overlap with the dashboard cache directory")
 		}
+	} else if len(repositories) == 1 && options.localRepository == repositories[0] && dashboardLocalLogsPresent() {
+		logsAbs, logsErr := filepath.Abs(dashboardLocalLogs)
+		if logsErr != nil {
+			return nil, "", logsErr
+		}
+		if dashboardPathsOverlap(cacheRoot, logsAbs) {
+			return nil, "", errors.New("read-only logs directory must not overlap with the dashboard cache directory")
+		}
 	}
 	if options.uiManaged {
 		options.monitoringPath = dashboardMonitoringPath(cacheRoot)

@@ -689,7 +689,7 @@ func dashboardAwInfoMatchesAttempt(content []byte, repository, id string, attemp
 
 func dashboardUsageRelativePath(rel string) bool {
 	switch rel {
-	case "aw_session.jsonl", "evals.jsonl", "assignments.json",
+	case "aw_session.jsonl", "evals.jsonl", "assignments.json", "experiment/assignments.json",
 		"graders/grader_manifest.json", "graders/grader_results.json":
 		return true
 	}
