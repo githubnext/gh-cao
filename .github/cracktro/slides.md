@@ -793,16 +793,48 @@ config: .github/workflows/self-care-dashboard-language-refactor.md
 
 #### Summary
 
-No performance PRs this window: 1,113 of 1,706 runs cancelled, and 21 failure reports say baseline evidence was incomplete, so the worker reported incomplete instead of a guess.
+No performance PRs from November 11 to December 11: 1,113 of 1,706 runs were cancelled, and 21 times the worker stopped and reported incomplete evidence, 13 of them an incomplete Lighthouse baseline, instead of guessing a saving.
 
 #### Keywords
 
-CAO, Dashboard code health, self-care-dashboard-performance, Scenario console
+CAO, Dashboard code health, self-care-dashboard-performance, SelfCare / Dashboard Performance, Lighthouse, CFO CTO CSO personas, test:performance, report_incomplete, noop, failure report, driver crash, SIGABRT, cancel-in-progress, scenario console, show evidence
 
 #### Captions
 
-- Dashboard pages regress for CFO/CTO/CSO personas without trace-backed attention.
-- No performance PRs this window: 1,113 of 1,706 runs cancelled, and 21 failure reports say baseline evidence was incomplete, so the worker reported incomplete instead of a guess.
+- What does the performance worker do when it cannot measure?
+- On December first its baseline recorded only eighteen of twenty-four scenarios. Its own prompt says no complete baseline, no candidate, so it stopped and said exactly why.
+- What if the baseline is fine?
+- Ten days later the baseline passed, but the after-change run could not even build. With no proof of improvement it stopped at the third gate and reported, rather than shipping an unmeasured change.
+- How often does it explain itself?
+- Of thirty-three failure reports this month, twenty-one are the worker explaining why it stopped. The other eleven say nothing, like the driver crash still open from November. Not one claims a score.
+- So is this worker working?
+- It has not merged since September; most runs are cancelled by the next dispatch and runs are not work. But when it lacks evidence it declines, and a passing run looks like #14464: a measured CSS fix on all three personas.
+
+#### Steps
+
+- December 1: the scenario console replays run 46579115396; the terminal shows 18 of 24 Lighthouse scenarios, gate 1 stamps STOPPED, then report_incomplete with the blocker and no PR or score.
+- December 11: run 48675801433 passes gate 1, holds gate 2, then the after-change run fails to download Go over TLS; gate 3 stamps STOPPED and the worker reports instead of guessing.
+- November 27: a driver SIGABRT reaches no gate and reports nothing; a unit tally of the 33 failure reports appears: 21 said why (13 baseline incomplete, 2 environment, 4 infrastructure_error, 2 after-change TLS), 11 said nothing, 0 invented scores.
+- Limits: 1,113 of 1,706 runs cancelled after a median 19 minutes, likely by the next dispatch; runs are not work and reasons are agent-declared. #14464 shows a passing dispatch; the last merge was September 30. The three dispatch cards stay clickable to replay.
+
+#### Reading
+
+deck
+
+#### Visualization
+
+slide-type: diagram
+analytical-intent: flow, part-to-whole
+narrative-pattern: contrast, reveal
+techniques: flow-diagram, unit-chart, code-listing
+composition: panels
+animation: progressive-reveal
+devices: highlight, direct-labels, annotation, evidence-drill
+
+#### Evidence
+
+verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
+config: .github/workflows/self-care-dashboard-performance.md
 
 ### Rendered experience {#rendered-experience}
 
