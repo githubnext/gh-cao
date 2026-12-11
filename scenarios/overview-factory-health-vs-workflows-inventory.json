@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "overview-factory-health-vs-workflows-inventory",
+  "area": "overview",
+  "task": "On Overview read Factory health and Repository coverage, then compare with the Workflows inventory and latest run status",
+  "persona": "SRE validating that the Overview health ratio reflects observed workflows",
+  "expected": "Factory health ratio matches workflows without observed failures; never-run workflows are visible on Workflows",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "factory-health-ratio",
+    "path": "overview-to-workflows-inventory",
+    "data_condition": "orchestrators-without-runs"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "overview-kpi-card-drilldown-links",
+  "status": "active",
+  "created_run_id": "48693980587",
+  "runs": [
+    {
+      "run_id": "48693980587",
+      "source_sha": "8534de14f92e441c75603d173da817a110b23ab4",
+      "evaluated_at": "2026-12-11-02-30-00",
+      "outcome": "expected-empty",
+      "note": "100% (6/6) counts 3 never-run orchestrators as healthy per documented contract; coverage 0/3 expected (campaigns disabled); no error spans."
+    }
+  ]
+}

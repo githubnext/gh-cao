@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-10-16-45-00",
       "outcome": "blocked",
       "note": "KPI shows 14 (13 issues + 1 PR in $issues) but Issues page lists 13 issues only (issue-safe-outputs filters is-pull-request=false) with no note; fix is in dashboard-fragments, outside allowed files."
+    },
+    {
+      "run_id": "48693980587",
+      "source_sha": "8534de14f92e441c75603d173da817a110b23ab4",
+      "evaluated_at": "2026-12-11-02-30-00",
+      "outcome": "blocked",
+      "note": "Replay: KPI 14 vs Issues page 13 (PR excluded, no note); issues state still Unknown 13/13; fragments outside allowed-files; no error spans."
     }
   ]
 }
