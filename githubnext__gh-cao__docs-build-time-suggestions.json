@@ -1,20 +1,7 @@
 {
  "source_sha": "e1f901e",
- "next_category": "artifact transfer and Pages packaging",
+ "next_category": "scheduling, concurrency, and avoidable rebuilds",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-11T08:42:06Z",
-   "worker_run_id": "48746415895",
-   "correlation_id": "48745645299-5901",
-   "category": "reusable dashboard generation",
-   "evidence_run_ids": [
-    "48721164960",
-    "48710832606",
-    "48705238141"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged, duplicate of open #22341, 0 comments, updatedAt 2026-12-09T00:56:44Z; capture median 274 s, p90 365 (n 13) unchanged). Window: latest 20 completed docs.yml runs,..."
-  },
   {
    "evaluated_at": "2026-12-11T09:05:00Z",
    "worker_run_id": "48748598275",
@@ -614,6 +601,29 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged, duplicate of open #22341, OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z; not re-proposed). Window: latest 20 completed docs.yml runs, 48811585137 (push, e1f901e, 2026-12-11T15:16:08Z) .. 48512128957 (push, ff11233, 2026-12-10T09:12:19Z); 13 success analysed; excluded 48598710949, 48620098454, 48512172389 and cancelled 48690969644, 48690944727, 48690624782, 48690456525. Live at 18:26Z: source main == e1f901e; newest completed run unchanged; no in-progress run; queued run 37642403569 is stale (created 2026-10-07, 0 jobs, outside window). Recomputed from stored run_timings (no job reads): capture median 274 s (45 pct of exec median 609 s), p90 363 s, n 13; 15 pct gate 91.35 s; unchanged. No suggestion; next_category advanced to artifact transfer and Pages packaging."
+  },
+  {
+   "evaluated_at": "2026-12-11T18:41:24Z",
+   "worker_run_id": "48849260970",
+   "correlation_id": "48848189448-5931",
+   "category": "artifact transfer and Pages packaging",
+   "evidence_run_ids": [
+    "48811585137",
+    "48784127470",
+    "48721164960",
+    "48710832606",
+    "48705238141",
+    "48705145527",
+    "48698940156",
+    "48691088881",
+    "48690292079",
+    "48608451950",
+    "48579606344",
+    "48574500727",
+    "48512128957"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged since 16:56Z). Window: latest 20 completed docs.yml runs, 48811585137 (push, e1f901e, 2026-12-11T15:16:08Z) .. 48512128957 (push, ff11233, 2026-12-10T09:12:19Z); 13 success analysed; excluded 48598710949 (attempt-2 deploy-only rerun), 48620098454 and 48512172389 (failures), cancelled 48690969644, 48690944727, 48690624782, 48690456525. Recomputed from stored transfer_rows (completed rows, no job reads): removable median 11 s (p90 18), evidence upload median 9 s (p90 12), combined median 21 s (p90 27) = 3.4 pct of exec median 609 s; 60 s and 15 pct (91.35 s) gates unmet even at 100 pct removal; Deploy Pages (GitHub-managed) median 7 s, p90 15, max 69, not removable. Live at 18:40Z: no docs.yml run queued or in progress; newest completed 48811585137; main == source e1f901e; stale queued 37642403569 unchanged. Spot check 48811585137 Jobs API: evidence 11 s, Configure Pages 0 s, Upload Pages 3 s, deploy Set up 1 s, Deploy Pages 14 s match stored row; stored handoff 7 s vs 4 s from job timestamps (deploy started 15:51:47Z minus build completed 15:51:43Z), a 3 s difference on one row that does not change the verdict. Open #22341 (OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z) is capture-gate topic, not re-proposed; no open transfer issue. ETags not returned by REST reads this run. No suggestion; next_category advanced to scheduling, concurrency, and avoidable rebuilds."
   }
  ],
  "docs_cache_model": {
@@ -1156,11 +1166,11 @@
   "status": "build job log for 48721164960 (job 149767656903) returned HTTP 403 DIFC; not retried; sub-step split remains unmeasured"
  },
  "artifact_transfer_last_checked": {
-  "evaluated_at": "2026-12-11T16:56:42Z",
-  "worker_run_id": "48829786605",
-  "correlation_id": "48828649487-5926",
+  "evaluated_at": "2026-12-11T18:41:24Z",
+  "worker_run_id": "48849260970",
+  "correlation_id": "48848189448-5931",
   "source_sha": "e1f901e",
-  "window": "48811585137 .. 48512128957 (latest 20 completed; 13 success; unchanged)",
+  "window": "48811585137 .. 48512128957 (latest 20 completed; 13 success)",
   "exec_median_s": 609,
   "removable_median_s": 11,
   "removable_p90_s": 18,
@@ -1172,7 +1182,8 @@
   "deploy_pages_median_s": 7,
   "deploy_pages_p90_s": 15,
   "deploy_pages_max_s": 69,
-  "verdict": "not actionable (unchanged): combined transfer and evidence upload median 21 s = 3.4 pct of exec median 609 s; 60 s and 15 pct gates unmet; Deploy Pages (GitHub-managed) not removable"
+  "verdict": "not actionable (unchanged): combined transfer and evidence upload median 21 s = 3.4 pct of exec median 609 s; 60 s and 15 pct gates unmet; Deploy Pages (GitHub-managed) not removable",
+  "note": "48811585137 stored handoff 7 s vs 4 s from job timestamps (3 s difference, immaterial)"
  },
  "astro_same_commit_schedule_reuse": {
   "verified_at": "2026-11-26T02:22:57Z",
@@ -1344,8 +1355,8 @@
   "note": "Corrects the 0-of-16 avoidable-rebuild wording: d7200f9 (46083736881) matched only */aw.yml; no shared/** push in window; e895f23 matched package.json and docs/** (build-consumed). Run-level createdAt equals startedAt for waiting runs, so queue must be measured as run created to build job started, not run-level startedAt."
  },
  "compaction": {
-  "at": "2026-12-11T18:26:09Z",
-  "worker_run_id": "48846186940",
+  "at": "2026-12-11T18:41:24Z",
+  "worker_run_id": "48849260970",
   "note": "Kept most recent 30 evaluations; dropped oldest on append"
  },
  "live_entry_last_accessed": "2026-12-03T14:23:40Z (gh cache list at worker 47125580570; main key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B)",
