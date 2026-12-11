@@ -256,16 +256,50 @@ config: .github/workflows/cao.json
 
 #### Summary
 
-An orchestrator discovers, ranks and dispatches; each worker handles one target, emits only declared safe outputs and can only narrow policy.
+An orchestrator discovers, ranks, caps and dispatches; each worker takes one control envelope with no token, no discovery query and no dispatch permission, does one job and can only narrow policy. At revision e1f901e0, none of the 22 self-care workers can dispatch, and all 22 route their outputs through the review expression.
 
 #### Keywords
 
-CAO, The product, none, Swimlane hand-off loop
+CAO, The product, orchestrator, worker, control envelope, dispatch-workflow, safe outputs, target_repo, safe_output_mode, review mode, live mode, ownership test, self-care, self-care-glossary, draft pull requests, Swimlane
 
 #### Captions
 
-- Readers need the two roles before self-care.
-- An orchestrator discovers, ranks and dispatches; each worker handles one target, emits only declared safe outputs and can only narrow policy.
+- Who actually does the work: the orchestrator or the workers?
+- Both, in separate lanes. The orchestrator picks where to work and dispatches; it never writes to a target repository.
+- So what does it hand a worker?
+- One envelope: a target, a mode and a review destination. No token, no discovery query, no permission to dispatch anything else.
+- Could a worker decide to go live on its own?
+- No. Each step can only narrow. The glossary worker may open one draft PR touching one file, and none of the 22 workers can dispatch.
+
+#### Steps
+
+- Two lanes sit dim: the orchestrator on the left with four steps, a worker on the right with four steps, an empty envelope lane between.
+- The orchestrator lane lights and a dispatch arrow carries one control envelope across; its token, discovery query and dispatch permission are struck out.
+- The worker lane lights: it receives one target, validates the envelope, analyzes only that repository and emits declared outputs.
+- Under the envelope, policy narrows from the campaign (22 workers, review by default) to one target to one file.
+- A result loop returns to the orchestrator's summary, and a red line says review never becomes live.
+
+#### Reading
+
+deck
+
+#### Visualization
+
+slide-type: diagram
+analytical-intent: flow
+narrative-pattern: overview-to-detail, transformation
+techniques: swimlane, flow-diagram, funnel
+composition: single
+animation: progressive-reveal, outcome-loop
+devices: annotation, direct-labels, evidence-drill, highlight
+continuity: in "Who acts." out "How CAO got here: the frozen history"
+
+#### Evidence
+
+verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
+docs: docs/orchestrators-and-workers.md
+config: .github/workflows/self-care.md
+config: .github/workflows/self-care-glossary.md
 
 ### From bundles to a control plane {#cao-timeline}
 
