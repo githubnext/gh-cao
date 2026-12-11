@@ -1,0 +1,59 @@
+{
+  "id": "git-ref-revalidation",
+  "kind": "api-surface",
+  "run_id": "48691245153",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Support conditional Git ref reads in the history simulator",
+  "notes": "The ingestion history API now revalidates the exact default-branch Git ref. No new PRNG draw; the ref points to the same commit as the existing Actions revision history. Repository-memory branches, tags, and Gateway/Fleet ref changes are out of scope.",
+  "source_repositories": [
+    "github/gh-aw"
+  ],
+  "evidence_window": {
+    "start": "2026-12-10T18:50:39Z",
+    "end": "2026-12-11T01:21:41Z",
+    "basis": "Creation times of sampled completed runs, deduplicated to latest attempt per run and grouped by branch-local head SHA"
+  },
+  "goodness_of_fit": {
+    "method": "maximum in-sample category frequency error after rounding",
+    "value": 0
+  },
+  "before": {
+    "sample_size": 0,
+    "quantiles": null,
+    "reason": "Ingestion Git ref returned 404"
+  },
+  "after": {
+    "sample_size": 1024,
+    "quantiles": {
+      "p5": 1,
+      "p25": 2,
+      "p50": 2,
+      "p75": 2,
+      "p95": 4
+    },
+    "category_counts": [
+      187,
+      663,
+      90,
+      84
+    ],
+    "max_absolute_frequency_delta_vs_embedded_fit": 0.03111,
+    "max_absolute_frequency_delta_vs_fresh_observations": 0.09738
+  },
+  "validation": [
+    "Focused baseline TestHistoryGitRef failed with 404 (expected).",
+    "Focused ref/ETag, quota/fault and distribution tests pass.",
+    "gofmt -l ./internal/simulator (clean)",
+    "go vet ./internal/simulator/... (pass)",
+    "go test ./internal/simulator/... ./internal/collectnative/... ./cmd/cao-dashboard/... (all four packages pass)",
+    "golangci-lint fmt --diff ./internal/simulator (clean)",
+    "golangci-lint run ./internal/simulator/... (0 issues)"
+  ],
+  "history": [
+    {
+      "run_id": "48691245153",
+      "outcome": "proposed",
+      "pr": "[simulator-realism] Support conditional Git ref reads in the history simulator"
+    }
+  ]
+}

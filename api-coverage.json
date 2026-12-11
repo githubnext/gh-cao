@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "4a588b2c76510e35309d49a14461e8da961e1c53",
-  "run_id": "48599684071",
+  "source_sha": "8534de14f92e441c75603d173da817a110b23ab4",
+  "run_id": "48691245153",
   "outcome": "proposed",
-  "scan": "Compared previous inventory SHA to this shallow checkout via GitHub compare. Of 10 upstream files, only historical workflow routes and their test touched the relevant simulator/consumer paths. Exact GET workflow detail is now in the base with the previously inventoried shape; existing alias/pagination limitations and API backlog are unchanged. Reconciled the usage ZIP entry against the shared renderer and trace adapters.",
+  "scan": "Compared previous inventory SHA to the shallow base via GitHub compare, then traced the historical ref, commit, revision and conditional-response routes and their GitHub App consumers. Upstream CLI and Value changes affect cache validation/publication rather than GitHub routes. Reconciled the merged file-read labels and recorded the proposed historical Git ref route plus the remaining ref gaps.",
   "common_http": {
     "faults": [
       "healthy",
@@ -21,7 +21,7 @@
       "Retry-After"
     ],
     "pagination": "History next Link on multi-page repository, run, job and run artifact lists; artifact name filter precedes paging.",
-    "conditional_requests": "Ingestion repository, issue, and PR detail support response-derived ETags and bodyless 304 for matching If-None-Match (including weak/list/wildcard). Common quota and fault windows apply. Git ref revalidation is still not covered. Proposed direct workflow run detail also supports ETag/304. Proposed attempt job pages use the same response ETags and conditional GET behavior. Historical artifact listings use ETags and the redirect storage endpoint serves ZIP content with ETags; the no-store redirect has no ETag. Historical Git commit objects now support strong ETags and bodyless conditional 304 under the same middleware. Repository installation lookup shares the same conditional GET behavior and core repo quota. Historical Git trees support body-derived ETags and bodyless conditional 304 under the same middleware. Proposed usage artifact detail uses the same strong conditional JSON under the shared fault/quota middleware. Historical Git blob raw and JSON representations have distinct strong ETags and Vary: Accept. Exact historical attempt GET now uses the same byte representation and ETag as direct run detail. Proposed attempt log ZIP supports strong conditional GET in both modes; the no-store 302 has no ETag. Proposed applied safe-output receipts support conditional list/detail, direct ZIP and separate storage ZIP; no-store redirects have no ETag. Historical job logs use strong ETags and bodyless conditional 304 for direct and storage text; the opt-in quota-metered 302 is no-store and has no validator. Historical workflow details return strong ETags and bodyless conditional 304 for either selector."
+    "conditional_requests": "Ingestion repository, issue, and PR detail support response-derived ETags and bodyless 304 for matching If-None-Match (including weak/list/wildcard). Common quota and fault windows apply. The proposed historical default-branch Git ref uses the same conditional JSON behavior. Proposed direct workflow run detail also supports ETag/304. Proposed attempt job pages use the same response ETags and conditional GET behavior. Historical artifact listings use ETags and the redirect storage endpoint serves ZIP content with ETags; the no-store redirect has no ETag. Historical Git commit objects now support strong ETags and bodyless conditional 304 under the same middleware. Repository installation lookup shares the same conditional GET behavior and core repo quota. Historical Git trees support body-derived ETags and bodyless conditional 304 under the same middleware. Proposed usage artifact detail uses the same strong conditional JSON under the shared fault/quota middleware. Historical Git blob raw and JSON representations have distinct strong ETags and Vary: Accept. Exact historical attempt GET now uses the same byte representation and ETag as direct run detail. Proposed attempt log ZIP supports strong conditional GET in both modes; the no-store 302 has no ETag. Proposed applied safe-output receipts support conditional list/detail, direct ZIP and separate storage ZIP; no-store redirects have no ETag. Historical job logs use strong ETags and bodyless conditional 304 for direct and storage text; the opt-in quota-metered 302 is no-store and has no validator. Historical workflow details return strong ETags and bodyless conditional 304 for either selector."
   },
   "entries": [
     {
@@ -153,8 +153,20 @@
         "server/internal/repositorymemory/remote.go",
         "server/internal/server/repository_memory.go"
       ],
-      "coverage": "Gateway/Fleet serve synthetic heads/main; ingestion returns 404, no ETag/304 for branch reads.",
-      "backlog_id": "git-ref-revalidation"
+      "coverage": "Proposed history GET for the exact synthetic heads/main selector: GitHub ref/node_id/url/object shape, existing branch-head Git commit, strong ETag and bodyless 304, core quota and scenario faults, no query filters or pagination. Unknown refs, deleted or old coordinates return 404; non-GET on the known ref returns 405. Tags and repository-memory branch refs remain unsupported. Gateway/Fleet still return minimal unconditional heads/main fixtures.",
+      "backlog_id": "git-ref-revalidation",
+      "remaining_backlog_ids": [
+        "repository-memory-ref-fixture",
+        "gateway-fleet-ref-revalidation"
+      ],
+      "simulator_sources": [
+        "server/internal/simulator/api.go",
+        "server/internal/simulator/history_git_ref.go",
+        "server/internal/simulator/history_revisions.go",
+        "server/internal/simulator/gateway.go",
+        "server/internal/simulator/fleet.go"
+      ],
+      "run_id": "48691245153"
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/git/trees/{tree_sha}",
@@ -408,7 +420,7 @@
         "server/internal/collectnative/trace.go",
         "server/internal/collectnative/traces.go"
       ],
-      "coverage": "Shared generator for direct TraceService and HTTP ZIP. Agent-phase proxy request counts are generated separately from assistant turns; outputTokens and successful request AI Credits are calibrated without changing the UAS envelope. Session wall time now includes fitted three-part idle timing through the same event clock used for safe-output object timestamps. Successful traces use a fitted two-regime exclusive tool-time budget; schema is unchanged. Successful routed sessions calibrate proxy output-token throughput by mean proxy seconds per request, retaining the original request latencies and UAS schema. Successful historical Copilot traces distinguish shell starts from other local tools using a conditional beta-binomial count; both trace adapters share the label draw and the UAS schema is unchanged. Successful root clocks are placed within the existing Actions run envelope using the fitted non-session time share. The proposed opportunity-conditioned split labels a subset of non-shell root local calls as view without changing archive members, timeline, identity or API behavior.",
+      "coverage": "Shared generator for direct TraceService and HTTP ZIP. Agent-phase proxy request counts are generated separately from assistant turns; outputTokens and successful request AI Credits are calibrated without changing the UAS envelope. Session wall time now includes fitted three-part idle timing through the same event clock used for safe-output object timestamps. Successful traces use a fitted two-regime exclusive tool-time budget; schema is unchanged. Successful routed sessions calibrate proxy output-token throughput by mean proxy seconds per request, retaining the original request latencies and UAS schema. Successful historical Copilot traces distinguish shell starts from other local tools using a conditional beta-binomial count; both trace adapters share the label draw and the UAS schema is unchanged. Successful root clocks are placed within the existing Actions run envelope using the fitted non-session time share. The opportunity-conditioned split labels a subset of non-shell root local calls as view without changing archive members, timeline, identity or API behavior.",
       "simulator_sources": [
         "server/internal/simulator/history_artifact.go",
         "server/internal/simulator/history_session.go",
@@ -795,7 +807,7 @@
       "consuming_sources": [
         "server/internal/collectnative/inventory_source.go"
       ],
-      "coverage": "Ingestion history GET takes a full lowercase SHA from the same repository branch head or workflow history. Returns Git-shaped commit, parent and tree identities, actor and timestamp. Strong body ETag, weak/list/wildcard If-None-Match, 304, 404/405, shared rate headers/quota and fault windows, no pagination. Tree SHA is synthetic; it resolves through the historical Git tree route; blob reads are separately covered; ref reads remain unsupported in history. Gateway/Fleet unchanged.",
+      "coverage": "Ingestion history GET takes a full lowercase SHA from the same repository branch head or workflow history. Returns Git-shaped commit, parent and tree identities, actor and timestamp. Strong body ETag, weak/list/wildcard If-None-Match, 304, 404/405, shared rate headers/quota and fault windows, no pagination. Tree SHA is synthetic; it resolves through the historical Git tree route; blob reads are separately covered. The proposed historical default-branch ref links directly to the same head commit. Gateway/Fleet unchanged.",
       "backlog_id": "git-commit-object",
       "simulator_sources": [
         "server/internal/simulator/api.go",

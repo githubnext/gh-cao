@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "48599684071",
+  "run_id": "48691245153",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "One feature: file-read labels in successful historical Copilot sessions. The previous proposal was absent from the source and not open; this pass reproduced the gap and validated the retained fit against the overlapping refresh. API-surface is next.",
+  "last_kind": "api-surface",
+  "notes": "One feature: conditional GET for the exact historical default-branch Git ref. No new stochastic inputs. Revision-group quantiles still match at p50 and p95 on the refreshed window and its retained union. Realism is next.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -325,10 +325,30 @@
     {
       "id": "git-ref-revalidation",
       "kind": "api-surface",
-      "title": "Simulate GET /repos/{owner}/{repo}/git/ref/{ref}",
+      "title": "Serve the exact historical default-branch Git ref with revalidation",
+      "status": "done",
+      "priority": 50,
+      "evidence": "Historical heads/main now resolves to the same commit as the Actions head and Git commit route; stable strong ETag and empty 304. New path yielded 1,024 seeded head groups with unchanged legacy head identities. Tags, other branches and Gateway/Fleet revalidation are separate gaps.",
+      "pr": "[simulator-realism] Support conditional Git ref reads in the history simulator",
+      "run_id": "48691245153",
+      "outcome": "proposed"
+    },
+    {
+      "id": "repository-memory-ref-fixture",
+      "kind": "api-surface",
+      "title": "Serve an explicit synthetic repository-memory branch ref",
       "status": "todo",
       "priority": 50,
-      "evidence": "Gateway/Fleet serve synthetic heads/main; ingestion returns 404, no ETag/304 for branch reads.",
+      "evidence": "The history simulator only has heads/main; repository-memory resolution needs heads/memory/{campaign} and a matching immutable fixture tree. Missing branches must still return 404.",
+      "pr": null
+    },
+    {
+      "id": "gateway-fleet-ref-revalidation",
+      "kind": "api-surface",
+      "title": "Add full Git ref shape and revalidation to Gateway/Fleet fixtures",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "Gateway and Fleet serve only object SHA/type on heads/main; the historical REST route now has a complete shape and conditional reads.",
       "pr": null
     },
     {
@@ -1039,8 +1059,9 @@
       "status": "todo",
       "priority": 67,
       "pr": null,
-      "run_id": "48229759836",
-      "evidence": "Current p95 2 across 26 observed branch-local SHA groups; rolling per-window p95 3 across 54, versus simulator p95 4. Validate selection and censoring across additional cohorts before refitting."
+      "run_id": "48691245153",
+      "outcome": "no-change",
+      "evidence": "Current p50/p95 2/4 across 25 branch-local SHA groups; retained per-window union p50/p95 2/4 across 79 groups, matching 1,024 ref-resolved synthetic heads. No new >20% p50/p95 gap; verify cohort stability and window censoring before any refit."
     },
     {
       "id": "session-proxy-aic-workload-mix",

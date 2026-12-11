@@ -1,44 +1,48 @@
 {
-  "run_id": "48229759836",
+  "run_id": "48691245153",
   "outcome": "proposed",
   "source_repositories": [
     "github/gh-aw"
   ],
-  "fitted_at": "2026-12-09T04:56:43Z",
+  "fitted_at": "2026-12-11T01:44:19Z",
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
   "family": "bounded empirical categorical",
   "parameters": {
     "probability_mass": [
       [
         1,
-        0.269231
+        0.28
       ],
       [
         2,
-        0.692308
+        0.56
       ],
       [
         3,
-        0.038462
+        0.08
+      ],
+      [
+        4,
+        0.08
       ]
     ]
   },
-  "sample_size": 26,
   "quantiles": {
     "p5": 1,
     "p25": 1,
     "p50": 2,
     "p75": 2,
-    "p95": 2
+    "p95": 4
   },
+  "sample_size": 25,
   "goodness_of_fit": {
     "method": "maximum in-sample category frequency error after rounding",
-    "value": 4.6e-7
+    "value": 0
   },
   "evidence_window": {
-    "start": "2026-12-08T17:06:38Z",
-    "end": "2026-12-09T03:31:21Z",
-    "basis": "Actions creation time of sampled completed runs grouped by branch-local head SHA"
+    "start": "2026-12-10T18:50:39Z",
+    "end": "2026-12-11T01:21:41Z",
+    "basis": "Creation times of sampled completed runs, deduplicated to latest attempt per run and grouped by branch-local head SHA"
   },
   "retained_window_union": [
     {
@@ -48,62 +52,99 @@
     {
       "start": "2026-12-08T17:06:38Z",
       "end": "2026-12-09T03:31:21Z"
+    },
+    {
+      "start": "2026-12-10T18:50:39Z",
+      "end": "2026-12-11T01:21:41Z"
     }
   ],
-  "observed_runs": 46,
-  "observed_branches": 20,
+  "observed_runs": 49,
+  "observed_branches": 15,
   "rolling_fit": {
     "family": "bounded empirical categorical",
     "parameters": {
       "probability_mass": [
         [
           1,
-          0.222222
+          0.240506
         ],
         [
           2,
-          0.685185
+          0.64557
         ],
         [
           3,
-          0.055556
+          0.063291
         ],
         [
           4,
-          0.037037
+          0.050633
         ]
       ]
     },
-    "sample_size": 54,
+    "sample_size": 79,
     "quantiles": {
       "p5": 1,
       "p25": 2,
       "p50": 2,
       "p75": 2,
-      "p95": 3
+      "p95": 4
     },
     "goodness_of_fit": {
       "method": "maximum in-sample category frequency error after rounding",
-      "value": 4.4e-7
+      "value": 3.8e-7
     },
-    "notes": "Counts pooled across disjoint observation windows at the per-window group grain; commit identities are not retained and may recur across windows. Sample selection and window boundaries can censor run counts."
+    "notes": "Pooled aggregate category counts from three disjoint observation windows; commit identities are not retained, so identities may recur in separate windows. Selection and window boundaries may censor run counts."
   },
   "simulator": {
-    "runs_list_before": {
-      "sample_size": 16069,
+    "before": {
+      "sample_size": 0,
+      "quantiles": null,
+      "reason": "Ingestion Git ref returned 404"
+    },
+    "after": {
+      "sample_size": 1024,
       "quantiles": {
         "p5": 1,
         "p25": 2,
         "p50": 2,
         "p75": 2,
         "p95": 4
+      },
+      "category_counts": [
+        187,
+        663,
+        90,
+        84
+      ],
+      "max_absolute_frequency_delta_vs_embedded_fit": 0.03111,
+      "max_absolute_frequency_delta_vs_fresh_observations": 0.09738
+    },
+    "legacy_head": {
+      "sample_size": 1024,
+      "quantiles": {
+        "p5": 1,
+        "p25": 2,
+        "p50": 2,
+        "p75": 2,
+        "p95": 4
+      },
+      "notes": "New ref and existing /commits/main point to the same SHA for every sample; the run-list grouping is unchanged."
+    },
+    "production_fit": {
+      "sample_size": 28,
+      "category_counts": [
+        5,
+        19,
+        2,
+        2
+      ],
+      "evidence_window": {
+        "start": "2026-12-07T20:23:26Z",
+        "end": "2026-12-08T06:34:43Z"
       }
     },
-    "commit_objects_before": {
-      "sample_size": 0,
-      "quantiles": null
-    },
-    "commit_objects_after": {
+    "previous_commit_objects": {
       "sample_size": 3018,
       "quantiles": {
         "p5": 1,
@@ -119,20 +160,7 @@
         225
       ],
       "max_absolute_frequency_delta_vs_production_fit": 0.004165
-    },
-    "production_fit": {
-      "sample_size": 28,
-      "category_counts": [
-        5,
-        19,
-        2,
-        2
-      ],
-      "evidence_window": {
-        "start": "2026-12-07T20:23:26Z",
-        "end": "2026-12-08T06:34:43Z"
-      }
     }
   },
-  "notes": "Current selection had no noncontiguous recurrence within a branch. The simulator exposes its existing branch-local groups without refitting."
+  "notes": "API coverage only; reuses the existing PCG revision groups. Neither fresh nor rolled p50/p95 differs from the simulator by more than 20%; category frequencies can still differ in these small, selected samples."
 }
