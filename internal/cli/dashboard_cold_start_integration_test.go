@@ -201,7 +201,7 @@ func TestDashboardColdStartIntegration(t *testing.T) {
 					len(rows), len(simulator.expected), time.Since(started).Round(time.Millisecond))
 				releaseProgress.Do(func() { close(firstPublication) })
 			}
-			state, stateErr := readDashboardIngestion(session, cache)
+			state, stateErr := readDashboardIngestion(session, dashboardStorageDir(cache))
 			observed, _ := time.Parse(time.RFC3339Nano, state.CreatedAt)
 			simulator.mutex.Lock()
 			freshPass := len(simulator.passes) > passesBefore

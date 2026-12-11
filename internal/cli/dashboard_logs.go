@@ -179,7 +179,7 @@ func downloadDashboardLogs(ctx context.Context, request dashboardLogRequest, dow
 	defer cancel()
 	budget := 0
 	if request.ManagedCache {
-		budget = 256
+		budget = 1024
 	}
 	if request.CheckQuota != nil {
 		if err := request.CheckQuota(ctx, 1); err != nil {
@@ -206,11 +206,8 @@ func downloadDashboardLogs(ctx context.Context, request dashboardLogRequest, dow
 		"--after-run-id", strconv.FormatInt(request.AfterRunID, 10),
 		"--output", request.Directory, "--cached-jsonl", request.Cache,
 		"--timeout", "2", "--max-github-api-rate-limit", strconv.Itoa(ceiling),
-		"--max-storage", strconv.Itoa(budget), "--artifacts", "all", "--audit",
+		"--max-storage", strconv.Itoa(budget), "--artifacts", "usage",
 		"--format", "jsonl", "--verbose")
-	if request.ManagedCache {
-		args = append(args, "--prune-older-runs")
-	}
 	scoped := request
 	scoped.Count = count
 	err := streamDashboardLogs(ctx, scoped, args, download)

@@ -207,6 +207,10 @@ func TestDashboardHydratesRichCachedAndUnifiedEvidence(t *testing.T) {
 		if err := os.MkdirAll(root, 0o700); err != nil {
 			return err
 		}
+		if err := os.WriteFile(filepath.Join(root, "aw_info.json"),
+			[]byte(`{"repository":"octo/api","run_id":123,"run_attempt":1}`), 0o600); err != nil {
+			return err
+		}
 		return os.WriteFile(filepath.Join(root, "aw_session.jsonl"),
 			[]byte(strings.ReplaceAll(string(session), `"303"`, `"123"`)), 0o600)
 	}
@@ -233,11 +237,12 @@ func TestDashboardArtifactReadRejectsSymlinksAndOversize(t *testing.T) {
 	for _, kind := range []string{"symlink", "oversize"} {
 		t.Run(kind, func(t *testing.T) {
 			root := t.TempDir()
-			run := filepath.Join(root, "run-123")
-			if err := os.Mkdir(run, 0o700); err != nil {
+			usage := filepath.Join(root, "run-123", "usage")
+			if err := os.MkdirAll(usage, 0o700); err != nil {
 				t.Fatal(err)
 			}
-			target := filepath.Join(run, "aw_session.jsonl")
+			writeTestFile(t, filepath.Join(usage, "aw_info.json"), `{"repository":"octo/api","run_id":123,"run_attempt":1}`)
+			target := filepath.Join(usage, "aw_session.jsonl")
 			if kind == "symlink" {
 				outside := filepath.Join(t.TempDir(), "outside.jsonl")
 				writeTestFile(t, outside, "{}")
@@ -257,7 +262,7 @@ func TestDashboardArtifactReadRejectsSymlinksAndOversize(t *testing.T) {
 				}
 			}
 			total := 0
-			if _, err := readDashboardArtifacts(t.Context(), root, "123", &total); err == nil {
+			if _, _, err := readDashboardUsageArtifacts(t.Context(), []string{root}, "octo/api", "123", 1, &total); err == nil {
 				t.Fatal("unsafe artifact was admitted")
 			}
 		})
@@ -370,6 +375,10 @@ func TestDashboardSchemaV8AICCoveragePrecedence(t *testing.T) {
 				directory = t.TempDir()
 				usageDir := filepath.Join(directory, "run-123", "usage")
 				if err := os.MkdirAll(usageDir, 0o700); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(filepath.Join(usageDir, "aw_info.json"),
+					[]byte(`{"repository":"octo/api","run_id":123,"run_attempt":1}`), 0o600); err != nil {
 					t.Fatal(err)
 				}
 				if err := os.WriteFile(filepath.Join(usageDir, "aw_session.jsonl"), []byte(tc.session), 0o600); err != nil {
@@ -646,6 +655,10 @@ func TestDashboardHydrationExceeds32MiBAndKeepsPerRunBounds(t *testing.T) {
 			if err := os.MkdirAll(usageDir, 0o700); err != nil {
 				t.Fatal(err)
 			}
+			if err := os.WriteFile(filepath.Join(usageDir, "aw_info.json"),
+				[]byte(fmt.Sprintf(`{"repository":"octo/api","run_id":%d,"run_attempt":1}`, id)), 0o600); err != nil {
+				t.Fatal(err)
+			}
 			if err := os.WriteFile(filepath.Join(usageDir, "aw_session.jsonl"), []byte(session), 0o600); err != nil {
 				t.Fatal(err)
 			}
@@ -692,13 +705,20 @@ func TestDashboardHydrationExceeds32MiBAndKeepsPerRunBounds(t *testing.T) {
 	t.Run("single-run-artifacts-over-32mib-rejected", func(t *testing.T) {
 		dir := t.TempDir()
 		runDir := filepath.Join(dir, "run-401", "usage")
-		if err := os.MkdirAll(runDir, 0o700); err != nil {
+		gradersDir := filepath.Join(runDir, "graders")
+		if err := os.MkdirAll(gradersDir, 0o700); err != nil {
 			t.Fatal(err)
 		}
+		writeTestFile(t, filepath.Join(runDir, "aw_info.json"), `{"repository":"octo/api","run_id":401,"run_attempt":1}`)
+		writeTestFile(t, filepath.Join(runDir, "aw_session.jsonl"), `{"type":"session.format","data":{"version":1}}`+"\n")
 		// 3 files x 12 MiB = 36 MiB in one run (each file <= 16 MiB, combined > 32 MiB per-run bound).
 		payload := []byte(strings.Repeat(" ", 12<<20))
-		for _, name := range []string{"evals.jsonl", "grader_results.json", "grader_manifest.json"} {
-			if err := os.WriteFile(filepath.Join(runDir, name), payload, 0o600); err != nil {
+		for _, target := range []string{
+			filepath.Join(runDir, "evals.jsonl"),
+			filepath.Join(gradersDir, "grader_results.json"),
+			filepath.Join(gradersDir, "grader_manifest.json"),
+		} {
+			if err := os.WriteFile(target, payload, 0o600); err != nil {
 				t.Fatal(err)
 			}
 		}
@@ -813,6 +833,7 @@ func TestDashboardBusySevenDayWindowPublishesAndOverBudgetPreservesSnapshot(t *t
 	if err := os.MkdirAll(filepath.Dir(oversized), 0o700); err != nil {
 		t.Fatal(err)
 	}
+	writeTestFile(t, filepath.Join(filepath.Dir(oversized), "aw_info.json"), `{"repository":"octo/api","run_id":1001,"run_attempt":1}`)
 	file, err := os.Create(oversized)
 	if err != nil {
 		t.Fatal(err)
@@ -831,4 +852,658 @@ func TestDashboardBusySevenDayWindowPublishesAndOverBudgetPreservesSnapshot(t *t
 	if len(afterRows) != len(beforeRows) {
 		t.Fatalf("over-budget failure altered committed snapshot: before=%d after=%d", len(beforeRows), len(afterRows))
 	}
+}
+
+func TestDashboardDisjointBatchesAndNarrowRefreshPreserveInWindowCache(t *testing.T) {
+	now := time.Now().UTC().Truncate(time.Second).Add(-time.Second)
+	cache := t.TempDir()
+	baseGH := dashboardTestGH(t, now)
+	makeGH := func(runID int, created time.Time) ghExecutor {
+		return func(ctx context.Context, args ...string) (string, string, error) {
+			if len(args) >= 2 && args[0] == "run" && args[1] == "list" {
+				content, err := json.Marshal([]map[string]any{{
+					"databaseId": runID, "workflowDatabaseId": 42, "attempt": 1,
+					"status": "completed", "conclusion": "success",
+					"createdAt": created.Format(time.RFC3339), "updatedAt": created.Add(time.Minute).Format(time.RFC3339),
+				}})
+				return string(content), "", err
+			}
+			return baseGH(ctx, args...)
+		}
+	}
+	// Each logs invocation writes ONLY its own run into the disposable request.Cache
+	// (mirroring gh aw logs date-filtering its invocation cache).
+	logs := func(_ context.Context, request dashboardLogRequest) error {
+		runID := int(request.BeforeRunID - 1)
+		usageDir := filepath.Join(request.Directory, fmt.Sprintf("run-%d", runID), "usage")
+		if err := os.MkdirAll(usageDir, 0o700); err != nil {
+			return err
+		}
+		writeTestFile(t, filepath.Join(usageDir, "aw_info.json"),
+			fmt.Sprintf(`{"repository":"octo/api","run_id":%d,"run_attempt":1}`, runID))
+		writeTestFile(t, filepath.Join(usageDir, "aw_session.jsonl"),
+			`{"type":"session.format","timestamp":"2026-12-10T09:00:00Z","data":{"version":1}}`+"\n"+
+				fmt.Sprintf(`{"type":"firewall.token_usage","timestamp":"2026-12-10T09:00:01Z","data":{"model":"gpt-5","aic":%d,"usage":{"inputTokens":100}},"provenance":{"component":"firewall","phase":"agent"}}`+"\n", runID%10))
+		line := fmt.Sprintf(
+			`{"schema_version":8,"kind":"run","run":{"run_id":%d,"run_attempt":"1","repository":"octo/api","workflow_path":".github/workflows/agent.lock.yml","created_at":%q,"updated_at":%q,"status":"completed","conclusion":"success"}}`+"\n",
+			runID, request.StartDate, request.EndDate,
+		)
+		return os.WriteFile(request.Cache, []byte(line), 0o600)
+	}
+
+	options := dashboardOptions{window: dashboardMaximumWindow, count: 10}
+	for _, batch := range []struct {
+		id  int
+		age time.Duration
+	}{
+		{701, 48 * time.Hour},
+		{702, 24 * time.Hour},
+		{703, 5 * time.Minute},
+	} {
+		if _, err := collectDashboard(t.Context(), []string{"octo/api"}, cache, options, makeGH(batch.id, now.Add(-batch.age)), logs); err != nil {
+			t.Fatalf("batch %d failed: %v", batch.id, err)
+		}
+	}
+	runs := readDashboardPublishedCollection(t, cache, "runs")
+	got := map[string]any{}
+	for _, run := range runs {
+		got[nativeScalar(run["githubRunId"])] = run["aicTotal"]
+	}
+	for _, want := range []struct {
+		id  string
+		aic float64
+	}{{"701", 1}, {"702", 2}, {"703", 3}} {
+		if got[want.id] != want.aic {
+			t.Fatalf("earlier in-window run %s lost or missing session AIC after narrow refresh: got=%v", want.id, got)
+		}
+	}
+}
+
+func TestDashboardVersionedStorageIsolatesLegacyAllArtifactCache(t *testing.T) {
+	legacyRoot := t.TempDir()
+	// Seed legacy unversioned all-artifact cache files at legacyRoot.
+	writeTestFile(t, filepath.Join(legacyRoot, "inventory-sources.json"), `{"legacy":"all-artifacts"}`)
+	writeTestFile(t, filepath.Join(legacyRoot, "octo%2Fapi.jsonl"), "legacy invalid jsonl\n")
+
+	options := &dashboardOptions{repositories: []string{"octo/api"}, cache: legacyRoot, window: dashboardMaximumWindow, count: 10}
+	repos, resolvedCache, err := resolveDashboardOptions(dashboardCommand("test", nil, nil), options, nil)
+	if err != nil {
+		t.Fatalf("resolveDashboardOptions failed on upgraded --cache-dir: %v", err)
+	}
+	if resolvedCache == legacyRoot || filepath.Base(resolvedCache) != dashboardStorageVersion {
+		t.Fatalf("expected versioned cache under %q, got %q", legacyRoot, resolvedCache)
+	}
+	legacyNamespaceDigest := sha256.Sum256([]byte("octo/api"))
+	legacyNamespace := fmt.Sprintf("dashboard-%x", legacyNamespaceDigest[:12])
+	if gotNamespace := dashboardPostgresNamespace(repos); gotNamespace == legacyNamespace {
+		t.Fatalf("versioned PostgreSQL namespace %q collided with legacy namespace %q", gotNamespace, legacyNamespace)
+	}
+
+	now := time.Now().UTC().Add(-time.Second)
+	if _, err := collectDashboard(t.Context(), repos, resolvedCache, *options, dashboardTestGH(t, now), dashboardTestLogs(t)); err != nil {
+		t.Fatalf("upgraded versioned cache collection failed: %v", err)
+	}
+	legacyContent, err := os.ReadFile(filepath.Join(legacyRoot, "inventory-sources.json"))
+	if err != nil || string(legacyContent) != `{"legacy":"all-artifacts"}` {
+		t.Fatalf("upgraded collection modified legacy cache files: %q %v", legacyContent, err)
+	}
+}
+
+func TestDashboardReadOnlyOperatorLogsIgnoresNonUsageAndCustomGraders(t *testing.T) {
+	now := time.Now().UTC().Truncate(time.Second).Add(-time.Second)
+	operatorLogs := t.TempDir()
+	runDir := filepath.Join(operatorLogs, "run-123")
+	usageDir := filepath.Join(runDir, "usage")
+	usageGradersDir := filepath.Join(usageDir, "graders")
+	standaloneGradersDir := filepath.Join(runDir, "graders")
+	firewallDir := filepath.Join(runDir, "sandbox", "firewall", "logs")
+	for _, dir := range []string{usageGradersDir, standaloneGradersDir, firewallDir} {
+		if err := os.MkdirAll(dir, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	writeTestFile(t, filepath.Join(usageDir, "aw_info.json"), `{"repository":"octo/api","run_id":123,"run_attempt":1}`)
+	writeTestFile(t, filepath.Join(usageDir, "aw_session.jsonl"),
+		`{"type":"session.format","timestamp":"2026-12-10T09:00:00Z","data":{"version":1}}`+"\n"+
+			`{"type":"firewall.model_routing","timestamp":"2026-12-10T09:00:01Z","data":{"stage":"selection","selectedModel":"gpt-5-mini","selectedEffort":"medium"},"provenance":{"component":"firewall","phase":"agent"}}`+"\n")
+	writeTestFile(t, filepath.Join(usageGradersDir, "grader_results.json"),
+		`{"version":1,"results":[{"id":"builtin-check","name":"Built-in Check","status":"passed","value":1,"timestamp":"2026-12-10T09:00:02Z"}]}`)
+	// Standalone custom grader outside usage/ plus legacy non-usage files.
+	writeTestFile(t, filepath.Join(standaloneGradersDir, "grader_results.json"),
+		`{"version":1,"results":[{"id":"custom-external","name":"Custom External","status":"passed","value":99,"timestamp":"2026-12-10T09:00:03Z"}]}`)
+	writeTestFile(t, filepath.Join(runDir, "gateway.jsonl"), `{"serverName":"legacy-gw","toolName":"must-ignore"}`+"\n")
+	writeTestFile(t, filepath.Join(firewallDir, "audit.jsonl"), `{"host":"legacy.example.com","decision":"allowed"}`+"\n")
+
+	beforeFiles := snapshotDirFiles(t, operatorLogs)
+	cache := t.TempDir()
+	options := dashboardOptions{window: dashboardMaximumDuration, count: 2, logs: operatorLogs}
+	if _, err := collectDashboard(t.Context(), []string{"octo/api"}, cache, options, dashboardTestGH(t, now), dashboardTestLogs(t)); err != nil {
+		t.Fatalf("collection with read-only --logs-dir failed: %v", err)
+	}
+	afterFiles := snapshotDirFiles(t, operatorLogs)
+	if !reflect.DeepEqual(beforeFiles, afterFiles) {
+		t.Fatalf("operator --logs-dir was modified: before=%v after=%v", beforeFiles, afterFiles)
+	}
+
+	graderIDs := map[string]bool{}
+	for _, g := range readDashboardPublishedCollection(t, cache, "graders") {
+		graderIDs[nativeText(g["sourceGraderId"])] = true
+	}
+	if !graderIDs["builtin-check"] {
+		t.Fatalf("built-in grader inside usage/ was not retained: %v", graderIDs)
+	}
+	if graderIDs["custom-external"] {
+		t.Fatalf("standalone custom grader outside usage/ leaked into compact hydration: %v", graderIDs)
+	}
+	if domains := readDashboardPublishedCollection(t, cache, "domains"); len(domains) != 0 {
+		t.Fatalf("legacy firewall/audit.jsonl leaked into compact hydration: %+v", domains)
+	}
+	if tools := readDashboardPublishedCollection(t, cache, "tools"); len(tools) != 0 {
+		t.Fatalf("legacy gateway.jsonl leaked into compact hydration: %+v", tools)
+	}
+}
+
+func TestDashboardExactAttemptVerificationAndCleanStagingRecovery(t *testing.T) {
+	now := time.Now().UTC().Truncate(time.Second).Add(-time.Second)
+	cache := t.TempDir()
+	managedDir := filepath.Join(cache, "logs", dashboardCoordinate("octo/api"))
+	// Pre-seed a stale attempt-1 usage artifact for run 123 and an earlier retained run 501.
+	staleDir := filepath.Join(managedDir, "run-123", "usage")
+	if err := os.MkdirAll(staleDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	writeTestFile(t, filepath.Join(staleDir, "aw_info.json"), `{"repository":"octo/api","run_id":123,"run_attempt":1}`)
+	writeTestFile(t, filepath.Join(staleDir, "aw_session.jsonl"),
+		`{"type":"session.format","timestamp":"2026-12-10T08:00:00Z","data":{"version":1}}`+"\n"+
+			`{"type":"firewall.token_usage","timestamp":"2026-12-10T08:00:01Z","data":{"model":"gpt-5","aic":99.0,"usage":{"inputTokens":999}},"provenance":{"component":"firewall","phase":"agent"}}`+"\n")
+	// Pre-seed shard with earlier run 501 and a summary-only entry for run 123 attempt 2.
+	shard := filepath.Join(cache, dashboardCoordinate("octo/api")+".jsonl")
+	writeTestFile(t, shard, strings.Join([]string{
+		fmt.Sprintf(`{"schema_version":8,"kind":"run","run":{"run_id":501,"run_attempt":"1","repository":"octo/api","workflow_path":".github/workflows/agent.lock.yml","created_at":%q,"updated_at":%q,"status":"completed","conclusion":"success","aic":4.0,"aic_coverage":"available"}}`,
+			now.Add(-2*time.Hour).Format(time.RFC3339Nano), now.Add(-2*time.Hour).Format(time.RFC3339Nano)),
+		fmt.Sprintf(`{"schema_version":8,"kind":"run","run":{"run_id":123,"run_attempt":"2","repository":"octo/api","workflow_path":".github/workflows/agent.lock.yml","created_at":%q,"updated_at":%q,"status":"completed","conclusion":"success"}}`,
+			now.Format(time.RFC3339Nano), now.Format(time.RFC3339Nano)),
+	}, "\n")+"\n")
+
+	baseGH := dashboardTestGH(t, now)
+	attempt2GH := func(ctx context.Context, args ...string) (string, string, error) {
+		if len(args) >= 2 && args[0] == "run" && args[1] == "list" {
+			content, err := json.Marshal([]map[string]any{{
+				"databaseId": 123, "workflowDatabaseId": 42, "attempt": 2,
+				"status": "completed", "conclusion": "success",
+				"createdAt": now.Format(time.RFC3339), "updatedAt": now.Format(time.RFC3339),
+			}})
+			return string(content), "", err
+		}
+		return baseGH(ctx, args...)
+	}
+
+	// Pass 1: staging returns ONLY compact fallback aw_info.json (no aw_session.jsonl).
+	// Neither stale attempt-1 session nor fallback metadata may be hydrated.
+	fallbackLogs := func(ctx context.Context, request dashboardLogRequest) error {
+		runDir := filepath.Join(request.Directory, "run-123")
+		if err := os.MkdirAll(runDir, 0o700); err != nil {
+			return err
+		}
+		writeTestFile(t, filepath.Join(runDir, "aw_info.json"), `{"repository":"octo/api","run_id":123,"run_attempt":2}`)
+		return request.OnRuns(ctx, []map[string]any{{
+			"run_id": 123, "run_attempt": "2", "repository": "octo/api",
+			"workflow_path": ".github/workflows/agent.lock.yml",
+		}})
+	}
+	streamedChecked := false
+	options := dashboardOptions{
+		window: dashboardMaximumWindow, count: 5,
+		onPublished: func() error {
+			streamedChecked = true
+			for _, run := range readDashboardPublishedCollection(t, cache, "runs") {
+				if nativeScalar(run["githubRunId"]) == "123" && run["aicTotal"] != nil {
+					t.Fatalf("stale attempt-1 session or fallback metadata leaked into streamed run 123: %+v", run)
+				}
+			}
+			return nil
+		},
+	}
+	if _, err := collectDashboard(t.Context(), []string{"octo/api"}, cache, options, attempt2GH, fallbackLogs); err != nil {
+		t.Fatalf("pass 1 failed: %v", err)
+	}
+	if !streamedChecked {
+		t.Fatal("expected streaming publication callback to run")
+	}
+	for _, run := range readDashboardPublishedCollection(t, cache, "runs") {
+		if nativeScalar(run["githubRunId"]) == "123" && run["aicTotal"] != nil {
+			t.Fatalf("stale attempt-1 session leaked into full snapshot for attempt 2: %+v", run)
+		}
+	}
+
+	// Pass 2: retry through clean staging recovers verified attempt-2 usage, promotes
+	// it over stale attempt-1 on disk, and preserves earlier retained run 501.
+	recoveryCalls := 0
+	recoveryLogs := func(_ context.Context, request dashboardLogRequest) error {
+		recoveryCalls++
+		if _, err := os.Stat(request.Cache); !errors.Is(err, os.ErrNotExist) {
+			t.Fatalf("disposable invocation cache must start empty, got stat err=%v", err)
+		}
+		usageDir := filepath.Join(request.Directory, "run-123", "usage")
+		if err := os.MkdirAll(usageDir, 0o700); err != nil {
+			return err
+		}
+		writeTestFile(t, filepath.Join(usageDir, "aw_info.json"), `{"repository":"octo/api","run_id":123,"run_attempt":2}`)
+		writeTestFile(t, filepath.Join(usageDir, "aw_session.jsonl"),
+			`{"type":"session.format","timestamp":"2026-12-10T10:00:00Z","data":{"version":1}}`+"\n"+
+				`{"type":"firewall.token_usage","timestamp":"2026-12-10T10:00:01Z","data":{"model":"gpt-5","aic":3.25,"usage":{"inputTokens":250}},"provenance":{"component":"firewall","phase":"agent"}}`+"\n")
+		return nil
+	}
+	options.onPublished = nil
+	if _, err := collectDashboard(t.Context(), []string{"octo/api"}, cache, options, attempt2GH, recoveryLogs); err != nil {
+		t.Fatalf("pass 2 recovery failed: %v", err)
+	}
+	if recoveryCalls != 1 {
+		t.Fatalf("expected clean-staging retry for unverified attempt 2, got %d calls", recoveryCalls)
+	}
+	byID := map[string]map[string]any{}
+	for _, run := range readDashboardPublishedCollection(t, cache, "runs") {
+		byID[nativeScalar(run["githubRunId"])] = run
+	}
+	if byID["123"] == nil || byID["123"]["aicTotal"] != 3.25 {
+		t.Fatalf("recovered attempt-2 usage was not promoted and hydrated: %+v", byID["123"])
+	}
+	if byID["501"] == nil || byID["501"]["aicTotal"] != 4.0 {
+		t.Fatalf("earlier retained cached run 501 was lost during recovery: %+v", byID["501"])
+	}
+
+	// Pass 3: verified attempt 2 is now on disk, so logs is not invoked again.
+	pass3Logs := func(context.Context, dashboardLogRequest) error {
+		t.Fatal("already-verified attempt 2 should not be re-fetched")
+		return nil
+	}
+	if _, err := collectDashboard(t.Context(), []string{"octo/api"}, cache, options, attempt2GH, pass3Logs); err != nil {
+		t.Fatalf("pass 3 failed: %v", err)
+	}
+}
+
+func TestDashboardCallerCalleeUsageSelectsRootDeterministically(t *testing.T) {
+	now := time.Now().UTC().Truncate(time.Second).Add(-time.Second)
+	cache := t.TempDir()
+	logs := func(_ context.Context, request dashboardLogRequest) error {
+		rootUsage := filepath.Join(request.Directory, "run-123", "usage")
+		calleeUsage := filepath.Join(request.Directory, "run-123", "worker-callee-usage")
+		for _, dir := range []string{rootUsage, calleeUsage} {
+			if err := os.MkdirAll(dir, 0o700); err != nil {
+				return err
+			}
+			writeTestFile(t, filepath.Join(dir, "aw_info.json"), `{"repository":"octo/api","run_id":123,"run_attempt":1}`)
+		}
+		writeTestFile(t, filepath.Join(rootUsage, "aw_session.jsonl"),
+			`{"type":"session.format","timestamp":"2026-12-10T09:00:00Z","data":{"version":1}}`+"\n"+
+				`{"type":"firewall.token_usage","timestamp":"2026-12-10T09:00:01Z","data":{"model":"gpt-5","aic":6.5,"usage":{"inputTokens":300}},"provenance":{"component":"firewall","phase":"agent"}}`+"\n")
+		writeTestFile(t, filepath.Join(calleeUsage, "aw_session.jsonl"),
+			`{"type":"session.format","timestamp":"2026-12-10T09:00:00Z","data":{"version":1}}`+"\n"+
+				`{"type":"firewall.token_usage","timestamp":"2026-12-10T09:00:01Z","data":{"model":"gpt-5","aic":99.5,"usage":{"inputTokens":999}},"provenance":{"component":"firewall","phase":"agent"}}`+"\n")
+		return nil
+	}
+	options := dashboardOptions{window: dashboardMaximumDuration, count: 5}
+	for pass := 1; pass <= 2; pass++ {
+		if _, err := collectDashboard(t.Context(), []string{"octo/api"}, cache, options, dashboardTestGH(t, now), logs); err != nil {
+			t.Fatalf("caller+callee pass %d failed: %v", pass, err)
+		}
+		runs := readDashboardPublishedCollection(t, cache, "runs")
+		if len(runs) != 1 || runs[0]["aicTotal"] != 6.5 {
+			t.Fatalf("pass %d did not deterministically select root usage session: %+v", pass, runs)
+		}
+	}
+}
+
+func TestDashboardRejectsRunRootMetadataMismatchAndStagedCalleeShadowing(t *testing.T) {
+	t.Run("run-root-metadata-cannot-verify-usage-session", func(t *testing.T) {
+		root := t.TempDir()
+		runDir := filepath.Join(root, "run-123")
+		usageDir := filepath.Join(runDir, "usage")
+		if err := os.MkdirAll(usageDir, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		// Attempt-2 aw_info.json at run root (e.g. from info/activation) next to
+		// an attempt-1 usage/aw_session.jsonl without its own usage/aw_info.json.
+		writeTestFile(t, filepath.Join(runDir, "aw_info.json"), `{"repository":"octo/api","run_id":123,"run_attempt":2}`)
+		writeTestFile(t, filepath.Join(usageDir, "aw_session.jsonl"), `{"type":"session.format","data":{"version":1}}`+"\n")
+		writeTestFile(t, filepath.Join(runDir, "aw_session.jsonl"), `{"type":"session.format","data":{"version":1}}`+"\n")
+
+		total := 0
+		files, verified, err := readDashboardUsageArtifacts(t.Context(), []string{root}, "octo/api", "123", 2, &total)
+		if err != nil || verified || len(files) != 0 {
+			t.Fatalf("loose run-root metadata verified uncompanion session: verified=%t files=%d err=%v", verified, len(files), err)
+		}
+	})
+
+	t.Run("staged-callee-does-not-shadow-operator-root-usage", func(t *testing.T) {
+		staging := t.TempDir()
+		managed := t.TempDir()
+		operator := t.TempDir()
+
+		calleeDir := filepath.Join(staging, "run-123", "worker-callee-usage")
+		rootDir := filepath.Join(operator, "run-123", "usage")
+		for _, dir := range []string{calleeDir, rootDir} {
+			if err := os.MkdirAll(dir, 0o700); err != nil {
+				t.Fatal(err)
+			}
+			writeTestFile(t, filepath.Join(dir, "aw_info.json"), `{"repository":"octo/api","run_id":123,"run_attempt":1}`)
+		}
+		writeTestFile(t, filepath.Join(calleeDir, "aw_session.jsonl"),
+			`{"type":"session.format","data":{"version":1}}`+"\n"+
+				`{"type":"firewall.token_usage","data":{"aic":99.0},"provenance":{"component":"firewall","phase":"agent"}}`+"\n")
+		writeTestFile(t, filepath.Join(rootDir, "aw_session.jsonl"),
+			`{"type":"session.format","data":{"version":1}}`+"\n"+
+				`{"type":"firewall.token_usage","data":{"aic":4.5},"provenance":{"component":"firewall","phase":"agent"}}`+"\n")
+
+		// Promote callee first: it must retain its prefixed directory name (not root usage/).
+		if rank, err := promoteDashboardUsageArtifacts(t.Context(), staging, managed, "octo/api", "123", 1, true); err != nil || rank != 1 {
+			t.Fatalf("expected prefixed rank 1, got rank=%d err=%v", rank, err)
+		}
+		if _, err := os.Stat(filepath.Join(managed, "run-123", "usage")); !errors.Is(err, os.ErrNotExist) {
+			t.Fatalf("prefixed callee was promoted as root usage/: %v", err)
+		}
+		// Reading across [staging, managed, operator] must rank verified root usage/ ahead of prefixed callee.
+		total := 0
+		files, verified, err := readDashboardUsageArtifacts(t.Context(), []string{staging, managed, operator}, "octo/api", "123", 1, &total)
+		if err != nil || !verified || len(files) != 1 || !strings.Contains(files[0].Content, `"aic":4.5`) {
+			t.Fatalf("prefixed callee shadowed verified operator root usage: verified=%t files=%+v err=%v", verified, files, err)
+		}
+		// Promoting root usage from operator into managed supersedes callee, and a later callee cannot overwrite root.
+		if rank, err := promoteDashboardUsageArtifacts(t.Context(), operator, managed, "octo/api", "123", 1, false); err != nil || rank != 2 {
+			t.Fatalf("expected root rank 2 promotion, got rank=%d err=%v", rank, err)
+		}
+		if _, err := promoteDashboardUsageArtifacts(t.Context(), staging, managed, "octo/api", "123", 1, true); err != nil {
+			t.Fatalf("re-promoting callee failed: %v", err)
+		}
+		// An equal-rank operator copy (overwriteEqualRank=false) must not replace an existing managed root usage.
+		writeTestFile(t, filepath.Join(rootDir, "aw_session.jsonl"),
+			`{"type":"session.format","data":{"version":1}}`+"\n"+
+				`{"type":"firewall.token_usage","data":{"aic":1.25},"provenance":{"component":"firewall","phase":"agent"}}`+"\n")
+		if _, err := promoteDashboardUsageArtifacts(t.Context(), operator, managed, "octo/api", "123", 1, false); err != nil {
+			t.Fatalf("equal-rank operator promote check failed: %v", err)
+		}
+		total = 0
+		files, verified, err = readDashboardUsageArtifacts(t.Context(), []string{managed}, "octo/api", "123", 1, &total)
+		if err != nil || !verified || len(files) != 1 || !strings.Contains(files[0].Content, `"aic":4.5`) {
+			t.Fatalf("later callee or equal-rank operator copy overwrote promoted root usage: verified=%t files=%+v err=%v", verified, files, err)
+		}
+	})
+
+	t.Run("excluded-legacy-symlink-does-not-block-valid-usage", func(t *testing.T) {
+		root := t.TempDir()
+		runDir := filepath.Join(root, "run-123")
+		usageDir := filepath.Join(runDir, "usage")
+		legacyDir := filepath.Join(runDir, "agent")
+		for _, dir := range []string{usageDir, legacyDir} {
+			if err := os.MkdirAll(dir, 0o700); err != nil {
+				t.Fatal(err)
+			}
+		}
+		writeTestFile(t, filepath.Join(usageDir, "aw_info.json"), `{"repository":"octo/api","run_id":123,"run_attempt":1}`)
+		writeTestFile(t, filepath.Join(usageDir, "aw_session.jsonl"), `{"type":"session.format","data":{"version":1}}`+"\n")
+		outside := filepath.Join(t.TempDir(), "outside.txt")
+		writeTestFile(t, outside, "x")
+		if err := os.Symlink(outside, filepath.Join(legacyDir, "link.txt")); err != nil {
+			t.Fatal(err)
+		}
+		total := 0
+		files, verified, err := readDashboardUsageArtifacts(t.Context(), []string{root}, "octo/api", "123", 1, &total)
+		if err != nil || !verified || len(files) != 1 {
+			t.Fatalf("excluded legacy symlink blocked valid usage hydration: verified=%t files=%d err=%v", verified, len(files), err)
+		}
+	})
+
+	t.Run("overlapping-cache-and-logs-dir-rejected", func(t *testing.T) {
+		shared := t.TempDir()
+		options := &dashboardOptions{repositories: []string{"octo/api"}, cache: shared, logs: shared, window: dashboardMaximumWindow, count: 5}
+		if _, _, err := resolveDashboardOptions(dashboardCommand("test", nil, nil), options, nil); err == nil {
+			t.Fatal("overlapping --cache-dir and --logs-dir was accepted")
+		}
+	})
+
+	t.Run("implicit-local-logs-overlap-rejected", func(t *testing.T) {
+		workspace := t.TempDir()
+		t.Chdir(workspace)
+		localLogs := filepath.Join(workspace, ".github", "aw", "logs")
+		if err := os.MkdirAll(localLogs, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		gh := dashboardTestGH(t, time.Now().UTC())
+		options := &dashboardOptions{repositories: []string{"octo/api"}, cache: localLogs, window: dashboardMaximumWindow, count: 5}
+		if _, _, err := resolveDashboardOptions(dashboardCommand("test", nil, nil), options, gh); err == nil {
+			t.Fatal("overlapping implicit .github/aw/logs and --cache-dir was accepted")
+		}
+	})
+
+	t.Run("experiment-assignments-path-admitted", func(t *testing.T) {
+		root := t.TempDir()
+		usageDir := filepath.Join(root, "run-123", "usage")
+		if err := os.MkdirAll(filepath.Join(usageDir, "experiment"), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		writeTestFile(t, filepath.Join(usageDir, "aw_info.json"), `{"repository":"octo/api","run_id":123,"run_attempt":1}`)
+		writeTestFile(t, filepath.Join(usageDir, "aw_session.jsonl"), `{"type":"session.format","data":{"version":1}}`+"\n")
+		writeTestFile(t, filepath.Join(usageDir, "experiment", "assignments.json"), `{"assignments":[]}`)
+		total := 0
+		files, verified, err := readDashboardUsageArtifacts(t.Context(), []string{root}, "octo/api", "123", 1, &total)
+		if err != nil || !verified {
+			t.Fatalf("usage hydration failed: verified=%t err=%v", verified, err)
+		}
+		foundAssignments := false
+		for _, f := range files {
+			if f.Path == "run-123/usage/experiment/assignments.json" {
+				foundAssignments = true
+				break
+			}
+		}
+		if !foundAssignments {
+			t.Fatalf("usage/experiment/assignments.json was dropped: files=%+v", files)
+		}
+	})
+
+	t.Run("cache-writer-enforces-limits-and-roundtrips-runs", func(t *testing.T) {
+		dir := t.TempDir()
+		shard := filepath.Join(dir, "octo%2Fapi.jsonl")
+		original := `{"schema_version":8,"kind":"run","run":{"run_id":1,"run_attempt":"1","repository":"octo/api"}}` + "\n"
+		writeTestFile(t, shard, original)
+		oversized := dashboardCachedLogs{
+			Enriched:    map[string]map[string]any{"1": {"run_id": 1, "run_attempt": "1", "repository": "octo/api"}},
+			SafeOutputs: make([]map[string]any, dashboardRetainedRunBudget+1),
+		}
+		if err := writeDashboardLogCache(shard, "octo/api", oversized); err == nil {
+			t.Fatal("oversized merged cache was written past reader safe-output budget")
+		}
+		// 1 MiB of literal '<' expands to ~6 MiB after JSON HTML escaping, exceeding the 4 MiB line budget.
+		escapedLine := dashboardCachedLogs{
+			Enriched: map[string]map[string]any{
+				"1": {"run_id": 1, "run_attempt": "1", "repository": "octo/api", "note": strings.Repeat("<", 1<<20)},
+			},
+		}
+		if err := writeDashboardLogCache(shard, "octo/api", escapedLine); err == nil {
+			t.Fatal("envelope exceeding 4 MiB reader line limit was written")
+		}
+		got, err := os.ReadFile(shard)
+		if err != nil || string(got) != original {
+			t.Fatalf("failed cache write corrupted prior shard: %q %v", got, err)
+		}
+
+		// Valid write round-trips workflow_runs listings alongside enriched records.
+		withRuns := dashboardCachedLogs{
+			Enriched: map[string]map[string]any{
+				"123": {"run_id": 123, "run_attempt": "1", "repository": "octo/api", "workflow_path": ".github/workflows/agent.lock.yml", "created_at": "2026-12-10T00:00:00Z"},
+			},
+			Runs: map[string]map[string]any{
+				"123": {"databaseId": 123, "attempt": 2, "status": "completed", "updatedAt": "2026-12-10T02:00:00Z", "createdAt": "2026-12-10T00:00:00Z"},
+			},
+		}
+		if err := writeDashboardLogCache(shard, "octo/api", withRuns); err != nil {
+			t.Fatalf("writeDashboardLogCache with workflow_runs failed: %v", err)
+		}
+		roundTrip, err := readDashboardLogCache(shard, "octo/api")
+		if err != nil {
+			t.Fatalf("readDashboardLogCache failed: %v", err)
+		}
+		if nativeScalar(roundTrip.Runs["123"]["attempt"]) != "2" {
+			t.Fatalf("round-tripped workflow_runs lost attempt 2: %v", roundTrip.Runs["123"])
+		}
+	})
+
+	t.Run("no-usage-run-does-not-starve-older-backlog-under-count-one", func(t *testing.T) {
+		now := time.Now().UTC().Truncate(time.Second).Add(-time.Second)
+		cache := t.TempDir()
+		baseGH := dashboardTestGH(t, now)
+		gh := func(ctx context.Context, args ...string) (string, string, error) {
+			if len(args) >= 2 && args[0] == "run" && args[1] == "list" {
+				content, err := json.Marshal([]map[string]any{
+					{
+						"databaseId": 200, "workflowDatabaseId": 42, "attempt": 1,
+						"status": "completed", "conclusion": "cancelled",
+						"createdAt": now.Format(time.RFC3339), "updatedAt": now.Format(time.RFC3339),
+					},
+					{
+						"databaseId": 100, "workflowDatabaseId": 42, "attempt": 1,
+						"status": "completed", "conclusion": "success",
+						"createdAt": now.Add(-time.Minute).Format(time.RFC3339), "updatedAt": now.Add(-time.Minute).Format(time.RFC3339),
+					},
+				})
+				return string(content), "", err
+			}
+			return baseGH(ctx, args...)
+		}
+		var requested [][]int64
+		logs := func(ctx context.Context, req dashboardLogRequest) error {
+			requested = append(requested, []int64{req.AfterRunID, req.BeforeRunID})
+			var lines []string
+			if req.AfterRunID < 200 && 200 < req.BeforeRunID {
+				lines = append(lines, fmt.Sprintf(`{"schema_version":8,"kind":"run","run":{"run_id":200,"run_attempt":"1","repository":"octo/api","workflow_path":".github/workflows/agent.lock.yml","created_at":%q,"updated_at":%q,"status":"completed"}}`, now.Format(time.RFC3339), now.Format(time.RFC3339)))
+			}
+			if req.AfterRunID < 100 && 100 < req.BeforeRunID {
+				usageDir := filepath.Join(req.Directory, "run-100", "usage")
+				if err := os.MkdirAll(usageDir, 0o700); err != nil {
+					return err
+				}
+				writeTestFile(t, filepath.Join(usageDir, "aw_info.json"), `{"repository":"octo/api","run_id":100,"run_attempt":1}`)
+				writeTestFile(t, filepath.Join(usageDir, "aw_session.jsonl"), `{"type":"session.format","data":{"version":1}}`+"\n")
+				lines = append(lines, fmt.Sprintf(`{"schema_version":8,"kind":"run","run":{"run_id":100,"run_attempt":"1","repository":"octo/api","workflow_path":".github/workflows/agent.lock.yml","created_at":%q,"updated_at":%q,"status":"completed"}}`, now.Add(-time.Minute).Format(time.RFC3339), now.Add(-time.Minute).Format(time.RFC3339)))
+			}
+			writeTestFile(t, req.Cache, strings.Join(lines, "\n")+"\n")
+			return nil
+		}
+		options := dashboardOptions{window: dashboardMaximumWindow, count: 1}
+		if _, err := collectDashboard(t.Context(), []string{"octo/api"}, cache, options, gh, logs); err != nil {
+			t.Fatalf("pass 1 failed: %v", err)
+		}
+		if _, err := collectDashboard(t.Context(), []string{"octo/api"}, cache, options, gh, logs); err != nil {
+			t.Fatalf("pass 2 failed: %v", err)
+		}
+		if len(requested) != 2 || requested[1][0] >= 100 || 100 >= requested[1][1] {
+			t.Fatalf("pass 2 starved older untouched run 100: spans=%v", requested)
+		}
+		ok, _, err := hasVerifiedDashboardUsage(t.Context(), []string{filepath.Join(cache, "logs", dashboardCoordinate("octo/api"))}, "octo/api", "100", 1)
+		if err != nil || !ok {
+			t.Fatalf("older untouched run 100 was not hydrated on pass 2: ok=%t err=%v", ok, err)
+		}
+	})
+}
+
+func TestDashboardRollingCachePrunesExpiredRunsAndCapturesReadOnlyArchive(t *testing.T) {
+	now := time.Now().UTC().Truncate(time.Second).Add(-time.Second)
+	cache := t.TempDir()
+	operatorLogs := t.TempDir()
+
+	// Seed read-only operator logs with verified usage for completed run 123.
+	opUsage := filepath.Join(operatorLogs, "run-123", "usage")
+	if err := os.MkdirAll(opUsage, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	writeTestFile(t, filepath.Join(opUsage, "aw_info.json"), `{"repository":"octo/api","run_id":123,"run_attempt":1}`)
+	writeTestFile(t, filepath.Join(opUsage, "aw_session.jsonl"), `{"type":"session.format","data":{"version":1}}`+"\n")
+
+	// Seed shard with one expired run (999) + its safe_output_item and one expired managed dir.
+	expiredAt := now.Add(-dashboardMaximumWindow - 48*time.Hour).Format(time.RFC3339Nano)
+	shard := filepath.Join(cache, dashboardCoordinate("octo/api")+".jsonl")
+	writeTestFile(t, shard, strings.Join([]string{
+		fmt.Sprintf(`{"schema_version":8,"kind":"run","run":{"run_id":999,"run_attempt":"1","repository":"octo/api","workflow_path":".github/workflows/agent.lock.yml","created_at":%q,"updated_at":%q,"status":"completed"}}`, expiredAt, expiredAt),
+		`{"schema_version":8,"kind":"safe_output_item","safe_output":{"run_id":999,"type":"add_labels","status":"success"}}`,
+	}, "\n")+"\n")
+	expiredDir := filepath.Join(cache, "logs", dashboardCoordinate("octo/api"), "run-999", "usage")
+	if err := os.MkdirAll(expiredDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	oldTime := now.Add(-dashboardMaximumWindow - 48*time.Hour)
+	if err := os.Chtimes(filepath.Dir(expiredDir), oldTime, oldTime); err != nil {
+		t.Fatal(err)
+	}
+
+	baseGH := dashboardTestGH(t, now)
+	completedGH := func(ctx context.Context, args ...string) (string, string, error) {
+		if len(args) >= 2 && args[0] == "run" && args[1] == "list" {
+			content, err := json.Marshal([]map[string]any{{
+				"databaseId": 123, "workflowDatabaseId": 42, "attempt": 1,
+				"status": "completed", "conclusion": "success",
+				"createdAt": now.Format(time.RFC3339), "updatedAt": now.Format(time.RFC3339),
+			}})
+			return string(content), "", err
+		}
+		return baseGH(ctx, args...)
+	}
+
+	archiveFrames := filepath.Join(cache, "session-archive", "frames")
+	archive := &dashboardSessionArchive{
+		frames: archiveFrames, window: dashboardMaximumWindow, logs: map[string]string{}, diagnostics: io.Discard,
+	}
+	options := dashboardOptions{
+		window:               dashboardMaximumWindow,
+		count:                5,
+		logs:                 operatorLogs,
+		onSessionArchiveRuns: archive.recordRuns,
+	}
+	if _, err := collectDashboard(t.Context(), []string{"octo/api"}, cache, options, completedGH, func(context.Context, dashboardLogRequest) error { return nil }); err != nil {
+		t.Fatalf("collectDashboard failed: %v", err)
+	}
+
+	// Expired run 999 and its safe output must be pruned from shard and managed logs.
+	afterCache, err := readDashboardLogCache(shard, "octo/api")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if afterCache.Enriched["999"] != nil || len(afterCache.SafeOutputs) != 0 {
+		t.Fatalf("expired run survived rolling cache merge: enriched=%v safeOutputs=%v", afterCache.Enriched, afterCache.SafeOutputs)
+	}
+	if _, err := os.Stat(filepath.Dir(expiredDir)); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("expired managed run directory was not pruned: %v", err)
+	}
+
+	// Session archive must have emitted a capture frame for completed run 123 sourced from read-only --logs-dir.
+	framePath := filepath.Join(archiveFrames, dashboardCoordinate("octo/api"), "run-123-1.jsonl")
+	if _, err := os.Stat(framePath); err != nil {
+		t.Fatalf("session archive omitted completed run sourced from read-only --logs-dir: %v", err)
+	}
+}
+
+func snapshotDirFiles(t *testing.T, root string) map[string]string {
+	t.Helper()
+	files := map[string]string{}
+	err := filepath.WalkDir(root, func(name string, entry os.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		if entry.IsDir() {
+			return nil
+		}
+		rel, err := filepath.Rel(root, name)
+		if err != nil {
+			return err
+		}
+		content, err := os.ReadFile(name)
+		if err != nil {
+			return err
+		}
+		files[filepath.ToSlash(rel)] = string(content)
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return files
 }

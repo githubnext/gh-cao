@@ -463,3 +463,107 @@ func TestNativePostgresMultiChunkWindowIdempotentRefresh(t *testing.T) {
 		t.Fatalf("expected 1 committed outputLifecycle, got %d (err=%v)", len(lifecycles), err)
 	}
 }
+
+func TestNativePostgresUsageOnlyMultiPassLifecycleStability(t *testing.T) {
+	harness := newNativePostgresRefreshHarness(t, "native-usage-only-lifecycle")
+	now := time.Now().UTC().Truncate(time.Second)
+	created := now.Add(-10 * time.Minute).Format(time.RFC3339)
+	started := now.Add(-9 * time.Minute).Format(time.RFC3339)
+	pass1Updated := now.Add(-3 * time.Minute).Format(time.RFC3339)
+	pass2Updated := now.Add(-1 * time.Minute).Format(time.RFC3339)
+	deliveredIssue := now.Add(-2 * time.Minute).Format("2006-01-02T15:04:05.000Z")
+	deliveredPR := now.Add(-90 * time.Second).Format("2006-01-02T15:04:05.000Z")
+	deliveredLabel := now.Add(-80 * time.Second).Format("2006-01-02T15:04:05.000Z")
+
+	logsDir := t.TempDir()
+	options := dashboardOptions{window: dashboardMaximumDuration, count: 10}
+	workflows := []dashboardWorkflow{{ID: 42, Name: "Check", Path: ".github/workflows/check.lock.yml", State: "active"}}
+
+	publish := func(status, updatedAt string) map[string][]map[string]any {
+		t.Helper()
+		evidence := []dashboardRepositoryEvidence{{
+			Repository: "octo/api", GithubID: "R_octo_api", Workflows: workflows, Directory: logsDir,
+			Runs: []map[string]any{{
+				"databaseId": 101, "workflowDatabaseId": 42, "workflowName": "Check",
+				"displayTitle": "Check 101", "status": status, "conclusion": "success",
+				"event": "schedule", "headBranch": "main", "headSha": "abc123",
+				"createdAt": created, "startedAt": started, "updatedAt": updatedAt,
+				"url": "https://github.com/octo/api/actions/runs/101", "attempt": 1,
+			}},
+			Enriched: map[string]map[string]any{
+				"101": {"run_id": 101, "run_attempt": "1", "status": status, "updated_at": updatedAt},
+			},
+		}}
+		batch, err := projectDashboardEvidence(evidence, now.Add(-time.Hour), now)
+		if err != nil {
+			t.Fatalf("projectDashboardEvidence: %v", err)
+		}
+		hydrated, err := hydrateDashboardEvidence(t.Context(), evidence, batch)
+		if err != nil {
+			t.Fatalf("hydrateDashboardEvidence: %v", err)
+		}
+		hydrated["transactions"] = []map[string]any{
+			dashboardObservationMetadata([]string{"octo/api"}, options, now, nil),
+		}
+		if err := options.publishSnapshot(t.Context(), harness.directory, hydrated); err != nil {
+			t.Fatalf("options.publishSnapshot: %v", err)
+		}
+		return hydrated
+	}
+
+	// Pass 1: run is in_progress before conclusion uploads usage/aw_session.jsonl.
+	publish("in_progress", pass1Updated)
+	rev1, out1, err := harness.ingestSnapshot(t)
+	if err != nil || rev1 != 1 {
+		t.Fatalf("pass 1 in-progress ingest failed: rev=%d err=%v\n%s", rev1, err, out1)
+	}
+
+	// Pass 2: run completes and verified usage/aw_session.jsonl arrives with issue, PR, and non-URL safe outputs.
+	usageDir := filepath.Join(logsDir, "run-101", "usage")
+	if err := os.MkdirAll(usageDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	writeTestFile(t, filepath.Join(usageDir, "aw_info.json"), `{"repository":"octo/api","run_id":101,"run_attempt":1}`)
+	writeTestFile(t, filepath.Join(usageDir, "aw_session.jsonl"), strings.Join([]string{
+		`{"type":"session.format","timestamp":"` + started + `","data":{"version":1}}`,
+		`{"type":"safe_output.result","timestamp":"` + deliveredIssue + `","data":{"type":"create_issue","status":"success","repo":"octo/api","provider":"github","number":7,"url":"https://github.com/octo/api/issues/7"}}`,
+		`{"type":"safe_output.result","timestamp":"` + deliveredPR + `","data":{"type":"create_pull_request","status":"success","repo":"octo/api","provider":"github","number":8,"url":"https://github.com/octo/api/pull/8"}}`,
+		`{"type":"safe_output.result","timestamp":"` + deliveredLabel + `","data":{"type":"add_labels","status":"success","repo":"octo/api","provider":"github","number":7}}`,
+	}, "\n")+"\n")
+
+	hydrated2 := publish("completed", pass2Updated)
+	rev2, out2, err := harness.ingestSnapshot(t)
+	if err != nil || rev2 <= rev1 {
+		t.Fatalf("pass 2 completed usage-only ingest failed: rev1=%d rev2=%d err=%v\n%s", rev1, rev2, err, out2)
+	}
+
+	// Pass 3: repeat refresh of the same completed run commits cleanly without lifecycle conflicts.
+	publish("completed", pass2Updated)
+	rev3, out3, err := harness.ingestSnapshot(t)
+	if err != nil || rev3 != rev2 {
+		t.Fatalf("pass 3 repeat usage-only refresh failed or changed revision: rev2=%d rev3=%d err=%v\n%s", rev2, rev3, err, out3)
+	}
+
+	db, err := openNativeSnapshot(harness.dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = db.Close() }()
+	lifecycles, err := dashboardquery.ReadCollection(t.Context(), db, "outputLifecycles", 0, 0)
+	if err != nil || len(lifecycles) != 3 {
+		t.Fatalf("expected 3 committed outputLifecycles from usage/aw_session.jsonl, got %d (err=%v)", len(lifecycles), err)
+	}
+
+	// Tampered lifecycle conflict still fails closed atomically.
+	for _, row := range hydrated2["outputLifecycles"] {
+		if row["safeOutputType"] == "create_issue" {
+			row["deliveryEvidenceId"] = "tampered:usage:conflict"
+		}
+	}
+	if err := publishDashboardSnapshot(t.Context(), harness.directory, hydrated2); err != nil {
+		t.Fatal(err)
+	}
+	if _, out4, err := harness.ingestSnapshot(t); err == nil || !strings.Contains(out4, "conflicting output lifecycle replacement evidence") {
+		t.Fatalf("expected tampered lifecycle conflict error, got err=%v\n%s", err, out4)
+	}
+}

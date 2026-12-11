@@ -18,11 +18,19 @@ import (
 	"github.com/githubnext/gh-cao/internal/ghcli"
 )
 
-const dashboardMaximumDuration = 48 * time.Hour
-const dashboardMaximumWindow = 7 * 24 * time.Hour
+const (
+	dashboardMaximumDuration = 48 * time.Hour
+	dashboardMaximumWindow   = 7 * 24 * time.Hour
+	dashboardStorageVersion  = "usage-v1"
+)
+
+func dashboardStorageDir(root string) string {
+	return filepath.Join(root, dashboardStorageVersion)
+}
 
 type dashboardOptions struct {
 	uiManaged        bool
+	monitoringPath   string
 	repositories     []string
 	cache            string
 	logs             string
@@ -162,7 +170,7 @@ func dashboardCollectionFlags(cmd *cobra.Command, options *dashboardOptions) {
 	cmd.Flags().StringVar(&options.cache, "cache-dir", "", "Private cache directory (default .github/cao/dashboard/<repository-scope>)")
 	cmd.Flags().DurationVar(&options.window, "window", dashboardMaximumWindow, "Recent evidence window (positive, at most 168h)")
 	cmd.Flags().IntVar(&options.count, "count", 200, "Per-repository limit for recent runs and per-pass artifact acquisition (1-1000)")
-	cmd.Flags().StringVar(&options.logs, "logs-dir", "", "Existing gh-aw artifact cache to reuse (single repository only)")
+	cmd.Flags().StringVar(&options.logs, "logs-dir", "", "Existing gh-aw artifact cache to read from without modifying (single repository only)")
 	cmd.Flags().StringVar(&options.server, "server-executable", "", "Explicit existing cao-dashboard binary for source development")
 	cmd.Flags().StringVar(&options.site, "site", "", "Explicit built dashboard site for source development")
 	cmd.Flags().StringVar(&options.postgresURL, "postgres-url", "", "PostgreSQL connection URL (or CAO_POSTGRES_URL)")
@@ -239,11 +247,81 @@ func resolveDashboardOptions(cmd *cobra.Command, options *dashboardOptions, gh g
 			cache = filepath.Join(root, ".github", "cao", "dashboard", "ui-managed")
 		}
 	}
-	cache, err := filepath.Abs(cache)
-	if err == nil && options.uiManaged {
-		repositories, err = readDashboardMonitoring(dashboardMonitoringPath(cache))
+	cacheRoot, err := filepath.Abs(cache)
+	if err != nil {
+		return nil, "", err
 	}
-	return repositories, cache, err
+	if cwd, cwdErr := os.Getwd(); cwdErr == nil {
+		if rel, relErr := filepath.Rel(cwd, cacheRoot); relErr == nil && rel == "." {
+			return nil, "", errors.New("--cache-dir must be a dedicated directory, not the working directory")
+		}
+	}
+	if options.logs != "" {
+		logsAbs, logsErr := filepath.Abs(options.logs)
+		if logsErr != nil {
+			return nil, "", logsErr
+		}
+		if dashboardPathsOverlap(cacheRoot, logsAbs) {
+			return nil, "", errors.New("--logs-dir must not overlap with the dashboard cache directory")
+		}
+	} else if len(repositories) == 1 && options.localRepository == repositories[0] && dashboardLocalLogsPresent() {
+		logsAbs, logsErr := filepath.Abs(dashboardLocalLogs)
+		if logsErr != nil {
+			return nil, "", logsErr
+		}
+		if dashboardPathsOverlap(cacheRoot, logsAbs) {
+			return nil, "", errors.New("read-only logs directory must not overlap with the dashboard cache directory")
+		}
+	}
+	if options.uiManaged {
+		options.monitoringPath = dashboardMonitoringPath(cacheRoot)
+		repositories, err = readDashboardMonitoring(options.monitoringPath)
+		if err != nil {
+			return nil, "", err
+		}
+	}
+	return repositories, dashboardStorageDir(cacheRoot), nil
+}
+
+func dashboardCanonicalPath(target string) string {
+	cleaned := filepath.Clean(target)
+	if resolved, err := filepath.EvalSymlinks(cleaned); err == nil {
+		return filepath.Clean(resolved)
+	}
+	// Resolve the deepest existing ancestor so non-existent leaf dirs still detect symlink overlap.
+	var tail []string
+	cur := cleaned
+	for {
+		parent := filepath.Dir(cur)
+		if parent == cur {
+			return cleaned
+		}
+		tail = append(tail, filepath.Base(cur))
+		cur = parent
+		if resolved, err := filepath.EvalSymlinks(cur); err == nil {
+			parts := make([]string, 0, len(tail)+1)
+			parts = append(parts, resolved)
+			for i := len(tail) - 1; i >= 0; i-- {
+				parts = append(parts, tail[i])
+			}
+			return filepath.Clean(filepath.Join(parts...))
+		}
+	}
+}
+
+func dashboardPathsOverlap(a, b string) bool {
+	if a == "" || b == "" {
+		return false
+	}
+	ca, cb := dashboardCanonicalPath(a), dashboardCanonicalPath(b)
+	if ca == cb {
+		return true
+	}
+	isWithin := func(parent, child string) bool {
+		rel, err := filepath.Rel(parent, child)
+		return err == nil && rel != ".." && !strings.HasPrefix(filepath.ToSlash(rel), "../")
+	}
+	return isWithin(ca, cb) || isWithin(cb, ca)
 }
 
 const dashboardLocalLogs = ".github/aw/logs"

@@ -127,8 +127,8 @@ Native collection produces a rolling operational snapshot, not a full historical
 
 | Boundary | What can be missing |
 | --- | --- |
-| Collection | Runs outside the configured 30-day window. |
-| Enrichment | The scheduled command downloads at most five matching usage artifacts across all workflow targets per Activity invocation. |
+| Collection | Runs outside the configured window. |
+| Local compact artifacts | `gh cao dashboard` collects only the compact `usage` artifact (without `--audit` or raw job logs) into versioned `usage-v1` local storage and PostgreSQL namespaces. Legacy runs predating `usage/aw_session.jsonl` retain run summaries and structural metadata rather than deep legacy log reconstruction, and custom graders published in separate `graders` artifacts are excluded (built-in graders inside `usage` are retained; missing custom-grader evidence emits no observation or synthetic zero). Operator-supplied `--logs-dir` and `.github/aw/logs` directories are read-only sources whose non-`usage` files are ignored. |
 | GitHub retention | Expired or unavailable artifacts cannot provide agent, usage, job, or audit detail. The run summary may still exist. |
 | Mapping | GitHub API rate-limit records without collection context are intentionally not attached to a run. |
 | Browser storage | IndexedDB keeps all published run summaries and expires run-linked detail after seven days. |

@@ -939,12 +939,21 @@ func TestDashboardArtifactCachesKeepExactScopeAndOwnership(t *testing.T) {
 			}
 		}
 		for _, request := range requests {
-			if request.ManagedCache == external {
-				t.Fatalf("external artifact ownership was changed: %+v", request)
+			if !request.ManagedCache {
+				t.Fatalf("collector writes must stay in CAO-owned storage: %+v", request)
+			}
+			if external && request.Directory == options.logs {
+				t.Fatalf("operator --logs-dir must remain read-only, got download target %q", request.Directory)
+			}
+		}
+		if external {
+			entries, err := os.ReadDir(options.logs)
+			if err != nil || len(entries) != 0 {
+				t.Fatalf("operator --logs-dir was modified during collection: %v %v", entries, err)
 			}
 		}
 		if !external && (requests[0].Directory == requests[1].Directory || requests[0].Cache == requests[1].Cache) {
-			t.Fatal("distinct repositories shared an artifact cache")
+			t.Fatal("distinct repositories shared a staging directory or cache")
 		}
 	}
 }
@@ -964,22 +973,25 @@ func TestDashboardOptionalLocalArtifactCache(t *testing.T) {
 			t.Chdir(t.TempDir())
 			local := filepath.Join(".github", "aw", "logs")
 			if test.present {
-				if err := os.MkdirAll(local, 0o700); err != nil {
+				usageDir := filepath.Join(local, "run-123", "usage")
+				if err := os.MkdirAll(usageDir, 0o700); err != nil {
 					t.Fatal(err)
 				}
+				writeTestFile(t, filepath.Join(usageDir, "aw_info.json"), `{"repository":"octo/api","run_id":123,"run_attempt":1}`)
+				writeTestFile(t, filepath.Join(usageDir, "aw_session.jsonl"),
+					`{"type":"session.format","timestamp":"2026-12-06T09:00:00Z","data":{"version":1}}`+"\n"+
+						`{"type":"firewall.token_usage","timestamp":"2026-12-06T09:00:01Z","data":{"model":"gpt-5","aic":1.75,"usage":{"inputTokens":200}},"provenance":{"component":"firewall","phase":"agent"}}`+"\n")
 			}
 			reuse := test.reused != ""
 			cache := t.TempDir()
 			writeLogs := dashboardTestLogs(t)
+			localAbs, err := filepath.Abs(local)
+			if err != nil {
+				t.Fatal(err)
+			}
 			logs := func(ctx context.Context, request dashboardLogRequest) error {
-				if request.ManagedCache == reuse {
-					t.Fatalf("local artifact cache selection changed: %+v", request)
-				}
-				if reuse {
-					expected, err := filepath.Abs(local)
-					if err != nil || request.Directory != expected {
-						t.Fatalf("existing local cache was not reused: %+v, %v", request, err)
-					}
+				if !request.ManagedCache || request.Directory == localAbs {
+					t.Fatalf("collector must never write into operator .github/aw/logs: %+v", request)
 				}
 				return writeLogs(ctx, request)
 			}
@@ -987,6 +999,17 @@ func TestDashboardOptionalLocalArtifactCache(t *testing.T) {
 				dashboardOptions{window: dashboardMaximumDuration, count: 2, localRepository: test.local},
 				dashboardTestGH(t, time.Now().UTC().Add(-time.Second)), logs); err != nil {
 				t.Fatal(err)
+			}
+			runs := readDashboardPublishedCollection(t, cache, "runs")
+			if len(runs) != 1 {
+				t.Fatalf("expected 1 run, got %d", len(runs))
+			}
+			wantAIC := 2.5
+			if reuse {
+				wantAIC = 1.75
+			}
+			if runs[0]["aicTotal"] != wantAIC {
+				t.Fatalf("read-only local cache reuse=%t: aicTotal = %#v, want %#v", reuse, runs[0]["aicTotal"], wantAIC)
 			}
 			if _, err := os.Stat(policyPath); !errors.Is(err, os.ErrNotExist) {
 				t.Fatalf("dashboard must not require or create local CAO policy: %v", err)

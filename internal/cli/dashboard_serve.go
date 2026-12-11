@@ -129,7 +129,11 @@ func serveDashboard(cmd *cobra.Command, version string, repositories []string, c
 	configuration := &dashboardConfiguration{path: policyPath, builtins: slices.Clone(repositories)}
 	if options.uiManaged {
 		namespace = dashboardPostgresNamespace([]string{"ui-managed:" + cache})
-		configuration.monitoringPath = dashboardMonitoringPath(cache)
+		monitoringPath := options.monitoringPath
+		if monitoringPath == "" {
+			monitoringPath = dashboardMonitoringPath(filepath.Dir(cache))
+		}
+		configuration.monitoringPath = monitoringPath
 		configuration.builtins = nil
 	}
 	localRepository := options.localRepository
@@ -155,6 +159,11 @@ func serveDashboard(cmd *cobra.Command, version string, repositories []string, c
 	printDashboardStartup(cmd.ErrOrStderr(), repositories, namespace, options.window)
 	if err := ensureDashboardCacheIgnored(cache); err != nil {
 		return err
+	}
+	if configuration.monitoringPath != "" {
+		if err := ensureDashboardCacheIgnored(filepath.Dir(configuration.monitoringPath)); err != nil {
+			return err
+		}
 	}
 	if err := initializeDashboardSnapshot(ctx, cache, repositories, options); err != nil {
 		return err
@@ -539,7 +548,7 @@ func dashboardSnapshotHasRuns(cache string) bool {
 }
 
 func dashboardPostgresNamespace(repositories []string) string {
-	digest := sha256.Sum256([]byte(strings.Join(repositories, "\n")))
+	digest := sha256.Sum256([]byte(dashboardStorageVersion + "\x00" + strings.Join(repositories, "\n")))
 	return fmt.Sprintf("dashboard-%x", digest[:12])
 }
 

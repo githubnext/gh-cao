@@ -34,12 +34,14 @@ type dashboardRepositoryEvidence struct {
 	// AgenticWorkflows holds lowercase workflow IDs reported by `gh aw list`.
 	AgenticWorkflows map[string]bool
 	// Campaigns are declared by the local checkout of this repository only.
-	Campaigns   []dashboardCampaign
-	Runs        []map[string]any
-	Enriched    map[string]map[string]any
-	Directory   string
-	SafeOutputs []map[string]any
-	GithubID    string
+	Campaigns         []dashboardCampaign
+	Runs              []map[string]any
+	Enriched          map[string]map[string]any
+	Directory         string
+	StagingDirectory  string
+	ReadOnlyDirectory string
+	SafeOutputs       []map[string]any
+	GithubID          string
 }
 
 type dashboardLogRequest struct {
@@ -266,149 +268,118 @@ func collectDashboardPass(ctx context.Context, repositories []string, cache stri
 		if err != nil {
 			return nil, err
 		}
-		// Artifacts, and the issue safe outputs inside them, follow discovery
-		// through a persisted backlog so runs left by a time or quota ceiling
-		// are retried instead of being skipped once the history cursor moves.
-		queue := dashboardArtifactQueue(backlog, eligible, prior.Enriched, cutoff)
-		richRuns := queue[:min(len(queue), options.count)]
-		workflowIDs := dashboardObservedWorkflowIDs(workflows, richRuns)
-		directory := filepath.Join(cache, "logs", dashboardCoordinate(repository))
-		managedCache := true
+		managedDir := filepath.Join(cache, "logs", dashboardCoordinate(repository))
+		if err := os.MkdirAll(managedDir, 0o700); err != nil {
+			return nil, err
+		}
+		readOnlyDir := ""
 		if options.logs != "" {
-			managedCache = false
-			directory, err = filepath.Abs(options.logs)
+			readOnlyDir, err = filepath.Abs(options.logs)
 			if err != nil {
 				return nil, err
 			}
 		} else if len(repositories) == 1 && options.localRepository == repository {
-			// Reuse the operator's ordinary artifact cache only for its own repository.
+			// Read from the operator's local artifact cache only for its own repository,
+			// never writing into or modifying it.
 			if dashboardLocalLogsPresent() {
-				managedCache = false
-				directory, err = filepath.Abs(dashboardLocalLogs)
+				readOnlyDir, err = filepath.Abs(dashboardLocalLogs)
 				if err != nil {
 					return nil, err
 				}
 			}
 		}
-		if err := os.MkdirAll(directory, 0o700); err != nil {
-			return nil, err
+		if readOnlyDir != "" && (dashboardPathsOverlap(cache, readOnlyDir) || dashboardPathsOverlap(managedDir, readOnlyDir)) {
+			return nil, errors.New("read-only logs directory must not overlap with the dashboard cache directory")
 		}
+		// Verify only candidate runs (in backlog or newly discovered within cutoff)
+		// whose cached attempt matches, avoiding full-cache disk scans. If only a
+		// prefixed callee archive was cached before the caller completed, recheck
+		// once the run completes so root usage/ is not hidden.
+		type candidateInfo struct {
+			attempt   int
+			completed bool
+		}
+		candidateRuns := map[string]candidateInfo{}
+		for _, run := range slices.Concat(backlog, eligible) {
+			created, err := time.Parse(time.RFC3339, nativeText(run["createdAt"]))
+			if err != nil || created.Before(cutoff) {
+				continue
+			}
+			id := nativeScalar(run["databaseId"])
+			if record := prior.Enriched[id]; record != nil && nativeScalar(record["run_attempt"]) == nativeScalar(run["attempt"]) {
+				if attempt, err := strconv.Atoi(nativeScalar(run["attempt"])); err == nil && attempt >= 1 {
+					candidateRuns[id] = candidateInfo{
+						attempt:   attempt,
+						completed: strings.EqualFold(nativeText(run["status"]), "completed"),
+					}
+				}
+			}
+		}
+		verifiedPrior := map[string]map[string]any{}
+		for id, info := range candidateRuns {
+			ok, isRoot, verifyErr := hasVerifiedDashboardUsage(ctx, []string{managedDir, readOnlyDir}, repository, id, info.attempt)
+			if verifyErr != nil {
+				return nil, verifyErr
+			}
+			if !ok {
+				continue
+			}
+			if !isRoot && info.completed && !strings.EqualFold(nativeText(prior.Enriched[id]["status"]), "completed") {
+				continue
+			}
+			verifiedPrior[id] = prior.Enriched[id]
+		}
+		// Artifacts, and the issue safe outputs inside them, follow discovery
+		// through a persisted backlog so runs left by a time or quota ceiling
+		// or missing verified usage bytes are retried via clean staging.
+		queue := dashboardArtifactQueue(backlog, eligible, verifiedPrior, cutoff)
+		// Prioritize untouched backlog runs ahead of runs already recorded for
+		// the current attempt without verified usage so a newest cancelled run
+		// cannot starve older runs under a small --count.
+		slices.SortStableFunc(queue, func(left, right map[string]any) int {
+			leftID, rightID := nativeScalar(left["databaseId"]), nativeScalar(right["databaseId"])
+			leftTried := prior.Enriched[leftID] != nil && nativeScalar(prior.Enriched[leftID]["run_attempt"]) == nativeScalar(left["attempt"])
+			rightTried := prior.Enriched[rightID] != nil && nativeScalar(prior.Enriched[rightID]["run_attempt"]) == nativeScalar(right["attempt"])
+			switch {
+			case !leftTried && rightTried:
+				return -1
+			case leftTried && !rightTried:
+				return 1
+			default:
+				return 0
+			}
+		})
+		richRuns := queue[:min(len(queue), options.count)]
+		workflowIDs := dashboardObservedWorkflowIDs(workflows, richRuns)
 		streamed := map[string]map[string]any{}
 		attempted := map[string]bool{}
 		limited := false
+		var incoming dashboardCachedLogs
 		if len(workflowIDs) > 0 {
-			start, end := now, cutoff
-			before, after := int64(0), int64(1<<63-1)
-			workflowCounts := map[string]int{}
-			workflowPaths := map[string]string{}
-			for _, workflow := range workflows {
-				workflowPaths[strconv.FormatInt(workflow.ID, 10)] = workflow.Path
-			}
-			for _, run := range richRuns {
-				created, _ := time.Parse(time.RFC3339, nativeText(run["createdAt"]))
-				if created.Before(start) {
-					start = created
-				}
-				if created.After(end) {
-					end = created
-				}
-				id, _ := strconv.ParseInt(nativeScalar(run["databaseId"]), 10, 64)
-				before, after = max(before, id), min(after, id)
-				workflowCounts[nativeScalar(run["workflowDatabaseId"])]++
-			}
-			selectedRun := func(record map[string]any) (map[string]any, error) {
-				id := nativeScalar(record["run_id"])
-				rawIndex := slices.IndexFunc(richRuns, func(raw map[string]any) bool {
-					return nativeScalar(raw["databaseId"]) == id
-				})
-				if !strings.EqualFold(nativeText(record["repository"]), repository) {
-					return nil, errors.New("gh-aw streamed a run outside the selected observations")
-				}
-				// Runs in the requested ID span outside this batch already have
-				// artifacts or are not admitted; they are not new evidence.
-				if rawIndex < 0 {
-					runID, err := strconv.ParseInt(id, 10, 64)
-					known := slices.ContainsFunc(workflows, func(workflow dashboardWorkflow) bool {
-						return nativeText(record["workflow_path"]) == workflow.Path
-					})
-					if err != nil || runID < after || runID > before || !known {
-						return nil, errors.New("gh-aw streamed a run outside the selected observations")
-					}
-					return nil, nil
-				}
-				raw := richRuns[rawIndex]
-				workflowIndex := slices.IndexFunc(workflows, func(workflow dashboardWorkflow) bool {
-					return strconv.FormatInt(workflow.ID, 10) == nativeScalar(raw["workflowDatabaseId"])
-				})
-				if workflowIndex < 0 || nativeText(record["workflow_path"]) != workflows[workflowIndex].Path {
-					return nil, errors.New("gh-aw streamed a mismatched workflow identity")
-				}
-				if nativeScalar(record["run_attempt"]) != nativeScalar(raw["attempt"]) {
-					return nil, nil
-				}
-				return raw, nil
-			}
-			onRuns := func(streamCtx context.Context, records []map[string]any) error {
-				source := dashboardRepositoryEvidence{
-					Repository: repository, Workflows: workflows, AgenticWorkflows: agentic, Campaigns: campaigns, Directory: directory,
-					GithubID: resolved.ID, Enriched: map[string]map[string]any{},
-				}
-				for _, record := range records {
-					id := nativeScalar(record["run_id"])
-					attempted[id] = true
-					raw, err := selectedRun(record)
-					if err != nil {
-						return err
-					}
-					// Fresh Actions attempts remain authoritative, including during reruns.
-					if raw == nil {
-						continue
-					}
-					streamed[id], source.Enriched[id] = record, record
-					source.Runs = append(source.Runs, raw)
-				}
-				if len(source.Runs) == 0 {
-					return nil
-				}
-				if err := options.progress.publish("ingesting", repository); err != nil {
-					return err
-				}
-				if err := publishDashboardEvidence(streamCtx, repositories, cache, options, []dashboardRepositoryEvidence{source}, *state, now); err != nil {
-					return err
-				}
-				return options.progress.publish("receiving", repository)
-			}
-			if err := options.progress.publish("receiving", repository); err != nil {
-				return nil, err
-			}
-			// gh-aw takes an absolute used-quota ceiling; refresh it from the remaining pass budget.
-			if err := budget.check(ctx, 1); err != nil && !errors.Is(err, errDashboardQuota) {
-				return nil, err
-			}
-			err = logs(ctx, dashboardLogRequest{
-				Repository: repository, Directory: directory, Cache: shard,
-				StartDate: start.Format(time.RFC3339), EndDate: end.Format(time.RFC3339),
-				Count:        options.count,
-				ManagedCache: managedCache, WorkflowIDs: workflowIDs,
-				WorkflowCounts: workflowCounts, WorkflowPaths: workflowPaths, BeforeRunID: before + 1, AfterRunID: max(0, after-1),
-				MaxAPIUsed: budget.ceiling, CheckQuota: budget.check, Limited: &limited,
-				OnRuns: onRuns,
-				OnRunReceived: func(_ context.Context, record map[string]any) error {
-					raw, err := selectedRun(record)
-					if err != nil || raw == nil {
-						return err
-					}
-					return options.progress.receive(repository, record)
-				},
+			var acquireErr error
+			incoming, limited, acquireErr = acquireDashboardRepositoryLogs(ctx, dashboardRepoAcquireParams{
+				repositories: repositories,
+				repository:   repository,
+				githubID:     resolved.ID,
+				cache:        cache,
+				managedDir:   managedDir,
+				readOnlyDir:  readOnlyDir,
+				workflows:    workflows,
+				agentic:      agentic,
+				campaigns:    campaigns,
+				richRuns:     richRuns,
+				workflowIDs:  workflowIDs,
+				options:      options,
+				budget:       budget,
+				logs:         logs,
+				state:        state,
+				now:          now,
+				cutoff:       cutoff,
+				streamed:     streamed,
+				attempted:    attempted,
 			})
-			if err != nil {
-				if errors.Is(err, errDashboardQuota) {
-					return nil, err
-				}
-				return nil, fmt.Errorf("gh-aw log collection failed for %s; last published evidence and history checkpoint retained: %w", repository, err)
-			}
-			if limited {
-				state.Message = "Artifact acquisition reached its time or quota ceiling; history discovery continues with partial artifact evidence."
+			if acquireErr != nil {
+				return nil, acquireErr
 			}
 		}
 		// A completed, unlimited request has yielded every artifact this batch
@@ -422,43 +393,51 @@ func collectDashboardPass(ctx context.Context, repositories []string, cache stri
 		if err := writeDashboardArtifactBacklog(cache, repository, remaining); err != nil {
 			return nil, err
 		}
-		cached, err := readDashboardLogCache(shard, repository)
-		if err != nil && !errors.Is(err, os.ErrNotExist) {
-			return nil, err
+		cached := mergeDashboardLogCaches(prior, incoming, streamed, cutoff)
+		for _, run := range runs {
+			id := nativeScalar(run["databaseId"])
+			record := cached.Enriched[id]
+			if record == nil {
+				continue
+			}
+			if nativeText(record["created_at"]) == "" && nativeText(run["createdAt"]) != "" {
+				record["created_at"] = run["createdAt"]
+			}
+			if nativeText(record["updated_at"]) == "" && nativeText(run["updatedAt"]) != "" {
+				record["updated_at"] = run["updatedAt"]
+			}
 		}
-		if cached.Enriched == nil {
-			cached.Enriched = map[string]map[string]any{}
-		}
-		for id, record := range streamed {
-			previous := cached.Enriched[id]
-			if nativeScalar(previous["run_attempt"]) != nativeScalar(record["run_attempt"]) {
-				previous = nil
+		if len(incoming.Enriched) > 0 || len(incoming.Runs) > 0 || len(incoming.SafeOutputs) > 0 || len(streamed) > 0 ||
+			len(cached.Enriched) < len(prior.Enriched) || len(cached.Runs) < len(prior.Runs) {
+			if err := writeDashboardLogCache(shard, repository, cached); err != nil {
+				return nil, err
 			}
-			merged := maps.Clone(previous)
-			if merged == nil {
-				merged = map[string]any{}
-			}
-			maps.Copy(merged, record)
-			if _, hasCoverage := record["aic_coverage"]; hasCoverage {
-				// Treat aic_coverage and aic as a pair so an incoming coverage
-				// declaration never inherits stale cached aic when aic is omitted.
-				if _, hasAIC := record["aic"]; !hasAIC {
-					delete(merged, "aic")
-				}
-			} else if _, hasAIC := record["aic"]; hasAIC {
-				delete(merged, "aic_coverage")
-			} else if _, hasUsage := record["token_usage_summary"]; hasUsage {
-				if _, hadCoverage := merged["aic_coverage"]; hadCoverage {
-					delete(merged, "aic")
-				}
-				delete(merged, "aic_coverage")
-			}
-			cached.Enriched[id] = merged
 		}
 		runs = slices.DeleteFunc(mergeDashboardCachedRuns(runs, workflows, cached, dashboardRetainedRunBudget), dashboardRunNotExecuted)
+		retainedRunIDs := map[string]bool{}
+		for _, run := range runs {
+			created, err := time.Parse(time.RFC3339Nano, nativeText(run["createdAt"]))
+			if err != nil || created.Before(cutoff) || created.After(now) {
+				continue
+			}
+			id := nativeScalar(run["databaseId"])
+			retainedRunIDs[id] = true
+			// Copy verified read-only usage evidence into managed storage only when
+			// managed storage does not already hold an equal-or-higher ranked archive,
+			// so both hydration and the session archive observe the exact same artifacts
+			// without mutating operator directories or replacing richer staged files.
+			if readOnlyDir != "" {
+				if attempt, err := strconv.Atoi(nativeScalar(run["attempt"])); err == nil && attempt >= 1 {
+					if _, err := promoteDashboardUsageArtifacts(ctx, readOnlyDir, managedDir, repository, id, attempt, false); err != nil {
+						return nil, err
+					}
+				}
+			}
+		}
+		pruneExpiredDashboardRuns(managedDir, retainedRunIDs, now.Add(-options.window-24*time.Hour))
 		evidence = append(evidence, dashboardRepositoryEvidence{
 			Repository: repository, Workflows: workflows, AgenticWorkflows: agentic, Campaigns: campaigns, Runs: runs, Enriched: cached.Enriched,
-			Directory: directory, SafeOutputs: cached.SafeOutputs,
+			Directory: managedDir, ReadOnlyDirectory: readOnlyDir, SafeOutputs: cached.SafeOutputs,
 			GithubID: resolved.ID,
 		})
 		state.Cursors[repository] = nextCursor
@@ -542,6 +521,8 @@ func supportedDashboardLogCacheVersion(version int) bool {
 	}
 }
 
+const dashboardLogCacheMaxLineBytes = 4 << 20
+
 func readDashboardLogCache(filename, repository string) (result dashboardCachedLogs, err error) {
 	file, err := os.Open(filename)
 	if err != nil {
@@ -564,7 +545,7 @@ func readDashboardLogCache(filename, repository string) (result dashboardCachedL
 	safeOutputState := map[string]uint8{}
 	retainedSafeOutputs := 0
 	scanner := bufio.NewScanner(io.LimitReader(file, (256<<20)+1))
-	scanner.Buffer(make([]byte, 64<<10), 4<<20)
+	scanner.Buffer(make([]byte, 64<<10), dashboardLogCacheMaxLineBytes)
 	total := 0
 	for scanner.Scan() {
 		total += len(scanner.Bytes()) + 1
@@ -674,6 +655,432 @@ func readDashboardLogCache(filename, repository string) (result dashboardCachedL
 		result.SafeOutputs = append(result.SafeOutputs, items...)
 	}
 	return result, scanner.Err()
+}
+
+type dashboardRepoAcquireParams struct {
+	repositories []string
+	repository   string
+	githubID     string
+	cache        string
+	managedDir   string
+	readOnlyDir  string
+	workflows    []dashboardWorkflow
+	agentic      map[string]bool
+	campaigns    []dashboardCampaign
+	richRuns     []map[string]any
+	workflowIDs  []string
+	options      dashboardOptions
+	budget       *dashboardAcquisition
+	logs         dashboardLogsCollector
+	state        *dashboardIngestion
+	now          time.Time
+	cutoff       time.Time
+	streamed     map[string]map[string]any
+	attempted    map[string]bool
+}
+
+// acquireDashboardRepositoryLogs runs one repository's gh aw logs invocation in
+// a scoped staging directory, promotes verified usage artifacts without
+// redundant copies, and cleans up staging before returning.
+func acquireDashboardRepositoryLogs(ctx context.Context, p dashboardRepoAcquireParams) (dashboardCachedLogs, bool, error) {
+	stagingDir, err := os.MkdirTemp(filepath.Join(p.cache, "logs"), ".staging-*")
+	if err != nil {
+		return dashboardCachedLogs{}, false, err
+	}
+	defer func() { _ = os.RemoveAll(stagingDir) }()
+	invocationCache := filepath.Join(stagingDir, "invocation.jsonl")
+	start, end := p.now, p.cutoff
+	before, after := int64(0), int64(1<<63-1)
+	workflowCounts := map[string]int{}
+	workflowPaths := map[string]string{}
+	for _, workflow := range p.workflows {
+		workflowPaths[strconv.FormatInt(workflow.ID, 10)] = workflow.Path
+	}
+	for _, run := range p.richRuns {
+		created, _ := time.Parse(time.RFC3339, nativeText(run["createdAt"]))
+		if created.Before(start) {
+			start = created
+		}
+		if created.After(end) {
+			end = created
+		}
+		id, _ := strconv.ParseInt(nativeScalar(run["databaseId"]), 10, 64)
+		before, after = max(before, id), min(after, id)
+		workflowCounts[nativeScalar(run["workflowDatabaseId"])]++
+	}
+	selectedRun := func(record map[string]any) (map[string]any, error) {
+		id := nativeScalar(record["run_id"])
+		rawIndex := slices.IndexFunc(p.richRuns, func(raw map[string]any) bool {
+			return nativeScalar(raw["databaseId"]) == id
+		})
+		if !strings.EqualFold(nativeText(record["repository"]), p.repository) {
+			return nil, errors.New("gh-aw streamed a run outside the selected observations")
+		}
+		if rawIndex < 0 {
+			runID, err := strconv.ParseInt(id, 10, 64)
+			known := slices.ContainsFunc(p.workflows, func(workflow dashboardWorkflow) bool {
+				return nativeText(record["workflow_path"]) == workflow.Path
+			})
+			if err != nil || runID < after || runID > before || !known {
+				return nil, errors.New("gh-aw streamed a run outside the selected observations")
+			}
+			return nil, nil
+		}
+		raw := p.richRuns[rawIndex]
+		workflowIndex := slices.IndexFunc(p.workflows, func(workflow dashboardWorkflow) bool {
+			return strconv.FormatInt(workflow.ID, 10) == nativeScalar(raw["workflowDatabaseId"])
+		})
+		if workflowIndex < 0 || nativeText(record["workflow_path"]) != p.workflows[workflowIndex].Path {
+			return nil, errors.New("gh-aw streamed a mismatched workflow identity")
+		}
+		if nativeScalar(record["run_attempt"]) != nativeScalar(raw["attempt"]) {
+			return nil, nil
+		}
+		return raw, nil
+	}
+	promoted := map[string]bool{}
+	promoteOnce := func(promoteCtx context.Context, id string, attempt int) error {
+		key := id + ":" + strconv.Itoa(attempt)
+		if promoted[key] {
+			return nil
+		}
+		rank, err := promoteDashboardUsageArtifacts(promoteCtx, stagingDir, p.managedDir, p.repository, id, attempt, true)
+		if err != nil {
+			return err
+		}
+		if rank > 0 {
+			promoted[key] = true
+		}
+		return nil
+	}
+	onRuns := func(streamCtx context.Context, records []map[string]any) error {
+		source := dashboardRepositoryEvidence{
+			Repository: p.repository, Workflows: p.workflows, AgenticWorkflows: p.agentic, Campaigns: p.campaigns,
+			Directory: p.managedDir, StagingDirectory: stagingDir, ReadOnlyDirectory: p.readOnlyDir,
+			GithubID: p.githubID, Enriched: map[string]map[string]any{},
+		}
+		for _, record := range records {
+			id := nativeScalar(record["run_id"])
+			p.attempted[id] = true
+			raw, err := selectedRun(record)
+			if err != nil {
+				return err
+			}
+			if raw == nil {
+				continue
+			}
+			if attempt, err := strconv.Atoi(nativeScalar(raw["attempt"])); err == nil && attempt >= 1 {
+				if err := promoteOnce(streamCtx, id, attempt); err != nil {
+					return err
+				}
+			}
+			p.streamed[id], source.Enriched[id] = record, record
+			source.Runs = append(source.Runs, raw)
+		}
+		if len(source.Runs) == 0 {
+			return nil
+		}
+		if err := p.options.progress.publish("ingesting", p.repository); err != nil {
+			return err
+		}
+		if err := publishDashboardEvidence(streamCtx, p.repositories, p.cache, p.options, []dashboardRepositoryEvidence{source}, *p.state, p.now); err != nil {
+			return err
+		}
+		return p.options.progress.publish("receiving", p.repository)
+	}
+	if err := p.options.progress.publish("receiving", p.repository); err != nil {
+		return dashboardCachedLogs{}, false, err
+	}
+	if err := p.budget.check(ctx, 1); err != nil && !errors.Is(err, errDashboardQuota) {
+		return dashboardCachedLogs{}, false, err
+	}
+	limited := false
+	err = p.logs(ctx, dashboardLogRequest{
+		Repository: p.repository, Directory: stagingDir, Cache: invocationCache,
+		StartDate: start.Format(time.RFC3339), EndDate: end.Format(time.RFC3339),
+		Count:        p.options.count,
+		ManagedCache: true, WorkflowIDs: p.workflowIDs,
+		WorkflowCounts: workflowCounts, WorkflowPaths: workflowPaths, BeforeRunID: before + 1, AfterRunID: max(0, after-1),
+		MaxAPIUsed: p.budget.ceiling, CheckQuota: p.budget.check, Limited: &limited,
+		OnRuns: onRuns,
+		OnRunReceived: func(_ context.Context, record map[string]any) error {
+			raw, err := selectedRun(record)
+			if err != nil || raw == nil {
+				return err
+			}
+			return p.options.progress.receive(p.repository, record)
+		},
+	})
+	if err != nil {
+		if errors.Is(err, errDashboardQuota) {
+			return dashboardCachedLogs{}, limited, err
+		}
+		return dashboardCachedLogs{}, limited, fmt.Errorf("gh-aw log collection failed for %s; last published evidence and history checkpoint retained: %w", p.repository, err)
+	}
+	if limited {
+		p.state.Message = "Artifact acquisition reached its time or quota ceiling; history discovery continues with partial artifact evidence."
+	}
+	for _, run := range p.richRuns {
+		id := nativeScalar(run["databaseId"])
+		attempt, err := strconv.Atoi(nativeScalar(run["attempt"]))
+		if err != nil || attempt < 1 {
+			continue
+		}
+		if err := promoteOnce(ctx, id, attempt); err != nil {
+			return dashboardCachedLogs{}, limited, err
+		}
+	}
+	incoming, err := readDashboardLogCache(invocationCache, p.repository)
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		return dashboardCachedLogs{}, limited, err
+	}
+	return incoming, limited, nil
+}
+
+func mergeDashboardLogCaches(prior, incoming dashboardCachedLogs, streamed map[string]map[string]any, cutoff time.Time) dashboardCachedLogs {
+	merged := dashboardCachedLogs{
+		Enriched: map[string]map[string]any{},
+		Runs:     map[string]map[string]any{},
+	}
+	inWindow := func(timestamp string) bool {
+		if cutoff.IsZero() || strings.TrimSpace(timestamp) == "" {
+			return true
+		}
+		parsed, err := time.Parse(time.RFC3339Nano, timestamp)
+		if err != nil {
+			return true
+		}
+		return !parsed.Before(cutoff)
+	}
+	for id, run := range prior.Runs {
+		if inWindow(nativeText(run["createdAt"])) {
+			merged.Runs[id] = maps.Clone(run)
+		}
+	}
+	for id, run := range incoming.Runs {
+		if !inWindow(nativeText(run["createdAt"])) {
+			continue
+		}
+		previous := merged.Runs[id]
+		if previous == nil || nativeTimestamp(run["updatedAt"]) >= nativeTimestamp(previous["updatedAt"]) {
+			merged.Runs[id] = maps.Clone(run)
+		}
+	}
+	for id, record := range prior.Enriched {
+		if inWindow(nativeText(record["created_at"])) {
+			merged.Enriched[id] = maps.Clone(record)
+		}
+	}
+	safeOutputsByRun := map[string][]map[string]any{}
+	safeOutputOrder := []string{}
+	addSafeOutputs := func(items []map[string]any) {
+		for _, item := range items {
+			id := nativeScalar(item["run_id"])
+			if merged.Enriched[id] == nil {
+				continue
+			}
+			if _, seen := safeOutputsByRun[id]; !seen {
+				safeOutputOrder = append(safeOutputOrder, id)
+			}
+			safeOutputsByRun[id] = append(safeOutputsByRun[id], item)
+		}
+	}
+	addSafeOutputs(prior.SafeOutputs)
+
+	incomingSafeOutputs := map[string][]map[string]any{}
+	for _, item := range incoming.SafeOutputs {
+		id := nativeScalar(item["run_id"])
+		incomingSafeOutputs[id] = append(incomingSafeOutputs[id], item)
+	}
+	for id, record := range incoming.Enriched {
+		if !inWindow(nativeText(record["created_at"])) {
+			continue
+		}
+		old := merged.Enriched[id]
+		if old == nil ||
+			nativeScalar(record["run_attempt"]) != nativeScalar(old["run_attempt"]) ||
+			nativeTimestamp(record["updated_at"]) >= nativeTimestamp(old["updated_at"]) {
+			merged.Enriched[id] = maps.Clone(record)
+			if _, seen := safeOutputsByRun[id]; !seen && len(incomingSafeOutputs[id]) > 0 {
+				safeOutputOrder = append(safeOutputOrder, id)
+			}
+			safeOutputsByRun[id] = incomingSafeOutputs[id]
+		}
+	}
+	for id, record := range streamed {
+		if !inWindow(nativeText(record["created_at"])) {
+			continue
+		}
+		previous := merged.Enriched[id]
+		if nativeScalar(previous["run_attempt"]) != nativeScalar(record["run_attempt"]) {
+			previous = nil
+		}
+		combined := maps.Clone(previous)
+		if combined == nil {
+			combined = map[string]any{}
+		}
+		maps.Copy(combined, record)
+		if _, hasCoverage := record["aic_coverage"]; hasCoverage {
+			// Treat aic_coverage and aic as a pair so an incoming coverage
+			// declaration never inherits stale cached aic when aic is omitted.
+			if _, hasAIC := record["aic"]; !hasAIC {
+				delete(combined, "aic")
+			}
+		} else if _, hasAIC := record["aic"]; hasAIC {
+			delete(combined, "aic_coverage")
+		} else if _, hasUsage := record["token_usage_summary"]; hasUsage {
+			if _, hadCoverage := combined["aic_coverage"]; hadCoverage {
+				delete(combined, "aic")
+			}
+			delete(combined, "aic_coverage")
+		}
+		merged.Enriched[id] = combined
+	}
+	for _, id := range safeOutputOrder {
+		if merged.Enriched[id] == nil {
+			continue
+		}
+		merged.SafeOutputs = append(merged.SafeOutputs, safeOutputsByRun[id]...)
+	}
+	return merged
+}
+
+func writeDashboardLogCache(filename, repository string, cached dashboardCachedLogs) (err error) {
+	if len(cached.Enriched) > dashboardRetainedRunBudget || len(cached.Runs) > dashboardRetainedRunBudget {
+		return errors.New("gh-aw cache exceeds the retained run budget")
+	}
+	if len(cached.SafeOutputs) > dashboardRetainedRunBudget {
+		return errors.New("gh-aw cache exceeds the retained safe-output budget")
+	}
+	file, err := os.CreateTemp(filepath.Dir(filename), ".dashboard-cache-*.jsonl")
+	if err != nil {
+		return err
+	}
+	name := file.Name()
+	defer func() {
+		if removeErr := os.Remove(name); !errors.Is(removeErr, os.ErrNotExist) {
+			err = errors.Join(err, removeErr)
+		}
+	}()
+	writer := bufio.NewWriter(file)
+	totalBytes := 0
+	writeEnvelope := func(envelope map[string]any) error {
+		encoded, err := json.Marshal(envelope)
+		if err != nil {
+			return err
+		}
+		if len(encoded)+1 > dashboardLogCacheMaxLineBytes {
+			return errors.New("gh-aw JSONL cache envelope exceeds the 4 MiB line budget")
+		}
+		totalBytes += len(encoded) + 1
+		if totalBytes > 256<<20 {
+			return errors.New("gh-aw JSONL cache exceeds the 256 MiB collection budget")
+		}
+		if _, err := writer.Write(encoded); err != nil {
+			return err
+		}
+		return writer.WriteByte('\n')
+	}
+	if len(cached.Runs) > 0 {
+		runIDs := make([]string, 0, len(cached.Runs))
+		for id := range cached.Runs {
+			runIDs = append(runIDs, id)
+		}
+		slices.Sort(runIDs)
+		request := map[string]any{"host": "github.com", "repository": repository}
+		// Keep each workflow_runs envelope strictly under the reader's 4 MiB
+		// line scanner limit by chunking payloads as serialized bytes grow.
+		const runChunkLimit = dashboardLogCacheMaxLineBytes - (64 << 10)
+		var chunk []map[string]any
+		chunkBytes := 0
+		flushRuns := func() error {
+			if len(chunk) == 0 {
+				return nil
+			}
+			err := writeEnvelope(map[string]any{
+				"schema_version": 8,
+				"kind":           "workflow_runs",
+				"request":        request,
+				"payload":        chunk,
+			})
+			chunk = nil
+			chunkBytes = 0
+			return err
+		}
+		for _, id := range runIDs {
+			run := cached.Runs[id]
+			encodedRun, err := json.Marshal(run)
+			if err != nil {
+				_ = file.Close()
+				return err
+			}
+			if len(chunk) > 0 && chunkBytes+len(encodedRun)+1 > runChunkLimit {
+				if err := flushRuns(); err != nil {
+					_ = file.Close()
+					return err
+				}
+			}
+			chunk = append(chunk, run)
+			chunkBytes += len(encodedRun) + 1
+		}
+		if err := flushRuns(); err != nil {
+			_ = file.Close()
+			return err
+		}
+	}
+	safeOutputsByRun := map[string][]map[string]any{}
+	for _, item := range cached.SafeOutputs {
+		id := nativeScalar(item["run_id"])
+		safeOutputsByRun[id] = append(safeOutputsByRun[id], item)
+	}
+	ids := make([]string, 0, len(cached.Enriched))
+	for id := range cached.Enriched {
+		ids = append(ids, id)
+	}
+	slices.Sort(ids)
+	for _, id := range ids {
+		if err := writeEnvelope(map[string]any{
+			"schema_version": 8,
+			"kind":           "run",
+			"run":            cached.Enriched[id],
+		}); err != nil {
+			_ = file.Close()
+			return err
+		}
+		for _, item := range safeOutputsByRun[id] {
+			if err := writeEnvelope(map[string]any{
+				"schema_version": 8,
+				"kind":           "safe_output_item",
+				"safe_output":    item,
+			}); err != nil {
+				_ = file.Close()
+				return err
+			}
+		}
+	}
+	if err := errors.Join(writer.Flush(), file.Chmod(0o600), file.Close()); err != nil {
+		return err
+	}
+	return os.Rename(name, filename)
+}
+
+func pruneExpiredDashboardRuns(managedDir string, retainedRunIDs map[string]bool, expireBefore time.Time) {
+	entries, err := os.ReadDir(managedDir)
+	if err != nil {
+		return
+	}
+	for _, entry := range entries {
+		if !entry.IsDir() || !strings.HasPrefix(entry.Name(), "run-") {
+			continue
+		}
+		id := strings.TrimPrefix(entry.Name(), "run-")
+		if retainedRunIDs[id] {
+			continue
+		}
+		if info, err := entry.Info(); err == nil && info.ModTime().Before(expireBefore) {
+			_ = os.RemoveAll(filepath.Join(managedDir, entry.Name()))
+		}
+	}
 }
 
 // dashboardRunNotExecuted reports runs whose jobs never ran: skipped

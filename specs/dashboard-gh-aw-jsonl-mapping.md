@@ -100,9 +100,33 @@ log a Run-scoped warning, SHALL NOT retain a session projection for that Run,
 and SHALL continue collecting the remaining Runs. Other failures, such as
 filesystem errors, SHALL abort collection.
 
-### Local collector cache versions
+### Local collector cache versions and compact `usage` storage
 
-The local `gh cao dashboard` collector reads previously cached gh-aw JSONL
+The local `gh cao dashboard` collector acquires compact `usage` artifacts
+(`gh aw logs --artifacts usage`, without `--audit` or raw job logs) into
+versioned CAO-owned storage (`usage-v1` under the cache root, including under
+explicit `--cache-dir`, with a versioned PostgreSQL namespace) so upgrades
+from older all-artifact local caches do not collide with prior safe-output
+lifecycle rows. Operator-supplied `--logs-dir` and `.github/aw/logs` directories
+SHALL be treated strictly as read-only inputs; all collector writes SHALL go to
+CAO-owned staging and managed storage.
+
+Each `gh aw logs` invocation SHALL use a disposable staging directory and
+disposable JSONL cache, promoting verified `usage` artifacts and merging newly
+collected envelopes into the retained full-window repository cache so narrow
+refreshes never erase earlier in-window runs and retained in-window `usage`
+directories are not evicted mid-window. Local hydration SHALL admit only
+verified `usage`-layout files (`aw_session.jsonl`, `evals.jsonl`,
+`assignments.json`, `graders/grader_manifest.json`, and
+`graders/grader_results.json`) whose companion `aw_info.json` matches the exact
+`(repository, run_id, run_attempt)`. When a run publishes both root `usage` and
+prefixed reusable-callee `*-usage` archives for the same attempt, local
+hydration SHALL deterministically select the verified root `usage` directory.
+Compact fallback metadata without `aw_session.jsonl`, legacy pre-session raw
+logs, and standalone custom-grader artifacts outside `usage` SHALL NOT be
+hydrated.
+
+The local collector reads previously cached gh-aw JSONL
 before canonical ingestion; it is not the canonical ingestion allowlist above.
 It SHALL accept envelopes whose `schema_version` is 2, 4, 5, 6, 7, or 8. It
 SHALL check the version of every non-blank line before discarding unrecognized
