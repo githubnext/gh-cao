@@ -350,18 +350,52 @@ fix: For a future revision, mark the authority-to-observability handoff with a s
 
 ### A ward round that never misses a shift {#cao-inspiration}
 
+#### Notes
+
+illustrative
+
 #### Summary
 
 Healthy systems are kept healthy by small rounds on a fixed rota, not by heroics.
 
 #### Keywords
 
-CAO, inspiration, none, Physical metaphor on canvas
+CAO, inspiration, interlude, self-care, ward round, fixed rota, every 20 minutes, no-op, draft pull request, human review, Physical metaphor on canvas
 
 #### Captions
 
-- Shift from product to the self-care story.
-- Healthy systems are kept healthy by small rounds on a fixed rota, not by heroics.
+- Think of a hospital at night. Who keeps the patients well?
+- Not a surgeon. A nurse walking the same round, bed after bed, every shift.
+- Most beds are fine. The check takes a minute and the nurse moves on.
+- Sometimes there's a small note for the chart, and a doctor signs it.
+- That's the self-care idea: small rounds on a fixed rota, not heroics.
+
+#### Steps
+
+- 0: the rota ticks; a nurse round checks eight beds, most quiet
+- 1: one bed yields a chart note, carried to the station and signed by a human
+- 2: answer line — small rounds on a fixed rota, not heroics
+
+#### Reading
+
+[
+  {"type":"text","text":"An illustration, not data. A hospital ward stands in for the repository: eight beds are named after its areas (docs, specs, glossary, dashboard, server, Pages, accessibility and the CLI). A clipboard rota on the left ticks a new round every 20 minutes, the schedule the SelfCare orchestrator really uses, cited from self-care.md. A nurse, standing for an agent, walks the corridor and checks each bed; most get a quiet green tick and nothing else happens. On one round the accessibility bed yields a small amber chart note, a draft pull request, which is carried to the station where a human signs it. The closing line reads: small rounds on a fixed rota, not heroics."}
+]
+
+#### Visualization
+
+slide-type: concept
+analytical-intent: flow, temporal
+narrative-pattern: rhythm, reveal
+techniques: illustration
+composition: single
+animation: ambient, progressive-reveal
+devices: pictograms, annotation, evidence-drill
+
+#### Evidence
+
+verified: d0772385fdeacaf942456843c2666debd9f6ae81 2026-12-11
+config: .github/workflows/self-care.md
 
 ### Self-care {#self-care}
 
