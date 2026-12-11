@@ -10,9 +10,11 @@ type historySessionTiming struct {
 }
 
 func historyRunUpdatedAt(run HistoricalRun, seed int64) time.Time {
-	// The fitted cohort is successful runs with agent timing evidence. Leave
-	// the placeholder clock for other conclusions and do not model queue time.
-	if run.Conclusion == nil || *run.Conclusion != "success" {
+	// Only runs with a recorded conclusion have a session. The queue and
+	// overhead fit covers successful runs; other conclusions end when their
+	// session ends, so GitHub never reports a completed run that finished
+	// before its own agent session.
+	if run.Conclusion == nil {
 		return run.CreatedAt
 	}
 	_, times, _ := buildHistorySession("", run, seed, false)
@@ -22,7 +24,13 @@ func historyRunUpdatedAt(run HistoricalRun, seed int64) time.Time {
 func historyPlanSessionTiming(run HistoricalRun, seed int64, wall time.Duration) historySessionTiming {
 	start := run.CreatedAt.UTC()
 	times := historySessionTiming{start: start, end: start.Add(wall), completion: run.CreatedAt}
-	if run.Conclusion == nil || *run.Conclusion != "success" {
+	if run.Conclusion == nil {
+		return times
+	}
+	if *run.Conclusion != "success" {
+		// The fitted queue and overhead cohort is successful runs only. Do not
+		// model it for other conclusions; the run ends with its session.
+		times.completion = times.end
 		return times
 	}
 	remainder := historyRunRemainder(run, seed)
