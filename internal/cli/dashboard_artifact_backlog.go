@@ -146,6 +146,10 @@ func writeDashboardArtifactState(cache, repository string, state map[string]dash
 		}
 		return right.Attempt - left.Attempt
 	})
+	// GitHub discovery exposes only the latest attempt for a run.
+	entries = slices.CompactFunc(entries, func(left, right dashboardAttemptOutcome) bool {
+		return left.RunID == right.RunID
+	})
 	if len(entries) > dashboardRetainedRunBudget {
 		entries = entries[:dashboardRetainedRunBudget]
 	}

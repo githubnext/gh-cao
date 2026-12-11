@@ -57,6 +57,7 @@ type dashboardLogRequest struct {
 	Deadline                                time.Time
 	CheckQuota                              func(context.Context, int) error
 	Limited                                 *bool
+	TimedOut                                *bool
 	OnRuns                                  func(context.Context, []map[string]any) error
 	OnRunReceived                           func(context.Context, map[string]any) error
 }
@@ -337,7 +338,8 @@ func collectDashboardPass(ctx context.Context, repositories []string, cache stri
 			if !ok {
 				continue
 			}
-			if !isRoot && info.completed && !strings.EqualFold(nativeText(prior.Enriched[id]["status"]), "completed") {
+			outcome := attemptState[dashboardAttemptKey(id, info.attempt)]
+			if !isRoot && info.completed && (outcome.Failures > 0 || !strings.EqualFold(nativeText(prior.Enriched[id]["status"]), "completed")) {
 				continue
 			}
 			verifiedPrior[id] = prior.Enriched[id]
@@ -391,6 +393,7 @@ func collectDashboardPass(ctx context.Context, repositories []string, cache stri
 		workflowIDs := dashboardObservedWorkflowIDs(workflows, richRuns)
 		streamed := map[string]map[string]any{}
 		reached := map[string]bool{}
+		checked := map[string]bool{}
 		var incoming dashboardCachedLogs
 		if !limited && len(workflowIDs) > 0 {
 			knownAcquired := dashboardKnownAcquiredByWorkflow(runs, prior.Enriched, workflows, richRuns)
@@ -415,6 +418,8 @@ func collectDashboardPass(ctx context.Context, repositories []string, cache stri
 				cutoff:        cutoff,
 				streamed:      streamed,
 				reached:       reached,
+				checked:       checked,
+				attemptState:  attemptState,
 			})
 			if acquireErr != nil {
 				return nil, acquireErr
@@ -426,8 +431,8 @@ func collectDashboardPass(ctx context.Context, repositories []string, cache stri
 			readOnlyDir:     readOnlyDir,
 			eligibleQueue:   eligibleQueue,
 			deferredBackoff: deferredBackoff,
-			richRuns:        richRuns,
 			reached:         reached,
+			checked:         checked,
 			attemptState:    attemptState,
 			priorEnriched:   prior.Enriched,
 			budget:          budget,
@@ -731,6 +736,8 @@ type dashboardRepoAcquireParams struct {
 	cutoff        time.Time
 	streamed      map[string]map[string]any
 	reached       map[string]bool
+	checked       map[string]bool
+	attemptState  map[string]dashboardAttemptOutcome
 }
 
 type dashboardRetireParams struct {
@@ -739,8 +746,8 @@ type dashboardRetireParams struct {
 	readOnlyDir     string
 	eligibleQueue   []map[string]any
 	deferredBackoff []map[string]any
-	richRuns        []map[string]any
 	reached         map[string]bool
+	checked         map[string]bool
 	attemptState    map[string]dashboardAttemptOutcome
 	priorEnriched   map[string]map[string]any
 	budget          *dashboardAcquisition
@@ -908,6 +915,16 @@ func dashboardBackoffAnchor(passStart time.Time) time.Time {
 	return now
 }
 
+func backoffDashboardAttempt(run map[string]any, attempt int, outcome dashboardAttemptOutcome, passStart time.Time) dashboardAttemptOutcome {
+	outcome.RunID = nativeScalar(run["databaseId"])
+	outcome.Attempt = attempt
+	outcome.CreatedAt = nativeText(run["createdAt"])
+	outcome.NeedsAbsenceCheck = false
+	outcome.Failures++
+	outcome.NextRetryAt = dashboardBackoffAnchor(passStart).Add(dashboardRetryBackoff(outcome.Failures)).Format(time.RFC3339Nano)
+	return outcome
+}
+
 func resolvePendingDashboardAbsenceChecks(
 	ctx context.Context,
 	budget *dashboardAcquisition,
@@ -949,23 +966,13 @@ func resolvePendingDashboardAbsenceChecks(
 			}
 			continue
 		}
-		outcome.RunID = id
-		outcome.Attempt = attempt
-		outcome.CreatedAt = nativeText(run["createdAt"])
-		outcome.NeedsAbsenceCheck = false
-		outcome.Failures++
-		outcome.NextRetryAt = dashboardBackoffAnchor(passStart).Add(dashboardRetryBackoff(outcome.Failures)).Format(time.RFC3339Nano)
-		attemptState[key] = outcome
+		attemptState[key] = backoffDashboardAttempt(run, attempt, outcome, passStart)
 		remainingDeferred = append(remainingDeferred, run)
 	}
 	return remainingEligible, remainingDeferred, limited
 }
 
 func retireDashboardBacklog(ctx context.Context, p dashboardRetireParams) ([]map[string]any, bool, error) {
-	selected := map[string]bool{}
-	for _, run := range p.richRuns {
-		selected[nativeScalar(run["databaseId"])] = true
-	}
 	remaining := make([]map[string]any, 0, len(p.eligibleQueue)+len(p.deferredBackoff))
 	limited := p.limited
 	for _, run := range p.eligibleQueue {
@@ -983,9 +990,10 @@ func retireDashboardBacklog(ctx context.Context, p dashboardRetireParams) ([]map
 		if ok {
 			// If an unreached run only has a callee archive from before completion,
 			// keep it queued until a pass checks for a root usage archive.
-			if !selected[id] && !isRoot && completed {
+			if !p.checked[id] && !isRoot && completed {
 				priorRecord := p.priorEnriched[id]
-				if priorRecord == nil || !strings.EqualFold(nativeText(priorRecord["status"]), "completed") {
+				if p.attemptState[key].Failures > 0 || nativeScalar(priorRecord["run_attempt"]) != nativeScalar(run["attempt"]) ||
+					!strings.EqualFold(nativeText(priorRecord["status"]), "completed") {
 					remaining = append(remaining, run)
 					continue
 				}
@@ -1033,14 +1041,7 @@ func retireDashboardBacklog(ctx context.Context, p dashboardRetireParams) ([]map
 			}
 			continue
 		}
-		outcome := p.attemptState[key]
-		outcome.RunID = id
-		outcome.Attempt = attempt
-		outcome.CreatedAt = nativeText(run["createdAt"])
-		outcome.NeedsAbsenceCheck = false
-		outcome.Failures++
-		outcome.NextRetryAt = dashboardBackoffAnchor(p.now).Add(dashboardRetryBackoff(outcome.Failures)).Format(time.RFC3339Nano)
-		p.attemptState[key] = outcome
+		p.attemptState[key] = backoffDashboardAttempt(run, attempt, p.attemptState[key], p.now)
 		remaining = append(remaining, run)
 	}
 	remaining = append(remaining, p.deferredBackoff...)
@@ -1212,14 +1213,14 @@ func acquireDashboardRepositoryLogs(ctx context.Context, p dashboardRepoAcquireP
 			}
 			return p.options.progress.publish("receiving", p.repository)
 		}
-		sliceLimited := false
+		sliceLimited, sliceTimedOut := false, false
 		err = p.logs(ctx, dashboardLogRequest{
 			Repository: p.repository, Directory: sliceDir, Cache: invocationCache,
 			StartDate: start.Format(time.RFC3339), EndDate: end.Format(time.RFC3339),
 			Count:        len(sliceRuns),
 			ManagedCache: true, WorkflowIDs: sliceWorkflowIDs,
 			WorkflowCounts: workflowCounts, WorkflowPaths: workflowPaths, BeforeRunID: before + 1, AfterRunID: max(0, after-1),
-			MaxAPIUsed: p.budget.ceiling, Deadline: p.budget.acquireDeadline, Limited: &sliceLimited,
+			MaxAPIUsed: p.budget.ceiling, Deadline: p.budget.acquireDeadline, Limited: &sliceLimited, TimedOut: &sliceTimedOut,
 			OnRuns: onRuns,
 			OnRunReceived: func(_ context.Context, record map[string]any) error {
 				raw, err := selectedRun(record)
@@ -1258,13 +1259,13 @@ func acquireDashboardRepositoryLogs(ctx context.Context, p dashboardRepoAcquireP
 		for _, run := range sliceRuns {
 			id := nativeScalar(run["databaseId"])
 			attempt, attemptErr := strconv.Atoi(nativeScalar(run["attempt"]))
-			verified := false
+			verified, isRoot := false, false
 			if attemptErr == nil && attempt >= 1 {
-				ok, _, verifyErr := hasVerifiedDashboardUsage(ctx, []string{p.managedDir, p.readOnlyDir}, p.repository, id, attempt)
+				ok, root, verifyErr := hasVerifiedDashboardUsage(ctx, []string{p.managedDir, p.readOnlyDir}, p.repository, id, attempt)
 				if verifyErr != nil {
 					return combined, limited, verifyErr
 				}
-				verified = ok
+				verified, isRoot = ok, root
 			}
 			matchedReturn := false
 			if rec := p.streamed[id]; rec != nil && nativeScalar(rec["run_attempt"]) == nativeScalar(run["attempt"]) {
@@ -1272,8 +1273,17 @@ func acquireDashboardRepositoryLogs(ctx context.Context, p dashboardRepoAcquireP
 			} else if rec := sliceIncoming.Enriched[id]; rec != nil && nativeScalar(rec["run_attempt"]) == nativeScalar(run["attempt"]) {
 				matchedReturn = true
 			}
-			if verified || (!sliceLimited && matchedReturn) {
+			unresolvedTimeout := sliceTimedOut && !matchedReturn && !verified
+			incompleteRootCheck := sliceLimited && verified && !isRoot && strings.EqualFold(nativeText(run["status"]), "completed")
+			if attemptErr == nil && attempt >= 1 && (unresolvedTimeout || incompleteRootCheck) {
+				key := dashboardAttemptKey(id, attempt)
+				p.attemptState[key] = backoffDashboardAttempt(run, attempt, p.attemptState[key], p.now)
+			}
+			if matchedReturn || (verified && isRoot) {
 				p.reached[id] = true
+				if !sliceLimited {
+					p.checked[id] = true
+				}
 			} else {
 				missed = append(missed, run)
 			}
@@ -1301,7 +1311,8 @@ func acquireDashboardRepositoryLogs(ctx context.Context, p dashboardRepoAcquireP
 			continue
 		}
 		for _, run := range missed {
-			p.reached[nativeScalar(run["databaseId"])] = true
+			id := nativeScalar(run["databaseId"])
+			p.reached[id], p.checked[id] = true, true
 		}
 	}
 	if limited {

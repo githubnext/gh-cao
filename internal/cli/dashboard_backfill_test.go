@@ -769,7 +769,7 @@ func TestDashboardArtifactLookupRejectsShrinkingTotalAcrossPages(t *testing.T) {
 			}}})
 			return string(content), "", err
 		}
-		if strings.Contains(args[len(args)-1], "page=1") {
+		if strings.Contains(args[len(args)-1], "?page=1&") {
 			return string(page1Body), "", nil
 		}
 		// Unrelated artifact deleted between page 1 and page 2: total shrinks from 101 to 100.
@@ -781,12 +781,18 @@ func TestDashboardArtifactLookupRejectsShrinkingTotalAcrossPages(t *testing.T) {
 		t.Fatal(err)
 	}
 	absent, limited, lookupErr := confirmDashboardUsageAbsent(t.Context(), budget, "octo/api", map[string]any{"databaseId": 777}, 1)
-	if absent || limited || lookupErr == nil {
+	if absent || limited || lookupErr == nil || !strings.Contains(lookupErr.Error(), "total changed during pagination") {
 		t.Fatalf("shrinking total_count across pages must be inconclusive, got absent=%t limited=%t err=%v", absent, limited, lookupErr)
 	}
 }
 
-func TestDashboardBudgetLimitedPassesRetireReachedStartupFailures(t *testing.T) {
+func TestDashboardLimitedSliceAllowsOlderBacklogToProgress(t *testing.T) {
+	t.Run("matching-summary", func(t *testing.T) { testDashboardLimitedSlice(t, true) })
+	t.Run("timeout-before-evidence", func(t *testing.T) { testDashboardLimitedSlice(t, false) })
+}
+
+func testDashboardLimitedSlice(t *testing.T, summary bool) {
+	t.Helper()
 	now := time.Now().UTC().Truncate(time.Second).Add(-time.Second)
 	cache := t.TempDir()
 	baseGH := dashboardTestGH(t, now)
@@ -828,19 +834,19 @@ func TestDashboardBudgetLimitedPassesRetireReachedStartupFailures(t *testing.T) 
 		return baseGH(ctx, args...)
 	}
 
-	// Pass 1: slice 1 (run 500) returns a summary-only failure without usage; slice 2 (run 100) hits pass limit.
-	// Pass 2: run 500's deferred absence check runs BEFORE new log slices and retires 500 as terminal,
-	// so pass 2 never re-runs gh aw logs for 500 and drains run 100 cleanly.
+	// The first slice is interrupted. Its deferred absence check or retry backoff
+	// must let run 100 be fetched on the next pass.
 	var logSpans [][]int64
 	logs := func(_ context.Context, req dashboardLogRequest) error {
 		logSpans = append(logSpans, []int64{req.AfterRunID, req.BeforeRunID})
 		if req.AfterRunID < 500 && 500 < req.BeforeRunID {
+			*req.Limited = true
+			if !summary {
+				*req.TimedOut = true
+				return nil
+			}
 			line := `{"schema_version":8,"kind":"run","run":{"run_id":500,"run_attempt":"1","repository":"octo/api","workflow_path":".github/workflows/agent.lock.yml","created_at":"` + now.Add(-time.Hour).Format(time.RFC3339) + `","updated_at":"` + now.Format(time.RFC3339) + `","status":"completed"}}` + "\n"
 			return os.WriteFile(req.Cache, []byte(line), 0o600)
-		}
-		if len(logSpans) == 2 {
-			*req.Limited = true
-			return nil
 		}
 		return nil
 	}
@@ -850,22 +856,68 @@ func TestDashboardBudgetLimitedPassesRetireReachedStartupFailures(t *testing.T) 
 		t.Fatalf("pass 1 failed: %v", err)
 	}
 	attempts, err := readDashboardArtifactState(cache, "octo/api", now.Add(-dashboardMaximumWindow))
-	if err != nil || !attempts["500:1"].NeedsAbsenceCheck {
-		t.Fatalf("pass 1 did not persist NeedsAbsenceCheck for reached run 500: %+v %v", attempts, err)
+	outcome := attempts["500:1"]
+	if err != nil || outcome.NeedsAbsenceCheck != summary || dashboardAttemptInBackoff(outcome, time.Now()) == summary {
+		t.Fatalf("pass 1 did not persist the interrupted run's next action: %+v %v", attempts, err)
 	}
 	if _, err := collectDashboard(t.Context(), []string{"octo/api"}, cache, opts, gh, logs); err != nil {
 		t.Fatalf("pass 2 failed: %v", err)
 	}
-	if len(logSpans) != 3 || logSpans[2][0] >= 100 || 100 >= logSpans[2][1] {
+	if len(logSpans) != 2 || logSpans[1][0] >= 100 || 100 >= logSpans[1][1] {
 		t.Fatalf("pass 2 re-ran logs for 500 instead of retiring it first and draining 100: spans=%v", logSpans)
 	}
 	attempts, err = readDashboardArtifactState(cache, "octo/api", now.Add(-dashboardMaximumWindow))
-	if err != nil || !attempts["500:1"].TerminalNoUsage || !attempts["100:1"].TerminalNoUsage {
-		t.Fatalf("both startup failures should be terminal after pass 2: %+v %v", attempts, err)
+	if err != nil || attempts["500:1"].TerminalNoUsage != summary || !attempts["100:1"].TerminalNoUsage {
+		t.Fatalf("older run and only conclusively checked attempts should be terminal: %+v %v", attempts, err)
 	}
 	backlog, err := readDashboardArtifactBacklog(cache, "octo/api")
-	if err != nil || len(backlog) != 0 {
-		t.Fatalf("backlog did not drain across consecutive budget-limited passes: %v %v", backlog, err)
+	if err != nil || (summary && len(backlog) != 0) ||
+		(!summary && (len(backlog) != 1 || nativeScalar(backlog[0]["databaseId"]) != "500")) {
+		t.Fatalf("backlog did not retain only work still awaiting a retry: %v %v", backlog, err)
+	}
+}
+
+func TestDashboardArtifactStateCompactsSupersededAttemptsBeforeRunCap(t *testing.T) {
+	cache := t.TempDir()
+	created := time.Now().UTC().Format(time.RFC3339)
+	state := map[string]dashboardAttemptOutcome{
+		"1:1": {RunID: "1", Attempt: 1, CreatedAt: created, TerminalNoUsage: true},
+	}
+	for attempt := 1; attempt <= dashboardRetainedRunBudget; attempt++ {
+		state[dashboardAttemptKey("2", attempt)] = dashboardAttemptOutcome{RunID: "2", Attempt: attempt, CreatedAt: created, TerminalNoUsage: true}
+	}
+	if err := writeDashboardArtifactState(cache, "octo/api", state, time.Time{}); err != nil {
+		t.Fatal(err)
+	}
+	retained, err := readDashboardArtifactState(cache, "octo/api", time.Time{})
+	newest := dashboardAttemptKey("2", dashboardRetainedRunBudget)
+	if err != nil || len(retained) != 2 || !retained["1:1"].TerminalNoUsage || !retained[newest].TerminalNoUsage {
+		t.Fatalf("want oldest run and latest rerun receipt, got %d entries, oldest=%v latest=%v err=%v",
+			len(retained), retained["1:1"], retained[newest], err)
+	}
+}
+
+func TestDashboardCalleeUsageWaitsForCompletedCallerFetch(t *testing.T) {
+	managed := t.TempDir()
+	writeVerifiedDashboardUsageFixture(t, managed, "octo/api", "123", 1)
+	runDir := filepath.Join(managed, "run-123")
+	if err := os.Rename(filepath.Join(runDir, "usage"), filepath.Join(runDir, "worker-callee-usage")); err != nil {
+		t.Fatal(err)
+	}
+	run := map[string]any{"databaseId": 123, "attempt": 1, "status": "completed"}
+	p := dashboardRetireParams{
+		repository: "octo/api", managedDir: managed, eligibleQueue: []map[string]any{run},
+		reached:       map[string]bool{"123": true},
+		priorEnriched: map[string]map[string]any{"123": {"status": "in_progress", "run_attempt": 1}},
+	}
+	pending, _, err := retireDashboardBacklog(t.Context(), p)
+	if err != nil || len(pending) != 1 {
+		t.Fatalf("incomplete caller fetch must not retire callee-only usage: pending=%v err=%v", pending, err)
+	}
+	p.checked = map[string]bool{"123": true}
+	pending, _, err = retireDashboardBacklog(t.Context(), p)
+	if err != nil || len(pending) != 0 {
+		t.Fatalf("a completed fetch can retire verified callee-only usage: pending=%v err=%v", pending, err)
 	}
 }
 
