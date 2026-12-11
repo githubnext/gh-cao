@@ -1,20 +1,7 @@
 {
  "source_sha": "42bf691e012a46be17266f0bef2bd39095d7dbae",
- "next_category": "Astro documentation generation",
+ "next_category": "reusable dashboard generation",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-11T04:27:51Z",
-   "worker_run_id": "48712282773",
-   "correlation_id": "48711727498-5889",
-   "category": "scheduling, concurrency, and avoidable rebuilds",
-   "evidence_run_ids": [
-    "48710832606",
-    "48705238141",
-    "48705145527"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window: latest 20 completed docs.yml runs, 48710832606 (push, a238aa3, 2026-12-11T04:07:14Z) .. 48480118499 (schedule, 24743c8, 2026-12-10T05:..."
-  },
   {
    "evaluated_at": "2026-12-11T04:40:50Z",
    "worker_run_id": "48714453812",
@@ -521,6 +508,21 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window: latest 20 completed docs.yml runs, 48784127470 (push, 42bf691, 2026-12-11T12:37:39Z) .. 48504508376 (push, 2fd98d2, 2026-12-10T08:25:43Z); 13 success; excluded 48598710949 (attempt-1 Pages 500, attempt-2 deploy-only rerun), 48620098454 and 48512172389 (failures), 48690969644, 48690944727, 48690624782, 48690456525 (cancelled). Dependency sum (setup-node+install+setup-go+Playwright) median 61 s, p90 70 s = 10 pct of exec median 609 s; 15 pct gate 91.35 s unmet; Playwright median 37 s alone below 60 s gate. Live node-cache exact key b43f8e33 matches root lock hash; post-step 0-1 s in all window runs. No Jobs API or log reads this run."
+  },
+  {
+   "evaluated_at": "2026-12-11T14:37:22Z",
+   "worker_run_id": "48803609606",
+   "correlation_id": "48802888581-5919",
+   "category": "Astro documentation generation",
+   "evidence_run_ids": [
+    "48784127470",
+    "48721164960",
+    "48710832606",
+    "48705238141",
+    "48705145527"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window: 48784127470 .. 48504508376 (latest 20 completed; 13 success; source_sha 42bf691 unchanged, window unchanged since 13:38Z). Build documentation median 19 s, p90 24 s (n 13); whole-step removal saves at most 19 s = 3.1 pct of exec median 609 s; 60 s and 15 pct (91.35 s) gates unmet. Spot-check 48784127470 Build documentation 24 s (12:38:37-12:39:01Z). Astro output reuse remains rejected (embeds PUBLIC_PAGES_BUILD_COMMIT)."
   }
  ],
  "docs_cache_model": {
@@ -1250,9 +1252,9 @@
   "note": "Corrects the 0-of-16 avoidable-rebuild wording: d7200f9 (46083736881) matched only */aw.yml; no shared/** push in window; e895f23 matched package.json and docs/** (build-consumed). Run-level createdAt equals startedAt for waiting runs, so queue must be measured as run created to build job started, not run-level startedAt."
  },
  "compaction": {
-  "at": "2026-12-11T14:25:00Z",
-  "worker_run_id": "48801119663",
-  "note": "Kept most recent 30 evaluations; dropped oldest on append"
+  "at": "2026-12-11T14:37:22Z",
+  "worker_run_id": "48803609606",
+  "note": "Kept most recent 30 evaluations; dropped oldest (2026-12-11T04:27:51Z) on append"
  },
  "live_entry_last_accessed": "2026-12-03T14:23:40Z (gh cache list at worker 47125580570; main key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B)",
  "avoidable_rebuild_resolution": {
@@ -1322,11 +1324,11 @@
   "spot_check": "46583838322 Build documentation 05:34:20-05:34:35Z"
  },
  "astro_category_last_checked": {
-  "evaluated_at": "2026-12-11T12:58:55Z",
-  "worker_run_id": "48786819881",
-  "correlation_id": "48786076586-5914",
+  "evaluated_at": "2026-12-11T14:37:22Z",
+  "worker_run_id": "48803609606",
+  "correlation_id": "48802888581-5919",
   "source_sha": "42bf691e012a46be17266f0bef2bd39095d7dbae",
-  "window": "48784127470 .. 48504508376 (latest 20 completed; 13 success; 48504434820 rolled out, 48784127470 rolled in)",
+  "window": "48784127470 .. 48504508376 (latest 20 completed; 13 success)",
   "build_docs_s": {
    "median": 19,
    "p90": 24,
