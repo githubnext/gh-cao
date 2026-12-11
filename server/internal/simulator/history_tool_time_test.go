@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 )
@@ -75,7 +76,7 @@ func TestHistoryExclusiveToolTimeDistribution(t *testing.T) {
 func historyTraceToolTime(t *testing.T, trace []byte) (tool, proxy int, end time.Time) {
 	t.Helper()
 	var previousEnd, toolStart time.Time
-	var toolID, toolName, mcpID string
+	var toolID, mcpID string
 	var httpDuration, mcpDuration int
 	for line := range bytes.Lines(trace) {
 		var event struct {
@@ -83,7 +84,6 @@ func historyTraceToolTime(t *testing.T, trace []byte) (tool, proxy int, end time
 			Timestamp time.Time
 			Data      struct {
 				ToolCallID string
-				ToolName   string
 				DurationMs int
 				Method     string
 			}
@@ -105,7 +105,7 @@ func historyTraceToolTime(t *testing.T, trace []byte) (tool, proxy int, end time
 			if toolID != "" || event.Data.ToolCallID == "" || event.Timestamp.Before(previousEnd) {
 				t.Fatal("overlapping or unidentified tool start")
 			}
-			toolID, toolName, toolStart = event.Data.ToolCallID, event.Data.ToolName, event.Timestamp
+			toolID, toolStart = event.Data.ToolCallID, event.Timestamp
 			mcpID, httpDuration, mcpDuration = "", 0, 0
 		case "firewall.http_access":
 			if event.Data.Method == "GET" {
@@ -118,7 +118,7 @@ func historyTraceToolTime(t *testing.T, trace []byte) (tool, proxy int, end time
 			if toolID == "" || toolID != event.Data.ToolCallID || duration <= 0 {
 				t.Fatal("unpaired or non-positive tool interval")
 			}
-			if toolName == historyOtherLocal || toolName == historyShellTool {
+			if strings.HasPrefix(toolID, "synthetic-local-") {
 				if mcpID != "" || httpDuration != 0 || duration != event.Data.DurationMs {
 					t.Fatal("local tool reports remote activity or disagrees with its interval")
 				}

@@ -100,6 +100,35 @@ log a Run-scoped warning, SHALL NOT retain a session projection for that Run,
 and SHALL continue collecting the remaining Runs. Other failures, such as
 filesystem errors, SHALL abort collection.
 
+### Local collector cache versions
+
+The local `gh cao dashboard` collector reads previously cached gh-aw JSONL
+before canonical ingestion; it is not the canonical ingestion allowlist above.
+It SHALL accept envelopes whose `schema_version` is 2, 4, 5, 6, 7, or 8. It
+SHALL check the version of every non-blank line before discarding unrecognized
+record kinds, and an unsupported version SHALL fail the whole cache read
+without returning a partial result. Hydrated envelopes handed to canonical
+ingestion SHALL declare `schema_version: 5`.
+
+Schema-v8 `run` evidence MAY carry `aic_coverage`. When a cached enriched Run
+is overlaid with a newly streamed record for the same attempt:
+
+* a record declaring `aic_coverage` SHALL NOT inherit a cached `aic` it does
+  not itself supply;
+* a record supplying `aic` without `aic_coverage` SHALL discard the cached
+  `aic_coverage`;
+* a record supplying only `token_usage_summary` SHALL discard the cached
+  `aic_coverage`, and SHALL also discard the cached `aic` when coverage was
+  declared.
+
+During hydration, `aic_coverage` SHALL NOT be forwarded. When it was declared,
+the collector SHALL remove `total_aic` and `aic_found` from
+`token_usage_summary` and SHALL retain `aic` only when the coverage value,
+trimmed and compared case-insensitively, is `available` and `aic` is a finite
+number. Otherwise the Run SHALL carry no `aic`, so that unavailable or
+partial coverage is never reported as zero and independently observed
+unified-session usage remains eligible.
+
 ## 1 `workflow_runs` envelope
 
 The `workflow_runs` envelope contains raw GitHub Actions run listings.

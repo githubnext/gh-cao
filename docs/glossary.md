@@ -74,6 +74,10 @@ A general description for work performed with limited manual intervention. Autom
 
 Continuous centralized agentic work that pursues your goals for your enterprise as a whole.
 
+## Budget-aware recurrence variant
+
+A generated `session-query` form of one of the three recurrence built-in graders (`recurrence-determinism`, `recurrence-laminarity`, and `recurrence-trapping-time`), emitted by `scripts/session-recurrence-query.mjs` for an isolated run with a fresh comparison budget. Past the pinned visit cutoff (4,472 for determinism, 3,162 for the vertical scans), it returns `null` with reason `comparison-budget` instead of a value. The 23 historical replay definitions stay unchanged, and the variant does not reproduce a shared manifest budget. See the [session archive grader queries](https://github.com/githubnext/gh-cao/blob/main/specs/session-archive-grader-queries.md#current-recurrence-queries) specification.
+
 ## Bug Bash
 
 The recommended getting-started campaign for a new control repository: it selects at most one target repository, runs one bounded defect investigation, verifies the result adversarially, and hands a maintainer either one reviewable finding or an honest `no-finding`. Nothing is written to the investigated repository; the campaign's `bug-bash` orchestrator and `bug-bash-investigation` worker publish review evidence only to the control repository. See [Bug Bash](https://github.com/githubnext/gh-cao/blob/main/bug-bash/README.md).
@@ -337,6 +341,10 @@ A repository enrolled for a campaign. A target can provide data and receive decl
 ## Unified session
 
 gh-aw's version-1 `usage/aw_session.jsonl` evidence for a run. CAO collection validates it against the run's execution identity and stores only a safe projection of allowlisted event metadata, never message bodies, prompts, or tool inputs and outputs. An available unified session replaces legacy MCP, firewall, and skill event projections for that run; when none exists, the legacy parsers remain in use. See the [gh-aw JSONL mapping specification](https://github.com/githubnext/gh-cao/blob/main/specs/dashboard-gh-aw-jsonl-mapping.md).
+
+## Upstream Lean correspondence
+
+Executable, revision-pinned agreement between CAO's session-archive graders and the upstream `github/gh-aw` Lean model. `scripts/verify-session-grader-lean.mjs` fetches the hash-pinned Lean files at a named upstream revision, compiles them unchanged, and compares their values and availability with the production DuckDB replay on synthetic sessions. It covers five built-in graders with full archive definitions, is not a general proof or ADX/Kusto parity check, and CAO ships no Lean sources. See the [session archive grader queries](https://github.com/githubnext/gh-cao/blob/main/specs/session-archive-grader-queries.md#upstream-lean-correspondence) specification and [ADR 22419](https://github.com/githubnext/gh-cao/blob/main/adr/22419-budget-aware-recurrence-and-pinned-lean-correspondence.md).
 
 ## Webhook gateway
 

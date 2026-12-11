@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -34,14 +35,14 @@ func TestHistoryPairedToolCallDistribution(t *testing.T) {
 			for line := range bytes.Lines(trace) {
 				var event struct {
 					Type string
-					Data struct{ ToolName string }
+					Data struct{ ToolCallID string }
 				}
 				if err := json.Unmarshal(line, &event); err != nil {
 					t.Fatal(err)
 				}
 				switch event.Type {
 				case "tool.execution_start":
-					if event.Data.ToolName == historyOtherLocal || event.Data.ToolName == historyShellTool {
+					if strings.HasPrefix(event.Data.ToolCallID, "synthetic-local-") {
 						local++
 					}
 				case "tool.execution_complete":

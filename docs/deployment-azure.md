@@ -112,6 +112,26 @@ Follow the generated runbook for the exact reviewed configuration:
    `/startupz` and `/livez` prove the process serves HTTP, and `/readyz`
    returns the redacted database health. The public port enforces the
    trusted proxy, host and HTTPS policy, which direct pod probes can't meet.
+6. Schedule separate database maintenance jobs; the generated bundle does
+   not create them. Run canonical maintenance at least daily under the owner
+   credential, not a runtime service, using the same retention settings as
+   the runtime:
+
+   ```sh
+   cao-dashboard database maintain --store canonical --namespace azure-dashboard
+   ```
+
+   In a different restricted job, use the retention-role credential, not the
+   owner credential, and schedule enough bounded invocations for the audit
+   event rate:
+
+   ```sh
+   cao-dashboard database retain-audit --store operational --namespace azure-dashboard-operational
+   ```
+
+   See
+   [PostgreSQL scheduled maintenance](https://github.com/githubnext/gh-cao/blob/main/server/POSTGRES.md#separate-scheduled-maintenance)
+   for connection, retention and legal-hold requirements.
 
 Keep schema-owner credentials out of the web runtime and collector, and keep the collection App private key out of the web runtime.
 Provisioning, acquisition enrollment and CAO rollout authority are separate:
@@ -208,6 +228,9 @@ option are not part of this path.
 
 Review database backup/restore, secret rotation, cleanup-debt draining, log
 redaction, cost and rollback with the actual tenant and GitHub organization.
+Alert on missed or failed canonical maintenance runs and repair partitions
+before the 14-day runway is exhausted. Alert on audit-retention job failures
+and backlog.
 One minimum replica, ACR, Key Vault, PostgreSQL and logs incur costs; this is
 not scale-to-zero. Private archives require their own persistent single-owner
 publisher and real destination acceptance; an ephemeral container filesystem

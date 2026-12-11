@@ -361,7 +361,10 @@ export function queriesForPage(document, pageId) {
  */
 function computeQueriesForPage(document, pageId) {
   const page = agentFacingPages(document).find((candidate) => text(candidate.id) === text(pageId));
-  if (!page) return [];
+  if (!page) {
+    debugCatalog({ event: 'page-queries', status: 'not-found', idLength: text(pageId).length });
+    return [];
+  }
   const known = queryIndex(document);
   /** @type {Set<string>} */
   const names = new Set();
