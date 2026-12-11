@@ -26,6 +26,22 @@ func validateLifecycleTimeout(timeout time.Duration) error {
 	return nil
 }
 
+// buildLifecycleOptions validates the scan bounds and the whole-invocation
+// deadline before any audit reader is opened. Scan options are checked first so
+// their error takes precedence over the timeout error.
+func buildLifecycleOptions(after int64, maxEvents int, grace, timeout time.Duration, now time.Time) (auditlifecycle.Options, error) {
+	options := auditlifecycle.Options{AfterSequence: after, MaxEvents: maxEvents, Grace: grace, Now: now}
+	if err := options.Validate(); err != nil {
+		auditLifecyclesLog.Printf("audit lifecycle options rejected: reason=invalid_scan_options")
+		return auditlifecycle.Options{}, err
+	}
+	if err := validateLifecycleTimeout(timeout); err != nil {
+		auditLifecyclesLog.Printf("audit lifecycle options rejected: reason=timeout_out_of_range")
+		return auditlifecycle.Options{}, err
+	}
+	return options, nil
+}
+
 // lifecycleOutcome maps a completed scan to the command's exit error. A scan
 // error takes precedence over a non-ok status.
 func lifecycleOutcome(result auditlifecycle.Result, scanErr error) error {
@@ -52,11 +68,8 @@ func newAuditLifecyclesCommand() *cobra.Command {
 	grace := cmd.Flags().Duration("grace", auditlifecycle.DefaultGrace, "minimum age before missing-terminal alert (35m-168h)")
 	timeout := cmd.Flags().Duration("timeout", 2*time.Minute, "whole invocation deadline (1s-30m)")
 	cmd.RunE = func(cmd *cobra.Command, _ []string) error {
-		options := auditlifecycle.Options{AfterSequence: *after, MaxEvents: *maxEvents, Grace: *grace, Now: time.Now()}
-		if err := options.Validate(); err != nil {
-			return err
-		}
-		if err := validateLifecycleTimeout(*timeout); err != nil {
+		options, err := buildLifecycleOptions(*after, *maxEvents, *grace, *timeout, time.Now())
+		if err != nil {
 			return err
 		}
 		ctx, stop := signal.NotifyContext(cmd.Context(), os.Interrupt, syscall.SIGTERM)

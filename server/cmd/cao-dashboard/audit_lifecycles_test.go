@@ -88,6 +88,46 @@ func TestValidateLifecycleTimeout(t *testing.T) {
 	}
 }
 
+func TestBuildLifecycleOptions(t *testing.T) {
+	now := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
+	options, err := buildLifecycleOptions(7, 500, auditlifecycle.DefaultGrace, time.Minute, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if options.AfterSequence != 7 || options.MaxEvents != 500 || options.Grace != auditlifecycle.DefaultGrace || !options.Now.Equal(now) {
+		t.Fatalf("options = %+v", options)
+	}
+
+	cases := []struct {
+		name      string
+		after     int64
+		maxEvents int
+		grace     time.Duration
+		timeout   time.Duration
+		now       time.Time
+		want      string
+	}{
+		{"negative after", -1, 10, auditlifecycle.DefaultGrace, time.Minute, now, "after >= 0"},
+		{"zero max events", 0, 0, auditlifecycle.DefaultGrace, time.Minute, now, "max-events"},
+		{"grace below minimum", 0, 10, time.Minute, time.Minute, now, "grace"},
+		{"missing observation time", 0, 10, auditlifecycle.DefaultGrace, time.Minute, time.Time{}, "observation time"},
+		{"timeout too short", 0, 10, auditlifecycle.DefaultGrace, time.Second - 1, now, "timeout"},
+		{"timeout too long", 0, 10, auditlifecycle.DefaultGrace, 31 * time.Minute, now, "timeout"},
+		{"scan options win over timeout", -1, 10, auditlifecycle.DefaultGrace, 0, now, "after >= 0"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := buildLifecycleOptions(tc.after, tc.maxEvents, tc.grace, tc.timeout, tc.now)
+			if err == nil || !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("err = %v, want containing %q", err, tc.want)
+			}
+			if got != (auditlifecycle.Options{}) {
+				t.Fatalf("options = %+v, want zero value on error", got)
+			}
+		})
+	}
+}
+
 func TestLifecycleOutcome(t *testing.T) {
 	scanErr := errors.New("scan failed")
 	if err := lifecycleOutcome(auditlifecycle.Result{Status: "ok"}, nil); err != nil {
