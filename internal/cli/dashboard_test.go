@@ -396,6 +396,236 @@ func TestDashboardLogCacheAcceptsCurrentSchemaVersions(t *testing.T) {
 	}
 }
 
+func TestDashboardLogCacheReplacesRepeatedSafeOutputItemsPerRun(t *testing.T) {
+	now := time.Date(2026, 12, 11, 1, 15, 0, 0, time.UTC)
+	pass1 := strings.Join([]string{
+		`{"schema_version":8,"kind":"run","run":{"repository":"octo/api","run_id":101,"run_attempt":"1","workflow_path":".github/workflows/check.lock.yml","workflow_name":"Check","status":"in_progress","created_at":"2026-12-11T01:10:00Z","started_at":"2026-12-11T01:10:05Z","updated_at":"2026-12-11T01:11:30Z","safe_outputs":[{"status":"success","type":"create_issue","url":"https://github.com/octo/api/issues/7","number":7,"repo":"octo/api","provider":"github","timestamp":"2026-12-11T01:11:20.000Z"},{"status":"success","type":"add_labels","number":7,"repo":"octo/api","provider":"github","timestamp":"2026-12-11T01:11:22.000Z"}]}}`,
+		`{"schema_version":8,"kind":"safe_output_item","safe_output":{"run_id":101,"status":"success","type":"create_issue","url":"https://github.com/octo/api/issues/7","number":7,"repo":"octo/api","provider":"github","timestamp":"2026-12-11T01:11:20.000Z"}}`,
+		`{"schema_version":8,"kind":"safe_output_item","safe_output":{"run_id":101,"status":"success","type":"add_labels","number":7,"repo":"octo/api","provider":"github","timestamp":"2026-12-11T01:11:22.000Z"}}`,
+	}, "\n") + "\n"
+	pass2 := pass1 + strings.Join([]string{
+		// Newer pass appends the updated run and repeats its safe-output items.
+		`{"schema_version":8,"kind":"run","run":{"repository":"octo/api","run_id":101,"run_attempt":"1","workflow_path":".github/workflows/check.lock.yml","workflow_name":"Check","status":"completed","conclusion":"success","created_at":"2026-12-11T01:10:00Z","started_at":"2026-12-11T01:10:05Z","updated_at":"2026-12-11T01:12:02Z","safe_outputs":[{"status":"success","type":"create_issue","url":"https://github.com/octo/api/issues/7","number":7,"repo":"octo/api","provider":"github","timestamp":"2026-12-11T01:11:20.000Z"},{"status":"success","type":"add_labels","number":7,"repo":"octo/api","provider":"github","timestamp":"2026-12-11T01:11:22.000Z"}]}}`,
+		`{"schema_version":8,"kind":"safe_output_item","safe_output":{"run_id":101,"status":"success","type":"create_issue","url":"https://github.com/octo/api/issues/7","number":7,"repo":"octo/api","provider":"github","timestamp":"2026-12-11T01:11:20.000Z"}}`,
+		`{"schema_version":8,"kind":"safe_output_item","safe_output":{"run_id":101,"status":"success","type":"add_labels","number":7,"repo":"octo/api","provider":"github","timestamp":"2026-12-11T01:11:22.000Z"}}`,
+		// A stale run observation arriving later must not replace or append safe outputs.
+		`{"schema_version":8,"kind":"run","run":{"repository":"octo/api","run_id":101,"run_attempt":"1","workflow_path":".github/workflows/check.lock.yml","workflow_name":"Check","status":"in_progress","created_at":"2026-12-11T01:10:00Z","started_at":"2026-12-11T01:10:05Z","updated_at":"2026-12-11T01:11:00Z"}}`,
+		`{"schema_version":8,"kind":"safe_output_item","safe_output":{"run_id":101,"status":"success","type":"create_issue","url":"https://github.com/octo/api/issues/999","number":999,"repo":"octo/api","provider":"github","timestamp":"2026-12-11T01:10:50.000Z"}}`,
+		// A newer attempt clears the previous attempt's retained safe-output items.
+		`{"schema_version":8,"kind":"run","run":{"repository":"octo/api","run_id":102,"run_attempt":"1","workflow_path":".github/workflows/check.lock.yml","workflow_name":"Check","status":"completed","created_at":"2026-12-11T01:10:00Z","updated_at":"2026-12-11T01:11:00Z"}}`,
+		`{"schema_version":8,"kind":"safe_output_item","safe_output":{"run_id":102,"status":"success","type":"add_labels","number":8,"repo":"octo/api","provider":"github","timestamp":"2026-12-11T01:10:55.000Z"}}`,
+		`{"schema_version":8,"kind":"run","run":{"repository":"octo/api","run_id":102,"run_attempt":"2","workflow_path":".github/workflows/check.lock.yml","workflow_name":"Check","status":"completed","created_at":"2026-12-11T01:10:00Z","updated_at":"2026-12-11T01:13:00Z"}}`,
+	}, "\n") + "\n"
+
+	hydrate := func(content string, status string, updatedAt string) map[string][]map[string]any {
+		t.Helper()
+		filename := filepath.Join(t.TempDir(), "logs.jsonl")
+		writeTestFile(t, filename, content)
+		cached, err := readDashboardLogCache(filename, "octo/api")
+		if err != nil {
+			t.Fatalf("readDashboardLogCache: %v", err)
+		}
+		if len(cached.SafeOutputs) != 2 {
+			t.Fatalf("expected 2 retained safe_output_item rows, got %d: %+v", len(cached.SafeOutputs), cached.SafeOutputs)
+		}
+		evidence := []dashboardRepositoryEvidence{{
+			Repository: "octo/api",
+			GithubID:   "R_octo_api",
+			Workflows:  []dashboardWorkflow{{ID: 42, Name: "Check", Path: ".github/workflows/check.lock.yml", State: "active"}},
+			Runs: []map[string]any{{
+				"databaseId": 101, "workflowDatabaseId": 42, "workflowName": "Check",
+				"displayTitle": "Check", "status": status, "conclusion": "success",
+				"event": "schedule", "headBranch": "main", "headSha": "abc123",
+				"createdAt": "2026-12-11T01:10:00Z", "startedAt": "2026-12-11T01:10:05Z",
+				"updatedAt": updatedAt, "url": "https://github.com/octo/api/actions/runs/101", "attempt": 1,
+			}},
+			Enriched:    cached.Enriched,
+			SafeOutputs: cached.SafeOutputs,
+		}}
+		batch, err := projectDashboardEvidence(evidence, now.Add(-time.Hour), now)
+		if err != nil {
+			t.Fatalf("projectDashboardEvidence: %v", err)
+		}
+		hydrated, err := hydrateDashboardEvidence(t.Context(), evidence, batch)
+		if err != nil {
+			t.Fatalf("hydrateDashboardEvidence: %v", err)
+		}
+		return hydrated
+	}
+
+	first := hydrate(pass1, "in_progress", "2026-12-11T01:11:30Z")
+	second := hydrate(pass2, "completed", "2026-12-11T01:12:02Z")
+
+	if len(first["outputLifecycles"]) != 2 || len(second["outputLifecycles"]) != 2 {
+		t.Fatalf("expected 2 outputLifecycles per pass, got pass1=%d pass2=%d",
+			len(first["outputLifecycles"]), len(second["outputLifecycles"]))
+	}
+	byType := func(rows []map[string]any) map[string]map[string]any {
+		index := map[string]map[string]any{}
+		for _, row := range rows {
+			index[nativeText(row["safeOutputType"])] = row
+		}
+		return index
+	}
+	firstByType, secondByType := byType(first["outputLifecycles"]), byType(second["outputLifecycles"])
+	for _, outputType := range []string{"create_issue", "add_labels"} {
+		if firstByType[outputType]["id"] != secondByType[outputType]["id"] ||
+			firstByType[outputType]["deliveryEvidenceId"] != secondByType[outputType]["deliveryEvidenceId"] {
+			t.Fatalf("%s lifecycle drifted across passes:\npass1=%+v\npass2=%+v",
+				outputType, firstByType[outputType], secondByType[outputType])
+		}
+	}
+	addLabelsAudits := 0
+	for _, row := range second["audits"] {
+		if row["type"] == "safe_output.result" && row["safeOutputType"] == "add_labels" {
+			addLabelsAudits++
+		}
+	}
+	if addLabelsAudits != 1 {
+		t.Fatalf("expected 1 add_labels audit row after repeated pass, got %d", addLabelsAudits)
+	}
+}
+
+func TestDashboardLogCacheSafeOutputEdgeCases(t *testing.T) {
+	now := time.Date(2026, 12, 11, 1, 15, 0, 0, time.UTC)
+
+	t.Run("leading item before first run is replaced by trailing item", func(t *testing.T) {
+		content := strings.Join([]string{
+			`{"schema_version":8,"kind":"safe_output_item","safe_output":{"run_id":101,"status":"success","type":"create_issue","url":"https://github.com/octo/api/issues/7","number":7,"repo":"octo/api","provider":"github","timestamp":"2026-12-11T01:11:20.000Z"}}`,
+			`{"schema_version":8,"kind":"run","run":{"repository":"octo/api","run_id":101,"run_attempt":"1","updated_at":"2026-12-11T01:11:30Z","safe_outputs":[{"status":"success","type":"create_issue","url":"https://github.com/octo/api/issues/7","number":7,"repo":"octo/api","provider":"github","timestamp":"2026-12-11T01:11:20.000Z"}]}}`,
+			`{"schema_version":8,"kind":"safe_output_item","safe_output":{"run_id":101,"status":"success","type":"create_issue","url":"https://github.com/octo/api/issues/7","number":7,"repo":"octo/api","provider":"github","timestamp":"2026-12-11T01:11:20.000Z"}}`,
+		}, "\n") + "\n"
+		filename := filepath.Join(t.TempDir(), "logs.jsonl")
+		writeTestFile(t, filename, content)
+		cached, err := readDashboardLogCache(filename, "octo/api")
+		if err != nil {
+			t.Fatalf("readDashboardLogCache: %v", err)
+		}
+		if len(cached.SafeOutputs) != 1 {
+			t.Fatalf("expected 1 safe_output_item after item->run->item, got %d", len(cached.SafeOutputs))
+		}
+	})
+
+	t.Run("interrupted partial append falls back to complete nested safe_outputs", func(t *testing.T) {
+		content := strings.Join([]string{
+			`{"schema_version":8,"kind":"run","run":{"repository":"octo/api","run_id":101,"run_attempt":"1","workflow_path":".github/workflows/check.lock.yml","workflow_name":"Check","status":"completed","conclusion":"success","created_at":"2026-12-11T01:10:00Z","started_at":"2026-12-11T01:10:05Z","updated_at":"2026-12-11T01:12:02Z","safe_outputs":[{"status":"success","type":"create_issue","url":"https://github.com/octo/api/issues/7","number":7,"repo":"octo/api","provider":"github","timestamp":"2026-12-11T01:11:20.000Z"},{"status":"success","type":"add_labels","number":7,"repo":"octo/api","provider":"github","timestamp":"2026-12-11T01:11:22.000Z"}]}}`,
+			// Only the first of two safe_output_item records landed before an interrupted append.
+			`{"schema_version":8,"kind":"safe_output_item","safe_output":{"run_id":101,"status":"success","type":"create_issue","url":"https://github.com/octo/api/issues/7","number":7,"repo":"octo/api","provider":"github","timestamp":"2026-12-11T01:11:20.000Z"}}`,
+		}, "\n") + "\n"
+		filename := filepath.Join(t.TempDir(), "logs.jsonl")
+		writeTestFile(t, filename, content)
+		cached, err := readDashboardLogCache(filename, "octo/api")
+		if err != nil {
+			t.Fatalf("readDashboardLogCache: %v", err)
+		}
+		if len(cached.SafeOutputs) != 0 {
+			t.Fatalf("expected truncated safe_output_item prefix to be omitted, got %d", len(cached.SafeOutputs))
+		}
+		evidence := []dashboardRepositoryEvidence{{
+			Repository: "octo/api",
+			GithubID:   "R_octo_api",
+			Workflows:  []dashboardWorkflow{{ID: 42, Name: "Check", Path: ".github/workflows/check.lock.yml", State: "active"}},
+			Runs: []map[string]any{{
+				"databaseId": 101, "workflowDatabaseId": 42, "workflowName": "Check",
+				"displayTitle": "Check", "status": "completed", "conclusion": "success",
+				"event": "schedule", "headBranch": "main", "headSha": "abc123",
+				"createdAt": "2026-12-11T01:10:00Z", "startedAt": "2026-12-11T01:10:05Z",
+				"updatedAt": "2026-12-11T01:12:02Z", "url": "https://github.com/octo/api/actions/runs/101", "attempt": 1,
+			}},
+			Enriched:    cached.Enriched,
+			SafeOutputs: cached.SafeOutputs,
+		}}
+		batch, err := projectDashboardEvidence(evidence, now.Add(-time.Hour), now)
+		if err != nil {
+			t.Fatalf("projectDashboardEvidence: %v", err)
+		}
+		hydrated, err := hydrateDashboardEvidence(t.Context(), evidence, batch)
+		if err != nil {
+			t.Fatalf("hydrateDashboardEvidence: %v", err)
+		}
+		if len(hydrated["outputLifecycles"]) != 2 {
+			t.Fatalf("expected both safe outputs from nested run.safe_outputs, got %d", len(hydrated["outputLifecycles"]))
+		}
+	})
+
+	t.Run("empty replacement frees retained safe-output budget", func(t *testing.T) {
+		var lines strings.Builder
+		lines.WriteString(`{"schema_version":8,"kind":"run","run":{"repository":"octo/api","run_id":1,"run_attempt":"1","updated_at":"2026-12-11T01:10:00Z"}}` + "\n")
+		for range 9999 {
+			lines.WriteString(`{"schema_version":8,"kind":"safe_output_item","safe_output":{"run_id":1,"status":"success","type":"add_labels"}}` + "\n")
+		}
+		lines.WriteString(`{"schema_version":8,"kind":"run","run":{"repository":"octo/api","run_id":2,"run_attempt":"1","updated_at":"2026-12-11T01:10:00Z","safe_outputs":[{"status":"success","type":"add_labels"}]}}` + "\n")
+		lines.WriteString(`{"schema_version":8,"kind":"safe_output_item","safe_output":{"run_id":2,"status":"success","type":"add_labels"}}` + "\n")
+		// Newer observation for run 2 has no safe outputs, freeing its slot in the 10,000 budget.
+		lines.WriteString(`{"schema_version":8,"kind":"run","run":{"repository":"octo/api","run_id":2,"run_attempt":"1","updated_at":"2026-12-11T01:11:00Z"}}` + "\n")
+		lines.WriteString(`{"schema_version":8,"kind":"run","run":{"repository":"octo/api","run_id":3,"run_attempt":"1","updated_at":"2026-12-11T01:11:00Z","safe_outputs":[{"status":"success","type":"add_labels"}]}}` + "\n")
+		lines.WriteString(`{"schema_version":8,"kind":"safe_output_item","safe_output":{"run_id":3,"status":"success","type":"add_labels"}}` + "\n")
+
+		filename := filepath.Join(t.TempDir(), "logs.jsonl")
+		writeTestFile(t, filename, lines.String())
+		cached, err := readDashboardLogCache(filename, "octo/api")
+		if err != nil {
+			t.Fatalf("empty replacement should free retained safe-output budget: %v", err)
+		}
+		if len(cached.SafeOutputs) != 10000 {
+			t.Fatalf("expected 10000 retained safe outputs, got %d", len(cached.SafeOutputs))
+		}
+	})
+
+	t.Run("replacement run with zero trailing items clears prior items and uses nested safe_outputs", func(t *testing.T) {
+		content := strings.Join([]string{
+			`{"schema_version":8,"kind":"run","run":{"repository":"octo/api","run_id":101,"run_attempt":"1","workflow_path":".github/workflows/check.lock.yml","workflow_name":"Check","status":"in_progress","created_at":"2026-12-11T01:10:00Z","started_at":"2026-12-11T01:10:05Z","updated_at":"2026-12-11T01:11:30Z","safe_outputs":[{"status":"success","type":"create_issue","url":"https://github.com/octo/api/issues/7","number":7,"repo":"octo/api","provider":"github","timestamp":"2026-12-11T01:11:20.000Z"},{"status":"success","type":"add_labels","number":7,"repo":"octo/api","provider":"github","timestamp":"2026-12-11T01:11:22.000Z"}]}}`,
+			`{"schema_version":8,"kind":"safe_output_item","safe_output":{"run_id":101,"status":"success","type":"create_issue","url":"https://github.com/octo/api/issues/7","number":7,"repo":"octo/api","provider":"github","timestamp":"2026-12-11T01:11:20.000Z"}}`,
+			`{"schema_version":8,"kind":"safe_output_item","safe_output":{"run_id":101,"status":"success","type":"add_labels","number":7,"repo":"octo/api","provider":"github","timestamp":"2026-12-11T01:11:22.000Z"}}`,
+			// Newer observation updates the second output and writes no trailing safe_output_item lines.
+			`{"schema_version":8,"kind":"run","run":{"repository":"octo/api","run_id":101,"run_attempt":"1","workflow_path":".github/workflows/check.lock.yml","workflow_name":"Check","status":"completed","conclusion":"success","created_at":"2026-12-11T01:10:00Z","started_at":"2026-12-11T01:10:05Z","updated_at":"2026-12-11T01:12:02Z","safe_outputs":[{"status":"success","type":"create_issue","url":"https://github.com/octo/api/issues/7","number":7,"repo":"octo/api","provider":"github","timestamp":"2026-12-11T01:11:20.000Z"},{"status":"success","type":"add_comment","number":7,"repo":"octo/api","provider":"github","timestamp":"2026-12-11T01:11:25.000Z"}]}}`,
+		}, "\n") + "\n"
+		filename := filepath.Join(t.TempDir(), "logs.jsonl")
+		writeTestFile(t, filename, content)
+		cached, err := readDashboardLogCache(filename, "octo/api")
+		if err != nil {
+			t.Fatalf("readDashboardLogCache: %v", err)
+		}
+		if len(cached.SafeOutputs) != 0 {
+			t.Fatalf("expected prior safe_output_item rows to be cleared by replacement run, got %d", len(cached.SafeOutputs))
+		}
+		evidence := []dashboardRepositoryEvidence{{
+			Repository: "octo/api",
+			GithubID:   "R_octo_api",
+			Workflows:  []dashboardWorkflow{{ID: 42, Name: "Check", Path: ".github/workflows/check.lock.yml", State: "active"}},
+			Runs: []map[string]any{{
+				"databaseId": 101, "workflowDatabaseId": 42, "workflowName": "Check",
+				"displayTitle": "Check", "status": "completed", "conclusion": "success",
+				"event": "schedule", "headBranch": "main", "headSha": "abc123",
+				"createdAt": "2026-12-11T01:10:00Z", "startedAt": "2026-12-11T01:10:05Z",
+				"updatedAt": "2026-12-11T01:12:02Z", "url": "https://github.com/octo/api/actions/runs/101", "attempt": 1,
+			}},
+			Enriched:    cached.Enriched,
+			SafeOutputs: cached.SafeOutputs,
+		}}
+		batch, err := projectDashboardEvidence(evidence, now.Add(-time.Hour), now)
+		if err != nil {
+			t.Fatalf("projectDashboardEvidence: %v", err)
+		}
+		hydrated, err := hydrateDashboardEvidence(t.Context(), evidence, batch)
+		if err != nil {
+			t.Fatalf("hydrateDashboardEvidence: %v", err)
+		}
+		if len(hydrated["outputLifecycles"]) != 2 {
+			t.Fatalf("expected both outputs from replacement run, got %d", len(hydrated["outputLifecycles"]))
+		}
+		foundComment := false
+		for _, row := range hydrated["outputLifecycles"] {
+			if row["safeOutputType"] == "add_comment" {
+				foundComment = true
+			}
+		}
+		if !foundComment {
+			t.Fatalf("replacement run's add_comment output was dropped: %+v", hydrated["outputLifecycles"])
+		}
+	})
+}
+
 func TestDashboardServerEnvironmentHasNoAuthorityOrTelemetry(t *testing.T) {
 	for _, name := range []string{"CAO_POLICY_PATH", "CAO_POSTGRES_URL", "GH_TOKEN", "GITHUB_TOKEN", "OTEL_EXPORTER_OTLP_ENDPOINT"} {
 		t.Setenv(name, "must-not-reach-server")

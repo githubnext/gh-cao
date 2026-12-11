@@ -366,6 +366,14 @@ status, its `message` as the event summary, and its `timestamp` when available.
 Steering types SHALL NOT be restricted to a closed list, so a steering type that
 gh-aw adds later remains observable without a schema change.
 
+For the local `gh aw logs --cached-jsonl` cache only, a newer or equal-clock
+run observation replaces its prior item envelopes; items following a stale
+observation are ignored. The gh-aw writer appends one item envelope per
+entry in the same list it embeds in the run. If fewer item envelopes survive
+than nested entries, the cache reader treats the item list as incomplete and
+passes no item envelopes for that run to the mapper. The mapper then uses the
+complete nested list under the usual precedence below.
+
 Each `safe_output_item` envelope SHALL emit `safe_output.result` with source
 `safe-output` for its preceding `run` envelope with the
 same `run_id`. When no item envelopes are present for a Run, `safe_outputs[]`,

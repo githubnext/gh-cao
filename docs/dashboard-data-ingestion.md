@@ -112,6 +112,15 @@ Provider events for other safe-output types are deferred; missing evidence
 remains unknown rather than being inferred from workflow success, webhook
 receipt, or object existence.
 
+Full-snapshot replacement preserves retained lifecycle rows across passes:
+replaying unchanged evidence is idempotent, newer or stronger provider adoption
+evidence merges forward without weaker observations rolling it back, and
+retained lifecycles survive omission of expired run detail. Genuine conflicts,
+such as differing identity or delivery-evidence fields or contradictory facts
+at the same authority and observation clock, fail closed atomically with
+`conflicting output lifecycle replacement evidence`, keeping the previous
+committed revision and queryable state intact.
+
 ## Completeness and duplicates
 
 Native collection produces a rolling operational snapshot, not a full historical archive. Data can be incomplete at these boundaries:
@@ -124,7 +133,10 @@ Native collection produces a rolling operational snapshot, not a full historical
 | Mapping | GitHub API rate-limit records without collection context are intentionally not attached to a run. |
 | Browser storage | IndexedDB keeps all published run summaries and expires run-linked detail after seven days. |
 
-Cached JSONL can repeat the same run in later snapshots. These are repeated observations, not duplicate database records. Raw runs are deduplicated by GitHub run ID and attempt. Enriched runs are deduplicated by run ID and attempt, with the newest observation winning.
+Cached JSONL can repeat the same run in later snapshots. These are repeated observations, not duplicate database records. Raw runs are deduplicated by GitHub run ID and attempt. Enriched runs are deduplicated by run ID and attempt, with the newest observation winning. Cached `safe_output_item` entries are replaced per run with the latest retained run observation so repeated passes preserve stable delivery evidence IDs and do not multiply safe-output records.
+If an append stops partway through a run's item list, the reader uses the
+complete nested list instead. See the [JSONL mapping rules](../specs/dashboard-gh-aw-jsonl-mapping.md)
+for how the local cache detects an incomplete list.
 
 ### Collection and ingestion validation
 
