@@ -596,6 +596,15 @@ describe('dashboard view query contracts', () => {
     expect(disposition.encoding.y).toEqual({ field: 'outcomes', type: 'quantitative', title: 'Outcomes' });
   });
 
+  it('counts workflow run conclusions per day in a declarative worker query', () => {
+    const page = dashboard.pages.find((/** @type {Record<string, unknown>} */ candidate) => candidate.id === 'workflow-runs');
+    const health = /** @type {Record<string, any>} */ (viewsOf(page).find((view) => view.id === 'workflow-run-health'));
+
+    expect(health.data).toEqual({ source: 'workflow-run-conclusion-daily-counts', 'route-field': 'workflow-route' });
+    expect(health.encoding.x.field).toBe('date');
+    expect(health.encoding.y).toEqual({ field: 'runs', type: 'quantitative' });
+  });
+
   it('keeps campaign content data-driven through reusable views and templates', () => {
     const insights = dashboard.pages.find((/** @type {Record<string, unknown>} */ candidate) => candidate.id === 'campaign-insights');
     const problems = dashboard.pages.find((/** @type {Record<string, unknown>} */ candidate) => candidate.id === 'campaign-problems');

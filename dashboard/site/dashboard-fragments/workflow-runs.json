@@ -268,6 +268,31 @@
       ]
     },
     {
+      "name": "workflow-run-conclusion-daily-counts",
+      "subject": "Count retained runs by UTC start day and recorded conclusion for the workflow route.",
+      "objective": "Spot failures or changes in run activity for a selected workflow.",
+      "acceptance": "Each count equals the workflow-runs rows with the same workflow route, UTC start day and conclusion; runs without a start time group under an undated day and missing conclusions stay distinct rather than counted as success.",
+      "description": "Worker-side daily distribution of retained workflow runs by recorded conclusion.",
+      "from": "workflow-runs",
+      "compute": [
+        {
+          "as": "date",
+          "function": "date-bucket",
+          "args": [{ "field": "started-at" }, { "value": "day" }]
+        }
+      ],
+      "aggregate": {
+        "by": ["workflow-route", "date", "run-conclusion"],
+        "values": [
+          { "field": "run", "as": "runs", "reducer": "count" }
+        ]
+      },
+      "order-by": [
+        { "field": "date", "direction": "asc" },
+        { "field": "run-conclusion", "direction": "asc" }
+      ]
+    },
+    {
       "name": "workflow-failure-trend",
       "subject": "Show recent failure counts and their change for each workflow.",
       "objective": "Spot a change in observed workflow failure activity without treating unknown conclusions as failures.",
@@ -708,7 +733,7 @@
           "acceptance": "Any apparent trend is checked against underlying runs and data completeness.",
           "description": "Daily conclusions show this workflow's execution health at a glance.",
           "data": {
-            "source": "workflow-runs",
+            "source": "workflow-run-conclusion-daily-counts",
             "route-field": "workflow-route"
           },
           "mark": "chart",
@@ -716,15 +741,14 @@
           "layout": "full",
           "encoding": {
             "x": {
-              "field": "started-at",
+              "field": "date",
               "type": "temporal",
               "format": "human-friendly-timestamp",
               "time-unit": "day"
             },
             "y": {
-              "field": "run",
-              "type": "quantitative",
-              "aggregate": "count"
+              "field": "runs",
+              "type": "quantitative"
             },
             "color": {
               "field": "run-conclusion",

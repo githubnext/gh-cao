@@ -371,3 +371,33 @@ it('counts retained outcomes by disposition per safe output in the worker query'
     (/** @type {Record<string, unknown>} */ row) => `${row['safe-output']}:${row['outcome-state']}:${row.outcomes}`
   )).toEqual(['s1:pending:2', 's2:accepted:1', 's1:unknown:1']);
 });
+
+it('counts retained runs by workflow route, UTC day and conclusion in the worker query', () => {
+  const queries = dashboard.queries.filter(
+    (/** @type {{ name?: string }} */ candidate) => ['workflow-runs', 'workflow-run-conclusion-daily-counts'].includes(candidate.name ?? '')
+  );
+  const run = (/** @type {string} */ id, /** @type {string | null} */ startedAt, /** @type {string | null} */ conclusion, workflow = 'plan') => ({
+    organization: 'octo', repository: 'api', workflow, run: id, 'started-at': startedAt, 'run-conclusion': conclusion
+  });
+  const result = executeDashboardQueries(queries, {
+    runs: {
+      source: 'runs',
+      metadata,
+      rows: [
+        run('1', '2026-09-21T01:00:00Z', 'success'),
+        run('2', '2026-09-21T23:00:00Z', 'success'),
+        run('3', '2026-09-21T12:00:00Z', 'failure'),
+        run('4', '2026-09-22T00:30:00Z', 'success'),
+        run('5', '2026-09-22T09:00:00Z', 'success', 'other')
+      ]
+    }
+  }, ['workflow-run-conclusion-daily-counts']);
+  expect(result['workflow-run-conclusion-daily-counts'].rows.map(
+    (/** @type {Record<string, unknown>} */ row) => `${row['workflow-route']}|${row.date}|${row['run-conclusion']}|${row.runs}`
+  )).toEqual([
+    'octo/api:plan|2026-09-21T00:00:00.000Z|failure|1',
+    'octo/api:plan|2026-09-21T00:00:00.000Z|success|2',
+    'octo/api:other|2026-09-22T00:00:00.000Z|success|1',
+    'octo/api:plan|2026-09-22T00:00:00.000Z|success|1'
+  ]);
+});
