@@ -20,13 +20,6 @@
   "created_run_id": "48224449692",
   "runs": [
     {
-      "run_id": "48252594053",
-      "source_sha": "29c8488377368d5702597ae0cfb559ad65ea197d",
-      "evaluated_at": "2026-12-09-08-15-00",
-      "outcome": "blocked",
-      "note": "Replay: still 100% Unknown. Lifecycle-repair tasks die with 'outcome target is outside the configured GitHub host' (ReadOutcome host check vs simulator API host 127.0.0.1 vs github.com targets); attribution also never writes issues.state. Needs security-boundary and data-flow change; outside boundary."
-    },
-    {
       "run_id": "48374316450",
       "source_sha": "2ff213e13276a66765416e95996c793ac570a711",
       "evaluated_at": "2026-12-09-18-55-00",
@@ -88,6 +81,13 @@
       "evaluated_at": "2026-12-11-01-45-00",
       "outcome": "blocked",
       "note": "Replay: still 100% Unknown (13/13); $issues has no state fields; simulator omits status, lifecycle host check and metadata allowlist are security boundaries; no error spans."
+    },
+    {
+      "run_id": "48724141663",
+      "source_sha": "a238aa3123a8e25f5328b82c428f48cf238a4c5a",
+      "evaluated_at": "2026-12-11-06-30-00",
+      "outcome": "blocked",
+      "note": "Replay: still 100% Unknown (13/13); issues.state NULL, acquisition outcomes table empty; lifecycle host check and open-only simulator objects keep it outside bounded fix; no UI error spans."
     }
   ]
 }

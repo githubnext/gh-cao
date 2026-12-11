@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "cost-custom-range-window-empty-vs-one-day",
+  "area": "cost",
+  "task": "On Cost pin a custom range covering one UTC day and then a range before any data, and read Cost per repository, workflow and workflow run",
+  "persona": "FinOps engineer pinning a custom billing range",
+  "expected": "One-day range totals match the runs of that day; a range without data shows honest empty states",
+  "dimensions": {
+    "time_window": "custom-range-one-day-then-empty",
+    "entity": "cost-repository-workflow-totals",
+    "path": "cost-horizon-custom-range-apply",
+    "data_condition": "range-with-and-without-runs"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "cost-spend-window-switch-repository-ranking",
+  "status": "active",
+  "created_run_id": "48724141663",
+  "runs": [
+    {
+      "run_id": "48724141663",
+      "source_sha": "a238aa3123a8e25f5328b82c428f48cf238a4c5a",
+      "evaluated_at": "2026-12-11-06-30-00",
+      "outcome": "expected-empty",
+      "note": "12-08 totals match direct $runs aggregation (0.142/0.052/0.062 USD); pre-data range gives honest empty states; no failing requests."
+    }
+  ]
+}
