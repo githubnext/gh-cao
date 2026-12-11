@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "graders-kpi-vs-graders-page-window-switch",
+  "area": "experiments-evals-graders",
+  "task": "Read the Overview Grader observations KPI under each horizon (1h, 24h, 3d, 1w, 30d), open Graders and compare it with the plotted points",
+  "persona": "Quality lead tracking how many grader results were observed in the selected window",
+  "expected": "KPI count equals the number of points on the Graders chart for every window",
+  "dimensions": {
+    "time_window": "switch-1h-24h-3d-1w-30d",
+    "entity": "grader-observation-count",
+    "path": "overview-kpi-link-to-graders",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "graders-table-filter-status-repository-sort",
+  "status": "active",
+  "created_run_id": "48721077903",
+  "runs": [
+    {
+      "run_id": "48721077903",
+      "source_sha": "a238aa3123a8e25f5328b82c428f48cf238a4c5a",
+      "evaluated_at": "2026-12-11-05-50-00",
+      "outcome": "pass",
+      "note": "KPI and chart points agree 1/1, 9/9, 19/19, 49/49, 49/49; no error spans."
+    }
+  ]
+}
