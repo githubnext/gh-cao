@@ -1396,7 +1396,7 @@ func TestDashboardRejectsRunRootMetadataMismatchAndStagedCalleeShadowing(t *test
 		if _, err := collectDashboard(t.Context(), []string{"octo/api"}, cache, options, gh, logs); err != nil {
 			t.Fatalf("pass 2 failed: %v", err)
 		}
-		if len(requested) != 2 || !(requested[1][0] < 100 && 100 < requested[1][1]) {
+		if len(requested) != 2 || requested[1][0] >= 100 || 100 >= requested[1][1] {
 			t.Fatalf("pass 2 starved older untouched run 100: spans=%v", requested)
 		}
 		ok, _, err := hasVerifiedDashboardUsage(t.Context(), []string{filepath.Join(cache, "logs", dashboardCoordinate("octo/api"))}, "octo/api", "100", 1)
