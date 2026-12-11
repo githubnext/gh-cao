@@ -917,16 +917,49 @@ CAO, Rendered experience, self-care-dashboard-review, Drillable unit chart by qu
 
 #### Summary
 
-The accessibility worker opened 24 draft PRs, 16 merged with a median of 6 changed lines and 7.4 hours to merge; one WCAG 1.4.12 text-spacing barrier stayed open after 3 closed attempts.
+From November 11 to December 11 the accessibility worker audited the rendered docs site and opened 24 draft PRs. 16 merged, with a median of 6 changed lines in 1 file and a median of 7.4 hours from draft to merge; 3 closed fixes came back in a later PR and merged. One barrier resists: three attempts at WCAG 1.4.12 text spacing each asked for an 18 to 27 px taller landing hero, and all three were closed without a comment.
 
 #### Keywords
 
-CAO, Rendered experience, self-care-accessibility-checker, Measured chart that animates into evidence
+CAO, Rendered experience, self-care-accessibility-checker, accessibility, WCAG 2.2, axe-core, text spacing, 1.4.12, pause control, 2.2.2, draft pull request, smallest coherent change, time to merge, retry, Measured chart that animates into evidence, show evidence
 
 #### Captions
 
-- Accessibility barriers on the rendered docs site go unnoticed between releases.
-- The accessibility worker opened 24 draft PRs, 16 merged with a median of 6 changed lines and 7.4 hours to merge; one WCAG 1.4.12 text-spacing barrier stayed open after 3 closed attempts.
+- Does anything the accessibility worker finds actually reach the site?
+- Yes. In a month it opened 24 draft PRs and 16 were merged, usually within a working day.
+- How big are those fixes?
+- Tiny on purpose. The median merged fix changes six lines in one file, because the prompt asks for the smallest change to the root cause and the safe output allows at most four docs files.
+- What happens when a fix is rejected?
+- Sometimes it comes back better. The catalog pause control was closed once at 67 lines, then merged two weeks later.
+- So where does it get stuck?
+- On a design call. Three times it proposed a taller landing hero to pass text spacing, and three times the PR was closed without a word. That needs a person, not a smaller diff.
+
+#### Steps
+
+- Drop-in: a playhead sweeps November 11 to December 11 and drops in the 24 draft PRs the worker opened, by date and changed lines on a log scale.
+- Sort: 16 merged (filled) and 8 closed (hollow); the median merged fix changes 6 lines in 1 file, the largest 76 lines.
+- Speed: the merged PRs took a median of 7.4 hours from draft to merge, from 0.3 to 81.5 hours.
+- Retries: three closed fixes came back and merged, matched by title: glow loop (#20701 → #20744), link underline (#21216 → #21356) and pause control (#21146 → #22002).
+- Resists: three WCAG 1.4.12 text-spacing attempts (#21128, #21604, #22036) proposed the same 18 to 27 px taller hero and were each closed without a comment. Not re-verified on main; runs are not work.
+
+#### Reading
+
+deck
+
+#### Visualization
+
+slide-type: data
+analytical-intent: distribution, temporal
+narrative-pattern: reveal, anomaly
+techniques: strip-plot, dot-plot, big-number, timeline
+composition: juxtaposed
+animation: playhead, staged-transition, progressive-reveal
+devices: annotation, highlight, reference-line, direct-labels, evidence-drill
+
+#### Evidence
+
+verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
+config: .github/workflows/self-care-accessibility-checker.md
 
 ### Seventeen hundred brand-check runs, thirty-two failure reports, one merged PR {#primer-brand-checker}
 
