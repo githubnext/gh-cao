@@ -870,20 +870,55 @@ CAO, Server and data, band header
 - Is the server observable, bounded and audit-ready?
 - Logging, data acquisition, design principles, SOC 2 readiness and schema discipline.
 
-### Forty-three server logging PRs merged, each touching exactly one file and its test {#server-go-logging}
+### Forty-three server logging PRs merged, each one source file and one test {#server-go-logging}
 
 #### Summary
 
-The Go logging worker opened 58 draft PRs, every one touching exactly two files (source plus test); 43 merged with a median of 1.6 hours.
+In one month the Go server logging worker opened 58 draft pull requests, one at a time, and every one changed exactly one production Go file and one test file; 43 merged with a median of 1.6 hours, although its contract allowed up to four files per change.
 
 #### Keywords
 
-CAO, Server and data, self-care-server-go-logging, Dense canvas grid
+Server and data, self-care-server-go-logging, Go logging, debug logger, unit tests without mocks, one source file and one test, two-file pull requests, skip-if-match, one open at a time, time to merge, package refactor, change contract, unit chart, pull request timeline, show evidence
 
 #### Captions
 
-- Go server code had large functions without unit boundaries, little opt-in diagnostic logging, and tests that would need mocks to reach internal logic.
-- The Go logging worker opened 58 draft PRs, every one touching exactly two files (source plus test); 43 merged with a median of 1.6 hours.
+- What did the Go logging worker actually send for review?
+- Fifty-eight pull requests in a month, and every one was the same shape: one production Go file and its test.
+- How many landed?
+- Forty-three merged. Fourteen were closed unmerged and one is still open.
+- Did they pile up in the review queue?
+- Never. One was open at a time, so the bars on the timeline never overlap, and the median merge took an hour and a half.
+- Where in the server did they go?
+- Twenty-six into the dashboard command, eight each into the collector and the trace exporter, the rest across six more packages.
+- And one example?
+- Pull request 21991: one admission file and its test, three log calls, merged in twenty minutes. The contract allowed four files; it always sent one.
+
+#### Steps
+
+- 58 tiles appear in the order the pull requests opened; each tile is one production Go file stacked on its test file.
+- Tile states light up: 43 merged in solid blue, 14 closed as dashed outlines, 1 open outlined.
+- A single timeline lane shows every pull request as a bar from open to merge or close: none overlap, with the Dec 3 to Dec 9 gap bracketed, and the median-time and one-at-a-time numbers appear.
+- The tiles move into package clusters: 26 in the dashboard command, 8 in collect, 8 in adxtrace, then smaller groups.
+- PR 21991 is outlined with its two files, line counts and merge time; a limits line excludes the 150 not-planned issues and the run count; the footer states the takeaway.
+
+#### Reading
+
+deck
+
+#### Visualization
+
+slide-type: data
+analytical-intent: temporal, part-to-whole
+narrative-pattern: accumulation, reveal
+techniques: unit-chart, custom:pr-timeline
+composition: single
+animation: progressive-reveal, morph
+devices: highlight, direct-labels, annotation, evidence-drill
+
+#### Evidence
+
+verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
+config: .github/workflows/self-care-server-go-logging.md
 
 ### Twenty-eight audit runs, twenty-eight successes, thirteen merged inventory refreshes {#data-acquisition-audit}
 
