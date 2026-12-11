@@ -808,16 +808,43 @@ config: .github/workflows/self-care-dashboard-debug-logging.md
 
 #### Summary
 
-The campaign runs in review mode with a single live target, the CAO repository itself; two other targets stay in review and policy-read failures stop before the agent runs.
+SelfCare lists three targets, but cao.json makes only githubnext/gh-cao live. From 2026-11-11 to 2026-12-11, 223 self-care PRs landed there and none landed in the two review repositories, not even an issue. When admission broke, it broke shut: 450 of 470 failed orchestrator runs stopped before the agent started.
 
 #### Keywords
 
-CAO, Results, self-care, Boundary map with travelling packets
+CAO, Results, self-care, cao.json, rollout policy, review mode, live mode, safe outputs, dispatch-workflow, fail closed, boundary map, travelling packets
 
 #### Captions
 
-- Can agents wander?
-- The campaign runs in review mode with a single live target, the CAO repository itself; two other targets stay in review and policy-read failures stop before the agent runs.
+- Three repositories are on the list. Can the agents reach all of them?
+- Only one. cao.json marks gh-cao live; gh-aw-wizard and gh-aw-workshop stay in review.
+- Inside the line, the agent reads, spends at most 200 credits, and can only dispatch workers.
+- Over the month: 223 self-care PRs in gh-cao, zero PRs or issues in either review repository.
+- When admission failed, 450 of 470 failed runs stopped before the agent existed.
+- Zero here shows that the boundary held, not that anything tested it.
+
+#### Reading
+
+[
+  {"type":"text","text":"A boundary diagram divides the control repository, githubnext/gh-cao, from the review-mode repositories that live policy does not enroll. Fences mark three guardrails: the cao.json target list, CAO admission in the shared control import, and read-only agent tools with declared safe outputs. Animated packets travel only inside the live zone. Tallies give the measured outcome: 223 pull requests opened in gh-cao and 0 in review repositories; 20,808 worker runs in the snapshot and 0 aimed at a review repository. A final bar shows that 450 of 470 failed orchestrator runs stopped before the agent ran. The admission lock links to the pinned self-care.md source, and an evidence button opens a sample run."}
+]
+
+#### Visualization
+
+slide-type: diagram
+analytical-intent: flow, comparison
+narrative-pattern: reveal, contrast
+techniques: flow-diagram, big-number, stacked-bar
+composition: nested
+animation: progressive-reveal, custom:travelling-packet
+devices: highlight, direct-labels, annotation, evidence-drill
+
+#### Evidence
+
+verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
+config: .github/workflows/cao.json
+config: .github/workflows/self-care.md
+config: .github/workflows/self-care-server-go-logging.md
 
 ### Twenty thousand runs, one hundred seventy-seven merges, five honest zeros {#self-care-results}
 
