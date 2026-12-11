@@ -10,12 +10,15 @@ import (
 
 	"github.com/githubnext/gh-cao/server/internal/collectnative"
 	"github.com/githubnext/gh-cao/server/internal/model"
+	"github.com/githubnext/gh-cao/server/internal/query"
 )
 
 const (
 	maxInputBytes       = 128 << 20
 	maxOutputBytes      = 64 << 20
 	maxTotalOutputBytes = 256 << 20
+	maxProjectedBytes   = query.MaxRetainedBytes
+	maxProjectedRows    = 1_000_000
 	timeout             = 30 * time.Second
 )
 
@@ -42,22 +45,44 @@ type Input struct {
 // Hydrator projects one repository's local evidence in bounded chunks and runs
 // canonical convergence once across all chunks in Finish.
 type Hydrator struct {
-	published   time.Time
-	collections map[string][]model.Row
-	seenRuns    map[string]bool
-	runs        int
+	published         time.Time
+	collections       map[string][]model.Row
+	seenRuns          map[string]bool
+	runs              int
+	projectedRows     int
+	projectedBytes    int64
+	maxProjectedRows  int
+	maxProjectedBytes int64
 }
 
 // NewHydrator creates a chunked local hydrator sharing one publication clock.
 func NewHydrator(published time.Time) *Hydrator {
 	return &Hydrator{
-		published:   published,
-		collections: map[string][]model.Row{},
-		seenRuns:    map[string]bool{},
+		published:         published,
+		collections:       map[string][]model.Row{},
+		seenRuns:          map[string]bool{},
+		maxProjectedRows:  maxProjectedRows,
+		maxProjectedBytes: maxProjectedBytes,
 	}
 }
 
-// Add projects one bounded chunk without running cross-run convergence yet.
+func (h *Hydrator) projectedRowLimit() int {
+	if h.maxProjectedRows > 0 {
+		return h.maxProjectedRows
+	}
+	return maxProjectedRows
+}
+
+func (h *Hydrator) projectedByteLimit() int64 {
+	if h.maxProjectedBytes > 0 {
+		return h.maxProjectedBytes
+	}
+	return maxProjectedBytes
+}
+
+// Add projects one bounded chunk under a per-chunk 30-second deadline and
+// enforces the cumulative pre-convergence row and estimated-byte ceilings
+// before retaining the chunk's rows.
 func (h *Hydrator) Add(ctx context.Context, input Input) error {
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
@@ -73,22 +98,45 @@ func (h *Hydrator) Add(ctx context.Context, input Input) error {
 	if err != nil {
 		return err
 	}
+	chunkRunIDs := make([]string, 0, len(collections["runs"]))
 	for _, row := range collections["runs"] {
 		id, _ := row["id"].(string)
 		if h.seenRuns[id] {
 			return errors.New("duplicate local gh-aw run envelope")
 		}
+		chunkRunIDs = append(chunkRunIDs, id)
+	}
+	rowLimit := h.projectedRowLimit()
+	byteLimit := h.projectedByteLimit()
+	chunkRows := 0
+	var chunkBytes int64
+	for _, rows := range collections {
+		if len(rows) > rowLimit-h.projectedRows-chunkRows {
+			return errors.New("local normalization projected rows exceed their bound")
+		}
+		chunkRows += len(rows)
+		remaining := byteLimit - h.projectedBytes - chunkBytes
+		estimated := query.EstimateRowsBytesWithLimit(rows, remaining)
+		if estimated > remaining {
+			return errors.New("local normalization projected rows exceed their bound")
+		}
+		chunkBytes += estimated
+	}
+	for _, id := range chunkRunIDs {
 		h.seenRuns[id] = true
 	}
 	for collection, rows := range collections {
 		h.collections[collection] = append(h.collections[collection], rows...)
 	}
 	h.runs += runCount
+	h.projectedRows += chunkRows
+	h.projectedBytes += chunkBytes
 	return nil
 }
 
-// Finish converges all projected chunks once and returns JSON-typed rows under
-// a fixed repository-wide output ceiling independent of chunk count.
+// Finish converges all projected chunks once under a 30-second deadline and
+// returns JSON-typed rows under a fixed 256 MiB encoded output ceiling
+// independent of chunk count.
 func (h *Hydrator) Finish(ctx context.Context) (map[string][]map[string]any, error) {
 	return h.finish(ctx, maxTotalOutputBytes)
 }

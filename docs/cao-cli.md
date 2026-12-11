@@ -167,8 +167,10 @@ server without deleting the cache. If repository access fails, check
 `gh auth status --hostname github.com` in the same terminal that runs the command.
 Ctrl-C closes its server and stops collection. `--listen 127.0.0.1:8443`,
 `--window 12h`, `--duration 2h`, `--refresh 2m`, and `--count 100` narrow or adjust
-the session. The count caps each repository's recent-run lookup and cached usage
-sample separately (maximum 1000 each); historical pages contain at most 100 runs.
+the session. The count caps each repository's recent-run lookup and per-pass
+artifact acquisition (maximum 1000); historical pages contain at most 100 runs,
+and cached in-window runs remain retained across passes up to the local
+10,000-run cache budget.
 One repository is processed per pass in round-robin order. Fixed date intervals
 and saved page checkpoints let later passes reach older history rather than
 repeatedly sampling only the newest runs. Dense intervals are split before

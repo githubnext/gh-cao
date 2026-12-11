@@ -135,8 +135,8 @@ func TestHydratorMatchesSingleBatchAcrossInterleavedChunks(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// Put run1 and run3 in chunk 1 (oldest + newest) and run2 (middle) in chunk 2?
-	// No: preserve repository-wide run order across chunks, with each run in its own chunk.
+	// Split the three runs into separate chunks while preserving repository-wide
+	// run order and safe-output payload line references.
 	item1Ref := strings.Replace(item1, `"run_id":"101"`, `"run_id":"101","sessionPayloadRef":"gh-aw-logs-shards#L4"`, 1)
 	item3Ref := strings.Replace(item3, `"run_id":"103"`, `"run_id":"103","sessionPayloadRef":"gh-aw-logs-shards#L5"`, 1)
 	hydrator := NewHydrator(published)
@@ -170,4 +170,50 @@ func TestHydratorMatchesSingleBatchAcrossInterleavedChunks(t *testing.T) {
 	if err := NewHydrator(published).Add(t.Context(), Input{JSONL: run1 + "\n", LineOffset: -1}); err == nil {
 		t.Fatal("negative line offset was accepted")
 	}
+}
+
+func TestHydratorEnforcesCumulativeProjectedMemoryAndRowCaps(t *testing.T) {
+	published := time.Date(2026, time.December, 10, 12, 0, 0, 0, time.UTC)
+	run1 := `{"schema_version":5,"kind":"run","run":{"repository":"octo/api","organization":"octo","run_id":"101","run_attempt":"1","workflow_path":".github/workflows/check.lock.yml","workflow_name":"Check","status":"completed","conclusion":"success","created_at":"2026-12-10T01:00:00Z","updated_at":"2026-12-10T01:05:00Z"}}`
+	run2 := `{"schema_version":5,"kind":"run","run":{"repository":"octo/api","organization":"octo","run_id":"102","run_attempt":"1","workflow_path":".github/workflows/check.lock.yml","workflow_name":"Check","status":"completed","conclusion":"success","created_at":"2026-12-10T02:00:00Z","updated_at":"2026-12-10T02:05:00Z"}}`
+
+	baseline := NewHydrator(published)
+	if err := baseline.Add(t.Context(), Input{JSONL: run1 + "\n"}); err != nil {
+		t.Fatal(err)
+	}
+	oneRunRows := baseline.projectedRows
+	oneRunBytes := baseline.projectedBytes
+	if oneRunRows == 0 || oneRunBytes == 0 {
+		t.Fatalf("expected non-zero projected accounting after first chunk: rows=%d bytes=%d", oneRunRows, oneRunBytes)
+	}
+
+	t.Run("byte-cap-rejects-before-retaining", func(t *testing.T) {
+		h := NewHydrator(published)
+		h.maxProjectedBytes = oneRunBytes + oneRunBytes/2
+		if err := h.Add(t.Context(), Input{JSONL: run1 + "\n", LineOffset: 0}); err != nil {
+			t.Fatalf("first chunk within byte cap failed: %v", err)
+		}
+		err := h.Add(t.Context(), Input{JSONL: run2 + "\n", LineOffset: 1})
+		if err == nil || !strings.Contains(err.Error(), "projected rows exceed their bound") {
+			t.Fatalf("expected cumulative projected byte cap error, got %v", err)
+		}
+		if h.runs != 1 || h.projectedRows != oneRunRows || h.projectedBytes != oneRunBytes || h.seenRuns["github:run:octo/api:102"] {
+			t.Fatalf("rejected chunk mutated hydrator state: runs=%d rows=%d bytes=%d", h.runs, h.projectedRows, h.projectedBytes)
+		}
+	})
+
+	t.Run("row-cap-rejects-before-retaining", func(t *testing.T) {
+		h := NewHydrator(published)
+		h.maxProjectedRows = oneRunRows + 1
+		if err := h.Add(t.Context(), Input{JSONL: run1 + "\n", LineOffset: 0}); err != nil {
+			t.Fatalf("first chunk within row cap failed: %v", err)
+		}
+		err := h.Add(t.Context(), Input{JSONL: run2 + "\n", LineOffset: 1})
+		if err == nil || !strings.Contains(err.Error(), "projected rows exceed their bound") {
+			t.Fatalf("expected cumulative projected row cap error, got %v", err)
+		}
+		if h.runs != 1 || h.projectedRows != oneRunRows || h.projectedBytes != oneRunBytes || h.seenRuns["github:run:octo/api:102"] {
+			t.Fatalf("rejected chunk mutated hydrator state: runs=%d rows=%d bytes=%d", h.runs, h.projectedRows, h.projectedBytes)
+		}
+	})
 }

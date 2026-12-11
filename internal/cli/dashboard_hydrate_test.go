@@ -774,3 +774,61 @@ func TestDashboardRetainsInWindowCachedRunsBeyondCount(t *testing.T) {
 		t.Fatalf("out-of-window run 599 should not be retained: got %v", got)
 	}
 }
+
+func TestDashboardBusySevenDayWindowPublishesAndOverBudgetPreservesSnapshot(t *testing.T) {
+	now := time.Now().UTC().Add(-time.Second)
+	cache := t.TempDir()
+	shard := filepath.Join(cache, dashboardCoordinate("octo/api")+".jsonl")
+	// 250 cached runs spanning 7 days (> --count 50) across forced chunks.
+	var lines []string
+	for i := 1; i <= 250; i++ {
+		at := now.Add(-time.Duration(i) * 35 * time.Minute).Format(time.RFC3339Nano)
+		lines = append(lines, fmt.Sprintf(
+			`{"schema_version":5,"kind":"run","run":{"run_id":%d,"run_attempt":"1","repository":"octo/api","workflow_path":".github/workflows/agent.lock.yml","created_at":%q,"updated_at":%q,"status":"completed","conclusion":"success","aic":%d}}`,
+			1000+i, at, at, i%7+1,
+		))
+	}
+	writeTestFile(t, shard, strings.Join(lines, "\n")+"\n")
+
+	origJSONL, origArtifacts := dashboardHydrationChunkJSONLBytes, dashboardHydrationChunkArtifactBytes
+	dashboardHydrationChunkJSONLBytes, dashboardHydrationChunkArtifactBytes = 32<<10, 32<<10
+	t.Cleanup(func() {
+		dashboardHydrationChunkJSONLBytes, dashboardHydrationChunkArtifactBytes = origJSONL, origArtifacts
+	})
+
+	logs := func(context.Context, dashboardLogRequest) error { return nil }
+	options := dashboardOptions{window: dashboardMaximumWindow, count: 50}
+	if _, err := collectDashboard(t.Context(), []string{"octo/api"}, cache, options, dashboardTestGH(t, now), logs); err != nil {
+		t.Fatalf("busy 7-day window collection failed: %v", err)
+	}
+	beforeRows := readDashboardPublishedCollection(t, cache, "runs")
+	// 250 cached runs + run 123 from dashboardTestGH.
+	if len(beforeRows) != 251 {
+		t.Fatalf("expected 251 published runs across 7-day window, got %d", len(beforeRows))
+	}
+
+	// Add an over-budget artifact on disk for one retained run; collection must
+	// fail explicitly and preserve the previously committed 251-run snapshot.
+	oversized := filepath.Join(cache, "logs", dashboardCoordinate("octo/api"), "run-1001", "usage", "aw_session.jsonl")
+	if err := os.MkdirAll(filepath.Dir(oversized), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	file, err := os.Create(oversized)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := file.Truncate((16 << 20) + 1); err != nil {
+		t.Fatal(err)
+	}
+	if err := file.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := collectDashboard(t.Context(), []string{"octo/api"}, cache, options, dashboardTestGH(t, now), logs); err == nil {
+		t.Fatal("over-budget hydration succeeded instead of failing closed")
+	}
+	afterRows := readDashboardPublishedCollection(t, cache, "runs")
+	if len(afterRows) != len(beforeRows) {
+		t.Fatalf("over-budget failure altered committed snapshot: before=%d after=%d", len(beforeRows), len(afterRows))
+	}
+}

@@ -26,15 +26,16 @@ The user requested an in-process Go package instead of a normalizer CLI.
 Local `gh cao dashboard` normalization of gh-aw evidence uses the native Go projection that hosted collection already uses. The CLI does not embed or execute a JavaScript normalizer.
 
 - The CLI calls `server/localprojection.NewHydrator`, `Add`, and `Finish` in process. Each chunk preserves repository-wide envelope positions. `Finish` converges all projected rows together before the CLI publishes an atomic snapshot. Projection does not read files, use the network or open a database.
-- The CLI batches up to 32 MiB of serialized envelopes and 32 MiB of raw artifact data per chunk. Existing per-run limits (32 MiB for each input type and 10,000 artifact entries) and the 16 MiB per-file limit remain. The projection package caps each `Add` at 128 MiB of source input and `Finish` at 256 MiB of encoded repository output, regardless of chunk count. The single-batch `Hydrate` helper retains its 64 MiB output ceiling.
+- The CLI batches up to 32 MiB of serialized envelopes and 32 MiB of raw artifact data per chunk. Existing per-run limits (32 MiB for each input type and 10,000 artifact entries) and the 16 MiB per-file limit remain. The projection package caps each `Add` at 128 MiB of source input, enforces a cumulative pre-convergence ceiling of 512 MiB estimated projected bytes and 1,000,000 projected rows before retaining each chunk's rows, and caps `Finish` at 256 MiB of encoded repository output regardless of chunk count. The single-batch `Hydrate` helper retains its 64 MiB output ceiling.
 - `Add` and `Finish` each have a 30-second cooperative deadline, subject to the caller's context. There is no single 30-second deadline for all chunks.
-- `--count` limits acquisition per pass. The local cache retains in-window runs across passes up to the 10,000-run safety limit.
+- `--count` limits recent-run lookup and per-pass artifact acquisition. The local cache retains in-window runs across passes up to the 10,000-run safety limit, so end-of-pass hydration re-reads retained in-window runs up to that cache ceiling.
 - Local and hosted output share one projection. Differences from the retired JavaScript output are accepted only where the PR body documents them, and the comparison test masks only those fields.
 
 ## Alternatives Considered
 
 1. **Keep the gzipped JavaScript bundle run by goja (pre-PR state).** This keeps the normalizer identical to the browser-side JavaScript. It also keeps a second normalizer that can diverge from the hosted Go collector, and a JavaScript runtime dependency in the CLI module graph. The PR removes both.
 2. **Run a native normalizer as a subprocess.** This would reuse hosted projection but require a separate command, executable resolution, and a serialization boundary. The in-process package is simpler.
+3. **Spool pre-convergence projections to disk (considered in PR 22462).** Would let unusually duplicate-heavy windows converge without hitting the in-memory pre-convergence ceiling, at the cost of temporary on-disk serialization and cleanup machinery. Deferred unless real local workloads hit the 512 MiB / 1,000,000-row cap.
 
 ## Consequences
 
@@ -46,7 +47,8 @@ Local `gh cao dashboard` normalization of gh-aw evidence uses the native Go proj
 
 **Negative**
 
-- The CLI keeps projected rows until repository-wide convergence. More chunks can increase total processing time, and the final output still has a fixed ceiling.
+- The CLI keeps projected rows in memory until repository-wide convergence, up to the cumulative 512 MiB / 1,000,000-row pre-convergence ceiling. An unusually duplicate-heavy window exceeding that ceiling before convergence fails closed without publishing a partial snapshot, even if it would fit after convergence.
+- Per-pass hydration disk and CPU work scales with the number of retained in-window runs (up to 10,000), and more chunks can increase total processing time because each `Add` and `Finish` gets its own 30-second deadline.
 - Local output differs from the retired JavaScript output in display sequence, some timestamps and duration fields, and the usage audit ID hash. The comparison test masks these differences, so the masks are a permanent part of the contract.
 - Existing local caches can contain two usage audits for one unified-session run. Audit cleanup removes both only when the audit's AIC equals the run's AIC total, so a duplicate can remain when those totals disagree. The PR does not add a migration.
 - The legacy artifact timeline for runs without a unified session file is not ported. No captured input exercised it, so regressions there are not covered.
