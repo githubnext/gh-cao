@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "overview-kpi-horizon-windows-match-source",
+  "area": "overview",
+  "task": "On Overview narrow the Time window to 1h, 24h, 1w and 4w and check the Issues & PRs and Grader observations KPIs and weekly rhythm against the source rows and the Runs daily chart",
+  "persona": "Platform lead checking what changed recently across the fleet",
+  "expected": "KPIs shrink with the window and equal source rows inside it; weekly rhythm equals Runs daily health counts",
+  "dimensions": {
+    "time_window": "1h-24h-1w-4w",
+    "entity": "overview-kpi-horizon",
+    "path": "overview-time-window-select",
+    "data_condition": "default-simulator-sparse-issues"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "overview-mobile-viewport-window-switch",
+  "status": "active",
+  "created_run_id": "48706646145",
+  "runs": [
+    {
+      "run_id": "48706646145",
+      "source_sha": "75926d400811e33c3ef2abb81fd7463ccea6c98c",
+      "evaluated_at": "2026-12-11-03-52-00",
+      "outcome": "pass",
+      "note": "Issues 0/0/14 and graders 1/9/49 at 1h/24h/4w match  and audits; weekly rhythm matches Runs chart; no blockers or product error spans."
+    }
+  ]
+}
