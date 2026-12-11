@@ -551,7 +551,16 @@ func readDashboardLogCache(filename, repository string) (result dashboardCachedL
 			result = dashboardCachedLogs{}
 		}
 	}()
+	const (
+		cachedSafeOutputsAppend uint8 = iota
+		cachedSafeOutputsReplace
+		cachedSafeOutputsIgnore
+	)
 	result = dashboardCachedLogs{Enriched: map[string]map[string]any{}, Runs: map[string]map[string]any{}}
+	safeOutputsByRun := map[string][]map[string]any{}
+	safeOutputOrder := []string{}
+	safeOutputState := map[string]uint8{}
+	retainedSafeOutputs := 0
 	scanner := bufio.NewScanner(io.LimitReader(file, (256<<20)+1))
 	scanner.Buffer(make([]byte, 64<<10), 4<<20)
 	total := 0
@@ -581,24 +590,42 @@ func readDashboardLogCache(filename, repository string) (result dashboardCachedL
 			continue
 		}
 		if envelope.Kind == "safe_output_item" {
-			if !dashboardRunID.MatchString(nativeScalar(envelope.SafeOutput["run_id"])) {
-				return result, errors.New("gh-aw safe output contains an invalid GitHub run ID")
+			id := nativeScalar(envelope.SafeOutput["run_id"])
+			if !dashboardRunID.MatchString(id) {
+				return dashboardCachedLogs{}, errors.New("gh-aw safe output contains an invalid GitHub run ID")
 			}
-			result.SafeOutputs = append(result.SafeOutputs, envelope.SafeOutput)
-			if len(result.SafeOutputs) > 10000 {
-				return result, errors.New("gh-aw cache exceeds the retained safe-output budget")
+			// Repeated passes append another run envelope followed by its safe-output
+			// items; replace prior items for that run so array indexes and delivery
+			// evidence IDs remain stable across passes.
+			switch safeOutputState[id] {
+			case cachedSafeOutputsIgnore:
+				continue
+			case cachedSafeOutputsReplace:
+				if existing, exists := safeOutputsByRun[id]; exists {
+					retainedSafeOutputs -= len(existing)
+					safeOutputsByRun[id] = nil
+				}
+				safeOutputState[id] = cachedSafeOutputsAppend
+			}
+			if _, seen := safeOutputsByRun[id]; !seen {
+				safeOutputOrder = append(safeOutputOrder, id)
+			}
+			safeOutputsByRun[id] = append(safeOutputsByRun[id], envelope.SafeOutput)
+			retainedSafeOutputs++
+			if retainedSafeOutputs > 10000 {
+				return dashboardCachedLogs{}, errors.New("gh-aw cache exceeds the retained safe-output budget")
 			}
 			continue
 		}
 		if envelope.Kind == "workflow_runs" {
 			if !strings.EqualFold(nativeText(envelope.Request["repository"]), repository) ||
 				envelope.Request["host"] != nil && envelope.Request["host"] != "github.com" {
-				return result, errors.New("gh-aw cached listing is outside the requested repository")
+				return dashboardCachedLogs{}, errors.New("gh-aw cached listing is outside the requested repository")
 			}
 			for _, run := range envelope.Payload {
 				id := nativeScalar(run["databaseId"])
 				if !dashboardRunID.MatchString(id) {
-					return result, errors.New("gh-aw cache contains an invalid GitHub run ID")
+					return dashboardCachedLogs{}, errors.New("gh-aw cache contains an invalid GitHub run ID")
 				}
 				previous := result.Runs[id]
 				if previous == nil || nativeTimestamp(run["updatedAt"]) >= nativeTimestamp(previous["updatedAt"]) {
@@ -606,24 +633,43 @@ func readDashboardLogCache(filename, repository string) (result dashboardCachedL
 				}
 			}
 			if len(result.Runs) > 10000 {
-				return result, errors.New("gh-aw cache exceeds the retained run budget")
+				return dashboardCachedLogs{}, errors.New("gh-aw cache exceeds the retained run budget")
 			}
 			continue
 		}
 		if !strings.EqualFold(nativeText(envelope.Run["repository"]), repository) {
-			return result, errors.New("gh-aw cache contains a run outside the requested repository")
+			return dashboardCachedLogs{}, errors.New("gh-aw cache contains a run outside the requested repository")
 		}
 		id := nativeScalar(envelope.Run["run_id"])
 		if !dashboardRunID.MatchString(id) {
-			return result, errors.New("gh-aw cache contains an invalid GitHub run ID")
+			return dashboardCachedLogs{}, errors.New("gh-aw cache contains an invalid GitHub run ID")
 		}
 		old := result.Enriched[id]
-		if old == nil || nativeTimestamp(envelope.Run["updated_at"]) >= nativeTimestamp(old["updated_at"]) {
+		if old == nil {
 			result.Enriched[id] = envelope.Run
+			safeOutputState[id] = cachedSafeOutputsReplace
+		} else if nativeTimestamp(envelope.Run["updated_at"]) >= nativeTimestamp(old["updated_at"]) {
+			result.Enriched[id] = envelope.Run
+			if existing, exists := safeOutputsByRun[id]; exists {
+				retainedSafeOutputs -= len(existing)
+				safeOutputsByRun[id] = nil
+			}
+			safeOutputState[id] = cachedSafeOutputsAppend
+		} else {
+			safeOutputState[id] = cachedSafeOutputsIgnore
 		}
 		if len(result.Enriched) > 10000 {
-			return result, errors.New("gh-aw cache exceeds the retained run budget")
+			return dashboardCachedLogs{}, errors.New("gh-aw cache exceeds the retained run budget")
 		}
+	}
+	for _, id := range safeOutputOrder {
+		items := safeOutputsByRun[id]
+		// If an append was interrupted before every item for the retained run
+		// landed, fall back to the complete nested run.safe_outputs list.
+		if len(items) > 0 && len(items) < len(nativeObjects(result.Enriched[id]["safe_outputs"])) {
+			continue
+		}
+		result.SafeOutputs = append(result.SafeOutputs, items...)
 	}
 	return result, scanner.Err()
 }
