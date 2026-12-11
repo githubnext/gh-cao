@@ -52,7 +52,7 @@
     "One canonical public gh-aw upstream; coordinate omitted for privacy"
   ],
   "fitted_at": "2026-12-10T15:39:40Z",
-  "run_id": "48599684071",
+  "run_id": "48707141212",
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
   "outcome": "no-change",
   "goodness_of_fit": {
@@ -118,48 +118,22 @@
     "run_id": "48415140554"
   },
   "latest_observation": {
-    "sample_size": 16,
+    "sample_size": 26,
     "evidence_window": {
-      "start": "2026-12-10T03:00:00Z",
-      "end": "2026-12-10T16:00:00Z",
-      "basis": "Outward-rounded UTC Actions creation hours of identity-matched completed successful Copilot v1 UAS attempts with a timed root result and paired agent-phase tool starts/completions."
-    },
-    "family": "bounded empirical inverse CDF (diagnostic)",
-    "parameters": {
-      "probabilities": [
-        0,
-        0.05,
-        0.25,
-        0.5,
-        0.75,
-        0.95,
-        1
-      ],
-      "values": [
-        6,
-        8.25,
-        19,
-        27,
-        37,
-        53.75,
-        68
-      ]
+      "start": "2026-12-10T21:00:00Z",
+      "end": "2026-12-11T03:00:00Z",
+      "basis": "Matched successful Copilot v1 UAS attempts with paired tool events, nearest rank."
     },
     "quantiles": {
-      "p5": 8.25,
+      "p5": 9,
       "p25": 19,
       "p50": 27,
-      "p75": 37,
-      "p95": 53.75
-    },
-    "goodness_of_fit": {
-      "method": "in-sample KS including jumps",
-      "value": 0.125
+      "p75": 40,
+      "p95": 52
     },
     "simulator": {
       "seed": 42,
       "sample_size": 4033,
-      "quantile_method": "nearest rank",
       "quantiles_before": {
         "p5": 8,
         "p25": 15,
@@ -170,13 +144,12 @@
       "quantiles_after": {
         "p5": 8,
         "p25": 15,
-        "p50": 24,
-        "p75": 33,
-        "p95": 42
+        "p50": 27,
+        "p75": 34,
+        "p95": 45
       }
     },
-    "strictly_later_than_previous_window": 2,
-    "notes": "Paired tool starts across all agents. Root-only refresh p95 is 56 (nearest rank) vs synthetic 42; child work and root capacity are separate backlog items. Overlapping observations were not pooled into any previous fit."
+    "notes": "Diagnostic only; prior fitted parameters are unchanged. Synthetic UAS has only root tools."
   },
   "retained_window_union": [
     {
@@ -186,6 +159,10 @@
     {
       "start": "2026-12-09T15:15:23Z",
       "end": "2026-12-10T16:00:00Z"
+    },
+    {
+      "start": "2026-12-10T21:00:00Z",
+      "end": "2026-12-11T03:00:00Z"
     }
   ],
   "notes": "Aggregate-only evidence. Overlapping prior windows are not added to the model. Validation is descriptive, not held-out or workflow-representative. No simulator parameter was changed.",
@@ -205,5 +182,6 @@
     },
     "run_id": "48222206510"
   },
-  "compared_at": "2026-12-10T17:13:45Z"
+  "compared_at": "2026-12-11T03:52:03Z",
+  "comparison_outcome": "no-change"
 }

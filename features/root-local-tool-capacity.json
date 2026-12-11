@@ -1,0 +1,67 @@
+{
+  "id": "root-local-tool-capacity",
+  "kind": "realism",
+  "title": "Calibrate the non-shell local tool-call tail in historical UAS traces",
+  "source_sha": "75926d400811e33c3ef2abb81fd7463ccea6c98c",
+  "run_id": "48707141212",
+  "outcome": "proposed",
+  "pr": "Calibrate the non-shell local tool-call tail in historical UAS traces",
+  "sample_size": 26,
+  "source_repositories": [
+    "One canonical public gh-aw upstream; coordinate omitted for privacy"
+  ],
+  "evidence_window": {
+    "start": "2026-12-10T21:00:00Z",
+    "end": "2026-12-11T03:00:00Z",
+    "basis": "Outward-rounded UTC Actions creation hours of successful Copilot v1 UAS attempts matching summary, Actions, metadata and workflow info, with a timed root result. Count paired root local tool starts excluding shell and MCP."
+  },
+  "fit": {
+    "distribution": "distributions/root-non-shell-local-capacity.json",
+    "goodness_of_fit": {
+      "method": "Rounded excess count-CDF distance (in-sample; five tail bursts); rendered quantile relative errors use all 26 observations",
+      "excess_count_cdf_distance": 0.2603,
+      "rendered_p50_relative_error": -0.125,
+      "rendered_p95_relative_error": -0.1176
+    }
+  },
+  "simulator": {
+    "seed": 42,
+    "sample_size": 4033,
+    "quantiles_before": {
+      "p5": 0,
+      "p25": 3,
+      "p50": 7,
+      "p75": 11,
+      "p95": 19
+    },
+    "quantiles_after": {
+      "p5": 0,
+      "p25": 3,
+      "p50": 7,
+      "p75": 13,
+      "p95": 30
+    }
+  },
+  "retained_window_union": [
+    {
+      "start": "2026-12-10T03:00:00Z",
+      "end": "2026-12-10T16:00:00Z"
+    },
+    {
+      "start": "2026-12-10T21:00:00Z",
+      "end": "2026-12-11T03:00:00Z"
+    }
+  ],
+  "validation": [
+    "gofmt -l ./internal/simulator: clean",
+    "go vet ./internal/simulator/...: passed",
+    "go test ./internal/simulator/... ./internal/collectnative/... ./cmd/cao-dashboard/...: passed"
+  ],
+  "history": [
+    {
+      "run_id": "48707141212",
+      "outcome": "proposed",
+      "detail": "New fixed-seed splice for successful historical traces, with unchanged base tool counts, file-read labeling law and session clock; calibrated capacity change propagates to paired total and count of labeled file reads."
+    }
+  ]
+}

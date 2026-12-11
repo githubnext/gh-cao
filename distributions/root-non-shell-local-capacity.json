@@ -1,115 +1,150 @@
 {
-  "sample_size": 16,
+  "family": "Shell-conditioned Bernoulli splice with a rounded, bounded shifted log-normal excess over the base workload",
+  "parameters": {
+    "threshold": 19,
+    "log_mean": 2.3,
+    "log_sigma": 0.69,
+    "tail_observations": 5,
+    "base_minimum": 9,
+    "low_shell_maximum": 12,
+    "splice_probabilities": [
+      0.65,
+      0.12
+    ],
+    "augmented_paired_root_budget": 45
+  },
+  "goodness_of_fit": {
+    "method": "Rounded excess count-CDF distance (in-sample; five tail bursts); rendered quantile relative errors use all 26 observations",
+    "excess_count_cdf_distance": 0.2603,
+    "rendered_p50_relative_error": -0.125,
+    "rendered_p95_relative_error": -0.1176
+  },
+  "quantiles": {
+    "p5": 1,
+    "p25": 5,
+    "p50": 8,
+    "p75": 12,
+    "p95": 34
+  },
+  "sample_size": 26,
+  "evidence_window": {
+    "start": "2026-12-10T21:00:00Z",
+    "end": "2026-12-11T03:00:00Z",
+    "basis": "Outward-rounded UTC Actions creation hours of successful Copilot v1 UAS attempts matching summary, Actions, metadata and workflow info, with a timed root result. Count paired root local tool starts excluding shell and MCP."
+  },
+  "fitted_at": "2026-12-11T03:52:03Z",
   "source_repositories": [
     "One canonical public gh-aw upstream; coordinate omitted for privacy"
   ],
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "family": "bounded empirical inverse CDF (diagnostic)",
-  "evidence_window": {
-    "start": "2026-12-10T03:00:00Z",
-    "end": "2026-12-10T16:00:00Z",
-    "basis": "Outward-rounded UTC Actions creation hours of identity-matched completed successful Copilot v1 UAS attempts with a timed root result and paired agent-phase tool starts/completions."
-  },
-  "parameters": {
-    "probabilities": [
-      0,
-      0.05,
-      0.25,
-      0.5,
-      0.75,
-      0.95,
-      1
-    ],
-    "values": [
-      1,
-      1,
-      4.75,
-      10,
-      13.75,
-      33.5,
-      50
-    ]
-  },
-  "quantiles": {
-    "p5": 1,
-    "p25": 4.75,
-    "p50": 10,
-    "p75": 13.75,
-    "p95": 33.5
-  },
-  "fitted_at": "2026-12-10T17:13:45Z",
-  "goodness_of_fit": {
-    "method": "in-sample KS including jumps",
-    "value": 0.09226
-  },
-  "run_id": "48599684071",
-  "outcome": "no-change",
+  "run_id": "48707141212",
+  "outcome": "proposed",
   "retained_window_union": [
     {
       "start": "2026-12-10T03:00:00Z",
       "end": "2026-12-10T16:00:00Z"
+    },
+    {
+      "start": "2026-12-10T21:00:00Z",
+      "end": "2026-12-11T03:00:00Z"
     }
   ],
-  "compared_at": "2026-12-10T17:13:45Z",
-  "latest_observation": {
-    "sample_size": 16,
-    "evidence_window": {
-      "start": "2026-12-10T03:00:00Z",
-      "end": "2026-12-10T16:00:00Z",
-      "basis": "Outward-rounded UTC Actions creation hours of identity-matched completed successful Copilot v1 UAS attempts with a timed root result and paired agent-phase tool starts/completions."
+  "simulator": {
+    "seed": 42,
+    "sample_size": 4033,
+    "quantile_method": "nearest rank",
+    "quantiles_before": {
+      "p5": 0,
+      "p25": 3,
+      "p50": 7,
+      "p75": 11,
+      "p95": 19
     },
-    "family": "bounded empirical inverse CDF (diagnostic)",
-    "parameters": {
-      "probabilities": [
-        0,
-        0.05,
-        0.25,
-        0.5,
-        0.75,
-        0.95,
-        1
-      ],
-      "values": [
-        1,
-        1,
-        4.75,
-        10,
-        13.75,
-        33.5,
-        50
-      ]
+    "quantiles_after": {
+      "p5": 0,
+      "p25": 3,
+      "p50": 7,
+      "p75": 13,
+      "p95": 30
     },
+    "tail_band_denominators": [
+      2059,
+      1974
+    ],
+    "tail_band_counts_before": [
+      122,
+      42
+    ],
+    "tail_band_counts_after": [
+      476,
+      121
+    ]
+  },
+  "retained_summary": {
+    "family": "Window-size-weighted old bounded inverse CDF and current discrete empirical CDF",
+    "sample_size": 42,
     "quantiles": {
       "p5": 1,
-      "p25": 4.75,
-      "p50": 10,
-      "p75": 13.75,
-      "p95": 33.5
+      "p25": 5,
+      "p50": 8,
+      "p75": 12,
+      "p95": 34
     },
-    "goodness_of_fit": {
-      "method": "in-sample KS including jumps",
-      "value": 0.09226
-    },
-    "simulator": {
-      "seed": 42,
-      "sample_size": 4033,
-      "quantile_method": "nearest rank",
-      "quantiles_before": {
-        "p5": 0,
-        "p25": 3,
-        "p50": 7,
-        "p75": 11,
-        "p95": 19
+    "prior_window": {
+      "sample_size": 16,
+      "evidence_window": {
+        "start": "2026-12-10T03:00:00Z",
+        "end": "2026-12-10T16:00:00Z",
+        "basis": "Outward-rounded UTC Actions creation hours of identity-matched completed successful Copilot v1 UAS attempts with a timed root result and paired agent-phase tool starts/completions."
       },
-      "quantiles_after": {
-        "p5": 0,
-        "p25": 3,
-        "p50": 7,
-        "p75": 11,
-        "p95": 19
+      "parameters": {
+        "probabilities": [
+          0,
+          0.05,
+          0.25,
+          0.5,
+          0.75,
+          0.95,
+          1
+        ],
+        "values": [
+          1,
+          1,
+          4.75,
+          10,
+          13.75,
+          33.5,
+          50
+        ]
+      },
+      "run_id": "48599684071"
+    },
+    "current_window": {
+      "sample_size": 26,
+      "evidence_window": {
+        "start": "2026-12-10T21:00:00Z",
+        "end": "2026-12-11T03:00:00Z",
+        "basis": "Outward-rounded UTC Actions creation hours of successful Copilot v1 UAS attempts matching summary, Actions, metadata and workflow info, with a timed root result. Count paired root local tool starts excluding shell and MCP."
+      },
+      "aggregate_histogram": {
+        "1": 2,
+        "2": 2,
+        "4": 2,
+        "5": 3,
+        "6": 2,
+        "7": 1,
+        "8": 3,
+        "9": 2,
+        "10": 1,
+        "12": 3,
+        "24": 1,
+        "25": 1,
+        "26": 1,
+        "34": 1,
+        "51": 1
       }
     },
-    "strictly_later_than_previous_window": null,
-    "notes": "Root non-shell local opportunities, including reads. This is a capacity comparison, not a label-fit target. Overlapping observations were not pooled into any previous fit."
-  }
+    "notes": "These are approximate across-window diagnostics, not pooled raw rows or a tail fit. The earlier component has no paired shell strata or exact excess counts."
+  },
+  "notes": "Two anonymous cohorts contribute 14 and 12 sessions. Shell bands in the latest evidence: 4/10 vs 1/16 exceed 19. Splice calibrated under preservation of the historical total-tool and shell regressions. Do not extrapolate five upper-tail observations to other engines or conclusions."
 }
