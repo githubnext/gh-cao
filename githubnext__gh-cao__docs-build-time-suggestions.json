@@ -1,20 +1,7 @@
 {
  "source_sha": "42bf691e012a46be17266f0bef2bd39095d7dbae",
- "next_category": "reusable dashboard generation",
+ "next_category": "artifact transfer and Pages packaging",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-11T04:40:50Z",
-   "worker_run_id": "48714453812",
-   "correlation_id": "48713826290-5890",
-   "category": "dependency installation and caching",
-   "evidence_run_ids": [
-    "48710832606",
-    "48705238141",
-    "48705145527"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window: latest 20 completed docs.yml runs, 48710832606 (push, a238aa3, 2026-12-11T04:07:14Z) .. 48480118499 (schedule, 24743c8, 2026-12-10T05:30:53Z); 13 ..."
-  },
   {
    "evaluated_at": "2026-12-11T04:56:50Z",
    "worker_run_id": "48716458273",
@@ -523,6 +510,19 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window: 48784127470 .. 48504508376 (latest 20 completed; 13 success; source_sha 42bf691 unchanged, window unchanged since 13:38Z). Build documentation median 19 s, p90 24 s (n 13); whole-step removal saves at most 19 s = 3.1 pct of exec median 609 s; 60 s and 15 pct (91.35 s) gates unmet. Spot-check 48784127470 Build documentation 24 s (12:38:37-12:39:01Z). Astro output reuse remains rejected (embeds PUBLIC_PAGES_BUILD_COMMIT)."
+  },
+  {
+   "evaluated_at": "2026-12-11T14:55:08Z",
+   "worker_run_id": "48806700329",
+   "correlation_id": "48805800265-5920",
+   "category": "reusable dashboard generation",
+   "evidence_run_ids": [
+    "48784127470",
+    "48721164960",
+    "48710832606"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged, duplicate of open #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z; still OPEN, sole open item from this worker); capture median 274 s, p90 359 (n 13) recomputed from run_timings and unchanged). Window: latest 20 completed docs.yml runs, 48784127470 (push, 42bf691, 2026-12-11T12:37:39Z) .. 48504508376 (push, 2fd98d2, 2026-12-10T08:25:43Z); 13 success; excluded 48598710949 (attempt-1 Pages 500, attempt-2 deploy-only), 48620098454 and 48512172389 (failures), cancelled 48690969644, 48690944727, 48690624782, 48690456525. No docs.yml run newer than 48784127470; source_sha 42bf691 unchanged. Capture gate saving is covered only by #22341; no non-duplicate reusable-dashboard change meets the 60 s or 15 pct gate (Go build inside capture unmeasured; job logs 403 DIFC). Not proposed."
   }
  ],
  "docs_cache_model": {
@@ -1108,9 +1108,9 @@
   "verdict": "not actionable; re-open only if Pages reuse can be proven commit-correct or build_docs median exceeds about 13 s with repeated runs"
  },
  "dashboard_generation_last_checked": {
-  "evaluated_at": "2026-12-11T13:23:25Z",
-  "worker_run_id": "48790505498",
-  "correlation_id": "48789706251-5915",
+  "evaluated_at": "2026-12-11T14:55:08Z",
+  "worker_run_id": "48806700329",
+  "correlation_id": "48805800265-5920",
   "source_sha": "42bf691e012a46be17266f0bef2bd39095d7dbae",
   "window": "48784127470 .. 48504508376; 13 success",
   "capture_median_s": 274,
@@ -1252,9 +1252,9 @@
   "note": "Corrects the 0-of-16 avoidable-rebuild wording: d7200f9 (46083736881) matched only */aw.yml; no shared/** push in window; e895f23 matched package.json and docs/** (build-consumed). Run-level createdAt equals startedAt for waiting runs, so queue must be measured as run created to build job started, not run-level startedAt."
  },
  "compaction": {
-  "at": "2026-12-11T14:37:22Z",
-  "worker_run_id": "48803609606",
-  "note": "Kept most recent 30 evaluations; dropped oldest (2026-12-11T04:27:51Z) on append"
+  "at": "2026-12-11T14:55:08Z",
+  "worker_run_id": "48806700329",
+  "note": "Kept most recent 30 evaluations; dropped oldest on append"
  },
  "live_entry_last_accessed": "2026-12-03T14:23:40Z (gh cache list at worker 47125580570; main key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B)",
  "avoidable_rebuild_resolution": {
@@ -1375,7 +1375,7 @@
   "note": "Three window runs (48012411043, 47968246493, 47928869324) waited 268, 384, and 539 s queued behind the prior documentation-pages run; other 16 runs queue 3-6 s. Concurrency group documentation-pages with cancel-in-progress false serializes runs. p90 wall is driven by this serialization and by the Playwright browser install outlier (47928869324 pw 2135 s)."
  },
  "issue_22341": {
-  "observed_at": "2026-12-11T08:42:06Z",
+  "observed_at": "2026-12-11T14:55:08Z",
   "number": 22341,
   "state": "OPEN",
   "updatedAt": "2026-12-09T00:56:44Z",
@@ -1383,7 +1383,7 @@
   "topic": "move dashboard capture gate out of Documentation Pages build job (parallel job; deploy needs build and dashboard-capture)",
   "verified": "capture spec runs Go pages preview over dashboard/site output (tests/helpers/dashboard-pages-preview.mjs via scripts/simulate-dashboard-pages.mjs), not root Astro dist/; no dist dependency. Do not re-propose in scheduling/topology category while open unless its timing evidence changes materially.",
   "worker_run_id": "48746415895",
-  "note": "Re-read in dashboard cycle: OPEN, 0 comments; not re-proposed (duplicate)."
+  "note": "Re-read in reusable-dashboard cycle at 2026-12-11T14:55:08Z: OPEN, 0 comments; not re-proposed (duplicate)."
  },
  "scheduling_cycle_latest": {
   "evaluated_at": "2026-12-11T14:15:06Z",
@@ -1413,7 +1413,7 @@
   "exec_p90_s": 752,
   "dependency_sum_median_s": 61,
   "dependency_sum_p90_s": 70,
-  "dep_share_pct": 10.0,
+  "dep_share_pct": 10,
   "setup_node_median_s": 3,
   "install_median_s": 12,
   "setup_go_median_s": 8,
@@ -1717,7 +1717,7 @@
    },
    "docs_artifact_handoff": {
     "median_saving_s": 122,
-    "pct": 20.0,
+    "pct": 20,
     "min_s": 88,
     "caveat": "needs docs job then build and media jobs; validates exact dist bytes"
    },
