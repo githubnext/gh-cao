@@ -228,20 +228,51 @@ devices: highlight, annotation, reference-line, evidence-drill
 config: .github/workflows/self-care-dashboard-debug-logging.md
 config: .github/workflows/self-care.md
 
-### Seven recurring kinds of drift each get a named owner {#self-care-pain-points}
+### Seven kinds of drift, each with a named owner — eight of 22 guard the docs {#self-care-pain-points}
 
 #### Summary
 
-The self-care prompt names seven recurring drifts — docs, accessibility, performance, CLI, logging, service boundaries and imperative UI — and assigns each to workers.
+The SelfCare prompt gives each of its 22 workers one job against the live gh-cao repository. Read together, those jobs cover seven recurring kinds of drift — docs and specs, accessibility and UX, page and build speed, imperative UI, logging, service boundaries and SOC 2, and CLI duplication. Documentation has eight named owners; CLI duplication has one. This is prompt intent, not measured prevalence.
 
 #### Keywords
 
-CAO, Self-care, Guide board
+CAO, Self-care, SelfCare workers, drift, documentation drift, accessibility, performance, logging, SOC 2, CLI consistency, Guide board, unit chart
 
 #### Captions
 
-- Why a self-care campaign at all?
-- The self-care prompt names seven recurring drifts — docs, accessibility, performance, CLI, logging, service boundaries and imperative UI — and assigns each to workers.
+- Why run a self-care campaign at all?
+- A live repository drifts in seven directions at once, and the SelfCare prompt names an owner for each one.
+- Which drift gets the most attention?
+- Documentation: eight of the 22 workers guard docs, specs, the glossary and discoverability. CLI duplication has exactly one.
+- What does an owner do?
+- Nineteen of the 22 job lines ask for one thing at a time: one focused draft pull request, issue or fix, never a batch.
+- The seven-way grouping is this deck's reading of the worker list, not a measure of how often each drift occurs.
+
+#### Steps
+
+- Seven kinds of drift ring the repository.
+- Each drift fills with its named owners, one dot per worker.
+- Documentation stands out: eight of 22.
+- Every drift has an owner, and 19 of 22 are told to open one focused change at a time.
+
+#### Reading
+
+[{"type":"table","caption":"SelfCare workers grouped by the drift they own (22 workers; grouping by this deck)","columns":["Drift","Workers","Named owners (self-care-…)"],"rows":[["Docs and specs fall behind",8,"docs-maintainer, specs-maintainer, glossary, dashboard-data-schema, database-architecture, data-acquisition-audit, agent-discoverability, documentation-discoverability"],["Accessibility and UX regress",3,"accessibility-checker, primer-brand-checker, dashboard-review"],["Pages and builds slow down",3,"dashboard-performance, docs-build-time-investigator, pages-health"],["Imperative UI creeps in",3,"code-improvement, dashboard-language-refactor, reactive-ui-expert"],["Logging goes dark",2,"dashboard-debug-logging, server-go-logging"],["Boundaries and SOC 2 slip",2,"calesi-design-principles, server-soc2"],["CLI commands duplicate",1,"cli-consistency"]]}]
+
+#### Visualization
+
+slide-type: guide
+analytical-intent: part-to-whole, comparison
+narrative-pattern: overview-to-detail, reveal
+techniques: unit-chart, flow-diagram
+composition: juxtaposed
+animation: progressive-reveal, outcome-loop
+devices: highlight, direct-labels, annotation, evidence-drill
+
+#### Evidence
+
+verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
+config: .github/workflows/self-care.md
 
 ### Every 20 minutes one read-only agent dispatches up to 22 workers — to one repository {#self-care-orchestrator}
 
