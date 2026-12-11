@@ -396,7 +396,7 @@ func collectDashboardPass(ctx context.Context, repositories []string, cache stri
 		checked := map[string]bool{}
 		var incoming dashboardCachedLogs
 		if !limited && len(workflowIDs) > 0 {
-			knownAcquired := dashboardKnownAcquiredByWorkflow(slices.Concat(runs, backlog), prior.Enriched, workflows, richRuns)
+			knownAcquired := dashboardKnownAcquiredByWorkflow(slices.Concat(runs, backlog), prior.Enriched, workflows, richRuns, attemptState)
 			var acquireErr error
 			incoming, limited, acquireErr = acquireDashboardRepositoryLogs(ctx, dashboardRepoAcquireParams{
 				repositories:  repositories,
@@ -799,7 +799,7 @@ func filterDashboardBacklogQueue(queue []map[string]any, attempts map[string]das
 	return eligible, deferred
 }
 
-func dashboardKnownAcquiredByWorkflow(runs []map[string]any, priorEnriched map[string]map[string]any, workflows []dashboardWorkflow, richRuns []map[string]any) map[string][]int64 {
+func dashboardKnownAcquiredByWorkflow(runs []map[string]any, priorEnriched map[string]map[string]any, workflows []dashboardWorkflow, richRuns []map[string]any, outcomes map[string]dashboardAttemptOutcome) map[string][]int64 {
 	queued := map[string]bool{}
 	for _, run := range richRuns {
 		queued[nativeScalar(run["databaseId"])] = true
@@ -833,6 +833,14 @@ func dashboardKnownAcquiredByWorkflow(runs []map[string]any, priorEnriched map[s
 		}
 		if id, err := strconv.ParseInt(idText, 10, 64); err == nil {
 			add(workflowByPath[strings.ToLower(nativeText(record["workflow_path"]))], id)
+		}
+	}
+	// Terminal attempts can fall outside the current history interval, but
+	// still occupy a slot in gh-aw's listing if a slice crosses them.
+	for _, outcome := range outcomes {
+		if outcome.TerminalNoUsage && !queued[outcome.RunID] {
+			id, _ := strconv.ParseInt(outcome.RunID, 10, 64)
+			add(outcome.WorkflowID, id)
 		}
 	}
 	result := make(map[string][]int64, len(seen))
@@ -962,6 +970,7 @@ func resolvePendingDashboardAbsenceChecks(
 				RunID:           id,
 				Attempt:         attempt,
 				CreatedAt:       nativeText(run["createdAt"]),
+				WorkflowID:      nativeScalar(run["workflowDatabaseId"]),
 				TerminalNoUsage: true,
 			}
 			continue
@@ -1037,6 +1046,7 @@ func retireDashboardBacklog(ctx context.Context, p dashboardRetireParams) ([]map
 				RunID:           id,
 				Attempt:         attempt,
 				CreatedAt:       nativeText(run["createdAt"]),
+				WorkflowID:      nativeScalar(run["workflowDatabaseId"]),
 				TerminalNoUsage: true,
 			}
 			continue

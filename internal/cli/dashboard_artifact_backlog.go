@@ -25,6 +25,7 @@ type dashboardAttemptOutcome struct {
 	RunID             string `json:"run_id"`
 	Attempt           int    `json:"run_attempt"`
 	CreatedAt         string `json:"created_at"`
+	WorkflowID        string `json:"workflow_id,omitempty"`
 	TerminalNoUsage   bool   `json:"terminal_no_usage,omitempty"`
 	NeedsAbsenceCheck bool   `json:"needs_absence_check,omitempty"`
 	NextRetryAt       string `json:"next_retry_at,omitempty"`
