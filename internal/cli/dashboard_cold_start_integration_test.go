@@ -273,6 +273,7 @@ type dashboardColdStartGitHub struct {
 	client           *http.Client
 	runs             []map[string]any
 	expected         map[string][2]string
+	quotaReset       int64
 	beforeSecondPass func(context.Context) error
 	artifactHandler  func(http.ResponseWriter, *http.Request) bool
 	mutex            sync.Mutex
@@ -286,8 +287,11 @@ type dashboardColdStartGitHub struct {
 
 func newDashboardColdStartGitHub(t *testing.T) *dashboardColdStartGitHub {
 	t.Helper()
-	github := &dashboardColdStartGitHub{t: t, client: dashboardColdStartClient(t), expected: map[string][2]string{}}
 	now := time.Now().UTC().Truncate(time.Second).Add(-time.Minute)
+	github := &dashboardColdStartGitHub{
+		t: t, client: dashboardColdStartClient(t), expected: map[string][2]string{},
+		quotaReset: now.Add(time.Hour).Unix(),
+	}
 	for index := range 1600 {
 		id := strconv.Itoa(10000 + index)
 		created := now.Add(-time.Duration(index/4) * 20 * time.Minute).Format(time.RFC3339)
@@ -343,7 +347,7 @@ func (g *dashboardColdStartGitHub) serveHTTP(w http.ResponseWriter, r *http.Requ
 	switch r.URL.Path {
 	case "/rate_limit":
 		result = map[string]any{"resources": map[string]any{"core": dashboardQuota{
-			Limit: 5000, Remaining: 5000, Reset: time.Now().Add(time.Hour).Unix(),
+			Limit: 5000, Remaining: 5000, Reset: g.quotaReset,
 		}}}
 	case "/repos/octo/api":
 		result = map[string]any{"nameWithOwner": "octo/api", "url": "https://github.com/octo/api", "id": "R_synthetic"}
