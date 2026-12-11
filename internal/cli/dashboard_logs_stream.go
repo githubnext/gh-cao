@@ -237,7 +237,10 @@ func readDashboardLogStream(ctx context.Context, input io.Reader, request dashbo
 		case "error":
 			return nil, errors.New("gh-aw reported a collection error; last published evidence retained")
 		case "warning", "progress":
-			if event.Type == "warning" || event.Stage == "failed" || event.Stage == "skipped" {
+			// Ordinary per-run progress/skipped (for example a run without a
+			// matching usage artifact) is not a slice-wide interruption; backlog
+			// retirement verifies on-disk usage or confirms terminal absence.
+			if event.Type == "warning" || event.Stage == "failed" {
 				if request.Limited != nil {
 					*request.Limited = true
 				}

@@ -397,6 +397,10 @@ func (g *dashboardColdStartGitHub) serveHTTP(w http.ResponseWriter, r *http.Requ
 	case "/repos/octo/api/actions/artifacts":
 		result = map[string]any{"total_count": 0, "artifacts": []any{}}
 	default:
+		if strings.HasPrefix(r.URL.Path, "/repos/octo/api/actions/runs/") && strings.HasSuffix(r.URL.Path, "/artifacts") {
+			result = map[string]any{"total_count": 0, "artifacts": []any{}}
+			break
+		}
 		g.reject(w, "unexpected GitHub resource: "+r.URL.Path)
 		return
 	}
@@ -461,7 +465,8 @@ func (g *dashboardColdStartGitHub) execute(ctx context.Context, args ...string) 
 	case reflect.DeepEqual(args, []string{"workflow", "list", "--repo", "github.com/octo/api", "--all", "--limit", "1000", "--json", "id,name,path,state"}):
 		path = "/repos/octo/api/actions/workflows"
 	case len(args) == 4 && reflect.DeepEqual(args[:3], []string{"api", "--hostname", "github.com"}):
-		if args[3] != "rate_limit" && !strings.HasPrefix(args[3], "repos/octo/api/actions/runs?") {
+		isRunArtifacts := strings.HasPrefix(args[3], "repos/octo/api/actions/runs/") && strings.Contains(args[3], "/artifacts")
+		if args[3] != "rate_limit" && !strings.HasPrefix(args[3], "repos/octo/api/actions/runs?") && !isRunArtifacts {
 			return "", "", fmt.Errorf("forbidden GitHub API resource: %v", args)
 		}
 		path = "/" + args[3]

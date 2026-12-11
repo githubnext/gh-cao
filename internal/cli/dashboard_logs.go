@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -175,7 +176,18 @@ func downloadDashboardLogs(ctx context.Context, request dashboardLogRequest, dow
 		return err
 	}
 	caller := ctx
-	ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
+	timeout := dashboardAcquisitionTimeout
+	if !request.Deadline.IsZero() {
+		remaining := time.Until(request.Deadline)
+		if remaining <= 0 {
+			if request.Limited != nil {
+				*request.Limited = true
+			}
+			return nil
+		}
+		timeout = min(timeout, remaining)
+	}
+	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	budget := 0
 	if request.ManagedCache {
@@ -196,6 +208,7 @@ func downloadDashboardLogs(ctx context.Context, request dashboardLogRequest, dow
 	if ceiling == 0 {
 		ceiling = -1000
 	}
+	timeoutMinutes := max(1, int(math.Ceil(timeout.Minutes())))
 	args := []string{"aw", "logs"}
 	for _, id := range request.WorkflowIDs {
 		args = append(args, request.WorkflowPaths[id])
@@ -205,7 +218,7 @@ func downloadDashboardLogs(ctx context.Context, request dashboardLogRequest, dow
 		"--before-run-id", strconv.FormatInt(request.BeforeRunID, 10),
 		"--after-run-id", strconv.FormatInt(request.AfterRunID, 10),
 		"--output", request.Directory, "--cached-jsonl", request.Cache,
-		"--timeout", "2", "--max-github-api-rate-limit", strconv.Itoa(ceiling),
+		"--timeout", strconv.Itoa(timeoutMinutes), "--max-github-api-rate-limit", strconv.Itoa(ceiling),
 		"--max-storage", strconv.Itoa(budget), "--artifacts", "usage",
 		"--format", "jsonl", "--verbose")
 	scoped := request

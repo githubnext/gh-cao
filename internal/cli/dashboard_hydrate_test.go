@@ -1038,9 +1038,12 @@ func TestDashboardExactAttemptVerificationAndCleanStagingRecovery(t *testing.T) 
 		return baseGH(ctx, args...)
 	}
 
-	// Pass 1: staging returns ONLY compact fallback aw_info.json (no aw_session.jsonl).
-	// Neither stale attempt-1 session nor fallback metadata may be hydrated.
+	// Pass 1: staging returns ONLY compact fallback aw_info.json (no aw_session.jsonl)
+	// before hitting the pass limit. Neither stale attempt-1 session nor fallback metadata may be hydrated.
 	fallbackLogs := func(ctx context.Context, request dashboardLogRequest) error {
+		if request.Limited != nil {
+			*request.Limited = true
+		}
 		runDir := filepath.Join(request.Directory, "run-123")
 		if err := os.MkdirAll(runDir, 0o700); err != nil {
 			return err
