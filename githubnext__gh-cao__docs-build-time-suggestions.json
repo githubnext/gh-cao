@@ -1,30 +1,7 @@
 {
  "source_sha": "d077238",
- "next_category": "scheduling, concurrency, and avoidable rebuilds",
+ "next_category": "dependency installation and caching",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-11T14:15:06Z",
-   "worker_run_id": "48796089061",
-   "correlation_id": "48795134316-5917",
-   "category": "scheduling, concurrency, and avoidable rebuilds",
-   "evidence_run_ids": [
-    "48784127470",
-    "48721164960",
-    "48710832606",
-    "48705238141",
-    "48705145527",
-    "48698940156",
-    "48691088881",
-    "48690292079",
-    "48608451950",
-    "48579606344",
-    "48574500727",
-    "48512128957",
-    "48504508376"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; no new suggestion). Window: latest 20 completed docs.yml runs, 48784127470 (push, 42bf691, 2026-12-11T12:37:39Z) .. 48504508376 (push, 2fd98d2); 13 success analysed; excluded 48598710949 (attempt-1 Pages 500, attempt-2 deploy-only), 48620098454 and 48512172389 (media-gate failures), cancelled 48690969644, 48690944727, 48690624782, 48690456525. Live at evaluation: no docs.yml run queued or in progress; main 42bf691 == source. Queue median 15 s, p90 581 s (3 runs over 60 s, serialized by documentation-pages concurrency); exec median 609 s, p90 752 s. Candidate evaluated: move the media gate (Check documentation media, median 164 s, p90 206 s, 27 pct of exec median) out of build. Projection: alone about 171 s median saving (28 pct, min 133 s) but the media job would rebuild docs (no dist handoff); with a docs-artifact handoff about 122 s (20 pct, min 88 s). Once open #22341 (capture gate out of build) lands, the marginal saving of the media split is 0 s median (critical path becomes the capture job, about 374 s), so it is a substitute for #22341, not an additive change. Not proposed; #22341 rule applies (topology category while open; capture median 274 s unchanged). Fallback to re-evaluate only if #22341 is closed without merge."
-  },
   {
    "evaluated_at": "2026-12-11T14:25:00Z",
    "worker_run_id": "48801119663",
@@ -664,6 +641,29 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged since 21:53Z). Window: latest 20 completed docs.yml runs 48873413550 (push, d077238, 2026-12-11T20:52:55Z) .. 48512172389 (push, b9427d0, 2026-12-10T09:12:34Z, failure); 13 success analysed; excluded 48598710949 (attempt-2 deploy-only rerun), 48620098454 and 48512172389 (failures), cancelled 48690969644, 48690944727, 48690624782, 48690456525. Source d077238 == main HEAD; no newer completed run. Recomputed from transfer_rows (removable identity holds; exec median 609 s, p90 871): removable median 11 p90 18; evidence upload median 9 p90 12; combined median 21 s (3.4 pct) p90 27; 60 s and 15 pct (91.35 s) gates unmet; Deploy Pages (GitHub-managed) median 7 p90 23 not removable. Jobs API spot check 48873413550 matches stored row. Open issues from this worker: #22341 only (OPEN, 0 comments, capture gate, not this category); no issue for this category. Next category: scheduling, concurrency, and avoidable rebuilds."
+  },
+  {
+   "evaluated_at": "2026-12-11T23:55:28Z",
+   "worker_run_id": "48900999292",
+   "correlation_id": "48900307985-5947",
+   "category": "scheduling, concurrency, and avoidable rebuilds",
+   "evidence_run_ids": [
+    "48873413550",
+    "48811585137",
+    "48784127470",
+    "48721164960",
+    "48710832606",
+    "48705238141",
+    "48705145527",
+    "48698940156",
+    "48691088881",
+    "48690292079",
+    "48608451950",
+    "48579606344",
+    "48574500727"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged since 22:22Z). Window: latest 20 completed docs.yml runs 48901479726 (cancelled, superseded pending run for 32de1a4, 23:53Z) .. 48574500727; 13 success analysed (same 13 as run_timings; 48512172389 failure slid out); excluded 48620098454 (failure), 48598710949 (attempt-2 deploy-only rerun), cancelled 48690969644, 48690944727, 48690624782, 48690456525, 48901479726. Queue median 6 s, p90 197 s (n 13; 2 over 60 s; serialized by documentation-pages group); exec median 609 s, p90 871 s; 15 pct gate 91.35 s; queue-only change saves 0 s of execution. cancel-in-progress rejected (freshness, deploy safety). Avoidable rebuilds 0: window heads 32de1a4, cb5a627, 11daf70 touch dashboard/site/** (build-consumed); 32de1a4 superseded while pending, never executed. Capture-gate split duplicates OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z); not re-proposed. In flight at evaluation: cb5a627 in progress, 11daf70 pending (excluded; re-evaluate next cycle). Live reads this run: docs.yml run list, main compare d077238..cb5a627, commit file lists for 32de1a4/cb5a627/11daf70, REST issues label query."
   }
  ],
  "docs_cache_model": {
@@ -1385,9 +1385,9 @@
   "finding": "main exact key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 07:16:28Z; no save since creation, so every window run restored it; lock files last changed 7c8faf4 (2026-11-13)"
  },
  "window_current": {
-  "set_at": "2026-12-11T22:51:30Z",
-  "worker_run_id": "48892312378",
-  "window": "48873413550 .. 48512172389 (latest 20 completed; 13 success; excluded 48598710949 attempt-2 deploy-only rerun, 48620098454 and 48512172389 failures, cancelled 48690969644, 48690944727, 48690624782, 48690456525)"
+  "set_at": "2026-12-11T23:55:28Z",
+  "worker_run_id": "48900999292",
+  "window": "48901479726 .. 48574500727 (latest 20 completed; 13 success; excluded 48598710949 deploy-only rerun, 48620098454 failure, cancelled 48690969644, 48690944727, 48690624782, 48690456525, 48901479726)"
  },
  "scheduling_live_check": {
   "observed_at": "2026-11-29T17:18:00Z",
@@ -1395,9 +1395,9 @@
   "note": "Corrects the 0-of-16 avoidable-rebuild wording: d7200f9 (46083736881) matched only */aw.yml; no shared/** push in window; e895f23 matched package.json and docs/** (build-consumed). Run-level createdAt equals startedAt for waiting runs, so queue must be measured as run created to build job started, not run-level startedAt."
  },
  "compaction": {
-  "at": "2026-12-11T23:36:00Z",
-  "worker_run_id": "48898603349",
-  "note": "Kept most recent 30 evaluations; dropped oldest (2026-12-11T13:38:00Z) on append"
+  "at": "2026-12-11T23:55:28Z",
+  "worker_run_id": "48900999292",
+  "note": "Kept most recent 30 evaluations; dropped oldest (2026-12-11T14:15:06Z scheduling) on append"
  },
  "live_entry_last_accessed": "2026-12-03T14:23:40Z (gh cache list at worker 47125580570; main key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B)",
  "avoidable_rebuild_resolution": {
@@ -1531,11 +1531,11 @@
   "note": "Re-read in reusable-dashboard cycle at 2026-12-11T18:26:09Z: OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z unchanged; not re-proposed (duplicate)."
  },
  "scheduling_cycle_latest": {
-  "evaluated_at": "2026-12-11T22:22:04Z",
-  "worker_run_id": "48887143322",
-  "correlation_id": "48886504501-5942",
+  "evaluated_at": "2026-12-11T23:55:28Z",
+  "worker_run_id": "48900999292",
+  "correlation_id": "48900307985-5947",
   "source_sha": "d077238",
-  "window": "48873413550 .. 48512172389 (13 success)",
+  "window": "same 13 successes as run_timings",
   "queue_s": {
    "n": 13,
    "median": 6,
@@ -1547,8 +1547,8 @@
   "exec_p90_s": 871,
   "gate_15pct_s": 91.35,
   "avoidable_push_heads": {
-   "new_head_checked": 1,
-   "new_head_avoidable": 0,
+   "new_heads_checked": 3,
+   "new_heads_avoidable": 0,
    "prior_checked": 12,
    "prior_avoidable": 0
   },
