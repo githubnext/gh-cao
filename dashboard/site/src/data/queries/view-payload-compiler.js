@@ -374,6 +374,26 @@ function viewMatchesMode(view, mode) {
 }
 
 /**
+ * Structural inventory sources identify declared entities. Their rows are stamped
+ * with the observation instant of the inventory snapshot, not with activity, so a
+ * time window must never hide an entity that a route or inventory names.
+ */
+const structuralSources = new Set(['campaigns', 'repositories', 'workflows']);
+
+/**
+ * Drops the reserved time-window predicates when the query reads a structural
+ * inventory source directly; other predicates keep their route and facet scope.
+ * @param {Record<string, unknown> | undefined} definition
+ * @param {Array<Record<string, unknown>>} predicates
+ */
+function withoutStructuralTime(definition, predicates) {
+  return typeof definition?.from === 'string' && structuralSources.has(definition.from)
+    && !(isPlainObject(definition.time) && typeof definition.time.range === 'string')
+    ? predicates.filter((predicate) => predicate.field !== '@time')
+    : predicates;
+}
+
+/**
  * @param {string} sourceName
  * @param {string} alias
  * @param {Array<Record<string, unknown>>} predicates
@@ -444,7 +464,7 @@ function compileAliasedQuery(sourceName, alias, predicates, search, orderBy, eva
       ? declaredFilter.predicates.filter(isPlainObject)
       : [];
     const hasWindow = Array.isArray(definition.window) && definition.window.length > 0;
-    const preQueryPredicates = predicates.filter((predicate) => (
+    const preQueryPredicates = withoutStructuralTime(definition, predicates).filter((predicate) => (
       predicate.field === '@time' || (!hasWindow && !postQueryFields.has(predicate.field))
     ));
     const rootPredicates = applyQueryTime(
@@ -516,7 +536,7 @@ function compileAliasedQuery(sourceName, alias, predicates, search, orderBy, eva
     ? declaredFilter.predicates.filter(isPlainObject)
     : [];
   const combinedPredicates = applyQueryTime(
-    [...declaredPredicates, ...predicates],
+    [...declaredPredicates, ...withoutStructuralTime(sourceQuery, predicates)],
     sourceQuery?.time,
     evaluatedAt
   );
@@ -567,7 +587,6 @@ function compileScopedQueryGraph(sourceName, alias, predicates, search, orderBy,
   const byName = new Map(definitions
     .filter((definition) => typeof definition.name === 'string')
     .map((definition) => [/** @type {string} */ (definition.name), definition]));
-  const structuralSources = new Set(['campaigns', 'repositories', 'workflows']);
   const rootComputedName = `${alias}:root`;
   const temporalPredicates = predicates.filter((predicate) => predicate.field === '@time');
   const analysisEnd = queryTimeEnd(temporalPredicates) ?? evaluatedAt;
