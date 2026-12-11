@@ -1,20 +1,7 @@
 {
   "source_sha": "42bf691e012a46be17266f0bef2bd39095d7dbae",
-  "next_category": "scheduling, concurrency, and avoidable rebuilds",
+  "next_category": "dependency installation and caching",
   "evaluations": [
-    {
-      "evaluated_at": "2026-12-11T03:44:20Z",
-      "worker_run_id": "48707288701",
-      "correlation_id": "48706600435-5887",
-      "category": "reusable dashboard generation",
-      "evidence_run_ids": [
-        "48705238141",
-        "48705145527",
-        "48698940156"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (reusable dashboard generation; duplicate of open #22341, capture timing not materially changed). Window: latest 20 completed docs.yml runs, 48705238141 (push, 2106e67, 2026-12-11T03:22:00Z) .. 48468943105 (push,..."
-    },
     {
       "evaluated_at": "2026-12-11T03:58:00Z",
       "worker_run_id": "48709122518",
@@ -501,6 +488,29 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged since 11:53Z). Window: 48784127470 .. 48504508376 (latest 20 completed; 13 success; excluded 48598710949 attempt-1 Pages 500 and attempt-2 deploy-only rerun, 48620098454 and 48512172389 media-gate failures, cancelled 48690969644, 48690944727, 48690624782, 48690456525); source 42bf691 == main; no docs.yml run in progress and no newer completed run than 48784127470 at evaluation; only queued run is stale 37642403569 (created 2026-10-07, outside window, already recorded in stale_queued_run). Combined removable transfer plus evidence upload median 21 s (p90 27 s) = 3.4 pct of exec median 609 s; removable transfer alone median 10 s (p90 18 s); Deploy Pages (GitHub-managed) median 7 s, not removable; 60 s and 15 pct gates (91.35 s) unmet. Stored rows re-verified (removable identity holds; exec medians match run_timings). Next category: scheduling, concurrency, and avoidable rebuilds."
+    },
+    {
+      "evaluated_at": "2026-12-11T14:15:06Z",
+      "worker_run_id": "48796089061",
+      "correlation_id": "48795134316-5917",
+      "category": "scheduling, concurrency, and avoidable rebuilds",
+      "evidence_run_ids": [
+        "48784127470",
+        "48721164960",
+        "48710832606",
+        "48705238141",
+        "48705145527",
+        "48698940156",
+        "48691088881",
+        "48690292079",
+        "48608451950",
+        "48579606344",
+        "48574500727",
+        "48512128957",
+        "48504508376"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; no new suggestion). Window: latest 20 completed docs.yml runs, 48784127470 (push, 42bf691, 2026-12-11T12:37:39Z) .. 48504508376 (push, 2fd98d2); 13 success analysed; excluded 48598710949 (attempt-1 Pages 500, attempt-2 deploy-only), 48620098454 and 48512172389 (media-gate failures), cancelled 48690969644, 48690944727, 48690624782, 48690456525. Live at evaluation: no docs.yml run queued or in progress; main 42bf691 == source. Queue median 15 s, p90 581 s (3 runs over 60 s, serialized by documentation-pages concurrency); exec median 609 s, p90 752 s. Candidate evaluated: move the media gate (Check documentation media, median 164 s, p90 206 s, 27 pct of exec median) out of build. Projection: alone about 171 s median saving (28 pct, min 133 s) but the media job would rebuild docs (no dist handoff); with a docs-artifact handoff about 122 s (20 pct, min 88 s). Once open #22341 (capture gate out of build) lands, the marginal saving of the media split is 0 s median (critical path becomes the capture job, about 374 s), so it is a substitute for #22341, not an additive change. Not proposed; #22341 rule applies (topology category while open; capture median 274 s unchanged). Fallback to re-evaluate only if #22341 is closed without merge."
     }
   ],
   "docs_cache_model": {
@@ -1364,11 +1374,11 @@
     "note": "Re-read in dashboard cycle: OPEN, 0 comments; not re-proposed (duplicate)."
   },
   "scheduling_cycle_latest": {
-    "evaluated_at": "2026-12-11T12:27:12Z",
-    "worker_run_id": "48781677230",
-    "correlation_id": "48780892394-5912",
-    "source_sha": "a238aa3123a8e25f5328b82c428f48cf238a4c5a",
-    "window": "48721164960 .. 48504434820 (latest 20 completed; 13 success; unchanged)",
+    "evaluated_at": "2026-12-11T14:15:06Z",
+    "worker_run_id": "48796089061",
+    "correlation_id": "48795134316-5917",
+    "source_sha": "42bf691e012a46be17266f0bef2bd39095d7dbae",
+    "window": "48784127470 .. 48504508376 (latest 20 completed; 13 success)",
     "queue_s": {
       "n": 13,
       "median": 15,
@@ -1378,7 +1388,7 @@
     },
     "exec_median_s": 609,
     "gate_15pct_s": 91.35,
-    "verdict": "not actionable (unchanged): queue-only change saves 0 s median execution; cancel-in-progress rejected; avoidable rebuilds 0; schedule same-commit refresh intentional"
+    "verdict": "not actionable (unchanged): queue-only change saves 0 s median execution; cancel-in-progress rejected; avoidable rebuilds 0; media-gate split is a substitute for open #22341 (0 s marginal once it lands)"
   },
   "dependency_cycle_latest": {
     "evaluated_at": "2026-12-11T12:45:43Z",
@@ -1674,5 +1684,40 @@
     "completed_at": "2026-12-10T19:06:55Z",
     "duration_s": 1175,
     "note": "Failed run only, excluded from samples; not in the 16-run success window (Playwright median 42 s). Watch in the next dependency evaluation: re-open only if repeated on successful runs or the success median moves materially."
+  },
+  "media_gate_split_candidate": {
+    "evaluated_at": "2026-12-11T14:15:06Z",
+    "worker_run_id": "48796089061",
+    "source_sha": "42bf691e012a46be17266f0bef2bd39095d7dbae",
+    "gate": "Check documentation media before publishing (tests/playwright/configs/docs-media.config.mjs; runs astro preview over dist/; no dashboard or Go input; deploy needs build)",
+    "stats": {
+      "median": 164,
+      "p90": 206,
+      "n": 13,
+      "pct_exec_median": 26.9
+    },
+    "projections": {
+      "independent_media_job_rebuilds_docs": {
+        "median_saving_s": 171,
+        "pct": 28.1,
+        "min_s": 133,
+        "caveat": "validates a separate same-commit build, not the uploaded bytes; billed time rises"
+      },
+      "docs_artifact_handoff": {
+        "median_saving_s": 122,
+        "pct": 20.0,
+        "min_s": 88,
+        "caveat": "needs docs job then build and media jobs; validates exact dist bytes"
+      },
+      "capture_split_22341": {
+        "median_saving_s": 194,
+        "pct": 31.9,
+        "min_s": 152
+      },
+      "media_marginal_after_22341": {
+        "median_saving_s": 0
+      }
+    },
+    "verdict": "not proposed: substitute for open #22341; re-open only if #22341 is closed without merge or the capture median changes materially"
   }
 }
