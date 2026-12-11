@@ -100,6 +100,25 @@ describe('link-button-list debug logging', () => {
     expect(pendingChangedCalls[0][1]).toEqual({ event: 'pending-changed', pending: false });
   });
 
+  it('logs only the route length when a navigation route cannot be decoded', async () => {
+    const { renderLinkButtonList, output } = await loadLinkButtonListWithDebug('?debug=link-button-list');
+
+    const element = renderLinkButtonList(contextWithRows([{ label: 'Broken', link: { 'dashboard-href': '#page-bad%E0%A4%A', 'dashboard-label': 'Broken' } }]));
+
+    expect(element.querySelector('a')?.hasAttribute('data-nav-page-id')).toBe(false);
+    expect(output.debug).toHaveBeenCalledWith('[cao:link-button-list]', { event: 'route-decode-failed', routeLength: 'bad%E0%A4%A'.length });
+    expect(JSON.stringify(output.debug.mock.calls)).not.toContain('%E0');
+  });
+
+  it('does not log route decoding for a valid navigation route', async () => {
+    const { renderLinkButtonList, output } = await loadLinkButtonListWithDebug('?debug=link-button-list');
+
+    const element = renderLinkButtonList(contextWithRows([{ label: 'Ok', link: { 'dashboard-href': '#page-workflows', 'dashboard-label': 'Ok' } }]));
+
+    expect(element.querySelector('a')?.getAttribute('data-nav-page-id')).toBe('workflows');
+    expect(output.debug.mock.calls.some(([, payload]) => payload.event === 'route-decode-failed')).toBe(false);
+  });
+
   it('logs only already-computed scalar metadata, never raw row or source objects', async () => {
     const { renderLinkButtonList, output } = await loadLinkButtonListWithDebug('?debug=link-button-list');
 

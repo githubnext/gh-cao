@@ -64,6 +64,8 @@ export function renderLinkButtonList(context) {
         try {
           link.dataset.navPageId = decodeURIComponent(route);
         } catch {
+          // Only the length is logged; the route text is attacker-influenced data.
+          debugLinkButtonList({ event: 'route-decode-failed', routeLength: route.length });
           link.removeAttribute('data-nav-page-id');
         }
       }
