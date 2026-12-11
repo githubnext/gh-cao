@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "navigation-sidebar-collapse-persist-across-reload-and-history",
+  "area": "navigation",
+  "task": "Collapse the sidebar, reload, move to another page, expand it and press Back",
+  "persona": "Analyst on a small laptop who wants more room for tables",
+  "expected": "Collapsed state persists across reload and route changes, expand restores the full sidebar, Back returns to the prior page",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "sidebar-collapse-state",
+    "path": "sidebar-toggle-reload-route-back",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "navigation-deep-links-back-forward-unknown-routes",
+  "status": "active",
+  "created_run_id": "48709316311",
+  "runs": [
+    {
+      "run_id": "48709316311",
+      "source_sha": "75926d400811e33c3ef2abb81fd7463ccea6c98c",
+      "evaluated_at": "2026-12-11-04-15-00",
+      "outcome": "pass",
+      "note": "Collapsed 48px persisted via localStorage across reload and navigation; expand 167px; Back restored prior page; no error spans."
+    }
+  ]
+}
