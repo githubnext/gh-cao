@@ -410,6 +410,16 @@ func TestDashboardArtifactBacklogSurvivesLimitedLogs(t *testing.T) {
 	if err != nil || len(backlog) != 1 || nativeScalar(backlog[0]["databaseId"]) != "123" {
 		t.Fatalf("limited artifact acquisition dropped its pending run: %v %v", backlog, err)
 	}
+	attempts, err := readDashboardArtifactState(cache, "octo/api", now.Add(-options.window))
+	if err != nil || !dashboardAttemptInBackoff(attempts["123:1"], time.Now()) {
+		t.Fatalf("unresolved limited run should back off: %v %v", attempts, err)
+	}
+	outcome := attempts["123:1"]
+	outcome.NextRetryAt = now.Add(-time.Minute).Format(time.RFC3339Nano)
+	attempts["123:1"] = outcome
+	if err := writeDashboardArtifactState(cache, "octo/api", attempts, now.Add(-options.window)); err != nil {
+		t.Fatal(err)
+	}
 	// A summary-only cached run record without verified on-disk usage must not retire the run.
 	if _, err := collectDashboard(t.Context(), []string{"octo/api"}, cache, options, dashboardTestGH(t, now), dashboardTestLogs(t)); err != nil {
 		t.Fatal(err)
@@ -689,8 +699,22 @@ func TestDashboardSparseSpanProgressAndCompletionAwareCadence(t *testing.T) {
 }
 
 func TestDashboardSparseSaturationDynamicResliceAndSharedDeadline(t *testing.T) {
+	t.Run("intervening-summary", func(t *testing.T) { testDashboardSparseSaturation(t, true) })
+	t.Run("intervening-skip-with-callee", func(t *testing.T) { testDashboardSparseSaturation(t, false) })
+}
+
+func testDashboardSparseSaturation(t *testing.T, interveningSummary bool) {
+	t.Helper()
 	now := time.Now().UTC().Truncate(time.Second).Add(-time.Second)
 	cache := t.TempDir()
+	if !interveningSummary {
+		managed := filepath.Join(cache, "logs", dashboardCoordinate("octo/api"))
+		writeVerifiedDashboardUsageFixture(t, managed, "octo/api", "200", 1)
+		dir := filepath.Join(managed, "run-200")
+		if err := os.Rename(filepath.Join(dir, "usage"), filepath.Join(dir, "worker-callee-usage")); err != nil {
+			t.Fatal(err)
+		}
+	}
 	baseGH := dashboardTestGH(t, now)
 	gh := func(ctx context.Context, args ...string) (string, string, error) {
 		if len(args) >= 2 && args[0] == "run" && args[1] == "list" {
@@ -724,13 +748,13 @@ func TestDashboardSparseSaturationDynamicResliceAndSharedDeadline(t *testing.T) 
 			t.Fatal("shared pass acquisition deadline was not propagated to log request")
 		}
 		if req.Count == 2 {
-			// Emit 400 + unknown intervening 350 (saturating count=2) and omit 200.
+			// Intervening run 350 spends the other slot, with or without a summary.
 			writeVerifiedDashboardUsageFixture(t, req.Directory, "octo/api", "400", 1)
-			lines := strings.Join([]string{
-				`{"schema_version":8,"kind":"run","run":{"run_id":400,"run_attempt":"1","repository":"octo/api","workflow_path":".github/workflows/agent.lock.yml","created_at":"` + now.Add(-time.Hour).Format(time.RFC3339) + `","updated_at":"` + now.Format(time.RFC3339) + `","status":"completed"}}`,
-				`{"schema_version":8,"kind":"run","run":{"run_id":350,"run_attempt":"1","repository":"octo/api","workflow_path":".github/workflows/agent.lock.yml","created_at":"` + now.Add(-24*time.Hour).Format(time.RFC3339) + `","updated_at":"` + now.Add(-24*time.Hour).Format(time.RFC3339) + `","status":"completed"}}`,
-			}, "\n") + "\n"
-			return os.WriteFile(req.Cache, []byte(lines), 0o600)
+			line := `{"schema_version":8,"kind":"run","run":{"run_id":400,"run_attempt":"1","repository":"octo/api","workflow_path":".github/workflows/agent.lock.yml","created_at":"` + now.Add(-time.Hour).Format(time.RFC3339) + `","updated_at":"` + now.Format(time.RFC3339) + `","status":"completed"}}` + "\n"
+			if interveningSummary {
+				line += `{"schema_version":8,"kind":"run","run":{"run_id":350,"run_attempt":"1","repository":"octo/api","workflow_path":".github/workflows/agent.lock.yml","created_at":"` + now.Add(-24*time.Hour).Format(time.RFC3339) + `","updated_at":"` + now.Add(-24*time.Hour).Format(time.RFC3339) + `","status":"completed"}}` + "\n"
+			}
+			return os.WriteFile(req.Cache, []byte(line), 0o600)
 		}
 		if req.AfterRunID < 200 && 200 < req.BeforeRunID {
 			writeVerifiedDashboardUsageFixture(t, req.Directory, "octo/api", "200", 1)
@@ -749,6 +773,31 @@ func TestDashboardSparseSaturationDynamicResliceAndSharedDeadline(t *testing.T) 
 	backlog, err := readDashboardArtifactBacklog(cache, "octo/api")
 	if err != nil || len(backlog) != 0 {
 		t.Fatalf("backlog did not drain after dynamic sparse re-slice: %v %v", backlog, err)
+	}
+}
+
+func TestDashboardMissingWorkflowDoesNotBlockBacklog(t *testing.T) {
+	now := time.Now().UTC().Truncate(time.Second).Add(-time.Second)
+	cache := t.TempDir()
+	if err := writeDashboardArtifactBacklog(cache, "octo/api", []map[string]any{{
+		"databaseId": 999, "workflowDatabaseId": 999, "attempt": 1, "status": "completed",
+		"createdAt": now.Format(time.RFC3339),
+	}}); err != nil {
+		t.Fatal(err)
+	}
+	fetched := false
+	logs := func(_ context.Context, req dashboardLogRequest) error {
+		fetched = req.AfterRunID < 123 && 123 < req.BeforeRunID
+		writeVerifiedDashboardUsageFixture(t, req.Directory, "octo/api", "123", 1)
+		return nil
+	}
+	options := dashboardOptions{window: dashboardMaximumWindow, count: 1}
+	if _, err := collectDashboard(t.Context(), []string{"octo/api"}, cache, options, dashboardTestGH(t, now), logs); err != nil {
+		t.Fatal(err)
+	}
+	attempts, err := readDashboardArtifactState(cache, "octo/api", now.Add(-options.window))
+	if err != nil || !fetched || !dashboardAttemptInBackoff(attempts["999:1"], time.Now()) {
+		t.Fatalf("missing workflow took the only fetch slot or was not deferred: fetched=%t attempts=%v err=%v", fetched, attempts, err)
 	}
 }
 
@@ -788,7 +837,7 @@ func TestDashboardArtifactLookupRejectsShrinkingTotalAcrossPages(t *testing.T) {
 
 func TestDashboardLimitedSliceAllowsOlderBacklogToProgress(t *testing.T) {
 	t.Run("matching-summary", func(t *testing.T) { testDashboardLimitedSlice(t, true) })
-	t.Run("timeout-before-evidence", func(t *testing.T) { testDashboardLimitedSlice(t, false) })
+	t.Run("limited-before-evidence", func(t *testing.T) { testDashboardLimitedSlice(t, false) })
 }
 
 func testDashboardLimitedSlice(t *testing.T, summary bool) {
@@ -842,7 +891,6 @@ func testDashboardLimitedSlice(t *testing.T, summary bool) {
 		if req.AfterRunID < 500 && 500 < req.BeforeRunID {
 			*req.Limited = true
 			if !summary {
-				*req.TimedOut = true
 				return nil
 			}
 			line := `{"schema_version":8,"kind":"run","run":{"run_id":500,"run_attempt":"1","repository":"octo/api","workflow_path":".github/workflows/agent.lock.yml","created_at":"` + now.Add(-time.Hour).Format(time.RFC3339) + `","updated_at":"` + now.Format(time.RFC3339) + `","status":"completed"}}` + "\n"

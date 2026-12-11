@@ -57,7 +57,6 @@ type dashboardLogRequest struct {
 	Deadline                                time.Time
 	CheckQuota                              func(context.Context, int) error
 	Limited                                 *bool
-	TimedOut                                *bool
 	OnRuns                                  func(context.Context, []map[string]any) error
 	OnRunReceived                           func(context.Context, map[string]any) error
 }
@@ -356,6 +355,20 @@ func collectDashboardPass(ctx context.Context, repositories []string, cache stri
 			cutoff,
 		)
 		eligibleQueue, deferredBackoff := filterDashboardBacklogQueue(queue, attemptState, now)
+		availableWorkflows := map[string]bool{}
+		for _, id := range dashboardObservedWorkflowIDs(workflows, eligibleQueue) {
+			availableWorkflows[id] = true
+		}
+		eligibleQueue = slices.DeleteFunc(eligibleQueue, func(run map[string]any) bool {
+			if availableWorkflows[nativeScalar(run["workflowDatabaseId"])] {
+				return false
+			}
+			attempt, _ := strconv.Atoi(nativeScalar(run["attempt"]))
+			key := dashboardAttemptKey(nativeScalar(run["databaseId"]), attempt)
+			attemptState[key] = backoffDashboardAttempt(run, attempt, attemptState[key], now)
+			deferredBackoff = append(deferredBackoff, run)
+			return true
+		})
 		// First finish artifact-absence checks deferred from a prior budget-limited
 		// pass so reached startup-failure runs retire before spending budget on new slices.
 		eligibleQueue, deferredBackoff, limited := resolvePendingDashboardAbsenceChecks(
@@ -1223,14 +1236,14 @@ func acquireDashboardRepositoryLogs(ctx context.Context, p dashboardRepoAcquireP
 			}
 			return p.options.progress.publish("receiving", p.repository)
 		}
-		sliceLimited, sliceTimedOut := false, false
+		sliceLimited := false
 		err = p.logs(ctx, dashboardLogRequest{
 			Repository: p.repository, Directory: sliceDir, Cache: invocationCache,
 			StartDate: start.Format(time.RFC3339), EndDate: end.Format(time.RFC3339),
 			Count:        len(sliceRuns),
 			ManagedCache: true, WorkflowIDs: sliceWorkflowIDs,
 			WorkflowCounts: workflowCounts, WorkflowPaths: workflowPaths, BeforeRunID: before + 1, AfterRunID: max(0, after-1),
-			MaxAPIUsed: p.budget.ceiling, Deadline: p.budget.acquireDeadline, Limited: &sliceLimited, TimedOut: &sliceTimedOut,
+			MaxAPIUsed: p.budget.ceiling, Deadline: p.budget.acquireDeadline, Limited: &sliceLimited,
 			OnRuns: onRuns,
 			OnRunReceived: func(_ context.Context, record map[string]any) error {
 				raw, err := selectedRun(record)
@@ -1266,6 +1279,7 @@ func acquireDashboardRepositoryLogs(ctx context.Context, p dashboardRepoAcquireP
 		}
 		combined = mergeDashboardLogCaches(combined, sliceIncoming, nil, p.cutoff)
 		var missed []map[string]any
+		rootChecks := map[string]bool{}
 		for _, run := range sliceRuns {
 			id := nativeScalar(run["databaseId"])
 			attempt, attemptErr := strconv.Atoi(nativeScalar(run["attempt"]))
@@ -1283,19 +1297,21 @@ func acquireDashboardRepositoryLogs(ctx context.Context, p dashboardRepoAcquireP
 			} else if rec := sliceIncoming.Enriched[id]; rec != nil && nativeScalar(rec["run_attempt"]) == nativeScalar(run["attempt"]) {
 				matchedReturn = true
 			}
-			unresolvedTimeout := sliceTimedOut && !matchedReturn && !verified
-			incompleteRootCheck := sliceLimited && verified && !isRoot && strings.EqualFold(nativeText(run["status"]), "completed")
-			if attemptErr == nil && attempt >= 1 && (unresolvedTimeout || incompleteRootCheck) {
+			needsRootCheck := verified && !isRoot && strings.EqualFold(nativeText(run["status"]), "completed")
+			if sliceLimited && attemptErr == nil && attempt >= 1 && (needsRootCheck || (!matchedReturn && !verified)) {
 				key := dashboardAttemptKey(id, attempt)
 				p.attemptState[key] = backoffDashboardAttempt(run, attempt, p.attemptState[key], p.now)
 			}
-			if matchedReturn || (verified && isRoot) {
+			if matchedReturn || (verified && !needsRootCheck) {
 				p.reached[id] = true
 				if !sliceLimited {
 					p.checked[id] = true
 				}
 			} else {
 				missed = append(missed, run)
+				if needsRootCheck {
+					rootChecks[id] = true
+				}
 			}
 		}
 		remainingRunBudget -= max(len(sliceReturned), len(sliceRuns)-len(missed))
@@ -1322,6 +1338,12 @@ func acquireDashboardRepositoryLogs(ctx context.Context, p dashboardRepoAcquireP
 		}
 		for _, run := range missed {
 			id := nativeScalar(run["databaseId"])
+			if len(sliceRuns) > 1 && rootChecks[id] {
+				// A skipped intervening run can spend --count without returning a
+				// summary. Only an exact slice can prove this caller was checked.
+				pendingSlices = append(pendingSlices, []map[string]any{run})
+				continue
+			}
 			p.reached[id], p.checked[id] = true, true
 		}
 	}

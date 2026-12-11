@@ -227,9 +227,6 @@ func downloadDashboardLogs(ctx context.Context, request dashboardLogRequest, dow
 	if ctx.Err() == context.DeadlineExceeded && caller.Err() == nil &&
 		(err == nil || errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled)) {
 		_, _ = fmt.Fprintln(os.Stderr, "Dashboard collection reached its two-minute budget; available cached evidence will be published with partial coverage.")
-		if request.TimedOut != nil {
-			*request.TimedOut = true
-		}
 		if request.Limited != nil {
 			*request.Limited = true
 		}
