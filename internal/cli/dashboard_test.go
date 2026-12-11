@@ -337,16 +337,62 @@ func TestDashboardServerAssetsRequireCompleteBundle(t *testing.T) {
 }
 
 func TestDashboardLogCacheRejectsCrossScopeAndUnknownVersions(t *testing.T) {
+	validV8 := `{"schema_version":8,"kind":"run","run":{"repository":"octo/api","run_id":100}}` + "\n"
 	for _, content := range []string{
 		`{"schema_version":5,"kind":"run","run":{"repository":"other/api","run_id":123}}`,
-		`{"schema_version":99,"kind":"run","run":{"repository":"octo/api","run_id":123}}`,
+		validV8 + `{"schema_version":3,"kind":"run","run":{"repository":"octo/api","run_id":123}}`,
+		validV8 + `{"schema_version":9,"kind":"run","run":{"repository":"octo/api","run_id":123}}`,
+		validV8 + `{"schema_version":9,"kind":"output_lifecycle","lifecycle":{"id":"lc-future"}}`,
+		validV8 + `{"schema_version":99,"kind":"run","run":{"repository":"octo/api","run_id":123}}`,
 		`{not JSON}`,
 	} {
 		filename := filepath.Join(t.TempDir(), "logs.jsonl")
 		writeTestFile(t, filename, content)
-		if _, err := readDashboardLogCache(filename, "octo/api"); err == nil {
+		cached, err := readDashboardLogCache(filename, "octo/api")
+		if err == nil {
 			t.Fatalf("accepted invalid cache: %s", content)
 		}
+		if len(cached.Enriched) != 0 || len(cached.Runs) != 0 || len(cached.SafeOutputs) != 0 {
+			t.Fatalf("rejected cache leaked records: %+v", cached)
+		}
+	}
+}
+
+func TestDashboardLogCacheAcceptsCurrentSchemaVersions(t *testing.T) {
+	lines := []string{
+		`{"schema_version":2,"kind":"run","run":{"repository":"octo/api","run_id":102,"run_attempt":"1","aic":1.5}}`,
+		`{"schema_version":4,"kind":"run","run":{"repository":"octo/api","run_id":104,"run_attempt":"1","aic":2.5}}`,
+		`{"schema_version":5,"kind":"run","run":{"repository":"octo/api","run_id":105,"run_attempt":"1","aic":3.5}}`,
+		`{"schema_version":6,"kind":"run","run":{"repository":"octo/api","run_id":106,"run_attempt":"1","steering_notices":[{"id":"n1"}],"steering_deliveries":[{"notice_id":"n1","conversation_id":"c1"}]}}`,
+		`{"schema_version":7,"kind":"output_lifecycle","lifecycle":{"id":"lc-1","kind":"issue"}}`,
+		`{"schema_version":7,"kind":"run","run":{"repository":"octo/api","run_id":107,"run_attempt":"1","aic":4.5}}`,
+		`{"schema_version":8,"kind":"github_api_rate_limit","rate_limit":{"total_requests_made":3}}`,
+		`{"schema_version":8,"kind":"workflow_runs","request":{"host":"github.com","repository":"octo/api"},"payload":[{"databaseId":108,"updatedAt":"2026-12-06T09:00:00Z"}]}`,
+		`{"schema_version":8,"kind":"safe_output_item","safe_output":{"run_id":108,"type":"create_issue","url":"https://github.com/octo/api/issues/1"}}`,
+		`{"schema_version":8,"kind":"run","run":{"repository":"octo/api","run_id":108,"run_attempt":"1","aic":null,"aic_coverage":"unavailable"}}`,
+		`{"schema_version":8,"kind":"run","run":{"repository":"octo/api","run_id":109,"run_attempt":"1","aic":0,"aic_coverage":"available"}}`,
+	}
+	filename := filepath.Join(t.TempDir(), "logs.jsonl")
+	writeTestFile(t, filename, strings.Join(lines, "\n")+"\n")
+	cached, err := readDashboardLogCache(filename, "octo/api")
+	if err != nil {
+		t.Fatalf("rejected supported gh-aw cache versions: %v", err)
+	}
+	if len(cached.Enriched) != 7 || len(cached.Runs) != 1 || len(cached.SafeOutputs) != 1 {
+		t.Fatalf("unexpected cache counts: enriched=%d runs=%d safe_outputs=%d",
+			len(cached.Enriched), len(cached.Runs), len(cached.SafeOutputs))
+	}
+	if notices, ok := cached.Enriched["106"]["steering_notices"].([]any); !ok || len(notices) != 1 {
+		t.Fatalf("v6 steering_notices lost: %+v", cached.Enriched["106"])
+	}
+	if deliveries, ok := cached.Enriched["106"]["steering_deliveries"].([]any); !ok || len(deliveries) != 1 {
+		t.Fatalf("v6 steering_deliveries lost: %+v", cached.Enriched["106"])
+	}
+	if cached.Enriched["108"]["aic_coverage"] != "unavailable" || cached.Enriched["108"]["aic"] != nil {
+		t.Fatalf("v8 unavailable aic fields altered: %+v", cached.Enriched["108"])
+	}
+	if cached.Enriched["109"]["aic_coverage"] != "available" || cached.Enriched["109"]["aic"] != float64(0) {
+		t.Fatalf("v8 zero aic fields altered: %+v", cached.Enriched["109"])
 	}
 }
 

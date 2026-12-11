@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"maps"
+	"math"
 	"os"
 	"path"
 	"reflect"
@@ -122,6 +124,7 @@ func hydrateDashboardEvidence(ctx context.Context, evidence []dashboardRepositor
 				for key, field := range enriched {
 					value[key] = field
 				}
+				adaptDashboardRunPayload(value)
 			}
 			for from, to := range map[string]string{
 				"createdAt": "created_at", "startedAt": "started_at", "updatedAt": "updated_at",
@@ -211,6 +214,47 @@ func hydrateDashboardEvidence(ctx context.Context, evidence []dashboardRepositor
 		}
 	}
 	return result, nil
+}
+
+func adaptDashboardRunPayload(value map[string]any) {
+	rawCoverage, hasCoverage := value["aic_coverage"]
+	delete(value, "aic_coverage")
+	if !hasCoverage {
+		return
+	}
+	coverageText, isString := rawCoverage.(string)
+	coverage := strings.ToLower(strings.TrimSpace(coverageText))
+	// Strip gh-aw summary AIC so explicit v8 coverage controls summary fallback
+	// while independently observed unified-session artifact usage can still apply.
+	if summary, ok := value["token_usage_summary"].(map[string]any); ok {
+		cloned := maps.Clone(summary)
+		delete(cloned, "total_aic")
+		delete(cloned, "aic_found")
+		if len(cloned) == 0 {
+			delete(value, "token_usage_summary")
+		} else {
+			value["token_usage_summary"] = cloned
+		}
+	}
+	if !isString || coverage != "available" || !dashboardFiniteNumber(value["aic"]) {
+		delete(value, "aic")
+	}
+}
+
+func dashboardFiniteNumber(value any) bool {
+	var parsed float64
+	switch value := value.(type) {
+	case float64:
+		parsed = value
+	case json.Number:
+		var err error
+		if parsed, err = value.Float64(); err != nil {
+			return false
+		}
+	default:
+		return false
+	}
+	return !math.IsNaN(parsed) && !math.IsInf(parsed, 0)
 }
 
 func dashboardSafeOutputMatchesAttempt(item, enriched map[string]any, attempt int) bool {
