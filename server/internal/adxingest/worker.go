@@ -216,13 +216,15 @@ func (w *Worker) Step(ctx context.Context) (more bool, err error) {
 			return false, err
 		}
 	}
-	if !slices.Contains(w.config.RepositoryIDs, state.Pending.RepositoryID) {
+	switch checkPending(w.config.RepositoryIDs, *state.Pending, state.PendingSince, time.Now()) {
+	case pendingOutOfScope:
+		exportLog.Printf("ADX pending export rejected: reason=out_of_scope")
 		return false, errors.New("ADX pending export is outside configured scope")
-	}
-	if state.PendingSince.IsZero() {
+	case pendingMissingClock:
+		exportLog.Printf("ADX pending export rejected: reason=missing_retention_clock")
 		return false, errors.New("ADX pending export is missing its retention clock")
-	}
-	if time.Since(state.PendingSince) > 7*24*time.Hour {
+	case pendingExpired:
+		exportLog.Printf("ADX pending export expired: gaps=%d", state.GapCount+1)
 		state.GapCount++
 		state.LastGapRunID, state.LastGapRevision = state.Pending.RunID, state.Pending.Revision
 		state.After, state.Pending = state.Pending.RunID, nil
@@ -243,6 +245,34 @@ func (w *Worker) Step(ctx context.Context) (more bool, err error) {
 	w.counter(ctx, "adxExported")
 	exportLog.Print("event=adx-export status=completed")
 	return true, nil
+}
+
+// pendingRetention is how long an undelivered export is retained before it is
+// recorded as a gap.
+const pendingRetention = 7 * 24 * time.Hour
+
+type pendingStatus int
+
+const (
+	pendingReady pendingStatus = iota
+	pendingOutOfScope
+	pendingMissingClock
+	pendingExpired
+)
+
+// checkPending decides whether a persisted pending export may still be
+// delivered: it must be inside the configured repository scope, carry a
+// retention clock, and not be older than pendingRetention at now.
+func checkPending(repositoryIDs []string, pending Projection, since, now time.Time) pendingStatus {
+	switch {
+	case !slices.Contains(repositoryIDs, pending.RepositoryID):
+		return pendingOutOfScope
+	case since.IsZero():
+		return pendingMissingClock
+	case now.Sub(since) > pendingRetention:
+		return pendingExpired
+	}
+	return pendingReady
 }
 
 func (w *Worker) save(ctx context.Context, state deliveryState) error {

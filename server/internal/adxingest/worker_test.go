@@ -262,3 +262,28 @@ func TestWorkerExpiresPendingPayloadAsDurableGap(t *testing.T) {
 		t.Fatal("expired delivery was not reported independently")
 	}
 }
+
+func TestCheckPendingClassifiesPendingExports(t *testing.T) {
+	now := time.Date(2026, 1, 15, 12, 0, 0, 0, time.UTC)
+	scope := []string{"1", "2"}
+	tests := []struct {
+		name    string
+		pending Projection
+		since   time.Time
+		want    pendingStatus
+	}{
+		{"out of scope", Projection{RepositoryID: "3"}, now, pendingOutOfScope},
+		{"out of scope wins over missing clock", Projection{RepositoryID: "3"}, time.Time{}, pendingOutOfScope},
+		{"missing clock", Projection{RepositoryID: "1"}, time.Time{}, pendingMissingClock},
+		{"fresh", Projection{RepositoryID: "2"}, now.Add(-time.Hour), pendingReady},
+		{"exactly at retention", Projection{RepositoryID: "1"}, now.Add(-pendingRetention), pendingReady},
+		{"just past retention", Projection{RepositoryID: "1"}, now.Add(-pendingRetention - time.Nanosecond), pendingExpired},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if got := checkPending(scope, test.pending, test.since, now); got != test.want {
+				t.Fatalf("checkPending = %d, want %d", got, test.want)
+			}
+		})
+	}
+}
