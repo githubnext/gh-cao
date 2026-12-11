@@ -79,6 +79,44 @@ describe('reset-dashboard-control debug logging', () => {
     control.remove();
   });
 
+  it('logs app cache clearing with only the owned-cache count', async () => {
+    const { clearDashboardAppCaches, output } = await loadWithDebug('?debug=reset-dashboard-control');
+    const cacheStorage = {
+      keys: vi.fn(async () => ['central-agentic-ops-dashboard-app-secret-build', 'other-site-cache']),
+      delete: vi.fn(async () => true)
+    };
+    await clearDashboardAppCaches(/** @type {CacheStorage} */ (/** @type {unknown} */ (cacheStorage)));
+    await expect(clearDashboardAppCaches(/** @type {CacheStorage} */ (/** @type {unknown} */ (null)))).rejects.toThrow();
+    expect(ownCalls(output)).toEqual([
+      ['[cao:reset-dashboard-control]', { event: 'app-caches-cleared', status: 'succeeded', deletedCount: 1 }],
+      ['[cao:reset-dashboard-control]', { event: 'app-caches-cleared', status: 'unavailable' }]
+    ]);
+    expect(JSON.stringify(output.debug.mock.calls)).not.toMatch(/secret|other-site/);
+  });
+
+  it('logs a failed reset click by sanitized error name without the message', async () => {
+    const { renderResetDashboardControl, output } = await loadWithDebug('?debug=reset-dashboard-control');
+    const failing = /** @type {IDBFactory} */ (/** @type {unknown} */ ({
+      deleteDatabase: () => { throw new TypeError('secret failure detail'); }
+    }));
+    const control = renderResetDashboardControl({ storage: localStorage, indexedDB: failing, reload: vi.fn() });
+    document.body.append(control);
+    /** @type {HTMLButtonElement} */ (control.querySelector('.reset-dashboard-confirm')).click();
+    await vi.waitFor(() => expect(ownCalls(output).map(([, payload]) => payload)).toContainEqual(
+      { event: 'reset-control-failed', clearApp: false, errorName: 'TypeError' }
+    ));
+    expect(JSON.stringify(output.debug.mock.calls)).not.toContain('secret');
+    control.remove();
+  });
+
+  it('does not log cache clearing or click failures when disabled', async () => {
+    const { clearDashboardAppCaches, output } = await loadWithDebug('');
+    await clearDashboardAppCaches(/** @type {CacheStorage} */ (/** @type {unknown} */ ({
+      keys: async () => [], delete: async () => true
+    })));
+    expect(output.debug).not.toHaveBeenCalled();
+  });
+
   it('is excluded by a negative pattern', async () => {
     const { resetLocalDashboardData, output } = await loadWithDebug('?debug=*,-reset-dashboard-control');
     await resetLocalDashboardData(localStorage, indexedDB);
