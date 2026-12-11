@@ -1,30 +1,7 @@
 {
  "source_sha": "d077238",
- "next_category": "artifact transfer and Pages packaging",
+ "next_category": "scheduling, concurrency, and avoidable rebuilds",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-11T11:53:39Z",
-   "worker_run_id": "48776707999",
-   "correlation_id": "48775878264-5911",
-   "category": "artifact transfer and Pages packaging",
-   "evidence_run_ids": [
-    "48721164960",
-    "48710832606",
-    "48705238141",
-    "48705145527",
-    "48698940156",
-    "48691088881",
-    "48690292079",
-    "48608451950",
-    "48579606344",
-    "48574500727",
-    "48512128957",
-    "48504508376",
-    "48504434820"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged since 10:20Z). Window: 48721164960 .. 48504434820 (latest 20 completed; 13 success; excluded 48598710949 attempt-1 Pages 500 and attempt-2 deploy-only rerun, 48620098454 and 48512172389 media-gate failures, cancelled 48690969644, 48690944727, 48690624782, 48690456525). Live at evaluation: no docs.yml run newer than 48721164960; main == source a238aa3 (compare identical). Stored rows recomputed (median/p90 unchanged): removable 9/18 s, evidence upload 9/12 s, combined median 21 s = 3.4 pct of exec median 609 s; 60 s and 15 pct (91.35 s) gates unmet; Deploy Pages (GitHub-managed) median 7 s, p90 27. Jobs API spot check 48721164960 matches stored row. Open self-care:docs-build-time-investigator issues: #22341 only (OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z; capture topic, not re-proposed). No suggestion; next_category advanced to scheduling, concurrency, and avoidable rebuilds."
-  },
   {
    "evaluated_at": "2026-12-11T12:27:12Z",
    "worker_run_id": "48781677230",
@@ -664,6 +641,29 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window: latest 20 completed docs.yml runs, 48873413550 (push, d077238, 2026-12-11T20:52:55Z) .. 48512172389 (push, b9427d0, failure, excluded); 13 success analysed; excluded 48598710949 (attempt-2 deploy-only rerun), 48620098454 and 48512172389 (failures), cancelled 48690969644, 48690944727, 48690624782, 48690456525. Live at 21:34Z: main d077238 == source; no docs.yml run in progress; only queued run is stale 37642403569 (2026-10-07, outside window). Newest run Jobs API spot check 48873413550 matches stored row (build 840 s, capture 261 s, deploy 27 s). Recomputed from run_timings: exec median 609 s, capture median 274 s (p90 359 nearest-rank; 45 pct of exec median), build synthetic demo median 2 s; 15 pct gate 91.35 s and 60 s gate unmet. Capture gate remains covered by OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z, re-read this run); not re-proposed. Watch only: single-load dual-scheme capture (per-navigation split unmeasured; job logs 403 DIFC). No suggestion; next_category advanced to artifact transfer and Pages packaging."
+  },
+  {
+   "evaluated_at": "2026-12-11T21:53:08Z",
+   "worker_run_id": "48883033914",
+   "correlation_id": "48882197134-5941",
+   "category": "artifact transfer and Pages packaging",
+   "evidence_run_ids": [
+    "48873413550",
+    "48811585137",
+    "48784127470",
+    "48721164960",
+    "48710832606",
+    "48705238141",
+    "48705145527",
+    "48698940156",
+    "48691088881",
+    "48690292079",
+    "48608451950",
+    "48579606344",
+    "48574500727"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged since 18:41Z). Window: latest 20 completed docs.yml runs 48873413550 (push, d077238, 2026-12-11T20:52Z) .. 48512172389 (push, b9427d0, 2026-12-10T09:12Z); 13 success analysed; excluded 48598710949 (attempt-2 deploy-only rerun), 48620098454 and 48512172389 (failures), cancelled 48690969644, 48690944727, 48690624782, 48690456525. Live at evaluation: main d077238 == source (compare identical, no docs-related commit since). Recomputed from transfer_rows (no job reads for stored rows): removable median 11 s (p90 18), evidence upload median 9 s (p90 12), combined median 21 s = 3.4 pct of exec median 609 s; 60 s and 15 pct (91.35 s) gates unmet; Deploy Pages (GitHub-managed) median 7 s, p90 23, max 69. Jobs API spot check 48873413550 matches stored row (handoff 4, Configure Pages 0, Upload 2, deploy Set up 1, evidence 9). Open investigator issues: #22341 only (OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z; capture topic, not re-proposed). No suggestion; next_category advanced to scheduling, concurrency, and avoidable rebuilds."
   }
  ],
  "docs_cache_model": {
@@ -1206,11 +1206,11 @@
   "status": "build job log for 48721164960 (job 149767656903) returned HTTP 403 DIFC; not retried; sub-step split remains unmeasured"
  },
  "artifact_transfer_last_checked": {
-  "evaluated_at": "2026-12-11T18:41:24Z",
-  "worker_run_id": "48849260970",
-  "correlation_id": "48848189448-5931",
-  "source_sha": "e1f901e",
-  "window": "48811585137 .. 48512128957 (latest 20 completed; 13 success)",
+  "evaluated_at": "2026-12-11T21:53:08Z",
+  "worker_run_id": "48883033914",
+  "correlation_id": "48882197134-5941",
+  "source_sha": "d077238",
+  "window": "48873413550 .. 48512172389 (latest 20 completed; 13 success)",
   "exec_median_s": 609,
   "removable_median_s": 11,
   "removable_p90_s": 18,
@@ -1220,10 +1220,9 @@
   "combined_pct": 3.4,
   "gate_15pct_s": 91.35,
   "deploy_pages_median_s": 7,
-  "deploy_pages_p90_s": 15,
+  "deploy_pages_p90_s": 23,
   "deploy_pages_max_s": 69,
-  "verdict": "not actionable (unchanged): combined transfer and evidence upload median 21 s = 3.4 pct of exec median 609 s; 60 s and 15 pct gates unmet; Deploy Pages (GitHub-managed) not removable",
-  "note": "48811585137 stored handoff 7 s vs 4 s from job timestamps (3 s difference, immaterial)"
+  "verdict": "not actionable (unchanged): combined transfer and evidence upload median 21 s = 3.4 pct of exec median 609 s; 60 s and 15 pct gates unmet; Deploy Pages (GitHub-managed) not removable"
  },
  "astro_same_commit_schedule_reuse": {
   "verified_at": "2026-11-26T02:22:57Z",
@@ -1386,8 +1385,8 @@
   "finding": "main exact key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 07:16:28Z; no save since creation, so every window run restored it; lock files last changed 7c8faf4 (2026-11-13)"
  },
  "window_current": {
-  "set_at": "2026-12-11T21:34:00Z",
-  "worker_run_id": "48879961515",
+  "set_at": "2026-12-11T21:53:08Z",
+  "worker_run_id": "48883033914",
   "window": "48873413550 .. 48512172389 (latest 20 completed; 13 success; excluded 48598710949 attempt-2 deploy-only rerun, 48620098454 and 48512172389 failures, cancelled 48690969644, 48690944727, 48690624782, 48690456525)"
  },
  "scheduling_live_check": {
@@ -1396,9 +1395,9 @@
   "note": "Corrects the 0-of-16 avoidable-rebuild wording: d7200f9 (46083736881) matched only */aw.yml; no shared/** push in window; e895f23 matched package.json and docs/** (build-consumed). Run-level createdAt equals startedAt for waiting runs, so queue must be measured as run created to build job started, not run-level startedAt."
  },
  "compaction": {
-  "at": "2026-12-11T21:34:00Z",
-  "worker_run_id": "48879961515",
-  "note": "Kept most recent 30 evaluations; dropped oldest (11:35Z) on append"
+  "at": "2026-12-11T21:53:08Z",
+  "worker_run_id": "48883033914",
+  "note": "Kept most recent 30 evaluations; dropped oldest (2026-12-11T11:53:39Z) on append"
  },
  "live_entry_last_accessed": "2026-12-03T14:23:40Z (gh cache list at worker 47125580570; main key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B)",
  "avoidable_rebuild_resolution": {
@@ -1667,8 +1666,8 @@
    "exec_s"
   ],
   "note": "Jobs API step timestamps; removable = handoff + Configure Pages + Upload Pages artifact + deploy Set up job; evidence = Preserve documentation media evidence; completed rows immutable. Holds the current 13-success window only (older rows pruned to bound file size; their medians are in prior evaluations).",
-  "evaluated_at": "2026-12-11T21:20:56Z",
-  "worker_run_id": "48877191172",
+  "evaluated_at": "2026-12-11T21:53:08Z",
+  "worker_run_id": "48883033914",
   "summary": {
    "n": 13,
    "exec_median": 609,
