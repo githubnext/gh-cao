@@ -610,13 +610,15 @@ flowchart TB
 
 Native PostgreSQL canonical publication caps each namespace's retained Run
 subtrees at **200,000 rows per Run-owned source** and **256 MiB combined logical
-typed-row bytes** (dashboard-data §37). The per-bundle row guard is enforced in
-`server/internal/postgresx/run_bundles.go` (`query.MaxInputRows`). Namespace-wide
-aggregate row totals and the byte envelope were not located in the reviewed
-publication path, so they remain specified limits rather than verified guards.
-Both are admission envelopes, not physical PostgreSQL disk, index overhead,
-peak transaction memory, or RSS budgets. Frozen statistical bundles have their
-separate record/byte envelopes.
+typed-row bytes** (dashboard-data §37). With the default limits, `capRunSubtrees`
+in `server/internal/postgresx/run_capacity.go` sums these measures newest-first
+across the namespace and evicts the oldest Run subtrees that exceed them, in the
+same transaction as the owning write. Each publication is also bounded by
+`validateRunBundles` in `server/internal/postgresx/run_bundles.go`: at most 16
+Runs, 200,000 rows per Run-owned source, and 500,000 aggregate rows across the
+bundle. These are admission envelopes, not physical PostgreSQL disk, index
+overhead, peak transaction memory, or RSS budgets. Frozen statistical bundles
+have their separate record/byte envelopes.
 Bounded batches, cancellation, deadlines, pagination, and query-plan budgets
 contain the blast radius; they do not prove throughput.
 
