@@ -1027,6 +1027,9 @@ func TestDashboardExactAttemptVerificationAndCleanStagingRecovery(t *testing.T) 
 
 	baseGH := dashboardTestGH(t, now)
 	attempt2GH := func(ctx context.Context, args ...string) (string, string, error) {
+		if strings.HasPrefix(args[len(args)-1], "repos/octo/api/actions/runs/123/artifacts?") {
+			return `{"total_count":1,"artifacts":[{"name":"usage","expired":false}]}`, "", nil
+		}
 		if len(args) >= 2 && args[0] == "run" && args[1] == "list" {
 			content, err := json.Marshal([]map[string]any{{
 				"databaseId": 123, "workflowDatabaseId": 42, "attempt": 2,
@@ -1079,7 +1082,28 @@ func TestDashboardExactAttemptVerificationAndCleanStagingRecovery(t *testing.T) 
 		}
 	}
 
-	// Pass 2: retry through clean staging recovers verified attempt-2 usage, promotes
+	// Confirm the remote artifact exists, then make its retry due without sleeping.
+	if _, err := collectDashboard(t.Context(), []string{"octo/api"}, cache, options, attempt2GH, func(context.Context, dashboardLogRequest) error {
+		t.Fatal("presence check should back off before retrying downloads")
+		return nil
+	}); err != nil {
+		t.Fatalf("presence check failed: %v", err)
+	}
+	attempts, err := readDashboardArtifactState(cache, "octo/api", now.Add(-dashboardMaximumWindow))
+	if err != nil {
+		t.Fatal(err)
+	}
+	outcome := attempts["123:2"]
+	if !dashboardAttemptInBackoff(outcome, time.Now()) {
+		t.Fatalf("unverified attempt with present usage should remain retryable: %+v", outcome)
+	}
+	outcome.NextRetryAt = now.Add(-time.Minute).Format(time.RFC3339Nano)
+	attempts["123:2"] = outcome
+	if err := writeDashboardArtifactState(cache, "octo/api", attempts, now.Add(-dashboardMaximumWindow)); err != nil {
+		t.Fatal(err)
+	}
+
+	// Retry through clean staging recovers verified attempt-2 usage, promotes
 	// it over stale attempt-1 on disk, and preserves earlier retained run 501.
 	recoveryCalls := 0
 	recoveryLogs := func(_ context.Context, request dashboardLogRequest) error {
