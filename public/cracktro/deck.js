@@ -36,7 +36,7 @@
   const BLUE_INK = [121, 192, 255];
   const THEME = {
     title: { base: [6, 12, 26], pal: ["#071a3b", "#07142e", "#051229", "#0a1e40"], grid: [...BLUE_INK, 0.035, 0.08],
-      pattern: "lines", cell: 40, ang: 0, drift: 0.6, accent: BLUE, prog: [0] },
+      pattern: "lines", cell: 40, ang: 0, drift: 0.6, accent: BLUE, music: "title", prog: [0] },
     // Frozen band: authored values kept exactly; skins may not recolour it.
     intro: {
       base: [9, 14, 12],
@@ -49,21 +49,24 @@
       fixed: ["base", "pal", "grid", "accent", "cell", "ang"],
     },
     product: { base: [8, 13, 23], pal: ["#071733", "#071226", "#051125", "#091a39"], grid: [...BLUE_INK, 0.03, 0.065],
-      pattern: "grid", cell: 32, ang: 0, accent: BLUE, prog: [0] },
+      pattern: "grid", cell: 32, ang: 0, accent: BLUE, music: "product", prog: [0, 2, 5, 7, 3] },
     inspiration: { base: [17, 14, 8], pal: ["#1e170b", "#181207", "#21190a", "#141007"], grid: [227, 179, 65, 0, 0],
-      pattern: "none", cell: 40, ang: 0, glow: 0.9, drift: 0.4, accent: ["#e3b341", "#d29922", "#f8e3a1", "#9e6a03"], prog: [0] },
+      pattern: "none", cell: 40, ang: 0, glow: 0.9, drift: 0.4, accent: ["#e3b341", "#d29922", "#f8e3a1", "#9e6a03"], music: "inspiration", prog: [0] },
     selfcare: { base: [13, 10, 25], pal: ["#190f35", "#140c2e", "#170c33", "#1e123d"], grid: [210, 168, 255, 0.03, 0.075],
-      pattern: "lines", cell: 24, ang: 0, accent: ["#d2a8ff", "#a371f7", "#eddeff", "#6e40c9"], prog: [0] },
+      pattern: "lines", cell: 24, ang: 0, accent: ["#d2a8ff", "#a371f7", "#eddeff", "#6e40c9"], music: "selfcare", prog: [0, 2, 3, 5, 7, 5] },
     dashboard: { base: [6, 14, 24], pal: ["#07192e", "#051729", "#081e35", "#051324"], grid: [...BLUE_INK, 0.035, 0.08],
-      pattern: "grid", cell: 24, ang: 0, accent: ["#79c0ff", "#58a6ff", "#cae8ff", "#1f6feb"], prog: [0] },
+      pattern: "grid", cell: 24, ang: 0, accent: ["#79c0ff", "#58a6ff", "#cae8ff", "#1f6feb"], music: "dashboard", prog: [0, 2, 5, 3] },
+    // Rendered experience, accessibility, Primer brand and Pages health: a calm teal, measured dots.
+    experience: { base: [6, 16, 20], pal: ["#08242b", "#071d23", "#0a2a31", "#061a1f"], grid: [86, 212, 221, 0.03, 0.075],
+      pattern: "dots", cell: 28, ang: 0, drift: 0.5, accent: ["#56d4dd", "#39c5cf", "#b3f0ff", "#1b7c83"], music: "experience", prog: [0, 2, 4, 2] },
     docs: { base: [10, 13, 21], pal: ["#0c1526", "#0a1222", "#0f182b", "#09101e"], grid: [165, 214, 255, 0.025, 0.06],
-      pattern: "lines", cell: 36, ang: 0, drift: 0.5, accent: ["#a5d6ff", "#58a6ff", "#ddf4ff", "#1f6feb"], prog: [0] },
+      pattern: "lines", cell: 36, ang: 0, drift: 0.5, accent: ["#a5d6ff", "#58a6ff", "#ddf4ff", "#1f6feb"], music: "docs", prog: [0, 3, 5, 2] },
     server: { base: [7, 12, 20], pal: ["#071629", "#071324", "#09192f", "#051122"], grid: [88, 166, 255, 0.025, 0.06],
-      pattern: "grid", cell: 48, ang: 0, drift: 0.4, accent: ["#58a6ff", "#388bfd", "#cae8ff", "#0d419d"], prog: [0] },
+      pattern: "grid", cell: 48, ang: 0, drift: 0.4, accent: ["#58a6ff", "#388bfd", "#cae8ff", "#0d419d"], music: "server", prog: [0, -2, 3, 5] },
     results: { base: [7, 16, 13], pal: ["#092114", "#071d0f", "#081910", "#05160d"], grid: [126, 231, 135, 0.02, 0.035],
-      pattern: "dots", cell: 24, ang: 0, accent: ["#7ee787", "#3fb950", "#aff5b4", "#238636"], prog: [0] },
+      pattern: "dots", cell: 24, ang: 0, accent: ["#7ee787", "#3fb950", "#aff5b4", "#238636"], music: "results", prog: [0, 2, 5, 7] },
     finale: { base: [6, 12, 26], pal: ["#071a3b", "#07142e", "#051229", "#0a1e40"], grid: [...BLUE_INK, 0.035, 0.08],
-      pattern: "lines", cell: 40, ang: 0, drift: 0.6, accent: BLUE, prog: [0] },
+      pattern: "lines", cell: 40, ang: 0, drift: 0.6, accent: BLUE, music: "finale", prog: [0] },
   };
   const SKINS = {
     cao: {
@@ -98,6 +101,35 @@
     },
   };
 
+  // ---------- sound: calm D dorian at 88 bpm; soft pads, muted plucks and the self-care 20-minute tick ----------
+  // One short phrase per band (THEME[*].music), transposed by THEME[*].prog as the band advances; title and finale
+  // bookend on the same chord. Volumes stay low; the runtime owns mute (persisted), the per-slide bus and the
+  // break-timer clock. Fields: runtime.d.ts SynthDef and SynthEvent. The frozen intro band keeps whoosh only.
+  const BEAT = 60 / 88;
+  const pluck = (notes, at = 0, vol = 0.03) => notes.map((note, i) => ({ voice: "tone", note, at: at + i * BEAT / 2,
+    dur: 0.35, vol, cutoff: 1400, type: "triangle" }));
+  const pad = (note, dur = 4 * BEAT, vol = 0.022, at = 0) => ({ voice: "pad", note, at, dur, vol });
+  // The orchestrator's heartbeat: a soft, regular tick like a duty roster's clock.
+  const tick = (beats, at = 0) => Array.from({ length: beats }, (_, i) => ({ voice: "click", at: at + i * BEAT,
+    hz: i % 4 ? 2600 : 3400, vol: i % 4 ? 0.012 : 0.02, q: 8 }));
+  const MUSIC = {
+    title: [pad([50, 57, 62, 65]), ...pluck([62, 65, 69, 72], BEAT), { voice: "bell", note: 81, at: 3 * BEAT, vol: 0.025 }],
+    product: [pad([50, 57, 64]), ...pluck([62, 64, 65, 69], BEAT / 2)],
+    inspiration: [pad([53, 60, 64, 69], 5 * BEAT, 0.024), { voice: "bell", note: [76, 81], every: BEAT, at: BEAT, vol: 0.022 }],
+    selfcare: [...tick(8), pad([50, 57, 60, 65], 6 * BEAT, 0.018), ...pluck([69, 71, 72], 2 * BEAT, 0.022),
+      { voice: "bell", note: 86, at: 4 * BEAT, vol: 0.018 }],
+    dashboard: [pad([50, 57, 64, 69], 4 * BEAT, 0.02), ...pluck([62, 69, 64, 71], BEAT / 2, 0.026)],
+    experience: [pad([55, 62, 66, 71], 4 * BEAT, 0.02), { voice: "bell", note: [74, 79, 83], every: BEAT / 2, at: BEAT, vol: 0.02 }],
+    docs: [pad([48, 55, 62, 67], 4 * BEAT, 0.02), ...pluck([67, 69, 72], BEAT, 0.024)],
+    server: [{ voice: "osc", type: "sine", note: 38, dur: 4 * BEAT, vol: 0.03, attack: 0.4 }, pad([50, 57, 60], 4 * BEAT, 0.018),
+      ...pluck([62, 60, 57], 2 * BEAT, 0.022)],
+    results: [pad([50, 57, 62, 66], 4 * BEAT, 0.024), ...pluck([62, 66, 69, 74], BEAT / 2, 0.03),
+      { voice: "bell", note: 78, at: 3 * BEAT, vol: 0.025 }],
+    finale: [pad([50, 57, 62, 65, 69], 6 * BEAT, 0.026), ...pluck([74, 72, 69, 65, 62], BEAT, 0.026),
+      { voice: "bell", note: [74, 81], every: BEAT, at: 4 * BEAT, vol: 0.025 }],
+  };
+  const sound = window.CracktroDeck.synth({ muted: true, music: MUSIC, sounds: {} });
+
   create({
     width: 1920,
     height: 1080,
@@ -105,6 +137,7 @@
     themes: THEME,
     skins: SKINS,
     skin: "cao",
+    sound,
     type: {
       sans: '"Mona Sans", -apple-system, "Segoe UI", sans-serif',
       mono: '"Monaspace Neon", ui-monospace, Menlo, monospace',
