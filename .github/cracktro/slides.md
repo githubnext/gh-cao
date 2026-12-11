@@ -709,20 +709,53 @@ CAO, Dashboard code health, self-care-code-improvement, Trace across panels
 - Dashboard UI code accumulates duplicated constructs (markup, helpers) across components, raising change cost and drift.
 - The code-quality worker merged 156 of 175 PRs before October, then 0 in this window: 1,132 of 1,704 runs fail at the "Validate dashboard baseline" step, before the agent runs.
 
-### Thirty-seven view-reuse PRs merged before October; since then no run gets past install {#dashboard-language-refactor}
+### An investigator blamed the install step; 1,685 of 1,704 view-reuse runs stop at the baseline check {#dashboard-language-refactor}
 
 #### Summary
 
-The view-reuse worker merged 37 of 57 PRs until mid-October; in this window 0 of 1,704 runs succeeded, all stopping at dependency install before the agent starts.
+The view-reuse worker merged 37 of 57 PRs, the last on October 3, and opened none from November 11 to December 11. An automated investigator said its runs fail at dependency install, but step metadata for all 1,704 runs shows 1,685 stopping at the "Validate dashboard baseline" step and only 4 at install, so the agent never started.
 
 #### Keywords
 
-CAO, Dashboard code health, self-care-dashboard-language-refactor, Side-by-side race
+CAO, Dashboard code health, self-care-dashboard-language-refactor, view reuse, Dashboard Language, failure investigator, misdiagnosis, pre-agent steps, Validate dashboard baseline, install, step metadata, unit chart, strike-out, Side-by-side race, show evidence
 
 #### Captions
 
-- Over-specialized dashboard views hard-code layout/query logic instead of reusing Dashboard Language subcomponents.
-- The view-reuse worker merged 37 of 57 PRs until mid-October; in this window 0 of 1,704 runs succeeded, all stopping at dependency install before the agent starts.
+- The view-reuse worker turns hard-coded dashboard views into reusable Dashboard Language parts. How did it do?
+- Fifty-seven pull requests between September and mid-October, thirty-seven merged. Then nothing this month, across 1,704 runs.
+- What stopped it?
+- An automated investigator said the install step fails. It looked at three runs and couldn't read their logs.
+- Was it right?
+- No. Count the failing step for every run: 1,685 stop at the baseline test check, only 4 at install. Two of its own three runs passed install.
+- So the fix it asked for would have changed nothing.
+- Right. Check where every run stops before naming a cause. Why the baseline fails is still unknown, and runs aren't work.
+
+#### Steps
+
+- Left lane: 57 view-reuse pull requests fill in as dots, 50 in a Sep 4–9 burst and 7 more to Oct 15; 37 merged, the last on Oct 3.
+- Right lane: Nov 11 → Dec 11 shows 1,704 runs and 0 pull requests, and the four pre-agent steps each run must pass before the Copilot agent.
+- The investigator's verdict from issue #21533 pins to the Install step: "the agent job fails at Install dashboard dependencies", from 3 runs with unreadable logs.
+- The verdict is struck out: step counts show 1,685 runs stopped at Validate dashboard baseline and 4 at install; two of the three cited runs passed install.
+- The footer states the lesson and limits: logs not read, the baseline cause unknown, no runs Dec 4–8, runs are not work.
+
+#### Reading
+
+deck
+
+#### Visualization
+
+slide-type: data
+analytical-intent: comparison, part-to-whole
+narrative-pattern: contrast, reveal
+techniques: unit-chart, flow-diagram
+composition: juxtaposed
+animation: progressive-reveal, staged-transition
+devices: annotation, highlight, direct-labels, evidence-drill
+
+#### Evidence
+
+verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
+config: .github/workflows/self-care-dashboard-language-refactor.md
 
 ### The performance worker reports "incomplete" rather than inventing a Lighthouse score {#dashboard-performance}
 
