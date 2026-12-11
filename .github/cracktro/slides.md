@@ -764,16 +764,45 @@ CAO, Results, band header
 
 #### Summary
 
-Every self-care PR arrives as a labelled draft; reviewers merged 177 of 223 and closed 26, with a median of 3.0 hours from draft to merge.
+Every self-care PR arrives as a labelled draft; of 223 opened from 2026-11-11 to 2026-12-11, reviewers merged 175 and closed 44 (4 still open), with a median of 2.9 hours from draft to merge.
 
 #### Keywords
 
-CAO, Results, self-care, Swimlane hand-off loop
+CAO, Results, self-care, hand-off, draft pull request, human review, time to merge, skip-if-match, safe outputs, Swimlane hand-off loop
 
 #### Captions
 
-- Who decides?
-- Every self-care PR arrives as a labelled draft; reviewers merged 177 of 223 and closed 26, with a median of 3.0 hours from draft to merge.
+- Who decides whether an agent's change lands?
+- A worker can only open a draft, labelled with its own name. 19 of 22 workers do; 3 file issues only.
+- Of 223 drafts in a month, people merged 175 and closed 44.
+- Half the merges came within three hours; only 9 waited more than a day.
+- Each decision frees the worker to propose again. Merged is not yet adopted.
+
+#### Steps
+
+- 0: worker → draft PR lane lit; 22 worker tiles, 19 green
+- 1: outcome bar 175 merged / 44 closed / 4 open
+- 2: merged split by speed, median 2.9 h marker
+- 3: skip-if-match loop back to the worker; caveat and cohort evidence
+
+#### Reading
+
+deck
+
+#### Visualization
+
+slide-type: diagram
+analytical-intent: flow, part-to-whole, distribution
+narrative-pattern: reveal
+techniques: swimlane, flow-diagram, stacked-bar, unit-chart
+composition: juxtaposed
+animation: progressive-reveal, custom:travelling-packet
+devices: direct-labels, highlight, annotation, evidence-drill
+
+#### Evidence
+
+verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
+config: .github/workflows/self-care-dashboard-debug-logging.md
 
 ### Policy keeps the agents’ reach to one repository {#self-care-guardrails}
 
