@@ -2,6 +2,7 @@ package collect
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
@@ -106,5 +107,42 @@ func TestNativeLifecycleRepairUsesDailyStalenessCutoff(t *testing.T) {
 	}
 	if store.before.IsZero() || time.Since(store.before) < 23*time.Hour {
 		t.Fatalf("repair cutoff = %s", store.before)
+	}
+}
+
+func TestLifecycleRefreshCutoff(t *testing.T) {
+	now := time.Date(2026, 3, 1, 12, 0, 0, 0, time.FixedZone("offset", 3600))
+	if got := lifecycleRefreshCutoff(now, 6*time.Hour, false); !got.Equal(now.Add(-6*time.Hour)) || got.Location() != time.UTC {
+		t.Fatalf("stale cutoff = %s", got)
+	}
+	if got := lifecycleRefreshCutoff(now, 6*time.Hour, true); !got.IsZero() {
+		t.Fatalf("forced cutoff = %s, want zero", got)
+	}
+}
+
+func TestLifecycleTargetRequiresEnrollmentScope(t *testing.T) {
+	scope := collectnative.EnrollmentScope{Repository: "octo/api", InstallationID: 1, Epoch: 1}
+	target, err := lifecycleTarget("https://github.com/Octo/API/pull/9", scope)
+	if err != nil || target.Repository != "octo/api" || target.Number != 9 || !target.PullRequest {
+		t.Fatalf("in-scope target = %+v, %v", target, err)
+	}
+	for _, raw := range []string{
+		"https://github.com/octo/other/issues/9",
+		"https://github.com/octo/api/issues/0",
+		"http://github.com/octo/api/issues/9",
+		"not a url",
+	} {
+		if _, err := lifecycleTarget(raw, scope); !errors.Is(err, collectnative.ErrIdentity) {
+			t.Fatalf("lifecycleTarget(%q) error = %v, want ErrIdentity", raw, err)
+		}
+	}
+}
+
+func TestRequireAuthoritativeOutcome(t *testing.T) {
+	if err := requireAuthoritativeOutcome(mining.Outcome{Source: "github-api"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := requireAuthoritativeOutcome(mining.Outcome{Source: "webhook"}); err == nil {
+		t.Fatal("non-API outcome must be rejected")
 	}
 }

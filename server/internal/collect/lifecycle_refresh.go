@@ -8,8 +8,11 @@ import (
 
 	"github.com/githubnext/gh-cao/server/internal/collectnative"
 	"github.com/githubnext/gh-cao/server/internal/githubquota"
+	"github.com/githubnext/gh-cao/server/internal/logger"
 	"github.com/githubnext/gh-cao/server/internal/mining"
 )
+
+var lifecycleLog = logger.New("cao:collect:lifecycle")
 
 const (
 	defaultLifecycleRefreshInterval = 24 * time.Hour
@@ -77,18 +80,16 @@ func (s NativeLifecycleService) Refresh(
 	if err := s.validate(); err != nil {
 		return false, err
 	}
-	before := time.Now().UTC().Add(-s.interval())
-	if force {
-		before = time.Time{}
-	}
+	before := lifecycleRefreshCutoff(time.Now(), s.interval(), force)
 	targets, more, err := s.Store.LifecycleRefreshTargets(ctx, scope, before, s.batchSize())
 	if err != nil {
 		return false, err
 	}
-	for _, raw := range targets {
-		target, err := mining.ParseTarget(raw)
-		if err != nil || target.Repository != scope.Repository {
-			return false, collectnative.ErrIdentity
+	for refreshed, raw := range targets {
+		target, err := lifecycleTarget(raw, scope)
+		if err != nil {
+			lifecycleLog.Printf("lifecycle refresh rejected: reason=target_identity refreshed=%d", refreshed)
+			return false, err
 		}
 		reservation, err := reserveCollectionQuota(ctx, s.Quota, s.QuotaApp, scope.InstallationID, s.Client)
 		if err != nil {
@@ -101,12 +102,42 @@ func (s NativeLifecycleService) Refresh(
 		if readErr != nil {
 			return false, readErr
 		}
-		if outcome.Source != "github-api" {
-			return false, errors.New("lifecycle refresh requires authoritative GitHub API evidence")
+		if err := requireAuthoritativeOutcome(outcome); err != nil {
+			lifecycleLog.Printf("lifecycle refresh rejected: reason=non_authoritative_source refreshed=%d", refreshed)
+			return false, err
 		}
 		if err := s.Store.RecordOutcome(ctx, scope, outcome); err != nil {
 			return false, err
 		}
 	}
+	lifecycleLog.Printf("lifecycle refresh completed: refreshed=%d more=%t forced=%t", len(targets), more, force)
 	return more, nil
+}
+
+// lifecycleRefreshCutoff returns the staleness boundary before which targets
+// are re-read; a forced refresh has no boundary and re-reads every target.
+func lifecycleRefreshCutoff(now time.Time, interval time.Duration, force bool) time.Time {
+	if force {
+		return time.Time{}
+	}
+	return now.UTC().Add(-interval)
+}
+
+// lifecycleTarget parses a stored target and requires it to belong to the
+// enrollment scope being refreshed.
+func lifecycleTarget(raw string, scope collectnative.EnrollmentScope) (mining.Target, error) {
+	target, err := mining.ParseTarget(raw)
+	if err != nil || target.Repository != scope.Repository {
+		return mining.Target{}, collectnative.ErrIdentity
+	}
+	return target, nil
+}
+
+// requireAuthoritativeOutcome rejects an outcome that was not read directly
+// from the GitHub API.
+func requireAuthoritativeOutcome(outcome mining.Outcome) error {
+	if outcome.Source != "github-api" {
+		return errors.New("lifecycle refresh requires authoritative GitHub API evidence")
+	}
+	return nil
 }
