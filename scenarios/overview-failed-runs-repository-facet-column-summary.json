@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "overview-failed-runs-repository-facet-column-summary",
+  "area": "overview",
+  "task": "On Overview Failed run evidence, filter by the repository facet and compare the rows and counts with the failed runs in the Runs data",
+  "persona": "On-call engineer triaging failed runs for one repository",
+  "expected": "Filtered rows and result count match the failed runs of that repository",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "failed-run-evidence-table",
+    "path": "overview-failed-runs-facet-filter",
+    "data_condition": "failures-only"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "overview-failed-runs-triage-default",
+  "status": "active",
+  "created_run_id": "48713809581",
+  "runs": [
+    {
+      "run_id": "48713809581",
+      "source_sha": "a238aa3123a8e25f5328b82c428f48cf238a4c5a",
+      "evaluated_at": "2026-12-11-04-55-00",
+      "outcome": "expected-empty",
+      "note": "Facet repo-00002 gives 5/5 rows matching 5 failures in $runs; column summaries keep whole-source distribution (expected); no error spans."
+    }
+  ]
+}
