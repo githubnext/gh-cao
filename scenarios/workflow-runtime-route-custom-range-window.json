@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "workflow-runtime-route-custom-range-window",
+  "area": "workflows",
+  "task": "Pin a custom incident time range (Apply) and open a workflow runtime page, then read the runtime health trend and Run health pie",
+  "persona": "SRE reviewing one workflow during a fixed incident window",
+  "expected": "Routed workflow page renders for any horizon, including a custom range ending before the inventory snapshot",
+  "dimensions": {
+    "time_window": "custom-range",
+    "entity": "workflow-route-record",
+    "path": "horizon-custom-range-then-workflow-runtime-route",
+    "data_condition": "window-ends-before-inventory-observed-at"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "workflow-runtime-health-window-3d-daily-observations",
+  "status": "active",
+  "created_run_id": "48699207469",
+  "runs": [
+    {
+      "run_id": "48699207469",
+      "source_sha": "28cfa7f891f3f419bea9408b20ef8ee0d120d8cb",
+      "evaluated_at": "2026-12-11-03-12-00",
+      "outcome": "fixed",
+      "note": "Custom range showed Workflow not found (workflows source windowed by @time); structural sources now unwindowed on all compile paths; verified after restart; no failing queries."
+    }
+  ]
+}

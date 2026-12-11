@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-10-16-58-00",
       "outcome": "blocked",
       "note": "Header 28->12 runs at 3d but daily-observations pie stays 28 (workflow-runtime-health-summary lacks day-bucket selection); fix is in dashboard-fragments/workflow-runs.json, outside allowed-files; no error spans."
+    },
+    {
+      "run_id": "48699207469",
+      "source_sha": "28cfa7f891f3f419bea9408b20ef8ee0d120d8cb",
+      "evaluated_at": "2026-12-11-03-12-00",
+      "outcome": "blocked",
+      "note": "Replay: header 28->12 at 3d but pie stays 28; fragment outside allowed-files; no error spans."
     }
   ]
 }
