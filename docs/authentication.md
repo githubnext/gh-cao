@@ -481,8 +481,8 @@ repository maps, follow [Configure a fine-grained token](control-plane-authentic
 
 Do not copy one broad legacy token into both new secrets. Create independent tokens with separate permission and repository ceilings:
 
-1. Run the setup preview and verify one read token per resource owner covers only the exact repositories CAO must inspect.
-2. Verify each write token covers only approved safe-output repositories. When review outputs stay in the control repository, the control repository normally is the only write destination.
+1. Run the setup preview and verify the one read token for the control repository's owner covers only the exact repositories CAO must inspect.
+2. Verify the write token covers only approved same-owner safe-output repositories. When review outputs stay in the control repository, the control repository normally is the only write destination.
 3. Run a bounded review that proves the read PAT can read all intended repositories and cannot perform a reversible write probe.
 4. Prove separately that the write PAT can perform and clean up the same probe only in an approved output repository.
 5. Confirm `GH_AW_GITHUB_AUTH_MODE=pat`, delete `GH_AW_GITHUB_TOKEN` and any legacy split-PAT secrets, then repeat the bounded review to prove neither path depended on a compatibility fallback.
