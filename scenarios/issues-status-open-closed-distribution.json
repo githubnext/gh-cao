@@ -20,13 +20,6 @@
   "created_run_id": "48224449692",
   "runs": [
     {
-      "run_id": "48248261671",
-      "source_sha": "29c8488377368d5702597ae0cfb559ad65ea197d",
-      "evaluated_at": "2026-12-09-07-45-00",
-      "outcome": "blocked",
-      "note": "Replay: still 100% Unknown; issues rows carry no lifecycle fields, no outcome.observed audits even with 2m refresh interval; RecordOutcome never updates issues rows; no UI error spans."
-    },
-    {
       "run_id": "48252594053",
       "source_sha": "29c8488377368d5702597ae0cfb559ad65ea197d",
       "evaluated_at": "2026-12-09-08-15-00",
@@ -88,6 +81,13 @@
       "evaluated_at": "2026-12-10-15-50-00",
       "outcome": "blocked",
       "note": "Replay: still 100% Unknown (13/13); issues.state NULL; collector drops github_issue_status, lifecycle host check, case-sensitive OPEN/CLOSED compare; no error spans; outside bounded verifiable fix."
+    },
+    {
+      "run_id": "48690894277",
+      "source_sha": "731d7104644ab5f4f892714c3d82cf417281cb7f",
+      "evaluated_at": "2026-12-11-01-45-00",
+      "outcome": "blocked",
+      "note": "Replay: still 100% Unknown (13/13); $issues has no state fields; simulator omits status, lifecycle host check and metadata allowlist are security boundaries; no error spans."
     }
   ]
 }

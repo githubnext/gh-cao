@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "campaigns-detail-orchestrator-inventory-vs-workflows-page",
+  "area": "campaigns",
+  "task": "Open a campaign from Campaigns, read its Insights and compare its orchestrator and worker inventory with the Workflows page",
+  "persona": "SRE lead checking that a disabled campaign's inventory matches the workflow inventory",
+  "expected": "Insights shows an honest empty state for no attempts; Campaigns and Workflows pages agree on one orchestrator and zero workers per campaign",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "campaign-orchestrator-inventory",
+    "path": "campaigns-to-insights-then-workflows",
+    "data_condition": "campaigns-disabled-orchestrator-only"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "campaigns-overview-window-switch-disabled",
+  "status": "active",
+  "created_run_id": "48690894277",
+  "runs": [
+    {
+      "run_id": "48690894277",
+      "source_sha": "731d7104644ab5f4f892714c3d82cf417281cb7f",
+      "evaluated_at": "2026-12-11-01-45-00",
+      "outcome": "expected-empty",
+      "note": "Insights empty state honest; $campaigns 3 disabled with 0 workers, $workflows lists one orchestrator per campaign on repo-00001; counts consistent; no error spans."
+    }
+  ]
+}
