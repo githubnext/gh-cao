@@ -155,16 +155,52 @@ code: internal/cli/dashboard.go
 
 #### Summary
 
-CAO follows each run to its outputs and their fate on GitHub and treats missing evidence as unknown, never as a healthy zero.
+CAO follows each run to its outputs and their fate on GitHub and treats missing evidence as unknown, never as a healthy zero. In its own SelfCare campaign from November 11 to December 11, two workers with about 1,650 green runs each ended with 50 merged PRs and 0 adopted proposals, and a five-day stretch with zero worker failures was really a stretch with no worker runs.
 
 #### Keywords
 
-CAO, The product, none, Side-by-side race
+CAO, The product, run success, outcomes, merged PRs, adoption, report incomplete, unknown not zero, missing evidence, fail closed, credential outage, side-by-side race, strike-out, show evidence
 
 #### Captions
 
-- Run success hides whether anything useful happened.
-- CAO follows each run to its outputs and their fate on GitHub and treats missing evidence as unknown, never as a healthy zero.
+- If a workflow shows green every time it runs, is it doing its job?
+- Not necessarily. Two of our own workers each ran green about sixteen hundred times last month. One got fifty pull requests merged; the other filed two proposals and neither was adopted.
+- And a third one?
+- It ran green too, filed nothing, and said twelve times that it could not finish. CAO keeps that signal instead of counting the run.
+- So what about a week with no failures at all?
+- In early December no worker failed because none ran: the scheduler failed closed on a missing credential. CAO marks that week unknown, not a healthy zero.
+
+#### Steps
+
+- Two empty lanes appear beside a case column: what the run reports, and what the evidence shows on GitHub.
+- Debug logging: 1,661 green runs, and the evidence agrees with 50 of its 64 pull requests merged.
+- Docs build-time investigator: 1,648 green runs, but 2 proposals and none adopted, so its healthy reading is struck out.
+- Dashboard review: 1,335 green runs, no review issue filed and 12 runs that reported they could not finish.
+- December 4 to 8 shows zero worker failures because no worker ran; all 352 orchestrator runs failed closed, and the cell reads unknown, not zero.
+- A closing line separates runs, outcomes and gaps.
+
+#### Reading
+
+deck
+
+#### Visualization
+
+slide-type: data
+analytical-intent: comparison, uncertainty
+narrative-pattern: contrast, reveal, anomaly
+techniques: table, big-number, custom:strike-out
+composition: juxtaposed
+animation: progressive-reveal
+devices: annotation, highlight, direct-labels, evidence-drill, predict-reveal
+continuity: Picks up the local dashboard's "missing evidence is not a zero" note and hands off to policy: evidence also decides where agents may act.
+
+#### Evidence
+
+docs: docs/architecture-at-a-glance.md
+config: .github/workflows/self-care-dashboard-debug-logging.md
+config: .github/workflows/self-care-docs-build-time-investigator.md
+config: .github/workflows/self-care-dashboard-review.md
+data: public/cracktro/refresh/cao-evidence-not-run-success.md
 
 ### Every target starts in review; live is a separate, reviewed decision {#cao-policy-review-to-live}
 
