@@ -1,20 +1,7 @@
 {
  "source_sha": "e1f901e",
- "next_category": "dependency installation and caching",
+ "next_category": "Astro documentation generation",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-11T07:41:00Z",
-   "worker_run_id": "48737598226",
-   "correlation_id": "48736774854-5898",
-   "category": "scheduling, concurrency, and avoidable rebuilds",
-   "evidence_run_ids": [
-    "48721164960",
-    "48710832606",
-    "48705238141"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged since 05:38Z, window identical). Window: latest 20 completed docs.yml runs, 48721164960 (schedule, a238aa3, 2026-12-11T05:30:22Z) .. 48504434820..."
-  },
   {
    "evaluated_at": "2026-12-11T07:58:00Z",
    "worker_run_id": "48739710109",
@@ -584,6 +571,29 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged since 15:40Z). Window: latest 20 completed docs.yml runs 48811585137 (push, e1f901e, 2026-12-11T15:16:08Z) .. 48512128957 (push, ff11233, 2026-12-10T09:12:19Z); 13 success analysed; excluded 48598710949 (attempt-1 Pages 500, attempt-2 deploy-only), 48620098454 and 48512172389 (failures), cancelled 48690969644, 48690944727, 48690624782, 48690456525. Recomputed from run_timings (no job reads): queue median 6 s, p90 197 s, 2 of 13 over 60 s; exec median 609 s, p90 758 s; 15 pct gate 91.35 s unmet; queue-only change saves 0 s of median execution; cancel-in-progress rejected again (deploy safety). Avoidable rebuilds 0: commit file lists for the 11 distinct push heads in the window (e1f901e, 42bf691, 2106e67, 0dc4fe5, 28cfa7f, 8534de1, 11efc0f, 4e3f766, a6d4e40, 00bde02, ff11233) all match docs.yml trigger paths and are build-consumed; scheduled 48721164960 is the intentional synthetic-date refresh. Live at 17:23Z: main == source e1f901e; docs.yml last changed 0af9724 (2026-12-04); newest 30 runs all completed, no docs.yml run newer than 48811585137; stale queued 37642403569 (2026-10-07) unchanged. Open self-care:docs-build-time-investigator issues: #22341 only (OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z; capture topic, not re-proposed). No suggestion; next_category advanced to dependency installation and caching."
+  },
+  {
+   "evaluated_at": "2026-12-11T17:36:19Z",
+   "worker_run_id": "48837203792",
+   "correlation_id": "48836433633-5928",
+   "category": "dependency installation and caching",
+   "evidence_run_ids": [
+    "48811585137",
+    "48784127470",
+    "48721164960",
+    "48710832606",
+    "48705238141",
+    "48705145527",
+    "48698940156",
+    "48691088881",
+    "48690292079",
+    "48608451950",
+    "48579606344",
+    "48574500727",
+    "48512128957"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged since 15:53Z). Window: latest 20 completed docs.yml runs 48811585137 (push, e1f901e, 2026-12-11T15:16:08Z) .. 48512128957 (push, ff11233, 2026-12-10T09:12:19Z); 13 success analysed; excluded 48598710949 (attempt-2 deploy-only rerun), 48620098454 and 48512172389 (failures), cancelled 48690969644, 48690944727, 48690624782, 48690456525. Live: no docs.yml run in progress or newer than 48811585137; main == source e1f901e; root lock key b43f8e33 live (created 2026-12-09T11:03:23Z, lastAccessed 17:30Z). Dependency phase (setup-node + install + setup-go + Playwright) median 62 s, p90 83 s (nearest rank, stored rows) = 10.2 pct of exec median 609 s; 15 pct gate 91.35 s unmet; Playwright median 37 s alone is below the 60 s gate; full removal infeasible (npm ci, setup-go and Playwright are needed by build, capture and media gates). Lock watch (dashboard-only lock change with install median above 11.4 s) not met: a9d86f6 changed root lock too; root bd7ffc8 and dashboard a9d86f6 predate the window. Open #22341 (OPEN, 0 comments) not re-proposed. Next category: Astro documentation generation."
   }
  ],
  "docs_cache_model": {
@@ -1089,11 +1099,11 @@
   "window_classification_note": "Window 46112002022..45562958524: 17 push heads, all build-consumed (verified 2026-11-28 by commit file lists; earlier note for 3a1cef8 retained). Push heads with no trigger-matching files would be avoidable; none in window."
  },
  "dependency_phase_last_checked": {
-  "evaluated_at": "2026-12-11T15:53:15Z",
-  "worker_run_id": "48817856649",
-  "correlation_id": "48816939256-5923",
+  "evaluated_at": "2026-12-11T17:36:19Z",
+  "worker_run_id": "48837203792",
+  "correlation_id": "48836433633-5928",
   "source_sha": "e1f901e",
-  "verdict": "not actionable (unchanged): dependency-phase median 61 s = 10 pct of exec median 609 s; gate 91.35 s unmet"
+  "verdict": "not actionable (unchanged): dependency-phase median 62 s = 10.2 pct of exec median 609 s; gate 91.35 s unmet; Playwright alone 37 s below 60 s gate"
  },
  "job_topology_note": {
   "verified_at": "2026-11-18T22:20:34Z",
@@ -1314,8 +1324,8 @@
   "note": "Corrects the 0-of-16 avoidable-rebuild wording: d7200f9 (46083736881) matched only */aw.yml; no shared/** push in window; e895f23 matched package.json and docs/** (build-consumed). Run-level createdAt equals startedAt for waiting runs, so queue must be measured as run created to build job started, not run-level startedAt."
  },
  "compaction": {
-  "at": "2026-12-11T17:24:00Z",
-  "worker_run_id": "48834699743",
+  "at": "2026-12-11T17:36:19Z",
+  "worker_run_id": "48837203792",
   "note": "Kept most recent 30 evaluations; dropped oldest on append"
  },
  "live_entry_last_accessed": "2026-12-03T14:23:40Z (gh cache list at worker 47125580570; main key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B)",
@@ -1465,24 +1475,24 @@
   "verdict": "not actionable (unchanged): queue-only change saves 0 s median execution; cancel-in-progress rejected; avoidable rebuilds 0; #22341 remains the open capture-gate item"
  },
  "dependency_cycle_latest": {
-  "evaluated_at": "2026-12-11T15:53:15Z",
-  "worker_run_id": "48817856649",
-  "correlation_id": "48816939256-5923",
+  "evaluated_at": "2026-12-11T17:36:19Z",
+  "worker_run_id": "48837203792",
+  "correlation_id": "48836433633-5928",
   "source_sha": "e1f901e",
-  "window": "48784127470 .. 48504508376 (13 success; unchanged)",
+  "window": "48811585137 .. 48512128957 (13 success; unchanged)",
   "n": 13,
   "exec_median_s": 609,
-  "exec_p90_s": 752,
-  "dependency_sum_median_s": 61,
-  "dependency_sum_p90_s": 70,
-  "dep_share_pct": 10,
-  "setup_node_median_s": 3,
+  "exec_p90_s": 758,
+  "dependency_sum_median_s": 62,
+  "dependency_sum_p90_s": 83,
+  "dep_share_pct": 10.2,
+  "setup_node_median_s": 4,
   "install_median_s": 12,
   "setup_go_median_s": 8,
   "playwright_median_s": 37,
-  "playwright_p90_s": 43,
+  "playwright_p90_s": 56,
   "gate_15pct_s": 91.35,
-  "verdict": "not actionable (unchanged at 2026-12-11T15:53:15Z): dependency phase median 61 s = 10 pct of exec median 609 s; 15 pct gate 91.35 s unmet; Playwright alone 37 s below 60 s gate; exact cache key b43f8e33 hit"
+  "verdict": "not actionable (unchanged at 2026-12-11T17:36:19Z): dependency phase median 62 s = 10.2 pct of exec median 609 s; 15 pct gate 91.35 s unmet; Playwright alone 37 s below 60 s gate; exact cache key b43f8e33 hit"
  },
  "docs_build_script_watch": {
   "observed_at": "2026-12-09T16:40:49Z",
