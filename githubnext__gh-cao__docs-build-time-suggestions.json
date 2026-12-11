@@ -1,30 +1,7 @@
 {
  "source_sha": "d077238",
- "next_category": "reusable dashboard generation",
+ "next_category": "artifact transfer and Pages packaging",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-11T11:35:00Z",
-   "worker_run_id": "48774154989",
-   "correlation_id": "48773310091-5910",
-   "category": "reusable dashboard generation",
-   "evidence_run_ids": [
-    "48721164960",
-    "48710832606",
-    "48705238141",
-    "48705145527",
-    "48698940156",
-    "48691088881",
-    "48690292079",
-    "48608451950",
-    "48579606344",
-    "48574500727",
-    "48512128957",
-    "48504508376",
-    "48504434820"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged, duplicate of open #22341 with 0 comments, updatedAt 2026-12-09T00:56:44Z; capture median 274 s, p90 365 s, n 13, recomputed from run_timings and unchanged). Window: latest 20 completed docs.yml runs, 48721164960 (schedule, a238aa3, 2026-12-11T05:30:22Z) .. 48504434820 (push, 710dbc1, 2026-12-10T08:25:16Z); 13 success analysed; excluded 48598710949 (attempt-1 Pages 500, attempt-2 deploy-only rerun), 48620098454 and 48512172389 (media-gate failures), cancelled 48690969644, 48690944727, 48690624782, 48690456525. Live at 11:35Z: no docs.yml run newer than 48721164960; main == source a238aa3. Spot check 48721164960 Jobs API matches stored row (build 437 s, capture 201 s). REST reads (run list, jobs, main, issue) issued with plain gh api; ETags not captured. No suggestion; next_category advanced to artifact transfer and Pages packaging."
-  },
   {
    "evaluated_at": "2026-12-11T11:53:39Z",
    "worker_run_id": "48776707999",
@@ -664,6 +641,29 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window: 48873413550 .. 48512172389 (latest 20 completed docs.yml runs; 13 success analysed). Build documentation median 19 s, p90 23 (nearest rank, n 13, min 14, max 24) = 3.1 pct of exec median 609 s; 60 s and 15 pct (91.35 s) gates unmet; whole-step removal saves at most 19 s and deploy needs dist/. New run 48873413550 (push, d077238) Jobs API: Build documentation 19 s (20:53:46-20:54:05Z). Source d077238 = main; one commit after e1f901e (docs/setup-reference.md, build-consumed docs/** push). No in-progress docs.yml run; only stale queued 37642403569 (outside window). Sub-step split unmeasured (job logs 403 DIFC earlier; not retried). Next category: reusable dashboard generation."
+  },
+  {
+   "evaluated_at": "2026-12-11T21:34:00Z",
+   "worker_run_id": "48879961515",
+   "correlation_id": "48879033747-5940",
+   "category": "reusable dashboard generation",
+   "evidence_run_ids": [
+    "48873413550",
+    "48811585137",
+    "48784127470",
+    "48721164960",
+    "48710832606",
+    "48705238141",
+    "48705145527",
+    "48698940156",
+    "48691088881",
+    "48690292079",
+    "48608451950",
+    "48579606344",
+    "48574500727"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window: latest 20 completed docs.yml runs, 48873413550 (push, d077238, 2026-12-11T20:52:55Z) .. 48512172389 (push, b9427d0, failure, excluded); 13 success analysed; excluded 48598710949 (attempt-2 deploy-only rerun), 48620098454 and 48512172389 (failures), cancelled 48690969644, 48690944727, 48690624782, 48690456525. Live at 21:34Z: main d077238 == source; no docs.yml run in progress; only queued run is stale 37642403569 (2026-10-07, outside window). Newest run Jobs API spot check 48873413550 matches stored row (build 840 s, capture 261 s, deploy 27 s). Recomputed from run_timings: exec median 609 s, capture median 274 s (p90 359 nearest-rank; 45 pct of exec median), build synthetic demo median 2 s; 15 pct gate 91.35 s and 60 s gate unmet. Capture gate remains covered by OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z, re-read this run); not re-proposed. Watch only: single-load dual-scheme capture (per-navigation split unmeasured; job logs 403 DIFC). No suggestion; next_category advanced to artifact transfer and Pages packaging."
   }
  ],
  "docs_cache_model": {
@@ -1251,13 +1251,13 @@
   "verdict": "not actionable; re-open only if Pages reuse can be proven commit-correct or build_docs median exceeds about 13 s with repeated runs"
  },
  "dashboard_generation_last_checked": {
-  "evaluated_at": "2026-12-11T19:54:52Z",
-  "worker_run_id": "48862220478",
-  "correlation_id": "48861352980-5935",
-  "source_sha": "e1f901e",
-  "window": "48811585137 .. 48512128957 (latest 20 completed; 13 success)",
+  "evaluated_at": "2026-12-11T21:34:00Z",
+  "worker_run_id": "48879961515",
+  "correlation_id": "48879033747-5940",
+  "source_sha": "d077238",
+  "window": "48873413550 .. 48512172389 (latest 20 completed; 13 success)",
   "capture_median_s": 274,
-  "capture_p90_s": 363,
+  "capture_p90_s": 359,
   "exec_median_s": 609,
   "gate_15pct_s": 91.35,
   "build_synthetic_demo_median_s": 2,
@@ -1386,9 +1386,9 @@
   "finding": "main exact key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 07:16:28Z; no save since creation, so every window run restored it; lock files last changed 7c8faf4 (2026-11-13)"
  },
  "window_current": {
-  "set_at": "2026-12-11T21:20:56Z",
-  "worker_run_id": "48877191172",
-  "window": "48873413550 .. 48512172389 (latest 20 completed; 13 success; excluded 48598710949 attempt-2 deploy-only rerun, 48620098454 and 48512172389 failures, cancelled 48690969644, 48690944727, 48690624782, 48690456525; 48512128957 slid out)"
+  "set_at": "2026-12-11T21:34:00Z",
+  "worker_run_id": "48879961515",
+  "window": "48873413550 .. 48512172389 (latest 20 completed; 13 success; excluded 48598710949 attempt-2 deploy-only rerun, 48620098454 and 48512172389 failures, cancelled 48690969644, 48690944727, 48690624782, 48690456525)"
  },
  "scheduling_live_check": {
   "observed_at": "2026-11-29T17:18:00Z",
@@ -1396,9 +1396,9 @@
   "note": "Corrects the 0-of-16 avoidable-rebuild wording: d7200f9 (46083736881) matched only */aw.yml; no shared/** push in window; e895f23 matched package.json and docs/** (build-consumed). Run-level createdAt equals startedAt for waiting runs, so queue must be measured as run created to build job started, not run-level startedAt."
  },
  "compaction": {
-  "at": "2026-12-11T20:54:25Z",
-  "worker_run_id": "48872735496",
-  "note": "Kept most recent 30 evaluations; dropped oldest on append"
+  "at": "2026-12-11T21:34:00Z",
+  "worker_run_id": "48879961515",
+  "note": "Kept most recent 30 evaluations; dropped oldest (11:35Z) on append"
  },
  "live_entry_last_accessed": "2026-12-03T14:23:40Z (gh cache list at worker 47125580570; main key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B)",
  "avoidable_rebuild_resolution": {
