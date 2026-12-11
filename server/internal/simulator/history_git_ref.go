@@ -1,0 +1,40 @@
+package simulator
+
+import (
+	"encoding/base64"
+	"encoding/json"
+	"fmt"
+	"net/http"
+)
+
+func (s Scenario) serveHistoryGitRef(writer http.ResponseWriter, request *http.Request, repository string, parts []string) {
+	writer.Header().Set("Content-Type", "application/json")
+	index, ok := s.historyGitRepository(repository)
+	// Synthetic history has one branch, not tags, prefix matching, or
+	// arbitrary side branches. Do not invent a head for any other selector.
+	if !ok || len(parts) != 2 || parts[0] != "heads" || parts[1] != historyDefaultBranch {
+		writeNotFound(writer)
+		return
+	}
+	if request.Method != http.MethodGet {
+		writer.Header().Set("Allow", http.MethodGet)
+		writeHistoryRunsError(writer, http.StatusMethodNotAllowed, "Method Not Allowed")
+		return
+	}
+
+	ref := "heads/" + historyDefaultBranch
+	sha := s.historyRevisionSHA(index, 0)
+	base := "https://api.github.com/repos/" + repository + "/git/"
+	body, err := json.Marshal(map[string]any{
+		"ref": "refs/" + ref,
+		// The ref identity survives a repository rename; its URL does not.
+		"node_id": base64.StdEncoding.EncodeToString(fmt.Appendf(nil, "simulator:Ref:%d:%s", index, ref)),
+		"url":     base + "ref/" + ref,
+		"object":  map[string]string{"type": "commit", "sha": sha, "url": base + "commits/" + sha},
+	})
+	if err != nil {
+		writeHistoryRunsError(writer, http.StatusInternalServerError, "Invalid synthetic Git ref")
+		return
+	}
+	writeConditionalJSON(writer, request, body)
+}
