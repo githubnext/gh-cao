@@ -3,6 +3,7 @@ package operational_test
 import (
 	"context"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/hex"
 	"errors"
 	"math"
@@ -346,6 +347,27 @@ func conformance(t *testing.T, store operational.Store) {
 		}
 		if err := services.Health.Ping(ctx); err != nil {
 			t.Fatalf("cancellation poisoned subsequent operations: %v", err)
+		}
+	})
+	t.Run("query-cache-digest-is-case-insensitive", func(t *testing.T) {
+		cache := services.Cache
+		sum := sha256.Sum256([]byte("case-insensitive-query"))
+		lower := hex.EncodeToString(sum[:])
+		upper := strings.ToUpper(lower)
+		stored, _, err := cache.CacheQueryResult(ctx, upper, []byte("first"), 1<<10, 1<<20)
+		if err != nil || !stored {
+			t.Fatalf("store upper-case digest: %t, %v", stored, err)
+		}
+		for _, key := range []string{lower, upper} {
+			if value, _, err := cache.CachedQueryResult(ctx, key, 1<<10, 1<<20); err != nil || string(value) != "first" {
+				t.Fatalf("read %q: %q, %v", key, value, err)
+			}
+		}
+		if _, stats, err := cache.CacheQueryResult(ctx, lower, []byte("second"), 1<<10, 1<<20); err != nil || stats.Entries != 1 {
+			t.Fatalf("replacement duplicated the identity: %+v, %v", stats, err)
+		}
+		if _, _, err := cache.CachedQueryResult(ctx, "not-a-digest", 1<<10, 1<<20); err == nil {
+			t.Fatal("malformed digest was accepted")
 		}
 	})
 	t.Run("focused-cache-limits-state-and-metadata", func(t *testing.T) {
