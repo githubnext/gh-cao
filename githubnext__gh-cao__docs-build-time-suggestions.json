@@ -1,20 +1,7 @@
 {
  "source_sha": "e1f901e",
- "next_category": "reusable dashboard generation",
+ "next_category": "artifact transfer and Pages packaging",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-11T06:29:25Z",
-   "worker_run_id": "48728262593",
-   "correlation_id": "48727615681-5895",
-   "category": "Astro documentation generation",
-   "evidence_run_ids": [
-    "48721164960",
-    "48710832606",
-    "48705238141"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window: latest 20 completed docs.yml runs, 48721164960 (schedule, a238aa3, 2026-12-11T05:30:22Z) .. 48504434820 (push, 710dbc1, 2026-12-10T08:25:16Z); 13 succe..."
-  },
   {
    "evaluated_at": "2026-12-11T06:54:49Z",
    "worker_run_id": "48731361950",
@@ -554,6 +541,29 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window: latest 20 completed docs.yml runs 48811585137 (push, e1f901e, 2026-12-11T15:16:08Z) .. 48512128957 (push, ff11233, 2026-12-10T09:12:19Z); 13 success; excluded 48598710949, 48620098454, 48512172389 and cancelled 48690969644, 48690944727, 48690624782, 48690456525. Build documentation median 19 s, p90 24 (n 13; new 48811585137 23 s); whole-step removal saves at most 19 s = 3.1 pct of exec median 609 s; 60 s and 15 pct (91.35 s) gates unmet; deploy needs dist/. Build job log 403 DIFC (not retried). Playwright install 1467 s on successful 48811585137 noted as a watch, not a median driver."
+  },
+  {
+   "evaluated_at": "2026-12-11T16:40:45Z",
+   "worker_run_id": "48826655855",
+   "correlation_id": "48825631030-5925",
+   "category": "reusable dashboard generation",
+   "evidence_run_ids": [
+    "48811585137",
+    "48784127470",
+    "48721164960",
+    "48710832606",
+    "48705238141",
+    "48705145527",
+    "48698940156",
+    "48691088881",
+    "48690292079",
+    "48608451950",
+    "48579606344",
+    "48574500727",
+    "48512128957"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged, duplicate of open #22341 (sole OPEN investigator issue, 0 comments, updatedAt 2026-12-09T00:56:44Z; not re-proposed); capture median 274 s, p90 363 (n 13) recomputed from stored run_timings, unchanged; capture = 45 pct of exec median 609 s but 60 s and 15 pct (91.35 s) gates are met only by the #22341 split). Window: latest 20 completed docs.yml runs 48811585137 (push, e1f901e, 2026-12-11T15:16:08Z) .. 48512128957 (push, ff11233, 2026-12-10T09:12:19Z); 13 success; excluded 48598710949 (attempt-1 Pages 500, attempt-2 deploy-only), 48620098454 and 48512172389 (failures), cancelled 48690969644, 48690944727, 48690624782, 48690456525. Live at 16:38Z: newest docs.yml run 48811585137 (completed); main == source e1f901e. Capture helper (tests/helpers/dashboard-pages-preview.mjs) re-runs prepareDashboardPages, repeating the 2 s demo step (negligible). Go build inside capture unmeasured: Go toolchain download blocked in sandbox (TLS to proxy.golang.org; not bypassed). Not proposed."
   }
  ],
  "docs_cache_model": {
@@ -1140,13 +1150,13 @@
   "verdict": "not actionable; re-open only if Pages reuse can be proven commit-correct or build_docs median exceeds about 13 s with repeated runs"
  },
  "dashboard_generation_last_checked": {
-  "evaluated_at": "2026-12-11T14:55:08Z",
-  "worker_run_id": "48806700329",
-  "correlation_id": "48805800265-5920",
-  "source_sha": "42bf691e012a46be17266f0bef2bd39095d7dbae",
-  "window": "48784127470 .. 48504508376; 13 success",
+  "evaluated_at": "2026-12-11T16:40:45Z",
+  "worker_run_id": "48826655855",
+  "correlation_id": "48825631030-5925",
+  "source_sha": "e1f901e",
+  "window": "48811585137 .. 48512128957; 13 success",
   "capture_median_s": 274,
-  "capture_p90_s": 359,
+  "capture_p90_s": 363,
   "exec_median_s": 609,
   "gate_15pct_s": 91.35,
   "verdict": "not actionable (unchanged): capture gate covered by open #22341 (0 comments); not re-proposed"
