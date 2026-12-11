@@ -1,20 +1,7 @@
 {
  "source_sha": "e1f901e",
- "next_category": "artifact transfer and Pages packaging",
+ "next_category": "scheduling, concurrency, and avoidable rebuilds",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-11T06:54:49Z",
-   "worker_run_id": "48731361950",
-   "correlation_id": "48730721466-5896",
-   "category": "reusable dashboard generation",
-   "evidence_run_ids": [
-    "48721164960",
-    "48710832606",
-    "48705238141"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged, duplicate of open #22341 with 0 comments, updatedAt 2026-12-09T00:56:44Z; capture timing not materially changed). Window: latest 20 completed docs.yml runs, 4872..."
-  },
   {
    "evaluated_at": "2026-12-11T07:21:52Z",
    "worker_run_id": "48735205081",
@@ -564,6 +551,29 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged, duplicate of open #22341 (sole OPEN investigator issue, 0 comments, updatedAt 2026-12-09T00:56:44Z; not re-proposed); capture median 274 s, p90 363 (n 13) recomputed from stored run_timings, unchanged; capture = 45 pct of exec median 609 s but 60 s and 15 pct (91.35 s) gates are met only by the #22341 split). Window: latest 20 completed docs.yml runs 48811585137 (push, e1f901e, 2026-12-11T15:16:08Z) .. 48512128957 (push, ff11233, 2026-12-10T09:12:19Z); 13 success; excluded 48598710949 (attempt-1 Pages 500, attempt-2 deploy-only), 48620098454 and 48512172389 (failures), cancelled 48690969644, 48690944727, 48690624782, 48690456525. Live at 16:38Z: newest docs.yml run 48811585137 (completed); main == source e1f901e. Capture helper (tests/helpers/dashboard-pages-preview.mjs) re-runs prepareDashboardPages, repeating the 2 s demo step (negligible). Go build inside capture unmeasured: Go toolchain download blocked in sandbox (TLS to proxy.golang.org; not bypassed). Not proposed."
+  },
+  {
+   "evaluated_at": "2026-12-11T16:56:42Z",
+   "worker_run_id": "48829786605",
+   "correlation_id": "48828649487-5926",
+   "category": "artifact transfer and Pages packaging",
+   "evidence_run_ids": [
+    "48811585137",
+    "48784127470",
+    "48721164960",
+    "48710832606",
+    "48705238141",
+    "48705145527",
+    "48698940156",
+    "48691088881",
+    "48690292079",
+    "48608451950",
+    "48579606344",
+    "48574500727",
+    "48512128957"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window: latest 20 completed docs.yml runs 48811585137 (push, e1f901e, 2026-12-11T15:16:08Z) .. 48512128957 (push, ff11233, 2026-12-10T09:12:19Z); 13 success analysed; excluded 48598710949 (attempt-1 Pages 500, attempt-2 deploy-only), 48620098454 and 48512172389 (failures), cancelled 48690969644, 48690944727, 48690624782, 48690456525. Recomputed from transfer_rows: removable median 11 s (p90 18), evidence upload median 9 s (p90 12), combined median 21 s = 3.4 pct of exec median 609 s; 60 s and 15 pct (91.35 s) gates unmet; Deploy Pages (GitHub-managed) median 7 s, not removable. Live spot check 48811585137 Jobs API: exec 2154 s, Upload 3 s, Configure 0 s, deploy Set up 1 s, Deploy Pages 14 s, evidence 11 s all match stored row; handoff recomputes to 4 s vs 7 s stored (no verdict effect); no ETag returned. Media-gate split projection (docs_artifact_handoff 122 s) is a substitute for open #22341 and was already recorded as not proposed at 14:15Z; timing not materially changed, so not re-proposed. Open investigator issues: #22341 only (OPEN, 0 comments). main == source e1f901e. No suggestion; next_category advanced to scheduling, concurrency, and avoidable rebuilds."
   }
  ],
  "docs_cache_model": {
@@ -1106,13 +1116,13 @@
   "status": "build job log for 48721164960 (job 149767656903) returned HTTP 403 DIFC; not retried; sub-step split remains unmeasured"
  },
  "artifact_transfer_last_checked": {
-  "evaluated_at": "2026-12-11T15:21:18Z",
-  "worker_run_id": "48811786581",
-  "correlation_id": "48810732665-5921",
+  "evaluated_at": "2026-12-11T16:56:42Z",
+  "worker_run_id": "48829786605",
+  "correlation_id": "48828649487-5926",
   "source_sha": "e1f901e",
-  "window": "48784127470 .. 48504508376 (latest 20 completed; 13 success; unchanged)",
+  "window": "48811585137 .. 48512128957 (latest 20 completed; 13 success; unchanged)",
   "exec_median_s": 609,
-  "removable_median_s": 10,
+  "removable_median_s": 11,
   "removable_p90_s": 18,
   "evidence_median_s": 9,
   "combined_median_s": 21,
