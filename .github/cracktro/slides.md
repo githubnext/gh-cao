@@ -186,16 +186,47 @@ CAO, Self-care, band header
 
 #### Summary
 
-In 30 days self-care merged 177 of the repository’s 526 PRs (34%), with a median of 3.0 hours from draft to merge.
+From November 11 to December 11, self-care merged 177 of the repository’s 526 PRs (34%), with a median of 3.0 hours from opening to merge.
 
 #### Keywords
 
-CAO, Self-care, Measured chart that animates into evidence
+CAO, Self-care, self-care label, merged PRs, time to merge, unit chart, orchestrator outage, worker runs, show evidence
 
 #### Captions
 
-- Is self-care a real share of the repo’s work?
-- In 30 days self-care merged 177 of the repository’s 526 PRs (34%), with a median of 3.0 hours from draft to merge.
+- Is the self-care campaign doing real work, or just generating runs?
+- Count what lands. Every merged pull request this month is a dot, and about a third of them carry the self-care label.
+- Does that work stop if the scheduler stops?
+- It does. For five days in December every orchestrator run failed, and not one self-care change merged until it recovered.
+- And once one opens, how long does a person take to review it?
+- Half are merged within three hours. Runs alone never count; only merged changes do.
+
+#### Steps
+
+- All 526 merged pull requests appear as grey dots, one column per UTC merge day.
+- The 177 self-care pull requests light purple at the base of each day, and the share reads 34 percent.
+- A dashed box marks December 4 to 8, when the orchestrator failed every run and no self-care pull request merged.
+- A strip of 177 dots on a log hours axis shows time to merge, with the median at 3.0 hours and an evidence button for a median pull request.
+- A footnote adds the 20,808 worker runs in the window as dispatches, not work.
+
+#### Reading
+
+deck
+
+#### Visualization
+
+slide-type: data
+analytical-intent: part-to-whole, temporal, distribution
+narrative-pattern: reveal, anomaly
+techniques: unit-chart, strip-plot
+composition: juxtaposed
+animation: staged-transition
+devices: highlight, annotation, reference-line, evidence-drill
+
+#### Evidence
+
+config: .github/workflows/self-care-dashboard-debug-logging.md
+config: .github/workflows/self-care.md
 
 ### Seven recurring kinds of drift each get a named owner {#self-care-pain-points}
 
