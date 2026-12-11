@@ -1314,7 +1314,12 @@ func acquireDashboardRepositoryLogs(ctx context.Context, p dashboardRepoAcquireP
 				}
 			}
 		}
-		remainingRunBudget -= max(len(sliceReturned), len(sliceRuns)-len(missed))
+		consumed := max(len(sliceReturned), len(sliceRuns)-len(missed))
+		if len(rootChecks) > 0 && len(sliceRuns) > 1 {
+			// Unreported intervening runs may have used all the requested slots.
+			consumed = len(sliceRuns)
+		}
+		remainingRunBudget -= consumed
 		if sliceLimited {
 			limited = true
 			break

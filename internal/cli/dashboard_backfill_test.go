@@ -699,11 +699,12 @@ func TestDashboardSparseSpanProgressAndCompletionAwareCadence(t *testing.T) {
 }
 
 func TestDashboardSparseSaturationDynamicResliceAndSharedDeadline(t *testing.T) {
-	t.Run("intervening-summary", func(t *testing.T) { testDashboardSparseSaturation(t, true) })
-	t.Run("intervening-skip-with-callee", func(t *testing.T) { testDashboardSparseSaturation(t, false) })
+	t.Run("intervening-summary", func(t *testing.T) { testDashboardSparseSaturation(t, true, 10) })
+	t.Run("intervening-skip-with-callee", func(t *testing.T) { testDashboardSparseSaturation(t, false, 10) })
+	t.Run("intervening-skip-at-cap", func(t *testing.T) { testDashboardSparseSaturation(t, false, 2) })
 }
 
-func testDashboardSparseSaturation(t *testing.T, interveningSummary bool) {
+func testDashboardSparseSaturation(t *testing.T, interveningSummary bool, count int) {
 	t.Helper()
 	now := time.Now().UTC().Truncate(time.Second).Add(-time.Second)
 	cache := t.TempDir()
@@ -763,9 +764,17 @@ func testDashboardSparseSaturation(t *testing.T, interveningSummary bool) {
 		}
 		return nil
 	}
-	opts := dashboardOptions{window: dashboardMaximumWindow, count: 10, refresh: 5 * time.Minute}
+	opts := dashboardOptions{window: dashboardMaximumWindow, count: count, refresh: 5 * time.Minute}
 	if _, err := collectDashboard(t.Context(), []string{"octo/api"}, cache, opts, gh, logs); err != nil {
 		t.Fatalf("collectDashboard failed: %v", err)
+	}
+	if count == 2 {
+		if len(spans) != 1 {
+			t.Fatalf("caller retry exceeded the pass run allowance: %v", spans)
+		}
+		if _, err := collectDashboard(t.Context(), []string{"octo/api"}, cache, opts, gh, logs); err != nil {
+			t.Fatalf("next pass failed: %v", err)
+		}
 	}
 	if len(spans) != 2 || spans[1][0] != 199 || spans[1][1] != 201 {
 		t.Fatalf("saturated span did not dynamically re-slice omitted older run 200: spans=%v", spans)
