@@ -305,6 +305,9 @@ execute the bundle separately, as described in
 | `azure-container-apps` (default) | Private network with NAT egress, private PostgreSQL, role-scoped Key Vaults, the dashboard and collector apps, and the provisioning and backfill jobs |
 | `full-azure` | The private session lake: a Blob container behind a private endpoint, written only by the dashboard identity, and an Azure Data Explorer database with streaming ingestion and public access disabled |
 
+The profile does not add scheduled canonical maintenance or audit-retention
+jobs. Schedule them as described in [the Azure guide](deployment-azure.md#operator-run-activation).
+
 The direct `full-azure` AppHost publication is not the `gh cao deploy init`
 example of the same name. Generated bundles use the base AppHost; when the
 archive is selected, only the separate optional template deploys the lake.
