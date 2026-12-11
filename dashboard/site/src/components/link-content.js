@@ -150,6 +150,8 @@ export function renderWorkflowRunUrl(value) {
     }
     return renderExternalLink({ href: url.href, label: match[1] });
   } catch {
+    // Only the length is logged; the rejected value may carry user-controlled text.
+    debugLinkContent({ event: 'url-parse-failed', renderer: 'workflow-run-url', valueLength: href.length });
     return null;
   }
 }
@@ -173,6 +175,8 @@ export function renderShortenedUrl(value) {
       : url.href;
     return renderExternalLink({ href: url.href, label });
   } catch {
+    // Only the length is logged; the rejected value may carry user-controlled text.
+    debugLinkContent({ event: 'url-parse-failed', renderer: 'shortened-url', valueLength: value.length });
     return null;
   }
 }

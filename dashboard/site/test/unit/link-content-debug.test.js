@@ -89,6 +89,34 @@ describe('link-content debug logging', () => {
     });
   });
 
+  it('logs only the value length when a URL cannot be parsed', async () => {
+    const debugFn = vi.fn();
+    mockDebugModule(debugFn, '?debug=link-content');
+    const { renderWorkflowRunUrl, renderShortenedUrl } = await import('../../src/components/link-content.js');
+
+    expect(renderWorkflowRunUrl('not a url secret-token')).toBeNull();
+    expect(renderShortenedUrl('also not a url secret-token')).toBeNull();
+
+    expect(debugFn).toHaveBeenCalledWith('[cao:link-content]', {
+      event: 'url-parse-failed', renderer: 'workflow-run-url', valueLength: 'not a url secret-token'.length
+    });
+    expect(debugFn).toHaveBeenCalledWith('[cao:link-content]', {
+      event: 'url-parse-failed', renderer: 'shortened-url', valueLength: 'also not a url secret-token'.length
+    });
+    expect(JSON.stringify(debugFn.mock.calls)).not.toContain('secret-token');
+  });
+
+  it('does not log URL parse failures when the category is not selected', async () => {
+    const debugFn = vi.fn();
+    mockDebugModule(debugFn, '?debug=other,-link-content');
+    const { renderWorkflowRunUrl, renderShortenedUrl } = await import('../../src/components/link-content.js');
+
+    renderWorkflowRunUrl('not a url');
+    renderShortenedUrl('not a url');
+
+    expect(debugFn).not.toHaveBeenCalled();
+  });
+
   it('never logs record content, only scalar metadata', async () => {
     const debugFn = vi.fn();
     mockDebugModule(debugFn, '?debug=link-content');
