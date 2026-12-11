@@ -2,18 +2,50 @@
 
 ### Central Agentic Ops: agentic workflows you can see, govern and trust {#cao-title}
 
+#### Notes
+
+illustrative
+
 #### Summary
 
 CAO pairs a dashboard of agentic-workflow evidence with policy-governed execution, and maintains itself with its own self-care campaign.
 
 #### Keywords
 
-CAO, none, Concept manifesto
+CAO, Central Agentic Ops, dashboard, policy, control repository, human review, self-care, 20-minute schedule, 22 workers
 
 #### Captions
 
-- Readers need one sentence to frame the talk.
-- CAO pairs a dashboard of agentic-workflow evidence with policy-governed execution, and maintains itself with its own self-care campaign.
+- Agents now open pull requests across many repositories. What does a platform team need around them?
+- First, sight: every run, cost and outcome in one place.
+- Then a say in where agents may act, written down as reviewed policy.
+- And nothing it adds replaces permissions, branch protection or a person's review.
+- This talk follows CAO maintaining itself. A dial ticks every 20 minutes over 22 workers, and most ticks change nothing.
+
+#### Steps
+
+- The name lands letter by letter with the tagline, while a 20-minute dial sweeps quietly on the right; the README button shows the source sentence.
+- See: every run, cost and outcome in one dashboard.
+- Govern: a reviewed policy decides where agents may act.
+- Trust: permissions, branch protection and review stay.
+- The self-care line names 22 workers on a 20-minute tick; the dial's marks brighten as the hand passes, and its two nodes open the schedule and the dispatch list.
+
+#### Reading
+
+deck
+
+#### Visualization
+
+slide-type: title
+narrative-pattern: reveal, contextualization
+techniques: illustration
+composition: juxtaposed
+animation: progressive-reveal, ambient
+devices: annotation, evidence-drill
+
+#### Evidence
+
+config: .github/workflows/self-care.md
 
 ### The product {#the-product}
 
