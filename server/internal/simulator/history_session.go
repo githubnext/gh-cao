@@ -294,8 +294,18 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 		localCalls = min(toolSlots, max(0, historyToolCallCount(run, seed, requests)-workload.toolCalls))
 	}
 	localLabels := historySampleLocalToolLabels(run, seed, workload.toolCalls+localCalls, localCalls)
+	nonShell := localCalls - localLabels.shell
+	if *run.Conclusion == "success" {
+		// Bound the augmentation at the 26-session cohort's paired-root p95;
+		// the base workload can still emit its existing extremes.
+		const augmentedPairedLimit = 45
+		limit := min(toolSlots, augmentedPairedLimit-workload.toolCalls) - localLabels.shell
+		nonShell = historyNonShellCapacity(run, seed, localLabels.shell, nonShell, limit)
+		localCalls = localLabels.shell + nonShell
+		localLabels.remaining = localCalls
+	}
 	shellFailures := historySampleShellFailures(run, seed, localLabels.shell)
-	fileReadLabels := historySampleFileReadLabels(run, seed, localCalls-localLabels.shell)
+	fileReadLabels := historySampleFileReadLabels(run, seed, nonShell)
 	var requestNumber, cumulativeWeight, allocatedAIC, tools, allocatedIdle, usedToolSlots, emittedLocal int
 	for turn := 1; turn <= slots; turn++ {
 		plan := workload.turns[turn-1]
