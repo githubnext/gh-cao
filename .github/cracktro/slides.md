@@ -210,12 +210,47 @@ One reviewed policy file, cao.json, decides where agents may act: targets start 
 
 #### Keywords
 
-CAO, The product, none, Transform pipeline
+CAO, The product, rollout policy, cao.json, review mode, live mode, promotion ladder, limited live, scheduled live, max-repositories, fail closed, enabled false, workflow SHA, SelfCare, Transform pipeline
 
 #### Captions
 
-- Agents with write reach need an explicit ladder.
-- One reviewed policy file, cao.json, decides where agents may act: targets start in review, live needs a separate approval, and anything ambiguous fails closed.
+- So policy decides where agents act. What happens the first time I point a campaign at my repo?
+- It runs in review. The agent really works, but everything it proposes lands in a private review repo. Your repo is untouched.
+- And when I trust it? Does the agent get to decide it's ready?
+- No. Going live is a separate, reviewed commit to cao.json. A dispatch can't promote a target, and the target can't veto it either.
+- Then everything goes live at once?
+- One low-risk repo first, then a schedule with small caps. SelfCare runs exactly like that today: gh-cao is live for its own repo, the other two are still in review, and in a month not one of its 20,808 worker runs was aimed at them.
+- And if something looks off?
+- Flip enabled to false and you are back in review. When in doubt, it fails closed.
+
+#### Steps
+
+- An enrolled target enters in review by default: real execution, output in the private review repo, target untouched.
+- The only way forward is a reviewed commit to cao.json, read at the exact workflow SHA; a dispatch cannot promote and a target cannot veto.
+- Limited live: one low-risk target writes, with max-repositories at 1.
+- Scheduled live with small caps, raised only from evidence; SelfCare places gh-cao live and two targets in review, with 0 of 20,808 worker runs aimed at a review repo.
+- Any uncertainty sets enabled to false and the target falls back to review through the fail-closed chute.
+
+#### Reading
+
+deck
+
+#### Visualization
+
+slide-type: diagram
+analytical-intent: flow
+narrative-pattern: reveal
+techniques: flow-diagram, custom:transform-pipeline
+composition: single
+animation: progressive-reveal
+devices: highlight, annotation, evidence-drill
+continuity: Policy decides where -> Policy names the roles that act
+
+#### Evidence
+
+docs: README.md
+docs: docs/rollout-and-routing.md
+config: .github/workflows/cao.json
 
 ### Orchestrators choose where to work; workers do one job and can only narrow policy {#cao-orchestrators-and-workers}
 
