@@ -247,16 +247,37 @@ CAO, Self-care, Guide board
 
 #### Summary
 
-The orchestrator ran 2,159 times in 30 days; sampled runs dispatched 12 or 13 workers each, only to the one live target, and failed closed when policy could not be read.
+From 2026-11-11 to 2026-12-11 the SelfCare orchestrator woke 2,159 times on a 20-minute clock, dispatched 20,808 worker runs to the one live repository, and failed closed: when its read credential was unavailable (Dec 4–8), 352 runs stopped with no worker dispatched.
 
 #### Keywords
 
-CAO, Self-care, Router
+CAO, Self-care, SelfCare orchestrator, dispatch-workflow, cao.json, rollout policy, fail closed, Router, hub fan-out, GitHub Actions runs
 
 #### Captions
 
-- 22 maintenance workers need one safe, policy-bound way to decide what runs and when.
-- The orchestrator ran 2,159 times in 30 days; sampled runs dispatched 12 or 13 workers each, only to the one live target, and failed closed when policy could not be read.
+- Who decides which of 22 maintenance workers runs, where, and when?
+- One read-only agent, woken every 20 minutes. Policy narrows it to a single live repository; its only write is dispatching workers.
+- How often does each worker actually run?
+- Twelve run on every wake-up, about 1,704 times each in 31 days. Gates hold the rest to daily, six-hourly or weekly runs.
+- What happens when policy cannot be read?
+- Nothing is dispatched. For five days in December, 352 runs failed closed and no worker ran at all.
+- Runs count dispatches, not finished work.
+
+#### Visualization
+
+slide-type: diagram
+analytical-intent: flow, comparison
+narrative-pattern: reveal
+techniques: flow-diagram, bar-chart, timeline
+composition: juxtaposed
+animation: progressive-reveal, custom:travelling-packet
+devices: direct-labels, highlight, annotation, evidence-drill
+
+#### Evidence
+
+verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
+config: .github/workflows/self-care.md
+config: .github/workflows/cao.json
 
 ### Twenty-two workers on four crews share one 20-minute clock {#self-care-roster}
 
