@@ -615,20 +615,52 @@ CAO, Dashboard code health, self-care-dashboard-debug-logging, Measured chart th
 - Dashboard JS subsystems fail silently (swallowed catches, missing diagnostics), slowing debugging.
 - The debug-logging worker opened 64 draft PRs in 30 days; 50 merged with a median of about 2.25 hours, each adding privacy-safe category logging to one or two files.
 
-### Seven merged PRs moved status counting out of components and into declarative queries {#reactive-ui-expert}
+### Five merged PRs moved chart counting out of main-thread JavaScript and into worker queries {#reactive-ui-expert}
 
 #### Summary
 
-Every closed PR from the reactive-UI worker merged (7 of 7); five of them moved status counting from component code into declarative queries.
+From November 11 to December 11 the reactive-UI worker opened 8 PRs: 7 merged, none closed unmerged, 1 still open. Five merged PRs moved status counting from the main-thread chart encoding into declarative queries the data worker runs; the median PR merged 4.3 hours after opening.
 
 #### Keywords
 
-CAO, Dashboard code health, self-care-reactive-ui-expert, Code ↔ consequence split
+CAO, Dashboard code health, self-care-reactive-ui-expert, reactive UI, Dashboard Language, declarative query, data Web Worker, main thread, buildChartPoints, aggregate count, code diff, time to merge, fallback issues, show evidence
 
 #### Captions
 
-- Dashboard views still derive data in JavaScript and update DOM imperatively, contrary to the declarative query + reactive UI architecture.
-- Every closed PR from the reactive-UI worker merged (7 of 7); five of them moved status counting from component code into declarative queries.
+- Where does a dashboard chart get its numbers?
+- Until this month, many charts asked for raw rows and counted them in the browser's main thread, inside the chart code, on every render.
+- What did the reactive-UI worker change?
+- One PR shows it: the chart line that said "count" is deleted, and a new JSON query makes the data worker do the counting. No production JavaScript changed, and it merged in 37 minutes.
+- Was that a one-off?
+- Five merged PRs made the same move, a sixth is open, and every PR this worker closed was merged. The median merged in about four hours.
+- What does it not do well?
+- Its skill-file proposals arrive as issues that expire unreviewed, 24 of 25, and most runs failed. Runs are not work; only the merged PRs count.
+
+#### Steps
+
+- Before: the view diff shows the chart asking for raw campaign-report rows with aggregate count, and every row crossing into the main thread to be counted.
+- After PR #22401: the count line is struck, a new query appears, and the counting moves into the data worker lane; an evidence button opens the PR.
+- A ledger of all 8 PRs on a log time-to-merge axis: 7 merged, 1 open, none rejected; six move counting to a query, median 4.3 hours.
+- A footnote adds the limits: 24 of 25 fallback issues expired unreviewed and 1,183 of 1,703 runs failed; runs are not work.
+
+#### Reading
+
+deck
+
+#### Visualization
+
+slide-type: code
+analytical-intent: comparison, ranking
+narrative-pattern: transformation, reveal
+techniques: code-listing, flow-diagram, bar-chart
+composition: juxtaposed
+animation: staged-transition
+devices: highlight, annotation, reference-line, direct-labels, evidence-drill
+
+#### Evidence
+
+verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
+config: .github/workflows/self-care-reactive-ui-expert.md
 
 ### A worker with 156 merged PRs produced none this month: its baseline check fails first {#code-improvement}
 
