@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/githubnext/gh-cao/server/internal/operational"
@@ -143,6 +144,8 @@ func (s *Store) queryCacheCommand(ctx context.Context, operation, key string, da
 	if err := validateQueryCacheKey(key); err != nil {
 		return nil, QueryCacheStats{}, err
 	}
+	// Hex digests are case-insensitive identities, as in the other adapters.
+	key = strings.ToLower(key)
 	if maxResultBytes <= 0 || maxBytes <= 0 {
 		return nil, QueryCacheStats{}, errors.New("query cache size limits must be positive")
 	}
