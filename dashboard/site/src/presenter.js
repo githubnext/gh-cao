@@ -269,6 +269,13 @@ export function renderDashboard(input) {
     skipLink,
     appShell
   );
+  // A fragment link would replace the `#page-<id>` route and send the user to
+  // the default page, so move focus to the main region without navigating.
+  skipLink.addEventListener('click', (event) => {
+    event.preventDefault();
+    const main = appShell.querySelector('#main-content');
+    if (main instanceof HTMLElement) main.focus();
+  });
   void enableDashboardDomProvenanceWhenDebugging(root, document).catch((error) => {
     root.dataset.domProvenanceError = String(error?.message ?? error);
   });
