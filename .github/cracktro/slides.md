@@ -851,20 +851,52 @@ CAO, Rendered experience, band header
 - Is what readers see accessible and on brand?
 - Checks on what readers actually see: Pages health, accessibility and Primer brand.
 
-### Pages-health checked the site 116 times and found nothing to file {#pages-health}
+### Pages-health audited the demo 102 times and filed nothing: every audit came back incomplete {#pages-health}
 
 #### Summary
 
-The Pages-health worker is gated to one run per 6 hours: 116 runs against about 120 expected, and 0 issues opened in the window. The last finding was closed as not planned in October.
+From November 11 to December 11 the Pages-health worker was dispatched 116 times, about every 6 hours, and finished 102 audits of the synthetic Pages demo. All 102 ended in a noop with 0 PRs: 98 found dashboard navigation incomplete and 4 had a failed collector. The collector's scroll step hits elements that detach as views re-render; the worker says so in every noop, but a noop is a green run, so nobody is told.
 
 #### Keywords
 
-CAO, Rendered experience, self-care-pages-health, Animated dashboard
+CAO, Rendered experience, self-care-pages-health, Pages health, synthetic Pages demo, Lighthouse, navigation coverage, incomplete audit, noop, silent failure, collector, scrollIntoViewIfNeeded, detached element, Animated dashboard, show evidence
 
 #### Captions
 
-- The synthetic Pages demo can degrade in speed or correctness on some view or device without anyone noticing.
-- The Pages-health worker is gated to one run per 6 hours: 116 runs against about 120 expected, and 0 issues opened in the window. The last finding was closed as not planned in October.
+- Is the published demo site healthy?
+- A worker audits it about every six hours. Over the month it was dispatched 116 times and finished 102 audits, and it filed nothing at all.
+- So the site is fine?
+- We can't tell. Every one of those audits came back incomplete. In the latest, 47 of 66 pages on desktop never finished navigation, and the worker correctly called it a no-op rather than a pass.
+- Why are they incomplete?
+- The checker scrolls each dashboard view into place, and the view re-renders under it. Ninety-one of the ninety-eight no-ops name the same detached-element error.
+- Why did nobody notice?
+- A no-op is a green run, so no one is alerted. The same symptom was reported in October and closed as not planned. Silence here is blindness, not health.
+
+#### Steps
+
+- Monitor: a playhead sweeps November 11 to December 11; 116 dispatches about every 6 hours (none December 4–8), 102 audits finished, and the complete-audit and filed lanes stay at 0.
+- Latest audit, December 11: navigation incomplete for 47 of 66 pages on desktop, 42 on mobile and 27 on low-bandwidth, so the agent called noop instead of opening a PR.
+- Cause: the collector's scroll step (line 121) hits detached elements as views re-render; 91 of 98 noops name it. The prompt treats an incomplete check as a finding and a reason to noop.
+- Limits: a noop is a green run, so nobody is told; issue #20028 reported 136 of 210 checks incomplete in October and was closed not planned. The site may be fine; this evidence cannot say. Runs are not work.
+
+#### Reading
+
+deck
+
+#### Visualization
+
+slide-type: data
+analytical-intent: temporal, part-to-whole
+narrative-pattern: anomaly, reveal
+techniques: timeline, strip-plot, big-number, bar-chart, code-listing
+composition: dashboard
+animation: playhead, staged-transition
+devices: annotation, highlight, direct-labels, reference-line, evidence-drill
+
+#### Evidence
+
+verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
+config: .github/workflows/self-care-pages-health.md
 
 ### A reviewer that filed 151 issues learned to stay quiet: 149 were not planned {#dashboard-review}
 
