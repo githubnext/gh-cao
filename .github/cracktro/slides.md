@@ -850,16 +850,50 @@ config: .github/workflows/self-care-server-go-logging.md
 
 #### Summary
 
-In 30 days 20,808 worker runs produced 177 merged PRs; five workers produced no accepted output, mostly blocked before the agent started.
+Measured worker by worker, self-care output concentrates in a few workers, run counts say nothing about merges, and the workers with no accepted output split between those stopped in setup before the agent ran and those whose agent reported incomplete or was declined.
 
 #### Keywords
 
-CAO, Results, self-care, Animated dashboard
+per-worker ledger, check-up chart, worker runs, merged pull requests, zero output, failed before agent, report incomplete, not planned, runs versus output, title prefix, self-care label, show evidence
 
 #### Captions
 
-- What did it add up to?
-- In 30 days 20,808 worker runs produced 177 merged PRs; five workers produced no accepted output, mostly blocked before the agent started.
+- So what did a month of self-care add up to, worker by worker?
+- Twenty thousand runs across twenty-two workers. Most of them ran about seventeen hundred times, so the run counts look alike.
+- And the merges?
+- One hundred seventy-seven labelled merges, spread over eleven workers, with fourteen more found only by title prefix. Debug logging leads with fifty.
+- What about the ones with nothing?
+- Five honest zeros. Two never got past setup; three reached the agent and came back incomplete or were declined.
+- So runs aren't the score?
+- No. Debug logging and code quality ran the same number of times: fifty merges against none.
+
+#### Steps
+
+- All 22 self-care workers appear in four groups, each with a grey bar and count for its runs in the window.
+- The 177 labelled merged pull requests light green, one dot each, across 11 workers.
+- Two more workers show 14 unlabelled merges as open dots, and four check workers show that nothing they filed was adopted.
+- The five zero-output workers get reason chips: two stopped before the agent, three reached it; evidence buttons open a setup failure and an incomplete report.
+- The two 1,704-run rows are outlined together: 50 merges for debug logging, none for code quality.
+
+#### Reading
+
+deck
+
+#### Visualization
+
+slide-type: data
+analytical-intent: comparison, part-to-whole
+narrative-pattern: contrast, reveal
+techniques: unit-chart, bar-chart, big-number
+composition: dashboard
+animation: progressive-reveal
+devices: highlight, direct-labels, annotation, evidence-drill
+
+#### Evidence
+
+config: .github/workflows/self-care-code-improvement.md
+config: .github/workflows/self-care-cli-consistency.md
+config: .github/workflows/self-care.md
 
 ### Unblock five workers, then measure what stays merged {#cao-finale}
 
