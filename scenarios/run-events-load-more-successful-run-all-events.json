@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "run-events-load-more-successful-run-all-events",
+  "area": "runs",
+  "task": "Open the events page of a successful run and press Load more until every event is shown",
+  "persona": "SRE reading the complete event timeline of a healthy run",
+  "expected": "Events page reports Showing N of N after loading, with every event rendered newest first",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "run-events-pagination-success-run",
+    "path": "direct-hash-route-run-events-load-more",
+    "data_condition": "successful-run-53-events"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "run-events-failed-run-timing-vs-events",
+  "status": "active",
+  "created_run_id": "48716681147",
+  "runs": [
+    {
+      "run_id": "48716681147",
+      "source_sha": "a238aa3123a8e25f5328b82c428f48cf238a4c5a",
+      "evaluated_at": "2026-12-11-05-30-00",
+      "outcome": "pass",
+      "note": "25 of 53 initially; Load more reached 53 of 53 with 53 rows; no error spans."
+    }
+  ]
+}

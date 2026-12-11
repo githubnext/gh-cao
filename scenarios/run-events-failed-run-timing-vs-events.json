@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-10-17-40-00",
       "outcome": "fixed",
       "note": "Failed/skipped runs ended at their start with 0 Actions minutes while events were later; simulator now ends them with their session; verified after reset."
+    },
+    {
+      "run_id": "48716681147",
+      "source_sha": "a238aa3123a8e25f5328b82c428f48cf238a4c5a",
+      "evaluated_at": "2026-12-11-05-30-00",
+      "outcome": "fixed",
+      "note": "Replay: failed run 3 ends after start with 3 Actions minutes and events end at run end; fix held; no error spans."
     }
   ]
 }
