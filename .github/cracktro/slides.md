@@ -66,16 +66,44 @@ CAO, The product, band header
 
 #### Summary
 
-CAO runs from one control repository over explicitly enrolled repositories and leaves repository permissions, branch protection and human review in place.
+CAO runs from one control repository over explicitly enrolled repositories and leaves repository permissions, branch protection and human review in place. In the SelfCare campaign, githubnext/gh-cao enrolls itself live and two repositories in review: of 223 self-care PRs created there from 2026-11-11 to 2026-12-11, people merged 175, and the review targets received none.
 
 #### Keywords
 
-CAO, The product, none, Router
+CAO, The product, control repository, enrolled repositories, hub and spokes, cao.json, self-care, live mode, review mode, draft pull requests, branch protection, human review, Router
 
 #### Captions
 
-- Teams run agentic workflows across many repos with no shared view or rules.
-- CAO runs from one control repository over explicitly enrolled repositories and leaves repository permissions, branch protection and human review in place.
+- So what is CAO, in one picture?
+- A control repository. For SelfCare it's gh-cao itself: the policy file, an orchestrator, and twenty-two workers.
+- And it can reach any repository it wants?
+- Only the ones cao.json names. gh-cao is live; the wizard and workshop repos are enrolled in review, and nothing is sent there.
+- Who decides what lands?
+- The repository does. Workers only open drafts. Of 223 self-care PRs created last month, people merged 175; the review repos got zero.
+
+#### Reading
+
+[
+  {"type":"text","text":"A hub-and-spoke diagram. On the left, the control repository githubnext/gh-cao holds cao.json, the self-care orchestrator that runs every 20 minutes, and 22 workers that open draft pull requests only. Wires fan out to the repositories cao.json enrolls: githubnext/gh-cao itself in live mode, and githubnext/gh-aw-wizard and githubnext/gh-aw-workshop in review mode, whose wires stop with no dispatch. A dashed row stands for any repository not named in cao.json, with no connection. A lock in front of each enrolled repository stands for its own permissions, branch protection and human review. Counts for self-care PRs created from 2026-11-11 to 2026-12-11, snapshot 2026-12-11: 223 on gh-cao, of which 175 were merged, each by a person, 44 closed and 4 open; 0 PRs or issues on either review repository. The policy, orchestrator, worker and lock nodes open pinned source excerpts, and a button opens one merged draft."}
+]
+
+#### Visualization
+
+slide-type: diagram
+analytical-intent: flow
+narrative-pattern: reveal, overview-to-detail
+techniques: flow-diagram, big-number
+composition: single
+animation: progressive-reveal
+devices: annotation, direct-labels, evidence-drill, highlight
+
+#### Evidence
+
+verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
+docs: README.md
+config: .github/workflows/cao.json
+config: .github/workflows/self-care.md
+config: .github/workflows/self-care-server-go-logging.md
 
 ### Three commands put your agentic-workflow evidence in a local dashboard {#cao-dashboard-in-three-commands}
 
