@@ -1,5 +1,110 @@
 # CAO history slide list
 
+### Central Agentic Ops: agentic workflows you can see, govern and trust {#cao-title}
+
+#### Summary
+
+CAO pairs a dashboard of agentic-workflow evidence with policy-governed execution, and maintains itself with its own self-care campaign.
+
+#### Keywords
+
+CAO, none, Concept manifesto
+
+#### Captions
+
+- Readers need one sentence to frame the talk.
+- CAO pairs a dashboard of agentic-workflow evidence with policy-governed execution, and maintains itself with its own self-care campaign.
+
+### The product {#the-product}
+
+#### Summary
+
+Band header (The product): What does CAO give a platform team? One control repository, evidence you can audit, and a policy gate from review to live.
+
+#### Keywords
+
+CAO, The product, band header
+
+#### Captions
+
+- What does CAO give a platform team?
+- One control repository, evidence you can audit, and a policy gate from review to live.
+
+### One control repository governs agentic work across the repositories you enroll {#cao-what-it-is}
+
+#### Summary
+
+CAO runs from one control repository over explicitly enrolled repositories and leaves repository permissions, branch protection and human review in place.
+
+#### Keywords
+
+CAO, The product, none, Router
+
+#### Captions
+
+- Teams run agentic workflows across many repos with no shared view or rules.
+- CAO runs from one control repository over explicitly enrolled repositories and leaves repository permissions, branch protection and human review in place.
+
+### Three commands put your agentic-workflow evidence in a local dashboard {#cao-dashboard-in-three-commands}
+
+#### Summary
+
+Installing the extension and running one dashboard command starts a local Go server and PostgreSQL that refresh every 5 minutes over a bounded 48-hour window.
+
+#### Keywords
+
+CAO, The product, none, Scenario console
+
+#### Captions
+
+- Evaluation must start cheaply.
+- Installing the extension and running one dashboard command starts a local Go server and PostgreSQL that refresh every 5 minutes over a bounded 48-hour window.
+
+### A green run is not an outcome, and missing evidence is not a healthy zero {#cao-evidence-not-run-success}
+
+#### Summary
+
+CAO follows each run to its outputs and their fate on GitHub and treats missing evidence as unknown, never as a healthy zero.
+
+#### Keywords
+
+CAO, The product, none, Side-by-side race
+
+#### Captions
+
+- Run success hides whether anything useful happened.
+- CAO follows each run to its outputs and their fate on GitHub and treats missing evidence as unknown, never as a healthy zero.
+
+### Every target starts in review; live is a separate, reviewed decision {#cao-policy-review-to-live}
+
+#### Summary
+
+One reviewed policy file, cao.json, decides where agents may act: targets start in review, live needs a separate approval, and anything ambiguous fails closed.
+
+#### Keywords
+
+CAO, The product, none, Transform pipeline
+
+#### Captions
+
+- Agents with write reach need an explicit ladder.
+- One reviewed policy file, cao.json, decides where agents may act: targets start in review, live needs a separate approval, and anything ambiguous fails closed.
+
+### Orchestrators choose where to work; workers do one job and can only narrow policy {#cao-orchestrators-and-workers}
+
+#### Summary
+
+An orchestrator discovers, ranks and dispatches; each worker handles one target, emits only declared safe outputs and can only narrow policy.
+
+#### Keywords
+
+CAO, The product, none, Swimlane hand-off loop
+
+#### Captions
+
+- Readers need the two roles before self-care.
+- An orchestrator discovers, ranks and dispatches; each worker handles one target, emits only declared safe outputs and can only narrow policy.
+
 ### From bundles to a control plane {#cao-timeline}
 
 #### Frozen
@@ -46,3 +151,558 @@ fingerprint: 82e43195cd94
 rubric: 1
 ranked: 2026-12-10
 fix: For a future revision, mark the authority-to-observability handoff with a single timeline annotation.
+
+### A ward round that never misses a shift {#cao-inspiration}
+
+#### Summary
+
+Healthy systems are kept healthy by small rounds on a fixed rota, not by heroics.
+
+#### Keywords
+
+CAO, inspiration, none, Physical metaphor on canvas
+
+#### Captions
+
+- Shift from product to the self-care story.
+- Healthy systems are kept healthy by small rounds on a fixed rota, not by heroics.
+
+### Self-care {#self-care}
+
+#### Summary
+
+Band header (Self-care): How does CAO maintain itself? CAO runs its own campaign of maintenance workers against this repository.
+
+#### Keywords
+
+CAO, Self-care, band header
+
+#### Captions
+
+- How does CAO maintain itself?
+- CAO runs its own campaign of maintenance workers against this repository.
+
+### One in three merged PRs this month came from the self-care campaign {#self-care-activity}
+
+#### Summary
+
+In 30 days self-care merged 177 of the repository’s 526 PRs (34%), with a median of 3.0 hours from draft to merge.
+
+#### Keywords
+
+CAO, Self-care, Measured chart that animates into evidence
+
+#### Captions
+
+- Is self-care a real share of the repo’s work?
+- In 30 days self-care merged 177 of the repository’s 526 PRs (34%), with a median of 3.0 hours from draft to merge.
+
+### Seven recurring kinds of drift each get a named owner {#self-care-pain-points}
+
+#### Summary
+
+The self-care prompt names seven recurring drifts — docs, accessibility, performance, CLI, logging, service boundaries and imperative UI — and assigns each to workers.
+
+#### Keywords
+
+CAO, Self-care, Guide board
+
+#### Captions
+
+- Why a self-care campaign at all?
+- The self-care prompt names seven recurring drifts — docs, accessibility, performance, CLI, logging, service boundaries and imperative UI — and assigns each to workers.
+
+### Every 20 minutes one read-only agent dispatches up to 22 workers — to one repository {#self-care-orchestrator}
+
+#### Summary
+
+The orchestrator ran 2,159 times in 30 days; sampled runs dispatched 12 or 13 workers each, only to the one live target, and failed closed when policy could not be read.
+
+#### Keywords
+
+CAO, Self-care, Router
+
+#### Captions
+
+- 22 maintenance workers need one safe, policy-bound way to decide what runs and when.
+- The orchestrator ran 2,159 times in 30 days; sampled runs dispatched 12 or 13 workers each, only to the one live target, and failed closed when policy could not be read.
+
+### Twenty-two workers on four crews share one 20-minute clock {#self-care-roster}
+
+#### Summary
+
+Policy declares 22 self-care workers in four crews; twelve run on the 20-minute clock and the rest are gated to every 6 hours, day or week.
+
+#### Keywords
+
+CAO, Self-care, Stepped timeline and crew clusters
+
+#### Captions
+
+- Readers need the cast before the cluster bands.
+- Policy declares 22 self-care workers in four crews; twelve run on the 20-minute clock and the rest are gated to every 6 hours, day or week.
+
+### Dashboard code health {#dashboard-code-health}
+
+#### Summary
+
+Band header (Dashboard code health): Can agents keep the dashboard code healthy? Workers that log, refactor and speed up the dashboard, and where they got stuck.
+
+#### Keywords
+
+CAO, Dashboard code health, band header
+
+#### Captions
+
+- Can agents keep the dashboard code healthy?
+- Workers that log, refactor and speed up the dashboard, and where they got stuck.
+
+### Fifty small logging PRs merged in a month, most within an afternoon {#dashboard-debug-logging}
+
+#### Summary
+
+The debug-logging worker opened 64 draft PRs in 30 days; 50 merged with a median of about 2.25 hours, each adding privacy-safe category logging to one or two files.
+
+#### Keywords
+
+CAO, Dashboard code health, self-care-dashboard-debug-logging, Measured chart that animates into evidence
+
+#### Captions
+
+- Dashboard JS subsystems fail silently (swallowed catches, missing diagnostics), slowing debugging.
+- The debug-logging worker opened 64 draft PRs in 30 days; 50 merged with a median of about 2.25 hours, each adding privacy-safe category logging to one or two files.
+
+### Seven merged PRs moved status counting out of components and into declarative queries {#reactive-ui-expert}
+
+#### Summary
+
+Every closed PR from the reactive-UI worker merged (7 of 7); five of them moved status counting from component code into declarative queries.
+
+#### Keywords
+
+CAO, Dashboard code health, self-care-reactive-ui-expert, Code ↔ consequence split
+
+#### Captions
+
+- Dashboard views still derive data in JavaScript and update DOM imperatively, contrary to the declarative query + reactive UI architecture.
+- Every closed PR from the reactive-UI worker merged (7 of 7); five of them moved status counting from component code into declarative queries.
+
+### A worker with 156 merged PRs produced none this month: its baseline check fails first {#code-improvement}
+
+#### Summary
+
+The code-quality worker merged 156 of 175 PRs before October, then 0 in this window: 1,132 of 1,704 runs fail at the "Validate dashboard baseline" step, before the agent runs.
+
+#### Keywords
+
+CAO, Dashboard code health, self-care-code-improvement, Trace across panels
+
+#### Captions
+
+- Dashboard UI code accumulates duplicated constructs (markup, helpers) across components, raising change cost and drift.
+- The code-quality worker merged 156 of 175 PRs before October, then 0 in this window: 1,132 of 1,704 runs fail at the "Validate dashboard baseline" step, before the agent runs.
+
+### Thirty-seven view-reuse PRs merged before October; since then no run gets past install {#dashboard-language-refactor}
+
+#### Summary
+
+The view-reuse worker merged 37 of 57 PRs until mid-October; in this window 0 of 1,704 runs succeeded, all stopping at dependency install before the agent starts.
+
+#### Keywords
+
+CAO, Dashboard code health, self-care-dashboard-language-refactor, Side-by-side race
+
+#### Captions
+
+- Over-specialized dashboard views hard-code layout/query logic instead of reusing Dashboard Language subcomponents.
+- The view-reuse worker merged 37 of 57 PRs until mid-October; in this window 0 of 1,704 runs succeeded, all stopping at dependency install before the agent starts.
+
+### The performance worker reports "incomplete" rather than inventing a Lighthouse score {#dashboard-performance}
+
+#### Summary
+
+No performance PRs this window: 1,113 of 1,706 runs cancelled, and 21 failure reports say baseline evidence was incomplete, so the worker reported incomplete instead of a guess.
+
+#### Keywords
+
+CAO, Dashboard code health, self-care-dashboard-performance, Scenario console
+
+#### Captions
+
+- Dashboard pages regress for CFO/CTO/CSO personas without trace-backed attention.
+- No performance PRs this window: 1,113 of 1,706 runs cancelled, and 21 failure reports say baseline evidence was incomplete, so the worker reported incomplete instead of a guess.
+
+### Rendered experience {#rendered-experience}
+
+#### Summary
+
+Band header (Rendered experience): Is what readers see accessible and on brand? Checks on what readers actually see: Pages health, accessibility and Primer brand.
+
+#### Keywords
+
+CAO, Rendered experience, band header
+
+#### Captions
+
+- Is what readers see accessible and on brand?
+- Checks on what readers actually see: Pages health, accessibility and Primer brand.
+
+### Pages-health checked the site 116 times and found nothing to file {#pages-health}
+
+#### Summary
+
+The Pages-health worker is gated to one run per 6 hours: 116 runs against about 120 expected, and 0 issues opened in the window. The last finding was closed as not planned in October.
+
+#### Keywords
+
+CAO, Rendered experience, self-care-pages-health, Animated dashboard
+
+#### Captions
+
+- The synthetic Pages demo can degrade in speed or correctness on some view or device without anyone noticing.
+- The Pages-health worker is gated to one run per 6 hours: 116 runs against about 120 expected, and 0 issues opened in the window. The last finding was closed as not planned in October.
+
+### A reviewer that filed 151 issues learned to stay quiet: 149 were not planned {#dashboard-review}
+
+#### Summary
+
+The dashboard-review worker filed 151 issues, 149 closed as not planned, mostly in September; in this window it filed none and 12 runs reported incomplete because the browser could not be verified.
+
+#### Keywords
+
+CAO, Rendered experience, self-care-dashboard-review, Drillable unit chart by question
+
+#### Captions
+
+- Nobody routinely checks whether the dashboard actually answers executive questions correctly and usably.
+- The dashboard-review worker filed 151 issues, 149 closed as not planned, mostly in September; in this window it filed none and 12 runs reported incomplete because the browser could not be verified.
+
+### Sixteen accessibility fixes merged, most six lines long; one text-spacing barrier resists {#accessibility-checker}
+
+#### Summary
+
+The accessibility worker opened 24 draft PRs, 16 merged with a median of 6 changed lines and 7.4 hours to merge; one WCAG 1.4.12 text-spacing barrier stayed open after 3 closed attempts.
+
+#### Keywords
+
+CAO, Rendered experience, self-care-accessibility-checker, Measured chart that animates into evidence
+
+#### Captions
+
+- Accessibility barriers on the rendered docs site go unnoticed between releases.
+- The accessibility worker opened 24 draft PRs, 16 merged with a median of 6 changed lines and 7.4 hours to merge; one WCAG 1.4.12 text-spacing barrier stayed open after 3 closed attempts.
+
+### Seventeen hundred brand-check runs, thirty-two failure reports, one merged PR {#primer-brand-checker}
+
+#### Summary
+
+The Primer brand worker ran 1,705 times in the window, filed 32 failure reports and merged 1 PR (#21552, +8/-8 in 5 files); its 37 all-time branding PRs show earlier output.
+
+#### Keywords
+
+CAO, Rendered experience, self-care-primer-brand-checker, Dense canvas grid
+
+#### Captions
+
+- Dashboard visuals drift away from current Primer brand guidance.
+- The Primer brand worker ran 1,705 times in the window, filed 32 failure reports and merged 1 PR (#21552, +8/-8 in 5 files); its 37 all-time branding PRs show earlier output.
+
+### Docs and discoverability {#docs-and-discoverability}
+
+#### Summary
+
+Band header (Docs and discoverability): Do docs keep up, and can people and agents find them? Docs, specs and the glossary kept current, and routes that help people and agents find them.
+
+#### Keywords
+
+CAO, Docs and discoverability, band header
+
+#### Captions
+
+- Do docs keep up, and can people and agents find them?
+- Docs, specs and the glossary kept current, and routes that help people and agents find them.
+
+### Every docs-maintainer PR merged this month: 14 of 14, median seven lines added {#docs-maintainer}
+
+#### Summary
+
+The docs-maintainer opened 14 draft PRs in the window and all 14 merged, median diff +7/-2, median 8.5 hours to merge, capped at one PR per run and 3 files.
+
+#### Keywords
+
+CAO, Docs and discoverability, self-care-docs-maintainer, Transform pipeline
+
+#### Captions
+
+- User-facing docs under docs/ drift behind merged implementation changes and ADRs; nobody re-reads every merged diff against the docs.
+- The docs-maintainer opened 14 draft PRs in the window and all 14 merged, median diff +7/-2, median 8.5 hours to merge, capped at one PR per run and 3 files.
+
+### Thirteen spec corrections merged in a median four and a half hours {#specs-maintainer}
+
+#### Summary
+
+The specs-maintainer opened 16 draft PRs and 13 merged, median 4.5 hours, +199/-10 lines in total; its 2 issues were not acted on.
+
+#### Keywords
+
+CAO, Docs and discoverability, self-care-specs-maintainer, Code ↔ consequence split
+
+#### Captions
+
+- Merged PRs change contracts (policy, dispatch, storage, rate limiting, ingestion) without updating the normative specs/ that other components rely on.
+- The specs-maintainer opened 16 draft PRs and 13 merged, median 4.5 hours, +199/-10 lines in total; its 2 issues were not acted on.
+
+### The glossary grew by 105 lines and only accepts terms backed by two sources {#glossary}
+
+#### Summary
+
+The glossary worker opened 16 draft PRs and 13 merged, adding 105 lines and deleting 1, under a rule that each term needs two sources.
+
+#### Keywords
+
+CAO, Docs and discoverability, self-care-glossary, Clickable explorer
+
+#### Captions
+
+- New CAO terms (native collection, delivery reservation, Git readiness…) appear in code and specs faster than anyone defines them for readers.
+- The glossary worker opened 16 draft PRs and 13 merged, adding 105 lines and deleting 1, under a rule that each term needs two sources.
+
+### Five agent-discoverability reports, each superseding the last, and no fix PR {#agent-discoverability}
+
+#### Summary
+
+The agent-discoverability worker opened 5 issues in the window, each superseding the previous one, and 0 PRs, although it may open both.
+
+#### Keywords
+
+CAO, Docs and discoverability, self-care-agent-discoverability, Side-by-side race
+
+#### Captions
+
+- Agents asked operational CAO questions may scrape the synthetic Pages UI or follow stale guide routes instead of using skills, artifacts, MCP and PostgreSQL.
+- The agent-discoverability worker opened 5 issues in the window, each superseding the previous one, and 0 PRs, although it may open both.
+
+### Four of ten reader tasks find their answer within two clicks {#documentation-discoverability}
+
+#### Summary
+
+The weekly discoverability check walks 10 reader tasks with at most 2 hops: 4 of 10 route successfully, and one issue (#20667) stays open as the stable tracker.
+
+#### Keywords
+
+CAO, Docs and discoverability, self-care-documentation-discoverability, Story-driven graph explorer
+
+#### Captions
+
+- A coding agent starting from the published llms.txt may not reach authoritative CAO guidance and falls back to repository-wide search.
+- The weekly discoverability check walks 10 reader tasks with at most 2 hops: 4 of 10 route successfully, and one issue (#20667) stays open as the stable tracker.
+
+### A projected four-minute saving on the docs build is still unadopted {#docs-build-time-investigator}
+
+#### Summary
+
+The docs build-time investigator filed 2 issues projecting about 233 seconds saved (680 s to 440 s); neither was adopted in the window.
+
+#### Keywords
+
+CAO, Docs and discoverability, self-care-docs-build-time-investigator, Measured chart that animates into evidence
+
+#### Captions
+
+- The Documentation Pages build (docs.yml) is slow and its costs (installs, Astro, dashboard captures, deploy) are not measured run-over-run.
+- The docs build-time investigator filed 2 issues projecting about 233 seconds saved (680 s to 440 s); neither was adopted in the window.
+
+### Server and data {#server-and-data}
+
+#### Summary
+
+Band header (Server and data): Is the server observable, bounded and audit-ready? Logging, data acquisition, design principles, SOC 2 readiness and schema discipline.
+
+#### Keywords
+
+CAO, Server and data, band header
+
+#### Captions
+
+- Is the server observable, bounded and audit-ready?
+- Logging, data acquisition, design principles, SOC 2 readiness and schema discipline.
+
+### Forty-three server logging PRs merged, each touching exactly one file and its test {#server-go-logging}
+
+#### Summary
+
+The Go logging worker opened 58 draft PRs, every one touching exactly two files (source plus test); 43 merged with a median of 1.6 hours.
+
+#### Keywords
+
+CAO, Server and data, self-care-server-go-logging, Dense canvas grid
+
+#### Captions
+
+- Go server code had large functions without unit boundaries, little opt-in diagnostic logging, and tests that would need mocks to reach internal logic.
+- The Go logging worker opened 58 draft PRs, every one touching exactly two files (source plus test); 43 merged with a median of 1.6 hours.
+
+### Twenty-eight audit runs, twenty-eight successes, thirteen merged inventory refreshes {#data-acquisition-audit}
+
+#### Summary
+
+The data-acquisition audit ran 28 times with 28 successes and merged 13 of 15 inventory refresh PRs, median 2.7 hours.
+
+#### Keywords
+
+CAO, Server and data, self-care-data-acquisition-audit, Animated dashboard
+
+#### Captions
+
+- CAO reads GitHub through many paths (gh aw logs, REST/GraphQL, predownloads, caches); new collectors add overlapping calls and rate-limit pressure that nobody inventories.
+- The data-acquisition audit ran 28 times with 28 successes and merged 13 of 15 inventory refresh PRs, median 2.7 hours.
+
+### Half of the service-boundary PRs pulled Redis behind an owned adapter {#calesi-design-principles}
+
+#### Summary
+
+The service-boundary worker opened 12 draft PRs and 9 merged (+755/-38 in 24 files), median 3.6 hours; 6 of the 12 titles concern Redis.
+
+#### Keywords
+
+CAO, Server and data, self-care-calesi-design-principles, Boundary map with travelling packets
+
+#### Captions
+
+- Go server service boundaries drift: adapters (memory, PostgreSQL, Redis) disagree on validation and semantics, and consumers can bypass domain-owned contracts, which no single human review catches across all adapters.
+- The service-boundary worker opened 12 draft PRs and 9 merged (+755/-38 in 24 files), median 3.6 hours; 6 of the 12 titles concern Redis.
+
+### The CLI-consistency worker ran 1,705 times and opened no PR: its toolchain is denied {#cli-consistency}
+
+#### Summary
+
+The CLI-consistency worker opened no PR in the window; 145 of 1,705 runs succeeded and failure reports show the Go toolchain download being denied.
+
+#### Keywords
+
+CAO, Server and data, self-care-cli-consistency, Scenario console
+
+#### Captions
+
+- CAO grew several CLIs (Actions runtime, gh cao operator CLI, cao-dashboard server starter, microservices) with duplicated commands, misplaced responsibilities and inconsistent flags/output.
+- The CLI-consistency worker opened no PR in the window; 145 of 1,705 runs succeeded and failure reports show the Go toolchain download being denied.
+
+### Three of four SOC 2 readiness fixes merged, each closing a redirect path {#server-soc2}
+
+#### Summary
+
+The SOC 2 readiness worker opened 4 draft PRs and 3 merged (+123/-3, median 5.7 h); the fixes make clients reject redirects, including the ADX OAuth path.
+
+#### Keywords
+
+CAO, Server and data, self-care-server-soc2, Code ↔ consequence split
+
+#### Captions
+
+- SOC 2 readiness of the Go server is a moving target: code changes daily, and readiness records go stale or overclaim unless re-evidenced.
+- The SOC 2 readiness worker opened 4 draft PRs and 3 merged (+123/-3, median 5.7 h); the fixes make clients reject redirects, including the ADX OAuth path.
+
+### A four-for-four database worker surfaced a conflict between spec and schema {#database-architecture}
+
+#### Summary
+
+The database-architecture worker merged 4 of 4 PRs (median 9.2 h); #21426, across 11 files, surfaced a conflict between the spec and the schema.
+
+#### Keywords
+
+CAO, Server and data, self-care-database-architecture, Trace across panels
+
+#### Captions
+
+- A cloud-architect guide to CAO's data architecture (canonical store, session lake, Azure mapping) drifts as specs and implementation change, and stale architecture docs mislead adopters.
+- The database-architecture worker merged 4 of 4 PRs (median 9.2 h); #21426, across 11 files, surfaced a conflict between the spec and the schema.
+
+### Schema drift caught early is a one-line fix: two of three were exactly that {#dashboard-data-schema}
+
+#### Summary
+
+The data-schema worker merged 3 of 3 PRs (+12/-12, median 4.0 h); two were one-line version fixes.
+
+#### Keywords
+
+CAO, Server and data, self-care-dashboard-data-schema, Static figure + fact list series
+
+#### Captions
+
+- The normative dashboard data spec (specs/dashboard-data.md) drifts from the canonical model and storage versions in code, and a synthetic demo can be mistaken for schema evidence.
+- The data-schema worker merged 3 of 3 PRs (+12/-12, median 4.0 h); two were one-line version fixes.
+
+### Results {#results}
+
+#### Summary
+
+Band header (Results): What did a month of self-care add up to? Hand-offs, guardrails and the totals from a month of self-care.
+
+#### Keywords
+
+CAO, Results, band header
+
+#### Captions
+
+- What did a month of self-care add up to?
+- Hand-offs, guardrails and the totals from a month of self-care.
+
+### Humans merge agent drafts in a median three hours {#self-care-hand-offs}
+
+#### Summary
+
+Every self-care PR arrives as a labelled draft; reviewers merged 177 of 223 and closed 26, with a median of 3.0 hours from draft to merge.
+
+#### Keywords
+
+CAO, Results, self-care, Swimlane hand-off loop
+
+#### Captions
+
+- Who decides?
+- Every self-care PR arrives as a labelled draft; reviewers merged 177 of 223 and closed 26, with a median of 3.0 hours from draft to merge.
+
+### Policy keeps the agents’ reach to one repository {#self-care-guardrails}
+
+#### Summary
+
+The campaign runs in review mode with a single live target, the CAO repository itself; two other targets stay in review and policy-read failures stop before the agent runs.
+
+#### Keywords
+
+CAO, Results, self-care, Boundary map with travelling packets
+
+#### Captions
+
+- Can agents wander?
+- The campaign runs in review mode with a single live target, the CAO repository itself; two other targets stay in review and policy-read failures stop before the agent runs.
+
+### Twenty thousand runs, one hundred seventy-seven merges, five honest zeros {#self-care-results}
+
+#### Summary
+
+In 30 days 20,808 worker runs produced 177 merged PRs; five workers produced no accepted output, mostly blocked before the agent started.
+
+#### Keywords
+
+CAO, Results, self-care, Animated dashboard
+
+#### Captions
+
+- What did it add up to?
+- In 30 days 20,808 worker runs produced 177 merged PRs; five workers produced no accepted output, mostly blocked before the agent started.
+
+### Unblock five workers, then measure what stays merged {#cao-finale}
+
+#### Summary
+
+Next for self-care: unblock five stalled workers, close the text-spacing barrier, and measure whether merged fixes stay merged.
+
+#### Keywords
+
+CAO, finale, self-care, Guide board
+
+#### Captions
+
+- What next?
+- Next for self-care: unblock five stalled workers, close the text-spacing barrier, and measure whether merged fixes stay merged.
