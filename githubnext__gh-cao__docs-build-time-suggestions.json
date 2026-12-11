@@ -1,30 +1,7 @@
 {
  "source_sha": "e1f901e",
- "next_category": "artifact transfer and Pages packaging",
+ "next_category": "scheduling, concurrency, and avoidable rebuilds",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-11T10:20:00Z",
-   "worker_run_id": "48762186068",
-   "correlation_id": "48761371057-5906",
-   "category": "artifact transfer and Pages packaging",
-   "evidence_run_ids": [
-    "48721164960",
-    "48710832606",
-    "48705238141",
-    "48705145527",
-    "48698940156",
-    "48691088881",
-    "48690292079",
-    "48608451950",
-    "48579606344",
-    "48574500727",
-    "48512128957",
-    "48504508376",
-    "48504434820"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged since 07:21Z). Window: 48721164960 .. 48504434820 (latest 20 completed; 13 success; excluded 48598710949 attempt-1 Pages 500 and attempt-2 deploy-only rerun, 48620098454 and 48512172389 media-gate failures, cancelled 48690969644, 48690944727, 48690624782, 48690456525). Live check: docs.yml list unchanged (no queued or in-progress run; newest 48721164960 schedule a238aa3); main == source a238aa3 (compare identical). Jobs API spot checks 48710832606 and 48721164960 match stored transfer_rows (handoff, Configure Pages, Upload Pages, deploy Set up, Deploy Pages, evidence, exec). Recomputed: removable median 9 s (p90 18) and evidence upload median 9 s, combined median 21 s = 3.4 pct of exec median 609 s; 15 pct gate 91.35 s and 60 s gate both unmet even at 100 pct removal of transfer and evidence steps; Deploy Pages (GitHub-managed) median 7 s, p90 27, max 69 (outlier, not a median driver). Open self-care:docs-build-time-investigator issues: #22341 only (OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z; capture-gate topic, not re-proposed). No suggestion; next_category advanced to scheduling, concurrency, and avoidable rebuilds."
-  },
   {
    "evaluated_at": "2026-12-11T10:36:32Z",
    "worker_run_id": "48764821438",
@@ -664,6 +641,29 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window: 48811585137 .. 48512128957 (latest 20 completed; 13 success); excluded 48598710949 (attempt-2 deploy-only rerun), 48620098454 and 48512172389 (failures), cancelled 48690969644, 48690944727, 48690624782, 48690456525. Live at evaluation: no docs.yml run queued or in progress; newest completed 48811585137; main e1f901e == source. Capture gate median 274 s, p90 363 (45 pct of exec median 609 s; 15 pct gate 91.35 s), recomputed from stored run_timings and matching the live Jobs API for 48811585137 (capture 15:45:18-15:51:21Z). Covered by OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z, re-read this run); not re-proposed. Build synthetic enterprise demo median 2 s: capture re-runs prepareDashboardPages, so reuse saves at most about 2 s; no suggestion. Go build and browser sub-steps inside capture unmeasured (job logs not retried); no change claimed. Next category: artifact transfer and Pages packaging."
+  },
+  {
+   "evaluated_at": "2026-12-11T20:19:59Z",
+   "worker_run_id": "48867027773",
+   "correlation_id": "48866219434-5936",
+   "category": "artifact transfer and Pages packaging",
+   "evidence_run_ids": [
+    "48811585137",
+    "48784127470",
+    "48721164960",
+    "48710832606",
+    "48705238141",
+    "48705145527",
+    "48698940156",
+    "48691088881",
+    "48690292079",
+    "48608451950",
+    "48579606344",
+    "48574500727",
+    "48512128957"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged since 18:41Z). Window: latest 20 completed docs.yml runs 48811585137 (push, e1f901e, 2026-12-11T15:16:08Z) .. 48512128957 (push, ff11233, 2026-12-10T09:12:19Z); run list re-read at 20:19Z shows no newer docs.yml run and HEAD e1f901e unchanged; 13 success analysed; excluded 48598710949 (attempt-2 deploy-only rerun), 48620098454 and 48512172389 (failures), cancelled 48690969644, 48690944727, 48690624782, 48690456525. Removable median 11 s (p90 18); evidence upload median 9 s; combined median 21 s = 3.4 pct of exec median 609 s; Deploy Pages (GitHub-managed) median 7 s, max 69 s. 60 s and 15 pct (91.35 s) gates unmet; no suggestion. Stored transfer_rows reused (completed-run rows immutable); no Jobs API re-reads."
   }
  ],
  "docs_cache_model": {
