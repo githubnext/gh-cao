@@ -165,11 +165,11 @@ func TestDashboardRemoteCollectionDoesNotDiscoverLocalWorkflows(t *testing.T) {
 		WorkflowPaths: map[string]string{"1": ".github/workflows/first.lock.yml", "2": ".github/workflows/second.lock.yml"},
 	}, func(ctx context.Context, args []string, output io.Writer) error {
 		if !slices.Equal(args[:4], []string{"aw", "logs", ".github/workflows/second.lock.yml", ".github/workflows/first.lock.yml"}) || dashboardLogFlag(args, "--repo") != "github.com/octo/api" ||
-			!slices.Contains(args, "--audit") || slices.Contains(args, "--parse") ||
+			slices.Contains(args, "--audit") || slices.Contains(args, "--parse") ||
 			dashboardLogFlag(args, "--format") != "jsonl" || !slices.Contains(args, "--verbose") ||
-			dashboardLogFlag(args, "--max-storage") != "256" || !slices.Contains(args, "--prune-older-runs") ||
-			dashboardLogFlag(args, "--artifacts") != "all" {
-			t.Fatalf("remote rich collection contract was lost: %v", args)
+			dashboardLogFlag(args, "--max-storage") != "1024" || slices.Contains(args, "--prune-older-runs") ||
+			dashboardLogFlag(args, "--artifacts") != "usage" {
+			t.Fatalf("remote compact usage collection contract was lost: %v", args)
 		}
 		if deadline, ok := ctx.Deadline(); !ok || time.Until(deadline) > 2*time.Minute {
 			t.Fatal("workflow targets do not share a bounded collection lifetime")

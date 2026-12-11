@@ -223,11 +223,14 @@ Replays and reruns do not double count, and compact receipts retain observations
 independently of the seven-day detail window under the canonical three-week
 retention policy. Undated evidence is excluded and reported as incomplete;
 whole-day counts are partial observations, not exhaustive or exact sub-day totals.
-It combines fresh Actions status with cached gh-aw evidence and requests all
-available artifact sets, including audit evidence. The existing production
-gh-aw adapter and canonical normalizer hydrate jobs, sessions, tool calls,
-firewall domains, skills, friction, safe outputs, experiments, evals and graders
-when their evidence is available. Only agentic `.lock.yml` workflows are included.
+It combines fresh Actions status with cached gh-aw evidence and collects the
+compact `usage` artifact (without `--audit` or raw workflow job logs) into
+versioned `usage-v1` CAO-owned storage and PostgreSQL namespaces. The existing
+production gh-aw adapter and canonical normalizer hydrate sessions, tool calls,
+firewall domains, skills, friction, safe outputs, experiments, evals and
+built-in graders from verified `usage` artifacts when available (legacy
+pre-session raw logs and standalone custom-grader artifacts outside `usage` are
+excluded locally). Only agentic `.lock.yml` workflows are included.
 The normal operational dashboard remains available, including repository, workflow
 and run drill-downs. Ordinary server capability checks govern administration and
 maintenance; no local-specific pages or query substitutions are installed.
@@ -238,11 +241,14 @@ evidence must never appear as healthy zeros.
 Successful executions are not verified outcomes.
 
 Canonical artifacts and per-repository caches are retained under the ignored
-`.github/cao/dashboard/` directory, keyed by exact repository scope. `--cache-dir PATH` selects another private
-directory; do not point it at an existing Activity database. `--repo` may target
-any accessible github.com repository from any folder. When the single explicitly selected
-repository is the current checkout's repository, an existing `.github/aw/logs`
-artifact cache is reused automatically; other targets use a profile-owned
+`.github/cao/dashboard/` directory, keyed by exact repository scope and storage
+version (`usage-v1`). `--cache-dir PATH` selects another private directory; do
+not point it at an existing Activity database. `--repo` may target any
+accessible github.com repository from any folder. When the single explicitly
+selected repository is the current checkout's repository, verified `usage`
+artifacts in an existing `.github/aw/logs` cache are read without modifying
+that directory; `--logs-dir PATH` likewise provides a read-only input for one
+`--repo` target while all collector downloads stay in versioned CAO-owned storage.
 cache. Select an external cache explicitly with `--logs-dir PATH` and one `--repo` target. Existing gh-aw artifacts and matching cached JSONL
 records are reused by the same gh-aw collector. Only profile-owned artifact
 caches receive the 256 MiB storage budget; existing external gh-aw caches are

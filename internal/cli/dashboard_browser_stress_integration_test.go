@@ -131,7 +131,7 @@ func TestDashboardIngestionBrowserStress(t *testing.T) {
 			t.Fatalf("ingestion entered the five-minute failure retry path\n%s", output.diagnostics())
 		}
 		if status == "watching" {
-			state, err := readDashboardIngestion(ctx, cache)
+			state, err := readDashboardIngestion(ctx, dashboardStorageDir(cache))
 			if err != nil || len(state.Cursors) != 1 || !state.Cursors["octo/api"].Done {
 				t.Fatal("ingestion reported watching without completing its history cursor")
 			}

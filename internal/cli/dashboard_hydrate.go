@@ -11,6 +11,7 @@ import (
 	"math"
 	"os"
 	"path"
+	"path/filepath"
 	"reflect"
 	"slices"
 	"strconv"
@@ -278,11 +279,10 @@ func hydrateDashboardRepository(ctx context.Context, source dashboardRepositoryE
 		}
 		var files []localprojection.File
 		runArtifactBytes := 0
-		if matching && source.Directory != "" {
-			files, err = readDashboardArtifacts(ctx, source.Directory, id, &runArtifactBytes)
-			if err != nil {
-				return nil, err
-			}
+		artifactDirs := []string{source.StagingDirectory, source.Directory, source.ReadOnlyDirectory}
+		files, _, err = readDashboardUsageArtifacts(ctx, artifactDirs, source.Repository, id, attempt, &runArtifactBytes)
+		if err != nil {
+			return nil, err
 		}
 		if len(chunkRunLines) > 0 && (chunkJSONLBytes+runJSONLBytes > dashboardHydrationChunkJSONLBytes ||
 			chunkArtifactBytes+runArtifactBytes > dashboardHydrationChunkArtifactBytes) {
@@ -367,8 +367,141 @@ func dashboardSafeOutputMatchesAttempt(item, enriched map[string]any, attempt in
 	})
 }
 
-func readDashboardArtifacts(ctx context.Context, directory, id string, total *int) (files []localprojection.File, err error) {
+type dashboardVerifiedUsageFile struct {
+	rel     string
+	content []byte
+}
+
+type dashboardUsageMatch struct {
+	dirName  string
+	isRoot   bool
+	files    []localprojection.File
+	promoted []dashboardVerifiedUsageFile
+	bytes    int
+}
+
+// readDashboardUsageArtifacts selects verified usage-layout files for one exact
+// (repository, id, attempt), ranking verified root usage/ across all directories
+// ahead of prefixed reusable-callee *-usage/ archives.
+func readDashboardUsageArtifacts(ctx context.Context, directories []string, repository, id string, attempt int, total *int) ([]localprojection.File, bool, error) {
+	var bestPrefixed *dashboardUsageMatch
+	for _, directory := range directories {
+		if directory == "" {
+			continue
+		}
+		match, err := readDashboardUsageFromDir(ctx, directory, repository, id, attempt, *total, true)
+		if err != nil {
+			return nil, false, err
+		}
+		if match == nil {
+			continue
+		}
+		if match.isRoot {
+			*total += match.bytes
+			return match.files, true, nil
+		}
+		if bestPrefixed == nil {
+			bestPrefixed = match
+		}
+	}
+	if bestPrefixed != nil {
+		*total += bestPrefixed.bytes
+		return bestPrefixed.files, true, nil
+	}
+	return nil, false, nil
+}
+
+// hasVerifiedDashboardUsage verifies exact-attempt usage identity (aw_info.json
+// and regular aw_session.jsonl inside the same usage archive) without reading
+// full session payloads into memory. It reports whether a verified archive
+// exists and whether any directory holds verified root usage/.
+func hasVerifiedDashboardUsage(ctx context.Context, directories []string, repository, id string, attempt int) (verified bool, isRoot bool, err error) {
+	for _, directory := range directories {
+		if directory == "" {
+			continue
+		}
+		match, err := readDashboardUsageFromDir(ctx, directory, repository, id, attempt, 0, false)
+		if err != nil {
+			return false, false, err
+		}
+		if match == nil {
+			continue
+		}
+		verified = true
+		if match.isRoot {
+			return true, true, nil
+		}
+	}
+	return verified, false, nil
+}
+
+func dashboardUsageRank(isRoot bool) int {
+	if isRoot {
+		return 2
+	}
+	return 1
+}
+
+// promoteDashboardUsageArtifacts copies verified usage files from sourceDir
+// into managedDir/run-<id>/<dirName>/ while preserving the archive's original
+// root-vs-prefixed rank. When overwriteEqualRank is false (e.g. read-only
+// operator inputs), an existing verified managed archive of equal or higher
+// rank is preserved.
+func promoteDashboardUsageArtifacts(ctx context.Context, sourceDir, managedDir, repository, id string, attempt int, overwriteEqualRank bool) (int, error) {
+	if sourceDir == "" || managedDir == "" || sourceDir == managedDir {
+		return 0, nil
+	}
+	match, err := readDashboardUsageFromDir(ctx, sourceDir, repository, id, attempt, 0, true)
+	if err != nil || match == nil {
+		return 0, err
+	}
+	existing, err := readDashboardUsageFromDir(ctx, managedDir, repository, id, attempt, 0, false)
+	if err != nil {
+		return 0, err
+	}
+	incomingRank := dashboardUsageRank(match.isRoot)
+	if existing != nil {
+		existingRank := dashboardUsageRank(existing.isRoot)
+		if existingRank > incomingRank || (!overwriteEqualRank && existingRank == incomingRank) {
+			return existingRank, nil
+		}
+	}
+	if err := os.MkdirAll(managedDir, 0o700); err != nil {
+		return 0, err
+	}
+	tempDir, err := os.MkdirTemp(managedDir, ".promote-"+id+"-")
+	if err != nil {
+		return 0, err
+	}
+	defer func() { _ = os.RemoveAll(tempDir) }()
+	for _, entry := range match.promoted {
+		destination := filepath.Join(tempDir, match.dirName, filepath.FromSlash(entry.rel))
+		if err := os.MkdirAll(filepath.Dir(destination), 0o700); err != nil {
+			return 0, err
+		}
+		if err := os.WriteFile(destination, entry.content, 0o600); err != nil {
+			return 0, err
+		}
+	}
+	target := filepath.Join(managedDir, "run-"+id)
+	if err := os.RemoveAll(target); err != nil {
+		return 0, err
+	}
+	if err := os.Rename(tempDir, target); err != nil {
+		return 0, err
+	}
+	return incomingRank, nil
+}
+
+// readDashboardUsageFromDir reads and verifies usage-layout artifacts for one
+// exact (repository, run_id, run_attempt) from directory/run-<id>. It inspects
+// only usage/ and <prefix>-usage/ subdirectories so excluded legacy artifact
+// trees cannot exhaust the file-inspection budget or trigger unrelated errors.
+func readDashboardUsageFromDir(ctx context.Context, directory, repository, id string, attempt, existingBytes int, readPayloads bool) (match *dashboardUsageMatch, err error) {
 	root, err := os.OpenRoot(directory)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, nil
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -381,36 +514,97 @@ func readDashboardArtifacts(ctx context.Context, directory, id string, total *in
 		return nil, fmt.Errorf("open scoped gh-aw run artifacts: %w", err)
 	}
 	defer func() { err = errors.Join(err, run.Close()) }()
-	paths := []string{}
-	entries := 0
-	err = fs.WalkDir(run.FS(), ".", func(name string, entry fs.DirEntry, walkErr error) error {
-		if err := ctx.Err(); err != nil {
-			return err
-		}
-		if walkErr != nil {
-			return walkErr
-		}
-		entries++
-		if entries > 10000 {
-			return errors.New("gh-aw run artifacts exceed the 10000-file inspection budget")
-		}
-		if entry.Type()&os.ModeSymlink != 0 {
-			return errors.New("gh-aw run artifacts must not contain symbolic links")
-		}
-		if !entry.IsDir() && dashboardArtifactPath(name) {
-			paths = append(paths, name)
-		}
-		return nil
-	})
+
+	topEntries, err := fs.ReadDir(run.FS(), ".")
 	if err != nil {
 		return nil, err
 	}
-	unified := slices.ContainsFunc(paths, func(name string) bool { return path.Base(name) == "aw_session.jsonl" })
-	for _, name := range paths {
-		if unified && (path.Base(name) == "gateway.jsonl" || path.Base(name) == "rpc-messages.jsonl" ||
-			strings.Contains(name, "firewall") || strings.Contains(name, "copilot-session-state")) {
+	if len(topEntries) > 10000 {
+		return nil, errors.New("gh-aw run artifacts exceed the 10000-file inspection budget")
+	}
+	candidateDirs := []string{}
+	hasRootDir := false
+	for _, entry := range topEntries {
+		name := entry.Name()
+		isUsageDir := name == "usage" || (strings.HasSuffix(name, "-usage") && len(name) > len("-usage"))
+		if !isUsageDir {
 			continue
 		}
+		if entry.Type()&os.ModeSymlink != 0 {
+			return nil, errors.New("gh-aw run artifacts must not contain symbolic links")
+		}
+		if !entry.IsDir() {
+			continue
+		}
+		if name == "usage" {
+			hasRootDir = true
+		} else {
+			candidateDirs = append(candidateDirs, name)
+		}
+	}
+	slices.Sort(candidateDirs)
+	if hasRootDir {
+		candidateDirs = append([]string{"usage"}, candidateDirs...)
+	}
+
+	type usageCandidate struct {
+		dirName string
+		isRoot  bool
+		files   map[string]string
+	}
+	candidates := make([]usageCandidate, 0, len(candidateDirs))
+	entries := len(topEntries)
+	for _, dirName := range candidateDirs {
+		found := map[string]string{}
+		err = fs.WalkDir(run.FS(), dirName, func(name string, entry fs.DirEntry, walkErr error) error {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+			if walkErr != nil {
+				return walkErr
+			}
+			entries++
+			if entries > 10000 {
+				return errors.New("gh-aw run artifacts exceed the 10000-file inspection budget")
+			}
+			if entry.Type()&os.ModeSymlink != 0 {
+				return errors.New("gh-aw run artifacts must not contain symbolic links")
+			}
+			if entry.IsDir() {
+				return nil
+			}
+			clean := path.Clean(name)
+			rel := strings.TrimPrefix(clean, dirName+"/")
+			if rel == "aw_info.json" || dashboardUsageRelativePath(rel) {
+				found[rel] = clean
+			}
+			return nil
+		})
+		if err != nil {
+			return nil, err
+		}
+		if len(found) > 0 {
+			candidates = append(candidates, usageCandidate{dirName: dirName, isRoot: dirName == "usage", files: found})
+		}
+	}
+
+	statRegularFile := func(name string) (int64, error) {
+		file, err := run.Open(name)
+		if err != nil {
+			return 0, err
+		}
+		info, statErr := file.Stat()
+		closeErr := file.Close()
+		if statErr != nil || !info.Mode().IsRegular() || info.Size() > 16<<20 {
+			return 0, errors.Join(statErr, closeErr, errors.New("gh-aw artifact must be a regular file within the 16 MiB budget"))
+		}
+		if closeErr != nil {
+			return 0, closeErr
+		}
+		return info.Size(), nil
+	}
+
+	readRegularFile := func(name string) ([]byte, error) {
 		file, err := run.Open(name)
 		if err != nil {
 			return nil, err
@@ -423,24 +617,81 @@ func readDashboardArtifacts(ctx context.Context, directory, id string, total *in
 		if err := errors.Join(readErr, file.Close()); err != nil {
 			return nil, err
 		}
-		*total += len(content)
-		if len(content) > 16<<20 || *total > dashboardMaxRunArtifactBytes {
-			return nil, errors.New("gh-aw artifacts exceed the 32 MiB per-run hydration budget")
+		if len(content) > 16<<20 {
+			return nil, errors.New("gh-aw artifact must be a regular file within the 16 MiB budget")
 		}
-		files = append(files, localprojection.File{Path: "run-" + id + "/" + name, Content: string(content)})
+		return content, nil
 	}
-	return files, nil
+
+	for _, candidate := range candidates {
+		if candidate.files["aw_session.jsonl"] == "" || candidate.files["aw_info.json"] == "" {
+			continue
+		}
+		infoBytes, err := readRegularFile(candidate.files["aw_info.json"])
+		if err != nil {
+			return nil, err
+		}
+		if !dashboardAwInfoMatchesAttempt(infoBytes, repository, id, attempt) {
+			continue
+		}
+		if !readPayloads {
+			if _, err := statRegularFile(candidate.files["aw_session.jsonl"]); err != nil {
+				return nil, err
+			}
+			return &dashboardUsageMatch{dirName: candidate.dirName, isRoot: candidate.isRoot}, nil
+		}
+		rels := make([]string, 0, len(candidate.files))
+		for rel := range candidate.files {
+			if dashboardUsageRelativePath(rel) {
+				rels = append(rels, rel)
+			}
+		}
+		slices.Sort(rels)
+		selected := make([]localprojection.File, 0, len(rels))
+		toPromote := make([]dashboardVerifiedUsageFile, 0, len(rels)+1)
+		toPromote = append(toPromote, dashboardVerifiedUsageFile{rel: "aw_info.json", content: infoBytes})
+		addedBytes := 0
+		for _, rel := range rels {
+			content, err := readRegularFile(candidate.files[rel])
+			if err != nil {
+				return nil, err
+			}
+			addedBytes += len(content)
+			if existingBytes+addedBytes > dashboardMaxRunArtifactBytes {
+				return nil, errors.New("gh-aw artifacts exceed the 32 MiB per-run hydration budget")
+			}
+			selected = append(selected, localprojection.File{
+				Path:    "run-" + id + "/usage/" + rel,
+				Content: string(content),
+			})
+			toPromote = append(toPromote, dashboardVerifiedUsageFile{rel: rel, content: content})
+		}
+		return &dashboardUsageMatch{
+			dirName:  candidate.dirName,
+			isRoot:   candidate.isRoot,
+			files:    selected,
+			promoted: toPromote,
+			bytes:    addedBytes,
+		}, nil
+	}
+	return nil, nil
 }
 
-func dashboardArtifactPath(name string) bool {
-	switch path.Base(name) {
-	case "aw_session.jsonl", "gateway.jsonl", "rpc-messages.jsonl", "evals.jsonl",
-		"grader_results.json", "grader_manifest.json", "assignments.json":
+func dashboardAwInfoMatchesAttempt(content []byte, repository, id string, attempt int) bool {
+	var info map[string]any
+	if err := json.Unmarshal(content, &info); err != nil || info == nil {
+		return false
+	}
+	return strings.EqualFold(nativeText(info["repository"]), repository) &&
+		nativeScalar(info["run_id"]) == id &&
+		nativeScalar(info["run_attempt"]) == strconv.Itoa(attempt)
+}
+
+func dashboardUsageRelativePath(rel string) bool {
+	switch rel {
+	case "aw_session.jsonl", "evals.jsonl", "assignments.json",
+		"graders/grader_manifest.json", "graders/grader_results.json":
 		return true
-	case "audit.jsonl":
-		return strings.Contains(name, "firewall")
-	case "events.jsonl":
-		return strings.Contains(name, "copilot-session-state/")
 	}
 	return false
 }

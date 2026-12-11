@@ -123,6 +123,13 @@ func (g *dashboardColdStartGitHub) stressLogs(ctx context.Context, request dashb
 					if err := json.Unmarshal(data, &record); err != nil {
 						return err
 					}
+					destination := filepath.Join(request.Directory, "run-"+id, "usage", "aw_info.json")
+					if err := os.MkdirAll(filepath.Dir(destination), 0o700); err != nil {
+						return err
+					}
+					if err := os.WriteFile(destination, data, 0o600); err != nil {
+						return err
+					}
 				} else {
 					destination := filepath.Join(request.Directory, "run-"+id, filepath.FromSlash(file.Name))
 					if err := os.MkdirAll(filepath.Dir(destination), 0o700); err != nil {

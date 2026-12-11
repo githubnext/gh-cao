@@ -1051,11 +1051,14 @@ The acquisition profile runs
 for investigations lasting at most 48 hours per invocation, retaining up to seven
 days of evidence. The dashboard collects only repositories approved in the UI
 or up to 20 exact `--repo` selections. It calls the installed gh-aw log collector
-with all available artifact sets, audit evidence and its normal artifact/JSONL
-cache semantics, and combines that evidence with fresh
-bounded GitHub workflow/run reads. It publishes verified canonical JSONL in the
-scope-keyed `.github/cao/dashboard/` cache and ingests it into PostgreSQL,
-never a browser database or writable server overlay. The CLI projects supplied
+with `--artifacts usage` (without `--audit` or raw job logs) into clean per-invocation
+staging under versioned `usage-v1` CAO-owned storage (with a versioned PostgreSQL
+namespace), promotes exact-attempt verified `usage` artifacts, merges new records into
+the retained full-window JSONL cache, and combines that evidence with fresh
+bounded GitHub workflow/run reads. Operator `--logs-dir` and `.github/aw/logs`
+directories are read-only inputs whose non-`usage` files are ignored. It publishes
+verified canonical JSONL in the scope-keyed `.github/cao/dashboard/` cache and ingests
+it into PostgreSQL, never a browser database or writable server overlay. The CLI projects supplied
 gh-aw evidence by calling the Go package `server/localprojection` directly. It
 uses the native projection and routing (`server/internal/collectnative`) shared
 with hosted collection; no normalizer subprocess or JavaScript runtime is
