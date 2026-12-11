@@ -798,3 +798,28 @@ it('supports optional filters, temporal bounds, and UTC-day computation in row o
 
   expect(rows).toEqual([{ id: 'missing-mode', 'started-at': '2026-09-10T23:30:00-02:00', day: '2026-09-11' }]);
 });
+it('does not time-window structural inventory sources behind a workflow route', () => {
+  const dashboard = authoritativeDashboard.dashboard;
+  const page = dashboard.pages.find((/** @type {{ id: string }} */ candidate) => candidate.id === 'workflow-runtime');
+  const timeWindow = {
+    range: 'custom', start: '2026-12-08T02:41:00.000Z', end: '2026-12-11T02:41:00.000Z'
+  };
+  const payload = compileDashboardViewPayloadQueries(page, 'workflow-runtime', {
+    queries: dashboard.queries,
+    views: dashboard.views,
+    viewId: 'workflow-runtime-route',
+    sourceNames: ['workflow-route-record', 'workflow-runtime-health-summary'],
+    routeParameters: { workflow: 'simulator/repo-00001:.github/workflows/simulated.md' },
+    queryContext: { filters: {}, timeWindow }
+  });
+  const temporal = (/** @type {string} */ from) => {
+    const query = /** @type {{ filter?: { predicates?: Array<{ field: string }> } } | undefined} */ (
+      payload.queries.find((/** @type {{ from?: string }} */ candidate) => candidate.from === from)
+    );
+    return query?.filter?.predicates?.filter((predicate) => predicate.field === '@time');
+  };
+  // The workflow record is inventory identity: a window must not hide it.
+  expect(temporal('workflows')).toEqual([]);
+  // Activity-derived daily counts stay scoped to the selected window.
+  expect(temporal('daily-run-counts')).toHaveLength(2);
+});
