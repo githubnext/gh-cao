@@ -20,6 +20,26 @@ import (
 	"time"
 )
 
+func TestDashboardColdStartArtifactBackfillSpans(t *testing.T) {
+	simulator := newDashboardColdStartGitHub(t)
+	simulator.ghAWInstalled = true
+	cache := t.TempDir()
+	options := dashboardOptions{window: dashboardMaximumWindow, count: 200, refresh: time.Minute}
+	for range 8 {
+		if _, err := collectDashboard(t.Context(), []string{"octo/api"}, cache, options, simulator.execute, simulator.logs); err != nil {
+			t.Fatal(err)
+		}
+		state, err := readDashboardIngestion(t.Context(), cache)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if state.Status == "watching" {
+			return
+		}
+	}
+	t.Fatal("cold-start backfill did not reach steady state")
+}
+
 // This opt-in gate needs no GitHub credentials: acquisition crosses a strict
 // loopback HTTP simulator, then production normalization, ingestion and queries.
 func TestDashboardColdStartIntegration(t *testing.T) {
@@ -273,6 +293,7 @@ type dashboardColdStartGitHub struct {
 	client           *http.Client
 	runs             []map[string]any
 	expected         map[string][2]string
+	quotaReset       int64
 	beforeSecondPass func(context.Context) error
 	artifactHandler  func(http.ResponseWriter, *http.Request) bool
 	mutex            sync.Mutex
@@ -286,8 +307,11 @@ type dashboardColdStartGitHub struct {
 
 func newDashboardColdStartGitHub(t *testing.T) *dashboardColdStartGitHub {
 	t.Helper()
-	github := &dashboardColdStartGitHub{t: t, client: dashboardColdStartClient(t), expected: map[string][2]string{}}
 	now := time.Now().UTC().Truncate(time.Second).Add(-time.Minute)
+	github := &dashboardColdStartGitHub{
+		t: t, client: dashboardColdStartClient(t), expected: map[string][2]string{},
+		quotaReset: now.Add(time.Hour).Unix(),
+	}
 	for index := range 1600 {
 		id := strconv.Itoa(10000 + index)
 		created := now.Add(-time.Duration(index/4) * 20 * time.Minute).Format(time.RFC3339)
@@ -343,7 +367,7 @@ func (g *dashboardColdStartGitHub) serveHTTP(w http.ResponseWriter, r *http.Requ
 	switch r.URL.Path {
 	case "/rate_limit":
 		result = map[string]any{"resources": map[string]any{"core": dashboardQuota{
-			Limit: 5000, Remaining: 5000, Reset: time.Now().Add(time.Hour).Unix(),
+			Limit: 5000, Remaining: 5000, Reset: g.quotaReset,
 		}}}
 	case "/repos/octo/api":
 		result = map[string]any{"nameWithOwner": "octo/api", "url": "https://github.com/octo/api", "id": "R_synthetic"}
@@ -397,6 +421,10 @@ func (g *dashboardColdStartGitHub) serveHTTP(w http.ResponseWriter, r *http.Requ
 	case "/repos/octo/api/actions/artifacts":
 		result = map[string]any{"total_count": 0, "artifacts": []any{}}
 	default:
+		if strings.HasPrefix(r.URL.Path, "/repos/octo/api/actions/runs/") && strings.HasSuffix(r.URL.Path, "/artifacts") {
+			result = map[string]any{"total_count": 0, "artifacts": []any{}}
+			break
+		}
 		g.reject(w, "unexpected GitHub resource: "+r.URL.Path)
 		return
 	}
@@ -461,7 +489,8 @@ func (g *dashboardColdStartGitHub) execute(ctx context.Context, args ...string) 
 	case reflect.DeepEqual(args, []string{"workflow", "list", "--repo", "github.com/octo/api", "--all", "--limit", "1000", "--json", "id,name,path,state"}):
 		path = "/repos/octo/api/actions/workflows"
 	case len(args) == 4 && reflect.DeepEqual(args[:3], []string{"api", "--hostname", "github.com"}):
-		if args[3] != "rate_limit" && !strings.HasPrefix(args[3], "repos/octo/api/actions/runs?") {
+		isRunArtifacts := strings.HasPrefix(args[3], "repos/octo/api/actions/runs/") && strings.Contains(args[3], "/artifacts")
+		if args[3] != "rate_limit" && !strings.HasPrefix(args[3], "repos/octo/api/actions/runs?") && !isRunArtifacts {
 			return "", "", fmt.Errorf("forbidden GitHub API resource: %v", args)
 		}
 		path = "/" + args[3]
@@ -517,7 +546,8 @@ func (g *dashboardColdStartGitHub) logs(ctx context.Context, request dashboardLo
 		g.mutex.Lock()
 		g.violations = append(g.violations, "artifact selection included skipped/waiting or out-of-scope attempts")
 		g.mutex.Unlock()
-		return fmt.Errorf("artifact selection included skipped/waiting or out-of-scope attempts")
+		return fmt.Errorf("artifact selection included skipped/waiting or out-of-scope attempts: ids=(%d,%d) expected=%d observed=%d",
+			request.AfterRunID, request.BeforeRunID, request.Count, selected)
 	}
 	g.mutex.Lock()
 	g.artifactRequests++

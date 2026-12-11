@@ -54,6 +54,7 @@ type dashboardLogRequest struct {
 	WorkflowCounts                          map[string]int
 	BeforeRunID, AfterRunID                 int64
 	MaxAPIUsed                              int
+	Deadline                                time.Time
 	CheckQuota                              func(context.Context, int) error
 	Limited                                 *bool
 	OnRuns                                  func(context.Context, []map[string]any) error
@@ -129,7 +130,8 @@ func collectDashboard(ctx context.Context, repositories []string, cache string, 
 				}
 			}
 		}
-		state.summarize(repositories, time.Now().UTC().Add(-options.window), time.Now().UTC(), options.window)
+		nowDefer := time.Now().UTC()
+		summarizeDashboardIngestion(&state, cache, repositories, nowDefer.Add(-options.window), nowDefer, options.window)
 		if err != nil {
 			state.Cursors = previous
 		}
@@ -224,12 +226,27 @@ func collectDashboardPass(ctx context.Context, repositories []string, cache stri
 			return nil, errors.New("GitHub runs response is not a valid run list")
 		}
 		runs = slices.DeleteFunc(runs, dashboardRunNotExecuted)
-		cursor := dashboardHistoryRange(state.Cursors[repository], cutoff, now)
-		history, nextCursor, err := collectDashboardHistory(ctx, repository, cursor, options.count, gh)
+		backlog, err := readDashboardArtifactBacklog(cache, repository)
 		if err != nil {
 			return nil, err
 		}
-		history = slices.DeleteFunc(history, dashboardRunNotExecuted)
+		attemptState, err := readDashboardArtifactState(cache, repository, cutoff)
+		if err != nil {
+			return nil, err
+		}
+		nextCursor := state.Cursors[repository]
+		var history []map[string]any
+		// While history discovery has already reached the window and completed
+		// runs still wait in the artifact backlog, spend the pass budget draining
+		// artifacts instead of re-scanning all seven days of history.
+		if !nextCursor.Done || !dashboardBacklogHasEligibleCompleted(backlog, attemptState, cutoff, now) {
+			cursor := dashboardHistoryRange(nextCursor, cutoff, now)
+			history, nextCursor, err = collectDashboardHistory(ctx, repository, cursor, options.count, gh)
+			if err != nil {
+				return nil, err
+			}
+			history = slices.DeleteFunc(history, dashboardRunNotExecuted)
+		}
 		seen := map[string]bool{}
 		for _, run := range runs {
 			seen[nativeScalar(run["databaseId"])] = true
@@ -262,10 +279,6 @@ func collectDashboardPass(ctx context.Context, repositories []string, cache stri
 		}
 		prior, err := readDashboardLogCache(shard, repository)
 		if err != nil && !errors.Is(err, os.ErrNotExist) {
-			return nil, err
-		}
-		backlog, err := readDashboardArtifactBacklog(cache, repository)
-		if err != nil {
 			return nil, err
 		}
 		managedDir := filepath.Join(cache, "logs", dashboardCoordinate(repository))
@@ -324,7 +337,8 @@ func collectDashboardPass(ctx context.Context, repositories []string, cache stri
 			if !ok {
 				continue
 			}
-			if !isRoot && info.completed && !strings.EqualFold(nativeText(prior.Enriched[id]["status"]), "completed") {
+			outcome := attemptState[dashboardAttemptKey(id, info.attempt)]
+			if !isRoot && info.completed && (outcome.Failures > 0 || !strings.EqualFold(nativeText(prior.Enriched[id]["status"]), "completed")) {
 				continue
 			}
 			verifiedPrior[id] = prior.Enriched[id]
@@ -332,14 +346,53 @@ func collectDashboardPass(ctx context.Context, repositories []string, cache stri
 		// Artifacts, and the issue safe outputs inside them, follow discovery
 		// through a persisted backlog so runs left by a time or quota ceiling
 		// or missing verified usage bytes are retried via clean staging.
-		queue := dashboardArtifactQueue(backlog, eligible, verifiedPrior, cutoff)
-		// Prioritize untouched backlog runs ahead of runs already recorded for
-		// the current attempt without verified usage so a newest cancelled run
-		// cannot starve older runs under a small --count.
-		slices.SortStableFunc(queue, func(left, right map[string]any) int {
+		// Exclude exact-attempt terminal outcomes before applying the backlog
+		// cap so rediscovered terminal runs cannot evict older pending work.
+		queue := dashboardArtifactQueue(
+			filterNonTerminalDashboardRuns(backlog, attemptState),
+			filterNonTerminalDashboardRuns(eligible, attemptState),
+			verifiedPrior,
+			cutoff,
+		)
+		eligibleQueue, deferredBackoff := filterDashboardBacklogQueue(queue, attemptState, now)
+		availableWorkflows := map[string]bool{}
+		for _, id := range dashboardObservedWorkflowIDs(workflows, eligibleQueue) {
+			availableWorkflows[id] = true
+		}
+		eligibleQueue = slices.DeleteFunc(eligibleQueue, func(run map[string]any) bool {
+			if availableWorkflows[nativeScalar(run["workflowDatabaseId"])] {
+				return false
+			}
+			attempt, _ := strconv.Atoi(nativeScalar(run["attempt"]))
+			key := dashboardAttemptKey(nativeScalar(run["databaseId"]), attempt)
+			attemptState[key] = backoffDashboardAttempt(run, attempt, attemptState[key], now)
+			deferredBackoff = append(deferredBackoff, run)
+			return true
+		})
+		// First finish artifact-absence checks deferred from a prior budget-limited
+		// pass so reached startup-failure runs retire before spending budget on new slices.
+		eligibleQueue, deferredBackoff, limited := resolvePendingDashboardAbsenceChecks(
+			ctx, budget, repository, eligibleQueue, deferredBackoff, attemptState, now,
+		)
+		// Prioritize completed runs ahead of in-progress runs, and untouched runs
+		// ahead of previously attempted runs without verified usage, so neither
+		// in-progress runs nor retries starve older completed backlog runs.
+		slices.SortStableFunc(eligibleQueue, func(left, right map[string]any) int {
+			leftCompleted := strings.EqualFold(nativeText(left["status"]), "completed")
+			rightCompleted := strings.EqualFold(nativeText(right["status"]), "completed")
+			if leftCompleted != rightCompleted {
+				if leftCompleted {
+					return -1
+				}
+				return 1
+			}
 			leftID, rightID := nativeScalar(left["databaseId"]), nativeScalar(right["databaseId"])
-			leftTried := prior.Enriched[leftID] != nil && nativeScalar(prior.Enriched[leftID]["run_attempt"]) == nativeScalar(left["attempt"])
-			rightTried := prior.Enriched[rightID] != nil && nativeScalar(prior.Enriched[rightID]["run_attempt"]) == nativeScalar(right["attempt"])
+			leftAttempt, _ := strconv.Atoi(nativeScalar(left["attempt"]))
+			rightAttempt, _ := strconv.Atoi(nativeScalar(right["attempt"]))
+			leftTried := attemptState[dashboardAttemptKey(leftID, leftAttempt)].Failures > 0 ||
+				(prior.Enriched[leftID] != nil && nativeScalar(prior.Enriched[leftID]["run_attempt"]) == nativeScalar(left["attempt"]))
+			rightTried := attemptState[dashboardAttemptKey(rightID, rightAttempt)].Failures > 0 ||
+				(prior.Enriched[rightID] != nil && nativeScalar(prior.Enriched[rightID]["run_attempt"]) == nativeScalar(right["attempt"]))
 			switch {
 			case !leftTried && rightTried:
 				return -1
@@ -349,48 +402,66 @@ func collectDashboardPass(ctx context.Context, repositories []string, cache stri
 				return 0
 			}
 		})
-		richRuns := queue[:min(len(queue), options.count)]
+		richRuns := eligibleQueue[:min(len(eligibleQueue), options.count)]
 		workflowIDs := dashboardObservedWorkflowIDs(workflows, richRuns)
 		streamed := map[string]map[string]any{}
-		attempted := map[string]bool{}
-		limited := false
+		reached := map[string]bool{}
+		checked := map[string]bool{}
 		var incoming dashboardCachedLogs
-		if len(workflowIDs) > 0 {
+		if !limited && len(workflowIDs) > 0 {
+			knownAcquired := dashboardKnownAcquiredByWorkflow(slices.Concat(runs, backlog), prior.Enriched, workflows, richRuns, attemptState)
 			var acquireErr error
 			incoming, limited, acquireErr = acquireDashboardRepositoryLogs(ctx, dashboardRepoAcquireParams{
-				repositories: repositories,
-				repository:   repository,
-				githubID:     resolved.ID,
-				cache:        cache,
-				managedDir:   managedDir,
-				readOnlyDir:  readOnlyDir,
-				workflows:    workflows,
-				agentic:      agentic,
-				campaigns:    campaigns,
-				richRuns:     richRuns,
-				workflowIDs:  workflowIDs,
-				options:      options,
-				budget:       budget,
-				logs:         logs,
-				state:        state,
-				now:          now,
-				cutoff:       cutoff,
-				streamed:     streamed,
-				attempted:    attempted,
+				repositories:  repositories,
+				repository:    repository,
+				githubID:      resolved.ID,
+				cache:         cache,
+				managedDir:    managedDir,
+				readOnlyDir:   readOnlyDir,
+				workflows:     workflows,
+				agentic:       agentic,
+				campaigns:     campaigns,
+				richRuns:      richRuns,
+				knownAcquired: knownAcquired,
+				options:       options,
+				budget:        budget,
+				logs:          logs,
+				state:         state,
+				now:           now,
+				cutoff:        cutoff,
+				streamed:      streamed,
+				reached:       reached,
+				checked:       checked,
+				attemptState:  attemptState,
 			})
 			if acquireErr != nil {
 				return nil, acquireErr
 			}
 		}
-		// A completed, unlimited request has yielded every artifact this batch
-		// can provide; only a time or quota ceiling leaves runs for retry.
-		remaining := slices.DeleteFunc(slices.Clone(queue), func(run map[string]any) bool {
-			id := nativeScalar(run["databaseId"])
-			return attempted[id] || !limited && slices.ContainsFunc(richRuns, func(selected map[string]any) bool {
-				return nativeScalar(selected["databaseId"]) == id
-			})
+		remaining, retireLimited, err := retireDashboardBacklog(ctx, dashboardRetireParams{
+			repository:      repository,
+			managedDir:      managedDir,
+			readOnlyDir:     readOnlyDir,
+			eligibleQueue:   eligibleQueue,
+			deferredBackoff: deferredBackoff,
+			reached:         reached,
+			checked:         checked,
+			attemptState:    attemptState,
+			priorEnriched:   prior.Enriched,
+			budget:          budget,
+			now:             now,
+			limited:         limited,
 		})
+		if err != nil {
+			return nil, err
+		}
+		if retireLimited && !limited {
+			state.Message = "Artifact acquisition reached its time or quota ceiling; history discovery continues with partial artifact evidence."
+		}
 		if err := writeDashboardArtifactBacklog(cache, repository, remaining); err != nil {
+			return nil, err
+		}
+		if err := writeDashboardArtifactState(cache, repository, attemptState, cutoff); err != nil {
 			return nil, err
 		}
 		cached := mergeDashboardLogCaches(prior, incoming, streamed, cutoff)
@@ -477,8 +548,9 @@ func collectDashboardPass(ctx context.Context, repositories []string, cache stri
 	if quota.Remaining <= state.Reserve {
 		state.Status, state.Message = "paused", dashboardPauseMessage(errDashboardQuota)
 	}
-	state.summarize(repositories, cutoff, time.Now().UTC(), options.window)
-	state.NextAt = time.Now().UTC().Add(dashboardNextRefresh(*state, options.refresh, time.Now())).Format(time.RFC3339)
+	nowAfter := time.Now().UTC()
+	summarizeDashboardIngestion(state, cache, repositories, cutoff, nowAfter, options.window)
+	state.NextAt = nowAfter.Add(dashboardNextRefresh(*state, options.refresh, nowAfter)).Format(time.RFC3339)
 	if state.Status == "paused" {
 		state.NextAt = state.ResetAt
 	}
@@ -658,183 +730,632 @@ func readDashboardLogCache(filename, repository string) (result dashboardCachedL
 }
 
 type dashboardRepoAcquireParams struct {
-	repositories []string
-	repository   string
-	githubID     string
-	cache        string
-	managedDir   string
-	readOnlyDir  string
-	workflows    []dashboardWorkflow
-	agentic      map[string]bool
-	campaigns    []dashboardCampaign
-	richRuns     []map[string]any
-	workflowIDs  []string
-	options      dashboardOptions
-	budget       *dashboardAcquisition
-	logs         dashboardLogsCollector
-	state        *dashboardIngestion
-	now          time.Time
-	cutoff       time.Time
-	streamed     map[string]map[string]any
-	attempted    map[string]bool
+	repositories  []string
+	repository    string
+	githubID      string
+	cache         string
+	managedDir    string
+	readOnlyDir   string
+	workflows     []dashboardWorkflow
+	agentic       map[string]bool
+	campaigns     []dashboardCampaign
+	richRuns      []map[string]any
+	knownAcquired map[string][]int64
+	options       dashboardOptions
+	budget        *dashboardAcquisition
+	logs          dashboardLogsCollector
+	state         *dashboardIngestion
+	now           time.Time
+	cutoff        time.Time
+	streamed      map[string]map[string]any
+	reached       map[string]bool
+	checked       map[string]bool
+	attemptState  map[string]dashboardAttemptOutcome
 }
 
-// acquireDashboardRepositoryLogs runs one repository's gh aw logs invocation in
-// a scoped staging directory, promotes verified usage artifacts without
-// redundant copies, and cleans up staging before returning.
-func acquireDashboardRepositoryLogs(ctx context.Context, p dashboardRepoAcquireParams) (dashboardCachedLogs, bool, error) {
-	stagingDir, err := os.MkdirTemp(filepath.Join(p.cache, "logs"), ".staging-*")
-	if err != nil {
-		return dashboardCachedLogs{}, false, err
+type dashboardRetireParams struct {
+	repository      string
+	managedDir      string
+	readOnlyDir     string
+	eligibleQueue   []map[string]any
+	deferredBackoff []map[string]any
+	reached         map[string]bool
+	checked         map[string]bool
+	attemptState    map[string]dashboardAttemptOutcome
+	priorEnriched   map[string]map[string]any
+	budget          *dashboardAcquisition
+	now             time.Time
+	limited         bool
+}
+
+func summarizeDashboardIngestion(state *dashboardIngestion, cache string, repositories []string, cutoff, now time.Time, window time.Duration) {
+	state.summarize(repositories, cutoff, now, window)
+	if state.Status == "watching" && dashboardRepositoriesHaveEligibleBacklog(cache, repositories, cutoff, now) {
+		state.Status = "waiting"
+		state.Message = "History discovery reached the requested window; continuing artifact backfill for completed runs."
 	}
-	defer func() { _ = os.RemoveAll(stagingDir) }()
-	invocationCache := filepath.Join(stagingDir, "invocation.jsonl")
-	start, end := p.now, p.cutoff
-	before, after := int64(0), int64(1<<63-1)
-	workflowCounts := map[string]int{}
-	workflowPaths := map[string]string{}
-	for _, workflow := range p.workflows {
-		workflowPaths[strconv.FormatInt(workflow.ID, 10)] = workflow.Path
+}
+
+func filterNonTerminalDashboardRuns(runs []map[string]any, attempts map[string]dashboardAttemptOutcome) []map[string]any {
+	if len(runs) == 0 || len(attempts) == 0 {
+		return runs
 	}
-	for _, run := range p.richRuns {
-		created, _ := time.Parse(time.RFC3339, nativeText(run["createdAt"]))
-		if created.Before(start) {
-			start = created
+	filtered := make([]map[string]any, 0, len(runs))
+	for _, run := range runs {
+		id := nativeScalar(run["databaseId"])
+		attempt, err := strconv.Atoi(nativeScalar(run["attempt"]))
+		if err == nil && attempt >= 1 && attempts[dashboardAttemptKey(id, attempt)].TerminalNoUsage {
+			continue
 		}
-		if created.After(end) {
-			end = created
-		}
-		id, _ := strconv.ParseInt(nativeScalar(run["databaseId"]), 10, 64)
-		before, after = max(before, id), min(after, id)
-		workflowCounts[nativeScalar(run["workflowDatabaseId"])]++
+		filtered = append(filtered, run)
 	}
-	selectedRun := func(record map[string]any) (map[string]any, error) {
-		id := nativeScalar(record["run_id"])
-		rawIndex := slices.IndexFunc(p.richRuns, func(raw map[string]any) bool {
-			return nativeScalar(raw["databaseId"]) == id
-		})
-		if !strings.EqualFold(nativeText(record["repository"]), p.repository) {
-			return nil, errors.New("gh-aw streamed a run outside the selected observations")
-		}
-		if rawIndex < 0 {
-			runID, err := strconv.ParseInt(id, 10, 64)
-			known := slices.ContainsFunc(p.workflows, func(workflow dashboardWorkflow) bool {
-				return nativeText(record["workflow_path"]) == workflow.Path
-			})
-			if err != nil || runID < after || runID > before || !known {
-				return nil, errors.New("gh-aw streamed a run outside the selected observations")
-			}
-			return nil, nil
-		}
-		raw := p.richRuns[rawIndex]
-		workflowIndex := slices.IndexFunc(p.workflows, func(workflow dashboardWorkflow) bool {
-			return strconv.FormatInt(workflow.ID, 10) == nativeScalar(raw["workflowDatabaseId"])
-		})
-		if workflowIndex < 0 || nativeText(record["workflow_path"]) != p.workflows[workflowIndex].Path {
-			return nil, errors.New("gh-aw streamed a mismatched workflow identity")
-		}
-		if nativeScalar(record["run_attempt"]) != nativeScalar(raw["attempt"]) {
-			return nil, nil
-		}
-		return raw, nil
-	}
-	promoted := map[string]bool{}
-	promoteOnce := func(promoteCtx context.Context, id string, attempt int) error {
-		key := id + ":" + strconv.Itoa(attempt)
-		if promoted[key] {
-			return nil
-		}
-		rank, err := promoteDashboardUsageArtifacts(promoteCtx, stagingDir, p.managedDir, p.repository, id, attempt, true)
-		if err != nil {
-			return err
-		}
-		if rank > 0 {
-			promoted[key] = true
-		}
-		return nil
-	}
-	onRuns := func(streamCtx context.Context, records []map[string]any) error {
-		source := dashboardRepositoryEvidence{
-			Repository: p.repository, Workflows: p.workflows, AgenticWorkflows: p.agentic, Campaigns: p.campaigns,
-			Directory: p.managedDir, StagingDirectory: stagingDir, ReadOnlyDirectory: p.readOnlyDir,
-			GithubID: p.githubID, Enriched: map[string]map[string]any{},
-		}
-		for _, record := range records {
-			id := nativeScalar(record["run_id"])
-			p.attempted[id] = true
-			raw, err := selectedRun(record)
-			if err != nil {
-				return err
-			}
-			if raw == nil {
-				continue
-			}
-			if attempt, err := strconv.Atoi(nativeScalar(raw["attempt"])); err == nil && attempt >= 1 {
-				if err := promoteOnce(streamCtx, id, attempt); err != nil {
-					return err
-				}
-			}
-			p.streamed[id], source.Enriched[id] = record, record
-			source.Runs = append(source.Runs, raw)
-		}
-		if len(source.Runs) == 0 {
-			return nil
-		}
-		if err := p.options.progress.publish("ingesting", p.repository); err != nil {
-			return err
-		}
-		if err := publishDashboardEvidence(streamCtx, p.repositories, p.cache, p.options, []dashboardRepositoryEvidence{source}, *p.state, p.now); err != nil {
-			return err
-		}
-		return p.options.progress.publish("receiving", p.repository)
-	}
-	if err := p.options.progress.publish("receiving", p.repository); err != nil {
-		return dashboardCachedLogs{}, false, err
-	}
-	if err := p.budget.check(ctx, 1); err != nil && !errors.Is(err, errDashboardQuota) {
-		return dashboardCachedLogs{}, false, err
-	}
-	limited := false
-	err = p.logs(ctx, dashboardLogRequest{
-		Repository: p.repository, Directory: stagingDir, Cache: invocationCache,
-		StartDate: start.Format(time.RFC3339), EndDate: end.Format(time.RFC3339),
-		Count:        p.options.count,
-		ManagedCache: true, WorkflowIDs: p.workflowIDs,
-		WorkflowCounts: workflowCounts, WorkflowPaths: workflowPaths, BeforeRunID: before + 1, AfterRunID: max(0, after-1),
-		MaxAPIUsed: p.budget.ceiling, CheckQuota: p.budget.check, Limited: &limited,
-		OnRuns: onRuns,
-		OnRunReceived: func(_ context.Context, record map[string]any) error {
-			raw, err := selectedRun(record)
-			if err != nil || raw == nil {
-				return err
-			}
-			return p.options.progress.receive(p.repository, record)
-		},
-	})
-	if err != nil {
-		if errors.Is(err, errDashboardQuota) {
-			return dashboardCachedLogs{}, limited, err
-		}
-		return dashboardCachedLogs{}, limited, fmt.Errorf("gh-aw log collection failed for %s; last published evidence and history checkpoint retained: %w", p.repository, err)
-	}
-	if limited {
-		p.state.Message = "Artifact acquisition reached its time or quota ceiling; history discovery continues with partial artifact evidence."
-	}
-	for _, run := range p.richRuns {
+	return filtered
+}
+
+func filterDashboardBacklogQueue(queue []map[string]any, attempts map[string]dashboardAttemptOutcome, now time.Time) (eligible, deferred []map[string]any) {
+	for _, run := range queue {
 		id := nativeScalar(run["databaseId"])
 		attempt, err := strconv.Atoi(nativeScalar(run["attempt"]))
 		if err != nil || attempt < 1 {
 			continue
 		}
-		if err := promoteOnce(ctx, id, attempt); err != nil {
-			return dashboardCachedLogs{}, limited, err
+		outcome := attempts[dashboardAttemptKey(id, attempt)]
+		if outcome.TerminalNoUsage {
+			continue
+		}
+		if dashboardAttemptInBackoff(outcome, now) {
+			deferred = append(deferred, run)
+			continue
+		}
+		eligible = append(eligible, run)
+	}
+	return eligible, deferred
+}
+
+func dashboardKnownAcquiredByWorkflow(runs []map[string]any, priorEnriched map[string]map[string]any, workflows []dashboardWorkflow, richRuns []map[string]any, outcomes map[string]dashboardAttemptOutcome) map[string][]int64 {
+	queued := map[string]bool{}
+	for _, run := range richRuns {
+		queued[nativeScalar(run["databaseId"])] = true
+	}
+	workflowByPath := map[string]string{}
+	for _, wf := range workflows {
+		workflowByPath[strings.ToLower(wf.Path)] = strconv.FormatInt(wf.ID, 10)
+	}
+	seen := map[string]map[int64]bool{}
+	add := func(wfID string, id int64) {
+		if wfID == "" || id <= 0 {
+			return
+		}
+		if seen[wfID] == nil {
+			seen[wfID] = map[int64]bool{}
+		}
+		seen[wfID][id] = true
+	}
+	for _, run := range runs {
+		idText := nativeScalar(run["databaseId"])
+		if queued[idText] {
+			continue
+		}
+		if id, err := strconv.ParseInt(idText, 10, 64); err == nil {
+			add(nativeScalar(run["workflowDatabaseId"]), id)
 		}
 	}
-	incoming, err := readDashboardLogCache(invocationCache, p.repository)
-	if err != nil && !errors.Is(err, os.ErrNotExist) {
-		return dashboardCachedLogs{}, limited, err
+	for idText, record := range priorEnriched {
+		if queued[idText] {
+			continue
+		}
+		if id, err := strconv.ParseInt(idText, 10, 64); err == nil {
+			add(workflowByPath[strings.ToLower(nativeText(record["workflow_path"]))], id)
+		}
 	}
-	return incoming, limited, nil
+	// Terminal attempts can fall outside the current history interval, but
+	// still occupy a slot in gh-aw's listing if a slice crosses them.
+	for _, outcome := range outcomes {
+		if outcome.TerminalNoUsage && !queued[outcome.RunID] {
+			id, _ := strconv.ParseInt(outcome.RunID, 10, 64)
+			add(outcome.WorkflowID, id)
+		}
+	}
+	result := make(map[string][]int64, len(seen))
+	for wfID, ids := range seen {
+		sorted := make([]int64, 0, len(ids))
+		for id := range ids {
+			sorted = append(sorted, id)
+		}
+		slices.Sort(sorted)
+		result[wfID] = sorted
+	}
+	return result
+}
+
+// partitionDashboardSparseSlices splits queued runs into contiguous ID slices
+// whenever a known already-acquired run for any workflow in the current slice
+// sits between two queued runs, preventing already-acquired spans from
+// consuming --count slots and starving older queued attempts.
+func partitionDashboardSparseSlices(richRuns []map[string]any, knownAcquired map[string][]int64) [][]map[string]any {
+	if len(richRuns) <= 1 {
+		if len(richRuns) == 0 {
+			return nil
+		}
+		return [][]map[string]any{slices.Clone(richRuns)}
+	}
+	ordered := slices.Clone(richRuns)
+	slices.SortFunc(ordered, func(left, right map[string]any) int {
+		a, _ := strconv.ParseInt(nativeScalar(left["databaseId"]), 10, 64)
+		b, _ := strconv.ParseInt(nativeScalar(right["databaseId"]), 10, 64)
+		if a > b {
+			return -1
+		}
+		if a < b {
+			return 1
+		}
+		return 0
+	})
+	hasBetween := func(wfID string, low, high int64) bool {
+		ids := knownAcquired[wfID]
+		if len(ids) == 0 || high-low <= 1 {
+			return false
+		}
+		idx, _ := slices.BinarySearch(ids, low+1)
+		return idx < len(ids) && ids[idx] < high
+	}
+	var result [][]map[string]any
+	current := []map[string]any{ordered[0]}
+	sliceWorkflows := map[string]bool{nativeScalar(ordered[0]["workflowDatabaseId"]): true}
+	prevID, _ := strconv.ParseInt(nativeScalar(ordered[0]["databaseId"]), 10, 64)
+	for _, run := range ordered[1:] {
+		id, _ := strconv.ParseInt(nativeScalar(run["databaseId"]), 10, 64)
+		wfID := nativeScalar(run["workflowDatabaseId"])
+		split := hasBetween(wfID, id, prevID)
+		if !split {
+			for existingWF := range sliceWorkflows {
+				if hasBetween(existingWF, id, prevID) {
+					split = true
+					break
+				}
+			}
+		}
+		if split {
+			result = append(result, current)
+			current = []map[string]any{run}
+			sliceWorkflows = map[string]bool{wfID: true}
+		} else {
+			current = append(current, run)
+			sliceWorkflows[wfID] = true
+		}
+		prevID = id
+	}
+	return append(result, current)
+}
+
+func dashboardBackoffAnchor(passStart time.Time) time.Time {
+	now := time.Now().UTC()
+	if passStart.After(now) {
+		return passStart
+	}
+	return now
+}
+
+func backoffDashboardAttempt(run map[string]any, attempt int, outcome dashboardAttemptOutcome, passStart time.Time) dashboardAttemptOutcome {
+	outcome.RunID = nativeScalar(run["databaseId"])
+	outcome.Attempt = attempt
+	outcome.CreatedAt = nativeText(run["createdAt"])
+	outcome.NeedsAbsenceCheck = false
+	outcome.Failures++
+	outcome.NextRetryAt = dashboardBackoffAnchor(passStart).Add(dashboardRetryBackoff(outcome.Failures)).Format(time.RFC3339Nano)
+	return outcome
+}
+
+func resolvePendingDashboardAbsenceChecks(
+	ctx context.Context,
+	budget *dashboardAcquisition,
+	repository string,
+	eligibleQueue, deferredBackoff []map[string]any,
+	attemptState map[string]dashboardAttemptOutcome,
+	passStart time.Time,
+) (remainingEligible, remainingDeferred []map[string]any, limited bool) {
+	remainingEligible = make([]map[string]any, 0, len(eligibleQueue))
+	remainingDeferred = append(remainingDeferred, deferredBackoff...)
+	for _, run := range eligibleQueue {
+		id := nativeScalar(run["databaseId"])
+		attempt, err := strconv.Atoi(nativeScalar(run["attempt"]))
+		if err != nil || attempt < 1 {
+			continue
+		}
+		key := dashboardAttemptKey(id, attempt)
+		outcome := attemptState[key]
+		if !outcome.NeedsAbsenceCheck || !strings.EqualFold(nativeText(run["status"]), "completed") {
+			remainingEligible = append(remainingEligible, run)
+			continue
+		}
+		if limited {
+			remainingEligible = append(remainingEligible, run)
+			continue
+		}
+		absent, quotaLimited, lookupErr := confirmDashboardUsageAbsent(ctx, budget, repository, run, attempt)
+		if quotaLimited {
+			limited = true
+			remainingEligible = append(remainingEligible, run)
+			continue
+		}
+		if lookupErr == nil && absent {
+			attemptState[key] = dashboardAttemptOutcome{
+				RunID:           id,
+				Attempt:         attempt,
+				CreatedAt:       nativeText(run["createdAt"]),
+				WorkflowID:      nativeScalar(run["workflowDatabaseId"]),
+				TerminalNoUsage: true,
+			}
+			continue
+		}
+		attemptState[key] = backoffDashboardAttempt(run, attempt, outcome, passStart)
+		remainingDeferred = append(remainingDeferred, run)
+	}
+	return remainingEligible, remainingDeferred, limited
+}
+
+func retireDashboardBacklog(ctx context.Context, p dashboardRetireParams) ([]map[string]any, bool, error) {
+	remaining := make([]map[string]any, 0, len(p.eligibleQueue)+len(p.deferredBackoff))
+	limited := p.limited
+	for _, run := range p.eligibleQueue {
+		id := nativeScalar(run["databaseId"])
+		attempt, err := strconv.Atoi(nativeScalar(run["attempt"]))
+		if err != nil || attempt < 1 {
+			continue
+		}
+		key := dashboardAttemptKey(id, attempt)
+		completed := strings.EqualFold(nativeText(run["status"]), "completed")
+		ok, isRoot, verifyErr := hasVerifiedDashboardUsage(ctx, []string{p.managedDir, p.readOnlyDir}, p.repository, id, attempt)
+		if verifyErr != nil {
+			return nil, limited, verifyErr
+		}
+		if ok {
+			// If an unreached run only has a callee archive from before completion,
+			// keep it queued until a pass checks for a root usage archive.
+			if !p.checked[id] && !isRoot && completed {
+				priorRecord := p.priorEnriched[id]
+				if p.attemptState[key].Failures > 0 || nativeScalar(priorRecord["run_attempt"]) != nativeScalar(run["attempt"]) ||
+					!strings.EqualFold(nativeText(priorRecord["status"]), "completed") {
+					remaining = append(remaining, run)
+					continue
+				}
+			}
+			delete(p.attemptState, key)
+			continue
+		}
+		if !p.reached[id] {
+			remaining = append(remaining, run)
+			continue
+		}
+		if !completed {
+			// In-progress runs stay pending until completion without terminal state or backoff.
+			remaining = append(remaining, run)
+			continue
+		}
+		if limited {
+			outcome := p.attemptState[key]
+			outcome.RunID = id
+			outcome.Attempt = attempt
+			outcome.CreatedAt = nativeText(run["createdAt"])
+			outcome.NeedsAbsenceCheck = true
+			p.attemptState[key] = outcome
+			remaining = append(remaining, run)
+			continue
+		}
+		absent, quotaLimited, lookupErr := confirmDashboardUsageAbsent(ctx, p.budget, p.repository, run, attempt)
+		if quotaLimited {
+			limited = true
+			outcome := p.attemptState[key]
+			outcome.RunID = id
+			outcome.Attempt = attempt
+			outcome.CreatedAt = nativeText(run["createdAt"])
+			outcome.NeedsAbsenceCheck = true
+			p.attemptState[key] = outcome
+			remaining = append(remaining, run)
+			continue
+		}
+		if lookupErr == nil && absent {
+			p.attemptState[key] = dashboardAttemptOutcome{
+				RunID:           id,
+				Attempt:         attempt,
+				CreatedAt:       nativeText(run["createdAt"]),
+				WorkflowID:      nativeScalar(run["workflowDatabaseId"]),
+				TerminalNoUsage: true,
+			}
+			continue
+		}
+		p.attemptState[key] = backoffDashboardAttempt(run, attempt, p.attemptState[key], p.now)
+		remaining = append(remaining, run)
+	}
+	remaining = append(remaining, p.deferredBackoff...)
+	return remaining, limited, nil
+}
+
+// acquireDashboardRepositoryLogs runs one repository's gh aw logs acquisition
+// in scoped date-bounded slices sharing a single pass deadline and pinned API
+// ceiling, promotes verified usage artifacts, and cleans up staging before returning.
+func acquireDashboardRepositoryLogs(ctx context.Context, p dashboardRepoAcquireParams) (dashboardCachedLogs, bool, error) {
+	stagingRoot, err := os.MkdirTemp(filepath.Join(p.cache, "logs"), ".staging-*")
+	if err != nil {
+		return dashboardCachedLogs{}, false, err
+	}
+	defer func() { _ = os.RemoveAll(stagingRoot) }()
+	workflowPaths := map[string]string{}
+	for _, workflow := range p.workflows {
+		workflowPaths[strconv.FormatInt(workflow.ID, 10)] = workflow.Path
+	}
+	combined := dashboardCachedLogs{
+		Enriched: map[string]map[string]any{},
+		Runs:     map[string]map[string]any{},
+	}
+	pendingSlices := partitionDashboardSparseSlices(p.richRuns, p.knownAcquired)
+	remainingRunBudget := p.options.count
+	limited := false
+	if err := p.options.progress.publish("receiving", p.repository); err != nil {
+		return dashboardCachedLogs{}, false, err
+	}
+	for sliceIndex := 0; len(pendingSlices) > 0; sliceIndex++ {
+		if remainingRunBudget <= 0 {
+			limited = true
+			break
+		}
+		sliceRuns := pendingSlices[0]
+		pendingSlices = pendingSlices[1:]
+		if len(sliceRuns) == 0 {
+			continue
+		}
+		if len(sliceRuns) > remainingRunBudget {
+			sliceRuns = sliceRuns[:remainingRunBudget]
+			limited = true
+		}
+		probeCtx := ctx
+		var cancelProbe context.CancelFunc
+		if !p.budget.acquireDeadline.IsZero() {
+			remaining := time.Until(p.budget.acquireDeadline)
+			if remaining <= 0 {
+				limited = true
+				break
+			}
+			probeCtx, cancelProbe = context.WithTimeout(ctx, remaining)
+		}
+		probeErr := p.budget.check(probeCtx, 1)
+		probeTimedOut := !p.budget.acquireDeadline.IsZero() && ctx.Err() == nil && errors.Is(probeCtx.Err(), context.DeadlineExceeded)
+		if cancelProbe != nil {
+			cancelProbe()
+		}
+		if probeErr != nil {
+			if errors.Is(probeErr, errDashboardQuota) || probeTimedOut ||
+				(!p.budget.acquireDeadline.IsZero() && ctx.Err() == nil && errors.Is(probeErr, context.DeadlineExceeded)) {
+				limited = true
+				break
+			}
+			return combined, limited, probeErr
+		}
+		sliceDir, err := os.MkdirTemp(stagingRoot, fmt.Sprintf("slice-%d-*", sliceIndex))
+		if err != nil {
+			return combined, limited, err
+		}
+		invocationCache := filepath.Join(sliceDir, "invocation.jsonl")
+		start, end := p.now, p.cutoff
+		before, after := int64(0), int64(1<<63-1)
+		workflowCounts := map[string]int{}
+		for _, run := range sliceRuns {
+			created, _ := time.Parse(time.RFC3339, nativeText(run["createdAt"]))
+			if created.Before(start) {
+				start = created
+			}
+			if created.After(end) {
+				end = created
+			}
+			id, _ := strconv.ParseInt(nativeScalar(run["databaseId"]), 10, 64)
+			before, after = max(before, id), min(after, id)
+			workflowCounts[nativeScalar(run["workflowDatabaseId"])]++
+		}
+		sliceWorkflowIDs := dashboardObservedWorkflowIDs(p.workflows, sliceRuns)
+		if len(sliceWorkflowIDs) == 0 {
+			continue
+		}
+		sliceReturned := map[string]bool{}
+		selectedRun := func(record map[string]any) (map[string]any, error) {
+			id := nativeScalar(record["run_id"])
+			rawIndex := slices.IndexFunc(sliceRuns, func(raw map[string]any) bool {
+				return nativeScalar(raw["databaseId"]) == id
+			})
+			if !strings.EqualFold(nativeText(record["repository"]), p.repository) {
+				return nil, errors.New("gh-aw streamed a run outside the selected observations")
+			}
+			if rawIndex < 0 {
+				runID, err := strconv.ParseInt(id, 10, 64)
+				known := slices.ContainsFunc(p.workflows, func(workflow dashboardWorkflow) bool {
+					return nativeText(record["workflow_path"]) == workflow.Path
+				})
+				if err != nil || runID < after || runID > before || !known {
+					return nil, errors.New("gh-aw streamed a run outside the selected observations")
+				}
+				return nil, nil
+			}
+			raw := sliceRuns[rawIndex]
+			workflowIndex := slices.IndexFunc(p.workflows, func(workflow dashboardWorkflow) bool {
+				return strconv.FormatInt(workflow.ID, 10) == nativeScalar(raw["workflowDatabaseId"])
+			})
+			if workflowIndex < 0 || nativeText(record["workflow_path"]) != p.workflows[workflowIndex].Path {
+				return nil, errors.New("gh-aw streamed a mismatched workflow identity")
+			}
+			if nativeScalar(record["run_attempt"]) != nativeScalar(raw["attempt"]) {
+				return nil, nil
+			}
+			return raw, nil
+		}
+		promoted := map[string]bool{}
+		promoteOnce := func(promoteCtx context.Context, id string, attempt int) error {
+			key := id + ":" + strconv.Itoa(attempt)
+			if promoted[key] {
+				return nil
+			}
+			rank, err := promoteDashboardUsageArtifacts(promoteCtx, sliceDir, p.managedDir, p.repository, id, attempt, true)
+			if err != nil {
+				return err
+			}
+			if rank > 0 {
+				promoted[key] = true
+			}
+			return nil
+		}
+		onRuns := func(streamCtx context.Context, records []map[string]any) error {
+			source := dashboardRepositoryEvidence{
+				Repository: p.repository, Workflows: p.workflows, AgenticWorkflows: p.agentic, Campaigns: p.campaigns,
+				Directory: p.managedDir, StagingDirectory: sliceDir, ReadOnlyDirectory: p.readOnlyDir,
+				GithubID: p.githubID, Enriched: map[string]map[string]any{},
+			}
+			for _, record := range records {
+				id := nativeScalar(record["run_id"])
+				sliceReturned[id] = true
+				raw, err := selectedRun(record)
+				if err != nil {
+					return err
+				}
+				if raw == nil {
+					continue
+				}
+				if attempt, err := strconv.Atoi(nativeScalar(raw["attempt"])); err == nil && attempt >= 1 {
+					if err := promoteOnce(streamCtx, id, attempt); err != nil {
+						return err
+					}
+				}
+				p.streamed[id], source.Enriched[id] = record, record
+				source.Runs = append(source.Runs, raw)
+			}
+			if len(source.Runs) == 0 {
+				return nil
+			}
+			if err := p.options.progress.publish("ingesting", p.repository); err != nil {
+				return err
+			}
+			if err := publishDashboardEvidence(streamCtx, p.repositories, p.cache, p.options, []dashboardRepositoryEvidence{source}, *p.state, p.now); err != nil {
+				return err
+			}
+			return p.options.progress.publish("receiving", p.repository)
+		}
+		sliceLimited := false
+		err = p.logs(ctx, dashboardLogRequest{
+			Repository: p.repository, Directory: sliceDir, Cache: invocationCache,
+			StartDate: start.Format(time.RFC3339), EndDate: end.Format(time.RFC3339),
+			Count:        len(sliceRuns),
+			ManagedCache: true, WorkflowIDs: sliceWorkflowIDs,
+			WorkflowCounts: workflowCounts, WorkflowPaths: workflowPaths, BeforeRunID: before + 1, AfterRunID: max(0, after-1),
+			MaxAPIUsed: p.budget.ceiling, Deadline: p.budget.acquireDeadline, Limited: &sliceLimited,
+			OnRuns: onRuns,
+			OnRunReceived: func(_ context.Context, record map[string]any) error {
+				raw, err := selectedRun(record)
+				if err != nil || raw == nil {
+					return err
+				}
+				return p.options.progress.receive(p.repository, record)
+			},
+		})
+		if err != nil {
+			if errors.Is(err, errDashboardQuota) {
+				limited = true
+				break
+			}
+			return combined, limited, fmt.Errorf("gh-aw log collection failed for %s; last published evidence and history checkpoint retained: %w", p.repository, err)
+		}
+		for _, run := range sliceRuns {
+			id := nativeScalar(run["databaseId"])
+			attempt, attemptErr := strconv.Atoi(nativeScalar(run["attempt"]))
+			if attemptErr != nil || attempt < 1 {
+				continue
+			}
+			if err := promoteOnce(ctx, id, attempt); err != nil {
+				return combined, limited, err
+			}
+		}
+		sliceIncoming, readErr := readDashboardLogCache(invocationCache, p.repository)
+		if readErr != nil && !errors.Is(readErr, os.ErrNotExist) {
+			return combined, limited, readErr
+		}
+		for id := range sliceIncoming.Enriched {
+			sliceReturned[id] = true
+		}
+		combined = mergeDashboardLogCaches(combined, sliceIncoming, nil, p.cutoff)
+		var missed []map[string]any
+		rootChecks := map[string]bool{}
+		for _, run := range sliceRuns {
+			id := nativeScalar(run["databaseId"])
+			attempt, attemptErr := strconv.Atoi(nativeScalar(run["attempt"]))
+			verified, isRoot := false, false
+			if attemptErr == nil && attempt >= 1 {
+				ok, root, verifyErr := hasVerifiedDashboardUsage(ctx, []string{p.managedDir, p.readOnlyDir}, p.repository, id, attempt)
+				if verifyErr != nil {
+					return combined, limited, verifyErr
+				}
+				verified, isRoot = ok, root
+			}
+			matchedReturn := false
+			if rec := p.streamed[id]; rec != nil && nativeScalar(rec["run_attempt"]) == nativeScalar(run["attempt"]) {
+				matchedReturn = true
+			} else if rec := sliceIncoming.Enriched[id]; rec != nil && nativeScalar(rec["run_attempt"]) == nativeScalar(run["attempt"]) {
+				matchedReturn = true
+			}
+			needsRootCheck := verified && !isRoot && strings.EqualFold(nativeText(run["status"]), "completed")
+			if sliceLimited && attemptErr == nil && attempt >= 1 && (needsRootCheck || (!matchedReturn && !verified)) {
+				key := dashboardAttemptKey(id, attempt)
+				p.attemptState[key] = backoffDashboardAttempt(run, attempt, p.attemptState[key], p.now)
+			}
+			if matchedReturn || (verified && !needsRootCheck) {
+				p.reached[id] = true
+				if !sliceLimited {
+					p.checked[id] = true
+				}
+			} else {
+				missed = append(missed, run)
+				if needsRootCheck {
+					rootChecks[id] = true
+				}
+			}
+		}
+		consumed := max(len(sliceReturned), len(sliceRuns)-len(missed))
+		if len(rootChecks) > 0 && len(sliceRuns) > 1 {
+			// Unreported intervening runs may have used all the requested slots.
+			consumed = len(sliceRuns)
+		}
+		remainingRunBudget -= consumed
+		if sliceLimited {
+			limited = true
+			break
+		}
+		// If --count was saturated by intervening runs inside the span, re-slice
+		// the missed subset under tighter bounds within the remaining pass run budget.
+		if len(missed) > 0 && len(sliceReturned) >= len(sliceRuns) {
+			if remainingRunBudget <= 0 {
+				limited = true
+				break
+			}
+			if len(missed) < len(sliceRuns) {
+				pendingSlices = append([][]map[string]any{missed}, pendingSlices...)
+			} else if len(sliceRuns) > 1 {
+				mid := len(sliceRuns) / 2
+				pendingSlices = append([][]map[string]any{sliceRuns[:mid], sliceRuns[mid:]}, pendingSlices...)
+			} else {
+				p.reached[nativeScalar(sliceRuns[0]["databaseId"])] = true
+			}
+			continue
+		}
+		for _, run := range missed {
+			id := nativeScalar(run["databaseId"])
+			if len(sliceRuns) > 1 && rootChecks[id] {
+				// A skipped intervening run can spend --count without returning a
+				// summary. Only an exact slice can prove this caller was checked.
+				pendingSlices = append(pendingSlices, []map[string]any{run})
+				continue
+			}
+			p.reached[id], p.checked[id] = true, true
+		}
+	}
+	if limited {
+		p.state.Message = "Artifact acquisition reached its time or quota ceiling; history discovery continues with partial artifact evidence."
+	}
+	return combined, limited, nil
 }
 
 func mergeDashboardLogCaches(prior, incoming dashboardCachedLogs, streamed map[string]map[string]any, cutoff time.Time) dashboardCachedLogs {

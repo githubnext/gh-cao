@@ -183,8 +183,9 @@ acquisition or bypassing GitHub access controls.
 
 **Automatic, bounded refresh:** The server starts immediately; collection runs
 in background passes separated by **five minutes** while the command runs.
-Until history discovery reaches the requested window, including on an empty
-database, passes run back to back (two seconds apart) to backfill continuously.
+Until history discovery reaches the requested window and completed runs in the
+artifact backlog drain, including on an empty database, passes run back to back
+(two seconds apart) to backfill continuously.
 Reaching the quota reserve waits for the quota reset; failures keep the normal
 cadence.
 The recent evidence window defaults to **seven days** (maximum `168h`), while

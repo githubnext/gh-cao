@@ -47,6 +47,9 @@ func dashboardTestGH(t *testing.T, now time.Time) ghExecutor {
 					Limit: 5000, Remaining: 5000, Reset: reset,
 				}}})
 			}
+			if strings.Contains(args[len(args)-1], "/artifacts") {
+				return `{"total_count":0,"artifacts":[]}`, "", nil
+			}
 			return `{"total_count":0,"workflow_runs":[]}`, "", nil
 		case "aw list":
 			return encode([]map[string]any{{"workflow": "agent", "engine_id": "copilot", "compiled": "Yes"}})

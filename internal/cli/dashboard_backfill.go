@@ -47,12 +47,17 @@ type dashboardQuota struct {
 // dashboardPassRequests bounds the core API requests one pass may issue itself.
 const dashboardPassRequests = 500
 
+// dashboardAcquisitionTimeout bounds all artifact log and absence lookups in one pass.
+const dashboardAcquisitionTimeout = 2 * time.Minute
+
 type dashboardAcquisition struct {
-	gh      ghExecutor
-	ceiling int
-	reset   int64
-	spent   int
-	state   *dashboardIngestion
+	gh              ghExecutor
+	initialCeiling  int
+	ceiling         int
+	reset           int64
+	spent           int
+	acquireDeadline time.Time
+	state           *dashboardIngestion
 }
 
 func newDashboardAcquisition(ctx context.Context, gh ghExecutor, state *dashboardIngestion) (*dashboardAcquisition, error) {
@@ -61,9 +66,15 @@ func newDashboardAcquisition(ctx context.Context, gh ghExecutor, state *dashboar
 	if err != nil {
 		return nil, err
 	}
-	// All selected repositories and log collectors share this pass ceiling.
-	budget.ceiling = min(quota.Limit-state.Reserve, quota.Used+dashboardPassRequests)
+	// All selected repositories, log collectors, and artifact lookups share this
+	// pinned pass ceiling and acquisition deadline.
+	budget.initialCeiling = min(quota.Limit-state.Reserve, quota.Used+dashboardPassRequests)
+	budget.ceiling = budget.initialCeiling
 	budget.reset = quota.Reset
+	budget.acquireDeadline = time.Now().Add(dashboardAcquisitionTimeout)
+	if resetTime := time.Unix(quota.Reset, 0); resetTime.Before(budget.acquireDeadline) {
+		budget.acquireDeadline = resetTime
+	}
 	if quota.Used >= budget.ceiling {
 		return nil, errDashboardQuota
 	}
@@ -73,6 +84,9 @@ func newDashboardAcquisition(ctx context.Context, gh ghExecutor, state *dashboar
 func (b *dashboardAcquisition) quota(ctx context.Context) (dashboardQuota, error) {
 	raw, _, err := b.gh(ctx, "api", "--hostname", "github.com", "rate_limit")
 	if err != nil {
+		if ctx.Err() != nil {
+			return dashboardQuota{}, ctx.Err()
+		}
 		return dashboardQuota{}, errors.New("cannot read GitHub API quota; acquisition paused")
 	}
 	var response struct {
@@ -94,17 +108,22 @@ func (b *dashboardAcquisition) quota(ctx context.Context) (dashboardQuota, error
 	return quota, nil
 }
 
-// check admits requests against this pass's own spending and the global
-// reserve. Other consumers sharing the token must not exhaust the pass budget.
+// check admits requests against this pass's pinned non-renewing ceiling and the
+// global reserve. A quota reset ends the current pass rather than renewing the
+// pass allowance mid-pass.
 func (b *dashboardAcquisition) check(ctx context.Context, requests int) error {
 	quota, err := b.quota(ctx)
 	if err != nil {
 		return err
 	}
 	if quota.Reset != b.reset {
-		b.reset, b.spent = quota.Reset, 0
+		return errDashboardQuota
 	}
-	b.ceiling = min(quota.Limit-b.state.Reserve, quota.Used+dashboardPassRequests-b.spent)
+	remainingCap := min(quota.Limit-b.state.Reserve, quota.Used+dashboardPassRequests-b.spent)
+	if b.initialCeiling > 0 {
+		remainingCap = min(b.initialCeiling, remainingCap)
+	}
+	b.ceiling = remainingCap
 	if quota.Used+requests > b.ceiling || quota.Remaining-requests < b.state.Reserve {
 		return errDashboardQuota
 	}
