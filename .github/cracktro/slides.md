@@ -566,20 +566,52 @@ CAO, Dashboard code health, band header
 - Can agents keep the dashboard code healthy?
 - Workers that log, refactor and speed up the dashboard, and where they got stuck.
 
-### Fifty small logging PRs merged in a month, most within an afternoon {#dashboard-debug-logging}
+### Diffs this small get reviewed fast: 50 of 64 logging PRs merged, half within 2.2 hours {#dashboard-debug-logging}
 
 #### Summary
 
-The debug-logging worker opened 64 draft PRs in 30 days; 50 merged with a median of about 2.25 hours, each adding privacy-safe category logging to one or two files.
+When a worker's prompt caps each change at one file and a few privacy-safe log calls, its pull requests become minutes-long reviews: most debug-logging PRs merged the same day, while closures cluster on repeated retries of one file.
 
 #### Keywords
 
-CAO, Dashboard code health, self-care-dashboard-debug-logging, Measured chart that animates into evidence
+debug logging, dashboard code health, time to merge, small diffs, privacy-safe logging, beeswarm, unit chart, median, retries, catch block, debug query argument, show evidence
 
 #### Captions
 
-- Dashboard JS subsystems fail silently (swallowed catches, missing diagnostics), slowing debugging.
-- The debug-logging worker opened 64 draft PRs in 30 days; 50 merged with a median of about 2.25 hours, each adding privacy-safe category logging to one or two files.
+- The dashboard had catch blocks that failed silently. What did the debug-logging worker do about it?
+- It opened sixty-four draft pull requests in a month. Watch them sort: fifty merged, thirteen closed, one still open.
+- How long did the merged ones wait?
+- Half merged within about two hours. Seventeen went in within the hour, and all but one within a day.
+- Why so fast?
+- Because each one is tiny. Open this fifteen-minute merge: two lines in a catch block, logging only a length, and a test that proves a planted secret never reaches the log.
+- And the thirteen closed?
+- Eight were retries of the same file. That's the signal to rotate targets, and merged still isn't the same as kept.
+
+#### Steps
+
+- 64 debug-logging pull requests appear as a row of dots in the order they were opened.
+- The dots sort by outcome: 50 merged move onto a log time-to-merge axis, 13 closed and 1 open move to a tray.
+- A median line lands at 2.2 hours, with direct labels for 17 within 1 hour, 36 within 4, 45 within 8 and 49 within a day.
+- One 15-minute merge, #22457, is ringed and opens into its two-line diff and test, with evidence for the PR and the worker's logging contract.
+- The tray outlines 8 closures that retried one file, and the footer states the cap and the limits.
+
+#### Reading
+
+deck
+
+#### Visualization
+
+slide-type: data
+analytical-intent: distribution, part-to-whole
+narrative-pattern: accumulation, overview-to-detail
+techniques: unit-chart, strip-plot, code-listing
+composition: sequential
+animation: morph, progressive-reveal
+devices: reference-line, direct-labels, annotation, highlight, evidence-drill
+
+#### Evidence
+
+config: .github/workflows/self-care-dashboard-debug-logging.md
 
 ### Seven merged PRs moved status counting out of components and into declarative queries {#reactive-ui-expert}
 
