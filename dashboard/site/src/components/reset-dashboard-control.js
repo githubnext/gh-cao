@@ -57,12 +57,16 @@ export async function resetBrowserDashboardData(options = {}) {
 
 /** Removes only caches owned by this dashboard deployment. */
 export async function clearDashboardAppCaches(cacheStorage = globalThis.caches) {
-  if (!cacheStorage) throw new Error('Browser cache storage is unavailable.');
+  if (!cacheStorage) {
+    debugResetDashboardControl({ event: 'app-caches-cleared', status: 'unavailable' });
+    throw new Error('Browser cache storage is unavailable.');
+  }
   const keys = await cacheStorage.keys();
-  await Promise.all(keys.filter((key) => key === 'central-agentic-ops-dashboard-config'
+  const owned = keys.filter((key) => key === 'central-agentic-ops-dashboard-config'
     || key.startsWith('central-agentic-ops-dashboard-app-')
-    || key.startsWith('central-agentic-ops-dashboard-data-'))
-    .map((key) => cacheStorage.delete(key)));
+    || key.startsWith('central-agentic-ops-dashboard-data-'));
+  await Promise.all(owned.map((key) => cacheStorage.delete(key)));
+  debugResetDashboardControl({ event: 'app-caches-cleared', status: 'succeeded', deletedCount: owned.length });
 }
 
 /** @param {{ onBlocked?: () => void }} [options] */
@@ -128,6 +132,7 @@ export function renderResetDashboardControl(options = {}) {
         if (clearApp) await clearDashboardAppCaches(options.cacheStorage);
         reload();
       } catch (error) {
+        debugResetDashboardControl({ event: 'reset-control-failed', clearApp, errorName: diagnosticErrorName(error) });
         statusMessage.set(error instanceof Error && error.name === 'IndexedDBDeleteBlockedError'
           ? 'Reset timed out because another open dashboard tab is still using local data. Close other tabs and try again.'
           : clearApp ? 'Could not clear the app.' : 'Could not reset local dashboard data.');
