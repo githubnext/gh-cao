@@ -2,14 +2,16 @@
 
 ## Status
 
-Draft
+Accepted. The local hydration bounds were revised in PR 22462.
+
+Deciders: SivaKesava1 (PR author of the revision)
 
 ## Context
 
 - Pull request 22291 replaces the `gh cao dashboard` local normalizer. Before the PR, `internal/dashboardingest/normalize.generated.js.gz` was a gzipped JavaScript bundle of `gh-aw-logs.js` and the canonical normalizer. `dashboard_hydrate.go` called `dashboardingest.Hydrate`, which ran the bundle inside `github.com/dop251/goja`. The CLI therefore kept a second JavaScript normalizer and a JavaScript runtime dependency.
 - The PR removes the bundle, the goja wrapper and its test, `dashboard/report/hydrate-local-logs.mjs`, and the bundle staleness test. It also removes the `goja` and `goja_nodejs` entries from `go.mod`.
 - The PR adds `server/internal/collectnative/local.go` (`HydrateLocal`). It projects local gh-aw JSONL and per-run artifacts through the same native session, artifact, canonical and declarative routing projection that hosted collection uses.
-- The CLI calls the `server/localprojection` Go package directly. The package bounds source data to 128 MiB, encoded output to 64 MiB, and processing with a 30-second context deadline.
+- The CLI calls the `server/localprojection` Go package directly. The original implementation capped a single input at 128 MiB and its encoded output at 64 MiB. Busy repositories could hit the CLI's earlier 32 MiB repository artifact ceiling or lose in-window runs when the acquisition count also capped cache retention.
 - `ARCHITECTURE.md` describes the shared Go projection. `scripts/generate-dashboard-ingest.mjs` now writes only the schema version constant.
 - The PR body states that the Go output differs from the old JavaScript hydrator in these known ways. A comparison test over 32 captured inputs masks them:
   - display `sequence`, some timestamps and observed clocks, ordering within one record ID, and some duration fields. The native output follows hosted collection;
@@ -23,8 +25,10 @@ The user requested an in-process Go package instead of a normalizer CLI.
 
 Local `gh cao dashboard` normalization of gh-aw evidence uses the native Go projection that hosted collection already uses. The CLI does not embed or execute a JavaScript normalizer.
 
-- `server/localprojection.Hydrate` is the local projection entry point. It calls `server/internal/collectnative.HydrateLocal` and does not read files, use the network or open a database.
-- The CLI calls that package in-process. Source data is bounded to 128 MiB, encoded output to 64 MiB, and processing to a 30-second context deadline. Cancellation is cooperative.
+- The CLI calls `server/localprojection.NewHydrator`, `Add`, and `Finish` in process. Each chunk preserves repository-wide envelope positions. `Finish` converges all projected rows together before the CLI publishes an atomic snapshot. Projection does not read files, use the network or open a database.
+- The CLI batches up to 32 MiB of serialized envelopes and 32 MiB of raw artifact data per chunk. Existing per-run limits (32 MiB for each input type and 10,000 artifact entries) and the 16 MiB per-file limit remain. The projection package caps each `Add` at 128 MiB of source input and `Finish` at 256 MiB of encoded repository output, regardless of chunk count. The single-batch `Hydrate` helper retains its 64 MiB output ceiling.
+- `Add` and `Finish` each have a 30-second cooperative deadline, subject to the caller's context. There is no single 30-second deadline for all chunks.
+- `--count` limits acquisition per pass. The local cache retains in-window runs across passes up to the 10,000-run safety limit.
 - Local and hosted output share one projection. Differences from the retired JavaScript output are accepted only where the PR body documents them, and the comparison test masks only those fields.
 
 ## Alternatives Considered
@@ -38,10 +42,11 @@ Local `gh cao dashboard` normalization of gh-aw evidence uses the native Go proj
 
 - The CLI no longer embeds a JavaScript runtime or a generated bundle. The `go.mod` and `go.sum` entries for goja and its transitive dependencies are removed.
 - Local and hosted normalization use one projection, so future canonical-schema changes apply to both paths.
-- The in-process package retains explicit input, output and time bounds without a normalizer subprocess.
+- Busy repositories can accumulate and publish more than one acquisition batch without losing older in-window runs or relaxing per-file and per-run safety limits.
 
 **Negative**
 
+- The CLI keeps projected rows until repository-wide convergence. More chunks can increase total processing time, and the final output still has a fixed ceiling.
 - Local output differs from the retired JavaScript output in display sequence, some timestamps and duration fields, and the usage audit ID hash. The comparison test masks these differences, so the masks are a permanent part of the contract.
 - Existing local caches can contain two usage audits for one unified-session run. Audit cleanup removes both only when the audit's AIC equals the run's AIC total, so a duplicate can remain when those totals disagree. The PR does not add a migration.
 - The legacy artifact timeline for runs without a unified session file is not ported. No captured input exercised it, so regressions there are not covered.
