@@ -93,12 +93,49 @@ func TestHistoryFileReadLabelsInSession(t *testing.T) {
 	}
 	got := quantiles(counts)
 	t.Logf("n=%d; p5/p25/p50/p75/p95: file reads=%v, non-shell local slots=%v", len(counts), got, quantiles(opportunities))
-	// Expected quantiles of the fitted conditional distribution marginalized
-	// over this scenario's existing non-shell local slot counts. These are
-	// not the unadjusted quantiles of the mined workloads.
-	for _, q := range []struct{ p, got, want int }{{50, got[2], 2}, {95, got[4], 13}} {
-		if math.Abs(float64(q.got-q.want)) > 0.15*float64(q.want) {
-			t.Errorf("file reads p%d=%d, want %d within 15%%", q.p, q.got, q.want)
+	// Use the fitted label model conditional on the actual slot counts. A
+	// capacity change can legitimately move the marginal file-read quantiles
+	// without changing the binomial/beta-binomial labeling behavior.
+	masses := make([]float64, opportunities[len(opportunities)-1]+1)
+	for i := 0; i < len(opportunities); {
+		n := opportunities[i]
+		j := i + 1
+		for j < len(opportunities) && opportunities[j] == n {
+			j++
+		}
+		for reads, mass := range historyFileReadMass(n) {
+			masses[reads] += float64(j-i) * mass
+		}
+		i = j
+	}
+	for _, q := range []struct{ p, got int }{{50, got[2]}, {95, got[4]}} {
+		var cumulative float64
+		for want, mass := range masses {
+			cumulative += mass
+			if cumulative >= float64(q.p)*float64(len(counts))/100 {
+				if math.Abs(float64(q.got-want)) > 0.15*float64(want) {
+					t.Errorf("file reads p%d=%d, want %d within 15%%", q.p, q.got, want)
+				}
+				break
+			}
 		}
 	}
+}
+
+// Enumerate the fitted count PMF instead of taking draws from the labeler
+// under test. Each step spreads probability over one more read or non-read.
+func historyFileReadMass(slots int) []float64 {
+	mass := make([]float64, slots+1)
+	mass[0] = 1
+	for seen := range slots {
+		for reads := seen; reads >= 0; reads-- {
+			p := 0.118
+			if slots > 6 {
+				p = (1.79 + float64(reads)) / (1.79 + 1.36 + float64(seen))
+			}
+			mass[reads+1] += mass[reads] * p
+			mass[reads] *= 1 - p
+		}
+	}
+	return mass
 }
