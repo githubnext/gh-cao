@@ -694,20 +694,52 @@ devices: highlight, annotation, reference-line, direct-labels, evidence-drill
 verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
 config: .github/workflows/self-care-reactive-ui-expert.md
 
-### A worker with 156 merged PRs produced none this month: its baseline check fails first {#code-improvement}
+### A worker with 152 merged PRs produced none this month: its baseline check fails first {#code-improvement}
 
 #### Summary
 
-The code-quality worker merged 156 of 175 PRs before October, then 0 in this window: 1,132 of 1,704 runs fail at the "Validate dashboard baseline" step, before the agent runs.
+The code-quality worker merged 152 of 170 small dashboard refactor PRs between August 29 and September 29, then none. From November 11 to December 11 it opened 0 PRs: 1,136 of 1,704 runs failed, and in a sample 29 of 30 failures stopped at "Validate dashboard baseline", before the agent starts. The end-to-end suite there needs PostgreSQL and WebKit, which the workflow never provisions.
 
 #### Keywords
 
-CAO, Dashboard code health, self-care-code-improvement, Trace across panels
+CAO, Dashboard code health, self-care-code-improvement, code-quality worker, dashboard-components, Validate dashboard baseline, pre-agent steps, test:e2e, Playwright, PostgreSQL, POSTGRES_URL, WebKit, Chromium, run trace, failure investigation, show evidence
 
 #### Captions
 
-- Dashboard UI code accumulates duplicated constructs (markup, helpers) across components, raising change cost and drift.
-- The code-quality worker merged 156 of 175 PRs before October, then 0 in this window: 1,132 of 1,704 runs fail at the "Validate dashboard baseline" step, before the agent runs.
+- What did the code-quality worker do when it worked?
+- It merged 152 small dashboard refactors in one month, up to 17 a day, each removing duplicated markup or helpers. Then the line goes flat, and this window holds zero PRs.
+- Where does a run stop now?
+- Follow one dispatch: dependencies install, Chromium installs, typecheck, lint and four thousand unit tests pass, then the end-to-end baseline fails and the agent never starts. Twenty-nine of thirty sampled failures stop right there.
+- Why does that check fail?
+- Forty-nine of its fifty failed tests are about the environment: half need a PostgreSQL database, half need the Safari engine. The workflow installs only Chromium and no database, so no code change could make it pass.
+- Did anyone notice?
+- An investigator issue asked for exactly this fix and was closed as not planned. Most of the 1,704 runs failed or were cancelled; runs are not work, and the cause rests on three sampled logs.
+
+#### Steps
+
+- History: merged PRs per day from August 29 to December 11; 152 of 170 merged by September 29, then a flat line and a shaded window holding 0 PRs.
+- Trace: one live dispatch on December 9 moves down its steps, passes install, typecheck, lint and 4,168 unit tests, and stops red at e2e; agent and create_pull_request are struck. 29 of 30 sampled failures stop here.
+- Cause: a wire from the red e2e chip opens the log panel (25 tests need POSTGRES_URL, 24 need WebKit, 1 ordinary assertion), wired to the workflow lines that install only Chromium; a marker on the history shows e2e has needed PostgreSQL since November 12.
+- Limits: 1,704 runs, 1,136 failed, 566 cancelled, 2 green that skipped the agent; runs are not work. Issue #21475 asked for the fix and was closed not planned; the cause rests on 3 sampled logs.
+
+#### Reading
+
+deck
+
+#### Visualization
+
+slide-type: diagram
+analytical-intent: temporal, flow
+narrative-pattern: anomaly, reveal
+techniques: bar-chart, flow-diagram, code-listing
+composition: juxtaposed
+animation: staged-transition
+devices: highlight, annotation, reference-line, direct-labels, evidence-drill
+
+#### Evidence
+
+verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
+config: .github/workflows/self-care-code-improvement.md
 
 ### Thirty-seven view-reuse PRs merged before October; since then no run gets past install {#dashboard-language-refactor}
 
