@@ -2,6 +2,10 @@
 
 ### From bundles to a control plane {#cao-timeline}
 
+#### Frozen
+
+Existing intro band slide, kept as is at the author's request; change it only on an explicit request naming this slide.
+
 #### Summary
 
 Selected public Git milestones show how CAO grew from reusable workflow bundles into a governed control plane with an operator CLI, native collection, and a separate operational dashboard.
