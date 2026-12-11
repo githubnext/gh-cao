@@ -1,20 +1,7 @@
 {
   "source_sha": "42bf691e012a46be17266f0bef2bd39095d7dbae",
-  "next_category": "artifact transfer and Pages packaging",
+  "next_category": "scheduling, concurrency, and avoidable rebuilds",
   "evaluations": [
-    {
-      "evaluated_at": "2026-12-11T03:25:35Z",
-      "worker_run_id": "48705022202",
-      "correlation_id": "48704368708-5886",
-      "category": "Astro documentation generation",
-      "evidence_run_ids": [
-        "48698940156",
-        "48691088881",
-        "48690292079"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window: latest 20 completed docs.yml runs, 48698940156 (push, 28cfa7f, 2026-12-11T02:32:33Z) .. 48459244107 (push, e85d2c1, 2026-12-10T02:46:55Z); 13 success a..."
-    },
     {
       "evaluated_at": "2026-12-11T03:44:20Z",
       "worker_run_id": "48707288701",
@@ -491,6 +478,29 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window: latest 20 completed docs.yml runs, 48784127470 (push, 42bf691) .. 48504508376 (push, 2fd98d2); 13 success; no docs.yml run newer than 48784127470 at evaluation; main 42bf691 == source. Capture gate median 274 s, p90 359 (45 pct of exec median 609 s), recomputed from run_timings; unchanged. Covered by OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z, re-read this run); not re-proposed. Build synthetic demo median 2 s. Single-load dual-scheme capture idea recorded as watch only (per-navigation split unmeasured). No suggestion; next_category advanced to artifact transfer and Pages packaging."
+    },
+    {
+      "evaluated_at": "2026-12-11T13:38:00Z",
+      "worker_run_id": "48793167054",
+      "correlation_id": "48792509468-5916",
+      "category": "artifact transfer and Pages packaging",
+      "evidence_run_ids": [
+        "48784127470",
+        "48721164960",
+        "48710832606",
+        "48705238141",
+        "48705145527",
+        "48698940156",
+        "48691088881",
+        "48690292079",
+        "48608451950",
+        "48579606344",
+        "48574500727",
+        "48512128957",
+        "48504508376"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged since 11:53Z). Window: 48784127470 .. 48504508376 (latest 20 completed; 13 success; excluded 48598710949 attempt-1 Pages 500 and attempt-2 deploy-only rerun, 48620098454 and 48512172389 media-gate failures, cancelled 48690969644, 48690944727, 48690624782, 48690456525); source 42bf691 == main; no docs.yml run in progress and no newer completed run than 48784127470 at evaluation; only queued run is stale 37642403569 (created 2026-10-07, outside window, already recorded in stale_queued_run). Combined removable transfer plus evidence upload median 21 s (p90 27 s) = 3.4 pct of exec median 609 s; removable transfer alone median 10 s (p90 18 s); Deploy Pages (GitHub-managed) median 7 s, not removable; 60 s and 15 pct gates (91.35 s) unmet. Stored rows re-verified (removable identity holds; exec medians match run_timings). Next category: scheduling, concurrency, and avoidable rebuilds."
     }
   ],
   "docs_cache_model": {
@@ -1032,13 +1042,13 @@
     "status": "build job log for 48721164960 (job 149767656903) returned HTTP 403 DIFC; not retried; sub-step split remains unmeasured"
   },
   "artifact_transfer_last_checked": {
-    "evaluated_at": "2026-12-11T11:53:39Z",
-    "worker_run_id": "48776707999",
-    "correlation_id": "48775878264-5911",
-    "source_sha": "a238aa3123a8e25f5328b82c428f48cf238a4c5a",
-    "window": "48721164960 .. 48504434820 (latest 20 completed; 13 success; excluded 48598710949 attempt-1 Pages 500 and attempt-2 deploy-only rerun, 48620098454 and 48512172389 media-gate failures, cancelled 48690969644, 48690944727, 48690624782, 48690456525)",
+    "evaluated_at": "2026-12-11T13:38:00Z",
+    "worker_run_id": "48793167054",
+    "correlation_id": "48792509468-5916",
+    "source_sha": "42bf691e012a46be17266f0bef2bd39095d7dbae",
+    "window": "48784127470 .. 48504508376 (latest 20 completed; 13 success; excluded 48598710949 attempt-1 Pages 500 and attempt-2 deploy-only rerun, 48620098454 and 48512172389 media-gate failures, cancelled 48690969644, 48690944727, 48690624782, 48690456525)",
     "exec_median_s": 609,
-    "removable_median_s": 9,
+    "removable_median_s": 10,
     "removable_p90_s": 18,
     "evidence_median_s": 9,
     "combined_median_s": 21,
@@ -1046,7 +1056,7 @@
     "combined_pct": 3.4,
     "gate_15pct_s": 91.35,
     "deploy_pages_median_s": 7,
-    "deploy_pages_p90_s": 27,
+    "deploy_pages_p90_s": 15,
     "deploy_pages_max_s": 69,
     "verdict": "not actionable (unchanged): combined transfer and evidence upload median 21 s = 3.4 pct of exec median 609 s; 60 s and 15 pct gates unmet; Deploy Pages (GitHub-managed) not removable"
   },
