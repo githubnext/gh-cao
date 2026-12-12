@@ -177,37 +177,37 @@
   const BANDS = {
     product: {
       title: "One control plane", kicker: "The product", id: "the-product", icon: "repoLocked",
-      subtitle: "One control repository decides where agents run: every target starts in review, and workers can only narrow policy.",
+      subtitle: "One repository decides where agents may run: every target starts in review, and workers can only narrow it.",
       question: "Who decides where an agent may write?",
     },
     selfcare: {
       title: "CAO tends itself", kicker: "Self-care", id: "self-care", icon: "stopwatch",
-      subtitle: "Self-care PRs were 177 of the 526 merged here from Nov 11 to Dec 11: one in three, from 22 read-only workers.",
+      subtitle: "CAO maintains CAO: read-only agents now carry a real share of this repository's upkeep.",
       question: "How much upkeep can agents carry, and what holds them back?",
     },
     dashboard: {
       title: "Small diffs land", kicker: "Dashboard code health", id: "dashboard-code-health", icon: "pr",
-      subtitle: "50 of 64 logging PRs merged, while two refactor workers stall at the baseline check before the agent starts.",
+      subtitle: "Small, focused diffs merge fast, and a worker that can't do the job says so instead of faking it.",
       question: "When a worker ships nothing, is it broken or being honest?",
     },
     experience: {
       title: "What readers see", kicker: "Rendered experience", id: "rendered-experience", icon: "globe",
-      subtitle: "16 accessibility fixes merged, yet 102 Pages audits and 1,705 brand-check runs yielded one merged PR.",
+      subtitle: "Agents fix what code can check, like accessibility; judging how a page looks still comes back incomplete.",
       question: "Can a headless agent judge what a reader sees?",
     },
     docs: {
       title: "Docs keep pace", kicker: "Docs and discoverability", id: "docs-and-discoverability", icon: "file",
-      subtitle: "14 of 14 docs PRs and 13 spec fixes merged; three findability audits have landed no fix yet.",
-      question: "Agents keep docs current; can they also fix how docs are found?",
+      subtitle: "Agents keep docs in step with the code; making them easier to find and faster to build hasn't landed yet.",
+      question: "Agents keep docs current; can they make docs better?",
     },
     server: {
       title: "Drift caught early", kicker: "Server and data", id: "server-and-data", icon: "shieldCheck",
-      subtitle: "43 of 58 logging PRs, 9 of 12 contract fixes and 3 of 4 SOC 2 fixes merged; the CLI worker ran 1,705 times with no PR.",
+      subtitle: "Workers catch contract, schema and security drift while the fix is still small.",
       question: "Does catching drift early keep server fixes small?",
     },
     results: {
       title: "Humans hold the gate", kicker: "Results", id: "results", icon: "merge",
-      subtitle: "Reviewers merged 175 of 223 self-care drafts, median 2.9 hours, and none reached a review repository.",
+      subtitle: "Agents only propose: people decide what merges, and policy keeps every agent inside one repository.",
       question: "What turns a month of agent runs into merged work?",
     },
   };
