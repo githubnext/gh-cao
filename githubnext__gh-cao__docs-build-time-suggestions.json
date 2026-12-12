@@ -1,20 +1,7 @@
 {
  "source_sha": "5fdd80ecedd122060bf5546e136c3478b0447ecb",
- "next_category": "Astro documentation generation",
+ "next_category": "reusable dashboard generation",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-12T02:39:29Z",
-   "worker_run_id": "48920271006",
-   "correlation_id": "48919774299-5954",
-   "category": "Astro documentation generation",
-   "evidence_run_ids": [
-    "48901527734",
-    "48901428457",
-    "48873413550"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged since 01:09Z). Window: latest 20 completed docs.yml runs 48901527734 (push, 11daf70, 2026-12-11T23:53:21Z) .. 48598710949 (attempt 2, push, 4a588b2, 2026-12-10T16:55:00Z); 13 success analysed; excluded 48598710949 (attempt-2 deploy-only rerun), 48620098454 (failure); cancelled 489..."
-  },
   {
    "evaluated_at": "2026-12-12T02:55:11Z",
    "worker_run_id": "48921633647",
@@ -430,6 +417,32 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged since 10:35Z). Window unchanged: 48955669657 .. 48691088881 (latest 20 completed; 16 success; cancelled excluded; no failures). No new docs.yml run since 09:04Z; source main 5fdd80e equals source_sha. Dependency phase median 62.5 s (9.9 pct of exec median 633 s); Playwright median 39.5 s bounds any browser-cache saving below 60 s; checkout gate check completed (median 26 s, <=4.1 pct; not re-proposed)."
+  },
+  {
+   "evaluated_at": "2026-12-12T12:40:51Z",
+   "worker_run_id": "48975136946",
+   "correlation_id": "48974692971-5984",
+   "category": "Astro documentation generation",
+   "evidence_run_ids": [
+    "48955669657",
+    "48955561703",
+    "48946222763",
+    "48936473387",
+    "48935880548",
+    "48901527734",
+    "48901428457",
+    "48873413550",
+    "48811585137",
+    "48784127470",
+    "48721164960",
+    "48710832606",
+    "48705238141",
+    "48705145527",
+    "48698940156",
+    "48691088881"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window: latest 20 completed docs.yml runs 48955669657 (push, 8dab766, 2026-12-12T09:04:27Z) .. 48691088881 (push, 8534de1); 16 success analysed; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures. Live 12:40Z: gh run list matches the stored window; no docs.yml run after 09:04Z; no in-progress run; main 5fdd80e equals source_sha. Build documentation median 19 s (nearest-rank p90 24, n 16) = 3.0 pct of exec median 633 s; whole-step removal caps at 3.8 pct (max sample 24 s); 60 s and 15 pct (94.95 s) gates unmet; deploy needs dist/, so removal is unsafe. Cross-commit Astro reuse stays rejected (PUBLIC_PAGES_BUILD_COMMIT provenance). No new Astro duplicate in open issues. No suggestion."
   }
  ],
  "docs_cache_model": {
@@ -1288,9 +1301,9 @@
   "spot_check": "46583838322 Build documentation 05:34:20-05:34:35Z"
  },
  "astro_category_last_checked": {
-  "evaluated_at": "2026-12-12T10:52:46Z",
-  "worker_run_id": "48965159778",
-  "correlation_id": "48964735515-5979",
+  "evaluated_at": "2026-12-12T12:40:51Z",
+  "worker_run_id": "48975136946",
+  "correlation_id": "48974692971-5984",
   "source_sha": "5fdd80e",
   "window": "48955669657 .. 48691088881 (latest 20 completed; 16 success; cancelled excluded: 48936114728, 48936007903, 48935963088, 48901479726; no failures)",
   "build_docs_s": {
