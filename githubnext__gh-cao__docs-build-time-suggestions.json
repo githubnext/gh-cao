@@ -1,20 +1,7 @@
 {
  "source_sha": "5fdd80ecedd122060bf5546e136c3478b0447ecb",
- "next_category": "scheduling, concurrency, and avoidable rebuilds",
+ "next_category": "dependency installation and caching",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-12T01:57:53Z",
-   "worker_run_id": "48915638201",
-   "correlation_id": "48915185533-5952",
-   "category": "scheduling, concurrency, and avoidable rebuilds",
-   "evidence_run_ids": [
-    "48901527734",
-    "48901428457",
-    "48873413550"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged since 23:55Z). Window: latest 20 completed docs.yml runs 48901527734 .. 48598710949; 13 success analysed (run_timings rows); excluded 48598710949 attempt-2 deploy-only rerun, 48620098454 failure, cancelled 48901479726, 48690969644, 48690944727, 48690624782, 486904..."
-  },
   {
    "evaluated_at": "2026-12-12T02:28:01Z",
    "worker_run_id": "48918747366",
@@ -430,6 +417,19 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged since 09:53Z). Window: latest 20 completed docs.yml runs 48955669657 (push, 8dab766, 2026-12-12T09:04:27Z) .. 48691088881 (push, 8534de1); 16 success analysed; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures. Live 11:34Z: no docs.yml run created after 09:04Z; main 5fdd80e equals source_sha. Recomputed from stored transfer_rows: removable median 9 s (p90 18); evidence upload median 9 s; combined 19.5 s (p90 27) = 3.1 pct of exec median 633 s; 60 s and 15 pct (94.95 s) gates unmet. Spot-checked Jobs API for 48955669657, 48936473387, 48710832606 (matches rows). Deploy Pages (GitHub-managed) median 7 s. No suggestion; next category scheduling, concurrency, and avoidable rebuilds."
+  },
+  {
+   "evaluated_at": "2026-12-12T11:53:41Z",
+   "worker_run_id": "48970635844",
+   "correlation_id": "48970195454-5982",
+   "category": "scheduling, concurrency, and avoidable rebuilds",
+   "evidence_run_ids": [
+    "48955669657",
+    "48955561703",
+    "48946222763"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged since 10:20Z). Window unchanged: latest 20 completed docs.yml runs 48955669657 .. 48691088881 (push, 8dab766, 2026-12-12T09:04:27Z .. push, 8534de1); 16 success analysed; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures. Live: main 5fdd80e equals source_sha; latest commit touches server/internal/collect only (no docs.yml trigger); no docs.yml run in progress; only queued run 37642403569 (created 2026-10-07, outside window). Re-verified stored rows: queue median 12.5 s, nearest-rank p90 591 s, 5 runs over 60 s; exec median 633 s, 15 pct gate 94.95 s; queue-only waits save 0 s execution. cancel-in-progress rejected (freshness). Capture-gate topology remains covered by OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z unchanged); capture median 280.5 s not materially changed. No suggestion; next category dependency installation and caching."
   }
  ],
  "docs_cache_model": {
@@ -1354,27 +1354,20 @@
   "note": "Re-read in scheduling cycle at 2026-12-12T01:57:53Z (worker 48915638201): OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z unchanged; not re-proposed (duplicate)."
  },
  "scheduling_cycle_latest": {
-  "evaluated_at": "2026-12-12T10:20:50Z",
-  "worker_run_id": "48962077575",
-  "correlation_id": "48961638950-5977",
+  "evaluated_at": "2026-12-12T11:53:41Z",
+  "worker_run_id": "48970635844",
+  "correlation_id": "48970195454-5982",
   "source_sha": "5fdd80e",
-  "window": "48955669657 .. 48691088881 (latest 20 completed; 16 success analysed; cancelled excluded: 48936114728, 48936007903, 48935963088, 48901479726; no failures)",
+  "window": "48955669657 .. 48691088881 (latest 20 completed; 16 success; cancelled excluded; no failures)",
   "queue_s": {
    "n": 16,
    "median": 12.5,
    "p90_nearest_rank": 591,
-   "max": 645,
    "over_60s": 5
   },
   "exec_median_s": 633,
-  "exec_p90_s": 871,
   "gate_15pct_s": 94.95,
-  "avoidable_push_heads": {
-   "checked": 14,
-   "avoidable": 0,
-   "note": "14 push heads in window; new heads 8dab768 and f270d30 fetched once (immutable); all build-consumed"
-  },
-  "verdict": "not actionable (unchanged): queue-only change saves 0 s execution; cancel-in-progress rejected (freshness); avoidable rebuilds 0"
+  "verdict": "not actionable (unchanged): queue-only change saves 0 s execution; cancel-in-progress rejected (freshness); no avoidable push heads in window"
  },
  "dependency_cycle_latest": {
   "evaluated_at": "2026-12-12T10:35:04Z",
