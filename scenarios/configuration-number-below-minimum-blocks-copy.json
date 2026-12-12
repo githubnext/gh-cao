@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "configuration-number-below-minimum-blocks-copy",
+  "area": "configuration",
+  "task": "On Settings enter a value below the minimum (-5) into Max Repositories and try Copy updated JSON",
+  "persona": "Platform engineer editing policy values before committing cao.json",
+  "expected": "Invalid number is flagged and never enters the exported policy JSON",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "policy-number-minimum",
+    "path": "navigation-settings-number-input",
+    "data_condition": "invalid-negative-number"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "configuration-policy-edit-discard-default",
+  "status": "active",
+  "created_run_id": "49010329255",
+  "runs": [
+    {
+      "run_id": "49010329255",
+      "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
+      "evaluated_at": "2026-12-12-18-55-00",
+      "outcome": "fixed",
+      "note": "Out-of-range number entered the draft (Modified locally, copyable); input now flagged aria-invalid and kept out of draft; verified after restart."
+    }
+  ]
+}
