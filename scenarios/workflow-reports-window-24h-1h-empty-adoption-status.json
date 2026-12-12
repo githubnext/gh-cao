@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "workflow-reports-window-24h-1h-empty-adoption-status",
+  "area": "workflows",
+  "task": "Open a workflow Reports tab, compare its adoption status counts with the outcomes source at 1 week, then narrow the window to 24 hours and 1 hour",
+  "persona": "SRE reviewing the delivered reports of one workflow after a narrow incident window",
+  "expected": "1w counts match outcomes rows per repository; narrow windows follow the window or show an honest empty state",
+  "dimensions": {
+    "time_window": "1w-24h-1h",
+    "entity": "workflow-report-status-counts",
+    "path": "workflow-detail-reports-window-select",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "workflow-detail-source-managed-no-runs-tabs",
+  "status": "active",
+  "created_run_id": "48921892061",
+  "runs": [
+    {
+      "run_id": "48921892061",
+      "source_sha": "4534fb54ec7fae2d2a467b6d0692370fb93335d9",
+      "evaluated_at": "2026-12-12-03-15-00",
+      "outcome": "expected-empty",
+      "note": "1w pending 5/3/6 equals $outcomes rows per repo; 24h and 1h honest empty (no outputs delivered in window); no blockers."
+    }
+  ]
+}
