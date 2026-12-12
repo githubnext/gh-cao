@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "experiments-definitions-table-row-detail",
+  "area": "experiments-evals-graders",
+  "task": "On Experiments open Experiments Definitions, expand the table and confirm the observed definitions match the assignment totals",
+  "persona": "ML platform engineer checking which experiments are running where",
+  "expected": "Definitions table lists each experiment/workflow/repository with last observed time and matches the assignment panel",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "experiment-definitions",
+    "path": "experiments-disclosure-definitions-table",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "experiments-evals-graders-triage-default",
+  "status": "active",
+  "created_run_id": "48988074495",
+  "runs": [
+    {
+      "run_id": "48988074495",
+      "source_sha": "a0bc54f632ee3b4c73b88a00d8841fb2a3d155b1",
+      "evaluated_at": "2026-12-12-15-15-00",
+      "outcome": "pass",
+      "note": "3 definitions rows match 3 assignment groups (24/23/23); no error spans."
+    }
+  ]
+}

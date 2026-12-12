@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-12-11-15-00",
       "outcome": "blocked",
       "note": "Backfill admitted (total) 0 while 84 runs retained; Status.BackfillRunTasks fed from QueuedRunTasks, native cold start sets QueuedEnumerations (3); semantics need maintainer decision; no error spans."
+    },
+    {
+      "run_id": "48988074495",
+      "source_sha": "a0bc54f632ee3b4c73b88a00d8841fb2a3d155b1",
+      "evaluated_at": "2026-12-12-15-15-00",
+      "outcome": "fixed",
+      "note": "Replay: Backfill admitted 0 -> 3 after counting native run-enumeration tasks; verified after reset; no error spans."
     }
   ]
 }
