@@ -15,16 +15,16 @@ window.CracktroDeck.slide({
     .scr-cap span b { color: #eddeff; font-weight: 700; }
     .scr[data-beat="0"] .scr-cap .c0, .scr[data-beat="1"] .scr-cap .c1, .scr[data-beat="2"] .scr-cap .c2,
     .scr[data-beat="3"] .scr-cap .c3 { opacity: 1; transform: none; }
-    .scr-grid { position: absolute; left: 110px; top: 262px; width: 1700px; height: 700px; }
+    .scr-grid { position: absolute; left: 110px; top: 326px; width: 1700px; height: 648px; }
     .scr-col { position: absolute; top: 0; height: 100%; border-left: 1.5px solid #8b949e40; padding-left: 16px; box-sizing: border-box;
       opacity: 0; transition: opacity .5s, background .5s; }
     .scr[data-beat="1"] .scr-col.c0, .scr[data-beat="2"] .scr-col, .scr[data-beat="3"] .scr-col { opacity: 1; }
     .scr-col.c0 { background: linear-gradient(180deg, #a371f71f, #a371f700 85%); }
-    .scr-colhead { height: 96px; display: grid; grid-template-columns: 46px 1fr; grid-template-rows: auto auto auto; column-gap: 10px; align-items: center; }
+    .scr-colhead { height: 84px; display: grid; grid-template-columns: 46px 1fr; grid-template-rows: auto auto auto; column-gap: 10px; align-items: center; }
     .scr-colhead svg { grid-row: 1 / 3; width: 46px; height: 46px; overflow: visible; }
     .scr-colhead .t { color: #f0f6fc; font: 700 24px/1.15 var(--sans); }
     .scr-colhead .n { color: #8b949e; font: 600 16px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
-    .scr-colhead .runs { grid-column: 1 / 3; display: flex; align-items: center; gap: 10px; margin-top: 8px;
+    .scr-colhead .runs { grid-column: 1 / 3; display: flex; align-items: center; gap: 10px; margin-top: 4px;
       color: #c9d1d9; font: 600 18px/1 var(--mono); }
     .scr-colhead .runs i { display: block; height: 14px; border-radius: 3px; background: #a371f7; transform-origin: left;
       transform: scaleX(0); transition: transform .8s cubic-bezier(.2,.7,.2,1); }
@@ -46,7 +46,7 @@ window.CracktroDeck.slide({
     .scr-policy { position: absolute; left: 0; top: 0; width: 320px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
       color: #8b949e; font: 600 16px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
     .scr-policy b { color: #eddeff; font: 750 34px/1 var(--mono); letter-spacing: 0; }
-    .scr-chip { position: absolute; left: 0; top: 0; width: 304px; height: 28px; box-sizing: border-box; display: flex; align-items: center; gap: 9px;
+    .scr-chip { position: absolute; left: 0; top: 0; width: 304px; height: 27px; box-sizing: border-box; display: flex; align-items: center; gap: 9px;
       padding: 0 10px; border: 1.5px solid color-mix(in srgb, var(--cc) 55%, transparent); border-radius: 6px; background: #0d1117cc;
       color: #e6edf3; font: 550 18px/1 var(--sans); white-space: nowrap; opacity: 0;
       transition: transform .9s cubic-bezier(.2,.75,.2,1), opacity .5s, background .4s, border-color .4s; transition-delay: var(--d, 0s); }
@@ -138,7 +138,7 @@ window.CracktroDeck.slide({
     };
 
     // Row geometry: header row then one row per crew, tall enough for its busiest cadence cell.
-    const HEAD = 116, STEP = 34, PAD = 18;
+    const HEAD = 100, STEP = 31, PAD = 14;
     let y = HEAD;
     CREWS.forEach(c => {
       const per = [0, 0, 0, 0];
