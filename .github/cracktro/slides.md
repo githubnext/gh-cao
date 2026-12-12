@@ -1056,20 +1056,56 @@ CAO, Docs and discoverability, band header
 - Do docs keep up, and can people and agents find them?
 - Docs, specs and the glossary kept current, and routes that help people and agents find them.
 
-### Every docs-maintainer PR merged this month: 14 of 14, median seven lines added {#docs-maintainer}
+### Every docs-maintainer PR merged this month: 14 of 14, median six lines added {#docs-maintainer}
 
 #### Summary
 
-The docs-maintainer opened 14 draft PRs in the window and all 14 merged, median diff +7/-2, median 8.5 hours to merge, capped at one PR per run and 3 files.
+From November 11 to December 11 the docs-maintainer was dispatched 28 times and opened 14 draft PRs; all 14 merged, a median 7.2 hours after opening, with a median diff of +6 −2 lines and never more than 3 files. Six runs were skipped because the worker's own PR was still open, six ran and changed nothing, and two failed. Example: #20651 retired the Activity workflow on November 12 and #21158 corrected three docs pages 5.2 days later, merging 14 hours after it opened.
 
 #### Keywords
 
-CAO, Docs and discoverability, self-care-docs-maintainer, Transform pipeline
+CAO, Docs and discoverability, self-care-docs-maintainer, docs drift, transform pipeline, skip-if-match, draft PR, max-patch-files, docs:build, time to merge, run outcomes, timeline, strip plot, proofreader, show evidence
 
 #### Captions
 
-- User-facing docs under docs/ drift behind merged implementation changes and ADRs; nobody re-reads every merged diff against the docs.
-- The docs-maintainer opened 14 draft PRs in the window and all 14 merged, median diff +7/-2, median 8.5 hours to merge, capped at one PR per run and 3 files.
+- The docs band opens with the worker that keeps prose in step with merges. Does anyone actually merge what it writes?
+- Every time. It opened 14 draft docs PRs in a month and all 14 merged, a median seven hours after opening.
+- How does it avoid flooding reviewers?
+- It holds back. Six runs were skipped, and every one sits under an open docs-maintainer PR: skip-if-match stops it until its own PR is reviewed.
+- What does one fix look like?
+- #20651 retired the Activity workflow, but three pages still described it. Five days later #21158 rewrote them to describe native collection, docs:build passed, and it merged the next morning.
+- Why do people merge them so quickly?
+- They are small: a median six lines added, never more than three files, all Markdown under docs/. Twelve of 14 merged within a day.
+- What can't this show?
+- Whether anyone read the docs. There is no reader metric or coverage measure, and runs are dispatches, not work. Docs follow code; specs must follow too.
+
+#### Steps
+
+- Pipeline: a merged code PR, the docs-maintainer agent, drift found in at most three docs files, docs:build, then one draft PR a person merges. Below, 28 runs November 11 to December 11 as dots on a timeline and 14 PRs as bars from open to merge; no runs December 4–8.
+- Runs sort into outcome rows: 14 opened a PR, 6 ran with no PR, 2 failed at the agent job, 6 were skipped. All 6 skipped runs fall inside the open spans of #21228 or #21353: skip-if-match waits for the worker's own PR.
+- One fix: a bracket from #20651 merging (November 12) to #21158 opening 5.2 days later; the card shows the before/after passage. Three files, docs:build passed, merged 14 hours after opening.
+- Merge times on a log strip: median 7.2 hours, 12 of 14 within a day; median diff +6 −2, at most 3 files; 14/14 merged.
+- Limits: no reader or coverage metric, reverts not checked, noop reasons for 6 runs unpublished; runs are dispatches, not work, and a merge is a human decision.
+
+#### Reading
+
+deck
+
+#### Visualization
+
+slide-type: diagram
+analytical-intent: temporal, part-to-whole, distribution
+narrative-pattern: overview-to-detail, contrast
+techniques: flow-diagram, timeline, strip-plot, code-listing
+composition: dashboard
+animation: progressive-reveal, staged-transition
+devices: annotation, highlight, direct-labels, evidence-drill
+continuity: the pipeline and timeline stay fixed; run dots drop from one lane into outcome rows, then one PR is bracketed and its diff opens on the side
+
+#### Evidence
+
+verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
+config: .github/workflows/self-care-docs-maintainer.md
 
 ### Thirteen spec corrections merged in a median four and a half hours {#specs-maintainer}
 
