@@ -32,6 +32,13 @@
       "evaluated_at": "2026-12-11-05-30-00",
       "outcome": "fixed",
       "note": "Replay: failed run 3 ends after start with 3 Actions minutes and events end at run end; fix held; no error spans."
+    },
+    {
+      "run_id": "48942665213",
+      "source_sha": "9609091e30373945231f841c04d1dfc57669c9c6",
+      "evaluated_at": "2026-12-12-06-56-19",
+      "outcome": "fixed",
+      "note": "Replay: failed run 30 ends after its last event (3 Actions minutes, 23 events); fix held; no error spans."
     }
   ]
 }
