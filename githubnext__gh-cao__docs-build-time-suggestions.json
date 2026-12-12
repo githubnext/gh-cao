@@ -1,20 +1,7 @@
 {
  "source_sha": "5fdd80ecedd122060bf5546e136c3478b0447ecb",
- "next_category": "scheduling, concurrency, and avoidable rebuilds",
+ "next_category": "dependency installation and caching",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-11T23:55:28Z",
-   "worker_run_id": "48900999292",
-   "correlation_id": "48900307985-5947",
-   "category": "scheduling, concurrency, and avoidable rebuilds",
-   "evidence_run_ids": [
-    "48873413550",
-    "48811585137",
-    "48784127470"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged since 22:22Z). Window: latest 20 completed docs.yml runs 48901479726 (cancelled, superseded pending run for 32de1a4, 23:53Z) .. 48574500727; 13 success analysed (same 13 as run_timings; 48512172389 failure slid out); excluded 48620098454 (failure), 48598710949 (at..."
-  },
   {
    "evaluated_at": "2026-12-12T00:44:21Z",
    "worker_run_id": "48906635862",
@@ -310,7 +297,7 @@
     "48691088881"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation). Window: 48946222763 .. 48690944727 (latest 20 completed; 14 success analysed; cancelled excluded: 48936114728, 48936007903, 48935963088, 48901479726, 48690969644, 48690944727; no failures in window). Source ad8ba71 (Cracktro commit; main moved from 9609091 by 2 commits; compare touches public/cracktro/** and server/** only, no docs.yml or package.json change). New success 48946222763 (push, 07:18Z): queue 3 s, build job 567 s, Build documentation 19 s, exec 582 s; setup-node 2 s, post 0 s (exact-key hit; root lock b43f8e33 matches live entry). Build documentation median 19 s, p90 23 (nearest rank, n 14, range 14-24) = 3.2 pct of exec median 601.5 s; 60 s and 15 pct (90.2 s) gates unmet even if the step were removed (bound 19 s). Step gates deploy (docs:build = architecture:validate, astro build, validate-agent-docs, agent-docs-discovery test); no Pages reuse across commits (PUBLIC_PAGES_BUILD_COMMIT provenance). Job logs HTTP 403 DIFC, not retried; sub-step split unmeasured. Open issues: #22341 only (capture gate; not re-proposed). Next category: reusable dashboard generation."
+   "outcome": "complete, not actionable (Astro documentation generation). Window: 48946222763 .. 48690944727 (latest 20 completed; 14 success analysed; cancelled excluded: 48936114728, 48936007903, 48935963088, 48901479726, 48690969644, 48690944727; no failures in window). Source ad8ba71 (Cracktro commit; main moved from 9609091 by 2 commits; compare touches public/cracktr"
   },
   {
    "evaluated_at": "2026-12-12T07:54:23Z",
@@ -446,6 +433,19 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window: latest 20 completed docs.yml runs 48955669657 (push, 8dab766, 2026-12-12T09:04:27Z) .. 48691088881 (push, 8534de1); 16 success analysed; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures. Two new successes 48955561703 and 48955669657 added to transfer_rows from Jobs API step timestamps. Source main 5fdd80e (server/internal/collect only, outside docs.yml paths; no docs run). Removable median 9.0 s (p90 18) = 1.4 pct of exec median 633.0 s; with evidence upload combined median 19.5 s = 3.1 pct; 60 s and 15 pct (94.95 s) gates unmet; Deploy Pages median 7.0 s. No suggestion."
+  },
+  {
+   "evaluated_at": "2026-12-12T10:20:50Z",
+   "worker_run_id": "48962077575",
+   "correlation_id": "48961638950-5977",
+   "category": "scheduling, concurrency, and avoidable rebuilds",
+   "evidence_run_ids": [
+    "48955669657",
+    "48955561703",
+    "48936473387"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window: 48955669657 .. 48691088881 (latest 20 completed; 16 success analysed; cancelled excluded: 48936114728, 48936007903, 48935963088, 48901479726; no failures). Queue (run created to build start) median 12.5 s, nearest-rank p90 591 s, 5 runs over 60 s (48955669657 591, 48901527734 645, 48705238141 581, 48691088881 197, 48936473387 168 schedule); queue-only waits serialize behind documentation-pages (cancel-in-progress false) and save 0 s execution. Exec median 633.0 s, 15 pct gate 94.95 s. Avoidable rebuilds: 14 push heads in window, all build-consumed (new heads 8dab768 docs/components/LandingSlideshow.astro; f270d30 dashboard/site/src/webmcp/runtime.js), 0 avoidable. cancel-in-progress and build-only cancel remain rejected (freshness and deploy safety). Source main 5fdd80e equals source_sha; no docs.yml run queued or in progress except stale 37642403569 (outside window)."
   }
  ],
  "docs_cache_model": {
@@ -1369,25 +1369,25 @@
   "note": "Re-read in scheduling cycle at 2026-12-12T01:57:53Z (worker 48915638201): OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z unchanged; not re-proposed (duplicate)."
  },
  "scheduling_cycle_latest": {
-  "evaluated_at": "2026-12-12T08:38:20Z",
-  "worker_run_id": "48953095159",
-  "correlation_id": "48952623467-5972",
-  "source_sha": "ad8ba71",
-  "window": "48946222763 .. 48690944727 (latest 20 completed; 14 success analysed; cancelled excluded: 48936114728, 48936007903, 48935963088, 48901479726, 48690969644, 48690944727; no failures)",
+  "evaluated_at": "2026-12-12T10:20:50Z",
+  "worker_run_id": "48962077575",
+  "correlation_id": "48961638950-5977",
+  "source_sha": "5fdd80e",
+  "window": "48955669657 .. 48691088881 (latest 20 completed; 16 success analysed; cancelled excluded: 48936114728, 48936007903, 48935963088, 48901479726; no failures)",
   "queue_s": {
-   "n": 14,
+   "n": 16,
    "median": 12.5,
-   "p90_nearest_rank": 581,
+   "p90_nearest_rank": 591,
    "max": 645,
-   "over_60s": 4
+   "over_60s": 5
   },
-  "exec_median_s": 601.5,
+  "exec_median_s": 633.0,
   "exec_p90_s": 871,
-  "gate_15pct_s": 90.2,
+  "gate_15pct_s": 94.95,
   "avoidable_push_heads": {
-   "checked": 12,
+   "checked": 14,
    "avoidable": 0,
-   "note": "12 push heads in window; commit file lists fetched once this cycle (immutable; not previously in commit_paths)"
+   "note": "14 push heads in window; new heads 8dab768 and f270d30 fetched once (immutable); all build-consumed"
   },
   "verdict": "not actionable (unchanged): queue-only change saves 0 s execution; cancel-in-progress rejected (freshness); avoidable rebuilds 0"
  },
