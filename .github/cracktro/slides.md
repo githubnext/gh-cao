@@ -1835,34 +1835,31 @@ config: .github/workflows/cao.json
 config: .github/workflows/self-care.md
 config: .github/workflows/self-care-server-go-logging.md
 
-### Twenty thousand runs, one hundred seventy-seven merges, five honest zeros {#self-care-results}
+### Same 1,704 runs: fifty merges for one worker, none for another {#self-care-results}
 
 #### Summary
 
-Measured worker by worker, self-care output concentrates in a few workers, run counts say nothing about merges, and the workers with no accepted output split between those stopped in setup before the agent ran and those whose agent reported incomplete or was declined.
+Two self-care workers ran exactly as often and ended at fifty merges and at none; across all 22 workers, run counts barely predict merges, output concentrates in a few workers, and the five with nothing accepted split between setup failures before the agent and agent work that came back incomplete or declined.
 
 #### Keywords
 
-per-worker ledger, check-up chart, worker runs, merged pull requests, zero output, failed before agent, report incomplete, not planned, runs versus output, title prefix, self-care label, show evidence
+same runs, opposite outcomes, small multiples, per-worker results, worker runs, merged pull requests, zero output, failed before agent, report incomplete, not planned, runs versus output, title prefix, self-care label, show evidence
 
 #### Captions
 
-- So what did a month of self-care add up to, worker by worker?
-- Twenty thousand runs across twenty-two workers. Most of them ran about seventeen hundred times, so the run counts look alike.
-- And the merges?
-- One hundred seventy-seven labelled merges, spread over eleven workers, with fourteen more found only by title prefix. Debug logging leads with fifty.
-- What about the ones with nothing?
-- Five honest zeros. Two never got past setup; three reached the agent and came back incomplete or were declined.
-- So runs aren't the score?
-- No. Debug logging and code quality ran the same number of times: fifty merges against none.
+- So what did a month of self-care add up to? Start with two workers.
+- Debug logging and code quality each ran seventeen hundred and four times. Which one merged anything?
+- Debug logging merged fifty pull requests. Code quality merged none: its runs stopped at a setup step before the agent.
+- Now all twenty-two workers. One hundred seventy-seven labelled merges across eleven of them, and fourteen more by title prefix.
+- And the rest?
+- Four checks had nothing adopted, and five workers had nothing accepted at all: two stuck in setup, three reached the agent and came back incomplete or declined.
 
 #### Steps
 
-- All 22 self-care workers appear in four groups, each with a grey bar and count for its runs in the window.
-- The 177 labelled merged pull requests light green, one dot each, across 11 workers.
-- Two more workers show 14 unlabelled merges as open dots, and four check workers show that nothing they filed was adopted.
-- The five zero-output workers get reason chips: two stopped before the agent, three reached it; evidence buttons open a setup failure and an incomplete report.
-- The two 1,704-run rows are outlined together: 50 merges for debug logging, none for code quality.
+- Two workers, debug logging and code quality, each with the same 1,704-run bar; their results are hidden.
+- Debug logging's 50 merged pull requests appear as dots; code quality shows zero, stopped before the agent, with evidence for the failing baseline step.
+- Small multiples of all 22 workers appear: 177 labelled merges across 11 workers and 14 more by title prefix, each tile with its run count.
+- The four check workers and five zero-output workers light up with their reasons, the two workers from the opening are outlined, and an incomplete report opens as evidence.
 
 #### Reading
 
@@ -1873,8 +1870,8 @@ deck
 slide-type: data
 analytical-intent: comparison, part-to-whole
 narrative-pattern: contrast, reveal
-techniques: unit-chart, bar-chart, big-number
-composition: dashboard
+techniques: unit-chart, small-multiples, big-number
+composition: sequential
 animation: progressive-reveal
 devices: highlight, direct-labels, annotation, evidence-drill
 

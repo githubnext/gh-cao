@@ -1,6 +1,6 @@
 ---
 name: cracktro-refresh-self-care-results
-description: Recompute the measured per-worker data on the cracktro "Twenty thousand runs, one hundred seventy-seven merges, five honest zeros" slide and update deck/self-care-results.js.
+description: Recompute the measured per-worker data on the cracktro "Same 1,704 runs: fifty merges for one worker, none for another" slide and update deck/self-care-results.js.
 ---
 
 # Refresh: self-care results
@@ -15,9 +15,9 @@ description: Recompute the measured per-worker data on the cracktro "Twenty thou
 ## 1. Slide
 
 - File `public/cracktro/deck/self-care-results.js`, CSS prefix `.scr-`.
-- `GROUPS`: four outcome groups; each row `[workflow, display name, runs, mergedPRs, note?]`. Group membership follows the data, not a fixed list.
-- `RUNS` (sum of worker runs), `measured` window/snapshot, KPI tiles (derived), `HOT` pair (two workers with equal runs and opposite outcomes) and the `.scr-foot` sentence.
-- Evidence: `baseline` (issue #21475 plus yaml `self-care-code-improvement.md` L128-L134) and `incomplete` (issue #22331 line 12).
+- `GROUPS`: four outcome groups; each row `[workflow, tile name, runs, mergedPRs, reason line 1?, reason line 2?]`. Group membership follows the data, not a fixed list. Tiles lay out as two rows of labelled merges (6 + 5), one row of prefix + checks (2 + 4) and one row of zeros (5); regroup the rows if counts change.
+- `RUNS` (sum of worker runs), `measured` window/snapshot and `HOT` (the hero pair: two workers with equal runs and opposite outcomes, `A` and `B`). The heading names the hero pair's shared run count and merge totals.
+- Evidence: `baseline` (issue #21475 plus yaml `self-care-code-improvement.md` L128-L134, beside the hero zero) and `incomplete` (issue #22331 line 12, beside the zero tiles).
 - Speaker notes "Measured:" sentence, `STEPS`, reading tables.
 
 ## 2. Window & snapshot
@@ -61,8 +61,8 @@ Baseline (snapshot 2026-12-11): runs 20,808 (10,067 success); labelled merges 17
 ## 5. Update steps
 
 1. Replace `GROUPS` rows and `RUNS`; move workers between groups as outcomes change; keep exactly the 22 workers that exist.
-2. If the zero count changes, update the heading ("five honest zeros"), KPI tile, slides.md Summary/Captions/Steps and the `.scr-ev` sentence; headings stay unique deck-wide.
-3. Re-pick `HOT` only when two workers still share run counts with opposite outcomes; otherwise drop the pair step and its `STEPS`/slides.md line.
+2. If the zero count changes, update the "5 ZEROS" group label, slides.md Summary/Captions/Steps and `STEPS`; headings stay unique deck-wide.
+3. Re-pick `HOT` (the hero pair) only when two workers still share run counts with opposite outcomes, and update the heading to match; otherwise lead with the top and a zero worker of similar runs and say so in the heading.
 4. Speaker notes keep the "Measured:" sentence; they must not match `/illustrative|synthetic|simulated/i`.
 5. Re-pin evidence with `refresh/evidence.mjs` if the workflow or issue body moved.
 
@@ -95,7 +95,7 @@ node .agents/skills/cracktro/verify/shoot.mjs "$URL" self-care-results --out "$T
     "id": "results",
     "role": "Release"
   },
-  "headline": "Twenty thousand runs, one hundred seventy-seven merges, five honest zeros",
+  "headline": "Same 1,704 runs: fifty merges for one worker, none for another",
   "intent": {
     "problem": "What did it add up to?",
     "outcome": "Close the measured story honestly.",
@@ -162,7 +162,7 @@ node .agents/skills/cracktro/verify/shoot.mjs "$URL" self-care-results --out "$T
       "irony",
       "unfinished"
     ],
-    "thesis": "22 self-care workers ran 20,808 times for 177 labelled merges; five had nothing accepted: two stopped in setup before the agent, three reached it and reported incomplete or were declined.",
+    "thesis": "Two workers ran 1,704 times each: 50 merges vs none. Across 22 workers, 20,808 runs gave 177 labelled merges; five had nothing accepted, two stuck in setup, three incomplete or declined.",
     "structure": "tension",
     "techniques": [
       "juxtaposition",
@@ -170,40 +170,35 @@ node .agents/skills/cracktro/verify/shoot.mjs "$URL" self-care-results --out "$T
     ],
     "beats": [
       {
-        "assertion": "22 workers, 20,808 runs, most near 1,700 each.",
+        "assertion": "Two workers, same 1,704 runs: which merged?",
         "evidence": [
           "worker-runs"
         ],
-        "visual": "grey run bars"
+        "visual": "two identical run bars, results hidden"
       },
       {
-        "assertion": "177 labelled merges across 11 workers.",
+        "assertion": "50 merges against none; the zero stopped before the agent.",
         "evidence": [
-          "sc-prs"
+          "worker-runs",
+          "sc-prs",
+          "zeros"
         ],
-        "visual": "green unit dots"
+        "visual": "50 unit dots vs dashed empty box, baseline evidence"
       },
       {
-        "assertion": "14 more unlabelled; four check workers had nothing adopted.",
+        "assertion": "All 22 workers: 177 labelled merges across 11, plus 14 by prefix.",
         "evidence": [
+          "sc-prs",
           "sc-prefix"
         ],
-        "visual": "open dots, notes"
+        "visual": "small-multiple tiles with unit dots and run counts"
       },
       {
-        "assertion": "Five zeros, each with its reason.",
+        "assertion": "Four checks adopted nothing; five zeros, each with its reason.",
         "evidence": [
           "zeros"
         ],
-        "visual": "dashed reason chips"
-      },
-      {
-        "assertion": "Same 1,704 runs: 50 merges vs none.",
-        "evidence": [
-          "worker-runs",
-          "sc-prs"
-        ],
-        "visual": "paired outline"
+        "visual": "dashed zero tiles with reasons, hero pair outlined, incomplete-report evidence"
       }
     ],
     "limits": [
@@ -212,7 +207,7 @@ node .agents/skills/cracktro/verify/shoot.mjs "$URL" self-care-results --out "$T
       "Merged-in-window population only; never mixed with the creation cohort."
     ]
   },
-  "layout": "Animated dashboard: window totals — 20,808 runs, 177 merges, 34% share, five honest zero-output workers — as a clinic chart",
+  "layout": "Side-by-side race / strike-out: two 1,704-run workers (50 merges vs 0), then small multiples of all 22 workers by outcome",
   "interaction": "hover values reveal evidence command/window",
   "reconsider": [
     "product docs or policy change",
@@ -250,8 +245,7 @@ node .agents/skills/cracktro/verify/shoot.mjs "$URL" self-care-results --out "$T
           "performance": 3
         }
       },
-      "selected": true,
-      "rationale": "Per-worker ledger complements the selfcare-band daily unit chart instead of repeating it; the same-runs contrast makes runs-not-output memorable."
+      "rationale": "First shipped version; ranked 65.2 because the dense ledger, KPI tiles and long caption hid the 1,704-run contrast. Superseded by the contrast-first small multiples."
     },
     {
       "stars": 7,
@@ -287,8 +281,8 @@ node .agents/skills/cracktro/verify/shoot.mjs "$URL" self-care-results --out "$T
     {
       "stars": 9,
       "name": "Same runs, opposite outcomes",
-      "metaphor": "two patients with identical visit counts and opposite charts",
-      "mechanics": "Open on two rows only (1,704 runs each), predict which merged; reveal 50 vs 0, then zoom out to all 22.",
+      "metaphor": "none",
+      "mechanics": "Open on two rows only (1,704 runs each), predict which merged; reveal 50 vs 0 with evidence, then small multiples of all 22 workers grouped by outcome.",
       "scores": {
         "intent": 2,
         "mapping": 2,
@@ -300,11 +294,12 @@ node .agents/skills/cracktro/verify/shoot.mjs "$URL" self-care-results --out "$T
       },
       "visual": {
         "techniques": [
-          "dumbbell",
-          "small-multiples"
+          "unit-chart",
+          "small-multiples",
+          "big-number"
         ],
         "composition": "sequential",
-        "animation": "semantic-zoom",
+        "animation": "progressive-reveal",
         "scores": {
           "perception": 2,
           "accuracy": 2,
@@ -314,7 +309,8 @@ node .agents/skills/cracktro/verify/shoot.mjs "$URL" self-care-results --out "$T
           "performance": 2
         }
       },
-      "rationale": "Strongest hook but hides the totals until late; folded into the selected concept as its final paired-row step."
+      "rationale": "Story Rank remake: leading with the contrast keeps the takeaway on screen; small multiples keep every worker's totals and reasons without the dense ledger.",
+      "selected": true
     }
   ],
   "metaphor": {
@@ -337,13 +333,13 @@ node .agents/skills/cracktro/verify/shoot.mjs "$URL" self-care-results --out "$T
       "honesty": 3,
       "coherence": 3
     },
-    "notes": "Planned thesis 'mostly blocked before the agent started' held for 2 of 5 zeros only; corrected. Population is merged-in-window throughout; creation-cohort numbers not used.",
+    "notes": "Remade after Story Rank 65.2: leads with the 1,704-run contrast, replaces the ledger and KPI tiles with small multiples, drops the long caption. Population stays merged-in-window throughout; creation-cohort numbers not used.",
     "tests": {
       "removal": "No metaphor world; the ledger reads on counts and notes alone. Pass.",
       "substitution": "Not applicable: no metaphor; rows are this campaign's 22 real workers. Pass.",
       "causality": "Zero reasons quote failure reports (pre-agent step or agent-declared incomplete); no claim that runs cause merges. Pass.",
-      "diversity": "Differs from band neighbours (swimlane, boundary map) and from the daily unit chart on self-care-activity: per-worker rows instead of days. Pass.",
-      "encoding": "Runs by bar length on a shared linear scale with numbers, merges by counted unit dots with direct counts, outcome by grouped position plus text; colour only highlights. Pass."
+      "diversity": "Differs from band neighbours (swimlane, boundary map) and from the daily unit chart on self-care-activity: a two-worker contrast plus per-worker small multiples instead of days. Pass.",
+      "encoding": "Runs by equal-length bars and numbers, merges by counted unit dots with direct counts, outcome by grouped position, dashed outline and text; colour only highlights. Pass."
     }
   },
   "visualization": {
