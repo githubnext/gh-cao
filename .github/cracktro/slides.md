@@ -1119,11 +1119,11 @@ config: .github/workflows/self-care-docs-maintainer.md
 
 #### Summary
 
-When merged code changes behavior that a specification should bind, the specs-maintainer opens one draft PR that specifies only what the code now enforces. From November 11 to December 11 it opened 16 draft spec PRs and 13 merged, a median 4.5 hours after opening, +199/−10 lines in total. Each fix landed a median 3.1 days (at most 6.4) after the code PR it cites. Example: #22147 added four Azure Container Apps proxy ranges to hosted.go on December 3 without touching specs/; #22328 added the matching MUST rules to server-rate-limiting.md §4 six days later.
+When merged code changes behavior that a specification should bind, the specs-maintainer opens one draft PR that specifies only what the code now enforces. From November 11 to December 11 it opened 16 draft spec PRs and 13 merged, a median 4.5 hours after opening, +199/−10 lines in total. Each fix landed a median 3.1 days (at most 6.4) after the code PR it cites, and in 12 of 13 most of that gap came before the draft opened: the wait is in noticing the drift, not in reviewing the fix. Example: #22147 added four Azure Container Apps proxy ranges to hosted.go on December 3 without touching specs/; #22328 added the matching MUST rules to server-rate-limiting.md §4 six days later.
 
 #### Keywords
 
-CAO, Docs and discoverability, self-care-specs-maintainer, specs maintainer, specification drift, specs/, normative requirements, RFC 2119, MUST, create-pull-request, draft PR, allowed-files specs/*.md, max-patch-files, protected-files fallback-to-issue, CAO_TRUSTED_PROXY_CIDRS, trusted proxy, Azure Container Apps, server-rate-limiting, hosted.go, code to spec lag, dumbbell chart, show evidence
+CAO, Docs and discoverability, self-care-specs-maintainer, specs maintainer, specification drift, specs/, normative requirements, RFC 2119, MUST, create-pull-request, draft PR, allowed-files specs/*.md, max-patch-files, protected-files fallback-to-issue, CAO_TRUSTED_PROXY_CIDRS, trusted proxy, Azure Container Apps, server-rate-limiting, hosted.go, code to spec lag, detection versus review, sorted bar chart, show evidence
 
 #### Captions
 
@@ -1132,7 +1132,9 @@ CAO, Docs and discoverability, self-care-specs-maintainer, specs maintainer, spe
 - What did the specs-maintainer do about it?
 - Six days later it opened a draft that wrote the rule into the rate-limiting spec as MUST statements, citing the code PR and the files that enforce it. A reviewer merged it within three hours.
 - Is that one example or the pattern?
-- Thirteen of its sixteen spec drafts merged this month, a median four and a half hours after opening, about two hundred lines in all. Each one followed its code change by a median of three days, never more than six and a half.
+- Thirteen of its sixteen spec drafts merged this month. Lined up from the code change they follow, they land a median of three days later, never more than six and a half.
+- So where do those three days go?
+- Almost all of it is waiting for the draft to exist. In twelve of the thirteen, most of the gap passed before the draft opened; once it opened, review took a median four and a half hours.
 - What does this not show?
 - Three drafts closed unmerged, and two fallback issues for one Windows fix were closed as not planned. Nothing here checks that the specs stay true after they merge.
 
@@ -1140,8 +1142,9 @@ CAO, Docs and discoverability, self-care-specs-maintainer, specs maintainer, spe
 
 - Code: the #22147 diff of hosted.go, merged December 3, with four new 100.100.x proxy prefixes highlighted; the spec panel shows §4 with an empty dashed slot: CAO_TRUSTED_PROXY_CIDRS was not mentioned in any spec.
 - Consequence: the slot fills with the paragraph from #22328 (+19 lines, MUST rules), its Azure range lines highlighted and wired back to the code lines, labelled 6.1 days later; the PR merged 2.9 hours after opening.
-- All fixes: a dumbbell chart of the 13 merged spec PRs, each running from the latest cited code merge (grey) to the spec merge (blue) between Nov 7 and Dec 11, with lag and lines per row; median 3.1 days, max 6.4, #22328 highlighted.
-- Limits: 3 PRs closed unmerged (reasons not read), 2 fallback issues for one Windows fix closed not planned, 3 incomplete-run reports; nothing measures whether specs stay true after merge.
+- All fixes: the example panels give way to one bar chart of the 13 merged spec PRs, longest first, each bar growing from the cited code merge (0 d) to the spec merge, with its lag labelled; a dashed median line at 3.1 days; #22328 highlighted as the example.
+- Where the wait is: each bar splits where the draft opened (blue before, grey after) and a callout reads 12 of 13 spent most of the gap before the draft opened: median 3.0 days to open it, 4.5 hours to merge it.
+- Limits: one line under the chart: 3 of 16 drafts closed unmerged (reasons not read), 2 fallback issues closed not planned, nothing checks that specs stay true after merge.
 
 #### Reading
 
@@ -1149,13 +1152,13 @@ deck
 
 #### Visualization
 
-slide-type: diagram
-analytical-intent: flow, temporal, comparison
-narrative-pattern: contrast, reveal
-techniques: code-listing, dumbbell
-composition: juxtaposed
+slide-type: data
+analytical-intent: temporal, comparison, part-to-whole
+narrative-pattern: discovery, contrast
+techniques: code-listing, stacked-bar
+composition: sequential
 animation: staged-transition
-devices: highlight, annotation, direct-labels, evidence-drill
+devices: highlight, annotation, direct-labels, reference-line, evidence-drill
 
 #### Evidence
 
