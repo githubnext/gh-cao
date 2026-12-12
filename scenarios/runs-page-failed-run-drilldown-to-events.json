@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-12-06-56-19",
       "outcome": "blocked",
       "note": "Runs table/cards link only to external GitHub run URL (404 on synthetic host); in-dashboard events reachable only via workflow run cards; fix is in dashboard-fragments outside allowed-files; no error spans."
+    },
+    {
+      "run_id": "48960138421",
+      "source_sha": "5fdd80ecedd122060bf5546e136c3478b0447ecb",
+      "evaluated_at": "2026-12-12-10-14-00",
+      "outcome": "blocked",
+      "note": "Replay: Runs table and Cards link only to external GitHub run URL; in-dashboard events only via workflow cards; fragment outside allowed-files; no failing API requests."
     }
   ]
 }

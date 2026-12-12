@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "workflow-runs-tab-window-narrow-24h-6h-1h-trend-empty-state",
+  "area": "workflows",
+  "task": "Open a workflow Runs tab, narrow the horizon from 1 week to 24h, 3d, 1h and 6h and compare the Run health trend, Actions minutes chart and runs table counts",
+  "persona": "SRE narrowing one workflow's runs to the last hour during an incident",
+  "expected": "Trend, chart and table follow the window; a single-run window shows an honest not-enough-data state",
+  "dimensions": {
+    "time_window": "1w-24h-3d-1h-6h",
+    "entity": "workflow-runs-tab-trend-and-table",
+    "path": "workflows-to-workflow-runs-tab-window-select",
+    "data_condition": "single-run-in-window"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "workflow-runs-tab-drilldown-lazy-table",
+  "status": "active",
+  "created_run_id": "48960138421",
+  "runs": [
+    {
+      "run_id": "48960138421",
+      "source_sha": "5fdd80ecedd122060bf5546e136c3478b0447ecb",
+      "evaluated_at": "2026-12-12-10-14-00",
+      "outcome": "expected-empty",
+      "note": "1w 56 rows, 24h 4, 3d 12 (trend sums match), 1h/6h 1 run with single-point trend showing Not enough data; no blockers; 400/503 query spans were navigation-cancel noise."
+    }
+  ]
+}
