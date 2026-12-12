@@ -1,20 +1,7 @@
 {
- "source_sha": "5fdd80ecedd122060bf5546e136c3478b0447ecb",
- "next_category": "scheduling, concurrency, and avoidable rebuilds",
+ "source_sha": "a0bc54f632ee3b4c73b88a00d8841fb2a3d155b1",
+ "next_category": "dependency installation and caching",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-12T04:54:04Z",
-   "worker_run_id": "48932938443",
-   "correlation_id": "48932595034-5961",
-   "category": "artifact transfer and Pages packaging",
-   "evidence_run_ids": [
-    "48901527734",
-    "48901428457",
-    "48873413550"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (artifact transfer and Pages packaging; unchanged verdict). Window unchanged: latest 20 completed docs.yml runs 48901527734 .. 48598710949; 13 success analysed; excluded 48598710949 (attempt-2 deploy-only rerun) and 48620098454 (failure); cancelled 48901479726, 48690969644, 48690944727, 48690624782, 48690456525. Live 04:53Z gh run..."
-  },
   {
    "evaluated_at": "2026-12-12T05:21:59Z",
    "worker_run_id": "48935214093",
@@ -417,6 +404,19 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged since 12:55Z). Window unchanged: latest 20 completed docs.yml runs 48955669657 .. 48691088881; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures. Live 14:34Z: no docs.yml run after 09:04Z, none in progress; only queued run 37642403569 (outside window); main 5fdd80e equals source_sha; capture helper still calls prepareDashboardPages. Recomputed from stored run_timings: capture median 280.5 s (p90 374, n 16) = 44.3 pct of exec median 633 s; demo step median 2 s. The capture gate exceeds the 60 s and 15 pct (94.95 s) gates, but it is the same suggestion as OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z, unchanged; label search returns only this issue); timing not materially changed, so not re-proposed. No suggestion; next category scheduling, concurrency, and avoidable rebuilds."
+  },
+  {
+   "evaluated_at": "2026-12-12T14:54:39Z",
+   "worker_run_id": "48987568333",
+   "correlation_id": "48987140423-5991",
+   "category": "scheduling, concurrency, and avoidable rebuilds",
+   "evidence_run_ids": [
+    "48955669657",
+    "48955561703",
+    "48946222763"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged since 13:36Z). Window unchanged: latest 20 completed docs.yml runs 48955669657 (push, 8dab766, 2026-12-12T09:04:27Z) .. 48691088881 (push, 8534de1); 16 success analysed; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures. Live 14:51Z: main a0bc54f = 4 commits after 5fdd80e (440b459, 6ca1081, 8f7633e, a0bc54f); none touch docs.yml; newer runs 48987363378 (in progress) and 48987408060 (pending) excluded as incomplete. Recomputed from stored run_timings: queue median 12.5 s, p90 591 s, 5 over 60 s; exec median 633 s, 15 pct gate 94.95 s; queue wait is not execution time, so queue-only changes save 0 s. Cancel-in-progress rejected (freshness). 14 push heads re-verified by commit file lists: all trigger-matched and build-consumed (dashboard/site, docs, public); 2 schedule runs intentional (date refresh). 0 avoidable. Capture gate remains OPEN #22341, not re-proposed. No suggestion; next category dependency installation and caching."
   }
  ],
  "docs_cache_model": {
@@ -1203,9 +1203,9 @@
   "note": "Corrects the 0-of-16 avoidable-rebuild wording: d7200f9 (46083736881) matched only */aw.yml; no shared/** push in window; e895f23 matched package.json and docs/** (build-consumed). Run-level createdAt equals startedAt for waiting runs, so queue must be measured as run created to build job started, not run-level startedAt."
  },
  "compaction": {
-  "at": "2026-12-12T11:34:06Z",
-  "worker_run_id": "48968900599",
-  "note": "kept 30 evaluations; outcomes of evaluations older than the latest 8 truncated to 360 chars; evidence_run_ids kept to 3 for older evaluations"
+  "at": "2026-12-12T14:54:39Z",
+  "worker_run_id": "48987568333",
+  "note": "kept 30 evaluations; dropped oldest"
  },
  "live_entry_last_accessed": "2026-12-03T14:23:40Z (gh cache list at worker 47125580570; main key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B)",
  "avoidable_rebuild_resolution": {
@@ -1341,11 +1341,11 @@
   "note": "Re-read in scheduling cycle at 2026-12-12T01:57:53Z (worker 48915638201): OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z unchanged; not re-proposed (duplicate)."
  },
  "scheduling_cycle_latest": {
-  "evaluated_at": "2026-12-12T13:36:00Z",
-  "worker_run_id": "48980295954",
-  "correlation_id": "48979695735-5987",
-  "source_sha": "5fdd80e",
-  "window": "48955669657 .. 48691088881 (latest 20 completed; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures)",
+  "evaluated_at": "2026-12-12T14:54:39Z",
+  "worker_run_id": "48987568333",
+  "correlation_id": "48987140423-5991",
+  "source_sha": "a0bc54f",
+  "window": "48955669657 .. 48691088881 (latest 20 completed; 16 success; cancelled excluded; no failures)",
   "queue_s": {
    "n": 16,
    "median": 12.5,
@@ -1354,7 +1354,7 @@
   },
   "exec_median_s": 633,
   "gate_15pct_s": 94.95,
-  "verdict": "not actionable (unchanged): queue-only change saves 0 s execution; cancel-in-progress rejected (freshness); no avoidable push heads in window"
+  "verdict": "not actionable (unchanged): queue-only change saves 0 s execution; cancel-in-progress rejected (freshness); 14 push heads all build-consumed, 0 avoidable"
  },
  "dependency_cycle_latest": {
   "evaluated_at": "2026-12-12T13:51:35Z",
@@ -1774,7 +1774,7 @@
   },
   "share_of_exec_median_pct": 4.1,
   "upper_bound_dep_plus_checkout_s": 88.5,
-  "upper_bound_pct": 14.0,
+  "upper_bound_pct": 14,
   "verdict": "not re-proposed: full checkout removal saves <=26 s (<60 s gate); dep plus checkout sum-of-medians <=88.5 s (14.0 pct) still below 94.95 s; fingerprint docs-checkout-blobless-history-v1 duplicates CLOSED NOT_PLANNED #20815; no open issue; no maintainer request"
  }
 }
