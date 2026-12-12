@@ -189,7 +189,9 @@ ignored `.tmp/aspire/collector/` directory with `0600` permissions:
   signatures.
 - `inventory.json`: a copy of the checked-in `server/aspire/simulator-inventory.json`,
   a bare-monitoring inventory for `simulator/repo-00001`,
-  with a reviewed version 1 policy and no campaigns or workflows.
+  with a reviewed version 1 policy. It declares three synthetic campaigns,
+  all disabled in review mode, whose three orchestrator workflows are blocked
+  with `campaign-disabled`.
 
 The collector reads from `github-simulator` through `CAO_COLLECT_GITHUB_API_URL`.
 All data in the `aspire-simulator` namespace is synthetic. With the defaults it
