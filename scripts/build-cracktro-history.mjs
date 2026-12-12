@@ -5,16 +5,16 @@ const snapshot = "3aee57ef2d5f4e58b9a8265ff194ddf0044f7dd1";
 const repo = "https://github.com/githubnext/gh-cao";
 // Kinds: core (control), visibility, hosting, tooling, provenance. The slide maps kinds to labels and colours.
 const milestones = [
-  ["4615c8d8eaf51dab837238dff6fc8248a56194fe", "core", "From repo to running campaigns", "Native gh-aw and control.md: orchestrators dispatch worker fleets, preview first."],
-  ["17a26fab17f7a1a6f45e4d22aa5b141867d18a59", "visibility", "Dashboard Language ships", "Declarative views become the production renderer."],
-  ["23438bd26e06ecabf3b3e89e084cafdd0bfa13dc", "core", "Policy gates agent activation", "A deterministic admission job must authorize each run before the model starts."],
-  ["553fa58dd630481370bf764daab0bc42d99496fb", "tooling", "Operators move to gh cao", "Verified release binaries ship the native CLI."],
-  ["33787ebc8e5a4926b792221255bd061799ed0f1b", "core", "Authority can only narrow", "authority.mjs resolves envelopes and rejects any widening."],
-  ["b693dc9e954aacc6b962d2162319ea109d6845cf", "visibility", "Value runs on PostgreSQL", "Hosted reports compute Operational Value in place."],
-  ["1eeca9762dd1e14c511d2498808493d9b269b6e8", "visibility", "Native collection lands", "Go collectors write durable projections."],
-  ["d57c4c821ee141802a69f2951d049b2de9e0056f", "hosting", "Demo and operations split", "Pages stays synthetic; real data stays on the server."],
-  ["e891d18d914ae5f9972e4eaf55753a2a1071d442", "hosting", "Aspire generates Azure topology", "An offline bundle prepares Container Apps for operator review."],
-  [snapshot, "provenance", "History snapshot", "History ends here, not at GA. Policy and gh-aw still bound each run."],
+  ["4615c8d8eaf51dab837238dff6fc8248a56194fe", "core", "First agentic campaigns", "Dependabot and Optimization fleets on native gh aw and control.md."],
+  ["17a26fab17f7a1a6f45e4d22aa5b141867d18a59", "visibility", "Dashboard Language ships", "Declarative views become the production dashboard renderer."],
+  ["23438bd26e06ecabf3b3e89e084cafdd0bfa13dc", "core", "Admission gates activation", "Policy must authorize each run before the agent starts."],
+  ["553fa58dd630481370bf764daab0bc42d99496fb", "tooling", "Native gh cao CLI", "Operators install verified release binaries."],
+  ["33787ebc8e5a4926b792221255bd061799ed0f1b", "core", "Authority can only narrow", "Envelopes resolve each run's authority; any widening is rejected."],
+  ["b693dc9e954aacc6b962d2162319ea109d6845cf", "visibility", "Operational Value on PostgreSQL", "Hosted reports compute value where the data lives."],
+  ["1eeca9762dd1e14c511d2498808493d9b269b6e8", "visibility", "Native collection", "Go collectors write durable projections."],
+  ["d57c4c821ee141802a69f2951d049b2de9e0056f", "hosting", "Demo separated from operations", "Pages stays synthetic; operational data stays on the server."],
+  ["e891d18d914ae5f9972e4eaf55753a2a1071d442", "hosting", "Azure topology generated", "Aspire produces an offline Container Apps bundle for operator review."],
+  [snapshot, "provenance", "History snapshot", "The grid ends at the snapshot date, not a GA milestone."],
 ];
 const output = new URL("../public/cracktro/history.generated.js", import.meta.url);
 const git = (...args) => execFileSync("git", args, {

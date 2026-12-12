@@ -157,71 +157,71 @@ window.CaoCracktroHistory = {
     {
       "date": "2026-07-16",
       "kind": "core",
-      "title": "From repo to running campaigns",
-      "sub": "Native gh-aw and control.md: orchestrators dispatch worker fleets, preview first.",
+      "title": "First agentic campaigns",
+      "sub": "Dependabot and Optimization fleets on native gh aw and control.md.",
       "url": "https://github.com/githubnext/gh-cao/commit/4615c8d8eaf51dab837238dff6fc8248a56194fe"
     },
     {
       "date": "2026-09-01",
       "kind": "visibility",
       "title": "Dashboard Language ships",
-      "sub": "Declarative views become the production renderer.",
+      "sub": "Declarative views become the production dashboard renderer.",
       "url": "https://github.com/githubnext/gh-cao/commit/17a26fab17f7a1a6f45e4d22aa5b141867d18a59"
     },
     {
       "date": "2026-09-02",
       "kind": "core",
-      "title": "Policy gates agent activation",
-      "sub": "A deterministic admission job must authorize each run before the model starts.",
+      "title": "Admission gates activation",
+      "sub": "Policy must authorize each run before the agent starts.",
       "url": "https://github.com/githubnext/gh-cao/commit/23438bd26e06ecabf3b3e89e084cafdd0bfa13dc"
     },
     {
       "date": "2026-10-18",
       "kind": "tooling",
-      "title": "Operators move to gh cao",
-      "sub": "Verified release binaries ship the native CLI.",
+      "title": "Native gh cao CLI",
+      "sub": "Operators install verified release binaries.",
       "url": "https://github.com/githubnext/gh-cao/commit/553fa58dd630481370bf764daab0bc42d99496fb"
     },
     {
       "date": "2026-10-21",
       "kind": "core",
       "title": "Authority can only narrow",
-      "sub": "authority.mjs resolves envelopes and rejects any widening.",
+      "sub": "Envelopes resolve each run's authority; any widening is rejected.",
       "url": "https://github.com/githubnext/gh-cao/commit/33787ebc8e5a4926b792221255bd061799ed0f1b"
     },
     {
       "date": "2026-10-27",
       "kind": "visibility",
-      "title": "Value runs on PostgreSQL",
-      "sub": "Hosted reports compute Operational Value in place.",
+      "title": "Operational Value on PostgreSQL",
+      "sub": "Hosted reports compute value where the data lives.",
       "url": "https://github.com/githubnext/gh-cao/commit/b693dc9e954aacc6b962d2162319ea109d6845cf"
     },
     {
       "date": "2026-11-05",
       "kind": "visibility",
-      "title": "Native collection lands",
+      "title": "Native collection",
       "sub": "Go collectors write durable projections.",
       "url": "https://github.com/githubnext/gh-cao/commit/1eeca9762dd1e14c511d2498808493d9b269b6e8"
     },
     {
       "date": "2026-11-11",
       "kind": "hosting",
-      "title": "Demo and operations split",
-      "sub": "Pages stays synthetic; real data stays on the server.",
+      "title": "Demo separated from operations",
+      "sub": "Pages stays synthetic; operational data stays on the server.",
       "url": "https://github.com/githubnext/gh-cao/commit/d57c4c821ee141802a69f2951d049b2de9e0056f"
     },
     {
       "date": "2026-12-06",
       "kind": "hosting",
-      "title": "Aspire generates Azure topology",
-      "sub": "An offline bundle prepares Container Apps for operator review.",
+      "title": "Azure topology generated",
+      "sub": "Aspire produces an offline Container Apps bundle for operator review.",
       "url": "https://github.com/githubnext/gh-cao/commit/e891d18d914ae5f9972e4eaf55753a2a1071d442"
     },
     {
       "date": "2026-12-10",
       "kind": "provenance",
       "title": "History snapshot",
-      "sub": "History ends here, not at GA. Policy and gh-aw still bound each run.",
+      "sub": "The grid ends at the snapshot date, not a GA milestone.",
       "url": "https://github.com/githubnext/gh-cao/commit/3aee57ef2d5f4e58b9a8265ff194ddf0044f7dd1"
     }
   ]
