@@ -1620,20 +1620,55 @@ devices: highlight, annotation, direct-labels, evidence-drill
 verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
 config: .github/workflows/self-care-server-soc2.md
 
-### A four-for-four database worker surfaced a conflict between spec and schema {#database-architecture}
+### A one-file docs worker caught two specs contradicting each other; the fix touched 11 files {#database-architecture}
 
 #### Summary
 
-The database-architecture worker merged 4 of 4 PRs (median 9.2 h); #21426, across 11 files, surfaced a conflict between the spec and the schema.
+In one month the database-architecture worker opened 4 pull requests against the data architecture guide and all 4 merged (median 4.7 hours). In #21426 it found that specs/server-ingestion.md and specs/dashboard-data.md disagreed, at the same commit, on whether the default Actions profile publishes a snapshot artifact. Limited to that one guide, it marked the conflict and asked a human to decide; a follow-up commit on the PR removed the obsolete guidance from 11 files, three specs included.
 
 #### Keywords
 
-CAO, Server and data, self-care-database-architecture, Trace across panels
+Server and data, self-care-database-architecture, data architecture guide, cloud architect, Actions profile, snapshot publication, source conflict, specs/server-ingestion.md, specs/dashboard-data.md, normative conflict, max-patch-files, allowed-files, human review, trace across panels, show evidence
 
 #### Captions
 
-- A cloud-architect guide to CAO's data architecture (canonical store, session lake, Azure mapping) drifts as specs and implementation change, and stale architecture docs mislead adopters.
-- The database-architecture worker merged 4 of 4 PRs (median 9.2 h); #21426, across 11 files, surfaced a conflict between the spec and the schema.
+- What can an agent that may edit one docs file actually catch?
+- More than the file. This worker keeps the data architecture guide accurate, and its write limit is exactly one file: that guide.
+- What did the guide claim?
+- That the default Actions profile publishes an immutable dashboard artifact. The server-ingestion spec agreed.
+- And the other sources?
+- The dashboard-data spec, at the same commit, said no Actions workflow publishes that artifact. The specs contradicted each other.
+- Which side did the worker pick?
+- Neither. Its prompt says conflicts stay explicit, so it marked the step as a publication conflict and asked a maintainer to decide.
+- What happened next?
+- A follow-up commit on the same pull request removed the obsolete guidance from eleven files, three specs among them, and it merged the next day. All four of the worker's pull requests merged, median under five hours.
+
+#### Steps
+
+- Panel one shows the guide's claim about Actions-profile publication and the worker's write limit: one file, this guide only, never specs.
+- A blue wire runs from the claim to the server-ingestion spec excerpt, which is tagged as agreeing with the guide.
+- An orange dashed wire runs to the dashboard-data spec excerpt at the same commit; it is tagged as contradicting, and a not-equal sign appears between the two specs.
+- A wire leads from the conflict to panel three: the worker's one-file commit, which picked no side and asked a human to decide.
+- The follow-up commit's card appears with a bar per file for 11 files, three specs in orange; PR stamps for all four merged PRs, the median and a limits line appear.
+
+#### Reading
+
+deck
+
+#### Visualization
+
+slide-type: diagram
+analytical-intent: flow, comparison
+narrative-pattern: reveal, contrast
+techniques: flow-diagram, bar-chart, custom:trace-across-panels
+composition: panels
+animation: progressive-reveal, custom:wire-trace
+devices: highlight, annotation, direct-labels, evidence-drill
+
+#### Evidence
+
+verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
+config: .github/workflows/self-care-database-architecture.md
 
 ### Schema drift caught early is a one-line fix: two of three were exactly that {#dashboard-data-schema}
 
