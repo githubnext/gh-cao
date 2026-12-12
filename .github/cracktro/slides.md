@@ -47,6 +47,15 @@ devices: annotation, evidence-drill
 
 config: .github/workflows/self-care.md
 
+#### Rank
+
+total: 80.3
+scores: thesis 2, arc 2, focus 2, encoding 3, evidence 3, voice 2, memorability 3
+fingerprint: 0ef95b9a696a
+rubric: 1
+ranked: 2026-12-12
+fix: Land one sharper action title.
+
 ### One file decides where agents write {#the-product}
 
 #### Summary
@@ -62,6 +71,15 @@ CAO, The product, band header, control repository, review mode, policy
 - Who decides where an agent may write? Not the agent: a reviewed file does.
 - The peak is the review-to-live slide: every target starts in review, and going live is a separate decision people approve.
 - Hold on to that file as we go; the band ends with workers that can narrow its reach but never widen it.
+
+#### Rank
+
+total: 77.2
+scores: thesis 3, arc 2, focus 2, encoding 2, evidence -, voice 3, memorability 2
+fingerprint: e6b1d85d11cd
+rubric: 1
+ranked: 2026-12-12
+fix: Use a visual-language flow technique to show policy narrowing worker reach; title: One policy file decides where agents can write.
 
 ### One control repository governs agentic work across the repositories you enroll {#cao-what-it-is}
 
@@ -468,6 +486,15 @@ CAO, Self-care, band header, self-care campaign, read-only workers, upkeep
 - The peak is the orchestrator slide: one read-only agent wakes on a fixed clock and dispatches workers to a single repository.
 - Watch the last slide for the limit: gates, not agent effort, decide how often half the crew runs.
 
+#### Rank
+
+total: 77.2
+scores: thesis 3, arc 2, focus 2, encoding 2, evidence -, voice 3, memorability 2
+fingerprint: fafeed46fd20
+rubric: 1
+ranked: 2026-12-12
+fix: Use the data-stories §8 overview-to-detail recipe; title: CAO puts its own upkeep to work.
+
 ### One in three merged PRs this month came from the self-care campaign {#self-care-activity}
 
 #### Summary
@@ -700,6 +727,15 @@ CAO, Dashboard code health, band header, small diffs, baseline check, incomplete
 - Small, checked diffs merge quickly; the interesting part is what happens when the check itself cannot run.
 - The peak is the view-reuse slide: an automated investigator blamed the install step, but the step logs show runs stopping at the baseline check.
 - So read an empty month carefully; the band closes with a worker that says incomplete rather than invent a score.
+
+#### Rank
+
+total: 77.2
+scores: thesis 3, arc 2, focus 2, encoding 2, evidence -, voice 3, memorability 2
+fingerprint: 4f35d0921f55
+rubric: 1
+ranked: 2026-12-12
+fix: Use the slide-patterns gate archetype; title: Failed checks stop workers from guessing.
 
 ### Diffs this small get reviewed fast: 50 of 64 logging PRs merged, half within 2.2 hours {#dashboard-debug-logging}
 
@@ -1001,6 +1037,15 @@ CAO, Rendered experience, band header, accessibility, Pages audits, brand checks
 - The peak is the accessibility slide: short fixes merge, yet one text-spacing barrier needs a design decision no test can make.
 - The brand check answers the question: given a test gate it cannot pass, it opens almost nothing.
 
+#### Rank
+
+total: 77.2
+scores: thesis 3, arc 2, focus 2, encoding 2, evidence -, voice 3, memorability 2
+fingerprint: 321a8b582080
+rubric: 1
+ranked: 2026-12-12
+fix: Use a visual-language boundary technique; title: Tests catch page defects, not visual judgment.
+
 ### Pages-health audited the demo 102 times and filed nothing: every audit came back incomplete {#pages-health}
 
 #### Summary
@@ -1242,6 +1287,15 @@ CAO, Docs and discoverability, band header, docs, specs, glossary, discoverabili
 - Keeping docs in step with code turns out to be the easy, steady win: small diffs, nearly all merged.
 - The peak is the llms.txt routing slide: the auditor's own recount disputes its published score, and the correction could not reach the issue.
 - The build-time slide closes the band: a measured saving still waits for someone to adopt it.
+
+#### Rank
+
+total: 80.7
+scores: thesis 3, arc 2, focus 2, encoding 2, evidence -, voice 3, memorability 3
+fingerprint: b9350c9c17fa
+rubric: 1
+ranked: 2026-12-12
+fix: Use the data-stories §8 contrast recipe; title: Agents keep docs current, not discoverable.
 
 ### Every docs-maintainer PR merged this month: 14 of 14, median six lines added {#docs-maintainer}
 
@@ -1616,6 +1670,16 @@ CAO, Server and data, band header, Go server, contract drift, schema drift, SOC 
 - Drift is cheapest the day it appears; these workers look for it on every pass.
 - The peak is the CLI-consistency slide: one worker hits a new wall each time the last one falls, and still opens no pull request.
 - The schema slide answers the question: caught early, most drift is a one-line fix.
+
+#### Rank
+
+total: 70.2
+scores: thesis 2, arc 2, focus 2, encoding 2, evidence -, voice 3, memorability 2
+fingerprint: 4d486f92ac5e
+rubric: 1
+ranked: 2026-12-12
+why: Early detection keeping fixes small is only partly borne out by the band.
+fix: Use the data-stories §8 qualification recipe; title: Some drift is caught early; some checks still fail.
 
 ### One logging PR at a time: 58 in a month, none overlapping {#server-go-logging}
 
@@ -2049,6 +2113,15 @@ CAO, Results, band header, hand-offs, guardrails, merged work
 - The peak is the results slide: two workers with the same number of runs end with fifty merges and none.
 - Effort is not the difference; whether a worker can reach a reviewable draft is.
 
+#### Rank
+
+total: 77.2
+scores: thesis 3, arc 2, focus 2, encoding 2, evidence -, voice 3, memorability 2
+fingerprint: 00f14fcb96ae
+rubric: 1
+ranked: 2026-12-12
+fix: Use the data-stories §8 contrast recipe; title: Human review turns agent drafts into work.
+
 ### Humans merge agent drafts in a median three hours {#self-care-hand-offs}
 
 #### Summary
@@ -2202,12 +2275,12 @@ config: .github/workflows/self-care.md
 
 #### Rank
 
-total: 72.7
-scores: thesis 3, arc 2, focus 2, encoding 2, evidence 2, voice 2, memorability 2
-fingerprint: 2bb6f09a978e
+total: 90.9
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 2, voice 3, memorability 3
+fingerprint: 5218ab9a3f57
 rubric: 1
 ranked: 2026-12-12
-fix: Foreground the matched-run comparison and trim the all-worker inventory.
+fix: Label the period and evidence source more explicitly.
 
 ### Unblock five workers, then measure what stays merged {#cao-finale}
 
