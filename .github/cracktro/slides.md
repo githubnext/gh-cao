@@ -1639,16 +1639,53 @@ CAO, Server and data, self-care-database-architecture, Trace across panels
 
 #### Summary
 
-The data-schema worker merged 3 of 3 PRs (+12/-12, median 4.0 h); two were one-line version fixes.
+In one month the dashboard data-schema worker opened 3 pull requests against specs/dashboard-data.md and all 3 merged (+12 −12, median 4.0 hours). Two were one-line version corrections: a paragraph its own first fix had missed, and a PostgreSQL model version still documented as 19 ten days after the Go code moved to 20. The worker compares a contract generated from code with the spec and may edit only that one file.
 
 #### Keywords
 
-CAO, Server and data, self-care-dashboard-data-schema, Static figure + fact list series
+Server and data, self-care-dashboard-data-schema, specs/dashboard-data.md, schema drift, IndexedDB upgrade versions, 44 45 46, DATABASE_VERSION, CANONICAL_SCHEMA_VERSION, SchemaVersion 20, PostgreSQL canonical model, data contract, pre-agent step, documentation drift, proofreading marks, one-line fix, noop, show evidence
 
 #### Captions
 
-- The normative dashboard data spec (specs/dashboard-data.md) drifts from the canonical model and storage versions in code, and a synthetic demo can be mistaken for schema evidence.
-- The data-schema worker merged 3 of 3 PRs (+12/-12, median 4.0 h); two were one-line version fixes.
+- What goes wrong in a 5,500-line data spec?
+- The numbers it repeats. The code owns the versions: IndexedDB accepts upgrades from 44, 45 and 46, and the Go model is version 20. The spec has to say the same thing in several places.
+- How does the worker know what the code says?
+- A step before the agent snapshots the versions from source into one JSON file. The worker compares that with the spec and may only edit the spec.
+- What did it find?
+- Three paragraphs still said 44 or 45, seventeen days after the code added 46. It fixed them in a pull request that merged in ten minutes, and missed a fourth.
+- And the fourth?
+- The same worker caught it a week later. One line.
+- Then?
+- The storage table still said the Postgres model was 19; the Go code had said 20 for ten days. One cell. All three merged, median four hours.
+- So it prevented bugs?
+- We can't say that. Twenty-seven runs, twenty-five successful, and runs aren't work. No runtime test ran; what we can say is the drift was caught in days, as one-line edits.
+
+#### Steps
+
+- Two code cards show the facts the spec must repeat, IndexedDB upgrades from 44, 45 and 46 and the Go SchemaVersion 20, beside a to-scale page of specs/dashboard-data.md; the contract file and the schema worker sit below the cards.
+- #20837 marks three places on the page, the intro rewording and two upgrade paragraphs gaining 46; its fact row lights.
+- #21306 marks a fourth paragraph, boxed as the one #20837 missed; the earlier marks dim.
+- #21535 marks one table cell near the top, the Postgres model 19 changed to 20.
+- All marks light; the runs and limits row and the footer takeaway appear.
+
+#### Reading
+
+deck
+
+#### Visualization
+
+slide-type: data
+analytical-intent: spatial, comparison
+narrative-pattern: accumulation, anomaly
+techniques: illustration, custom:proofreading-marks, table
+composition: juxtaposed
+animation: progressive-reveal
+devices: annotation, highlight, direct-labels, evidence-drill
+
+#### Evidence
+
+verified: 4534fb54ec7fae2d2a467b6d0692370fb93335d9 2026-12-11
+config: .github/workflows/self-care-dashboard-data-schema.md
 
 ### Results {#results}
 
