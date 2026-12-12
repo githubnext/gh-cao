@@ -156,6 +156,11 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 					scenario.serveRepository(writer, request, name)
 					return
 				}
+				if len(parts) >= 4 && parts[2] == "releases" && parts[3] == "latest" {
+					setRateHeaders(writer, rate)
+					serveLatestRelease(writer, request, name, len(parts) == 4)
+					return
+				}
 				if parts[2] == "installation" {
 					setRateHeaders(writer, rate)
 					scenario.serveRepositoryInstallation(writer, request, name, parts[3:])
@@ -509,11 +514,10 @@ func writeGitHubSuccess(writer http.ResponseWriter, request *http.Request, rate 
 	case strings.HasPrefix(request.URL.Path, "/repos/") && strings.Contains(request.URL.Path, "/git/"):
 		// Unimplemented Git data routes do not fall back to repository metadata.
 		writeNotFound(writer)
-	case request.URL.Path == "/repos/github/gh-aw/releases":
-		// The gh-aw compiler is published upstream; inventory compares fleet
-		// lock files against its latest stable release.
-		_ = json.NewEncoder(writer).Encode([]any{map[string]any{
-			"tag_name": HistoryLatestCompiler, "draft": false, "prerelease": false}})
+	case request.URL.Path == "/repos/"+historyCompilerRepository+"/releases":
+		// Inventory compares fleet lock files against the same stable release
+		// as the singleton latest-release resource.
+		_ = json.NewEncoder(writer).Encode([]map[string]any{historyCompilerRelease()})
 	case strings.HasPrefix(request.URL.Path, "/repos/") && strings.HasSuffix(request.URL.Path, "/releases"):
 		// Simulated repositories publish no releases.
 		_ = json.NewEncoder(writer).Encode([]any{})
