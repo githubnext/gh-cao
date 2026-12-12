@@ -2146,31 +2146,31 @@ rubric: 1
 ranked: 2026-12-12
 fix: Apply the slide-patterns boundary-map archetype; title: The live boundary keeps agents in one repository.
 
-### Same 1,704 runs: fifty merges for one worker, none for another {#self-care-results}
+### Equal runs, unequal work: 50 merges against none {#self-care-results}
 
 #### Summary
 
-Two self-care workers ran exactly as often and ended at fifty merges and at none; across all 22 workers, run counts barely predict merges, output concentrates in a few workers, and the five with nothing accepted split between setup failures before the agent and agent work that came back incomplete or declined.
+Two self-care workers ran 1,704 times each and ended at fifty merges and at none. Across all 22 workers, the twelve that ran on every pass merged 127 pull requests but half of them merged nothing, while ten rarely-run workers merged 64; five workers had nothing accepted, two stuck in setup before the agent, two reporting incomplete and one declined.
 
 #### Keywords
 
-same runs, opposite outcomes, small multiples, per-worker results, worker runs, merged pull requests, zero output, failed before agent, report incomplete, not planned, runs versus output, title prefix, self-care label, show evidence
+same runs, opposite outcomes, equal dispatches, accepted work, strip chart, per-worker results, worker runs, merged pull requests, zero output, failed before agent, report incomplete, not planned, runs versus output, title prefix, self-care label, show evidence
 
 #### Captions
 
-- So what did a month of self-care add up to? Start with two workers.
-- Debug logging and code quality each ran seventeen hundred and four times. Which one merged anything?
-- Debug logging merged fifty pull requests. Code quality merged none: its runs stopped at a setup step before the agent.
-- Now all twenty-two workers. One hundred seventy-seven labelled merges across eleven of them, and fourteen more by title prefix.
-- And the rest?
-- Four checks had nothing adopted, and five workers had nothing accepted at all: two stuck in setup, three reached the agent and came back incomplete or declined.
+- Here's a puzzle. Debug logging and code quality each ran seventeen hundred and four times last month. Which one actually merged something?
+- Debug logging: fifty merged pull requests. Code quality: zero. Same dispatches, and its runs kept stopping at a setup step before the agent ever started.
+- So is that a fluke? Let's put all twenty-two workers on one line.
+- Twelve of them ran on every pass. Together they merged a hundred twenty-seven, but half of them merged nothing at all. Ten that ran rarely still merged sixty-four.
+- Colour them by outcome: a hundred seventy-seven labelled merges, fourteen more by title prefix, four checks with nothing to adopt.
+- And five with nothing accepted: two stuck in setup, two whose agents said they couldn't finish, one whose proposals were declined. Fix setup first; it's the cheapest win.
 
 #### Steps
 
-- Two workers, debug logging and code quality, each with the same 1,704-run bar; their results are hidden.
-- Debug logging's 50 merged pull requests appear as dots; code quality shows zero, stopped before the agent, with evidence for the failing baseline step.
-- Small multiples of all 22 workers appear: 177 labelled merges across 11 workers and 14 more by title prefix, each tile with its run count.
-- The four check workers and five zero-output workers light up with their reasons, the two workers from the opening are outlined, and an incomplete report opens as evidence.
+- Two workers, debug logging and code quality, each with the same 1,704-run bar; their results are hidden behind a question.
+- The peak: debug logging's 50 merged pull requests appear as dots against code quality's empty box, with a large 50 : 0 and evidence pinned to both numbers.
+- A beeswarm places all 22 workers by merged pull requests in two rows, ran on every pass (12 workers, 127 merged) and ran rarely (10 workers, 64 merged); the hero pair is ringed and six of the twelve busy workers pile up at zero.
+- The dots take outcome colours with a key (177 labelled across 11 workers, 14 by title prefix, 4 checks, 5 nothing accepted), the zero piles are explained, and an incomplete report opens as evidence.
 
 #### Reading
 
@@ -2179,9 +2179,9 @@ deck
 #### Visualization
 
 slide-type: data
-analytical-intent: comparison, part-to-whole
+analytical-intent: comparison, distribution, part-to-whole
 narrative-pattern: contrast, reveal
-techniques: unit-chart, small-multiples, big-number
+techniques: unit-chart, beeswarm, big-number
 composition: sequential
 animation: progressive-reveal
 devices: highlight, direct-labels, annotation, evidence-drill
@@ -2190,6 +2190,7 @@ devices: highlight, direct-labels, annotation, evidence-drill
 
 config: .github/workflows/self-care-code-improvement.md
 config: .github/workflows/self-care-cli-consistency.md
+config: .github/workflows/self-care-dashboard-debug-logging.md
 config: .github/workflows/self-care.md
 
 #### Rank
