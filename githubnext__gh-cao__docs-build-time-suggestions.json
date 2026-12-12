@@ -1,33 +1,7 @@
 {
  "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
- "next_category": "dependency installation and caching",
+ "next_category": "Astro documentation generation",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-12T12:40:51Z",
-   "worker_run_id": "48975136946",
-   "correlation_id": "48974692971-5984",
-   "category": "Astro documentation generation",
-   "evidence_run_ids": [
-    "48955669657",
-    "48955561703",
-    "48946222763",
-    "48936473387",
-    "48935880548",
-    "48901527734",
-    "48901428457",
-    "48873413550",
-    "48811585137",
-    "48784127470",
-    "48721164960",
-    "48710832606",
-    "48705238141",
-    "48705145527",
-    "48698940156",
-    "48691088881"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window: latest 20 completed docs.yml runs 48955669657 (push, 8dab766, 2026-12-12T09:04:27Z) .. 48691088881 (push, 8534de1); 16 success analyse [truncated]"
-  },
   {
    "evaluated_at": "2026-12-12T12:55:32Z",
    "worker_run_id": "48976509523",
@@ -429,7 +403,7 @@
     "48710832606"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 48995000705 .. 48710832606 unchanged (latest 20 completed; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures); live check 19:17Z: main cd76073 equals source_sha, no new do [truncated]"
+   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 48995000705 .. 48710832606 unchanged (latest 20 completed; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures); live check 19:17Z: main cd76073 equals source_sha, no new..."
   },
   {
    "evaluated_at": "2026-12-12T19:33:08Z",
@@ -455,7 +429,7 @@
     "48710832606"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 48995000705 .. 48710832606 (latest 20 completed; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures). Source cd76073 equals main and source_sha; no in-progress run; queued 37642403569 outside window. Recomputed stored transfer_rows: removable (handoff + Configure Pages + Upload Pages + deploy Set up job) median 8 s p90 11 = 1.2 pct of exec median 671 s; with Preserve evidence upload median 10 s combined 18 s p90 22 = 2.7 pct; Deploy Pages (GitHub-managed) median 7 s p90 14. 60 s and 15 pct (100.65 s) gates unmet. Live Jobs API spot check of 48995000705 matched stored row. No suggestion; next category scheduling, concurrency, and avoidable rebuilds."
+   "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 48995000705 .. 48710832606 (latest 20 completed; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures). Source cd76073 equals main and source_sha; no in-progress r..."
   },
   {
    "evaluated_at": "2026-12-12T19:53:00Z",
@@ -469,7 +443,7 @@
     "48901527734"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged since 18:21Z). Window: latest 20 completed docs.yml runs 48995000705 .. 48710832606 (16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures). Source cd76073 equals checkout and source_sha; no in-progress or new run; queued 37642403569 (created 2026-10-07) outside window. Queue (run created to build start) median 3 s, nearest-rank p90 645 s, 4 runs over 60 s (48987408060 678 s, 48955669657 591 s, 48901527734 645 s, 48936473387 168 s). Exec (build start to deploy end) median 671 s, 15 pct gate 100.65 s; queue-only waits save 0 s median execution; cancel-in-progress rejected on freshness. Jobs endpoint re-read for 16 runs without ETag capture (disclosed; redundant with stored rows, used to verify step timings). Next category: dependency installation and caching."
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged since 18:21Z). Window: latest 20 completed docs.yml runs 48995000705 .. 48710832606 (16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures). Source cd76073 equals ..."
   },
   {
    "evaluated_at": "2026-12-12T20:20:31Z",
@@ -495,7 +469,7 @@
     "48710832606"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window: latest 20 completed docs.yml runs 48995000705 (push, cd76073, 2026-12-12T16:01:57Z) .. 48710832606 (push, a238aa3, 2026-12-11T04:07:14Z); 16 success analysed; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures. Live 20:17Z: main cd76073 equals source_sha; newest docs.yml run still 48995000705; no in-progress run. Cache: gh cache list shows exact root key b43f8e33 (created 2026-12-09T11:03:23Z, 225919353 B, no later save), which postdates every window run, so all 16 restored it (setup-node median 3 s, post 0 s). Stored run_timings recomputed: dependency phase (setup-node+install+post+setup-go+Playwright) median 65 s, p90 357 s = 9.7 pct of exec median 671 s; install median 11.5 s; setup-go median 8 s; Playwright median 41 s bounds any browser-cache saving below 60 s and cannot clear the 100.65 s 15 pct gate. Playwright tail (2 of 16 runs over 300 s: 48873413550 336 s, 48811585137 1467 s) unattributed; build-job log for 48811585137 re-checked, still HTTP 403 DIFC. Dashboard-site lock is outside cache-dependency-path but its install share is at most 11.5 s median. No suggestion; next category Astro documentation generation."
+   "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window: latest 20 completed docs.yml runs 48995000705 (push, cd76073, 2026-12-12T16:01:57Z) .. 48710832606 (push, a238aa3, 2026-12-11T04:07:14Z); 16 success analysed; cancelled excluded 48936114728, 48936007903, 48..."
   },
   {
    "evaluated_at": "2026-12-12T20:35:00Z",
@@ -667,6 +641,32 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged since 21:18Z). Window: latest 20 completed docs.yml runs 48995000705 (push, cd76073) .. 48710832606 (push, a238aa3); 16 success analysed; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures. Live: main cd76073 equals source_sha; no in-progress run; only queued run 37642403569 (outside window). Queue (run created to build start) median 3 s, nearest-rank p90 645 s, 4 runs over 60 s (48987408060 678 s, 48955669657 591 s, 48901527734 645 s, 48936473387 168 s). Exec median 671 s, 15 pct gate 100.65 s; queue waits save 0 s execution. Avoidable rebuilds: all 16 window push/schedule commits matched build-consumed paths (dashboard/site/src, dashboard-fragments, docs, public, server, internal Go cli, cracktro assets); 0 avoidable. cancel-in-progress rejected (freshness and deploy safety). Capture-gate split is duplicate of OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z, unchanged; not re-proposed). Next category: dependency installation and caching."
+  },
+  {
+   "evaluated_at": "2026-12-12T23:18:00Z",
+   "worker_run_id": "49038958661",
+   "correlation_id": "49038480742-6016",
+   "category": "dependency installation and caching",
+   "evidence_run_ids": [
+    "48995000705",
+    "48992077957",
+    "48987408060",
+    "48987363378",
+    "48955669657",
+    "48955561703",
+    "48946222763",
+    "48936473387",
+    "48935880548",
+    "48901527734",
+    "48901428457",
+    "48873413550",
+    "48811585137",
+    "48784127470",
+    "48721164960",
+    "48710832606"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged since 21:35Z). Window 48995000705 .. 48710832606 (latest 20 completed; 16 success analysed; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures). Live 23:17Z: main and source_sha cd76073; no in-progress run; only queued 37642403569 (outside window). Root lock hash b43f8e33 matches exact key (created 2026-12-09T11:03:23Z, 225919353 B, lastAccessed 23:16Z). Stored run_timings: setup-node 3 + install 11.5 + setup-go 8 + post 0 = 24 s median; Playwright median 41 s (p90 336; tails 336 and 1467 unattributed, job logs HTTP 403 DIFC, not retried); dependency sum median 65 s = 9.7 pct of exec median 671 s; 60 s and 100.65 s gates unmet. Upper bound from removing all of Playwright plus install is 52.5 s. Cache cannot remove setup-node, Go setup or the --with-deps apt step. No suggestion; next category Astro documentation generation."
   }
  ],
  "docs_cache_model": {
@@ -1593,9 +1593,9 @@
   "verdict": "not actionable (unchanged since 21:18Z): window 48995000705..48710832606; queue median 3 s p90 645 s; exec median 671 s; 15 pct gate 100.65 s; 0 avoidable pushes; #22341 open duplicate"
  },
  "dependency_cycle_latest": {
-  "evaluated_at": "2026-12-12T21:35:37Z",
-  "worker_run_id": "49028719028",
-  "correlation_id": "49028274600-6011",
+  "evaluated_at": "2026-12-12T23:18:00Z",
+  "worker_run_id": "49038958661",
+  "correlation_id": "49038480742-6016",
   "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
   "n": 16,
   "exec_median": 671,
@@ -1606,10 +1606,9 @@
   "post_node_median": 0,
   "playwright_median": 41,
   "playwright_p90": 336,
-  "dep_sum_median": 24,
-  "dep_plus_playwright_median": 65,
+  "dep_sum_median": 65,
   "dep_share_pct": 9.7,
-  "verdict": "not actionable (unchanged): 60 s and 15 pct (100.65 s) gates unmet; exact root cache key b43f8e33 restored by all window runs; Playwright tails unattributed (logs HTTP 403 DIFC)"
+  "verdict": "not actionable (unchanged): 60 s and 15 pct (100.65 s) gates unmet; full Playwright plus install removal bounds saving at 52.5 s"
  },
  "docs_build_script_watch": {
   "observed_at": "2026-12-09T16:40:49Z",
