@@ -373,7 +373,7 @@ Existing intro band slide, kept as is at the author's request; change it only on
 
 #### Summary
 
-Selected public Git milestones show CAO going from repository creation to running agentic campaigns, built from native gh aw workflows and control.md, with orchestrator and worker fleets across an organization, then gaining deterministic policy and admission gates and an authority kernel that can only narrow; visibility, hosting and operator tooling are optional surrounding layers.
+CAO went from a new repository to running agentic campaigns on native gh-aw and the shared `control.md` import. Deterministic policy gates and a shared authority kernel later tightened where those fleets could act. Visibility, hosting and the operator CLI are separate, optional layers.
 
 #### Keywords
 
@@ -381,8 +381,8 @@ CAO, project history, timeline, campaigns, orchestrator, worker, control.md, pol
 
 #### Captions
 
-- CAO's very first commit already ran agentic campaigns, built only from native gh aw workflows and control.md. So what took the next five months?
-- The fleets worked: Dependabot and Optimization orchestrators picked repositories and dispatched workers, starting in preview.
+- How did a new repository become an agent fleet?
+- Native gh-aw plus the shared control.md import. The first commit contains Dependabot and Optimization campaigns: orchestrators picked repositories and dispatched workers, starting in preview.
 - Then what changed?
 - How their reach was enforced. gh-aw's limits were there from the start, and in September a deterministic admission step had to authorize each run before the agent could start. In October, the authority kernel made sure authority can only narrow.
 - And the dashboards and hosting along the way?
@@ -391,7 +391,7 @@ CAO, project history, timeline, campaigns, orchestrator, worker, control.md, pol
 #### Reading
 
 [
-  {"type":"text","text":"Move forward or backward through ten selected milestones from July to December 2026, or play them in sequence. Each card names its category in text. Three larger control-core cards trace the first running agentic campaigns, built from native gh aw workflows and the shared control.md import, whose orchestrators dispatched workers across an organization in preview, review or live mode; the deterministic pre-activation admission step that must authorize each run before the agent job starts; and the authority kernel that resolves envelopes and rejects any widening. The other cards are optional layers: Dashboard Language, PostgreSQL Value and native collection for visibility, the synthetic Pages split and Azure topology generation for hosting, the native gh cao CLI as operator tooling, and the history snapshot as provenance. The calendar grid counts first-parent commits by UTC committer day through the pinned snapshot; cell brightness encodes relative daily activity. The scrolling timeline uses compressed spacing between dates. The current milestone and the activity grid each have a public Git source link."}
+  {"type":"text","text":"Move forward or backward through ten selected milestones from July to December 2026, or play them in sequence. Each card names its category in text. Three larger control-core cards trace how a new repo became running agentic campaigns on native gh-aw and the shared control.md import; how deterministic admission began checking policy before the agent job could start; and how the shared authority kernel resolves envelopes and rejects widening. The original campaigns used orchestrators to dispatch workers in preview, review or live mode. Separate cards show optional visibility (Dashboard Language, PostgreSQL Value and native collection), hosting (the synthetic Pages split and Azure topology generation) and operator tooling (the native gh cao CLI). The snapshot marks the end of the record, not a release. Dates are UTC commit dates, not first-run timestamps; the scrolling timeline compresses spacing between dates. The grid counts first-parent commits through the pinned snapshot, with brighter cells for more active days. Both the current milestone and the grid have public Git source links."}
 ]
 
 #### Visualization
@@ -413,12 +413,13 @@ code: .github/workflows/shared/authority.mjs
 
 #### Rank
 
-total: 86.4
-scores: thesis 3, arc 3, focus 2, encoding 2, evidence 3, voice 3, memorability 2
-fingerprint: b4cba78d1d85
+total: 84.8
+scores: thesis 3, arc 2, focus 2, encoding 3, evidence 2, voice 3, memorability 3
+fingerprint: 62716729804e
 rubric: 1
 ranked: 2026-12-12
-fix: visual-language annotation technique; title: The control plane separates authority from observation.
+why: Working campaigns, admission before the agent and authority that only narrows build a clear arc. UTC commit dates and a compressed-spacing label make the evidence legible; the denser optional milestones still dilute the ending.
+fix: Use a direct-label annotation to keep the control takeaway visible while scrolling: Native gh-aw and control.md made campaigns runnable; policy narrowed their reach.
 
 ### A ward round that never misses a shift {#cao-inspiration}
 

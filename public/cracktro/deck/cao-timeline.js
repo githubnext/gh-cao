@@ -14,15 +14,15 @@ window.CracktroDeck.slide({
     .cao-history h1 { margin: 14px 0 10px; font: 750 66px/1 var(--display); letter-spacing: -.03em; }
     .cao-history header p { margin: 0; font: 450 24px/1.25 var(--sans); color: #c9d1d9; }
     .cao-history header p b { color: #5fed83; font-weight: 650; }
-    .cao-history .hs { position: absolute; top: 240px; left: 0; --c: #2da44e; }
+    .cao-history .hs { position: absolute; top: 210px; left: 0; --c: #2da44e; }
     .cao-history .hs-card { width: 355px; }
-    .cao-history .hs-card.big { width: 410px; }
+    .cao-history .hs-card.big { width: 410px; padding-block: 14px; }
     .cao-history .hs-card.big b { font-size: 32px; }
     .cao-history .hs-txt em { display: flex; align-items: center; gap: 8px; font: 650 15px/1.1 var(--mono); font-style: normal;
       letter-spacing: .1em; text-transform: uppercase; color: light-dark(#e6edf3, #e6edf3); }
     .cao-history .hs-txt em::before { content: ""; width: 11px; height: 11px; border-radius: 2px; background: var(--c); }
     .cao-history .hs-card.big em::before { transform: rotate(45deg); }
-    .cao-history .hs-date { top: 6px; left: auto; right: 110px; -webkit-text-stroke-color: #3fb95040; }
+    .cao-history .hs-date { top: 36px; left: auto; right: 110px; -webkit-text-stroke-color: #3fb95040; }
     .cao-history .hs-fill { background: linear-gradient(90deg, #2da44e30, #2da44e); }
     .cao-history .hs-head { box-shadow: 0 0 0 6px #2da44e59; }
     .cao-foot { position: absolute; left: 110px; right: 110px; bottom: 105px;
@@ -54,12 +54,12 @@ window.CracktroDeck.slide({
     const dates = events.map(({ date }) => Date.parse(`${date}T00:00:00Z`));
     const activity = aw.activity({ start, counts, cell: 15, gap: 4, caption: "First-parent commits on main · UTC", unit: "commits" });
     const evidence = h("a", { class: "cao-milestone-source", href: events[0].url });
-    const summary = h("p", {}, `${dateLabel.formatRange(dates[0], dates.at(-1))} · selected milestones`);
+    const summary = h("p", {}, "UTC commit dates, not run dates · compressed spacing");
     let current;
     const history = aw.history({
       events,
-      height: 560,
-      axis: 255,
+      height: 590,
+      axis: 285,
       stems: [42, 142],
       start: 280,
       minGap: 210,
@@ -91,12 +91,12 @@ window.CracktroDeck.slide({
     return {
       id: "cao-timeline",
       group: "intro",
-      notes: "What: Ten public Git milestones from July to December 2026. The large green cards are the control core: the first campaign fleets, the pre-activation admission gate, and the authority kernel. Blue and purple cards are optional visibility and hosting layers, amber is operator tooling, and grey marks the history snapshot.\nWhy: CAO went from an empty repository to running agentic campaigns in its first commit, built only from native gh aw workflows and the shared control.md import: installable Dependabot and Optimization campaigns whose orchestrators used deterministic precompute to pick enrolled repositories and dispatch workers, starting in preview with review and live modes. gh-aw's compiled limits, such as the dispatch max, applied from the start and still do. What changed was deterministic enforcement around them. On 2 September a pre-activation admission job began gating each run: the agent job starts only when policy authorizes it. The 21 October authority kernel made a run's authority the intersection of reviewed policy, the dispatch request, worker ceilings, credential reach and gh-aw's compiled capabilities: any layer can narrow it, none can widen it. Dashboards and hosting observe and serve; they do not authorize.\nWhen: Use this when someone asks what actually limits an agent fleet. The grid counts first-parent commits on main by UTC committer day through the snapshot; it does not count all work, measure impact, or imply general availability.",
+      notes: "What: Ten public Git milestones from July to December 2026. The three larger cards are the control core: the first campaigns, the pre-activation admission gate, and the shared authority kernel. The other cards show optional visibility, hosting and operator tooling, plus the history snapshot.\nWhy: CAO went from a new repository to running agentic campaigns using native gh-aw and the shared control.md import. The first commit contains the Dependabot and Optimization campaign sources: orchestrators used precomputed candidates to pick repositories and dispatch workers, with preview, review and live modes. gh-aw's compiled limits, such as the dispatch cap, already applied. On 2 September a deterministic admission job started gating the agent on reviewed policy. On 21 October the shared authority kernel standardized how mode and target grants narrow. Effective authority is bounded by reviewed policy, the dispatch request, worker ceilings, credential reach and gh-aw's compiled capabilities: no layer can widen another. Dashboards and hosting are not sources of authority.\nWhen: Use this when someone asks what actually limits an agent fleet. Dates mark commits, not first execution. The grid counts first-parent commits on main by UTC committer day through the snapshot; it does not count all work, measure impact, or imply general availability.",
       el: h("section", { class: "slide cao-history" },
         h("header", {},
           h("div", { class: "cao-top" }, h("div", { class: "cao-kicker" }, "Central Agentic Ops / Project history"), legend),
           h("h1", {}, "From working fleets to enforceable authority"),
-          h("p", {}, "Working fleets gained ", h("b", {}, "deterministic policy and admission gates"), ". gh-aw limits remain; visibility and hosting are optional.")),
+          h("p", {}, h("b", {}, "Native gh-aw and control.md powered the first fleets."), " Policy started gating runs; the shared kernel lets authority narrow, never grow.")),
         history.el,
         h("footer", { class: "cao-foot" },
           activity.el,
