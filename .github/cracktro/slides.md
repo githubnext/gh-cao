@@ -1570,20 +1570,55 @@ devices: highlight, direct-labels, annotation, evidence-drill
 verified: 4534fb54ec7fae2d2a467b6d0692370fb93335d9 2026-12-11
 config: .github/workflows/self-care-cli-consistency.md
 
-### Three of four SOC 2 readiness fixes merged, each closing a redirect path {#server-soc2}
+### Three of four SOC 2 readiness fixes merged; two make server clients refuse redirects {#server-soc2}
 
 #### Summary
 
-The SOC 2 readiness worker opened 4 draft PRs and 3 merged (+123/-3, median 5.7 h); the fixes make clients reject redirects, including the ADX OAuth path.
+In one month the SOC 2 readiness worker opened 4 draft pull requests and 3 merged (+123 −3 in 6 files, median 5.7 hours). Two of them stop server HTTP clients from following redirects, including the ADX token request that carries a client secret; the third bounds a policy-file read. The workflow records every fix as proposed, not deployed, and makes no attestation.
 
 #### Keywords
 
-CAO, Server and data, self-care-server-soc2, Code ↔ consequence split
+Server and data, self-care-server-soc2, SOC 2 readiness, ADX OAuth token, client secret, redirect, CheckRedirect, noRedirect, ambient proxy, marketplace adapter, LimitReader, bounded read, policy file, proposed not deployed, operating effectiveness, code and consequence, diff, show evidence
 
 #### Captions
 
-- SOC 2 readiness of the Go server is a moving target: code changes daily, and readiness records go stale or overclaim unless re-evidenced.
-- The SOC 2 readiness worker opened 4 draft PRs and 3 merged (+123/-3, median 5.7 h); the fixes make clients reject redirects, including the ADX OAuth path.
+- What does a SOC 2 readiness worker actually change in a Go server?
+- Small things with a clear consequence. Take the ADX exporter: its token request carries a client secret, and the library client it used would follow a redirect.
+- So where could the secret end up?
+- Wherever the redirect pointed. One line now hands it a client that refuses redirects, so the secret only ever goes to the fixed Entra address.
+- Was that the only one?
+- A second fix does the same for the local marketplace call, and also ignores ambient proxy settings. A third stops reading the policy file at four mebibytes.
+- How did review go?
+- Three of four merged, median under six hours, none touching more than nine production lines. The fourth, another read bound, was closed.
+- Does that make the server compliant?
+- No. Merged is not deployed, and the workflow is told to call each fix proposed and never to claim an attestation.
+
+#### Steps
+
+- The ADX token code is shown before the fix; on the right, the client secret travels along a marching dashed detour from the token URL's redirect to an elsewhere box.
+- The new lines appear and the old one is struck through; the detour greys out, a cross labelled noRedirect cuts it, and the secret slides back onto the token path.
+- The code panel swaps to the marketplace change; the diagram shows the loopback call with both the ambient-proxy branch and the redirect branch crossed out.
+- The code panel swaps to the policy-file read; the diagram shows an oversized file stopped by a 4 MiB plus one byte limit before it is parsed.
+- All four pull request chips light, the closed one dashed; a limits line and the footer takeaway appear.
+
+#### Reading
+
+deck
+
+#### Visualization
+
+slide-type: code
+analytical-intent: flow, comparison
+narrative-pattern: contrast, transformation
+techniques: code-listing, flow-diagram
+composition: juxtaposed
+animation: staged-transition
+devices: highlight, annotation, direct-labels, evidence-drill
+
+#### Evidence
+
+verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
+config: .github/workflows/self-care-server-soc2.md
 
 ### A four-for-four database worker surfaced a conflict between spec and schema {#database-architecture}
 
