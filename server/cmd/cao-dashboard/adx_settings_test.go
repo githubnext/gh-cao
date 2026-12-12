@@ -19,7 +19,10 @@ func envMap(values map[string]string) func(string) string {
 // that adxtrace.FromEnv accepts.
 func validTraceEnv(t *testing.T) map[string]string {
 	t.Helper()
-	dir := t.TempDir()
+	dir := filepath.Join(t.TempDir(), "trace")
+	if err := os.Mkdir(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
 	policy := `{"version":"approved-v1","contentApproved":true,"rightsApproved":true,"events":{"user.message":["content"]}}`
 	path := filepath.Join(t.TempDir(), "policy.json")
 	if err := os.WriteFile(path, []byte(policy), 0o600); err != nil {
@@ -79,9 +82,6 @@ func validTraceDestinationEnv(t *testing.T) map[string]string {
 	t.Helper()
 	env := validTraceEnv(t)
 	env["CAO_ADX_ENDPOINT"], env["CAO_ADX_DATABASE"] = "https://contoso.invalid", "db"
-	if err := os.Chmod(env["CAO_ADX_TRACE_DIRECTORY"], 0o700); err != nil {
-		t.Fatal(err)
-	}
 	return env
 }
 
