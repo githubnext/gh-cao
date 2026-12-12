@@ -105,6 +105,15 @@ config: .github/workflows/cao.json
 config: .github/workflows/self-care.md
 config: .github/workflows/self-care-server-go-logging.md
 
+#### Rank
+
+total: 92.4
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 3, memorability 2
+fingerprint: c0557ec296ba
+rubric: 1
+ranked: 2026-12-12
+fix: Use data-stories §8 contrast; retitle One control repo sets the boundary for agent work.
+
 ### Three commands put your agentic-workflow evidence in a local dashboard {#cao-dashboard-in-three-commands}
 
 #### Summary
@@ -150,6 +159,15 @@ docs: README.md
 docs: docs/setup-reference.md
 code: internal/cli/dashboard_output.go
 code: internal/cli/dashboard.go
+
+#### Rank
+
+total: 86.4
+scores: thesis 3, arc 3, focus 2, encoding 2, evidence 3, voice 3, memorability 2
+fingerprint: 33436d9f5c6b
+rubric: 1
+ranked: 2026-12-12
+fix: Use the slide-patterns annotated walkthrough; retitle Start a local dashboard without sending evidence to the cloud.
 
 ### A green run is not an outcome, and missing evidence is not a healthy zero {#cao-evidence-not-run-success}
 
@@ -202,6 +220,15 @@ config: .github/workflows/self-care-docs-build-time-investigator.md
 config: .github/workflows/self-care-dashboard-review.md
 data: public/cracktro/refresh/cao-evidence-not-run-success.md
 
+#### Rank
+
+total: 95.5
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 3, memorability 3
+fingerprint: 466736cab201
+rubric: 1
+ranked: 2026-12-12
+fix: Use visual-language uncertainty encoding; retitle A quiet week can mean no workers ran.
+
 ### Every target starts in review; live is a separate, reviewed decision {#cao-policy-review-to-live}
 
 #### Summary
@@ -252,6 +279,15 @@ docs: README.md
 docs: docs/rollout-and-routing.md
 config: .github/workflows/cao.json
 
+#### Rank
+
+total: 92.4
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 3, memorability 2
+fingerprint: 176ca5fc3bbe
+rubric: 1
+ranked: 2026-12-12
+fix: Use the slide-patterns staged journey; retitle Promote one reviewed target at a time.
+
 ### Orchestrators choose where to work; workers do one job and can only narrow policy {#cao-orchestrators-and-workers}
 
 #### Summary
@@ -301,6 +337,15 @@ docs: docs/orchestrators-and-workers.md
 config: .github/workflows/self-care.md
 config: .github/workflows/self-care-glossary.md
 
+#### Rank
+
+total: 100
+scores: thesis 3, arc 3, focus 3, encoding 3, evidence 3, voice 3, memorability 3
+fingerprint: be086aff677d
+rubric: 1
+ranked: 2026-12-12
+fix: Use data-stories §8 flow; retitle Workers receive one envelope and cannot dispatch.
+
 ### From bundles to a control plane {#cao-timeline}
 
 #### Frozen
@@ -341,12 +386,12 @@ devices: direct-labels, annotation
 
 #### Rank
 
-total: 90.9
-scores: thesis 3, arc 3, focus 3, encoding 2, evidence 3, voice 3, memorability 2
-fingerprint: 82e43195cd94
+total: 86.4
+scores: thesis 3, arc 3, focus 2, encoding 2, evidence 3, voice 3, memorability 2
+fingerprint: b4cba78d1d85
 rubric: 1
-ranked: 2026-12-10
-fix: For a future revision, mark the authority-to-observability handoff with a single timeline annotation.
+ranked: 2026-12-12
+fix: visual-language annotation technique; title: The control plane separates authority from observation.
 
 ### A ward round that never misses a shift {#cao-inspiration}
 
@@ -396,6 +441,15 @@ devices: pictograms, annotation, evidence-drill
 
 verified: d0772385fdeacaf942456843c2666debd9f6ae81 2026-12-11
 config: .github/workflows/self-care.md
+
+#### Rank
+
+total: 100
+scores: thesis 3, arc 3, focus 3, encoding 3, evidence 3, voice 3, memorability 3
+fingerprint: 0ee46eb7d49b
+rubric: 1
+ranked: 2026-12-12
+fix: data-stories rhythm recipe; title: Quiet rounds keep systems healthy.
 
 ### Self-care {#self-care}
 
@@ -458,6 +512,15 @@ devices: highlight, annotation, reference-line, evidence-drill
 config: .github/workflows/self-care-dashboard-debug-logging.md
 config: .github/workflows/self-care.md
 
+#### Rank
+
+total: 92.4
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 2, memorability 3
+fingerprint: ff7619df1fb7
+rubric: 1
+ranked: 2026-12-12
+fix: Use the data-stories §8 anomaly recipe to sharpen the outage reveal; title: When the orchestrator failed, self-care merges stopped.
+
 ### Eight of 22 workers guard the docs — no other drift has more than three {#self-care-pain-points}
 
 #### Summary
@@ -504,6 +567,15 @@ devices: highlight, direct-labels, annotation, evidence-drill
 verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
 config: .github/workflows/self-care.md
 
+#### Rank
+
+total: 86.4
+scores: thesis 3, arc 2, focus 3, encoding 3, evidence 2, voice 3, memorability 2
+fingerprint: 848716b1e26e
+rubric: 1
+ranked: 2026-12-12
+fix: Frame counts explicitly as prompt ownership.
+
 ### Every 20 minutes one read-only agent dispatches up to 22 workers — to one repository {#self-care-orchestrator}
 
 #### Summary
@@ -547,6 +619,15 @@ devices: direct-labels, highlight, annotation, evidence-drill
 verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
 config: .github/workflows/self-care.md
 config: .github/workflows/cao.json
+
+#### Rank
+
+total: 92.4
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 2, memorability 3
+fingerprint: 3d0272cf3eb2
+rubric: 1
+ranked: 2026-12-12
+fix: Use the visual-language travelling-packet technique to clarify the dispatch flow; title: When policy went unreadable, dispatch stopped.
 
 ### Twelve of 22 workers run every 20 minutes; gates hold the other ten back {#self-care-roster}
 
@@ -592,6 +673,15 @@ devices: direct-labels, highlight, evidence-drill
 verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
 config: .github/workflows/cao.json
 config: .github/workflows/self-care.md
+
+#### Rank
+
+total: 87.9
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 2, voice 3, memorability 2
+fingerprint: 7ed357374c17
+rubric: 1
+ranked: 2026-12-12
+fix: Label each cadence group's dispatch count and window.
 
 ### Dashboard code health {#dashboard-code-health}
 
@@ -655,6 +745,15 @@ devices: reference-line, direct-labels, annotation, highlight, evidence-drill
 
 config: .github/workflows/self-care-dashboard-debug-logging.md
 
+#### Rank
+
+total: 92.4
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 3, memorability 2
+fingerprint: 8c20c06ce12d
+rubric: 1
+ranked: 2026-12-12
+fix: data-stories §8 overview-to-detail recipe; title: Tiny logging PRs clear review in hours.
+
 ### Five merged PRs moved chart counting out of main-thread JavaScript and into worker queries {#reactive-ui-expert}
 
 #### Summary
@@ -702,6 +801,16 @@ devices: highlight, annotation, reference-line, direct-labels, evidence-drill
 verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
 config: .github/workflows/self-care-reactive-ui-expert.md
 
+#### Rank
+
+total: 90.9
+scores: thesis 3, arc 3, focus 1, encoding 3, evidence 3, voice 3, memorability 3
+fingerprint: ccc376973e8a
+rubric: 1
+ranked: 2026-12-12
+why: The code, worker flow, PR list, issue failure rates and run failures crowd the slide with competing details.
+fix: slide-patterns transformation archetype; title: Move counting to the worker, not every render.
+
 ### A worker with 152 merged PRs produced none this month: its baseline check fails first {#code-improvement}
 
 #### Summary
@@ -748,6 +857,16 @@ devices: highlight, annotation, reference-line, direct-labels, evidence-drill
 
 verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
 config: .github/workflows/self-care-code-improvement.md
+
+#### Rank
+
+total: 86.4
+scores: thesis 3, arc 3, focus 1, encoding 3, evidence 2, voice 3, memorability 3
+fingerprint: eaa8e683e361
+rubric: 1
+ranked: 2026-12-12
+why: The historical PR chart, workflow trace, test failures and provisioning gaps overload one slide.
+fix: visual-language small-multiples technique; title: The baseline fails before the agent can start.
 
 ### An investigator blamed the install step; 1,685 of 1,704 view-reuse runs stop at the baseline check {#dashboard-language-refactor}
 
@@ -797,6 +916,15 @@ devices: annotation, highlight, direct-labels, evidence-drill
 verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
 config: .github/workflows/self-care-dashboard-language-refactor.md
 
+#### Rank
+
+total: 95.5
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 3, memorability 3
+fingerprint: a74045d90614
+rubric: 1
+ranked: 2026-12-12
+fix: data-stories §8 contrast recipe; title: The baseline check, not install, stops these runs.
+
 ### The performance worker reports "incomplete" rather than inventing a Lighthouse score {#dashboard-performance}
 
 #### Summary
@@ -843,6 +971,16 @@ devices: highlight, direct-labels, annotation, evidence-drill
 
 verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
 config: .github/workflows/self-care-dashboard-performance.md
+
+#### Rank
+
+total: 90.9
+scores: thesis 3, arc 3, focus 1, encoding 3, evidence 3, voice 3, memorability 3
+fingerprint: 591f01152e93
+rubric: 1
+ranked: 2026-12-12
+why: Multiple dispatch examples, prompt gates, failure categories and run statistics make the slide text-heavy.
+fix: slide-patterns gate archetype; title: Incomplete evidence stops an unmeasured performance change.
 
 ### Rendered experience {#rendered-experience}
 
@@ -906,6 +1044,15 @@ devices: annotation, highlight, direct-labels, reference-line, evidence-drill
 verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
 config: .github/workflows/self-care-pages-health.md
 
+#### Rank
+
+total: 95.5
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 3, memorability 3
+fingerprint: 5b359f0f8f6a
+rubric: 1
+ranked: 2026-12-12
+fix: data-stories §8 anomaly/reveal recipe; title: No-op runs hide an unhealthy demo.
+
 ### The dashboard reviewer filed 151 issues and closed 147 of them itself {#dashboard-review}
 
 #### Summary
@@ -949,6 +1096,15 @@ devices: annotation, direct-labels, highlight, evidence-drill
 #### Evidence
 
 config: .github/workflows/self-care-dashboard-review.md
+
+#### Rank
+
+total: 95.5
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 3, memorability 3
+fingerprint: b2d0bb976159
+rubric: 1
+ranked: 2026-12-12
+fix: slide-patterns unit-chart archetype; title: The reviewer erased 147 of its own 151 issues.
 
 ### Sixteen accessibility fixes merged, most six lines long; one text-spacing barrier resists {#accessibility-checker}
 
@@ -997,6 +1153,15 @@ devices: annotation, highlight, reference-line, direct-labels, evidence-drill
 
 verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
 config: .github/workflows/self-care-accessibility-checker.md
+
+#### Rank
+
+total: 95.5
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 3, memorability 3
+fingerprint: 82f087b963b8
+rubric: 1
+ranked: 2026-12-12
+fix: data-stories §8 anomaly recipe; title: Three text-spacing fixes stalled on a taller hero.
 
 ### 1,705 brand-check runs, one merged PR: most give-ups blame the test gate, not the brand {#primer-brand-checker}
 
@@ -1048,6 +1213,15 @@ continuity: the contact sheet stays fixed while each step dims everything but on
 
 verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
 config: .github/workflows/self-care-primer-brand-checker.md
+
+#### Rank
+
+total: 95.5
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 3, memorability 3
+fingerprint: 6403f10501ec
+rubric: 1
+ranked: 2026-12-12
+fix: slide-patterns dense-grid archetype; title: The test gate blocks the brand fixes.
 
 ### Docs and discoverability {#docs-and-discoverability}
 
@@ -1115,6 +1289,16 @@ continuity: the pipeline and timeline stay fixed; run dots drop from one lane in
 verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
 config: .github/workflows/self-care-docs-maintainer.md
 
+#### Rank
+
+total: 81.8
+scores: thesis 3, arc 3, focus 1, encoding 2, evidence 3, voice 3, memorability 2
+fingerprint: ff31445af521
+rubric: 1
+ranked: 2026-12-12
+why: The dense dashboard and text competes for attention.
+fix: data-stories §8 one-message recipe; title: Small, fast docs fixes are getting merged.
+
 ### 13 spec fixes merged, a median 3.1 days after the code {#specs-maintainer}
 
 #### Summary
@@ -1165,6 +1349,15 @@ devices: highlight, annotation, direct-labels, reference-line, evidence-drill
 verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
 config: .github/workflows/self-care-specs-maintainer.md
 
+#### Rank
+
+total: 95.5
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 3, memorability 3
+fingerprint: ea40b348817d
+rubric: 1
+ranked: 2026-12-12
+fix: Emphasize the pre-draft wait and keep one representative example.
+
 ### 26 terms joined the glossary in a month, each cited to two sources {#glossary}
 
 #### Summary
@@ -1212,6 +1405,15 @@ continuity: the rule strip stays fixed while term chips appear by merge date; se
 
 verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
 config: .github/workflows/self-care-glossary.md
+
+#### Rank
+
+total: 81.8
+scores: thesis 2, arc 3, focus 2, encoding 3, evidence 2, voice 3, memorability 2
+fingerprint: 9ede2c14c096
+rubric: 1
+ranked: 2026-12-12
+fix: visual-language direct-label technique; title: Every new glossary term earns two sources.
 
 ### The discoverability auditor could not search issues: 17 of 27 runs ended incomplete, and no fix PR {#agent-discoverability}
 
@@ -1264,6 +1466,15 @@ continuity: the pipeline and two output lanes stay fixed; issue bars strike out 
 verified: 4534fb54ec7fae2d2a467b6d0692370fb93335d9 2026-12-11
 config: .github/workflows/self-care-agent-discoverability.md
 
+#### Rank
+
+total: 95.5
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 3, memorability 3
+fingerprint: aed297f88b8d
+rubric: 1
+ranked: 2026-12-12
+fix: data-stories §8 reveal recipe; title: The auditor's missing tool left 17 runs incomplete.
+
 ### Four of ten doc tasks route from llms.txt within two hops, and the auditor's own recount says three {#documentation-discoverability}
 
 #### Summary
@@ -1314,6 +1525,15 @@ continuity: the ten task rows, llms.txt hub and two-hop budget line stay fixed; 
 
 verified: 4534fb54ec7fae2d2a467b6d0692370fb93335d9 2026-12-11
 config: .github/workflows/self-care-documentation-discoverability.md
+
+#### Rank
+
+total: 90.9
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 2, voice 3, memorability 3
+fingerprint: f79a05bae81a
+rubric: 1
+ranked: 2026-12-12
+fix: slide-patterns anomaly archetype; title: The auditor's recount cuts successful routes to three.
 
 ### A projected four-minute saving on the docs build is still unadopted {#docs-build-time-investigator}
 
@@ -1366,6 +1586,15 @@ continuity: the same seconds axis holds the November baseline, the December runs
 verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
 config: .github/workflows/self-care-docs-build-time-investigator.md
 data: public/cracktro/refresh/docs-build-time-investigator.md
+
+#### Rank
+
+total: 87.9
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 2, voice 3, memorability 2
+fingerprint: a20a06f629e8
+rubric: 1
+ranked: 2026-12-12
+fix: visual-language common-scale technique; title: A projected build-time saving remains unadopted.
 
 ### Server and data {#server-and-data}
 
@@ -1429,6 +1658,15 @@ devices: highlight, direct-labels, annotation, evidence-drill
 verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
 config: .github/workflows/self-care-server-go-logging.md
 
+#### Rank
+
+total: 86.4
+scores: thesis 3, arc 2, focus 2, encoding 3, evidence 3, voice 3, memorability 2
+fingerprint: 55c1108cc856
+rubric: 1
+ranked: 2026-12-12
+fix: Build toward the contract-versus-actual scope as one sharp peak.
+
 ### All twenty-eight audit runs went green; thirteen changed the inventory {#data-acquisition-audit}
 
 #### Summary
@@ -1481,6 +1719,15 @@ verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
 config: .github/workflows/self-care-data-acquisition-audit.md
 data: public/cracktro/refresh/data-acquisition-audit.md
 
+#### Rank
+
+total: 90.9
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 2, voice 3, memorability 3
+fingerprint: 3dd4e0ed0f0f
+rubric: 1
+ranked: 2026-12-12
+fix: slide-patterns reveal archetype; title: Green runs didn't mean 28 inventory updates.
+
 ### Seven of twelve contract fixes pulled the Redis adapter back in line {#calesi-design-principles}
 
 #### Summary
@@ -1530,6 +1777,15 @@ devices: highlight, direct-labels, annotation, evidence-drill
 
 verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
 config: .github/workflows/self-care-calesi-design-principles.md
+
+#### Rank
+
+total: 90.9
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 2, voice 3, memorability 3
+fingerprint: c0ed964f1803
+rubric: 1
+ranked: 2026-12-12
+fix: visual-language direct-label technique; title: The shared test exposed Redis's quiet yes.
 
 ### 1,705 runs, no PR: the CLI worker lost its linter, then its compiler, then its patch {#cli-consistency}
 
@@ -1582,6 +1838,15 @@ devices: highlight, direct-labels, annotation, evidence-drill
 verified: 4534fb54ec7fae2d2a467b6d0692370fb93335d9 2026-12-11
 config: .github/workflows/self-care-cli-consistency.md
 
+#### Rank
+
+total: 95.5
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 3, memorability 3
+fingerprint: b18376852a30
+rubric: 1
+ranked: 2026-12-12
+fix: Use the journey archetype to simplify the dense replay panel.
+
 ### Three of four SOC 2 readiness fixes merged; two make server clients refuse redirects {#server-soc2}
 
 #### Summary
@@ -1632,6 +1897,16 @@ devices: highlight, annotation, direct-labels, evidence-drill
 verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
 config: .github/workflows/self-care-server-soc2.md
 
+#### Rank
+
+total: 80.3
+scores: thesis 3, arc 3, focus 1, encoding 2, evidence 2, voice 3, memorability 3
+fingerprint: 1278886a59d7
+rubric: 1
+ranked: 2026-12-12
+why: The 441-word final frame and multiple code excerpts compete with the central redirect-risk message.
+fix: slide-patterns before/after archetype; title: Two server clients now refuse redirects.
+
 ### A one-file docs worker caught two specs contradicting each other; the fix touched 11 files {#database-architecture}
 
 #### Summary
@@ -1681,6 +1956,15 @@ devices: highlight, annotation, direct-labels, evidence-drill
 
 verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
 config: .github/workflows/self-care-database-architecture.md
+
+#### Rank
+
+total: 87.9
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 2, voice 2, memorability 3
+fingerprint: e993c209552c
+rubric: 1
+ranked: 2026-12-12
+fix: data-stories §8 contradiction recipe; title: The worker exposed a conflict, not a verdict.
 
 ### Schema drift caught early is a one-line fix: two of three were exactly that {#dashboard-data-schema}
 
@@ -1733,6 +2017,15 @@ devices: annotation, highlight, direct-labels, evidence-drill
 
 verified: 4534fb54ec7fae2d2a467b6d0692370fb93335d9 2026-12-11
 config: .github/workflows/self-care-dashboard-data-schema.md
+
+#### Rank
+
+total: 84.8
+scores: thesis 3, arc 3, focus 2, encoding 2, evidence 2, voice 3, memorability 3
+fingerprint: 910b20a6ed6a
+rubric: 1
+ranked: 2026-12-12
+fix: visual-language proofreading-marks technique; title: Two of three fixes were one-line version corrections.
 
 ### Results {#results}
 
@@ -1793,6 +2086,15 @@ devices: direct-labels, highlight, annotation, evidence-drill
 verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
 config: .github/workflows/self-care-dashboard-debug-logging.md
 
+#### Rank
+
+total: 87.9
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 2, voice 3, memorability 2
+fingerprint: 23ad0c90d42f
+rubric: 1
+ranked: 2026-12-12
+fix: Apply the data-stories §8 flow recipe; title: Human review decides which agent drafts land.
+
 ### Policy keeps the agents’ reach to one repository {#self-care-guardrails}
 
 #### Summary
@@ -1834,6 +2136,15 @@ verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
 config: .github/workflows/cao.json
 config: .github/workflows/self-care.md
 config: .github/workflows/self-care-server-go-logging.md
+
+#### Rank
+
+total: 90.9
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 2, voice 3, memorability 3
+fingerprint: 1f36c5a3acfe
+rubric: 1
+ranked: 2026-12-12
+fix: Apply the slide-patterns boundary-map archetype; title: The live boundary keeps agents in one repository.
 
 ### Same 1,704 runs: fifty merges for one worker, none for another {#self-care-results}
 
@@ -1880,6 +2191,15 @@ devices: highlight, direct-labels, annotation, evidence-drill
 config: .github/workflows/self-care-code-improvement.md
 config: .github/workflows/self-care-cli-consistency.md
 config: .github/workflows/self-care.md
+
+#### Rank
+
+total: 72.7
+scores: thesis 3, arc 2, focus 2, encoding 2, evidence 2, voice 2, memorability 2
+fingerprint: 2bb6f09a978e
+rubric: 1
+ranked: 2026-12-12
+fix: Foreground the matched-run comparison and trim the all-worker inventory.
 
 ### Unblock five workers, then measure what stays merged {#cao-finale}
 
@@ -1930,3 +2250,12 @@ verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
 config: specs/value.md
 config: .github/workflows/self-care-agent-discoverability.md
 data: public/cracktro/refresh/cao-finale.md
+
+#### Rank
+
+total: 95.5
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 3, memorability 3
+fingerprint: c9a504547498
+rubric: 1
+ranked: 2026-12-12
+fix: slide-patterns handover-board archetype; title: Clear five blockers, then verify what survives.
