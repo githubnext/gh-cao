@@ -1,4 +1,4 @@
-// SelfCare pain points (selfcare band, build): Guide board, ring-loop variant.
+// SelfCare pain points (selfcare band, build): ranked unit chart (overview) + docs owners (detail).
 // Source-backed, not measured: the worker list in .github/workflows/self-care.md L115-136 at e1f901e; the
 // seven-way grouping is this deck's reading of each worker's one-line job. Counts are of named workers, not runs.
 window.CracktroDeck.slide({
@@ -6,55 +6,54 @@ window.CracktroDeck.slide({
   css: `
     .scp { --ac: #d2a8ff; color: #f0f6fc; }
     .scp header { position: absolute; top: 72px; left: 110px; right: 110px; }
-    .scp h2 { margin: 14px 0 0; max-width: 1560px; font: 750 60px/1.04 var(--display, var(--sans)); letter-spacing: -.03em; }
+    .scp h2 { margin: 14px 0 0; max-width: 1600px; font: 750 60px/1.04 var(--display, var(--sans)); letter-spacing: -.03em; }
     .scp h2 em { font-style: normal; color: #d2a8ff; }
     .scp .scp-board { position: absolute; left: 110px; top: 300px; width: 1700px; height: 560px; overflow: visible; }
     .scp text { fill: #c9d1d9; font: 500 20px var(--sans); }
-    .scp .t-k { fill: #8b949e; font: 600 16px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
-    .scp .t-b { fill: #f0f6fc; font: 700 25px var(--sans); }
-    .scp .t-m { fill: #9198a1; font: 500 18px var(--mono); }
-    .scp .t-n { fill: #f0f6fc; font: 750 24px var(--mono); }
-    .scp .t-c { fill: #f0f6fc; font: 750 30px var(--display, var(--sans)); }
-    .scp .ring { fill: none; stroke: #a371f733; stroke-width: 3; stroke-dasharray: 4 10; }
-    .scp .core { fill: #0d1117; stroke: #a371f7; stroke-width: 2; }
-    .scp .row rect.bg { fill: #0d1117; stroke: #30363d; stroke-width: 1.5; transition: fill .25s, stroke .25s; }
-    .scp .row { transition: opacity .4s; }
-    .scp .row.on rect.bg { fill: #a371f71f; stroke: #a371f7; }
-    .scp .wd { fill: #a371f7; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(.2);
+    .scp .scp-k { fill: #8b949e; font: 600 16px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+    .scp .scp-l { fill: #f0f6fc; font: 700 26px var(--sans); }
+    .scp .scp-n { fill: #f0f6fc; font: 750 28px var(--mono); }
+    .scp .scp-row { transition: opacity .4s; }
+    .scp .scp-row .fm-out { --c: #a371f7; }
+    .scp .scp-slot { fill: none; stroke: #30363d; stroke-width: 1.5; stroke-dasharray: 3 4; }
+    .scp .scp-u { fill: #a371f7; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(.2);
       transition: opacity .35s, transform .35s cubic-bezier(.2,.7,.2,1); }
-    .scp .cnt, .scp .tile-n { opacity: 0; transition: opacity .4s; }
-    .scp:not([data-beat="0"]) .wd { opacity: 1; transform: none; }
-    .scp:not([data-beat="0"]) .cnt, .scp:not([data-beat="0"]) .tile-n { opacity: 1; }
-    .scp[data-beat="2"] .row:not(.peak) { opacity: .32; }
-    .scp[data-beat="2"] .tile:not(.peak) { opacity: .32; }
-    .scp .tile { transition: opacity .4s; }
-    .scp .tile .fm-out { opacity: .72; transition: opacity .3s; }
-    .scp .tile.on .fm-out { opacity: 1; }
-    .scp .tile.on .fm-out rect { stroke: #eddeff; stroke-width: 3; }
-    .scp .fm-out { --c: #a371f7; }
-    .scp .rover { fill: #eddeff; filter: drop-shadow(0 0 8px #d2a8ff); }
-    .scp .peak-mark { opacity: 0; transition: opacity .5s; }
-    .scp[data-beat="2"] .peak-mark { opacity: 1; }
-    .scp .peak-mark text { fill: #eddeff; font: 750 26px var(--mono); }
-    .scp .strip { position: absolute; left: 110px; right: 110px; top: 878px; }
-    .scp .owners { margin: 0; min-height: 52px; color: #c9d1d9; font: 500 19px/1.35 var(--mono); }
-    .scp .owners b { color: #eddeff; font-family: var(--sans); font-weight: 700; }
-    .scp .msg { margin: 8px 0 0; min-height: 34px; font: 650 27px/1.2 var(--sans); color: #eddeff; opacity: 0; transition: opacity .4s; }
-    .scp:is([data-beat="2"], [data-beat="3"]) .msg { opacity: 1; }
+    .scp .scp-n { opacity: 0; transition: opacity .4s; }
+    .scp:not([data-beat="0"]) .scp-u { opacity: 1; transform: none; }
+    .scp:not([data-beat="0"]) .scp-n { opacity: 1; }
+    .scp .scp-row.peak .scp-u { fill: #d2a8ff; }
+    .scp .scp-row.low .scp-u { stroke: #eddeff; stroke-width: 0; transition: opacity .35s, transform .35s, stroke-width .35s; }
+    .scp[data-beat="3"] .scp-row.low .scp-u { stroke-width: 4; }
+    .scp[data-beat="2"] .scp-row:not(.peak) { opacity: .3; }
+    .scp .scp-hero, .scp .scp-link { opacity: 0; transition: opacity .5s; }
+    .scp:is([data-beat="2"], [data-beat="3"]) :is(.scp-hero, .scp-link) { opacity: 1; }
+    .scp .scp-link { fill: none; stroke: #d2a8ff; stroke-width: 2.5; }
+    .scp .scp-hero .scp-k { fill: #d2a8ff; }
+    .scp .scp-chip rect { fill: #a371f71f; stroke: #a371f7; stroke-width: 1.5; }
+    .scp .scp-chip .scp-w { fill: #f0f6fc; font: 700 22px var(--mono); }
+    .scp .scp-chip .scp-h { fill: #9198a1; font: 500 18px var(--sans); }
+    .scp .scp-chip { opacity: 0; transform: translateX(-12px); transition: opacity .35s, transform .35s; }
+    .scp:is([data-beat="2"], [data-beat="3"]) .scp-chip { opacity: 1; transform: none; }
+    .scp .scp-msg { position: absolute; left: 110px; right: 110px; top: 894px; margin: 0; font: 650 30px/1.2 var(--sans); color: #eddeff; opacity: 0; transition: opacity .4s; }
+    .scp[data-beat="3"] .scp-msg { opacity: 1; }
+    .scp .scp-msg b { color: #d2a8ff; }
     .scp .ck-measured { position: absolute; left: 110px; top: 988px; color: #9198a1; }
     body.light .scp .fm-out rect { fill: #ffffff; }
     body.light .scp .fm-out :is(path, use, svg) { fill: #6639ba; }
-    body.light .scp .row rect.bg, body.light .scp .core { fill: #ffffff; }
-    body.light .scp .row.on rect.bg { fill: #8250df1a; stroke: #8250df; }
     body.light .scp text { fill: #424a53; }
-    body.light .scp :is(.t-b, .t-n, .t-c) { fill: #1f2328; }
-    body.light .scp .t-m, body.light .scp .t-k { fill: #59636e; }
-    body.light .scp .wd { fill: #8250df; }
-    body.light .scp .rover { fill: #8250df; }
-    body.light .scp .tile.on .fm-out rect { stroke: #8250df; }
-    body.light .scp .peak-mark text { fill: #6639ba; }
-    body.light .scp :is(.owners, .msg) { color: #1f2328; }
-    body.light .scp .owners b, body.light .scp h2 em { color: #6639ba; }
+    body.light .scp :is(.scp-l, .scp-n) { fill: #1f2328; }
+    body.light .scp .scp-k { fill: #59636e; }
+    body.light .scp .scp-slot { stroke: #d1d9e0; }
+    body.light .scp .scp-u { fill: #8250df; }
+    body.light .scp .scp-row.peak .scp-u { fill: #6639ba; }
+    body.light .scp .scp-row.low .scp-u { stroke: #3e1f79; }
+    body.light .scp .scp-link { stroke: #8250df; }
+    body.light .scp .scp-hero .scp-k { fill: #6639ba; }
+    body.light .scp .scp-chip rect { fill: #8250df14; stroke: #8250df; }
+    body.light .scp .scp-chip .scp-w { fill: #1f2328; }
+    body.light .scp .scp-chip .scp-h { fill: #59636e; }
+    body.light .scp .scp-msg { color: #1f2328; }
+    body.light .scp .scp-msg b, body.light .scp h2 em { color: #6639ba; }
   `,
   build: ({ h, s, kicker }) => {
     const { aw } = window.CracktroDeck;
@@ -88,7 +87,7 @@ window.CracktroDeck.slide({
     const name = line => line.match(/self-care-([a-z0-9-]+)/)[1];
     // Seven drifts; each worker sits in exactly one, by the job its prompt line describes.
     const DRIFTS = [
-      { k: "Docs and specs fall behind", sym: "docs, specs, glossary, guides lag merged code", icon: "file", rows: [125, 136, 127, 122, 129, 128, 116, 126], evidence: { kind: "markdown", title: "Docs and specs fall behind: 8 named owners", file: ".github/workflows/self-care.md",
+      { k: "Docs and specs fall behind", icon: "file", rows: [125, 136, 127, 122, 129, 128, 116, 126], evidence: { kind: "markdown", title: "Docs and specs fall behind: 8 named owners", file: ".github/workflows/self-care.md",
         href: "https://github.com/githubnext/gh-cao/blob/e1f901e0d787aeea6f51c3172fcecb0ce17ee848/.github/workflows/self-care.md?plain=1#L116-L136", first: 116, mark: [116, 122, 125, 126, 127, 128, 129, 136],
         note: "The marked workers are the ones this slide groups under this drift; the grouping is the deck’s reading of their one-line jobs, not measured prevalence.",
         lines: [
@@ -114,7 +113,7 @@ window.CracktroDeck.slide({
           "- `self-care-server-soc2`: reassesses bounded Go server SOC 2 readiness daily when no PR from this worker remains open, publishes evidence, and proposes at most three compatible verified code fixes in one focused draft PR.",
           "- `self-care-specs-maintainer`: scans recently merged pull requests for behavior changes missing from the normative specifications and opens one focused draft pull request that fixes them in W3C specification style.",
         ] } },
-      { k: "Accessibility and UX regress", sym: "keyboard, contrast, Primer brand, journeys", icon: "globe", rows: [115, 132, 123], evidence: { kind: "markdown", title: "Accessibility and UX regress: 3 named owners", file: ".github/workflows/self-care.md",
+      { k: "Accessibility and UX regress", icon: "globe", rows: [115, 132, 123], evidence: { kind: "markdown", title: "Accessibility and UX regress: 3 named owners", file: ".github/workflows/self-care.md",
         href: "https://github.com/githubnext/gh-cao/blob/e1f901e0d787aeea6f51c3172fcecb0ce17ee848/.github/workflows/self-care.md?plain=1#L115-L132", first: 115, mark: [115, 123, 132],
         note: "The marked workers are the ones this slide groups under this drift; the grouping is the deck’s reading of their one-line jobs, not measured prevalence.",
         lines: [
@@ -137,7 +136,7 @@ window.CracktroDeck.slide({
           "- `self-care-pages-health`: audits every synthetic Pages demo view under desktop, mobile, and low-bandwidth profiles and opens a focused draft PR with validated JavaScript quick wins; demo UI evidence does not establish operational freshness or completeness.",
           "- `self-care-primer-brand-checker`: audits the dashboard against retrieved Primer brand guidance and opens one focused draft pull request when an evidenced presentational fix is available.",
         ] } },
-      { k: "Pages and builds slow down", sym: "Lighthouse traces, Pages demo, docs build", icon: "stopwatch", rows: [120, 124, 131], evidence: { kind: "markdown", title: "Pages and builds slow down: 3 named owners", file: ".github/workflows/self-care.md",
+      { k: "Pages and builds slow down", icon: "stopwatch", rows: [120, 124, 131], evidence: { kind: "markdown", title: "Pages and builds slow down: 3 named owners", file: ".github/workflows/self-care.md",
         href: "https://github.com/githubnext/gh-cao/blob/e1f901e0d787aeea6f51c3172fcecb0ce17ee848/.github/workflows/self-care.md?plain=1#L120-L131", first: 120, mark: [120, 124, 131],
         note: "The marked workers are the ones this slide groups under this drift; the grouping is the deck’s reading of their one-line jobs, not measured prevalence.",
         lines: [
@@ -154,7 +153,7 @@ window.CracktroDeck.slide({
           "- `self-care-dashboard-language-refactor`: replaces one over-specialized dashboard view with tested reusable subcomponents configured through Dashboard Language and opens one focused draft pull request.",
           "- `self-care-pages-health`: audits every synthetic Pages demo view under desktop, mobile, and low-bandwidth profiles and opens a focused draft PR with validated JavaScript quick wins; demo UI evidence does not establish operational freshness or completeness.",
         ] } },
-      { k: "Imperative UI creeps in", sym: "one-off DOM code instead of reusable views", icon: "package", rows: [119, 130, 133], evidence: { kind: "markdown", title: "Imperative UI creeps in: 3 named owners", file: ".github/workflows/self-care.md",
+      { k: "Imperative UI creeps in", icon: "package", rows: [119, 130, 133], evidence: { kind: "markdown", title: "Imperative UI creeps in: 3 named owners", file: ".github/workflows/self-care.md",
         href: "https://github.com/githubnext/gh-cao/blob/e1f901e0d787aeea6f51c3172fcecb0ce17ee848/.github/workflows/self-care.md?plain=1#L119-L133", first: 119, mark: [119, 130, 133],
         note: "The marked workers are the ones this slide groups under this drift; the grouping is the deck’s reading of their one-line jobs, not measured prevalence.",
         lines: [
@@ -174,7 +173,7 @@ window.CracktroDeck.slide({
           "- `self-care-primer-brand-checker`: audits the dashboard against retrieved Primer brand guidance and opens one focused draft pull request when an evidenced presentational fix is available.",
           "- `self-care-reactive-ui-expert`: maintains the reactive UI skill, migrates JavaScript-produced view sources to request-scoped dashboard queries, reviews recent dashboard JavaScript changes, and replaces evidenced imperative DOM updates with owned reactive elements, data binding, and effects.",
         ] } },
-      { k: "Logging goes dark", sym: "dashboard JS and Go server lack safe logs", icon: "comment", rows: [121, 134], evidence: { kind: "markdown", title: "Logging goes dark: 2 named owners", file: ".github/workflows/self-care.md",
+      { k: "Logging goes dark", icon: "comment", rows: [121, 134], evidence: { kind: "markdown", title: "Logging goes dark: 2 named owners", file: ".github/workflows/self-care.md",
         href: "https://github.com/githubnext/gh-cao/blob/e1f901e0d787aeea6f51c3172fcecb0ce17ee848/.github/workflows/self-care.md?plain=1#L121-L134", first: 121, mark: [121, 134],
         note: "The marked workers are the ones this slide groups under this drift; the grouping is the deck’s reading of their one-line jobs, not measured prevalence.",
         lines: [
@@ -193,7 +192,7 @@ window.CracktroDeck.slide({
           "- `self-care-reactive-ui-expert`: maintains the reactive UI skill, migrates JavaScript-produced view sources to request-scoped dashboard queries, reviews recent dashboard JavaScript changes, and replaces evidenced imperative DOM updates with owned reactive elements, data binding, and effects.",
           "- `self-care-server-go-logging`: refactors one Go server subsystem with privacy-preserving internal logging and focused unit tests that use real code without mocks, then opens one focused draft pull request.",
         ] } },
-      { k: "Boundaries and SOC 2 slip", sym: "adapters leak past contracts; controls drift", icon: "shieldCheck", rows: [117, 135], evidence: { kind: "markdown", title: "Boundaries and SOC 2 slip: 2 named owners", file: ".github/workflows/self-care.md",
+      { k: "Boundaries and SOC 2 slip", icon: "shieldCheck", rows: [117, 135], evidence: { kind: "markdown", title: "Boundaries and SOC 2 slip: 2 named owners", file: ".github/workflows/self-care.md",
         href: "https://github.com/githubnext/gh-cao/blob/e1f901e0d787aeea6f51c3172fcecb0ce17ee848/.github/workflows/self-care.md?plain=1#L117-L135", first: 117, mark: [117, 135],
         note: "The marked workers are the ones this slide groups under this drift; the grouping is the deck’s reading of their one-line jobs, not measured prevalence.",
         lines: [
@@ -217,7 +216,7 @@ window.CracktroDeck.slide({
           "- `self-care-server-go-logging`: refactors one Go server subsystem with privacy-preserving internal logging and focused unit tests that use real code without mocks, then opens one focused draft pull request.",
           "- `self-care-server-soc2`: reassesses bounded Go server SOC 2 readiness daily when no PR from this worker remains open, publishes evidence, and proposes at most three compatible verified code fixes in one focused draft PR.",
         ] } },
-      { k: "CLI commands duplicate", sym: "runtime, operator CLI, server, services", icon: "tasklist", rows: [118], evidence: { kind: "markdown", title: "CLI commands duplicate: 1 named owner", file: ".github/workflows/self-care.md",
+      { k: "CLI commands duplicate", icon: "tasklist", rows: [118], evidence: { kind: "markdown", title: "CLI commands duplicate: 1 named owner", file: ".github/workflows/self-care.md",
         href: "https://github.com/githubnext/gh-cao/blob/e1f901e0d787aeea6f51c3172fcecb0ce17ee848/.github/workflows/self-care.md?plain=1#L118", first: 118, mark: [118],
         note: "The marked workers are the ones this slide groups under this drift; the grouping is the deck’s reading of their one-line jobs, not measured prevalence.",
         lines: [
@@ -227,91 +226,61 @@ window.CracktroDeck.slide({
     const TOTAL = DRIFTS.reduce((n, d) => n + d.rows.length, 0);
     if (TOTAL !== 22 || LINES.length !== 22) throw new Error("self-care-pain-points: expected 22 workers");
 
-    const CX = 290, CY = 280, R = 205, RX = 640, RW = 1060, RH = 66, DX = 1330;
-    const ang = i => -Math.PI / 2 + (i * 2 * Math.PI) / DRIFTS.length;
-    const tiles = [], rows = [];
+    // What each docs owner keeps current, paraphrased from its job line above.
+    const HINT = { "docs-maintainer": "docs vs merged PRs", "specs-maintainer": "normative specs", glossary: "terms vs merged code",
+      "dashboard-data-schema": "data-model spec", "database-architecture": "architecture guide",
+      "data-acquisition-audit": "acquisition audit", "agent-discoverability": "/cao/ agent routes",
+      "documentation-discoverability": "llms.txt routing" };
+    const PITCH = 78, RH = 64, UX = 520, US = 40, UG = 8, HX = 1030, CH = 52, CP = 60;
     const board = aw.svg({ cls: "scp-board", viewBox: "0 0 1700 560",
-      label: `Seven kinds of drift around the gh-cao repository, each with named SelfCare workers: ${DRIFTS.map(d => `${d.k}, ${d.rows.length}`).join("; ")}` },
-      s("circle", { class: "ring", cx: CX, cy: CY, r: R }),
-      s("circle", { class: "core", cx: CX, cy: CY, r: 92 }),
-      aw.icon("repo", CX, CY - 34, 34, "#d2a8ff"),
-      s("text", { class: "t-c", x: CX, y: CY + 14, "text-anchor": "middle" }, "gh-cao"),
-      s("text", { class: "t-m", x: CX, y: CY + 44, "text-anchor": "middle" }, "one live repo"),
-      s("text", { class: "t-k", x: RX, y: -12 }, "drift · what goes wrong"),
-      s("text", { class: "t-k", x: DX, y: -12 }, "named owners"));
+      label: `Unit chart, one square per SelfCare worker, ranked by drift: ${DRIFTS.map(d => `${d.k}, ${d.rows.length}`).join("; ")}. Detail: the eight documentation owners.` },
+      s("text", { class: "scp-k", x: 0, y: -14 }, "drift · what goes wrong"),
+      s("text", { class: "scp-k", x: UX, y: -14 }, "named owners · one square per worker"));
     DRIFTS.forEach((d, i) => {
-      const x = CX + R * Math.cos(ang(i)), y = CY + R * Math.sin(ang(i));
-      const g = s("g", { class: `tile${i === 0 ? " peak" : ""}` },
-        aw.box({ cls: "on", x, y, icon: d.icon, evidence: d.evidence }),
-        s("text", { class: "t-n tile-n", x: x + (Math.cos(ang(i)) >= -0.01 ? 44 : -44), y: y + 8, "text-anchor": Math.cos(ang(i)) >= -0.01 ? "start" : "end" }, String(d.rows.length)));
-      board.append(g); tiles.push({ g, a: ang(i) });
-      const y0 = 8 + i * 79;
-      const dots = d.rows.map((_, j) => s("circle", { class: "wd", cx: DX + 12 + j * 27, cy: y0 + RH / 2, r: 10, style: `transition-delay: ${(i * 3 + j) * 18}ms` }));
-      const r = s("g", { class: `row${i === 0 ? " peak" : ""}` },
-        s("rect", { class: "bg", x: RX, y: y0, width: RW, height: RH, rx: 10 }),
-        aw.icon(d.icon, RX + 36, y0 + RH / 2, 28, "#d2a8ff"),
-        s("text", { class: "t-b", x: RX + 70, y: y0 + 29 }, d.k),
-        s("text", { class: "t-m", x: RX + 70, y: y0 + 54 }, d.sym),
-        ...dots,
-        s("text", { class: "t-n cnt", x: DX + 12 + d.rows.length * 27 + 4, y: y0 + RH / 2 + 8 }, String(d.rows.length)));
-      board.append(r); rows.push(r);
+      const y0 = i * PITCH, cy = y0 + RH / 2;
+      const slots = d.rows.map((_, j) => s("rect", { class: "scp-slot", x: UX + j * (US + UG), y: cy - US / 2, width: US, height: US, rx: 6 }));
+      const units = d.rows.map((_, j) => s("rect", { class: "scp-u", x: UX + j * (US + UG), y: cy - US / 2, width: US, height: US, rx: 6, style: `transition-delay: ${(i * 3 + j) * 28}ms` }));
+      board.append(s("g", { class: `scp-row${i === 0 ? " peak" : i === DRIFTS.length - 1 ? " low" : ""}` },
+        aw.box({ cls: "on", x: 28, y: cy, icon: d.icon, evidence: d.evidence }),
+        s("text", { class: "scp-l", x: 76, y: cy + 9 }, d.k),
+        ...slots, ...units,
+        s("text", { class: "scp-n", x: UX + d.rows.length * (US + UG) + 8, y: cy + 10 }, String(d.rows.length))));
     });
-    board.append(s("g", { class: "peak-mark" },
-      s("text", { x: DX + 12 + 8 * 27 + 50, y: 8 + RH / 2 + 9 }, "of 22")));
-    const rover = s("circle", { class: "rover", r: 9 });
-    board.append(rover);
+    const docs = DRIFTS[0], hy = 34;
+    const rowEnd = UX + docs.rows.length * (US + UG) + 52;
+    board.append(s("path", { class: "scp-link", d: `M${rowEnd} ${RH / 2} H${HX - 40} V${hy + CH / 2} H${HX - 8}` }));
+    board.append(s("g", { class: "scp-hero" },
+      s("text", { class: "scp-k", x: HX, y: -14 }, `the peak · ${docs.rows.length} of ${TOTAL} keep docs current`),
+      ...docs.rows.map((n, j) => {
+        const w = name(LINES[n - FIRST]), y = hy + j * CP;
+        return s("g", { class: "scp-chip", style: `transition-delay: ${120 + j * 60}ms` },
+          s("rect", { x: HX, y, width: 670, height: CH, rx: 10 }),
+          s("text", { class: "scp-w", x: HX + 20, y: y + 34 }, w),
+          s("text", { class: "scp-h", x: HX + 650, y: y + 33, "text-anchor": "end" }, HINT[w]));
+      })));
 
-    const owners = h("p", { class: "owners" });
-    const msg = h("p", { class: "msg" });
-    const MSG = {
-      2: "Eight of the 22 owners guard documentation; CLI duplication has exactly one.",
-      3: "19 of 22 owners are told to open one focused draft PR, issue or fix at a time — never a batch.",
-    };
     const el = h("section", { class: "slide scp", "data-beat": "0" },
       h("header", {},
         kicker("Self-care · why a campaign · prompt worker list"),
-        h("h2", {}, "Seven kinds of drift, each with a named owner — ", h("em", {}, "eight of 22 guard the docs"))),
+        h("h2", {}, h("em", {}, "Eight of 22 workers guard the docs"), " — no other drift has more than three")),
       board,
-      h("div", { class: "strip" }, owners, msg),
+      h("p", { class: "scp-msg" }, "Every drift has a named owner — ", h("b", {}, "CLI duplication has exactly one.")),
       h("p", { class: "ck-measured" }, `SOURCE · self-care.md L115–136 @ ${SHA.slice(0, 7)} · seven-way grouping is this deck's reading · intent, not measured prevalence`));
 
     const LAST = 3;
-    let beat = 0, still = false, active = -1;
-    const setActive = i => {
-      if (i === active) return;
-      active = i;
-      rows.forEach((r, j) => r.classList.toggle("on", j === i));
-      tiles.forEach((t, j) => t.g.classList.toggle("on", j === i));
-      const d = DRIFTS[i];
-      owners.replaceChildren(h("b", {}, `${d.k}: `), d.rows.map(n => name(LINES[n - FIRST])).join(" · "));
-    };
-    const park = a => { rover.setAttribute("cx", CX + (R - 54) * Math.cos(a)); rover.setAttribute("cy", CY + (R - 54) * Math.sin(a)); };
-    const show = () => {
-      el.dataset.beat = String(beat);
-      msg.textContent = MSG[beat] || "";
-      if (beat === 2 || still || window.CracktroDeck.reducedMotion()) { setActive(0); park(tiles[0].a); }
-    };
-    const go = n => { beat = Math.max(0, Math.min(LAST, n)); show(); };
-    setActive(0); park(tiles[0].a);
+    let beat = 0;
+    const go = n => { beat = Math.max(0, Math.min(LAST, n)); el.dataset.beat = String(beat); };
     return {
       group: "selfcare",
-      notes: "What: The ring is one round of the repository: seven kinds of drift sit around gh-cao, and the list on the right names the SelfCare workers that own each one. Click any ring tile to see the marked worker lines from the prompt.\n" +
-        "Why: A busy repository decays in several directions at once — docs lag code, pages slow down, UI turns imperative — and nobody owns all of it. The prompt gives each of 22 workers exactly one job; documentation alone gets eight owners, CLI duplication one. The seven-way grouping is ours, and this is intent, not measured prevalence.\n" +
-        "When: Use this map when you add a worker: name the drift it owns, then check it is not already covered.",
+      notes: "What: Each row is one kind of drift the SelfCare prompt assigns an owner to; each square is one of its 22 workers. The docs row is the peak, and the panel names its eight owners and what each keeps current. Click a row icon to see the marked worker lines from the prompt.\n" +
+        "Why: A busy repository decays in several directions at once, and documentation decays fastest because every merged change can make it wrong. That is why eight workers watch docs, specs, the glossary and discoverability while no other drift has more than three, and CLI duplication has one. The seven-way grouping is ours; this is intent, not measured prevalence.\n" +
+        "When: Use this map when you add a worker: name the drift it owns, then check whether that row already has enough owners.",
       el,
-      enter: dir => { still = false; go(dir < 0 ? LAST : 0); },
-      leave: () => { still = false; },
+      enter: dir => go(dir < 0 ? LAST : 0),
       onNext: () => { if (beat >= LAST) return false; go(beat + 1); return true; },
       onPrev: () => { if (beat <= 0) return false; go(beat - 1); return true; },
       steps: () => [beat, LAST],
-      still: () => { still = true; go(LAST); },
-      tick: time => {
-        if (still || beat === 2 || window.CracktroDeck.reducedMotion()) return;
-        const turn = (time / 14000) % 1;
-        const a = -Math.PI / 2 + turn * 2 * Math.PI;
-        park(a);
-        setActive(Math.round(turn * DRIFTS.length) % DRIFTS.length);
-      },
+      still: () => go(LAST),
     };
   },
 });

@@ -458,32 +458,32 @@ devices: highlight, annotation, reference-line, evidence-drill
 config: .github/workflows/self-care-dashboard-debug-logging.md
 config: .github/workflows/self-care.md
 
-### Seven kinds of drift, each with a named owner — eight of 22 guard the docs {#self-care-pain-points}
+### Eight of 22 workers guard the docs — no other drift has more than three {#self-care-pain-points}
 
 #### Summary
 
-The SelfCare prompt gives each of its 22 workers one job against the live gh-cao repository. Read together, those jobs cover seven recurring kinds of drift — docs and specs, accessibility and UX, page and build speed, imperative UI, logging, service boundaries and SOC 2, and CLI duplication. Documentation has eight named owners; CLI duplication has one. This is prompt intent, not measured prevalence.
+The SelfCare prompt gives each of its 22 workers one job against the live gh-cao repository. Read together, those jobs cover seven recurring kinds of drift. Documentation has eight named owners, keeping docs, specs, the glossary, the data-model and architecture guides, the acquisition audit and two discoverability entry points current; no other drift has more than three, and CLI duplication has one. This is prompt intent, not measured prevalence.
 
 #### Keywords
 
-CAO, Self-care, SelfCare workers, drift, documentation drift, accessibility, performance, logging, SOC 2, CLI consistency, Guide board, unit chart
+CAO, Self-care, SelfCare workers, drift, documentation drift, accessibility, performance, logging, SOC 2, CLI consistency, unit chart, overview to detail
 
 #### Captions
 
 - Why run a self-care campaign at all?
 - A live repository drifts in seven directions at once, and the SelfCare prompt names an owner for each one.
-- Which drift gets the most attention?
-- Documentation: eight of the 22 workers guard docs, specs, the glossary and discoverability. CLI duplication has exactly one.
+- Which drift gets the most owners?
+- Documentation: eight of the 22 workers keep docs, specs, the glossary and discoverability current, because every merged change can make them wrong. No other drift has more than three.
 - What does an owner do?
-- Nineteen of the 22 job lines ask for one thing at a time: one focused draft pull request, issue or fix, never a batch.
+- Nineteen of the 22 job lines ask for one focused draft pull request, issue or fix at a time, never a batch; CLI duplication has exactly one owner.
 - The seven-way grouping is this deck's reading of the worker list, not a measure of how often each drift occurs.
 
 #### Steps
 
-- Seven kinds of drift ring the repository.
-- Each drift fills with its named owners, one dot per worker.
-- Documentation stands out: eight of 22.
-- Every drift has an owner, and 19 of 22 are told to open one focused change at a time.
+- Seven kinds of drift, each with empty owner slots.
+- One square per worker fills each row: 8, 3, 3, 3, 2, 2, 1.
+- Documentation is the peak: its eight owners are named, with what each keeps current.
+- Every drift has a named owner; CLI duplication has exactly one.
 
 #### Reading
 
@@ -492,11 +492,11 @@ CAO, Self-care, SelfCare workers, drift, documentation drift, accessibility, per
 #### Visualization
 
 slide-type: guide
-analytical-intent: part-to-whole, comparison
+analytical-intent: part-to-whole, ranking
 narrative-pattern: overview-to-detail, reveal
-techniques: unit-chart, flow-diagram
+techniques: unit-chart, bar-chart
 composition: juxtaposed
-animation: progressive-reveal, outcome-loop
+animation: progressive-reveal
 devices: highlight, direct-labels, annotation, evidence-drill
 
 #### Evidence
