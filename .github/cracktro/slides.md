@@ -1535,29 +1535,32 @@ config: .github/workflows/self-care-calesi-design-principles.md
 
 #### Summary
 
-The CLI-consistency worker opened no PR from November 11 to December 11: 145 of 1,705 runs succeeded; failure reports name a missing golangci-lint (12), a denied gh-aw compiler (10), and on December 11 a 4-file patch rejected by the allowed-files check.
+The CLI-consistency worker opened no PR from November 11 to December 11 (145 of 1,705 runs succeeded): each blocker got it one wall further along its own checklist, from a missing golangci-lint at check 2 (12 reports) to a denied gh-aw compiler at check 3 (10) to a 4-file patch rejected after the agent at check 5 on December 11.
+
 
 #### Keywords
 
-CAO, Server and data, self-care-cli-consistency, SelfCare / CLI Consistency, gh cao, cao-dashboard, golangci-lint, gh-aw compiler, npm run compile, tool policy, allowed-files, safe_outputs, create_pull_request, report_incomplete, failure report, scenario console, show evidence
+CAO, Server and data, self-care-cli-consistency, SelfCare / CLI Consistency, gh cao, cao-dashboard, golangci-lint, gh-aw compiler, npm run compile, tool policy, allowed-files, safe_outputs, create_pull_request, report_incomplete, failure report, blocker ladder, scenario console, show evidence
 
 #### Captions
 
 - Why has the CLI worker not opened a single pull request this month?
-- In mid-November it could not find its linter. Its own prompt says missing tooling is a blocker, not permission to skip, so twelve times it stopped and said so.
-- And once the linter complaints stopped?
-- The next wall was the workflow compiler that any Markdown change needs. Installing it was denied by tool policy, so ten more times it put its edits back and reported.
-- Did it ever get all the way through?
-- Once, on December eleventh. It worked around the install, finished a four-file migration and asked for a pull request, and the safe-output check rejected the files as out of bounds, even though the allowed list appears to name them. That issue is still open.
+- In mid-November it stalled at check two. The linter was unavailable, and its own prompt says missing tooling is a blocker, not permission to skip. Twelve reports say so.
+- So it got stuck at the same place all month?
+- No, it kept getting further. From late November the wall moved one check on: Markdown changes need the gh-aw compiler, and tool policy refused to install it. Ten more reports, edits put back each time.
+- Did it ever reach the end?
+- Once, on December eleventh. It worked around the install, finished a four-file migration and asked for a pull request. Then the check that runs after the agent rejected the files, although the allowed list appears to name them. That issue is still open.
 - What should we take from it?
-- The worker obeyed every rule and still produced nothing for a month, because each rule depended on something outside its control. Runs are not work, and its only merged change, #19824, shows what a pass looks like.
+- Each wall it cleared exposed the next, so a month of obedient runs produced nothing. Fixing one blocker is not enough, and runs are not work: its only merged change, #19824, is what a pass looks like.
+
 
 #### Steps
 
-- November 19: the scenario console replays run 44463955368; the terminal shows golangci-lint unavailable, check 2 of the five-step checklist stamps MISSING, then report_incomplete with the agent's reason and no PR.
-- December 1: run 46598785353 needs npm run compile; installing gh-aw v1.4.2 is denied by tool policy, check 3 stamps DENIED, edits are restored and the worker reports incomplete.
-- December 11 (peak): run 48739679998 sidesteps the install, calls create_pull_request, and the safe_outputs job stamps check 5 REJECTED for 4 files the allowed globs appear to list; a dated strip of all 41 failure reports appears: 12 linter Nov 13–27, 10 compiler Nov 28–Dec 9, the Dec 4–8 outage gap, 1 patch, 0 PRs.
-- Limits: 145 of 1,705 runs succeeded; runs are not work and reasons are agent-declared; the workflow installs golangci-lint before the agent (L138), so why it was missing is open. #19824 shows a passing dispatch. The three dispatch cards stay clickable to replay.
+- Nov 13–27: the first ladder bar stops at a red wall on check 2 (golangci-lint, MISSING) beside 12 report squares; the terminal replays run 44463955368 ending in report_incomplete with the agent's reason; the pull request column reads none and the panel shows 0 PRs.
+- Nov 28–Dec 9: a second bar grows one check further to a wall on check 3 (npm run compile, DENIED) beside 10 squares; the terminal replays run 46598785353: gh-aw v1.4.2 install denied, edits restored.
+- December 11 (peak): the third bar runs past every agent check, noting the sidestepped install, into the shaded after-the-agent column and hits check 5 (allowed files, REJECTED); the terminal replays run 48739679998 and the 4 rejected paths; the pull request column stays empty.
+- Limits: the panel adds that 145 of 1,705 runs succeeded and runs are not work, reasons are agent-declared, golangci-lint is installed before the agent (L138) so why it was missing is open, no runs Dec 4–8, and 18 more reports give other reasons or none; #19824 shows a pass. Each row stays clickable to replay its dispatch.
+
 
 #### Reading
 
@@ -1565,13 +1568,14 @@ deck
 
 #### Visualization
 
-slide-type: diagram
-analytical-intent: flow, temporal
+slide-type: data
+analytical-intent: comparison, temporal
 narrative-pattern: journey, anomaly
-techniques: flow-diagram, timeline, code-listing
+techniques: bar-chart, unit-chart, code-listing
 composition: panels
-animation: progressive-reveal
+animation: staged-transition, progressive-reveal
 devices: highlight, direct-labels, annotation, evidence-drill
+
 
 #### Evidence
 
