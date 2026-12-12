@@ -11,7 +11,7 @@
 
 import { webMCPManifestForDashboard } from './manifest.js';
 import { isSafeHttpsUrl } from '../components/ui-primitives.js';
-import { createDebug } from '../debug.js';
+import { createDebug, diagnosticErrorName } from '../debug.js';
 
 const DEFAULT_ROW_LIMIT = 20;
 
@@ -204,8 +204,9 @@ export function startDashboardWebMCP(browserDocument, options) {
     const route = dashboardRouteForTool(tool, resolved.routeParameters);
     try {
       options.navigate?.(route);
-    } catch {
+    } catch (error) {
       // Navigation is a presentation courtesy; the projection below is authoritative.
+      debugRuntime({ event: 'navigation-failed', tool: tool.name, page: tool.pageId, errorName: diagnosticErrorName(error) });
     }
     const controller = new AbortController();
     // The agent may cancel the invocation mid-flight; forward that to the query.
@@ -274,8 +275,9 @@ export function startDashboardWebMCP(browserDocument, options) {
       // Registration rejects when the `tools` permissions policy is disabled.
       // Drop the entry so a later refresh can retry instead of reporting a tool
       // the agent cannot see, and never surface an unhandled rejection.
-      Promise.resolve(registration).catch(() => {
+      Promise.resolve(registration).catch((error) => {
         if (registered.get(tool.name) === entry) registered.delete(tool.name);
+        debugRuntime({ event: 'registration-rejected', tool: tool.name, errorName: diagnosticErrorName(error) });
       });
     }
     debugRuntime({ event: 'refreshed', toolCount: registered.size });

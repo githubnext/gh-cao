@@ -34,6 +34,7 @@ func TestHistoryFileReadLabelsInSession(t *testing.T) {
 					Data struct {
 						ToolCallID string
 						ToolName   string
+						AgentID    string
 						Success    bool
 						DurationMs int
 					}
@@ -42,6 +43,9 @@ func TestHistoryFileReadLabelsInSession(t *testing.T) {
 					t.Fatal(err)
 				}
 				data := event.Data
+				if data.AgentID != "" {
+					continue
+				}
 				switch event.Type {
 				case "tool.execution_start":
 					if data.ToolName == "view" {

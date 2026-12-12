@@ -27,12 +27,12 @@ func TestHistoryNonShellCapacityDistribution(t *testing.T) {
 			for line := range bytes.Lines(trace) {
 				var event struct {
 					Type string
-					Data struct{ ToolName string }
+					Data struct{ ToolName, AgentID string }
 				}
 				if err := json.Unmarshal(line, &event); err != nil {
 					t.Fatal(err)
 				}
-				if event.Type == "tool.execution_start" {
+				if event.Type == "tool.execution_start" && event.Data.AgentID == "" {
 					tools++
 					switch event.Data.ToolName {
 					case historyFileReadTool, historyOtherLocal:

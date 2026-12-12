@@ -254,7 +254,7 @@ func (r Reporter) Snapshot(ctx context.Context) (Status, error) {
 	}
 	status.Backfill = state.Phase
 	status.BackfillFailures = state.EnumerationFailures
-	status.BackfillRunTasks = state.QueuedRunTasks
+	status.BackfillRunTasks = backfillAdmittedTasks(state)
 	active, err := r.Data.State(ctx)
 	if err != nil {
 		return status, err
@@ -304,4 +304,12 @@ func parseHealthTime(value string) (time.Time, bool) {
 	}
 	parsed, err := time.Parse(time.RFC3339Nano, value)
 	return parsed, err == nil
+}
+
+// backfillAdmittedTasks totals the historical work a cold start admitted. The
+// legacy collector admits one task per workflow run, while the native collector
+// admits one run-enumeration task per repository that later fans out into run
+// tasks; both are backfill admission and neither may be reported as zero.
+func backfillAdmittedTasks(state BackfillState) int {
+	return state.QueuedRunTasks + state.QueuedEnumerations
 }

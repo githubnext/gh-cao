@@ -25,6 +25,10 @@ type History struct {
 	// ArtifactRetentionDays overrides the public-repository default of 90 days
 	// for artifacts and Actions logs, evaluated at AsOf.
 	ArtifactRetentionDays int `json:"artifact_retention_days,omitempty"`
+	// RerunWithoutUsageID selects one historical run whose failed first
+	// attempt has usage and whose second attempt is cancelled before the agent.
+	// Zero disables this fixture; it does not model a population rerun rate.
+	RerunWithoutUsageID int64 `json:"rerun_without_usage_id,omitempty"`
 }
 
 func (h History) Validate(repositories int) error {
@@ -34,6 +38,9 @@ func (h History) Validate(repositories int) error {
 	}
 	if h.ArtifactRetentionDays < 0 || h.ArtifactRetentionDays > defaultArtifactRetentionDays {
 		return errors.New("synthetic history artifact_retention_days must be between 0 and 90 (0 uses the default)")
+	}
+	if h.RerunWithoutUsageID < 0 || h.RerunWithoutUsageID > int64(repositories*h.Days*h.RunsPerDay) {
+		return errors.New("synthetic history rerun_without_usage_id must refer to a historical run (0 disables it)")
 	}
 	if _, err := time.Parse(time.RFC3339, h.AsOf); err != nil {
 		return errors.New("synthetic history as_of must be an RFC3339 timestamp")
@@ -58,6 +65,8 @@ type HistoricalRun struct {
 	CreatedAt  time.Time `json:"created_at"`
 	Status     string    `json:"status"`
 	Conclusion *string   `json:"conclusion"`
+	// Only the cancelled rerun starts later than the parent run creation.
+	rerunStartedAt time.Time
 }
 
 // historyCompletionLag keeps the newest run's start far enough before AsOf that
@@ -78,6 +87,15 @@ func (s Scenario) HistoricalRun(repository, offset int) HistoricalRun {
 	created := h.runTime(asOf, offset)
 	id := int64(repository*h.Days*h.RunsPerDay + offset + 1)
 	run := HistoricalRun{ID: id, Attempt: 1, CreatedAt: created, Status: "completed"}
+	if id == h.RerunWithoutUsageID {
+		run.Attempt = 2
+		run.Conclusion = new("cancelled")
+		// Keep the same run creation time and revision, with the rerun after
+		// the first agent completes. No agent runs on the second attempt.
+		completion := historyRunUpdatedAt(run.firstAttempt(), s.Seed)
+		run.rerunStartedAt = completion.Truncate(time.Second).Add(time.Second)
+		return run
+	}
 	// Empirical simulation weights from ten equally weighted workflows. Keep
 	// the draw independent of the PRNG that generates session length and cost.
 	rng := rand.New(rand.NewPCG(^uint64(s.Seed), uint64(id))) // #nosec G115,G404 -- synthetic workload.
@@ -263,7 +281,7 @@ func (s Scenario) nativeRun(index int, run HistoricalRun, sha string) map[string
 	repository := s.historyRepositoryName(index)
 	return map[string]any{
 		"id": run.ID, "run_attempt": run.Attempt, "created_at": run.CreatedAt, "updated_at": historyRunUpdatedAt(run, s.Seed),
-		"run_started_at": run.CreatedAt, "html_url": fmt.Sprintf("https://github.com/%s/actions/runs/%d", repository, run.ID),
+		"run_started_at": run.startedAt(), "html_url": fmt.Sprintf("https://github.com/%s/actions/runs/%d", repository, run.ID),
 		"status": run.Status, "conclusion": run.Conclusion, "path": historyWorkflowPath, "workflow_id": historyWorkflowID,
 		"event": "schedule", "head_sha": sha,
 		"repository": map[string]any{"full_name": repository},
@@ -317,12 +335,14 @@ func (s Scenario) historyRunByID(repository, rawID string) (int, int, Historical
 	return index, offset, run, strconv.FormatInt(run.ID, 10) == rawID
 }
 
-// A nil rawAttempt selects the run detail. Exact attempt requests must match
-// the canonical attempt number, including rejecting an empty path segment.
+// A nil rawAttempt selects the latest attempt, as does GitHub run detail.
 func (s Scenario) serveHistoryRunDetail(writer http.ResponseWriter, request *http.Request, repository, rawID string, rawAttempt *string) {
 	writer.Header().Set("Content-Type", "application/json")
 	index, offset, run, ok := s.historyRunByID(repository, rawID)
-	if !ok || (rawAttempt != nil && *rawAttempt != strconv.Itoa(run.Attempt)) {
+	if ok && rawAttempt != nil {
+		run, ok = run.exactAttempt(*rawAttempt)
+	}
+	if !ok {
 		writeNotFound(writer)
 		return
 	}

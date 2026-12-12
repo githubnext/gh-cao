@@ -10,6 +10,9 @@ type historySessionTiming struct {
 }
 
 func historyRunUpdatedAt(run HistoricalRun, seed int64) time.Time {
+	if !run.rerunStartedAt.IsZero() {
+		return run.rerunStartedAt // Cancelled before the agent started.
+	}
 	// Only runs with a recorded conclusion have a session. The queue and
 	// overhead fit covers successful runs; other conclusions end when their
 	// session ends, so GitHub never reports a completed run that finished

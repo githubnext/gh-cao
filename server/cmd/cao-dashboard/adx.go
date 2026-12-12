@@ -1,8 +1,10 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"os"
 
 	"github.com/spf13/cobra"
@@ -43,43 +45,64 @@ func newADXCommand() *cobra.Command {
 	return command
 }
 
+const traceWithdrawalNotice = "Withdrawal persisted; the running trace worker will invalidate destination readiness. Physical purge and external copies require the operator erasure process.\n"
+
+// runTraceStatus prints the private spool status as JSON.
+func runTraceStatus(ctx context.Context, out io.Writer, get func(string) string) error {
+	config, namespace, err := traceSettings(get)
+	if err != nil {
+		return err
+	}
+	status, err := adxtrace.Inspect(ctx, config, namespace)
+	if err != nil {
+		return err
+	}
+	return json.NewEncoder(out).Encode(status)
+}
+
+// runTraceWithdraw persists a repository withdrawal and prints the operator
+// notice only after the spool accepted it.
+func runTraceWithdraw(ctx context.Context, out io.Writer, get func(string) string, repository string) error {
+	config, namespace, err := traceSettings(get)
+	if err != nil {
+		return err
+	}
+	if err := adxtrace.Withdraw(ctx, config, namespace, repository); err != nil {
+		adxLog.Printf("trace withdrawal failed")
+		return err
+	}
+	adxLog.Printf("trace withdrawal persisted")
+	_, err = io.WriteString(out, traceWithdrawalNotice)
+	return err
+}
+
+// runTraceDataset exports the approved dataset described by the private spec
+// file and prints the resulting path.
+func runTraceDataset(ctx context.Context, out io.Writer, get func(string) string, spec string) error {
+	config, namespace, err := traceSettings(get)
+	if err != nil {
+		return err
+	}
+	path, err := adxtrace.ExportDatasetFile(ctx, config, namespace, spec)
+	if err != nil {
+		return err
+	}
+	adxLog.Printf("trace dataset exported")
+	_, err = io.WriteString(out, path+"\n")
+	return err
+}
+
 func newTracesCommand() *cobra.Command {
 	command := &cobra.Command{Use: "traces", Short: "Inspect private trace state; no destination calls or training"}
-	settings := func() (adxtrace.Config, string, error) { return traceSettings(os.Getenv) }
 	command.AddCommand(&cobra.Command{Use: "status", Args: cobra.NoArgs, RunE: func(cmd *cobra.Command, _ []string) error {
-		config, namespace, err := settings()
-		if err != nil {
-			return err
-		}
-		status, err := adxtrace.Inspect(cmd.Context(), config, namespace)
-		if err != nil {
-			return err
-		}
-		return json.NewEncoder(cmd.OutOrStdout()).Encode(status)
+		return runTraceStatus(cmd.Context(), cmd.OutOrStdout(), os.Getenv)
 	}})
 	command.AddCommand(&cobra.Command{Use: "withdraw owner/repository", Args: cobra.ExactArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
-		config, namespace, err := settings()
-		if err != nil {
-			return err
-		}
-		if err := adxtrace.Withdraw(cmd.Context(), config, namespace, args[0]); err != nil {
-			return err
-		}
-		_, err = cmd.OutOrStdout().Write([]byte("Withdrawal persisted; the running trace worker will invalidate destination readiness. Physical purge and external copies require the operator erasure process.\n"))
-		return err
+		return runTraceWithdraw(cmd.Context(), cmd.OutOrStdout(), os.Getenv, args[0])
 	}})
 	var spec string
 	dataset := &cobra.Command{Use: "dataset", Args: cobra.NoArgs, RunE: func(cmd *cobra.Command, _ []string) error {
-		config, namespace, err := settings()
-		if err != nil {
-			return err
-		}
-		path, err := adxtrace.ExportDatasetFile(cmd.Context(), config, namespace, spec)
-		if err != nil {
-			return err
-		}
-		_, err = cmd.OutOrStdout().Write([]byte(path + "\n"))
-		return err
+		return runTraceDataset(cmd.Context(), cmd.OutOrStdout(), os.Getenv, spec)
 	}}
 	dataset.Flags().StringVar(&spec, "spec", "", "Private approved dataset specification with labels, tool schemas and split groups")
 	command.AddCommand(dataset)

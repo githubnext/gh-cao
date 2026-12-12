@@ -218,7 +218,8 @@ function renderDeferredTableSummaryRow(columns) {
     return renderTableSummaryRow(result.map((summary, index) => ({
       ...summary,
       label: columns[index]?.label ?? '',
-      compact: columns[index]?.compact === true
+      compact: columns[index]?.compact === true,
+      unit: columns[index]?.unit ?? null
     })));
   }
   return renderReactiveTableSummaryRow(columns, result);

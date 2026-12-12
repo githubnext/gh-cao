@@ -116,4 +116,50 @@ describe('webmcp runtime debug logging', () => {
       expect(JSON.stringify(payload)).not.toContain('abc123');
     }
   });
+
+  it('logs navigation failures and rejected registrations with sanitized error names only', async () => {
+    const output = { debug: vi.fn() };
+    const { startDashboardWebMCP } = await importRuntimeWithDebug({ output, search: '?debug=runtime' });
+
+    const modelContext = buildModelContext();
+    modelContext.registerTool = () => Promise.reject(Object.assign(new Error('secret token abc123'), { name: 'SecretName' }));
+    const loadPageSources = vi.fn().mockResolvedValue({});
+    const navigate = vi.fn(() => { throw new TypeError('secret route /private'); });
+    const driver = startDashboardWebMCP({ modelContext }, { dashboardDocument: buildDashboardDocument, loadPageSources, navigate });
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(driver?.toolNames()).toEqual([]);
+    expect(output.debug).toHaveBeenCalledWith(
+      '[cao:runtime]',
+      { event: 'registration-rejected', tool: 'cao_cost', errorName: 'UnknownError' }
+    );
+
+    const working = buildModelContext();
+    const second = startDashboardWebMCP({ modelContext: working }, { dashboardDocument: buildDashboardDocument, loadPageSources, navigate });
+    const tool = working.tools.get('cao_cost');
+    await /** @type {{ execute: (args: unknown) => Promise<unknown> }} */ (tool).execute({});
+    expect(second?.toolNames()).toEqual(['cao_cost']);
+
+    expect(output.debug).toHaveBeenCalledWith(
+      '[cao:runtime]',
+      { event: 'navigation-failed', tool: 'cao_cost', page: 'cost', errorName: 'TypeError' }
+    );
+    expect(JSON.stringify(output.debug.mock.calls)).not.toMatch(/secret|abc123|private|SecretName/);
+  });
+
+  it('stays silent about navigation failures when debugging is disabled', async () => {
+    const output = { debug: vi.fn() };
+    const { startDashboardWebMCP } = await importRuntimeWithDebug({ output });
+    const modelContext = buildModelContext();
+    const navigate = vi.fn(() => { throw new Error('nav'); });
+    startDashboardWebMCP({ modelContext }, {
+      dashboardDocument: buildDashboardDocument, loadPageSources: vi.fn().mockResolvedValue({}), navigate
+    });
+    const tool = modelContext.tools.get('cao_cost');
+    await /** @type {{ execute: (args: unknown) => Promise<unknown> }} */ (tool).execute({});
+
+    expect(navigate).toHaveBeenCalled();
+    expect(output.debug).not.toHaveBeenCalled();
+  });
 });

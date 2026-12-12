@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"net/http"
-	"strconv"
 	"strings"
 	"time"
 )
@@ -51,7 +50,10 @@ func historyAttemptLogArchive(run HistoricalRun, seed int64) ([]byte, error) {
 func (s Scenario) serveHistoryAttemptLogs(w http.ResponseWriter, r *http.Request, repository, rawID, rawAttempt, storageOrigin string) {
 	w.Header().Set("Content-Type", "application/json")
 	_, _, run, ok := s.historyRunByID(repository, rawID)
-	if !ok || rawAttempt != strconv.Itoa(run.Attempt) {
+	if ok {
+		run, ok = run.exactAttempt(rawAttempt)
+	}
+	if !ok {
 		writeNotFound(w)
 		return
 	}

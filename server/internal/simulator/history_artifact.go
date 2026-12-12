@@ -27,15 +27,28 @@ var errHistoryArtifactExpired = errors.New("synthetic usage artifact has expired
 
 // Retention is a scenario policy, not a random outcome. Keep expired metadata
 // visible for discovery while refusing downloads at or after the cutoff.
-func (h History) historyArchiveExpiry(run HistoricalRun) (at time.Time, expired bool) {
+func (h History) historyArchiveExpiry(run HistoricalRun) (time.Time, bool) {
+	return h.historyArchiveExpiryAt(run.CreatedAt.UTC())
+}
+
+func (h History) historyArchiveExpiryAt(created time.Time) (at time.Time, expired bool) {
 	days := h.ArtifactRetentionDays
 	if days == 0 {
 		days = defaultArtifactRetentionDays
 	}
-	// Historical runs have no separate archive upload timestamp.
-	at = run.CreatedAt.UTC().Add(time.Duration(days) * 24 * time.Hour)
+	at = created.Add(time.Duration(days) * 24 * time.Hour)
 	asOf, _ := time.Parse(time.RFC3339, h.AsOf)
 	return at, !asOf.Before(at)
+}
+
+func (s Scenario) historyArtifactTimes(run HistoricalRun) (created, expires time.Time, expired bool) {
+	created = run.CreatedAt.UTC()
+	if run.ID == s.History.RerunWithoutUsageID {
+		// The retained archive was uploaded at the end of the first attempt.
+		created = historyRunUpdatedAt(run.firstAttempt(), s.Seed)
+	}
+	expires, expired = s.History.historyArchiveExpiryAt(created)
+	return
 }
 
 // Historical usage artifacts contain only the UAS and the identity required by
@@ -112,7 +125,7 @@ func (s Scenario) historyArtifactByID(repository, rawID string) (int, int, Histo
 	}
 	if id <= historyReceiptIDBase {
 		index, offset, run, ok := s.historyRunByID(repository, rawID)
-		return index, offset, run, usageHistoryArtifact(run), ok
+		return index, offset, run.firstAttempt(), usageHistoryArtifact(run), ok
 	}
 	index, offset, run, ok := s.historyRunByID(repository, strconv.FormatInt(id-historyReceiptIDBase, 10))
 	if !ok {
@@ -168,7 +181,6 @@ func (s Scenario) serveHistoryRunArtifacts(writer http.ResponseWriter, request *
 	if end < len(artifacts) {
 		historyLink(writer, request, page)
 	}
-	at, expired := s.History.historyArchiveExpiry(run)
 	items := make([]map[string]any, 0, end-start)
 	for _, artifact := range artifacts[start:end] {
 		if artifact.kind != "" {
@@ -181,10 +193,12 @@ func (s Scenario) serveHistoryRunArtifacts(writer http.ResponseWriter, request *
 			items = append(items, item)
 			continue
 		}
-		// Keep usage discovery lightweight and preserve its response bytes.
+		// Artifact discovery is run-scoped, even when the latest attempt
+		// did not publish anything. Do not generate a ZIP to list it.
+		created, expires, expired := s.historyArtifactTimes(run.firstAttempt())
 		items = append(items, map[string]any{
 			"id": artifact.id, "name": artifact.name, "expired": expired,
-			"created_at": run.CreatedAt.UTC(), "expires_at": at,
+			"created_at": created, "expires_at": expires,
 			"workflow_run": map[string]any{"id": run.ID},
 		})
 	}
@@ -229,7 +243,7 @@ func (s Scenario) historyArtifactMetadata(request *http.Request, detailPath stri
 	if err != nil {
 		return nil, err
 	}
-	expiresAt, expired := s.History.historyArchiveExpiry(run)
+	createdAt, expiresAt, expired := s.historyArtifactTimes(run)
 	// Link back to the simulator API even if ZIP downloads use a separate
 	// storage origin. Both the root route and its GHES alias serve this path.
 	scheme := "http"
@@ -241,7 +255,7 @@ func (s Scenario) historyArtifactMetadata(request *http.Request, detailPath stri
 		"id": artifact.id, "name": artifact.name, "node_id": base64.StdEncoding.EncodeToString([]byte("08:Artifact" + strconv.FormatInt(artifact.id, 10))),
 		"size_in_bytes": len(archive), "digest": historyArtifactDigest(archive),
 		"url": endpoint.String(), "archive_download_url": endpoint.String() + "/zip",
-		"created_at": run.CreatedAt.UTC(), "updated_at": run.CreatedAt.UTC(), "expires_at": expiresAt, "expired": expired,
+		"created_at": createdAt, "updated_at": createdAt, "expires_at": expiresAt, "expired": expired,
 		"workflow_run": map[string]any{
 			"id": run.ID, "repository_id": index, "head_repository_id": index,
 			"head_branch": historyDefaultBranch, "head_sha": s.historyRunSHA(index, offset),
@@ -265,7 +279,7 @@ func (s Scenario) serveHistoryArtifactDownload(writer http.ResponseWriter, reque
 		writeHistoryRunsError(writer, http.StatusMethodNotAllowed, "Method Not Allowed")
 		return
 	}
-	if _, expired := s.History.historyArchiveExpiry(run); expired {
+	if _, _, expired := s.historyArtifactTimes(run); expired {
 		writeHistoryArtifactExpired(writer, artifact)
 		return
 	}

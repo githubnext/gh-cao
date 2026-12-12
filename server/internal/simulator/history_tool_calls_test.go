@@ -35,10 +35,13 @@ func TestHistoryPairedToolCallDistribution(t *testing.T) {
 			for line := range bytes.Lines(trace) {
 				var event struct {
 					Type string
-					Data struct{ ToolCallID string }
+					Data struct{ ToolCallID, AgentID string }
 				}
 				if err := json.Unmarshal(line, &event); err != nil {
 					t.Fatal(err)
+				}
+				if event.Data.AgentID != "" || event.Data.ToolCallID == historyDelegationCallID {
+					continue // The base root workload is calibrated separately from delegation.
 				}
 				switch event.Type {
 				case "tool.execution_start":

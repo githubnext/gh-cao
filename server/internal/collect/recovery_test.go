@@ -366,3 +366,19 @@ func TestDeliveryRecoveryClearsProgressOnEveryAdapter(t *testing.T) {
 		})
 	}
 }
+
+func TestBackfillAdmittedTasksCountsLegacyRunsAndNativeEnumerations(t *testing.T) {
+	for name, tc := range map[string]struct {
+		state BackfillState
+		want  int
+	}{
+		"idle":              {BackfillState{}, 0},
+		"legacy run tasks":  {BackfillState{QueuedRunTasks: 17}, 17},
+		"native enumerates": {BackfillState{QueuedEnumerations: 3}, 3},
+		"resumed native":    {BackfillState{Phase: "collecting", QueuedEnumerations: 0}, 0},
+	} {
+		if got := backfillAdmittedTasks(tc.state); got != tc.want {
+			t.Errorf("%s: admitted = %d, want %d", name, got, tc.want)
+		}
+	}
+}

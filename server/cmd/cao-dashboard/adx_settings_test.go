@@ -1,6 +1,8 @@
 package main
 
 import (
+	"bytes"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -68,5 +70,72 @@ func TestTraceSettingsDerivesNamespace(t *testing.T) {
 	}
 	if !config.Enabled || namespace == "" || namespace != adxtrace.Namespace(env["CAO_ADX_ENDPOINT"], env["CAO_ADX_DATABASE"]) {
 		t.Fatalf("config=%+v namespace=%q", config, namespace)
+	}
+}
+
+// validTraceDestinationEnv extends validTraceEnv with the destination identity
+// that every traces subcommand requires.
+func validTraceDestinationEnv(t *testing.T) map[string]string {
+	t.Helper()
+	env := validTraceEnv(t)
+	env["CAO_ADX_ENDPOINT"], env["CAO_ADX_DATABASE"] = "https://contoso.invalid", "db"
+	if err := os.Chmod(env["CAO_ADX_TRACE_DIRECTORY"], 0o700); err != nil {
+		t.Fatal(err)
+	}
+	return env
+}
+
+func TestRunTraceStatusReportsEmptySpool(t *testing.T) {
+	var out bytes.Buffer
+	if err := runTraceStatus(t.Context(), &out, envMap(validTraceDestinationEnv(t))); err != nil {
+		t.Fatal(err)
+	}
+	var status adxtrace.Status
+	if err := json.Unmarshal(out.Bytes(), &status); err != nil {
+		t.Fatalf("status output is not JSON: %v", err)
+	}
+	if status.Frames != 0 || status.Eligible != 0 || status.Pending != 0 {
+		t.Fatalf("empty spool status = %+v", status)
+	}
+}
+
+func TestRunTraceStatusRequiresDestination(t *testing.T) {
+	var out bytes.Buffer
+	err := runTraceStatus(t.Context(), &out, envMap(validTraceEnv(t)))
+	if err == nil || !strings.Contains(err.Error(), "destination identity are required") || out.Len() != 0 {
+		t.Fatalf("error = %v, output = %q", err, out.String())
+	}
+}
+
+func TestRunTraceWithdrawPrintsNoticeOnlyAfterPersisting(t *testing.T) {
+	env := validTraceDestinationEnv(t)
+	var out bytes.Buffer
+	if err := runTraceWithdraw(t.Context(), &out, envMap(env), "octo/api"); err != nil {
+		t.Fatal(err)
+	}
+	if out.String() != traceWithdrawalNotice {
+		t.Fatalf("output = %q", out.String())
+	}
+	out.Reset()
+	err := runTraceWithdraw(t.Context(), &out, envMap(env), "octo/other")
+	if err == nil || !strings.Contains(err.Error(), "outside trace scope") || out.Len() != 0 {
+		t.Fatalf("out-of-scope error = %v, output = %q", err, out.String())
+	}
+}
+
+func TestRunTraceWithdrawRequiresDestination(t *testing.T) {
+	var out bytes.Buffer
+	err := runTraceWithdraw(t.Context(), &out, envMap(map[string]string{}), "octo/api")
+	if err == nil || out.Len() != 0 {
+		t.Fatalf("error = %v, output = %q", err, out.String())
+	}
+}
+
+func TestRunTraceDatasetRejectsMissingSpecWithoutOutput(t *testing.T) {
+	env := validTraceDestinationEnv(t)
+	var out bytes.Buffer
+	err := runTraceDataset(t.Context(), &out, envMap(env), filepath.Join(t.TempDir(), "missing.json"))
+	if err == nil || !strings.Contains(err.Error(), "private and bounded") || out.Len() != 0 {
+		t.Fatalf("error = %v, output = %q", err, out.String())
 	}
 }

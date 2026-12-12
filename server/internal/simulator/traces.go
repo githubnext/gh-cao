@@ -25,7 +25,7 @@ func NewTraceService(scenario Scenario) (collectnative.TraceService, error) {
 
 func (s traceService) run(identity collectnative.Identity) (int, HistoricalRun, error) {
 	name, found := strings.CutPrefix(identity.Repository, "simulator/repo-")
-	if !found || identity.Validate() != nil || identity.Attempt != 1 {
+	if !found || identity.Validate() != nil {
 		return 0, HistoricalRun{}, collectnative.ErrIdentity
 	}
 	index, err := s.scenario.historyRepository(name)
@@ -38,7 +38,11 @@ func (s traceService) run(identity collectnative.Identity) (int, HistoricalRun, 
 	if !ok {
 		return 0, HistoricalRun{}, collectnative.ErrIdentity
 	}
-	return index, s.scenario.HistoricalRun(index-1, offset), nil
+	run, ok := s.scenario.HistoricalRun(index-1, offset).exactAttempt(strconv.Itoa(identity.Attempt))
+	if !ok {
+		return 0, HistoricalRun{}, collectnative.ErrIdentity
+	}
+	return index, run, nil
 }
 
 func (s traceService) DiscoverTraces(ctx context.Context, run collectnative.Run, visit func(collectnative.TraceReference) error) error {
@@ -49,7 +53,9 @@ func (s traceService) DiscoverTraces(ctx context.Context, run collectnative.Run,
 	if err != nil {
 		return err
 	}
-	if _, expired := s.scenario.History.historyArchiveExpiry(historical); expired {
+	// Match REST's run-scoped artifact listing. The collector, not the
+	// transport, verifies the producing attempt from aw_info.json.
+	if _, _, expired := s.scenario.historyArtifactTimes(historical.firstAttempt()); expired {
 		return nil
 	}
 	if err := visit(collectnative.TraceReference{Identity: run.Identity, Key: strconv.FormatInt(run.RunID, 10), Source: "usage"}); err != nil {
@@ -82,13 +88,13 @@ func (s traceService) DownloadTrace(ctx context.Context, reference collectnative
 	if reference.Source != artifact.name || reference.Key != strconv.FormatInt(artifact.id, 10) {
 		return collectnative.TraceBundle{}, collectnative.ErrIdentity
 	}
-	if _, expired := s.scenario.History.historyArchiveExpiry(run); expired {
+	if _, _, expired := s.scenario.historyArtifactTimes(run.firstAttempt()); expired {
 		return collectnative.TraceBundle{}, errHistoryArtifactExpired
 	}
 	var files map[string][]byte
 	if artifact.kind != "" {
 		files = artifact.receiptFiles(reference.Repository, run)
-	} else if files, err = historyUsageFiles(reference.Repository, run, s.scenario.Seed); err != nil {
+	} else if files, err = historyUsageFiles(reference.Repository, run.firstAttempt(), s.scenario.Seed); err != nil {
 		return collectnative.TraceBundle{}, err
 	}
 	size := 0
