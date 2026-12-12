@@ -22,6 +22,11 @@ func historySessionIdle(run HistoricalRun, seed int64, requests int) historyIdle
 	}
 }
 
+// Use cumulative shares to distribute the integer budget without losing milliseconds.
+func historyInterToolGap(idleMillis, tools, boundary int) int {
+	return idleMillis*boundary/tools - idleMillis*(boundary-1)/tools
+}
+
 func historyClockQuantile(rank float64, millis [7]int) int {
 	ranks := [...]float64{0, 0.05, 0.25, 0.50, 0.75, 0.95, 1}
 	for i := 1; i < len(ranks); i++ {

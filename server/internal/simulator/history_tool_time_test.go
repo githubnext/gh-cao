@@ -84,12 +84,16 @@ func historyTraceToolTime(t *testing.T, trace []byte) (tool, proxy int, end time
 			Timestamp time.Time
 			Data      struct {
 				ToolCallID string
+				AgentID    string
 				DurationMs int
 				Method     string
 			}
 		}
 		if err := json.Unmarshal(line, &event); err != nil {
 			t.Fatal(err)
+		}
+		if event.Data.AgentID != "" {
+			continue // A child interval is already covered by its root task.
 		}
 		switch event.Type {
 		case "session.start":
@@ -118,7 +122,7 @@ func historyTraceToolTime(t *testing.T, trace []byte) (tool, proxy int, end time
 			if toolID == "" || toolID != event.Data.ToolCallID || duration <= 0 {
 				t.Fatal("unpaired or non-positive tool interval")
 			}
-			if strings.HasPrefix(toolID, "synthetic-local-") {
+			if strings.HasPrefix(toolID, "synthetic-local-") || toolID == historyDelegationCallID {
 				if mcpID != "" || httpDuration != 0 || duration != event.Data.DurationMs {
 					t.Fatal("local tool reports remote activity or disagrees with its interval")
 				}
