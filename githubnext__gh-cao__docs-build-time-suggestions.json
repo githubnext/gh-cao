@@ -1,20 +1,7 @@
 {
  "source_sha": "5fdd80ecedd122060bf5546e136c3478b0447ecb",
- "next_category": "reusable dashboard generation",
+ "next_category": "artifact transfer and Pages packaging",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-12T01:31:38Z",
-   "worker_run_id": "48912589134",
-   "correlation_id": "48911908432-5950",
-   "category": "reusable dashboard generation",
-   "evidence_run_ids": [
-    "48901527734",
-    "48901428457",
-    "48873413550"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window: latest 20 completed docs.yml runs 48901527734 (push, 11daf70, 2026-12-11T23:53Z) .. 48598710949 (attempt-2 deploy-only, excluded); 13 success analysed; excluded 48598710949, 48620098454 (failure), cancelled 48901479726, 48690969644, 48690944727, 48690624782, 48690456525. ..."
-  },
   {
    "evaluated_at": "2026-12-12T01:41:04Z",
    "worker_run_id": "48913901791",
@@ -437,6 +424,32 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window: latest 20 completed docs.yml runs 48955669657 (push, 8dab766, 2026-12-12T09:04:27Z) .. 48691088881 (push, 8534de1); 16 success analysed; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures. No new docs.yml run since 09:04Z; source main 5fdd80e equals source_sha; no in-progress run. Build documentation (docs:build = architecture:validate + astro build + validate-agent-docs + agent-docs-discovery test) median 19 s (nearest-rank p90 24, n 16; push median 20.5, schedule median 15.5) = 3.0 pct of exec median 633 s. Whole-step removal saves at most 19 s (max-sample ceiling 3.8 pct); 60 s and 15 pct (94.95 s) gates unmet; deploy needs dist/, so removal is not a safe option. Cross-commit Astro reuse stays rejected (PUBLIC_PAGES_BUILD_COMMIT provenance). Stored Jobs-API rows only; no new API reads; job-log access 403 DIFC. No suggestion."
+  },
+  {
+   "evaluated_at": "2026-12-12T11:19:26Z",
+   "worker_run_id": "48967526465",
+   "correlation_id": "48967065213-5980",
+   "category": "reusable dashboard generation",
+   "evidence_run_ids": [
+    "48955669657",
+    "48955561703",
+    "48946222763",
+    "48936473387",
+    "48935880548",
+    "48901527734",
+    "48901428457",
+    "48873413550",
+    "48811585137",
+    "48784127470",
+    "48721164960",
+    "48710832606",
+    "48705238141",
+    "48705145527",
+    "48698940156",
+    "48691088881"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged since 09:38Z). Window: latest 20 completed docs.yml runs 48955669657 (push, 8dab766, 2026-12-12T09:04:27Z) .. 48691088881 (push, 8534de1); 16 success analysed; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures. Live 11:17Z: newest run still 48955669657 (completed), none in progress; source main 5fdd80e equals source_sha (its push triggered no docs.yml run). Capture gate median 280.5 s (p90 374) = 44 pct of exec median 633 s, covered by OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z; duplicate, not re-proposed). Demo step median 2 s and capture reuse of prepareDashboardPages saves <=2 s, below gates. Sub-steps unmeasured (job logs HTTP 403 DIFC). No suggestion."
   }
  ],
  "docs_cache_model": {
@@ -1072,10 +1085,10 @@
   "verdict": "not actionable; re-open only if Pages reuse can be proven commit-correct or build_docs median exceeds about 13 s with repeated runs"
  },
  "dashboard_generation_last_checked": {
-  "evaluated_at": "2026-12-12T09:38:50Z",
-  "worker_run_id": "48958189432",
-  "correlation_id": "48957815422-5975",
-  "source_sha": "8dab766",
+  "evaluated_at": "2026-12-12T11:19:26Z",
+  "worker_run_id": "48967526465",
+  "correlation_id": "48967065213-5980",
+  "source_sha": "5fdd80e",
   "window": "48955669657 .. 48691088881 (latest 20 completed; 16 success; cancelled excluded: 48936114728, 48936007903, 48935963088, 48901479726; no failures)",
   "capture_s": {
    "median": 280.5,
@@ -1085,10 +1098,9 @@
   "exec_median_s": 633,
   "demo_step_s": {
    "median": 2,
-   "values": "2 (n 16)"
+   "n": 16
   },
-  "double_build": "capture helper and demo step both call prepareDashboardPages; reuse saves <=2 s",
-  "verdict": "not actionable (unchanged): capture gate covered by OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z unchanged); demo reuse <=2 s; capture sub-steps unmeasured (log 403 DIFC again, 2026-12-12T09:36Z)"
+  "verdict": "not actionable (unchanged): capture gate covered by OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z unchanged); demo reuse <=2 s"
  },
  "superseding_builds": {
   "evaluated_at": "2026-11-30T23:33:53Z",
