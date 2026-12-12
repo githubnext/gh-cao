@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-11-03-12-00",
       "outcome": "fixed",
       "note": "Custom range showed Workflow not found (workflows source windowed by @time); structural sources now unwindowed on all compile paths; verified after restart; no failing queries."
+    },
+    {
+      "run_id": "48927694785",
+      "source_sha": "4534fb54ec7fae2d2a467b6d0692370fb93335d9",
+      "evaluated_at": "2026-12-12-04-15-00",
+      "outcome": "fixed",
+      "note": "Replay: custom range 12-08..12-10 Apply then workflow runtime route renders health trend and 28-run pie; fix held; no product error spans."
     }
   ]
 }

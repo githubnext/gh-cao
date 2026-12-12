@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "value-campaign-detail-native-movement-campaigns-disabled",
+  "area": "value",
+  "task": "On Value open the Insufficient campaign status entries, then open a campaign Value detail and read its native movement",
+  "persona": "Product owner checking whether a campaign's native Value is improving",
+  "expected": "Campaign Value detail renders native movement counts or states honestly that no worker evidence is classified",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "campaign-value-detail",
+    "path": "value-status-link-to-campaign-value-route",
+    "data_condition": "campaigns-disabled-no-workers"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "value-campaign-status-default",
+  "status": "active",
+  "created_run_id": "48927694785",
+  "runs": [
+    {
+      "run_id": "48927694785",
+      "source_sha": "4534fb54ec7fae2d2a467b6d0692370fb93335d9",
+      "evaluated_at": "2026-12-12-04-15-00",
+      "outcome": "expected-empty",
+      "note": "3 campaign entries Insufficient (0 workers, 0/0 repositories); detail shows zero movement and no classified deployment; expected with campaigns disabled; no error spans."
+    }
+  ]
+}
