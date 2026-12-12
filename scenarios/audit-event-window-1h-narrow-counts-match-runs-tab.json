@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "audit-event-window-1h-narrow-counts-match-runs-tab",
+  "area": "audit-events",
+  "task": "Open an audit event by its summary, compare Insights observations-by-status with the Runs tab result count at 1w and again after narrowing the horizon to 24h, 3d and 1h",
+  "persona": "SRE tracing an audit event signal while narrowing the incident window",
+  "expected": "Insights counts and Related runs count agree and follow the selected horizon, or show an honest empty state",
+  "dimensions": {
+    "time_window": "1w-then-24h-3d-1h",
+    "entity": "audit-event-entity-route",
+    "path": "direct-hash-route-then-horizon-select",
+    "data_condition": "all-observations-within-last-hour"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "audit-event-insights-runs-drilldown",
+  "status": "active",
+  "created_run_id": "48919836004",
+  "runs": [
+    {
+      "run_id": "48919836004",
+      "source_sha": "4534fb54ec7fae2d2a467b6d0692370fb93335d9",
+      "evaluated_at": "2026-12-12-02-55-00",
+      "outcome": "expected-empty",
+      "note": "Counts agree (83/83) at 1w, 24h, 3d, 1h; all simulator audits observed at collection time so 1h keeps all; no error spans."
+    }
+  ]
+}

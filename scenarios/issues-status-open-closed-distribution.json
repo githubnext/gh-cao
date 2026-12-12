@@ -20,13 +20,6 @@
   "created_run_id": "48224449692",
   "runs": [
     {
-      "run_id": "48519291011",
-      "source_sha": "b9427d080be9aff6c75afa21ff77e577a559fb28",
-      "evaluated_at": "2026-12-10-10-30-00",
-      "outcome": "blocked",
-      "note": "Replay: still 100% Unknown (13/13); issues rows carry no state fields; simulator/collector omit issue status and lifecycle repair is outside boundary; no journey error spans."
-    },
-    {
       "run_id": "48529838839",
       "source_sha": "3aee57ef2d5f4e58b9a8265ff194ddf0044f7dd1",
       "evaluated_at": "2026-12-10-11-25-00",
@@ -88,6 +81,13 @@
       "evaluated_at": "2026-12-12-02-40-00",
       "outcome": "blocked",
       "note": "Replay: still 100% Unknown (13/13); issues.state NULL, output_lifecycle refresh never runs against simulator host; outside boundary risk (host check); no error spans."
+    },
+    {
+      "run_id": "48919836004",
+      "source_sha": "4534fb54ec7fae2d2a467b6d0692370fb93335d9",
+      "evaluated_at": "2026-12-12-02-55-00",
+      "outcome": "blocked",
+      "note": "Replay: still 100% Unknown (13/13); cao.issues.state NULL, no outcomes recorded, ReadOutcome host check vs simulator API host and no issues.state update path; no error spans; outside bounded fix."
     }
   ]
 }
