@@ -503,6 +503,16 @@ the GitHub App is installed.
   their repositories.
 - The enrollment set MUST be updated from `installation` and
   `installation_repositories` events and from cold-start enumeration.
+- A repository reference that fails canonical repository-name validation MUST
+  NOT be enrolled, and MUST NOT cause the remaining repositories of the same
+  installation to be rejected. Enrollment, withdrawal admission, cold-start
+  enumeration and installation discovery MUST drop such a reference, continue
+  with the valid repositories, and record only a bounded count of dropped
+  references.
+- A reference dropped by validation during discovery MUST NOT be treated as a
+  withdrawal. Reconciliation of a complete enumeration MUST treat such a
+  reference as still covered by the installation, so an existing enrollment for
+  it is not removed solely because validation rejected the name.
 - `cao.json` is rollout policy. An implementation MUST NOT derive ingestion
   scope from `cao.json` in this profile, and MUST NOT treat enrollment as
   authority to act on a repository.
