@@ -32,6 +32,13 @@
       "evaluated_at": "2026-12-12-04-15-00",
       "outcome": "fixed",
       "note": "Replay: custom range 12-08..12-10 Apply then workflow runtime route renders health trend and 28-run pie; fix held; no product error spans."
+    },
+    {
+      "run_id": "48963144279",
+      "source_sha": "5fdd80ecedd122060bf5546e136c3478b0447ecb",
+      "evaluated_at": "2026-12-12-10-40-00",
+      "outcome": "pass",
+      "note": "Replay: custom range 12-08..12-10 workflow runtime route renders trend (12 runs) and pie (28); fix held; no product error spans."
     }
   ]
 }
