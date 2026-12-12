@@ -32,6 +32,7 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.doUnmock('../../src/debug.js');
+  vi.doUnmock('../../src/notification-service.js');
   vi.resetModules();
 });
 
@@ -134,6 +135,45 @@ describe('dashboard data processor debug logging', () => {
       expect(Object.values(metadata).every((value) => typeof value !== 'object')).toBe(true);
     }
 
+    await pending;
+  });
+
+  it('logs ignored loading-progress listener failures and malformed notifications without error text', async () => {
+    const output = { debug: vi.fn() };
+    vi.doMock('../../src/debug.js', async () => {
+      const actual = /** @type {typeof import('../../src/debug.js')} */ (
+        await vi.importActual('../../src/debug.js')
+      );
+      return {
+        ...actual,
+        createDebug: (/** @type {string} */ category) => actual.createDebug(category, { search: () => '?debug=data-processor', output })
+      };
+    });
+    vi.doMock('../../src/notification-service.js', async () => ({
+      ...(await vi.importActual('../../src/notification-service.js')),
+      publishNotification: () => { throw new TypeError('SECRET-NOTIFICATION-TEXT'); }
+    }));
+    vi.stubGlobal('Worker', DebugTestWorker);
+    vi.resetModules();
+    const { processDashboardQueries, subscribeWorkerLoadingProgress } = await import('../../src/data-processor.js');
+    const healthy = vi.fn();
+    subscribeWorkerLoadingProgress(() => { throw new RangeError('SECRET-LISTENER-TEXT'); });
+    subscribeWorkerLoadingProgress(healthy);
+
+    const pending = processDashboardQueries([], {}).catch(() => {});
+    output.debug.mockClear();
+    const listener = DebugTestWorker.current?.listeners.get('message');
+    listener?.({ data: { type: 'loading-progress', state: { id: 'secret-operation', phase: 'update' } } });
+    listener?.({ data: { type: 'notification', notification: { id: 'secret-id', message: 'secret message' } } });
+
+    expect(healthy).toHaveBeenCalledOnce();
+    expect(output.debug.mock.calls).toEqual([
+      ['[cao:data-processor]', { event: 'loading-progress-listener-failed', phase: 'update', errorName: 'RangeError' }],
+      ['[cao:data-processor]', { event: 'worker-notification-ignored', errorName: 'TypeError' }]
+    ]);
+    expect(JSON.stringify(output.debug.mock.calls)).not.toMatch(/secret/i);
+
+    DebugTestWorker.current?.emitError('Worker stopped');
     await pending;
   });
 });
