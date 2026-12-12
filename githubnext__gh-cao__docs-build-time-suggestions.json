@@ -1,20 +1,7 @@
 {
  "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
- "next_category": "reusable dashboard generation",
+ "next_category": "scheduling, concurrency, and avoidable rebuilds",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-12T11:53:41Z",
-   "worker_run_id": "48970635844",
-   "correlation_id": "48970195454-5982",
-   "category": "scheduling, concurrency, and avoidable rebuilds",
-   "evidence_run_ids": [
-    "48955669657",
-    "48955561703",
-    "48946222763"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged since 10:20Z). Window unchanged: latest 20 completed docs.yml runs 48955669657 .. 48691088881 (push, 8dab766, 2026-12-12T09:04: [truncated]"
-  },
   {
    "evaluated_at": "2026-12-12T12:23:00Z",
    "worker_run_id": "48973428165",
@@ -641,6 +628,32 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged since 20:35Z). Window 48995000705 .. 48710832606 (latest 20 completed; 16 success; cancelled excluded; no failures). Live 22:16Z: main cd76073 equals source_sha; docs.yml run list identical to window; no in-progress run. Stored run_timings recomputed: Build documentation median 21.5 s, nearest-rank p90 24 s (n 16) = 3.2 pct of exec median 671 s; spot check 48995000705 Jobs API Build documentation 16:02:58-16:03:18Z (20 s) matches row. Full step removal saves at most 21.5 s, below the 60 s gate and the 100.65 s 15 pct gate; removal is also unsafe while deploy consumes dist/. No new docs-build issue; #22341 still OPEN, 0 comments, unchanged (not re-proposed)."
+  },
+  {
+   "evaluated_at": "2026-12-12T22:36:31Z",
+   "worker_run_id": "49034655980",
+   "correlation_id": "49034272029-6014",
+   "category": "reusable dashboard generation",
+   "evidence_run_ids": [
+    "48995000705",
+    "48992077957",
+    "48987408060",
+    "48987363378",
+    "48955669657",
+    "48955561703",
+    "48946222763",
+    "48936473387",
+    "48935880548",
+    "48901527734",
+    "48901428457",
+    "48873413550",
+    "48811585137",
+    "48784127470",
+    "48721164960",
+    "48710832606"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 48995000705 .. 48710832606 (latest 20 completed; 16 success analysed; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures). Live: main cd76073 equals source_sha; run list identical to window; no in-progress run; queued 37642403569 outside window. Recomputed stored run_timings: capture median 317 s, p90 374 (n 16) = 48 pct of build median 656.5 s and 47 pct of exec median 671 s; 15 pct gate 100.65 s. Capture helper site build is duplicate (<=2 s); Go build inside capture unmeasured (build job log 403 DIFC, not retried). Duplicate of OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z, unchanged; not re-proposed). No suggestion; next category scheduling, concurrency, and avoidable rebuilds."
   }
  ],
  "docs_cache_model": {
@@ -1277,9 +1290,9 @@
   "verdict": "not actionable; re-open only if Pages reuse can be proven commit-correct or build_docs median exceeds about 13 s with repeated runs"
  },
  "dashboard_generation_last_checked": {
-  "evaluated_at": "2026-12-12T20:54:16Z",
-  "worker_run_id": "49024567618",
-  "correlation_id": "49024038538-6009",
+  "evaluated_at": "2026-12-12T22:36:31Z",
+  "worker_run_id": "49034655980",
+  "correlation_id": "49034272029-6014",
   "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
   "window": "48995000705 .. 48710832606 (latest 20 completed; 16 success; cancelled excluded; no failures)",
   "capture_s": {
