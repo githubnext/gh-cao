@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-11-07-05-00",
       "outcome": "fixed",
       "note": "Skip link replaced #page-runs hash with #main-content and switched to Overview; click handler now focuses main without navigating; verified after restart."
+    },
+    {
+      "run_id": "48947092429",
+      "source_sha": "ad8ba7177215a156380abf28c289f06f8183c90a",
+      "evaluated_at": "2026-12-12-07-45-00",
+      "outcome": "pass",
+      "note": "Replay: skip link keeps #page-runs routed and focuses main; fix held; no error spans."
     }
   ]
 }

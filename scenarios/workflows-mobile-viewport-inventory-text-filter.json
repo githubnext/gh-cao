@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "workflows-mobile-viewport-inventory-text-filter",
+  "area": "workflows",
+  "task": "At a phone viewport on Workflows, switch from the default chart to the table view and use the inventory text filter to narrow workflows by repository and campaign name",
+  "persona": "On-call engineer checking one repository's workflows from a phone",
+  "expected": "Filter row counts match the workflows source and a no-match filter shows 0 results; clearing restores all rows",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "workflows-inventory-text-filter",
+    "path": "navigation-workflows-view-mode-toggle-filter",
+    "data_condition": "mobile-viewport-390"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "workflows-inventory-facet-combination-no-match",
+  "status": "active",
+  "created_run_id": "48947092429",
+  "runs": [
+    {
+      "run_id": "48947092429",
+      "source_sha": "ad8ba7177215a156380abf28c289f06f8183c90a",
+      "evaluated_at": "2026-12-12-07-45-00",
+      "outcome": "pass",
+      "note": "6 rows match $workflows; filters repo-00002/synthetic/zzz gave 1/3/0; no error spans."
+    }
+  ]
+}
