@@ -91,6 +91,20 @@ describe('renderTableSummaryRow', () => {
     expect(rendered.querySelector('svg')?.getAttribute('aria-label')).toBe('Score distribution, 3 values');
   });
 
+  it('formats quantitative statistics with the column unit used by its cells', () => {
+    const aicc = { name: 'AICc($)', symbol: 'cAIC', significant: 2, format: 'aicc' };
+    const columns = [{ label: 'AIC', type: 'quantitative', unit: aicc, values: [92, 86, 64] }];
+    const rendered = renderTableSummaryRow(summarizeTableColumns(columns).map((summary, index) => ({
+      ...summary,
+      label: columns[index].label,
+      unit: columns[index].unit
+    })));
+
+    expect(rendered.textContent).toContain('Total$2.42');
+    expect(rendered.textContent).toContain('Avg$0.80');
+    expect(rendered.textContent).not.toContain('Total242');
+  });
+
   it('reports an unavailable deviation for a single quantitative value', () => {
     const rendered = renderSummaries([{
       label: 'Score',

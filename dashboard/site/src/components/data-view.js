@@ -978,6 +978,7 @@ function renderTableView(context) {
               label: fieldTitle(column),
               type: String(column.type ?? ''),
               display: typeof column.display === 'string' ? column.display : undefined,
+              unit: fieldUnit(column, units),
               values: tableRows.map((row) => row[outputField])
             };
           })

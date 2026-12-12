@@ -9,7 +9,7 @@ import { renderHistogramBins } from './histogram.js';
 import { formatCount, formatCountNoun } from './count-formatters.js';
 import { renderDefinitionListRows } from './view-chrome.js';
 import { formatMediumUtcDateTime, renderLegendList, renderSkeletonBars, renderTableSummaryEmpty, syncToggleButtonState } from './ui-primitives.js';
-import { formatClockDuration, formatPercent } from '../view-formatters.js';
+import { formatClockDuration, formatNumber, formatPercent } from '../view-formatters.js';
 import { chartSeriesClassName, renderChartWidget } from './chart-elements.js';
 import { octicon } from '../octicons.js';
 import { createDebug } from '../debug.js';
@@ -17,7 +17,7 @@ import { createDebug } from '../debug.js';
 const debugTableSummary = createDebug('table-summary');
 
 /**
- * @typedef {import('../table-summary-data.js').TableColumnSummary & { label: string, compact?: boolean }} RenderableTableColumnSummary
+ * @typedef {import('../table-summary-data.js').TableColumnSummary & { label: string, compact?: boolean, unit?: { name: string, symbol: string, significant: number, format?: string } | null }} RenderableTableColumnSummary
  */
 
 /**
@@ -95,7 +95,7 @@ function renderReactiveTableSummaryCell(column, index, summaries) {
     const value = summaries.get();
     if (value === null) return;
     const summary = value[index] ?? { kind: 'none' };
-    content.replaceChildren(renderTableSummaryContent({ ...summary, label: column.label }));
+    content.replaceChildren(renderTableSummaryContent({ ...summary, label: column.label, unit: column.unit }));
     cell.removeAttribute('aria-busy');
     handle.stop();
   });
@@ -310,9 +310,9 @@ function renderQuantitativeSummary(summary) {
       'dl',
       null,
       ...renderDefinitionListRows([
-        { label: 'Total', value: formatStatistic(summary.total) },
-        { label: 'Avg', value: formatStatistic(summary.mean) },
-        { label: 'Stddev', value: summary.deviation === null ? 'N/A' : formatStatistic(summary.deviation) }
+        { label: 'Total', value: formatStatistic(summary.total, summary.unit) },
+        { label: 'Avg', value: formatStatistic(summary.mean, summary.unit) },
+        { label: 'Stddev', value: summary.deviation === null ? 'N/A' : formatStatistic(summary.deviation, summary.unit) }
       ])
     )
   );
@@ -352,9 +352,13 @@ function formatDuration(duration) {
 }
 
 /**
+ * Formats a column statistic with the same unit its cells use, so a summary
+ * total reads in the same currency or scale as the values it summarizes.
  * @param {number} value
+ * @param {{ name: string, symbol: string, significant: number, format?: string } | null} [unit]
  * @returns {string}
  */
-function formatStatistic(value) {
+function formatStatistic(value, unit = null) {
+  if (unit) return formatNumber(value, unit);
   return value.toLocaleString('en', { maximumFractionDigits: 2 });
 }
