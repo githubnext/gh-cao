@@ -365,7 +365,7 @@ rubric: 1
 ranked: 2026-12-12
 fix: Use data-stories §8 flow; retitle Workers receive one envelope and cannot dispatch.
 
-### From bundles to a control plane {#cao-timeline}
+### From working fleets to enforceable authority {#cao-timeline}
 
 #### Frozen
 
@@ -373,24 +373,25 @@ Existing intro band slide, kept as is at the author's request; change it only on
 
 #### Summary
 
-Selected public Git milestones show how CAO grew from reusable workflow bundles into a governed control plane with an operator CLI, native collection, and a separate operational dashboard.
+Selected public Git milestones show CAO starting as a working campaign MVP, with orchestrator and worker fleets across an organization, then making their authority enforceable through policy and admission modules and an authority kernel that can only narrow; visibility, hosting and operator tooling are optional surrounding layers.
 
 #### Keywords
 
-CAO, project history, timeline, campaigns, Dashboard Language, native collection, PostgreSQL, Azure Container Apps
+CAO, project history, timeline, campaigns, orchestrator, worker, control.md, policy, admission, authority envelope, gh-aw, Dashboard Language, native collection, PostgreSQL, Azure Container Apps
 
 #### Captions
 
-- Why did a collection of workflow bundles need a control plane?
-- Reusing a workflow is the easy part. Once it can act across repositories, someone has to decide where it may run and which changes it may propose.
-- Did that separation change how operators could see what was happening?
-- Yes. Follow the timeline past the CLI: value computation and collection moved into the server, while the public demo stopped standing in for operational data.
-- The grid shows when commits landed on the main branch, not how much value each change delivered.
+- CAO's first commit already ran agent fleets. So what took the next five months?
+- The fleets worked: Dependabot and Optimization orchestrators picked repositories and dispatched workers, starting in preview.
+- Then what changed?
+- How far they could reach. In September, policy and admission modules joined the shared import and checked each run before the agent started. In October, the authority kernel made sure authority can only narrow.
+- And the dashboards and hosting along the way?
+- They help you see and run the fleets, but they don't grant authority. Policy, admission and gh-aw's compiled limits do. The grid only shows when commits landed on main.
 
 #### Reading
 
 [
-  {"type":"text","text":"Move forward or backward through selected milestones from July to December 2026, or play them in sequence. The cards trace the initial workflow bundles, the control architecture, Dashboard Language, the first version tag, the native CLI, PostgreSQL Value, native collection, the synthetic Pages split, and Azure infrastructure generation. The calendar grid counts first-parent commits by UTC committer day through the pinned snapshot; cell brightness encodes relative daily activity. The scrolling timeline uses compressed spacing between dates. The current milestone and the activity grid each have a public Git source link."}
+  {"type":"text","text":"Move forward or backward through ten selected milestones from July to December 2026, or play them in sequence. Each card names its category in text. Three larger control-core cards trace the first working campaign fleets, whose orchestrators dispatched workers across an organization in preview, review or live mode; the policy and admission modules joining the shared control import; and the authority kernel that resolves envelopes and rejects any widening. The other cards are optional layers: Dashboard Language, PostgreSQL Value and native collection for visibility, the synthetic Pages split and Azure topology generation for hosting, the native gh cao CLI as operator tooling, and the history snapshot as provenance. The calendar grid counts first-parent commits by UTC committer day through the pinned snapshot; cell brightness encodes relative daily activity. The scrolling timeline uses compressed spacing between dates. The current milestone and the activity grid each have a public Git source link."}
 ]
 
 #### Visualization
@@ -402,6 +403,13 @@ techniques: timeline, calendar-heatmap
 composition: juxtaposed
 animation: progressive-reveal
 devices: direct-labels, annotation
+
+#### Evidence
+
+data: scripts/build-cracktro-history.mjs
+code: .github/workflows/shared/control.md
+code: .github/workflows/shared/policy.mjs
+code: .github/workflows/shared/authority.mjs
 
 #### Rank
 
