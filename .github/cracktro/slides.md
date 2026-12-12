@@ -47,20 +47,20 @@ devices: annotation, evidence-drill
 
 config: .github/workflows/self-care.md
 
-### The product {#the-product}
+### One control plane {#the-product}
 
 #### Summary
 
-Band header (The product): What does CAO give a platform team? One control repository, evidence you can audit, and a policy gate from review to live.
+Band header (The product): Who decides where an agent may write? One control repository decides where agents run: every target starts in review, and workers can only narrow policy.
 
 #### Keywords
 
-CAO, The product, band header
+CAO, The product, band header, control repository, review mode, policy
 
 #### Captions
 
-- What does CAO give a platform team?
-- One control repository, evidence you can audit, and a policy gate from review to live.
+- Who decides where an agent may write?
+- One control repository decides where agents run: every target starts in review, and workers can only narrow policy.
 
 ### One control repository governs agentic work across the repositories you enroll {#cao-what-it-is}
 
@@ -451,20 +451,20 @@ rubric: 1
 ranked: 2026-12-12
 fix: data-stories rhythm recipe; title: Quiet rounds keep systems healthy.
 
-### Self-care {#self-care}
+### CAO tends itself {#self-care}
 
 #### Summary
 
-Band header (Self-care): How does CAO maintain itself? CAO runs its own campaign of maintenance workers against this repository.
+Band header (Self-care): How much upkeep can agents carry, and what holds them back? Self-care PRs were 177 of the 526 merged here from Nov 11 to Dec 11: one in three, from 22 read-only workers.
 
 #### Keywords
 
-CAO, Self-care, band header
+CAO, Self-care, band header, self-care campaign, 22 workers, merged PRs
 
 #### Captions
 
-- How does CAO maintain itself?
-- CAO runs its own campaign of maintenance workers against this repository.
+- How much upkeep can agents carry, and what holds them back?
+- Self-care PRs were 177 of the 526 merged here from Nov 11 to Dec 11: one in three, from 22 read-only workers.
 
 ### One in three merged PRs this month came from the self-care campaign {#self-care-activity}
 
@@ -683,20 +683,20 @@ rubric: 1
 ranked: 2026-12-12
 fix: Label each cadence group's dispatch count and window.
 
-### Dashboard code health {#dashboard-code-health}
+### Small diffs land {#dashboard-code-health}
 
 #### Summary
 
-Band header (Dashboard code health): Can agents keep the dashboard code healthy? Workers that log, refactor and speed up the dashboard, and where they got stuck.
+Band header (Dashboard code health): When a worker ships nothing, is it broken or being honest? 50 of 64 logging PRs merged, while two refactor workers stall at the baseline check before the agent starts.
 
 #### Keywords
 
-CAO, Dashboard code health, band header
+CAO, Dashboard code health, band header, small diffs, baseline check, incomplete evidence
 
 #### Captions
 
-- Can agents keep the dashboard code healthy?
-- Workers that log, refactor and speed up the dashboard, and where they got stuck.
+- When a worker ships nothing, is it broken or being honest?
+- 50 of 64 logging PRs merged, while two refactor workers stall at the baseline check before the agent starts.
 
 ### Diffs this small get reviewed fast: 50 of 64 logging PRs merged, half within 2.2 hours {#dashboard-debug-logging}
 
@@ -982,20 +982,20 @@ ranked: 2026-12-12
 why: Multiple dispatch examples, prompt gates, failure categories and run statistics make the slide text-heavy.
 fix: slide-patterns gate archetype; title: Incomplete evidence stops an unmeasured performance change.
 
-### Rendered experience {#rendered-experience}
+### What readers see {#rendered-experience}
 
 #### Summary
 
-Band header (Rendered experience): Is what readers see accessible and on brand? Checks on what readers actually see: Pages health, accessibility and Primer brand.
+Band header (Rendered experience): Can a headless agent judge what a reader sees? 16 accessibility fixes merged, yet 102 Pages audits and 1,705 brand-check runs yielded one merged PR.
 
 #### Keywords
 
-CAO, Rendered experience, band header
+CAO, Rendered experience, band header, accessibility, Pages health, Primer brand
 
 #### Captions
 
-- Is what readers see accessible and on brand?
-- Checks on what readers actually see: Pages health, accessibility and Primer brand.
+- Can a headless agent judge what a reader sees?
+- 16 accessibility fixes merged, yet 102 Pages audits and 1,705 brand-check runs yielded one merged PR.
 
 ### Pages-health audited the demo 102 times and filed nothing: every audit came back incomplete {#pages-health}
 
@@ -1223,20 +1223,20 @@ rubric: 1
 ranked: 2026-12-12
 fix: slide-patterns dense-grid archetype; title: The test gate blocks the brand fixes.
 
-### Docs and discoverability {#docs-and-discoverability}
+### Docs keep pace {#docs-and-discoverability}
 
 #### Summary
 
-Band header (Docs and discoverability): Do docs keep up, and can people and agents find them? Docs, specs and the glossary kept current, and routes that help people and agents find them.
+Band header (Docs and discoverability): Agents keep docs current; can they also fix how docs are found? 14 of 14 docs PRs and 13 spec fixes merged; three findability audits have landed no fix yet.
 
 #### Keywords
 
-CAO, Docs and discoverability, band header
+CAO, Docs and discoverability, band header, docs, specs, glossary, discoverability
 
 #### Captions
 
-- Do docs keep up, and can people and agents find them?
-- Docs, specs and the glossary kept current, and routes that help people and agents find them.
+- Agents keep docs current; can they also fix how docs are found?
+- 14 of 14 docs PRs and 13 spec fixes merged; three findability audits have landed no fix yet.
 
 ### Every docs-maintainer PR merged this month: 14 of 14, median six lines added {#docs-maintainer}
 
@@ -1596,20 +1596,20 @@ rubric: 1
 ranked: 2026-12-12
 fix: visual-language common-scale technique; title: A projected build-time saving remains unadopted.
 
-### Server and data {#server-and-data}
+### Drift caught early {#server-and-data}
 
 #### Summary
 
-Band header (Server and data): Is the server observable, bounded and audit-ready? Logging, data acquisition, design principles, SOC 2 readiness and schema discipline.
+Band header (Server and data): Does catching drift early keep server fixes small? 43 of 58 logging PRs, 9 of 12 contract fixes and 3 of 4 SOC 2 fixes merged; the CLI worker ran 1,705 times with no PR.
 
 #### Keywords
 
-CAO, Server and data, band header
+CAO, Server and data, band header, Go server, contract fixes, SOC 2, schema drift
 
 #### Captions
 
-- Is the server observable, bounded and audit-ready?
-- Logging, data acquisition, design principles, SOC 2 readiness and schema discipline.
+- Does catching drift early keep server fixes small?
+- 43 of 58 logging PRs, 9 of 12 contract fixes and 3 of 4 SOC 2 fixes merged; the CLI worker ran 1,705 times with no PR.
 
 ### One logging PR at a time: 58 in a month, none overlapping {#server-go-logging}
 
@@ -2027,20 +2027,20 @@ rubric: 1
 ranked: 2026-12-12
 fix: visual-language proofreading-marks technique; title: Two of three fixes were one-line version corrections.
 
-### Results {#results}
+### Humans hold the gate {#results}
 
 #### Summary
 
-Band header (Results): What did a month of self-care add up to? Hand-offs, guardrails and the totals from a month of self-care.
+Band header (Results): What turns a month of agent runs into merged work? Reviewers merged 175 of 223 self-care drafts, median 2.9 hours, and none reached a review repository.
 
 #### Keywords
 
-CAO, Results, band header
+CAO, Results, band header, hand-offs, guardrails, merged work
 
 #### Captions
 
-- What did a month of self-care add up to?
-- Hand-offs, guardrails and the totals from a month of self-care.
+- What turns a month of agent runs into merged work?
+- Reviewers merged 175 of 223 self-care drafts, median 2.9 hours, and none reached a review repository.
 
 ### Humans merge agent drafts in a median three hours {#self-care-hand-offs}
 

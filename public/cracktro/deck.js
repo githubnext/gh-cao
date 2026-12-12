@@ -175,13 +175,41 @@
   // Header-bearing bands only; title, inspiration and finale are solo, and the frozen intro band keeps its single
   // slide without a header. Header ids must match the band-header sections in .github/cracktro/slides.md.
   const BANDS = {
-    product: { title: "The product", subtitle: "One control repository, evidence you can audit, and a policy gate from review to live.", id: "the-product", question: "What does CAO give a platform team?" },
-    selfcare: { title: "Self-care", subtitle: "CAO runs its own campaign of maintenance workers against this repository.", id: "self-care", question: "How does CAO maintain itself?" },
-    dashboard: { title: "Dashboard code health", subtitle: "Workers that log, refactor and speed up the dashboard, and where they got stuck.", id: "dashboard-code-health", question: "Can agents keep the dashboard code healthy?" },
-    experience: { title: "Rendered experience", subtitle: "Checks on what readers actually see: Pages health, accessibility and Primer brand.", id: "rendered-experience", question: "Is what readers see accessible and on brand?" },
-    docs: { title: "Docs and discoverability", subtitle: "Docs, specs and the glossary kept current, and routes that help people and agents find them.", id: "docs-and-discoverability", question: "Do docs keep up, and can people and agents find them?" },
-    server: { title: "Server and data", subtitle: "Logging, data acquisition, design principles, SOC 2 readiness and schema discipline.", id: "server-and-data", question: "Is the server observable, bounded and audit-ready?" },
-    results: { title: "Results", subtitle: "Hand-offs, guardrails and the totals from a month of self-care.", id: "results", question: "What did a month of self-care add up to?" },
+    product: {
+      title: "One control plane", kicker: "The product", id: "the-product", icon: "repoLocked",
+      subtitle: "One control repository decides where agents run: every target starts in review, and workers can only narrow policy.",
+      question: "Who decides where an agent may write?",
+    },
+    selfcare: {
+      title: "CAO tends itself", kicker: "Self-care", id: "self-care", icon: "stopwatch",
+      subtitle: "Self-care PRs were 177 of the 526 merged here from Nov 11 to Dec 11: one in three, from 22 read-only workers.",
+      question: "How much upkeep can agents carry, and what holds them back?",
+    },
+    dashboard: {
+      title: "Small diffs land", kicker: "Dashboard code health", id: "dashboard-code-health", icon: "pr",
+      subtitle: "50 of 64 logging PRs merged, while two refactor workers stall at the baseline check before the agent starts.",
+      question: "When a worker ships nothing, is it broken or being honest?",
+    },
+    experience: {
+      title: "What readers see", kicker: "Rendered experience", id: "rendered-experience", icon: "globe",
+      subtitle: "16 accessibility fixes merged, yet 102 Pages audits and 1,705 brand-check runs yielded one merged PR.",
+      question: "Can a headless agent judge what a reader sees?",
+    },
+    docs: {
+      title: "Docs keep pace", kicker: "Docs and discoverability", id: "docs-and-discoverability", icon: "file",
+      subtitle: "14 of 14 docs PRs and 13 spec fixes merged; three findability audits have landed no fix yet.",
+      question: "Agents keep docs current; can they also fix how docs are found?",
+    },
+    server: {
+      title: "Drift caught early", kicker: "Server and data", id: "server-and-data", icon: "shieldCheck",
+      subtitle: "43 of 58 logging PRs, 9 of 12 contract fixes and 3 of 4 SOC 2 fixes merged; the CLI worker ran 1,705 times with no PR.",
+      question: "Does catching drift early keep server fixes small?",
+    },
+    results: {
+      title: "Humans hold the gate", kicker: "Results", id: "results", icon: "merge",
+      subtitle: "Reviewers merged 175 of 223 self-care drafts, median 2.9 hours, and none reached a review repository.",
+      question: "What turns a month of agent runs into merged work?",
+    },
   };
   const SOLO = { title: "Title", intro: "Project history", inspiration: "Interlude", finale: "Finale" };
   const TOURS = {
