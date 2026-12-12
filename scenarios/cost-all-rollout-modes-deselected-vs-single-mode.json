@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "cost-all-rollout-modes-deselected-vs-single-mode",
+  "area": "cost",
+  "task": "On Cost, restrict the horizon to the live rollout mode only, read the repository, workflow and workflow-run cost panels, then deselect every mode",
+  "persona": "FinOps analyst checking AI Credit spend of live-mode runs",
+  "expected": "Panels follow the live-only filter (data or honest empty state) and an empty mode selection does not produce errors",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "rollout-mode-cost-panels",
+    "path": "horizon-modes-live-only-then-none",
+    "data_condition": "simulator-runs-without-rollout-mode"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "cost-workflow-panels-review-mode-filter",
+  "status": "active",
+  "created_run_id": "48925588608",
+  "runs": [
+    {
+      "run_id": "48925588608",
+      "source_sha": "4534fb54ec7fae2d2a467b6d0692370fb93335d9",
+      "evaluated_at": "2026-12-12-03-55-10",
+      "outcome": "expected-empty",
+      "note": "Live-only shows honest empty cost panels (simulator runs have no rollout mode); deselecting all modes shows unfiltered data; no error spans."
+    }
+  ]
+}
