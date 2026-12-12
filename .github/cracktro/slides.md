@@ -524,6 +524,14 @@ CAO, Self-care, SelfCare orchestrator, dispatch-workflow, cao.json, rollout poli
 - Nothing is dispatched. For five days in December, 352 runs failed closed and no worker ran at all.
 - Runs count dispatches, not finished work.
 
+#### Reading
+
+[
+  {"type":"text","text":"A fan-out diagram above a daily ledger, measured from 2026-11-11 to 2026-12-11 (31 UTC days, Dec 11 partial), snapshot 2026-12-11. On the left, a clock card reads every 20 minutes with 2,159 wake-ups, and a policy card for the self-care campaign in cao.json reads max 1 repository and lists three targets: githubnext/gh-cao in live mode, and githubnext/gh-aw-wizard and githubnext/gh-aw-workshop in review mode, which are struck through. Both cards feed one hub, the SelfCare orchestrator, with read-only access to contents and actions. Its only write is dispatch-workflow, capped at 22 workers. A gates node marks the cadence gates that thin the fan-out."},
+  {"type":"text","text":"From the hub, wires lead to four worker tiers, with bars for worker runs in the 31 days: every run, 12 workers, about 1,704 runs each; daily gate, 8 workers, 27 to 35 runs each; 6-hour gate, 1 worker, 116 runs; 7-day gate, 1 worker, 6 runs. In total the 22 workers ran 20,808 times. Runs count dispatches, not finished work."},
+  {"type":"text","text":"Below, a ledger shows orchestrator runs per UTC day, succeeded above the baseline and failed below. Most days show 65 to 71 successful runs. From Dec 4 to Dec 8 every run failed: 352 orchestrator runs failed closed because CAO precompute had no usable read credential, and 0 workers were dispatched. Across the window 2,159 orchestrator runs ended 1,688 succeeded, 470 failed and 1 cancelled; 450 of the 470 failures stopped at pre_activation, before the agent. The clock, policy, hub, dispatch and gates nodes open pinned source excerpts, and a button opens one failed-closed run of 2026-12-08."}
+]
+
 #### Visualization
 
 slide-type: diagram
