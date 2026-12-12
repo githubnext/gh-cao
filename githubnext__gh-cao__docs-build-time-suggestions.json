@@ -1,20 +1,7 @@
 {
  "source_sha": "5fdd80ecedd122060bf5546e136c3478b0447ecb",
- "next_category": "Astro documentation generation",
+ "next_category": "reusable dashboard generation",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-12T04:21:20Z",
-   "worker_run_id": "48929925911",
-   "correlation_id": "48929490427-5959",
-   "category": "Astro documentation generation",
-   "evidence_run_ids": [
-    "48901527734",
-    "48901428457",
-    "48873413550"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged since 02:39Z). Window: latest 20 completed docs.yml runs 48901527734 (push, 11daf70, 2026-12-11T23:53:21Z) .. 48598710949 (attempt-2 deploy-only, excluded); 13 success analysed; excluded 48598710949, 48620098454 (failure), cancelled 48901479726, 48690969644, 48690944727, 486906247..."
-  },
   {
    "evaluated_at": "2026-12-12T04:39:42Z",
    "worker_run_id": "48931495548",
@@ -234,7 +221,7 @@
     "48946222763"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window: latest 20 completed docs.yml runs 48955669657 (push, 8dab766, 2026-12-12T09:04:27Z) .. 48691088881 (push, 8534de1); 16 success analysed; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures. Two new successes 48955561703 and 48955669657 added to transfer_rows from Jobs API step timestamps. Source main 5fdd80e (server/internal/collect only, outside docs.yml paths; no docs run). Removable median 9.0 s (p90 18) = 1.4 pct of exec median 633.0 s; with evidence upload combined median 19.5 s = 3.1 pct; 60 s and 15 pct (94.95 s) gates unmet; Deploy Pages median 7.0 s. No suggestion."
+   "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window: latest 20 completed docs.yml runs 48955669657 (push, 8dab766, 2026-12-12T09:04:27Z) .. 48691088881 (push, 8534de1); 16 success analysed; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures. Two new successes 48955561703 and 48955669657 "
   },
   {
    "evaluated_at": "2026-12-12T10:20:50Z",
@@ -247,7 +234,7 @@
     "48936473387"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window: 48955669657 .. 48691088881 (latest 20 completed; 16 success analysed; cancelled excluded: 48936114728, 48936007903, 48935963088, 48901479726; no failures). Queue (run created to build start) median 12.5 s, nearest-rank p90 591 s, 5 runs over 60 s (48955669657 591, 48901527734 645, 48705238141 581, 48691088881 197, 48936473387 168 schedule); queue-only waits serialize behind documentation-pages (cancel-in-progress false) and save 0 s execution. Exec median 633.0 s, 15 pct gate 94.95 s. Avoidable rebuilds: 14 push heads in window, all build-consumed (new heads 8dab768 docs/components/LandingSlideshow.astro; f270d30 dashboard/site/src/webmcp/runtime.js), 0 avoidable. cancel-in-progress and build-only cancel remain rejected (freshness and deploy safety). Source main 5fdd80e equals source_sha; no docs.yml run queued or in progress except stale 37642403569 (outside window)."
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window: 48955669657 .. 48691088881 (latest 20 completed; 16 success analysed; cancelled excluded: 48936114728, 48936007903, 48935963088, 48901479726; no failures). Queue (run created to build start) median 12.5 s, nearest-rank p90 591 s, 5 runs over 60 s (489556696"
   },
   {
    "evaluated_at": "2026-12-12T10:35:04Z",
@@ -260,7 +247,7 @@
     "48946222763"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window unchanged: 48955669657 .. 48691088881 (latest 20 completed; 16 success analysed; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures). Dependency phase (setup-node + install + setup-go + Playwright install + post) median 62.5 s p90 357 s = 9.9 pct of exec median 633 s; 60 s and 15 pct gate (94.95 s) unmet. Playwright median 39.5 s and install median 10.5 s bound any cache saving below the gate; Playwright p90 tail (336 s; 1467 s on 48811585137) has no log attribution (job logs HTTP 403), median unchanged. Live: no docs.yml run since 48955669657 (09:04Z); main 5fdd80e equals source_sha; node-cache exact key b43f8e33 live (created 2026-12-09T11:03Z)."
+   "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window unchanged: 48955669657 .. 48691088881 (latest 20 completed; 16 success analysed; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures). Dependency phase (setup-node + install + setup-go + Playwright install + post) median 62.5 s p90 357 s ="
   },
   {
    "evaluated_at": "2026-12-12T10:52:46Z",
@@ -270,23 +257,10 @@
    "evidence_run_ids": [
     "48935880548",
     "48901527734",
-    "48901428457",
-    "48873413550",
-    "48811585137",
-    "48784127470",
-    "48721164960",
-    "48710832606",
-    "48705238141",
-    "48705145527",
-    "48698940156",
-    "48691088881",
-    "48936473387",
-    "48946222763",
-    "48955561703",
-    "48955669657"
+    "48901428457"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window: latest 20 completed docs.yml runs 48955669657 (push, 8dab766, 2026-12-12T09:04:27Z) .. 48691088881 (push, 8534de1); 16 success analysed; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures. No new docs.yml run since 09:04Z; source main 5fdd80e equals source_sha; no in-progress run. Build documentation (docs:build = architecture:validate + astro build + validate-agent-docs + agent-docs-discovery test) median 19 s (nearest-rank p90 24, n 16; push median 20.5, schedule median 15.5) = 3.0 pct of exec median 633 s. Whole-step removal saves at most 19 s (max-sample ceiling 3.8 pct); 60 s and 15 pct (94.95 s) gates unmet; deploy needs dist/, so removal is not a safe option. Cross-commit Astro reuse stays rejected (PUBLIC_PAGES_BUILD_COMMIT provenance). Stored Jobs-API rows only; no new API reads; job-log access 403 DIFC. No suggestion."
+   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window: latest 20 completed docs.yml runs 48955669657 (push, 8dab766, 2026-12-12T09:04:27Z) .. 48691088881 (push, 8534de1); 16 success analysed; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures. No new docs.yml run since 09:04Z; source main 5fdd80e"
   },
   {
    "evaluated_at": "2026-12-12T11:19:26Z",
@@ -296,23 +270,10 @@
    "evidence_run_ids": [
     "48955669657",
     "48955561703",
-    "48946222763",
-    "48936473387",
-    "48935880548",
-    "48901527734",
-    "48901428457",
-    "48873413550",
-    "48811585137",
-    "48784127470",
-    "48721164960",
-    "48710832606",
-    "48705238141",
-    "48705145527",
-    "48698940156",
-    "48691088881"
+    "48946222763"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged since 09:38Z). Window: latest 20 completed docs.yml runs 48955669657 (push, 8dab766, 2026-12-12T09:04:27Z) .. 48691088881 (push, 8534de1); 16 success analysed; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures. Live 11:17Z: newest run still 48955669657 (completed), none in progress; source main 5fdd80e equals source_sha (its push triggered no docs.yml run). Capture gate median 280.5 s (p90 374) = 44 pct of exec median 633 s, covered by OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z; duplicate, not re-proposed). Demo step median 2 s and capture reuse of prepareDashboardPages saves <=2 s, below gates. Sub-steps unmeasured (job logs HTTP 403 DIFC). No suggestion."
+   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged since 09:38Z). Window: latest 20 completed docs.yml runs 48955669657 (push, 8dab766, 2026-12-12T09:04:27Z) .. 48691088881 (push, 8534de1); 16 success analysed; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures. Live 11:17Z: newest run still 48955669657"
   },
   {
    "evaluated_at": "2026-12-12T11:34:06Z",
@@ -322,23 +283,10 @@
    "evidence_run_ids": [
     "48955669657",
     "48955561703",
-    "48946222763",
-    "48936473387",
-    "48935880548",
-    "48901527734",
-    "48901428457",
-    "48873413550",
-    "48811585137",
-    "48784127470",
-    "48721164960",
-    "48710832606",
-    "48705238141",
-    "48705145527",
-    "48698940156",
-    "48691088881"
+    "48946222763"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged since 09:53Z). Window: latest 20 completed docs.yml runs 48955669657 (push, 8dab766, 2026-12-12T09:04:27Z) .. 48691088881 (push, 8534de1); 16 success analysed; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures. Live 11:34Z: no docs.yml run created after 09:04Z; main 5fdd80e equals source_sha. Recomputed from stored transfer_rows: removable median 9 s (p90 18); evidence upload median 9 s; combined 19.5 s (p90 27) = 3.1 pct of exec median 633 s; 60 s and 15 pct (94.95 s) gates unmet. Spot-checked Jobs API for 48955669657, 48936473387, 48710832606 (matches rows). Deploy Pages (GitHub-managed) median 7 s. No suggestion; next category scheduling, concurrency, and avoidable rebuilds."
+   "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged since 09:53Z). Window: latest 20 completed docs.yml runs 48955669657 (push, 8dab766, 2026-12-12T09:04:27Z) .. 48691088881 (push, 8534de1); 16 success analysed; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures. Live 11:34Z: no docs.yml run crea"
   },
   {
    "evaluated_at": "2026-12-12T11:53:41Z",
@@ -456,6 +404,19 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged since 12:23Z). Window unchanged: latest 20 completed docs.yml runs 48955669657 (push, 8dab766, 2026-12-12T09:04:27Z) .. 48691088881 (push, 8534de1); 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures; no in-progress run; only queued run 37642403569 (outside window). Live 13:51Z: main 5fdd80e equals source_sha; root lock hash b43f8e33 matches live exact key (created 2026-12-09T11:03:23Z, no later save; all window runs postdate it). Recomputed from stored run_timings: dependency phase median 62.5 s = 9.9 pct of exec median 633 s; 60 s and 15 pct (94.95 s) gates unmet; Playwright median 39.5 s bounds browser-cache saving below 60 s; Playwright p90 336 s tail unattributed (job logs HTTP 403 DIFC). No suggestion; next category Astro documentation generation."
+  },
+  {
+   "evaluated_at": "2026-12-12T14:19:23Z",
+   "worker_run_id": "48984294538",
+   "correlation_id": "48983839689-5989",
+   "category": "Astro documentation generation",
+   "evidence_run_ids": [
+    "48955669657",
+    "48955561703",
+    "48946222763"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged since 12:40Z). Window unchanged: latest 20 completed docs.yml runs 48955669657 (push, 8dab766, 2026-12-12T09:04:27Z) .. 48691088881 (push, 8534de1); 16 success analysed; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures; no in-progress run; only queued run 37642403569 (outside window). Live 14:19Z: main 5fdd80e equals source_sha. Build documentation (Jobs API step timings, 16 rows): median 19 s, p90 24 s (push median 20.5, schedule median 15.5) = 3.0 pct of exec median 633 s; 60 s and 15 pct (94.95 s) gates unmet even if whole step removed; deploy needs dist/. Sub-step split unmeasured (job logs HTTP 403 DIFC). No suggestion; next category reusable dashboard generation."
   }
  ],
  "docs_cache_model": {
@@ -1314,9 +1275,9 @@
   "spot_check": "46583838322 Build documentation 05:34:20-05:34:35Z"
  },
  "astro_category_last_checked": {
-  "evaluated_at": "2026-12-12T12:40:51Z",
-  "worker_run_id": "48975136946",
-  "correlation_id": "48974692971-5984",
+  "evaluated_at": "2026-12-12T14:19:23Z",
+  "worker_run_id": "48984294538",
+  "correlation_id": "48983839689-5989",
   "source_sha": "5fdd80e",
   "window": "48955669657 .. 48691088881 (latest 20 completed; 16 success; cancelled excluded: 48936114728, 48936007903, 48935963088, 48901479726; no failures)",
   "build_docs_s": {
