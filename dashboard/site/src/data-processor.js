@@ -266,8 +266,9 @@ function emitWorkerLoadingProgress(state) {
   for (const listener of workerLoadingProgressListeners) {
     try {
       listener(state);
-    } catch {
+    } catch (error) {
       // Ignore listener failures so a broken consumer cannot interrupt other subscribers.
+      debugDataProcessor({ event: 'loading-progress-listener-failed', phase: state.phase, errorName: diagnosticErrorName(error) });
     }
   }
 }
@@ -1233,8 +1234,9 @@ function getWorker() {
         } else {
           publishNotification(notification);
         }
-      } catch {
+      } catch (error) {
         // Ignore malformed worker notifications without disrupting data processing.
+        debugDataProcessor({ event: 'worker-notification-ignored', errorName: diagnosticErrorName(error) });
       }
       return;
     }
