@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "repositories-extended-windows-mode-filter-daily-runs",
+  "area": "repositories",
+  "task": "On Repositories, widen the horizon to 2 and 4 weeks and compare the Observed daily runs by repository panel with the table Runs column, then try a single rollout mode",
+  "persona": "Engineering manager reviewing multi-week repository activity",
+  "expected": "Daily panel and table totals follow the window; unsupported mode filters fail explicitly",
+  "dimensions": {
+    "time_window": "2w-4w-3d-1w",
+    "entity": "repository-daily-runs-vs-table",
+    "path": "navigation-repositories-window-select-mode-filter",
+    "data_condition": "history-shorter-than-window"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "repositories-daily-runs-window-24h-vs-table",
+  "status": "active",
+  "created_run_id": "48952637554",
+  "runs": [
+    {
+      "run_id": "48952637554",
+      "source_sha": "ad8ba7177215a156380abf28c289f06f8183c90a",
+      "evaluated_at": "2026-12-12-08-50-00",
+      "outcome": "expected-empty",
+      "note": "2w/4w 28 per repo matches table; 1w/3d chart below table by documented whole-UTC-day buckets; review-off rejection by design; no error spans."
+    }
+  ]
+}
