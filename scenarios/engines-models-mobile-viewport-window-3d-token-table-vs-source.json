@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "engines-models-mobile-viewport-window-3d-token-table-vs-source",
+  "area": "engines-models",
+  "task": "At a 390x844 viewport open Models & Agents, switch the window to 3d then 1w and compare sampled composition and the token statistics table with the canonical runs source",
+  "persona": "Platform engineer checking token usage per agent/model from a phone",
+  "expected": "Composition, average AIC and token table render without horizontal overflow and observed run counts match the runs source for the selected window",
+  "dimensions": {
+    "time_window": "3d-then-1w",
+    "entity": "agent-model-token-table-mobile",
+    "path": "navigation-engines-models-window-select",
+    "data_condition": "mobile-viewport-default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "engines-models-token-classes-default",
+  "status": "active",
+  "created_run_id": "48954728661",
+  "runs": [
+    {
+      "run_id": "48954728661",
+      "source_sha": "ad8ba7177215a156380abf28c289f06f8183c90a",
+      "evaluated_at": "2026-12-12-09-10-00",
+      "outcome": "pass",
+      "note": "3d: 36 observed runs, 1w: 84; match runs source; no overflow; no error spans."
+    }
+  ]
+}
