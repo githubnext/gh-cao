@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "steering-mobile-viewport-workflow-drilldown",
+  "area": "steering",
+  "task": "At a phone viewport open Steering, read steering types, top workflows and per-workflow table, then follow a workflow link",
+  "persona": "Platform engineer checking steering warnings from a phone",
+  "expected": "Pie, ranking and table counts agree, no horizontal overflow, workflow link renders the runtime page",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "steering-workflow-totals",
+    "path": "navigation-steering-to-workflow-runtime",
+    "data_condition": "mobile-viewport-390"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "steering-warnings-triage-default",
+  "status": "active",
+  "created_run_id": "48901601909",
+  "runs": [
+    {
+      "run_id": "48901601909",
+      "source_sha": "4534fb54ec7fae2d2a467b6d0692370fb93335d9",
+      "evaluated_at": "2026-12-12-00-15-00",
+      "outcome": "pass",
+      "note": "5 events/4 runs agree across pie, ranking and table; no overflow at 390px; workflow link renders; no error spans."
+    }
+  ]
+}

@@ -20,13 +20,6 @@
   "created_run_id": "48224449692",
   "runs": [
     {
-      "run_id": "48449277058",
-      "source_sha": "01a12c9a5cd5810e6f34a49d6ba4ad99f8729fc3",
-      "evaluated_at": "2026-12-10-02-05-00",
-      "outcome": "blocked",
-      "note": "Replay: still 100% Unknown (13/13); issues rows carry no state fields; collector/simulator omit issue status; outside boundary; no error spans."
-    },
-    {
       "run_id": "48509272309",
       "source_sha": "2fd98d21fad83e8974ed74450b98517dedc7098d",
       "evaluated_at": "2026-12-10-09-30-00",
@@ -88,6 +81,13 @@
       "evaluated_at": "2026-12-11-07-05-00",
       "outcome": "blocked",
       "note": "Replay: still 100% Unknown (13/13); issues state never acquired by simulator stack, fragment outside allowed files; no error spans."
+    },
+    {
+      "run_id": "48901601909",
+      "source_sha": "4534fb54ec7fae2d2a467b6d0692370fb93335d9",
+      "evaluated_at": "2026-12-12-00-15-00",
+      "outcome": "blocked",
+      "note": "Replay: still 100% Unknown (13/13); issues rows have no state fields, native projection ignores issue status, lowercase sim states vs uppercase compare; fragment outside allowed-files; no error spans."
     }
   ]
 }
