@@ -1202,20 +1202,56 @@ continuity: the rule strip stays fixed while term chips appear by merge date; se
 verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
 config: .github/workflows/self-care-glossary.md
 
-### Five agent-discoverability reports, each superseding the last, and no fix PR {#agent-discoverability}
+### The discoverability auditor could not search issues: 17 of 27 runs ended incomplete, and no fix PR {#agent-discoverability}
 
 #### Summary
 
-The agent-discoverability worker opened 5 issues in the window, each superseding the previous one, and 0 PRs, although it may open both.
+From November 11 to December 11 the agent-discoverability worker, which plays an agent and checks that seven operational CAO questions route through skills, MCP and PostgreSQL, was dispatched 27 times. 5 runs filed an issue; each issue closed the one before it, and the last, #21620, expired on December 11, so none is open. It opened 0 fix PRs: a fix PR may touch only four site files, and every report blamed guides outside them. 17 runs ended incomplete, and every agent-declared reason says it could not search issues to deduplicate its report; its compiled GitHub tools held only the repos and actions toolsets until #22320 added a gh-proxy tool on December 8. Two lines flagged repeatedly were still in the guides on December 11.
 
 #### Keywords
 
-CAO, Docs and discoverability, self-care-agent-discoverability, Side-by-side race
+CAO, Docs and discoverability, self-care-agent-discoverability, agent routing, report_incomplete, close-older-issues, allowed-files, GitHub MCP toolsets, gh-proxy, side-by-side race, strike-out, timeline, irony
 
 #### Captions
 
-- Agents asked operational CAO questions may scrape the synthetic Pages UI or follow stale guide routes instead of using skills, artifacts, MCP and PostgreSQL.
-- The agent-discoverability worker opened 5 issues in the window, each superseding the previous one, and 0 PRs, although it may open both.
+- Humans can find the glossary. Can agents find the evidence?
+- That is this worker's job: it plays an agent with a real CAO question and checks seven routes through skills, MCP and PostgreSQL.
+- What did it find?
+- Five reports in a month. Each one closed the report before it, and the last expired on December 11. None is open.
+- Did it fix anything?
+- No. A fix PR may touch only four site files, and every report blamed a guide outside them, so it could only file issues.
+- And the other runs?
+- Seventeen of 27 stopped short. Each said the same thing: it could not search issues to check for duplicates. Its GitHub tools held only repos and actions.
+- So the discoverability auditor could not discover its own issues.
+- Until December 8, when #22320 added an issue-capable tool. The three runs since reported nothing incomplete, and two flagged lines were still in the guides on December 11.
+
+#### Steps
+
+- Mechanism: GitHub tools (repos, actions) feed the agent, which attempts seven routing tasks on a budget of 25 fetches, 8 MCP calls and 5 CLI commands, then files one issue OR one draft fix PR, never both. 27 runs and 5 issues animate onto a timeline November 11 to December 11.
+- Issue lane: #20928 to #21620, each struck out when the next opened (close-older-issues); #21620 expired December 11; 0 open.
+- Fix-PR lane: empty. Allowed files are index.html, llms.mjs, llms.txt.ts and one test; every report blamed guides outside them.
+- Runs sort into rows: 5 filed an issue, 17 ended incomplete, 4 ran with no output, 1 failed before the agent. All 17 reasons cite missing issue search; the lock shows toolsets repos, actions. #22320 on December 8 adds gh-proxy; the 3 runs since reported nothing incomplete.
+- Limits: docs/agent-analysis.md:184 and .github/cao/instructions.md:76 still stale on December 11; reasons are agent-declared; post-December 8 runs published nothing; runs are dispatches, not work.
+
+#### Reading
+
+deck
+
+#### Visualization
+
+slide-type: diagram
+analytical-intent: temporal, part-to-whole, comparison
+narrative-pattern: contrast, reveal
+techniques: flow-diagram, timeline, swimlane, code-listing
+composition: dashboard
+animation: progressive-reveal, staged-transition
+devices: annotation, highlight, direct-labels, reference-line, evidence-drill
+continuity: the pipeline and two output lanes stay fixed; issue bars strike out in turn, the empty PR lane is called out, then run dots drop into outcome rows and the 17 incomplete runs stay lit against the Dec 8 tool change
+
+#### Evidence
+
+verified: 4534fb54ec7fae2d2a467b6d0692370fb93335d9 2026-12-11
+config: .github/workflows/self-care-agent-discoverability.md
 
 ### Four of ten reader tasks find their answer within two clicks {#documentation-discoverability}
 
