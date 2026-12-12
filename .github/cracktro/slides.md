@@ -1523,20 +1523,52 @@ devices: highlight, direct-labels, annotation, evidence-drill
 verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
 config: .github/workflows/self-care-calesi-design-principles.md
 
-### The CLI-consistency worker ran 1,705 times and opened no PR: its toolchain is denied {#cli-consistency}
+### 1,705 runs, no PR: the CLI worker lost its linter, then its compiler, then its patch {#cli-consistency}
 
 #### Summary
 
-The CLI-consistency worker opened no PR in the window; 145 of 1,705 runs succeeded and failure reports show the Go toolchain download being denied.
+The CLI-consistency worker opened no PR from November 11 to December 11: 145 of 1,705 runs succeeded; failure reports name a missing golangci-lint (12), a denied gh-aw compiler (10), and on December 11 a 4-file patch rejected by the allowed-files check.
 
 #### Keywords
 
-CAO, Server and data, self-care-cli-consistency, Scenario console
+CAO, Server and data, self-care-cli-consistency, SelfCare / CLI Consistency, gh cao, cao-dashboard, golangci-lint, gh-aw compiler, npm run compile, tool policy, allowed-files, safe_outputs, create_pull_request, report_incomplete, failure report, scenario console, show evidence
 
 #### Captions
 
-- CAO grew several CLIs (Actions runtime, gh cao operator CLI, cao-dashboard server starter, microservices) with duplicated commands, misplaced responsibilities and inconsistent flags/output.
-- The CLI-consistency worker opened no PR in the window; 145 of 1,705 runs succeeded and failure reports show the Go toolchain download being denied.
+- Why has the CLI worker not opened a single pull request this month?
+- In mid-November it could not find its linter. Its own prompt says missing tooling is a blocker, not permission to skip, so twelve times it stopped and said so.
+- And once the linter complaints stopped?
+- The next wall was the workflow compiler that any Markdown change needs. Installing it was denied by tool policy, so ten more times it put its edits back and reported.
+- Did it ever get all the way through?
+- Once, on December eleventh. It worked around the install, finished a four-file migration and asked for a pull request, and the safe-output check rejected the files as out of bounds, even though the allowed list appears to name them. That issue is still open.
+- What should we take from it?
+- The worker obeyed every rule and still produced nothing for a month, because each rule depended on something outside its control. Runs are not work, and its only merged change, #19824, shows what a pass looks like.
+
+#### Steps
+
+- November 19: the scenario console replays run 44463955368; the terminal shows golangci-lint unavailable, check 2 of the five-step checklist stamps MISSING, then report_incomplete with the agent's reason and no PR.
+- December 1: run 46598785353 needs npm run compile; installing gh-aw v1.4.2 is denied by tool policy, check 3 stamps DENIED, edits are restored and the worker reports incomplete.
+- December 11 (peak): run 48739679998 sidesteps the install, calls create_pull_request, and the safe_outputs job stamps check 5 REJECTED for 4 files the allowed globs appear to list; a dated strip of all 41 failure reports appears: 12 linter Nov 13–27, 10 compiler Nov 28–Dec 9, the Dec 4–8 outage gap, 1 patch, 0 PRs.
+- Limits: 145 of 1,705 runs succeeded; runs are not work and reasons are agent-declared; the workflow installs golangci-lint before the agent (L138), so why it was missing is open. #19824 shows a passing dispatch. The three dispatch cards stay clickable to replay.
+
+#### Reading
+
+deck
+
+#### Visualization
+
+slide-type: diagram
+analytical-intent: flow, temporal
+narrative-pattern: journey, anomaly
+techniques: flow-diagram, timeline, code-listing
+composition: panels
+animation: progressive-reveal
+devices: highlight, direct-labels, annotation, evidence-drill
+
+#### Evidence
+
+verified: 4534fb54ec7fae2d2a467b6d0692370fb93335d9 2026-12-11
+config: .github/workflows/self-care-cli-consistency.md
 
 ### Three of four SOC 2 readiness fixes merged, each closing a redirect path {#server-soc2}
 
