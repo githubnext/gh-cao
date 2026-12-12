@@ -265,6 +265,38 @@ describe("dashboard app page-chunk debug logging", () => {
     vi.unstubAllGlobals();
   });
 
+  it("logs startup failure, schema failure and route fallback metadata without messages, routes or request IDs", async () => {
+    const debugFn = vi.fn();
+    mockDebugModule(debugFn, "?debug=dashboard-app");
+    const previousUrl = window.location.href;
+    const schemaResponse = () => new Response(JSON.stringify(stubDashboardSchema({ id: "overview" })), { status: 200 });
+    try {
+      window.history.replaceState(null, "", "#page-missing-secret-route?token=secret-token");
+      vi.stubGlobal("fetch", vi.fn(async () => schemaResponse()));
+      startup.startDashboardData.mockRejectedValueOnce(
+        new remoteDataBackend.DashboardServerError("secret-message", "4bf92f3577b34da6a3ce929d0e0e4736")
+      );
+      vi.resetModules();
+      await (await import("../../src/dashboard-app.js")).startDashboardApp().catch(() => {});
+
+      vi.stubGlobal("fetch", vi.fn(async () => new Response("secret-body", { status: 500 })));
+      vi.resetModules();
+      await (await import("../../src/dashboard-app.js")).startDashboardApp().catch(() => {});
+
+      const payloads = debugFn.mock.calls.filter(([prefix]) => prefix === "[cao:dashboard-app]").map(([, payload]) => payload);
+      expect(payloads).toContainEqual({ event: "initial-page-fallback", reason: "unavailable" });
+      expect(payloads).toContainEqual({ event: "startup-failed", errorName: "Error", hasRequestId: true });
+      expect(payloads.some((payload) => payload.event === "schema-load-failed" && typeof payload.errorName === "string")).toBe(true);
+      const serialized = JSON.stringify(payloads);
+      for (const secret of ["secret-message", "secret-route", "secret-token", "secret-body", "4bf92f3577b34da6a3ce929d0e0e4736"]) {
+        expect(serialized).not.toContain(secret);
+      }
+    } finally {
+      window.history.replaceState(null, "", previousUrl);
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("never logs anything beyond scalar metadata", async () => {
     const debugFn = vi.fn();
     mockDebugModule(debugFn, "?debug=dashboard-app");

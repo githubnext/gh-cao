@@ -21,7 +21,7 @@
         normalizeDashboardPageChunk,
         splitDashboardDocument,
       } from "./dashboard-chunks.js";
-      import { createDebug } from "./debug.js";
+      import { createDebug, diagnosticErrorName } from "./debug.js";
       import { loadDashboardPageChunk, loadDashboardSchema } from "./dashboard-definition.js";
       import { pageCapabilityAvailable } from "./view-availability.js";
       import { localCliQueueAvailable } from "./backend-mode.js";
@@ -76,6 +76,7 @@
       });
       const dashboardSchema = await loadDashboardSchema()
         .catch((error) => {
+          debugDashboardApp({ event: "schema-load-failed", errorName: diagnosticErrorName(error) });
           cancelCommand.complete();
           throw error;
         });
@@ -224,14 +225,19 @@
       const initialDashboardPageId = () => {
         const hash = window.location.hash;
         if (!hash.startsWith("#page-")) return "overview";
+        let fallbackReason = "unavailable";
         try {
           const route = hash.slice("#page-".length);
           const queryIndex = route.indexOf("?");
-          const pageId = decodeURIComponent(queryIndex === -1 ? route : route.slice(0, queryIndex));
-          return dashboardDocument.dashboard.pages.some((page) => page.id === pageId && pageCapabilityAvailable(page)) ? pageId : "overview";
+          const requested = decodeURIComponent(queryIndex === -1 ? route : route.slice(0, queryIndex));
+          if (dashboardDocument.dashboard.pages.some((page) => page.id === requested && pageCapabilityAvailable(page))) {
+            return requested;
+          }
         } catch {
-          return "overview";
+          fallbackReason = "malformed-route";
         }
+        debugDashboardApp({ event: "initial-page-fallback", reason: fallbackReason });
+        return "overview";
       };
       resetDashboardState(dashboardSchema);
       const root = document.querySelector("#root");
@@ -380,6 +386,7 @@
               reset: () => resetBrowserDashboardData(),
             });
           } else {
+            debugDashboardApp({ event: "startup-failed", errorName: diagnosticErrorName(error), hasRequestId: error instanceof DashboardServerError && error.traceId !== "" });
             const message = error instanceof Error ? error.message : String(error);
             const failure = new Error(`Unable to load live dashboard data: ${message}`, { cause: error });
             const requestId = error instanceof DashboardServerError ? error.traceId : "";
