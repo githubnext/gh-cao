@@ -1,0 +1,234 @@
+{
+  "family": "Workload-conditional empirical hurdle model with discrete positive-count CDFs",
+  "parameters": {
+    "cohorts": [
+      {
+        "requests": "<=10",
+        "sample_size": 4,
+        "observed_delegated": 0,
+        "launch_probability": 0,
+        "positive_child_frequencies": {},
+        "root_quantiles": {
+          "p5": 7,
+          "p25": 7,
+          "p50": 11,
+          "p75": 12,
+          "p95": 20
+        },
+        "all_agent_quantiles": {
+          "p5": 7,
+          "p25": 7,
+          "p50": 11,
+          "p75": 12,
+          "p95": 20
+        },
+        "positive_child_quantiles": {},
+        "synthetic_n": 1680,
+        "synthetic_delegated": 0,
+        "synthetic_root_before": {
+          "p5": 7,
+          "p25": 9,
+          "p50": 14,
+          "p75": 19,
+          "p95": 36
+        },
+        "synthetic_root_after": {
+          "p5": 7,
+          "p25": 9,
+          "p50": 14,
+          "p75": 19,
+          "p95": 36
+        },
+        "synthetic_all_agent_after": {
+          "p5": 7,
+          "p25": 9,
+          "p50": 14,
+          "p75": 19,
+          "p95": 36
+        }
+      },
+      {
+        "requests": "11–19",
+        "sample_size": 14,
+        "observed_delegated": 5,
+        "launch_probability": 0.357,
+        "positive_child_frequencies": {
+          "2": 3,
+          "4": 1,
+          "6": 1
+        },
+        "root_quantiles": {
+          "p5": 15,
+          "p25": 18,
+          "p50": 19,
+          "p75": 34,
+          "p95": 42
+        },
+        "all_agent_quantiles": {
+          "p5": 15,
+          "p25": 18,
+          "p50": 21,
+          "p75": 34,
+          "p95": 42
+        },
+        "positive_child_quantiles": {
+          "p5": 2,
+          "p25": 2,
+          "p50": 2,
+          "p75": 4,
+          "p95": 6
+        },
+        "synthetic_n": 1562,
+        "synthetic_delegated": 557,
+        "synthetic_root_before": {
+          "p5": 17,
+          "p25": 24,
+          "p50": 30,
+          "p75": 34,
+          "p95": 45
+        },
+        "synthetic_root_after": {
+          "p5": 17,
+          "p25": 25,
+          "p50": 30,
+          "p75": 34,
+          "p95": 45
+        },
+        "synthetic_all_agent_after": {
+          "p5": 18,
+          "p25": 25,
+          "p50": 31,
+          "p75": 36,
+          "p95": 45
+        }
+      },
+      {
+        "requests": ">=20",
+        "sample_size": 12,
+        "observed_delegated": 11,
+        "launch_probability": 0.917,
+        "positive_child_frequencies": {
+          "5": 1,
+          "8": 4,
+          "9": 1,
+          "10": 1,
+          "12": 1,
+          "13": 1,
+          "14": 2
+        },
+        "root_quantiles": {
+          "p5": 28,
+          "p25": 31,
+          "p50": 34,
+          "p75": 42,
+          "p95": 63
+        },
+        "all_agent_quantiles": {
+          "p5": 31,
+          "p25": 38,
+          "p50": 44,
+          "p75": 55,
+          "p95": 68
+        },
+        "positive_child_quantiles": {
+          "p5": 5,
+          "p25": 8,
+          "p50": 9,
+          "p75": 13,
+          "p95": 14
+        },
+        "synthetic_n": 791,
+        "synthetic_delegated": 724,
+        "synthetic_root_before": {
+          "p5": 30,
+          "p25": 34,
+          "p50": 37,
+          "p75": 45,
+          "p95": 50
+        },
+        "synthetic_root_after": {
+          "p5": 31,
+          "p25": 35,
+          "p50": 38,
+          "p75": 45,
+          "p95": 51
+        },
+        "synthetic_all_agent_after": {
+          "p5": 37,
+          "p25": 43,
+          "p50": 48,
+          "p75": 54,
+          "p95": 61
+        }
+      }
+    ],
+    "maximum_children": 1,
+    "shell_probability": 0.408,
+    "raw_child_wall_weight": {
+      "family": "bounded log-normal",
+      "log_mu": 2.915,
+      "log_sigma": 0.79,
+      "min_ms": 2,
+      "max_ms": 90,
+      "sample_size": 125
+    }
+  },
+  "quantiles": {
+    "p5": 0,
+    "p25": 0,
+    "p50": 2,
+    "p75": 8,
+    "p95": 14
+  },
+  "sample_size": 30,
+  "evidence_window": {
+    "start": "2026-12-12T03:00:00Z",
+    "end": "2026-12-12T15:00:00Z",
+    "basis": "Outward-rounded UTC creation hours; identity-matched successful Copilot v1 UAS attempts with timed root results, paired tools, and keyed successful proxy usage."
+  },
+  "source_repositories": [
+    "One canonical public gh-aw upstream (coordinate omitted)"
+  ],
+  "fitted_at": "2026-12-12T15:10:55Z",
+  "run_id": "48988645798",
+  "outcome": "proposed",
+  "goodness_of_fit": {
+    "method": "Max in-sample discrete KS across request bands for paired child counts (rounded model). Raw pre-compression duration KS is descriptive, not a rendered timing fit.",
+    "count_ks": 0.00033,
+    "raw_child_wall_weight_ks": 0.0769
+  },
+  "simulator": {
+    "seed": 42,
+    "sample_size": 4033,
+    "before": {
+      "p5": 8,
+      "p25": 15,
+      "p50": 27,
+      "p75": 34,
+      "p95": 45
+    },
+    "after": {
+      "p5": 8,
+      "p25": 15,
+      "p50": 28,
+      "p75": 40,
+      "p95": 54
+    },
+    "relative_deviation_before": {
+      "p50": -0.129,
+      "p95": -0.2623
+    },
+    "relative_deviation_after": {
+      "p50": -0.0968,
+      "p95": -0.1148
+    }
+  },
+  "observed_all_agent_quantiles": {
+    "p5": 11,
+    "p25": 19,
+    "p50": 31,
+    "p75": 42,
+    "p95": 61
+  },
+  "notes": "First stored fit with ownership and proxy workload jointly matched; older marginal sketches cannot be pooled into these conditional frequencies. Child duration draws are compressed into an existing inter-call gap. No extra inference, tokens, AI Credits, or publication delay."
+}

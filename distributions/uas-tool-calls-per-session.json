@@ -197,7 +197,7 @@
           47,
           63
         ],
-        "weight": 0.621212
+        "weight": 0.4712642758620689
       }
     },
     "quantiles": {
@@ -211,69 +211,167 @@
     "notes": "Aggregate sketch merge only. No pooled KS can be reconstructed without older raw observations."
   },
   "latest_validation": {
-    "run_id": "48936821575",
-    "outcome": "no-change",
-    "fitted_at": "2026-12-12T05:45:05Z",
-    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "family": "diagnostic discrete marginal",
+    "quantiles": {
+      "p5": 11,
+      "p25": 19,
+      "p50": 29,
+      "p75": 39,
+      "p95": 47
+    },
+    "sample_size": 30,
     "source_repositories": [
       "One canonical public gh-aw upstream (coordinate omitted)"
     ],
-    "family": "bounded empirical inverse CDF (diagnostic)",
-    "parameters": {
-      "probabilities": [
-        0,
-        0.05,
-        0.25,
-        0.5,
-        0.75,
-        0.95,
-        1
-      ],
-      "values": [
-        9,
-        12,
-        24,
-        33,
-        40,
-        47,
-        63
-      ]
-    },
-    "quantiles": {
-      "p5": 12,
-      "p25": 24,
-      "p50": 33,
-      "p75": 40,
-      "p95": 47
-    },
-    "sample_size": 41,
     "evidence_window": {
-      "start": "2026-12-11T23:00:00Z",
-      "end": "2026-12-12T06:00:00Z",
-      "basis": "Outward-rounded UTC Actions creation hours of identity-matched completed successful Copilot attempts with timed version-1 UAS root results."
+      "start": "2026-12-12T03:00:00Z",
+      "end": "2026-12-12T15:00:00Z",
+      "basis": "Outward-rounded UTC creation hours; identity-matched successful Copilot v1 UAS attempts with timed root results, paired tools, and keyed successful proxy usage."
     },
-    "goodness_of_fit": {
-      "method": "In-sample KS at empirical and fitted jump limits for the unrounded sketch",
-      "value": 0.0996
-    },
+    "fitted_at": "2026-12-12T15:10:55Z",
+    "run_id": "48988645798",
+    "outcome": "no-change",
     "simulator": {
       "seed": 42,
       "sample_size": 4033,
-      "quantiles_before": {
+      "before": {
         "p5": 8,
         "p25": 15,
         "p50": 27,
         "p75": 34,
         "p95": 45
       },
-      "quantiles_after": {
+      "after": {
         "p5": 8,
         "p25": 15,
         "p50": 27,
-        "p75": 34,
-        "p95": 45
+        "p75": 35,
+        "p95": 46
+      },
+      "relative_deviation_after": {
+        "p50": -0.069,
+        "p95": -0.0213
       }
+    }
+  },
+  "rolling_fit_48988645798": {
+    "family": "sample-weighted mixture of bounded empirical quantile sketches",
+    "parameters": {
+      "components": [
+        {
+          "probabilities": [
+            0,
+            0.05,
+            0.1,
+            0.25,
+            0.5,
+            0.75,
+            0.85,
+            0.9,
+            0.95,
+            1
+          ],
+          "values": [
+            7,
+            8.2,
+            9.4,
+            15,
+            24,
+            33,
+            34,
+            35.2,
+            40.8,
+            52
+          ],
+          "weight": 0.28735641
+        },
+        {
+          "probabilities": [
+            0,
+            0.05,
+            0.25,
+            0.5,
+            0.75,
+            0.95,
+            1
+          ],
+          "values": [
+            9,
+            12,
+            24,
+            33,
+            40,
+            47,
+            63
+          ],
+          "weight": 0.47126428
+        },
+        {
+          "sample_size": 21,
+          "probabilities": [
+            0,
+            0.05,
+            0.25,
+            0.5,
+            0.75,
+            0.95,
+            1
+          ],
+          "values": [
+            7,
+            11,
+            18,
+            20,
+            30,
+            46,
+            47
+          ],
+          "weight": 0.24137931
+        }
+      ]
     },
-    "notes": "Matched start/completion pairs at root-agent scope."
+    "quantiles": {
+      "p5": 9.986,
+      "p25": 18.5038,
+      "p50": 27.4558,
+      "p75": 36.1813,
+      "p95": 46.2533
+    },
+    "sample_size": 87,
+    "evidence_window": {
+      "start": "2026-12-08T12:02:26Z",
+      "end": "2026-12-12T15:00:00Z",
+      "basis": "Prior compatible aggregate sketches plus only newly observed attempts created at/after the previous window end; all within 30 days."
+    },
+    "retained_window_union": [
+      {
+        "start": "2026-12-08T06:34:43Z",
+        "end": "2026-12-08T18:12:05Z"
+      },
+      {
+        "start": "2026-12-09T20:55:02Z",
+        "end": "2026-12-10T10:00:00Z"
+      },
+      {
+        "start": "2026-12-10T21:00:00Z",
+        "end": "2026-12-11T03:00:00Z"
+      },
+      {
+        "start": "2026-12-11T23:00:00Z",
+        "end": "2026-12-12T06:00:00Z"
+      },
+      {
+        "start": "2026-12-12T06:00:00Z",
+        "end": "2026-12-12T15:00:00Z"
+      }
+    ],
+    "source_repositories": [
+      "One canonical public gh-aw upstream (coordinate omitted)"
+    ],
+    "fitted_at": "2026-12-12T15:10:55Z",
+    "run_id": "48988645798",
+    "outcome": "no-change",
+    "goodness_of_fit": null,
+    "notes": "Diagnostic only. Previous aggregate sketches do not retain raw joint observations; no pooled KS or conditional refit inferred."
   }
 }

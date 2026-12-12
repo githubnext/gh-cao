@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "48958198236",
+  "run_id": "48988645798",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "One proposed feature: attempt-aware retained usage for a selected run whose rerun was cancelled. No inferred rerun rate. Alternate to realism next.",
+  "last_kind": "realism",
+  "notes": "Proposed only workload-conditioned paired child-agent tool traces. Alternate to api-surface next.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -712,17 +712,17 @@
       "priority": 90,
       "status": "blocked",
       "pr": null,
-      "evidence": "Fresh successful subset is still only two pull_request workflow cohorts; p50/p95 17/43 vs 12/30. Agent-phase request rates are not root-only ownership.",
-      "run_id": "48936821575",
+      "evidence": "Fresh n=30 comparison still has shifted proxy workload: p50/p95 17/49 observed vs 12/30 generated. Cohort mix remains unresolved; counts cover the agent phase, not root-only ownership.",
+      "run_id": "48988645798",
       "latest_comparison": {
-        "run_id": "48936821575",
-        "sample_size": 41,
+        "run_id": "48988645798",
+        "sample_size": 30,
         "source": {
-          "p5": 5,
+          "p5": 8,
           "p25": 13,
           "p50": 17,
-          "p75": 31,
-          "p95": 43
+          "p75": 32,
+          "p95": 49
         },
         "simulator": {
           "p5": 5,
@@ -733,7 +733,7 @@
         },
         "relative_deviation": {
           "p50": -0.2941,
-          "p95": -0.3023
+          "p95": -0.3878
         }
       }
     },
@@ -1028,55 +1028,56 @@
       "id": "tool-call-scope-cohorts",
       "kind": "realism",
       "title": "Validate uas tool calls per session all agents across workload cohorts",
-      "status": "todo",
+      "status": "done",
       "priority": 86,
-      "pr": null,
-      "run_id": "48936821575",
-      "evidence": "All-agent paired count p50/p95 38/57 vs synthetic root-only 27/45. Root-only observed 33/47. Separate child-agent and request-workload effects.",
+      "pr": "[simulator-realism] Simulate delegated tool calls in historical UAS traces",
+      "run_id": "48988645798",
+      "evidence": "30 matched successful sessions. All-agent paired p50/p95 observed 31/61, synthetic 27/45 before and 28/54 after. Scope and proxy request bands validated.",
       "latest_comparison": {
-        "run_id": "48936821575",
-        "sample_size": 41,
+        "run_id": "48988645798",
+        "sample_size": 30,
         "source": {
-          "p5": 12,
-          "p25": 24,
-          "p50": 38,
-          "p75": 44,
-          "p95": 57
+          "p5": 11,
+          "p25": 19,
+          "p50": 31,
+          "p75": 42,
+          "p95": 61
         },
         "simulator": {
           "p5": 8,
           "p25": 15,
-          "p50": 27,
-          "p75": 34,
-          "p95": 45
+          "p50": 28,
+          "p75": 40,
+          "p95": 54
         },
         "relative_deviation": {
-          "p50": -0.2895,
-          "p95": -0.2105
+          "p50": -0.0968,
+          "p95": -0.1148
         }
       },
       "root_only_comparison": {
-        "run_id": "48936821575",
-        "sample_size": 41,
+        "run_id": "48988645798",
+        "sample_size": 30,
         "source": {
-          "p5": 12,
-          "p25": 24,
-          "p50": 33,
-          "p75": 40,
+          "p5": 11,
+          "p25": 19,
+          "p50": 29,
+          "p75": 39,
           "p95": 47
         },
         "simulator": {
           "p5": 8,
           "p25": 15,
           "p50": 27,
-          "p75": 34,
-          "p95": 45
+          "p75": 35,
+          "p95": 46
         },
         "relative_deviation": {
-          "p50": -0.1818,
-          "p95": -0.0426
+          "p50": -0.069,
+          "p95": -0.0213
         }
-      }
+      },
+      "outcome": "proposed"
     },
     {
       "id": "git-commit-object",
@@ -1469,6 +1470,16 @@
       "evidence": "The opt-in history fixture models an older usage ZIP and a cancelled attempt with none. Multiple producing attempts still need distinct artifact IDs, upload clocks, and pagination/retrieval coverage under a shared run ID.",
       "pr": null,
       "run_id": "48958198236"
+    },
+    {
+      "id": "root-tool-count-request-bands",
+      "kind": "realism",
+      "status": "todo",
+      "title": "Validate paired root tool counts at matched proxy workloads",
+      "priority": 85,
+      "evidence": "Residual median for 11–19 requests: 19 observed (n=14) vs 30 generated (n=1,562). Light and heavy cohorts are not representative; collect matched cohorts before changing root capacity.",
+      "run_id": "48988645798",
+      "pr": null
     }
   ]
 }

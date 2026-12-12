@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "5fdd80ecedd122060bf5546e136c3478b0447ecb",
-  "run_id": "48958198236",
+  "source_sha": "a0bc54f632ee3b4c73b88a00d8841fb2a3d155b1",
+  "run_id": "48988645798",
   "outcome": "proposed",
-  "scan": "Compared changed server, CLI and activity paths against the prior source SHA via GitHub compare. Cached mining lineage and simulator calibration changes introduced no new consumed GitHub route or archive shape. Refreshed artifact-list, exact-attempt and ZIP coverage for the proposed opt-in rerun fixture.",
+  "scan": "Compared prior SHA to checkout. ADX trace CLI refactoring uses no new GitHub API; history changes exercise already inventoried attempt and usage ZIP paths. No new HTTP gap. Updated native usage ZIP event coverage.",
   "common_http": {
     "faults": [
       "healthy",
@@ -439,16 +439,17 @@
         "server/internal/collectnative/trace.go",
         "server/internal/collectnative/traces.go"
       ],
-      "coverage": "Shared generator for direct TraceService and HTTP ZIP. Agent-phase proxy request counts are generated separately from assistant turns; outputTokens and successful request AI Credits are calibrated without changing the UAS envelope. Session wall time now includes fitted three-part idle timing through the same event clock used for safe-output object timestamps. Successful traces use a fitted two-regime exclusive tool-time budget; schema is unchanged. Successful routed sessions calibrate proxy output-token throughput by mean proxy seconds per request, retaining the original request latencies and UAS schema. Successful historical Copilot traces distinguish shell starts from other local tools using a conditional beta-binomial count; both trace adapters share the label draw and the UAS schema is unchanged. Successful root clocks are placed within the existing Actions run envelope using the fitted non-session time share. The opportunity-conditioned split labels a subset of non-shell root local calls as view without changing archive members, timeline, identity or API behavior. Proposed bounded, seeded expansion of paired root non-shell local calls in successful sessions; no schema or acquisition changes. Successful traces with at least 24 proxy requests use a separate fitted excess-request draw for root assistant turns; no archive schema or transport change. For the opt-in cancelled rerun, both adapters expose the retained archive with its first-attempt identity so the collector can reject it for attempt 2.",
+      "coverage": "Shared generator for direct TraceService and HTTP ZIP. Agent-phase proxy request counts are generated separately from assistant turns; outputTokens and successful request AI Credits are calibrated without changing the UAS envelope. Session wall time now includes fitted three-part idle timing through the same event clock used for safe-output object timestamps. Successful traces use a fitted two-regime exclusive tool-time budget; schema is unchanged. Successful routed sessions calibrate proxy output-token throughput by mean proxy seconds per request, retaining the original request latencies and UAS schema. Successful historical Copilot traces distinguish shell starts from other local tools using a conditional beta-binomial count; both trace adapters share the label draw and the UAS schema is unchanged. Successful root clocks are placed within the existing Actions run envelope using the fitted non-session time share. The opportunity-conditioned split labels a subset of non-shell root local calls as view without changing archive members, timeline, identity or API behavior. Proposed bounded, seeded expansion of paired root non-shell local calls in successful sessions; no schema or acquisition changes. Successful traces with at least 24 proxy requests use a separate fitted excess-request draw for root assistant turns; no archive schema or transport change. For the opt-in cancelled rerun, both adapters expose the retained archive with its first-attempt identity so the collector can reject it for attempt 2. Successful traces can include one request-band-conditioned child agent with paired tool events, linked to a root task. No new archive member, route, or child inference accounting.",
       "simulator_sources": [
         "server/internal/simulator/history_artifact.go",
         "server/internal/simulator/history_session.go",
         "server/internal/simulator/history_shell_tools.go",
         "server/internal/simulator/traces.go",
         "server/internal/simulator/history_file_reads.go",
-        "server/internal/simulator/history_turn_count.go"
+        "server/internal/simulator/history_turn_count.go",
+        "server/internal/simulator/history_delegation.go"
       ],
-      "run_id": "48958198236",
+      "run_id": "48988645798",
       "outcome": "proposed"
     },
     {

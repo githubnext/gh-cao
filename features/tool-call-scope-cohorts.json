@@ -1,0 +1,62 @@
+{
+  "id": "tool-call-scope-cohorts",
+  "title": "Simulate delegated tool calls in historical UAS traces",
+  "pr": "[simulator-realism] Simulate delegated tool calls in historical UAS traces",
+  "run_id": "48988645798",
+  "outcome": "proposed",
+  "sample_size": 30,
+  "evidence_window": {
+    "start": "2026-12-12T03:00:00Z",
+    "end": "2026-12-12T15:00:00Z",
+    "basis": "Outward-rounded UTC creation hours; identity-matched successful Copilot v1 UAS attempts with timed root results, paired tools, and keyed successful proxy usage."
+  },
+  "source_repositories": [
+    "One canonical public gh-aw upstream (coordinate omitted)"
+  ],
+  "goodness_of_fit": {
+    "method": "Max in-sample discrete KS across request bands for paired child counts (rounded model). Raw pre-compression duration KS is descriptive, not a rendered timing fit.",
+    "count_ks": 0.00033,
+    "raw_child_wall_weight_ks": 0.0769
+  },
+  "distribution": "distributions/uas-delegated-child-tool-count.json",
+  "observed_all_agent_quantiles": {
+    "p5": 11,
+    "p25": 19,
+    "p50": 31,
+    "p75": 42,
+    "p95": 61
+  },
+  "simulator": {
+    "seed": 42,
+    "sample_size": 4033,
+    "before": {
+      "p5": 8,
+      "p25": 15,
+      "p50": 27,
+      "p75": 34,
+      "p95": 45
+    },
+    "after": {
+      "p5": 8,
+      "p25": 15,
+      "p50": 28,
+      "p75": 40,
+      "p95": 54
+    },
+    "relative_deviation_before": {
+      "p50": -0.129,
+      "p95": -0.2623
+    },
+    "relative_deviation_after": {
+      "p50": -0.0968,
+      "p95": -0.1148
+    }
+  },
+  "history": [
+    {
+      "run_id": "48988645798",
+      "outcome": "proposed",
+      "notes": "Generated successful delegated engine tools within existing inter-call idle. Combined summary is closer; production workflow mix and root workload residuals remain."
+    }
+  ]
+}
