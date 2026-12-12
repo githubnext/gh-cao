@@ -1,20 +1,7 @@
 {
  "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
- "next_category": "dependency installation and caching",
+ "next_category": "Astro documentation generation",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-12T08:23:05Z",
-   "worker_run_id": "48951538180",
-   "correlation_id": "48951158827-5971",
-   "category": "artifact transfer and Pages packaging",
-   "evidence_run_ids": [
-    "48946222763",
-    "48936473387",
-    "48935880548"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window: latest 20 completed docs.yml runs 48946222763 (push, ad8ba71) .. 48690944727 (cancelled); 14 success analysed; cancelled excluded (6); no failures. New row 48946222763 from Jobs API step timings only (one jobs call; no ETag). Removable median 9.5 s (p90 18) = 1.6 pct"
-  },
   {
    "evaluated_at": "2026-12-12T08:38:20Z",
    "worker_run_id": "48953095159",
@@ -521,6 +508,32 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window: latest 20 completed docs.yml runs 48995000705 (push, cd76073) .. 48710832606 (push, a238aa3); 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures; no in-progress run; newest run still 48995000705 (none since 16:12Z); main cd76073 equals source_sha, no newer main commit. Queue median 3 s, nearest-rank p90 645 s, 4 over 60 s (48987408060 678, 48901527734 645, 48955669657 591, 48936473387 168); exec median 671 s, 15 pct gate 100.65 s; queue-only changes save 0 s execution. Two long queue waits (48955669657 591 s behind 48955561703; 48987408060 678 s behind 48987363378) are serialization by the documentation-pages concurrency group, not superseded runs; every run built to completion; cancel-in-progress was previously rejected on freshness grounds; not proposed. 14 push heads build-consumed, 0 avoidable. Capture gate duplicate of OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z); not re-proposed. Next category: dependency installation and caching."
+  },
+  {
+   "evaluated_at": "2026-12-12T18:40:00Z",
+   "worker_run_id": "49010791005",
+   "correlation_id": "49010317972-6002",
+   "category": "dependency installation and caching",
+   "evidence_run_ids": [
+    "48995000705",
+    "48992077957",
+    "48987408060",
+    "48987363378",
+    "48955669657",
+    "48955561703",
+    "48946222763",
+    "48936473387",
+    "48935880548",
+    "48901527734",
+    "48901428457",
+    "48873413550",
+    "48811585137",
+    "48784127470",
+    "48721164960",
+    "48710832606"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window 48995000705 .. 48710832606 (latest 20 completed; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures). Source cd76073 equals main and source_sha; no in-progress run; queued 37642403569 outside window. Stored run_timings recomputed: dependency phase median 65 s p90 357 s = 9.7 pct of exec median 671 s; 60 s and 15 pct (100.65 s) gates unmet; push dependency median 66.5 s, schedule 50 s (n=2). Playwright median 41 s bounds any browser-cache saving below 60 s; setup-node 3 s (exact root key restored, post 0 s); install median 11.5 s; setup-go 8 s. Live: exact root key b43f8e33 still listed (created 2026-12-09T11:03:23Z, no later save). Playwright tails 336 s and 1467 s unattributed (job logs 403 DIFC; not retried). No suggestion; next category Astro documentation generation."
   }
  ],
  "docs_cache_model": {
@@ -1473,8 +1486,9 @@
   ]
  },
  "dependency_cycle_latest": {
-  "evaluated_at": "2026-12-12T16:53:01Z",
-  "worker_run_id": "48999878508",
+  "evaluated_at": "2026-12-12T18:40:00Z",
+  "worker_run_id": "49010791005",
+  "correlation_id": "49010317972-6002",
   "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
   "n": 16,
   "exec_median": 671,
@@ -1487,7 +1501,7 @@
   "setup_go_median": 8,
   "playwright_median": 41,
   "playwright_p90": 336,
-  "verdict": "not actionable (unchanged): 60 s and 15 pct gates unmet; Playwright median 41 s bounds any browser-cache saving below 60 s; Playwright tails on 48811585137 and 48873413550 (2026-12-11) unattributed and not repeated"
+  "verdict": "not actionable (unchanged): 60 s and 15 pct gates unmet; Playwright median 41 s bounds any browser-cache saving below 60 s; Playwright tails on 48811585137 and 48873413550 unattributed (job logs HTTP 403 DIFC) and not repeated on recent successes"
  },
  "docs_build_script_watch": {
   "observed_at": "2026-12-09T16:40:49Z",
