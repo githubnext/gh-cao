@@ -34,7 +34,7 @@ func TestSetupRejectsUnsupportedProtocols(t *testing.T) {
 			t.Setenv("OTEL_SDK_DISABLED", "false")
 			t.Setenv("OTEL_EXPORTER_OTLP_ENDPOINT", "http://127.0.0.1:4317")
 			t.Setenv("CAO_OTEL_LOGS_ENABLED", "true")
-			t.Setenv(name, "grpc")
+			t.Setenv(name, "http/json")
 			tracer, meter, logs := otel.GetTracerProvider(), otel.GetMeterProvider(), otel.GetLoggerProvider()
 			shutdown, err := Setup(t.Context(), "test")
 			if err == nil || !strings.Contains(err.Error(), name) {

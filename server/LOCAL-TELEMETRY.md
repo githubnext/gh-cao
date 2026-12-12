@@ -26,10 +26,10 @@ This runs `aspire dashboard run`. Open the browser-token login URL it prints.
 Browser authentication remains enabled. The UI (`18888`), OTLP/HTTP receiver
 (`4318`), and OTLP/gRPC receiver (`4317`) are bound only to `127.0.0.1`;
 ingestion is unauthenticated for local development. Do not expose these ports
-publicly or reuse this configuration for hosting. The Go exporters support only
-OTLP/HTTP with protobuf: use port `4318`, not the gRPC port `4317`.
-`OTEL_EXPORTER_OTLP_PROTOCOL` and its signal-specific variants must be unset
-or `http/protobuf`; other values, including `grpc`, fail startup.
+publicly or reuse this configuration for hosting. The Go exporters support
+OTLP/HTTP with protobuf (the default, port `4318`) and OTLP/gRPC (port `4317`).
+Set `OTEL_EXPORTER_OTLP_PROTOCOL=grpc` when using the gRPC receiver; the
+signal-specific protocol settings override the shared setting.
 
 In a dedicated development shell, clear any previous collector-specific
 endpoints and authentication headers before selecting Aspire. Signal-specific
