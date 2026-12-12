@@ -1,20 +1,7 @@
 {
- "source_sha": "8dab76684afe326db74bab3ad280e13d30fa60ca",
- "next_category": "artifact transfer and Pages packaging",
+ "source_sha": "5fdd80ecedd122060bf5546e136c3478b0447ecb",
+ "next_category": "scheduling, concurrency, and avoidable rebuilds",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-11T23:36:00Z",
-   "worker_run_id": "48898603349",
-   "correlation_id": "48897875100-5946",
-   "category": "artifact transfer and Pages packaging",
-   "evidence_run_ids": [
-    "48873413550",
-    "48811585137",
-    "48784127470"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged since 21:53Z). Window: latest 20 completed docs.yml runs 48873413550 (push, d077238, 2026-12-11T20:52:55Z) .. 48512172389 (push, b9427d0, 2026-12-10T09:12:34Z, failure); 13 success analysed; excluded 48598710949 (attempt-2 deploy-only rerun), 48620098454 and 48512172389 (fa..."
-  },
   {
    "evaluated_at": "2026-12-11T23:55:28Z",
    "worker_run_id": "48900999292",
@@ -296,19 +283,9 @@
    "evidence_run_ids": [
     "48936473387",
     "48935880548",
-    "48901527734",
-    "48901428457",
-    "48873413550",
-    "48811585137",
-    "48784127470",
-    "48721164960",
-    "48710832606",
-    "48705238141",
-    "48705145527",
-    "48698940156",
-    "48691088881"
+    "48901527734"
    ],
-   "outcome": "complete, not actionable (dependency installation and caching). Window: latest 20 completed docs.yml runs 48936473387 (schedule, 9609091) .. 48690624782 (cancelled); 13 success analysed; cancelled excluded (7); no failures. Source main ad8ba71 (Cracktro commit, public/** and docs trigger paths); run 48946222763 in progress at 07:22Z, excluded as incomplete; no new completed run, so no new rows. Dependency steps from stored run_timings (no new job reads): setup-node median 3 s (p90 7), install median 10 s (p90 14), post-node 0 s, setup-go 9 s, Playwright 37 s (p90 336; successes at 336 s and 1467 s; tail unattributed, job logs HTTP 403 DIFC). Dependency sum median 62 s = 10.2 pct of exec median 609 s; 60 s and 15 pct (91.35 s) gates unmet. Largest single step (Playwright median 37 s) is below both gates even if removed. Cache: exact key node-cache-Linux-x64-npm-b43f8e33 (created 2026-12-09T11:03:23Z) still listed, lastAccessed 07:19Z; root lock last changed bd7ffc8 (12-09); no dashboard-only lock change; install median 10 s below the 11.4 s watch threshold. Not proposed. Next category: Astro documentation generation.",
+   "outcome": "complete, not actionable (dependency installation and caching). Window: latest 20 completed docs.yml runs 48936473387 (schedule, 9609091) .. 48690624782 (cancelled); 13 success analysed; cancelled excluded (7); no failures. Source main ad8ba71 (Cracktro commit, public/** and docs trigger paths); run 48946222763 in progress at 07:22Z, excluded as incomplete; ",
    "suggestion_fingerprint": null
   },
   {
@@ -456,6 +433,19 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window: latest 20 completed docs.yml runs 48955669657 (push, 8dab766, 2026-12-12T09:04:27Z) .. 48691088881 (push, 8534de1, 2026-12-11T01:33:17Z); 16 success analysed; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures. Capture gate median 280.5 s (p90 374) = ~44% of exec median 633 s; already tracked by OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z), timing change not material (median 274 to 280.5), so not re-proposed; demo reuse <=2 s; capture sub-steps unmeasured (build job log 403 DIFC again)."
+  },
+  {
+   "evaluated_at": "2026-12-12T09:53:08Z",
+   "worker_run_id": "48959668992",
+   "correlation_id": "48959266390-5976",
+   "category": "artifact transfer and Pages packaging",
+   "evidence_run_ids": [
+    "48955669657",
+    "48955561703",
+    "48946222763"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window: latest 20 completed docs.yml runs 48955669657 (push, 8dab766, 2026-12-12T09:04:27Z) .. 48691088881 (push, 8534de1); 16 success analysed; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures. Two new successes 48955561703 and 48955669657 added to transfer_rows from Jobs API step timestamps. Source main 5fdd80e (server/internal/collect only, outside docs.yml paths; no docs run). Removable median 9.0 s (p90 18) = 1.4 pct of exec median 633.0 s; with evidence upload combined median 19.5 s = 3.1 pct; 60 s and 15 pct (94.95 s) gates unmet; Deploy Pages median 7.0 s. No suggestion."
   }
  ],
  "docs_cache_model": {
@@ -1059,11 +1049,11 @@
   "status": "build job log for 48721164960 (job 149767656903) returned HTTP 403 DIFC; not retried; sub-step split remains unmeasured"
  },
  "artifact_transfer_last_checked": {
-  "evaluated_at": "2026-12-12T08:23:05Z",
-  "worker_run_id": "48951538180",
-  "correlation_id": "48951158827-5971",
-  "source_sha": "ad8ba71",
-  "result": "not actionable (unchanged verdict): removable median 9.5 s (p90 18) = 1.6 pct of exec median 601.5 s; with evidence upload median 20.0 s combined 20.0 s = 3.3 pct; 60 s and 15 pct gates (90.22 s) unmet"
+  "evaluated_at": "2026-12-12T09:53:08Z",
+  "worker_run_id": "48959668992",
+  "correlation_id": "48959266390-5976",
+  "source_sha": "5fdd80e",
+  "result": "not actionable (unchanged verdict): removable median 9.0 s (p90 18) = 1.4 pct of exec median 633.0 s; with evidence upload median 19.5 s combined = 3.1 pct; 60 s and 15 pct gates (94.95 s) unmet; Deploy Pages (GitHub-managed) median 7.0 s, p90 15"
  },
  "astro_same_commit_schedule_reuse": {
   "verified_at": "2026-11-26T02:22:57Z",
@@ -1243,8 +1233,8 @@
   "note": "Corrects the 0-of-16 avoidable-rebuild wording: d7200f9 (46083736881) matched only */aw.yml; no shared/** push in window; e895f23 matched package.json and docs/** (build-consumed). Run-level createdAt equals startedAt for waiting runs, so queue must be measured as run created to build job started, not run-level startedAt."
  },
  "compaction": {
-  "at": "2026-12-12T09:38:50Z",
-  "worker_run_id": "48958189432",
+  "at": "2026-12-12T09:53:08Z",
+  "worker_run_id": "48959668992",
   "note": "kept 30 evaluations; outcomes of evaluations older than the latest 8 truncated to 360 chars; evidence_run_ids kept to 3 for older evaluations"
  },
  "live_entry_last_accessed": "2026-12-03T14:23:40Z (gh cache list at worker 47125580570; main key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B)",
@@ -1512,27 +1502,49 @@
    "removable_s",
    "exec_s"
   ],
-  "note": "Jobs API step timestamps; removable = handoff + Configure Pages + Upload Pages artifact + deploy Set up job; evidence = Preserve documentation media evidence; completed rows immutable. Holds the current 14-success window only.",
-  "evaluated_at": "2026-12-12T08:23:05Z",
-  "worker_run_id": "48951538180",
-  "correlation_id": "48951158827-5971",
+  "note": "Jobs API step timestamps; removable = handoff + Configure Pages + Upload Pages artifact + deploy Set up job; evidence = Preserve documentation media evidence; completed rows immutable. Holds the current 16-success window.",
+  "evaluated_at": "2026-12-12T09:53:08Z",
+  "worker_run_id": "48959668992",
+  "correlation_id": "48959266390-5976",
   "summary": {
-   "n": 14,
-   "exec_median": 601.5,
+   "n": 16,
+   "exec_median": 633.0,
    "exec_p90": 871,
-   "removable_median": 9.5,
+   "removable_median": 9.0,
    "removable_p90": 18,
    "removable_max": 39,
    "evidence_median": 9.0,
    "evidence_p90": 11,
-   "combined_median": 20.0,
+   "combined_median": 19.5,
    "combined_p90": 27,
    "deploy_pages_median": 7.0,
    "deploy_pages_p90": 15,
-   "gate_15pct_s": 90.22,
-   "window": "48946222763 .. 48690944727 (latest 20 completed; 14 success; cancelled 48936114728, 48936007903, 48935963088, 48901479726, 48690969644, 48690944727 excluded; no failures)"
+   "gate_15pct_s": 94.95,
+   "window": "48955669657 .. 48691088881 (latest 20 completed; 16 success; cancelled excluded: 48936114728, 48936007903, 48935963088, 48901479726; no failures)"
   },
   "rows": [
+   [
+    "48955669657",
+    4,
+    1,
+    2,
+    1,
+    6,
+    10,
+    8,
+    735
+   ],
+   [
+    "48955561703",
+    3,
+    0,
+    2,
+    1,
+    7,
+    11,
+    6,
+    657
+   ],
    [
     "48946222763",
     4,
