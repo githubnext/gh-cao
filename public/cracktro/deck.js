@@ -176,38 +176,38 @@
   // slide without a header. Header ids must match the band-header sections in .github/cracktro/slides.md.
   const BANDS = {
     product: {
-      title: "One control plane", kicker: "The product", id: "the-product", icon: "repoLocked",
-      subtitle: "One repository decides where agents may run: every target starts in review, and workers can only narrow it.",
+      title: "One file decides where agents write", kicker: "The product", id: "the-product", icon: "repoLocked",
+      subtitle: "A reviewed policy file, not the agent, sets every target, and new targets start in review.",
       question: "Who decides where an agent may write?",
     },
     selfcare: {
-      title: "CAO tends itself", kicker: "Self-care", id: "self-care", icon: "stopwatch",
-      subtitle: "CAO maintains CAO: read-only agents now carry a real share of this repository's upkeep.",
-      question: "How much upkeep can agents carry, and what holds them back?",
+      title: "CAO does its own chores", kicker: "Self-care", id: "self-care", icon: "stopwatch",
+      subtitle: "Read-only agents, running through CAO's own control plane, now propose a real share of its upkeep.",
+      question: "How much of its own upkeep can CAO hand to agents?",
     },
     dashboard: {
-      title: "Small diffs land", kicker: "Dashboard code health", id: "dashboard-code-health", icon: "pr",
-      subtitle: "Small, focused diffs merge fast, and a worker that can't do the job says so instead of faking it.",
+      title: "Checked work ships, or nothing does", kicker: "Dashboard code health", id: "dashboard-code-health", icon: "pr",
+      subtitle: "When a worker cannot pass its baseline check, it stops and reports instead of guessing.",
       question: "When a worker ships nothing, is it broken or being honest?",
     },
     experience: {
-      title: "What readers see", kicker: "Rendered experience", id: "rendered-experience", icon: "globe",
-      subtitle: "Agents fix what code can check, like accessibility; judging how a page looks still comes back incomplete.",
+      title: "What tests can see, agents fix", kicker: "Rendered experience", id: "rendered-experience", icon: "globe",
+      subtitle: "Fixes land where a test can check the page; judging how it looks still comes back incomplete.",
       question: "Can a headless agent judge what a reader sees?",
     },
     docs: {
-      title: "Docs keep pace", kicker: "Docs and discoverability", id: "docs-and-discoverability", icon: "file",
-      subtitle: "Agents keep docs in step with the code; making them easier to find and faster to build hasn't landed yet.",
+      title: "Docs stay current, but not better", kicker: "Docs and discoverability", id: "docs-and-discoverability", icon: "file",
+      subtitle: "Agents keep docs in step with the code; making them easier to find or faster to build has not landed.",
       question: "Agents keep docs current; can they make docs better?",
     },
     server: {
-      title: "Drift caught early", kicker: "Server and data", id: "server-and-data", icon: "shieldCheck",
-      subtitle: "Workers catch contract, schema and security drift while the fix is still small.",
+      title: "Caught early, drift stays small", kicker: "Server and data", id: "server-and-data", icon: "shieldCheck",
+      subtitle: "Workers compare the server with its contracts, specs and security rules and close gaps before they grow.",
       question: "Does catching drift early keep server fixes small?",
     },
     results: {
-      title: "Humans hold the gate", kicker: "Results", id: "results", icon: "merge",
-      subtitle: "Agents only propose: people decide what merges, and policy keeps every agent inside one repository.",
+      title: "Agents draft; people decide", kicker: "Results", id: "results", icon: "merge",
+      subtitle: "Every agent change arrives as a draft, and only a reviewer's merge turns it into work.",
       question: "What turns a month of agent runs into merged work?",
     },
   };

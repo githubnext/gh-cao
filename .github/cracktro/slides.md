@@ -47,11 +47,11 @@ devices: annotation, evidence-drill
 
 config: .github/workflows/self-care.md
 
-### One control plane {#the-product}
+### One file decides where agents write {#the-product}
 
 #### Summary
 
-Band header (The product): Who decides where an agent may write? One repository decides where agents may run: every target starts in review, and workers can only narrow it. Makes no numeric claim; the band's evidence-backed slides carry the measured numbers.
+Band header (The product): The reviewed policy file decides where agents write, and workers can only narrow it. Dramatic question: Who decides where an agent may write? A reviewed policy file, not the agent, sets every target, and new targets start in review. Makes no numeric claim; the band's evidence-backed slides carry the measured numbers.
 
 #### Keywords
 
@@ -59,8 +59,9 @@ CAO, The product, band header, control repository, review mode, policy
 
 #### Captions
 
-- Who decides where an agent may write?
-- One repository decides where agents may run: every target starts in review, and workers can only narrow it.
+- Who decides where an agent may write? Not the agent: a reviewed file does.
+- The peak is the review-to-live slide: every target starts in review, and going live is a separate decision people approve.
+- Hold on to that file as we go; the band ends with workers that can narrow its reach but never widen it.
 
 ### One control repository governs agentic work across the repositories you enroll {#cao-what-it-is}
 
@@ -451,11 +452,11 @@ rubric: 1
 ranked: 2026-12-12
 fix: data-stories rhythm recipe; title: Quiet rounds keep systems healthy.
 
-### CAO tends itself {#self-care}
+### CAO does its own chores {#self-care}
 
 #### Summary
 
-Band header (Self-care): How much upkeep can agents carry, and what holds them back? CAO maintains CAO: read-only agents now carry a real share of this repository's upkeep. Makes no numeric claim; the band's evidence-backed slides carry the measured numbers.
+Band header (Self-care): CAO hands a real share of its own upkeep to read-only agents. Dramatic question: How much of its own upkeep can CAO hand to agents? Read-only agents, running through CAO's own control plane, now propose a real share of its upkeep. Makes no numeric claim; the band's evidence-backed slides carry the measured numbers.
 
 #### Keywords
 
@@ -463,8 +464,9 @@ CAO, Self-care, band header, self-care campaign, read-only workers, upkeep
 
 #### Captions
 
-- How much upkeep can agents carry, and what holds them back?
-- CAO maintains CAO: read-only agents now carry a real share of this repository's upkeep.
+- CAO is its own first customer: the same control plane you would install runs this repository's upkeep.
+- The peak is the orchestrator slide: one read-only agent wakes on a fixed clock and dispatches workers to a single repository.
+- Watch the last slide for the limit: gates, not agent effort, decide how often half the crew runs.
 
 ### One in three merged PRs this month came from the self-care campaign {#self-care-activity}
 
@@ -683,11 +685,11 @@ rubric: 1
 ranked: 2026-12-12
 fix: Label each cadence group's dispatch count and window.
 
-### Small diffs land {#dashboard-code-health}
+### Checked work ships, or nothing does {#dashboard-code-health}
 
 #### Summary
 
-Band header (Dashboard code health): When a worker ships nothing, is it broken or being honest? Small, focused diffs merge fast, and a worker that can't do the job says so instead of faking it. Makes no numeric claim; the band's evidence-backed slides carry the measured numbers.
+Band header (Dashboard code health): Dashboard workers ship only checked work, and stop rather than guess when their checks cannot pass. Dramatic question: When a worker ships nothing, is it broken or being honest? When a worker cannot pass its baseline check, it stops and reports instead of guessing. Makes no numeric claim; the band's evidence-backed slides carry the measured numbers.
 
 #### Keywords
 
@@ -695,8 +697,9 @@ CAO, Dashboard code health, band header, small diffs, baseline check, incomplete
 
 #### Captions
 
-- When a worker ships nothing, is it broken or being honest?
-- Small, focused diffs merge fast, and a worker that can't do the job says so instead of faking it.
+- Small, checked diffs merge quickly; the interesting part is what happens when the check itself cannot run.
+- The peak is the view-reuse slide: an automated investigator blamed the install step, but the step logs show runs stopping at the baseline check.
+- So read an empty month carefully; the band closes with a worker that says incomplete rather than invent a score.
 
 ### Diffs this small get reviewed fast: 50 of 64 logging PRs merged, half within 2.2 hours {#dashboard-debug-logging}
 
@@ -982,11 +985,11 @@ ranked: 2026-12-12
 why: Multiple dispatch examples, prompt gates, failure categories and run statistics make the slide text-heavy.
 fix: slide-patterns gate archetype; title: Incomplete evidence stops an unmeasured performance change.
 
-### What readers see {#rendered-experience}
+### What tests can see, agents fix {#rendered-experience}
 
 #### Summary
 
-Band header (Rendered experience): Can a headless agent judge what a reader sees? Agents fix what code can check, like accessibility; judging how a page looks still comes back incomplete. Makes no numeric claim; the band's evidence-backed slides carry the measured numbers.
+Band header (Rendered experience): Agents fix rendered problems a test can check, while visual judgment still comes back incomplete. Dramatic question: Can a headless agent judge what a reader sees? Fixes land where a test can check the page; judging how it looks still comes back incomplete. Makes no numeric claim; the band's evidence-backed slides carry the measured numbers.
 
 #### Keywords
 
@@ -994,8 +997,9 @@ CAO, Rendered experience, band header, accessibility, Pages audits, brand checks
 
 #### Captions
 
-- Can a headless agent judge what a reader sees?
-- Agents fix what code can check, like accessibility; judging how a page looks still comes back incomplete.
+- Agents are good at the parts of a page a machine can measure, and stuck on the parts a person has to judge.
+- The peak is the accessibility slide: short fixes merge, yet one text-spacing barrier needs a design decision no test can make.
+- The brand check answers the question: given a test gate it cannot pass, it opens almost nothing.
 
 ### Pages-health audited the demo 102 times and filed nothing: every audit came back incomplete {#pages-health}
 
@@ -1223,11 +1227,11 @@ rubric: 1
 ranked: 2026-12-12
 fix: slide-patterns dense-grid archetype; title: The test gate blocks the brand fixes.
 
-### Docs keep pace {#docs-and-discoverability}
+### Docs stay current, but not better {#docs-and-discoverability}
 
 #### Summary
 
-Band header (Docs and discoverability): Agents keep docs current; can they make docs better? Agents keep docs in step with the code; making them easier to find and faster to build hasn't landed yet. Makes no numeric claim; the band's evidence-backed slides carry the measured numbers.
+Band header (Docs and discoverability): Agents keep docs current with the code, but improvements to finding and building them have not landed. Dramatic question: Agents keep docs current; can they make docs better? Agents keep docs in step with the code; making them easier to find or faster to build has not landed. Makes no numeric claim; the band's evidence-backed slides carry the measured numbers.
 
 #### Keywords
 
@@ -1235,8 +1239,9 @@ CAO, Docs and discoverability, band header, docs, specs, glossary, discoverabili
 
 #### Captions
 
-- Agents keep docs current; can they make docs better?
-- Agents keep docs in step with the code; making them easier to find and faster to build hasn't landed yet.
+- Keeping docs in step with code turns out to be the easy, steady win: small diffs, nearly all merged.
+- The peak is the llms.txt routing slide: the auditor's own recount disputes its published score, and the correction could not reach the issue.
+- The build-time slide closes the band: a measured saving still waits for someone to adopt it.
 
 ### Every docs-maintainer PR merged this month: 14 of 14, median six lines added {#docs-maintainer}
 
@@ -1596,11 +1601,11 @@ rubric: 1
 ranked: 2026-12-12
 fix: visual-language common-scale technique; title: A projected build-time saving remains unadopted.
 
-### Drift caught early {#server-and-data}
+### Caught early, drift stays small {#server-and-data}
 
 #### Summary
 
-Band header (Server and data): Does catching drift early keep server fixes small? Workers catch contract, schema and security drift while the fix is still small. Makes no numeric claim; the band's evidence-backed slides carry the measured numbers.
+Band header (Server and data): Catching server, contract and schema drift early keeps the fixes small. Dramatic question: Does catching drift early keep server fixes small? Workers compare the server with its contracts, specs and security rules and close gaps before they grow. Makes no numeric claim; the band's evidence-backed slides carry the measured numbers.
 
 #### Keywords
 
@@ -1608,8 +1613,9 @@ CAO, Server and data, band header, Go server, contract drift, schema drift, SOC 
 
 #### Captions
 
-- Does catching drift early keep server fixes small?
-- Workers catch contract, schema and security drift while the fix is still small.
+- Drift is cheapest the day it appears; these workers look for it on every pass.
+- The peak is the CLI-consistency slide: one worker hits a new wall each time the last one falls, and still opens no pull request.
+- The schema slide answers the question: caught early, most drift is a one-line fix.
 
 ### One logging PR at a time: 58 in a month, none overlapping {#server-go-logging}
 
@@ -2027,11 +2033,11 @@ rubric: 1
 ranked: 2026-12-12
 fix: visual-language proofreading-marks technique; title: Two of three fixes were one-line version corrections.
 
-### Humans hold the gate {#results}
+### Agents draft; people decide {#results}
 
 #### Summary
 
-Band header (Results): What turns a month of agent runs into merged work? Agents only propose: people decide what merges, and policy keeps every agent inside one repository. Makes no numeric claim; the band's evidence-backed slides carry the measured numbers.
+Band header (Results): Agents only draft, and people decide what becomes merged work. Dramatic question: What turns a month of agent runs into merged work? Every agent change arrives as a draft, and only a reviewer's merge turns it into work. Makes no numeric claim; the band's evidence-backed slides carry the measured numbers.
 
 #### Keywords
 
@@ -2039,8 +2045,9 @@ CAO, Results, band header, hand-offs, guardrails, merged work
 
 #### Captions
 
-- What turns a month of agent runs into merged work?
-- Agents only propose: people decide what merges, and policy keeps every agent inside one repository.
+- Runs are cheap; the decision that counts is a person's merge.
+- The peak is the results slide: two workers with the same number of runs end with fifty merges and none.
+- Effort is not the difference; whether a worker can reach a reviewable draft is.
 
 ### Humans merge agent drafts in a median three hours {#self-care-hand-offs}
 
