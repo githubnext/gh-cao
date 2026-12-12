@@ -1,6 +1,7 @@
 // specs-maintainer (docs band, build): Code ↔ consequence split. Left: Go code merged in #22147 with no spec change.
 // Right: the spec paragraph the specs-maintainer added six days later in #22328, wired to the lines it now binds.
-// Then a dumbbell of all 13 merged spec fixes: cited code merge → spec merge. Footer: the limits.
+// Then the example gives way to all 13 merged fixes as bars from the cited code merge, split where the draft opened
+// (most of each gap is before the draft). Final step: one limits line.
 // Measured 2026-11-11..2026-12-11 (snapshot 2026-12-11T19:07Z); refresh plan in ../refresh/specs-maintainer.md.
 window.CracktroDeck.slide({
   id: "specs-maintainer",
@@ -13,30 +14,30 @@ window.CracktroDeck.slide({
     .sm-panel { position: absolute; border: 1.5px solid #30363d; border-radius: 14px; background: #0d1117e6;
       transition: opacity .5s, transform .5s, border-color .5s; }
     .sm-panel .pt { position: absolute; left: 20px; right: 20px; top: 12px; display: flex; align-items: center; gap: 12px;
-      color: #8b949e; font: 600 17px/1.3 var(--mono); letter-spacing: .06em; }
+      color: #8b949e; font: 600 18px/1.3 var(--mono); letter-spacing: .06em; }
     .sm-panel .pt b { color: #cae8ff; font-weight: 650; }
     .sm-panel .pt .evb { margin-left: auto; }
-    .sm-code { left: 110px; top: 330px; width: 790px; height: 290px; }
-    .sm-spec { left: 1010px; top: 330px; width: 800px; height: 290px; }
+    .sm-code { left: 110px; top: 300px; width: 790px; height: 410px; }
+    .sm-spec { left: 1010px; top: 300px; width: 800px; height: 410px; }
     .sm-code pre, .sm-spec .doc { position: absolute; left: 14px; right: 14px; top: 50px; margin: 0; }
-    .sm-code pre { color: #c9d1d9; font: 500 15px/22px var(--mono); }
+    .sm-code pre { color: #c9d1d9; font: 500 18px/30px var(--mono); }
     .sm .ln { display: block; position: relative; padding: 0 10px 0 74px; white-space: pre; overflow: hidden; text-overflow: ellipsis; }
-    .sm .ln::before { content: attr(data-n); position: absolute; left: 0; width: 44px; text-align: right; color: #8b949e; font: 500 14px/22px var(--mono); }
+    .sm .ln::before { content: attr(data-n); position: absolute; left: 0; width: 44px; text-align: right; color: #8b949e; font: 500 16px/30px var(--mono); }
     .sm .ln::after { content: attr(data-d); position: absolute; left: 54px; font-weight: 800; }
     .sm .ln.add { background: #2ea04322; }
     .sm .ln.add::after { color: #7ee787; }
     .sm .ln.del { background: #f8514918; color: #ffa198; text-decoration: line-through; text-decoration-color: #ffa19888; }
     .sm .ln.del::after { color: #ffa198; }
     .sm .ln.add.hot, .sm .ln.hot { background: #1f6feb33; box-shadow: inset 4px 0 #58a6ff; color: #f0f6fc; }
-    .sm-code .tag { position: absolute; left: 20px; right: 20px; bottom: 12px; color: #e3b341; font: 600 17px/1.3 var(--sans); }
-    .sm-spec .doc { color: #c9d1d9; font: 450 16px/22px var(--sans); }
-    .sm-spec .doc .ln { font: 450 16px/22px var(--sans); }
+    .sm-code .tag { position: absolute; left: 20px; right: 20px; bottom: 14px; color: #e3b341; font: 600 20px/1.3 var(--sans); }
+    .sm-spec .doc { color: #c9d1d9; font: 450 18px/30px var(--sans); }
+    .sm-spec .doc .ln { font: 450 18px/30px var(--sans); }
     .sm-spec .new { opacity: 0; transition: opacity .6s .35s; }
-    .sm-spec .ghost { position: absolute; left: 88px; right: 24px; top: 82px; height: 150px; display: grid; place-items: center;
-      border: 2px dashed #8b949e; border-radius: 10px; color: #c9d1d9; font: 600 19px/1.35 var(--sans); text-align: center;
+    .sm-spec .ghost { position: absolute; left: 88px; right: 24px; top: 96px; height: 230px; display: grid; place-items: center;
+      border: 2px dashed #8b949e; border-radius: 10px; color: #c9d1d9; font: 600 22px/1.4 var(--sans); text-align: center;
       transition: opacity .4s; }
-    .sm-spec .ghost b { display: block; color: #e3b341; font: 650 18px/1.4 var(--mono); }
-    .sm-spec .tag { position: absolute; left: 20px; right: 20px; bottom: 12px; color: #7ee787; font: 600 17px/1.3 var(--sans);
+    .sm-spec .ghost b { display: block; color: #e3b341; font: 650 22px/1.5 var(--mono); }
+    .sm-spec .tag { position: absolute; left: 20px; right: 20px; bottom: 14px; color: #7ee787; font: 600 20px/1.3 var(--sans);
       opacity: 0; transition: opacity .5s .5s; }
     .sm:not([data-step="0"]) .sm-spec .new, .sm:not([data-step="0"]) .sm-spec .tag { opacity: 1; }
     .sm:not([data-step="0"]) .sm-spec .ghost { opacity: 0; }
@@ -44,34 +45,46 @@ window.CracktroDeck.slide({
     .sm-wire { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; overflow: visible; }
     .sm-wire path { fill: none; stroke: #58a6ff; stroke-width: 3; stroke-dasharray: 8 7; opacity: 0; transition: opacity .5s .2s; }
     .sm-wire text { fill: #a5d6ff; font: 700 22px var(--mono); opacity: 0; transition: opacity .5s .2s; }
-    .sm-wire .sub { fill: #c9d1d9; font: 500 15px var(--sans); }
+    .sm-wire .sub { fill: #c9d1d9; font: 500 18px var(--sans); }
     .sm:not([data-step="0"]) .sm-wire path, .sm:not([data-step="0"]) .sm-wire text { opacity: 1; }
-    .sm-lag { left: 110px; top: 638px; width: 1700px; height: 318px; }
-    .sm-lag svg.chart { position: absolute; left: 20px; top: 46px; width: 1660px; height: 262px; overflow: visible; }
-    .sm-lag .lbl { fill: #c9d1d9; font: 500 15px var(--mono); }
+    .sm-code, .sm-spec, .sm-wire { transition: opacity .5s, transform .5s, border-color .5s; }
+    .sm[data-phase="all"] .sm-code, .sm[data-phase="all"] .sm-spec, .sm[data-phase="all"] .sm-wire {
+      opacity: 0; transform: translateY(-18px); visibility: hidden; }
+    .sm-lag { left: 110px; top: 300px; width: 1700px; height: 630px; opacity: 0; transform: translateY(18px); visibility: hidden; }
+    .sm[data-phase="all"] .sm-lag { opacity: 1; transform: none; visibility: visible; }
+    .sm-lag svg.chart { position: absolute; left: 24px; top: 58px; width: 1652px; height: 560px; overflow: visible; }
+    .sm-lag .lbl { fill: #c9d1d9; font: 500 18px var(--mono); }
     .sm-lag .lbl .pr { fill: #8b949e; }
     .sm-lag .grid { stroke: #30363d; stroke-width: 1; }
-    .sm-lag .axis { fill: #8b949e; font: 500 14px var(--mono); }
-    .sm-lag .span { stroke: #58a6ff; stroke-width: 3; stroke-linecap: round; }
-    .sm-lag .code { fill: #8b949e; }
-    .sm-lag .spec { fill: #79c0ff; }
-    .sm-lag .lag { fill: #a5d6ff; font: 600 15px var(--mono); }
-    .sm-lag .mt { fill: #8b949e; font: 500 15px var(--mono); }
-    .sm-lag .row.ex .span { stroke: #ddf4ff; stroke-width: 4; }
+    .sm-lag .axis { fill: #8b949e; font: 500 17px var(--mono); }
+    .sm-lag .bars { transform: scaleX(0); transform-origin: 410px 0; transition: transform .7s cubic-bezier(.2,.7,.2,1); }
+    .sm[data-phase="all"] .sm-lag .bars { transform: scaleX(1); }
+    .sm-lag .det, .sm-lag .rev { fill: #58a6ff; transition: fill .5s, opacity .5s; }
+    .sm[data-split="1"] .sm-lag .rev { fill: #8b949e; opacity: .75; }
+    .sm-lag .lag { fill: #a5d6ff; font: 600 18px var(--mono); }
     .sm-lag .row.ex .lbl, .sm-lag .row.ex .lag { fill: #f0f6fc; font-weight: 750; }
-    .sm-lag .key { fill: #c9d1d9; font: 500 15px var(--sans); }
-    .sm-hide { opacity: 0; transform: translateY(14px); visibility: hidden; }
-    .sm[data-step="2"] .sm-lag, .sm[data-step="3"] .sm-lag { opacity: 1; transform: none; visibility: visible; }
-    .sm-foot { position: absolute; left: 110px; right: 110px; top: 972px; display: flex; align-items: flex-start; gap: 14px;
-      color: #8b949e; font: 500 18px/1.35 var(--mono); opacity: 0; visibility: hidden; transition: opacity .5s; }
-    .sm-foot b { color: #c9d1d9; }
-    .sm[data-step="3"] .sm-foot { opacity: 1; visibility: visible; }
+    .sm-lag .row.ex .det { fill: #a5d6ff; }
+    .sm-lag .exn { fill: #8b949e; font: 500 17px var(--sans); }
+    .sm-lag .med line { stroke: #f0f6fc; stroke-width: 2; stroke-dasharray: 6 6; }
+    .sm-lag .med text { fill: #f0f6fc; font: 700 18px var(--mono); }
+    .sm-lag .call { opacity: 0; transition: opacity .5s .3s; }
+    .sm[data-split="1"] .sm-lag .call { opacity: 1; }
+    .sm-lag .call .big { fill: #79c0ff; font: 750 64px/1 var(--display, var(--sans)); letter-spacing: -.02em; }
+    .sm-lag .call .t { fill: #c9d1d9; font: 500 21px var(--sans); }
+    .sm-lag .call .k { fill: #8b949e; font: 500 18px var(--sans); }
+    .sm-lag .call .sw-d { fill: #58a6ff; }
+    .sm-lag .call .sw-r { fill: #8b949e; opacity: .75; }
+    .sm-foot { position: absolute; left: 110px; right: 110px; top: 960px; display: flex; align-items: center; gap: 14px;
+      color: #8b949e; font: 500 20px/1.35 var(--sans); opacity: 0; visibility: hidden; transition: opacity .5s; }
+    .sm-foot b { color: #c9d1d9; font-weight: 650; }
+    .sm[data-step="4"] .sm-foot { opacity: 1; visibility: visible; }
     @media (prefers-reduced-motion: reduce) {
-      .sm-panel, .sm-spec .new, .sm-spec .ghost, .sm-spec .tag, .sm-wire path, .sm-wire text, .sm-foot { transition: none; } }
+      .sm-panel, .sm-code, .sm-spec, .sm-wire, .sm-spec .new, .sm-spec .ghost, .sm-spec .tag, .sm-wire path, .sm-wire text,
+      .sm-foot, .sm-lag .bars, .sm-lag .det, .sm-lag .rev, .sm-lag .call { transition: none; } }
     body.light .sm-panel { background: #ffffffee; border-color: #d0d7de; }
     body.light .sm:not([data-step="0"]) .sm-spec { border-color: #0969da; }
     body.light .sm-panel .pt b { color: #0969da; }
-    body.light .sm-code pre, body.light .sm-spec .doc, body.light .sm-lag .lbl, body.light .sm-lag .key,
+    body.light .sm-code pre, body.light .sm-spec .doc, body.light .sm-lag .lbl, body.light .sm-lag .call .t,
     body.light .sm-spec .ghost, body.light .sm-foot b { color: #24292f; fill: #24292f; }
     body.light .sm .ln.add { background: #dafbe1; }
     body.light .sm .ln.add::after { color: #1a7f37; }
@@ -84,12 +97,15 @@ window.CracktroDeck.slide({
     body.light .sm-wire text { fill: #0550ae; }
     body.light .sm-wire .sub { fill: #24292f; }
     body.light .sm-lag .grid { stroke: #d0d7de; }
-    body.light .sm-lag .span { stroke: #0969da; }
-    body.light .sm-lag .spec { fill: #0969da; }
-    body.light .sm-lag .code { fill: #6e7781; }
+    body.light .sm-lag .det, body.light .sm-lag .rev, body.light .sm-lag .call .sw-d { fill: #0969da; }
+    body.light .sm[data-split="1"] .sm-lag .rev, body.light .sm-lag .call .sw-r { fill: #8c959f; }
+    body.light .sm-lag .row.ex .det { fill: #0a3069; }
     body.light .sm-lag .lag { fill: #0550ae; }
-    body.light .sm-lag .row.ex .span { stroke: #0a3069; }
     body.light .sm-lag .row.ex .lbl, body.light .sm-lag .row.ex .lag { fill: #0a3069; }
+    body.light .sm-lag .med line { stroke: #24292f; }
+    body.light .sm-lag .med text { fill: #24292f; }
+    body.light .sm-lag .call .big { fill: #0969da; }
+    body.light .sm-lag .lbl .pr, body.light .sm-lag .axis, body.light .sm-lag .exn, body.light .sm-lag .call .k, body.light .sm-foot { color: #57606a; fill: #57606a; }
   `,
   build: ({ h, s, kicker, measured, evidenceButton, evidenceOf }) => {
     const SHA = "e1f901e0d787aeea6f51c3172fcecb0ce17ee848";
@@ -187,45 +203,59 @@ window.CracktroDeck.slide({
       h("div", { class: "tag" }, `#22328 · draft by the specs-maintainer · merged ${EX_H} h after opening`));
 
     const wire = s("svg", { class: "sm-wire", viewBox: "0 0 1920 1080", "aria-hidden": "true" },
-      s("path", { d: "M900 546 C956 546 956 547 1010 547" }),
-      s("text", { x: 955, y: 498, "text-anchor": "middle" }, `${EX_LAG} d`),
-      s("text", { class: "sub", x: 955, y: 520, "text-anchor": "middle" }, "later"));
+      s("path", { d: "M900 560 L1010 560" }),
+      s("text", { x: 955, y: 516, "text-anchor": "middle" }, `${EX_LAG} d`),
+      s("text", { class: "sub", x: 955, y: 540, "text-anchor": "middle" }, "later"));
 
-    // Bottom: every merged fix, cited code merge (grey) → spec merge (blue), Nov 7 → Dec 11.
-    const T0 = Date.UTC(2026, 10, 7), T1 = Date.UTC(2026, 11, 12), X0 = 330, X1 = 1450, RH = 16.5, Y0 = 24;
-    const tx = t => X0 + ((t - T0) / (T1 - T0)) * (X1 - X0);
-    const rows = FIXES.map((f, i) => {
-      const y = Y0 + i * RH, lag = (f.merged - f.code) / 864e5;
-      return s("g", { class: `row${f.n === EX.n ? " ex" : ""}` },
-        s("text", { class: "lbl", x: 0, y: y + 5 }, s("tspan", { class: "pr" }, `#${f.n} `), f.file),
-        s("line", { class: "span", x1: tx(f.code), x2: tx(f.merged), y1: y, y2: y }),
-        s("circle", { class: "code", cx: tx(f.code), cy: y, r: 5 }),
-        s("circle", { class: "spec", cx: tx(f.merged), cy: y, r: 6 }),
-        s("text", { class: "lag", x: 1480, y: y + 5 }, `${lag.toFixed(1)} d`),
-        s("text", { class: "mt", x: 1560, y: y + 5 }, `+${f.add}/−${f.del}`));
+    // Peak: every merged fix as a bar from its cited code merge (0 d), longest first. The bar splits at the
+    // moment the draft opened: before = waiting for the drift to be noticed, after = review to merge.
+    const DET = f => (f.opened - f.code) / 864e5, LAG = f => (f.merged - f.code) / 864e5;
+    const MED_DET = median(FIXES.map(DET)).toFixed(1);
+    const MOSTLY_DET = FIXES.filter(f => f.opened - f.code > f.merged - f.opened).length;
+    const SORTED = [...FIXES].sort((a, b) => LAG(b) - LAG(a));
+    const X0 = 410, PXD = 108, RH = 36, Y0 = 46, BH = 20;
+    const xd = d => X0 + d * PXD;
+    const yEnd = Y0 + (SORTED.length - 1) * RH + BH;
+    const rows = SORTED.map((f, i) => {
+      const y = Y0 + i * RH, det = DET(f), lag = LAG(f), ex = f.n === EX.n;
+      return s("g", { class: `row${ex ? " ex" : ""}` },
+        s("text", { class: "lbl", x: X0 - 18, y: y + 6, "text-anchor": "end" }, s("tspan", { class: "pr" }, `#${f.n} `), f.file),
+        s("g", { class: "bars" },
+          s("rect", { class: "det", x: X0, y: y - BH / 2, width: Math.max(1.5, det * PXD), height: BH }),
+          s("rect", { class: "rev", x: xd(det), y: y - BH / 2, width: Math.max(1.5, (lag - det) * PXD), height: BH })),
+        s("text", { class: "lag", x: xd(lag) + 12, y: y + 6 }, `${lag.toFixed(1)} d`),
+        ex ? s("text", { class: "exn", x: xd(lag) + 80, y: y + 6 }, "◂ the example") : null);
     });
-    const yEnd = Y0 + (FIXES.length - 1) * RH + 14;
-    const ticks = [[Date.UTC(2026, 10, 11), "Nov 11"], [Date.UTC(2026, 10, 18), "Nov 18"], [Date.UTC(2026, 10, 25), "Nov 25"],
-      [Date.UTC(2026, 11, 2), "Dec 2"], [Date.UTC(2026, 11, 9), "Dec 9"]];
+    const ticks = [0, 1, 2, 3, 4, 5, 6, 7];
     const wfEv = evidenceOf({
       kind: "yaml", title: "self-care-specs-maintainer.md · one draft PR, specs/*.md only", file: WF,
       href: `${BLOB(WF)}#L106-L118`, first: 106, mark: [111, 118],
       lines: ["safe-outputs:", "  create-pull-request:", "    target-repo: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}",
         "    title-prefix: \"[self-care:specs-maintainer] \"", "    labels: [self-care, self-care:specs-maintainer]", "    draft: true", "    max: 1", "    expires: 7d",
         "    if-no-changes: ignore", "    protected-files: fallback-to-issue", "    max-patch-files: 3", "    allowed-files:", "      - \"specs/*.md\""],
-      note: `Every PR on this slide carries the label self-care:specs-maintainer. ${OPENED} opened in the window: ${FIXES.length} merged, ${CLOSED} closed unmerged, 0 open. Each spec PR cites the merged code PRs it corrects; the grey dot is the latest of those merges. The prompt (lines 155-157) ranks contradictions first, then missing requirements, then stale text, and says to specify only behavior the implementation enforces.`,
+      note: `Every PR on this slide carries the label self-care:specs-maintainer. ${OPENED} opened in the window: ${FIXES.length} merged, ${CLOSED} closed unmerged, 0 open. Each spec PR cites the merged code PRs it corrects; each bar starts at the latest of those merges. The prompt (lines 155-157) ranks contradictions first, then missing requirements, then stale text, and says to specify only behavior the implementation enforces.`,
     });
-    const lagPanel = h("div", { class: "sm-panel sm-lag sm-hide" },
-      h("div", { class: "pt" }, h("span", {}, h("b", {}, `ALL ${FIXES.length} MERGED FIXES`), ` · code merged → spec merged · median ${MED_LAG} d, max ${MAX_LAG} d`), evidenceButton(wfEv)),
-      s("svg", { class: "chart", viewBox: "0 0 1660 262", role: "img",
-        "aria-label": `Dumbbell chart of the ${FIXES.length} merged spec PRs. Each row runs from the merge of the latest code PR it cites to the spec PR's merge. Lags range from 0.1 to ${MAX_LAG} days, median ${MED_LAG} days. The highlighted row is #22328, ${EX_LAG} days.` },
-        ...ticks.map(([t, label]) => s("g", {},
-          s("line", { class: "grid", x1: tx(t), x2: tx(t), y1: 10, y2: yEnd }),
-          s("text", { class: "axis", x: tx(t), y: yEnd + 20, "text-anchor": "middle" }, label))),
+    const lagPanel = h("div", { class: "sm-panel sm-lag" },
+      h("div", { class: "pt" }, h("span", {}, h("b", {}, `ALL ${FIXES.length} MERGED FIXES`), " · days from the cited code merge to the spec merge"), evidenceButton(wfEv)),
+      s("svg", { class: "chart", viewBox: "0 0 1652 560", role: "img",
+        "aria-label": `Bar chart of the ${FIXES.length} merged spec PRs, longest first. Each bar runs from the merge of the latest code PR it cites to the spec PR's merge: ${MAX_LAG} days at most, median ${MED_LAG} days. Each bar splits where the draft opened; in ${MOSTLY_DET} of ${FIXES.length} most of the gap came before the draft. The highlighted bar is #22328, ${EX_LAG} days.` },
+        ...ticks.map(d => s("g", {},
+          s("line", { class: "grid", x1: xd(d), x2: xd(d), y1: Y0 - 18, y2: yEnd }),
+          s("text", { class: "axis", x: xd(d), y: yEnd + 28, "text-anchor": "middle" }, d === 0 ? "code merged" : `${d} d`))),
         ...rows,
-        s("circle", { class: "code", cx: 0 + 6, cy: yEnd + 15, r: 5 }), s("text", { class: "key", x: 18, y: yEnd + 20 }, "code PR merged"),
-        s("circle", { class: "spec", cx: 150, cy: yEnd + 15, r: 6 }), s("text", { class: "key", x: 162, y: yEnd + 20 }, "spec PR merged"),
-        s("text", { class: "axis", x: 1480, y: yEnd + 20 }, "lag   lines")));
+        s("g", { class: "med" },
+          s("line", { x1: xd(+MED_LAG), x2: xd(+MED_LAG), y1: Y0 - 22, y2: yEnd + 4 }),
+          s("text", { x: xd(+MED_LAG) + 10, y: Y0 - 26 }, `median ${MED_LAG} d`)),
+        s("g", { class: "call" },
+          s("text", { class: "big", x: 1300, y: 140 }, `${MOSTLY_DET} of ${FIXES.length}`),
+          s("text", { class: "t", x: 1300, y: 184 }, "spent most of the gap"),
+          s("text", { class: "t", x: 1300, y: 214 }, "before the draft opened."),
+          s("text", { class: "t", x: 1300, y: 268 }, `Median ${MED_DET} d to open it,`),
+          s("text", { class: "t", x: 1300, y: 298 }, `${MED_H} h to merge it.`),
+          s("rect", { class: "sw-d", x: 1300, y: 348, width: 26, height: 18, rx: 2 }),
+          s("text", { class: "k", x: 1338, y: 363 }, "code merged → draft opened"),
+          s("rect", { class: "sw-r", x: 1300, y: 384, width: 26, height: 18, rx: 2 }),
+          s("text", { class: "k", x: 1338, y: 399 }, "draft opened → merged"))));
 
     const fallbackEv = evidenceOf({
       kind: "issue", title: "#21851 [self-care:specs-maintainer] Specify Windows managed PostgreSQL data volume",
@@ -236,7 +266,7 @@ window.CracktroDeck.slide({
       note: "One of two fallback issues for the same correction (#21851, #21982); the PR could not be created, so the patch landed as an issue, and both were closed not planned. Three further [aw] issues report incomplete runs (#21229, #21622, #21719).",
     });
 
-    const el = h("section", { class: "slide sm", "data-step": "0" },
+    const el = h("section", { class: "slide sm", "data-step": "0", "data-phase": "ex" },
       h("header", {},
         kicker("Docs and discoverability · self-care-specs-maintainer"),
         h("h2", {}, `${FIXES.length} spec fixes merged, a median ${MED_LAG} days after the code`),
@@ -244,32 +274,37 @@ window.CracktroDeck.slide({
           values: [["merged spec PRs", `${FIXES.length} of ${OPENED}`], ["median to merge", `${MED_H} h`], ["lines", `+${ADD}/−${DEL}`]] })),
       code, spec, wire, lagPanel,
       h("footer", { class: "sm-foot" }, evidenceButton(fallbackEv),
-        h("span", {}, h("b", {}, `${CLOSED} PRs closed unmerged`), " (reasons not read); ", h("b", {}, "2 fallback issues"),
-          " for one Windows fix closed not planned; 3 incomplete-run reports. Nothing here checks that specs stay true after merge.")));
+        h("span", {}, h("b", {}, "Limits: "), `${CLOSED} of ${OPENED} drafts closed unmerged, reasons not read · 2 fallback issues closed not planned · nothing checks that specs stay true after merge.`)));
 
-    const TOTAL = 3;
+    const TOTAL = 4;
     let step = 0;
-    const show = k => { step = Math.max(0, Math.min(TOTAL, k)); el.dataset.step = String(step); };
+    const show = k => {
+      step = Math.max(0, Math.min(TOTAL, k));
+      el.dataset.step = String(step);
+      el.dataset.phase = step < 2 ? "ex" : "all";
+      el.dataset.split = step >= 3 ? "1" : "0";
+    };
     const STEPS = [
       "Code: on December 3, #22147 taught the hosted server to accept four Azure Container Apps proxy ranges. It changed hosted.go and no specification; no spec mentioned CAO_TRUSTED_PROXY_CIDRS.",
       `Consequence: ${EX_LAG} days later the specs-maintainer opened draft #22328, adding MUST rules for the trusted proxy boundary to server-rate-limiting.md §4, wired here to the new code lines. It merged ${EX_H} hours after opening.`,
-      `All fixes: ${FIXES.length} of ${OPENED} spec PRs merged, median ${MED_H} hours to merge, +${ADD}/−${DEL} lines. From the latest cited code merge to the spec merge took a median ${MED_LAG} days, at most ${MAX_LAG}.`,
-      `Limits: ${CLOSED} PRs closed unmerged, reasons not read. Two fallback issues for one Windows fix were closed not planned, and 3 runs reported incomplete results. Nothing measures whether specs stay true after merge.`,
+      `All fixes: the example gives way to all ${FIXES.length} merged spec PRs, each a bar from its cited code merge to the spec merge, longest first. Median ${MED_LAG} days, at most ${MAX_LAG}; #22328 is highlighted.`,
+      `Where the wait is: each bar splits where the draft opened. In ${MOSTLY_DET} of ${FIXES.length} most of the gap came before the draft: a median ${MED_DET} days to open it, ${MED_H} hours to merge it.`,
+      `Limits: ${CLOSED} of ${OPENED} drafts closed unmerged, reasons not read. Two fallback issues for one Windows fix were closed not planned. Nothing measures whether specs stay true after merge.`,
     ];
     return {
       id: "specs-maintainer",
       group: "docs",
       el,
-      notes: `What: The specs-maintainer reads recently merged code PRs that left specs/ behind and opens one draft PR that specifies only behavior the code enforces. ${FIXES.length} of ${OPENED} merged in the window, median ${MED_H} hours to merge.\nWhy: Specs bind agents and reviewers; when code changes a rule and the spec stays silent, the contract drifts. Example: #22147 added Azure Container Apps proxy ranges in hosted.go on Dec 3 and no spec mentioned them; #22328 specified them ${EX_LAG} days later.\nWhen: 2026-11-11..2026-12-11, one draft PR at most per run, limited to specs/*.md and three files.\nMeasured: PRs labelled self-care:specs-maintainer created 2026-11-11..2026-12-11, snapshot 2026-12-11T19:07Z: ${OPENED} opened, ${FIXES.length} merged, ${CLOSED} closed, 0 open; +${ADD}/−${DEL} merged lines; median ${MED_H} h opened→merged; median ${MED_LAG} d from the latest cited code-PR merge to the spec merge (max ${MAX_LAG} d). 2 fallback issues closed not planned; 3 incomplete-run reports. Runs are not counted as work.`,
+      notes: `What: The specs-maintainer reads recently merged code PRs that left specs/ behind and opens one draft PR that specifies only behavior the code enforces. ${FIXES.length} of ${OPENED} merged in the window, median ${MED_H} hours to merge.\nWhy: Specs bind agents and reviewers; when code changes a rule and the spec stays silent, the contract drifts. Peak: the wait is in noticing the drift, not in reviewing the fix. Example: #22147 added Azure Container Apps proxy ranges in hosted.go on Dec 3 and no spec mentioned them; #22328 specified them ${EX_LAG} days later.\nWhen: 2026-11-11..2026-12-11, one draft PR at most per run, limited to specs/*.md and three files.\nMeasured: PRs labelled self-care:specs-maintainer created 2026-11-11..2026-12-11, snapshot 2026-12-11T19:07Z: ${OPENED} opened, ${FIXES.length} merged, ${CLOSED} closed, 0 open; +${ADD}/−${DEL} merged lines; median ${MED_H} h opened→merged; median ${MED_LAG} d from the latest cited code-PR merge to the spec merge (max ${MAX_LAG} d); median ${MED_DET} d from that code merge to the draft opening, and in ${MOSTLY_DET} of ${FIXES.length} that part was longer than review. 2 fallback issues closed not planned; 3 incomplete-run reports. Runs are not counted as work.`,
       reading: {
-        summary: `From 2026-11-11 to 2026-12-11 the specs-maintainer opened ${OPENED} draft spec PRs and ${FIXES.length} merged, a median ${MED_H} hours after opening, +${ADD}/−${DEL} lines in total. Each fix follows code that changed behavior without a spec update: a median ${MED_LAG} days from the cited code merge to the spec merge. Example: #22147 added Azure Container Apps proxy ranges on 2026-12-03; #22328 specified them on 2026-12-09.`,
+        summary: `From 2026-11-11 to 2026-12-11 the specs-maintainer opened ${OPENED} draft spec PRs and ${FIXES.length} merged, a median ${MED_H} hours after opening, +${ADD}/−${DEL} lines in total. Each fix follows code that changed behavior without a spec update: a median ${MED_LAG} days from the cited code merge to the spec merge. In ${MOSTLY_DET} of ${FIXES.length} most of that gap came before the draft opened (median ${MED_DET} days), not in review. Example: #22147 added Azure Container Apps proxy ranges on 2026-12-03; #22328 specified them on 2026-12-09.`,
         blocks: [
           { type: "code", text: "// server/internal/server/hosted.go after #22147 (merged 2026-12-03)\nnetip.MustParsePrefix(\"127.0.0.0/8\"),\n+netip.MustParsePrefix(\"100.100.0.0/17\"),\n+netip.MustParsePrefix(\"100.100.128.0/19\"),\n+netip.MustParsePrefix(\"100.100.160.0/19\"),\n+netip.MustParsePrefix(\"100.100.192.0/19\")," },
           { type: "text", text: `specs/server-rate-limiting.md §4 after #22328 (merged 2026-12-09, ${EX_H} h after opening): "Each configured prefix MUST be wholly contained in one of the following ranges, and the server MUST reject configuration that includes any other prefix: … the Azure Container Apps reserved ingress ranges 100.100.0.0/17, 100.100.128.0/19, 100.100.160.0/19, and 100.100.192.0/19."` },
           { type: "table", caption: `The ${FIXES.length} merged spec PRs`,
-            columns: ["PR", "Spec", "Lines", "Opened → merged", "Code merged → spec merged"],
-            rows: FIXES.map(f => [`#${f.n}`, f.file, `+${f.add}/−${f.del}`, `${((f.merged - f.opened) / 36e5).toFixed(1)} h`, `${((f.merged - f.code) / 864e5).toFixed(1)} d`]) },
-          { type: "text", text: `Limits: ${CLOSED} PRs closed unmerged (#20714, #21350, #22032), reasons not read. Two fallback issues for the same Windows PostgreSQL correction (#21851, #21982) were closed not planned; 3 [aw] issues report incomplete runs. The lag uses the latest code PR each spec PR cites. Nothing measures whether specs stay accurate after merge.` },
+            columns: ["PR", "Spec", "Lines", "Code merged → draft opened", "Opened → merged", "Code merged → spec merged"],
+            rows: FIXES.map(f => [`#${f.n}`, f.file, `+${f.add}/−${f.del}`, `${DET(f).toFixed(1)} d`, `${((f.merged - f.opened) / 36e5).toFixed(1)} h`, `${LAG(f).toFixed(1)} d`]) },
+          { type: "text", text: `Limits: ${CLOSED} PRs closed unmerged (#20714, #21350, #22032), reasons not read. Two fallback issues for the same Windows PostgreSQL correction (#21851, #21982) were closed not planned; 3 [aw] issues report incomplete runs. The lag uses the latest code PR each spec PR cites, not when the worker noticed the drift. Nothing measures whether specs stay accurate after merge.` },
         ],
       },
       enter: dir => show(dir < 0 ? TOTAL : 0),

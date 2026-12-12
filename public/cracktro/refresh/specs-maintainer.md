@@ -14,7 +14,7 @@ description: Recompute the measured data on the cracktro "13 spec fixes merged, 
 ## 1. Slide
 
 - File `public/cracktro/deck/specs-maintainer.js`, CSS prefix `.sm-`.
-- `FIXES` (13 rows: PR, spec, +/-, opened, merged, cited code merge) drives the dumbbell, `MED_LAG`, the `measured` strip and the h2.
+- `FIXES` (13 rows: PR, spec, +/-, opened, merged, cited code merge) drives the sorted lag bars (split at draft opening), `MED_LAG`, `MED_DET`, `MOSTLY_DET`, the `measured` strip and the h2.
 - Code panel: #22147 hosted.go diff lines 316-333 (`diff` evidence, mark 5, 6, 12-15).
 - Spec panel: `specs/server-rate-limiting.md` lines 135-151, new lines 137-153, at pinned SHA `e1f901e0d787aeea6f51c3172fcecb0ce17ee848`; `pull` evidence #22328.
 - Lag panel evidence: workflow lines 106-118 (safe-outputs). Footer evidence: issue #21851.
@@ -51,7 +51,7 @@ while IFS=$'\t' read -r pr cites; do
 done < sm-cites.tsv > sm-code.tsv   # keep the latest mergedAt per spec PR; lag = spec mergedAt - that
 ```
 
-Baseline: 16 opened, 13 merged, 3 closed (#20714, #21350, #22032), 0 open; median time to merge 4.54 h (0.21-22.26); +199/-10; lag median 3.1 d, max 6.4 d (#22148), min 0.05 d (#22443). #22328: lag 6.1 d, merged 2.9 h after opening.
+Baseline: 16 opened, 13 merged, 3 closed (#20714, #21350, #22032), 0 open; median time to merge 4.54 h (0.21-22.26); +199/-10; lag median 3.1 d, max 6.4 d (#22148), min 0.05 d (#22443). #22328: lag 6.1 d, merged 2.9 h after opening. Code merge → draft opened: median 2.99 d (shown 3.0 d); 12 of 13 spent more of the lag before the draft than in review (exception #21275: 0.04 d vs 0.93 d); detection is 91% of summed lag.
 
 ## 5. Update steps
 
@@ -72,7 +72,7 @@ node .agents/skills/cracktro/verify/shoot.mjs "$URL" specs-maintainer --out "$TM
 
 ## 7. Pitfalls
 
-- Lag is from the cited code merge, not from when the worker detected the gap; say "after the code".
+- Lag is from the cited code merge, not from when the worker detected the gap; say "after the code". The split point is when the draft opened, not when the worker noticed the drift.
 - Closed PR reasons were not read; do not characterise them.
 - Runs are dispatches, not work; never count them as output.
 - Never name accounts. Say 22 workers when the roster is mentioned.
@@ -151,6 +151,15 @@ node .agents/skills/cracktro/verify/shoot.mjs "$URL" specs-maintainer --out "$TM
       "attribution": "Citation in the spec PR body; the worker may have read other PRs too"
     },
     {
+      "id": "sm-split",
+      "level": "outcome",
+      "claim": "Split of each lag into cited code merge to draft opened, and draft opened to merge.",
+      "source": "cited code mergedAt; spec PR createdAt/mergedAt",
+      "value": "12 of 13 mostly before the draft; median 3.0 d to open, 4.5 h to merge",
+      "window": "2026-11-11..2026-12-11",
+      "snapshot": "2026-12-11T19:07Z"
+    },
+    {
       "id": "sm-example",
       "level": "outcome",
       "claim": "#22147 changed hosted.go with no spec change; #22328 specified it.",
@@ -202,14 +211,21 @@ node .agents/skills/cracktro/verify/shoot.mjs "$URL" specs-maintainer --out "$TM
           "sm-ttm",
           "sm-lag"
         ],
-        "visual": "dumbbell chart code merge to spec merge per PR"
+        "visual": "sorted lag bars from code merge with a median line; the example highlighted"
+      },
+      {
+        "assertion": "The wait is in noticing the drift, not in review: 12 of 13 spent most of the gap before the draft opened.",
+        "evidence": [
+          "sm-split"
+        ],
+        "visual": "bars split at draft opening; callout 12 of 13, 3.0 d vs 4.5 h"
       },
       {
         "assertion": "Some drafts and fallbacks were rejected; post-merge truth is unmeasured.",
         "evidence": [
           "sm-fallback"
         ],
-        "visual": "footer"
+        "visual": "one-line limits footer under the chart"
       }
     ],
     "limits": [
@@ -218,7 +234,7 @@ node .agents/skills/cracktro/verify/shoot.mjs "$URL" specs-maintainer --out "$TM
       "Nothing checks that specs stay true after merge."
     ]
   },
-  "layout": "Code ↔ consequence split: code panel (left) wired to spec panel (right), dumbbell chart of all merged fixes below, limits footer.",
+  "layout": "Code ↔ consequence split: code panel (left) wired to spec panel (right); the panels give way to one full-width chart of sorted lag bars, which then split at draft opening with a callout; limits footer last.",
   "interaction": "Evidence buttons open the #22147 diff, PR #22328 with the spec lines, workflow safe-outputs lines 106-118, and issue #21851.",
   "reconsider": [
     "The example spec lines move",
@@ -238,14 +254,14 @@ node .agents/skills/cracktro/verify/shoot.mjs "$URL" specs-maintainer --out "$TM
       "contrast",
       "reveal"
     ],
-    "inventory": "docs band neighbours use timelines and tables; only code-improvement uses a code listing; no other dumbbell in the deck"
+    "inventory": "docs band neighbours use timelines and tables; only code-improvement uses a code listing; split lag bars sit beside timeline and table neighbours"
   },
   "concepts": [
     {
       "stars": 5,
       "name": "Code ↔ consequence split",
       "metaphor": "none",
-      "mechanics": "Code diff wired to the spec paragraph it caused, then a dumbbell of all fixes, then limits.",
+      "mechanics": "Code diff wired to the spec paragraph it caused, then sorted lag bars of all fixes, split where each draft opened, then limits.",
       "scores": {
         "intent": 3,
         "mapping": 3,
@@ -258,9 +274,9 @@ node .agents/skills/cracktro/verify/shoot.mjs "$URL" specs-maintainer --out "$TM
       "visual": {
         "techniques": [
           "code-listing",
-          "dumbbell"
+          "stacked-bar"
         ],
-        "composition": "juxtaposed",
+        "composition": "sequential",
         "animation": "staged-transition",
         "scores": {
           "perception": 3,
@@ -362,8 +378,8 @@ node .agents/skills/cracktro/verify/shoot.mjs "$URL" specs-maintainer --out "$TM
       "removal": "No metaphor. Pass.",
       "substitution": "Specific code lines and spec lines. Pass.",
       "causality": "Claims only that each spec PR followed its cited code PR; no claim of detection time. Pass.",
-      "diversity": "Only dumbbell in the deck. Pass.",
-      "encoding": "Dates on a labelled axis, lag and lines as direct labels, window and n on the measured strip. Pass."
+      "diversity": "Only split lag bars in the docs band; one hero per step. Pass.",
+      "encoding": "Lag as bar length from a shared zero (code merge), two segments by phase with a key, direct value labels, dashed median line, window and n on the measured strip. Pass."
     }
   }
 }
