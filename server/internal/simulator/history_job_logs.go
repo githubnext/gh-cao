@@ -33,6 +33,7 @@ func (s Scenario) serveHistoryJobLog(w http.ResponseWriter, r *http.Request, rep
 		writeNotFound(w)
 		return
 	}
+	run = run.firstAttempt() // The cancelled rerun has no agent job.
 	if !s.allowHistoryLogDownload(w, r, run, "Synthetic job logs have expired") {
 		return
 	}

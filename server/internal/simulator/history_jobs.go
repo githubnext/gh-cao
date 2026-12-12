@@ -3,14 +3,16 @@ package simulator
 import (
 	"encoding/json"
 	"net/http"
-	"strconv"
 	"time"
 )
 
 func (s Scenario) serveHistoryAttemptJobs(writer http.ResponseWriter, request *http.Request, repository, rawID, rawAttempt string) {
 	writer.Header().Set("Content-Type", "application/json")
 	index, offset, run, ok := s.historyRunByID(repository, rawID)
-	if !ok || rawAttempt != strconv.Itoa(run.Attempt) {
+	if ok {
+		run, ok = run.exactAttempt(rawAttempt)
+	}
+	if !ok {
 		writeNotFound(writer)
 		return
 	}
@@ -27,12 +29,15 @@ func (s Scenario) serveHistoryAttemptJobs(writer http.ResponseWriter, request *h
 		writeNotFound(writer)
 		return
 	}
-	at := run.CreatedAt.UTC().Format(time.RFC3339)
-	jobs := []any{map[string]any{
-		"id": run.ID, "run_id": run.ID, "run_attempt": run.Attempt, "head_sha": sha, "name": "agent",
-		"status": run.Status, "conclusion": run.Conclusion,
-		"created_at": at, "started_at": at, "completed_at": at,
-	}}
+	jobs := []any{}
+	if run.rerunStartedAt.IsZero() {
+		at := run.CreatedAt.UTC().Format(time.RFC3339)
+		jobs = append(jobs, map[string]any{
+			"id": run.ID, "run_id": run.ID, "run_attempt": run.Attempt, "head_sha": sha, "name": "agent",
+			"status": run.Status, "conclusion": run.Conclusion,
+			"created_at": at, "started_at": at, "completed_at": at,
+		})
+	}
 	start, end, page, valid := historyPage(request, len(jobs))
 	if !valid {
 		writeHistoryRunsError(writer, http.StatusBadRequest, "invalid attempt jobs pagination")
