@@ -1876,13 +1876,48 @@ config: .github/workflows/self-care.md
 
 #### Summary
 
-Next for self-care: unblock five stalled workers, close the text-spacing barrier, and measure whether merged fixes stay merged.
+Next for self-care, as of 2026-12-11: five of 22 workers merged nothing, two stopped before the agent and three reported incomplete for missing tools or an incomplete baseline. Two decisions wait on people, a taller hero for WCAG 1.4.12 and a projected faster docs build. 177 self-care PRs merged in the window, and none has been checked for reverts, which the value spec requires before a merge counts as value.
 
 #### Keywords
 
-CAO, finale, self-care, Guide board
+handover board, next shift, unblock, decide, measure, stalled workers, baseline check, report incomplete, WCAG 1.4.12, docs build time, revert check, survival window, adoption versus value, docs
 
 #### Captions
 
-- What next?
-- Next for self-care: unblock five stalled workers, close the text-spacing barrier, and measure whether merged fixes stay merged.
+- So what does the next shift pick up?
+- First, five workers that produced nothing mergeable. None of them is a model problem: two never reach the agent, three reach it without the tools they need.
+- And the things no worker can fix?
+- Two decisions for people. A taller hero to pass text spacing, refused three times without a word, and a faster docs build nobody has answered.
+- Then we celebrate the merges?
+- Not yet. A merge is adoption, not value. Nobody has checked whether a single one of them was reverted.
+- So that's the real next step?
+- Make value mean the change stayed. The docs have the rest.
+
+#### Steps
+
+- The Unblock column lights: five of 22 workers with 0 merged PRs, each stamped before agent or incomplete with its measured blocker and evidence.
+- The Decide column lights: two calls for people, the WCAG 1.4.12 taller hero after three closed PRs and the projected 680 to 440 s docs build.
+- The Measure column lights: 177 self-care PRs merged in the window, labelled adoption, not value.
+- Peak: 0 checked for reverts appears, with the survival and revert rules from the value spec as evidence.
+- The docs link appears as the handover.
+
+#### Reading
+
+deck
+
+#### Visualization
+
+slide-type: guide
+analytical-intent: part-to-whole, comparison
+techniques: table, big-number, custom:handover-board
+composition: panels
+animation: progressive-reveal
+devices: highlight, direct-labels, annotation, evidence-drill
+continuity: picks up the self-care-results zeros and the 177 merges as the next shift's board
+
+#### Evidence
+
+verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
+config: specs/value.md
+config: .github/workflows/self-care-agent-discoverability.md
+data: public/cracktro/refresh/cao-finale.md
