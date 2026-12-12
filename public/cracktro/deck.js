@@ -78,6 +78,17 @@
   const THEME = {
     title: { base: [6, 12, 26], pal: ["#071a3b", "#07142e", "#051229", "#0a1e40"], grid: [...BLUE_INK, 0.035, 0.08],
       pattern: "lines", cell: 40, ang: 0, drift: 0.6, accent: BLUE, music: "title", prog: [0] },
+    // Frozen band: authored values kept exactly; skins may not recolour it.
+    intro: {
+      base: [9, 14, 12],
+      pal: ["#0a3d1f", "#0a2e1a", "#06331a", "#0b3a24"],
+      grid: [140, 242, 166, 0.03, 0.075],
+      accent: ["#5fed83", "#0fbf3e", "#bfffd1", "#08872b"],
+      cell: 40,
+      ang: 0,
+      prog: [0],
+      fixed: ["base", "pal", "grid", "accent", "cell", "ang"],
+    },
     product: { base: [8, 13, 23], pal: ["#071733", "#071226", "#051125", "#091a39"], grid: [...BLUE_INK, 0.03, 0.065],
       pattern: "grid", cell: 32, ang: 0, accent: BLUE, music: "product", prog: [0, 2, 5, 7, 3] },
     inspiration: { base: [17, 14, 8], pal: ["#1e170b", "#181207", "#21190a", "#141007"], grid: [227, 179, 65, 0, 0],
@@ -134,7 +145,7 @@
   // ---------- sound: calm D dorian at 88 bpm; soft pads, muted plucks and the self-care 20-minute tick ----------
   // One short phrase per band (THEME[*].music), transposed by THEME[*].prog as the band advances; title and finale
   // bookend on the same chord. Volumes stay low; the runtime owns mute (persisted), the per-slide bus and the
-  // break-timer clock. Fields: runtime.d.ts SynthDef and SynthEvent.
+  // break-timer clock. Fields: runtime.d.ts SynthDef and SynthEvent. The frozen intro band keeps whoosh only.
   const BEAT = 60 / 88;
   const pluck = (notes, at = 0, vol = 0.03) => notes.map((note, i) => ({ voice: "tone", note, at: at + i * BEAT / 2,
     dur: 0.35, vol, cutoff: 1400, type: "triangle" }));
@@ -161,7 +172,8 @@
   const sound = window.CracktroDeck.synth({ muted: true, music: MUSIC, sounds: {} });
 
   // ---------- bands, solo groups and tours ----------
-  // Header-bearing bands only; title, inspiration and finale are solo. Header ids must match the band-header sections in .github/cracktro/slides.md.
+  // Header-bearing bands only; title, inspiration and finale are solo, and the frozen intro band keeps its single
+  // slide without a header. Header ids must match the band-header sections in .github/cracktro/slides.md.
   const BANDS = {
     product: {
       title: "One file decides where agents write", kicker: "The product", id: "the-product", icon: "repoLocked",
@@ -199,7 +211,7 @@
       question: "What turns a month of agent runs into merged work?",
     },
   };
-  const SOLO = { title: "Title", inspiration: "Interlude", finale: "Finale" };
+  const SOLO = { title: "Title", intro: "Project history", inspiration: "Interlude", finale: "Finale" };
   const TOURS = {
     short: {
       title: "Short tour",
@@ -215,7 +227,7 @@
       summary: "Every slide: the product, its history, and each self-care band through the results.",
       slides: [
         "cao-title", "cao-what-it-is", "cao-dashboard-in-three-commands", "cao-evidence-not-run-success",
-        "cao-policy-review-to-live", "cao-orchestrators-and-workers", "cao-inspiration",
+        "cao-policy-review-to-live", "cao-orchestrators-and-workers", "cao-timeline", "cao-inspiration",
         "self-care-activity", "self-care-pain-points", "self-care-orchestrator", "self-care-roster",
         "dashboard-debug-logging", "reactive-ui-expert", "code-improvement", "dashboard-language-refactor",
         "dashboard-performance", "pages-health", "dashboard-review", "accessibility-checker", "primer-brand-checker",

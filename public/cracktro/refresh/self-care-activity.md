@@ -224,7 +224,7 @@ Lean: the slide shows a share and quartiles; no companion `.lean` file exists ye
       "reveal",
       "anomaly"
     ],
-    "inventory": "unit-chart and strip-plot unused; self-care band neighbours unclassified"
+    "inventory": "2 of 45 slides classified (cao-timeline: timeline, calendar-heatmap); unit-chart and strip-plot unused; self-care band neighbours unclassified"
   },
   "concepts": [
     {

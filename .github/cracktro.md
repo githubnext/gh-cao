@@ -8,15 +8,15 @@ people: mascots
 engines: workflow
 visualization: editorial
 audience: "Platform and engineering leads evaluating CAO, plus CAO contributors; familiar with GitHub Actions and pull requests, new to agentic workflows and CAO policy; want to see how CAO governs and maintains itself with its own self-care campaign; calm, concrete tone; conceptual overview with optional workflow and evidence detail"
-social-description: "See how CAO governs agentic workflows and maintains its own repository with the self-care campaign."
+social-description: "Explore how CAO grew from workflow bundles into a governed control plane."
 ---
 
-# CAO self-care deck
+# CAO history deck
 
 The root `astro.config.mjs` configures Astro/Starlight with `/gh-cao` as its
 base path. Astro copies `public/cracktro/` to the docs build, which
 `.github/workflows/docs.yml` already publishes to GitHub Pages. The deck
-contains only pinned public GitHub evidence; it does not load the operational dashboard
+contains only public Git history; it does not load the operational dashboard
 or contact GitHub at runtime.
 
 Install the pinned skill with
