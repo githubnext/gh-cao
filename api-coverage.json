@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "75926d400811e33c3ef2abb81fd7463ccea6c98c",
-  "run_id": "48707141212",
+  "source_sha": "4534fb54ec7fae2d2a467b6d0692370fb93335d9",
+  "run_id": "48902245100",
   "outcome": "proposed",
-  "scan": "Compared previous inventory SHA with the shallow checkout using GitHub compare. Inspected collector-facing CLI and audit changes (no new REST/GraphQL shapes), plus the merged historical Git ref route/tests. Updated only the existing UAS ZIP payload coverage for this proposal; no endpoint, quota, pagination, or conditional-header changes.",
+  "scan": "Compared 11 commits from the previous source SHA via GitHub compare. Added the dashboard artifact-backlog consumer to the existing paginated Actions artifact list, noted its rerun attribution gap, and recorded the proposed conditional latest-release read. No new GraphQL queries or artifact formats in the scanned consumer delta.",
   "common_http": {
     "faults": [
       "healthy",
@@ -364,11 +364,14 @@
         "internal/cli/native_management_runtime.go",
         "server/internal/collect/projector_remote_value_native.go",
         "server/internal/collectnative/github.go",
-        "server/internal/collect/projector_remote_value_receipts.go"
+        "server/internal/collect/projector_remote_value_receipts.go",
+        "internal/cli/dashboard_artifact_backlog.go"
       ],
-      "coverage": "Usage plus a separate safe-outputs-items receipt for a modeled issue/PR. name filter before page/per_page, total_count, next Link, empty arrays, strong ETag, scenario quota/faults, AsOf expiry, exact run identity. Receipt digest and producer identity match detail and ZIP. Usage list remains lightweight; auxiliary usage archives and runtime-package discovery remain unsupported.",
+      "coverage": "Usage plus a separate safe-outputs-items receipt for a modeled issue/PR. name filter before page/per_page, total_count, next Link, empty arrays, strong ETag, scenario quota/faults, AsOf expiry, exact run identity. Receipt digest and producer identity match detail and ZIP. Usage list remains lightweight; auxiliary usage archives and runtime-package discovery remain unsupported. The dashboard artifact backlog also checks created_at to distinguish rerun attempts; history has only attempt 1.",
       "backlog_id": "artifact-page-and-expiry",
-      "run_id": "48520169339"
+      "run_id": "48520169339",
+      "follow_up_backlog_id": "run-artifacts-rerun-attribution",
+      "verified_run_id": "48902245100"
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/actions/artifacts/{id}",
@@ -584,12 +587,17 @@
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/releases/latest",
-      "status": "missing",
+      "status": "partial",
       "consuming_sources": [
         "server/internal/server/github_resources.go"
       ],
-      "coverage": "No ETag revalidation, release caching or latest release shape on history API.",
-      "backlog_id": "latest-release-read"
+      "coverage": "GET on the history REST API (including /api/v3) exposes the same built-in stable compiler release as the list. Strong ETag and empty 304, core quota and scenario faults; missing fixture 404, known non-GET 405, no pagination. No configurable releases for scenario repositories yet.",
+      "backlog_id": "scenario-repository-release-fixtures",
+      "run_id": "48902245100",
+      "simulator_sources": [
+        "server/internal/simulator/api.go",
+        "server/internal/simulator/history_release.go"
+      ]
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/releases/tags/{tag}",

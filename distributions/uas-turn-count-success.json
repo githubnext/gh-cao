@@ -201,5 +201,153 @@
     },
     "run_id": "48222206510"
   },
-  "compared_at": "2026-12-10T17:13:45Z"
+  "compared_at": "2026-12-10T17:13:45Z",
+  "latest_refresh": {
+    "family": "bounded empirical inverse CDF rounded to integer turns",
+    "parameters": {
+      "probabilities": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "values": [
+        5,
+        5,
+        6,
+        12,
+        15,
+        18.8,
+        22
+      ]
+    },
+    "sample_size": 17,
+    "evidence_window": {
+      "start": "2026-12-11T17:00:00Z",
+      "end": "2026-12-12T00:00:00Z",
+      "basis": "Outward-rounded UTC creation hours of matched completed successful Copilot attempts with one version-1 UAS root turn count and ordered Actions clocks."
+    },
+    "quantiles": {
+      "p5": 5,
+      "p25": 6,
+      "p50": 12,
+      "p75": 15,
+      "p95": 18.8
+    },
+    "goodness_of_fit": {
+      "method": "In-sample KS at empirical jump limits, accounting for integer rounding for turns",
+      "value": 0.0956
+    },
+    "source_repositories": [
+      "One canonical public gh-aw upstream; coordinate omitted for privacy"
+    ],
+    "fitted_at": "2026-12-12T00:09:25Z",
+    "run_id": "48902245100",
+    "outcome": "no-change",
+    "simulator": {
+      "seed": 42,
+      "sample_size": 4033,
+      "quantiles_before": {
+        "p25": 8,
+        "p5": 4,
+        "p50": 12,
+        "p75": 16,
+        "p95": 26
+      },
+      "quantiles_after": {
+        "p25": 8,
+        "p5": 4,
+        "p50": 12,
+        "p75": 16,
+        "p95": 26
+      },
+      "relative_deviation_after": {
+        "p50": 0,
+        "p95": 0.383
+      }
+    },
+    "notes": "Diagnostics only: success-conditioned, download-selected subset, not a population-wide sample. No stochastic parameter changed."
+  },
+  "refreshed_window_fit": {
+    "family": "Sample-weighted mixture of three bounded empirical inverse CDF estimates before rounding",
+    "parameters": {
+      "probabilities": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "component_values": [
+        [
+          5,
+          5,
+          11,
+          12,
+          17,
+          20,
+          24
+        ],
+        [
+          5,
+          5,
+          10.25,
+          17.5,
+          20,
+          30.05,
+          36
+        ],
+        [
+          5,
+          5,
+          6,
+          12,
+          15,
+          18.8,
+          22
+        ]
+      ],
+      "component_weights": [
+        0.513889,
+        0.25,
+        0.236111
+      ]
+    },
+    "sample_size": 72,
+    "evidence_window": {
+      "start": "2026-12-09T15:15:23Z",
+      "end": "2026-12-12T00:00:00Z",
+      "basis": "Non-overlapping retained model window and fresh diagnostic window; not a new independent pooled fit."
+    },
+    "retained_window_union": [
+      {
+        "start": "2026-12-09T15:15:23Z",
+        "end": "2026-12-10T10:00:00Z"
+      },
+      {
+        "start": "2026-12-11T17:00:00Z",
+        "end": "2026-12-12T00:00:00Z"
+      }
+    ],
+    "quantiles": {
+      "p5": 5,
+      "p25": 9.456,
+      "p50": 12.878,
+      "p75": 17.7,
+      "p95": 23.351
+    },
+    "goodness_of_fit": null,
+    "source_repositories": [
+      "One canonical public gh-aw upstream; coordinate omitted for privacy"
+    ],
+    "fitted_at": "2026-12-12T00:09:25Z",
+    "run_id": "48902245100",
+    "outcome": "no-change",
+    "notes": "Older raw observations unavailable; overlapping diagnostic windows excluded, no pooled KS. The in-source generator was not retuned."
+  }
 }

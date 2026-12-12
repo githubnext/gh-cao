@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "48707141212",
+  "run_id": "48902245100",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "One proposed feature: the successful history UAS non-shell local capacity tail. No API additions. Next selection should alternate to API surface.",
+  "last_kind": "api-surface",
+  "notes": "One proposal: singleton conditional latest-release reads for the existing stable compiler fixture. No activity generator changes. Next run should alternate to realism.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -440,10 +440,12 @@
       "id": "latest-release-read",
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/releases/latest",
-      "status": "todo",
+      "status": "done",
       "priority": 50,
-      "evidence": "No ETag revalidation, release caching or latest release shape on history API.",
-      "pr": null
+      "evidence": "Reuses the listed stable compiler fixture with JSON metadata, strong ETag and 304; repositories without a fixture return 404, and writes on the known route return 405. Shared quota and scenario faults verified.",
+      "pr": "[simulator-realism] Simulate conditional latest-release reads",
+      "run_id": "48902245100",
+      "outcome": "proposed"
     },
     {
       "id": "native-job-evidence",
@@ -976,11 +978,23 @@
       "kind": "realism",
       "title": "Validate uas turn count success across workload cohorts",
       "status": "todo",
-      "priority": 76,
+      "priority": 80,
       "pr": null,
-      "run_id": "48599684071",
-      "evidence": "Engine-reported root turns; request counts differ as well.",
+      "run_id": "48902245100",
+      "evidence": "Newest window has 17 matched successful Copilot root traces: p50/p95 12/18.8 versus synthetic 12/26 (+38.3% at p95). Prior diagnostic window had higher observed p95, so condition on workload before retuning.",
       "latest_comparison": {
+        "sample_size": 17,
+        "source": {
+          "p50": 12,
+          "p95": 18.8
+        },
+        "simulator": {
+          "p50": 12,
+          "p95": 26
+        },
+        "run_id": "48902245100"
+      },
+      "previous_comparison": {
         "sample_size": 16,
         "source": {
           "p50": 15,
@@ -1314,6 +1328,26 @@
       "evidence": "26 matched successful traces: file-read p50/p95 4/24 vs 2/13 before capacity calibration and 2/19 after. Label parameters untouched; compare at matched opportunities before any label refit.",
       "pr": null,
       "run_id": "48707141212"
+    },
+    {
+      "id": "scenario-repository-release-fixtures",
+      "title": "Configure releases for enrolled simulator repositories",
+      "evidence": "Latest-release has a positive fixture only for the existing stable compiler coordinate. A scoped simulator-repository release would exercise hosted repository release caching while preserving 404 for absent releases.",
+      "kind": "api-surface",
+      "status": "todo",
+      "priority": 50,
+      "pr": null,
+      "run_id": "48902245100"
+    },
+    {
+      "id": "run-artifacts-rerun-attribution",
+      "title": "Simulate artifact list attribution across run attempts",
+      "evidence": "The dashboard artifact backlog checks created_at against the exact attempt start; the historical simulator only produces attempt 1 and cannot exercise older archives retained under a rerun ID.",
+      "kind": "api-surface",
+      "status": "todo",
+      "priority": 50,
+      "pr": null,
+      "run_id": "48902245100"
     }
   ]
 }

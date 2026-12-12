@@ -272,5 +272,153 @@
       "method": "in-sample KS, including jump limits",
       "value": 0.078
     }
+  },
+  "latest_refresh": {
+    "family": "bounded empirical inverse CDF in milliseconds",
+    "parameters": {
+      "probabilities": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "values": [
+        439000,
+        479800,
+        576000,
+        730000,
+        867000,
+        1031200,
+        1032000
+      ]
+    },
+    "sample_size": 17,
+    "evidence_window": {
+      "start": "2026-12-11T17:00:00Z",
+      "end": "2026-12-12T00:00:00Z",
+      "basis": "Outward-rounded UTC creation hours of matched completed successful Copilot attempts with one version-1 UAS root turn count and ordered Actions clocks."
+    },
+    "quantiles": {
+      "p5": 479800,
+      "p25": 576000,
+      "p50": 730000,
+      "p75": 867000,
+      "p95": 1031200
+    },
+    "goodness_of_fit": {
+      "method": "In-sample KS at empirical jump limits, accounting for integer rounding for turns",
+      "value": 0.1351
+    },
+    "source_repositories": [
+      "One canonical public gh-aw upstream; coordinate omitted for privacy"
+    ],
+    "fitted_at": "2026-12-12T00:09:25Z",
+    "run_id": "48902245100",
+    "outcome": "no-change",
+    "simulator": {
+      "seed": 42,
+      "sample_size": 4033,
+      "quantiles_before": {
+        "p25": 557720,
+        "p5": 480335.6,
+        "p50": 641225,
+        "p75": 771520,
+        "p95": 1057765.2
+      },
+      "quantiles_after": {
+        "p25": 557720,
+        "p5": 480335.6,
+        "p50": 641225,
+        "p75": 771520,
+        "p95": 1057765.2
+      },
+      "relative_deviation_after": {
+        "p50": -0.1216,
+        "p95": 0.0258
+      }
+    },
+    "notes": "Diagnostics only: success-conditioned, download-selected subset, not a population-wide sample. No stochastic parameter changed."
+  },
+  "refreshed_window_fit": {
+    "family": "Sample-weighted mixture of three bounded empirical inverse CDF estimates before rounding",
+    "parameters": {
+      "probabilities": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "component_values": [
+        [
+          422000,
+          501200,
+          664000,
+          810000,
+          889000,
+          1038600,
+          1174000
+        ],
+        [
+          447000,
+          477600,
+          588000,
+          708500,
+          831000,
+          958750,
+          980000
+        ],
+        [
+          439000,
+          479800,
+          576000,
+          730000,
+          867000,
+          1031200,
+          1032000
+        ]
+      ],
+      "component_weights": [
+        0.5625,
+        0.225,
+        0.2125
+      ]
+    },
+    "sample_size": 80,
+    "evidence_window": {
+      "start": "2026-12-09T18:31:13Z",
+      "end": "2026-12-12T00:00:00Z",
+      "basis": "Non-overlapping retained model window and fresh diagnostic window; not a new independent pooled fit."
+    },
+    "retained_window_union": [
+      {
+        "start": "2026-12-09T18:31:13Z",
+        "end": "2026-12-10T10:00:00Z"
+      },
+      {
+        "start": "2026-12-11T17:00:00Z",
+        "end": "2026-12-12T00:00:00Z"
+      }
+    ],
+    "quantiles": {
+      "p5": 485364.667,
+      "p25": 620192.375,
+      "p50": 767114.424,
+      "p75": 878074.362,
+      "p95": 1025575.799
+    },
+    "goodness_of_fit": null,
+    "source_repositories": [
+      "One canonical public gh-aw upstream; coordinate omitted for privacy"
+    ],
+    "fitted_at": "2026-12-12T00:09:25Z",
+    "run_id": "48902245100",
+    "outcome": "no-change",
+    "notes": "Older raw observations unavailable; overlapping diagnostic windows excluded, no pooled KS. The in-source generator was not retuned."
   }
 }

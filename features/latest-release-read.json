@@ -1,0 +1,173 @@
+{
+  "run_id": "48902245100",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Simulate conditional latest-release reads",
+  "id": "latest-release-read",
+  "kind": "api-surface",
+  "notes": "No stochastic draw added. Reuse the built-in compiler release fixture rather than inventing release frequency or copying publish data. The old fallback could return successful repository metadata, including for no-release repositories.",
+  "endpoint_evidence": {
+    "source_repositories": [],
+    "evidence_window": null,
+    "sample_size": 0,
+    "goodness_of_fit": null,
+    "before": "200 with generic repository metadata; no ETag",
+    "after": "200 with release object; 304 and no body for matching ETag; 404 with no ETag if no fixture; 405 with Allow on known endpoint"
+  },
+  "activity_diagnostics": {
+    "elapsed": {
+      "family": "bounded empirical inverse CDF in milliseconds",
+      "parameters": {
+        "probabilities": [
+          0,
+          0.05,
+          0.25,
+          0.5,
+          0.75,
+          0.95,
+          1
+        ],
+        "values": [
+          439000,
+          479800,
+          576000,
+          730000,
+          867000,
+          1031200,
+          1032000
+        ]
+      },
+      "sample_size": 17,
+      "evidence_window": {
+        "start": "2026-12-11T17:00:00Z",
+        "end": "2026-12-12T00:00:00Z",
+        "basis": "Outward-rounded UTC creation hours of matched completed successful Copilot attempts with one version-1 UAS root turn count and ordered Actions clocks."
+      },
+      "quantiles": {
+        "p5": 479800,
+        "p25": 576000,
+        "p50": 730000,
+        "p75": 867000,
+        "p95": 1031200
+      },
+      "goodness_of_fit": {
+        "method": "In-sample KS at empirical jump limits, accounting for integer rounding for turns",
+        "value": 0.1351
+      },
+      "source_repositories": [
+        "One canonical public gh-aw upstream; coordinate omitted for privacy"
+      ],
+      "fitted_at": "2026-12-12T00:09:25Z",
+      "run_id": "48902245100",
+      "outcome": "no-change",
+      "simulator": {
+        "seed": 42,
+        "sample_size": 4033,
+        "quantiles_before": {
+          "p25": 557720,
+          "p5": 480335.6,
+          "p50": 641225,
+          "p75": 771520,
+          "p95": 1057765.2
+        },
+        "quantiles_after": {
+          "p25": 557720,
+          "p5": 480335.6,
+          "p50": 641225,
+          "p75": 771520,
+          "p95": 1057765.2
+        },
+        "relative_deviation_after": {
+          "p50": -0.1216,
+          "p95": 0.0258
+        }
+      },
+      "notes": "Diagnostics only: success-conditioned, download-selected subset, not a population-wide sample. No stochastic parameter changed."
+    },
+    "turns": {
+      "family": "bounded empirical inverse CDF rounded to integer turns",
+      "parameters": {
+        "probabilities": [
+          0,
+          0.05,
+          0.25,
+          0.5,
+          0.75,
+          0.95,
+          1
+        ],
+        "values": [
+          5,
+          5,
+          6,
+          12,
+          15,
+          18.8,
+          22
+        ]
+      },
+      "sample_size": 17,
+      "evidence_window": {
+        "start": "2026-12-11T17:00:00Z",
+        "end": "2026-12-12T00:00:00Z",
+        "basis": "Outward-rounded UTC creation hours of matched completed successful Copilot attempts with one version-1 UAS root turn count and ordered Actions clocks."
+      },
+      "quantiles": {
+        "p5": 5,
+        "p25": 6,
+        "p50": 12,
+        "p75": 15,
+        "p95": 18.8
+      },
+      "goodness_of_fit": {
+        "method": "In-sample KS at empirical jump limits, accounting for integer rounding for turns",
+        "value": 0.0956
+      },
+      "source_repositories": [
+        "One canonical public gh-aw upstream; coordinate omitted for privacy"
+      ],
+      "fitted_at": "2026-12-12T00:09:25Z",
+      "run_id": "48902245100",
+      "outcome": "no-change",
+      "simulator": {
+        "seed": 42,
+        "sample_size": 4033,
+        "quantiles_before": {
+          "p25": 8,
+          "p5": 4,
+          "p50": 12,
+          "p75": 16,
+          "p95": 26
+        },
+        "quantiles_after": {
+          "p25": 8,
+          "p5": 4,
+          "p50": 12,
+          "p75": 16,
+          "p95": 26
+        },
+        "relative_deviation_after": {
+          "p50": 0,
+          "p95": 0.383
+        }
+      },
+      "notes": "Diagnostics only: success-conditioned, download-selected subset, not a population-wide sample. No stochastic parameter changed."
+    }
+  },
+  "validation": [
+    "Focused baseline test failed as expected: generic metadata rather than release properties.",
+    "Focused release contract/replay/fault tests passed.",
+    "gofmt -l ./internal/simulator: clean.",
+    "go vet ./internal/simulator/...: passed.",
+    "go test ./internal/simulator/... ./internal/collectnative/... ./cmd/cao-dashboard/...: all four packages passed.",
+    "golangci-lint fmt --diff ./internal/simulator: clean; changed-code lint: 0 issues.",
+    "Unfiltered lint still reports one existing gocritic warning in history_local_capacity_test.go.",
+    "npm run compile could not run because the gh aw extension was unavailable; no workflow sources changed."
+  ],
+  "history": [
+    {
+      "run_id": "48902245100",
+      "outcome": "proposed",
+      "pr": "[simulator-realism] Simulate conditional latest-release reads"
+    }
+  ]
+}
