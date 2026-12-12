@@ -116,7 +116,7 @@ node $S/story/check.mjs --deck public/cracktro --slides .github/cracktro/slides.
   },
   "layout": "Swimlane hand-off loop: orchestrator lane left, worker lane right, the control envelope lane between with a narrowing aperture beneath and a result loop along the bottom.",
   "transitionIn": "Who acts.",
-  "transitionOut": "How CAO got here: the frozen history",
+  "transitionOut": "A ward round that never misses a shift",
   "interaction": "Step through four beats; a token rides the dispatch wire; click lane nodes or the envelope for pinned source; hover the bars for their declarations.",
   "reconsider": ["docs/orchestrators-and-workers.md changes", "a self-care worker gains dispatch-workflow or loses the review expression", "the worker count changes"],
   "visualization": {
@@ -143,7 +143,7 @@ node $S/story/check.mjs --deck public/cracktro --slides .github/cracktro/slides.
     "stage": "plan",
     "reviewer": "self",
     "scores": { "intent": 3, "mechanism": 3, "grounding": 3, "significance": 2, "metaphor": 2, "delight": 2, "visual": 3, "originality": 2, "honesty": 3, "coherence": 3 },
-    "notes": "Self review on light and dark captures of the peak. Release: follows the policy pipeline, hands off to the frozen timeline.",
+    "notes": "Self review on light and dark captures of the peak. Release: follows the policy pipeline, hands off to the inspiration interlude.",
     "tests": {
       "removal": "Without the envelope the hand-off has no content; without the bars narrowing is only asserted. Pass.",
       "substitution": "Worker count, declared outputs and glossary limits are specific to SelfCare at e1f901e0. Pass.",
