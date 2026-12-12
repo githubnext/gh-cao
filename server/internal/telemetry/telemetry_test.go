@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -21,6 +22,41 @@ import (
 )
 
 const testSpanName = "test-span"
+
+func TestSetupRejectsUnsupportedProtocols(t *testing.T) {
+	for _, name := range []string{
+		"OTEL_EXPORTER_OTLP_PROTOCOL",
+		"OTEL_EXPORTER_OTLP_TRACES_PROTOCOL",
+		"OTEL_EXPORTER_OTLP_METRICS_PROTOCOL",
+		"OTEL_EXPORTER_OTLP_LOGS_PROTOCOL",
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Setenv("OTEL_SDK_DISABLED", "false")
+			t.Setenv("OTEL_EXPORTER_OTLP_ENDPOINT", "http://127.0.0.1:4317")
+			t.Setenv("CAO_OTEL_LOGS_ENABLED", "true")
+			t.Setenv(name, "grpc")
+			tracer, meter, logs := otel.GetTracerProvider(), otel.GetMeterProvider(), otel.GetLoggerProvider()
+			shutdown, err := Setup(t.Context(), "test")
+			if err == nil || !strings.Contains(err.Error(), name) {
+				t.Fatalf("Setup() error = %v, want error naming %s", err, name)
+			}
+			if shutdown == nil || shutdown(t.Context()) != nil {
+				t.Fatal("expected a safe no-op shutdown")
+			}
+			if otel.GetTracerProvider() != tracer || otel.GetMeterProvider() != meter || otel.GetLoggerProvider() != logs {
+				t.Fatal("unsupported protocol must not install any provider")
+			}
+		})
+	}
+}
+
+func TestSetupRejectsUnknownProtocolWithoutExposingValue(t *testing.T) {
+	t.Setenv("OTEL_EXPORTER_OTLP_PROTOCOL", "sensitive-value")
+	_, err := Setup(t.Context(), "test")
+	if err == nil || !strings.Contains(err.Error(), "OTEL_EXPORTER_OTLP_PROTOCOL") || strings.Contains(err.Error(), "sensitive-value") {
+		t.Fatalf("unexpected error: %v", err)
+	}
+}
 
 func TestResolveExporterDecision(t *testing.T) {
 	tests := []struct {
@@ -178,6 +214,7 @@ func TestSetupExportsTraceToConfiguredOpenObserveEndpoint(t *testing.T) {
 	previousProvider := otel.GetTracerProvider()
 	t.Cleanup(func() { otel.SetTracerProvider(previousProvider) })
 	t.Setenv("OTEL_SDK_DISABLED", "")
+	t.Setenv("OTEL_EXPORTER_OTLP_PROTOCOL", "http/protobuf")
 	t.Setenv("OTEL_EXPORTER_OTLP_ENDPOINT", "")
 	t.Setenv("OTEL_EXPORTER_OTLP_HEADERS", "")
 	t.Setenv("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT", receiver.URL+tracePath)

@@ -1,8 +1,9 @@
 // Package telemetry configures standardized OpenTelemetry tracing for the
 // dashboard server. It intentionally follows upstream OpenTelemetry
-// conventions rather than a vendor-specific SDK: the exporter, protocol, and
-// resource attributes are all controlled through the standard OTEL_*
-// environment variables (https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/),
+// conventions rather than a vendor-specific SDK: exporter destinations and
+// resource attributes use standard OTEL_* environment variables
+// (https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/).
+// Only OTLP/HTTP with protobuf is supported;
 // span identifiers are W3C Trace Context trace/span ids, and HTTP server
 // spans use the semantic conventions implemented by
 // go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp. Deployments
@@ -80,6 +81,17 @@ func resolveExporterDecision(sdkDisabledEnv, signalEndpointEnv, endpointEnv stri
 // global propagator is still installed but no exporter is started.
 func Setup(ctx context.Context, version string) (Shutdown, error) {
 	noop := func(context.Context) error { return nil }
+	for _, name := range []string{
+		"OTEL_EXPORTER_OTLP_PROTOCOL",
+		"OTEL_EXPORTER_OTLP_TRACES_PROTOCOL",
+		"OTEL_EXPORTER_OTLP_METRICS_PROTOCOL",
+		"OTEL_EXPORTER_OTLP_LOGS_PROTOCOL",
+	} {
+		if value := strings.TrimSpace(os.Getenv(name)); value != "" && value != "http/protobuf" {
+			setupLog.Printf("telemetry setup protocol=unsupported variable=%s", name)
+			return noop, fmt.Errorf("%s: only http/protobuf is supported", name)
+		}
+	}
 	otel.SetTextMapPropagator(propagation.NewCompositeTextMapPropagator(
 		propagation.TraceContext{},
 	))
@@ -101,7 +113,7 @@ func Setup(ctx context.Context, version string) (Shutdown, error) {
 	if !strings.EqualFold(strings.TrimSpace(os.Getenv("CAO_OTEL_LOGS_ENABLED")), "true") {
 		logDecision = exporterDecisionDisabled
 	}
-	setupLog.Printf("telemetry setup traces=%s metrics=%s logs=%s", traceDecision, metricDecision, logDecision)
+	setupLog.Printf("telemetry setup protocol=http/protobuf traces=%s metrics=%s logs=%s", traceDecision, metricDecision, logDecision)
 	if traceDecision != exporterDecisionConfigured && metricDecision != exporterDecisionConfigured && logDecision != exporterDecisionConfigured {
 		return noop, nil
 	}

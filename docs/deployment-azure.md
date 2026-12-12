@@ -65,6 +65,13 @@ selected and staged; it grants no runtime activation or broader authority. The
 base profile does not support OTLP or base ADX analytics. Unsupported feature
 combinations fail closed.
 
+The Aspire publish model enables the environment dashboard but does not
+explicitly configure OTLP endpoints or protocols for the dashboard or collector
+apps. Whether a deployed Container Apps environment injects OTLP settings has
+not been verified; inspect the deployed environment separately. The Go server
+accepts only OTLP/HTTP with protobuf and rejects a configured gRPC protocol at
+startup; enabling the environment dashboard does not establish telemetry delivery.
+
 Keep GitHub user/organization/team authorization explicit. The browser never
 receives database credentials or GitHub tokens and never falls back to Pages,
 static operational shards or IndexedDB when hosted services fail. Keep the
