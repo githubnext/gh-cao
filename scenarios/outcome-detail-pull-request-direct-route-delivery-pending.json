@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "outcome-detail-pull-request-direct-route-delivery-pending",
+  "area": "outcome-detail",
+  "task": "Open the Outcome detail route directly for a retained pull-request safe output and read its delivery, adoption and survival disposition and provenance links",
+  "persona": "Release manager checking whether an agent-opened pull request has been adopted",
+  "expected": "Outcome detail shows Delivered with a pending adoption signal, provenance links, or an honest not-found state",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "pull-request-outcome-route",
+    "path": "direct-hash-route-outcome-detail",
+    "data_condition": "pull-request-pending-adoption-only"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "outcome-detail-reports-route-drilldown",
+  "status": "active",
+  "created_run_id": "48915814486",
+  "runs": [
+    {
+      "run_id": "48915814486",
+      "source_sha": "4534fb54ec7fae2d2a467b6d0692370fb93335d9",
+      "evaluated_at": "2026-12-12-02-40-00",
+      "outcome": "expected-empty",
+      "note": "PR outcome renders Delivered/Pending with view-source and run links; adoption only pending (simulator publishes no accepted/rejected dispositions, same lifecycle gap as issues state); metadata section lazy; no error spans."
+    }
+  ]
+}

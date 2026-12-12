@@ -20,13 +20,6 @@
   "created_run_id": "48224449692",
   "runs": [
     {
-      "run_id": "48515270205",
-      "source_sha": "b9427d080be9aff6c75afa21ff77e577a559fb28",
-      "evaluated_at": "2026-12-10-10-00-00",
-      "outcome": "blocked",
-      "note": "Replay: still 100% Unknown (13/13); cao.issues.state NULL, outcomes table empty; lifecycle host check and missing issue-state flow keep it outside boundary; no error spans."
-    },
-    {
       "run_id": "48519291011",
       "source_sha": "b9427d080be9aff6c75afa21ff77e577a559fb28",
       "evaluated_at": "2026-12-10-10-30-00",
@@ -88,6 +81,13 @@
       "evaluated_at": "2026-12-12-01-34-50",
       "outcome": "blocked",
       "note": "Replay: still 100% Unknown (13/13); issues.state NULL 14/14, outcomes table empty, lifecycle host check rejects github.com targets vs simulator API host; no error spans; outside boundary."
+    },
+    {
+      "run_id": "48915814486",
+      "source_sha": "4534fb54ec7fae2d2a467b6d0692370fb93335d9",
+      "evaluated_at": "2026-12-12-02-40-00",
+      "outcome": "blocked",
+      "note": "Replay: still 100% Unknown (13/13); issues.state NULL, output_lifecycle refresh never runs against simulator host; outside boundary risk (host check); no error spans."
     }
   ]
 }
