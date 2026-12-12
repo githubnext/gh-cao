@@ -46,6 +46,10 @@ The protocol-independent listing of agent-facing dashboard pages and named Dashb
 
 The reasoning component that interprets an agentic workflow's instructions, uses its configured tools, and generates outputs from repository context. GitHub Actions runs the AI agent through a selected engine. An AI agent is not the campaign itself or the human supervising it. See the canonical gh-aw definition of [AI Agent](https://github.github.com/gh-aw/reference/glossary/#ai-agent).
 
+## AI Credit coverage
+
+The schema-v8 `aic_coverage` declaration on a gh-aw `run` record that states whether its AI Credit (`aic`) value is `available`. CAO keeps `aic` only when coverage is `available` and the value is a finite number, so unavailable or partial coverage is never reported as zero and independently observed unified-session usage remains eligible. During cache overlay, a newer record's coverage never inherits an `aic` value it does not supply. See the [gh-aw JSONL mapping specification](https://github.com/githubnext/gh-cao/blob/main/specs/dashboard-gh-aw-jsonl-mapping.md#local-collector-cache-versions-and-compact-usage-storage).
+
 ## Agentic workflow smell
 
 An evidence-backed warning that a workflow may be harder to control, secure, operate, or justify than necessary; a reason to investigate, not proof of a defect. The dashboard classifies each observation as an agent smell, workflow smell, security finding, or control-plane smell based on what the evidence describes, and normalizes all four into unified Home attention signals.
@@ -56,7 +60,7 @@ The interactive LikeC4 map of CAO components, data flows, and deployment profile
 
 ## Artifact backlog
 
-The persisted, per-repository queue of discovered agentic runs whose artifacts have not yet been collected, kept newest first, capped at 5,000 runs, and pruned to the collection window. Each collection pass requests artifacts for up to `--count` backlog runs, so runs deferred by the two-minute or quota ceiling still have their safe outputs, including issue references, ingested after the history cursor has moved on. See the [Architecture](https://github.com/githubnext/gh-cao/blob/main/ARCHITECTURE.md) local dashboard collection notes.
+The persisted, per-repository queue of discovered agentic runs whose artifacts have not yet been collected, kept newest first, capped at 5,000 runs, and pruned to the collection window. Each collection pass requests artifacts for up to `--count` backlog runs, so runs deferred by the two-minute or quota ceiling still have their safe outputs, including issue references, ingested after the history cursor has moved on. A run attempt whose complete artifact listing confirms no unexpired `usage` artifact is recorded as terminal for the window in a separate per-repository state file, so it does not re-enter the queue; a newer attempt is checked independently. See the [Architecture](https://github.com/githubnext/gh-cao/blob/main/ARCHITECTURE.md) local dashboard collection notes.
 
 ## Aspire AppHost
 
@@ -121,6 +125,10 @@ The `collection-health` registered runtime source: a bounded, read-only snapshot
 ## Commit identity override
 
 The optional root `git` object in a CAO policy document (`cao.json`) that sets the author and committer `name` and `email` for local `gh cao dashboard` maintenance commits. When present, it takes precedence over `GIT_AUTHOR_*` and `GIT_COMMITTER_*` environment variables and Git `user.name` and `user.email` configuration. It is non-secret execution metadata: it configures no authentication, grants no repository access, and changes no rollout policy or workflow authority. See CAO-CFG-008 in the [Control Architecture Specification](https://github.com/githubnext/gh-cao/blob/main/specs/control-architecture.md).
+
+## Compact usage artifact
+
+The gh-aw `usage` artifact that local `gh cao dashboard` collection requests with `gh aw logs --artifacts usage`, without `--audit` or raw workflow job logs. Verified usage files are promoted into versioned `usage-v1` CAO-owned storage and its matching PostgreSQL namespace, so older all-artifact local caches do not collide with it. Operator-supplied `--logs-dir` and `.github/aw/logs` directories are read-only inputs. See the [gh-aw JSONL mapping specification](https://github.com/githubnext/gh-cao/blob/main/specs/dashboard-gh-aw-jsonl-mapping.md#local-collector-cache-versions-and-compact-usage-storage).
 
 ## Coordinator
 
