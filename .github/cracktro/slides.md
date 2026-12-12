@@ -1421,20 +1421,57 @@ devices: highlight, direct-labels, annotation, evidence-drill
 verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
 config: .github/workflows/self-care-server-go-logging.md
 
-### Twenty-eight audit runs, twenty-eight successes, thirteen merged inventory refreshes {#data-acquisition-audit}
+### All twenty-eight audit runs went green; thirteen changed the inventory {#data-acquisition-audit}
 
 #### Summary
 
-The data-acquisition audit ran 28 times with 28 successes and merged 13 of 15 inventory refresh PRs, median 2.7 hours.
+In one month the data-acquisition audit worker ran 28 times and every run succeeded, but only 15 runs opened a refresh pull request: 7 ran the agent and found no material change, and 6 stopped before the agent because the previous refresh was still open. 13 of the 15 refreshes merged with a median of 2.7 hours, and each changed only the audit and one dated ledger row.
 
 #### Keywords
 
-CAO, Server and data, self-care-data-acquisition-audit, Animated dashboard
+Server and data, self-care-data-acquisition-audit, data acquisition audit, GitHub read paths, inventory, refresh ledger, rate-limit bottlenecks, skip-if-match, noop, material change, green runs versus output, run outcomes, pull request timeline, lines changed, local webhook poller, orchestrator outage, show evidence
 
 #### Captions
 
-- CAO reads GitHub through many paths (gh aw logs, REST/GraphQL, predownloads, caches); new collectors add overlapping calls and rate-limit pressure that nobody inventories.
-- The data-acquisition audit ran 28 times with 28 successes and merged 13 of 15 inventory refresh PRs, median 2.7 hours.
+- From logs to the inventory of where data comes from: what does this worker keep?
+- One document that lists every way CAO reads from GitHub, and where those reads could hit a limit.
+- Twenty-eight runs, all green. So twenty-eight updates?
+- No. Green only means the run finished. Fifteen opened a refresh, seven looked and found nothing new, six never started the agent.
+- Why would a run not start?
+- A refresh was still waiting for review. The workflow skips while one is open, so every skip sits inside a bar on the timeline.
+- How much do the refreshes change?
+- Usually a dozen lines or so: one new read path and one dated ledger row. Once, it removed four hundred lines of claims about retired code.
+- And what does a typical one add?
+- Pull request 22392 added the local webhook poller and its two reads, and merged in about an hour. Data paths now sit behind service boundaries; the next worker watches them.
+
+#### Steps
+
+- 28 run dots appear one by one along a month-long time axis, each green with a check mark.
+- The dots recolor by what the run did: 15 opened a refresh PR, 7 ran the agent with no material change, 6 skipped at pre-activation; a legend gives the counts.
+- A pull request lane on the same axis shows each refresh from open to merge or close: 13 merged, 2 closed, median 2.7 hours; guides drop from every skipped run into an open bar, and the Dec 4 to 8 gap is bracketed.
+- Diverging bars show lines added and removed per refresh, with the median size and the 426-line removal in #20927 labelled.
+- PR 22392 is ringed with its files, reads and merge time; a limits line says completeness is not measured; the footer states the takeaway.
+
+#### Reading
+
+deck
+
+#### Visualization
+
+slide-type: data
+analytical-intent: temporal, part-to-whole, distribution
+narrative-pattern: reveal, contrast
+techniques: timeline, custom:pr-timeline, custom:diverging-bar
+composition: dashboard
+animation: progressive-reveal, custom:recolor
+devices: highlight, direct-labels, annotation, evidence-drill
+continuity: one month axis runs under all three panels, so each skipped run drops straight into the open refresh that blocked it and each refresh's size sits under its own bar
+
+#### Evidence
+
+verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
+config: .github/workflows/self-care-data-acquisition-audit.md
+data: public/cracktro/refresh/data-acquisition-audit.md
 
 ### Half of the service-boundary PRs pulled Redis behind an owned adapter {#calesi-design-principles}
 
