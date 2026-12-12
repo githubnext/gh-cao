@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "ingestion-collection-workload-backfill-admitted-panel",
+  "area": "ingestion-health",
+  "task": "On Ingestion read Server collection workload after a cold start and compare Backfill admitted (total) with the runs already retained",
+  "persona": "Platform on-call checking whether backfill is still admitting work",
+  "expected": "Backfill admitted reflects work admitted by the cold start, or an honest unavailable state",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "collection-workload-backfill-admitted",
+    "path": "navigation-ingestion-workload-panel",
+    "data_condition": "native-collector-cold-start"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "ingestion-health-fleet-coverage-default",
+  "status": "active",
+  "created_run_id": "48965528923",
+  "runs": [
+    {
+      "run_id": "48965528923",
+      "source_sha": "5fdd80ecedd122060bf5546e136c3478b0447ecb",
+      "evaluated_at": "2026-12-12-11-15-00",
+      "outcome": "blocked",
+      "note": "Backfill admitted (total) 0 while 84 runs retained; Status.BackfillRunTasks fed from QueuedRunTasks, native cold start sets QueuedEnumerations (3); semantics need maintainer decision; no error spans."
+    }
+  ]
+}
