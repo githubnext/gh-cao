@@ -17,7 +17,8 @@ description: Recompute the measured data on the cracktro "1,705 runs, no PR: the
 - `RUNS` (window total and successes at the snapshot) feeds the measured strip, footer, notes and reading.
 - `GATES`: the five-step checklist pinned at `4534fb54ec7fae2d2a467b6d0692370fb93335d9`: lines 181 (baseline), 184-188 (golangci-lint, missing tooling is a blocker), 186 (`npm run compile`), 190 (`create_pull_request`), 112-126 (`max-patch-files` and `allowed-files`). `install` is lines 134-139 (pre-agent golangci-lint install).
 - `SCEN`: three real dispatches: Nov 19 run 44463955368 / #21247 (linter), Dec 1 run 46598785353 / #22041 (compiler install denied), Dec 11 run 48739679998 / #22464 (patch rejected). Quoted terminal lines must stay verbatim substrings of each issue's reason or failure details.
-- `REPORTS`: all 41 failure-report issues as `[number, days since Nov 11 00:00Z, category]`; categories `lint`, `gaw`, `patch`, `other`, `mute`. The timeline brackets (Nov 13–27, Nov 28–Dec 9), the outage band (Dec 4–8) and the legend counts follow these.
+- `SCEN` row fields: `span` and `n` (the phase dates and its report count: 12 linter Nov 13–27, 10 compiler Nov 28–Dec 9, 1 patch Dec 11), `why` (row reason), `stop` (0-based column of the furthest check the reports name) and `wall` (MISSING / DENIED / REJECTED). The ladder bar grows to `stop`; the side note on the Dec 11 row is the downloaded gh-aw v1.4.8 line in its issue.
+- Limits text (step 3): 145 of 1,705 succeeded, reasons are agent-declared, L138 installs golangci-lint, no runs Dec 4–8, 18 reports give other reasons (7) or none (11). Recount these from all 41 failure-report issues.
 - `pr` (#19824), `STEPS`, speaker notes "Measured:" sentence, reading tables, slides.md Summary/Captions/Steps.
 
 ## 2. Window & snapshot
@@ -66,7 +67,7 @@ Baseline: 1 labelled PR all time (#19824, created 2026-10-27, merged 2026-10-29,
 
 ## 5. Update steps
 
-1. Replace `RUNS`, `REPORTS` and measured values; heading, Summary and legend counts follow the categories.
+1. Replace `RUNS` and measured values; recount the 41 failure reports by category and update each `SCEN` row's `span`/`n`, the Limits text, heading and Summary.
 2. If a scenario dispatch leaves the window, choose one of the same kind and copy its reason verbatim into the evidence `note` and the quoted terminal line.
 3. Update the footer, notes, reading text and slides.md Captions/Steps.
 4. Speaker notes keep the "Measured:" sentence; they must not match `/illustrative|synthetic|simulated/i`.
