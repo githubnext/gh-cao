@@ -1473,20 +1473,55 @@ verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
 config: .github/workflows/self-care-data-acquisition-audit.md
 data: public/cracktro/refresh/data-acquisition-audit.md
 
-### Half of the service-boundary PRs pulled Redis behind an owned adapter {#calesi-design-principles}
+### Seven of twelve contract fixes pulled the Redis adapter back in line {#calesi-design-principles}
 
 #### Summary
 
-The service-boundary worker opened 12 draft PRs and 9 merged (+755/-38 in 24 files), median 3.6 hours; 6 of the 12 titles concern Redis.
+In one month the Calesi design-principles worker opened 12 draft pull requests against the Go server's service boundaries and 9 merged (+755/-38 in 24 files, median 3.6 hours); 7 fixed the Redis operational adapter where it accepted what memory and PostgreSQL rejected, and 10 of 12 extended the one shared conformance test that runs every real adapter.
 
 #### Keywords
 
-CAO, Server and data, self-care-calesi-design-principles, Boundary map with travelling packets
+Server and data, self-care-calesi-design-principles, Calesi design principles, service boundaries, interchangeable implementations, shared operational contract, conformance test, memory adapter, PostgreSQL adapter, Redis adapter, TransferOwners, regression test, boundary map, show evidence
 
 #### Captions
 
-- Go server service boundaries drift: adapters (memory, PostgreSQL, Redis) disagree on validation and semantics, and consumers can bypass domain-owned contracts, which no single human review catches across all adapters.
-- The service-boundary worker opened 12 draft PRs and 9 merged (+755/-38 in 24 files), median 3.6 hours; 6 of the 12 titles concern Redis.
+- Where do the Go server's service boundaries drift?
+- One contract, three real adapters behind it: memory, PostgreSQL and Redis. They are supposed to be interchangeable.
+- Are they?
+- Not always. Pull request 21324 sent the same call to all three: two said no, Redis quietly said yes.
+- How often did the worker find something like that?
+- Twelve draft pull requests in a month, and seven of them landed on Redis. None touched the in-memory adapter.
+- Did they stick?
+- Nine merged, with a median of three and a half hours. Both closed ones were Redis, and each came back on the same file within hours and merged.
+- So what is the lesson?
+- The shared test is the lever: a disagreement between adapters becomes a failing test instead of a surprise. A bounded pass is still not a certificate.
+
+#### Steps
+
+- The boundary map: a consumer, the shared operational contract with its conformance test, and three adapter rooms (memory, PostgreSQL, Redis) plus a dashed lane for other boundaries.
+- PR 21324's call, TransferOwners with installation 0, travels to every adapter: memory and PostgreSQL reject it, Redis accepts it in orange.
+- Twelve PR packets travel in the order opened to the adapter each fixed: Redis 7, PostgreSQL 3, other 2, memory none; the 10-of-12 shared-test number lights up.
+- States colour the packets (9 merged, 2 closed, 1 open), two arrows link each closed Redis PR to its same-file retry, and the merge KPIs appear.
+- PR 21324 stays highlighted; a limits line excludes runs and failure issues and the footer states the takeaway.
+
+#### Reading
+
+deck
+
+#### Visualization
+
+slide-type: data
+analytical-intent: part-to-whole, comparison
+narrative-pattern: reveal, contrast
+techniques: unit-chart, custom:boundary-map
+composition: single
+animation: progressive-reveal, staged-transition
+devices: highlight, direct-labels, annotation, evidence-drill
+
+#### Evidence
+
+verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
+config: .github/workflows/self-care-calesi-design-principles.md
 
 ### The CLI-consistency worker ran 1,705 times and opened no PR: its toolchain is denied {#cli-consistency}
 
