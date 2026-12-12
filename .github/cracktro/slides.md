@@ -373,7 +373,7 @@ Existing intro band slide, kept as is at the author's request; change it only on
 
 #### Summary
 
-Selected public Git milestones show CAO starting as a working campaign MVP, with orchestrator and worker fleets across an organization, then making their authority enforceable through policy and admission modules and an authority kernel that can only narrow; visibility, hosting and operator tooling are optional surrounding layers.
+Selected public Git milestones show CAO going from repository creation to running agentic campaigns, built from native gh aw workflows and control.md, with orchestrator and worker fleets across an organization, then gaining deterministic policy and admission gates and an authority kernel that can only narrow; visibility, hosting and operator tooling are optional surrounding layers.
 
 #### Keywords
 
@@ -381,17 +381,17 @@ CAO, project history, timeline, campaigns, orchestrator, worker, control.md, pol
 
 #### Captions
 
-- CAO's first commit already ran agent fleets. So what took the next five months?
+- CAO's very first commit already ran agentic campaigns, built only from native gh aw workflows and control.md. So what took the next five months?
 - The fleets worked: Dependabot and Optimization orchestrators picked repositories and dispatched workers, starting in preview.
 - Then what changed?
-- How far they could reach. In September, policy and admission modules joined the shared import and checked each run before the agent started. In October, the authority kernel made sure authority can only narrow.
+- How their reach was enforced. gh-aw's limits were there from the start, and in September a deterministic admission step had to authorize each run before the agent could start. In October, the authority kernel made sure authority can only narrow.
 - And the dashboards and hosting along the way?
-- They help you see and run the fleets, but they don't grant authority. Policy, admission and gh-aw's compiled limits do. The grid only shows when commits landed on main.
+- They help you see and run the fleets, but cannot widen their reach. Reviewed policy, admission and gh-aw limits constrain every run. The grid only shows when commits landed on main.
 
 #### Reading
 
 [
-  {"type":"text","text":"Move forward or backward through ten selected milestones from July to December 2026, or play them in sequence. Each card names its category in text. Three larger control-core cards trace the first working campaign fleets, whose orchestrators dispatched workers across an organization in preview, review or live mode; the policy and admission modules joining the shared control import; and the authority kernel that resolves envelopes and rejects any widening. The other cards are optional layers: Dashboard Language, PostgreSQL Value and native collection for visibility, the synthetic Pages split and Azure topology generation for hosting, the native gh cao CLI as operator tooling, and the history snapshot as provenance. The calendar grid counts first-parent commits by UTC committer day through the pinned snapshot; cell brightness encodes relative daily activity. The scrolling timeline uses compressed spacing between dates. The current milestone and the activity grid each have a public Git source link."}
+  {"type":"text","text":"Move forward or backward through ten selected milestones from July to December 2026, or play them in sequence. Each card names its category in text. Three larger control-core cards trace the first running agentic campaigns, built from native gh aw workflows and the shared control.md import, whose orchestrators dispatched workers across an organization in preview, review or live mode; the deterministic pre-activation admission step that must authorize each run before the agent job starts; and the authority kernel that resolves envelopes and rejects any widening. The other cards are optional layers: Dashboard Language, PostgreSQL Value and native collection for visibility, the synthetic Pages split and Azure topology generation for hosting, the native gh cao CLI as operator tooling, and the history snapshot as provenance. The calendar grid counts first-parent commits by UTC committer day through the pinned snapshot; cell brightness encodes relative daily activity. The scrolling timeline uses compressed spacing between dates. The current milestone and the activity grid each have a public Git source link."}
 ]
 
 #### Visualization
