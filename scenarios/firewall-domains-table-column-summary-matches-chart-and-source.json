@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "firewall-domains-table-column-summary-matches-chart-and-source",
+  "area": "firewall",
+  "task": "On Firewall compare the Most blocked domains chart with the Domains table column summaries (Runs, Allowed, Blocked) and the canonical domains source",
+  "persona": "Security engineer auditing egress decisions",
+  "expected": "Chart ranking, table column summary totals and per-domain counts agree with the canonical domains source",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "domain-table-column-summaries",
+    "path": "navigation-firewall-chart-to-table-summaries",
+    "data_condition": "default-simulator-denied-and-allowed-decisions"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "firewall-blocked-domain-ranking-window",
+  "status": "active",
+  "created_run_id": "49006540945",
+  "runs": [
+    {
+      "run_id": "49006540945",
+      "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
+      "evaluated_at": "2026-12-12-18-25-00",
+      "outcome": "pass",
+      "note": "Chart 8 domains/32 blocked, table totals Runs 99/Allowed 194/Blocked 32 match $domains (226 rows); no error spans."
+    }
+  ]
+}

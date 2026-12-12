@@ -39,6 +39,13 @@
       "evaluated_at": "2026-12-12-06-56-19",
       "outcome": "fixed",
       "note": "Replay: failed run 30 ends after its last event (3 Actions minutes, 23 events); fix held; no error spans."
+    },
+    {
+      "run_id": "49006540945",
+      "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
+      "evaluated_at": "2026-12-12-18-25-00",
+      "outcome": "fixed",
+      "note": "Replay: 0/31 failed/skipped runs with zero minutes, end<=start or events after run end; fix held; no journey error spans."
     }
   ]
 }
