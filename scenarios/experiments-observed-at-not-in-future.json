@@ -39,6 +39,13 @@
       "evaluated_at": "2026-12-11-03-52-00",
       "outcome": "fixed",
       "note": "Replay: 0/84 runs and 0/3 experiments dated after now; newest end 03:08Z vs 03:47Z; fix held; no product error spans."
+    },
+    {
+      "run_id": "48933228233",
+      "source_sha": "4534fb54ec7fae2d2a467b6d0692370fb93335d9",
+      "evaluated_at": "2026-12-12-05-10-00",
+      "outcome": "fixed",
+      "note": "Replay: 0/84 runs end after evaluatedAt, relative labels all past; fix held; no error spans."
     }
   ]
 }

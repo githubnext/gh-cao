@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "configuration-policy-experimental-toggle-copy-json",
+  "area": "configuration",
+  "task": "On Settings uncheck control-plane.web.experimental, copy the updated policy JSON, discard the edit and reload",
+  "persona": "Platform engineer previewing a policy change before committing it",
+  "expected": "Modified locally state, copied JSON carries experimental=false, Discard restores true, reload restores the served policy",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "policy-boolean-toggle",
+    "path": "navigation-settings-toggle-copy-discard-reload",
+    "data_condition": "experimental-pages-enabled"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "configuration-policy-edit-discard-default",
+  "status": "active",
+  "created_run_id": "48933228233",
+  "runs": [
+    {
+      "run_id": "48933228233",
+      "source_sha": "4534fb54ec7fae2d2a467b6d0692370fb93335d9",
+      "evaluated_at": "2026-12-12-05-10-00",
+      "outcome": "expected-empty",
+      "note": "Toggle, Modified locally, copied JSON and Discard all correct; navigation unchanged since experimental filter is build-time; only 404 on extension/update (no operator adapter); no error spans."
+    }
+  ]
+}
