@@ -39,6 +39,13 @@
       "evaluated_at": "2026-12-11-04-15-00",
       "outcome": "fixed",
       "note": "Replay: filter 1.0.94 matches 17 loaded rows, all repo-00002 (Upgrade Recommended); fix held; no error spans."
+    },
+    {
+      "run_id": "48936389479",
+      "source_sha": "9609091e30373945231f841c04d1dfc57669c9c6",
+      "evaluated_at": "2026-12-12-05-50-00",
+      "outcome": "fixed",
+      "note": "Replay: filter 1.0.94 matches 17 rows, all repo-00002 (Upgrade Recommended); fix held; no error spans."
     }
   ]
 }

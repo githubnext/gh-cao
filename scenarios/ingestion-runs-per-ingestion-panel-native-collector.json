@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "ingestion-runs-per-ingestion-panel-native-collector",
+  "area": "ingestion-health",
+  "task": "On Ingestion, read the Runs per ingestion panel and cross-check table counts and observed daily runs against the Repositories page",
+  "persona": "SRE checking which ingestion transactions produced the retained runs",
+  "expected": "Panel lists ingestion entries by shard day, or shows an honest empty state",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "ingestion-transactions",
+    "path": "navigation-indexing",
+    "data_condition": "native-collector-no-shard-receipts"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "ingestion-diagnostics-daily-counts-table-sizes",
+  "status": "active",
+  "created_run_id": "48936389479",
+  "runs": [
+    {
+      "run_id": "48936389479",
+      "source_sha": "9609091e30373945231f841c04d1dfc57669c9c6",
+      "evaluated_at": "2026-12-12-05-50-00",
+      "outcome": "expected-empty",
+      "note": "Runs per ingestion shows honest empty state; $transactions has 0 rows since native collector writes no shard receipts; counts match Repositories; no error spans."
+    }
+  ]
+}
