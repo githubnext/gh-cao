@@ -1,20 +1,7 @@
 {
  "source_sha": "5fdd80ecedd122060bf5546e136c3478b0447ecb",
- "next_category": "reusable dashboard generation",
+ "next_category": "artifact transfer and Pages packaging",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-12T02:55:11Z",
-   "worker_run_id": "48921633647",
-   "correlation_id": "48921223987-5955",
-   "category": "reusable dashboard generation",
-   "evidence_run_ids": [
-    "48901527734",
-    "48901428457",
-    "48873413550"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged since 01:31Z, duplicate of open #22341 (OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z; not re-proposed)). Window: latest 20 completed docs.yml runs 48901527734 (push, 11daf70, 2026-12-11T23:53:21Z) .. 48598710949 (push, 4a588b2, 2026-12-10T16:55:00Z); 13 success analysed; exclud..."
-  },
   {
    "evaluated_at": "2026-12-12T03:21:00Z",
    "worker_run_id": "48924351825",
@@ -443,6 +430,19 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window: latest 20 completed docs.yml runs 48955669657 (push, 8dab766, 2026-12-12T09:04:27Z) .. 48691088881 (push, 8534de1); 16 success analysed; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures. Live 12:40Z: gh run list matches the stored window; no docs.yml run after 09:04Z; no in-progress run; main 5fdd80e equals source_sha. Build documentation median 19 s (nearest-rank p90 24, n 16) = 3.0 pct of exec median 633 s; whole-step removal caps at 3.8 pct (max sample 24 s); 60 s and 15 pct (94.95 s) gates unmet; deploy needs dist/, so removal is unsafe. Cross-commit Astro reuse stays rejected (PUBLIC_PAGES_BUILD_COMMIT provenance). No new Astro duplicate in open issues. No suggestion."
+  },
+  {
+   "evaluated_at": "2026-12-12T12:55:32Z",
+   "worker_run_id": "48976509523",
+   "correlation_id": "48976003483-5985",
+   "category": "reusable dashboard generation",
+   "evidence_run_ids": [
+    "48955669657",
+    "48935880548",
+    "48901527734"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged since 11:19Z). Window unchanged: latest 20 completed docs.yml runs 48955669657 (push, 8dab766, 2026-12-12T09:04:27Z) .. 48691088881 (push, 8534de1); 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures. Live 12:55Z: newest docs.yml run still 48955669657, none in progress; main 5fdd80e equals source_sha. OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z) unchanged; not re-proposed. Recomputed from stored run_timings: capture median 280.5 s (p90 374, n 16) = 44.3 pct of exec median 633 s; demo step median 2 s (same prepareDashboardPages call also runs in capture beforeAll; reuse saves <=2 s plus unmeasured Go build of cao-dashboard); 60 s and 15 pct (94.95 s) gates unmet; capture sub-step split unmeasured (job logs HTTP 403 DIFC)."
   }
  ],
  "docs_cache_model": {
@@ -1078,9 +1078,9 @@
   "verdict": "not actionable; re-open only if Pages reuse can be proven commit-correct or build_docs median exceeds about 13 s with repeated runs"
  },
  "dashboard_generation_last_checked": {
-  "evaluated_at": "2026-12-12T11:19:26Z",
-  "worker_run_id": "48967526465",
-  "correlation_id": "48967065213-5980",
+  "evaluated_at": "2026-12-12T12:55:32Z",
+  "worker_run_id": "48976509523",
+  "correlation_id": "48976003483-5985",
   "source_sha": "5fdd80e",
   "window": "48955669657 .. 48691088881 (latest 20 completed; 16 success; cancelled excluded: 48936114728, 48936007903, 48935963088, 48901479726; no failures)",
   "capture_s": {
@@ -1093,7 +1093,7 @@
    "median": 2,
    "n": 16
   },
-  "verdict": "not actionable (unchanged): capture gate covered by OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z unchanged); demo reuse <=2 s"
+  "verdict": "not actionable (unchanged): capture gate covered by OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z unchanged); demo reuse <=2 s; Go build inside capture unmeasured"
  },
  "superseding_builds": {
   "evaluated_at": "2026-11-30T23:33:53Z",
