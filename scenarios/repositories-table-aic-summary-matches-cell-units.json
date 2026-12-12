@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "repositories-table-aic-summary-matches-cell-units",
+  "area": "repositories",
+  "task": "On Repositories read the AIC column and its column summary Total/Avg and compare with the row costs and the Cost page",
+  "persona": "FinOps-minded platform engineer",
+  "expected": "Column summary statistics use the same currency unit as the cells and total equals the Cost page",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "aic-column-summary",
+    "path": "navigation-repositories-table-summary",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "repositories-table-failure-rate-sort",
+  "status": "active",
+  "created_run_id": "48968531179",
+  "runs": [
+    {
+      "run_id": "48968531179",
+      "source_sha": "5fdd80ecedd122060bf5546e136c3478b0447ecb",
+      "evaluated_at": "2026-12-12-11-50-00",
+      "outcome": "fixed",
+      "note": "Summary showed raw cAIC Total 242.22 vs $2.42 cells; summary now formats with column unit; verified after restart; no error spans."
+    }
+  ]
+}

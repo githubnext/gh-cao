@@ -46,6 +46,13 @@
       "evaluated_at": "2026-12-12-05-10-00",
       "outcome": "fixed",
       "note": "Replay: 0/84 runs end after evaluatedAt, relative labels all past; fix held; no error spans."
+    },
+    {
+      "run_id": "48968531179",
+      "source_sha": "5fdd80ecedd122060bf5546e136c3478b0447ecb",
+      "evaluated_at": "2026-12-12-11-50-00",
+      "outcome": "fixed",
+      "note": "Replay: 0/84 runs after evaluatedAt, labels all past; fix held; no error spans."
     }
   ]
 }
