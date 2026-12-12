@@ -548,30 +548,30 @@ verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
 config: .github/workflows/self-care.md
 config: .github/workflows/cao.json
 
-### Twenty-two workers on four crews share one 20-minute clock {#self-care-roster}
+### Twelve of 22 workers run every 20 minutes; gates hold the other ten back {#self-care-roster}
 
 #### Summary
 
-Policy declares 22 SelfCare workers; grouped by what they maintain they form four crews. Twelve are dispatched on every 20-minute orchestrator tick (about 1,704 runs each from November 11 to December 11), while gates hold the other ten to every six hours, once a day or once a week.
+Policy declares 22 SelfCare workers; grouped by what they maintain they form four crews, one per coming band. One real day on the clock, December 10, shows the split: twelve ungated workers were dispatched 69 to 70 times each (about 1,704 runs each from November 11 to December 11), while gates held the other ten to four runs every six hours, one run a day or none that week.
 
 #### Keywords
 
-CAO, Self-care, SelfCare workers, crews, cadence gates, 20-minute clock, cao.json, dashboard code, rendered experience, docs and discoverability, server and data, worker runs
+CAO, Self-care, SelfCare workers, crews, cadence gates, 20-minute clock, cao.json, dashboard code, rendered experience, docs and discoverability, server and data, worker runs, dispatch strip, small multiples
 
 #### Captions
 
-- Meet the maintenance team behind this repository, and the rhythm each member keeps.
-- Sorting them by what they look after gives us the next four bands of this talk.
-- More than half never wait: the hub wakes them all month, which is why their counts sit near seventeen hundred.
-- The rest are held on purpose. A daily look at docs is enough, and a weekly one at discoverability; a gate is cheaper than an empty run.
-- So the fastest rhythm belongs to the code that changes fastest. We start with that crew.
+- Meet the twenty-two workers behind this repository, sorted into the four crews that become our next four bands.
+- Each row is one worker's real day, December tenth, one tick for every time it was dispatched.
+- Twelve never wait: a solid comb of about seventy ticks, the hub calling them on every twenty-minute beat.
+- Here is the turn: the other ten get one tick a day, four for pages-health, none for the weekly docs check. Gates hold them back on purpose, because an empty run still costs.
+- So the fastest rhythm belongs to the code that changes fastest. Dashboard code is the one crew entirely on the clock, and it is up next.
 
 #### Steps
 
-- Twenty-two worker chips cluster into four crew rows, coloured like the bands that follow, beside a count of 22 workers in policy.
-- An "every 20 minutes" column opens with a ticking clock; the twelve ungated workers slide into it, turn purple and pulse on every tick, and a bar reads about 1,704 runs each.
-- Three gated columns open under a "cadence gates" bracket; the other ten workers slide into every 6 hours (116 runs), daily (27 to 35 runs each) and weekly (6 runs).
-- The other crews dim and an arrow hands off to the dashboard-code crew, all five of whose workers sit on the fast clock.
+- Four crew panels list all 22 workers in policy, each with an empty 24-hour strip for December 10, 2026 UTC.
+- The twelve ungated workers' strips fill left to right with a purple tick per dispatch (69 to 70), crew dots fill, and 30-day totals of about 1,704 appear.
+- Peak: the ten gated workers' strips gain their sparse ticks (one daily, four for pages-health, none weekly) with 30-day totals of 6 to 116 and their gates, and the cadence-gate evidence opens.
+- The other crews dim and the dashboard-code panel, five of five on every tick, is outlined as up next.
 
 #### Reading
 
@@ -580,10 +580,10 @@ deck
 #### Visualization
 
 slide-type: data
-analytical-intent: comparison, part-to-whole
+analytical-intent: comparison, part-to-whole, distribution
 narrative-pattern: accumulation, contrast
-techniques: table, bar-chart, custom:crew-clusters
-composition: nested
+techniques: small-multiples, timeline, custom:dispatch-strip
+composition: panels
 animation: staged-transition, ambient
 devices: direct-labels, highlight, evidence-drill
 

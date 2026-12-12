@@ -1,110 +1,126 @@
-// self-care-roster (selfcare band, Release): stepped cadence columns x crew clusters. The 22 SelfCare workers first
-// cluster by crew (the four bands that follow), then slide into the cadence column their gate puts them in while the
-// orchestrator's 20-minute clock ticks. Measured 2026-11-11..2026-12-11, snapshot 2026-12-11T18:49Z;
-// refresh plan: refresh/self-care-roster.md.
+// self-care-roster (selfcare band, Release): small multiples, one panel per crew. Each worker row is a measured
+// one-day dispatch strip (every Actions run of that worker created on 2026-12-10 UTC, one tick per run) plus its
+// 30-day run total. Twelve ungated workers draw a dense comb; gated workers draw one to four ticks or none.
+// Measured 2026-11-11..2026-12-11, snapshot 2026-12-11T18:49Z; refresh plan: refresh/self-care-roster.md.
 window.CracktroDeck.slide({
   id: "self-care-roster",
   css: `
-    .scr { color: #f0f6fc; }
-    .scr header { position: absolute; top: 64px; left: 110px; right: 110px; }
-    .scr .ck-kicker { color: #d2a8ff; }
-    .scr h2 { margin: 12px 0 10px; font: 750 58px/1.04 var(--display, var(--sans)); letter-spacing: -.03em; }
-    .scr-cap { position: relative; height: 34px; margin: 0; }
-    .scr-cap span { position: absolute; left: 0; top: 0; white-space: nowrap; color: #c9d1d9; font: 450 26px/1.3 var(--sans);
+    .sro { color: #f0f6fc; }
+    .sro header { position: absolute; top: 64px; left: 110px; right: 110px; }
+    .sro .ck-kicker { color: #d2a8ff; }
+    .sro h2 { margin: 12px 0 10px; max-width: 1500px; font: 750 56px/1.06 var(--display, var(--sans)); letter-spacing: -.03em; }
+    .sro-cap { position: relative; height: 34px; margin: 0; }
+    .sro-cap span { position: absolute; left: 0; top: 0; white-space: nowrap; color: #c9d1d9; font: 450 26px/1.3 var(--sans);
       opacity: 0; transform: translateY(8px); transition: opacity .45s, transform .45s; }
-    .scr-cap span b { color: #eddeff; font-weight: 700; }
-    .scr[data-beat="0"] .scr-cap .c0, .scr[data-beat="1"] .scr-cap .c1, .scr[data-beat="2"] .scr-cap .c2,
-    .scr[data-beat="3"] .scr-cap .c3 { opacity: 1; transform: none; }
-    .scr-grid { position: absolute; left: 110px; top: 326px; width: 1700px; height: 648px; }
-    .scr-col { position: absolute; top: 0; height: 100%; border-left: 1.5px solid #8b949e40; padding-left: 16px; box-sizing: border-box;
-      opacity: 0; transition: opacity .5s, background .5s; }
-    .scr[data-beat="1"] .scr-col.c0, .scr[data-beat="2"] .scr-col, .scr[data-beat="3"] .scr-col { opacity: 1; }
-    .scr-col.c0 { background: linear-gradient(180deg, #a371f71f, #a371f700 85%); }
-    .scr-colhead { height: 84px; display: grid; grid-template-columns: 46px 1fr; grid-template-rows: auto auto auto; column-gap: 10px; align-items: center; }
-    .scr-colhead svg { grid-row: 1 / 3; width: 46px; height: 46px; overflow: visible; }
-    .scr-colhead .t { color: #f0f6fc; font: 700 24px/1.15 var(--sans); }
-    .scr-colhead .n { color: #8b949e; font: 600 16px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
-    .scr-colhead .runs { grid-column: 1 / 3; display: flex; align-items: center; gap: 10px; margin-top: 4px;
-      color: #c9d1d9; font: 600 18px/1 var(--mono); }
-    .scr-colhead .runs i { display: block; height: 14px; border-radius: 3px; background: #a371f7; transform-origin: left;
-      transform: scaleX(0); transition: transform .8s cubic-bezier(.2,.7,.2,1); }
-    .scr[data-beat="1"] .c0 .runs i, .scr[data-beat="2"] .runs i, .scr[data-beat="3"] .runs i { transform: scaleX(1); }
-    .scr .runs { opacity: 0; transition: opacity .5s; }
-    .scr[data-beat="1"] .c0 .runs, .scr[data-beat="2"] .runs, .scr[data-beat="3"] .runs { opacity: 1; }
-    .scr-clock .face { fill: #0d1117; stroke: #d2a8ff; stroke-width: 2.5; }
-    .scr-clock .tk { stroke: #8b949e; stroke-width: 2; }
-    .scr-clock .hand { stroke: #eddeff; stroke-width: 3; stroke-linecap: round; transform-origin: 23px 23px; transform-box: view-box; }
-    .scr-gate { position: absolute; top: -28px; display: flex; align-items: center; gap: 12px; color: #8b949e;
-      font: 600 16px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; opacity: 0; transition: opacity .5s; }
-    .scr-gate::before { content: ""; flex: 1; order: 2; height: 0; border-top: 1.5px dashed #8b949e80; }
-    .scr-gate .evb { order: 3; }
-    .scr[data-beat="2"] .scr-gate, .scr[data-beat="3"] .scr-gate { opacity: 1; }
-    .scr-rowhead { position: absolute; left: 0; width: 320px; transition: opacity .5s; }
-    .scr-rowhead .t { display: block; color: var(--cc); font: 700 26px/1.15 var(--sans); }
-    .scr-rowhead .n { display: block; margin-top: 6px; color: #8b949e; font: 600 16px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
-    .scr-rowline { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid #8b949e30; }
-    .scr-policy { position: absolute; left: 0; top: 0; width: 320px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-      color: #8b949e; font: 600 16px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
-    .scr-policy b { color: #eddeff; font: 750 34px/1 var(--mono); letter-spacing: 0; }
-    .scr-chip { position: absolute; left: 0; top: 0; width: 304px; height: 27px; box-sizing: border-box; display: flex; align-items: center; gap: 9px;
-      padding: 0 10px; border: 1.5px solid color-mix(in srgb, var(--cc) 55%, transparent); border-radius: 6px; background: #0d1117cc;
-      color: #e6edf3; font: 550 18px/1 var(--sans); white-space: nowrap; opacity: 0;
-      transition: transform .9s cubic-bezier(.2,.75,.2,1), opacity .5s, background .4s, border-color .4s; transition-delay: var(--d, 0s); }
-    .scr-chip i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--cc); }
-    .scr.on .scr-chip { opacity: 1; }
-    .scr.on[data-beat="1"] .scr-chip.gated { opacity: .5; }
-    .scr:not([data-beat="0"]) .scr-chip.fast { background: #a371f733; border-color: #d2a8ff; }
-    .scr:not([data-beat="0"]) .scr-chip.fast i { background: #d2a8ff; }
-    .scr-chip.fast.ping { animation: scr-ping .9s ease-out; }
-    @keyframes scr-ping { 0% { box-shadow: 0 0 0 0 #d2a8ffcc; } 100% { box-shadow: 0 0 0 10px #d2a8ff00; } }
-    .scr[data-beat="3"] .scr-chip:not(.dash), .scr[data-beat="3"] .scr-rowhead:not(.dash) { opacity: .28; }
-    .scr-next { position: absolute; left: 1050px; top: 120px; width: 650px; display: flex; align-items: center; gap: 14px;
-      color: #79c0ff; font: 700 24px/1.25 var(--sans); opacity: 0; transform: translateX(-10px); transition: opacity .5s, transform .5s; }
-    .scr-next span { color: #c9d1d9; font-weight: 450; }
-    .scr-next svg { flex: none; width: 52px; height: 22px; }
-    .scr[data-beat="3"] .scr-next { opacity: 1; transform: none; }
-    .scr .ck-measured { position: absolute; left: 110px; top: 990px; }
-    body.light .scr, body.light .scr-colhead .t { color: #1f2328; }
-    body.light .scr-cap span, body.light .scr-colhead .runs { color: #424a53; }
-    body.light .scr-cap span b, body.light .scr-policy b { color: #6639ba; }
-    body.light .scr .ck-kicker { color: #8250df; }
-    body.light .scr-chip { background: #ffffffe6; color: #1f2328; border-color: color-mix(in srgb, var(--cl) 70%, transparent); }
-    body.light .scr-chip i { background: var(--cl); }
-    body.light .scr:not([data-beat="0"]) .scr-chip.fast { background: #fbefff; border-color: #8250df; }
-    body.light .scr:not([data-beat="0"]) .scr-chip.fast i { background: #8250df; }
-    body.light .scr-rowhead .t { color: var(--cl); }
-    body.light .scr-rowhead .n, body.light .scr-colhead .n, body.light .scr-gate, body.light .scr-policy { color: #59636e; }
-    body.light .scr-col { border-left-color: #59636e40; }
-    body.light .scr-col.c0 { background: linear-gradient(180deg, #8250df1a, #8250df00 85%); }
-    body.light .scr-colhead .runs i { background: #8250df; }
-    body.light .scr-clock .face { fill: #ffffff; stroke: #8250df; }
-    body.light .scr-clock .hand { stroke: #6639ba; }
-    body.light .scr-next { color: #0969da; }
-    body.light .scr-next span { color: #424a53; }
+    .sro-cap span b { color: #eddeff; font-weight: 700; }
+    .sro[data-beat="0"] .sro-cap .c0, .sro[data-beat="1"] .sro-cap .c1, .sro[data-beat="2"] .sro-cap .c2,
+    .sro[data-beat="3"] .sro-cap .c3 { opacity: 1; transform: none; }
+    .sro-legend { position: absolute; left: 110px; right: 110px; top: 326px; height: 34px; display: flex; align-items: center; gap: 12px;
+      color: #8b949e; font: 600 16px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+    .sro-legend b { color: #eddeff; font: 750 30px/1 var(--mono); letter-spacing: 0; }
+    .sro-legend .sp { flex: 1; }
+    .sro-legend .gate { display: flex; align-items: center; gap: 10px; opacity: 0; transition: opacity .5s; }
+    .sro[data-beat="2"] .sro-legend .gate, .sro[data-beat="3"] .sro-legend .gate { opacity: 1; }
+    .sro-panel { position: absolute; width: 830px; box-sizing: border-box; border: 1.5px solid #8b949e40; border-radius: 10px;
+      background: #0d111799; transition: opacity .5s, border-color .5s, box-shadow .5s; }
+    .sro[data-beat="3"] .sro-panel:not(.dash) { opacity: .5; }
+    .sro[data-beat="3"] .sro-panel.dash { border-color: #d2a8ff; box-shadow: 0 0 0 4px #a371f726; }
+    .sro-ph { position: absolute; left: 18px; right: 18px; top: 12px; display: flex; align-items: baseline; gap: 12px; }
+    .sro-ph .t, .sro-ph .b { white-space: nowrap; }
+    .sro-ph .t { color: #f0f6fc; font: 700 24px/1.1 var(--sans); }
+    .sro-ph .b { color: #8b949e; font: 600 14px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+    .sro-ph .sp { flex: 1; }
+    .sro-ph .dots { display: flex; gap: 5px; align-self: center; }
+    .sro-ph .dots i { width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid #8b949e; transition: background .5s, border-color .5s; }
+    .sro:not([data-beat="0"]) .sro-ph .dots i.f { background: #a371f7; border-color: #d2a8ff; }
+    .sro-ph .fr { min-width: 196px; color: #c9d1d9; font: 600 16px/1 var(--mono); text-align: right; opacity: 0; transition: opacity .5s; }
+    .sro:not([data-beat="0"]) .sro-ph .fr { opacity: 1; }
+    .sro-ph .nx { color: #d2a8ff; font: 700 16px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; opacity: 0; transition: opacity .5s; }
+    .sro[data-beat="3"] .sro-panel.dash .sro-ph .nx { opacity: 1; }
+    .sro-axis { position: absolute; top: 46px; height: 16px; white-space: nowrap; color: #8b949e; font: 500 13px/16px var(--mono); }
+    .sro-axis span { position: absolute; transform: translateX(-50%); }
+    .sro-axis .tot { transform: none; text-transform: uppercase; letter-spacing: .08em; }
+    .sro-row { position: absolute; left: 18px; height: 30px; display: flex; align-items: center; color: #e6edf3; font: 550 17px/1 var(--sans); white-space: nowrap; }
+    .sro-row.g { color: #c9d1d9; }
+    .sro-tot { position: absolute; height: 30px; display: flex; align-items: center; gap: 8px; color: #c9d1d9;
+      font: 600 16px/1 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; transition: opacity .5s; }
+    .sro-tot.f { color: #eddeff; }
+    .sro-tot em { font-style: normal; color: #8b949e; }
+    .sro[data-beat="1"] .sro-tot.f, .sro[data-beat="2"] .sro-tot, .sro[data-beat="3"] .sro-tot { opacity: 1; }
+    .sro-strip { position: absolute; overflow: visible; }
+    .sro-strip .base { fill: #8b949e14; }
+    .sro-strip .hr { stroke: #8b949e40; stroke-width: 1; }
+    .sro-strip .ft { stroke: #a371f7; stroke-width: 2; }
+    .sro-strip .gt { stroke: #f0f6fc; stroke-width: 3; }
+    .sro-strip .none { fill: #8b949e; font: 500 13px var(--mono); }
+    .sro-strip .fast { clip-path: inset(0 100% 0 0); transition: clip-path 1.4s cubic-bezier(.3,.6,.3,1); }
+    .sro:not([data-beat="0"]) .sro-strip .fast { clip-path: inset(0 0 0 0); }
+    .sro-strip .gated { opacity: 0; transition: opacity .6s .2s; }
+    .sro[data-beat="2"] .sro-strip .gated, .sro[data-beat="3"] .sro-strip .gated { opacity: 1; }
+    .sro-strip .ph { stroke: #eddeff; stroke-width: 1.5; opacity: 0; }
+    .sro.play .sro-strip .ph { opacity: .7; }
+    .sro .ck-measured { position: absolute; left: 110px; top: 990px; }
+    body.light .sro, body.light .sro-ph .t, body.light .sro-row { color: #1f2328; }
+    body.light .sro .ck-kicker { color: #8250df; }
+    body.light .sro-cap span, body.light .sro-tot, body.light .sro-ph .fr, body.light .sro-row.g { color: #424a53; }
+    body.light .sro-cap span b, body.light .sro-legend b, body.light .sro-tot.f { color: #6639ba; }
+    body.light .sro-legend, body.light .sro-ph .b, body.light .sro-axis, body.light .sro-tot em { color: #59636e; }
+    body.light .sro-panel { background: #ffffffcc; border-color: #59636e40; }
+    body.light .sro[data-beat="3"] .sro-panel.dash { border-color: #8250df; box-shadow: 0 0 0 4px #8250df1f; }
+    body.light .sro-ph .dots i { border-color: #59636e; }
+    body.light .sro:not([data-beat="0"]) .sro-ph .dots i.f { background: #8250df; border-color: #8250df; }
+    body.light .sro-ph .nx { color: #8250df; }
+    body.light .sro-strip .base { fill: #59636e12; }
+    body.light .sro-strip .hr { stroke: #59636e40; }
+    body.light .sro-strip .ft { stroke: #8250df; }
+    body.light .sro-strip .gt { stroke: #1f2328; }
+    body.light .sro-strip .none { fill: #59636e; }
+    body.light .sro-strip .ph { stroke: #6639ba; }
   `,
   build: ({ h, s, kicker, measured, evidenceButton }) => {
     // Crews = the four bands that follow (grouped by what each worker maintains; policy has no crew field).
-    // cad: 0 every orchestrator tick (20 min), 1 six-hour gate, 2 daily gate, 3 seven-day gate (self-care.md L138-156).
-    // runs: Actions runs created 2026-11-11..2026-12-11 per worker workflow (.cracktro-work/raw/worker-runs-30d.txt).
+    // [name, cad, runs]: cad 0 every orchestrator tick (20 min), 1 six-hour gate, 2 daily gate, 3 seven-day gate
+    // (self-care.md L138-156); runs = Actions runs created 2026-11-11..2026-12-11 (.cracktro-work/raw/worker-runs-30d.txt).
     const CREWS = [
-      { key: "dash", name: "Dashboard code", band: "next band", cc: "#79c0ff", cl: "#0969da", workers: [
-        ["dashboard-debug-logging", 0, 1704], ["reactive-ui-expert", 0, 1703], ["code-improvement", 0, 1704],
-        ["dashboard-language-refactor", 0, 1704], ["dashboard-performance", 0, 1706]] },
-      { key: "exp", name: "Rendered experience", band: "band 3", cc: "#56d4dd", cl: "#1b7c83", workers: [
-        ["pages-health", 1, 116], ["dashboard-review", 0, 1704], ["accessibility-checker", 0, 1705], ["primer-brand-checker", 0, 1705]] },
-      { key: "docs", name: "Docs and discoverability", band: "band 4", cc: "#a5d6ff", cl: "#1f6feb", workers: [
-        ["docs-maintainer", 2, 28], ["specs-maintainer", 2, 30], ["glossary", 2, 28], ["agent-discoverability", 2, 27],
-        ["documentation-discoverability", 3, 6], ["docs-build-time-investigator", 0, 1703]] },
-      { key: "srv", name: "Server and data", band: "band 5", cc: "#58a6ff", cl: "#0550ae", workers: [
-        ["server-go-logging", 0, 1705], ["data-acquisition-audit", 2, 28], ["calesi-design-principles", 0, 1704],
-        ["cli-consistency", 0, 1705], ["server-soc2", 2, 31], ["database-architecture", 2, 35], ["dashboard-data-schema", 2, 27]] },
+      { key: "dash", name: "Dashboard code", band: "next band", workers: [
+        ["dashboard-performance", 0, 1706], ["dashboard-debug-logging", 0, 1704], ["code-improvement", 0, 1704],
+        ["dashboard-language-refactor", 0, 1704], ["reactive-ui-expert", 0, 1703]] },
+      { key: "exp", name: "Rendered experience", band: "band 3", workers: [
+        ["accessibility-checker", 0, 1705], ["primer-brand-checker", 0, 1705], ["dashboard-review", 0, 1704], ["pages-health", 1, 116]] },
+      { key: "docs", name: "Docs and discoverability", band: "band 4", workers: [
+        ["docs-build-time-investigator", 0, 1703], ["specs-maintainer", 2, 30], ["docs-maintainer", 2, 28], ["glossary", 2, 28],
+        ["agent-discoverability", 2, 27], ["documentation-discoverability", 3, 6]] },
+      { key: "srv", name: "Server and data", band: "band 5", workers: [
+        ["server-go-logging", 0, 1705], ["cli-consistency", 0, 1705], ["calesi-design-principles", 0, 1704],
+        ["database-architecture", 2, 35], ["server-soc2", 2, 31], ["data-acquisition-audit", 2, 28], ["dashboard-data-schema", 2, 27]] },
     ];
-    const COLS = [
-      { x: 350, w: 330, t: "every 20 min", sub: "ungated", runs: "≈1,704 runs each", max: 1706, hand: 0 },
-      { x: 700, w: 300, t: "every 6 h", sub: "gated", runs: "116 runs", max: 116, hand: 180 },
-      { x: 1020, w: 330, t: "daily", sub: "gated", runs: "27–35 runs each", max: 35, hand: 270 },
-      { x: 1370, w: 330, t: "weekly", sub: "gated", runs: "6 runs", max: 6, hand: 300 },
-    ];
+    const GATE = ["", "6 h", "daily", "weekly"];
+    // Dispatch minutes (UTC) of every run created 2026-12-10 per worker workflow, from the Actions runs API
+    // (.cracktro-work/raw/worker-runs-2026-12-10.txt). The orchestrator itself ran 70 times that day.
+    const DAY = {
+      "accessibility-checker": "35 65 86 99 115 142 159 173 200 218 232 259 277 292 317 335 351 386 410 439 455 471 501 518 534 558 575 590 617 634 649 676 693 709 743 762 776 796 814 829 857 875 891 917 932 950 978 994 1010 1052 1070 1098 1117 1131 1155 1172 1189 1217 1231 1249 1277 1293 1309 1334 1351 1368 1396 1411 1428",
+      "agent-discoverability": "37",
+      "calesi-design-principles": "36 65 85 99 116 143 159 173 199 218 232 258 277 293 317 335 350 385 409 438 455 471 500 519 533 558 576 591 617 635 648 675 693 709 743 763 776 797 814 830 857 875 891 917 931 950 979 994 1010 1053 1070 1098 1117 1131 1155 1171 1188 1217 1231 1249 1277 1293 1308 1334 1351 1369 1395 1411 1428",
+      "cli-consistency": "35 65 85 99 114 142 159 173 200 218 233 258 276 292 318 334 351 386 410 438 456 470 500 519 533 558 575 591 616 634 649 675 692 709 742 763 777 796 814 829 857 874 891 916 931 951 978 994 1009 1053 1069 1097 1118 1131 1155 1172 1188 1217 1232 1249 1276 1293 1309 1335 1352 1369 1396 1412 1429",
+      "code-improvement": "36 65 85 99 115 142 159 173 199 217 232 259 276 292 317 335 351 386 409 438 456 471 499 519 534 558 576 590 617 634 649 675 694 709 742 762 777 796 814 829 857 876 890 917 931 950 978 994 1010 1052 1070 1098 1117 1130 1156 1172 1189 1218 1232 1248 1277 1294 1309 1334 1351 1368 1397 1411 1428",
+      "dashboard-performance": "36 66 87 99 115 143 159 173 199 218 232 259 276 293 318 334 350 386 408 439 456 471 500 518 534 558 575 590 617 634 649 675 693 709 742 763 776 797 814 829 858 875 891 917 932 950 979 993 1009 1035 1053 1070 1098 1117 1130 1155 1171 1189 1217 1231 1249 1277 1294 1308 1334 1351 1368 1396 1411 1428",
+      "dashboard-debug-logging": "36 66 86 99 115 142 160 173 200 217 232 258 276 292 317 334 351 385 409 438 456 471 500 518 533 558 576 590 618 634 649 676 693 708 742 762 776 797 814 830 857 874 891 916 931 951 978 994 1010 1053 1070 1097 1118 1131 1156 1172 1189 1217 1230 1249 1277 1293 1309 1334 1351 1369 1396 1411 1428",
+      "dashboard-data-schema": "37",
+      "data-acquisition-audit": "35",
+      "database-architecture": "36",
+      "dashboard-language-refactor": "36 65 86 100 115 143 159 174 199 217 232 259 277 293 317 334 351 386 409 438 456 471 500 518 534 559 575 590 617 634 649 675 692 710 742 762 776 797 813 829 857 874 892 917 931 950 978 993 1009 1052 1069 1098 1118 1131 1155 1171 1189 1218 1231 1248 1277 1293 1309 1335 1352 1369 1397 1411 1428",
+      "dashboard-review": "35 65 86 98 115 143 160 174 200 217 232 258 276 293 318 335 350 386 409 439 456 470 500 518 533 558 575 590 617 634 649 676 693 709 742 762 777 796 813 830 858 875 891 917 931 951 979 994 1009 1053 1069 1098 1117 1131 1156 1171 1188 1217 1231 1249 1277 1293 1309 1334 1351 1368 1396 1412 1428",
+      "docs-build-time-investigator": "35 66 86 99 115 143 160 173 200 217 232 259 276 292 318 334 350 386 409 439 456 471 501 519 534 558 576 590 617 634 649 675 693 709 742 763 776 796 814 830 858 875 891 917 932 950 979 994 1009 1053 1069 1098 1118 1130 1155 1172 1188 1218 1231 1249 1276 1293 1309 1335 1351 1369 1396 1411 1428",
+      "docs-maintainer": "37",
+      "documentation-discoverability": "",
+      "glossary": "37",
+      "pages-health": "86 455 830 1217",
+      "primer-brand-checker": "36 66 86 99 115 143 160 174 200 218 233 258 277 292 317 335 350 386 409 438 456 470 500 519 533 558 576 590 617 635 649 676 693 709 742 763 776 796 814 830 858 875 890 917 932 951 978 993 1009 1053 1069 1098 1117 1131 1155 1171 1188 1218 1231 1248 1277 1293 1309 1335 1352 1369 1396 1412 1428",
+      "reactive-ui-expert": "36 66 86 99 115 143 159 174 199 218 232 259 277 293 318 335 351 386 409 438 456 470 500 519 533 559 575 591 617 634 650 676 693 708 742 762 776 797 814 830 857 875 891 917 932 950 978 993 1009 1053 1069 1098 1118 1131 1155 1171 1189 1217 1231 1249 1277 1294 1309 1335 1352 1368 1396 1411 1429",
+      "server-go-logging": "36 65 86 100 115 142 160 174 199 218 232 259 276 292 318 335 350 385 409 438 455 471 500 519 534 559 576 591 618 635 649 675 693 709 743 763 776 797 814 830 857 875 891 916 931 951 978 994 1009 1053 1070 1099 1118 1131 1155 1171 1188 1218 1231 1249 1276 1293 1310 1335 1351 1369 1396 1412 1428",
+      "server-soc2": "37",
+      "specs-maintainer": "37",
+    };
     const SHA = "e1f901e0d787aeea6f51c3172fcecb0ce17ee848";
     const blob = (file, a, b) => `https://github.com/githubnext/gh-cao/blob/${SHA}/${file}?plain=1#L${a}${b > a ? `-L${b}` : ""}`;
     // cao.json key order at SHA (lines 417-484).
@@ -137,106 +153,88 @@ window.CracktroDeck.slide({
       note: "self-care-server-soc2 has the same 24-hour gate in L150-156.",
     };
 
-    // Row geometry: header row then one row per crew, tall enough for its busiest cadence cell.
-    const HEAD = 100, STEP = 31, PAD = 14;
-    let y = HEAD;
-    CREWS.forEach(c => {
-      const per = [0, 0, 0, 0];
-      c.workers.forEach(([, cad]) => per[cad]++);
-      c.y = y; c.h = Math.max(2, ...per) * STEP + PAD; y += c.h;
+    const PW = 830, GAP = 40, TOP = 378, HEAD = 66, ROW = 30, NAME = 18, SX = 318, SW = 360, TX = SX + SW + 16;
+    const hm = m => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+    const heights = CREWS.map(c => HEAD + c.workers.length * ROW + 12);
+    const rowH = [Math.max(heights[0], heights[1]), Math.max(heights[2], heights[3])];
+    const heads = [];
+    const panels = CREWS.map((c, i) => {
+      const col = i % 2, row = Math.floor(i / 2);
+      const left = 110 + col * (PW + GAP), top = TOP + (row ? rowH[0] + 22 : 0);
+      const fast = c.workers.filter(w => !w[1]).length;
+      const panel = h("div", { class: `sro-panel ${c.key}`, style: `left:${left}px;top:${top}px;height:${rowH[row]}px` },
+        h("div", { class: "sro-ph" },
+          h("span", { class: "t" }, c.name), h("span", { class: "b" }, c.band), h("span", { class: "nx" }, "→ up next"),
+          h("span", { class: "sp" }),
+          h("span", { class: "dots", "aria-hidden": "true" }, ...c.workers.map(w => h("i", { class: w[1] ? "" : "f" }))),
+          h("span", { class: "fr" }, `${fast} of ${c.workers.length} every tick`)),
+        h("div", { class: "sro-axis", style: `left:${SX}px;width:${SW}px` },
+          ...[0, 6, 12, 18, 24].map(t => h("span", { style: `left:${t / 24 * SW}px` }, String(t).padStart(2, "0")))),
+        h("div", { class: "sro-axis", style: `left:${TX}px` }, h("span", { class: "tot" }, "runs · 30 d")));
+      const svg = s("svg", { class: "sro-strip", style: `left:${SX}px;top:${HEAD}px`, width: SW, height: c.workers.length * ROW,
+        viewBox: `0 0 ${SW} ${c.workers.length * ROW}`, role: "img",
+        "aria-label": `${c.name} crew, dispatches on 2026-12-10 UTC: ` + c.workers.map(([n, cad]) =>
+          `${n} ${DAY[n] ? DAY[n].split(" ").length : 0}${cad ? ` (${GATE[cad]} gate)` : ""}`).join(", ") + "." });
+      const fastG = s("g", { class: "fast" }), gatedG = s("g", { class: "gated" });
+      c.workers.forEach(([n, cad, runs], wi) => {
+        const y = wi * ROW, mins = DAY[n] ? DAY[n].split(" ").map(Number) : [];
+        svg.append(s("rect", { class: "base", x: 0, y: y + 5, width: SW, height: ROW - 10, rx: 3 }));
+        [6, 12, 18].forEach(t => svg.append(s("line", { class: "hr", x1: t / 24 * SW, x2: t / 24 * SW, y1: y + 5, y2: y + ROW - 5 })));
+        const g = cad ? gatedG : fastG;
+        mins.forEach(m => g.append(s("line", { class: cad ? "gt" : "ft", x1: (m + .5) / 1440 * SW, x2: (m + .5) / 1440 * SW, y1: y + 6, y2: y + ROW - 6 },
+          s("title", {}, `self-care-${n} dispatched ${hm(m)} UTC, 2026-12-10`))));
+        if (!mins.length) gatedG.append(s("text", { class: "none", x: SW / 2, y: y + ROW / 2 + 4, "text-anchor": "middle" }, "no run on Dec 10"));
+        panel.append(h("div", { class: `sro-row${cad ? " g" : ""}`, style: `top:${HEAD + y}px` }, n));
+        panel.append(h("div", { class: `sro-tot ${cad ? "g" : "f"}`, style: `left:${TX}px;top:${HEAD + y}px`,
+          title: `self-care-${n}: ${runs.toLocaleString("en")} runs 2026-11-11..2026-12-11; ${mins.length} on 2026-12-10` },
+          runs.toLocaleString("en"), ...(cad ? [h("em", {}, `· ${GATE[cad]}`)] : [])));
+      });
+      const ph = s("line", { class: "ph", x1: 0, x2: 0, y1: 0, y2: c.workers.length * ROW });
+      heads.push(ph);
+      svg.append(fastG, gatedG, ph);
+      panel.append(svg);
+      return panel;
     });
 
-    const grid = h("div", { class: "scr-grid" });
-    const clocks = [];
-    const clock = hand => {
-      const svg = s("svg", { class: "scr-clock", viewBox: "0 0 46 46" },
-        s("circle", { class: "face", cx: 23, cy: 23, r: 20 }),
-        ...[0, 90, 180, 270].map(a => s("line", { class: "tk", x1: 23, y1: 5, x2: 23, y2: 9, transform: `rotate(${a} 23 23)` })));
-      const line = s("line", { class: "hand", x1: 23, y1: 23, x2: 23, y2: 8, style: `transform: rotate(${hand}deg)` });
-      svg.append(line); clocks.push(line);
-      return svg;
-    };
-    COLS.forEach((c, i) => grid.append(h("div", { class: `scr-col c${i}`, style: `left:${c.x - 16}px;width:${c.w + 16}px` },
-      h("div", { class: "scr-colhead" },
-        clock(c.hand),
-        h("span", { class: "t" }, c.t),
-        h("span", { class: "n" }, (n => `${n} worker${n === 1 ? "" : "s"} · ${c.sub}`)(CREWS.reduce((a, k) => a + k.workers.filter(w => w[1] === i).length, 0))),
-        h("span", { class: "runs" }, h("i", { style: `width:${Math.max(3, Math.round(c.max / 1706 * 110))}px` }), c.runs)))));
-    grid.append(h("div", { class: "scr-gate", style: `left:${COLS[1].x - 16}px;width:${COLS[3].x + COLS[3].w - COLS[1].x + 16}px` },
-      "cadence gates", evidenceButton(GATES), evidenceButton(DAILY)));
-    grid.append(h("div", { class: "scr-policy" }, h("b", {}, "22"), "workers in policy", evidenceButton(POLICY)));
-
-    const chips = [];
-    CREWS.forEach((c, ci) => {
-      grid.append(h("div", { class: "scr-rowline", style: `top:${c.y - 8}px` }));
-      grid.append(h("div", { class: `scr-rowhead ${c.key}`, style: `top:${c.y}px;--cc:${c.cc};--cl:${c.cl}` },
-        h("span", { class: "t" }, c.name), h("span", { class: "n" }, `${c.workers.length} workers · ${c.band}`)));
-      const filled = [0, 0, 0, 0];
-      c.workers.forEach(([name, cad, runs], wi) => {
-        const el = h("div", { class: `scr-chip ${cad === 0 ? "fast" : "gated"} ${c.key}`, style: `--cc:${c.cc};--cl:${c.cl}`,
-          title: `self-care-${name} · ${COLS[cad].t} · ${runs.toLocaleString("en")} runs 2026-11-11..2026-12-11` }, h("i", {}), name);
-        const lane = filled[cad]++;
-        chips.push({ el, cad, ci, wi, lane, slot: [COLS[cad].x, c.y + lane * STEP] });
-        grid.append(el);
-      });
-      // Beat 0 packs each lane left in cadence order (the crew cluster). Every move is then rightward along
-      // one lane with order kept, and packed and column x both sit >= chip width apart, so no chip crosses another.
-      chips.filter(k => k.ci === ci).forEach(k => {
-        const j = chips.filter(o => o.ci === ci && o.lane === k.lane && o.cad < k.cad).length;
-        k.cluster = [350 + j * 340, k.slot[1]];
-        // Beat 1: gated chips wait right of the fast column, still packed and ordered.
-        k.waiting = [350 + (1 + chips.filter(o => o.ci === ci && o.lane === k.lane && o.cad && o.cad < k.cad).length) * 340, k.slot[1]];
-      });
-    });
-    const arrow = s("svg", { viewBox: "0 0 52 22" }, s("path", { d: "M2 11h44M36 3l10 8-10 8", fill: "none", stroke: "currentColor", "stroke-width": 3, "stroke-linecap": "round", "stroke-linejoin": "round" }));
-    grid.append(h("div", { class: "scr-next", style: `top:${CREWS[0].y + 40}px` }, arrow,
-      h("div", {}, "First crew: dashboard code", h("br"), h("span", {}, "all five run on every tick"))));
-
-    const el = h("section", { class: "slide scr", "data-beat": "0" },
+    const el = h("section", { class: "slide sro", "data-beat": "0" },
       h("header", {},
-        kicker("Self-care · the roster · 22 workers"),
-        h("h2", {}, "Twenty-two workers on four crews share one 20-minute clock"),
-        h("p", { class: "scr-cap" },
-          h("span", { class: "c0" }, "Four crews, by what they maintain."),
-          h("span", { class: "c1" }, h("b", {}, "Twelve"), " run on every tick: ≈1,704 runs each."),
-          h("span", { class: "c2" }, "Gates hold ", h("b", {}, "ten"), " back. Runs include no-ops."),
-          h("span", { class: "c3" }, "Code ticks fastest; docs and data check in ", h("b", {}, "daily"), "."))),
-      grid,
-      measured({ window: "2026-11-11..2026-12-11", snapshot: "2026-12-11", values: [["workers", "22"], ["every tick", "12"], ["gated", "10"], ["runs each, ungated", "≈1,704"]] }));
+        kicker("Self-care · the roster · one day on the clock"),
+        h("h2", {}, "Twelve of 22 workers run every 20 minutes; gates hold the other ten back"),
+        h("p", { class: "sro-cap" },
+          h("span", { class: "c0" }, "22 workers in policy, in four crews by what they maintain."),
+          h("span", { class: "c1" }, h("b", {}, "Twelve"), " ran on every tick: 69–70 times on Dec 10, ≈1,704 in 30 days."),
+          h("span", { class: "c2" }, "Gates hold ", h("b", {}, "ten"), " to once a day, every 6 h or weekly: 6–116 runs in 30 days."),
+          h("span", { class: "c3" }, "Up next: ", h("b", {}, "dashboard code"), ", the one crew entirely on the clock."))),
+      h("div", { class: "sro-legend" }, h("b", {}, "22"), "workers in policy", evidenceButton(POLICY),
+        h("span", { class: "sp" }), "one tick per dispatch · Dec 10, 2026 UTC",
+        h("span", { class: "gate" }, "· cadence gates", evidenceButton(GATES), evidenceButton(DAILY))),
+      ...panels,
+      measured({ window: "2026-11-11..2026-12-11", snapshot: "2026-12-11", values: [["workers", "22"], ["every tick", "12"],
+        ["ungated runs, 30 d", "≈1,704"]] }));
 
     const LAST = 3;
-    let beat = 0, still = false, lastTick = -1;
-    const place = () => chips.forEach(c => {
-      const [x, y] = beat === 0 ? c.cluster : beat === 1 && c.cad ? c.waiting : c.slot;
-      c.el.style.transform = `translate(${x}px, ${y}px)`;
-      // Beat 0 staggers the entrance fade by crew; moves share one delay so lanes interpolate in lockstep.
-      c.el.style.setProperty("--d", beat === 0 ? `${(c.ci * 4 + c.wi) * 0.03}s` : beat === 2 && c.cad ? ".15s" : "0s");
-    });
-    const go = n => { beat = Math.max(0, Math.min(LAST, n)); el.dataset.beat = String(beat); place(); };
-    place();
+    let beat = 0, still = false;
+    const go = n => { beat = Math.max(0, Math.min(LAST, n)); el.dataset.beat = String(beat); };
     return {
       group: "selfcare",
-      notes: "What: The SelfCare policy in cao.json declares 22 workers, none disabled. This deck groups them into four crews by what they maintain — dashboard code, rendered experience, docs and discoverability, server and data — and those crews are the next four bands.\n" +
-        "How: All 22 hang off the same orchestrator clock. Twelve are dispatched on every 20-minute tick. Gates in the orchestrator prompt hold the other ten back: Pages health to once every six hours, eight workers to once a day, documentation discoverability to once a week; ambiguous history fails closed.\n" +
-        "So what: The dashboard-code crew is entirely on the fast clock; docs and server-data mostly check in daily. Fast does not mean productive — the next bands show which crews turned their runs into merged work and which got stuck.\n" +
-        "Measured: Actions runs API, 2026-11-11..2026-12-11, snapshot 2026-12-11: ungated workers 1,703–1,706 runs each; daily 27–35; pages-health 116; documentation-discoverability 6. Runs include pre-activation skips and no-ops; a run is not work.",
+      notes: "What: The SelfCare policy in cao.json declares 22 workers, none disabled. This deck groups them into four crews by what they maintain — dashboard code, rendered experience, docs and discoverability, server and data — and those crews are the next four bands. Each row is one worker's real dispatches on one UTC day, December 10, one tick per Actions run.\n" +
+        "How: All 22 hang off the same orchestrator clock, which ran 70 times that day. Twelve workers have no gate and were dispatched on every tick, 69 or 70 times. Gates in the orchestrator prompt hold the other ten back: Pages health ran four times (every six hours), eight daily workers once each, and documentation discoverability not at all (weekly). Ambiguous history fails closed.\n" +
+        "So what: Only the dashboard-code crew is entirely on the fast clock; docs is the reverse, one of six. A dense comb is not output — the next bands show which crews turned their runs into merged work.\n" +
+        "Measured: Actions runs API. Day strips: runs created 2026-12-10 UTC. Totals: 2026-11-11..2026-12-11, snapshot 2026-12-11: ungated 1,703–1,706 each; daily 27–35; pages-health 116; documentation-discoverability 6. Runs include pre-activation skips and no-ops; Dec 4–8 credential failures kept every worker idle, so 30-day totals sit below 30 × 70.",
       el,
-      enter: dir => { still = false; el.classList.add("on"); go(dir < 0 ? LAST : 0); },
-      leave: () => { still = false; },
+      enter: dir => { still = false; go(dir < 0 ? LAST : 0); },
+      leave: () => { still = false; el.classList.remove("play"); },
       onNext: () => { if (beat >= LAST) return false; go(beat + 1); return true; },
       onPrev: () => { if (beat <= 0) return false; go(beat - 1); return true; },
       steps: () => [beat, LAST],
-      still: () => { still = true; el.classList.add("on"); go(LAST); },
+      still: () => { still = true; el.classList.remove("play"); go(LAST); },
       tick: time => {
-        if (still || window.CracktroDeck.reducedMotion()) return;
-        // One 20-minute tick every 1.6 s: the fast-column hand sweeps a full turn and its chips ping.
-        const u = (time % 1600) / 1600;
-        clocks[0].style.transform = `rotate(${u * 360}deg)`;
-        const n = Math.floor(time / 1600);
-        if (n !== lastTick && beat >= 1) {
-          lastTick = n;
-          chips.forEach(c => { if (c.cad === 0) { c.el.classList.remove("ping"); void c.el.offsetWidth; c.el.classList.add("ping"); } });
-        }
+        const on = !still && beat >= 1 && !window.CracktroDeck.reducedMotion();
+        el.classList.toggle("play", on);
+        if (!on) return;
+        // A playhead sweeps the day once every 12 s, so the comb's 20-minute rhythm reads as time.
+        const x = (time % 12000) / 12000 * SW;
+        heads.forEach(l => { l.setAttribute("x1", x); l.setAttribute("x2", x); });
       },
     };
   },
