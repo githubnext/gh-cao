@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "maintenance-campaigns-update-command-local-context",
+  "area": "maintenance",
+  "task": "On Maintenance Campaigns open Update for the package with an available update and read the command to run, then compare with Activate",
+  "persona": "Platform engineer preparing to update an out-of-date campaign package from a local dashboard",
+  "expected": "Command dialog shows a copyable gh command, or an honest unavailable message",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "campaign-package-update-command",
+    "path": "maintenance-campaigns-update-dialog",
+    "data_condition": "loopback-http-no-cao-url"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "maintenance-campaigns-update-filter",
+  "status": "active",
+  "created_run_id": "48949293549",
+  "runs": [
+    {
+      "run_id": "48949293549",
+      "source_sha": "ad8ba7177215a156380abf28c289f06f8183c90a",
+      "evaluated_at": "2026-12-12-08-10-00",
+      "outcome": "expected-empty",
+      "note": "Update dialog honestly reports cao-url context unavailable on loopback http; Activate shows gh cao campaigns enable command; no error spans."
+    }
+  ]
+}
