@@ -97,6 +97,7 @@ export function requestSource(name, options = {}) {
 
 /** Re-runs every previously requested query, for example after live data changes. */
 export function refreshSources() {
+  debug({ event: 'refresh', sources: requested.size });
   // Grouped so bound elements run once for the whole refresh rather than once
   // per source that flips to loading.
   batch(() => {
