@@ -217,6 +217,8 @@ func (w *Worker) Step(ctx context.Context) (more bool, err error) {
 		}
 	}
 	switch checkPending(w.config.RepositoryIDs, *state.Pending, state.PendingSince, time.Now()) {
+	case pendingReady:
+		break
 	case pendingOutOfScope:
 		exportLog.Printf("ADX pending export rejected: reason=out_of_scope")
 		return false, errors.New("ADX pending export is outside configured scope")
