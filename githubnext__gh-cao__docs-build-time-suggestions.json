@@ -1,20 +1,7 @@
 {
  "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
- "next_category": "Astro documentation generation",
+ "next_category": "reusable dashboard generation",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-12T08:38:20Z",
-   "worker_run_id": "48953095159",
-   "correlation_id": "48952623467-5972",
-   "category": "scheduling, concurrency, and avoidable rebuilds",
-   "evidence_run_ids": [
-    "48946222763",
-    "48936473387",
-    "48935880548"
-   ],
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged). Window 48946222763 .. 48690944727 (latest 20 completed; 14 success analysed; cancelled excluded: 48936114728, 48936007903, 48935963088, 48901479726, 48690969644, 48690944727; no failures). Source ad8ba71 equals source_sha; no new completed run since 08:23Z; no in-p",
-   "suggestion_fingerprint": null
-  },
   {
    "evaluated_at": "2026-12-12T08:52:39Z",
    "worker_run_id": "48954345197",
@@ -534,6 +521,32 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window 48995000705 .. 48710832606 (latest 20 completed; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures). Source cd76073 equals main and source_sha; no in-progress run; queued 37642403569 outside window. Stored run_timings recomputed: dependency phase median 65 s p90 357 s = 9.7 pct of exec median 671 s; 60 s and 15 pct (100.65 s) gates unmet; push dependency median 66.5 s, schedule 50 s (n=2). Playwright median 41 s bounds any browser-cache saving below 60 s; setup-node 3 s (exact root key restored, post 0 s); install median 11.5 s; setup-go 8 s. Live: exact root key b43f8e33 still listed (created 2026-12-09T11:03:23Z, no later save). Playwright tails 336 s and 1467 s unattributed (job logs 403 DIFC; not retried). No suggestion; next category Astro documentation generation."
+  },
+  {
+   "evaluated_at": "2026-12-12T18:53:10Z",
+   "worker_run_id": "49012409724",
+   "correlation_id": "49011944049-6003",
+   "category": "Astro documentation generation",
+   "evidence_run_ids": [
+    "48995000705",
+    "48992077957",
+    "48987408060",
+    "48987363378",
+    "48955669657",
+    "48955561703",
+    "48946222763",
+    "48936473387",
+    "48935880548",
+    "48901527734",
+    "48901428457",
+    "48873413550",
+    "48811585137",
+    "48784127470",
+    "48721164960",
+    "48710832606"
+   ],
+   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window: latest 20 completed docs.yml runs 48995000705 (push, cd76073, 2026-12-12T16:01:57Z) .. 48710832606 (push, a238aa3); 16 success analysed; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures. Live 18:53Z: main cd76073 equals source_sha; newest docs.yml run still 48995000705 (none since 16:12Z, none in progress). Recomputed from stored run_timings: Build documentation median 21.5 s, p90 24 s, max 24 (n 16) = 3.2 pct of exec median 671 s; gates 60 s and 15 pct (100.65 s) unmet even if the whole step were removed; full removal unsafe (deploy needs dist/ and validators gate deploy); cross-commit Astro reuse rejected (PUBLIC_PAGES_BUILD_COMMIT provenance). Sub-step split unmeasured (job logs HTTP 403 DIFC). No suggestion; next category reusable dashboard generation.",
+   "suggestion_fingerprint": null
   }
  ],
  "docs_cache_model": {
@@ -1393,9 +1406,9 @@
   "spot_check": "46583838322 Build documentation 05:34:20-05:34:35Z"
  },
  "astro_category_last_checked": {
-  "evaluated_at": "2026-12-12T17:17:07Z",
-  "worker_run_id": "49002446581",
-  "correlation_id": "49001962810-5998",
+  "evaluated_at": "2026-12-12T18:53:10Z",
+  "worker_run_id": "49012409724",
+  "correlation_id": "49011944049-6003",
   "source_sha": "cd76073",
   "window": "48995000705 .. 48710832606 (latest 20 completed; 16 success; cancelled excluded; no failures)",
   "build_docs_s": {
@@ -1407,8 +1420,7 @@
   },
   "exec_median_s": 671,
   "gate_15pct_s": 100.65,
-  "spot_check": "48995000705 Jobs API: Build documentation 20 s",
-  "verdict": "not actionable (unchanged): whole Build documentation step is 3.2 pct of exec median; full removal saves at most 21.5 s, below both gates"
+  "verdict": "not actionable (unchanged): Build documentation is 3.2 pct of exec median; full removal saves at most 21.5 s, below both gates, and is unsafe while deploy needs dist/"
  },
  "reliability_blocker_latest": {
   "observed_at": "2026-12-02T12:34:15Z",
