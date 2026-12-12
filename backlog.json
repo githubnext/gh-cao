@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "48936821575",
+  "run_id": "48958198236",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "One proposed feature: regularize excess agent-phase requests over root turns for successful high-volume traces. Next run should alternate to API surface.",
+  "last_kind": "api-surface",
+  "notes": "One proposed feature: attempt-aware retained usage for a selected run whose rerun was cancelled. No inferred rerun rate. Alternate to realism next.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -1387,12 +1387,13 @@
     {
       "id": "run-artifacts-rerun-attribution",
       "title": "Simulate artifact list attribution across run attempts",
-      "evidence": "The dashboard artifact backlog checks created_at against the exact attempt start; the historical simulator only produces attempt 1 and cannot exercise older archives retained under a rerun ID.",
+      "evidence": "Opt-in failed attempt 1 retains its usage; cancelled attempt 2 publishes none. Exact attempts share run ID and revision. Both native trace adapters reject misattribution and recover the original on exact attempt 1.",
       "kind": "api-surface",
-      "status": "todo",
+      "status": "done",
       "priority": 75,
-      "pr": null,
-      "run_id": "48936821575"
+      "pr": "[simulator-realism] Simulate retained usage artifacts after a rerun",
+      "run_id": "48958198236",
+      "outcome": "proposed"
     },
     {
       "id": "root-paired-tool-wall-workloads",
@@ -1458,6 +1459,16 @@
         }
       },
       "evidence": "The success turn marginal remains short after the conditional fit; high-workload mix differs substantially. Recheck after validating the proxy request mix."
+    },
+    {
+      "id": "run-artifacts-multiple-attempts",
+      "kind": "api-surface",
+      "title": "List artifacts from multiple producing attempts of the same Actions run",
+      "status": "todo",
+      "priority": 73,
+      "evidence": "The opt-in history fixture models an older usage ZIP and a cancelled attempt with none. Multiple producing attempts still need distinct artifact IDs, upload clocks, and pagination/retrieval coverage under a shared run ID.",
+      "pr": null,
+      "run_id": "48958198236"
     }
   ]
 }

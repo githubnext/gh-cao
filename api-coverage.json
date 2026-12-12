@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "9609091e30373945231f841c04d1dfc57669c9c6",
-  "run_id": "48936821575",
+  "source_sha": "5fdd80ecedd122060bf5546e136c3478b0447ecb",
+  "run_id": "48958198236",
   "outcome": "proposed",
-  "scan": "Compared seven upstream commits from the previous source SHA via GitHub compare. Previously proposed latest-release support is now in the baseline; no new consumed REST/GraphQL shapes or artifact formats appeared in the delta. Linked the existing artifact attribution gap and documented the narrowed turn-count fit.",
+  "scan": "Compared changed server, CLI and activity paths against the prior source SHA via GitHub compare. Cached mining lineage and simulator calibration changes introduced no new consumed GitHub route or archive shape. Refreshed artifact-list, exact-attempt and ZIP coverage for the proposed opt-in rerun fixture.",
   "common_http": {
     "faults": [
       "healthy",
@@ -268,14 +268,15 @@
         "internal/cli/evidence_release.go",
         "server/internal/collect/projector_remote_value_history.go"
       ],
-      "coverage": "Read-only single completed historical run, identical to the native workflow list and attempt payload. Repository/ID scope enforced with 404; known-run non-GET returns 405. Response ETag and 304, metered scenario quota and fault windows, and /api/v3 all apply. No pagination or query filters; no dispatch or reruns. Successful attempts project the same calibrated elapsed clock as the native list; non-success and queue clocks remain placeholders. The session phase split proposed in this run leaves updated_at and queue timestamps unchanged.",
+      "coverage": "Read-only latest completed historical attempt, identical to the native workflow list and exact detail for that attempt. The opt-in rerun reports latest attempt 2 under the same ID, creation time and head SHA, with a later run_started_at. Exact repo/ID 404, non-GET 405, ETag/304, shared quota/fault windows and /api/v3. No rerun mutation, pagination or query filters.",
       "backlog_id": "direct-run-detail",
       "simulator_sources": [
         "server/internal/simulator/api.go",
         "server/internal/simulator/history.go",
         "server/internal/simulator/history_revisions.go"
       ],
-      "run_id": "48520169339"
+      "run_id": "48958198236",
+      "outcome": "proposed"
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/actions/runs/{id}/approvals",
@@ -292,12 +293,14 @@
       "consuming_sources": [
         "server/internal/collectnative/github.go"
       ],
-      "coverage": "Read-only exact completed attempt. Shares the direct run representation, seeded revision and clocks, strong ETag and bodyless conditional 304. JSON 404 for unknown, noncanonical or out-of-repository identity; 405 with Allow for a known attempt on a non-GET. Core quota, fault windows and /api/v3 support; no pagination. Only generated attempt 1 exists; no rerun, job or log changes.",
+      "coverage": "Read-only exact attempt, with attempt 1 by default and attempts 1 and 2 for the opt-in rerun. Both share run identity and head SHA, with their own conclusion and clocks. Unknown/noncanonical/unscoped identities return JSON 404; non-GET on a known attempt returns 405. Strong ETag/304, quota/faults and /api/v3; no pagination.",
       "backlog_id": "workflow-attempt-read-contract",
       "simulator_sources": [
         "server/internal/simulator/api.go",
         "server/internal/simulator/history.go"
-      ]
+      ],
+      "run_id": "48958198236",
+      "outcome": "proposed"
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/actions/runs/{id}/attempts/{attempt}/jobs",
@@ -306,13 +309,15 @@
         "server/internal/collectnative/jobs.go",
         "internal/cli/evidence_release.go"
       ],
-      "coverage": "Read-only exact repository/run/attempt scoping; parent head_sha projected, page/per_page, total_count, 404/405, ETag/304, and shared quota and faults. The singleton agent job remains; no step list or calibrated runner timings, and no positive next Link possible in this fixture.",
+      "coverage": "Exact repository/run/attempt scope, page/per_page, total_count, ETag/304, 404/405 and shared quota/faults. One modeled agent job with the parent head SHA; the opt-in cancelled rerun lists no jobs and its first attempt retains the agent job. No calibrated runner timing or full step inventory.",
       "backlog_id": "attempt-job-topology",
       "simulator_sources": [
         "server/internal/simulator/api.go",
         "server/internal/simulator/history_jobs.go",
         "server/internal/simulator/history.go"
-      ]
+      ],
+      "run_id": "48958198236",
+      "outcome": "proposed"
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/actions/runs/{id}/attempts/{attempt}/logs",
@@ -320,7 +325,7 @@
       "consuming_sources": [
         "server/internal/collectnative/audit_validation.go"
       ],
-      "coverage": "Bounded agent step-log ZIP for a known retained successful or failed attempt (GET only, no query filters or pagination). Direct ZIP with strong ETag/304 or configured numeric-loopback HTTPS 302 with no-store and a conditional storage ZIP outside GitHub quota; API hop retains scenario fault and quota handling. 404 for unavailable or wrong identity, 405 for unsupported methods, and 410 after scenario retention. Not full runner step inventory or per-job stdout. Proposed: successful agent log clocks align to the same root session as the usage artifact; no new steps or job log support.",
+      "coverage": "Bounded GET-only agent step-log ZIP for a known retained successful or failed attempt. Opt-in rerun attempt 1 has logs, but its cancelled attempt 2 returns 404. 405 for unsupported methods and 410 after retention. Direct strong ETag/304 or optional loopback HTTPS 302/no-store with conditional storage ZIP outside GitHub quota. API quota/faults apply; no full runner step inventory.",
       "backlog_id": "attempt-log-archive",
       "simulator_sources": [
         "server/internal/simulator/api.go",
@@ -330,7 +335,8 @@
       "remaining_backlog": [
         "attempt-log-runner-step-inventory"
       ],
-      "run_id": "48520169339"
+      "run_id": "48958198236",
+      "outcome": "proposed"
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/actions/jobs/{id}/logs",
@@ -338,10 +344,10 @@
       "consuming_sources": [
         "server/internal/collectnative/jobs.go"
       ],
-      "coverage": "GET-only exact listed historical agent job; timestamped UTF-8 text with no filters/pagination. Direct ETag/304 or opt-in numeric-loopback HTTPS 302 with no-store and identical conditional off-quota storage bytes. Shared API quota/fault middleware. 404 for unsupported/missing or unscoped jobs, 405 for unsupported methods, 410 after scenario retention. One modeled agent step only; not full runner stdout or a provider-signed, expiring URL.",
+      "coverage": "GET-only timestamped UTF-8 stdout for one modeled agent step, with exact job identity. The opt-in rerun does not replace the first attempt job or its log. Direct strong ETag/304 or optional loopback HTTPS 302/no-store with conditional off-quota storage text. Shared API quota/faults; 404 scoped/unavailable, 405 invalid method, 410 expired. No pagination or full runner stdout.",
       "backlog_id": "job-logs",
-      "run_id": "48530686060",
-      "outcome": "landed",
+      "run_id": "48958198236",
+      "outcome": "proposed",
       "simulator_sources": [
         "server/internal/simulator/api.go",
         "server/internal/simulator/history_jobs.go",
@@ -367,13 +373,18 @@
         "server/internal/collect/projector_remote_value_receipts.go",
         "internal/cli/dashboard_artifact_backlog.go"
       ],
-      "coverage": "Usage plus a separate safe-outputs-items receipt for a modeled issue/PR. name filter before page/per_page, total_count, next Link, empty arrays, strong ETag, scenario quota/faults, AsOf expiry, exact run identity. Receipt digest and producer identity match detail and ZIP. Usage list remains lightweight; auxiliary usage archives and runtime-package discovery remain unsupported. The dashboard artifact backlog also checks created_at to distinguish rerun attempts; history has only attempt 1.",
+      "coverage": "Run-scoped list with name filter before page/per_page, total_count, next Link, empty arrays, strong ETag/304, scenario quota/faults, AsOf expiry and scoped identity. Usage plus a separate applied receipt for the modeled issue/PR. The opt-in cancelled rerun retains only attempt 1 usage, with created_at strictly before attempt 2 starts. Auxiliary/runtime archives and multiple producing attempts remain unsupported.",
       "backlog_id": "artifact-page-and-expiry",
-      "run_id": "48520169339",
-      "follow_up_backlog_id": "run-artifacts-rerun-attribution",
+      "run_id": "48958198236",
+      "follow_up_backlog_id": "run-artifacts-multiple-attempts",
       "verified_run_id": "48902245100",
       "remaining_backlog_ids": [
-        "run-artifacts-rerun-attribution"
+        "run-artifacts-multiple-attempts"
+      ],
+      "outcome": "proposed",
+      "simulator_sources": [
+        "server/internal/simulator/history_artifact.go",
+        "server/internal/simulator/history_rerun.go"
       ]
     },
     {
@@ -383,13 +394,14 @@
         "server/internal/collect/projector_remote_value_receipts.go",
         "server/internal/collectnative/github.go"
       ],
-      "coverage": "GET-only usage and safe-outputs-items metadata with SHA-256 digest and size from the deterministic ZIP, producing workflow_run identity and head SHA, simulator URLs, and AsOf expiry. Shared quota/faults, /api/v3, strong ETag/304, exact repo/ID 404 and known-identity non-GET 405. Other artifact kinds remain unsupported.",
+      "coverage": "GET-only usage and receipt metadata with size and digest from the deterministic ZIP, producing workflow_run identity, head SHA and AsOf expiry. The opted-in rerun retains original usage ID and upload clock across list and detail. Quota/faults, /api/v3, strong ETag/304, scoped 404 and non-GET 405. Other artifact formats remain unsupported.",
       "backlog_id": "artifact-detail",
       "simulator_sources": [
         "server/internal/simulator/api.go",
         "server/internal/simulator/history_artifact.go"
       ],
-      "run_id": "48520169339"
+      "run_id": "48958198236",
+      "outcome": "proposed"
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/actions/artifacts/{id}/zip",
@@ -399,9 +411,10 @@
         "server/internal/collect/projector_remote_value_native.go",
         "server/internal/collect/projector_remote_value_receipts.go"
       ],
-      "coverage": "GET-only usage and applied receipt ZIP. Direct ZIP (receipt supports conditional GET) or opt-in loopback HTTPS 302/no-store under shared quota/faults with a conditional storage ZIP outside GitHub quota. Exact artifact identity and 410 retention at both hops. Provider-specific signatures, short URL leases and other archive kinds remain unmodeled.",
+      "coverage": "GET-only usage and applied receipt ZIP, direct download (conditional for receipt) or optional loopback HTTPS 302/no-store under quota/faults with conditional off-quota storage ZIP. Exact artifact identity and 410 retention at both hops. The opted-in rerun archive keeps first-attempt identity in aw_info.json on either download path. Provider URL leases, other archive kinds and multiple producing attempts remain unmodeled.",
       "backlog_id": "artifact-download-redirect",
-      "run_id": "48520169339"
+      "run_id": "48958198236",
+      "outcome": "proposed"
     },
     {
       "endpoint": "Actions ZIP artifact safe-outputs-items: safe-output-items.jsonl",
@@ -426,7 +439,7 @@
         "server/internal/collectnative/trace.go",
         "server/internal/collectnative/traces.go"
       ],
-      "coverage": "Shared generator for direct TraceService and HTTP ZIP. Agent-phase proxy request counts are generated separately from assistant turns; outputTokens and successful request AI Credits are calibrated without changing the UAS envelope. Session wall time now includes fitted three-part idle timing through the same event clock used for safe-output object timestamps. Successful traces use a fitted two-regime exclusive tool-time budget; schema is unchanged. Successful routed sessions calibrate proxy output-token throughput by mean proxy seconds per request, retaining the original request latencies and UAS schema. Successful historical Copilot traces distinguish shell starts from other local tools using a conditional beta-binomial count; both trace adapters share the label draw and the UAS schema is unchanged. Successful root clocks are placed within the existing Actions run envelope using the fitted non-session time share. The opportunity-conditioned split labels a subset of non-shell root local calls as view without changing archive members, timeline, identity or API behavior. Proposed bounded, seeded expansion of paired root non-shell local calls in successful sessions; no schema or acquisition changes. Successful traces with at least 24 proxy requests use a separate fitted excess-request draw for root assistant turns; no archive schema or transport change.",
+      "coverage": "Shared generator for direct TraceService and HTTP ZIP. Agent-phase proxy request counts are generated separately from assistant turns; outputTokens and successful request AI Credits are calibrated without changing the UAS envelope. Session wall time now includes fitted three-part idle timing through the same event clock used for safe-output object timestamps. Successful traces use a fitted two-regime exclusive tool-time budget; schema is unchanged. Successful routed sessions calibrate proxy output-token throughput by mean proxy seconds per request, retaining the original request latencies and UAS schema. Successful historical Copilot traces distinguish shell starts from other local tools using a conditional beta-binomial count; both trace adapters share the label draw and the UAS schema is unchanged. Successful root clocks are placed within the existing Actions run envelope using the fitted non-session time share. The opportunity-conditioned split labels a subset of non-shell root local calls as view without changing archive members, timeline, identity or API behavior. Proposed bounded, seeded expansion of paired root non-shell local calls in successful sessions; no schema or acquisition changes. Successful traces with at least 24 proxy requests use a separate fitted excess-request draw for root assistant turns; no archive schema or transport change. For the opt-in cancelled rerun, both adapters expose the retained archive with its first-attempt identity so the collector can reject it for attempt 2.",
       "simulator_sources": [
         "server/internal/simulator/history_artifact.go",
         "server/internal/simulator/history_session.go",
@@ -435,7 +448,8 @@
         "server/internal/simulator/history_file_reads.go",
         "server/internal/simulator/history_turn_count.go"
       ],
-      "run_id": "48936821575"
+      "run_id": "48958198236",
+      "outcome": "proposed"
     },
     {
       "endpoint": "Auxiliary gh-aw archives: experiment assignments, native logs, and token-usage member variants",

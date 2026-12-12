@@ -1,0 +1,65 @@
+{
+  "id": "run-artifacts-rerun-attribution",
+  "kind": "api-surface",
+  "run_id": "48958198236",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Simulate retained usage artifacts after a rerun",
+  "source_repositories": [
+    "One canonical public gh-aw upstream; coordinate omitted for privacy"
+  ],
+  "evidence_window": {
+    "start": "2026-12-12T02:20:28Z",
+    "end": "2026-12-12T09:26:15Z"
+  },
+  "sample_size": 65,
+  "retained_sample_size": 140,
+  "rerun_pairs": 0,
+  "fit": {
+    "metric": "run-attempt-ordinal",
+    "family": "observed point mass at ordinal 1 (descriptive only)",
+    "ks": 0,
+    "used_for_generation": false
+  },
+  "simulator": {
+    "attempt_ordinal": {
+      "sample_size": 8000,
+      "before_p50_p95": [
+        1,
+        1
+      ],
+      "after_p50_p95": [
+        1,
+        1
+      ]
+    },
+    "latest_attempt_eligible_usage_zips": {
+      "sample_size": 1,
+      "before_p50_p95": [
+        1,
+        1
+      ],
+      "after_p50_p95": [
+        0,
+        0
+      ]
+    },
+    "run_scoped_usage_zips": {
+      "sample_size": 1,
+      "before_p50_p95": [
+        1,
+        1
+      ],
+      "after_p50_p95": [
+        1,
+        1
+      ]
+    }
+  },
+  "history": [
+    {
+      "run_id": "48958198236",
+      "outcome": "proposed",
+      "notes": "Fixture chosen explicitly; no rate or raw activity recorded. REST and in-process native trace consumers exclude attempt 1 usage from attempt 2 and recover it for exact attempt 1. Formatting, vet and all requested Go test packages passed."
+    }
+  ]
+}
