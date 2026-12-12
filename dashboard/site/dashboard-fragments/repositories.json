@@ -332,6 +332,32 @@
       ]
     },
     {
+      "name": "repository-run-conclusion-daily-counts",
+      "subject": "Count retained runs by UTC start day and recorded conclusion for the repository route.",
+      "objective": "Spot failures or changes in run activity for a selected repository.",
+      "acceptance": "Each count equals the repository-runs rows with the same repository route, UTC start day and conclusion; runs without a start time group under an undated day and missing conclusions stay distinct rather than counted as success.",
+      "description": "Worker-side daily distribution of retained repository runs by recorded conclusion.",
+      "from": "repository-runs",
+      "compute": [
+        {
+          "as": "date",
+          "function": "date-bucket",
+          "args": [{ "field": "started-at" }, { "value": "day" }]
+        }
+      ],
+      "aggregate": {
+        "by": ["repository-coordinate", "date", "run-conclusion"],
+        "values": [
+          { "field": "run", "as": "runs", "reducer": "count" }
+        ]
+      },
+      "order-by": [
+        { "field": "date", "direction": "asc" },
+        { "field": "run-conclusion", "direction": "asc" },
+        { "field": "repository-coordinate", "direction": "asc" }
+      ]
+    },
+    {
       "name": "repository-workflow-totals",
       "subject": "Summarize declared and disabled workflow counts by repository.",
       "objective": "Compare declared and disabled workflow counts for each repository in the retained workflow inventory.",
@@ -1599,7 +1625,7 @@
           "acceptance": "Any apparent trend is checked against underlying runs and data completeness.",
           "description": "Daily run conclusions show this repository's execution health at a glance.",
           "data": {
-            "source": "repository-runs",
+            "source": "repository-run-conclusion-daily-counts",
             "route-field": "repository-coordinate"
           },
           "mark": "chart",
@@ -1608,15 +1634,14 @@
           "empty-message": "No runs have been observed for this repository.",
           "encoding": {
             "x": {
-              "field": "started-at",
+              "field": "date",
               "type": "temporal",
               "format": "human-friendly-timestamp",
               "time-unit": "day"
             },
             "y": {
-              "field": "run",
-              "type": "quantitative",
-              "aggregate": "count"
+              "field": "runs",
+              "type": "quantitative"
             },
             "color": {
               "field": "run-conclusion",

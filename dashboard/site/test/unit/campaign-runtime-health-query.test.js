@@ -401,3 +401,33 @@ it('counts retained runs by workflow route, UTC day and conclusion in the worker
     'octo/api:plan|2026-09-22T00:00:00.000Z|success|1'
   ]);
 });
+
+it('counts retained runs by repository route, UTC day and conclusion in the worker query', () => {
+  const queries = dashboard.queries.filter(
+    (/** @type {{ name?: string }} */ candidate) => ['repository-runs', 'repository-run-conclusion-daily-counts'].includes(candidate.name ?? '')
+  );
+  const run = (/** @type {string} */ id, /** @type {string | null} */ startedAt, /** @type {string | null} */ conclusion, repository = 'api') => ({
+    organization: 'octo', repository, workflow: 'plan', run: id, 'started-at': startedAt, 'run-conclusion': conclusion
+  });
+  const result = executeDashboardQueries(queries, {
+    runs: {
+      source: 'runs',
+      metadata,
+      rows: [
+        run('1', '2026-09-21T01:00:00Z', 'success'),
+        run('2', '2026-09-21T23:00:00Z', 'success'),
+        run('3', '2026-09-21T12:00:00Z', 'failure'),
+        run('4', '2026-09-22T00:30:00Z', 'success'),
+        run('5', '2026-09-22T09:00:00Z', 'success', 'web')
+      ]
+    }
+  }, ['repository-run-conclusion-daily-counts']);
+  expect(result['repository-run-conclusion-daily-counts'].rows.map(
+    (/** @type {Record<string, unknown>} */ row) => `${row['repository-coordinate']}|${row.date}|${row['run-conclusion']}|${row.runs}`
+  )).toEqual([
+    'octo/api|2026-09-21T00:00:00.000Z|failure|1',
+    'octo/api|2026-09-21T00:00:00.000Z|success|2',
+    'octo/api|2026-09-22T00:00:00.000Z|success|1',
+    'octo/web|2026-09-22T00:00:00.000Z|success|1'
+  ]);
+});

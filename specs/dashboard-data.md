@@ -3449,7 +3449,9 @@ searchIndex
 
 # 28. Core Indexes
 
-Indexes SHOULD initially reflect known query paths.
+Indexes SHOULD initially reflect known query paths. The lists below are the core
+query-path subset; the implemented secondary-index table earlier in this
+specification is the complete inventory.
 
 ### campaigns
 
@@ -3468,6 +3470,8 @@ record by primary key
 
 ```text
 repositoryId
+campaignId
+_storage.workflowSubject
 ```
 
 ### runs
@@ -3476,6 +3480,11 @@ repositoryId
 repositoryId
 workflowId
 conclusion
+event
+[event, conclusion]
+[status, _storage.statisticalTimestamp, id]
+[_storage.statisticalWatermark, id]
+[_storage.statisticalUndated, id]
 ```
 
 Runtime computations are evaluated by request-scoped queries (§73); no
