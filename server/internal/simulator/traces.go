@@ -38,8 +38,8 @@ func (s traceService) run(identity collectnative.Identity) (int, HistoricalRun, 
 	if !ok {
 		return 0, HistoricalRun{}, collectnative.ErrIdentity
 	}
-	run, ok := s.scenario.HistoricalRun(index-1, offset).exactAttempt(strconv.Itoa(identity.Attempt))
-	if !ok {
+	run := s.scenario.HistoricalRun(index-1, offset)
+	if _, ok := run.exactAttempt(strconv.Itoa(identity.Attempt)); !ok {
 		return 0, HistoricalRun{}, collectnative.ErrIdentity
 	}
 	return index, run, nil
@@ -55,17 +55,16 @@ func (s traceService) DiscoverTraces(ctx context.Context, run collectnative.Run,
 	}
 	// Match REST's run-scoped artifact listing. The collector, not the
 	// transport, verifies the producing attempt from aw_info.json.
-	if _, _, expired := s.scenario.historyArtifactTimes(historical.firstAttempt()); expired {
-		return nil
-	}
-	if err := visit(collectnative.TraceReference{Identity: run.Identity, Key: strconv.FormatInt(run.RunID, 10), Source: "usage"}); err != nil {
-		return err
-	}
-	if err := ctx.Err(); err != nil {
-		return err
-	}
-	if receipt, exists := s.scenario.historyReceiptArtifact(index, historical); exists {
-		return visit(collectnative.TraceReference{Identity: run.Identity, Key: strconv.FormatInt(receipt.id, 10), Source: receipt.name})
+	for _, artifact := range s.scenario.historyRunArtifacts(index, historical) {
+		if _, _, expired := s.scenario.historyArtifactTimes(artifact.run); expired {
+			continue
+		}
+		if err := visit(collectnative.TraceReference{Identity: run.Identity, Key: strconv.FormatInt(artifact.id, 10), Source: artifact.name}); err != nil {
+			return err
+		}
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 	}
 	return nil
 }
@@ -74,28 +73,24 @@ func (s traceService) DownloadTrace(ctx context.Context, reference collectnative
 	if err := ctx.Err(); err != nil {
 		return collectnative.TraceBundle{}, err
 	}
-	index, run, err := s.run(reference.Identity)
-	if err != nil {
+	if _, _, err := s.run(reference.Identity); err != nil {
 		return collectnative.TraceBundle{}, err
 	}
-	artifact := usageHistoryArtifact(run)
-	if reference.Source == historyReceiptName {
-		var exists bool
-		if artifact, exists = s.scenario.historyReceiptArtifact(index, run); !exists {
-			return collectnative.TraceBundle{}, collectnative.ErrIdentity
-		}
-	}
-	if reference.Source != artifact.name || reference.Key != strconv.FormatInt(artifact.id, 10) {
+	_, _, artifact, ok := s.scenario.historyArtifactByID(reference.Repository, reference.Key)
+	if !ok || artifact.run.ID != reference.RunID || reference.Source != artifact.name {
 		return collectnative.TraceBundle{}, collectnative.ErrIdentity
 	}
-	if _, _, expired := s.scenario.historyArtifactTimes(run.firstAttempt()); expired {
+	if _, _, expired := s.scenario.historyArtifactTimes(artifact.run); expired {
 		return collectnative.TraceBundle{}, errHistoryArtifactExpired
 	}
 	var files map[string][]byte
 	if artifact.kind != "" {
-		files = artifact.receiptFiles(reference.Repository, run)
-	} else if files, err = historyUsageFiles(reference.Repository, run.firstAttempt(), s.scenario.Seed); err != nil {
-		return collectnative.TraceBundle{}, err
+		files = artifact.receiptFiles(reference.Repository)
+	} else {
+		var err error
+		if files, err = historyUsageFiles(reference.Repository, artifact.run, s.scenario.Seed); err != nil {
+			return collectnative.TraceBundle{}, err
+		}
 	}
 	size := 0
 	for _, content := range files {

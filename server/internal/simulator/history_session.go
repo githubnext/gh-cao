@@ -192,6 +192,7 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 // buildHistorySession can replay the same timeline for run, log and object
 // reads without building or parsing a session archive.
 func buildHistorySession(repository string, run HistoricalRun, seed int64, serialize bool) ([]byte, historySessionTiming, error) {
+	seed = run.sessionSeed(seed)
 	rng := rand.New(rand.NewPCG(uint64(seed), uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
 	// Retain the legacy workload slots for request, tool and clock replay.
 	// They are not the engine's reported assistant turn count.
@@ -209,7 +210,7 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 		out = make([]byte, 0, 1600+slots*1000)
 	}
 	elapsed := 0
-	base := run.CreatedAt.UTC()
+	base := run.startedAt().UTC()
 	clock := func() time.Time { return base.Add(time.Duration(elapsed) * time.Millisecond) }
 	// Only fixed event names/components and simulator-owned JSON formats reach
 	// this hot path. Non-literal strings from outside it must be JSON encoded.
@@ -266,7 +267,11 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 		event("model.config", "workflow", `{"routing":{"enabled":true,"goal":"cost","mode":"economy"}}`)
 	}
 	base = timing.start
-	event("session.start", "agent", `{"sessionId":"synthetic-%d","sourceEngine":"copilot","model":"synthetic-model"}`, run.ID)
+	sessionID := "synthetic-" + strconv.FormatInt(run.ID, 10)
+	if run.Attempt == 2 {
+		sessionID += "-attempt2"
+	}
+	event("session.start", "agent", `{"sessionId":%q,"sourceEngine":"copilot","model":"synthetic-model"}`, sessionID)
 	elapsed += idle.startup
 	// Keep prose generation independent of timing and tool choices.
 	prose := rand.New(rand.NewPCG(uint64(run.ID), ^uint64(seed))) // #nosec G115,G404 -- deterministic fixture text.
@@ -322,13 +327,13 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 			allocatedAIC = nextAIC
 			if route.routed {
 				event("firewall.model_routing", "firewall",
-					`{"schema":"model-routing/v0.28.70","stage":"request","provider":"copilot","selectedModel":"synthetic-model","selectedEffort":%q,"requestId":"synthetic-%d-%d","routed":"as_selected","deviations":[],"requestedModel":"synthetic-model","requestedEffort":%q,"outcome":"completed","status":200}`,
-					route.effort, run.ID, requestNumber, route.effort)
+					`{"schema":"model-routing/v0.28.70","stage":"request","provider":"copilot","selectedModel":"synthetic-model","selectedEffort":%q,"requestId":"%s-%d","routed":"as_selected","deviations":[],"requestedModel":"synthetic-model","requestedEffort":%q,"outcome":"completed","status":200}`,
+					route.effort, sessionID, requestNumber, route.effort)
 			}
 			cacheRead, cacheWrite, reasoning := historyCacheUsage(run, requestNumber, request.input, request.output)
 			event("firewall.token_usage", "firewall",
-				`{"requestId":"synthetic-%d-%d","provider":"copilot","model":"synthetic-model","status":200,"durationMs":%d,"aic":%.4f,"usage":{"inputTokens":%d,"outputTokens":%d,"cacheReadInputTokens":%d,"cacheCreationInputTokens":%d,"reasoningOutputTokens":%d}}`,
-				run.ID, requestNumber, request.latency, aic, request.input, request.output, cacheRead, cacheWrite, reasoning)
+				`{"requestId":"%s-%d","provider":"copilot","model":"synthetic-model","status":200,"durationMs":%d,"aic":%.4f,"usage":{"inputTokens":%d,"outputTokens":%d,"cacheReadInputTokens":%d,"cacheCreationInputTokens":%d,"reasoningOutputTokens":%d}}`,
+				sessionID, requestNumber, request.latency, aic, request.input, request.output, cacheRead, cacheWrite, reasoning)
 		}
 		if code, message, warned := historySteering(run, seed, turn, slots); warned {
 			event("firewall.steering", "firewall", `{"code":"%s","status":"%s","message":%q}`, code, code, message)

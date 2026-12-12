@@ -62,7 +62,7 @@ func (s Scenario) serveHistoryArtifactStorage(w http.ResponseWriter, r *http.Req
 	}
 	id, ok := strings.CutSuffix(parts[2], ".zip")
 	repository := parts[0] + "/" + parts[1]
-	index, _, run, artifact, found := s.historyArtifactByID(repository, id)
+	index, _, artifact, found := s.historyArtifactByID(repository, id)
 	if !ok || !found {
 		writeNotFound(w)
 		return
@@ -72,9 +72,9 @@ func (s Scenario) serveHistoryArtifactStorage(w http.ResponseWriter, r *http.Req
 		writeHistoryRunsError(w, http.StatusMethodNotAllowed, "Method Not Allowed")
 		return
 	}
-	if _, _, expired := s.historyArtifactTimes(run); expired {
+	if _, _, expired := s.historyArtifactTimes(artifact.run); expired {
 		writeHistoryArtifactExpired(w, artifact)
 		return
 	}
-	s.serveHistoryArtifactZIP(w, r, index, run, artifact, true)
+	s.serveHistoryArtifactZIP(w, r, index, artifact, true)
 }

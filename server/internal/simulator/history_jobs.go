@@ -23,19 +23,23 @@ func (s Scenario) serveHistoryAttemptJobs(writer http.ResponseWriter, request *h
 	}
 	// The existing scenario represents only the agent job. Do not infer other
 	// runner jobs or a step inventory from partial agent-session evidence.
-	// The per-job log route resolves this job by its run ID.
+	// The per-job log route uses the same attempt-specific job ID.
 	sha := s.historyRunSHA(index, offset)
 	if sha == "" {
 		writeNotFound(writer)
 		return
 	}
 	jobs := []any{}
-	if run.rerunStartedAt.IsZero() {
-		at := run.CreatedAt.UTC().Format(time.RFC3339)
+	if !run.cancelledBeforeAgent() {
+		at := run.startedAt().UTC().Format(time.RFC3339)
+		completed := at
+		if run.Attempt == 2 {
+			completed = historyRunUpdatedAt(run, s.Seed).UTC().Format(time.RFC3339Nano)
+		}
 		jobs = append(jobs, map[string]any{
-			"id": run.ID, "run_id": run.ID, "run_attempt": run.Attempt, "head_sha": sha, "name": "agent",
+			"id": run.attemptResourceID(), "run_id": run.ID, "run_attempt": run.Attempt, "head_sha": sha, "name": "agent",
 			"status": run.Status, "conclusion": run.Conclusion,
-			"created_at": at, "started_at": at, "completed_at": at,
+			"created_at": at, "started_at": at, "completed_at": completed,
 		})
 	}
 	start, end, page, valid := historyPage(request, len(jobs))

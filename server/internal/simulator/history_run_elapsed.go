@@ -10,8 +10,8 @@ type historySessionTiming struct {
 }
 
 func historyRunUpdatedAt(run HistoricalRun, seed int64) time.Time {
-	if !run.rerunStartedAt.IsZero() {
-		return run.rerunStartedAt // Cancelled before the agent started.
+	if run.cancelledBeforeAgent() {
+		return run.startedAt()
 	}
 	// Only runs with a recorded conclusion have a session. The queue and
 	// overhead fit covers successful runs; other conclusions end when their
@@ -25,7 +25,7 @@ func historyRunUpdatedAt(run HistoricalRun, seed int64) time.Time {
 }
 
 func historyPlanSessionTiming(run HistoricalRun, seed int64, wall time.Duration) historySessionTiming {
-	start := run.CreatedAt.UTC()
+	start := run.startedAt().UTC()
 	times := historySessionTiming{start: start, end: start.Add(wall), completion: run.CreatedAt}
 	if run.Conclusion == nil {
 		return times
