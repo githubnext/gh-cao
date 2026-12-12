@@ -20,13 +20,6 @@
   "created_run_id": "48224449692",
   "runs": [
     {
-      "run_id": "48509272309",
-      "source_sha": "2fd98d21fad83e8974ed74450b98517dedc7098d",
-      "evaluated_at": "2026-12-10-09-30-00",
-      "outcome": "blocked",
-      "note": "Replay: still 100% Unknown (13/13); no error spans. Also found issue-state compare is case-sensitive (equals-any OPEN/CLOSED), lowercase GitHub states would show Unknown; query lives in dashboard-fragments, outside boundary."
-    },
-    {
       "run_id": "48515270205",
       "source_sha": "b9427d080be9aff6c75afa21ff77e577a559fb28",
       "evaluated_at": "2026-12-10-10-00-00",
@@ -88,6 +81,13 @@
       "evaluated_at": "2026-12-12-00-15-00",
       "outcome": "blocked",
       "note": "Replay: still 100% Unknown (13/13); issues rows have no state fields, native projection ignores issue status, lowercase sim states vs uppercase compare; fragment outside allowed-files; no error spans."
+    },
+    {
+      "run_id": "48910504482",
+      "source_sha": "4534fb54ec7fae2d2a467b6d0692370fb93335d9",
+      "evaluated_at": "2026-12-12-01-34-50",
+      "outcome": "blocked",
+      "note": "Replay: still 100% Unknown (13/13); issues.state NULL 14/14, outcomes table empty, lifecycle host check rejects github.com targets vs simulator API host; no error spans; outside boundary."
     }
   ]
 }

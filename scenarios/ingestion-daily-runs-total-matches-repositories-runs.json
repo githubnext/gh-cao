@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "ingestion-daily-runs-total-matches-repositories-runs",
+  "area": "ingestion-health",
+  "task": "Compare the Ingestion page Observed daily runs and table counts with the Repositories page per-repository Runs totals",
+  "persona": "Platform engineer reconciling ingestion evidence with fleet pages",
+  "expected": "Daily run counts, runs table count and per-repository run totals agree",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "daily-run-counts-vs-repository-runs",
+    "path": "ingestion-to-repositories",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "ingestion-health-fleet-coverage-default",
+  "status": "active",
+  "created_run_id": "48910504482",
+  "runs": [
+    {
+      "run_id": "48910504482",
+      "source_sha": "4534fb54ec7fae2d2a467b6d0692370fb93335d9",
+      "evaluated_at": "2026-12-12-01-34-50",
+      "outcome": "pass",
+      "note": "Daily 84, runs table 84, repositories 28x3=84; no error spans."
+    }
+  ]
+}
