@@ -1,8 +1,9 @@
 // Package telemetry configures standardized OpenTelemetry tracing for the
 // dashboard server. It intentionally follows upstream OpenTelemetry
-// conventions rather than a vendor-specific SDK: the exporter, protocol, and
-// resource attributes are all controlled through the standard OTEL_*
-// environment variables (https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/),
+// conventions rather than a vendor-specific SDK: exporter destinations and
+// resource attributes use standard OTEL_* environment variables
+// (https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/).
+// OTLP/gRPC and OTLP/HTTP with protobuf are supported;
 // span identifiers are W3C Trace Context trace/span ids, and HTTP server
 // spans use the semantic conventions implemented by
 // go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp. Deployments
@@ -21,8 +22,11 @@ import (
 
 	otelruntime "go.opentelemetry.io/contrib/instrumentation/runtime"
 	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploggrpc"
 	"go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploghttp"
+	"go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc"
 	"go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp"
+	"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc"
 	"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp"
 	"go.opentelemetry.io/otel/propagation"
 	sdklog "go.opentelemetry.io/otel/sdk/log"
@@ -80,6 +84,20 @@ func resolveExporterDecision(sdkDisabledEnv, signalEndpointEnv, endpointEnv stri
 // global propagator is still installed but no exporter is started.
 func Setup(ctx context.Context, version string) (Shutdown, error) {
 	noop := func(context.Context) error { return nil }
+	for _, name := range []string{
+		"OTEL_EXPORTER_OTLP_PROTOCOL",
+		"OTEL_EXPORTER_OTLP_TRACES_PROTOCOL",
+		"OTEL_EXPORTER_OTLP_METRICS_PROTOCOL",
+		"OTEL_EXPORTER_OTLP_LOGS_PROTOCOL",
+	} {
+		if value := strings.TrimSpace(os.Getenv(name)); value != "" && value != "http/protobuf" && value != "grpc" {
+			setupLog.Printf("telemetry setup protocol=unsupported variable=%s", name)
+			return noop, fmt.Errorf("%s: supported protocols are grpc and http/protobuf", name)
+		}
+	}
+	traceProtocol := firstNonEmpty(os.Getenv("OTEL_EXPORTER_OTLP_TRACES_PROTOCOL"), os.Getenv("OTEL_EXPORTER_OTLP_PROTOCOL"), "http/protobuf")
+	metricProtocol := firstNonEmpty(os.Getenv("OTEL_EXPORTER_OTLP_METRICS_PROTOCOL"), os.Getenv("OTEL_EXPORTER_OTLP_PROTOCOL"), "http/protobuf")
+	logProtocol := firstNonEmpty(os.Getenv("OTEL_EXPORTER_OTLP_LOGS_PROTOCOL"), os.Getenv("OTEL_EXPORTER_OTLP_PROTOCOL"), "http/protobuf")
 	otel.SetTextMapPropagator(propagation.NewCompositeTextMapPropagator(
 		propagation.TraceContext{},
 	))
@@ -101,7 +119,8 @@ func Setup(ctx context.Context, version string) (Shutdown, error) {
 	if !strings.EqualFold(strings.TrimSpace(os.Getenv("CAO_OTEL_LOGS_ENABLED")), "true") {
 		logDecision = exporterDecisionDisabled
 	}
-	setupLog.Printf("telemetry setup traces=%s metrics=%s logs=%s", traceDecision, metricDecision, logDecision)
+	setupLog.Printf("telemetry setup traces=%s protocol=%s metrics=%s protocol=%s logs=%s protocol=%s",
+		traceDecision, traceProtocol, metricDecision, metricProtocol, logDecision, logProtocol)
 	if traceDecision != exporterDecisionConfigured && metricDecision != exporterDecisionConfigured && logDecision != exporterDecisionConfigured {
 		return noop, nil
 	}
@@ -120,11 +139,17 @@ func Setup(ctx context.Context, version string) (Shutdown, error) {
 
 	var traceProvider *sdktrace.TracerProvider
 	if traceDecision == exporterDecisionConfigured {
-		var options []otlptracehttp.Option
-		if strings.HasPrefix(traceEndpoint, "http://") {
-			options = append(options, otlptracehttp.WithInsecure())
+		var exporter sdktrace.SpanExporter
+		var exporterErr error
+		if traceProtocol == "grpc" {
+			exporter, exporterErr = otlptracegrpc.New(ctx)
+		} else {
+			var options []otlptracehttp.Option
+			if strings.HasPrefix(traceEndpoint, "http://") {
+				options = append(options, otlptracehttp.WithInsecure())
+			}
+			exporter, exporterErr = otlptracehttp.New(ctx, options...)
 		}
-		exporter, exporterErr := otlptracehttp.New(ctx, options...)
 		if exporterErr != nil {
 			return noop, fmt.Errorf("create OTLP trace exporter: %w", exporterErr)
 		}
@@ -136,11 +161,17 @@ func Setup(ctx context.Context, version string) (Shutdown, error) {
 
 	var meterProvider *sdkmetric.MeterProvider
 	if metricDecision == exporterDecisionConfigured {
-		var options []otlpmetrichttp.Option
-		if strings.HasPrefix(metricEndpoint, "http://") {
-			options = append(options, otlpmetrichttp.WithInsecure())
+		var exporter sdkmetric.Exporter
+		var exporterErr error
+		if metricProtocol == "grpc" {
+			exporter, exporterErr = otlpmetricgrpc.New(ctx)
+		} else {
+			var options []otlpmetrichttp.Option
+			if strings.HasPrefix(metricEndpoint, "http://") {
+				options = append(options, otlpmetrichttp.WithInsecure())
+			}
+			exporter, exporterErr = otlpmetrichttp.New(ctx, options...)
 		}
-		exporter, exporterErr := otlpmetrichttp.New(ctx, options...)
 		if exporterErr != nil {
 			if traceProvider != nil {
 				_ = traceProvider.Shutdown(ctx)
@@ -162,11 +193,17 @@ func Setup(ctx context.Context, version string) (Shutdown, error) {
 
 	var logProvider *sdklog.LoggerProvider
 	if logDecision == exporterDecisionConfigured {
-		var options []otlploghttp.Option
-		if strings.HasPrefix(logEndpoint, "http://") {
-			options = append(options, otlploghttp.WithInsecure())
+		var exporter sdklog.Exporter
+		var exporterErr error
+		if logProtocol == "grpc" {
+			exporter, exporterErr = otlploggrpc.New(ctx)
+		} else {
+			var options []otlploghttp.Option
+			if strings.HasPrefix(logEndpoint, "http://") {
+				options = append(options, otlploghttp.WithInsecure())
+			}
+			exporter, exporterErr = otlploghttp.New(ctx, options...)
 		}
-		exporter, exporterErr := otlploghttp.New(ctx, options...)
 		if exporterErr != nil {
 			if meterProvider != nil {
 				_ = meterProvider.Shutdown(ctx)
