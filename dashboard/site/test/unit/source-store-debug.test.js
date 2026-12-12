@@ -114,6 +114,35 @@ describe('source-store debug logging', () => {
     await settle();
 
     expect(sourceState('runs').get().status).toBe('ready');
-    expect(output.debug.mock.calls.map(([, details]) => details.stale)).toEqual([true, false]);
+    expect(output.debug.mock.calls.map(([, details]) => details).filter((details) => details.event !== 'refresh')
+      .map((details) => details.stale)).toEqual([true, false]);
+  });
+
+  it('logs the refresh with the requested source count only', async () => {
+    const { configureSourceLoader, requestSource, refreshSources, output } = await loadStoreWithDebug('?debug=source-store');
+    configureSourceLoader((name) => Promise.resolve({ source: name, rows: [{ secret: 'row-secret-value' }], metadata }));
+
+    requestSource('runs');
+    requestSource('alerts', { bindingKey: 'alerts-binding', routeParameters: { repository: 'contoso/private' } });
+    await settle();
+    output.debug.mockClear();
+    refreshSources();
+    await settle();
+
+    expect(output.debug.mock.calls.map(([, details]) => details).filter((details) => details.event === 'refresh'))
+      .toEqual([{ event: 'refresh', sources: 2 }]);
+    const serialized = JSON.stringify(output.debug.mock.calls);
+    expect(serialized).not.toContain('contoso/private');
+    expect(serialized).not.toContain('row-secret-value');
+  });
+
+  it('does not log a refresh when debugging is disabled', async () => {
+    const { configureSourceLoader, requestSource, refreshSources, output } = await loadStoreWithDebug('');
+    configureSourceLoader((name) => Promise.resolve({ source: name, rows: [], metadata }));
+    requestSource('runs');
+    refreshSources();
+    await settle();
+
+    expect(output.debug).not.toHaveBeenCalled();
   });
 });
