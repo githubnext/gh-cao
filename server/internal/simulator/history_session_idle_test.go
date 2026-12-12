@@ -29,10 +29,16 @@ func TestHistorySessionIdleDistribution(t *testing.T) {
 				var event struct {
 					Type      string
 					Timestamp time.Time
-					Data      struct{ DurationMs int }
+					Data      struct {
+						DurationMs int
+						AgentID    string
+					}
 				}
 				if err := json.Unmarshal(line, &event); err != nil {
 					t.Fatal(err)
+				}
+				if event.Data.AgentID != "" {
+					continue // The root task already accounts for this interval.
 				}
 				switch event.Type {
 				case "session.start":

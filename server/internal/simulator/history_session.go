@@ -306,7 +306,8 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 	}
 	shellFailures := historySampleShellFailures(run, seed, localLabels.shell)
 	fileReadLabels := historySampleFileReadLabels(run, seed, nonShell)
-	var requestNumber, cumulativeWeight, allocatedAIC, tools, allocatedIdle, usedToolSlots, emittedLocal int
+	delegation := historyPlanDelegation(run, seed, requests, workload.toolCalls, idle.between)
+	var requestNumber, cumulativeWeight, allocatedAIC, tools, usedToolSlots, emittedLocal int
 	for turn := 1; turn <= slots; turn++ {
 		plan := workload.turns[turn-1]
 		for requestNumber < plan.throughRequest {
@@ -339,9 +340,11 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 		// changing any request or tool duration. Cumulative shares avoid loss
 		// from rounding individual gaps.
 		tools++
-		nextIdle := idle.between * tools / workload.toolCalls
-		elapsed += nextIdle - allocatedIdle
-		allocatedIdle = nextIdle
+		nextToolStart := elapsed + historyInterToolGap(idle.between, workload.toolCalls, tools)
+		if tools == delegation.boundary {
+			delegation.emit(run, &elapsed, event)
+		}
+		elapsed = nextToolStart
 		duration, size := plan.toolDuration, plan.size
 		if localCalls > 0 {
 			// Divide the existing tool window; keep the request clock, total

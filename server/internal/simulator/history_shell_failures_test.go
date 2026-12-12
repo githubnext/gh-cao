@@ -28,6 +28,7 @@ func TestHistoryShellFailureDistribution(t *testing.T) {
 					Data struct {
 						ToolCallID string
 						ToolName   string
+						AgentID    string
 						Success    *bool
 					}
 				}
@@ -35,6 +36,9 @@ func TestHistoryShellFailureDistribution(t *testing.T) {
 					t.Fatal(err)
 				}
 				d := event.Data
+				if d.AgentID != "" {
+					continue
+				}
 				switch event.Type {
 				case "tool.execution_start":
 					if _, exists := started[d.ToolCallID]; exists {

@@ -68,6 +68,7 @@ func TestHistorySessionReplayAndTurnShape(t *testing.T) {
 				Timestamp time.Time
 				Data      struct {
 					ToolCallID string
+					AgentID    string
 					NumTurns   int
 					DurationMs int64
 					Content    string
@@ -97,6 +98,9 @@ func TestHistorySessionReplayAndTurnShape(t *testing.T) {
 				}
 				delete(pending, event.Data.ToolCallID)
 			case "session.result":
+				if event.Data.AgentID != "" {
+					continue
+				}
 				turns = event.Data.NumTurns
 				if event.Data.DurationMs <= 0 || event.Data.DurationMs != event.Timestamp.Sub(sessionStart).Milliseconds() {
 					t.Fatal("session duration disagrees with event clock")
