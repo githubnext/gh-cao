@@ -1253,20 +1253,56 @@ continuity: the pipeline and two output lanes stay fixed; issue bars strike out 
 verified: 4534fb54ec7fae2d2a467b6d0692370fb93335d9 2026-12-11
 config: .github/workflows/self-care-agent-discoverability.md
 
-### Four of ten reader tasks find their answer within two clicks {#documentation-discoverability}
+### Four of ten doc tasks route from llms.txt within two hops, and the auditor's own recount says three {#documentation-discoverability}
 
 #### Summary
 
-The weekly discoverability check walks 10 reader tasks with at most 2 hops: 4 of 10 route successfully, and one issue (#20667) stays open as the stable tracker.
+From November 11 to December 11 the documentation-discoverability worker, which starts at llms.txt and must reach the answer to ten fixed CAO tasks within two document hops and no repository search, ran 6 times. Its published audit in #20667, last edited November 22, says 4 of 10 tasks route; 5 have no llms.txt route and 1 hits an obsolete reference. None of the four remediations had landed at main by December 11. 3 runs ended incomplete, and two of them dispute the published numbers: average hops is 1.75, not 1.5, and task 6 fails, for 3 of 10. Update-issue allows one update per run, so the issue still says 4 of 10.
 
 #### Keywords
 
-CAO, Docs and discoverability, self-care-documentation-discoverability, Story-driven graph explorer
+CAO, Docs and discoverability, self-care-documentation-discoverability, llms.txt, document hops, dead end, fallback search, obsolete reference, update-issue max, report_incomplete, route ladder, self-dispute, irony
 
 #### Captions
 
-- A coding agent starting from the published llms.txt may not reach authoritative CAO guidance and falls back to repository-wide search.
-- The weekly discoverability check walks 10 reader tasks with at most 2 hops: 4 of 10 route successfully, and one issue (#20667) stays open as the stable tracker.
+- If an agent lands on our docs cold, how far does llms.txt get it?
+- That is this worker's test: ten fixed tasks, two hops at most, no searching the repository.
+- How many make it?
+- Four. The basics, like campaign authority and setup, route cleanly.
+- And the rest?
+- Five stop at llms.txt itself. The data model, Dashboard Language, Redis: the pages exist, but nothing links to them. A sixth lands on a retired variable.
+- Has anyone fixed the routes?
+- Not by December 11. The tracker was last touched November 22.
+- So four out of ten stands?
+- Not even that. On December 9 the auditor said task 6 fails too, three out of ten, but it is allowed one issue update per run, and that update was already spent.
+
+#### Steps
+
+- Test: ten task rows start at the llms.txt hub; hop 1 and hop 2 columns lead to a dashed two-hop budget line. A task fails if it needs more than two hops or any repository search.
+- Four routes draw in blue: tasks 1, 2, 6 and 10 reach instructions.md, add-campaign.md, workflow-contract.md and setup.md within the budget.
+- Six fail in orange: tasks 3, 4, 5, 8 and 9 stop at llms.txt with an ✕ and the page only search finds; task 7 reaches failure-routes.md, crossed for its obsolete CAO_ACTIVITY_* row.
+- Tracker strip: #20667 open from November 12, four body edits ending November 22; six run dots, three incomplete (#20978, #21409, #22342); 0 of 4 fixes at main on December 11.
+- Peak: task 6 is boxed "disputed". The December 9 run says 3/10 and the November 22 run says 1.75 hops; both corrections hit update-issue max: 1, so #20667 still says 4/10. Reasons are agent-declared.
+
+#### Reading
+
+deck
+
+#### Visualization
+
+slide-type: diagram
+analytical-intent: part-to-whole, comparison, temporal
+narrative-pattern: anomaly, reveal
+techniques: flow-diagram, timeline, code-listing
+composition: dashboard
+animation: progressive-reveal, staged-transition
+devices: annotation, highlight, direct-labels, reference-line, evidence-drill
+continuity: the ten task rows, llms.txt hub and two-hop budget line stay fixed; passing routes draw, then dead ends are crossed, the tracker strip joins underneath, and task 6 is finally boxed as disputed while the issue still says 4/10
+
+#### Evidence
+
+verified: 4534fb54ec7fae2d2a467b6d0692370fb93335d9 2026-12-11
+config: .github/workflows/self-care-documentation-discoverability.md
 
 ### A projected four-minute saving on the docs build is still unadopted {#docs-build-time-investigator}
 
