@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "memory-mobile-viewport-no-memory-branches",
+  "area": "memory",
+  "task": "At a 390x844 mobile viewport open Memory and look for campaign memory files",
+  "persona": "SRE checking campaign memory from a phone",
+  "expected": "Campaign list renders without horizontal overflow and shows an honest no-files state per campaign",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "campaign-memory-files",
+    "path": "navigation-memory-mobile",
+    "data_condition": "no-memory-branches-mobile-viewport"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "memory-campaign-files-browse-default",
+  "status": "active",
+  "created_run_id": "48957815783",
+  "runs": [
+    {
+      "run_id": "48957815783",
+      "source_sha": "5fdd80ecedd122060bf5546e136c3478b0447ecb",
+      "evaluated_at": "2026-12-12-09-45-00",
+      "outcome": "expected-empty",
+      "note": "3 campaigns disabled with no-files tooltip; no overflow at 390px; no error spans."
+    }
+  ]
+}
