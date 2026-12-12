@@ -1,6 +1,6 @@
 ---
 name: cracktro-refresh-server-go-logging
-description: Recompute the measured PR data on the cracktro "Forty-three server logging PRs merged, each one source file and one test" slide and update deck/server-go-logging.js.
+description: Recompute the measured PR data on the cracktro "One logging PR at a time: 58 in a month, none overlapping" slide and update deck/server-go-logging.js.
 ---
 
 # Refresh: server go logging
@@ -15,8 +15,8 @@ description: Recompute the measured PR data on the cracktro "Forty-three server 
 
 - File `public/cracktro/deck/server-go-logging.js`, CSS prefix `.sgl-`.
 - `PRS`: one row per PR `[number, "M"|"C"|"O", openedH, endH, package]`; hours after the window start (00:00Z); an open PR ends at the snapshot time. Package = second and third path segments of the non-test file without `cmd/`/`internal/`.
-- `CLUSTERS`: package groups for step 3; small packages share "3 more packages". `HOT`: example PR number.
-- Derived: merged/closed/open counts, median, under-2 h count, overlaps. Hard-coded: the 121 h gap brackets (`gapA`, `gapB`), the median 24 min gap label, the 4,406/478 line totals, footer and card text.
+- `CLUSTERS`: package groups for step 2 (four tiles high); small packages share "3 more". `HOT`: example PR number, also drawn as the step-3 key.
+- Derived: merged/closed/open counts, median, under-2 h count, overlaps. Hard-coded: the 121 h gap bracket (`gap`) and its Dec 4–8 outage label, the 4,406/478 line totals and 24 min gap median (reading text), the #21991 key text and footer.
 - Evidence: `gate` (yaml L30), `contract` (markdown L158-L164), `example` (#21991 with source yaml L101-L113), all at SHA e1f901e0.
 
 ## 2. Window & snapshot
@@ -56,7 +56,7 @@ Baseline (snapshot 2026-12-11T19:20Z): 58 PRs (43 merged, 14 closed, 1 open #224
 
 1. Rebuild `PRS` from the queries; re-pick `CLUSTERS` so each label fits (merge packages with one or two PRs).
 2. Recompute gap brackets and the gap label; drop a bracket if its gap disappears.
-3. If any PR touches more than two files or PRs overlap, the heading, KPI tiles, footer, slides.md Summary/Captions/Steps and the Story thesis must change.
+3. If any PR touches more than two files or PRs overlap, the heading, lane caption, key, footer, slides.md Summary/Captions/Steps and the Story thesis must change.
 4. Update the measured values, `STEPS`, reading text and the "Measured:" note sentence; notes must not match `/illustrative|synthetic|simulated/i`.
 5. Re-pin evidence with `refresh/evidence.mjs` if the workflow or PR body moved.
 
@@ -89,7 +89,7 @@ node .agents/skills/cracktro/verify/shoot.mjs "$URL" server-go-logging --out "$T
     "id": "server",
     "role": "Establisher"
   },
-  "headline": "Forty-three server logging PRs merged, each one source file and one test",
+  "headline": "One logging PR at a time: 58 in a month, none overlapping",
   "intent": {
     "source": "inferred",
     "provenance": [
@@ -227,7 +227,7 @@ node .agents/skills/cracktro/verify/shoot.mjs "$URL" server-go-logging --out "$T
       "accumulation",
       "discovery"
     ],
-    "thesis": "The Go logging worker opened 58 pull requests one at a time, each exactly one production file and its test; 43 merged with a median of 1.6 hours, although its contract allowed four files.",
+    "thesis": "The Go logging worker opened 58 pull requests strictly one at a time, none overlapping; 43 merged with a median of 1.6 hours, and each was one production file and its test although its contract allowed four.",
     "structure": "tension",
     "techniques": [
       "juxtaposition",
@@ -235,41 +235,36 @@ node .agents/skills/cracktro/verify/shoot.mjs "$URL" server-go-logging --out "$T
     ],
     "beats": [
       {
-        "assertion": "58 PRs, every one one source file over its test.",
+        "assertion": "58 PRs on one lane, none overlapping.",
         "evidence": [
           "e1",
-          "e4"
+          "e7"
         ],
-        "visual": "two-cell unit tiles in creation order"
+        "visual": "single-lane PR timeline, neutral bars, 0 overlaps caption"
       },
       {
-        "assertion": "43 merged, 14 closed, 1 open.",
+        "assertion": "43 merged (median 1.6 h), 14 closed, 1 open; the Dec 3-9 gap is the outage.",
         "evidence": [
-          "e2"
-        ],
-        "visual": "tile fill by state"
-      },
-      {
-        "assertion": "Never two open at once; median 1.6 h to merge.",
-        "evidence": [
+          "e2",
           "e3",
           "e7"
         ],
-        "visual": "single-lane PR timeline with gaps bracketed"
+        "visual": "bars take state; median annotation; gap bracket"
       },
       {
-        "assertion": "Spread across nine packages, led by the dashboard command.",
+        "assertion": "Every PR one source file over its test, led by the dashboard command.",
         "evidence": [
+          "e4",
           "e8"
         ],
-        "visual": "tiles morph into package clusters"
+        "visual": "two-cell unit tiles grouped by package"
       },
       {
-        "assertion": "One example; four files allowed, one always sent.",
+        "assertion": "Four files allowed, one always sent: #21991.",
         "evidence": [
           "e9"
         ],
-        "visual": "outlined tile, file card, footer"
+        "visual": "contract key with 4 slots, 1 used; highlighted bar and tile; footer"
       }
     ],
     "limits": [
@@ -279,7 +274,7 @@ node .agents/skills/cracktro/verify/shoot.mjs "$URL" server-go-logging --out "$T
       "Creation-cohort population only; not mixed with merged-in-window counts."
     ]
   },
-  "layout": "Dense canvas grid: 58 two-cell tiles above a single-lane PR timeline; KPI tiles top right; tiles regroup by package",
+  "layout": "Stepped timeline and crew clusters: hero single-lane PR timeline across the width; package grid of 58 two-cell tiles below; contract key (4 allowed slots, 1 used) right; footer",
   "interaction": "hover tiles and bars for PR number, package, state and hours open; evidence buttons open skip-if-match, the change contract and PR #21991",
   "reconsider": [
     "A window refresh moves the headline figure by more than 10%",
@@ -291,7 +286,7 @@ node .agents/skills/cracktro/verify/shoot.mjs "$URL" server-go-logging --out "$T
       "stars": 5,
       "name": "Conveyor of pairs",
       "metaphor": "none",
-      "mechanics": "58 two-cell tiles (source over test) in creation order, lit by state; a one-lane timeline proves no overlap; tiles morph into package clusters; #21991 outlined.",
+      "mechanics": "A one-lane timeline of 58 bars proves no overlap and takes state; 58 two-cell tiles (source over test) by package below; a contract key shows 4 allowed slots, 1 used, for #21991.",
       "scores": {
         "intent": 3,
         "mapping": 3,

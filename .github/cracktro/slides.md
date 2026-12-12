@@ -1379,36 +1379,33 @@ CAO, Server and data, band header
 - Is the server observable, bounded and audit-ready?
 - Logging, data acquisition, design principles, SOC 2 readiness and schema discipline.
 
-### Forty-three server logging PRs merged, each one source file and one test {#server-go-logging}
+### One logging PR at a time: 58 in a month, none overlapping {#server-go-logging}
 
 #### Summary
 
-In one month the Go server logging worker opened 58 draft pull requests, one at a time, and every one changed exactly one production Go file and one test file; 43 merged with a median of 1.6 hours, although its contract allowed up to four files per change.
+In one month the Go server logging worker opened 58 draft pull requests strictly one at a time, none overlapping; 43 merged with a median of 1.6 hours, and every one changed one production Go file and its test, although its contract allowed four.
 
 #### Keywords
 
-Server and data, self-care-server-go-logging, Go logging, debug logger, unit tests without mocks, one source file and one test, two-file pull requests, skip-if-match, one open at a time, time to merge, package refactor, change contract, unit chart, pull request timeline, show evidence
+Server and data, self-care-server-go-logging, Go logging, debug logger, unit tests without mocks, one source file and one test, two-file pull requests, skip-if-match, one open at a time, time to merge, package refactor, change contract, pull request timeline, unit chart, show evidence
 
 #### Captions
 
-- What did the Go logging worker actually send for review?
-- Fifty-eight pull requests in a month, and every one was the same shape: one production Go file and its test.
-- How many landed?
-- Forty-three merged. Fourteen were closed unmerged and one is still open.
-- Did they pile up in the review queue?
-- Never. One was open at a time, so the bars on the timeline never overlap, and the median merge took an hour and a half.
-- Where in the server did they go?
-- Twenty-six into the dashboard command, eight each into the collector and the trace exporter, the rest across six more packages.
-- And one example?
-- Pull request 21991: one admission file and its test, three log calls, merged in twenty minutes. The contract allowed four files; it always sent one.
+- What did the Go logging worker send for review in a month?
+- Fifty-eight pull requests on one lane, and not one overlapped: only one was ever open at a time.
+- How did they fare?
+- Forty-three merged, with a median of one point six hours; fourteen closed and one is still open. The long gap in early December is the orchestrator outage.
+- What was in them?
+- Every one was the same shape: one production Go file over its test. Twenty-six went into the dashboard command.
+- And the contract?
+- It allowed four files. Pull request 21991 used one, policy dot go, and its test, merged in twenty minutes. The worker sent one and its test, fifty-eight times.
 
 #### Steps
 
-- 58 tiles appear in the order the pull requests opened; each tile is one production Go file stacked on its test file.
-- Tile states light up: 43 merged in solid blue, 14 closed as dashed outlines, 1 open outlined.
-- A single timeline lane shows every pull request as a bar from open to merge or close: none overlap, with the Dec 3 to Dec 9 gap bracketed, and the median-time and one-at-a-time numbers appear.
-- The tiles move into package clusters: 26 in the dashboard command, 8 in collect, 8 in adxtrace, then smaller groups.
-- PR 21991 is outlined with its two files, line counts and merge time; a limits line excludes the 150 not-planned issues and the run count; the footer states the takeaway.
+- One timeline lane shows each of the 58 pull requests as a grey bar from opened to merged or closed; the caption states 0 overlaps.
+- Bars take their state: 43 merged in solid blue, 14 closed dashed, 1 open outlined; the median of 1.6 hours to merge appears, and the 121-hour gap is bracketed as the Dec 4 to 8 outage.
+- The same 58 appear below as tiles grouped by package, each one production Go file over its test: 26 in the dashboard command, 8 in collect, 8 in adxtrace, then smaller groups.
+- PR 21991 is outlined on the lane and in the grid; a key shows the four production files the contract allowed against the one it used plus its test; the footer states the takeaway.
 
 #### Reading
 
@@ -1419,9 +1416,9 @@ deck
 slide-type: data
 analytical-intent: temporal, part-to-whole
 narrative-pattern: accumulation, reveal
-techniques: unit-chart, custom:pr-timeline
+techniques: custom:pr-timeline, unit-chart
 composition: single
-animation: progressive-reveal, morph
+animation: progressive-reveal
 devices: highlight, direct-labels, annotation, evidence-drill
 
 #### Evidence
