@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "campaigns-insights-mobile-viewport-disabled-campaigns",
+  "area": "campaigns",
+  "task": "At a 390x844 mobile viewport read the Campaigns overview and open a campaign Insights page",
+  "persona": "Platform lead checking campaign rollout from a phone",
+  "expected": "No horizontal overflow; honest empty states for disabled campaigns",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "campaign-insights",
+    "path": "campaigns-to-campaign-insights-mobile",
+    "data_condition": "campaigns-disabled-mobile-viewport"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "campaigns-overview-window-switch-disabled",
+  "status": "active",
+  "created_run_id": "48997680841",
+  "runs": [
+    {
+      "run_id": "48997680841",
+      "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
+      "evaluated_at": "2026-12-12-16-45-00",
+      "outcome": "expected-empty",
+      "note": "No overflow at 390px; all campaigns inactive so zero/empty states; no error spans."
+    }
+  ]
+}
