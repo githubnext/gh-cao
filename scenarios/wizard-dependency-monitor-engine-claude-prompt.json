@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "wizard-dependency-monitor-engine-claude-prompt",
+  "area": "wizard",
+  "task": "In the Workflow wizard choose Dependency Monitor, fill purpose, success criteria and a target, pick Claude as engine and generate the authoring prompt",
+  "persona": "Platform engineer drafting a dependency update workflow",
+  "expected": "Prompt lists the selected type, goal, trigger, safe outputs, engine and safety constraints; nothing is installed",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "wizard-dependency-monitor-prompt",
+    "path": "navigation-wizard-steps-engine-select",
+    "data_condition": "interaction-only-non-default-engine"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "wizard-issue-triage-prompt-default",
+  "status": "active",
+  "created_run_id": "48931092132",
+  "runs": [
+    {
+      "run_id": "48931092132",
+      "source_sha": "4534fb54ec7fae2d2a467b6d0692370fb93335d9",
+      "evaluated_at": "2026-12-12-04-55-00",
+      "outcome": "pass",
+      "note": "Prompt included type, goal, workflow dispatch, create issue/PR, Claude and constraints; no blockers."
+    }
+  ]
+}
