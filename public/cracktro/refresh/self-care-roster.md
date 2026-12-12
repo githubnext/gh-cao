@@ -1,6 +1,6 @@
 ---
 name: cracktro-refresh-self-care-roster
-description: Recompute the measured data on the cracktro "Twenty-two workers on four crews share one 20-minute clock" slide and update deck/self-care-roster.js.
+description: Recompute the measured data on the cracktro "Twelve of 22 workers run every 20 minutes; gates hold the other ten back" slide and update deck/self-care-roster.js.
 ---
 
 # Refresh: self-care-roster
@@ -11,21 +11,23 @@ description: Recompute the measured data on the cracktro "Twenty-two workers on 
 |---|---|---|---|
 | `.github/workflows/cao.json` (`self-care` campaign) | `$REPO` | "22 workers in policy" count | `workers` keys, any `enabled: false` |
 | `.github/workflows/self-care.md` | `$REPO` | cadence columns | which workers are gated 6 h / 24 h / 7 d |
-| `.github/workflows/self-care-*.md` (22 workers) | `$REPO` | worker chips, column run bars | runs per worker in the window |
+| `.github/workflows/self-care-*.md` (22 workers) | `$REPO` | day strips, 30-day totals | run timestamps on one day; runs per worker in the window |
 
 ## 1. Slide
 
-- File `public/cracktro/deck/self-care-roster.js`, root `section.slide.scr`, CSS prefix `.scr`.
-- `CREWS[].workers` `[name, cad, runs]`: cadence column (0 every tick, 1 six-hour, 2 daily, 3 weekly) and runs per worker.
+- File `public/cracktro/deck/self-care-roster.js`, root `section.slide.sro`, CSS prefix `.sro` (`scr` belongs to self-care-results).
+- `CREWS[].workers` `[name, cad, runs]`: cadence (0 every tick, 1 six-hour, 2 daily, 3 weekly) and 30-day runs per worker.
   Crew membership mirrors the deck's four cluster bands (dashboard, experience, docs, server); policy has no crew field.
-- `COLS[]` `runs` labels ("≈1,704 each", "116", "27–35 each", "6") and `max` (bar width = `max / 1706 * 220`).
+- `DAY` map: per worker, the UTC `HH:MM` dispatch times of every run created on the strip day (2026-12-10). One tick each.
 - Inline evidence literals (pinned `SHA`, `first`, `lines`): cao.json L416-485 (`POLICY`, built from `WORKER_KEYS` in file order),
   self-care.md L138 (`GATES`) and L142-148 (`DAILY`).
-- Captions `.scr-cap` spans (Twelve / ten / ≈1,704), measured strip (22, 12, 10, ≈1,704), speaker notes `Measured:` line.
+- Captions `.sro-cap` spans (Twelve / 69–70 / ≈1,704 / ten / 6–116), legend day label, measured strip (22, 12, ≈1,704),
+  strip `aria-label`s and speaker notes `Measured:` line.
 
 ## 2. Window & snapshot
 
-Window `2026-11-11..2026-12-11` (last day partial); snapshot 2026-12-11. Keep the same window as
+Window `2026-11-11..2026-12-11` (last day partial); snapshot 2026-12-11. Strip day 2026-12-10 UTC, the last full day
+before the snapshot (pick a full day with no orchestrator outage; Dec 4–8 had none ran). Keep the same window as
 self-care-orchestrator so the run figures agree across the band.
 
 ## 3. Sources
@@ -40,6 +42,10 @@ FROM=2026-11-11; TO=2026-12-11; mkdir -p .cracktro-work/raw
 for f in .github/workflows/self-care-*.lock.yml; do w=$(basename "$f")
   echo "$w $(gh api "repos/$REPO/actions/workflows/$w/runs?created=$FROM..$TO&per_page=1" --jq .total_count)"
 done > .cracktro-work/raw/worker-runs-30d.txt
+DAY=2026-12-10
+for f in .github/workflows/self-care-*.lock.yml; do w=$(basename "$f")
+  echo "$w $(gh api "repos/$REPO/actions/workflows/$w/runs?created=$DAY&per_page=100" --jq '[.workflow_runs[].created_at[11:16]] | sort | join(",")')"
+done > .cracktro-work/raw/worker-runs-$DAY.txt
 jq -r '."control-plane".campaigns["self-care"].workers | to_entries[] | "\(.key) \(.value.enabled // true)"' .github/workflows/cao.json
 grep -n "only when no run" .github/workflows/self-care.md
 ```
@@ -47,12 +53,14 @@ grep -n "only when no run" .github/workflows/self-care.md
 Baselines (snapshot 2026-12-11): 22 workers, none disabled. Ungated (12): 1,703–1,706 runs each.
 Daily (8): agent-discoverability 27, dashboard-data-schema 27, data-acquisition-audit 28, docs-maintainer 28, glossary 28,
 specs-maintainer 30, server-soc2 31, database-architecture 35. pages-health (6 h) 116. documentation-discoverability (7 d) 6.
+Strip day 2026-12-10: ungated 69 each (dashboard-performance 70, all workflow_dispatch); orchestrator 70; pages-health 4
+(01:26, 07:35, 13:50, 20:17); each daily worker 1 (00:37); documentation-discoverability 0.
 
 ## 5. Update steps
 
-1. Replace each worker's `runs` and, if gates changed, its `cad`; add or remove chips when policy adds or drops a worker
-   (place a new worker in the crew whose band covers it; row heights recompute).
-2. Update `COLS` labels and `max`, the caption spans, the measured strip and the speaker notes.
+1. Replace each worker's `runs` and, if gates changed, its `cad`; add or remove rows when policy adds or drops a worker
+   (place a new worker in the crew whose band covers it; panel heights recompute).
+2. Replace `DAY` from `worker-runs-<day>.txt` and the day label; update the caption spans, measured strip and speaker notes.
 3. Update the slides.md Summary, Captions and Steps; leave Rank and generated captions to the deck owner.
 4. If self-care.md or cao.json changed, run `node .agents/skills/cracktro/refresh/evidence.mjs repin` and rebuild `WORKER_KEYS`
    and the gate excerpts by hand.
@@ -66,12 +74,13 @@ node $S/verify/overflow.mjs <deck-url> self-care-roster
 node $S/verify/shoot.mjs <deck-url> self-care-roster --theme dark
 ```
 
-Check the chips total 22, column counts sum to 22, and the ungated count matches self-care-orchestrator's "every run" tier.
+Check the rows total 22, fast plus gated rows sum to 22, and the ungated count matches self-care-orchestrator's "every run" tier.
 
 ## 7. Pitfalls
 
 - Runs count dispatches, including pre-activation skips and no-ops; never present them as output.
 - self-care/README.md says "twenty-three" workers; policy declares 22. Quote 22.
+- `.scr` is taken by self-care-results and hides `.scr-grid`; never reuse it here (the old roster rendered blank).
 - The weekly worker ran 6 times where 4–5 were expected; unexplained, so the slide shows the measured 6.
 - Crews are the deck's grouping, not a policy field; say "grouped by what they maintain".
 
@@ -88,10 +97,10 @@ Check the chips total 22, column counts sum to 22, and the ungated count matches
     "id": "selfcare",
     "role": "Release"
   },
-  "headline": "Twenty-two workers on four crews share one 20-minute clock",
+  "headline": "Twelve of 22 workers run every 20 minutes; gates hold the other ten back",
   "intent": {
-    "problem": "Readers need the cast before the cluster bands.",
-    "outcome": "Introduce the four crews.",
+    "problem": "Readers need the cast and its rhythm before the cluster bands.",
+    "outcome": "Introduce the four crews and show that gates, not the clock, set most workers' cadence.",
     "source": "frontmatter",
     "provenance": [
       ".github/workflows/cao.json control-plane.campaigns[\"self-care\"]",
@@ -134,6 +143,17 @@ Check the chips total 22, column counts sum to 22, and the ungated count matches
       "uncertainty": "runs include pre-activation skips and no-ops; partial first and last days"
     },
     {
+      "id": "day",
+      "level": "activity",
+      "claim": "On 2026-12-10 each ungated worker was dispatched 69-70 times; pages-health 4, each daily worker once, the weekly worker not at all.",
+      "source": "actions runs API per worker, runs?created=2026-12-10",
+      "value": "12 x 69-70; 4; 8 x 1; 0",
+      "window": "2026-12-10",
+      "snapshot": "2026-12-11T18:49Z",
+      "derived_from": "raw/worker-runs-2026-12-10.txt",
+      "uncertainty": "one UTC day; runs include pre-activation skips and no-ops"
+    },
+    {
       "id": "gates",
       "level": "mechanism",
       "claim": "Orchestrator gates: 8 daily, pages-health every 6 h, documentation-discoverability weekly; the other 12 dispatch on every tick.",
@@ -145,9 +165,10 @@ Check the chips total 22, column counts sum to 22, and the ungated count matches
   ],
   "narrative": {
     "patterns": [
-      "accumulation"
+      "accumulation",
+      "irony"
     ],
-    "thesis": "Policy declares 22 self-care workers in four crews; twelve run on the 20-minute clock and the rest are gated to every 6 hours, day or week.",
+    "thesis": "Every one of the 22 workers hangs off the same 20-minute clock, yet only twelve run on it; gates hold the other ten to one run a day or less.",
     "structure": "parallel",
     "techniques": [
       "motif",
@@ -159,22 +180,40 @@ Check the chips total 22, column counts sum to 22, and the ungated count matches
         "evidence": [
           "workers"
         ],
-        "visual": "clusters form"
+        "visual": "four panels of empty day strips"
       },
       {
-        "assertion": "Gates thin the cadence.",
+        "assertion": "Twelve fill the clock.",
         "evidence": [
+          "day",
           "cadence"
         ],
-        "visual": "outer rings"
+        "visual": "purple combs sweep in"
+      },
+      {
+        "assertion": "Gates hold ten back (Peak).",
+        "evidence": [
+          "gates",
+          "day",
+          "cadence"
+        ],
+        "visual": "sparse ticks and gate labels"
+      },
+      {
+        "assertion": "Dashboard code is all on the clock; up next.",
+        "evidence": [
+          "day"
+        ],
+        "visual": "panel outlined, others dim"
       }
     ],
     "limits": [
-      "Run counts include no-ops."
+      "Run counts include no-ops.",
+      "One day stands in for the month; Dec 4-8 outage excluded."
     ]
   },
-  "layout": "Stepped timeline and crew clusters: four crew rows (the next four bands) against four cadence columns (20 min, 6 h, daily, weekly); chips cluster by crew then slide into their cadence column",
-  "interaction": "hover values reveal evidence command/window",
+  "layout": "Stepped timeline and crew clusters: small multiples, four crew panels in a 2x2 grid; each worker row is a 24-hour dispatch strip for 2026-12-10 (one tick per run) followed by its 30-day run total",
+  "interaction": "hover a tick for its dispatch time; evidence buttons open policy and gate source",
   "reconsider": [
     "product docs or policy change",
     "measured window refresh changes a figure by >10%"
@@ -212,7 +251,7 @@ Check the chips total 22, column counts sum to 22, and the ungated count matches
     },
     {
       "stars": 7,
-      "name": "Crew \u00d7 cadence matrix",
+      "name": "Crew × cadence matrix",
       "metaphor": "a duty roster pinned beside the ward clock",
       "mechanics": "Chips cluster by crew, then slide into cadence columns; the 20-minute column's clock ticks and its twelve chips pulse; run bars sit in column heads.",
       "scores": {
@@ -240,9 +279,7 @@ Check the chips total 22, column counts sum to 22, and the ungated count matches
           "originality": 2,
           "performance": 3
         }
-      },
-      "selected": true,
-      "rationale": " Beats a flat table: the 12/10 split and the crew-to-band hand-off read at once."
+      }
     },
     {
       "stars": 9,
@@ -273,28 +310,62 @@ Check the chips total 22, column counts sum to 22, and the ungated count matches
           "performance": 2
         }
       }
+    },
+    {
+      "stars": 9,
+      "name": "One day on the clock",
+      "metaphor": "a seismograph strip per worker",
+      "mechanics": "Four crew panels; each worker row is a measured 24-hour dispatch strip; fast combs sweep in, then gated workers' sparse ticks land with their gates.",
+      "scores": {
+        "intent": 3,
+        "mapping": 3,
+        "evidence": 3,
+        "surprise": 3,
+        "comprehension": 3,
+        "originality": 3,
+        "feasibility": 3
+      },
+      "visual": {
+        "techniques": [
+          "small-multiples",
+          "timeline",
+          "custom:dispatch-strip"
+        ],
+        "composition": "panels",
+        "animation": "staged-transition",
+        "scores": {
+          "perception": 3,
+          "accuracy": 3,
+          "memorability": 3,
+          "accessibility": 3,
+          "originality": 3,
+          "performance": 3
+        }
+      },
+      "selected": true,
+      "rationale": "Shows cadence as rhythm from real dispatches; the dense-comb vs single-tick contrast is the takeaway, and it differs from self-care-results' run-count tiles."
     }
   ],
   "metaphor": {
-    "world": "a duty roster pinned beside the ward clock",
+    "world": "a seismograph strip per worker",
     "mapping": [
       {
-        "source": "crews on the roster",
-        "target": "four groups of workers by what they maintain"
+        "source": "one strip of paper",
+        "target": "one worker's UTC day"
       },
       {
-        "source": "the ward clock",
-        "target": "the orchestrator's 20-minute schedule"
+        "source": "a mark on the strip",
+        "target": "one dispatch"
       },
       {
-        "source": "rounds every tick / daily / weekly",
-        "target": "cadence gates in self-care.md"
+        "source": "a quiet strip",
+        "target": "a cadence gate holding the worker"
       }
     ],
     "mechanics": [
-      "revelation: crews first, then the clock column, then the gated columns",
-      "animation: the fast column's clock sweeps once per tick and its chips pulse",
-      "evidence: policy count and gate bracket open their permalinked source"
+      "revelation: crews first, then fast combs, then gated ticks",
+      "animation: an ambient playhead sweeps the day",
+      "evidence: policy count and gate excerpts open their permalinked source"
     ]
   },
   "review": {
@@ -304,36 +375,37 @@ Check the chips total 22, column counts sum to 22, and the ungated count matches
       "intent": 3,
       "mechanism": 3,
       "grounding": 3,
-      "significance": 2,
+      "significance": 3,
       "metaphor": 2,
-      "delight": 2,
+      "delight": 3,
       "visual": 3,
-      "originality": 2,
+      "originality": 3,
       "honesty": 3,
       "coherence": 3
     },
-    "notes": "Self review on light/dark captures of all 4 steps. Crews are labelled as the deck's grouping, not a policy field. Metaphor 2: roster/clock is implied, not named.",
+    "notes": "Self review on light/dark captures of all 4 steps. Crews are labelled as the deck's grouping, not a policy field. Strip day is measured, not illustrative.",
     "tests": {
-      "removal": "Without the roster framing the slide is still a crew x cadence table with measured runs per column; story holds. Pass.",
+      "removal": "Without the seismograph framing the panels are still measured per-worker day strips with totals; story holds. Pass.",
       "substitution": "The 12/1/8/1 split and the crew rows come from SelfCare's cao.json and self-care.md gates; would not transfer. Pass.",
       "causality": "'Gates hold ten back' is supported: self-care.md L138-156 names the gated workers, and those workers ran 6-116 times vs ~1,704 for the rest. Pass.",
-      "diversity": "Band neighbours: activity (unit chart), pain points (guide board), orchestrator (flow diagram); this is the band's only crew/cadence matrix. Pass.",
-      "encoding": "Column run bars use length from zero (runs/1,706 x 110px, min 3px); chip position encodes cadence only. Pass."
+      "diversity": "Band neighbours: activity (unit chart), pain points (guide board), orchestrator (flow diagram), results (run tiles); this is the band's only timeline/small-multiples slide. Pass.",
+      "encoding": "Tick x = dispatch minute on a 0-24 h UTC axis; one tick per run; totals are direct numeric labels. Pass."
     }
   },
   "visualization": {
-    "takeaway": "All 22 workers hang off one 20-minute clock; twelve run on every tick and gates hold ten to six-hourly, daily or weekly.",
+    "takeaway": "Twelve of 22 workers run on every 20-minute tick; gates hold the other ten to one run a day or less.",
     "audience": "Engineers and platform leads who know GitHub Actions but not CAO's SelfCare campaign.",
-    "data": "22 policy workers in 4 deck crews; runs per worker 2026-11-11..2026-12-11: 12 ungated 1,703-1,706, pages-health 116, 8 daily 27-35, 1 weekly 6",
+    "data": "22 policy workers in 4 deck crews; runs per worker 2026-11-11..2026-12-11: 12 ungated 1,703-1,706, pages-health 116, 8 daily 27-35, 1 weekly 6; dispatch times per worker on 2026-12-10",
     "intent": [
       "comparison",
-      "part-to-whole"
+      "part-to-whole",
+      "distribution"
     ],
     "patterns": [
       "accumulation",
       "contrast"
     ],
-    "inventory": "self-care band neighbours: self-care-activity (unit chart), self-care-pain-points (guide board), self-care-orchestrator (flow diagram); no other crew/cadence matrix in the band"
+    "inventory": "self-care band neighbours: self-care-activity (unit chart), self-care-pain-points (guide board), self-care-orchestrator (flow diagram), self-care-results (run tiles); no other timeline in the band"
   }
 }
 ```
