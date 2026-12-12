@@ -1,20 +1,7 @@
 {
  "source_sha": "5fdd80ecedd122060bf5546e136c3478b0447ecb",
- "next_category": "dependency installation and caching",
+ "next_category": "Astro documentation generation",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-12T03:54:49Z",
-   "worker_run_id": "48927390775",
-   "correlation_id": "48926998243-5958",
-   "category": "dependency installation and caching",
-   "evidence_run_ids": [
-    "48901527734",
-    "48901428457",
-    "48873413550"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged since 02:28Z). Window: latest 20 completed docs.yml runs 48901527734 (push, 11daf70, 2026-12-11T23:53:21Z) .. 48598710949 (attempt-2 deploy-only, excluded); 13 success analysed; excluded 48598710949, 48620098454 (failure), cancelled 48901479726, 48690969644, 48690944727, 4869..."
-  },
   {
    "evaluated_at": "2026-12-12T04:21:20Z",
    "worker_run_id": "48929925911",
@@ -456,6 +443,19 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged since 11:53Z). Window unchanged: 48955669657 .. 48691088881 (latest 20 completed; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures). Live 13:35Z: main 5fdd80e equals source_sha; 5fdd80e touches server/internal/collect only (no docs.yml trigger path, no run); no docs.yml run in progress; only queued run 37642403569 (outside window). Stored queue median 12.5 s, p90 591 s (5 of 16 over 60 s, all serialization behind documentation-pages); queue-only change saves 0 s execution; cancel-in-progress and build-only cancel stay rejected (freshness and deploy safety); no avoidable push heads in window. Schedule runs remain intentional (synthetic-date refresh). Open #22341 not re-proposed."
+  },
+  {
+   "evaluated_at": "2026-12-12T13:51:35Z",
+   "worker_run_id": "48981799377",
+   "correlation_id": "48981375994-5988",
+   "category": "dependency installation and caching",
+   "evidence_run_ids": [
+    "48955669657",
+    "48955561703",
+    "48946222763"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged since 12:23Z). Window unchanged: latest 20 completed docs.yml runs 48955669657 (push, 8dab766, 2026-12-12T09:04:27Z) .. 48691088881 (push, 8534de1); 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures; no in-progress run; only queued run 37642403569 (outside window). Live 13:51Z: main 5fdd80e equals source_sha; root lock hash b43f8e33 matches live exact key (created 2026-12-09T11:03:23Z, no later save; all window runs postdate it). Recomputed from stored run_timings: dependency phase median 62.5 s = 9.9 pct of exec median 633 s; 60 s and 15 pct (94.95 s) gates unmet; Playwright median 39.5 s bounds browser-cache saving below 60 s; Playwright p90 336 s tail unattributed (job logs HTTP 403 DIFC). No suggestion; next category Astro documentation generation."
   }
  ],
  "docs_cache_model": {
@@ -1396,23 +1396,18 @@
   "verdict": "not actionable (unchanged): queue-only change saves 0 s execution; cancel-in-progress rejected (freshness); no avoidable push heads in window"
  },
  "dependency_cycle_latest": {
-  "evaluated_at": "2026-12-12T12:23:00Z",
-  "worker_run_id": "48973428165",
-  "correlation_id": "48973042207-5983",
+  "evaluated_at": "2026-12-12T13:51:35Z",
+  "worker_run_id": "48981799377",
+  "correlation_id": "48981375994-5988",
   "source_sha": "5fdd80e",
-  "window": "48955669657 .. 48691088881 (latest 20 completed; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures)",
+  "window": "48955669657 .. 48691088881 (latest 20 completed; 16 success; cancelled excluded; no failures)",
   "exec_median_s": 633,
   "exec_p90_s": 871,
   "dep_sum_median_s": 62.5,
   "dep_sum_p90_s": 357,
   "dep_share_pct": 9.9,
-  "setup_node_median_s": 3,
-  "install_median_s": 10.5,
-  "setup_go_median_s": 8.5,
   "playwright_median_s": 39.5,
-  "playwright_p90_s": 336,
-  "cache_live": "exact root key node-cache-Linux-x64-npm-b43f8e33 created 2026-12-09T11:03:23Z, 225919353 B, lastAccessedAt 2026-12-12T11:58Z; restores inferred from metadata (job logs HTTP 403 not retried)",
-  "verdict": "not actionable (unchanged): 60 s and 15 pct (94.95 s) gates unmet; Playwright median 39.5 s caps any browser-cache saving below 60 s; install median 10.5 s below 11.4 s dashboard-lock watch threshold"
+  "verdict": "not actionable (unchanged)"
  },
  "docs_build_script_watch": {
   "observed_at": "2026-12-09T16:40:49Z",
