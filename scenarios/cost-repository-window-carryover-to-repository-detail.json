@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "cost-repository-window-carryover-to-repository-detail",
+  "area": "cost",
+  "task": "On Cost pin a 3-day window, open the costliest repository and compare its detail Runs and AI Credits with the Cost page",
+  "persona": "FinOps analyst drilling from spend to one repository",
+  "expected": "Repository detail runs and AIC follow the carried window and match the Cost repository totals",
+  "dimensions": {
+    "time_window": "1w-to-3d",
+    "entity": "repository-detail-summary",
+    "path": "cost-to-repository-detail-window-carryover",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "cost-spend-window-switch-repository-ranking",
+  "status": "active",
+  "created_run_id": "48908706741",
+  "runs": [
+    {
+      "run_id": "48908706741",
+      "source_sha": "4534fb54ec7fae2d2a467b6d0692370fb93335d9",
+      "evaluated_at": "2026-12-12-01-10-00",
+      "outcome": "pass",
+      "note": "Cost 1w $0.86 -> 3d $0.32 matches repo detail 28->12 runs and $0.86->$0.32; no error spans."
+    }
+  ]
+}
