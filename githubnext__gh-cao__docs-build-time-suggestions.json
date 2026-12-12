@@ -1,20 +1,7 @@
 {
  "source_sha": "5fdd80ecedd122060bf5546e136c3478b0447ecb",
- "next_category": "scheduling, concurrency, and avoidable rebuilds",
+ "next_category": "dependency installation and caching",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-12T03:40:00Z",
-   "worker_run_id": "48926007197",
-   "correlation_id": "48925588255-5957",
-   "category": "scheduling, concurrency, and avoidable rebuilds",
-   "evidence_run_ids": [
-    "48901527734",
-    "48901428457",
-    "48873413550"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged since 01:57Z). Window: latest 20 completed docs.yml runs 48901527734 (push, 11daf70, 2026-12-11T23:53:21Z) .. 48598710949 (attempt-2 deploy-only, excluded); 13 success analysed; excluded 48598710949, 48620098454 (failure), cancelled 48901479726, 48690969644, 48690..."
-  },
   {
    "evaluated_at": "2026-12-12T03:54:49Z",
    "worker_run_id": "48927390775",
@@ -456,6 +443,19 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged since 11:34Z). Window unchanged: latest 20 completed docs.yml runs 48955669657 (push, 8dab766, 2026-12-12T09:04:27Z) .. 48691088881 (push, 8534de1); 16 success analysed; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures. Live 13:18Z: newest run still 48955669657 (completed), none in progress or queued in window; main 5fdd80e equals source_sha. Stored removable_s median 9 s (p90 18, n 16) = 1.4 pct of exec median 633 s; with evidence upload median 9 s combined 19.5 s (p90 27) = 3.1 pct; 60 s and 15 pct (94.95 s) gates unmet. Direct REST reads (run list, branches/main) without ETag capture; completed-run job rows reused, no jobs reads. No suggestion; next category scheduling, concurrency, and avoidable rebuilds."
+  },
+  {
+   "evaluated_at": "2026-12-12T13:36:00Z",
+   "worker_run_id": "48980295954",
+   "correlation_id": "48979695735-5987",
+   "category": "scheduling, concurrency, and avoidable rebuilds",
+   "evidence_run_ids": [
+    "48955669657",
+    "48955561703",
+    "48946222763"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged since 11:53Z). Window unchanged: 48955669657 .. 48691088881 (latest 20 completed; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures). Live 13:35Z: main 5fdd80e equals source_sha; 5fdd80e touches server/internal/collect only (no docs.yml trigger path, no run); no docs.yml run in progress; only queued run 37642403569 (outside window). Stored queue median 12.5 s, p90 591 s (5 of 16 over 60 s, all serialization behind documentation-pages); queue-only change saves 0 s execution; cancel-in-progress and build-only cancel stay rejected (freshness and deploy safety); no avoidable push heads in window. Schedule runs remain intentional (synthetic-date refresh). Open #22341 not re-proposed."
   }
  ],
  "docs_cache_model": {
@@ -1380,11 +1380,11 @@
   "note": "Re-read in scheduling cycle at 2026-12-12T01:57:53Z (worker 48915638201): OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z unchanged; not re-proposed (duplicate)."
  },
  "scheduling_cycle_latest": {
-  "evaluated_at": "2026-12-12T11:53:41Z",
-  "worker_run_id": "48970635844",
-  "correlation_id": "48970195454-5982",
+  "evaluated_at": "2026-12-12T13:36:00Z",
+  "worker_run_id": "48980295954",
+  "correlation_id": "48979695735-5987",
   "source_sha": "5fdd80e",
-  "window": "48955669657 .. 48691088881 (latest 20 completed; 16 success; cancelled excluded; no failures)",
+  "window": "48955669657 .. 48691088881 (latest 20 completed; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures)",
   "queue_s": {
    "n": 16,
    "median": 12.5,
