@@ -1,20 +1,7 @@
 {
  "source_sha": "5fdd80ecedd122060bf5546e136c3478b0447ecb",
- "next_category": "reusable dashboard generation",
+ "next_category": "scheduling, concurrency, and avoidable rebuilds",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-12T04:39:42Z",
-   "worker_run_id": "48931495548",
-   "correlation_id": "48931063026-5960",
-   "category": "reusable dashboard generation",
-   "evidence_run_ids": [
-    "48901527734",
-    "48901428457",
-    "48873413550"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation). Window unchanged: latest 20 completed docs.yml runs 48901527734 (push, 11daf70, 2026-12-11T23:53:21Z) .. 48598710949 (attempt-2 deploy-only, excluded); 13 success analysed. Live 04:37Z: newest docs.yml run still 48901527734 (completed), no in-progress run; main 4534fb5 equals source_sha. Demo gener..."
-  },
   {
    "evaluated_at": "2026-12-12T04:54:04Z",
    "worker_run_id": "48932938443",
@@ -417,6 +404,19 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged since 12:40Z). Window unchanged: latest 20 completed docs.yml runs 48955669657 (push, 8dab766, 2026-12-12T09:04:27Z) .. 48691088881 (push, 8534de1); 16 success analysed; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures; no in-progress run; only queued run 37642403569 (outside window). Live 14:19Z: main 5fdd80e equals source_sha. Build documentation (Jobs API step timings, 16 rows): median 19 s, p90 24 s (push median 20.5, schedule median 15.5) = 3.0 pct of exec median 633 s; 60 s and 15 pct (94.95 s) gates unmet even if whole step removed; deploy needs dist/. Sub-step split unmeasured (job logs HTTP 403 DIFC). No suggestion; next category reusable dashboard generation."
+  },
+  {
+   "evaluated_at": "2026-12-12T14:34:12Z",
+   "worker_run_id": "48985910560",
+   "correlation_id": "48985451341-5990",
+   "category": "reusable dashboard generation",
+   "evidence_run_ids": [
+    "48955669657",
+    "48955561703",
+    "48946222763"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged since 12:55Z). Window unchanged: latest 20 completed docs.yml runs 48955669657 .. 48691088881; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures. Live 14:34Z: no docs.yml run after 09:04Z, none in progress; only queued run 37642403569 (outside window); main 5fdd80e equals source_sha; capture helper still calls prepareDashboardPages. Recomputed from stored run_timings: capture median 280.5 s (p90 374, n 16) = 44.3 pct of exec median 633 s; demo step median 2 s. The capture gate exceeds the 60 s and 15 pct (94.95 s) gates, but it is the same suggestion as OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z, unchanged; label search returns only this issue); timing not materially changed, so not re-proposed. No suggestion; next category scheduling, concurrency, and avoidable rebuilds."
   }
  ],
  "docs_cache_model": {
