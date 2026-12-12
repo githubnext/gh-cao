@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "marketplace-package-detail-unavailable-retry-back",
+  "area": "marketplace",
+  "task": "Open a marketplace package detail by an unknown source coordinate, press Retry, then Back to Marketplace and read the directory state",
+  "persona": "Platform engineer recovering from a stale package link while the registry is unreachable",
+  "expected": "Honest Package unavailable state, Retry stays honest without errors, Back returns to the Marketplace directory",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "marketplace-package-detail",
+    "path": "direct-hash-route-retry-back",
+    "data_condition": "registry-credential-missing-unknown-package"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "marketplace-package-discovery-default",
+  "status": "active",
+  "created_run_id": "48994162807",
+  "runs": [
+    {
+      "run_id": "48994162807",
+      "source_sha": "72453e578ef9cad5d64af9d222d24e481540f951",
+      "evaluated_at": "2026-12-12-16-15-00",
+      "outcome": "expected-empty",
+      "note": "Registry PAT unavailable: directory and detail show honest unavailable states; Retry/Back work; no failing API requests or error spans."
+    }
+  ]
+}
