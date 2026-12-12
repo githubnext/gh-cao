@@ -32,8 +32,7 @@ func TestHistoryNonShellCapacityDistribution(t *testing.T) {
 				if err := json.Unmarshal(line, &event); err != nil {
 					t.Fatal(err)
 				}
-				switch event.Type {
-				case "tool.execution_start":
+				if event.Type == "tool.execution_start" {
 					tools++
 					switch event.Data.ToolName {
 					case historyFileReadTool, historyOtherLocal:
