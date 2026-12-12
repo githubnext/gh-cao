@@ -866,20 +866,49 @@ CAO, Rendered experience, self-care-pages-health, Animated dashboard
 - The synthetic Pages demo can degrade in speed or correctness on some view or device without anyone noticing.
 - The Pages-health worker is gated to one run per 6 hours: 116 runs against about 120 expected, and 0 issues opened in the window. The last finding was closed as not planned in October.
 
-### A reviewer that filed 151 issues learned to stay quiet: 149 were not planned {#dashboard-review}
+### The dashboard reviewer filed 151 issues and closed 147 of them itself {#dashboard-review}
 
 #### Summary
 
-The dashboard-review worker filed 151 issues, 149 closed as not planned, mostly in September; in this window it filed none and 12 runs reported incomplete because the browser could not be verified.
+The dashboard-review worker filed 151 issues, 149 of them between September 3 and 10; 147 were closed automatically when it filed its next issue, 3 by a maintainer and 1 by expiry. From November 11 to December 11 it filed none, while its runs filed 18 failure reports, 12 saying the review could not finish.
 
 #### Keywords
 
-CAO, Rendered experience, self-care-dashboard-review, Drillable unit chart by question
+CAO, Rendered experience, self-care-dashboard-review, close-older-issues, deduplicate-by-title, failure reports, report incomplete, unit chart, show evidence
 
 #### Captions
 
-- Nobody routinely checks whether the dashboard actually answers executive questions correctly and usably.
-- The dashboard-review worker filed 151 issues, 149 closed as not planned, mostly in September; in this window it filed none and 12 runs reported incomplete because the browser could not be verified.
+- How many issues did the dashboard reviewer file?
+- 151, one square each, and almost all of them in a single September week.
+- Most were closed as not planned. Did people reject them?
+- No. 147 closed themselves: each new issue replaced the one before it. A maintainer closed three, and one expired.
+- So this month it filed nothing. Is the dashboard clean?
+- Not necessarily. Its runs filed 18 failure reports, and 12 say the review could not finish. Quiet is not clean.
+
+#### Steps
+
+- 151 issue squares stack by creation day: 149 from September 3 to 10, then one each on October 4 and 17. Select any square to see its issue.
+- The squares regroup by who closed them: 147 by the worker's own next issue through close-older-issues, 2 completed and 1 closed by a maintainer, 1 expired; an evidence button opens the safe-outputs block.
+- The issue squares fade to show 0 issues in the window, and 18 hollow squares appear as failure reports: 12 incomplete (7 empty grader output, 3 persona reviewers unavailable, 2 browser routing unverified), 4 failed before the agent started, 1 activation failure, 1 without a terminal safe output.
+- A footer quotes the decision rule: no issue both when the dashboard is fine and when the review cannot run; 1,704 runs are dispatches, not reviews.
+
+#### Reading
+
+deck
+
+#### Visualization
+
+slide-type: data
+analytical-intent: part-to-whole, temporal
+narrative-pattern: reveal, contrast
+techniques: unit-chart
+composition: juxtaposed
+animation: morph, staged-transition
+devices: annotation, direct-labels, highlight, evidence-drill
+
+#### Evidence
+
+config: .github/workflows/self-care-dashboard-review.md
 
 ### Sixteen accessibility fixes merged, most six lines long; one text-spacing barrier resists {#accessibility-checker}
 
