@@ -1154,7 +1154,7 @@ deck
 
 slide-type: data
 analytical-intent: temporal, comparison, part-to-whole
-narrative-pattern: discovery, contrast
+narrative-pattern: reveal, contrast
 techniques: code-listing, stacked-bar
 composition: sequential
 animation: staged-transition
