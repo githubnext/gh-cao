@@ -1272,16 +1272,53 @@ CAO, Docs and discoverability, self-care-documentation-discoverability, Story-dr
 
 #### Summary
 
-The docs build-time investigator filed 2 issues projecting about 233 seconds saved (680 s to 440 s); neither was adopted in the window.
+Between November 13 and December 8 the Documentation Pages build job went from a median 72 seconds to 662 seconds, after #22213 moved three Playwright gates into it on December 4. The docs build-time investigator measured both and filed two issues: #20815 (blobless checkout, about 19 seconds) expired as not planned, and #22341 (run the 324-second capture gate in its own job, projected 680 to 440 seconds of wall time, minus 233, at 13% more billed time) is open with no comments. Neither change is in docs.yml.
 
 #### Keywords
 
-CAO, Docs and discoverability, self-care-docs-build-time-investigator, Measured chart that animates into evidence
+CAO, Docs and discoverability, self-care-docs-build-time-investigator, Documentation Pages, docs.yml, build time, Playwright gates, dashboard capture gate, parallel job, blobless checkout, projection, billed time, stacked bar chart, unadopted proposal, issue expiry, show evidence
 
 #### Captions
 
-- The Documentation Pages build (docs.yml) is slow and its costs (installs, Astro, dashboard captures, deploy) are not measured run-over-run.
-- The docs build-time investigator filed 2 issues projecting about 233 seconds saved (680 s to 440 s); neither was adopted in the window.
+- Docs readers aside, the docs build itself costs time. Who notices when it gets slower?
+- A stopwatch worker. In mid-November it timed the build job at a median 72 seconds and suggested a blobless checkout worth about 19.
+- And then?
+- On December 4 three Playwright gates moved into the build job. Three weeks later the same job takes a median 662 seconds, about nine times longer, and the worker caught it from run data alone.
+- What did it propose?
+- Run the 324-second capture gate beside the build and let deploy wait for both: median wall time 680 seconds down to a projected 440. The catch is 13% more billed time, and the number is a model, not a trial.
+- Did anyone take it?
+- Zero of two. The checkout fix expired unread, the capture-gate issue has no comments, and docs.yml still runs everything in one job.
+- What can't this tell us?
+- Whether the projection holds or why nobody picked it up. An expired issue is a missed decision, not a wrong one. From docs to the server and data layer.
+
+#### Steps
+
+- Baseline: one bar for November 13, the build job's median 72 seconds over 20 runs, measured for #20815. The card shows the worker's gate: file only when a change saves at least 60 seconds or 15% of the median.
+- The 19 successful runs of December 6–8 slide in as stacked bars (browser install, media gate, capture gate, everything else); median line at 662 seconds, about 9× the baseline. Two runs break past 1000 seconds because browser install took 1357 and 2135 seconds.
+- Everything but the capture gate dims; below the chart, wall time today (680 s) sits over the projection with the capture gate in its own job (440 s, −233 s), labelled modelled, with billed time +13%.
+- Adopted in the window: 0 of 2. #20815 closed not planned by expiry on November 27; #22341 open with no comments, expiring December 23; docs.yml lines 42, 65 and 87 show neither change applied.
+- Limits: the saving is a projection, timings are the worker's own reading of the Actions jobs API, most of 1,703 runs were gated no-ops, and why nobody acted is not recorded.
+
+#### Reading
+
+deck
+
+#### Visualization
+
+slide-type: data
+analytical-intent: comparison, part-to-whole, uncertainty
+narrative-pattern: contrast, reveal
+techniques: stacked-bar, bar-chart, code-listing
+composition: superposed
+animation: progressive-reveal, staged-transition
+devices: reference-line, highlight, direct-labels, annotation, evidence-drill
+continuity: the same seconds axis holds the November baseline, the December runs and the projection, so the ninefold growth and the 233-second saving are read on one scale
+
+#### Evidence
+
+verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
+config: .github/workflows/self-care-docs-build-time-investigator.md
+data: public/cracktro/refresh/docs-build-time-investigator.md
 
 ### Server and data {#server-and-data}
 
