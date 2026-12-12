@@ -1,20 +1,7 @@
 {
  "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
- "next_category": "Astro documentation generation",
+ "next_category": "reusable dashboard generation",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-12T11:34:06Z",
-   "worker_run_id": "48968900599",
-   "correlation_id": "48968513175-5981",
-   "category": "artifact transfer and Pages packaging",
-   "evidence_run_ids": [
-    "48955669657",
-    "48955561703",
-    "48946222763"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged since 09:53Z). Window: latest 20 completed docs.yml runs 48955669657 (push, 8dab766, 2026-12-12T09:04:27Z) .. 48691088881 (push, 8534de1) [truncated]"
-  },
   {
    "evaluated_at": "2026-12-12T11:53:41Z",
    "worker_run_id": "48970635844",
@@ -468,7 +455,7 @@
     "48710832606"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 48995000705 .. 48710832606 unchanged (latest 20 completed; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures); live check 19:17Z: main cd76073 equals source_sha, no new docs.yml run. Capture step median 317 s (47 pct of exec median 671 s) stays inside OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z); duplicate, not re-proposed. Code read: the capture spec beforeAll (tests/e2e/docs-dashboard-capture.spec.mjs) calls startDashboardPagesPreview -> prepareDashboardPages (second buildDashboardSite in the same job, same work as Build synthetic enterprise demo, demo_s median 2 s, so at most ~2 s) plus a cold go build of ./cmd/cao-dashboard whose duration is unmeasured (job logs HTTP 403 DIFC). Site-reuse saving <60 s and <15 pct: not actionable. No suggestion; next category artifact transfer and Pages packaging."
+   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 48995000705 .. 48710832606 unchanged (latest 20 completed; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures); live check 19:17Z: main cd76073 equals source_sha, no new do [truncated]"
   },
   {
    "evaluated_at": "2026-12-12T19:33:08Z",
@@ -628,6 +615,32 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window: latest 20 completed docs.yml runs 48995000705 (push, cd76073, 2026-12-12T16:01:57Z) .. 48710832606 (push, a238aa3); 16 success analysed; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures; no in-progress run; only queued run 37642403569 (outside window). Live 21:35Z: main cd76073 equals source_sha; root lock hash b43f8e33 matches live exact key (created 2026-12-09T11:03:23Z, 215.45 MiB); post-Setup-Node 0-1 s in all 16 runs (exact-key hit inferred from Jobs API timings). Recomputed from stored run_timings: setup-node 3 + install 11.5 + setup-go 8 = 24 s median (p90 29) = 3.6 pct of exec median 671 s; Playwright median 41 s (39.5 excluding 2 tails 336 s and 1467 s; tails unattributed, job logs HTTP 403 DIFC, not retried); combined 65 s = 9.7 pct; 60 s and 15 pct (100.65 s) gates unmet. Cache cannot remove setup-node, npm extraction, or the --with-deps apt step. Dashboard lock still outside cache-dependency-path: no speed effect in window (both installs restored from one entry). No suggestion; next category Astro documentation generation."
+  },
+  {
+   "evaluated_at": "2026-12-12T22:17:14Z",
+   "worker_run_id": "49033104506",
+   "correlation_id": "49032668727-6013",
+   "category": "Astro documentation generation",
+   "evidence_run_ids": [
+    "48995000705",
+    "48992077957",
+    "48987408060",
+    "48987363378",
+    "48935880548",
+    "48901527734",
+    "48901428457",
+    "48873413550",
+    "48811585137",
+    "48784127470",
+    "48721164960",
+    "48710832606",
+    "48936473387",
+    "48946222763",
+    "48955561703",
+    "48955669657"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged since 20:35Z). Window 48995000705 .. 48710832606 (latest 20 completed; 16 success; cancelled excluded; no failures). Live 22:16Z: main cd76073 equals source_sha; docs.yml run list identical to window; no in-progress run. Stored run_timings recomputed: Build documentation median 21.5 s, nearest-rank p90 24 s (n 16) = 3.2 pct of exec median 671 s; spot check 48995000705 Jobs API Build documentation 16:02:58-16:03:18Z (20 s) matches row. Full step removal saves at most 21.5 s, below the 60 s gate and the 100.65 s 15 pct gate; removal is also unsafe while deploy consumes dist/. No new docs-build issue; #22341 still OPEN, 0 comments, unchanged (not re-proposed)."
   }
  ],
  "docs_cache_model": {
@@ -1411,9 +1424,9 @@
   "note": "Corrects the 0-of-16 avoidable-rebuild wording: d7200f9 (46083736881) matched only */aw.yml; no shared/** push in window; e895f23 matched package.json and docs/** (build-consumed). Run-level createdAt equals startedAt for waiting runs, so queue must be measured as run created to build job started, not run-level startedAt."
  },
  "compaction": {
-  "at": "2026-12-12T21:35:37Z",
-  "worker_run_id": "49028719028",
-  "note": "kept 30 evaluations; dropped oldest; truncated outcomes older than the newest 8"
+  "at": "2026-12-12T22:17:14Z",
+  "worker_run_id": "49033104506",
+  "note": "kept 30 evaluations; dropped oldest; truncated outcomes older than the newest 8 to 300 chars"
  },
  "live_entry_last_accessed": "2026-12-03T14:23:40Z (gh cache list at worker 47125580570; main key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B)",
  "avoidable_rebuild_resolution": {
@@ -1483,9 +1496,9 @@
   "spot_check": "46583838322 Build documentation 05:34:20-05:34:35Z"
  },
  "astro_category_last_checked": {
-  "evaluated_at": "2026-12-12T20:35:00Z",
-  "worker_run_id": "49022797305",
-  "correlation_id": "49022313414-6008",
+  "evaluated_at": "2026-12-12T22:17:14Z",
+  "worker_run_id": "49033104506",
+  "correlation_id": "49032668727-6013",
   "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
   "window": "48995000705 .. 48710832606 (latest 20 completed; 16 success; cancelled excluded; no failures)",
   "build_docs_s": {
