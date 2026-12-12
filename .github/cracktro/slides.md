@@ -1154,20 +1154,53 @@ devices: highlight, annotation, direct-labels, evidence-drill
 verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
 config: .github/workflows/self-care-specs-maintainer.md
 
-### The glossary grew by 105 lines and only accepts terms backed by two sources {#glossary}
+### 26 terms joined the glossary in a month, each cited to two sources {#glossary}
 
 #### Summary
 
-The glossary worker opened 16 draft PRs and 13 merged, adding 105 lines and deleting 1, under a rule that each term needs two sources.
+The glossary worker opened 16 draft PRs and 13 merged, a median 8.5 hours after opening, adding 26 terms to docs/glossary.md; each term's PR cites a normative definition and an implementation use.
 
 #### Keywords
 
-CAO, Docs and discoverability, self-care-glossary, Clickable explorer
+CAO, Docs and discoverability, self-care-glossary, glossary, two-source rule, normative definition, implementation use, draft PR, allowed-files, max-patch-files, Adoption, Survival gate, Synthetic enterprise demo, Clickable explorer, term card, show evidence
 
 #### Captions
 
-- New CAO terms (native collection, delivery reservation, Git readiness…) appear in code and specs faster than anyone defines them for readers.
-- The glossary worker opened 16 draft PRs and 13 merged, adding 105 lines and deleting 1, under a rule that each term needs two sources.
+- Specs keep coining words: Adoption, Survival gate, Run bundle. Where does a new reader look them up?
+- In docs/glossary.md. In one month the glossary worker added 26 terms through 13 merged draft PRs, a median 8.5 hours from draft to merge.
+- What stops it inventing vocabulary?
+- Line 141 of its prompt: a term needs a normative definition plus an implementation use, or two independent current uses. PR text alone never counts.
+- What does one term look like?
+- #21081 added five Value terms on November 17. Adoption cites specs/value.md section 2.2 and safe_output_adoption.go, and its definition is still there at the pinned commit.
+- Does it always get it right?
+- No. Three PRs closed unmerged proposed six terms; Synthetic enterprise demo landed on its third try, four never landed, and nothing measures whether readers use the glossary.
+
+#### Steps
+
+- Rule: line 141 admits a term only with a normative definition plus an implementation use, or two independent uses; PR text alone never counts. The term card shows the two empty source slots every term must fill.
+- Terms: 13 merged PRs, one row each by merge date, add 26 terms as buttons, +105/−1 lines, median 8.5 hours from draft to merge. #21394 only revised one existing definition. Pick any term to open its card.
+- Example: #21081 added five Value terms on November 17. Adoption's card shows its definition at the pinned SHA and its two sources: specs/value.md §2.2 and safe_output_adoption.go.
+- Limits: Synthetic enterprise demo landed on the third try after #20713 and #21218 closed. 3 closed PRs proposed 6 terms and 4 never landed, reasons not read. 1 issue closed not planned, 2 failure reports, no measure of glossary readers.
+
+#### Reading
+
+deck
+
+#### Visualization
+
+slide-type: data
+analytical-intent: part-to-whole, temporal
+narrative-pattern: overview-to-detail, accumulation
+techniques: unit-chart, timeline, table
+composition: panels
+animation: progressive-reveal
+devices: highlight, direct-labels, evidence-drill
+continuity: the rule strip stays fixed while term chips appear by merge date; selecting a chip fills the card's two source slots the rule left empty
+
+#### Evidence
+
+verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
+config: .github/workflows/self-care-glossary.md
 
 ### Five agent-discoverability reports, each superseding the last, and no fix PR {#agent-discoverability}
 
