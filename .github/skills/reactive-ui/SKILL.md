@@ -71,13 +71,13 @@ Example: the Repository maintenance (`#page-maintenance`) view filters `upgrade-
 Use `dashboard/site/src/reactive.js` for state-driven updates:
 
 - `state` owns mutable local state; use its functional setter when the next value depends on the current value.
-- `derived` computes values from reactive dependencies. Dispose it when its owner is removed.
+- `derived` computes values from reactive dependencies. Pass `{ signal }` (typically `scope.signal`) so it stops with its owner, or call `dispose()` when the owner is removed.
 - `effect` performs the smallest DOM update needed from reactive state. Stop the handle when work is complete or the owner is removed.
 - `render(root, update, { signal }?)` renders reactive output into an isolated shadow tree and morphs it into an owned root with the fewest mutations, preserving focus, scroll position, and control state without hand-written diffing. Prefer it over a raw `effect` plus `replaceChildren` whenever a component's entire visible output is a function of its reactive state, as in `dashboard/site/src/components/animated-number.js`, `factory-station.js`, and `factory-header.js`.
 - `onCleanup` removes listeners, observers, timers, and other resources created by an effect.
 - `batch` groups related writes so dependents observe one consistent final state.
 - `untracked` reads reactive state without registering it as a dependency of the running effect. Use it for incidental bookkeeping reads, not to hide dependencies needed for updates.
-- Pass an `AbortSignal` to effects whose lifetime follows a page, view, request, or asynchronous operation. Use `createFactoryScope()` from `dashboard/site/src/components/factory-elements.js` to obtain that signal and bind it to detachment of an owned root instead of writing a bespoke `MutationObserver`/`wasConnected` pair; every new element should stop its effects and requests once its root leaves the document.
+- Pass an `AbortSignal` to effects whose lifetime follows a page, view, request, or asynchronous operation. Use `createFactoryScope()` from `dashboard/site/src/components/factory-elements.js` to obtain that signal and bind it to detachment of an owned root instead of writing a bespoke `MutationObserver`/`wasConnected` pair; pass `createFactoryScope({ signal })` to chain the scope to a parent request or view lifetime. Every new element should stop its effects and requests once its root leaves the document.
 - Use stable keyed rendering from `dashboard/site/src/dom.js` for changing collections; do not rebuild an entire view when only state or list membership changed.
 - Do not put source derivation, querying, or business rules in effects. Perform those operations in Dashboard Language or the data worker and react only to their results.
 
@@ -92,7 +92,7 @@ Use `dashboard/site/src/reactive.js` for state-driven updates:
 
 ## Styles and Primer
 
-- Put dashboard component styles in the focused `dashboard/site/src/styles-*.js` modules composed by `styles-primer.js`; `styles.js` remains the shared minified stylesheet entry point. Preserve composition order and keep responsive and accessibility overrides last. Do not add inline styles or element-local style injection for ordinary views.
+- Put dashboard component styles in the focused `dashboard/site/src/styles-*.js` modules composed by `styles-primer.js` (feature modules such as `styles-first-load.js` and `styles-overview-grid.js` are composed by their owning module); `styles.js` remains the shared minified stylesheet entry point. Notification toast styles live in `styles-notifications.js`, deliberately outside `primerStyles`: the build appends them to the eager stylesheet, and unbuilt pages receive them from `notification-service.js` through `notificationStylesheet()`. Preserve composition order and keep responsive and accessibility overrides last. Do not add inline styles or element-local style injection for ordinary views.
 - Preserve the built-site split in `styles-primer.js`: `eagerPrimerStyles` supplies startup styles, while `deferredFeatureStyles` supplies chart and feature styles and `deferredPrimerStyles` repeats responsive and accessibility overrides after them. The build derives deferred selector classes from `deferredFeatureStyles`; `deferred-styles.js` requests the stylesheet when matching content renders or during idle prefetch. Unbuilt pages inline the complete stylesheet.
 - Reuse existing classes and CSS custom properties before adding selectors or tokens.
 - Follow the established Primer visual language: system font stack, semantic canvas/foreground/border/accent/status tokens, Octicons, six-pixel control radii, restrained elevation, compact spacing, and visible focus rings.
