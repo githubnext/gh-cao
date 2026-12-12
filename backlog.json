@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "48902245100",
+  "run_id": "48936821575",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "One proposal: singleton conditional latest-release reads for the existing stable compiler fixture. No activity generator changes. Next run should alternate to realism.",
+  "last_kind": "realism",
+  "notes": "One proposed feature: regularize excess agent-phase requests over root turns for successful high-volume traces. Next run should alternate to API surface.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -712,22 +712,28 @@
       "priority": 90,
       "status": "blocked",
       "pr": null,
-      "evidence": "Agent-phase proxy usage counts are not a root-only ownership fit.",
-      "run_id": "48574495947",
+      "evidence": "Fresh successful subset is still only two pull_request workflow cohorts; p50/p95 17/43 vs 12/30. Agent-phase request rates are not root-only ownership.",
+      "run_id": "48936821575",
       "latest_comparison": {
-        "run_id": "48574495947",
-        "sample_size": 18,
+        "run_id": "48936821575",
+        "sample_size": 41,
         "source": {
-          "p50": 18,
-          "p95": 40.15
+          "p5": 5,
+          "p25": 13,
+          "p50": 17,
+          "p75": 31,
+          "p95": 43
         },
         "simulator": {
+          "p5": 5,
+          "p25": 8,
           "p50": 12,
+          "p75": 18,
           "p95": 30
         },
-        "deviation": {
-          "p50": -0.33333,
-          "p95": -0.2528
+        "relative_deviation": {
+          "p50": -0.2941,
+          "p95": -0.3023
         }
       }
     },
@@ -977,22 +983,32 @@
       "id": "assistant-turn-workload-cohorts",
       "kind": "realism",
       "title": "Validate uas turn count success across workload cohorts",
-      "status": "todo",
+      "status": "done",
       "priority": 80,
-      "pr": null,
-      "run_id": "48902245100",
-      "evidence": "Newest window has 17 matched successful Copilot root traces: p50/p95 12/18.8 versus synthetic 12/26 (+38.3% at p95). Prior diagnostic window had higher observed p95, so condition on workload before retuning.",
+      "pr": "[simulator-realism] Calibrate assistant turns for high-volume successful sessions",
+      "run_id": "48936821575",
+      "evidence": "Fresh high-volume Copilot cohort (n=16), regularized with 10 retained observations. Workload-matched excess-request median improves from 4 to 6 (observed 6); discrete KS 0.3875 to 0.1490. Wider turn marginal still tracks unresolved request-volume mix.",
       "latest_comparison": {
-        "sample_size": 17,
+        "run_id": "48936821575",
+        "sample_size": 41,
         "source": {
-          "p50": 12,
-          "p95": 18.8
+          "p5": 5,
+          "p25": 11,
+          "p50": 17,
+          "p75": 24,
+          "p95": 35
         },
         "simulator": {
-          "p50": 12,
-          "p95": 26
+          "p5": 4,
+          "p25": 8,
+          "p50": 11,
+          "p75": 16,
+          "p95": 25
         },
-        "run_id": "48902245100"
+        "relative_deviation": {
+          "p50": -0.3529,
+          "p95": -0.2857
+        }
       },
       "previous_comparison": {
         "sample_size": 16,
@@ -1005,43 +1021,60 @@
           "p95": 26
         },
         "notes": "Existing conditional model was not retuned; two observed cohorts differ substantially in request workload."
-      }
+      },
+      "outcome": "proposed"
     },
     {
       "id": "tool-call-scope-cohorts",
       "kind": "realism",
       "title": "Validate uas tool calls per session all agents across workload cohorts",
       "status": "todo",
-      "priority": 77,
+      "priority": 86,
       "pr": null,
-      "run_id": "48707141212",
-      "evidence": "All-agent tool starts include child work; synthetic only emits root tool starts. Observed root-only p95 is 53.15.",
+      "run_id": "48936821575",
+      "evidence": "All-agent paired count p50/p95 38/57 vs synthetic root-only 27/45. Root-only observed 33/47. Separate child-agent and request-workload effects.",
       "latest_comparison": {
-        "sample_size": 26,
+        "run_id": "48936821575",
+        "sample_size": 41,
         "source": {
-          "p50": 27,
-          "p95": 52
+          "p5": 12,
+          "p25": 24,
+          "p50": 38,
+          "p75": 44,
+          "p95": 57
         },
         "simulator": {
+          "p5": 8,
+          "p25": 15,
           "p50": 27,
+          "p75": 34,
           "p95": 45
         },
-        "notes": "Synthetic root only; earlier deviation retained in separate distribution evidence. Verify child-agent cohort heterogeneity before modeling child calls."
+        "relative_deviation": {
+          "p50": -0.2895,
+          "p95": -0.2105
+        }
       },
       "root_only_comparison": {
-        "run_id": "48574495947",
-        "sample_size": 18,
+        "run_id": "48936821575",
+        "sample_size": 41,
         "source": {
-          "p50": 26.5,
-          "p95": 53.45
+          "p5": 12,
+          "p25": 24,
+          "p50": 33,
+          "p75": 40,
+          "p95": 47
         },
         "simulator": {
-          "p50": 24,
-          "p95": 41.4
+          "p5": 8,
+          "p25": 15,
+          "p50": 27,
+          "p75": 34,
+          "p95": 45
         },
-        "deviation": {
-          "p50": -0.09434,
-          "p95": -0.22544
+        "relative_deviation": {
+          "p50": -0.1818,
+          "p95": -0.0426
         }
       }
     },
@@ -1083,24 +1116,30 @@
       "title": "Validate residual session AIC gap after workload calibration",
       "status": "blocked",
       "priority": 92,
-      "evidence": "23 matched successful Copilot attempts, observed/synthetic p50 5.022/1.532, p95 10.825/12.166. Median remains low in this narrow cohort; keep the workload calibration blocker.",
+      "evidence": "Fresh successful cohort median 5.797 vs synthetic 1.520; do not generalize from two workflows or conflate agent-phase inference AIC with complete run AIC.",
       "blocked_by": "session-proxy-aic-cohorts",
       "pr": null,
-      "run_id": "48574495947",
+      "run_id": "48936821575",
       "latest_comparison": {
-        "run_id": "48574495947",
-        "sample_size": 18,
+        "run_id": "48936821575",
+        "sample_size": 41,
         "source": {
-          "p50": 5.2977,
-          "p95": 14.6955
+          "p5": 0.824,
+          "p25": 3.954,
+          "p50": 5.797,
+          "p75": 11.32,
+          "p95": 13.669
         },
         "simulator": {
-          "p50": 1.5196,
-          "p95": 11.6557
+          "p5": 0.651,
+          "p25": 0.875,
+          "p50": 1.52,
+          "p75": 5.11,
+          "p95": 11.66
         },
-        "deviation": {
-          "p50": -0.71316,
-          "p95": -0.20685
+        "relative_deviation": {
+          "p50": -0.7378,
+          "p95": -0.147
         }
       }
     },
@@ -1110,24 +1149,30 @@
       "title": "Recheck the residual session output-token median after workload calibration",
       "status": "blocked",
       "priority": 92,
-      "evidence": "23 matched successful Copilot attempts, observed/synthetic p50 58664.0/27279, p95 137169.6/91486. Median and upper tail remain below the matched cohort; do not retune output without separating workload and proxy duration.",
+      "evidence": "Fresh median 53,677 vs synthetic 26,944; distinguish request-volume and session output-rate effects before another retune.",
       "blocked_by": "proxy-session-latency-cohorts",
       "pr": null,
-      "run_id": "48574495947",
+      "run_id": "48936821575",
       "latest_comparison": {
-        "run_id": "48574495947",
-        "sample_size": 18,
+        "run_id": "48936821575",
+        "sample_size": 41,
         "source": {
-          "p50": 59425,
-          "p95": 128990.8
+          "p5": 3970,
+          "p25": 44133,
+          "p50": 53677,
+          "p75": 74050,
+          "p95": 110639
         },
         "simulator": {
+          "p5": 5672,
+          "p25": 15767,
           "p50": 26944,
-          "p95": 91989.2
+          "p75": 43887,
+          "p95": 92051
         },
-        "deviation": {
-          "p50": -0.54659,
-          "p95": -0.28685
+        "relative_deviation": {
+          "p50": -0.498,
+          "p95": -0.168
         }
       }
     },
@@ -1345,9 +1390,74 @@
       "evidence": "The dashboard artifact backlog checks created_at against the exact attempt start; the historical simulator only produces attempt 1 and cannot exercise older archives retained under a rerun ID.",
       "kind": "api-surface",
       "status": "todo",
-      "priority": 50,
+      "priority": 75,
       "pr": null,
-      "run_id": "48902245100"
+      "run_id": "48936821575"
+    },
+    {
+      "id": "root-paired-tool-wall-workloads",
+      "kind": "realism",
+      "pr": null,
+      "title": "Validate root tool wall time by workload and proxy overlap",
+      "status": "todo",
+      "priority": 84,
+      "run_id": "48936821575",
+      "latest_comparison": {
+        "run_id": "48936821575",
+        "sample_size": 41,
+        "source": {
+          "p5": 573,
+          "p25": 1190,
+          "p50": 11951,
+          "p75": 89797,
+          "p95": 165693
+        },
+        "simulator": {
+          "p5": 729,
+          "p25": 1193,
+          "p50": 2333,
+          "p75": 65082,
+          "p95": 198223
+        },
+        "relative_deviation": {
+          "p50": -0.8048,
+          "p95": 0.1963
+        }
+      },
+      "evidence": "Union of timed root tool intervals is not proxy-exclusive. Observed p50 11,951 ms vs synthetic 2,333 ms; stratify overlap and workflow before fitting."
+    },
+    {
+      "id": "assistant-turn-marginal-request-mix",
+      "kind": "realism",
+      "pr": null,
+      "title": "Validate residual assistant-turn marginal by request workload",
+      "status": "blocked",
+      "priority": 81,
+      "blocked_by": "agent-request-tail-cohorts",
+      "run_id": "48936821575",
+      "latest_comparison": {
+        "run_id": "48936821575",
+        "sample_size": 41,
+        "source": {
+          "p5": 5,
+          "p25": 11,
+          "p50": 17,
+          "p75": 24,
+          "p95": 35
+        },
+        "simulator": {
+          "p5": 4,
+          "p25": 8,
+          "p50": 11,
+          "p75": 16,
+          "p95": 25
+        },
+        "relative_deviation": {
+          "p50": -0.3529,
+          "p95": -0.2857
+        }
+      },
+      "evidence": "The success turn marginal remains short after the conditional fit; high-workload mix differs substantially. Recheck after validating the proxy request mix."
     }
   ]
 }

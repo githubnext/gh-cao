@@ -124,5 +124,71 @@
       "value": 0
     },
     "notes": "No recorded queue time in this selected sample; no change to synthetic queue clocks."
+  },
+  "latest_validation": {
+    "run_id": "48936821575",
+    "outcome": "no-change",
+    "fitted_at": "2026-12-12T05:45:05Z",
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "source_repositories": [
+      "One canonical public gh-aw upstream (coordinate omitted)"
+    ],
+    "family": "observed point mass (descriptive, not a generator)",
+    "parameters": {
+      "probabilities": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "quantiles": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 0,
+      "p95": 0
+    },
+    "sample_size": 41,
+    "evidence_window": {
+      "start": "2026-12-11T23:00:00Z",
+      "end": "2026-12-12T06:00:00Z",
+      "basis": "Outward-rounded UTC Actions creation hours of identity-matched completed successful Copilot attempts with timed version-1 UAS root results."
+    },
+    "goodness_of_fit": {
+      "method": "In-sample KS at empirical and fitted jump limits for the unrounded sketch",
+      "value": 0
+    },
+    "simulator": {
+      "seed": 42,
+      "sample_size": 4033,
+      "quantiles_before": {
+        "p5": 0,
+        "p25": 0,
+        "p50": 0,
+        "p75": 0,
+        "p95": 0
+      },
+      "quantiles_after": {
+        "p5": 0,
+        "p25": 0,
+        "p50": 0,
+        "p75": 0,
+        "p95": 0
+      }
+    },
+    "notes": "Whole-second Actions run_started_at minus created_at, milliseconds. Equal clocks do not establish true zero queue delay."
   }
 }

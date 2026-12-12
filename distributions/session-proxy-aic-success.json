@@ -355,5 +355,131 @@
       }
     },
     "notes": "Prior and current evidence windows are unioned as time coverage only; overlapping aggregates are not independent observations."
+  },
+  "window_merge_48936821575": {
+    "run_id": "48936821575",
+    "outcome": "no-change",
+    "fitted_at": "2026-12-12T05:45:05Z",
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "source_repositories": [
+      "One canonical public gh-aw upstream (coordinate omitted)"
+    ],
+    "family": "sample-weighted mixture of bounded empirical quantile sketches",
+    "sample_size": 84,
+    "evidence_window": {
+      "start": "2026-12-08T14:58:39Z",
+      "end": "2026-12-12T06:00:00Z",
+      "basis": "Only non-overlapping windows of comparable grain; older raw observations unavailable."
+    },
+    "retained_window_union": [
+      {
+        "start": "2026-12-08T14:58:39Z",
+        "end": "2026-12-09T06:00:22Z"
+      },
+      {
+        "start": "2026-12-11T23:00:00Z",
+        "end": "2026-12-12T06:00:00Z"
+      }
+    ],
+    "parameters": {
+      "previous_fit": "rolling_fit",
+      "previous_weight": 0.511905,
+      "new_component": {
+        "probabilities": [
+          0,
+          0.05,
+          0.25,
+          0.5,
+          0.75,
+          0.95,
+          1
+        ],
+        "values": [
+          0.647,
+          0.824,
+          3.954,
+          5.797,
+          11.32,
+          13.669,
+          20.965
+        ],
+        "weight": 0.488095
+      }
+    },
+    "quantiles": {
+      "p5": 0.8519,
+      "p25": 3.0941,
+      "p50": 5.677,
+      "p75": 9.5096,
+      "p95": 13.2489
+    },
+    "goodness_of_fit": null,
+    "notes": "Aggregate sketch merge only. No pooled KS can be reconstructed without older raw observations."
+  },
+  "latest_validation": {
+    "run_id": "48936821575",
+    "outcome": "no-change",
+    "fitted_at": "2026-12-12T05:45:05Z",
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "source_repositories": [
+      "One canonical public gh-aw upstream (coordinate omitted)"
+    ],
+    "family": "bounded empirical inverse CDF (diagnostic)",
+    "parameters": {
+      "probabilities": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "values": [
+        0.647,
+        0.824,
+        3.954,
+        5.797,
+        11.32,
+        13.669,
+        20.965
+      ]
+    },
+    "quantiles": {
+      "p5": 0.824,
+      "p25": 3.954,
+      "p50": 5.797,
+      "p75": 11.32,
+      "p95": 13.669
+    },
+    "sample_size": 41,
+    "evidence_window": {
+      "start": "2026-12-11T23:00:00Z",
+      "end": "2026-12-12T06:00:00Z",
+      "basis": "Outward-rounded UTC Actions creation hours of identity-matched completed successful Copilot attempts with timed version-1 UAS root results."
+    },
+    "goodness_of_fit": {
+      "method": "In-sample KS at empirical and fitted jump limits for the unrounded sketch",
+      "value": 0.1136
+    },
+    "simulator": {
+      "seed": 42,
+      "sample_size": 4033,
+      "quantiles_before": {
+        "p5": 0.651,
+        "p25": 0.875,
+        "p50": 1.52,
+        "p75": 5.11,
+        "p95": 11.66
+      },
+      "quantiles_after": {
+        "p5": 0.651,
+        "p25": 0.875,
+        "p50": 1.52,
+        "p75": 5.11,
+        "p95": 11.66
+      }
+    },
+    "notes": "Sum of recorded per-response agent-phase inference AIC, not cumulative or billable-run AIC."
   }
 }

@@ -1,0 +1,66 @@
+{
+  "run_id": "48936821575",
+  "outcome": "no-change",
+  "fitted_at": "2026-12-12T05:45:05Z",
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "source_repositories": [
+    "One canonical public gh-aw upstream (coordinate omitted)"
+  ],
+  "family": "bounded empirical inverse CDF (diagnostic)",
+  "parameters": {
+    "probabilities": [
+      0,
+      0.05,
+      0.25,
+      0.5,
+      0.75,
+      0.95,
+      1
+    ],
+    "values": [
+      461,
+      573,
+      1190,
+      11951,
+      89797,
+      165693,
+      219705
+    ]
+  },
+  "quantiles": {
+    "p5": 573,
+    "p25": 1190,
+    "p50": 11951,
+    "p75": 89797,
+    "p95": 165693
+  },
+  "sample_size": 41,
+  "evidence_window": {
+    "start": "2026-12-11T23:00:00Z",
+    "end": "2026-12-12T06:00:00Z",
+    "basis": "Outward-rounded UTC Actions creation hours of identity-matched completed successful Copilot attempts with timed version-1 UAS root results."
+  },
+  "goodness_of_fit": {
+    "method": "In-sample KS at empirical and fitted jump limits for the unrounded sketch",
+    "value": 0.2178
+  },
+  "simulator": {
+    "seed": 42,
+    "sample_size": 4033,
+    "quantiles_before": {
+      "p5": 729,
+      "p25": 1193,
+      "p50": 2333,
+      "p75": 65082,
+      "p95": 198223
+    },
+    "quantiles_after": {
+      "p5": 729,
+      "p25": 1193,
+      "p50": 2333,
+      "p75": 65082,
+      "p95": 198223
+    }
+  },
+  "notes": "Union of timed root-agent tool start/completion intervals. Proxy overlap is NOT subtracted, so this is not the exclusive tool wall-time metric."
+}

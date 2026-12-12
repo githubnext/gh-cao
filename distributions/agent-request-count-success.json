@@ -335,5 +335,131 @@
       }
     },
     "notes": "Prior and current evidence windows are unioned as time coverage only; overlapping aggregates are not independent observations."
+  },
+  "window_merge_48936821575": {
+    "run_id": "48936821575",
+    "outcome": "no-change",
+    "fitted_at": "2026-12-12T05:45:05Z",
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "source_repositories": [
+      "One canonical public gh-aw upstream (coordinate omitted)"
+    ],
+    "family": "sample-weighted mixture of bounded empirical quantile sketches",
+    "sample_size": 83,
+    "evidence_window": {
+      "start": "2026-12-08T17:00:15Z",
+      "end": "2026-12-12T06:00:00Z",
+      "basis": "Only non-overlapping windows of comparable grain; older raw observations unavailable."
+    },
+    "retained_window_union": [
+      {
+        "start": "2026-12-08T17:00:15Z",
+        "end": "2026-12-09T06:00:22Z"
+      },
+      {
+        "start": "2026-12-11T23:00:00Z",
+        "end": "2026-12-12T06:00:00Z"
+      }
+    ],
+    "parameters": {
+      "previous_fit": "rolling_fit",
+      "previous_weight": 0.506024,
+      "new_component": {
+        "probabilities": [
+          0,
+          0.05,
+          0.25,
+          0.5,
+          0.75,
+          0.95,
+          1
+        ],
+        "values": [
+          4,
+          5,
+          13,
+          17,
+          31,
+          43,
+          56
+        ],
+        "weight": 0.493976
+      }
+    },
+    "quantiles": {
+      "p5": 5.672,
+      "p25": 11.8009,
+      "p50": 17.5701,
+      "p75": 27.7312,
+      "p95": 39.9645
+    },
+    "goodness_of_fit": null,
+    "notes": "Aggregate sketch merge only. No pooled KS can be reconstructed without older raw observations."
+  },
+  "latest_validation": {
+    "run_id": "48936821575",
+    "outcome": "no-change",
+    "fitted_at": "2026-12-12T05:45:05Z",
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "source_repositories": [
+      "One canonical public gh-aw upstream (coordinate omitted)"
+    ],
+    "family": "bounded empirical inverse CDF (diagnostic)",
+    "parameters": {
+      "probabilities": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "values": [
+        4,
+        5,
+        13,
+        17,
+        31,
+        43,
+        56
+      ]
+    },
+    "quantiles": {
+      "p5": 5,
+      "p25": 13,
+      "p50": 17,
+      "p75": 31,
+      "p95": 43
+    },
+    "sample_size": 41,
+    "evidence_window": {
+      "start": "2026-12-11T23:00:00Z",
+      "end": "2026-12-12T06:00:00Z",
+      "basis": "Outward-rounded UTC Actions creation hours of identity-matched completed successful Copilot attempts with timed version-1 UAS root results."
+    },
+    "goodness_of_fit": {
+      "method": "In-sample KS at empirical and fitted jump limits for the unrounded sketch",
+      "value": 0.0777
+    },
+    "simulator": {
+      "seed": 42,
+      "sample_size": 4033,
+      "quantiles_before": {
+        "p5": 5,
+        "p25": 8,
+        "p50": 12,
+        "p75": 18,
+        "p95": 30
+      },
+      "quantiles_after": {
+        "p5": 5,
+        "p25": 8,
+        "p50": 12,
+        "p75": 18,
+        "p95": 30
+      }
+    },
+    "notes": "Distinct successful keyed agent-phase proxy records, excluding routing classification and other phases. Not an ownership claim."
   }
 }
