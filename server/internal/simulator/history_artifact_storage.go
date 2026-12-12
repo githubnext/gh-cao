@@ -72,7 +72,7 @@ func (s Scenario) serveHistoryArtifactStorage(w http.ResponseWriter, r *http.Req
 		writeHistoryRunsError(w, http.StatusMethodNotAllowed, "Method Not Allowed")
 		return
 	}
-	if _, expired := s.History.historyArchiveExpiry(run); expired {
+	if _, _, expired := s.historyArtifactTimes(run); expired {
 		writeHistoryArtifactExpired(w, artifact)
 		return
 	}
