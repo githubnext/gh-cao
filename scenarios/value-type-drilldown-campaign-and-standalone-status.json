@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "value-type-drilldown-campaign-and-standalone-status",
+  "area": "value",
+  "task": "On Value open the Campaign and Standalone workflow type drilldowns, then the status drilldowns, and compare entry counts with the Value summary",
+  "persona": "Engineering director reviewing which value entries lack evidence",
+  "expected": "Type and status drilldowns list the same 3 campaign and 3 standalone entries as the summary, with honest insufficient/no-result evidence states",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "value-entries-by-type-and-status",
+    "path": "value-summary-to-type-to-status-routes",
+    "data_condition": "campaigns-disabled-no-value-pipeline"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "value-campaign-status-default",
+  "status": "active",
+  "created_run_id": "48938652262",
+  "runs": [
+    {
+      "run_id": "48938652262",
+      "source_sha": "9609091e30373945231f841c04d1dfc57669c9c6",
+      "evaluated_at": "2026-12-12-06-25-00",
+      "outcome": "expected-empty",
+      "note": "3 campaign (Insufficient) and 3 standalone (No result to compare) entries match the summary across type and status routes; workflow value movement source unavailable by design (no Value pipeline in simulator); no error spans."
+    }
+  ]
+}
