@@ -990,20 +990,56 @@ devices: annotation, highlight, reference-line, direct-labels, evidence-drill
 verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
 config: .github/workflows/self-care-accessibility-checker.md
 
-### Seventeen hundred brand-check runs, thirty-two failure reports, one merged PR {#primer-brand-checker}
+### 1,705 brand-check runs, one merged PR: most give-ups blame the test gate, not the brand {#primer-brand-checker}
 
 #### Summary
 
-The Primer brand worker ran 1,705 times in the window, filed 32 failure reports and merged 1 PR (#21552, +8/-8 in 5 files); its 37 all-time branding PRs show earlier output.
+From November 11 to December 11 the Primer brand worker was dispatched 1,705 times: 524 runs succeeded, 458 failed and 723 were cancelled. One run opened a PR that merged, #21552, which raised eight 10px captions to Primer's 12px caption size. The worker filed 32 failure reports; 16 say the required dashboard validation could not pass in the runner, and the prompt forbids a PR when any validation command fails. The merged PR reported the same end-to-end gap in its body. Merged branding PRs fell from 25 in September to 1 in November.
 
 #### Keywords
 
-CAO, Rendered experience, self-care-primer-brand-checker, Dense canvas grid
+CAO, Rendered experience, self-care-primer-brand-checker, Primer brand, brand guidance, typography, caption size, validation gate, end-to-end tests, report incomplete, failure report, concurrency, cancel-in-progress, cancelled runs, contact sheet, Dense canvas grid, show evidence
 
 #### Captions
 
-- Dashboard visuals drift away from current Primer brand guidance.
-- The Primer brand worker ran 1,705 times in the window, filed 32 failure reports and merged 1 PR (#21552, +8/-8 in 5 files); its 37 all-time branding PRs show earlier output.
+- If accessibility fixes land so often, what about brand fixes?
+- Almost none land. The Primer brand worker was dispatched 1,705 times in a month, and one run produced a PR that merged.
+- Where did all those runs go?
+- Most never finished. 723 were cancelled at around 19 minutes, which fits the config: one run per target, and a new dispatch every 20 minutes replaces the one still working.
+- And the runs that did finish?
+- When they give up, they say why. Half of the 32 failure reports say a fix was ready but the test gate could not pass in the runner, and the prompt allows no PR unless every check passes.
+- So what was the one that got through?
+- A small type fix: eight 10-pixel captions raised to Primer's 12-pixel caption size, merged in two hours. Its own description admits the browser tests were not fully green either.
+- What does that tell us?
+- Brand output fell from 25 merged PRs in September to one in November. The blocker the reports name is the runner, not the brand. On to the words that explain the product: the docs band.
+
+#### Steps
+
+- Contact sheet: one cell per run, one row per UTC day, one column per 20-minute slot; 1,705 dispatches November 11 to December 11 (none December 4–8): 524 succeeded, 458 failed, 723 cancelled.
+- Cancelled runs light up: 723, median 19.2 minutes. One concurrency group per target with cancel-in-progress and a dispatch about every 20 minutes, so a new dispatch likely cancels the run still working.
+- 32 failure reports circled on the runs that filed them: 16 say the validation gate could not pass in the runner, 5 that Primer guidance was unavailable, 11 are timeouts or startup failures. The prompt forbids a PR when any validation command fails.
+- The one keeper: run 45744950711 on November 26 opened PR #21552, eight 10px captions raised to Primer's 12px caption size, merged in 2 hours 20 minutes; its body says test:e2e was not fully green in the runner.
+- Limits: 36 Primer-branding PRs all time, 34 merged: 25 in September, 8 in October, 1 in November, none in December. Runs are not work; reasons are agent-declared and the cancellation cause is inferred from config.
+
+#### Reading
+
+deck
+
+#### Visualization
+
+slide-type: data
+analytical-intent: part-to-whole, temporal, distribution
+narrative-pattern: overview-to-detail, contrast, anomaly
+techniques: unit-chart, calendar-heatmap, stacked-bar, bar-chart, code-listing
+composition: dashboard
+animation: progressive-reveal, staged-transition
+devices: annotation, highlight, direct-labels, perspective, evidence-drill
+continuity: the contact sheet stays fixed while each step dims everything but one outcome, then the history card zooms out to all time
+
+#### Evidence
+
+verified: e1f901e0d787aeea6f51c3172fcecb0ce17ee848 2026-12-11
+config: .github/workflows/self-care-primer-brand-checker.md
 
 ### Docs and discoverability {#docs-and-discoverability}
 
