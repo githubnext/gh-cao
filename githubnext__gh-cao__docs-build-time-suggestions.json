@@ -1,20 +1,7 @@
 {
  "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
- "next_category": "reusable dashboard generation",
+ "next_category": "scheduling, concurrency, and avoidable rebuilds",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-12T10:35:04Z",
-   "worker_run_id": "48963485234",
-   "correlation_id": "48963136255-5978",
-   "category": "dependency installation and caching",
-   "evidence_run_ids": [
-    "48955669657",
-    "48955561703",
-    "48946222763"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged). Window unchanged: 48955669657 .. 48691088881 (latest 20 completed; 16 success analysed; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures). Dependency phase (setup-node + install + setup-go + Playwright install + post) median 62.5 s p90 357 s ="
-  },
   {
    "evaluated_at": "2026-12-12T10:52:46Z",
    "worker_run_id": "48965159778",
@@ -600,6 +587,32 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 48995000705 .. 48710832606 (latest 20 completed; 16 success analysed; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures). Live 20:34Z: main cd76073 equals source_sha; docs.yml run list identical to window (newest 48995000705 16:01:57Z; none in progress). Recomputed stored run_timings: Build documentation median 21.5 s p90 24 s (n 16; push 22 s, schedule 15.5 s) = 3.2 pct of exec median 671 s. Ceiling: whole step removal saves at most 21.5 s, below the 60 s gate and the 15 pct gate of 100.65 s; no change can satisfy either. Spot check 48995000705 Jobs API: Build documentation 16:02:58-16:03:18Z (20 s). Check documentation media (164-185 s) is outside this category and keeps its prior not-proposed verdict tied to OPEN #22341. Not proposed; no issue."
+  },
+  {
+   "evaluated_at": "2026-12-12T20:54:16Z",
+   "worker_run_id": "49024567618",
+   "correlation_id": "49024038538-6009",
+   "category": "reusable dashboard generation",
+   "evidence_run_ids": [
+    "48995000705",
+    "48992077957",
+    "48987408060",
+    "48987363378",
+    "48955669657",
+    "48955561703",
+    "48946222763",
+    "48936473387",
+    "48935880548",
+    "48901527734",
+    "48901428457",
+    "48873413550",
+    "48811585137",
+    "48784127470",
+    "48721164960",
+    "48710832606"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable: duplicate of OPEN #22341 (move capture gate to parallel job; 0 comments, updatedAt 2026-12-09T00:56:44Z, unchanged; not re-proposed). Window: latest 20 completed docs.yml runs 48995000705 (push, cd76073, 2026-12-12T16:01:57Z) .. 48710832606 (push, a238aa3); 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures; no in-progress run; queued 37642403569 outside window. Live 20:52Z: main cd76073 equals source_sha. Jobs API re-read: capture median 317 s (p90 374, n 16) = 48 pct of build median 656.5 s; demo step median 2 s; capture sub-step and Go build split unmeasured (job logs HTTP 403). Next category: scheduling, concurrency, and avoidable rebuilds."
   }
  ],
  "docs_cache_model": {
@@ -1236,9 +1249,9 @@
   "verdict": "not actionable; re-open only if Pages reuse can be proven commit-correct or build_docs median exceeds about 13 s with repeated runs"
  },
  "dashboard_generation_last_checked": {
-  "evaluated_at": "2026-12-12T19:19:34Z",
-  "worker_run_id": "49014852111",
-  "correlation_id": "49014401702-6004",
+  "evaluated_at": "2026-12-12T20:54:16Z",
+  "worker_run_id": "49024567618",
+  "correlation_id": "49024038538-6009",
   "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
   "window": "48995000705 .. 48710832606 (latest 20 completed; 16 success; cancelled excluded; no failures)",
   "capture_s": {
@@ -1246,13 +1259,8 @@
    "p90": 374,
    "n": 16
   },
-  "exec_median_s": 671,
-  "demo_step_s": {
-   "median": 2,
-   "n": 16
-  },
-  "duplicate_site_build": "tests/e2e/docs-dashboard-capture.spec.mjs beforeAll -> tests/helpers/dashboard-pages-preview.mjs startDashboardPagesPreview -> scripts/simulate-dashboard-pages.mjs prepareDashboardPages; same site build as Build synthetic enterprise demo; saving bounded by demo_s median 2 s",
-  "verdict": "not actionable (unchanged): duplicate of OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z); capture 47.2 pct of exec median; duplicate site build <=2 s; cold go build inside capture unmeasured (job logs 403 DIFC)"
+  "build_median_s": 656.5,
+  "verdict": "not actionable (unchanged): duplicate of OPEN #22341; capture 48 pct of build median; duplicate site build <=2 s; Go build inside capture unmeasured (job logs 403 DIFC)"
  },
  "superseding_builds": {
   "evaluated_at": "2026-11-30T23:33:53Z",
