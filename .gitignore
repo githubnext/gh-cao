@@ -1,6 +1,7 @@
 # Astro documentation site
 .astro/
 /.agents/skills/cracktro/
+/.cracktro-work/
 dist/
 node_modules/
 test-results/
