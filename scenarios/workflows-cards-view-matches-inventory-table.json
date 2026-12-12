@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "workflows-cards-view-matches-inventory-table",
+  "area": "workflows",
+  "task": "On Workflows switch the inventory from the default Table to Cards view and compare the cards with the table rows and latest run status",
+  "persona": "Platform engineer who prefers the card layout when scanning workflow inventory",
+  "expected": "Cards list the same workflows, repositories, roles and latest run statuses as the table, with working links to workflow runtime pages",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "workflow-inventory-cards",
+    "path": "workflows-table-to-cards-toggle",
+    "data_condition": "orchestrators-without-runs"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "workflows-inventory-latest-run-default",
+  "status": "active",
+  "created_run_id": "49000358231",
+  "runs": [
+    {
+      "run_id": "49000358231",
+      "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
+      "evaluated_at": "2026-12-12-17-10-00",
+      "outcome": "pass",
+      "note": "6 cards match 6 table rows incl. latest run status and 3 never-run orchestrators; no error spans."
+    }
+  ]
+}
