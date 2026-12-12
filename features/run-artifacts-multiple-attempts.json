@@ -1,0 +1,68 @@
+{
+  "id": "run-artifacts-multiple-attempts",
+  "kind": "api-surface",
+  "run_id": "48994657455",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Simulate usage artifacts from two attempts of one run",
+  "evidence": {
+    "source_repositories": [
+      "One canonical public gh-aw upstream; coordinate omitted for privacy"
+    ],
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "evidence_window": {
+      "start": "2026-12-12T04:05:08Z",
+      "end": "2026-12-12T15:55:52Z"
+    },
+    "sample_size": 87,
+    "matched_usage": 39,
+    "matched_rerun_pairs": 0
+  },
+  "goodness_of_fit": {
+    "new_fit": null,
+    "reason": "No observed rerun pairs; do not infer rates or timestamps.",
+    "ordinal_ks_descriptive": 0,
+    "synthetic_replay_relative_error": {
+      "p50": -0.00052,
+      "p95": -0.06231
+    }
+  },
+  "before_after": {
+    "selected_run_usage_count": [
+      1,
+      2
+    ],
+    "unrelated_run_fields_changed": 0,
+    "ordinal_p50_p95_each": [
+      1,
+      1
+    ],
+    "session_duration_ms": {
+      "samples_per_attempt": 4096,
+      "existing_first_attempt": {
+        "p5": 33019,
+        "p25": 80205,
+        "p50": 132357,
+        "p75": 207514,
+        "p95": 444009
+      },
+      "before_second_attempt": null,
+      "after_second_attempt": {
+        "p5": 34163,
+        "p25": 82891,
+        "p50": 132288,
+        "p75": 206262,
+        "p95": 416342
+      }
+    }
+  },
+  "notes": [
+    "Separate PCG seed for the second session reuses the fitted workload without changing any first-attempt draw.",
+    "Both trace adapters discover both artifact IDs at run scope and the native collector verifies the actual owning attempt. Retention and download use that same producing attempt."
+  ],
+  "history": [
+    {
+      "run_id": "48994657455",
+      "outcome": "proposed"
+    }
+  ]
+}

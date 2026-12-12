@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "run_id": "48988645798",
+  "run_id": "48994657455",
   "outcome": "proposed",
-  "last_kind": "realism",
+  "last_kind": "api-surface",
   "notes": "Proposed only workload-conditioned paired child-agent tool traces. Alternate to api-surface next.",
   "features": [
     {
@@ -1465,11 +1465,12 @@
       "id": "run-artifacts-multiple-attempts",
       "kind": "api-surface",
       "title": "List artifacts from multiple producing attempts of the same Actions run",
-      "status": "todo",
+      "status": "done",
       "priority": 73,
-      "evidence": "The opt-in history fixture models an older usage ZIP and a cancelled attempt with none. Multiple producing attempts still need distinct artifact IDs, upload clocks, and pagination/retrieval coverage under a shared run ID.",
-      "pr": null,
-      "run_id": "48958198236"
+      "evidence": "Opt-in fixture lists two same-name usage ZIPs from one run with distinct IDs, upload clocks and retention. Native HTTP and in-process collection verified independently for both attempts. No real paired rerun in 87 completed attempts; no new fit.",
+      "pr": "[simulator-realism] Simulate usage artifacts from two attempts of one run",
+      "run_id": "48994657455",
+      "outcome": "proposed"
     },
     {
       "id": "root-tool-count-request-bands",

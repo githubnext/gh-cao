@@ -11,17 +11,17 @@
     "p75": 1,
     "p95": 1
   },
-  "sample_size": 140,
+  "sample_size": 182,
   "evidence_window": {
     "start": "2026-12-09T18:31:13Z",
-    "end": "2026-12-12T09:26:15Z",
-    "basis": "Actions creation time of unique completed attempts with known conclusion and ordered metadata clocks; union of the two disjoint windows below"
+    "end": "2026-12-12T15:55:52Z",
+    "basis": "Actions creation time of unique completed attempts with known conclusions and ordered clocks; union of the three bounded windows below"
   },
   "source_repositories": [
     "One canonical public gh-aw upstream; coordinate omitted for privacy"
   ],
-  "fitted_at": "2026-12-12T09:41:43Z",
-  "run_id": "48958198236",
+  "fitted_at": "2026-12-12T16:09:29Z",
+  "run_id": "48994657455",
   "outcome": "proposed",
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
   "goodness_of_fit": {
@@ -36,11 +36,16 @@
     {
       "start": "2026-12-12T02:20:28Z",
       "end": "2026-12-12T09:26:15Z"
+    },
+    {
+      "start": "2026-12-12T09:38:13Z",
+      "end": "2026-12-12T15:55:52Z"
     }
   ],
   "observations_by_window": [
     75,
-    65
+    65,
+    42
   ],
   "matched_rerun_pairs": 0,
   "simulator": {
@@ -65,5 +70,5 @@
       "p95": 0
     }
   },
-  "notes": "The current 65 unique observations deduplicate 41 summary records against Actions metadata. No rerun population rate, cross-attempt upload delay or retention distribution can be estimated. The ordinal is reported for context and not introduced as a generator."
+  "notes": "Current cohort: 87 unique completed attempts, 39 with identity-matched usage and a unified session, all ordinal 1. Of these, 42 are strictly newer than the existing evidence; same-window counts were not added because aggregate memory cannot deduplicate identities. No matched rerun pairs or second-attempt upload observations. Descriptive only, not a simulator parameter."
 }
