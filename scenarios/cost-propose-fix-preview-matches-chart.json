@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "cost-propose-fix-preview-matches-chart",
+  "area": "cost",
+  "task": "On Cost open Propose fix for the repository and workflow charts, compare evidence rows in the prompt preview with the chart, then close the dialog with Escape",
+  "persona": "FinOps engineer using Propose fix to hand a cost finding to an agent",
+  "expected": "Preview evidence rows equal the chart data and the dialog closes",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "propose-fix-prompt-preview",
+    "path": "cost-chart-propose-fix-dialog",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "cost-spend-by-repository-default",
+  "status": "active",
+  "created_run_id": "48944290933",
+  "runs": [
+    {
+      "run_id": "48944290933",
+      "source_sha": "9609091e30373945231f841c04d1dfc57669c9c6",
+      "evaluated_at": "2026-12-12-07-15-00",
+      "outcome": "pass",
+      "note": "Preview rows match pie (3 repos); Friction preview reports unavailable honestly; Escape closes dialog; no error spans."
+    }
+  ]
+}
