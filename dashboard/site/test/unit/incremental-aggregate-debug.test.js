@@ -50,6 +50,22 @@ describe('incremental-aggregate debug logging', () => {
     expect(JSON.stringify(output.debug.mock.calls)).not.toMatch(/token-123|private-team/);
   });
 
+  it('evaluates per-value filters without per-row pipeline instrumentation', async () => {
+    const { incrementalAggregate, output } = await loadWithDebug('?debug=1');
+    const reducer = incrementalAggregate(/** @type {any} */ ({
+      by: ['domain'],
+      values: [
+        { field: 'requests', reducer: 'sum', as: 'blocked', filter: { predicates: [{ field: 'decision', equals: 'denied' }] } },
+        { field: 'requests', reducer: 'sum', as: 'accepted', filter: { predicates: [{ field: 'decision', in: ['allowed'] }] } }
+      ]
+    }), budget);
+    reducer.append(Array.from({ length: 50 }, (_, index) => ({
+      domain: 'example.com', decision: index % 2 ? 'denied' : 'allowed', requests: 1
+    })));
+    expect(reducer.rows()).toEqual([{ domain: 'example.com', blocked: 25, accepted: 25 }]);
+    expect(output.debug.mock.calls.filter(([category]) => category === '[cao:data-operations]')).toEqual([]);
+  });
+
   it('does not log when another category is selected', async () => {
     const { incrementalAggregate, output } = await loadWithDebug('?debug=data,-incremental-aggregate');
     incrementalAggregate(aggregate, budget).rows();
