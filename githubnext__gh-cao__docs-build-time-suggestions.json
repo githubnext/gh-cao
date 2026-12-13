@@ -1,20 +1,7 @@
 {
  "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
- "next_category": "dependency installation and caching",
+ "next_category": "Astro documentation generation",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-12T14:19:23Z",
-   "worker_run_id": "48984294538",
-   "correlation_id": "48983839689-5989",
-   "category": "Astro documentation generation",
-   "evidence_run_ids": [
-    "48955669657",
-    "48955561703",
-    "48946222763"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged since 12:40Z). Window unchanged: latest 20 completed docs.yml runs 48955669657 (push, 8dab766, 2026-12-12T09:04:27Z) .. 48691088881 (push, 8534d [truncated]"
-  },
   {
    "evaluated_at": "2026-12-12T14:34:12Z",
    "worker_run_id": "48985910560",
@@ -706,6 +693,32 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged since 22:56Z). Window 48995000705 .. 48710832606 (latest 20 completed; 16 success analysed; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures). Live: main and source_sha cd76073; run list unchanged; no in-progress run; queued 37642403569 outside window. Queue median 3 s, p90 645 s (n 16). The three long waits (591, 645, 678 s) each ended within 2-3 s of the predecessor's deploy end (serialization by documentation-pages, cancel-in-progress false), not avoidable work. 0 avoidable pushes; cancel-in-progress rejected (freshness); 15 pct gate 100.65 s and 60 s gate unmet by median queue 3 s; #22341 open duplicate, not re-proposed."
+  },
+  {
+   "evaluated_at": "2026-12-13T01:37:22Z",
+   "worker_run_id": "49051866309",
+   "correlation_id": "49051486621-6021",
+   "category": "dependency installation and caching",
+   "evidence_run_ids": [
+    "48995000705",
+    "48992077957",
+    "48987408060",
+    "48987363378",
+    "48955669657",
+    "48955561703",
+    "48946222763",
+    "48936473387",
+    "48935880548",
+    "48901527734",
+    "48901428457",
+    "48873413550",
+    "48811585137",
+    "48784127470",
+    "48721164960",
+    "48710832606"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged since 23:18Z). Window unchanged: latest 20 completed docs.yml runs 48995000705 (push, cd76073, 2026-12-12T16:01:57Z) .. 48710832606 (push, a238aa3); 16 success analysed; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures. Dependency-phase sum median 65 s (9.7 pct of exec median 671 s), p90 357; Playwright median 41 s, p90 336; 60 s and 15 pct (100.65 s) gates unmet; Playwright plus npm install removal bounds saving at 52.5 s. Main cache b43f8e33 created 2026-12-09, unchanged. No job-log reads (403 DIFC); no new run evidence."
   }
  ],
  "docs_cache_model": {
@@ -1634,22 +1647,18 @@
   "verdict": "not actionable (unchanged since 22:56Z): window 48995000705..48710832606; queue median 3 s p90 645 s; waits 591/645/678 s equal predecessor deploy end (serialization); exec median 671 s; 15 pct gate 100.65 s unmet; 0 avoidable pushes; #22341 open duplicate"
  },
  "dependency_cycle_latest": {
-  "evaluated_at": "2026-12-12T23:18:00Z",
-  "worker_run_id": "49038958661",
-  "correlation_id": "49038480742-6016",
+  "evaluated_at": "2026-12-13T01:37:22Z",
+  "worker_run_id": "49051866309",
+  "correlation_id": "49051486621-6021",
   "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
   "n": 16,
   "exec_median": 671,
   "exec_p90": 871,
-  "setup_node_median": 3,
-  "install_median": 11.5,
-  "setup_go_median": 8,
-  "post_node_median": 0,
-  "playwright_median": 41,
-  "playwright_p90": 336,
   "dep_sum_median": 65,
   "dep_share_pct": 9.7,
-  "verdict": "not actionable (unchanged): 60 s and 15 pct (100.65 s) gates unmet; full Playwright plus install removal bounds saving at 52.5 s"
+  "playwright_median": 41,
+  "playwright_p90": 336,
+  "verdict": "not actionable (unchanged): 60 s and 15 pct (100.65 s) gates unmet; Playwright plus install removal bounds saving at 52.5 s"
  },
  "docs_build_script_watch": {
   "observed_at": "2026-12-09T16:40:49Z",
