@@ -1,0 +1,221 @@
+{
+  "schemaVersion": 1,
+  "id": "release-note-draft-stage-reliability",
+  "task": {
+    "actor": "Repository operator",
+    "subject": "The synthetic release-note draft standalone workflow in githubnext/gh-cao, its job-level stage conclusions, and its native release-note draft attainment",
+    "intent": "Let an operator see which stages of the synthetic release-note draft workflow fail in the most runs, follow each stage's conclusion over time, and read the native release-note draft attainment, so the operator can decide which stage to harden before the next draft is produced.",
+    "activationConditions": [
+      "The githubnext/gh-cao repository declares a standalone workflow at .github/workflows/release-note-draft.md.",
+      "At least one run of the workflow completes within the 30-day horizon, so its stage jobs are observed.",
+      "The gh-aw operational-value protocol publishes release-note-draft-attainment observations for that workflow."
+    ],
+    "requiredEffects": [
+      "Each stage job of the workflow in the horizon appears once in the stage-conclusion timeline at its start time, in the lane for its stage, with its conclusion and run link.",
+      "Each stage is ranked by the number of distinct runs in which its job concluded with failure, so the most frequently failing stage is visible first.",
+      "Each failed stage job appears in a bounded queue, newest first, with its run link, runner, and duration so the operator can inspect it without opening unrelated evidence.",
+      "Each published release-note-draft-attainment observation appears with its native value and maturity status; stage failure counts are never presented as the attainment metric."
+    ],
+    "noopConditions": [
+      "No stage job of the workflow is observed in the horizon; an empty timeline is not evidence that the draft workflow was idle.",
+      "No stage job concludes with failure in the horizon; the failure ranking and queue are empty and must not be read as proof that every stage ran.",
+      "No release-note-draft-attainment observation is published in the horizon; the attainment trend has no points and must not be filled with zeros.",
+      "The job-performance or operational-values source is unavailable; the dashboard must report an unavailable state rather than an empty or zero result."
+    ],
+    "successConditions": [
+      "The operator can identify the stage with the most failed runs and open the run link for each of its failed occurrences.",
+      "Skipped and cancelled stage jobs remain observed conclusions in the timeline rather than being dropped or counted as failures.",
+      "Stages with no failure in the horizon are absent from the failure ranking rather than shown as zero failed runs.",
+      "Attainment observations remain native ratios with maturity visible; an interim value is not presented as final attainment."
+    ],
+    "uncertainties": [
+      "A failed stage job does not establish which step failed, why it failed, or that the draft was not produced by another route.",
+      "A distinct failed-run count measures how often a stage failed, not how much value the stage delivered or how often it was needed.",
+      "A stage absent from the timeline may have been skipped by a condition, not executed, so absence alone is not evidence of success.",
+      "Release-note-draft attainment is the native gh-aw result and is maturity-dependent; an interim value is not final attainment."
+    ]
+  },
+  "operationalValue": {
+    "upstream": "gh-aw",
+    "orderedMetrics": [
+      {
+        "id": "release-note-draft-attainment",
+        "unit": "ratio",
+        "direction": "higher_is_better"
+      }
+    ],
+    "primaryMetric": "release-note-draft-attainment",
+    "opportunity": {
+      "id": "release-note-draft:<organization>/<repository>:<release-cycle>",
+      "bindingRule": "Each hypothetical run is bound to exactly one opportunity keyed by its target repository and release cycle, so a rerun of the same release cycle reuses the opportunity rather than creating a new one."
+    },
+    "acceptedEvidence": {
+      "repositories": [
+        "githubnext/gh-cao"
+      ],
+      "sources": [
+        "job-performance",
+        "operational-values"
+      ],
+      "rule": "Accepted evidence is a stage job observation of the release-note draft workflow for the bound opportunity's run, together with the gh-aw operational value published for that opportunity. A stage conclusion alone is not accepted draft output."
+    },
+    "metric": {
+      "id": "release-note-draft-attainment",
+      "role": "primary",
+      "range": [
+        0,
+        1
+      ],
+      "description": "Native gh-aw ratio of accepted release-note draft output over its eligible release cycles; it is not derived from stage conclusions or failure counts."
+    },
+    "evaluation": {
+      "mode": "attainment-only",
+      "baseline": {
+        "value": null,
+        "cutoff": null,
+        "reason": "Synthetic task has no immutable pre-adoption evidence, so no comparable baseline exists."
+      }
+    },
+    "maturation": {
+      "rule": "An observation is interim until its release cycle has closed and gh-aw has matured the attainment; interim values remain visible with maturity-status interim and are never presented as final attainment."
+    },
+    "zeroRule": {
+      "rule": "A matured attainment of zero is an observed zero only when accepted-evidence coverage is complete for the cycle. A stage with zero failed runs is not an attainment zero and is not an observed success."
+    },
+    "missingEvidenceRule": {
+      "rule": "When stage evidence or the operational value is absent, unavailable, or incomplete, the attainment is null with maturity-status unavailable and a missing-reason; it is never replaced with zero or with a failure count.",
+      "missingReasons": [
+        "inspection-incomplete",
+        "no-eligible-cycle",
+        "source-unavailable"
+      ]
+    },
+    "preservation": "Preserve the upstream metric identity, order, native finite value or null, ratio unit, higher-is-better direction, and maturity status. The per-stage distinct failed-run count is a separate observed count and must never replace, normalize, or be combined with the attainment metric."
+  },
+  "logicalSources": {
+    "workflows": {
+      "rows": [
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/release-note-draft.md",
+          "workflow-name": "Release note draft",
+          "workflow-role": "standalone",
+          "workflow-active": "true",
+          "rollout-mode": "review",
+          "observed-at": "2026-09-01T00:00:00Z",
+          "repository-link": {
+            "relation": "repository",
+            "href": "https://github.com/githubnext/gh-cao",
+            "label": "githubnext/gh-cao"
+          },
+          "workflow-link": {
+            "relation": "workflow",
+            "href": "https://github.com/githubnext/gh-cao/blob/HEAD/.github/workflows/release-note-draft.md",
+            "label": "Release note draft"
+          }
+        }
+      ]
+    },
+    "job-performance": {
+      "rows": [
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/release-note-draft.md",
+          "run": "9301",
+          "run-attempt": 1,
+          "started-at": "2026-08-29T05:00:00Z",
+          "run-conclusion": "failure",
+          "rollout-mode": "review",
+          "job-id": "9301-1",
+          "job": "draft",
+          "job-status": "completed",
+          "job-conclusion": "success",
+          "job-duration-seconds": 241,
+          "runner": "ubuntu-latest",
+          "runner-name": "GitHub Actions 1",
+          "runner-group": "GitHub Actions",
+          "sandbox-runtime": "awf",
+          "engine": "copilot",
+          "model": "gpt-5",
+          "run-link": {
+            "relation": "run",
+            "href": "https://github.com/githubnext/gh-cao/actions/runs/9301",
+            "label": "Run 9301"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/release-note-draft.md",
+          "run": "9301",
+          "run-attempt": 1,
+          "started-at": "2026-08-29T05:04:00Z",
+          "run-conclusion": "failure",
+          "rollout-mode": "review",
+          "job-id": "9301-2",
+          "job": "publish",
+          "job-status": "completed",
+          "job-conclusion": "failure",
+          "job-duration-seconds": 18,
+          "runner": "ubuntu-latest",
+          "runner-name": "GitHub Actions 2",
+          "runner-group": "GitHub Actions",
+          "sandbox-runtime": "awf",
+          "engine": "copilot",
+          "model": "gpt-5",
+          "run-link": {
+            "relation": "run",
+            "href": "https://github.com/githubnext/gh-cao/actions/runs/9301",
+            "label": "Run 9301"
+          }
+        }
+      ]
+    },
+    "operational-values": {
+      "rows": [
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/release-note-draft.md",
+          "operational-value-definition": "release-note-draft-attainment",
+          "operational-value-role": "primary",
+          "operational-value-name": "Release-note draft attainment",
+          "operational-value-unit": "ratio",
+          "operational-value-direction": "higher_is_better",
+          "operational-value": 0.5,
+          "maturity-status": "interim",
+          "coverage-status": "complete",
+          "observed-at": "2026-08-30T00:00:00Z",
+          "repository-link": {
+            "relation": "repository",
+            "href": "https://github.com/githubnext/gh-cao",
+            "label": "githubnext/gh-cao"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/release-note-draft.md",
+          "operational-value-definition": "release-note-draft-attainment",
+          "operational-value-role": "primary",
+          "operational-value-name": "Release-note draft attainment",
+          "operational-value-unit": "ratio",
+          "operational-value-direction": "higher_is_better",
+          "operational-value": null,
+          "maturity-status": "unavailable",
+          "coverage-status": "unavailable",
+          "missing-reason": "inspection-incomplete",
+          "observed-at": "2026-08-31T00:00:00Z",
+          "repository-link": {
+            "relation": "repository",
+            "href": "https://github.com/githubnext/gh-cao",
+            "label": "githubnext/gh-cao"
+          }
+        }
+      ]
+    }
+  },
+  "dashboard": "release-note-draft-stage-reliability.dashboard.yml"
+}

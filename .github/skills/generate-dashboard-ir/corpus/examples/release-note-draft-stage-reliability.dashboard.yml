@@ -1,0 +1,171 @@
+language-version: "0.1.0"
+dashboard:
+  id: release-note-draft-stage-reliability
+  title: Release-note draft stage reliability
+  defaults:
+    scope:
+      repositories:
+        - githubnext/gh-cao
+      workflows:
+        - .github/workflows/release-note-draft.md
+    time:
+      range: 30d
+  queries:
+    - name: release-note-draft-failed-stages
+      subject: Stage jobs of the release-note draft workflow whose conclusion is failure.
+      objective: Isolate each failed stage occurrence so an operator can find the stage that breaks draft production.
+      acceptance: Keep only job observations whose conclusion is failure; success, skipped, cancelled, and unknown conclusions are excluded.
+      from: job-performance
+      filter:
+        predicates:
+          - field: job-conclusion
+            equals: failure
+    - name: release-note-draft-stage-failure-counts
+      subject: Distinct runs in which each stage of the release-note draft workflow failed.
+      objective: Rank stages by how many runs they failed in, to decide which stage to harden first.
+      acceptance: Counts distinct runs per stage from failure-conclusion jobs only; the count is an observed failure count, not the attainment metric and not an incidence rate.
+      from: release-note-draft-failed-stages
+      aggregate:
+        by:
+          - organization
+          - repository
+          - workflow
+          - job
+        values:
+          - field: run
+            as: failed-runs
+            reducer: distinct-count
+  pages:
+    - id: release-note-draft-stage-reliability
+      kind: custom
+      title: Release-note draft stage reliability
+      description: Shows, for the synthetic release-note draft workflow, which stages fail most often, each stage's conclusion over time, the failed stage occurrences to investigate, and the native release-note draft attainment.
+      views:
+        - id: stage-failure-ranking
+          title: Stages by failed runs
+          subject: Distinct runs in which each stage of the release-note draft workflow failed.
+          objective: Show which stage fails in the most runs so the operator knows where to start.
+          acceptance: Ranks stages by distinct failed runs with the most failures first; stages with no failure in the horizon are absent rather than shown as zero.
+          data:
+            source: release-note-draft-stage-failure-counts
+            filters:
+              workflow: .github/workflows/release-note-draft.md
+            order-by:
+              - field: failed-runs
+                direction: desc
+              - field: job
+                direction: asc
+            limit: 20
+          mark: chart
+          chart: horizontal-bar
+          layout: half
+          disclosure: essential
+          encoding:
+            x:
+              field: job
+              type: nominal
+              title: Stage
+            y:
+              field: failed-runs
+              type: quantitative
+              title: Failed runs
+        - id: stage-conclusion-timeline
+          title: Stage conclusions over time
+          subject: Stage job observations of the release-note draft workflow, plotted at job start with their conclusions.
+          objective: Show which stages succeeded, failed, were skipped, or were cancelled in each run in the horizon.
+          acceptance: Each stage job is placed at its start time in the lane for its stage and colored by its conclusion; the swimlane may coalesce contiguous observations in the same lane but never connects observations across gaps, and a skipped stage is an observed conclusion rather than a missing observation.
+          data:
+            source: job-performance
+            filters:
+              workflow: .github/workflows/release-note-draft.md
+          mark: chart
+          chart: swimlane
+          layout: full
+          disclosure: essential
+          encoding:
+            x:
+              field: started-at
+              type: temporal
+              title: Started
+            y:
+              field: job
+              type: nominal
+              title: Stage
+            color:
+              field: job-conclusion
+              type: nominal
+              title: Conclusion
+            href:
+              field: run-link
+              type: nominal
+        - id: draft-attainment-trend
+          title: Release-note draft attainment
+          subject: Published release-note-draft-attainment observations for the release-note draft workflow.
+          objective: Show whether draft attainment is rising, flat, or unavailable without treating missing evidence as zero.
+          acceptance: Plots each native ratio observation without averaging across maturity states; null observations remain gaps and maturity status remains visible.
+          data:
+            source: operational-values
+            filters:
+              workflow: .github/workflows/release-note-draft.md
+              operational-value-definition: release-note-draft-attainment
+          mark: chart
+          chart: dot
+          layout: half
+          disclosure: essential
+          encoding:
+            x:
+              field: observed-at
+              type: temporal
+              time-unit: day
+              title: Observed
+            y:
+              field: operational-value
+              type: quantitative
+              title: Attainment
+            color:
+              field: maturity-status
+              type: nominal
+              title: Maturity
+        - id: failed-stage-queue
+          title: Failed stage occurrences
+          subject: Failed stage jobs of the release-note draft workflow in the selected horizon.
+          objective: Give the operator each failed stage occurrence with its run, runner, and duration to investigate.
+          acceptance: Lists only failure-conclusion stage jobs, newest first, with a run link; the queue does not infer a failure cause or a draft outcome.
+          data:
+            source: release-note-draft-failed-stages
+            filters:
+              workflow: .github/workflows/release-note-draft.md
+            order-by:
+              - field: started-at
+                direction: desc
+              - field: run
+                direction: asc
+              - field: job
+                direction: asc
+            limit: 30
+          mark: table
+          controls: interactive
+          layout: full
+          disclosure: essential
+          empty-message: No failed stage occurrences were observed for this workflow in the selected horizon; this does not confirm that every stage ran.
+          encoding:
+            href:
+              field: run-link
+              type: nominal
+            columns:
+              - field: job
+                type: nominal
+                title: Stage
+              - field: run
+                type: nominal
+                title: Run
+                display: run-link
+              - field: runner-name
+                type: nominal
+                title: Runner
+              - field: job-duration-seconds
+                type: quantitative
+                title: Duration (seconds)
+              - field: started-at
+                type: temporal
+                title: Started

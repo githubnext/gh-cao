@@ -7,6 +7,11 @@
       "dashboard": "examples/failed-run-investigation.dashboard.yml"
     },
     {
+      "id": "release-note-draft-stage-reliability",
+      "metadata": "examples/release-note-draft-stage-reliability.json",
+      "dashboard": "examples/release-note-draft-stage-reliability.dashboard.yml"
+    },
+    {
       "id": "runtime-budget-attainment",
       "metadata": "examples/runtime-budget-attainment.json",
       "dashboard": "examples/runtime-budget-attainment.dashboard.yml"
