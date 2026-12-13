@@ -1,33 +1,7 @@
 {
  "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
- "next_category": "dependency installation and caching",
+ "next_category": "Astro documentation generation",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-13T11:34:54Z",
-   "worker_run_id": "49104134264",
-   "correlation_id": "49103727430-6051",
-   "category": "dependency installation and caching",
-   "evidence_run_ids": [
-    "49071808102",
-    "48995000705",
-    "48992077957",
-    "48987408060",
-    "48987363378",
-    "48955669657",
-    "48955561703",
-    "48946222763",
-    "48936473387",
-    "48935880548",
-    "48901527734",
-    "48901428457",
-    "48873413550",
-    "48811585137",
-    "48784127470",
-    "48721164960"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged since 09:50Z). Window 49071808102 .. 48721164960 (latest 20 completed docs.yml runs, all within 14 days; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures; no in-progress run; queued 37642403569 outside window). Live: main and source_sha cd76073 unchanged; newest run still 49071808102 (05:28Z). Root cache node-cache-Linux-x64-npm-b43f8e33 (created 2026-12-09T11:03:23Z, 225919353 B, lastAccessed 11:29Z) matches root lock; dashboard lock last changed a9d86f6 (2026-12-03), outside window. Recomputed from run_timings rows: setup-node 3, install 11.5, setup-go 8, Playwright 39.5 (p90 336); dependency sum median 63.5 s = 9.5 pct of exec median 671 s; 60 s and 15 pct (100.65 s) gates unmet. Playwright install covers chromium and webkit for the docs-media gate, so browsers cannot be dropped; cache saving bounded below 60 s. Spot-check 49071808102 Jobs API: Install dependencies 10 s, Install locked Playwright browsers 32 s, matches rows. Job logs not read (403 DIFC known). Open-issue REST label scan: only #22341 (capture-gate topic, not dependency). Next category: Astro documentation generation."
-  },
   {
    "evaluated_at": "2026-12-13T11:53:09Z",
    "worker_run_id": "49105847410",
@@ -781,6 +755,32 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged since 19:35Z). Window 49071808102 .. 48721164960 (latest 20 completed docs.yml runs; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures). Live 21:17Z: main and source_sha cd76073 unchanged; docs.yml last commit 0af9724 (2026-12-04, outside window); no in-progress run; only queued run 37642403569 (2026-10-07) outside window; newest run still 49071808102 (05:28Z). Recomputed from stored run_timings (n 16): queue median 3 s, p90 645 s (serialized behind documentation-pages group); exec median 671 s, p90 871 s; 15 pct gate 100.65 s and 60 s gate unmet. Spot-check 49071808102 Jobs API: queue 3 s, Install 10 s, Build documentation 18 s, Playwright 32 s, Deploy Pages 6 s match rows. Queue waits are latency, not execution time; cancel-in-progress and superseding-build cancel stay rejected (freshness; median saving 0 s). No new commits to main since cd76073, so no new push-path evidence; 0 avoidable pushes. Only candidate (capture gate out of build, capture median 317 s = 47.2 pct) duplicates OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z, re-read via REST 21:17Z); not re-proposed. Next category: dependency installation and caching."
+  },
+  {
+   "evaluated_at": "2026-12-13T21:33:17Z",
+   "worker_run_id": "49166456687",
+   "correlation_id": "49165936996-6081",
+   "category": "dependency installation and caching",
+   "evidence_run_ids": [
+    "49071808102",
+    "48995000705",
+    "48992077957",
+    "48987408060",
+    "48987363378",
+    "48955669657",
+    "48955561703",
+    "48946222763",
+    "48936473387",
+    "48935880548",
+    "48901527734",
+    "48901428457",
+    "48873413550",
+    "48811585137",
+    "48784127470",
+    "48721164960"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged since 19:53Z). Window 49071808102 .. 48721164960 (latest 20 completed docs.yml runs within 14 days; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures; no in-progress run; queued 37642403569 stale, outside window). Live 21:33Z: main and source_sha cd76073 unchanged; newest run still 49071808102 (05:28Z). Medians from stored run_timings (n 16): setup-node 3, install 11.5, setup-go 8, Playwright 39.5 (p90 336); dependency sum 63.5 s = 9.5 pct of exec median 671 s; 60 s and 15 pct (100.65 s) gates unmet. Cache-addressable ceiling (install plus Playwright) 51 s = 7.6 pct; Playwright browsers are required by the docs-media gate, so browser removal is unsafe; setup-node and setup-go are required for the build. Cache node-cache-Linux-x64-npm-b43f8e33 live (created 2026-12-09T11:03:23Z, before every window run; 215.45 MiB; lastAccessed 21:28Z); restore inferred from Set up Node 2-7 s, job logs not read (403 DIFC). Watch 2026-11-16 (dashboard lock outside cache key) unmet: no dashboard-only lock change after entry creation. Open-issue scan: no dependency or cache issue open; #22341 capture gate only, not re-proposed. REST reads issued without ETag capture; completed-run rows reused from memory. Next category: Astro documentation generation."
   }
  ],
  "docs_cache_model": {
@@ -1713,9 +1713,9 @@
   "verdict": "not actionable (unchanged): window 49071808102..48721164960; queue median 3 p90 645 (serialization); exec median 671; 15 pct gate 100.65 s unmet; 0 avoidable pushes (no new main commits since cd76073); #22341 OPEN duplicate; no in-progress run"
  },
  "dependency_cycle_latest": {
-  "evaluated_at": "2026-12-13T19:53:37Z",
-  "worker_run_id": "49155589158",
-  "correlation_id": "49155097172-6076",
+  "evaluated_at": "2026-12-13T21:33:17Z",
+  "worker_run_id": "49166456687",
+  "correlation_id": "49165936996-6081",
   "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
   "n": 16,
   "exec_median": 671,
@@ -1727,7 +1727,7 @@
   "playwright_p90": 336,
   "dep_sum_median": 63.5,
   "dep_share_pct": 9.5,
-  "verdict": "not actionable (unchanged): 60 s and 15 pct (100.65 s) gates unmet; cache restore inferred (exact key, Set up Node 2-7 s, no save step); max removable median 51 s; no open issue"
+  "verdict": "not actionable (unchanged): 60 s and 15 pct (100.65 s) gates unmet; removable ceiling 51 s; no open issue"
  },
  "docs_build_script_watch": {
   "observed_at": "2026-12-09T16:40:49Z",
@@ -2085,40 +2085,6 @@
   "observed_at": "2026-12-11T17:24:00Z",
   "worker_run_id": "48834699743",
   "note": "docs.yml runs API status=in_progress returned total_count 1 with an empty list; newest 30 runs all completed; treated as no in-progress run"
- },
- "dependency_cycle_2026_12_12_0722": {
-  "evaluated_at": "2026-12-12T07:22:30Z",
-  "worker_run_id": "48946000441",
-  "source_sha": "ad8ba7177215a156380abf28c289f06f8183c90a",
-  "n": 13,
-  "exec_median": 609,
-  "dep_sum_median": 62,
-  "dep_share_pct": 10.2,
-  "playwright_median": 37,
-  "playwright_p90": 336,
-  "playwright_success_ge_300s": [
-   "48873413550:336",
-   "48811585137:1467"
-  ],
-  "verdict": "not actionable: 60 s and 15 pct gates unmet; playwright tail recurs on successes but median 37 s < 60 s; re-open only with log attribution and median pw >= 60 s"
- },
- "dependency_cycle_2026_12_12_0852": {
-  "evaluated_at": "2026-12-12T08:52:39Z",
-  "worker_run_id": "48954345197",
-  "correlation_id": "48953898851-5973",
-  "source_sha": "ad8ba7177215a156380abf28c289f06f8183c90a",
-  "n": 14,
-  "exec_median": 601.5,
-  "exec_p90": 871,
-  "setup_node_median": 3,
-  "install_median": 10,
-  "setup_go_median": 9,
-  "playwright_median": 37.5,
-  "playwright_p90": 336,
-  "dep_sum_median": 61.5,
-  "dep_sum_p90": 357,
-  "dep_share_pct": 10.2,
-  "verdict": "not actionable (unchanged): 60 s and 15 pct gates unmet; Playwright median 37.5 s bounds any browser-cache saving below 60 s; install median 10 s below 11.4 s re-open threshold; watch Playwright tail attribution"
  },
  "checkout_gate_check_latest": {
   "evaluated_at": "2026-12-12T12:23:00Z",
