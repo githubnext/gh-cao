@@ -102,6 +102,9 @@ test("deployed data suites opt out of the memory-sized incognito storage pool", 
     const source = readFileSync(resolve(repositoryRoot, "tests/e2e", filename), "utf8");
     assert.match(source, /baseTest\.extend\(\{ context: deployedStorageContext \}\)/);
   }
+  const pages = readFileSync(resolve(repositoryRoot, "tests/e2e/dashboard-pages.spec.mjs"), "utf8");
+  assert.match(pages, /await deployedStorageContext\(\{ playwright, browserName, headless, channel, launchOptions \}, use\)/);
+  assert.doesNotMatch(pages, /browser\.newContext\(/);
 });
 
 test("deployed dashboard quota configuration fails visibly and releases the session", async () => {
