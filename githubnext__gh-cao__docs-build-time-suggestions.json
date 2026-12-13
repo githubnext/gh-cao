@@ -1,20 +1,7 @@
 {
  "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
- "next_category": "artifact transfer and Pages packaging",
+ "next_category": "scheduling, concurrency, and avoidable rebuilds",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-12T13:36:00Z",
-   "worker_run_id": "48980295954",
-   "correlation_id": "48979695735-5987",
-   "category": "scheduling, concurrency, and avoidable rebuilds",
-   "evidence_run_ids": [
-    "48955669657",
-    "48955561703",
-    "48946222763"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged since 11:53Z). Window unchanged: 48955669657 .. 48691088881 (latest 20 completed; 16 success; cancelled excluded 48936114728, 4 [truncated]"
-  },
   {
    "evaluated_at": "2026-12-12T13:51:35Z",
    "worker_run_id": "48981799377",
@@ -680,6 +667,32 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged). Window 48995000705 .. 48710832606 (latest 20 completed; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures). Capture median 317 s, p90 374 s, n=16, unchanged since 22:36Z; 47.2 pct of exec median 671 s. Candidate (move capture gate out of build) duplicates OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z, unchanged). Latest run 48995000705 capture 299 s (Jobs API, 200 OK, no ETag header). Job log 403 DIFC (not retried); Go build inside capture unmeasured. Synthetic demo build median 2 s. No non-duplicate candidate meets the 60 s or 15 pct gate."
+  },
+  {
+   "evaluated_at": "2026-12-13T00:39:23Z",
+   "worker_run_id": "49046570156",
+   "correlation_id": "49046235732-6019",
+   "category": "artifact transfer and Pages packaging",
+   "evidence_run_ids": [
+    "48995000705",
+    "48992077957",
+    "48987408060",
+    "48987363378",
+    "48955669657",
+    "48955561703",
+    "48946222763",
+    "48936473387",
+    "48935880548",
+    "48901527734",
+    "48901428457",
+    "48873413550",
+    "48811585137",
+    "48784127470",
+    "48721164960",
+    "48710832606"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged since 19:33Z). Window 48995000705 .. 48710832606 (latest 20 completed; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures; no in-progress run; main and source_sha cd76073). Recomputed stored transfer_rows: removable median 8 s (p90 11) = 1.2 pct of exec median 671 s; with evidence upload median 10 s, combined 18 s (p90 22) = 2.7 pct; all Pages packaging plus evidence plus Deploy Pages median 25 s = 3.7 pct; 60 s and 15 pct (100.65 s) gates unmet. Deploy Pages p90 14 s; 23 s tail on 48873413550 is GitHub-managed. No open issue on Pages packaging or artifact transfer (29 open issues scanned). Next category: scheduling, concurrency, and avoidable rebuilds."
   }
  ],
  "docs_cache_model": {
@@ -1284,11 +1297,11 @@
   "status": "build job log for 48721164960 (job 149767656903) returned HTTP 403 DIFC; not retried; sub-step split remains unmeasured"
  },
  "artifact_transfer_last_checked": {
-  "evaluated_at": "2026-12-12T19:33:08Z",
-  "worker_run_id": "49016437971",
-  "correlation_id": "49016007872-6005",
+  "evaluated_at": "2026-12-13T00:39:23Z",
+  "worker_run_id": "49046570156",
+  "correlation_id": "49046235732-6019",
   "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
-  "result": "not actionable (unchanged verdict): removable median 8 s (p90 11) = 1.2 pct of exec median 671 s; with evidence upload median 10 s combined 18 s (p90 22) = 2.7 pct; 60 s and 15 pct (100.65 s) gates unmet; Deploy Pages (GitHub-managed) median 7 s, p90 14"
+  "result": "not actionable (unchanged verdict): removable median 8 s (p90 11) = 1.2 pct of exec median 671 s; with evidence upload median 10 s combined 18 s (p90 22) = 2.7 pct; all Pages packaging plus evidence plus Deploy Pages median 25 s = 3.7 pct; 60 s and 15 pct gates unmet; Deploy Pages median 7 s, p90 14 s"
  },
  "astro_same_commit_schedule_reuse": {
   "verified_at": "2026-11-26T02:22:57Z",
@@ -1454,9 +1467,9 @@
   "finding": "main exact key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 07:16:28Z; no save since creation, so every window run restored it; lock files last changed 7c8faf4 (2026-11-13)"
  },
  "window_current": {
-  "set_at": "2026-12-12T16:53:01Z",
-  "worker_run_id": "48999878508",
-  "correlation_id": "48999378656-5997",
+  "set_at": "2026-12-13T00:39:23Z",
+  "worker_run_id": "49046570156",
+  "correlation_id": "49046235732-6019",
   "window": "48995000705 .. 48710832606 (latest 20 completed; 16 success; cancelled excluded: 48936114728, 48936007903, 48935963088, 48901479726; no failures)"
  },
  "scheduling_live_check": {
