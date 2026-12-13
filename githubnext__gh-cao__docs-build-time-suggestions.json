@@ -1,33 +1,7 @@
 {
  "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
- "next_category": "reusable dashboard generation",
+ "next_category": "artifact transfer and Pages packaging",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-13T08:53:19Z",
-   "worker_run_id": "49089298128",
-   "correlation_id": "49088800885-6043",
-   "category": "reusable dashboard generation",
-   "evidence_run_ids": [
-    "49071808102",
-    "48995000705",
-    "48992077957",
-    "48987408060",
-    "48987363378",
-    "48955669657",
-    "48955561703",
-    "48946222763",
-    "48936473387",
-    "48935880548",
-    "48901527734",
-    "48901428457",
-    "48873413550",
-    "48811585137",
-    "48784127470",
-    "48721164960"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged since 07:21Z). Window 49071808102 .. 48721164960 (latest 20 completed docs.yml runs; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures; no in-progress run). Live 08:52Z: main cd76073 equals source_sha; run list unchanged. Capture median 317 s, p90 374 s, n 16 = 47.2 pct of exec median 671 s; 15 pct gate 100.65 s. Capture gate duplicates OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z, unchanged; not re-proposed). Capture helper re-runs prepareDashboardPages, but stored demo_s median is 2 s, so the duplicate generation is not a material saving. No new issue. Next category: artifact transfer and Pages packaging."
-  },
   {
    "evaluated_at": "2026-12-13T09:19:37Z",
    "worker_run_id": "49091692761",
@@ -781,6 +755,32 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged since 16:52Z). Window 49071808102 .. 48721164960 (latest 20 completed docs.yml runs; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures; no in-progress run). Live 18:36Z (one run-list read): main and source_sha cd76073 unchanged; newest run still 49071808102 (05:28Z); same 20 IDs. Build documentation median 21.5 s, p90 24, n 16 = 3.2 pct of exec median 671 s; 60 s and 15 pct (100.65 s) gates unreachable (full removal saves at most 21.5 s and is unsafe because deploy consumes dist/). No job or log reads. Next category: reusable dashboard generation."
+  },
+  {
+   "evaluated_at": "2026-12-13T18:53:24Z",
+   "worker_run_id": "49149263205",
+   "correlation_id": "49148814402-6073",
+   "category": "reusable dashboard generation",
+   "evidence_run_ids": [
+    "49071808102",
+    "48995000705",
+    "48992077957",
+    "48987408060",
+    "48987363378",
+    "48955669657",
+    "48955561703",
+    "48946222763",
+    "48936473387",
+    "48935880548",
+    "48901527734",
+    "48901428457",
+    "48873413550",
+    "48811585137",
+    "48784127470",
+    "48721164960"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged since 17:20Z). Window 49071808102 .. 48721164960 (latest 20 completed; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures). Live: main and source_sha cd76073 unchanged; newest run still 49071808102; no new docs.yml run; queued 37642403569 stale (2026-10-07) outside window. Capture median 317 s, p90 374 s, n 16 = 47.2 pct of exec median 671 s (recomputed from stored run_timings). Only candidate (move capture gate out of build) duplicates OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z, re-read 18:52Z); not re-proposed. Next category: artifact transfer and Pages packaging."
   }
  ],
  "docs_cache_model": {
@@ -1421,9 +1421,9 @@
   "verdict": "not actionable; re-open only if Pages reuse can be proven commit-correct or build_docs median exceeds about 13 s with repeated runs"
  },
  "dashboard_generation_last_checked": {
-  "evaluated_at": "2026-12-13T17:20:15Z",
-  "worker_run_id": "49139228110",
-  "correlation_id": "49138692441-6068",
+  "evaluated_at": "2026-12-13T18:53:24Z",
+  "worker_run_id": "49149263205",
+  "correlation_id": "49148814402-6073",
   "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
   "window": "49071808102 .. 48721164960 (latest 20 completed; 16 success; cancelled excluded; no failures)",
   "capture_s": {
@@ -1433,7 +1433,7 @@
   },
   "demo_s_median": 2,
   "build_job_exec_median_s": 671,
-  "verdict": "not actionable (unchanged): duplicate of OPEN #22341; capture 47.2 pct of exec median; Go build and population sub-steps unmeasured (log 403 DIFC)"
+  "verdict": "not actionable (unchanged): duplicate of OPEN #22341; capture 47.2 pct of exec median; no new evidence since 17:20Z"
  },
  "superseding_builds": {
   "evaluated_at": "2026-11-30T23:33:53Z",
@@ -1570,9 +1570,9 @@
   "note": "Corrects the 0-of-16 avoidable-rebuild wording: d7200f9 (46083736881) matched only */aw.yml; no shared/** push in window; e895f23 matched package.json and docs/** (build-consumed). Run-level createdAt equals startedAt for waiting runs, so queue must be measured as run created to build job started, not run-level startedAt."
  },
  "compaction": {
-  "at": "2026-12-13T18:22:00Z",
-  "worker_run_id": "49145893111",
-  "note": "kept newest 30 evaluations; dropped oldest retained evaluation (2026-12-13T08:23:01Z)"
+  "at": "2026-12-13T18:53:24Z",
+  "worker_run_id": "49149263205",
+  "note": "kept newest 30 evaluations; dropped oldest retained evaluation (2026-12-13T08:53:19Z)"
  },
  "live_entry_last_accessed": "2026-12-03T14:23:40Z (gh cache list at worker 47125580570; main key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B)",
  "avoidable_rebuild_resolution": {
