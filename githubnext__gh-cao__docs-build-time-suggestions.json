@@ -1,33 +1,7 @@
 {
  "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
- "next_category": "dependency installation and caching",
+ "next_category": "Astro documentation generation",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-13T06:49:33Z",
-   "worker_run_id": "49078152766",
-   "correlation_id": "49077781473-6036",
-   "category": "dependency installation and caching",
-   "evidence_run_ids": [
-    "49071808102",
-    "48995000705",
-    "48992077957",
-    "48987408060",
-    "48987363378",
-    "48955669657",
-    "48955561703",
-    "48946222763",
-    "48936473387",
-    "48935880548",
-    "48901527734",
-    "48901428457",
-    "48873413550",
-    "48811585137",
-    "48784127470",
-    "48721164960"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged since 04:54Z). Window 49071808102 .. 48721164960 (latest 20 completed; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures). Live 2026-12-13T06:49:33Z: main cd76073 equals source_sha; no in-progress run; only queued docs.yml run is stale 37642403569 (2026-10-07). Cache: exact main key node-cache-Linux-x64-npm-b43f8e33 (created 2026-12-09T11:03:23Z, 225919353 B, lastAccessed 2026-12-13T06:27:24Z) post-dates every window run; hit inferred from Set up Node median 3 s and no save step. Dependency sum median 63.5 s (9.5 pct of exec median 671 s); setup_node 3, install 11.5, setup_go 8, Playwright 39.5 (p90 336; successful tails 336 s on 48873413550 and 1467 s on 48811585137, unattributed: job logs HTTP 403 DIFC). Removing install and Playwright medians entirely saves 51 s, below the 60 s and 100.65 s gates; not proposed."
-  },
   {
    "evaluated_at": "2026-12-13T07:05:00Z",
    "worker_run_id": "49079329820",
@@ -781,6 +755,32 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged since 14:34Z). Window 49071808102 .. 48721164960 (latest 20 completed docs.yml runs; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures). Live 16:19Z: main and source_sha cd76073 unchanged; run list unchanged; no in-progress run; only queued run 37642403569 (2026-10-07, outside window). Stored run_timings re-derived (n 16, no job re-read): queue median 3 s, p90 645 s (documentation-pages serialization, latency not execution); exec median 671 s; 15 pct gate 100.65 s and 60 s gate unmet; 0 avoidable pushes; cancel-in-progress rejected for freshness; #22341 OPEN duplicate (0 comments, updatedAt 2026-12-09T00:56:44Z, re-read live) not re-proposed. Next category: dependency installation and caching."
+  },
+  {
+   "evaluated_at": "2026-12-13T16:36:30Z",
+   "worker_run_id": "49134764413",
+   "correlation_id": "49134240191-6066",
+   "category": "dependency installation and caching",
+   "evidence_run_ids": [
+    "49071808102",
+    "48995000705",
+    "48992077957",
+    "48987408060",
+    "48987363378",
+    "48955669657",
+    "48955561703",
+    "48946222763",
+    "48936473387",
+    "48935880548",
+    "48901527734",
+    "48901428457",
+    "48873413550",
+    "48811585137",
+    "48784127470",
+    "48721164960"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged since 14:53Z). Window 49071808102 .. 48721164960 (latest 20 completed; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures; no in-progress run; queued 37642403569 outside window). Live 16:36Z: main and source_sha cd76073; package-lock.json last changed bd7ffc8 (2026-12-09), dashboard lock a9d86f6 (2026-12-03), both before the live entry; root key b43f8e33 live (created 2026-12-09T11:03:23Z, 215.45 MiB). Stored rows recomputed: setup-node 3, install 11.5, setup-go 8, Playwright 39.5 (p90 336; tails 336 and 1467 unattributed, logs 403 DIFC, not retried); dep sum 63.5 = 9.5 pct of exec median 671. Install plus Playwright 51 s bounds all cache-addressable saving, below 60 s gate and 100.65 s gate. Open-issue scan: no open dependency or cache issue. No suggestion; next category Astro documentation generation."
   }
  ],
  "docs_cache_model": {
@@ -1713,9 +1713,9 @@
   "verdict": "not actionable (unchanged verdict): window 49071808102 .. 48721164960; run-created->build-start median 3 s p90 645 s (serialization); exec median 671 s; 15 pct gate 100.65 s unmet; 0 avoidable pushes; #22341 OPEN duplicate; no in-progress run"
  },
  "dependency_cycle_latest": {
-  "evaluated_at": "2026-12-13T14:53:11Z",
-  "worker_run_id": "49123734365",
-  "correlation_id": "49123251203-6061",
+  "evaluated_at": "2026-12-13T16:36:30Z",
+  "worker_run_id": "49134764413",
+  "correlation_id": "49134240191-6066",
   "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
   "n": 16,
   "exec_median": 671,
