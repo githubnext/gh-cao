@@ -1,33 +1,7 @@
 {
  "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
- "next_category": "reusable dashboard generation",
+ "next_category": "artifact transfer and Pages packaging",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-13T10:35:12Z",
-   "worker_run_id": "49098679574",
-   "correlation_id": "49098281509-6048",
-   "category": "reusable dashboard generation",
-   "evidence_run_ids": [
-    "49071808102",
-    "48995000705",
-    "48992077957",
-    "48987408060",
-    "48987363378",
-    "48955669657",
-    "48955561703",
-    "48946222763",
-    "48936473387",
-    "48935880548",
-    "48901527734",
-    "48901428457",
-    "48873413550",
-    "48811585137",
-    "48784127470",
-    "48721164960"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged since 08:53Z). Window 49071808102 .. 48721164960 (latest 20 completed; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures; no in-progress run; queued 37642403569 outside window). Live: main and source_sha cd76073; run list unchanged since 05:28Z schedule run 49071808102. Capture median 317 s, p90 nearest-rank 374 s, n 16 = 47.2 pct of exec median 671 s; demo median 2 s. Only candidate (move capture gate out of build) duplicates OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z, re-read in this run at 10:35Z; only open issue with this campaign and worker label). Go build inside capture unmeasured (job logs 403 DIFC, not retried). Not re-proposed. Next category: artifact transfer and Pages packaging."
-  },
   {
    "evaluated_at": "2026-12-13T10:51:53Z",
    "worker_run_id": "49100200506",
@@ -781,6 +755,32 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged since 18:37Z). Window 49071808102 .. 48721164960 (latest 20 completed docs.yml runs; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures; no in-progress run). Live 20:18Z: main and source_sha cd76073 unchanged; newest run still 49071808102 (05:28Z schedule). Jobs API spot-check 49071808102: Build documentation 05:29:40-05:29:58Z = 18 s, matches stored row. Recomputed from run_timings: build_docs median 21.5 s, p90 nearest-rank 24, n 16 = 3.2 pct of exec median 671 s; 60 s and 15 pct (100.65 s) gates unreachable because even full removal saves at most 21.5 s, and removal is unsafe because deploy consumes dist/. docs:build correctness gates stay in the step. Build-job logs not read (403 DIFC known). Open-issue scan: no open Astro build-time issue; #22341 (capture gate) is outside this category. Next category: reusable dashboard generation."
+  },
+  {
+   "evaluated_at": "2026-12-13T20:35:12Z",
+   "worker_run_id": "49160268535",
+   "correlation_id": "49159763742-6078",
+   "category": "reusable dashboard generation",
+   "evidence_run_ids": [
+    "49071808102",
+    "48995000705",
+    "48992077957",
+    "48987408060",
+    "48987363378",
+    "48955669657",
+    "48955561703",
+    "48946222763",
+    "48936473387",
+    "48935880548",
+    "48901527734",
+    "48901428457",
+    "48873413550",
+    "48811585137",
+    "48784127470",
+    "48721164960"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged since 18:53Z). Window 49071808102 .. 48721164960 (latest 20 completed docs.yml runs; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures; no in-progress run (API total 1 with empty list); queued 37642403569 stale, outside window). Live 20:35Z: main and source_sha cd76073 unchanged; newest run still 49071808102 (05:28Z). Recomputed from run_timings (n 16): capture median 317 s, p90 374 s = 47.2 pct of exec median 671 s; build_docs median 21.5 s; demo median 2 s. Spot-check 49071808102 Jobs API: capture 261 s, matches row. Only candidate (move capture gate out of build) duplicates OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z, re-read 20:35Z); not re-proposed. Next category: artifact transfer and Pages packaging."
   }
  ],
  "docs_cache_model": {
@@ -1421,9 +1421,9 @@
   "verdict": "not actionable; re-open only if Pages reuse can be proven commit-correct or build_docs median exceeds about 13 s with repeated runs"
  },
  "dashboard_generation_last_checked": {
-  "evaluated_at": "2026-12-13T18:53:24Z",
-  "worker_run_id": "49149263205",
-  "correlation_id": "49148814402-6073",
+  "evaluated_at": "2026-12-13T20:35:12Z",
+  "worker_run_id": "49160268535",
+  "correlation_id": "49159763742-6078",
   "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
   "window": "49071808102 .. 48721164960 (latest 20 completed; 16 success; cancelled excluded; no failures)",
   "capture_s": {
@@ -1433,7 +1433,7 @@
   },
   "demo_s_median": 2,
   "build_job_exec_median_s": 671,
-  "verdict": "not actionable (unchanged): duplicate of OPEN #22341; capture 47.2 pct of exec median; no new evidence since 17:20Z"
+  "verdict": "not actionable (unchanged): duplicate of OPEN #22341; capture 47.2 pct of exec median; no new evidence since 18:53Z"
  },
  "superseding_builds": {
   "evaluated_at": "2026-11-30T23:33:53Z",
