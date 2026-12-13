@@ -91,8 +91,6 @@
     },
     product: { base: [8, 13, 23], pal: ["#071733", "#071226", "#051125", "#091a39"], grid: [...BLUE_INK, 0.03, 0.065],
       pattern: "grid", cell: 32, ang: 0, accent: BLUE, music: "product", prog: [0, 2, 5, 7, 3] },
-    inspiration: { base: [17, 14, 8], pal: ["#1e170b", "#181207", "#21190a", "#141007"], grid: [227, 179, 65, 0, 0],
-      pattern: "none", cell: 40, ang: 0, glow: 0.9, drift: 0.4, accent: ["#e3b341", "#d29922", "#f8e3a1", "#9e6a03"], music: "inspiration", prog: [0] },
     selfcare: { base: [13, 10, 25], pal: ["#190f35", "#140c2e", "#170c33", "#1e123d"], grid: [210, 168, 255, 0.03, 0.075],
       pattern: "lines", cell: 24, ang: 0, accent: ["#d2a8ff", "#a371f7", "#eddeff", "#6e40c9"], music: "selfcare", prog: [0, 2, 3, 5, 7, 5] },
     dashboard: { base: [6, 14, 24], pal: ["#07192e", "#051729", "#081e35", "#051324"], grid: [...BLUE_INK, 0.035, 0.08],
@@ -156,7 +154,6 @@
   const MUSIC = {
     title: [pad([50, 57, 62, 65]), ...pluck([62, 65, 69, 72], BEAT), { voice: "bell", note: 81, at: 3 * BEAT, vol: 0.025 }],
     product: [pad([50, 57, 64]), ...pluck([62, 64, 65, 69], BEAT / 2)],
-    inspiration: [pad([53, 60, 64, 69], 5 * BEAT, 0.024), { voice: "bell", note: [76, 81], every: BEAT, at: BEAT, vol: 0.022 }],
     selfcare: [...tick(8), pad([50, 57, 60, 65], 6 * BEAT, 0.018), ...pluck([69, 71, 72], 2 * BEAT, 0.022),
       { voice: "bell", note: 86, at: 4 * BEAT, vol: 0.018 }],
     dashboard: [pad([50, 57, 64, 69], 4 * BEAT, 0.02), ...pluck([62, 69, 64, 71], BEAT / 2, 0.026)],
@@ -172,7 +169,7 @@
   const sound = window.CracktroDeck.synth({ muted: true, music: MUSIC, sounds: {} });
 
   // ---------- bands, solo groups and tours ----------
-  // Header-bearing bands only; title, inspiration and finale are solo, and the frozen intro band keeps its single
+  // Header-bearing bands only; title and finale are solo, and the frozen intro band keeps its single
   // slide without a header. Header ids must match the band-header sections in .github/cracktro/slides.md.
   const BANDS = {
     product: {
@@ -211,7 +208,7 @@
       question: "What turns a month of agent runs into merged work?",
     },
   };
-  const SOLO = { title: "Title", intro: "Project history", inspiration: "Interlude", finale: "Finale" };
+  const SOLO = { title: "Title", intro: "Project history", finale: "Finale" };
   const TOURS = {
     short: {
       title: "Short tour",
@@ -227,7 +224,7 @@
       summary: "Every slide: the product, its history, and each self-care band through the results.",
       slides: [
         "cao-title", "cao-what-it-is", "cao-dashboard-in-three-commands", "cao-evidence-not-run-success",
-        "cao-policy-review-to-live", "cao-orchestrators-and-workers", "cao-timeline", "cao-inspiration",
+        "cao-policy-review-to-live", "cao-orchestrators-and-workers", "cao-timeline",
         "self-care-activity", "self-care-pain-points", "self-care-orchestrator", "self-care-roster",
         "dashboard-debug-logging", "reactive-ui-expert", "code-improvement", "dashboard-language-refactor",
         "dashboard-performance", "pages-health", "dashboard-review", "accessibility-checker", "primer-brand-checker",
