@@ -1,33 +1,7 @@
 {
   "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
-  "next_category": "artifact transfer and Pages packaging",
+  "next_category": "scheduling, concurrency, and avoidable rebuilds",
   "evaluations": [
-    {
-      "evaluated_at": "2026-12-12T18:53:10Z",
-      "worker_run_id": "49012409724",
-      "correlation_id": "49011944049-6003",
-      "category": "Astro documentation generation",
-      "evidence_run_ids": [
-        "48995000705",
-        "48992077957",
-        "48987408060",
-        "48987363378",
-        "48955669657",
-        "48955561703",
-        "48946222763",
-        "48936473387",
-        "48935880548",
-        "48901527734",
-        "48901428457",
-        "48873413550",
-        "48811585137",
-        "48784127470",
-        "48721164960",
-        "48710832606"
-      ],
-      "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window: latest 20 completed docs.yml runs 48995000705 (push, cd76073, 2026-12-12T16:01:57Z) .. 48710832606 (push, a238aa3); 16 success analyse [truncated]",
-      "suggestion_fingerprint": null
-    },
     {
       "evaluated_at": "2026-12-12T19:19:34Z",
       "worker_run_id": "49014852111",
@@ -758,6 +732,32 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged since 03:57Z). Window 48995000705 .. 48710832606 (latest 20 completed; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures). Live 05:35Z: checkout and latest docs.yml runs at cd76073; 49071808102 (schedule) in progress, outside window. #22341 OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z unchanged; capture median 317 s (47 pct of exec median 671 s) is the only candidate and duplicates #22341; not re-proposed."
+    },
+    {
+      "evaluated_at": "2026-12-13T05:51:45Z",
+      "worker_run_id": "49073433759",
+      "correlation_id": "49073110650-6034",
+      "category": "artifact transfer and Pages packaging",
+      "evidence_run_ids": [
+        "49071808102",
+        "48995000705",
+        "48992077957",
+        "48987408060",
+        "48987363378",
+        "48955669657",
+        "48955561703",
+        "48946222763",
+        "48936473387",
+        "48935880548",
+        "48901527734",
+        "48901428457",
+        "48873413550",
+        "48811585137",
+        "48784127470",
+        "48721164960"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 49071808102 .. 48721164960 (latest 20 completed docs.yml runs; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures). Schedule run 49071808102 (cd76073, 05:28:49Z) entered; 48710832606 left. Removable median 8 s (p90 10); handoff 4 s; evidence upload median 10 s; Deploy Pages median 7 s; combined 18 s = 2.7 pct of exec median 671 s; 60 s and 15 pct (100.65 s) gates unmet. Removal of all Pages packaging would be about 25 s; deploy-safety and evidence retention unchanged."
     }
   ],
   "docs_cache_model": {
@@ -1362,11 +1362,11 @@
     "status": "build job log for 48721164960 (job 149767656903) returned HTTP 403 DIFC; not retried; sub-step split remains unmeasured"
   },
   "artifact_transfer_last_checked": {
-    "evaluated_at": "2026-12-13T04:22:06Z",
-    "worker_run_id": "49065936210",
-    "correlation_id": "49065514242-6029",
+    "evaluated_at": "2026-12-13T05:51:45Z",
+    "worker_run_id": "49073433759",
+    "correlation_id": "49073110650-6034",
     "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
-    "result": "not actionable (unchanged verdict): removable median 8 s (p90 11) + evidence upload median 10 s = 18 s (2.7 pct); Deploy Pages median 7 s; all three together 25 s (3.7 pct); 60 s and 15 pct (100.65 s) gates unmet"
+    "result": "not actionable (unchanged verdict): removable median 8 s (p90 10) + evidence upload median 10 s = 18 s (2.7 pct of exec median 671 s); Deploy Pages median 7 s; 60 s and 15 pct (100.65 s) gates unmet"
   },
   "astro_same_commit_schedule_reuse": {
     "verified_at": "2026-11-26T02:22:57Z",
@@ -1531,11 +1531,11 @@
     "finding": "main exact key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 07:16:28Z; no save since creation, so every window run restored it; lock files last changed 7c8faf4 (2026-11-13)"
   },
   "window_current": {
-    "set_at": "2026-12-13T05:36:03Z",
-    "worker_run_id": "49072136387",
-    "correlation_id": "49071770243-6033",
-    "window": "48995000705 .. 48710832606 (latest 20 completed; 16 success; cancelled excluded; no failures)",
-    "note": "unchanged at 05:35Z; checkout and latest docs.yml runs at cd76073"
+    "set_at": "2026-12-13T05:51:45Z",
+    "worker_run_id": "49073433759",
+    "correlation_id": "49073110650-6034",
+    "window": "49071808102 .. 48721164960 (latest 20 completed docs.yml runs; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures)",
+    "note": "one schedule run entered (49071808102) and 48710832606 left since 05:35Z; source cd76073 unchanged"
   },
   "scheduling_live_check": {
     "observed_at": "2026-11-29T17:18:00Z",
@@ -1798,16 +1798,16 @@
       "exec_s"
     ],
     "note": "Jobs API step timestamps; removable = handoff + Configure Pages + Upload Pages artifact + deploy Set up job; evidence = Preserve documentation media evidence; completed rows immutable. Holds the current 16-success window.",
-    "evaluated_at": "2026-12-12T17:53:31Z",
-    "worker_run_id": "49006101016",
-    "correlation_id": "49005537536-6000",
+    "evaluated_at": "2026-12-13T05:51:45Z",
+    "worker_run_id": "49073433759",
+    "correlation_id": "49073110650-6034",
     "summary": {
       "n": 16,
       "exec_median": 671,
       "exec_p90": 871,
       "removable_median": 8,
-      "removable_p90": 11,
-      "removable_max": 39,
+      "removable_p90": 10,
+      "removable_max": 11,
       "evidence_median": 10,
       "evidence_p90": 12,
       "combined_median": 18,
@@ -1815,9 +1815,20 @@
       "deploy_pages_median": 7,
       "deploy_pages_p90": 14,
       "gate_15pct_s": 100.65,
-      "window": "48995000705 .. 48710832606 (latest 20 completed; 16 success; cancelled excluded: 48936114728, 48936007903, 48935963088, 48901479726; no failures)"
+      "window": "49071808102 .. 48721164960 (latest 20 completed docs.yml runs; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures)"
     },
     "rows": [
+      [
+        "49071808102",
+        5,
+        1,
+        2,
+        2,
+        6,
+        9,
+        10,
+        553
+      ],
       [
         "48995000705",
         4,
@@ -1982,17 +1993,6 @@
         8,
         8,
         450
-      ],
-      [
-        "48710832606",
-        35,
-        0,
-        3,
-        1,
-        6,
-        9,
-        39,
-        594
       ]
     ]
   },
