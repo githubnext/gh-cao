@@ -1,33 +1,7 @@
 {
  "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
- "next_category": "Astro documentation generation",
+ "next_category": "reusable dashboard generation",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-13T07:05:00Z",
-   "worker_run_id": "49079329820",
-   "correlation_id": "49078967468-6037",
-   "category": "Astro documentation generation",
-   "evidence_run_ids": [
-    "49071808102",
-    "48995000705",
-    "48992077957",
-    "48987408060",
-    "48987363378",
-    "48955669657",
-    "48955561703",
-    "48946222763",
-    "48936473387",
-    "48935880548",
-    "48901527734",
-    "48901428457",
-    "48873413550",
-    "48811585137",
-    "48784127470",
-    "48721164960"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged since 05:19Z). Window 49071808102 .. 48721164960 (latest 20 completed; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures; no queued or in-progress run). Live 07:04Z: main and source_sha cd76073 unchanged; newest run 49071808102. Build documentation median 21.5 s, p90 24, n 16 (push 22 n 13, schedule 16 n 3; recomputed from stored rows); 3.2 pct of exec median 671 s. Gate 60 s or 15 pct (100.65 s) unreachable: full removal saves at most 21.5 s and is blocked because deploy needs dist/. Validators and architecture:validate are correctness gates; architecture:validate added in bd7ffc8 (watch only). No new suggestion; next category reusable dashboard generation."
-  },
   {
    "evaluated_at": "2026-12-13T07:21:33Z",
    "worker_run_id": "49080932331",
@@ -781,6 +755,32 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged since 14:53Z). Window 49071808102 .. 48721164960 (latest 20 completed; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures; no in-progress run; queued 37642403569 outside window). Live 16:36Z: main and source_sha cd76073; package-lock.json last changed bd7ffc8 (2026-12-09), dashboard lock a9d86f6 (2026-12-03), both before the live entry; root key b43f8e33 live (created 2026-12-09T11:03:23Z, 215.45 MiB). Stored rows recomputed: setup-node 3, install 11.5, setup-go 8, Playwright 39.5 (p90 336; tails 336 and 1467 unattributed, logs 403 DIFC, not retried); dep sum 63.5 = 9.5 pct of exec median 671. Install plus Playwright 51 s bounds all cache-addressable saving, below 60 s gate and 100.65 s gate. Open-issue scan: no open dependency or cache issue. No suggestion; next category Astro documentation generation."
+  },
+  {
+   "evaluated_at": "2026-12-13T16:52:20Z",
+   "worker_run_id": "49136392240",
+   "correlation_id": "49135910229-6067",
+   "category": "Astro documentation generation",
+   "evidence_run_ids": [
+    "49071808102",
+    "48995000705",
+    "48992077957",
+    "48987408060",
+    "48987363378",
+    "48955669657",
+    "48955561703",
+    "48946222763",
+    "48936473387",
+    "48935880548",
+    "48901527734",
+    "48901428457",
+    "48873413550",
+    "48811585137",
+    "48784127470",
+    "48721164960"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged since 15:18Z). Window 49071808102 .. 48721164960 (latest 20 completed; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures). Live 16:52Z: source_sha cd76073 unchanged; no new docs.yml run since 49071808102; none in progress; queued 37642403569 stale, outside window. Build documentation median 21.5 s, p90 24 nearest-rank, n 16 (recomputed from stored run_timings rows); 3.2 pct of exec median 671 s. Full removal saves at most 21.5 s, below 60 s and 15 pct (100.65 s) gates, and is blocked because deploy consumes dist/. No suggestion; next category reusable dashboard generation."
   }
  ],
  "docs_cache_model": {
@@ -1570,9 +1570,9 @@
   "note": "Corrects the 0-of-16 avoidable-rebuild wording: d7200f9 (46083736881) matched only */aw.yml; no shared/** push in window; e895f23 matched package.json and docs/** (build-consumed). Run-level createdAt equals startedAt for waiting runs, so queue must be measured as run created to build job started, not run-level startedAt."
  },
  "compaction": {
-  "at": "2026-12-13T16:19:59Z",
-  "worker_run_id": "49132920029",
-  "note": "kept newest 30 evaluations; dropped oldest retained evaluation (2026-12-13T06:29:50Z) to keep count at 30"
+  "at": "2026-12-13T16:52:20Z",
+  "worker_run_id": "49136392240",
+  "note": "kept newest 30 evaluations; dropped oldest retained evaluation (2026-12-13T07:05:00Z) to keep count at 30"
  },
  "live_entry_last_accessed": "2026-12-03T14:23:40Z (gh cache list at worker 47125580570; main key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B)",
  "avoidable_rebuild_resolution": {
@@ -1642,9 +1642,9 @@
   "spot_check": "46583838322 Build documentation 05:34:20-05:34:35Z"
  },
  "astro_category_last_checked": {
-  "evaluated_at": "2026-12-13T15:18:36Z",
-  "worker_run_id": "49126559943",
-  "correlation_id": "49125977828-6062",
+  "evaluated_at": "2026-12-13T16:52:20Z",
+  "worker_run_id": "49136392240",
+  "correlation_id": "49135910229-6067",
   "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
   "window": "49071808102 .. 48721164960 (latest 20 completed; 16 success; cancelled excluded; no failures)",
   "build_docs_s": {
