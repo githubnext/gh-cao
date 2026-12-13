@@ -1,33 +1,7 @@
 {
   "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
-  "next_category": "dependency installation and caching",
+  "next_category": "Astro documentation generation",
   "evaluations": [
-    {
-      "evaluated_at": "2026-12-12T19:33:08Z",
-      "worker_run_id": "49016437971",
-      "correlation_id": "49016007872-6005",
-      "category": "artifact transfer and Pages packaging",
-      "evidence_run_ids": [
-        "48995000705",
-        "48992077957",
-        "48987408060",
-        "48987363378",
-        "48955669657",
-        "48955561703",
-        "48946222763",
-        "48936473387",
-        "48935880548",
-        "48901527734",
-        "48901428457",
-        "48873413550",
-        "48811585137",
-        "48784127470",
-        "48721164960",
-        "48710832606"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged). Window 48995000705 .. 48710832606 (latest 20 completed; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures). Source cd76073 equals main and source_sha; no in-progress r..."
-    },
     {
       "evaluated_at": "2026-12-12T19:53:00Z",
       "worker_run_id": "49018378804",
@@ -758,6 +732,32 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged since 04:39Z). Window 49071808102..48721164960 (latest 20 completed; 16 success; cancelled excluded; no failures). Live: main and source_sha cd76073; no queued or in-progress docs.yml run in window; new schedule run 49071808102 exec 553 s, queue 3 s. Queue median 3 s, p90 645 s (serialization); exec median 671 s, 15 pct gate 100.65 s unmet; 0 avoidable pushes; #22341 duplicate not re-proposed."
+    },
+    {
+      "evaluated_at": "2026-12-13T06:49:33Z",
+      "worker_run_id": "49078152766",
+      "correlation_id": "49077781473-6036",
+      "category": "dependency installation and caching",
+      "evidence_run_ids": [
+        "49071808102",
+        "48995000705",
+        "48992077957",
+        "48987408060",
+        "48987363378",
+        "48955669657",
+        "48955561703",
+        "48946222763",
+        "48936473387",
+        "48935880548",
+        "48901527734",
+        "48901428457",
+        "48873413550",
+        "48811585137",
+        "48784127470",
+        "48721164960"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged since 04:54Z). Window 49071808102 .. 48721164960 (latest 20 completed; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures). Live 2026-12-13T06:49:33Z: main cd76073 equals source_sha; no in-progress run; only queued docs.yml run is stale 37642403569 (2026-10-07). Cache: exact main key node-cache-Linux-x64-npm-b43f8e33 (created 2026-12-09T11:03:23Z, 225919353 B, lastAccessed 2026-12-13T06:27:24Z) post-dates every window run; hit inferred from Set up Node median 3 s and no save step. Dependency sum median 63.5 s (9.5 pct of exec median 671 s); setup_node 3, install 11.5, setup_go 8, Playwright 39.5 (p90 336; successful tails 336 s on 48873413550 and 1467 s on 48811585137, unattributed: job logs HTTP 403 DIFC). Removing install and Playwright medians entirely saves 51 s, below the 60 s and 100.65 s gates; not proposed."
     }
   ],
   "docs_cache_model": {
@@ -908,11 +908,11 @@
     "worker_run_id": "49076413470",
     "correlation_id": "49075986558-6035",
     "summary": {
-      "queue_median": 3.0,
+      "queue_median": 3,
       "queue_p90": 645,
-      "exec_median": 671.0,
+      "exec_median": 671,
       "exec_p90": 871,
-      "capture_median": 317.0,
+      "capture_median": 317,
       "capture_p90": 374,
       "build_docs_median": 21.5,
       "build_docs_p90": 24,
@@ -1547,8 +1547,8 @@
     "note": "Corrects the 0-of-16 avoidable-rebuild wording: d7200f9 (46083736881) matched only */aw.yml; no shared/** push in window; e895f23 matched package.json and docs/** (build-consumed). Run-level createdAt equals startedAt for waiting runs, so queue must be measured as run created to build job started, not run-level startedAt."
   },
   "compaction": {
-    "at": "2026-12-13T06:29:50Z",
-    "worker_run_id": "49076413470",
+    "at": "2026-12-13T06:49:33Z",
+    "worker_run_id": "49078152766",
     "note": "kept newest 30 evaluations; dropped oldest"
   },
   "live_entry_last_accessed": "2026-12-03T14:23:40Z (gh cache list at worker 47125580570; main key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B)",
@@ -1691,18 +1691,18 @@
     "verdict": "not actionable (unchanged verdict): window 49071808102..48721164960 (16 success; cancelled excluded; no failures); queue median 3 s, p90 645 s (concurrency serialization; the 3 queued-behind waits are 591/645/678 s); exec median 671 s, gate 100.65 s unmet; 13 successful push heads, all build-consumed (no avoidable push); cancel-in-progress and superseded-build cancel rejected for freshness and deploy safety (superseding_builds median saving 0 s); #22341 OPEN duplicate for the capture gate (0 comments, updatedAt 2026-12-09T00:56:44Z); no queued or in-progress run except 37642403569 outside window"
   },
   "dependency_cycle_latest": {
-    "evaluated_at": "2026-12-13T04:54:04Z",
-    "worker_run_id": "49068702469",
-    "correlation_id": "49068300060-6031",
+    "evaluated_at": "2026-12-13T06:49:33Z",
+    "worker_run_id": "49078152766",
+    "correlation_id": "49077781473-6036",
     "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
     "n": 16,
     "exec_median": 671,
     "exec_p90": 871,
     "install_median": 11.5,
-    "playwright_median": 41,
+    "playwright_median": 39.5,
     "playwright_p90": 336,
-    "dep_sum_median": 52.5,
-    "verdict": "not actionable (unchanged): 60 s and 15 pct (100.65 s) gates unmet; cache-addressable ceiling 52.5 s (install plus Playwright)"
+    "dep_sum_median": 63.5,
+    "verdict": "not actionable (unchanged): 60 s and 15 pct (100.65 s) gates unmet; install plus Playwright medians total 51 s; successful Playwright tails 336 s and 1467 s remain unattributed (log access 403 DIFC)"
   },
   "docs_build_script_watch": {
     "observed_at": "2026-12-09T16:40:49Z",
