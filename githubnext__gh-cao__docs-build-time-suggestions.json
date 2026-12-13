@@ -1,33 +1,7 @@
 {
  "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
- "next_category": "artifact transfer and Pages packaging",
+ "next_category": "scheduling, concurrency, and avoidable rebuilds",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-13T07:36:35Z",
-   "worker_run_id": "49082317976",
-   "correlation_id": "49081970960-6039",
-   "category": "artifact transfer and Pages packaging",
-   "evidence_run_ids": [
-    "49071808102",
-    "48995000705",
-    "48992077957",
-    "48987408060",
-    "48987363378",
-    "48955669657",
-    "48955561703",
-    "48946222763",
-    "48936473387",
-    "48935880548",
-    "48901527734",
-    "48901428457",
-    "48873413550",
-    "48811585137",
-    "48784127470",
-    "48721164960"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged since 05:51Z). Window 49071808102..48721164960 (latest 20 completed docs.yml runs; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures; no in-progress run; queued 37642403569 stale, outside window). Live 07:35Z: main and source_sha cd76073; docs.yml unchanged since 0af9724 (2026-12-04). Stored transfer_rows recomputed (run IDs match live list): removable median 8 s (p90 10) = 1.2 pct of exec median 671 s; with evidence upload median 10 s, combined 18 s (p90 22) = 2.7 pct; Deploy Pages median 7 s (p90 14); 60 s and 15 pct (100.65 s) gates unmet. No open issue on Pages packaging or transfer; #22341 (capture gate) is the only open campaign issue, unchanged, not re-proposed. Next category: scheduling, concurrency, and avoidable rebuilds."
-  },
   {
    "evaluated_at": "2026-12-13T07:52:21Z",
    "worker_run_id": "49083681661",
@@ -781,6 +755,32 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged since 15:40Z). Window 49071808102 .. 48721164960 (latest 20 completed; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures). Live 17:18Z: main and source_sha cd76073 unchanged; run list unchanged; no in-progress run; queued 37642403569 stale, outside window. Spot-check Jobs API: 49071808102 capture 261 s (05:33:09Z-05:37:30Z) and 48992077957 capture 322 s match stored rows. Recomputed capture median 317 s, p90 374 s, n 16 = 47.2 pct of exec median 671 s; 15 pct gate 100.65 s unmet on this basis. Only candidate is the capture gate, a duplicate of OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z, unchanged; not re-proposed). Next category: artifact transfer and Pages packaging."
+  },
+  {
+   "evaluated_at": "2026-12-13T17:34:54Z",
+   "worker_run_id": "49140898057",
+   "correlation_id": "49140375209-6069",
+   "category": "artifact transfer and Pages packaging",
+   "evidence_run_ids": [
+    "49071808102",
+    "48995000705",
+    "48992077957",
+    "48987408060",
+    "48987363378",
+    "48955669657",
+    "48955561703",
+    "48946222763",
+    "48936473387",
+    "48935880548",
+    "48901527734",
+    "48901428457",
+    "48873413550",
+    "48811585137",
+    "48784127470",
+    "48721164960"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged since 15:50Z). Window 49071808102..48721164960 (latest 20 completed docs.yml runs; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures; no in-progress run). Live 17:33Z: one run-list read, main and source_sha cd76073 unchanged, no new run. Stored transfer_rows recomputed locally (no job reads): removable median 8 s (p90 10) = 1.2 pct of exec median 671 s; with evidence upload median 10 s (p90 12), combined 18 s (p90 22) = 2.7 pct; Deploy Pages median 7 s (p90 14, GitHub-managed). 60 s and 15 pct (100.65 s) gates unmet. Open issues: #22341 (capture gate) OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z, duplicate, not re-proposed; no open Pages packaging or transfer issue. Next category: scheduling, concurrency, and avoidable rebuilds."
   }
  ],
  "docs_cache_model": {
@@ -1389,9 +1389,9 @@
   "status": "build job log for 49071808102 returned HTTP 403 DIFC (gh api actions/jobs/<id>/logs); not retried; sub-step split remains unmeasured"
  },
  "artifact_transfer_last_checked": {
-  "evaluated_at": "2026-12-13T15:50:52Z",
-  "worker_run_id": "49129927702",
-  "correlation_id": "49129521507-6064",
+  "evaluated_at": "2026-12-13T17:34:54Z",
+  "worker_run_id": "49140898057",
+  "correlation_id": "49140375209-6069",
   "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
   "result": "not actionable (unchanged verdict): removable median 8 s (p90 10) + evidence upload median 10 s (p90 12) = 18 s (2.7 pct of exec 671 s); Deploy Pages median 7 s; 60 s and 15 pct (100.65 s) gates unmet; no suggestion recorded"
  },
