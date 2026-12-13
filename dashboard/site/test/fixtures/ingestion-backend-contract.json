@@ -15,8 +15,8 @@
     "indexing-transactions",
     "indexing-shards"
   ],
-  "hostedSources": ["ingestion-webhook-status", "ingestion-queue-sizes", "ingestion-health", "github-api-usage"],
-  "hostedViews": ["ingestion-webhook-status", "ingestion-queue-sizes", "ingestion-health-status", "github-api-usage"],
+  "hostedSources": ["ingestion-webhook-status", "ingestion-live-run-status", "ingestion-queue-sizes", "ingestion-health", "github-api-usage"],
+  "hostedViews": ["ingestion-webhook-status", "ingestion-live-run-status", "ingestion-queue-sizes", "ingestion-health-status", "github-api-usage"],
   "staticHostedViewBehavior": "hide",
   "runtimeInputs": {
     "webhook-status": [{
@@ -34,6 +34,27 @@
       "last-accepted-at": "2026-09-24T00:00:00Z",
       "last-failure-at": "2026-09-23T23:59:00Z",
       "last-ping-at": "2026-09-23T22:00:00Z"
+    }],
+    "live-run-status": [{
+      "repository": "octo/agents",
+      "workflow": "Issue triage",
+      "workflow-path": ".github/workflows/triage.lock.yml",
+      "run-id": 1001,
+      "attempt": 2,
+      "status": "in_progress",
+      "event": "issues",
+      "run-started-at": "2026-09-23T23:58:00Z",
+      "observed-at": "2026-09-23T23:59:30.000000Z",
+      "stale": false
+    }, {
+      "repository": "octo/agents",
+      "workflow": "Nightly audit",
+      "workflow-path": ".github/workflows/audit.lock.yml",
+      "run-id": 990,
+      "attempt": 1,
+      "status": "queued",
+      "observed-at": "2026-09-23T10:00:00.000000Z",
+      "stale": true
     }],
     "collection-health": [{
       "configured": true,

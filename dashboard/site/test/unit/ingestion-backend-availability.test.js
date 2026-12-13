@@ -372,6 +372,8 @@ describe('Ingestion backend contract', () => {
     expect(result.sources['ingestion-webhook-status'].rows).toEqual([
       { ...contract.runtimeInputs['webhook-status'][0], configuration: 'Configured' }
     ]);
+    expect(result.sources['ingestion-live-run-status'].rows.map((/** @type {Record<string, unknown>} */ row) => [row['run-id'], row['live-state']]))
+      .toEqual([[1001, 'in_progress'], [990, 'unconfirmed']]);
     expect(result.sources['github-api-usage'].rows[0]['usage-percent']).toBe(40);
     const view = page.views.find((/** @type {{ id: string }} */ view) => view.id === 'github-api-usage');
     const alias = dashboardViewAliasName(contract.page, view, page.views.indexOf(view), 'github-api-usage', 0);
@@ -388,6 +390,9 @@ describe('Ingestion backend contract', () => {
       expect(webhook?.textContent).toContain('Signed pings');
       expect(webhook?.textContent).toContain('43');
       expect(webhook?.textContent).toContain('process-local, since restart');
+      const live = root.querySelector('[data-view-id="ingestion-live-run-status"]');
+      expect(live?.textContent).toContain('Issue triage');
+      expect(live?.textContent).toContain('unconfirmed');
       for (const viewId of contract.hostedViews) {
         expect(root.querySelector(`[data-view-id="${viewId}"]`)?.hasAttribute('data-view-backend-unavailable')).toBe(false);
       }

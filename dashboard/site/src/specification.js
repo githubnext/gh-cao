@@ -696,9 +696,14 @@ export const SOURCE_ENTITY_IDENTIFIER_FIELDS = {
   'evidence-records': ['evidence-id']
 };
 
-export const SERVER_SOURCE_VALUES = ['collection-health', 'github-quota-usage', 'webhook-status'];
+export const SERVER_SOURCE_VALUES = ['collection-health', 'github-quota-usage', 'webhook-status', 'live-run-status'];
 
 export const SERVER_SOURCE_FIELDS = {
+  'live-run-status': [
+    'repository', 'workflow', 'workflow-path', 'run-id', 'attempt', 'status',
+    'conclusion', 'event', 'head-branch', 'url', 'run-started-at', 'updated-at',
+    'observed-at', 'stale'
+  ],
   'webhook-status': [
     'configured', 'scope', 'received', 'in-flight', 'verified', 'accepted',
     'rejected', 'failed', 'duplicates', 'pings', 'last-received-at',

@@ -665,6 +665,27 @@ The implementation uses existing typed Audit columns; it does not require a
 new table or a physical schema change. See `dashboard-data.md` section 11.2 for
 the field mapping.
 
+### 4.2 Experimental live run status
+
+A hosted collector deployment MAY opt into live run status with
+`CAO_LIVE_RUN_STATUS=true`. It is a presentation aid, not an acquisition
+profile, so Section 2.2 equivalence does not apply to it.
+
+- It MUST be a separately named listener registered after the collector, so
+  collector admission, deduplication, responses and redelivery are unchanged.
+  It MUST NOT fail a delivery; an unapplied delivery is reported as degraded
+  freshness instead.
+- It MUST read only verified `workflow_run` `requested`, `in_progress` and
+  `completed` deliveries for agentic `.lock.yml` workflows. Scope MUST come from
+  the collector's current enrollment, not the payload, and MUST NOT contact
+  GitHub.
+- It MUST NOT write canonical records, enqueue collection or refresh audits.
+  Its bounded snapshot is operational state, exposed only as the
+  administrator-only `live-run-status` runtime source with partial completeness.
+- Merging MUST be idempotent by delivery. A later attempt supersedes an earlier
+  one; within an attempt status MUST NOT regress, and delayed deliveries MUST
+  NOT replace newer state.
+
 ## 5. Collection
 
 A collection task acquires evidence for exactly one repository.

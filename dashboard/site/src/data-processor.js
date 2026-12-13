@@ -936,7 +936,8 @@ function registerRemoteSubscription(subscription) {
   });
   const refreshesRuntime = resolveDashboardQuerySources(
     subscription.context.queries ?? [], subscription.sourceNames
-  ).some((source) => source === 'collection-health' || source === 'webhook-status');
+  ).some((source) => source === 'collection-health' || source === 'webhook-status'
+    || source === 'live-run-status');
   const loadTimer = refreshesRuntime ? setInterval(() => { void query(true); }, 30_000) : null;
   subscription.remoteStop = () => {
     active = false;

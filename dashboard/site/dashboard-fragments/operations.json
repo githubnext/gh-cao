@@ -143,6 +143,18 @@
       "limit": 1
     },
     {
+      "name": "ingestion-live-run-status",
+      "subject": "Inspect experimental near-real-time agentic workflow run status from verified webhook deliveries.",
+      "objective": "See which enrolled runs are queued, running or finished before collection and audit evidence arrive, without polling GitHub.",
+      "acceptance": "Authorized webhook-observed status for enrolled repositories, newest first. Partial and non-canonical, never audit evidence; missing runs are unknown and stale non-terminal runs are unconfirmed. Refresh without canonical changes.",
+      "from": "live-run-status",
+      "compute": [
+        { "as": "live-state", "function": "if", "args": [{ "field": "stale" }, { "value": "unconfirmed" }, { "field": "status" }] }
+      ],
+      "order-by": [{ "field": "observed-at", "direction": "desc" }],
+      "limit": 50
+    },
+    {
       "name": "ingestion-health",
       "subject": "Show the current Redis-backed webhook and collection health snapshot.",
       "objective": "Determine whether the reported collection, webhook, queue, and backfill state warrants inspecting ingestion diagnostics.",
@@ -1958,6 +1970,33 @@
               { "field": "last-accepted-at", "type": "temporal", "title": "Last acknowledgement", "format": "human-friendly-timestamp" },
               { "field": "last-failure-at", "type": "temporal", "title": "Last failure", "format": "human-friendly-timestamp" },
               { "field": "last-ping-at", "type": "temporal", "title": "Last signed ping", "format": "human-friendly-timestamp" }
+            ]
+          }
+        },
+        {
+          "id": "ingestion-live-run-status",
+          "title": "Live run status (experimental, webhook-observed)",
+          "requires": { "backend": "hosted", "on-unavailable": "hide" },
+          "subject": "Inspect near-real-time agentic workflow run status reported by verified webhook deliveries.",
+          "objective": "Follow queued, running and finished runs before collection and audit evidence are available.",
+          "acceptance": "Display only authorized webhook-observed status for enrolled repositories. Status is partial and non-canonical, never audit evidence; runs without deliveries are unknown, and non-terminal runs without a recent delivery are unconfirmed.",
+          "description": "Updated from signed workflow_run webhooks as they arrive, without GitHub API calls. Coverage starts when live status was enabled, keeps the newest 200 runs for 24 hours, and shows the latest attempt only. Missed or delayed deliveries are not reconstructed; canonical Runs and audits still come from collection. Available only to server administrators.",
+          "data": { "source": "ingestion-live-run-status", "query-context": false, "limit": 50 },
+          "mark": "list", "lazy-list": true,
+          "list": { "style": "entity-cards", "card": "live-run-status", "icon": "pulse" },
+          "layout": "full-view",
+          "empty-message": "No live run status is available. Live status may be disabled, unauthorized or have observed no deliveries; run activity cannot be inferred.",
+          "encoding": {
+            "columns": [
+              { "field": "live-state", "type": "nominal", "title": "Live state", "display": "status" },
+              { "field": "conclusion", "type": "nominal", "title": "Conclusion", "display": "status" },
+              { "field": "repository", "type": "nominal", "title": "Repository" },
+              { "field": "workflow", "type": "nominal", "title": "Workflow" },
+              { "field": "run-id", "type": "nominal", "title": "Run" },
+              { "field": "attempt", "type": "quantitative", "title": "Attempt" },
+              { "field": "event", "type": "nominal", "title": "Trigger" },
+              { "field": "run-started-at", "type": "temporal", "title": "Started", "format": "human-friendly-timestamp" },
+              { "field": "observed-at", "type": "temporal", "title": "Last delivery", "format": "human-friendly-timestamp" }
             ]
           }
         },

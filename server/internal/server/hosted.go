@@ -118,6 +118,13 @@ func newHostedAppWithPolicy(
 	if len(webhookSecret) < 32 {
 		return nil, errors.New("CAO_GITHUB_WEBHOOK_SECRET must contain at least 32 characters")
 	}
+	liveRunStatus, err := collectorFeatureBool("CAO_LIVE_RUN_STATUS")
+	if err != nil {
+		return nil, err
+	}
+	if liveRunStatus && collector == nil {
+		return nil, errors.New("CAO_LIVE_RUN_STATUS requires the native collector profile")
+	}
 	adminUsers := splitCSV(os.Getenv("CAO_GITHUB_ADMIN_USERS"))
 	if len(adminUsers) == 0 {
 		return nil, errors.New("CAO_GITHUB_ADMIN_USERS requires at least one GitHub login")
@@ -179,6 +186,7 @@ func newHostedAppWithPolicy(
 		SourceDirectory:        sourceDirectory,
 		Collector:              collector,
 		WebhookSecret:          webhookSecret,
+		LiveRunStatus:          liveRunStatus,
 		AdminUsers:             adminUsers,
 		CORS:                   host.CORS,
 		Proxy: ProxyPolicy{

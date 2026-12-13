@@ -518,6 +518,7 @@ browser IndexedDB. The registered sources are:
 | `collection-health` | the current administrator-only CAO webhook and collection health snapshot | `configured`, `health`, `health-revision`, `queue-depth`, `pending-tasks`, `oldest-pending-age`, `dead-letters`, `backfill`, `backfill-failures`, `backfill-queued-run-tasks`, `webhook-load`, `collection-load`, `failure-load`, `last-projected`, `last-webhook-at`, `last-failure-at`, `last-failure-code`, `last-success-at`, `webhook-received`, `webhook-duplicate`, `webhook-admission-failed`, `task-queued`, `task-coalesced`, `collection-succeeded`, `collection-failed`, `collection-retried`, `collection-dead-lettered` |
 | `github-quota-usage` | the peak GitHub API quota usage of one bucket, or the limit-weighted aggregate of every bucket, during one 15-minute slot of the last 24 hours | `observed-at`, `scope`, `bucket`, `app`, `installation`, `resource`, `buckets`, `limit`, `used`, `reserved`, `usage-percent` |
 | `webhook-status` | the administrator-only live webhook counters for the current server process | `configured`, `scope`, `received`, `in-flight`, `verified`, `accepted`, `rejected`, `failed`, `duplicates`, `pings`, `last-received-at`, `last-accepted-at`, `last-failure-at`, `last-ping-at` |
+| `live-run-status` | the latest webhook-observed status of one enrolled agentic run (experimental, administrator-only) | `repository`, `workflow`, `workflow-path`, `run-id`, `attempt`, `status`, `conclusion`, `event`, `head-branch`, `url`, `run-started-at`, `updated-at`, `observed-at`, `stale` |
 | `cli-commands` | one persistent command from the authorized local server's bounded, filtered history page | `id`, `actionId`, `command`, `status`, `createdAt`, `startedAt`, `completedAt`, `exitCode`, `error`, `retryOf`, `outputTruncated` |
 | `cli-command-summary` | the authorized local queue's authoritative counts and admission state, independent of history pagination | `running`, `total`, `paused-reason`, `revision` |
 | `cli-command-statuses` | one supported command lifecycle status, for declarative filter options | `status` |
@@ -538,6 +539,14 @@ acknowledgements, not completed reconciliation. Duplicates and signed ping
 acknowledgements overlap accepted requests. Middleware rejections are excluded.
 Missing timestamps remain absent, not fabricated observations. Neither
 `configured` nor a signed ping proves current GitHub-side registration.
+
+The experimental `live-run-status` provider (hosted `CAO_LIVE_RUN_STATUS=true`
+with native collection) reads a bounded operational snapshot kept from signed
+`workflow_run` deliveries for enrolled `.lock.yml` workflows, never GitHub or
+canonical tables; it is not audit evidence. Metadata is always
+`completeness: partial` with `coverage-since`; `freshness: degraded` marks an
+unapplied delivery. Only the latest attempt of the newest 200 runs is kept for
+24 hours, and `stale: true` marks a non-terminal run unconfirmed after 6 hours.
 The active view refreshes every 30 seconds under an abort-scoped subscription,
 even without canonical revision changes; results bypass the server query cache.
 

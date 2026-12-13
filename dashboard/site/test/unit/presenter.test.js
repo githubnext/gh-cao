@@ -2132,7 +2132,9 @@ describe('presenter built-in and custom pages', () => {
       window.location.hash = '#page-indexing';
       await vi.waitFor(() => expect(rendered.querySelector('[data-page-id="indexing"]')?.hasAttribute('data-page-pending')).toBe(false));
       const page = rendered.querySelector('[data-page-id="indexing"]');
-      expect(page?.querySelectorAll('[data-view-id]')).toHaveLength(10);
+      expect(page?.querySelectorAll('[data-view-id]')).toHaveLength(11);
+      expect(page?.querySelector('[data-view-id="ingestion-live-run-status"] .document-list-empty')?.textContent)
+        .toBe('Data is unavailable for this view.');
       expect(page?.querySelector('[data-view-id="indexing-daily-run-counts"] [data-view-availability="unavailable"]')).not.toBeNull();
       expect(page?.querySelector('[data-view-id="ingestion-webhook-status"] .document-list-empty')?.textContent)
         .toBe('Data is unavailable for this view.');

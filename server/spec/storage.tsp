@@ -961,6 +961,23 @@ namespace Inputs {
       `last-failure-at`?: utcDateTime;
       `last-ping-at`?: utcDateTime;
     }
+    /** Experimental administrator-only webhook-observed run status; never persisted as canonical evidence. */
+    model liveRunStatus {
+      repository: string;
+      workflow?: string;
+      `workflow-path`: string;
+      `run-id`: int64;
+      attempt: int64;
+      status: string;
+      conclusion?: string;
+      event?: string;
+      `head-branch`?: string;
+      url?: string;
+      `run-started-at`?: utcDateTime;
+      `updated-at`?: utcDateTime;
+      `observed-at`: utcDateTime;
+      stale: boolean;
+    }
     /** Local authorized queue projections, unavailable without an execution host. */
     model cliCommands {
       id: int64;

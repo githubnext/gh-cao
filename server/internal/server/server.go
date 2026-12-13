@@ -44,6 +44,7 @@ import (
 	"github.com/githubnext/gh-cao/server/internal/githubquota"
 	"github.com/githubnext/gh-cao/server/internal/githubwebhook"
 	"github.com/githubnext/gh-cao/server/internal/ingest"
+	"github.com/githubnext/gh-cao/server/internal/livestatus"
 	"github.com/githubnext/gh-cao/server/internal/logger"
 	"github.com/githubnext/gh-cao/server/internal/marketplace"
 	"github.com/githubnext/gh-cao/server/internal/model"
@@ -103,8 +104,12 @@ type Config struct {
 	// the in-process githubwebhook.Registry. The configured reconciler is
 	// registered on it as the "reconciler" listener.
 	WebhookService githubwebhook.Service
-	AdminUsers     []string
-	Logger         *log.Logger
+	// LiveRunStatus opts into the experimental live-run-status webhook
+	// listener and runtime source. It requires the native collector, whose
+	// enrollment scopes deliveries, and never writes canonical evidence.
+	LiveRunStatus bool
+	AdminUsers    []string
+	Logger        *log.Logger
 	// Audit records security audit events for administrator and hosted CLI
 	// operations; nil disables them (local mode and tests).
 	Audit              *audit.Logger
@@ -150,6 +155,7 @@ type App struct {
 	webhooks         githubwebhook.Service
 	webhookOnce      sync.Once
 	webhookMetrics   webhookMetrics
+	liveRuns         *livestatus.Tracker
 	mcp              http.Handler
 	actionsToken     string
 	actionsActor     string
@@ -411,6 +417,11 @@ func New(ctx context.Context, store operational.Store, config Config) (*App, err
 	if reconciler != nil {
 		if _, err := app.webhooks.Register(reconcilerWebhookListenerName, app.reconcilerWebhookListener(reconciler)); err != nil {
 			return nil, fmt.Errorf("register webhook reconciler: %w", err)
+		}
+	}
+	if config.LiveRunStatus {
+		if err := app.registerLiveRunStatus(reconciler); err != nil {
+			return nil, err
 		}
 	}
 	if isPostgres {
@@ -1673,7 +1684,7 @@ func (a *App) executeQuery(ctx context.Context, input queryRequest, allowCollect
 	if cacheEnabled {
 		definitions, requested := a.queryPlan(input)
 		if err := query.WalkPlan(definitions, requested, func(name string) error {
-			liveWebhook = liveWebhook || name == webhookStatusSourceName
+			liveWebhook = liveWebhook || name == webhookStatusSourceName || name == liveRunStatusSourceName
 			liveValueCosts = liveValueCosts || name == valueCollectionCostsSourceName
 			livePolicy = livePolicy || name == configurationPolicySourceName
 			liveStatistical = liveStatistical || name == "$statisticalMembership" || strings.HasPrefix(name, "$frozen:")
@@ -1962,6 +1973,12 @@ func (loader *databaseLoader) runtimeSource(ctx context.Context, name string, de
 		}
 		return loader.app.webhookStatusSource(loader.allowCollectionHealth), nil
 	}
+	if name == liveRunStatusSourceName {
+		if loader.app == nil {
+			return model.Source{}, errors.New("live-run-status provider is unavailable")
+		}
+		return loader.app.liveRunStatusSource(ctx, loader.allowCollectionHealth)
+	}
 	if name == configurationPolicySourceName {
 		if loader.app == nil {
 			return model.Source{}, errors.New("configuration policy provider is unavailable")
@@ -2024,7 +2041,7 @@ func (loader *databaseLoader) runtimeSource(ctx context.Context, name string, de
 // stored as Postgres dashboard entities.
 func RuntimeQuerySourceNames() []string {
 	return []string{collectionHealthSourceName, gitHubQuotaUsageSourceName, valueCollectionCostsSourceName,
-		webhookStatusSourceName, configurationPolicySourceName, marketplace.SourceName,
+		webhookStatusSourceName, liveRunStatusSourceName, configurationPolicySourceName, marketplace.SourceName,
 		"cli-commands", "cli-command-summary", "cli-command-statuses"}
 }
 
@@ -2325,6 +2342,15 @@ func (hub *eventHub) Broadcast(revision int64) {
 	defer hub.mu.Unlock()
 	hub.current.revision = revision
 	hub.publishLocked()
+	select {
+	case hub.wake <- struct{}{}:
+	default:
+	}
+}
+
+// Notify asks the observer to re-read revisions now rather than at its next
+// poll, so subscribers see a change recorded outside a projection promptly.
+func (hub *eventHub) Notify() {
 	select {
 	case hub.wake <- struct{}{}:
 	default:

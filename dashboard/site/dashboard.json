@@ -48,6 +48,26 @@
         ]
       },
       {
+        "id": "live-run-status",
+        "icon": "pulse",
+        "title": { "field": "workflow", "title": "Workflow" },
+        "detail-labels": "visible",
+        "labels": [
+          { "field": "live-state", "title": "Live state" },
+          { "field": "conclusion", "title": "Conclusion" }
+        ],
+        "details": [
+          { "field": "repository", "title": "Repository" },
+          { "field": "run-id", "title": "Run" },
+          { "field": "attempt", "title": "Attempt" },
+          { "field": "event", "title": "Trigger" }
+        ],
+        "timing": [
+          { "field": "run-started-at", "title": "Started", "type": "temporal", "format": "human-friendly-timestamp", "icon": "clock" },
+          { "field": "observed-at", "title": "Last delivery", "type": "temporal", "format": "human-friendly-timestamp", "icon": "clock" }
+        ]
+      },
+      {
         "id": "webhook-status",
         "icon": "broadcast",
         "title": { "field": "scope", "title": "Counter scope" },
