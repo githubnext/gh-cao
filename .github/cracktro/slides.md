@@ -373,7 +373,7 @@ Existing intro band slide, kept as is at the author's request; change it only on
 
 #### Summary
 
-Selected public Git milestones trace CAO in three phases: a first commit that already ran agentic campaigns on native gh aw workflows and control.md; deterministic admission and an authority kernel that can only narrow; and today's governed fleets, with visibility, hosting and operator tooling as optional surrounding layers. A system panel beside the timeline shows, at each date, which parts existed: gh aw and control.md running campaign fleets first, then the admission gate and narrowing authority above them, with visibility, hosting and operator tooling outside the control core.
+Selected public Git milestones trace CAO in three phases: a first commit that already ran agentic campaigns on native gh aw workflows and control.md; deterministic admission and an authority kernel that can only narrow; and today's governed fleets, with visibility, hosting and operator tooling as optional surrounding layers. A GitHub-style panel beside the timeline shows how a run is governed at each date: on day one a run goes straight to the campaign fleet on gh aw and control.md; admission and narrowing authority then join its path, while visibility, hosting and operator tooling appear as optional tiles that grant nothing.
 
 #### Keywords
 
@@ -382,9 +382,9 @@ CAO, project history, timeline, architecture, system diagram, campaigns, orchest
 #### Captions
 
 - Where did CAO start?
-- With working agentic campaigns. The first commit ran Dependabot and Optimization fleets on native gh aw workflows and the shared control.md import, starting in preview. The system panel shows just those two layers.
+- With working agentic campaigns. The first commit ran Dependabot and Optimization fleets on native gh aw workflows and the shared control.md import, starting in preview. The panel shows a run going straight to the fleet.
 - What changed after that?
-- How authority is enforced. In September, a deterministic admission step began authorizing each run before the agent starts. In October, the authority kernel ensured authority can only narrow. Both appear in the panel above the campaign fleets, so every run passes through them.
+- How authority is enforced. In September, a deterministic admission step began authorizing each run before the agent starts. In October, the authority kernel ensured authority can only narrow. Both slide into the run's path in the panel, before the fleet.
 - And where does it stand today?
 - Fleets run inside reviewed policy, admission and gh-aw's compiled limits. Dashboards, collection and hosting add visibility, but grant no authority. The grid shows when commits landed on main.
 
@@ -392,7 +392,7 @@ CAO, project history, timeline, architecture, system diagram, campaigns, orchest
 
 [
   {"type":"text","text":"Move forward or backward through ten selected milestones from July to December 2026, or play them in sequence. The cards trace three phases, and each names its category in text. Three larger control-core cards mark the first agentic campaigns, run on native gh aw workflows and the shared control.md import; the deterministic admission step that must authorize each run before the agent starts; and the authority kernel that resolves envelopes and rejects any widening. The other cards are optional layers: Dashboard Language, Operational Value on PostgreSQL and native collection for visibility; the demo separated from operations and generated Azure topology for hosting; the native gh cao CLI as operator tooling; and the history snapshot as provenance. The calendar grid counts first-parent commits by UTC committer day through the pinned snapshot; cell brightness encodes relative daily activity. Dates are UTC commit dates, not first-run timestamps; the scrolling timeline compresses spacing between dates. The current milestone and the activity grid each have a public Git source link."},
-  {"type":"text","text":"Beside the timeline, a system panel headed with the current date shows which parts of CAO existed at that point. Parts not yet built are empty dashed slots; each part fills in with its introduction date when the playhead reaches its milestone, and the newest one is highlighted. At the bottom, inside the control core, sit gh aw with control.md, which uses native workflows and compiled limits with no extra runtime, and the campaign fleets, where an orchestrator dispatches workers for Dependabot and Optimization, preview first; both exist from 16 July. Above them, arrows show every run passing down through the admission gate (2 September) and the authority kernel (21 October), whose authority is the intersection of policy, request, worker ceilings, credentials and gh-aw. Outside the core are the gh cao CLI for operators (18 October); a visibility layer that reads evidence but grants nothing, with dashboards (1 September), Value on PostgreSQL (27 October) and native collection (5 November); and an optional hosting layer with the operations server (11 November) and the Azure bundle (6 December)."}
+  {"type":"text","text":"Beside the timeline, a GitHub-style panel titled How a run is governed, with an as-of date that follows the timeline, shows the path a campaign run takes at that point. On 16 July it has two steps: a campaign run starts, scheduled or dispatched and preview first, and goes to the campaign fleet, where an orchestrator dispatches workers for Dependabot and Optimization; the footer says it runs on gh aw and control.md with no extra runtime. When the timeline reaches 2 September, an Admission step slides into the path: policy must say yes before the agent starts. On 21 October, Authority narrows joins it: never wider than policy, request or credentials. In full motion a green token travels down the path and workers light up in turn. Below the panel, under Optional, grants nothing, six tiles fill in on their dates: Dashboards, the gh cao CLI, Value, Collection, the Ops server and Azure, coloured by category as in the legend."}
 ]
 
 #### Visualization
@@ -416,11 +416,11 @@ code: .github/workflows/shared/authority.mjs
 
 total: 84.8
 scores: thesis 3, arc 2, focus 2, encoding 3, evidence 2, voice 3, memorability 3
-fingerprint: 08ffe6ee87a0
+fingerprint: 52c9c9ffbdc2
 rubric: 1
 ranked: 2026-12-13
-why: The action title and staged system panel show campaigns on gh aw and control.md from day one, then admission and narrowing authority above them, with optional layers outside the core. The progressive reveal makes the growth tangible, but many milestones and a dense panel compete for attention.
-fix: Close on one annotation tying the snapshot to the finding that optional visibility and hosting grant no authority.
+why: The action title and GitHub-style panel show campaigns running on gh aw and control.md from day one, with admission and narrowing authority joining the run's path while optional services stay outside it. The moving token makes governance tangible, though many milestones and the panel compete for attention.
+fix: End with one clear annotation that optional visibility and hosting grant no authority.
 
 ### CAO does its own chores {#self-care}
 
