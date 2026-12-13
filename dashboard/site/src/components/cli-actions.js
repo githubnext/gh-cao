@@ -4,7 +4,7 @@ import { cliActionTemplateFields, renderCliActionCommand } from '../cli-action-t
 import { createCopyControl, createModalDialog, renderCloseButton, renderLiveRegion, renderTooltip } from './ui-primitives.js';
 import { createDebug, diagnosticErrorName } from '../debug.js';
 import { createFactoryScope } from './factory-elements.js';
-import { effect, state } from '../reactive.js';
+import { effect, render, state, untracked } from '../reactive.js';
 import { assertActionLevel, normalizeAction, actionPresentation } from '../action-model.js';
 import { createDialogSelector } from './dialog-selector.js';
 import { currentCommandOrigin } from '../command-origin.js';
@@ -565,32 +565,41 @@ function renderRuntimeGatedAction(action, prepare, templateValues) {
   const scope = createFactoryScope();
   scope.bind(root);
   const canExecute = declaredCliActionsCanExecute && localCliQueueAvailable();
+  /** @typedef {{ declaration: typeof action, values: Record<string, string>, onQueued?: (id: string) => void }} GatedControl */
+  const phase = state(/** @type {{ message: unknown, control: GatedControl | 'recheck' | null }} */ ({ message: '', control: null }));
   /**
    * @param {typeof action} declaration
    * @param {Record<string, string>} values
    * @param {(id: string) => void} [onQueued]
    */
-  const show = (declaration, values, onQueued) => {
-    const { trigger, dialog } = renderCliActionControl(declaration, {
-      presentation: 'row', showRowLabel: true, canExecute, templateValues: values, onQueued
-    });
-    controls.replaceChildren(trigger, dialog);
-  };
+  const show = (declaration, values, onQueued) => ({ declaration, values, onQueued });
+  render(status, () => phase.get().message, { signal: scope.signal });
+  effect(() => {
+    const { control } = phase.get();
+    controls.replaceChildren(...untracked(() => {
+      if (control === 'recheck') {
+        return [h('button', { type: 'button', onClick: () => void check() }, 'Recheck CAO runtime')];
+      }
+      if (!control) return [];
+      const { trigger, dialog } = renderCliActionControl(control.declaration, {
+        presentation: 'row', showRowLabel: true, canExecute, templateValues: control.values, onQueued: control.onQueued
+      });
+      return [trigger, dialog];
+    }));
+  }, { signal: scope.signal });
   if (!canExecute) {
-    status.append('This dashboard cannot check or change your checkout. In the local control checkout, run ',
-      h('code', null, prepare.command), ' before adding.');
-    show(action, templateValues);
+    phase.set({
+      message: ['This dashboard cannot check or change your checkout. In the local control checkout, run ',
+        h('code', null, prepare.command), ' before adding.'],
+      control: show(action, templateValues)
+    });
     return root;
   }
   /** @param {string} message */
-  const unavailable = message => {
-    status.textContent = message;
-    controls.replaceChildren(h('button', { type: 'button', onClick: () => void check() }, 'Recheck CAO runtime'));
-  };
+  const unavailable = message => phase.set({ message, control: 'recheck' });
   /** @param {string} id */
   const observePreparation = async id => {
-    status.textContent = 'Preparing CAO runtime…';
-    controls.replaceChildren();
+    phase.set({ message: 'Preparing CAO runtime…', control: null });
     try {
       const { command } = await attachCliCommand(id, () => {}, scope.signal);
       if (scope.signal.aborted) return;
@@ -603,8 +612,7 @@ function renderRuntimeGatedAction(action, prepare, templateValues) {
     }
   };
   const check = async () => {
-    status.textContent = 'Checking local CAO runtime…';
-    controls.replaceChildren();
+    phase.set({ message: 'Checking local CAO runtime…', control: null });
     try {
       const result = await fetchMarketplaceRuntime(scope.signal);
       if (scope.signal.aborted) return;
@@ -613,11 +621,12 @@ function renderRuntimeGatedAction(action, prepare, templateValues) {
         throw new Error('Invalid runtime status');
       }
       if (result.state === 'ready') {
-        status.textContent = `CAO runtime ready in ${result.repository}.`;
-        show(action, templateValues);
+        phase.set({ message: `CAO runtime ready in ${result.repository}.`, control: show(action, templateValues) });
       } else {
-        status.textContent = `CAO runtime is missing in ${result.repository}. Prepare it before adding this package.`;
-        show({ ...prepare, description: `Local control checkout: ${result.repository}. ${prepare.description ?? ''}` }, {}, id => void observePreparation(id));
+        phase.set({
+          message: `CAO runtime is missing in ${result.repository}. Prepare it before adding this package.`,
+          control: show({ ...prepare, description: `Local control checkout: ${result.repository}. ${prepare.description ?? ''}` }, {}, id => void observePreparation(id))
+        });
       }
     } catch (error) {
       if (scope.signal.aborted) return;
