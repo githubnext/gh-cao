@@ -1,33 +1,7 @@
 {
  "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
- "next_category": "Astro documentation generation",
+ "next_category": "reusable dashboard generation",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-13T10:19:08Z",
-   "worker_run_id": "49097143956",
-   "correlation_id": "49096734710-6047",
-   "category": "Astro documentation generation",
-   "evidence_run_ids": [
-    "48992077957",
-    "48987408060",
-    "48987363378",
-    "48935880548",
-    "48901527734",
-    "48901428457",
-    "48873413550",
-    "48811585137",
-    "48784127470",
-    "48721164960",
-    "48936473387",
-    "48946222763",
-    "48955561703",
-    "48955669657",
-    "48995000705",
-    "49071808102"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged since 05:19Z). Window 49071808102 .. 48721164960 (latest 20 completed docs.yml runs; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures; no in-progress run; queued 37642403569 outside window). Live: main cd76073 unchanged; spot-check 49071808102 Jobs API Build documentation 05:29:40-05:29:58Z = 18 s, matches stored row. Stored build_docs median 21.5 s (p90 24, n 16) = 3.2 pct of exec median 671 s; 60 s and 15 pct (100.65 s) gates unreachable by this step: full removal saves at most 21.5 s and is unsafe because deploy consumes dist/. docs:build correctness gates (architecture:validate since bd7ffc8, validate-agent-docs, agent-docs-discovery test) stay in the step. Open-issue scan: no open Astro build-time issue. Next category: reusable dashboard generation."
-  },
   {
    "evaluated_at": "2026-12-13T10:35:12Z",
    "worker_run_id": "49098679574",
@@ -781,6 +755,32 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged since 18:22Z). Window 49071808102 .. 48721164960 (latest 20 completed docs.yml runs; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures; no in-progress run (in_progress total_count 1 with empty list, treated as none); queued 37642403569 stale, outside window). Live 19:51Z: main and source_sha cd76073 unchanged; newest run still 49071808102 (05:28Z). Root cache node-cache-Linux-x64-npm-b43f8e33 matches local root package-lock hash (reproduced); created 2026-12-09T11:03:23Z, before every window run; 225919353 B; lastAccessed 19:43Z; post-Node median 0 s (no save); restore inferred for all 16 runs from exact key match created before each run plus Set up Node 2-7 s (no save step; not read from job logs). Dashboard lock f284d4a8 unchanged since 12-03. Recomputed from run_timings: setup-node 3, install 11.5, setup-go 8, Playwright 39.5 (p90 336); dep sum median 63.5 = 9.5 pct of exec median 671 s; 60 s and 15 pct (100.65 s) gates unmet; install plus Playwright ceiling 51 s. Spot-check 49071808102 Jobs API: Set up Node 3 s, Install 10 s, Playwright 32 s, matches rows. Job logs not read (403 DIFC known). Open issues with this label: only #22341 (capture gate), not re-proposed. Next category: Astro documentation generation."
+  },
+  {
+   "evaluated_at": "2026-12-13T20:19:09Z",
+   "worker_run_id": "49158411402",
+   "correlation_id": "49157965146-6077",
+   "category": "Astro documentation generation",
+   "evidence_run_ids": [
+    "49071808102",
+    "48995000705",
+    "48992077957",
+    "48987408060",
+    "48987363378",
+    "48955669657",
+    "48955561703",
+    "48946222763",
+    "48936473387",
+    "48935880548",
+    "48901527734",
+    "48901428457",
+    "48873413550",
+    "48811585137",
+    "48784127470",
+    "48721164960"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged since 18:37Z). Window 49071808102 .. 48721164960 (latest 20 completed docs.yml runs; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures; no in-progress run). Live 20:18Z: main and source_sha cd76073 unchanged; newest run still 49071808102 (05:28Z schedule). Jobs API spot-check 49071808102: Build documentation 05:29:40-05:29:58Z = 18 s, matches stored row. Recomputed from run_timings: build_docs median 21.5 s, p90 nearest-rank 24, n 16 = 3.2 pct of exec median 671 s; 60 s and 15 pct (100.65 s) gates unreachable because even full removal saves at most 21.5 s, and removal is unsafe because deploy consumes dist/. docs:build correctness gates stay in the step. Build-job logs not read (403 DIFC known). Open-issue scan: no open Astro build-time issue; #22341 (capture gate) is outside this category. Next category: reusable dashboard generation."
   }
  ],
  "docs_cache_model": {
@@ -1570,9 +1570,9 @@
   "note": "Corrects the 0-of-16 avoidable-rebuild wording: d7200f9 (46083736881) matched only */aw.yml; no shared/** push in window; e895f23 matched package.json and docs/** (build-consumed). Run-level createdAt equals startedAt for waiting runs, so queue must be measured as run created to build job started, not run-level startedAt."
  },
  "compaction": {
-  "at": "2026-12-13T19:15:40Z",
-  "worker_run_id": "49151762754",
-  "note": "kept newest 30 evaluations; dropped oldest retained evaluation (2026-12-13T09:19:37Z)"
+  "at": "2026-12-13T20:19:09Z",
+  "worker_run_id": "49158411402",
+  "note": "kept newest 30 evaluations; dropped oldest retained evaluation (2026-12-13T10:19:08Z)"
  },
  "live_entry_last_accessed": "2026-12-03T14:23:40Z (gh cache list at worker 47125580570; main key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B)",
  "avoidable_rebuild_resolution": {
@@ -1642,9 +1642,9 @@
   "spot_check": "46583838322 Build documentation 05:34:20-05:34:35Z"
  },
  "astro_category_last_checked": {
-  "evaluated_at": "2026-12-13T18:37:00Z",
-  "worker_run_id": "49147633430",
-  "correlation_id": "49147211559-6072",
+  "evaluated_at": "2026-12-13T20:19:09Z",
+  "worker_run_id": "49158411402",
+  "correlation_id": "49157965146-6077",
   "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
   "window": "49071808102 .. 48721164960 (latest 20 completed; 16 success; cancelled excluded; no failures; no in-progress run)",
   "build_docs_s": {
