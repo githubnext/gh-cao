@@ -23,54 +23,40 @@ window.CracktroDeck.slide({
     .cao-history .hs-txt em::before { content: ""; width: 11px; height: 11px; border-radius: 2px; background: var(--c); }
     .cao-history .hs-card.big em::before { transform: rotate(45deg); }
     .cao-history .hs-date { top: 36px; left: auto; right: 40px; -webkit-text-stroke-color: #3fb95040; }
-    .cao-arch { position: absolute; top: 215px; left: 1250px; right: 110px; height: 680px; display: flex; flex-direction: column; gap: 16px;
+    .cao-arch { position: absolute; top: 215px; left: 1250px; right: 110px; height: 680px; display: flex; flex-direction: column; gap: 10px;
       font-family: var(--sans); color: #e6edf3; }
-    .cao-arch svg.oct { width: 18px; height: 18px; flex: none; fill: currentColor; }
-    .ca-box { border: 1px solid #30363d; border-radius: 12px; background: #0d1117eb; overflow: hidden; }
-    .ca-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: #161b22; border-bottom: 1px solid #30363d;
-      font: 650 19px/1.2 var(--sans); color: #f0f6fc; }
-    .ca-head svg.oct { color: #3fb950; width: 20px; height: 20px; }
-    .ca-head time { margin-left: auto; padding: 3px 10px; border: 1px solid #30363d; border-radius: 999px; font: 600 14px/1.2 var(--mono); color: #c9d1d9; }
-    .ca-pipe { position: relative; padding: 14px 16px 6px; }
-    .ca-pipe::before { content: ""; position: absolute; left: 35px; top: 32px; bottom: 44px; width: 2px; background: #30363d; }
-    .ca-token { position: absolute; left: 30px; top: 30px; width: 12px; height: 12px; border-radius: 50%; background: #3fb950;
-      box-shadow: 0 0 0 4px #3fb95040, 0 0 16px #3fb950; animation: ca-run 3.2s cubic-bezier(.45,0,.55,1) infinite; }
-    @keyframes ca-run { 0% { top: 30px; opacity: 0; } 8% { opacity: 1; } 85% { opacity: 1; } 100% { top: calc(100% - 82px); opacity: 0; } }
-    .ca-step { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .7s cubic-bezier(.2,.8,.2,1), opacity .6s; opacity: 0; }
-    .ca-step.on { grid-template-rows: 1fr; opacity: 1; }
-    .ca-step > div { overflow: hidden; }
-    .ca-row { display: flex; gap: 14px; align-items: flex-start; padding: 6px 0 12px; }
-    .ca-badge { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
-      background: #161b22; border: 1px solid #30363d; color: #8b949e; }
-    .ca-step.core .ca-badge { color: #3fb950; border-color: #2ea04366; background: #0f2a18; }
-    .ca-row b { display: block; font: 650 20px/1.25 var(--sans); color: #f0f6fc; }
-    .ca-row small { display: block; margin-top: 2px; font: 450 16px/1.3 var(--sans); color: #8b949e; }
-    .ca-step.new .ca-badge { animation: ca-pop 1.1s ease-out; }
-    @keyframes ca-pop { 0% { transform: scale(.6); box-shadow: 0 0 0 0 #3fb950aa; } 45% { transform: scale(1.12); } 100% { transform: none; box-shadow: 0 0 0 14px #3fb95000; } }
-    .ca-fleet { display: flex; align-items: center; gap: 8px; margin-top: 8px; font: 600 14px/1 var(--mono); }
-    .ca-fleet span { padding: 6px 9px; border-radius: 6px; border: 1px solid #30363d; background: #161b22; color: #c9d1d9; }
-    .ca-fleet .orc { border-color: #2ea04399; color: #aff5b4; }
-    .ca-fleet i { width: 14px; height: 2px; background: #3fb950; }
-    .ca-fleet .wk { animation: ca-work 2.4s ease-in-out infinite; }
-    .ca-fleet .wk:nth-of-type(3) { animation-delay: .3s; }
-    .ca-fleet .wk:nth-of-type(4) { animation-delay: .6s; }
-    @keyframes ca-work { 0%, 60%, 100% { border-color: #30363d; color: #c9d1d9; } 15%, 35% { border-color: #3fb950; color: #aff5b4; background: #0f2a18; } }
-    .ca-foot { display: flex; align-items: center; gap: 10px; padding: 11px 16px; border-top: 1px solid #30363d; background: #161b22;
-      font: 500 16px/1.3 var(--sans); color: #8b949e; }
-    .ca-foot svg.oct { color: #3fb950; }
-    .ca-foot b { color: #f0f6fc; font-weight: 650; }
-    .ca-opt > p { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font: 600 14px/1.2 var(--mono); letter-spacing: .08em;
-      text-transform: uppercase; color: #8b949e; }
-    .ca-opt > p::after { content: ""; flex: 1; height: 1px; background: #30363d; }
-    .ca-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .ca-tile { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; border: 1px dashed #30363d;
-      font: 600 16px/1.2 var(--sans); color: transparent; transition: border-color .5s, background .5s, color .5s; }
-    .ca-tile svg.oct { color: #30363d; transition: color .5s; }
-    .ca-tile.on { border-style: solid; border-color: color-mix(in srgb, var(--k) 45%, #30363d); background: color-mix(in srgb, var(--k) 10%, #0d1117); color: #e6edf3; }
-    .ca-tile.on svg.oct { color: var(--k); }
-    .ca-tile.new { animation: ca-tile 1s ease-out; }
-    @keyframes ca-tile { 0% { transform: translateY(10px) scale(.92); box-shadow: 0 0 0 0 var(--k); } 100% { transform: none; box-shadow: 0 0 0 10px transparent; } }
-    @media (prefers-reduced-motion: reduce) { .ca-token { display: none; } .ca-fleet .wk { animation: none; } }
+    .ca-top { display: flex; align-items: center; gap: 10px; font: 650 19px/1.2 var(--sans); color: #f0f6fc; }
+    .ca-top svg { width: 20px; height: 20px; fill: #3fb950; }
+    .ca-top time { margin-left: auto; padding: 3px 10px; border: 1px solid #30363d; border-radius: 999px; font: 600 14px/1.2 var(--mono); color: #c9d1d9; }
+    .ca-map { width: 560px; height: 576px; overflow: visible; font-family: var(--sans); }
+    .ca-map .bound { fill: #0d1117d9; stroke: #30363d; stroke-width: 1.5; }
+    .ca-map .bound.core { stroke: #2ea04366; }
+    .ca-map .bound.host { fill: #bc8cff0d; stroke: #bc8cff; stroke-dasharray: 6 5; }
+    .ca-map .blabel { font: 600 13px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; fill: #8b949e; }
+    .ca-map .core .blabel, .ca-map .blabel.core { fill: #3fb950; }
+    .ca-map .host .blabel { fill: #d2a8ff; }
+    .ca-map .node rect { fill: #161b22; stroke: var(--k); stroke-opacity: .7; stroke-width: 1.5; }
+    .ca-map .node .ico { fill: var(--k); }
+    .ca-map .node text { font: 600 17px/1 var(--sans); fill: #f0f6fc; }
+    .ca-map .node.small text { font-size: 14px; }
+    .ca-map .edge { fill: none; stroke: #8b949e; stroke-width: 2; }
+    .ca-map .edge.core { stroke: #3fb950; stroke-opacity: .55; }
+    .ca-map .edge.ctl { stroke: #3fb950; stroke-dasharray: 5 5; }
+    .ca-map .edge.tool { stroke: #d29922; stroke-dasharray: 5 5; }
+    .ca-map .edge.read { stroke: #58a6ff; stroke-dasharray: 7 6; animation: ca-flow 1.2s linear infinite; }
+    @keyframes ca-flow { to { stroke-dashoffset: -26; } }
+    .ca-map .elabel { font: 500 13px/1 var(--mono); fill: #8b949e; }
+    .ca-map .part { opacity: 0; transition: opacity .6s; }
+    .ca-map .part.on { opacity: 1; }
+    .ca-map .part.new .pop { animation: ca-pop 1.1s ease-out; transform-box: fill-box; transform-origin: center; }
+    @keyframes ca-pop { 0% { transform: scale(.7); filter: drop-shadow(0 0 0 var(--k)); } 45% { transform: scale(1.08); filter: drop-shadow(0 0 14px var(--k)); } 100% { transform: none; filter: none; } }
+    .ca-map .tok { fill: #3fb950; filter: drop-shadow(0 0 6px #3fb950); offset-rotate: 0deg; animation: ca-tok 3.6s cubic-bezier(.4,0,.6,1) infinite; }
+    .ca-map .tok:nth-of-type(2) { animation-delay: .25s; }
+    .ca-map .tok:nth-of-type(3) { animation-delay: .5s; }
+    @keyframes ca-tok { 0% { offset-distance: 0%; opacity: 0; } 6% { opacity: 1; } 90% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+    .ca-note { margin: 0; font: 500 15px/1.35 var(--sans); color: #8b949e; }
+    .ca-note b { color: #79c0ff; font-weight: 600; }
+    @media (prefers-reduced-motion: reduce) { .ca-map .tok { display: none; } .ca-map .edge.read { animation: none; } }
     .cao-history .hs-fill { background: linear-gradient(90deg, #2da44e30, #2da44e); }
     .cao-history .hs-head { box-shadow: 0 0 0 6px #2da44e59; }
     .cao-foot { position: absolute; left: 110px; right: 700px; bottom: 105px;
@@ -103,50 +89,84 @@ window.CracktroDeck.slide({
     const activity = aw.activity({ start, counts, cell: 15, gap: 4, caption: "First-parent commits on main · UTC", unit: "commits" });
     const evidence = h("a", { class: "cao-milestone-source", href: events[0].url });
     const summary = h("p", {}, "UTC commit dates, not run dates · compressed spacing");
-    // System panel: each part appears when the playhead reaches the milestone that introduced it.
+    // Component diagram: each component and edge appears when the playhead reaches the milestone that introduced it.
     // Octicons paths: Primer Octicons 19.33.0 (MIT), copied from dashboard/site/src/octicon-sprite.js.
-    const OCT = {"play": ["M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Zm4.879-2.773 4.264 2.559a.25.25 0 0 1 0 .428l-4.264 2.559A.25.25 0 0 1 6 10.559V5.442a.25.25 0 0 1 .379-.215Z"], "shield-lock": ["m8.533.133 5.25 1.68A1.75 1.75 0 0 1 15 3.48V7c0 1.566-.32 3.182-1.303 4.682-.983 1.498-2.585 2.813-5.032 3.855a1.697 1.697 0 0 1-1.33 0c-2.447-1.042-4.049-2.357-5.032-3.855C1.32 10.182 1 8.566 1 7V3.48a1.75 1.75 0 0 1 1.217-1.667l5.25-1.68a1.748 1.748 0 0 1 1.066 0Zm-.61 1.429.001.001-5.25 1.68a.251.251 0 0 0-.174.237V7c0 1.36.275 2.666 1.057 3.859.784 1.194 2.121 2.342 4.366 3.298a.196.196 0 0 0 .154 0c2.245-.957 3.582-2.103 4.366-3.297C13.225 9.666 13.5 8.358 13.5 7V3.48a.25.25 0 0 0-.174-.238l-5.25-1.68a.25.25 0 0 0-.153 0ZM9.5 6.5c0 .536-.286 1.032-.75 1.3v2.45a.75.75 0 0 1-1.5 0V7.8A1.5 1.5 0 1 1 9.5 6.5Z"], "filter": ["M.75 3h14.5a.75.75 0 0 1 0 1.5H.75a.75.75 0 0 1 0-1.5ZM3 7.75A.75.75 0 0 1 3.75 7h8.5a.75.75 0 0 1 0 1.5h-8.5A.75.75 0 0 1 3 7.75Zm3 4a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1-.75-.75Z"], "dependabot": ["M5.75 7.5a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0v-1.5a.75.75 0 0 1 .75-.75Zm5.25.75a.75.75 0 0 0-1.5 0v1.5a.75.75 0 0 0 1.5 0v-1.5Z", "M6.25 0h2A.75.75 0 0 1 9 .75V3.5h3.25a2.25 2.25 0 0 1 2.25 2.25V8h.75a.75.75 0 0 1 0 1.5h-.75v2.75a2.25 2.25 0 0 1-2.25 2.25h-8.5a2.25 2.25 0 0 1-2.25-2.25V9.5H.75a.75.75 0 0 1 0-1.5h.75V5.75A2.25 2.25 0 0 1 3.75 3.5H7.5v-2H6.25a.75.75 0 0 1 0-1.5ZM3 5.75v6.5c0 .414.336.75.75.75h8.5a.75.75 0 0 0 .75-.75v-6.5a.75.75 0 0 0-.75-.75h-8.5a.75.75 0 0 0-.75.75Z"], "workflow": ["M0 1.75C0 .784.784 0 1.75 0h3.5C6.216 0 7 .784 7 1.75v3.5A1.75 1.75 0 0 1 5.25 7H4v4a1 1 0 0 0 1 1h4v-1.25C9 9.784 9.784 9 10.75 9h3.5c.966 0 1.75.784 1.75 1.75v3.5A1.75 1.75 0 0 1 14.25 16h-3.5A1.75 1.75 0 0 1 9 14.25v-.75H5A2.5 2.5 0 0 1 2.5 11V7h-.75A1.75 1.75 0 0 1 0 5.25Zm1.75-.25a.25.25 0 0 0-.25.25v3.5c0 .138.112.25.25.25h3.5a.25.25 0 0 0 .25-.25v-3.5a.25.25 0 0 0-.25-.25Zm9 9a.25.25 0 0 0-.25.25v3.5c0 .138.112.25.25.25h3.5a.25.25 0 0 0 .25-.25v-3.5a.25.25 0 0 0-.25-.25Z"], "shield-check": ["m8.533.133 5.25 1.68A1.75 1.75 0 0 1 15 3.48V7c0 1.566-.32 3.182-1.303 4.682-.983 1.498-2.585 2.813-5.032 3.855a1.697 1.697 0 0 1-1.33 0c-2.447-1.042-4.049-2.357-5.032-3.855C1.32 10.182 1 8.566 1 7V3.48a1.75 1.75 0 0 1 1.217-1.667l5.25-1.68a1.748 1.748 0 0 1 1.066 0Zm-.61 1.429.001.001-5.25 1.68a.251.251 0 0 0-.174.237V7c0 1.36.275 2.666 1.057 3.859.784 1.194 2.121 2.342 4.366 3.298a.196.196 0 0 0 .154 0c2.245-.957 3.582-2.103 4.366-3.297C13.225 9.666 13.5 8.358 13.5 7V3.48a.25.25 0 0 0-.174-.238l-5.25-1.68a.25.25 0 0 0-.153 0ZM11.28 6.28l-3.5 3.5a.75.75 0 0 1-1.06 0l-1.5-1.5a.749.749 0 0 1 .326-1.275.749.749 0 0 1 .734.215l.97.97 2.97-2.97a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042Z"], "graph": ["M1.5 1.75V13.5h13.75a.75.75 0 0 1 0 1.5H.75a.75.75 0 0 1-.75-.75V1.75a.75.75 0 0 1 1.5 0Zm14.28 2.53-5.25 5.25a.75.75 0 0 1-1.06 0L7 7.06 4.28 9.78a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042l3.25-3.25a.75.75 0 0 1 1.06 0L10 7.94l4.72-4.72a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042Z"], "pulse": ["M6 2c.306 0 .582.187.696.471L10 10.731l1.304-3.26A.751.751 0 0 1 12 7h3.25a.75.75 0 0 1 0 1.5h-2.742l-1.812 4.528a.751.751 0 0 1-1.392 0L6 4.77 4.696 8.03A.75.75 0 0 1 4 8.5H.75a.75.75 0 0 1 0-1.5h2.742l1.812-4.529A.751.751 0 0 1 6 2Z"], "database": ["M1 3.5c0-.626.292-1.165.7-1.59.406-.422.956-.767 1.579-1.041C4.525.32 6.195 0 8 0c1.805 0 3.475.32 4.722.869.622.274 1.172.62 1.578 1.04.408.426.7.965.7 1.591v9c0 .626-.292 1.165-.7 1.59-.406.422-.956.767-1.579 1.041C11.476 15.68 9.806 16 8 16c-1.805 0-3.475-.32-4.721-.869-.623-.274-1.173-.62-1.579-1.04-.408-.426-.7-.965-.7-1.591Zm1.5 0c0 .133.058.318.282.551.227.237.591.483 1.101.707C4.898 5.205 6.353 5.5 8 5.5c1.646 0 3.101-.295 4.118-.742.508-.224.873-.471 1.1-.708.224-.232.282-.417.282-.55 0-.133-.058-.318-.282-.551-.227-.237-.591-.483-1.101-.707C11.102 1.795 9.647 1.5 8 1.5c-1.646 0-3.101.295-4.118.742-.508.224-.873.471-1.1.708-.224.232-.282.417-.282.55Zm0 4.5c0 .133.058.318.282.551.227.237.591.483 1.101.707C4.898 9.705 6.353 10 8 10c1.646 0 3.101-.295 4.118-.742.508-.224.873-.471 1.1-.708.224-.232.282-.417.282-.55V5.724c-.241.15-.503.286-.778.407C11.475 6.68 9.805 7 8 7c-1.805 0-3.475-.32-4.721-.869a6.15 6.15 0 0 1-.779-.407Zm0 2.225V12.5c0 .133.058.318.282.55.227.237.592.484 1.1.708 1.016.447 2.471.742 4.118.742 1.647 0 3.102-.295 4.117-.742.51-.224.874-.47 1.101-.707.224-.233.282-.418.282-.551v-2.275c-.241.15-.503.285-.778.406-1.247.549-2.917.869-4.722.869-1.805 0-3.475-.32-4.721-.869a6.327 6.327 0 0 1-.779-.406Z"], "terminal": ["M0 2.75C0 1.784.784 1 1.75 1h12.5c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0 1 14.25 15H1.75A1.75 1.75 0 0 1 0 13.25Zm1.75-.25a.25.25 0 0 0-.25.25v10.5c0 .138.112.25.25.25h12.5a.25.25 0 0 0 .25-.25V2.75a.25.25 0 0 0-.25-.25ZM7.25 8a.749.749 0 0 1-.22.53l-2.25 2.25a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734L5.44 8 3.72 6.28a.749.749 0 0 1 .326-1.275.749.749 0 0 1 .734.215l2.25 2.25c.141.14.22.331.22.53Zm1.5 1.5h3a.75.75 0 0 1 0 1.5h-3a.75.75 0 0 1 0-1.5Z"], "server": ["M1.75 1h12.5c.966 0 1.75.784 1.75 1.75v4c0 .372-.116.717-.314 1 .198.283.314.628.314 1v4a1.75 1.75 0 0 1-1.75 1.75H1.75A1.75 1.75 0 0 1 0 12.75v-4c0-.358.109-.707.314-1a1.739 1.739 0 0 1-.314-1v-4C0 1.784.784 1 1.75 1ZM1.5 2.75v4c0 .138.112.25.25.25h12.5a.25.25 0 0 0 .25-.25v-4a.25.25 0 0 0-.25-.25H1.75a.25.25 0 0 0-.25.25Zm.25 5.75a.25.25 0 0 0-.25.25v4c0 .138.112.25.25.25h12.5a.25.25 0 0 0 .25-.25v-4a.25.25 0 0 0-.25-.25ZM7 4.75A.75.75 0 0 1 7.75 4h4.5a.75.75 0 0 1 0 1.5h-4.5A.75.75 0 0 1 7 4.75ZM7.75 10h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1 0-1.5ZM3 4.75A.75.75 0 0 1 3.75 4h.5a.75.75 0 0 1 0 1.5h-.5A.75.75 0 0 1 3 4.75ZM3.75 10h.5a.75.75 0 0 1 0 1.5h-.5a.75.75 0 0 1 0-1.5Z"], "cloud": ["M2 7.25A5.225 5.225 0 0 1 7.25 2a5.222 5.222 0 0 1 4.767 3.029A4.472 4.472 0 0 1 16 9.5c0 2.505-1.995 4.5-4.5 4.5h-8A3.474 3.474 0 0 1 0 10.5c0-1.41.809-2.614 2.001-3.17Zm1.54.482a.75.75 0 0 1-.556.832c-.86.22-1.484.987-1.484 1.936 0 1.124.876 2 2 2h8c1.676 0 3-1.324 3-3s-1.324-3-3-3a.75.75 0 0 1-.709-.504A3.72 3.72 0 0 0 7.25 3.5C5.16 3.5 3.5 5.16 3.5 7.25c.002.146.014.292.035.436l.004.036.001.008Z"]};
-    const svgNs = "http://www.w3.org/2000/svg";
-    const oct = (name) => {
-      const svg = document.createElementNS(svgNs, "svg");
-      svg.setAttribute("viewBox", "0 0 16 16");
-      svg.setAttribute("class", "oct");
-      svg.setAttribute("aria-hidden", "true");
-      for (const d of OCT[name]) {
-        const path = document.createElementNS(svgNs, "path");
-        path.setAttribute("d", d);
-        svg.append(path);
-      }
-      return svg;
+    const OCT = {"play": ["M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Zm4.879-2.773 4.264 2.559a.25.25 0 0 1 0 .428l-4.264 2.559A.25.25 0 0 1 6 10.559V5.442a.25.25 0 0 1 .379-.215Z"], "shield-lock": ["m8.533.133 5.25 1.68A1.75 1.75 0 0 1 15 3.48V7c0 1.566-.32 3.182-1.303 4.682-.983 1.498-2.585 2.813-5.032 3.855a1.697 1.697 0 0 1-1.33 0c-2.447-1.042-4.049-2.357-5.032-3.855C1.32 10.182 1 8.566 1 7V3.48a1.75 1.75 0 0 1 1.217-1.667l5.25-1.68a1.748 1.748 0 0 1 1.066 0Zm-.61 1.429.001.001-5.25 1.68a.251.251 0 0 0-.174.237V7c0 1.36.275 2.666 1.057 3.859.784 1.194 2.121 2.342 4.366 3.298a.196.196 0 0 0 .154 0c2.245-.957 3.582-2.103 4.366-3.297C13.225 9.666 13.5 8.358 13.5 7V3.48a.25.25 0 0 0-.174-.238l-5.25-1.68a.25.25 0 0 0-.153 0ZM9.5 6.5c0 .536-.286 1.032-.75 1.3v2.45a.75.75 0 0 1-1.5 0V7.8A1.5 1.5 0 1 1 9.5 6.5Z"], "filter": ["M.75 3h14.5a.75.75 0 0 1 0 1.5H.75a.75.75 0 0 1 0-1.5ZM3 7.75A.75.75 0 0 1 3.75 7h8.5a.75.75 0 0 1 0 1.5h-8.5A.75.75 0 0 1 3 7.75Zm3 4a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1-.75-.75Z"], "workflow": ["M0 1.75C0 .784.784 0 1.75 0h3.5C6.216 0 7 .784 7 1.75v3.5A1.75 1.75 0 0 1 5.25 7H4v4a1 1 0 0 0 1 1h4v-1.25C9 9.784 9.784 9 10.75 9h3.5c.966 0 1.75.784 1.75 1.75v3.5A1.75 1.75 0 0 1 14.25 16h-3.5A1.75 1.75 0 0 1 9 14.25v-.75H5A2.5 2.5 0 0 1 2.5 11V7h-.75A1.75 1.75 0 0 1 0 5.25Zm1.75-.25a.25.25 0 0 0-.25.25v3.5c0 .138.112.25.25.25h3.5a.25.25 0 0 0 .25-.25v-3.5a.25.25 0 0 0-.25-.25Zm9 9a.25.25 0 0 0-.25.25v3.5c0 .138.112.25.25.25h3.5a.25.25 0 0 0 .25-.25v-3.5a.25.25 0 0 0-.25-.25Z"], "hubot": ["M0 8a8 8 0 0 1 16 0v5.25a.75.75 0 0 1-1.5 0V8a6.5 6.5 0 1 0-13 0v5.25a.75.75 0 0 1-1.5 0Zm3-1.25C3 5.784 3.784 5 4.75 5h6.5c.966 0 1.75.784 1.75 1.75v1.5A1.75 1.75 0 0 1 11.25 10h-6.5A1.75 1.75 0 0 1 3 8.25Zm1.47-.53a.75.75 0 0 0 0 1.06l1.5 1.5a.75.75 0 0 0 1.06 0L8 7.81l.97.97a.75.75 0 0 0 1.06 0l1.5-1.5a.749.749 0 0 0-.326-1.275.749.749 0 0 0-.734.215l-.97.97-.97-.97a.75.75 0 0 0-1.06 0l-.97.97-.97-.97a.75.75 0 0 0-1.06 0Zm1.03 6.03a.75.75 0 0 1 .75-.75h3.5a.75.75 0 0 1 0 1.5h-3.5a.75.75 0 0 1-.75-.75Z"], "repo": ["M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1-.4.2l-1.45-1.087a.249.249 0 0 0-.3 0L5.4 15.7a.25.25 0 0 1-.4-.2Z"], "law": ["M8.75.75V2h.985c.304 0 .603.08.867.231l1.29.736c.038.022.08.033.124.033h2.234a.75.75 0 0 1 0 1.5h-.427l2.111 4.692a.75.75 0 0 1-.154.838l-.53-.53.529.531-.001.002-.002.002-.006.006-.006.005-.01.01-.045.04c-.21.176-.441.327-.686.45C14.556 10.78 13.88 11 13 11a4.498 4.498 0 0 1-2.023-.454 3.544 3.544 0 0 1-.686-.45l-.045-.04-.016-.015-.006-.006-.004-.004v-.001a.75.75 0 0 1-.154-.838L12.178 4.5h-.162c-.305 0-.604-.079-.868-.231l-1.29-.736a.245.245 0 0 0-.124-.033H8.75V13h2.5a.75.75 0 0 1 0 1.5h-6.5a.75.75 0 0 1 0-1.5h2.5V3.5h-.984a.245.245 0 0 0-.124.033l-1.289.737c-.265.15-.564.23-.869.23h-.162l2.112 4.692a.75.75 0 0 1-.154.838l-.53-.53.529.531-.001.002-.002.002-.006.006-.016.015-.045.04c-.21.176-.441.327-.686.45C4.556 10.78 3.88 11 3 11a4.498 4.498 0 0 1-2.023-.454 3.544 3.544 0 0 1-.686-.45l-.045-.04-.016-.015-.006-.006-.004-.004v-.001a.75.75 0 0 1-.154-.838L2.178 4.5H1.75a.75.75 0 0 1 0-1.5h2.234a.249.249 0 0 0 .125-.033l1.288-.737c.265-.15.564-.23.869-.23h.984V.75a.75.75 0 0 1 1.5 0Zm2.945 8.477c.285.135.718.273 1.305.273s1.02-.138 1.305-.273L13 6.327Zm-10 0c.285.135.718.273 1.305.273s1.02-.138 1.305-.273L3 6.327Z"], "terminal": ["M0 2.75C0 1.784.784 1 1.75 1h12.5c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0 1 14.25 15H1.75A1.75 1.75 0 0 1 0 13.25Zm1.75-.25a.25.25 0 0 0-.25.25v10.5c0 .138.112.25.25.25h12.5a.25.25 0 0 0 .25-.25V2.75a.25.25 0 0 0-.25-.25ZM7.25 8a.749.749 0 0 1-.22.53l-2.25 2.25a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734L5.44 8 3.72 6.28a.749.749 0 0 1 .326-1.275.749.749 0 0 1 .734.215l2.25 2.25c.141.14.22.331.22.53Zm1.5 1.5h3a.75.75 0 0 1 0 1.5h-3a.75.75 0 0 1 0-1.5Z"], "graph": ["M1.5 1.75V13.5h13.75a.75.75 0 0 1 0 1.5H.75a.75.75 0 0 1-.75-.75V1.75a.75.75 0 0 1 1.5 0Zm14.28 2.53-5.25 5.25a.75.75 0 0 1-1.06 0L7 7.06 4.28 9.78a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042l3.25-3.25a.75.75 0 0 1 1.06 0L10 7.94l4.72-4.72a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042Z"], "pulse": ["M6 2c.306 0 .582.187.696.471L10 10.731l1.304-3.26A.751.751 0 0 1 12 7h3.25a.75.75 0 0 1 0 1.5h-2.742l-1.812 4.528a.751.751 0 0 1-1.392 0L6 4.77 4.696 8.03A.75.75 0 0 1 4 8.5H.75a.75.75 0 0 1 0-1.5h2.742l1.812-4.529A.751.751 0 0 1 6 2Z"], "database": ["M1 3.5c0-.626.292-1.165.7-1.59.406-.422.956-.767 1.579-1.041C4.525.32 6.195 0 8 0c1.805 0 3.475.32 4.722.869.622.274 1.172.62 1.578 1.04.408.426.7.965.7 1.591v9c0 .626-.292 1.165-.7 1.59-.406.422-.956.767-1.579 1.041C11.476 15.68 9.806 16 8 16c-1.805 0-3.475-.32-4.721-.869-.623-.274-1.173-.62-1.579-1.04-.408-.426-.7-.965-.7-1.591Zm1.5 0c0 .133.058.318.282.551.227.237.591.483 1.101.707C4.898 5.205 6.353 5.5 8 5.5c1.646 0 3.101-.295 4.118-.742.508-.224.873-.471 1.1-.708.224-.232.282-.417.282-.55 0-.133-.058-.318-.282-.551-.227-.237-.591-.483-1.101-.707C11.102 1.795 9.647 1.5 8 1.5c-1.646 0-3.101.295-4.118.742-.508.224-.873.471-1.1.708-.224.232-.282.417-.282.55Zm0 4.5c0 .133.058.318.282.551.227.237.591.483 1.101.707C4.898 9.705 6.353 10 8 10c1.646 0 3.101-.295 4.118-.742.508-.224.873-.471 1.1-.708.224-.232.282-.417.282-.55V5.724c-.241.15-.503.286-.778.407C11.475 6.68 9.805 7 8 7c-1.805 0-3.475-.32-4.721-.869a6.15 6.15 0 0 1-.779-.407Zm0 2.225V12.5c0 .133.058.318.282.55.227.237.592.484 1.1.708 1.016.447 2.471.742 4.118.742 1.647 0 3.102-.295 4.117-.742.51-.224.874-.47 1.101-.707.224-.233.282-.418.282-.551v-2.275c-.241.15-.503.285-.778.406-1.247.549-2.917.869-4.722.869-1.805 0-3.475-.32-4.721-.869a6.327 6.327 0 0 1-.779-.406Z"], "server": ["M1.75 1h12.5c.966 0 1.75.784 1.75 1.75v4c0 .372-.116.717-.314 1 .198.283.314.628.314 1v4a1.75 1.75 0 0 1-1.75 1.75H1.75A1.75 1.75 0 0 1 0 12.75v-4c0-.358.109-.707.314-1a1.739 1.739 0 0 1-.314-1v-4C0 1.784.784 1 1.75 1ZM1.5 2.75v4c0 .138.112.25.25.25h12.5a.25.25 0 0 0 .25-.25v-4a.25.25 0 0 0-.25-.25H1.75a.25.25 0 0 0-.25.25Zm.25 5.75a.25.25 0 0 0-.25.25v4c0 .138.112.25.25.25h12.5a.25.25 0 0 0 .25-.25v-4a.25.25 0 0 0-.25-.25ZM7 4.75A.75.75 0 0 1 7.75 4h4.5a.75.75 0 0 1 0 1.5h-4.5A.75.75 0 0 1 7 4.75ZM7.75 10h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1 0-1.5ZM3 4.75A.75.75 0 0 1 3.75 4h.5a.75.75 0 0 1 0 1.5h-.5A.75.75 0 0 1 3 4.75ZM3.75 10h.5a.75.75 0 0 1 0 1.5h-.5a.75.75 0 0 1 0-1.5Z"], "cloud": ["M2 7.25A5.225 5.225 0 0 1 7.25 2a5.222 5.222 0 0 1 4.767 3.029A4.472 4.472 0 0 1 16 9.5c0 2.505-1.995 4.5-4.5 4.5h-8A3.474 3.474 0 0 1 0 10.5c0-1.41.809-2.614 2.001-3.17Zm1.54.482a.75.75 0 0 1-.556.832c-.86.22-1.484.987-1.484 1.936 0 1.124.876 2 2 2h8c1.676 0 3-1.324 3-3s-1.324-3-3-3a.75.75 0 0 1-.709-.504A3.72 3.72 0 0 0 7.25 3.5C5.16 3.5 3.5 5.16 3.5 7.25c.002.146.014.292.035.436l.004.036.001.008Z"], "shield-check": ["m8.533.133 5.25 1.68A1.75 1.75 0 0 1 15 3.48V7c0 1.566-.32 3.182-1.303 4.682-.983 1.498-2.585 2.813-5.032 3.855a1.697 1.697 0 0 1-1.33 0c-2.447-1.042-4.049-2.357-5.032-3.855C1.32 10.182 1 8.566 1 7V3.48a1.75 1.75 0 0 1 1.217-1.667l5.25-1.68a1.748 1.748 0 0 1 1.066 0Zm-.61 1.429.001.001-5.25 1.68a.251.251 0 0 0-.174.237V7c0 1.36.275 2.666 1.057 3.859.784 1.194 2.121 2.342 4.366 3.298a.196.196 0 0 0 .154 0c2.245-.957 3.582-2.103 4.366-3.297C13.225 9.666 13.5 8.358 13.5 7V3.48a.25.25 0 0 0-.174-.238l-5.25-1.68a.25.25 0 0 0-.153 0ZM11.28 6.28l-3.5 3.5a.75.75 0 0 1-1.06 0l-1.5-1.5a.749.749 0 0 1 .326-1.275.749.749 0 0 1 .734.215l.97.97 2.97-2.97a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042Z"]};
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = (tag, attrs = {}, ...kids) => {
+      const el = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+      el.append(...kids.filter(Boolean));
+      return el;
     };
+    const icon = (name, x, y, size, cls = "ico") =>
+      svg("g", { class: cls, transform: `translate(${x} ${y}) scale(${size / 16})` }, ...OCT[name].map((d) => svg("path", { d })));
     const dayOf = (iso) => Date.parse(`${iso}T00:00:00Z`);
+    const color = { core: kinds.core.color, visibility: kinds.visibility.color, hosting: kinds.hosting.color, tooling: kinds.tooling.color };
     const parts = [];
-    const track = (el, date) => (parts.push({ el, day: dayOf(date) }), el);
-    const step = (date, icon, title, text, extra) => track(h("div", { class: "ca-step core" }, h("div", {},
-      h("div", { class: "ca-row" }, h("span", { class: "ca-badge" }, oct(icon)), h("div", {}, h("b", {}, title), h("small", {}, text), extra)))), date);
-    const tile = (kind, date, icon, label) => track(h("div", { class: "ca-tile", style: `--k:${kinds[kind].color}` }, oct(icon), label), date);
+    const part = (date, name, ...kids) => {
+      const el = svg("g", { class: "part" }, ...kids);
+      parts.push({ el, day: dayOf(date), name });
+      return el;
+    };
+    const node = (kind, cx, cy, w, hgt, ico, label, small = false) => {
+      const size = small ? 16 : 20, pad = small ? 9 : 14, text = svg("text", {}, label);
+      const g = svg("g", { class: `node pop${small ? " small" : ""}`, style: `--k:${color[kind]}` },
+        svg("rect", { x: cx - w / 2, y: cy - hgt / 2, width: w, height: hgt, rx: 8 }),
+        icon(ico, cx - w / 2 + pad, cy - size / 2, size));
+      text.setAttribute("x", cx - w / 2 + pad + size + (small ? 6 : 9));
+      text.setAttribute("y", cy + (small ? 5 : 6));
+      g.append(text);
+      return g;
+    };
+    const arrow = (id, fill) => svg("marker", { id, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" },
+      svg("path", { d: "M0 0L10 5L0 10z", fill }));
+    const edge = (cls, d, marker) => svg("path", { class: `edge ${cls}`, d, ...(marker && { "marker-end": `url(#${marker})` }) });
+    const label = (x, y, text, anchor = "middle") => { const t = svg("text", { class: "elabel", x, y, "text-anchor": anchor }); t.textContent = text; return t; };
+    const blabel = (x, y, text, cls = "") => { const t = svg("text", { class: `blabel ${cls}`, x, y }); t.textContent = text; return t; };
+    const workers = [58, 146, 234];
+    const runPath = (wx) => `path("M146 95V356H${wx}V448H146V477")`;
+    const map = svg("svg", { class: "ca-map", viewBox: "0 0 560 576", role: "img" },
+      svg("defs", {}, arrow("ca-a-core", "#3fb950"), arrow("ca-a-read", "#58a6ff"), arrow("ca-a-tool", "#d29922")),
+      part("2026-07-16", "gh aw and control.md, a run trigger, orchestrator, workers and target repositories",
+        svg("g", { class: "core" }, svg("rect", { class: "bound core", x: 8, y: 8, width: 276, height: 560, rx: 14 }), blabel(24, 32, "gh aw · control.md")),
+        edge("core", "M146 95V209", "ca-a-core"),
+        edge("core", "M146 255V356", null),
+        ...workers.map((x) => edge("core", `M146 356H${x}V379`, "ca-a-core")),
+        ...workers.map((x) => edge("core", `M${x} 423V448H146V475`, "ca-a-core")),
+        label(140, 470, "safe outputs", "end"),
+        ...workers.map((x) => svg("circle", { class: "tok", r: 6, cx: 0, cy: 0, style: `offset-path:${runPath(x)}` })),
+        node("core", 146, 72, 220, 46, "play", "Run starts"),
+        node("core", 146, 232, 220, 46, "workflow", "Orchestrator"),
+        ...workers.map((x) => node("core", x, 401, 80, 42, "hubot", "worker", true)),
+        node("core", 146, 500, 220, 46, "repo", "Target repos")),
+      part("2026-09-02", "the admission gate, fed by policy",
+        node("core", 146, 152, 220, 46, "shield-lock", "Admission"),
+        edge("ctl", "M322 232H296V152H258", "ca-a-core"),
+        node("core", 422, 232, 200, 46, "law", "Policy")),
+      part("2026-10-21", "the authority check that can only narrow",
+        edge("ctl", "M322 232H296V312H258", "ca-a-core"),
+        node("core", 146, 312, 220, 46, "filter", "Authority narrows")),
+      part("2026-10-18", "the gh cao CLI, used by operators",
+        edge("tool", "M422 95V207", "ca-a-tool"),
+        node("tooling", 422, 72, 200, 46, "terminal", "gh cao CLI")),
+      part("2026-11-11", "an operations server",
+        svg("g", { class: "host" }, svg("rect", { class: "bound host", x: 302, y: 290, width: 250, height: 278, rx: 14 }), blabel(318, 314, "Ops server"))),
+      part("2026-09-01", "dashboards that read evidence",
+        edge("read", "M258 500H422V395", "ca-a-read"),
+        node("visibility", 422, 370, 200, 46, "graph", "Dashboards")),
+      part("2026-10-27", "operational value",
+        node("visibility", 422, 437, 100, 30, "pulse", "Value", true)),
+      part("2026-11-05", "native collection",
+        node("visibility", 422, 500, 200, 46, "database", "Collection")),
+      part("2026-12-06", "a generated Azure deployment",
+        node("hosting", 494, 300, 96, 30, "cloud", "Azure", true)));
     const asOf = h("time", {});
-    const pipe = h("div", { class: "ca-pipe" },
-      h("i", { class: "ca-token", "aria-hidden": "true" }),
-      step("2026-07-16", "play", "A campaign run starts", "Scheduled or dispatched, preview first"),
-      step("2026-09-02", "shield-lock", "Admission", "Policy must say yes before the agent starts"),
-      step("2026-10-21", "filter", "Authority narrows", "Never wider than policy, request or credentials"),
-      step("2026-07-16", "dependabot", "Campaign fleet", "Dependabot and Optimization",
-        h("div", { class: "ca-fleet", "aria-hidden": "true" }, h("span", { class: "orc" }, "orchestrator"), h("i"),
-          h("span", { class: "wk" }, "worker"), h("span", { class: "wk" }, "worker"), h("span", { class: "wk" }, "worker"))));
-    const arch = h("aside", { class: "cao-arch", "aria-label": "How a CAO run is governed at the current timeline date" },
-      h("div", { class: "ca-box" },
-        h("div", { class: "ca-head" }, oct("shield-check"), "How a run is governed", asOf),
-        pipe,
-        h("div", { class: "ca-foot" }, oct("workflow"), h("span", {}, "Runs on ", h("b", {}, "gh aw + control.md"), " · no extra runtime"))),
-      h("div", { class: "ca-opt" }, h("p", {}, "Optional · grants nothing"),
-        h("div", { class: "ca-tiles" },
-          tile("visibility", "2026-09-01", "graph", "Dashboards"),
-          tile("tooling", "2026-10-18", "terminal", "gh cao CLI"),
-          tile("visibility", "2026-10-27", "pulse", "Value"),
-          tile("visibility", "2026-11-05", "database", "Collection"),
-          tile("hosting", "2026-11-11", "server", "Ops server"),
-          tile("hosting", "2026-12-06", "cloud", "Azure"))));
+    const arch = h("aside", { class: "cao-arch" },
+      h("div", { class: "ca-top" }, svg("svg", { viewBox: "0 0 16 16", "aria-hidden": "true" }, ...OCT["shield-check"].map((d) => svg("path", { d }))),
+        "How a run is governed", asOf),
+      map,
+      h("p", { class: "ca-note" }, "Green carries every run. ", h("b", {}, "Blue"), " and purple only read evidence: they grant nothing."));
     let archDay = NaN;
     const showArch = (date) => {
       const day = Math.floor(date / 864e5) * 864e5;
@@ -158,11 +178,11 @@ window.CracktroDeck.slide({
         const on = p.day <= day;
         p.el.classList.toggle("on", on);
         p.el.classList.toggle("new", on && p.day === latest && latest > parts[0].day);
-        p.el.setAttribute("aria-hidden", on ? "false" : "true");
       }
-      // The deck caps ambient loops per visit; restart the run and dispatch loops whenever the system changes.
-      for (const animation of pipe.getAnimations({ subtree: true })) {
-        if (["ca-run", "ca-work"].includes(animation.animationName)) (animation.currentTime = 0), animation.play();
+      map.setAttribute("aria-label", `CAO components as of ${dateLabel.format(day)}: ${parts.filter((p) => p.day <= day).map((p) => p.name).join("; ")}.`);
+      // The deck caps ambient loops per visit; restart the run and read loops whenever the system changes.
+      for (const animation of map.getAnimations({ subtree: true })) {
+        if (["ca-tok", "ca-flow"].includes(animation.animationName)) (animation.currentTime = 0), animation.play();
       }
     };
     let current;
@@ -203,7 +223,7 @@ window.CracktroDeck.slide({
     return {
       id: "cao-timeline",
       group: "intro",
-      notes: "What: Ten public Git milestones, July to December 2026, in three phases. Before: the first commit ran Dependabot and Optimization campaigns on native gh aw workflows and the shared control.md import. Since: deterministic admission and the authority kernel turned control from prompt guidance into enforcement. Now: governed fleets, with visibility, hosting and operator tooling as optional surrounding layers. Large green cards mark the control core; colour is repeated in each card's text label. The panel on the right shows how a run is governed as of the playhead date: on day one a run goes straight to the campaign fleet on gh aw plus control.md; admission and narrowing authority slide into its path when their milestones are reached, while dashboards, value, collection, the CLI and hosting light up as optional tiles that grant nothing.\nWhy: From day one, orchestrators used deterministic precompute to select enrolled repositories and dispatch workers, starting in preview, and gh-aw's compiled limits applied. On 2 September an admission job began gating every run: the agent starts only if policy authorizes it. On 21 October the authority kernel defined a run's authority as the intersection of reviewed policy, the dispatch request, worker ceilings, credential reach and gh-aw's compiled capabilities; any layer can narrow it, none can widen it. Dashboards and hosting observe and serve; they do not authorize.\nWhen: Use this to answer what actually limits an agent fleet today. The grid counts first-parent commits on main by UTC committer day through the snapshot; it does not count all work, measure impact, or imply general availability.",
+      notes: "What: Ten public Git milestones, July to December 2026, in three phases. Before: the first commit ran Dependabot and Optimization campaigns on native gh aw workflows and the shared control.md import. Since: deterministic admission and the authority kernel turned control from prompt guidance into enforcement. Now: governed fleets, with visibility, hosting and operator tooling as optional surrounding layers. Large green cards mark the control core; colour is repeated in each card's text label. The component diagram on the right shows CAO as of the playhead date: on day one, inside gh aw and control.md, a run goes from its trigger to the orchestrator, fans out to workers and reaches target repositories through safe outputs. Admission and narrowing authority drop onto those edges on their dates, fed by policy; the CLI points at policy; collection, value and dashboards only read from the targets, later inside an ops server with an Azure deployment, and nothing points back into the core.\nWhy: From day one, orchestrators used deterministic precompute to select enrolled repositories and dispatch workers, starting in preview, and gh-aw's compiled limits applied. On 2 September an admission job began gating every run: the agent starts only if policy authorizes it. On 21 October the authority kernel defined a run's authority as the intersection of reviewed policy, the dispatch request, worker ceilings, credential reach and gh-aw's compiled capabilities; any layer can narrow it, none can widen it. Dashboards and hosting observe and serve; they do not authorize.\nWhen: Use this to answer what actually limits an agent fleet today. The grid counts first-parent commits on main by UTC committer day through the snapshot; it does not count all work, measure impact, or imply general availability.",
       el: h("section", { class: "slide cao-history" },
         h("header", {},
           h("div", { class: "cao-top" }, h("div", { class: "cao-kicker" }, "Central Agentic Ops / Project history"), legend),
