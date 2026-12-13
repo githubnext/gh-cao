@@ -9,6 +9,7 @@ import (
 	"log"
 	"os"
 	"os/signal"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -696,8 +697,17 @@ func configureLocalCollection(config *server.Config) error {
 	if !collector.AdmitOnly && strings.TrimSpace(os.Getenv("CAO_COLLECT_WORKERS")) == "" {
 		collector.Workers = 1
 	}
+	liveRunStatus := false
+	if raw := strings.TrimSpace(os.Getenv("CAO_LIVE_RUN_STATUS")); raw != "" {
+		parsed, err := strconv.ParseBool(raw)
+		if err != nil {
+			return errors.New("CAO_LIVE_RUN_STATUS must be a boolean")
+		}
+		liveRunStatus = parsed
+	}
 	config.Collector = collector
 	config.WebhookSecret = webhookSecret
+	config.LiveRunStatus = liveRunStatus
 	return nil
 }
 

@@ -3221,7 +3221,7 @@ See `ARCHITECTURE.md` and `specs/value.md` for the feature-specific boundaries.
 | `CAO_COLLECT_ADMIT_ONLY` | admit deliveries without collecting; requires no private key |
 | `CAO_COLLECT_NATIVE` | required for App-backed collection; unset with no App identifier preserves the Actions snapshot profile |
 | `CAO_COLLECT_NATIVE_VALUES` | separately selects Go Value execution; requires native selection and its explicit catalog/policy dependencies |
-| `CAO_LIVE_RUN_STATUS` | experimental opt-in; requires native collection. Registers a webhook listener that keeps administrator-only, non-canonical `live-run-status` rows from signed `workflow_run` deliveries without GitHub calls (see `specs/server-ingestion.md` §4.2) |
+| `CAO_LIVE_RUN_STATUS` | experimental opt-in for `serve-hosted` and local `serve`; requires native collection. Registers a webhook listener that keeps administrator-only, non-canonical `live-run-status` rows from signed `workflow_run` deliveries without GitHub calls (see `specs/server-ingestion.md` §4.2) |
 | `CAO_COLLECT_NATIVE_INVENTORY_DIGEST` | exact digest of reviewed inventory bytes already provisioned in the shared PostgreSQL namespace; requires native selection |
 
 With App-backed collection, the retired `CAO_COLLECT_LAKE_DIRECTORY`,
