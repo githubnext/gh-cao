@@ -1,33 +1,7 @@
 {
  "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
- "next_category": "Astro documentation generation",
+ "next_category": "reusable dashboard generation",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-13T05:19:46Z",
-   "worker_run_id": "49070766215",
-   "correlation_id": "49070378280-6032",
-   "category": "Astro documentation generation",
-   "evidence_run_ids": [
-    "48995000705",
-    "48992077957",
-    "48987408060",
-    "48987363378",
-    "48955669657",
-    "48955561703",
-    "48946222763",
-    "48936473387",
-    "48935880548",
-    "48901527734",
-    "48901428457",
-    "48873413550",
-    "48811585137",
-    "48784127470",
-    "48721164960",
-    "48710832606"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 48995000705..48710832606 (latest 20 completed; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures). Live 05:19Z: main and source_sha cd76073; run list unchanged; no package.json or lock change since 11efc0f. Build documentation median 21.5 s, p90 24 s, n 16 (live Jobs API recheck matches); 3.2 pct of exec median 671 s. Max saving from full removal 21.5 s is below 60 s and 15 pct (100.65 s) gates; full removal blocked because deploy needs dist/."
-  },
   {
    "evaluated_at": "2026-12-13T05:36:03Z",
    "worker_run_id": "49072136387",
@@ -781,6 +755,32 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged since 13:19Z). Window 49071808102 .. 48721164960 (latest 20 completed; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures; no in-progress run; stale queued 37642403569 outside window). Live 14:53Z: main and source_sha cd76073 unchanged; root cache node-cache-Linux-x64-npm-b43f8e33 present (created 2026-12-09T11:03:23Z, 225919353 B, lastAccessed 14:43Z), hit inferred from restore timing. Recomputed from run_timings (n 16): install median 11.5 s, Playwright median 39.5 s (p90 336); install+Playwright 51 s is the max removable median saving, below the 60 s and 15 pct (100.65 s) gates. Not re-proposed."
+  },
+  {
+   "evaluated_at": "2026-12-13T15:18:36Z",
+   "worker_run_id": "49126559943",
+   "correlation_id": "49125977828-6062",
+   "category": "Astro documentation generation",
+   "evidence_run_ids": [
+    "49071808102",
+    "48995000705",
+    "48992077957",
+    "48987408060",
+    "48987363378",
+    "48955669657",
+    "48955561703",
+    "48946222763",
+    "48936473387",
+    "48935880548",
+    "48901527734",
+    "48901428457",
+    "48873413550",
+    "48811585137",
+    "48784127470",
+    "48721164960"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged since 13:35Z). Window 49071808102 .. 48721164960 (latest 20 completed; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures). Live 15:18Z: main and source_sha cd76073 unchanged; no docs.yml run since 49071808102 (05:28Z); none queued or in progress. Build documentation median 21.5 s, p90 24, n 16 (recomputed from stored rows); 3.2 pct of exec median 671 s. Gate 60 s or 15 pct (100.65 s) unreachable: full removal saves at most 21.5 s and is blocked because deploy consumes dist/. Job logs not re-read (HTTP 403 DIFC). No new suggestion."
   }
  ],
  "docs_cache_model": {
@@ -1570,8 +1570,8 @@
   "note": "Corrects the 0-of-16 avoidable-rebuild wording: d7200f9 (46083736881) matched only */aw.yml; no shared/** push in window; e895f23 matched package.json and docs/** (build-consumed). Run-level createdAt equals startedAt for waiting runs, so queue must be measured as run created to build job started, not run-level startedAt."
  },
  "compaction": {
-  "at": "2026-12-13T14:53:11Z",
-  "worker_run_id": "49123734365",
+  "at": "2026-12-13T15:18:36Z",
+  "worker_run_id": "49126559943",
   "note": "kept newest 30 evaluations; dropped oldest retained evaluation to keep count at 30"
  },
  "live_entry_last_accessed": "2026-12-03T14:23:40Z (gh cache list at worker 47125580570; main key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B)",
@@ -1642,9 +1642,9 @@
   "spot_check": "46583838322 Build documentation 05:34:20-05:34:35Z"
  },
  "astro_category_last_checked": {
-  "evaluated_at": "2026-12-13T13:35:56Z",
-  "worker_run_id": "49115704756",
-  "correlation_id": "49115256863-6057",
+  "evaluated_at": "2026-12-13T15:18:36Z",
+  "worker_run_id": "49126559943",
+  "correlation_id": "49125977828-6062",
   "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
   "window": "49071808102 .. 48721164960 (latest 20 completed; 16 success; cancelled excluded; no failures)",
   "build_docs_s": {
