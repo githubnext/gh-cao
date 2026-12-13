@@ -1,22 +1,7 @@
 {
  "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
- "next_category": "dependency installation and caching",
+ "next_category": "Astro documentation generation",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-12T21:18:08Z",
-   "worker_run_id": "49027017520",
-   "correlation_id": "49026618119-6010",
-   "category": "scheduling, concurrency, and avoidable rebuilds",
-   "evidence_run_ids": [
-    "48995000705",
-    "48987408060",
-    "48955669657",
-    "48955561703",
-    "48901527734"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged since 19:53Z). Window: latest 20 completed docs.yml runs 48995000705 (push, cd76073, 2026-12-12T16:01:57Z) .. 48710832606 (push, a238aa3, 2026-12-11T04:07:14Z); 16 success analysed; cancelled excluded 489361"
-  },
   {
    "evaluated_at": "2026-12-12T21:35:37Z",
    "worker_run_id": "49028719028",
@@ -770,6 +755,32 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged since 06:29Z). Window 49071808102 .. 48721164960 (latest 20 completed docs.yml runs; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures). Live 07:50Z: main and source_sha cd76073; run list unchanged; no in-progress run; only queued 37642403569 (2026-10-07, outside window). Queue median 3 s, p90 645 s (concurrency serialization; waits 591/645/678 s end at predecessor deploy). Exec median 671 s; 15 pct gate 100.65 s and 60 s gate unmet. 0 avoidable pushes (commits immutable; 13 successful push heads build-consumed). Only candidate (capture gate out of build) duplicates OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z); not re-proposed. Next category: dependency installation and caching."
+  },
+  {
+   "evaluated_at": "2026-12-13T08:23:01Z",
+   "worker_run_id": "49086369607",
+   "correlation_id": "49086020413-6041",
+   "category": "dependency installation and caching",
+   "evidence_run_ids": [
+    "49071808102",
+    "48995000705",
+    "48992077957",
+    "48987408060",
+    "48987363378",
+    "48955669657",
+    "48955561703",
+    "48946222763",
+    "48936473387",
+    "48935880548",
+    "48901527734",
+    "48901428457",
+    "48873413550",
+    "48811585137",
+    "48784127470",
+    "48721164960"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged since 06:49Z). Window 49071808102 .. 48721164960 (latest 20 completed; 16 success; cancelled excluded 48936114728, 48936007903, 48935963088, 48901479726; no failures). Live 08:21Z (fetched 08:21-08:23Z): main and source_sha cd76073; run list unchanged; no in-progress run. Stored per-run rows reused (completed rows immutable). Medians: setup-node 3, install 11.5, setup-go 8, Playwright 39.5 (p90 336, tails unattributed, log access 403 DIFC); dep sum 63.5 = 9.5 pct of exec median 671. Upper bound from removing install plus Playwright = 51 s, below 60 s gate; 15 pct gate 100.65 s unmet; setup-node and setup-go not removable. Cache b43f8e33 live (created 2026-12-09T11:03:23Z, 215.45 MiB). No suggestion; next category Astro documentation generation."
   }
  ],
  "docs_cache_model": {
@@ -1558,8 +1569,8 @@
   "note": "Corrects the 0-of-16 avoidable-rebuild wording: d7200f9 (46083736881) matched only */aw.yml; no shared/** push in window; e895f23 matched package.json and docs/** (build-consumed). Run-level createdAt equals startedAt for waiting runs, so queue must be measured as run created to build job started, not run-level startedAt."
  },
  "compaction": {
-  "at": "2026-12-13T07:36:35Z",
-  "worker_run_id": "49082317976",
+  "at": "2026-12-13T08:23:01Z",
+  "worker_run_id": "49086369607",
   "note": "kept newest 30 evaluations; dropped oldest"
  },
  "live_entry_last_accessed": "2026-12-03T14:23:40Z (gh cache list at worker 47125580570; main key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B)",
@@ -1794,10 +1805,10 @@
   "finding": "69 s Deploy Pages tail on 48579606344 (11,524,089 B). Second run with an 11.52 MB artifact (48598710949 attempt 2 deploy-only rerun) took 14 s; attempt 1 failed with a Pages API 500, so it is not a timing sample. Tail is GitHub-managed; one sample at 69 s, not a median or p90 driver. Keep watching on the in-flight run 48608451950 and the next scheduled run before closing."
  },
  "persistence_note": {
-  "at": "2026-12-13T03:57:00Z",
-  "worker_run_id": "49063822391",
-  "correlation_id": "49063417285-6028",
-  "note": "push_repo_memory validation failed twice with Unable to inspect staged Git blobs (same class as 49036416116); file is valid JSON, under the 100 KB cap; persistence depends on the workflow auto-commit"
+  "at": "2026-12-13T08:23:01Z",
+  "worker_run_id": "49086369607",
+  "correlation_id": "49086020413-6041",
+  "note": "push_repo_memory validation failed once with Unable to inspect staged Git blobs (same class as 49063822391 and 49036416116); file is valid JSON, under the 100 KB cap; persistence depends on the workflow auto-commit"
  },
  "transfer_rows": {
   "columns": [
