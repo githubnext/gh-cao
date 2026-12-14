@@ -1,20 +1,7 @@
 {
   "source_sha": "e23df40554c922b619bbef4d6a543db8744de35d",
-  "next_category": "artifact transfer and Pages packaging",
+  "next_category": "scheduling, concurrency, and avoidable rebuilds",
   "evaluations": [
-    {
-      "evaluated_at": "2026-12-14T11:38:34Z",
-      "worker_run_id": "49276813390",
-      "correlation_id": "49275995382-6119",
-      "category": "artifact transfer and Pages packaging",
-      "evidence_run_ids": [
-        "49220111706",
-        "49071808102",
-        "48995000705"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged since 2026-12-14T09:55:51Z). Window 49220111706 .. 48901527734 (latest 20 completed docs.yml runs; 14 success; cancel"
-    },
     {
       "evaluated_at": "2026-12-14T11:56:41Z",
       "worker_run_id": "49279267805",
@@ -675,6 +662,31 @@
       ],
       "outcome": "complete, not actionable (reusable dashboard generation; source e23df40 = HEAD = source_sha; window unchanged 49371757970 .. 48936473387 (latest 20 completed docs.yml runs; 15 success; cancelled excluded 49352551716, 49352433891, 49197208844, 49197081810, 49197010658; no failures; no in-progress run); run list re-read 21:35Z, no new completed run). Build synthetic enterprise demo median 2 s (p90 3). Capture median 287 s (p90 362) dominated by in-browser eager ingest; prepareDashboardPages repeated inside capture beforeAll costs at most the demo step plus an unmeasured go build (job logs HTTP 403 DIFC), far below 60 s and 98.25 s gates. #22341 OPEN duplicate re-read 21:35Z (0 comments, updatedAt 2026-12-09T00:56:44Z unchanged). Not proposed.",
       "suggestion_fingerprint": null
+    },
+    {
+      "evaluated_at": "2026-12-14T21:52:31Z",
+      "worker_run_id": "49401240420",
+      "correlation_id": "49400420128-6150",
+      "category": "artifact transfer and Pages packaging",
+      "evidence_run_ids": [
+        "49371757970",
+        "49352870989",
+        "49352343314",
+        "49220111706",
+        "49197324037",
+        "49196875470",
+        "49071808102",
+        "48995000705",
+        "48992077957",
+        "48987408060",
+        "48987363378",
+        "48955669657",
+        "48955561703",
+        "48946222763",
+        "48936473387"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (artifact transfer and Pages packaging; source e23df40 = HEAD = source_sha; docs.yml unchanged since bafb258, e23df40 touches gh-aw SelfCare files only). Window 49371757970 .. 48936473387 unchanged (latest 20 completed; 15 success; cancelled excluded 49352551716, 49352433891, 49197208844, 49197081810, 49197010658; no failures; no in-progress run). Removable median 8 s (p90 10) + evidence upload median 9 s (p90 11) = 18 s (p90 19) = 2.75 pct of exec median 655 s; gates 60 s and 98.25 s unmet. Deploy Pages (GitHub-managed) median 7 s, max 15 s. Open #22341 unchanged (updatedAt 2026-12-09T00:56:44Z), duplicate scope."
     }
   ],
   "docs_cache_model": {
@@ -1271,11 +1283,11 @@
     "status": "build job log for 49071808102 returned HTTP 403 DIFC (gh api actions/jobs/<id>/logs); not retried; sub-step split remains unmeasured"
   },
   "artifact_transfer_last_checked": {
-    "evaluated_at": "2026-12-14T20:21:00Z",
-    "worker_run_id": "49382922504",
-    "correlation_id": "49381802857-6145",
-    "source_sha": "bafb258a99cf9b10cd55038118916281b5eb3215",
-    "result": "not actionable (unchanged verdict): combined removable+evidence median 18 s (p90 19) = 2.75 pct of exec median 655 s; gates 60 s and 98.25 s unmet; window now 15 successes incl. 49371757970 (bafb258)"
+    "evaluated_at": "2026-12-14T21:52:31Z",
+    "worker_run_id": "49401240420",
+    "correlation_id": "49400420128-6150",
+    "source_sha": "e23df40554c922b619bbef4d6a543db8744de35d",
+    "result": "not actionable (unchanged verdict): combined removable+evidence median 18 s (p90 19) = 2.75 pct of exec median 655 s; gates 60 s and 98.25 s unmet; window unchanged (15 successes, latest 49371757970)"
   },
   "astro_same_commit_schedule_reuse": {
     "verified_at": "2026-11-26T02:22:57Z",
