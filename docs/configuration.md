@@ -91,7 +91,7 @@ The schema defaults are:
 
 | JSON path | Default | Range or values |
 | --- | --- | --- |
-| `control-plane.scope.allowed-owners` | Control repository owner | Owner names |
+| `control-plane.scope.allowed-owners` | Control repository owner | Owner names; when a runtime PAT is selected, exactly the control repository owner |
 | `control-plane.scope.allowed-repositories` | All repositories under an allowed owner | Exact `owner/repository` names |
 | `control-plane.activity.repositories` | Global scope | Nonempty exact collection subset admitted by owner and repository scope |
 | `control-plane.activity.public-only` | `false` | Explicit observation-only collection of verified public repositories with `GITHUB_TOKEN`; evidence stays partial |
