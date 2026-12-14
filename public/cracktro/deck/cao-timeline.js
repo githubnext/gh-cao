@@ -2,25 +2,24 @@
 window.CracktroDeck.slide({
   id: "cao-timeline",
   css: `
-    .cao-history { color: #f0f6fc; }
-    .cao-history header { position: absolute; top: 56px; left: 110px; right: 110px; }
+    .cao-history { --cao-gutter: 120px; --cao-top: 262px; color: #f0f6fc; }
+    .cao-history header { position: absolute; top: 48px; inset-inline: var(--cao-gutter); }
     .cao-top { display: flex; justify-content: space-between; align-items: center; gap: 40px; }
     .cao-kicker { color: #5fed83; font: 650 20px/1.2 var(--mono); letter-spacing: .16em; text-transform: uppercase; }
     .cao-legend { display: flex; gap: 22px; margin: 0; padding: 0; list-style: none; font: 550 18px/1.2 var(--sans); color: #c9d1d9; }
     .cao-legend li { display: flex; align-items: center; gap: 8px; }
     .cao-legend i { width: 14px; height: 14px; border-radius: 3px; background: var(--k); }
     .cao-legend .core i { width: 18px; height: 18px; transform: rotate(45deg); }
-    .cao-history h1 { margin: 14px 0 10px; font: 750 66px/1 var(--display); letter-spacing: -.03em; }
+    .cao-history h1 { margin: 14px 0 10px; font: 750 62px/1 var(--display); letter-spacing: -.03em; }
     .cao-history header p { margin: 0; font: 450 24px/1.25 var(--sans); color: #c9d1d9; }
     .cao-history header p b { color: #5fed83; font-weight: 650; }
-    .cao-arch { position: absolute; top: 226px; left: 110px; right: 110px; display: flex; flex-direction: column; gap: 10px; font-family: var(--sans); }
-    .ca-map { width: 1700px; height: 420px; overflow: visible; font-family: var(--sans); }
+    .ca-map { position: absolute; top: var(--cao-top); inset-inline-end: var(--cao-gutter); width: 1220px; height: 650px;
+      font-family: var(--sans); }
     .ca-map .bound { fill: #0d1117d9; stroke: #30363d; stroke-width: 1.5; }
     .ca-map .bound.core { stroke: #2ea04380; }
     .ca-map .bound.opt { fill: #8b949e0d; stroke: #8b949e; stroke-dasharray: 7 6; }
     .ca-map .blabel { font: 600 15px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; fill: #8b949e; }
     .ca-map .core .blabel { fill: #3fb950; }
-    .ca-map .opt .blabel { fill: #8b949e; }
     .ca-map .bhead .ico { fill: #3fb950; }
     .ca-map .imports { font: italic 400 15px/1 var(--mono); fill: #8b949e; }
     .ca-map .fchip rect { fill: #161b22; stroke: #3fb950; stroke-width: 1.2; }
@@ -28,8 +27,8 @@ window.CracktroDeck.slide({
     .ca-map .fchip .fname { font: 600 15px/1 var(--mono); fill: #e6edf3; }
     .ca-map .node rect { fill: #161b22; stroke: var(--k); stroke-opacity: .75; stroke-width: 1.5; }
     .ca-map .node .ico { fill: var(--k); }
-    .ca-map .node text { font: 600 22px/1 var(--sans); fill: #f0f6fc; }
-    .ca-map .node.small text { font-size: 18px; }
+    .ca-map .node text { font: 600 24px/1 var(--sans); fill: #f0f6fc; }
+    .ca-map .node.small text { font-size: 20px; }
     .ca-map .edge { fill: none; stroke-width: 2.5; }
     .ca-map .edge.core { stroke: #3fb950; stroke-opacity: .6; }
     .ca-map .edge.ctl { stroke: #3fb950; stroke-dasharray: 6 6; }
@@ -38,6 +37,8 @@ window.CracktroDeck.slide({
     .ca-map .elabel { font: 500 15px/1 var(--mono); fill: #8b949e; }
     .ca-map .part { opacity: 0; transition: opacity .6s; }
     .ca-map .part.on { opacity: 1; }
+    .ca-map:has(.admission.on) .before-admission,
+    .ca-map:has(.authority.on) .before-authority { opacity: 0; }
     .ca-map .part.new .pop { animation: ca-pop 1.1s ease-out; transform-box: fill-box; transform-origin: center; }
     @keyframes ca-pop { 0% { transform: scale(.7); filter: drop-shadow(0 0 0 var(--k)); } 45% { transform: scale(1.08); filter: drop-shadow(0 0 18px var(--k)); } 100% { transform: none; filter: none; } }
     .ca-map .tok { fill: #3fb950; filter: drop-shadow(0 0 7px #3fb950); offset-rotate: 0deg; animation: ca-tok 4s cubic-bezier(.4,0,.6,1) infinite; }
@@ -45,29 +46,33 @@ window.CracktroDeck.slide({
     .ca-map .tok:nth-of-type(3) { animation-delay: .6s; }
     @keyframes ca-tok { 0% { offset-distance: 0%; opacity: 0; } 5% { opacity: 1; } 92% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
     @media (prefers-reduced-motion: reduce) { .ca-map .tok { display: none; } .ca-map .edge.read { animation: none; } }
-    .cao-history .hs { position: absolute; top: 676px; left: 0; --c: #2da44e; }
-    .cao-history .hs-date { display: none; }
-    .cao-history .hs-card { padding: 8px 14px; max-width: 460px; }
-    .cao-history .hs-card.big { padding: 9px 16px; max-width: 480px; }
-    .cao-history .hs-txt { gap: 3px; }
-    .cao-history .hs-txt time { font-size: 15px; }
-    .cao-history .hs-txt b, .cao-history .hs-card.big b { font-size: 24px; white-space: nowrap; }
-    .cao-history .hs-txt > span { display: none; }
-    /* Downward cards start below the month labels under the axis. */
-    .cao-history .hs-card.down { top: 42px !important; }
-    .cao-history .hs-stem.down { height: 42px !important; }
-    /* Only the current milestone stays fully lit, so the diagram keeps the attention. */
-    .cao-history .hs-ev.on:not(.cur) .hs-card { opacity: .5; }
-    .cao-history .hs-ev.on:not(.cur) .hs-dot { transform: none; }
-    .cao-history .hs-fill { background: linear-gradient(90deg, #2da44e30, #2da44e); }
-    .cao-history .hs-head { box-shadow: 0 0 0 6px #2da44e59; }
-    .cao-foot { position: absolute; left: 110px; right: 640px; bottom: 60px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 28px;
+    .cao-rail { position: absolute; top: var(--cao-top); inset-inline-start: var(--cao-gutter); width: 400px; height: 650px; --c: #3fb950; }
+    .cr-note { position: absolute; top: 0; left: 0; margin: 0; font: 550 16px/1.2 var(--mono); color: #8b949e; }
+    .cr-axis, .cr-fill { position: absolute; left: 17px; top: 92px; width: 4px; border-radius: 2px; }
+    .cr-axis { height: 530px; background: #f0f6fc24; }
+    .cr-fill { height: 0; background: linear-gradient(#2da44e30, #2da44e); }
+    .cr-head { position: absolute; left: 8px; top: 81px; width: 22px; height: 22px; border-radius: 50%; background: #f0f6fc;
+      box-shadow: 0 0 0 6px #2da44e59; z-index: 1; }
+    .cr-list { margin: 0; padding: 0; list-style: none; }
+    .cr-ev { position: absolute; left: 0; right: 0; height: 96px; }
+    .cr-dot { position: absolute; left: 10px; top: 39px; width: 18px; height: 18px; box-sizing: border-box; border-radius: 50%;
+      background: #0d1117; border: 3px solid #f0f6fc4d; transition: border-color .3s, background .3s; }
+    .cr-ev.core .cr-dot { border-radius: 3px; transform: rotate(45deg); }
+    .cr-ev.on .cr-dot { border-color: var(--c); background: var(--c); }
+    .cr-card { position: absolute; left: 48px; right: 0; top: 0; bottom: 0; box-sizing: border-box; display: flex; flex-direction: column;
+      justify-content: center; gap: 6px; padding: 10px 16px; border-radius: 12px; background: #161b22f0; opacity: .62;
+      border: 1px solid #484f58; border-left: 4px solid var(--c); transition: opacity .3s, border-color .3s, box-shadow .3s; }
+    .cr-ev.on .cr-card { opacity: .86; }
+    .cr-ev.cur .cr-card { opacity: 1; border-color: var(--c); box-shadow: 0 0 0 1px var(--c), 0 0 24px -6px var(--c); }
+    .cr-card time { font: 600 16px/1 var(--mono); color: #8b949e; }
+    .cr-card b { font: 700 22px/1.2 var(--sans); color: #f0f6fc; }
+    .cao-foot { position: absolute; left: var(--cao-gutter); right: 760px; bottom: 56px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 28px;
       padding-top: 14px; border-top: 1px solid #8b949e55; }
-    .cao-foot p { margin: 0; font: 500 17px/1.3 var(--mono); color: #8b949e; }
+    .cao-foot p { flex-basis: 100%; margin: 0; font: 500 17px/1.3 var(--mono); color: #8b949e; }
     .cao-history a, .cao-controls button { color: #7ee787; }
     .cao-history :is(a, button):focus-visible { outline: 3px solid currentColor; outline-offset: 5px; }
     .cao-foot a { font: 550 20px/1.25 var(--sans); text-underline-offset: .2em; }
-    .cao-controls { position: absolute; right: 110px; bottom: 60px; display: flex; gap: 12px; align-items: center; }
+    .cao-controls { position: absolute; right: var(--cao-gutter); bottom: 56px; display: flex; gap: 12px; align-items: center; }
     .cao-controls button { background: #101c16; border: 1px solid #4d805a; border-radius: 8px;
       padding: 9px 16px; font: 650 20px/1.2 var(--sans); cursor: pointer; }
   `,
@@ -102,13 +107,13 @@ window.CracktroDeck.slide({
       svg("g", { class: "ico", transform: `translate(${x} ${y}) scale(${size / 16})` }, ...OCT[name].map((d) => svg("path", { d })));
     const color = { core: kinds.core.color, optional: kinds.optional.color };
     const parts = [];
-    const part = (date, name, ...kids) => {
-      const el = svg("g", { class: "part" }, ...kids);
+    const part = (kind, date, name, ...kids) => {
+      const el = svg("g", { class: `part ${kind}` }, ...kids);
       parts.push({ el, day: dayOf(date), name });
       return el;
     };
     const node = (kind, cx, cy, w, ico, label, small = false) => {
-      const hgt = small ? 40 : 56, size = small ? 18 : 24, pad = small ? 12 : 16, text = svg("text", {}, label);
+      const hgt = small ? 44 : 68, size = small ? 20 : 24, pad = small ? 12 : 16, text = svg("text", {}, label);
       const g = svg("g", { class: `node pop${small ? " small" : ""}`, style: `--k:${color[kind]}` },
         svg("rect", { x: cx - w / 2, y: cy - hgt / 2, width: w, height: hgt, rx: 9 }),
         icon(ico, cx - w / 2 + pad, cy - size / 2, size));
@@ -121,38 +126,45 @@ window.CracktroDeck.slide({
       svg("path", { d: "M0 0L10 5L0 10z", fill }));
     const edge = (cls, d, marker) => svg("path", { class: `edge ${cls}`, d, ...(marker && { "marker-end": `url(#${marker})` }) });
     const text = (cls, x, y, value, anchor = "start") => { const t = svg("text", { class: cls, x, y, "text-anchor": anchor }); t.textContent = value; return t; };
-    const workers = [70, 130, 190];
-    const runPath = (wy) => `path("M232 130H1040V${wy}H1350V130H1403")`;
-    const map = svg("svg", { class: "ca-map", viewBox: "0 0 1700 420", role: "img" },
+    // The run path reads top to bottom inside the workflow; workers fan out to the right and safe outputs leave the core.
+    const colX = 420, fanX = 600, busX = 830;
+    const workers = [440, 510, 580];
+    const runPath = (via, wy) => `path("M${colX} 150V${via}H${fanX}V${wy}H${busX}V510H982")`;
+    const tokens = (via) => workers.map((y) => svg("circle", { class: "tok", r: 7, cx: 0, cy: 0, style: `offset-path:${runPath(via, y)}` }));
+    const map = svg("svg", { class: "ca-map", viewBox: "0 0 1220 650", preserveAspectRatio: "xMidYMid meet", role: "img" },
       svg("defs", {}, arrow("ca-a-core", "#3fb950"), arrow("ca-a-read", "#8b949e")),
-      part("2026-07-16", "inside a gh aw workflow that imports control.md, a run flows to the orchestrator, fans out to workers and reaches target repositories through safe outputs",
-        svg("g", { class: "core" }, svg("rect", { class: "bound core", x: 10, y: 16, width: 1320, height: 214, rx: 16 }), svg("g", { class: "bhead" }, icon("workflow", 28, 31, 18), text("blabel", 56, 46, "gh aw workflow"),
-          text("imports", 222, 46, "imports"),
-          svg("g", { class: "fchip" }, svg("rect", { x: 294, y: 27, width: 146, height: 28, rx: 6 }), icon("file", 304, 33, 16), text("fname", 328, 46, "control.md")))),
-        edge("core", "M230 130H518", "ca-a-core"),
-        edge("core", "M720 130H1040", null),
-        ...workers.map((y) => edge("core", `M1040 130V${y}H1098`, "ca-a-core")),
-        ...workers.map((y) => edge("core", `M1270 ${y}H1350V130H1401`, "ca-a-core")),
-        text("elabel", 1515, 92, "safe outputs", "middle"),
-        ...workers.map((y) => svg("circle", { class: "tok", r: 7, cx: 0, cy: 0, style: `offset-path:${runPath(y)}` })),
-        node("core", 130, 130, 200, "play", "Run starts"),
-        node("core", 620, 130, 200, "workflow", "Orchestrator"),
-        ...workers.map((y) => node("core", 1185, y, 170, "hubot", "worker", true)),
-        node("core", 1515, 130, 220, "repo", "Target repos")),
-      part("2026-09-02", "admission, fed by policy, now gates each run before the orchestrator",
-        edge("ctl", "M590 312V270H375V160", "ca-a-core"),
-        node("core", 375, 130, 200, "shield-lock", "Admission"),
-        node("core", 630, 340, 200, "law", "Policy")),
-      part("2026-10-21", "authority, fed by policy, can only narrow what reaches the workers",
-        edge("ctl", "M670 312V270H885V160", "ca-a-core"),
-        node("core", 890, 130, 256, "filter", "Authority narrows")),
-      part("2026-09-01", "optional dashboards only read evidence from the target repositories",
-        svg("g", { class: "opt" }, svg("rect", { class: "bound opt", x: 1170, y: 262, width: 520, height: 150, rx: 16 }), text("blabel", 1188, 290, "Optional")),
-        edge("read", "M1515 158V315", "ca-a-read"),
-        node("optional", 1530, 345, 220, "graph", "Dashboards")),
-      part("2026-12-06", "optional hosting serves the dashboards and cannot widen a run's authority",
-        node("optional", 1290, 345, 190, "cloud", "Hosting")));
-    const arch = h("div", { class: "cao-arch" }, map);
+      part("workflow", "2026-07-16", "inside a gh aw workflow that imports control.md, a run flows to the orchestrator, fans out to workers and reaches target repositories through safe outputs",
+        svg("g", { class: "core" }, svg("rect", { class: "bound core", x: 250, y: 30, width: 600, height: 600, rx: 18 }), svg("g", { class: "bhead" }, icon("workflow", 274, 52, 20), text("blabel", 302, 68, "gh aw workflow"),
+          text("imports", 468, 68, "imports"),
+          svg("g", { class: "fchip" }, svg("rect", { x: 540, y: 47, width: 146, height: 30, rx: 6 }), icon("file", 550, 54, 16), text("fname", 574, 68, "control.md")))),
+        edge("core before-admission", `M${colX} 184V353`, "ca-a-core"),
+        ...workers.map((y) => edge("core before-authority", `M535 390H${fanX}V${y}H622`, "ca-a-core")),
+        edge("core", `M805 440H${busX}V580H805M805 510H982`, "ca-a-core"),
+        text("elabel", 917, 496, "safe outputs", "middle"),
+        svg("g", { class: "before-authority" }, ...tokens(390)),
+        node("core", colX, 150, 230, "play", "Run starts"),
+        node("core", colX, 390, 230, "workflow", "Orchestrator"),
+        ...workers.map((y) => node("core", 715, y, 180, "hubot", "worker", true)),
+        node("core", 1100, 510, 230, "repo", "Target repos")),
+      part("admission", "2026-09-02", "admission, fed by policy, now gates each run before the orchestrator",
+        edge("core", `M${colX} 184V233`, "ca-a-core"),
+        edge("core", `M${colX} 304V353`, "ca-a-core"),
+        edge("ctl", "M220 270H302", "ca-a-core"),
+        node("core", colX, 270, 230, "shield-lock", "Admission"),
+        node("core", 120, 270, 200, "law", "Policy")),
+      part("authority", "2026-10-21", "authority, fed by policy, can only narrow what reaches the workers",
+        edge("core", `M${colX} 424V473`, "ca-a-core"),
+        ...workers.map((y) => edge("core", `M555 510H${fanX}V${y}H622`, "ca-a-core")),
+        edge("ctl", "M120 304V510H282", "ca-a-core"),
+        ...tokens(510),
+        node("core", colX, 510, 270, "filter", "Authority narrows")),
+      part("visibility", "2026-09-01", "optional dashboards only read evidence from the target repositories",
+        svg("rect", { class: "bound opt", x: 962, y: 200, width: 256, height: 196, rx: 16 }), text("blabel", 984, 232, "Optional"),
+        edge("read", "M1100 476V376", "ca-a-read"),
+        text("elabel", 1088, 440, "reads evidence", "end"),
+        node("optional", 1100, 350, 220, "graph", "Dashboards", true)),
+      part("hosting", "2026-12-06", "optional hosting serves the dashboards and cannot widen a run's authority",
+        node("optional", 1100, 280, 220, "cloud", "Hosting", true)));
     let archDay = NaN;
     const showArch = (date) => {
       const day = Math.floor(date / 864e5) * 864e5;
@@ -170,20 +182,40 @@ window.CracktroDeck.slide({
         if (["ca-tok", "ca-flow"].includes(animation.animationName)) (animation.currentTime = 0), animation.play();
       }
     };
+    // Vertical milestone rail drawn from aw.history's progress, so its playhead, steps and autoplay stay the source of truth.
+    // Milestones are evenly spaced in order (not by elapsed time); core milestones carry a diamond, so colour is never the only cue.
+    const label = events.map((event) => `${dateLabel.format(dayOf(event.date))}, ${kinds[event.kind].label}: ${event.title}`).join("; ");
+    const pitch = 120, gap = 240, tail = 240, last = gap * (events.length - 1);
+    const railY = (i) => 92 + i * pitch;
+    const fill = h("i", { class: "cr-fill", "aria-hidden": "true" });
+    const head = h("i", { class: "cr-head", "aria-hidden": "true" });
+    const evNodes = events.map((event, i) => h("li", { class: `cr-ev ${event.kind}`, style: `top:${railY(i) - 48}px;--c:${event.color}` },
+      h("i", { class: "cr-dot", "aria-hidden": "true" }),
+      h("div", { class: "cr-card" }, h("time", { datetime: event.date }, dateLabel.format(dayOf(event.date))), h("b", {}, event.title))));
+    const rail = h("div", { class: "cao-rail", role: "group", "aria-label": `Milestones in order: ${label}` },
+      h("p", { class: "cr-note" }, "Milestone order · not time-scaled"),
+      h("i", { class: "cr-axis", "aria-hidden": "true" }), fill, h("ol", { class: "cr-list" }, ...evNodes), head);
+    let history;
+    const showRail = (progress) => {
+      const d = progress * (last + tail);
+      const y = !d && (history ? history.at() : -1) < 0 ? railY(0) - 44
+        : d <= last ? railY(0) + (d / gap) * pitch : railY(events.length - 1) + ((d - last) / tail) * 50;
+      head.style.top = `${(y - 11).toFixed(1)}px`;
+      fill.style.height = `${Math.max(0, y - railY(0)).toFixed(1)}px`;
+      evNodes.forEach((node, i) => node.classList.toggle("on", y >= railY(i) - 1));
+    };
     let current;
-    const evNodes = [];
-    const history = aw.history({
+    history = aw.history({
       events,
-      height: 270,
-      axis: 135,
-      stems: [20, 20],
-      start: 280,
-      minGap: 240,
-      maxGap: 480,
+      start: 147,
+      minGap: gap,
+      maxGap: gap,
+      lead: 1,
       speed: 400,
-      label: events.map((event) => `${dateLabel.format(dayOf(event.date))}, ${kinds[event.kind].label}: ${event.title}`).join("; "),
-      onProgress(_, date) {
+      label,
+      onProgress(progress, date) {
         showArch(date);
+        showRail(progress);
         const event = events[dates.findLastIndex((day) => day <= date)];
         if (event !== current) {
           current = event;
@@ -193,8 +225,6 @@ window.CracktroDeck.slide({
         }
       },
     });
-    // Core cards are larger and carry a diamond, so colour is never the only cue.
-    evNodes.push(...history.el.querySelectorAll(".hs-ev"));
     const legend = h("ul", { class: "cao-legend", "aria-label": "Milestone categories" },
       ...Object.entries(kinds).map(([kind, { label, color }]) =>
         h("li", { class: kind, style: `--k:${color}` }, h("i", { "aria-hidden": "true" }), label)));
@@ -212,8 +242,8 @@ window.CracktroDeck.slide({
           h("div", { class: "cao-top" }, h("div", { class: "cao-kicker" }, "Central Agentic Ops / Project history"), legend),
           h("h1", {}, "From campaign MVP to governed control plane"),
           h("p", {}, "Campaigns ran on gh aw and control.md from day one; ", h("b", {}, "deterministic admission and narrowing authority"), " now govern them.")),
-        arch,
-        history.el,
+        rail,
+        map,
         h("footer", { class: "cao-foot" },
           h("p", {}, "5 of 10 milestones · first-parent commits on main · UTC commit dates, not run dates"),
           evidence,
