@@ -155,9 +155,11 @@ function checkAllowlistedSelfCareLock(root, relativePath, allowedSha) {
     issues,
   } = parseLockHeaders(source, relativePath);
 
+  if (hasMetadata && (typeof schemaVersion !== "string" || !/^v[1-9]\d*$/.test(schemaVersion))) {
+    issues.push(`${relativePath}: invalid allowlisted schema_version ${JSON.stringify(schemaVersion)}`);
+  }
   // Source builds omit compiler_version; the reviewed setup SHA still identifies the compiler.
-  const isDevMetadata = metadataVersion === undefined && !generatedVersion && hasUnversionedBanner
-    && typeof schemaVersion === "string" && /^v[1-9]\d*$/.test(schemaVersion);
+  const isDevMetadata = metadataVersion === undefined && !generatedVersion && hasUnversionedBanner;
   let validMetadataVersion;
   if (hasMetadata && !isDevMetadata) {
     if (typeof metadataVersion !== "string" || !VERSION_PATTERN.test(metadataVersion)) {
