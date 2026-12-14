@@ -265,7 +265,16 @@ function renderSettingControl(name, value, path, onChange) {
     ...(typeof value === 'number' ? { min: 0 } : {}),
     onInput: /** @param {Event} event */ (event) => {
       const input = /** @type {HTMLInputElement} */ (event.currentTarget);
-      if (typeof value !== 'number') onChange(input.value);
+      if (typeof value !== 'number') {
+        onChange(input.value);
+        return;
+      }
+      // A value the control itself rejects (for example below its minimum) must not enter the
+      // draft, or "Copy updated JSON" would hand out a policy the editor already flags as invalid.
+      const rejected = input.value !== '' && !input.checkValidity();
+      if (rejected) input.setAttribute('aria-invalid', 'true');
+      else input.removeAttribute('aria-invalid');
+      if (rejected) input.reportValidity();
       else if (input.value !== '' && Number.isFinite(input.valueAsNumber)) onChange(input.valueAsNumber);
     }
   }));

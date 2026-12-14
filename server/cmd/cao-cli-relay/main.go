@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"net"
 	"os"
 	"os/exec"
@@ -61,12 +62,18 @@ func run() int {
 		return 125
 	}
 	defer func() { _ = listener.Close() }()
+	return runWorkload(ctx, os.Args[1:], os.Environ(), os.Stdin, os.Stdout, os.Stderr)
+}
+
+// runWorkload runs the workload command (name first) with proxy settings pinned
+// to the relay and returns the relay exit status for its result.
+func runWorkload(ctx context.Context, command, environ []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	// #nosec G204 G702 -- fixed bootstrap and validated CLI arguments supplied by the Docker lifecycle, never host execution.
-	command := exec.CommandContext(ctx, os.Args[1], os.Args[2:]...)
-	command.Stdin, command.Stdout, command.Stderr = os.Stdin, os.Stdout, os.Stderr
-	command.Env = workloadEnv(os.Environ())
-	relayLog.Printf("starting workload: args=%d", len(os.Args)-2)
-	return workloadExitCode(command.Run())
+	workload := exec.CommandContext(ctx, command[0], command[1:]...)
+	workload.Stdin, workload.Stdout, workload.Stderr = stdin, stdout, stderr
+	workload.Env = workloadEnv(environ)
+	relayLog.Printf("starting workload: args=%d", len(command)-1)
+	return workloadExitCode(workload.Run())
 }
 
 // startRelay listens on address and relays accepted connections to socket in

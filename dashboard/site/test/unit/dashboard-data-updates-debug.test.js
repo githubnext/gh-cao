@@ -29,7 +29,11 @@ describe('dashboard-data-updates debug logging', () => {
     });
     vi.resetModules();
     const module = await import('../../src/dashboard-data-updates.js');
-    return { output, start: module.startAutomaticDashboardDataUpdates };
+    return {
+      output,
+      start: module.startAutomaticDashboardDataUpdates,
+      setEnabled: module.setAutomaticDashboardDataUpdatesEnabled
+    };
   }
 
   /** @param {{ permission?: string, connection?: Record<string, unknown>, lastSuccess?: number }} options */
@@ -111,6 +115,25 @@ describe('dashboard-data-updates debug logging', () => {
       reason: 'recent-success',
       remainingMinutes: 40
     });
+  });
+
+  it('logs how many registrations were disabled and which cleanup steps failed, without error details', async () => {
+    const { output, start, setEnabled } = await importWithDebug('?debug=dashboard-data-updates');
+    const dependencies = environment();
+    const register = /** @type {import('vitest').Mock} */ (/** @type {unknown} */ (dependencies.serviceWorkers.register));
+    const registration = await register();
+    registration.periodicSync.unregister.mockRejectedValue(new Error('secret unregister detail'));
+    const stop = start(['https://contoso.test/payload-hashes.json'], dependencies);
+    await vi.waitFor(() => expect(registration.periodicSync.register).toHaveBeenCalled());
+    setEnabled(false);
+    await vi.waitFor(() => expect(output.debug).toHaveBeenCalledWith('[cao:dashboard-data-updates]', {
+      event: 'background-updates-disabled',
+      registrationCount: 1,
+      clearFailedCount: 0,
+      unregisterFailedCount: 1
+    }));
+    stop();
+    expect(JSON.stringify(output.debug.mock.calls)).not.toContain('secret unregister detail');
   });
 
   it('logs only a sanitized error name when background configuration fails', async () => {

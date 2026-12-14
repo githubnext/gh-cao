@@ -4,7 +4,7 @@ import { pruneCanonicalRecord } from '../model/fields.js';
 import { BROWSER_RETENTION_WINDOWS_MS, recordTimestamp, RETENTION_TIMESTAMPS as RETENTION_TIMESTAMP_FIELDS } from './retention.js';
 import { canonicalDatabaseName } from './canonical-database.js';
 import { createDebug } from '../../debug.js';
-import { tidy } from '../../data-operations.js';
+import { rowMatchesPredicates, tidy } from '../../data-operations.js';
 import {
   STORAGE_SHARD_STORE, maintainStorageShards, rebuildStorageShards,
   withStorageMetadata, writeAccountedRecords, utf8BytewiseTupleKey
@@ -1587,7 +1587,7 @@ export async function queryCollectionCountGroups(indexedDB, storeName, plan) {
         }
         const key = Array.isArray(cursor.key) ? cursor.key : [cursor.key];
         const row = Object.fromEntries(fields.map((field, i) => [field, key[i]]));
-        if (plan.predicates?.length && tidy([row], [{ op: 'filter', predicates: plan.predicates }]).length === 0) {
+        if (plan.predicates?.length && !rowMatchesPredicates(row, plan.predicates)) {
           cursor.continue();
           return;
         }
