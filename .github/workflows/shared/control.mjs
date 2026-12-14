@@ -537,7 +537,7 @@ async function admit() {
       ? resolveOperation(document, operationRequest(process.env), operationBinding(process.env))
       : effectivePolicy(document, options);
     if (effective.authorized) {
-      validatePatBoundary(controlSettings(document, options.controlRepository), {
+      validatePatBoundary({
         controlRepository: options.controlRepository,
         repositories: [options.targetRepository, environment("CAO_REQUESTED_SAFE_OUTPUT_REPOSITORY")].filter(Boolean),
       });
@@ -1289,7 +1289,7 @@ async function precompute() {
         ? resolveOperation(document, operationRequest(process.env), operationBinding(process.env)) : null;
       const current = operation ?? effectivePolicy(document, options);
       if (!current.authorized) throw new InventoryError("policy-handoff-denied", "Policy no longer admits this exact workflow request.");
-      validatePatBoundary(controlSettings(document, options.controlRepository), {
+      validatePatBoundary({
         controlRepository: options.controlRepository,
         repositories: [options.targetRepository, environment("CAO_SAFE_OUTPUT_REPOSITORY")].filter(Boolean),
       });
@@ -1340,7 +1340,7 @@ async function precompute() {
 }
 
 async function preparePrecompute(policy, repositories = undefined) {
-  validatePatBoundary(policy, {
+  validatePatBoundary({
     controlRepository: environment("GITHUB_REPOSITORY"),
     repositories: [environment("CAO_TARGET_REPOSITORY"), environment("CAO_SAFE_OUTPUT_REPOSITORY")].filter(Boolean),
   });

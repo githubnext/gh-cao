@@ -236,7 +236,7 @@
       "additionalProperties": false,
       "properties": {
         "allowed-owners": {
-          "description": "Allowed resource owners. When a runtime read or safe-output PAT is selected, this must contain exactly the control repository owner; multi-org execution requires GitHub Apps.",
+          "description": "Allowed resource owners. PAT-authenticated runs may only target and read repositories under the control repository owner; multi-org execution requires GitHub Apps.",
           "type": "array",
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/owner" }

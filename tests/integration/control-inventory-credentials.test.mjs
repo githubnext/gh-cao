@@ -268,9 +268,17 @@ test("PAT inventory rejects cross-owner read and output scope before credential 
         ...(output ? { CAO_WRITE_PAT_REPOSITORY: "other/target" } : {}),
       },
     });
-    assert.equal(result.admission.authorized, false);
-    assert.equal(result.precompute, null);
-    assert.match(result.admission.reason, /allowed-owners.*only the control repository's owner/);
+    if (output) {
+      // The write destination is resolved in precompute, which fails closed before inventory.
+      assert.equal(result.admission.authorized, true);
+      assert.equal(result.precompute.activation_ready, false);
+      assert.equal(result.precompute.reason, "pat-owner-unsupported");
+      assert.deepEqual(result.precompute.candidate_repositories, []);
+    } else {
+      assert.equal(result.admission.authorized, false);
+      assert.equal(result.precompute, null);
+      assert.match(result.admission.reason, /only the control repository's owner/);
+    }
     assert.doesNotMatch(JSON.stringify(result.precompute) + result.summary, /github_pat_inventory|never-disclose/);
     assert.ok(!result.calls.some(call => call.token === "github_pat_inventory"));
     assert.equal(result.minted.length, 0);
@@ -298,13 +306,21 @@ test("admission enforces fine-grained read and output PATs, including legacy fal
   assert.match(legacy.admission.reason, /fine-grained PAT/);
   const document = policy();
   document["control-plane"].scope["allowed-owners"].push("other");
-  const broad = await scenario({ mode: "pat", document });
-  assert.equal(broad.admission.authorized, false, "an unused extra allowed owner still widens PAT authority");
+  document["control-plane"].scope["allowed-repositories"].push("other/target");
+  const crossOrgPolicy = await scenario({ mode: "pat", document, env: { CAO_READ_PAT: "github_pat_inventory" } });
+  assert.equal(crossOrgPolicy.admission.authorized, true,
+    "a multi-owner policy admits PAT runs whose requested target stays under the control owner");
+  assert.equal(crossOrgPolicy.precompute.activation_ready, true);
   const mixed = await scenario({
     document, mode: "", role: "worker",
     secrets: { GH_AW_GITHUB_WRITE_PAT: "github_pat_output" },
   });
-  assert.equal(mixed.admission.authorized, false, "legacy App reads do not exempt PAT outputs");
+  assert.equal(mixed.admission.authorized, true, "legacy App reads with a same-owner fine-grained output PAT remain admitted");
+  const crossOutput = await scenario({
+    document, mode: "", role: "worker", outputRepository: "other/target",
+    secrets: { GH_AW_GITHUB_WRITE_PAT: "github_pat_output" },
+  });
+  assert.equal(crossOutput.admission.authorized, false, "legacy App reads do not exempt cross-owner PAT outputs");
 });
 
 test("PAT inventory uses one read token for the same-owner fleet and control", async () => {

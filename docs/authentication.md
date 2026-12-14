@@ -112,8 +112,10 @@ fall through to a PAT or workflow token. In `pat` mode, one read token covers
 the control repository and every selected target under the same owner.
 One independent write token covers approved same-owner safe-output destinations.
 Missing PAT secrets and cross-owner targets fail closed before activation.
-Admission requires the effective `allowed-owners` list to contain exactly the
-control repository's owner whenever a read or safe-output PAT is selected.
+Whenever a read or safe-output PAT is selected, admission requires the
+requested target and safe-output repositories to belong to the control
+repository's owner, and inventory rejects any cross-owner repository it would
+read. A policy may still list other owners for App-authenticated runs.
 Both explicit PAT mode and the unset-mode legacy PAT fallback require the
 `github_pat_` fine-grained token prefix; classic (`ghp_`) and unrecognized
 tokens are rejected without logging their values. Fine-grained PATs have one
@@ -140,8 +142,8 @@ does not alone prove absent installation membership.
 
 ### Recover from `pat-owner-unsupported`
 
-The selected PAT scope or allowed-owner policy crosses the control repository's
-owner. Admission denies the run. Reducing `max_repos`,
+The repositories selected for a PAT run cross the control repository's owner.
+Admission or precompute denies the run. Reducing `max_repos`,
 selecting one cross-owner target or retrying cannot repair it.
 
 Configure approved GitHub Apps with installation access to the whole enrolled

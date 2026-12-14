@@ -102,19 +102,15 @@ function requireFineGrainedPat(token) {
   }
 }
 
-export function validatePatBoundary(settings, { controlRepository, repositories = /** @type {string[]} */ ([]), env = process.env }) {
+// Policy may list several owners; PAT runs stay bounded by the repositories they
+// actually request here and by requirePatScope on the inventory they read.
+export function validatePatBoundary({ controlRepository, repositories = /** @type {string[]} */ ([]), env = process.env }) {
   const profile = readProfile(env);
   const readPat = profile === "pat" || profile === "legacy-token";
   const writePat = env.CAO_WRITE_AUTH_MODE === "pat";
   if (!readPat && !writePat) return;
-  const owners = settings.allowed_owners;
-  const owner = controlRepository.split("/")[0].toLowerCase();
-  if (!Array.isArray(owners) || owners.length !== 1 || owners[0].toLowerCase() !== owner) {
-    throw new InventoryError("pat-owner-unsupported",
-      "PAT authentication requires allowed-owners to contain only the control repository's owner. Use GitHub App authentication for multi-org access.");
-  }
   requirePatScope([
-    ...settings.allowed_repositories, ...repositories,
+    ...repositories,
     ...(env.CAO_WRITE_PAT_REPOSITORY ? [env.CAO_WRITE_PAT_REPOSITORY] : []),
   ], controlRepository);
   if (readPat) requireFineGrainedPat(profile === "pat" ? env.CAO_READ_PAT : env.CAO_LEGACY_READ_TOKEN);
@@ -164,7 +160,7 @@ export async function verifyCredentials({ settings, controlRepository, workflowS
     }
   };
   await record(report.read_checks, "runtime-read-profile", async () => {
-    validatePatBoundary(settings, { controlRepository, env });
+    validatePatBoundary({ controlRepository, env });
     const repositories = inventoryScope(settings, { controlRepository });
     await withInventoryCredentials({ repositories, controlRepository, getOctokit, core, env }, async ({ control, inventory, profile }) => {
       await record(report.read_checks, "control-source", () => control.request(
