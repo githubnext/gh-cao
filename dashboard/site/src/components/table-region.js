@@ -195,6 +195,7 @@ export function renderTableRegion(options) {
     if (sortable) enableTableSort(region, rows);
     enableTableFilter(region, {
       filterId,
+      colSpan,
       lazyList,
       pageSize,
       resultNoun,
@@ -305,7 +306,7 @@ function cellSortKey(row, columnIndex) {
  */
 /**
  * @param {HTMLElement} region
- * @param {{ filterId?: string, lazyList: boolean, pageSize: number, resultNoun?: string, resultNounPlural?: string, facetLookupHorizon: number, continuation?: { token: string, totalRows?: number, load: (token: string) => Promise<{ rows: HTMLTableRowElement[], continuationToken?: string }> } }} options
+ * @param {{ filterId?: string, colSpan: number, lazyList: boolean, pageSize: number, resultNoun?: string, resultNounPlural?: string, facetLookupHorizon: number, continuation?: { token: string, totalRows?: number, load: (token: string) => Promise<{ rows: HTMLTableRowElement[], continuationToken?: string }> } }} options
  * @param {HTMLTableRowElement[]} rows
  */
 function enableTableFilter(region, options, rows) {
@@ -350,6 +351,24 @@ function enableTableFilter(region, options, rows) {
       );
       facet.value = [...facet.options].some((option) => option.value === selected) ? selected : '';
     }
+  };
+
+  // A filter that matches no loaded row would otherwise leave an empty body
+  // with no explanation; this owned row states the outcome in the table.
+  const noMatchRow = /** @type {HTMLTableRowElement} */ (renderEmptyTableRow(options.colSpan, 'No rows match the current filter.'));
+  /** @param {number} matched */
+  const syncNoMatchRow = (matched) => {
+    if (matched > 0 || rows.length === 0) {
+      noMatchRow.remove();
+      return;
+    }
+    const cell = noMatchRow.cells[0];
+    if (cell) {
+      cell.textContent = continuationToken
+        ? 'No loaded rows match the current filter; load more rows to search further.'
+        : 'No rows match the current filter.';
+    }
+    if (noMatchRow.parentNode !== body) body.append(noMatchRow);
   };
 
   let limit = options.pageSize;
@@ -447,6 +466,7 @@ function enableTableFilter(region, options, rows) {
          if (visible) shown += 1;
        }
      }
+     syncNoMatchRow(processed.length);
      const unfiltered = query === '' && predicates.length === 0;
      const continuationTotal = options.continuation?.totalRows;
      const total = unfiltered && typeof continuationTotal === 'number' && Number.isSafeInteger(continuationTotal)

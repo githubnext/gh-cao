@@ -142,6 +142,54 @@ describe('renderTableRegion', () => {
     expect(rendered.querySelector('.table-filter-result')?.textContent).toBe('Showing 1 of 1 result');
   });
 
+  it('explains a filter that matches no rows and clears the message when matches return', async () => {
+    const rendered = renderTableRegion({
+      tableClassName: 'custom-table',
+      emptyMessage: 'No runs available.',
+      colSpan: 2,
+      headCells: ['Repository', 'Status'],
+      filterLabel: 'Filter recent runs',
+      lazyList: true,
+      bodyRows: [
+        h('tr', null, h('td', null, 'alpha'), h('td', null, 'success')),
+        h('tr', null, h('td', null, 'bravo'), h('td', null, 'failure'))
+      ]
+    });
+    const input = /** @type {HTMLInputElement} */ (rendered.querySelector('[data-table-filter]'));
+    const body = /** @type {HTMLTableSectionElement} */ (rendered.querySelector('tbody'));
+    await vi.waitFor(() => expect(body.rows).toHaveLength(2));
+
+    input.value = 'zzzz';
+    input.dispatchEvent(new Event('input'));
+    await vi.waitFor(() => expect(rendered.querySelector('.table-filter-result')?.textContent).toBe('Showing 0 of 0 results'));
+    expect(body.rows).toHaveLength(1);
+    expect(body.rows[0]?.textContent).toBe('No rows match the current filter.');
+    expect(body.rows[0]?.cells[0]?.getAttribute('colspan')).toBe('2');
+
+    input.value = 'bravo';
+    input.dispatchEvent(new Event('input'));
+    await vi.waitFor(() => expect(body.rows[0]?.textContent).toBe('bravofailure'));
+    expect(body.rows).toHaveLength(1);
+  });
+
+  it('says more rows may match while a no-match filter has an unloaded continuation', async () => {
+    const rendered = renderTableRegion({
+      tableClassName: 'custom-table',
+      emptyMessage: 'No runs available.',
+      colSpan: 1,
+      headCells: ['Run'],
+      filterLabel: 'Filter runs',
+      lazyList: true,
+      continuation: { token: 'next', totalRows: 9, load: async () => ({ rows: [], continuationToken: undefined }) },
+      bodyRows: [h('tr', null, h('td', null, 'alpha'))]
+    });
+    const input = /** @type {HTMLInputElement} */ (rendered.querySelector('[data-table-filter]'));
+    input.value = 'zzzz';
+    input.dispatchEvent(new Event('input'));
+    await vi.waitFor(() => expect(rendered.querySelector('tbody')?.textContent)
+      .toBe('No loaded rows match the current filter; load more rows to search further.'));
+  });
+
   it('renders facets as field headers and restores hash URL state', async () => {
     window.history.replaceState(null, '', '/#page-workflows?workflow-catalog.mode=live');
     const rows = Array.from({ length: 60 }, (_, index) => h(
