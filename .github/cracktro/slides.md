@@ -373,7 +373,7 @@ Existing intro band slide, kept as is at the author's request; change it only on
 
 #### Summary
 
-Five public Git milestones trace CAO from working agentic campaigns, built only from native gh aw workflows that import control.md, to governed fleets: deterministic admission authorizes each run before the agent starts, and authority can only narrow. A vertical milestone rail on the left steps through the dates while a component diagram on the right shows CAO at each one, with two categories: green governs every run, and grey optional dashboards and hosting cannot widen a run's authority.
+Five public Git milestones trace CAO from native gh aw campaigns importing control.md to independently governed runs. A subordinate vertical history rail selects the architecture milestone; a persistent AT CREATION versus NOW comparison shows the same orchestrator-to-worker-to-target handoff, with deterministic admission and narrow-only authority added later. The dominant diagram separates orchestrator and worker workflows, shows governance outside the execution path, and keeps optional evidence views and hosting secondary.
 
 #### Keywords
 
@@ -382,27 +382,27 @@ CAO, project history, timeline, architecture, component diagram, campaigns, orch
 #### Captions
 
 - Where did CAO start?
-- With working agentic campaigns. The first commit ran Dependabot and Optimization fleets from native gh aw workflows that import control.md. In the diagram, a run flows from the orchestrator to workers and target repositories.
+- With working campaigns on native gh aw, already importing control.md. Keep the two small diagrams in view: the handoff is still orchestrator, separate worker workflows, then declared safe outputs.
 - What changed after that?
-- How authority is enforced. In September, an admission step began authorizing each run before the agent starts. In October, authority became narrow-only. Both drop onto the run's path, fed by policy.
+- Each run got stronger boundaries. September added admission before the agent starts. October added a role-independent authority kernel that can only narrow. Those govern both roles; they are not extra stops between orchestrator and worker.
 - And where does it stand today?
-- Green still carries every run. Dashboards and hosting are grey and optional: they read and serve, but cannot widen a run's authority.
+- Each worker revalidates one admitted target. Dashboards read evidence; hosted extras can start operations, but still face admission and cannot widen authority. December's Azure milestone is an offline review bundle, not proof of deployment.
 
 #### Reading
 
 [
-  {"type": "text", "text": "A vertical milestone rail down the left of the slide lets you move forward or backward through five selected milestones from July to December 2026, or play them in sequence; a playhead moves down the rail and highlights the current milestone card. A legend names two categories: green governs every run, grey is optional and cannot widen authority. Three cards with a green edge and a diamond marker mark the first agentic campaigns, run from native gh aw workflows that import control.md; the admission step that must authorize each run before the agent starts; and authority that can only narrow. Two cards with a grey edge and a round marker mark Dashboard Language shipping and the generated Azure hosting topology. A footer line says these are 5 of 10 selected milestones, first-parent commits on main dated by UTC commit date, not run date; the rail spaces milestones evenly in order and is not time-scaled. The current milestone and the full commit history each have a public Git source link."},
-  {"type": "text", "text": "To the right of the rail, taking most of the slide, a GitHub-style component diagram shows CAO's components at the current date, joined by arrows. From 16 July, inside a green boundary labelled gh aw workflow, which imports a file named control.md, a run starts, flows to the orchestrator, fans out to three workers and reaches target repositories through safe outputs; in full motion green tokens travel this path. On 2 September an Admission node appears before the orchestrator, with a dashed arrow from a Policy node to the left of the green boundary. On 21 October an Authority narrows node appears before the workers, also fed by Policy. From 1 September a grey dashed boundary labelled Optional, above the target repositories, holds Dashboards, which reads from the target repositories along a dashed arrow; Hosting joins it on 6 December. No optional arrow points into the green core."}
+  {"type": "text", "text": "The left history rail is explicitly not an execution path. Five evenly spaced milestones preserve real UTC commit dates: July 16 campaigns, September 1 Dashboard Language, September 2 admission, October 21 narrow-only authority, and December 6 generated Azure topology. Core milestones have green diamond markers; optional layers have grey round markers. Back, Next and Play select a milestone, synchronize its highlighted card with the changed diagram component, and show one plain-language consequence beside it. Dates record first-parent main commits, not strict product phases or general availability. Public links preserve the selected commit and the full history scope."},
+  {"type": "text", "text": "The dominant right architecture view keeps two compact comparison panels visible: AT CREATION and NOW. Both use the same positions and terms: Orchestrator, Workers, Targets. Creation already used native gh aw with imported control.md; NOW adds a green outline around the two workflow roles for deterministic admission and narrow-only authority. The larger diagram below shows the selected milestone. A control-repository boundary contains distinct Orchestrator workflow and Worker workflows boxes; control.md is an imported file chip, not a service. The orchestrator selects eligible targets within its run envelope and dispatches a separate worker run per target. Each worker handles one admitted target and revalidates before model invocation. Safe-output arrows reach target repositories; admitted review destinations may differ, as the notes explain. Admission and role-independent authority are governance labels above both roles, not execution components between them. Dashed cards mark the selected capability not yet added, rather than the first existence of a whole layer; unchanged context is subdued. The optional zone labels Dashboard Language as reading evidence and the Azure capability as an offline bundle. Hosted operation starts are undated context with the same admission and no added authority; hosting also serves UI, as the notes explain. Neither Dashboard Language's date nor the Azure bundle's date means the first dashboard or hosting. December's consequence returns to the central point: even hosted starts cannot bypass run authority. No continuously moving tokens animate the execution path."}
 ]
 
 #### Visualization
 
 slide-type: data
-analytical-intent: temporal
-narrative-pattern: journey
-techniques: flow-diagram, timeline
+analytical-intent: temporal, flow
+narrative-pattern: contrast
+techniques: flow-diagram, timeline, small-multiples
 composition: juxtaposed
-animation: progressive-reveal
+animation: staged-transition
 devices: direct-labels, annotation, highlight
 
 #### Evidence
@@ -411,16 +411,18 @@ data: scripts/build-cracktro-history.mjs
 code: .github/workflows/shared/control.md
 code: .github/workflows/shared/policy.mjs
 code: .github/workflows/shared/authority.mjs
+code: ARCHITECTURE.md
+code: specs/control-architecture.md
 
 #### Rank
 
-total: 84.8
-scores: thesis 3, arc 3, focus 2, encoding 3, evidence 2, voice 2, memorability 2
-fingerprint: b60bfb70bf90
+total: 77.3
+scores: thesis 3, arc 2, focus 2, encoding 2, evidence 3, voice 2, memorability 2
+fingerprint: b9cd6b5e6225
 rubric: 1
 ranked: 2026-12-14
-why: The five milestones read top to bottom on the left while the dominant component diagram grows on the right. Proportions, labels, policy inputs and optional boundaries remain clear; the final frame still contains substantial detail.
-fix: Keep the diagram dominant as future milestones are added.
+why: Captures show unchanged context dimmed, only the selected capability at full weight, dashed future cards and about 206 words, so focus improved. Still, three topology views and many small labels compete. On Dec 6 the green line about hosted starts sits beside a highlighted Azure offline-bundle card, so the message and the highlight diverge.
+fix: Apply the visual-language.md highlight technique more strongly: dim the non-selected main-diagram boxes further and on Dec 6 tie the highlighted card to the consequence (e.g. outline 'Hosted starts: same admission' as undated context next to the bundle) so the release step lands one idea. Optional title: 'Same campaign topology, now governed on every run'.
 
 ### CAO does its own chores {#self-care}
 
