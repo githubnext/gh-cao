@@ -284,10 +284,17 @@ dialog[aria-label="Search"] .pagefind-ui__search-input {
   color: #f0f6fc !important;
 }
 
-.site-title:focus-visible,
 .hero-action:focus-visible {
   outline: 3px solid #1f6feb;
   outline-offset: 3px;
+  border-radius: 0.5rem;
+}
+
+/* Starlight clips .title-wrapper to 4px of padding, so the title link keeps a 1px offset
+   to place its 3px focus ring fully inside that clip box. */
+.site-title:focus-visible {
+  outline: 3px solid #1f6feb;
+  outline-offset: 1px;
   border-radius: 0.5rem;
 }
 
