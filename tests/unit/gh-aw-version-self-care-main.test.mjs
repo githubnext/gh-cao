@@ -9,6 +9,7 @@ import { checkGhAwVersionConsistency } from "../../scripts/check-gh-aw-versions.
 import {
   ensureCleanSource,
   parseArguments,
+  removeLegacyCacheHooksDir,
   resolveSelfCareWorkflows,
 } from "../../scripts/compile-self-care-gh-aw-main.mjs";
 import { buildReleaseCompilePlan } from "../../scripts/compile-workflows.mjs";
@@ -276,6 +277,13 @@ test("compile-self-care-gh-aw-main requires clean checkout for emitting runs and
     writeFile(gitDir, "cmd/gh-aw/extra.go", "package main\n");
     assert.throws(() => ensureCleanSource(gitDir, { noEmit: false }), /uncommitted or untracked changes/);
     assert.doesNotThrow(() => ensureCleanSource(gitDir, { noEmit: true }));
+
+    // Wrapper-managed cache migration removes legacy .no-hooks so clean-source checks succeed.
+    rmSync(path.join(gitDir, "cmd"), { recursive: true, force: true });
+    writeFile(gitDir, ".no-hooks/post-checkout", "#!/bin/sh\n");
+    assert.throws(() => ensureCleanSource(gitDir, { noEmit: false }), /uncommitted or untracked changes/);
+    removeLegacyCacheHooksDir(gitDir);
+    assert.doesNotThrow(() => ensureCleanSource(gitDir, { noEmit: false }));
   } finally {
     rmSync(gitDir, { recursive: true, force: true });
   }

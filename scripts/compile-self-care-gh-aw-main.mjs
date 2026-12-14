@@ -82,6 +82,10 @@ export function ensureCleanSource(directory, { noEmit = false } = {}) {
   }
 }
 
+export function removeLegacyCacheHooksDir(cacheDirectory) {
+  rmSync(path.join(cacheDirectory, ".no-hooks"), { recursive: true, force: true });
+}
+
 function prepareSource({ ref, source, noEmit }) {
   if (source) {
     const directory = path.resolve(source);
@@ -100,6 +104,7 @@ function prepareSource({ ref, source, noEmit }) {
   }
   run("git", [...git, "-C", directory, "fetch", "--tags", "--force", GH_AW_REPOSITORY, ref], { env: GIT_ENV });
   run("git", [...git, "-C", directory, "checkout", "--detach", "--force", "FETCH_HEAD"], { env: GIT_ENV });
+  removeLegacyCacheHooksDir(directory);
   ensureCleanSource(directory, { noEmit });
   return directory;
 }
