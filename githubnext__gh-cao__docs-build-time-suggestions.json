@@ -1,20 +1,7 @@
 {
   "source_sha": "e23df40554c922b619bbef4d6a543db8744de35d",
-  "next_category": "Astro documentation generation",
+  "next_category": "reusable dashboard generation",
   "evaluations": [
-    {
-      "evaluated_at": "2026-12-14T12:47:30Z",
-      "worker_run_id": "49288806964",
-      "correlation_id": "49287905636-6122",
-      "category": "Astro documentation generation",
-      "evidence_run_ids": [
-        "49220111706",
-        "49197324037",
-        "49196875470"
-      ],
-      "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged since 2026-12-14T10:51:49Z). Window 49220111706 .. 48901527734 (latest 20 completed docs.yml runs; 14 success; cancelled exc",
-      "suggestion_fingerprint": null
-    },
     {
       "evaluated_at": "2026-12-14T13:22:00Z",
       "worker_run_id": "49295441891",
@@ -716,6 +703,31 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged since 2026-12-14T20:52:57Z). Source e23df40 = HEAD = source_sha; compare bafb258...e23df40 = 1 commit, 9 files, no docs.yml trigger paths. Window 49371757970 .. 48936473387 (latest 20 completed docs.yml runs; 15 success; cancelled excluded 49352551716, 49352433891, 49197208844, 49197081810, 49197010658; no failures; no in-progress). Install median 11 s (p90 14); setup-node 3 s, post-node 0 s in all 15 (exact-key hit); dependency phase median 62 s = 9.5 pct of exec median 655 s; 60 s and 15 pct (98.25 s) gates unmet. Playwright median 38 s; tails 646 s and 1373 s in 2 of 15 with cause unattributed (job logs HTTP 403 DIFC). Live root key b43f8e33 (created 2026-12-09T11:03:23Z) reproduces root lock hash. Rejected: dashboard-lock cache-key coverage (no dashboard-only lock change; install 11 s below 11.4 s re-open threshold); browser cache for ms-playwright (median bound below gates; tail cause unattributed; not validated)."
+    },
+    {
+      "evaluated_at": "2026-12-14T22:51:13Z",
+      "worker_run_id": "49412540950",
+      "correlation_id": "49411789332-6153",
+      "category": "Astro documentation generation",
+      "evidence_run_ids": [
+        "49371757970",
+        "49352870989",
+        "49352343314",
+        "49220111706",
+        "49197324037",
+        "49196875470",
+        "49071808102",
+        "48995000705",
+        "48992077957",
+        "48987408060",
+        "48987363378",
+        "48955669657",
+        "48955561703",
+        "48946222763",
+        "48936473387"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (Astro documentation generation; source e23df40 = HEAD = source_sha; no docs.yml run in progress; window 49371757970 .. 48936473387 unchanged: 15 success, 5 cancelled excluded, 0 failures). Build documentation median 19 s (p90 23) = 2.9 pct of exec median 655 s; 60 s and 15 pct (98.25 s) gates unmet; full removal saves at most 19 s and is blocked by deploy dependency on dist/. Live Jobs API spot check of 49371757970: Build documentation 18 s (19:23:55-19:24:13Z), matching stored row."
     }
   ],
   "docs_cache_model": {
@@ -1568,11 +1580,11 @@
     "spot_check": "46583838322 Build documentation 05:34:20-05:34:35Z"
   },
   "astro_category_last_checked": {
-    "evaluated_at": "2026-12-14T21:18:31Z",
-    "worker_run_id": "49394669762",
-    "correlation_id": "49393750516-6148",
+    "evaluated_at": "2026-12-14T22:51:13Z",
+    "worker_run_id": "49412540950",
+    "correlation_id": "49411789332-6153",
     "source_sha": "e23df40",
-    "result": "complete, not actionable (Astro documentation generation; source e23df40 = HEAD; window 49371757970 .. 48936473387; 15 success, 5 cancelled excluded, 0 failures; Build documentation median 19 s = 2.9 pct of exec median 655 s; full removal saves at most 19 s, below 60 s and 98.25 s gates)"
+    "result": "complete, not actionable (Astro documentation generation; source e23df40 = HEAD; window 49371757970 .. 48936473387; 15 success, 5 cancelled excluded, 0 failures; Build documentation median 19 s (p90 23) = 2.9 pct of exec median 655 s; full removal saves at most 19 s, below 60 s and 98.25 s gates; live spot check 18 s matches stored row)"
   },
   "reliability_blocker_latest": {
     "observed_at": "2026-12-02T12:34:15Z",
