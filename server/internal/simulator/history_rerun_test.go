@@ -167,24 +167,31 @@ func TestHistoryRerunLeavesOtherRunsUnchanged(t *testing.T) {
 	baseline := Scenario{Name: "rerun-unaffected", Seed: 42, Repositories: 4,
 		History: &History{Days: 10, RunsPerDay: 200, AsOf: "2026-12-01T00:00:00Z"}}
 	history := *baseline.History
-	history.RerunWithoutUsageID = 8000
 	fixture := baseline
 	fixture.History = &history
-	for repository := range baseline.Repositories {
-		for offset := range history.Days * history.RunsPerDay {
-			before := baseline.HistoricalRun(repository, offset)
-			after := fixture.HistoricalRun(repository, offset)
-			if before.Attempt != 1 || (before.ID == history.RerunWithoutUsageID && after.Attempt != 2) ||
-				(before.ID != history.RerunWithoutUsageID && !reflect.DeepEqual(before, after)) {
-				t.Fatalf("unexpected change to run %d: before=%+v after=%+v", before.ID, before, after)
+	for _, rerunID := range []*int64{&history.RerunWithoutUsageID, &history.RerunWithUsageID} {
+		*rerunID = 8000
+		for repository := range baseline.Repositories {
+			for offset := range history.Days * history.RunsPerDay {
+				before := baseline.HistoricalRun(repository, offset)
+				after := fixture.HistoricalRun(repository, offset)
+				if before.Attempt != 1 || (before.ID == *rerunID && after.Attempt != 2) ||
+					(before.ID != *rerunID && !reflect.DeepEqual(before, after)) {
+					t.Fatalf("unexpected change to run %d: before=%+v after=%+v", before.ID, before, after)
+				}
 			}
 		}
-	}
-	t.Log("8000 historical runs: attempt ordinal p50/p95 remain 1/1; exactly one run changes to attempt 2 when requested")
-	for _, invalid := range []int64{-1, 8001} {
-		history.RerunWithoutUsageID = invalid
-		if _, err := NewAPIHandler(fixture, 1); err == nil {
-			t.Fatalf("invalid rerun ID %d accepted", invalid)
+		for _, invalid := range []int64{-1, 8001} {
+			*rerunID = invalid
+			if _, err := NewAPIHandler(fixture, 1); err == nil {
+				t.Fatalf("invalid rerun ID %d accepted", invalid)
+			}
 		}
+		*rerunID = 0
+	}
+	t.Log("8000 historical runs: attempt ordinal p50/p95 remain 1/1; each fixture changes only its selected run")
+	history.RerunWithoutUsageID, history.RerunWithUsageID = 1, 1
+	if _, err := NewAPIHandler(fixture, 1); err == nil {
+		t.Fatal("accepted conflicting rerun fixtures for one run")
 	}
 }

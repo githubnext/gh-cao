@@ -29,6 +29,9 @@ type History struct {
 	// attempt has usage and whose second attempt is cancelled before the agent.
 	// Zero disables this fixture; it does not model a population rerun rate.
 	RerunWithoutUsageID int64 `json:"rerun_without_usage_id,omitempty"`
+	// RerunWithUsageID selects a run with two failed attempts, both of which
+	// upload usage. Like RerunWithoutUsageID, it is opt-in, not a population rate.
+	RerunWithUsageID int64 `json:"rerun_with_usage_id,omitempty"`
 }
 
 func (h History) Validate(repositories int) error {
@@ -39,8 +42,15 @@ func (h History) Validate(repositories int) error {
 	if h.ArtifactRetentionDays < 0 || h.ArtifactRetentionDays > defaultArtifactRetentionDays {
 		return errors.New("synthetic history artifact_retention_days must be between 0 and 90 (0 uses the default)")
 	}
-	if h.RerunWithoutUsageID < 0 || h.RerunWithoutUsageID > int64(repositories*h.Days*h.RunsPerDay) {
+	maxRunID := int64(repositories * h.Days * h.RunsPerDay)
+	if h.RerunWithoutUsageID < 0 || h.RerunWithoutUsageID > maxRunID {
 		return errors.New("synthetic history rerun_without_usage_id must refer to a historical run (0 disables it)")
+	}
+	if h.RerunWithUsageID < 0 || h.RerunWithUsageID > maxRunID {
+		return errors.New("synthetic history rerun_with_usage_id must refer to a historical run (0 disables it)")
+	}
+	if h.RerunWithUsageID != 0 && h.RerunWithUsageID == h.RerunWithoutUsageID {
+		return errors.New("synthetic history rerun fixtures must select distinct runs")
 	}
 	if _, err := time.Parse(time.RFC3339, h.AsOf); err != nil {
 		return errors.New("synthetic history as_of must be an RFC3339 timestamp")
@@ -65,7 +75,7 @@ type HistoricalRun struct {
 	CreatedAt  time.Time `json:"created_at"`
 	Status     string    `json:"status"`
 	Conclusion *string   `json:"conclusion"`
-	// Only the cancelled rerun starts later than the parent run creation.
+	// A rerun starts later than the parent run creation.
 	rerunStartedAt time.Time
 }
 
@@ -87,11 +97,14 @@ func (s Scenario) HistoricalRun(repository, offset int) HistoricalRun {
 	created := h.runTime(asOf, offset)
 	id := int64(repository*h.Days*h.RunsPerDay + offset + 1)
 	run := HistoricalRun{ID: id, Attempt: 1, CreatedAt: created, Status: "completed"}
-	if id == h.RerunWithoutUsageID {
+	if id == h.RerunWithoutUsageID || id == h.RerunWithUsageID {
 		run.Attempt = 2
-		run.Conclusion = new("cancelled")
-		// Keep the same run creation time and revision, with the rerun after
-		// the first agent completes. No agent runs on the second attempt.
+		run.Conclusion = new("failure")
+		if id == h.RerunWithoutUsageID {
+			run.Conclusion = new("cancelled")
+		}
+		// Keep the original creation time and revision. Start the rerun at the
+		// next whole second after the first attempt completes.
 		completion := historyRunUpdatedAt(run.firstAttempt(), s.Seed)
 		run.rerunStartedAt = completion.Truncate(time.Second).Add(time.Second)
 		return run

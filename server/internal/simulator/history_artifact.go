@@ -28,7 +28,7 @@ var errHistoryArtifactExpired = errors.New("synthetic usage artifact has expired
 // Retention is a scenario policy, not a random outcome. Keep expired metadata
 // visible for discovery while refusing downloads at or after the cutoff.
 func (h History) historyArchiveExpiry(run HistoricalRun) (time.Time, bool) {
-	return h.historyArchiveExpiryAt(run.CreatedAt.UTC())
+	return h.historyArchiveExpiryAt(run.startedAt().UTC())
 }
 
 func (h History) historyArchiveExpiryAt(created time.Time) (at time.Time, expired bool) {
@@ -43,9 +43,9 @@ func (h History) historyArchiveExpiryAt(created time.Time) (at time.Time, expire
 
 func (s Scenario) historyArtifactTimes(run HistoricalRun) (created, expires time.Time, expired bool) {
 	created = run.CreatedAt.UTC()
-	if run.ID == s.History.RerunWithoutUsageID {
-		// The retained archive was uploaded at the end of the first attempt.
-		created = historyRunUpdatedAt(run.firstAttempt(), s.Seed)
+	if run.ID == s.History.RerunWithoutUsageID || run.ID == s.History.RerunWithUsageID {
+		// Retention for a rerun fixture begins when this attempt uploads.
+		created = historyRunUpdatedAt(run, s.Seed).UTC()
 	}
 	expires, expired = s.History.historyArchiveExpiryAt(created)
 	return
@@ -98,11 +98,23 @@ func historyArtifactZIP(files map[string][]byte, names ...string) ([]byte, error
 type historyArtifact struct {
 	id   int64
 	name string
-	kind string // applied output kind for receipt archives only
+	kind string        // applied output kind for receipt archives only
+	run  HistoricalRun // Producing attempt, not necessarily the latest one.
 }
 
 func usageHistoryArtifact(run HistoricalRun) historyArtifact {
-	return historyArtifact{id: run.ID, name: "usage"}
+	return historyArtifact{id: run.attemptResourceID(), name: "usage", run: run}
+}
+
+func (s Scenario) historyRunArtifacts(index int, run HistoricalRun) []historyArtifact {
+	artifacts := []historyArtifact{usageHistoryArtifact(run.firstAttempt())}
+	if run.Attempt == 2 && !run.cancelledBeforeAgent() {
+		artifacts = append(artifacts, usageHistoryArtifact(run))
+	}
+	if receipt, exists := s.historyReceiptArtifact(index, run); exists {
+		artifacts = append(artifacts, receipt)
+	}
+	return artifacts
 }
 
 func (s Scenario) historyReceiptArtifact(index int, run HistoricalRun) (historyArtifact, bool) {
@@ -115,35 +127,41 @@ func (s Scenario) historyReceiptArtifact(index int, run HistoricalRun) (historyA
 	if kind == "" {
 		return historyArtifact{}, false
 	}
-	return historyArtifact{id: historyReceiptIDBase + run.ID, name: historyReceiptName, kind: kind}, true
+	return historyArtifact{id: historyReceiptIDBase + run.ID, name: historyReceiptName, kind: kind, run: run}, true
 }
 
-func (s Scenario) historyArtifactByID(repository, rawID string) (int, int, HistoricalRun, historyArtifact, bool) {
+func (s Scenario) historyArtifactByID(repository, rawID string) (int, int, historyArtifact, bool) {
 	id, err := strconv.ParseInt(rawID, 10, 64)
 	if err != nil || rawID != strconv.FormatInt(id, 10) {
-		return 0, 0, HistoricalRun{}, historyArtifact{}, false
+		return 0, 0, historyArtifact{}, false
 	}
-	if id <= historyReceiptIDBase {
-		index, offset, run, ok := s.historyRunByID(repository, rawID)
-		return index, offset, run.firstAttempt(), usageHistoryArtifact(run), ok
+	runID := id
+	switch {
+	case id > historySecondAttemptIDBase:
+		runID -= historySecondAttemptIDBase
+	case id > historyReceiptIDBase:
+		runID -= historyReceiptIDBase
 	}
-	index, offset, run, ok := s.historyRunByID(repository, strconv.FormatInt(id-historyReceiptIDBase, 10))
-	if !ok {
-		return 0, 0, HistoricalRun{}, historyArtifact{}, false
+	index, offset, run, ok := s.historyRunByID(repository, strconv.FormatInt(runID, 10))
+	if ok {
+		for _, artifact := range s.historyRunArtifacts(index, run) {
+			if artifact.id == id {
+				return index, offset, artifact, true
+			}
+		}
 	}
-	artifact, ok := s.historyReceiptArtifact(index, run)
-	return index, offset, run, artifact, ok
+	return 0, 0, historyArtifact{}, false
 }
 
-func (a historyArtifact) archive(repository string, run HistoricalRun, seed int64) ([]byte, error) {
+func (a historyArtifact) archive(repository string, seed int64) ([]byte, error) {
 	if a.kind == "" {
-		return historyUsageArchive(repository, run, seed)
+		return historyUsageArchive(repository, a.run, seed)
 	}
-	return historyArtifactZIP(a.receiptFiles(repository, run), historyReceiptMember)
+	return historyArtifactZIP(a.receiptFiles(repository), historyReceiptMember)
 }
 
-func (a historyArtifact) receiptFiles(repository string, run HistoricalRun) map[string][]byte {
-	return map[string][]byte{historyReceiptMember: []byte(historySafeOutput(repository, run, a.kind) + "\n")}
+func (a historyArtifact) receiptFiles(repository string) map[string][]byte {
+	return map[string][]byte{historyReceiptMember: []byte(historySafeOutput(repository, a.run, a.kind) + "\n")}
 }
 
 func historyArtifactDigest(archive []byte) string {
@@ -163,15 +181,15 @@ func (s Scenario) serveHistoryRunArtifacts(writer http.ResponseWriter, request *
 		return
 	}
 
-	var artifacts []historyArtifact
-	name := request.URL.Query().Get("name")
-	if name == "" || name == "usage" {
-		artifacts = append(artifacts, usageHistoryArtifact(run))
-	}
-	if name == "" || name == historyReceiptName {
-		if receipt, exists := s.historyReceiptArtifact(index, run); exists {
-			artifacts = append(artifacts, receipt)
+	artifacts := s.historyRunArtifacts(index, run)
+	if name := request.URL.Query().Get("name"); name != "" {
+		matched := artifacts[:0]
+		for _, artifact := range artifacts {
+			if artifact.name == name {
+				matched = append(matched, artifact)
+			}
 		}
+		artifacts = matched
 	}
 	start, end, page, valid := historyPage(request, len(artifacts))
 	if !valid {
@@ -185,7 +203,7 @@ func (s Scenario) serveHistoryRunArtifacts(writer http.ResponseWriter, request *
 	for _, artifact := range artifacts[start:end] {
 		if artifact.kind != "" {
 			detailPath := fmt.Sprintf("/repos/%s/actions/artifacts/%d", repository, artifact.id)
-			item, err := s.historyArtifactMetadata(request, detailPath, index, offset, run, artifact)
+			item, err := s.historyArtifactMetadata(request, detailPath, index, offset, artifact)
 			if err != nil {
 				writeHistoryRunsError(writer, http.StatusInternalServerError, "Invalid synthetic receipt archive")
 				return
@@ -195,7 +213,7 @@ func (s Scenario) serveHistoryRunArtifacts(writer http.ResponseWriter, request *
 		}
 		// Artifact discovery is run-scoped, even when the latest attempt
 		// did not publish anything. Do not generate a ZIP to list it.
-		created, expires, expired := s.historyArtifactTimes(run.firstAttempt())
+		created, expires, expired := s.historyArtifactTimes(artifact.run)
 		items = append(items, map[string]any{
 			"id": artifact.id, "name": artifact.name, "expired": expired,
 			"created_at": created, "expires_at": expires,
@@ -212,7 +230,7 @@ func (s Scenario) serveHistoryRunArtifacts(writer http.ResponseWriter, request *
 
 func (s Scenario) serveHistoryArtifactDetail(writer http.ResponseWriter, request *http.Request, repository, rawID string) {
 	writer.Header().Set("Content-Type", "application/json")
-	index, offset, run, artifact, ok := s.historyArtifactByID(repository, rawID)
+	index, offset, artifact, ok := s.historyArtifactByID(repository, rawID)
 	if !ok {
 		writeNotFound(writer)
 		return
@@ -223,7 +241,7 @@ func (s Scenario) serveHistoryArtifactDetail(writer http.ResponseWriter, request
 		return
 	}
 
-	metadata, err := s.historyArtifactMetadata(request, request.URL.Path, index, offset, run, artifact)
+	metadata, err := s.historyArtifactMetadata(request, request.URL.Path, index, offset, artifact)
 	if err != nil {
 		writeHistoryRunsError(writer, http.StatusInternalServerError, "Invalid synthetic artifact archive")
 		return
@@ -236,14 +254,14 @@ func (s Scenario) serveHistoryArtifactDetail(writer http.ResponseWriter, request
 	writeConditionalJSON(writer, request, body)
 }
 
-func (s Scenario) historyArtifactMetadata(request *http.Request, detailPath string, index, offset int, run HistoricalRun, artifact historyArtifact) (map[string]any, error) {
+func (s Scenario) historyArtifactMetadata(request *http.Request, detailPath string, index, offset int, artifact historyArtifact) (map[string]any, error) {
 	// Measure the same ZIP as the download route, not independently sampled
 	// metadata. Expiry gates downloads, but does not erase artifact metadata.
-	archive, err := artifact.archive(s.historyRepositoryName(index), run, s.Seed)
+	archive, err := artifact.archive(s.historyRepositoryName(index), s.Seed)
 	if err != nil {
 		return nil, err
 	}
-	createdAt, expiresAt, expired := s.historyArtifactTimes(run)
+	createdAt, expiresAt, expired := s.historyArtifactTimes(artifact.run)
 	// Link back to the simulator API even if ZIP downloads use a separate
 	// storage origin. Both the root route and its GHES alias serve this path.
 	scheme := "http"
@@ -257,7 +275,7 @@ func (s Scenario) historyArtifactMetadata(request *http.Request, detailPath stri
 		"url": endpoint.String(), "archive_download_url": endpoint.String() + "/zip",
 		"created_at": createdAt, "updated_at": createdAt, "expires_at": expiresAt, "expired": expired,
 		"workflow_run": map[string]any{
-			"id": run.ID, "repository_id": index, "head_repository_id": index,
+			"id": artifact.run.ID, "repository_id": index, "head_repository_id": index,
 			"head_branch": historyDefaultBranch, "head_sha": s.historyRunSHA(index, offset),
 		},
 	}, nil
@@ -269,7 +287,7 @@ func (s Scenario) serveHistoryArtifactDownload(writer http.ResponseWriter, reque
 		writeNotFound(writer)
 		return
 	}
-	index, _, run, artifact, ok := s.historyArtifactByID(repository, parts[0])
+	index, _, artifact, ok := s.historyArtifactByID(repository, parts[0])
 	if !ok {
 		writeNotFound(writer)
 		return
@@ -279,7 +297,7 @@ func (s Scenario) serveHistoryArtifactDownload(writer http.ResponseWriter, reque
 		writeHistoryRunsError(writer, http.StatusMethodNotAllowed, "Method Not Allowed")
 		return
 	}
-	if _, _, expired := s.historyArtifactTimes(run); expired {
+	if _, _, expired := s.historyArtifactTimes(artifact.run); expired {
 		writeHistoryArtifactExpired(writer, artifact)
 		return
 	}
@@ -289,7 +307,7 @@ func (s Scenario) serveHistoryArtifactDownload(writer http.ResponseWriter, reque
 		writer.WriteHeader(http.StatusFound)
 		return
 	}
-	s.serveHistoryArtifactZIP(writer, request, index, run, artifact, false)
+	s.serveHistoryArtifactZIP(writer, request, index, artifact, false)
 }
 
 func writeHistoryArtifactExpired(writer http.ResponseWriter, artifact historyArtifact) {
@@ -300,8 +318,8 @@ func writeHistoryArtifactExpired(writer http.ResponseWriter, artifact historyArt
 	writeHistoryRunsError(writer, http.StatusGone, "synthetic safe-output receipt has expired")
 }
 
-func (s Scenario) serveHistoryArtifactZIP(writer http.ResponseWriter, request *http.Request, repositoryIndex int, run HistoricalRun, artifact historyArtifact, storage bool) {
-	archive, err := artifact.archive(s.historyRepositoryName(repositoryIndex), run, s.Seed)
+func (s Scenario) serveHistoryArtifactZIP(writer http.ResponseWriter, request *http.Request, repositoryIndex int, artifact historyArtifact, storage bool) {
+	archive, err := artifact.archive(s.historyRepositoryName(repositoryIndex), s.Seed)
 	if err != nil {
 		writeHistoryRunsError(writer, http.StatusInternalServerError, "Invalid synthetic artifact archive")
 		return

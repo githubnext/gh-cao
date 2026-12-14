@@ -27,7 +27,7 @@ func historyAgentStepLog(run HistoricalRun, seed int64) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	loop := times.start.Add(historyAgentLoopDelay(run, seed))
+	loop := times.start.Add(historyAgentLoopDelay(run, run.sessionSeed(seed)))
 	result := "Agent execution completed."
 	if *run.Conclusion == "failure" {
 		result = "##[error]Synthetic agent execution failed."
