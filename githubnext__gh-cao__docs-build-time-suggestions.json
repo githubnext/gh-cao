@@ -1,20 +1,7 @@
 {
   "source_sha": "e23df40554c922b619bbef4d6a543db8744de35d",
-  "next_category": "reusable dashboard generation",
+  "next_category": "artifact transfer and Pages packaging",
   "evaluations": [
-    {
-      "evaluated_at": "2026-12-14T13:22:00Z",
-      "worker_run_id": "49295441891",
-      "correlation_id": "49294448974-6124",
-      "category": "reusable dashboard generation",
-      "evidence_run_ids": [
-        "49220111706",
-        "49197324037",
-        "49196875470"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (reusable dashboard generation; verdict unchanged since 2026-12-14T09:43:35Z). Window 49220111706 .. 48901527734 (latest 20 completed docs.yml runs; 14 success; cancelled excl"
-    },
     {
       "evaluated_at": "2026-12-14T13:39:14Z",
       "worker_run_id": "49298689383",
@@ -728,6 +715,31 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (Astro documentation generation; source e23df40 = HEAD = source_sha; no docs.yml run in progress; window 49371757970 .. 48936473387 unchanged: 15 success, 5 cancelled excluded, 0 failures). Build documentation median 19 s (p90 23) = 2.9 pct of exec median 655 s; 60 s and 15 pct (98.25 s) gates unmet; full removal saves at most 19 s and is blocked by deploy dependency on dist/. Live Jobs API spot check of 49371757970: Build documentation 18 s (19:23:55-19:24:13Z), matching stored row."
+    },
+    {
+      "evaluated_at": "2026-12-14T23:19:34Z",
+      "worker_run_id": "49417503581",
+      "correlation_id": "49416560622-6154",
+      "category": "reusable dashboard generation",
+      "evidence_run_ids": [
+        "49371757970",
+        "49352870989",
+        "49352343314",
+        "49220111706",
+        "49197324037",
+        "49196875470",
+        "49071808102",
+        "48995000705",
+        "48992077957",
+        "48987408060",
+        "48987363378",
+        "48955669657",
+        "48955561703",
+        "48946222763",
+        "48936473387"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (reusable dashboard generation; source e23df40 = HEAD = source_sha; window 49371757970 .. 48936473387 unchanged: 15 success, 5 cancelled excluded, 0 failures, no in-progress run). Capture 263 s on 49371757970 matches stored row; capture median 287 s (p90 362) = 43.8 pct of exec median 655 s. Only candidate is open duplicate #22341 (OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z, unchanged); not re-proposed. Reusing demo output saves <=2 s. Go build and per-scheme loads unmeasured (logs 403 DIFC)."
     }
   ],
   "docs_cache_model": {
@@ -1356,9 +1368,9 @@
     "verdict": "not actionable; re-open only if Pages reuse can be proven commit-correct or build_docs median exceeds about 13 s with repeated runs"
   },
   "dashboard_generation_last_checked": {
-    "evaluated_at": "2026-12-14T21:35:09Z",
-    "worker_run_id": "49398111803",
-    "correlation_id": "49396867733-6149",
+    "evaluated_at": "2026-12-14T23:19:34Z",
+    "worker_run_id": "49417503581",
+    "correlation_id": "49416560622-6154",
     "source_sha": "e23df40554c922b619bbef4d6a543db8744de35d",
     "window": "49371757970 .. 48936473387 (15 success; unchanged)",
     "demo_step_s": {
@@ -1372,7 +1384,7 @@
       "n": 15
     },
     "exec_median_s": 655,
-    "verdict": "not actionable (unchanged): capture repeats prepareDashboardPages (demo step 2 s) plus unmeasured go build inside beforeAll; in-browser ingest dominates; only measured lever is open duplicate #22341"
+    "verdict": "not actionable (unchanged): capture median 287 s; 60 s and 98.25 s gates reachable only by open duplicate #22341 (not re-proposed); demo reuse saves <=2 s; go build and per-scheme loads unmeasured (403 DIFC)"
   },
   "superseding_builds": {
     "evaluated_at": "2026-11-30T23:33:53Z",
@@ -1632,7 +1644,7 @@
     "verified": "capture spec runs Go pages preview over dashboard/site output (tests/helpers/dashboard-pages-preview.mjs via scripts/simulate-dashboard-pages.mjs), not root Astro dist/; no dist dependency. Do not re-propose in scheduling/topology category while open unless its timing evidence changes materially.",
     "worker_run_id": "48746415895",
     "note": "Re-read at 2026-12-12T19:19:34Z (worker 49014852111): OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z unchanged; capture median 317 s unchanged; not re-proposed (duplicate). Re-read at 2026-12-13T02:25:17Z (worker 49055888742): OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z unchanged; not re-proposed (duplicate). Re-read at 2026-12-13T03:56Z (worker 49063822391): OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z unchanged; not re-proposed (duplicate).",
-    "note_latest": "Re-read at 2026-12-14T18:23:51Z (worker 49358249322): OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z unchanged; capture median 299 s; not re-proposed (duplicate)."
+    "note_latest": "Re-read at 2026-12-14T23:19:34Z (worker 49417503581): OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z unchanged; capture median 287 s; not re-proposed (duplicate)."
   },
   "scheduling_cycle_latest": {
     "evaluated_at": "2026-12-14T22:18:52Z",
@@ -2077,5 +2089,17 @@
     "at": "2026-12-14T19:22:24Z",
     "worker_run_id": "49370231598",
     "note": "Two Jobs API reads for completed runs 49352343314 and 49352870989 re-issued only to confirm step timings (not reused from stored rows); one job-log read returned 403 DIFC and was not retried. No ETag captured (gh api does not expose headers here); no rate limit encountered."
+  },
+  "docs_media_artifact": {
+    "observed_at": "2026-12-14T23:19:34Z",
+    "run": "49371757970",
+    "artifact": "documentation-media",
+    "size_bytes": 302719759,
+    "note": "Artifact API metadata only (not fetched, 302 MB); upload time already in transfer_rows evidence_upload_s"
+  },
+  "api_note_latest": {
+    "at": "2026-12-14T23:19:34Z",
+    "worker_run_id": "49417503581",
+    "note": "Run list, jobs read for 49371757970 (stored row spot check), artifacts list, issue reads via gh; no ETag captured; no rate limit; no job-log read"
   }
 }
