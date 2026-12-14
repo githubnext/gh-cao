@@ -249,15 +249,23 @@ async function disableDashboardBackgroundUpdates(serviceWorkers, scriptUrl, curr
     const registration = await serviceWorkers.getRegistration?.(scope);
     if (registration?.scope === scope) registrations.push(registration);
   }
+  let clearFailedCount = 0;
+  let unregisterFailedCount = 0;
   await Promise.all(registrations.map(async (registration) => {
     const workers = [registration.installing, registration.waiting, registration.active].filter(Boolean);
     await Promise.all(workers.map((worker) =>
       requestWorker(/** @type {ServiceWorker} */ (worker), { type: 'CLEAR_BACKGROUND_DATA' }, CANARY_TIMEOUT_MS)
-        .catch(() => undefined)
+        .catch(() => { clearFailedCount += 1; })
     ));
     const periodicSync = /** @type {ServiceWorkerRegistration & { periodicSync?: { unregister: (tag: string) => Promise<void> } }} */ (registration).periodicSync;
-    await periodicSync?.unregister(PERIODIC_SYNC_TAG).catch(() => undefined);
+    await periodicSync?.unregister(PERIODIC_SYNC_TAG).catch(() => { unregisterFailedCount += 1; });
   }));
+  debugDataUpdates({
+    event: 'background-updates-disabled',
+    registrationCount: registrations.length,
+    clearFailedCount,
+    unregisterFailedCount
+  });
 }
 
 /** @param {ServiceWorker} worker */
