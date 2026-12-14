@@ -70,6 +70,8 @@ permissions:
   pull-requests: read
 
 engine: copilot
+model-routing:
+  adaptive: true
 strict: true
 max-ai-credits: 400
 max-daily-ai-credits: -1
