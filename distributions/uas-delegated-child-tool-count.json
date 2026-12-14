@@ -230,5 +230,77 @@
     "p75": 42,
     "p95": 61
   },
-  "notes": "First stored fit with ownership and proxy workload jointly matched; older marginal sketches cannot be pooled into these conditional frequencies. Child duration draws are compressed into an existing inter-call gap. No extra inference, tokens, AI Credits, or publication delay."
+  "notes": "First stored fit with ownership and proxy workload jointly matched; older marginal sketches cannot be pooled into these conditional frequencies. Child duration draws are compressed into an existing inter-call gap. No extra inference, tokens, AI Credits, or publication delay.",
+  "refresh_49354612938": {
+    "run_id": "49354612938",
+    "outcome": "no-change",
+    "fitted_at": "2026-12-14T18:10:34Z",
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "source_repositories": [
+      "One canonical public gh-aw upstream (coordinate omitted)"
+    ],
+    "evidence_window": {
+      "start": "2026-12-14T04:00:00Z",
+      "end": "2026-12-14T18:00:00Z",
+      "basis": "Outward-rounded UTC creation hours; successful Copilot v1 UAS attempts with a timed main result, scoped tool pairs and keyed successful agent-phase proxy requests."
+    },
+    "sample_size": 23,
+    "family": "Bounded interpolated empirical quantile sketch (diagnostic)",
+    "parameters": {
+      "probabilities": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        6,
+        11,
+        21
+      ]
+    },
+    "quantiles": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 6,
+      "p95": 11
+    },
+    "goodness_of_fit": {
+      "method": "In-sample right-continuous CDF max error vs interpolation knots",
+      "value": 0.043
+    },
+    "simulator": {
+      "seed": 42,
+      "sample_size": 4033,
+      "quantiles": {
+        "p5": 0,
+        "p25": 0,
+        "p50": 0,
+        "p75": 2,
+        "p95": 12
+      },
+      "relative_deviation": {
+        "p95": 0.091
+      }
+    },
+    "notes": "Child-owned tool pairs only, including zeros; not a refit of workload-band delegation. Window coverage is recorded without pooling distinct scopes or changing earlier fits.",
+    "retained_window_union": [
+      {
+        "start": "2026-12-12T03:00:00Z",
+        "end": "2026-12-12T15:00:00Z"
+      },
+      {
+        "start": "2026-12-14T04:00:00Z",
+        "end": "2026-12-14T18:00:00Z"
+      }
+    ]
+  }
 }

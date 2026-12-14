@@ -1,0 +1,55 @@
+{
+  "id": "short-root-tool-count",
+  "title": "Calibrate paired root tool counts in short UAS loops",
+  "pr": "[simulator-realism] Calibrate paired root tool counts in short UAS loops",
+  "run_id": "49354612938",
+  "outcome": "proposed",
+  "evidence_window": {
+    "start": "2026-12-14T04:00:00Z",
+    "end": "2026-12-14T18:00:00Z",
+    "basis": "Outward-rounded UTC creation hours; successful Copilot v1 UAS attempts with a timed main result, scoped tool pairs and keyed successful agent-phase proxy requests. Restricted to 5–8 requests and at most 1000 ms of paired root tool wall time; linked child launch tools excluded."
+  },
+  "sample_size": 5,
+  "source_repositories": [
+    "One canonical public gh-aw upstream (coordinate omitted)"
+  ],
+  "distribution": "distributions/short-root-tool-count.json",
+  "goodness_of_fit": {
+    "method": "Discrete KS against published fitted CDF in emitted test traces",
+    "value": 0.025
+  },
+  "observed_quantiles": {
+    "p5": 7,
+    "p25": 7,
+    "p50": 7,
+    "p75": 9,
+    "p95": 12
+  },
+  "simulator": {
+    "seed": 71,
+    "sample_size": 228,
+    "quantiles_before": {
+      "p5": 8,
+      "p25": 9,
+      "p50": 12,
+      "p75": 16,
+      "p95": 36
+    },
+    "quantiles_after": {
+      "p5": 7,
+      "p25": 7,
+      "p50": 7,
+      "p75": 9,
+      "p95": 12
+    },
+    "ks_before": 0.578,
+    "ks_after": 0.025
+  },
+  "history": [
+    {
+      "run_id": "49354612938",
+      "outcome": "proposed",
+      "notes": "Kept request, session and total tool clocks and isolated the new random stream. No API changes. Focused regression fails against the old generator; simulator, native collector and dashboard CLI test suites passed."
+    }
+  ]
+}

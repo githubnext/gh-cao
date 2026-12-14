@@ -373,5 +373,86 @@
     "outcome": "no-change",
     "goodness_of_fit": null,
     "notes": "Diagnostic only. Previous aggregate sketches do not retain raw joint observations; no pooled KS or conditional refit inferred."
+  },
+  "refresh_49354612938": {
+    "run_id": "49354612938",
+    "outcome": "no-change",
+    "fitted_at": "2026-12-14T18:10:34Z",
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "source_repositories": [
+      "One canonical public gh-aw upstream (coordinate omitted)"
+    ],
+    "evidence_window": {
+      "start": "2026-12-14T04:00:00Z",
+      "end": "2026-12-14T18:00:00Z",
+      "basis": "Outward-rounded UTC creation hours; successful Copilot v1 UAS attempts with a timed main result, scoped tool pairs and keyed successful agent-phase proxy requests."
+    },
+    "sample_size": 23,
+    "family": "Bounded interpolated empirical quantile sketch (diagnostic)",
+    "parameters": {
+      "probabilities": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "values": [
+        7,
+        7,
+        17,
+        29,
+        36,
+        40,
+        54
+      ]
+    },
+    "quantiles": {
+      "p5": 7,
+      "p25": 17,
+      "p50": 29,
+      "p75": 36,
+      "p95": 40
+    },
+    "goodness_of_fit": {
+      "method": "In-sample right-continuous CDF max error vs interpolation knots",
+      "value": 0.084
+    },
+    "simulator": {
+      "seed": 42,
+      "sample_size": 4033,
+      "quantiles": {
+        "p5": 7,
+        "p25": 14,
+        "p50": 26,
+        "p75": 34,
+        "p95": 45
+      },
+      "relative_deviation": {
+        "p50": -0.103,
+        "p95": 0.125
+      }
+    },
+    "notes": "Root pairs excluding links to observed child agents. Window coverage is recorded without pooling distinct scopes or changing earlier fits.",
+    "retained_window_union": [
+      {
+        "start": "2026-12-08T06:34:43Z",
+        "end": "2026-12-08T18:12:05Z"
+      },
+      {
+        "start": "2026-12-09T20:55:02Z",
+        "end": "2026-12-10T10:00:00Z"
+      },
+      {
+        "start": "2026-12-10T21:00:00Z",
+        "end": "2026-12-11T03:00:00Z"
+      },
+      {
+        "start": "2026-12-14T04:00:00Z",
+        "end": "2026-12-14T18:00:00Z"
+      }
+    ]
   }
 }

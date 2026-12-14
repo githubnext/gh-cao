@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "48994657455",
+  "run_id": "49354612938",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "Proposed only workload-conditioned paired child-agent tool traces. Alternate to api-surface next.",
+  "last_kind": "realism",
+  "notes": "Proposed one duration- and request-conditioned paired-root count improvement. Alternate to API-surface next.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -712,8 +712,8 @@
       "priority": 90,
       "status": "blocked",
       "pr": null,
-      "evidence": "Fresh n=30 comparison still has shifted proxy workload: p50/p95 17/49 observed vs 12/30 generated. Cohort mix remains unresolved; counts cover the agent phase, not root-only ownership.",
-      "run_id": "48988645798",
+      "evidence": "Observed 16/43 vs 12/30 generated at p50/p95 (n=23). Cohort mismatch persists.",
+      "run_id": "49354612938",
       "latest_comparison": {
         "run_id": "48988645798",
         "sample_size": 30,
@@ -1117,10 +1117,10 @@
       "title": "Validate residual session AIC gap after workload calibration",
       "status": "blocked",
       "priority": 92,
-      "evidence": "Fresh successful cohort median 5.797 vs synthetic 1.520; do not generalize from two workflows or conflate agent-phase inference AIC with complete run AIC.",
+      "evidence": "Observed 6.59/12.39 vs 1.52/11.66 generated (n=23) for successful agent-phase requests; workflow mapping still unresolved.",
       "blocked_by": "session-proxy-aic-cohorts",
       "pr": null,
-      "run_id": "48936821575",
+      "run_id": "49354612938",
       "latest_comparison": {
         "run_id": "48936821575",
         "sample_size": 41,
@@ -1150,10 +1150,10 @@
       "title": "Recheck the residual session output-token median after workload calibration",
       "status": "blocked",
       "priority": 92,
-      "evidence": "Fresh median 53,677 vs synthetic 26,944; distinguish request-volume and session output-rate effects before another retune.",
+      "evidence": "Observed 66,184/98,609 vs 26,944/92,051 generated (n=23); separate workload mix from output rate.",
       "blocked_by": "proxy-session-latency-cohorts",
       "pr": null,
-      "run_id": "48936821575",
+      "run_id": "49354612938",
       "latest_comparison": {
         "run_id": "48936821575",
         "sample_size": 41,
@@ -1371,9 +1371,9 @@
       "title": "Validate root file-read label density across workload cohorts",
       "status": "todo",
       "priority": 77,
-      "evidence": "26 matched successful traces: file-read p50/p95 4/24 vs 2/13 before capacity calibration and 2/19 after. Label parameters untouched; compare at matched opportunities before any label refit.",
+      "evidence": "Root file-read p50/p95 3/16 observed vs 1/19 generated (n=23). Match non-shell opportunities across cohorts; no label refit proposed.",
       "pr": null,
-      "run_id": "48707141212"
+      "run_id": "49354612938"
     },
     {
       "id": "scenario-repository-release-fixtures",
@@ -1403,7 +1403,7 @@
       "title": "Validate root tool wall time by workload and proxy overlap",
       "status": "todo",
       "priority": 84,
-      "run_id": "48936821575",
+      "run_id": "49354612938",
       "latest_comparison": {
         "run_id": "48936821575",
         "sample_size": 41,
@@ -1426,7 +1426,7 @@
           "p95": 0.1963
         }
       },
-      "evidence": "Union of timed root tool intervals is not proxy-exclusive. Observed p50 11,951 ms vs synthetic 2,333 ms; stratify overlap and workflow before fitting."
+      "evidence": "Root interval union p95 1,219,205 ms vs 198,223 ms (n=23); the heavy tail is workflow-dependent and includes proxy overlap. Separate timed ownership and overlap before refitting."
     },
     {
       "id": "assistant-turn-marginal-request-mix",
@@ -1436,7 +1436,7 @@
       "status": "blocked",
       "priority": 81,
       "blocked_by": "agent-request-tail-cohorts",
-      "run_id": "48936821575",
+      "run_id": "49354612938",
       "latest_comparison": {
         "run_id": "48936821575",
         "sample_size": 41,
@@ -1459,7 +1459,7 @@
           "p95": -0.2857
         }
       },
-      "evidence": "The success turn marginal remains short after the conditional fit; high-workload mix differs substantially. Recheck after validating the proxy request mix."
+      "evidence": "Observed 14/30 vs 11/25 generated (n=23); residual p50 gap remains coupled to request workload."
     },
     {
       "id": "run-artifacts-multiple-attempts",
@@ -1478,9 +1478,20 @@
       "status": "todo",
       "title": "Validate paired root tool counts at matched proxy workloads",
       "priority": 85,
-      "evidence": "Residual median for 11–19 requests: 19 observed (n=14) vs 30 generated (n=1,562). Light and heavy cohorts are not representative; collect matched cohorts before changing root capacity.",
-      "run_id": "48988645798",
+      "evidence": "Prior middle-band median gap was not reproduced (28 observed vs 30 generated, n=8 observed); narrow quick-loop gap split into short-root-tool-count. Keep other workload bands unchanged until they reproduce a consistent gap.",
+      "run_id": "49354612938",
       "pr": null
+    },
+    {
+      "id": "short-root-tool-count",
+      "kind": "realism",
+      "title": "Calibrate paired root tool counts in short UAS loops",
+      "status": "done",
+      "priority": 85,
+      "evidence": "Five successful Copilot v1 attempts with 5–8 requests and <=1 s root tool time. Paired counts p50/p95 7/12 observed, 12/36 before, 7/12 after (n=228 generated).",
+      "pr": "[simulator-realism] Calibrate paired root tool counts in short UAS loops",
+      "run_id": "49354612938",
+      "outcome": "proposed"
     }
   ]
 }

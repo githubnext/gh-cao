@@ -1,0 +1,72 @@
+{
+  "run_id": "49354612938",
+  "outcome": "proposed",
+  "fitted_at": "2026-12-14T18:10:34Z",
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "source_repositories": [
+    "One canonical public gh-aw upstream (coordinate omitted)"
+  ],
+  "sample_size": 5,
+  "evidence_window": {
+    "start": "2026-12-14T04:00:00Z",
+    "end": "2026-12-14T18:00:00Z",
+    "basis": "Outward-rounded UTC creation hours; successful Copilot v1 UAS attempts with a timed main result, scoped tool pairs and keyed successful agent-phase proxy requests. Restricted to 5–8 requests and at most 1000 ms of paired root tool wall time; linked child launch tools excluded."
+  },
+  "retained_window_union": [
+    {
+      "start": "2026-12-14T04:00:00Z",
+      "end": "2026-12-14T18:00:00Z"
+    }
+  ],
+  "family": "Discrete bounded empirical inverse CDF with inherited Gaussian request-rank copula",
+  "parameters": {
+    "positive_sample_counts": [
+      7,
+      9,
+      12
+    ],
+    "cdf": [
+      0.6,
+      0.8,
+      1
+    ],
+    "request_rank_rho": 0.91,
+    "proxy_requests": [
+      5,
+      8
+    ],
+    "max_root_tool_wall_millis": 1000
+  },
+  "quantiles": {
+    "p5": 7,
+    "p25": 7,
+    "p50": 7,
+    "p75": 9,
+    "p95": 12
+  },
+  "goodness_of_fit": {
+    "method": "Discrete KS against published fitted CDF in emitted test traces",
+    "value": 0.025
+  },
+  "simulator": {
+    "seed": 71,
+    "sample_size": 228,
+    "quantiles_before": {
+      "p5": 8,
+      "p25": 9,
+      "p50": 12,
+      "p75": 16,
+      "p95": 36
+    },
+    "quantiles_after": {
+      "p5": 7,
+      "p25": 7,
+      "p50": 7,
+      "p75": 9,
+      "p95": 12
+    },
+    "ks_before": 0.578,
+    "ks_after": 0.025
+  },
+  "notes": "Five matched successful attempts from two anonymized workflows; not independent validation. Prior stored counts lack joint request, duration, and scope information for this slice and were not pooled. The rank coupling is inherited, not estimated from five runs. Scope does not include longer tool loops or other outcomes."
+}

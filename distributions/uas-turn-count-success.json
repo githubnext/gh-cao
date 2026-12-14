@@ -479,5 +479,141 @@
       }
     },
     "notes": "Root UAS numTurns, not the proxy request count."
+  },
+  "refresh_49354612938": {
+    "run_id": "49354612938",
+    "outcome": "no-change",
+    "fitted_at": "2026-12-14T18:10:34Z",
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "source_repositories": [
+      "One canonical public gh-aw upstream (coordinate omitted)"
+    ],
+    "evidence_window": {
+      "start": "2026-12-14T04:00:00Z",
+      "end": "2026-12-14T18:00:00Z",
+      "basis": "Outward-rounded UTC creation hours; successful Copilot v1 UAS attempts with a timed main result, scoped tool pairs and keyed successful agent-phase proxy requests."
+    },
+    "sample_size": 23,
+    "family": "Bounded interpolated empirical quantile sketch (diagnostic)",
+    "parameters": {
+      "probabilities": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "values": [
+        5,
+        5,
+        10,
+        14,
+        20,
+        30,
+        35
+      ]
+    },
+    "quantiles": {
+      "p5": 5,
+      "p25": 10,
+      "p50": 14,
+      "p75": 20,
+      "p95": 30
+    },
+    "goodness_of_fit": {
+      "method": "In-sample right-continuous CDF max error vs interpolation knots",
+      "value": 0.08
+    },
+    "simulator": {
+      "seed": 42,
+      "sample_size": 4033,
+      "quantiles": {
+        "p5": 4,
+        "p25": 8,
+        "p50": 11,
+        "p75": 16,
+        "p95": 25
+      },
+      "relative_deviation": {
+        "p50": -0.214,
+        "p95": -0.167
+      }
+    },
+    "notes": "Root result numTurns; distinct from proxy requests."
+  },
+  "rolling_fit_49354612938": {
+    "family": "Sample-weighted mixture of aggregate quantile sketches",
+    "parameters": {
+      "probabilities": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "component_values": [
+        [
+          4,
+          5,
+          9.9494,
+          14.0486,
+          19.0617,
+          31.5322,
+          49
+        ],
+        [
+          5,
+          5,
+          10,
+          14,
+          20,
+          30,
+          35
+        ]
+      ],
+      "component_weights": [
+        0.825758,
+        0.174242
+      ]
+    },
+    "quantiles": {
+      "p5": 5,
+      "p25": 9.956,
+      "p50": 14.042,
+      "p75": 19.394,
+      "p95": 31.354
+    },
+    "sample_size": 132,
+    "evidence_window": {
+      "start": "2026-12-09T15:15:23Z",
+      "end": "2026-12-14T18:00:00Z",
+      "basis": "Nonoverlapping compatible aggregate components within 30 days; older reused sketch, no raw data."
+    },
+    "retained_window_union": [
+      {
+        "start": "2026-12-09T15:15:23Z",
+        "end": "2026-12-10T10:00:00Z"
+      },
+      {
+        "start": "2026-12-11T17:00:00Z",
+        "end": "2026-12-12T06:00:00Z"
+      },
+      {
+        "start": "2026-12-14T04:00:00Z",
+        "end": "2026-12-14T18:00:00Z"
+      }
+    ],
+    "source_repositories": [
+      "One canonical public gh-aw upstream (coordinate omitted)"
+    ],
+    "fitted_at": "2026-12-14T18:10:34Z",
+    "run_id": "49354612938",
+    "outcome": "no-change",
+    "goodness_of_fit": null,
+    "notes": "Diagnostic only; no pooled KS without the older raw sample, no conditional coefficients inferred."
   }
 }
