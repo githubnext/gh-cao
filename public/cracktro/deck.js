@@ -210,6 +210,14 @@
   };
   const SOLO = { title: "Title", intro: "Project history", finale: "Finale" };
   const TOURS = {
+    evolution: {
+      title: "Evolution",
+      summary: "Seven slides: evidence, review-first rollout, orchestrators and workers, how campaigns gained per-run governance, and the guardrails.",
+      slides: [
+        "cao-title", "evolution", "cao-orchestrators-and-workers", "cao-policy-review-to-live",
+        "cao-evidence-not-run-success", "self-care-guardrails", "cao-finale",
+      ],
+    },
     short: {
       title: "Short tour",
       summary: "Twelve slides: what CAO is, how self-care runs, one worker per band, and the guardrails.",
