@@ -873,6 +873,32 @@ describe('CLI actions', () => {
     rendered.remove();
   });
 
+  it('keeps one status node while runtime checks fail, recheck and become ready', async () => {
+    const actionId = 'add-marketplace-package';
+    const prepareId = 'prepare-marketplace-runtime';
+    setDeclaredCliActions(dashboardDocument.dashboard['cli-actions']
+      .filter(action => [actionId, prepareId].includes(action.id))
+      .map(action => ({ ...action, level: 'operate', placement: 'row', arguments: undefined, selector: undefined })));
+    vi.stubGlobal('__LOCAL_CLI_QUEUE__', true);
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(Response.json({ error: 'unverified' }, { status: 503 }))
+      .mockResolvedValueOnce(Response.json({ repository: 'octo/control', state: 'ready' }));
+    vi.stubGlobal('fetch', fetch);
+    const rendered = renderRowCliAction(actionId, { 'package-source': `octo/packages/demo@${'a'.repeat(40)}` });
+    if (!rendered) throw new Error('Missing Marketplace action control.');
+    document.body.append(rendered);
+    const status = rendered.querySelector('[role=status]');
+    await vi.waitFor(() => expect(status?.textContent).toContain('could not be verified'));
+    const recheck = [...rendered.querySelectorAll('button')].find(button => button.textContent === 'Recheck CAO runtime');
+    expect(rendered.querySelector('.cli-action-trigger')).toBeNull();
+    recheck?.click();
+    await vi.waitFor(() => expect(status?.textContent).toContain('ready in octo/control'));
+    expect(rendered.querySelector('[role=status]')).toBe(status);
+    expect(rendered.querySelector('.cli-action-trigger')).not.toBeNull();
+    expect([...rendered.querySelectorAll('button')].some(button => button.textContent === 'Recheck CAO runtime')).toBe(false);
+    rendered.remove();
+  });
+
   it('never executes a copy-only row action', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', {
