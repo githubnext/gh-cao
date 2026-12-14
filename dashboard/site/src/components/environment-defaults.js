@@ -61,7 +61,10 @@ export function renderEnvironmentDefaults(context) {
   const execute = async (update = false, dryRun = true) => {
     if (busy.get() || !available || !validTarget() || lifetime.signal.aborted) return;
     if (update && !loaded.get()) return;
-    if (update && !dryRun && previewed.get() !== snapshot()) return;
+    if (update && !dryRun && previewed.get() !== snapshot()) {
+      debugDefaults({ event: 'execute-skipped', operation: 'update', reason: 'preview-stale' });
+      return;
+    }
     try {
       if (update) parseEnvironmentDefaults(draft.get());
       const text = command(update, dryRun);
@@ -170,6 +173,7 @@ export function renderEnvironmentDefaults(context) {
         approval.textContent = `$ ${command(true, false)}\n\n${draft.get()}`;
         open();
         confirm.focus();
+        debugDefaults({ event: 'approval-opened', scope: scope.get() });
       } catch (error) { fail(error); }
     }
   }, 'Review and apply'));
