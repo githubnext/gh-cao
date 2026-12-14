@@ -373,26 +373,26 @@ Existing intro band slide, kept as is at the author's request; change it only on
 
 #### Summary
 
-Selected public Git milestones trace CAO in three phases: a first commit that already ran agentic campaigns on native gh aw workflows and control.md; deterministic admission and an authority kernel that can only narrow; and today's governed fleets, with visibility, hosting and operator tooling as optional surrounding layers. A component diagram above a timeline strip shows CAO at each date: on day one a run flows from its trigger through the orchestrator to workers and target repositories inside gh aw and control.md; admission and narrowing authority then drop onto those edges, fed by policy, while visibility and hosting observe and host but cannot widen a run's authority.
+Five public Git milestones trace CAO from working agentic campaigns, built only from native gh aw workflows that import control.md, to governed fleets: deterministic admission authorizes each run before the agent starts, and authority can only narrow. A component diagram above a timeline strip shows CAO at each date, with two categories: green governs every run, and grey optional dashboards and hosting cannot widen a run's authority.
 
 #### Keywords
 
-CAO, project history, timeline, architecture, system diagram, campaigns, orchestrator, worker, control.md, policy, admission, authority envelope, gh-aw, Dashboard Language, native collection, PostgreSQL, Azure Container Apps
+CAO, project history, timeline, architecture, component diagram, campaigns, orchestrator, worker, control.md, policy, admission, authority, gh-aw, dashboards, hosting
 
 #### Captions
 
 - Where did CAO start?
-- With working agentic campaigns. The first commit ran Dependabot and Optimization fleets on native gh aw workflows and the shared control.md import, starting in preview. The diagram shows a run flowing straight from orchestrator to workers to target repositories.
+- With working agentic campaigns. The first commit ran Dependabot and Optimization fleets from native gh aw workflows that import control.md. In the diagram, a run flows from the orchestrator to workers and target repositories.
 - What changed after that?
-- How authority is enforced. In September, a deterministic admission step began authorizing each run before the agent starts. In October, the authority kernel ensured authority can only narrow. Both drop onto the run's path in the diagram.
+- How authority is enforced. In September, an admission step began authorizing each run before the agent starts. In October, authority became narrow-only. Both drop onto the run's path, fed by policy.
 - And where does it stand today?
-- Fleets run inside reviewed policy, admission and gh-aw's compiled limits. Dashboards, collection and hosting add visibility, but grant no authority. The counter shows how many commits had landed on main.
+- Green still carries every run. Dashboards and hosting are grey and optional: they read and serve, but cannot widen a run's authority.
 
 #### Reading
 
 [
-  {"type":"text","text":"A timeline strip along the bottom of the slide lets you move forward or backward through ten selected milestones from July to December 2026, or play them in sequence. The cards trace three phases, and each names its category in text. Three larger control-core cards mark the first agentic campaigns, run on native gh aw workflows and the shared control.md import; the deterministic admission step that must authorize each run before the agent starts; and the authority kernel that resolves envelopes and rejects any widening. The other cards are optional layers: Dashboard Language, Operational Value on PostgreSQL and native collection for visibility; the demo separated from operations and generated Azure topology for hosting; the native gh cao CLI as operator tooling; and the history snapshot as provenance. Below the strip, a counter totals first-parent commits on main by UTC committer day up to the current date, through the pinned snapshot. Dates are UTC commit dates, not first-run timestamps; the scrolling timeline compresses spacing between dates. The current milestone and the commit history each have a public Git source link."},
-  {"type":"text","text":"Above the timeline, filling the centre of the slide, a GitHub-style component diagram titled How a run is governed, with an as-of date that follows the timeline, shows CAO's components at that point, joined by arrows. From 16 July, inside a green boundary labelled gh aw and control.md, a run starts, flows to the orchestrator, fans out to three workers and reaches target repositories through safe outputs; in full motion green tokens travel this path. On 2 September an Admission node appears on the edge between run start and orchestrator, with a dashed arrow from a Policy node beside it. On 21 October an Authority narrows node appears on the edge from orchestrator to workers, also fed by Policy. On 18 October a gh cao CLI node points at Policy. Optional components are blue and purple: from 1 September a dashed blue arrow reads from the target repositories into Dashboards; Value (27 October) and Collection (5 November) appear on that read path; from 11 November they sit inside an Ops server boundary, tagged Azure from 6 December. No optional arrow points into the green core; a note says green carries every run while blue and purple observe and host but cannot widen a run's authority."}
+  {"type": "text", "text": "A timeline strip along the bottom of the slide lets you move forward or backward through five selected milestones from July to December 2026, or play them in sequence. A legend names two categories: green governs every run, grey is optional and cannot widen authority. Three larger green cards with a diamond mark the first agentic campaigns, run from native gh aw workflows that import control.md; the admission step that must authorize each run before the agent starts; and authority that can only narrow. Two smaller grey cards mark Dashboard Language shipping and the generated Azure hosting topology. A footer line says these are 5 of 10 selected milestones, first-parent commits on main dated by UTC commit date, not run date; the scrolling timeline compresses spacing between dates. The current milestone and the full commit history each have a public Git source link."},
+  {"type": "text", "text": "Above the timeline, filling the centre of the slide, a GitHub-style component diagram shows CAO's components at the current date, joined by arrows. From 16 July, inside a green boundary labelled gh aw workflow, which imports a file named control.md, a run starts, flows to the orchestrator, fans out to three workers and reaches target repositories through safe outputs; in full motion green tokens travel this path. On 2 September an Admission node appears before the orchestrator, with a dashed arrow from a Policy node below. On 21 October an Authority narrows node appears before the workers, also fed by Policy. From 1 September a grey dashed boundary labelled Optional holds Dashboards, which reads from the target repositories along a dashed arrow; Hosting joins it on 6 December. No optional arrow points into the green core."}
 ]
 
 #### Visualization
@@ -414,13 +414,13 @@ code: .github/workflows/shared/authority.mjs
 
 #### Rank
 
-total: 95.5
-scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 3, memorability 3
-fingerprint: 4b9cac328c23
+total: 78.8
+scores: thesis 2, arc 3, focus 2, encoding 3, evidence 2, voice 2, memorability 2
+fingerprint: 4c2c8b2f1063
 rubric: 1
-ranked: 2026-12-13
-why: The action title and staged component diagram make the shift from working campaigns to governed runs clear; motion and the one-way optional layers reinforce it. Milestones and the commit counter are sourced and scoped; the timeline strip and controls still compete a little with the central diagram.
-fix: Simplify the timeline strip and surrounding controls further so only the diagram and current milestone draw the eye.
+ranked: 2026-12-14
+why: The progressive timeline and run-path diagram make the governance shift clear, with sources and the footer clarifying the milestone sample and date basis. The title frames the change but stops short of stating a sharp finding, and the final hosting milestone adds less to the central point.
+fix: Make the narrowing of authority the peak and sharpen the action title, e.g. Every run is governed; optional layers cannot widen authority.
 
 ### CAO does its own chores {#self-care}
 
