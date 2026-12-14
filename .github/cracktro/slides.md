@@ -365,7 +365,7 @@ rubric: 1
 ranked: 2026-12-12
 fix: Use data-stories §8 flow; retitle Workers receive one envelope and cannot dispatch.
 
-### Campaigns at the center, bounds built around them {#cao-timeline}
+### Campaigns at the center, bounds built around them {#evolution}
 
 #### Frozen
 

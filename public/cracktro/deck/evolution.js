@@ -1,6 +1,6 @@
-// Frozen slide (intro band): change it only on an explicit request naming cao-timeline.
+// Frozen slide (intro band): change it only on an explicit request naming evolution.
 window.CracktroDeck.slide({
-  id: "cao-timeline",
+  id: "evolution",
   css: `
     .cao-history { --cao-gutter: 100px; --cao-top: 186px; --core: #f0f6fc; --gov: #58a6ff; --opt: #d29922; color: #f0f6fc; }
     .cao-history header { position: absolute; top: 48px; inset-inline: var(--cao-gutter); }
@@ -236,7 +236,7 @@ window.CracktroDeck.slide({
       h("button", { type: "button", onclick: () => history.play(), title: "Play or pause (A)" }, "Play / pause"),
       h("button", { type: "button", onclick: () => deck().step(1) }, "Next"));
     return {
-      id: "cao-timeline",
+      id: "evolution",
       group: "intro",
       notes: "What: The rail is public commit history, not execution stages. The neutral campaign core is the anchor: workflows import control.md, an orchestrator run dispatches separate worker runs, one per target, and declared safe outputs reach target repositories. It never moves or dims; each milestone adds one labelled layer around it. Same pattern does not mean no architecture changed underneath: the handoff stayed recognisable while its bounds and surroundings grew.\nWhy: Blue governance checks each role's run independently, not as a stop on the dispatch edge. Admission runs before each agent; the worker revalidates its one target. Authority envelopes can only narrow, and admission also restricts output destinations, including a review repository when policy requires it. Targets receive outputs, not running control workflows. Amber layers sit outside: Dashboard Language reads evidence; hosted extras can start operations but cannot bypass admission or widen authority.\nWhen: Dates are first-parent main commit dates in UTC, not availability phases. Dashboard Language is not the first dashboard. December's Azure milestone generates an offline bundle reviewed before a separate operator-run deployment; it is not the first hosting or a deployed service, and hosted UI and starts are undated context.",
       el: h("section", { class: "slide cao-history" },
