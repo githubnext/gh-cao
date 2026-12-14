@@ -1,20 +1,7 @@
 {
   "source_sha": "e23df40554c922b619bbef4d6a543db8744de35d",
-  "next_category": "scheduling, concurrency, and avoidable rebuilds",
+  "next_category": "dependency installation and caching",
   "evaluations": [
-    {
-      "evaluated_at": "2026-12-14T11:56:41Z",
-      "worker_run_id": "49279267805",
-      "correlation_id": "49278531517-6120",
-      "category": "scheduling, concurrency, and avoidable rebuilds",
-      "evidence_run_ids": [
-        "49220111706",
-        "49197324037",
-        "49196875470"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged since 2026-12-14T10:22Z). Window 49220111706 .. 48901527734 (latest 20 completed docs.yml runs; 14 success;"
-    },
     {
       "evaluated_at": "2026-12-14T12:28:07Z",
       "worker_run_id": "49285265374",
@@ -687,6 +674,36 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (artifact transfer and Pages packaging; source e23df40 = HEAD = source_sha; docs.yml unchanged since bafb258, e23df40 touches gh-aw SelfCare files only). Window 49371757970 .. 48936473387 unchanged (latest 20 completed; 15 success; cancelled excluded 49352551716, 49352433891, 49197208844, 49197081810, 49197010658; no failures; no in-progress run). Removable median 8 s (p90 10) + evidence upload median 9 s (p90 11) = 18 s (p90 19) = 2.75 pct of exec median 655 s; gates 60 s and 98.25 s unmet. Deploy Pages (GitHub-managed) median 7 s, max 15 s. Open #22341 unchanged (updatedAt 2026-12-09T00:56:44Z), duplicate scope."
+    },
+    {
+      "evaluated_at": "2026-12-14T22:18:52Z",
+      "worker_run_id": "49406694767",
+      "correlation_id": "49405574000-6151",
+      "category": "scheduling, concurrency, and avoidable rebuilds",
+      "evidence_run_ids": [
+        "49371757970",
+        "49352870989",
+        "49352551716",
+        "49352433891",
+        "49352343314",
+        "49220111706",
+        "49197324037",
+        "49197208844",
+        "49197081810",
+        "49197010658",
+        "49196875470",
+        "49071808102",
+        "48995000705",
+        "48992077957",
+        "48987408060",
+        "48987363378",
+        "48955669657",
+        "48955561703",
+        "48946222763",
+        "48936473387"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; source e23df40 = HEAD; compare bafb258...e23df40 = 1 commit, 9 files, no docs.yml trigger match; window 49371757970 .. 48936473387 (latest 20 completed docs.yml runs; 15 success; cancelled excluded 49352551716, 49352433891, 49197208844, 49197081810, 49197010658; no failures); queue median 4 p90 678 (latency only; 5 waits >60 s serialized behind documentation-pages group); exec median 655 p90 1093; 15 pct gate 98.25 s unmet; 0 avoidable push heads; cancel-in-progress still rejected (deploy freshness; superseding saving median 0); #22341 OPEN duplicate, updatedAt 2026-12-09T00:56:44Z unchanged, capture median 287 s not materially changed; queued run 37642403569 stale since 2026-10-07, outside window; stats recomputed from stored immutable rows; next_category dependency installation and caching)"
     }
   ],
   "docs_cache_model": {
@@ -1594,11 +1611,11 @@
     "note_latest": "Re-read at 2026-12-14T18:23:51Z (worker 49358249322): OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z unchanged; capture median 299 s; not re-proposed (duplicate)."
   },
   "scheduling_cycle_latest": {
-    "evaluated_at": "2026-12-14T20:39:08Z",
-    "worker_run_id": "49386030169",
-    "correlation_id": "49384888975-6146",
-    "source_sha": "bafb258",
-    "verdict": "not actionable (unchanged verdict): window 49371757970 .. 48936473387; queue median 4 p90 678; exec median 655; 15 pct gate 98.25 s unmet; 0 avoidable (1eb4a02 dashboard/site, 620a631 docs, bafb258 package.json trigger); cancel-in-progress rejected (deploy/freshness); #22341 OPEN duplicate"
+    "evaluated_at": "2026-12-14T22:18:52Z",
+    "worker_run_id": "49406694767",
+    "correlation_id": "49405574000-6151",
+    "source_sha": "e23df40",
+    "verdict": "not actionable (unchanged verdict): window 49371757970 .. 48936473387; queue median 4 p90 678; exec median 655 p90 1093; 15 pct gate 98.25 s unmet; 0 avoidable (e23df40 non-trigger); cancel-in-progress rejected; #22341 OPEN duplicate"
   },
   "dependency_cycle_latest": {
     "evaluated_at": "2026-12-14T20:52:57Z",
