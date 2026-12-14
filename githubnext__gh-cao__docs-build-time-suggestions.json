@@ -1,31 +1,7 @@
 {
   "source_sha": "e23df40554c922b619bbef4d6a543db8744de35d",
-  "next_category": "scheduling, concurrency, and avoidable rebuilds",
+  "next_category": "dependency installation and caching",
   "evaluations": [
-    {
-      "evaluated_at": "2026-12-14T13:53:29Z",
-      "worker_run_id": "49301536545",
-      "correlation_id": "49300639067-6126",
-      "category": "scheduling, concurrency, and avoidable rebuilds",
-      "evidence_run_ids": [
-        "49220111706",
-        "49197324037",
-        "49196875470",
-        "49071808102",
-        "48995000705",
-        "48992077957",
-        "48987408060",
-        "48987363378",
-        "48955669657",
-        "48955561703",
-        "48946222763",
-        "48936473387",
-        "48935880548",
-        "48901527734"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged since 2026-12-14T11:56:41Z, sample unchanged). Window 49220111706 .. 48901527734 (latest 20 completed docs.yml runs; 14 success; cancelled exclu..."
-    },
     {
       "evaluated_at": "2026-12-14T14:21:58Z",
       "worker_run_id": "49307164424",
@@ -752,6 +728,31 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (artifact transfer and Pages packaging; source e23df40 = HEAD = source_sha; compare bafb258...e23df40 has no docs.yml or transfer-step change; window 49371757970 .. 48936473387 unchanged: 15 success, 5 cancelled excluded, 0 failures; in-progress endpoint total 1 with empty list (API inconsistency, no run id); queued 37642403569 stale since 2026-10-07, outside window. Stored row 49371757970 matches live job timings. Removable median 8 s (p90 10) + evidence upload median 9 s (p90 11) = 18 s (p90 19) = 2.75 pct of exec median 655 s; 60 s and 98.25 s gates unmet; Deploy Pages median 7 s. Open #22341 unchanged (updatedAt 2026-12-09T00:56:44Z, 0 comments), duplicate scope, not re-proposed.)"
+    },
+    {
+      "evaluated_at": "2026-12-14T23:55:33Z",
+      "worker_run_id": "49423123663",
+      "correlation_id": "49422302101-6156",
+      "category": "scheduling, concurrency, and avoidable rebuilds",
+      "evidence_run_ids": [
+        "49371757970",
+        "49352870989",
+        "49352343314",
+        "49220111706",
+        "49197324037",
+        "49196875470",
+        "49071808102",
+        "48995000705",
+        "48992077957",
+        "48987408060",
+        "48987363378",
+        "48955669657",
+        "48955561703",
+        "48946222763",
+        "48936473387"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; source e23df40 = HEAD = source_sha; compare bafb258...e23df40 = 1 commit, 9 files, no docs.yml trigger path; window 49371757970 .. 48936473387 unchanged: 15 success, 5 cancelled excluded, 0 failures, no in-progress run; queued 37642403569 stale since 2026-10-07, outside window. Queue median 4 s (p90 678; 5 of 15 successes >60 s, each behind an in-progress documentation-pages run; latency only, not execution). Exec median 655 s (p90 1093); 15 pct gate 98.25 s unmet. 0 avoidable pushes: every window head matches a trigger path (bafb258 package.json, 1eb4a02 dashboard/site/**, 620a631 docs/**). cancel-in-progress stays rejected (deploy safety, freshness; median saving 0 s). #22341 OPEN duplicate (updatedAt 2026-12-09T00:56:44Z, 0 comments), not re-proposed.)"
     }
   ],
   "docs_cache_model": {
@@ -1659,11 +1660,11 @@
     "note_latest": "Re-read at 2026-12-14T23:19:34Z (worker 49417503581): OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z unchanged; capture median 287 s; not re-proposed (duplicate)."
   },
   "scheduling_cycle_latest": {
-    "evaluated_at": "2026-12-14T22:18:52Z",
-    "worker_run_id": "49406694767",
-    "correlation_id": "49405574000-6151",
+    "evaluated_at": "2026-12-14T23:55:33Z",
+    "worker_run_id": "49423123663",
+    "correlation_id": "49422302101-6156",
     "source_sha": "e23df40",
-    "verdict": "not actionable (unchanged verdict): window 49371757970 .. 48936473387; queue median 4 p90 678; exec median 655 p90 1093; 15 pct gate 98.25 s unmet; 0 avoidable (e23df40 non-trigger); cancel-in-progress rejected; #22341 OPEN duplicate"
+    "verdict": "not actionable (unchanged verdict): window 49371757970 .. 48936473387; queue median 4 p90 678; exec median 655 p90 1093; 15 pct gate 98.25 s unmet; 0 avoidable (bafb258, 1eb4a02, 620a631 trigger-matched); cancel-in-progress rejected; #22341 OPEN duplicate"
   },
   "dependency_cycle_latest": {
     "evaluated_at": "2026-12-14T22:36:00Z",
