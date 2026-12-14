@@ -161,7 +161,7 @@ jobs:
           status=$?
           if [ "$status" -eq 0 ]; then
             if [ -f self-care/gh-aw-main-locks.json ]; then
-              node -e '
+              node - <<'NODE'
                 const { spawnSync } = require("node:child_process");
                 const fs = require("node:fs");
                 const parsed = JSON.parse(fs.readFileSync("self-care/gh-aw-main-locks.json", "utf8"));
@@ -215,7 +215,7 @@ jobs:
                 const result = spawnSync("gh", args, { stdio: "inherit" });
                 if (result.error) throw result.error;
                 process.exit(result.status ?? 1);
-              '
+          NODE
               status=$?
             else
               gh aw compile --strict --no-emit --no-check-update --schedule-seed "$GITHUB_REPOSITORY"
