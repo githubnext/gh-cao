@@ -940,6 +940,31 @@ describe('Configuration dashboard view', () => {
     await vi.waitFor(() => expect(copyButton.nextElementSibling?.textContent).toBe('Updated JSON copied.'));
   });
 
+  it('keeps a number below its minimum out of the draft and flags the control', () => {
+    const rendered = renderConfigurationView(context({
+      document: { version: 1, 'control-plane': { defaults: { 'max-repositories': 7 } } },
+      raw: '',
+      diagnostics: []
+    }));
+    if (!rendered) throw new Error('configuration view did not render');
+    document.body.append(rendered);
+
+    const input = /** @type {HTMLInputElement | null} */ (
+      rendered.querySelector('#configuration-control-plane-defaults-max-repositories')
+    );
+    if (!(input instanceof HTMLInputElement)) throw new Error('number setting did not render');
+    input.value = '-5';
+    input.dispatchEvent(new Event('input'));
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(rendered.querySelector('.configuration-edit-status')?.textContent).toBe('No changes');
+
+    input.value = '9';
+    input.dispatchEvent(new Event('input'));
+    expect(input.hasAttribute('aria-invalid')).toBe(false);
+    expect(rendered.querySelector('.configuration-edit-status')?.textContent).toBe('Modified locally');
+    rendered.remove();
+  });
+
   it('can discard local changes', () => {
     const rendered = renderConfigurationView(context({
       document: { version: 1, 'control-plane': { defaults: { 'max-repositories': 7 } } },
