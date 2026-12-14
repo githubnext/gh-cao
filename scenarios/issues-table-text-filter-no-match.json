@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "issues-table-text-filter-no-match",
+  "area": "issues",
+  "task": "On Issues, switch to Table view, type a text filter that matches nothing, then a repository name, then clear the filter",
+  "persona": "Triage engineer narrowing retained issue safe outputs by text",
+  "expected": "No-match is explained inside the table; repository text shows its 3 rows; clearing restores all 13",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "issues-table-text-filter",
+    "path": "issues-table-view-search-no-match-clear",
+    "data_condition": "filter-matches-no-rows"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "issues-table-repository-facet-filter",
+  "status": "active",
+  "created_run_id": "49199387983",
+  "runs": [
+    {
+      "run_id": "49199387983",
+      "source_sha": "c0ed6ba0e976dff6f3601e7ef78148f4845e8938",
+      "evaluated_at": "2026-12-14-03-05-00",
+      "outcome": "fixed",
+      "note": "Blank tbody on no-match; table-region now renders a no-match row; verified no-match, repo filter 3, clear 13."
+    }
+  ]
+}
