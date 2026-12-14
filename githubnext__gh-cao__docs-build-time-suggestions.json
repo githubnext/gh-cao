@@ -1,20 +1,7 @@
 {
   "source_sha": "e23df40554c922b619bbef4d6a543db8744de35d",
-  "next_category": "dependency installation and caching",
+  "next_category": "Astro documentation generation",
   "evaluations": [
-    {
-      "evaluated_at": "2026-12-14T12:28:07Z",
-      "worker_run_id": "49285265374",
-      "correlation_id": "49284417754-6121",
-      "category": "dependency installation and caching",
-      "evidence_run_ids": [
-        "49220111706",
-        "49197324037",
-        "49196875470"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged since 2026-12-14T10:39:15Z). Window 49220111706 .. 48901527734 (latest 20 completed docs.yml runs; 14 success; cancelle"
-    },
     {
       "evaluated_at": "2026-12-14T12:47:30Z",
       "worker_run_id": "49288806964",
@@ -176,7 +163,7 @@
     },
     {
       "evaluated_at": "2026-12-14T15:37:47Z",
-      "worker_run_id": 49323443137,
+      "worker_run_id": "49323443137",
       "category": "scheduling, concurrency, and avoidable rebuilds",
       "evidence_run_ids": [
         "49220111706",
@@ -704,6 +691,31 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; source e23df40 = HEAD; compare bafb258...e23df40 = 1 commit, 9 files, no docs.yml trigger match; window 49371757970 .. 48936473387 (latest 20 completed docs.yml runs; 15 success; cancelled excluded 49352551716, 49352433891, 49197208844, 49197081810, 49197010658; no failures); queue median 4 p90 678 (latency only; 5 waits >60 s serialized behind documentation-pages group); exec median 655 p90 1093; 15 pct gate 98.25 s unmet; 0 avoidable push heads; cancel-in-progress still rejected (deploy freshness; superseding saving median 0); #22341 OPEN duplicate, updatedAt 2026-12-09T00:56:44Z unchanged, capture median 287 s not materially changed; queued run 37642403569 stale since 2026-10-07, outside window; stats recomputed from stored immutable rows; next_category dependency installation and caching)"
+    },
+    {
+      "evaluated_at": "2026-12-14T22:36:00Z",
+      "worker_run_id": "49409804867",
+      "correlation_id": "49408814773-6152",
+      "category": "dependency installation and caching",
+      "evidence_run_ids": [
+        "49371757970",
+        "49352870989",
+        "49352343314",
+        "49220111706",
+        "49197324037",
+        "49196875470",
+        "49071808102",
+        "48995000705",
+        "48992077957",
+        "48987408060",
+        "48987363378",
+        "48955669657",
+        "48955561703",
+        "48946222763",
+        "48936473387"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged since 2026-12-14T20:52:57Z). Source e23df40 = HEAD = source_sha; compare bafb258...e23df40 = 1 commit, 9 files, no docs.yml trigger paths. Window 49371757970 .. 48936473387 (latest 20 completed docs.yml runs; 15 success; cancelled excluded 49352551716, 49352433891, 49197208844, 49197081810, 49197010658; no failures; no in-progress). Install median 11 s (p90 14); setup-node 3 s, post-node 0 s in all 15 (exact-key hit); dependency phase median 62 s = 9.5 pct of exec median 655 s; 60 s and 15 pct (98.25 s) gates unmet. Playwright median 38 s; tails 646 s and 1373 s in 2 of 15 with cause unattributed (job logs HTTP 403 DIFC). Live root key b43f8e33 (created 2026-12-09T11:03:23Z) reproduces root lock hash. Rejected: dashboard-lock cache-key coverage (no dashboard-only lock change; install 11 s below 11.4 s re-open threshold); browser cache for ms-playwright (median bound below gates; tail cause unattributed; not validated)."
     }
   ],
   "docs_cache_model": {
@@ -1484,9 +1496,9 @@
     "note": "Corrects the 0-of-16 avoidable-rebuild wording: d7200f9 (46083736881) matched only */aw.yml; no shared/** push in window; e895f23 matched package.json and docs/** (build-consumed). Run-level createdAt equals startedAt for waiting runs, so queue must be measured as run created to build job started, not run-level startedAt."
   },
   "compaction": {
-    "at": "2026-12-14T19:36:32Z",
-    "worker_run_id": "49373512824",
-    "note": "kept newest 30 evaluations (dropped 2026-12-14T09:26:20Z); run_timings holds the 15-success window ending 48936473387"
+    "at": "2026-12-14T22:36:00Z",
+    "worker_run_id": "49409804867",
+    "note": "kept newest 30 evaluations (dropped 2026-12-14T12:28:07Z)"
   },
   "live_entry_last_accessed": "2026-12-03T14:23:40Z (gh cache list at worker 47125580570; main key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B)",
   "avoidable_rebuild_resolution": {
@@ -1618,11 +1630,11 @@
     "verdict": "not actionable (unchanged verdict): window 49371757970 .. 48936473387; queue median 4 p90 678; exec median 655 p90 1093; 15 pct gate 98.25 s unmet; 0 avoidable (e23df40 non-trigger); cancel-in-progress rejected; #22341 OPEN duplicate"
   },
   "dependency_cycle_latest": {
-    "evaluated_at": "2026-12-14T20:52:57Z",
-    "worker_run_id": "49389335934",
-    "correlation_id": "49388299144-6147",
+    "evaluated_at": "2026-12-14T22:36:00Z",
+    "worker_run_id": "49409804867",
+    "correlation_id": "49408814773-6152",
     "source_sha": "e23df40",
-    "window": "49371757970 .. 48936473387 (latest 20 completed docs.yml runs; 15 success; cancelled excluded 49352551716, 49352433891, 49197208844, 49197081810, 49197010658; no failures; no in-progress run)",
+    "window": "49371757970 .. 48936473387 (unchanged)",
     "n": 15,
     "exec_median": 655,
     "exec_p90": 1093,
@@ -1633,7 +1645,7 @@
     "playwright_p90": 646,
     "dep_sum_median": 62,
     "dep_share_pct": 9.5,
-    "verdict": "not actionable (unchanged): dep phase 62 s = 9.5 pct; 60 s gate needs unsafe whole-phase removal; Playwright median bounds any cache saving below 60 s; 15 pct gate 98.25 s unmet"
+    "verdict": "not actionable (unchanged): dep phase 62 s = 9.5 pct; 60 s gate needs unsafe whole-phase removal; 15 pct gate 98.25 s unmet; Playwright tail cause unattributed (logs 403 DIFC)"
   },
   "docs_build_script_watch": {
     "observed_at": "2026-12-09T16:40:49Z",
