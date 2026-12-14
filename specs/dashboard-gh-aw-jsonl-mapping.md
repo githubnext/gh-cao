@@ -254,6 +254,19 @@ create the base Run using its own GitHub and workflow fields.
 | `github_api_calls` | `githubApiCalls` |
 | `safe_items_count` | `safeItemsCount` |
 | `error_count` | `errorCount` |
+| `failure_job` | `failureJob` |
+| `failure_step` | `failureStep` |
+| `failure_message` or `failure_detail` | `failureMessage` |
+
+When no explicit `failure_job` is present, `failureJob` SHALL name the first
+`job_details[]` item whose `conclusion` is `failure`, `timed_out`, or
+`startup_failure`. `failureDetail` SHALL be the first present value of
+`failureMessage` and `failureStep`. When neither is present and `failureJob`
+was derived from `job_details[]`, `failureDetail` SHALL be
+`Job <failureJob> concluded <conclusion>`, because native collection retains the
+attempt's job listing but never job steps or log text. An explicit
+`failure_job` SHALL NOT produce this derived detail, and a job whose conclusion
+is not one of those three values SHALL NOT be named as the failure job.
 
 The raw `number`, `intentional_failure`, nested usage, context, assessment,
 working-set, behavior, comparison, and diagnostic-path payloads SHALL NOT be
