@@ -1,20 +1,7 @@
 {
   "source_sha": "93d408613ead46d97ac8fe7d5a4614f087c49c01",
-  "next_category": "dependency installation and caching",
+  "next_category": "Astro documentation generation",
   "evaluations": [
-    {
-      "evaluated_at": "2026-12-14T08:58:30Z",
-      "worker_run_id": "49248513559",
-      "correlation_id": "49247654243-6111",
-      "category": "dependency installation and caching",
-      "evidence_run_ids": [
-        "49220111706",
-        "49197324037",
-        "49196875470"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged since 07:15Z). Window 49220111706 .. 48901527734 (latest 20 completed docs.yml runs; 14 success; cancelled excluded 491"
-    },
     {
       "evaluated_at": "2026-12-14T09:26:20Z",
       "worker_run_id": "49253425721",
@@ -580,6 +567,30 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; source 93d4086 = HEAD = source_sha). Window 49352870989 .. 48936114728 (latest 20 completed docs.yml runs; 14 success; cancelled excluded 6; no failures; run list 18:55Z shows no queued or in-progress run). New push heads since last cycle 1eb4a02 (dashboard/site/src, tests) and 620a631 (docs/styles) are build-consumed; 0 avoidable rebuilds. Schedule same-commit run 49220111706 (c0ed6ba) is the intentional synthetic-date refresh. Queue median 3.5 s, p90 678 s; 5 of 14 runs queued >60 s (1687, 472, 678, 591, 168), each behind an earlier build superseded by a later push. Exec median 656 s, p90 1093 s; 15 pct gate 98.4 s unmet. Candidate: cancel-in-progress on documentation-pages. Median exec saving 0 s; rejected because cancelling the older build can leave Pages on an older commit if the newest build fails (freshness), and cancelling an in-flight deploy risks deployment safety. Capture gate split remains duplicate of OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z unchanged; not re-proposed). gh issue list label search returned disabled-issues error; #22341 read via gh issue view."
+    },
+    {
+      "evaluated_at": "2026-12-14T19:22:24Z",
+      "worker_run_id": "49370231598",
+      "correlation_id": "49369147800-6142",
+      "category": "dependency installation and caching",
+      "evidence_run_ids": [
+        "49352870989",
+        "49352343314",
+        "49220111706",
+        "49197324037",
+        "49196875470",
+        "49071808102",
+        "48995000705",
+        "48992077957",
+        "48987408060",
+        "48987363378",
+        "48955669657",
+        "48955561703",
+        "48946222763",
+        "48936473387"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (dependency installation and caching; source 93d4086 = HEAD = source_sha). Window 49352870989 .. 48936114728 (latest 20 completed docs.yml runs; 14 success; cancelled excluded 6: 49352551716, 49352433891, 49197208844, 49197081810, 49197010658, 48936114728; no failures; no in-progress or queued run; run list re-read 19:2xZ). Stored run_timings recomputed locally (no new job reads): dep phase (setup-node+install+post-node+setup-go+Playwright, checkout excluded) median 63 s = 9.6 pct of exec median 656 s; install median 11, setup-go 8, setup-node 3, Playwright median 36.5 (p90 646). Post Set up Node 0-1 s in all 14 runs (exact-key hits); live key node-cache-...-b43f8e33 (created 2026-12-09, lastAccessed 2026-12-14T19:17Z). Gate 60 s and 15 pct (98.4 s) unmet: whole-phase removal unsafe; max Playwright cache saving is below its 36.5 s median before restore cost. Playwright successful-run tails 1373 s (49352343314) and 646 s (49352870989) affect p90 and wall only (median unchanged); cause unobservable (job log HTTP 403 DIFC, not retried), so no concrete change proposed; no open issue for this category (#22341 is scheduling/capture, duplicate). Next: Astro documentation generation."
     }
   ],
   "docs_cache_model": {
@@ -1336,9 +1347,9 @@
     "note": "Corrects the 0-of-16 avoidable-rebuild wording: d7200f9 (46083736881) matched only */aw.yml; no shared/** push in window; e895f23 matched package.json and docs/** (build-consumed). Run-level createdAt equals startedAt for waiting runs, so queue must be measured as run created to build job started, not run-level startedAt."
   },
   "compaction": {
-    "at": "2026-12-14T18:42:01Z",
-    "worker_run_id": "49362140397",
-    "note": "kept newest 30 evaluations; run_timings and transfer_rows rebuilt for the 14-success window ending 48936114728"
+    "at": "2026-12-14T19:22:24Z",
+    "worker_run_id": "49370231598",
+    "note": "kept newest 30 evaluations; run_timings and transfer_rows still hold the 14-success window ending 48936114728"
   },
   "live_entry_last_accessed": "2026-12-03T14:23:40Z (gh cache list at worker 47125580570; main key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B)",
   "avoidable_rebuild_resolution": {
@@ -1471,23 +1482,22 @@
     "verdict": "not actionable (unchanged verdict): window 49352870989 .. 48936114728; queue median 3.5 p90 678 (serialization latency); exec median 656; 15 pct gate 98.4 s unmet; 0 avoidable; cancel-in-progress rejected (freshness failure case, deploy safety); #22341 OPEN duplicate"
   },
   "dependency_cycle_latest": {
-    "evaluated_at": "2026-12-14T17:36:00Z",
-    "worker_run_id": "49348963423",
-    "correlation_id": "49347881141-6137",
-    "source_sha": "c0ed6ba",
-    "window": "49220111706 .. 48901527734 (14 success)",
+    "evaluated_at": "2026-12-14T19:22:24Z",
+    "worker_run_id": "49370231598",
+    "correlation_id": "49369147800-6142",
+    "source_sha": "93d4086",
+    "window": "49352870989 .. 48936114728 (latest 20 completed docs.yml runs; 14 success; cancelled excluded 6: 49352551716, 49352433891, 49197208844, 49197081810, 49197010658, 48936114728; no failures; no in-progress or queued run; run list re-read 19:2xZ)",
     "n": 14,
-    "exec_median": 637,
-    "exec_p90": 712,
+    "exec_median": 656,
+    "exec_p90": 1093,
     "install_median": 11,
     "setup_node_median": 3,
     "setup_go_median": 8,
     "playwright_median": 36.5,
-    "playwright_p90": 45,
-    "dep_sum_median": 62.5,
-    "dep_sum_p90": 70,
-    "dep_share_pct": 9.8,
-    "verdict": "not actionable (unchanged): dep phase 62.5 s = 9.8 pct; 60 s gate needs unsafe whole-phase removal; Playwright cache bound 36.5 s; 15 pct gate 95.55 s unmet"
+    "playwright_p90": 646,
+    "dep_sum_median": 63,
+    "dep_share_pct": 9.6,
+    "verdict": "not actionable (unchanged): dep phase 63 s = 9.6 pct; 60 s gate needs unsafe whole-phase removal; Playwright median bounds cache saving below 60 s; 15 pct gate 98.4 s unmet"
   },
   "docs_build_script_watch": {
     "observed_at": "2026-12-09T16:40:49Z",
@@ -1852,14 +1862,10 @@
     "note": "Unmeasured sub-costs inside the capture step: two color-scheme loads per persistent context (eager ingest; synthesis resumes from a complete receipt, so per-load cost may differ) and a go build of cao-dashboard in beforeAll. Job logs 403 DIFC; not a suggestion until measured."
   },
   "playwright_tail_watch": {
-    "observed_at": "2026-12-14T18:42:01Z",
-    "worker_run_id": "49362140397",
+    "evaluated_at": "2026-12-14T19:22:24Z",
+    "worker_run_id": "49370231598",
+    "correlation_id": "49369147800-6142",
     "runs": [
-      {
-        "run": "48620098454",
-        "conclusion": "failure (excluded)",
-        "pw_s": 1175
-      },
       {
         "run": "48811585137",
         "conclusion": "success",
@@ -1874,11 +1880,16 @@
         "run": "49352870989",
         "conclusion": "success",
         "pw_s": 646
+      },
+      {
+        "run": "48620098454",
+        "conclusion": "failure (excluded)",
+        "pw_s": 1175
       }
     ],
     "window_pw_median": 36.5,
     "window_pw_p90": 646,
-    "note": "Install locked Playwright browsers tail (installs chromium and webkit with --with-deps); median stable at ~36 s; input for the next dependency-category evaluation, not a transfer sample"
+    "note": "Repeated successful-run tails now observed (2 in the current 14-success window, plus 48811585137 outside it), which meets the prior re-open trigger. Median unchanged (36.5 s), so median-based gates are unaffected. Cause unobservable: build job log returned HTTP 403 DIFC (job 151899510252, not retried). Re-open with per-project or log evidence that yields a concrete change, e.g., a browser-cache or install-timeout proposal with measured net effect."
   },
   "scheduling_queue_latest": {
     "observed_at": "2026-12-14T18:57:56Z",
@@ -1890,5 +1901,10 @@
       "48936473387 queue 168 behind 48935880548"
     ],
     "note": "All five queue waits >60 s sit behind a build superseded by a later push; cancel-in-progress would cut queue latency but not median exec; freshness regression if the newest build fails. Not actionable."
+  },
+  "api_note_2026_12_14": {
+    "at": "2026-12-14T19:22:24Z",
+    "worker_run_id": "49370231598",
+    "note": "Two Jobs API reads for completed runs 49352343314 and 49352870989 re-issued only to confirm step timings (not reused from stored rows); one job-log read returned 403 DIFC and was not retried. No ETag captured (gh api does not expose headers here); no rate limit encountered."
   }
 }
