@@ -1,20 +1,7 @@
 {
   "source_sha": "93d408613ead46d97ac8fe7d5a4614f087c49c01",
-  "next_category": "artifact transfer and Pages packaging",
+  "next_category": "scheduling, concurrency, and avoidable rebuilds",
   "evaluations": [
-    {
-      "evaluated_at": "2026-12-14T08:26:17Z",
-      "worker_run_id": "49243428794",
-      "correlation_id": "49242707049-6109",
-      "category": "artifact transfer and Pages packaging",
-      "evidence_run_ids": [
-        "49220111706",
-        "49197324037",
-        "49196875470"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged since 06:00Z). Window 49220111706 .. 48901527734 (latest 20 completed docs.yml runs; 14 success; cancelled excluded 4"
-    },
     {
       "evaluated_at": "2026-12-14T08:43:00Z",
       "worker_run_id": "49246233406",
@@ -558,6 +545,30 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (reusable dashboard generation; source 93d4086 = HEAD; window 49352551716 .. 48936007903 (latest 20 completed docs.yml runs; 13 success; cancelled excluded 7; in-progress 49352870989 excluded). Capture median 299 s (p90 362, n 13) = 45.6 pct of exec median 655 s; 15 pct gate 98.25 s. Only candidate is the capture-gate split in OPEN #22341 (0 comments, not re-proposed; duplicate). Window shift: 49352343314 added (exec 1832 s, pw 1373 s outlier; recorded in observations_pending for the dependency cycle). Job logs HTTP 403 DIFC; not retried. next_category advanced to artifact transfer and Pages packaging."
+    },
+    {
+      "evaluated_at": "2026-12-14T18:42:01Z",
+      "worker_run_id": "49362140397",
+      "correlation_id": "49361151981-6140",
+      "category": "artifact transfer and Pages packaging",
+      "evidence_run_ids": [
+        "49352870989",
+        "49352343314",
+        "49220111706",
+        "49071808102",
+        "48995000705",
+        "48992077957",
+        "48987408060",
+        "48987363378",
+        "48955669657",
+        "48955561703",
+        "48946222763",
+        "48936473387",
+        "49197324037",
+        "49196875470"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (artifact transfer and Pages packaging; measured run head 1eb4a02; HEAD 93d4086 is 2 commits ahead (8bacd53, 93d4086; server/internal/simulator/* and specs/*; no docs.yml trigger path; capture gate imports simulator, so not verified as timing-neutral); window 49352870989 .. 48936114728 (latest 20 completed docs.yml runs; 14 success; cancelled excluded 49352551716, 49352433891, 49197208844, 49197081810, 49197010658, 48936114728; no failures; in-progress run excluded from prior window now complete)). Removable (handoff+Configure Pages+Upload artifact+deploy setup) median 8 s p90 10; evidence upload median 9 s p90 11; combined median 17.5 s = 2.67 pct of exec median 656 s; Deploy Pages median 7 s (GitHub-managed); 60 s and 15 pct (98.4 s) gates unmet. Disclosed: 49352870989 Playwright install 646 s (dependency-phase tail; not a transfer sample; exec p90 1093 inflated by it); queue 1687 s behind 49352343314 (scheduling input)."
     }
   ],
   "docs_cache_model": {
@@ -708,37 +719,57 @@
       "exec_s",
       "build_docs_s"
     ],
-    "note": "Jobs API step timestamps; queue = run created to build start; exec = build start to deploy end; capture = populated-dashboard gate inside build; build_docs_s = Build documentation step. Rows hold only the current 12-success window; older rows pruned to bound file size; their medians are in prior evaluations.",
-    "evaluated_at": "2026-12-14T18:23:51Z",
-    "worker_run_id": "49358249322",
-    "correlation_id": "49357438413-6139",
+    "note": "Jobs API step timestamps; queue = run created to build start; exec = build start to deploy end; capture = populated-dashboard gate inside build; build_docs_s = Build documentation step. Rows hold only the current 14-success window; older rows pruned; medians of earlier windows are in prior evaluations.",
+    "evaluated_at": "2026-12-14T18:42:01Z",
+    "worker_run_id": "49362140397",
+    "correlation_id": "49361151981-6140",
     "summary": {
-      "n": 13,
-      "queue_median": 3,
-      "queue_p90": 591,
-      "exec_median": 655,
-      "exec_p90": 735,
+      "n": 14,
+      "queue_median": 3.5,
+      "queue_p90": 678,
+      "exec_median": 656,
+      "exec_p90": 1093,
       "exec_max": 1832,
-      "capture_median": 299,
+      "capture_median": 293,
       "capture_p90": 362,
-      "build_docs_median": 20,
+      "build_docs_median": 19.5,
       "build_docs_p90": 23,
-      "pw_median": 35,
-      "pw_p90": 48,
-      "media_median": 166,
+      "pw_median": 36.5,
+      "pw_p90": 646,
+      "media_median": 162.5,
       "media_p90": 191,
-      "build_job_median": 638,
-      "build_job_p90": 721,
-      "dep_sum_median": 62,
-      "dep_sum_p90": 71,
-      "gate_15pct_s": 98.25,
-      "capture_share_exec_median_pct": 45.6,
-      "window": "49352551716 .. 48936007903 (latest 20 completed docs.yml runs; 13 success; cancelled excluded 49352551716, 49352433891, 49197208844, 49197081810, 49197010658, 48936114728, 48936007903; no failures; in-progress 49352870989 excluded)",
-      "dep_definition": "setup-node + install + post-node + setup-go + Playwright (checkout excluded, as in prior evaluations)",
-      "dep_share_exec_median_pct": 9.5
+      "build_job_median": 640.5,
+      "build_job_p90": 1077,
+      "dep_sum_median": 63,
+      "dep_sum_p90": 663,
+      "gate_15pct_s": 98.4,
+      "capture_share_exec_median_pct": 44.7,
+      "dep_share_exec_median_pct": 9.6,
+      "window": "49352870989 .. 48936114728 (latest 20 completed docs.yml runs; 14 success; cancelled excluded 49352551716, 49352433891, 49197208844, 49197081810, 49197010658, 48936114728; no failures; in-progress run excluded from prior window now complete)",
+      "dep_definition": "setup-node + install + post-node + setup-go + Playwright (checkout excluded)"
     },
-    "window": "49352551716 .. 48936007903 (latest 20 completed docs.yml runs; 13 success; cancelled excluded 49352551716, 49352433891, 49197208844, 49197081810, 49197010658, 48936114728, 48936007903; no failures; in-progress 49352870989 excluded)",
+    "window": "49352870989 .. 48936114728 (latest 20 completed docs.yml runs; 14 success; cancelled excluded 49352551716, 49352433891, 49197208844, 49197081810, 49197010658, 48936114728; no failures; in-progress run excluded from prior window now complete)",
     "rows": [
+      [
+        "49352870989",
+        "push",
+        "success",
+        "1eb4a02",
+        1687,
+        1077,
+        26,
+        2,
+        8,
+        0,
+        7,
+        646,
+        136,
+        216,
+        2,
+        11,
+        1093,
+        16
+      ],
       [
         "49352343314",
         "push",
@@ -1115,11 +1146,11 @@
     "status": "build job log for 49071808102 returned HTTP 403 DIFC (gh api actions/jobs/<id>/logs); not retried; sub-step split remains unmeasured"
   },
   "artifact_transfer_last_checked": {
-    "evaluated_at": "2026-12-14T16:53:38Z",
-    "worker_run_id": "49339686712",
-    "correlation_id": "49338552087-6135",
-    "source_sha": "c0ed6ba0e976dff6f3601e7ef78148f4845e8938",
-    "result": "not actionable (unchanged verdict): removable median 8 s (p90 10) + evidence upload median 9.5 s (p90 11) = 17.5 s = 2.75 pct of exec median 637 s; Deploy Pages median 7 s (p90 8); 60 s and 15 pct (95.55 s) gates unmet"
+    "evaluated_at": "2026-12-14T18:42:01Z",
+    "worker_run_id": "49362140397",
+    "correlation_id": "49361151981-6140",
+    "source_sha": "93d408613ead46d97ac8fe7d5a4614f087c49c01",
+    "result": "not actionable (unchanged verdict): combined removable+evidence median 17.5 s (p90 19) = 2.67 pct of exec median 656 s; gates 60 s and 98.4 s unmet; window now 14 successes incl. 49352870989"
   },
   "astro_same_commit_schedule_reuse": {
     "verified_at": "2026-11-26T02:22:57Z",
@@ -1283,10 +1314,10 @@
     "finding": "main exact key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 07:16:28Z; no save since creation, so every window run restored it; lock files last changed 7c8faf4 (2026-11-13)"
   },
   "window_current": {
-    "set_at": "2026-12-14T18:23:51Z",
-    "worker_run_id": "49358249322",
-    "correlation_id": "49357438413-6139",
-    "window": "49352551716 .. 48936007903 (latest 20 completed docs.yml runs; 13 success; cancelled excluded 49352551716, 49352433891, 49197208844, 49197081810, 49197010658, 48936114728, 48936007903; no failures; in-progress 49352870989 excluded)"
+    "set_at": "2026-12-14T18:42:01Z",
+    "worker_run_id": "49362140397",
+    "correlation_id": "49361151981-6140",
+    "window": "49352870989 .. 48936114728 (latest 20 completed docs.yml runs; 14 success; cancelled excluded 49352551716, 49352433891, 49197208844, 49197081810, 49197010658, 48936114728; no failures; in-progress run excluded from prior window now complete)"
   },
   "scheduling_live_check": {
     "observed_at": "2026-11-29T17:18:00Z",
@@ -1294,9 +1325,9 @@
     "note": "Corrects the 0-of-16 avoidable-rebuild wording: d7200f9 (46083736881) matched only */aw.yml; no shared/** push in window; e895f23 matched package.json and docs/** (build-consumed). Run-level createdAt equals startedAt for waiting runs, so queue must be measured as run created to build job started, not run-level startedAt."
   },
   "compaction": {
-    "at": "2026-12-14T18:23:51Z",
-    "worker_run_id": "49358249322",
-    "note": "kept newest 30 evaluations; run_timings and transfer_rows extended with 49352343314 (13-success window)"
+    "at": "2026-12-14T18:42:01Z",
+    "worker_run_id": "49362140397",
+    "note": "kept newest 30 evaluations; run_timings and transfer_rows rebuilt for the 14-success window ending 48936114728"
   },
   "live_entry_last_accessed": "2026-12-03T14:23:40Z (gh cache list at worker 47125580570; main key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B)",
   "avoidable_rebuild_resolution": {
@@ -1545,25 +1576,37 @@
       "exec_s"
     ],
     "note": "Jobs API step timestamps; handoff = deploy started minus build completed; removable = handoff + Configure Pages + Upload Pages artifact + deploy Set up job; evidence = Preserve documentation media evidence; completed rows immutable. Holds the current 14-success window.",
-    "evaluated_at": "2026-12-14T18:23:51Z",
-    "worker_run_id": "49358249322",
-    "correlation_id": "49357438413-6139",
+    "evaluated_at": "2026-12-14T18:42:01Z",
+    "worker_run_id": "49362140397",
+    "correlation_id": "49361151981-6140",
     "summary": {
-      "n": 13,
-      "exec_median": 655,
-      "exec_p90": 735,
+      "n": 14,
+      "exec_median": 656,
+      "exec_p90": 1093,
       "removable_median": 8,
       "removable_p90": 10,
       "evidence_median": 9,
       "evidence_p90": 11,
-      "combined_median": 18,
+      "combined_median": 17.5,
+      "combined_p90": 19,
       "deploy_pages_median": 7,
       "deploy_pages_p90": 7,
       "deploy_pages_max": 15,
-      "gate_15pct_s": 98.25,
-      "window": "49352551716 .. 48936007903 (latest 20 completed docs.yml runs; 13 success; cancelled excluded 49352551716, 49352433891, 49197208844, 49197081810, 49197010658, 48936114728, 48936007903; no failures; in-progress 49352870989 excluded)"
+      "gate_15pct_s": 98.4,
+      "window": "49352870989 .. 48936114728 (latest 20 completed docs.yml runs; 14 success; cancelled excluded 49352551716, 49352433891, 49197208844, 49197081810, 49197010658, 48936114728; no failures; in-progress run excluded from prior window now complete)"
     },
     "rows": [
+      [
+        "49352870989",
+        5,
+        0,
+        2,
+        1,
+        7,
+        8,
+        8,
+        1093
+      ],
       [
         "49352343314",
         5,
@@ -1708,7 +1751,7 @@
         699
       ]
     ],
-    "window": "49352551716 .. 48936007903 (latest 20 completed docs.yml runs; 13 success; cancelled excluded 49352551716, 49352433891, 49197208844, 49197081810, 49197010658, 48936114728, 48936007903; no failures; in-progress 49352870989 excluded)"
+    "window": "49352870989 .. 48936114728 (latest 20 completed docs.yml runs; 14 success; cancelled excluded 49352551716, 49352433891, 49197208844, 49197081810, 49197010658, 48936114728; no failures; in-progress run excluded from prior window now complete)"
   },
   "playwright_install_outlier": {
     "observed_at": "2026-12-11T00:38:31Z",
@@ -1796,5 +1839,41 @@
   "capture_second_load_note": {
     "observed_at": "2026-12-14T03:59:00Z",
     "note": "Unmeasured sub-costs inside the capture step: two color-scheme loads per persistent context (eager ingest; synthesis resumes from a complete receipt, so per-load cost may differ) and a go build of cao-dashboard in beforeAll. Job logs 403 DIFC; not a suggestion until measured."
+  },
+  "playwright_tail_watch": {
+    "observed_at": "2026-12-14T18:42:01Z",
+    "worker_run_id": "49362140397",
+    "runs": [
+      {
+        "run": "48620098454",
+        "conclusion": "failure (excluded)",
+        "pw_s": 1175
+      },
+      {
+        "run": "48811585137",
+        "conclusion": "success",
+        "pw_s": 1467
+      },
+      {
+        "run": "49352343314",
+        "conclusion": "success",
+        "pw_s": 1373
+      },
+      {
+        "run": "49352870989",
+        "conclusion": "success",
+        "pw_s": 646
+      }
+    ],
+    "window_pw_median": 36.5,
+    "window_pw_p90": 646,
+    "note": "Install locked Playwright browsers tail (installs chromium and webkit with --with-deps); median stable at ~36 s; input for the next dependency-category evaluation, not a transfer sample"
+  },
+  "scheduling_queue_latest": {
+    "observed_at": "2026-12-14T18:42:01Z",
+    "run": "49352870989",
+    "queue_s": 1687,
+    "blocked_by": "49352343314 (exec ended 18:19:18Z; 1832 s exec)",
+    "note": "Serialization under documentation-pages concurrency group; input for the scheduling category now next"
   }
 }
