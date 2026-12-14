@@ -677,10 +677,12 @@ production use; offline checks are not real destination acceptance.
 ```mermaid
 flowchart TB
   accTitle: Container Apps baseline and separately approved lake host
-  accDescr: Container Apps hosts the complete Go handler with private PostgreSQL, Key Vault, ACR and Log Analytics. An always-on collector app and manual backfill job continuously acquire evidence. A separately approved persistent lake host uses private Blob and ADX; ephemeral container storage is not a session lake.
+  accDescr: Container Apps hosts the complete Go handler with private PostgreSQL, Key Vault, ACR and Log Analytics. An always-on collector app and manual backfill job continuously acquire evidence. Operator-scheduled maintenance jobs, outside the generated bundle, manage canonical partitions and audit retention. A separately approved persistent lake host uses private Blob and ADX; ephemeral container storage is not a session lake.
   Browser["Authorized browser"] --> App["Azure Container Apps: complete Go handler"]
   App --> PG[("PostgreSQL Flexible Server")]
   Jobs["Container Apps provisioning job"] --> PG
+  Maintenance["Operator-scheduled maintenance jobs"] -->|Owner: canonical partitions| PG
+  Maintenance -->|Retention role: audit history| PG
   Collectors["Always-on collector app and manual backfill job"] --> PG
   Collectors --> KV
   App --> KV["Key Vault via managed identity"]
@@ -702,6 +704,7 @@ flowchart TB
 | Canonical entity/query adapter | Azure Database for PostgreSQL Flexible Server | **Baseline-provisioned.** Private delegated subnet and verified TLS; typed canonical tables are a rebuildable read model, not raw-session storage |
 | Focused operational services: OAuth sessions, revocations, queues, leases, quotas, deduplication and durable audit | The same PostgreSQL Flexible Server through the separate operational adapter | **Baseline-provisioned** on the same server. `cao_operational_*` tables retain separate lifecycle, atomicity and protected-state bounds. Baseline requires neither Redis nor Azure Service Bus; they are not implied adapter substitutions |
 | Schema ownership | Separate manual Azure Container Apps provisioning job | **Baseline-provisioned; manually triggered.** Distinct identity and owner credentials; the job does not become an archive publisher |
+| Scheduled database maintenance | Operator-scheduled jobs running `cao-dashboard database maintain` (canonical, owner credential) and `retain-audit` (operational, retention-role credential) | **Operator-managed; not in the generated bundle.** Canonical maintenance runs at least daily to provision UTC partitions and detach expired days; missed runs can exhaust the 14-day runway. Audit retention runs in a separate restricted job with bounded invocations. The Aspire publish model creates neither job ([POSTGRES.md](https://github.com/githubnext/gh-cao/blob/main/server/POSTGRES.md#separate-scheduled-maintenance), [Azure guide](deployment-azure.md)) |
 | Acquisition (continuous native collection, the only hosted path) | Always-on collector Container App plus manual backfill job modelled by the Aspire AppHost publish model (`server/aspire/publish.go`) | **Baseline-provisioned with the web app under `runtimeEnabled`.** The web process only admits signed collection App webhooks (`CAO_COLLECT_ADMIT_ONLY`); the collector holds the runtime URL and collection App key, follows App installations, reads a seven-day run history window and publishes through the shared PostgreSQL queue. It grants no rollout, dispatch or write authority and fails closed without a pinned reviewed inventory |
 | Image distribution | Azure Container Registry, managed-identity pulls | **Baseline-provisioned registry.** Operators prepare/select dashboard, provisioning and collector images; digest pinning alone is not production scan, SBOM or provenance assurance |
 | Secret resolution | Azure Key Vault and managed identities with secret-scoped roles | **Baseline-provisioned.** Secrets remain outside policy and browser payloads. Managed-identity Key Vault access does not itself authenticate Blob/ADX archive adapters, which require their separately configured application credentials |
