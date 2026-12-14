@@ -200,6 +200,19 @@ Orchestrators and workers execute from the private control repository. Target re
 
 **CAO-EXE-003:** Every orchestrator-to-worker dispatch MUST carry `target_repo`, `safe_output_mode`, `safe_output_repo`, `correlation_id`, `central_repo`, and `control_plane_run_url`; it MAY carry a campaign-specific `batch_label`. Its mode MUST be `review` or `live`, never `debug`. Credentials MUST NOT be included in this envelope.
 
+For non-debug workers, admission and precompute MUST independently verify the
+correlated run and attempt using the control repository's Actions API. The run
+MUST belong to `.github/workflows/<campaign>.lock.yml` in that repository and
+use the worker's exact workflow SHA. One unexpired `cao-control-precompute`
+artifact MUST bind the same run, attempt, workflow and policy revision, record
+authorized and ready orchestrator selection with nonzero dispatch capacity,
+list the receiving worker workflow as eligible, and contain the target among
+its candidate repositories. The requested mode MUST NOT exceed that candidate's
+effective mode or worker ceiling. A candidate's explicit target-mode override
+MAY differ from the orchestrator's default mode. Unavailable, ambiguous, expired
+or mismatched evidence MUST deny activation. This run-bound verification MUST
+NOT be represented as cryptographic delegation or exactly-once dispatch.
+
 **CAO-EXE-004:** A local debugger MAY request `debug` only by directly launching
 one worker through `workflow_dispatch`. Admission MUST verify the authoritative
 event's requested mode, target, destination, and human sender, require current

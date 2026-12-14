@@ -1,7 +1,53 @@
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 
 export const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+
+export function workerDispatchEvidence() {
+  const sha = "1".repeat(40);
+  return {
+    run: {
+      id: 123, run_attempt: 1, repository: { full_name: "acme/control" },
+      path: ".github/workflows/dependabot.lock.yml", head_sha: sha,
+    },
+    artifacts: {
+      total_count: 1,
+      artifacts: [{
+        id: 456, name: "cao-control-precompute", expired: false,
+        workflow_run: { id: 123, head_sha: sha },
+      }],
+    },
+    precompute: {
+      authorized: true, activation_ready: true, control_role: "orchestrator", campaign: "dependabot",
+      effective_max_repos: 1, safe_output_mode: "live",
+      policy_source: { repository: "acme/control", path: ".github/workflows/cao.json", sha },
+      dispatch_source: {
+        run_id: "123", run_attempt: "1",
+        workflow_ref: "acme/control/.github/workflows/dependabot.lock.yml@refs/heads/main",
+      },
+      candidate_repositories: ["acme/target", "acme/control", "acme/private-a"].map(full_name => ({
+        full_name, safe_output_mode: "live",
+      })),
+      worker_workflows: [{
+        configured: "dependabot-update-planner", worker: "update-planner", eligible: true,
+        path: ".github/workflows/dependabot-update-planner.lock.yml", max_mode: null,
+      }],
+    },
+  };
+}
+
+export function precomputeArchive(precompute) {
+  const directory = mkdtempSync(join(tmpdir(), "cao-dispatch-fixture-"));
+  try {
+    writeFileSync(join(directory, "control-precompute.json"), JSON.stringify(precompute));
+    return execFileSync("zip", ["-q", "-", "control-precompute.json"], { cwd: directory });
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+}
 
 export function controlProgram() {
   return join(root, ".github", "workflows", "shared", "control.mjs");
@@ -61,7 +107,7 @@ export function controlEnvironment(overrides = {}) {
     GITHUB_REPOSITORY: "acme/control",
     GITHUB_SERVER_URL: "https://github.com",
     WORKFLOW_SHA: "1111111111111111111111111111111111111111",
-    GITHUB_WORKFLOW_REF: "acme/control/.github/workflows/dependabot.lock.yml@main",
+    GITHUB_WORKFLOW_REF: `acme/control/.github/workflows/${overrides.ROLE === "orchestrator" ? "dependabot" : "dependabot-update-planner"}.lock.yml@main`,
     CONTROL_POLICY: controlPolicy(),
     ...overrides,
   };
