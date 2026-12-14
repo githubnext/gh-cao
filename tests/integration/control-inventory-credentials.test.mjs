@@ -6,7 +6,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { parse } from "yaml";
 import { inventoryApi } from "../helpers/inventory-api.mjs";
-import { controlPolicy, root, workerDispatchEvidence } from "../helpers/control-precompute.mjs";
+import { controlPolicy, olderOrchestratorEvidence, root, workerDispatchEvidence } from "../helpers/control-precompute.mjs";
 import { condition, interpolate } from "../helpers/actions-runtime/expressions.mjs";
 import { credentialFailure, inventoryScope, readProfile, verifyCredentials, withInventoryCredentials } from "../../.github/workflows/shared/inventory-credentials.mjs";
 import { main } from "../../.github/workflows/shared/control.mjs";
@@ -177,7 +177,7 @@ for (const [name, mutate] of [
   ["different run", evidence => { evidence.run.id = 999; }],
   ["different attempt", evidence => { evidence.run.run_attempt = 2; }],
   ["different repository", evidence => { evidence.run.repository.full_name = "other/control"; }],
-  ["different workflow SHA", evidence => { evidence.run.head_sha = "2".repeat(40); }],
+  ["orchestrator SHA without matching artifact", evidence => { evidence.run.head_sha = "2".repeat(40); }],
   ["missing artifact", evidence => { evidence.artifacts = { total_count: 0, artifacts: [] }; }],
   ["ambiguous artifacts", evidence => { evidence.artifacts.total_count = 2; }],
   ["expired artifact", evidence => { evidence.artifacts.artifacts[0].expired = true; }],
@@ -207,6 +207,32 @@ for (const [name, mutate] of [
     assert.equal(result.precompute, null);
     assert.equal(result.minted.length, 0);
     assert.doesNotMatch(JSON.stringify(result.admission), /never-disclose/);
+  });
+}
+
+test("worker admission accepts an orchestrator revision behind the worker when governing files are unchanged", async () => {
+  const result = await scenario({ role: "worker", api: { dispatchEvidence: olderOrchestratorEvidence() } });
+  assert.equal(result.admission.authorized, true);
+  assert.equal(result.precompute.authorized, true);
+  assert.equal(result.calls.filter(call => call.path.startsWith("/repos/acme/control/compare/")).length, 2);
+});
+
+for (const [name, evidence] of [
+  ["changed policy", () => olderOrchestratorEvidence([{ filename: ".github/workflows/cao.json" }])],
+  ["changed worker workflow", () => olderOrchestratorEvidence([{ filename: ".github/workflows/dependabot-update-planner.lock.yml" }])],
+  ["changed shared control", () => olderOrchestratorEvidence([{ filename: ".github/workflows/shared/control.mjs" }])],
+  ["renamed shared control", () => olderOrchestratorEvidence([{ filename: "moved.mjs", previous_filename: ".github/workflows/shared/policy.mjs" }])],
+  ["truncated comparison", () => olderOrchestratorEvidence(Array.from({ length: 300 }, (_, index) => ({ filename: `docs/${index}.md` })))],
+  ["diverged revision", () => olderOrchestratorEvidence(undefined, { status: "diverged" })],
+  ["worker behind orchestrator", () => olderOrchestratorEvidence(undefined, { status: "behind" })],
+  ["foreign merge base", () => olderOrchestratorEvidence(undefined, { merge_base_commit: { sha: "3".repeat(40) } })],
+  ["unavailable comparison", () => { const value = olderOrchestratorEvidence(); delete value.comparison; return value; }],
+]) {
+  test(`worker admission denies an older orchestrator revision with ${name}`, async () => {
+    const result = await scenario({ role: "worker", api: { dispatchEvidence: evidence() } });
+    assert.equal(result.admission.authorized, false);
+    assert.match(result.admission.reason, /worker dispatch provenance/);
+    assert.equal(result.admission.failed_check, "Dispatch provenance");
   });
 }
 

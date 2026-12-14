@@ -203,7 +203,9 @@ Orchestrators and workers execute from the private control repository. Target re
 For non-debug workers, admission and precompute MUST independently verify the
 correlated run and attempt using the control repository's Actions API. The run
 MUST belong to `.github/workflows/<campaign>.lock.yml` in that repository and
-use the worker's exact workflow SHA. One unexpired `cao-control-precompute`
+use the worker's workflow SHA or an ancestor of it; when they differ, the
+comparison MUST show that `.github/workflows/cao.json`, the worker lock file and
+`.github/workflows/shared/` are unchanged. One unexpired `cao-control-precompute`
 artifact MUST bind the same run, attempt, workflow and policy revision, record
 authorized and ready orchestrator selection with nonzero dispatch capacity,
 list the receiving worker workflow as eligible, and contain the target among

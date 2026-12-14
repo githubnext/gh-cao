@@ -105,6 +105,10 @@ export async function inventoryApi({
         return response.end(dispatchFailure === "malformed-archive" ? "not a ZIP" : dispatchArchive);
       }
     }
+    if (repository === "acme/control" && repo[2].startsWith("/compare/")) {
+      return dispatchEvidence.comparison && repo[2] === `/compare/${dispatchEvidence.run.head_sha}...${sha}`
+        ? send(200, dispatchEvidence.comparison) : send(404, {});
+    }
     const failure = failures[repository];
     if (failure && !repo[2]) return send(failure.status, { message: "never-disclose response body" }, failure.headers);
     if (repo[2] === "/contents/.github/workflows/cao.json") {

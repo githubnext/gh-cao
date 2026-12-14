@@ -45,8 +45,7 @@ const ADMISSION_CHECKS = [
   ["Target input", "Any supplied `target_repo` uses the exact `owner/repository` form."],
   ["Mode input", "Any supplied `safe_output_mode` does not exceed the checked-in mode ceiling; debug requires a manual, human-authorized worker with staged outputs."],
   ["Run limits", "Any supplied `max_repos` and `rollout_percent` do not exceed checked-in limits."],
-  ["Credential boundary", "Selected PAT credentials are fine-grained and constrained to the control repository's owner."],
-  ["Dispatch provenance", "Non-debug workers verify their campaign orchestrator run, exact revision and deterministic precompute selection."],
+  ["Dispatch provenance", "Non-debug workers verify their campaign orchestrator run, an unchanged governing revision and deterministic precompute selection."],
   ["GitHub API capacity", "The admission credential has enough primary REST API capacity; precompute also handles subsequent capacity failures."],
 ];
 
@@ -258,9 +257,8 @@ function failedAdmissionCheckIndex(reason) {
   if (reason === "safe_output_mode exceeds checked-in policy" || reason === "safe_output_mode must be review or live") return 7; // Mode input
   if (reason.startsWith("debug ")) return 7; // Debug admission
   if (reason.startsWith("max_repositories") || reason.startsWith("rollout_percent")) return 8; // Run limits
-  if (/PAT authentication|selected PAT credential|GH_AW_GITHUB_AUTH_MODE/.test(reason)) return 9;
-  if (reason.startsWith("worker dispatch provenance")) return 10;
-  if (reason === "github-api-capacity-insufficient" || reason === "github-api-capacity-unavailable") return 11; // GitHub API capacity
+  if (reason.startsWith("worker dispatch provenance")) return 9; // Dispatch provenance
+  if (reason === "github-api-capacity-insufficient" || reason === "github-api-capacity-unavailable") return 10; // GitHub API capacity
   return -1;
 }
 
@@ -807,15 +805,15 @@ async function dispatcherPrecompute(context, runId, attempt, boundary) {
   if (String(orchestratorRun?.id) !== runId || String(orchestratorRun?.run_attempt) !== attempt
     || orchestratorRun?.repository?.full_name?.toLowerCase() !== context.controlRepository.toLowerCase()
     || orchestratorRun?.path !== `.github/workflows/${context.campaignName}.lock.yml`
-    || orchestratorRun?.head_sha !== context.workflowSha) {
-    throw new ControlError("worker dispatch provenance requires the same campaign orchestrator, run attempt and workflow SHA");
+    || !/^[0-9a-f]{40}$/.test(String(orchestratorRun?.head_sha))) {
+    throw new ControlError("worker dispatch provenance requires the same campaign orchestrator and run attempt");
   }
   const matches = Array.isArray(artifacts?.artifacts)
     ? artifacts.artifacts.filter(artifact => artifact.name === "cao-control-precompute") : [];
   if (artifacts?.total_count !== 1 || matches.length !== 1 || matches[0].expired !== false
     || !Number.isSafeInteger(matches[0].id) || matches[0].id <= 0
     || String(matches[0].workflow_run?.id) !== runId
-    || matches[0].workflow_run?.head_sha !== context.workflowSha) {
+    || matches[0].workflow_run?.head_sha !== orchestratorRun.head_sha) {
     throw new ControlError("worker dispatch provenance requires one unexpired orchestrator precompute artifact");
   }
   const directory = mkdtempSync(join(admissionDirectory(), "dispatcher-"));
@@ -828,12 +826,39 @@ async function dispatcherPrecompute(context, runId, attempt, boundary) {
     if (!(archive instanceof ArrayBuffer) && !Buffer.isBuffer(archive)) throw new Error("invalid archive");
     const file = join(directory, "precompute.zip");
     writeFileSync(file, Buffer.isBuffer(archive) ? archive : Buffer.from(archive));
-    return JSON.parse(run("unzip", ["-p", file, "control-precompute.json"]));
+    return {
+      precompute: JSON.parse(run("unzip", ["-p", file, "control-precompute.json"])),
+      revision: orchestratorRun.head_sha,
+    };
   } catch {
     throw new ControlError("worker dispatch provenance could not read the orchestrator precompute artifact");
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
+}
+
+// Workers are dispatched to the default branch, so unrelated commits may land
+// between selection and execution. Accept a newer worker revision only when it
+// descends from the orchestrator revision without changing what governs it.
+async function validateDispatcherRevision(context, revision, workerPath, boundary) {
+  if (revision === context.workflowSha) return;
+  let comparison;
+  try {
+    comparison = JSON.parse(await ghApi(`repos/${context.controlRepository}/compare/${revision}...${context.workflowSha}`, { boundary }));
+  } catch {
+    throw new ControlError("worker dispatch provenance could not compare the orchestrator and worker revisions");
+  }
+  const files = Array.isArray(comparison?.files) ? comparison.files : null;
+  if (comparison?.status !== "ahead" || comparison?.merge_base_commit?.sha !== revision
+    || files === null || files.length >= 300) {
+    throw new ControlError("worker dispatch provenance requires the worker revision to descend from the orchestrator revision");
+  }
+  const governed = path => typeof path === "string"
+    && (path === POLICY_PATH || path === workerPath || path.startsWith(".github/workflows/shared/"));
+  if (files.some(file => governed(file?.filename) || governed(file?.previous_filename))) {
+    throw new ControlError("worker dispatch provenance requires unchanged policy, worker workflow and shared control files since the orchestrator revision");
+  }
+  logDecision("worker-dispatch-revision", "accepted", { commits_since_orchestrator: comparison.ahead_by });
 }
 
 async function validateWorkerDispatch(context) {
@@ -860,12 +885,12 @@ async function validateWorkerDispatch(context) {
     throw new ControlError("control_plane_run_url must match correlation_id and central_repo");
   }
   const boundary = globalThis.workflowGithub ? "workflow" : "control";
-  const precompute = await dispatcherPrecompute(context, runId, attempt, boundary);
+  const { precompute, revision } = await dispatcherPrecompute(context, runId, attempt, boundary);
   const source = precompute?.dispatch_source;
   if (precompute?.authorized !== true || precompute?.activation_ready !== true
     || precompute?.control_role !== "orchestrator" || precompute?.campaign !== context.campaignName
     || precompute?.policy_source?.repository !== context.controlRepository
-    || precompute?.policy_source?.path !== POLICY_PATH || precompute?.policy_source?.sha !== context.workflowSha
+    || precompute?.policy_source?.path !== POLICY_PATH || precompute?.policy_source?.sha !== revision
     || source?.run_id !== runId || source?.run_attempt !== attempt
     || typeof source?.workflow_ref !== "string"
     || !source.workflow_ref.startsWith(`${context.controlRepository}/.github/workflows/${context.campaignName}.lock.yml@`)
@@ -885,6 +910,7 @@ async function validateWorkerDispatch(context) {
     || candidates.length !== 1) {
     throw new ControlError("worker dispatch provenance requires an eligible worker and a deterministically selected target");
   }
+  await validateDispatcherRevision(context, revision, workerPath, boundary);
   const candidateMode = candidates[0].safe_output_mode ?? precompute.safe_output_mode;
   if (!["review", "live"].includes(candidateMode)
     || !["review", "live"].includes(precompute.safe_output_mode)

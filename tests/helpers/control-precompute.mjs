@@ -39,6 +39,17 @@ export function workerDispatchEvidence() {
   };
 }
 
+// Orchestrator selected at an older default-branch commit; the worker runs at the newer one.
+export function olderOrchestratorEvidence(files = [{ filename: "docs/unrelated.md" }], comparison = {}) {
+  const evidence = workerDispatchEvidence();
+  const older = "2".repeat(40);
+  evidence.run.head_sha = older;
+  evidence.artifacts.artifacts[0].workflow_run.head_sha = older;
+  evidence.precompute.policy_source.sha = older;
+  evidence.comparison = { status: "ahead", ahead_by: 1, merge_base_commit: { sha: older }, files, ...comparison };
+  return evidence;
+}
+
 export function precomputeArchive(precompute) {
   const directory = mkdtempSync(join(tmpdir(), "cao-dispatch-fixture-"));
   try {

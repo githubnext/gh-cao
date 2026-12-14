@@ -50,7 +50,7 @@ views {
     control.sharedControl -> control.policy "reload policy at exact SHA"
     control.sharedControl -> control.authority "recheck scope and mode ceilings"
     control.sharedControl -> ghaw "verify orchestrator run and precompute selection" {
-      notes "Admission and precompute require the same campaign workflow, exact SHA and attempt, an unexpired pre-agent artifact, an eligible worker and a selected target with no mode escalation. Manual staged debug is separately authorized."
+      notes "Admission and precompute require the same campaign workflow and attempt at an unchanged governing revision, an unexpired pre-agent artifact, an eligible worker and a selected target with no mode escalation. Manual staged debug is separately authorized."
     }
     control.worker -> targetRepo "analyze only the dispatched target" {
       notes "Redirected, archived, disabled, or incompletely observed repositories block execution."

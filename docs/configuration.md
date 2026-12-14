@@ -437,15 +437,18 @@ Non-debug campaign workers require verified dispatch provenance, not just
 well-formed correlation inputs. The control repository's job-scoped
 `GITHUB_TOKEN` (`Actions: read`) reads the orchestrator run/attempt and its
 `cao-control-precompute` artifact during admission and again during precompute.
-The orchestrator path is `.github/workflows/<campaign>.lock.yml`; its commit
-must match the worker's `github.workflow_sha`. The pre-agent artifact must be
+The orchestrator path is `.github/workflows/<campaign>.lock.yml`. Workers are
+dispatched to the default branch, so the worker's `github.workflow_sha` may be
+newer than the orchestrator's commit. It must equal or descend from that commit,
+and `.github/workflows/cao.json`, the worker's lock file and
+`.github/workflows/shared/` must be unchanged between the two. The pre-agent artifact must be
 unexpired, authorized, ready, bound to that run/attempt and policy revision,
 list the worker as eligible, and contain the target among its deterministic
 candidates. A worker may narrow, never widen, the selected candidate's mode or
 worker ceiling. Explicit per-target mode overrides remain effective.
 
-Missing, expired, ambiguous or mismatched evidence denies activation; worker
-dispatch from a different policy commit is not accepted. The one-day artifact
+Missing, expired, ambiguous or mismatched evidence denies activation; a worker
+whose policy, workflow or shared control changed after selection is not accepted. The one-day artifact
 retention bounds this verification window. Start a new orchestrator run when
 evidence has expired or an old run attempt's artifact cannot be reused.
 The separately authorized manual `debug` path remains staged and rejects
