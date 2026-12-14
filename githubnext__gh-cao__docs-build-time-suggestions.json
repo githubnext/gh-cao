@@ -1,20 +1,7 @@
 {
   "source_sha": "e23df40554c922b619bbef4d6a543db8744de35d",
-  "next_category": "Astro documentation generation",
+  "next_category": "reusable dashboard generation",
   "evaluations": [
-    {
-      "evaluated_at": "2026-12-14T10:51:49Z",
-      "worker_run_id": "49268825354",
-      "correlation_id": "49268066385-6117",
-      "category": "Astro documentation generation",
-      "evidence_run_ids": [
-        "49220111706",
-        "49197324037",
-        "49196875470"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (Astro documentation generation; verdict unchanged). Window 49220111706 .. 48901527734 (latest 20 completed docs.yml runs; 14 success; cancelled excluded; no failures; no in-p"
-    },
     {
       "evaluated_at": "2026-12-14T11:20:06Z",
       "worker_run_id": "49273834946",
@@ -651,6 +638,31 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (dependency installation and caching; source e23df40, one commit ahead of bafb258 touching only gh-aw SelfCare files, no docs.yml trigger path). Window 49371757970 .. 48936473387 (latest 20 completed docs.yml runs; 15 success; cancelled excluded 49352551716, 49352433891, 49197208844, 49197081810, 49197010658; no failures; no in-progress or queued run). Dep phase (setup-node+install+post+setup-go+Playwright) median 62 s p90 663 = 9.5 pct of exec median 655; install 11 s, setup-node 3 s, setup-go 8 s, Playwright median 38 s p90 646. Root lock cache key b43f8e33 live (lastAccessed 2026-12-14T20:43Z); no lock change in window. 60 s gate needs whole-phase removal (unsafe); 15 pct gate 98.25 s unmet. Playwright tail unexplained (job logs 403 DIFC); watch only. Open #22341 is capture-gate only, not duplicated."
+    },
+    {
+      "evaluated_at": "2026-12-14T21:18:31Z",
+      "worker_run_id": "49394669762",
+      "correlation_id": "49393750516-6148",
+      "category": "Astro documentation generation",
+      "evidence_run_ids": [
+        "49371757970",
+        "49352870989",
+        "49352343314",
+        "49220111706",
+        "49197324037",
+        "49196875470",
+        "49071808102",
+        "48995000705",
+        "48992077957",
+        "48987408060",
+        "48987363378",
+        "48955669657",
+        "48955561703",
+        "48946222763",
+        "48936473387"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (Astro documentation generation; source e23df40 = HEAD = source_sha; e23df40 is one commit ahead of bafb258 and touches only self-care gh-aw files, scripts/check-gh-aw-versions.mjs, scripts/compile-self-care-gh-aw-main.mjs, self-care/gh-aw-main-locks.json and a unit test, with no docs.yml trigger path and docs:build unchanged). Window 49371757970 .. 48936473387 (latest 20 completed docs.yml runs; 15 success; cancelled excluded 5: 49352551716, 49352433891, 49197208844, 49197081810, 49197010658; no failures; no in-progress run). Build documentation median 19 s (p90 23, min 16, max 24, n 15) = 2.9 pct of exec median 655 s; removing the whole step would save at most 19 s, below the 60 s and 98.25 s gates, and the Astro output cannot be reused across commits (PUBLIC_PAGES_BUILD_COMMIT). Newest run 49371757970 Build documentation 18 s spot-checked against stored row."
     }
   ],
   "docs_cache_model": {
@@ -1503,11 +1515,11 @@
     "spot_check": "46583838322 Build documentation 05:34:20-05:34:35Z"
   },
   "astro_category_last_checked": {
-    "evaluated_at": "2026-12-14T19:36:32Z",
-    "worker_run_id": "49373512824",
-    "correlation_id": "49372418293-6143",
-    "source_sha": "bafb258",
-    "result": "complete, not actionable (Astro documentation generation; source bafb258; compare 93d4086...bafb258 is 1 commit touching only compile scripts and package.json compile lines, docs:build unchanged). Window 49371757970 .. 48936473387 (latest 20 completed docs.yml runs; 15 success; cancelled excluded 5; no failures; no in-progress run). Build documentation median 19 s (p90 23, min 16, max 24, n 15) = "
+    "evaluated_at": "2026-12-14T21:18:31Z",
+    "worker_run_id": "49394669762",
+    "correlation_id": "49393750516-6148",
+    "source_sha": "e23df40",
+    "result": "complete, not actionable (Astro documentation generation; source e23df40 = HEAD; window 49371757970 .. 48936473387; 15 success, 5 cancelled excluded, 0 failures; Build documentation median 19 s = 2.9 pct of exec median 655 s; full removal saves at most 19 s, below 60 s and 98.25 s gates)"
   },
   "reliability_blocker_latest": {
     "observed_at": "2026-12-02T12:34:15Z",
