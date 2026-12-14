@@ -365,7 +365,7 @@ rubric: 1
 ranked: 2026-12-12
 fix: Use data-stories §8 flow; retitle Workers receive one envelope and cannot dispatch.
 
-### From campaign MVP to governed control plane {#cao-timeline}
+### Campaigns at the center, bounds built around them {#cao-timeline}
 
 #### Frozen
 
@@ -373,36 +373,36 @@ Existing intro band slide, kept as is at the author's request; change it only on
 
 #### Summary
 
-Five public Git milestones trace CAO from working campaigns on native gh aw to runs checked before agents start. A subordinate vertical history rail selects the milestone; a persistent two-column AT CREATION versus NOW comparison states the change in words. One dominant diagram shows workflows importing control.md, an orchestrator workflow dispatching one separate worker run per target, safe outputs reaching target repositories, governance outside the execution path, and optional evidence views and hosting kept secondary.
+Five public Git milestones trace CAO from working campaigns on native gh aw to runs checked before agents start. One stable, neutral campaign core stays at the center in every frame: workflows import control.md, an orchestrator run dispatches separate worker runs, one per target, and declared safe outputs reach target repositories. Each milestone adds one labelled layer around that core: blue governance that checks each role's run independently, and amber optional layers outside it that add no authority. A subordinate vertical history rail selects the milestone.
 
 #### Keywords
 
-CAO, project history, timeline, architecture, component diagram, campaigns, orchestrator, worker, control.md, policy, admission, authority, gh-aw, dashboards, hosting
+CAO, project history, timeline, architecture, layers, campaigns, orchestrator, worker, control.md, governance, policy, admission, authority, gh-aw, dashboards, hosting
 
 #### Captions
 
 - Where did CAO start?
-- With working campaigns on native gh aw, each workflow importing control.md. The handoff is the same today: an orchestrator workflow dispatches a separate worker run per target, and declared safe outputs reach target repositories.
-- What changed after that?
-- Every run is now checked before its agent starts. September added admission. October added a role-independent authority kernel that can only narrow. Both govern each run; they are not extra stops between orchestrator and worker.
-- And where does it stand today?
-- Each worker revalidates its one admitted target. Dashboards read evidence; hosted starts face the same admission and cannot widen authority. December's Azure milestone is an offline bundle to review before a separate deployment, not proof of deployment.
+- With working campaigns on native gh aw, each workflow importing control.md. An orchestrator run dispatches a separate worker run per target, and declared safe outputs reach target repositories. That pattern stays at the center of the picture.
+- What was built around it?
+- Governance. September added admission before each agent starts; October added an authority envelope that can only narrow. Both check each role's run on its own; they are not extra stops between orchestrator and worker.
+- And what sits outside?
+- Optional layers that add no authority. Dashboard Language reads run evidence. December's Azure milestone generates an offline bundle to review before a separate deployment, and hosted starts face the same admission.
 
 #### Reading
 
 [
-  {"type": "text", "text": "The left history rail is explicitly labelled history, not execution. Five evenly spaced milestones preserve real UTC commit dates: July 16 campaigns, September 1 Dashboard Language, September 2 admission, October 21 narrow-only authority, and December 6 generated Azure topology. Core milestones have green diamond markers; optional layers have grey round markers. Back, Next and Play select a milestone, synchronize its highlighted card with the changed diagram component, and show one plain-language consequence above the diagram. Even spacing shows order, not elapsed time; dates record first-parent main commits, not strict product phases or general availability. Public links preserve the selected commit and the full history scope."},
-  {"type": "text", "text": "Two persistent text panels head the architecture view: AT CREATION, July 16, reads Working campaigns on native gh aw; NOW, outlined in green, reads Every run checked before agents start. Below, one dominant diagram shows the selected milestone. A control-repository boundary holds a control.md file chip with a file icon, labelled imported by workflows; it is a file, not a service. Two governance boxes, Admission before agent starts and Authority can only narrow, are labelled per-run checks, not execution steps. Below them, an Orchestrator workflow box selects eligible targets and dispatches, one run per target, to a separate Worker workflows box; each worker handles one admitted target and, once admission exists, revalidates before its agent. A safe outputs arrow reaches Target repositories outside the control repository. A dashed optional zone, labelled no added authority, holds Dashboard Language reading evidence, the undated note Hosted starts: same admission, and the Azure offline bundle. The selected milestone's component is outlined at full weight; unchanged context is subdued, and dashed cards mark capabilities added later rather than the first existence of dashboards or hosting. On December 6 the consequence reads Azure hosting becomes an offline bundle to review. No continuously moving tokens animate the execution path."}
+  {"type": "text", "text": "The left history rail is explicitly labelled history, not execution. Five evenly spaced milestones preserve real UTC commit dates: July 16 campaigns, September 1 Dashboard Language, September 2 admission, October 21 narrow-only authority, and December 6 generated Azure topology. The rail marker shape and colour match the layer each milestone adds: a neutral square for the campaign core, blue diamonds for governance, amber dashed circles for optional layers. A legend repeats the three layers. Back, Next and Play select a milestone, synchronize its highlighted card and source link, and show a SELECTED date label with one plain-language consequence above the diagram. Even spacing shows order, not elapsed time; dates record first-parent main commits, not availability phases."},
+  {"type": "text", "text": "The diagram's centre is a neutral boundary labelled CAMPAIGN, CONTROL REPO that never moves, dims or changes shape. It holds a control.md file chip with a file icon, labelled imported by workflows; an Orchestrator run box that selects targets; a dispatches arrow, 1 run per target, to a stack of Worker runs cards, separate runs, one target each; and a declared safe outputs arrow leaving the boundary to Target repositories, which receive outputs only. On July 16 the core stands alone. September 1 adds a dashed amber OPTIONAL band below, labelled no added authority, with a Dashboard Language card that reads run evidence. September 2 draws a blue GOVERNANCE frame around the core, labelled checks each run, each role, with Admitted before agent tied to the orchestrator and Revalidated before agent tied to the worker. October 21 adds Envelope: only narrows and Narrower: one target beneath them. December 6 adds an amber Azure offline bundle card, reviewed before deploying, whose arrow points up to the governance frame with the note Hosted starts face the same admission. Each newly added layer is drawn at heavier weight; earlier layers stay, so the picture accumulates. No moving tokens animate the execution path."}
 ]
 
 #### Visualization
 
 slide-type: data
 analytical-intent: temporal, flow
-narrative-pattern: contrast
+narrative-pattern: accumulation
 techniques: flow-diagram, timeline
 composition: juxtaposed
-animation: staged-transition
+animation: progressive-reveal
 devices: direct-labels, annotation, highlight
 
 #### Evidence
