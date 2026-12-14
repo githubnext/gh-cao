@@ -82,6 +82,10 @@ export function ensureCleanSource(directory, { noEmit = false } = {}) {
   }
 }
 
+export function removeLegacyCacheHooksDir(cacheDirectory) {
+  rmSync(path.join(cacheDirectory, ".no-hooks"), { recursive: true, force: true });
+}
+
 function prepareSource({ ref, source, noEmit }) {
   if (source) {
     const directory = path.resolve(source);
@@ -92,14 +96,15 @@ function prepareSource({ ref, source, noEmit }) {
     return directory;
   }
   const directory = path.join(root, ".tmp", "gh-aw-main");
-  // Avoid git-lfs hooks installed by the clone; the compiler build needs neither.
-  const git = ["-c", `core.hooksPath=${path.join(directory, ".no-hooks")}`];
+  // Place the empty hooks dir beside the clone so git-lfs hook writes never dirty the working tree.
+  const git = ["-c", `core.hooksPath=${path.join(root, ".tmp", "gh-aw-main-no-hooks")}`];
   if (!existsSync(path.join(directory, ".git"))) {
     mkdirSync(path.dirname(directory), { recursive: true });
     run("git", [...git, "clone", "--filter=blob:none", "--no-checkout", GH_AW_REPOSITORY, directory], { env: GIT_ENV });
   }
   run("git", [...git, "-C", directory, "fetch", "--tags", "--force", GH_AW_REPOSITORY, ref], { env: GIT_ENV });
   run("git", [...git, "-C", directory, "checkout", "--detach", "--force", "FETCH_HEAD"], { env: GIT_ENV });
+  removeLegacyCacheHooksDir(directory);
   ensureCleanSource(directory, { noEmit });
   return directory;
 }
