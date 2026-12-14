@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"encoding/pem"
 	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -167,5 +168,42 @@ func TestCheckAppKeyFile(t *testing.T) {
 	}
 	if _, err := checkAppKeyFile(filepath.Join(t.TempDir(), "missing.pem"), "", ""); err == nil {
 		t.Fatal("missing file must fail")
+	}
+}
+
+func TestWriteAppKeyCheckReport(t *testing.T) {
+	key, err := rsa.GenerateKey(rand.Reader, 2048)
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(t.TempDir(), "key.pem")
+	content := pem.EncodeToMemory(&pem.Block{Type: "RSA PRIVATE KEY", Bytes: x509.MarshalPKCS1PrivateKey(key)})
+	if err := os.WriteFile(path, content, 0600); err != nil {
+		t.Fatal(err)
+	}
+
+	var out bytes.Buffer
+	if err := writeAppKeyCheckReport(t.Context(), &out, path, "", ""); err != nil {
+		t.Fatal(err)
+	}
+	var report githubapp.KeyCheck
+	if err := json.Unmarshal(out.Bytes(), &report); err != nil || report.Bits != 2048 || len(report.PublicKeySHA256) != 64 {
+		t.Fatalf("report = %+v, %v", report, err)
+	}
+
+	out.Reset()
+	if err := writeAppKeyCheckReport(t.Context(), &out, filepath.Join(t.TempDir(), "missing.pem"), "", ""); err == nil || out.Len() != 0 {
+		t.Fatalf("invalid key produced a report: %q, %v", out.String(), err)
+	}
+
+	canceled, cancel := context.WithCancel(t.Context())
+	cancel()
+	out.Reset()
+	if err := writeAppKeyCheckReport(canceled, &out, path, "", ""); !errors.Is(err, context.Canceled) || out.Len() != 0 {
+		t.Fatalf("canceled check emitted a report: %q, %v", out.String(), err)
+	}
+
+	if err := writeAppKeyCheckReport(t.Context(), failingWriter{}, path, "", ""); !errors.Is(err, io.ErrClosedPipe) {
+		t.Fatalf("write failure not returned: %v", err)
 	}
 }
