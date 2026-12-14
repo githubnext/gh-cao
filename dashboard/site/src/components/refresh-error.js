@@ -91,13 +91,19 @@ export function renderDashboardCurrentStatus(snapshot, { refreshing = false, fai
     mobilePopup: true,
     signal: scope.signal
   });
+  // A hosted dashboard stays mounted across its first refresh, so this indicator is not re-rendered when the
+  // refresh settles. Follow the shared refresh lifecycle so a refresh that started cached stops spinning.
+  const livePhase = derived(() => {
+    return refreshing && dashboardDataStatus.get().phase === 'ready' ? 'ready' : phase;
+  }, { signal: scope.signal });
   const presentation = derived(() => {
     const limited = isDashboardRateLimited();
+    const currentPhase = livePhase.get();
     if (failed || limited) return {
-      ...dataStatusPresentation(phase, snapshot, limited),
+      ...dataStatusPresentation(currentPhase, snapshot, limited),
       icon: 'stop', tone: 'danger'
     };
-    if (!configuration) return dataStatusPresentation(phase, snapshot, limited);
+    if (!configuration) return dataStatusPresentation(currentPhase, snapshot, limited);
     const latest = freshness.get();
     const collection = health.get();
     const row = collection?.metadata?.availability !== 'unavailable' ? collection?.rows?.[0] : undefined;
@@ -123,7 +129,7 @@ export function renderDashboardCurrentStatus(snapshot, { refreshing = false, fai
       icon: 'alert', tone: 'attention', label: 'Data ingestion is recovering',
       detail: 'Collection reports queued or in-flight ingestion work. Check Ingestion for progress.'
     };
-    if (refreshing) return dataStatusPresentation(phase, snapshot, limited);
+    if (currentPhase === 'cached') return dataStatusPresentation(currentPhase, snapshot, limited);
     if (timestamp === null || timestamp > clock.get() || (remote && configuration['health-source'] && (row?.configured !== true || row.health !== 'healthy'))) return {
       icon: 'question', tone: 'muted', label: 'Data ingestion status is unknown',
       detail: timestamp === null || timestamp > clock.get()
