@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/githubnext/gh-cao/server/internal/inputlimits"
+	"github.com/githubnext/gh-cao/server/internal/secretvault"
 )
 
 // HTTPDoer is the minimal client interface Resolve needs, satisfied by
@@ -31,6 +32,9 @@ type Options struct {
 	HTTPClient HTTPDoer
 	// Env resolves secret names and input-limit overrides. Defaults to os.LookupEnv.
 	Env EnvLookup
+	// Vault resolves registry credentials when non-nil, enforcing hosted vault
+	// custody when configured in ModeHosted.
+	Vault *secretvault.Resolver
 	// Now supplies the current time for GitHub App JWT minting. Defaults to time.Now.
 	Now func() time.Time
 }

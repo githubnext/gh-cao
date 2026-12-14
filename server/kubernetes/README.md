@@ -200,6 +200,11 @@ bash server/kubernetes/local.sh serve /private/path/to/oauth.env
 bash server/kubernetes/local.sh forward
 ```
 
+`local.sh` stores OAuth, session, webhook, and PostgreSQL credentials in
+Kubernetes Secrets projected as read-only `0440` files under
+`/var/run/secrets/cao` (`CAO_SECRET_VAULT_DIR`), never container environment
+variables.
+
 Trust the generated development CA in your browser/OS **only by explicit
 operator action**, then visit **https://localhost:8443**. The helper does not
 modify your trust store. On macOS, if you choose to trust this CA, add it to your

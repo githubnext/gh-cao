@@ -2,9 +2,7 @@ package server
 
 import (
 	"context"
-	"encoding/base64"
 	"errors"
-	"fmt"
 	"io"
 	"log"
 	"net/url"
@@ -16,6 +14,7 @@ import (
 	"github.com/githubnext/gh-cao/server/internal/githubapp"
 	"github.com/githubnext/gh-cao/server/internal/hostedcli"
 	"github.com/githubnext/gh-cao/server/internal/operational"
+	"github.com/githubnext/gh-cao/server/internal/secretvault"
 )
 
 // HostedCLIConfigFromEnv builds the admission configuration enabled by
@@ -83,7 +82,12 @@ func NewHostedCLIExecutorFromEnv(ctx context.Context, options HostedCLIExecutorO
 	if err != nil || appID <= 0 {
 		return nil, errors.New("hosted CLI execution requires CAO_HOSTED_CLI_APP_ID as a positive GitHub App identifier")
 	}
-	privateKey, err := privateKeyFromEnv("CAO_HOSTED_CLI_PRIVATE_KEY", "hosted CLI execution")
+	vault := secretvault.HostedFromEnv()
+	privateKey, _, err := vault.ResolveRequiredBytes(ctx, secretvault.Spec{
+		Name:               "CAO_HOSTED_CLI_PRIVATE_KEY",
+		AllowBase64Env:     "CAO_HOSTED_CLI_PRIVATE_KEY_BASE64",
+		DirectoryFileNames: []string{"CAO_HOSTED_CLI_PRIVATE_KEY", "hosted-cli-private-key.pem"},
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -142,7 +146,7 @@ func newHostedCLIExecutor(ctx context.Context, queues operational.CLICommandQueu
 		return nil, err
 	}
 	auditLog = auditLog.WithStore(auditStore)
-	revocations, err := hostedCLIRevocationsFromEnv(revocationQueue)
+	revocations, err := hostedCLIRevocationsFromEnv(ctx, secretvault.HostedFromEnv(), revocationQueue)
 	if err != nil {
 		return nil, err
 	}
@@ -180,32 +184,4 @@ func gitHubHost(apiURL string) (string, error) {
 		return "github.com", nil
 	}
 	return strings.TrimPrefix(host, "api."), nil
-}
-
-// privateKeyFromEnv prefers PREFIX_FILE, then PREFIX_BASE64, then the inline
-// PREFIX value.
-func privateKeyFromEnv(prefix, purpose string) ([]byte, error) {
-	if path := strings.TrimSpace(os.Getenv(prefix + "_FILE")); path != "" {
-		// #nosec G304,G703 -- the operator explicitly configures the private-key file path.
-		content, err := os.ReadFile(path)
-		if err != nil {
-			return nil, fmt.Errorf("read %s_FILE: %w", prefix, err)
-		}
-		return content, nil
-	}
-	if encoded := strings.TrimSpace(os.Getenv(prefix + "_BASE64")); encoded != "" {
-		content, err := base64.StdEncoding.DecodeString(encoded)
-		if err != nil {
-			return nil, fmt.Errorf("decode %s_BASE64: %w", prefix, err)
-		}
-		if len(strings.TrimSpace(string(content))) == 0 {
-			return nil, fmt.Errorf("%s_BASE64 decodes to an empty private key", prefix)
-		}
-		return content, nil
-	}
-	inline := strings.TrimSpace(os.Getenv(prefix))
-	if inline == "" {
-		return nil, fmt.Errorf("%s requires %s_FILE, %s_BASE64, or %s", purpose, prefix, prefix, prefix)
-	}
-	return []byte(inline), nil
 }

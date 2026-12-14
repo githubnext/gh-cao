@@ -47,7 +47,7 @@ for the complete parameter and activation contract.
 | Private PostgreSQL Flexible Server | Canonical dashboard data and separately owned PostgreSQL operational state |
 | Separate manual provisioning job | Privileged schema provisioning isolated from the runtime |
 | Always-on collector app and manual backfill job | Continuous native collection from a read-only GitHub App; the web app only admits its signed webhooks |
-| Key Vault and managed identities | Scoped secret resolution; no secret values in reviewed policy, parameters, logs or browser payloads |
+| Key Vault and managed identities | Direct HTTPS secret resolution via `Key Vault Secrets User` RBAC (`CAO_SECRET_VAULT_URL` / `*_KEY_VAULT_SECRET_URL`); no secret values in container env vars, policy, parameters, logs or browser payloads |
 | Azure Container Registry | Operator-approved, immutable dashboard, provisioning and collector images |
 | VNet, delegated subnets and private DNS | Private database connectivity with separately verified ingress proxy peers |
 | Log Analytics | Container logs, not canonical data or evidence of application telemetry delivery |

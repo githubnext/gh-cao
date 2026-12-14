@@ -14,6 +14,7 @@ import (
 	"github.com/githubnext/gh-cao/server/internal/operational/memory"
 	"github.com/githubnext/gh-cao/server/internal/operational/postgres"
 	"github.com/githubnext/gh-cao/server/internal/redisx"
+	"github.com/githubnext/gh-cao/server/internal/secretvault"
 )
 
 func validateRedisProfile(profile HostProfile) error {
@@ -158,7 +159,7 @@ func newRedisOperationalStore(ctx context.Context, host *resolvedHostPolicy) (*r
 // NewOperationalDiagnosticsFromEnv never creates a fresh memory instance:
 // process-local live state can only be inspected inside its owning process.
 func NewOperationalDiagnosticsFromEnv(ctx context.Context) (OperationalEnvironment, operational.Store, error) {
-	host, err := loadHostPolicyFromEnv()
+	host, err := loadHostedPolicyFromEnv(ctx, secretvault.HostedFromEnv())
 	if err != nil {
 		return OperationalEnvironment{}, nil, err
 	}

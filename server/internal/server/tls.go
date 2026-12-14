@@ -5,7 +5,17 @@ import (
 	"fmt"
 	"net"
 	"strings"
+
+	"github.com/githubnext/gh-cao/server/internal/secretvault"
 )
+
+func hostedTLSPrivateKeySpec() secretvault.Spec {
+	return secretvault.Spec{
+		Name:               "CAO_TLS_PRIVATE_KEY",
+		FileEnvAliases:     []string{"CAO_TLS_KEY_FILE"},
+		DirectoryFileNames: []string{"CAO_TLS_PRIVATE_KEY", "tls.key"},
+	}
+}
 
 // normalizeListenHost extracts and normalizes the host portion of a
 // host:port listen address, stripping the brackets net.SplitHostPort leaves

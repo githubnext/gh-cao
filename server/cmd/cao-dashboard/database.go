@@ -14,6 +14,7 @@ import (
 	debuglogger "github.com/githubnext/gh-cao/server/internal/logger"
 	"github.com/githubnext/gh-cao/server/internal/operational/postgres"
 	"github.com/githubnext/gh-cao/server/internal/postgresx"
+	"github.com/githubnext/gh-cao/server/internal/secretvault"
 	"github.com/githubnext/gh-cao/server/internal/server"
 )
 
@@ -44,7 +45,7 @@ func newDatabaseAction(action string) *cobra.Command {
 		if err != nil {
 			return err
 		}
-		dsn, err := adminDatabaseURL(os.Getenv)
+		dsn, err := resolveAdminDatabaseURL(ctx, os.LookupEnv)
 		if err != nil {
 			return err
 		}
@@ -65,6 +66,35 @@ func adminDatabaseURL(getenv func(string) string) (string, error) {
 	if dsn == "" {
 		databaseLog.Printf("database administrator endpoint rejected: reason=missing")
 		return "", errors.New("CAO_DATABASE_ADMIN_URL is required; do not mount it in runtime processes")
+	}
+	return dsn, nil
+}
+
+// resolveAdminDatabaseURL resolves CAO_DATABASE_ADMIN_URL while requiring
+// secure vault custody for embedded or libpq passwords whenever targeting a
+// non-loopback PostgreSQL host.
+func resolveAdminDatabaseURL(ctx context.Context, lookup secretvault.EnvLookup) (string, error) {
+	raw, _ := lookup("CAO_DATABASE_ADMIN_URL")
+	rawTrimmed := strings.TrimSpace(raw)
+	pgHost, _ := lookup("PGHOST")
+	localTarget := (rawTrimmed != "" || strings.TrimSpace(pgHost) != "") &&
+		secretvault.IsLoopbackPostgresTarget(rawTrimmed, lookup)
+	mode := secretvault.ModeHosted
+	if localTarget {
+		mode = secretvault.ModeLocal
+	}
+	resolver := &secretvault.Resolver{
+		Mode:      mode,
+		LookupEnv: lookup,
+	}
+	dsn, _, err := resolver.ResolvePostgresDSN(ctx, "", "CAO_DATABASE_ADMIN_URL")
+	if err != nil {
+		if errors.Is(err, secretvault.ErrNotConfigured) {
+			databaseLog.Printf("database administrator endpoint rejected: reason=missing")
+			return "", errors.New("CAO_DATABASE_ADMIN_URL is required; do not mount it in runtime processes")
+		}
+		databaseLog.Printf("database administrator endpoint rejected: reason=vault_required")
+		return "", err
 	}
 	return dsn, nil
 }

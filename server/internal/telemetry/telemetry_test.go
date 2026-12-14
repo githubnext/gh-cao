@@ -6,6 +6,8 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -485,5 +487,46 @@ func TestSetResponseTraceHeadersOnlyWritesValidSpanContext(t *testing.T) {
 	}
 	if got := recorder.Header().Get(SpanIDHeader); got != spanID.String() {
 		t.Fatalf("span id header = %q, want %q", got, spanID.String())
+	}
+}
+
+func TestSetupHostedRejectsInlineOTLPHeadersAndResolvesVaultFile(t *testing.T) {
+	receiver := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer receiver.Close()
+
+	for _, name := range []string{
+		"OTEL_SDK_DISABLED",
+		"OTEL_EXPORTER_OTLP_ENDPOINT",
+		"OTEL_EXPORTER_OTLP_TRACES_ENDPOINT",
+		"OTEL_EXPORTER_OTLP_METRICS_ENDPOINT",
+		"OTEL_EXPORTER_OTLP_LOGS_ENDPOINT",
+		"OTEL_EXPORTER_OTLP_HEADERS",
+		"OTEL_EXPORTER_OTLP_TRACES_HEADERS",
+		"OTEL_EXPORTER_OTLP_METRICS_HEADERS",
+		"OTEL_EXPORTER_OTLP_LOGS_HEADERS",
+		"OTEL_EXPORTER_OTLP_HEADERS_FILE",
+	} {
+		t.Setenv(name, "")
+	}
+	t.Setenv("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT", receiver.URL+"/v1/traces")
+	t.Setenv("OTEL_EXPORTER_OTLP_HEADERS", "Authorization=Bearer inline-otel-secret")
+	if _, err := SetupHosted(t.Context(), "test"); err == nil || strings.Contains(err.Error(), "inline-otel-secret") {
+		t.Fatalf("expected SetupHosted to reject inline OTLP headers without secret disclosure, got %v", err)
+	}
+
+	headerFile := filepath.Join(t.TempDir(), "otlp.headers")
+	if err := os.WriteFile(headerFile, []byte("Authorization=Bearer%20vault-otel-secret\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("OTEL_EXPORTER_OTLP_HEADERS", "")
+	t.Setenv("OTEL_EXPORTER_OTLP_HEADERS_FILE", headerFile)
+	shutdown, err := SetupHosted(t.Context(), "test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := shutdown(t.Context()); err != nil {
+		t.Fatal(err)
 	}
 }

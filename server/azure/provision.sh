@@ -50,16 +50,25 @@ printf '%s\n%s\n' "$CAO_POSTGRES_OWNER_PASSWORD" "$CAO_POSTGRES_OWNER_PASSWORD" 
 printf '%s\n%s\n' "$CAO_POSTGRES_RUNTIME_PASSWORD" "$CAO_POSTGRES_RUNTIME_PASSWORD" |
   psql -X -q -v ON_ERROR_STOP=1 -c '\password cao_runtime_login'
 
+cred_dir=$(umask 077 && mktemp -d "${TMPDIR:-/tmp}/cao-provision.XXXXXX")
+cleanup_cred_dir() {
+  rm -rf "$cred_dir"
+}
+trap cleanup_cred_dir EXIT HUP INT TERM
+chmod 0700 "$cred_dir"
+owner_pw_file="$cred_dir/owner-password"
+(umask 077 && printf '%s' "$CAO_POSTGRES_OWNER_PASSWORD" > "$owner_pw_file")
+chmod 0400 "$owner_pw_file"
+
 export PGUSER=cao_bootstrap_login
-export PGPASSWORD="$CAO_POSTGRES_OWNER_PASSWORD"
 export PGOPTIONS='-c role=cao_owner -c search_path=cao'
 # Both libpq and pgx use PG* defaults; this URL contains no credentials.
 export CAO_DATABASE_ADMIN_URL='postgresql://'
-unset CAO_POSTGRES_OWNER_PASSWORD CAO_POSTGRES_RUNTIME_PASSWORD
-/app/cao-dashboard database bootstrap --store canonical --namespace "${CAO_DATABASE_NAMESPACE:-azure-dashboard}"
-/app/cao-dashboard database bootstrap --store operational --namespace "${CAO_OPERATIONAL_NAMESPACE:-azure-dashboard-operational}"
-psql -X -q -v ON_ERROR_STOP=1 -v schema=cao -v runtime=cao_runtime \
+unset PGPASSWORD CAO_POSTGRES_OWNER_PASSWORD CAO_POSTGRES_RUNTIME_PASSWORD
+PGPASSWORD_FILE="$owner_pw_file" /app/cao-dashboard database bootstrap --store canonical --namespace "${CAO_DATABASE_NAMESPACE:-azure-dashboard}"
+PGPASSWORD_FILE="$owner_pw_file" /app/cao-dashboard database bootstrap --store operational --namespace "${CAO_OPERATIONAL_NAMESPACE:-azure-dashboard-operational}"
+PGPASSWORD=$(cat "$owner_pw_file") psql -X -q -v ON_ERROR_STOP=1 -v schema=cao -v runtime=cao_runtime \
   -v retention=cao_retention -v reader=cao_evidence -f /app/postgres/operational-grants.sql
-psql -X -q -v ON_ERROR_STOP=1 -v schema=cao -v runtime=cao_runtime \
+PGPASSWORD=$(cat "$owner_pw_file") psql -X -q -v ON_ERROR_STOP=1 -v schema=cao -v runtime=cao_runtime \
   -f /app/postgres/canonical-grants.sql
 echo 'CAO database provisioning and explicit grants complete'

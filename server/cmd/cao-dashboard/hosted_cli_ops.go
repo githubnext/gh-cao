@@ -198,7 +198,7 @@ func validateHostedCLIActor(raw string) (string, error) {
 func runHostedCLIQueueCommand(run func(context.Context, hostedCLIQueueSession) error) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	closeTelemetry, err := setupTelemetry(ctx, version, telemetry.Setup)
+	closeTelemetry, err := setupTelemetry(ctx, version, telemetry.SetupHosted)
 	if err != nil {
 		return err
 	}

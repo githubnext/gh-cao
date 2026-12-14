@@ -14,6 +14,7 @@ import (
 
 	"github.com/githubnext/gh-cao/server/internal/auditdelivery"
 	debuglogger "github.com/githubnext/gh-cao/server/internal/logger"
+	"github.com/githubnext/gh-cao/server/internal/secretvault"
 	"github.com/githubnext/gh-cao/server/internal/server"
 )
 
@@ -37,14 +38,21 @@ func newAuditDeliverCommand() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			destination, err := auditdelivery.NewHTTPDestination(os.Getenv("CAO_AUDIT_DELIVERY_URL"), os.Getenv("CAO_AUDIT_DELIVERY_TOKEN"))
-			if err != nil {
-				return err
-			}
 			ctx, stop := signal.NotifyContext(cmd.Context(), os.Interrupt, syscall.SIGTERM)
 			defer stop()
 			ctx, cancel := context.WithTimeout(ctx, *timeout)
 			defer cancel()
+			token, _, err := secretvault.HostedFromEnv().ResolveString(ctx, secretvault.Spec{
+				Name:      "CAO_AUDIT_DELIVERY_TOKEN",
+				TrimSpace: true,
+			})
+			if err != nil {
+				return err
+			}
+			destination, err := auditdelivery.NewHTTPDestination(os.Getenv("CAO_AUDIT_DELIVERY_URL"), token)
+			if err != nil {
+				return err
+			}
 			result.Stage = "source_open"
 			store, closeStore, err := server.OpenAuditReader(ctx)
 			if err != nil {

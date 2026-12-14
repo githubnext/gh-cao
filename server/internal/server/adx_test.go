@@ -53,10 +53,10 @@ func TestADXRejectsUnsupportedHostsBeforeCreatingClient(t *testing.T) {
 
 func TestADXConfigurationFailsClosedAndExplicitDisableWins(t *testing.T) {
 	t.Setenv("CAO_ADX_ENABLED", "true")
-	if _, err := resolveADXConfig(Config{}); err == nil {
+	if _, err := resolveADXConfig(t.Context(), Config{}); err == nil {
 		t.Fatal("incomplete enabled configuration accepted")
 	}
-	config, err := resolveADXConfig(Config{ADX: &adxingest.Config{}})
+	config, err := resolveADXConfig(t.Context(), Config{ADX: &adxingest.Config{}})
 	if err != nil || config.Enabled {
 		t.Fatal("explicit disabled configuration did not override environment")
 	}

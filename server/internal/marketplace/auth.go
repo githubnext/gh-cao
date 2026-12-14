@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/githubnext/gh-cao/server/internal/logger"
+	"github.com/githubnext/gh-cao/server/internal/secretvault"
 )
 
 var authLog = logger.New("cao:marketplace:auth")
@@ -25,11 +26,37 @@ var authLog = logger.New("cao:marketplace:auth")
 // without mutating process state.
 type EnvLookup func(name string) (string, bool)
 
-func secretValue(env EnvLookup, name, field string) (string, error) {
+func secretValue(ctx context.Context, opts Options, name, field string, isSecretMaterial bool) (string, error) {
 	if !secretNamePattern.MatchString(name) {
 		return "", fmt.Errorf("%s secret must reference an environment variable name", field)
 	}
-	value, ok := env(name)
+	if opts.Vault != nil {
+		resolver := opts.Vault
+		if !isSecretMaterial {
+			// App IDs and Installation IDs are non-secret numeric GitHub identifiers
+			// that may be supplied via either the secret vault or environment variables.
+			copyResolver := *opts.Vault
+			copyResolver.Mode = secretvault.ModeLocal
+			resolver = &copyResolver
+		}
+		if resolver.LookupEnv == nil && opts.Env != nil {
+			copyResolver := *resolver
+			copyResolver.LookupEnv = secretvault.EnvLookup(opts.Env)
+			resolver = &copyResolver
+		}
+		value, _, err := resolver.ResolveString(ctx, secretvault.Spec{
+			Name:      name,
+			TrimSpace: true,
+		})
+		if err != nil {
+			return "", fmt.Errorf("%s secret is unavailable: %w", field, err)
+		}
+		if value == "" {
+			return "", fmt.Errorf("%s secret is unavailable", field)
+		}
+		return value, nil
+	}
+	value, ok := opts.env()(name)
 	if !ok || value == "" {
 		return "", fmt.Errorf("%s secret is unavailable", field)
 	}
@@ -52,7 +79,7 @@ func resolveRegistryToken(ctx context.Context, registry Registry, opts Options) 
 	case "", AuthNone:
 		return "", nil
 	case AuthPAT:
-		return secretValue(opts.env(), registry.Auth.Secret, "registry PAT")
+		return secretValue(ctx, opts, registry.Auth.Secret, "registry PAT", true)
 	case AuthGitHubApp:
 		return exchangeGitHubAppToken(ctx, registry, opts)
 	default:
@@ -75,15 +102,15 @@ func authTypeLabel(authType AuthType) AuthType {
 // through opts.httpClient()) so the exchange is testable with a fake GitHub
 // server without exercising registryToken's other auth branches.
 func exchangeGitHubAppToken(ctx context.Context, registry Registry, opts Options) (string, error) {
-	appID, err := secretValue(opts.env(), registry.Auth.AppIDSecret, "registry GitHub App id")
+	appID, err := secretValue(ctx, opts, registry.Auth.AppIDSecret, "registry GitHub App id", false)
 	if err != nil {
 		return "", err
 	}
-	privateKey, err := secretValue(opts.env(), registry.Auth.PrivateKeySecret, "registry GitHub App private key")
+	privateKey, err := secretValue(ctx, opts, registry.Auth.PrivateKeySecret, "registry GitHub App private key", true)
 	if err != nil {
 		return "", err
 	}
-	installationID, err := secretValue(opts.env(), registry.Auth.InstallationIDSecret, "registry GitHub App installation id")
+	installationID, err := secretValue(ctx, opts, registry.Auth.InstallationIDSecret, "registry GitHub App installation id", false)
 	if err != nil {
 		return "", err
 	}

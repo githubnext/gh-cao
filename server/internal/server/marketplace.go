@@ -16,6 +16,7 @@ import (
 	"github.com/githubnext/gh-cao/server/internal/model"
 	"github.com/githubnext/gh-cao/server/internal/operational"
 	"github.com/githubnext/gh-cao/server/internal/query"
+	"github.com/githubnext/gh-cao/server/internal/secretvault"
 )
 
 var marketplaceLog = logger.New("cao:marketplace")
@@ -102,13 +103,15 @@ func (c storeMarketplaceCache) Set(ctx context.Context, registryID, generation s
 // missing or invalid policy degrades to an empty, "unavailable" source rather
 // than failing the whole query, matching how every other source responds to
 // missing data.
-func marketplaceSource(ctx context.Context, store operational.Cache, generation string) model.Source {
+func marketplaceSource(ctx context.Context, store operational.Cache, generation string, hosted bool) model.Source {
 	config, err := marketplace.LoadConfigFile(marketplacePolicyPath())
 	if err != nil {
 		marketplaceLog.PrintfContext(ctx, "marketplace policy unavailable")
 		return marketplaceUnavailableSource()
 	}
-	result := marketplace.Resolve(ctx, config, generation, storeMarketplaceCache{store: store}, marketplace.Options{})
+	result := marketplace.Resolve(ctx, config, generation, storeMarketplaceCache{store: store}, marketplace.Options{
+		Vault: secretvault.ForMode(hosted),
+	})
 	return marketplaceResultSource(ctx, result)
 }
 

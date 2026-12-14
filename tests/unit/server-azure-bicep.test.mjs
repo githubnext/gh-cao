@@ -17,7 +17,7 @@ const web = between('dashboard := withOperationalLimits(image("dashboard"', '// 
 const collector = between('collector := func(name string', 'if profile == profileFullAzure');
 const provision = between('provision := withOperationalLimits(image("db-provision"', '// Public web process');
 
-test('Container Apps runs only the hosted Go runtime with at least one replica', () => {
+test('Container Apps runs only the hosted Go runtime with at least one replica and Key Vault URL custody', () => {
   assert.match(web, /"serve-hosted"/);
   assert.match(web, /"--operational-store", "postgres"/);
   assert.match(web, /TargetPort: ptr\(publishDashboardPort\)/);
@@ -26,15 +26,35 @@ test('Container Apps runs only the hosted Go runtime with at least one replica',
   assert.match(publish, /func alwaysOn\([^\n]+\) \{\s*_\s*=\s*app\.ConfigureScale\(&aspire\.AzureContainerAppScaleConfig\{\s*MinReplicas:\s*ptr\(1\)/);
   assert.match(web, /"CAO_COLLECT_ADMIT_ONLY", "true"/);
   assert.match(web, /"CAO_COLLECT_NATIVE", "true"/);
-  assert.match(web, /"CAO_POSTGRES_URL", webVault\.secret\(/);
-  for (const name of ['CAO_COLLECT_PRIVATE_KEY', 'CAO_DATABASE_ADMIN_URL', 'CAO_POSTGRES_OWNER_PASSWORD', 'CAO_POSTGRES_RUNTIME_PASSWORD', 'CAO_EXTERNAL_INGESTION']) {
+  assert.match(web, /"CAO_GITHUB_CLIENT_SECRET_KEY_VAULT_SECRET_URL", webVault\.secretURL\(/);
+  assert.match(web, /"CAO_SESSION_SECRET_KEY_VAULT_SECRET_URL", webVault\.secretURL\(/);
+  assert.match(web, /"CAO_GITHUB_WEBHOOK_SECRET_KEY_VAULT_SECRET_URL", webVault\.secretURL\(/);
+  assert.match(web, /"CAO_POSTGRES_URL_KEY_VAULT_SECRET_URL", webVault\.secretURL\(/);
+  assert.match(web, /WithKeyVaultRoleAssignments\(webVault\.resource/);
+  for (const name of [
+    'CAO_GITHUB_CLIENT_SECRET',
+    'CAO_SESSION_SECRET',
+    'CAO_GITHUB_WEBHOOK_SECRET',
+    'CAO_POSTGRES_URL',
+    'CAO_COLLECT_PRIVATE_KEY',
+    'CAO_COLLECT_PRIVATE_KEY_KEY_VAULT_SECRET_URL',
+    'CAO_DATABASE_ADMIN_URL',
+    'CAO_POSTGRES_OWNER_PASSWORD',
+    'CAO_POSTGRES_RUNTIME_PASSWORD',
+    'CAO_EXTERNAL_INGESTION',
+  ]) {
     assert.doesNotMatch(web, new RegExp(`"${name}"`));
   }
   assert.doesNotMatch(publish, /Microsoft\.Web\/|FUNCTIONS_WORKER_RUNTIME|AzureWebJobsStorage/);
 });
 
-test('Continuous collection runs as a separate always-on app with a manual backfill job', () => {
-  assert.match(collector, /"CAO_COLLECT_PRIVATE_KEY", privateKey/);
+test('Continuous collection runs as a separate always-on app with a manual backfill job and Key Vault URL custody', () => {
+  assert.match(collector, /"CAO_POSTGRES_URL_KEY_VAULT_SECRET_URL", collectorURL/);
+  assert.match(collector, /"CAO_COLLECT_PRIVATE_KEY_KEY_VAULT_SECRET_URL", privateKey/);
+  assert.match(collector, /WithKeyVaultRoleAssignments\(collectorVault\.resource/);
+  for (const name of ['CAO_POSTGRES_URL', 'CAO_COLLECT_PRIVATE_KEY']) {
+    assert.doesNotMatch(collector, new RegExp(`"${name}"`));
+  }
   assert.match(collector, /"CAO_COLLECT_WINDOW_DAYS", publishCollectWindowDays/);
   assert.match(publish, /publishCollectWindowDays\s+= "7"/);
   assert.doesNotMatch(collector, /WithHttpEndpoint|WithExternalHttpEndpoints/);
@@ -42,12 +62,14 @@ test('Continuous collection runs as a separate always-on app with a manual backf
   assert.match(publish, /collector\("backfill", \[\]string\{"backfill",[^\n]*\n\s*PublishAsAzureContainerAppJob\(\)/);
 });
 
-test('Provisioning is a manual job with its own vault and credential scope', () => {
+test('Provisioning is a manual job with its own vault, credential scope, and confined bootstrap password file', () => {
   assert.match(provision, /PublishAsAzureContainerAppJob\(\)/);
   for (const secret of ['cao-postgres-runtime-url-admin', 'cao-postgres-runtime-url-owner-password', 'cao-postgres-runtime-url-runtime-password']) {
     assert.ok(provision.includes(`provisionVault.secret("${secret}"`), secret);
     assert.ok(!web.includes(secret) && !collector.includes(secret), `${secret} leaked beyond provisioning`);
   }
+  assert.match(provisionScript, /unset PGPASSWORD CAO_POSTGRES_OWNER_PASSWORD CAO_POSTGRES_RUNTIME_PASSWORD/);
+  assert.match(provisionScript, /PGPASSWORD_FILE="\$owner_pw_file" \/app\/cao-dashboard database bootstrap/);
   assert.match(publish, /newPublishVault\(builder, "provision-vault"\)/);
   assert.match(publish, /newPublishVault\(builder, "web-vault"\)/);
   assert.match(publish, /newPublishVault\(builder, "collector-vault"\)/);

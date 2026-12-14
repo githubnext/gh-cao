@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/githubnext/gh-cao/server/internal/secretvault"
 	"github.com/githubnext/gh-cao/server/internal/tokenbroker"
 )
 
@@ -26,16 +27,36 @@ func tokenBrokerConfigFromEnv() (*tokenbroker.Config, error) {
 	if enabled != "true" {
 		return nil, errors.New("CAO_TOKEN_BROKER_ENABLED must be true or false")
 	}
+	if strings.TrimSpace(os.Getenv(prefix+"PRIVATE_KEY")) != "" ||
+		strings.TrimSpace(os.Getenv(prefix+"PRIVATE_KEY_BASE64")) != "" {
+		return nil, errors.New("token broker private key must reside in Azure Key Vault")
+	}
 	appID, appErr := strconv.ParseInt(os.Getenv(prefix+"APP_ID"), 10, 64)
 	installationID, installationErr := strconv.ParseInt(os.Getenv(prefix+"INSTALLATION_ID"), 10, 64)
 	if appErr != nil || installationErr != nil || appID <= 0 || installationID <= 0 {
 		return nil, errors.New("token broker requires positive App and installation IDs")
 	}
+	secretURL := strings.TrimSpace(os.Getenv(prefix + "KEY_VAULT_SECRET_URL"))
+	if secretURL == "" {
+		vaultURL := strings.TrimSpace(os.Getenv(secretvault.VaultURLEnv))
+		secretName := strings.TrimSpace(os.Getenv(prefix + "SECRET_NAME"))
+		if vaultURL != "" && secretName != "" {
+			built, err := secretvault.BuildKeyVaultSecretURL(vaultURL, secretName)
+			if err != nil {
+				return nil, err
+			}
+			secretURL = built
+		}
+	}
+	clientID := strings.TrimSpace(os.Getenv(prefix + "MANAGED_IDENTITY_CLIENT_ID"))
+	if clientID == "" {
+		clientID = strings.TrimSpace(os.Getenv(secretvault.VaultClientIDEnv))
+	}
 	return &tokenbroker.Config{
 		Audience: os.Getenv(prefix + "URL"), PolicyFile: configuredHostPolicyPath(),
 		AppID: appID, InstallationID: installationID, OwnerID: os.Getenv(prefix + "OWNER_ID"),
-		KeyVaultSecretURL:       os.Getenv(prefix + "KEY_VAULT_SECRET_URL"),
-		ManagedIdentityClientID: os.Getenv(prefix + "MANAGED_IDENTITY_CLIENT_ID"),
+		KeyVaultSecretURL:       secretURL,
+		ManagedIdentityClientID: clientID,
 	}, nil
 }
 

@@ -12,10 +12,11 @@ import (
 	"github.com/githubnext/gh-cao/server/internal/model"
 	"github.com/githubnext/gh-cao/server/internal/operational"
 	"github.com/githubnext/gh-cao/server/internal/postgresx"
+	"github.com/githubnext/gh-cao/server/internal/secretvault"
 	"github.com/githubnext/gh-cao/server/internal/sessionexport"
 )
 
-func resolveADXConfig(config Config) (adxingest.Config, error) {
+func resolveADXConfig(ctx context.Context, config Config) (adxingest.Config, error) {
 	if config.ADX != nil {
 		resolved := *config.ADX
 		if err := resolved.Validate(); err != nil {
@@ -23,7 +24,8 @@ func resolveADXConfig(config Config) (adxingest.Config, error) {
 		}
 		return resolved, nil
 	}
-	return adxingest.FromEnv(os.Getenv)
+	hosted := config.GitHubOAuth != nil || config.HostProfile.Authentication == HostAuthenticationOAuth
+	return adxingest.FromEnvWithVault(ctx, os.Getenv, secretvault.ForMode(hosted))
 }
 
 func newADXWorker(config Config, services operational.OperationalServices, capabilities operational.Capabilities) (*adxingest.Worker, error) {

@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"crypto/tls"
 	"errors"
 	"fmt"
 	"log"
@@ -16,6 +17,7 @@ import (
 	"github.com/githubnext/gh-cao/server/internal/logger"
 	"github.com/githubnext/gh-cao/server/internal/operational"
 	"github.com/githubnext/gh-cao/server/internal/postgresx"
+	"github.com/githubnext/gh-cao/server/internal/secretvault"
 )
 
 var hostedLog = logger.New("cao:server:hosted")
@@ -44,7 +46,8 @@ func NewHostedAppFromEnv(
 	if requested != "" && requested != "redis" && requested != "memory" && requested != "postgres" {
 		return nil, errors.New("--operational-store must be redis, memory, or postgres")
 	}
-	host, err := loadHostPolicyFromEnv()
+	vault := secretvault.HostedFromEnv()
+	host, err := loadHostedPolicyFromEnv(ctx, vault)
 	if err != nil {
 		return nil, err
 	}
@@ -54,7 +57,7 @@ func NewHostedAppFromEnv(
 	if requested != "" && host.OperationalBackend != requested {
 		return nil, fmt.Errorf("--operational-store %s requires a matching reviewed control-plane.web.host policy (selected: %s)", requested, host.OperationalBackend)
 	}
-	return newHostedAppWithPolicy(ctx, host, listen, certFile, keyFile, siteDirectory, dashboardQueriesPath, databaseQueriesPath, logger, mcpEnabled, agentCatalogPath, mcpContractPath)
+	return newHostedAppWithPolicy(ctx, vault, host, listen, certFile, keyFile, siteDirectory, dashboardQueriesPath, databaseQueriesPath, logger, mcpEnabled, agentCatalogPath, mcpContractPath)
 }
 
 // NewExternallyHostedAppFromEnv builds an OAuth-protected CAO service without
@@ -65,24 +68,29 @@ func NewExternallyHostedAppFromEnv(
 	siteDirectory, dashboardQueriesPath, databaseQueriesPath string,
 	logger *log.Logger,
 ) (*App, error) {
-	host, err := loadHostPolicyFromEnv()
+	vault := secretvault.HostedFromEnv()
+	host, err := loadHostedPolicyFromEnv(ctx, vault)
 	if err != nil {
 		return nil, err
 	}
 	if host.Profile.Listener != HostListenerExternal {
 		return nil, fmt.Errorf("host target module %q does not delegate listener ownership to an external host", host.Profile.Name)
 	}
-	return newHostedAppWithPolicy(ctx, host, "", "", "", siteDirectory, dashboardQueriesPath, databaseQueriesPath, logger, false, "", "")
+	return newHostedAppWithPolicy(ctx, vault, host, "", "", "", siteDirectory, dashboardQueriesPath, databaseQueriesPath, logger, false, "", "")
 }
 
 func newHostedAppWithPolicy(
 	ctx context.Context,
+	vault *secretvault.Resolver,
 	host *resolvedHostPolicy,
 	listen, certFile, keyFile, siteDirectory, dashboardQueriesPath, databaseQueriesPath string,
 	logger *log.Logger,
 	mcpEnabled bool,
 	agentCatalogPath, mcpContractPath string,
 ) (*App, error) {
+	if vault == nil {
+		vault = secretvault.HostedFromEnv()
+	}
 	if dashboardQueriesPath == "" {
 		dashboardQueriesPath = dashboardassets.Path(siteDirectory, dashboardassets.DashboardQueries)
 	}
@@ -94,7 +102,7 @@ func newHostedAppWithPolicy(
 		return nil, err
 	}
 	sourceDirectory := strings.TrimSpace(os.Getenv("CAO_SOURCE_DIRECTORY"))
-	collector, err := CollectorConfigFromEnv()
+	collector, err := HostedCollectorConfigFromEnv(ctx, vault)
 	if err != nil {
 		return nil, err
 	}
@@ -114,9 +122,27 @@ func newHostedAppWithPolicy(
 			_ = store.Close()
 		}
 	}()
-	webhookSecret := os.Getenv("CAO_GITHUB_WEBHOOK_SECRET")
+	webhookSecret, _, err := vault.ResolveRequiredString(ctx, secretvault.Spec{
+		Name:      "CAO_GITHUB_WEBHOOK_SECRET",
+		TrimSpace: true,
+	})
+	if err != nil {
+		return nil, err
+	}
 	if len(webhookSecret) < 32 {
 		return nil, errors.New("CAO_GITHUB_WEBHOOK_SECRET must contain at least 32 characters")
+	}
+	clientSecret, _, err := vault.ResolveString(ctx, secretvault.Spec{Name: "CAO_GITHUB_CLIENT_SECRET", TrimSpace: true})
+	if err != nil {
+		return nil, err
+	}
+	sessionSecret, _, err := vault.ResolveString(ctx, secretvault.Spec{Name: "CAO_SESSION_SECRET", TrimSpace: true})
+	if err != nil {
+		return nil, err
+	}
+	previousSessionSecret, _, err := vault.ResolveString(ctx, secretvault.Spec{Name: "CAO_SESSION_SECRET_PREVIOUS", TrimSpace: true})
+	if err != nil {
+		return nil, err
 	}
 	adminUsers := splitCSV(os.Getenv("CAO_GITHUB_ADMIN_USERS"))
 	if len(adminUsers) == 0 {
@@ -131,7 +157,24 @@ func newHostedAppWithPolicy(
 		return nil, err
 	}
 	trustForwarded, trustedProxyPrefixes := hostedProxyTrust(listen, certFile, trustedProxyPrefixes)
-	postgresURL := strings.TrimSpace(os.Getenv("CAO_POSTGRES_URL"))
+	if certFile == "" && keyFile != "" {
+		return nil, errors.New("hosted TLS certificate and key must be provided together")
+	}
+	var tlsKeyPair *tls.Certificate
+	if certFile != "" {
+		pair, tlsErr := vault.LoadTLSKeyPair(ctx, certFile, keyFile, hostedTLSPrivateKeySpec())
+		if tlsErr != nil {
+			return nil, fmt.Errorf("load hosted TLS certificate: %w", tlsErr)
+		}
+		tlsKeyPair = &pair
+	}
+	postgresURL, _, err := vault.ResolvePostgresDSN(ctx, "", "CAO_POSTGRES_URL")
+	if err != nil {
+		if errors.Is(err, secretvault.ErrNotConfigured) {
+			return nil, errors.New("CAO_POSTGRES_URL is required")
+		}
+		return nil, fmt.Errorf("resolve CAO_POSTGRES_URL: %w", err)
+	}
 	if postgresURL == "" {
 		return nil, errors.New("CAO_POSTGRES_URL is required")
 	}
@@ -169,6 +212,7 @@ func newHostedAppWithPolicy(
 		Listen:                 listen,
 		CertFile:               certFile,
 		KeyFile:                keyFile,
+		TLSKeyPair:             tlsKeyPair,
 		SiteDirectory:          siteDirectory,
 		DashboardQueries:       definitions,
 		AgentCatalogPath:       agentCatalogPath,
@@ -189,11 +233,11 @@ func newHostedAppWithPolicy(
 		},
 		GitHubOAuth: &GitHubOAuthConfig{
 			ClientID:                    os.Getenv("CAO_GITHUB_CLIENT_ID"),
-			ClientSecret:                os.Getenv("CAO_GITHUB_CLIENT_SECRET"),
+			ClientSecret:                clientSecret,
 			RedirectURL:                 os.Getenv("CAO_GITHUB_REDIRECT_URL"),
 			WebURL:                      os.Getenv("CAO_GITHUB_WEB_URL"),
-			SessionSecret:               os.Getenv("CAO_SESSION_SECRET"),
-			PreviousSessionSecret:       os.Getenv("CAO_SESSION_SECRET_PREVIOUS"),
+			SessionSecret:               sessionSecret,
+			PreviousSessionSecret:       previousSessionSecret,
 			AllowedUsers:                splitCSV(os.Getenv("CAO_GITHUB_ALLOWED_USERS")),
 			AllowedOrganizations:        splitCSV(os.Getenv("CAO_GITHUB_ALLOWED_ORGS")),
 			AllowedTeams:                splitCSV(os.Getenv("CAO_GITHUB_ALLOWED_TEAMS")),
@@ -368,7 +412,7 @@ func loopbackProxyPrefixes() []netip.Prefix {
 // StoreFromEnv opens a shared operational backend for standalone collection
 // roles. Process-local stores cannot share admission authority across roles.
 func StoreFromEnv(ctx context.Context) (operational.Store, error) {
-	host, err := loadHostPolicyFromEnv()
+	host, err := loadHostedPolicyFromEnv(ctx, secretvault.HostedFromEnv())
 	if err != nil {
 		return nil, err
 	}

@@ -12,6 +12,7 @@ import (
 
 	"github.com/githubnext/gh-cao/server/internal/logger"
 	"github.com/githubnext/gh-cao/server/internal/operational/postgres"
+	"github.com/githubnext/gh-cao/server/internal/secretvault"
 	wg "github.com/githubnext/gh-cao/server/internal/webhookgateway"
 	"github.com/githubnext/gh-cao/server/internal/webhookgatewaylocal"
 )
@@ -35,12 +36,21 @@ func runLocal(ctx context.Context, options localOptions, output io.Writer) (err 
 	if strings.TrimSpace(options.namespace) == "" || options.interval < time.Second {
 		return errors.New("local simulation requires an explicit PostgreSQL namespace and a polling interval of at least one second")
 	}
-	store, err := postgres.Open(ctx, os.Getenv("CAO_POSTGRES_URL"), options.namespace, postgres.Config{})
+	localVault := secretvault.LocalFromEnv()
+	dsn, _, err := localVault.ResolvePostgresDSN(ctx, "", "CAO_POSTGRES_URL")
+	if err != nil {
+		dsn = os.Getenv("CAO_POSTGRES_URL")
+	}
+	store, err := postgres.Open(ctx, dsn, options.namespace, postgres.Config{})
 	if err != nil {
 		return err
 	}
 	defer func() { _ = store.Close() }()
-	client, err := webhookgatewaylocal.NewClient(options.apiURL, options.repository, os.Getenv("GH_TOKEN"))
+	token, _, err := localVault.ResolveString(ctx, secretvault.Spec{Name: "GH_TOKEN", TrimSpace: true})
+	if err != nil {
+		return err
+	}
+	client, err := webhookgatewaylocal.NewClient(options.apiURL, options.repository, token)
 	if err != nil {
 		return err
 	}

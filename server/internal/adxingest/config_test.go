@@ -1,9 +1,13 @@
 package adxingest
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/githubnext/gh-cao/server/internal/secretvault"
 )
 
 func testConfig() Config {
@@ -127,5 +131,58 @@ func TestFromEnvParsesEnabledConfiguration(t *testing.T) {
 	env["CAO_ADX_INTERVAL"] = "soon"
 	if _, err := FromEnv(func(name string) string { return env[name] }); err == nil {
 		t.Fatal("invalid interval accepted")
+	}
+}
+
+func TestFromEnvWithVaultRejectsInlineSecretAndResolvesConfinedFile(t *testing.T) {
+	dir := t.TempDir()
+	secretFile := filepath.Join(dir, "adx.secret")
+	if err := os.WriteFile(secretFile, []byte("vault-adx-secret\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	base := map[string]string{
+		"CAO_ADX_ENABLED":           "true",
+		"CAO_ADX_ENDPOINT":          "https://synthetic.northcentralus.kusto.windows.net",
+		"CAO_ADX_DATABASE":          "CAO",
+		"CAO_ADX_TENANT_ID":         "11111111-1111-1111-1111-111111111111",
+		"CAO_ADX_CLIENT_ID":         "22222222-2222-2222-2222-222222222222",
+		"CAO_ADX_NON_PERSONAL_DATA": "true",
+		"CAO_ADX_SINGLE_REPLICA":    "true",
+		"CAO_ADX_REPOSITORY_IDS":    "repo",
+	}
+	lookup := func(extra map[string]string) (func(string) string, secretvault.EnvLookup) {
+		merged := make(map[string]string, len(base)+len(extra))
+		for k, v := range base {
+			merged[k] = v
+		}
+		for k, v := range extra {
+			merged[k] = v
+		}
+		return func(name string) string { return merged[name] },
+			func(name string) (string, bool) {
+				v, ok := merged[name]
+				return v, ok
+			}
+	}
+
+	getenv, envLookup := lookup(map[string]string{"CAO_ADX_CLIENT_SECRET": "inline-secret-value"})
+	_, err := FromEnvWithVault(t.Context(), getenv, &secretvault.Resolver{
+		Mode:      secretvault.ModeHosted,
+		LookupEnv: envLookup,
+	})
+	if err == nil || strings.Contains(err.Error(), "inline-secret-value") {
+		t.Fatalf("expected inline hosted ADX secret rejection without disclosure, got %v", err)
+	}
+
+	getenv, envLookup = lookup(map[string]string{"CAO_ADX_CLIENT_SECRET_FILE": secretFile})
+	config, err := FromEnvWithVault(t.Context(), getenv, &secretvault.Resolver{
+		Mode:      secretvault.ModeHosted,
+		LookupEnv: envLookup,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if config.ClientSecret != "vault-adx-secret" {
+		t.Fatalf("unexpected resolved ADX client secret: %q", config.ClientSecret)
 	}
 }

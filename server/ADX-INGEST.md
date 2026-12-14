@@ -150,7 +150,7 @@ modify collection or rollout authority.
 | `CAO_ADX_DATABASE` | Existing database, ASCII letter followed by letters/digits/underscores, at most 100 characters |
 | `CAO_ADX_TENANT_ID` | Entra tenant GUID |
 | `CAO_ADX_CLIENT_ID` | Explicit application GUID |
-| `CAO_ADX_CLIENT_SECRET` | Secret-store-injected application secret |
+| `CAO_ADX_CLIENT_SECRET_KEY_VAULT_SECRET_URL` / `CAO_ADX_CLIENT_SECRET_FILE` | Hosted vault secret URL or confined secret file (`CAO_ADX_CLIENT_SECRET` is accepted only in local loopback mode, or via `CAO_SECRET_VAULT_DIR`) |
 | `CAO_ADX_REPOSITORY_IDS` | Comma-separated unique canonical repository IDs, at most 1,000 |
 | `CAO_ADX_NON_PERSONAL_DATA` | `true` only after dataset suitability approval |
 | `CAO_ADX_DATA_APPROVED` | Alternative universal approval that corpus/use and actual destination satisfy applicable terms, privacy and governance; required if the legacy non-personal-data acknowledgment is not used |

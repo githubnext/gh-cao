@@ -4,12 +4,14 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 
 	"github.com/githubnext/gh-cao/server/internal/collect"
 	"github.com/githubnext/gh-cao/server/internal/githubapp"
 	"github.com/githubnext/gh-cao/server/internal/operational"
+	"github.com/githubnext/gh-cao/server/internal/secretvault"
 	"github.com/githubnext/gh-cao/server/internal/server"
 )
 
@@ -94,12 +96,16 @@ func (d Doctor) checkCollectionSettings(context.Context) Check {
 	var keyErr error
 	if !config.AdmitOnly {
 		keySource, keyPresent, keyErr = d.privateKeySource()
+	} else if d.Hosted && (d.getenv("CAO_COLLECT_PRIVATE_KEY") != "" || d.getenv("CAO_COLLECT_PRIVATE_KEY_BASE64") != "") {
+		keySource = "inline environment variable (forbidden in hosted mode)"
+		keyErr = fmt.Errorf("hosted mode forbids inline environment secret CAO_COLLECT_PRIVATE_KEY")
 	}
+	webhookSource, webhookPresent, webhookErr := d.webhookSecretSource()
 	details := []Detail{
 		detail("appId", fmt.Sprint(appID)),
 		detail("admitOnly", fmt.Sprint(profile.admitOnly)),
 		detail("privateKey", keySource),
-		detail("webhookSecret", presence(d.getenv("CAO_GITHUB_WEBHOOK_SECRET"))),
+		detail("webhookSecret", webhookSource),
 		detail("catalogRoot", presence(d.getenv("CAO_COLLECT_CATALOG_ROOT"))),
 		detail("controlRepository", presence(d.getenv("CAO_COLLECT_CONTROL_REPOSITORY"))),
 		detail("workers", orDefault(d.getenv("CAO_COLLECT_WORKERS"), "0")),
@@ -110,9 +116,17 @@ func (d Doctor) checkCollectionSettings(context.Context) Check {
 	if keyErr != nil {
 		return Check{
 			ID: id, Area: areaCollect, Title: title, Status: StatusFail,
-			Summary: "the configured private key file is unusable: " + keyErr.Error(),
+			Summary: "the configured private key is unusable: " + keyErr.Error(),
 			Details: details,
-			Remedy:  "confirm CAO_COLLECT_PRIVATE_KEY_FILE points at a readable mounted secret",
+			Remedy:  "configure Key Vault or a confined secret mount for CAO_COLLECT_PRIVATE_KEY",
+		}
+	}
+	if webhookErr != nil {
+		return Check{
+			ID: id, Area: areaCollect, Title: title, Status: StatusFail,
+			Summary: "the configured webhook secret is unusable: " + webhookErr.Error(),
+			Details: details,
+			Remedy:  "configure Key Vault or a confined secret mount for CAO_GITHUB_WEBHOOK_SECRET",
 		}
 	}
 	// A placeholder stands in for the key: Validate only tests for presence,
@@ -128,7 +142,7 @@ func (d Doctor) checkCollectionSettings(context.Context) Check {
 			Remedy:  "correct the CAO_COLLECT_* environment before starting the collector",
 		}
 	}
-	classification := classifyCollectionSettings(d.getenv("CAO_GITHUB_WEBHOOK_SECRET") != "", profile.admitOnly, appID)
+	classification := classifyCollectionSettings(webhookPresent, profile.admitOnly, appID)
 	doctorLog.Printf("collection settings classified status=%s reason=%s", classification.status, classification.reason)
 	return Check{
 		ID: id, Area: areaCollect, Title: title, Status: classification.status,
@@ -232,16 +246,127 @@ func classifyCollectionSettings(webhookSecretPresent, admitOnly bool, appID int6
 }
 
 // privateKeySource reports where the App private key comes from without
-// reading it. The file is stat-ed, never opened.
+// reading it. Files and vault directories are stat-ed, never opened.
 func (d Doctor) privateKeySource() (label string, present bool, err error) {
-	result := resolvePrivateKeySource(
-		os.Stat,
+	result := d.inspectSecretSource(
+		"CAO_COLLECT_PRIVATE_KEY",
 		d.getenv("CAO_COLLECT_PRIVATE_KEY_FILE"),
 		d.getenv("CAO_COLLECT_PRIVATE_KEY_BASE64"),
 		d.getenv("CAO_COLLECT_PRIVATE_KEY"),
+		[]string{"CAO_COLLECT_PRIVATE_KEY", "private-key.pem"},
 	)
 	doctorLog.Printf("private key source resolved reason=%s present=%t", result.reason, result.present)
 	return result.label, result.present, result.err
+}
+
+func (d Doctor) webhookSecretSource() (label string, present bool, err error) {
+	result := d.inspectSecretSource(
+		"CAO_GITHUB_WEBHOOK_SECRET",
+		d.getenv("CAO_GITHUB_WEBHOOK_SECRET_FILE"),
+		"",
+		d.getenv("CAO_GITHUB_WEBHOOK_SECRET"),
+		[]string{"CAO_GITHUB_WEBHOOK_SECRET"},
+	)
+	if result.label == "inline environment variable (configured)" {
+		return "configured", true, nil
+	}
+	return result.label, result.present, result.err
+}
+
+func (d Doctor) inspectSecretSource(
+	name, filePath, base64Value, inlineValue string,
+	dirCandidates []string,
+) privateKeySourceResult {
+	if d.Hosted && (base64Value != "" || inlineValue != "") {
+		return privateKeySourceResult{
+			label:  "inline environment variable (forbidden in hosted mode)",
+			err:    fmt.Errorf("hosted mode forbids inline environment secret %s", name),
+			reason: privateKeySourceReasonInlineForbidden,
+		}
+	}
+	secretURL := d.getenv(name + "_KEY_VAULT_SECRET_URL")
+	if secretURL == "" && d.getenv(secretvault.VaultURLEnv) != "" && d.getenv(name+"_SECRET_NAME") != "" {
+		resolvedURL, urlErr := secretvault.BuildKeyVaultSecretURL(d.getenv(secretvault.VaultURLEnv), d.getenv(name+"_SECRET_NAME"))
+		if urlErr != nil {
+			return privateKeySourceResult{
+				label:  "key vault (invalid URL)",
+				err:    urlErr,
+				reason: privateKeySourceReasonVaultInvalid,
+			}
+		}
+		secretURL = resolvedURL
+	}
+	if secretURL != "" {
+		if err := secretvault.ValidateKeyVaultSecretURL(secretURL); err != nil {
+			return privateKeySourceResult{
+				label:  "key vault (invalid URL)",
+				err:    err,
+				reason: privateKeySourceReasonVaultInvalid,
+			}
+		}
+		return privateKeySourceResult{
+			label:   "key vault (configured)",
+			present: true,
+			reason:  privateKeySourceReasonVaultConfigured,
+		}
+	}
+	if filePath != "" {
+		result := resolvePrivateKeySource(os.Stat, filePath, "", "")
+		if result.err == nil && d.Hosted {
+			if info, statErr := os.Stat(filePath); statErr == nil && info.Mode().Perm()&0o007 != 0 {
+				return privateKeySourceResult{
+					label:  "file (world-accessible)",
+					err:    fmt.Errorf("%s must not grant world permissions", filePath),
+					reason: privateKeySourceReasonFileUnreadable,
+				}
+			}
+		}
+		return result
+	}
+	if vaultDir := d.getenv(secretvault.VaultDirEnv); vaultDir != "" {
+		dirInfo, dirErr := os.Stat(vaultDir)
+		if dirErr != nil || !dirInfo.IsDir() {
+			return privateKeySourceResult{
+				label:  "vault directory (unusable)",
+				err:    fmt.Errorf("%s is not a readable directory", secretvault.VaultDirEnv),
+				reason: privateKeySourceReasonFileUnreadable,
+			}
+		}
+		if d.Hosted && dirInfo.Mode().Perm()&0o007 != 0 {
+			return privateKeySourceResult{
+				label:  "vault directory (world-accessible)",
+				err:    fmt.Errorf("%s must not grant world permissions", secretvault.VaultDirEnv),
+				reason: privateKeySourceReasonFileUnreadable,
+			}
+		}
+		for _, candidate := range dirCandidates {
+			candidatePath := filepath.Join(vaultDir, candidate)
+			info, statErr := os.Stat(candidatePath)
+			if statErr != nil {
+				continue
+			}
+			if info.IsDir() {
+				return privateKeySourceResult{
+					label:  "vault directory entry (not a file)",
+					err:    fmt.Errorf("%s is a directory", candidate),
+					reason: privateKeySourceReasonFileNotAFile,
+				}
+			}
+			if d.Hosted && info.Mode().Perm()&0o007 != 0 {
+				return privateKeySourceResult{
+					label:  "vault directory entry (world-accessible)",
+					err:    fmt.Errorf("%s must not grant world permissions", candidate),
+					reason: privateKeySourceReasonFileUnreadable,
+				}
+			}
+			return privateKeySourceResult{
+				label:   "vault directory (configured)",
+				present: true,
+				reason:  privateKeySourceReasonFileConfigured,
+			}
+		}
+	}
+	return resolvePrivateKeySource(os.Stat, "", base64Value, inlineValue)
 }
 
 // privateKeySourceReason names why resolvePrivateKeySource reached its
@@ -250,11 +375,14 @@ func (d Doctor) privateKeySource() (label string, present bool, err error) {
 type privateKeySourceReason string
 
 const (
+	privateKeySourceReasonVaultConfigured  privateKeySourceReason = "vault-configured"
+	privateKeySourceReasonVaultInvalid     privateKeySourceReason = "vault-invalid"
 	privateKeySourceReasonFileConfigured   privateKeySourceReason = "file-configured"
 	privateKeySourceReasonFileUnreadable   privateKeySourceReason = "file-unreadable"
 	privateKeySourceReasonFileNotAFile     privateKeySourceReason = "file-not-a-file"
 	privateKeySourceReasonBase64Configured privateKeySourceReason = "base64-configured"
 	privateKeySourceReasonInlineConfigured privateKeySourceReason = "inline-configured"
+	privateKeySourceReasonInlineForbidden  privateKeySourceReason = "inline-forbidden"
 	privateKeySourceReasonAbsent           privateKeySourceReason = "absent"
 )
 

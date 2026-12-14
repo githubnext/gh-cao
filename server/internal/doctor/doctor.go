@@ -40,6 +40,9 @@ type Doctor struct {
 	Version string
 	// Deep enables probes that read real data rather than only metadata.
 	Deep bool
+	// Hosted indicates that a reviewed hosted policy selected this diagnosis,
+	// requiring vault or confined secret mounts rather than inline secrets.
+	Hosted bool
 	// Timeout bounds each individual check, so one unresponsive dependency
 	// cannot hang the whole check-up.
 	Timeout time.Duration

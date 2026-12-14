@@ -76,6 +76,19 @@ func TestHostedExternalIngestionPreservesPublishedDatabase(t *testing.T) {
 	if err := os.WriteFile(queries, []byte(`[]`), 0o600); err != nil {
 		t.Fatal(err)
 	}
+	vaultDir := filepath.Join(directory, "vault")
+	if err := os.Mkdir(vaultDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	for secretName, secretValue := range map[string]string{
+		"CAO_GITHUB_CLIENT_SECRET":  "fixture",
+		"CAO_SESSION_SECRET":        strings.Repeat("s", 32),
+		"CAO_GITHUB_WEBHOOK_SECRET": strings.Repeat("w", 32),
+	} {
+		if err := os.WriteFile(filepath.Join(vaultDir, secretName), []byte(secretValue), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
 	for name, value := range map[string]string{
 		"CAO_POLICY_PATH":           policy,
 		"CAO_POSTGRES_URL":          dsn,
@@ -87,12 +100,13 @@ func TestHostedExternalIngestionPreservesPublishedDatabase(t *testing.T) {
 		"CAO_ALLOWED_HOSTS":         "dashboard.example",
 		"CAO_TRUSTED_PROXY_CIDRS":   "10.45.0.0/23",
 		"CAO_GITHUB_CLIENT_ID":      "fixture",
-		"CAO_GITHUB_CLIENT_SECRET":  "fixture",
+		"CAO_GITHUB_CLIENT_SECRET":  "",
 		"CAO_GITHUB_REDIRECT_URL":   "https://dashboard.example/auth/callback",
 		"CAO_GITHUB_ALLOWED_ORGS":   "fixture",
 		"CAO_GITHUB_ADMIN_USERS":    "fixture-admin",
-		"CAO_SESSION_SECRET":        strings.Repeat("s", 32),
-		"CAO_GITHUB_WEBHOOK_SECRET": strings.Repeat("w", 32),
+		"CAO_SESSION_SECRET":        "",
+		"CAO_GITHUB_WEBHOOK_SECRET": "",
+		"CAO_SECRET_VAULT_DIR":      vaultDir,
 	} {
 		t.Setenv(name, value)
 	}

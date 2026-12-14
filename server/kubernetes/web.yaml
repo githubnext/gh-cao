@@ -54,13 +54,39 @@ spec:
           envFrom:
             - configMapRef:
                 name: cao-database
-            - secretRef:
-                name: cao-runtime
-            - secretRef:
-                name: cao-oauth
-            - secretRef:
-                name: cao-web-keys
           env:
+            - name: CAO_SECRET_VAULT_DIR
+              value: /var/run/secrets/cao
+            - name: CAO_POSTGRES_URL
+              valueFrom:
+                secretKeyRef:
+                  name: cao-runtime
+                  key: CAO_POSTGRES_URL
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: cao-runtime
+                  key: PGUSER
+            - name: PGOPTIONS
+              valueFrom:
+                secretKeyRef:
+                  name: cao-runtime
+                  key: PGOPTIONS
+            - name: CAO_GITHUB_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: cao-oauth
+                  key: CAO_GITHUB_CLIENT_ID
+            - name: CAO_GITHUB_ALLOWED_USERS
+              valueFrom:
+                secretKeyRef:
+                  name: cao-oauth
+                  key: CAO_GITHUB_ALLOWED_USERS
+            - name: CAO_GITHUB_ADMIN_USERS
+              valueFrom:
+                secretKeyRef:
+                  name: cao-oauth
+                  key: CAO_GITHUB_ADMIN_USERS
             - name: CAO_POLICY_PATH
               value: /policy/cao.json
             - name: CAO_EXTERNAL_INGESTION
@@ -110,6 +136,9 @@ spec:
             - name: tls
               mountPath: /tls
               readOnly: true
+            - name: secrets
+              mountPath: /var/run/secrets/cao
+              readOnly: true
             - name: policy
               mountPath: /policy
               readOnly: true
@@ -123,6 +152,27 @@ spec:
           secret:
             secretName: cao-web-tls
             defaultMode: 0440
+        - name: secrets
+          projected:
+            defaultMode: 0440
+            sources:
+              - secret:
+                  name: cao-runtime
+                  items:
+                    - key: PGPASSWORD
+                      path: PGPASSWORD
+              - secret:
+                  name: cao-oauth
+                  items:
+                    - key: CAO_GITHUB_CLIENT_SECRET
+                      path: CAO_GITHUB_CLIENT_SECRET
+              - secret:
+                  name: cao-web-keys
+                  items:
+                    - key: CAO_SESSION_SECRET
+                      path: CAO_SESSION_SECRET
+                    - key: CAO_GITHUB_WEBHOOK_SECRET
+                      path: CAO_GITHUB_WEBHOOK_SECRET
         - name: policy
           configMap:
             name: cao-policy

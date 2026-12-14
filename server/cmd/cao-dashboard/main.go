@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"net"
+	"net/url"
 	"os"
 	"os/signal"
 	"strings"
@@ -23,6 +25,7 @@ import (
 	"github.com/githubnext/gh-cao/server/internal/operational/postgres"
 	"github.com/githubnext/gh-cao/server/internal/postgresx"
 	"github.com/githubnext/gh-cao/server/internal/redisx"
+	"github.com/githubnext/gh-cao/server/internal/secretvault"
 	"github.com/githubnext/gh-cao/server/internal/server"
 	"github.com/githubnext/gh-cao/server/internal/telemetry"
 )
@@ -115,12 +118,92 @@ func resolvePostgresEndpoint(flagValue, envValue string) (string, postgresEndpoi
 	return "", "", errors.New("--postgres-url or CAO_POSTGRES_URL is required")
 }
 
+func resolvePostgresStoreDSN(ctx context.Context, flagValue string) (string, bool, error) {
+	selected, err := server.OperationalPolicySelectedFromEnv()
+	if err != nil {
+		return "", false, err
+	}
+	candidate := strings.TrimSpace(flagValue)
+	if candidate == "" {
+		candidate = strings.TrimSpace(os.Getenv("CAO_POSTGRES_URL"))
+	}
+	pgHost := strings.TrimSpace(os.Getenv("PGHOST"))
+	localTarget := (candidate != "" || pgHost != "") && secretvault.IsLoopbackPostgresTarget(candidate, os.LookupEnv)
+	hosted := selected || !localTarget
+	dsn, source, err := secretvault.ForMode(hosted).ResolvePostgresDSN(ctx, flagValue, "CAO_POSTGRES_URL")
+	if err != nil {
+		if errors.Is(err, secretvault.ErrNotConfigured) {
+			return "", hosted, errors.New("--postgres-url or CAO_POSTGRES_URL is required")
+		}
+		return "", hosted, err
+	}
+	commandLog.Printf("postgres endpoint resolved source=%s hosted=%t", source, hosted)
+	return dsn, hosted, nil
+}
+
+func hasPostgresConfiguration(flagValue string) bool {
+	if strings.TrimSpace(flagValue) != "" || strings.TrimSpace(os.Getenv("CAO_SECRET_VAULT_DIR")) != "" {
+		return true
+	}
+	for _, name := range []string{
+		"CAO_POSTGRES_URL",
+		"CAO_POSTGRES_URL_FILE",
+		"CAO_POSTGRES_URL_KEY_VAULT_SECRET_URL",
+		"CAO_POSTGRES_URL_SECRET_NAME",
+	} {
+		if strings.TrimSpace(os.Getenv(name)) != "" {
+			return true
+		}
+	}
+	return false
+}
+
+func hasRedisConfiguration(redisEnv string) bool {
+	if strings.TrimSpace(redisEnv) != "" {
+		return true
+	}
+	for _, name := range []string{
+		"CAO_REDIS_URL_FILE",
+		"CAO_REDIS_URL_KEY_VAULT_SECRET_URL",
+		"CAO_REDIS_URL_SECRET_NAME",
+		"CAO_REDIS_HOST",
+	} {
+		if strings.TrimSpace(os.Getenv(name)) != "" {
+			return true
+		}
+	}
+	return false
+}
+
+func isLoopbackHostName(raw string) bool {
+	host := strings.Trim(strings.TrimSpace(raw), "[]")
+	if host == "" || strings.EqualFold(host, "localhost") {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
+}
+
+func isLoopbackURL(raw string) bool {
+	trimmed := strings.TrimSpace(raw)
+	if trimmed == "" {
+		return true
+	}
+	parsed, err := url.Parse(trimmed)
+	if err != nil {
+		return false
+	}
+	if parsed.Scheme == "unix" {
+		return true
+	}
+	return isLoopbackHostName(parsed.Hostname())
+}
+
 func newPostgresStore(ctx context.Context, flagValue, namespace string) (*postgresx.Store, error) {
-	endpoint, source, err := resolvePostgresEndpoint(flagValue, os.Getenv("CAO_POSTGRES_URL"))
+	endpoint, _, err := resolvePostgresStoreDSN(ctx, flagValue)
 	if err != nil {
 		return nil, err
 	}
-	commandLog.Printf("postgres endpoint resolved source=%s", source)
 	store, err := postgresx.OpenWithNamespace(ctx, endpoint, namespace)
 	if err != nil {
 		return nil, fmt.Errorf("open provisioned postgres storage: %w", err)
@@ -441,10 +524,11 @@ func newDoctorCommand() *cobra.Command {
 		}
 		backendSource := resolveDoctorBackendSource(
 			selected, os.Getenv("CAO_POLICY_PATH"), os.Getenv("CAO_MARKETPLACE_POLICY_PATH"),
-			cmd.Flags().Changed("redis-url"), os.Getenv("CAO_REDIS_URL"))
+			cmd.Flags().Changed("redis-url"), firstNonEmptyDoctorRedisEnv())
 		commandLog.Printf("doctor resolved backend source=%s", backendSource)
 		switch backendSource {
 		case doctorBackendSourcePolicy:
+			check.Hosted = true
 			if cmd.Flags().Changed("namespace") {
 				return errors.New("--namespace cannot override a reviewed operational-store namespace")
 			}
@@ -470,6 +554,27 @@ func newDoctorCommand() *cobra.Command {
 			}
 		case doctorBackendSourceRedis:
 			check.Backend = "redis"
+			if cmd.Flags().Changed("redis-url") {
+				check.Hosted = !isLoopbackURL(*redisURL)
+				if check.Hosted && secretvault.RedisURLHasPassword(*redisURL) {
+					return errors.New("--redis-url must not embed credentials for non-loopback targets; configure Redis credentials in a secure vault")
+				}
+			} else {
+				hosted := !isLoopbackURL(os.Getenv("CAO_REDIS_URL")) ||
+					(strings.TrimSpace(os.Getenv("CAO_REDIS_URL")) == "" && !isLoopbackHostName(os.Getenv("CAO_REDIS_HOST")))
+				resolvedEndpoint, redisErr := secretvault.ForMode(hosted).ResolveRedisURL(
+					ctx, "CAO_REDIS_URL", "CAO_REDIS_HOST", "CAO_REDIS_PORT", "CAO_REDIS_USERNAME", "CAO_REDIS_PASSWORD", false,
+				)
+				if redisErr != nil && !errors.Is(redisErr, secretvault.ErrNotConfigured) {
+					return redisErr
+				}
+				if resolvedEndpoint != "" {
+					endpoint = resolvedEndpoint
+					check.RedisURL = endpoint
+					hosted = !isLoopbackURL(endpoint)
+				}
+				check.Hosted = hosted
+			}
 			namespace, err := namespaces.NormalizeNamespace(namespace)
 			if err != nil {
 				return err
@@ -489,7 +594,8 @@ func newDoctorCommand() *cobra.Command {
 		default:
 			check.RedisURL = ""
 			check.Namespace, _ = resolveNamespaceDefault(os.Getenv("CAO_OPERATIONAL_NAMESPACE"), namespace)
-			if dsn, _, err := resolvePostgresEndpoint(*postgresURL, os.Getenv("CAO_POSTGRES_URL")); err == nil {
+			if dsn, hosted, err := resolvePostgresStoreDSN(ctx, *postgresURL); err == nil {
+				check.Hosted = hosted
 				config, err := server.PostgresOperationalConfigFromEnv()
 				if err != nil {
 					return err
@@ -498,12 +604,14 @@ func newDoctorCommand() *cobra.Command {
 				if err == nil {
 					check.Store = store
 				}
+			} else if hasPostgresConfiguration(*postgresURL) {
+				return err
 			}
 		}
 		if check.Store != nil {
 			defer func() { _ = check.Store.Close() }()
 		}
-		if strings.TrimSpace(*postgresURL) != "" || strings.TrimSpace(os.Getenv("CAO_POSTGRES_URL")) != "" {
+		if hasPostgresConfiguration(*postgresURL) {
 			database, dbErr := newPostgresStore(ctx, *postgresURL, databaseNamespace)
 			if dbErr == nil {
 				check.Postgres = database
@@ -522,6 +630,13 @@ func newDoctorCommand() *cobra.Command {
 		return nil
 	}
 	return cmd
+}
+
+func firstNonEmptyDoctorRedisEnv() string {
+	if hasRedisConfiguration(os.Getenv("CAO_REDIS_URL")) {
+		return "configured"
+	}
+	return ""
 }
 
 func newTelemetrySmokeCommand() *cobra.Command {
@@ -545,15 +660,32 @@ func newTelemetrySmokeCommand() *cobra.Command {
 	cmd.RunE = func(cmd *cobra.Command, _ []string) error {
 		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 		defer stop()
+		hosted := !isLoopbackURL(*readinessURL) ||
+			!isLoopbackURL(os.Getenv("OTEL_EXPORTER_OTLP_ENDPOINT")) ||
+			!isLoopbackURL(os.Getenv("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT")) ||
+			!isLoopbackURL(os.Getenv("OTEL_EXPORTER_OTLP_METRICS_ENDPOINT"))
+		vault := secretvault.ForMode(hosted)
+		otlpHeaders, _, err := vault.ResolveString(ctx, secretvault.Spec{Name: "OTEL_EXPORTER_OTLP_HEADERS", TrimSpace: true})
+		if err != nil {
+			return err
+		}
+		traceHeaders, _, err := vault.ResolveString(ctx, secretvault.Spec{Name: "OTEL_EXPORTER_OTLP_TRACES_HEADERS", TrimSpace: true})
+		if err != nil {
+			return err
+		}
+		metricHeaders, _, err := vault.ResolveString(ctx, secretvault.Spec{Name: "OTEL_EXPORTER_OTLP_METRICS_HEADERS", TrimSpace: true})
+		if err != nil {
+			return err
+		}
 		report, err := telemetry.RunSmoke(ctx, telemetry.SmokeConfig{
 			CAOReadinessURL:    *readinessURL,
 			OTELSDKDisabled:    os.Getenv("OTEL_SDK_DISABLED"),
 			OTLPEndpoint:       os.Getenv("OTEL_EXPORTER_OTLP_ENDPOINT"),
-			OTLPHeaders:        os.Getenv("OTEL_EXPORTER_OTLP_HEADERS"),
+			OTLPHeaders:        otlpHeaders,
 			OTLPTraceEndpoint:  os.Getenv("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT"),
-			OTLPTraceHeaders:   os.Getenv("OTEL_EXPORTER_OTLP_TRACES_HEADERS"),
+			OTLPTraceHeaders:   traceHeaders,
 			OTLPMetricEndpoint: os.Getenv("OTEL_EXPORTER_OTLP_METRICS_ENDPOINT"),
-			OTLPMetricHeaders:  os.Getenv("OTEL_EXPORTER_OTLP_METRICS_HEADERS"),
+			OTLPMetricHeaders:  metricHeaders,
 			TraceStream:        *traceStream,
 			RequireMetrics:     *requireMetrics,
 			Timeout:            *timeout,
@@ -609,7 +741,7 @@ func newServeHostedCommand() *cobra.Command {
 		commandLog.Printf("serve-hosted flags parsed tls=%s hosted_cli_actions=%t", resolveHostedTLSMode(*cert), *hostedCLIActions)
 		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 		defer stop()
-		closeTelemetry, err := setupTelemetry(ctx, version, telemetry.Setup)
+		closeTelemetry, err := setupTelemetry(ctx, version, telemetry.SetupHosted)
 		if err != nil {
 			return err
 		}
@@ -747,7 +879,7 @@ func newServeCommand() *cobra.Command {
 		if err := server.ValidateListen(*listen, *cert, *key); err != nil {
 			return err
 		}
-		if _, _, err := resolvePostgresEndpoint(*postgresURL, os.Getenv("CAO_POSTGRES_URL")); err != nil {
+		if _, _, err := resolvePostgresStoreDSN(cmd.Context(), *postgresURL); err != nil {
 			return err
 		}
 		commandLog.Printf("serve flags parsed tls=%t source_ingestion=%t", *cert != "", *source != "")
@@ -814,7 +946,7 @@ func newServeCommand() *cobra.Command {
 		if cmd.Flags().Changed("redis-url") {
 			store, err = newRedisStore(*redisURL, *namespace)
 		} else {
-			dsn, _, resolveErr := resolvePostgresEndpoint(*postgresURL, os.Getenv("CAO_POSTGRES_URL"))
+			dsn, _, resolveErr := resolvePostgresStoreDSN(ctx, *postgresURL)
 			if resolveErr != nil {
 				return resolveErr
 			}
@@ -866,7 +998,9 @@ func newIngestCommand() *cobra.Command {
 		if namespaceErr != nil {
 			return namespaceErr
 		}
-		if _, _, err := resolvePostgresEndpoint(*postgresURL, os.Getenv("CAO_POSTGRES_URL")); err != nil {
+		ctx := cmd.Context()
+		_, hosted, err := resolvePostgresStoreDSN(ctx, *postgresURL)
+		if err != nil {
 			return err
 		}
 		resolvedSource, err := resolveIngestSource(*source)
@@ -874,8 +1008,11 @@ func newIngestCommand() *cobra.Command {
 			return err
 		}
 		commandLog.Printf("ingest flags parsed")
-		ctx := cmd.Context()
-		closeTelemetry, err := setupTelemetry(ctx, version, telemetry.Setup)
+		telemetryFn := telemetry.Setup
+		if hosted {
+			telemetryFn = telemetry.SetupHosted
+		}
+		closeTelemetry, err := setupTelemetry(ctx, version, telemetryFn)
 		if err != nil {
 			return err
 		}
@@ -952,7 +1089,7 @@ func newExecuteCLICommand() *cobra.Command {
 		}
 		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 		defer stop()
-		closeTelemetry, err := setupTelemetry(ctx, version, telemetry.Setup)
+		closeTelemetry, err := setupTelemetry(ctx, version, telemetry.SetupHosted)
 		if err != nil {
 			return err
 		}
@@ -993,7 +1130,7 @@ func newCollectCommand() *cobra.Command {
 	cmd.RunE = func(*cobra.Command, []string) error {
 		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 		defer stop()
-		closeTelemetry, err := setupTelemetry(ctx, version, telemetry.Setup)
+		closeTelemetry, err := setupTelemetry(ctx, version, telemetry.SetupHosted)
 		if err != nil {
 			return err
 		}
@@ -1060,7 +1197,7 @@ func newBackfillCommand() *cobra.Command {
 	cmd.RunE = func(cmd *cobra.Command, _ []string) error {
 		ctx, stop := signal.NotifyContext(cmd.Context(), os.Interrupt, syscall.SIGTERM)
 		defer stop()
-		closeTelemetry, err := setupTelemetry(ctx, version, telemetry.Setup)
+		closeTelemetry, err := setupTelemetry(ctx, version, telemetry.SetupHosted)
 		if err != nil {
 			return err
 		}

@@ -42,7 +42,12 @@ spec:
             - name: ca
               mountPath: /ca
               readOnly: true
+            - name: tmp
+              mountPath: /tmp
       volumes:
         - name: ca
           configMap:
             name: cao-postgres-ca
+        - name: tmp
+          emptyDir:
+            sizeLimit: 16Mi

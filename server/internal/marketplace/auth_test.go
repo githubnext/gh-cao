@@ -5,9 +5,13 @@ import (
 	"crypto/rsa"
 	"crypto/x509"
 	"encoding/pem"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/githubnext/gh-cao/server/internal/secretvault"
 )
 
 func generateTestRSAKey(t *testing.T) *rsa.PrivateKey {
@@ -34,29 +38,56 @@ func pkcs1PEM(key *rsa.PrivateKey) []byte {
 
 func TestSecretValueRejectsNamesThatAreNotEnvironmentVariablePatterns(t *testing.T) {
 	env := fakeEnv{"literal-token": "value"}.lookup
-	if _, err := secretValue(env, "literal-token", "test"); err == nil {
+	if _, err := secretValue(t.Context(), Options{Env: env}, "literal-token", "test", true); err == nil {
 		t.Fatal("expected a non-pattern secret name to be rejected")
 	}
 }
 
 func TestSecretValueRejectsMissingOrEmptyEnvironmentValue(t *testing.T) {
 	env := fakeEnv{"PRESENT_BUT_EMPTY": ""}.lookup
-	if _, err := secretValue(env, "MISSING_NAME", "test"); err == nil {
+	if _, err := secretValue(t.Context(), Options{Env: env}, "MISSING_NAME", "test", true); err == nil {
 		t.Fatal("expected a missing environment variable to be rejected")
 	}
-	if _, err := secretValue(env, "PRESENT_BUT_EMPTY", "test"); err == nil {
+	if _, err := secretValue(t.Context(), Options{Env: env}, "PRESENT_BUT_EMPTY", "test", true); err == nil {
 		t.Fatal("expected an empty environment value to be rejected")
 	}
 }
 
 func TestSecretValueResolvesAPresentNamedVariable(t *testing.T) {
 	env := fakeEnv{"REGISTRY_PAT": "token-value"}.lookup
-	value, err := secretValue(env, "REGISTRY_PAT", "test")
+	value, err := secretValue(t.Context(), Options{Env: env}, "REGISTRY_PAT", "test", true)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if value != "token-value" {
 		t.Fatalf("unexpected resolved secret: %q", value)
+	}
+}
+
+func TestHostedMarketplaceRejectsInlineSecretsAndResolvesVaultFiles(t *testing.T) {
+	dir := t.TempDir()
+	patPath := filepath.Join(dir, "pat")
+	if err := os.WriteFile(patPath, []byte("vault-pat-value\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	registry := Registry{Auth: Auth{Type: AuthPAT, Secret: "REGISTRY_PAT"}}
+	inlineEnv := fakeEnv{"REGISTRY_PAT": "inline-pat"}.lookup
+	if _, err := registryToken(t.Context(), registry, Options{
+		Env:   inlineEnv,
+		Vault: &secretvault.Resolver{Mode: secretvault.ModeHosted, LookupEnv: inlineEnv},
+	}); err == nil {
+		t.Fatal("expected inline PAT in hosted mode to fail closed")
+	}
+	fileEnv := fakeEnv{"REGISTRY_PAT_FILE": patPath}.lookup
+	token, err := registryToken(t.Context(), registry, Options{
+		Env:   fileEnv,
+		Vault: &secretvault.Resolver{Mode: secretvault.ModeHosted, LookupEnv: fileEnv},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if token != "vault-pat-value" {
+		t.Fatalf("unexpected token: %q", token)
 	}
 }
 

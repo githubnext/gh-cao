@@ -34,8 +34,24 @@ spec:
               envFrom:
                 - configMapRef:
                     name: cao-database
-                - secretRef:
-                    name: cao-owner
+              env:
+                - name: CAO_SECRET_VAULT_DIR
+                  value: /var/run/secrets/cao
+                - name: CAO_DATABASE_ADMIN_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: cao-owner
+                      key: CAO_DATABASE_ADMIN_URL
+                - name: PGUSER
+                  valueFrom:
+                    secretKeyRef:
+                      name: cao-owner
+                      key: PGUSER
+                - name: PGOPTIONS
+                  valueFrom:
+                    secretKeyRef:
+                      name: cao-owner
+                      key: PGOPTIONS
               securityContext:
                 readOnlyRootFilesystem: true
                 allowPrivilegeEscalation: false
@@ -52,7 +68,17 @@ spec:
                 - name: ca
                   mountPath: /ca
                   readOnly: true
+                - name: secrets
+                  mountPath: /var/run/secrets/cao
+                  readOnly: true
           volumes:
             - name: ca
               configMap:
                 name: cao-postgres-ca
+            - name: secrets
+              secret:
+                secretName: cao-owner
+                defaultMode: 0440
+                items:
+                  - key: PGPASSWORD
+                    path: PGPASSWORD

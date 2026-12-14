@@ -375,6 +375,33 @@ test("rendering preserves Kubernetes octal secret modes and does not tie Postgre
   const collector = renderManifest(readFileSync(join(assets, "collector.yaml"), "utf8"),
     { RUNTIME_IMAGE: "runtime", POLICY_SHA256: "a".repeat(64) }, "native", `cao-native-${"e".repeat(24)}`);
   assert.equal(collector.spec.template.spec.volumes.find(({ name }) => name === "app-key").secret.defaultMode, 0o440);
+  assert.equal(collector.spec.template.spec.volumes.find(({ name }) => name === "secrets").secret.defaultMode, 0o440);
+
+  for (const manifestName of ["web.yaml", "collector.yaml", "inventory.yaml", "ingest.yaml", "maintenance.yaml"]) {
+    const rendered = renderManifest(
+      readFileSync(join(assets, manifestName), "utf8"),
+      { RUNTIME_IMAGE: "runtime", MAINTENANCE_IMAGE: "maintenance", POLICY_SHA256: "a".repeat(64) },
+      "native",
+      `cao-native-${"e".repeat(24)}`,
+    );
+    const docs = rendered.kind === "List" ? rendered.items : [rendered];
+    for (const doc of docs) {
+      const template = doc.kind === "CronJob" ? doc.spec.jobTemplate.spec.template : doc.spec?.template;
+      if (!template) continue;
+      for (const container of template.spec.containers) {
+        assert.ok(!(container.envFrom ?? []).some((entry) => entry.secretRef), `${manifestName} must not inject whole secrets via envFrom`);
+        const envNames = new Set((container.env ?? []).map(({ name }) => name));
+        assert.ok(envNames.has("CAO_SECRET_VAULT_DIR"), `${manifestName} must set CAO_SECRET_VAULT_DIR`);
+        for (const forbidden of ["PGPASSWORD", "CAO_GITHUB_CLIENT_SECRET", "CAO_SESSION_SECRET", "CAO_GITHUB_WEBHOOK_SECRET", "CAO_COLLECT_PRIVATE_KEY"]) {
+          assert.ok(!envNames.has(forbidden), `${manifestName} must not inject ${forbidden} into container env`);
+        }
+      }
+      const secretsVolume = template.spec.volumes.find(({ name }) => name === "secrets");
+      assert.ok(secretsVolume, `${manifestName} must mount a confined secrets volume`);
+      const mode = secretsVolume.projected?.defaultMode ?? secretsVolume.secret?.defaultMode;
+      assert.equal(mode, 0o440, `${manifestName} secrets volume must use 0440 permissions`);
+    }
+  }
 });
 
 test("collector restart clears a previous backfill marker and does not start collection after failed backfill", (t) => {

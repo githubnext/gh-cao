@@ -2,10 +2,10 @@ package main
 
 import (
 	"context"
+	"crypto/tls"
 	"errors"
 	"flag"
 	"fmt"
-	"io"
 	"net"
 	"net/http"
 	"os"
@@ -22,6 +22,7 @@ import (
 	"github.com/githubnext/gh-cao/server/internal/githubquota"
 	"github.com/githubnext/gh-cao/server/internal/logger"
 	"github.com/githubnext/gh-cao/server/internal/operational/postgres"
+	"github.com/githubnext/gh-cao/server/internal/secretvault"
 	"github.com/githubnext/gh-cao/server/internal/telemetry"
 	gateway "github.com/githubnext/gh-cao/server/internal/webhookgateway"
 	"github.com/githubnext/gh-cao/server/internal/webhookgatewayhost"
@@ -42,7 +43,10 @@ func main() {
 	}
 }
 
-type environmentSecrets struct{ Policies gateway.PolicyProvider }
+type environmentSecrets struct {
+	Policies gateway.PolicyProvider
+	Vault    *secretvault.Resolver
+}
 
 func (e environmentSecrets) WebhookSecrets(ctx context.Context, id string) ([]byte, []byte, error) {
 	currentName, previousName := "CAO_GATEWAY_WEBHOOK_SECRET", "CAO_GATEWAY_PREVIOUS_WEBHOOK_SECRET"
@@ -55,25 +59,73 @@ func (e environmentSecrets) WebhookSecrets(ctx context.Context, id string) ([]by
 			currentName, previousName = source.SecretEnv, source.SecretEnv+"_PREVIOUS"
 		}
 	}
-	current := []byte(os.Getenv(currentName))
-	previous := []byte(os.Getenv(previousName))
+	vault := e.Vault
+	if vault == nil {
+		vault = secretvault.HostedFromEnv()
+	}
+	currentSpec := secretvault.Spec{
+		Name:      currentName,
+		TrimSpace: true,
+	}
+	if id == "" {
+		currentSpec.DirectoryFileNames = []string{currentName, "webhook.secret"}
+	}
+	current, _, err := vault.ResolveBytes(ctx, currentSpec)
+	if err != nil {
+		return nil, nil, err
+	}
+	previousSpec := secretvault.Spec{
+		Name:      previousName,
+		TrimSpace: true,
+	}
+	if id == "" {
+		previousSpec.DirectoryFileNames = []string{previousName, "CAO_GATEWAY_WEBHOOK_SECRET_PREVIOUS", "webhook.secret.previous"}
+	}
+	previous, _, err := vault.ResolveBytes(ctx, previousSpec)
+	if err != nil {
+		secretvault.Wipe(current)
+		return nil, nil, err
+	}
 	if len(current) < 32 || len(current) > 512 || (len(previous) > 0 && (len(previous) < 32 || len(previous) > 512)) {
+		secretvault.Wipe(current)
+		secretvault.Wipe(previous)
 		return nil, nil, errors.New("gateway webhook secret must contain 32 to 512 bytes")
 	}
 	return current, previous, nil
 }
 
 func loadKey(path string) ([]byte, error) {
-	if path == "" {
+	if strings.TrimSpace(path) == "" {
 		return nil, errors.New("gateway App private key file is required")
 	}
-	file, err := os.Open(path) // #nosec G304 G703 -- credential path is supplied by the trusted deployment, never webhook input.
+	data, err := secretvault.ReadFile(path)
 	if err != nil {
-		return nil, errors.New("gateway App private key is unavailable")
+		return nil, errors.New("gateway App private key is invalid")
 	}
-	defer func() { _ = file.Close() }()
-	data, err := io.ReadAll(io.LimitReader(file, (64<<10)+1))
-	if err != nil || len(data) == 0 || len(data) > 64<<10 {
+	if len(data) == 0 || len(data) > githubapp.MaxPrivateKeyBytes {
+		secretvault.Wipe(data)
+		return nil, errors.New("gateway App private key is invalid")
+	}
+	return data, nil
+}
+
+func resolveGatewayAppKey(ctx context.Context, vault *secretvault.Resolver, name, fileEnv string, pemFiles ...string) ([]byte, error) {
+	if vault == nil {
+		vault = secretvault.HostedFromEnv()
+	}
+	data, _, err := vault.ResolveBytes(ctx, secretvault.Spec{
+		Name:               name,
+		FileEnv:            fileEnv,
+		DirectoryFileNames: append([]string{name}, pemFiles...),
+	})
+	if err != nil {
+		return nil, err
+	}
+	if len(data) == 0 {
+		return nil, errors.New("gateway App private key file is required")
+	}
+	if len(data) > githubapp.MaxPrivateKeyBytes {
+		secretvault.Wipe(data)
 		return nil, errors.New("gateway App private key is invalid")
 	}
 	return data, nil
@@ -134,7 +186,7 @@ func run(ctx context.Context, args []string) error {
 			return errors.New("gateway telemetry resource is unavailable")
 		}
 	}
-	shutdown, err := telemetry.Setup(ctx, version)
+	shutdown, err := telemetry.SetupHosted(ctx, version)
 	if err != nil {
 		return err
 	}
@@ -143,7 +195,11 @@ func run(ctx context.Context, args []string) error {
 		defer cancel()
 		_ = shutdown(shutdownCtx)
 	}()
-	store, err := postgres.Open(ctx, os.Getenv("CAO_POSTGRES_URL"), policy.Policy.Namespace, postgres.Config{})
+	postgresDSN, _, err := secretvault.HostedFromEnv().ResolvePostgresDSN(ctx, "", "CAO_POSTGRES_URL")
+	if err != nil {
+		return errors.New("gateway operational storage is unavailable")
+	}
+	store, err := postgres.Open(ctx, postgresDSN, policy.Policy.Namespace, postgres.Config{})
 	if err != nil {
 		return errors.New("gateway operational storage is unavailable")
 	}
@@ -176,29 +232,65 @@ func incompatibleRoleOptions(role, name string) bool {
 	return name == "workflow" || role == "local" && productionOption || role != "local" && name != "role" && !productionOption
 }
 
+func hasGatewayEnvPrefix(prefixes ...string) bool {
+	for _, entry := range os.Environ() {
+		name, value, _ := strings.Cut(entry, "=")
+		if value == "" {
+			continue
+		}
+		for _, prefix := range prefixes {
+			if name == prefix || strings.HasPrefix(name, prefix+"_") {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func hasVaultDirFile(names ...string) bool {
+	for _, envKey := range []string{secretvault.VaultDirEnv, secretvault.SystemdCredentialsDirEnv} {
+		dir := strings.TrimSpace(os.Getenv(envKey))
+		if dir == "" {
+			continue
+		}
+		for _, name := range names {
+			if secretvault.HasFileInDir(dir, name) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func validateRoleCredentials(role string) error {
 	if role != "receive" {
-		for _, entry := range os.Environ() {
-			name, value, _ := strings.Cut(entry, "=")
-			if strings.HasPrefix(name, "CAO_GATEWAY_SOURCE_") && value != "" {
-				return errors.New("provider signing credentials belong only in the receiving process")
-			}
+		if hasGatewayEnvPrefix("CAO_GATEWAY_SOURCE") {
+			return errors.New("provider signing credentials belong only in the receiving process")
 		}
 	}
 	if role == "local" || role == "discover" {
-		for _, name := range []string{"CAO_GATEWAY_RECEIVE_KEY_FILE", "CAO_GATEWAY_DISPATCH_KEY_FILE",
-			"CAO_GATEWAY_WEBHOOK_SECRET", "CAO_GATEWAY_PREVIOUS_WEBHOOK_SECRET"} {
-			if os.Getenv(name) != "" {
-				return errors.New("local simulation and discovery must not receive production gateway credentials")
-			}
+		if hasGatewayEnvPrefix(
+			"CAO_GATEWAY_RECEIVE_KEY",
+			"CAO_GATEWAY_DISPATCH_KEY",
+			"CAO_GATEWAY_WEBHOOK_SECRET",
+			"CAO_GATEWAY_PREVIOUS_WEBHOOK_SECRET",
+		) || hasVaultDirFile(
+			"CAO_GATEWAY_RECEIVE_KEY", "receive-key.pem", "receive.pem",
+			"CAO_GATEWAY_DISPATCH_KEY", "dispatch-key.pem", "dispatch.pem",
+			"CAO_GATEWAY_WEBHOOK_SECRET", "CAO_GATEWAY_PREVIOUS_WEBHOOK_SECRET",
+			"CAO_GATEWAY_WEBHOOK_SECRET_PREVIOUS", "webhook.secret", "webhook.secret.previous",
+		) {
+			return errors.New("local simulation and discovery must not receive production gateway credentials")
 		}
 	}
 	if role == "receive" &&
-		(os.Getenv("CAO_GATEWAY_RECEIVE_KEY_FILE") != "" || os.Getenv("CAO_GATEWAY_DISPATCH_KEY_FILE") != "") {
+		(hasGatewayEnvPrefix("CAO_GATEWAY_RECEIVE_KEY", "CAO_GATEWAY_DISPATCH_KEY") ||
+			hasVaultDirFile("CAO_GATEWAY_RECEIVE_KEY", "receive-key.pem", "receive.pem", "CAO_GATEWAY_DISPATCH_KEY", "dispatch-key.pem", "dispatch.pem")) {
 		return errors.New("receiving process must not receive App private keys")
 	}
 	if role == "dispatch" &&
-		(os.Getenv("CAO_GATEWAY_WEBHOOK_SECRET") != "" || os.Getenv("CAO_GATEWAY_PREVIOUS_WEBHOOK_SECRET") != "") {
+		(hasGatewayEnvPrefix("CAO_GATEWAY_WEBHOOK_SECRET", "CAO_GATEWAY_PREVIOUS_WEBHOOK_SECRET") ||
+			hasVaultDirFile("CAO_GATEWAY_WEBHOOK_SECRET", "CAO_GATEWAY_PREVIOUS_WEBHOOK_SECRET", "CAO_GATEWAY_WEBHOOK_SECRET_PREVIOUS", "webhook.secret", "webhook.secret.previous")) {
 		return errors.New("dispatch process must not receive webhook signing secrets")
 	}
 	return nil
@@ -207,13 +299,30 @@ func validateRoleCredentials(role string) error {
 func serve(ctx context.Context, address, certificate, privateKey string, policy gateway.PolicySnapshot, loader gateway.PolicyProvider, queue gateway.Queue, authorizer gateway.Authorizer) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	if certificate == "" || privateKey == "" {
-		if certificate != "" || privateKey != "" {
+	var tlsConfig *tls.Config
+	if certificate == "" {
+		if privateKey != "" {
 			return errors.New("gateway TLS requires both certificate and private key")
 		}
 		host, _, err := net.SplitHostPort(address)
 		if err != nil || net.ParseIP(host) == nil || !net.ParseIP(host).IsLoopback() {
 			return errors.New("plaintext gateway must listen on numeric loopback behind an HTTPS proxy")
+		}
+	} else {
+		pair, err := secretvault.HostedFromEnv().LoadTLSKeyPair(ctx, certificate, privateKey, secretvault.Spec{
+			Name:               "CAO_GATEWAY_TLS_PRIVATE_KEY",
+			FileEnvAliases:     []string{"CAO_GATEWAY_TLS_KEY_FILE"},
+			DirectoryFileNames: []string{"CAO_GATEWAY_TLS_PRIVATE_KEY", "tls.key"},
+		})
+		if err != nil {
+			if privateKey == "" && strings.Contains(err.Error(), "TLS private key is required") {
+				return errors.New("gateway TLS requires both certificate and private key")
+			}
+			return errors.New("gateway HTTP listener is unavailable")
+		}
+		tlsConfig = &tls.Config{
+			MinVersion:   tls.VersionTLS12,
+			Certificates: []tls.Certificate{pair},
 		}
 	}
 	secrets := environmentSecrets{Policies: loader}
@@ -279,6 +388,7 @@ func serve(ctx context.Context, address, certificate, privateKey string, policy 
 	}
 	server := &http.Server{
 		Addr: address, Handler: otelhttp.NewHandler(mux, "cao.webhook-gateway"),
+		TLSConfig:         tlsConfig,
 		ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 10 * time.Second,
 		IdleTimeout: 30 * time.Second, MaxHeaderBytes: 16 << 10,
 		BaseContext: func(net.Listener) context.Context { return ctx },
@@ -292,8 +402,8 @@ func serve(ctx context.Context, address, certificate, privateKey string, policy 
 		_ = server.Shutdown(shutdownCtx)
 	}()
 	var err error
-	if certificate != "" {
-		err = server.ListenAndServeTLS(certificate, privateKey)
+	if tlsConfig != nil {
+		err = server.ListenAndServeTLS("", "")
 	} else {
 		err = server.ListenAndServe()
 	}
@@ -320,14 +430,17 @@ func boundedIngress(slots chan struct{}, next http.Handler) http.Handler {
 }
 
 func dispatch(ctx context.Context, policy gateway.PolicySnapshot, loader, baseLoader gateway.PolicyProvider, queue gateway.Queue, store *postgres.Store) error {
-	receiverKey, err := loadKey(os.Getenv("CAO_GATEWAY_RECEIVE_KEY_FILE"))
+	vault := secretvault.HostedFromEnv()
+	receiverKey, err := resolveGatewayAppKey(ctx, vault, "CAO_GATEWAY_RECEIVE_KEY", "CAO_GATEWAY_RECEIVE_KEY_FILE", "receive-key.pem", "receive.pem")
 	if err != nil {
 		return err
 	}
-	dispatchKey, err := loadKey(os.Getenv("CAO_GATEWAY_DISPATCH_KEY_FILE"))
+	defer secretvault.Wipe(receiverKey)
+	dispatchKey, err := resolveGatewayAppKey(ctx, vault, "CAO_GATEWAY_DISPATCH_KEY", "CAO_GATEWAY_DISPATCH_KEY_FILE", "dispatch-key.pem", "dispatch.pem")
 	if err != nil {
 		return err
 	}
+	defer secretvault.Wipe(dispatchKey)
 	transport := webhookgatewayhost.BudgetTransport{Limiter: store}
 	receiver, err := githubapp.New(githubapp.Config{
 		AppID: policy.Policy.ReceivingAppID, PrivateKeyPEM: receiverKey, Transport: transport, RequestTimeout: 10 * time.Second,

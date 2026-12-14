@@ -314,13 +314,21 @@ retry. Full rebuilds and webhook reconciliation share a distributed lease;
 each Postgres replacement is committed atomically. Redis remains disposable,
 and health distinguishes an available service from ready data.
 
-`CAO_REDIS_URL`, OAuth secrets, the webhook secret, and session secrets are
-process-only configuration resolved by the deployment's secret manager. They
-are never accepted as hosted command-line flags, returned by APIs, or written
-to logs. Hosted Redis uses `rediss://` with certificate and hostname
-verification by default; only the explicit private-network opt-in
-permits plaintext. The core service imports no cloud identity or
-secret-management SDK.
+`CAO_POSTGRES_URL` / `PGPASSWORD`, `CAO_REDIS_URL`, OAuth secrets, the webhook
+secret, session secrets, GitHub App private keys, and add-on/exporter tokens
+are process-only configuration resolved through `server/internal/secretvault`.
+In hosted mode (`serve-hosted`, container/VM policy targets, non-loopback
+stores, and hosted CLI/gateway roles), every secret must come from Azure Key
+Vault over HTTPS using Managed Identity (`*_KEY_VAULT_SECRET_URL` or
+`CAO_SECRET_VAULT_URL` + `*_SECRET_NAME`) or an `os.OpenRoot`-confined secret
+mount (`*_FILE`, `CAO_SECRET_VAULT_DIR`, or systemd `CREDENTIALS_DIRECTORY`
+with mode `0400`/`0440`/`0600`). Inline plaintext secret environment variables
+and password-bearing DSN environment variables fail closed at startup without
+disclosing values; local loopback development preserves inline ergonomics.
+Secrets are never accepted as hosted command-line flags, returned by APIs, or
+written to logs. Hosted Redis uses `rediss://` with certificate and hostname
+verification by default; only the explicit private-network opt-in permits
+plaintext. The core service imports no cloud identity or secret-management SDK.
 
 ## Dashboard access capability
 
@@ -854,11 +862,14 @@ use:
 
 ### Azure secure-computing and compliance controls
 
-Key Vault is mandatory for secret-bearing Azure parameters. Keep OAuth,
-session, webhook and database credentials in scoped secret references, never
-literal parameters, Bicep outputs, logs or browser payloads. Use separate
-provisioning and runtime identities; schema-owner credentials do not belong in
-the dashboard or collector.
+Key Vault is mandatory for secret-bearing Azure parameters. Container Apps
+workloads resolve OAuth, session, webhook, App private key, and database
+credentials directly from Key Vault over HTTPS using user-assigned managed
+identities (`CAO_SECRET_VAULT_URL` / `*_KEY_VAULT_SECRET_URL` and
+`Key Vault Secrets User` RBAC), never Container Apps `secretRef` plaintext
+environment injection, literal parameters, Bicep outputs, logs or browser
+payloads. Use separate provisioning and runtime identities; schema-owner
+credentials do not belong in the dashboard or collector.
 
 Review managed-identity grants, vault governance, private PostgreSQL DNS and
 TLS, trusted proxy peers, HTTPS ingress and configuration changes as independent
@@ -1205,10 +1216,10 @@ Recommended next steps, in priority order:
 ### App key custody and rollover preflight
 
 The supported signing path loads an unencrypted RSA PEM at process startup.
-Managed **secret storage** is not managed **signing**: the Azure templates use
-Key Vault secret references and managed identity to deliver PEM material into
-the collector process. They do not invoke Key Vault keys or keep the signing
-key outside process memory. Hosted CLI execution uses its dedicated App key;
+Managed **secret storage** is not managed **signing**: the Azure templates
+configure Key Vault secret URLs and user-assigned managed identities so the
+collector resolves PEM material directly from Key Vault over HTTPS at startup.
+They do not invoke Key Vault keys or keep the signing key outside process memory. Hosted CLI execution uses its dedicated App key;
 the web admission process must not receive it. Gateway production receive
 processes likewise must not receive App private keys; only dispatch loads the
 receiving-App and dispatch-App keys. Preserve these boundaries during rotation.
@@ -1329,9 +1340,11 @@ report, certification, or independent assessment.
 - Keep the hosted CLI App private key in the deployment's managed secret store;
   expose it only to the isolated `execute-cli` service. The setup command's
   owner-only local output is temporary bootstrap material, not a vault.
-- Prefer environment variables or local command arguments supplied by a secret
-  manager for Redis credentials.
-- In Azure, prefer Key Vault references in app settings. Bicep outputs must not
+- Resolve hosted credentials from Azure Key Vault URLs with managed identity or
+  confined secret-mount files (`*_FILE`, `CAO_SECRET_VAULT_DIR`, or
+  `CREDENTIALS_DIRECTORY`), never inline secret environment variables or
+  Container Apps `secretRef` environment injection. Local loopback commands
+  accept local environment variables for development. Bicep outputs must not
   include secret values or secret-bearing connection strings.
 - The server intentionally prints the local capability URL for the operator.
   Protect terminal logs accordingly.

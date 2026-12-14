@@ -3,6 +3,8 @@ package server
 import (
 	"context"
 	"errors"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -11,6 +13,7 @@ import (
 	"github.com/githubnext/gh-cao/server/internal/hostedcli"
 	"github.com/githubnext/gh-cao/server/internal/operational"
 	"github.com/githubnext/gh-cao/server/internal/operational/postgres"
+	"github.com/githubnext/gh-cao/server/internal/secretvault"
 	"github.com/githubnext/gh-cao/server/internal/testutil"
 )
 
@@ -45,14 +48,29 @@ func TestHostedCLIRevocationsSurviveRestartAndKeyRotation(t *testing.T) {
 			open = func() (revocationTestStore, error) {
 				return postgres.Open(t.Context(), dsn, namespace, postgres.Config{})
 			}
-			t.Setenv("CAO_SESSION_SECRET", strings.Repeat("a", 32))
+			vaultDir := t.TempDir()
+			writeVaultSecret := func(name, value string) {
+				t.Helper()
+				path := filepath.Join(vaultDir, name)
+				if value == "" {
+					_ = os.Remove(path)
+					return
+				}
+				if err := os.WriteFile(path, []byte(value), 0o600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			t.Setenv("CAO_SECRET_VAULT_DIR", vaultDir)
+			t.Setenv("CAO_SESSION_SECRET", "")
 			t.Setenv("CAO_SESSION_SECRET_PREVIOUS", "")
+			writeVaultSecret("CAO_SESSION_SECRET", strings.Repeat("a", 32))
+			resolver := secretvault.HostedFromEnv()
 			first, err := open()
 			if err != nil {
 				t.Fatal(err)
 			}
 			defer func() { _ = first.Close() }()
-			journal, err := hostedCLIRevocationsFromEnv(first)
+			journal, err := hostedCLIRevocationsFromEnv(t.Context(), resolver, first)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -82,9 +100,9 @@ func TestHostedCLIRevocationsSurviveRestartAndKeyRotation(t *testing.T) {
 				t.Fatal(err)
 			}
 			defer func() { _ = second.Close() }()
-			t.Setenv("CAO_SESSION_SECRET", strings.Repeat("b", 32))
+			writeVaultSecret("CAO_SESSION_SECRET", strings.Repeat("b", 32))
 			// An unavailable rotation key must preserve debt, not discard it.
-			journal, err = hostedCLIRevocationsFromEnv(second)
+			journal, err = hostedCLIRevocationsFromEnv(t.Context(), resolver, second)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -95,8 +113,8 @@ func TestHostedCLIRevocationsSurviveRestartAndKeyRotation(t *testing.T) {
 			if err := withoutKey.Close(t.Context()); err != nil {
 				t.Fatal(err)
 			}
-			t.Setenv("CAO_SESSION_SECRET_PREVIOUS", strings.Repeat("a", 32))
-			journal, err = hostedCLIRevocationsFromEnv(second)
+			writeVaultSecret("CAO_SESSION_SECRET_PREVIOUS", strings.Repeat("a", 32))
+			journal, err = hostedCLIRevocationsFromEnv(t.Context(), resolver, second)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -119,17 +137,29 @@ func TestHostedCLIRevocationsSurviveRestartAndKeyRotation(t *testing.T) {
 }
 
 func TestHostedCLIRevocationsRequireStableEncryption(t *testing.T) {
+	vaultDir := t.TempDir()
+	t.Setenv("CAO_SECRET_VAULT_DIR", vaultDir)
 	t.Setenv("CAO_SESSION_SECRET", "")
 	t.Setenv("CAO_SESSION_SECRET_PREVIOUS", "")
-	if _, err := hostedCLIRevocationsFromEnv(&revocationQueueStub{}); err == nil {
+	resolver := secretvault.HostedFromEnv()
+	if _, err := hostedCLIRevocationsFromEnv(t.Context(), resolver, &revocationQueueStub{}); err == nil {
 		t.Fatal("missing encryption secret must fail closed")
 	}
 	t.Setenv("CAO_SESSION_SECRET", strings.Repeat("a", 32))
-	if _, err := hostedCLIRevocationsFromEnv(nil); err == nil {
+	if _, err := hostedCLIRevocationsFromEnv(t.Context(), resolver, &revocationQueueStub{}); err == nil {
+		t.Fatal("inline encryption secret in hosted mode must fail closed")
+	}
+	t.Setenv("CAO_SESSION_SECRET", "")
+	if err := os.WriteFile(filepath.Join(vaultDir, "CAO_SESSION_SECRET"), []byte(strings.Repeat("a", 32)), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := hostedCLIRevocationsFromEnv(t.Context(), resolver, nil); err == nil {
 		t.Fatal("missing durable queue must fail closed")
 	}
-	t.Setenv("CAO_SESSION_SECRET_PREVIOUS", "too-short")
-	if _, err := hostedCLIRevocationsFromEnv(&revocationQueueStub{}); err == nil {
+	if err := os.WriteFile(filepath.Join(vaultDir, "CAO_SESSION_SECRET_PREVIOUS"), []byte("too-short"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := hostedCLIRevocationsFromEnv(t.Context(), resolver, &revocationQueueStub{}); err == nil {
 		t.Fatal("invalid previous encryption secret must fail closed")
 	}
 }

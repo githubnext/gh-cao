@@ -19,6 +19,7 @@ import (
 	"unicode"
 
 	"github.com/githubnext/gh-cao/server/internal/admission"
+	"github.com/githubnext/gh-cao/server/internal/secretvault"
 	"github.com/githubnext/gh-cao/server/internal/telemetry"
 )
 
@@ -98,8 +99,7 @@ func New(config Config) (*Service, error) {
 	}
 	reader := config.KeyReader
 	if reader == nil {
-		vaultURL, err := url.Parse(config.KeyVaultSecretURL)
-		if err != nil || strings.Contains(config.KeyVaultSecretURL, "#") || !safeVaultURL(vaultURL) {
+		if secretvault.ValidateKeyVaultSecretURL(config.KeyVaultSecretURL) != nil {
 			return nil, errors.New("invalid token broker key configuration")
 		}
 		reader = KeyVault{SecretURL: config.KeyVaultSecretURL, ClientID: config.ManagedIdentityClientID}

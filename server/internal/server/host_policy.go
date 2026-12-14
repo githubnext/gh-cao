@@ -2,6 +2,7 @@ package server
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -16,6 +17,7 @@ import (
 
 	"github.com/githubnext/gh-cao/server/internal/namespaces"
 	"github.com/githubnext/gh-cao/server/internal/redisx"
+	"github.com/githubnext/gh-cao/server/internal/secretvault"
 )
 
 const (
@@ -149,53 +151,53 @@ func configuredHostPolicyPath() string {
 	return defaultHostPolicyPath
 }
 
-func loadHostPolicyFromEnv() (*resolvedHostPolicy, error) {
+func parseHostPolicyFromEnv() (hostPolicy, error) {
 	path := configuredHostPolicyPath()
 	document, err := loadComposedHostPolicy(path)
 	if err != nil {
-		return nil, err
+		return hostPolicy{}, err
 	}
 	data, err := json.Marshal(document)
 	if err != nil {
-		return nil, errors.New("compose CAO host policy")
+		return hostPolicy{}, errors.New("compose CAO host policy")
 	}
 	var policyDocument hostPolicyDocument
 	decoder := json.NewDecoder(bytes.NewReader(data))
 	if err := decoder.Decode(&policyDocument); err != nil {
-		return nil, errors.New("parse CAO host policy")
+		return hostPolicy{}, errors.New("parse CAO host policy")
 	}
 	if err := decoder.Decode(&struct{}{}); err != io.EOF {
-		return nil, errors.New("parse CAO host policy")
+		return hostPolicy{}, errors.New("parse CAO host policy")
 	}
 	if len(policyDocument.ControlPlane.Web.Host) == 0 ||
 		string(policyDocument.ControlPlane.Web.Host) == "null" {
-		return nil, errors.New("cao.json requires control-plane.web.host")
+		return hostPolicy{}, errors.New("cao.json requires control-plane.web.host")
 	}
 	var policy hostPolicy
 	var hostFields map[string]json.RawMessage
 	if err := json.Unmarshal(policyDocument.ControlPlane.Web.Host, &hostFields); err != nil {
-		return nil, errors.New("parse CAO host policy")
+		return hostPolicy{}, errors.New("parse CAO host policy")
 	}
 	if selector, selected := hostFields["operational-store"]; selected {
 		if string(selector) == "null" {
-			return nil, errors.New("operational-store must be an object")
+			return hostPolicy{}, errors.New("operational-store must be an object")
 		}
 		var fields map[string]json.RawMessage
 		if err := json.Unmarshal(selector, &fields); err != nil {
-			return nil, errors.New("operational-store must be an object")
+			return hostPolicy{}, errors.New("operational-store must be an object")
 		}
 		if nestedRedis, exists := fields["redis"]; exists && string(nestedRedis) == "null" {
-			return nil, errors.New("operational-store.redis must be an object")
+			return hostPolicy{}, errors.New("operational-store.redis must be an object")
 		}
 		if nestedPostgres, exists := fields["postgres"]; exists {
 			var postgresFields map[string]json.RawMessage
 			if string(nestedPostgres) == "null" || json.Unmarshal(nestedPostgres, &postgresFields) != nil {
-				return nil, errors.New("operational-store.postgres must be an object")
+				return hostPolicy{}, errors.New("operational-store.postgres must be an object")
 			}
 			if reference, exists := postgresFields["url-env"]; exists {
 				var name string
 				if json.Unmarshal(reference, &name) != nil || !environmentVariablePattern.MatchString(name) {
-					return nil, errors.New("postgres url-env must name an environment variable")
+					return hostPolicy{}, errors.New("postgres url-env must name an environment variable")
 				}
 			}
 		}
@@ -203,9 +205,28 @@ func loadHostPolicyFromEnv() (*resolvedHostPolicy, error) {
 	hostDecoder := json.NewDecoder(strings.NewReader(string(policyDocument.ControlPlane.Web.Host)))
 	hostDecoder.DisallowUnknownFields()
 	if err := hostDecoder.Decode(&policy); err != nil {
-		return nil, errors.New("parse CAO host policy")
+		return hostPolicy{}, errors.New("parse CAO host policy")
+	}
+	return policy, nil
+}
+
+func loadHostPolicyFromEnv() (*resolvedHostPolicy, error) {
+	policy, err := parseHostPolicyFromEnv()
+	if err != nil {
+		return nil, err
 	}
 	return policy.resolve(os.LookupEnv)
+}
+
+func loadHostedPolicyFromEnv(ctx context.Context, vault *secretvault.Resolver) (*resolvedHostPolicy, error) {
+	if vault == nil {
+		vault = secretvault.HostedFromEnv()
+	}
+	policy, err := parseHostPolicyFromEnv()
+	if err != nil {
+		return nil, err
+	}
+	return policy.resolveHosted(ctx, vault)
 }
 
 func loadComposedHostPolicy(path string) (map[string]any, error) {
@@ -598,6 +619,153 @@ func redisURLFromEnvironment(
 		parsed.User = url.UserPassword(username, password)
 	}
 	return parsed.String(), nil
+}
+
+func (policy hostPolicy) resolveHosted(ctx context.Context, vault *secretvault.Resolver) (*resolvedHostPolicy, error) {
+	if vault == nil {
+		vault = secretvault.HostedFromEnv()
+	}
+	lookup := vault.LookupEnv
+	if lookup == nil {
+		lookup = os.LookupEnv
+	}
+	profile, supportsSingleReplica, err := resolveTargetModule(policy.Target)
+	if err != nil {
+		return nil, err
+	}
+	redis := redisPolicy{Module: "generic"}
+	if policy.Operational == nil {
+		policy.Operational = &operationalPolicy{Backend: "postgres"}
+	}
+	backend := policy.Operational.Backend
+	switch backend {
+	case "redis":
+		if policy.Operational.Postgres != nil {
+			return nil, errors.New("redis operational-store cannot configure PostgreSQL")
+		}
+		if policy.Operational.SingleProcess || policy.Operational.AllowVolatile {
+			return nil, errors.New("redis operational-store does not accept memory topology or volatile-state options")
+		}
+		if policy.Operational.Redis != nil {
+			redis = *policy.Operational.Redis
+		}
+	case "memory":
+		return policy.resolve(lookup)
+	case "postgres":
+		if policy.Operational.Redis != nil || policy.Operational.SingleProcess || policy.Operational.AllowVolatile {
+			return nil, errors.New("postgres operational-store cannot configure Redis or memory topology")
+		}
+		profile.SupportsCollection = true
+	default:
+		return nil, fmt.Errorf("unsupported operational-store backend %q", backend)
+	}
+	namespace, err := namespaces.Environment(lookup)
+	if err != nil {
+		return nil, err
+	}
+	if namespace == "" {
+		namespace = "hosted-dashboard"
+	}
+	operationalNamespace := namespace
+	if value := envValue(lookup, firstNonempty(policy.Operational.NamespaceEnv, "CAO_OPERATIONAL_NAMESPACE")); value != "" {
+		operationalNamespace = value
+	}
+	cors, err := policy.CORS.resolve()
+	if err != nil {
+		return nil, err
+	}
+	if backend == "postgres" {
+		if err := profile.validate(); err != nil {
+			return nil, err
+		}
+		urlEnv := "CAO_POSTGRES_URL"
+		if policy.Operational.Postgres != nil && policy.Operational.Postgres.URLEnv != "" {
+			urlEnv = policy.Operational.Postgres.URLEnv
+		}
+		if !environmentVariablePattern.MatchString(urlEnv) {
+			return nil, errors.New("postgres url-env must name an environment variable")
+		}
+		dsn, _, err := vault.ResolvePostgresDSN(ctx, "", urlEnv)
+		if err != nil {
+			if errors.Is(err, secretvault.ErrNotConfigured) {
+				return nil, fmt.Errorf("postgres operational connection requires %s from a secret vault", urlEnv)
+			}
+			return nil, fmt.Errorf("postgres operational connection (%s): %w", urlEnv, err)
+		}
+		if dsn == "" {
+			return nil, fmt.Errorf("postgres operational connection requires %s from a secret vault", urlEnv)
+		}
+		return &resolvedHostPolicy{
+			Profile:                profile,
+			SingleReplicaConfirmed: true,
+			OperationalBackend:     backend,
+			OperationalNamespace:   operationalNamespace,
+			OperationalPostgresURL: dsn,
+			DatabaseNamespace:      namespace,
+			CORS:                   cors,
+		}, nil
+	}
+	provider, err := resolveRedisProviderModule(redis)
+	if err != nil {
+		return nil, err
+	}
+	profile.RedisSession = provider.session
+	profile.IsolateProcessNamespace = provider.isolateProcessNamespace
+	profile.SingleReplica = provider.singleReplica
+	profile.SupportsCollection = provider.supportsCollection
+	profile.RequiresRedis = true
+	if profile.SingleReplica && !supportsSingleReplica {
+		return nil, fmt.Errorf(
+			"host target module %q cannot guarantee the Redis provider's single-replica requirement",
+			policy.Target.Module,
+		)
+	}
+	if profile.SingleReplica && policy.Target.Replicas != 1 {
+		return nil, fmt.Errorf("host target module %q requires replicas to be 1 for the Redis provider", policy.Target.Module)
+	}
+	if err := profile.validate(); err != nil {
+		return nil, err
+	}
+	if err := validateRedisProfile(profile); err != nil {
+		return nil, err
+	}
+	urlEnv := firstNonempty(redis.URLEnv, provider.urlEnv)
+	hostEnv := firstNonempty(redis.HostEnv, provider.hostEnv)
+	portEnv := firstNonempty(redis.PortEnv, provider.portEnv)
+	usernameEnv := firstNonempty(redis.UsernameEnv, provider.usernameEnv)
+	passwordEnv := firstNonempty(redis.PasswordEnv, provider.passwordEnv)
+	tlsMode, tlsSource, err := resolveRedisTLSMode(redis.TLS.Mode, provider.tlsMode, redis.Module)
+	if err != nil {
+		return nil, err
+	}
+	if tlsMode != redisTLSAuto && tlsMode != redisTLSRequired && tlsMode != redisTLSDisabled {
+		return nil, fmt.Errorf("unsupported Redis TLS mode %q", tlsMode)
+	}
+	serverLog.Printf("resolved redis tls mode=%s source=%s", tlsMode, tlsSource)
+	redisURL, err := vault.ResolveRedisURL(ctx, urlEnv, hostEnv, portEnv, usernameEnv, passwordEnv, tlsMode == redisTLSRequired)
+	if err != nil {
+		return nil, err
+	}
+	if redis.Module == "upstash" && !isUpstashRedisURL(redisURL) {
+		return nil, errors.New("upstash Redis provider module requires an upstash.io endpoint")
+	}
+	return &resolvedHostPolicy{
+		Profile:                profile,
+		SingleReplicaConfirmed: !profile.SingleReplica || policy.Target.Replicas == 1,
+		OperationalBackend:     backend,
+		OperationalNamespace:   operationalNamespace,
+		RedisURL:               redisURL,
+		DatabaseNamespace:      namespace,
+		CORS:                   cors,
+		RedisOptions: redisx.Options{
+			AllowPrivatePlaintext: redis.AllowPrivatePlaintext,
+			SingleSession:         provider.session == HostRedisSerialized,
+			ForceTLS:              tlsMode == redisTLSRequired,
+			DisableTLS:            tlsMode == redisTLSDisabled,
+			TLSServerName:         envValue(lookup, redis.TLS.ServerNameEnv),
+			TLSCACertificatePEM:   envValue(lookup, redis.TLS.CACertificateEnv),
+		},
+	}, nil
 }
 
 func envValue(lookup func(string) (string, bool), name string) string {

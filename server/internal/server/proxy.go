@@ -59,8 +59,15 @@ func validateHostedMode(store operational.Store, config *Config) error {
 		if config.Proxy.TrustForwarded && len(config.Proxy.TrustedProxyPrefixes) == 0 {
 			return errors.New("hosted forwarded headers require explicit trusted proxy CIDRs")
 		}
+		if config.TLSKeyPair != nil && config.CertFile == "" {
+			return errors.New("hosted TLS certificate and key must be provided together")
+		}
+		effectiveKeyFile := config.KeyFile
+		if effectiveKeyFile == "" && config.TLSKeyPair != nil {
+			effectiveKeyFile = "(vault)"
+		}
 		if err := validateHostedListen(
-			config.Listen, config.CertFile, config.KeyFile, config.Proxy.TrustForwarded,
+			config.Listen, config.CertFile, effectiveKeyFile, config.Proxy.TrustForwarded,
 		); err != nil {
 			return err
 		}

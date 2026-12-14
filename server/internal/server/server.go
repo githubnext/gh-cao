@@ -51,6 +51,7 @@ import (
 	"github.com/githubnext/gh-cao/server/internal/postgresx"
 	"github.com/githubnext/gh-cao/server/internal/query"
 	"github.com/githubnext/gh-cao/server/internal/repositorymemory"
+	"github.com/githubnext/gh-cao/server/internal/secretvault"
 	"github.com/githubnext/gh-cao/server/internal/sessionarchive"
 	"github.com/githubnext/gh-cao/server/internal/sessionarchiveblob"
 	"github.com/githubnext/gh-cao/server/internal/telemetry"
@@ -71,6 +72,7 @@ type Config struct {
 	SiteDirectory          string // Empty selects embedded dashboard resources.
 	CertFile               string
 	KeyFile                string
+	TLSKeyPair             *tls.Certificate
 	AccessToken            string
 	OperatorActions        *LocalOperatorConfig
 	OnListen               func(string) error
@@ -216,7 +218,7 @@ func New(ctx context.Context, store operational.Store, config Config) (*App, err
 			}
 		}
 	}
-	adxConfig, err := resolveADXConfig(config)
+	adxConfig, err := resolveADXConfig(ctx, config)
 	if err != nil {
 		return nil, err
 	}
@@ -746,11 +748,27 @@ func (a *App) Serve(ctx context.Context) error {
 	}
 	defer stopHealth()
 	servingListener := listener
-	if a.config.CertFile != "" {
-		certificate, certificateErr := tls.LoadX509KeyPair(a.config.CertFile, a.config.KeyFile)
-		if certificateErr != nil {
-			_ = listener.Close()
-			return fmt.Errorf("load TLS certificate: %w", certificateErr)
+	if a.config.TLSKeyPair != nil || a.config.CertFile != "" {
+		var certificate tls.Certificate
+		switch {
+		case a.config.TLSKeyPair != nil:
+			certificate = *a.config.TLSKeyPair
+		case a.oauth != nil:
+			var certificateErr error
+			certificate, certificateErr = secretvault.HostedFromEnv().LoadTLSKeyPair(
+				ctx, a.config.CertFile, a.config.KeyFile, hostedTLSPrivateKeySpec(),
+			)
+			if certificateErr != nil {
+				_ = listener.Close()
+				return fmt.Errorf("load hosted TLS certificate: %w", certificateErr)
+			}
+		default:
+			var certificateErr error
+			certificate, certificateErr = tls.LoadX509KeyPair(a.config.CertFile, a.config.KeyFile)
+			if certificateErr != nil {
+				_ = listener.Close()
+				return fmt.Errorf("load TLS certificate: %w", certificateErr)
+			}
 		}
 		servingListener = tls.NewListener(listener, &tls.Config{
 			Certificates: []tls.Certificate{certificate},
@@ -1995,7 +2013,8 @@ func (loader *databaseLoader) runtimeSource(ctx context.Context, name string, de
 		if loader.app != nil && loader.app.operatorConnection() != nil && loader.app.operatorConnection().Marketplace {
 			source = loader.app.localMarketplaceSource(ctx)
 		} else {
-			source = marketplaceSource(ctx, loader.operational, loader.dataRevision)
+			hosted := loader.app != nil && loader.app.oauth != nil
+			source = marketplaceSource(ctx, loader.operational, loader.dataRevision, hosted)
 		}
 		for index, input := range source.Rows {
 			row := model.Row{}

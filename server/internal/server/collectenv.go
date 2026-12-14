@@ -12,6 +12,7 @@ import (
 
 	"github.com/githubnext/gh-cao/server/internal/logger"
 	"github.com/githubnext/gh-cao/server/internal/postgresx"
+	"github.com/githubnext/gh-cao/server/internal/secretvault"
 )
 
 var collectEnvLog = logger.New("cao:server:collectenv")
@@ -40,8 +41,16 @@ func classifyCollectorProfile(rawAppID string) collectorProfile {
 	return collectorProfileCollection
 }
 
+func collectorPrivateKeySpec() secretvault.Spec {
+	return secretvault.Spec{
+		Name:               "CAO_COLLECT_PRIVATE_KEY",
+		AllowBase64Env:     "CAO_COLLECT_PRIVATE_KEY_BASE64",
+		DirectoryFileNames: []string{"CAO_COLLECT_PRIVATE_KEY", "private-key.pem"},
+	}
+}
+
 // CollectorConfigFromEnv reads the optional collection profile from the
-// environment.
+// environment for local bearer serving.
 //
 // It returns nil when CAO_COLLECT_APP_ID is unset, which selects the default
 // Actions profile. Secrets are read from the environment only; they are never
@@ -49,6 +58,27 @@ func classifyCollectorProfile(rawAppID string) collectorProfile {
 //
 //nolint:nilnil // a nil config with a nil error is the documented "Actions profile selected" result.
 func CollectorConfigFromEnv() (*CollectorConfig, error) {
+	return collectorConfigFromEnv(context.Background(), secretvault.LocalFromEnv(), false)
+}
+
+// HostedCollectorConfigFromEnv reads the optional collection profile for
+// hosted serving and standalone collection workers, requiring any App private
+// key to resolve from Key Vault or a confined secret mount.
+//
+//nolint:nilnil // a nil config with a nil error is the documented "Actions profile selected" result.
+func HostedCollectorConfigFromEnv(ctx context.Context, vault *secretvault.Resolver) (*CollectorConfig, error) {
+	if vault == nil {
+		vault = secretvault.HostedFromEnv()
+	}
+	return collectorConfigFromEnv(ctx, vault, true)
+}
+
+//nolint:nilnil // a nil config with a nil error is the documented "Actions profile selected" result.
+func collectorConfigFromEnv(ctx context.Context, vault *secretvault.Resolver, hosted bool) (*CollectorConfig, error) {
+	if hosted && (strings.TrimSpace(os.Getenv("CAO_COLLECT_PRIVATE_KEY")) != "" ||
+		strings.TrimSpace(os.Getenv("CAO_COLLECT_PRIVATE_KEY_BASE64")) != "") {
+		return nil, errors.New("hosted mode forbids inline environment secret CAO_COLLECT_PRIVATE_KEY; configure Key Vault or a confined secret mount")
+	}
 	native, err := collectorFeatureBool("CAO_COLLECT_NATIVE")
 	if err != nil {
 		return nil, err
@@ -83,11 +113,19 @@ func CollectorConfigFromEnv() (*CollectorConfig, error) {
 	}
 	var privateKey []byte
 	if !admitOnly {
-		key, err := collectorPrivateKey()
-		if err != nil {
-			return nil, err
+		if hosted {
+			key, _, resolveErr := vault.ResolveRequiredBytes(ctx, collectorPrivateKeySpec())
+			if resolveErr != nil {
+				return nil, resolveErr
+			}
+			privateKey = key
+		} else {
+			key, resolveErr := collectorPrivateKey()
+			if resolveErr != nil {
+				return nil, resolveErr
+			}
+			privateKey = key
 		}
-		privateKey = key
 	}
 	collectEnvLog.Printf("collector profile resolved profile=%s admit_only=%t", profile, admitOnly)
 	config := &CollectorConfig{
@@ -221,7 +259,8 @@ func NewCollectorFromEnv(ctx context.Context, databaseQueriesPath string) (*Coll
 	if value := os.Getenv("CAO_ADX_TRACES_ENABLED"); value != "" && value != "false" {
 		return nil, errors.New("unified traces require the OAuth server with co-resident collection workers, not standalone collect/backfill roles")
 	}
-	config, err := CollectorConfigFromEnv()
+	vault := secretvault.HostedFromEnv()
+	config, err := HostedCollectorConfigFromEnv(ctx, vault)
 	if err != nil {
 		return nil, err
 	}
@@ -238,15 +277,24 @@ func NewCollectorFromEnv(ctx context.Context, databaseQueriesPath string) (*Coll
 			"collection and published-snapshot ingestion are alternatives: " +
 				"unset CAO_SOURCE_DIRECTORY to run the collection profile")
 	}
-	store, err := StoreFromEnv(ctx)
+	host, err := loadHostedPolicyFromEnv(ctx, vault)
 	if err != nil {
 		return nil, err
 	}
-	postgresURL := strings.TrimSpace(os.Getenv("CAO_POSTGRES_URL"))
+	if err := validateStandaloneOperational(host); err != nil {
+		return nil, err
+	}
+	postgresURL, _, err := vault.ResolvePostgresDSN(ctx, "", "CAO_POSTGRES_URL")
+	if err != nil {
+		if errors.Is(err, secretvault.ErrNotConfigured) {
+			return nil, errors.New("CAO_POSTGRES_URL is required")
+		}
+		return nil, fmt.Errorf("resolve CAO_POSTGRES_URL: %w", err)
+	}
 	if postgresURL == "" {
 		return nil, errors.New("CAO_POSTGRES_URL is required")
 	}
-	host, err := loadHostPolicyFromEnv()
+	store, _, err := newOperationalStore(ctx, host)
 	if err != nil {
 		return nil, err
 	}
@@ -256,11 +304,13 @@ func NewCollectorFromEnv(ctx context.Context, databaseQueriesPath string) (*Coll
 	}
 	database, err := postgresx.OpenWithNamespace(ctx, postgresURL, databaseNamespace)
 	if err != nil {
+		_ = store.Close()
 		return nil, errors.New("connect to dashboard Postgres failed")
 	}
 	collector, err := NewCollector(ctx, store, database, *config, databaseQueriesPath)
 	if err != nil {
 		_ = database.Close()
+		_ = store.Close()
 	}
 	return collector, err
 }

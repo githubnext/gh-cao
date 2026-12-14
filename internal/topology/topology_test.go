@@ -335,7 +335,7 @@ func TestGatewayStartupCredentialIsolation(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(bin, "docker"), []byte("#!/bin/sh\nprintf '%s\\n' \"$@\"\n"), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	for _, name := range []string{"tls.crt", "tls.key", "receive.pem", "dispatch.pem"} {
+	for _, name := range []string{"tls.crt", "tls.key", "webhook.secret", "postgres.url", "receive.pem", "dispatch.pem"} {
 		if err := os.WriteFile(filepath.Join(credentials, name), []byte("test fixture, not a credential"), 0o600); err != nil {
 			t.Fatal(err)
 		}
@@ -360,14 +360,30 @@ func TestGatewayStartupCredentialIsolation(t *testing.T) {
 			if !bytes.Contains(output, []byte("--publish\n443:8443")) {
 				t.Fatal("receiver has no TLS listener mapping")
 			}
-		} else {
-			if bytes.Contains(output, []byte("--publish")) || bytes.Contains(output, []byte("tls.key")) {
-				t.Fatal("dispatcher received ingress material")
+			if !bytes.Contains(output, []byte("CAO_POSTGRES_URL_FILE=/run/cao/postgres.url")) ||
+				!bytes.Contains(output, []byte("CAO_GATEWAY_WEBHOOK_SECRET_FILE=/run/cao/webhook.secret")) {
+				t.Fatal("receiver is missing mounted secret file references")
 			}
-			if !bytes.Contains(output, []byte("CAO_GATEWAY_DISPATCH_KEY_FILE")) {
-				t.Fatal("dispatcher is missing its own key reference")
+		} else {
+			if bytes.Contains(output, []byte("--publish")) || bytes.Contains(output, []byte("tls.key")) || bytes.Contains(output, []byte("webhook.secret")) {
+				t.Fatal("dispatcher received ingress or webhook HMAC material")
+			}
+			if !bytes.Contains(output, []byte("CAO_GATEWAY_DISPATCH_KEY_FILE")) ||
+				!bytes.Contains(output, []byte("CAO_POSTGRES_URL_FILE=/run/cao/postgres.url")) {
+				t.Fatal("dispatcher is missing its mounted credential references")
 			}
 		}
+	}
+	if err := os.WriteFile(environment, []byte("CAO_GATEWAY_WEBHOOK_SECRET=inline-forbidden\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	inlineCmd := exec.Command("sh", run, "receive", "example.azurecr.io/gateway@sha256:"+strings.Repeat("a", 64), policy, environment, credentials)
+	inlineCmd.Env = append(os.Environ(), "PATH="+bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	if output, err := inlineCmd.CombinedOutput(); err == nil || !bytes.Contains(output, []byte("inline secrets")) {
+		t.Fatalf("accepted inline secret in environment file: %s: %v", output, err)
+	}
+	if err := os.WriteFile(environment, []byte{}, 0o600); err != nil {
+		t.Fatal(err)
 	}
 	if err := os.Chmod(environment, 0o644); err != nil {
 		t.Fatal(err)

@@ -218,10 +218,10 @@ func configurePublish(builder aspire.DistributedApplicationBuilder, layout repos
 		WithEnvironment("CAO_TRUSTED_PROXY_CIDRS", trustedProxyCIDRs).
 		WithEnvironment("CAO_GITHUB_REDIRECT_URL", aspire.RefExpr("https://%s/auth/callback", dashboardHost)).
 		WithEnvironment("CAO_GITHUB_CLIENT_ID", githubClientID).
-		WithEnvironment("CAO_GITHUB_CLIENT_SECRET", webVault.secret("github-oauth-client-secret", githubClientSecret)).
-		WithEnvironment("CAO_SESSION_SECRET", webVault.secret("cao-session-secret", sessionSecret)).
-		WithEnvironment("CAO_GITHUB_WEBHOOK_SECRET", webVault.secret("cao-github-webhook-secret", webhookSecret)).
-		WithEnvironment("CAO_POSTGRES_URL", webVault.secret(publishRuntimeURLSecret, runtimeURL)).
+		WithEnvironment("CAO_GITHUB_CLIENT_SECRET_KEY_VAULT_SECRET_URL", webVault.secretURL("github-oauth-client-secret", githubClientSecret)).
+		WithEnvironment("CAO_SESSION_SECRET_KEY_VAULT_SECRET_URL", webVault.secretURL("cao-session-secret", sessionSecret)).
+		WithEnvironment("CAO_GITHUB_WEBHOOK_SECRET_KEY_VAULT_SECRET_URL", webVault.secretURL("cao-github-webhook-secret", webhookSecret)).
+		WithEnvironment("CAO_POSTGRES_URL_KEY_VAULT_SECRET_URL", webVault.secretURL(publishRuntimeURLSecret, runtimeURL)).
 		WithEnvironment("CAO_GITHUB_ADMIN_USERS", githubAdminUsers).
 		WithEnvironment("CAO_GITHUB_ALLOWED_ORGS", githubAllowedOrgs).
 		WithEnvironment("CAO_GITHUB_ALLOWED_TEAMS", githubAllowedTeams).
@@ -236,31 +236,37 @@ func configurePublish(builder aspire.DistributedApplicationBuilder, layout repos
 		WithEnvironment("CAO_COLLECT_NATIVE", "true").
 		WithEnvironment("CAO_COLLECT_ADMIT_ONLY", "true").
 		WithEnvironment("CAO_COLLECT_NATIVE_INVENTORY_DIGEST", inventoryDigest).
+		WithKeyVaultRoleAssignments(webVault.resource, []aspire.AzureKeyVaultRole{
+			aspire.AzureKeyVaultRoleKeyVaultSecretsUser,
+		}).
 		WaitForCompletion(provision).
 		PublishAsAzureContainerApp(alwaysOn)
 
 	// Private collector role: the only identity holding the App key. The
 	// always-on app drains the queue; the manual backfill job repopulates
 	// after a cold start.
-	collectorURL := collectorVault.secret(publishRuntimeURLSecret, runtimeURL)
-	privateKey := collectorVault.secret("cao-collect-private-key", collectorPrivateKey)
+	collectorURL := collectorVault.secretURL(publishRuntimeURLSecret, runtimeURL)
+	privateKey := collectorVault.secretURL("cao-collect-private-key", collectorPrivateKey)
 	collector := func(name string, args []string) aspire.ContainerResource {
 		return withOperationalLimits(image(name, "collector-runtime")).
 			WithEntrypoint("/app/cao-dashboard").
 			WithArgs(args).
-			WithEnvironment("CAO_POSTGRES_URL", collectorURL).
+			WithEnvironment("CAO_POSTGRES_URL_KEY_VAULT_SECRET_URL", collectorURL).
 			WithEnvironment("CAO_POLICY_PATH", publishPolicyPath).
 			WithEnvironment("CAO_DATABASE_NAMESPACE", publishDatabaseNamespace).
 			WithEnvironment("CAO_OPERATIONAL_NAMESPACE", publishOperationalNamespace).
 			WithEnvironment("CAO_COLLECT_APP_ID", githubAppID).
 			WithEnvironment("CAO_COLLECT_NATIVE", "true").
 			WithEnvironment("CAO_COLLECT_NATIVE_INVENTORY_DIGEST", inventoryDigest).
-			WithEnvironment("CAO_COLLECT_PRIVATE_KEY", privateKey).
+			WithEnvironment("CAO_COLLECT_PRIVATE_KEY_KEY_VAULT_SECRET_URL", privateKey).
 			WithEnvironment("CAO_COLLECT_CONTROL_REPOSITORY", controlRepository).
 			WithEnvironment("CAO_COLLECT_QUEUE_MAX_LENGTH", publishCollectQueueMaxLength).
 			WithEnvironment("CAO_COLLECT_WINDOW_DAYS", publishCollectWindowDays).
 			WithEnvironment("OTEL_SERVICE_NAME", "collector").
 			WithEnvironment("DEBUG", publishCollectDebug).
+			WithKeyVaultRoleAssignments(collectorVault.resource, []aspire.AzureKeyVaultRole{
+				aspire.AzureKeyVaultRoleKeyVaultSecretsUser,
+			}).
 			WaitForCompletion(provision)
 	}
 	collector("collector", []string{"collect", "--database-queries", publishQueriesPath}).
@@ -321,6 +327,17 @@ func (v *publishVault) secret(name string, value any) aspire.AzureKeyVaultSecret
 		v.added[name] = true
 	}
 	return v.resource.GetSecret(name)
+}
+
+// secretURL provisions the secret in the vault and returns its HTTPS Azure Key
+// Vault secret URL without attaching a Container Apps secretRef, so the Go
+// runtime resolves the secret directly over HTTPS + Managed Identity.
+func (v *publishVault) secretURL(name string, value any) *aspire.ReferenceExpression {
+	if !v.added[name] {
+		v.resource.AddSecret(v.name+"-"+name, value, &aspire.AddSecretOptions{SecretName: ptr(name)})
+		v.added[name] = true
+	}
+	return aspire.RefExpr("https://%s.vault.azure.net/secrets/"+name, v.resource.GetOutput("name"))
 }
 
 func alwaysOn(_ aspire.AzureResourceInfrastructure, app aspire.ContainerApp) {

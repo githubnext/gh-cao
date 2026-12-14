@@ -346,13 +346,24 @@ func testCanonicalRuntime(t *testing.T, f postgresRoles) {
 
 func testAuditReader(t *testing.T, f postgresRoles) {
 	t.Helper()
-	policy := filepath.Join(t.TempDir(), "cao.json")
+	dir := t.TempDir()
+	policy := filepath.Join(dir, "cao.json")
 	if err := os.WriteFile(policy, []byte(`{"control-plane":{"web":{"host":{"target":{"module":"container"},"operational-store":{"backend":"postgres"}}}}}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("CAO_POLICY_PATH", policy)
-	t.Setenv("CAO_POSTGRES_URL", f.readerDSN)
 	t.Setenv("CAO_OPERATIONAL_NAMESPACE", f.namespace)
+	t.Setenv("CAO_POSTGRES_URL_FILE", "")
+	t.Setenv("CAO_POSTGRES_URL", f.readerDSN)
+	if _, _, err := OpenAuditReader(t.Context()); err == nil {
+		t.Fatal("expected inline password-bearing CAO_POSTGRES_URL to be rejected in hosted audit reader")
+	}
+	dsnFile := filepath.Join(dir, "reader.dsn")
+	if err := os.WriteFile(dsnFile, []byte(f.readerDSN+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("CAO_POSTGRES_URL", "")
+	t.Setenv("CAO_POSTGRES_URL_FILE", dsnFile)
 	reader, closeReader, err := OpenAuditReader(t.Context())
 	if err != nil {
 		t.Fatal(err)

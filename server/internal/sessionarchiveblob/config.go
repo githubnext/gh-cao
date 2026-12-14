@@ -3,6 +3,7 @@
 package sessionarchiveblob
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -14,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/githubnext/gh-cao/server/internal/secretvault"
 	"github.com/githubnext/gh-cao/server/internal/sessionarchive"
 )
 
@@ -83,6 +85,16 @@ type Config struct {
 }
 
 func FromEnv(getenv func(string) string) (Config, error) {
+	return FromEnvWithVault(context.Background(), getenv, nil)
+}
+
+// FromEnvWithVault resolves optional Blob session archive configuration,
+// requiring CAO_SESSION_ARCHIVE_BLOB_CLIENT_SECRET to come from the supplied
+// secret vault when non-nil.
+func FromEnvWithVault(ctx context.Context, getenv func(string) string, vault *secretvault.Resolver) (Config, error) {
+	if vault != nil && vault.Mode == secretvault.ModeHosted && strings.TrimSpace(getenv("CAO_SESSION_ARCHIVE_BLOB_CLIENT_SECRET")) != "" {
+		return Config{}, errors.New("hosted secret CAO_SESSION_ARCHIVE_BLOB_CLIENT_SECRET cannot be read from inline environment variables; configure Key Vault or a confined secret file")
+	}
 	flag := getenv("CAO_SESSION_ARCHIVE_BLOB_ENABLED")
 	if flag == "" || flag == "false" {
 		return Config{}, nil
@@ -91,10 +103,23 @@ func FromEnv(getenv func(string) string) (Config, error) {
 		return Config{}, errors.New("CAO_SESSION_ARCHIVE_BLOB_ENABLED must be true or false")
 	}
 	value := func(name string) string { return getenv("CAO_SESSION_ARCHIVE_BLOB_" + name) }
+	var clientSecret string
+	if vault != nil {
+		resolved, _, err := vault.ResolveString(ctx, secretvault.Spec{
+			Name:      "CAO_SESSION_ARCHIVE_BLOB_CLIENT_SECRET",
+			TrimSpace: true,
+		})
+		if err != nil {
+			return Config{}, err
+		}
+		clientSecret = resolved
+	} else {
+		clientSecret = value("CLIENT_SECRET")
+	}
 	c := Config{Enabled: true, Account: value("ACCOUNT"), Container: value("CONTAINER"), Prefix: value("PREFIX"),
 		Endpoint: value("ADX_ENDPOINT"), Database: value("ADX_DATABASE"), Table: value("ADX_TABLE"),
 		Namespace: value("NAMESPACE"), RepositoryIDs: strings.Split(value("REPOSITORY_IDS"), ","),
-		TenantID: value("TENANT_ID"), ClientID: value("CLIENT_ID"), ClientSecret: value("CLIENT_SECRET"),
+		TenantID: value("TENANT_ID"), ClientID: value("CLIENT_ID"), ClientSecret: clientSecret,
 		DataApproved: value("DATA_APPROVED") == "true", SingleReplica: value("SINGLE_REPLICA") == "true",
 		Acceptance: value("ACCEPTANCE"), AnalyticalAcceptance: value("ANALYTICAL_ACCEPTANCE"),
 		ExternalPropertiesDigest: value("EXTERNAL_PROPERTIES_DIGEST")}

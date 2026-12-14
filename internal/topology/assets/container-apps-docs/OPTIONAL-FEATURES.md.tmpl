@@ -95,11 +95,13 @@ database password, policy or GitHub permission merely by being provisioned.
 - [ ] Provision a valid certificate for the receiver's actual hostname.
   The service itself terminates TLS. Use /webhooks/compiler for reviewed
   compiler routes, or the exact approved /webhooks/SOURCE_ID for other routes.
-- [ ] Receiver gets only CAO_POSTGRES_URL, CAO_GATEWAY_WEBHOOK_SECRET
-  (32-512 bytes) and TLS certificate/key. NO App private key.
-- [ ] Dispatcher gets CAO_POSTGRES_URL and independently scoped
+- [ ] Receiver gets only mounted credential files for CAO_POSTGRES_URL_FILE
+  (postgres.url), CAO_GATEWAY_WEBHOOK_SECRET_FILE (webhook.secret, 32-512 bytes)
+  and TLS certificate/key. NO inline env secrets and NO App private key.
+- [ ] Dispatcher gets mounted credential files for CAO_POSTGRES_URL_FILE
+  (postgres.url) and independently scoped
   CAO_GATEWAY_RECEIVE_KEY_FILE / CAO_GATEWAY_DISPATCH_KEY_FILE.
-  NO HMAC secret or ingress TLS key.
+  NO inline env secrets, NO HMAC secret and NO ingress TLS key.
 - [ ] Retrieve each role's credentials through approved secret handling and
   separately reviewed secret-scoped grants. No Key Vault wildcard grant or
   cross-role copying is generated.

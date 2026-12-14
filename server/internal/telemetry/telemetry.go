@@ -16,6 +16,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
+	"net/url"
 	"os"
 	"strings"
 	"sync"
@@ -36,6 +38,7 @@ import (
 	semconv "go.opentelemetry.io/otel/semconv/v1.43.0"
 
 	"github.com/githubnext/gh-cao/server/internal/logger"
+	"github.com/githubnext/gh-cao/server/internal/secretvault"
 )
 
 // ServiceName is the standardized service.name resource attribute reported by
@@ -78,45 +81,66 @@ func resolveExporterDecision(sdkDisabledEnv, signalEndpointEnv, endpointEnv stri
 }
 
 // Setup installs global trace, metric, and opt-in log providers and a W3C Trace
-// Context propagator for the dashboard server. Each signal requires its standard
-// OTLP endpoint or the shared endpoint; logs also require CAO_OTEL_LOGS_ENABLED.
-// When OTEL_SDK_DISABLED is "true" or no OTLP endpoint is configured, the
-// global propagator is still installed but no exporter is started.
+// Context propagator for local server commands.
 func Setup(ctx context.Context, version string) (Shutdown, error) {
+	return SetupWithVault(ctx, version, secretvault.LocalFromEnv())
+}
+
+// SetupHosted installs global trace, metric, and opt-in log providers for
+// hosted server and worker processes, enforcing vault custody for OTLP header
+// credentials and confined file permissions for OTLP mTLS client keys.
+func SetupHosted(ctx context.Context, version string) (Shutdown, error) {
+	return SetupWithVault(ctx, version, secretvault.HostedFromEnv())
+}
+
+// SetupWithVault installs global trace, metric, and opt-in log providers using
+// vault to resolve any OTLP header secrets and validate OTLP mTLS client keys.
+func SetupWithVault(ctx context.Context, version string, vault *secretvault.Resolver) (Shutdown, error) {
 	noop := func(context.Context) error { return nil }
+	lookup := os.Getenv
+	if vault != nil && vault.LookupEnv != nil {
+		lookup = func(name string) string {
+			v, _ := vault.LookupEnv(name)
+			return v
+		}
+	}
+	otlpHeaders, err := resolveOTLPHeaders(ctx, lookup, vault)
+	if err != nil {
+		return noop, err
+	}
 	for _, name := range []string{
 		"OTEL_EXPORTER_OTLP_PROTOCOL",
 		"OTEL_EXPORTER_OTLP_TRACES_PROTOCOL",
 		"OTEL_EXPORTER_OTLP_METRICS_PROTOCOL",
 		"OTEL_EXPORTER_OTLP_LOGS_PROTOCOL",
 	} {
-		if value := strings.TrimSpace(os.Getenv(name)); value != "" && value != "http/protobuf" && value != "grpc" {
+		if value := strings.TrimSpace(lookup(name)); value != "" && value != "http/protobuf" && value != "grpc" {
 			setupLog.Printf("telemetry setup protocol=unsupported variable=%s", name)
 			return noop, fmt.Errorf("%s: supported protocols are grpc and http/protobuf", name)
 		}
 	}
-	traceProtocol := firstNonEmpty(os.Getenv("OTEL_EXPORTER_OTLP_TRACES_PROTOCOL"), os.Getenv("OTEL_EXPORTER_OTLP_PROTOCOL"), "http/protobuf")
-	metricProtocol := firstNonEmpty(os.Getenv("OTEL_EXPORTER_OTLP_METRICS_PROTOCOL"), os.Getenv("OTEL_EXPORTER_OTLP_PROTOCOL"), "http/protobuf")
-	logProtocol := firstNonEmpty(os.Getenv("OTEL_EXPORTER_OTLP_LOGS_PROTOCOL"), os.Getenv("OTEL_EXPORTER_OTLP_PROTOCOL"), "http/protobuf")
+	traceProtocol := firstNonEmpty(lookup("OTEL_EXPORTER_OTLP_TRACES_PROTOCOL"), lookup("OTEL_EXPORTER_OTLP_PROTOCOL"), "http/protobuf")
+	metricProtocol := firstNonEmpty(lookup("OTEL_EXPORTER_OTLP_METRICS_PROTOCOL"), lookup("OTEL_EXPORTER_OTLP_PROTOCOL"), "http/protobuf")
+	logProtocol := firstNonEmpty(lookup("OTEL_EXPORTER_OTLP_LOGS_PROTOCOL"), lookup("OTEL_EXPORTER_OTLP_PROTOCOL"), "http/protobuf")
 	otel.SetTextMapPropagator(propagation.NewCompositeTextMapPropagator(
 		propagation.TraceContext{},
 	))
 	traceEndpoint, traceDecision := resolveExporterDecision(
-		os.Getenv("OTEL_SDK_DISABLED"),
-		os.Getenv("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT"),
-		os.Getenv("OTEL_EXPORTER_OTLP_ENDPOINT"),
+		lookup("OTEL_SDK_DISABLED"),
+		lookup("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT"),
+		lookup("OTEL_EXPORTER_OTLP_ENDPOINT"),
 	)
 	metricEndpoint, metricDecision := resolveExporterDecision(
-		os.Getenv("OTEL_SDK_DISABLED"),
-		os.Getenv("OTEL_EXPORTER_OTLP_METRICS_ENDPOINT"),
-		os.Getenv("OTEL_EXPORTER_OTLP_ENDPOINT"),
+		lookup("OTEL_SDK_DISABLED"),
+		lookup("OTEL_EXPORTER_OTLP_METRICS_ENDPOINT"),
+		lookup("OTEL_EXPORTER_OTLP_ENDPOINT"),
 	)
 	logEndpoint, logDecision := resolveExporterDecision(
-		os.Getenv("OTEL_SDK_DISABLED"),
-		os.Getenv("OTEL_EXPORTER_OTLP_LOGS_ENDPOINT"),
-		os.Getenv("OTEL_EXPORTER_OTLP_ENDPOINT"),
+		lookup("OTEL_SDK_DISABLED"),
+		lookup("OTEL_EXPORTER_OTLP_LOGS_ENDPOINT"),
+		lookup("OTEL_EXPORTER_OTLP_ENDPOINT"),
 	)
-	if !strings.EqualFold(strings.TrimSpace(os.Getenv("CAO_OTEL_LOGS_ENABLED")), "true") {
+	if !strings.EqualFold(strings.TrimSpace(lookup("CAO_OTEL_LOGS_ENABLED")), "true") {
 		logDecision = exporterDecisionDisabled
 	}
 	setupLog.Printf("telemetry setup traces=%s protocol=%s metrics=%s protocol=%s logs=%s protocol=%s",
@@ -124,7 +148,7 @@ func Setup(ctx context.Context, version string) (Shutdown, error) {
 	if traceDecision != exporterDecisionConfigured && metricDecision != exporterDecisionConfigured && logDecision != exporterDecisionConfigured {
 		return noop, nil
 	}
-	serviceName := firstNonEmpty(os.Getenv("OTEL_SERVICE_NAME"), ServiceName)
+	serviceName := firstNonEmpty(lookup("OTEL_SERVICE_NAME"), ServiceName)
 	res, err := resource.New(ctx,
 		resource.WithAttributes(
 			semconv.ServiceNameKey.String(serviceName),
@@ -142,11 +166,18 @@ func Setup(ctx context.Context, version string) (Shutdown, error) {
 		var exporter sdktrace.SpanExporter
 		var exporterErr error
 		if traceProtocol == "grpc" {
-			exporter, exporterErr = otlptracegrpc.New(ctx)
+			var options []otlptracegrpc.Option
+			if len(otlpHeaders.traces) > 0 {
+				options = append(options, otlptracegrpc.WithHeaders(otlpHeaders.traces))
+			}
+			exporter, exporterErr = otlptracegrpc.New(ctx, options...)
 		} else {
 			var options []otlptracehttp.Option
 			if strings.HasPrefix(traceEndpoint, "http://") {
 				options = append(options, otlptracehttp.WithInsecure())
+			}
+			if len(otlpHeaders.traces) > 0 {
+				options = append(options, otlptracehttp.WithHeaders(otlpHeaders.traces))
 			}
 			exporter, exporterErr = otlptracehttp.New(ctx, options...)
 		}
@@ -164,11 +195,18 @@ func Setup(ctx context.Context, version string) (Shutdown, error) {
 		var exporter sdkmetric.Exporter
 		var exporterErr error
 		if metricProtocol == "grpc" {
-			exporter, exporterErr = otlpmetricgrpc.New(ctx)
+			var options []otlpmetricgrpc.Option
+			if len(otlpHeaders.metrics) > 0 {
+				options = append(options, otlpmetricgrpc.WithHeaders(otlpHeaders.metrics))
+			}
+			exporter, exporterErr = otlpmetricgrpc.New(ctx, options...)
 		} else {
 			var options []otlpmetrichttp.Option
 			if strings.HasPrefix(metricEndpoint, "http://") {
 				options = append(options, otlpmetrichttp.WithInsecure())
+			}
+			if len(otlpHeaders.metrics) > 0 {
+				options = append(options, otlpmetrichttp.WithHeaders(otlpHeaders.metrics))
 			}
 			exporter, exporterErr = otlpmetrichttp.New(ctx, options...)
 		}
@@ -196,11 +234,18 @@ func Setup(ctx context.Context, version string) (Shutdown, error) {
 		var exporter sdklog.Exporter
 		var exporterErr error
 		if logProtocol == "grpc" {
-			exporter, exporterErr = otlploggrpc.New(ctx)
+			var options []otlploggrpc.Option
+			if len(otlpHeaders.logs) > 0 {
+				options = append(options, otlploggrpc.WithHeaders(otlpHeaders.logs))
+			}
+			exporter, exporterErr = otlploggrpc.New(ctx, options...)
 		} else {
 			var options []otlploghttp.Option
 			if strings.HasPrefix(logEndpoint, "http://") {
 				options = append(options, otlploghttp.WithInsecure())
+			}
+			if len(otlpHeaders.logs) > 0 {
+				options = append(options, otlploghttp.WithHeaders(otlpHeaders.logs))
 			}
 			exporter, exporterErr = otlploghttp.New(ctx, options...)
 		}
@@ -241,6 +286,106 @@ func Setup(ctx context.Context, version string) (Shutdown, error) {
 		}
 		return shutdownExporters(shutdownCtx, shutdowns...)
 	}, nil
+}
+
+type resolvedOTLPHeaders struct {
+	traces  map[string]string
+	metrics map[string]string
+	logs    map[string]string
+}
+
+func resolveOTLPHeaders(ctx context.Context, lookup func(string) string, vault *secretvault.Resolver) (resolvedOTLPHeaders, error) {
+	if vault == nil {
+		return resolvedOTLPHeaders{}, nil
+	}
+	if vault.Mode == secretvault.ModeHosted {
+		for _, keyEnv := range []string{
+			"OTEL_EXPORTER_OTLP_CLIENT_KEY",
+			"OTEL_EXPORTER_OTLP_TRACES_CLIENT_KEY",
+			"OTEL_EXPORTER_OTLP_METRICS_CLIENT_KEY",
+			"OTEL_EXPORTER_OTLP_LOGS_CLIENT_KEY",
+		} {
+			if keyPath := strings.TrimSpace(lookup(keyEnv)); keyPath != "" {
+				if err := secretvault.ValidateFile(keyPath); err != nil {
+					return resolvedOTLPHeaders{}, fmt.Errorf("%s: %w", keyEnv, err)
+				}
+			}
+		}
+	}
+	sharedRaw, _, err := vault.ResolveString(ctx, secretvault.Spec{Name: "OTEL_EXPORTER_OTLP_HEADERS", TrimSpace: true})
+	if err != nil {
+		return resolvedOTLPHeaders{}, err
+	}
+	tracesRaw, _, err := vault.ResolveString(ctx, secretvault.Spec{Name: "OTEL_EXPORTER_OTLP_TRACES_HEADERS", TrimSpace: true})
+	if err != nil {
+		return resolvedOTLPHeaders{}, err
+	}
+	metricsRaw, _, err := vault.ResolveString(ctx, secretvault.Spec{Name: "OTEL_EXPORTER_OTLP_METRICS_HEADERS", TrimSpace: true})
+	if err != nil {
+		return resolvedOTLPHeaders{}, err
+	}
+	logsRaw, _, err := vault.ResolveString(ctx, secretvault.Spec{Name: "OTEL_EXPORTER_OTLP_LOGS_HEADERS", TrimSpace: true})
+	if err != nil {
+		return resolvedOTLPHeaders{}, err
+	}
+	shared, err := parseOTLPHeaders("OTEL_EXPORTER_OTLP_HEADERS", sharedRaw)
+	if err != nil {
+		return resolvedOTLPHeaders{}, err
+	}
+	traces, err := mergeOTLPHeaders(shared, "OTEL_EXPORTER_OTLP_TRACES_HEADERS", tracesRaw)
+	if err != nil {
+		return resolvedOTLPHeaders{}, err
+	}
+	metrics, err := mergeOTLPHeaders(shared, "OTEL_EXPORTER_OTLP_METRICS_HEADERS", metricsRaw)
+	if err != nil {
+		return resolvedOTLPHeaders{}, err
+	}
+	logs, err := mergeOTLPHeaders(shared, "OTEL_EXPORTER_OTLP_LOGS_HEADERS", logsRaw)
+	if err != nil {
+		return resolvedOTLPHeaders{}, err
+	}
+	return resolvedOTLPHeaders{traces: traces, metrics: metrics, logs: logs}, nil
+}
+
+func mergeOTLPHeaders(base map[string]string, name, raw string) (map[string]string, error) {
+	specific, err := parseOTLPHeaders(name, raw)
+	if err != nil {
+		return nil, err
+	}
+	if len(base) == 0 && len(specific) == 0 {
+		return map[string]string{}, nil
+	}
+	merged := make(map[string]string, len(base)+len(specific))
+	maps.Copy(merged, base)
+	maps.Copy(merged, specific)
+	return merged, nil
+}
+
+func parseOTLPHeaders(name, raw string) (map[string]string, error) {
+	if strings.TrimSpace(raw) == "" {
+		return map[string]string{}, nil
+	}
+	headers := map[string]string{}
+	for entry := range strings.SplitSeq(raw, ",") {
+		entry = strings.TrimSpace(entry)
+		if entry == "" {
+			continue
+		}
+		key, val, ok := strings.Cut(entry, "=")
+		if !ok {
+			return nil, fmt.Errorf("%s contains an invalid header entry without '='", name)
+		}
+		unescapedKey, err := url.PathUnescape(strings.TrimSpace(key))
+		if err != nil || unescapedKey == "" || strings.ContainsAny(unescapedKey, "\r\n") {
+			return nil, fmt.Errorf("%s contains an invalid header key", name)
+		}
+		unescapedVal, err := url.PathUnescape(strings.TrimSpace(val))
+		if err != nil || strings.ContainsAny(unescapedVal, "\r\n") {
+			return nil, fmt.Errorf("%s contains an invalid header value", name)
+		}
+		headers[unescapedKey] = unescapedVal
+	}
+	return headers, nil
 }
 
 func shutdownExporters(ctx context.Context, shutdowns ...Shutdown) error {

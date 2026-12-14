@@ -21,27 +21,53 @@ import (
 	"github.com/githubnext/gh-cao/server/internal/server"
 )
 
+func writeAuditDeliveryTokenFile(t *testing.T, token string) {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "delivery.token")
+	if err := os.WriteFile(path, []byte(token+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("CAO_AUDIT_DELIVERY_TOKEN", "")
+	t.Setenv("CAO_AUDIT_DELIVERY_TOKEN_FILE", path)
+}
+
 func TestAuditDeliverReportsConfigurationFailure(t *testing.T) {
 	t.Setenv("CAO_AUDIT_DELIVERY_URL", "https://user:secret@contoso.test")
 	t.Setenv("CAO_AUDIT_DELIVERY_TOKEN", "secret-token")
+	t.Setenv("CAO_AUDIT_DELIVERY_TOKEN_FILE", "")
 	cmd := newRootCommand()
 	var stdout, stderr bytes.Buffer
 	cmd.SetOut(&stdout)
 	cmd.SetErr(&stderr)
 	cmd.SetArgs([]string{"audit", "deliver", "--stream", "deployment-namespace"})
 	err := cmd.Execute()
-	if err == nil || stdout.Len() != 0 || strings.Contains(stderr.String(), "secret") || strings.Contains(err.Error(), "user:") {
+	if err == nil || stdout.Len() != 0 || strings.Contains(stderr.String(), "secret") || strings.Contains(err.Error(), "user:") || strings.Contains(err.Error(), "secret-token") {
 		t.Fatalf("unsafe failure: out=%q err=%q error=%v", stdout.String(), stderr.String(), err)
 	}
 	var result auditdelivery.Result
 	if err := json.NewDecoder(&stderr).Decode(&result); err != nil || result.Status != "failure" || result.Stage != "configuration" {
 		t.Fatalf("missing observable failure: %+v %v", result, err)
 	}
+
+	writeAuditDeliveryTokenFile(t, "secret-token")
+	stdout.Reset()
+	stderr.Reset()
+	cmd = newRootCommand()
+	cmd.SetOut(&stdout)
+	cmd.SetErr(&stderr)
+	cmd.SetArgs([]string{"audit", "deliver", "--stream", "deployment-namespace"})
+	err = cmd.Execute()
+	if err == nil || stdout.Len() != 0 || strings.Contains(stderr.String(), "secret") || strings.Contains(err.Error(), "user:") {
+		t.Fatalf("unsafe URL failure: out=%q err=%q error=%v", stdout.String(), stderr.String(), err)
+	}
+	if err := json.NewDecoder(&stderr).Decode(&result); err != nil || result.Status != "failure" || result.Stage != "configuration" {
+		t.Fatalf("missing observable URL failure: %+v %v", result, err)
+	}
 }
 
 func TestAuditDeliverDoesNotBootstrap(t *testing.T) {
 	t.Setenv("CAO_AUDIT_DELIVERY_URL", "https://127.0.0.1:1")
-	t.Setenv("CAO_AUDIT_DELIVERY_TOKEN", "local-test-token")
+	writeAuditDeliveryTokenFile(t, "local-test-token")
 	_, dsn, _ := operationalCommandFixture(t)
 	t.Setenv("CAO_OPERATIONAL_NAMESPACE", "not-provisioned")
 	for range 2 {
@@ -99,7 +125,7 @@ func TestAuditDeliverPostgresReadOnlyEndToEnd(t *testing.T) {
 	}
 	destination, checkpoint := localAuditDeliveryDestination(t)
 	t.Setenv("CAO_AUDIT_DELIVERY_URL", destination.URL)
-	t.Setenv("CAO_AUDIT_DELIVERY_TOKEN", "local-test-token")
+	writeAuditDeliveryTokenFile(t, "local-test-token")
 	// Test-only trust configuration; production still verifies the platform
 	// trust store and exposes no insecure-TLS switch.
 	transport := http.DefaultTransport

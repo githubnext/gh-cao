@@ -90,7 +90,7 @@ func auditExportFilter(after int64, event, actor string) (operational.AuditFilte
 func runAuditCommand(run func(context.Context, operational.AuditLog) error) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	closeTelemetry, err := setupTelemetry(ctx, version, telemetry.Setup)
+	closeTelemetry, err := setupTelemetry(ctx, version, telemetry.SetupHosted)
 	if err != nil {
 		return err
 	}

@@ -24,6 +24,7 @@ import (
 	"github.com/githubnext/gh-cao/server/internal/dashboardstore"
 	"github.com/githubnext/gh-cao/server/internal/logger"
 	"github.com/githubnext/gh-cao/server/internal/postgresx"
+	"github.com/githubnext/gh-cao/server/internal/secretvault"
 	"github.com/githubnext/gh-cao/server/internal/sessionarchive"
 	"github.com/githubnext/gh-cao/server/internal/sessionarchiveblob"
 	"github.com/githubnext/gh-cao/server/internal/telemetry"
@@ -537,7 +538,7 @@ func (a *App) configureSessionArchive(ctx context.Context) error {
 	}
 	var blob sessionarchiveblob.Config
 	if a.config.SessionArchiveBlob == nil {
-		blob, err = sessionarchiveblob.FromEnv(os.Getenv)
+		blob, err = sessionarchiveblob.FromEnvWithVault(ctx, os.Getenv, secretvault.ForMode(a.oauth != nil))
 	} else {
 		blob = *a.config.SessionArchiveBlob
 	}

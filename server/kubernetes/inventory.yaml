@@ -33,8 +33,24 @@ spec:
                 name: cao-database
             - configMapRef:
                 name: cao-native
-            - secretRef:
-                name: cao-runtime
+          env:
+            - name: CAO_SECRET_VAULT_DIR
+              value: /var/run/secrets/cao
+            - name: CAO_POSTGRES_URL
+              valueFrom:
+                secretKeyRef:
+                  name: cao-runtime
+                  key: CAO_POSTGRES_URL
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: cao-runtime
+                  key: PGUSER
+            - name: PGOPTIONS
+              valueFrom:
+                secretKeyRef:
+                  name: cao-runtime
+                  key: PGOPTIONS
           securityContext:
             readOnlyRootFilesystem: true
             allowPrivilegeEscalation: false
@@ -54,6 +70,9 @@ spec:
             - name: inventory
               mountPath: /inventory
               readOnly: true
+            - name: secrets
+              mountPath: /var/run/secrets/cao
+              readOnly: true
       volumes:
         - name: ca
           configMap:
@@ -61,3 +80,10 @@ spec:
         - name: inventory
           configMap:
             name: cao-native-inventory
+        - name: secrets
+          secret:
+            secretName: cao-runtime
+            defaultMode: 0440
+            items:
+              - key: PGPASSWORD
+                path: PGPASSWORD

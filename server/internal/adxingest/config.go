@@ -2,6 +2,7 @@
 package adxingest
 
 import (
+	"context"
 	"errors"
 	"net/url"
 	"regexp"
@@ -9,6 +10,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/githubnext/gh-cao/server/internal/secretvault"
 )
 
 var identifier = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_]{0,99}$`)
@@ -32,7 +35,16 @@ type Config struct {
 }
 
 func FromEnv(getenv func(string) string) (Config, error) {
+	return FromEnvWithVault(context.Background(), getenv, nil)
+}
+
+// FromEnvWithVault resolves optional ADX export configuration, requiring
+// CAO_ADX_CLIENT_SECRET to come from the supplied secret vault when non-nil.
+func FromEnvWithVault(ctx context.Context, getenv func(string) string, vault *secretvault.Resolver) (Config, error) {
 	var config Config
+	if vault != nil && vault.Mode == secretvault.ModeHosted && strings.TrimSpace(getenv("CAO_ADX_CLIENT_SECRET")) != "" {
+		return Config{}, errors.New("hosted secret CAO_ADX_CLIENT_SECRET cannot be read from inline environment variables; configure Key Vault or a confined secret file")
+	}
 	enabled := getenv("CAO_ADX_ENABLED")
 	if enabled == "" || enabled == "false" {
 		return config, nil
@@ -40,10 +52,24 @@ func FromEnv(getenv func(string) string) (Config, error) {
 	if enabled != "true" {
 		return config, errors.New("CAO_ADX_ENABLED must be true or false")
 	}
+	var clientSecret string
+	if vault != nil {
+		resolved, _, err := vault.ResolveString(ctx, secretvault.Spec{
+			Name:      "CAO_ADX_CLIENT_SECRET",
+			TrimSpace: true,
+		})
+		if err != nil {
+			exportLog.Print("event=adx-config status=rejected")
+			return Config{}, err
+		}
+		clientSecret = resolved
+	} else {
+		clientSecret = getenv("CAO_ADX_CLIENT_SECRET")
+	}
 	config = Config{
 		Enabled: true, Endpoint: getenv("CAO_ADX_ENDPOINT"), Database: getenv("CAO_ADX_DATABASE"),
 		TenantID: getenv("CAO_ADX_TENANT_ID"), ClientID: getenv("CAO_ADX_CLIENT_ID"),
-		ClientSecret: getenv("CAO_ADX_CLIENT_SECRET"), NonPersonalData: getenv("CAO_ADX_NON_PERSONAL_DATA") == "true",
+		ClientSecret: clientSecret, NonPersonalData: getenv("CAO_ADX_NON_PERSONAL_DATA") == "true",
 		SingleReplica: getenv("CAO_ADX_SINGLE_REPLICA") == "true",
 		DataApproved:  getenv("CAO_ADX_DATA_APPROVED") == "true",
 	}

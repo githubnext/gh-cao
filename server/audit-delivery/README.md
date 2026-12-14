@@ -59,8 +59,10 @@ and the independent anchors can defeat the chain.
 ## HTTPS object adapter
 
 Configure `CAO_AUDIT_DELIVERY_URL` with the adapter's HTTPS base path and
-`CAO_AUDIT_DELIVERY_TOKEN` with its bearer credential **through the deployment's
-secret environment**, never flags, committed files, shell history, or logs.
+supply the bearer credential via `CAO_AUDIT_DELIVERY_TOKEN_KEY_VAULT_SECRET_URL`,
+`CAO_AUDIT_DELIVERY_TOKEN_FILE`, or `CAO_SECRET_VAULT_DIR` in hosted mode
+(`CAO_AUDIT_DELIVERY_TOKEN` is accepted inline only for local loopback testing),
+never flags, committed files, shell history, or logs.
 URL userinfo, query strings (including signed URLs), fragments, and redirects are
 rejected. Requests do not forward credentials to redirect destinations.
 Use the platform CA trust store. Each HTTP request has a 30-second deadline;
