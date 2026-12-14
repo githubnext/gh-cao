@@ -72,8 +72,11 @@ not been verified; inspect the deployed environment separately. The Go server
 supports OTLP/gRPC and OTLP/HTTP with protobuf, but enabling the environment
 dashboard does not establish telemetry delivery.
 
-Keep GitHub user/organization/team authorization explicit. The browser never
-receives database credentials or GitHub tokens and never falls back to Pages,
+Keep GitHub user/organization/team authorization explicit. The Aspire publish
+model sets `CAO_GITHUB_ACCOUNT_SELECTION_FIRST=true`, so unauthenticated
+visitors land on CAO's account selection page before GitHub sign-in. Without
+it, GitHub can show a 404 to an account that cannot see the App. The browser
+never receives database credentials or GitHub tokens and never falls back to Pages,
 static operational shards or IndexedDB when hosted services fail. Keep the
 dashboard and OAuth on the same origin. Configure independently verified
 ingress proxy CIDRs, including Azure's reserved workload-profile ranges where
