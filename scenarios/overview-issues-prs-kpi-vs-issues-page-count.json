@@ -53,6 +53,13 @@
       "evaluated_at": "2026-12-12-09-45-00",
       "outcome": "blocked",
       "note": "Replay: KPI 14 vs Issues page 13 (PR excluded, no note); status panel 100% Unknown; fragment outside allowed-files; no error spans."
+    },
+    {
+      "run_id": "49353461535",
+      "source_sha": "93d408613ead46d97ac8fe7d5a4614f087c49c01",
+      "evaluated_at": "2026-12-14-18-10-00",
+      "outcome": "blocked",
+      "note": "Replay: KPI 14 vs Issues page 13 (PR excluded, no note); status 100% Unknown (lifecycle host check vs simulator host); fragment outside allowed-files; no error spans."
     }
   ]
 }

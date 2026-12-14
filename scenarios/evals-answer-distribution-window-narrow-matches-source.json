@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "evals-answer-distribution-window-narrow-matches-source",
+  "area": "experiments-evals-graders",
+  "task": "On Evals read Eval answer distribution at 1w, 3d and 1h and compare each eval's YES/NO/UNKNOWN percentages with the eval-observations source",
+  "persona": "ML engineer checking eval answer percentages while narrowing the horizon",
+  "expected": "Percentages equal the answer shares of observations inside each window",
+  "dimensions": {
+    "time_window": "switch-1w-3d-1h",
+    "entity": "eval-answer-distribution",
+    "path": "evals-time-window-select",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "evals-answer-facet-filter-counts-match-source",
+  "status": "active",
+  "created_run_id": "49353461535",
+  "runs": [
+    {
+      "run_id": "49353461535",
+      "source_sha": "93d408613ead46d97ac8fe7d5a4614f087c49c01",
+      "evaluated_at": "2026-12-14-18-10-00",
+      "outcome": "pass",
+      "note": "Percentages at 1w, 3d and 1h match source counts; no error spans."
+    }
+  ]
+}
