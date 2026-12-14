@@ -1,20 +1,7 @@
 {
   "source_sha": "bafb258a99cf9b10cd55038118916281b5eb3215",
-  "next_category": "scheduling, concurrency, and avoidable rebuilds",
+  "next_category": "dependency installation and caching",
   "evaluations": [
-    {
-      "evaluated_at": "2026-12-14T10:22:18Z",
-      "worker_run_id": "49263368436",
-      "correlation_id": "49262418532-6115",
-      "category": "scheduling, concurrency, and avoidable rebuilds",
-      "evidence_run_ids": [
-        "49220111706",
-        "49197324037",
-        "49196875470"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged since 08:43Z). Window 49220111706 .. 48901527734 (latest 20 completed docs.yml runs; 14 success; cancelled "
-    },
     {
       "evaluated_at": "2026-12-14T10:39:15Z",
       "worker_run_id": "49266333735",
@@ -627,6 +614,31 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (artifact transfer and Pages packaging; source bafb258 = HEAD = source_sha). Window 49371757970 .. 48936473387 (latest 20 completed docs.yml runs; 15 success; cancelled excluded 49352551716, 49352433891, 49197208844, 49197081810, 49197010658; no failures; no in-progress run). Removable (handoff + Configure Pages + Upload Pages + deploy Set up job) median 8 s (p90 10); evidence upload median 9 s (p90 11); combined median 18 s (p90 19) = 2.75 pct of exec median 655 s; gates 60 s and 98.25 s unmet; Deploy Pages (GitHub-managed) median 7 s. Not re-proposed."
+    },
+    {
+      "evaluated_at": "2026-12-14T20:39:08Z",
+      "worker_run_id": "49386030169",
+      "correlation_id": "49384888975-6146",
+      "category": "scheduling, concurrency, and avoidable rebuilds",
+      "evidence_run_ids": [
+        "49371757970",
+        "49352870989",
+        "49352343314",
+        "49220111706",
+        "49197324037",
+        "49196875470",
+        "49071808102",
+        "48995000705",
+        "48992077957",
+        "48987408060",
+        "48987363378",
+        "48955669657",
+        "48955561703",
+        "48946222763",
+        "48936473387"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; source bafb258 = HEAD = source_sha). Window 49371757970 .. 48936473387 (latest 20 completed docs.yml runs; 15 success; cancelled excluded 49352551716, 49352433891, 49197208844, 49197081810, 49197010658; no failures; no in-progress or queued run). Queue median 4 s, p90 678 s (serialization behind documentation-pages group, 5 of 15 waits >60 s, all behind a later-superseded build); exec median 655 s; 15 pct gate 98.25 s unmet. Avoidable rebuilds 0: 1eb4a02 matches dashboard/site/**, 620a631 matches docs/**, bafb258 matches package.json (compile-only change, deliberate trigger, 1 run). cancel-in-progress still rejected (deploy/freshness failure case); #22341 OPEN, 0 comments, unchanged since 2026-12-09, duplicate, not re-proposed."
     }
   ],
   "docs_cache_model": {
@@ -1534,11 +1546,11 @@
     "note_latest": "Re-read at 2026-12-14T18:23:51Z (worker 49358249322): OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z unchanged; capture median 299 s; not re-proposed (duplicate)."
   },
   "scheduling_cycle_latest": {
-    "evaluated_at": "2026-12-14T18:57:56Z",
-    "worker_run_id": "49365534325",
-    "correlation_id": "49364497595-6141",
-    "source_sha": "93d4086",
-    "verdict": "not actionable (unchanged verdict): window 49352870989 .. 48936114728; queue median 3.5 p90 678 (serialization latency); exec median 656; 15 pct gate 98.4 s unmet; 0 avoidable; cancel-in-progress rejected (freshness failure case, deploy safety); #22341 OPEN duplicate"
+    "evaluated_at": "2026-12-14T20:39:08Z",
+    "worker_run_id": "49386030169",
+    "correlation_id": "49384888975-6146",
+    "source_sha": "bafb258",
+    "verdict": "not actionable (unchanged verdict): window 49371757970 .. 48936473387; queue median 4 p90 678; exec median 655; 15 pct gate 98.25 s unmet; 0 avoidable (1eb4a02 dashboard/site, 620a631 docs, bafb258 package.json trigger); cancel-in-progress rejected (deploy/freshness); #22341 OPEN duplicate"
   },
   "dependency_cycle_latest": {
     "evaluated_at": "2026-12-14T19:22:24Z",
