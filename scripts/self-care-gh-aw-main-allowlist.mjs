@@ -59,20 +59,32 @@ export function readSelfCareGhAwMainAllowlist(root) {
   return allowlist;
 }
 
+function hasWorkflowFrontmatter(filePath) {
+  const firstLine = readFileSync(filePath, "utf8").split(/\r?\n/, 1)[0] ?? "";
+  return firstLine.trim() === "---";
+}
+
 /**
- * Returns sorted `.github/workflows/<id>.md` paths that remain compiled by the
- * release-pinned gh-aw compiler in cao.json.
+ * Returns `null` when the allowlist is empty (signaling unchanged directory-mode
+ * compilation), or the sorted release-pinned `.github/workflows/<id>.md` paths
+ * matching gh-aw's directory-mode discovery rules (excluding README.md and
+ * Markdown without YAML frontmatter).
  */
 export function releasePinnedWorkflowSources(root, allowlist = readSelfCareGhAwMainAllowlist(root)) {
   const allowlistedIds = new Set(Object.keys(allowlist));
-  const sources = readdirSync(path.join(root, WORKFLOW_DIRECTORY))
-    .filter((name) => name.endsWith(".md"))
+  if (allowlistedIds.size === 0) return null;
+
+  const workflowsDir = path.join(root, WORKFLOW_DIRECTORY);
+  const sources = readdirSync(workflowsDir)
+    .filter((name) => name.endsWith(".md") && name.toLowerCase() !== "readme.md")
     .sort()
     .filter((name) => !allowlistedIds.has(name.slice(0, -".md".length)))
+    .filter((name) => hasWorkflowFrontmatter(path.join(workflowsDir, name)))
     .map((name) => `${WORKFLOW_DIRECTORY}/${name}`);
 
-  return {
-    hasAllowlistEntries: allowlistedIds.size > 0,
-    sources,
-  };
+  if (sources.length === 0) {
+    throw new Error("No release-pinned workflow sources remain to compile");
+  }
+
+  return sources;
 }

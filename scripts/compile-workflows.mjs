@@ -25,7 +25,7 @@ export function parseCompileWorkflowsArgs(argv) {
 }
 
 export function buildReleaseCompilePlan(root, { noEmit = false } = {}) {
-  const { hasAllowlistEntries, sources } = releasePinnedWorkflowSources(root);
+  const sources = releasePinnedWorkflowSources(root);
   const args = [
     "aw",
     "compile",
@@ -38,12 +38,8 @@ export function buildReleaseCompilePlan(root, { noEmit = false } = {}) {
     "action",
   ];
 
-  if (!hasAllowlistEntries) {
-    return { args, mixedMode: false, sourceCount: sources.length };
-  }
-
-  if (sources.length === 0) {
-    throw new Error("No release-pinned workflow sources remain to compile");
+  if (sources === null) {
+    return { args, mixedMode: false };
   }
 
   return {

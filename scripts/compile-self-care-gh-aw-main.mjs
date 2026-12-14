@@ -18,7 +18,7 @@
 // emitting runs; dirty checkouts are allowed only with --no-emit).
 
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SELF_CARE_WORKFLOW_ID_PATTERN, WORKFLOW_DIRECTORY } from "./self-care-gh-aw-main-allowlist.mjs";
@@ -74,7 +74,7 @@ function capture(command, args, options = {}) {
 
 export function ensureCleanSource(directory, { noEmit = false } = {}) {
   if (noEmit) return;
-  const status = capture("git", ["-C", directory, "status", "--porcelain"]);
+  const status = capture("git", ["-C", directory, "status", "--porcelain", "--untracked-files=all"]);
   if (status.length > 0) {
     throw new Error(
       `${directory} has uncommitted or untracked changes; emitting locks requires a clean github/gh-aw checkout (use --no-emit for dirty local validation).`,
@@ -105,14 +105,20 @@ function prepareSource({ ref, source, noEmit }) {
 }
 
 function buildCompiler(directory, repoRoot = root) {
-  const binaryDirectory = path.join(repoRoot, ".tmp", "gh-aw-main-bin");
-  mkdirSync(binaryDirectory, { recursive: true });
+  const tmpRoot = path.join(repoRoot, ".tmp");
+  mkdirSync(tmpRoot, { recursive: true });
+  const binaryDirectory = mkdtempSync(path.join(tmpRoot, "gh-aw-main-bin-"));
   const binary = path.join(binaryDirectory, process.platform === "win32" ? "gh-aw.exe" : "gh-aw");
   const version = capture("git", ["-C", directory, "describe", "--tags", "--always"]);
-  run("go", ["build", "-ldflags", `-s -w -X main.version=${version}`, "-o", binary, "./cmd/gh-aw"], {
-    cwd: directory,
-  });
-  return { binary, version };
+  try {
+    run("go", ["build", "-ldflags", `-s -w -X main.version=${version}`, "-o", binary, "./cmd/gh-aw"], {
+      cwd: directory,
+    });
+    return { binary, binaryDirectory, version };
+  } catch (error) {
+    rmSync(binaryDirectory, { recursive: true, force: true });
+    throw error;
+  }
 }
 
 export function resolveSelfCareWorkflows(repoRoot, workflowIds = []) {
@@ -161,24 +167,28 @@ function main() {
   const workflows = resolveSelfCareWorkflows(root, options.workflowIds);
   const directory = prepareSource(options);
   const sha = capture("git", ["-C", directory, "rev-parse", "HEAD"]);
-  const { binary, version } = buildCompiler(directory, root);
+  const { binary, binaryDirectory, version } = buildCompiler(directory, root);
 
-  console.error(`Compiling ${workflows.length} self-care workflow(s) with gh-aw ${version} (${sha})`);
-  run(
-    binary,
-    [
-      "compile",
-      "--strict",
-      "--no-check-update",
-      "--schedule-seed",
-      SCHEDULE_SEED,
-      "--gh-aw-ref",
-      sha,
-      ...(options.noEmit ? ["--no-emit"] : []),
-      ...workflows,
-    ],
-    { cwd: root },
-  );
+  try {
+    console.error(`Compiling ${workflows.length} self-care workflow(s) with gh-aw ${version} (${sha})`);
+    run(
+      binary,
+      [
+        "compile",
+        "--strict",
+        "--no-check-update",
+        "--schedule-seed",
+        SCHEDULE_SEED,
+        "--gh-aw-ref",
+        sha,
+        ...(options.noEmit ? ["--no-emit"] : []),
+        ...workflows,
+      ],
+      { cwd: root },
+    );
+  } finally {
+    rmSync(binaryDirectory, { recursive: true, force: true });
+  }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

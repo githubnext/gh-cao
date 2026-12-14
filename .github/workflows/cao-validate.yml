@@ -161,8 +161,8 @@ jobs:
           status=$?
           if [ "$status" -eq 0 ]; then
             if [ -f self-care/gh-aw-main-locks.json ]; then
-              allowlist_output="$(mktemp)"
               node -e '
+                const { spawnSync } = require("node:child_process");
                 const fs = require("node:fs");
                 const parsed = JSON.parse(fs.readFileSync("self-care/gh-aw-main-locks.json", "utf8"));
                 if (
@@ -187,32 +187,36 @@ jobs:
                     throw new Error(`Invalid allowlist entry: ${id}`);
                   }
                 }
-                if (entries.length === 0) process.exit(0);
-                const skip = new Set(entries.map(([id]) => `${id}.md`));
-                const sources = fs
-                  .readdirSync(".github/workflows")
-                  .filter((name) => name.endsWith(".md") && !skip.has(name))
-                  .sort();
-                if (sources.length === 0) {
-                  throw new Error("No release-pinned workflow sources remain to compile");
+                const args = [
+                  "aw",
+                  "compile",
+                  "--strict",
+                  "--no-emit",
+                  "--no-check-update",
+                  "--schedule-seed",
+                  process.env.GITHUB_REPOSITORY,
+                ];
+                if (entries.length > 0) {
+                  const skip = new Set(entries.map(([id]) => `${id}.md`));
+                  const sources = fs
+                    .readdirSync(".github/workflows")
+                    .filter((name) => name.endsWith(".md") && name.toLowerCase() !== "readme.md" && !skip.has(name))
+                    .sort()
+                    .filter((name) => {
+                      const firstLine = fs.readFileSync(`.github/workflows/${name}`, "utf8").split(/\r?\n/, 1)[0] ?? "";
+                      return firstLine.trim() === "---";
+                    })
+                    .map((name) => `.github/workflows/${name}`);
+                  if (sources.length === 0) {
+                    throw new Error("No release-pinned workflow sources remain to compile");
+                  }
+                  args.push(...sources);
                 }
-                for (const name of sources) {
-                  process.stdout.write(`.github/workflows/${name}\0`);
-                }
-              ' > "$allowlist_output"
+                const result = spawnSync("gh", args, { stdio: "inherit" });
+                if (result.error) throw result.error;
+                process.exit(result.status ?? 1);
+              '
               status=$?
-              if [ "$status" -eq 0 ]; then
-                mapfile -d '' release_workflows < "$allowlist_output"
-                rm -f "$allowlist_output"
-                if [ "${#release_workflows[@]}" -gt 0 ]; then
-                  gh aw compile --strict --no-emit --no-check-update --schedule-seed "$GITHUB_REPOSITORY" "${release_workflows[@]}"
-                else
-                  gh aw compile --strict --no-emit --no-check-update --schedule-seed "$GITHUB_REPOSITORY"
-                fi
-                status=$?
-              else
-                rm -f "$allowlist_output"
-              fi
             else
               gh aw compile --strict --no-emit --no-check-update --schedule-seed "$GITHUB_REPOSITORY"
               status=$?
