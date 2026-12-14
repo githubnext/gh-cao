@@ -160,8 +160,63 @@ jobs:
           node .github/workflows/shared/control.mjs validate-policy .github/workflows/cao.json > "$RUNNER_TEMP/cao-validation.json"
           status=$?
           if [ "$status" -eq 0 ]; then
-            gh aw compile --strict --no-emit --no-check-update --schedule-seed "$GITHUB_REPOSITORY"
-            status=$?
+            if [ -f self-care/gh-aw-main-locks.json ]; then
+              allowlist_output="$(mktemp)"
+              node -e '
+                const fs = require("node:fs");
+                const parsed = JSON.parse(fs.readFileSync("self-care/gh-aw-main-locks.json", "utf8"));
+                if (
+                  !parsed ||
+                  typeof parsed !== "object" ||
+                  Array.isArray(parsed) ||
+                  Object.keys(parsed).some((key) => key !== "workflows") ||
+                  !parsed.workflows ||
+                  typeof parsed.workflows !== "object" ||
+                  Array.isArray(parsed.workflows)
+                ) {
+                  throw new Error("Invalid self-care/gh-aw-main-locks.json");
+                }
+                const entries = Object.entries(parsed.workflows);
+                for (const [id, sha] of entries) {
+                  if (
+                    !/^self-care(?:-[a-z0-9-]+)?$/.test(id) ||
+                    typeof sha !== "string" ||
+                    !/^[0-9a-f]{40}$/.test(sha) ||
+                    !fs.existsSync(`.github/workflows/${id}.md`)
+                  ) {
+                    throw new Error(`Invalid allowlist entry: ${id}`);
+                  }
+                }
+                if (entries.length === 0) process.exit(0);
+                const skip = new Set(entries.map(([id]) => `${id}.md`));
+                const sources = fs
+                  .readdirSync(".github/workflows")
+                  .filter((name) => name.endsWith(".md") && !skip.has(name))
+                  .sort();
+                if (sources.length === 0) {
+                  throw new Error("No release-pinned workflow sources remain to compile");
+                }
+                for (const name of sources) {
+                  process.stdout.write(`.github/workflows/${name}\0`);
+                }
+              ' > "$allowlist_output"
+              status=$?
+              if [ "$status" -eq 0 ]; then
+                mapfile -d '' release_workflows < "$allowlist_output"
+                rm -f "$allowlist_output"
+                if [ "${#release_workflows[@]}" -gt 0 ]; then
+                  gh aw compile --strict --no-emit --no-check-update --schedule-seed "$GITHUB_REPOSITORY" "${release_workflows[@]}"
+                else
+                  gh aw compile --strict --no-emit --no-check-update --schedule-seed "$GITHUB_REPOSITORY"
+                fi
+                status=$?
+              else
+                rm -f "$allowlist_output"
+              fi
+            else
+              gh aw compile --strict --no-emit --no-check-update --schedule-seed "$GITHUB_REPOSITORY"
+              status=$?
+            fi
           fi
           echo "exit-code=$status" >> "$GITHUB_OUTPUT"
           exit "$status"

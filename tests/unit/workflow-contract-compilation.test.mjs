@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { parse } from "yaml";
+import { readSelfCareGhAwMainAllowlist } from "../../scripts/self-care-gh-aw-main-allowlist.mjs";
 import { generatedJobs, ghAwVersion, root, stepBlock, workflow, workflowsDirectory } from "./workflow-contract.helpers.mjs";
 
 // Compiled workflow output contracts.
@@ -48,6 +49,10 @@ test("clean-room compilation emits the expected GitHub Actions settings", { time
     execFileSync("git", ["init", "--quiet"], { cwd: temporaryRoot });
 
     const generatedDirectory = join(temporaryRoot, ".github", "workflows");
+    const allowlistedSelfCareIds = Object.keys(readSelfCareGhAwMainAllowlist(root));
+    for (const workflowId of allowlistedSelfCareIds) {
+      rmSync(join(generatedDirectory, `${workflowId}.md`), { force: true });
+    }
     const sourceNames = readdirSync(generatedDirectory)
       .filter((name) => name.endsWith(".md"))
       .sort();
