@@ -95,10 +95,15 @@ func (d Doctor) checkCollectionSettings(context.Context) Check {
 	if !config.AdmitOnly {
 		keySource, keyPresent, keyErr = d.privateKeySource()
 	}
-	webhookConfigured := d.getenv("CAO_GITHUB_WEBHOOK_SECRET") != "" || d.getenv("CAO_WEBHOOK_PROVIDERS") != ""
+	// Unlike ordinary settings, signing secrets must match the receiver byte for byte.
+	lookup := d.Getenv
+	if lookup == nil {
+		lookup = os.Getenv
+	}
+	webhookConfigured := lookup("CAO_GITHUB_WEBHOOK_SECRET") != "" || lookup("CAO_WEBHOOK_PROVIDERS") != ""
 	if webhookConfigured {
 		var receiver server.Config
-		if err := receiver.ApplyWebhookEnvironment(d.getenv); err != nil {
+		if err := receiver.ApplyWebhookEnvironment(lookup); err != nil {
 			return failed(id, areaCollect, title, err)
 		}
 	}

@@ -47,9 +47,13 @@ func TestNativeDoctorValidatesRelayWithoutDirectGitHubSecret(t *testing.T) {
 	if check := d.checkCollectionSettings(t.Context()); check.Status != StatusFail {
 		t.Fatal("doctor accepted a missing provider secret")
 	}
-	values["CAO_WEBHOOK_PROVIDER_RELAY_SECRET"] = strings.Repeat("r", 32)
+	values["CAO_WEBHOOK_PROVIDER_RELAY_SECRET"] = strings.Repeat("r", 31) + "\n"
 	if check := d.checkCollectionSettings(t.Context()); check.Status != StatusPass {
 		t.Fatalf("doctor rejected relay-only collection: %s", check.Summary)
+	}
+	values["CAO_GITHUB_WEBHOOK_SECRET"] = strings.Repeat(" ", 32)
+	if check := d.checkCollectionSettings(t.Context()); check.Status != StatusFail {
+		t.Fatal("doctor ignored an explicitly configured blank GitHub secret")
 	}
 }
 

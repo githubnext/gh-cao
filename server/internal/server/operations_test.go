@@ -121,6 +121,24 @@ func TestReconcileInterruptedRebuildClearsRequiredWhenDatabaseReady(t *testing.T
 	}
 }
 
+func TestWebhookRejectedDuringDrainReleasesOnlyItsProviderReceipt(t *testing.T) {
+	app, store := newWebhookStatusApp(t)
+	app.draining = true
+	event := GitHubWebhook{Provider: "relay", Delivery: "same-id"}
+	if fresh, err := store.RememberDelivery(t.Context(), event.Delivery, deliveryTTL); err != nil || !fresh {
+		t.Fatal("failed to seed direct GitHub receipt")
+	}
+	if _, err := app.scheduleReconciliation(t.Context(), &testReconciler{}, event); err == nil {
+		t.Fatal("draining receiver accepted a reconciliation")
+	}
+	if fresh, err := store.RememberDelivery(t.Context(), event.Provenance().Key(), deliveryTTL); err != nil || !fresh {
+		t.Fatal("failed scheduling consumed the relay delivery")
+	}
+	if fresh, err := store.RememberDelivery(t.Context(), event.Delivery, deliveryTTL); err != nil || fresh {
+		t.Fatal("relay failure removed the direct GitHub receipt")
+	}
+}
+
 func TestWebhookReconcilesThroughInjectedCanonicalUpdater(t *testing.T) {
 	address, closeServer := fakeRedis(t)
 	defer closeServer()

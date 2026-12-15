@@ -184,6 +184,9 @@ func TestWebhookRegisteredRouteValidatesSimulatorPing(t *testing.T) {
 		{"oversized_delivery", simulatorWebhookSecret, func(r *http.Request) {
 			r.Header.Set("X-GitHub-Delivery", strings.Repeat("a", 513))
 		}, http.StatusBadRequest},
+		{"invalid_utf8_delivery", simulatorWebhookSecret, func(r *http.Request) {
+			r.Header.Set("X-GitHub-Delivery", "relay-\xff")
+		}, http.StatusBadRequest},
 		{"ambiguous_delivery", simulatorWebhookSecret, func(r *http.Request) {
 			r.Header.Add("X-GitHub-Delivery", "another-id")
 		}, http.StatusBadRequest},
@@ -217,8 +220,8 @@ func TestWebhookRegisteredRouteValidatesSimulatorPing(t *testing.T) {
 		})
 	}
 	status := readWebhookStatus(t, handler)
-	if status.Received != 8 || status.Verified != 6 || status.Accepted != 2 ||
-		status.Rejected != 6 || status.Failed != 0 || status.Duplicates != 1 || status.Pings != 2 {
+	if status.Received != 9 || status.Verified != 7 || status.Accepted != 2 ||
+		status.Rejected != 7 || status.Failed != 0 || status.Duplicates != 1 || status.Pings != 2 {
 		t.Fatalf("incorrect simulator ping counters: %+v", status)
 	}
 	for _, timestamp := range []string{status.LastReceivedAt, status.LastAcceptedAt, status.LastPingAt} {

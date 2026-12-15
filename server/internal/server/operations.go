@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/githubnext/gh-cao/server/internal/audit"
 	"github.com/githubnext/gh-cao/server/internal/githubwebhook"
@@ -277,7 +278,7 @@ func (a *App) githubWebhook(response http.ResponseWriter, request *http.Request)
 	delivery := strings.TrimSpace(request.Header.Get("X-GitHub-Delivery"))
 	event := strings.TrimSpace(request.Header.Get("X-GitHub-Event"))
 	if len(request.Header.Values("X-GitHub-Delivery")) != 1 || len(request.Header.Values("X-GitHub-Event")) != 1 ||
-		delivery == "" || len(delivery) > 512 || event == "" {
+		delivery == "" || len(delivery) > 512 || !utf8.ValidString(delivery) || event == "" {
 		writeError(request.Context(), response, http.StatusBadRequest, "valid GitHub delivery and event headers are required")
 		return
 	}
@@ -398,6 +399,7 @@ func (a *App) scheduleReconciliation(ctx context.Context, reconciler Reconciler,
 	operationCtx, cancel := a.operationContext(ctx)
 	if !a.launchTask(func() { a.performReconciliation(operationCtx, cancel, token, reconciler, event) }) {
 		cancel()
+		a.forgetFailedWebhook(ctx, event)
 		a.releaseProjectionLock(ctx, token)
 		return githubwebhook.Outcome{}, &webhookRejection{http.StatusServiceUnavailable, "dashboard service is not running"}
 	}
@@ -420,6 +422,14 @@ func (a *App) recordIngestionEvent(ctx context.Context, event, code string) {
 	}
 }
 
+func (a *App) forgetFailedWebhook(ctx context.Context, event GitHubWebhook) {
+	cleanupCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 3*time.Second)
+	defer cancel()
+	if err := a.services.Deliveries.ForgetDelivery(cleanupCtx, event.Provenance().Key()); err != nil {
+		serverLog.PrintfContext(ctx, "webhook receipt cleanup failed provider=%s", event.Provider)
+	}
+}
+
 func (a *App) performReconciliation(
 	ctx context.Context,
 	cancel context.CancelFunc,
@@ -431,9 +441,7 @@ func (a *App) performReconciliation(
 	defer a.releaseProjectionLock(ctx, token)
 	result, err := reconciler.Reconcile(ctx, event)
 	if err != nil {
-		cleanupCtx, cleanupCancel := context.WithTimeout(context.WithoutCancel(ctx), 3*time.Second)
-		defer cleanupCancel()
-		_ = a.services.Deliveries.ForgetDelivery(cleanupCtx, event.Provenance().Key())
+		a.forgetFailedWebhook(ctx, event)
 		serverLog.PrintfContext(ctx, "webhook reconciliation failed")
 		return
 	}
