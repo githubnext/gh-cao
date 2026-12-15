@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "wizard-custom-automation-optional-goal-prompt",
+  "area": "wizard",
+  "task": "In the Workflow wizard choose Custom automation, skip the optional goal fields, keep the default trigger, pick the Copilot engine and generate the authoring prompt",
+  "persona": "Platform engineer drafting a first automation without a clear goal yet",
+  "expected": "Optional goal text may stay empty; the prompt preview is generated with the selected options and nothing is installed",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "wizard-custom-automation-prompt",
+    "path": "wizard-custom-pattern-optional-fields-empty",
+    "data_condition": "empty-optional-goal-fields"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "wizard-issue-triage-prompt-default",
+  "status": "active",
+  "created_run_id": "49673837344",
+  "runs": [
+    {
+      "run_id": "49673837344",
+      "source_sha": "3d02689d9764e3085f21e15f8dfd327793b51d28",
+      "evaluated_at": "2026-12-15-23-55-00",
+      "outcome": "pass",
+      "note": "Prompt generated with fixed safety boundary; no blockers; no error spans."
+    }
+  ]
+}

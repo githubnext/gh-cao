@@ -20,13 +20,6 @@
   "created_run_id": "48224449692",
   "runs": [
     {
-      "run_id": "48915814486",
-      "source_sha": "4534fb54ec7fae2d2a467b6d0692370fb93335d9",
-      "evaluated_at": "2026-12-12-02-40-00",
-      "outcome": "blocked",
-      "note": "Replay: still 100% Unknown (13/13); issues.state NULL, output_lifecycle refresh never runs against simulator host; outside boundary risk (host check); no error spans."
-    },
-    {
       "run_id": "48919836004",
       "source_sha": "4534fb54ec7fae2d2a467b6d0692370fb93335d9",
       "evaluated_at": "2026-12-12-02-55-00",
@@ -88,6 +81,13 @@
       "evaluated_at": "2026-12-15-22-50-00",
       "outcome": "blocked",
       "note": "Replay: still 100% Unknown (13/13); lifecycle ReadOutcome host check vs simulator loopback API host, relaxing it would weaken a security check; no error spans."
+    },
+    {
+      "run_id": "49673837344",
+      "source_sha": "3d02689d9764e3085f21e15f8dfd327793b51d28",
+      "evaluated_at": "2026-12-15-23-55-00",
+      "outcome": "blocked",
+      "note": "Replay: still 100% Unknown (13/13); 0 outcome rows, issues.state NULL; ReadOutcome host check vs simulator loopback host; no journey error spans; no safe fix in boundary."
     }
   ]
 }
