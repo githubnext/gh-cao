@@ -6,6 +6,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
+	"os/exec"
 	"strings"
 	"testing"
 
@@ -13,25 +15,56 @@ import (
 	"github.com/githubnext/gh-cao/server/internal/postgresx"
 )
 
+func TestIngestStreamFailureDiagnostics(t *testing.T) {
+	executable, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// DEBUG is read at package initialization, before the test can set it.
+	cmd := exec.CommandContext(t.Context(), executable, "-test.run=^TestIngestStreamReusesRunnerAndReportsFailedPublications$") // #nosec G204 -- this test binary with a fixed test name.
+	cmd.Env = append(os.Environ(), "DEBUG=cao:dashboard:ingest-stream")
+	var logs bytes.Buffer
+	cmd.Stderr = &logs
+	if err := cmd.Run(); err != nil {
+		t.Fatalf("ingestion stream test failed: %v\n%s", err, logs.String())
+	}
+	const conflict = `ingestion stream request failed: mode="snapshot" reason="conflicting output lifecycle replacement evidence"`
+	if strings.Count(logs.String(), conflict) != 2 || !strings.Contains(logs.String(), "request failed: error_type=") ||
+		strings.Contains(logs.String(), "private") {
+		t.Fatalf("expected two snapshot conflicts and one redacted failure, got:\n%s", logs.String())
+	}
+}
+
 func TestIngestStreamReusesRunnerAndReportsFailedPublications(t *testing.T) {
+	const requests = `{"type":"ingest"}
+{"type":"ingest"}
+{"type":"ingest","mode":"snapshot"}
+{"type":"ingest","mode":"run-bundles"}
+{"type":"ingest"}`
 	var output bytes.Buffer
 	calls := 0
-	err := runIngestStream(t.Context(), strings.NewReader(strings.Repeat("{\"type\":\"ingest\"}\n", 3)), &output,
-		func(context.Context, ingestStreamRequest) (ingest.Result, error) {
+	err := runIngestStream(t.Context(), strings.NewReader(requests), &output,
+		func(_ context.Context, request ingestStreamRequest) (ingest.Result, error) {
 			calls++
+			switch request.Mode {
+			case "run-bundles":
+				return ingest.Result{}, &postgresx.RunBundleReconciliationError{Collection: "$issues"}
+			case "snapshot":
+				return ingest.Result{}, fmt.Errorf("private context: %w", postgresx.ErrOutputLifecycleConflict)
+			}
 			if calls == 2 {
 				return ingest.Result{}, errors.New("private database diagnostics")
 			}
 			return ingest.Result{Revision: int64(calls)}, nil
 		})
-	if err != nil || calls != 3 {
+	if err != nil || calls != 6 {
 		t.Fatalf("stream did not process independent publications: calls=%d err=%v", calls, err)
 	}
-	if strings.Contains(output.String(), "private") {
+	if strings.Contains(output.String(), "private") || strings.Contains(output.String(), "lifecycle") {
 		t.Fatal("ingestion stream exposed database diagnostics")
 	}
 	decoder := json.NewDecoder(&output)
-	for _, kind := range []string{"ready", "complete", "error", "complete"} {
+	for _, kind := range []string{"ready", "complete", "error", "error", "error", "complete"} {
 		var response ingestStreamResponse
 		if err := decoder.Decode(&response); err != nil || response.Type != kind {
 			t.Fatalf("incorrect publication response: %+v %v", response, err)

@@ -12,6 +12,8 @@ import (
 	"github.com/githubnext/gh-cao/server/internal/query"
 )
 
+var ErrOutputLifecycleConflict = errors.New("conflicting output lifecycle replacement evidence")
+
 var outputLifecycleParentSources = []string{"$campaigns", "$repositories", "$workflows"}
 
 func (w *Writer) preserveOutputLifecycles(ctx context.Context) error {
@@ -99,7 +101,7 @@ func (w *Writer) restoreOutputLifecycles(ctx context.Context) error {
 				AND (p.reversal_signal,p.reversed_at) IS DISTINCT FROM (t.reversal_signal,t.reversed_at))
 		) LIMIT 1`, w.store.namespace).Scan(&conflict)
 	if err == nil {
-		return errors.New("conflicting output lifecycle replacement evidence")
+		return ErrOutputLifecycleConflict
 	}
 	if !errors.Is(err, pgx.ErrNoRows) {
 		return err
