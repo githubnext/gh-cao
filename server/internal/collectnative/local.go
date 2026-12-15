@@ -45,6 +45,7 @@ type localRun struct {
 	fields   map[string]any
 	identity Identity
 	items    []any
+	gaps     []string
 	line     int
 }
 
@@ -101,9 +102,12 @@ func ProjectLocal(ctx context.Context, input LocalInput, published time.Time, li
 			if err := localArtifacts(ctx, run, artifact, limits); err != nil {
 				return nil, 0, err
 			}
+		} else {
+			run.markUnsupportedAuditEngine()
 		}
 		localSafeOutputs(run)
-		projection, err := projectCanonical(ctx, Evidence{Version: 1, Identity: run.identity, Run: run.fields}, published, limits, run.line)
+		evidence := Evidence{Version: 1, Identity: run.identity, Run: run.fields, Gaps: run.gaps}
+		projection, err := projectCanonical(ctx, evidence, published, limits, run.line)
 		if err != nil {
 			return nil, 0, fmt.Errorf("project local run %s: %w", id, err)
 		}
@@ -115,6 +119,15 @@ func ProjectLocal(ctx context.Context, input LocalInput, published time.Time, li
 		}
 	}
 	return collections, len(runs), ctx.Err()
+}
+
+func (run *localRun) markUnsupportedAuditEngine() bool {
+	engine, ok := run.fields["engine_id"].(string)
+	if !ok || validateAuditEngine(engine) == nil {
+		return false
+	}
+	run.gaps = []string{"unsupported-audit-engine"}
+	return true
 }
 
 // ConvergeLocal runs canonical record convergence once across all projected
@@ -258,8 +271,14 @@ func localArtifacts(ctx context.Context, run *localRun, artifact LocalArtifacts,
 	if err := supplementArtifacts(run.fields, session, files, run.identity); err != nil {
 		return err
 	}
-	if _, err := enrichAudit(ctx, run.fields, files, run.identity, limits); err != nil {
-		return err
+	// Skip the optional audit for unsupported compact sessions only. Explicit
+	// audit metadata and agent reports keep the default audit path.
+	skipped := session != nil && len(candidates(files, "aw_info.json")) == 0 &&
+		len(candidates(files, "agent_output.json")) == 0 && run.markUnsupportedAuditEngine()
+	if !skipped {
+		if _, err := enrichAudit(ctx, run.fields, files, run.identity, limits); err != nil {
+			return err
+		}
 	}
 	if session != nil {
 		run.fields["cao_unified_session"] = session

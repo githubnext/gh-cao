@@ -2,6 +2,8 @@ package collectnative
 
 import (
 	"encoding/json"
+	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -9,6 +11,75 @@ import (
 	"testing"
 	"time"
 )
+
+func TestLocalUnsupportedAuditEngine(t *testing.T) {
+	input := func(engine string, attempt int) LocalInput {
+		var artifact LocalArtifacts
+		artifact.Run.GithubRunID, artifact.Run.Attempt = "49620379420", attempt
+		artifact.Files = []LocalFile{{Path: "run-49620379420/usage/aw_session.jsonl", Content: `{"type":"session.format","data":{"version":1}}
+{"type":"safe_output.result","data":{"type":"create_issue","repo":"octo/api","number":42,"url":"https://github.com/octo/api/issues/42"}}
+`}}
+		return LocalInput{
+			JSONL:     fmt.Sprintf(`{"schema_version":5,"kind":"run","run":{"repository":"octo/api","run_id":"49620379420","run_attempt":"%d","workflow_path":".github/workflows/daily-code-debt-aider.lock.yml","status":"completed","conclusion":"success","engine_id":%s,"audit":{"key_findings":[]}}}`, attempt, engine),
+			Artifacts: []LocalArtifacts{artifact},
+		}
+	}
+	published := time.Now()
+	var gapID string
+	for _, pass := range []struct {
+		attempt    int
+		hasSession bool
+	}{{1, true}, {1, false}, {1, true}, {2, true}} {
+		attempt := pass.attempt
+		engine := "future-engine"
+		if attempt == 2 {
+			engine = "copilot"
+		}
+		selected := input(fmt.Sprintf("%q", engine), attempt)
+		wantOutputs := 1
+		if !pass.hasSession {
+			selected.Artifacts = nil
+			wantOutputs = 0
+		}
+		rows, err := HydrateLocal(t.Context(), selected, published, Limits{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		published = published.Add(time.Minute)
+		if len(rows["runs"]) != 1 || rows["runs"][0]["engineId"] != engine || len(rows["outputLifecycles"]) != wantOutputs {
+			t.Fatalf("%s: unexpected run, engine or outputs with session=%t", engine, pass.hasSession)
+		}
+		gaps := 0
+		for _, row := range rows["audits"] {
+			if row["type"] == "collection.coverage" {
+				gaps++
+				id := text(row["id"])
+				if row["status"] != "unavailable" || id == "" || gapID != "" && id != gapID {
+					t.Fatalf("unexpected coverage after replay: %v", row)
+				}
+				gapID = id
+			}
+		}
+		if attempt == 2 {
+			if gaps != 0 || rows["runs"][0]["highPriorityAuditItems"] == nil {
+				t.Fatal("supported retry inherited the audit gap")
+			}
+		} else if gaps != 1 || rows["runs"][0]["highPriorityAuditItems"] != nil || rows["runs"][0]["mediumPriorityAuditItems"] != nil {
+			t.Fatal("expected one gap and no audit totals")
+		}
+	}
+
+	malformed := input(`{"id":"aider"}`, 1)
+	report := input(`"aider"`, 1)
+	report.Artifacts[0].Files = append(report.Artifacts[0].Files, LocalFile{Path: "agent_output.json", Content: `{"items":[{"type":"expanded_report"}]}`})
+	metadata := input(`"aider"`, 1)
+	metadata.Artifacts[0].Files = append(metadata.Artifacts[0].Files, LocalFile{Path: "aw_info.json", Content: `{"repository":"octo/api","run_id":49620379420,"run_attempt":1}`})
+	for _, invalid := range []LocalInput{malformed, report, metadata} {
+		if _, err := HydrateLocal(t.Context(), invalid, published, Limits{}); !errors.Is(err, ErrUnsupported) {
+			t.Fatalf("expected unsupported input to fail, got %v", err)
+		}
+	}
+}
 
 func TestLocalHydrationActivityOracle(t *testing.T) {
 	names, err := filepath.Glob("testdata/local-hydrate/*.json")

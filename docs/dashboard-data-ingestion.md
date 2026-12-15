@@ -145,6 +145,13 @@ checks the repository, run and attempt before copying a session into the
 managed cache. A cached run summary alone does not prevent a retry. Missing
 sessions can be recovered on a later refresh without clearing the cache.
 
+If a run uses an engine the native audit does not support, such as Aider,
+the local dashboard skips that audit and keeps the verified session, routing
+selections and safe outputs when present. The attempt gets an
+`unsupported-audit-engine` coverage gap instead of zero high- and
+medium-priority findings, even if its usage archive is missing. Other runs
+refresh normally. The native audit itself still rejects unsupported engines.
+
 ## Completeness and duplicates
 
 Native collection produces a rolling operational snapshot, not a full historical archive. Data can be incomplete at these boundaries:

@@ -126,6 +126,17 @@ Compact fallback metadata without `aw_session.jsonl`, legacy pre-session raw
 logs, and standalone custom-grader artifacts outside `usage` SHALL NOT be
 hydrated.
 
+When a run record declares a nonempty string `engine_id` outside the native
+audit's supported set, local compact hydration SHALL skip requesting that
+audit. It SHALL retain the run and verified session evidence and emit one
+`collection.coverage` record with code `unsupported-audit-engine` and status
+`unavailable` per affected attempt, including on replay or when only the
+cached run record is available. Both priority counts SHALL remain null. This
+does not relax the [native acquisition and audit
+contract](./server-ingestion.md#24-native-acquisition-and-publication-boundary):
+the audit still rejects unsupported engines when invoked. Missing or empty
+IDs retain their existing behavior; malformed declarations still fail.
+
 The local collector reads previously cached gh-aw JSONL
 before canonical ingestion; it is not the canonical ingestion allowlist above.
 It SHALL accept envelopes whose `schema_version` is 2, 4, 5, 6, 7, or 8. It
