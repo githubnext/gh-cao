@@ -130,8 +130,9 @@ When a run record declares a nonempty string `engine_id` outside the native
 audit's supported set, local compact hydration SHALL skip requesting that
 audit. It SHALL retain the run and verified session evidence and emit one
 `collection.coverage` record with code `unsupported-audit-engine` and status
-`unavailable` per affected attempt, including on replay. Both priority counts
-SHALL remain null. This does not relax the [native acquisition and audit
+`unavailable` per affected attempt, including on replay or when only the
+cached run record is available. Both priority counts SHALL remain null. This
+does not relax the [native acquisition and audit
 contract](./server-ingestion.md#24-native-acquisition-and-publication-boundary):
 the audit still rejects unsupported engines when invoked. Missing or empty
 IDs retain their existing behavior; malformed declarations still fail.

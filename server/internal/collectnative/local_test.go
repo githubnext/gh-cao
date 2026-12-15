@@ -26,18 +26,28 @@ func TestLocalUnsupportedAuditEngine(t *testing.T) {
 	}
 	published := time.Now()
 	var gapID string
-	for _, attempt := range []int{1, 1, 2} {
+	for _, pass := range []struct {
+		attempt    int
+		hasSession bool
+	}{{1, true}, {1, false}, {1, true}, {2, true}} {
+		attempt := pass.attempt
 		engine := "future-engine"
 		if attempt == 2 {
 			engine = "copilot"
 		}
-		rows, err := HydrateLocal(t.Context(), input(fmt.Sprintf("%q", engine), attempt), published, Limits{})
+		selected := input(fmt.Sprintf("%q", engine), attempt)
+		wantOutputs := 1
+		if !pass.hasSession {
+			selected.Artifacts = nil
+			wantOutputs = 0
+		}
+		rows, err := HydrateLocal(t.Context(), selected, published, Limits{})
 		if err != nil {
 			t.Fatal(err)
 		}
 		published = published.Add(time.Minute)
-		if len(rows["runs"]) != 1 || rows["runs"][0]["engineId"] != engine || len(rows["outputLifecycles"]) != 1 {
-			t.Fatalf("%s: missing run, engine or session output", engine)
+		if len(rows["runs"]) != 1 || rows["runs"][0]["engineId"] != engine || len(rows["outputLifecycles"]) != wantOutputs {
+			t.Fatalf("%s: unexpected run, engine or outputs with session=%t", engine, pass.hasSession)
 		}
 		gaps := 0
 		for _, row := range rows["audits"] {
@@ -62,7 +72,9 @@ func TestLocalUnsupportedAuditEngine(t *testing.T) {
 	malformed := input(`{"id":"aider"}`, 1)
 	report := input(`"aider"`, 1)
 	report.Artifacts[0].Files = append(report.Artifacts[0].Files, LocalFile{Path: "agent_output.json", Content: `{"items":[{"type":"expanded_report"}]}`})
-	for _, invalid := range []LocalInput{malformed, report} {
+	metadata := input(`"aider"`, 1)
+	metadata.Artifacts[0].Files = append(metadata.Artifacts[0].Files, LocalFile{Path: "aw_info.json", Content: `{"repository":"octo/api","run_id":49620379420,"run_attempt":1}`})
+	for _, invalid := range []LocalInput{malformed, report, metadata} {
 		if _, err := HydrateLocal(t.Context(), invalid, published, Limits{}); !errors.Is(err, ErrUnsupported) {
 			t.Fatalf("expected unsupported input to fail, got %v", err)
 		}

@@ -147,8 +147,9 @@ sessions can be recovered on a later refresh without clearing the cache.
 
 If a run uses an engine the native audit does not support, such as Aider,
 the local dashboard skips that audit and keeps the verified session, routing
-selections and safe outputs. The attempt gets an `unsupported-audit-engine`
-coverage gap instead of zero high- and medium-priority findings. Other runs
+selections and safe outputs when present. The attempt gets an
+`unsupported-audit-engine` coverage gap instead of zero high- and
+medium-priority findings, even if its usage archive is missing. Other runs
 refresh normally. The native audit itself still rejects unsupported engines.
 
 ## Completeness and duplicates
