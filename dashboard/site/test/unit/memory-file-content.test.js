@@ -52,6 +52,20 @@ describe('JSONL memory file viewer', () => {
     expect(input.value).toBe('record-07');
   });
 
+  it('builds the table panel once on first request and keeps the same node across tab changes', async () => {
+    const root = await renderMemoryFileContent('records.jsonl', '{"id":1}\n{"id":2}\n', new AbortController().signal);
+    document.body.append(root);
+    const panel = /** @type {HTMLElement} */ (root.querySelector('[aria-label="Table"]'));
+    expect(panel.childElementCount).toBe(0);
+    tab(root, 'Table').click();
+    await vi.waitFor(() => expect(panel.querySelector('table')).not.toBeNull());
+    const table = panel.querySelector('table');
+    tab(root, 'Raw').click();
+    tab(root, 'Table').click();
+    expect(panel.querySelector('table')).toBe(table);
+    expect(panel.childElementCount).toBe(1);
+  });
+
   it('supports keyboard tabs and links each tab to its own panel', async () => {
     const root = await renderMemoryFileContent('records.jsonl', '{"id":1}\n', new AbortController().signal);
     document.body.append(root);
