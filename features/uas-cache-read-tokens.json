@@ -1,0 +1,454 @@
+{
+  "id": "uas-cache-read-tokens",
+  "kind": "realism",
+  "title": "Calibrate synthetic UAS cache-read tokens by request order",
+  "status": "done",
+  "outcome": "proposed",
+  "run_id": "49633919511",
+  "pr": "[simulator-realism] Calibrate synthetic UAS cache-read tokens by request order",
+  "fit": "distributions/uas-cache-read-tokens.json",
+  "history": [
+    {
+      "run_id": "49633919511",
+      "outcome": "proposed",
+      "summary": "Fit later successful request cache reads, with order-conditioned marginals and an adjacent-request copula. First-request and failed-run behavior are unchanged."
+    }
+  ],
+  "goodness_of_fit": {
+    "method": "Synthetic vs observed later-request nearest-rank quantile relative error (p50, p95); not out of sample",
+    "before": {
+      "p50": -0.6862,
+      "p95": -0.1909
+    },
+    "after": {
+      "p50": -0.0459,
+      "p95": -0.0232
+    }
+  },
+  "other_metric_refresh": {
+    "requests": {
+      "sample_size": 22,
+      "observed": {
+        "p5": 5,
+        "p25": 10,
+        "p50": 12,
+        "p75": 31,
+        "p95": 43
+      },
+      "simulator_sample_size": 4033,
+      "simulator": {
+        "p5": 5,
+        "p25": 8,
+        "p50": 12,
+        "p75": 18,
+        "p95": 30
+      },
+      "deviation": {
+        "p50": 0,
+        "p95": -0.3023
+      }
+    },
+    "root calls": {
+      "sample_size": 22,
+      "observed": {
+        "p5": 9,
+        "p25": 20,
+        "p50": 25,
+        "p75": 41,
+        "p95": 46
+      },
+      "simulator_sample_size": 4033,
+      "simulator": {
+        "p5": 7,
+        "p25": 14,
+        "p50": 27,
+        "p75": 35,
+        "p95": 46
+      },
+      "deviation": {
+        "p50": 0.08,
+        "p95": 0
+      }
+    },
+    "root wall ms": {
+      "sample_size": 22,
+      "observed": {
+        "p5": 773,
+        "p25": 1040,
+        "p50": 1670,
+        "p75": 16318.001,
+        "p95": 248908
+      },
+      "simulator_sample_size": 4033,
+      "simulator": {
+        "p5": 737,
+        "p25": 1218,
+        "p50": 2352,
+        "p75": 65082,
+        "p95": 198261
+      },
+      "deviation": {
+        "p50": 0.4084,
+        "p95": -0.2035
+      }
+    },
+    "exclusive root wall ms": {
+      "sample_size": 22,
+      "observed": {
+        "p5": 773,
+        "p25": 1040,
+        "p50": 1670,
+        "p75": 10369.001,
+        "p95": 248908
+      },
+      "simulator_sample_size": 4033,
+      "simulator": {
+        "p5": 737,
+        "p25": 1218,
+        "p50": 2352,
+        "p75": 65082,
+        "p95": 198261
+      },
+      "deviation": {
+        "p50": 0.4084,
+        "p95": -0.2035
+      }
+    },
+    "root calls bands 9-16": {
+      "sample_size": 8,
+      "observed": {
+        "p5": 16,
+        "p25": 20,
+        "p50": 25,
+        "p75": 27,
+        "p95": 41
+      },
+      "simulator_sample_size": 1717,
+      "simulator": {
+        "p5": 13,
+        "p25": 19,
+        "p50": 26,
+        "p75": 33,
+        "p95": 45
+      },
+      "deviation": {
+        "p50": 0.04,
+        "p95": 0.0976
+      }
+    },
+    "file reads": {
+      "sample_size": 22,
+      "observed": {
+        "p5": 0,
+        "p25": 4,
+        "p50": 7,
+        "p75": 13,
+        "p95": 26
+      },
+      "simulator_sample_size": 4033,
+      "simulator": {
+        "p5": 0,
+        "p25": 0,
+        "p50": 1,
+        "p75": 7,
+        "p95": 19
+      },
+      "deviation": {
+        "p50": -0.8571,
+        "p95": -0.2692
+      }
+    },
+    "shell": {
+      "sample_size": 22,
+      "observed": {
+        "p5": 4,
+        "p25": 8,
+        "p50": 9,
+        "p75": 26,
+        "p95": 34
+      },
+      "simulator_sample_size": 4033,
+      "simulator": {
+        "p5": 3,
+        "p25": 7,
+        "p50": 12,
+        "p75": 18,
+        "p95": 26
+      },
+      "deviation": {
+        "p50": 0.3333,
+        "p95": -0.2353
+      }
+    },
+    "proxy ms": {
+      "sample_size": 22,
+      "observed": {
+        "p5": 20892,
+        "p25": 152568,
+        "p50": 237771,
+        "p75": 356573,
+        "p95": 467197
+      },
+      "simulator_sample_size": 4033,
+      "simulator": {
+        "p5": 30135,
+        "p25": 76584,
+        "p50": 129470,
+        "p75": 205583,
+        "p95": 427157
+      },
+      "deviation": {
+        "p50": -0.4555,
+        "p95": -0.0857
+      }
+    },
+    "session ms": {
+      "sample_size": 22,
+      "observed": {
+        "p5": 22212,
+        "p25": 155601,
+        "p50": 253483,
+        "p75": 434708,
+        "p95": 603250
+      },
+      "simulator_sample_size": 4033,
+      "simulator": {
+        "p5": 34684,
+        "p25": 90583,
+        "p50": 162365,
+        "p75": 274779,
+        "p95": 533741
+      },
+      "deviation": {
+        "p50": -0.3595,
+        "p95": -0.1152
+      }
+    },
+    "credits": {
+      "sample_size": 22,
+      "observed": {
+        "p5": 0.885,
+        "p25": 2.769,
+        "p50": 4.221,
+        "p75": 10.702,
+        "p95": 17.308
+      },
+      "simulator_sample_size": 4033,
+      "simulator": {
+        "p5": 0.6512,
+        "p25": 0.8749999999999999,
+        "p50": 1.5196,
+        "p75": 5.1101,
+        "p95": 11.659500000000001
+      },
+      "deviation": {
+        "p50": -0.64,
+        "p95": -0.3264
+      }
+    },
+    "output tokens": {
+      "sample_size": 22,
+      "observed": {
+        "p5": 4099,
+        "p25": 33792,
+        "p50": 54927,
+        "p75": 82297,
+        "p95": 112180
+      },
+      "simulator_sample_size": 4033,
+      "simulator": {
+        "p5": 5672,
+        "p25": 15767,
+        "p50": 26944,
+        "p75": 43887,
+        "p95": 92051
+      },
+      "deviation": {
+        "p50": -0.5095,
+        "p95": -0.1794
+      }
+    },
+    "elapsed ms": {
+      "sample_size": 22,
+      "observed": {
+        "p5": 465000,
+        "p25": 591000,
+        "p50": 779000,
+        "p75": 974000,
+        "p95": 1139000
+      },
+      "simulator_sample_size": 4033,
+      "simulator": {
+        "p5": 480335,
+        "p25": 557720,
+        "p50": 641225,
+        "p75": 771520,
+        "p95": 1058175
+      },
+      "deviation": {
+        "p50": -0.1769,
+        "p95": -0.071
+      }
+    },
+    "inputTokens first": {
+      "sample_size": 22,
+      "observed": {
+        "p5": 2959,
+        "p25": 2965,
+        "p50": 3223,
+        "p75": 3230,
+        "p95": 3234
+      },
+      "simulator_sample_size": 4033,
+      "simulator": {
+        "p5": 2355,
+        "p25": 8295,
+        "p50": 15903,
+        "p75": 23433,
+        "p95": 29478
+      },
+      "deviation": {
+        "p50": 3.9342,
+        "p95": 8.115
+      }
+    },
+    "cacheReadInputTokens first": {
+      "sample_size": 22,
+      "observed": {
+        "p5": 0,
+        "p25": 0,
+        "p50": 0,
+        "p75": 7501,
+        "p95": 12496
+      },
+      "simulator_sample_size": 4033,
+      "simulator": {
+        "p5": 0,
+        "p25": 0,
+        "p50": 0,
+        "p75": 0,
+        "p95": 0
+      },
+      "deviation": {
+        "p50": null,
+        "p95": -1
+      }
+    },
+    "cacheCreationInputTokens first": {
+      "sample_size": 22,
+      "observed": {
+        "p5": 11910,
+        "p25": 17954,
+        "p50": 19411,
+        "p75": 30450,
+        "p95": 30451
+      },
+      "simulator_sample_size": 4033,
+      "simulator": {
+        "p5": 4544,
+        "p25": 6972,
+        "p50": 9984,
+        "p75": 12948,
+        "p95": 15371
+      },
+      "deviation": {
+        "p50": -0.4857,
+        "p95": -0.4952
+      }
+    },
+    "inputTokens later": {
+      "sample_size": 423,
+      "observed": {
+        "p5": 2,
+        "p25": 2,
+        "p50": 2,
+        "p75": 2,
+        "p95": 495
+      },
+      "simulator_sample_size": 52402,
+      "simulator": {
+        "p5": 2,
+        "p25": 2,
+        "p50": 2,
+        "p75": 2,
+        "p95": 24975
+      },
+      "deviation": {
+        "p50": 0,
+        "p95": 49.4545
+      }
+    },
+    "cacheCreationInputTokens later": {
+      "sample_size": 423,
+      "observed": {
+        "p5": 266,
+        "p25": 690,
+        "p50": 1288,
+        "p75": 3408,
+        "p95": 10378
+      },
+      "simulator_sample_size": 52402,
+      "simulator": {
+        "p5": 0,
+        "p25": 0,
+        "p50": 0,
+        "p75": 0,
+        "p95": 6243
+      },
+      "deviation": {
+        "p50": -1,
+        "p95": -0.3984
+      }
+    },
+    "root calls bands 17+": {
+      "sample_size": 9,
+      "observed": {
+        "p5": 21,
+        "p25": 32,
+        "p50": 44,
+        "p75": 45,
+        "p95": 72
+      },
+      "simulator_sample_size": 1174,
+      "simulator": {
+        "p5": 28,
+        "p25": 34,
+        "p50": 36,
+        "p75": 43,
+        "p95": 49
+      },
+      "deviation": {
+        "p50": -0.1818,
+        "p95": -0.3194
+      }
+    },
+    "root calls bands 5-8": {
+      "sample_size": 5,
+      "observed": {
+        "p5": 8,
+        "p25": 9,
+        "p50": 14,
+        "p75": 20,
+        "p95": 25
+      },
+      "simulator_sample_size": 1142,
+      "simulator": {
+        "p5": 7,
+        "p25": 8,
+        "p50": 9,
+        "p75": 14,
+        "p95": 26
+      },
+      "deviation": {
+        "p50": -0.3571,
+        "p95": 0.04
+      }
+    }
+  },
+  "validation": {
+    "required_go_checks": "passed",
+    "focused_test_legacy_overlay": "fails quantiles and adjacent correlation as expected",
+    "lint": "0 issues",
+    "optional_workflow_compile": "gh-aw extension unavailable; no workflow changes"
+  }
+}

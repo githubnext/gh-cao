@@ -1,0 +1,277 @@
+{
+  "run_id": "49633919511",
+  "outcome": "proposed",
+  "fitted_at": "2026-12-15T20:12:59Z",
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "source_repositories": [
+    "One canonical public gh-aw upstream (coordinate omitted)"
+  ],
+  "evidence_window": {
+    "start": "2026-12-15T15:00:00Z",
+    "end": "2026-12-15T20:00:00Z",
+    "basis": "Outward-rounded UTC creation hours; 22 matched completed successful Copilot attempts with agreeing Actions, gh-aw summary and version-1 UAS identity; timed main session bounds and unique successful agent-phase proxy request keys. Excludes first request for the fit."
+  },
+  "retained_window_union": [
+    {
+      "start": "2026-12-15T15:00:00Z",
+      "end": "2026-12-15T20:00:00Z"
+    }
+  ],
+  "sample_size": 423,
+  "logical_attempts": 22,
+  "family": "Request-ordinal bounded empirical inverse CDFs with zero masses and Gaussian AR(1) copula",
+  "parameters": {
+    "request_2_levels": [
+      19400,
+      30450
+    ],
+    "request_2_probabilities": [
+      0.409,
+      0.591
+    ],
+    "positive_curve_ranks": [
+      0,
+      0.05,
+      0.1,
+      0.25,
+      0.5,
+      0.75,
+      0.9,
+      0.95,
+      1
+    ],
+    "positive_curve_bounds": "p1/p99",
+    "bands": {
+      "3–4": {
+        "zero_share": 0.114,
+        "positive_counts": [
+          10400,
+          23400,
+          27600,
+          29600,
+          38900,
+          40900,
+          42700,
+          43800,
+          50100
+        ]
+      },
+      "5–8": {
+        "zero_share": 0.026,
+        "positive_counts": [
+          10400,
+          10400,
+          11100,
+          20100,
+          42500,
+          49600,
+          57200,
+          65200,
+          68800
+        ]
+      },
+      "9–16": {
+        "zero_share": 0,
+        "positive_counts": [
+          19000,
+          21300,
+          24200,
+          34700,
+          53500,
+          61100,
+          67400,
+          70800,
+          74400
+        ]
+      },
+      "17+": {
+        "zero_share": 0.006,
+        "positive_counts": [
+          19200,
+          23600,
+          30300,
+          34900,
+          47700,
+          57500,
+          65000,
+          69500,
+          70400
+        ]
+      }
+    },
+    "lag_1_gaussian_rho": 0.73
+  },
+  "quantiles": {
+    "p5": 13837,
+    "p25": 30453,
+    "p50": 42937,
+    "p75": 55755,
+    "p95": 68915
+  },
+  "goodness_of_fit": {
+    "method": "Synthetic vs observed later-request nearest-rank quantile relative error (p50, p95); not out of sample",
+    "before": {
+      "p50": -0.6862,
+      "p95": -0.1909
+    },
+    "after": {
+      "p50": -0.0459,
+      "p95": -0.0232
+    }
+  },
+  "simulator": {
+    "seed": 42,
+    "attempts": 4033,
+    "sample_size": 52402,
+    "quantiles_before": {
+      "p5": 5610,
+      "p25": 9494,
+      "p50": 13475,
+      "p75": 18447,
+      "p95": 55757
+    },
+    "quantiles_after": {
+      "p5": 11039,
+      "p25": 29255,
+      "p50": 40968,
+      "p75": 54441,
+      "p95": 67317
+    },
+    "normalized_trace_digest_unchanged": true
+  },
+  "adjacent_cache_read_pearson": {
+    "observed": 0.792,
+    "before": 0.159,
+    "after": 0.722,
+    "real_pairs": 401,
+    "synthetic_pairs": 48369
+  },
+  "by_ordinal": {
+    "2": {
+      "sample_size": 22,
+      "simulator_sample_size": 4033,
+      "observed": {
+        "p5": 19410,
+        "p25": 19412,
+        "p50": 30448,
+        "p75": 30450,
+        "p95": 30453
+      },
+      "before": {
+        "p5": 4992,
+        "p25": 7732,
+        "p50": 10858,
+        "p75": 13847,
+        "p95": 16606
+      },
+      "after": {
+        "p5": 19400,
+        "p25": 19400,
+        "p50": 30450,
+        "p75": 30450,
+        "p95": 30450
+      }
+    },
+    "3–4": {
+      "sample_size": 44,
+      "simulator_sample_size": 7985,
+      "observed": {
+        "p5": 0,
+        "p25": 28102,
+        "p50": 37656,
+        "p75": 40169,
+        "p95": 43119
+      },
+      "before": {
+        "p5": 5217,
+        "p25": 8378,
+        "p50": 11732,
+        "p75": 14999,
+        "p95": 21496
+      },
+      "after": {
+        "p5": 0,
+        "p25": 28245,
+        "p50": 36313,
+        "p75": 40659,
+        "p95": 43660
+      }
+    },
+    "5–8": {
+      "sample_size": 78,
+      "simulator_sample_size": 14123,
+      "observed": {
+        "p5": 10378,
+        "p25": 19125,
+        "p50": 41944,
+        "p75": 49500,
+        "p95": 65704
+      },
+      "before": {
+        "p5": 5535,
+        "p25": 9191,
+        "p50": 12982,
+        "p75": 16698,
+        "p95": 33122
+      },
+      "after": {
+        "p5": 10400,
+        "p25": 19426,
+        "p50": 41933,
+        "p75": 49404,
+        "p95": 65225
+      }
+    },
+    "9–16": {
+      "sample_size": 107,
+      "simulator_sample_size": 16374,
+      "observed": {
+        "p5": 21307,
+        "p25": 34308,
+        "p50": 53460,
+        "p75": 61127,
+        "p95": 70821
+      },
+      "before": {
+        "p5": 5944,
+        "p25": 10057,
+        "p50": 14336,
+        "p75": 21361,
+        "p95": 57121
+      },
+      "after": {
+        "p5": 21427,
+        "p25": 34851,
+        "p50": 53378,
+        "p75": 61069,
+        "p95": 70314
+      }
+    },
+    "17+": {
+      "sample_size": 172,
+      "simulator_sample_size": 9887,
+      "observed": {
+        "p5": 19246,
+        "p25": 34296,
+        "p50": 47122,
+        "p75": 57335,
+        "p95": 69472
+      },
+      "before": {
+        "p5": 6282,
+        "p25": 11691,
+        "p50": 16950,
+        "p75": 34824,
+        "p95": 134034
+      },
+      "after": {
+        "p5": 22973,
+        "p25": 35008,
+        "p50": 48007,
+        "p75": 57597,
+        "p95": 69530
+      }
+    }
+  },
+  "notes": "Two anonymous workflow cohorts; repeat requests are clustered within attempts. No prior compatible ordinal sketch; no double-counted historical windows. Fit is not independent validation, does not infer cache resets or first-request warmth and does not change AIC or other token classes."
+}

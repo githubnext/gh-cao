@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "49489274209",
+  "run_id": "49633919511",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "Proposed repository-wide Actions run projection parity. Next run should prefer realism. Fresh and rolling successful elapsed medians/p95 are within 20% of the seeded generator, so no new elapsed calibration feature was opened.",
+  "last_kind": "realism",
+  "notes": "Calibrated successful post-first UAS request cache reads only. Incremental API inventory unchanged after repository-run projection merge. Prefer API-surface next run.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -79,19 +79,20 @@
       "pr": null,
       "run_id": "48574495947",
       "latest_comparison": {
-        "run_id": "48574495947",
-        "sample_size": 18,
-        "source": {
-          "p50": 277598,
-          "p95": 554750.6
-        },
-        "simulator": {
-          "p50": 162365,
-          "p95": 532668.8
-        },
-        "deviation": {
-          "p50": -0.41511,
-          "p95": -0.0398
+        "run_id": "49633919511",
+        "sample_size": 22,
+        "p50_p95": {
+          "session ms": {
+            "sample_size": 22,
+            "observed": [
+              253483,
+              603250
+            ],
+            "simulator": [
+              162365,
+              533741
+            ]
+          }
         }
       },
       "blocked_by": "proxy-session-latency-cohorts",
@@ -717,25 +718,20 @@
       "evidence": "Observed 16/43 vs 12/30 generated at p50/p95 (n=23). Cohort mismatch persists.",
       "run_id": "49354612938",
       "latest_comparison": {
-        "run_id": "48988645798",
-        "sample_size": 30,
-        "source": {
-          "p5": 8,
-          "p25": 13,
-          "p50": 17,
-          "p75": 32,
-          "p95": 49
-        },
-        "simulator": {
-          "p5": 5,
-          "p25": 8,
-          "p50": 12,
-          "p75": 18,
-          "p95": 30
-        },
-        "relative_deviation": {
-          "p50": -0.2941,
-          "p95": -0.3878
+        "run_id": "49633919511",
+        "sample_size": 22,
+        "p50_p95": {
+          "requests": {
+            "sample_size": 22,
+            "observed": [
+              12,
+              43
+            ],
+            "simulator": [
+              12,
+              30
+            ]
+          }
         }
       }
     },
@@ -903,19 +899,20 @@
       "pr": null,
       "run_id": "48574495947",
       "latest_comparison": {
-        "run_id": "48574495947",
-        "sample_size": 18,
-        "source": {
-          "p50": 259092.5,
-          "p95": 558779
-        },
-        "simulator": {
-          "p50": 129470,
-          "p95": 426873.2
-        },
-        "deviation": {
-          "p50": -0.50029,
-          "p95": -0.23606
+        "run_id": "49633919511",
+        "sample_size": 22,
+        "p50_p95": {
+          "proxy ms": {
+            "sample_size": 22,
+            "observed": [
+              237771,
+              467197
+            ],
+            "simulator": [
+              129470,
+              427157
+            ]
+          }
         }
       }
     },
@@ -1124,25 +1121,20 @@
       "pr": null,
       "run_id": "49354612938",
       "latest_comparison": {
-        "run_id": "48936821575",
-        "sample_size": 41,
-        "source": {
-          "p5": 0.824,
-          "p25": 3.954,
-          "p50": 5.797,
-          "p75": 11.32,
-          "p95": 13.669
-        },
-        "simulator": {
-          "p5": 0.651,
-          "p25": 0.875,
-          "p50": 1.52,
-          "p75": 5.11,
-          "p95": 11.66
-        },
-        "relative_deviation": {
-          "p50": -0.7378,
-          "p95": -0.147
+        "run_id": "49633919511",
+        "sample_size": 22,
+        "p50_p95": {
+          "credits": {
+            "sample_size": 22,
+            "observed": [
+              4.221,
+              17.308
+            ],
+            "simulator": [
+              1.5196,
+              11.659500000000001
+            ]
+          }
         }
       }
     },
@@ -1157,25 +1149,20 @@
       "pr": null,
       "run_id": "49354612938",
       "latest_comparison": {
-        "run_id": "48936821575",
-        "sample_size": 41,
-        "source": {
-          "p5": 3970,
-          "p25": 44133,
-          "p50": 53677,
-          "p75": 74050,
-          "p95": 110639
-        },
-        "simulator": {
-          "p5": 5672,
-          "p25": 15767,
-          "p50": 26944,
-          "p75": 43887,
-          "p95": 92051
-        },
-        "relative_deviation": {
-          "p50": -0.498,
-          "p95": -0.168
+        "run_id": "49633919511",
+        "sample_size": 22,
+        "p50_p95": {
+          "output tokens": {
+            "sample_size": 22,
+            "observed": [
+              54927,
+              112180
+            ],
+            "simulator": [
+              26944,
+              92051
+            ]
+          }
         }
       }
     },
@@ -1373,9 +1360,26 @@
       "title": "Validate root file-read label density across workload cohorts",
       "status": "todo",
       "priority": 77,
-      "evidence": "Root file-read p50/p95 3/16 observed vs 1/19 generated (n=23). Match non-shell opportunities across cohorts; no label refit proposed.",
+      "evidence": "Fresh p50/p95 7/26 observed vs 1/19 simulated (n=22); workflow cohort medians 12 and 4. Verify label opportunity normalization before changing mix.",
       "pr": null,
-      "run_id": "49354612938"
+      "run_id": "49354612938",
+      "latest_comparison": {
+        "run_id": "49633919511",
+        "sample_size": 22,
+        "p50_p95": {
+          "file reads": {
+            "sample_size": 22,
+            "observed": [
+              7,
+              26
+            ],
+            "simulator": [
+              1,
+              19
+            ]
+          }
+        }
+      }
     },
     {
       "id": "scenario-repository-release-fixtures",
@@ -1407,28 +1411,34 @@
       "priority": 84,
       "run_id": "49354612938",
       "latest_comparison": {
-        "run_id": "48936821575",
-        "sample_size": 41,
-        "source": {
-          "p5": 573,
-          "p25": 1190,
-          "p50": 11951,
-          "p75": 89797,
-          "p95": 165693
-        },
-        "simulator": {
-          "p5": 729,
-          "p25": 1193,
-          "p50": 2333,
-          "p75": 65082,
-          "p95": 198223
-        },
-        "relative_deviation": {
-          "p50": -0.8048,
-          "p95": 0.1963
+        "run_id": "49633919511",
+        "sample_size": 22,
+        "p50_p95": {
+          "root wall ms": {
+            "sample_size": 22,
+            "observed": [
+              1670,
+              248908
+            ],
+            "simulator": [
+              2352,
+              198261
+            ]
+          },
+          "exclusive root wall ms": {
+            "sample_size": 22,
+            "observed": [
+              1670,
+              248908
+            ],
+            "simulator": [
+              2352,
+              198261
+            ]
+          }
         }
       },
-      "evidence": "Root interval union p95 1,219,205 ms vs 198,223 ms (n=23); the heavy tail is workflow-dependent and includes proxy overlap. Separate timed ownership and overlap before refitting."
+      "evidence": "Fresh inclusive wall p50/p95 1.67/248.91 s vs 2.35/198.26 s simulated (n=22); exposure and overlap still differ. Compare owned exclusive intervals by workload before refitting."
     },
     {
       "id": "assistant-turn-marginal-request-mix",
@@ -1480,9 +1490,48 @@
       "status": "todo",
       "title": "Validate paired root tool counts at matched proxy workloads",
       "priority": 85,
-      "evidence": "Prior middle-band median gap was not reproduced (28 observed vs 30 generated, n=8 observed); narrow quick-loop gap split into short-root-tool-count. Keep other workload bands unchanged until they reproduce a consistent gap.",
+      "evidence": "Fresh middle band p50/p95 25/41 vs 26/45 simulated (n=8). Short band p50 14 vs 9 (n=5); long-band p95 is the maximum from nine attempts. Require more consistent paired run cohorts and avoid refitting on extremes.",
       "run_id": "49354612938",
-      "pr": null
+      "pr": null,
+      "latest_comparison": {
+        "run_id": "49633919511",
+        "sample_size": 22,
+        "p50_p95": {
+          "root calls bands 5-8": {
+            "sample_size": 5,
+            "observed": [
+              14,
+              25
+            ],
+            "simulator": [
+              9,
+              26
+            ]
+          },
+          "root calls bands 9-16": {
+            "sample_size": 8,
+            "observed": [
+              25,
+              41
+            ],
+            "simulator": [
+              26,
+              45
+            ]
+          },
+          "root calls bands 17+": {
+            "sample_size": 9,
+            "observed": [
+              44,
+              72
+            ],
+            "simulator": [
+              36,
+              49
+            ]
+          }
+        }
+      }
     },
     {
       "id": "short-root-tool-count",
@@ -1494,6 +1543,47 @@
       "pr": "[simulator-realism] Calibrate paired root tool counts in short UAS loops",
       "run_id": "49354612938",
       "outcome": "proposed"
+    },
+    {
+      "id": "uas-cache-read-tokens",
+      "kind": "realism",
+      "title": "Calibrate synthetic UAS cache-read tokens by request order",
+      "status": "done",
+      "priority": 89,
+      "evidence": "423 successful later requests over 22 attempts. Cache-read p50/p95 improved from 13,475/55,757 to 40,968/67,317 vs 42,937/68,915; normalized corpus unchanged.",
+      "pr": "[simulator-realism] Calibrate synthetic UAS cache-read tokens by request order",
+      "run_id": "49633919511",
+      "outcome": "proposed"
+    },
+    {
+      "id": "uas-fresh-input-tokens",
+      "kind": "realism",
+      "title": "Calibrate fresh input tokens without changing clocks or AIC",
+      "status": "todo",
+      "priority": 86,
+      "evidence": "Observed first-request p50/p95 3,223/3,234 vs 15,903/29,478 simulated; later p95 495 vs 24,975. Fit independent of price-weight stream and check cohorts.",
+      "pr": null,
+      "run_id": "49633919511"
+    },
+    {
+      "id": "uas-cache-write-tokens",
+      "kind": "realism",
+      "title": "Fit cache-write token counts by request ordinal",
+      "status": "todo",
+      "priority": 85,
+      "evidence": "First-request p50/p95 19,411/30,451 observed vs 9,984/15,371 generated; later 1,288/10,378 vs 0/6,243. Keep separate from cache reads and account for the different exposure mix.",
+      "pr": null,
+      "run_id": "49633919511"
+    },
+    {
+      "id": "uas-first-request-cache-read",
+      "kind": "realism",
+      "title": "Model first-request cache warmth separately",
+      "status": "todo",
+      "priority": 76,
+      "evidence": "Nine of 22 first requests had positive cache reads; observed p95 12,496, simulator zero. Verify warm rate across sources before changing the fixed cold-start fixture.",
+      "pr": null,
+      "run_id": "49633919511"
     }
   ]
 }

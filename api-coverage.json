@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "19d828fc1a39b21636bac6d93ada4669bd0de453",
-  "run_id": "49489274209",
+  "source_sha": "643771182099082ec538a1362c1131145132e0ae",
+  "run_id": "49633919511",
   "outcome": "proposed",
-  "scan": "Reviewed the nine upstream commits since the prior source SHA: collection, CLI and signed webhook changes introduced no new GitHub read route. The upstream UAS paired-root count change is on the base revision. This proposal aligns repository-scoped Actions run pages with the existing run projection.",
+  "scan": "Used GitHub compare against previous inventory source because the checkout is shallow. CLI ingest changes affect conflict reporting, not GitHub calls. Merged repository-wide Actions page parity is now on base. No new or removed provider routes in this run; usage ZIP keeps its UAS shape with retuned cache-read values.",
   "common_http": {
     "faults": [
       "healthy",
