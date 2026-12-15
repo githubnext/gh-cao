@@ -95,6 +95,8 @@ const optimizationExpectedFiles = [
   ".github/workflows/shared/control.md",
 ];
 const selfCareExpectedFiles = [
+  "self-care/operational-value.mjs",
+  "self-care/operational-value/self-care-docs-build-time-investigator.mjs",
   ".github/workflows/self-care-accessibility-checker.md",
   ".github/workflows/self-care-agent-discoverability.md",
   ".github/workflows/self-care-cli-consistency.md",

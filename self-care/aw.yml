@@ -5,6 +5,8 @@ min-version: v1.4.8
 private: true
 experimental: true
 includes:
+  - operational-value.mjs
+  - operational-value/self-care-docs-build-time-investigator.mjs
   - .github/workflows/self-care-agent-discoverability.md
   - .github/workflows/self-care-calesi-design-principles.md
   - .github/workflows/self-care-cli-consistency.md

@@ -94,6 +94,7 @@ export default defineConfig({
             "marketplace",
             "onboarding-first-automation",
             "operational-*",
+            "operational-value/reports/**",
             "operations",
             "orchestrators-*",
             "personas",

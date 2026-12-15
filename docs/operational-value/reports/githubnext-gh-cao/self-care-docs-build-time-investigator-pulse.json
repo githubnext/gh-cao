@@ -1,0 +1,552 @@
+{
+  "schemaVersion": 1,
+  "repository": "githubnext/gh-cao",
+  "workflowSlug": "self-care-docs-build-time-investigator",
+  "workflowName": "SelfCare / Docs Build Time",
+  "sourcePath": ".github/workflows/self-care-docs-build-time-investigator.md",
+  "intent": {
+    "goal": "Reduce Documentation Pages generation time using bounded Actions evidence."
+  },
+  "valueFunctionSha256": "1c3d6a045074ca411ee80ac22fcb959ca0cc0134e0ce5a87e3ef2d5771b1a863",
+  "window": {
+    "startAt": "2026-08-12T21:52:28Z",
+    "endAt": "2026-12-15T09:43:06Z"
+  },
+  "ticks": [
+    {
+      "at": "2026-09-01T00:00:00.000Z",
+      "label": "Sep 2026"
+    },
+    {
+      "at": "2026-10-01T00:00:00.000Z",
+      "label": "Oct 2026"
+    },
+    {
+      "at": "2026-11-01T00:00:00.000Z",
+      "label": "Nov 2026"
+    },
+    {
+      "at": "2026-12-01T00:00:00.000Z",
+      "label": "Dec 2026"
+    }
+  ],
+  "selectedMetricId": "median-publication-seconds",
+  "signal": {
+    "status": "insufficient-evidence",
+    "attention": "evidence-needed",
+    "current": 698,
+    "previous": null,
+    "directionAwareGain": null,
+    "reason": "Need fresh complete mature comparable periods; missing evidence is not zero value.",
+    "opportunities": 71,
+    "metricId": "median-publication-seconds",
+    "basis": "repository-outcome",
+    "unit": "seconds"
+  },
+  "metrics": [
+    {
+      "id": "median-publication-seconds",
+      "name": "Median publication time",
+      "role": "primary",
+      "formula": "Median of deploy completed_at minus run_started_at across Documentation Pages publications in the window",
+      "direction": "decrease",
+      "unit": "seconds",
+      "presentation": {
+        "name": "Median publication time",
+        "legendLabel": "Median publish (s)",
+        "transform": "identity"
+      },
+      "basis": "repository-outcome",
+      "kind": "interval",
+      "signal": {
+        "status": "insufficient-evidence",
+        "attention": "evidence-needed",
+        "current": 698,
+        "previous": null,
+        "directionAwareGain": null,
+        "reason": "Need fresh complete mature comparable periods; missing evidence is not zero value.",
+        "opportunities": 71
+      },
+      "currentWindow": {
+        "startAt": "2026-12-07T09:43:06Z",
+        "endAt": "2026-12-14T09:43:06Z"
+      },
+      "previousWindow": null,
+      "series": [
+        {
+          "at": "2026-08-11T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-08-12T21:52:28Z"
+        },
+        {
+          "at": "2026-08-18T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-08-19T21:52:28Z"
+        },
+        {
+          "at": "2026-08-25T21:52:28Z",
+          "value": 38,
+          "status": "complete",
+          "observedAt": "2026-08-26T21:52:28Z"
+        },
+        {
+          "at": "2026-09-01T21:39:24Z",
+          "value": 257,
+          "status": "complete",
+          "observedAt": "2026-09-02T21:39:24Z"
+        },
+        {
+          "at": "2026-09-01T21:52:28Z",
+          "value": 257,
+          "status": "complete",
+          "observedAt": "2026-09-02T21:52:28Z"
+        },
+        {
+          "at": "2026-09-08T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-09-09T21:52:28Z"
+        },
+        {
+          "at": "2026-09-15T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-09-16T21:52:28Z"
+        },
+        {
+          "at": "2026-09-22T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-09-23T21:52:28Z"
+        },
+        {
+          "at": "2026-09-29T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-09-30T21:52:28Z"
+        },
+        {
+          "at": "2026-10-06T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-10-07T21:52:28Z"
+        },
+        {
+          "at": "2026-10-13T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-10-14T21:52:28Z"
+        },
+        {
+          "at": "2026-10-20T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-10-21T21:52:28Z"
+        },
+        {
+          "at": "2026-10-27T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-10-28T21:52:28Z"
+        },
+        {
+          "at": "2026-11-03T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-11-04T21:52:28Z"
+        },
+        {
+          "at": "2026-11-10T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-11-11T21:52:28Z"
+        },
+        {
+          "at": "2026-11-17T21:52:28Z",
+          "value": 87,
+          "status": "complete",
+          "observedAt": "2026-11-18T21:52:28Z"
+        },
+        {
+          "at": "2026-11-24T21:52:28Z",
+          "value": 80,
+          "status": "complete",
+          "observedAt": "2026-11-25T21:52:28Z"
+        },
+        {
+          "at": "2026-12-01T21:52:28Z",
+          "value": 78.5,
+          "status": "complete",
+          "observedAt": "2026-12-02T21:52:28Z"
+        },
+        {
+          "at": "2026-12-08T21:52:28Z",
+          "value": 125,
+          "status": "complete",
+          "observedAt": "2026-12-09T21:52:28Z"
+        },
+        {
+          "at": "2026-12-14T09:43:06Z",
+          "value": 698,
+          "status": "complete",
+          "observedAt": "2026-12-15T09:43:06Z"
+        }
+      ],
+      "weekly": [],
+      "cumulative": [],
+      "events": [],
+      "notes": [
+        "Snapshots and overlapping interval aggregates are never summed into lifetime delivery.",
+        "Repository movement is not this workflow's causal impact."
+      ],
+      "reader": {
+        "title": "Not enough evidence to compare recent results",
+        "displayTitle": "Not enough evidence to compare recent results",
+        "caution": "Repository movement includes everyone's work; it does not establish this workflow's causal impact.",
+        "next": "Check missing coverage, evidence freshness and eligible work before judging the workflow."
+      }
+    },
+    {
+      "id": "p90-publication-seconds",
+      "name": "p90 publication time",
+      "role": "diagnostic",
+      "formula": "Nearest-rank 90th percentile of publication seconds in the window",
+      "direction": "decrease",
+      "unit": "seconds",
+      "presentation": {
+        "name": "p90 publication time",
+        "legendLabel": "p90 publish (s)",
+        "transform": "identity"
+      },
+      "basis": "diagnostic",
+      "kind": "interval",
+      "signal": {
+        "status": "insufficient-evidence",
+        "attention": "evidence-needed",
+        "current": 1326,
+        "previous": null,
+        "directionAwareGain": null,
+        "reason": "Need fresh complete mature comparable periods; missing evidence is not zero value.",
+        "opportunities": 71
+      },
+      "currentWindow": {
+        "startAt": "2026-12-07T09:43:06Z",
+        "endAt": "2026-12-14T09:43:06Z"
+      },
+      "previousWindow": null,
+      "series": [
+        {
+          "at": "2026-08-11T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-08-12T21:52:28Z"
+        },
+        {
+          "at": "2026-08-18T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-08-19T21:52:28Z"
+        },
+        {
+          "at": "2026-08-25T21:52:28Z",
+          "value": 166,
+          "status": "complete",
+          "observedAt": "2026-08-26T21:52:28Z"
+        },
+        {
+          "at": "2026-09-01T21:39:24Z",
+          "value": 357,
+          "status": "complete",
+          "observedAt": "2026-09-02T21:39:24Z"
+        },
+        {
+          "at": "2026-09-01T21:52:28Z",
+          "value": 357,
+          "status": "complete",
+          "observedAt": "2026-09-02T21:52:28Z"
+        },
+        {
+          "at": "2026-09-08T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-09-09T21:52:28Z"
+        },
+        {
+          "at": "2026-09-15T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-09-16T21:52:28Z"
+        },
+        {
+          "at": "2026-09-22T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-09-23T21:52:28Z"
+        },
+        {
+          "at": "2026-09-29T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-09-30T21:52:28Z"
+        },
+        {
+          "at": "2026-10-06T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-10-07T21:52:28Z"
+        },
+        {
+          "at": "2026-10-13T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-10-14T21:52:28Z"
+        },
+        {
+          "at": "2026-10-20T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-10-21T21:52:28Z"
+        },
+        {
+          "at": "2026-10-27T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-10-28T21:52:28Z"
+        },
+        {
+          "at": "2026-11-03T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-11-04T21:52:28Z"
+        },
+        {
+          "at": "2026-11-10T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-11-11T21:52:28Z"
+        },
+        {
+          "at": "2026-11-17T21:52:28Z",
+          "value": 161,
+          "status": "complete",
+          "observedAt": "2026-11-18T21:52:28Z"
+        },
+        {
+          "at": "2026-11-24T21:52:28Z",
+          "value": 118,
+          "status": "complete",
+          "observedAt": "2026-11-25T21:52:28Z"
+        },
+        {
+          "at": "2026-12-01T21:52:28Z",
+          "value": 119,
+          "status": "complete",
+          "observedAt": "2026-12-02T21:52:28Z"
+        },
+        {
+          "at": "2026-12-08T21:52:28Z",
+          "value": 795,
+          "status": "complete",
+          "observedAt": "2026-12-09T21:52:28Z"
+        },
+        {
+          "at": "2026-12-14T09:43:06Z",
+          "value": 1326,
+          "status": "complete",
+          "observedAt": "2026-12-15T09:43:06Z"
+        }
+      ],
+      "weekly": [],
+      "cumulative": [],
+      "events": [],
+      "notes": [
+        "Snapshots and overlapping interval aggregates are never summed into lifetime delivery.",
+        "Diagnostic movement is not a workflow keep/retire recommendation."
+      ],
+      "reader": {
+        "title": "Not enough evidence to compare recent results",
+        "displayTitle": "Not enough evidence to compare recent results",
+        "caution": "Repository movement includes everyone's work; it does not establish this workflow's causal impact.",
+        "next": "Check missing coverage, evidence freshness and eligible work before judging the workflow."
+      }
+    },
+    {
+      "id": "run-failure-rate",
+      "name": "Completed-run failure rate",
+      "role": "diagnostic",
+      "formula": "100 × failed / (successful + failed) completed Documentation Pages runs on main in the window",
+      "direction": "decrease",
+      "unit": "percent",
+      "presentation": {
+        "name": "Run failure rate",
+        "legendLabel": "Failure rate (%)",
+        "transform": "identity"
+      },
+      "basis": "diagnostic",
+      "kind": "interval",
+      "signal": {
+        "status": "insufficient-evidence",
+        "attention": "evidence-needed",
+        "current": 4.05,
+        "previous": null,
+        "directionAwareGain": null,
+        "reason": "Need fresh complete mature comparable periods; missing evidence is not zero value.",
+        "opportunities": 71
+      },
+      "currentWindow": {
+        "startAt": "2026-12-07T09:43:06Z",
+        "endAt": "2026-12-14T09:43:06Z"
+      },
+      "previousWindow": null,
+      "series": [
+        {
+          "at": "2026-08-11T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-08-12T21:52:28Z"
+        },
+        {
+          "at": "2026-08-18T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-08-19T21:52:28Z"
+        },
+        {
+          "at": "2026-08-25T21:52:28Z",
+          "value": 0,
+          "status": "complete",
+          "observedAt": "2026-08-26T21:52:28Z"
+        },
+        {
+          "at": "2026-09-01T21:39:24Z",
+          "value": 2.01,
+          "status": "complete",
+          "observedAt": "2026-09-02T21:39:24Z"
+        },
+        {
+          "at": "2026-09-01T21:52:28Z",
+          "value": 2,
+          "status": "complete",
+          "observedAt": "2026-09-02T21:52:28Z"
+        },
+        {
+          "at": "2026-09-08T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-09-09T21:52:28Z"
+        },
+        {
+          "at": "2026-09-15T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-09-16T21:52:28Z"
+        },
+        {
+          "at": "2026-09-22T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-09-23T21:52:28Z"
+        },
+        {
+          "at": "2026-09-29T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-09-30T21:52:28Z"
+        },
+        {
+          "at": "2026-10-06T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-10-07T21:52:28Z"
+        },
+        {
+          "at": "2026-10-13T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-10-14T21:52:28Z"
+        },
+        {
+          "at": "2026-10-20T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-10-21T21:52:28Z"
+        },
+        {
+          "at": "2026-10-27T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-10-28T21:52:28Z"
+        },
+        {
+          "at": "2026-11-03T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-11-04T21:52:28Z"
+        },
+        {
+          "at": "2026-11-10T21:52:28Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-11-11T21:52:28Z"
+        },
+        {
+          "at": "2026-11-17T21:52:28Z",
+          "value": 9.13,
+          "status": "complete",
+          "observedAt": "2026-11-18T21:52:28Z"
+        },
+        {
+          "at": "2026-11-24T21:52:28Z",
+          "value": 0,
+          "status": "complete",
+          "observedAt": "2026-11-25T21:52:28Z"
+        },
+        {
+          "at": "2026-12-01T21:52:28Z",
+          "value": 0,
+          "status": "complete",
+          "observedAt": "2026-12-02T21:52:28Z"
+        },
+        {
+          "at": "2026-12-08T21:52:28Z",
+          "value": 1.61,
+          "status": "complete",
+          "observedAt": "2026-12-09T21:52:28Z"
+        },
+        {
+          "at": "2026-12-14T09:43:06Z",
+          "value": 4.05,
+          "status": "complete",
+          "observedAt": "2026-12-15T09:43:06Z"
+        }
+      ],
+      "weekly": [],
+      "cumulative": [],
+      "events": [],
+      "notes": [
+        "Snapshots and overlapping interval aggregates are never summed into lifetime delivery.",
+        "Diagnostic movement is not a workflow keep/retire recommendation."
+      ],
+      "reader": {
+        "title": "Not enough evidence to compare recent results",
+        "displayTitle": "Not enough evidence to compare recent results",
+        "caution": "Repository movement includes everyone's work; it does not establish this workflow's causal impact.",
+        "next": "Check missing coverage, evidence freshness and eligible work before judging the workflow."
+      }
+    }
+  ],
+  "decision": {
+    "status": "not-rated",
+    "reason": "No agreed native keep bar and review duration.",
+    "policy": null
+  },
+  "cost": {
+    "status": "not-measured",
+    "total": null,
+    "unit": null,
+    "costPerAcceptedOutcome": null
+  },
+  "limitation": "Native outcome evidence and declared contribution are not causal attribution or a monetary return."
+}
