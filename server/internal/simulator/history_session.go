@@ -251,12 +251,13 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 	idle := historySessionIdle(run, seed, requests)
 	var workload historyWorkload
 	workload.draw(run, seed, rng, slots, requests, serialize)
-	wall := workload.proxyMillis + idle.startup + idle.wrapup
+	var toolMillis int
+	for _, plan := range workload.turns[:slots] {
+		toolMillis += plan.toolDuration
+	}
+	wall := workload.proxyMillis + toolMillis + idle.startup + idle.wrapup
 	if workload.toolCalls > 0 {
 		wall += idle.between
-	}
-	for _, plan := range workload.turns[:slots] {
-		wall += plan.toolDuration
 	}
 	timing := historyPlanSessionTiming(run, seed, time.Duration(wall)*time.Millisecond)
 	if !serialize {
@@ -287,6 +288,7 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 	}
 	totalAIC := historySessionAIC(run, seed, workload.proxyMillis)
 	var localCalls, toolSlots int
+	shortToolLoop := historyUsesShortToolCount(requests, toolMillis)
 	if *run.Conclusion == "success" {
 		if route.routed {
 			workload.fitOutputTokens(run, seed, requests)
@@ -296,12 +298,19 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 				toolSlots += plan.toolDuration - 1 // Reserve one millisecond for each existing GitHub call.
 			}
 		}
-		localCalls = min(toolSlots, max(0, historyToolCallCount(run, seed, requests)-workload.toolCalls))
+		var pairedCalls int
+		if shortToolLoop {
+			pairedCalls = historyShortToolCallCount(run, seed, requests)
+		} else {
+			pairedCalls = historyToolCallCount(run, seed, requests)
+		}
+		localCalls = min(toolSlots, max(0, pairedCalls-workload.toolCalls))
 	}
 	localLabels := historySampleLocalToolLabels(run, seed, workload.toolCalls+localCalls, localCalls)
 	nonShell := localCalls - localLabels.shell
-	if *run.Conclusion == "success" {
-		// Bound the augmentation at the 26-session cohort's paired-root p95;
+	if *run.Conclusion == "success" && !shortToolLoop {
+		// The short-workload fit already budgets all paired calls. Elsewhere,
+		// bound the augmentation at the 26-session cohort's paired-root p95;
 		// the base workload can still emit its existing extremes.
 		const augmentedPairedLimit = 45
 		limit := min(toolSlots, augmentedPairedLimit-workload.toolCalls) - localLabels.shell
