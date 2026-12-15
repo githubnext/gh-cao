@@ -53,6 +53,13 @@
       "evaluated_at": "2026-12-12-11-50-00",
       "outcome": "fixed",
       "note": "Replay: 0/84 runs after evaluatedAt, labels all past; fix held; no error spans."
+    },
+    {
+      "run_id": "49639916604",
+      "source_sha": "abb7da369d3e49fe7becdbcf81a79616d1d7ef38",
+      "evaluated_at": "2026-12-15-20-50-00",
+      "outcome": "pass",
+      "note": "Replay: 0/84 runs, 0/70 assignments, 0/3 experiments after now; labels all past; fix held; no journey error spans."
     }
   ]
 }

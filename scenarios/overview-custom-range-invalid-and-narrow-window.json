@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "overview-custom-range-invalid-and-narrow-window",
+  "area": "overview",
+  "task": "On Overview pick Custom range, try reversed, equal, over-30-day, valid narrow and pre-data ranges and compare the KPIs with Runs, Issues and direct sources",
+  "persona": "Release manager checking a bounded incident window",
+  "expected": "Invalid ranges are rejected with an alert and leave KPIs unchanged; valid ranges match source counts; pre-data range shows honest empty states",
+  "dimensions": {
+    "time_window": "custom-invalid-narrow-and-pre-data",
+    "entity": "overview-kpis-custom-range",
+    "path": "overview-time-window-custom-apply",
+    "data_condition": "empty-window-and-invalid-ranges"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "overview-kpi-horizon-windows-match-source",
+  "status": "active",
+  "created_run_id": "49639916604",
+  "runs": [
+    {
+      "run_id": "49639916604",
+      "source_sha": "abb7da369d3e49fe7becdbcf81a79616d1d7ef38",
+      "evaluated_at": "2026-12-15-20-50-00",
+      "outcome": "expected-empty",
+      "note": "Invalid ranges alert and keep KPIs; 12-12..12-14 issues 4/grader 13/runs 24 match direct sources; pre-data range empty states correct; Runs heading says last week under custom range (fragment outside allowed-files); no error spans."
+    }
+  ]
+}
