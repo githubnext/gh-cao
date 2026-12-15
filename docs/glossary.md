@@ -318,6 +318,10 @@ A declared, bounded way for a workflow to produce an external effect, such as cr
 
 A campaign that runs only against its own control repository. Its orchestrator and workers set `self_campaign: true` on their `shared/control.md` import, which requires the target and any safe-output repository to be the control repository and uses the job-scoped `GITHUB_TOKEN` instead of a configured app or PAT. It does not enable a campaign, grant `live` mode, or bypass policy. See [Self campaigns](authentication.md#self-campaigns).
 
+## SelfCare gh-aw-main lock allowlist
+
+The reviewed private list in `self-care/gh-aw-main-locks.json` that maps each `self-care*` workflow ID to the `github/gh-aw` commit SHA its committed lock was compiled against. Version and compile checks accept an allowlisted lock only when its compiler version and setup reference match that SHA, and reject any such lock that references `github/gh-aw-actions/setup`. Every other workflow stays on the release pin in `.github/workflows/cao.json`. Locks are compiled against `main` with `npm run compile:self-care:gh-aw-main`, which does not edit the list. See [AGENTS.md](https://github.com/githubnext/gh-cao/blob/main/AGENTS.md).
+
 ## Session archive
 
 An independently default-off, private analytics store of approved complete unified-session traces, kept as immutable Parquet files (local DuckDB queries) or Blob objects (hosted ADX queries). It adds analytics without changing PostgreSQL schemas, canonical queries, ingestion, retention, or operational state, and cannot authorize collection or widen policy. See the [session archive specification](https://github.com/githubnext/gh-cao/blob/main/specs/session-archive.md).
