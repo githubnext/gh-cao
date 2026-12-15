@@ -21,7 +21,7 @@ import (
 const (
 	dashboardMaximumDuration = 48 * time.Hour
 	dashboardMaximumWindow   = 7 * 24 * time.Hour
-	dashboardStorageVersion  = "usage-v1"
+	dashboardStorageVersion  = "usage-v2"
 )
 
 func dashboardStorageDir(root string) string {

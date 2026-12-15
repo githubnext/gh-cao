@@ -347,6 +347,7 @@ func TestDashboardLogCacheRejectsCrossScopeAndUnknownVersions(t *testing.T) {
 		validV8 + `{"schema_version":9,"kind":"run","run":{"repository":"octo/api","run_id":123}}`,
 		validV8 + `{"schema_version":9,"kind":"output_lifecycle","lifecycle":{"id":"lc-future"}}`,
 		validV8 + `{"schema_version":99,"kind":"run","run":{"repository":"octo/api","run_id":123}}`,
+		strings.TrimSpace(validV8) + ` {}`,
 		`{not JSON}`,
 	} {
 		filename := filepath.Join(t.TempDir(), "logs.jsonl")
@@ -394,7 +395,7 @@ func TestDashboardLogCacheAcceptsCurrentSchemaVersions(t *testing.T) {
 	if cached.Enriched["108"]["aic_coverage"] != "unavailable" || cached.Enriched["108"]["aic"] != nil {
 		t.Fatalf("v8 unavailable aic fields altered: %+v", cached.Enriched["108"])
 	}
-	if cached.Enriched["109"]["aic_coverage"] != "available" || cached.Enriched["109"]["aic"] != float64(0) {
+	if cached.Enriched["109"]["aic_coverage"] != "available" || nativeNumber(cached.Enriched["109"]["aic"]) != 0 {
 		t.Fatalf("v8 zero aic fields altered: %+v", cached.Enriched["109"])
 	}
 }

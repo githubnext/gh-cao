@@ -225,7 +225,7 @@ retention policy. Undated evidence is excluded and reported as incomplete;
 whole-day counts are partial observations, not exhaustive or exact sub-day totals.
 It combines fresh Actions status with cached gh-aw evidence and collects the
 compact `usage` artifact (without `--audit` or raw workflow job logs) into
-versioned `usage-v1` CAO-owned storage and PostgreSQL namespaces. The existing
+versioned CAO-owned storage and PostgreSQL namespaces. The existing
 production gh-aw adapter and canonical normalizer hydrate sessions, tool calls,
 firewall domains, skills, friction, safe outputs, experiments, evals and
 built-in graders from verified `usage` artifacts when available (legacy
@@ -242,7 +242,7 @@ Successful executions are not verified outcomes.
 
 Canonical artifacts and per-repository caches are retained under the ignored
 `.github/cao/dashboard/` directory, keyed by exact repository scope and storage
-version (`usage-v1`). `--cache-dir PATH` selects another private directory; do
+version (`usage-v2`). `--cache-dir PATH` selects another private directory; do
 not point it at an existing Activity database. `--repo` may target any
 accessible github.com repository from any folder. When the single explicitly
 selected repository is the current checkout's repository, verified `usage`
