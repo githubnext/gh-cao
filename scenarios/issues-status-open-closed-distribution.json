@@ -20,13 +20,6 @@
   "created_run_id": "48224449692",
   "runs": [
     {
-      "run_id": "48901601909",
-      "source_sha": "4534fb54ec7fae2d2a467b6d0692370fb93335d9",
-      "evaluated_at": "2026-12-12-00-15-00",
-      "outcome": "blocked",
-      "note": "Replay: still 100% Unknown (13/13); issues rows have no state fields, native projection ignores issue status, lowercase sim states vs uppercase compare; fragment outside allowed-files; no error spans."
-    },
-    {
       "run_id": "48910504482",
       "source_sha": "4534fb54ec7fae2d2a467b6d0692370fb93335d9",
       "evaluated_at": "2026-12-12-01-34-50",
@@ -88,6 +81,13 @@
       "evaluated_at": "2026-12-15-21-30-00",
       "outcome": "blocked",
       "note": "Replay: still 100% Unknown (13/13); output_lifecycles host github.com vs simulator API host 127.0.0.1 in ReadOutcome (security check); no error spans; no safe fix in boundary."
+    },
+    {
+      "run_id": "49651600048",
+      "source_sha": "3a0499f4799f775693278bb6b182b244f99318af",
+      "evaluated_at": "2026-12-15-21-50-00",
+      "outcome": "blocked",
+      "note": "Check: still 100% Unknown (13/13); lifecycle ReadOutcome host check vs simulator host; no journey error spans; outside safe boundary."
     }
   ]
 }

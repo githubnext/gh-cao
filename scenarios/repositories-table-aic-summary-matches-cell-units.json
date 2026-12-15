@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-12-11-50-00",
       "outcome": "fixed",
       "note": "Summary showed raw cAIC Total 242.22 vs $2.42 cells; summary now formats with column unit; verified after restart; no error spans."
+    },
+    {
+      "run_id": "49651600048",
+      "source_sha": "3a0499f4799f775693278bb6b182b244f99318af",
+      "evaluated_at": "2026-12-15-21-50-00",
+      "outcome": "pass",
+      "note": "Replay: summary Total $2.42 Avg $0.80 matches cells and Cost page; fix held; no journey error spans."
     }
   ]
 }

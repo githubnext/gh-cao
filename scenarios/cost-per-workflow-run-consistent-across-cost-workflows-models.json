@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "cost-per-workflow-run-consistent-across-cost-workflows-models",
+  "area": "cost",
+  "task": "Read Cost per workflow run on Cost, Average AIC per run by workflow on Workflows and Average AIC per run on Models & Agents, and compare with positive-AIC run means from the runs source",
+  "persona": "FinOps engineer comparing per-run AI Credit cost across pages",
+  "expected": "The three pages agree with each other and with positive-AIC run means, after the spec-mandated 2-AIC rounding",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "workflow-aic-per-run",
+    "path": "cost-to-workflows-to-engines-models",
+    "data_condition": "completed-runs-without-aic"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "repositories-table-aic-summary-matches-cell-units",
+  "status": "active",
+  "created_run_id": "49651600048",
+  "runs": [
+    {
+      "run_id": "49651600048",
+      "source_sha": "3a0499f4799f775693278bb6b182b244f99318af",
+      "evaluated_at": "2026-12-15-21-50-00",
+      "outcome": "expected-empty",
+      "note": "Cost/Workflows agree ($0.04/$0.04/$0.02), Models $0.04; direct means 3.82/3.74/2.81 AIC shown rounded to 2 AIC per DLS-UNIT-004; 14 blank-conclusion runs have no AIC (excluded); no journey error spans."
+    }
+  ]
+}
