@@ -1,31 +1,7 @@
 {
  "source_sha": "e23df40554c922b619bbef4d6a543db8744de35d",
- "next_category": "artifact transfer and Pages packaging",
+ "next_category": "scheduling, concurrency, and avoidable rebuilds",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-14T16:53:38Z",
-   "worker_run_id": "49339686712",
-   "correlation_id": "49338552087-6135",
-   "category": "artifact transfer and Pages packaging",
-   "evidence_run_ids": [
-    "49220111706",
-    "49197324037",
-    "49196875470",
-    "49071808102",
-    "48995000705",
-    "48992077957",
-    "48987408060",
-    "48987363378",
-    "48955669657",
-    "48955561703",
-    "48946222763",
-    "48936473387",
-    "48935880548",
-    "48901527734"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (artifact transfer and Pages packaging; verdict unchanged since 2026-12-14T15:21:53Z). Source c0ed6ba = HEAD = source_sha. Window 49220111706 .. 48901527734 (latest 20 completed docs.yml runs; 14 success; cancell..."
-  },
   {
    "evaluated_at": "2026-12-14T17:20:30Z",
    "worker_run_id": "49345669654",
@@ -762,6 +738,31 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (reusable dashboard generation; source e23df40 = HEAD = source_sha; window 49371757970 .. 48936473387 unchanged: 20 completed, 15 success, 5 cancelled excluded (49352551716, 49352433891, 49197208844, 49197081810, 49197010658), 0 failures, no in-progress run; live docs.yml run list re-read at 2026-12-15T02:57:20Z shows no newer run. Capture median 287 s (p90 362) = 43.8 pct of exec median 655 s; demo step median 2 s. Only >=60 s candidate is the capture-gate split, duplicate of OPEN #22341 (updatedAt 2026-12-09T00:56:44Z unchanged; its body cites capture median 324 s on an earlier window, a drift of about 11 pct that does not change the recommendation; not re-proposed). In-job go build and capture sub-steps unmeasured (job logs 403 DIFC).)"
+  },
+  {
+   "evaluated_at": "2026-12-15T03:22:34Z",
+   "worker_run_id": "49453983091",
+   "correlation_id": "49453424972-6165",
+   "category": "artifact transfer and Pages packaging",
+   "evidence_run_ids": [
+    "49371757970",
+    "49352870989",
+    "49352343314",
+    "49220111706",
+    "49071808102",
+    "48995000705",
+    "48992077957",
+    "48987408060",
+    "48987363378",
+    "48955669657",
+    "48955561703",
+    "48946222763",
+    "48936473387",
+    "49197324037",
+    "49196875470"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (artifact transfer and Pages packaging; source e23df40 = HEAD = source_sha; docs.yml history carried forward from prior verified check (0af9724, 2026-12-04; not re-read this run); window 49371757970 .. 48936473387 (latest 20 completed docs.yml runs; 15 success; cancelled excluded 49352551716, 49352433891, 49197208844, 49197081810, 49197010658; no failures; no in-progress or queued run) unchanged, live run list re-read at 2026-12-15T03:22:34Z shows no newer run; stored transfer_rows reproduced (removable median 8 s p90 10; evidence upload median 9 s p90 11; combined 18 s p90 19 = 2.75 pct of exec median 655 s; Deploy Pages GitHub-managed median 7 s max 15); 60 s and 98.25 s gates unmet; not re-proposed; next category scheduling, concurrency, and avoidable rebuilds)"
   }
  ],
  "docs_cache_model": {
@@ -1358,11 +1359,11 @@
   "status": "build job log for 49071808102 returned HTTP 403 DIFC (gh api actions/jobs/<id>/logs); not retried; sub-step split remains unmeasured"
  },
  "artifact_transfer_last_checked": {
-  "evaluated_at": "2026-12-15T01:38:19Z",
-  "worker_run_id": "49439563945",
-  "correlation_id": "49438830722-6160",
+  "evaluated_at": "2026-12-15T03:22:34Z",
+  "worker_run_id": "49453983091",
+  "correlation_id": "49453424972-6165",
   "source_sha": "e23df40554c922b619bbef4d6a543db8744de35d",
-  "result": "not actionable (unchanged verdict): removable median 8 s (p90 10) plus evidence upload median 9 s = combined 18 s (p90 19) = 2.75 pct of exec median 655 s; gates 60 s and 98.25 s unmet; window unchanged (15 successes, latest 49371757970)"
+  "result": "not actionable (unchanged verdict): removable median 8 s (p90 10) plus evidence upload median 9 s (p90 11) = combined 18 s (p90 19) = 2.75 pct of exec median 655 s; gates 60 s and 98.25 s unmet; window unchanged"
  },
  "astro_same_commit_schedule_reuse": {
   "verified_at": "2026-11-26T02:22:57Z",
@@ -1773,10 +1774,10 @@
   "finding": "69 s Deploy Pages tail on 48579606344 (11,524,089 B). Second run with an 11.52 MB artifact (48598710949 attempt 2 deploy-only rerun) took 14 s; attempt 1 failed with a Pages API 500, so it is not a timing sample. Tail is GitHub-managed; one sample at 69 s, not a median or p90 driver. Keep watching on the in-flight run 48608451950 and the next scheduled run before closing."
  },
  "persistence_note": {
-  "at": "2026-12-13T17:53:30Z",
-  "worker_run_id": "49142825885",
-  "correlation_id": "49142246226-6070",
-  "note": "push_repo_memory failed twice with 'Unable to inspect staged Git blobs' (same class as 49094639588, 49093200589, 49091692761, 49089298128); file is valid JSON, under the 100 KB cap; persistence depends on the workflow auto-commit"
+  "at": "2026-12-15T03:22:34Z",
+  "worker_run_id": "49453983091",
+  "correlation_id": "49453424972-6165",
+  "note": "push_repo_memory failed twice with 'Unable to inspect staged Git blobs' (same class as earlier runs); file is valid JSON under the 100 KB cap; persistence depends on the workflow auto-commit"
  },
  "transfer_rows": {
   "columns": [
