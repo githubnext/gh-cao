@@ -56,34 +56,34 @@ rubric: 1
 ranked: 2026-12-12
 fix: Land one sharper action title.
 
-### Campaigns at the center, bounds built around them {#evolution}
+### From a reusable bundle to a governed control plane {#evolution}
 
 #### Frozen
 
-Existing intro band slide, kept as is at the author's request; change it only on an explicit request naming this slide.
+Existing intro band slide, redone at the author's request to open with the agentic-ops origin; change it only on an explicit request naming this slide.
 
 #### Summary
 
-Five public Git milestones trace CAO from working campaigns on native gh aw to runs checked before agents start. One stable, neutral campaign core stays at the center in every frame: workflows import control.md, an orchestrator run dispatches separate worker runs, one per target, and declared safe outputs reach target repositories. Each milestone adds one labelled layer around that core: blue governance that checks each role's run independently, and amber optional layers outside it that add no authority. A subordinate vertical history rail selects the milestone.
+Seven public milestones trace CAO from its origin to runs checked before agents start. It began as githubnext/agentic-ops, about reusing agentic workflows across an organization: two independently scheduled weekday workflows, an Auditor that records token usage and an Optimizer that reads its snapshots and proposes fixes as issues. A May 16 aw.yml manifest then packaged three workflows (token audit, token optimizer, daily subagent optimizer) into one bundle any repository can add; installing is not rollout. From July, CAO packages Optimization as a campaign: its aw.yml includes the orchestrator workflow, workflows import control.md, and an orchestrator run dispatches separate worker runs (in Optimization, the AI Credit Auditor and Optimizer), one per target, and declared safe outputs to target repositories. Each later milestone adds one labelled layer around that core: blue governance that checks each role's run independently, and amber optional layers outside it that add no authority. A subordinate vertical history rail selects the milestone.
 
 #### Keywords
 
-CAO, project history, timeline, architecture, layers, campaigns, orchestrator, worker, control.md, governance, policy, admission, authority, gh-aw, dashboards, hosting
+CAO, agentic-ops, project history, timeline, Optimization, Auditor, Optimizer, token efficiency, token usage, aw.yml, bundle, campaigns, orchestrator, worker, control.md, governance, admission, authority, gh-aw, dashboards, hosting
 
 #### Captions
 
 - Where did CAO start?
-- With working campaigns on native gh aw, each workflow importing control.md. An orchestrator run dispatches a separate worker run per target, and declared safe outputs reach target repositories. That pattern stays at the center of the picture.
-- What was built around it?
-- Governance. September added admission before each agent starts; October added an authority envelope that can only narrow. Both check each role's run on its own; they are not extra stops between orchestrator and worker.
-- And what sits outside?
-- Optional layers that add no authority. Dashboard Language reads run evidence. December's Azure milestone generates an offline bundle to review before a separate deployment, and hosted starts face the same admission.
+- As agentic-ops: reusable agentic workflows for an organization. Two weekday workflows on their own schedules: an Auditor records token usage, and an Optimizer reads those snapshots and proposes fixes as issues.
+- What made it reusable?
+- aw.yml. One manifest packages more than one workflow, three at first, into a bundle that gh aw add installs in any repository, but each repository still runs its copy on its own.
+- And then?
+- CAO. Optimization becomes a campaign run from one control repository: its manifest includes an orchestrator, which dispatches an Auditor or Optimizer worker run per target under a central rollout mode. September added admission before each agent starts; October an authority envelope that can only narrow. Optional layers, Dashboard Language and an offline Azure bundle, add no authority.
 
 #### Reading
 
 [
-  {"type": "text", "text": "The left history rail is explicitly labelled history, not execution. Five evenly spaced milestones preserve real UTC commit dates: July 16 campaigns, September 1 Dashboard Language, September 2 admission, October 21 narrow-only authority, and December 6 generated Azure topology. The rail marker shape and colour match the layer each milestone adds: a neutral square for the campaign core, blue diamonds for governance, amber dashed circles for optional layers. A legend repeats the three layers. Back, Next and Play select a milestone, synchronize its highlighted card and source link, and show a SELECTED date label with one plain-language consequence above the diagram. Even spacing shows order, not elapsed time; dates record first-parent main commits, not availability phases."},
-  {"type": "text", "text": "The diagram's centre is a neutral boundary labelled CAMPAIGN, CONTROL REPO that never moves, dims or changes shape. It holds a control.md file chip with a file icon, labelled imported by workflows; an Orchestrator run box that selects targets; a dispatches arrow, 1 run per target, to a stack of Worker runs cards, separate runs, one target each; and a declared safe outputs arrow leaving the boundary to Target repositories, which receive outputs only. On July 16 the core stands alone. September 1 adds a dashed amber OPTIONAL band below, labelled no added authority, with a Dashboard Language card that reads run evidence. September 2 draws a blue GOVERNANCE frame around the core, labelled checks each run, each role, with Admitted before agent tied to the orchestrator and Revalidated before agent tied to the worker. October 21 adds Envelope: only narrows and Narrower: one target beneath them. December 6 adds an amber Azure offline bundle card, reviewed before deploying, whose arrow points up to the governance frame with the note Hosted starts face the same admission. Each newly added layer is drawn at heavier weight; earlier layers stay, so the picture accumulates. No moving tokens animate the execution path."}
+  {"type": "text", "text": "The left history rail is explicitly labelled history, not execution. Seven evenly spaced milestones preserve real UTC commit dates: May 5 agentic-ops token audit and optimizer and May 16 aw.yml bundles in githubnext/agentic-ops, then July 16 campaigns, September 1 Dashboard Language, September 2 admission, October 21 narrow-only authority, and December 6 generated Azure topology in gh-cao. The rail marker shape and colour match the layer each milestone adds: purple circles before CAO, a neutral square for the campaign core, blue diamonds for governance, amber dashed circles for optional layers. A legend repeats the four layers. Back, Next and Play select a milestone, synchronize its highlighted card and source link, and show a SELECTED date label with one plain-language consequence above the diagram. Even spacing shows order, not elapsed time."},
+  {"type": "text", "text": "On May 5 a purple frame labelled githubnext/agentic-ops holds an Auditor box, weekday token-usage audit and trends, whose dashed reads snapshots arrow reaches an Optimizer box, weekdays, picks a heavy workflow and proposes fixes, which files an issue for Maintainers, who review before changing workflows. The workflows run on separate schedules. May 16 adds an aw.yml chip, lists 3 workflows, and below it a gh aw add githubnext/agentic-ops command whose arrow reaches Repo A, Repo B and Repo C, with the note naming token audit, token optimizer and daily subagent optimizer, each repository running its copy on its own. The May 16 manifest commit was merged into main on May 20. On July 16 the purple picture gives way to a neutral boundary labelled CAMPAIGN, CONTROL REPO that never moves again. It holds aw.yml and control.md file chips, labelled shared control; an Orchestrator run box that selects targets, which aw.yml includes; a dispatches arrow, 1 run per target, to a stack of Worker runs cards, in Optimization Auditor and Optimizer, one target each; and a declared safe outputs arrow to Target repositories, which receive outputs only. September 1 adds a dashed amber OPTIONAL band below, no added authority, with a Dashboard Language card that reads run evidence. September 2 draws a blue GOVERNANCE frame around the core, labelled checks each run, each role, with Admitted before agent tied to the orchestrator and Revalidated before agent tied to the worker. October 21 adds Envelope: only narrows and Narrower: one target. December 6 adds an amber Azure offline bundle card, reviewed before deploying, whose arrow points to the governance frame with the note Hosted starts face the same admission. Each newly added layer is drawn at heavier weight; later layers accumulate."}
 ]
 
 #### Visualization
@@ -99,6 +99,7 @@ devices: direct-labels, annotation, highlight
 #### Evidence
 
 data: scripts/build-cracktro-history.mjs
+code: aw.yml
 code: .github/workflows/shared/control.md
 code: .github/workflows/shared/policy.mjs
 code: .github/workflows/shared/authority.mjs
@@ -107,13 +108,13 @@ code: specs/control-architecture.md
 
 #### Rank
 
-total: 80.3
-scores: thesis 3, arc 2, focus 2, encoding 2, evidence 3, voice 3, memorability 2
-fingerprint: c2779975b689
+total: 77.3
+scores: thesis 3, arc 2, focus 2, encoding 2, evidence 3, voice 2, memorability 2
+fingerprint: c8ec425b565c
 rubric: 1
-ranked: 2026-12-14
-why: All five milestone highlights match their consequence lines. The persistent origin/now contrast and sourced, scoped dates establish the argument. Governance sits outside execution arrows; optional layers remain separate. The 720p frame is readable but dense. Ending with Azure highlighted and governance muted weakens the central payoff. Captions add useful deployment and authority caveats.
-fix: Add a final synthesis step using coordinated highlighting: emphasize admission and narrow-only authority together, mute optional layers, and land the action title 'Every run is bounded before its agent starts.' Keep December as the preceding historical milestone.
+ranked: 2026-12-15
+why: Sourced commit dates, separate schedules and the dashed snapshot link clarify the origin. The third bundled workflow is only footnoted, and a dense final frame ends on optional Azure rather than the governance payoff.
+fix: Draw the third bundled workflow and finish with a concise governance synthesis while keeping optional layers secondary.
 
 ### One file decides where agents write {#the-product}
 
