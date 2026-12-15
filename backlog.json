@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "49645939720",
+  "run_id": "49652425623",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "Added historical safe-output PR list without changing the synthetic population. Prefer realism next; PR publication count remains blocked on a representative PR-capable cohort.",
+  "last_kind": "realism",
+  "notes": "Calibrated successful UAS fresh input on a dedicated RNG stream; prefer API coverage next. Previous historical pull-list proposal was not in the checkout; its gap remains in the inventory.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -535,9 +535,9 @@
       "id": "repository-pull-list",
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/pulls",
-      "status": "done",
+      "status": "todo",
       "priority": 50,
-      "evidence": "Previously returned 404. List reproduces all 624 exact synthetic PRs in 7,207 successful attempts; quantiles unchanged. Existing pull-permission probe consumes per_page=1. General PR filters and lifecycle data remain unsupported.",
+      "evidence": "Prior proposal is not present in the recorded base. History detail exists but history list still returns 404 for the per_page=1 permission probe. Preserve previous proposed PR metadata; check its status before retrying.",
       "pr": "[simulator-realism] List historical safe-output pull requests in the simulator",
       "run_id": "49645939720",
       "outcome": "proposed"
@@ -1562,11 +1562,12 @@
       "id": "uas-fresh-input-tokens",
       "kind": "realism",
       "title": "Calibrate fresh input tokens without changing clocks or AIC",
-      "status": "todo",
+      "status": "done",
       "priority": 86,
-      "evidence": "Observed first-request p50/p95 3,223/3,234 vs 15,903/29,478 simulated; later p95 495 vs 24,975. Fit independent of price-weight stream and check cohorts.",
-      "pr": null,
-      "run_id": "49633919511"
+      "evidence": "475 requests from 26 successful attempts. First-request p50/p95 3223/3237 observed vs 3225/3242 after; later p95 495 observed vs 540 after; normalized trace bytes unchanged. See distributions/uas-fresh-input-tokens.json.",
+      "pr": "[simulator-realism] Calibrate synthetic UAS fresh input tokens",
+      "run_id": "49652425623",
+      "outcome": "proposed"
     },
     {
       "id": "uas-cache-write-tokens",
@@ -1587,6 +1588,16 @@
       "evidence": "Nine of 22 first requests had positive cache reads; observed p95 12,496, simulator zero. Verify warm rate across sources before changing the fixed cold-start fixture.",
       "pr": null,
       "run_id": "49633919511"
+    },
+    {
+      "id": "uas-fresh-input-warm-workloads",
+      "kind": "realism",
+      "title": "Refine warm-cache fresh input on matched workload cohorts",
+      "status": "todo",
+      "priority": 65,
+      "evidence": "After calibration warm later-request p95 is 201 vs 289 observed (-30%). Recheck with more representative evidence and scenario-matched cache/ordinal and request-count mixtures before refitting.",
+      "pr": null,
+      "run_id": "49652425623"
     }
   ]
 }

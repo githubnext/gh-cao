@@ -1,0 +1,47 @@
+{
+  "id": "uas-fresh-input-tokens",
+  "run_id": "49652425623",
+  "outcome": "proposed",
+  "pr_title": "[simulator-realism] Calibrate synthetic UAS fresh input tokens",
+  "distribution": "distributions/uas-fresh-input-tokens.json",
+  "notes": "Single upstream and narrow window; high-workload sessions and cold misses are sparse (7 sessions at 24+ requests; 7 later cache misses). Simulated mix has fewer 24+ request sessions and more cache-miss requests. Later warm-only p95 remains 30% low; aggregate request-count correlation remains weaker than observed. No held-out validation and no recalibration of the cache, prices, or request counts.",
+  "goodness_of_fit": {
+    "first_request": {
+      "before": {
+        "p50": 3.95,
+        "p95": 8.1084
+      },
+      "after": {
+        "p50": 0.0006,
+        "p95": 0.0015
+      }
+    },
+    "later_requests": {
+      "before": {
+        "p50": 0,
+        "p95": 49.5273
+      },
+      "after": {
+        "p50": 0,
+        "p95": 0.0909
+      }
+    },
+    "session_sum": {
+      "before": {
+        "p50": 16.7012,
+        "p95": 23.1973
+      },
+      "after": {
+        "p50": 0.0012,
+        "p95": 0.0314
+      }
+    }
+  },
+  "history": [
+    {
+      "run_id": "49652425623",
+      "outcome": "proposed",
+      "summary": "Change inputTokens only; legacy pricing, clocks, and every other event field replayed byte-for-byte outside this field."
+    }
+  ]
+}

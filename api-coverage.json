@@ -1,9 +1,9 @@
 {
   "version": 1,
   "source_sha": "3a0499f4799f775693278bb6b182b244f99318af",
-  "run_id": "49645939720",
+  "run_id": "49652425623",
   "outcome": "proposed",
-  "scan": "Compared recorded base with this checkout via GitHub compare (shallow checkout). CLI collection/hydration changes do not add provider routes; the prior UAS cache-read calibration does not change artifact shape. Pull listing was absent on the base SHA; the inventory entry describes this pending proposal.",
+  "scan": "Recorded source SHA equals checkout base; no incremental consumer changes. Rechecked historical pull list against its server permission probe and the exact-object routing branch. This proposal changes one value in the existing UAS usage envelope only.",
   "common_http": {
     "faults": [
       "healthy",
@@ -446,7 +446,7 @@
         "server/internal/collectnative/trace.go",
         "server/internal/collectnative/traces.go"
       ],
-      "coverage": "Shared generator for direct TraceService and HTTP ZIP. Agent-phase proxy request counts are generated separately from assistant turns; outputTokens and successful request AI Credits are calibrated without changing the UAS envelope. Session wall time now includes fitted three-part idle timing through the same event clock used for safe-output object timestamps. Successful traces use a fitted two-regime exclusive tool-time budget; schema is unchanged. Successful routed sessions calibrate proxy output-token throughput by mean proxy seconds per request, retaining the original request latencies and UAS schema. Successful historical Copilot traces distinguish shell starts from other local tools using a conditional beta-binomial count; both trace adapters share the label draw and the UAS schema is unchanged. Successful root clocks are placed within the existing Actions run envelope using the fitted non-session time share. The opportunity-conditioned split labels a subset of non-shell root local calls as view without changing archive members, timeline, identity or API behavior. Proposed bounded, seeded expansion of paired root non-shell local calls in successful sessions; no schema or acquisition changes. Successful traces with at least 24 proxy requests use a separate fitted excess-request draw for root assistant turns; no archive schema or transport change. For the opt-in cancelled rerun, both adapters expose the retained archive with its first-attempt identity so the collector can reject it for attempt 2. Successful traces can include one request-band-conditioned child agent with paired tool events, linked to a root task. No new archive member, route, or child inference accounting. This proposal conditions paired root tool counts on 5–8 proxy requests and at most 1s of root tool wall time in successful traces; it preserves ZIP members and API behavior.",
+      "coverage": "Shared generator for direct TraceService and HTTP ZIP. Agent-phase proxy request counts are generated separately from assistant turns; outputTokens and successful request AI Credits are calibrated without changing the UAS envelope. Session wall time now includes fitted three-part idle timing through the same event clock used for safe-output object timestamps. Successful traces use a fitted two-regime exclusive tool-time budget; schema is unchanged. Successful routed sessions calibrate proxy output-token throughput by mean proxy seconds per request, retaining the original request latencies and UAS schema. Successful historical Copilot traces distinguish shell starts from other local tools using a conditional beta-binomial count; both trace adapters share the label draw and the UAS schema is unchanged. Successful root clocks are placed within the existing Actions run envelope using the fitted non-session time share. The opportunity-conditioned split labels a subset of non-shell root local calls as view without changing archive members, timeline, identity or API behavior. Proposed bounded, seeded expansion of paired root non-shell local calls in successful sessions; no schema or acquisition changes. Successful traces with at least 24 proxy requests use a separate fitted excess-request draw for root assistant turns; no archive schema or transport change. For the opt-in cancelled rerun, both adapters expose the retained archive with its first-attempt identity so the collector can reject it for attempt 2. Successful traces can include one request-band-conditioned child agent with paired tool events, linked to a root task. No new archive member, route, or child inference accounting. This proposal conditions paired root tool counts on 5–8 proxy requests and at most 1s of root tool wall time in successful traces; it preserves ZIP members and API behavior. Successful historical Copilot proxy requests now use an independent workload/ordinal/cache-conditioned inputTokens calibration without changing any other event field, member, or route.",
       "simulator_sources": [
         "server/internal/simulator/history_artifact.go",
         "server/internal/simulator/history_session.go",
@@ -455,9 +455,10 @@
         "server/internal/simulator/history_file_reads.go",
         "server/internal/simulator/history_turn_count.go",
         "server/internal/simulator/history_delegation.go",
-        "server/internal/simulator/history_tool_calls.go"
+        "server/internal/simulator/history_tool_calls.go",
+        "server/internal/simulator/history_input_tokens.go"
       ],
-      "run_id": "49354612938",
+      "run_id": "49652425623",
       "outcome": "proposed"
     },
     {
@@ -512,15 +513,14 @@
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/pulls",
-      "status": "partial",
+      "status": "missing",
       "consuming_sources": [
         "server/internal/server/actions_auth.go"
       ],
-      "coverage": "Returns a paginated JSON array of existing historical safe-output PRs. Supports state=open/all/closed (closed empty), sort=created/updated, direction, page and per_page (default 30, max 100), enterprise next Link, conditional ETag/304 and shared core quotas and scenario faults. Unsupported filters, sorts and writes return explicit errors. No general PR history, head/base projection, or merge/closure state.",
+      "coverage": "At recorded base the historical route requires a numeric resource component and returns 404 for the list, including the per_page=1 permission probe. A previous proposal is not in this checkout; pagination and conditional ETags for list are not served.",
       "backlog_id": "repository-pull-list",
       "simulator_sources": [
         "server/internal/simulator/api.go",
-        "server/internal/simulator/history_pulls.go",
         "server/internal/simulator/history_safe_output.go"
       ]
     },

@@ -1,0 +1,427 @@
+{
+  "run_id": "49652425623",
+  "outcome": "proposed",
+  "fitted_at": "2026-12-15T21:41:59Z",
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "family": "Workload-conditioned bounded empirical mixtures with categorical warm burst counts, cache/ordinal-weighted positions, and separate cold bursts",
+  "parameters": {
+    "first_request": {
+      "small_mode_probability_at_most_16": 0.067,
+      "small_mode_probability_over_16": 0.91,
+      "small_mode_knots": [
+        2955,
+        2960,
+        2965,
+        2970,
+        2980
+      ],
+      "large_mode_knots": [
+        3220,
+        3225,
+        3230,
+        3235,
+        3245
+      ]
+    },
+    "second_request_point_mass": 2,
+    "later_default": 2,
+    "small_nondefault": {
+      "cache_read_less_than": 30000,
+      "ranks_for_values_7_6_5_at_5_to_8": [
+        0.74,
+        0.78,
+        0.93
+      ],
+      "ranks_for_values_7_6_5_at_9_to_16": [
+        0.1,
+        0.36,
+        0.73
+      ]
+    },
+    "cold_burst": {
+      "count_if_any_misses": 1,
+      "knots": [
+        605,
+        750,
+        760,
+        865,
+        895
+      ]
+    },
+    "warm_burst": {
+      "count_cdfs": {
+        "at_most_16": [
+          0.867,
+          0.933
+        ],
+        "17_to_23": [
+          0.5,
+          0.5,
+          0.75
+        ],
+        "at_least_24": [
+          0.143,
+          0.143,
+          0.571,
+          0.571,
+          0.857
+        ]
+      },
+      "size_knots_at_most_16": [
+        290,
+        290,
+        495,
+        905,
+        905
+      ],
+      "size_knots_over_16": [
+        20,
+        495,
+        680,
+        1675,
+        1675
+      ],
+      "position_weights": {
+        "requests_3_to_4_cache_read_below_30000": 0.57,
+        "requests_3_to_4_other_warm": 0.03,
+        "later": 0.052,
+        "after_8_if_at_most_16_total": 0
+      }
+    },
+    "knots": "p1/p25/p50/p75/p99, interpolated with bounded tails"
+  },
+  "quantiles": {
+    "p5": 2,
+    "p25": 2,
+    "p50": 2,
+    "p75": 2,
+    "p95": 2960
+  },
+  "sample_size": 475,
+  "logical_attempts": 26,
+  "evidence_window": {
+    "start": "2026-12-15T15:00:00Z",
+    "end": "2026-12-15T21:00:00Z",
+    "basis": "Outward-rounded UTC creation hours. Matched completed successful Copilot attempts by repository/run/attempt across Actions metadata, gh-aw summary and version-1 UAS. Timed 2xx agent-phase proxy requests only, deduplicated by request key; raw proxy input/cache-read fields agreed for all 475 observations."
+  },
+  "retained_window_union": [
+    {
+      "start": "2026-12-15T15:00:00Z",
+      "end": "2026-12-15T21:00:00Z"
+    }
+  ],
+  "source_repositories": [
+    "One canonical public gh-aw upstream (coordinate omitted)"
+  ],
+  "goodness_of_fit": {
+    "method": "Pooled synthetic vs observed nearest-rank quantile relative errors (in sample, not hold-out)",
+    "bands": {
+      "first_request": {
+        "before": {
+          "p50": 3.95,
+          "p95": 8.1084
+        },
+        "after": {
+          "p50": 0.0006,
+          "p95": 0.0015
+        }
+      },
+      "later_requests": {
+        "before": {
+          "p50": 0,
+          "p95": 49.5273
+        },
+        "after": {
+          "p50": 0,
+          "p95": 0.0909
+        }
+      },
+      "later_warm": {
+        "before": {
+          "p50": 0,
+          "p95": 85.5813
+        },
+        "after": {
+          "p50": 0,
+          "p95": -0.3045
+        }
+      },
+      "session_sum": {
+        "before": {
+          "p50": 16.7012,
+          "p95": 23.1973
+        },
+        "after": {
+          "p50": 0.0012,
+          "p95": 0.0314
+        }
+      },
+      "session_sum_at_least_24": {
+        "before": null,
+        "after": {
+          "p50": -0.0518,
+          "p95": 0.1343
+        }
+      }
+    },
+    "correlations": {
+      "later_log1p_fresh_vs_log1p_cache_read": {
+        "observed": -0.41,
+        "before": 0.005,
+        "after": -0.366
+      },
+      "session_input_sum_vs_request_count": {
+        "observed": 0.868,
+        "before": 0.734,
+        "after": 0.57
+      }
+    }
+  },
+  "simulator": {
+    "scenario_seed": 42,
+    "attempts": 5050,
+    "sample_size": 70686,
+    "masked_trace_digest_unchanged": true,
+    "bands": {
+      "all_requests": {
+        "observed_n": 475,
+        "simulated_n": 70686,
+        "observed": {
+          "p5": 2,
+          "p25": 2,
+          "p50": 2,
+          "p75": 2,
+          "p95": 2960
+        },
+        "before": {
+          "p5": 2,
+          "p25": 2,
+          "p50": 2,
+          "p75": 6167,
+          "p95": 26123
+        },
+        "after": {
+          "p5": 2,
+          "p25": 2,
+          "p50": 2,
+          "p75": 2,
+          "p95": 2979
+        }
+      },
+      "first_request": {
+        "observed_n": 26,
+        "simulated_n": 5050,
+        "observed": {
+          "p5": 2959,
+          "p25": 2966,
+          "p50": 3223,
+          "p75": 3230,
+          "p95": 3237
+        },
+        "before": {
+          "p5": 2394,
+          "p25": 8419,
+          "p50": 15954,
+          "p75": 23474,
+          "p95": 29484
+        },
+        "after": {
+          "p5": 2958,
+          "p25": 2972,
+          "p50": 3225,
+          "p75": 3233,
+          "p95": 3242
+        }
+      },
+      "later_requests": {
+        "observed_n": 449,
+        "simulated_n": 65636,
+        "observed": {
+          "p5": 2,
+          "p25": 2,
+          "p50": 2,
+          "p75": 2,
+          "p95": 495
+        },
+        "before": {
+          "p5": 2,
+          "p25": 2,
+          "p50": 2,
+          "p75": 2,
+          "p95": 25011
+        },
+        "after": {
+          "p5": 2,
+          "p25": 2,
+          "p50": 2,
+          "p75": 2,
+          "p95": 540
+        }
+      },
+      "later_warm": {
+        "observed_n": 442,
+        "simulated_n": 63983,
+        "observed": {
+          "p5": 2,
+          "p25": 2,
+          "p50": 2,
+          "p75": 2,
+          "p95": 289
+        },
+        "before": {
+          "p5": 2,
+          "p25": 2,
+          "p50": 2,
+          "p75": 2,
+          "p95": 25022
+        },
+        "after": {
+          "p5": 2,
+          "p25": 2,
+          "p50": 2,
+          "p75": 2,
+          "p95": 201
+        }
+      },
+      "later_cold": {
+        "observed_n": 7,
+        "simulated_n": 1653,
+        "observed": {
+          "p5": 2,
+          "p25": 603,
+          "p50": 762,
+          "p75": 864,
+          "p95": 895
+        },
+        "before": {
+          "p5": 2,
+          "p25": 2,
+          "p50": 2,
+          "p75": 2,
+          "p95": 24585
+        },
+        "after": {
+          "p5": 2,
+          "p25": 2,
+          "p50": 714,
+          "p75": 796,
+          "p95": 886
+        }
+      },
+      "session_sum": {
+        "observed_n": 26,
+        "simulated_n": 5050,
+        "observed": {
+          "p5": 3242,
+          "p25": 3246,
+          "p50": 3263,
+          "p75": 5405,
+          "p95": 6402
+        },
+        "before": {
+          "p5": 12973,
+          "p25": 35935,
+          "p50": 57759,
+          "p75": 89706,
+          "p95": 154911
+        },
+        "after": {
+          "p5": 3005,
+          "p25": 3246,
+          "p50": 3267,
+          "p75": 4123,
+          "p95": 6603
+        }
+      },
+      "session_sum_at_most_16": {
+        "observed_n": 15,
+        "simulated_n": 3577,
+        "observed": {
+          "p5": 3240,
+          "p25": 3242,
+          "p50": 3247,
+          "p75": 3263,
+          "p95": 4438
+        },
+        "before": {
+          "p5": 10705,
+          "p25": 29290,
+          "p50": 46799,
+          "p75": 69258,
+          "p95": 106575
+        },
+        "after": {
+          "p5": 3228,
+          "p25": 3246,
+          "p50": 3259,
+          "p75": 3880,
+          "p95": 4428
+        }
+      },
+      "session_sum_over_16": {
+        "observed_n": 11,
+        "simulated_n": 1473,
+        "observed": {
+          "p5": 3255,
+          "p25": 3762,
+          "p50": 5959,
+          "p75": 6174,
+          "p95": 7898
+        },
+        "before": {
+          "p5": 39223,
+          "p25": 71431,
+          "p50": 101637,
+          "p75": 136333,
+          "p95": 200565
+        },
+        "after": {
+          "p5": 3001,
+          "p25": 3263,
+          "p50": 4834,
+          "p75": 6085,
+          "p95": 8111
+        }
+      },
+      "session_sum_17_to_23": {
+        "observed_n": 4,
+        "simulated_n": 880,
+        "observed": {
+          "p5": 3255,
+          "p25": 3255,
+          "p50": 3762,
+          "p75": 4195,
+          "p95": 6133
+        },
+        "before": null,
+        "after": {
+          "p5": 2997,
+          "p25": 3016,
+          "p50": 3892,
+          "p75": 5466,
+          "p95": 6784
+        }
+      },
+      "session_sum_at_least_24": {
+        "observed_n": 7,
+        "simulated_n": 593,
+        "observed": {
+          "p5": 3627,
+          "p25": 5405,
+          "p50": 6079,
+          "p75": 6402,
+          "p95": 7898
+        },
+        "before": null,
+        "after": {
+          "p5": 3033,
+          "p25": 4607,
+          "p50": 5764,
+          "p75": 7163,
+          "p95": 8959
+        }
+      }
+    }
+  },
+  "limitations": "Single upstream and narrow window; high-workload sessions and cold misses are sparse (7 sessions at 24+ requests; 7 later cache misses). Simulated mix has fewer 24+ request sessions and more cache-miss requests. Later warm-only p95 remains 30% low; aggregate request-count correlation remains weaker than observed. No held-out validation and no recalibration of the cache, prices, or request counts."
+}
