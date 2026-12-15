@@ -109,13 +109,13 @@ code: specs/control-architecture.md
 
 #### Rank
 
-total: 77.3
-scores: thesis 3, arc 2, focus 2, encoding 2, evidence 3, voice 2, memorability 2
-fingerprint: c8ec425b565c
+total: 89.4
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 2, memorability 2
+fingerprint: 29bd89f4d793
 rubric: 1
 ranked: 2026-12-15
-why: Sourced commit dates, separate schedules and the dashed snapshot link clarify the origin. The third bundled workflow is only footnoted, and a dense final frame ends on optional Azure rather than the governance payoff.
-fix: Draw the third bundled workflow and finish with a concise governance synthesis while keeping optional layers secondary.
+why: The third workflow is visible as a separate bundle member, and the synthesis highlights governance rather than the optional Azure layer. The final frame remains dense, and the rail marker stays on the last dated stop.
+fix: Use plainer language in the governance checks and distinguish the synthesis marker from the last dated milestone.
 
 ### One file decides where agents write {#the-product}
 
