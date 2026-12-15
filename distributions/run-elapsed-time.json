@@ -1,5 +1,5 @@
 {
-  "family": "sample-weighted two-window mixture of bounded empirical inverse CDFs",
+  "family": "sample-weighted mixture of five bounded empirical inverse CDFs",
   "parameters": {
     "probabilities": [
       0,
@@ -28,57 +28,102 @@
         831000,
         958750,
         980000
+      ],
+      [
+        439000,
+        479800,
+        576000,
+        730000,
+        867000,
+        1031200,
+        1032000
+      ],
+      [
+        445000,
+        483600,
+        630000,
+        720000,
+        814000,
+        918800,
+        1019000
+      ],
+      [
+        519000,
+        555550,
+        696000,
+        758500,
+        807500,
+        1057950,
+        1137000
       ]
     ],
-    "component_weights": [
-      0.714286,
-      0.285714
+    "component_sample_sizes": [
+      45,
+      18,
+      17,
+      37,
+      18
     ]
   },
   "quantiles": {
-    "p5": 488587.854,
-    "p25": 633359.089,
-    "p50": 777232.725,
-    "p75": 879418.611,
-    "p95": 1023640
+    "p5": 490884,
+    "p25": 632062,
+    "p50": 750439,
+    "p75": 858349,
+    "p95": 1012330
   },
-  "sample_size": 63,
+  "sample_size": 135,
   "evidence_window": {
     "start": "2026-12-09T18:31:13Z",
-    "end": "2026-12-10T10:00:00Z",
-    "basis": "Two disjoint windows with comparable grains; older raw samples are unavailable."
+    "end": "2026-12-15T07:00:00Z",
+    "basis": "Union of non-overlapping saved sketches of comparable grain inside the most recent 30 days. Previous overlapping diagnostic windows were not added."
   },
   "source_repositories": [
-    "One canonical public gh-aw upstream; coordinate omitted for privacy"
+    "One canonical public gh-aw upstream (coordinate omitted for privacy)"
   ],
-  "fitted_at": "2026-12-10T15:39:40Z",
-  "run_id": "48581223134",
+  "fitted_at": "2026-12-15T07:45:19Z",
+  "run_id": "49489274209",
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
   "outcome": "proposed",
   "goodness_of_fit": {
-    "method": "KS versus newest component observations only; older raw samples unavailable",
-    "value": 0.185
+    "method": "Pooled KS unavailable without older raw observations",
+    "value": null
   },
   "simulator": {
     "seed": 42,
-    "sample_size": 4033,
-    "quantiles_before": {
-      "p25": 557720,
-      "p5": 480335.6,
-      "p50": 641225,
-      "p75": 771520,
-      "p95": 1057765.2
+    "scenario_runs": 8000,
+    "generator": {
+      "sample_size": 4033,
+      "quantiles": {
+        "p5": 480335,
+        "p25": 557720,
+        "p50": 641225,
+        "p75": 771520,
+        "p95": 1058175
+      }
     },
-    "quantiles_after": {
-      "p25": 557720,
-      "p5": 480335.6,
-      "p50": 641225,
-      "p75": 771520,
-      "p95": 1057765.2
+    "repo_list_before": {
+      "sample_size": 0,
+      "quantiles": null,
+      "reason": "No Actions start and update timestamps on repository list rows."
     },
-    "relative_deviation_after": {
-      "p50": -0.175,
-      "p95": 0.0333
+    "repo_list_after": {
+      "sample_size": 4033,
+      "quantiles": {
+        "p5": 480335,
+        "p25": 557720,
+        "p50": 641225,
+        "p75": 771520,
+        "p95": 1058175
+      }
+    },
+    "relative_deviation_vs_fresh": {
+      "p50": -0.1546,
+      "p95": 0.0002
+    },
+    "relative_deviation_vs_rolling": {
+      "p50": -0.1455,
+      "p95": 0.0453
     }
   },
   "historical_component": {
@@ -164,11 +209,23 @@
   },
   "retained_window_union": [
     {
-      "start": "2026-12-07T14:14:48Z",
+      "start": "2026-12-09T18:31:13Z",
       "end": "2026-12-10T10:00:00Z"
+    },
+    {
+      "start": "2026-12-11T17:00:00Z",
+      "end": "2026-12-12T00:00:00Z"
+    },
+    {
+      "start": "2026-12-12T00:00:00Z",
+      "end": "2026-12-12T06:00:00Z"
+    },
+    {
+      "start": "2026-12-15T02:00:00Z",
+      "end": "2026-12-15T07:00:00Z"
     }
   ],
-  "notes": "Aggregate-only evidence. Overlapping prior windows are not added to the model. Validation is descriptive, not held-out or workflow-representative. No simulator parameter was changed.",
+  "notes": "This is a narrow diagnostic cohort, not a representative workflow or fleet sample. Summary start and creation clocks were equal in all 26 usable attempts; true queue latency is not separately established. No code fit was replaced.",
   "unit": "milliseconds",
   "diagnostic_metadata_grain": {
     "failure": {
@@ -252,7 +309,7 @@
       }
     }
   },
-  "observed_elapsed_vs_root_wall_pearson": 0.85634,
+  "observed_elapsed_vs_root_wall_pearson": 0.9819,
   "previous_fit": {
     "run_id": "48415140554",
     "evidence_window": {
@@ -486,14 +543,14 @@
     "notes": "Aggregate sketch merge only. No pooled KS can be reconstructed without older raw observations."
   },
   "latest_validation": {
-    "run_id": "48936821575",
-    "outcome": "no-change",
-    "fitted_at": "2026-12-12T05:45:05Z",
+    "run_id": "49489274209",
+    "outcome": "proposed",
+    "fitted_at": "2026-12-15T07:45:19Z",
     "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
     "source_repositories": [
-      "One canonical public gh-aw upstream (coordinate omitted)"
+      "One canonical public gh-aw upstream (coordinate omitted for privacy)"
     ],
-    "family": "bounded empirical inverse CDF (diagnostic)",
+    "family": "bounded empirical inverse CDF (linear interpolation)",
     "parameters": {
       "probabilities": [
         0,
@@ -505,50 +562,72 @@
         1
       ],
       "values": [
-        434000,
-        470000,
-        622000,
-        708000,
-        809000,
-        918000,
-        1019000
+        519000,
+        555550,
+        696000,
+        758500,
+        807500,
+        1057950,
+        1137000
       ]
     },
     "quantiles": {
-      "p5": 470000,
-      "p25": 622000,
-      "p50": 708000,
-      "p75": 809000,
-      "p95": 918000
+      "p5": 555550,
+      "p25": 696000,
+      "p50": 758500,
+      "p75": 807500,
+      "p95": 1057950
     },
-    "sample_size": 41,
+    "unit": "milliseconds",
+    "sample_size": 18,
     "evidence_window": {
-      "start": "2026-12-11T23:00:00Z",
-      "end": "2026-12-12T06:00:00Z",
-      "basis": "Outward-rounded UTC Actions creation hours of identity-matched completed successful Copilot attempts with timed version-1 UAS root results."
+      "start": "2026-12-15T02:00:00Z",
+      "end": "2026-12-15T07:00:00Z",
+      "basis": "Outward-rounded Actions creation hours, latest completed successful Copilot attempts with matching Actions, aw_info.json and version-1 UAS identity plus ordered timed root start/result. Elapsed is updated_at minus started_at."
     },
     "goodness_of_fit": {
-      "method": "In-sample KS at empirical and fitted jump limits for the unrounded sketch",
-      "value": 0.128
+      "method": "In-sample KS, including empirical jump limits",
+      "value": 0.0932,
+      "log_normal_comparator": 0.1456
     },
+    "observed_elapsed_vs_root_wall_pearson": 0.9819,
+    "notes": "This is a narrow diagnostic cohort, not a representative workflow or fleet sample. Summary start and creation clocks were equal in all 26 usable attempts; true queue latency is not separately established. No code fit was replaced.",
     "simulator": {
       "seed": 42,
-      "sample_size": 4033,
-      "quantiles_before": {
-        "p5": 480335,
-        "p25": 557720,
-        "p50": 641225,
-        "p75": 771520,
-        "p95": 1058175
+      "scenario_runs": 8000,
+      "generator": {
+        "sample_size": 4033,
+        "quantiles": {
+          "p5": 480335,
+          "p25": 557720,
+          "p50": 641225,
+          "p75": 771520,
+          "p95": 1058175
+        }
       },
-      "quantiles_after": {
-        "p5": 480335,
-        "p25": 557720,
-        "p50": 641225,
-        "p75": 771520,
-        "p95": 1058175
+      "repo_list_before": {
+        "sample_size": 0,
+        "quantiles": null,
+        "reason": "No Actions start and update timestamps on repository list rows."
+      },
+      "repo_list_after": {
+        "sample_size": 4033,
+        "quantiles": {
+          "p5": 480335,
+          "p25": 557720,
+          "p50": 641225,
+          "p75": 771520,
+          "p95": 1058175
+        }
+      },
+      "relative_deviation_vs_fresh": {
+        "p50": -0.1546,
+        "p95": 0.0002
+      },
+      "relative_deviation_vs_rolling": {
+        "p50": -0.1455,
+        "p95": 0.0453
       }
-    },
-    "notes": "Ordered Actions updated_at minus run_started_at, milliseconds."
+    }
   }
 }

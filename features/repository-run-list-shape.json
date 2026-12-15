@@ -1,0 +1,74 @@
+{
+  "id": "repository-run-list-shape",
+  "title": "Align synthetic repository Actions run pages with run detail",
+  "kind": "api-surface",
+  "run_id": "49489274209",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Align synthetic repository Actions run pages with run detail",
+  "scope": "Repository-wide reads share the workflow list and run detail projection, including latest-attempt clocks and CLI backfill metadata. The generator, scenario vocabulary and outcomes are unchanged.",
+  "sample_size": 18,
+  "evidence_window": {
+    "start": "2026-12-15T02:00:00Z",
+    "end": "2026-12-15T07:00:00Z",
+    "basis": "Outward-rounded Actions creation hours, latest completed successful Copilot attempts with matching Actions, aw_info.json and version-1 UAS identity plus ordered timed root start/result. Elapsed is updated_at minus started_at."
+  },
+  "source_repositories": [
+    "One canonical public gh-aw upstream (coordinate omitted for privacy)"
+  ],
+  "goodness_of_fit": {
+    "method": "In-sample KS, including empirical jump limits",
+    "value": 0.0932,
+    "log_normal_comparator": 0.1456
+  },
+  "rolling_elapsed_fit": "distributions/run-elapsed-time.json",
+  "simulator": {
+    "seed": 42,
+    "scenario_runs": 8000,
+    "generator": {
+      "sample_size": 4033,
+      "quantiles": {
+        "p5": 480335,
+        "p25": 557720,
+        "p50": 641225,
+        "p75": 771520,
+        "p95": 1058175
+      }
+    },
+    "repo_list_before": {
+      "sample_size": 0,
+      "quantiles": null,
+      "reason": "No Actions start and update timestamps on repository list rows."
+    },
+    "repo_list_after": {
+      "sample_size": 4033,
+      "quantiles": {
+        "p5": 480335,
+        "p25": 557720,
+        "p50": 641225,
+        "p75": 771520,
+        "p95": 1058175
+      }
+    },
+    "relative_deviation_vs_fresh": {
+      "p50": -0.1546,
+      "p95": 0.0002
+    },
+    "relative_deviation_vs_rolling": {
+      "p50": -0.1455,
+      "p95": 0.0453
+    }
+  },
+  "validation": {
+    "gofmt -l ./internal/simulator": "clean",
+    "go vet ./internal/simulator/...": "pass",
+    "go test ./internal/simulator/... ./internal/collectnative/... ./cmd/cao-dashboard/...": "pass",
+    "golangci-lint run ./internal/simulator/...": "pass; 0 issues"
+  },
+  "history": [
+    {
+      "run_id": "49489274209",
+      "outcome": "proposed",
+      "reason": "Repository list now exposes the same Action clocks, revision and metadata as exact run/attempt details and per-workflow pages."
+    }
+  ]
+}

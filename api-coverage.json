@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "93d408613ead46d97ac8fe7d5a4614f087c49c01",
-  "run_id": "49354612938",
+  "source_sha": "19d828fc1a39b21636bac6d93ada4669bd0de453",
+  "run_id": "49489274209",
   "outcome": "proposed",
-  "scan": "Compared 14 upstream commits since the prior source SHA. Native control queue and CLI relay changes did not add a GitHub read path. The reviewed retained-rerun changes now provide two opt-in producing attempts on the existing artifact/job routes. This proposal changes only the shared UAS root tool count; no new endpoint or transport gap in the delta.",
+  "scan": "Reviewed the nine upstream commits since the prior source SHA: collection, CLI and signed webhook changes introduced no new GitHub read route. The upstream UAS paired-root count change is on the base revision. This proposal aligns repository-scoped Actions run pages with the existing run projection.",
   "common_http": {
     "faults": [
       "healthy",
@@ -20,8 +20,8 @@
       "X-RateLimit-Resource",
       "Retry-After"
     ],
-    "pagination": "History next Link on multi-page repository, run, job and run artifact lists; artifact name filter precedes paging.",
-    "conditional_requests": "Ingestion repository, issue, and PR detail support response-derived ETags and bodyless 304 for matching If-None-Match (including weak/list/wildcard). Common quota and fault windows apply. The historical default-branch Git ref uses the same conditional JSON behavior. Proposed direct workflow run detail also supports ETag/304. Proposed attempt job pages use the same response ETags and conditional GET behavior. Historical artifact listings use ETags and the redirect storage endpoint serves ZIP content with ETags; the no-store redirect has no ETag. Historical Git commit objects now support strong ETags and bodyless conditional 304 under the same middleware. Repository installation lookup shares the same conditional GET behavior and core repo quota. Historical Git trees support body-derived ETags and bodyless conditional 304 under the same middleware. Proposed usage artifact detail uses the same strong conditional JSON under the shared fault/quota middleware. Historical Git blob raw and JSON representations have distinct strong ETags and Vary: Accept. Exact historical attempt GET now uses the same byte representation and ETag as direct run detail. Proposed attempt log ZIP supports strong conditional GET in both modes; the no-store 302 has no ETag. Proposed applied safe-output receipts support conditional list/detail, direct ZIP and separate storage ZIP; no-store redirects have no ETag. Historical job logs use strong ETags and bodyless conditional 304 for direct and storage text; the opt-in quota-metered 302 is no-store and has no validator. Historical workflow details return strong ETags and bodyless conditional 304 for either selector. The built-in latest stable compiler release supports strong ETag and bodyless 304."
+    "pagination": "History next Link on multi-page repository, run, job and artifact lists, retaining the Enterprise API prefix. Date and revision filters precede run paging; artifact name precedes artifact paging.",
+    "conditional_requests": "Ingestion repository, issue, and PR detail support response-derived ETags and bodyless 304 for matching If-None-Match (including weak/list/wildcard). Common quota and fault windows apply. The historical default-branch Git ref uses the same conditional JSON behavior. Proposed direct workflow run detail also supports ETag/304. Proposed attempt job pages use the same response ETags and conditional GET behavior. Historical artifact listings use ETags and the redirect storage endpoint serves ZIP content with ETags; the no-store redirect has no ETag. Historical Git commit objects now support strong ETags and bodyless conditional 304 under the same middleware. Repository installation lookup shares the same conditional GET behavior and core repo quota. Historical Git trees support body-derived ETags and bodyless conditional 304 under the same middleware. Proposed usage artifact detail uses the same strong conditional JSON under the shared fault/quota middleware. Historical Git blob raw and JSON representations have distinct strong ETags and Vary: Accept. Exact historical attempt GET now uses the same byte representation and ETag as direct run detail. Proposed attempt log ZIP supports strong conditional GET in both modes; the no-store 302 has no ETag. Proposed applied safe-output receipts support conditional list/detail, direct ZIP and separate storage ZIP; no-store redirects have no ETag. Historical job logs use strong ETags and bodyless conditional 304 for direct and storage text; the opt-in quota-metered 302 is no-store and has no validator. Historical workflow details return strong ETags and bodyless conditional 304 for either selector. The built-in latest stable compiler release supports strong ETag and bodyless 304. Repository-wide Actions run pages now use the same body-derived ETag and bodyless 304 as workflow pages."
   },
   "entries": [
     {
@@ -237,14 +237,21 @@
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/actions/runs",
-      "status": "partial",
+      "status": "simulated",
       "consuming_sources": [
         "server/internal/githubapp/client.go",
         "server/internal/server/actions_auth.go",
         "internal/cli/dashboard_backfill.go"
       ],
-      "coverage": "History implements page/per_page/Link and created lower bound or inclusive range. Lightweight payload lacks native run start/update and workflow metadata.",
-      "backlog_id": "repository-run-list-shape"
+      "coverage": "Repository-wide reads share the workflow list and run detail projection, including latest-attempt clocks and CLI backfill metadata. Supports page/per_page, inclusive RFC3339 created bounds or lower bound, head_sha intersection, count before pagination, Link retaining /api/v3, strong ETag and bodyless 304. Unknown, old and deleted coordinates return 404, non-GET 405, unsupported parameters 400; known repositories without History return an empty list. Shared quota and scenario faults. Only the synthetic workflow and supported filters are modeled.",
+      "backlog_id": "repository-run-list-shape",
+      "simulator_sources": [
+        "server/internal/simulator/api.go",
+        "server/internal/simulator/history.go",
+        "server/internal/simulator/history_revisions.go"
+      ],
+      "run_id": "49489274209",
+      "outcome": "proposed"
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/actions/workflows/{id}/runs",
@@ -253,7 +260,7 @@
         "server/internal/collectnative/discovery.go",
         "server/internal/collectnative/github.go"
       ],
-      "coverage": "Numeric ID and the registered synthetic workflow filename share a read-only list. Pagination with Link rel=next; intersect created bounds with head_sha before counting or paging; successful GET returns a page ETag/304 and the existing scenario rate/fault behavior. Successful historical runs now project elapsed time coupled to their seeded session; non-success and queue clocks remain placeholders. Successful updated_at uses the proposed two-window elapsed remainder tail; no routing or middleware changes.",
+      "coverage": "Numeric ID and the registered synthetic workflow filename share a read-only list. Pagination with Link rel=next; intersect created bounds with head_sha before counting or paging; successful GET returns a page ETag/304 and the existing scenario rate/fault behavior. Successful historical runs now project elapsed time coupled to their seeded session; non-success and queue clocks remain placeholders. Successful updated_at uses the proposed two-window elapsed remainder tail; no routing or middleware changes. Shared run projection also supplies name, display_title and head_branch for CLI backfill.",
       "simulator_sources": [
         "server/internal/simulator/api.go",
         "server/internal/simulator/history.go",
@@ -268,7 +275,7 @@
         "internal/cli/evidence_release.go",
         "server/internal/collect/projector_remote_value_history.go"
       ],
-      "coverage": "Read-only latest completed historical attempt, identical to the native workflow list and exact detail for that attempt. The opt-in rerun reports latest attempt 2 under the same ID, creation time and head SHA, with a later run_started_at. Exact repo/ID 404, non-GET 405, ETag/304, shared quota/fault windows and /api/v3. No rerun mutation, pagination or query filters.",
+      "coverage": "Read-only latest completed historical attempt, identical to the native workflow list and exact detail for that attempt. The opt-in rerun reports latest attempt 2 under the same ID, creation time and head SHA, with a later run_started_at. Exact repo/ID 404, non-GET 405, ETag/304, shared quota/fault windows and /api/v3. No rerun mutation, pagination or query filters. Shared run projection also supplies name, display_title and head_branch for CLI backfill.",
       "backlog_id": "direct-run-detail",
       "simulator_sources": [
         "server/internal/simulator/api.go",
@@ -293,7 +300,7 @@
       "consuming_sources": [
         "server/internal/collectnative/github.go"
       ],
-      "coverage": "Exact read-only attempt, with attempt 1 by default and attempts 1 and 2 for either opt-in rerun fixture. Shared run identity and head SHA; completion clocks are attempt-specific. Scoped/noncanonical 404, non-GET 405, strong ETag/304, quota/faults and /api/v3. No pagination.",
+      "coverage": "Exact read-only attempt, with attempt 1 by default and attempts 1 and 2 for either opt-in rerun fixture. Shared run identity and head SHA; completion clocks are attempt-specific. Scoped/noncanonical 404, non-GET 405, strong ETag/304, quota/faults and /api/v3. No pagination. Shared run projection also supplies name, display_title and head_branch for CLI backfill.",
       "backlog_id": "workflow-attempt-read-contract",
       "simulator_sources": [
         "server/internal/simulator/api.go",

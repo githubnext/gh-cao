@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "49354612938",
+  "run_id": "49489274209",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "Proposed one duration- and request-conditioned paired-root count improvement. Alternate to API-surface next.",
+  "last_kind": "api-surface",
+  "notes": "Proposed repository-wide Actions run projection parity. Next run should prefer realism. Fresh and rolling successful elapsed medians/p95 are within 20% of the seeded generator, so no new elapsed calibration feature was opened.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -542,11 +542,13 @@
     {
       "id": "repository-run-list-shape",
       "kind": "api-surface",
-      "title": "Simulate GET /repos/{owner}/{repo}/actions/runs",
-      "status": "todo",
+      "title": "Align synthetic repository Actions run pages with run detail",
+      "status": "done",
       "priority": 50,
-      "evidence": "History implements page/per_page/Link and created lower bound or inclusive range. Lightweight payload lacks native run start/update and workflow metadata.",
-      "pr": null
+      "evidence": "Repository-wide reads share the workflow list and run detail projection, including latest-attempt clocks and CLI backfill metadata. The existing seeded elapsed distribution is unchanged; previously the repository page omitted both clocks. Scoped GET, errors, filter-before-paging, rate/fault behavior and conditional reads verified.",
+      "pr": "[simulator-realism] Align synthetic repository Actions run pages with run detail",
+      "run_id": "49489274209",
+      "outcome": "proposed"
     },
     {
       "id": "repository-tags",
