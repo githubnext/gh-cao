@@ -44,13 +44,15 @@ func (a *API) Started() time.Time {
 	return a.started
 }
 
+type apiPathPrefixKey struct{}
+
 // ServeHTTP implements http.Handler.
 // Requests under the GitHub Enterprise Server "/api/v3" prefix are served
 // as their github.com equivalents, so go-github clients configured with the
 // simulator as an enterprise base URL reach the same routes.
 func (a *API) ServeHTTP(writer http.ResponseWriter, request *http.Request) {
 	if trimmed, found := strings.CutPrefix(request.URL.Path, "/api/v3/"); found {
-		request = request.Clone(request.Context())
+		request = request.Clone(context.WithValue(request.Context(), apiPathPrefixKey{}, "/api/v3"))
 		request.URL.Path = "/" + trimmed
 		request.URL.RawPath = ""
 	}
@@ -166,8 +168,12 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 					scenario.serveRepositoryInstallation(writer, request, name, parts[3:])
 					return
 				}
-				if len(parts) >= 5 && parts[2] == "actions" && parts[3] == "runs" {
+				if len(parts) >= 4 && parts[2] == "actions" && parts[3] == "runs" {
 					switch {
+					case len(parts) == 4:
+						setRateHeaders(writer, rate)
+						scenario.serveHistoryRuns(writer, request, name, nil)
+						return
 					case len(parts) == 5:
 						setRateHeaders(writer, rate)
 						scenario.serveHistoryRunDetail(writer, request, name, parts[4], nil)
@@ -242,7 +248,7 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 					case len(parts) == 5:
 						scenario.serveHistoryWorkflowDetail(writer, request, name, parts[4])
 					case len(parts) == 6 && parts[5] == "runs":
-						scenario.serveHistoryWorkflowRuns(writer, request, name, parts[4])
+						scenario.serveHistoryRuns(writer, request, name, &parts[4])
 					default:
 						writer.Header().Set("Content-Type", "application/json")
 						writeNotFound(writer)
@@ -505,8 +511,6 @@ func writeGitHubSuccess(writer http.ResponseWriter, request *http.Request, rate 
 			"expires_at":  time.Now().Add(time.Hour).UTC().Format(time.RFC3339),
 			"permissions": map[string]string{"actions": "read", "metadata": "read"},
 		})
-	case strings.HasSuffix(request.URL.Path, "/actions/runs"):
-		_ = json.NewEncoder(writer).Encode(map[string]any{"total_count": 0, "workflow_runs": []any{}})
 	case strings.HasSuffix(request.URL.Path, "/actions/runs/"):
 		writer.WriteHeader(http.StatusNoContent)
 	case strings.HasSuffix(request.URL.Path, "/logs"):
