@@ -201,6 +201,39 @@ func (h nativePostgresRefreshHarness) ingestSnapshot(t *testing.T) (int64, strin
 	return result.Revision, string(output), nil
 }
 
+func TestNativePostgresRepeatedAssignments(t *testing.T) {
+	h := newNativePostgresRefreshHarness(t, "native-repeated-assignments")
+	repos := []string{"octo/api"}
+	options := dashboardOptions{window: dashboardMaximumDuration, count: 2}
+	if err := initializeDashboardSnapshot(t.Context(), h.directory, repos, options); err != nil {
+		t.Fatal(err)
+	}
+	worker, err := startDashboardIngestor(t.Context(), h.executable, "../../dashboard/site", h.directory, h.namespace, h.dsn, os.Stderr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = worker.Close() }()
+	if err := worker.Ingest(); err != nil {
+		t.Fatal(err)
+	}
+	options.onRunBundles = func() error {
+		if err := worker.IngestRunBundles(); err != nil {
+			return err
+		}
+		// Reconcile the streamed checkpoint before the retained cache replaces it.
+		return worker.Ingest()
+	}
+	now := time.Now().UTC().Add(-time.Second)
+	if _, err := collectDashboard(t.Context(), repos, h.directory, options, dashboardTestGH(t, now), dashboardRepeatedAssignmentLogs(now)); err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		if _, output, err := h.ingestSnapshot(t); err != nil {
+			t.Fatalf("refresh after streamed assignments: %v\n%s", err, output)
+		}
+	}
+}
+
 func TestNativePostgresRepeatedCacheSnapshotRefresh(t *testing.T) {
 	harness := newNativePostgresRefreshHarness(t, "native-lifecycle-refresh")
 	directory := harness.directory
