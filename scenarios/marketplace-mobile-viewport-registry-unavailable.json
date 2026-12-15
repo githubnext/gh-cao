@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "marketplace-mobile-viewport-registry-unavailable",
+  "area": "marketplace",
+  "task": "At a phone viewport open Marketplace and look for a campaign package",
+  "persona": "Platform engineer on a phone browsing campaign packages",
+  "expected": "Packages are listed or the page shows an honest unavailable state, with no horizontal overflow",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "marketplace-packages",
+    "path": "direct-hash-route-marketplace-mobile",
+    "data_condition": "registry-credential-missing-mobile-viewport-390"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "marketplace-package-discovery-default",
+  "status": "active",
+  "created_run_id": "49668004196",
+  "runs": [
+    {
+      "run_id": "49668004196",
+      "source_sha": "3d02689d9764e3085f21e15f8dfd327793b51d28",
+      "evaluated_at": "2026-12-15-23-10-00",
+      "outcome": "expected-empty",
+      "note": "No overflow at 390px; 'Data is unavailable for this view' because the synthetic stack has no registry credential; no error spans."
+    }
+  ]
+}

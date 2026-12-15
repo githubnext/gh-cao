@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-15-22-30-00",
       "outcome": "blocked",
       "note": "friction-by-workflow unavailable at every window ($friction 0 rows, documented legacy-friction-unavailable); no overflow at 390px; time-window select zero-size under Playwright; no error spans; outside boundary."
+    },
+    {
+      "run_id": "49668004196",
+      "source_sha": "3d02689d9764e3085f21e15f8dfd327793b51d28",
+      "evaluated_at": "2026-12-15-23-10-00",
+      "outcome": "blocked",
+      "note": "Replay: $friction unavailable at 24h/3d/1w (documented legacy-friction-unavailable); no overflow at 390px, select usable; only probe-induced 400 spans; outside boundary."
     }
   ]
 }
