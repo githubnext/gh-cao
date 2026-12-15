@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "friction-cost-by-workflow-mobile-window-switch",
+  "area": "friction",
+  "task": "At a phone viewport open Friction, read the cost by workflow panel and change the time window to 24h, 3d and 1w",
+  "persona": "FinOps engineer on a phone checking which workflows waste AI Credits",
+  "expected": "Friction cost by workflow ranks workflows or shows an honest unavailable state at every window, with no horizontal overflow and a usable time window control",
+  "dimensions": {
+    "time_window": "switch-24h-3d-1w",
+    "entity": "friction-by-workflow",
+    "path": "navigation-friction-window-select",
+    "data_condition": "mobile-viewport-390"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "friction-cost-by-workflow-default",
+  "status": "active",
+  "created_run_id": "49656641528",
+  "runs": [
+    {
+      "run_id": "49656641528",
+      "source_sha": "3d02689d9764e3085f21e15f8dfd327793b51d28",
+      "evaluated_at": "2026-12-15-22-30-00",
+      "outcome": "blocked",
+      "note": "friction-by-workflow unavailable at every window ($friction 0 rows, documented legacy-friction-unavailable); no overflow at 390px; time-window select zero-size under Playwright; no error spans; outside boundary."
+    }
+  ]
+}
