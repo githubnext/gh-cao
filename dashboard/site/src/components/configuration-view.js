@@ -203,6 +203,34 @@ function renderConfigurationSectionHeading(headingId, title, description) {
   );
 }
 
+/**
+ * Text settings whose shape `.github/workflows/shared/cao.schema.json` constrains with patterns.
+ * A value any alternative accepts is valid; a unit test keeps these aligned with the schema.
+ * @type {Record<string, { maxLength?: number, patterns: RegExp[], message: string }>}
+ */
+export const TEXT_SETTING_CONSTRAINTS = {
+  'gh-aw-version': {
+    patterns: [/^v[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?$/],
+    message: 'Use an exact gh-aw release such as v1.2.3.'
+  },
+  'control-plane.web.favicon': {
+    maxLength: 2048,
+    patterns: [
+      /^https:\/\/(?![^/?#]*@)[^\s?#]+$/,
+      /^(?!.*(?:^|\/)\.\.(?:\/|$))\.\/[A-Za-z0-9][A-Za-z0-9._/-]*$/
+    ],
+    message: 'Use an https:// URL without credentials, or a non-traversing local path such as ./favicon.svg.'
+  }
+};
+
+/** @param {string} path @param {string} value @returns {string} */
+function textSettingProblem(path, value) {
+  const constraint = TEXT_SETTING_CONSTRAINTS[path];
+  if (!constraint) return '';
+  const tooLong = constraint.maxLength !== undefined && value.length > constraint.maxLength;
+  return !tooLong && constraint.patterns.some((pattern) => pattern.test(value)) ? '' : constraint.message;
+}
+
 /** @param {string} name */
 function settingLabel(name) {
   if (name === '$schema') return 'Schema';
@@ -266,6 +294,18 @@ function renderSettingControl(name, value, path, onChange) {
     onInput: /** @param {Event} event */ (event) => {
       const input = /** @type {HTMLInputElement} */ (event.currentTarget);
       if (typeof value !== 'number') {
+        // Mirror the number control: a value the policy schema rejects stays out of the draft, so
+        // "Copy updated JSON" never hands out a policy the editor already flags as invalid.
+        const problem = textSettingProblem(path, input.value);
+        input.setCustomValidity(problem);
+        if (problem) {
+          input.setAttribute('aria-invalid', 'true');
+          input.title = problem;
+          input.reportValidity();
+          return;
+        }
+        input.removeAttribute('aria-invalid');
+        input.removeAttribute('title');
         onChange(input.value);
         return;
       }

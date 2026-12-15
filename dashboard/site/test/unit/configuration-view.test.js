@@ -965,6 +965,51 @@ describe('Configuration dashboard view', () => {
     rendered.remove();
   });
 
+  it('keeps a text value the policy schema rejects out of the draft and flags the control', () => {
+    const rendered = renderConfigurationView(context({
+      document: { version: 1, 'gh-aw-version': 'v1.4.8', 'control-plane': { web: { favicon: './favicon.svg' } } },
+      raw: '',
+      diagnostics: []
+    }));
+    if (!rendered) throw new Error('configuration view did not render');
+    document.body.append(rendered);
+
+    const favicon = /** @type {HTMLInputElement} */ (rendered.querySelector('#configuration-control-plane-web-favicon'));
+    const version = /** @type {HTMLInputElement} */ (rendered.querySelector('#configuration-gh-aw-version'));
+    const status = () => rendered.querySelector('.configuration-edit-status')?.textContent;
+    for (const [input, rejected] of /** @type {[HTMLInputElement, string][]} */ ([
+      [favicon, 'http://example.com/x.svg'],
+      [favicon, '../secret.svg'],
+      [favicon, 'https://user@example.com/x.svg'],
+      [favicon, ''],
+      [version, 'not-a-version']
+    ])) {
+      input.value = rejected;
+      input.dispatchEvent(new Event('input'));
+      expect(input.getAttribute('aria-invalid')).toBe('true');
+      expect(status()).toBe('No changes');
+    }
+
+    favicon.value = 'https://example.com/x.svg';
+    favicon.dispatchEvent(new Event('input'));
+    expect(favicon.hasAttribute('aria-invalid')).toBe(false);
+    expect(status()).toBe('Modified locally');
+    rendered.remove();
+  });
+
+  it('keeps text setting constraints aligned with the published policy schema', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { resolve } = await import('node:path');
+    const { TEXT_SETTING_CONSTRAINTS } = await import('../../src/components/configuration-view.js');
+    const schema = JSON.parse(readFileSync(resolve(process.cwd(), '../../.github/workflows/shared/cao.schema.json'), 'utf8'));
+    const favicon = schema.$defs.web.properties.favicon;
+    expect(TEXT_SETTING_CONSTRAINTS['gh-aw-version'].patterns.map((pattern) => pattern.source))
+      .toEqual([schema.properties['gh-aw-version'].pattern]);
+    expect(TEXT_SETTING_CONSTRAINTS['control-plane.web.favicon'].patterns.map((pattern) => pattern.source.replaceAll('\\/', '/')))
+      .toEqual(favicon.anyOf.map((/** @type {{ pattern: string }} */ entry) => entry.pattern.replaceAll('\\/', '/')));
+    expect(TEXT_SETTING_CONSTRAINTS['control-plane.web.favicon'].maxLength).toBe(favicon.maxLength);
+  });
+
   it('can discard local changes', () => {
     const rendered = renderConfigurationView(context({
       document: { version: 1, 'control-plane': { defaults: { 'max-repositories': 7 } } },
