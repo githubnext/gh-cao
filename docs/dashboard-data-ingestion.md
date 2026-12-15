@@ -139,6 +139,12 @@ stores with that exact namespace, following the
 Then restart the dashboard with its existing runtime connection. Do not reset
 or reuse the previous namespace.
 
+The local dashboard keeps verified `usage` sessions whether `gh aw logs`
+downloads one workflow or groups several by repository and workflow. It
+checks the repository, run and attempt before copying a session into the
+managed cache. A cached run summary alone does not prevent a retry. Missing
+sessions can be recovered on a later refresh without clearing the cache.
+
 ## Completeness and duplicates
 
 Native collection produces a rolling operational snapshot, not a full historical archive. Data can be incomplete at these boundaries:

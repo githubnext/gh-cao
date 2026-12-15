@@ -1084,6 +1084,99 @@ func TestDashboardReadOnlyOperatorLogsIgnoresNonUsageAndCustomGraders(t *testing
 	}
 }
 
+func TestDashboardRetainsMultiWorkflowUsage(t *testing.T) {
+	now := time.Now().UTC().Add(-time.Second)
+	at := now.Format(time.RFC3339)
+	cache := t.TempDir()
+	writeTestFile(t, filepath.Join(cache, dashboardCoordinate("octo/api")+".jsonl"),
+		fmt.Sprintf(`{"schema_version":8,"kind":"run","run":{"run_id":123,"run_attempt":"1","repository":"octo/api","workflow_path":".github/workflows/agent.lock.yml","created_at":%q,"updated_at":%q,"status":"completed"}}`+"\n", at, at))
+	base := dashboardTestGH(t, now)
+	gh := func(ctx context.Context, args ...string) (string, string, error) {
+		switch args[0] {
+		case "workflow":
+			return `[{"id":42,"name":"Agent","path":".github/workflows/agent.lock.yml","state":"active"},
+				{"id":43,"name":"Review","path":".github/workflows/review.lock.yml","state":"active"}]`, "", nil
+		case "run":
+			return fmt.Sprintf(`[{"databaseId":123,"workflowDatabaseId":42,"attempt":1,"createdAt":%[1]q,"updatedAt":%[1]q,"status":"completed","conclusion":"success"},
+				{"databaseId":124,"workflowDatabaseId":43,"attempt":2,"createdAt":%[1]q,"updatedAt":%[1]q,"status":"completed","conclusion":"success"}]`, at), "", nil
+		}
+		return base(ctx, args...)
+	}
+	selections := func() map[string]string {
+		models := map[string]string{}
+		for _, audit := range readDashboardPublishedCollection(t, cache, "audits") {
+			if audit["routingStage"] == "selection" {
+				models[nativeText(audit["runId"])] = nativeText(audit["routingSelectedModel"])
+			}
+		}
+		return models
+	}
+	writeUsage := func(dir, id string, attempt int, model string) {
+		writeTestFile(t, filepath.Join(dir, "aw_info.json"), fmt.Sprintf(`{"repository":"octo/api","run_id":%s,"run_attempt":%d}`, id, attempt))
+		writeTestFile(t, filepath.Join(dir, "aw_session.jsonl"),
+			`{"type":"session.format","data":{"version":1}}`+"\n"+
+				fmt.Sprintf(`{"type":"firewall.model_routing","timestamp":%q,"data":{"stage":"selection","selectedModel":%q},"provenance":{"component":"firewall","phase":"agent"}}`+"\n", at, model))
+	}
+	want := map[string]string{"github:run:octo/api:123": "gpt-5-mini"}
+	var slice string
+	logs := func(ctx context.Context, req dashboardLogRequest) error {
+		if slice != "" || len(req.WorkflowIDs) != 2 {
+			t.Fatalf("expected one batched download, got workflows %v", req.WorkflowIDs)
+		}
+		slice = req.Directory
+		repo := filepath.Join(slice, "repo-github.com-octo-api")
+		writeUsage(filepath.Join(repo, "workflow-Agent", "run-123", "usage"), "123", 1, "gpt-5-mini")
+		review := filepath.Join(repo, "workflow-Review", "run-124")
+		writeUsage(filepath.Join(review, "usage"), "124", 1, "stale")
+		writeUsage(filepath.Join(review, "worker-usage"), "124", 2, "gpt-4.1")
+		if err := req.OnRuns(ctx, []map[string]any{
+			{"run_id": 123, "run_attempt": "1", "repository": "octo/api", "workflow_path": req.WorkflowPaths["42"], "status": "completed"},
+			{"run_id": 124, "run_attempt": "2", "repository": "octo/api", "workflow_path": req.WorkflowPaths["43"], "status": "completed"},
+		}); err != nil {
+			return err
+		}
+		want["github:run:octo/api:124"] = "gpt-4.1"
+		if got := selections(); !maps.Equal(got, want) {
+			t.Errorf("streamed selections = %v, want %v", got, want)
+		}
+		// A reusable workflow finishes before the caller's own session arrives.
+		writeUsage(filepath.Join(review, "usage"), "124", 2, "gpt-5")
+		return nil
+	}
+	options := dashboardOptions{window: dashboardMaximumWindow, count: 2}
+	for pass := 1; pass <= 2; pass++ {
+		if _, err := collectDashboard(t.Context(), []string{"octo/api"}, cache, options, gh, logs); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := os.Stat(slice); slice == "" || !errors.Is(err, os.ErrNotExist) {
+			t.Fatalf("expected download and staging cleanup, got %q: %v", slice, err)
+		}
+		want["github:run:octo/api:124"] = "gpt-5"
+		if got := selections(); !maps.Equal(got, want) {
+			t.Fatalf("pass %d selections = %v, want %v", pass, got, want)
+		}
+		if backlog, err := readDashboardArtifactBacklog(cache, "octo/api"); err != nil || len(backlog) != 0 {
+			t.Fatalf("verified attempts still pending: %v %v", backlog, err)
+		}
+	}
+}
+
+func TestDashboardStagingIgnoresUnrelatedAndLinkedTrees(t *testing.T) {
+	staging, outside, managed := t.TempDir(), t.TempDir(), t.TempDir()
+	writeVerifiedDashboardUsageFixture(t, filepath.Join(staging, "run-999", "agent", "repo-other", "workflow-other"), "octo/api", "123", 1)
+	writeVerifiedDashboardUsageFixture(t, filepath.Join(outside, "workflow-agent"), "octo/api", "123", 1)
+	if err := os.Symlink(outside, filepath.Join(staging, "repo-linked")); err != nil {
+		t.Skipf("symlinks unavailable: %v", err)
+	}
+	staged, err := indexDashboardStaging(t.Context(), staging)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rank, err := promoteDashboardUsageArtifacts(t.Context(), staging, managed, "octo/api", "123", 1, staged); err != nil || rank != 0 {
+		t.Fatalf("unrelated or linked session considered for promotion: rank=%d err=%v", rank, err)
+	}
+}
+
 func TestDashboardExactAttemptVerificationAndCleanStagingRecovery(t *testing.T) {
 	now := time.Now().UTC().Truncate(time.Second).Add(-time.Second)
 	cache := t.TempDir()
@@ -1304,7 +1397,7 @@ func TestDashboardRejectsRunRootMetadataMismatchAndStagedCalleeShadowing(t *test
 				`{"type":"firewall.token_usage","data":{"aic":4.5},"provenance":{"component":"firewall","phase":"agent"}}`+"\n")
 
 		// Promote callee first: it must retain its prefixed directory name (not root usage/).
-		if rank, err := promoteDashboardUsageArtifacts(t.Context(), staging, managed, "octo/api", "123", 1, true); err != nil || rank != 1 {
+		if rank, err := promoteDashboardUsageArtifacts(t.Context(), staging, managed, "octo/api", "123", 1, dashboardStaging{}); err != nil || rank != 1 {
 			t.Fatalf("expected prefixed rank 1, got rank=%d err=%v", rank, err)
 		}
 		if _, err := os.Stat(filepath.Join(managed, "run-123", "usage")); !errors.Is(err, os.ErrNotExist) {
@@ -1317,17 +1410,17 @@ func TestDashboardRejectsRunRootMetadataMismatchAndStagedCalleeShadowing(t *test
 			t.Fatalf("prefixed callee shadowed verified operator root usage: verified=%t files=%+v err=%v", verified, files, err)
 		}
 		// Promoting root usage from operator into managed supersedes callee, and a later callee cannot overwrite root.
-		if rank, err := promoteDashboardUsageArtifacts(t.Context(), operator, managed, "octo/api", "123", 1, false); err != nil || rank != 2 {
+		if rank, err := promoteDashboardUsageArtifacts(t.Context(), operator, managed, "octo/api", "123", 1, nil); err != nil || rank != 2 {
 			t.Fatalf("expected root rank 2 promotion, got rank=%d err=%v", rank, err)
 		}
-		if _, err := promoteDashboardUsageArtifacts(t.Context(), staging, managed, "octo/api", "123", 1, true); err != nil {
+		if _, err := promoteDashboardUsageArtifacts(t.Context(), staging, managed, "octo/api", "123", 1, dashboardStaging{}); err != nil {
 			t.Fatalf("re-promoting callee failed: %v", err)
 		}
 		// An equal-rank operator copy (overwriteEqualRank=false) must not replace an existing managed root usage.
 		writeTestFile(t, filepath.Join(rootDir, "aw_session.jsonl"),
 			`{"type":"session.format","data":{"version":1}}`+"\n"+
 				`{"type":"firewall.token_usage","data":{"aic":1.25},"provenance":{"component":"firewall","phase":"agent"}}`+"\n")
-		if _, err := promoteDashboardUsageArtifacts(t.Context(), operator, managed, "octo/api", "123", 1, false); err != nil {
+		if _, err := promoteDashboardUsageArtifacts(t.Context(), operator, managed, "octo/api", "123", 1, nil); err != nil {
 			t.Fatalf("equal-rank operator promote check failed: %v", err)
 		}
 		total = 0
