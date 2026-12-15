@@ -212,7 +212,7 @@
   const TOURS = {
     evolution: {
       title: "Evolution",
-      summary: "Seven slides: evidence, review-first rollout, orchestrators and workers, how campaigns gained per-run governance, and the guardrails.",
+      summary: "Seven slides: where CAO started and how its campaigns gained per-run governance, then evidence, review-first rollout, orchestrators and workers, and the guardrails.",
       slides: [
         "cao-title", "evolution", "cao-orchestrators-and-workers", "cao-policy-review-to-live",
         "cao-evidence-not-run-success", "self-care-guardrails", "cao-finale",
@@ -229,10 +229,10 @@
     },
     full: {
       title: "Full deck",
-      summary: "Every slide: the product, its history, and each self-care band through the results.",
+      summary: "Every slide: where CAO started, the product, and each self-care band through the results.",
       slides: [
-        "cao-title", "cao-what-it-is", "cao-dashboard-in-three-commands", "cao-evidence-not-run-success",
-        "cao-policy-review-to-live", "cao-orchestrators-and-workers", "evolution",
+        "cao-title", "evolution", "cao-what-it-is", "cao-dashboard-in-three-commands", "cao-evidence-not-run-success",
+        "cao-policy-review-to-live", "cao-orchestrators-and-workers",
         "self-care-activity", "self-care-pain-points", "self-care-orchestrator", "self-care-roster",
         "dashboard-debug-logging", "reactive-ui-expert", "code-improvement", "dashboard-language-refactor",
         "dashboard-performance", "pages-health", "dashboard-review", "accessibility-checker", "primer-brand-checker",
