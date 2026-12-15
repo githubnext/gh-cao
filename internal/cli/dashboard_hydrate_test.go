@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -132,14 +133,22 @@ func TestDashboardStreamedRepeatedAssignments(t *testing.T) {
 		t.Fatal(err)
 	}
 	final := readDashboardPublishedCollection(t, cache, "outputLifecycles")
-	if len(streamed) != 4 || !reflect.DeepEqual(streamed, final) {
+	if !reflect.DeepEqual(streamed, final) {
 		t.Fatalf("lifecycle drift: streamed=%d final=%d\n%v\n%v", len(streamed), len(final), streamed, final)
 	}
+	assertDashboardRepeatedAssignments(t, final, now)
+}
+
+func assertDashboardRepeatedAssignments(t *testing.T, rows []map[string]any, now time.Time) {
+	t.Helper()
 	times := map[string]bool{}
-	for _, row := range final {
+	for _, row := range rows {
 		if row["safeOutputType"] == "assign_to_agent" && row["adoptionAt"] == row["deliveredAt"] {
 			times[nativeText(row["adoptionAt"])] = true
 		}
+	}
+	if len(rows) != 4 || len(times) != 2 {
+		t.Fatalf("expected two comments and two distinct assignments, got %v", rows)
 	}
 	for _, offset := range []time.Duration{-3 * time.Second, -time.Second} {
 		if !times[now.Add(offset).Format("2006-01-02T15:04:05.000Z")] {
@@ -985,17 +994,18 @@ func TestDashboardDisjointBatchesAndNarrowRefreshPreserveInWindowCache(t *testin
 func TestDashboardVersionedStorageIsolatesLegacyCaches(t *testing.T) {
 	legacyRoot := t.TempDir()
 	// Neither the all-artifact cache nor a usage-v1 snapshot rejected by PostgreSQL is safe to replay.
-	writeTestFile(t, filepath.Join(legacyRoot, "inventory-sources.json"), `{"legacy":"all-artifacts"}`)
+	legacy := []string{legacyRoot, filepath.Join(legacyRoot, "usage-v1")}
+	for _, dir := range legacy {
+		writeTestFile(t, filepath.Join(dir, "inventory-sources.json"), `{"legacy":true}`)
+	}
 	writeTestFile(t, filepath.Join(legacyRoot, "octo%2Fapi.jsonl"), "legacy invalid jsonl\n")
-	previous := filepath.Join(legacyRoot, "usage-v1")
-	writeTestFile(t, filepath.Join(previous, "inventory-sources.json"), `{"legacy":"usage-v1"}`)
 
 	options := &dashboardOptions{repositories: []string{"octo/api"}, cache: legacyRoot, window: dashboardMaximumWindow, count: 10}
 	repos, resolvedCache, err := resolveDashboardOptions(dashboardCommand("test", nil, nil), options, nil)
 	if err != nil {
 		t.Fatalf("resolveDashboardOptions failed on upgraded --cache-dir: %v", err)
 	}
-	if resolvedCache == legacyRoot || resolvedCache == previous || filepath.Base(resolvedCache) != dashboardStorageVersion {
+	if slices.Contains(legacy, resolvedCache) || resolvedCache != filepath.Join(legacyRoot, dashboardStorageVersion) {
 		t.Fatalf("expected versioned cache under %q, got %q", legacyRoot, resolvedCache)
 	}
 	for _, key := range []string{"octo/api", "usage-v1\x00octo/api"} {
@@ -1009,9 +1019,10 @@ func TestDashboardVersionedStorageIsolatesLegacyCaches(t *testing.T) {
 	if _, err := collectDashboard(t.Context(), repos, resolvedCache, *options, dashboardTestGH(t, now), dashboardTestLogs(t)); err != nil {
 		t.Fatalf("upgraded versioned cache collection failed: %v", err)
 	}
-	legacyContent, err := os.ReadFile(filepath.Join(legacyRoot, "inventory-sources.json"))
-	if err != nil || string(legacyContent) != `{"legacy":"all-artifacts"}` {
-		t.Fatalf("upgraded collection modified legacy cache files: %q %v", legacyContent, err)
+	for _, dir := range legacy {
+		if got, err := os.ReadFile(filepath.Join(dir, "inventory-sources.json")); err != nil || string(got) != `{"legacy":true}` {
+			t.Fatalf("upgraded collection modified %s: %q %v", dir, got, err)
+		}
 	}
 }
 

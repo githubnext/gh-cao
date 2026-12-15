@@ -223,7 +223,7 @@ func TestNativePostgresRepeatedAssignments(t *testing.T) {
 		// Reconcile the streamed checkpoint before the retained cache replaces it.
 		return worker.Ingest()
 	}
-	now := time.Now().UTC().Add(-time.Second)
+	now := time.Now().UTC().Add(-time.Second).Truncate(time.Millisecond)
 	if _, err := collectDashboard(t.Context(), repos, h.directory, options, dashboardTestGH(t, now), dashboardRepeatedAssignmentLogs(now)); err != nil {
 		t.Fatal(err)
 	}
@@ -232,6 +232,16 @@ func TestNativePostgresRepeatedAssignments(t *testing.T) {
 			t.Fatalf("refresh after streamed assignments: %v\n%s", err, output)
 		}
 	}
+	db, err := openNativeSnapshot(h.dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = db.Close() }()
+	rows, err := dashboardquery.ReadCollection(t.Context(), db, "outputLifecycles", 0, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertDashboardRepeatedAssignments(t, rows, now)
 }
 
 func TestNativePostgresRepeatedCacheSnapshotRefresh(t *testing.T) {
