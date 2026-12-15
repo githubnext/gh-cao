@@ -45,6 +45,7 @@ type localRun struct {
 	fields   map[string]any
 	identity Identity
 	items    []any
+	gaps     []string
 	line     int
 }
 
@@ -103,7 +104,8 @@ func ProjectLocal(ctx context.Context, input LocalInput, published time.Time, li
 			}
 		}
 		localSafeOutputs(run)
-		projection, err := projectCanonical(ctx, Evidence{Version: 1, Identity: run.identity, Run: run.fields}, published, limits, run.line)
+		evidence := Evidence{Version: 1, Identity: run.identity, Run: run.fields, Gaps: run.gaps}
+		projection, err := projectCanonical(ctx, evidence, published, limits, run.line)
 		if err != nil {
 			return nil, 0, fmt.Errorf("project local run %s: %w", id, err)
 		}
@@ -258,7 +260,12 @@ func localArtifacts(ctx context.Context, run *localRun, artifact LocalArtifacts,
 	if err := supplementArtifacts(run.fields, session, files, run.identity); err != nil {
 		return err
 	}
-	if _, err := enrichAudit(ctx, run.fields, files, run.identity, limits); err != nil {
+	// Compact sessions stand on their own. Explicit audit metadata and reports
+	// still require strict validation even when the run names an unknown engine.
+	if engine, ok := run.fields["engine_id"].(string); ok && validateAuditEngine(engine) != nil &&
+		session != nil && len(candidates(files, "aw_info.json")) == 0 && len(candidates(files, "agent_output.json")) == 0 {
+		run.gaps = []string{"unsupported-audit-engine"}
+	} else if _, err := enrichAudit(ctx, run.fields, files, run.identity, limits); err != nil {
 		return err
 	}
 	if session != nil {

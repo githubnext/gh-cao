@@ -1104,10 +1104,21 @@ func TestDashboardRetainsMultiWorkflowUsage(t *testing.T) {
 	}
 	selections := func() map[string]string {
 		models := map[string]string{}
+		var gaps, audited []string
 		for _, audit := range readDashboardPublishedCollection(t, cache, "audits") {
+			id := nativeText(audit["runId"])
 			if audit["routingStage"] == "selection" {
-				models[nativeText(audit["runId"])] = nativeText(audit["routingSelectedModel"])
+				models[id] = nativeText(audit["routingSelectedModel"])
 			}
+			switch audit["code"] {
+			case "unsupported-audit-engine":
+				gaps = append(gaps, id)
+			case "workflow_succeeded":
+				audited = append(audited, id)
+			}
+		}
+		if !slices.Equal(gaps, []string{"github:run:octo/api:123"}) || !slices.Equal(audited, []string{"github:run:octo/api:124"}) {
+			t.Errorf("expected an Aider gap and a Copilot audit, got gaps %v, audited %v", gaps, audited)
 		}
 		return models
 	}
@@ -1130,8 +1141,8 @@ func TestDashboardRetainsMultiWorkflowUsage(t *testing.T) {
 		writeUsage(filepath.Join(review, "usage"), "124", 1, "stale")
 		writeUsage(filepath.Join(review, "worker-usage"), "124", 2, "gpt-4.1")
 		if err := req.OnRuns(ctx, []map[string]any{
-			{"run_id": 123, "run_attempt": "1", "repository": "octo/api", "workflow_path": req.WorkflowPaths["42"], "status": "completed"},
-			{"run_id": 124, "run_attempt": "2", "repository": "octo/api", "workflow_path": req.WorkflowPaths["43"], "status": "completed"},
+			{"run_id": 123, "run_attempt": "1", "repository": "octo/api", "workflow_path": req.WorkflowPaths["42"], "status": "completed", "engine_id": "aider"},
+			{"run_id": 124, "run_attempt": "2", "repository": "octo/api", "workflow_path": req.WorkflowPaths["43"], "status": "completed", "engine_id": "copilot"},
 		}); err != nil {
 			return err
 		}
