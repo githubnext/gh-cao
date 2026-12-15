@@ -104,9 +104,9 @@ filesystem errors, SHALL abort collection.
 
 The local `gh cao dashboard` collector acquires compact `usage` artifacts
 (`gh aw logs --artifacts usage`, without `--audit` or raw job logs) into
-versioned CAO-owned storage (`usage-v1` under the cache root, including under
+versioned CAO-owned storage (`usage-v2` under the cache root, including under
 explicit `--cache-dir`, with a versioned PostgreSQL namespace) so upgrades
-from older all-artifact local caches do not collide with prior safe-output
+from older local caches do not collide with prior safe-output
 lifecycle rows. Operator-supplied `--logs-dir` and `.github/aw/logs` directories
 SHALL be treated strictly as read-only inputs; all collector writes SHALL go to
 CAO-owned staging and managed storage.

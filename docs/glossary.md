@@ -128,7 +128,7 @@ The optional root `git` object in a CAO policy document (`cao.json`) that sets t
 
 ## Compact usage artifact
 
-The gh-aw `usage` artifact that local `gh cao dashboard` collection requests with `gh aw logs --artifacts usage`, without `--audit` or raw workflow job logs. Verified usage files are promoted into versioned `usage-v1` CAO-owned storage and its matching PostgreSQL namespace, so older all-artifact local caches do not collide with it. Operator-supplied `--logs-dir` and `.github/aw/logs` directories are read-only inputs. See the [gh-aw JSONL mapping specification](https://github.com/githubnext/gh-cao/blob/main/specs/dashboard-gh-aw-jsonl-mapping.md#local-collector-cache-versions-and-compact-usage-storage).
+The gh-aw `usage` artifact that local `gh cao dashboard` collection requests with `gh aw logs --artifacts usage`, without `--audit` or raw workflow job logs. Verified usage files are promoted into versioned CAO-owned storage and its matching PostgreSQL namespace, so older all-artifact local caches do not collide with it. Operator-supplied `--logs-dir` and `.github/aw/logs` directories are read-only inputs. See the [gh-aw JSONL mapping specification](https://github.com/githubnext/gh-cao/blob/main/specs/dashboard-gh-aw-jsonl-mapping.md#local-collector-cache-versions-and-compact-usage-storage).
 
 ## Coordinator
 

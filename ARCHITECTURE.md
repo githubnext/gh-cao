@@ -1052,7 +1052,7 @@ for investigations lasting at most 48 hours per invocation, retaining up to seve
 days of evidence. The dashboard collects only repositories approved in the UI
 or up to 20 exact `--repo` selections. It calls the installed gh-aw log collector
 with `--artifacts usage` (without `--audit` or raw job logs) into clean per-invocation
-staging under versioned `usage-v1` CAO-owned storage (with a versioned PostgreSQL
+staging under versioned CAO-owned storage (with a versioned PostgreSQL
 namespace), promotes exact-attempt verified `usage` artifacts, merges new records into
 the retained full-window JSONL cache, and combines that evidence with fresh
 bounded GitHub workflow/run reads. Operator `--logs-dir` and `.github/aw/logs`
