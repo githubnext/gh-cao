@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "firewall-domains-table-text-filter-no-match",
+  "area": "firewall",
+  "task": "On Firewall switch to the Domains table, filter by a domain substring, then a term with no match, then clear the filter",
+  "persona": "Security engineer hunting a blocked egress domain by name",
+  "expected": "Row count and Showing X of Y follow the filter, no-match shows an empty message, clearing restores all rows",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "firewall-domains-table",
+    "path": "firewall-view-toggle-table-text-filter",
+    "data_condition": "partial-match-then-no-match-then-clear"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "firewall-domains-table-column-summary-matches-chart-and-source",
+  "status": "active",
+  "created_run_id": "49644895970",
+  "runs": [
+    {
+      "run_id": "49644895970",
+      "source_sha": "3a0499f4799f775693278bb6b182b244f99318af",
+      "evaluated_at": "2026-12-15-21-30-00",
+      "outcome": "pass",
+      "note": "9 rows -> 3 (contoso.net) -> 0 with empty message -> 9; summaries stay whole-source; no error spans."
+    }
+  ]
+}
