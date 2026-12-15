@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"net/http"
+	"net/url"
 	"path"
 	"sort"
 	"strconv"
@@ -144,11 +145,17 @@ func historyPage(request *http.Request, total int) (int, int, int, bool) {
 }
 
 func historyLink(writer http.ResponseWriter, request *http.Request, page int) {
-	next := *request.URL
-	parameters := next.Query()
+	next := url.URL{Scheme: "http", Host: request.Host, Path: request.URL.Path, RawPath: request.URL.RawPath}
+	if prefix, ok := request.Context().Value(apiPathPrefixKey{}).(string); ok {
+		next.Path = prefix + next.Path
+	}
+	if request.TLS != nil {
+		next.Scheme = "https"
+	}
+	parameters := request.URL.Query()
 	parameters.Set("page", strconv.Itoa(page+1))
 	next.RawQuery = parameters.Encode()
-	writer.Header().Set("Link", fmt.Sprintf(`<http://%s%s>; rel="next"`, request.Host, next.String()))
+	writer.Header().Set("Link", fmt.Sprintf(`<%s>; rel="next"`, next.String()))
 }
 
 func (s Scenario) historyResponse(writer http.ResponseWriter, request *http.Request) (any, bool, error) {
@@ -190,13 +197,6 @@ func (s Scenario) historyResponse(writer http.ResponseWriter, request *http.Requ
 		name = "00001"
 	}
 	switch rest {
-	case "actions/runs":
-		index, err := s.historyRepository(name)
-		if err != nil {
-			return nil, true, err
-		}
-		payload, err := s.historyRuns(writer, request, index, false)
-		return payload, true, err
 	case "commits/" + historyDefaultBranch:
 		if _, err := s.historyRepository(name); err != nil {
 			return nil, true, err
@@ -221,6 +221,7 @@ func (s Scenario) historyResponse(writer http.ResponseWriter, request *http.Requ
 // one synthetic lock workflow per repository.
 const (
 	historyWorkflowID    = 1
+	historyWorkflowName  = "Simulated"
 	historyWorkflowPath  = ".github/workflows/simulated.lock.yml"
 	historyDefaultBranch = "main"
 	// HistoryLatestCompiler is the stable gh-aw release the simulator publishes.
@@ -296,7 +297,8 @@ func (s Scenario) nativeRun(index int, run HistoricalRun, sha string) map[string
 		"id": run.ID, "run_attempt": run.Attempt, "created_at": run.CreatedAt, "updated_at": historyRunUpdatedAt(run, s.Seed),
 		"run_started_at": run.startedAt(), "html_url": fmt.Sprintf("https://github.com/%s/actions/runs/%d", repository, run.ID),
 		"status": run.Status, "conclusion": run.Conclusion, "path": historyWorkflowPath, "workflow_id": historyWorkflowID,
-		"event": "schedule", "head_sha": sha,
+		"name": historyWorkflowName, "display_title": historyWorkflowName,
+		"event": "schedule", "head_branch": historyDefaultBranch, "head_sha": sha,
 		"repository": map[string]any{"full_name": repository},
 	}
 }
@@ -378,7 +380,7 @@ func (s Scenario) serveHistoryRunDetail(writer http.ResponseWriter, request *htt
 }
 
 func historyWorkflowMetadata() map[string]any {
-	return map[string]any{"id": historyWorkflowID, "name": "Simulated", "path": historyWorkflowPath, "state": "active"}
+	return map[string]any{"id": historyWorkflowID, "name": historyWorkflowName, "path": historyWorkflowPath, "state": "active"}
 }
 
 func (s Scenario) historyWorkflowRepository(repository, workflow string) (int, bool) {
@@ -410,9 +412,14 @@ func (s Scenario) serveHistoryWorkflowDetail(writer http.ResponseWriter, request
 	writeConditionalJSON(writer, request, body)
 }
 
-func (s Scenario) serveHistoryWorkflowRuns(writer http.ResponseWriter, request *http.Request, repository, workflow string) {
+// A nil workflow lists the repository. History currently models one workflow,
+// so both list scopes can use the same rows and latest-attempt projection.
+func (s Scenario) serveHistoryRuns(writer http.ResponseWriter, request *http.Request, repository string, workflow *string) {
 	writer.Header().Set("Content-Type", "application/json")
-	index, ok := s.historyWorkflowRepository(repository, workflow)
+	index, ok := s.repositoryIndex(repository)
+	if workflow != nil {
+		index, ok = s.historyWorkflowRepository(repository, *workflow)
+	}
 	if !ok {
 		writeNotFound(writer)
 		return
@@ -422,7 +429,17 @@ func (s Scenario) serveHistoryWorkflowRuns(writer http.ResponseWriter, request *
 		writeHistoryRunsError(writer, http.StatusMethodNotAllowed, "Method Not Allowed")
 		return
 	}
-	payload, err := s.historyRuns(writer, request, index, true)
+	if workflow == nil {
+		for parameter := range request.URL.Query() {
+			switch parameter {
+			case "page", "per_page", "created", "head_sha":
+			default:
+				writeHistoryRunsError(writer, http.StatusBadRequest, "Unsupported repository run list parameter")
+				return
+			}
+		}
+	}
+	payload, err := s.historyRuns(writer, request, index)
 	if err != nil {
 		writeHistoryRunsError(writer, http.StatusBadRequest, err.Error())
 		return
@@ -440,7 +457,7 @@ func writeHistoryRunsError(writer http.ResponseWriter, status int, message strin
 	_ = json.NewEncoder(writer).Encode(map[string]string{"message": message})
 }
 
-func (s Scenario) historyRuns(writer http.ResponseWriter, request *http.Request, index int, native bool) (any, error) {
+func (s Scenario) historyRuns(writer http.ResponseWriter, request *http.Request, index int) (any, error) {
 	var after, before time.Time
 	var err error
 	if created := request.URL.Query().Get("created"); created != "" {
@@ -465,13 +482,16 @@ func (s Scenario) historyRuns(writer http.ResponseWriter, request *http.Request,
 			}
 		}
 	}
-	first, last := 0, s.History.Days*s.History.RunsPerDay
-	if !after.IsZero() {
+	first, last := 0, 0
+	if s.History != nil {
+		last = s.History.Days * s.History.RunsPerDay
+	}
+	if first < last && !after.IsZero() {
 		asOf, _ := time.Parse(time.RFC3339, s.History.AsOf)
 		first = sort.Search(last, func(offset int) bool { return !s.History.runTime(asOf, offset).After(before) })
 		last = sort.Search(last, func(offset int) bool { return s.History.runTime(asOf, offset).Before(after) })
 	}
-	if sha := request.URL.Query().Get("head_sha"); native && sha != "" {
+	if sha := request.URL.Query().Get("head_sha"); sha != "" {
 		first, last = s.historyRevisionRange(index, first, last, sha)
 	}
 	total := last - first
@@ -482,17 +502,11 @@ func (s Scenario) historyRuns(writer http.ResponseWriter, request *http.Request,
 	if end < total {
 		historyLink(writer, request, page)
 	}
-	runs := make([]any, 0, end-start)
-	if native {
-		for span := range s.historyRevisions(index, first+start, first+end) {
-			sha := s.historyRevisionSHA(index, span.start)
-			for offset := max(span.start, first+start); offset < min(span.end, first+end); offset++ {
-				runs = append(runs, s.nativeRun(index, s.HistoricalRun(index-1, offset), sha))
-			}
-		}
-	} else {
-		for offset := first + start; offset < first+end; offset++ {
-			runs = append(runs, s.HistoricalRun(index-1, offset))
+	runs := make([]map[string]any, 0, end-start)
+	for span := range s.historyRevisions(index, first+start, first+end) {
+		sha := s.historyRevisionSHA(index, span.start)
+		for offset := max(span.start, first+start); offset < min(span.end, first+end); offset++ {
+			runs = append(runs, s.nativeRun(index, s.HistoricalRun(index-1, offset), sha))
 		}
 	}
 	return map[string]any{"total_count": total, "workflow_runs": runs}, nil
