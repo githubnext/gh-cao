@@ -156,13 +156,9 @@ func historyRoute(run HistoricalRun, seed int64) historyRoutingChoice {
 	return choice
 }
 
-// historyCacheUsage reports the prompt-cache and reasoning token classes a
-// real agent request carries beside its fresh input and output. The first turn
-// writes the shared context into the cache; later turns read it back, and a
-// large fresh input re-writes the part that changed. Reasoning tokens are a
-// share of the output. The values derive from the run, turn and the request's
-// own token counts instead of drawing from the session PRNG, so every other
-// draw of the session, and with it AIC and timing, stays unchanged.
+// historyCacheUsage reports cache writes and reasoning tokens, and the legacy
+// cache-read fallback outside the calibrated success/request cohort. Leave this
+// accounting independent of AIC and timing draws.
 func historyCacheUsage(run HistoricalRun, turn, input, output int) (cacheRead, cacheWrite, reasoning int) {
 	context := 4_000 + int(uint64(run.ID)*2654435761%12_000) // #nosec G115 -- bounded deterministic fixture value.
 	switch {
@@ -289,7 +285,10 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 	totalAIC := historySessionAIC(run, seed, workload.proxyMillis)
 	var localCalls, toolSlots int
 	shortToolLoop := historyUsesShortToolCount(requests, toolMillis)
-	if *run.Conclusion == "success" {
+	success := *run.Conclusion == "success"
+	var cacheReads historyCacheReads
+	if success {
+		cacheReads = historySampleCacheReads(run, seed)
 		if route.routed {
 			workload.fitOutputTokens(run, seed, requests)
 		}
@@ -308,7 +307,7 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 	}
 	localLabels := historySampleLocalToolLabels(run, seed, workload.toolCalls+localCalls, localCalls)
 	nonShell := localCalls - localLabels.shell
-	if *run.Conclusion == "success" && !shortToolLoop {
+	if success && !shortToolLoop {
 		// The short-workload fit already budgets all paired calls. Elsewhere,
 		// bound the augmentation at the 26-session cohort's paired-root p95;
 		// the base workload can still emit its existing extremes.
@@ -340,6 +339,9 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 					route.effort, sessionID, requestNumber, route.effort)
 			}
 			cacheRead, cacheWrite, reasoning := historyCacheUsage(run, requestNumber, request.input, request.output)
+			if success && requestNumber > 1 {
+				cacheRead = cacheReads.next(requestNumber)
+			}
 			event("firewall.token_usage", "firewall",
 				`{"requestId":"%s-%d","provider":"copilot","model":"synthetic-model","status":200,"durationMs":%d,"aic":%.4f,"usage":{"inputTokens":%d,"outputTokens":%d,"cacheReadInputTokens":%d,"cacheCreationInputTokens":%d,"reasoningOutputTokens":%d}}`,
 				sessionID, requestNumber, request.latency, aic, request.input, request.output, cacheRead, cacheWrite, reasoning)
