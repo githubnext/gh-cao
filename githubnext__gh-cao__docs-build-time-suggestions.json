@@ -1,35 +1,7 @@
 {
  "source_sha": "e23df40554c922b619bbef4d6a543db8744de35d",
- "next_category": "scheduling, concurrency, and avoidable rebuilds",
+ "next_category": "dependency installation and caching",
  "evaluations": [
-  {
-   "evaluated_at": "2026-12-14T15:37:47Z",
-   "worker_run_id": "49323443137",
-   "category": "scheduling, concurrency, and avoidable rebuilds",
-   "evidence_run_ids": [
-    "49220111706",
-    "49197324037",
-    "49197208844",
-    "49197081810",
-    "49197010658",
-    "49196875470",
-    "49071808102",
-    "48995000705",
-    "48992077957",
-    "48987408060",
-    "48987363378",
-    "48955669657",
-    "48955561703",
-    "48946222763",
-    "48936473387",
-    "48936114728",
-    "48936007903",
-    "48935963088",
-    "48935880548",
-    "48901527734"
-   ],
-   "outcome": "Complete evaluation, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged since 2026-12-14T13:53:29Z). Source c0ed6ba (HEAD equals source_sha). Window 49220111706..48901527734: 14 success, 6 cancelled exclud..."
-  },
   {
    "evaluated_at": "2026-12-14T15:56:29Z",
    "worker_run_id": "49327001114",
@@ -757,6 +729,36 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (artifact transfer and Pages packaging; source e23df40 = main HEAD = source_sha; docs.yml last changed 0af9724 (2026-12-04), unchanged; window 49371757970 .. 48936473387 unchanged: 15 success, 5 cancelled excluded, 0 failures, no in-progress run; live Jobs API spot check of 49371757970 matches transfer_rows; recomputed removable (handoff + Configure Pages + Upload + deploy setup) median 8 s (p90 10); evidence upload median 9 s (p90 11); combined median 18 s (p90 19) = 2.75 pct of exec median 655 s; Deploy Pages median 7 s (max 15); 60 s and 98.25 s gates unmet; no suggestion; next category scheduling)"
+  },
+  {
+   "evaluated_at": "2026-12-15T02:01:16Z",
+   "worker_run_id": "49442413466",
+   "correlation_id": "49441484596-6161",
+   "category": "scheduling, concurrency, and avoidable rebuilds",
+   "evidence_run_ids": [
+    "49371757970",
+    "49352870989",
+    "49352551716",
+    "49352433891",
+    "49352343314",
+    "49220111706",
+    "49197324037",
+    "49197208844",
+    "49197081810",
+    "49197010658",
+    "49196875470",
+    "49071808102",
+    "48995000705",
+    "48992077957",
+    "48987408060",
+    "48987363378",
+    "48955669657",
+    "48955561703",
+    "48946222763",
+    "48936473387"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; source e23df40 = HEAD = source_sha; window 49371757970 .. 48936473387 unchanged: 20 completed, 15 success, 5 cancelled excluded, 0 failures, no in-progress run; only queued run 37642403569 is stale since 2026-10-07, outside window). Queue median 4 s p90 678 s (5 of 15 waits >60 s, serialized behind documentation-pages); exec median 655 s, 15 pct gate 98.25 s unmet. Avoidable rebuilds 0: all 17 window push heads re-verified by commit file lists this run to match docs.yml trigger paths (3 schedule runs excluded); cancel-in-progress still rejected for deploy/freshness safety; #22341 OPEN duplicate, 0 comments, updatedAt 2026-12-09T00:56:44Z, not re-proposed."
   }
  ],
  "docs_cache_model": {
@@ -1537,9 +1539,9 @@
   "note": "Corrects the 0-of-16 avoidable-rebuild wording: d7200f9 (46083736881) matched only */aw.yml; no shared/** push in window; e895f23 matched package.json and docs/** (build-consumed). Run-level createdAt equals startedAt for waiting runs, so queue must be measured as run created to build job started, not run-level startedAt."
  },
  "compaction": {
-  "at": "2026-12-15T01:28:36Z",
-  "worker_run_id": "49437777148",
-  "note": "kept newest 30 evaluations (dropped oldest 2026-12-14T14:55:00Z)"
+  "at": "2026-12-15T02:01:16Z",
+  "worker_run_id": "49442413466",
+  "note": "kept newest 30 evaluations (dropped oldest 2026-12-14T15:37:47Z)"
  },
  "live_entry_last_accessed": "2026-12-03T14:23:40Z (gh cache list at worker 47125580570; main key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B)",
  "avoidable_rebuild_resolution": {
@@ -1664,11 +1666,11 @@
   "note_latest": "Re-read at 2026-12-14T23:19:34Z (worker 49417503581): OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z unchanged; capture median 287 s; not re-proposed (duplicate)."
  },
  "scheduling_cycle_latest": {
-  "evaluated_at": "2026-12-14T23:55:33Z",
-  "worker_run_id": "49423123663",
-  "correlation_id": "49422302101-6156",
+  "evaluated_at": "2026-12-15T02:01:16Z",
+  "worker_run_id": "49442413466",
+  "correlation_id": "49441484596-6161",
   "source_sha": "e23df40",
-  "verdict": "not actionable (unchanged verdict): window 49371757970 .. 48936473387; queue median 4 p90 678; exec median 655 p90 1093; 15 pct gate 98.25 s unmet; 0 avoidable (bafb258, 1eb4a02, 620a631 trigger-matched); cancel-in-progress rejected; #22341 OPEN duplicate"
+  "verdict": "not actionable (unchanged verdict): window 49371757970 .. 48936473387; queue median 4 p90 678; exec median 655 p90 1093; 15 pct gate 98.25 s unmet; 0 avoidable (17 of 17 push heads trigger-matched, re-verified 2026-12-15T02:01:16Z); cancel-in-progress rejected; #22341 OPEN duplicate"
  },
  "dependency_cycle_latest": {
   "evaluated_at": "2026-12-15T00:40:28Z",
