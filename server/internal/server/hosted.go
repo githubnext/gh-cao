@@ -114,9 +114,9 @@ func newHostedAppWithPolicy(
 			_ = store.Close()
 		}
 	}()
-	webhookSecret := os.Getenv("CAO_GITHUB_WEBHOOK_SECRET")
-	if len(webhookSecret) < 32 {
-		return nil, errors.New("CAO_GITHUB_WEBHOOK_SECRET must contain at least 32 characters")
+	var webhooks Config
+	if err := webhooks.ApplyWebhookEnvironment(os.Getenv); err != nil {
+		return nil, err
 	}
 	adminUsers := splitCSV(os.Getenv("CAO_GITHUB_ADMIN_USERS"))
 	if len(adminUsers) == 0 {
@@ -178,7 +178,8 @@ func newHostedAppWithPolicy(
 		DatabaseQueriesPath:    databaseQueriesPath,
 		SourceDirectory:        sourceDirectory,
 		Collector:              collector,
-		WebhookSecret:          webhookSecret,
+		WebhookSecret:          webhooks.WebhookSecret,
+		WebhookProviders:       webhooks.WebhookProviders,
 		AdminUsers:             adminUsers,
 		CORS:                   host.CORS,
 		Proxy: ProxyPolicy{

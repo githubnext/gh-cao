@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/githubnext/gh-cao/server/internal/githubwebhook"
 	"github.com/githubnext/gh-cao/server/internal/logger"
 	"github.com/githubnext/gh-cao/server/internal/operational"
 )
@@ -41,6 +42,7 @@ const (
 
 // Intent is the admitted meaning of one webhook delivery.
 type Intent struct {
+	Webhook        *githubwebhook.Provenance
 	Kind           IntentKind
 	Repository     string
 	Repositories   []string
@@ -384,21 +386,33 @@ func (a Admitter) Admit(ctx context.Context, event string, payload []byte) (Admi
 	return a.admitIntent(ctx, intent)
 }
 
-// AdmitDelivery commits delivery deduplication with durable admission. Queue
-// append, repository debounce, and delivery identity are one Redis operation.
+// AdmitDelivery admits a delivery from the built-in GitHub provider.
 func (a Admitter) AdmitDelivery(
 	ctx context.Context,
 	event string,
 	payload []byte,
 	delivery string,
 	deliveryTTL time.Duration,
-) (admission Admission, err error) {
+) (Admission, error) {
+	return a.AdmitWebhook(ctx, githubwebhook.Delivery{
+		Provider: githubwebhook.GitHub, Event: event, Delivery: delivery, Payload: payload,
+	}, deliveryTTL)
+}
+
+// AdmitWebhook commits provider-scoped deduplication with durable admission.
+func (a Admitter) AdmitWebhook(ctx context.Context, webhook githubwebhook.Delivery, deliveryTTL time.Duration) (admission Admission, err error) {
 	ctx, finish := startRefreshTelemetry(ctx, "admission", "webhook")
 	defer func() { finish(admissionOutcome(admission, err), err) }()
-	intent, err := ParseEvent(event, payload)
+	intent, err := ParseEvent(webhook.Event, webhook.Payload)
 	if err != nil {
 		return Admission{}, err
 	}
+	provenance := webhook.Provenance()
+	if provenance.Provider == "" || provenance.Delivery == "" {
+		return Admission{}, errors.New("webhook provider and delivery ID are required")
+	}
+	intent.Webhook = &provenance
+	delivery := provenance.Key()
 	if a.Enrollment.Authority != nil {
 		return a.admitNativeEvent(ctx, intent, delivery, deliveryTTL)
 	}
@@ -443,6 +457,7 @@ func (a Admitter) AdmitDelivery(
 		return Admission{}, err
 	}
 	enqueued, duplicate, err := a.Queue.EnqueueDelivery(ctx, Task{
+		Webhook:        intent.Webhook,
 		Repository:     intent.Repository,
 		InstallationID: installationID,
 		Reason:         intent.Reason,
@@ -479,6 +494,7 @@ func (a Admitter) admitIssue(ctx context.Context, intent Intent, delivery string
 		}
 	}
 	task := Task{
+		Webhook:          intent.Webhook,
 		Repository:       intent.Repository,
 		InstallationID:   owner,
 		Reason:           intent.Reason,
@@ -530,6 +546,7 @@ func (a Admitter) queueScope(ctx context.Context, intent Intent, delivery string
 		intent.Repositories = normalized
 	}
 	task := Task{
+		Webhook:        intent.Webhook,
 		Repository:     "installation/" + strconv.FormatInt(intent.InstallationID, 10),
 		InstallationID: intent.InstallationID, Reason: intent.Reason,
 		Scope: &ScopeChange{Kind: intent.Kind, Repositories: intent.Repositories},

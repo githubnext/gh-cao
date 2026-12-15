@@ -99,6 +99,8 @@ type Config struct {
 	Reconciler           Reconciler
 	Collector            *CollectorConfig
 	WebhookSecret        string
+	// WebhookProviders supplements or replaces the built-in GitHub signer.
+	WebhookProviders []WebhookProvider
 	// WebhookService receives verified GitHub webhook deliveries. Nil selects
 	// the in-process githubwebhook.Registry. The configured reconciler is
 	// registered on it as the "reconciler" listener.
@@ -146,7 +148,7 @@ type App struct {
 	canonical        canonicalService
 	reconciler       Reconciler
 	memory           *repositorymemory.RemoteResolver
-	webhookSecret    []byte
+	webhookProviders webhookProviders
 	webhooks         githubwebhook.Service
 	webhookOnce      sync.Once
 	webhookMetrics   webhookMetrics
@@ -185,6 +187,10 @@ func New(ctx context.Context, store operational.Store, config Config) (*App, err
 	local := config.HostProfile == (HostProfile{}) || config.HostProfile == localHostProfile()
 	if config.Database == nil || isPostgres && postgresDatabase == nil {
 		return nil, errors.New("dashboard database is required")
+	}
+	providers, err := config.webhookProviders()
+	if err != nil {
+		return nil, err
 	}
 	if config.OperatorActions != nil && (!local || config.GitHubOAuth != nil) {
 		return nil, errors.New("native operator configuration requires local bearer serving")
@@ -401,7 +407,7 @@ func New(ctx context.Context, store operational.Store, config Config) (*App, err
 		services:    services,
 		database:    config.Database, databaseQueries: databaseQueries, config: config, accessToken: accessToken, oauth: oauth, hub: newEventHub(),
 		canonical: canonicalService{store: config.Database, definitions: databaseQueries}, reconciler: reconciler, memory: memoryResolver,
-		webhookSecret: []byte(config.WebhookSecret), actionsToken: actionsToken, actionsActor: actionsActor,
+		webhookProviders: providers, actionsToken: actionsToken, actionsActor: actionsActor,
 		quota: quota, drain: make(chan struct{}),
 	}
 	app.webhooks = config.WebhookService

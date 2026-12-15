@@ -9,6 +9,7 @@ import (
 
 	"github.com/githubnext/gh-cao/server/internal/collectnative"
 	"github.com/githubnext/gh-cao/server/internal/githubapp"
+	"github.com/githubnext/gh-cao/server/internal/githubwebhook"
 	"github.com/githubnext/gh-cao/server/internal/mining"
 	"github.com/githubnext/gh-cao/server/internal/model"
 	"github.com/githubnext/gh-cao/server/internal/operational"
@@ -99,6 +100,28 @@ type completedNativeProvider struct {
 func (p *completedNativeProvider) Attempt(ctx context.Context, identity collectnative.Identity) (collectnative.Run, error) {
 	p.calls++
 	return p.historicalNativeProvider.Attempt(ctx, identity)
+}
+
+func TestNativeWebhookPreservesProviderOnRunAndControlTasks(t *testing.T) {
+	data := testutil.Postgres(t, t.Context(), "CAO_TEST_POSTGRES_URL", "POSTGRES_URL")
+	queue := nativeEventQueue(t)
+	enrollment := nativeEnrollmentFixture(t, data, queue)
+	if err := enrollment.AddRepositories(t.Context(), 7, []string{"octo/api"}); err != nil {
+		t.Fatal(err)
+	}
+	admitter := Admitter{Enrollment: enrollment, Queue: queue}
+	event := githubwebhook.Delivery{Provider: "relay", Delivery: "original-id", Event: "workflow_run", Payload: []byte(nativeCompletedPayload)}
+	if result, err := admitter.AdmitWebhook(t.Context(), event, time.Hour); err != nil || !result.Enqueued {
+		t.Fatalf("delivery admission: %+v, %v", result, err)
+	}
+	runs, err := queue.LeaseRuns(t.Context(), "runs", 1)
+	if err != nil || len(runs) != 1 || runs[0].Task.Webhook == nil || *runs[0].Task.Webhook != event.Provenance() {
+		t.Fatalf("run provenance lost: %+v, %v", runs, err)
+	}
+	control, err := queue.nativeControlLease(t.Context(), "control", time.Minute)
+	if err != nil || len(control) != 1 || control[0].Task.Webhook == nil || *control[0].Task.Webhook != event.Provenance() {
+		t.Fatalf("control provenance lost: %+v, %v", control, err)
+	}
 }
 
 func TestNativeCompletedWebhookRefreshesHistoricalAttemptWithoutLegacyTasks(t *testing.T) {

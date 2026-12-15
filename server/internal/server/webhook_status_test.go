@@ -84,7 +84,7 @@ func TestWebhookStatusProductionSQLQuery(t *testing.T) {
 	app.database = database
 	for i := 0; i < 2; i++ {
 		request, err := simulator.SignedRequest(t.Context(), "http://127.0.0.1/api/github/webhook",
-			string(app.webhookSecret), simulator.Delivery{ID: "sql-ping", Event: "ping", Payload: json.RawMessage(`{}`)})
+			simulatorWebhookSecret, simulator.Delivery{ID: "sql-ping", Event: "ping", Payload: json.RawMessage(`{}`)})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -116,6 +116,8 @@ func TestWebhookStatusProductionSQLQuery(t *testing.T) {
 	}
 }
 
+const simulatorWebhookSecret = "simulator-webhook-secret-for-tests"
+
 func newWebhookStatusApp(t *testing.T) (*App, *memory.Store) {
 	t.Helper()
 	store, err := memory.New(memory.Config{})
@@ -133,7 +135,7 @@ func newWebhookStatusApp(t *testing.T) (*App, *memory.Store) {
 		Leases: services.Leases, Deliveries: services.Deliveries, Metrics: services.IngestionMetrics,
 	}
 	return &App{
-		services: services, accessToken: testAccessToken, webhookSecret: []byte("simulator-webhook-secret"),
+		services: services, accessToken: testAccessToken, webhookProviders: webhookProviders{{ID: "github", Secret: simulatorWebhookSecret}},
 		reconciler: &Collector{admitter: collect.Admitter{
 			Enrollment: collect.Enrollment{Metadata: services.Collection, Leases: services.Leases}, Queue: queue,
 		}},
@@ -173,17 +175,26 @@ func TestWebhookRegisteredRouteValidatesSimulatorPing(t *testing.T) {
 		want         int
 	}{
 		{"invalid_signature", "incorrect-secret", nil, http.StatusUnauthorized},
-		{"tampered_body", string(app.webhookSecret), func(r *http.Request) {
+		{"tampered_body", simulatorWebhookSecret, func(r *http.Request) {
 			r.Body = io.NopCloser(strings.NewReader(`{"hook_id":2}`))
 		}, http.StatusUnauthorized},
-		{"missing_delivery", string(app.webhookSecret), func(r *http.Request) {
+		{"missing_delivery", simulatorWebhookSecret, func(r *http.Request) {
 			r.Header.Del("X-GitHub-Delivery")
 		}, http.StatusBadRequest},
-		{"missing_event", string(app.webhookSecret), func(r *http.Request) {
+		{"oversized_delivery", simulatorWebhookSecret, func(r *http.Request) {
+			r.Header.Set("X-GitHub-Delivery", strings.Repeat("a", 513))
+		}, http.StatusBadRequest},
+		{"invalid_utf8_delivery", simulatorWebhookSecret, func(r *http.Request) {
+			r.Header.Set("X-GitHub-Delivery", "relay-\xff")
+		}, http.StatusBadRequest},
+		{"ambiguous_delivery", simulatorWebhookSecret, func(r *http.Request) {
+			r.Header.Add("X-GitHub-Delivery", "another-id")
+		}, http.StatusBadRequest},
+		{"missing_event", simulatorWebhookSecret, func(r *http.Request) {
 			r.Header.Del("X-GitHub-Event")
 		}, http.StatusBadRequest},
-		{"registration_ping", string(app.webhookSecret), nil, http.StatusAccepted},
-		{"duplicate_ping", string(app.webhookSecret), nil, http.StatusAccepted},
+		{"registration_ping", simulatorWebhookSecret, nil, http.StatusAccepted},
+		{"duplicate_ping", simulatorWebhookSecret, nil, http.StatusAccepted},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			request, err := simulator.SignedRequest(t.Context(), "http://127.0.0.1/api/github/webhook", test.secret, delivery)
@@ -209,8 +220,8 @@ func TestWebhookRegisteredRouteValidatesSimulatorPing(t *testing.T) {
 		})
 	}
 	status := readWebhookStatus(t, handler)
-	if status.Received != 6 || status.Verified != 4 || status.Accepted != 2 ||
-		status.Rejected != 4 || status.Failed != 0 || status.Duplicates != 1 || status.Pings != 2 {
+	if status.Received != 9 || status.Verified != 7 || status.Accepted != 2 ||
+		status.Rejected != 7 || status.Failed != 0 || status.Duplicates != 1 || status.Pings != 2 {
 		t.Fatalf("incorrect simulator ping counters: %+v", status)
 	}
 	for _, timestamp := range []string{status.LastReceivedAt, status.LastAcceptedAt, status.LastPingAt} {
@@ -237,7 +248,7 @@ func TestWebhookStatusTracksConcurrentSimulatorDeliveries(t *testing.T) {
 	result, err := (simulator.Scenario{
 		Name: "webhook-live-counters", Repositories: 4, EventsPerRepository: 6,
 		Seed: 17, DuplicateEvery: 3,
-	}).Deliver(t.Context(), server.Client(), server.URL+"/api/github/webhook", string(app.webhookSecret), 8)
+	}).Deliver(t.Context(), server.Client(), server.URL+"/api/github/webhook", simulatorWebhookSecret, 8)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -258,7 +269,7 @@ func TestWebhookStatusCountsFailuresAndSurvivesStoreOutage(t *testing.T) {
 			want, configured, verified := http.StatusServiceUnavailable, true, int64(0)
 			switch test {
 			case "missing_secret":
-				app.webhookSecret = nil
+				app.webhookProviders = nil
 				configured = false
 			case "missing_reconciler":
 				app.reconciler = nil
@@ -272,7 +283,7 @@ func TestWebhookStatusCountsFailuresAndSurvivesStoreOutage(t *testing.T) {
 				delivery.Payload = bytes.Repeat([]byte(" "), (10<<20)+1)
 				want = http.StatusBadRequest
 			}
-			request, err := simulator.SignedRequest(t.Context(), "http://127.0.0.1/api/github/webhook", "simulator-webhook-secret", delivery)
+			request, err := simulator.SignedRequest(t.Context(), "http://127.0.0.1/api/github/webhook", simulatorWebhookSecret, delivery)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -301,7 +312,7 @@ func TestWebhookStatusShowsInFlightDelivery(t *testing.T) {
 	app, _ := newWebhookStatusApp(t)
 	handler := app.Handler()
 	delivery := simulator.Delivery{ID: "in-flight-ping", Event: "ping", Payload: json.RawMessage(`{}`)}
-	request, err := simulator.SignedRequest(t.Context(), "http://127.0.0.1/api/github/webhook", string(app.webhookSecret), delivery)
+	request, err := simulator.SignedRequest(t.Context(), "http://127.0.0.1/api/github/webhook", simulatorWebhookSecret, delivery)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -358,6 +369,119 @@ func TestWebhookStatusAuthorizationAndProcessIsolation(t *testing.T) {
 	}
 }
 
+func TestWebhookProvidersAuthenticateAndDeduplicateConcurrently(t *testing.T) {
+	env := map[string]string{
+		"CAO_GITHUB_WEBHOOK_SECRET":        strings.Repeat("g", 32),
+		"CAO_WEBHOOK_PROVIDERS":            "east,west",
+		"CAO_WEBHOOK_PROVIDER_EAST_SECRET": strings.Repeat("e", 32),
+		"CAO_WEBHOOK_PROVIDER_WEST_SECRET": strings.Repeat("w", 32),
+	}
+	var config Config
+	if err := config.ApplyWebhookEnvironment(func(key string) string { return env[key] }); err != nil {
+		t.Fatal(err)
+	}
+	app, _ := newWebhookStatusApp(t)
+	var err error
+	app.webhookProviders, err = config.webhookProviders()
+	if err != nil {
+		t.Fatal(err)
+	}
+	handler := app.Handler()
+	const endpoint = "http://127.0.0.1/api/github/webhook"
+	delivery := simulator.Delivery{ID: "same-id", Event: "ping", Payload: json.RawMessage(`{"provider":"forged"}`)}
+	observed := make(chan GitHubWebhook, 6)
+	_, err = app.Webhooks().Register("audit", githubwebhook.ListenerFunc(
+		func(_ context.Context, event GitHubWebhook) (githubwebhook.Outcome, error) {
+			observed <- event
+			return githubwebhook.Outcome{Duplicate: true, Fields: map[string]any{"provider": "forged"}}, nil
+		}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, test := range []struct {
+		secret          string
+		secondSignature bool
+	}{
+		{"unknown", false},
+		{env["CAO_GITHUB_WEBHOOK_SECRET"], true},
+	} {
+		request, err := simulator.SignedRequest(t.Context(), endpoint, test.secret, delivery)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if test.secondSignature {
+			request.Header.Add("X-Hub-Signature-256", request.Header.Get("X-Hub-Signature-256"))
+		}
+		response := httptest.NewRecorder()
+		handler.ServeHTTP(response, request)
+		if response.Code != http.StatusUnauthorized || len(observed) != 0 {
+			t.Fatal("unverified delivery reached a listener or was not rejected")
+		}
+	}
+	t.Run("send", func(t *testing.T) {
+		for id, secret := range map[string]string{
+			"github": env["CAO_GITHUB_WEBHOOK_SECRET"],
+			"east":   env["CAO_WEBHOOK_PROVIDER_EAST_SECRET"],
+			"west":   env["CAO_WEBHOOK_PROVIDER_WEST_SECRET"],
+		} {
+			t.Run(id, func(t *testing.T) {
+				t.Parallel()
+				for _, duplicate := range []bool{false, true} {
+					request, err := simulator.SignedRequest(t.Context(), endpoint, secret, delivery)
+					if err != nil {
+						t.Fatal(err)
+					}
+					request.Header.Set("X-Webhook-Provider", "forged")
+					response := httptest.NewRecorder()
+					handler.ServeHTTP(response, request)
+					var ack map[string]any
+					if response.Code != http.StatusAccepted || json.Unmarshal(response.Body.Bytes(), &ack) != nil ||
+						ack["provider"] != id || ack["duplicate"] != duplicate {
+						t.Fatalf("unexpected acknowledgement: HTTP %d %s", response.Code, response.Body.String())
+					}
+				}
+			})
+		}
+	})
+	close(observed)
+	counts := map[string]int{}
+	for event := range observed {
+		if event.Delivery != delivery.ID || event.Event != delivery.Event || !bytes.Equal(event.Payload, delivery.Payload) {
+			t.Fatal("listener did not receive the original delivery")
+		}
+		counts[event.Provider]++
+	}
+	if counts["github"] != 2 || counts["east"] != 2 || counts["west"] != 2 {
+		t.Fatalf("listener provenance: %v", counts)
+	}
+}
+
+func TestWebhookProviderConfigurationFailsClosed(t *testing.T) {
+	secret := strings.Repeat("s", 32)
+	for _, test := range []struct{ ids, github, relay string }{
+		{"github", secret, ""},
+		{"bad_id", secret, ""},
+		{"relay,", secret, strings.Repeat("t", 32)},
+		{"relay,relay", "", secret},
+		{"relay", secret, secret},
+		{"relay", secret, ""},
+		{"relay", secret, "short"},
+		{"relay", secret, strings.Repeat(" ", 32)},
+		{"a,b,c,d,e,f,g,h,i", "", ""},
+	} {
+		env := map[string]string{
+			"CAO_GITHUB_WEBHOOK_SECRET":         test.github,
+			"CAO_WEBHOOK_PROVIDERS":             test.ids,
+			"CAO_WEBHOOK_PROVIDER_RELAY_SECRET": test.relay,
+		}
+		var config Config
+		if err := config.ApplyWebhookEnvironment(func(key string) string { return env[key] }); err == nil ||
+			strings.Contains(err.Error(), secret) || config.WebhookSecret != "" || len(config.WebhookProviders) != 0 {
+			t.Fatalf("invalid webhook configuration %q accepted or leaked secrets", test.ids)
+		}
+	}
+}
+
 func TestWebhookServiceFansOutToRegisteredListeners(t *testing.T) {
 	app, _ := newWebhookStatusApp(t)
 	handler := app.Handler()
@@ -377,7 +501,7 @@ func TestWebhookServiceFansOutToRegisteredListeners(t *testing.T) {
 	deliver := func(id string) *httptest.ResponseRecorder {
 		t.Helper()
 		request, err := simulator.SignedRequest(t.Context(), "http://127.0.0.1/api/github/webhook",
-			string(app.webhookSecret), simulator.Delivery{ID: id, Event: "ping", Payload: json.RawMessage(`{}`)})
+			simulatorWebhookSecret, simulator.Delivery{ID: id, Event: "ping", Payload: json.RawMessage(`{}`)})
 		if err != nil {
 			t.Fatal(err)
 		}

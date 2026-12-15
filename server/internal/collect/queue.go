@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/githubnext/gh-cao/server/internal/githubwebhook"
 	"github.com/githubnext/gh-cao/server/internal/logger"
 	"github.com/githubnext/gh-cao/server/internal/operational"
 )
@@ -44,6 +45,8 @@ type Task struct {
 	Scope            *ScopeChange `json:"scope,omitempty"`
 	Traceparent      string       `json:"traceparent,omitempty"`
 	ScopeEpoch       int64        `json:"scopeEpoch,omitempty"`
+
+	Webhook *githubwebhook.Provenance `json:"webhook,omitempty"`
 }
 
 type ScopeChange struct {
@@ -89,6 +92,8 @@ type RunTask struct {
 	// Failures counts processing failures, never GitHub run attempts.
 	Failures  int       `json:"failures,omitempty"`
 	NotBefore time.Time `json:"notBefore,omitempty"`
+
+	Webhook *githubwebhook.Provenance `json:"webhook,omitempty"`
 }
 
 // Lease is a task delivered to one consumer and not yet acknowledged.

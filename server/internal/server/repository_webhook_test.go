@@ -33,7 +33,7 @@ func TestSignedRepositoryLifecycleQueuesEveryTransition(t *testing.T) {
 		t.Fatal(err)
 	}
 	queue := collect.Queue{Tasks: store, Admission: store, Metadata: store, Leases: store, Deliveries: store, Metrics: store}
-	app := &App{services: store.OperationalServices(), webhookSecret: []byte("repository-webhook-test"),
+	app := &App{services: store.OperationalServices(), webhookProviders: webhookProviders{{ID: "github", Secret: simulatorWebhookSecret}},
 		reconciler: &Collector{admitter: collect.Admitter{Enrollment: enrollment, Queue: queue}}}
 	actions := []string{"created", "archived", "unarchived", "renamed", "transferred", "deleted"}
 	for i, action := range actions {
@@ -41,7 +41,7 @@ func TestSignedRepositoryLifecycleQueuesEveryTransition(t *testing.T) {
 		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/github/webhook", strings.NewReader(body))
 		req.Header.Set("X-GitHub-Event", "repository")
 		req.Header.Set("X-GitHub-Delivery", fmt.Sprintf("repository-%d", i))
-		mac := hmac.New(sha256.New, app.webhookSecret)
+		mac := hmac.New(sha256.New, []byte(simulatorWebhookSecret))
 		_, _ = mac.Write([]byte(body))
 		req.Header.Set("X-Hub-Signature-256", "sha256="+hex.EncodeToString(mac.Sum(nil)))
 		response := httptest.NewRecorder()

@@ -17,7 +17,7 @@ func nativeDoctorEnvironment() map[string]string {
 		"CAO_COLLECT_PRIVATE_KEY":             "configured-not-read",
 		"CAO_COLLECT_CONTROL_REPOSITORY":      "octo/control",
 		"CAO_COLLECT_NATIVE_INVENTORY_DIGEST": strings.Repeat("a", 64),
-		"CAO_GITHUB_WEBHOOK_SECRET":           "configured-not-read",
+		"CAO_GITHUB_WEBHOOK_SECRET":           strings.Repeat("s", 32),
 	}
 }
 
@@ -36,6 +36,24 @@ func TestNativeDoctorDoesNotRequireLegacyFilesOrExecutables(t *testing.T) {
 	}
 	if check := d.checkCollectionStorage(t.Context()); check.Status != StatusFail || !strings.Contains(check.Summary, "PostgreSQL") {
 		t.Fatalf("native collection accepted a missing PostgreSQL store: %+v", check)
+	}
+}
+
+func TestNativeDoctorValidatesRelayWithoutDirectGitHubSecret(t *testing.T) {
+	values := nativeDoctorEnvironment()
+	delete(values, "CAO_GITHUB_WEBHOOK_SECRET")
+	values["CAO_WEBHOOK_PROVIDERS"] = "relay"
+	d := Doctor{Getenv: func(name string) string { return values[name] }}
+	if check := d.checkCollectionSettings(t.Context()); check.Status != StatusFail {
+		t.Fatal("doctor accepted a missing provider secret")
+	}
+	values["CAO_WEBHOOK_PROVIDER_RELAY_SECRET"] = strings.Repeat("r", 31) + "\n"
+	if check := d.checkCollectionSettings(t.Context()); check.Status != StatusPass {
+		t.Fatalf("doctor rejected relay-only collection: %s", check.Summary)
+	}
+	values["CAO_GITHUB_WEBHOOK_SECRET"] = strings.Repeat(" ", 32)
+	if check := d.checkCollectionSettings(t.Context()); check.Status != StatusFail {
+		t.Fatal("doctor ignored an explicitly configured blank GitHub secret")
 	}
 }
 
