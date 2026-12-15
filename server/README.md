@@ -302,11 +302,18 @@ errors and no query/refresh response exceeding 15 seconds.
 redacted native debug logs, browser diagnostics, and desktop/mobile screenshots.
 The local-platforms PR job runs this gate on a separate fresh PostgreSQL service
 from the cold-start test and uploads those artifacts.
-To diagnose real ingestion, start the native dashboard with
-`DEBUG=cao:dashboard:ingest-stream,cao:ingest`. Logs identify publication mode,
-elapsed milliseconds, revision, ownership-conflict collection, snapshot failure
-stage and PostgreSQL SQLSTATE/table/constraint, never raw rows, error details,
-connection URLs or access capabilities.
+
+To troubleshoot a failed local refresh, start `gh cao dashboard` with
+`DEBUG=cao:dashboard:ingest-stream,cao:ingest` and check stderr. A line with
+`mode="snapshot" reason="conflicting output lifecycle replacement evidence"`
+means the full refresh contradicted retained safe-output evidence. The previous
+revision remains available. This can also happen when a `run-bundles` update
+triggers a full refresh.
+
+Logs include elapsed milliseconds, revision, ownership-conflict collection,
+snapshot failure stage and PostgreSQL SQLSTATE/table/constraint. The conflict
+reason is fixed text. Logs omit raw rows, arbitrary error messages, connection
+URLs and access capabilities.
 
 ### Generated company workloads
 
