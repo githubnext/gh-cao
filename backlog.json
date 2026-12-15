@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "49633919511",
+  "run_id": "49645939720",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "Calibrated successful post-first UAS request cache reads only. Incremental API inventory unchanged after repository-run projection merge. Prefer API-surface next run.",
+  "last_kind": "api-surface",
+  "notes": "Added historical safe-output PR list without changing the synthetic population. Prefer realism next; PR publication count remains blocked on a representative PR-capable cohort.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -535,10 +535,12 @@
       "id": "repository-pull-list",
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/pulls",
-      "status": "todo",
+      "status": "done",
       "priority": 50,
-      "evidence": "Generic repository fallback, no paginated pull-request list.",
-      "pr": null
+      "evidence": "Previously returned 404. List reproduces all 624 exact synthetic PRs in 7,207 successful attempts; quantiles unchanged. Existing pull-permission probe consumes per_page=1. General PR filters and lifecycle data remain unsupported.",
+      "pr": "[simulator-realism] List historical safe-output pull requests in the simulator",
+      "run_id": "49645939720",
+      "outcome": "proposed"
     },
     {
       "id": "repository-run-list-shape",
@@ -762,9 +764,10 @@
       "title": "Validate PR publication probability by workflow cohort",
       "status": "blocked",
       "priority": 82,
-      "evidence": "Zero deliveries on 53 successful attempts; one-sided exact 95% upper bound 5.5%, assuming independent attempts. Synthetic p95 is 1. Relative error from observed zero is undefined; require a representative PR-capable cohort.",
+      "evidence": "0 deliveries across 77 eligible successes (53 retained + 24 new); one-sided exact 95% upper bound 3.8% under independence. Synthetic p95=1 vs observed 0. Need representative PR-capable cohorts before retuning a boundary estimate.",
       "pr": null,
-      "run_id": "48006710575"
+      "run_id": "49645939720",
+      "outcome": "blocked"
     },
     {
       "id": "org-actions-variable-list",

@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "643771182099082ec538a1362c1131145132e0ae",
-  "run_id": "49633919511",
+  "source_sha": "3a0499f4799f775693278bb6b182b244f99318af",
+  "run_id": "49645939720",
   "outcome": "proposed",
-  "scan": "Used GitHub compare against previous inventory source because the checkout is shallow. CLI ingest changes affect conflict reporting, not GitHub calls. Merged repository-wide Actions page parity is now on base. No new or removed provider routes in this run; usage ZIP keeps its UAS shape with retuned cache-read values.",
+  "scan": "Compared recorded base with this checkout via GitHub compare (shallow checkout). CLI collection/hydration changes do not add provider routes; the prior UAS cache-read calibration does not change artifact shape. Pull listing was absent on the base SHA; the inventory entry describes this pending proposal.",
   "common_http": {
     "faults": [
       "healthy",
@@ -512,12 +512,17 @@
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/pulls",
-      "status": "missing",
+      "status": "partial",
       "consuming_sources": [
         "server/internal/server/actions_auth.go"
       ],
-      "coverage": "Generic repository fallback, no paginated pull-request list.",
-      "backlog_id": "repository-pull-list"
+      "coverage": "Returns a paginated JSON array of existing historical safe-output PRs. Supports state=open/all/closed (closed empty), sort=created/updated, direction, page and per_page (default 30, max 100), enterprise next Link, conditional ETag/304 and shared core quotas and scenario faults. Unsupported filters, sorts and writes return explicit errors. No general PR history, head/base projection, or merge/closure state.",
+      "backlog_id": "repository-pull-list",
+      "simulator_sources": [
+        "server/internal/simulator/api.go",
+        "server/internal/simulator/history_pulls.go",
+        "server/internal/simulator/history_safe_output.go"
+      ]
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/issues/{number}/timeline",

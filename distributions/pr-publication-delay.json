@@ -5,8 +5,8 @@
   "family": null,
   "parameters": {},
   "goodness_of_fit": null,
-  "run_id": "48006710575",
-  "outcome": "proposed",
+  "run_id": "49645939720",
+  "outcome": "no-change",
   "fitted_at": "2026-12-08T07:12:05+00:00",
   "source_repositories": [
     "github/gh-aw"
@@ -15,10 +15,23 @@
   "notes": "No observed PR deliveries; no timing fit. Synthetic PRs reuse the existing event clock.",
   "retained_window_union": [],
   "simulator": {
-    "sample_size": 335,
+    "sample_size": 624,
     "quantiles": {
-      "p50": 138235,
-      "p95": 528397.2
-    }
+      "p5": 257680,
+      "p25": 339575,
+      "p50": 416696,
+      "p75": 540777,
+      "p95": 845680
+    },
+    "unit": "ms",
+    "reference": "Run creation to publication; before and after identical."
+  },
+  "latest_observation": {
+    "evidence_window": {
+      "start": "2026-12-15T15:00:00Z",
+      "end": "2026-12-15T21:00:00Z",
+      "basis": "Outward-rounded UTC creation hours; successful completed attempts with matching Actions and gh-aw summary identity, a safe-output receipt and matching v1 UAS safe-output results."
+    },
+    "sample_size": 0
   }
 }

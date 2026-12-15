@@ -1,0 +1,61 @@
+{
+  "id": "repository-pull-list",
+  "kind": "api-surface",
+  "title": "List historical safe-output pull requests in the simulator",
+  "status": "done",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] List historical safe-output pull requests in the simulator",
+  "run_id": "49645939720",
+  "coverage": "Returns a paginated JSON array of existing historical safe-output PRs. Supports state=open/all/closed (closed empty), sort=created/updated, direction, page and per_page (default 30, max 100), enterprise next Link, conditional ETag/304 and shared core quotas and scenario faults. Unsupported filters, sorts and writes return explicit errors. No general PR history, head/base projection, or merge/closure state.",
+  "measured": {
+    "successful_attempts": 7207,
+    "publications": 624,
+    "publication_fraction": 0.086582,
+    "count_quantiles": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 0,
+      "p95": 1
+    },
+    "delay_ms_quantiles": {
+      "p5": 257680,
+      "p25": 339575,
+      "p50": 416696,
+      "p75": 540777,
+      "p95": 845680
+    },
+    "baseline": "Exact PR GET, since list returned 404 before the change.",
+    "goodness_of_fit": {
+      "method": "max absolute quantile difference, previous projection vs list",
+      "value": 0
+    },
+    "same_objects": 624
+  },
+  "evidence": {
+    "source_repositories": [
+      "github/gh-aw"
+    ],
+    "evidence_window": {
+      "start": "2026-12-15T15:00:00Z",
+      "end": "2026-12-15T21:00:00Z",
+      "basis": "Outward-rounded UTC creation hours; successful completed attempts with matching Actions and gh-aw summary identity, a safe-output receipt and matching v1 UAS safe-output results."
+    },
+    "sample_size": 24,
+    "category_counts": {
+      "0": 24
+    },
+    "summarized_attempts": 36
+  },
+  "goodness_of_fit": {
+    "method": "max absolute quantile difference, previous projection vs list",
+    "value": 0
+  },
+  "history": [
+    {
+      "run_id": "49645939720",
+      "outcome": "proposed"
+    }
+  ],
+  "validation": "gofmt, Go vet, requested Go test suites, focused distribution and HTTP tests, scoped golangci-lint format and lint."
+}
