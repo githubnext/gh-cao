@@ -1,31 +1,7 @@
 {
   "source_sha": "e23df40554c922b619bbef4d6a543db8744de35d",
-  "next_category": "dependency installation and caching",
+  "next_category": "Astro documentation generation",
   "evaluations": [
-    {
-      "evaluated_at": "2026-12-14T14:21:58Z",
-      "worker_run_id": "49307164424",
-      "correlation_id": "49306197164-6127",
-      "category": "dependency installation and caching",
-      "evidence_run_ids": [
-        "49220111706",
-        "49197324037",
-        "49196875470",
-        "49071808102",
-        "48995000705",
-        "48992077957",
-        "48987408060",
-        "48987363378",
-        "48955669657",
-        "48955561703",
-        "48946222763",
-        "48936473387",
-        "48935880548",
-        "48901527734"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged since 2026-12-14T12:28:07Z). Window 49220111706 .. 48901527734 (latest 20 completed docs.yml runs; 14 success; cancelled excluded 49197208844, 49197081810, ..."
-    },
     {
       "evaluated_at": "2026-12-14T14:39:49Z",
       "worker_run_id": "49310860803",
@@ -753,6 +729,31 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; source e23df40 = HEAD = source_sha; compare bafb258...e23df40 = 1 commit, 9 files, no docs.yml trigger path; window 49371757970 .. 48936473387 unchanged: 15 success, 5 cancelled excluded, 0 failures, no in-progress run; queued 37642403569 stale since 2026-10-07, outside window. Queue median 4 s (p90 678; 5 of 15 successes >60 s, each behind an in-progress documentation-pages run; latency only, not execution). Exec median 655 s (p90 1093); 15 pct gate 98.25 s unmet. 0 avoidable pushes: every window head matches a trigger path (bafb258 package.json, 1eb4a02 dashboard/site/**, 620a631 docs/**). cancel-in-progress stays rejected (deploy safety, freshness; median saving 0 s). #22341 OPEN duplicate (updatedAt 2026-12-09T00:56:44Z, 0 comments), not re-proposed.)"
+    },
+    {
+      "evaluated_at": "2026-12-15T00:40:28Z",
+      "worker_run_id": "49430390786",
+      "correlation_id": "49429648759-6157",
+      "category": "dependency installation and caching",
+      "evidence_run_ids": [
+        "49371757970",
+        "49352870989",
+        "49352343314",
+        "49220111706",
+        "49197324037",
+        "49196875470",
+        "49071808102",
+        "48995000705",
+        "48992077957",
+        "48987408060",
+        "48987363378",
+        "48955669657",
+        "48955561703",
+        "48946222763",
+        "48936473387"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (dependency installation and caching; verdict unchanged since 2026-12-14T22:36:00Z). Source e23df40 = HEAD = source_sha; docs.yml unchanged since 0af9724 (2026-12-04); window 49371757970..48936473387 unchanged (20 completed: 15 success, 5 cancelled excluded 49352551716, 49352433891, 49197208844, 49197081810, 49197010658; 0 failures; no in-progress or newer docs.yml run). Recomputed from stored run_timings rows: setup-node median 3 s, install 11 s, post-node 0 s, setup-go 8 s, Playwright median 38 s (p90 646, max 1373, cause unattributed; job logs 403 DIFC). Dependency sum median 62 s = 9.5 pct of exec median 655 s; 60 s gate needs unsafe whole-phase removal; 15 pct gate 98.25 s unmet. Root cache node-cache-Linux-x64-npm-b43f8e33 present (lastAccessed 2026-12-14T23:58Z); dashboard lock outside cache key is immaterial at install median 11 s. No actionable change."
     }
   ],
   "docs_cache_model": {
@@ -1533,9 +1534,9 @@
     "note": "Corrects the 0-of-16 avoidable-rebuild wording: d7200f9 (46083736881) matched only */aw.yml; no shared/** push in window; e895f23 matched package.json and docs/** (build-consumed). Run-level createdAt equals startedAt for waiting runs, so queue must be measured as run created to build job started, not run-level startedAt."
   },
   "compaction": {
-    "at": "2026-12-14T22:36:00Z",
-    "worker_run_id": "49409804867",
-    "note": "kept newest 30 evaluations (dropped 2026-12-14T12:28:07Z)"
+    "at": "2026-12-15T00:40:28Z",
+    "worker_run_id": "49430390786",
+    "note": "kept newest 30 evaluations (dropped 2026-12-14T14:21:58Z)"
   },
   "live_entry_last_accessed": "2026-12-03T14:23:40Z (gh cache list at worker 47125580570; main key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B)",
   "avoidable_rebuild_resolution": {
@@ -1667,9 +1668,9 @@
     "verdict": "not actionable (unchanged verdict): window 49371757970 .. 48936473387; queue median 4 p90 678; exec median 655 p90 1093; 15 pct gate 98.25 s unmet; 0 avoidable (bafb258, 1eb4a02, 620a631 trigger-matched); cancel-in-progress rejected; #22341 OPEN duplicate"
   },
   "dependency_cycle_latest": {
-    "evaluated_at": "2026-12-14T22:36:00Z",
-    "worker_run_id": "49409804867",
-    "correlation_id": "49408814773-6152",
+    "evaluated_at": "2026-12-15T00:40:28Z",
+    "worker_run_id": "49430390786",
+    "correlation_id": "49429648759-6157",
     "source_sha": "e23df40",
     "window": "49371757970 .. 48936473387 (unchanged)",
     "n": 15,
