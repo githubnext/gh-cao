@@ -20,9 +20,11 @@ model RebuildStatus {
   counts?: Record<int32>;
 }
 @jsonSchema
-@example(#{accepted: true, duplicate: true})
+@example(#{accepted: true, provider: "github", duplicate: true})
 model WebhookAcknowledgement {
   accepted: true;
+  /** Configured identity of the unique signing provider, not a payload claim. */
+  provider: string;
   duplicate?: boolean;
   ignored?: boolean;
   reason?: string;
@@ -191,11 +193,11 @@ namespace Operations {
     { @header contentType: "application/x-ndjson; charset=utf-8"; @header cacheControl: "no-store"; @body body: string } |
     BadRequest | Unauthorized | Forbidden | NotFound | TooManyRequests | Unavailable;
 
-  /** Public signed GitHub delivery (maximum 10 MiB); validated with HMAC-SHA256 over the raw body. Repository created, deleted, archived and unarchived deliveries durably queue repository lifecycle updates; a successful acknowledgement does not mean the database update has completed. Never use dashboard bearer/session credentials for webhook authentication. The body is a GitHub event-specific JSON object. */
+  /** Public GitHub-compatible delivery (maximum 10 MiB). Exactly one configured provider must authenticate the raw body with HMAC-SHA256. Delivery IDs are scoped to that provider. Repository created, deleted, archived and unarchived deliveries durably queue repository lifecycle updates; a successful acknowledgement does not mean the database update has completed. Never use dashboard bearer/session credentials for webhook authentication. The body is a GitHub event-specific JSON object. */
   @route("/api/github/webhook")
   @post op webhook(
     @header("X-Hub-Signature-256") signature: string,
-    @header("X-GitHub-Delivery") delivery: string,
+    @header("X-GitHub-Delivery") @maxLength(512) delivery: string,
     @header("X-GitHub-Event") event: string,
     @body payload: JsonObject
   ): { @statusCode code: 202; @body body: WebhookAcknowledgement } |

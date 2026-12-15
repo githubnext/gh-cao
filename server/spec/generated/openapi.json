@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "CAO dashboard server",
-    "version": "4.4.0",
+    "version": "4.5.0",
     "description": "The Go dashboard server HTTP contract. Local mode uses a loopback bearer capability; hosted mode uses an authorized GitHub OAuth session and X-CSRF-Token on protected mutations. The optional MCP HTTP transport is covered, but its protocol messages and tool schemas are owned by the MCP contract; dashboard static assets are outside this contract."
   },
   "tags": [
@@ -934,7 +934,7 @@
     "/api/github/webhook": {
       "post": {
         "operationId": "Operations_webhook",
-        "description": "Public signed GitHub delivery (maximum 10 MiB); validated with HMAC-SHA256 over the raw body. Repository created, deleted, archived and unarchived deliveries durably queue repository lifecycle updates; a successful acknowledgement does not mean the database update has completed. Never use dashboard bearer/session credentials for webhook authentication. The body is a GitHub event-specific JSON object.",
+        "description": "Public GitHub-compatible delivery (maximum 10 MiB). Exactly one configured provider must authenticate the raw body with HMAC-SHA256. Delivery IDs are scoped to that provider. Repository created, deleted, archived and unarchived deliveries durably queue repository lifecycle updates; a successful acknowledgement does not mean the database update has completed. Never use dashboard bearer/session credentials for webhook authentication. The body is a GitHub event-specific JSON object.",
         "parameters": [
           {
             "name": "X-Hub-Signature-256",
@@ -949,7 +949,8 @@
             "in": "header",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 512
             }
           },
           {
@@ -8600,7 +8601,8 @@
       "WebhookAcknowledgement": {
         "type": "object",
         "required": [
-          "accepted"
+          "accepted",
+          "provider"
         ],
         "properties": {
           "accepted": {
@@ -8608,6 +8610,10 @@
             "enum": [
               true
             ]
+          },
+          "provider": {
+            "type": "string",
+            "description": "Configured identity of the unique signing provider, not a payload claim."
           },
           "duplicate": {
             "type": "boolean"
@@ -8628,6 +8634,7 @@
         "examples": [
           {
             "accepted": true,
+            "provider": "github",
             "duplicate": true
           }
         ]

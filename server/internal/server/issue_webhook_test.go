@@ -33,7 +33,7 @@ func TestSignedIssueWebhookQueuesDeduplicatedRepositoryRefresh(t *testing.T) {
 		t.Fatal(err)
 	}
 	queue := collect.Queue{Tasks: store, Admission: store, Metadata: store, Leases: store, Deliveries: store, Metrics: store}
-	app := &App{services: store.OperationalServices(), webhookSecret: []byte("test-issue-webhook-secret"),
+	app := &App{services: store.OperationalServices(), webhookProviders: webhookProviders{{ID: "github", Secret: simulatorWebhookSecret}},
 		reconciler: &Collector{admitter: collect.Admitter{
 			Enrollment: enrollment, Queue: queue,
 		}}}
@@ -48,7 +48,7 @@ func TestSignedIssueWebhookQueuesDeduplicatedRepositoryRefresh(t *testing.T) {
 		request.Header.Set("X-GitHub-Event", "issues")
 		request.Header.Set("X-GitHub-Delivery", delivery)
 		if signed {
-			mac := hmac.New(sha256.New, app.webhookSecret)
+			mac := hmac.New(sha256.New, []byte(simulatorWebhookSecret))
 			_, _ = mac.Write([]byte(body))
 			request.Header.Set("X-Hub-Signature-256", "sha256="+hex.EncodeToString(mac.Sum(nil)))
 		}

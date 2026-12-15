@@ -179,7 +179,7 @@ func TestNativeHostedAssemblyRunsWithoutLegacyFilesOrExecutables(t *testing.T) {
 	}
 	payload := []byte(`{"action":"completed","installation":{"id":7},"repository":{"full_name":"octo/api"},
 		"workflow_run":{"id":303,"run_attempt":1,"path":".github/workflows/test.lock.yml","status":"completed"}}`)
-	if result, err := collector.Admit(t.Context(), GitHubWebhook{Event: "workflow_run", Delivery: "native-hosted-completion", Payload: payload}); err != nil || result["queued"] != true {
+	if result, err := collector.Admit(t.Context(), GitHubWebhook{Provider: "github", Event: "workflow_run", Delivery: "native-hosted-completion", Payload: payload}); err != nil || result["queued"] != true {
 		t.Fatalf("native webhook assembly: %+v %v", result, err)
 	}
 	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)

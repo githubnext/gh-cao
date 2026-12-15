@@ -52,7 +52,7 @@ func (a Admitter) enqueueNativeIntent(ctx context.Context, intent Intent, delive
 	if intent.Kind == IntentIgnore {
 		return Admission{Kind: intent.Kind}, nil
 	}
-	task := Task{Repository: intent.Repository, InstallationID: intent.InstallationID, Reason: intent.Reason,
+	task := Task{Webhook: intent.Webhook, Repository: intent.Repository, InstallationID: intent.InstallationID, Reason: intent.Reason,
 		RepositoryID: intent.RepositoryID, Lifecycle: intent.Lifecycle, ValueRefresh: intent.ValueRefresh,
 		InventoryRefresh: intent.Kind == IntentWorkflowRefresh,
 		LifecycleRefresh: intent.Kind == IntentIssueStatus || intent.Kind == IntentOutcome}
@@ -97,7 +97,7 @@ func (a Admitter) enqueueNativeIntent(ctx context.Context, intent Intent, delive
 			if !collectnative.IsAgenticWorkflowPath(intent.WorkflowPath) {
 				return Admission{}, collectnative.ErrIdentity
 			}
-			if _, err := a.Queue.EnqueueRun(ctx, RunTask{Repository: name, InstallationID: intent.InstallationID,
+			if _, err := a.Queue.EnqueueRun(ctx, RunTask{Webhook: intent.Webhook, Repository: name, InstallationID: intent.InstallationID,
 				ScopeEpoch: task.ScopeEpoch, RunID: intent.RunID, Attempt: intent.RunAttempt, Observation: "completed"}); err != nil {
 				return Admission{}, err
 			}

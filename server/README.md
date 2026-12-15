@@ -1892,7 +1892,9 @@ settings:
 | `CAO_GITHUB_ALLOWED_ORGS`, `CAO_GITHUB_ALLOWED_TEAMS` | Explicit authorization policy. |
 | `CAO_GITHUB_LOCAL_USER` | Optional exact developer login for [single-user local OAuth](#local-oauth-without-organization-access); removes organization scopes/checks only on a direct loopback HTTPS listener. Cannot be combined with organization/team/SSO policy. |
 | `CAO_GITHUB_ADMIN_USERS` | Required comma-separated GitHub logins allowed to trigger rebuilds. |
-| `CAO_GITHUB_WEBHOOK_SECRET` | Required GitHub webhook signature secret of at least 32 characters. |
+| `CAO_GITHUB_WEBHOOK_SECRET` | Direct GitHub signing secret. Required unless another [webhook provider](#github-webhook-service) is configured. |
+| `CAO_WEBHOOK_PROVIDERS` | Optional comma-separated IDs of GitHub-compatible signing services. |
+| `CAO_WEBHOOK_PROVIDER_<ID>_SECRET` | Independent signing secret for each listed service. Uppercase its ID and replace hyphens with underscores. |
 | `CAO_SOURCE_DIRECTORY` | Snapshot directory for startup/rebuild; required unless collection or external ingestion is selected. |
 | `CAO_EXTERNAL_INGESTION` | Explicit `true` when a separate ingestion job (for example the local Kubernetes snapshot profile) publishes evidence; excludes source/collector. Default `false`. |
 
@@ -2938,10 +2940,9 @@ repopulated from whichever evidence the selected profile retains.
 Collection separates three concerns that fail differently:
 
 1. **Admission.** The existing `POST /api/github/webhook` endpoint verifies the
-   signature and atomically deduplicates the delivery, applies repository
-   debounce, and appends one task to a Redis stream. A successful response
-   therefore means durable admission. Admission is constant-time and takes no
-   projection lease, so a delivery burst cannot block the endpoint.
+   signature and atomically deduplicates the delivery by provider and delivery
+   ID, applies repository debounce, and queues work in the operational store.
+   Admission takes no projection lease.
    Signed `issues` lifecycle events for enrolled repositories enqueue
    repository collection rather than mutating stored issue entities directly.
    Default-branch `push` events enqueue inventory-only refreshes when added,
@@ -3422,7 +3423,7 @@ IndexedDB ingestion:
 | `GET /api/v1/github-quota/usage` | Administrator-only GitHub API quota usage for the last 24 hours: the peak observed usage of each bucket (App, installation, resource) and the limit-weighted aggregate per 15-minute slot. The same data is the `github-quota-usage` runtime source behind the Ingestion page chart. No credentials are included. |
 | `GET /api/repositories` and `GET /api/repositories/:id` | Return canonical repository objects. |
 | `GET /api/repositories/:id/runs` and `GET /api/workflows/:id/runs` | Return related canonical runs. |
-| `POST /api/github/webhook` | Verify a GitHub delivery and dispatch it to registered webhook listeners (deduplicate and reconcile by default). |
+| `POST /api/github/webhook` | Verify a GitHub-compatible delivery and dispatch it to registered webhook listeners (deduplicate and reconcile by default). |
 | `POST /api/admin/rebuild` | Force a staged full rebuild and atomic activation. |
 | `GET /api/admin/rebuild/status` | Return shared rebuild state for all replicas. |
 
@@ -3431,6 +3432,31 @@ excludes `/api/` so query results and event streams are never placed in browser
 caches.
 
 #### GitHub webhook service
+
+Hosted receivers and local collection can accept GitHub and multiple third-party
+services concurrently on `POST /api/github/webhook`. For example, set
+`CAO_WEBHOOK_PROVIDERS=relay-east,relay-west` and inject
+`CAO_WEBHOOK_PROVIDER_RELAY_EAST_SECRET` and `CAO_WEBHOOK_PROVIDER_RELAY_WEST_SECRET`
+from the deployment secret manager. Keep `CAO_GITHUB_WEBHOOK_SECRET` to accept
+direct GitHub deliveries too, or omit it for relay-only intake. Restart all
+receivers with the same configuration. Go hosts use `Config.WebhookProviders`
+alongside the optional `Config.WebhookSecret`.
+
+Use stable IDs matching `[a-z][a-z0-9-]{0,31}`; `github` is reserved. Each
+signer needs a distinct nonblank secret of at least 32 bytes. The limit is eight
+signers total. Each service must send the original GitHub event schema,
+`X-GitHub-Event`, `X-GitHub-Delivery` (up to 512 bytes), and its own
+`X-Hub-Signature-256` (`sha256=` plus the hex HMAC-SHA256 of the raw body).
+Only a unique signature match identifies the provider. A relay that simply
+forwards GitHub's signature cannot be distinguished from GitHub.
+
+The `202` response includes `provider`. Listeners and newly enqueued tasks keep
+the verified provider and original delivery ID. Retries deduplicate within a
+provider; repository debounce and run coalescing still apply across providers
+and retain the first task's origin. Signers supply hints, not enrollment or
+collection authority. GitHub App delivery recovery does not replay a relay's
+own delivery history. This configuration does not affect the standalone
+workflow-dispatch gateway.
 
 The webhook route only authenticates the delivery (body cap, HMAC, delivery and
 event headers) and then calls the pluggable `githubwebhook.Service`
@@ -3442,8 +3468,8 @@ the returned handle's `Unregister()` or `Service.Unregister(name)`.
 
 Every listener receives every verified delivery in registration order. A
 listener failure fails the response with `503` (or the listener's specific
-status) after the remaining listeners have run, so GitHub redelivers;
-listeners must therefore be idempotent by delivery ID. The acknowledgement
+status) after the remaining listeners have run, so the sender can retry;
+listeners must therefore be idempotent by `delivery.Provenance().Key()`. The acknowledgement
 reports `duplicate` only when every listener reports a duplicate. With no
 listeners, the route returns `503` and webhook status reports
 `configured: false`. Registering a listener grants no credentials, policy, or

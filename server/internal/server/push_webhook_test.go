@@ -26,7 +26,7 @@ func TestSignedPushQueuesIndependentValueAndInventoryRefreshes(t *testing.T) {
 		t.Fatal(err)
 	}
 	queue := collect.Queue{Tasks: store, Admission: store, Metadata: store, Leases: store, Deliveries: store, Metrics: store}
-	app := &App{services: store.OperationalServices(), webhookSecret: []byte("push-webhook-test"),
+	app := &App{services: store.OperationalServices(), webhookProviders: webhookProviders{{ID: "github", Secret: simulatorWebhookSecret}},
 		reconciler: &Collector{admitter: collect.Admitter{Enrollment: enrollment, Queue: queue}}}
 	for i, test := range []struct {
 		ref, path         string
@@ -48,7 +48,7 @@ func TestSignedPushQueuesIndependentValueAndInventoryRefreshes(t *testing.T) {
 			delivery = i - 1
 		}
 		req.Header.Set("X-GitHub-Delivery", fmt.Sprintf("push-%d", delivery))
-		mac := hmac.New(sha256.New, app.webhookSecret)
+		mac := hmac.New(sha256.New, []byte(simulatorWebhookSecret))
 		_, _ = mac.Write([]byte(body))
 		req.Header.Set("X-Hub-Signature-256", "sha256="+hex.EncodeToString(mac.Sum(nil)))
 		response := httptest.NewRecorder()

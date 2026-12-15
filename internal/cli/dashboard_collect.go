@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -635,7 +636,11 @@ func readDashboardLogCache(filename, repository string) (result dashboardCachedL
 			Payload    []map[string]any `json:"payload"`
 			SafeOutput map[string]any   `json:"safe_output"`
 		}
-		if err := json.Unmarshal(scanner.Bytes(), &envelope); err != nil {
+		// Match the stream decoder: numeric fields must compare equal when
+		// matching cached items against the streamed run's nested safe outputs.
+		decoder := json.NewDecoder(bytes.NewReader(scanner.Bytes()))
+		decoder.UseNumber()
+		if decoder.Decode(&envelope) != nil || !errors.Is(decoder.Decode(new(any)), io.EOF) {
 			return dashboardCachedLogs{}, errors.New("gh-aw cache contains malformed JSONL")
 		}
 		if !supportedDashboardLogCacheVersion(envelope.Version) {

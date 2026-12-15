@@ -8,9 +8,11 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -82,6 +84,76 @@ func TestDashboardStreamEmitsExplicitVerifiedRunBundles(t *testing.T) {
 	}
 	if _, exists := manifest["run-bundles.json"]; exists {
 		t.Fatal("final snapshot advertised a stale streamed bundle")
+	}
+}
+
+func dashboardRepeatedAssignmentLogs(now time.Time) dashboardLogsCollector {
+	return func(ctx context.Context, request dashboardLogRequest) error {
+		// Like gh-aw runs 49419282606 and 49430918300, only the comments have numeric fields.
+		outputs := []map[string]any{
+			{"type": "add_comment", "number": 7, "url": "https://github.com/octo/api/issues/7#issuecomment-1"},
+			{"type": "assign_to_agent"},
+			{"type": "add_comment", "number": 8, "url": "https://github.com/octo/api/issues/8#issuecomment-2"},
+			{"type": "assign_to_agent"},
+		}
+		run := map[string]any{
+			"repository": request.Repository, "run_id": 123, "run_attempt": "1",
+			"workflow_path": ".github/workflows/agent.lock.yml", "safe_outputs": outputs,
+		}
+		cache := dashboardCachedLogs{Enriched: map[string]map[string]any{"123": run}}
+		for i, item := range outputs {
+			item["status"] = "success"
+			item["timestamp"] = now.Add(time.Duration(i-4) * time.Second).Format(time.RFC3339Nano)
+			flat := maps.Clone(item)
+			flat["run_id"] = 123
+			cache.SafeOutputs = append(cache.SafeOutputs, flat)
+		}
+		if err := writeDashboardLogCache(request.Cache, request.Repository, cache); err != nil {
+			return err
+		}
+		return streamDashboardLogs(ctx, request, nil, func(_ context.Context, _ []string, output io.Writer) error {
+			if err := json.NewEncoder(output).Encode(map[string]any{"type": "run", "run": run}); err != nil {
+				return err
+			}
+			return finishDashboardLogStream(output)
+		})
+	}
+}
+
+func TestDashboardStreamedRepeatedAssignments(t *testing.T) {
+	now := time.Now().UTC().Add(-time.Second).Truncate(time.Millisecond)
+	cache := t.TempDir()
+	var streamed []map[string]any
+	options := dashboardOptions{window: dashboardMaximumDuration, count: 2, onRunBundles: func() error {
+		var err error
+		streamed, err = readDashboardCachedCollection(t.Context(), cache, "outputLifecycles")
+		return err
+	}}
+	if _, err := collectDashboard(t.Context(), []string{"octo/api"}, cache, options, dashboardTestGH(t, now), dashboardRepeatedAssignmentLogs(now)); err != nil {
+		t.Fatal(err)
+	}
+	final := readDashboardPublishedCollection(t, cache, "outputLifecycles")
+	if !reflect.DeepEqual(streamed, final) {
+		t.Fatalf("lifecycle drift: streamed=%d final=%d\n%v\n%v", len(streamed), len(final), streamed, final)
+	}
+	assertDashboardRepeatedAssignments(t, final, now)
+}
+
+func assertDashboardRepeatedAssignments(t *testing.T, rows []map[string]any, now time.Time) {
+	t.Helper()
+	times := map[string]bool{}
+	for _, row := range rows {
+		if row["safeOutputType"] == "assign_to_agent" && row["adoptionAt"] == row["deliveredAt"] {
+			times[nativeText(row["adoptionAt"])] = true
+		}
+	}
+	if len(rows) != 4 || len(times) != 2 {
+		t.Fatalf("expected two comments and two distinct assignments, got %v", rows)
+	}
+	for _, offset := range []time.Duration{-3 * time.Second, -time.Second} {
+		if !times[now.Add(offset).Format("2006-01-02T15:04:05.000Z")] {
+			t.Fatalf("assignment lost its own delivery time: %v", times)
+		}
 	}
 }
 
@@ -919,33 +991,42 @@ func TestDashboardDisjointBatchesAndNarrowRefreshPreserveInWindowCache(t *testin
 	}
 }
 
-func TestDashboardVersionedStorageIsolatesLegacyAllArtifactCache(t *testing.T) {
+func TestDashboardVersionedStorageIsolatesLegacyCaches(t *testing.T) {
 	legacyRoot := t.TempDir()
-	// Seed legacy unversioned all-artifact cache files at legacyRoot.
-	writeTestFile(t, filepath.Join(legacyRoot, "inventory-sources.json"), `{"legacy":"all-artifacts"}`)
-	writeTestFile(t, filepath.Join(legacyRoot, "octo%2Fapi.jsonl"), "legacy invalid jsonl\n")
+	// Neither the all-artifact cache nor a usage-v1 snapshot rejected by PostgreSQL is safe to replay.
+	legacy := []string{legacyRoot, filepath.Join(legacyRoot, "usage-v1")}
+	const legacyLog = "legacy invalid jsonl\n"
+	for _, dir := range legacy {
+		writeTestFile(t, filepath.Join(dir, "inventory-sources.json"), `{"legacy":true}`)
+		writeTestFile(t, filepath.Join(dir, "octo%2Fapi.jsonl"), legacyLog)
+	}
 
 	options := &dashboardOptions{repositories: []string{"octo/api"}, cache: legacyRoot, window: dashboardMaximumWindow, count: 10}
 	repos, resolvedCache, err := resolveDashboardOptions(dashboardCommand("test", nil, nil), options, nil)
 	if err != nil {
 		t.Fatalf("resolveDashboardOptions failed on upgraded --cache-dir: %v", err)
 	}
-	if resolvedCache == legacyRoot || filepath.Base(resolvedCache) != dashboardStorageVersion {
+	if slices.Contains(legacy, resolvedCache) || resolvedCache != filepath.Join(legacyRoot, dashboardStorageVersion) {
 		t.Fatalf("expected versioned cache under %q, got %q", legacyRoot, resolvedCache)
 	}
-	legacyNamespaceDigest := sha256.Sum256([]byte("octo/api"))
-	legacyNamespace := fmt.Sprintf("dashboard-%x", legacyNamespaceDigest[:12])
-	if gotNamespace := dashboardPostgresNamespace(repos); gotNamespace == legacyNamespace {
-		t.Fatalf("versioned PostgreSQL namespace %q collided with legacy namespace %q", gotNamespace, legacyNamespace)
+	for _, key := range []string{"octo/api", "usage-v1\x00octo/api"} {
+		digest := sha256.Sum256([]byte(key))
+		if dashboardPostgresNamespace(repos) == fmt.Sprintf("dashboard-%x", digest[:12]) {
+			t.Fatalf("upgraded PostgreSQL namespace collided with legacy scope %q", key)
+		}
 	}
 
 	now := time.Now().UTC().Add(-time.Second)
 	if _, err := collectDashboard(t.Context(), repos, resolvedCache, *options, dashboardTestGH(t, now), dashboardTestLogs(t)); err != nil {
 		t.Fatalf("upgraded versioned cache collection failed: %v", err)
 	}
-	legacyContent, err := os.ReadFile(filepath.Join(legacyRoot, "inventory-sources.json"))
-	if err != nil || string(legacyContent) != `{"legacy":"all-artifacts"}` {
-		t.Fatalf("upgraded collection modified legacy cache files: %q %v", legacyContent, err)
+	for _, dir := range legacy {
+		if got, err := os.ReadFile(filepath.Join(dir, "inventory-sources.json")); err != nil || string(got) != `{"legacy":true}` {
+			t.Fatalf("upgraded collection modified %s: %q %v", dir, got, err)
+		}
+		if got, err := os.ReadFile(filepath.Join(dir, "octo%2Fapi.jsonl")); err != nil || string(got) != legacyLog {
+			t.Fatalf("upgraded collection modified cached JSONL in %s: %q %v", dir, got, err)
+		}
 	}
 }
 

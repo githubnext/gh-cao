@@ -95,11 +95,24 @@ func (d Doctor) checkCollectionSettings(context.Context) Check {
 	if !config.AdmitOnly {
 		keySource, keyPresent, keyErr = d.privateKeySource()
 	}
+	// Unlike ordinary settings, signing secrets must match the receiver byte for byte.
+	lookup := d.Getenv
+	if lookup == nil {
+		lookup = os.Getenv
+	}
+	webhookConfigured := lookup("CAO_GITHUB_WEBHOOK_SECRET") != "" || lookup("CAO_WEBHOOK_PROVIDERS") != ""
+	if webhookConfigured {
+		var receiver server.Config
+		if err := receiver.ApplyWebhookEnvironment(lookup); err != nil {
+			return failed(id, areaCollect, title, err)
+		}
+	}
 	details := []Detail{
 		detail("appId", fmt.Sprint(appID)),
 		detail("admitOnly", fmt.Sprint(profile.admitOnly)),
 		detail("privateKey", keySource),
 		detail("webhookSecret", presence(d.getenv("CAO_GITHUB_WEBHOOK_SECRET"))),
+		detail("webhookProviders", presence(d.getenv("CAO_WEBHOOK_PROVIDERS"))),
 		detail("catalogRoot", presence(d.getenv("CAO_COLLECT_CATALOG_ROOT"))),
 		detail("controlRepository", presence(d.getenv("CAO_COLLECT_CONTROL_REPOSITORY"))),
 		detail("workers", orDefault(d.getenv("CAO_COLLECT_WORKERS"), "0")),
@@ -128,7 +141,7 @@ func (d Doctor) checkCollectionSettings(context.Context) Check {
 			Remedy:  "correct the CAO_COLLECT_* environment before starting the collector",
 		}
 	}
-	classification := classifyCollectionSettings(d.getenv("CAO_GITHUB_WEBHOOK_SECRET") != "", profile.admitOnly, appID)
+	classification := classifyCollectionSettings(webhookConfigured, profile.admitOnly, appID)
 	doctorLog.Printf("collection settings classified status=%s reason=%s", classification.status, classification.reason)
 	return Check{
 		ID: id, Area: areaCollect, Title: title, Status: classification.status,
@@ -205,7 +218,7 @@ func classifyCollectionSettings(webhookSecretPresent, admitOnly bool, appID int6
 		return collectionSettingsClassification{
 			status:  StatusFail,
 			summary: "no webhook secret is configured; deliveries cannot be verified",
-			remedy:  "set CAO_GITHUB_WEBHOOK_SECRET to the App's webhook secret",
+			remedy:  "configure CAO_GITHUB_WEBHOOK_SECRET or CAO_WEBHOOK_PROVIDERS",
 			reason:  collectionSettingsReasonNoSecretAdmitOnly,
 		}
 	}
@@ -213,7 +226,7 @@ func classifyCollectionSettings(webhookSecretPresent, admitOnly bool, appID int6
 		return collectionSettingsClassification{
 			status:  StatusWarn,
 			summary: "collection workers are configured, but this environment cannot admit webhooks",
-			remedy:  "this is expected in a worker-only process; a process that serves the webhook endpoint must configure CAO_GITHUB_WEBHOOK_SECRET",
+			remedy:  "this is expected in a worker-only process; a receiver must configure CAO_GITHUB_WEBHOOK_SECRET or CAO_WEBHOOK_PROVIDERS",
 			reason:  collectionSettingsReasonNoSecretWorker,
 		}
 	}

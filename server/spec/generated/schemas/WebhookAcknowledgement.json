@@ -7,6 +7,10 @@
             "type": "boolean",
             "const": true
         },
+        "provider": {
+            "type": "string",
+            "description": "Configured identity of the unique signing provider, not a payload claim."
+        },
         "duplicate": {
             "type": "boolean"
         },
@@ -24,11 +28,13 @@
         }
     },
     "required": [
-        "accepted"
+        "accepted",
+        "provider"
     ],
     "examples": [
         {
             "accepted": true,
+            "provider": "github",
             "duplicate": true
         }
     ]
