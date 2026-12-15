@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "configuration-text-setting-schema-validation",
+  "area": "configuration",
+  "task": "On Settings change the favicon to an http:// URL and a ../ path and gh-aw-version to a non-version, then copy the updated JSON",
+  "persona": "Platform engineer editing the control-plane policy before committing it",
+  "expected": "Values the policy schema rejects are flagged and kept out of the draft, like a number below its minimum",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "policy-text-settings",
+    "path": "settings-edit-text-then-copy",
+    "data_condition": "schema-invalid-text-values"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "configuration-number-below-minimum-blocks-copy",
+  "status": "active",
+  "created_run_id": "49488682608",
+  "runs": [
+    {
+      "run_id": "49488682608",
+      "source_sha": "19d828fc1a39b21636bac6d93ada4669bd0de453",
+      "evaluated_at": "2026-12-15-07-55-00",
+      "outcome": "fixed",
+      "note": "Text settings accepted schema-invalid values; added schema-mirrored validation with aria-invalid; verified after restart; unit tests added."
+    }
+  ]
+}

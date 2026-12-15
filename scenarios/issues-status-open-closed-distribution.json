@@ -20,13 +20,6 @@
   "created_run_id": "48224449692",
   "runs": [
     {
-      "run_id": "48724141663",
-      "source_sha": "a238aa3123a8e25f5328b82c428f48cf238a4c5a",
-      "evaluated_at": "2026-12-11-06-30-00",
-      "outcome": "blocked",
-      "note": "Replay: still 100% Unknown (13/13); issues.state NULL, acquisition outcomes table empty; lifecycle host check and open-only simulator objects keep it outside bounded fix; no UI error spans."
-    },
-    {
       "run_id": "48730430967",
       "source_sha": "a238aa3123a8e25f5328b82c428f48cf238a4c5a",
       "evaluated_at": "2026-12-11-07-05-00",
@@ -88,6 +81,13 @@
       "evaluated_at": "2026-12-14-03-05-00",
       "outcome": "blocked",
       "note": "Replay: still 100% Unknown (13/13); issues.state NULL, lifecycle host check vs simulator host; no error spans; outside safe boundary."
+    },
+    {
+      "run_id": "49488682608",
+      "source_sha": "19d828fc1a39b21636bac6d93ada4669bd0de453",
+      "evaluated_at": "2026-12-15-07-55-00",
+      "outcome": "blocked",
+      "note": "Replay: still 100% Unknown (13/13); no outcomes rows; ReadOutcome host check vs simulator host; no error spans; outside safe boundary."
     }
   ]
 }
