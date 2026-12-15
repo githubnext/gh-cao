@@ -2,9 +2,7 @@ package server
 
 import (
 	"context"
-	"crypto/hmac"
 	"crypto/rand"
-	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -258,7 +256,7 @@ func (a *App) githubWebhook(response http.ResponseWriter, request *http.Request)
 	ping := false
 	defer func() { a.webhookMetrics.finish(tracked.status, ping) }()
 	service := a.Webhooks()
-	if len(a.webhookSecret) == 0 || len(service.Listeners()) == 0 {
+	if len(a.webhookProviders) == 0 || len(service.Listeners()) == 0 {
 		writeError(request.Context(), response, http.StatusServiceUnavailable, "webhook reconciliation is not configured")
 		return
 	}
@@ -268,7 +266,8 @@ func (a *App) githubWebhook(response http.ResponseWriter, request *http.Request)
 		writeError(request.Context(), response, http.StatusBadRequest, "invalid webhook payload")
 		return
 	}
-	if !validWebhookSignature(payload, request.Header.Get("X-Hub-Signature-256"), a.webhookSecret) {
+	provider, verified := a.webhookProviders.authenticate(payload, request.Header.Values("X-Hub-Signature-256"))
+	if !verified {
 		a.logAuthBranch(request.Context(), "webhook.signature_rejected")
 		writeError(request.Context(), response, http.StatusUnauthorized, "invalid webhook signature")
 		return
@@ -277,14 +276,15 @@ func (a *App) githubWebhook(response http.ResponseWriter, request *http.Request)
 	a.webhookMetrics.verified()
 	delivery := strings.TrimSpace(request.Header.Get("X-GitHub-Delivery"))
 	event := strings.TrimSpace(request.Header.Get("X-GitHub-Event"))
-	if delivery == "" || event == "" {
-		writeError(request.Context(), response, http.StatusBadRequest, "GitHub delivery and event headers are required")
+	if len(request.Header.Values("X-GitHub-Delivery")) != 1 || len(request.Header.Values("X-GitHub-Event")) != 1 ||
+		delivery == "" || len(delivery) > 512 || event == "" {
+		writeError(request.Context(), response, http.StatusBadRequest, "valid GitHub delivery and event headers are required")
 		return
 	}
 	ping = event == "ping"
 	a.recordIngestionCounter(request.Context(), "webhookReceived")
 	a.recordIngestionEvent(request.Context(), "webhook", "")
-	outcome, err := service.Dispatch(request.Context(), GitHubWebhook{Delivery: delivery, Event: event, Payload: payload})
+	outcome, err := service.Dispatch(request.Context(), GitHubWebhook{Provider: provider, Delivery: delivery, Event: event, Payload: payload})
 	if err != nil {
 		var rejection *webhookRejection
 		if errors.As(err, &rejection) {
@@ -293,7 +293,7 @@ func (a *App) githubWebhook(response http.ResponseWriter, request *http.Request)
 		}
 		a.recordIngestionCounter(request.Context(), "webhookAdmissionFailed")
 		a.recordIngestionFailure(request.Context(), "admission")
-		serverLog.PrintfContext(request.Context(), "webhook admission failed")
+		serverLog.PrintfContext(request.Context(), "webhook admission failed provider=%s", provider)
 		writeError(request.Context(), response, http.StatusServiceUnavailable, "webhook admission is unavailable")
 		return
 	}
@@ -301,14 +301,15 @@ func (a *App) githubWebhook(response http.ResponseWriter, request *http.Request)
 	for key, value := range outcome.Fields {
 		acknowledgement[key] = value
 	}
+	acknowledgement["provider"] = provider
 	if outcome.Duplicate {
 		acknowledgement["duplicate"] = true
 		a.webhookMetrics.duplicate()
 		a.recordIngestionCounter(request.Context(), "webhookDuplicate")
-		serverLog.PrintfContext(request.Context(), "webhook delivery duplicate")
+		serverLog.PrintfContext(request.Context(), "webhook delivery duplicate provider=%s", provider)
 	} else {
-		serverLog.PrintfContext(request.Context(), "webhook admission completed kind=%v queued=%v reason=%v admitted_at=%s",
-			outcome.Fields["kind"], outcome.Fields["queued"], outcome.Fields["reason"],
+		serverLog.PrintfContext(request.Context(), "webhook admission completed provider=%s kind=%v queued=%v reason=%v admitted_at=%s",
+			provider, outcome.Fields["kind"], outcome.Fields["queued"], outcome.Fields["reason"],
 			time.Now().UTC().Format(time.RFC3339Nano))
 	}
 	writeJSON(response, http.StatusAccepted, acknowledgement)
@@ -383,7 +384,7 @@ func (a *App) scheduleReconciliation(ctx context.Context, reconciler Reconciler,
 	if !acquired {
 		return githubwebhook.Outcome{}, &webhookRejection{http.StatusConflict, "a projection update is already running"}
 	}
-	fresh, err := a.services.Deliveries.RememberDelivery(ctx, event.Delivery, deliveryTTL)
+	fresh, err := a.services.Deliveries.RememberDelivery(ctx, event.Provenance().Key(), deliveryTTL)
 	if err != nil {
 		a.recordIngestionCounter(ctx, "webhookAdmissionFailed")
 		a.recordIngestionFailure(ctx, "redis")
@@ -432,26 +433,12 @@ func (a *App) performReconciliation(
 	if err != nil {
 		cleanupCtx, cleanupCancel := context.WithTimeout(context.WithoutCancel(ctx), 3*time.Second)
 		defer cleanupCancel()
-		_ = a.services.Deliveries.ForgetDelivery(cleanupCtx, event.Delivery)
+		_ = a.services.Deliveries.ForgetDelivery(cleanupCtx, event.Provenance().Key())
 		serverLog.PrintfContext(ctx, "webhook reconciliation failed")
 		return
 	}
 	a.hub.Broadcast(result.Revision)
 	serverLog.PrintfContext(ctx, "webhook reconciliation completed revision=%d", result.Revision)
-}
-
-func validWebhookSignature(payload []byte, signature string, secret []byte) bool {
-	const prefix = "sha256="
-	if !strings.HasPrefix(signature, prefix) {
-		return false
-	}
-	provided, err := hex.DecodeString(strings.TrimPrefix(signature, prefix))
-	if err != nil {
-		return false
-	}
-	mac := hmac.New(sha256.New, secret)
-	_, _ = mac.Write(payload)
-	return hmac.Equal(provided, mac.Sum(nil))
 }
 
 func operationToken() (string, error) {

@@ -485,8 +485,13 @@ acquisition profiles and MUST NOT define a separate profile.
   collector profile; snapshot ingestion remains governed by Section 2.1.
 - When collector configuration is present, local serving MUST fail startup if a
   snapshot source directory is selected by flag or by `CAO_SOURCE_DIRECTORY`.
-- Local serving MUST also fail startup when `CAO_GITHUB_WEBHOOK_SECRET` contains
-  fewer than 32 characters, and MUST pass that secret to webhook verification.
+- Local collection and hosted serving MUST configure at least one webhook
+  signer. `CAO_GITHUB_WEBHOOK_SECRET` selects the built-in `github` signer.
+  `CAO_WEBHOOK_PROVIDERS` MAY select additional or replacement signers as a
+  comma-separated list of unique non-`github` IDs matching `[a-z][a-z0-9-]{0,31}`.
+  Each uses `CAO_WEBHOOK_PROVIDER_<ID>_SECRET` (uppercase, hyphens become
+  underscores). Reject more than eight total signers, invalid IDs, blank or
+  missing secrets, secrets shorter than 32 bytes, and shared secrets at startup.
 - Unless the configuration selects admission-only operation or sets
   `CAO_COLLECT_WORKERS`, local serving MUST run exactly one collection worker so
   that startup acquisition and periodic repository reconciliation proceed
@@ -523,10 +528,18 @@ the GitHub App is installed.
 
 The implementation MUST receive events on the existing CAO webhook endpoint.
 
-- The endpoint MUST verify `X-Hub-Signature-256` in constant time, require
-  `X-GitHub-Delivery` and `X-GitHub-Event`, bound the request body, deduplicate
-  deliveries, and respond `202` before performing work. These obligations are
-  unchanged by this profile.
+- The endpoint MUST verify a single `X-Hub-Signature-256` over the bounded raw
+  body against every configured signer using constant-time MAC comparison.
+  Exactly one signer MUST match. Provider identity MUST come from that match,
+  never from a header or payload claim. Require one `X-GitHub-Delivery` (up to
+  512 bytes) and one `X-GitHub-Event`. Return the signer ID as `provider` in
+  the `202` acknowledgement before performing background work.
+- Deduplication, retry and failure cleanup MUST use the provider and original
+  delivery ID together. Listeners and newly queued webhook tasks MUST retain
+  both. Repository debounce and run uniqueness remain independent of provider:
+  coalescing MUST NOT overwrite the originating task's provenance. No provider
+  can change enrollment, collection credentials or authorization through its
+  configuration.
 - After authenticating a delivery, the endpoint MUST dispatch it to a
   pluggable webhook service and MUST NOT expose unauthenticated input to any
   listener. The configured reconciler or collector MUST be one registered
@@ -535,8 +548,8 @@ The implementation MUST receive events on the existing CAO webhook endpoint.
   registration order, even when an earlier listener fails. A listener failure
   MUST fail the response, using the listener's specific status when it supplies
   one and otherwise `503`, after the remaining listeners have run, so that GitHub
-  redelivers the delivery. Listeners MUST therefore be idempotent by delivery
-  identifier. The acknowledgement MUST report `duplicate` only when every
+  or the relay can redeliver. Listeners MUST therefore be idempotent by
+  provider and delivery ID. The acknowledgement MUST report `duplicate` only when every
   listener reports a duplicate. With no registered listener, the endpoint MUST
   respond `503` and webhook status MUST report that webhooks are not configured.
   Registering a listener MUST NOT grant it credentials, policy, or write

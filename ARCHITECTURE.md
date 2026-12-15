@@ -189,6 +189,7 @@ flowchart LR
     Query["Dashboard Language queries"]
     GoServer["Go HTTP(S) query server"]
     GitHub["GitHub / gh-aw<br/>authoritative state"]
+    Relays["Optional GitHub-compatible webhook providers"]
     Compute["Versioned computations<br/>bounded insights"]
     HostedValue["Hosted Operational Value<br/>reviewed adapters"]
     Results["Materialized computation results<br/>generation-scoped"]
@@ -205,6 +206,7 @@ flowchart LR
     IndexedDB --> Query
     Publisher --> GoServer --> Postgres
     GitHub -->|"webhooks + rebuild input"| GoServer
+    Relays -->|"signed webhook hints"| GoServer
     GoServer --> Redis
     Postgres --> GoServer --> Query
     IndexedDB --> Compute --> Results --> Query
@@ -389,8 +391,13 @@ budget or changing Redis configuration. The budget is not a process-RSS or
 persistence-disk cap and cannot bound protected-state growth by cache eviction.
 Its local mode remains loopback-only. Its ordinary host-neutral mode uses
 GitHub OAuth and explicit organization or team authorization, verifies and
-deduplicates GitHub webhooks, and atomically replaces the current Postgres
-sources and state. `server/spec/storage.tsp` owns the fresh-only physical
+deduplicates GitHub-compatible webhooks, and atomically replaces the current
+Postgres sources and state. Direct GitHub and configured third-party signers
+share one endpoint and listener service. The unique matching signing secret
+identifies the provider. Delivery receipts are provider-scoped, and queued
+work keeps the originating provider and delivery ID. These hints never replace
+authenticated GitHub acquisition or grant enrollment or dispatch authority.
+`server/spec/storage.tsp` owns the fresh-only physical
 Postgres contract. Its emitter generates the standalone
 `server/internal/postgresx/schema.sql` and matching Go column bindings.
 Canonical collections map one-to-one to entity tables containing only

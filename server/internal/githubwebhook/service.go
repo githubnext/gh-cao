@@ -16,11 +16,34 @@ import (
 	"sync"
 )
 
-// Delivery is one authenticated GitHub webhook delivery.
+const GitHub = "github"
+
+// Delivery is one authenticated GitHub-compatible webhook delivery.
 type Delivery struct {
+	Provider string
 	Delivery string
 	Event    string
 	Payload  json.RawMessage
+}
+
+// Provenance identifies the original delivery without retaining its body.
+type Provenance struct {
+	Provider string `json:"provider"`
+	Delivery string `json:"delivery"`
+}
+
+func (d Delivery) Provenance() Provenance {
+	return Provenance{Provider: d.Provider, Delivery: d.Delivery}
+}
+
+// Key preserves existing GitHub delivery receipts while reserving a disjoint
+// namespace for other providers, even for IDs resembling a scoped key.
+func (p Provenance) Key() string {
+	const prefix = "webhook:"
+	if p.Provider == GitHub && !strings.HasPrefix(p.Delivery, prefix) {
+		return p.Delivery
+	}
+	return prefix + p.Provider + ":" + p.Delivery
 }
 
 // Outcome is a listener's acknowledgement of one delivery.
@@ -33,7 +56,7 @@ type Outcome struct {
 }
 
 // Listener receives authenticated deliveries. Implementations must be
-// idempotent by Delivery.Delivery: a delivery is redelivered whenever any
+// idempotent by Delivery.Provenance().Key(): a delivery is redelivered whenever any
 // registered listener fails it, so successful listeners can observe it again.
 type Listener interface {
 	HandleGitHubWebhook(context.Context, Delivery) (Outcome, error)

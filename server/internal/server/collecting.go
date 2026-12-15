@@ -216,6 +216,10 @@ func (c *Collector) Rebuild(ctx context.Context) (ingest.Result, error) {
 // Reconcile implements the Reconciler contract for callers that do not use
 // delivery admission directly.
 func (c *Collector) Reconcile(ctx context.Context, event GitHubWebhook) (ingest.Result, error) {
+	if event.Provider != "" || event.Delivery != "" {
+		_, err := c.Admit(ctx, event)
+		return ingest.Result{}, err
+	}
 	if _, err := c.admitter.Admit(ctx, event.Event, event.Payload); err != nil {
 		if errors.Is(err, collect.ErrNotEnrolled) {
 			return ingest.Result{}, nil
@@ -229,7 +233,7 @@ func (c *Collector) Reconcile(ctx context.Context, event GitHubWebhook) (ingest.
 // Admit queues collection for one verified delivery without taking the global
 // projection lease, so concurrent deliveries never contend.
 func (c *Collector) Admit(ctx context.Context, event GitHubWebhook) (map[string]any, error) {
-	admission, err := c.admitter.AdmitDelivery(ctx, event.Event, event.Payload, event.Delivery, deliveryTTL)
+	admission, err := c.admitter.AdmitWebhook(ctx, event, deliveryTTL)
 	if err != nil {
 		if errors.Is(err, collect.ErrNotEnrolled) {
 			// Out-of-scope repositories are acknowledged, not retried.
@@ -364,7 +368,7 @@ func validateProfileExclusivity(config Config) error {
 	if config.Reconciler != nil {
 		return errors.New("collection replaces the configured reconciler; configure only one")
 	}
-	if strings.TrimSpace(config.WebhookSecret) == "" {
+	if strings.TrimSpace(config.WebhookSecret) == "" && len(config.WebhookProviders) == 0 {
 		return errors.New("collection requires a webhook secret")
 	}
 	return config.Collector.Validate()

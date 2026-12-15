@@ -132,8 +132,8 @@ func TestWebhookReconcilesThroughInjectedCanonicalUpdater(t *testing.T) {
 	reconciler := &testReconciler{called: make(chan struct{})}
 	var authBranches []string
 	app := &App{services: redisx.NewStore(client, "webhook-test").OperationalServices(), reconciler: reconciler,
-		webhookSecret: []byte("webhook-secret"),
-		hub:           newEventHub(),
+		webhookProviders: webhookProviders{{ID: "relay", Secret: simulatorWebhookSecret}},
+		hub:              newEventHub(),
 		oauth: &githubOAuth{log: func(_ context.Context, branch string) {
 			authBranches = append(authBranches, branch)
 		}},
@@ -148,7 +148,7 @@ func TestWebhookReconcilesThroughInjectedCanonicalUpdater(t *testing.T) {
 	if rejected.Code != http.StatusUnauthorized {
 		t.Fatalf("invalid webhook signature returned %d", rejected.Code)
 	}
-	mac := hmac.New(sha256.New, app.webhookSecret)
+	mac := hmac.New(sha256.New, []byte(simulatorWebhookSecret))
 	_, _ = mac.Write([]byte(payload))
 	request := httptest.NewRequestWithContext(
 		t.Context(), http.MethodPost, "/api/github/webhook", strings.NewReader(payload),
@@ -178,7 +178,8 @@ func TestWebhookReconcilesThroughInjectedCanonicalUpdater(t *testing.T) {
 		}
 		time.Sleep(time.Millisecond)
 	}
-	if reconciler.calls != 1 || reconciler.event.Event != "workflow_run" {
+	if reconciler.calls != 1 || reconciler.event.Event != "workflow_run" ||
+		reconciler.event.Provider != "relay" || reconciler.event.Delivery != "delivery-1" {
 		t.Fatalf("webhook was not reconciled: %#v", reconciler)
 	}
 	if strings.Join(authBranches, ",") != "webhook.signature_rejected,webhook.signature_accepted" {
@@ -281,14 +282,16 @@ func TestSimulatorUsesProductionNativeWebhookAdmissionAndCollectionQueue(t *test
 	if err := os.WriteFile(site+"/index.html", []byte("<html><body></body></html>"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	const secret = "simulator-webhook-secret"
+	const secret = simulatorWebhookSecret
+	relaySecret := strings.Repeat("r", 32)
 	app, err := New(t.Context(), store, Config{
-		Database:      database,
-		Listen:        "127.0.0.1:0",
-		SiteDirectory: site,
-		AccessToken:   strings.Repeat("x", 32),
-		WebhookSecret: secret,
-		Collector:     &CollectorConfig{NativeAcquisition: true, AppID: 1, AdmitOnly: true},
+		Database:         database,
+		Listen:           "127.0.0.1:0",
+		SiteDirectory:    site,
+		AccessToken:      strings.Repeat("x", 32),
+		WebhookSecret:    secret,
+		WebhookProviders: []WebhookProvider{{ID: "relay", Secret: relaySecret}},
+		Collector:        &CollectorConfig{NativeAcquisition: true, AppID: 1, AdmitOnly: true},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -335,6 +338,10 @@ func TestSimulatorUsesProductionNativeWebhookAdmissionAndCollectionQueue(t *test
 	if status != http.StatusAccepted || duplicate["duplicate"] != true || duplicate["queued"] != false {
 		t.Fatalf("native simulator delivery was not deduplicated: %d %#v", status, duplicate)
 	}
+	status, relayed := postNativeSimulatorDelivery(t, server, relaySecret, *completed)
+	if status != http.StatusAccepted || relayed["provider"] != "relay" || relayed["duplicate"] != false {
+		t.Fatalf("native delivery collided across providers: %d %#v", status, relayed)
+	}
 	stats, err := app.Collector().queue.Tasks.QueueStats(t.Context(), "collect:run-tasks", "")
 	if err != nil || stats.Length == 0 {
 		t.Fatalf("native admission lost queued run attempts: %+v %v", stats, err)
@@ -356,7 +363,7 @@ func TestSimulatorUsesProductionNativeWebhookAdmissionAndCollectionQueue(t *test
 	if err := json.NewDecoder(response.Body).Decode(&health); err != nil {
 		t.Fatal(err)
 	}
-	if health.QueueDepth == 0 || health.Counters["webhookReceived"] != int64(len(deliveries)+1) ||
+	if health.QueueDepth == 0 || health.Counters["webhookReceived"] != int64(len(deliveries)+2) ||
 		health.Counters["webhookDuplicate"] != 1 {
 		t.Fatalf("native ingestion health lost admitted simulator work: %+v", health)
 	}

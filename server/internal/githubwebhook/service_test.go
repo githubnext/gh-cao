@@ -14,6 +14,15 @@ func record(calls *[]string, name string, outcome Outcome, err error) Listener {
 	})
 }
 
+func TestProvenanceKeysPreserveGitHubReceiptsAndSeparateNamespaces(t *testing.T) {
+	original := Provenance{Provider: GitHub, Delivery: "same"}
+	relay := Provenance{Provider: "relay", Delivery: "same"}
+	lookalike := Provenance{Provider: GitHub, Delivery: relay.Key()}
+	if original.Key() != original.Delivery || original.Key() == relay.Key() || lookalike.Key() == relay.Key() {
+		t.Fatal("delivery namespaces collided or a GitHub receipt changed")
+	}
+}
+
 func TestRegistryRegisterAndUnregister(t *testing.T) {
 	registry := NewRegistry()
 	if _, err := registry.Dispatch(t.Context(), Delivery{Delivery: "d"}); !errors.Is(err, ErrNoListeners) {
