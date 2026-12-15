@@ -127,7 +127,17 @@ comments appear between assignments. Earlier `usage-v1` snapshots could
 associate an assignment with the next one's timestamp and fail on startup.
 On upgrade, the dashboard collects the window again in a separate `usage-v2`
 cache and PostgreSQL namespace. It leaves the previous data untouched.
-No manual reset is required.
+Managed PostgreSQL provisions the new namespace automatically.
+
+If you supply `--postgres-url` or `CAO_POSTGRES_URL`, the dashboard does not
+provision the external database. Start the upgraded dashboard with your usual
+repository selection and cache options, and note the new `PostgreSQL namespace`
+printed at startup. Startup can fail until that namespace is provisioned.
+Using the schema-owner connection, provision both the canonical and operational
+stores with that exact namespace, following the
+[PostgreSQL provisioning guide](../server/POSTGRES.md#local-postgresql-development).
+Then restart the dashboard with its existing runtime connection. Do not reset
+or reuse the previous namespace.
 
 ## Completeness and duplicates
 

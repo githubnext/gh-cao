@@ -995,10 +995,11 @@ func TestDashboardVersionedStorageIsolatesLegacyCaches(t *testing.T) {
 	legacyRoot := t.TempDir()
 	// Neither the all-artifact cache nor a usage-v1 snapshot rejected by PostgreSQL is safe to replay.
 	legacy := []string{legacyRoot, filepath.Join(legacyRoot, "usage-v1")}
+	const legacyLog = "legacy invalid jsonl\n"
 	for _, dir := range legacy {
 		writeTestFile(t, filepath.Join(dir, "inventory-sources.json"), `{"legacy":true}`)
+		writeTestFile(t, filepath.Join(dir, "octo%2Fapi.jsonl"), legacyLog)
 	}
-	writeTestFile(t, filepath.Join(legacyRoot, "octo%2Fapi.jsonl"), "legacy invalid jsonl\n")
 
 	options := &dashboardOptions{repositories: []string{"octo/api"}, cache: legacyRoot, window: dashboardMaximumWindow, count: 10}
 	repos, resolvedCache, err := resolveDashboardOptions(dashboardCommand("test", nil, nil), options, nil)
@@ -1022,6 +1023,9 @@ func TestDashboardVersionedStorageIsolatesLegacyCaches(t *testing.T) {
 	for _, dir := range legacy {
 		if got, err := os.ReadFile(filepath.Join(dir, "inventory-sources.json")); err != nil || string(got) != `{"legacy":true}` {
 			t.Fatalf("upgraded collection modified %s: %q %v", dir, got, err)
+		}
+		if got, err := os.ReadFile(filepath.Join(dir, "octo%2Fapi.jsonl")); err != nil || string(got) != legacyLog {
+			t.Fatalf("upgraded collection modified cached JSONL in %s: %q %v", dir, got, err)
 		}
 	}
 }
