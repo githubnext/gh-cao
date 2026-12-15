@@ -122,6 +122,11 @@ const {
     font: inherit;
   }
 
+  /* The card clips overflow, so draw this scrollable block's focus ring inside it. */
+  .workflow-file :global(pre.astro-code:focus-visible) {
+    outline-offset: -3px;
+  }
+
   @layer starlight.core {
     .workflow-example svg {
       width: 1rem;
