@@ -20,13 +20,6 @@
   "created_run_id": "48224449692",
   "runs": [
     {
-      "run_id": "48910504482",
-      "source_sha": "4534fb54ec7fae2d2a467b6d0692370fb93335d9",
-      "evaluated_at": "2026-12-12-01-34-50",
-      "outcome": "blocked",
-      "note": "Replay: still 100% Unknown (13/13); issues.state NULL 14/14, outcomes table empty, lifecycle host check rejects github.com targets vs simulator API host; no error spans; outside boundary."
-    },
-    {
       "run_id": "48915814486",
       "source_sha": "4534fb54ec7fae2d2a467b6d0692370fb93335d9",
       "evaluated_at": "2026-12-12-02-40-00",
@@ -88,6 +81,13 @@
       "evaluated_at": "2026-12-15-21-50-00",
       "outcome": "blocked",
       "note": "Check: still 100% Unknown (13/13); lifecycle ReadOutcome host check vs simulator host; no journey error spans; outside safe boundary."
+    },
+    {
+      "run_id": "49663310495",
+      "source_sha": "3d02689d9764e3085f21e15f8dfd327793b51d28",
+      "evaluated_at": "2026-12-15-22-50-00",
+      "outcome": "blocked",
+      "note": "Replay: still 100% Unknown (13/13); lifecycle ReadOutcome host check vs simulator loopback API host, relaxing it would weaken a security check; no error spans."
     }
   ]
 }
