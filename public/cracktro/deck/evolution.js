@@ -49,7 +49,10 @@ window.CracktroDeck.slide({
     .ca-map .origin .label { fill: #d2a8ff; }
     .ca-map .origin .node-title { fill: #f0f6fc; }
     .ca-map .origin .filename { fill: #f0f6fc; }
+    .ca-map .ori-chip { fill: #0d1117; stroke: #a371f7; stroke-width: 1.5; }
     .ca-map .layer.new :is(.gov-frame, .gov-chip, .opt-frame, .opt-card, .ori-box) { stroke-width: 4; }
+    .ca-map.synth .layer.gov :is(.gov-frame, .gov-chip) { stroke-width: 4; }
+    .ca-map.synth .layer.opt { opacity: .4; }
     .cao-rail { position: absolute; top: var(--cao-top); left: var(--cao-gutter); width: 340px; height: 712px; }
     .cr-note { position: absolute; top: 0; left: 48px; margin: 0; font: 550 16px/1.5 var(--mono); color: #8b949e; }
     .cr-axis, .cr-fill { position: absolute; left: 17px; top: 92px; width: 4px; border-radius: 2px; }
@@ -74,6 +77,8 @@ window.CracktroDeck.slide({
       border: 1px solid #484f58; border-left: 4px solid var(--c); }
     .cr-ev.on .cr-card { opacity: .86; }
     .cr-ev.cur .cr-card { opacity: 1; border-color: #f0f6fc; border-left-color: var(--c); }
+    .cao-rail.synth .cr-ev.gov .cr-card { opacity: 1; }
+    .cao-rail.synth .cr-ev:not(.gov) .cr-card { opacity: .62; }
     .cr-card time { font: 600 16px/1 var(--mono); color: #c9d1d9; }
     .cr-card b { font: 700 21px/1.2 var(--sans); color: #f0f6fc; }
     .cao-foot { position: absolute; left: var(--cao-gutter); right: 760px; bottom: 76px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 28px;
@@ -161,16 +166,18 @@ window.CracktroDeck.slide({
       text("node-title", 1050, 322, "Maintainers"),
       text("small", 1050, 370, "review before"),
       text("small", 1050, 396, "changing workflows"));
+    // The third listed workflow keeps its own daily schedule and cache; it has no edge to the audit snapshots.
     const bundle = svg("g", { class: "layer origin", "data-component": "bundle", "data-until": "campaigns" },
-      rect(540, 162, 120, 38, "ori-box", 8),
-      text("filename", 562, 188, "aw.yml"),
-      text("small", 674, 188, "lists 3 workflows"),
+      rect(372, 162, 120, 38, "ori-box", 8),
+      text("filename", 394, 188, "aw.yml"),
+      rect(512, 162, 304, 38, "ori-chip", 8),
+      text("small", 528, 188, "+ Subagent optimizer, runs alone"),
       edge("M548 476H700", "ori-edge", "ori"),
       rect(72, 450, 460, 52, "ori-box", 10),
       text("filename", 92, 484, "gh aw add githubnext/agentic-ops"),
       ...["Repo A", "Repo B", "Repo C"].map((name, i) => svg("g", {},
         rect(706 + i * 186, 450, 168, 52, "ori-box", 10), text("detail", 790 + i * 186, 484, name, "middle"))),
-      text("small", 72, 540, "Token audit, token optimizer, daily subagent optimizer. Each repository runs its copy on its own."));
+      text("small", 72, 540, "aw.yml lists all three workflows. Each repository runs its copy on its own."));
     const consequence = text("consequence", 0, 62, "");
     // From July on, the campaign core is drawn once and never dims, moves or changes shape; layers only add around it.
     const core = svg("g", { class: "layer core", "data-component": "campaigns" },
@@ -246,27 +253,38 @@ window.CracktroDeck.slide({
       if (has("hosting")) parts.push("Optional: an Azure offline bundle is reviewed before deploying; hosted starts face the same admission.");
       return parts.join(" ");
     };
-    let currentIndex = -1;
-    const showArch = (date) => {
+    let currentIndex = -1, currentSynth = false;
+    // The history's final end stop, after the last milestone, is the synthesis: same layers, governance emphasized.
+    const synthesis = "Governance checks each run; authority can only narrow.";
+    const showArch = (date, synth) => {
       const index = Math.max(0, dates.findLastIndex((day) => day <= date));
-      if (index === currentIndex) return;
+      if (index === currentIndex && synth === currentSynth) return;
       currentIndex = index;
+      currentSynth = synth;
       const event = events[index];
-      map.dataset.milestone = event.date;
-      selected.textContent = `SELECTED / ${dateLabel.format(dates[index]).toUpperCase()} / ${event.layer === "origin" ? "" : "+ "}${kinds[event.layer].label.split(",")[0].toUpperCase()}`;
-      consequence.textContent = event.consequence;
+      map.dataset.milestone = synth ? "synthesis" : event.date;
+      map.classList.toggle("synth", synth);
+      rail.classList.toggle("synth", synth);
+      selected.textContent = synth ? `SYNTHESIS / AFTER ${events.length} MILESTONES`
+        : `SELECTED / ${dateLabel.format(dates[index]).toUpperCase()} / ${event.layer === "origin" ? "" : "+ "}${kinds[event.layer].label.split(",")[0].toUpperCase()}`;
+      consequence.textContent = synth ? synthesis : event.consequence;
       for (const group of map.querySelectorAll("[data-component]")) {
         const introduced = events.findIndex((item) => item.component === group.dataset.component);
         const retired = group.dataset.until ? events.findIndex((item) => item.component === group.dataset.until) : Infinity;
-        group.classList.toggle("new", introduced === index && index > 0);
+        group.classList.toggle("new", !synth && introduced === index && index > 0);
         group.classList.toggle("pending", introduced > index || index >= retired);
       }
-      map.setAttribute("aria-label", `Selected ${event.date}: ${event.consequence} ${describe(index)}`);
+      map.setAttribute("aria-label", synth
+        ? `Synthesis after ${events.length} milestones: ${synthesis} Optional layers add no authority. ${describe(index)}`
+        : `Selected ${event.date}: ${event.consequence} ${describe(index)}`);
       evNodes.forEach((node, i) => {
-        node.classList.toggle("cur", i === index);
-        if (i === index) node.setAttribute("aria-current", "step");
+        const cur = !synth && i === index;
+        node.classList.toggle("cur", cur);
+        if (cur) node.setAttribute("aria-current", "step");
         else node.removeAttribute("aria-current");
       });
+      // The synthesis summarizes all seven milestones, so no single milestone source is shown.
+      evidence.hidden = synth;
       evidence.href = event.url;
       evidence.textContent = `Source: ${event.title}`;
     };
@@ -291,7 +309,7 @@ window.CracktroDeck.slide({
     };
     history = aw.history({
       events, start: 147, minGap: gap, maxGap: gap, lead: 1, speed: 400, label,
-      onProgress(_progress, date) { showArch(date); showRail(); },
+      onProgress(progress, date) { showArch(date, progress >= 1); showRail(); },
     });
     const legend = h("ul", { class: "cao-legend", "aria-label": "Diagram layers" },
       ...Object.entries(kinds).map(([kind, { label }]) => h("li", { class: kind }, h("i", { "aria-hidden": "true" }), label)));
@@ -302,14 +320,14 @@ window.CracktroDeck.slide({
     return {
       id: "evolution",
       group: "intro",
-      notes: "Origin: CAO started as githubnext/agentic-ops, about reusing agentic workflows across an organization. Two weekday workflows, a token-usage Auditor and an Optimizer that proposes fixes as issues, are described in the May 7 GitHub blog post Improving token efficiency in GitHub Agentic Workflows; they ran in gh-aw and gh-aw-firewall. They run on separate schedules; the optimizer reads the audit's snapshots, it is not triggered by it. The May 16 aw.yml manifest was the key: it packages more than one workflow, three at first, into a bundle that gh aw add installs anywhere, but installing is not rollout: each repository runs its copy on its own.\nWhat: The rail is public commit history, not execution stages. From July 16, CAO packages Optimization as a campaign: its aw.yml includes the orchestrator, optimization.md, which dispatches separate AI Credit Auditor and Optimizer worker runs, one per target, under a central rollout mode; declared safe outputs reach target repositories. Other campaigns have other workers. That core never moves or dims; each later milestone adds one labelled layer around it.\nWhy: Blue governance checks each role's run independently, not as a stop on the dispatch edge. Admission runs before each agent; the worker revalidates its one target. Authority envelopes can only narrow, and admission also restricts output destinations, including a review repository when policy requires it. Targets receive outputs, not running control workflows. Amber layers sit outside: Dashboard Language reads evidence; hosted extras can start operations but cannot bypass admission or widen authority.\nWhen: Dates are UTC commit dates, not release dates. The May 16 manifest commit was merged into main on May 20; CAO milestones are first-parent main commits. Dashboard Language is not the first dashboard. December's Azure milestone generates an offline bundle reviewed before a separate operator-run deployment; it is not the first hosting or a deployed service, and hosted UI and starts are undated context.",
+      notes: "Origin: CAO started as githubnext/agentic-ops, about reusing agentic workflows across an organization. Two weekday workflows, a token-usage Auditor and an Optimizer that proposes fixes as issues, are described in the May 7 GitHub blog post Improving token efficiency in GitHub Agentic Workflows; they ran in gh-aw and gh-aw-firewall. They run on separate schedules; the optimizer reads the audit's snapshots, it is not triggered by it. The May 16 aw.yml manifest was the key: it packages more than one workflow, three at first, into a bundle that gh aw add installs anywhere; the third, a daily subagent optimizer, keeps its own schedule and cache and does not read the audit snapshots, but installing is not rollout: each repository runs its copy on its own.\nWhat: The rail is public commit history, not execution stages. From July 16, CAO packages Optimization as a campaign: its aw.yml includes the orchestrator, optimization.md, which dispatches separate AI Credit Auditor and Optimizer worker runs, one per target, under a central rollout mode; declared safe outputs reach target repositories. Other campaigns have other workers. That core never moves or dims; each later milestone adds one labelled layer around it.\nWhy: Blue governance checks each role's run independently, not as a stop on the dispatch edge. Admission runs before each agent; the worker revalidates its one target. Authority envelopes can only narrow, and admission also restricts output destinations, including a review repository when policy requires it. Targets receive outputs, not running control workflows. Amber layers sit outside: Dashboard Language reads evidence; hosted extras can start operations but cannot bypass admission or widen authority.\nSynthesis: the last step, after Dec 6, adds no milestone. It keeps every layer, emphasizes governance and dims the optional layers: governance checks each run and authority can only narrow, as of the latest milestone, not at every earlier one.\nWhen: Dates are UTC commit dates, not release dates. The May 16 manifest commit was merged into main on May 20; CAO milestones are first-parent main commits. Dashboard Language is not the first dashboard. December's Azure milestone generates an offline bundle reviewed before a separate operator-run deployment; it is not the first hosting or a deployed service, and hosted UI and starts are undated context.",
       el: h("section", { class: "slide cao-history" },
         h("header", {},
           h("div", { class: "cao-top" }, h("div", { class: "cao-kicker" }, "Central Agentic Ops / Project history"), legend),
           h("h1", {}, "From a reusable bundle to a governed control plane")),
         rail, map,
         h("footer", { class: "cao-foot" },
-          h("p", {}, "2 agentic-ops + 5 of 10 CAO milestones · UTC commit dates, not release dates"),
+          h("p", {}, "Shows 5 of 10 CAO milestones · UTC commit dates, not releases"),
           evidence,
           h("a", { href: "https://blog.github.com/ai-and-ml/github-copilot/improving-token-efficiency-in-github-agentic-workflows/" }, "Token-efficiency blog"),
           h("a", { href: source }, `Commit history through ${end}`)),
