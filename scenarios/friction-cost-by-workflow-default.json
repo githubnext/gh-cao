@@ -20,13 +20,6 @@
   "created_run_id": "47766384361",
   "runs": [
     {
-      "run_id": "48245819494",
-      "source_sha": "29c8488377368d5702597ae0cfb559ad65ea197d",
-      "evaluated_at": "2026-12-09-07-10-00",
-      "outcome": "blocked",
-      "note": "Replay: friction-by-workflow unregistered / $friction unavailable (documented); no journey error spans; outside boundary."
-    },
-    {
       "run_id": "48367087799",
       "source_sha": "36ca8da79bd24792d5d1dbf9e660f87f2799c54f",
       "evaluated_at": "2026-12-09-18-15-00",
@@ -88,6 +81,13 @@
       "evaluated_at": "2026-12-12-16-15-00",
       "outcome": "blocked",
       "note": "Replay: friction-by-workflow still unregistered (400, documented legacy-friction-unavailable); outside boundary."
+    },
+    {
+      "run_id": "49806938450",
+      "source_sha": "17da7e73c612142b463e60f78024a2335a6269c6",
+      "evaluated_at": "2026-12-16-13-45-00",
+      "outcome": "blocked",
+      "note": "Replay: friction-by-workflow still unavailable ($friction has no quality row; native collector marks friction legacy-friction-unavailable); by design; no error spans."
     }
   ]
 }
