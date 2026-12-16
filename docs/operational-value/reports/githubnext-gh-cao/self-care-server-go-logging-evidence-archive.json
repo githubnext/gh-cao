@@ -1,0 +1,742 @@
+{
+  "schemaVersion": 1,
+  "repository": "githubnext/gh-cao",
+  "workflowSlug": "self-care-server-go-logging",
+  "functions": {
+    "8e43d45401da1ad485de57a758161d61b09c9e7fd15668e91bdf1305a6956907": {
+      "valueFunctionSha256": "8e43d45401da1ad485de57a758161d61b09c9e7fd15668e91bdf1305a6956907",
+      "snapshots": [
+        {
+          "observedAt": "2026-09-25T19:22:57Z",
+          "window": {
+            "startAt": "2026-09-18T19:22:57Z",
+            "endAt": "2026-09-25T19:22:57Z"
+          },
+          "evidence": {
+            "maturityStatus": "matured",
+            "dubious": false,
+            "key": "server-go-internal-logger-adoption",
+            "repositories": [
+              "githubnext/gh-cao"
+            ],
+            "opportunity": "A production Go source file under server/ at the cutoff commit: not *_test.go, not generated (\"// Code generated ... DO NOT EDIT.\"), not under a vendor/ directory and not in server/internal/logger/ — the workflow's adoption-time rotation population.",
+            "filters": [
+              "Cutoff commit is the last first-parent commit of main whose committer time is at or before windowEnd.",
+              "A file attains the outcome when its content imports github.com/githubnext/gh-cao/server/internal/logger.",
+              "A package is the directory of an eligible file; it has tests when that directory contains at least one *_test.go file at the cutoff.",
+              "Counts every actor's changes; no workflow output, pull request or run is read."
+            ],
+            "collection": "Resolve each cutoff in a local immutable checkout of githubnext/gh-cao, list server/ at that commit once and read the candidate blobs in one git cat-file batch.",
+            "measurementKind": "snapshot",
+            "window": {
+              "durationDays": 7,
+              "cadenceDays": 7,
+              "maturationDays": 0
+            },
+            "commit": "4f50324e89b16198fc558f1a040e51d76f775a06",
+            "valid": true,
+            "coverageStatus": "complete",
+            "eligibleFileCount": 38,
+            "loggerFileCount": 0,
+            "packageCount": 10,
+            "testedPackageCount": 8,
+            "untestedPackages": [
+              "server/cmd/cao-dashboard",
+              "server/internal/model"
+            ],
+            "eligibleCount": 38,
+            "populationDigest": "c12fea271f463201ad87d3137dfbf0d3813cedb3db47e43e008305d5a433ce28"
+          },
+          "provenance": [
+            {
+              "repository": "githubnext/gh-cao",
+              "kind": "git-tree",
+              "ref": "4f50324e89b16198fc558f1a040e51d76f775a06"
+            }
+          ],
+          "commit": "4f50324e89b16198fc558f1a040e51d76f775a06",
+          "metrics": {
+            "logger-file-share": 0,
+            "tested-package-share": 80
+          }
+        },
+        {
+          "observedAt": "2026-09-25T19:25:39Z",
+          "window": {
+            "startAt": "2026-09-18T19:25:39Z",
+            "endAt": "2026-09-25T19:25:39Z"
+          },
+          "evidence": {
+            "maturityStatus": "matured",
+            "dubious": false,
+            "key": "server-go-internal-logger-adoption",
+            "repositories": [
+              "githubnext/gh-cao"
+            ],
+            "opportunity": "A production Go source file under server/ at the cutoff commit: not *_test.go, not generated (\"// Code generated ... DO NOT EDIT.\"), not under a vendor/ directory and not in server/internal/logger/ — the workflow's adoption-time rotation population.",
+            "filters": [
+              "Cutoff commit is the last first-parent commit of main whose committer time is at or before windowEnd.",
+              "A file attains the outcome when its content imports github.com/githubnext/gh-cao/server/internal/logger.",
+              "A package is the directory of an eligible file; it has tests when that directory contains at least one *_test.go file at the cutoff.",
+              "Counts every actor's changes; no workflow output, pull request or run is read."
+            ],
+            "collection": "Resolve each cutoff in a local immutable checkout of githubnext/gh-cao, list server/ at that commit once and read the candidate blobs in one git cat-file batch.",
+            "measurementKind": "snapshot",
+            "window": {
+              "durationDays": 7,
+              "cadenceDays": 7,
+              "maturationDays": 0
+            },
+            "commit": "dd2a3fb139c772f80dead185d769d78e4748386a",
+            "valid": true,
+            "coverageStatus": "complete",
+            "eligibleFileCount": 38,
+            "loggerFileCount": 0,
+            "packageCount": 10,
+            "testedPackageCount": 8,
+            "untestedPackages": [
+              "server/cmd/cao-dashboard",
+              "server/internal/model"
+            ],
+            "eligibleCount": 38,
+            "populationDigest": "c12fea271f463201ad87d3137dfbf0d3813cedb3db47e43e008305d5a433ce28"
+          },
+          "provenance": [
+            {
+              "repository": "githubnext/gh-cao",
+              "kind": "git-tree",
+              "ref": "dd2a3fb139c772f80dead185d769d78e4748386a"
+            }
+          ],
+          "commit": "dd2a3fb139c772f80dead185d769d78e4748386a",
+          "metrics": {
+            "logger-file-share": 0,
+            "tested-package-share": 80
+          }
+        },
+        {
+          "observedAt": "2026-10-02T19:25:39Z",
+          "window": {
+            "startAt": "2026-09-25T19:25:39Z",
+            "endAt": "2026-10-02T19:25:39Z"
+          },
+          "evidence": {
+            "maturityStatus": "matured",
+            "dubious": false,
+            "key": "server-go-internal-logger-adoption",
+            "repositories": [
+              "githubnext/gh-cao"
+            ],
+            "opportunity": "A production Go source file under server/ at the cutoff commit: not *_test.go, not generated (\"// Code generated ... DO NOT EDIT.\"), not under a vendor/ directory and not in server/internal/logger/ — the workflow's adoption-time rotation population.",
+            "filters": [
+              "Cutoff commit is the last first-parent commit of main whose committer time is at or before windowEnd.",
+              "A file attains the outcome when its content imports github.com/githubnext/gh-cao/server/internal/logger.",
+              "A package is the directory of an eligible file; it has tests when that directory contains at least one *_test.go file at the cutoff.",
+              "Counts every actor's changes; no workflow output, pull request or run is read."
+            ],
+            "collection": "Resolve each cutoff in a local immutable checkout of githubnext/gh-cao, list server/ at that commit once and read the candidate blobs in one git cat-file batch.",
+            "measurementKind": "snapshot",
+            "window": {
+              "durationDays": 7,
+              "cadenceDays": 7,
+              "maturationDays": 0
+            },
+            "commit": "9f7447bdd82c44cea4b94dc0456d8daad4b7e0cc",
+            "valid": true,
+            "coverageStatus": "complete",
+            "eligibleFileCount": 96,
+            "loggerFileCount": 0,
+            "packageCount": 19,
+            "testedPackageCount": 18,
+            "untestedPackages": [
+              "server/internal/model"
+            ],
+            "eligibleCount": 96,
+            "populationDigest": "83a25aceafa1079efa288a7523373023c45fbbadd3955f1958a6d47dcf191f9f"
+          },
+          "provenance": [
+            {
+              "repository": "githubnext/gh-cao",
+              "kind": "git-tree",
+              "ref": "9f7447bdd82c44cea4b94dc0456d8daad4b7e0cc"
+            }
+          ],
+          "commit": "9f7447bdd82c44cea4b94dc0456d8daad4b7e0cc",
+          "metrics": {
+            "logger-file-share": 0,
+            "tested-package-share": 94.74
+          }
+        },
+        {
+          "observedAt": "2026-10-09T19:25:39Z",
+          "window": {
+            "startAt": "2026-10-02T19:25:39Z",
+            "endAt": "2026-10-09T19:25:39Z"
+          },
+          "evidence": {
+            "maturityStatus": "matured",
+            "dubious": false,
+            "key": "server-go-internal-logger-adoption",
+            "repositories": [
+              "githubnext/gh-cao"
+            ],
+            "opportunity": "A production Go source file under server/ at the cutoff commit: not *_test.go, not generated (\"// Code generated ... DO NOT EDIT.\"), not under a vendor/ directory and not in server/internal/logger/ — the workflow's adoption-time rotation population.",
+            "filters": [
+              "Cutoff commit is the last first-parent commit of main whose committer time is at or before windowEnd.",
+              "A file attains the outcome when its content imports github.com/githubnext/gh-cao/server/internal/logger.",
+              "A package is the directory of an eligible file; it has tests when that directory contains at least one *_test.go file at the cutoff.",
+              "Counts every actor's changes; no workflow output, pull request or run is read."
+            ],
+            "collection": "Resolve each cutoff in a local immutable checkout of githubnext/gh-cao, list server/ at that commit once and read the candidate blobs in one git cat-file batch.",
+            "measurementKind": "snapshot",
+            "window": {
+              "durationDays": 7,
+              "cadenceDays": 7,
+              "maturationDays": 0
+            },
+            "commit": "2347d026afec9d21f8af9c86a9cd2335afbea1b0",
+            "valid": true,
+            "coverageStatus": "complete",
+            "eligibleFileCount": 145,
+            "loggerFileCount": 0,
+            "packageCount": 24,
+            "testedPackageCount": 22,
+            "untestedPackages": [
+              "server/internal/model",
+              "server/internal/testutil"
+            ],
+            "eligibleCount": 145,
+            "populationDigest": "83cbbcc8a408881a249e81dacf04b311cd54624a25076b35d914d827b98a16f9"
+          },
+          "provenance": [
+            {
+              "repository": "githubnext/gh-cao",
+              "kind": "git-tree",
+              "ref": "2347d026afec9d21f8af9c86a9cd2335afbea1b0"
+            }
+          ],
+          "commit": "2347d026afec9d21f8af9c86a9cd2335afbea1b0",
+          "metrics": {
+            "logger-file-share": 0,
+            "tested-package-share": 91.67
+          }
+        },
+        {
+          "observedAt": "2026-10-16T19:25:39Z",
+          "window": {
+            "startAt": "2026-10-09T19:25:39Z",
+            "endAt": "2026-10-16T19:25:39Z"
+          },
+          "evidence": {
+            "maturityStatus": "matured",
+            "dubious": false,
+            "key": "server-go-internal-logger-adoption",
+            "repositories": [
+              "githubnext/gh-cao"
+            ],
+            "opportunity": "A production Go source file under server/ at the cutoff commit: not *_test.go, not generated (\"// Code generated ... DO NOT EDIT.\"), not under a vendor/ directory and not in server/internal/logger/ — the workflow's adoption-time rotation population.",
+            "filters": [
+              "Cutoff commit is the last first-parent commit of main whose committer time is at or before windowEnd.",
+              "A file attains the outcome when its content imports github.com/githubnext/gh-cao/server/internal/logger.",
+              "A package is the directory of an eligible file; it has tests when that directory contains at least one *_test.go file at the cutoff.",
+              "Counts every actor's changes; no workflow output, pull request or run is read."
+            ],
+            "collection": "Resolve each cutoff in a local immutable checkout of githubnext/gh-cao, list server/ at that commit once and read the candidate blobs in one git cat-file batch.",
+            "measurementKind": "snapshot",
+            "window": {
+              "durationDays": 7,
+              "cadenceDays": 7,
+              "maturationDays": 0
+            },
+            "commit": "70d7cf08d319620eec5d9d8c16abbdde98a8e237",
+            "valid": true,
+            "coverageStatus": "complete",
+            "eligibleFileCount": 154,
+            "loggerFileCount": 0,
+            "packageCount": 25,
+            "testedPackageCount": 24,
+            "untestedPackages": [
+              "server/internal/model"
+            ],
+            "eligibleCount": 154,
+            "populationDigest": "290392f82671bc539a72edc5033b867612c7dad6e01678d08ead8510e694ed70"
+          },
+          "provenance": [
+            {
+              "repository": "githubnext/gh-cao",
+              "kind": "git-tree",
+              "ref": "70d7cf08d319620eec5d9d8c16abbdde98a8e237"
+            }
+          ],
+          "commit": "70d7cf08d319620eec5d9d8c16abbdde98a8e237",
+          "metrics": {
+            "logger-file-share": 0,
+            "tested-package-share": 96
+          }
+        },
+        {
+          "observedAt": "2026-10-23T19:25:39Z",
+          "window": {
+            "startAt": "2026-10-16T19:25:39Z",
+            "endAt": "2026-10-23T19:25:39Z"
+          },
+          "evidence": {
+            "maturityStatus": "matured",
+            "dubious": false,
+            "key": "server-go-internal-logger-adoption",
+            "repositories": [
+              "githubnext/gh-cao"
+            ],
+            "opportunity": "A production Go source file under server/ at the cutoff commit: not *_test.go, not generated (\"// Code generated ... DO NOT EDIT.\"), not under a vendor/ directory and not in server/internal/logger/ — the workflow's adoption-time rotation population.",
+            "filters": [
+              "Cutoff commit is the last first-parent commit of main whose committer time is at or before windowEnd.",
+              "A file attains the outcome when its content imports github.com/githubnext/gh-cao/server/internal/logger.",
+              "A package is the directory of an eligible file; it has tests when that directory contains at least one *_test.go file at the cutoff.",
+              "Counts every actor's changes; no workflow output, pull request or run is read."
+            ],
+            "collection": "Resolve each cutoff in a local immutable checkout of githubnext/gh-cao, list server/ at that commit once and read the candidate blobs in one git cat-file batch.",
+            "measurementKind": "snapshot",
+            "window": {
+              "durationDays": 7,
+              "cadenceDays": 7,
+              "maturationDays": 0
+            },
+            "commit": "8c37cf8b9b617ca1f4bfef6505ab559391494c7b",
+            "valid": true,
+            "coverageStatus": "complete",
+            "eligibleFileCount": 345,
+            "loggerFileCount": 105,
+            "packageCount": 41,
+            "testedPackageCount": 37,
+            "untestedPackages": [
+              "server/internal/clock",
+              "server/internal/dashboardstore",
+              "server/internal/hostedcli/testdata/egress-probe",
+              "server/internal/model"
+            ],
+            "eligibleCount": 345,
+            "populationDigest": "5fc80c3a56c5a8ea71962023abe0761f5cb110ffef783d3191f0174e629af022"
+          },
+          "provenance": [
+            {
+              "repository": "githubnext/gh-cao",
+              "kind": "git-tree",
+              "ref": "8c37cf8b9b617ca1f4bfef6505ab559391494c7b"
+            }
+          ],
+          "commit": "8c37cf8b9b617ca1f4bfef6505ab559391494c7b",
+          "metrics": {
+            "logger-file-share": 30.43,
+            "tested-package-share": 90.24
+          }
+        },
+        {
+          "observedAt": "2026-10-30T19:25:39Z",
+          "window": {
+            "startAt": "2026-10-23T19:25:39Z",
+            "endAt": "2026-10-30T19:25:39Z"
+          },
+          "evidence": {
+            "maturityStatus": "matured",
+            "dubious": false,
+            "key": "server-go-internal-logger-adoption",
+            "repositories": [
+              "githubnext/gh-cao"
+            ],
+            "opportunity": "A production Go source file under server/ at the cutoff commit: not *_test.go, not generated (\"// Code generated ... DO NOT EDIT.\"), not under a vendor/ directory and not in server/internal/logger/ — the workflow's adoption-time rotation population.",
+            "filters": [
+              "Cutoff commit is the last first-parent commit of main whose committer time is at or before windowEnd.",
+              "A file attains the outcome when its content imports github.com/githubnext/gh-cao/server/internal/logger.",
+              "A package is the directory of an eligible file; it has tests when that directory contains at least one *_test.go file at the cutoff.",
+              "Counts every actor's changes; no workflow output, pull request or run is read."
+            ],
+            "collection": "Resolve each cutoff in a local immutable checkout of githubnext/gh-cao, list server/ at that commit once and read the candidate blobs in one git cat-file batch.",
+            "measurementKind": "snapshot",
+            "window": {
+              "durationDays": 7,
+              "cadenceDays": 7,
+              "maturationDays": 0
+            },
+            "commit": "182cdeb7b5ccdb391653c8afac8d3afd31f1e8f1",
+            "valid": true,
+            "coverageStatus": "complete",
+            "eligibleFileCount": 410,
+            "loggerFileCount": 117,
+            "packageCount": 48,
+            "testedPackageCount": 42,
+            "untestedPackages": [
+              "server/internal/clock",
+              "server/internal/dashboardstore",
+              "server/internal/hostedcli/testdata/egress-probe",
+              "server/internal/model",
+              "server/internal/sessionexport",
+              "server/internal/simulator/testdata/activity-runtime"
+            ],
+            "eligibleCount": 410,
+            "populationDigest": "1d61451f4fe903d76b494ba60e9616a7e94387f1212c5117e5b651b5906b6786"
+          },
+          "provenance": [
+            {
+              "repository": "githubnext/gh-cao",
+              "kind": "git-tree",
+              "ref": "182cdeb7b5ccdb391653c8afac8d3afd31f1e8f1"
+            }
+          ],
+          "commit": "182cdeb7b5ccdb391653c8afac8d3afd31f1e8f1",
+          "metrics": {
+            "logger-file-share": 28.54,
+            "tested-package-share": 87.5
+          }
+        },
+        {
+          "observedAt": "2026-11-06T19:25:39Z",
+          "window": {
+            "startAt": "2026-10-30T19:25:39Z",
+            "endAt": "2026-11-06T19:25:39Z"
+          },
+          "evidence": {
+            "maturityStatus": "matured",
+            "dubious": false,
+            "key": "server-go-internal-logger-adoption",
+            "repositories": [
+              "githubnext/gh-cao"
+            ],
+            "opportunity": "A production Go source file under server/ at the cutoff commit: not *_test.go, not generated (\"// Code generated ... DO NOT EDIT.\"), not under a vendor/ directory and not in server/internal/logger/ — the workflow's adoption-time rotation population.",
+            "filters": [
+              "Cutoff commit is the last first-parent commit of main whose committer time is at or before windowEnd.",
+              "A file attains the outcome when its content imports github.com/githubnext/gh-cao/server/internal/logger.",
+              "A package is the directory of an eligible file; it has tests when that directory contains at least one *_test.go file at the cutoff.",
+              "Counts every actor's changes; no workflow output, pull request or run is read."
+            ],
+            "collection": "Resolve each cutoff in a local immutable checkout of githubnext/gh-cao, list server/ at that commit once and read the candidate blobs in one git cat-file batch.",
+            "measurementKind": "snapshot",
+            "window": {
+              "durationDays": 7,
+              "cadenceDays": 7,
+              "maturationDays": 0
+            },
+            "commit": "0934632ae6f6fa4154273b6fbeb07186cd93ac77",
+            "valid": true,
+            "coverageStatus": "complete",
+            "eligibleFileCount": 493,
+            "loggerFileCount": 120,
+            "packageCount": 50,
+            "testedPackageCount": 45,
+            "untestedPackages": [
+              "server/internal/clock",
+              "server/internal/hostedcli/testdata/egress-probe",
+              "server/internal/model",
+              "server/internal/sessionexport",
+              "server/internal/simulator/testdata/activity-runtime"
+            ],
+            "eligibleCount": 493,
+            "populationDigest": "d0b1affb7903882d8eb7317f246ca2f19f1b2d0c759cb0911d8c972f367de317"
+          },
+          "provenance": [
+            {
+              "repository": "githubnext/gh-cao",
+              "kind": "git-tree",
+              "ref": "0934632ae6f6fa4154273b6fbeb07186cd93ac77"
+            }
+          ],
+          "commit": "0934632ae6f6fa4154273b6fbeb07186cd93ac77",
+          "metrics": {
+            "logger-file-share": 24.34,
+            "tested-package-share": 90
+          }
+        },
+        {
+          "observedAt": "2026-11-13T19:25:39Z",
+          "window": {
+            "startAt": "2026-11-06T19:25:39Z",
+            "endAt": "2026-11-13T19:25:39Z"
+          },
+          "evidence": {
+            "maturityStatus": "matured",
+            "dubious": false,
+            "key": "server-go-internal-logger-adoption",
+            "repositories": [
+              "githubnext/gh-cao"
+            ],
+            "opportunity": "A production Go source file under server/ at the cutoff commit: not *_test.go, not generated (\"// Code generated ... DO NOT EDIT.\"), not under a vendor/ directory and not in server/internal/logger/ — the workflow's adoption-time rotation population.",
+            "filters": [
+              "Cutoff commit is the last first-parent commit of main whose committer time is at or before windowEnd.",
+              "A file attains the outcome when its content imports github.com/githubnext/gh-cao/server/internal/logger.",
+              "A package is the directory of an eligible file; it has tests when that directory contains at least one *_test.go file at the cutoff.",
+              "Counts every actor's changes; no workflow output, pull request or run is read."
+            ],
+            "collection": "Resolve each cutoff in a local immutable checkout of githubnext/gh-cao, list server/ at that commit once and read the candidate blobs in one git cat-file batch.",
+            "measurementKind": "snapshot",
+            "window": {
+              "durationDays": 7,
+              "cadenceDays": 7,
+              "maturationDays": 0
+            },
+            "commit": "01e2e1cd96cc35fc78b79689f5653d128d309059",
+            "valid": true,
+            "coverageStatus": "complete",
+            "eligibleFileCount": 503,
+            "loggerFileCount": 117,
+            "packageCount": 51,
+            "testedPackageCount": 45,
+            "untestedPackages": [
+              "server/internal/clock",
+              "server/internal/hostedcli/testdata/egress-probe",
+              "server/internal/model",
+              "server/internal/sessionexport",
+              "server/internal/testutil/pgtemplate",
+              "server/postgres"
+            ],
+            "eligibleCount": 503,
+            "populationDigest": "160eafa44ec6f56be1cabff26bd67f60fe3139cbb2994fc4fc3c635381b852bf"
+          },
+          "provenance": [
+            {
+              "repository": "githubnext/gh-cao",
+              "kind": "git-tree",
+              "ref": "01e2e1cd96cc35fc78b79689f5653d128d309059"
+            }
+          ],
+          "commit": "01e2e1cd96cc35fc78b79689f5653d128d309059",
+          "metrics": {
+            "logger-file-share": 23.26,
+            "tested-package-share": 88.24
+          }
+        },
+        {
+          "observedAt": "2026-11-20T19:25:39Z",
+          "window": {
+            "startAt": "2026-11-13T19:25:39Z",
+            "endAt": "2026-11-20T19:25:39Z"
+          },
+          "evidence": {
+            "maturityStatus": "matured",
+            "dubious": false,
+            "key": "server-go-internal-logger-adoption",
+            "repositories": [
+              "githubnext/gh-cao"
+            ],
+            "opportunity": "A production Go source file under server/ at the cutoff commit: not *_test.go, not generated (\"// Code generated ... DO NOT EDIT.\"), not under a vendor/ directory and not in server/internal/logger/ — the workflow's adoption-time rotation population.",
+            "filters": [
+              "Cutoff commit is the last first-parent commit of main whose committer time is at or before windowEnd.",
+              "A file attains the outcome when its content imports github.com/githubnext/gh-cao/server/internal/logger.",
+              "A package is the directory of an eligible file; it has tests when that directory contains at least one *_test.go file at the cutoff.",
+              "Counts every actor's changes; no workflow output, pull request or run is read."
+            ],
+            "collection": "Resolve each cutoff in a local immutable checkout of githubnext/gh-cao, list server/ at that commit once and read the candidate blobs in one git cat-file batch.",
+            "measurementKind": "snapshot",
+            "window": {
+              "durationDays": 7,
+              "cadenceDays": 7,
+              "maturationDays": 0
+            },
+            "commit": "e408102ea1b6bcc7ac796c5dd2945d8155f7d3a2",
+            "valid": true,
+            "coverageStatus": "complete",
+            "eligibleFileCount": 516,
+            "loggerFileCount": 122,
+            "packageCount": 51,
+            "testedPackageCount": 45,
+            "untestedPackages": [
+              "server/internal/clock",
+              "server/internal/hostedcli/testdata/egress-probe",
+              "server/internal/model",
+              "server/internal/sessionexport",
+              "server/internal/testutil/pgtemplate",
+              "server/postgres"
+            ],
+            "eligibleCount": 516,
+            "populationDigest": "94b091733a345c6a4cbedb5f083a296b1948a6456bea00b2b04e69b80fa1aed6"
+          },
+          "provenance": [
+            {
+              "repository": "githubnext/gh-cao",
+              "kind": "git-tree",
+              "ref": "e408102ea1b6bcc7ac796c5dd2945d8155f7d3a2"
+            }
+          ],
+          "commit": "e408102ea1b6bcc7ac796c5dd2945d8155f7d3a2",
+          "metrics": {
+            "logger-file-share": 23.64,
+            "tested-package-share": 88.24
+          }
+        },
+        {
+          "observedAt": "2026-11-27T19:25:39Z",
+          "window": {
+            "startAt": "2026-11-20T19:25:39Z",
+            "endAt": "2026-11-27T19:25:39Z"
+          },
+          "evidence": {
+            "maturityStatus": "matured",
+            "dubious": false,
+            "key": "server-go-internal-logger-adoption",
+            "repositories": [
+              "githubnext/gh-cao"
+            ],
+            "opportunity": "A production Go source file under server/ at the cutoff commit: not *_test.go, not generated (\"// Code generated ... DO NOT EDIT.\"), not under a vendor/ directory and not in server/internal/logger/ — the workflow's adoption-time rotation population.",
+            "filters": [
+              "Cutoff commit is the last first-parent commit of main whose committer time is at or before windowEnd.",
+              "A file attains the outcome when its content imports github.com/githubnext/gh-cao/server/internal/logger.",
+              "A package is the directory of an eligible file; it has tests when that directory contains at least one *_test.go file at the cutoff.",
+              "Counts every actor's changes; no workflow output, pull request or run is read."
+            ],
+            "collection": "Resolve each cutoff in a local immutable checkout of githubnext/gh-cao, list server/ at that commit once and read the candidate blobs in one git cat-file batch.",
+            "measurementKind": "snapshot",
+            "window": {
+              "durationDays": 7,
+              "cadenceDays": 7,
+              "maturationDays": 0
+            },
+            "commit": "c4fb362a165aa91a7c0836c32ef7ad5a39c58a82",
+            "valid": true,
+            "coverageStatus": "complete",
+            "eligibleFileCount": 516,
+            "loggerFileCount": 125,
+            "packageCount": 51,
+            "testedPackageCount": 45,
+            "untestedPackages": [
+              "server/internal/clock",
+              "server/internal/hostedcli/testdata/egress-probe",
+              "server/internal/model",
+              "server/internal/sessionexport",
+              "server/internal/testutil/pgtemplate",
+              "server/postgres"
+            ],
+            "eligibleCount": 516,
+            "populationDigest": "94b091733a345c6a4cbedb5f083a296b1948a6456bea00b2b04e69b80fa1aed6"
+          },
+          "provenance": [
+            {
+              "repository": "githubnext/gh-cao",
+              "kind": "git-tree",
+              "ref": "c4fb362a165aa91a7c0836c32ef7ad5a39c58a82"
+            }
+          ],
+          "commit": "c4fb362a165aa91a7c0836c32ef7ad5a39c58a82",
+          "metrics": {
+            "logger-file-share": 24.22,
+            "tested-package-share": 88.24
+          }
+        },
+        {
+          "observedAt": "2026-12-04T19:25:39Z",
+          "window": {
+            "startAt": "2026-11-27T19:25:39Z",
+            "endAt": "2026-12-04T19:25:39Z"
+          },
+          "evidence": {
+            "maturityStatus": "matured",
+            "dubious": false,
+            "key": "server-go-internal-logger-adoption",
+            "repositories": [
+              "githubnext/gh-cao"
+            ],
+            "opportunity": "A production Go source file under server/ at the cutoff commit: not *_test.go, not generated (\"// Code generated ... DO NOT EDIT.\"), not under a vendor/ directory and not in server/internal/logger/ — the workflow's adoption-time rotation population.",
+            "filters": [
+              "Cutoff commit is the last first-parent commit of main whose committer time is at or before windowEnd.",
+              "A file attains the outcome when its content imports github.com/githubnext/gh-cao/server/internal/logger.",
+              "A package is the directory of an eligible file; it has tests when that directory contains at least one *_test.go file at the cutoff.",
+              "Counts every actor's changes; no workflow output, pull request or run is read."
+            ],
+            "collection": "Resolve each cutoff in a local immutable checkout of githubnext/gh-cao, list server/ at that commit once and read the candidate blobs in one git cat-file batch.",
+            "measurementKind": "snapshot",
+            "window": {
+              "durationDays": 7,
+              "cadenceDays": 7,
+              "maturationDays": 0
+            },
+            "commit": "9ac8c00310275aa7b5ba52ac81102a444a5131d5",
+            "valid": true,
+            "coverageStatus": "complete",
+            "eligibleFileCount": 522,
+            "loggerFileCount": 129,
+            "packageCount": 51,
+            "testedPackageCount": 45,
+            "untestedPackages": [
+              "server/internal/clock",
+              "server/internal/hostedcli/testdata/egress-probe",
+              "server/internal/model",
+              "server/internal/sessionexport",
+              "server/internal/testutil/pgtemplate",
+              "server/postgres"
+            ],
+            "eligibleCount": 522,
+            "populationDigest": "91c01a591535dde28a7aa81581cf1f2d5892a8ccc78a7ade70b63880b877e815"
+          },
+          "provenance": [
+            {
+              "repository": "githubnext/gh-cao",
+              "kind": "git-tree",
+              "ref": "9ac8c00310275aa7b5ba52ac81102a444a5131d5"
+            }
+          ],
+          "commit": "9ac8c00310275aa7b5ba52ac81102a444a5131d5",
+          "metrics": {
+            "logger-file-share": 24.71,
+            "tested-package-share": 88.24
+          }
+        },
+        {
+          "observedAt": "2026-12-11T19:25:39Z",
+          "window": {
+            "startAt": "2026-12-04T19:25:39Z",
+            "endAt": "2026-12-11T19:25:39Z"
+          },
+          "evidence": {
+            "maturityStatus": "matured",
+            "dubious": false,
+            "key": "server-go-internal-logger-adoption",
+            "repositories": [
+              "githubnext/gh-cao"
+            ],
+            "opportunity": "A production Go source file under server/ at the cutoff commit: not *_test.go, not generated (\"// Code generated ... DO NOT EDIT.\"), not under a vendor/ directory and not in server/internal/logger/ — the workflow's adoption-time rotation population.",
+            "filters": [
+              "Cutoff commit is the last first-parent commit of main whose committer time is at or before windowEnd.",
+              "A file attains the outcome when its content imports github.com/githubnext/gh-cao/server/internal/logger.",
+              "A package is the directory of an eligible file; it has tests when that directory contains at least one *_test.go file at the cutoff.",
+              "Counts every actor's changes; no workflow output, pull request or run is read."
+            ],
+            "collection": "Resolve each cutoff in a local immutable checkout of githubnext/gh-cao, list server/ at that commit once and read the candidate blobs in one git cat-file batch.",
+            "measurementKind": "snapshot",
+            "window": {
+              "durationDays": 7,
+              "cadenceDays": 7,
+              "maturationDays": 0
+            },
+            "commit": "e1f901e0d787aeea6f51c3172fcecb0ce17ee848",
+            "valid": true,
+            "coverageStatus": "complete",
+            "eligibleFileCount": 579,
+            "loggerFileCount": 131,
+            "packageCount": 55,
+            "testedPackageCount": 48,
+            "untestedPackages": [
+              "server/cmd/cao-simulator-wasm",
+              "server/internal/clock",
+              "server/internal/hostedcli/testdata/egress-probe",
+              "server/internal/model",
+              "server/internal/sessionexport",
+              "server/internal/testutil/pgtemplate",
+              "server/postgres"
+            ],
+            "eligibleCount": 579,
+            "populationDigest": "96b432b6005b80aeb3c0051a4f1376f52996c40839788db4aad879b64f7415c0"
+          },
+          "provenance": [
+            {
+              "repository": "githubnext/gh-cao",
+              "kind": "git-tree",
+              "ref": "e1f901e0d787aeea6f51c3172fcecb0ce17ee848"
+            }
+          ],
+          "commit": "e1f901e0d787aeea6f51c3172fcecb0ce17ee848",
+          "metrics": {
+            "logger-file-share": 22.63,
+            "tested-package-share": 87.27
+          }
+        }
+      ]
+    }
+  }
+}

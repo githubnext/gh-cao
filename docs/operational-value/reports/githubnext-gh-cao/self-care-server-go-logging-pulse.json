@@ -1,0 +1,342 @@
+{
+  "schemaVersion": 1,
+  "repository": "githubnext/gh-cao",
+  "workflowSlug": "self-care-server-go-logging",
+  "workflowName": "SelfCare / Server Go Logging",
+  "sourcePath": ".github/workflows/self-care-server-go-logging.md",
+  "intent": {
+    "goal": "Give production server Go subsystems a privacy-preserving diagnostic boundary through server/internal/logger, with focused real unit tests."
+  },
+  "valueFunctionSha256": "8e43d45401da1ad485de57a758161d61b09c9e7fd15668e91bdf1305a6956907",
+  "window": {
+    "startAt": "2026-09-04T19:25:39Z",
+    "endAt": "2026-12-11T19:25:39Z"
+  },
+  "ticks": [
+    {
+      "at": "2026-10-01T00:00:00.000Z",
+      "label": "Oct 2026"
+    },
+    {
+      "at": "2026-11-01T00:00:00.000Z",
+      "label": "Nov 2026"
+    },
+    {
+      "at": "2026-12-01T00:00:00.000Z",
+      "label": "Dec 2026"
+    }
+  ],
+  "selectedMetricId": "logger-file-share",
+  "signal": {
+    "status": "worsening",
+    "attention": "review",
+    "current": 22.63,
+    "previous": 24.71,
+    "directionAwareGain": -2.080000000000002,
+    "reason": "Direction-aware comparison of comparable periods at arithmetic precision; descriptive, not statistical or causal.",
+    "opportunities": 579,
+    "metricId": "logger-file-share",
+    "basis": "repository-outcome",
+    "unit": "percent"
+  },
+  "metrics": [
+    {
+      "id": "logger-file-share",
+      "name": "Internal logger adoption",
+      "role": "primary",
+      "formula": "100 × eligible production server Go files importing server/internal/logger ÷ eligible production server Go files at the cutoff",
+      "direction": "increase",
+      "unit": "percent",
+      "presentation": {
+        "name": "Files using the internal logger",
+        "legendLabel": "Logger files (%)",
+        "transform": "identity"
+      },
+      "basis": "repository-outcome",
+      "kind": "snapshot",
+      "signal": {
+        "status": "worsening",
+        "attention": "review",
+        "current": 22.63,
+        "previous": 24.71,
+        "directionAwareGain": -2.080000000000002,
+        "reason": "Direction-aware comparison of comparable periods at arithmetic precision; descriptive, not statistical or causal.",
+        "opportunities": 579
+      },
+      "currentWindow": {
+        "startAt": "2026-12-04T19:25:39Z",
+        "endAt": "2026-12-11T19:25:39Z"
+      },
+      "previousWindow": {
+        "startAt": "2026-11-27T19:25:39Z",
+        "endAt": "2026-12-04T19:25:39Z"
+      },
+      "series": [
+        {
+          "at": "2026-09-04T19:25:39Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-09-04T19:25:39Z"
+        },
+        {
+          "at": "2026-09-11T19:25:39Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-09-11T19:25:39Z"
+        },
+        {
+          "at": "2026-09-18T19:25:39Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-09-18T19:25:39Z"
+        },
+        {
+          "at": "2026-09-25T19:22:57Z",
+          "value": 0,
+          "status": "complete",
+          "observedAt": "2026-09-25T19:22:57Z"
+        },
+        {
+          "at": "2026-09-25T19:25:39Z",
+          "value": 0,
+          "status": "complete",
+          "observedAt": "2026-09-25T19:25:39Z"
+        },
+        {
+          "at": "2026-10-02T19:25:39Z",
+          "value": 0,
+          "status": "complete",
+          "observedAt": "2026-10-02T19:25:39Z"
+        },
+        {
+          "at": "2026-10-09T19:25:39Z",
+          "value": 0,
+          "status": "complete",
+          "observedAt": "2026-10-09T19:25:39Z"
+        },
+        {
+          "at": "2026-10-16T19:25:39Z",
+          "value": 0,
+          "status": "complete",
+          "observedAt": "2026-10-16T19:25:39Z"
+        },
+        {
+          "at": "2026-10-23T19:25:39Z",
+          "value": 30.43,
+          "status": "complete",
+          "observedAt": "2026-10-23T19:25:39Z"
+        },
+        {
+          "at": "2026-10-30T19:25:39Z",
+          "value": 28.54,
+          "status": "complete",
+          "observedAt": "2026-10-30T19:25:39Z"
+        },
+        {
+          "at": "2026-11-06T19:25:39Z",
+          "value": 24.34,
+          "status": "complete",
+          "observedAt": "2026-11-06T19:25:39Z"
+        },
+        {
+          "at": "2026-11-13T19:25:39Z",
+          "value": 23.26,
+          "status": "complete",
+          "observedAt": "2026-11-13T19:25:39Z"
+        },
+        {
+          "at": "2026-11-20T19:25:39Z",
+          "value": 23.64,
+          "status": "complete",
+          "observedAt": "2026-11-20T19:25:39Z"
+        },
+        {
+          "at": "2026-11-27T19:25:39Z",
+          "value": 24.22,
+          "status": "complete",
+          "observedAt": "2026-11-27T19:25:39Z"
+        },
+        {
+          "at": "2026-12-04T19:25:39Z",
+          "value": 24.71,
+          "status": "complete",
+          "observedAt": "2026-12-04T19:25:39Z"
+        },
+        {
+          "at": "2026-12-11T19:25:39Z",
+          "value": 22.63,
+          "status": "complete",
+          "observedAt": "2026-12-11T19:25:39Z"
+        }
+      ],
+      "weekly": [],
+      "cumulative": [],
+      "events": [],
+      "notes": [
+        "Snapshots and overlapping interval aggregates are never summed into lifetime delivery.",
+        "Repository movement is not this workflow's causal impact."
+      ],
+      "reader": {
+        "title": "The repository measure has worsened",
+        "displayTitle": "The repository measure has worsened",
+        "caution": "Repository movement includes everyone's work; it does not establish this workflow's causal impact.",
+        "next": "Inspect the repository changes and linked implementations behind this movement before changing the workflow."
+      }
+    },
+    {
+      "id": "tested-package-share",
+      "name": "Tested package share",
+      "role": "diagnostic",
+      "formula": "100 × packages of eligible files whose directory contains a *_test.go file ÷ packages of eligible files at the cutoff",
+      "direction": "increase",
+      "unit": "percent",
+      "presentation": {
+        "name": "Packages with unit tests",
+        "legendLabel": "Tested packages (%)",
+        "transform": "identity"
+      },
+      "basis": "diagnostic",
+      "kind": "snapshot",
+      "signal": {
+        "status": "worsening",
+        "attention": "review",
+        "current": 87.27,
+        "previous": 88.24,
+        "directionAwareGain": -0.9699999999999989,
+        "reason": "Direction-aware comparison of comparable periods at arithmetic precision; descriptive, not statistical or causal.",
+        "opportunities": 579
+      },
+      "currentWindow": {
+        "startAt": "2026-12-04T19:25:39Z",
+        "endAt": "2026-12-11T19:25:39Z"
+      },
+      "previousWindow": {
+        "startAt": "2026-11-27T19:25:39Z",
+        "endAt": "2026-12-04T19:25:39Z"
+      },
+      "series": [
+        {
+          "at": "2026-09-04T19:25:39Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-09-04T19:25:39Z"
+        },
+        {
+          "at": "2026-09-11T19:25:39Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-09-11T19:25:39Z"
+        },
+        {
+          "at": "2026-09-18T19:25:39Z",
+          "value": null,
+          "status": "incomplete-evidence",
+          "observedAt": "2026-09-18T19:25:39Z"
+        },
+        {
+          "at": "2026-09-25T19:22:57Z",
+          "value": 80,
+          "status": "complete",
+          "observedAt": "2026-09-25T19:22:57Z"
+        },
+        {
+          "at": "2026-09-25T19:25:39Z",
+          "value": 80,
+          "status": "complete",
+          "observedAt": "2026-09-25T19:25:39Z"
+        },
+        {
+          "at": "2026-10-02T19:25:39Z",
+          "value": 94.74,
+          "status": "complete",
+          "observedAt": "2026-10-02T19:25:39Z"
+        },
+        {
+          "at": "2026-10-09T19:25:39Z",
+          "value": 91.67,
+          "status": "complete",
+          "observedAt": "2026-10-09T19:25:39Z"
+        },
+        {
+          "at": "2026-10-16T19:25:39Z",
+          "value": 96,
+          "status": "complete",
+          "observedAt": "2026-10-16T19:25:39Z"
+        },
+        {
+          "at": "2026-10-23T19:25:39Z",
+          "value": 90.24,
+          "status": "complete",
+          "observedAt": "2026-10-23T19:25:39Z"
+        },
+        {
+          "at": "2026-10-30T19:25:39Z",
+          "value": 87.5,
+          "status": "complete",
+          "observedAt": "2026-10-30T19:25:39Z"
+        },
+        {
+          "at": "2026-11-06T19:25:39Z",
+          "value": 90,
+          "status": "complete",
+          "observedAt": "2026-11-06T19:25:39Z"
+        },
+        {
+          "at": "2026-11-13T19:25:39Z",
+          "value": 88.24,
+          "status": "complete",
+          "observedAt": "2026-11-13T19:25:39Z"
+        },
+        {
+          "at": "2026-11-20T19:25:39Z",
+          "value": 88.24,
+          "status": "complete",
+          "observedAt": "2026-11-20T19:25:39Z"
+        },
+        {
+          "at": "2026-11-27T19:25:39Z",
+          "value": 88.24,
+          "status": "complete",
+          "observedAt": "2026-11-27T19:25:39Z"
+        },
+        {
+          "at": "2026-12-04T19:25:39Z",
+          "value": 88.24,
+          "status": "complete",
+          "observedAt": "2026-12-04T19:25:39Z"
+        },
+        {
+          "at": "2026-12-11T19:25:39Z",
+          "value": 87.27,
+          "status": "complete",
+          "observedAt": "2026-12-11T19:25:39Z"
+        }
+      ],
+      "weekly": [],
+      "cumulative": [],
+      "events": [],
+      "notes": [
+        "Snapshots and overlapping interval aggregates are never summed into lifetime delivery.",
+        "Diagnostic movement is not a workflow keep/retire recommendation."
+      ],
+      "reader": {
+        "title": "The diagnostic measure has worsened",
+        "displayTitle": "The diagnostic measure has worsened",
+        "caution": "Repository movement includes everyone's work; it does not establish this workflow's causal impact.",
+        "next": "Inspect the repository changes and linked implementations behind this movement before changing the workflow."
+      }
+    }
+  ],
+  "decision": {
+    "status": "not-rated",
+    "reason": "No agreed native keep bar and review duration.",
+    "policy": null
+  },
+  "cost": {
+    "status": "not-measured",
+    "total": null,
+    "unit": null,
+    "costPerAcceptedOutcome": null
+  },
+  "limitation": "Native outcome evidence and declared contribution are not causal attribution or a monetary return."
+}

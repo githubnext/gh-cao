@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SelfCare / Server Go Logging - operational value</title><style>:root {
+  color-scheme: light dark;
+  --bgColor-default: #ffffff;
+  --bgColor-muted: #f6f8fa;
+  --bgColor-accent-muted: #ddf4ff;
+  --bgColor-attention-muted: #fff8c5;
+  --fgColor-default: #1f2328;
+  --fgColor-muted: #59636e;
+  --fgColor-accent: #0969da;
+  --fgColor-attention: #9a6700;
+  --fgColor-success: #1a7f37;
+  --borderColor-default: #d1d9e0;
+  --borderColor-attention-emphasis: #9a6700;
+  --data-blue: #0969da;
+  --data-purple: #8250df;
+  --fontStack-sansSerif: "Mona Sans VF", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Backtick Fix", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --base-text-weight-normal: 400;
+  --base-text-weight-semibold: 600;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bgColor-default: #0d1117;
+    --bgColor-muted: #151b23;
+    --bgColor-accent-muted: #388bfd1a;
+    --bgColor-attention-muted: #bb800926;
+    --fgColor-default: #f0f6fc;
+    --fgColor-muted: #9198a1;
+    --fgColor-accent: #4493f8;
+    --fgColor-attention: #d29922;
+    --fgColor-success: #3fb950;
+    --borderColor-default: #3d444d;
+    --borderColor-attention-emphasis: #d29922;
+    --data-blue: #4493f8;
+    --data-purple: #ab7df8;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bgColor-muted); color: var(--fgColor-default); font: var(--base-text-weight-normal) 1rem/1.5 var(--fontStack-sansSerif); }
+main { max-width: 1000px; margin: 24px auto; padding: 24px 32px; background: var(--bgColor-default); border: 1px solid var(--borderColor-default); border-radius: 12px; }
+h1 { font-size: 1.5rem; font-weight: var(--base-text-weight-semibold); line-height: 1.25; margin: 16px 0 8px; }
+h2 { font-size: 1.25rem; font-weight: var(--base-text-weight-semibold); margin: 24px 0 8px; }
+h3 { font-size: 1rem; font-weight: var(--base-text-weight-semibold); margin: 0; }
+p { margin: 8px 0; }
+.report-header { display: grid; grid-template-columns: 1fr auto; gap: 0 24px; padding-bottom: 16px; border-bottom: 1px solid var(--borderColor-default); }
+.eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .875rem; overflow-wrap: anywhere; margin: 0; }
+.eyebrow a { min-height: 24px; display: inline-flex; align-items: center; text-decoration: none; }
+.eyebrow a:hover { text-decoration: underline; }
+.report-date { font-size: .75rem; margin: 0; align-self: center; }
+.report-header h1, .report-header .goal { grid-column: 1 / -1; }
+.goal { max-width: 80ch; margin: 0; font-size: .875rem; }
+.intent-label { display: block; margin-bottom: 4px; font-size: .75rem; font-weight: var(--base-text-weight-semibold); }
+.intent-link { display: inline-block; margin-left: 8px; min-height: 24px; font-size: .75rem; }
+.workflow-trail { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; padding: 0; margin: 16px 0 0; gap: 24px; }
+.workflow-trail li { position: relative; margin: 0; min-width: 0; }
+.workflow-trail li + li::before { content: ""; position: absolute; left: -18px; top: 42px; width: 7px; height: 7px; border: solid var(--fgColor-muted); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); }
+.trail-label { display: flex; align-items: center; gap: 6px; font-size: .8125rem; font-weight: var(--base-text-weight-semibold); }
+.trail-quantity { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 6px; }
+.trail-value { display: inline-flex; align-items: center; min-height: 44px; font-size: 1.75rem; font-weight: var(--base-text-weight-semibold); font-variant-numeric: tabular-nums; text-decoration: none; border-bottom: 1px dotted var(--fgColor-muted); color: var(--fgColor-default); }
+.trail-value:hover { color: var(--fgColor-accent); border-bottom-style: solid; }
+.trail-unit, .trail-detail, .trail-scope { font-size: .75rem; }
+.trail-detail { display: block; }
+.trail-scope { padding-bottom: 12px; border-bottom: 1px solid var(--borderColor-default); margin: 12px 0 0; }
+.attention-label { display: inline-flex; align-items: center; min-height: 24px; margin-right: 12px; font-size: .75rem; font-weight: var(--base-text-weight-semibold); }
+.signal.review .attention-label, .signal.evidence-needed .attention-label { color: var(--fgColor-attention); }
+.workflow-facts .recent-fact { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.workflow-facts .recent-fact dd { margin: 0; }
+.workflow-facts .recent-fact .fact-body { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.workflow-facts .recent-fact .fact-detail { margin-top: 0; }
+.muted { color: var(--fgColor-muted); }
+.metric-picker { display: block; margin: 24px 0 16px; }
+.metric-picker[hidden] { display: none; }
+select { font: inherit; color: inherit; background: var(--bgColor-muted); border: 1px solid var(--borderColor-default); border-radius: 6px; padding: 8px; max-width: 100%; }
+.signal { padding-top: 12px; }
+.signal-period { font-size: .75rem; display: inline-flex; align-items: center; gap: 8px; }
+.signal-period::before { content: ""; width: 8px; height: 8px; background: var(--fgColor-muted); border-radius: 50%; }
+.signal.review .signal-period::before, .signal.evidence-needed .signal-period::before { background: var(--fgColor-attention); }
+.signal h2 { margin: 8px 0 0; font-size: 1.75rem; line-height: 1.25; letter-spacing: -.02em; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; margin: 16px 0 0; border: 1px solid var(--borderColor-default); border-radius: 6px; }
+.facts > div { min-width: 0; padding: 16px 20px; }
+.facts dt { display: flex; align-items: center; gap: 8px; font-size: .875rem; font-weight: var(--base-text-weight-semibold); }
+.fact-icon { width: 16px; height: 16px; flex-shrink: 0; fill: var(--fgColor-muted); }
+.facts dd { margin: 8px 0 0; }
+.facts strong { font-size: 2rem; font-weight: var(--base-text-weight-semibold); line-height: 1.25; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.facts strong a { color: var(--fgColor-default); display: inline-flex; align-items: center; min-width: 32px; min-height: 44px; text-decoration: none; border-bottom: 1px dotted var(--fgColor-muted); }
+.facts strong a:hover { color: var(--fgColor-accent); border-bottom-style: solid; }
+.fact-unit { font-size: .875rem; color: var(--fgColor-muted); }
+.facts .fact-detail { display: block; font-size: .8125rem; margin-top: 8px; }
+.fact-context { display: block; font-size: .75rem; margin-top: 8px; }
+.repository-fact { grid-column: 1 / -1; border-bottom: 1px solid var(--borderColor-default); }
+.repository-fact dd { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); align-items: center; gap: 24px; margin: 0; }
+.repository-fact strong { font-size: 3.5rem; line-height: 1.15; }
+.repository-fact .fact-detail { font-size: .875rem; color: var(--fgColor-default); }
+.repository-fact .fact-movement { font-weight: var(--base-text-weight-semibold); }
+.repository-fact .fact-movement.worsening { color: var(--fgColor-attention); }
+.repository-fact .fact-movement.improving { color: var(--fgColor-success); }
+.historical-fact { border-left: 1px solid var(--borderColor-default); }
+.chart { overflow-x: auto; border: 1px solid var(--borderColor-default); border-radius: 6px; }
+.chart svg { display: block; width: 100%; min-width: 900px; }
+.snapshot-chart { min-width: 0; }
+.snapshot-chart svg { min-width: 0; height: auto; }
+.snapshot-chart .axis { font-size: .8125rem; }
+.snapshot-chart .chart { border: 0; border-radius: 0; }
+.snapshot-chart .grid { stroke-dasharray: 3 4; }
+.snapshot-connector { fill: none; stroke: var(--fgColor-muted); stroke-width: 1.2; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; pointer-events: none; }
+.snapshot-direction { fill: var(--fgColor-default); font: var(--base-text-weight-semibold) .875rem var(--fontStack-sansSerif); }
+.snapshot-chart circle { stroke: var(--bgColor-default); stroke-width: 2; }
+.snapshot-chart .latest { fill: var(--bgColor-default); stroke: var(--data-blue); stroke-width: 3; }
+.snapshot-value { fill: var(--fgColor-default); font: var(--base-text-weight-semibold) 1rem var(--fontStack-sansSerif); paint-order: stroke; stroke: var(--bgColor-default); stroke-width: 5px; stroke-linejoin: round; }
+.chart-caption { font-size: .75rem; text-align: right; margin: 0; }
+.grid { stroke: var(--borderColor-default); stroke-width: .6; }
+.axis { fill: var(--fgColor-muted); font: .9375rem var(--fontStack-sansSerif); }
+.mobile-help { display: none; }
+.bar { fill: var(--data-blue); opacity: .3; }
+.partial { opacity: .15; stroke: var(--data-blue); stroke-dasharray: 3 2; }
+.primary, .baseline, .receipt { fill: none; stroke: var(--data-blue); stroke-width: 2.7; stroke-linejoin: round; }
+.baseline { stroke: var(--fgColor-muted); stroke-width: 2; stroke-dasharray: 7 5; }
+.receipt { stroke: var(--data-purple); stroke-width: 2.2; stroke-dasharray: 2 4; }
+.point, .event { fill: var(--data-blue); }
+.event { stroke: var(--bgColor-default); stroke-width: 1; }
+.receipt-event { fill: var(--data-purple); }
+svg a { cursor: pointer; text-decoration: none; }
+svg a:hover .point, svg a:focus-visible .point, svg a:focus-visible .event { stroke: var(--fgColor-default); stroke-width: 3; r: 7; }
+.event-detail { padding: 16px; margin-top: 16px; border: 1px solid var(--borderColor-default); border-radius: 6px; background: var(--bgColor-muted); overflow-wrap: anywhere; }
+.evidence-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.evidence-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 12px; border: 1px solid var(--borderColor-default); border-radius: 6px; background: var(--bgColor-default); text-decoration: none; font-weight: var(--base-text-weight-semibold); }
+.evidence-links a:hover { background: var(--bgColor-accent-muted); text-decoration: underline; }
+a { color: var(--fgColor-accent); text-decoration: underline; text-underline-offset: 2px; }
+li { margin-bottom: 6px; }
+.result-list { list-style: none; padding: 0; }
+.result-list summary, .snapshot-list a { display: block; min-height: 44px; padding-block: 8px; }
+.snapshot-list { list-style: none; padding: 0; }
+.snapshot-list summary { min-height: 44px; padding-block: 8px; }
+.snapshot-items { padding-left: 20px; }
+details { border: 1px solid var(--borderColor-default); border-radius: 6px; padding: 16px; margin-top: 16px; overflow-wrap: anywhere; }
+summary { cursor: pointer; font-weight: var(--base-text-weight-semibold); }
+.evidence { padding: 0; margin-top: 24px; }
+.evidence > summary { position: relative; list-style: none; min-height: 64px; padding: 12px 48px 12px 16px; border-radius: 6px; color: var(--fgColor-accent); transition: background-color .15s; }
+.evidence > summary::-webkit-details-marker { display: none; }
+.evidence > summary::after { content: ""; position: absolute; right: 24px; top: 50%; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-50%) rotate(-45deg); transition: transform .15s; }
+.evidence > summary:hover { background: var(--bgColor-muted); }
+.evidence[open] { padding: 0 16px 16px; }
+.evidence[open] > summary { margin: 0 -16px 16px; border-bottom: 1px solid var(--borderColor-default); border-radius: 6px 6px 0 0; }
+.evidence[open] > summary::after { transform: translateY(-50%) rotate(45deg); }
+.disclosure-hint { display: block; font-size: .75rem; font-weight: var(--base-text-weight-normal); color: var(--fgColor-muted); margin-top: 4px; }
+summary:focus-visible, a:focus-visible, [tabindex="-1"]:focus { outline: 2px solid var(--fgColor-accent); outline-offset: 4px; border-radius: 3px; }
+:target { scroll-margin-block: 24px; }
+.checks { padding-left: 22px; }
+.notice { color: var(--fgColor-muted); border-left: 3px solid var(--fgColor-attention); padding-left: 12px; font-size: .875rem; }
+.quality-note { font-size: .75rem; margin: 16px 0 0; }
+.quality-note a { color: var(--fgColor-muted); }
+@media (max-width: 1000px) { .mobile-help { display: block; } }
+@media (max-width: 760px) {
+  main { margin: 0; padding: 24px; border: 0; border-radius: 0; }
+  .report-header { grid-template-columns: 1fr; gap: 4px; padding-bottom: 16px; }
+  .report-header h1 { margin-top: 8px; }
+  .signal h2 { font-size: 1.75rem; }
+  .facts > div { padding: 12px 16px; }
+  .repository-fact dd { grid-template-columns: 1fr; gap: 16px; margin-top: 8px; }
+  .repository-fact strong { font-size: 3rem; }
+  .chart-caption { text-align: left; }
+}
+@media (max-width: 480px) {
+  main { padding: 20px 16px; }
+  .facts { grid-template-columns: 1fr; }
+  .recent-fact, .historical-fact { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
+  .recent-fact dd, .historical-fact dd, .recent-fact .fact-body, .historical-fact .fact-body { display: contents; }
+  .recent-fact .fact-value, .historical-fact .fact-value { grid-column: 2; grid-row: 1; white-space: nowrap; }
+  .recent-fact .fact-detail, .historical-fact .fact-detail { grid-column: 1 / -1; margin: 0; }
+  .historical-fact { border-left: 0; border-top: 1px solid var(--borderColor-default); }
+  .repository-fact dd { gap: 12px; }
+  .snapshot-chart .axis, .snapshot-chart .snapshot-value, .snapshot-chart .snapshot-direction { font-size: 1.5rem; }
+  .snapshot-chart .chart-caption { font-size: .6875rem; }
+  .facts > div { padding: 12px 16px; }
+  .workflow-trail { gap: 16px; }
+  .workflow-trail li + li::before { left: -12px; width: 5px; height: 5px; }
+  .trail-label { font-size: .75rem; align-items: start; min-height: 3em; }
+  .trail-label .fact-icon { display: none; }
+  .trail-unit, .trail-detail { font-size: .6875rem; }
+  .trail-value { font-size: 1.5rem; }
+  .trail-quantity { display: block; }
+  .trail-unit { display: block; }
+  .workflow-facts .recent-fact dd, .workflow-facts .recent-fact .fact-body { display: contents; }
+  .workflow-facts .recent-fact { display: grid; }
+}
+@media (max-width: 480px) { details:not(.evidence) { padding: 12px; } .evidence[open] { padding: 0 12px 12px; } .evidence[open] > summary { margin: 0 -12px 16px; } }
+@media (prefers-reduced-motion: reduce) { .evidence > summary, .evidence > summary::after { transition: none; } }
+</style></head>
+<body><main></main><noscript>This interactive report requires JavaScript. The adjacent pulse JSON contains the same computed facts.</noscript>
+<script type="module">(function mountPulse(document, model) {
+  const node = (tag, text, parent, className) => {
+    const element = document.createElement(tag);
+    if (text != null) element.textContent = text;
+    if (className) element.className = className;
+    parent.append(element);
+    return element;
+  };
+  const svgNode = (tag, attributes, parent, text) => {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, String(value));
+    if (text != null) element.textContent = text;
+    parent.append(element);
+    return element;
+  };
+  const format = value => value == null ? "Unknown" : new Intl.NumberFormat("en-US",
+    { maximumFractionDigits: 2 }).format(value);
+  const date = value => new Date(value).toLocaleDateString("en-US", { timeZone: "UTC",
+    year: "numeric", month: "short", day: "numeric" });
+  const disclosure = (title, parent, className) => {
+    const details = node("details", null, parent, className);
+    node("summary", title, details);
+    return details;
+  };
+  const link = (ref, parent) => {
+    const element = node("a", ref.label, parent);
+    element.href = ref.url;
+    element.target = "_blank";
+    element.rel = "noopener noreferrer";
+    return element;
+  };
+  const reveal = id => {
+    let target = document.getElementById(id);
+    if (!target) {
+      const metricId = observationMetrics.get(id);
+      if (metricId) {
+        select.value = metricId;
+        draw();
+        target = document.getElementById(id);
+      }
+    }
+    if (!target) return;
+    for (let ancestor = target; ancestor; ancestor = ancestor.parentElement) {
+      if (ancestor.tagName === "DETAILS") ancestor.open = true;
+    }
+    target.setAttribute("tabindex", "-1");
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: "start" });
+  };
+  const internalLink = (element, id) => {
+    element.setAttribute("href", `#${id}`);
+    element.addEventListener("click", event => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (document.defaultView.location.hash !== `#${id}`) document.defaultView.history.pushState(null, "", `#${id}`);
+      reveal(id);
+    });
+    return element;
+  };
+  const icons = [
+    "M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Zm7-3.25v2.992l2.028.812a.75.75 0 0 1-.557 1.392l-2.5-1A.751.751 0 0 1 7 8.25v-3.5a.75.75 0 0 1 1.5 0Z",
+    "M5.45 5.154A4.25 4.25 0 0 0 9.25 7.5h1.378a2.251 2.251 0 1 1 0 1.5H9.25A5.734 5.734 0 0 1 5 7.123v3.505a2.25 2.25 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.95-.218ZM4.25 13.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm8.5-4.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM5 3.25a.75.75 0 1 0 0 .005V3.25Z",
+    "M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Z",
+  ];
+  const main = document.querySelector("main");
+  const header = node("header", null, main, "report-header");
+  const identity = node("p", null, header, "eyebrow");
+  const repositoryUrl = `https://github.com/${model.repository}`;
+  const workflowUrl = `${repositoryUrl}/blob/HEAD/${model.sourcePath.split("/").map(encodeURIComponent).join("/")}`;
+  link({ label: model.repository, url: repositoryUrl }, identity);
+  node("span", "/", identity);
+  node("span", "Workflow value", identity, "muted");
+  const stamp = node("p", `Saved report · ${date(model.window.endAt)}`, header, "report-date muted");
+  stamp.title = `Cutoff: ${model.window.endAt}${model.observedAt ? `; evidence captured ${model.observedAt}` : ""}. Not live.`;
+  node("h1", model.workflowName, header);
+  if (typeof model.intent?.goal === "string" && model.intent.goal) {
+    const goal = node("p", null, header, "goal");
+    node("span", "Workflow intent", goal, "intent-label muted");
+    node("span", model.intent.goal, goal);
+    goal.append(document.createTextNode(" "));
+    internalLink(node("a", "Sources and checks", goal, "intent-link"), "workflow-intent");
+  } else node("p", "Goal not recorded. Inspect the workflow Markdown before judging its purpose.", header, "notice");
+  const label = node("label", "Explore a measure ", main, "metric-picker");
+  label.hidden = model.metrics.length === 1;
+  const select = node("select", null, label);
+  select.setAttribute("aria-label", "Native measure");
+  for (const metric of model.metrics) {
+    const option = node("option", metric.name, select);
+    option.value = metric.id;
+  }
+  select.value = model.selectedMetricId;
+  const observationMetrics = new Map();
+  for (const metric of model.metrics) {
+    if (metric.kind === "events") continue;
+    observationMetrics.set(`observations-${metric.id}`, metric.id);
+    metric.series.forEach((_, index) => observationMetrics.set(`observation-${metric.id}-${index}`, metric.id));
+  }
+  const content = node("section", null, main);
+  const draw = () => {
+    content.replaceChildren();
+    const metric = model.metrics.find(item => item.id === select.value);
+    const events = metric.kind === "events";
+    const status = metric.signal;
+    const contribution = metric.basis === "workflow-contribution";
+    const outputs = events ? model.outputs : null;
+    if (events && contribution) {
+      const trail = node("ol", null, content, "workflow-trail");
+      trail.setAttribute("aria-label", "Safe outputs to accepted implementation and measured result");
+      for (const [name, value, unit, detail, target, iconIndex] of [
+        ["Safe outputs", outputs ? format(outputs.retainedCount) : "Unknown", outputs?.unit ?? "outputs",
+          outputs ? `${format(outputs.receiptCount)} receipt-confirmed` : "Lifecycle not retained", "outputs-created", 2],
+        ["Accepted changes", outputs ? format(outputs.implementationCount) : "Unknown", outputs?.implementationUnit ?? "changes",
+          "Linked to outputs", "accepted-results", 1],
+        ["Measured result", format(metric.completeTotal ?? metric.observedTotal), metric.unit,
+          metric.completeTotal == null ? "Known subtotal; incomplete coverage"
+            : model.resultLabel ?? "Net at accepted changes", "accepted-results", 0],
+      ]) {
+        const stage = node("li", null, trail);
+        const title = node("span", null, stage, "trail-label");
+        const icon = svgNode("svg", { viewBox: "0 0 16 16", class: "fact-icon",
+          "aria-hidden": "true", focusable: "false" }, title);
+        svgNode("path", { d: icons[iconIndex] }, icon);
+        node("span", name, title);
+        const quantity = node("span", null, stage, "trail-quantity");
+        internalLink(node("a", value, quantity, "trail-value"), target)
+          .setAttribute("aria-label", `${name}: ${value} ${unit}. Explore the evidence trail.`);
+        node("span", unit, quantity, "trail-unit muted");
+        node("span", detail, stage, "trail-detail muted");
+      }
+      node("p", `Retained cohort since ${date(model.window.startAt)} · Output creation is not acceptance`,
+        content, "trail-scope muted");
+      if (outputs && outputs.coverage !== "complete") node("p",
+        "Output or relationship coverage is incomplete; counts describe retained evidence only.", content, "notice");
+    }
+    const heading = node("div", null, content, `signal ${status.attention}`);
+    const attentionLabels = { review: "Review results", "evidence-needed": "Check evidence",
+      "not-indicated": "No review triggered" };
+    internalLink(node("a", attentionLabels[status.attention], heading, "attention-label"), "attention-signal");
+    heading.append(document.createTextNode(" "));
+    node("span", events ? `Last ${metric.shortDays} days` : "Recent results", heading, "signal-period muted");
+    node("h2", metric.reader.displayTitle, heading);
+    heading.title = metric.reader.title;
+    const facts = node("dl", null, content, "facts");
+    const fact = (name, value, unit, detail, destination, iconIndex, className) => {
+      const row = node("div", null, facts, className);
+      const label = node("dt", null, row);
+      const icon = svgNode("svg", { viewBox: "0 0 16 16", class: "fact-icon",
+        "aria-hidden": "true", focusable: "false" }, label);
+      svgNode("path", { d: icons[iconIndex] }, icon);
+      node("span", name, label);
+      const description = node("dd", null, row);
+      const body = node("div", null, description, "fact-body");
+      const quantity = node("span", null, body, "fact-value");
+      const amount = node("strong", destination ? null : value, quantity);
+      if (destination) {
+        const anchor = internalLink(node("a", value, amount), destination);
+        anchor.setAttribute("aria-label", `${name}: ${value}${unit ? ` ${unit}` : ""}. Explore evidence.`);
+      }
+      if (unit) node("span", ` ${unit}`, quantity, "fact-unit");
+      node("span", detail, body, "fact-detail muted");
+      return row;
+    };
+    const state = model.repositoryState;
+    const firstState = state?.observations[0], lastState = state?.observations.at(-1);
+    const primary = model.metrics.find(item => item.basis === "repository-outcome");
+    const comparison = model.repositoryComparison;
+    const stateChange = comparison?.delta;
+    const movementLabel = comparison?.movement === "improving" ? "Better"
+      : comparison?.movement === "worsening" ? "Worse" : "Unchanged";
+    const repositoryFact = fact(state ? state.metric.name : "Repository outcome", state
+      ? format(lastState.value) : primary ? format(primary.signal.current) : "Not measured here",
+    state?.metric.unit ?? primary?.unit ?? null,
+    state ? comparison == null ? "No earlier snapshot for comparison"
+      : comparison.movement === "unchanged" ? "Unchanged since first snapshot"
+        : `${stateChange > 0 ? "↑ +" : "↓ "}${format(stateChange)} ${state.metric.unit} · ${movementLabel}`
+      : primary ? primary.name : "Overall repository health is unknown.",
+    state ? `snapshot-${state.observations.length - 1}` : primary ? `observations-${primary.id}` : null,
+    2, "repository-fact");
+    if (comparison) repositoryFact.querySelector(".fact-detail").classList.add("fact-movement", comparison.movement);
+    node("span", comparison ? `Since ${date(comparison.from)} · Everyone's work`
+      : "Includes everyone's work", repositoryFact.querySelector(".fact-body"), "fact-context muted");
+    fact(events ? model.resultLabel ? `Recent ${model.resultLabel}` : contribution ? "Recent linked results" : "Recent outcomes" : "Recent change", events
+      ? format(metric.currentTotal) : format(status.directionAwareGain), metric.unit,
+    events ? `Net in ${metric.shortDays} days · ${format(metric.previousTotal)} in the previous ${metric.shortDays}`
+      : "Direction-aware change; unknown is not zero.", events ? "recent-results" : "measurement-rules", 0, "recent-fact");
+    if (!events) fact("Latest measure",
+      format(status.current), metric.unit,
+    `${metric.name}. ${status.status === "insufficient-evidence" ? "Recent comparison is not verified." : ""}`,
+    `observations-${metric.id}`, 1, "historical-fact");
+    if (events && !contribution) fact("Historical outcomes",
+      format(metric.completeTotal ?? metric.observedTotal), metric.unit,
+      metric.completeTotal == null ? "Known subtotal only; coverage is incomplete."
+        : `Net repository outcomes since ${date(model.window.startAt)}`,
+      "accepted-results", 1, "historical-fact");
+    if (events && contribution) facts.classList.add("workflow-facts");
+    const unknownChecks = model.checks?.filter(check => check.status !== "verified") ?? [];
+    const caveat = node("p", null, content, "quality-note");
+    internalLink(node("a", unknownChecks.length || !model.checks?.length
+      ? "Full quality checks not verified" : "Inspect verified quality checks", caveat), "goal-checks");
+    if (status.status === "insufficient-evidence") node("p", status.reason, content, "notice");
+    const evidence = disclosure("Explore evidence", content, "evidence");
+    node("span", "Outputs, accepted changes and Git evidence", evidence.querySelector("summary"), "disclosure-hint");
+    node("p", metric.reader.caution, evidence, "muted");
+    const eventPositions = new Map(metric.events.map((event, index) => [event.id, index]));
+    const eventLinks = (ids, parent) => {
+      const list = node("ul", null, parent);
+      for (const id of ids) {
+        const index = eventPositions.get(id);
+        const event = metric.events[index];
+        internalLink(node("a", `${date(event.at)}: ${event.title ?? event.label} (${format(event.value)} ${metric.unit})`,
+          node("li", null, list)), `result-${index}`);
+      }
+    };
+    const intent = disclosure("Extracted workflow intent", evidence);
+    intent.id = "workflow-intent";
+    node("p", model.intent?.goal ?? "Goal not recorded.", intent);
+    if (model.intent?.requirements?.length) {
+      const requirements = node("ul", null, intent);
+      for (const requirement of model.intent.requirements) node("li", requirement, requirements);
+    }
+    if (model.intent?.sources?.length) {
+      const sources = node("p", null, intent, "evidence-links");
+      for (const source of model.intent.sources) link(source, sources);
+    } else node("p", "Historical intent source references were not retained. The current workflow is not evidence of its past instructions.", intent, "muted");
+    if (model.intent?.acceptance) node("p", `What this report verifies: ${model.intent.acceptance}`, intent);
+    if (events) {
+      const created = disclosure("Safe outputs and their implementation trails", evidence);
+      created.id = "outputs-created";
+      if (outputs) {
+        node("p", outputs.scope, created);
+        node("p", `${format(outputs.retainedCount)} retained outputs; ${format(outputs.receiptCount)} have applied creation receipts. `
+          + `${format(outputs.implementedOutputCount)} outputs link to ${format(outputs.implementationCount)} distinct accepted implementations. `
+          + "These are different populations, not a conversion rate. Closed issues alone are not accepted implementations.", created);
+        const list = node("ul", null, created, "result-list");
+        for (const output of outputs.items) {
+          const item = disclosure(`${output.label}: ${output.title}`, node("li", null, list));
+          node("p", `Created ${date(output.createdAt)} · Issue state: ${output.state}.`, item, "muted");
+          const sources = node("p", null, item, "evidence-links");
+          link(output, sources);
+          for (const ref of output.evidence) link(ref, sources);
+          node("p", output.origin === "receipt-verified"
+            ? "Applied safe-output creation receipt preserved."
+            : "Origin corroborated by tracking/producer evidence; an applied creation receipt is not retained.", item);
+          if (output.implementationIds.length) eventLinks(output.implementationIds, item);
+          else node("p", "No linked accepted implementation retained. This is not a rejection or a failed outcome.", item);
+        }
+        if (!outputs.items.length) node("p", "The retained cohort is empty; this does not establish that no outputs ever existed.", created);
+      } else node("p", "Safe-output lifecycle was not retained. Accepted-event measurements cannot establish how many outputs were created, pending or rejected.", created);
+    }
+    const attention = disclosure("Attention signal and evidence", evidence);
+    attention.id = "attention-signal";
+    node("p", `${attentionLabels[status.attention]}: ${metric.reader.title}.`, attention);
+    node("p", `Signal basis: ${contribution ? "linked contribution" : metric.basis}. ${status.reason}`, attention);
+    node("p", metric.reader.next, attention);
+    node("p", "This requests inspection, not a failure verdict. No review triggered does not mean the workflow is healthy. Missing quality checks are a separate evidence gap; no pending-work timeout or automatic retirement rule is applied.", attention, "muted");
+    if (events) {
+      const recent = disclosure("Recent results", evidence);
+      recent.id = "recent-results";
+      for (const [name, window, total, ids] of [
+        ["Latest period", metric.currentWindow, metric.currentTotal, metric.currentEventIds],
+        ["Previous period", metric.previousWindow, metric.previousTotal, metric.previousEventIds],
+      ]) {
+        const period = node("section", null, recent);
+        period.dataset.period = name === "Latest period" ? "current" : "previous";
+        node("h3", name, period);
+        node("p", `${window.startAt} to ${window.endAt} (UTC, end exclusive).`, period, "muted");
+        node("p", total == null ? "Coverage is incomplete. These retained events do not establish a complete total."
+          : `Net measured change: ${format(total)} ${metric.unit}.`, period);
+        eventLinks(ids, period);
+        if (!ids.length) node("p", "No accepted implementation events retained in this period. This does not establish an absence of workflow activity.", period);
+      }
+      const accepted = disclosure("Accepted implementations", evidence);
+      accepted.id = "accepted-results";
+      const list = node("ul", null, accepted, "result-list");
+      metric.events.forEach((event, index) => {
+        const result = disclosure(`${date(event.at)}: ${event.title ?? event.label} (${format(event.value)} ${metric.unit})`,
+          node("li", null, list));
+        result.id = `result-${index}`;
+        node("p", event.summary ?? event.detail, result);
+        node("p", `Acceptance: ${event.acceptance.at}. Attribution: ${event.attribution}.`, result, "muted");
+        const sources = node("p", null, result, "evidence-links");
+        for (const ref of event.evidence) link(ref, sources);
+      });
+      if (!metric.events.length) node("p", "No accepted implementation events retained; inspect coverage before interpreting zero.", accepted);
+    }
+    if (events) node("p", metric.daysSincePositive == null
+      ? "No positive contribution observed; this is not proof that none occurred."
+      : `Last positive contribution: ${date(metric.lastPositiveAt)}, about ${Math.round(metric.daysSincePositive)} days before this report's cutoff.`, evidence);
+    node("h2", "What to investigate", evidence);
+    node("p", metric.reader.next, evidence);
+    const goalChecks = node("section", null, evidence);
+    goalChecks.id = "goal-checks";
+    node("h2", "Goal checks", goalChecks);
+    if (model.checks?.length) {
+      const checks = node("ul", null, goalChecks, "checks");
+      for (const check of model.checks) {
+        const item = node("li", null, checks);
+        node("strong", `${check.status === "verified" ? "Verified" : "Not verified"}: ${check.name}. `, item);
+        node("span", check.detail, item);
+      }
+    } else node("p", "Not verified here. This report does not establish that every acceptance requirement passed.", goalChecks);
+    node("p", status.status === "no-opportunity"
+      ? "No eligible work was observed; that does not establish workflow failure."
+      : "The reason for a quiet or weaker period is unknown from these measurements alone.", evidence, "muted");
+    const start = Date.parse(model.window.startAt), end = Date.parse(model.window.endAt);
+    const x = at => 66 + (Date.parse(at) - start) / (end - start) * 990;
+    const chart = (title, caption, values, height = 235, parent = content, chartTicks = model.ticks, width = 1100) => {
+      node("h2", title, parent);
+      node("p", caption, parent, "muted");
+      const wrap = node("div", null, parent, "chart");
+      wrap.setAttribute("tabindex", "0");
+      wrap.setAttribute("role", "region");
+      wrap.setAttribute("aria-label", title);
+      const svg = svgNode("svg", { viewBox: `0 0 ${width} ${height + 45}`, role: "group", "aria-label": title }, wrap);
+      svgNode("title", {}, svg, title);
+      const position = at => 66 + (Date.parse(at) - start) / (end - start) * (width - 110);
+      const { low, high } = values.reduce((range, value) => value == null ? range
+        : { low: Math.min(range.low, value), high: Math.max(range.high, value) }, { low: 0, high: 1 });
+      const y = value => 16 + (high - value) / (high - low) * (height - 38);
+      for (let i = 0; i <= 4; i++) {
+        const native = low + (high - low) * i / 4;
+        const value = width < 1100 && Number.isInteger(low) && Number.isInteger(high) && high - low >= 4
+          ? Math.round(native) : native;
+        svgNode("line", { x1: 66, x2: width - 44, y1: y(value), y2: y(value), class: "grid" }, svg);
+        svgNode("text", { x: 58, y: y(value) + 4, "text-anchor": "end", class: "axis" }, svg, format(value));
+      }
+      for (const tick of chartTicks) {
+        svgNode("line", { x1: position(tick.at), x2: position(tick.at), y1: 16, y2: height - 22, class: "grid" }, svg);
+        svgNode("text", { x: position(tick.at), y: height + 4,
+          "text-anchor": width < 1100 && tick === chartTicks.at(-1) ? "end" : "middle", class: "axis" }, svg, tick.label);
+      }
+      return { svg, y, height, x: position };
+    };
+    if (state) {
+      const panel = document.createElement("section");
+      panel.className = "snapshot-chart";
+      panel.setAttribute("aria-label", `${state.metric.name}: independent snapshots`);
+      repositoryFact.querySelector("dd").append(panel);
+      const wrap = node("div", null, panel, "chart");
+      wrap.setAttribute("tabindex", "0");
+      wrap.setAttribute("role", "region");
+      wrap.setAttribute("aria-label", `${state.metric.name}: independent snapshots`);
+      const svg = svgNode("svg", { viewBox: "0 0 500 180", role: "group",
+        "aria-label": `${state.metric.name}: independent snapshots` }, wrap);
+      svgNode("title", {}, svg, "Measured snapshots; dashed connectors guide the eye, not continuous observations. Select a point to inspect measured items.");
+      svgNode("text", { x: state.observations.length === 1 ? 32 : 250, y: 28,
+        "text-anchor": state.observations.length === 1 ? "start" : "middle", class: "snapshot-direction" }, svg,
+      state.metric.direction === "decrease" ? "↓ Lower is better" : "↑ Higher is better");
+      const low = Math.min(0, ...state.observations.map(row => row.value));
+      const high = Math.max(1, ...state.observations.map(row => row.value));
+      const plot = { svg, x: at => state.observations.length === 1 ? 250 : 32 + (Date.parse(at) - start) / (end - start) * 436,
+        y: value => 44 + (high - value) / (high - low) * 88 };
+      for (const value of [low, low + (high - low) / 2, high]) svgNode("line", {
+        x1: 32, x2: 468, y1: plot.y(value), y2: plot.y(value), class: "grid",
+      }, svg);
+      const dateLabels = state.observations.length === 1 ? [[firstState, "middle"]]
+        : [[firstState, "start"], [lastState, "end"]];
+      for (const [row, anchor] of dateLabels) svgNode("text", {
+        x: plot.x(row.at), y: 157, "text-anchor": anchor, class: "axis",
+      }, svg, new Date(row.at).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", year: "numeric" }));
+      for (let index = 1; index < state.observations.length; index++) {
+        const before = state.observations[index - 1], after = state.observations[index];
+        svgNode("line", { x1: plot.x(before.at), y1: plot.y(before.value),
+          x2: plot.x(after.at), y2: plot.y(after.value), class: "snapshot-connector",
+          "aria-hidden": "true" }, svg);
+      }
+      for (const [index, row] of state.observations.entries()) {
+        const source = internalLink(svgNode("a", {
+          "aria-label": `${date(row.at)}: ${format(row.value)} ${state.metric.unit}. Inspect measured items.`,
+          "data-snapshot": row.ref }, plot.svg), `snapshot-${index}`);
+        svgNode("title", {}, source, `${date(row.at)}: ${format(row.value)} ${state.metric.unit}. Inspect measured items.`);
+        svgNode("circle", { cx: plot.x(row.at), cy: plot.y(row.value), r: 5,
+          class: row === lastState ? "point latest" : "point" }, source);
+        if (row === firstState || row === lastState) svgNode("text", {
+          x: plot.x(row.at),
+          y: plot.y(row.value) - 12,
+          "text-anchor": "middle", class: "snapshot-value",
+        }, source, format(row.value));
+      }
+      node("p", state.observations.length === 1 ? "One measured snapshot · Select for files"
+        : "Dashed guide · Select measured dots", panel, "chart-caption muted");
+      const snapshots = disclosure("Inspect the repository snapshots", evidence);
+      snapshots.id = "repository-snapshots";
+      const list = node("ul", null, snapshots, "snapshot-list");
+      for (const [index, row] of state.observations.entries()) {
+        const item = disclosure(`${date(row.at)}: ${format(row.value)} ${state.metric.unit}`, node("li", null, list));
+        item.id = `snapshot-${index}`;
+        if (row.items !== undefined) {
+          const sources = node("ul", null, item, "snapshot-items");
+          for (const ref of row.items) link(ref, node("li", null, sources));
+          if (!row.items.length) node("p", "The retained item list is empty.", item);
+        } else node("p", "Item-level evidence was not retained for this snapshot. The revision alone does not identify the measured items.", item, "notice");
+        link({ label: "Full repository at this revision (context)", url: row.url }, node("p", null, item, "muted"));
+      }
+    }
+    const history = disclosure("Measurements over time", evidence, "history");
+    node("p", "Scroll detailed charts horizontally on smaller screens.", history, "muted mobile-help");
+    const path = (points, field, plot, className, step = false) => {
+      let d = "", connected = false;
+      for (const point of points) {
+        if (point[field] == null) { connected = false; continue; }
+        d += !connected ? `M${x(point.at)},${plot.y(point[field])}`
+          : step ? `H${x(point.at)}V${plot.y(point[field])}` : `L${x(point.at)},${plot.y(point[field])}`;
+        connected = true;
+      }
+      if (!d) return;
+      const source = internalLink(svgNode("a", {
+        "aria-label": step ? "Inspect accepted implementations" : "Inspect the measurement rules and comparison periods",
+      }, plot.svg), step ? "accepted-results" : "measurement-rules");
+      svgNode("path", { d, class: className }, source);
+    };
+    const top = chart(events ? `${metric.basis === "workflow-contribution" ? "Delivery" : "Outcome"} pulse (${metric.unit}/week)` : `${metric.name} (${metric.unit})`,
+      events ? "Calendar-week bars; solid: trailing 28 days; dashed: trailing 91 days. Faded bars are partial weeks. Blank rates mean insufficient coverage."
+        : "Native observations, not cumulative delivery. Gaps remain unknown; overlapping intervals are not added.",
+      [...metric.series.flatMap(point => [point.value, point.baseline]), ...metric.weekly.map(point => point.rate)], 235, history);
+    for (const [index, bucket] of metric.weekly.entries()) {
+      if (bucket.rate == null) continue;
+      const source = internalLink(svgNode("a", {
+        "aria-label": `${date(bucket.startAt)} to ${date(bucket.endAt)}: ${format(bucket.value)} ${metric.unit}. Inspect this week's evidence.`,
+      }, top.svg), `week-${index}`);
+      const bar = svgNode("rect", { x: x(bucket.startAt) + 1, width: Math.max(1, x(bucket.endAt) - x(bucket.startAt) - 2),
+        y: Math.min(top.y(0), top.y(bucket.rate)), height: Math.max(1, Math.abs(top.y(0) - top.y(bucket.rate))),
+        class: bucket.partial ? "bar partial" : "bar" }, source);
+      svgNode("title", {}, bar,
+        `${date(bucket.startAt)} - ${date(bucket.endAt)}: ${format(bucket.value)} ${metric.unit}; ${format(bucket.rate)}/week${bucket.partial ? " (partial week, actual exposure)" : ""}`);
+    }
+    path(metric.series, "baseline", top, "baseline");
+    path(metric.series, "value", top, "primary");
+    if (!events) {
+      const observations = disclosure("Retained observations", evidence);
+      observations.id = `observations-${metric.id}`;
+      const list = node("ul", null, observations);
+      for (const [index, point] of metric.series.entries()) {
+        const item = node("li", `${date(point.at)}: ${format(point.value)} ${metric.unit}; ${point.status}. Evidence observed ${point.observedAt}.`, list);
+        item.id = `observation-${metric.id}-${index}`;
+        if (point.value == null) continue;
+        const source = internalLink(svgNode("a", {
+          "aria-label": `${date(point.at)}: ${format(point.value)} ${metric.unit}. Inspect retained observation.`,
+        }, top.svg), item.id);
+        const circle = svgNode("circle", { cx: x(point.at), cy: top.y(point.value), r: 3, class: "point" }, source);
+        svgNode("title", {}, circle, `${date(point.at)}: ${format(point.value)} ${metric.unit}; ${point.status}`);
+      }
+    }
+    if (events) {
+      const contribution = metric.basis === "workflow-contribution";
+      const bottom = chart(`Cumulative ${contribution ? "historical delivery" : "observed outcome"} (${metric.unit})`,
+        contribution
+          ? `Solid: all demonstrated contribution. Dotted: receipt-backed subset (${format(metric.receiptTotal)}); corroborated: ${format(metric.observedTotal - metric.receiptTotal)}. Click or focus an event to inspect evidence.`
+          : "Actor-independent native outcomes, not workflow credit. Click or focus an event to inspect evidence.",
+        metric.cumulative.flatMap(point => [point.value, point.receipt]), 190, history);
+      bottom.svg.setAttribute("role", "group");
+      path(metric.cumulative, "value", bottom, "primary", true);
+      if (contribution) path(metric.cumulative, "receipt", bottom, "receipt", true);
+      const detail = node("aside", null, evidence, "event-detail");
+      detail.setAttribute("aria-live", "polite");
+      const show = event => {
+        detail.replaceChildren();
+        node("h3", event.title ?? event.label, detail);
+        node("p", `${date(event.at)} - ${event.label}. Net measured change (${metric.unit}): ${format(event.value)}.`, detail);
+        node("p", event.summary ?? "Inspect the linked output and accepted implementation to understand this measured result.", detail);
+        const links = node("p", null, detail, "evidence-links");
+        for (const ref of event.evidence) link(ref, links);
+        const technical = disclosure("Inspect this result's technical evidence", detail);
+        node("p", event.detail, technical);
+        node("p", `Acceptance: ${event.acceptance.at}; reference ${event.acceptance.ref}.`, technical, "muted");
+        node("p", event.attribution === "receipt-verified"
+          ? "An applied safe-output receipt confirms creation of a linked output. This does not verify every quality requirement."
+          : event.attribution === "corroborated"
+            ? "Retained relationships support this contribution; an applied output-creation receipt is not established here."
+            : "This is an actor-independent outcome, not workflow credit.", technical);
+        for (const edge of event.lineage ?? []) {
+          node("p", `Lineage: ${edge.outputId} ${edge.relation} ${edge.implementationId} at ${edge.at}.`, technical, "muted");
+        }
+      };
+      metric.events.forEach((event, index) => {
+        const mark = internalLink(svgNode("a", {
+          "aria-label": `${event.label}: ${format(event.value)} ${metric.unit}, ${date(event.at)}`,
+          "data-event": index }, bottom.svg), `result-${index}`);
+        svgNode("circle", { cx: x(event.at), cy: bottom.height + 24,
+          r: event.value === 0 ? 3 : 4,
+          class: event.attribution === "receipt-verified" ? "event receipt-event" : "event",
+        }, mark);
+        svgNode("title", {}, mark, `${event.label}: ${format(event.value)} ${metric.unit}`);
+        mark.addEventListener("click", () => show(event));
+        mark.addEventListener("focus", () => show(event));
+      });
+      const latest = metric.events.at(-1);
+      if (latest) show(latest);
+      else node("p", "No delivery events observed; inspect coverage before interpreting zero.", detail);
+      const weeks = disclosure("Weekly results", history);
+      const list = node("ul", null, weeks);
+      for (const [index, bucket] of metric.weekly.entries()) {
+        const item = node("li", null, list);
+        item.id = `week-${index}`;
+        node("p", `${bucket.startAt} to ${bucket.endAt} (UTC, end exclusive): ${format(bucket.value)} ${metric.unit}; ${bucket.partial ? "partial calendar week" : "full calendar week"}.`, item);
+        if (bucket.value == null) node("p", "Coverage is incomplete; unknown is not zero.", item, "muted");
+        eventLinks(bucket.eventIds, item);
+      }
+    }
+    evidence.append(history);
+    const rules = disclosure("Measurement rules and evidence limits", evidence);
+    rules.id = "measurement-rules";
+    node("p", `Report cutoff: ${model.window.endAt}. Evidence captured: ${model.observedAt ?? "not recorded"}. Saved report, not live.`, rules, "muted");
+    link({ label: `Workflow source (current): ${model.sourcePath}`, url: workflowUrl }, node("p", null, rules));
+    node("p", "The current Markdown may have changed. This saved measurement uses its fixed rule and retained revisions, not the current source.", rules, "muted");
+    if (typeof model.intent?.acceptance === "string" && model.intent.acceptance) node("p", `Acceptance: ${model.intent.acceptance}`, rules);
+    node("p", `Measured movement: ${status.status.replaceAll("-", " ")}. Attention: ${status.attention.replaceAll("-", " ")}.`, rules);
+    node("p", status.reason, rules);
+    node("p", `Basis: ${metric.basis}. Better: ${metric.direction}${metric.target == null ? "" : ` toward ${metric.target}`}.`, rules);
+    if (metric.formula) node("p", `Fixed rule (${metric.version}): ${metric.formula}`, rules);
+    if (state) node("p", `Repository-state rule (${state.metric.version}): ${state.metric.formula}`, rules);
+    if (state) node("p", state.limitation, rules);
+    if (metric.currentWindow && metric.previousWindow) node("p",
+      `Comparing ${date(metric.currentWindow.startAt)} - ${date(metric.currentWindow.endAt)} with ${date(metric.previousWindow.startAt)} - ${date(metric.previousWindow.endAt)} (UTC, end exclusive).`, rules);
+    if (events) node("p", `Recent rate: ${format(status.current)} ${metric.unit}/week; previous ${format(status.previous)}. Overlapping ${metric.baselineDays}-day context: ${format(metric.baselineRate)} ${metric.unit}/week, not an independent comparison.`, rules);
+    const notes = node("ul", null, rules);
+    for (const note of metric.notes) node("li", note, notes);
+    node("p", `Decision: ${model.decision.status}. Costs: ${model.cost.status}. ${model.limitation}`, rules, "muted");
+    node("p", "Improving/worsening describes measured movement, not statistical significance. Attention means inspect, not disable. A saved report must be regenerated to monitor new work.", rules, "muted");
+  };
+  select.addEventListener("change", draw);
+  draw();
+  document.defaultView.addEventListener("hashchange", () => reveal(document.defaultView.location.hash.slice(1)));
+  if (document.defaultView.location.hash) reveal(document.defaultView.location.hash.slice(1));
+})(document,{"schemaVersion":1,"repository":"githubnext/gh-cao","workflowSlug":"self-care-server-go-logging","workflowName":"SelfCare / Server Go Logging","sourcePath":".github/workflows/self-care-server-go-logging.md","intent":{"goal":"Give production server Go subsystems a privacy-preserving diagnostic boundary through server/internal/logger, with focused real unit tests."},"valueFunctionSha256":"8e43d45401da1ad485de57a758161d61b09c9e7fd15668e91bdf1305a6956907","window":{"startAt":"2026-09-04T19:25:39Z","endAt":"2026-12-11T19:25:39Z"},"ticks":[{"at":"2026-10-01T00:00:00.000Z","label":"Oct 2026"},{"at":"2026-11-01T00:00:00.000Z","label":"Nov 2026"},{"at":"2026-12-01T00:00:00.000Z","label":"Dec 2026"}],"selectedMetricId":"logger-file-share","signal":{"status":"worsening","attention":"review","current":22.63,"previous":24.71,"directionAwareGain":-2.080000000000002,"reason":"Direction-aware comparison of comparable periods at arithmetic precision; descriptive, not statistical or causal.","opportunities":579,"metricId":"logger-file-share","basis":"repository-outcome","unit":"percent"},"metrics":[{"id":"logger-file-share","name":"Internal logger adoption","role":"primary","formula":"100 × eligible production server Go files importing server/internal/logger ÷ eligible production server Go files at the cutoff","direction":"increase","unit":"percent","presentation":{"name":"Files using the internal logger","legendLabel":"Logger files (%)","transform":"identity"},"basis":"repository-outcome","kind":"snapshot","signal":{"status":"worsening","attention":"review","current":22.63,"previous":24.71,"directionAwareGain":-2.080000000000002,"reason":"Direction-aware comparison of comparable periods at arithmetic precision; descriptive, not statistical or causal.","opportunities":579},"currentWindow":{"startAt":"2026-12-04T19:25:39Z","endAt":"2026-12-11T19:25:39Z"},"previousWindow":{"startAt":"2026-11-27T19:25:39Z","endAt":"2026-12-04T19:25:39Z"},"series":[{"at":"2026-09-04T19:25:39Z","value":null,"status":"incomplete-evidence","observedAt":"2026-09-04T19:25:39Z"},{"at":"2026-09-11T19:25:39Z","value":null,"status":"incomplete-evidence","observedAt":"2026-09-11T19:25:39Z"},{"at":"2026-09-18T19:25:39Z","value":null,"status":"incomplete-evidence","observedAt":"2026-09-18T19:25:39Z"},{"at":"2026-09-25T19:22:57Z","value":0,"status":"complete","observedAt":"2026-09-25T19:22:57Z"},{"at":"2026-09-25T19:25:39Z","value":0,"status":"complete","observedAt":"2026-09-25T19:25:39Z"},{"at":"2026-10-02T19:25:39Z","value":0,"status":"complete","observedAt":"2026-10-02T19:25:39Z"},{"at":"2026-10-09T19:25:39Z","value":0,"status":"complete","observedAt":"2026-10-09T19:25:39Z"},{"at":"2026-10-16T19:25:39Z","value":0,"status":"complete","observedAt":"2026-10-16T19:25:39Z"},{"at":"2026-10-23T19:25:39Z","value":30.43,"status":"complete","observedAt":"2026-10-23T19:25:39Z"},{"at":"2026-10-30T19:25:39Z","value":28.54,"status":"complete","observedAt":"2026-10-30T19:25:39Z"},{"at":"2026-11-06T19:25:39Z","value":24.34,"status":"complete","observedAt":"2026-11-06T19:25:39Z"},{"at":"2026-11-13T19:25:39Z","value":23.26,"status":"complete","observedAt":"2026-11-13T19:25:39Z"},{"at":"2026-11-20T19:25:39Z","value":23.64,"status":"complete","observedAt":"2026-11-20T19:25:39Z"},{"at":"2026-11-27T19:25:39Z","value":24.22,"status":"complete","observedAt":"2026-11-27T19:25:39Z"},{"at":"2026-12-04T19:25:39Z","value":24.71,"status":"complete","observedAt":"2026-12-04T19:25:39Z"},{"at":"2026-12-11T19:25:39Z","value":22.63,"status":"complete","observedAt":"2026-12-11T19:25:39Z"}],"weekly":[],"cumulative":[],"events":[],"notes":["Snapshots and overlapping interval aggregates are never summed into lifetime delivery.","Repository movement is not this workflow's causal impact."],"reader":{"title":"The repository measure has worsened","displayTitle":"The repository measure has worsened","caution":"Repository movement includes everyone's work; it does not establish this workflow's causal impact.","next":"Inspect the repository changes and linked implementations behind this movement before changing the workflow."}},{"id":"tested-package-share","name":"Tested package share","role":"diagnostic","formula":"100 × packages of eligible files whose directory contains a *_test.go file ÷ packages of eligible files at the cutoff","direction":"increase","unit":"percent","presentation":{"name":"Packages with unit tests","legendLabel":"Tested packages (%)","transform":"identity"},"basis":"diagnostic","kind":"snapshot","signal":{"status":"worsening","attention":"review","current":87.27,"previous":88.24,"directionAwareGain":-0.9699999999999989,"reason":"Direction-aware comparison of comparable periods at arithmetic precision; descriptive, not statistical or causal.","opportunities":579},"currentWindow":{"startAt":"2026-12-04T19:25:39Z","endAt":"2026-12-11T19:25:39Z"},"previousWindow":{"startAt":"2026-11-27T19:25:39Z","endAt":"2026-12-04T19:25:39Z"},"series":[{"at":"2026-09-04T19:25:39Z","value":null,"status":"incomplete-evidence","observedAt":"2026-09-04T19:25:39Z"},{"at":"2026-09-11T19:25:39Z","value":null,"status":"incomplete-evidence","observedAt":"2026-09-11T19:25:39Z"},{"at":"2026-09-18T19:25:39Z","value":null,"status":"incomplete-evidence","observedAt":"2026-09-18T19:25:39Z"},{"at":"2026-09-25T19:22:57Z","value":80,"status":"complete","observedAt":"2026-09-25T19:22:57Z"},{"at":"2026-09-25T19:25:39Z","value":80,"status":"complete","observedAt":"2026-09-25T19:25:39Z"},{"at":"2026-10-02T19:25:39Z","value":94.74,"status":"complete","observedAt":"2026-10-02T19:25:39Z"},{"at":"2026-10-09T19:25:39Z","value":91.67,"status":"complete","observedAt":"2026-10-09T19:25:39Z"},{"at":"2026-10-16T19:25:39Z","value":96,"status":"complete","observedAt":"2026-10-16T19:25:39Z"},{"at":"2026-10-23T19:25:39Z","value":90.24,"status":"complete","observedAt":"2026-10-23T19:25:39Z"},{"at":"2026-10-30T19:25:39Z","value":87.5,"status":"complete","observedAt":"2026-10-30T19:25:39Z"},{"at":"2026-11-06T19:25:39Z","value":90,"status":"complete","observedAt":"2026-11-06T19:25:39Z"},{"at":"2026-11-13T19:25:39Z","value":88.24,"status":"complete","observedAt":"2026-11-13T19:25:39Z"},{"at":"2026-11-20T19:25:39Z","value":88.24,"status":"complete","observedAt":"2026-11-20T19:25:39Z"},{"at":"2026-11-27T19:25:39Z","value":88.24,"status":"complete","observedAt":"2026-11-27T19:25:39Z"},{"at":"2026-12-04T19:25:39Z","value":88.24,"status":"complete","observedAt":"2026-12-04T19:25:39Z"},{"at":"2026-12-11T19:25:39Z","value":87.27,"status":"complete","observedAt":"2026-12-11T19:25:39Z"}],"weekly":[],"cumulative":[],"events":[],"notes":["Snapshots and overlapping interval aggregates are never summed into lifetime delivery.","Diagnostic movement is not a workflow keep/retire recommendation."],"reader":{"title":"The diagnostic measure has worsened","displayTitle":"The diagnostic measure has worsened","caution":"Repository movement includes everyone's work; it does not establish this workflow's causal impact.","next":"Inspect the repository changes and linked implementations behind this movement before changing the workflow."}}],"decision":{"status":"not-rated","reason":"No agreed native keep bar and review duration.","policy":null},"cost":{"status":"not-measured","total":null,"unit":null,"costPerAcceptedOutcome":null},"limitation":"Native outcome evidence and declared contribution are not causal attribution or a monetary return."});</script></body></html>
