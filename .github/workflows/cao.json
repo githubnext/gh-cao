@@ -31,7 +31,9 @@
         "github/gh-aw-mcpg",
         "github/gh-aw-actions",
         "github/gh-aw-threat-detection",
-        "githubnext/gh-cao"
+        "githubnext/gh-cao",
+        "githubnext/gh-aw-wizard",
+        "githubnext/gh-aw-workshop"
       ]
     },
     "defaults": {
