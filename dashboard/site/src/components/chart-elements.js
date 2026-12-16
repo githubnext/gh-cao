@@ -296,8 +296,10 @@ export function renderLayeredChartWidget(layers, temporal, independentY = false)
   const ranges = layers.map((layer) => {
     let minimum = 0;
     let maximum = 1;
+    let hasData = false;
     for (const point of layer.points) {
       if (point.y == null || !Number.isFinite(point.y)) continue;
+      if (!temporal || layer.chart === 'rule' || Number.isFinite(Date.parse(point.x))) hasData = true;
       minimum = Math.min(minimum, point.y);
       maximum = Math.max(maximum, point.y);
     }
@@ -309,7 +311,7 @@ export function renderLayeredChartWidget(layers, temporal, independentY = false)
         }
       }
     }
-    return { minimum, maximum };
+    return { minimum, maximum, hasData };
   });
   const shared = {
     minimum: Math.min(...ranges.map((range) => range.minimum)),
@@ -323,10 +325,13 @@ export function renderLayeredChartWidget(layers, temporal, independentY = false)
         .map((value) => estimateLineChartLabelWidth(formatChartAxisTick(value, layer.unit)))) + LINE_CHART_LABEL_GAP);
     })
   ));
-  const widgets = layers.map((layer, index) => renderChartWidget(
-    layer.chart, layer.points, listChartSeries(layer.points), null, layer.label, layer.unit,
-    null, null, undefined, null, {}, { xValues, ...(independentY ? ranges[index] : shared), left, temporal }
-  ));
+  const widgets = layers.map((layer, index) => {
+    const { minimum, maximum } = independentY ? ranges[index] : shared;
+    return renderChartWidget(
+      layer.chart, layer.points, listChartSeries(layer.points), null, layer.label, layer.unit,
+      null, null, undefined, null, {}, { xValues, minimum, maximum, left, temporal }
+    );
+  });
   const first = widgets[0];
   const svg = first.querySelector('svg');
   if (!svg) throw new Error('Layered chart did not produce a drawing plane.');
@@ -350,9 +355,14 @@ export function renderLayeredChartWidget(layers, temporal, independentY = false)
   if (independentY) {
     first.querySelector('.line-chart-y-labels')?.remove();
     first.append(h('div', { className: 'layer-chart-scale-key', 'aria-label': 'Independent y scales' },
-      ...layers.map((layer, index) => h('span', null,
-        `${layer.label}: ${formatNumber(ranges[index].minimum, layer.unit)} – ${formatNumber(ranges[index].maximum, layer.unit)}`,
-        ` (midpoint ${formatNumber((ranges[index].minimum + ranges[index].maximum) / 2, layer.unit)})`))));
+      ...layers.map((layer, index) => {
+        const range = ranges[index];
+        return range.hasData
+          ? h('span', null,
+            `${layer.label}: ${formatNumber(range.minimum, layer.unit)} – ${formatNumber(range.maximum, layer.unit)}`,
+            ` (midpoint ${formatNumber((range.minimum + range.maximum) / 2, layer.unit)})`)
+          : h('span', null, `${layer.label}: Not enough data`);
+      })));
   }
   return first;
 }
