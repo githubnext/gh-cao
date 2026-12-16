@@ -20,13 +20,6 @@
   "created_run_id": "48224449692",
   "runs": [
     {
-      "run_id": "48921892061",
-      "source_sha": "4534fb54ec7fae2d2a467b6d0692370fb93335d9",
-      "evaluated_at": "2026-12-12-03-15-00",
-      "outcome": "blocked",
-      "note": "Replay: still 100% Unknown (13/13); lifecycle refresh host check vs simulator API host; no fix within safe boundary; no journey error spans."
-    },
-    {
       "run_id": "48944290933",
       "source_sha": "9609091e30373945231f841c04d1dfc57669c9c6",
       "evaluated_at": "2026-12-12-07-15-00",
@@ -88,6 +81,13 @@
       "evaluated_at": "2026-12-16-00-30-00",
       "outcome": "fixed",
       "note": "Replay: 100% Unknown fixed; loopback simulator host check in ReadOutcome plus outcome applied to retained issue state; panel shows Open 13."
+    },
+    {
+      "run_id": "49801148437",
+      "source_sha": "17da7e73c612142b463e60f78024a2335a6269c6",
+      "evaluated_at": "2026-12-16-13-20-00",
+      "outcome": "pass",
+      "note": "Replay: Unknown for ~8 min after cold start until first lifecycle repair; after restart panel shows Open 13 and issues.state OPEN; earlier fix held; no error spans."
     }
   ]
 }

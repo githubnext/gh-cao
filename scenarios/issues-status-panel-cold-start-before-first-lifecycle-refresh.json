@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "issues-status-panel-cold-start-before-first-lifecycle-refresh",
+  "area": "issues",
+  "task": "Right after a cold start of the stack read the Open and closed issues panel and the Issues table State column before and after a restart",
+  "persona": "Platform on-call verifying issue state is observed after a fresh deployment",
+  "expected": "Panel splits issues into Open/Closed once collection finished, or states that status is not yet observed",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "issues-by-status-cold-start",
+    "path": "navigation-issues-then-restart-reload",
+    "data_condition": "cold-start-before-first-hourly-lifecycle-repair"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "issues-status-open-closed-distribution",
+  "status": "active",
+  "created_run_id": "49801148437",
+  "runs": [
+    {
+      "run_id": "49801148437",
+      "source_sha": "17da7e73c612142b463e60f78024a2335a6269c6",
+      "evaluated_at": "2026-12-16-13-20-00",
+      "outcome": "expected-empty",
+      "note": "100% Unknown after cold start until the hourly lifecycle repair; restart reconcile refreshes all 14 targets to OPEN; scheduling cadence is outside a safe fix boundary; no error spans."
+    }
+  ]
+}
