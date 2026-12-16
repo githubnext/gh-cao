@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-12-18-05-00",
       "outcome": "blocked",
       "note": "Header horizon changes label but routing charts stay at 1w (page owns scope form); scope Start/End narrows 51->9 picks and Nov shows honest empty states; invalid start text gives silent empty state; fragment outside allowed-files; no error spans."
+    },
+    {
+      "run_id": "49819173533",
+      "source_sha": "1cee124b2a44a62b3f8487d7c6f7bed26a55a387",
+      "evaluated_at": "2026-12-16-14-51-44",
+      "outcome": "blocked",
+      "note": "Replay: header 1h leaves routing charts at 1w (page owns scope form); invalid Start text gives silent empty state; fragment outside allowed-files; no error spans."
     }
   ]
 }

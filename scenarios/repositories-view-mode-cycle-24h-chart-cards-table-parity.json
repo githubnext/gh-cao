@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "repositories-view-mode-cycle-24h-chart-cards-table-parity",
+  "area": "repositories",
+  "task": "On Repositories narrow the window to 24h, cycle Chart, Cards and Table with the navigation icon and compare per-repository run counts across modes",
+  "persona": "SRE comparing repository presentations during an incident",
+  "expected": "Mode cycle follows Chart, Cards, Table; per-repository run counts agree between cards and table; chart daily buckets are documented and consistent with the 1w totals",
+  "dimensions": {
+    "time_window": "1w-then-24h",
+    "entity": "repository-view-modes",
+    "path": "navigation-view-mode-icon-cycle",
+    "data_condition": "default-simulator-sparse-issues"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "repositories-table-text-filter-status-facet",
+  "status": "active",
+  "created_run_id": "49819173533",
+  "runs": [
+    {
+      "run_id": "49819173533",
+      "source_sha": "1cee124b2a44a62b3f8487d7c6f7bed26a55a387",
+      "evaluated_at": "2026-12-16-14-51-44",
+      "outcome": "pass",
+      "note": "Cards 4/4/4 and table total 12 at 24h; 1w 28 each (84); chart whole-UTC-day buckets documented; presentation mode resets to chart on reload; no error spans."
+    }
+  ]
+}
