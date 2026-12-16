@@ -224,6 +224,19 @@ func TestNativeOutcomesSurviveHandoffReprojectionAndConsentWithdrawal(t *testing
 		}
 	}
 	assertStatus("accepted")
+	assertIssueStatus := func(state string, closed bool, reason any) {
+		t.Helper()
+		results, _, err := second.ExecuteSQLPlan(t.Context(), []query.Definition{
+			{Name: "issues", From: "$issues", Select: []query.SelectedField{
+				{Field: "state"}, {Field: "closed"}, {Field: "stateReason"}, {Field: "statusObservedAt"}}},
+		}, []string{"issues"})
+		rows := results["issues"].Rows
+		if err != nil || len(rows) != 1 || rows[0]["state"] != state || rows[0]["closed"] != closed ||
+			rows[0]["stateReason"] != reason || rows[0]["statusObservedAt"] == nil {
+			t.Fatalf("observed outcome did not reach the retained issue: %v %+v", err, rows)
+		}
+	}
+	assertIssueStatus("CLOSED", true, "completed")
 	before, err := first.State(t.Context())
 	if err != nil {
 		t.Fatal(err)
@@ -249,6 +262,7 @@ func TestNativeOutcomesSurviveHandoffReprojectionAndConsentWithdrawal(t *testing
 		t.Fatal(err)
 	}
 	assertStatus("pending")
+	assertIssueStatus("OPEN", false, nil)
 	if lifecycle := nativeOutputLifecycles(t, second)[0]; lifecycle["reversalSignal"] != "ISS_REOPENED" ||
 		lifecycle["survivalState"] != "reversed" {
 		t.Fatalf("reversal evidence was not retained: %+v", lifecycle)
