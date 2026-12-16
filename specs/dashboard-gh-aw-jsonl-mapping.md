@@ -137,6 +137,37 @@ contract](./server-ingestion.md#24-native-acquisition-and-publication-boundary):
 the audit still rejects unsupported engines when invoked. Missing or empty
 IDs retain their existing behavior; malformed declarations still fail.
 
+The collector SHALL set `GH_REPO` to `github.com/<owner>/<repo>` for the
+selected repository only in the environment of each `gh aw logs` child process,
+so that job lookups resolve to that repository outside a Git checkout. It
+SHALL NOT change the parent process environment. A failed job lookup SHALL
+leave job evidence unavailable, not zero.
+
+The collector SHALL record the artifact outcome of each completed agentic run
+attempt durably, keyed by `(repository, run_id, run_attempt)`, separately from
+the artifact backlog queue. It SHALL retire an attempt as terminal with no
+`usage` only after a complete artifact listing confirms that no unexpired
+`usage`-named artifact can belong to that attempt. The listing check SHALL
+read at most 20 pages of 100 artifacts, SHALL require a consistent
+`total_count` across pages and complete pages, and SHALL ignore expired
+artifacts. For an attempt after the first, it SHALL also ignore artifacts
+created before that attempt's `startedAt`. A quota-limited or deadline-limited
+check SHALL be deferred; any other failure or incomplete listing SHALL leave
+the attempt retryable under a persisted backoff that starts at 30 seconds,
+doubles per failure, and is capped at 30 minutes. A terminal attempt SHALL NOT
+be re-queued or passed to `gh aw logs` again; a newer attempt of the same run
+SHALL be evaluated independently. Verified `usage` evidence for the exact
+attempt SHALL retire it as acquired, except that a prefixed callee archive
+found before completion SHALL NOT replace a later fetch of the caller's root
+`usage`. Unfinished runs SHALL remain pending without terminal state or
+backoff. Outcome entries older than the collection window SHALL be dropped, and
+at most the 10,000 highest run identifiers SHALL be retained.
+
+While history discovery has reached the requested window, the collector SHALL
+keep reporting the `waiting` backfill state, rather than `watching`, for as
+long as the backlog holds a completed attempt that is neither terminal nor in
+backoff.
+
 The local collector reads previously cached gh-aw JSONL
 before canonical ingestion; it is not the canonical ingestion allowlist above.
 It SHALL accept envelopes whose `schema_version` is 2, 4, 5, 6, 7, or 8. It
