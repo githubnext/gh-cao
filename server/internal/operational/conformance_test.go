@@ -84,7 +84,9 @@ func TestAdapters(t *testing.T) {
 }
 
 // second returns the error from a two-value call.
-func second(_ int, err error) error { return err }
+func second[T any](_ T, err error) error { return err }
+
+func second3(_ []string, _ string, err error) error { return err }
 
 func conformance(t *testing.T, store operational.Store) {
 	t.Helper()
@@ -544,6 +546,49 @@ func conformance(t *testing.T, store operational.Store) {
 		}
 		if present, err := collection.HasMember(ctx, "transfer:1:repos", "octo/a"); err != nil || present {
 			t.Fatalf("old membership: %t, %v", present, err)
+		}
+	})
+	t.Run("collection-metadata-rejects-invalid-arguments", func(t *testing.T) {
+		collection := services.Collection
+		if added, err := collection.AddMembers(ctx, "invalid-set", "kept"); err != nil || added != 1 {
+			t.Fatalf("seed member: %d, %v", added, err)
+		}
+		if err := collection.WriteAttribute(ctx, "invalid-attrs", "kept", "value"); err != nil {
+			t.Fatal(err)
+		}
+		oversized := strings.Repeat("n", 1025)
+		rejected := map[string]error{
+			"add blank set":       second(collection.AddMembers(ctx, " ", "member")),
+			"add blank member":    second(collection.AddMembers(ctx, "invalid-set", "added", " ")),
+			"add oversized":       second(collection.AddMembers(ctx, "invalid-set", oversized)),
+			"remove blank member": collection.RemoveMembers(ctx, "invalid-set", "kept", " "),
+			"has blank member":    second(collection.HasMember(ctx, "invalid-set", " ")),
+			"count blank set":     second(collection.MemberCount(ctx, " ")),
+			"scan blank set":      second3(collection.ScanMembers(ctx, " ", "", 10)),
+			"scan zero count":     second3(collection.ScanMembers(ctx, "invalid-set", "", 0)),
+			"scan negative count": second3(collection.ScanMembers(ctx, "invalid-set", "", -1)),
+			"scan text cursor":    second3(collection.ScanMembers(ctx, "invalid-set", "next", 10)),
+			"scan signed cursor":  second3(collection.ScanMembers(ctx, "invalid-set", "-1", 10)),
+			"write blank field":   collection.WriteAttribute(ctx, "invalid-attrs", " ", "value"),
+			"read blank field":    second(collection.ReadAttribute(ctx, "invalid-attrs", " ")),
+			"delete blank field":  collection.DeleteAttribute(ctx, "invalid-attrs", " "),
+		}
+		for name, err := range rejected {
+			if err == nil {
+				t.Errorf("%s was accepted", name)
+			}
+		}
+		if count, err := collection.MemberCount(ctx, "invalid-set"); err != nil || count != 1 {
+			t.Fatalf("rejected input changed membership: %d, %v", count, err)
+		}
+		if present, err := collection.HasMember(ctx, "invalid-set", "added"); err != nil || present {
+			t.Fatalf("partial add retained a member: %t, %v", present, err)
+		}
+		if present, err := collection.HasMember(ctx, "invalid-set", "kept"); err != nil || !present {
+			t.Fatalf("rejected remove changed membership: %t, %v", present, err)
+		}
+		if value, err := collection.ReadAttribute(ctx, "invalid-attrs", "kept"); err != nil || value != "value" {
+			t.Fatalf("rejected input changed attribute: %q, %v", value, err)
 		}
 	})
 	t.Run("focused-delivery-reservations", func(t *testing.T) {
