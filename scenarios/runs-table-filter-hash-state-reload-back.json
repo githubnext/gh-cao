@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "runs-table-filter-hash-state-reload-back",
+  "area": "runs",
+  "task": "On Runs open the table view, filter Run Conclusion=failure and Repository to one repository, reload, navigate away and press Back, then Load more and compare with the filtered count",
+  "persona": "On-call engineer sharing a filtered Runs view with a teammate",
+  "expected": "Filters persist in the hash across reload and Back; counts are labelled loaded-only until continuation completes and match the source",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "runs-table-facet-hash-state",
+    "path": "runs-table-filters-reload-back-load-more",
+    "data_condition": "failures-only-single-repository"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "runs-table-conclusion-repository-filter",
+  "status": "active",
+  "created_run_id": "49832054597",
+  "runs": [
+    {
+      "run_id": "49832054597",
+      "source_sha": "1cee124b2a44a62b3f8487d7c6f7bed26a55a387",
+      "evaluated_at": "2026-12-16-15-58-00",
+      "outcome": "pass",
+      "note": "Hash filters survive reload and Back; 4 of 4 failures for repo-00001 after Load more matches $runs; only extension-update 404 noise."
+    }
+  ]
+}
