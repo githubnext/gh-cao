@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "49652425623",
+  "run_id": "49802138175",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "Calibrated successful UAS fresh input on a dedicated RNG stream; prefer API coverage next. Previous historical pull-list proposal was not in the checkout; its gap remains in the inventory.",
+  "last_kind": "api-surface",
+  "notes": "Added historical safe-output issue list without changing the underlying stochastic workload. Prefer realism next. The historical pull-list proposal was not in the checkout; that endpoint remains a gap.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -525,11 +525,13 @@
     {
       "id": "repository-issue-list",
       "kind": "api-surface",
-      "title": "Simulate GET /repos/{owner}/{repo}/issues",
-      "status": "todo",
+      "title": "List historical safe-output issues in the simulator",
+      "status": "done",
       "priority": 50,
-      "evidence": "Generic repository fallback, no state-filtered or paginated issue list.",
-      "pr": null
+      "evidence": "Reuses 988 exact existing synthetic issue payloads over 8,000 runs; shared delivery quantiles unchanged. The Actions MCP issue probe now receives the expected array, including when no history is present.",
+      "pr": "[simulator-realism] List historical safe-output issues in the simulator",
+      "run_id": "49802138175",
+      "outcome": "proposed"
     },
     {
       "id": "repository-pull-list",
@@ -634,7 +636,30 @@
       "pr": "[simulator-realism] Calibrate synthetic issue delivery timing",
       "run_id": "48375208610",
       "evidence": "28 nonoverlapping matched issue deliveries (18 retained sketch plus 10 current). Fitted p50/p95 457/546 s; simulator 157/527 s before and 453/554 s after. Threaded the same clock through UAS and REST without changing the run clock or publication rate.",
-      "outcome": "proposed"
+      "outcome": "proposed",
+      "latest_comparison": {
+        "run_id": "49802138175",
+        "fresh": {
+          "p5": 427816,
+          "p25": 435310,
+          "p50": 463934,
+          "p75": 475984,
+          "p95": 521138
+        },
+        "fresh_n": 6,
+        "simulator": {
+          "p5": 358059,
+          "p25": 412736,
+          "p50": 450823,
+          "p75": 481489,
+          "p95": 555668
+        },
+        "simulator_n": 988,
+        "p50_p95_relative_error": {
+          "p50": -0.0283,
+          "p95": 0.0663
+        }
+      }
     },
     {
       "id": "issue-publication-count",
@@ -647,11 +672,12 @@
       "evidence": "Fresh 40 successes: 15/15 scheduled attempts publish an issue vs 0/25 PR attempts. The marginal is driven by workflow mix and the synthetic schedule trigger alone does not identify issue capability.",
       "outcome": "blocked",
       "latest_observation": {
-        "run_id": "48516062685",
-        "sample_size": 29,
-        "positive": 2,
-        "metric": "Distinct same-repository successful creation results in a v1 UAS; both positives were issues",
-        "notes": "One upstream and two positives are not enough to calibrate broad workflow or outcome cohorts. Simulator still uses the existing publication rate."
+        "run_id": "49802138175",
+        "sample_size": 38,
+        "positive": 6,
+        "pooled_sample_size": 85,
+        "pooled_positive": 16,
+        "notes": "Same-repository successful version-1 UAS results from one configured upstream. Workflow mix remains unrepresentative; do not retune the publication rate."
       }
     },
     {
@@ -1598,6 +1624,15 @@
       "evidence": "After calibration warm later-request p95 is 201 vs 289 observed (-30%). Recheck with more representative evidence and scenario-matched cache/ordinal and request-count mixtures before refitting.",
       "pr": null,
       "run_id": "49652425623"
+    },
+    {
+      "id": "repository-issue-list-general",
+      "kind": "api-surface",
+      "title": "Broaden GitHub repository issue-list shapes and filters",
+      "status": "todo",
+      "priority": 44,
+      "evidence": "Historical listing only exposes safe-output issues. GitHub also lists PR-shaped rows and ordinary issues, supports additional filters, and can return issues with later dispositions. Wait for a consumer before expanding fixtures.",
+      "pr": null
     }
   ]
 }

@@ -1,0 +1,65 @@
+{
+  "id": "repository-issue-list",
+  "title": "List historical safe-output issues in the simulator",
+  "kind": "api-surface",
+  "status": "done",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] List historical safe-output issues in the simulator",
+  "run_id": "49802138175",
+  "coverage": "Projects only existing issue results. Supports open/all/closed, created/updated, direction, pagination, ETag, scenario faults, and quota. No ordinary issues, PRs-as-issues, later closures, or writes.",
+  "evidence": {
+    "source_repositories": [
+      "github/gh-aw"
+    ],
+    "evidence_window": {
+      "start": "2026-12-16T03:00:00Z",
+      "end": "2026-12-16T13:00:00Z"
+    },
+    "matched_completed_attempts": 42,
+    "successful_attempts": 38,
+    "issue_publications": 6,
+    "fits": [
+      "distributions/issue-publication-count.json",
+      "distributions/issue-publication-delay.json"
+    ]
+  },
+  "comparison": {
+    "simulator_seed": 42,
+    "simulator_runs": 8000,
+    "successful_attempts": 4033,
+    "issue_publications": 988,
+    "baseline": "Exact issue GET. The list was 404.",
+    "quantile_order": [
+      "p5",
+      "p25",
+      "p50",
+      "p75",
+      "p95"
+    ],
+    "delay_ms_before": [
+      358059,
+      412736,
+      450823,
+      481489,
+      555668
+    ],
+    "delay_ms_after": [
+      358059,
+      412736,
+      450823,
+      481489,
+      555668
+    ]
+  },
+  "goodness_of_fit": {
+    "method": "Max absolute quantile difference, exact GET vs list",
+    "value_ms": 0
+  },
+  "validation": "gofmt, Go vet, required Go tests, and scoped golangci-lint format and lint passed.",
+  "history": [
+    {
+      "run_id": "49802138175",
+      "outcome": "proposed"
+    }
+  ]
+}

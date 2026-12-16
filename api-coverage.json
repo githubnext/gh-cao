@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "3a0499f4799f775693278bb6b182b244f99318af",
-  "run_id": "49652425623",
+  "source_sha": "17da7e73c612142b463e60f78024a2335a6269c6",
+  "run_id": "49802138175",
   "outcome": "proposed",
-  "scan": "Recorded source SHA equals checkout base; no incremental consumer changes. Rechecked historical pull list against its server permission probe and the exact-object routing branch. This proposal changes one value in the existing UAS usage envelope only.",
+  "scan": "Compared 14 commits from the previous inventory SHA to the checkout base with the read-only compare API (shallow checkout). Reviewed changed consumer and simulator surfaces, including existing exact outcome reads that now tolerate a local loopback simulator origin. No newly consumed route in the diff. Rechecked issue-list, exact issue detail, PR list, and the Actions MCP probe against the checkout; this proposal adds only the bounded issue list.",
   "common_http": {
     "faults": [
       "healthy",
@@ -466,8 +466,7 @@
       "status": "partial",
       "consuming_sources": [
         "server/internal/collectnative/session_metadata.go",
-        "server/internal/collectnative/github.go",
-        "dashboard/report/hydrate-local-logs.mjs"
+        "server/internal/collectnative/github.go"
       ],
       "coverage": "Unified session carries synthetic assignment and token events; no standalone artifacts or compact member variants.",
       "backlog_id": "auxiliary-usage-artifacts"
@@ -476,9 +475,10 @@
       "endpoint": "GET /repos/{owner}/{repo}/issues/{number}",
       "status": "simulated",
       "consuming_sources": [
+        "server/internal/collect/lifecycle_refresh.go",
         "server/internal/githubapp/outcomes.go"
       ],
-      "coverage": "Exact existing safe-output issues in historical ingestion; deterministic open issue shape and calibrated safe_outputs delivery time shared with UAS (after agent end and before workflow completion). Body-derived ETag/304 and explicit 404/405, shared quota and fault windows. No pagination, mutation or later disposition.",
+      "coverage": "Exact existing safe-output issues in historical ingestion; deterministic open issue shape and calibrated safe_outputs delivery time shared with UAS (after agent end and before workflow completion). Body-derived ETag/304 and explicit 404/405, shared quota and fault windows. No pagination, mutation or later disposition. Local loopback outcome reads use the same exact GitHub-shaped object; the list does not stand in for lifecycle reads.",
       "backlog_id": "native-issue-outcomes",
       "simulator_sources": [
         "server/internal/simulator/api.go",
@@ -504,12 +504,21 @@
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/issues",
-      "status": "missing",
+      "status": "partial",
       "consuming_sources": [
         "server/internal/server/actions_auth.go"
       ],
-      "coverage": "The history API returns 404 for this unsupported listing instead of generic repository metadata; no page, per_page, or issue filters.",
-      "backlog_id": "repository-issue-list"
+      "coverage": "History GET returns a REST issue array from existing safe-output issue publications, byte-identical per object to exact GET and preserving delivery clocks. state=open/all/closed (closed empty), sort=created/updated, direction, page and per_page (default 30, max 100), enterprise-prefix next Link, conditional ETag/304, core quota and scenario faults. Available as [] on present repo without history; invalid/unsupported query options and writes fail explicitly. No ordinary issues, PRs-as-issues, later closures, or additional GitHub filters.",
+      "backlog_id": "repository-issue-list",
+      "run_id": "49802138175",
+      "remaining_backlog_ids": [
+        "repository-issue-list-general"
+      ],
+      "simulator_sources": [
+        "server/internal/simulator/api.go",
+        "server/internal/simulator/history_issue_list.go",
+        "server/internal/simulator/history_safe_output.go"
+      ]
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/pulls",
