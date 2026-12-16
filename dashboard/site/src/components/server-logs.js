@@ -28,7 +28,9 @@ export function renderServerLogsSetting(onOpen) {
     const available = Array.isArray(snapshot?.logs);
     if (!scope.signal.aborted && available) section.hidden = false;
     debugServerLogs({ event: 'availability-checked', available });
-  }).catch(() => {});
+  }).catch((error) => {
+    if (!scope.signal.aborted) debugServerLogs({ event: 'availability-check-failed', error: diagnosticErrorName(error) });
+  });
   scope.bind(section);
   return section;
 }
