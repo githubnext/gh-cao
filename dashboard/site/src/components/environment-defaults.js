@@ -55,6 +55,7 @@ export function renderEnvironmentDefaults(context) {
     publishNotification({ message, tone: 'error' });
   };
   const invalidate = () => {
+    if (loaded.get()) debugDefaults({ event: 'loaded-defaults-discarded', scope: scope.get() });
     batch(() => { loaded.set(false); draft.set(''); original.set(''); previewed.set(''); output.set(''); });
     status.set('Scope changed. Load its current defaults before editing.');
   };
@@ -146,7 +147,10 @@ export function renderEnvironmentDefaults(context) {
   }, 'Load defaults'));
   const discard = /** @type {HTMLButtonElement} */ (h('button', {
     type: 'button', className: 'cli-action-trigger',
-    onClick: () => { draft.set(original.get()); previewed.set(''); status.set('Unsaved edits discarded.'); }
+    onClick: () => {
+      debugDefaults({ event: 'edits-discarded', scope: scope.get(), hadPreview: previewed.get() !== '' });
+      draft.set(original.get()); previewed.set(''); status.set('Unsaved edits discarded.');
+    }
   }, 'Discard edits'));
   const preview = /** @type {HTMLButtonElement} */ (h('button', {
     type: 'button', className: 'cli-action-trigger', onClick: () => void execute(true)
