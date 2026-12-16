@@ -255,8 +255,12 @@ caches receive the 256 MiB storage budget; existing external gh-aw caches are
 not pruned by this command.
 Collection selects remote workflow paths from the Actions inventory and observed runs,
 combining them in one JSONL command rather than restarting collection per workflow,
-so it does not depend on workflow files in the current folder. Its rich-run
-budget is shared across those observed workflows under one two-minute deadline
+so it does not depend on workflow files in the current folder. For each download,
+the dashboard sets `GH_REPO` to match `--repo` only in the `gh aw logs` process.
+This lets it look up job names and conclusions for the selected run attempt
+outside a Git checkout without changing your shell's `GH_REPO`. Failed lookups
+still produce warnings and leave job evidence unavailable, not zero.
+The rich-run budget is shared across those observed workflows under one two-minute deadline
 and the pass's API ceiling;
 reaching this acquisition limit is reported and publishes partial collected evidence.
 The first accepted JSONL run is published promptly; subsequent runs are grouped

@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -134,11 +135,71 @@ func TestDashboardLogsSlowConsumerDrainsAfterProcessExit(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
 	defer cancel()
 	var output dashboardDelayedLogWriter
-	if err := executeDashboardLogs(ctx, []string{"-test.run=^TestDashboardLogsOutputHelper$"}, &output); err != nil {
+	request := dashboardLogRequest{Repository: "octo/api"}
+	if err := request.executeLogs(ctx, []string{"-test.run=^TestDashboardLogsOutputHelper$"}, &output); err != nil {
 		t.Fatalf("slow ingestion lost stdout after the collector exited successfully: %v", err)
 	}
 	if !strings.HasSuffix(output.String(), "{\"type\":\"complete\"}\n") {
 		t.Fatal("collector completion was lost under consumer backpressure")
+	}
+}
+
+func TestDashboardLogsScopeJobLookupsToEachRepository(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("POSIX GitHub CLI fixture")
+	}
+	executable := filepath.Join(t.TempDir(), "gh")
+	if err := os.WriteFile(executable, []byte(`#!/bin/sh
+set -eu
+test "$3" = .github/workflows/smoke-opencode.lock.yml
+test "$4" = --repo
+test "$5" = "$GH_REPO"
+while [ "$1" != --cached-jsonl ]; do shift; done
+repo=${GH_REPO#github.com/}
+if [ "$repo" = octo/api ]; then
+  jobs=',"job_count":1,"job_details":[{"id":456,"run_attempt":2,"name":"agent","conclusion":"success"}]'
+else
+  echo 'Failed to fetch job details for run 123' >&2
+  jobs=''
+fi
+printf '{"schema_version":8,"kind":"run","run":{"run_id":123,"run_attempt":"2","repository":"%s"%s}}\n' "$repo" "$jobs" > "$2"
+printf '{"type":"summary","data":{"runs":[]}}\n{"type":"complete"}\n'
+`), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("GH_PATH", executable)
+	t.Setenv("GH_REPO", "github.com/other/checkout")
+	for _, repository := range []string{"octo/api", "octo/web"} {
+		dir := t.TempDir()
+		request := dashboardLogRequest{
+			Repository: repository, Directory: dir, Cache: filepath.Join(dir, "cache.jsonl"),
+			Count: 1, WorkflowIDs: []string{"42"}, WorkflowPaths: map[string]string{"42": ".github/workflows/smoke-opencode.lock.yml"},
+		}
+		if err := installedDashboardLogs(t.Context(), request); err != nil {
+			t.Fatal(err)
+		}
+		if os.Getenv("GH_REPO") != "github.com/other/checkout" {
+			t.Fatal("log download changed the caller's GH_REPO")
+		}
+		cached, err := readDashboardLogCache(request.Cache, repository)
+		if err != nil {
+			t.Fatal(err)
+		}
+		run := cached.Enriched["123"]
+		if repository == "octo/web" {
+			if run == nil || run["job_details"] != nil || run["job_count"] != nil {
+				t.Fatalf("unavailable jobs must remain unknown: %v", run)
+			}
+			continue
+		}
+		jobs := nativeArray(run["job_details"])
+		if len(jobs) != 1 || nativeScalar(run["job_count"]) != "1" {
+			t.Fatalf("missing job evidence: %v", run)
+		}
+		job := nativeObject(jobs[0])
+		if nativeScalar(job["run_attempt"]) != "2" || job["name"] != "agent" || job["conclusion"] != "success" {
+			t.Fatalf("wrong attempt's job: %v", job)
+		}
 	}
 }
 
