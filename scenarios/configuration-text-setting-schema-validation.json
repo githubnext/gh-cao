@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-15-07-55-00",
       "outcome": "fixed",
       "note": "Text settings accepted schema-invalid values; added schema-mirrored validation with aria-invalid; verified after restart; unit tests added."
+    },
+    {
+      "run_id": "49851893106",
+      "source_sha": "1cee124b2a44a62b3f8487d7c6f7bed26a55a387",
+      "evaluated_at": "2026-12-16-17-08-00",
+      "outcome": "pass",
+      "note": "Replay: http/../non-version values flagged and kept out of copied JSON; fix held; no error spans."
     }
   ]
 }
