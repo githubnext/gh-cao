@@ -50,6 +50,9 @@ window.CracktroDeck.slide({
     .c3c-layer.on em { border-color: #79c0ff; color: #79c0ff; }
     .c3c-layer.ring em { border-style: dashed; animation: c3c-spin 6s linear infinite; }
     .c3c.still .c3c-layer.ring em { animation: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .c3c .c3c-layer.ring em { animation: none; }
+    }
     @keyframes c3c-spin { to { transform: rotate(360deg); } }
   `,
   build: ({ h, kicker, measured, evidenceButton }) => {
