@@ -31,7 +31,7 @@ test("dashboard image is multi-stage, non-root, versioned, and health checked", 
   const dockerfile = await text("server/Dockerfile");
 
   assert.match(dockerfile, /FROM node:24-alpine@sha256:[0-9a-f]{64} AS dashboard-build/);
-  assert.match(dockerfile, /FROM golang:1\.27\.3-alpine@sha256:[0-9a-f]{64} AS server-build/);
+  assert.match(dockerfile, /^FROM golang:1\.27\.5-alpine3\.24@sha256:[0-9a-f]{64} AS server-build$/m);
   assert.match(dockerfile, /^FROM alpine:3\.24@sha256:[0-9a-f]{64} AS go-service-runtime$/m);
   assert.match(dockerfile, /^FROM go-service-runtime AS dashboard-runtime$/m);
   assert.match(dockerfile, /ARG CAO_PROFILE=cao\.json/);
