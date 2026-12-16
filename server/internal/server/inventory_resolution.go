@@ -11,8 +11,11 @@ import (
 	"time"
 
 	"github.com/githubnext/gh-cao/server/internal/collectnative"
+	"github.com/githubnext/gh-cao/server/internal/logger"
 	"github.com/githubnext/gh-cao/server/internal/operational"
 )
+
+var inventoryResolutionLog = logger.New("cao:server:inventory-resolution")
 
 var errInventoryBuildBusy = errors.New("reviewed inventory build is already in progress; retry initialization")
 
@@ -82,6 +85,13 @@ func resolveInventoryBuild(ctx context.Context, services operational.Operational
 	if err := ctx.Err(); err != nil {
 		return collectnative.InventorySnapshot{}, err
 	}
+	// The cache is disposable and Redis skips over-budget writes without an
+	// error, so an explicit capacity rejection from the memory or PostgreSQL
+	// adapter must not fail an already validated build. Other errors propagate.
 	err = services.Cache.CacheInventoryBuild(ctx, key, snapshot.Bytes(), 24*time.Hour)
+	if errors.Is(err, operational.ErrCapacity) {
+		inventoryResolutionLog.PrintfContext(ctx, "cache admission skipped reason=capacity")
+		err = nil
+	}
 	return snapshot, err
 }
