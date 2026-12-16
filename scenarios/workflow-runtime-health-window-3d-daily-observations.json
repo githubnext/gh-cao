@@ -60,6 +60,13 @@
       "evaluated_at": "2026-12-12-18-55-00",
       "outcome": "blocked",
       "note": "Replay: header 28->12 at 3d but pie stays 28; fragment workflow-runs.json outside allowed-files; no error spans."
+    },
+    {
+      "run_id": "49825196500",
+      "source_sha": "1cee124b2a44a62b3f8487d7c6f7bed26a55a387",
+      "evaluated_at": "2026-12-16-15-20-00",
+      "outcome": "blocked",
+      "note": "Replay: header 28->12 at 3d but pie stays 28; workflow-runtime-health-summary lacks day-bucket filter; fragment workflow-runs.json outside allowed-files; no error spans."
     }
   ]
 }
