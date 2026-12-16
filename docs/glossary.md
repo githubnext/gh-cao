@@ -362,6 +362,10 @@ Executable, revision-pinned agreement between CAO's session-archive graders and 
 
 An opt-in, disabled-by-default GitHub App webhook receiver and durable dispatcher that routes authenticated deliveries to explicitly approved workflow subscriptions in a control repository. It identifies sources and destinations by immutable IDs rather than names, and is separate from the dashboard collector's webhook endpoint. CAO rollout policy and gh-aw capabilities remain independent ceilings; the gateway grants no permission or target authority. See [RFC-033](https://github.com/githubnext/gh-cao/blob/main/specs/rfc-033-webhook-gateway.md).
 
+## Webhook provider
+
+A configured GitHub-compatible signer that a hosted or local dashboard receiver accepts on `POST /api/github/webhook`. The built-in `github` signer comes from `CAO_GITHUB_WEBHOOK_SECRET`, and additional providers come from `CAO_WEBHOOK_PROVIDERS` with their own secrets. Provider identity comes only from the single signer whose HMAC matches the raw body, never from a header or payload claim. Deduplication, retries and queued collection tasks are keyed by provider and delivery ID. A provider grants no enrollment, collection credential, policy or write authority, and the receiver accepts at most eight providers in total. See the [server ingestion specification](https://github.com/githubnext/gh-cao/blob/main/specs/server-ingestion.md#4-event-admission) and [ADR 22581](https://github.com/githubnext/gh-cao/blob/main/adr/22581-scope-webhook-receipts-by-signer-provenance.md).
+
 ## WebMCP
 
 The generated, read-only browser tool interface that exposes each agent-facing dashboard page as one `cao_<page id>` tool, so a browser-based AI agent can discover and run dashboard pages the way an operator does. WebMCP tools are generated adapters over the same page definitions and query execution path as human rendering, so there is no second tool catalog to maintain; it is experimental and available only in browsers that implement the underlying API. See [WebMCP](dashboard-webmcp.md).
