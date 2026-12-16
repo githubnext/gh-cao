@@ -119,12 +119,10 @@ describe('run-scoped model routing', () => {
     for (const run of ['', 'not/a/run', 'octo/api:999']) {
       for (const view of page.views) expect((await viewResult(indexedDB, run, view.id)).rows).toEqual([]);
     }
-    for (const view of page.views) {
-      expect((await viewResult(indexedDB, 'octo/api:1', view.id, { 'routing-filter-state': 'unrouted' })).rows).toEqual([]);
-    }
-    expect((await viewResult(indexedDB, 'octo/api:1', 'routing-run-attribution', {
-      'routing-filter-start': new Date(now).toISOString(), 'routing-filter-end': new Date(now + 1).toISOString()
-    })).rows).toHaveLength(6);
+    // Run identity alone scopes the drill-down, so overview filters can never hide a linked run.
+    expect(page.form).toBeUndefined();
+    expect(dashboard.queries.filter((/** @type {{ name: string, parameters?: unknown[] }} */ query) => required.has(query.name) && query.parameters)
+      .map((/** @type {{ name: string }} */ query) => query.name)).toEqual([]);
   });
 
   it('reads only the selected audit partition and stays fresh when the attempt changes', async () => {

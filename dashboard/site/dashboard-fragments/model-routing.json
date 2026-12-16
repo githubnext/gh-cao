@@ -224,10 +224,10 @@
     },
     {
       "name": "routing-events", "from": "routing-session-events",
-      "subject": "Retain all evidence belonging to scoped identified runs.",
-      "objective": "Filter event metrics by the resolved run rather than by individual event clocks.",
-      "acceptance": "State, pick and accounting are computed before the scope is applied.",
-      "joins": [{ "source": "routing-runs", "type": "inner", "on": [{ "left": "routing-run-key", "right": "routing-run-key" }],
+      "subject": "Retain all evidence belonging to identified runs.",
+      "objective": "Share selected-attempt evidence between ingestion and the run drill-down without overview filters.",
+      "acceptance": "Only runs with verified workflow identity contribute; overview scope never removes a run's evidence.",
+      "joins": [{ "source": "routing-resolved-runs", "type": "inner", "on": [{ "left": "routing-run-key", "right": "routing-run-key" }],
         "fields": [{ "field": "routing-state", "as": "run-routing-state" }] }]
     },
     {
@@ -515,10 +515,6 @@
       "objective": "Provide comparable costs only for complete runs.",
       "acceptance": "An absent cost stays unknown and never inherits aggregate run AIC.",
       "joins": [
-        { "source": "routing-runs", "type": "inner", "on": [{ "left": "routing-run-key", "right": "routing-run-key" }], "fields": [
-          { "field": "main-aic", "as": "main-aic" }, { "field": "baseline-model", "as": "baseline-model" },
-          { "field": "baseline-aic", "as": "baseline-aic" }, { "field": "baseline-complete", "as": "baseline-complete" }
-        ] },
         { "source": "routing-agent-costs", "type": "left", "on": [{ "left": "routing-run-key", "right": "routing-run-key" }], "fields": [{ "field": "complete-aic", "as": "complete-aic" }, { "field": "complete", "as": "cost-complete" }, { "field": "missing-count", "as": "missing-cost-records" }] },
         { "source": "routing-detection-costs", "type": "left", "on": [{ "left": "routing-run-key", "right": "routing-run-key" }], "fields": [{ "field": "complete-aic", "as": "detection-aic" }, { "field": "complete", "as": "detection-complete" }] }
       ],
@@ -529,9 +525,9 @@
       ]
     },
     {
-      "name": "routing-run-summary", "from": "routing-runs",
+      "name": "routing-run-summary", "from": "routing-aggregates",
       "subject": "Keep the selected Run's compact routing and baseline evidence visible.",
-      "objective": "Preserve the comparison when shorter-lived Audit detail expires.",
+      "objective": "Preserve the comparison when shorter-lived Audit detail expires, independent of overview filters.",
       "acceptance": "Retained aggregate costs and baseline evidence survive Audit expiry; absent phase details stay unknown.",
       "joins": [{
         "source": "routing-cost-runs", "type": "left",
@@ -575,15 +571,14 @@
     },
     {
       "name": "routing-resolutions", "from": "routing-session-events",
-      "subject": "Read runner-written configured-model resolutions for scoped routing runs.",
+      "subject": "Read runner-written configured-model resolutions for identified routing runs.",
       "objective": "Explain what each workflow role's configured model resolved to before the engine launched.",
-      "acceptance": "Only model.resolution facts from latest scoped attempts contribute; missing or unsafe values and failed null resolutions remain unknown.",
-      "joins": [{ "source": "routing-runs", "type": "inner", "on": [{ "left": "routing-run-key", "right": "routing-run-key" }],
-        "fields": [{ "field": "run-clock", "as": "run-clock" }, { "field": "observed-at", "as": "run-observed-at" },
-          { "field": "full-repository", "as": "full-repository" }, { "field": "routing-dashboard-link", "as": "routing-dashboard-link" },
-          { "field": "routing-state", "as": "run-routing-state" }] }],
+      "acceptance": "Only model.resolution facts from latest attempts contribute, independent of overview filters; missing or unsafe values and failed null resolutions remain unknown.",
+      "joins": [{ "source": "routing-resolved-runs", "type": "inner", "on": [{ "left": "routing-run-key", "right": "routing-run-key" }],
+        "fields": [{ "field": "run-clock", "as": "run-clock" }, { "field": "routing-dashboard-link", "as": "routing-dashboard-link" }] }],
       "filter": { "predicates": [{ "field": "event-type", "equals": "model.resolution" }] },
       "compute": [
+        { "as": "full-repository", "function": "concat", "args": [{ "field": "organization" }, { "value": "/" }, { "field": "repository" }] },
         { "as": "resolution-engine", "function": "coalesce", "args": [{ "field": "telemetry-engine" }, { "value": "unknown" }] },
         { "as": "resolution-role-label", "function": "coalesce", "args": [{ "field": "resolution-role" }, { "value": "unknown" }] },
         { "as": "configured-model", "function": "coalesce", "args": [{ "field": "resolution-configured-model" }, { "value": "unknown" }] },
@@ -877,17 +872,6 @@
     {
       "id": "routing-run", "kind": "custom", "title": "Model routing run", "icon": "git-branch",
       "filter-bar": false,
-      "form": { "title": "Routing scope", "fields": [
-        { "id": "routing-filter-workflow", "label": "Workflow", "control": "text", "default": "" },
-        { "id": "routing-filter-repository", "label": "Repository (OWNER/NAME)", "control": "text", "default": "" },
-        { "id": "routing-filter-engine", "label": "Engine", "control": "text", "default": "" },
-        { "id": "routing-filter-state", "label": "Routing state", "control": "text", "default": "" },
-        { "id": "routing-filter-goal", "label": "Goal", "control": "text", "default": "" },
-        { "id": "routing-filter-mode", "label": "Resolved mode", "control": "text", "default": "" },
-        { "id": "routing-filter-awf", "label": "AWF version", "control": "text", "default": "" },
-        { "id": "routing-filter-start", "label": "Start time (UTC)", "control": "text", "default": "" },
-        { "id": "routing-filter-end", "label": "End time (UTC)", "control": "text", "default": "" }
-      ] },
       "intent": "Inspect one run's authoritative routing timeline and coverage.",
       "subject": "Unified-session model routing facts for one run.",
       "objective": "Trace proxy decisions and missing accounting without exposing content.",

@@ -53,12 +53,7 @@ export function compactRoutingRuns(batch) {
   const result = executeDashboardQueries([
     { ...auditProjection, select: [...auditProjection.select, { field: 'runId', as: 'canonical-run-id' },
       ...transientFields.map((field) => ({ field }))] },
-    ...definitions.map((query) => query.name === 'routing-runs' ? {
-      name: 'routing-runs', from: 'routing-resolved-runs',
-      compute: [{ as: 'full-repository', function: 'concat', args: [
-        { field: 'organization' }, { value: '/' }, { field: 'repository' }
-      ] }]
-    } : query.name === 'routing-run-facts' ? {
+    ...definitions.map((query) => query.name === 'routing-run-facts' ? {
       ...query, aggregate: { ...routing.queries.find((entry) => entry.name === query.name)?.aggregate,
         values: [...(routing.queries.find((entry) => entry.name === query.name)?.aggregate?.values ?? []),
           { field: 'canonical-run-id', as: 'canonical-run-id', reducer: 'unique' }] }
