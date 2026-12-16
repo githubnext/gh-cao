@@ -115,8 +115,8 @@ func readDashboardShardIndex(ctx context.Context, cache string, manifest map[str
 	if err := json.Unmarshal(content, &index); err != nil {
 		return index, "", err
 	}
-	if index.Version != 1 || len(index.Shared) == 0 ||
-		index.SchemaVersion != 0 && index.SchemaVersion != 37 && index.SchemaVersion != dashboardingest.SchemaVersion {
+	if index.Version != 1 || len(index.Shared) == 0 || index.SchemaVersion != 0 && index.SchemaVersion != 37 &&
+		index.SchemaVersion != 38 && index.SchemaVersion != dashboardingest.SchemaVersion {
 		return index, "", errors.New("local dashboard shard index is invalid")
 	}
 	shards, runs, issues := map[string]bool{}, map[string]bool{}, map[string]bool{}

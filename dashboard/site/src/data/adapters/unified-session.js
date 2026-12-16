@@ -8,7 +8,7 @@
 import { createDebug } from '../../debug.js';
 import { matchesSessionRun, sessionMetadata, sessionRunMetadata } from './unified-session-telemetry.js';
 import { alignSessionEventRecord } from '../model/session-types.js';
-import { normalizeLegacyRouting } from './model-routing.js';
+import { normalizeLegacyRouting, untrustedRoutingReceipt } from './model-routing.js';
 
 const debugUnifiedSession = createDebug('unified-session');
 
@@ -108,6 +108,7 @@ function timeline(records, includeUntimed = false, context) {
     const data = /** @type {Record<string, unknown>} */ (record.data);
     if (!matchesSessionRun(data, context)) return [];
     const provenance = object(record.provenance);
+    if (untrustedRoutingReceipt(String(record.type), provenance ?? {})) return [];
     // Native numeric clocks vary by source; gh-aw supplies normalized milliseconds.
     const clock = provenance?.timestampMs ?? record.timestamp;
     const milliseconds = typeof clock === 'number' ? clock

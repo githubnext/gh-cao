@@ -26,13 +26,33 @@ function model(value) {
   return identifier(value)?.split('/').at(-1);
 }
 
+/** Adaptive `model@effort` pairs, without the provider prefix. @param {unknown} value */
+function pair(value) {
+  return typeof value === 'string' && /^[A-Za-z0-9_.:/@-]{1,128}$/.test(value) ? value.split('/').at(-1) : undefined;
+}
+
 /** @param {unknown} value */
 function numeric(value) {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined;
 }
 
+const ADAPTIVE_RECEIPTS = new Set(['firewall.adaptive_routing', 'firewall.routing_learning']);
+const ADAPTIVE_RECEIPT_PATHS = new Set(['logs', 'audit']
+  .map((root) => `sandbox/firewall/${root}/api-proxy-logs/adaptive-selection.jsonl`));
+
+/**
+ * AWF writes adaptive receipts only to protected firewall logs; copies from
+ * agent-writable sources are not routing evidence.
+ * @param {string} type
+ * @param {Record<string, unknown>} provenance
+ */
+export function untrustedRoutingReceipt(type, provenance) {
+  return ADAPTIVE_RECEIPTS.has(type) && !(provenance.component === 'firewall' && provenance.phase === 'agent'
+    && typeof provenance.path === 'string' && ADAPTIVE_RECEIPT_PATHS.has(provenance.path));
+}
+
 const TYPES = new Set([
-  'firewall.model_routing', 'firewall.token_usage', 'usage.report', 'firewall.steering',
+  ...ADAPTIVE_RECEIPTS, 'firewall.model_routing', 'firewall.token_usage', 'usage.report', 'firewall.steering',
   'firewall.event', 'firewall.upstream_error', 'workflow.info', 'workflow.job_result',
   'model.config', 'model.inventory', 'model.baseline_estimate', 'model.resolution',
   'model_routing.outcome', 'model_endpoint.mismatch', 'session.collection',
@@ -73,6 +93,9 @@ export function routingMetadata(type, data) {
     routingRequestedModel: model(field(data, 'requestedModel')),
     routingRequestedEffort: identifier(field(data, 'requestedEffort')),
     routingAppliedEffort: identifier(field(routing, 'appliedEffort')),
+    routingSelectionSource: identifier(field(routing, 'selectionSource')),
+    routingFallbackTier: identifier(field(routing, 'fallbackTier')),
+    routingFallbackReason: identifier(field(routing, 'fallbackReason')),
     routingTaskType: identifier(field(labels, 'taskType')),
     routingScope: identifier(labels.scope),
     routingComplexity: identifier(field(labels, 'taskComplexity')),
@@ -138,6 +161,17 @@ export function routingMetadata(type, data) {
   }
   /** @param {Record<string, unknown>} value */
   const clean = (value) => Object.fromEntries(Object.entries(value).filter(([, entry]) => entry !== undefined));
+  if (ADAPTIVE_RECEIPTS.has(type)) {
+    // Identifier-shaped receipt facts only: costs, concurrency and workflow/run echoes are dropped.
+    const incumbent = object(data.incumbent);
+    return [{ fields: clean({
+      routingAdaptiveMode: identifier(data.mode), routingAdaptiveScope: identifier(data.scope),
+      routingAdaptiveGeneration: identifier(data.generation), routingAdaptiveRole: identifier(data.role),
+      routingAdaptiveSelected: pair(data.selected), routingAdaptiveOrdinary: pair(data.ordinary),
+      routingAdaptiveIncumbentBefore: pair(incumbent.before), routingAdaptiveIncumbentAfter: pair(incumbent.after),
+      routingAdaptiveReason: identifier(data.reason)
+    }) }];
+  }
   if (type === 'model.resolution') {
     // Runner-written configured-model resolution: keep values exactly, including provider prefixes.
     return [{ fields: clean({
@@ -146,7 +180,9 @@ export function routingMetadata(type, data) {
       resolutionResolvedModel: identifier(field(data, 'resolvedModel')),
       provider: identifier(data.provider),
       status: ['resolved', 'exact', 'failed'].includes(String(data.status)) ? String(data.status) : undefined,
-      code: ['model_unavailable', 'catalog_unavailable'].includes(String(data.cause)) ? String(data.cause) : undefined
+      code: ['model_unavailable', 'catalog_unavailable'].includes(String(data.cause)) ? String(data.cause) : undefined,
+      resolutionSelectionSource: ['tier_fallback', 'router'].includes(String(field(data, 'selectionSource')))
+        ? String(field(data, 'selectionSource')) : undefined
     }) }];
   }
   if (type === 'session.collection') {

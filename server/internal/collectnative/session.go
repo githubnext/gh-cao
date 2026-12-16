@@ -183,6 +183,9 @@ func ProjectSession(ctx context.Context, content []byte, location string, identi
 		if record.timestamp != "" && (clock == "" || record.timestamp < clock) {
 			clock = record.timestamp
 		}
+		if untrustedRoutingReceipt(record) {
+			continue
+		}
 		toolKey, _ := json.Marshal([]any{data["sessionId"], data["agentId"], data["parentToolCallId"], data["toolCallId"]})
 		rpcKey, _ := json.Marshal([]any{data["serverName"], first(data["rpcId"], data["requestId"])})
 		previous := [2]string{}

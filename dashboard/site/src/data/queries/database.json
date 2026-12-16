@@ -160,7 +160,10 @@
       { "field": "routingResolutionCodes", "as": "routing-resolution-codes" }, { "field": "routingUpstreamCodes", "as": "routing-upstream-codes" },
       { "field": "routingCandidateCoverage", "as": "candidate-coverage" },
       { "field": "routingTaskType", "as": "routing-task-type" }, { "field": "routingScope", "as": "routing-scope" },
-      { "field": "routingComplexity", "as": "routing-complexity" }
+      { "field": "routingComplexity", "as": "routing-complexity" },
+      { "field": "routingSelectionSource", "as": "selection-source" },
+      { "field": "routingAdaptiveRole", "as": "adaptive-role" }, { "field": "routingAdaptiveIncumbent", "as": "adaptive-incumbent" },
+      { "field": "routingAdaptiveSteered", "as": "adaptive-steered" }, { "field": "routingAdaptiveCohort", "as": "adaptive-cohort" }
     ]
   },
   {
@@ -1665,6 +1668,18 @@
       { "field": "routingRequestedModel", "as": "routing-requested-model" },
       { "field": "routingRequestedEffort", "as": "routing-requested-effort" },
       { "field": "routingAppliedEffort", "as": "routing-applied-effort" },
+      { "field": "routingSelectionSource", "as": "routing-selection-source" },
+      { "field": "routingFallbackTier", "as": "routing-fallback-tier" },
+      { "field": "routingFallbackReason", "as": "routing-fallback-reason" },
+      { "field": "routingAdaptiveMode", "as": "routing-adaptive-mode" },
+      { "field": "routingAdaptiveScope", "as": "routing-adaptive-scope" },
+      { "field": "routingAdaptiveGeneration", "as": "routing-adaptive-generation" },
+      { "field": "routingAdaptiveRole", "as": "routing-adaptive-role" },
+      { "field": "routingAdaptiveSelected", "as": "routing-adaptive-selected" },
+      { "field": "routingAdaptiveOrdinary", "as": "routing-adaptive-ordinary" },
+      { "field": "routingAdaptiveIncumbentBefore", "as": "routing-adaptive-incumbent-before" },
+      { "field": "routingAdaptiveIncumbentAfter", "as": "routing-adaptive-incumbent-after" },
+      { "field": "routingAdaptiveReason", "as": "routing-adaptive-reason" },
       { "field": "routingTaskType", "as": "routing-task-type" },
       { "field": "routingScope", "as": "routing-scope" },
       { "field": "routingComplexity", "as": "routing-complexity" },
@@ -1693,6 +1708,7 @@
       { "field": "resolutionRole", "as": "resolution-role" },
       { "field": "resolutionConfiguredModel", "as": "resolution-configured-model" },
       { "field": "resolutionResolvedModel", "as": "resolution-resolved-model" },
+      { "field": "resolutionSelectionSource", "as": "resolution-selection-source" },
       { "field": "id" },
       { "field": "organization" },
       { "field": "repository" },

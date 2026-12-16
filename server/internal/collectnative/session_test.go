@@ -51,7 +51,7 @@ func comparable(t *testing.T, value any) any {
 }
 
 func TestSessionActivityOracle(t *testing.T) {
-	for _, name := range []string{"unified-telemetry-session.jsonl", "evaluation-session.jsonl"} {
+	for _, name := range []string{"unified-telemetry-session.jsonl", "evaluation-session.jsonl", "adaptive-routing-session.jsonl"} {
 		t.Run(name, func(t *testing.T) {
 			content := readSessionFixture(t, name)
 			expected := oracle(t, `

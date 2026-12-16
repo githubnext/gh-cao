@@ -8,7 +8,33 @@ import (
 )
 
 var routingIdentifier = regexp.MustCompile(`^[A-Za-z0-9_.:/-]{1,128}$`)
+var routingPair = regexp.MustCompile(`^[A-Za-z0-9_.:/@-]{1,128}$`)
 var routingVersion = regexp.MustCompile(`^model-routing/v(\d+)\.(\d+)\.(\d+)$`)
+
+var adaptiveReceiptPaths = map[string]bool{
+	"sandbox/firewall/logs/api-proxy-logs/adaptive-selection.jsonl":  true,
+	"sandbox/firewall/audit/api-proxy-logs/adaptive-selection.jsonl": true,
+}
+
+func adaptiveReceipt(kind string) bool {
+	return kind == "firewall.adaptive_routing" || kind == "firewall.routing_learning"
+}
+
+// AWF writes adaptive receipts only to protected firewall logs; copies from
+// agent-writable sources are not routing evidence.
+func untrustedRoutingReceipt(record sessionRecord) bool {
+	return adaptiveReceipt(record.kind) && (record.provenance["component"] != "firewall" ||
+		record.provenance["phase"] != "agent" || !adaptiveReceiptPaths[text(record.provenance["path"])])
+}
+
+// pair keeps adaptive model@effort pairs without the provider prefix.
+func pair(value any) any {
+	if s, ok := value.(string); ok && routingPair.MatchString(s) {
+		parts := strings.Split(s, "/")
+		return parts[len(parts)-1]
+	}
+	return nil
+}
 
 func identifier(value any) any {
 	if value == "[redacted]" {
@@ -45,12 +71,24 @@ func routingMetadata(kind string, data map[string]any) ([]map[string]any, bool) 
 	case "firewall.model_routing", "firewall.token_usage", "usage.report", "firewall.steering", "firewall.event", "firewall.upstream_error",
 		"workflow.info", "workflow.job_result", "model.config", "model.inventory", "model.baseline_estimate", "model.resolution", "model_routing.outcome",
 		"model_endpoint.mismatch", "session.collection", "session.collection_warning", "session.format", "subagent.request", "subagent.started",
-		"subagent.configured", "subagent.completed", "subagent.failed", "subagent.model_unavailable":
+		"subagent.configured", "subagent.completed", "subagent.failed", "subagent.model_unavailable",
+		"firewall.adaptive_routing", "firewall.routing_learning":
 	default:
 		return nil, false
 	}
 	if kind == "model.inventory" || kind == "firewall.event" {
 		return []map[string]any{}, true
+	}
+	if adaptiveReceipt(kind) {
+		// Identifier-shaped receipt facts only: costs, concurrency and workflow/run echoes are dropped.
+		incumbent := object(data["incumbent"])
+		return []map[string]any{{"fields": clean(map[string]any{
+			"routingAdaptiveMode": identifier(data["mode"]), "routingAdaptiveScope": identifier(data["scope"]),
+			"routingAdaptiveGeneration": identifier(data["generation"]), "routingAdaptiveRole": identifier(data["role"]),
+			"routingAdaptiveSelected": pair(data["selected"]), "routingAdaptiveOrdinary": pair(data["ordinary"]),
+			"routingAdaptiveIncumbentBefore": pair(incumbent["before"]), "routingAdaptiveIncumbentAfter": pair(incumbent["after"]),
+			"routingAdaptiveReason": identifier(data["reason"]),
+		})}}, true
 	}
 	routing := data
 	if kind == "workflow.info" {
@@ -65,7 +103,9 @@ func routingMetadata(kind string, data map[string]any) ([]map[string]any, bool) 
 		"routingMode": identifier(routing["mode"]), "routingSelectedModel": modelName(first(field(routing, "selectedModel"), field(routing, "wireModel"))),
 		"routingSelectedEffort": identifier(field(routing, "selectedEffort")), "routingRequestedModel": modelName(field(data, "requestedModel")),
 		"routingRequestedEffort": identifier(field(data, "requestedEffort")), "routingAppliedEffort": identifier(field(routing, "appliedEffort")),
-		"routingTaskType": identifier(field(labels, "taskType")), "routingScope": identifier(labels["scope"]),
+		"routingSelectionSource": identifier(field(routing, "selectionSource")), "routingFallbackTier": identifier(field(routing, "fallbackTier")),
+		"routingFallbackReason": identifier(field(routing, "fallbackReason")),
+		"routingTaskType":       identifier(field(labels, "taskType")), "routingScope": identifier(labels["scope"]),
 		"routingComplexity": identifier(field(labels, "taskComplexity")), "routingPurpose": identifier(data["purpose"]),
 		"routingAgentName": identifier(first(field(data, "agentName"), field(data, "agentDisplayName"))), "routingAgentId": identifier(field(data, "agentId")),
 		"routingRouted": identifier(data["routed"]), "routingOutcome": identifier(data["outcome"]),
@@ -149,6 +189,9 @@ func routingMetadata(kind string, data map[string]any) ([]map[string]any, bool) 
 		}
 		if cause := data["cause"]; cause == "model_unavailable" || cause == "catalog_unavailable" {
 			fields["code"] = cause
+		}
+		if source := field(data, "selectionSource"); source == "tier_fallback" || source == "router" {
+			fields["resolutionSelectionSource"] = source
 		}
 	}
 	if kind == "session.collection" {
