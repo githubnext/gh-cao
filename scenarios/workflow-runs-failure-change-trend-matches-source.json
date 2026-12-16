@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "workflow-runs-failure-change-trend-matches-source",
+  "area": "workflows",
+  "task": "Open Workflow runs for one workflow and compare the Change in recent failures chart with the rolling seven-run failure counts recomputed from the retained runs",
+  "persona": "Release engineer watching whether a workflow is regressing",
+  "expected": "First change is undefined; each plotted change equals the delta of the rolling seven-observation failure count; blank conclusions are not failures",
+  "dimensions": {
+    "time_window": "default-1w-retained-runs",
+    "entity": "workflow-failure-change-trend",
+    "path": "navigation-workflow-runs-tab-direct-route",
+    "data_condition": "failures-with-blank-conclusions"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "workflow-runs-tab-drilldown-lazy-table",
+  "status": "active",
+  "created_run_id": "49838542406",
+  "runs": [
+    {
+      "run_id": "49838542406",
+      "source_sha": "1cee124b2a44a62b3f8487d7c6f7bed26a55a387",
+      "evaluated_at": "2026-12-16-16-35-00",
+      "outcome": "expected-empty",
+      "note": "Chart matches recomputed rolling failure deltas for repo-00002 (28 runs, 5 failures, 5 blank conclusions); no blockers; no journey error spans."
+    }
+  ]
+}
