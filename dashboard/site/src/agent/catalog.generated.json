@@ -220,7 +220,7 @@
         }
       ],
       "queries": [
-        "repository-runs"
+        "repository-run-conclusion-daily-counts"
       ]
     },
     {
@@ -316,6 +316,7 @@
         }
       ],
       "queries": [
+        "workflow-report-status-counts",
         "workflow-reports",
         "workflow-route-record"
       ]
@@ -343,6 +344,7 @@
       "queries": [
         "workflow-failure-trend",
         "workflow-route-record",
+        "workflow-run-conclusion-daily-counts",
         "workflow-runs"
       ]
     },
@@ -419,6 +421,7 @@
         }
       ],
       "queries": [
+        "outcome-disposition-counts",
         "outcome-route-record"
       ]
     },
@@ -806,6 +809,7 @@
         "campaign-insight-tab-counts",
         "campaign-issue-tab-counts",
         "campaign-problem-tab-counts",
+        "campaign-report-status-counts",
         "campaign-reports"
       ]
     },
@@ -987,7 +991,8 @@
       "parameters": [],
       "queries": [
         "issue-repository-totals",
-        "issue-safe-outputs"
+        "issue-safe-outputs",
+        "issue-status-counts"
       ]
     },
     {
@@ -1358,96 +1363,6 @@
           "schema": {
             "type": "string",
             "description": "The routing-run this page reports on."
-          }
-        },
-        {
-          "name": "routing-filter-workflow",
-          "required": false,
-          "description": "Workflow",
-          "schema": {
-            "type": "string",
-            "description": "Workflow",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-repository",
-          "required": false,
-          "description": "Repository (OWNER/NAME)",
-          "schema": {
-            "type": "string",
-            "description": "Repository (OWNER/NAME)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-engine",
-          "required": false,
-          "description": "Engine",
-          "schema": {
-            "type": "string",
-            "description": "Engine",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-state",
-          "required": false,
-          "description": "Routing state",
-          "schema": {
-            "type": "string",
-            "description": "Routing state",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-goal",
-          "required": false,
-          "description": "Goal",
-          "schema": {
-            "type": "string",
-            "description": "Goal",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-mode",
-          "required": false,
-          "description": "Resolved mode",
-          "schema": {
-            "type": "string",
-            "description": "Resolved mode",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-awf",
-          "required": false,
-          "description": "AWF version",
-          "schema": {
-            "type": "string",
-            "description": "AWF version",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-start",
-          "required": false,
-          "description": "Start time (UTC)",
-          "schema": {
-            "type": "string",
-            "description": "Start time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-end",
-          "required": false,
-          "description": "End time (UTC)",
-          "schema": {
-            "type": "string",
-            "description": "End time (UTC)",
-            "default": ""
           }
         }
       ],
@@ -1976,6 +1891,28 @@
         "issue-safe-outputs"
       ],
       "used-by-pages": [],
+      "execution": {
+        "local": true,
+        "backend": "postgres",
+        "requirements": [
+          "issues",
+          "runs"
+        ]
+      }
+    },
+    {
+      "id": "issue-status-counts",
+      "subject": "Count retained GitHub issue safe outputs by current open state or closing reason.",
+      "objective": "Identify the issue dispositions that warrant review first.",
+      "acceptance": "Each count equals the rows in issue-safe-outputs for the same issue-status-detail; Unknown remains distinct from Open and Closed, and closure is not treated as resolution.",
+      "description": "Worker-side distribution of retained issue safe outputs by current status.",
+      "parameters": [],
+      "sources": [
+        "issue-safe-outputs"
+      ],
+      "used-by-pages": [
+        "issues"
+      ],
       "execution": {
         "local": true,
         "backend": "postgres",
@@ -3698,8 +3635,33 @@
         "runs"
       ],
       "used-by-pages": [
-        "repository-insights",
         "repository-runs"
+      ],
+      "execution": {
+        "local": true,
+        "backend": "postgres",
+        "requirements": [
+          "runs"
+        ]
+      }
+    },
+    {
+      "id": "repository-run-conclusion-daily-counts",
+      "subject": "Count retained runs by UTC start day and recorded conclusion for the repository route.",
+      "objective": "Spot failures or changes in run activity for a selected repository.",
+      "acceptance": "Each count equals the repository-runs rows with the same repository route, UTC start day and conclusion; runs without a start time group under an undated day and missing conclusions stay distinct rather than counted as success.",
+      "description": "Worker-side daily distribution of retained repository runs by recorded conclusion.",
+      "parameters": [
+        {
+          "name": "repository",
+          "field": "repository-coordinate"
+        }
+      ],
+      "sources": [
+        "repository-runs"
+      ],
+      "used-by-pages": [
+        "repository-insights"
       ],
       "execution": {
         "local": true,
@@ -4065,6 +4027,32 @@
       }
     },
     {
+      "id": "outcome-disposition-counts",
+      "subject": "Count retained outcomes by recorded disposition for the outcome route.",
+      "objective": "Identify outcomes requiring review of their durable records.",
+      "acceptance": "Each count equals the rows in outcomes for the same safe output and outcome-state; the count reflects retained disposition only, not independently verified operational impact.",
+      "description": "Worker-side distribution of retained outcomes by recorded disposition.",
+      "parameters": [
+        {
+          "name": "outcome",
+          "field": "safe-output"
+        }
+      ],
+      "sources": [
+        "outcomes"
+      ],
+      "used-by-pages": [
+        "outcome-detail"
+      ],
+      "execution": {
+        "local": true,
+        "backend": "postgres",
+        "requirements": [
+          "outcomes"
+        ]
+      }
+    },
+    {
       "id": "entity-runs",
       "subject": "Project run entities for reusable run cards and workflow drill-down.",
       "objective": "Expose retained run-attempt identity, execution timing, conclusion, and link for a bounded workflow-run inspection.",
@@ -4127,6 +4115,32 @@
       }
     },
     {
+      "id": "workflow-run-conclusion-daily-counts",
+      "subject": "Count retained runs by UTC start day and recorded conclusion for the workflow route.",
+      "objective": "Spot failures or changes in run activity for a selected workflow.",
+      "acceptance": "Each count equals the workflow-runs rows with the same workflow route, UTC start day and conclusion; runs without a start time group under an undated day and missing conclusions stay distinct rather than counted as success.",
+      "description": "Worker-side daily distribution of retained workflow runs by recorded conclusion.",
+      "parameters": [
+        {
+          "name": "workflow",
+          "field": "workflow-route"
+        }
+      ],
+      "sources": [
+        "workflow-runs"
+      ],
+      "used-by-pages": [
+        "workflow-runs"
+      ],
+      "execution": {
+        "local": true,
+        "backend": "postgres",
+        "requirements": [
+          "runs"
+        ]
+      }
+    },
+    {
       "id": "workflow-failure-trend",
       "subject": "Show recent failure counts and their change for each workflow.",
       "objective": "Spot a change in observed workflow failure activity without treating unknown conclusions as failures.",
@@ -4166,6 +4180,32 @@
       ],
       "sources": [
         "outcomes"
+      ],
+      "used-by-pages": [
+        "workflow-detail"
+      ],
+      "execution": {
+        "local": true,
+        "backend": "postgres",
+        "requirements": [
+          "outcomes"
+        ]
+      }
+    },
+    {
+      "id": "workflow-report-status-counts",
+      "subject": "Count retained workflow reports by recorded adoption disposition.",
+      "objective": "Identify delivered outputs that still need an authoritative decision.",
+      "acceptance": "Each count equals the rows in workflow-reports for the same workflow route and outcome-status; missing status stays labeled unknown, and report counts are not verified impact or Value.",
+      "description": "Worker-side distribution of retained workflow reports by recorded status.",
+      "parameters": [
+        {
+          "name": "workflow",
+          "field": "workflow-route"
+        }
+      ],
+      "sources": [
+        "workflow-reports"
       ],
       "used-by-pages": [
         "workflow-detail"
@@ -5555,6 +5595,32 @@
       ],
       "sources": [
         "outcomes"
+      ],
+      "used-by-pages": [
+        "campaign-reports"
+      ],
+      "execution": {
+        "local": true,
+        "backend": "postgres",
+        "requirements": [
+          "outcomes"
+        ]
+      }
+    },
+    {
+      "id": "campaign-report-status-counts",
+      "subject": "Count retained campaign reports by recorded disposition.",
+      "objective": "Identify reports that need follow-up in their durable output records.",
+      "acceptance": "Each count equals the rows in campaign-reports for the same campaign and outcome-status; missing status stays labeled unknown, and report counts are not verified impact.",
+      "description": "Worker-side distribution of retained campaign reports by recorded status.",
+      "parameters": [
+        {
+          "name": "campaign",
+          "field": "campaign"
+        }
+      ],
+      "sources": [
+        "campaign-reports"
       ],
       "used-by-pages": [
         "campaign-reports"
@@ -7933,108 +7999,18 @@
     },
     {
       "id": "routing-events",
-      "subject": "Retain all evidence belonging to scoped identified runs.",
-      "objective": "Filter event metrics by the resolved run rather than by individual event clocks.",
-      "acceptance": "State, pick and accounting are computed before the scope is applied.",
+      "subject": "Retain all evidence belonging to identified runs.",
+      "objective": "Share selected-attempt evidence between ingestion and the run drill-down without overview filters.",
+      "acceptance": "Only runs with verified workflow identity contribute; overview scope never removes a run's evidence.",
       "description": "",
       "parameters": [
-        {
-          "name": "routing-filter-awf",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "AWF version",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-end",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "End time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-engine",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Engine",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-goal",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Goal",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-mode",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Resolved mode",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-repository",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Repository (OWNER/NAME)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-start",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Start time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-state",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Routing state",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-workflow",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Workflow",
-            "default": ""
-          }
-        },
         {
           "name": "routing-run",
           "field": "routing-run-key"
         }
       ],
       "sources": [
-        "routing-runs",
+        "routing-resolved-runs",
         "routing-session-events"
       ],
       "used-by-pages": [
@@ -8044,8 +8020,7 @@
         "local": true,
         "backend": "postgres",
         "requirements": [
-          "audits",
-          "routing-aggregates"
+          "audits"
         ]
       }
     },
@@ -8055,98 +8030,7 @@
       "objective": "Prefer proxy token usage over usage reports.",
       "acceptance": "Snapshot totals and cumulative totalAic never enter additive cost.",
       "description": "",
-      "parameters": [
-        {
-          "name": "routing-filter-awf",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "AWF version",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-end",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "End time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-engine",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Engine",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-goal",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Goal",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-mode",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Resolved mode",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-repository",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Repository (OWNER/NAME)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-start",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Start time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-state",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Routing state",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-workflow",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Workflow",
-            "default": ""
-          }
-        }
-      ],
+      "parameters": [],
       "sources": [
         "routing-events"
       ],
@@ -8155,8 +8039,7 @@
         "local": true,
         "backend": "postgres",
         "requirements": [
-          "audits",
-          "routing-aggregates"
+          "audits"
         ]
       }
     },
@@ -8166,98 +8049,7 @@
       "objective": "Expose recorded credits and token classes without repricing unknown usage.",
       "acceptance": "Each phase uses proxy accounting when present and usage.report otherwise; absent AIC is counted.",
       "description": "",
-      "parameters": [
-        {
-          "name": "routing-filter-awf",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "AWF version",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-end",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "End time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-engine",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Engine",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-goal",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Goal",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-mode",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Resolved mode",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-repository",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Repository (OWNER/NAME)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-start",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Start time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-state",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Routing state",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-workflow",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Workflow",
-            "default": ""
-          }
-        }
-      ],
+      "parameters": [],
       "sources": [
         "routing-events",
         "routing-phase-sources"
@@ -8267,8 +8059,7 @@
         "local": true,
         "backend": "postgres",
         "requirements": [
-          "audits",
-          "routing-aggregates"
+          "audits"
         ]
       }
     },
@@ -8278,98 +8069,7 @@
       "objective": "Exclude overlapping usage reports and snapshots.",
       "acceptance": "Every accounting row contributes at most once.",
       "description": "",
-      "parameters": [
-        {
-          "name": "routing-filter-awf",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "AWF version",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-end",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "End time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-engine",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Engine",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-goal",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Goal",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-mode",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Resolved mode",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-repository",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Repository (OWNER/NAME)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-start",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Start time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-state",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Routing state",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-workflow",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Workflow",
-            "default": ""
-          }
-        }
-      ],
+      "parameters": [],
       "sources": [
         "routing-accounting-candidates"
       ],
@@ -8378,8 +8078,7 @@
         "local": true,
         "backend": "postgres",
         "requirements": [
-          "audits",
-          "routing-aggregates"
+          "audits"
         ]
       }
     },
@@ -8389,98 +8088,7 @@
       "objective": "Join routed outcomes by run, phase and request ID.",
       "acceptance": "Rejected requests establish local zero cost; other unmatched requests retain unknown cost.",
       "description": "",
-      "parameters": [
-        {
-          "name": "routing-filter-awf",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "AWF version",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-end",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "End time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-engine",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Engine",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-goal",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Goal",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-mode",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Resolved mode",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-repository",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Repository (OWNER/NAME)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-start",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Start time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-state",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Routing state",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-workflow",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Workflow",
-            "default": ""
-          }
-        }
-      ],
+      "parameters": [],
       "sources": [
         "routing-events"
       ],
@@ -8489,8 +8097,7 @@
         "local": true,
         "backend": "postgres",
         "requirements": [
-          "audits",
-          "routing-aggregates"
+          "audits"
         ]
       }
     },
@@ -8500,98 +8107,7 @@
       "objective": "Avoid duplicate request joins and overlapping totals.",
       "acceptance": "Requests without IDs remain independent, not falsely correlated.",
       "description": "",
-      "parameters": [
-        {
-          "name": "routing-filter-awf",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "AWF version",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-end",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "End time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-engine",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Engine",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-goal",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Goal",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-mode",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Resolved mode",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-repository",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Repository (OWNER/NAME)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-start",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Start time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-state",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Routing state",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-workflow",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Workflow",
-            "default": ""
-          }
-        }
-      ],
+      "parameters": [],
       "sources": [
         "routing-request-candidates"
       ],
@@ -8600,8 +8116,7 @@
         "local": true,
         "backend": "postgres",
         "requirements": [
-          "audits",
-          "routing-aggregates"
+          "audits"
         ]
       }
     },
@@ -8611,98 +8126,7 @@
       "objective": "Use exact request-ID ownership before falling back to unsplit traffic.",
       "acceptance": "Only request identities can assign exact ownership; advisory outcomes never assign credits.",
       "description": "",
-      "parameters": [
-        {
-          "name": "routing-filter-awf",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "AWF version",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-end",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "End time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-engine",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Engine",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-goal",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Goal",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-mode",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Resolved mode",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-repository",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Repository (OWNER/NAME)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-start",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Start time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-state",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Routing state",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-workflow",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Workflow",
-            "default": ""
-          }
-        }
-      ],
+      "parameters": [],
       "sources": [
         "routing-events"
       ],
@@ -8711,8 +8135,7 @@
         "local": true,
         "backend": "postgres",
         "requirements": [
-          "audits",
-          "routing-aggregates"
+          "audits"
         ]
       }
     },
@@ -8722,98 +8145,7 @@
       "objective": "Keep exact ownership joins unique.",
       "acceptance": "Missing identities do not match unrelated requests.",
       "description": "",
-      "parameters": [
-        {
-          "name": "routing-filter-awf",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "AWF version",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-end",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "End time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-engine",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Engine",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-goal",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Goal",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-mode",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Resolved mode",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-repository",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Repository (OWNER/NAME)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-start",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Start time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-state",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Routing state",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-workflow",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Workflow",
-            "default": ""
-          }
-        }
-      ],
+      "parameters": [],
       "sources": [
         "routing-subagent-candidates"
       ],
@@ -8822,8 +8154,7 @@
         "local": true,
         "backend": "postgres",
         "requirements": [
-          "audits",
-          "routing-aggregates"
+          "audits"
         ]
       }
     },
@@ -8833,98 +8164,7 @@
       "objective": "Keep detection, evals, classifier, exact sub-agent, main, unsplit and unattributed credits distinct.",
       "acceptance": "Detection and evals use phase, missing purpose is never agent by default, and snapshot credits are excluded.",
       "description": "",
-      "parameters": [
-        {
-          "name": "routing-filter-awf",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "AWF version",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-end",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "End time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-engine",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Engine",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-goal",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Goal",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-mode",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Resolved mode",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-repository",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Repository (OWNER/NAME)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-start",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Start time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-state",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Routing state",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-workflow",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Workflow",
-            "default": ""
-          }
-        }
-      ],
+      "parameters": [],
       "sources": [
         "routing-accounting",
         "routing-request-records",
@@ -8936,8 +8176,7 @@
         "local": true,
         "backend": "postgres",
         "requirements": [
-          "audits",
-          "routing-aggregates"
+          "audits"
         ]
       }
     },
@@ -8947,98 +8186,7 @@
       "objective": "Correlate only fully recorded token quartets in file order.",
       "acceptance": "Missing token classes never match by model alone.",
       "description": "",
-      "parameters": [
-        {
-          "name": "routing-filter-awf",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "AWF version",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-end",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "End time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-engine",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Engine",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-goal",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Goal",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-mode",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Resolved mode",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-repository",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Repository (OWNER/NAME)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-start",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Start time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-state",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Routing state",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-workflow",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Workflow",
-            "default": ""
-          }
-        }
-      ],
+      "parameters": [],
       "sources": [
         "routing-exact-accounting"
       ],
@@ -9047,8 +8195,7 @@
         "local": true,
         "backend": "postgres",
         "requirements": [
-          "audits",
-          "routing-aggregates"
+          "audits"
         ]
       }
     },
@@ -9058,98 +8205,7 @@
       "objective": "Match each engine-reported request at most once.",
       "acceptance": "Classifier, incomplete and already-exact requests are excluded.",
       "description": "",
-      "parameters": [
-        {
-          "name": "routing-filter-awf",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "AWF version",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-end",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "End time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-engine",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Engine",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-goal",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Goal",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-mode",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Resolved mode",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-repository",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Repository (OWNER/NAME)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-start",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Start time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-state",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Routing state",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-workflow",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Workflow",
-            "default": ""
-          }
-        }
-      ],
+      "parameters": [],
       "sources": [
         "routing-correlation-usage-candidates"
       ],
@@ -9158,8 +8214,7 @@
         "local": true,
         "backend": "postgres",
         "requirements": [
-          "audits",
-          "routing-aggregates"
+          "audits"
         ]
       }
     },
@@ -9169,98 +8224,7 @@
       "objective": "Prevent exact and correlated ownership from claiming the same request.",
       "acceptance": "Only engine requests with a complete quartet and a definition name can correlate.",
       "description": "",
-      "parameters": [
-        {
-          "name": "routing-filter-awf",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "AWF version",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-end",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "End time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-engine",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Engine",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-goal",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Goal",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-mode",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Resolved mode",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-repository",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Repository (OWNER/NAME)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-start",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Start time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-state",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Routing state",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-workflow",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Workflow",
-            "default": ""
-          }
-        }
-      ],
+      "parameters": [],
       "sources": [
         "routing-accounting",
         "routing-subagent-requests"
@@ -9270,8 +8234,7 @@
         "local": true,
         "backend": "postgres",
         "requirements": [
-          "audits",
-          "routing-aggregates"
+          "audits"
         ]
       }
     },
@@ -9281,98 +8244,7 @@
       "objective": "Produce deterministic one-to-one correlated ownership.",
       "acceptance": "Correlation is labelled separately from exact evidence.",
       "description": "",
-      "parameters": [
-        {
-          "name": "routing-filter-awf",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "AWF version",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-end",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "End time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-engine",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Engine",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-goal",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Goal",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-mode",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Resolved mode",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-repository",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Repository (OWNER/NAME)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-start",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Start time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-state",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Routing state",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-workflow",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Workflow",
-            "default": ""
-          }
-        }
-      ],
+      "parameters": [],
       "sources": [
         "routing-correlation-subagent-candidates"
       ],
@@ -9381,8 +8253,7 @@
         "local": true,
         "backend": "postgres",
         "requirements": [
-          "audits",
-          "routing-aggregates"
+          "audits"
         ]
       }
     },
@@ -9392,98 +8263,7 @@
       "objective": "Use the spec's correlated sub-agent attribution without duplicating credits.",
       "acceptance": "Each engine request and accounting record participates at most once.",
       "description": "",
-      "parameters": [
-        {
-          "name": "routing-filter-awf",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "AWF version",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-end",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "End time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-engine",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Engine",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-goal",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Goal",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-mode",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Resolved mode",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-repository",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Repository (OWNER/NAME)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-start",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Start time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-state",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Routing state",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-workflow",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Workflow",
-            "default": ""
-          }
-        }
-      ],
+      "parameters": [],
       "sources": [
         "routing-correlation-subagents",
         "routing-correlation-usage"
@@ -9493,8 +8273,7 @@
         "local": true,
         "backend": "postgres",
         "requirements": [
-          "audits",
-          "routing-aggregates"
+          "audits"
         ]
       }
     },
@@ -9505,96 +8284,6 @@
       "acceptance": "Phase wins over purpose; missing ownership remains unsplit or unattributed.",
       "description": "",
       "parameters": [
-        {
-          "name": "routing-filter-awf",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "AWF version",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-end",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "End time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-engine",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Engine",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-goal",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Goal",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-mode",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Resolved mode",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-repository",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Repository (OWNER/NAME)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-start",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Start time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-state",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Routing state",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-workflow",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Workflow",
-            "default": ""
-          }
-        },
         {
           "name": "routing-run",
           "field": "routing-run-key"
@@ -9611,8 +8300,7 @@
         "local": true,
         "backend": "postgres",
         "requirements": [
-          "audits",
-          "routing-aggregates"
+          "audits"
         ]
       }
     },
@@ -9622,98 +8310,7 @@
       "objective": "Keep requests without accounting visible and never invent a deviation cause.",
       "acceptance": "Unmatched requests have unknown cost; each request retains its own requested and selected model.",
       "description": "",
-      "parameters": [
-        {
-          "name": "routing-filter-awf",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "AWF version",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-end",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "End time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-engine",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Engine",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-goal",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Goal",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-mode",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Resolved mode",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-repository",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Repository (OWNER/NAME)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-start",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Start time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-state",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Routing state",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-workflow",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Workflow",
-            "default": ""
-          }
-        }
-      ],
+      "parameters": [],
       "sources": [
         "routing-accounting",
         "routing-request-records"
@@ -9723,8 +8320,7 @@
         "local": true,
         "backend": "postgres",
         "requirements": [
-          "audits",
-          "routing-aggregates"
+          "audits"
         ]
       }
     },
@@ -9734,98 +8330,7 @@
       "objective": "Recognize only unambiguous AWF-local effort failures.",
       "acceptance": "A run-level effort failure cannot assign zero to multiple failed requests.",
       "description": "",
-      "parameters": [
-        {
-          "name": "routing-filter-awf",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "AWF version",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-end",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "End time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-engine",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Engine",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-goal",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Goal",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-mode",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Resolved mode",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-repository",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Repository (OWNER/NAME)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-start",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Start time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-state",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Routing state",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-workflow",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Workflow",
-            "default": ""
-          }
-        }
-      ],
+      "parameters": [],
       "sources": [
         "routing-joined-requests"
       ],
@@ -9834,8 +8339,7 @@
         "local": true,
         "backend": "postgres",
         "requirements": [
-          "audits",
-          "routing-aggregates"
+          "audits"
         ]
       }
     },
@@ -9846,96 +8350,6 @@
       "acceptance": "Only guard rejection or an unambiguous local effort failure establishes zero AIC.",
       "description": "",
       "parameters": [
-        {
-          "name": "routing-filter-awf",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "AWF version",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-end",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "End time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-engine",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Engine",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-goal",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Goal",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-mode",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Resolved mode",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-repository",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Repository (OWNER/NAME)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-start",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Start time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-state",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Routing state",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-workflow",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Workflow",
-            "default": ""
-          }
-        },
         {
           "name": "routing-run",
           "field": "routing-run-key"
@@ -9953,8 +8367,7 @@
         "local": true,
         "backend": "postgres",
         "requirements": [
-          "audits",
-          "routing-aggregates"
+          "audits"
         ]
       }
     },
@@ -9964,98 +8377,7 @@
       "objective": "Establish complete costs only with known response values.",
       "acceptance": "Unknown response costs remain counted.",
       "description": "",
-      "parameters": [
-        {
-          "name": "routing-filter-awf",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "AWF version",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-end",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "End time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-engine",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Engine",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-goal",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Goal",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-mode",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Resolved mode",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-repository",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Repository (OWNER/NAME)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-start",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Start time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-state",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Routing state",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-workflow",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Workflow",
-            "default": ""
-          }
-        }
-      ],
+      "parameters": [],
       "sources": [
         "routing-accounting"
       ],
@@ -10064,8 +8386,7 @@
         "local": true,
         "backend": "postgres",
         "requirements": [
-          "audits",
-          "routing-aggregates"
+          "audits"
         ]
       }
     },
@@ -10075,98 +8396,7 @@
       "objective": "Exclude incomplete runs from distribution comparisons.",
       "acceptance": "Unmatched nonlocal requests cannot be treated as free.",
       "description": "",
-      "parameters": [
-        {
-          "name": "routing-filter-awf",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "AWF version",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-end",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "End time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-engine",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Engine",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-goal",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Goal",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-mode",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Resolved mode",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-repository",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Repository (OWNER/NAME)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-start",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Start time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-state",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Routing state",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-workflow",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Workflow",
-            "default": ""
-          }
-        }
-      ],
+      "parameters": [],
       "sources": [
         "routing-deviations"
       ],
@@ -10175,8 +8405,7 @@
         "local": true,
         "backend": "postgres",
         "requirements": [
-          "audits",
-          "routing-aggregates"
+          "audits"
         ]
       }
     },
@@ -10186,98 +8415,7 @@
       "objective": "Exclude partial costs from medians and comparisons.",
       "acceptance": "A complete phase has its selected accounting source, no missing AIC and no unaccounted nonlocal requests.",
       "description": "",
-      "parameters": [
-        {
-          "name": "routing-filter-awf",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "AWF version",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-end",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "End time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-engine",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Engine",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-goal",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Goal",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-mode",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Resolved mode",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-repository",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Repository (OWNER/NAME)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-start",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Start time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-state",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Routing state",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-workflow",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Workflow",
-            "default": ""
-          }
-        }
-      ],
+      "parameters": [],
       "sources": [
         "routing-phase-sources",
         "routing-phase-usage",
@@ -10288,8 +8426,7 @@
         "local": true,
         "backend": "postgres",
         "requirements": [
-          "audits",
-          "routing-aggregates"
+          "audits"
         ]
       }
     },
@@ -10299,98 +8436,7 @@
       "objective": "Keep detection and evals out of agent-phase comparisons.",
       "acceptance": "Classifier remains part of agent-phase cost.",
       "description": "",
-      "parameters": [
-        {
-          "name": "routing-filter-awf",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "AWF version",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-end",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "End time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-engine",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Engine",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-goal",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Goal",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-mode",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Resolved mode",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-repository",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Repository (OWNER/NAME)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-start",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Start time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-state",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Routing state",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-workflow",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Workflow",
-            "default": ""
-          }
-        }
-      ],
+      "parameters": [],
       "sources": [
         "routing-phase-costs"
       ],
@@ -10399,8 +8445,7 @@
         "local": true,
         "backend": "postgres",
         "requirements": [
-          "audits",
-          "routing-aggregates"
+          "audits"
         ]
       }
     },
@@ -10410,98 +8455,7 @@
       "objective": "Do not count detection as classifier or agent traffic.",
       "acceptance": "Missing detection evidence remains unknown, not zero.",
       "description": "",
-      "parameters": [
-        {
-          "name": "routing-filter-awf",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "AWF version",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-end",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "End time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-engine",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Engine",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-goal",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Goal",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-mode",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Resolved mode",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-repository",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Repository (OWNER/NAME)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-start",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Start time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-state",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Routing state",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-workflow",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Workflow",
-            "default": ""
-          }
-        }
-      ],
+      "parameters": [],
       "sources": [
         "routing-phase-costs"
       ],
@@ -10510,8 +8464,7 @@
         "local": true,
         "backend": "postgres",
         "requirements": [
-          "audits",
-          "routing-aggregates"
+          "audits"
         ]
       }
     },
@@ -10521,219 +8474,36 @@
       "objective": "Provide comparable costs only for complete runs.",
       "acceptance": "An absent cost stays unknown and never inherits aggregate run AIC.",
       "description": "",
-      "parameters": [
-        {
-          "name": "routing-filter-awf",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "AWF version",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-end",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "End time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-engine",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Engine",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-goal",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Goal",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-mode",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Resolved mode",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-repository",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Repository (OWNER/NAME)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-start",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Start time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-state",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Routing state",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-workflow",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Workflow",
-            "default": ""
-          }
-        }
-      ],
+      "parameters": [],
       "sources": [
         "routing-agent-costs",
         "routing-detection-costs",
-        "routing-resolved-runs",
-        "routing-runs"
+        "routing-resolved-runs"
       ],
       "used-by-pages": [],
       "execution": {
         "local": true,
         "backend": "postgres",
         "requirements": [
-          "audits",
-          "routing-aggregates"
+          "audits"
         ]
       }
     },
     {
       "id": "routing-run-summary",
       "subject": "Keep the selected Run's compact routing and baseline evidence visible.",
-      "objective": "Preserve the comparison when shorter-lived Audit detail expires.",
+      "objective": "Preserve the comparison when shorter-lived Audit detail expires, independent of overview filters.",
       "acceptance": "Retained aggregate costs and baseline evidence survive Audit expiry; absent phase details stay unknown.",
       "description": "",
       "parameters": [
-        {
-          "name": "routing-filter-awf",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "AWF version",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-end",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "End time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-engine",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Engine",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-goal",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Goal",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-mode",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Resolved mode",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-repository",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Repository (OWNER/NAME)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-start",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Start time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-state",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Routing state",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-workflow",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Workflow",
-            "default": ""
-          }
-        },
         {
           "name": "routing-run",
           "field": "routing-run-key"
         }
       ],
       "sources": [
-        "routing-cost-runs",
-        "routing-runs"
+        "routing-aggregates",
+        "routing-cost-runs"
       ],
       "used-by-pages": [
         "routing-run"
@@ -10982,108 +8752,18 @@
     },
     {
       "id": "routing-resolutions",
-      "subject": "Read runner-written configured-model resolutions for scoped routing runs.",
+      "subject": "Read runner-written configured-model resolutions for identified routing runs.",
       "objective": "Explain what each workflow role's configured model resolved to before the engine launched.",
-      "acceptance": "Only model.resolution facts from latest scoped attempts contribute; missing or unsafe values and failed null resolutions remain unknown.",
+      "acceptance": "Only model.resolution facts from latest attempts contribute, independent of overview filters; missing or unsafe values and failed null resolutions remain unknown.",
       "description": "",
       "parameters": [
-        {
-          "name": "routing-filter-awf",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "AWF version",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-end",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "End time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-engine",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Engine",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-goal",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Goal",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-mode",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Resolved mode",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-repository",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Repository (OWNER/NAME)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-start",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Start time (UTC)",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-state",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Routing state",
-            "default": ""
-          }
-        },
-        {
-          "name": "routing-filter-workflow",
-          "type": "string",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "description": "Workflow",
-            "default": ""
-          }
-        },
         {
           "name": "routing-run",
           "field": "routing-run-key"
         }
       ],
       "sources": [
-        "routing-runs",
+        "routing-resolved-runs",
         "routing-session-events"
       ],
       "used-by-pages": [
@@ -11093,8 +8773,7 @@
         "local": true,
         "backend": "postgres",
         "requirements": [
-          "audits",
-          "routing-aggregates"
+          "audits"
         ]
       }
     },
