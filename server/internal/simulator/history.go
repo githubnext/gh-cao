@@ -125,15 +125,19 @@ func (s Scenario) HistoricalRun(repository, offset int) HistoricalRun {
 }
 
 func historyPage(request *http.Request, total int) (int, int, int, bool) {
-	page, size := 1, 100
-	if value := request.URL.Query().Get("page"); value != "" {
+	return historyPageWithDefault(request.URL.Query(), total, 100)
+}
+
+func historyPageWithDefault(query url.Values, total, defaultSize int) (int, int, int, bool) {
+	page, size := 1, defaultSize
+	if value := query.Get("page"); value != "" {
 		parsed, err := strconv.Atoi(value)
 		if err != nil || parsed < 1 || parsed > 5_000_001 {
 			return 0, 0, 0, false
 		}
 		page = parsed
 	}
-	if value := request.URL.Query().Get("per_page"); value != "" {
+	if value := query.Get("per_page"); value != "" {
 		parsed, err := strconv.Atoi(value)
 		if err != nil || parsed < 1 || parsed > 100 {
 			return 0, 0, 0, false
