@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "mcps-tool-runs-mobile-viewport-text-filter-load-more",
+  "area": "mcps-skills",
+  "task": "On a phone open an MCP tool from MCPs, go to its Runs tab, filter Related runs by repository, then load more rows and clear the filter",
+  "persona": "SRE tracing an MCP tool's calls from a phone",
+  "expected": "Insights count matches MCPs page; filter narrows rows and Load more finds all matches; no-match state is honest; no page-level horizontal overflow",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "mcp-tool-runs-tab-text-filter",
+    "path": "mcps-cards-to-tool-insights-to-tool-runs-filter-load-more",
+    "data_condition": "mobile-viewport-390"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "mcps-tool-detail-run-links-default",
+  "status": "active",
+  "created_run_id": "49812689134",
+  "runs": [
+    {
+      "run_id": "49812689134",
+      "source_sha": "1cee124b2a44a62b3f8487d7c6f7bed26a55a387",
+      "evaluated_at": "2026-12-16-14-15-00",
+      "outcome": "pass",
+      "note": "107 calls match MCPs; filter repo-00002 -> 27/27 after Load more matches direct source; table scrolls inside container; no error spans."
+    }
+  ]
+}
