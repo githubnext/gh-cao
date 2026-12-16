@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "issues-status-panel-mobile-viewport-after-lifecycle",
+  "area": "issues",
+  "task": "On a phone-sized viewport open Issues and read the Open and closed issues panel and the issues table status columns",
+  "persona": "On-call engineering manager checking agent-created issue state from a phone",
+  "expected": "Panel splits issues into Open/Closed and table State and Status observed columns are populated without layout errors",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "issues-by-status-mobile",
+    "path": "navigation-issues-mobile-viewport",
+    "data_condition": "default-simulator-after-lifecycle-refresh"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "issues-status-open-closed-distribution",
+  "status": "active",
+  "created_run_id": "49678089604",
+  "runs": [
+    {
+      "run_id": "49678089604",
+      "source_sha": "b2f9fc7f38820caf23f49cba1bfe8c7e60824772",
+      "evaluated_at": "2026-12-16-00-30-00",
+      "outcome": "fixed",
+      "note": "Open 13 shown at 390x844; table renders; only extension-update 404 console noise."
+    }
+  ]
+}

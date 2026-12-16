@@ -20,13 +20,6 @@
   "created_run_id": "48224449692",
   "runs": [
     {
-      "run_id": "48919836004",
-      "source_sha": "4534fb54ec7fae2d2a467b6d0692370fb93335d9",
-      "evaluated_at": "2026-12-12-02-55-00",
-      "outcome": "blocked",
-      "note": "Replay: still 100% Unknown (13/13); cao.issues.state NULL, no outcomes recorded, ReadOutcome host check vs simulator API host and no issues.state update path; no error spans; outside bounded fix."
-    },
-    {
       "run_id": "48921892061",
       "source_sha": "4534fb54ec7fae2d2a467b6d0692370fb93335d9",
       "evaluated_at": "2026-12-12-03-15-00",
@@ -88,6 +81,13 @@
       "evaluated_at": "2026-12-15-23-55-00",
       "outcome": "blocked",
       "note": "Replay: still 100% Unknown (13/13); 0 outcome rows, issues.state NULL; ReadOutcome host check vs simulator loopback host; no journey error spans; no safe fix in boundary."
+    },
+    {
+      "run_id": "49678089604",
+      "source_sha": "b2f9fc7f38820caf23f49cba1bfe8c7e60824772",
+      "evaluated_at": "2026-12-16-00-30-00",
+      "outcome": "fixed",
+      "note": "Replay: 100% Unknown fixed; loopback simulator host check in ReadOutcome plus outcome applied to retained issue state; panel shows Open 13."
     }
   ]
 }
