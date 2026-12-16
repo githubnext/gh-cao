@@ -286,9 +286,13 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 	var localCalls, toolSlots int
 	shortToolLoop := historyUsesShortToolCount(requests, toolMillis)
 	success := *run.Conclusion == "success"
-	var cacheReads historyCacheReads
+	var cacheReads, freshInput [historyMaxRequests]int
 	if success {
-		cacheReads = historySampleCacheReads(run, seed)
+		cacheSampler := historySampleCacheReads(run, seed)
+		for i := 1; i < requests; i++ {
+			cacheReads[i] = cacheSampler.next(i + 1)
+		}
+		freshInput = historyInputTokens(run, seed, cacheReads[:requests])
 		if route.routed {
 			workload.fitOutputTokens(run, seed, requests)
 		}
@@ -338,13 +342,17 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 					`{"schema":"model-routing/v0.28.70","stage":"request","provider":"copilot","selectedModel":"synthetic-model","selectedEffort":%q,"requestId":"%s-%d","routed":"as_selected","deviations":[],"requestedModel":"synthetic-model","requestedEffort":%q,"outcome":"completed","status":200}`,
 					route.effort, sessionID, requestNumber, route.effort)
 			}
+			// Keep the legacy input draw for cache-write fallback and prices;
+			// only the emitted fresh-input field uses the new calibration.
 			cacheRead, cacheWrite, reasoning := historyCacheUsage(run, requestNumber, request.input, request.output)
-			if success && requestNumber > 1 {
-				cacheRead = cacheReads.next(requestNumber)
+			input := request.input
+			if success {
+				input = freshInput[requestNumber-1]
+				cacheRead = cacheReads[requestNumber-1]
 			}
 			event("firewall.token_usage", "firewall",
 				`{"requestId":"%s-%d","provider":"copilot","model":"synthetic-model","status":200,"durationMs":%d,"aic":%.4f,"usage":{"inputTokens":%d,"outputTokens":%d,"cacheReadInputTokens":%d,"cacheCreationInputTokens":%d,"reasoningOutputTokens":%d}}`,
-				sessionID, requestNumber, request.latency, aic, request.input, request.output, cacheRead, cacheWrite, reasoning)
+				sessionID, requestNumber, request.latency, aic, input, request.output, cacheRead, cacheWrite, reasoning)
 		}
 		if code, message, warned := historySteering(run, seed, turn, slots); warned {
 			event("firewall.steering", "firewall", `{"code":"%s","status":"%s","message":%q}`, code, code, message)
