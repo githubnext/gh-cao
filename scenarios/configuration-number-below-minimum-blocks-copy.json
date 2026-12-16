@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-12-18-55-00",
       "outcome": "fixed",
       "note": "Out-of-range number entered the draft (Modified locally, copyable); input now flagged aria-invalid and kept out of draft; verified after restart."
+    },
+    {
+      "run_id": "49845756258",
+      "source_sha": "1cee124b2a44a62b3f8487d7c6f7bed26a55a387",
+      "evaluated_at": "2026-12-16-16-50-00",
+      "outcome": "pass",
+      "note": "Replay: -5 flagged aria-invalid, draft stays No changes, copied JSON has no -5; earlier fix held; only extension-update 404 console noise."
     }
   ]
 }
