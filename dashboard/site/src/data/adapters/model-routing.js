@@ -181,8 +181,7 @@ export function routingMetadata(type, data) {
       provider: identifier(data.provider),
       status: ['resolved', 'exact', 'failed'].includes(String(data.status)) ? String(data.status) : undefined,
       code: ['model_unavailable', 'catalog_unavailable'].includes(String(data.cause)) ? String(data.cause) : undefined,
-      resolutionSelectionSource: ['tier_fallback', 'router'].includes(String(field(data, 'selectionSource')))
-        ? String(field(data, 'selectionSource')) : undefined
+      resolutionSelectionSource: ['tier_fallback', 'router'].find((source) => source === field(data, 'selectionSource'))
     }) }];
   }
   if (type === 'session.collection') {
