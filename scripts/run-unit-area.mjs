@@ -24,6 +24,7 @@ export const unitTestAreas = {
     /^kubernetes-local\./,
     /^(?:native-value-import|value-session-archive)\./,
     /^session-archive-grader-source-pins\./,
+    /^projects-report\./,
   ],
   documentation: [
     /^docs-/, /^landing-page-/, /^catalog-page\./,

@@ -1,0 +1,59 @@
+name: Projects Inventory Drift
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: projects-inventory
+  cancel-in-progress: false
+
+jobs:
+  inventory:
+    name: Compare Project 156 with policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Check inventory drift
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.CAO_PROJECTS_READ_TOKEN }}
+          POLICY_SHA: ${{ github.sha }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::CAO_PROJECTS_READ_TOKEN is not configured; Project inventory is unavailable, not clean."
+            exit 1
+          fi
+          items="$RUNNER_TEMP/project-items.json"
+          gh project item-list 156 --owner githubnext --format json --limit 1000 > "$items"
+          set +e
+          node scripts/projects-report.mjs inventory "$POLICY_SHA" "$items" > "$RUNNER_TEMP/inventory.json"
+          status=$?
+          set -e
+          {
+            echo "## Project 156 inventory at \`$POLICY_SHA\`"
+            echo
+            if [ "$status" -eq 0 ]; then
+              echo "No drift: $(jq .expected "$RUNNER_TEMP/inventory.json") policy rows match."
+            elif [ "$status" -eq 2 ]; then
+              echo "| Kind | Key | Issue | Expected | Actual |"
+              echo "| --- | --- | --- | --- | --- |"
+              jq -r '.findings[] | "| \(.kind) | \(.key // .title // "") | \(.issue) | \(if .expected == null then "" else (.expected | tostring) end) | \(if .actual == null then "" else (.actual | tostring) end) |"' "$RUNNER_TEMP/inventory.json"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$status" -eq 2 ]; then echo "::error::Project 156 inventory drifted from policy; see the job summary."; fi
+          exit "$status"
