@@ -12,7 +12,7 @@ import (
 )
 
 func TestNativeCanonicalActivityOracle(t *testing.T) {
-	for _, name := range []string{"unified-telemetry-session.jsonl", "evaluation-session.jsonl"} {
+	for _, name := range []string{"unified-telemetry-session.jsonl", "evaluation-session.jsonl", "adaptive-routing-session.jsonl"} {
 		t.Run(name, func(t *testing.T) {
 			raw := readSessionFixture(t, name)
 			session, _, err := ProjectSession(t.Context(), raw, "usage/aw_session.jsonl", testIdentity(), Limits{})
@@ -35,7 +35,6 @@ import { normalize } from './dashboard/site/src/data/normalize/index.js';
 let content=''; for await (const chunk of process.stdin) content += chunk;
 const evidence = JSON.parse(content);
 const batch = normalize(adaptCachedGhAwJsonl(JSON.stringify({schema_version:5,kind:'run',run:evidence.run})).observations);
-for (const run of batch.runs) for (const key of Object.keys(run)) if (key.startsWith('routing')) delete run[key];
 for (const [collection, rows] of Object.entries(batch)) {
  if (!rows.length) delete batch[collection];
  for (const row of rows) delete row.sequence;
@@ -50,6 +49,14 @@ console.log(JSON.stringify(batch));
 			projection, err := ProjectCanonical(t.Context(), evidence, time.Now(), Limits{})
 			if err != nil {
 				t.Fatal(err)
+			}
+			if err := LocalRouting(t.Context(), &projection); err != nil {
+				t.Fatal(err)
+			}
+			if name == "adaptive-routing-session.jsonl" {
+				if run := object(array(want["runs"])[0]); run["routingSelectionSource"] != "tier_fallback" || run["routingAdaptiveRole"] != "test" {
+					t.Fatalf("fixture did not exercise the routing aggregate: %v", run)
+				}
 			}
 			actual := comparable(t, projection.Collections).(map[string]any)
 			for collection, rows := range want {

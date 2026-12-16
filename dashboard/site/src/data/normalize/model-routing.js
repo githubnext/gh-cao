@@ -23,7 +23,10 @@ export const ROUTING_AGGREGATE_FIELDS = {
   routingFailureCodes: 'routing-failure-codes', routingDeviationCodes: 'routing-deviation-codes',
   routingResolutionCodes: 'routing-resolution-codes', routingUpstreamCodes: 'routing-upstream-codes',
   routingCandidateCoverage: 'candidate-coverage',
-  routingTaskType: 'routing-task-type', routingScope: 'routing-scope', routingComplexity: 'routing-complexity'
+  routingTaskType: 'routing-task-type', routingScope: 'routing-scope', routingComplexity: 'routing-complexity',
+  routingSelectionSource: 'selection-source', routingAdaptiveRole: 'adaptive-role',
+  routingAdaptiveIncumbent: 'adaptive-incumbent', routingAdaptiveSteered: 'adaptive-steered',
+  routingAdaptiveCohort: 'adaptive-cohort'
 };
 
 /**

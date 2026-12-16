@@ -2,7 +2,7 @@ import { createDebug } from '../../debug.js';
 
 const debugSchema = createDebug('schema');
 
-export const CANONICAL_SCHEMA_VERSION = 38;
+export const CANONICAL_SCHEMA_VERSION = 39;
 
 export const ENTITY_KINDS = /** @type {const} */ ([
   'campaign',

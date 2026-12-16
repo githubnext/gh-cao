@@ -187,6 +187,54 @@ func TestNativeRunFailureMatchesActivityProjection(t *testing.T) {
 	}
 }
 
+func TestNativeAdaptiveRoutingAggregateMatchesActivityProjection(t *testing.T) {
+	store := testutil.Postgres(t, t.Context(), "CAO_TEST_POSTGRES_URL")
+	acquisition := store.Acquisition()
+	identity := acquisitionIdentity()
+	if err := acquisition.SetEnrollment(t.Context(), identity.Repository, identity.InstallationID); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(filepath.Join("../../../dashboard/site/test/fixtures", "adaptive-routing-session.jsonl"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	session, _, err := collectnative.ProjectSession(t.Context(), raw, "usage/aw_session.jsonl", identity, collectnative.Limits{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	evidence := acquisitionEvidence(identity)
+	evidence.Run["cao_unified_session"] = session
+	evidence.Run["created_at"] = time.Now().Add(-time.Hour).UTC().Format(time.RFC3339)
+	evidence.Run["updated_at"] = time.Now().UTC().Format(time.RFC3339)
+	evidence.Run["status"], evidence.Run["conclusion"] = "completed", "success"
+	expected := nativeOracleRun(t, evidence)
+	if expected["routingSelectionSource"] != "tier_fallback" || expected["routingAdaptiveRole"] != "test" {
+		t.Fatalf("fixture did not exercise the routing aggregate: %v", expected)
+	}
+	if _, err := acquisition.Activate(t.Context(), publishNative(t, acquisition, evidence)); err != nil {
+		t.Fatal(err)
+	}
+	contract, err := collectnative.CanonicalContract()
+	if err != nil {
+		t.Fatal(err)
+	}
+	selected := make([]query.SelectedField, 0, len(contract.RoutingFields))
+	for field := range contract.RoutingFields {
+		selected = append(selected, query.SelectedField{Field: field})
+	}
+	results, _, err := store.ExecuteSQLPlan(t.Context(), []query.Definition{{Name: "runs", From: "$runs", Select: selected}}, []string{"runs"})
+	if err != nil || len(results["runs"].Rows) != 1 {
+		t.Fatalf("native routing aggregate unavailable: %v %v", results, err)
+	}
+	for field := range contract.RoutingFields {
+		actual, _ := json.Marshal(results["runs"].Rows[0][field])
+		want, _ := json.Marshal(expected[field])
+		if !routingValuesEqual(actual, want) {
+			t.Errorf("native PostgreSQL routing %s: got=%s want=%s", field, actual, want)
+		}
+	}
+}
+
 func routingValuesEqual(actual, expected []byte) bool {
 	if bytes.Equal(actual, expected) {
 		return true
