@@ -24,7 +24,6 @@ CAO, Central Agentic Ops, dashboard, policy, control repository, human review, s
 
 #### Steps
 
-- The name lands letter by letter with the tagline, while a 20-minute dial sweeps quietly on the right; the README button shows the source sentence.
 - See: every run, cost and outcome in one dashboard.
 - Govern: a reviewed policy decides where agents may act.
 - Trust: permissions, branch protection and review stay.
@@ -215,7 +214,6 @@ CAO, The product, local dashboard, gh cao dashboard, gh extension install, gh au
 
 #### Steps
 
-- An empty terminal sits beside a dim column of the six things that will start on your machine.
 - gh auth status confirms the GitHub CLI login, and the identity layer lights.
 - gh extension install githubnext/gh-cao adds the extension, and the extension layer lights.
 - gh cao dashboard with a repository starts PostgreSQL through Docker or Podman and prints its namespace.
@@ -270,7 +268,6 @@ CAO, The product, run success, outcomes, merged PRs, adoption, report incomplete
 
 #### Steps
 
-- Two empty lanes appear beside a case column: what the run reports, and what the evidence shows on GitHub.
 - Debug logging: 1,661 green runs, and the evidence agrees with 50 of its 64 pull requests merged.
 - Docs build-time investigator: 1,648 green runs, but 2 proposals and none adopted, so its healthy reading is struck out.
 - Dashboard review: 1,335 green runs, no review issue filed and 12 runs that reported they could not finish.
@@ -332,7 +329,6 @@ CAO, The product, rollout policy, cao.json, review mode, live mode, promotion la
 
 #### Steps
 
-- An enrolled target enters in review by default: real execution, output in the private review repo, target untouched.
 - The only way forward is a reviewed commit to cao.json, read at the exact workflow SHA; a dispatch cannot promote and a target cannot veto.
 - Limited live: one low-risk target writes, with max-repositories at 1.
 - Scheduled live with small caps, raised only from evidence; SelfCare places gh-cao live and two targets in review, with 0 of 20,808 worker runs aimed at a review repo.
@@ -389,7 +385,6 @@ CAO, The product, orchestrator, worker, control envelope, dispatch-workflow, saf
 
 #### Steps
 
-- Two lanes sit dim: the orchestrator on the left with four steps, a worker on the right with four steps, an empty envelope lane between.
 - The orchestrator lane lights and a dispatch arrow carries one control envelope across; its token, discovery query and dispatch permission are struck out.
 - The worker lane lights: it receives one target, validates the envelope, analyzes only that repository and emits declared outputs.
 - Under the envelope, policy narrows from the campaign (22 workers, review by default) to one target to one file.
@@ -472,7 +467,6 @@ CAO, Self-care, self-care label, merged PRs, time to merge, unit chart, orchestr
 
 #### Steps
 
-- All 526 merged pull requests appear as grey dots, one column per UTC merge day.
 - The 177 self-care pull requests light purple at the base of each day, and the share reads 34 percent.
 - A dashed box marks December 4 to 8, when the orchestrator failed every run and no self-care pull request merged.
 - A strip of 177 dots on a log hours axis shows time to merge, with the median at 3.0 hours and an evidence button for a median pull request.
@@ -528,7 +522,6 @@ CAO, Self-care, SelfCare workers, drift, documentation drift, accessibility, per
 
 #### Steps
 
-- Seven kinds of drift, each with empty owner slots.
 - One square per worker fills each row: 8, 3, 3, 3, 2, 2, 1.
 - Documentation is the peak: its eight owners are named, with what each keeps current.
 - Every drift has a named owner; CLI duplication has exactly one.
@@ -634,7 +627,6 @@ CAO, Self-care, SelfCare workers, crews, cadence gates, 20-minute clock, cao.jso
 
 #### Steps
 
-- Four crew panels list all 22 workers in policy, each with an empty 24-hour strip for December 10, 2026 UTC.
 - The twelve ungated workers' strips fill left to right with a purple tick per dispatch (69 to 70), crew dots fill, and 30-day totals of about 1,704 appear.
 - Peak: the ten gated workers' strips gain their sparse ticks (one daily, four for pages-health, none weekly) with 30-day totals of 6 to 116 and their gates, and the cadence-gate evidence opens.
 - The other crews dim and the dashboard-code panel, five of five on every tick, is outlined as up next.
@@ -716,7 +708,6 @@ debug logging, dashboard code health, time to merge, small diffs, privacy-safe l
 
 #### Steps
 
-- 64 debug-logging pull requests appear as a row of dots in the order they were opened.
 - The dots sort by outcome: 50 merged move onto a log time-to-merge axis, 13 closed and 1 open move to a tray.
 - A median line lands at 2.2 hours, with direct labels for 17 within 1 hour, 36 within 4, 45 within 8 and 49 within a day.
 - One 15-minute merge, #22457, is ringed and opens into its two-line diff and test, with evidence for the PR and the worker's logging contract.
@@ -772,7 +763,6 @@ CAO, Dashboard code health, self-care-reactive-ui-expert, reactive UI, Dashboard
 
 #### Steps
 
-- Before: the view diff shows the chart asking for raw campaign-report rows with aggregate count, and every row crossing into the main thread to be counted.
 - After PR #22401: the count line is struck, a new query appears, and the counting moves into the data worker lane; an evidence button opens the PR.
 - A ledger of all 8 PRs on a log time-to-merge axis: 7 merged, 1 open, none rejected; six move counting to a query, median 4.3 hours.
 - A footnote adds the limits: 24 of 25 fallback issues expired unreviewed and 1,183 of 1,703 runs failed; runs are not work.
@@ -829,7 +819,6 @@ CAO, Dashboard code health, self-care-code-improvement, code-quality worker, das
 
 #### Steps
 
-- History: merged PRs per day from August 29 to December 11; 152 of 170 merged by September 29, then a flat line and a shaded window holding 0 PRs.
 - Trace: one live dispatch on December 9 moves down its steps, passes install, typecheck, lint and 4,168 unit tests, and stops red at e2e; agent and create_pull_request are struck. 29 of 30 sampled failures stop here.
 - Cause: a wire from the red e2e chip opens the log panel (25 tests need POSTGRES_URL, 24 need WebKit, 1 ordinary assertion), wired to the workflow lines that install only Chromium; a marker on the history shows e2e has needed PostgreSQL since November 12.
 - Limits: 1,704 runs, 1,136 failed, 566 cancelled, 2 green that skipped the agent; runs are not work. Issue #21475 asked for the fix and was closed not planned; the cause rests on 3 sampled logs.
@@ -886,7 +875,6 @@ CAO, Dashboard code health, self-care-dashboard-language-refactor, view reuse, D
 
 #### Steps
 
-- Left lane: 57 view-reuse pull requests fill in as dots, 50 in a Sep 4–9 burst and 7 more to Oct 15; 37 merged, the last on Oct 3.
 - Right lane: Nov 11 → Dec 11 shows 1,704 runs and 0 pull requests, and the four pre-agent steps each run must pass before the Copilot agent.
 - The investigator's verdict from issue #21533 pins to the Install step: "the agent job fails at Install dashboard dependencies", from 3 runs with unreadable logs.
 - The verdict is struck out: step counts show 1,685 runs stopped at Validate dashboard baseline and 4 at install; two of the three cited runs passed install.
@@ -943,7 +931,6 @@ CAO, Dashboard code health, self-care-dashboard-performance, SelfCare / Dashboar
 
 #### Steps
 
-- December 1: the scenario console replays run 46579115396; the terminal shows 18 of 24 Lighthouse scenarios, gate 1 stamps STOPPED, then report_incomplete with the blocker and no PR or score.
 - December 11: run 48675801433 passes gate 1, holds gate 2, then the after-change run fails to download Go over TLS; gate 3 stamps STOPPED and the worker reports instead of guessing.
 - November 27: a driver SIGABRT reaches no gate and reports nothing; a unit tally of the 33 failure reports appears: 21 said why (13 baseline incomplete, 2 environment, 4 infrastructure_error, 2 after-change TLS), 11 said nothing, 0 invented scores.
 - Limits: 1,113 of 1,706 runs cancelled after a median 19 minutes, likely by the next dispatch; runs are not work and reasons are agent-declared. #14464 shows a passing dispatch; the last merge was September 30. The three dispatch cards stay clickable to replay.
@@ -1025,7 +1012,6 @@ CAO, Rendered experience, self-care-pages-health, Pages health, synthetic Pages 
 
 #### Steps
 
-- Monitor: a playhead sweeps November 11 to December 11; 116 dispatches about every 6 hours (none December 4–8), 102 audits finished, and the complete-audit and filed lanes stay at 0.
 - Latest audit, December 11: navigation incomplete for 47 of 66 pages on desktop, 42 on mobile and 27 on low-bandwidth, so the agent called noop instead of opening a PR.
 - Cause: the collector's scroll step (line 121) hits detached elements as views re-render; 91 of 98 noops name it. The prompt treats an incomplete check as a finding and a reason to noop.
 - Limits: a noop is a green run, so nobody is told; issue #20028 reported 136 of 210 checks incomplete in October and was closed not planned. The site may be fine; this evidence cannot say. Runs are not work.
@@ -1079,7 +1065,6 @@ CAO, Rendered experience, self-care-dashboard-review, close-older-issues, dedupl
 
 #### Steps
 
-- 151 issue squares stack by creation day: 149 from September 3 to 10, then one each on October 4 and 17. Select any square to see its issue.
 - The squares regroup by who closed them: 147 by the worker's own next issue through close-older-issues, 2 completed and 1 closed by a maintainer, 1 expired; an evidence button opens the safe-outputs block.
 - The issue squares fade to show 0 issues in the window, and 18 hollow squares appear as failure reports: 12 incomplete (7 empty grader output, 3 persona reviewers unavailable, 2 browser routing unverified), 4 failed before the agent started, 1 activation failure, 1 without a terminal safe output.
 - A footer quotes the decision rule: no issue both when the dashboard is fine and when the review cannot run; 1,704 runs are dispatches, not reviews.
@@ -1134,7 +1119,6 @@ CAO, Rendered experience, self-care-accessibility-checker, accessibility, WCAG 2
 
 #### Steps
 
-- Drop-in: a playhead sweeps November 11 to December 11 and drops in the 24 draft PRs the worker opened, by date and changed lines on a log scale.
 - Sort: 16 merged (filled) and 8 closed (hollow); the median merged fix changes 6 lines in 1 file, the largest 76 lines.
 - Speed: the merged PRs took a median of 7.4 hours from draft to merge, from 0.3 to 81.5 hours.
 - Retries: three closed fixes came back and merged, matched by title: glow loop (#20701 → #20744), link underline (#21216 → #21356) and pause control (#21146 → #22002).
@@ -1339,7 +1323,6 @@ CAO, Docs and discoverability, self-care-specs-maintainer, specs maintainer, spe
 
 #### Steps
 
-- Code: the #22147 diff of hosted.go, merged December 3, with four new 100.100.x proxy prefixes highlighted; the spec panel shows §4 with an empty dashed slot: CAO_TRUSTED_PROXY_CIDRS was not mentioned in any spec.
 - Consequence: the slot fills with the paragraph from #22328 (+19 lines, MUST rules), its Azure range lines highlighted and wired back to the code lines, labelled 6.1 days later; the PR merged 2.9 hours after opening.
 - All fixes: the example panels give way to one bar chart of the 13 merged spec PRs, longest first, each bar growing from the cited code merge (0 d) to the spec merge, with its lag labelled; a dashed median line at 3.1 days; #22328 highlighted as the example.
 - Where the wait is: each bar splits where the draft opened (blue before, grey after) and a callout reads 12 of 13 spent most of the gap before the draft opened: median 3.0 days to open it, 4.5 hours to merge it.
@@ -1396,7 +1379,6 @@ CAO, Docs and discoverability, self-care-glossary, glossary, two-source rule, no
 
 #### Steps
 
-- Rule: line 141 admits a term only with a normative definition plus an implementation use, or two independent uses; PR text alone never counts. The term card shows the two empty source slots every term must fill.
 - Terms: 13 merged PRs, one row each by merge date, add 26 terms as buttons, +105/−1 lines, median 8.5 hours from draft to merge. #21394 only revised one existing definition. Pick any term to open its card.
 - Example: #21081 added five Value terms on November 17. Adoption's card shows its definition at the pinned SHA and its two sources: specs/value.md §2.2 and safe_output_adoption.go.
 - Limits: Synthetic enterprise demo landed on the third try after #20713 and #21218 closed. 3 closed PRs proposed 6 terms and 4 never landed, reasons not read. 1 issue closed not planned, 2 failure reports, no measure of glossary readers.
@@ -1515,7 +1497,6 @@ CAO, Docs and discoverability, self-care-documentation-discoverability, llms.txt
 
 #### Steps
 
-- Test: ten task rows start at the llms.txt hub; hop 1 and hop 2 columns lead to a dashed two-hop budget line. A task fails if it needs more than two hops or any repository search.
 - Four routes draw in blue: tasks 1, 2, 6 and 10 reach instructions.md, add-campaign.md, workflow-contract.md and setup.md within the budget.
 - Six fail in orange: tasks 3, 4, 5, 8 and 9 stop at llms.txt with an ✕ and the page only search finds; task 7 reaches failure-routes.md, crossed for its obsolete CAO_ACTIVITY_* row.
 - Tracker strip: #20667 open from November 12, four body edits ending November 22; six run dots, three incomplete (#20978, #21409, #22342); 0 of 4 fixes at main on December 11.
@@ -1575,7 +1556,6 @@ CAO, Docs and discoverability, self-care-docs-build-time-investigator, Documenta
 
 #### Steps
 
-- Baseline: one bar for November 13, the build job's median 72 seconds over 20 runs, measured for #20815. The card shows the worker's gate: file only when a change saves at least 60 seconds or 15% of the median.
 - The 19 successful runs of December 6–8 slide in as stacked bars (browser install, media gate, capture gate, everything else); median line at 662 seconds, about 9× the baseline. Two runs break past 1000 seconds because browser install took 1357 and 2135 seconds.
 - Everything but the capture gate dims; below the chart, wall time today (680 s) sits over the projection with the capture gate in its own job (440 s, −233 s), labelled modelled, with billed time +13%.
 - Adopted in the window: 0 of 2. #20815 closed not planned by expiry on November 27; #22341 open with no comments, expiring December 23; docs.yml lines 42, 65 and 87 show neither change applied.
@@ -1660,7 +1640,6 @@ Server and data, self-care-server-go-logging, Go logging, debug logger, unit tes
 
 #### Steps
 
-- One timeline lane shows each of the 58 pull requests as a grey bar from opened to merged or closed; the caption states 0 overlaps.
 - Bars take their state: 43 merged in solid blue, 14 closed dashed, 1 open outlined; the median of 1.6 hours to merge appears, and the 121-hour gap is bracketed as the Dec 4 to 8 outage.
 - The same 58 appear below as tiles grouped by package, each one production Go file over its test: 26 in the dashboard command, 8 in collect, 8 in adxtrace, then smaller groups.
 - PR 21991 is outlined on the lane and in the grid; a key shows the four production files the contract allowed against the one it used plus its test; the footer states the takeaway.
@@ -1718,7 +1697,6 @@ Server and data, self-care-data-acquisition-audit, data acquisition audit, GitHu
 
 #### Steps
 
-- 28 run dots appear one by one along a month-long time axis, each green with a check mark.
 - The dots recolor by what the run did: 15 opened a refresh PR, 7 ran the agent with no material change, 6 skipped at pre-activation; a legend gives the counts.
 - A pull request lane on the same axis shows each refresh from open to merge or close: 13 merged, 2 closed, median 2.7 hours; guides drop from every skipped run into an open bar, and the Dec 4 to 8 gap is bracketed.
 - Diverging bars show lines added and removed per refresh, with the median size and the 426-line removal in #20927 labelled.
@@ -1779,7 +1757,6 @@ Server and data, self-care-calesi-design-principles, Calesi design principles, s
 
 #### Steps
 
-- The boundary map: a consumer, the shared operational contract with its conformance test, and three adapter rooms (memory, PostgreSQL, Redis) plus a dashed lane for other boundaries.
 - PR 21324's call, TransferOwners with installation 0, travels to every adapter: memory and PostgreSQL reject it, Redis accepts it in orange.
 - Twelve PR packets travel in the order opened to the adapter each fixed: Redis 7, PostgreSQL 3, other 2, memory none; the 10-of-12 shared-test number lights up.
 - States colour the packets (9 merged, 2 closed, 1 open), two arrows link each closed Redis PR to its same-file retry, and the merge KPIs appear.
@@ -1838,7 +1815,6 @@ CAO, Server and data, self-care-cli-consistency, SelfCare / CLI Consistency, gh 
 
 #### Steps
 
-- Nov 13–27: the first ladder bar stops at a red wall on check 2 (golangci-lint, MISSING) beside 12 report squares; the terminal replays run 44463955368 ending in report_incomplete with the agent's reason; the pull request column reads none and the panel shows 0 PRs.
 - Nov 28–Dec 9: a second bar grows one check further to a wall on check 3 (npm run compile, DENIED) beside 10 squares; the terminal replays run 46598785353: gh-aw v1.4.2 install denied, edits restored.
 - December 11 (peak): the third bar runs past every agent check, noting the sidestepped install, into the shaded after-the-agent column and hits check 5 (allowed files, REJECTED); the terminal replays run 48739679998 and the 4 rejected paths; the pull request column stays empty.
 - Limits: the panel adds that 145 of 1,705 runs succeeded and runs are not work, reasons are agent-declared, golangci-lint is installed before the agent (L138) so why it was missing is open, no runs Dec 4–8, and 18 more reports give other reasons or none; #19824 shows a pass. Each row stays clickable to replay its dispatch.
@@ -1898,7 +1874,6 @@ Server and data, self-care-server-soc2, SOC 2 readiness, ADX OAuth token, client
 
 #### Steps
 
-- The ADX token code is shown before the fix; on the right, the client secret travels along a marching dashed detour from the token URL's redirect to an elsewhere box.
 - The new lines appear and the old one is struck through; the detour greys out, a cross labelled noRedirect cuts it, and the secret slides back onto the token path.
 - The code panel swaps to the marketplace change; the diagram shows the loopback call with both the ambient-proxy branch and the redirect branch crossed out.
 - The code panel swaps to the policy-file read; the diagram shows an oversized file stopped by a 4 MiB plus one byte limit before it is parsed.
@@ -1958,7 +1933,6 @@ Server and data, self-care-database-architecture, data architecture guide, cloud
 
 #### Steps
 
-- Panel one shows the guide's claim about Actions-profile publication and the worker's write limit: one file, this guide only, never specs.
 - A blue wire runs from the claim to the server-ingestion spec excerpt, which is tagged as agreeing with the guide.
 - An orange dashed wire runs to the dashboard-data spec excerpt at the same commit; it is tagged as contradicting, and a not-equal sign appears between the two specs.
 - A wire leads from the conflict to panel three: the worker's one-file commit, which picked no side and asked a human to decide.
@@ -2019,7 +1993,6 @@ Server and data, self-care-dashboard-data-schema, specs/dashboard-data.md, schem
 
 #### Steps
 
-- Two code cards show the facts the spec must repeat, IndexedDB upgrades from 44, 45 and 46 and the Go SchemaVersion 20, beside a to-scale page of specs/dashboard-data.md; the contract file and the schema worker sit below the cards.
 - #20837 marks three places on the page, the intro rewording and two upgrade paragraphs gaining 46; its fact row lights.
 - #21306 marks a fourth paragraph, boxed as the one #20837 missed; the earlier marks dim.
 - #21535 marks one table cell near the top, the Postgres model 19 changed to 20.
@@ -2098,7 +2071,6 @@ CAO, Results, self-care, hand-off, draft pull request, human review, time to mer
 
 #### Steps
 
-- 0: worker → draft PR lane lit; 22 worker tiles, 19 green
 - 1: outcome bar 175 merged / 44 closed / 4 open
 - 2: merged split by speed, median 2.9 h marker
 - 3: skip-if-match loop back to the worker; caveat and cohort evidence
@@ -2203,7 +2175,6 @@ same runs, opposite outcomes, equal dispatches, accepted work, strip chart, per-
 
 #### Steps
 
-- Two workers, debug logging and code quality, each with the same 1,704-run bar; their results are hidden behind a question.
 - The peak: debug logging's 50 merged pull requests appear as dots against code quality's empty box, with a large 50 : 0 and evidence pinned to both numbers.
 - A beeswarm places all 22 workers by merged pull requests in two rows, ran on every pass (12 workers, 127 merged) and ran rarely (10 workers, 64 merged); the hero pair is ringed and six of the twelve busy workers pile up at zero.
 - The dots take outcome colours with a key (177 labelled across 11 workers, 14 by title prefix, 4 checks, 5 nothing accepted), the zero piles are explained, and an incomplete report opens as evidence.
@@ -2261,7 +2232,6 @@ handover board, next shift, unblock, decide, measure, stalled workers, baseline 
 
 #### Steps
 
-- The Unblock column lights: five of 22 workers with 0 merged PRs, each stamped before agent or incomplete with its measured blocker and evidence.
 - The Decide column lights: two calls for people, the WCAG 1.4.12 taller hero after three closed PRs and the projected 680 to 440 s docs build.
 - The Measure column lights: 177 self-care PRs merged in the window, labelled adoption, not value.
 - Peak: 0 checked for reverts appears, with the survival and revert rules from the value spec as evidence.
