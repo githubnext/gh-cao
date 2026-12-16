@@ -997,6 +997,63 @@ describe('Configuration dashboard view', () => {
     rendered.remove();
   });
 
+  it('keeps list items the policy schema rejects out of the draft and flags the control', () => {
+    const rendered = renderConfigurationView(context({
+      document: {
+        version: 1,
+        'control-plane': {
+          scope: { 'allowed-owners': ['githubnext'], 'allowed-repositories': ['github/gh-aw'] },
+          activity: { repositories: ['github/gh-aw'] }
+        }
+      },
+      raw: '',
+      diagnostics: []
+    }));
+    if (!rendered) throw new Error('configuration view did not render');
+    document.body.append(rendered);
+
+    const owners = /** @type {HTMLTextAreaElement} */ (rendered.querySelector('#configuration-control-plane-scope-allowed-owners'));
+    const repositories = /** @type {HTMLTextAreaElement} */ (rendered.querySelector('#configuration-control-plane-scope-allowed-repositories'));
+    const activity = /** @type {HTMLTextAreaElement} */ (rendered.querySelector('#configuration-control-plane-activity-repositories'));
+    const status = () => rendered.querySelector('.configuration-edit-status')?.textContent;
+    for (const [input, rejected] of /** @type {[HTMLTextAreaElement, string][]} */ ([
+      [owners, 'githubnext\nbad owner'],
+      [owners, '-leading'],
+      [owners, 'githubnext\ngithubnext'],
+      [repositories, 'github/gh-aw\nnot a repo'],
+      [repositories, 'https://github.com/foo/bar'],
+      [repositories, '../x'],
+      [activity, 'foo'],
+      [activity, '']
+    ])) {
+      input.value = rejected;
+      input.dispatchEvent(new Event('input'));
+      expect(input.getAttribute('aria-invalid')).toBe('true');
+      expect(status()).toBe('No changes');
+    }
+
+    repositories.value = 'github/gh-aw\ngithubnext/gh-cao';
+    repositories.dispatchEvent(new Event('input'));
+    expect(repositories.hasAttribute('aria-invalid')).toBe(false);
+    expect(status()).toBe('Modified locally');
+    rendered.remove();
+  });
+
+  it('keeps list setting constraints aligned with the published policy schema', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { resolve } = await import('node:path');
+    const { LIST_SETTING_CONSTRAINTS } = await import('../../src/components/configuration-view.js');
+    const schema = JSON.parse(readFileSync(resolve(process.cwd(), '../../.github/workflows/shared/cao.schema.json'), 'utf8'));
+    expect(LIST_SETTING_CONSTRAINTS['control-plane.scope.allowed-owners'].pattern.source)
+      .toBe(schema.$defs.owner.pattern);
+    expect(LIST_SETTING_CONSTRAINTS['control-plane.scope.allowed-repositories'].pattern.source.replaceAll('\\/', '/'))
+      .toBe(schema.$defs.repository.pattern.replaceAll('\\/', '/'));
+    expect(LIST_SETTING_CONSTRAINTS['control-plane.activity.repositories'].pattern.source.replaceAll('\\/', '/'))
+      .toBe(schema.$defs.repository.pattern.replaceAll('\\/', '/'));
+    expect(LIST_SETTING_CONSTRAINTS['control-plane.activity.repositories'].minItems)
+      .toBe(schema.$defs.activity.properties.repositories.minItems);
+  });
+
   it('keeps text setting constraints aligned with the published policy schema', async () => {
     const { readFileSync } = await import('node:fs');
     const { resolve } = await import('node:path');
