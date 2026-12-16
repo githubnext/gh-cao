@@ -2458,34 +2458,60 @@
     },
     {
       "name": "routing-runs",
-      "from": "routing-resolved-runs",
-      "compute": [
-        {
-          "as": "full-repository",
-          "function": "concat",
-          "args": [
-            {
-              "field": "organization"
-            },
-            {
-              "value": "/"
-            },
-            {
-              "field": "repository"
-            }
-          ]
-        }
-      ]
+      "from": "routing-filter-candidates",
+      "subject": "Retain identified runs matching every selected routing filter.",
+      "objective": "Use the same population for adoption, accounting and outcomes.",
+      "acceptance": "A time bound excludes untimed runs and does not remove individual events from retained sessions.",
+      "filter": {
+        "predicates": [
+          {
+            "field": "include-workflow",
+            "equals": true
+          },
+          {
+            "field": "include-repository",
+            "equals": true
+          },
+          {
+            "field": "include-engine",
+            "equals": true
+          },
+          {
+            "field": "include-state",
+            "equals": true
+          },
+          {
+            "field": "include-goal",
+            "equals": true
+          },
+          {
+            "field": "include-mode",
+            "equals": true
+          },
+          {
+            "field": "include-awf",
+            "equals": true
+          },
+          {
+            "field": "include-start",
+            "equals": true
+          },
+          {
+            "field": "include-end",
+            "equals": true
+          }
+        ]
+      }
     },
     {
       "name": "routing-events",
       "from": "routing-session-events",
-      "subject": "Retain all evidence belonging to scoped identified runs.",
-      "objective": "Filter event metrics by the resolved run rather than by individual event clocks.",
-      "acceptance": "State, pick and accounting are computed before the scope is applied.",
+      "subject": "Retain all evidence belonging to identified runs.",
+      "objective": "Share selected-attempt evidence between ingestion and the run drill-down without overview filters.",
+      "acceptance": "Only runs with verified workflow identity contribute; overview scope never removes a run's evidence.",
       "joins": [
         {
-          "source": "routing-runs",
+          "source": "routing-resolved-runs",
           "type": "inner",
           "on": [
             {
@@ -4157,17 +4183,6 @@
       "acceptance": "An absent cost stays unknown and never inherits aggregate run AIC.",
       "joins": [
         {
-          "source": "routing-runs",
-          "type": "inner",
-          "on": [
-            {
-              "left": "routing-run-key",
-              "right": "routing-run-key"
-            }
-          ],
-          "fields": []
-        },
-        {
           "source": "routing-agent-costs",
           "type": "left",
           "on": [
@@ -4256,9 +4271,9 @@
     },
     {
       "name": "routing-run-summary",
-      "from": "routing-runs",
+      "from": "routing-aggregates",
       "subject": "Keep the selected Run's compact routing and baseline evidence visible.",
-      "objective": "Preserve the comparison when shorter-lived Audit detail expires.",
+      "objective": "Preserve the comparison when shorter-lived Audit detail expires, independent of overview filters.",
       "acceptance": "Retained aggregate costs and baseline evidence survive Audit expiry; absent phase details stay unknown.",
       "joins": [
         {
@@ -4437,12 +4452,12 @@
     {
       "name": "routing-resolutions",
       "from": "routing-session-events",
-      "subject": "Read runner-written configured-model resolutions for scoped routing runs.",
+      "subject": "Read runner-written configured-model resolutions for identified routing runs.",
       "objective": "Explain what each workflow role's configured model resolved to before the engine launched.",
-      "acceptance": "Only model.resolution facts from latest scoped attempts contribute; missing or unsafe values and failed null resolutions remain unknown.",
+      "acceptance": "Only model.resolution facts from latest attempts contribute, independent of overview filters; missing or unsafe values and failed null resolutions remain unknown.",
       "joins": [
         {
-          "source": "routing-runs",
+          "source": "routing-resolved-runs",
           "type": "inner",
           "on": [
             {
@@ -4456,20 +4471,8 @@
               "as": "run-clock"
             },
             {
-              "field": "observed-at",
-              "as": "run-observed-at"
-            },
-            {
-              "field": "full-repository",
-              "as": "full-repository"
-            },
-            {
               "field": "routing-dashboard-link",
               "as": "routing-dashboard-link"
-            },
-            {
-              "field": "routing-state",
-              "as": "run-routing-state"
             }
           ]
         }
@@ -4483,6 +4486,21 @@
         ]
       },
       "compute": [
+        {
+          "as": "full-repository",
+          "function": "concat",
+          "args": [
+            {
+              "field": "organization"
+            },
+            {
+              "value": "/"
+            },
+            {
+              "field": "repository"
+            }
+          ]
+        },
         {
           "as": "resolution-engine",
           "function": "coalesce",

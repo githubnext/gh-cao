@@ -153,8 +153,8 @@ unknown when either is missing. A missing receipt does not establish static
 routing.
 
 The Model routing page SHALL admit `model.resolution` into
-`routing-session-observations` and apply the same latest-attempt selection and
-Routing scope filters before joining resolution events. Failed resolutions
+`routing-session-observations` and apply the same latest-attempt selection before
+joining resolution events. Failed resolutions
 SHALL appear in its Problems view with their distinct causes and a link to the
 run page; per-run resolution roles SHALL stay on the run page. Roles are
 records, not runs: four roles from one run count as one run. A routed session is
@@ -181,6 +181,14 @@ canonical pagination and fail-closed output budgets, not synthesize semantic
 source-query limits before view scope. All authored query limits, including a
 displayed source's limit, remain semantic boundaries and MUST NOT be moved across
 scope.
+
+Single-run drill-down queries SHALL be scoped solely by canonical run identity.
+The run page has no scope form, and overview filters SHALL NOT remove or restrict
+a linked run's summary, requests, attribution, timeline or resolutions. Session
+events, resolutions and phase accounting shared with ingestion SHALL read the
+unfiltered selected-attempt evidence of identified runs, so ingestion evaluates
+them without rewriting queries. Retained baseline fields SHALL be read only from
+the run's compact aggregate on the drill-down summary.
 
 The Model routing page currently provides five views. Routing health by
 workflow answers whether routing is on and working: per repository and workflow
