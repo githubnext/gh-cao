@@ -7,10 +7,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/githubnext/gh-cao/server/internal/collectnative"
 	"github.com/githubnext/gh-cao/server/internal/mining"
+	"github.com/githubnext/gh-cao/server/internal/model"
+	"github.com/githubnext/gh-cao/server/internal/query"
+	"github.com/githubnext/gh-cao/server/internal/sqlbuilder"
 )
 
 const (
@@ -277,6 +281,11 @@ func (s *Store) attributeNativeOutcome(ctx context.Context, tx *sql.Tx, outcome 
 		if updated {
 			changed++
 		}
+		if ref.issue != "" {
+			if err := s.applyOutcomeToIssue(ctx, tx, ref.issue, outcome); err != nil {
+				return changed, err
+			}
+		}
 		if ref.issue == "" ||
 			ref.runAt.Before(dayStart(outcome.ObservedAt.AddDate(0, 0, -s.linkedRetentionDays))) {
 			continue
@@ -412,4 +421,54 @@ func (a Acquisition) LifecycleRefreshTargets(
 		targets = targets[:limit]
 	}
 	return targets, more, nil
+}
+
+// applyOutcomeToIssue records the observed GitHub object status on the
+// retained Issue record, so status views read the same authoritative disposition
+// the output lifecycle uses. A stale observation never replaces a newer one, and
+// a status the Issue record never carried is added rather than inferred.
+func (s *Store) applyOutcomeToIssue(ctx context.Context, tx *sql.Tx, issueID string, outcome mining.Outcome) error {
+	row := model.Row{"state": strings.ToUpper(outcome.State), "closed": outcome.State == "closed",
+		"statusObservedAt": outcome.ObservedAt}
+	if outcome.State == "closed" {
+		if outcome.StateReason != "" {
+			row["stateReason"] = outcome.StateReason
+		}
+		if outcome.DispositionAt != nil {
+			row["closedAt"] = *outcome.DispositionAt
+		}
+	}
+	table := entityTables["$issues"]
+	args := []any{s.namespace, issueID, stringPresence(table, row), outcome.ObservedAt}
+	presence := "(present_fields | $3::bit varying)"
+	var updates []string
+	for index, column := range table.columns {
+		value, present := entityFieldValue(row, column.field)
+		if !present {
+			switch column.field {
+			case "stateReason", "closedAt":
+				// A reopened or still-open object has no closing evidence.
+				updates = append(updates, query.SQLIdentifier(column.name)+"=NULL")
+				presence = fmt.Sprintf("set_bit(%s,%d,0)", presence, index)
+			}
+			continue
+		}
+		bound, err := column.bind(value)
+		if err != nil {
+			return err
+		}
+		switch column.field {
+		case "state", "closed", "stateReason", "closedAt", "statusObservedAt":
+			args = append(args, bound)
+			updates = append(updates, fmt.Sprintf("%s=$%d", query.SQLIdentifier(column.name), len(args)))
+		}
+	}
+	updates = append(updates, "present_fields="+presence)
+	statement, _, err := sqlbuilder.Build("UPDATE issues SET {} WHERE namespace=$1 AND id=$2 AND (status_observed_at IS NULL OR status_observed_at<=$4)",
+		sqlbuilder.Fragment(strings.Join(updates, ",")))
+	if err != nil {
+		return err
+	}
+	_, err = tx.ExecContext(ctx, statement, args...)
+	return err
 }
