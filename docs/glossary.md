@@ -26,6 +26,10 @@ A reviewed declaration of a GitHub data source, native Core, Search, or GraphQL 
 
 The shared `explore`, `propose`, or `operate` classification applied to every dashboard-declared action (CLI action, row action, or generated view prompt) independent of its presentation or executor. `explore` is a read-only investigation, `propose` previews a request such as a prompt that can produce a pull request, and `operate` shows the underlying command and requires explicit per-run confirmation. A separate `ui` level covers native dashboard-local and account-session controls (such as resetting local storage or logging out) that carry no operational or repository authority and never generate an agent prompt or CLI command. See the [Dashboard Language specification](dashboard-language-specification.md#111-syntax-and-view-classes).
 
+## Adaptive routing receipt
+
+An AWF record of one adaptive model-routing decision, read only from protected firewall agent-phase `adaptive-selection.jsonl` logs; copies from other sources are ignored. CAO keeps identifier-shaped mode, scope, generation, role and reason plus `model@effort` pairs, and no costs, prompts or payloads. The final live receipt per run supplies the Run's adaptive role, incumbent, steering and cohort; observe-mode and absent receipts leave those fields unknown. See the [dashboard data specification](https://github.com/githubnext/gh-cao/blob/main/specs/dashboard-data.md).
+
 ## Administrator step-up
 
 A hosted-server requirement that every administrator operation comes from a fresh, assured interactive GitHub OAuth authentication. Fresh means within `CAO_ADMIN_REAUTH_MAX_AGE`, which defaults to 15 minutes. Assured means GitHub explicitly reported two-factor authentication, or the user's membership was confirmed in an operator-attested SAML SSO organization. Token refresh never extends step-up. See the [hosted CLI actions specification](https://github.com/githubnext/gh-cao/blob/main/specs/server-hosted-cli.md).
@@ -310,9 +314,17 @@ The Domain, Tool, Skill, Friction, Audit, Issue, experiment assignment, grader o
 
 The effective mode in which a campaign runs for an admitted target: `review`, `live`, or `unknown` when retained evidence does not identify the mode. Review mode directs safe outputs to a review destination; live mode requires explicit authority in the control repository's reviewed policy.
 
+## Routing aggregate
+
+The compact per-Run summary of model routing, materialized on the canonical Run during ingestion by the shared Dashboard Language query engine. It holds the run's routing state, pick, health and accounting coverage, recorded job outcome, baseline evidence, identifier-only problem causes, selection provenance and the final adaptive receipt fields. Canonical Run identity owns the aggregate, so a refresh replaces rather than appends it, and the Model routing page reads only these aggregates for its overview views. See the [dashboard data specification](https://github.com/githubnext/gh-cao/blob/main/specs/dashboard-data.md).
+
 ## Safe output
 
 A declared, bounded way for a workflow to produce an external effect, such as creating an issue or dispatching a worker. See the canonical gh-aw definition of [Safe Outputs](https://github.github.com/gh-aw/reference/glossary/#safe-outputs).
+
+## Selection provenance
+
+The recorded source of a model-routing decision, kept as written on Audit records: `selectionSource` with its fallback tier and reason from firewall routing records, and `selection_source` from `model.resolution` records, which accepts only `router` or `tier_fallback`. A Run's source comes from its final proxy selection when one exists. Otherwise a resolved main resolution with `tier_fallback` yields `tier_fallback`, and a failed resolution yields `resolution_failed`, never tier fallback. Other cases stay unknown rather than being inferred. See the [dashboard data specification](https://github.com/githubnext/gh-cao/blob/main/specs/dashboard-data.md).
 
 ## Self campaign
 
