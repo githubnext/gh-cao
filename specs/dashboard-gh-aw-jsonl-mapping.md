@@ -126,6 +126,21 @@ Compact fallback metadata without `aw_session.jsonl`, legacy pre-session raw
 logs, and standalone custom-grader artifacts outside `usage` SHALL NOT be
 hydrated.
 
+A disposable staging directory MAY contain either a single-workflow layout
+(`run-<id>`) or a multi-workflow layout (`repo-*/workflow-*/run-<id>`). The
+collector SHALL index staging run directories at both layouts, with a bounded
+inspection budget of 10,000 entries, and SHALL fail collection when that budget
+is exceeded. Sanitized `repo-*` and `workflow-*` names are only locators and
+SHALL NOT establish identity; only the verified `aw_info.json` match defined
+above SHALL authorize promotion. Across the candidate directories of one
+attempt, promotion SHALL select a verified root `usage` archive when present,
+otherwise the first verified candidate. Freshly downloaded staging SHALL
+replace equally ranked managed evidence, whereas operator-supplied read-only
+directories SHALL NOT. Managed evidence of higher rank SHALL always be
+preserved. An attempt SHALL be recorded as promoted for the current collection
+only after a root archive is promoted, so a caller's root `usage` that arrives
+after a reusable callee's archive can still replace it.
+
 When a run record declares a nonempty string `engine_id` outside the native
 audit's supported set, local compact hydration SHALL skip requesting that
 audit. It SHALL retain the run and verified session evidence and emit one
