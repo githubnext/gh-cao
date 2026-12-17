@@ -60,6 +60,13 @@
       "evaluated_at": "2026-12-14-18-10-00",
       "outcome": "blocked",
       "note": "Replay: KPI 14 vs Issues page 13 (PR excluded, no note); status 100% Unknown (lifecycle host check vs simulator host); fragment outside allowed-files; no error spans."
+    },
+    {
+      "run_id": "50020190138",
+      "source_sha": "6e6e6b0b2ecac9c439d23f676d3b23b6ad97bda4",
+      "evaluated_at": "2026-12-17-09-50-00",
+      "outcome": "blocked",
+      "note": "Replay: KPI 14 vs Issues page 13 (PR excluded, no note) persists; status 100% Unknown after cold start (lifecycle repair not yet due); fragment outside allowed-files; only probe-induced 400 span."
     }
   ]
 }
