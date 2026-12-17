@@ -191,6 +191,12 @@ dashboard:
     expect(allEmpty.querySelector('.layer-chart-scale-key')).toBeNull();
     expect(allEmpty.querySelector('[role="status"]')?.textContent).toBe('No data is available for this visualization.');
 
+    const declaredEmpty = renderLayeredChartWidget([
+      { chart: 'bar', points: [point('2026-10-05', null)], unit: aicUnit, label: 'Weekly cost per successful run' },
+      { chart: 'dot', points: [point('2026-10-05', null)], unit: aicUnit, label: 'Cumulative estimated savings' }
+    ], true, true, 'Not enough data for a weekly comparison.');
+    expect(declaredEmpty.querySelector('[role="status"]')?.textContent).toBe('Not enough data for a weekly comparison.');
+
     const sharedScaleUnchanged = renderLayeredChartWidget([
       layer('line', [point('2026-10-05', 10), point('not-a-date', 100)]),
       layer('dot', [point('2026-10-05', null)])
