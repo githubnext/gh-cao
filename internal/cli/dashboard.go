@@ -105,10 +105,10 @@ captured into a private Parquet archive for explicit --repo sessions. --no-sessi
 the dashboard cache; read them through the loopback session-archive API.`,
 	}
 	dashboardCollectionFlags(cmd, options)
-	cmd.Flags().Lookup("repo").Usage = "Exact OWNER/REPO (repeatable; omit to choose in the dashboard)"
+	cmd.Flags().Lookup("repo").Usage = fmt.Sprintf("Exact OWNER/REPO (up to %d; omit to choose in the dashboard)", dashboardMonitoringLimit)
 	cmd.Flags().StringVar(&options.listen, "listen", "127.0.0.1:0", "Numeric loopback listener; port 0 selects an available port")
 	cmd.Flags().DurationVar(&options.duration, "duration", dashboardMaximumDuration, "Server lifetime (positive, at most 48h)")
-	cmd.Flags().DurationVar(&options.refresh, "refresh", 5*time.Minute, "Refresh interval (at least 1m)")
+	cmd.Flags().DurationVar(&options.refresh, "refresh", 5*time.Minute, "Idle time per monitoring rotation (at least 1m; minimum 2s per pass)")
 	cmd.Flags().BoolVar(&options.json, "json", false, "Emit a JSON readiness message on stdout; diagnostics stay on stderr")
 	cmd.Flags().BoolVar(&options.exitOnStdinClose, "exit-on-stdin-close", false, "Stop when the parent closes stdin")
 	cmd.Flags().BoolVar(&options.sessionArchive, "session-archive", false, "Require the private DuckDB/Parquet session archive (default: enabled when DuckDB and a policy are found)")
@@ -166,7 +166,7 @@ the dashboard cache; read them through the loopback session-archive API.`,
 }
 
 func dashboardCollectionFlags(cmd *cobra.Command, options *dashboardOptions) {
-	cmd.Flags().StringArrayVarP(&options.repositories, "repo", "R", nil, "Exact OWNER/REPO (repeatable; defaults to current repository)")
+	cmd.Flags().StringArrayVarP(&options.repositories, "repo", "R", nil, fmt.Sprintf("Exact OWNER/REPO (up to %d; defaults to current repository)", dashboardMonitoringLimit))
 	cmd.Flags().StringVar(&options.cache, "cache-dir", "", "Private cache directory (default .github/cao/dashboard/<repository-scope>)")
 	cmd.Flags().DurationVar(&options.window, "window", dashboardMaximumWindow, "Recent evidence window (positive, at most 168h)")
 	cmd.Flags().IntVar(&options.count, "count", 200, "Per-repository limit for recent runs and per-pass artifact acquisition (1-1000)")
@@ -204,8 +204,8 @@ func resolveDashboardOptions(cmd *cobra.Command, options *dashboardOptions, gh g
 		return nil, "", errors.New("--count must be between 1 and 1000")
 	}
 	repositories := slices.Clone(options.repositories)
-	if len(repositories) > 20 {
-		return nil, "", errors.New("dashboard supports at most 20 explicitly selected repositories")
+	if len(repositories) > dashboardMonitoringLimit {
+		return nil, "", fmt.Errorf("dashboard supports at most %d explicitly selected repositories", dashboardMonitoringLimit)
 	}
 	for _, repository := range repositories {
 		if !repositoryPattern.MatchString(repository) || strings.Contains(repository, "..") {

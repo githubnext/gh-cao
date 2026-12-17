@@ -139,8 +139,10 @@ installed collector, HTTP assets, and PostgreSQL queries.
 Without `--repo`, the dashboard starts with no monitored repositories on first
 launch. Pick repositories in the UI; the current checkout is suggested but
 not monitored without confirmation. Later launches reuse approved selections.
-Pass `--repo` to start collecting immediately for up to 20 exact GitHub.com
-repositories.
+Pass `--repo` to start collecting immediately for up to 101 exact GitHub.com
+repositories. UI-managed monitoring has the same total limit. Include the
+control repository to see centrally executed campaigns; add the 100 targets
+only if you also need their own agentic workflow activity.
 
 The private DuckDB/Parquet [session archive](https://github.com/githubnext/gh-cao/blob/main/server/SESSION-ARCHIVE.md)
 for agentic session logs requires explicit `--repo` targets. It is enabled automatically when DuckDB v2.0.0 or newer
@@ -159,7 +161,12 @@ queried with `POST /api/v1/session-archive/query` using the dashboard bearer tok
 The evidence window defaults to **seven days** (maximum `168h`); server lifetime
 defaults to **48 hours**, which remains its maximum per invocation. The command
 stays in the foreground, selects an available loopback port, prints the access
-URL, and collects in background passes separated by five minutes.
+URL, and collects in background passes. Once history and artifact backfill
+finish, `--refresh` divides five minutes of idle time by default across the
+rotation (minimum two seconds per pass). At 101 repositories this is about
+three seconds between passes, not a five-minute freshness guarantee.
+Collection time and quota pauses are additional. A failed repository keeps
+its discovery checkpoint and yields to the next after the full refresh delay.
 The server starts without waiting for artifact downloads. Startup displays a clearly
 labelled browser URL, repository scope, canonical cache path, refresh interval, and
 session lifetime using human-readable durations. The ready message also reminds you that Ctrl-C stops the

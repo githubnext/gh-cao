@@ -4,13 +4,16 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
+
+	"github.com/githubnext/gh-cao/internal/dashboardquery"
 )
 
-const dashboardMonitoringLimit = 100
+const dashboardMonitoringLimit = dashboardquery.LocalRepositoryLimit
 
 func readDashboardMonitoring(path string) ([]string, error) {
 	content, err := os.ReadFile(path)
@@ -53,7 +56,7 @@ func approveDashboardMonitoring(path string, output []byte) error {
 	slices.Sort(repositories)
 	repositories = slices.Compact(repositories)
 	if len(repositories) > dashboardMonitoringLimit {
-		return errors.New("UI-managed monitoring supports at most 100 repositories; local enrollment was staged but monitoring was not expanded")
+		return fmt.Errorf("UI-managed monitoring supports at most %d repositories; local enrollment was staged but monitoring was not expanded", dashboardMonitoringLimit)
 	}
 	content, err := json.Marshal(repositories)
 	if err != nil {
