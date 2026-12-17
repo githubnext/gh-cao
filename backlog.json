@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "50114227868",
+  "run_id": "50120228415",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "Fit ordinal-one cache warmth. Earlier tool candidates are deferred because of conflicting cohorts or regression in established joint distributions. Prefer the next supported API-surface feature for alternation.",
+  "last_kind": "api-surface",
+  "notes": "Served the history root Contents resource without changing scenario draws. Fresh file-read marginal has a 50% low median; validate the existing workload-conditioned candidate before changing labels. Revision grouping p50/p95 still matches across fresh and rolling windows.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -577,10 +577,12 @@
       "id": "root-contents",
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/contents",
-      "status": "todo",
+      "status": "done",
       "priority": 50,
-      "evidence": "Generic metadata fallback is not a GitHub content listing and can mask missing support.",
-      "pr": null
+      "evidence": "2,048/2,048 existing revision reads return the root directory array (0 before); 256/256 unknown refs return a JSON 404 with no ETag (0 before). Git tree identity, fixed-seed replay, fault windows, quota and conditional requests covered.",
+      "pr": "[simulator-realism] Serve repository root Contents from the synthetic Git snapshot",
+      "run_id": "50120228415",
+      "outcome": "proposed"
     },
     {
       "id": "user-account-read",
@@ -1134,9 +1136,9 @@
       "status": "todo",
       "priority": 67,
       "pr": null,
-      "run_id": "48691245153",
+      "run_id": "50120228415",
       "outcome": "no-change",
-      "evidence": "Current p50/p95 2/4 across 25 branch-local SHA groups; retained per-window union p50/p95 2/4 across 79 groups, matching 1,024 ref-resolved synthetic heads. No new >20% p50/p95 gap; verify cohort stability and window censoring before any refit."
+      "evidence": "Fresh 30 branch-local groups (56 matched runs) and rolling 109 groups have p50/p95 2/4, same as 3,018 synthetic Git history revisions. Verify cohort stability/window censoring before any refit."
     },
     {
       "id": "session-proxy-aic-workload-mix",
@@ -1388,15 +1390,15 @@
       "title": "Validate root file-read label density across workload cohorts",
       "status": "todo",
       "priority": 77,
-      "evidence": "Fresh marginal p50/p95 1/16 vs simulator 1/19 is within 20%; older 7/26 disagrees. Retain the candidate pending normalized eligible local slots by workload.",
+      "evidence": "Fresh paired root view counts p50/p95 2/18 (37 matched successful attempts) vs seeded 1/19. The -50% median warrants workload- and opportunity-matched validation; no change to the existing label generator.",
       "pr": null,
-      "run_id": "50114227868",
+      "run_id": "50120228415",
       "latest_comparison": {
-        "run_id": "50114227868",
-        "sample_size": 40,
+        "run_id": "50120228415",
+        "sample_size": 37,
         "observed": [
-          1,
-          16
+          2,
+          18
         ],
         "unweighted_simulator": [
           1,

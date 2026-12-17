@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "817dd5a56a5cabeed48db9747dae2231e5451b4a",
-  "run_id": "50114227868",
+  "source_sha": "a78b9097253356b6ed9c91935c44687cb36030e8",
+  "run_id": "50120228415",
   "outcome": "proposed",
-  "scan": "Compared six commits from the previous inventory SHA with the GitHub read-only compare API. The historical repository pull list coverage is now on the base revision; the dashboard CLI change only validates flags. No new consumer route or query parameter in the scoped delta. This proposal changes two first-request token values in the existing usage schema only.",
+  "scan": "Compared the prior source SHA to the current base via the GitHub read-only compare API. Delta has a site footer and historical session token calibration, no changed GitHub consumer contract. Verified the root Contents call and reviewed the nearby nested Contents and Git object coverage against the history router. Status below includes the proposed root Contents change.",
   "common_http": {
     "faults": [
       "healthy",
@@ -205,12 +205,18 @@
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/contents",
-      "status": "missing",
+      "status": "simulated",
       "consuming_sources": [
         "server/internal/server/actions_auth.go"
       ],
-      "coverage": "Generic metadata fallback is not a GitHub content listing and can mask missing support.",
-      "backlog_id": "root-contents"
+      "coverage": "History REST API (including /api/v3) serves the existing synthetic Git snapshot root as a Contents directory array. The default branch, qualified default branch, and repository-local full commit SHAs resolve. Contents does not paginate; per_page=1 is accepted as used by the probe. Git tree links match existing object IDs. Shared core quota, fault windows, strong ETag/304. Unknown refs/repositories or absent history are 404; known repository non-GET is 405. General nested Contents and other media variants remain out of scope.",
+      "backlog_id": "root-contents",
+      "run_id": "50120228415",
+      "simulator_sources": [
+        "server/internal/simulator/api.go",
+        "server/internal/simulator/history_root_contents.go",
+        "server/internal/simulator/history_git_tree.go"
+      ]
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/contents/{path}",

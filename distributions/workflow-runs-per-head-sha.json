@@ -46,16 +46,20 @@
   },
   "retained_window_union": [
     {
-      "start": "2026-12-07T20:23:26Z",
-      "end": "2026-12-08T06:34:43Z"
+      "start": "2026-12-07T20:23:26+00:00",
+      "end": "2026-12-08T06:34:43+00:00"
     },
     {
-      "start": "2026-12-08T17:06:38Z",
-      "end": "2026-12-09T03:31:21Z"
+      "start": "2026-12-08T17:06:38+00:00",
+      "end": "2026-12-09T03:31:21+00:00"
     },
     {
-      "start": "2026-12-10T18:50:39Z",
-      "end": "2026-12-11T01:21:41Z"
+      "start": "2026-12-10T18:50:39+00:00",
+      "end": "2026-12-11T01:21:41+00:00"
+    },
+    {
+      "start": "2026-12-17T13:00:00+00:00",
+      "end": "2026-12-17T18:00:00+00:00"
     }
   ],
   "observed_runs": 49,
@@ -162,5 +166,138 @@
       "max_absolute_frequency_delta_vs_production_fit": 0.004165
     }
   },
-  "notes": "API coverage only; reuses the existing PCG revision groups. Neither fresh nor rolled p50/p95 differs from the simulator by more than 20%; category frequencies can still differ in these small, selected samples."
+  "notes": "API coverage only; reuses the existing PCG revision groups. Neither fresh nor rolled p50/p95 differs from the simulator by more than 20%; category frequencies can still differ in these small, selected samples.",
+  "latest_observation": {
+    "family": "bounded empirical categorical (diagnostic)",
+    "parameters": {
+      "category_counts": [
+        [
+          1,
+          10
+        ],
+        [
+          2,
+          18
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          6,
+          1
+        ]
+      ]
+    },
+    "quantiles": {
+      "p5": 1,
+      "p25": 1,
+      "p50": 2,
+      "p75": 2,
+      "p95": 4
+    },
+    "sample_size": 30,
+    "goodness_of_fit": {
+      "method": "in-sample max CDF error using exact histogram masses",
+      "value": 0
+    },
+    "matched_runs": 56,
+    "evidence_window": {
+      "start": "2026-12-17T13:00:00+00:00",
+      "end": "2026-12-17T18:00:00+00:00",
+      "basis": "Outward-rounded UTC creation hours. Completed Actions runs deduplicated to newest attempt and matched against the gh-aw summary; group by branch and head revision. Counts are scoped to the observed window."
+    },
+    "run_id": "50120228415",
+    "outcome": "no-change",
+    "source_repositories": [
+      "One configured public gh-aw upstream; coordinate omitted for privacy"
+    ],
+    "fitted_at": "2026-12-17T18:07:31+00:00",
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "quantile_method": "nearest rank",
+    "simulator": {
+      "seed": 42,
+      "sample_size": 3018,
+      "before": {
+        "p5": 1,
+        "p25": 2,
+        "p50": 2,
+        "p75": 2,
+        "p95": 4
+      },
+      "after": {
+        "p5": 1,
+        "p25": 2,
+        "p50": 2,
+        "p75": 2,
+        "p95": 4
+      },
+      "ks_fresh_vs_simulator": 0.15275,
+      "notes": "Addressable revisions using the existing Git commit chain distribution test. The root Contents route does not change revision groups."
+    }
+  },
+  "refreshed_rolling_fit": {
+    "run_id": "50120228415",
+    "outcome": "no-change",
+    "family": "sample-weighted bounded categorical histogram",
+    "parameters": {
+      "category_counts": [
+        [
+          1,
+          29
+        ],
+        [
+          2,
+          69
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          6,
+          1
+        ]
+      ]
+    },
+    "sample_size": 109,
+    "quantiles": {
+      "p5": 1,
+      "p25": 1,
+      "p50": 2,
+      "p75": 2,
+      "p95": 4
+    },
+    "goodness_of_fit": {
+      "method": "max CDF error against existing synthetic Git commit-chain histogram",
+      "value": 0.08547
+    },
+    "evidence_window": {
+      "start": "2026-12-07T20:23:26+00:00",
+      "end": "2026-12-17T18:00:00+00:00",
+      "basis": "Union of archived aggregate windows and the new disjoint window; branch-local identities are not retained and may recur in disjoint windows."
+    },
+    "retained_window_union": [
+      {
+        "start": "2026-12-07T20:23:26+00:00",
+        "end": "2026-12-08T06:34:43+00:00"
+      },
+      {
+        "start": "2026-12-08T17:06:38+00:00",
+        "end": "2026-12-09T03:31:21+00:00"
+      },
+      {
+        "start": "2026-12-10T18:50:39+00:00",
+        "end": "2026-12-11T01:21:41+00:00"
+      },
+      {
+        "start": "2026-12-17T13:00:00+00:00",
+        "end": "2026-12-17T18:00:00+00:00"
+      }
+    ]
+  }
 }

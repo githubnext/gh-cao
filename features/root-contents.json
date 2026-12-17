@@ -1,0 +1,44 @@
+{
+  "id": "root-contents",
+  "kind": "api-surface",
+  "run_id": "50120228415",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Serve repository root Contents from the synthetic Git snapshot",
+  "source_sha": "a78b9097253356b6ed9c91935c44687cb36030e8",
+  "notes": "Reuses the existing fixture snapshot and historical revision resolver. Adds no stochastic parameters or new draws. Only root default Contents JSON is added; the simulator does not claim to verify GitHub token permissions.",
+  "goodness_of_fit": "Not applicable to directory shape. Revision diagnostic and empirical-fit comparison are recorded in distributions/workflow-runs-per-head-sha.json.",
+  "evidence": {
+    "matched_revision_root_arrays": {
+      "sample_size": 2048,
+      "before": 0,
+      "after": 2048
+    },
+    "unknown_ref_404_without_etag": {
+      "sample_size": 256,
+      "before": 0,
+      "after": 256
+    },
+    "entries_per_array": {
+      "before": null,
+      "after": {
+        "p5": 1,
+        "p25": 1,
+        "p50": 1,
+        "p75": 1,
+        "p95": 1
+      }
+    },
+    "parameters_changed": false
+  },
+  "validation": {
+    "format": "gofmt -l ./internal/simulator: empty",
+    "vet": "go vet ./internal/simulator/...: pass",
+    "test": "go test ./internal/simulator/... ./internal/collectnative/... ./cmd/cao-dashboard/...: pass"
+  },
+  "history": [
+    {
+      "run_id": "50120228415",
+      "outcome": "proposed"
+    }
+  ]
+}
