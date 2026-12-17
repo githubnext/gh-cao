@@ -513,6 +513,12 @@ function enableTableFilter(region, options, rows) {
   const loadMore = async () => {
    if (continuationBusy.get()) return;
    if (continuationToken && options.continuation) {
+     // Disabling the control while rows load blurs it; return keyboard focus
+     // to it afterwards so the user can keep paging without re-tabbing.
+     const restoreFocus = more.ownerDocument.activeElement === more;
+     const settle = () => {
+       if (restoreFocus && more.isConnected && !more.hidden && !more.disabled) more.focus();
+     };
      continuationBusy.set(true);
      debugTableRegion({ event: 'continuation-load', filterId: options.filterId, outcome: 'requested' });
      try {
@@ -546,8 +552,15 @@ function enableTableFilter(region, options, rows) {
        });
        return;
      } finally {
-       if (!continuationScope.signal.aborted) continuationBusy.set(false);
+       if (!continuationScope.signal.aborted) {
+         continuationBusy.set(false);
+         settle();
+       }
      }
+     limit = options.lazyList ? limit + options.pageSize : Number.POSITIVE_INFINITY;
+     apply();
+     settle();
+     return;
    }
    limit = options.lazyList ? limit + options.pageSize : Number.POSITIVE_INFINITY;
    apply();
