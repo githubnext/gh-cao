@@ -104,4 +104,56 @@ describe('lazy view debug logging', () => {
     }
     consoleError.mockRestore();
   });
+
+  it('logs observer fallback, transition waits and cancellation with scalar metadata only', async () => {
+    const output = { debug: vi.fn() };
+    vi.doMock('../../src/debug.js', async () => {
+      const actual = /** @type {typeof import('../../src/debug.js')} */ (
+        await vi.importActual('../../src/debug.js')
+      );
+      return {
+        ...actual,
+        createDebug: (/** @type {string} */ category) =>
+          actual.createDebug(category, { search: () => '?debug=lazy-view', output })
+      };
+    });
+    vi.resetModules();
+    const lazy = await import('../../src/components/lazy-view.js');
+
+    let finishTransition = () => {};
+    lazy.trackViewTransition(document, {
+      finished: new Promise((resolve) => { finishTransition = () => resolve(undefined); })
+    });
+    const render = vi.fn(() => document.createElement('article'));
+    const lazyView = lazy.renderLazyView({ label: 'Sensitive label', render });
+    lazyView.setAttribute('data-view-id', 'findings');
+    document.body.append(lazyView);
+
+    lazy.enableLazyViews(document.body);
+    expect(output.debug).toHaveBeenCalledWith(
+      '[cao:lazy-view]',
+      { status: 'observer-unavailable', viewCount: 1 }
+    );
+    await vi.waitFor(() => expect(output.debug).toHaveBeenCalledWith(
+      '[cao:lazy-view]',
+      { viewId: 'findings', status: 'waiting-for-transition' }
+    ));
+    lazy.cancelLazyViewHydration(lazyView);
+    finishTransition();
+    expect(output.debug).not.toHaveBeenCalledWith(
+      '[cao:lazy-view]',
+      { viewId: 'findings', status: 'cancelled' }
+    );
+
+    const deferred = lazy.renderLazyView({ label: 'Other', render });
+    deferred.setAttribute('data-view-id', 'runs');
+    document.body.append(deferred);
+    void lazy.hydrateLazyViewAfterPaint(deferred);
+    lazy.cancelLazyViewHydration(deferred);
+    expect(output.debug).toHaveBeenCalledWith(
+      '[cao:lazy-view]',
+      { viewId: 'runs', status: 'cancelled' }
+    );
+    expect(JSON.stringify(output.debug.mock.calls)).not.toContain('Sensitive label');
+  });
 });
