@@ -5,7 +5,7 @@
   "family": null,
   "parameters": {},
   "goodness_of_fit": null,
-  "run_id": "49645939720",
+  "run_id": "50058336671",
   "outcome": "no-change",
   "fitted_at": "2026-12-08T07:12:05+00:00",
   "source_repositories": [
@@ -15,23 +15,24 @@
   "notes": "No observed PR deliveries; no timing fit. Synthetic PRs reuse the existing event clock.",
   "retained_window_union": [],
   "simulator": {
-    "sample_size": 624,
+    "sample_size": 510,
     "quantiles": {
-      "p5": 257680,
-      "p25": 339575,
-      "p50": 416696,
-      "p75": 540777,
-      "p95": 845680
+      "p5": 257425,
+      "p25": 338353,
+      "p50": 417883,
+      "p75": 534715,
+      "p95": 834775
     },
     "unit": "ms",
-    "reference": "Run creation to publication; before and after identical."
+    "reference": "Run creation to publication, identical in exact detail and paged list."
   },
   "latest_observation": {
     "evidence_window": {
-      "start": "2026-12-15T15:00:00Z",
-      "end": "2026-12-15T21:00:00Z",
-      "basis": "Outward-rounded UTC creation hours; successful completed attempts with matching Actions and gh-aw summary identity, a safe-output receipt and matching v1 UAS safe-output results."
+      "start": "2026-12-17T02:00:00Z",
+      "end": "2026-12-17T13:00:00Z",
+      "basis": "Matched summary, provider and v1 UAS cohort in pr-publication-count.json."
     },
-    "sample_size": 0
+    "sample_size": 0,
+    "notes": "No eligible PR publication timestamp."
   }
 }

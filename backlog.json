@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "50015449325",
+  "run_id": "50058336671",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "Calibrated successful historical UAS cache-write tokens; prefer an API-surface feature next. Remaining workload exposure mismatch is tracked separately.",
+  "last_kind": "api-surface",
+  "notes": "Added the bounded historical PR list for the permission probe. Prefer a UAS realism feature next; keep PR publication calibration blocked pending exposed cohorts.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -537,11 +537,11 @@
       "id": "repository-pull-list",
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/pulls",
-      "status": "todo",
+      "status": "done",
       "priority": 50,
-      "evidence": "Prior proposal is not present in the recorded base. History detail exists but history list still returns 404 for the per_page=1 permission probe. Preserve previous proposed PR metadata; check its status before retrying.",
-      "pr": "[simulator-realism] List historical safe-output pull requests in the simulator",
-      "run_id": "49645939720",
+      "evidence": "Permission probe now succeeds. All 510/510 PRs across 12,000 seeded runs match detail bytes and the same count/delay quantiles. No real publication rate or delay is estimable from the unexposed cohort.",
+      "pr": "[simulator-realism] Serve paginated historical pull requests in the simulator",
+      "run_id": "50058336671",
       "outcome": "proposed"
     },
     {
@@ -789,9 +789,9 @@
       "title": "Validate PR publication probability by workflow cohort",
       "status": "blocked",
       "priority": 82,
-      "evidence": "0 deliveries across 77 eligible successes (53 retained + 24 new); one-sided exact 95% upper bound 3.8% under independence. Synthetic p95=1 vs observed 0. Need representative PR-capable cohorts before retuning a boundary estimate.",
+      "evidence": "Fresh 56 matched successes had zero PR requests and zero publications; retained 77 receipt-backed successes also had zero publications. Simulated p95 is 1 vs observed 0. Need PR-capable cohorts before retuning.",
       "pr": null,
-      "run_id": "49645939720",
+      "run_id": "50058336671",
       "outcome": "blocked"
     },
     {
@@ -1643,6 +1643,16 @@
       "evidence": "At ordinal 3–4, p95 was 10,378 tokens (n=40) vs 13,875 simulated after the fit. Repeat with independent cohorts before adjusting the sparse early tail.",
       "pr": null,
       "run_id": "50015449325"
+    },
+    {
+      "id": "repository-pull-list-general",
+      "kind": "api-surface",
+      "title": "Extend repository pull request listing beyond historical safe outputs",
+      "status": "todo",
+      "priority": 44,
+      "evidence": "Page and conditional-read the synthetic open publications now. Ordinary PRs, head/base filters and later dispositions require a consumer and separate evidence.",
+      "pr": null,
+      "run_id": "50058336671"
     }
   ]
 }

@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "6e6e6b0b2ecac9c439d23f676d3b23b6ad97bda4",
-  "run_id": "50015449325",
+  "source_sha": "614335adcdb95a16c8398dc947d38f69b47f7dea",
+  "run_id": "50058336671",
   "outcome": "proposed",
-  "scan": "Compared 11 commits from the previous inventory SHA with the read-only compare API. Reviewed native collection projections, CLI relay, and changed historical routes. The bounded issue list is now in the base; ordinary issues and additional filters remain partial. The pull-list permission probe still has no list handler. No newly consumed route; this proposal changes one usage payload field only.",
+  "scan": "Compared 3 commits from the previous inventory SHA with the GitHub read-only compare API and checked the current hosted permission probe and historical routes. Only UAS cache-write files changed among the watched consumer and simulator paths. The base PR list returned 404; this proposal provides the bounded list. Other query and payload gaps are unchanged.",
   "common_http": {
     "faults": [
       "healthy",
@@ -21,7 +21,7 @@
       "Retry-After"
     ],
     "pagination": "History next Link on multi-page repository, run, job and artifact lists, retaining the Enterprise API prefix. Date and revision filters precede run paging; artifact name precedes artifact paging.",
-    "conditional_requests": "Ingestion repository, issue, and PR detail support response-derived ETags and bodyless 304 for matching If-None-Match (including weak/list/wildcard). Common quota and fault windows apply. The historical default-branch Git ref uses the same conditional JSON behavior. Proposed direct workflow run detail also supports ETag/304. Proposed attempt job pages use the same response ETags and conditional GET behavior. Historical artifact listings use ETags and the redirect storage endpoint serves ZIP content with ETags; the no-store redirect has no ETag. Historical Git commit objects now support strong ETags and bodyless conditional 304 under the same middleware. Repository installation lookup shares the same conditional GET behavior and core repo quota. Historical Git trees support body-derived ETags and bodyless conditional 304 under the same middleware. Proposed usage artifact detail uses the same strong conditional JSON under the shared fault/quota middleware. Historical Git blob raw and JSON representations have distinct strong ETags and Vary: Accept. Exact historical attempt GET now uses the same byte representation and ETag as direct run detail. Proposed attempt log ZIP supports strong conditional GET in both modes; the no-store 302 has no ETag. Proposed applied safe-output receipts support conditional list/detail, direct ZIP and separate storage ZIP; no-store redirects have no ETag. Historical job logs use strong ETags and bodyless conditional 304 for direct and storage text; the opt-in quota-metered 302 is no-store and has no validator. Historical workflow details return strong ETags and bodyless conditional 304 for either selector. The built-in latest stable compiler release supports strong ETag and bodyless 304. Repository-wide Actions run pages now use the same body-derived ETag and bodyless 304 as workflow pages."
+    "conditional_requests": "Ingestion repository, issue, and PR detail support response-derived ETags and bodyless 304 for matching If-None-Match (including weak/list/wildcard). Common quota and fault windows apply. The historical default-branch Git ref uses the same conditional JSON behavior. Proposed direct workflow run detail also supports ETag/304. Proposed attempt job pages use the same response ETags and conditional GET behavior. Historical artifact listings use ETags and the redirect storage endpoint serves ZIP content with ETags; the no-store redirect has no ETag. Historical Git commit objects now support strong ETags and bodyless conditional 304 under the same middleware. Repository installation lookup shares the same conditional GET behavior and core repo quota. Historical Git trees support body-derived ETags and bodyless conditional 304 under the same middleware. Proposed usage artifact detail uses the same strong conditional JSON under the shared fault/quota middleware. Historical Git blob raw and JSON representations have distinct strong ETags and Vary: Accept. Exact historical attempt GET now uses the same byte representation and ETag as direct run detail. Proposed attempt log ZIP supports strong conditional GET in both modes; the no-store 302 has no ETag. Proposed applied safe-output receipts support conditional list/detail, direct ZIP and separate storage ZIP; no-store redirects have no ETag. Historical job logs use strong ETags and bodyless conditional 304 for direct and storage text; the opt-in quota-metered 302 is no-store and has no validator. Historical workflow details return strong ETags and bodyless conditional 304 for either selector. The built-in latest stable compiler release supports strong ETag and bodyless 304. Repository-wide Actions run pages now use the same body-derived ETag and bodyless 304 as workflow pages. Historical safe-output PR list pages share strong response ETags, bodyless 304, Link and the existing fault/quota path."
   },
   "entries": [
     {
@@ -516,20 +516,21 @@
       ],
       "simulator_sources": [
         "server/internal/simulator/api.go",
-        "server/internal/simulator/history_issue_list.go",
+        "server/internal/simulator/history_safe_output_list.go",
         "server/internal/simulator/history_safe_output.go"
       ]
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/pulls",
-      "status": "missing",
+      "status": "partial",
       "consuming_sources": [
         "server/internal/server/actions_auth.go"
       ],
-      "coverage": "At recorded base the historical route requires a numeric resource component and returns 404 for the list, including the per_page=1 permission probe. A previous proposal is not in this checkout; pagination and conditional ETags for list are not served.",
-      "backlog_id": "repository-pull-list",
+      "coverage": "Pages existing historical same-repository safe-output PR publications, with byte-equivalent detail objects. Supports per_page (default 30, max 100), page, state=open/all/closed (closed empty), sort=created/updated, direction, Enterprise next Link, conditional ETag/304 and shared core quotas and scenario faults. Unsupported filters and methods fail explicitly; no ordinary PR history, head/base projection or filtering, popularity/long-running sort, or merge/closure state.",
+      "backlog_id": "repository-pull-list-general",
       "simulator_sources": [
         "server/internal/simulator/api.go",
+        "server/internal/simulator/history_safe_output_list.go",
         "server/internal/simulator/history_safe_output.go"
       ]
     },
