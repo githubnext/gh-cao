@@ -91,8 +91,9 @@ They are revoked after precompute, including on failure. Credentials stay in
 Actions execution wiring, never in `cao.json`, dispatch inputs or artifacts.
 For App-auth orchestrators, the later agent read token is scoped to the exact
 `candidate_repositories` in precompute; workers remain scoped to their single
-dispatched target. Because one installation token can cover only one owner, a
-mixed-owner candidate batch fails closed instead of minting a partial token.
+dispatched target. Empty candidate sets skip App-token creation; because one
+installation token can cover only one owner, a mixed-owner candidate batch
+fails closed instead of minting a partial token.
 
 Owner-wide discovery is not supported by this pre-activation credential path.
 Provide an explicit in-scope `target_repo` or commit exact enrollment. A

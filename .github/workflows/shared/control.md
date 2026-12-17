@@ -582,26 +582,32 @@ jobs:
             }
             fullNames = precompute.candidate_repositories.map(candidate => candidate?.full_name);
             if (fullNames.length === 0) {
-              throw new Error("No admitted candidates; refusing to mint an orchestrator read App token.");
-            }
-            if (fullNames.length > 500) {
+              owner = "";
+              repositories = "";
+              console.log(`[cao] ${JSON.stringify({
+                decision: "orchestrator-read-scope",
+                outcome: "skipped",
+                reason: "no-admitted-candidates",
+                repository_count: 0,
+              })}`);
+            } else if (fullNames.length > 500) {
               throw new Error("Orchestrator candidate scope exceeds the GitHub App token limit of 500 repositories; refusing to mint a partial token.");
-            }
-            if (fullNames.some(repository => typeof repository !== "string" || !repositoryPattern.test(repository))) {
+            } else if (fullNames.some(repository => typeof repository !== "string" || !repositoryPattern.test(repository))) {
               throw new Error("Orchestrator precompute contains an invalid candidate repository; refusing to mint a read App token.");
+            } else {
+              const owners = new Set(fullNames.map(repository => repository.split("/")[0].toLowerCase()));
+              if (owners.size !== 1) {
+                throw new Error("Orchestrator App read tokens support one candidate owner per batch; refusing to mint a partial token.");
+              }
+              owner = fullNames[0].split("/")[0];
+              repositories = fullNames.map(repository => repository.split("/")[1]).join(",");
+              console.log(`[cao] ${JSON.stringify({
+                decision: "orchestrator-read-scope",
+                outcome: "resolved",
+                source: "precompute-candidates",
+                repository_count: fullNames.length,
+              })}`);
             }
-            const owners = new Set(fullNames.map(repository => repository.split("/")[0].toLowerCase()));
-            if (owners.size !== 1) {
-              throw new Error("Orchestrator App read tokens support one candidate owner per batch; refusing to mint a partial token.");
-            }
-            owner = fullNames[0].split("/")[0];
-            repositories = fullNames.map(repository => repository.split("/")[1]).join(",");
-            console.log(`[cao] ${JSON.stringify({
-              decision: "orchestrator-read-scope",
-              outcome: "resolved",
-              source: "precompute-candidates",
-              repository_count: fullNames.length,
-            })}`);
           } else {
             const repository = process.env.CAO_READ_REPOSITORY || "";
             if (!repositoryPattern.test(repository)) {
@@ -615,6 +621,7 @@ jobs:
             `owner=${owner}`,
             `repositories=${repositories}`,
             `full_name=${fullNames.join(",")}`,
+            `candidate_count=${fullNames.length}`,
             "",
           ].join("\n"));
           EOF
@@ -625,7 +632,7 @@ jobs:
           CAO_GITHUB_TOOLS: ${{ github.aw.import-inputs.github_tools }}
           CAO_GITHUB_APP_ID: ${{ (vars.GH_AW_GITHUB_AUTH_MODE == 'app' || vars.GH_AW_GITHUB_AUTH_MODE == '') && vars.GH_AW_GITHUB_READ_APP_ID || '' }}
           CAO_GITHUB_APP_PRIVATE_KEY: ${{ (vars.GH_AW_GITHUB_AUTH_MODE == 'app' || vars.GH_AW_GITHUB_AUTH_MODE == '') && secrets.GH_AW_GITHUB_READ_APP_PRIVATE_KEY || '' }}
-        if: ${{ env.CAO_SELF_CAMPAIGN != 'true' && env.CAO_GITHUB_TOOLS == 'true' && env.CAO_GITHUB_APP_ID != '' && env.CAO_GITHUB_APP_PRIVATE_KEY != '' }}
+        if: ${{ env.CAO_SELF_CAMPAIGN != 'true' && env.CAO_GITHUB_TOOLS == 'true' && env.CAO_GITHUB_APP_ID != '' && env.CAO_GITHUB_APP_PRIVATE_KEY != '' && steps.cao_target_read_scope.outputs.repositories != '' }}
         uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
         with:
           client-id: ${{ (vars.GH_AW_GITHUB_AUTH_MODE == 'app' || vars.GH_AW_GITHUB_AUTH_MODE == '') && vars.GH_AW_GITHUB_READ_APP_ID || '' }}
@@ -649,10 +656,19 @@ jobs:
         if: ${{ github.aw.import-inputs.github_tools }}
         env:
           CAO_AUTH_MODE: ${{ env.CAO_SELF_CAMPAIGN == 'true' && 'workflow-token' || vars.GH_AW_GITHUB_AUTH_MODE }}
+          CAO_READ_SCOPE_EMPTY: ${{ steps.cao_target_read_scope.outputs.candidate_count == '0' }}
+          CAO_READ_APP_ENABLED: ${{ (vars.GH_AW_GITHUB_AUTH_MODE == 'app' || vars.GH_AW_GITHUB_AUTH_MODE == '') && vars.GH_AW_GITHUB_READ_APP_ID != '' && secrets.GH_AW_GITHUB_READ_APP_PRIVATE_KEY != '' }}
+          CAO_ROLE: ${{ env.CAO_ROLE }}
+          CAO_SELF_CAMPAIGN: ${{ env.CAO_SELF_CAMPAIGN }}
           CAO_TARGET_READ_TOKEN: ${{ env.CAO_SELF_CAMPAIGN == 'true' && github.token || env.CAO_SELF_CAMPAIGN != 'true' && (steps.cao_target_read_app_token.outputs.token || vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_READ_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_READ_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_TOKEN || (vars.GH_AW_GITHUB_AUTH_MODE == '' || vars.GH_AW_GITHUB_AUTH_MODE == 'workflow-token') && secrets.GITHUB_TOKEN) }}
         run: |
           set -euo pipefail
           if [[ -z "$CAO_TARGET_READ_TOKEN" ]]; then
+            if [[ "$CAO_ROLE" == "orchestrator" && "$CAO_READ_APP_ENABLED" == "true" && "$CAO_SELF_CAMPAIGN" != "true" && "$CAO_READ_SCOPE_EMPTY" == "true" ]]; then
+              echo "[cao] {\"decision\":\"orchestrator-read-credential\",\"outcome\":\"skipped\",\"reason\":\"no-admitted-candidates\"}"
+              echo "token=" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
             echo "No $CAO_AUTH_MODE read credential is configured for ${TARGET_REPO:-the CAO read scope}" >&2
             exit 1
           fi

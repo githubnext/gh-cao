@@ -219,15 +219,35 @@ test("non-App orchestrator modes retain the control-repository read scope", () =
   assert.match(result.outputs, /^repositories=control$/m);
 });
 
-test("orchestrator App scope fails closed for empty or mixed-owner candidate sets", () => {
+test("empty App-auth orchestrator batches skip token minting and keep no-op credential resolution", () => {
+  const orchestrator = controlledWorkflows.find(({ name }) => name === "dependabot.md");
+  const scope = agentStep(orchestrator.lock, "cao_target_read_scope");
+  const appToken = agentStep(orchestrator.lock, "cao_target_read_app_token");
+  const credential = agentStep(orchestrator.lock, "cao_target_read_credential");
+  const result = runReadScope(scope, {
+    role: "orchestrator",
+    appEnabled: true,
+    readRepository: "acme/control",
+    precompute: {
+      authorized: true,
+      control_role: "orchestrator",
+      candidate_repositories: [],
+    },
+  });
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.outputs, /^repositories=$/m);
+  assert.match(result.outputs, /^candidate_count=0$/m);
+  assert.match(appToken.if, /steps\.cao_target_read_scope\.outputs\.repositories != ''/);
+  assert.match(credential.env.CAO_READ_SCOPE_EMPTY, /steps\.cao_target_read_scope\.outputs\.candidate_count == '0'/);
+  assert.match(credential.run, /reason.*no-admitted-candidates/);
+});
+
+test("orchestrator App scope fails closed for mixed-owner and over-limit candidate sets", () => {
   const orchestrator = controlledWorkflows.find(({ name }) => name === "dependabot.md");
   const scope = agentStep(orchestrator.lock, "cao_target_read_scope");
   for (const { candidates, reason } of [
-    { candidates: [], reason: /No admitted candidates/ },
-    {
-      candidates: [{ full_name: "acme/target" }, { full_name: "other/target" }],
-      reason: /one candidate owner/,
-    },
+    { candidates: [{ full_name: "acme/target" }, { full_name: "other/target" }], reason: /one candidate owner/ },
     {
       candidates: Array.from({ length: 501 }, (_, index) => ({
         full_name: `acme/repo-${String(index).padStart(3, "0")}`,
