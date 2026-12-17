@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "model-routing-rollout-mode-filter-ignored-by-routing-views",
+  "area": "model-routing",
+  "task": "On Model routing deselect review and unknown in the header rollout-mode control (Live only) and read the weekly cost chart and How models were chosen",
+  "persona": "FinOps engineer narrowing routing cost to live-mode runs",
+  "expected": "Routing views follow the selected rollout modes or show an honest empty state",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "routing-rollout-mode-filter",
+    "path": "header-mode-checkboxes-on-model-routing",
+    "data_condition": "live-only-all-runs-unknown-mode"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "model-routing-repository-filter-empty-state",
+  "status": "active",
+  "created_run_id": "50160991344",
+  "runs": [
+    {
+      "run_id": "50160991344",
+      "source_sha": "556717cb0f3a4788b4ccd591da0241f9f3c0e051",
+      "evaluated_at": "2026-12-17-21-50-00",
+      "outcome": "blocked",
+      "note": "Live-only leaves all panels at 84 runs; routing queries derive from audits (no rollout-mode field), fragment model-routing.json outside allowed-files; repo/workflow filters and empty states OK; no error spans besides rate-limiter 503 noise."
+    }
+  ]
+}
