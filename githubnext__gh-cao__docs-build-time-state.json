@@ -1,7 +1,7 @@
 {
   "note": "Small state record for the docs-build-time investigator. The large history file githubnext__gh-cao__docs-build-time-suggestions.json is kept unchanged because rewriting its single-line JSON exceeded the repo-memory push patch limit. Read this file first for next_category; it supersedes next_category in the history file.",
   "source_sha": "1572959",
-  "next_category": "Astro documentation generation",
+  "next_category": "reusable dashboard generation",
   "categories_order": [
     "dependency installation and caching",
     "Astro documentation generation",
@@ -10,13 +10,11 @@
     "scheduling, concurrency, and avoidable rebuilds"
   ],
   "latest_evaluation": {
-    "evaluated_at": "2026-12-17T16:37:12Z",
-    "worker_run_id": "50101633801",
-    "correlation_id": "50100471249-6346",
-    "category": "dependency installation and caching",
+    "evaluated_at": "2026-12-17T16:52:43Z",
+    "worker_run_id": "50105788097",
+    "correlation_id": "50104624171-6347",
+    "category": "Astro documentation generation",
     "evidence_run_ids": [
-      "50058422966",
-      "50058142249",
       "50011966387",
       "50011441510",
       "49983551714",
@@ -31,39 +29,14 @@
       "49637862234",
       "49633148808",
       "49633078400",
-      "49485414627"
+      "49485414627",
+      "50058142249",
+      "50058422966"
     ],
     "suggestion_fingerprint": null,
-    "outcome": "complete, not actionable (dependency installation and caching, unchanged verdict); window 50058422966..49485414627 = latest 20 completed docs.yml runs (17 success; cancelled 50011718059, 50011541257 and failed 49726281336 excluded and disclosed; 49485229220 outside the 20); source 1572959 = HEAD 15729591, docs.yml blob b6ae38c unchanged; live jobs API re-read of all 20 window runs at 16:33Z (16 of 17 rows already stored; re-read redundant, disclosed; no ETag header returned, no conditional request); queue median 4 s p90 638 (latency only); exec median 647 s p90 721 (n 17); dependency phase (setup-node 3 + install 12 + post-node 0 + setup-go 9 + Playwright 38 + post-setup-go 2) median 63 s p90 76 = 9.7 pct of exec median; 60 s gate unmet and 97.0 s 15 pct gate unmet; Playwright median 38 s is the largest item and bounds browser-cache saving below 60 s; exact-key hit on root lock hashFiles b43f8e33 (live entry created 2026-12-09T11:03:23Z) with 0 s post-save steps; stored dependency_window rows match fresh job data (136 values, 2 differ by 4 s); OPEN #22341 is capture-gate topic, not dependency; no create_issue; noop"
+    "outcome": "complete, not actionable (Astro documentation generation, unchanged verdict); window 50058422966..49485414627 = latest 20 completed docs.yml runs (17 success; cancelled 50011718059, 50011541257 and failed 49726281336 excluded; 49485229220 outside the 20); live gh run list at 16:52Z matches window, no queued or in-progress run; source 1572959 = HEAD 15729591, docs.yml blob b6ae38c and build inputs unchanged (empty diff); stored immutable Jobs rows reused, no job re-read; Build documentation median 21 s p90 24 n 17 = 3.25 pct of exec median 647 s (per-run 2.9-3.6 pct); 60 s gate and 97.05 s 15 pct gate unmet even if the whole step were removed; step covers architecture:validate, astro build, validate-agent-docs and agent-docs-discovery test; no create_issue; noop"
   },
   "recent_evaluations": [
-    {
-      "evaluated_at": "2026-12-17T13:37:09Z",
-      "worker_run_id": "50064933095",
-      "correlation_id": "50063665271-6337",
-      "category": "Astro documentation generation",
-      "evidence_run_ids": [
-        "50058422966",
-        "50058142249",
-        "50011966387",
-        "50011441510",
-        "49983551714",
-        "49864955540",
-        "49798997121",
-        "49798932164",
-        "49742052699",
-        "49741296421",
-        "49734913239",
-        "49690785747",
-        "49674903925",
-        "49637862234",
-        "49633148808",
-        "49633078400",
-        "49485414627"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (Astro documentation generation, unchanged verdict); window 50058422966..49485414627 = latest 20 completed docs.yml runs (17 success; cancelled 50011718059, 50011541257 and failed 49726281336 excluded and disclosed); source 1572959 = HEAD = source_sha (unchanged); docs.yml blob b6ae38c unchanged; one live gh run list matches the window IDs and head SHAs; Build documentation step (docs:build = architecture:validate + astro build + validate-agent-docs + agent-docs-discovery test) median 21 s p90 24 n 17 = 3.25 pct of exec median 647 s; hard bound: removing the whole step saves at most 21 s, below the 60 s and 97.05 s (15 pct) gates regardless of composition; pre-bd7ffc8 median 14 s so architecture:validate added about 5-8 s, a correctness gate, not a speed target; Astro-only split unmeasured (job logs 403 DIFC); Astro output embeds PUBLIC_PAGES_BUILD_COMMIT so dist cannot be reused across commits; docs-media gate serves dist via astro preview, no second Astro build; no create_issue; noop; next_category advanced to reusable dashboard generation"
-    },
     {
       "evaluated_at": "2026-12-17T13:50:33Z",
       "worker_run_id": "50067824171",
@@ -303,6 +276,33 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (dependency installation and caching, unchanged verdict); window 50058422966..49485414627 = latest 20 completed docs.yml runs (17 success; cancelled 50011718059, 50011541257 and failed 49726281336 excluded and disclosed; 49485229220 outside the 20); source 1572959 = HEAD 15729591, docs.yml blob b6ae38c unchanged; live jobs API re-read of all 20 window runs at 16:33Z (16 of 17 rows already stored; re-read redundant, disclosed; no ETag header returned, no conditional request); queue median 4 s p90 638 (latency only); exec median 647 s p90 721 (n 17); dependency phase (setup-node 3 + install 12 + post-node 0 + setup-go 9 + Playwright 38 + post-setup-go 2) median 63 s p90 76 = 9.7 pct of exec median; 60 s gate unmet and 97.0 s 15 pct gate unmet; Playwright median 38 s is the largest item and bounds browser-cache saving below 60 s; exact-key hit on root lock hashFiles b43f8e33 (live entry created 2026-12-09T11:03:23Z) with 0 s post-save steps; stored dependency_window rows match fresh job data (136 values, 2 differ by 4 s); OPEN #22341 is capture-gate topic, not dependency; no create_issue; noop"
+    },
+    {
+      "evaluated_at": "2026-12-17T16:52:43Z",
+      "worker_run_id": "50105788097",
+      "correlation_id": "50104624171-6347",
+      "category": "Astro documentation generation",
+      "evidence_run_ids": [
+        "50011966387",
+        "50011441510",
+        "49983551714",
+        "49864955540",
+        "49798997121",
+        "49798932164",
+        "49742052699",
+        "49741296421",
+        "49734913239",
+        "49690785747",
+        "49674903925",
+        "49637862234",
+        "49633148808",
+        "49633078400",
+        "49485414627",
+        "50058142249",
+        "50058422966"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (Astro documentation generation, unchanged verdict); window 50058422966..49485414627 = latest 20 completed docs.yml runs (17 success; cancelled 50011718059, 50011541257 and failed 49726281336 excluded; 49485229220 outside the 20); live gh run list at 16:52Z matches window, no queued or in-progress run; source 1572959 = HEAD 15729591, docs.yml blob b6ae38c and build inputs unchanged (empty diff); stored immutable Jobs rows reused, no job re-read; Build documentation median 21 s p90 24 n 17 = 3.25 pct of exec median 647 s (per-run 2.9-3.6 pct); 60 s gate and 97.05 s 15 pct gate unmet even if the whole step were removed; step covers architecture:validate, astro build, validate-agent-docs and agent-docs-discovery test; no create_issue; noop"
     }
   ],
   "watch": [
@@ -701,9 +701,9 @@
     "verdict": "not actionable (unchanged): dependency phase median 63 s = 9.7 pct of exec median 647 s; Playwright 38 s bounds browser-cache saving below 60 s gate; 97.0 s gate unmet; exact-key cache hit verified via gh cache list and hashFiles b43f8e33"
   },
   "astro_category_last_checked": {
-    "evaluated_at": "2026-12-17T15:17:00Z",
-    "worker_run_id": "50085339476",
-    "correlation_id": "50084404719-6342",
+    "evaluated_at": "2026-12-17T16:52:43Z",
+    "worker_run_id": "50105788097",
+    "correlation_id": "50104624171-6347",
     "source_sha": "1572959",
     "result": "complete, not actionable (unchanged verdict): 17-success window 50058422966..49485414627; Build documentation median 21 s (p90 24, n 17) = 3.25 pct of exec median 647 s; 60 s and 97.05 s gates unmet even with full step removal; no create_issue"
   },
