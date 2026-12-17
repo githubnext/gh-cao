@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "runs-table-load-more-keyboard-focus",
+  "area": "runs",
+  "task": "On Runs Table, tab to Load more rows and press Enter repeatedly to page through all retained runs using only the keyboard",
+  "persona": "Keyboard-only on-call engineer",
+  "expected": "Rows load and focus stays on the Load more rows button so Enter can be pressed again",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "load-more-button-focus",
+    "path": "runs-cards-to-table-keyboard-load-more",
+    "data_condition": "lazy-list-partially-loaded-keyboard"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "runs-table-sort-then-load-more",
+  "status": "active",
+  "created_run_id": "50030827053",
+  "runs": [
+    {
+      "run_id": "50030827053",
+      "source_sha": "6e6e6b0b2ecac9c439d23f676d3b23b6ad97bda4",
+      "evaluated_at": "2026-12-17-10-55-00",
+      "outcome": "fixed",
+      "note": "Focus dropped to BODY after Load more (button disabled during load); restore focus in table-region.js; verified 50/75 rows keep focus; unit test added."
+    }
+  ]
+}

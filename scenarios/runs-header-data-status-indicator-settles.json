@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-14-18-55-00",
       "outcome": "fixed",
       "note": "Indicator stuck on Refreshing after remote refresh completed; derived phase from shared dashboardDataStatus; verified Current after restart; unit tests added."
+    },
+    {
+      "run_id": "50030827053",
+      "source_sha": "6e6e6b0b2ecac9c439d23f676d3b23b6ad97bda4",
+      "evaluated_at": "2026-12-17-10-55-00",
+      "outcome": "pass",
+      "note": "Replay: indicator reads current/idle after load; fix held; no error spans."
     }
   ]
 }
