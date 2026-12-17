@@ -6,7 +6,7 @@ import { createFactoryScope } from './factory-elements.js';
 import { observeLoadMoreBoundary } from './ui-primitives.js';
 
 const debug = createDebug('card-list-pagination');
-/** @type {WeakMap<HTMLElement, (count: number) => Promise<void>>} */
+/** @type {WeakMap<HTMLElement, (count: number) => Promise<number>>} */
 const restorers = new WeakMap();
 /** @type {WeakMap<HTMLElement, { top: number, bottom: boolean, changed: boolean }>} */
 const restoringScroll = new WeakMap();
@@ -127,6 +127,7 @@ export function enableCardListPagination(section, { rows, renderItems, continuat
       await loadMore();
       if (progress.get().count === previous) break;
     }
+    return progress.get().count;
   });
   scope.signal.addEventListener('abort', () => {
     observer?.disconnect();
@@ -139,8 +140,10 @@ export function enableCardListPagination(section, { rows, renderItems, continuat
         await fetchNext();
       }
       if (total !== undefined && buffer.length !== total) {
+        debug({ event: 'collect-all', status: 'count-mismatch', collected: buffer.length, total });
         throw new Error('The complete query result count changed. Refresh the list before selecting all.');
       }
+      debug({ event: 'collect-all', status: 'complete', collected: buffer.length });
       return [...buffer];
     }
   };
@@ -177,7 +180,8 @@ export function restoreCardListPagination(previous, replacement) {
       restoringScroll.set(next, saved);
       const onScroll = () => { saved.changed = true; saved.bottom = scrolledToBoundary(list); };
       list.addEventListener('scroll', onScroll);
-      void restore(count).then(() => {
+      void restore(count).then((renderedCount) => {
+        debug({ event: 'restore-finished', restoreCount: count, rendered: renderedCount, restored: renderedCount >= count });
         if (restoringScroll.get(next) === saved && next.isConnected && (!saved.changed || saved.bottom)) {
           list.scrollTop = saved.bottom ? list.scrollHeight : saved.top;
         }
