@@ -71,12 +71,13 @@ Example: the Repository maintenance (`#page-maintenance`) view filters `upgrade-
 Use `dashboard/site/src/reactive.js` for state-driven updates:
 
 - `state` owns mutable local state; use its functional setter when the next value depends on the current value.
-- `derived` computes values from reactive dependencies. Dispose it when its owner is removed.
+- `derived` computes values from reactive dependencies. Pass `{ signal }` so it stops with its owner's lifetime, as `refresh-error.js` and `first-load-overlay.js` do; otherwise call `dispose()` when the owner is removed.
 - `effect` performs the smallest DOM update needed from reactive state. Stop the handle when work is complete or the owner is removed.
 - `render(root, update, { signal }?)` renders reactive output into an isolated shadow tree and morphs it into an owned root with the fewest mutations, preserving focus, scroll position, and control state without hand-written diffing. Prefer it over a raw `effect` plus `replaceChildren` whenever a component's entire visible output is a function of its reactive state, as in `dashboard/site/src/components/animated-number.js`, `factory-station.js`, and `factory-header.js`.
 - `onCleanup` removes listeners, observers, timers, and other resources created by an effect.
 - `batch` groups related writes so dependents observe one consistent final state.
 - `untracked` reads reactive state without registering it as a dependency of the running effect. Use it for incidental bookkeeping reads, not to hide dependencies needed for updates.
+- Read an element's declared sources through `bindFactorySources(context.sources, names, context)` from `dashboard/site/src/components/factory-elements.js`. Each binding exposes reactive `rows()`, `source()`, `pending()`, `empty()`, and `unavailable()` accessors backed by the worker-query source store, so a render function or effect re-runs when a result changes. Do not reshape those rows in the element; `renderFactoryElement` wraps this binding and scope for factory-style elements.
 - Pass an `AbortSignal` to effects whose lifetime follows a page, view, request, or asynchronous operation. Use `createFactoryScope()` from `dashboard/site/src/components/factory-elements.js` to obtain that signal and bind it to detachment of an owned root instead of writing a bespoke `MutationObserver`/`wasConnected` pair; every new element should stop its effects and requests once its root leaves the document.
 - Use stable keyed rendering from `dashboard/site/src/dom.js` for changing collections; do not rebuild an entire view when only state or list membership changed.
 - Do not put source derivation, querying, or business rules in effects. Perform those operations in Dashboard Language or the data worker and react only to their results.
