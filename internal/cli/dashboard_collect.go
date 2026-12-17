@@ -108,6 +108,7 @@ func collectDashboard(ctx context.Context, repositories []string, cache string, 
 	}
 	previous := maps.Clone(state.Cursors)
 	previousRepo := state.NextRepo
+	passStarted := false
 	state.Status, state.Message = "collecting", "Discovering retained history and collecting available artifacts; coverage remains partial."
 	state.NextAt = ""
 	state.summarize(repositories, now.Add(-options.window), now, options.window)
@@ -128,6 +129,10 @@ func collectDashboard(ctx context.Context, repositories []string, cache string, 
 				if state.Remaining != nil && *state.Remaining <= state.Reserve {
 					state.NextAt = state.ResetAt
 				}
+			} else if passStarted && ctx.Err() == nil && len(repositories) > 1 {
+				// Retry this repository on the next rotation without losing its history
+				// checkpoint or blocking the remaining repositories behind it.
+				state.NextRepo = (previousRepo%len(repositories) + 1) % len(repositories)
 			}
 		}
 		nowDefer := time.Now().UTC()
@@ -148,6 +153,7 @@ func collectDashboard(ctx context.Context, repositories []string, cache string, 
 	if err != nil {
 		return nil, err
 	}
+	passStarted = true
 	metadata, err = collectDashboardPass(ctx, repositories, cache, options, budget, logs, &state, now)
 	return metadata, err
 }
