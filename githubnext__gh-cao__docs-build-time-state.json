@@ -1,7 +1,7 @@
 {
   "note": "Small state record for the docs-build-time investigator. The large history file githubnext__gh-cao__docs-build-time-suggestions.json is kept unchanged because rewriting its single-line JSON exceeded the repo-memory push patch limit. Read this file first for next_category; it supersedes next_category in the history file.",
   "source_sha": "1572959",
-  "next_category": "scheduling, concurrency, and avoidable rebuilds",
+  "next_category": "dependency installation and caching",
   "categories_order": [
     "dependency installation and caching",
     "Astro documentation generation",
@@ -10,10 +10,10 @@
     "scheduling, concurrency, and avoidable rebuilds"
   ],
   "latest_evaluation": {
-    "evaluated_at": "2026-12-17T15:52:00Z",
-    "worker_run_id": "50093156613",
-    "correlation_id": "50092037397-6344",
-    "category": "artifact transfer and Pages packaging",
+    "evaluated_at": "2026-12-17T16:16:31Z",
+    "worker_run_id": "50098137108",
+    "correlation_id": "50097040433-6345",
+    "category": "scheduling, concurrency, and avoidable rebuilds",
     "evidence_run_ids": [
       "50058422966",
       "50058142249",
@@ -33,36 +33,10 @@
       "49633078400",
       "49485414627"
     ],
-    "outcome": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict); 17-success window 50058422966..49485414627 = latest 20 completed docs.yml runs (cancelled 50011718059, 50011541257 and failed 49726281336 excluded and disclosed; 49485229220 is outside the 20); removable transfer median 8 s (p90 10, max 13) = 1.24 pct of exec median 647 s; with evidence upload median 18 s = 2.78 pct; 60 s and 97.05 s gates unmet even if all removable work and evidence upload vanished; Deploy Pages (GitHub-managed) median 7 s, single 66 s tail on 49798997121 not a driver; source 1572959 = HEAD = source_sha; docs.yml blob b6ae38c unchanged; no queued or in-progress docs.yml run; no create_issue; noop",
+    "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, unchanged verdict); source 1572959 = HEAD = source_sha; docs.yml blob b6ae38c unchanged; window 50058422966..49485414627 = latest 20 completed docs.yml runs (17 success; cancelled 50011718059, 50011541257 and failed 49726281336 excluded and disclosed; 49485229220 outside the 20); live gh run list at 16:16Z: no in-progress run; one queued entry 37642403569 is the stale workflow_run record (created 2026-10-07, 0 jobs listed, outside window); queue median 4 s, p90 638 s (latency only; 6 of 17 waits over 60 s serialized behind documentation-pages group); exec median 647 s, p90 721 (n 17); 60 s and 97.05 s gates unmet; 0 avoidable pushes (50058142249 and 50058422966 touch only dashboard/site/src and test files, build-consumed); cancel-in-progress re-rejected (freshness; no median exec saving); OPEN #22341 not re-proposed; no create_issue; noop",
     "suggestion_fingerprint": null
   },
   "recent_evaluations": [
-    {
-      "evaluated_at": "2026-12-17T12:53:11Z",
-      "worker_run_id": "50056433761",
-      "correlation_id": "50055682497-6335",
-      "category": "scheduling, concurrency, and avoidable rebuilds",
-      "evidence_run_ids": [
-        "50011966387",
-        "50011441510",
-        "49983551714",
-        "49864955540",
-        "49798997121",
-        "49798932164",
-        "49742052699",
-        "49741296421",
-        "49734913239",
-        "49690785747",
-        "49674903925",
-        "49637862234",
-        "49633148808",
-        "49633078400",
-        "49485414627",
-        "49485087038"
-      ],
-      "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, unchanged verdict); window 50011966387..49485087038 = latest 20 completed docs.yml runs (16 success; cancelled 50011718059, 50011541257, 49485229220 and failed 49726281336 excluded and disclosed); live gh run list at 2026-12-17T12:53:11Z: no queued or in-progress run (stale workflow_run 37642403569 outside window); source 6e6e6b0 = HEAD = source_sha; stored run_timings recomputed locally (no new job reads): queue median 4 s, p90 638 s, 5 of 16 over 60 s (latency only, serialized behind documentation-pages group); exec median 674 s, p90 721 s; 60 s and 101.1 s (15 pct) gates unmet; 0 avoidable push heads (58ddf37, f565b8c build-consumed; 6e6e6b0 outside trigger paths); schedule 49983551714 rebuild of ea68307 is the intentional synthetic-date refresh; cancel-in-progress re-rejected (freshness and deploy safety; median saving 0 s); OPEN #22341 not re-proposed; no create_issue; noop; next_category advanced to dependency installation and caching",
-      "suggestion_fingerprint": null
-    },
     {
       "evaluated_at": "2026-12-17T13:20:00Z",
       "worker_run_id": "50061200611",
@@ -302,6 +276,33 @@
       ],
       "outcome": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict); 17-success window 50058422966..49485414627 = latest 20 completed docs.yml runs (cancelled 50011718059, 50011541257 and failed 49726281336 excluded and disclosed; 49485229220 is outside the 20); removable transfer median 8 s (p90 10, max 13) = 1.24 pct of exec median 647 s; with evidence upload median 18 s = 2.78 pct; 60 s and 97.05 s gates unmet even if all removable work and evidence upload vanished; Deploy Pages (GitHub-managed) median 7 s, single 66 s tail on 49798997121 not a driver; source 1572959 = HEAD = source_sha; docs.yml blob b6ae38c unchanged; no queued or in-progress docs.yml run; no create_issue; noop",
       "suggestion_fingerprint": null
+    },
+    {
+      "evaluated_at": "2026-12-17T16:16:31Z",
+      "worker_run_id": "50098137108",
+      "correlation_id": "50097040433-6345",
+      "category": "scheduling, concurrency, and avoidable rebuilds",
+      "evidence_run_ids": [
+        "50058422966",
+        "50058142249",
+        "50011966387",
+        "50011441510",
+        "49983551714",
+        "49864955540",
+        "49798997121",
+        "49798932164",
+        "49742052699",
+        "49741296421",
+        "49734913239",
+        "49690785747",
+        "49674903925",
+        "49637862234",
+        "49633148808",
+        "49633078400",
+        "49485414627"
+      ],
+      "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, unchanged verdict); source 1572959 = HEAD = source_sha; docs.yml blob b6ae38c unchanged; window 50058422966..49485414627 = latest 20 completed docs.yml runs (17 success; cancelled 50011718059, 50011541257 and failed 49726281336 excluded and disclosed; 49485229220 outside the 20); live gh run list at 16:16Z: no in-progress run; one queued entry 37642403569 is the stale workflow_run record (created 2026-10-07, 0 jobs listed, outside window); queue median 4 s, p90 638 s (latency only; 6 of 17 waits over 60 s serialized behind documentation-pages group); exec median 647 s, p90 721 (n 17); 60 s and 97.05 s gates unmet; 0 avoidable pushes (50058142249 and 50058422966 touch only dashboard/site/src and test files, build-consumed); cancel-in-progress re-rejected (freshness; no median exec saving); OPEN #22341 not re-proposed; no create_issue; noop",
+      "suggestion_fingerprint": null
     }
   ],
   "watch": [
@@ -318,9 +319,9 @@
     "result": "complete, not actionable (unchanged verdict): 17-success window; removable median 8 s (p90 10) = 1.24 pct; with evidence upload median 18 s = 2.78 pct; 60 s and 97.05 s gates unmet; no create_issue"
   },
   "scheduling_last_checked": {
-    "evaluated_at": "2026-12-17T14:35:24Z",
-    "worker_run_id": "50075957986",
-    "correlation_id": "50075037177-6340",
+    "evaluated_at": "2026-12-17T16:16:31Z",
+    "worker_run_id": "50098137108",
+    "correlation_id": "50097040433-6345",
     "source_sha": "1572959",
     "result": "complete, not actionable (unchanged verdict): 17-success window ending 50058422966; queue median 4 p90 638 (latency only); exec median 647 p90 721; 60 s and 97.05 s gates unmet; no avoidable push; no cancel-in-progress change; no create_issue"
   },
