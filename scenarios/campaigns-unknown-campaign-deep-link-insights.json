@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-16-16-50-00",
       "outcome": "blocked",
       "note": "Unknown campaign stays on Loading campaign data (aria-busy) for 20s+ because the permanently partial workflows source is treated as still loading in campaign-route-shell.js; known campaign build-health renders; no failing API requests or error spans; fix would reverse a tested loading contract, not applied."
+    },
+    {
+      "run_id": "50113175245",
+      "source_sha": "817dd5a56a5cabeed48db9747dae2231e5451b4a",
+      "evaluated_at": "2026-12-17-17-55-00",
+      "outcome": "fixed",
+      "note": "Replay: unknown campaign stayed on Loading (partial workflows source); campaign-route-shell now renders honest empty state; verified after restart; unit tests updated."
     }
   ]
 }

@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "campaigns-unknown-campaign-tabs-mobile-viewport",
+  "area": "campaigns",
+  "task": "At a phone viewport open the Problems, Issues, Runs, Reports and Memory tabs of a campaign that does not exist",
+  "persona": "On-call engineer opening a stale campaign link from a phone",
+  "expected": "Every tab settles on an honest empty state without a perpetual spinner or horizontal overflow",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "unknown-campaign-route-tabs",
+    "path": "direct-hash-route-campaign-tabs-mobile",
+    "data_condition": "unknown-campaign-id-mobile-viewport-390"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "campaigns-unknown-campaign-deep-link-insights",
+  "status": "active",
+  "created_run_id": "50113175245",
+  "runs": [
+    {
+      "run_id": "50113175245",
+      "source_sha": "817dd5a56a5cabeed48db9747dae2231e5451b4a",
+      "evaluated_at": "2026-12-17-17-58-00",
+      "outcome": "fixed",
+      "note": "Problems/Issues/Runs/Memory tabs shared the endless Loading state; after fix all settle with empty message at 390px, no overflow; no error spans."
+    }
+  ]
+}
