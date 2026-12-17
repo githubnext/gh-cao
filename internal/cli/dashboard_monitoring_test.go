@@ -12,8 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/githubnext/gh-cao/internal/dashboardquery"
 	"github.com/spf13/cobra"
+
+	"github.com/githubnext/gh-cao/internal/dashboardquery"
 )
 
 type fleetObservation map[string]any

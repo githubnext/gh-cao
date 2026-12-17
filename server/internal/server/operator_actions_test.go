@@ -201,7 +201,8 @@ func TestOperatorActionsUseScopedDurableQueueAndNativeAdapter(t *testing.T) {
 		_, _ = w.Write([]byte("{\"stream\":\"stdout\",\"data\":\"maintenance ready\\n\"}\n{\"complete\":true,\"exitCode\":0}\n"))
 	}))
 	defer adapter.Close()
-	repositories := []string{"octo/control"}
+	repositories := make([]string, 1, 102)
+	repositories[0] = "octo/control"
 	for i := range 100 {
 		repositories = append(repositories, fmt.Sprintf("octo/target-%d", i))
 	}
