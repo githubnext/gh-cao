@@ -90,6 +90,34 @@ describe('dashboard navigation debug logging', () => {
     expect(debug).not.toHaveBeenCalled();
   });
 
+  it('keeps connectivity logging silent without a matching debug category', async () => {
+    const debug = vi.spyOn(console, 'debug').mockImplementation(() => {});
+
+    const { renderDashboardNavigation } = await import('../../src/components/dashboard-navigation.js');
+    renderDashboardNavigation([{ id: 'overview', title: 'Overview' }], 'Dashboard', undefined);
+    window.dispatchEvent(new Event('offline'));
+    window.dispatchEvent(new Event('online'));
+
+    expect(debug).not.toHaveBeenCalled();
+  });
+
+  it('logs only scalar connectivity transitions when enabled', async () => {
+    window.history.replaceState({}, '', '?debug=dashboard-navigation');
+    const debug = vi.spyOn(console, 'debug').mockImplementation(() => {});
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
+
+    const { renderDashboardNavigation } = await import('../../src/components/dashboard-navigation.js');
+    renderDashboardNavigation([{ id: 'overview', title: 'Overview' }], 'Dashboard', undefined);
+    window.dispatchEvent(new Event('offline'));
+    window.dispatchEvent(new Event('online'));
+
+    expect(debug.mock.calls.filter(([, payload]) => String(payload?.event).startsWith('connectivity'))).toEqual([
+      ['[cao:dashboard-navigation]', { event: 'connectivity-initial', offline: false }],
+      ['[cao:dashboard-navigation]', { event: 'connectivity-changed', offline: true }],
+      ['[cao:dashboard-navigation]', { event: 'connectivity-changed', offline: false }]
+    ]);
+  });
+
   it('logs a sanitized error name when reading sidebar state fails', async () => {
     window.history.replaceState({}, '', '?debug=dashboard-navigation');
     const debug = vi.spyOn(console, 'debug').mockImplementation(() => {});

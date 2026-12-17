@@ -1,6 +1,7 @@
 package postgresx
 
 import (
+	"errors"
 	"testing"
 	"time"
 
@@ -161,8 +162,7 @@ func TestOutputLifecycleReplacementRejectsGenuineConflictsAtomically(t *testing.
 				incoming[key] = value
 			}
 			tc.mutate(incoming)
-			if _, err := publish("conflict-"+tc.name, incoming); err == nil ||
-				err.Error() != "conflicting output lifecycle replacement evidence" {
+			if _, err := publish("conflict-"+tc.name, incoming); !errors.Is(err, ErrOutputLifecycleConflict) {
 				t.Fatalf("expected atomic lifecycle conflict error, got %v", err)
 			}
 			state, err := store.State(t.Context())

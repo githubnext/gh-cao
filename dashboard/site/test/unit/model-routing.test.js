@@ -18,6 +18,12 @@ function event(type, data, phase = 'agent') {
   return { type, data, provenance: { phase, timestampMs: now, component: 'awf' } };
 }
 
+/** AWF host adaptive receipt from a protected firewall log. @param {Record<string, unknown>} data */
+function receipt(data, type = 'firewall.adaptive_routing', root = 'logs') {
+  return { type, data, provenance: { component: 'firewall', phase: 'agent', timestampMs: now,
+    path: `sandbox/firewall/${root}/api-proxy-logs/adaptive-selection.jsonl` } };
+}
+
 /** @param {number} run @param {Record<string, unknown>[]} events @param {number} [attempt] */
 function session(run, events, attempt = 1) {
   return parseUnifiedSessionDocument([
@@ -487,16 +493,66 @@ describe('model routing unified-session contract', () => {
     const indexedDB = new IDBFactory();
     await ingest(indexedDB, 1, [
       event('firewall.model_routing', { stage: 'selection', selectedModel: 'old', selectedEffort: 'high' }),
-      event('firewall.token_usage', { requestId: 'old-request', aic: 20 })
+      event('firewall.token_usage', { requestId: 'old-request', aic: 20 }),
+      receipt({ mode: 'live', role: 'test', selected: 'p/old@high', ordinary: 'p/new@high' })
     ]);
     await ingest(indexedDB, 1, [
       event('firewall.model_routing', { stage: 'selection', selectedModel: 'new', selectedEffort: 'high' }),
       event('firewall.token_usage', { requestId: 'new-request', aic: 2 })
     ], 2);
     const result = await query(indexedDB, ['routing-runs', 'routing-attributed-accounting']);
-    expect(result['routing-runs'].rows).toMatchObject([{ 'pick-model': 'new', 'selection-count': 1 }]);
+    expect(result['routing-runs'].rows).toMatchObject([{ 'pick-model': 'new', 'selection-count': 1,
+      'adaptive-role': null, 'adaptive-steered': null }]);
     expect(result['routing-attributed-accounting'].rows).toMatchObject([{ aic: 2 }]);
     expect(result['routing-attributed-accounting'].rows).toHaveLength(1);
+  });
+
+  it('projects selection provenance and only trusted live adaptive receipts into the run aggregate', async () => {
+    const indexedDB = new IDBFactory();
+    const live = { v: 2, mode: 'live', scope: 'copilot/cost/shared', generation: '3b7e9a15' };
+    const terra = 'github-copilot/gpt-6.1-terra@high';
+    await ingest(indexedDB, 1, [
+      event('firewall.model_routing', { stage: 'selection', selectedModel: 'gpt-5.6-luna', selectedEffort: 'max', selectionSource: 'router' }),
+      receipt({ ...live, role: 'test', selected: 'github-copilot/gpt-5.6-luna@max', ordinary: 'github-copilot/gpt-6.1-terra@medium',
+        incumbent: { before: terra, after: terra }, reason: 'challenger_hopeful_clears_need',
+        costs: { [terra]: { credits: 12, basis: 'estimated' } }, workflow: 'PRIVATE_WORKFLOW' })
+    ]);
+    await ingest(indexedDB, 2, [
+      event('firewall.model_routing', { stage: 'selection', selectedModel: 'gpt-6.1-terra', selectedEffort: 'high',
+        selection_source: 'fallback', fallback_tier: 'standard', fallback_reason: 'router_unavailable' }),
+      receipt({ ...live, role: 'serve', selected: terra, ordinary: terra, incumbent: { before: null, after: null } },
+        'firewall.routing_learning', 'audit')
+    ]);
+    const resolution = { engine: 'copilot', role: 'main', configured_model: '', provider: 'copilot', selection_source: 'tier_fallback' };
+    await ingest(indexedDB, 3, [
+      event('model.resolution', { ...resolution, resolved_model: 'gpt-6.1-terra', status: 'resolved', cause: null }),
+      receipt({ ...live, mode: 'observe', role: 'observe', selected: terra, ordinary: terra })
+    ]);
+    await ingest(indexedDB, 4, [
+      event('model.resolution', { ...resolution, resolved_model: null, status: 'failed', cause: 'catalog_unavailable' }),
+      receipt({ mode: 'live', scope: 'copilot/cost/shared', selected: terra })
+    ]);
+    await ingest(indexedDB, 5, [{ type: 'firewall.adaptive_routing', data: { ...live, role: 'test', selected: 'p/x@high', ordinary: terra },
+      provenance: { component: 'agent', phase: 'agent', path: 'agent/adaptive-selection.jsonl', timestampMs: now } }]);
+    const result = await query(indexedDB, ['routing-runs']);
+    const fields = ['selection-source', 'adaptive-role', 'adaptive-incumbent', 'adaptive-steered', 'adaptive-cohort'];
+    expect(Object.fromEntries(result['routing-runs'].rows.map((row) => [row.run, fields.map((field) => row[field])]))).toEqual({
+      1: ['router', 'test', 'gpt-6.1-terra@high', true, 'copilot/cost/shared@3b7e9a15'],
+      2: ['tier_fallback', 'serve', null, false, 'copilot/cost/shared@3b7e9a15'],
+      3: ['tier_fallback', null, null, null, null],
+      4: ['resolution_failed', 'unknown', null, null, null],
+      5: [null, null, null, null, null]
+    });
+    const audits = await readCollection(indexedDB, 'audits');
+    expect(audits.find((audit) => audit.routingAdaptiveRole === 'test')).toMatchObject({
+      routingAdaptiveMode: 'live', routingAdaptiveSelected: 'gpt-5.6-luna@max', routingAdaptiveOrdinary: 'gpt-6.1-terra@medium',
+      routingAdaptiveIncumbentBefore: 'gpt-6.1-terra@high', routingAdaptiveReason: 'challenger_hopeful_clears_need'
+    });
+    expect(audits.find((audit) => audit.routingSelectionSource === 'fallback'))
+      .toMatchObject({ routingFallbackTier: 'standard', routingFallbackReason: 'router_unavailable' });
+    expect(audits.filter((audit) => audit.resolutionSelectionSource === 'tier_fallback')).toHaveLength(2);
+    expect(audits.some((audit) => audit.routingAdaptiveSelected === 'x@high')).toBe(false);
+    expect(JSON.stringify(audits)).not.toMatch(/PRIVATE|credits/);
   });
 
   it('uses every recorded source clock and leaves wholly untimed sessions outside bounded ranges', async () => {

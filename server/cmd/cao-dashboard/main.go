@@ -687,9 +687,8 @@ func configureLocalCollection(config *server.Config) error {
 	if strings.TrimSpace(config.SourceDirectory) != "" || strings.TrimSpace(os.Getenv("CAO_SOURCE_DIRECTORY")) != "" {
 		return errors.New("collection and snapshot ingestion are alternatives; configure only one")
 	}
-	webhookSecret := os.Getenv("CAO_GITHUB_WEBHOOK_SECRET")
-	if len(webhookSecret) < 32 {
-		return errors.New("CAO_GITHUB_WEBHOOK_SECRET must contain at least 32 characters")
+	if err := config.ApplyWebhookEnvironment(os.Getenv); err != nil {
+		return err
 	}
 	// Local serving owns its acquisition loop unless workers were explicitly
 	// configured or this process was selected as an admission-only gateway.
@@ -697,7 +696,6 @@ func configureLocalCollection(config *server.Config) error {
 		collector.Workers = 1
 	}
 	config.Collector = collector
-	config.WebhookSecret = webhookSecret
 	return nil
 }
 

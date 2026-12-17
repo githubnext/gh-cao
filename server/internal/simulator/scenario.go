@@ -163,6 +163,9 @@ func (s Scenario) Validate() error {
 		if err := s.History.Validate(s.Repositories); err != nil {
 			return err
 		}
+		if err := s.validateProducingRerun(); err != nil {
+			return err
+		}
 	}
 	if s.RateLimit != nil {
 		if s.RateLimit.Limit < 1 || s.RateLimit.Limit > 1_000_000 {

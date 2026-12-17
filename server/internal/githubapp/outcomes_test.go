@@ -64,3 +64,23 @@ func TestReadOutcomeMakesOneQuotaReportedObjectRead(t *testing.T) {
 		})
 	}
 }
+
+func TestOutcomeHostForAPI(t *testing.T) {
+	for raw, want := range map[string]string{
+		"http://127.0.0.1:4010/api/v3/":   "github.com",
+		"http://[::1]:4010/api/v3/":       "github.com",
+		"https://api.github.com/":         "github.com",
+		"https://api.ghe.example/api/v3/": "ghe.example",
+		"https://127.0.0.1:4010/api/v3/":  "127.0.0.1",
+		"http://localhost:4010/api/v3/":   "localhost",
+		"https://ghe.example/api/v3/":     "ghe.example",
+	} {
+		base, err := url.Parse(raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := outcomeHostForAPI(base); got != want {
+			t.Errorf("%s: got %q want %q", raw, got, want)
+		}
+	}
+}

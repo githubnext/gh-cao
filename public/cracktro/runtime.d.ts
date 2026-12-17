@@ -1,6 +1,12 @@
 /** Public API of the classic-script cracktro runtime. */
 interface Window {
   CracktroReading?: CracktroDeck.ReadingIndex;
+  cracktroDispose?: (reason: "leave") => void;
+}
+
+interface WindowEventMap {
+  "cracktro:stage-visibility": CustomEvent<CracktroDeck.StageVisibility>;
+  "cracktro:frame-command": CustomEvent<{ source: "cracktro"; command: CracktroDeck.InteractiveFrameCommand }>;
 }
 
 declare namespace CracktroDeck {
@@ -14,15 +20,50 @@ declare namespace CracktroDeck {
   interface ReadingSlide {
     summary?: string;
     blocks?: ReadingBlock[];
+    learning?: Learning;
+  }
+  interface Learning {
+    kind?: "information" | "demonstration" | "quiz" | "exercise" | "simulation" | "discussion" | "classroom-activity" | "reflection";
+    requirement?: "optional" | "recommended" | "required";
+    completion?: "viewed" | "acknowledged" | "attempted" | "passed" | "facilitator-approved";
+    teaches?: string[];
+    assesses?: string[];
+    requires?: string[];
+  }
+  interface LearnerState {
+    visited: string[];
+    completed: string[];
+    competencies: string[];
+  }
+  interface LearningApi {
+    state(): LearnerState;
+    complete(id: string, outcome: NonNullable<Learning["completion"]>): void;
+    demonstrate(competency: string): void;
+    activities(competency?: string): { id: string; learning: Learning; missing: string[]; ready: boolean }[];
   }
   /** `steps[k - 1]` describes in-slide step k (slides.md `#### Steps`), announced when the step settles. */
   type ReadingIndex = Record<string, ReadingSlide & { heading: string; needsDetail?: boolean; captions?: string[]; steps?: string[] }>;
+  interface StageVisibility { source: "cracktro"; visible: boolean }
+  interface InteractiveFrameOptions { src: string; title: string; label?: string }
+  type InteractiveFrameCommand = "next-step" | "previous-step";
+  interface InteractiveFrame {
+    enter(): void;
+    leave(): void;
+    /** Send a command to the loaded child while the stage is visible. Returns true if the child consumed it with preventDefault(). Commands are not queued. */
+    send(command: InteractiveFrameCommand): boolean;
+  }
+
+  /** A presentation gate, not access control. When both fields are set, both must be satisfied. */
+  type SlideLock = { tour?: string; notBefore?: string; afterSlides?: readonly string[] } &
+    ({ tour: string } | { notBefore: string } | { afterSlides: readonly string[] });
 
   interface Slide {
     group: string;
     el: HTMLElement & { _lt?: ReturnType<typeof setTimeout> };
     /** Stable `#id` link; defaults to a slug of the heading (set it to keep a link after renaming). */
     id?: string;
+    /** Show a lock card until all requirements are met: visit `afterSlides` by id, complete `tour`, and/or reach `notBefore` (YYYY-MM-DD, midnight UTC). Locked slides need a stable id. */
+    lock?: SlideLock;
     notes?: string;
     /** Public, static equivalent for the reading view. Derive tables and text from the data used on stage. */
     reading?: ReadingSlide;
@@ -36,8 +77,9 @@ declare namespace CracktroDeck {
     under?: string;
     /** Built-in techno bed level, 0..1 (tempo 128 → 146 BPM and layers); it rolls across slides until one without it. */
     techno?: number;
+    /** May be called consecutively without leave when a peer reconnects or a lobby replays the entrance; keep entry idempotent. */
     enter?(direction: number): void;
-    /** Called on the slide being left, before the next slide enters (also on restart); stop timers and simulators here. The window then fires `cracktro:slide`. */
+    /** Called on the slide being left, before the next slide enters (also on restart); stop timers and simulators here. The window then fires `cracktro:slide` with `detail: { index, id, previous, previousId, total, exporting }` (`exporting` is true while a PDF, capture or video steps through the deck). */
     leave?(direction: number): void;
     tick?(time: number): void;
     onNext?(): boolean | void;
@@ -51,8 +93,8 @@ declare namespace CracktroDeck {
     describe?(step: number, total: number, direction: number): string | void;
     /** Milliseconds a timed slide's autoplay still runs before its next step is due (0 when it rests); settlement, screenshot/video export and embeds wait for a finite positive value to finish, while a manual Next still skips ahead. */
     remaining?(): number;
-    /** Shows a looping or clock-driven slide's finished frame for a still (PDF export), its tick paused until it leaves; without it the clock runs a minute ahead. */
-    still?(): void;
+    /** Shows a looping or clock-driven slide's finished frame for export; return a promise to wait for a worker snapshot. Tick is paused until leave. */
+    still?(): void | Promise<void>;
     header?: boolean;
     parent?: Slide;
     kids?: Slide[];
@@ -325,8 +367,22 @@ declare namespace CracktroDeck {
   }
 
   interface RevealOptions {
-    /** Called with the current step and the total after every change (construction, reset/enter, next, prev): sync step-driven state such as an aria-label or a visualization here instead of wrapping each hook. */
-    onStep?(step: number, total: number): void;
+    /** Called with the current step, total, and transition metadata after every change (construction, reset/enter, next, prev, still). */
+    onStep?(step: number, total: number, meta: RevealStepMeta): void;
+    /** Step announcements (`describe[step - 1]` or a callback) attached as `describe()` when provided. */
+    describe?: readonly string[] | ((step: number, total: number, direction: number) => string | void);
+    /** Extra class toggled alongside `cr-still` while `still()` holds the finished frame (e.g. `"still"`). */
+    stillClass?: string;
+  }
+
+  interface StepperOptions extends RevealOptions {
+    /** Optional slide or container element; mirrors `dataset.step` and toggles `cr-still` (plus `stillClass`) on `still()`. */
+    el?: HTMLElement | null;
+  }
+
+  interface RevealStepMeta {
+    direction: 1 | -1;
+    instant: boolean;
   }
 
   /** Opt-in per-step emphasis; no timers or navigation listeners. */
@@ -335,9 +391,18 @@ declare namespace CracktroDeck {
     reset(dir?: number): void;
     /** Same as reset; wire to the slide's enter hook. */
     enter(dir?: number): void;
+    /** Jump to the final step with `cr-still` set so transitions/animations snap immediately for PDF/still capture. */
+    still(): void;
     steps(): [number, number];
     onNext(): boolean;
     onPrev(): boolean;
+    describe?(step: number, total: number, direction: number): string | void;
+  }
+
+  /** Step state machine for JS/SVG/canvas-driven stepped slides (`...stepper(n, { el, onStep })`). */
+  interface Stepper extends Reveal {
+    /** Current 0-based step index (`0..n`). */
+    current(): number;
   }
 
   interface ConnectOptions {
@@ -368,6 +433,8 @@ declare namespace CracktroDeck {
     letters: API["letters"];
     resetIndex: API["resetIndex"];
     reveal: API["reveal"];
+    registerWorker: API["registerWorker"];
+    stepper: API["stepper"];
     kbd: API["kbd"];
     keys: API["keys"];
     head: API["head"];
@@ -393,14 +460,46 @@ declare namespace CracktroDeck {
     engine?: Engine;
   }
 
+  /** Per-slide services passed to `CracktroDeck.slide({ build })` in addition to deck-level `Services` and `config.kit`. */
+  interface SlideServices extends Services {
+    /** Deterministic slide-prefixed DOM/SVG `<defs>` ID (`cr-<slide-id>-<name>`). */
+    uid(name?: string): string;
+    /** Deterministic SVG paint/clip/marker reference (`url(#cr-<slide-id>-<name>)`). */
+    url(name?: string): string;
+  }
+
   /** One slide in its own file (deck/<id>.js), registered with `CracktroDeck.slide` before deck.js calls `create`. */
   interface SlideModule {
     /** Stable slide id; `build` may omit it, but a different id throws. */
     id: string;
     /** This slide's CSS, appended after `config.css`. */
     css?: string;
-    /** Builds the slide from the services, extended by `config.kit`. */
-    build(services: Services & Record<string, any>): Slide;
+    /** Scope `css` selectors and `@keyframes` names to `[data-slide-scope="<id>"]` on the built slide element. */
+    scope?: boolean;
+    /** Builds the slide from the services, extended by `uid`/`url` and `config.kit`. */
+    build(services: SlideServices & Record<string, any>): Slide;
+  }
+
+  /** What `LoadConfig.parse` receives besides the content. */
+  interface LoadContext {
+    /** Ids of the registered `CracktroDeck.slide` modules, in registration order. */
+    modules: string[];
+  }
+
+  /** What `LoadConfig.parse` returns: slides (an array or a factory), a config fragment, or nothing. */
+  type LoadResult = Config["slides"] | (Config & {
+    /** Registered slide module ids to build, in this order. An id with no module, or one listed twice, throws; modules left out are dropped with a warning. */
+    order?: string[];
+  }) | null | undefined | void;
+
+  /** `CracktroDeck.load` options: the content source and its parser, plus any `create` config. */
+  interface LoadConfig extends Config {
+    /** A URL, a list of URLs (fetched in parallel; parse gets the list), or a function returning the content. */
+    content: string | string[] | (() => unknown);
+    /** How fetched URLs are read: "text" (default), "json", "arrayBuffer" or "blob". Ignored when `content` is a function. */
+    as?: "text" | "json" | "arrayBuffer" | "blob";
+    /** Parses the content in whatever format the deck uses; may be async. Its fragment is merged over the rest of this config. */
+    parse(content: any, context: LoadContext): LoadResult | Promise<LoadResult>;
   }
 
   interface Config {
@@ -473,6 +572,8 @@ declare namespace CracktroDeck {
     question?: string;
     /** A `CracktroDeck.aw.icons` name, or SVG path strings on a 24 grid, drawn in the band's accent beside the kicker. */
     icon?: string | string[];
+    /** Optional ordered [first main-line slide id, label] pairs that reveal the agenda one chapter at a time. */
+    chapters?: readonly (readonly [start: string, label: string])[];
   }
 
   interface Row {
@@ -551,6 +652,8 @@ declare namespace CracktroDeck {
   interface Controller {
     slides: Slide[];
     rows: Row[];
+    /** Local learner progress and competency-linked activities; it never gates presentation navigation. */
+    learning: LearningApi;
     /** Every slide, band headers included, in navigation order, with its id, heading and voice status. */
     list(): SlideInfo[];
     /** Check the recorded voice track (`voice`) against the caption lines (`captions`) for every slide, without playing audio. */
@@ -598,6 +701,10 @@ declare namespace CracktroDeck {
     captions(on?: boolean): boolean;
     /** Start (`true`), stop (`false`) or toggle the voice (V): the recorded voice track (`voice`) or browser speech synthesis reads the caption lines aloud; starting it starts kiosk mode, stopping kiosk mode stops it. Always `false` where the browser can play neither. Returns whether it is on. */
     voice(on?: boolean): boolean;
+    /** Turn the deck's sound on (`true`), off (`false`) or toggle it (M, the sound button); the choice is remembered and announced as the window event `cracktro:sound` (`detail.on`). Call it from a user gesture so the browser allows audio. Returns whether sound is on: always `false` in an embed, the presenter window or a deck without sound. */
+    sound(on?: boolean): boolean;
+    /** Read-only: whether the deck has sound here (`available`: not an embed, the presenter window or a deck without sound) and whether it is `on`. */
+    soundState(): { available: boolean; on: boolean };
     /** Turn animations on (`true`), off (`false`) or toggle them (Q); the choice is remembered. Off applies the deck's reduced-motion rules and finishes CSS animations and transitions at once. Returns whether animations are on. */
     motion(on?: boolean): boolean;
     /** Read-only: why slide code sees reduced motion. `reduced` is what `reducedMotion()` returns; `animationsOff` is the deck's own setting (Q, a link's motion param, `motion()`); `prefersReduced` is the browser's `prefers-reduced-motion: reduce`; `source` names the cause ("deck" wins over "system"). */
@@ -672,6 +779,11 @@ declare namespace CracktroDeck {
     diff(a: string, b: string): Promise<unknown>;
     scan(slide: string, options?: { samples?: number; maxSteps?: number }): Promise<unknown>;
     describe(slide: string, options?: { maxSteps?: number }): Promise<unknown>;
+    /**
+     * Repository city game state (repotown/repotown.js): every live city without a target; the cities on a slide address,
+     * after seeking it; or one `RepoTown.query()` result, such as `{ what: "npcs" }` or `{ what: "entity", ref: "#12" }`.
+     */
+    city(target?: string | null, query?: { what?: string; city?: string; ref?: string; kind?: string; state?: string; script?: string; type?: string; match?: string; limit?: number }, advance?: { wall: number; game?: never } | { game: number; wall?: never }): Promise<unknown>;
     release(): Promise<void>;
     position(): unknown;
   }
@@ -1318,6 +1430,12 @@ declare namespace CracktroDeck {
   }
 
   interface API {
+    /** Attach workers/<name>.js to a slide before entry. Calls run serially; leave aborts pending calls. */
+    registerWorker<Args extends unknown[] = unknown[], Result = unknown>(slide: Slide, name: string): {
+      (...args: Args): Promise<Awaited<Result>>;
+      /** Number of calls awaiting replies, including the running call. */
+      pending(): number;
+    };
     /** Create an SVG root. Use s() for its SVG children. */
     h(tag: "svg", attrs?: ElementAttrs, ...children: Child[]): SVGSVGElement;
     /** Append children in order, recursively flattening arrays and omitting null and undefined. */
@@ -1335,8 +1453,12 @@ declare namespace CracktroDeck {
     head(kicker: Child, title: Child, lede?: Child): HTMLElement;
     /** A card, `div.cr-card`: an optional `.cr-card-label`, an optional `h3` title, then the body. */
     card(label: Child, title: Child, ...body: Child[]): HTMLElement;
-    /** Manage descendant data-step items (integer 0..n) with cr-reveal-item and exactly one cr-reveal-future/current/previous class, and toggle cr-reveal-lit on descendants whose data-lit lists the current step ("1 3"). Mirrors the step on `el.dataset.step` and calls `options.onStep(step, n)` after every change. n is the consumable press count; omitted/0 keeps every item current and visible. Items are captured at construction. Throws on invalid counts, markers or onStep. */
+    /** Manage descendant data-step items (integer 0..n) with cr-reveal-item and exactly one cr-reveal-future/current/previous class, and toggle cr-reveal-lit on descendants whose data-lit lists the current step ("1 3"). Mirrors the step on `el.dataset.step`, snaps to step `n` with `cr-still` on `still()`, and calls `options.onStep(step, n, meta)` after every change. n is the consumable press count; omitted/0 keeps every item current and visible. Items are captured at construction. Throws on invalid counts, markers or options. */
     reveal(el: HTMLElement, n?: number, options?: RevealOptions): Reveal;
+    /** Step state machine for slides driven by JS/SVG/canvas updates: manages `0..n` steps, `enter(dir)`, `reset(dir)`, `onNext()`, `onPrev()`, `still()` (toggling `cr-still` on `options.el`), and optional `describe`. */
+    stepper(n?: number, options?: StepperOptions): Stepper;
+    /** Create one inert same-origin iframe on enter and load src only after activation; repeated entry is idempotent. leave invokes window.cracktroDispose once before removal. Shift+Esc returns focus to the deck. */
+    interactiveFrame(host: HTMLElement, options: InteractiveFrameOptions): InteractiveFrame;
     /** Agentic source highlighting: renders code the agent coloured with terminal ANSI SGR escape codes (`\x1b[…m`: bold 1, dim 2, italic 3, underline 4, inverse 7, strike 9, their resets, colours 30-37/90-97 and backgrounds 40-47/100-107, `38;5;n` and `38;2;r;g;b`, 39/49 defaults, 0 reset) as a `pre.cr-ansi` of `.cr-ansi-l` lines of styled spans (never markup). Other escape sequences are dropped; SGR state carries across lines. Colours 0-15 use the `--cr-ansi-0`…`--cr-ansi-15` CSS variables (GitHub dark terminal palette). Throws on invalid `src`, `first` or `mark`. `ansi.strip(text)` removes the codes. */
     ansi: ((src: string | readonly string[], options?: AnsiOptions) => HTMLPreElement) & { strip(text: string): string };
     /** A Show evidence button for a slide: it opens `cfg` in a modal panel and holds the slide (clock, tick, CSS animations) until Esc or Close returns focus to it; a linked presenter or audience window opens and closes the same panel. Throws on an invalid config. */
@@ -1350,6 +1472,8 @@ declare namespace CracktroDeck {
     /** Registers a slide module (deck/<id>.js) for the next `create` without `slides`; load order is deck order. Throws on a missing id or build, or a duplicate id. */
     slide(module: SlideModule): void;
     create(config?: Config): Controller;
+    /** Reads `config.content`, passes it to `config.parse` (which owns the format) and calls `create` with the result merged over the rest of `config`. Rejects, and dispatches the window event `cracktro:error` (`detail.error`), when reading, parsing or creating fails; a fetch from a `file://` page names HTTP serving as the fix. */
+    load(config: LoadConfig): Promise<Controller>;
     /** A WebAudio synth for `config.sound` from a declaration of band music and in-slide sounds (or a function of the voice kit returning one). */
     synth(def?: SynthDef | ((kit: SynthKit) => SynthDef)): Sound & Record<string, any>;
     /** Plays a ui sound through the running deck's `config.sound` (silent before `create`, when muted, embedded or in the presenter view); simulator controls use it for their mechanical feedback. */
@@ -1370,7 +1494,7 @@ declare namespace CracktroDeck {
     readonly presenter: boolean;
     /** Helpers for drawing agentic workflows: engines, Octicons and flow nodes (agents, people, outputs, wires). */
     readonly aw: AW;
-    /** The deck's fuzzy matcher, shared by the slide search and the graph viewer's node search. Both functions are self-contained so they can be stringified into a worker. */
+    /** The deck's fuzzy matcher, shared by the slide search and the graph viewer's node search. engine/graph.js keeps an identical copy for its search worker. */
     readonly fuzzy: Readonly<{
       /** Tightest window `[start, end)` of `text` holding the characters of `term` in order (at most 1.5× the term's length), or `null`. */
       bounds(text: string, term: string): [number, number] | null;
@@ -1785,8 +1909,8 @@ declare namespace CracktroDeck.Sim {
   interface CreateOptions {
     name?: string;
     slide?: string;
-    /** Simulator script URL (loaded with importScripts) or a self-contained function `(CracktroSim) => void`. */
-    model?: string | ((sim: API) => void);
+    /** URL of a same-origin `.js` model file, loaded in the worker with importScripts. Functions and blob:, data: or cross-origin URLs are refused. */
+    model?: string;
     /** Custom worker factory (CSP-restricted pages, tests); still a worker, never the main thread. */
     worker?: () => any;
     config?: any;
@@ -2074,6 +2198,12 @@ declare namespace CracktroDeck.UASExplorer {
 }
 
 declare const CracktroDeck: CracktroDeck.API;
+/** Only available in a slide worker source file, not on the window. */
+declare const CracktroWorker: {
+  register<Args extends unknown[], Result>(handler: (...args: Args) => Result): void;
+  /** Return this from the handler to transfer ownership instead of copying buffers. */
+  transfer<T>(result: T, transferables: Transferable[]): T;
+};
 
 interface Window {
   /** Brand Grid engine (engine/brand-grid.js), when a deck loads it. */

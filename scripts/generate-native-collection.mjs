@@ -16,18 +16,7 @@ const definitions = resolveDashboardQueryParameters([...routing.queries, ...inge
 const queries = [
   { ...audits, select: [...audits.select, { field: 'runId', as: 'canonical-run-id' },
     ...transient.map((field) => ({ field }))] },
-  ...definitions.map((query) => query.name === 'routing-runs' ? {
-    name: 'routing-runs', from: 'routing-resolved-runs',
-    compute: [{ as: 'full-repository', function: 'concat', args: [
-      { field: 'organization' }, { value: '/' }, { field: 'repository' }
-    ] }]
-  } : query.name === 'routing-cost-runs' ? {
-    // The ingestion-only routing-runs override has no retained baseline fields.
-    // Do not materialize its null placeholders before the authoritative
-    // ingestion baseline joins: the SQL contract forbids shadowed join aliases.
-    ...query, joins: query.joins.map((join) => join.source === 'routing-runs'
-      ? { ...join, fields: [] } : join)
-  } : query.name === 'routing-run-facts' ? {
+  ...definitions.map((query) => query.name === 'routing-run-facts' ? {
     ...query, aggregate: { ...routing.queries.find((entry) => entry.name === query.name)?.aggregate,
       values: [...(routing.queries.find((entry) => entry.name === query.name)?.aggregate?.values ?? []),
         { field: 'canonical-run-id', as: 'canonical-run-id', reducer: 'unique' }] }

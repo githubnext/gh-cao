@@ -337,6 +337,7 @@ h3 { margin: 16px 0 8px; font-size: 1rem; font-weight: 600; }
 .configuration-setting-copy code { display: block; margin-top: 2px; color: var(--muted); font-size: .6875rem; overflow-wrap: anywhere; }
 .configuration-setting-copy p { margin: 3px 0 0; color: var(--muted); font-size: .75rem; line-height: 1.35; }
 .configuration-setting-row :is(input:not([type="checkbox"]), select, textarea) { width: 100%; min-height: 34px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--canvas); color: var(--fg); font: inherit; font-size: .8125rem; }
+.configuration-setting-row input[aria-invalid="true"] { border-color: var(--danger); }
 .configuration-setting-row textarea { resize: vertical; line-height: 1.45; }
 .configuration-setting-toggle { width: 32px; height: 18px; justify-self: end; accent-color: var(--accent); }
 .configuration-save-note { margin: 0; padding: 8px 12px; background: var(--canvas-subtle); color: var(--muted); font-size: .6875rem; }

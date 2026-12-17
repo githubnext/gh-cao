@@ -67,6 +67,46 @@ describe('server logs debug logging', () => {
     expect(debugFn).toHaveBeenCalledWith('[cao:server-logs]', { event: 'availability-checked', available: true });
   });
 
+  it('logs a failed availability check with only a sanitized error name and keeps the setting hidden', async () => {
+    const debugFn = vi.fn();
+    mockDebugModule(debugFn, '?debug=server-logs');
+    fetchServerLogs.mockRejectedValue(new Error('administrator access is required'));
+    const { renderServerLogsSetting } = await import('../../src/components/server-logs.js');
+
+    const section = renderServerLogsSetting(() => {});
+    if (!section) throw new Error('server logs setting did not render');
+    document.body.append(section);
+    await vi.waitFor(() => expect(debugFn).toHaveBeenCalled());
+
+    expect(debugFn).toHaveBeenCalledWith('[cao:server-logs]', { event: 'availability-check-failed', error: 'Error' });
+    expect(JSON.stringify(debugFn.mock.calls)).not.toContain('administrator access is required');
+    expect(section.hidden).toBe(true);
+  });
+
+  it('does not log an availability failure after the setting scope is aborted', async () => {
+    const debugFn = vi.fn();
+    mockDebugModule(debugFn, '?debug=server-logs');
+    /** @type {(reason: unknown) => void} */
+    let rejectRequest = () => {};
+    /** @type {AbortSignal | undefined} */
+    let requestSignal;
+    fetchServerLogs.mockImplementation((/** @type {AbortSignal} */ signal) => {
+      requestSignal = signal;
+      return new Promise((_resolve, reject) => { rejectRequest = reject; });
+    });
+    const { renderServerLogsSetting } = await import('../../src/components/server-logs.js');
+
+    const section = renderServerLogsSetting(() => {});
+    if (!section) throw new Error('server logs setting did not render');
+    document.body.append(section);
+    document.body.replaceChildren();
+    await vi.waitFor(() => expect(requestSignal?.aborted).toBe(true));
+    rejectRequest(new DOMException('aborted', 'AbortError'));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(debugFn).not.toHaveBeenCalled();
+  });
+
   it('logs a load-succeeded event with a scalar count when logs load', async () => {
     const debugFn = vi.fn();
     mockDebugModule(debugFn, '?debug=server-logs');

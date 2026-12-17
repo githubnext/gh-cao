@@ -114,8 +114,8 @@ describe('additive daily run outcome counts', () => {
     const receipt = (await readCollections(indexedDB, ['runCountContributions'])).runCountContributions[0];
     expect(receipt.run.inputTokens).toBeUndefined();
     expect(receipt.run.status).toBe('completed');
-    expect(CANONICAL_SCHEMA_VERSION).toBe(38);
-    expect(DATABASE_VERSION).toBe(51);
+    expect(CANONICAL_SCHEMA_VERSION).toBe(39);
+    expect(DATABASE_VERSION).toBe(52);
     expect(ENTITY_STORES).not.toContain('dailyRunCounts');
     expect(ENTITY_STORES).not.toContain('runCountContributions');
   });

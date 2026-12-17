@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net"
 	"net/http"
 	"net/url"
 	"strings"
@@ -22,7 +23,7 @@ func (c *Client) ReadOutcome(ctx context.Context, installationID int64, target m
 		if err != nil {
 			return mining.Outcome{}, githubquota.ResponseQuota{}, err
 		}
-		expectedHost = strings.TrimPrefix(base.Hostname(), "api.")
+		expectedHost = outcomeHostForAPI(base)
 	}
 	objectURL, err := url.Parse(target.URL)
 	if err != nil || !strings.EqualFold(objectURL.Hostname(), expectedHost) {
@@ -67,4 +68,15 @@ func (c *Client) ReadOutcome(ctx context.Context, installationID int64, target m
 		outcome.CloseActor = object.ClosedBy.Type
 	}
 	return outcome, quota, outcome.Validate()
+}
+
+// outcomeHostForAPI returns the web host that outcome targets must use for the
+// configured API endpoint. A numeric loopback endpoint can only be a local
+// GitHub API simulator, which serves the public github.com object identities;
+// every other endpoint keeps the strict API-host to web-host mapping.
+func outcomeHostForAPI(base *url.URL) string {
+	if address := net.ParseIP(base.Hostname()); address != nil && address.IsLoopback() && base.Scheme == "http" {
+		return "github.com"
+	}
+	return strings.TrimPrefix(base.Hostname(), "api.")
 }

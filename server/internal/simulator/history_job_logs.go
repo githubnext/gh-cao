@@ -2,6 +2,7 @@ package simulator
 
 import (
 	"net/http"
+	"strconv"
 	"strings"
 )
 
@@ -26,14 +27,28 @@ func (s Scenario) allowHistoryLogDownload(w http.ResponseWriter, r *http.Request
 
 func (s Scenario) serveHistoryJobLog(w http.ResponseWriter, r *http.Request, repository, rawID, storageOrigin string) {
 	w.Header().Set("Content-Type", "application/json")
-	// The historical attempt job listing publishes the one agent job with
-	// id == run_id. Resolve it directly without walking runs or job pages.
-	_, _, run, ok := s.historyRunByID(repository, rawID)
+	// Resolve the agent job without walking run or job pages.
+	id, err := strconv.ParseInt(rawID, 10, 64)
+	if err != nil || rawID != strconv.FormatInt(id, 10) {
+		writeNotFound(w)
+		return
+	}
+	runID := id
+	if id > historySecondAttemptIDBase {
+		runID -= historySecondAttemptIDBase
+	}
+	_, _, run, ok := s.historyRunByID(repository, strconv.FormatInt(runID, 10))
 	if !ok {
 		writeNotFound(w)
 		return
 	}
-	run = run.firstAttempt() // The cancelled rerun has no agent job.
+	if id == runID {
+		run = run.firstAttempt()
+	}
+	if id != run.attemptResourceID() || run.cancelledBeforeAgent() {
+		writeNotFound(w)
+		return
+	}
 	if !s.allowHistoryLogDownload(w, r, run, "Synthetic job logs have expired") {
 		return
 	}

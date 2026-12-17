@@ -150,6 +150,56 @@ dashboard:
     expect(widget.querySelector('.line-chart-y-labels')).toBeNull();
   });
 
+  it('labels empty layers "Not enough data" in independent-scale keys while keeping zero ranges and all-empty states', () => {
+    const aicUnit = { name: 'AICc($)', symbol: 'cAIC', significant: 2, format: 'aicc' };
+    const populatedWithEmpty = renderLayeredChartWidget([
+      { chart: 'bar', points: [point('2026-10-05', 45), point('2026-10-12', 60)], unit: aicUnit, label: 'Weekly cost per successful run' },
+      { chart: 'dot', points: [point('2026-10-05', null), point('2026-10-12', null)], unit: aicUnit, label: 'Cumulative estimated savings' }
+    ], true, true);
+    expect(populatedWithEmpty.querySelectorAll('rect.bar-chart-bar')).toHaveLength(2);
+    expect(populatedWithEmpty.querySelectorAll('circle')).toHaveLength(0);
+    expect([...populatedWithEmpty.querySelectorAll('.layer-chart-scale-key span')].map((node) => node.textContent)).toEqual([
+      'Weekly cost per successful run: $0.00 – $0.60 (midpoint $0.30)',
+      'Cumulative estimated savings: Not enough data'
+    ]);
+
+    const emptyFirstWithRule = renderLayeredChartWidget([
+      { chart: 'dot', points: [point('not-a-date', 42)], unit: aicUnit, label: 'Unplottable temporal layer' },
+      { chart: 'rule', points: [point('', 100, 'Target')], unit: aicUnit, label: 'Target' }
+    ], true, true);
+    expect(emptyFirstWithRule.querySelectorAll('.dot-chart-reference')).toHaveLength(1);
+    expect([...emptyFirstWithRule.querySelectorAll('.layer-chart-scale-key span')].map((node) => node.textContent)).toEqual([
+      'Unplottable temporal layer: Not enough data',
+      'Target: $0.00 – $1.00 (midpoint $0.50)'
+    ]);
+
+    const genuineZero = renderLayeredChartWidget([
+      { chart: 'bar', points: [point('2026-10-05', 45), point('2026-10-12', 60)], unit: aicUnit, label: 'Weekly cost per successful run' },
+      { chart: 'dot', points: [point('2026-10-05', 0), point('2026-10-12', 0)], unit: aicUnit, label: 'Cumulative estimated savings' }
+    ], true, true);
+    expect(genuineZero.querySelectorAll('circle')).toHaveLength(2);
+    expect([...genuineZero.querySelectorAll('.layer-chart-scale-key span')].map((node) => node.textContent)).toEqual([
+      'Weekly cost per successful run: $0.00 – $0.60 (midpoint $0.30)',
+      'Cumulative estimated savings: $0.00 – $0.02 (midpoint $0.00)'
+    ]);
+
+    const allEmpty = renderLayeredChartWidget([
+      { chart: 'bar', points: [point('2026-10-05', null)], unit: aicUnit, label: 'Weekly cost per successful run' },
+      { chart: 'dot', points: [point('2026-10-05', null)], unit: aicUnit, label: 'Cumulative estimated savings' }
+    ], true, true);
+    expect(allEmpty.querySelector('svg')).toBeNull();
+    expect(allEmpty.querySelector('.layer-chart-scale-key')).toBeNull();
+    expect(allEmpty.querySelector('[role="status"]')?.textContent).toBe('No data is available for this visualization.');
+
+    const sharedScaleUnchanged = renderLayeredChartWidget([
+      layer('line', [point('2026-10-05', 10), point('not-a-date', 100)]),
+      layer('dot', [point('2026-10-05', null)])
+    ], true, false);
+    expect(sharedScaleUnchanged.querySelector('.layer-chart-scale-key')).toBeNull();
+    expect([...sharedScaleUnchanged.querySelectorAll('.line-chart-y-labels span')].map((node) => node.textContent))
+      .toEqual(['100', '50', '0']);
+  });
+
   it('includes stacked area totals in the shared domain and preserves observation gaps', () => {
     const widget = renderLayeredChartWidget([
       layer('area', [point('a', 4, 'first'), point('b', null, 'first'), point('c', 3, 'first'),

@@ -16,27 +16,14 @@ func (a Admitter) admitNativeEvent(ctx context.Context, intent Intent, delivery 
 		return Admission{}, err
 	}
 	if delivery != "" {
-		if a.Queue.Deliveries == nil {
-			return Admission{}, collectnative.ErrUnsupported
-		}
-		reserved, err := a.Queue.Deliveries.ReserveDelivery(ctx, delivery, 30*time.Second)
+		release, duplicate, err := a.Queue.reserveNativeDelivery(ctx, delivery)
 		if err != nil {
 			return Admission{}, err
 		}
-		switch reserved {
-		case operational.DeliveryAlreadyCommitted:
+		if duplicate {
 			return Admission{Kind: intent.Kind, Duplicate: true}, nil
-		case operational.DeliveryInProgress:
-			return Admission{}, ErrDeliveryInProgress
-		case operational.DeliveryReserved:
-		default:
-			return Admission{}, errors.New("unknown native delivery reservation")
 		}
-		defer func() {
-			cleanup, cancel := context.WithTimeout(context.WithoutCancel(ctx), 3*time.Second)
-			defer cancel()
-			_ = a.Queue.Deliveries.ReleaseDeliveryReservation(cleanup, delivery)
-		}()
+		defer release()
 	}
 	admission, err := a.enqueueNativeIntent(ctx, intent, delivery, ttl)
 	if err != nil || delivery == "" || admission.Kind != IntentIgnore {
@@ -48,11 +35,41 @@ func (a Admitter) admitNativeEvent(ctx context.Context, intent Intent, delivery 
 	return admission, err
 }
 
+// reserveNativeDelivery reserves a webhook delivery before admission. An
+// already committed delivery reports duplicate with no release; otherwise
+// release drops the reservation and must be called once admission finishes.
+func (q Queue) reserveNativeDelivery(ctx context.Context, delivery string) (release func(), duplicate bool, err error) {
+	if q.Deliveries == nil {
+		return nil, false, collectnative.ErrUnsupported
+	}
+	reserved, err := q.Deliveries.ReserveDelivery(ctx, delivery, 30*time.Second)
+	if err != nil {
+		return nil, false, err
+	}
+	switch reserved {
+	case operational.DeliveryAlreadyCommitted:
+		eventsLog.Printf("native delivery already committed")
+		return nil, true, nil
+	case operational.DeliveryInProgress:
+		eventsLog.Printf("native delivery reservation refused: reason=in_progress")
+		return nil, false, ErrDeliveryInProgress
+	case operational.DeliveryReserved:
+	default:
+		eventsLog.Printf("native delivery reservation refused: reason=unknown_outcome")
+		return nil, false, errors.New("unknown native delivery reservation")
+	}
+	return func() {
+		cleanup, cancel := context.WithTimeout(context.WithoutCancel(ctx), 3*time.Second)
+		defer cancel()
+		_ = q.Deliveries.ReleaseDeliveryReservation(cleanup, delivery)
+	}, false, nil
+}
+
 func (a Admitter) enqueueNativeIntent(ctx context.Context, intent Intent, delivery string, ttl time.Duration) (Admission, error) {
 	if intent.Kind == IntentIgnore {
 		return Admission{Kind: intent.Kind}, nil
 	}
-	task := Task{Repository: intent.Repository, InstallationID: intent.InstallationID, Reason: intent.Reason,
+	task := Task{Webhook: intent.Webhook, Repository: intent.Repository, InstallationID: intent.InstallationID, Reason: intent.Reason,
 		RepositoryID: intent.RepositoryID, Lifecycle: intent.Lifecycle, ValueRefresh: intent.ValueRefresh,
 		InventoryRefresh: intent.Kind == IntentWorkflowRefresh,
 		LifecycleRefresh: intent.Kind == IntentIssueStatus || intent.Kind == IntentOutcome}
@@ -97,7 +114,7 @@ func (a Admitter) enqueueNativeIntent(ctx context.Context, intent Intent, delive
 			if !collectnative.IsAgenticWorkflowPath(intent.WorkflowPath) {
 				return Admission{}, collectnative.ErrIdentity
 			}
-			if _, err := a.Queue.EnqueueRun(ctx, RunTask{Repository: name, InstallationID: intent.InstallationID,
+			if _, err := a.Queue.EnqueueRun(ctx, RunTask{Webhook: intent.Webhook, Repository: name, InstallationID: intent.InstallationID,
 				ScopeEpoch: task.ScopeEpoch, RunID: intent.RunID, Attempt: intent.RunAttempt, Observation: "completed"}); err != nil {
 				return Admission{}, err
 			}

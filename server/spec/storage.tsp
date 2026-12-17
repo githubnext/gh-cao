@@ -128,6 +128,11 @@ model runs {
   routingTaskType?: string;
   routingScope?: string;
   routingComplexity?: string;
+  routingSelectionSource?: string;
+  routingAdaptiveRole?: string;
+  routingAdaptiveIncumbent?: string;
+  routingAdaptiveSteered?: boolean;
+  routingAdaptiveCohort?: string;
   actionMinutes?: decimal;
   admissionReason?: string;
   admissionStatus?: string;
@@ -339,6 +344,18 @@ model audits {
   routingRequestedModel?: string;
   routingRequestedEffort?: string;
   routingAppliedEffort?: string;
+  routingSelectionSource?: string;
+  routingFallbackTier?: string;
+  routingFallbackReason?: string;
+  routingAdaptiveMode?: string;
+  routingAdaptiveScope?: string;
+  routingAdaptiveGeneration?: string;
+  routingAdaptiveRole?: string;
+  routingAdaptiveSelected?: string;
+  routingAdaptiveOrdinary?: string;
+  routingAdaptiveIncumbentBefore?: string;
+  routingAdaptiveIncumbentAfter?: string;
+  routingAdaptiveReason?: string;
   routingTaskType?: string;
   routingScope?: string;
   routingComplexity?: string;
@@ -367,6 +384,7 @@ model audits {
   resolutionRole?: string;
   resolutionConfiguredModel?: string;
   resolutionResolvedModel?: string;
+  resolutionSelectionSource?: string;
   component?: string;
   phase?: string;
   `model`?: string;

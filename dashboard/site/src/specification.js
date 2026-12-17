@@ -492,7 +492,8 @@ export const TABLE_FIELDS = {
     'warnings', 'agent-result', 'flagged-requests', 'deviated-requests', 'complete-aic', 'main-aic',
     'baseline-model', 'baseline-aic', 'baseline-complete', 'routing-failure-codes', 'routing-deviation-codes',
     'routing-resolution-codes', 'routing-upstream-codes', 'candidate-coverage',
-    'routing-task-type', 'routing-scope', 'routing-complexity'
+    'routing-task-type', 'routing-scope', 'routing-complexity',
+    'selection-source', 'adaptive-role', 'adaptive-incumbent', 'adaptive-steered', 'adaptive-cohort'
   ],
   'marketplace-packages': ['id', 'registry-id', 'registry-name', 'registry-precedence', 'package-name', 'package-description', 'publisher', 'repository', 'repository-link', 'path', 'package-ref', 'resolved-commit', 'package-version', 'package-icon', 'package-artwork', 'package-readme', 'package-readme-path', 'package-source', 'add-command', 'stars', 'forks'],
   organizations: ['organization', 'organization-name', 'observed-at', 'organization-link'],
@@ -609,7 +610,11 @@ TABLE_FIELDS.audits.push(
   'routing-degraded-reason', 'routing-enabled', 'routing-substitution', 'routing-effective-model',
   'routing-steering-type', 'routing-steering-threshold', 'routing-max-credits', 'routing-session-clock',
   'routing-deviations', 'routing-inventory-complete',
-  'resolution-role', 'resolution-configured-model', 'resolution-resolved-model',
+  'routing-selection-source', 'routing-fallback-tier', 'routing-fallback-reason',
+  'routing-adaptive-mode', 'routing-adaptive-scope', 'routing-adaptive-generation', 'routing-adaptive-role',
+  'routing-adaptive-selected', 'routing-adaptive-ordinary', 'routing-adaptive-incumbent-before',
+  'routing-adaptive-incumbent-after', 'routing-adaptive-reason',
+  'resolution-role', 'resolution-configured-model', 'resolution-resolved-model', 'resolution-selection-source',
   'component', 'phase', 'telemetry-model', 'provider', 'effort', 'telemetry-engine',
   'duration-ms', 'exit-code', 'http-status', 'threshold', 'required'
 );

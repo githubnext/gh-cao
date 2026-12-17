@@ -576,8 +576,109 @@
     ]
   },
   {
-    "name": "routing-ingestion-aggregate",
+    "name": "routing-main-resolution-source",
+    "from": "routing-session-events",
+    "subject": "Read the main role's configured-model resolution provenance.",
+    "objective": "Separate a resolved tier fallback from a failed main resolution when no proxy decision exists.",
+    "acceptance": "A failed resolution is never tier fallback; other or missing sources stay unknown.",
+    "filter": { "predicates": [
+      { "field": "event-type", "equals": "model.resolution" },
+      { "field": "resolution-role", "equals": "main" }
+    ] },
+    "compute": [
+      { "as": "main-resolved", "function": "equals-any", "args": [{ "field": "event-status" }, { "value": "resolved" }] },
+      { "as": "main-failed", "function": "equals-any", "args": [{ "field": "event-status" }, { "value": "failed" }] },
+      { "as": "main-tier-fallback", "function": "equals-any", "args": [{ "field": "resolution-selection-source" }, { "value": "tier_fallback" }] },
+      { "as": "resolved-tier-fallback", "function": "if", "args": [{ "field": "main-resolved" }, { "field": "main-tier-fallback" }, { "value": false }] },
+      { "as": "resolved-source", "function": "if", "args": [{ "field": "resolved-tier-fallback" }, { "value": "tier_fallback" }, { "value": null }] },
+      { "as": "main-source", "function": "if", "args": [{ "field": "main-failed" }, { "value": "resolution_failed" }, { "field": "resolved-source" }] }
+    ],
+    "aggregate": { "by": ["routing-run-key"], "values": [
+      { "field": "main-source", "as": "main-selection-source", "reducer": "unique" }
+    ] }
+  },
+  {
+    "name": "routing-adaptive-observations",
+    "from": "audits",
+    "subject": "Read AWF adaptive routing receipts, including the legacy event name.",
+    "objective": "Keep adaptive state out of the shared routing session evidence and its views.",
+    "acceptance": "Only firewall-written receipts reach Audit; costs and free-form payloads are never retained.",
+    "filter": { "predicates": [{ "field": "event-type", "in": ["firewall.adaptive_routing", "firewall.routing_learning"] }] },
+    "compute": [
+      { "as": "routing-run-key", "function": "concat", "args": [{ "field": "organization" }, { "value": "/" }, { "field": "repository" }, { "value": ":" }, { "field": "run" }] }
+    ]
+  },
+  {
+    "name": "routing-ordered-adaptive-receipts",
+    "from": "routing-adaptive-observations",
+    "subject": "Order adaptive receipts within the latest session attempt.",
+    "objective": "Use the final receipt by recorded clock and file order.",
+    "acceptance": "Earlier attempts never contribute adaptive state.",
+    "joins": [{ "source": "routing-latest-sessions", "type": "inner",
+      "on": [{ "left": "routing-run-key", "right": "routing-run-key" }, { "left": "run-attempt", "right": "run-attempt" }],
+      "fields": [] }],
+    "window": [{ "operation": "row-number", "field": "source-sequence", "as": "adaptive-position",
+      "groupby": ["routing-run-key"],
+      "order-by": [{ "field": "event-timestamp", "direction": "desc" }, { "field": "source-sequence", "direction": "desc" }] }]
+  },
+  {
+    "name": "routing-adaptive-receipts",
+    "from": "routing-ordered-adaptive-receipts",
+    "subject": "Summarize the final live adaptive routing receipt per run.",
+    "objective": "Let overview views report adaptive roles, incumbents, steering and cohorts without per-request rows.",
+    "acceptance": "Observe-mode and absent receipts stay empty; a live receipt without a known role is unknown; missing operands stay unknown.",
+    "filter": { "predicates": [
+      { "field": "adaptive-position", "equals": 1 },
+      { "field": "routing-adaptive-mode", "equals": "live" }
+    ] },
+    "compute": [
+      { "as": "known-adaptive-role", "function": "equals-any", "args": [{ "field": "routing-adaptive-role" },
+        { "value": "serve" }, { "value": "test" }, { "value": "probe" }, { "value": "ordinary" }] },
+      { "as": "adaptive-role", "function": "if", "args": [{ "field": "known-adaptive-role" }, { "field": "routing-adaptive-role" }, { "value": "unknown" }] },
+      { "as": "missing-adaptive-selected", "function": "equals-any", "args": [{ "field": "routing-adaptive-selected" }, { "value": null }] },
+      { "as": "missing-adaptive-ordinary", "function": "equals-any", "args": [{ "field": "routing-adaptive-ordinary" }, { "value": null }] },
+      { "as": "missing-adaptive-pair", "function": "if", "args": [{ "field": "missing-adaptive-selected" }, { "value": true }, { "field": "missing-adaptive-ordinary" }] },
+      { "as": "kept-ordinary-pair", "function": "equals-any", "args": [{ "field": "routing-adaptive-selected" }, { "field": "routing-adaptive-ordinary" }] },
+      { "as": "steered-pair", "function": "if", "args": [{ "field": "kept-ordinary-pair" }, { "value": false }, { "value": true }] },
+      { "as": "adaptive-steered", "function": "if", "args": [{ "field": "missing-adaptive-pair" }, { "value": null }, { "field": "steered-pair" }] },
+      { "as": "missing-adaptive-scope", "function": "equals-any", "args": [{ "field": "routing-adaptive-scope" }, { "value": null }] },
+      { "as": "missing-adaptive-generation", "function": "equals-any", "args": [{ "field": "routing-adaptive-generation" }, { "value": null }] },
+      { "as": "missing-adaptive-cohort", "function": "if", "args": [{ "field": "missing-adaptive-scope" }, { "value": true }, { "field": "missing-adaptive-generation" }] },
+      { "as": "adaptive-cohort-label", "function": "concat", "args": [{ "field": "routing-adaptive-scope" }, { "value": "@" }, { "field": "routing-adaptive-generation" }] },
+      { "as": "adaptive-cohort", "function": "if", "args": [{ "field": "missing-adaptive-cohort" }, { "value": null }, { "field": "adaptive-cohort-label" }] }
+    ]
+  },
+  {
+    "name": "routing-ingestion-provenance",
     "from": "routing-ingestion-costs",
+    "subject": "Attach selection provenance and the final live adaptive receipt to each run.",
+    "objective": "Show how each run's model was chosen and its observed adaptive state from the compact Run aggregate.",
+    "acceptance": "Proxy evidence wins; a failed main resolution is never tier fallback; missing provenance stays unknown.",
+    "joins": [
+      { "source": "routing-selections", "type": "left",
+        "on": [{ "left": "routing-run-key", "right": "routing-run-key" }],
+        "fields": [{ "field": "routing-selection-source", "as": "proxy-selection-source" }] },
+      { "source": "routing-main-resolution-source", "type": "left",
+        "on": [{ "left": "routing-run-key", "right": "routing-run-key" }],
+        "fields": [{ "field": "main-selection-source", "as": "main-selection-source" }] },
+      { "source": "routing-adaptive-receipts", "type": "left",
+        "on": [{ "left": "routing-run-key", "right": "routing-run-key" }],
+        "fields": [{ "field": "adaptive-role", "as": "adaptive-role" },
+          { "field": "routing-adaptive-incumbent-after", "as": "adaptive-incumbent" },
+          { "field": "adaptive-steered", "as": "adaptive-steered" },
+          { "field": "adaptive-cohort", "as": "adaptive-cohort" }] }
+    ],
+    "compute": [
+      { "as": "proxy-router", "function": "equals-any", "args": [{ "field": "proxy-selection-source" }, { "value": "router" }] },
+      { "as": "proxy-fallback", "function": "equals-any", "args": [{ "field": "proxy-selection-source" }, { "value": "fallback" }] },
+      { "as": "proxy-router-source", "function": "if", "args": [{ "field": "proxy-router" }, { "value": "router" }, { "value": null }] },
+      { "as": "proxy-source", "function": "if", "args": [{ "field": "proxy-fallback" }, { "value": "tier_fallback" }, { "field": "proxy-router-source" }] },
+      { "as": "selection-source", "function": "if", "args": [{ "field": "has-proxy-decision" }, { "field": "proxy-source" }, { "field": "main-selection-source" }] }
+    ]
+  },
+  {
+    "name": "routing-ingestion-aggregate",
+    "from": "routing-ingestion-provenance",
     "subject": "Retain one routing decision record per run.",
     "objective": "Let workflow owners compare costs and act on recorded problems.",
     "acceptance": "Problem kinds keep distinct identifier-only codes and missing costs remain unknown.",

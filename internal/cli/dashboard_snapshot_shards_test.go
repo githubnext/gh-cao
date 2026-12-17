@@ -64,7 +64,13 @@ func TestDashboardWorkflowCompilerHistory(t *testing.T) {
 	}
 }
 
-func TestDashboardIncrementalSnapshotUpgradesVersionedSchema37(t *testing.T) {
+func TestDashboardIncrementalSnapshotUpgradesVersionedSchemas(t *testing.T) {
+	for _, version := range []int{37, 38} {
+		t.Run(fmt.Sprint(version), func(t *testing.T) { testDashboardIncrementalSnapshotUpgrade(t, version) })
+	}
+}
+
+func testDashboardIncrementalSnapshotUpgrade(t *testing.T, version int) {
 	ctx, cache, now := t.Context(), t.TempDir(), time.Now().UTC()
 	if err := writeDashboardSnapshot(ctx, cache, dashboardShardTestBatch(33, now), true); err != nil {
 		t.Fatal(err)
@@ -77,7 +83,7 @@ func TestDashboardIncrementalSnapshotUpgradesVersionedSchema37(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	index.SchemaVersion = 37
+	index.SchemaVersion = version
 	content, err := json.Marshal(index)
 	if err != nil {
 		t.Fatal(err)

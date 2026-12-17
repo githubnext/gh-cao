@@ -218,8 +218,8 @@ window.CracktroDeck.slide({
     return {
       group: "selfcare",
       notes: "What: The SelfCare policy in cao.json declares 22 workers, none disabled. This deck groups them into four crews by what they maintain — dashboard code, rendered experience, docs and discoverability, server and data — and those crews are the next four bands. Each row is one worker's real dispatches on one UTC day, December 10, one tick per Actions run.\n" +
-        "How: All 22 hang off the same orchestrator clock, which ran 70 times that day. Twelve workers have no gate and were dispatched on every tick, 69 or 70 times. Gates in the orchestrator prompt hold the other ten back: Pages health ran four times (every six hours), eight daily workers once each, and documentation discoverability not at all (weekly). Ambiguous history fails closed.\n" +
-        "So what: Only the dashboard-code crew is entirely on the fast clock; docs is the reverse, one of six. A dense comb is not output — the next bands show which crews turned their runs into merged work.\n" +
+        "Why: All 22 hang off the same orchestrator clock, which ran 70 times that day. Twelve workers have no gate and were dispatched on every tick, 69 or 70 times. Gates in the orchestrator prompt hold the other ten back: Pages health ran four times (every six hours), eight daily workers once each, and documentation discoverability not at all (weekly). Ambiguous history fails closed.\n" +
+        "When: Use the roster to distinguish a cadence gate from lack of output. Only the dashboard-code crew is entirely on the fast clock; docs is the reverse, one of six. A dense comb is not output — the next bands show which crews turned their runs into merged work.\n" +
         "Measured: Actions runs API. Day strips: runs created 2026-12-10 UTC. Totals: 2026-11-11..2026-12-11, snapshot 2026-12-11: ungated 1,703–1,706 each; daily 27–35; pages-health 116; documentation-discoverability 6. Runs include pre-activation skips and no-ops; Dec 4–8 credential failures kept every worker idle, so 30-day totals sit below 30 × 70.",
       el,
       enter: dir => { still = false; go(dir < 0 ? LAST : 0); },

@@ -98,27 +98,59 @@ func (s *Store) RenewLock(ctx context.Context, name, token string, ttl time.Dura
 }
 
 func (s *Store) AddMembers(ctx context.Context, name string, members ...string) (int64, error) {
+	if err := collectionName(append([]string{name}, members...)...); err != nil {
+		return 0, err
+	}
 	return s.SetAdd(ctx, name, members...)
 }
 func (s *Store) RemoveMembers(ctx context.Context, name string, members ...string) error {
+	if err := collectionName(append([]string{name}, members...)...); err != nil {
+		return err
+	}
 	return s.SetRemove(ctx, name, members...)
 }
 func (s *Store) HasMember(ctx context.Context, name, member string) (bool, error) {
+	if err := collectionName(name, member); err != nil {
+		return false, err
+	}
 	return s.SetContains(ctx, name, member)
 }
 func (s *Store) MemberCount(ctx context.Context, name string) (int64, error) {
+	if err := collectionName(name); err != nil {
+		return 0, err
+	}
 	return s.SetCount(ctx, name)
 }
 func (s *Store) ScanMembers(ctx context.Context, name, cursor string, count int) ([]string, string, error) {
+	if err := collectionName(name); err != nil {
+		return nil, "", err
+	}
+	if count <= 0 {
+		return nil, "", fmt.Errorf("scan count must be positive: %w", ErrInvalid)
+	}
+	if cursor != "" {
+		if _, err := strconv.ParseUint(cursor, 10, 64); err != nil || cursor[0] == '+' {
+			return nil, "", fmt.Errorf("invalid membership scan cursor: %w", ErrInvalid)
+		}
+	}
 	return s.SetScan(ctx, name, cursor, count)
 }
 func (s *Store) ReadAttribute(ctx context.Context, name, field string) (string, error) {
+	if err := collectionName(name, field); err != nil {
+		return "", err
+	}
 	return s.HashGet(ctx, name, field)
 }
 func (s *Store) WriteAttribute(ctx context.Context, name, field, value string) error {
+	if err := collectionName(name, field); err != nil {
+		return err
+	}
 	return s.HashSet(ctx, name, field, value)
 }
 func (s *Store) DeleteAttribute(ctx context.Context, name, field string) error {
+	if err := collectionName(name, field); err != nil {
+		return err
+	}
 	return s.HashDelete(ctx, name, field)
 }
 
@@ -127,9 +159,11 @@ var ErrInvalid = errors.New("invalid redis operational input")
 
 const maxCollectionNameBytes = 1024
 
-func collectionName(value string) error {
-	if strings.TrimSpace(value) == "" || len(value) > maxCollectionNameBytes || strings.ContainsRune(value, 0) {
-		return fmt.Errorf("empty, oversized, or NUL-containing name: %w", ErrInvalid)
+func collectionName(values ...string) error {
+	for _, value := range values {
+		if strings.TrimSpace(value) == "" || len(value) > maxCollectionNameBytes || strings.ContainsRune(value, 0) {
+			return fmt.Errorf("empty, oversized, or NUL-containing name: %w", ErrInvalid)
+		}
 	}
 	return nil
 }

@@ -121,6 +121,37 @@ at the same authority and observation clock, fail closed atomically with
 `conflicting output lifecycle replacement evidence`, keeping the previous
 committed revision and queryable state intact.
 
+In the local dashboard, each successful assignment keeps its own delivery
+and adoption time across per-run updates and full refreshes, even when
+comments appear between assignments. Earlier `usage-v1` snapshots could
+associate an assignment with the next one's timestamp and fail on startup.
+On upgrade, the dashboard collects the window again in a separate `usage-v2`
+cache and PostgreSQL namespace. It leaves the previous data untouched.
+Managed PostgreSQL provisions the new namespace automatically.
+
+If you supply `--postgres-url` or `CAO_POSTGRES_URL`, the dashboard does not
+provision the external database. Start the upgraded dashboard with your usual
+repository selection and cache options, and note the new `PostgreSQL namespace`
+printed at startup. Startup can fail until that namespace is provisioned.
+Using the schema-owner connection, provision both the canonical and operational
+stores with that exact namespace, following the
+[PostgreSQL provisioning guide](../server/POSTGRES.md#local-postgresql-development).
+Then restart the dashboard with its existing runtime connection. Do not reset
+or reuse the previous namespace.
+
+The local dashboard keeps verified `usage` sessions whether `gh aw logs`
+downloads one workflow or groups several by repository and workflow. It
+checks the repository, run and attempt before copying a session into the
+managed cache. A cached run summary alone does not prevent a retry. Missing
+sessions can be recovered on a later refresh without clearing the cache.
+
+If a run uses an engine the native audit does not support, such as Aider,
+the local dashboard skips that audit and keeps the verified session, routing
+selections and safe outputs when present. The attempt gets an
+`unsupported-audit-engine` coverage gap instead of zero high- and
+medium-priority findings, even if its usage archive is missing. Other runs
+refresh normally. The native audit itself still rejects unsupported engines.
+
 ## Completeness and duplicates
 
 Native collection produces a rolling operational snapshot, not a full historical archive. Data can be incomplete at these boundaries:
@@ -128,7 +159,7 @@ Native collection produces a rolling operational snapshot, not a full historical
 | Boundary | What can be missing |
 | --- | --- |
 | Collection | Runs outside the configured window. |
-| Local compact artifacts | `gh cao dashboard` collects only the compact `usage` artifact (without `--audit` or raw job logs) into versioned `usage-v1` local storage and PostgreSQL namespaces. Legacy runs predating `usage/aw_session.jsonl` retain run summaries and structural metadata rather than deep legacy log reconstruction, and custom graders published in separate `graders` artifacts are excluded (built-in graders inside `usage` are retained; missing custom-grader evidence emits no observation or synthetic zero). Operator-supplied `--logs-dir` and `.github/aw/logs` directories are read-only sources whose non-`usage` files are ignored. |
+| Local compact artifacts | `gh cao dashboard` collects only the compact `usage` artifact (without `--audit` or raw job logs) into versioned local storage and PostgreSQL namespaces. Legacy runs predating `usage/aw_session.jsonl` retain run summaries and structural metadata rather than deep legacy log reconstruction, and custom graders published in separate `graders` artifacts are excluded (built-in graders inside `usage` are retained; missing custom-grader evidence emits no observation or synthetic zero). Operator-supplied `--logs-dir` and `.github/aw/logs` directories are read-only sources whose non-`usage` files are ignored. |
 | GitHub retention | Expired or unavailable artifacts cannot provide agent, usage, job, or audit detail. The run summary may still exist. |
 | Mapping | GitHub API rate-limit records without collection context are intentionally not attached to a run. |
 | Browser storage | IndexedDB keeps all published run summaries and expires run-linked detail after seven days. |
@@ -249,8 +280,8 @@ ownership. Unknown kinds and unsupported non-empty schema versions fail explicit
 
 The complete normative [cached gh-aw JSONL mapping](https://github.com/githubnext/gh-cao/blob/main/specs/dashboard-gh-aw-jsonl-mapping.md) describes source fields, canonical entities, identity, ownership, and accounting.
 
-The canonical model is version 38. The browser database is
-logically `gh-aw-cao-dashboard-data`, IndexedDB version 51. Pages storage keys
+The canonical model is version 39. The browser database is
+logically `gh-aw-cao-dashboard-data`, IndexedDB version 52. Pages storage keys
 carry the `synthetic-demo` suffix and deployment scope; service-worker caches
 use `demo`. The demo source namespace remains under `demo-data/`, not the old root
 manifest URL, preventing old same-origin cached real data from being reused.

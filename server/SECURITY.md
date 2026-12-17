@@ -403,6 +403,10 @@ does not repair already deployed executables. Browser revocation updates do not
 establish the trust behavior of Go, Node.js, `gh`, or other subprocesses; update
 those runtimes independently.
 
+The server package image builds with Go 1.27.5 and `golang.org/x/net` v0.64.0
+to address the high-severity Go findings from the package scan. Use Go 1.27.5
+or newer when rebuilding binaries for deployment.
+
 Remote PostgreSQL connections require `sslmode=verify-full`, including every
 fallback, for both canonical and operational storage. `require` encrypts the
 connection but can skip certificate verification; `verify-ca` does not verify

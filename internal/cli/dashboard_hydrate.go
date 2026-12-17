@@ -279,7 +279,7 @@ func hydrateDashboardRepository(ctx context.Context, source dashboardRepositoryE
 		}
 		var files []localprojection.File
 		runArtifactBytes := 0
-		artifactDirs := []string{source.StagingDirectory, source.Directory, source.ReadOnlyDirectory}
+		artifactDirs := []string{source.Directory, source.ReadOnlyDirectory}
 		files, _, err = readDashboardUsageArtifacts(ctx, artifactDirs, source.Repository, id, attempt, &runArtifactBytes)
 		if err != nil {
 			return nil, err
@@ -389,7 +389,7 @@ func readDashboardUsageArtifacts(ctx context.Context, directories []string, repo
 		if directory == "" {
 			continue
 		}
-		match, err := readDashboardUsageFromDir(ctx, directory, repository, id, attempt, *total, true)
+		match, err := readDashboardUsageFromDir(ctx, directory, "run-"+id, repository, id, attempt, *total, true)
 		if err != nil {
 			return nil, false, err
 		}
@@ -420,7 +420,7 @@ func hasVerifiedDashboardUsage(ctx context.Context, directories []string, reposi
 		if directory == "" {
 			continue
 		}
-		match, err := readDashboardUsageFromDir(ctx, directory, repository, id, attempt, 0, false)
+		match, err := readDashboardUsageFromDir(ctx, directory, "run-"+id, repository, id, attempt, 0, false)
 		if err != nil {
 			return false, false, err
 		}
@@ -442,27 +442,84 @@ func dashboardUsageRank(isRoot bool) int {
 	return 1
 }
 
-// promoteDashboardUsageArtifacts copies verified usage files from sourceDir
-// into managedDir/run-<id>/<dirName>/ while preserving the archive's original
-// root-vs-prefixed rank. When overwriteEqualRank is false (e.g. read-only
-// operator inputs), an existing verified managed archive of equal or higher
-// rank is preserved.
-func promoteDashboardUsageArtifacts(ctx context.Context, sourceDir, managedDir, repository, id string, attempt int, overwriteEqualRank bool) (int, error) {
+// A nil index denotes an operator directory, not a fresh download.
+type dashboardStaging map[string][]string
+
+// Multi-target downloads use repo-*/workflow-*/run-<id>. The sanitized names
+// locate candidates; only the archive's aw_info.json can prove identity.
+func indexDashboardStaging(ctx context.Context, directory string) (dashboardStaging, error) {
+	root, err := os.OpenRoot(directory)
+	if err != nil {
+		return nil, err
+	}
+	runs := dashboardStaging{}
+	entries := 0
+	err = fs.WalkDir(root.FS(), ".", func(name string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		entries++
+		if entries > 10000 {
+			return errors.New("gh-aw staging exceeds the 10000-entry inspection budget")
+		}
+		if name == "." || !entry.IsDir() {
+			return nil
+		}
+		switch strings.Count(name, "/") {
+		case 0:
+			if strings.HasPrefix(name, "repo-") {
+				return nil
+			}
+		case 1:
+			if strings.HasPrefix(entry.Name(), "workflow-") {
+				return nil
+			}
+		case 2:
+			if id, ok := strings.CutPrefix(entry.Name(), "run-"); ok {
+				runs[id] = append(runs[id], filepath.FromSlash(name))
+			}
+		}
+		return fs.SkipDir
+	})
+	return runs, errors.Join(err, root.Close())
+}
+
+// Only fresh staging can replace equally ranked managed evidence.
+func promoteDashboardUsageArtifacts(ctx context.Context, sourceDir, managedDir, repository, id string, attempt int, staged dashboardStaging) (int, error) {
 	if sourceDir == "" || managedDir == "" || sourceDir == managedDir {
 		return 0, nil
 	}
-	match, err := readDashboardUsageFromDir(ctx, sourceDir, repository, id, attempt, 0, true)
-	if err != nil || match == nil {
-		return 0, err
+	var match *dashboardUsageMatch
+	for _, runDir := range append([]string{"run-" + id}, staged[id]...) {
+		candidate, err := readDashboardUsageFromDir(ctx, sourceDir, runDir, repository, id, attempt, 0, true)
+		if err != nil {
+			return 0, err
+		}
+		if candidate == nil {
+			continue
+		}
+		if candidate.isRoot {
+			match = candidate
+			break
+		}
+		if match == nil {
+			match = candidate
+		}
 	}
-	existing, err := readDashboardUsageFromDir(ctx, managedDir, repository, id, attempt, 0, false)
+	if match == nil {
+		return 0, nil
+	}
+	existing, err := readDashboardUsageFromDir(ctx, managedDir, "run-"+id, repository, id, attempt, 0, false)
 	if err != nil {
 		return 0, err
 	}
 	incomingRank := dashboardUsageRank(match.isRoot)
 	if existing != nil {
 		existingRank := dashboardUsageRank(existing.isRoot)
-		if existingRank > incomingRank || (!overwriteEqualRank && existingRank == incomingRank) {
+		if existingRank > incomingRank || (staged == nil && existingRank == incomingRank) {
 			return existingRank, nil
 		}
 	}
@@ -494,10 +551,10 @@ func promoteDashboardUsageArtifacts(ctx context.Context, sourceDir, managedDir, 
 }
 
 // readDashboardUsageFromDir reads and verifies usage-layout artifacts for one
-// exact (repository, run_id, run_attempt) from directory/run-<id>. It inspects
+// exact (repository, run_id, run_attempt) under a scoped run directory. It inspects
 // only usage/ and <prefix>-usage/ subdirectories so excluded legacy artifact
 // trees cannot exhaust the file-inspection budget or trigger unrelated errors.
-func readDashboardUsageFromDir(ctx context.Context, directory, repository, id string, attempt, existingBytes int, readPayloads bool) (match *dashboardUsageMatch, err error) {
+func readDashboardUsageFromDir(ctx context.Context, directory, runDir, repository, id string, attempt, existingBytes int, readPayloads bool) (match *dashboardUsageMatch, err error) {
 	root, err := os.OpenRoot(directory)
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, nil
@@ -506,7 +563,7 @@ func readDashboardUsageFromDir(ctx context.Context, directory, repository, id st
 		return nil, err
 	}
 	defer func() { err = errors.Join(err, root.Close()) }()
-	run, err := root.OpenRoot("run-" + id)
+	run, err := root.OpenRoot(runDir)
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, nil
 	}

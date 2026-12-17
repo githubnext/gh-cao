@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -38,7 +39,6 @@ type dashboardRepositoryEvidence struct {
 	Runs              []map[string]any
 	Enriched          map[string]map[string]any
 	Directory         string
-	StagingDirectory  string
 	ReadOnlyDirectory string
 	SafeOutputs       []map[string]any
 	GithubID          string
@@ -499,7 +499,7 @@ func collectDashboardPass(ctx context.Context, repositories []string, cache stri
 			// without mutating operator directories or replacing richer staged files.
 			if readOnlyDir != "" {
 				if attempt, err := strconv.Atoi(nativeScalar(run["attempt"])); err == nil && attempt >= 1 {
-					if _, err := promoteDashboardUsageArtifacts(ctx, readOnlyDir, managedDir, repository, id, attempt, false); err != nil {
+					if _, err := promoteDashboardUsageArtifacts(ctx, readOnlyDir, managedDir, repository, id, attempt, nil); err != nil {
 						return nil, err
 					}
 				}
@@ -635,7 +635,11 @@ func readDashboardLogCache(filename, repository string) (result dashboardCachedL
 			Payload    []map[string]any `json:"payload"`
 			SafeOutput map[string]any   `json:"safe_output"`
 		}
-		if err := json.Unmarshal(scanner.Bytes(), &envelope); err != nil {
+		// Match the stream decoder: numeric fields must compare equal when
+		// matching cached items against the streamed run's nested safe outputs.
+		decoder := json.NewDecoder(bytes.NewReader(scanner.Bytes()))
+		decoder.UseNumber()
+		if decoder.Decode(&envelope) != nil || !errors.Is(decoder.Decode(new(any)), io.EOF) {
 			return dashboardCachedLogs{}, errors.New("gh-aw cache contains malformed JSONL")
 		}
 		if !supportedDashboardLogCacheVersion(envelope.Version) {
@@ -1187,24 +1191,29 @@ func acquireDashboardRepositoryLogs(ctx context.Context, p dashboardRepoAcquireP
 			return raw, nil
 		}
 		promoted := map[string]bool{}
-		promoteOnce := func(promoteCtx context.Context, id string, attempt int) error {
+		promote := func(promoteCtx context.Context, staged dashboardStaging, id string, attempt int) error {
 			key := id + ":" + strconv.Itoa(attempt)
 			if promoted[key] {
 				return nil
 			}
-			rank, err := promoteDashboardUsageArtifacts(promoteCtx, sliceDir, p.managedDir, p.repository, id, attempt, true)
+			rank, err := promoteDashboardUsageArtifacts(promoteCtx, sliceDir, p.managedDir, p.repository, id, attempt, staged)
 			if err != nil {
 				return err
 			}
-			if rank > 0 {
+			// A caller's root usage may arrive after its reusable workflow's archive.
+			if rank == dashboardUsageRank(true) {
 				promoted[key] = true
 			}
 			return nil
 		}
 		onRuns := func(streamCtx context.Context, records []map[string]any) error {
+			staged, err := indexDashboardStaging(streamCtx, sliceDir)
+			if err != nil {
+				return err
+			}
 			source := dashboardRepositoryEvidence{
 				Repository: p.repository, Workflows: p.workflows, AgenticWorkflows: p.agentic, Campaigns: p.campaigns,
-				Directory: p.managedDir, StagingDirectory: sliceDir, ReadOnlyDirectory: p.readOnlyDir,
+				Directory: p.managedDir, ReadOnlyDirectory: p.readOnlyDir,
 				GithubID: p.githubID, Enriched: map[string]map[string]any{},
 			}
 			for _, record := range records {
@@ -1218,7 +1227,7 @@ func acquireDashboardRepositoryLogs(ctx context.Context, p dashboardRepoAcquireP
 					continue
 				}
 				if attempt, err := strconv.Atoi(nativeScalar(raw["attempt"])); err == nil && attempt >= 1 {
-					if err := promoteOnce(streamCtx, id, attempt); err != nil {
+					if err := promote(streamCtx, staged, id, attempt); err != nil {
 						return err
 					}
 				}
@@ -1260,13 +1269,17 @@ func acquireDashboardRepositoryLogs(ctx context.Context, p dashboardRepoAcquireP
 			}
 			return combined, limited, fmt.Errorf("gh-aw log collection failed for %s; last published evidence and history checkpoint retained: %w", p.repository, err)
 		}
+		staged, err := indexDashboardStaging(ctx, sliceDir)
+		if err != nil {
+			return combined, limited, err
+		}
 		for _, run := range sliceRuns {
 			id := nativeScalar(run["databaseId"])
 			attempt, attemptErr := strconv.Atoi(nativeScalar(run["attempt"]))
 			if attemptErr != nil || attempt < 1 {
 				continue
 			}
-			if err := promoteOnce(ctx, id, attempt); err != nil {
+			if err := promote(ctx, staged, id, attempt); err != nil {
 				return combined, limited, err
 			}
 		}

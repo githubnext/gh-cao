@@ -156,13 +156,8 @@ func historyRoute(run HistoricalRun, seed int64) historyRoutingChoice {
 	return choice
 }
 
-// historyCacheUsage reports the prompt-cache and reasoning token classes a
-// real agent request carries beside its fresh input and output. The first turn
-// writes the shared context into the cache; later turns read it back, and a
-// large fresh input re-writes the part that changed. Reasoning tokens are a
-// share of the output. The values derive from the run, turn and the request's
-// own token counts instead of drawing from the session PRNG, so every other
-// draw of the session, and with it AIC and timing, stays unchanged.
+// historyCacheUsage reports reasoning tokens and the legacy cache fallback
+// outside the calibrated success cohort. This does not affect AIC or timing.
 func historyCacheUsage(run HistoricalRun, turn, input, output int) (cacheRead, cacheWrite, reasoning int) {
 	context := 4_000 + int(uint64(run.ID)*2654435761%12_000) // #nosec G115 -- bounded deterministic fixture value.
 	switch {
@@ -192,6 +187,7 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 // buildHistorySession can replay the same timeline for run, log and object
 // reads without building or parsing a session archive.
 func buildHistorySession(repository string, run HistoricalRun, seed int64, serialize bool) ([]byte, historySessionTiming, error) {
+	seed = run.sessionSeed(seed)
 	rng := rand.New(rand.NewPCG(uint64(seed), uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
 	// Retain the legacy workload slots for request, tool and clock replay.
 	// They are not the engine's reported assistant turn count.
@@ -209,7 +205,7 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 		out = make([]byte, 0, 1600+slots*1000)
 	}
 	elapsed := 0
-	base := run.CreatedAt.UTC()
+	base := run.startedAt().UTC()
 	clock := func() time.Time { return base.Add(time.Duration(elapsed) * time.Millisecond) }
 	// Only fixed event names/components and simulator-owned JSON formats reach
 	// this hot path. Non-literal strings from outside it must be JSON encoded.
@@ -250,12 +246,13 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 	idle := historySessionIdle(run, seed, requests)
 	var workload historyWorkload
 	workload.draw(run, seed, rng, slots, requests, serialize)
-	wall := workload.proxyMillis + idle.startup + idle.wrapup
+	var toolMillis int
+	for _, plan := range workload.turns[:slots] {
+		toolMillis += plan.toolDuration
+	}
+	wall := workload.proxyMillis + toolMillis + idle.startup + idle.wrapup
 	if workload.toolCalls > 0 {
 		wall += idle.between
-	}
-	for _, plan := range workload.turns[:slots] {
-		wall += plan.toolDuration
 	}
 	timing := historyPlanSessionTiming(run, seed, time.Duration(wall)*time.Millisecond)
 	if !serialize {
@@ -266,7 +263,11 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 		event("model.config", "workflow", `{"routing":{"enabled":true,"goal":"cost","mode":"economy"}}`)
 	}
 	base = timing.start
-	event("session.start", "agent", `{"sessionId":"synthetic-%d","sourceEngine":"copilot","model":"synthetic-model"}`, run.ID)
+	sessionID := "synthetic-" + strconv.FormatInt(run.ID, 10)
+	if run.Attempt == 2 {
+		sessionID += "-attempt2"
+	}
+	event("session.start", "agent", `{"sessionId":%q,"sourceEngine":"copilot","model":"synthetic-model"}`, sessionID)
 	elapsed += idle.startup
 	// Keep prose generation independent of timing and tool choices.
 	prose := rand.New(rand.NewPCG(uint64(run.ID), ^uint64(seed))) // #nosec G115,G404 -- deterministic fixture text.
@@ -282,7 +283,17 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 	}
 	totalAIC := historySessionAIC(run, seed, workload.proxyMillis)
 	var localCalls, toolSlots int
-	if *run.Conclusion == "success" {
+	shortToolLoop := historyUsesShortToolCount(requests, toolMillis)
+	success := *run.Conclusion == "success"
+	var cacheReads, freshInput [historyMaxRequests]int
+	var cacheWrites *rand.Rand
+	if success {
+		cacheWrites = historySampleCacheWrites(run, seed)
+		cacheSampler := historySampleCacheReads(run, seed)
+		for i := 1; i < requests; i++ {
+			cacheReads[i] = cacheSampler.next(i + 1)
+		}
+		freshInput = historyInputTokens(run, seed, cacheReads[:requests])
 		if route.routed {
 			workload.fitOutputTokens(run, seed, requests)
 		}
@@ -291,12 +302,19 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 				toolSlots += plan.toolDuration - 1 // Reserve one millisecond for each existing GitHub call.
 			}
 		}
-		localCalls = min(toolSlots, max(0, historyToolCallCount(run, seed, requests)-workload.toolCalls))
+		var pairedCalls int
+		if shortToolLoop {
+			pairedCalls = historyShortToolCallCount(run, seed, requests)
+		} else {
+			pairedCalls = historyToolCallCount(run, seed, requests)
+		}
+		localCalls = min(toolSlots, max(0, pairedCalls-workload.toolCalls))
 	}
 	localLabels := historySampleLocalToolLabels(run, seed, workload.toolCalls+localCalls, localCalls)
 	nonShell := localCalls - localLabels.shell
-	if *run.Conclusion == "success" {
-		// Bound the augmentation at the 26-session cohort's paired-root p95;
+	if success && !shortToolLoop {
+		// The short-workload fit already budgets all paired calls. Elsewhere,
+		// bound the augmentation at the 26-session cohort's paired-root p95;
 		// the base workload can still emit its existing extremes.
 		const augmentedPairedLimit = 45
 		limit := min(toolSlots, augmentedPairedLimit-workload.toolCalls) - localLabels.shell
@@ -322,13 +340,19 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 			allocatedAIC = nextAIC
 			if route.routed {
 				event("firewall.model_routing", "firewall",
-					`{"schema":"model-routing/v0.28.70","stage":"request","provider":"copilot","selectedModel":"synthetic-model","selectedEffort":%q,"requestId":"synthetic-%d-%d","routed":"as_selected","deviations":[],"requestedModel":"synthetic-model","requestedEffort":%q,"outcome":"completed","status":200}`,
-					route.effort, run.ID, requestNumber, route.effort)
+					`{"schema":"model-routing/v0.28.70","stage":"request","provider":"copilot","selectedModel":"synthetic-model","selectedEffort":%q,"requestId":"%s-%d","routed":"as_selected","deviations":[],"requestedModel":"synthetic-model","requestedEffort":%q,"outcome":"completed","status":200}`,
+					route.effort, sessionID, requestNumber, route.effort)
 			}
 			cacheRead, cacheWrite, reasoning := historyCacheUsage(run, requestNumber, request.input, request.output)
+			input := request.input
+			if success {
+				input = freshInput[requestNumber-1]
+				cacheRead = cacheReads[requestNumber-1]
+				cacheWrite = historyCacheWrite(cacheWrites, requestNumber, requests, cacheRead, input)
+			}
 			event("firewall.token_usage", "firewall",
-				`{"requestId":"synthetic-%d-%d","provider":"copilot","model":"synthetic-model","status":200,"durationMs":%d,"aic":%.4f,"usage":{"inputTokens":%d,"outputTokens":%d,"cacheReadInputTokens":%d,"cacheCreationInputTokens":%d,"reasoningOutputTokens":%d}}`,
-				run.ID, requestNumber, request.latency, aic, request.input, request.output, cacheRead, cacheWrite, reasoning)
+				`{"requestId":"%s-%d","provider":"copilot","model":"synthetic-model","status":200,"durationMs":%d,"aic":%.4f,"usage":{"inputTokens":%d,"outputTokens":%d,"cacheReadInputTokens":%d,"cacheCreationInputTokens":%d,"reasoningOutputTokens":%d}}`,
+				sessionID, requestNumber, request.latency, aic, input, request.output, cacheRead, cacheWrite, reasoning)
 		}
 		if code, message, warned := historySteering(run, seed, turn, slots); warned {
 			event("firewall.steering", "firewall", `{"code":"%s","status":"%s","message":%q}`, code, code, message)

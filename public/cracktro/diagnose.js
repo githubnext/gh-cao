@@ -617,6 +617,18 @@
       const list = root.CracktroSim?.diagnostics?.().instances.filter((/** @type {any} */ s) => s.slide === id) ?? [];
       return list.length ? { simulators: list.map((/** @type {any} */ s) => ({ locator: s.locator, status: s.status, position: s.position, runId: s.runId })) } : {};
     };
+    // Repository city games (repotown/repotown.js) on this slide: one-line game state each; see city() for queries.
+    const citiesOn = (/** @type {number} */ index) => {
+      const C = root.RepoTown;
+      if (typeof C?.diagnostics !== "function") return [];
+      const s = slideOf(index);
+      const hosts = root.CracktroRepotown?.backdropHosts(s.el) ?? [];
+      return [s.el, ...hosts].flatMap(within => C.diagnostics({ within }).cities);
+    };
+    const cities = (/** @type {number} */ index) => {
+      const list = citiesOn(index);
+      return list.length ? { cities: list.map((/** @type {any} */ c) => ({ id: c.id, game: c.game, time: c.time, npcs: c.npcs, entities: c.entities, errors: c.errors, selected: c.selected })) } : {};
+    };
     const snapshot = async (o = {}) => {
       const p = /** @type {NonNullable<typeof pos>} */ (pos);
       const sl = slideEl(), sb = stageBox(), T = p.T;
@@ -663,6 +675,7 @@
         ...(shown.length > limit && { more: shown.length - limit }),
         findings,
         ...simulators(slideOf(p.index).id),
+        ...cities(p.index),
         ...(slideErrors().length && { errors: slideErrors().slice(0, 20).map((/** @type {any} */ e) => ({ ...e, ...(e.source && { source: rel(e.source) }), ...(e.url && { url: rel(e.url) }) })) }),
         ...(!bridge.enabled && { note: "open the deck with ?diagnose for element source locations and early errors" }),
       };
@@ -1081,11 +1094,44 @@
       }
       return { slide: id, index, steps: steps.length, errors: findings.filter(f => f.severity === "error").length, warnings: findings.filter(f => f.severity !== "error").length, timeline: steps, findings };
     };
+    /**
+     * Game state of the repository cities on a slide. With an address, seeks it first (so city(<slide>@2) reads the
+     * game after step 2) and waits for the city to mount; with a live city id, reads that city as it is; with nothing,
+     * lists every live city. query is a RepoTown.query() object ({ what: "npcs" }, { what: "entity", ref: "#12" }, …).
+     * @param {string} [target] @param {any} [query] @param {any} [advance] Optional City time travel increment before querying.
+     */
+    const city = async (target, query, advance) => {
+      const C = root.RepoTown;
+      const read = (/** @type {string | null} */ id) => {
+        // Seeking can load the city engine for the first time.
+        const engine = root.RepoTown;
+        if (advance != null) engine.advanceTime(id, advance);
+        return engine.query(id, query ?? { what: "state" });
+      };
+      const none = "this page has no repository city; load the repotown.js adapter and open a game slide";
+      if (target == null || target === "") {
+        if (typeof C?.diagnostics !== "function") return { cities: [], hint: none };
+        return query || advance != null ? read(query?.city ?? null) : C.diagnostics();
+      }
+      const a = parseAddress(target);
+      if (typeof C?.diagnostics === "function" && !deck.slides.some((/** @type {any} */ s) => s.id === a.slide) && C.diagnostics().cities.some((/** @type {any} */ c) => c.id === a.slide))
+        return read(a.slide);
+      await seek(target);
+      const at = here();
+      /** @type {any[]} */
+      let found = [];
+      for (const until = Date.now() + 5000; Date.now() < until; await new Promise(r => setTimeout(r, 50))) if ((found = citiesOn(at.index)).length) break;
+      if (!found.length) return { address: at.address, cities: [], hint: typeof root.RepoTown?.diagnostics === "function" ? `no live city on slide ${at.slide}` : none };
+      if (!query && advance == null) return { address: at.address, cities: found };
+      const id = query?.city ?? found[0].id;
+      if (!found.some(c => c.id === id)) throw new Error(`No city ${id} on slide ${at.slide}; cities: ${found.map(c => c.id).join(", ")}`);
+      return { address: at.address, ...read(id) };
+    };
     const api = {
       version: 1,
       // plain data so a JSON-serialized result (an agent's evaluate tool) still says what it is and what to do next
       instrumented: !!bridge.enabled,
-      methods: ["list", "timeline", "seek", "snapshot", "inspect", "explain", "diff", "scan", "describe", "release", "position"],
+      methods: ["list", "timeline", "seek", "snapshot", "inspect", "explain", "diff", "scan", "describe", "city", "release", "position"],
       hint: `${bridge.enabled ? "" : "Reload the deck with ?diagnose for element source locations and early runtime errors. "}Call a method on the resolved object, e.g. (await CracktroDeck.deck().diagnose()).scan("<slide-id>"); see diagnose.md.`,
       list,
       timeline,
@@ -1102,6 +1148,7 @@
       },
       scan,
       describe,
+      city,
       release,
       position: () => (pos ? here() : null),
     };

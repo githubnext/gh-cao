@@ -52,6 +52,7 @@ window.CracktroDeck.slide({
     .ens-row.r.peak .ens-case { border-left-color: #e3b341; }
     .ens[data-step="4"] .ens-row.r.on:not(.peak) { opacity: .45; }
     .ens.instant .ens-row.r, .ens.instant .ens-row.r *, .ens.still .ens-row.r, .ens.still .ens-row.r * { transition: none !important; }
+    .ens.still .ens-run .reads, .ens.still .ens-row.r .ens-ev, .ens.still .ens-tally { transition: none !important; }
     .ens-tally { position: absolute; left: 110px; right: 110px; top: 922px; display: flex; gap: 40px; align-items: baseline;
       padding-top: 16px; border-top: 1.5px solid #30363d; font: 500 24px/1.3 var(--sans); color: #c9d1d9;
       opacity: 0; transition: opacity .5s; }

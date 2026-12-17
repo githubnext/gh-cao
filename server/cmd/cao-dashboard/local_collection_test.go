@@ -23,7 +23,24 @@ func localCollectionEnvironment(t *testing.T) {
 	t.Setenv("CAO_COLLECT_RECOVER_DELIVERIES", "")
 	t.Setenv("CAO_SOURCE_DIRECTORY", "")
 	t.Setenv("CAO_GITHUB_WEBHOOK_SECRET", strings.Repeat("s", 32))
+	t.Setenv("CAO_WEBHOOK_PROVIDERS", "")
 	t.Setenv("CAO_COLLECT_REPOSITORY_REFRESH_INTERVAL", "2h")
+}
+
+func TestLocalServeWithOnlyThirdPartyWebhookProviders(t *testing.T) {
+	localCollectionEnvironment(t)
+	t.Setenv("CAO_GITHUB_WEBHOOK_SECRET", "")
+	t.Setenv("CAO_WEBHOOK_PROVIDERS", "relay-one, relay-two")
+	t.Setenv("CAO_WEBHOOK_PROVIDER_RELAY_ONE_SECRET", strings.Repeat("a", 32))
+	t.Setenv("CAO_WEBHOOK_PROVIDER_RELAY_TWO_SECRET", strings.Repeat("b", 32))
+	var config server.Config
+	if err := configureLocalCollection(&config); err != nil {
+		t.Fatal(err)
+	}
+	if config.Collector == nil || config.WebhookSecret != "" || len(config.WebhookProviders) != 2 ||
+		config.WebhookProviders[0].ID != "relay-one" || config.WebhookProviders[1].ID != "relay-two" {
+		t.Fatal("local collection did not select the two configured relays")
+	}
 }
 
 func TestLocalServeSelectsNativeCollection(t *testing.T) {

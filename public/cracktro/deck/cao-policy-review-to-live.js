@@ -18,6 +18,9 @@ window.CracktroDeck.slide({
     .prl[data-step="4"] .prl-wires .chute { stroke: #d29922; stroke-width: 4; animation: prl-flow 1.2s linear infinite; }
     .prl[data-step="4"] .prl-wires .chute-head { fill: #d29922; }
     .prl.still .prl-wires .chute { animation: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .prl .prl-wires .chute { animation: none; }
+    }
     @keyframes prl-flow { to { stroke-dashoffset: -36; } }
     .prl-node { position: absolute; top: 352px; height: 250px; box-sizing: border-box; padding: 18px 20px 16px; border: 1.5px solid #30363d;
       border-radius: 12px; background: #0d1117; opacity: .42; transition: opacity .45s, border-color .45s, background .45s; }

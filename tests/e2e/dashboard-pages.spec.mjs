@@ -2,16 +2,15 @@ import { expect, test as base } from "@playwright/test";
 import { copyFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { startDashboardPagesPreview, waitForSyntheticPopulation } from "../helpers/dashboard-pages-preview.mjs";
-import { scrollRenderedViewsIntoView } from "./dashboard-deployed-refresh-helpers.mjs";
+import { deployedStorageContext, scrollRenderedViewsIntoView } from "./dashboard-deployed-refresh-helpers.mjs";
 
 let preview;
 // Keep the expensive local enterprise projection across page-level cases. Each
 // case still gets a new page and therefore a fresh query/data worker.
 const test = base.extend({
-  demoContext: [async ({ browser }, use) => {
-    const context = await browser.newContext();
-    await use(context);
-    await context.close();
+  // The demo population exceeds Chromium's memory-sized incognito storage pool.
+  demoContext: [async ({ playwright, browserName, headless, channel, launchOptions }, use) => {
+    await deployedStorageContext({ playwright, browserName, headless, channel, launchOptions }, use);
   }, { scope: "worker" }],
   page: async ({ demoContext }, use) => {
     const page = await demoContext.newPage();

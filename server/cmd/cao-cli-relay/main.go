@@ -47,22 +47,40 @@ func main() { os.Exit(run()) }
 
 func run() int {
 	if len(os.Args) < 2 {
+		relayLog.Printf("relay startup rejected: reason=missing_workload")
 		fmt.Fprintln(os.Stderr, "hosted CLI relay requires a workload")
 		return 125
 	}
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
-	if err := probeEgressSocket(ctx, cliegress.SocketPath); err != nil {
-		fmt.Fprintln(os.Stderr, "hosted CLI egress socket is unavailable")
-		return 125
-	}
-	listener, err := startRelay(ctx, cancel, cliegress.RelayAddress, cliegress.SocketPath)
+	listener, err := prepareRelay(ctx, cancel, cliegress.RelayAddress, cliegress.SocketPath)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "hosted CLI egress relay is unavailable")
+		fmt.Fprintln(os.Stderr, err)
 		return 125
 	}
 	defer func() { _ = listener.Close() }()
 	return runWorkload(ctx, os.Args[1:], os.Environ(), os.Stdin, os.Stdout, os.Stderr)
+}
+
+var (
+	errEgressSocketUnavailable = errors.New("hosted CLI egress socket is unavailable")
+	errEgressRelayUnavailable  = errors.New("hosted CLI egress relay is unavailable")
+)
+
+// prepareRelay probes the host egress socket and then starts the relay. It
+// returns a fixed, credential-free error naming the failed stage so the caller
+// can report it without exposing the underlying network error.
+func prepareRelay(ctx context.Context, cancel context.CancelFunc, address, socket string) (net.Listener, error) {
+	if err := probeEgressSocket(ctx, socket); err != nil {
+		relayLog.Printf("relay startup failed: stage=probe")
+		return nil, errEgressSocketUnavailable
+	}
+	listener, err := startRelay(ctx, cancel, address, socket)
+	if err != nil {
+		relayLog.Printf("relay startup failed: stage=listen")
+		return nil, errEgressRelayUnavailable
+	}
+	return listener, nil
 }
 
 // runWorkload runs the workload command (name first) with proxy settings pinned
