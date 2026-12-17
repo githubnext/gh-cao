@@ -1,7 +1,7 @@
 {
   "note": "Small state record for the docs-build-time investigator. The large history file githubnext__gh-cao__docs-build-time-suggestions.json is kept unchanged because rewriting its single-line JSON exceeded the repo-memory push patch limit. Read this file first for next_category; it supersedes next_category in the history file.",
-  "source_sha": "1572959",
-  "next_category": "reusable dashboard generation",
+  "source_sha": "817dd5a",
+  "next_category": "artifact transfer and Pages packaging",
   "categories_order": [
     "dependency installation and caching",
     "Astro documentation generation",
@@ -10,11 +10,14 @@
     "scheduling, concurrency, and avoidable rebuilds"
   ],
   "latest_evaluation": {
-    "evaluated_at": "2026-12-17T16:52:43Z",
-    "worker_run_id": "50105788097",
-    "correlation_id": "50104624171-6347",
-    "category": "Astro documentation generation",
+    "evaluated_at": "2026-12-17T17:37:42Z",
+    "worker_run_id": "50114287524",
+    "correlation_id": "50113237239-6349",
+    "category": "reusable dashboard generation",
     "evidence_run_ids": [
+      "50107372370",
+      "50058422966",
+      "50058142249",
       "50011966387",
       "50011441510",
       "49983551714",
@@ -27,43 +30,12 @@
       "49690785747",
       "49674903925",
       "49637862234",
-      "49633148808",
-      "49633078400",
-      "49485414627",
-      "50058142249",
-      "50058422966"
+      "49633148808"
     ],
     "suggestion_fingerprint": null,
-    "outcome": "complete, not actionable (Astro documentation generation, unchanged verdict); window 50058422966..49485414627 = latest 20 completed docs.yml runs (17 success; cancelled 50011718059, 50011541257 and failed 49726281336 excluded; 49485229220 outside the 20); live gh run list at 16:52Z matches window, no queued or in-progress run; source 1572959 = HEAD 15729591, docs.yml blob b6ae38c and build inputs unchanged (empty diff); stored immutable Jobs rows reused, no job re-read; Build documentation median 21 s p90 24 n 17 = 3.25 pct of exec median 647 s (per-run 2.9-3.6 pct); 60 s gate and 97.05 s 15 pct gate unmet even if the whole step were removed; step covers architecture:validate, astro build, validate-agent-docs and agent-docs-discovery test; no create_issue; noop"
+    "outcome": "complete, not actionable (reusable dashboard generation, verdict unchanged): window 50107372370..49633148808 = latest 20 completed docs.yml runs (16 success; cancelled 50107459559, 50011718059, 50011541257 and failed 49726281336 excluded and disclosed; in-progress 50107815920 outside window); source 817dd5a, docs.yml blob b6ae38c unchanged (compare 1572959...817dd5a touches no workflow file); capture median 302.5 s p90 373 n 16 = 46.3 pct of exec median 653 s, 15 pct gate 98 s; only candidate (move capture gate out of build job) duplicates OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z, re-read); no material timing change (capture median 309 -> 302.5 s); new successful-run Playwright tail 1321 s on 50107372370 (build job 1725 s) leaves Playwright median 39.5 s unchanged; cause unobservable (job log HTTP 403 DIFC, not retried); exec p90 811 driven by that tail; no create_issue"
   },
   "recent_evaluations": [
-    {
-      "evaluated_at": "2026-12-17T13:50:33Z",
-      "worker_run_id": "50067824171",
-      "correlation_id": "50066925192-6338",
-      "category": "reusable dashboard generation",
-      "evidence_run_ids": [
-        "50058422966",
-        "50058142249",
-        "50011966387",
-        "50011441510",
-        "49983551714",
-        "49864955540",
-        "49798997121",
-        "49798932164",
-        "49742052699",
-        "49741296421",
-        "49734913239",
-        "49690785747",
-        "49674903925",
-        "49637862234",
-        "49633148808",
-        "49633078400",
-        "49485414627"
-      ],
-      "suggestion_fingerprint": null,
-      "outcome": "complete, not actionable (reusable dashboard generation, unchanged verdict); window 50058422966..49485414627 = latest 20 completed docs.yml runs (17 success; cancelled 50011718059, 50011541257 and failed 49726281336 excluded and disclosed); source 1572959 = HEAD = source_sha (unchanged); docs.yml blob b6ae38c unchanged, last commit 0af9724 (2026-12-04) precedes window; capture gate median 297 s p90 367 n 17 (was 309/373 n 16); only candidate is OPEN #22341 (updatedAt 2026-12-09T00:56:44Z, unchanged) = duplicate, do not re-propose without material timing change; no create_issue; noop; next_category advanced to artifact transfer and Pages packaging"
-    },
     {
       "evaluated_at": "2026-12-17T14:20:00Z",
       "worker_run_id": "50073299374",
@@ -303,13 +275,40 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (Astro documentation generation, unchanged verdict); window 50058422966..49485414627 = latest 20 completed docs.yml runs (17 success; cancelled 50011718059, 50011541257 and failed 49726281336 excluded; 49485229220 outside the 20); live gh run list at 16:52Z matches window, no queued or in-progress run; source 1572959 = HEAD 15729591, docs.yml blob b6ae38c and build inputs unchanged (empty diff); stored immutable Jobs rows reused, no job re-read; Build documentation median 21 s p90 24 n 17 = 3.25 pct of exec median 647 s (per-run 2.9-3.6 pct); 60 s gate and 97.05 s 15 pct gate unmet even if the whole step were removed; step covers architecture:validate, astro build, validate-agent-docs and agent-docs-discovery test; no create_issue; noop"
+    },
+    {
+      "evaluated_at": "2026-12-17T17:37:42Z",
+      "worker_run_id": "50114287524",
+      "correlation_id": "50113237239-6349",
+      "category": "reusable dashboard generation",
+      "evidence_run_ids": [
+        "50107372370",
+        "50058422966",
+        "50058142249",
+        "50011966387",
+        "50011441510",
+        "49983551714",
+        "49864955540",
+        "49798997121",
+        "49798932164",
+        "49742052699",
+        "49741296421",
+        "49734913239",
+        "49690785747",
+        "49674903925",
+        "49637862234",
+        "49633148808"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (reusable dashboard generation, verdict unchanged): window 50107372370..49633148808 = latest 20 completed docs.yml runs (16 success; cancelled 50107459559, 50011718059, 50011541257 and failed 49726281336 excluded and disclosed; in-progress 50107815920 outside window); source 817dd5a, docs.yml blob b6ae38c unchanged (compare 1572959...817dd5a touches no workflow file); capture median 302.5 s p90 373 n 16 = 46.3 pct of exec median 653 s, 15 pct gate 98 s; only candidate (move capture gate out of build job) duplicates OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z, re-read); no material timing change (capture median 309 -> 302.5 s); new successful-run Playwright tail 1321 s on 50107372370 (build job 1725 s) leaves Playwright median 39.5 s unchanged; cause unobservable (job log HTTP 403 DIFC, not retried); exec p90 811 driven by that tail; no create_issue"
     }
   ],
   "watch": [
-    "OPEN #22341 (move capture gate out of build job) unchanged since 2026-12-09T00:56:44Z with 0 comments; reusable-dashboard candidate duplicates it, do not re-propose unless timing changes materially",
-    "Checkout fingerprint docs-checkout-blobless-history-v1 duplicates CLOSED NOT_PLANNED #20815; checkout median 27 s, p90 42; do not re-propose without material change",
+    "OPEN #22341 (move capture gate out of Documentation Pages build job) unchanged since 2026-12-09T00:56:44Z with 0 comments (re-read 2026-12-17); reusable-dashboard candidate duplicates it, do not re-propose unless timing changes materially",
+    "Checkout fingerprint docs-checkout-blobless-history-v1 duplicates CLOSED NOT_PLANNED #20815; checkout median 27.5 s, p90 42; do not re-propose without material change",
     "Freshness-only trigger gaps (cao.json, server/**, architecture/**) add rebuilds and save no time",
-    "Same-commit schedule rebuild (ea68307, 49983551714 vs 49864955540) is the intentional daily synthetic-date refresh; skip saves 11-14 s on schedule runs only and is not proposed"
+    "Same-commit schedule rebuild (ea68307, 49983551714 vs 49864955540) is the intentional daily synthetic-date refresh; skip saves 11-14 s on schedule runs only and is not proposed",
+    "Install locked Playwright browsers tails on successful runs: 1373 s (49352343314), 1467 s (48811585137), 1321 s (50107372370, 2026-12-17); medians (39.5 s) unaffected; cause unobservable (job log 403 DIFC); re-open only with per-project or log evidence yielding a concrete change with measured net effect"
   ],
   "artifact_transfer_last_checked": {
     "evaluated_at": "2026-12-17T15:52:00Z",
@@ -708,10 +707,10 @@
     "result": "complete, not actionable (unchanged verdict): 17-success window 50058422966..49485414627; Build documentation median 21 s (p90 24, n 17) = 3.25 pct of exec median 647 s; 60 s and 97.05 s gates unmet even with full step removal; no create_issue"
   },
   "window_current": {
-    "set_at": "2026-12-17T15:52:00Z",
-    "worker_run_id": "50093156613",
-    "correlation_id": "50092037397-6344",
-    "window": "50058422966, 50058142249, 50011966387, 50011441510, 49983551714..49485414627 = latest 20 completed docs.yml runs: 17 success; cancelled 50011718059, 50011541257 and failed 49726281336 excluded and disclosed; no queued or in-progress run at 15:52Z"
+    "set_at": "2026-12-17T17:37:42Z",
+    "worker_run_id": "50114287524",
+    "correlation_id": "50113237239-6349",
+    "window": "50107372370, 50058422966, 50058142249, 50011966387, 50011441510, 49983551714, 49864955540, 49798997121, 49798932164, 49742052699, 49741296421, 49734913239, 49690785747, 49674903925, 49637862234, 49633148808 = latest 20 completed docs.yml runs: 16 success; cancelled 50107459559, 50011718059, 50011541257 and failed 49726281336 excluded and disclosed; in-progress 50107815920 outside window at 17:30Z"
   },
   "transfer_window": {
     "set_at": "2026-12-17T15:52:00Z",
