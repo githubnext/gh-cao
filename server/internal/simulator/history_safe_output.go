@@ -22,10 +22,7 @@ func (s Scenario) serveHistorySafeOutput(writer http.ResponseWriter, request *ht
 		return
 	}
 	run := s.HistoricalRun(index-1, offset)
-	kind := "create_issue"
-	if category == "pulls" {
-		kind = "create_pull_request"
-	}
+	kind := historySafeOutputKindForCategory(category)
 	if resource[0] != strconv.FormatInt(run.ID, 10) || historySafeOutputKind(run, s.Seed) != kind {
 		writeNotFound(writer)
 		return
@@ -43,6 +40,13 @@ func (s Scenario) serveHistorySafeOutput(writer http.ResponseWriter, request *ht
 		return
 	}
 	writeConditionalJSON(writer, request, body)
+}
+
+func historySafeOutputKindForCategory(category string) string {
+	if category == "pulls" {
+		return "create_pull_request"
+	}
+	return "create_issue"
 }
 
 func historySafeOutputTime(repository string, run HistoricalRun, seed int64, kind string) time.Time {

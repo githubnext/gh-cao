@@ -10,9 +10,9 @@ import (
 	"time"
 )
 
-// List only issue publications present in the historical UAS generator. The
-// simulator does not model ordinary issues, PRs-as-issues, or later closures.
-func (s Scenario) serveHistoryIssues(writer http.ResponseWriter, request *http.Request, repository string) {
+// List only publications present in the historical UAS generator. The
+// simulator does not model ordinary issues and PRs, PRs-as-issues, or later closures.
+func (s Scenario) serveHistorySafeOutputList(writer http.ResponseWriter, request *http.Request, repository, category string) {
 	writer.Header().Set("Content-Type", "application/json")
 	index, exists := s.repositoryIndex(repository)
 	if !exists || (index == 1 && s.RemoveRepositories) {
@@ -28,22 +28,32 @@ func (s Scenario) serveHistoryIssues(writer http.ResponseWriter, request *http.R
 	if s.History != nil {
 		total = s.History.Days * s.History.RunsPerDay
 	}
+	label := "issue"
+	if category == "pulls" {
+		label = "pull request"
+	}
 	query, err := url.ParseQuery(request.URL.RawQuery)
 	start, end, page, valid := historyPageWithDefault(query, total, 30)
-	if err != nil || !valid || !validHistoryIssueQuery(query) {
-		writeHistoryRunsError(writer, http.StatusBadRequest, "Unsupported synthetic issue list query")
+	if err != nil || !valid || !validHistorySafeOutputQuery(query) {
+		writeHistoryRunsError(writer, http.StatusBadRequest, "Unsupported synthetic "+label+" list query")
 		return
 	}
-	issues := make([]map[string]any, 0, end-start)
+	objects := make([]map[string]any, 0, end-start)
 	if query.Get("state") != "closed" && start < end {
+		kind := historySafeOutputKindForCategory(category)
+		direction := query.Get("direction")
+		// For pull requests GitHub defaults to ascending when sort is not created.
+		if category == "pulls" && direction == "" && query.Get("sort") == "updated" {
+			direction = "asc"
+		}
 		position := 0
-		for issue := range s.historyIssues(request.Context(), index, repository, query.Get("direction") != "asc") {
+		for publication := range s.historyPublications(request.Context(), index, repository, kind, direction != "asc") {
 			if position == end {
 				historyLink(writer, request, page)
 				break
 			}
 			if position >= start {
-				issues = append(issues, historySafeOutputObject(repository, "issues", "create_issue", issue.number, issue.publishedAt))
+				objects = append(objects, historySafeOutputObject(repository, category, kind, publication.number, publication.publishedAt))
 			}
 			position++
 		}
@@ -51,15 +61,15 @@ func (s Scenario) serveHistoryIssues(writer http.ResponseWriter, request *http.R
 	if request.Context().Err() != nil {
 		return
 	}
-	body, err := json.Marshal(issues)
+	body, err := json.Marshal(objects)
 	if err != nil {
-		writeHistoryRunsError(writer, http.StatusInternalServerError, "Invalid synthetic issue timestamp")
+		writeHistoryRunsError(writer, http.StatusInternalServerError, "Invalid synthetic "+label+" timestamp")
 		return
 	}
 	writeConditionalJSON(writer, request, body)
 }
 
-func validHistoryIssueQuery(query url.Values) bool {
+func validHistorySafeOutputQuery(query url.Values) bool {
 	for key, values := range query {
 		if len(values) != 1 || values[0] == "" {
 			return false
@@ -86,17 +96,18 @@ func validHistoryIssueQuery(query url.Values) bool {
 	return true
 }
 
-type historyIssuePublication struct {
+type historyPublication struct {
 	number      int64
 	publishedAt time.Time
 }
 
-// Visit runs chronologically, retaining only publications that a later visit
-// might outrank. This allows small first pages without materializing the repo
-// history. Emission is strict at the boundary so ties sort by issue number.
-func (s Scenario) historyIssues(ctx context.Context, index int, repository string, newestFirst bool) iter.Seq[historyIssuePublication] {
-	return func(yield func(historyIssuePublication) bool) {
-		pending := &historyIssueHeap{newestFirst: newestFirst}
+// Visit runs in creation order (forward or backward), retaining only
+// publications that a later visit might outrank. This allows small first
+// pages without materializing the repository's full history. Emission is
+// strict at the boundary so equal publication times sort by object number.
+func (s Scenario) historyPublications(ctx context.Context, index int, repository, kind string, newestFirst bool) iter.Seq[historyPublication] {
+	return func(yield func(historyPublication) bool) {
+		pending := &historyPublicationHeap{newestFirst: newestFirst}
 		total := s.History.Days * s.History.RunsPerDay
 		for scan := range total {
 			if ctx.Err() != nil {
@@ -118,31 +129,31 @@ func (s Scenario) historyIssues(ctx context.Context, index int, repository strin
 				if (newestFirst && !next.After(bound)) || (!newestFirst && !next.Before(bound)) {
 					break
 				}
-				if !yield(heap.Pop(pending).(historyIssuePublication)) {
+				if !yield(heap.Pop(pending).(historyPublication)) {
 					return
 				}
 			}
-			if historySafeOutputKind(run, s.Seed) == "create_issue" {
-				publishedAt := historySafeOutputTime(repository, run, s.Seed, "create_issue")
-				heap.Push(pending, historyIssuePublication{run.ID, publishedAt})
+			if historySafeOutputKind(run, s.Seed) == kind {
+				publishedAt := historySafeOutputTime(repository, run, s.Seed, kind)
+				heap.Push(pending, historyPublication{run.ID, publishedAt})
 			}
 		}
 		for pending.Len() > 0 && ctx.Err() == nil {
-			if !yield(heap.Pop(pending).(historyIssuePublication)) {
+			if !yield(heap.Pop(pending).(historyPublication)) {
 				return
 			}
 		}
 	}
 }
 
-type historyIssueHeap struct {
-	items       []historyIssuePublication
+type historyPublicationHeap struct {
+	items       []historyPublication
 	newestFirst bool
 }
 
-func (h historyIssueHeap) Len() int      { return len(h.items) }
-func (h historyIssueHeap) Swap(i, j int) { h.items[i], h.items[j] = h.items[j], h.items[i] }
-func (h historyIssueHeap) Less(i, j int) bool {
+func (h historyPublicationHeap) Len() int      { return len(h.items) }
+func (h historyPublicationHeap) Swap(i, j int) { h.items[i], h.items[j] = h.items[j], h.items[i] }
+func (h historyPublicationHeap) Less(i, j int) bool {
 	a, b := h.items[i], h.items[j]
 	order := a.publishedAt.Compare(b.publishedAt)
 	if order == 0 {
@@ -154,8 +165,8 @@ func (h historyIssueHeap) Less(i, j int) bool {
 	return order < 0
 }
 
-func (h *historyIssueHeap) Push(v any) { h.items = append(h.items, v.(historyIssuePublication)) }
-func (h *historyIssueHeap) Pop() any {
+func (h *historyPublicationHeap) Push(v any) { h.items = append(h.items, v.(historyPublication)) }
+func (h *historyPublicationHeap) Pop() any {
 	last := len(h.items) - 1
 	v := h.items[last]
 	h.items = h.items[:last]

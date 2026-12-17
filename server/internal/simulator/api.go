@@ -267,8 +267,8 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 				}
 				if parts[2] == "issues" || parts[2] == "pulls" {
 					setRateHeaders(writer, rate)
-					if parts[2] == "issues" && len(parts) == 3 {
-						scenario.serveHistoryIssues(writer, request, name)
+					if len(parts) == 3 {
+						scenario.serveHistorySafeOutputList(writer, request, name, parts[2])
 					} else {
 						scenario.serveHistorySafeOutput(writer, request, name, parts[2], parts[3:])
 					}
