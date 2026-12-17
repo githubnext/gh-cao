@@ -204,17 +204,31 @@ func validateRoleCredentials(role string) error {
 	return nil
 }
 
+// validateListenerTransport requires TLS material to be supplied as a pair and
+// confines a plaintext listener to a numeric loopback address behind an HTTPS
+// proxy. It rejects before any socket, secret, or policy is touched.
+func validateListenerTransport(address, certificate, privateKey string) error {
+	if certificate != "" && privateKey != "" {
+		return nil
+	}
+	if certificate != "" || privateKey != "" {
+		optionsLog.Printf("listener transport rejected: reason=incomplete_tls")
+		return errors.New("gateway TLS requires both certificate and private key")
+	}
+	host, _, err := net.SplitHostPort(address)
+	if err != nil || net.ParseIP(host) == nil || !net.ParseIP(host).IsLoopback() {
+		optionsLog.Printf("listener transport rejected: reason=plaintext_not_loopback")
+		return errors.New("plaintext gateway must listen on numeric loopback behind an HTTPS proxy")
+	}
+	optionsLog.Printf("listener transport accepted: mode=plaintext_loopback")
+	return nil
+}
+
 func serve(ctx context.Context, address, certificate, privateKey string, policy gateway.PolicySnapshot, loader gateway.PolicyProvider, queue gateway.Queue, authorizer gateway.Authorizer) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	if certificate == "" || privateKey == "" {
-		if certificate != "" || privateKey != "" {
-			return errors.New("gateway TLS requires both certificate and private key")
-		}
-		host, _, err := net.SplitHostPort(address)
-		if err != nil || net.ParseIP(host) == nil || !net.ParseIP(host).IsLoopback() {
-			return errors.New("plaintext gateway must listen on numeric loopback behind an HTTPS proxy")
-		}
+	if err := validateListenerTransport(address, certificate, privateKey); err != nil {
+		return err
 	}
 	secrets := environmentSecrets{Policies: loader}
 	if _, _, err := secrets.WebhookSecrets(ctx, ""); err != nil {
