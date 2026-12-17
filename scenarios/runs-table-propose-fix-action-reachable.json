@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "runs-table-propose-fix-action-reachable",
+  "area": "runs",
+  "task": "On Runs switch to Table view and click the Propose fix action to open the prompt preview",
+  "persona": "DevOps engineer handing the Runs table to an agent",
+  "expected": "Propose fix button is visible, clickable and opens the preview dialog",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "propose-fix-action",
+    "path": "runs-table-view-propose-fix",
+    "data_condition": "default-simulator-sticky-filter-row"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "runs-table-load-more-keyboard-focus",
+  "status": "active",
+  "created_run_id": "50063733076",
+  "runs": [
+    {
+      "run_id": "50063733076",
+      "source_sha": "15729591ae2e7fe3a2d695b74931d9431564b21c",
+      "evaluated_at": "2026-12-17-13-45-00",
+      "outcome": "fixed",
+      "note": "Sticky table-filter row covered the Propose fix button (click intercepted); raised action z-index and reserved filter padding; verified after restart; unit test added."
+    }
+  ]
+}
