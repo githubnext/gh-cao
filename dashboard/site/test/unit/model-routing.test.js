@@ -706,6 +706,31 @@ describe('model routing unified-session contract', () => {
     expect(rows[4]['baseline-comparison']).toBe('Mixed baselines (opus, sonnet)');
   });
 
+  it.each(['probe', 'serve'])('includes newer non-routed receipts after ten %s decisions without counting their costs or outcomes', async role => {
+    const indexedDB = new IDBFactory();
+    const selected = 'p/gpt-5@high';
+    const ordinary = 'p/gpt-6@high';
+    const adaptive = role === 'probe' ? { role, selected, ordinary: selected } : { role, selected, ordinary, incumbent: { after: selected } };
+    await ingest(indexedDB, 2000, [
+      event('model.resolution', { engine: 'copilot', role: 'main', provider: 'copilot', status: 'failed', cause: 'catalog_unavailable' }),
+      receipt({ mode: 'live', selected, ordinary }),
+      event('workflow.job_result', { jobId: 'agent', result: 'failure' }),
+      ...(role === 'serve' ? [event('firewall.token_usage', { requestId: 'other', model: 'gpt-5', aic: 99 }), collection] : [])
+    ]);
+    expect((await query(indexedDB, ['routing-health']))['routing-health'].rows).toEqual([]);
+    await ingestGroups(indexedDB, [{ count: 10, week: 1, adaptive }]);
+    const result = await query(indexedDB, ['routing-runs', 'routing-health']);
+    expect(result['routing-runs'].rows.find(row => row.run === '2000')).toMatchObject({
+      'routing-state': role === 'serve' ? 'unrouted_inferred' : 'unknown', 'adaptive-role': 'unknown', 'adaptive-steered': true
+    });
+    const [health] = result['routing-health'].rows;
+    expect(health['adaptive-state']).toBe('Still testing');
+    expect(health).toMatchObject({
+      'routed-runs': 10, 'known-outcomes': 10, 'success-percent': '100%', 'cost-per-run': 4,
+      'routing-dashboard-link': expect.objectContaining({ 'dashboard-href': '#page-routing-run?routing-run=octo%2Fapi%3A1010' })
+    });
+  });
+
   it('requires positive evidence for unchanged picks and ten consecutive same-cohort incumbent decisions', async () => {
     const indexedDB = new IDBFactory();
     const selected = 'p/gpt-5@high';

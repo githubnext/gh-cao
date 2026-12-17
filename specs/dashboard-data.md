@@ -218,7 +218,8 @@ Measured zero costs, savings and success rates remain visible.
    weeks. Bars apply the cost-per-success gate per week. Independent dots
    require ten pairs that week and sum all timed pairs from the start of the
    Horizon through that week, including earlier sparse weeks. Leave sparse
-   weeks blank and do not connect marks across missing weeks.
+   weeks blank and do not connect marks across missing weeks. When neither
+   series has a qualifying week, retain the chart's native empty state.
 3. **Workflows by impact** links each routed workflow to its latest routed
    run. Show mean cost over ten or more complete runs, success rate, most
    picked proxy model (alphabetical tie-break), and the paired cost ratio
@@ -227,11 +228,15 @@ Measured zero costs, savings and success rates remain visible.
    between chronological halves of timed outcomes (at least ten per half),
    or both. Rank flags by excess cost, or spend for success-only drops.
    Rank remaining workflows by spend, with insufficient cost or outcome
-   samples last by run count. Distinguish insufficient samples, no baseline
-   and an unassessed trend from a passing comparison.
+   samples last by run count. When both samples qualify but fewer than ten
+   pairs are available, show `No baseline` unless success dropped. Report
+   the actual pair count beside `Not enough data` in the comparison column.
+   Distinguish an unassessed trend from a passing comparison.
 
-   Observed adaptation is not an evaluation verdict. Distinguish no receipts
-   from fewer than ten active live decisions (`test`, `probe` or `serve` with
+   Observed adaptation is not an evaluation verdict. Use every scoped live
+   receipt for the workflow, including those on unknown or unrouted runs,
+   without including those runs in routed costs, outcomes or links. Distinguish
+   no receipts from fewer than ten active live decisions (`test`, `probe` or `serve` with
    an incumbent). An unchanged static pick needs ten active known comparisons
    and no steering on **any** live receipt. Otherwise settlement requires the
    ten latest live receipts all to serve one known incumbent in one known

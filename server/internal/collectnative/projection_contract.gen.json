@@ -5529,10 +5529,10 @@
     },
     {
       "name": "routing-workflow-order",
-      "from": "routing-routed-runs",
-      "subject": "Chronological runs, known outcomes and live receipts within each workflow.",
-      "objective": "Choose the latest run and compare the two halves of the timed outcomes.",
-      "acceptance": "Untimed runs cannot establish a trend. Ordinary, provisional and unknown receipts still occupy recent positions.",
+      "from": "routing-runs",
+      "subject": "Routed runs, known outcomes and all live receipts within each workflow.",
+      "objective": "Order live receipts independently of the latest routed run and the two halves of timed routed outcomes.",
+      "acceptance": "Untimed runs cannot establish a trend. A live receipt still occupies a recent position without a recorded routing decision.",
       "compute": [
         {
           "as": "timed-outcome",
@@ -5611,7 +5611,8 @@
           "as": "run-position",
           "groupby": [
             "full-repository",
-            "workflow"
+            "workflow",
+            "routed"
           ],
           "order-by": [
             {
@@ -5702,6 +5703,10 @@
       "acceptance": "Run ID breaks recorded-clock ties.",
       "filter": {
         "predicates": [
+          {
+            "field": "routed",
+            "equals": true
+          },
           {
             "field": "run-position",
             "equals": 1
@@ -5841,22 +5846,54 @@
           {
             "field": "run",
             "as": "routed-runs",
-            "reducer": "count"
+            "reducer": "count",
+            "filter": {
+              "predicates": [
+                {
+                  "field": "routed",
+                  "equals": true
+                }
+              ]
+            }
           },
           {
             "field": "complete-aic",
             "as": "complete-runs",
-            "reducer": "count"
+            "reducer": "count",
+            "filter": {
+              "predicates": [
+                {
+                  "field": "routed",
+                  "equals": true
+                }
+              ]
+            }
           },
           {
             "field": "complete-aic",
             "as": "raw-spend",
-            "reducer": "sum"
+            "reducer": "sum",
+            "filter": {
+              "predicates": [
+                {
+                  "field": "routed",
+                  "equals": true
+                }
+              ]
+            }
           },
           {
             "field": "agent-result",
             "as": "known-outcomes",
-            "reducer": "count"
+            "reducer": "count",
+            "filter": {
+              "predicates": [
+                {
+                  "field": "routed",
+                  "equals": true
+                }
+              ]
+            }
           },
           {
             "field": "run",
@@ -5864,6 +5901,10 @@
             "reducer": "count",
             "filter": {
               "predicates": [
+                {
+                  "field": "routed",
+                  "equals": true
+                },
                 {
                   "field": "success",
                   "equals": true
@@ -6096,6 +6137,14 @@
       "subject": "Comparable workflow costs, outcomes and live decisions.",
       "objective": "Keep missing or small samples distinct from measured zero.",
       "acceptance": "Do not mix ratios across baselines. Use exact cross-products for the ten percentage point boundary.",
+      "filter": {
+        "predicates": [
+          {
+            "field": "routed-runs",
+            "gte": 1
+          }
+        ]
+      },
       "compute": [
         {
           "as": "has-cost",

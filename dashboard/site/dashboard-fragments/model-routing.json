@@ -824,10 +824,10 @@
     },
     {
       "name": "routing-workflow-order",
-      "from": "routing-routed-runs",
-      "subject": "Chronological runs, known outcomes and live receipts within each workflow.",
-      "objective": "Choose the latest run and compare the two halves of the timed outcomes.",
-      "acceptance": "Untimed runs cannot establish a trend. Ordinary, provisional and unknown receipts still occupy recent positions.",
+      "from": "routing-runs",
+      "subject": "Routed runs, known outcomes and all live receipts within each workflow.",
+      "objective": "Order live receipts independently of the latest routed run and the two halves of timed routed outcomes.",
+      "acceptance": "Untimed runs cannot establish a trend. A live receipt still occupies a recent position without a recorded routing decision.",
       "compute": [
         { "as": "timed-outcome", "function": "if", "args": [{ "field": "untimed" }, { "value": false }, { "field": "known-routed-outcome" }] },
         { "as": "no-receipt", "function": "equals-any", "args": [{ "field": "adaptive-role" }, { "value": null }] },
@@ -840,7 +840,7 @@
           "operation": "row-number",
           "field": "untimed",
           "as": "run-position",
-          "groupby": ["full-repository", "workflow"],
+          "groupby": ["full-repository", "workflow", "routed"],
           "order-by": [
             { "field": "untimed", "direction": "asc" },
             { "field": "run-clock", "direction": "desc" },
@@ -880,7 +880,7 @@
       "subject": "Most recent routed run per workflow.",
       "objective": "Link directly to its retained summary.",
       "acceptance": "Run ID breaks recorded-clock ties.",
-      "filter": { "predicates": [{ "field": "run-position", "equals": 1 }] },
+      "filter": { "predicates": [{ "field": "routed", "equals": true }, { "field": "run-position", "equals": 1 }] },
       "select": [{ "field": "full-repository" }, { "field": "workflow" }, { "field": "routing-dashboard-link" }]
     },
     {
@@ -923,11 +923,11 @@
       "aggregate": {
         "by": ["full-repository", "workflow"],
         "values": [
-          { "field": "run", "as": "routed-runs", "reducer": "count" },
-          { "field": "complete-aic", "as": "complete-runs", "reducer": "count" },
-          { "field": "complete-aic", "as": "raw-spend", "reducer": "sum" },
-          { "field": "agent-result", "as": "known-outcomes", "reducer": "count" },
-          { "field": "run", "as": "successes", "reducer": "count", "filter": { "predicates": [{ "field": "success", "equals": true }] } },
+          { "field": "run", "as": "routed-runs", "reducer": "count", "filter": { "predicates": [{ "field": "routed", "equals": true }] } },
+          { "field": "complete-aic", "as": "complete-runs", "reducer": "count", "filter": { "predicates": [{ "field": "routed", "equals": true }] } },
+          { "field": "complete-aic", "as": "raw-spend", "reducer": "sum", "filter": { "predicates": [{ "field": "routed", "equals": true }] } },
+          { "field": "agent-result", "as": "known-outcomes", "reducer": "count", "filter": { "predicates": [{ "field": "routed", "equals": true }] } },
+          { "field": "run", "as": "successes", "reducer": "count", "filter": { "predicates": [{ "field": "routed", "equals": true }, { "field": "success", "equals": true }] } },
           { "field": "paired-main-aic", "as": "paired-runs", "reducer": "count" },
           { "field": "paired-main-aic", "as": "observed-total", "reducer": "sum" },
           { "field": "paired-baseline-aic", "as": "baseline-total", "reducer": "sum" },
@@ -953,6 +953,7 @@
       "subject": "Comparable workflow costs, outcomes and live decisions.",
       "objective": "Keep missing or small samples distinct from measured zero.",
       "acceptance": "Do not mix ratios across baselines. Use exact cross-products for the ten percentage point boundary.",
+      "filter": { "predicates": [{ "field": "routed-runs", "gte": 1 }] },
       "compute": [
         { "as": "has-cost", "function": "greater-than", "args": [{ "field": "complete-runs" }, { "value": 0 }] },
         { "as": "spend", "function": "if", "args": [{ "field": "has-cost" }, { "field": "raw-spend" }, { "value": null }] },

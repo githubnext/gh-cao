@@ -8764,9 +8764,9 @@
     },
     {
       "id": "routing-workflow-order",
-      "subject": "Chronological runs, known outcomes and live receipts within each workflow.",
-      "objective": "Choose the latest run and compare the two halves of the timed outcomes.",
-      "acceptance": "Untimed runs cannot establish a trend. Ordinary, provisional and unknown receipts still occupy recent positions.",
+      "subject": "Routed runs, known outcomes and all live receipts within each workflow.",
+      "objective": "Order live receipts independently of the latest routed run and the two halves of timed routed outcomes.",
+      "acceptance": "Untimed runs cannot establish a trend. A live receipt still occupies a recent position without a recorded routing decision.",
       "description": "",
       "parameters": [
         {
@@ -8791,7 +8791,7 @@
         }
       ],
       "sources": [
-        "routing-routed-runs"
+        "routing-runs"
       ],
       "used-by-pages": [],
       "execution": {
