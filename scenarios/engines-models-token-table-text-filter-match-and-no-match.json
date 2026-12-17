@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "engines-models-token-table-text-filter-match-and-no-match",
+  "area": "engines-models",
+  "task": "On Models & Agents switch to Table view, filter the token statistics table by a matching term, a non-matching term, then clear it, and compare values with the canonical runs source",
+  "persona": "Platform engineer auditing model token usage",
+  "expected": "Matching row stays, no-match shows an honest empty message, clearing restores; token statistics equal the source",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "agent-model-token-table-filter",
+    "path": "navigation-engines-models-view-toggle-table-filter",
+    "data_condition": "default-simulator-text-filter"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "engines-models-token-classes-default",
+  "status": "active",
+  "created_run_id": "50155135221",
+  "runs": [
+    {
+      "run_id": "50155135221",
+      "source_sha": "556717cb0f3a4788b4ccd591da0241f9f3c0e051",
+      "evaluated_at": "2026-12-17-21-20-00",
+      "outcome": "pass",
+      "note": "Filter match/no-match/clear behave; token stats match $runs; no error spans."
+    }
+  ]
+}
