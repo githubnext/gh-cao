@@ -1,0 +1,66 @@
+{
+  "id": "uas-first-request-cache-read",
+  "run_id": "50114227868",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Calibrate first-request cache warmth in historical sessions",
+  "sample_size": 82,
+  "evidence_window": {
+    "start": "2026-12-15T15:00:00Z",
+    "end": "2026-12-17T17:00:00Z",
+    "basis": "Outward-rounded UTC creation times; disjoint windows with usable first-cache observations. Latest: completed successful Copilot Actions attempts with matching summary, artifact identity and timed UAS v1 root session. Unique successful in-session agent-phase proxy requests; exclude explicit classifier or non-agent purpose, keep unclassified phase observations without asserting main-agent ownership."
+  },
+  "source_repositories": [
+    "One configured public gh-aw upstream; coordinate omitted"
+  ],
+  "distribution": "distributions/uas-first-request-cache-read.json",
+  "goodness_of_fit": {
+    "method": "Discrete KS on rounded categories against the latest 40 observations",
+    "model_value": 0.129,
+    "simulator_before": 0.775,
+    "simulator_after": 0.1205,
+    "absolute_pooled_warm_rate_error": 0.0082,
+    "notes": "Temporal heterogeneity is material: observed warmth varies from 41% to 78%. This is a pooled calibration, not an independent holdout."
+  },
+  "simulator": {
+    "scenario_seed": 42,
+    "sample_size": 2000,
+    "quantiles_before": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 0,
+      "p95": 0
+    },
+    "quantiles_after": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 7500,
+      "p75": 12500,
+      "p95": 12500
+    },
+    "warm_share_before": 0,
+    "warm_share_after": 0.6545,
+    "first_write_quantiles_before": {
+      "p5": 11910,
+      "p25": 17960,
+      "p50": 17960,
+      "p75": 19410,
+      "p95": 30450
+    },
+    "first_write_quantiles_after": {
+      "p5": 11910,
+      "p25": 11910,
+      "p50": 17960,
+      "p75": 19410,
+      "p95": 30450
+    },
+    "notes": "Across 4000 seeded runs, all bytes match after masking only the first read/write fields on successful runs. Request two onward, other token measures, AIC, clocks and non-successful traces are unchanged."
+  },
+  "history": [
+    {
+      "run_id": "50114227868",
+      "outcome": "proposed",
+      "notes": "Fit first-request warmth and preserve the observed first-write/second-read prefix relationship without moving any later draws. The previous first-write workload marginal changes below the median; no route, artifact or schema additions."
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "run_id": "50114227868",
+  "outcome": "proposed",
+  "fitted_at": "2026-12-17T17:41:18+00:00",
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "source_repositories": [
+    "One configured public gh-aw upstream; coordinate omitted"
+  ],
+  "sample_size": 82,
+  "evidence_window": {
+    "start": "2026-12-15T15:00:00Z",
+    "end": "2026-12-17T17:00:00Z",
+    "basis": "Outward-rounded UTC creation times; disjoint windows with usable first-cache observations. Latest: completed successful Copilot Actions attempts with matching summary, artifact identity and timed UAS v1 root session. Unique successful in-session agent-phase proxy requests; exclude explicit classifier or non-agent purpose, keep unclassified phase observations without asserting main-agent ownership."
+  },
+  "retained_window_union": [
+    {
+      "start": "2026-12-15T15:00:00Z",
+      "end": "2026-12-15T20:00:00Z",
+      "sample_size": 22,
+      "positive": 9,
+      "retained_as": "warm/cold counts only"
+    },
+    {
+      "start": "2026-12-17T00:00:00Z",
+      "end": "2026-12-17T06:00:00Z",
+      "sample_size": 20,
+      "positive": 13,
+      "retained_as": "warm/cold counts only"
+    },
+    {
+      "start": "2026-12-17T13:00:00Z",
+      "end": "2026-12-17T17:00:00Z",
+      "sample_size": 40,
+      "positive": 31,
+      "retained_as": "warm/cold counts and paired prefixes"
+    }
+  ],
+  "family": "Bernoulli cache warmth; bounded categorical first read/write prefixes conditioned on the existing second-read template",
+  "parameters": {
+    "warm_probability": 0.646,
+    "second_read_split_tokens": 25000,
+    "retained_second_small_share": 0.409,
+    "cold_read": 0,
+    "smaller_template": {
+      "warm_read": 7500,
+      "warm_write": 11910,
+      "cold_write": 19410
+    },
+    "larger_template": {
+      "warm_read": 12500,
+      "warm_write": 17960,
+      "cold_write": 30450
+    }
+  },
+  "quantiles": {
+    "p5": 0,
+    "p25": 0,
+    "p50": 7501,
+    "p75": 12496,
+    "p95": 12496
+  },
+  "quantile_grain": "Latest 40 first requests; older windows have exact warm counts, not jointly comparable category counts. No quantiles were pooled from quantiles alone.",
+  "latest_observation": {
+    "eligible_count": 40,
+    "rounded_first_read_counts": {
+      "cold": 9,
+      "small": 14,
+      "large": 17
+    },
+    "first_writes": {
+      "p5": 11907,
+      "p25": 11910,
+      "p50": 17953,
+      "p75": 17958,
+      "p95": 30450
+    },
+    "first_and_second_template_agreement_among_warm": 31
+  },
+  "goodness_of_fit": {
+    "method": "Discrete KS on rounded categories against the latest 40 observations",
+    "model_value": 0.129,
+    "simulator_before": 0.775,
+    "simulator_after": 0.1205,
+    "absolute_pooled_warm_rate_error": 0.0082,
+    "notes": "Temporal heterogeneity is material: observed warmth varies from 41% to 78%. This is a pooled calibration, not an independent holdout."
+  },
+  "simulator": {
+    "scenario_seed": 42,
+    "sample_size": 2000,
+    "quantiles_before": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 0,
+      "p95": 0
+    },
+    "quantiles_after": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 7500,
+      "p75": 12500,
+      "p95": 12500
+    },
+    "warm_share_before": 0,
+    "warm_share_after": 0.6545,
+    "first_write_quantiles_before": {
+      "p5": 11910,
+      "p25": 17960,
+      "p50": 17960,
+      "p75": 19410,
+      "p95": 30450
+    },
+    "first_write_quantiles_after": {
+      "p5": 11910,
+      "p25": 11910,
+      "p50": 17960,
+      "p75": 19410,
+      "p95": 30450
+    },
+    "notes": "Across 4000 seeded runs, all bytes match after masking only the first read/write fields on successful runs. Request two onward, other token measures, AIC, clocks and non-successful traces are unchanged."
+  }
+}

@@ -273,5 +273,11 @@
       }
     }
   },
-  "notes": "Two anonymous workflow cohorts; repeat requests are clustered within attempts. No prior compatible ordinal sketch; no double-counted historical windows. Fit is not independent validation, does not infer cache resets or first-request warmth and does not change AIC or other token classes."
+  "notes": "Two anonymous workflow cohorts; repeat requests are clustered within attempts. No prior compatible ordinal sketch; no double-counted historical windows. Fit is not independent validation, does not infer cache resets or first-request warmth and does not change AIC or other token classes.",
+  "first_request_fit": {
+    "run_id": "50114227868",
+    "outcome": "proposed",
+    "file": "distributions/uas-first-request-cache-read.json",
+    "note": "Separate ordinal-one mixture uses disjoint first-request evidence windows; the ordinal-two-and-later distribution documented here remains unchanged."
+  }
 }

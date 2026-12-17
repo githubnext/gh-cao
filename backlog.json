@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "50058336671",
+  "run_id": "50114227868",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "Added the bounded historical PR list for the permission probe. Prefer a UAS realism feature next; keep PR publication calibration blocked pending exposed cohorts.",
+  "last_kind": "realism",
+  "notes": "Fit ordinal-one cache warmth. Earlier tool candidates are deferred because of conflicting cohorts or regression in established joint distributions. Prefer the next supported API-surface feature for alternation.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -1388,25 +1388,20 @@
       "title": "Validate root file-read label density across workload cohorts",
       "status": "todo",
       "priority": 77,
-      "evidence": "Fresh p50/p95 7/26 observed vs 1/19 simulated (n=22); workflow cohort medians 12 and 4. Verify label opportunity normalization before changing mix.",
+      "evidence": "Fresh marginal p50/p95 1/16 vs simulator 1/19 is within 20%; older 7/26 disagrees. Retain the candidate pending normalized eligible local slots by workload.",
       "pr": null,
-      "run_id": "49354612938",
+      "run_id": "50114227868",
       "latest_comparison": {
-        "run_id": "49633919511",
-        "sample_size": 22,
-        "p50_p95": {
-          "file reads": {
-            "sample_size": 22,
-            "observed": [
-              7,
-              26
-            ],
-            "simulator": [
-              1,
-              19
-            ]
-          }
-        }
+        "run_id": "50114227868",
+        "sample_size": 40,
+        "observed": [
+          1,
+          16
+        ],
+        "unweighted_simulator": [
+          1,
+          19
+        ]
       }
     },
     {
@@ -1435,38 +1430,26 @@
       "kind": "realism",
       "pr": null,
       "title": "Validate root tool wall time by workload and proxy overlap",
-      "status": "todo",
+      "status": "blocked",
       "priority": 84,
-      "run_id": "49354612938",
+      "run_id": "50114227868",
       "latest_comparison": {
-        "run_id": "49633919511",
-        "sample_size": 22,
-        "p50_p95": {
-          "root wall ms": {
-            "sample_size": 22,
-            "observed": [
-              1670,
-              248908
-            ],
-            "simulator": [
-              2352,
-              198261
-            ]
-          },
-          "exclusive root wall ms": {
-            "sample_size": 22,
-            "observed": [
-              1670,
-              248908
-            ],
-            "simulator": [
-              2352,
-              198261
-            ]
-          }
-        }
+        "run_id": "50114227868",
+        "sample_size": 40,
+        "observed_inclusive_ms": [
+          1331,
+          104965
+        ],
+        "observed_exclusive_ms": [
+          1137,
+          104594
+        ],
+        "unweighted_simulator_ms": [
+          2433,
+          195184
+        ]
       },
-      "evidence": "Fresh inclusive wall p50/p95 1.67/248.91 s vs 2.35/198.26 s simulated (n=22); exposure and overlap still differ. Compare owned exclusive intervals by workload before refitting."
+      "evidence": "Fresh paired time is shorter than the unweighted simulated mix. Need matched workload/overlap strata; fitting wall time in isolation changes canonical session and Actions completion clocks."
     },
     {
       "id": "assistant-turn-marginal-request-mix",
@@ -1515,50 +1498,23 @@
     {
       "id": "root-tool-count-request-bands",
       "kind": "realism",
-      "status": "todo",
+      "status": "blocked",
       "title": "Validate paired root tool counts at matched proxy workloads",
       "priority": 85,
-      "evidence": "Fresh middle band p50/p95 25/41 vs 26/45 simulated (n=8). Short band p50 14 vs 9 (n=5); long-band p95 is the maximum from nine attempts. Require more consistent paired run cohorts and avoid refitting on extremes.",
-      "run_id": "49354612938",
+      "evidence": "9–16 requests: fresh matched p50/p95 20/37 vs 27/45 (n=19), but older 25/41 (n=8). Pure and shrunk count refits broke the existing non-shell capacity and shell workload regressions. Need joint counts by request and tool kind across cohorts, not an isolated count refit.",
+      "run_id": "50114227868",
       "pr": null,
       "latest_comparison": {
-        "run_id": "49633919511",
-        "sample_size": 22,
-        "p50_p95": {
-          "root calls bands 5-8": {
-            "sample_size": 5,
-            "observed": [
-              14,
-              25
-            ],
-            "simulator": [
-              9,
-              26
-            ]
-          },
-          "root calls bands 9-16": {
-            "sample_size": 8,
-            "observed": [
-              25,
-              41
-            ],
-            "simulator": [
-              26,
-              45
-            ]
-          },
-          "root calls bands 17+": {
-            "sample_size": 9,
-            "observed": [
-              44,
-              72
-            ],
-            "simulator": [
-              36,
-              49
-            ]
-          }
-        }
+        "run_id": "50114227868",
+        "sample_size": 19,
+        "observed": [
+          20,
+          37
+        ],
+        "before": [
+          27,
+          45
+        ]
       }
     },
     {
@@ -1609,11 +1565,11 @@
       "id": "uas-first-request-cache-read",
       "kind": "realism",
       "title": "Model first-request cache warmth separately",
-      "status": "todo",
+      "status": "done",
       "priority": 76,
-      "evidence": "Dec 17: 13 of 20 first requests had positive cache reads vs simulated zero; Dec 15: 9 of 22. Confirm cold/warm and workload relation across sources; this change does not modify the cache-read stream.",
-      "pr": null,
-      "run_id": "50015449325"
+      "evidence": "Three disjoint cohorts: 53/82 warm first requests; latest 31/40. Synthetic warm share 0% → 65.45%; latest p50/p95 7,501/12,496 vs 7,500/12,500 after.",
+      "pr": "[simulator-realism] Calibrate first-request cache warmth in historical sessions",
+      "run_id": "50114227868"
     },
     {
       "id": "uas-fresh-input-warm-workloads",
