@@ -193,4 +193,40 @@ describe('database warning source queries', () => {
       expect(sources[name].metadata.availability).toBe('empty');
     }
   });
+
+  it('projects the native threat-detection finding as a security detection', async () => {
+    const indexedDB = new IDBFactory();
+    const input = batch();
+    input.audits.push({
+      id: 'event:threat',
+      sessionId: 'session:42',
+      runId: 'github:run:42:attempt:1',
+      type: 'audit.finding',
+      source: 'audit',
+      code: 'threat_detected',
+      summary: 'Security Threat Detected',
+      status: 'critical',
+      timestamp: observedAt,
+      observedAt,
+      sequence: 4
+    }, {
+      id: 'event:detector-failed',
+      sessionId: 'session:42',
+      runId: 'github:run:42:attempt:1',
+      type: 'audit.finding',
+      source: 'audit',
+      code: 'threat_detection_job_failed',
+      summary: 'Threat Detection Job Failed',
+      status: 'high',
+      timestamp: observedAt,
+      observedAt,
+      sequence: 5
+    });
+    await replaceCanonicalBatch(indexedDB, input);
+
+    const sources = await queryDatabaseSources(indexedDB, {}, ['detection-observations']);
+
+    const signals = sources['detection-observations'].rows.map((row) => row['detection-signal']).sort();
+    expect(signals).toEqual(['Prompt injection detected', 'Security Threat Detected']);
+  });
 });
