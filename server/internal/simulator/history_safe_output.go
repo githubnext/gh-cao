@@ -4,24 +4,15 @@ import (
 	"encoding/json"
 	"net/http"
 	"strconv"
-	"strings"
+	"time"
 )
 
 // serveHistorySafeOutput exposes only the initially open object recorded in
 // the usage artifact. It does not infer later disposition or adoption.
 func (s Scenario) serveHistorySafeOutput(writer http.ResponseWriter, request *http.Request, requestedRepository, category string, resource []string) {
 	writer.Header().Set("Content-Type", "application/json")
-	name, synthetic := strings.CutPrefix(requestedRepository, "simulator/repo-")
-	if !synthetic || s.History == nil || len(resource) != 1 || resource[0] == "" {
-		writeNotFound(writer)
-		return
-	}
-	if s.RenameRepositories && name == "00001-renamed" {
-		name = "00001"
-	}
-	index, err := s.historyRepository(name)
-	repository := s.historyRepositoryName(index)
-	if err != nil || requestedRepository != repository || (index == 1 && s.RemoveRepositories) {
+	index, exists := s.repositoryIndex(requestedRepository)
+	if !exists || s.History == nil || len(resource) != 1 || resource[0] == "" || (index == 1 && s.RemoveRepositories) {
 		writeNotFound(writer)
 		return
 	}
@@ -45,32 +36,40 @@ func (s Scenario) serveHistorySafeOutput(writer http.ResponseWriter, request *ht
 		_ = json.NewEncoder(writer).Encode(map[string]string{"message": "Method Not Allowed"})
 		return
 	}
-	_, times, _ := buildHistorySession(repository, run, s.Seed, false)
-	publishedAt := times.end
-	if kind == "create_issue" {
-		publishedAt = times.issue
+	publishedAt := historySafeOutputTime(requestedRepository, run, s.Seed, kind)
+	body, err := json.Marshal(historySafeOutputObject(requestedRepository, category, kind, run.ID, publishedAt))
+	if err != nil {
+		writeHistoryRunsError(writer, http.StatusInternalServerError, "Invalid synthetic safe-output timestamp")
+		return
 	}
+	writeConditionalJSON(writer, request, body)
+}
+
+func historySafeOutputTime(repository string, run HistoricalRun, seed int64, kind string) time.Time {
+	_, times, _ := buildHistorySession(repository, run, seed, false)
+	if kind == "create_issue" {
+		return times.issue
+	}
+	return times.end
+}
+
+func historySafeOutputObject(repository, category, kind string, number int64, publishedAt time.Time) map[string]any {
 	repositoryURL := "https://api.github.com/repos/" + repository
+	numberText := strconv.FormatInt(number, 10)
 	object := map[string]any{
-		"id": run.ID, "number": run.ID, "state": "open", "locked": false,
-		"html_url":   historySafeOutputURL(repository, kind, run.ID),
-		"url":        repositoryURL + "/" + category + "/" + resource[0],
+		"id": number, "number": number, "state": "open", "locked": false,
+		"html_url":   historySafeOutputURL(repository, kind, number),
+		"url":        repositoryURL + "/" + category + "/" + numberText,
 		"created_at": publishedAt, "updated_at": publishedAt, "closed_at": nil,
 	}
 	if category == "pulls" {
 		object["title"] = "Synthetic pull request"
-		object["issue_url"] = repositoryURL + "/issues/" + resource[0]
+		object["issue_url"] = repositoryURL + "/issues/" + numberText
 		object["merged"] = false
 		object["merged_at"], object["merged_by"], object["merge_commit_sha"] = nil, nil, nil
 	} else {
 		object["title"] = "Synthetic issue"
 		object["repository_url"], object["state_reason"] = repositoryURL, nil
 	}
-	body, err := json.Marshal(object)
-	if err != nil {
-		writer.WriteHeader(http.StatusInternalServerError)
-		_ = json.NewEncoder(writer).Encode(map[string]string{"message": "Invalid synthetic safe-output timestamp"})
-		return
-	}
-	writeConditionalJSON(writer, request, body)
+	return object
 }
