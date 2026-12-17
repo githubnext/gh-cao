@@ -57,7 +57,7 @@
     },
     {
       "start": "2026-12-17T13:00:00+00:00",
-      "end": "2026-12-17T18:00:00+00:00"
+      "end": "2026-12-17T19:00:00+00:00"
     }
   ],
   "simulator": {
@@ -146,7 +146,7 @@
     },
     "notes": "Diagnostic only; prior fitted parameters are unchanged. Synthetic UAS has only root tools."
   },
-  "comparison_outcome": "no-change",
+  "comparison_outcome": "proposed",
   "refresh_49354612938": {
     "run_id": "49354612938",
     "outcome": "no-change",
@@ -353,5 +353,168 @@
       }
     ],
     "notes": "No pooled count fit: older results summarize different tool-opportunity/identity filters, and the latest prior comparison overlaps this window. Count drift does not identify a new conditional label fit; retain the existing candidate for matched-workload validation."
-  }
+  },
+  "latest_workload_fit": {
+    "run_id": "50126484717",
+    "outcome": "proposed",
+    "fitted_at": "2026-12-17T18:38:18+00:00",
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "source_repositories": [
+      "One canonical public gh-aw upstream; coordinate omitted for privacy"
+    ],
+    "evidence_window": {
+      "start": "2026-12-17T13:00:00+00:00",
+      "end": "2026-12-17T19:00:00+00:00",
+      "basis": "Outward-rounded UTC creation hours for identity-matched successful Copilot attempts with a timed v1 UAS root session and paired root agent-phase tools. Excludes linked child launches and MCP calls from local opportunities."
+    },
+    "sample_size": 22,
+    "family": "Opportunity-conditioned beta-binomial for 1–10 root non-shell local slots",
+    "parameters": {
+      "alpha": 0.77,
+      "beta": 2.07,
+      "maximum_slots": 10
+    },
+    "quantiles": {
+      "p5": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 2,
+      "p95": 5
+    },
+    "quantile_method": "nearest rank",
+    "goodness_of_fit": {
+      "method": "Discrete KS on the fitted stratum, marginalizing each model over observed slot exposures",
+      "before": 0.1158,
+      "after": 0.0623,
+      "fitted_quantiles_at_observed_slots": {
+        "p5": 0,
+        "p25": 0,
+        "p50": 1,
+        "p75": 2,
+        "p95": 4
+      }
+    },
+    "cohort_validation": {
+      "method": "Leave one of the two main workflow cohorts out, fitting only on the other; conditional count negative log-likelihood (lower is better). One singleton workflow is pooled for final fit only.",
+      "held_out_sample_sizes": [
+        9,
+        12
+      ],
+      "prior_losses": [
+        13.1305,
+        18.2928
+      ],
+      "refit_losses": [
+        8.2748,
+        16.4741
+      ]
+    },
+    "simulator": {
+      "seed": 42,
+      "sampling": "8 repositories × 10 days × 100 runs per day; completed successes",
+      "all": {
+        "observed": {
+          "p5": 0,
+          "p25": 0,
+          "p50": 3,
+          "p75": 7,
+          "p95": 18
+        },
+        "simulator_before": {
+          "p5": 0,
+          "p25": 0,
+          "p50": 1,
+          "p75": 7,
+          "p95": 19
+        },
+        "simulator_after": {
+          "p5": 0,
+          "p25": 0,
+          "p50": 2,
+          "p75": 6,
+          "p95": 19
+        },
+        "matched_fit_at_synthetic_slots": {
+          "p5": 0,
+          "p25": 0,
+          "p50": 2,
+          "p75": 6,
+          "p95": 19
+        },
+        "observed_slots": {
+          "p5": 1,
+          "p25": 3,
+          "p50": 8,
+          "p75": 12,
+          "p95": 24
+        },
+        "simulated_slots": {
+          "p5": 0,
+          "p25": 3,
+          "p50": 7,
+          "p75": 13,
+          "p95": 30
+        },
+        "observed_n": 37,
+        "synthetic_n": 4033,
+        "discrete_ks_before_after_vs_fit_at_synthetic_slots": [
+          0.0575,
+          0.0081
+        ]
+      },
+      "small": {
+        "observed": {
+          "p5": 0,
+          "p25": 0,
+          "p50": 0,
+          "p75": 2,
+          "p95": 5
+        },
+        "simulator_before": {
+          "p5": 0,
+          "p25": 0,
+          "p50": 1,
+          "p75": 2,
+          "p95": 7
+        },
+        "simulator_after": {
+          "p5": 0,
+          "p25": 0,
+          "p50": 1,
+          "p75": 2,
+          "p95": 5
+        },
+        "matched_fit_at_synthetic_slots": {
+          "p5": 0,
+          "p25": 0,
+          "p50": 1,
+          "p75": 2,
+          "p95": 5
+        },
+        "observed_slots": {
+          "p5": 1,
+          "p25": 1,
+          "p50": 4,
+          "p75": 6,
+          "p95": 8
+        },
+        "simulated_slots": {
+          "p5": 1,
+          "p25": 3,
+          "p50": 5,
+          "p75": 7,
+          "p95": 9
+        },
+        "observed_n": 22,
+        "synthetic_n": 2507,
+        "discrete_ks_before_after_vs_fit_at_synthetic_slots": [
+          0.0961,
+          0.0141
+        ]
+      },
+      "unchanged_non_label_events": "Normalized UAS corpus hashes agree before and after for 4,033 successful traces."
+    },
+    "notes": "Small-sample and single-source fit. Synthetic slot exposure differs from real evidence, notably zero-slot sessions and the slot p95 (30 vs 24); this proposal changes labels, not slots. Older overlapping observations used different tool eligibility and are not pooled; retain time coverage and the existing >10-slot calibration."
+  },
+  "latest_run_id": "50126484717"
 }

@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "a78b9097253356b6ed9c91935c44687cb36030e8",
-  "run_id": "50120228415",
+  "source_sha": "f925381de52afc9efc1214fdfc2e1421c3f40e56",
+  "run_id": "50126484717",
   "outcome": "proposed",
-  "scan": "Compared the prior source SHA to the current base via the GitHub read-only compare API. Delta has a site footer and historical session token calibration, no changed GitHub consumer contract. Verified the root Contents call and reviewed the nearby nested Contents and Git object coverage against the history router. Status below includes the proposed root Contents change.",
+  "scan": "Compared the previous source SHA with the checked-out base via the read-only GitHub compare API. Root Contents is now present on the base. Dashboard and hosted operator changes did not add a GitHub endpoint; no route change in this proposal. Verified the UAS generator and existing usage ZIP coverage.",
   "common_http": {
     "faults": [
       "healthy",
@@ -211,7 +211,7 @@
       ],
       "coverage": "History REST API (including /api/v3) serves the existing synthetic Git snapshot root as a Contents directory array. The default branch, qualified default branch, and repository-local full commit SHAs resolve. Contents does not paginate; per_page=1 is accepted as used by the probe. Git tree links match existing object IDs. Shared core quota, fault windows, strong ETag/304. Unknown refs/repositories or absent history are 404; known repository non-GET is 405. General nested Contents and other media variants remain out of scope.",
       "backlog_id": "root-contents",
-      "run_id": "50120228415",
+      "run_id": "50126484717",
       "simulator_sources": [
         "server/internal/simulator/api.go",
         "server/internal/simulator/history_root_contents.go",
@@ -452,7 +452,7 @@
         "server/internal/collectnative/trace.go",
         "server/internal/collectnative/traces.go"
       ],
-      "coverage": "Shared generator for direct TraceService and HTTP ZIP. Agent-phase proxy request counts are generated separately from assistant turns; outputTokens and successful request AI Credits are calibrated without changing the UAS envelope. Session wall time now includes fitted three-part idle timing through the same event clock used for safe-output object timestamps. Successful traces use a fitted two-regime exclusive tool-time budget; schema is unchanged. Successful routed sessions calibrate proxy output-token throughput by mean proxy seconds per request, retaining the original request latencies and UAS schema. Successful historical Copilot traces distinguish shell starts from other local tools using a conditional beta-binomial count; both trace adapters share the label draw and the UAS schema is unchanged. Successful root clocks are placed within the existing Actions run envelope using the fitted non-session time share. The opportunity-conditioned split labels a subset of non-shell root local calls as view without changing archive members, timeline, identity or API behavior. Proposed bounded, seeded expansion of paired root non-shell local calls in successful sessions; no schema or acquisition changes. Successful traces with at least 24 proxy requests use a separate fitted excess-request draw for root assistant turns; no archive schema or transport change. For the opt-in cancelled rerun, both adapters expose the retained archive with its first-attempt identity so the collector can reject it for attempt 2. Successful traces can include one request-band-conditioned child agent with paired tool events, linked to a root task. No new archive member, route, or child inference accounting. This proposal conditions paired root tool counts on 5–8 proxy requests and at most 1s of root tool wall time in successful traces; it preserves ZIP members and API behavior. Successful historical Copilot proxy requests now use an independent workload/ordinal/cache-conditioned inputTokens calibration without changing any other event field, member, or route. Successful historical proxy cache-write tokens use a seeded workload/ordinal/cache-conditioned fit; no route, archive member or schema change. Successful historical sessions fit first-request cache warmth and pair the first read and write with the second read template. No archive, route, schema or later draw changes.",
+      "coverage": "Shared generator for direct TraceService and HTTP ZIP. Agent-phase proxy request counts are generated separately from assistant turns; outputTokens and successful request AI Credits are calibrated without changing the UAS envelope. Session wall time now includes fitted three-part idle timing through the same event clock used for safe-output object timestamps. Successful traces use a fitted two-regime exclusive tool-time budget; schema is unchanged. Successful routed sessions calibrate proxy output-token throughput by mean proxy seconds per request, retaining the original request latencies and UAS schema. Successful historical Copilot traces distinguish shell starts from other local tools using a conditional beta-binomial count; both trace adapters share the label draw and the UAS schema is unchanged. Successful root clocks are placed within the existing Actions run envelope using the fitted non-session time share. The opportunity-conditioned split labels a subset of non-shell root local calls as view without changing archive members, timeline, identity or API behavior. Proposed bounded, seeded expansion of paired root non-shell local calls in successful sessions; no schema or acquisition changes. Successful traces with at least 24 proxy requests use a separate fitted excess-request draw for root assistant turns; no archive schema or transport change. For the opt-in cancelled rerun, both adapters expose the retained archive with its first-attempt identity so the collector can reject it for attempt 2. Successful traces can include one request-band-conditioned child agent with paired tool events, linked to a root task. No new archive member, route, or child inference accounting. This proposal conditions paired root tool counts on 5–8 proxy requests and at most 1s of root tool wall time in successful traces; it preserves ZIP members and API behavior. Successful historical Copilot proxy requests now use an independent workload/ordinal/cache-conditioned inputTokens calibration without changing any other event field, member, or route. Successful historical proxy cache-write tokens use a seeded workload/ordinal/cache-conditioned fit; no route, archive member or schema change. Successful historical sessions fit first-request cache warmth and pair the first read and write with the second read template. No archive, route, schema or later draw changes. Root local file-read labeling now fits a separate beta-binomial for 1–10 non-shell local slots; shared event schema and archive members are unchanged.",
       "simulator_sources": [
         "server/internal/simulator/history_artifact.go",
         "server/internal/simulator/history_session.go",
@@ -466,7 +466,7 @@
         "server/internal/simulator/history_cache_reads.go",
         "server/internal/simulator/history_cache_writes.go"
       ],
-      "run_id": "49652425623",
+      "run_id": "50126484717",
       "outcome": "proposed"
     },
     {

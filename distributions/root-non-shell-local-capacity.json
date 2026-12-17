@@ -41,12 +41,16 @@
   "outcome": "proposed",
   "retained_window_union": [
     {
-      "start": "2026-12-10T03:00:00Z",
-      "end": "2026-12-10T16:00:00Z"
+      "start": "2026-12-10T03:00:00+00:00",
+      "end": "2026-12-10T16:00:00+00:00"
     },
     {
-      "start": "2026-12-10T21:00:00Z",
-      "end": "2026-12-11T03:00:00Z"
+      "start": "2026-12-10T21:00:00+00:00",
+      "end": "2026-12-11T03:00:00+00:00"
+    },
+    {
+      "start": "2026-12-17T13:00:00+00:00",
+      "end": "2026-12-17T19:00:00+00:00"
     }
   ],
   "simulator": {
@@ -146,5 +150,32 @@
     },
     "notes": "These are approximate across-window diagnostics, not pooled raw rows or a tail fit. The earlier component has no paired shell strata or exact excess counts."
   },
-  "notes": "Two anonymous cohorts contribute 14 and 12 sessions. Shell bands in the latest evidence: 4/10 vs 1/16 exceed 19. Splice calibrated under preservation of the historical total-tool and shell regressions. Do not extrapolate five upper-tail observations to other engines or conclusions."
+  "notes": "Two anonymous cohorts contribute 14 and 12 sessions. Shell bands in the latest evidence: 4/10 vs 1/16 exceed 19. Splice calibrated under preservation of the historical total-tool and shell regressions. Do not extrapolate five upper-tail observations to other engines or conclusions.",
+  "latest_comparison": {
+    "run_id": "50126484717",
+    "outcome": "no-change",
+    "evidence_window": {
+      "start": "2026-12-17T13:00:00+00:00",
+      "end": "2026-12-17T19:00:00+00:00",
+      "basis": "Outward-rounded UTC creation hours for identity-matched successful Copilot attempts with a timed v1 UAS root session and paired root agent-phase tools. Excludes linked child launches and MCP calls from local opportunities."
+    },
+    "sample_size": 37,
+    "quantiles": {
+      "p5": 1,
+      "p25": 3,
+      "p50": 8,
+      "p75": 12,
+      "p95": 24
+    },
+    "simulator_sample_size": 4033,
+    "simulator_quantiles": {
+      "p5": 0,
+      "p25": 3,
+      "p50": 7,
+      "p75": 13,
+      "p95": 30
+    },
+    "relative_deviation_p95": 0.25,
+    "notes": "Opportunity mix diagnostic, not a refit. Raw observations are not retained; different eligibility filters and overlapping windows are not pooled."
+  }
 }

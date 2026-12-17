@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "50120228415",
+  "run_id": "50126484717",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "Served the history root Contents resource without changing scenario draws. Fresh file-read marginal has a 50% low median; validate the existing workload-conditioned candidate before changing labels. Revision grouping p50/p95 still matches across fresh and rolling windows.",
+  "last_kind": "realism",
+  "notes": "Recalibrated only the 1–10-slot file-read label fit; next run favors API surface. Follow up on the non-shell slot tail only after cohort validation.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -1387,24 +1387,22 @@
     {
       "id": "file-read-label-workload-cohorts",
       "kind": "realism",
-      "title": "Validate root file-read label density across workload cohorts",
-      "status": "todo",
+      "title": "Calibrate file-read labels for small synthetic sessions",
+      "status": "done",
       "priority": 77,
-      "evidence": "Fresh paired root view counts p50/p95 2/18 (37 matched successful attempts) vs seeded 1/19. The -50% median warrants workload- and opportunity-matched validation; no change to the existing label generator.",
-      "pr": null,
-      "run_id": "50120228415",
+      "evidence": "22 fitted attempts: slot-matched KS 0.1158 → 0.0623; conditional count likelihood improved in both held-out workflow cohorts. Simulated overall p50/p95 1/19 → 2/19.",
+      "pr": "[simulator-realism] Calibrate file-read labels for small synthetic sessions",
+      "run_id": "50126484717",
       "latest_comparison": {
-        "run_id": "50120228415",
-        "sample_size": 37,
-        "observed": [
-          2,
-          18
-        ],
-        "unweighted_simulator": [
-          1,
-          19
+        "run_id": "50126484717",
+        "sample_size": 22,
+        "real_small_p95": 5,
+        "synthetic_small_p95_before_after": [
+          7,
+          5
         ]
-      }
+      },
+      "outcome": "proposed"
     },
     {
       "id": "scenario-repository-release-fixtures",
@@ -1611,6 +1609,16 @@
       "evidence": "Page and conditional-read the synthetic open publications now. Ordinary PRs, head/base filters and later dispositions require a consumer and separate evidence.",
       "pr": null,
       "run_id": "50058336671"
+    },
+    {
+      "id": "root-local-slot-tail-cohorts",
+      "kind": "realism",
+      "title": "Validate the non-shell local slot tail across workflow cohorts",
+      "status": "todo",
+      "priority": 69,
+      "evidence": "Paired local slot p95 is 30 simulated vs 24 observed (+25%; n=37 matched successful attempts). Validate cohort mix and censoring before changing capacity.",
+      "run_id": "50126484717",
+      "pr": null
     }
   ]
 }
