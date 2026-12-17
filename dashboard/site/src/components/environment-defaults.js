@@ -55,13 +55,17 @@ export function renderEnvironmentDefaults(context) {
     publishNotification({ message, tone: 'error' });
   };
   const invalidate = () => {
+    if (loaded.get()) debugDefaults({ event: 'loaded-defaults-discarded', scope: scope.get() });
     batch(() => { loaded.set(false); draft.set(''); original.set(''); previewed.set(''); output.set(''); });
     status.set('Scope changed. Load its current defaults before editing.');
   };
   const execute = async (update = false, dryRun = true) => {
     if (busy.get() || !available || !validTarget() || lifetime.signal.aborted) return;
     if (update && !loaded.get()) return;
-    if (update && !dryRun && previewed.get() !== snapshot()) return;
+    if (update && !dryRun && previewed.get() !== snapshot()) {
+      debugDefaults({ event: 'execute-skipped', operation: 'update', reason: 'preview-stale' });
+      return;
+    }
     try {
       if (update) parseEnvironmentDefaults(draft.get());
       const text = command(update, dryRun);
@@ -143,7 +147,10 @@ export function renderEnvironmentDefaults(context) {
   }, 'Load defaults'));
   const discard = /** @type {HTMLButtonElement} */ (h('button', {
     type: 'button', className: 'cli-action-trigger',
-    onClick: () => { draft.set(original.get()); previewed.set(''); status.set('Unsaved edits discarded.'); }
+    onClick: () => {
+      debugDefaults({ event: 'edits-discarded', scope: scope.get(), hadPreview: previewed.get() !== '' });
+      draft.set(original.get()); previewed.set(''); status.set('Unsaved edits discarded.');
+    }
   }, 'Discard edits'));
   const preview = /** @type {HTMLButtonElement} */ (h('button', {
     type: 'button', className: 'cli-action-trigger', onClick: () => void execute(true)
@@ -170,6 +177,7 @@ export function renderEnvironmentDefaults(context) {
         approval.textContent = `$ ${command(true, false)}\n\n${draft.get()}`;
         open();
         confirm.focus();
+        debugDefaults({ event: 'approval-opened', scope: scope.get() });
       } catch (error) { fail(error); }
     }
   }, 'Review and apply'));

@@ -4,4 +4,4 @@
 // CLI writes; gh-aw projection is shared with the native Go collector.
 package dashboardingest
 
-const SchemaVersion = 38
+const SchemaVersion = 39

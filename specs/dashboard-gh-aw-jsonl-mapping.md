@@ -104,9 +104,9 @@ filesystem errors, SHALL abort collection.
 
 The local `gh cao dashboard` collector acquires compact `usage` artifacts
 (`gh aw logs --artifacts usage`, without `--audit` or raw job logs) into
-versioned CAO-owned storage (`usage-v1` under the cache root, including under
+versioned CAO-owned storage (`usage-v2` under the cache root, including under
 explicit `--cache-dir`, with a versioned PostgreSQL namespace) so upgrades
-from older all-artifact local caches do not collide with prior safe-output
+from older local caches do not collide with prior safe-output
 lifecycle rows. Operator-supplied `--logs-dir` and `.github/aw/logs` directories
 SHALL be treated strictly as read-only inputs; all collector writes SHALL go to
 CAO-owned staging and managed storage.
@@ -125,6 +125,63 @@ hydration SHALL deterministically select the verified root `usage` directory.
 Compact fallback metadata without `aw_session.jsonl`, legacy pre-session raw
 logs, and standalone custom-grader artifacts outside `usage` SHALL NOT be
 hydrated.
+
+A disposable staging directory MAY contain either a single-workflow layout
+(`run-<id>`) or a multi-workflow layout (`repo-*/workflow-*/run-<id>`). The
+collector SHALL index staging run directories at both layouts, with a bounded
+inspection budget of 10,000 entries, and SHALL fail collection when that budget
+is exceeded. Sanitized `repo-*` and `workflow-*` names are only locators and
+SHALL NOT establish identity; only the verified `aw_info.json` match defined
+above SHALL authorize promotion. Across the candidate directories of one
+attempt, promotion SHALL select a verified root `usage` archive when present,
+otherwise the first verified candidate. Freshly downloaded staging SHALL
+replace equally ranked managed evidence, whereas operator-supplied read-only
+directories SHALL NOT. Managed evidence of higher rank SHALL always be
+preserved. An attempt SHALL be recorded as promoted for the current collection
+only after a root archive is promoted, so a caller's root `usage` that arrives
+after a reusable callee's archive can still replace it.
+
+When a run record declares a nonempty string `engine_id` outside the native
+audit's supported set, local compact hydration SHALL skip requesting that
+audit. It SHALL retain the run and verified session evidence and emit one
+`collection.coverage` record with code `unsupported-audit-engine` and status
+`unavailable` per affected attempt, including on replay or when only the
+cached run record is available. Both priority counts SHALL remain null. This
+does not relax the [native acquisition and audit
+contract](./server-ingestion.md#24-native-acquisition-and-publication-boundary):
+the audit still rejects unsupported engines when invoked. Missing or empty
+IDs retain their existing behavior; malformed declarations still fail.
+
+The collector SHALL set `GH_REPO` to `github.com/<owner>/<repo>` for the
+selected repository only in the environment of each `gh aw logs` child process,
+so that job lookups resolve to that repository outside a Git checkout. It
+SHALL NOT change the parent process environment. A failed job lookup SHALL
+leave job evidence unavailable, not zero.
+
+The collector SHALL record the artifact outcome of each completed agentic run
+attempt durably, keyed by `(repository, run_id, run_attempt)`, separately from
+the artifact backlog queue. It SHALL retire an attempt as terminal with no
+`usage` only after a complete artifact listing confirms that no unexpired
+`usage`-named artifact can belong to that attempt. The listing check SHALL
+read at most 20 pages of 100 artifacts, SHALL require a consistent
+`total_count` across pages and complete pages, and SHALL ignore expired
+artifacts. For an attempt after the first, it SHALL also ignore artifacts
+created before that attempt's `startedAt`. A quota-limited or deadline-limited
+check SHALL be deferred; any other failure or incomplete listing SHALL leave
+the attempt retryable under a persisted backoff that starts at 30 seconds,
+doubles per failure, and is capped at 30 minutes. A terminal attempt SHALL NOT
+be re-queued or passed to `gh aw logs` again; a newer attempt of the same run
+SHALL be evaluated independently. Verified `usage` evidence for the exact
+attempt SHALL retire it as acquired, except that a prefixed callee archive
+found before completion SHALL NOT replace a later fetch of the caller's root
+`usage`. Unfinished runs SHALL remain pending without terminal state or
+backoff. Outcome entries older than the collection window SHALL be dropped, and
+at most the 10,000 highest run identifiers SHALL be retained.
+
+While history discovery has reached the requested window, the collector SHALL
+keep reporting the `waiting` backfill state, rather than `watching`, for as
+long as the backlog holds a completed attempt that is neither terminal nor in
+backoff.
 
 The local collector reads previously cached gh-aw JSONL
 before canonical ingestion; it is not the canonical ingestion allowlist above.
@@ -254,6 +311,19 @@ create the base Run using its own GitHub and workflow fields.
 | `github_api_calls` | `githubApiCalls` |
 | `safe_items_count` | `safeItemsCount` |
 | `error_count` | `errorCount` |
+| `failure_job` | `failureJob` |
+| `failure_step` | `failureStep` |
+| `failure_message` or `failure_detail` | `failureMessage` |
+
+When no explicit `failure_job` is present, `failureJob` SHALL name the first
+`job_details[]` item whose `conclusion` is `failure`, `timed_out`, or
+`startup_failure`. `failureDetail` SHALL be the first present value of
+`failureMessage` and `failureStep`. When neither is present and `failureJob`
+was derived from `job_details[]`, `failureDetail` SHALL be
+`Job <failureJob> concluded <conclusion>`, because native collection retains the
+attempt's job listing but never job steps or log text. An explicit
+`failure_job` SHALL NOT produce this derived detail, and a job whose conclusion
+is not one of those three values SHALL NOT be named as the failure job.
 
 The raw `number`, `intentional_failure`, nested usage, context, assessment,
 working-set, behavior, comparison, and diagnostic-path payloads SHALL NOT be

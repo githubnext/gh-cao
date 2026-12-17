@@ -98,7 +98,7 @@ func TestHistoryIssueReadbacksMatchUsageArtifact(t *testing.T) {
 					fmt.Sprintf("/repos/simulator/repo-00002/issues/%d", run.ID),
 					fmt.Sprintf("/repos/unmodeled/repo-00001/issues/%d", run.ID),
 					fmt.Sprintf("%s/issues/0%d", root, run.ID),
-					root + "/issues", path + "/comments",
+					root + "/issues/", path + "/comments",
 				} {
 					if res := request(http.MethodGet, bad, "*"); res.Code != http.StatusNotFound {
 						t.Fatalf("unsupported read %s = %d, want 404", bad, res.Code)

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderDashboardCurrentStatus } from '../../src/components/refresh-error.js';
 import { updateRateLimitNotification } from '../../src/rate-limit-notification.js';
+import { dashboardDataStatus } from '../../src/dashboard-data-status.js';
 import { authoritativeDashboard } from '../authoritative-dashboard.js';
 import { splitDashboardDocument } from '../../src/dashboard-chunks.js';
 import { validateDashboardDocument } from '../../src/validator.js';
@@ -192,6 +193,20 @@ describe('global upstream ingestion indicator', () => {
     renderStatus({ loadPageSources: loader });
     expect(loader.subscribeBackgroundSources.mock.calls).toHaveLength(1);
     expect(loader.subscribeBackgroundSources.mock.calls[0][0]).toEqual([configuration['freshness-source']]);
+  });
+
+  it('settles from refreshing to current when the shared refresh completes', () => {
+    dashboardDataStatus.set({ phase: 'cached', snapshot: null });
+    const status = renderStatus({ refreshing: true });
+    const button = status.querySelector('button');
+    expect(button?.getAttribute('aria-label')).toBe('Refreshing dashboard data');
+
+    dashboardDataStatus.set({ phase: 'ready', snapshot: null });
+
+    expect(button?.getAttribute('aria-label')).toBe('Dashboard data is current');
+    expect(status.dataset.tone).toBe('success');
+    expect(status.classList.contains('dashboard-current-status-refreshing')).toBe(false);
+    dashboardDataStatus.set({ phase: 'unknown', snapshot: null });
   });
 
   it('updates local ingestion in the tooltip while refreshing and stops on removal', async () => {

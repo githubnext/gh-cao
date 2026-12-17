@@ -1,7 +1,7 @@
 import { h } from '../dom.js';
 import { processRepositoryMemoryFile } from '../data-processor.js';
 import { createDebug } from '../debug.js';
-import { effect, state } from '../reactive.js';
+import { effect, render, state, untracked } from '../reactive.js';
 import { createFactoryScope } from './factory-elements.js';
 import { renderFileContent } from './file-content.js';
 import { renderInteractiveTabs, updateInteractiveTabSelection } from './tab-nav.js';
@@ -37,18 +37,14 @@ export async function renderMemoryFileContent(path, content, signal) {
   const raw = h('div', { id: `${id}-raw`, role: 'tabpanel', 'aria-label': 'Raw', tabindex: 0 },
     renderFileContent(prepared.content));
   const table = h('div', { id: `${id}-table`, role: 'tabpanel', 'aria-label': 'Table', tabindex: 0, hidden: true });
-  let tableRequested = false;
-  const tabs = renderInteractiveTabs({
-    className: 'memory-file-tabs',
-    ariaLabel: 'JSONL file view',
-    panelId: raw.id,
-    tabs: [{ label: 'Raw', value: 'raw', selected: true }, { label: 'Table', value: 'table' }],
-    onSelect: (value) => {
-      selectedTab.set(value);
-      if (value !== 'table' || tableRequested || scope.signal.aborted) return;
-      tableRequested = true;
+  const tableRequested = state(false);
+  // The table is built once on first request; it depends only on that flag, so its
+  // filter, sort, and paging state survive later tab changes.
+  render(table, () => {
+    if (!tableRequested.get()) return null;
+    return untracked(() => {
       debug({ operation: 'render-table', status: result.error ? 'error' : 'ok' });
-      table.replaceChildren(result.error
+      return result.error
         ? renderEmptyMessage(`Unable to display this JSONL table. ${result.error}`, { role: 'alert' })
         : renderTableRegion({
           tableClassName: 'custom-table memory-jsonl-table',
@@ -64,7 +60,17 @@ export async function renderMemoryFileContent(path, content, signal) {
           resultNoun: 'record',
           resultNounPlural: 'records',
           lazyList: true,
-        }));
+        });
+    });
+  }, { signal: scope.signal });
+  const tabs = renderInteractiveTabs({
+    className: 'memory-file-tabs',
+    ariaLabel: 'JSONL file view',
+    panelId: raw.id,
+    tabs: [{ label: 'Raw', value: 'raw', selected: true }, { label: 'Table', value: 'table' }],
+    onSelect: (value) => {
+      selectedTab.set(value);
+      if (value === 'table' && !scope.signal.aborted) tableRequested.set(true);
     },
   });
   for (const button of tabs.querySelectorAll('[role="tab"]')) {

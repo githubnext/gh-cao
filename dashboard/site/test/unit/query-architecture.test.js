@@ -187,7 +187,7 @@ describe('dashboard query architecture', () => {
     }
   });
 
-  it('runs tidy row pipelines only inside the data worker', async () => {
+  it('runs tidy row pipelines and row predicates only inside the data worker', async () => {
     const workerSideModules = new Set([
       'src/data-worker.js',
       'src/data/queries/declarative.js',
@@ -198,7 +198,7 @@ describe('dashboard query architecture', () => {
       .filter((file) => {
         const source = read(file);
         return /from\s*['"][^'"]*data-operations\.js['"]|import\(\s*['"][^'"]*data-operations\.js['"]/.test(source)
-          && /\btidy\b/.test(source);
+          && /\b(?:tidy|rowMatchesPredicates)\b/.test(source);
       })
       .map((file) => file.split(sep).join('/'));
 

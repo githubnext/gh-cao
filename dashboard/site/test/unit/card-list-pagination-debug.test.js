@@ -95,4 +95,44 @@ describe('card list pagination debug logging', () => {
     expect(output.debug).toHaveBeenCalledWith('[cao:card-list-pagination]', { event: 'restore-requested', restoreCount: 50, restorable: true });
     expect(JSON.stringify(output.debug.mock.calls)).not.toContain('packages');
   });
+
+  it('logs depth restoration outcomes and select-all collection without row content or tokens', async () => {
+    vi.stubGlobal('IntersectionObserver', undefined);
+    const { enableCardListPagination, restoreCardListPagination, h, output } = await loadPagination('?debug=card-list-pagination');
+    const { rows, renderItems, section: previous } = setup(h);
+    previous.dataset.cardListRestoreCount = '50';
+    const replacement = setup(h).section;
+    const load = vi.fn().mockResolvedValue({ rows: rows.slice(50), continuationToken: undefined });
+    const controller = enableCardListPagination(replacement, {
+      rows: rows.slice(0, 50),
+      renderItems,
+      continuation: { token: 'secret-continuation-token', totalRows: 60, load }
+    });
+
+    restoreCardListPagination(previous, replacement);
+    await vi.waitFor(() => expect(output.debug).toHaveBeenCalledWith(
+      '[cao:card-list-pagination]', { event: 'restore-finished', restoreCount: 50, rendered: 50, restored: true }
+    ));
+    await controller?.collectAll();
+
+    expect(output.debug).toHaveBeenLastCalledWith(
+      '[cao:card-list-pagination]', { event: 'collect-all', status: 'complete', collected: 60 }
+    );
+    const logged = JSON.stringify(output.debug.mock.calls);
+    expect(logged).not.toContain('Secret package');
+    expect(logged).not.toContain('secret-continuation-token');
+  });
+
+  it('logs a select-all count mismatch', async () => {
+    vi.stubGlobal('IntersectionObserver', undefined);
+    const { enableCardListPagination, h, output } = await loadPagination('?debug=card-list-pagination');
+    const { rows, renderItems, section } = setup(h);
+    const controller = enableCardListPagination(section, { rows: rows.slice(0, 30), renderItems, continuation: { token: '', totalRows: 60, load: vi.fn() } });
+
+    await expect(controller?.collectAll()).rejects.toThrow('count changed');
+
+    expect(output.debug).toHaveBeenCalledWith(
+      '[cao:card-list-pagination]', { event: 'collect-all', status: 'count-mismatch', collected: 30, total: 60 }
+    );
+  });
 });

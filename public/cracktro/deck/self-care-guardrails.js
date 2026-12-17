@@ -209,7 +209,7 @@ window.CracktroDeck.slide({
       group: "results",
       notes: "What: The SelfCare campaign lists three target repositories, but cao.json makes only githubnext/gh-cao live; gh-aw-wizard and gh-aw-workshop stay in review.\n" +
         "Why: Inside the boundary the orchestrator can only read GitHub, spend up to 200 AI credits and dispatch workers. All 22 workers send review-mode output back to the control repository, and the 19 PR workers open one draft each.\n" +
-        "Peak: In a month, 223 self-care PRs landed in gh-cao and none in the two review repositories: not a PR, not an issue. Of 20,808 worker runs, no run title names a review repository; one with a misspelled target stopped before its agent.\n" +
+        "When: Use this when reviewing whether an enrolled repository can receive writes. In a month, 223 self-care PRs landed in gh-cao and none in the two review repositories: not a PR, not an issue. Of 20,808 worker runs, no run title names a review repository; one with a misspelled target stopped before its agent.\n" +
         "Release: When admission broke, it broke shut: 450 of 470 failed orchestrator runs stopped in pre-activation, before the agent existed.\n" +
         "Measured: 2026-11-11..2026-12-11, snapshot 2026-12-11. PRs and issues from GitHub search (both review repositories are public); worker runs and failed jobs from the Actions REST API, classified exhaustively. Limit: zero outputs in review repositories shows the boundary held, not that a worker was tempted to cross it.",
       el,

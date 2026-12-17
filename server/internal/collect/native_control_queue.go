@@ -8,8 +8,11 @@ import (
 	"time"
 
 	"github.com/githubnext/gh-cao/server/internal/collectnative"
+	"github.com/githubnext/gh-cao/server/internal/logger"
 	"github.com/githubnext/gh-cao/server/internal/operational"
 )
+
+var nativeControlLog = logger.New("cao:collect:native-control")
 
 const (
 	nativeControlStream  = "collect:native-control"
@@ -36,6 +39,7 @@ func validNativeControl(task Task) bool {
 
 func (q Queue) enqueueNativeControl(ctx context.Context, task Task, kind IntentKind, delivery string, ttl time.Duration) (Admission, error) {
 	if !validNativeControl(task) {
+		nativeControlLog.Printf("native control task rejected: reason=invalid_envelope")
 		return Admission{}, collectnative.ErrIdentity
 	}
 	if _, err := q.fencedRunQueue(); err != nil {
@@ -199,20 +203,30 @@ func (q Queue) retryNativeControl(ctx context.Context, lease Lease, failure bool
 	replacement := operational.Replacement{Source: nativeControlStream, Group: q.group(), ID: lease.MessageID,
 		Destination: nativeControlStream, Delayed: nativeControlDelayed, Capacity: q.MaxLength,
 		Fields: taskFields(lease.Task.Repository, content)}
-	if lease.Task.Attempt >= q.maxAttempts() {
-		replacement.Destination = nativeControlDead
-		replacement.Fields.Reason, replacement.Fields.RecordedAt = "native control processing attempts exhausted", time.Now().UTC().Format(time.RFC3339Nano)
-	} else {
-		replacement.Due = lease.Task.NotBefore
-		if !replacement.Due.After(time.Now().UTC()) {
-			replacement.Due = time.Now().UTC().Add(backoff(max(lease.Task.Attempt, 1)))
-		}
+	now := time.Now().UTC()
+	replacement.Destination, replacement.Due = nativeControlRetryPlacement(lease.Task, q.maxAttempts(), now)
+	if replacement.Destination == nativeControlDead {
+		replacement.Fields.Reason, replacement.Fields.RecordedAt = "native control processing attempts exhausted", now.Format(time.RFC3339Nano)
 	}
 	if err := queue.ReplaceTaskFenced(ctx, replacement, lease.Receipt); err != nil {
 		return err
 	}
+	nativeControlLog.Printf("native control task requeued: attempt=%d failure=%t dead_lettered=%t", lease.Task.Attempt, failure, replacement.Destination == nativeControlDead)
 	if failure {
 		return q.nativeHealth(ctx, false, replacement.Destination == nativeControlDead)
 	}
 	return nil
+}
+
+// nativeControlRetryPlacement chooses where a retried control task goes: the
+// dead-letter stream once attempts are exhausted, otherwise the delayed set at
+// the task's own NotBefore or, when that is not in the future, now plus backoff.
+func nativeControlRetryPlacement(task Task, maxAttempts int, now time.Time) (string, time.Time) {
+	if task.Attempt >= maxAttempts {
+		return nativeControlDead, time.Time{}
+	}
+	if task.NotBefore.After(now) {
+		return nativeControlStream, task.NotBefore
+	}
+	return nativeControlStream, now.Add(backoff(max(task.Attempt, 1)))
 }

@@ -23,7 +23,10 @@ export const ROUTING_AGGREGATE_FIELDS = {
   routingFailureCodes: 'routing-failure-codes', routingDeviationCodes: 'routing-deviation-codes',
   routingResolutionCodes: 'routing-resolution-codes', routingUpstreamCodes: 'routing-upstream-codes',
   routingCandidateCoverage: 'candidate-coverage',
-  routingTaskType: 'routing-task-type', routingScope: 'routing-scope', routingComplexity: 'routing-complexity'
+  routingTaskType: 'routing-task-type', routingScope: 'routing-scope', routingComplexity: 'routing-complexity',
+  routingSelectionSource: 'selection-source', routingAdaptiveRole: 'adaptive-role',
+  routingAdaptiveIncumbent: 'adaptive-incumbent', routingAdaptiveSteered: 'adaptive-steered',
+  routingAdaptiveCohort: 'adaptive-cohort'
 };
 
 /**
@@ -50,12 +53,7 @@ export function compactRoutingRuns(batch) {
   const result = executeDashboardQueries([
     { ...auditProjection, select: [...auditProjection.select, { field: 'runId', as: 'canonical-run-id' },
       ...transientFields.map((field) => ({ field }))] },
-    ...definitions.map((query) => query.name === 'routing-runs' ? {
-      name: 'routing-runs', from: 'routing-resolved-runs',
-      compute: [{ as: 'full-repository', function: 'concat', args: [
-        { field: 'organization' }, { value: '/' }, { field: 'repository' }
-      ] }]
-    } : query.name === 'routing-run-facts' ? {
+    ...definitions.map((query) => query.name === 'routing-run-facts' ? {
       ...query, aggregate: { ...routing.queries.find((entry) => entry.name === query.name)?.aggregate,
         values: [...(routing.queries.find((entry) => entry.name === query.name)?.aggregate?.values ?? []),
           { field: 'canonical-run-id', as: 'canonical-run-id', reducer: 'unique' }] }

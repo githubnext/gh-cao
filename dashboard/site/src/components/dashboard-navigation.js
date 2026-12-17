@@ -30,8 +30,15 @@ export function renderDashboardNavigation(pages, title, navigation) {
     mobileStatus.hidden = !offline.get();
     desktopStatus.hidden = !offline.get();
   }, { signal: scope.signal });
-  window.addEventListener('online', () => offline.set(false), { signal: scope.signal });
-  window.addEventListener('offline', () => offline.set(true), { signal: scope.signal });
+  debugNavigation({ event: 'connectivity-initial', offline: offline.get() });
+  window.addEventListener('online', () => {
+    offline.set(false);
+    debugNavigation({ event: 'connectivity-changed', offline: false });
+  }, { signal: scope.signal });
+  window.addEventListener('offline', () => {
+    offline.set(true);
+    debugNavigation({ event: 'connectivity-changed', offline: true });
+  }, { signal: scope.signal });
   const pagesById = new Map(pages.map((page) => [page.id, page]));
   const configuredSections = Array.isArray(navigation) && navigation.length > 0
     ? navigation

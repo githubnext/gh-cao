@@ -558,8 +558,17 @@ function filter(rows, operator) {
     const matchesSearch = query === '' || fields.some((field) => String(row[field] ?? '')
       .toLocaleLowerCase('en')
       .includes(query));
-    return matchesSearch && (operator.predicates ?? []).every((predicate) => matches(row, predicate));
+    return matchesSearch && rowMatchesPredicates(row, operator.predicates ?? []);
   });
+}
+
+/**
+ * Evaluates filter predicates for one row without the per-call pipeline instrumentation of {@link tidy}.
+ * @param {Row} row
+ * @param {Predicate[]} predicates
+ */
+export function rowMatchesPredicates(row, predicates) {
+  return predicates.every((predicate) => matches(row, predicate));
 }
 
 /** @param {Row} row @param {Predicate} predicate */

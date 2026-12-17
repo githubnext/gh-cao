@@ -202,10 +202,7 @@ async function inTables(page, width, check) {
         await expect(page.locator('[data-view-id="routing-run-attribution"]')).toContainText('main_agent');
         await expect(page.locator('[data-view-id="routing-run-requests"]')).toContainText('as_selected');
         await expect(page.locator('[data-view-id="routing-run-timeline"]')).toContainText('firewall.model_routing');
-        await page.getByRole('textbox', { name: 'Routing state', exact: true }).fill('unrouted');
-        await expect(page.locator('[data-view-id="routing-run-attribution"]')).toContainText('No per-response accounting evidence');
-        await page.getByRole('textbox', { name: 'Routing state', exact: true }).fill('');
-        await expect(page.locator('[data-view-id="routing-run-attribution"]')).toContainText('main_agent');
+        await expect(page.getByRole('textbox', { name: 'Routing state', exact: true })).toHaveCount(0);
         await page.evaluate(() => { location.hash = '#page-routing-run?routing-run=octo%2Fapi%3A999'; });
         await expect(page.locator('[data-view-id="routing-run-cost"]')).toContainText('no retained verified workflow identity');
         await expect(page.locator('[data-view-id="routing-run-attribution"]')).toContainText('No per-response accounting evidence');

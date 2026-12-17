@@ -40,7 +40,7 @@ Audit retains typed routing identifiers,
 classifier labels, request identities, sub-agent ownership, token classes,
 per-response AIC and collection receipts. It MUST NOT retain prompts, bodies,
 free-form errors/reasons, raw tool payloads or content-derived hashes.
-The canonical model is version 38. IndexedDB version 51 SHALL rebuild
+The canonical model is version 39. IndexedDB version 52 SHALL rebuild
 incompatible older browser projections so every retained Run receives the
 disposable statistical range keys and indexes defined in §5.1 and every retained
 Workflow receives the disposable subject key used for cursor paging. The Campaign
@@ -121,9 +121,40 @@ resolution keeps its resolved model unknown. Resolution records carry no
 timestamp; ordering SHALL use the recorded session clock and source order, never
 GitHub creation or ingestion time.
 
+Selection provenance SHALL be retained on Audit as recorded: `selectionSource`,
+`fallbackTier` and `fallbackReason` on `firewall.model_routing` records
+(`routingSelectionSource`, `routingFallbackTier`, `routingFallbackReason`) and
+`selection_source` on `model.resolution` records (`resolutionSelectionSource`,
+only `tier_fallback` or `router`). AWF adaptive routing receipts
+(`firewall.adaptive_routing` and the legacy `firewall.routing_learning`, which
+shares its payload) SHALL be read only from firewall-written agent-phase sources
+at the protected `sandbox/firewall/logs/api-proxy-logs/adaptive-selection.jsonl`
+or `sandbox/firewall/audit/api-proxy-logs/adaptive-selection.jsonl` paths; copies
+from any other source SHALL be ignored. Each trusted receipt becomes one Audit
+record retaining only identifier-shaped `mode`, `scope`, `generation`, `role` and
+`reason` plus the `selected`, `ordinary`, `incumbent.before` and `incumbent.after`
+`model@effort` pairs without provider prefixes (`routingAdaptive*` fields). Costs,
+concurrency, workflow and run echoes and other payload fields SHALL NOT be retained.
+
+The Run aggregate SHALL add five nullable fields with the same selected-attempt
+and proxy-first rules. When the run has a proxy decision, `routingSelectionSource`
+is `router` or `tier_fallback` (recorded as `fallback`) from the final proxy
+selection; otherwise a resolved main `model.resolution` recording `tier_fallback`
+yields `tier_fallback` and a failed main resolution yields `resolution_failed`,
+never tier fallback. Other cases remain unknown. The final adaptive receipt by
+recorded clock and source order supplies `routingAdaptiveRole`,
+`routingAdaptiveIncumbent`, `routingAdaptiveSteered` and `routingAdaptiveCohort`
+only when its `mode` is `live`; `observe`-mode and absent receipts leave all four
+unknown. A live role is `serve`, `test`, `probe` or `ordinary`, or `unknown` when
+missing or unrecognized. The incumbent is `incumbent.after` and stays unknown
+while provisional. Steered records whether `selected` differs from `ordinary` and
+stays unknown when either is missing. The cohort is `scope@generation` and stays
+unknown when either is missing. A missing receipt does not establish static
+routing.
+
 The Model routing page SHALL admit `model.resolution` into
-`routing-session-observations` and apply the same latest-attempt selection and
-Routing scope filters before joining resolution events. Failed resolutions
+`routing-session-observations` and apply the same latest-attempt selection before
+joining resolution events. Failed resolutions
 SHALL appear in its Problems view with their distinct causes and a link to the
 run page; per-run resolution roles SHALL stay on the run page. Roles are
 records, not runs: four roles from one run count as one run. A routed session is
@@ -150,6 +181,14 @@ canonical pagination and fail-closed output budgets, not synthesize semantic
 source-query limits before view scope. All authored query limits, including a
 displayed source's limit, remain semantic boundaries and MUST NOT be moved across
 scope.
+
+Single-run drill-down queries SHALL be scoped solely by canonical run identity.
+The run page has no scope form, and overview filters SHALL NOT remove or restrict
+a linked run's summary, requests, attribution, timeline or resolutions. Session
+events, resolutions and phase accounting shared with ingestion SHALL read the
+unfiltered selected-attempt evidence of identified runs, so ingestion evaluates
+them without rewriting queries. Retained baseline fields SHALL be read only from
+the run's compact aggregate on the drill-down summary.
 
 The Model routing page currently provides five views. Routing health by
 workflow answers whether routing is on and working: per repository and workflow
@@ -703,8 +742,8 @@ The implementation profile defined by this specification is:
 
 | Layer | Version | Physical structure |
 | --- | ---: | --- |
-| Canonical model | 38 | Campaign, Repository, Workflow, Run, Domain, Tool, Skill, Friction, Audit, Issue, Output Lifecycle, Operational Value, Operational Value Evidence, Workflow Value Collection, Marketplace Package, Experiment, Experiment Assignment, Grader, Grader Observation, Eval, and Eval Observation records |
-| Browser IndexedDB | 51 | Twenty-one canonical entity stores, `transactions`, disposable `storageShards` accounting, and three separate daily run-count projection stores |
+| Canonical model | 39 | Campaign, Repository, Workflow, Run, Domain, Tool, Skill, Friction, Audit, Issue, Output Lifecycle, Operational Value, Operational Value Evidence, Workflow Value Collection, Marketplace Package, Experiment, Experiment Assignment, Grader, Grader Observation, Eval, and Eval Observation records |
+| Browser IndexedDB | 52 | Twenty-one canonical entity stores, `transactions`, disposable `storageShards` accounting, and three separate daily run-count projection stores |
 | Go server Postgres sources | Canonical model 20 | Fresh TypeSpec-defined entity and input tables with query-required native columns, compact presence bits, entity-owned relational child values, and transactional diagnostics/revision state; no stored JSON documents or duplicate scalar row formats |
 | Static SQL export | 3 | Versioned JSON interchange produced from upstream SQL tables or views |
 
@@ -1005,8 +1044,8 @@ Every emitted native snapshot shard SHALL declare the canonical schema version
 of its embedded normalizer; current lifecycle rows MUST NOT trigger legacy
 lifecycle synthesis. Final gh-aw summaries SHALL use the same 16-Run publication
 bound as streamed Run events.
-Unversioned and versioned schema-37 native shard indexes SHALL undergo a
-one-time rewrite of retained shards to schema 38 before groups are reused.
+Unversioned and versioned schema-37 or schema-38 native shard indexes SHALL undergo a
+one-time rewrite of retained shards to schema 39 before groups are reused.
 Other unsupported canonical schemas SHALL fail explicitly rather than
 relabeling their rows.
 
@@ -3393,7 +3432,7 @@ The canonical browser database SHALL use:
 
 ```js
 const DATABASE_NAME = "gh-aw-cao-dashboard-data";
-const DATABASE_VERSION = 51;
+const DATABASE_VERSION = 52;
 ```
 
 The logical name SHALL be scoped by the `synthetic-demo` suffix and deployment
@@ -3407,7 +3446,7 @@ additive upgrade; incompatible older projections are recreated from inputs.
 
 # 27. Object Stores
 
-IndexedDB version 51 SHALL define:
+IndexedDB version 52 SHALL define:
 
 ```text
 campaigns

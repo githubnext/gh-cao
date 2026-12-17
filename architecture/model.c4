@@ -29,6 +29,12 @@ model {
     technology "GitHub Actions, gh-aw"
   }
 
+  webhookProviders = external "GitHub-compatible webhook providers" {
+    #context
+    description "Optional services sign GitHub-shaped collection hints with independent secrets."
+    link https://github.com/githubnext/gh-cao/blob/main/ARCHITECTURE.md#activity-computations-and-dashboard-data "ARCHITECTURE.md › Activity, computations, and dashboard data"
+  }
+
   control = system "Control repository" {
     #core
     metadata {
@@ -145,7 +151,7 @@ model {
         description "Pushes canonical revision changes so subscribed views re-query."
       }
       webhookRebuild = component "Webhook reconciliation and rebuild" {
-        description "Verifies GitHub webhooks and rebuild input for collection; distinct from the optional webhook gateway."
+        description "Authenticates GitHub-compatible signers, scopes receipts by provider, and handles rebuild input; distinct from the optional webhook gateway."
         link https://github.com/githubnext/gh-cao/tree/main/server/internal/githubwebhook
       }
       hostedValue = component "Hosted Operational Value" {
@@ -289,6 +295,7 @@ model {
   ghCao -[evidence]-> dashboard.collector "gh cao dashboard collects natively"
   dashboard.collector -[evidence]-> dashboard.ingest "normalized canonical records"
   dashboard.ingest -> dashboard.postgres "atomic canonical replacement"
+  webhookProviders -[evidence]-> dashboard.server.webhookRebuild "signed webhook hints"
   dashboard.server.webhookRebuild -> dashboard.collector "webhooks and rebuild input"
   dashboard.server.queryEngine -[query]-> dashboard.postgres "bounded SQL"
   dashboard.server.queryEngine -[query]-> dashboard.postgres.dailyRunCounts "migrated additive health queries"

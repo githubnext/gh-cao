@@ -166,6 +166,7 @@ window.CracktroDeck.slide({
       el,
       notes: "What: Every SelfCare change reaches the repository the same way: a worker opens a draft PR labelled with its own name, and a person decides.\n" +
         "Why: The worker's safe outputs allow only a draft and forbid merging, so review is the only path to main.\n" +
+        "When: Use this when deciding whether a worker can propose another change or is waiting on review.\n" +
         "Peak: Of 223 drafts opened in the month, 175 were merged and half of those within 2.9 hours of opening; only 9 waited more than a day.\n" +
         "Release: skip-if-match keeps one open draft per worker, so each merge or close is what lets that worker propose again. Merged is not the same as adopted: nothing here checks for later reverts, and the 44 closures are not classified.\n" +
         "Measured: GitHub search, PRs labelled self-care created 2026-11-11..2026-12-11, snapshot 2026-12-11T18:49Z: 223 opened, 175 merged, 44 closed unmerged, 4 open; created-to-merged hours for the 175: p25 0.9, median 2.9, p75 8.5.",

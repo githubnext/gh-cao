@@ -11,6 +11,8 @@ import (
 	"github.com/githubnext/gh-cao/server/internal/collectnative"
 	"github.com/githubnext/gh-cao/server/internal/operational"
 	"github.com/githubnext/gh-cao/server/internal/operational/memory"
+	operationalpostgres "github.com/githubnext/gh-cao/server/internal/operational/postgres"
+	"github.com/githubnext/gh-cao/server/internal/testutil"
 )
 
 func TestInventoryBuildCacheCoordinatesReplicasAndImmutableIdentities(t *testing.T) {
@@ -119,6 +121,52 @@ func TestInventoryBuildCacheFailsClosedAndDoesNotCacheFailures(t *testing.T) {
 			}
 			if _, err := resolveInventoryBuild(t.Context(), selected, mode, "octo/ops", revision, build); err == nil {
 				t.Fatal("invalid cache/source or operational failure accepted")
+			}
+		})
+	}
+}
+
+// Redis skips over-budget disposable-cache writes without an error. The memory
+// and PostgreSQL adapters report operational.ErrCapacity, which must not fail an
+// already validated build; every other cache write failure still propagates.
+func TestInventoryBuildServesUncachedWhenCacheRejectsSnapshot(t *testing.T) {
+	revision := strings.Repeat("a", 40)
+	adapters := map[string]func(*testing.T) operational.OperationalServices{
+		"memory": func(t *testing.T) operational.OperationalServices {
+			store, err := memory.New(memory.Config{MaxCacheValueBytes: 8})
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() { _ = store.Close() })
+			return store.OperationalServices()
+		},
+		"postgres": func(t *testing.T) operational.OperationalServices {
+			_, dsn, namespace := testutil.OperationalPostgres(t)
+			store, err := operationalpostgres.New(t.Context(), dsn, namespace+"-capacity",
+				operationalpostgres.Config{MaxCacheValueBytes: 8})
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() { _ = store.Close() })
+			return store.OperationalServices()
+		},
+	}
+	for name, factory := range adapters {
+		t.Run(name, func(t *testing.T) {
+			services := factory(t)
+			calls := 0
+			build := func(ctx context.Context) (collectnative.InventorySnapshot, error) {
+				calls++
+				return BuildInventory(ctx, policyInventorySource{}, "octo/ops", revision)
+			}
+			for range 2 {
+				snapshot, err := resolveInventoryBuild(t.Context(), services, "api:7", "octo/ops", revision, build)
+				if err != nil || snapshot.ControlRepository() != "octo/ops" {
+					t.Fatalf("validated build was not served uncached: %v", err)
+				}
+			}
+			if calls != 2 {
+				t.Fatalf("rejected snapshot must not be reported as cached: builds=%d", calls)
 			}
 		})
 	}

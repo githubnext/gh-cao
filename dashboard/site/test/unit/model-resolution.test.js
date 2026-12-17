@@ -147,24 +147,19 @@ describe('model resolution', () => {
     expect(await viewRows(indexedDB, 'routing-run', 'routing-run-resolutions', { 'routing-run': 'github/gh-aw:990000006' })).toEqual([]);
   });
 
-  it('honors scope, latest attempt, and unknown clocks', async () => {
+  it('scopes run resolutions by run identity alone and honors the latest attempt and unknown clocks', async () => {
     const indexedDB = new IDBFactory();
     await ingestOriginals(indexedDB);
     await ingest(indexedDB, replay('opus-before'));
     await ingest(indexedDB, replay('opus-after'));
-    const pi = await query(indexedDB, ['routing-resolutions'], { 'routing-filter-engine': 'pi' });
-    expect(pi['routing-resolutions'].rows).toHaveLength(4);
-    expect(new Set(pi['routing-resolutions'].rows.map((row) => row['resolution-engine']))).toEqual(new Set(['pi']));
-    const workflow = await query(indexedDB, ['routing-resolutions'], { 'routing-filter-workflow': '.github/workflows/smoke-copilot-small.md' });
-    expect(workflow['routing-resolutions'].rows.map((row) => row.run)).toEqual(['39091097441']);
-
     const bounded = { 'routing-filter-start': '2026-10-18T03:30:00Z' };
-    const timed = await query(indexedDB, ['routing-resolutions', 'routing-runs'], bounded);
+    const timed = await query(indexedDB, ['routing-runs'], bounded);
     expect(timed['routing-runs'].rows.map((row) => row.run)).toEqual(['990000002']);
-    expect(timed['routing-resolutions'].rows).toMatchObject([{ run: '990000002', 'configured-model': 'opus', 'resolved-model-label': 'claude-opus-5.5' }]);
-    expect(await viewRows(indexedDB, 'routing-run', 'routing-run-resolutions', { 'routing-run': 'github/gh-aw:990000001' }, bounded)).toEqual([]);
+    expect(await viewRows(indexedDB, 'routing-run', 'routing-run-resolutions', { 'routing-run': 'github/gh-aw:990000001' }, bounded))
+      .toMatchObject([{ 'resolution-role-label': 'main', 'configured-model': 'opus' }]);
 
     const untimed = await query(indexedDB, ['routing-resolutions']);
+    expect(untimed['routing-resolutions'].rows).toHaveLength(9);
     expect(untimed['routing-resolutions'].rows.find((row) => row['configured-model'] === 'haiku')).toMatchObject({ untimed: true });
 
     const rerun = replay('opus-before');

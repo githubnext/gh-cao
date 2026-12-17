@@ -201,11 +201,16 @@ timestamps. This status updates
 through the ordinary server revision subscription without navigation, and
 ignores page filters. Scanned hours measure completed history-discovery intervals,
 not the percentage of runs or artifacts acquired. Acquisition shares a ceiling
-of 100 core API points per pass and reserves at least 1000 points or 20% of the
+of 500 core API points per pass and reserves at least 1000 points or 20% of the
 reported core limit, whichever is greater. Exhausted headroom pauses acquisition
 instead of spending the reserve; later passes recheck quota and resume.
 GitHub clients using the same credentials share this quota, so concurrent
 external traffic can reduce the available headroom. Unknown quota fails closed.
+Each completed run attempt's `usage` outcome is stored durably by repository, run and
+attempt. An attempt is treated as having no `usage` artifact only after a complete
+artifact listing confirms that none can belong to it; quota or deadline limits defer
+that check, and other failures retry with backoff from 30 seconds up to 30 minutes.
+Terminal attempts are not re-queried, while a newer rerun attempt is evaluated on its own.
 
 The CLI binds verified canonical JSONL to the ordinary
 `cao-dashboard serve --source DIRECTORY` mode. It uses the
@@ -225,7 +230,7 @@ retention policy. Undated evidence is excluded and reported as incomplete;
 whole-day counts are partial observations, not exhaustive or exact sub-day totals.
 It combines fresh Actions status with cached gh-aw evidence and collects the
 compact `usage` artifact (without `--audit` or raw workflow job logs) into
-versioned `usage-v1` CAO-owned storage and PostgreSQL namespaces. The existing
+versioned CAO-owned storage and PostgreSQL namespaces. The existing
 production gh-aw adapter and canonical normalizer hydrate sessions, tool calls,
 firewall domains, skills, friction, safe outputs, experiments, evals and
 built-in graders from verified `usage` artifacts when available (legacy
@@ -242,7 +247,7 @@ Successful executions are not verified outcomes.
 
 Canonical artifacts and per-repository caches are retained under the ignored
 `.github/cao/dashboard/` directory, keyed by exact repository scope and storage
-version (`usage-v1`). `--cache-dir PATH` selects another private directory; do
+version (`usage-v2`). `--cache-dir PATH` selects another private directory; do
 not point it at an existing Activity database. `--repo` may target any
 accessible github.com repository from any folder. When the single explicitly
 selected repository is the current checkout's repository, verified `usage`
@@ -255,8 +260,12 @@ caches receive the 256 MiB storage budget; existing external gh-aw caches are
 not pruned by this command.
 Collection selects remote workflow paths from the Actions inventory and observed runs,
 combining them in one JSONL command rather than restarting collection per workflow,
-so it does not depend on workflow files in the current folder. Its rich-run
-budget is shared across those observed workflows under one two-minute deadline
+so it does not depend on workflow files in the current folder. For each download,
+the dashboard sets `GH_REPO` to match `--repo` only in the `gh aw logs` process.
+This lets it look up job names and conclusions for the selected run attempt
+outside a Git checkout without changing your shell's `GH_REPO`. Failed lookups
+still produce warnings and leave job evidence unavailable, not zero.
+The rich-run budget is shared across those observed workflows under one two-minute deadline
 and the pass's API ceiling;
 reaching this acquisition limit is reported and publishes partial collected evidence.
 The first accepted JSONL run is published promptly; subsequent runs are grouped

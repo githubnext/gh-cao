@@ -2,8 +2,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderDashboardCurrentStatus, notifyRefreshError } from '../../src/components/refresh-error.js';
 import { updateRateLimitNotification } from '../../src/rate-limit-notification.js';
+import { dashboardDataStatus } from '../../src/dashboard-data-status.js';
 
-afterEach(() => document.body.replaceChildren());
+afterEach(() => {
+  document.body.replaceChildren();
+  dashboardDataStatus.set({ phase: 'unknown', snapshot: null });
+});
 
 describe('refresh error', () => {
   it('explains the stale state and retries the refresh', () => {
@@ -53,6 +57,21 @@ describe('refresh error', () => {
     expect(status.querySelector('.octicon-sync')).not.toBeNull();
     expect(status.querySelector('.octicon-check-circle-fill')).toBeNull();
     expect(tooltip?.textContent).toContain('Showing the last complete snapshot from');
+  });
+
+  it('stops showing refresh progress when a mounted hosted dashboard finishes refreshing', () => {
+    dashboardDataStatus.set({ phase: 'cached', snapshot: null });
+    const status = renderDashboardCurrentStatus(null, { refreshing: true });
+    const button = status.querySelector('button');
+    expect(button?.getAttribute('aria-label')).toBe('Refreshing dashboard data');
+    expect(status.classList.contains('dashboard-current-status-refreshing')).toBe(true);
+
+    dashboardDataStatus.set({ phase: 'ready', snapshot: null });
+
+    expect(button?.getAttribute('aria-label')).toBe('Dashboard data is current');
+    expect(status.querySelector('.octicon-check-circle-fill')).not.toBeNull();
+    expect(status.querySelector('.octicon-sync')).toBeNull();
+    expect(status.classList.contains('dashboard-current-status-refreshing')).toBe(false);
   });
 
   it('shows the current snapshot time in an accessible icon tooltip', () => {

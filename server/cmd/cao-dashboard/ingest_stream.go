@@ -58,10 +58,14 @@ func runIngestStream(ctx context.Context, input io.Reader, output io.Writer, run
 		}
 		if err != nil {
 			var databaseError *pgconn.PgError
-			if errors.As(err, &databaseError) {
+			switch {
+			case errors.Is(err, postgresx.ErrOutputLifecycleConflict):
+				// Only snapshot replacement raises this conflict. Its wrapper may contain private details.
+				ingestStreamLog.Printf(`ingestion stream request failed: mode="snapshot" reason=%q`, postgresx.ErrOutputLifecycleConflict)
+			case errors.As(err, &databaseError):
 				ingestStreamLog.Printf("ingestion stream request failed: sql_state=%q table=%q constraint=%q",
 					databaseError.Code, databaseError.TableName, databaseError.ConstraintName)
-			} else {
+			default:
 				ingestStreamLog.Printf("ingestion stream request failed: error_type=%T", err)
 			}
 		}

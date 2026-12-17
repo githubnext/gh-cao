@@ -1,4 +1,4 @@
-import { tidy } from '../../data-operations.js';
+import { rowMatchesPredicates } from '../../data-operations.js';
 import { createDebug } from '../../debug.js';
 import { DASHBOARD_QUERY_LIMITS } from './declarative.js';
 
@@ -41,7 +41,7 @@ export function incrementalAggregate(aggregate, budget) {
         ), 0));
         const group = groupFor(row);
         aggregate.values.forEach((value, index) => {
-          if (value.filter && tidy([row], [{ op: 'filter', predicates: value.filter.predicates }]).length === 0) return;
+          if (value.filter && !rowMatchesPredicates(row, value.filter.predicates)) return;
           const input = row[value.field];
           if (input == null || input === '') return;
           const state = group.values[index];

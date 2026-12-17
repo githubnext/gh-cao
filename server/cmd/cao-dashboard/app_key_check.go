@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
@@ -35,16 +36,29 @@ func newAppKeyCheckCommand() *cobra.Command {
 		if err := validateAppKeyCheckFlags(cmd, *path); err != nil {
 			return err
 		}
-		result, err := checkAppKeyFile(*path, *expected, *previous)
-		if err != nil {
-			return err
-		}
-		if err := cmd.Context().Err(); err != nil {
-			return err
-		}
-		return json.NewEncoder(cmd.OutOrStdout()).Encode(result)
+		return writeAppKeyCheckReport(cmd.Context(), cmd.OutOrStdout(), *path, *expected, *previous)
 	}
 	return cmd
+}
+
+// writeAppKeyCheckReport validates the key file and writes its public-metadata
+// report. A context canceled during validation emits no report, so an
+// interrupted check never looks like a successful one.
+func writeAppKeyCheckReport(ctx context.Context, out io.Writer, path, expected, previous string) error {
+	result, err := checkAppKeyFile(path, expected, previous)
+	if err != nil {
+		return err
+	}
+	if err := ctx.Err(); err != nil {
+		appKeyCheckLog.Printf("app key check report skipped: reason=context_done")
+		return err
+	}
+	if err := json.NewEncoder(out).Encode(result); err != nil {
+		appKeyCheckLog.Printf("app key check report write failed")
+		return err
+	}
+	appKeyCheckLog.Printf("app key check report written")
+	return nil
 }
 
 // validateAppKeyCheckFlags requires an explicit key file and rejects a

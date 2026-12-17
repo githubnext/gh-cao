@@ -86,7 +86,11 @@ func ensureDashboardLogs(ctx context.Context, gh ghExecutor) error {
 	return nil
 }
 
-func executeDashboardLogs(ctx context.Context, args []string, output io.Writer) error {
+func (r dashboardLogRequest) repoTarget() string {
+	return "github.com/" + r.Repository
+}
+
+func (r dashboardLogRequest) executeLogs(ctx context.Context, args []string, output io.Writer) error {
 	binary, err := gh.Path()
 	if err != nil {
 		return errors.New("dashboard collection requires GitHub CLI and the gh-aw extension")
@@ -98,7 +102,8 @@ func executeDashboardLogs(ctx context.Context, args []string, output io.Writer) 
 	defer func() { _ = os.RemoveAll(directory) }()
 	child := exec.CommandContext(ctx, binary, args...)
 	child.Dir = directory
-	child.Env = append(os.Environ(), "GH_PROMPT_DISABLED=1", "GH_PAGER=cat")
+	// gh-aw v1.4.8 uses gh api's repository placeholders for job lookups outside a checkout.
+	child.Env = append(os.Environ(), "GH_PROMPT_DISABLED=1", "GH_PAGER=cat", "GH_REPO="+r.repoTarget())
 	child.Stderr = os.Stderr
 	child.WaitDelay = 5 * time.Second
 	configureDashboardProcess(child)
@@ -148,7 +153,7 @@ func dashboardObservedWorkflowIDs(workflows []dashboardWorkflow, runs []map[stri
 }
 
 func installedDashboardLogs(ctx context.Context, request dashboardLogRequest) error {
-	return downloadDashboardLogs(ctx, request, executeDashboardLogs)
+	return downloadDashboardLogs(ctx, request, request.executeLogs)
 }
 
 func downloadDashboardLogs(ctx context.Context, request dashboardLogRequest, download dashboardLogCommand) error {
@@ -213,7 +218,7 @@ func downloadDashboardLogs(ctx context.Context, request dashboardLogRequest, dow
 	for _, id := range request.WorkflowIDs {
 		args = append(args, request.WorkflowPaths[id])
 	}
-	args = append(args, "--repo", "github.com/"+request.Repository,
+	args = append(args, "--repo", request.repoTarget(),
 		"--count", strconv.Itoa(count), "--start-date", request.StartDate, "--end-date", request.EndDate,
 		"--before-run-id", strconv.FormatInt(request.BeforeRunID, 10),
 		"--after-run-id", strconv.FormatInt(request.AfterRunID, 10),

@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"net/http"
+	"net/url"
 	"path"
 	"sort"
 	"strconv"
@@ -29,6 +30,9 @@ type History struct {
 	// attempt has usage and whose second attempt is cancelled before the agent.
 	// Zero disables this fixture; it does not model a population rerun rate.
 	RerunWithoutUsageID int64 `json:"rerun_without_usage_id,omitempty"`
+	// RerunWithUsageID selects a run with two failed attempts, both of which
+	// upload usage. Like RerunWithoutUsageID, it is opt-in, not a population rate.
+	RerunWithUsageID int64 `json:"rerun_with_usage_id,omitempty"`
 }
 
 func (h History) Validate(repositories int) error {
@@ -39,8 +43,15 @@ func (h History) Validate(repositories int) error {
 	if h.ArtifactRetentionDays < 0 || h.ArtifactRetentionDays > defaultArtifactRetentionDays {
 		return errors.New("synthetic history artifact_retention_days must be between 0 and 90 (0 uses the default)")
 	}
-	if h.RerunWithoutUsageID < 0 || h.RerunWithoutUsageID > int64(repositories*h.Days*h.RunsPerDay) {
+	maxRunID := int64(repositories * h.Days * h.RunsPerDay)
+	if h.RerunWithoutUsageID < 0 || h.RerunWithoutUsageID > maxRunID {
 		return errors.New("synthetic history rerun_without_usage_id must refer to a historical run (0 disables it)")
+	}
+	if h.RerunWithUsageID < 0 || h.RerunWithUsageID > maxRunID {
+		return errors.New("synthetic history rerun_with_usage_id must refer to a historical run (0 disables it)")
+	}
+	if h.RerunWithUsageID != 0 && h.RerunWithUsageID == h.RerunWithoutUsageID {
+		return errors.New("synthetic history rerun fixtures must select distinct runs")
 	}
 	if _, err := time.Parse(time.RFC3339, h.AsOf); err != nil {
 		return errors.New("synthetic history as_of must be an RFC3339 timestamp")
@@ -65,7 +76,7 @@ type HistoricalRun struct {
 	CreatedAt  time.Time `json:"created_at"`
 	Status     string    `json:"status"`
 	Conclusion *string   `json:"conclusion"`
-	// Only the cancelled rerun starts later than the parent run creation.
+	// A rerun starts later than the parent run creation.
 	rerunStartedAt time.Time
 }
 
@@ -87,11 +98,14 @@ func (s Scenario) HistoricalRun(repository, offset int) HistoricalRun {
 	created := h.runTime(asOf, offset)
 	id := int64(repository*h.Days*h.RunsPerDay + offset + 1)
 	run := HistoricalRun{ID: id, Attempt: 1, CreatedAt: created, Status: "completed"}
-	if id == h.RerunWithoutUsageID {
+	if id == h.RerunWithoutUsageID || id == h.RerunWithUsageID {
 		run.Attempt = 2
-		run.Conclusion = new("cancelled")
-		// Keep the same run creation time and revision, with the rerun after
-		// the first agent completes. No agent runs on the second attempt.
+		run.Conclusion = new("failure")
+		if id == h.RerunWithoutUsageID {
+			run.Conclusion = new("cancelled")
+		}
+		// Keep the original creation time and revision. Start the rerun at the
+		// next whole second after the first attempt completes.
 		completion := historyRunUpdatedAt(run.firstAttempt(), s.Seed)
 		run.rerunStartedAt = completion.Truncate(time.Second).Add(time.Second)
 		return run
@@ -111,15 +125,19 @@ func (s Scenario) HistoricalRun(repository, offset int) HistoricalRun {
 }
 
 func historyPage(request *http.Request, total int) (int, int, int, bool) {
-	page, size := 1, 100
-	if value := request.URL.Query().Get("page"); value != "" {
+	return historyPageWithDefault(request.URL.Query(), total, 100)
+}
+
+func historyPageWithDefault(query url.Values, total, defaultSize int) (int, int, int, bool) {
+	page, size := 1, defaultSize
+	if value := query.Get("page"); value != "" {
 		parsed, err := strconv.Atoi(value)
 		if err != nil || parsed < 1 || parsed > 5_000_001 {
 			return 0, 0, 0, false
 		}
 		page = parsed
 	}
-	if value := request.URL.Query().Get("per_page"); value != "" {
+	if value := query.Get("per_page"); value != "" {
 		parsed, err := strconv.Atoi(value)
 		if err != nil || parsed < 1 || parsed > 100 {
 			return 0, 0, 0, false
@@ -131,11 +149,17 @@ func historyPage(request *http.Request, total int) (int, int, int, bool) {
 }
 
 func historyLink(writer http.ResponseWriter, request *http.Request, page int) {
-	next := *request.URL
-	parameters := next.Query()
+	next := url.URL{Scheme: "http", Host: request.Host, Path: request.URL.Path, RawPath: request.URL.RawPath}
+	if prefix, ok := request.Context().Value(apiPathPrefixKey{}).(string); ok {
+		next.Path = prefix + next.Path
+	}
+	if request.TLS != nil {
+		next.Scheme = "https"
+	}
+	parameters := request.URL.Query()
 	parameters.Set("page", strconv.Itoa(page+1))
 	next.RawQuery = parameters.Encode()
-	writer.Header().Set("Link", fmt.Sprintf(`<http://%s%s>; rel="next"`, request.Host, next.String()))
+	writer.Header().Set("Link", fmt.Sprintf(`<%s>; rel="next"`, next.String()))
 }
 
 func (s Scenario) historyResponse(writer http.ResponseWriter, request *http.Request) (any, bool, error) {
@@ -177,13 +201,6 @@ func (s Scenario) historyResponse(writer http.ResponseWriter, request *http.Requ
 		name = "00001"
 	}
 	switch rest {
-	case "actions/runs":
-		index, err := s.historyRepository(name)
-		if err != nil {
-			return nil, true, err
-		}
-		payload, err := s.historyRuns(writer, request, index, false)
-		return payload, true, err
 	case "commits/" + historyDefaultBranch:
 		if _, err := s.historyRepository(name); err != nil {
 			return nil, true, err
@@ -208,6 +225,7 @@ func (s Scenario) historyResponse(writer http.ResponseWriter, request *http.Requ
 // one synthetic lock workflow per repository.
 const (
 	historyWorkflowID    = 1
+	historyWorkflowName  = "Simulated"
 	historyWorkflowPath  = ".github/workflows/simulated.lock.yml"
 	historyDefaultBranch = "main"
 	// HistoryLatestCompiler is the stable gh-aw release the simulator publishes.
@@ -283,7 +301,8 @@ func (s Scenario) nativeRun(index int, run HistoricalRun, sha string) map[string
 		"id": run.ID, "run_attempt": run.Attempt, "created_at": run.CreatedAt, "updated_at": historyRunUpdatedAt(run, s.Seed),
 		"run_started_at": run.startedAt(), "html_url": fmt.Sprintf("https://github.com/%s/actions/runs/%d", repository, run.ID),
 		"status": run.Status, "conclusion": run.Conclusion, "path": historyWorkflowPath, "workflow_id": historyWorkflowID,
-		"event": "schedule", "head_sha": sha,
+		"name": historyWorkflowName, "display_title": historyWorkflowName,
+		"event": "schedule", "head_branch": historyDefaultBranch, "head_sha": sha,
 		"repository": map[string]any{"full_name": repository},
 	}
 }
@@ -365,7 +384,7 @@ func (s Scenario) serveHistoryRunDetail(writer http.ResponseWriter, request *htt
 }
 
 func historyWorkflowMetadata() map[string]any {
-	return map[string]any{"id": historyWorkflowID, "name": "Simulated", "path": historyWorkflowPath, "state": "active"}
+	return map[string]any{"id": historyWorkflowID, "name": historyWorkflowName, "path": historyWorkflowPath, "state": "active"}
 }
 
 func (s Scenario) historyWorkflowRepository(repository, workflow string) (int, bool) {
@@ -397,9 +416,14 @@ func (s Scenario) serveHistoryWorkflowDetail(writer http.ResponseWriter, request
 	writeConditionalJSON(writer, request, body)
 }
 
-func (s Scenario) serveHistoryWorkflowRuns(writer http.ResponseWriter, request *http.Request, repository, workflow string) {
+// A nil workflow lists the repository. History currently models one workflow,
+// so both list scopes can use the same rows and latest-attempt projection.
+func (s Scenario) serveHistoryRuns(writer http.ResponseWriter, request *http.Request, repository string, workflow *string) {
 	writer.Header().Set("Content-Type", "application/json")
-	index, ok := s.historyWorkflowRepository(repository, workflow)
+	index, ok := s.repositoryIndex(repository)
+	if workflow != nil {
+		index, ok = s.historyWorkflowRepository(repository, *workflow)
+	}
 	if !ok {
 		writeNotFound(writer)
 		return
@@ -409,7 +433,17 @@ func (s Scenario) serveHistoryWorkflowRuns(writer http.ResponseWriter, request *
 		writeHistoryRunsError(writer, http.StatusMethodNotAllowed, "Method Not Allowed")
 		return
 	}
-	payload, err := s.historyRuns(writer, request, index, true)
+	if workflow == nil {
+		for parameter := range request.URL.Query() {
+			switch parameter {
+			case "page", "per_page", "created", "head_sha":
+			default:
+				writeHistoryRunsError(writer, http.StatusBadRequest, "Unsupported repository run list parameter")
+				return
+			}
+		}
+	}
+	payload, err := s.historyRuns(writer, request, index)
 	if err != nil {
 		writeHistoryRunsError(writer, http.StatusBadRequest, err.Error())
 		return
@@ -427,7 +461,7 @@ func writeHistoryRunsError(writer http.ResponseWriter, status int, message strin
 	_ = json.NewEncoder(writer).Encode(map[string]string{"message": message})
 }
 
-func (s Scenario) historyRuns(writer http.ResponseWriter, request *http.Request, index int, native bool) (any, error) {
+func (s Scenario) historyRuns(writer http.ResponseWriter, request *http.Request, index int) (any, error) {
 	var after, before time.Time
 	var err error
 	if created := request.URL.Query().Get("created"); created != "" {
@@ -452,13 +486,16 @@ func (s Scenario) historyRuns(writer http.ResponseWriter, request *http.Request,
 			}
 		}
 	}
-	first, last := 0, s.History.Days*s.History.RunsPerDay
-	if !after.IsZero() {
+	first, last := 0, 0
+	if s.History != nil {
+		last = s.History.Days * s.History.RunsPerDay
+	}
+	if first < last && !after.IsZero() {
 		asOf, _ := time.Parse(time.RFC3339, s.History.AsOf)
 		first = sort.Search(last, func(offset int) bool { return !s.History.runTime(asOf, offset).After(before) })
 		last = sort.Search(last, func(offset int) bool { return s.History.runTime(asOf, offset).Before(after) })
 	}
-	if sha := request.URL.Query().Get("head_sha"); native && sha != "" {
+	if sha := request.URL.Query().Get("head_sha"); sha != "" {
 		first, last = s.historyRevisionRange(index, first, last, sha)
 	}
 	total := last - first
@@ -469,17 +506,11 @@ func (s Scenario) historyRuns(writer http.ResponseWriter, request *http.Request,
 	if end < total {
 		historyLink(writer, request, page)
 	}
-	runs := make([]any, 0, end-start)
-	if native {
-		for span := range s.historyRevisions(index, first+start, first+end) {
-			sha := s.historyRevisionSHA(index, span.start)
-			for offset := max(span.start, first+start); offset < min(span.end, first+end); offset++ {
-				runs = append(runs, s.nativeRun(index, s.HistoricalRun(index-1, offset), sha))
-			}
-		}
-	} else {
-		for offset := first + start; offset < first+end; offset++ {
-			runs = append(runs, s.HistoricalRun(index-1, offset))
+	runs := make([]map[string]any, 0, end-start)
+	for span := range s.historyRevisions(index, first+start, first+end) {
+		sha := s.historyRevisionSHA(index, span.start)
+		for offset := max(span.start, first+start); offset < min(span.end, first+end); offset++ {
+			runs = append(runs, s.nativeRun(index, s.HistoricalRun(index-1, offset), sha))
 		}
 	}
 	return map[string]any{"total_count": total, "workflow_runs": runs}, nil

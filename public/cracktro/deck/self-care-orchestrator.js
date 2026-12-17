@@ -183,6 +183,7 @@ window.CracktroDeck.slide({
       group: "selfcare",
       notes: "What: One scheduled agent with read-only GitHub access decides, every 20 minutes, which SelfCare workers to dispatch. Its only write is dispatch-workflow, capped at 22.\n" +
         "Why: Policy in cao.json lists three targets but only gh-cao is live, so every dispatch lands on one repository. Twelve workers run on every wake-up; ten more are held back by daily, six-hour and seven-day gates.\n" +
+        "When: Use this when diagnosing whether a quiet worker was held by its cadence or never dispatched.\n" +
         "Peak: From Dec 4 to Dec 8 CAO precompute in the pre-activation job had no usable read credential, so all 352 orchestrator runs stopped before the agent and no worker ran — fail closed, not fail open.\n" +
         "Measured: 2026-11-11..2026-12-11, snapshot 2026-12-11, from the Actions runs API: 2,159 orchestrator runs (1,688 succeeded, 470 failed, 1 cancelled); 20,808 worker runs across 22 workers, about 12.3 per successful orchestrator run; 450 of 470 failures stopped at pre_activation. Runs are dispatches, not finished work.",
       el,
