@@ -182,7 +182,9 @@ async function inTables(page, width, check) {
         const routing = menu.getByRole('link', { name: 'Model routing', exact: true });
         await routing.scrollIntoViewIfNeeded();
         await expect(routing.locator('.experimental-page-label')).toHaveCount(0);
-        await testInfo.attach(`model-routing-nav-${width}`, { body: await page.screenshot(), contentType: 'image/png' });
+        const navigationScreenshot = testInfo.outputPath(`model-routing-nav-${width}.png`);
+        await page.screenshot({ path: navigationScreenshot });
+        await testInfo.attach(`model-routing-nav-${width}`, { path: navigationScreenshot, contentType: 'image/png' });
         await routing.click();
         await expect(page).toHaveURL(/#page-model-routing$/);
         await expectFiveViews(page);
