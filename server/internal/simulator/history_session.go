@@ -156,9 +156,8 @@ func historyRoute(run HistoricalRun, seed int64) historyRoutingChoice {
 	return choice
 }
 
-// historyCacheUsage reports cache writes and reasoning tokens, and the legacy
-// cache-read fallback outside the calibrated success/request cohort. Leave this
-// accounting independent of AIC and timing draws.
+// historyCacheUsage reports reasoning tokens and the legacy cache fallback
+// outside the calibrated success cohort. This does not affect AIC or timing.
 func historyCacheUsage(run HistoricalRun, turn, input, output int) (cacheRead, cacheWrite, reasoning int) {
 	context := 4_000 + int(uint64(run.ID)*2654435761%12_000) // #nosec G115 -- bounded deterministic fixture value.
 	switch {
@@ -287,7 +286,9 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 	shortToolLoop := historyUsesShortToolCount(requests, toolMillis)
 	success := *run.Conclusion == "success"
 	var cacheReads, freshInput [historyMaxRequests]int
+	var cacheWrites *rand.Rand
 	if success {
+		cacheWrites = historySampleCacheWrites(run, seed)
 		cacheSampler := historySampleCacheReads(run, seed)
 		for i := 1; i < requests; i++ {
 			cacheReads[i] = cacheSampler.next(i + 1)
@@ -342,13 +343,12 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 					`{"schema":"model-routing/v0.28.70","stage":"request","provider":"copilot","selectedModel":"synthetic-model","selectedEffort":%q,"requestId":"%s-%d","routed":"as_selected","deviations":[],"requestedModel":"synthetic-model","requestedEffort":%q,"outcome":"completed","status":200}`,
 					route.effort, sessionID, requestNumber, route.effort)
 			}
-			// Keep the legacy input draw for cache-write fallback and prices;
-			// only the emitted fresh-input field uses the new calibration.
 			cacheRead, cacheWrite, reasoning := historyCacheUsage(run, requestNumber, request.input, request.output)
 			input := request.input
 			if success {
 				input = freshInput[requestNumber-1]
 				cacheRead = cacheReads[requestNumber-1]
+				cacheWrite = historyCacheWrite(cacheWrites, requestNumber, requests, cacheRead, input)
 			}
 			event("firewall.token_usage", "firewall",
 				`{"requestId":"%s-%d","provider":"copilot","model":"synthetic-model","status":200,"durationMs":%d,"aic":%.4f,"usage":{"inputTokens":%d,"outputTokens":%d,"cacheReadInputTokens":%d,"cacheCreationInputTokens":%d,"reasoningOutputTokens":%d}}`,
