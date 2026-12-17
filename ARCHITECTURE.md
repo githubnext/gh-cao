@@ -135,12 +135,16 @@ See `docs/authority-envelopes.md` for the contracts and authoring example.
 4. It dispatches one worker run for each selected repository.
 5. Before activation, each non-debug worker verifies its correlation run and
    attempt through the control repository's Actions API. The run must be the
-   campaign's orchestrator workflow at the worker's workflow SHA or an
-   ancestor that leaves policy, the worker workflow and shared control
-   unchanged. Its unexpired `cao-control-precompute` artifact must bind that
-   run and attempt,
-   authorize this worker, and include the dispatched target with a sufficient
-   mode ceiling. Admission and precompute independently enforce these checks.
+   campaign's orchestrator workflow. Its single unexpired
+   `cao-control-precompute` artifact must bind that run, attempt and commit,
+   record an authorized and ready selection at the same policy revision, list
+   this worker as eligible, and include the dispatched target among its
+   candidates with a sufficient mode ceiling. The worker revision must equal
+   the orchestrator revision or descend from it without changes to policy, the
+   worker workflow or shared control. Admission and precompute independently
+   enforce these checks; unavailable, ambiguous, divergent, behind or
+   truncated evidence denies. Revision comparisons with 300 or more changed
+   files are treated as truncated.
    The worker then analyzes only that target and emits only declared safe outputs.
 
 Orchestrators decide rollout and selection; workers are independent,

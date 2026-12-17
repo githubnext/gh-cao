@@ -202,18 +202,26 @@ Orchestrators and workers execute from the private control repository. Target re
 
 For non-debug workers, admission and precompute MUST independently verify the
 correlated run and attempt using the control repository's Actions API. The run
-MUST belong to `.github/workflows/<campaign>.lock.yml` in that repository and
-use the worker's workflow SHA or an ancestor of it; when they differ, the
-comparison MUST show that `.github/workflows/cao.json`, the worker lock file and
-`.github/workflows/shared/` are unchanged. One unexpired `cao-control-precompute`
-artifact MUST bind the same run, attempt, workflow and policy revision, record
-authorized and ready orchestrator selection with nonzero dispatch capacity,
-list the receiving worker workflow as eligible, and contain the target among
-its candidate repositories. The requested mode MUST NOT exceed that candidate's
-effective mode or worker ceiling. A candidate's explicit target-mode override
-MAY differ from the orchestrator's default mode. Unavailable, ambiguous, expired
-or mismatched evidence MUST deny activation. This run-bound verification MUST
-NOT be represented as cryptographic delegation or exactly-once dispatch.
+MUST belong to `.github/workflows/<campaign>.lock.yml` in that repository.
+Exactly one unexpired `cao-control-precompute` artifact MUST be associated with
+that run and commit. Its contents MUST bind the same run and attempt, record an
+authorized and activation-ready orchestrator selection at the run's policy
+revision, and report nonzero dispatch capacity. It MUST list the receiving
+worker workflow exactly once as eligible and contain the requested target
+exactly once among its candidate repositories.
+
+The worker's workflow SHA MUST equal the orchestrator's run SHA or descend from
+it. When they differ, the Actions comparison MUST report the worker revision
+ahead with the orchestrator SHA as its merge base. Its changed-file list MUST
+be available and contain fewer than 300 entries; neither a file's current name
+nor its previous name on rename may identify `.github/workflows/cao.json`, the
+worker lock file, or any path under `.github/workflows/shared/`. Unavailable,
+truncated, divergent, behind, or governed-file changes MUST deny activation.
+The requested mode MUST NOT exceed the candidate's effective mode or worker
+ceiling. A candidate's explicit target-mode override MAY differ from the
+orchestrator's default mode. This run-bound verification MUST NOT be
+represented as cryptographic proof of who issued the dispatch, cryptographic
+delegation, or exactly-once dispatch.
 
 **CAO-EXE-004:** A local debugger MAY request `debug` only by directly launching
 one worker through `workflow_dispatch`. Admission MUST verify the authoritative
