@@ -22,6 +22,32 @@ var historyCacheReadBands = [...]struct {
 	{.006, [9]int{19_200, 23_600, 30_300, 34_900, 47_700, 57_500, 65_000, 69_500, 70_400}}, // requests 17+
 }
 
+const historySmallSecondPrefixShare = .409 // 9 of 22 second requests had the smaller prefix.
+
+// The Dec 15–17, 2026 fit pools three disjoint windows: 53 of 82 successful
+// Copilot v1 attempts recorded a positive first cache read. In the latest 40
+// attempts it was either zero or one of two prefixes, and the second read
+// identified which prefix was available. Use the same split for the paired
+// first write (cold requests create a larger prefix).
+func historyFirstCacheUsage(run HistoricalRun, seed int64, secondRead int) (read, write int) {
+	rng := rand.New(rand.NewPCG(uint64(seed)^0xf1257cac4e, uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
+	warm := rng.Float64() < .646
+	small := secondRead < 25_000
+	if secondRead == 0 { // A one-request session has no second prefix to condition on.
+		small = rng.Float64() < historySmallSecondPrefixShare
+	}
+	if small {
+		if warm {
+			return 7_500, 11_910
+		}
+		return 0, 19_410
+	}
+	if warm {
+		return 12_500, 17_960
+	}
+	return 0, 30_450
+}
+
 type historyCacheReads struct {
 	rng *rand.Rand
 	z   float64
@@ -44,7 +70,7 @@ func (reads *historyCacheReads) next(request int) int {
 	}
 	rank := .5 * math.Erfc(-reads.z/math.Sqrt2)
 	if request == 2 {
-		if rank < .409 { // 9 of 22 second requests had the smaller prefix.
+		if rank < historySmallSecondPrefixShare {
 			return 19_400
 		}
 		return 30_450
