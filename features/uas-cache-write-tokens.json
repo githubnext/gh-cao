@@ -1,0 +1,50 @@
+{
+  "id": "uas-cache-write-tokens",
+  "kind": "realism",
+  "title": "Calibrate synthetic UAS cache-write tokens",
+  "history": [
+    {
+      "run_id": "50015449325",
+      "outcome": "proposed",
+      "summary": "Fit successful historical Copilot cache writes by request order, workload and cache warmth. Independent PCG; masked trace byte digest was invariant. No route or member changes."
+    }
+  ],
+  "status": "done",
+  "outcome": "proposed",
+  "run_id": "50015449325",
+  "pr": "[simulator-realism] Calibrate synthetic UAS cache-write tokens",
+  "fit": "distributions/uas-cache-write-tokens.json",
+  "goodness_of_fit": {
+    "method": "In-sample nearest-rank relative error at p50/p95. Matched later mix uses deterministic empirical midpoints weighted to the observed ordinal counts (20,40,80,133,156).",
+    "first": {
+      "before": {
+        "p50": -0.444,
+        "p95": -0.4952
+      },
+      "after": {
+        "p50": 0.0002,
+        "p95": 0
+      }
+    },
+    "later_matched": {
+      "before": {
+        "p50": -1,
+        "p95": -0.3915
+      },
+      "after": {
+        "p50": 0.017,
+        "p95": 0.0002
+      }
+    },
+    "later_unweighted": {
+      "before": {
+        "p50": -1,
+        "p95": -0.3984
+      },
+      "after": {
+        "p50": 0.2503,
+        "p95": 0.0002
+      }
+    }
+  }
+}

@@ -1,0 +1,459 @@
+{
+  "run_id": "50015449325",
+  "outcome": "proposed",
+  "fitted_at": "2026-12-17T09:09:40Z",
+  "source_repositories": [
+    "One canonical public gh-aw upstream (coordinate omitted)"
+  ],
+  "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+  "evidence_window": {
+    "start": "2026-12-17T00:00:00Z",
+    "end": "2026-12-17T06:00:00Z",
+    "basis": "Outward-rounded UTC creation hours. Completed successful Copilot attempts with agreeing Actions, gh-aw summary and version-1 UAS identity. Unique successful, timed agent-phase firewall usage within the recorded session. Excludes explicit AWF classifier and explicitly attributed non-agent traffic; missing purpose is not assigned to the main agent. No usage was inferred from snapshots or zero-filled."
+  },
+  "retained_window_union": [
+    {
+      "start": "2026-12-15T15:00:00Z",
+      "end": "2026-12-15T20:00:00Z",
+      "role": "comparison only; retained marginal quantiles, not conditional sufficient data"
+    },
+    {
+      "start": "2026-12-17T00:00:00Z",
+      "end": "2026-12-17T06:00:00Z",
+      "role": "fitted cohort"
+    }
+  ],
+  "sample_size": 449,
+  "logical_attempts": 20,
+  "family": "Workload-conditioned categorical first request; later cold-cache categorical mixture and warm-cache hurdle with bounded empirical inverse CDFs.",
+  "parameters": {
+    "first_request": {
+      "at_most_16_requests": {
+        "counts": [
+          17960,
+          30450
+        ],
+        "weights": [
+          0.67,
+          0.33
+        ]
+      },
+      "over_16_requests": {
+        "counts": [
+          11910,
+          19410
+        ],
+        "weights": [
+          0.64,
+          0.36
+        ]
+      }
+    },
+    "later_cold": {
+      "counts": [
+        10380,
+        27200
+      ],
+      "weights": [
+        0.875,
+        0.125
+      ],
+      "observations": 8
+    },
+    "quantile_ranks": [
+      0,
+      0.1,
+      0.25,
+      0.5,
+      0.75,
+      0.9,
+      0.95,
+      1
+    ],
+    "curve_bounds": "p1/p99",
+    "second_request_positive": [
+      3740,
+      4230,
+      4790,
+      6070,
+      9090,
+      9710,
+      9910,
+      10070
+    ],
+    "later_warm": {
+      "3–4": {
+        "warm_read_threshold": 35200,
+        "below": [
+          280,
+          2050,
+          2430,
+          4100,
+          7960,
+          13590,
+          19520,
+          19520
+        ],
+        "at_or_above": [
+          560,
+          830,
+          1950,
+          3980,
+          5470,
+          9320,
+          9800,
+          9800
+        ]
+      },
+      "5–8": {
+        "warm_read_threshold": 43200,
+        "below": [
+          370,
+          1120,
+          2240,
+          3750,
+          6360,
+          8730,
+          12020,
+          20130
+        ],
+        "at_or_above": [
+          320,
+          770,
+          1390,
+          2270,
+          4000,
+          5710,
+          6460,
+          7280
+        ]
+      },
+      "9–16": {
+        "warm_read_threshold": 56300,
+        "below": [
+          130,
+          350,
+          670,
+          1940,
+          3770,
+          7290,
+          9490,
+          13910
+        ],
+        "at_or_above": [
+          40,
+          390,
+          630,
+          1070,
+          2230,
+          4090,
+          5580,
+          8970
+        ]
+      },
+      "17+": {
+        "warm_read_threshold": 44600,
+        "below": [
+          220,
+          550,
+          930,
+          1360,
+          2730,
+          10820,
+          12890,
+          17080
+        ],
+        "at_or_above": [
+          310,
+          570,
+          870,
+          1470,
+          2360,
+          3980,
+          4410,
+          9710
+        ]
+      }
+    },
+    "probability_zero_on_warm_after_request_two_if_fresh_input_exceeds_10": 0.44
+  },
+  "quantiles": {
+    "p5": 250,
+    "p25": 871,
+    "p50": 1998,
+    "p75": 4235,
+    "p95": 10378
+  },
+  "quantile_grain": "Later requests; first requests and workload totals are shown separately.",
+  "goodness_of_fit": {
+    "method": "In-sample nearest-rank relative error at p50/p95. Matched later mix uses deterministic empirical midpoints weighted to the observed ordinal counts (20,40,80,133,156).",
+    "first": {
+      "before": {
+        "p50": -0.444,
+        "p95": -0.4952
+      },
+      "after": {
+        "p50": 0.0002,
+        "p95": 0
+      }
+    },
+    "later_matched": {
+      "before": {
+        "p50": -1,
+        "p95": -0.3915
+      },
+      "after": {
+        "p50": 0.017,
+        "p95": 0.0002
+      }
+    },
+    "later_unweighted": {
+      "before": {
+        "p50": -1,
+        "p95": -0.3984
+      },
+      "after": {
+        "p50": 0.2503,
+        "p95": 0.0002
+      }
+    }
+  },
+  "comparisons": {
+    "first": {
+      "observed": {
+        "sample_size": 20,
+        "zero_count": 0,
+        "quantiles": {
+          "p5": 11905,
+          "p25": 11908,
+          "p50": 17956,
+          "p75": 19410,
+          "p95": 30450
+        }
+      },
+      "before": {
+        "sample_size": 4033,
+        "zero_count": 0,
+        "quantiles": {
+          "p5": 4544,
+          "p25": 6972,
+          "p50": 9984,
+          "p75": 12948,
+          "p95": 15371
+        }
+      },
+      "after": {
+        "sample_size": 4033,
+        "zero_count": 0,
+        "quantiles": {
+          "p5": 11910,
+          "p25": 17960,
+          "p50": 17960,
+          "p75": 19410,
+          "p95": 30450
+        }
+      },
+      "relative_error_p50_p95": {
+        "before": {
+          "p50": -0.444,
+          "p95": -0.4952
+        },
+        "after": {
+          "p50": 0.0002,
+          "p95": 0
+        }
+      }
+    },
+    "later": {
+      "observed": {
+        "sample_size": 429,
+        "zero_count": 16,
+        "quantiles": {
+          "p5": 250,
+          "p25": 871,
+          "p50": 1998,
+          "p75": 4235,
+          "p95": 10378
+        }
+      },
+      "before": {
+        "sample_size": 52402,
+        "zero_count": 39434,
+        "quantiles": {
+          "p5": 0,
+          "p25": 0,
+          "p50": 0,
+          "p75": 0,
+          "p95": 6243
+        }
+      },
+      "after": {
+        "sample_size": 52402,
+        "zero_count": 1228,
+        "quantiles": {
+          "p5": 310,
+          "p25": 1066,
+          "p50": 2498,
+          "p75": 5218,
+          "p95": 10380
+        }
+      },
+      "relative_error_p50_p95": {
+        "before": {
+          "p50": -1,
+          "p95": -0.3984
+        },
+        "after": {
+          "p50": 0.2503,
+          "p95": 0.0002
+        }
+      }
+    },
+    "later (matched ordinal mix)": {
+      "observed": {
+        "sample_size": 429,
+        "zero_count": 16,
+        "quantiles": {
+          "p5": 250,
+          "p25": 871,
+          "p50": 1998,
+          "p75": 4235,
+          "p95": 10378
+        }
+      },
+      "before": {
+        "sample_size": 429,
+        "zero_count": 324,
+        "quantiles": {
+          "p5": 0,
+          "p25": 0,
+          "p50": 0,
+          "p75": 0,
+          "p95": 6315
+        }
+      },
+      "after": {
+        "sample_size": 429,
+        "zero_count": 11,
+        "quantiles": {
+          "p5": 288,
+          "p25": 942,
+          "p50": 2032,
+          "p75": 4335,
+          "p95": 10380
+        }
+      },
+      "relative_error_p50_p95": {
+        "before": {
+          "p50": -1,
+          "p95": -0.3915
+        },
+        "after": {
+          "p50": 0.017,
+          "p95": 0.0002
+        }
+      }
+    },
+    "run cache writes": {
+      "observed": {
+        "sample_size": 20,
+        "zero_count": 0,
+        "quantiles": {
+          "p5": 47260,
+          "p25": 50251,
+          "p50": 70933,
+          "p75": 113555,
+          "p95": 152983
+        }
+      },
+      "before": {
+        "sample_size": 4033,
+        "zero_count": 0,
+        "quantiles": {
+          "p5": 8033,
+          "p25": 14788,
+          "p50": 20741,
+          "p75": 28335,
+          "p95": 44942
+        }
+      },
+      "after": {
+        "sample_size": 4033,
+        "zero_count": 0,
+        "quantiles": {
+          "p5": 36007,
+          "p25": 51985,
+          "p50": 64441,
+          "p75": 80359,
+          "p95": 112008
+        }
+      },
+      "relative_error_p50_p95": {
+        "before": {
+          "p50": -0.7076,
+          "p95": -0.7062
+        },
+        "after": {
+          "p50": -0.0915,
+          "p95": -0.2678
+        }
+      }
+    },
+    "run requests": {
+      "observed": {
+        "sample_size": 20,
+        "zero_count": 0,
+        "quantiles": {
+          "p5": 10,
+          "p25": 13,
+          "p50": 21,
+          "p75": 25,
+          "p95": 39
+        }
+      },
+      "before": {
+        "sample_size": 4033,
+        "zero_count": 0,
+        "quantiles": {
+          "p5": 5,
+          "p25": 8,
+          "p50": 12,
+          "p75": 18,
+          "p95": 30
+        }
+      },
+      "after": {
+        "sample_size": 4033,
+        "zero_count": 0,
+        "quantiles": {
+          "p5": 5,
+          "p25": 8,
+          "p50": 12,
+          "p75": 18,
+          "p95": 30
+        }
+      },
+      "relative_error_p50_p95": {
+        "before": {
+          "p50": -0.4286,
+          "p95": -0.2308
+        },
+        "after": {
+          "p50": -0.4286,
+          "p95": -0.2308
+        }
+      }
+    }
+  },
+  "simulator": {
+    "scenario_seed": 42,
+    "attempts": 4033,
+    "sample_size": 56435,
+    "bytes_other_than_successful_cache_write_fields_unchanged": true
+  },
+  "limitations": [
+    "The December 15 cohort survives only as two marginal p50/p95 pairs in memory (first 19,411/30,451; later 1,288/10,378); quantiles cannot be pooled into conditional ranks. Only the new cohort was fit.",
+    "Observed requests/run p50/p95 21/39 versus simulated 12/30; ordinal standardization isolates cache-write fidelity. Raw run total p95 and raw later write p50 remain mismatched. Workload exposure was not changed.",
+    "One public source and 20 attempts; early warm-tail comparison and cold upper mass are particularly sample limited. No claim of out-of-sample validation."
+  ]
+}

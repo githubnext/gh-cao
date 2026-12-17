@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "49802138175",
+  "run_id": "50015449325",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "Added historical safe-output issue list without changing the underlying stochastic workload. Prefer realism next. The historical pull-list proposal was not in the checkout; that endpoint remains a gap.",
+  "last_kind": "realism",
+  "notes": "Calibrated successful historical UAS cache-write tokens; prefer an API-surface feature next. Remaining workload exposure mismatch is tracked separately.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -743,17 +743,16 @@
       "priority": 90,
       "status": "blocked",
       "pr": null,
-      "evidence": "Observed 16/43 vs 12/30 generated at p50/p95 (n=23). Cohort mismatch persists.",
-      "run_id": "49354612938",
+      "evidence": "Dec 17 successful Copilot p50/p95 requests per session 21/39 (n=20) vs simulated 12/30 (n=4,033); raw later cache-write p50 and run-total p95 remain off despite matching the ordinal mix. Confirm across workflow cohorts before refitting.",
+      "run_id": "50015449325",
       "latest_comparison": {
-        "run_id": "49633919511",
-        "sample_size": 22,
+        "run_id": "50015449325",
+        "sample_size": 20,
         "p50_p95": {
           "requests": {
-            "sample_size": 22,
             "observed": [
-              12,
-              43
+              21,
+              39
             ],
             "simulator": [
               12,
@@ -1599,11 +1598,12 @@
       "id": "uas-cache-write-tokens",
       "kind": "realism",
       "title": "Fit cache-write token counts by request ordinal",
-      "status": "todo",
+      "status": "done",
       "priority": 85,
-      "evidence": "First-request p50/p95 19,411/30,451 observed vs 9,984/15,371 generated; later 1,288/10,378 vs 0/6,243. Keep separate from cache reads and account for the different exposure mix.",
-      "pr": null,
-      "run_id": "49633919511"
+      "evidence": "Dec 17: 449 proxy requests in 20 successful Copilot attempts. First p50/p95 17,956/30,450 observed, 9,984/15,371 before, 17,960/30,450 after. Later at matched mix 1,998/10,378 observed, 0/6,315 before, 2,032/10,380 after.",
+      "pr": "[simulator-realism] Calibrate synthetic UAS cache-write tokens",
+      "run_id": "50015449325",
+      "outcome": "proposed"
     },
     {
       "id": "uas-first-request-cache-read",
@@ -1611,9 +1611,9 @@
       "title": "Model first-request cache warmth separately",
       "status": "todo",
       "priority": 76,
-      "evidence": "Nine of 22 first requests had positive cache reads; observed p95 12,496, simulator zero. Verify warm rate across sources before changing the fixed cold-start fixture.",
+      "evidence": "Dec 17: 13 of 20 first requests had positive cache reads vs simulated zero; Dec 15: 9 of 22. Confirm cold/warm and workload relation across sources; this change does not modify the cache-read stream.",
       "pr": null,
-      "run_id": "49633919511"
+      "run_id": "50015449325"
     },
     {
       "id": "uas-fresh-input-warm-workloads",
@@ -1633,6 +1633,16 @@
       "priority": 44,
       "evidence": "Historical listing only exposes safe-output issues. GitHub also lists PR-shaped rows and ordinary issues, supports additional filters, and can return issues with later dispositions. Wait for a consumer before expanding fixtures.",
       "pr": null
+    },
+    {
+      "id": "uas-cache-write-early-tail",
+      "kind": "realism",
+      "title": "Validate the early warm cache-write tail",
+      "status": "todo",
+      "priority": 65,
+      "evidence": "At ordinal 3–4, p95 was 10,378 tokens (n=40) vs 13,875 simulated after the fit. Repeat with independent cohorts before adjusting the sparse early tail.",
+      "pr": null,
+      "run_id": "50015449325"
     }
   ]
 }
