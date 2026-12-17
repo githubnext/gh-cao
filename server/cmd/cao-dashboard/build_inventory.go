@@ -33,6 +33,26 @@ func writeInventoryFile(path string, content []byte) error {
 	return nil
 }
 
+// requireBuildInventoryFlags rejects a blank --repository, --revision or
+// --output before any Git or filesystem work starts. It returns the names of
+// the blank flags, which are safe to log, and a single error naming all three
+// requirements.
+func requireBuildInventoryFlags(repository, revision, output string) ([]string, error) {
+	var missing []string
+	for _, flag := range []struct{ name, value string }{
+		{"repository", repository}, {"revision", revision}, {"output", output},
+	} {
+		if strings.TrimSpace(flag.value) == "" {
+			missing = append(missing, flag.name)
+		}
+	}
+	if len(missing) > 0 {
+		buildInventoryLog.Printf("inventory build rejected: reason=missing_flags missing=%s", strings.Join(missing, ","))
+		return missing, errors.New("--repository, --revision and --output are required")
+	}
+	return nil, nil
+}
+
 func newBuildInventoryCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "build-inventory",
@@ -44,8 +64,8 @@ func newBuildInventoryCommand() *cobra.Command {
 	revision := cmd.Flags().String("revision", "", "full immutable control-repository commit SHA (required)")
 	output := cmd.Flags().String("output", "", "new inventory JSON file to create (required)")
 	cmd.RunE = func(cmd *cobra.Command, _ []string) error {
-		if strings.TrimSpace(*repository) == "" || strings.TrimSpace(*revision) == "" || strings.TrimSpace(*output) == "" {
-			return errors.New("--repository, --revision and --output are required")
+		if _, err := requireBuildInventoryFlags(*repository, *revision, *output); err != nil {
+			return err
 		}
 		snapshot, err := server.BuildInventoryFromGit(cmd.Context(), *checkout, *repository, *revision)
 		if err != nil {
