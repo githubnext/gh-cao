@@ -208,10 +208,11 @@ authority. GitHub App setup
 writes `app` as soon as the read App credentials and selected-repository
 installations are verified, so Activity can run while write-App setup is still
 in progress. PAT setup writes `pat` only after the complete selected profile is
-stored. In `pat` mode, read operations and
-cross-repository safe outputs use the current owner's separate read/write
-pair and do not fall through to App credentials or legacy PAT
-secrets. Orchestrator safe outputs targeting the control repository use its
+stored. In `pat` mode, read operations and cross-repository safe outputs use
+the control repository owner's separate fine-grained read/write pair and do
+not fall through to App credentials or legacy PAT secrets. The empty legacy
+mode follows the same fine-grained token and same-owner restrictions.
+Orchestrator safe outputs targeting the control repository use its
 permission-scoped `GITHUB_TOKEN` to avoid consuming a user's PAT rate limit.
 Missing PAT secrets and cross-owner targets fail closed. In
 `app` mode, missing App IDs, private keys, installations, or repository grants
@@ -426,8 +427,15 @@ Before offering a PAT fallback, verify all of these conditions:
 
 1. The user can select the target organization as the PAT resource owner and already has the required access to every enrolled repository.
 2. Organization and enterprise policy permits fine-grained PATs, and any required organization approval can be obtained before the first run.
-3. Each token covers repositories from exactly one resource owner. A multi-owner control plane requires a separate read token and, when writes are approved, a separate write token for every represented owner.
-4. Every endpoint required by the installed campaign supports the chosen token. Check endpoint-specific requirements: for example, [creating a check run](https://docs.github.com/en/rest/checks/runs#create-a-check-run) requires a GitHub App, while reading checks is a different operation. Do not substitute a classic PAT to work around an endpoint gap.
+3. Create the read/write pair for the control repository's owner. PAT-authenticated
+   runs can target and read repositories and route safe outputs only within that
+   owner, even if `allowed-owners` includes others; cross-owner runs require GitHub
+   App authentication.
+4. Every endpoint required by the installed campaign supports the chosen token.
+   Check endpoint-specific requirements: for example, [creating a check run](https://docs.github.com/en/rest/checks/runs#create-a-check-run) requires a GitHub App, while reading checks is a different operation. CAO accepts only
+   fine-grained PATs with the `github_pat_` prefix; classic and unrecognized
+   token formats fail closed. Do not substitute a classic PAT to work around an
+   endpoint gap.
 5. The PAT can be limited to the exact enrolled repositories, campaign-required permissions, and an explicit expiration and rotation owner.
 
 If any condition fails, stop and recommend obtaining a GitHub App installation, narrowing or splitting the scope, or involving an organization owner. Do not present a PAT as an access bypass.

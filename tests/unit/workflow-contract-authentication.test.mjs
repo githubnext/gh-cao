@@ -379,6 +379,7 @@ test("public read-only operation uses the built-in token without widening access
 
 test("authentication preserves explicit credential boundaries and informed PAT consent", () => {
   const authentication = readFileSync(join(root, "docs", "authentication.md"), "utf8");
+  const normalizedAuthentication = authentication.replace(/\s+/g, " ");
   const control = workflow("shared/control.md");
   const precompute = controlPrecompute();
 
@@ -407,14 +408,15 @@ test("authentication preserves explicit credential boundaries and informed PAT c
   assert.match(control, /name: Resolve CAO target read credential[\s\S]*?GH_AW_GITHUB_READ_PAT/);
   assert.match(control, /tools:\n\s+github:[\s\S]*?github-token: \$\{\{ steps\.cao_target_read_credential\.outputs\.token \}\}/);
   assert.match(authentication, /Select a profile explicitly rather than relying on legacy precedence/);
-  assert.match(authentication, /In `pat` mode,[\s\S]*?do not fall through to App credentials or legacy PAT\s+secrets/);
+  assert.match(authentication, /In `pat` mode,[\s\S]*?do\s+not fall through to App credentials or legacy PAT secrets/);
   assert.match(authentication, /Missing PAT secrets and cross-owner targets fail closed/);
   assert.match(authentication, /`app` mode,[\s\S]*?fail closed instead of borrowing PAT credentials/);
   assert.match(authentication, /A PAT is not a substitute for repository or organization access/);
-  assert.match(authentication, /Each token covers repositories from exactly one resource owner/);
+  assert.match(normalizedAuthentication, /PAT-authenticated runs can target and read repositories and route safe outputs only within that owner, even if `allowed-owners` includes others; cross-owner runs require GitHub App authentication/);
+  assert.match(normalizedAuthentication, /only fine-grained PATs with the `github_pat_` prefix; classic and unrecognized token formats fail closed/);
   assert.match(authentication, /Every endpoint required by the installed campaign supports the chosen token/);
   assert.match(authentication, /\[creating a check run\]\([^)]+\) requires a GitHub App, while reading checks is a different operation/);
-  assert.match(authentication, /Do not substitute a classic PAT to work around an endpoint gap/);
+  assert.match(authentication, /Do not substitute a classic PAT to work around an\s+endpoint gap/);
   assert.match(authentication, /Obtain explicit confirmation to proceed/);
   assert.match(authentication, /presence of an existing PAT secret, is not consent/);
   assert.match(authentication, /CAO installation does not require Copilot organization billing/);
