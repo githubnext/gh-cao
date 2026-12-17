@@ -184,8 +184,8 @@ export const chartStyles = `.chart-widget { min-height: 230px; display: grid; pl
 .temporal-plot-run-outcome-legend-success { fill: var(--success); }
 .temporal-plot-run-outcome-legend-failure { fill: var(--danger); }
 @media (min-width: 1440px) {
-  .temporal-plot-axis { font-size: 10px; }
-  .temporal-plot-run-outcome-legend { font-size: 10px; }
+  .temporal-plot-axis { font-size: .75rem; }
+  .temporal-plot-run-outcome-legend { font-size: .75rem; }
 }
 .temporal-metric-plot .chart-series-1 { fill: var(--accent); stroke: var(--accent); }
 .temporal-metric-plot .chart-series-2 { fill: var(--success); stroke: var(--success); }

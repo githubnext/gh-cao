@@ -111,9 +111,9 @@ export const operationStyles = `.dashboard-next-work-page .custom-view-grid { di
 .work-card p { margin: 0; overflow: hidden; color: var(--muted); font-size: .75rem; text-overflow: ellipsis; white-space: nowrap; }
 .work-avatar { width: 28px; height: 28px; display: grid; flex: 0 0 28px; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: var(--accent-muted); color: var(--accent); }
 .work-avatar .octicon { width: 14px; height: 14px; flex-basis: 14px; }
-.work-owner-avatar { width: 24px; height: 24px; display: grid; flex: 0 0 24px; place-items: center; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border)); border-radius: 50%; background: color-mix(in srgb, var(--accent) 14%, var(--canvas)); color: var(--accent); font-size: .5625rem; font-weight: 700; }
+.work-owner-avatar { width: 24px; height: 24px; display: grid; flex: 0 0 24px; place-items: center; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border)); border-radius: 50%; background: color-mix(in srgb, var(--accent) 14%, var(--canvas)); color: var(--accent); font-size: .75rem; font-weight: 700; }
 .work-card-labels { min-height: 20px; display: flex; flex-wrap: wrap; gap: 5px; }
-.work-card-label { max-width: 100%; display: inline-flex; align-items: center; min-height: 20px; padding: 1px 7px; overflow: hidden; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); font-size: .625rem; font-weight: 700; line-height: 1; text-overflow: ellipsis; white-space: nowrap; }
+.work-card-label { max-width: 100%; display: inline-flex; align-items: center; min-height: 20px; padding: 1px 7px; overflow: hidden; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); font-size: .75rem; font-weight: 700; line-height: 1; text-overflow: ellipsis; white-space: nowrap; }
 .work-card-label-campaign { border-color: color-mix(in srgb, var(--attention) 45%, var(--border)); background: color-mix(in srgb, var(--attention) 10%, var(--canvas)); color: color-mix(in srgb, var(--attention) 75%, var(--fg)); }
 .work-card-label-role { border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); background: color-mix(in srgb, var(--accent) 9%, var(--canvas)); color: var(--accent); text-transform: capitalize; }
 .work-card dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
@@ -123,7 +123,7 @@ export const operationStyles = `.dashboard-next-work-page .custom-view-grid { di
 .work-task-viewbar { width: 100cqw; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 8px; position: sticky; z-index: 4; left: 0; padding: 6px 10px; border-bottom: 1px solid var(--border); background: var(--canvas-subtle); }
 .work-task-view-name { display: flex; align-items: center; gap: 7px; margin-right: auto; }
 .work-task-view-name strong { font-size: .75rem; }
-.work-task-view-name > span:last-child { padding: 1px 6px; border-radius: 999px; background: var(--neutral-muted); color: var(--muted); font-size: .625rem; }
+.work-task-view-name > span:last-child { padding: 1px 6px; border-radius: 999px; background: var(--neutral-muted); color: var(--muted); font-size: .75rem; }
 .work-task-view-icon, .work-task-sort-icon { display: grid; color: var(--muted); }
 .work-task-settings, .work-task-settings-sheet, .work-task-settings-panel { display: contents; }
 .work-task-sort-controls { display: flex; align-items: center; gap: 8px; }
@@ -144,7 +144,7 @@ export const operationStyles = `.dashboard-next-work-page .custom-view-grid { di
 .work-roadmap-toolbar { min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--border); background: var(--canvas-subtle); }
 .work-roadmap-toolbar > div { min-width: 0; display: flex; align-items: center; gap: 7px; margin-right: auto; }
 .work-roadmap-toolbar strong { font-size: .75rem; }
-.work-roadmap-toolbar > div > span:last-child { padding: 1px 6px; border-radius: 999px; background: var(--neutral-muted); color: var(--muted); font-size: .625rem; }
+.work-roadmap-toolbar > div > span:last-child { padding: 1px 6px; border-radius: 999px; background: var(--neutral-muted); color: var(--muted); font-size: .75rem; }
 .work-roadmap-toolbar-icon { display: grid; color: var(--muted); }
 .work-roadmap-zoom { position: relative; z-index: 20; }
 .work-roadmap-zoom summary { min-height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 9px; border: 1px solid var(--border); border-radius: 6px; background: var(--canvas); color: var(--fg); font-size: .6875rem; font-weight: 600; cursor: pointer; list-style: none; }
@@ -187,7 +187,7 @@ export const operationStyles = `.dashboard-next-work-page .custom-view-grid { di
 .work-task-icon { width: 18px; height: 18px; display: grid; place-items: center; flex: 0 0 18px; color: var(--success); }
 .work-task-icon .octicon { width: 13px; height: 13px; }
 .work-task-type { color: var(--muted); text-transform: capitalize; }
-.work-task-status-cell .work-state { min-height: 18px; flex: none; padding: 1px 6px; font-size: .625rem; }
+.work-task-status-cell .work-state { min-height: 18px; flex: none; padding: 1px 6px; font-size: .75rem; }
 .work-task-labels { gap: 4px; }
 .work-task-labels .work-card-label { min-height: 18px; }
 .work-task-owner a, .work-task-repository { min-width: 0; display: flex; align-items: center; gap: 6px; color: inherit; text-decoration: none; }
@@ -234,7 +234,7 @@ export const operationStyles = `.dashboard-next-work-page .custom-view-grid { di
 .work-roadmap-primitive-icon .octicon { width: 11px; height: 11px; }
 .work-roadmap-bar-title { min-width: 0; flex: 1; overflow: hidden; font-size: .6875rem; text-overflow: ellipsis; white-space: nowrap; }
 .work-roadmap-actor { min-width: 0; display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
-.work-roadmap-avatar { width: 18px; height: 18px; display: inline-grid; place-items: center; flex: 0 0 18px; border: 1px solid var(--border); border-radius: 50%; background: var(--neutral-muted); color: var(--fg); font-size: .5625rem; font-weight: 700; }
+.work-roadmap-avatar { width: 18px; height: 18px; display: inline-grid; place-items: center; flex: 0 0 18px; border: 1px solid var(--border); border-radius: 50%; background: var(--neutral-muted); color: var(--fg); font-size: .75rem; font-weight: 700; }
 .work-roadmap-owner { font-size: .6875rem; }
 .work-roadmap-owner { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .work-roadmap-end { width: 7px; height: 7px; position: absolute; z-index: 3; top: 18px; left: var(--work-stop); border: 2px solid var(--canvas); border-radius: 50%; transform: translate(-50%, -50%); }
