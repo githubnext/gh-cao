@@ -280,12 +280,14 @@ function chartAreaCoordinates(groupedSeries, xValues, gapMissing = false) {
  * @param {RenderedChartLayer[]} layers
  * @param {boolean} temporal
  * @param {boolean} [independentY]
+ * @param {string} [emptyMessage] The view's declared empty-state message, shown
+ *   when no layer has a plottable value.
  * @returns {HTMLElement}
  */
-export function renderLayeredChartWidget(layers, temporal, independentY = false) {
+export function renderLayeredChartWidget(layers, temporal, independentY = false, emptyMessage = 'No data is available for this visualization.') {
   const points = layers.flatMap((layer) => layer.points);
   if (!points.some((point) => point.y != null && Number.isFinite(point.y))) {
-    return renderChartWidgetEmptyState('layer', 'No data is available for this visualization.');
+    return renderChartWidgetEmptyState('layer', emptyMessage);
   }
   if (layers.some((layer) => ['bar', 'rule'].includes(layer.chart) && layer.points.length > MAX_RENDERED_LINE_POINTS)) {
     debugChartElements({ event: 'layer-limit-exceeded', limit: MAX_RENDERED_LINE_POINTS });

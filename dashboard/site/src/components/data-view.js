@@ -1405,7 +1405,12 @@ function renderChartView(context, facetPanel = false) {
       renderChartLegend(listChartSeries(layers.flatMap((layer) => layer.points)), 'layer'),
       metadata.availability === 'unavailable'
         ? h('div', { className: 'chart-widget layer-chart-widget', role: 'status' }, 'Data is unavailable for this view.')
-        : renderLayeredChartWidget(layers, temporal, hasIndependentLayerY(view))
+        : renderLayeredChartWidget(
+          layers,
+          temporal,
+          hasIndependentLayerY(view),
+          typeof view['empty-message'] === 'string' ? view['empty-message'] : undefined
+        )
     ];
     if (facetPanel) return h('div', { className: 'chart-facet-content chart-view-layer' }, ...chartContent);
     const section = renderPageSection(pageId, title, [
