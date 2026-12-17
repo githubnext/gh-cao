@@ -53,6 +53,33 @@ func TestGatewayListenerRequiresTLSOutsideLoopback(t *testing.T) {
 	}
 }
 
+func TestValidateListenerTransport(t *testing.T) {
+	tests := []struct {
+		name, address, certificate, key string
+		wantErr                         string
+	}{
+		{name: "tls on any address", address: "0.0.0.0:8443", certificate: "cert.pem", key: "key.pem"},
+		{name: "plaintext ipv4 loopback", address: "127.0.0.1:8081"},
+		{name: "plaintext ipv6 loopback", address: "[::1]:8081"},
+		{name: "certificate without key", address: "127.0.0.1:8081", certificate: "cert.pem", wantErr: "both certificate and private key"},
+		{name: "key without certificate", address: "127.0.0.1:8081", key: "key.pem", wantErr: "both certificate and private key"},
+		{name: "plaintext wildcard", address: "0.0.0.0:8081", wantErr: "numeric loopback"},
+		{name: "plaintext hostname", address: "localhost:8081", wantErr: "numeric loopback"},
+		{name: "plaintext without port", address: "127.0.0.1", wantErr: "numeric loopback"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := validateListenerTransport(tt.address, tt.certificate, tt.key)
+			switch {
+			case tt.wantErr == "" && err != nil:
+				t.Fatalf("unexpected rejection: %v", err)
+			case tt.wantErr != "" && (err == nil || !strings.Contains(err.Error(), tt.wantErr)):
+				t.Fatalf("error = %v, want containing %q", err, tt.wantErr)
+			}
+		})
+	}
+}
+
 func TestPrivateKeyReadIsBounded(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "oversized.pem")
 	if err := os.WriteFile(path, []byte(strings.Repeat("x", (64<<10)+1)), 0600); err != nil {
