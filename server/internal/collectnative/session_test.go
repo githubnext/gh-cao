@@ -83,6 +83,21 @@ console.log(JSON.stringify({version:1,path:'usage/aw_session.jsonl',
 	}
 }
 
+func TestAdaptiveGenerationKeepsOnlyDigestPairsBeyondIdentifierLimit(t *testing.T) {
+	generation := strings.Repeat("ab", 32) + ":" + strings.Repeat("01", 32)
+	rows, _ := routingMetadata("firewall.adaptive_routing", map[string]any{
+		"generation": generation, "scope": generation,
+	})
+	fields := object(rows[0]["fields"])
+	if fields["routingAdaptiveGeneration"] != generation || fields["routingAdaptiveScope"] != nil {
+		t.Fatalf("digest pair must be retained only as a generation: %v", fields)
+	}
+	rows, _ = routingMetadata("firewall.adaptive_routing", map[string]any{"generation": "x" + generation[1:]})
+	if object(rows[0]["fields"])["routingAdaptiveGeneration"] != nil {
+		t.Fatal("accepted a non-hex generation beyond the identifier limit")
+	}
+}
+
 func TestSessionNoRuntimeOrFiles(t *testing.T) {
 	t.Setenv("PATH", t.TempDir())
 	content := []byte("{\"type\":\"session.format\",\"data\":{\"version\":1}}\n" +
