@@ -178,7 +178,7 @@ async function inTables(page, width, check) {
         await page.goto(`${server.url}/#page-overview`);
         await expect(page.getByRole('dialog', { name: 'Preparing your dashboard' })).toBeHidden();
         const menu = page.locator(width < 768 ? '.mobile-nav-menu' : '.primary-nav [data-nav-section="Data"]');
-        await menu.locator('summary').click();
+        await menu.locator(':scope > summary').click();
         const routing = menu.getByRole('link', { name: 'Model routing', exact: true });
         await routing.scrollIntoViewIfNeeded();
         await expect(routing.locator('.experimental-page-label')).toHaveCount(0);
