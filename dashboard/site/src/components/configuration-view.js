@@ -223,6 +223,41 @@ export const TEXT_SETTING_CONSTRAINTS = {
   }
 };
 
+/**
+ * String-list settings whose items `.github/workflows/shared/cao.schema.json` constrains with a
+ * pattern, uniqueness and, for the activity list, a minimum item count. A unit test keeps these
+ * aligned with the schema.
+ * @type {Record<string, { pattern: RegExp, message: string, minItems?: number }>}
+ */
+export const LIST_SETTING_CONSTRAINTS = {
+  'control-plane.scope.allowed-owners': {
+    pattern: /^[A-Za-z0-9][A-Za-z0-9-]*$/,
+    message: 'Use one GitHub owner per line, such as githubnext.'
+  },
+  'control-plane.scope.allowed-repositories': {
+    pattern: /^[A-Za-z0-9][A-Za-z0-9-]*\/[A-Za-z0-9._-]+$/,
+    message: 'Use one owner/repository name per line, such as github/gh-aw.'
+  },
+  'control-plane.activity.repositories': {
+    pattern: /^[A-Za-z0-9][A-Za-z0-9-]*\/[A-Za-z0-9._-]+$/,
+    message: 'Use one owner/repository name per line, such as github/gh-aw.',
+    minItems: 1
+  }
+};
+
+/** @param {string} path @param {string[]} items @returns {string} */
+function listSettingProblem(path, items) {
+  const constraint = LIST_SETTING_CONSTRAINTS[path];
+  if (!constraint) return '';
+  if (constraint.minItems !== undefined && items.length < constraint.minItems) {
+    return `List at least ${constraint.minItems} item${constraint.minItems === 1 ? '' : 's'}.`;
+  }
+  const invalid = items.find((item) => !constraint.pattern.test(item));
+  if (invalid !== undefined) return `${constraint.message} "${invalid}" is not valid.`;
+  const duplicate = items.find((item, index) => items.indexOf(item) !== index);
+  return duplicate === undefined ? '' : `Each item must be unique. "${duplicate}" is listed twice.`;
+}
+
 /** @param {string} path @param {string} value @returns {string} */
 function textSettingProblem(path, value) {
   const constraint = TEXT_SETTING_CONSTRAINTS[path];
@@ -272,9 +307,23 @@ function renderSettingControl(name, value, path, onChange) {
       className: 'configuration-setting-list',
       rows: Math.min(8, Math.max(3, value.length)),
       value: value.map(String).join('\n'),
-      onInput: /** @param {Event} event */ (event) => onChange(
-        /** @type {HTMLTextAreaElement} */ (event.currentTarget).value.split('\n').map((item) => item.trim()).filter(Boolean)
-      )
+      onInput: /** @param {Event} event */ (event) => {
+        const input = /** @type {HTMLTextAreaElement} */ (event.currentTarget);
+        const items = input.value.split('\n').map((item) => item.trim()).filter(Boolean);
+        // Mirror the text and number controls: items the policy schema rejects stay out of the
+        // draft, so "Copy updated JSON" never hands out a policy the editor already flags as invalid.
+        const problem = listSettingProblem(path, items);
+        input.setCustomValidity(problem);
+        if (problem) {
+          input.setAttribute('aria-invalid', 'true');
+          input.title = problem;
+          input.reportValidity();
+          return;
+        }
+        input.removeAttribute('aria-invalid');
+        input.removeAttribute('title');
+        onChange(items);
+      }
     }));
   }
   if (name === 'mode' || name === 'max-mode') {
