@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "skills-table-text-filter-no-match-clear",
+  "area": "mcps-skills",
+  "task": "On Skills switch to Table view, type a non-matching term in the Filter rows search, then clear it and type a partial skill name",
+  "persona": "Platform engineer auditing which skills run where",
+  "expected": "No-match shows an honest empty row; clearing restores all skill rows; partial term narrows rows",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "skills-table-text-filter",
+    "path": "skills-cards-to-table-search-no-match-clear",
+    "data_condition": "filter-matches-no-rows"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "skills-invocations-table-sort-toggle",
+  "status": "active",
+  "created_run_id": "50119192999",
+  "runs": [
+    {
+      "run_id": "50119192999",
+      "source_sha": "a78b9097253356b6ed9c91935c44687cb36030e8",
+      "evaluated_at": "2026-12-17-18-20-00",
+      "outcome": "pass",
+      "note": "No-match row shown, clear restores 3 rows, partial term matches; counts 70 match source; no error spans."
+    }
+  ]
+}

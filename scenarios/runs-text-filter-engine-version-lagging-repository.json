@@ -60,6 +60,13 @@
       "evaluated_at": "2026-12-15-22-30-00",
       "outcome": "fixed",
       "note": "Replay: filter 1.0.94 matches 17 loaded rows, all repo-00002 (Upgrade Recommended); fix held; table view needs toggle from Chart; no error spans."
+    },
+    {
+      "run_id": "50119192999",
+      "source_sha": "a78b9097253356b6ed9c91935c44687cb36030e8",
+      "evaluated_at": "2026-12-17-18-20-00",
+      "outcome": "fixed",
+      "note": "Replay: filter 1.0.94 matches 17 loaded rows, all repo-00002 (Upgrade Recommended); fix held; no error spans."
     }
   ]
 }
