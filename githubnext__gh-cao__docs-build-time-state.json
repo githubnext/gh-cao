@@ -1,7 +1,7 @@
 {
   "note": "Small state record for the docs-build-time investigator. The large history file githubnext__gh-cao__docs-build-time-suggestions.json is kept unchanged because rewriting its single-line JSON exceeded the repo-memory push patch limit. Read this file first for next_category; it supersedes next_category in the history file.",
   "source_sha": "1572959",
-  "next_category": "reusable dashboard generation",
+  "next_category": "artifact transfer and Pages packaging",
   "categories_order": [
     "dependency installation and caching",
     "Astro documentation generation",
@@ -10,10 +10,10 @@
     "scheduling, concurrency, and avoidable rebuilds"
   ],
   "latest_evaluation": {
-    "evaluated_at": "2026-12-17T15:17:00Z",
-    "worker_run_id": "50085339476",
-    "correlation_id": "50084404719-6342",
-    "category": "Astro documentation generation",
+    "evaluated_at": "2026-12-17T15:33:19Z",
+    "worker_run_id": "50089024106",
+    "correlation_id": "50088048639-6343",
+    "category": "reusable dashboard generation",
     "evidence_run_ids": [
       "50058422966",
       "50058142249",
@@ -34,34 +34,9 @@
       "49485414627"
     ],
     "suggestion_fingerprint": null,
-    "outcome": "complete, not actionable (Astro documentation generation, unchanged verdict); window 50058422966..49485414627 = latest 20 completed docs.yml runs (17 success; cancelled 50011718059, 50011541257 and failed 49726281336 excluded and disclosed); live gh run list 15:16Z matches window IDs; source 1572959 = HEAD 15729591 = source_sha; docs.yml blob b6ae38c unchanged; stored build_docs_s recomputed locally (no job-log reads): median 21 s, p90 24, n 17 = 3.25 pct of exec median 647 s; hard bound: removing the whole Build documentation step saves at most 21 s, below the 60 s and 97.05 s (15 pct) gates; architecture:validate is a correctness gate; Astro output embeds PUBLIC_PAGES_BUILD_COMMIT so no cross-commit reuse; no create_issue; noop; next_category advanced to reusable dashboard generation"
+    "outcome": "complete, not actionable (reusable dashboard generation, unchanged verdict); window 50058422966..49485414627 = latest 20 completed docs.yml runs (17 success; cancelled 50011718059, 50011541257, 49485229220 and failed 49726281336 excluded and disclosed); live gh run list and jobs API at 15:33Z: no queued or in-progress docs.yml run (in_progress API count 1 is the known empty-list quirk; queued 37642403569 is the stale 2026-10-07 run outside the window); source 1572959 = HEAD = source_sha; docs.yml blob b6ae38c unchanged; source delta 6e6e6b0..1572959 = 9 files (compare API, complete list): dashboard/site/src/components/card-list-pagination.js and table-region.js (+2 tests; build-consumed, dashboard/site/** is a docs.yml trigger path) and server/cmd + server/internal (not triggers); newest run 50058422966 (on 1572959) capture 205 s = window minimum, one sample, not repeated evidence (corrects an earlier 'server-only' note); capture median 297 s p90 373 n 17 = 45.9 pct of exec median 647 s; only candidate (move capture gate out of build job) duplicates OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z unchanged); no new unmeasured sub-cost candidate (capture sub-steps and go build remain unmeasured, job logs 403 DIFC); no create_issue; noop"
   },
   "recent_evaluations": [
-    {
-      "evaluated_at": "2026-12-17T12:20:25Z",
-      "worker_run_id": "50050645970",
-      "category": "reusable dashboard generation",
-      "evidence_run_ids": [
-        "50011966387",
-        "50011441510",
-        "49983551714",
-        "49864955540",
-        "49798997121",
-        "49798932164",
-        "49742052699",
-        "49741296421",
-        "49734913239",
-        "49690785747",
-        "49674903925",
-        "49637862234",
-        "49633148808",
-        "49633078400",
-        "49485414627",
-        "49485087038"
-      ],
-      "outcome": "not actionable; capture median 309 s = 45.8 pct of exec median 674 s; only candidate duplicates OPEN #22341; noop",
-      "suggestion_fingerprint": null
-    },
     {
       "evaluated_at": "2026-12-17T12:36:13Z",
       "worker_run_id": "50053507860",
@@ -299,6 +274,32 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (Astro documentation generation, unchanged verdict); window 50058422966..49485414627 = latest 20 completed docs.yml runs (17 success; cancelled 50011718059, 50011541257 and failed 49726281336 excluded and disclosed); live gh run list 15:16Z matches window IDs; source 1572959 = HEAD 15729591 = source_sha; docs.yml blob b6ae38c unchanged; stored build_docs_s recomputed locally (no job-log reads): median 21 s, p90 24, n 17 = 3.25 pct of exec median 647 s; hard bound: removing the whole Build documentation step saves at most 21 s, below the 60 s and 97.05 s (15 pct) gates; architecture:validate is a correctness gate; Astro output embeds PUBLIC_PAGES_BUILD_COMMIT so no cross-commit reuse; no create_issue; noop; next_category advanced to reusable dashboard generation"
+    },
+    {
+      "evaluated_at": "2026-12-17T15:33:19Z",
+      "worker_run_id": "50089024106",
+      "category": "reusable dashboard generation",
+      "evidence_run_ids": [
+        "50058422966",
+        "50058142249",
+        "50011966387",
+        "50011441510",
+        "49983551714",
+        "49864955540",
+        "49798997121",
+        "49798932164",
+        "49742052699",
+        "49741296421",
+        "49734913239",
+        "49690785747",
+        "49674903925",
+        "49637862234",
+        "49633148808",
+        "49633078400",
+        "49485414627"
+      ],
+      "outcome": "complete, not actionable (reusable dashboard generation, unchanged verdict); window 50058422966..49485414627 = latest 20 completed docs.yml runs (17 success; cancelled 50011718059, 50011541257, 49485229220 and failed 49726281336 excluded and disclosed); live gh run list and jobs API at 15:33Z: no queued or in-progress docs.yml run (in_progress API count 1 is the known empty-list quirk; queued 37642403569 is the stale 2026-10-07 run outside the window); source 1572959 = HEAD = source_sha; docs.yml blob b6ae38c unchanged; source delta 6e6e6b0..1572959 touches server/cmd/cao-webhook-gateway and server/internal/simulator history files only (not docs.yml trigger paths); newest run 50058422966 (on 1572959) capture 205 s = window minimum, one sample, not repeated evidence; capture median 297 s p90 373 n 17 = 45.9 pct of exec median 647 s; only candidate (move capture gate out of build job) duplicates OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z unchanged); no new unmeasured sub-cost candidate (capture sub-steps and go build remain unmeasured, job logs 403 DIFC); no create_issue; noop",
+      "suggestion_fingerprint": null
     }
   ],
   "watch": [
@@ -701,5 +702,11 @@
     "correlation_id": "50084404719-6342",
     "source_sha": "1572959",
     "result": "complete, not actionable (unchanged verdict): 17-success window 50058422966..49485414627; Build documentation median 21 s (p90 24, n 17) = 3.25 pct of exec median 647 s; 60 s and 97.05 s gates unmet even with full step removal; no create_issue"
+  },
+  "window_current": {
+    "set_at": "2026-12-17T15:33:19Z",
+    "worker_run_id": "50089024106",
+    "correlation_id": "50088048639-6343",
+    "window": "50058422966, 50058142249, 50011966387, 50011441510, 49983551714..49485414627 = latest 20 completed docs.yml runs: 17 success; cancelled 50011718059, 50011541257, 49485229220 and failed 49726281336 excluded and disclosed; no queued or in-progress run at 15:33Z"
   }
 }
