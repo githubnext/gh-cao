@@ -89,7 +89,10 @@ read-only tokens for only the explicit admitted target, or the exact
 batches of at most 500 repository names; no installation-wide token is minted.
 They are revoked after precompute, including on failure. Credentials stay in
 Actions execution wiring, never in `cao.json`, dispatch inputs or artifacts.
-The later worker/agent read tokens and target-bound safe outputs are unchanged.
+For App-auth orchestrators, the later agent read token is scoped to the exact
+`candidate_repositories` in precompute; workers remain scoped to their single
+dispatched target. Because one installation token can cover only one owner, a
+mixed-owner candidate batch fails closed instead of minting a partial token.
 
 Owner-wide discovery is not supported by this pre-activation credential path.
 Provide an explicit in-scope `target_repo` or commit exact enrollment. A
