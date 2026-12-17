@@ -201,11 +201,16 @@ timestamps. This status updates
 through the ordinary server revision subscription without navigation, and
 ignores page filters. Scanned hours measure completed history-discovery intervals,
 not the percentage of runs or artifacts acquired. Acquisition shares a ceiling
-of 100 core API points per pass and reserves at least 1000 points or 20% of the
+of 500 core API points per pass and reserves at least 1000 points or 20% of the
 reported core limit, whichever is greater. Exhausted headroom pauses acquisition
 instead of spending the reserve; later passes recheck quota and resume.
 GitHub clients using the same credentials share this quota, so concurrent
 external traffic can reduce the available headroom. Unknown quota fails closed.
+Each completed run attempt's `usage` outcome is stored durably by repository, run and
+attempt. An attempt is treated as having no `usage` artifact only after a complete
+artifact listing confirms that none can belong to it; quota or deadline limits defer
+that check, and other failures retry with backoff from 30 seconds up to 30 minutes.
+Terminal attempts are not re-queried, while a newer rerun attempt is evaluated on its own.
 
 The CLI binds verified canonical JSONL to the ordinary
 `cao-dashboard serve --source DIRECTORY` mode. It uses the
