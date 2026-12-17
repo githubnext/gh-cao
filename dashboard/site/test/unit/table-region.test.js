@@ -526,6 +526,42 @@ describe('renderTableRegion', () => {
     await vi.waitFor(() => expect(rendered.querySelector('.table-filter-result')?.textContent).toBe('Showing 2 of 2 results'));
   });
 
+  it('returns keyboard focus to the load-more button after a continuation load', async () => {
+    /** @type {HTMLButtonElement | undefined} */
+    let moreButton;
+    const load = vi.fn(async () => {
+      // Browsers drop focus from a control that becomes disabled; jsdom does not.
+      if (moreButton?.disabled) moreButton.blur();
+      return {
+        rows: Array.from({ length: 5 }, (_, index) => h('tr', null, h('td', null, String(index + 6))))
+          .filter((row) => row instanceof HTMLTableRowElement),
+        continuationToken: 'third-page'
+      };
+    });
+    const rendered = renderTableRegion({
+      tableClassName: 'custom-table',
+      emptyMessage: 'No runs available.',
+      colSpan: 1,
+      headCells: ['Run'],
+      bodyRows: Array.from({ length: 5 }, (_, index) => h('tr', null, h('td', null, String(index + 1)))),
+      filterLabel: 'Filter runs',
+      lazyList: true,
+      pageSize: 5,
+      continuation: { token: 'next-page', totalRows: 15, load }
+    });
+    document.body.append(rendered);
+
+    const more = /** @type {HTMLButtonElement} */ (rendered.querySelector('[data-table-more]'));
+    moreButton = more;
+    more.focus();
+    more.click();
+    await vi.waitFor(() => expect(load).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(more.disabled).toBe(false));
+    await vi.waitFor(() => expect(document.activeElement).toBe(more));
+
+    rendered.remove();
+  });
+
   it('disables the load-more button while a continuation load is pending and flags a failed retry', async () => {
     /** @type {(reason: unknown) => void} */
     let resolveLoad = () => {};
