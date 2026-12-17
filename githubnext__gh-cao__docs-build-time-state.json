@@ -1,7 +1,7 @@
 {
   "note": "Small state record for the docs-build-time investigator. The large history file githubnext__gh-cao__docs-build-time-suggestions.json is kept unchanged because rewriting its single-line JSON exceeded the repo-memory push patch limit. Read this file first for next_category; it supersedes next_category in the history file.",
   "source_sha": "1572959",
-  "next_category": "dependency installation and caching",
+  "next_category": "Astro documentation generation",
   "categories_order": [
     "dependency installation and caching",
     "Astro documentation generation",
@@ -10,10 +10,10 @@
     "scheduling, concurrency, and avoidable rebuilds"
   ],
   "latest_evaluation": {
-    "evaluated_at": "2026-12-17T14:35:24Z",
-    "worker_run_id": "50075957986",
-    "correlation_id": "50075037177-6340",
-    "category": "scheduling, concurrency, and avoidable rebuilds",
+    "evaluated_at": "2026-12-17T14:52:53Z",
+    "worker_run_id": "50080013472",
+    "correlation_id": "50079198229-6341",
+    "category": "dependency installation and caching",
     "evidence_run_ids": [
       "50058422966",
       "50058142249",
@@ -34,7 +34,7 @@
       "49485414627"
     ],
     "suggestion_fingerprint": null,
-    "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, unchanged verdict); window 50058422966..49485414627 = latest 20 completed docs.yml runs (17 success; cancelled 50011718059, 50011541257 and failed 49726281336 excluded and disclosed); live gh run list 14:33Z: no in-progress run, only the stale queued 37642403569 (outside window); source 1572959 = HEAD = source_sha; docs.yml blob b6ae38c unchanged; new heads 8913039 and 15729591 touch only dashboard/site/src and test files, which build.mjs:68 copies into the published output, so build-consumed, 0 avoidable pushes; stored rows recomputed (no Jobs or log reads): queue median 4 s, p90 638 s, 6 of 17 over 60 s (latency only, serialized behind documentation-pages); exec median 647 s, p90 721 s; 60 s and 97.05 s (15 pct) gates unmet; same-commit schedule 49983551714 rebuilt ea68307 (the intentional daily synthetic-date refresh) and skipping it saves 11-14 s on schedule runs only, re-rejected; cancel-in-progress re-rejected (queue-only, median exec saving 0 s, freshness and deploy safety); OPEN #22341 re-read via REST (0 comments, updatedAt 2026-12-09T00:56:44Z unchanged), duplicate not re-proposed; no create_issue; noop; next_category advanced to dependency installation and caching"
+    "outcome": "complete, not actionable (dependency installation and caching, unchanged verdict); window 50058422966..49485414627 = latest 20 completed docs.yml runs (17 success; cancelled 50011718059 and 50011541257 and failed 49726281336 excluded and disclosed); source_sha 1572959 = HEAD 15729591, docs.yml blob b6ae38c unchanged; live gh cache list 14:43Z: exact key node-cache-Linux-x64-npm-b43f8e33 (215.45 MiB, created 2026-12-09T11:03:23Z) and local hashFiles of root package-lock.json reproduces b43f8e33; setup-node post step 0 s in 16 of 17 runs (no cache save, consistent with exact-key restore hit); dependency phase (setup_node+install+post+setup_go+playwright) median 63 s, p90 76 s = 9.7 pct of exec median 647 s; 60 s and 15 pct (97.0 s) gates unmet; Playwright median 38 s bounds any browser-cache saving below 60 s; full removal of npm ci or setup-go is not a correctness-preserving option; no create_issue; noop"
   },
   "recent_evaluations": [
     {
@@ -245,6 +245,33 @@
       ],
       "suggestion_fingerprint": null,
       "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, unchanged verdict); window 50058422966..49485414627 = latest 20 completed docs.yml runs (17 success; cancelled 50011718059, 50011541257 and failed 49726281336 excluded and disclosed); live gh run list 14:33Z: no in-progress run, only the stale queued 37642403569 (outside window); source 1572959 = HEAD = source_sha; docs.yml blob b6ae38c unchanged; new heads 8913039 and 15729591 touch only dashboard/site/src and test files, which build.mjs:68 copies into the published output, so build-consumed, 0 avoidable pushes; stored rows recomputed (no Jobs or log reads): queue median 4 s, p90 638 s, 6 of 17 over 60 s (latency only, serialized behind documentation-pages); exec median 647 s, p90 721 s; 60 s and 97.05 s (15 pct) gates unmet; same-commit schedule 49983551714 rebuilt ea68307 (the intentional daily synthetic-date refresh) and skipping it saves 11-14 s on schedule runs only, re-rejected; cancel-in-progress re-rejected (queue-only, median exec saving 0 s, freshness and deploy safety); OPEN #22341 re-read via REST (0 comments, updatedAt 2026-12-09T00:56:44Z unchanged), duplicate not re-proposed; no create_issue; noop; next_category advanced to dependency installation and caching"
+    },
+    {
+      "evaluated_at": "2026-12-17T14:52:53Z",
+      "worker_run_id": "50080013472",
+      "correlation_id": "50079198229-6341",
+      "category": "dependency installation and caching",
+      "evidence_run_ids": [
+        "50058422966",
+        "50058142249",
+        "50011966387",
+        "50011441510",
+        "49983551714",
+        "49864955540",
+        "49798997121",
+        "49798932164",
+        "49742052699",
+        "49741296421",
+        "49734913239",
+        "49690785747",
+        "49674903925",
+        "49637862234",
+        "49633148808",
+        "49633078400",
+        "49485414627"
+      ],
+      "suggestion_fingerprint": null,
+      "outcome": "complete, not actionable (dependency installation and caching, unchanged verdict); window 50058422966..49485414627 = latest 20 completed docs.yml runs (17 success; cancelled 50011718059, 50011541257, 49485229220 is outside the 20; failed 49726281336 excluded and disclosed); source 1572959 = HEAD-of-docs-relevant source_sha, docs.yml blob b6ae38c unchanged; live gh cache list 14:43Z: exact key node-cache-Linux-x64-npm-b43f8e33 (215.45 MiB, created 2026-12-09T11:03:23Z) and local hashFiles of root package-lock.json reproduces b43f8e33; setup-node post step 0 s in 16 of 17 runs (no cache save, consistent with exact-key restore hit); dependency phase (setup_node+install+post+setup_go+playwright) median 63 s, p90 76 s = 9.7 pct of exec median 647 s; 60 s and 15 pct (97.0 s) gates unmet; Playwright median 38 s bounds any browser-cache saving below 60 s; full removal of npm ci or setup-go is not a correctness-preserving option; no create_issue; noop"
     }
   ],
   "watch": [
@@ -634,5 +661,11 @@
     ],
     "note": "17-success window (latest 20 completed docs.yml runs minus cancelled 50011718059, 50011541257 and failed 49726281336). Replaces run_timings rows in the history file for this evaluation; history file left unchanged (single-line JSON exceeds repo-memory patch limit). Queue=run created to build start; exec=build start to deploy end."
   },
-  "compaction_note": "recent_evaluations capped at 10; full history is in githubnext__gh-cao__docs-build-time-suggestions.json (not rewritten: single-line JSON exceeds patch limit)"
+  "compaction_note": "recent_evaluations capped at 10; full history is in githubnext__gh-cao__docs-build-time-suggestions.json (not rewritten: single-line JSON exceeds patch limit)",
+  "dependency_last_checked": {
+    "evaluated_at": "2026-12-17T14:52:53Z",
+    "worker_run_id": "50080013472",
+    "source_sha": "1572959",
+    "verdict": "not actionable (unchanged): dependency phase median 63 s = 9.7 pct of exec median 647 s; gates 60 s and 97.0 s unmet; cache exact-key hit verified via gh cache list and local hashFiles"
+  }
 }
