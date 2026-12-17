@@ -20,13 +20,6 @@
   "created_run_id": "48186338825",
   "runs": [
     {
-      "run_id": "48255926873",
-      "source_sha": "29c8488377368d5702597ae0cfb559ad65ea197d",
-      "evaluated_at": "2026-12-09-08-55-00",
-      "outcome": "blocked",
-      "note": "Replay: review-only mode still rejected by daily-run-counts by design; no failing requests; outside boundary."
-    },
-    {
       "run_id": "48430359306",
       "source_sha": "81cc553645dccbdbc96f8661c68d195abc4a4537",
       "evaluated_at": "2026-12-09-23-55-00",
@@ -88,6 +81,13 @@
       "evaluated_at": "2026-12-16-15-58-00",
       "outcome": "blocked",
       "note": "Replay: unchecking review still rejected by daily-run-counts by design (rollout-mode, spec 72.2); table honest empty; 2 query 400 spans; outside boundary."
+    },
+    {
+      "run_id": "50172418038",
+      "source_sha": "ae0da96b698cd7b9ece3e938181c754cdd0c259e",
+      "evaluated_at": "2026-12-17-22-52-00",
+      "outcome": "blocked",
+      "note": "Replay: unchecking review still rejected by daily-run-counts by design (rollout-mode, spec 72.2); fragment outside allowed-files; no error spans."
     }
   ]
 }

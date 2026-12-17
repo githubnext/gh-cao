@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "security-findings-ledger-threat-verdicts",
+  "area": "overview",
+  "task": "Open the Overview Security findings ledger and read recorded threat-detection findings for failed runs, then follow a finding to its GitHub run",
+  "persona": "Security reviewer triaging threat-detection verdicts from the fleet",
+  "expected": "Failed runs blocked by threat detection appear as Security Threat Detected rows linked to their runs; the ledger is not empty when threat verdicts exist",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "security-findings-ledger",
+    "path": "direct-hash-route-overview-security-findings",
+    "data_condition": "threat-verdicts-on-failed-runs"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "overview-failed-runs-triage-default",
+  "status": "active",
+  "created_run_id": "50172418038",
+  "runs": [
+    {
+      "run_id": "50172418038",
+      "source_sha": "ae0da96b698cd7b9ece3e938181c754cdd0c259e",
+      "evaluated_at": "2026-12-17-22-52-00",
+      "outcome": "fixed",
+      "note": "Ledger empty: simulator history sessions never emitted detection.result and detection-observations ignored native threat_detected code; both fixed; 2 threat rows with run links after restart; no error spans."
+    }
+  ]
+}
