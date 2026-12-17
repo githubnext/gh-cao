@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-16-00-30-00",
       "outcome": "fixed",
       "note": "Open 13 shown at 390x844; table renders; only extension-update 404 console noise."
+    },
+    {
+      "run_id": "50131281874",
+      "source_sha": "f925381de52afc9efc1214fdfc2e1421c3f40e56",
+      "evaluated_at": "2026-12-17-19-12-00",
+      "outcome": "fixed",
+      "note": "Replay: Open 13 at 390x844 after lifecycle reconcile, table populated, no overflow; cold start shows Unknown until repair (known); no journey error spans."
     }
   ]
 }
