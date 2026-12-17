@@ -32,6 +32,13 @@
       "evaluated_at": "2026-12-16-14-51-44",
       "outcome": "blocked",
       "note": "Replay: header 1h leaves routing charts at 1w (page owns scope form); invalid Start text gives silent empty state; fragment outside allowed-files; no error spans."
+    },
+    {
+      "run_id": "50137520324",
+      "source_sha": "64f3d3dacef2b1fe4948d96ac28e8e214641d013",
+      "evaluated_at": "2026-12-17-19-45-00",
+      "outcome": "pass",
+      "note": "Replay: header 24h/1h now narrows routing picks (84->12->3); start-after-stop shows alert; no-match repo gives empty states; datetime-local control has no free-text invalid input; no error spans."
     }
   ]
 }
