@@ -128,7 +128,7 @@ describe('campaign route shell debug logging', () => {
     resetStoreForTest();
   });
 
-  it('logs partial-loading and empty source states under distinct statuses', async () => {
+  it('logs partial-empty and empty source states under distinct statuses', async () => {
     const output = { debug: vi.fn() };
     vi.doMock('../../src/debug.js', async () => {
       const actual = /** @type {typeof import('../../src/debug.js')} */ (
@@ -145,7 +145,7 @@ describe('campaign route shell debug logging', () => {
     const { resetSourceStore: resetStoreForTest } = await import('../../src/source-store.js');
 
     for (const [status, sourceMetadata] of /** @type {const} */ ([
-      ['loading-partial', { ...metadata, completeness: 'partial' }],
+      ['partial-empty', { ...metadata, completeness: 'partial' }],
       ['empty', { ...metadata, completeness: 'unknown', availability: 'empty' }]
     ])) {
       output.debug.mockClear();

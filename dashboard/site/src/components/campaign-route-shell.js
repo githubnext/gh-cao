@@ -104,7 +104,10 @@ export function renderCampaignRouteShell(context, config) {
         const stillCollecting = workflowsSource?.metadata?.availability !== 'unavailable'
           && workflowsSource?.metadata?.completeness !== 'complete';
         if (stillCollecting && workflowsSource?.metadata?.completeness === 'partial') {
-          debugCampaignRouteShell({ event: 'route-render', tab: config.currentTab, status: 'loading-partial' });
+          // The source has settled but retains no rows for this campaign. Partial coverage can
+          // persist indefinitely, so a busy indicator here would never resolve; the route
+          // re-renders reactively if collection later supplies matching rows.
+          debugCampaignRouteShell({ event: 'route-render', tab: config.currentTab, status: 'partial-empty' });
           const campaignName = campaignNameForRoute(campaignId, workflows);
           return {
             allocation: {
@@ -112,7 +115,7 @@ export function renderCampaignRouteShell(context, config) {
               description: config.description.replace('{campaignName}', campaignName),
               navigationPage: 'campaigns'
             },
-            content: renderLoadingMessage('Loading campaign data...')
+            content: renderEmptyMessage('No data has been collected for this campaign yet. Collection coverage is partial, so it may still appear.')
           };
         }
         if (bindings.workflows.empty()) {
