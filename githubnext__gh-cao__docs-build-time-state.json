@@ -1,0 +1,21 @@
+{
+  "note": "Small state record for the docs-build-time investigator. The large history file githubnext__gh-cao__docs-build-time-suggestions.json is kept unchanged because rewriting its single-line JSON exceeded the repo-memory push patch limit. Read this file first for next_category; it supersedes next_category in the history file.",
+  "source_sha": "6e6e6b0",
+  "next_category": "Astro documentation generation",
+  "categories_order": ["dependency installation and caching", "Astro documentation generation", "reusable dashboard generation", "artifact transfer and Pages packaging", "scheduling, concurrency, and avoidable rebuilds"],
+  "latest_evaluation": {
+    "evaluated_at": "2026-12-17T11:31:00Z",
+    "worker_run_id": "50042332368",
+    "correlation_id": "50041511781-6331",
+    "category": "dependency installation and caching",
+    "evidence_window": "50011966387..49485087038 = latest 20 completed docs.yml runs (16 success; cancelled 50011718059, 50011541257, 49485229220 and failed 49726281336 excluded and disclosed)",
+    "evidence_run_ids": ["50011966387","50011441510","49983551714","49864955540","49798997121","49798932164","49742052699","49741296421","49734913239","49690785747","49674903925","49637862234","49633148808","49633078400","49485414627","49485087038"],
+    "outcome": "complete, not actionable: dependency phase (setup-node + install + setup-go + Playwright) median 62.5 s p90 69 = 9.3 pct of exec median 674 s; removing every dependency step except the setup-node restore saves at most about 59 s, below the 60 s and 101.1 s (15 pct) gates; docs.yml has no actions/cache step; root lock hash b43f8e33 matches the live exact-key cache hit; no queued or in-progress run at 11:31Z; no create_issue; noop",
+    "suggestion_fingerprint": null
+  },
+  "watch": [
+    "OPEN #22341 (move capture gate out of build job) unchanged since 2026-12-09T00:56:44Z with 0 comments; reusable-dashboard candidate duplicates it, do not re-propose unless timing changes materially",
+    "Checkout fingerprint docs-checkout-blobless-history-v1 duplicates CLOSED NOT_PLANNED #20815; checkout median 27 s, p90 42; do not re-propose without material change",
+    "Freshness-only trigger gaps (cao.json, server/**, architecture/**) add rebuilds and save no time"
+  ]
+}
