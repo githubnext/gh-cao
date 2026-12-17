@@ -14,8 +14,8 @@ next:
 <div>
 
 Collection starts after you approve. The **Overview** fills in as workflow
-runs, health, and grader evidence arrive, and refreshes about every five
-minutes. The header's data-status tooltip shows ingestion progress, quota
+runs, health, and grader evidence arrive. Refresh time depends on repository
+count and quota. The header's data-status tooltip shows ingestion progress, quota
 headroom, and errors.
 
 Collection uses your own `gh` sign-in, so it reads only what you can read.
