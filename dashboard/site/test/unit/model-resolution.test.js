@@ -35,8 +35,9 @@ async function query(indexedDB, names, parameters = {}, pageId = 'model-routing'
  * Resolves one declared view through the production view-payload compiler and data worker.
  * @param {IDBFactory} indexedDB @param {string} pageId @param {string} viewId
  * @param {Record<string, string>} [routeParameters] @param {Record<string, string|number|boolean>} [parameters]
+ * @param {{start: string, end: string}} [timeWindow]
  */
-async function viewRows(indexedDB, pageId, viewId, routeParameters = {}, parameters = {}) {
+async function viewRows(indexedDB, pageId, viewId, routeParameters = {}, parameters = {}, timeWindow) {
   vi.stubGlobal('indexedDB', indexedDB);
   const page = dashboard.pages.find((/** @type {{ id: string }} */ entry) => entry.id === pageId);
   const view = page.views.find((/** @type {{ id: string }} */ entry) => entry.id === viewId);
@@ -45,7 +46,7 @@ async function viewRows(indexedDB, pageId, viewId, routeParameters = {}, paramet
     ...dashboardFormDefaultValues(page.form), ...parameters
   });
   const payload = compileDashboardViewPayloadQueries(page, page.id, {
-    queries, views: dashboard.views, viewId, sourceNames: [view.data.source], routeParameters
+    queries, views: dashboard.views, viewId, sourceNames: [view.data.source], routeParameters, queryContext: { timeWindow }
   });
   expect(payload.aliases.length).toBeGreaterThan(0);
   const result = /** @type {Record<string, import('../../src/presenter.js').LogicalSourceInput>} */ (await processDataRequest({
@@ -117,7 +118,7 @@ describe('model resolution', () => {
       'routing-dashboard-link': expect.objectContaining({ 'dashboard-href': `#page-routing-run?routing-run=github%2Fgh-aw%3A${990000004 - index}` })
     })));
     expect(problems.map((row) => row['observed-at'] ?? null)).toEqual([null, null]);
-    expect(await viewRows(indexedDB, 'model-routing', 'routing-problems', {}, { 'routing-filter-engine': 'codex' })).toEqual([]);
+    expect(await viewRows(indexedDB, 'model-routing', 'routing-problems', {}, { 'routing-filter-workflow': 'other.md' })).toEqual([]);
     const drill = await viewRows(indexedDB, 'routing-run', 'routing-run-resolutions', { 'routing-run': 'github/gh-aw:990000003' });
     expect(drill).toMatchObject([{
       'resolution-role-label': 'main', 'resolution-status': 'failed', 'resolution-cause': 'model_unavailable',
@@ -152,10 +153,10 @@ describe('model resolution', () => {
     await ingestOriginals(indexedDB);
     await ingest(indexedDB, replay('opus-before'));
     await ingest(indexedDB, replay('opus-after'));
-    const bounded = { 'routing-filter-start': '2026-10-18T03:30:00Z' };
-    const timed = await query(indexedDB, ['routing-runs'], bounded);
-    expect(timed['routing-runs'].rows.map((row) => row.run)).toEqual(['990000002']);
-    expect(await viewRows(indexedDB, 'routing-run', 'routing-run-resolutions', { 'routing-run': 'github/gh-aw:990000001' }, bounded))
+    const horizon = { start: '2026-10-18T03:30:00Z', end: '2026-10-19T00:00:00Z' };
+    expect(await viewRows(indexedDB, 'model-routing', 'routing-paths', {}, {}, horizon)).toMatchObject([{ runs: 1 }]);
+    expect(await viewRows(indexedDB, 'routing-run', 'routing-run-resolutions', { 'routing-run': 'github/gh-aw:990000001' },
+      { 'routing-filter-repository': 'octo/elsewhere' }, horizon))
       .toMatchObject([{ 'resolution-role-label': 'main', 'configured-model': 'opus' }]);
 
     const untimed = await query(indexedDB, ['routing-resolutions']);

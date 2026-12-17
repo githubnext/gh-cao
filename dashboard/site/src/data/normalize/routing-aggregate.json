@@ -598,39 +598,11 @@
     ] }
   },
   {
-    "name": "routing-adaptive-observations",
-    "from": "audits",
-    "subject": "Read AWF adaptive routing receipts, including the legacy event name.",
-    "objective": "Keep adaptive state out of the shared routing session evidence and its views.",
-    "acceptance": "Only firewall-written receipts reach Audit; costs and free-form payloads are never retained.",
-    "filter": { "predicates": [{ "field": "event-type", "in": ["firewall.adaptive_routing", "firewall.routing_learning"] }] },
-    "compute": [
-      { "as": "routing-run-key", "function": "concat", "args": [{ "field": "organization" }, { "value": "/" }, { "field": "repository" }, { "value": ":" }, { "field": "run" }] }
-    ]
-  },
-  {
-    "name": "routing-ordered-adaptive-receipts",
-    "from": "routing-adaptive-observations",
-    "subject": "Order adaptive receipts within the latest session attempt.",
-    "objective": "Use the final receipt by recorded clock and file order.",
-    "acceptance": "Earlier attempts never contribute adaptive state.",
-    "joins": [{ "source": "routing-latest-sessions", "type": "inner",
-      "on": [{ "left": "routing-run-key", "right": "routing-run-key" }, { "left": "run-attempt", "right": "run-attempt" }],
-      "fields": [] }],
-    "window": [{ "operation": "row-number", "field": "source-sequence", "as": "adaptive-position",
-      "groupby": ["routing-run-key"],
-      "order-by": [{ "field": "event-timestamp", "direction": "desc" }, { "field": "source-sequence", "direction": "desc" }] }]
-  },
-  {
     "name": "routing-adaptive-receipts",
-    "from": "routing-ordered-adaptive-receipts",
+    "from": "routing-live-receipts",
     "subject": "Summarize the final live adaptive routing receipt per run.",
     "objective": "Let overview views report adaptive roles, incumbents, steering and cohorts without per-request rows.",
     "acceptance": "Observe-mode and absent receipts stay empty; a live receipt without a known role is unknown; missing operands stay unknown.",
-    "filter": { "predicates": [
-      { "field": "adaptive-position", "equals": 1 },
-      { "field": "routing-adaptive-mode", "equals": "live" }
-    ] },
     "compute": [
       { "as": "known-adaptive-role", "function": "equals-any", "args": [{ "field": "routing-adaptive-role" },
         { "value": "serve" }, { "value": "test" }, { "value": "probe" }, { "value": "ordinary" }] },
