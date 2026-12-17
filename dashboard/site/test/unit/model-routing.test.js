@@ -549,10 +549,11 @@ describe('model routing unified-session contract', () => {
   it('projects selection provenance and only trusted live adaptive receipts into the run aggregate', async () => {
     const indexedDB = new IDBFactory();
     const live = { v: 2, mode: 'live', scope: 'copilot/cost/shared', generation: '3b7e9a15' };
+    const generation = `${'ab'.repeat(32)}:${'01'.repeat(32)}`;
     const terra = 'github-copilot/gpt-6.1-terra@high';
     await ingest(indexedDB, 1, [
       event('firewall.model_routing', { stage: 'selection', selectedModel: 'gpt-5.6-luna', selectedEffort: 'max', selectionSource: 'router' }),
-      receipt({ ...live, role: 'test', selected: 'github-copilot/gpt-5.6-luna@max', ordinary: 'github-copilot/gpt-6.1-terra@medium',
+      receipt({ ...live, generation, role: 'test', selected: 'github-copilot/gpt-5.6-luna@max', ordinary: 'github-copilot/gpt-6.1-terra@medium',
         incumbent: { before: terra, after: terra }, reason: 'challenger_hopeful_clears_need',
         costs: { [terra]: { credits: 12, basis: 'estimated' } }, workflow: 'PRIVATE_WORKFLOW' })
     ]);
@@ -576,7 +577,7 @@ describe('model routing unified-session contract', () => {
     const result = await query(indexedDB, ['routing-runs']);
     const fields = ['selection-source', 'adaptive-role', 'adaptive-incumbent', 'adaptive-steered', 'adaptive-cohort'];
     expect(Object.fromEntries(result['routing-runs'].rows.map((row) => [row.run, fields.map((field) => row[field])]))).toEqual({
-      1: ['router', 'test', 'gpt-6.1-terra@high', true, 'copilot/cost/shared@3b7e9a15'],
+      1: ['router', 'test', 'gpt-6.1-terra@high', true, `copilot/cost/shared@${generation}`],
       2: ['tier_fallback', 'serve', null, false, 'copilot/cost/shared@3b7e9a15'],
       3: ['tier_fallback', null, null, null, null],
       4: ['resolution_failed', 'unknown', null, null, null],
@@ -587,6 +588,7 @@ describe('model routing unified-session contract', () => {
     ]);
     const detail = await query(indexedDB, ['routing-run-summary', 'routing-events']);
     expect(detail['routing-run-summary'].rows.find(row => row.run === '1')).toMatchObject({
+      'adaptive-cohort': `copilot/cost/shared@${generation}`,
       'selection-path': 'Adaptive trial', 'routing-adaptive-ordinary': 'gpt-6.1-terra@medium',
       'routing-adaptive-reason': 'challenger_hopeful_clears_need'
     });
@@ -594,6 +596,7 @@ describe('model routing unified-session contract', () => {
       .map(row => row['event-type'])).toContain('firewall.routing_learning');
     const audits = await readCollection(indexedDB, 'audits');
     expect(audits.find((audit) => audit.routingAdaptiveRole === 'test')).toMatchObject({
+      routingAdaptiveGeneration: generation,
       routingAdaptiveMode: 'live', routingAdaptiveSelected: 'gpt-5.6-luna@max', routingAdaptiveOrdinary: 'gpt-6.1-terra@medium',
       routingAdaptiveIncumbentBefore: 'gpt-6.1-terra@high', routingAdaptiveReason: 'challenger_hopeful_clears_need'
     });

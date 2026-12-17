@@ -133,8 +133,11 @@ or `sandbox/firewall/audit/api-proxy-logs/adaptive-selection.jsonl` paths; copie
 from any other source SHALL be ignored. Each trusted receipt becomes one Audit
 record retaining only identifier-shaped `mode`, `scope`, `generation`, `role` and
 `reason` plus the `selected`, `ordinary`, `incumbent.before` and `incumbent.after`
-`model@effort` pairs without provider prefixes (`routingAdaptive*` fields). Costs,
-concurrency, workflow and run echoes and other payload fields SHALL NOT be retained.
+`model@effort` pairs without provider prefixes (`routingAdaptive*` fields).
+In addition to short identifiers, `generation` alone accepts gh-aw's full workflow
+generation: two 64-character lowercase hexadecimal digests (routing frontmatter
+and body) joined by `:`. Costs, concurrency, workflow and run echoes and other
+payload fields SHALL NOT be retained.
 
 The Run aggregate SHALL add five nullable fields with the same selected-attempt
 and proxy-first rules. When the run has a proxy decision, `routingSelectionSource`
