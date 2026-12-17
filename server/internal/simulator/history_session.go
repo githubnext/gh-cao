@@ -287,12 +287,15 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 	success := *run.Conclusion == "success"
 	var cacheReads, freshInput [historyMaxRequests]int
 	var cacheWrites *rand.Rand
+	var firstCacheRead, firstCacheWrite int
 	if success {
 		cacheWrites = historySampleCacheWrites(run, seed)
+		_ = cacheWrites.Float64() // Preserve the stream position for request two onward.
 		cacheSampler := historySampleCacheReads(run, seed)
 		for i := 1; i < requests; i++ {
 			cacheReads[i] = cacheSampler.next(i + 1)
 		}
+		firstCacheRead, firstCacheWrite = historyFirstCacheUsage(run, seed, cacheReads[1])
 		freshInput = historyInputTokens(run, seed, cacheReads[:requests])
 		if route.routed {
 			workload.fitOutputTokens(run, seed, requests)
@@ -347,8 +350,12 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 			input := request.input
 			if success {
 				input = freshInput[requestNumber-1]
-				cacheRead = cacheReads[requestNumber-1]
-				cacheWrite = historyCacheWrite(cacheWrites, requestNumber, requests, cacheRead, input)
+				if requestNumber == 1 {
+					cacheRead, cacheWrite = firstCacheRead, firstCacheWrite
+				} else {
+					cacheRead = cacheReads[requestNumber-1]
+					cacheWrite = historyCacheWrite(cacheWrites, requestNumber, cacheRead, input)
+				}
 			}
 			event("firewall.token_usage", "firewall",
 				`{"requestId":"%s-%d","provider":"copilot","model":"synthetic-model","status":200,"durationMs":%d,"aic":%.4f,"usage":{"inputTokens":%d,"outputTokens":%d,"cacheReadInputTokens":%d,"cacheCreationInputTokens":%d,"reasoningOutputTokens":%d}}`,

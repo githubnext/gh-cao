@@ -6,9 +6,9 @@ import (
 )
 
 // Successful Copilot UAS, Dec 17, 2026, 00–06 UTC: 449 in-session
-// proxy requests across 20 attempts. First-request prefixes depend on the
-// workload. Later writes use bounded positive quantiles (p1/p99 endpoints),
-// stratified by ordinal and, after request two, the warm cache-read median.
+// proxy requests across 20 attempts. After the first request, writes use
+// bounded positive quantiles (p1/p99 endpoints), stratified by ordinal and,
+// after request two, the warm cache-read median.
 var historyCacheWriteRanks = [...]float64{0, .10, .25, .50, .75, .90, .95, 1}
 
 type historyCacheWriteCurve [len(historyCacheWriteRanks)]int
@@ -46,19 +46,7 @@ func historySampleCacheWrites(run HistoricalRun, seed int64) *rand.Rand {
 	return rand.New(rand.NewPCG(uint64(seed)^0xcac4e4217e, uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
 }
 
-func historyCacheWrite(rng *rand.Rand, request, requests, cacheRead, freshInput int) int {
-	if request == 1 {
-		if requests > 16 {
-			if rng.Float64() < .64 { // 7 of 11 longer workloads.
-				return 11_910
-			}
-			return 19_410
-		}
-		if rng.Float64() < .67 { // 6 of 9 shorter workloads.
-			return 17_960
-		}
-		return 30_450
-	}
+func historyCacheWrite(rng *rand.Rand, request, cacheRead, freshInput int) int {
 	if cacheRead == 0 {
 		// Later cold requests are rare but rewrite a much larger prefix.
 		if rng.Float64() < .875 {
