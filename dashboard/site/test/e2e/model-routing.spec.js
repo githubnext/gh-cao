@@ -175,9 +175,18 @@ async function inTables(page, width, check) {
       test(`renders populated routing and drill-down at ${width}px`, async ({ page }, testInfo) => {
         await page.setViewportSize({ width, height: 900 });
         await page.setExtraHTTPHeaders(server.headers);
-        await page.goto(`${server.url}/#page-model-routing`);
+        await page.goto(`${server.url}/#page-overview`);
         await expect(page.getByRole('dialog', { name: 'Preparing your dashboard' })).toBeHidden();
+        const menu = page.locator(width < 768 ? '.mobile-nav-menu' : '.primary-nav [data-nav-section="Data"]');
+        await menu.locator('summary').click();
+        const routing = menu.getByRole('link', { name: 'Model routing', exact: true });
+        await routing.scrollIntoViewIfNeeded();
+        await expect(routing.locator('.experimental-page-label')).toHaveCount(0);
+        await testInfo.attach(`model-routing-nav-${width}`, { body: await page.screenshot(), contentType: 'image/png' });
+        await routing.click();
+        await expect(page).toHaveURL(/#page-model-routing$/);
         await expectFiveViews(page);
+        await expect(page.locator('.title-area [data-page-experimental]')).toBeHidden();
         await expect(page.getByRole('slider', { name: 'Minimum complete runs per group' })).toHaveCount(0);
         const health = page.locator('[data-view-id="routing-health"]');
         const value = page.locator('[data-view-id="routing-value"]');
