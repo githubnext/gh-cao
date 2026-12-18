@@ -13,7 +13,7 @@ func TestHistoryCacheWriteDistribution(t *testing.T) {
 	repository := repositoryName(0)
 	var replayRun HistoricalRun
 	var replayBytes []byte
-	var first, cold, longLow, longHigh []int
+	var first, secondWarm, cold, longLow, longHigh []int
 	var later [5][]int
 	var largeFresh, largeFreshZero, smallFreshZero int
 	for offset := range 8000 {
@@ -66,6 +66,9 @@ func TestHistoryCacheWriteDistribution(t *testing.T) {
 				band = 1
 			}
 			later[band] = append(later[band], write)
+			if request == 2 && usage.CacheReadInputTokens > 0 {
+				secondWarm = append(secondWarm, write)
+			}
 			switch {
 			case usage.CacheReadInputTokens == 0:
 				cold = append(cold, write)
@@ -99,13 +102,27 @@ func TestHistoryCacheWriteDistribution(t *testing.T) {
 			matchedLater = append(matchedLater, sample[(2*i+1)*len(sample)/(2*count)])
 		}
 	}
+	if len(secondWarm) < 2000 {
+		t.Fatalf("only %d warm second requests", len(secondWarm))
+	}
+	var secondQuantiles [5]int
+	for i, p := range [...]int{5, 25, 50, 75, 95} {
+		secondQuantiles[i] = cacheWritePercentile(secondWarm, p)
+	}
+	t.Logf("warm second request, n=%d, p5/p25/p50/p75/p95=%v", len(secondWarm), secondQuantiles)
+	// 20 prior and 30 fresh successful Copilot sessions, weighted by
+	// sample size. Use the pooled ordinal-two p50 and p95, not all writes.
+	for _, q := range []struct{ p, got, want int }{{50, secondQuantiles[2], 7_278}, {95, secondQuantiles[4], 9_990}} {
+		if math.Abs(float64(q.got-q.want)) > .10*float64(q.want) {
+			t.Errorf("warm second request p%d = %d; want %d within 10%%", q.p, q.got, q.want)
+		}
+	}
 	for _, band := range []struct {
 		name     string
 		sample   []int
 		p50, p95 int
 	}{
 		{"first", first, 17_956, 30_450},
-		{"second", later[0], 6_072, 9_910},
 		{"later, matched ordinal mix", matchedLater, 1_998, 10_378},
 		{"later cold", cold, 10_378, 27_187},
 	} {
@@ -133,6 +150,24 @@ func TestHistoryCacheWriteDistribution(t *testing.T) {
 	replay, err := historySession(repository, replayRun, scenario.Seed)
 	if err != nil || !bytes.Equal(replayBytes, replay) {
 		t.Fatalf("cache write tokens did not replay for the same scenario and run: %v", err)
+	}
+}
+
+func TestHistoryWarmSecondCacheWriteReplayAndIsolation(t *testing.T) {
+	run := HistoricalRun{ID: 101, Attempt: 1}
+	const seed, read = 42, 19_400
+	stream := historySampleCacheWrites(run, seed)
+	control := historySampleCacheWrites(run, seed)
+	got := historyCacheWrite(run, seed, stream, 2, read, 2)
+	_ = control.Float64() // The original warm second request consumed one draw.
+	if next, want := stream.Uint64(), control.Uint64(); next != want {
+		t.Fatal("the warm second request changed the stream for later writes")
+	}
+	if replay := historyCacheWrite(run, seed, stream, 2, read, 2); replay != got {
+		t.Fatalf("warm second request did not replay independently of the later-write stream: %d != %d", replay, got)
+	}
+	if other := historyCacheWrite(run, seed+1, stream, 2, read, 2); other == got {
+		t.Fatal("warm second request did not vary with the scenario seed")
 	}
 }
 

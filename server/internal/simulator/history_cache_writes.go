@@ -13,7 +13,10 @@ var historyCacheWriteRanks = [...]float64{0, .10, .25, .50, .75, .90, .95, 1}
 
 type historyCacheWriteCurve [len(historyCacheWriteRanks)]int
 
-var historySecondCacheWrites = historyCacheWriteCurve{3_740, 4_230, 4_790, 6_070, 9_090, 9_710, 9_910, 10_070}
+// Warm request two only. The bounded inverse CDF pools 20 successful
+// Copilot attempts from Dec 17, 2026 00–06 UTC (retained quantile curve)
+// and 30 from Dec 17 23:00–Dec 18 05:00 UTC (observed counts).
+var historySecondCacheWrites = historyCacheWriteCurve{3_860, 4_600, 5_170, 7_280, 9_090, 9_500, 9_990, 10_370}
 
 var historyWarmCacheWrites = [...]struct {
 	readMedian int
@@ -46,7 +49,7 @@ func historySampleCacheWrites(run HistoricalRun, seed int64) *rand.Rand {
 	return rand.New(rand.NewPCG(uint64(seed)^0xcac4e4217e, uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
 }
 
-func historyCacheWrite(rng *rand.Rand, request, cacheRead, freshInput int) int {
+func historyCacheWrite(run HistoricalRun, seed int64, rng *rand.Rand, request, cacheRead, freshInput int) int {
 	if cacheRead == 0 {
 		// Later cold requests are rare but rewrite a much larger prefix.
 		if rng.Float64() < .875 {
@@ -55,7 +58,10 @@ func historyCacheWrite(rng *rand.Rand, request, cacheRead, freshInput int) int {
 		return 27_200
 	}
 	if request == 2 {
-		return historySecondCacheWrites.sample(rng)
+		// Reserve the old draw so the stream for later requests is unchanged.
+		_ = rng.Float64()
+		second := rand.New(rand.NewPCG(uint64(seed)^0x636163686532, uint64(run.attemptResourceID()))) // #nosec G115,G404 -- reproducible simulation, not security.
+		return historySecondCacheWrites.sample(second)
 	}
 	// Zero writes on a warm cache were concentrated at larger fresh-input
 	// additions (16 of 36 after request two; none at ten tokens or less).
