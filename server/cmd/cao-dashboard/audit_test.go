@@ -3,11 +3,16 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
+	"os"
 	"path/filepath"
+	"reflect"
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/githubnext/gh-cao/server/internal/operational"
 )
@@ -192,5 +197,82 @@ func TestAuditExportFilter(t *testing.T) {
 func TestAuditExportRejectsNegativeAfterBeforeOpeningStore(t *testing.T) {
 	if _, err := runAudit(t, "export", "--after", "-5"); err == nil || err.Error() != "--after must not be negative" {
 		t.Fatalf("export --after -5 error = %v", err)
+	}
+}
+
+func TestWriteAuditPagePreservesRowsAndCursorAcrossPages(t *testing.T) {
+	events := []operational.AuditEvent{
+		{Sequence: 8, Event: "cli_command.admitted", Outcome: "success", Actor: "octocat",
+			Attributes: map[string]string{"reason": "line one\nline two"}},
+		{Sequence: 12, Event: "audit.verified", Outcome: "success"},
+		{Sequence: 19, Event: "audit.verify_failed", Outcome: "failure"},
+	}
+	var out bytes.Buffer
+	encoder := json.NewEncoder(&out)
+	after := int64(7)
+	for _, page := range [][]operational.AuditEvent{events[:2], nil, events[2:]} {
+		previous := after
+		written, err := writeAuditPage(encoder, page, &after)
+		if err != nil || written != len(page) {
+			t.Fatalf("page write = %d, %v; want %d, nil", written, err, len(page))
+		}
+		wantCursor := previous
+		if len(page) > 0 {
+			wantCursor = page[len(page)-1].Sequence
+		}
+		if after != wantCursor {
+			t.Fatalf("cursor = %d; want %d", after, wantCursor)
+		}
+	}
+	if bytes.Count(out.Bytes(), []byte("\n")) != len(events) {
+		t.Fatalf("output must contain one JSON line per event: %q", out.String())
+	}
+	decoder := json.NewDecoder(&out)
+	for _, want := range events {
+		var got operational.AuditEvent
+		if err := decoder.Decode(&got); err != nil || !reflect.DeepEqual(got, want) {
+			t.Fatalf("decoded event = %+v, %v; want %+v", got, err, want)
+		}
+	}
+	var extra operational.AuditEvent
+	if err := decoder.Decode(&extra); !errors.Is(err, io.EOF) {
+		t.Fatalf("trailing output: %v", err)
+	}
+}
+
+func TestWriteAuditPageStopsAtEncodingFailure(t *testing.T) {
+	events := []operational.AuditEvent{
+		{Sequence: 8, Event: "audit.verified", Outcome: "success"},
+		{Sequence: 12, OccurredAt: time.Date(10000, time.January, 1, 0, 0, 0, 0, time.UTC)},
+		{Sequence: 19, Event: "audit.verified", Outcome: "success"},
+	}
+	var out bytes.Buffer
+	after := int64(7)
+	written, err := writeAuditPage(json.NewEncoder(&out), events, &after)
+	var marshalErr *json.MarshalerError
+	if !errors.As(err, &marshalErr) || written != 1 || after != 8 {
+		t.Fatalf("page write = %d, %v, cursor %d; want 1, marshaling error, 8", written, err, after)
+	}
+	first, err := json.Marshal(events[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := string(first) + "\n"; out.String() != want {
+		t.Fatalf("partial export = %q; want %q", out.String(), want)
+	}
+}
+
+func TestWriteAuditPagePreservesCursorOnWriterFailure(t *testing.T) {
+	file, err := os.CreateTemp(t.TempDir(), "audit-export-*.jsonl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := file.Close(); err != nil {
+		t.Fatal(err)
+	}
+	after := int64(7)
+	written, err := writeAuditPage(json.NewEncoder(file), []operational.AuditEvent{{Sequence: 8}, {Sequence: 12}}, &after)
+	if !errors.Is(err, os.ErrClosed) || written != 0 || after != 7 {
+		t.Fatalf("page write = %d, %v, cursor %d; want 0, closed-file error, 7", written, err, after)
 	}
 }

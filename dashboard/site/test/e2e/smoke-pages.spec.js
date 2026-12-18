@@ -1294,7 +1294,7 @@ test('clean navigation preserves the Overview decision hierarchy across desktop 
   await expect(cleanNavigation).toHaveText(['Overview', 'Marketplace']);
   await expect(data.locator('summary')).toHaveText('Data');
   await data.locator('summary').click();
-  await expect(data.getByRole('link')).toHaveText(['Repositories', 'Workflows', 'Campaigns', 'Runs', 'Issues', 'Cost', 'Value', 'Friction', 'Models & Agents', 'Firewall', 'MCPs', 'Skills', 'Memory']);
+  await expect(data.getByRole('link')).toHaveText(['Repositories', 'Workflows', 'Campaigns', 'Runs', 'Issues', 'Cost', 'Value', 'Friction', 'Models & Agents', 'Model routing', 'Firewall', 'MCPs', 'Skills', 'Memory']);
   await expect(data.getByRole('link', { name: 'Value', exact: true })).toHaveCount(1);
   await expect(data.getByRole('link', { name: 'Friction', exact: true })).toHaveCount(1);
   await expect(evolutionSection.locator('summary')).toHaveText('Evolution');
@@ -1350,7 +1350,6 @@ test('clean navigation preserves the Overview decision hierarchy across desktop 
   await experimentalSection.locator('summary').click();
   await expect(experimentalSection.getByRole('link')).toHaveText([
     'Workflow wizard',
-    'Model routing',
     'Steering'
   ]);
   await expect(cleanNavigation.first().locator('.octicon-home')).toBeVisible();
@@ -1461,9 +1460,11 @@ test('clean navigation preserves the Overview decision hierarchy across desktop 
     const link = page.locator(`[data-mobile-nav-page-id="${id}"]`);
     await expect(link.locator('xpath=preceding-sibling::span[contains(@class, "mobile-nav-section-label")][1]')).toHaveText('Updates');
   }
-  const valueLink = page.locator('[data-mobile-nav-page-id="value"]');
-  await expect(valueLink).toHaveAttribute('aria-label', 'Value');
-  await expect(valueLink.locator('xpath=preceding-sibling::span[contains(@class, "mobile-nav-section-label")][1]')).toHaveText('Data');
+  for (const [id, label] of [['value', 'Value'], ['model-routing', 'Model routing']]) {
+    const link = page.locator(`[data-mobile-nav-page-id="${id}"]`);
+    await expect(link).toHaveAttribute('aria-label', label);
+    await expect(link.locator('xpath=preceding-sibling::span[contains(@class, "mobile-nav-section-label")][1]')).toHaveText('Data');
+  }
   await expect(page.locator('[data-mobile-nav-page-id="operations"]')).toHaveCount(0);
   await page.locator('.mobile-nav-menu > summary').click();
   await expect(overviewPage.locator('.factory-intro')).toBeInViewport();

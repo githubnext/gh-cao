@@ -44,7 +44,11 @@ func formatDashboardReady(address string, repositories []string, cache string, o
 	output.WriteString("\n")
 	writeDashboardReadyField(&output, palette, "Repositories", strings.Join(repositories, ", "))
 	writeDashboardReadyField(&output, palette, "Cache", cache)
-	writeDashboardReadyField(&output, palette, "Refresh", "every "+formatDashboardRefresh(options.refresh))
+	refresh := "every " + formatDashboardRefresh(options.refresh)
+	if len(repositories) > 1 || options.uiManaged {
+		refresh = formatDashboardRefresh(options.refresh) + " idle per rotation · minimum 2s per repository, plus collection and quota waits"
+	}
+	writeDashboardReadyField(&output, palette, "Refresh", refresh)
 	writeDashboardReadyField(&output, palette, "Session", formatDashboardSession(options.duration)+" · Ctrl+C to stop · cache kept")
 	writeDashboardReadyField(&output, palette, "Maintenance", maintenance)
 	writeDashboardReadyField(&output, palette, "Ingestion", "resumable history discovery; progress and quota pauses appear in the data tooltip")
