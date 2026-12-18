@@ -23,9 +23,11 @@ Use this checklist after the campaign outcome and worker split are stable.
 - Select and rank only. Do not perform target work.
 - Finish with the standard Orchestrator Report inherited from shared control;
   do not copy or rename that contract.
-- Every orchestrator inherits the dedicated
-  `central-agentic-ops.dispatcher.run` OTEL span from `shared/control.md`;
-  configure OTLP exporters only and do not emit a duplicate span.
+- Every direct-dispatch orchestrator imports
+  `shared/control-dispatch-telemetry.md` first and inherits the dedicated
+  `central-agentic-ops.dispatcher.run` OTEL span from it; configure OTLP
+  exporters only and do not emit a duplicate span. Work-queue producers do not
+  import it; gh-aw emits their queue telemetry.
 
 ## Worker
 

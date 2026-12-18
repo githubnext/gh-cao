@@ -332,7 +332,7 @@ A campaign that runs only against its own control repository. Its orchestrator a
 
 ## SelfCare gh-aw-main lock allowlist
 
-The reviewed private list in `self-care/gh-aw-main-locks.json` that maps each `self-care*` workflow ID to the `github/gh-aw` commit SHA its committed lock was compiled against. Version and compile checks accept an allowlisted lock only when its compiler version and setup reference match that SHA, and reject any such lock that references `github/gh-aw-actions/setup`. Every other workflow stays on the release pin in `.github/workflows/cao.json`. Locks are compiled against `main` with `npm run compile:self-care:gh-aw-main`, which does not edit the list. See [AGENTS.md](https://github.com/githubnext/gh-cao/blob/main/AGENTS.md).
+The reviewed private list in `self-care/gh-aw-main-locks.json` that maps each `self-care*` workflow ID to the `github/gh-aw` commit SHA its committed lock was compiled with. The locks are compiled in dev action mode, so they record no compiler version and run gh-aw's `./actions/setup` from a run-time checkout of `github/gh-aw`. Version checks accept an allowlisted lock only in that form and reject one that references `github/gh-aw/actions/setup@` or `github/gh-aw-actions/setup@`. Every other workflow stays on the release pin in `.github/workflows/cao.json`. Locks are compiled against `main` with `npm run compile:self-care:gh-aw-main`, which also regenerates `agentics-maintenance.yml` and `wq-<pool>.yml` pinned to the newest gh-aw release that commit contains, and does not edit the list. The list records that release as `repository_workflows`, and version checks hold those two workflows to it. See [AGENTS.md](https://github.com/githubnext/gh-cao/blob/main/AGENTS.md).
 
 ## Session archive
 

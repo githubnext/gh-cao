@@ -1,13 +1,25 @@
 #!/usr/bin/env node
 // Recompile SelfCare campaign workflows with a gh-aw compiler built from
-// github/gh-aw at the HEAD of a branch (main by default). The generated locks
-// pin runtime actions to the same commit through --gh-aw-ref.
+// github/gh-aw at the HEAD of a branch (main by default), in dev action mode.
 //
-// --gh-aw-ref implies release mode, so setup resolves to
-// github/gh-aw/actions/setup@<sha> instead of the github/gh-aw-actions refs that
-// compile:locks emits. This is intentional: github/gh-aw-actions only receives
-// release-tag syncs, so an unreleased gh-aw commit does not exist there and
-// --action-mode action --action-tag <sha> would emit an unresolvable pin.
+// Dev mode is required for work-queue participants: release and --gh-aw-ref
+// locks install the queue CLI through github/gh-aw-actions/setup-cli and a
+// published release, and neither exists for an unreleased gh-aw commit. Dev-mode
+// jobs instead check out github/gh-aw (default branch, unpinned) at run time,
+// use its ./actions/setup, and build the queue CLI from that checkout.
+//
+// Emitting runs also regenerate the repository-level workflows that gh-aw writes
+// only in directory mode (agentics-maintenance.yml and the wq-<pool>.yml queue
+// dispatchers). They are compiled from a temporary copy of .github/ and copied
+// back; release-pinned locks are left untouched. Workflows the main compiler
+// rejects are excluded from that copy and reported; a rejected self-care*
+// workflow fails the run.
+//
+// Repository-level workflows are not compiled in dev mode: gh-aw's dev mode is for
+// developing gh-aw itself, and those workflows would check out this repository and
+// expect its ./actions directory and Go module. They are pinned instead to the
+// newest gh-aw release tag the built commit contains, through github/gh-aw-actions,
+// and that tag must be recorded as "repository_workflows" in the allowlist.
 //
 // Usage:
 //   node scripts/compile-self-care-gh-aw-main.mjs [--ref main] [--source DIR] [--no-emit] [self-care-workflow-id...]
@@ -17,15 +29,31 @@
 // compiled. --source reuses an existing github/gh-aw checkout (must be clean for
 // emitting runs; dirty checkouts are allowed only with --no-emit).
 
-import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { SELF_CARE_WORKFLOW_ID_PATTERN, WORKFLOW_DIRECTORY } from "./self-care-gh-aw-main-allowlist.mjs";
+import {
+  ALLOWLIST_PATH,
+  RELEASE_TAG_PATTERN,
+  REPOSITORY_WORKFLOW_PATTERN,
+  SELF_CARE_WORKFLOW_ID_PATTERN,
+  WORKFLOW_DIRECTORY,
+  readSelfCareGhAwMainRepositoryRelease,
+} from "./self-care-gh-aw-main-allowlist.mjs";
 
 const GH_AW_REPOSITORY = "https://github.com/github/gh-aw.git";
 const SCHEDULE_SEED = "githubnext/gh-cao";
 const SELF_CARE_PATTERN = /^self-care(?:-.+)?\.md$/;
+const BASE_COMPILE_ARGUMENTS = ["compile", "--strict", "--no-check-update", "--schedule-seed", SCHEDULE_SEED];
+const COMPILE_ARGUMENTS = [...BASE_COMPILE_ARGUMENTS, "--action-mode", "dev"];
+
+export function repositoryCompileArguments(release) {
+  if (!RELEASE_TAG_PATTERN.test(release)) {
+    throw new Error(`Repository-level workflows need a gh-aw release tag, got ${JSON.stringify(release)}`);
+  }
+  return [...BASE_COMPILE_ARGUMENTS, "--action-mode", "action", "--action-tag", release];
+}
 
 const USAGE =
   "Usage: node scripts/compile-self-care-gh-aw-main.mjs [--ref main] [--source DIR] [--no-emit] [self-care-workflow-id...]";
@@ -126,6 +154,82 @@ function buildCompiler(directory, repoRoot = root) {
   }
 }
 
+export function repositoryWorkflowFiles(directory) {
+  return readdirSync(directory).filter((name) => REPOSITORY_WORKFLOW_PATTERN.test(name)).sort();
+}
+
+// Returns the workflow files a directory-mode `compile --json` result marks invalid.
+// A rejected self-care* workflow is a queue participant candidate, so it cannot be dropped.
+export function excludedWorkflows(results) {
+  if (!Array.isArray(results)) throw new Error("gh-aw compile --json did not return a result list");
+  const failed = results.filter((result) => result?.valid !== true).map((result) => String(result?.workflow ?? ""));
+  const selfCare = failed.filter((name) => SELF_CARE_PATTERN.test(name));
+  if (selfCare.length > 0) {
+    throw new Error(`gh-aw main rejected self-care workflows: ${selfCare.join(", ")}`);
+  }
+  return failed.sort();
+}
+
+// Applies a generated repository-workflow directory to the target: files gh-aw wrote are
+// copied, and generated files it no longer writes are removed.
+export function syncRepositoryWorkflows(generatedDirectory, targetDirectory) {
+  const generated = new Set(repositoryWorkflowFiles(generatedDirectory));
+  for (const name of repositoryWorkflowFiles(targetDirectory)) {
+    if (!generated.has(name)) rmSync(path.join(targetDirectory, name));
+  }
+  for (const name of generated) {
+    cpSync(path.join(generatedDirectory, name), path.join(targetDirectory, name));
+  }
+  return [...generated];
+}
+
+function generateRepositoryWorkflows(binary, release) {
+  const compileArguments = repositoryCompileArguments(release);
+  const workspace = mkdtempSync(path.join(root, ".tmp", "gh-aw-main-repo-"));
+  try {
+    run("git", ["init", "-q", workspace]);
+    const origin = spawnSync("git", ["-C", root, "remote", "get-url", "origin"], { encoding: "utf8" });
+    if (origin.status === 0 && origin.stdout.trim()) {
+      run("git", ["-C", workspace, "remote", "add", "origin", origin.stdout.trim()]);
+    }
+    // Copy only tracked and unignored files; ignored local caches live under .github/cao/.
+    const files = capture("git", ["-C", root, "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", ".github"])
+      .split("\0")
+      .filter((file) => file && existsSync(path.join(root, file)));
+    for (const file of files) {
+      mkdirSync(path.dirname(path.join(workspace, file)), { recursive: true });
+      cpSync(path.join(root, file), path.join(workspace, file));
+    }
+    const workflowsDirectory = path.join(workspace, WORKFLOW_DIRECTORY);
+
+    const validation = spawnSync(binary, [...compileArguments, "--no-emit", "--json"], {
+      cwd: workspace,
+      encoding: "utf8",
+      maxBuffer: 256 * 1024 * 1024,
+    });
+    let results;
+    try {
+      results = JSON.parse(validation.stdout);
+    } catch {
+      throw new Error(`gh-aw compile --json produced no result list:\n${validation.stderr}`);
+    }
+    const excluded = excludedWorkflows(results);
+    for (const name of excluded) rmSync(path.join(workflowsDirectory, name));
+    if (excluded.length > 0) {
+      console.error(`Excluding workflows gh-aw main rejects from repository-level generation: ${excluded.join(", ")}`);
+    }
+
+    run(binary, compileArguments, { cwd: workspace });
+    const written = syncRepositoryWorkflows(workflowsDirectory, path.join(root, WORKFLOW_DIRECTORY));
+    console.error(`Regenerated repository workflows pinned to gh-aw ${release}: ${written.join(", ") || "(none)"}`);
+    if (readSelfCareGhAwMainRepositoryRelease(root) !== release) {
+      console.error(`Record "repository_workflows": "${release}" in ${ALLOWLIST_PATH}.`);
+    }
+  } finally {
+    rmSync(workspace, { recursive: true, force: true });
+  }
+}
+
 export function resolveSelfCareWorkflows(repoRoot, workflowIds = []) {
   if (workflowIds.length === 0) {
     const workflows = readdirSync(path.join(repoRoot, WORKFLOW_DIRECTORY))
@@ -175,22 +279,11 @@ function main() {
   const { binary, binaryDirectory, version } = buildCompiler(directory, root);
 
   try {
-    console.error(`Compiling ${workflows.length} self-care workflow(s) with gh-aw ${version} (${sha})`);
-    run(
-      binary,
-      [
-        "compile",
-        "--strict",
-        "--no-check-update",
-        "--schedule-seed",
-        SCHEDULE_SEED,
-        "--gh-aw-ref",
-        sha,
-        ...(options.noEmit ? ["--no-emit"] : []),
-        ...workflows,
-      ],
-      { cwd: root },
-    );
+    console.error(`Compiling ${workflows.length} self-care workflow(s) with gh-aw ${version} (${sha}) in dev action mode`);
+    run(binary, [...COMPILE_ARGUMENTS, ...(options.noEmit ? ["--no-emit"] : []), ...workflows], { cwd: root });
+    if (!options.noEmit) {
+      generateRepositoryWorkflows(binary, capture("git", ["-C", directory, "describe", "--tags", "--abbrev=0", "HEAD"]));
+    }
   } finally {
     rmSync(binaryDirectory, { recursive: true, force: true });
   }

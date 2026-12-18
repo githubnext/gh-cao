@@ -251,6 +251,7 @@ function failedAdmissionCheckIndex(reason) {
   if (reason === "operation-undeclared" || reason === "operation-disabled") return 4;
   if (reason === "worker-disabled" || reason.startsWith("unknown worker:")) return 5; // Worker
   if (reason.startsWith("target_repo ")) return 6; // Target input
+  if (reason.startsWith("work queue assignments ")) return 6;
   if (reason === "safe_output_mode exceeds checked-in policy" || reason === "safe_output_mode must be review or live") return 7; // Mode input
   if (reason.startsWith("debug ")) return 7; // Debug admission
   if (reason.startsWith("max_repositories") || reason.startsWith("rollout_percent")) return 8; // Run limits
@@ -372,8 +373,9 @@ function policyOptions({ normalizeOrchestrator = false } = {}) {
   const role = environment("CAO_ROLE");
   const controlRepository = environment("GITHUB_REPOSITORY");
   const selfCampaign = environment("CAO_SELF_CAMPAIGN") === "true";
+  const queueAssigned = role === "worker" && environment("CAO_WORK_QUEUE_ASSIGNMENT") !== "";
   const defaultTarget = selfCampaign
-    ? (role === "orchestrator" ? controlRepository : "")
+    ? (role === "orchestrator" || queueAssigned ? controlRepository : "")
     : environment("CAO_DEFAULT_TARGET_REPOSITORY");
   return {
     campaignName: importIdentity("CAO_CAMPAIGN"),
@@ -383,6 +385,7 @@ function policyOptions({ normalizeOrchestrator = false } = {}) {
       || (["standalone", "direct"].includes(role) && environment("CAO_WORKER") === "__none__") ? "" : environment("CAO_WORKER"),
     controlRepository,
     selfCampaign,
+    queueAssigned,
     requestedMode: environment("CAO_REQUESTED_MODE"),
     requestedMaxRepositories: environment("CAO_REQUESTED_MAX_REPOSITORIES"),
     requestedRolloutPercent: environment("CAO_REQUESTED_ROLLOUT_PERCENT"),
@@ -403,6 +406,17 @@ function validateSelfCampaign(policy, options) {
   const destination = environment("CAO_REQUESTED_SAFE_OUTPUT_REPOSITORY");
   if (destination && !repositoryEqual(destination, options.controlRepository)) {
     throw new ControlError("safe_output_repo must be the control repository for a self campaign");
+  }
+}
+
+function validateWorkQueueAssignment(options) {
+  if (!options.queueAssigned) return;
+  if (!options.selfCampaign) {
+    throw new ControlError("work queue assignments require a self campaign worker");
+  }
+  if (environment("CAO_CORRELATION_ID") || environment("CAO_CENTRAL_REPOSITORY")
+    || environment("CAO_CONTROL_PLANE_RUN_URL")) {
+    throw new ControlError("work queue assignments must not carry a dispatcher envelope");
   }
 }
 
@@ -542,6 +556,7 @@ async function admit() {
         repositories: [options.targetRepository, environment("CAO_REQUESTED_SAFE_OUTPUT_REPOSITORY")].filter(Boolean),
       });
       validateSelfCampaign(effective, options);
+      validateWorkQueueAssignment(options);
       await validateDebugLaunch(effective, options);
     }
     logDecision("effective-policy", effective.authorized ? "authorized" : "denied", {
@@ -803,6 +818,12 @@ function validateWorkerDispatch(context) {
     logDecision("worker-dispatch-envelope", "not-required", { mode: "debug", safe_outputs_staged: true });
     return;
   }
+  if (context.queueAssigned) {
+    logDecision("worker-dispatch-envelope", "not-required", {
+      launch_kind: "work-queue", mode: context.mode, worker_max_mode: context.workerPolicy.maxMode,
+    });
+    return;
+  }
   if (context.centralRepository !== context.controlRepository) {
     throw new ControlError("central_repo must identify the current control repository");
   }
@@ -821,7 +842,7 @@ function validateWorkerDispatch(context) {
 }
 
 function createContext(policy) {
-  const { targetRepository, controlRepository, selfCampaign } = policyOptions();
+  const { targetRepository, controlRepository, selfCampaign, queueAssigned } = policyOptions();
   const campaignName = importIdentity("CAO_CAMPAIGN");
   const workflowName = importIdentity("CAO_WORKFLOW");
   const role = environment("CAO_ROLE");
@@ -840,12 +861,15 @@ function createContext(policy) {
     dispatchMaximum: parseInteger(environment("CAO_DISPATCH_MAX"), 1),
     safeOutputRepository: selfCampaign ? controlRepository : environment("CAO_SAFE_OUTPUT_REPOSITORY"),
     correlationId: environment("CAO_CORRELATION_ID"),
-    centralRepository: role === "orchestrator" || debug ? environment("GITHUB_REPOSITORY") : environment("CAO_CENTRAL_REPOSITORY"),
+    centralRepository: role === "orchestrator" || debug || queueAssigned
+      ? environment("GITHUB_REPOSITORY") : environment("CAO_CENTRAL_REPOSITORY"),
     controlPlaneRunUrl: environment("CAO_CONTROL_PLANE_RUN_URL"),
     orchestratorCredits: parseInteger(environment("CAO_ORCHESTRATOR_CREDITS"), 0),
     workerCreditsPerTarget: parseInteger(environment("CAO_WORKER_CREDITS_PER_TARGET"), 0),
     workflowSha: environment("GITHUB_WORKFLOW_SHA"),
     controlRepository,
+    selfCampaign,
+    queueAssigned,
     mode: policy.safe_output_mode,
     workerPolicy: {
       enabled: workerPolicy?.enabled ?? true,
@@ -898,6 +922,7 @@ function writeWorkerPrecompute(context) {
     target_repo: context.targetRepository,
     safe_output_mode: context.mode,
     safe_output_repo: context.safeOutputRepository,
+    ...(context.queueAssigned ? { launch_kind: "work-queue" } : {}),
     ...(context.mode === "debug" ? {
       launch_kind: "manual-debug",
       debug_actor: environment("GITHUB_ACTOR"),
@@ -1294,6 +1319,7 @@ async function precompute() {
         repositories: [options.targetRepository, environment("CAO_SAFE_OUTPUT_REPOSITORY")].filter(Boolean),
       });
       validateSelfCampaign(current, options);
+      validateWorkQueueAssignment(options);
       if (operation) validateOperationHandoff(policy, operation, operationBinding(process.env));
       policy = current;
       const repositories = options.role === "worker" ? []
@@ -1372,7 +1398,7 @@ async function preparePrecompute(policy, repositories = undefined) {
     if (context.role === "worker") {
       validateWorkerDispatch(context);
       writeWorkerPrecompute(context);
-      writeActionsOutputs({ authorized: true, reason: "authorized" });
+      writeActionsOutputs({ authorized: true, reason: "authorized", safe_output_mode: context.mode });
       logDecision("precompute", "prepared", { role: "worker", candidate_count: 0 });
       return;
     }

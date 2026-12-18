@@ -17,6 +17,7 @@ export const runtimeResources = [
   ".github/cao/instructions.md",
   ".github/cao/instructions",
   ".github/workflows/shared/control.md",
+  ".github/workflows/shared/control-dispatch-telemetry.md",
   ".github/workflows/shared/operation.md",
   ".github/workflows/shared/review-bundle.md",
 ];
