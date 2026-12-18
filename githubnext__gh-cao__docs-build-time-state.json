@@ -1,7 +1,7 @@
 {
  "note": "Small state record for the docs-build-time investigator. Read this file first for next_category; it supersedes next_category in the history file. The history file githubnext__gh-cao__docs-build-time-suggestions.json is indent=1 JSON and is updated in place (30-entry cap). Read run_timings_window for the current window rows.",
  "source_sha": "ba2c6f48f6a9091c1056175962b112d2e2ca5de6",
- "next_category": "scheduling, concurrency, and avoidable rebuilds",
+ "next_category": "dependency installation and caching",
  "categories_order": [
   "dependency installation and caching",
   "Astro documentation generation",
@@ -10,10 +10,10 @@
   "scheduling, concurrency, and avoidable rebuilds"
  ],
  "latest_evaluation": {
-  "evaluated_at": "2026-12-18T11:33:00Z",
-  "worker_run_id": "50286051600",
-  "correlation_id": "50285237239-6402",
-  "category": "artifact transfer and Pages packaging",
+  "evaluated_at": "2026-12-18T11:53:58Z",
+  "worker_run_id": "50289070167",
+  "correlation_id": "50288262070-6403",
+  "category": "scheduling, concurrency, and avoidable rebuilds",
   "evidence_run_ids": [
    "50243125396",
    "50231973263",
@@ -34,35 +34,9 @@
    "50011966387"
   ],
   "suggestion_fingerprint": null,
-  "outcome": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict); window 50243125396..50011966387 = latest 20 completed docs.yml runs (17 success; failed 50136919893 and cancelled 50107459559, 50011718059 excluded and disclosed); no newer completed or in-progress docs run at 11:32Z; source ba2c6f4 = HEAD = source_sha; stored transfer rows recomputed: all six transfer/packaging/evidence columns (handoff, configure, upload, deploy setup, deploy Pages, evidence upload) median-of-sums 26 s (p90 34) = 4.1 pct of exec median 640 s; evidence upload median 10 s; removable median 9 s (p90 13); combined median 20 s = 3.1 pct; 60 s and 15 pct (96 s) gates unmet; no API reads this run (completed rows immutable)"
+  "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, unchanged verdict); window 50243125396..50011966387 = latest 20 completed docs.yml runs (17 success; failed 50136919893 and cancelled 50107459559, 50011718059 excluded and disclosed); no queued or in-progress docs run at 11:52Z; source ba2c6f4 = HEAD = source_sha; all 17 window push/schedule heads have trigger-matching files (commit file lists); queue median 7 p90 638 is latency only; exec median 640 p90 786; 60 s and 96 s gates unmet; cancel-in-progress and same-commit schedule skip not re-proposed; OPEN #22341 not re-proposed; noop; next_category advanced to dependency installation and caching"
  },
  "recent_evaluations": [
-  {
-   "evaluated_at": "2026-12-18T06:39:38Z",
-   "worker_run_id": "50241396612",
-   "correlation_id": "50240692082-6387",
-   "category": "artifact transfer and Pages packaging",
-   "evidence_run_ids": [
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526",
-    "50161064926",
-    "50150503391",
-    "50123599008",
-    "50120762430",
-    "50117190388",
-    "50107815920",
-    "50107372370",
-    "50058422966",
-    "50058142249",
-    "50011966387"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict); window 50231973263..50011966387 = latest 20 completed docs.yml runs (16 success; failed 50136919893 and cancelled 50107459559, 50011718059, 50011541257 excluded and disclosed); entering 50231973263 (schedule) and 50225603276 (push) read via Jobs API step timestamps, leaving 50011441510 and 49983551714; live gh run list at worker start: no queued or in-progress docs run; source c8916743 = HEAD = source_sha; docs.yml blob b6ae38c unchanged; removable handoff+Configure+Upload+deploy setup median 9 s p90 13 = 1.34 pct of exec median 672.5 s; evidence upload median 10 s p90 12; combined median 20 s p90 23 = 2.97 pct; 60 s and 15 pct (100.9 s) gates unmet; Deploy Pages (GitHub-managed) median 7 s max 16; no create_issue; noop; next_category advanced to scheduling, concurrency, and avoidable rebuilds"
-  },
   {
    "evaluated_at": "2026-12-18T06:56:23Z",
    "worker_run_id": "50243369623",
@@ -300,6 +274,33 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict); window 50243125396..50011966387 = latest 20 completed docs.yml runs (17 success; failed 50136919893 and cancelled 50107459559, 50011718059 excluded and disclosed); no newer completed or in-progress docs run at 11:32Z; source ba2c6f4 = HEAD = source_sha; stored transfer rows recomputed: all six transfer/packaging/evidence columns (handoff, configure, upload, deploy setup, deploy Pages, evidence upload) median-of-sums 26 s (p90 34) = 4.1 pct of exec median 640 s; evidence upload median 10 s; removable median 9 s (p90 13); combined median 20 s = 3.1 pct; 60 s and 15 pct (96 s) gates unmet; no API reads this run (completed rows immutable)"
+  },
+  {
+   "evaluated_at": "2026-12-18T11:53:58Z",
+   "worker_run_id": "50289070167",
+   "correlation_id": "50288262070-6403",
+   "category": "scheduling, concurrency, and avoidable rebuilds",
+   "evidence_run_ids": [
+    "50243125396",
+    "50231973263",
+    "50225603276",
+    "50225370334",
+    "50207458803",
+    "50207414787",
+    "50179003526",
+    "50161064926",
+    "50150503391",
+    "50123599008",
+    "50120762430",
+    "50117190388",
+    "50107815920",
+    "50107372370",
+    "50058422966",
+    "50058142249",
+    "50011966387"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, unchanged verdict); window 50243125396..50011966387 = latest 20 completed docs.yml runs (17 success; failed 50136919893 and cancelled 50107459559, 50011718059 excluded and disclosed); no queued or in-progress docs run at 11:52Z; source ba2c6f4 = HEAD = source_sha; all 17 window push/schedule heads have trigger-matching files (commit file lists); queue median 7 p90 638 is latency only; exec median 640 p90 786; 60 s and 96 s gates unmet; cancel-in-progress and same-commit schedule skip not re-proposed; OPEN #22341 not re-proposed; noop; next_category advanced to dependency installation and caching"
   }
  ],
  "watch": [
@@ -318,11 +319,11 @@
   "result": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict); window 50243125396..50011966387 = latest 20 completed docs.yml runs (17 success; failed 50136919893 and cancelled 50107459559, 50011718059 excluded and disclosed); no newer completed or in-progress docs run at 11:32Z; source ba2c6f4 = HEAD = source_sha; stored transfer rows recomputed: all six transfer/packaging/evidence columns (handoff, configure, upload, deploy setup, deploy Pages, evidence upload) median-of-sums 26 s (p90 34) = 4.1 pct of exec median 640 s; evidence upload median 10 s; removable median 9 s (p90 13); combined median 20 s = 3.1 pct; 60 s and 15 pct (96 s) gates unmet; no API reads this run (completed rows immutable)"
  },
  "scheduling_last_checked": {
-  "evaluated_at": "2026-12-18T10:19:03Z",
-  "worker_run_id": "50273893799",
-  "correlation_id": "50273038063-6398",
+  "evaluated_at": "2026-12-18T11:53:58Z",
+  "worker_run_id": "50289070167",
+  "correlation_id": "50288262070-6403",
   "source_sha": "ba2c6f48f6a9091c1056175962b112d2e2ca5de6",
-  "result": "not actionable (unchanged); window 50243125396..50011966387 (17 success); queue median 7 p90 638 (latency only); exec median 640 p90 786; 60 s and 96 s gates unmet; OPEN #22341 not re-proposed"
+  "result": "not actionable (unchanged); window 50243125396..50011966387 (17 success); queue median 7 p90 638 (latency only); exec median 640 p90 786; all 17 window heads trigger-matched so no avoidable rebuild; 60 s and 96 s gates unmet; OPEN #22341 not re-proposed"
  },
  "dependency_window": {
   "evaluated_at": "2026-12-18T07:20:44Z",
