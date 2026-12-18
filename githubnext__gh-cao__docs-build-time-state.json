@@ -1,7 +1,7 @@
 {
  "note": "Small state record for the docs-build-time investigator. Read this file first for next_category; it supersedes next_category in the history file. The history file githubnext__gh-cao__docs-build-time-suggestions.json is indent=1 JSON and is updated in place (30-entry cap). Read run_timings_window for the current window rows.",
  "source_sha": "e32df90",
- "next_category": "dependency installation and caching",
+ "next_category": "Astro documentation generation",
  "categories_order": [
   "dependency installation and caching",
   "Astro documentation generation",
@@ -10,10 +10,10 @@
   "scheduling, concurrency, and avoidable rebuilds"
  ],
  "latest_evaluation": {
-  "evaluated_at": "2026-12-18T03:36:38Z",
-  "worker_run_id": "50217770523",
-  "correlation_id": "50217130414-6378",
-  "category": "scheduling, concurrency, and avoidable rebuilds",
+  "evaluated_at": "2026-12-18T03:55:18Z",
+  "worker_run_id": "50219997002",
+  "correlation_id": "50219364146-6379",
+  "category": "dependency installation and caching",
   "evidence_run_ids": [
    "50207458803",
    "50207414787",
@@ -32,36 +32,10 @@
    "49983551714",
    "49864955540"
   ],
-  "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, unchanged verdict); window 50207458803..49864955540 = latest 20 completed docs.yml runs (16 success; failed 50136919893 and cancelled 50107459559, 50011718059, 50011541257 excluded and disclosed); live gh run list 03:34Z: no in-progress run, only stale queued 37642403569 (2026-10-07, outside window); no completed run newer than 50207458803; source e32df90 = HEAD = source_sha; docs.yml blob b6ae38c unchanged; c9826fe (lazy-view.js) and 2e3a921 (dashboard/site/src/data/queries/database.json) build-consumed, 0 avoidable pushes; stored rows recomputed (immutable, no new log reads): queue median 7.0 s, p90 638, 4 of 16 waits over 60 s serialized behind documentation-pages (latency only); exec median 625.5 s, p90 811; 60 s and 15 pct (93.8 s) gates unmet; cancel-in-progress and same-commit schedule skip not re-proposed; OPEN #22341 still 0 comments, updatedAt 2026-12-09T00:56:44Z (duplicate not re-proposed); no create_issue; noop; next_category advanced to dependency installation and caching",
+  "outcome": "complete, not actionable (dependency installation and caching, unchanged verdict); window 50207458803..49864955540 = latest 20 completed docs.yml runs (16 success; failed 50136919893 and cancelled 50107459559, 50011718059, 50011541257 excluded and disclosed); no in-progress or queued docs run (stale queued 37642403569 outside window); source e32df90 = HEAD = source_sha; docs.yml blob b6ae38c unchanged; stored immutable rows recomputed: dependency phase (setup-node+install+setup-go+Playwright+post) median 61.5 s, p90 98 = 9.8 pct of exec median 625.5 s; 60 s gate needs 97.6 pct of the phase removed; 15 pct gate 93.8 s exceeds the whole phase; largest component Playwright median 38 s is required by chromium+webkit docs-media gate; exact npm cache key b43f8e33 hit in all 16 runs (setup-node post 0-1 s); docs.yml has no actions/cache step so Playwright cache hits are not evidenced here; checkout 27.5 s covered by closed NOT_PLANNED #20815 (not re-proposed); Jobs API spot-check 50207458803 matched stored row; no create_issue; noop; next_category advanced to Astro documentation generation",
   "suggestion_fingerprint": null
  },
  "recent_evaluations": [
-  {
-   "evaluated_at": "2026-12-18T03:36:38Z",
-   "worker_run_id": "50217770523",
-   "correlation_id": "50217130414-6378",
-   "category": "scheduling, concurrency, and avoidable rebuilds",
-   "evidence_run_ids": [
-    "50207458803",
-    "50207414787",
-    "50179003526",
-    "50161064926",
-    "50150503391",
-    "50123599008",
-    "50120762430",
-    "50117190388",
-    "50107815920",
-    "50107372370",
-    "50058422966",
-    "50058142249",
-    "50011966387",
-    "50011441510",
-    "49983551714",
-    "49864955540"
-   ],
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, unchanged verdict); window 50207458803..49864955540 = latest 20 completed docs.yml runs (16 success; failed 50136919893 and cancelled 50107459559, 50011718059, 50011541257 excluded and disclosed); live gh run list 03:34Z: no in-progress run, only stale queued 37642403569 (2026-10-07, outside window); no completed run newer than 50207458803; source e32df90 = HEAD = source_sha; docs.yml blob b6ae38c unchanged; c9826fe (lazy-view.js) and 2e3a921 (dashboard/site/src/data/queries/database.json) build-consumed, 0 avoidable pushes; stored rows recomputed (immutable, no new log reads): queue median 7.0 s, p90 638, 4 of 16 waits over 60 s serialized behind documentation-pages (latency only); exec median 625.5 s, p90 811; 60 s and 15 pct (93.8 s) gates unmet; cancel-in-progress and same-commit schedule skip not re-proposed; OPEN #22341 still 0 comments, updatedAt 2026-12-09T00:56:44Z (duplicate not re-proposed); no create_issue; noop; next_category advanced to dependency installation and caching",
-   "suggestion_fingerprint": null
-  },
   {
    "evaluated_at": "2026-12-18T03:20:17Z",
    "worker_run_id": "50215877680",
@@ -296,6 +270,32 @@
    ],
    "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, unchanged verdict); source 1572959 = HEAD = source_sha; docs.yml blob b6ae38c unchanged; window 50058422966..49485414627 = latest 20 completed docs.yml runs (17 s...",
    "suggestion_fingerprint": null
+  },
+  {
+   "evaluated_at": "2026-12-18T03:55:18Z",
+   "worker_run_id": "50219997002",
+   "correlation_id": "50219364146-6379",
+   "category": "dependency installation and caching",
+   "evidence_run_ids": [
+    "50207458803",
+    "50207414787",
+    "50179003526",
+    "50161064926",
+    "50150503391",
+    "50123599008",
+    "50120762430",
+    "50117190388",
+    "50107815920",
+    "50107372370",
+    "50058422966",
+    "50058142249",
+    "50011966387",
+    "50011441510",
+    "49983551714",
+    "49864955540"
+   ],
+   "outcome": "complete, not actionable (dependency installation and caching, unchanged verdict); window 50207458803..49864955540 = latest 20 completed docs.yml runs (16 success; failed 50136919893 and cancelled 50107459559, 50011718059, 50011541257 excluded and disclosed); no in-progress or queued docs run (stale queued 37642403569 outside window); source e32df90 = HEAD = source_sha; docs.yml blob b6ae38c unchanged; stored immutable rows recomputed: dependency phase (setup-node+install+setup-go+Playwright+post) median 61.5 s, p90 98 = 9.8 pct of exec median 625.5 s; 60 s gate needs 97.6 pct of the phase removed; 15 pct gate 93.8 s exceeds the whole phase; largest component Playwright median 38 s is required by chromium+webkit docs-media gate; exact npm cache key b43f8e33 hit in all 16 runs (setup-node post 0-1 s); docs.yml has no actions/cache step so Playwright cache hits are not evidenced here; checkout 27.5 s covered by closed NOT_PLANNED #20815 (not re-proposed); Jobs API spot-check 50207458803 matched stored row; no create_issue; noop; next_category advanced to Astro documentation generation",
+   "suggestion_fingerprint": null
   }
  ],
  "watch": [
@@ -343,11 +343,11 @@
  },
  "compaction_note": "recent_evaluations capped at 10; full history is in githubnext__gh-cao__docs-build-time-suggestions.json (capped at 30)",
  "dependency_last_checked": {
-  "evaluated_at": "2026-12-18T02:33:00Z",
-  "worker_run_id": "50209985370",
-  "correlation_id": "50209385909-6375",
+  "evaluated_at": "2026-12-18T03:55:18Z",
+  "worker_run_id": "50219997002",
+  "correlation_id": "50219364146-6379",
   "source_sha": "e32df90",
-  "verdict": "not actionable (unchanged): 16-success window; dependency phase median 61.5 s = 9.8 pct of exec median 625.5 s; 60 s gate needs about 98 pct of phase removed; 15 pct gate 93.8 s exceeds the phase; exact-key cache hit b43f8e33 in all window runs; Playwright tail 1321 s (50107372370) excluded from median"
+  "verdict": "not actionable (unchanged): 16-success window; dependency phase median 61.5 s = 9.8 pct of exec median 625.5 s; 60 s gate needs 97.6 pct of phase removed; 15 pct gate 93.8 s exceeds phase; exact npm cache hit b43f8e33 in all runs; Playwright median 38 s required by chromium+webkit gate"
  },
  "astro_category_last_checked": {
   "evaluated_at": "2026-12-18T01:18:03Z",
