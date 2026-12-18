@@ -1,7 +1,7 @@
 {
  "note": "Small state record for the docs-build-time investigator. Read this file first for next_category; it supersedes next_category in the history file. The history file githubnext__gh-cao__docs-build-time-suggestions.json is indent=1 JSON and is updated in place (30-entry cap). Read run_timings_window for the current window rows.",
  "source_sha": "e32df90",
- "next_category": "reusable dashboard generation",
+ "next_category": "artifact transfer and Pages packaging",
  "categories_order": [
   "dependency installation and caching",
   "Astro documentation generation",
@@ -10,10 +10,10 @@
   "scheduling, concurrency, and avoidable rebuilds"
  ],
  "latest_evaluation": {
-  "evaluated_at": "2026-12-18T04:19:35Z",
-  "worker_run_id": "50223336612",
-  "correlation_id": "50222668060-6380",
-  "category": "Astro documentation generation",
+  "evaluated_at": "2026-12-18T04:33:20Z",
+  "worker_run_id": "50225104833",
+  "correlation_id": "50224571632-6381",
+  "category": "reusable dashboard generation",
   "evidence_run_ids": [
    "50207458803",
    "50207414787",
@@ -32,36 +32,10 @@
    "49983551714",
    "49864955540"
   ],
-  "outcome": "complete, not actionable (Astro documentation generation, unchanged verdict); window 50207458803..49864955540 = latest 20 completed docs.yml runs (16 success; failed 50136919893 and cancelled 50107459559, 50011718059, 50011541257 excluded and disclosed); no in-progress or queued docs run; source e32df90 = HEAD = source_sha; docs.yml blob b6ae38c unchanged; stored run_timings_window rows recomputed (no new log reads): Build documentation median 19 s (p90 24, min 15, max 24, n 16) = 3.0 pct of exec median 625.5 s; whole-step removal <= 19 s, below the 60 s and 15 pct (93.8 s) gates; Jobs API spot-check 50207414787 Build documentation 18 s (02:13:20-02:13:38Z) matched stored row; docs:build = architecture:validate + astro build + validate-agent-docs + agent-docs-discovery test, validators gate deploy so they cannot move off the build job; no Astro bump in window; no create_issue; noop; next_category advanced to reusable dashboard generation",
-  "suggestion_fingerprint": null
+  "suggestion_fingerprint": null,
+  "outcome": "complete, not actionable (reusable dashboard generation, unchanged verdict; duplicate of OPEN #22341, 0 comments, updatedAt 2026-12-09T00:56:44Z re-read 04:33Z); window 50207458803..49864955540 = latest 20 completed docs.yml runs (16 success; failed 50136919893 and cancelled 50107459559, 50011718059, 50011541257 excluded and disclosed); live run list 04:33Z: 50225370334 (65a5d6a, in_progress) outside completed window; compare e32df90...65a5d6a = 1 commit touching dashboard/site configuration-view only; checkout HEAD e32df90 = source_sha; docs.yml blob b6ae38c unchanged; capture median 295.5 p90 381 n 16 = 47.2 pct of exec median 625.5 (unchanged); Jobs API spot-check 50207458803 capture 192 s matched stored row; no create_issue; noop; next_category advanced to artifact transfer and Pages packaging"
  },
  "recent_evaluations": [
-  {
-   "evaluated_at": "2026-12-18T01:00:06Z",
-   "worker_run_id": "50196410229",
-   "correlation_id": "50195639981-6370",
-   "category": "dependency installation and caching",
-   "evidence_run_ids": [
-    "50179003526",
-    "50161064926",
-    "50150503391",
-    "50123599008",
-    "50120762430",
-    "50117190388",
-    "50107815920",
-    "50107372370",
-    "50058422966",
-    "50058142249",
-    "50011966387",
-    "50011441510",
-    "49983551714",
-    "49864955540",
-    "49798997121",
-    "49798932164"
-   ],
-   "outcome": "complete, not actionable (dependency installation and caching, unchanged verdict); window 50179003526..49798932164 = latest 20 completed docs.yml runs (16 success; failed 50136919893 and cancelled 50107459559, 50011718059, 50011541257 excluded and disclosed); live run list 00:55Z: no queued or in-progress run; source 62cc0ec = HEAD; docs.yml blob b6ae38c unchanged; Jobs API spot-check 50179003526 matched stored row; dependency phase median 65.5 s (p90 nearest-rank 98) = 10.0 pct of exec median 658 s; 60 s gate needs about 92 pct of phase removed; 15 pct gate 98.7 s exceeds the phase; exact-key cache hit b43f8e33 in all 16 (post-step 0-1 s); Playwright tail 50107372370 (1321 s) outside median, cause unobservable (job logs 403 DIFC); no create_issue; noop; next_category advanced to Astro documentation generation",
-   "suggestion_fingerprint": null
-  },
   {
    "evaluated_at": "2026-12-18T01:18:03Z",
    "worker_run_id": "50199518939",
@@ -295,6 +269,14 @@
    ],
    "outcome": "complete, not actionable (Astro documentation generation, unchanged verdict); window 50207458803..49864955540 = latest 20 completed docs.yml runs (16 success; failed 50136919893 and cancelled 50107459559, 50011718059, 50011541257 excluded and disclosed); no in-progress or queued docs run; source e32df90 = HEAD = source_sha; docs.yml blob b6ae38c unchanged; stored run_timings_window rows recomputed (no new log reads): Build documentation median 19 s (p90 24, min 15, max 24, n 16) = 3.0 pct of exec median 625.5 s; whole-step removal <= 19 s, below the 60 s and 15 pct (93.8 s) gates; Jobs API spot-check 50207414787 Build documentation 18 s (02:13:20-02:13:38Z) matched stored row; docs:build = architecture:validate + astro build + validate-agent-docs + agent-docs-discovery test, validators gate deploy so they cannot move off the build job; no Astro bump in window; no create_issue; noop; next_category advanced to reusable dashboard generation",
    "suggestion_fingerprint": null
+  },
+  {
+   "evaluated_at": "2026-12-18T04:33:20Z",
+   "worker_run_id": "50225104833",
+   "correlation_id": "50224571632-6381",
+   "category": "reusable dashboard generation",
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (reusable dashboard generation, unchanged verdict; duplicate of OPEN #22341, 0 comments, updatedAt 2026-12-09T00:56:44Z re-read 04:33Z); window 50207458803..49864955540 = latest 20 completed docs.yml runs (16 success; failed 50136919893 and cancelled 50107459559, 50011718059, 50011541257 excluded and disclosed); live run list 04:33Z: 50225370334 (65a5d6a, in_progress) outside completed window"
   }
  ],
  "watch": [
@@ -557,9 +539,9 @@
   "note": "no rate limit or 403 on REST/gh reads this run; job logs not read (403 DIFC history); 4 Jobs API reads for new runs"
  },
  "dashboard_window": {
-  "evaluated_at": "2026-12-18T02:53:00Z",
-  "worker_run_id": "50212408533",
-  "correlation_id": "50211637815-6376",
+  "evaluated_at": "2026-12-18T04:33:20Z",
+  "worker_run_id": "50225104833",
+  "correlation_id": "50224571632-6381",
   "source_sha": "e32df90",
   "window": "50207458803..49864955540 (16 success)",
   "n": 16,
@@ -572,7 +554,7 @@
    "p90": 811
   },
   "capture_share_exec_median_pct": 47.2,
-  "verdict": "not actionable (unchanged): capture is the only material cost and is covered by OPEN #22341; no new non-duplicate proposal"
+  "verdict": "not actionable (unchanged): capture is the only material cost and is covered by OPEN #22341; capture median 295.5 unchanged; no new non-duplicate proposal"
  },
  "run_timings_window": {
   "set_at": "2026-12-18T02:33:00Z",
