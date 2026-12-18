@@ -1,7 +1,7 @@
 {
  "note": "Small state record for the docs-build-time investigator. Read this file first for next_category; it supersedes next_category in the history file. The history file githubnext__gh-cao__docs-build-time-suggestions.json is indent=1 JSON and is updated in place (30-entry cap). Read run_timings_window for the current window rows.",
  "source_sha": "e32df90",
- "next_category": "artifact transfer and Pages packaging",
+ "next_category": "scheduling, concurrency, and avoidable rebuilds",
  "categories_order": [
   "dependency installation and caching",
   "Astro documentation generation",
@@ -10,10 +10,10 @@
   "scheduling, concurrency, and avoidable rebuilds"
  ],
  "latest_evaluation": {
-  "evaluated_at": "2026-12-18T02:53:00Z",
-  "worker_run_id": "50212408533",
-  "correlation_id": "50211637815-6376",
-  "category": "reusable dashboard generation",
+  "evaluated_at": "2026-12-18T03:20:17Z",
+  "worker_run_id": "50215877680",
+  "correlation_id": "50215145518-6377",
+  "category": "artifact transfer and Pages packaging",
   "evidence_run_ids": [
    "50207458803",
    "50207414787",
@@ -33,9 +33,35 @@
    "49864955540"
   ],
   "suggestion_fingerprint": null,
-  "outcome": "complete, not actionable (reusable dashboard generation, unchanged verdict; duplicate of OPEN #22341, 0 comments, updatedAt 2026-12-09T00:56:44Z re-read 02:52Z); window 50207458803..49864955540 = latest 20 completed docs.yml runs (16 success; failed 50136919893 and cancelled 50107459559, 50011718059, 50011541257 excluded and disclosed; re-verified against live gh run list); live run list 02:52Z: no in-progress docs run, only stale queued 37642403569 (2026-10-07, outside window); source e32df90 = HEAD = source_sha; docs.yml blob b6ae38c unchanged; stored run_timings_window rows recomputed (immutable; no new Jobs or log reads): capture median 295.5 s (p90 381, n 16) = 47.2 pct of exec median 625.5 s, not material vs 298.5 s; demo median 2 s; 60 s gate and 15 pct gate 93.8 s need the capture step removed or cut by about 90 pct, which only #22341 addresses; sub-step split unmeasured (job log HTTP 403 DIFC); no create_issue; next_category advanced to artifact transfer and Pages packaging"
+  "outcome": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict); window 50207458803..49864955540 = latest 20 completed docs.yml runs (16 success; failed 50136919893 and cancelled 50107459559, 50011718059, 50011541257 excluded and disclosed); live gh run list 03:19Z: no in-progress docs run, only stale queued 37642403569 (2026-10-07, outside window); source e32df90 = HEAD = source_sha; docs.yml blob b6ae38c unchanged; transfer_window rolled: 50207458803 (handoff 4, removable 6, evidence 7, exec 425) and 50207414787 (handoff 4, removable 9, evidence 9, exec 640) added via Jobs API step timestamps; 49798997121 and 49798932164 dropped; removable median 9 s (p90 13) = 1.4 pct of exec median 625.5 s; with evidence upload median 20 s (p90 23) = 3.2 pct; 60 s and 15 pct (93.8 s) gates unmet; no create_issue"
  },
  "recent_evaluations": [
+  {
+   "evaluated_at": "2026-12-18T03:20:17Z",
+   "worker_run_id": "50215877680",
+   "correlation_id": "50215145518-6377",
+   "category": "artifact transfer and Pages packaging",
+   "evidence_run_ids": [
+    "50207458803",
+    "50207414787",
+    "50179003526",
+    "50161064926",
+    "50150503391",
+    "50123599008",
+    "50120762430",
+    "50117190388",
+    "50107815920",
+    "50107372370",
+    "50058422966",
+    "50058142249",
+    "50011966387",
+    "50011441510",
+    "49983551714",
+    "49864955540"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict); window 50207458803..49864955540 = latest 20 completed docs.yml runs (16 success; failed 50136919893 and cancelled 50107459559, 50011718059, 50011541257 excluded and disclosed); live gh run list 03:19Z: no in-progress docs run, only stale queued 37642403569 (2026-10-07, outside window); source e32df90 = HEAD = source_sha; docs.yml blo [truncated]"
+  },
   {
    "evaluated_at": "2026-12-18T02:53:00Z",
    "worker_run_id": "50212408533",
@@ -271,33 +297,6 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (dependency installation and caching, unchanged verdict); window 50058422966..49485414627 = latest 20 completed docs.yml runs (17 success; cancelled 50011718059, 50011541257 and failed 49726281336 excluded and di..."
-  },
-  {
-   "evaluated_at": "2026-12-17T16:52:43Z",
-   "worker_run_id": "50105788097",
-   "correlation_id": "50104624171-6347",
-   "category": "Astro documentation generation",
-   "evidence_run_ids": [
-    "50011966387",
-    "50011441510",
-    "49983551714",
-    "49864955540",
-    "49798997121",
-    "49798932164",
-    "49742052699",
-    "49741296421",
-    "49734913239",
-    "49690785747",
-    "49674903925",
-    "49637862234",
-    "49633148808",
-    "49633078400",
-    "49485414627",
-    "50058142249",
-    "50058422966"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation, unchanged verdict); window 50058422966..49485414627 = latest 20 completed docs.yml runs (17 success; cancelled 50011718059, 50011541257 and failed 49726281336 excluded; 4948522922..."
   }
  ],
  "watch": [
@@ -309,11 +308,11 @@
   "Install locked Playwright browsers tails on successful runs: 1373 s (49352343314), 1467 s (48811585137), 1321 s (50107372370, 2026-12-17); medians (39.5 s) unaffected; cause unobservable (job log 403 DIFC); re-open only with per-project or log evidence yielding a concrete change with measured net effect"
  ],
  "artifact_transfer_last_checked": {
-  "evaluated_at": "2026-12-18T01:53:05Z",
-  "worker_run_id": "50204289676",
-  "correlation_id": "50203592749-6373",
-  "source_sha": "62cc0ec",
-  "result": "complete, not actionable (unchanged verdict): 16-success window unchanged; removable median 9 s (p90 13) = 1.4 pct; with evidence upload 20 s (p90 23) = 3.0 pct; 60 s and 98.7 s gates unmet; no create_issue"
+  "evaluated_at": "2026-12-18T03:20:17Z",
+  "worker_run_id": "50215877680",
+  "correlation_id": "50215145518-6377",
+  "source_sha": "e32df90",
+  "result": "complete, not actionable (unchanged verdict): 16-success window rolled (50207458803, 50207414787 in; 49798997121, 49798932164 out); removable median 9 s (p90 13) = 1.4 pct; with evidence upload 20 s (p90 23) = 3.2 pct; 60 s and 15 pct (93.8 s) gates unmet; no create_issue"
  },
  "scheduling_last_checked": {
   "evaluated_at": "2026-12-18T02:24:16Z",
@@ -360,9 +359,9 @@
  },
  "window_current": "16 success run IDs 50207458803..49864955540 (latest 20 completed docs.yml runs created >= 2026-12-16T17:54Z; 50136919893 failed and 50107459559, 50011718059, 50011541257 cancelled excluded and disclosed); rolled 2026-12-18T02:33Z: 50207458803 and 50207414787 added, 49798997121 and 49798932164 dropped",
  "transfer_window": {
-  "set_at": "2026-12-17T23:51:24Z",
-  "worker_run_id": "50186512901",
-  "correlation_id": "50185825540-6368",
+  "set_at": "2026-12-18T03:20:17Z",
+  "worker_run_id": "50215877680",
+  "correlation_id": "50215145518-6377",
   "columns": [
    "run",
    "handoff_s",
@@ -375,6 +374,28 @@
    "exec_s"
   ],
   "rows": [
+   [
+    "50207458803",
+    4,
+    0,
+    1,
+    1,
+    7,
+    7,
+    6,
+    425
+   ],
+   [
+    "50207414787",
+    4,
+    0,
+    4,
+    1,
+    6,
+    9,
+    9,
+    640
+   ],
    [
     "50179003526",
     9,
@@ -528,31 +549,9 @@
     9,
     9,
     598
-   ],
-   [
-    "49798997121",
-    4,
-    0,
-    3,
-    1,
-    66,
-    12,
-    8,
-    721
-   ],
-   [
-    "49798932164",
-    4,
-    0,
-    3,
-    1,
-    6,
-    10,
-    8,
-    588
    ]
   ],
-  "note": "Jobs API step timestamps (completed runs immutable). Window 50179003526..49798932164 (16 success; rolled 2026-12-17T23:51:24Z by worker 50186512901: 50179003526 added, 49742052699 dropped). Removable = handoff + Configure Pages + Upload Pages + deploy Set up job; evidence = Preserve documentation media evidence. Summary: removable median 9 (p90 13), 1.4 pct of exec median 658; combined median 20 (p90 23), 3.0 pct."
+  "note": "Jobs API step timestamps (completed runs immutable). Window 50207458803..49864955540 (16 success; rolled 2026-12-18T03:20:17Z by worker 50215877680: 50207458803 and 50207414787 added, 49798997121 and 49798932164 dropped). Removable = handoff + Configure Pages + Upload Pages + deploy Set up job; evidence = Preserve documentation media evidence. Summary: removable median 9 (p90 13), 1.4 pct of exec median 625.5; combined median 20 (p90 23), 3.2 pct."
  },
  "reliability_note_latest": {
   "observed_at": "2026-12-17T19:36:37Z",
