@@ -1,7 +1,7 @@
 {
  "note": "Small state record for the docs-build-time investigator. Read this file first for next_category; it supersedes next_category in the history file. The history file githubnext__gh-cao__docs-build-time-suggestions.json is indent=1 JSON and is updated in place (30-entry cap). Read run_timings_window for the current window rows.",
  "source_sha": "e32df90",
- "next_category": "reusable dashboard generation",
+ "next_category": "artifact transfer and Pages packaging",
  "categories_order": [
   "dependency installation and caching",
   "Astro documentation generation",
@@ -10,10 +10,10 @@
   "scheduling, concurrency, and avoidable rebuilds"
  ],
  "latest_evaluation": {
-  "evaluated_at": "2026-12-18T02:33:00Z",
-  "worker_run_id": "50209985370",
-  "correlation_id": "50209385909-6375",
-  "category": "dependency installation and caching",
+  "evaluated_at": "2026-12-18T02:53:00Z",
+  "worker_run_id": "50212408533",
+  "correlation_id": "50211637815-6376",
+  "category": "reusable dashboard generation",
   "evidence_run_ids": [
    "50207458803",
    "50207414787",
@@ -33,9 +33,35 @@
    "49864955540"
   ],
   "suggestion_fingerprint": null,
-  "outcome": "complete, not actionable (dependency installation and caching, unchanged verdict); window 50207458803..49864955540 = 16 success runs of the latest 20 completed docs.yml runs (failed 50136919893 and cancelled 50107459559, 50011718059, 50011541257 excluded and disclosed); live gh run list 02:33Z: no queued or in-progress docs run (stale queued 37642403569 from 2026-10-07 outside window); source e32df90 = HEAD = source_sha; docs.yml blob b6ae38c unchanged; window rolled: 50207458803 (push 2e3a921) and 50207414787 (push c9826fe) added, 49798997121 and 49798932164 dropped; Jobs API read for the 2 new runs only, stored rows reused; dependency phase (setup-node + install + setup-go + Playwright install) median 61.5 s (p90 98, n 16) = 9.8 pct of exec median 625.5 s (p90 811); 60 s gate needs about 98 pct of the phase removed; 15 pct gate 93.8 s exceeds the whole phase; cache: root lock hash b43f8e33 reproduces, exact key listed, setup-node post 0-1 s in all window runs = exact-key hit; Playwright browser caching bounded by its 38 s median before restore cost and apt --with-deps (not proposed); Node, npm ci, Go and Playwright are all required by build and media gates; 1321 s Playwright tail (50107372370) and 1988 s exec outlier kept but disclosed (median exec 611 s without it); OPEN #22341 not re-proposed (0 comments, updatedAt 2026-12-09T00:56:44Z); no create_issue; noop; next_category advanced to reusable dashboard generation"
+  "outcome": "complete, not actionable (reusable dashboard generation, unchanged verdict; duplicate of OPEN #22341, 0 comments, updatedAt 2026-12-09T00:56:44Z re-read 02:52Z); window 50207458803..49864955540 = latest 20 completed docs.yml runs (16 success; failed 50136919893 and cancelled 50107459559, 50011718059, 50011541257 excluded and disclosed; re-verified against live gh run list); live run list 02:52Z: no in-progress docs run, only stale queued 37642403569 (2026-10-07, outside window); source e32df90 = HEAD = source_sha; docs.yml blob b6ae38c unchanged; stored run_timings_window rows recomputed (immutable; no new Jobs or log reads): capture median 295.5 s (p90 381, n 16) = 47.2 pct of exec median 625.5 s, not material vs 298.5 s; demo median 2 s; 60 s gate and 15 pct gate 93.8 s need the capture step removed or cut by about 90 pct, which only #22341 addresses; sub-step split unmeasured (job log HTTP 403 DIFC); no create_issue; next_category advanced to artifact transfer and Pages packaging"
  },
  "recent_evaluations": [
+  {
+   "evaluated_at": "2026-12-18T02:53:00Z",
+   "worker_run_id": "50212408533",
+   "correlation_id": "50211637815-6376",
+   "category": "reusable dashboard generation",
+   "evidence_run_ids": [
+    "50207458803",
+    "50207414787",
+    "50179003526",
+    "50161064926",
+    "50150503391",
+    "50123599008",
+    "50120762430",
+    "50117190388",
+    "50107815920",
+    "50107372370",
+    "50058422966",
+    "50058142249",
+    "50011966387",
+    "50011441510",
+    "49983551714",
+    "49864955540"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (reusable dashboard generation, unchanged verdict; duplicate of OPEN #22341, 0 comments, updatedAt 2026-12-09T00:56:44Z re-read 02:52Z); window 50207458803..49864955540 = latest 20 completed docs.yml runs (16 success; failed 50136919893 and cancelled 50107459559, 50011718059, 50011541257 excluded and disclosed; re-verified against live gh run list); live run list 02:52Z: no in-progress docs run, only stale queued 37642403569 (2026-10-07, outside window); source e32df90 = HEAD = source_sha; docs.yml blob b6ae38c unchanged; stored run_timings_window rows recomputed (immutable; no new Jobs or log reads): capture median 295.5 s (p90 381, n 16) = 47.2 pct of exec median 625.5 s, not material vs 298.5 s; demo median 2 s; 60 s gate and 15 pct gate 93.8 s need the capture step removed or cut by about 90 pct, which only #22341 addresses; sub-step split unmeasured (job log HTTP 403 DIFC); no create_issue; next_category advanced to artifact transfer and Pages packaging"
+  },
   {
    "evaluated_at": "2026-12-18T02:33:00Z",
    "worker_run_id": "50209985370",
@@ -272,32 +298,6 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (Astro documentation generation, unchanged verdict); window 50058422966..49485414627 = latest 20 completed docs.yml runs (17 success; cancelled 50011718059, 50011541257 and failed 49726281336 excluded; 4948522922..."
-  },
-  {
-   "evaluated_at": "2026-12-17T17:37:42Z",
-   "worker_run_id": "50114287524",
-   "correlation_id": "50113237239-6349",
-   "category": "reusable dashboard generation",
-   "evidence_run_ids": [
-    "50107372370",
-    "50058422966",
-    "50058142249",
-    "50011966387",
-    "50011441510",
-    "49983551714",
-    "49864955540",
-    "49798997121",
-    "49798932164",
-    "49742052699",
-    "49741296421",
-    "49734913239",
-    "49690785747",
-    "49674903925",
-    "49637862234",
-    "49633148808"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation, verdict unchanged): window 50107372370..49633148808 = latest 20 completed docs.yml runs (16 success; cancelled 50107459559, 50011718059, 50011541257 and failed 49726281336 excluded..."
   }
  ],
  "watch": [
@@ -560,26 +560,22 @@
   "note": "no rate limit or 403 on REST/gh reads this run; job logs not read (403 DIFC history); 4 Jobs API reads for new runs"
  },
  "dashboard_window": {
-  "evaluated_at": "2026-12-18T01:33:42Z",
-  "worker_run_id": "50201512531",
-  "correlation_id": "50200951774-6372",
-  "source_sha": "62cc0ec",
-  "window": "50179003526..49798932164 (16 success)",
+  "evaluated_at": "2026-12-18T02:53:00Z",
+  "worker_run_id": "50212408533",
+  "correlation_id": "50211637815-6376",
+  "source_sha": "e32df90",
+  "window": "50207458803..49864955540 (16 success)",
   "n": 16,
   "capture_s": {
-   "median": 298.5,
+   "median": 295.5,
    "p90": 381
   },
-  "demo_s": {
-   "median": 2,
-   "p90": 2
-  },
   "exec_s": {
-   "median": 658,
+   "median": 625.5,
    "p90": 811
   },
-  "capture_share_exec_median_pct": 45.4,
-  "verdict": "not actionable (unchanged): capture is the only material cost and is covered by OPEN #22341; no new non-duplicate proposal; re-open only if #22341 closes without merge or capture median changes materially"
+  "capture_share_exec_median_pct": 47.2,
+  "verdict": "not actionable (unchanged): capture is the only material cost and is covered by OPEN #22341; no new non-duplicate proposal"
  },
  "run_timings_window": {
   "set_at": "2026-12-18T02:33:00Z",
