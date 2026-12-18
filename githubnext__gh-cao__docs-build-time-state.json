@@ -1,7 +1,7 @@
 {
  "note": "Small state record for the docs-build-time investigator. Read this file first for next_category; it supersedes next_category in the history file. The history file githubnext__gh-cao__docs-build-time-suggestions.json is indent=1 JSON and is updated in place (30-entry cap). Read run_timings_window for the current window rows.",
  "source_sha": "ba2c6f48f6a9091c1056175962b112d2e2ca5de6",
- "next_category": "dependency installation and caching",
+ "next_category": "Astro documentation generation",
  "categories_order": [
   "dependency installation and caching",
   "Astro documentation generation",
@@ -10,10 +10,10 @@
   "scheduling, concurrency, and avoidable rebuilds"
  ],
  "latest_evaluation": {
-  "evaluated_at": "2026-12-18T13:33:50Z",
-  "worker_run_id": "50305342752",
-  "correlation_id": "50304595753-6408",
-  "category": "scheduling, concurrency, and avoidable rebuilds",
+  "evaluated_at": "2026-12-18T13:52:42Z",
+  "worker_run_id": "50308545450",
+  "correlation_id": "50307708669-6409",
+  "category": "dependency installation and caching",
   "evidence_run_ids": [
    "50243125396",
    "50231973263",
@@ -33,37 +33,10 @@
    "50058142249",
    "50011966387"
   ],
-  "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, unchanged verdict); window 50243125396..50011966387 = latest 20 completed docs.yml runs (17 success; failed 50136919893 and cancelled 50107459559, 50011718059 excluded and disclosed); live gh run list at 2026-12-18T13:33:50Z: 30 runs, none queued or in-progress, newest 50243125396 success; HEAD ba2c6f4 = source_sha; docs.yml blob b6ae38c unchanged; all 17 window heads trigger-matched so no avoidable rebuild (only new head since last cycle ba2c6f4 touches build-consumed public/**); stored rows recomputed without new reads: queue median 7 p90 638 (latency only), exec median 640 p90 786; 60 s and 15 pct (96 s) gates unmet even at zero queue; cancel-in-progress re-rejected (freshness and deploy safety); same-commit schedule 50231973263 (c891674) is the intentional daily synthetic-date refresh, not avoidable; OPEN #22341 not re-proposed; no create_issue; noop; next_category advanced to dependency installation and caching",
+  "outcome": "complete, not actionable (dependency installation and caching, unchanged verdict); window 50243125396..50011966387 = latest 20 completed docs.yml runs (17 success; failed 50136919893 and cancelled 50107459559, 50011718059 excluded and disclosed); live gh run list at 2026-12-18T13:52:42Z: 30 runs, none queued or in-progress, newest 50243125396 success; HEAD ba2c6f4 = source_sha; docs.yml blob b6ae38c unchanged; stored immutable rows recomputed without new job reads: dependency phase (setup-node+install+post+setup-go+Playwright) median 61 s p90 98 = 9.5 pct of exec median 640 s (p90 786); install 12, setup-go 9, Playwright 38 (p90 72), setup-node 3; 60 s gate needs the whole phase removed (unmet even at 100 pct removal of 61 s); 15 pct gate 96 s unmet; cache key node-cache-Linux-x64-npm-b43f8e33 reproduced from root package-lock.json and present live (lastAccessed 13:43Z), setup-node post-step 0-1 s in all 17 rows consistent with exact hits; Playwright 1321-1467 s tails are unobservable (job logs 403 DIFC) and do not drive the median; no open issue covers dependency caching; no create_issue; noop; next_category advanced to Astro documentation generation",
   "suggestion_fingerprint": null
  },
  "recent_evaluations": [
-  {
-   "evaluated_at": "2026-12-18T09:53:00Z",
-   "worker_run_id": "50269677745",
-   "correlation_id": "50268936904-6397",
-   "category": "artifact transfer and Pages packaging",
-   "evidence_run_ids": [
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526",
-    "50161064926",
-    "50150503391",
-    "50123599008",
-    "50120762430",
-    "50117190388",
-    "50107815920",
-    "50107372370",
-    "50058422966",
-    "50058142249",
-    "50011966387"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict); window 50243125396..50011966387 = latest 20 completed docs.yml runs (17 success; failed 50136919893 and cancelled 50107459559, 50011718059 excluded and disclosed); live checks 09:52Z: gh run list shows no queued or in-progress docs run; HEAD ba2c6f4 = source_sha; Jobs API for 50243125396 gives handoff 4 s (stored 7 s; row left unchanged, recomputed summary identical); removable median 9 s (p90 13) = 1.4 pct of exec median 640 s; with evidence upload median 20 s (p90 23) = 3.1 pct; 60 s and 15 pct (96 s) gates unmet; no create_issue; noop; next_category advanced to scheduling, concurrency, and avoidable rebuilds"
-  },
   {
    "evaluated_at": "2026-12-18T10:19:03Z",
    "worker_run_id": "50273893799",
@@ -303,6 +276,33 @@
    ],
    "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, unchanged verdict); window 50243125396..50011966387 = latest 20 completed docs.yml runs (17 success; failed 50136919893 and cancelled 50107459559, 50011718059 excluded and disclosed); live gh run list at 2026-12-18T13:33:50Z: 30 runs, none queued or in-progress, newest 50243125396 success; HEAD ba2c6f4 = source_sha; docs.yml blob b6ae38c unchanged; all 17 window heads trigger-matched so no avoidable rebuild (only new head since last cycle ba2c6f4 touches build-consumed public/**); stored rows recomputed without new reads: queue median 7 p90 638 (latency only), exec median 640 p90 786; 60 s and 15 pct (96 s) gates unmet even at zero queue; cancel-in-progress re-rejected (freshness and deploy safety); same-commit schedule 50231973263 (c891674) is the intentional daily synthetic-date refresh, not avoidable; OPEN #22341 not re-proposed; no create_issue; noop; next_category advanced to dependency installation and caching",
    "suggestion_fingerprint": null
+  },
+  {
+   "evaluated_at": "2026-12-18T13:52:42Z",
+   "worker_run_id": "50308545450",
+   "correlation_id": "50307708669-6409",
+   "category": "dependency installation and caching",
+   "evidence_run_ids": [
+    "50243125396",
+    "50231973263",
+    "50225603276",
+    "50225370334",
+    "50207458803",
+    "50207414787",
+    "50179003526",
+    "50161064926",
+    "50150503391",
+    "50123599008",
+    "50120762430",
+    "50117190388",
+    "50107815920",
+    "50107372370",
+    "50058422966",
+    "50058142249",
+    "50011966387"
+   ],
+   "outcome": "complete, not actionable (dependency installation and caching, unchanged verdict); window 50243125396..50011966387 = latest 20 completed docs.yml runs (17 success; failed 50136919893 and cancelled 50107459559, 50011718059 excluded and disclosed); live gh run list at 2026-12-18T13:52:42Z: 30 runs, none queued or in-progress, newest 50243125396 success; HEAD ba2c6f4 = source_sha; docs.yml blob b6ae38c unchanged; stored immutable rows recomputed without new job reads: dependency phase (setup-node+install+post+setup-go+Playwright) median 61 s p90 98 = 9.5 pct of exec median 640 s (p90 786); install 12, setup-go 9, Playwright 38 (p90 72), setup-node 3; 60 s gate needs the whole phase removed (unmet even at 100 pct removal of 61 s); 15 pct gate 96 s unmet; cache key node-cache-Linux-x64-npm-b43f8e33 reproduced from root package-lock.json and present live (lastAccessed 13:43Z), setup-node post-step 0-1 s in all 17 rows consistent with exact hits; Playwright 1321-1467 s tails are unobservable (job logs 403 DIFC) and do not drive the median; no open issue covers dependency caching; no create_issue; noop; next_category advanced to Astro documentation generation",
+   "suggestion_fingerprint": null
   }
  ],
  "watch": [
@@ -351,11 +351,11 @@
  },
  "compaction_note": "recent_evaluations capped at 10; full history is in githubnext__gh-cao__docs-build-time-suggestions.json (capped at 30)",
  "dependency_last_checked": {
-  "evaluated_at": "2026-12-18T12:20:00Z",
-  "worker_run_id": "50293458071",
-  "correlation_id": "50292775843-6404",
+  "evaluated_at": "2026-12-18T13:52:42Z",
+  "worker_run_id": "50308545450",
+  "correlation_id": "50307708669-6409",
   "source_sha": "ba2c6f4",
-  "verdict": "not actionable (unchanged): 17-success window identical to 10:36Z, 08:54Z and 07:20Z; dependency phase median 61 s = 9.5 pct of exec median 640 s; 60 s gate needs whole phase removed; 15 pct gate 96 s unmet"
+  "verdict": "not actionable (unchanged): 17-success window; dependency phase median 61 s = 9.5 pct of exec median 640 s; 60 s and 96 s (15 pct) gates unmet even at total phase removal; cache key b43f8e33 live"
  },
  "astro_category_last_checked": {
   "evaluated_at": "2026-12-18T12:37:00Z",
