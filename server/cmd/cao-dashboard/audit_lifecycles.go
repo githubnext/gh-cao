@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"os"
 	"os/signal"
 	"syscall"
@@ -57,6 +58,16 @@ func lifecycleOutcome(result auditlifecycle.Result, scanErr error) error {
 	return nil
 }
 
+// reportLifecycleResult preserves the scan evidence even on failure. A write
+// failure takes precedence over the scan outcome because the report was lost.
+func reportLifecycleResult(out io.Writer, result auditlifecycle.Result, scanErr error) error {
+	if err := json.NewEncoder(out).Encode(result); err != nil {
+		auditLifecyclesLog.Printf("audit lifecycle result write failed")
+		return errors.New("audit lifecycle scan could not write its operational result")
+	}
+	return lifecycleOutcome(result, scanErr)
+}
+
 func newAuditLifecyclesCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "lifecycles",
@@ -83,10 +94,7 @@ func newAuditLifecyclesCommand() *cobra.Command {
 		}
 		defer func() { _ = closeStore() }()
 		result, scanErr := auditlifecycle.Scan(ctx, store, options)
-		if err := json.NewEncoder(cmd.OutOrStdout()).Encode(result); err != nil {
-			return errors.New("audit lifecycle scan could not write its operational result")
-		}
-		return lifecycleOutcome(result, scanErr)
+		return reportLifecycleResult(cmd.OutOrStdout(), result, scanErr)
 	}
 	return cmd
 }
