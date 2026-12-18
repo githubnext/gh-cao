@@ -126,6 +126,25 @@ Compact fallback metadata without `aw_session.jsonl`, legacy pre-session raw
 logs, and standalone custom-grader artifacts outside `usage` SHALL NOT be
 hydrated.
 
+Local hydration SHALL project each repository's retained in-window runs in
+bounded chunks through the shared native projection and SHALL run canonical
+convergence once across all chunks of that repository before publishing one
+atomic snapshot. Each chunk SHALL carry at most 32 MiB of serialized envelopes
+and 32 MiB of raw artifact data, except that a single run is never split. One
+run SHALL NOT exceed 32 MiB of serialized envelopes or 32 MiB of artifact data,
+and one artifact file SHALL NOT exceed 16 MiB. Chunks SHALL preserve
+repository-wide envelope positions so that payload references are identical to
+those of unchunked projection. Each chunk SHALL accept at most 128 MiB of source
+input. Before retaining a chunk, projection SHALL enforce a cumulative ceiling
+of 1,000,000 projected rows and 512 MiB of estimated projected bytes across the
+repository. Convergence SHALL emit at most 256 MiB of encoded rows regardless of
+chunk count. Each chunk projection and the convergence step SHALL run under its
+own 30-second deadline, subject to the caller's context. A run or artifact over
+its bound, a repository over a cumulative ceiling, or an expired deadline SHALL
+fail hydration without publishing a partial snapshot. The `--count` option
+bounds only recent-run discovery and per-pass artifact acquisition; it SHALL NOT
+limit which retained in-window runs are hydrated.
+
 A disposable staging directory MAY contain either a single-workflow layout
 (`run-<id>`) or a multi-workflow layout (`repo-*/workflow-*/run-<id>`). The
 collector SHALL index staging run directories at both layouts, with a bounded
