@@ -22,7 +22,7 @@ var regexpStableVersion = regexp.MustCompile(`^v[0-9]+\.[0-9]+\.[0-9]+$`)
 var nativeRuntimeResources = []string{
 	"dashboard", ".github/workflows/shared/value-acquisition.mjs", ".github/workflows/shared/actions-log.mjs", ".github/actions/setup-gh-aw",
 	".github/cao/instructions.md", ".github/cao/instructions",
-	".github/workflows/shared/control.md", ".github/workflows/shared/review-bundle.md",
+	".github/workflows/shared/control.md", ".github/workflows/shared/control-dispatch-telemetry.md", ".github/workflows/shared/review-bundle.md",
 	".github/workflows/shared/operation.md",
 }
 
@@ -31,6 +31,7 @@ var nativeRuntimeRequiredFiles = []string{
 	"dashboard/site/package.json", "dashboard/report/configure-site.mjs",
 	".github/workflows/shared/value-acquisition.mjs",
 	".github/workflows/shared/control.md",
+	".github/workflows/shared/control-dispatch-telemetry.md",
 	".github/workflows/shared/operation.md",
 	".github/workflows/shared/review-bundle.md",
 }

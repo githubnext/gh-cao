@@ -5,28 +5,6 @@ intent: Maximize dashboard Lighthouse performance one trace-backed, non-repeatin
 on:
   bots: ["github-actions[bot]", "cao-githubnext-gh-aw-cao-write[bot]"]
   workflow_dispatch:
-    inputs:
-      target_repo:
-        required: true
-        type: string
-      safe_output_repo:
-        required: true
-        type: string
-      max_repos:
-        type: number
-      rollout_percent:
-        type: number
-      safe_output_mode:
-        required: true
-        type: string
-      correlation_id:
-        type: string
-      central_repo:
-        type: string
-      control_plane_run_url:
-        type: string
-      batch_label:
-        type: string
   skip-if-match: 'is:pr is:open "gh-aw-workflow-id: self-care-dashboard-performance" in:body'
   permissions:
     contents: read
@@ -38,15 +16,13 @@ checkout:
   current: true
 
 env:
-  GH_AW_SAFE_OUTPUT_MODE: ${{ inputs.safe_output_mode || 'review' }}
-  REVIEW_OUTPUT_REPO: ${{ inputs.safe_output_repo || github.repository }}
-  SAFE_OUTPUT_REPO: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}
-  TARGET_REPO: ${{ inputs.target_repo || '' }}
+  SAFE_OUTPUT_REPO: ${{ github.repository }}
+  TARGET_REPO: ${{ github.repository }}
 
 jobs:
   pre-activation:
     outputs:
-      cao_authorized: ${{ steps.cao_admission.outputs.authorized == 'true' && steps.cao_precompute.outputs.authorized == 'true' }}
+      cao_authorized: ${{ steps.cao_admission.outputs.authorized == 'true' && steps.cao_precompute.outputs.authorized == 'true' && steps.cao_precompute.outputs.safe_output_mode == 'live' }}
       cao_reason: ${{ steps.cao_precompute.outputs.reason || steps.cao_admission.outputs.reason }}
 
 if: needs.pre_activation.outputs.cao_authorized == 'true'
@@ -58,7 +34,7 @@ imports:
       role: worker
       worker: dashboard-performance
       self_campaign: true
-      read_repository: ${{ inputs.target_repo }}
+      read_repository: ${{ github.repository }}
       read_actions: read
       read_contents: read
       read_pull_requests: read
@@ -77,11 +53,10 @@ max-ai-credits: 400
 max-daily-ai-credits: -1
 timeout-minutes: 30
 concurrency:
-  group: "${{ github.workflow }}-${{ inputs.target_repo }}"
+  group: "${{ github.workflow }}"
   job-discriminator: ${{ github.run_id }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 tracker-id: self-care-dashboard-performance
-run-name: "SelfCare dashboard performance · ${{ inputs.target_repo }} · ${{ inputs.safe_output_mode || 'review' }}"
 runtimes:
   node:
     version: "24"
@@ -93,6 +68,10 @@ network:
     - chrome
     - playwright
 tools:
+  work-queue:
+    require-assignment: true
+    worker: true
+    allow-submit: false
   github:
     mode: gh-proxy
     min-integrity: approved
@@ -104,7 +83,7 @@ tools:
     - "*"
 safe-outputs:
   create-pull-request:
-    target-repo: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}
+    target-repo: ${{ github.repository }}
     title-prefix: "[self-care:dashboard-performance] "
     labels: [self-care, self-care:dashboard-performance]
     draft: true
@@ -126,28 +105,17 @@ safe-outputs:
       - "self-care-dashboard-performance-evidence/**"
     defaults:
       if-no-files: ignore
-steps:
-  - name: Emit noop for unsupported dashboard performance dispatch
-    if: ${{ inputs.target_repo != 'githubnext/gh-cao' || (inputs.safe_output_mode || 'review') != 'live' }}
-    run: |
-      printf '%s\n' \
-        '{"type":"noop","message":"Dashboard performance runs only in live mode for githubnext/gh-cao."}' \
-        >> "$GH_AW_SAFE_OUTPUTS"
 pre-agent-steps:
   - name: Install dashboard dependencies
-    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
     run: npm ci --prefix dashboard/site --ignore-scripts
   - name: Cache Chromium
-    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
     uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
     with:
       path: ~/.cache/ms-playwright
       key: ${{ runner.os }}-${{ runner.arch }}-playwright-${{ hashFiles('dashboard/site/package-lock.json') }}-chromium
   - name: Install Chromium
-    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
     run: npm exec --prefix dashboard/site -- playwright install --with-deps chromium
   - name: Collect baseline performance evidence
-    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
     run: |
       set +e
       evidence_root="$GITHUB_WORKSPACE/self-care-dashboard-performance-evidence"
@@ -201,7 +169,7 @@ Require the selected metric or audit to improve, the performance budget suite to
 
 Call `upload_artifact` once with path `${{ github.workspace }}/self-care-dashboard-performance-evidence` before the final result whenever evidence files exist. Do not pass `name`; the tool schema does not accept it.
 
-If the selected source-level fix is focused, before/after evidence proves improvement, and every validation passes, call `create_pull_request` exactly once. Provide only the unprefixed subject; the configured `title-prefix` is added automatically, so do not repeat it or add a semantically equivalent category prefix. Begin the body directly with a concise executive summary, then state `**Action:** Review and merge this draft after confirming the named metric and all three persona budgets in CI.` Keep critical evidence visible, put verbose Lighthouse and trace detail in `<details>`, and include a `### Control Plane` section with correlation ID `${{ inputs.correlation_id }}`, central repository `${{ inputs.central_repo }}`, and control plane run `${{ inputs.control_plane_run_url }}`.
+If the selected source-level fix is focused, before/after evidence proves improvement, and every validation passes, call `create_pull_request` exactly once. Provide only the unprefixed subject; the configured `title-prefix` is added automatically, so do not repeat it or add a semantically equivalent category prefix. Begin the body directly with a concise executive summary, then state `**Action:** Review and merge this draft after confirming the named metric and all three persona budgets in CI.` Keep critical evidence visible and put verbose Lighthouse and trace detail in `<details>`.
 
 Call `noop` exactly once after updating memory when no actionable non-duplicate candidate exists, the change boundary cannot contain the fix, improvement is not measurable, a persona regresses, or validation fails. Never finish with only a textual response.
 

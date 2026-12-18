@@ -5,28 +5,6 @@ intent: Keep the data acquisition audit accurate as repository collection paths 
 on:
   bots: ["github-actions[bot]", "cao-githubnext-gh-aw-cao-write[bot]"]
   workflow_dispatch:
-    inputs:
-      target_repo:
-        required: true
-        type: string
-      safe_output_repo:
-        required: true
-        type: string
-      max_repos:
-        type: number
-      rollout_percent:
-        type: number
-      safe_output_mode:
-        required: true
-        type: string
-      correlation_id:
-        type: string
-      central_repo:
-        type: string
-      control_plane_run_url:
-        type: string
-      batch_label:
-        type: string
   skip-if-match: 'is:pr is:open "gh-aw-workflow-id: self-care-data-acquisition-audit" in:body'
   permissions:
     contents: read
@@ -38,15 +16,13 @@ checkout:
   current: true
 
 env:
-  GH_AW_SAFE_OUTPUT_MODE: ${{ inputs.safe_output_mode || 'review' }}
-  REVIEW_OUTPUT_REPO: ${{ inputs.safe_output_repo || github.repository }}
-  SAFE_OUTPUT_REPO: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}
-  TARGET_REPO: ${{ inputs.target_repo || '' }}
+  SAFE_OUTPUT_REPO: ${{ github.repository }}
+  TARGET_REPO: ${{ github.repository }}
 
 jobs:
   pre-activation:
     outputs:
-      cao_authorized: ${{ steps.cao_admission.outputs.authorized == 'true' && steps.cao_precompute.outputs.authorized == 'true' }}
+      cao_authorized: ${{ steps.cao_admission.outputs.authorized == 'true' && steps.cao_precompute.outputs.authorized == 'true' && steps.cao_precompute.outputs.safe_output_mode == 'live' }}
       cao_reason: ${{ steps.cao_precompute.outputs.reason || steps.cao_admission.outputs.reason }}
 
 if: needs.pre_activation.outputs.cao_authorized == 'true'
@@ -58,7 +34,7 @@ imports:
       role: worker
       worker: data-acquisition-audit
       self_campaign: true
-      read_repository: ${{ inputs.target_repo }}
+      read_repository: ${{ github.repository }}
       read_actions: read
       read_contents: read
       read_pull_requests: read
@@ -69,23 +45,26 @@ permissions:
   pull-requests: read
   copilot-requests: write
 concurrency:
-  group: "${{ github.workflow }}-${{ inputs.target_repo }}"
+  group: "${{ github.workflow }}"
   job-discriminator: ${{ github.run_id }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 strict: true
 max-ai-credits: 300
 max-daily-ai-credits: -1
 timeout-minutes: 20
 tracker-id: self-care-data-acquisition-audit
-run-name: "SelfCare data acquisition audit · ${{ inputs.target_repo }} · ${{ inputs.safe_output_mode || 'review' }}"
 tools:
+  work-queue:
+    require-assignment: true
+    worker: true
+    allow-submit: false
   github:
     mode: gh-proxy
   bash:
     - "*"
 safe-outputs:
   create-pull-request:
-    target-repo: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}
+    target-repo: ${{ github.repository }}
     title-prefix: "[data-acquisition-audit] "
     draft: true
     max: 1
@@ -124,7 +103,7 @@ Re-audit the target repository and update `specs/data-acquisition-audit.md` only
 - Do not change runtime code, workflow files, generated locks, policy, documentation outside this specification and its refresh ledger, or credentials.
 - Never print or copy secret values while investigating.
 
-Review the final diff and run `git diff --check`. If the audit remains materially accurate, call `noop` with a short reason and do not create a pull request. Otherwise, call `create_pull_request` exactly once with a concise draft PR describing the changed findings and validation. Include a `### Control Plane` section with correlation ID `${{ inputs.correlation_id }}`, central repository `${{ inputs.central_repo }}`, and control plane run `${{ inputs.control_plane_run_url }}`.
+Review the final diff and run `git diff --check`. If the audit remains materially accurate, call `noop` with a short reason and do not create a pull request. Otherwise, call `create_pull_request` exactly once with a concise draft PR describing the changed findings and validation.
 
 Provide only the unprefixed subject as the safe-output title. The configured `title-prefix` is added automatically; do not repeat it or add a semantically equivalent category prefix.
 

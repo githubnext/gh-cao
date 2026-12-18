@@ -263,6 +263,14 @@ test("compiled self-campaign jobs select the workflow token rather than configur
     for (const job of [lock.jobs.agent, lock.jobs.safe_outputs]) {
       const checkouts = job?.steps?.filter(step => step.uses?.startsWith("actions/checkout@")) ?? [];
       for (const checkout of checkouts) {
+        if (checkout.with.repository === "github/gh-aw") {
+          // Locks compiled by a gh-aw development build fetch its public actions folder without credentials.
+          assert.match(checkout.name, /^(?:Checkout|Restore) actions folder$/, name);
+          assert.match(checkout.with["sparse-checkout"], /^actions(?:\/setup)?$/m, name);
+          assert.equal(checkout.with.token, undefined, name);
+          assert.equal(checkout.with["persist-credentials"], false, name);
+          continue;
+        }
         assert.equal(checkout.with.repository, undefined, name);
         assert.equal(checkout.with.token, "${{ github.token }}", name);
       }

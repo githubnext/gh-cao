@@ -16,6 +16,50 @@ function workflowConfig(name, directory = workflowsDirectory) {
   return parse(frontmatter);
 }
 
+const dispatcherTelemetrySteps = ["Download CAO dispatcher precompute artifact", "Emit control-plane dispatcher telemetry"];
+
+function isSelfCareQueueWorker(sourceName, directory = workflowsDirectory) {
+  return workflowConfig(sourceName, directory).tools?.["work-queue"]?.worker === true;
+}
+
+function assertSelfCareQueueDispatcherLock(lockName, generated) {
+  for (const step of dispatcherTelemetrySteps) {
+    assert.doesNotMatch(generated, new RegExp(`name: ${step}`), `${lockName} must not emit CAO dispatcher telemetry`);
+  }
+  assert.match(generated, /GH_AW_WORK_QUEUE_ROLE: "dispatcher"/, lockName);
+  assert.match(generated, /GH_AW_WORK_QUEUE_DISPATCH_BUDGET: "22"/, lockName);
+  assert.match(generated, /work-queue step controls/, lockName);
+}
+
+function assertSelfCareQueueWorkerLock(lockName, generated) {
+  assert.match(generated, /^  SAFE_OUTPUT_REPO: \$\{\{ github\.repository \}\}$/m, lockName);
+  assert.doesNotMatch(generated, /SAFE_OUTPUT_REPO:.*inputs\.target_repo/, lockName);
+  assert.doesNotMatch(generated, /GH_AW_SAFE_OUTPUT_MODE: \$\{\{ inputs\.safe_output_mode/, lockName);
+  assert.match(generated, /GH_AW_WORK_QUEUE_ROLE: "worker"/, lockName);
+  assert.match(generated, /work-queue step finish/, lockName);
+  for (const step of dispatcherTelemetrySteps) {
+    assert.doesNotMatch(generated, new RegExp(`name: ${step}`), lockName);
+  }
+}
+
+test("SelfCare locks run through the repository work queue", () => {
+  const sourceNames = readdirSync(workflowsDirectory).filter((name) => name.endsWith(".md")).sort();
+  const queueWorkers = sourceNames.filter((name) => isSelfCareQueueWorker(name));
+
+  assert.deepEqual(queueWorkers, sourceNames.filter((name) => /^self-care-.+\.md$/.test(name)));
+  assert.equal(queueWorkers.length, 22);
+  assert.equal(workflowConfig("self-care.md").tools["work-queue"], true);
+  assertSelfCareQueueDispatcherLock("self-care.lock.yml", workflow("self-care.lock.yml"));
+  for (const sourceName of queueWorkers) {
+    const lockName = sourceName.replace(/\.md$/, ".lock.yml");
+    assertSelfCareQueueWorkerLock(lockName, workflow(lockName));
+  }
+  for (const sourceName of sourceNames.filter((name) => !/^self-care(?:-.+)?\.md$/.test(name))) {
+    const lockName = sourceName.replace(/\.md$/, ".lock.yml");
+    assert.doesNotMatch(workflow(lockName), /GH_AW_WORK_QUEUE_ROLE/, `${lockName} must not join the work queue`);
+  }
+});
+
 test("compiled workflow expressions do not contain HTML-escaped operators", () => {
   const lockNames = readdirSync(workflowsDirectory).filter((name) => name.endsWith(".lock.yml"));
 
@@ -157,6 +201,10 @@ test("clean-room compilation emits the expected GitHub Actions settings", { time
       assert.match(generated, /rollout_percent:\n\s+default: 100\n\s+type: number/);
       assert.match(generated, /timeout-minutes: 15/);
       assert.match(generated, /cancel-in-progress: true/);
+      if (lockName === "self-care.lock.yml") {
+        assertSelfCareQueueDispatcherLock(lockName, generated);
+        continue;
+      }
       const jobs = generatedJobs(generated);
       const agent = jobs.get("agent").block;
       const safeOutputs = jobs.get("safe_outputs").block;
@@ -171,13 +219,17 @@ test("clean-room compilation emits the expected GitHub Actions settings", { time
       assert.match(safeOutputs, /otlp\.logSpan\('central-agentic-ops\.dispatcher'/);
     }
 
-    for (const { lockName, campaignName, workerName } of controlContracts.filter(({ role }) => role === "worker")) {
+    for (const { sourceName, lockName, campaignName, workerName } of controlContracts.filter(({ role }) => role === "worker")) {
       const generated = workflow(lockName, generatedDirectory);
       assert.match(generated, new RegExp(`CAO_CAMPAIGN: ${campaignName}`));
       assert.match(generated, /CAO_ROLE: worker/);
       assert.match(generated, new RegExp(`CAO_WORKER: ${workerName}`));
-      assert.match(generated, /GH_AW_SAFE_OUTPUT_MODE: \$\{\{ inputs\.safe_output_mode \|\| 'review' \}\}/);
-      assert.match(generated, /SAFE_OUTPUT_REPO:.*safe_output_mode.*'review'.*safe_output_repo.*github\.repository.*inputs\.target_repo/);
+      if (isSelfCareQueueWorker(sourceName, generatedDirectory)) {
+        assertSelfCareQueueWorkerLock(lockName, generated);
+      } else {
+        assert.match(generated, /GH_AW_SAFE_OUTPUT_MODE: \$\{\{ inputs\.safe_output_mode \|\| 'review' \}\}/);
+        assert.match(generated, /SAFE_OUTPUT_REPO:.*safe_output_mode.*'review'.*safe_output_repo.*github\.repository.*inputs\.target_repo/);
+      }
       assert.match(generated, /CAO_REQUESTED_ROLLOUT_PERCENT: \$\{\{ inputs\.rollout_percent \|\| '' \}\}/);
       assert.match(generated, /GH_AW_SAFE_OUTPUTS_CONFIG:/);
     }

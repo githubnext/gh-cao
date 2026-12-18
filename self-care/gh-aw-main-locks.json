@@ -1,6 +1,27 @@
 {
   "workflows": {
-    "self-care-dashboard-debug-logging": "eb553b7221152c88ae4bc9bb757b37da3012c6e0",
-    "self-care-server-go-logging": "eb553b7221152c88ae4bc9bb757b37da3012c6e0"
+    "self-care-accessibility-checker": "489a0756b81b26fc1587b31faefed68ed027fc3d",
+    "self-care-agent-discoverability": "489a0756b81b26fc1587b31faefed68ed027fc3d",
+    "self-care-calesi-design-principles": "489a0756b81b26fc1587b31faefed68ed027fc3d",
+    "self-care-cli-consistency": "489a0756b81b26fc1587b31faefed68ed027fc3d",
+    "self-care-code-improvement": "489a0756b81b26fc1587b31faefed68ed027fc3d",
+    "self-care-dashboard-data-schema": "489a0756b81b26fc1587b31faefed68ed027fc3d",
+    "self-care-dashboard-debug-logging": "489a0756b81b26fc1587b31faefed68ed027fc3d",
+    "self-care-dashboard-language-refactor": "489a0756b81b26fc1587b31faefed68ed027fc3d",
+    "self-care-dashboard-performance": "489a0756b81b26fc1587b31faefed68ed027fc3d",
+    "self-care-dashboard-review": "489a0756b81b26fc1587b31faefed68ed027fc3d",
+    "self-care-data-acquisition-audit": "489a0756b81b26fc1587b31faefed68ed027fc3d",
+    "self-care-database-architecture": "489a0756b81b26fc1587b31faefed68ed027fc3d",
+    "self-care-docs-build-time-investigator": "489a0756b81b26fc1587b31faefed68ed027fc3d",
+    "self-care-docs-maintainer": "489a0756b81b26fc1587b31faefed68ed027fc3d",
+    "self-care-documentation-discoverability": "489a0756b81b26fc1587b31faefed68ed027fc3d",
+    "self-care-glossary": "489a0756b81b26fc1587b31faefed68ed027fc3d",
+    "self-care-pages-health": "489a0756b81b26fc1587b31faefed68ed027fc3d",
+    "self-care-primer-brand-checker": "489a0756b81b26fc1587b31faefed68ed027fc3d",
+    "self-care-reactive-ui-expert": "489a0756b81b26fc1587b31faefed68ed027fc3d",
+    "self-care-server-go-logging": "489a0756b81b26fc1587b31faefed68ed027fc3d",
+    "self-care-server-soc2": "489a0756b81b26fc1587b31faefed68ed027fc3d",
+    "self-care-specs-maintainer": "489a0756b81b26fc1587b31faefed68ed027fc3d",
+    "self-care": "489a0756b81b26fc1587b31faefed68ed027fc3d"
   }
 }

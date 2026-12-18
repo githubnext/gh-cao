@@ -74,13 +74,33 @@ test("ownership, provenance, and workflow identity fail closed", () => {
 });
 
 test("orchestrators emit dedicated bounded dispatcher telemetry", () => {
-  const control = workflow("shared/control.md");
+  const control = workflow("shared/control-dispatch-telemetry.md");
+  const sharedControl = parse(/^---\n([\s\S]*?)\n---/.exec(workflow("shared/control.md"))[1]);
   const configuration = readFileSync(join(root, "docs", "configuration.md"), "utf8");
   const operations = readFileSync(join(root, "docs", "operations.md"), "utf8");
   const campaignSkill = caoTaskGuide("operations");
 
   assert.match(control, /safe-outputs:[\s\S]*?steps:[\s\S]*?Emit control-plane dispatcher telemetry/);
   assert.doesNotMatch(control, /^post-steps:/m);
+  assert.equal(sharedControl["safe-outputs"]?.steps, undefined);
+  assert.doesNotMatch(workflow("shared/control.md"), /^post-steps:/m);
+  const directDispatchOrchestrators = readdirSync(workflowsDirectory)
+    .filter((name) => name.endsWith(".md"))
+    .map((name) => [name, workflow(name)])
+    .filter(([, source]) => /^\s+role: orchestrator$/m.test(source) && /^  dispatch-workflow:/m.test(source));
+  assert.equal(directDispatchOrchestrators.length, 14);
+  for (const [name, source] of directDispatchOrchestrators) {
+    const { imports } = parse(/^---\n([\s\S]*?)\n---/.exec(source)[1]);
+    const first = typeof imports[0] === "string" ? imports[0] : imports[0].uses;
+    if (name === "self-care.md") {
+      assert.ok(
+        imports.every((entry) => (typeof entry === "string" ? entry : entry.uses) !== "shared/control-dispatch-telemetry.md"),
+        name,
+      );
+    } else {
+      assert.equal(first, "shared/control-dispatch-telemetry.md", name);
+    }
+  }
   assert.match(control, /github\.job == 'safe_outputs' && env\.CAO_ROLE == 'orchestrator'/);
   assert.match(control, /steps\.cao_dispatcher_precompute_download\.outcome == 'success'/);
   assert.match(control, /GH_AW_AGENT_OUTPUT: \$\{\{ steps\.setup-agent-output-env\.outputs\.GH_AW_AGENT_OUTPUT \}\}/);
@@ -103,7 +123,8 @@ test("orchestrators emit dedicated bounded dispatcher telemetry", () => {
   assert.match(configuration, /Installed Central Agentic Ops campaigns do not include these optional provider files by default/);
   assert.match(operations, /`central-agentic-ops\.dispatcher\.run` span/);
   assert.match(operations, /`requested` status records dispatch intent before safe-output handlers call the GitHub API/);
-  assert.match(campaignSkill, /inherits the dedicated `central-agentic-ops\.dispatcher\.run` OTEL span from `shared\/control\.md`/);
+  assert.match(campaignSkill, /imports `shared\/control-dispatch-telemetry\.md` first and inherits the dedicated `central-agentic-ops\.dispatcher\.run` OTEL span from it/);
+  assert.match(campaignSkill, /Work-queue producers do not import it/);
   assert.match(campaignSkill, /configure OTLP exporters only/);
 });
 
@@ -123,7 +144,7 @@ test("orchestrators dispatch workers only through safe-output tools", () => {
 });
 
 test("dispatcher telemetry preserves aggregate intent without mutating safe outputs", async (t) => {
-  const frontmatter = /^---\n([\s\S]*?)\n---/.exec(workflow("shared/control.md"))[1];
+  const frontmatter = /^---\n([\s\S]*?)\n---/.exec(workflow("shared/control-dispatch-telemetry.md"))[1];
   const config = parse(frontmatter);
   const script = config["safe-outputs"].steps.find(({ name }) => name === "Emit control-plane dispatcher telemetry").with.script;
   const precompute = {
@@ -248,6 +269,36 @@ test("every worker uses the standard dispatch envelope and safe mode vocabulary"
     assert.match(source, new RegExp(`campaign: ${campaignName}`));
     assert.match(source, /role: worker/);
     assert.match(source, new RegExp(`worker: ${workerName}`));
+    assert.doesNotMatch(source, /^      preview_only:/m);
+    assert.doesNotMatch(source, /^\s+staged:/m);
+    assert.doesNotMatch(source, /safe_output_mode == 'private'/);
+    assert.doesNotMatch(source, /vars\.CENTRAL_AGENTIC_OPS_/);
+
+    const config = parse(/^---\n([\s\S]*?)\n---/.exec(source)[1]);
+    if (config.tools?.["work-queue"]?.worker === true) {
+      assert.equal(campaignName, "self-care", name);
+      assert.equal(config.on.workflow_dispatch, null, `${name} must not declare workflow_dispatch inputs`);
+      assert.deepEqual(
+        config.env,
+        { SAFE_OUTPUT_REPO: "${{ github.repository }}", TARGET_REPO: "${{ github.repository }}" },
+        name,
+      );
+      assert.deepEqual(
+        config.tools["work-queue"],
+        { "require-assignment": true, worker: true, "allow-submit": false },
+        name,
+      );
+      assert.equal(Object.keys(config.tools)[0], "work-queue", name);
+      const targetRepos = source.match(/^\s+target-repo:.*$/gm) || [];
+      assert.ok(targetRepos.length > 0, `${name} must declare safe-output target repositories`);
+      for (const line of targetRepos) {
+        assert.equal(line.trim(), "target-repo: ${{ github.repository }}", name);
+      }
+      assert.doesNotMatch(source, /inputs\.[a-z_]/, name);
+      continue;
+    }
+    assert.notEqual(campaignName, "self-care", `${name} must be a work-queue worker`);
+
     for (const input of [
       "target_repo",
       "safe_output_repo",
@@ -264,10 +315,6 @@ test("every worker uses the standard dispatch envelope and safe mode vocabulary"
       `${name} must require an explicit safe_output_mode`,
     );
 
-    assert.doesNotMatch(source, /^      preview_only:/m);
-    assert.doesNotMatch(source, /^\s+staged:/m);
-    assert.doesNotMatch(source, /safe_output_mode == 'private'/);
-    assert.doesNotMatch(source, /vars\.CENTRAL_AGENTIC_OPS_/);
     assert.match(source, /GH_AW_SAFE_OUTPUT_MODE: \$\{\{ inputs\.safe_output_mode \|\| 'review' \}\}/);
     assert.match(source, /SAFE_OUTPUT_REPO:.*safe_output_mode.*'review'.*safe_output_repo.*github\.repository.*target_repo/);
 

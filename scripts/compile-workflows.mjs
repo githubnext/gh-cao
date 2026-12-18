@@ -3,7 +3,8 @@
 // SelfCare gh-aw-main allowlist. When the allowlist is empty, this invokes
 // directory mode unchanged so maintenance and slash-command workflows are
 // regenerated alongside locks. When allowlisted SelfCare workflows exist,
-// mixed-mode compilation targets only release-pinned workflow files (lock-only).
+// mixed-mode compilation targets only release-pinned workflow files (lock-only);
+// compile:self-care:gh-aw-main then owns agentics-maintenance.yml and wq-<pool>.yml.
 
 import { execFileSync } from "node:child_process";
 import path from "node:path";
@@ -56,7 +57,7 @@ function main() {
 
   if (plan.mixedMode && !noEmit) {
     console.error(
-      `Mixed-mode lock-only compilation (${ALLOWLIST_PATH} has entries): regenerating ${plan.sourceCount} release-pinned locks only; directory-level maintenance and command workflows require an empty allowlist.`,
+      `Mixed-mode lock-only compilation (${ALLOWLIST_PATH} has entries): regenerating ${plan.sourceCount} release-pinned locks only; npm run compile:self-care:gh-aw-main regenerates agentics-maintenance.yml and wq-<pool>.yml, and directory-level command workflows require an empty allowlist.`,
     );
   }
 
