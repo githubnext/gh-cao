@@ -1,7 +1,7 @@
 {
  "note": "Small state record for the docs-build-time investigator. Read this file first for next_category; it supersedes next_category in the history file. The history file githubnext__gh-cao__docs-build-time-suggestions.json is indent=1 JSON and is updated in place (30-entry cap). Read run_timings_window for the current window rows.",
  "source_sha": "ba2c6f48f6a9091c1056175962b112d2e2ca5de6",
- "next_category": "dependency installation and caching",
+ "next_category": "Astro documentation generation",
  "categories_order": [
   "dependency installation and caching",
   "Astro documentation generation",
@@ -10,10 +10,10 @@
   "scheduling, concurrency, and avoidable rebuilds"
  ],
  "latest_evaluation": {
-  "evaluated_at": "2026-12-18T11:53:58Z",
-  "worker_run_id": "50289070167",
-  "correlation_id": "50288262070-6403",
-  "category": "scheduling, concurrency, and avoidable rebuilds",
+  "evaluated_at": "2026-12-18T12:20:00Z",
+  "worker_run_id": "50293458071",
+  "correlation_id": "50292775843-6404",
+  "category": "dependency installation and caching",
   "evidence_run_ids": [
    "50243125396",
    "50231973263",
@@ -34,35 +34,9 @@
    "50011966387"
   ],
   "suggestion_fingerprint": null,
-  "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, unchanged verdict); window 50243125396..50011966387 = latest 20 completed docs.yml runs (17 success; failed 50136919893 and cancelled 50107459559, 50011718059 excluded and disclosed); no queued or in-progress docs run at 11:52Z; source ba2c6f4 = HEAD = source_sha; all 17 window push/schedule heads have trigger-matching files (commit file lists); queue median 7 p90 638 is latency only; exec median 640 p90 786; 60 s and 96 s gates unmet; cancel-in-progress and same-commit schedule skip not re-proposed; OPEN #22341 not re-proposed; noop; next_category advanced to dependency installation and caching"
+  "outcome": "complete, not actionable (dependency installation and caching, unchanged verdict); window 50243125396..50011966387 = latest 20 completed docs.yml runs (17 success; failed 50136919893 and cancelled 50107459559, 50011718059 excluded and disclosed); live 12:19Z: 20 completed, none queued or in progress; source ba2c6f4 = HEAD = source_sha; cache node-cache-Linux-x64-npm-b43f8e33 single entry created 2026-12-09T11:03:23Z 225919353 B, setup-node post 0-1 s in all 17 stored rows = exact-key hit inferred; dependency phase (setup-node+install+post+setup-go+playwright) median 61 s p90 98 = 9.5 pct of exec median 640 s; 60 s gate needs whole phase removed; 15 pct gate 96 s unmet; no Jobs or log reads (stored rows immutable; job logs HTTP 403 DIFC history); no create_issue; noop; next_category advanced to Astro documentation generation"
  },
  "recent_evaluations": [
-  {
-   "evaluated_at": "2026-12-18T06:56:23Z",
-   "worker_run_id": "50243369623",
-   "correlation_id": "50242646194-6388",
-   "category": "scheduling, concurrency, and avoidable rebuilds",
-   "evidence_run_ids": [
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526",
-    "50161064926",
-    "50150503391",
-    "50123599008",
-    "50120762430",
-    "50117190388",
-    "50107815920",
-    "50107372370",
-    "50058422966",
-    "50058142249",
-    "50011966387"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, unchanged verdict); window 50231973263..50011966387 = latest 20 completed docs.yml runs (16 success; failed 50136919893 and cancelled 50107459559, 50011718059, 50011541257 excluded and disclosed); no queued docs run in window (stale queued 37642403569 from 2026-10-07 outside window); in-progress 50243125396 (push ba2c6f4, started 06:49:50Z) excluded as not completed; source ba2c6f4 = HEAD (1 commit over c891674, public/** and cracktro files; public/** build-consumed by Astro publicDir), docs.yml blob b6ae38c unchanged; queue median 7.5 s p90 638 (latency only, 5 of 16 waits over 60 s behind superseded serialized builds); exec median 672.5 s p90 786; 60 s and 15 pct (100.9 s) gates unmet; all 15 distinct window push heads verified build-consumed (0 avoidable pushes); schedule 50231973263 same-commit daily refresh intentional; cancel-in-progress re-rejected on deploy safety; OPEN #22341 not re-proposed (0 comments, updatedAt 2026-12-09T00:56:44Z)"
-  },
   {
    "evaluated_at": "2026-12-18T07:20:44Z",
    "worker_run_id": "50246320279",
@@ -301,6 +275,33 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, unchanged verdict); window 50243125396..50011966387 = latest 20 completed docs.yml runs (17 success; failed 50136919893 and cancelled 50107459559, 50011718059 excluded and disclosed); no queued or in-progress docs run at 11:52Z; source ba2c6f4 = HEAD = source_sha; all 17 window push/schedule heads have trigger-matching files (commit file lists); queue median 7 p90 638 is latency only; exec median 640 p90 786; 60 s and 96 s gates unmet; cancel-in-progress and same-commit schedule skip not re-proposed; OPEN #22341 not re-proposed; noop; next_category advanced to dependency installation and caching"
+  },
+  {
+   "evaluated_at": "2026-12-18T12:20:00Z",
+   "worker_run_id": "50293458071",
+   "correlation_id": "50292775843-6404",
+   "category": "dependency installation and caching",
+   "evidence_run_ids": [
+    "50243125396",
+    "50231973263",
+    "50225603276",
+    "50225370334",
+    "50207458803",
+    "50207414787",
+    "50179003526",
+    "50161064926",
+    "50150503391",
+    "50123599008",
+    "50120762430",
+    "50117190388",
+    "50107815920",
+    "50107372370",
+    "50058422966",
+    "50058142249",
+    "50011966387"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (dependency installation and caching, unchanged verdict); window 50243125396..50011966387 = latest 20 completed docs.yml runs (17 success; failed 50136919893 and cancelled 50107459559, 50011718059 excluded and disclosed); live 12:19Z: 20 completed, none queued or in progress; source ba2c6f4 = HEAD = source_sha; cache node-cache-Linux-x64-npm-b43f8e33 single entry created 2026-12-09T11:03:23Z 225919353 B, setup-node post 0-1 s in all 17 stored rows = exact-key hit inferred; dependency phase (setup-node+install+post+setup-go+playwright) median 61 s p90 98 = 9.5 pct of exec median 640 s; 60 s gate needs whole phase removed; 15 pct gate 96 s unmet; no Jobs or log reads (stored rows immutable; job logs HTTP 403 DIFC history); no create_issue; noop; next_category advanced to Astro documentation generation"
   }
  ],
  "watch": [
@@ -349,11 +350,11 @@
  },
  "compaction_note": "recent_evaluations capped at 10; full history is in githubnext__gh-cao__docs-build-time-suggestions.json (capped at 30)",
  "dependency_last_checked": {
-  "evaluated_at": "2026-12-18T10:36:00Z",
-  "worker_run_id": "50276318960",
-  "correlation_id": "50275581653-6399",
+  "evaluated_at": "2026-12-18T12:20:00Z",
+  "worker_run_id": "50293458071",
+  "correlation_id": "50292775843-6404",
   "source_sha": "ba2c6f4",
-  "verdict": "not actionable (unchanged): 17-success window identical to 08:54Z and 07:20Z; dependency phase median 61 s = 9.5 pct of exec median 640 s; 60 s gate needs whole phase removed; 15 pct gate 96 s unmet"
+  "verdict": "not actionable (unchanged): 17-success window identical to 10:36Z, 08:54Z and 07:20Z; dependency phase median 61 s = 9.5 pct of exec median 640 s; 60 s gate needs whole phase removed; 15 pct gate 96 s unmet"
  },
  "astro_category_last_checked": {
   "evaluated_at": "2026-12-18T10:53:00Z",
