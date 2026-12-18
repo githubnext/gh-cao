@@ -1039,6 +1039,55 @@ describe('Configuration dashboard view', () => {
     rendered.remove();
   });
 
+  it('keeps marketplace registries the policy schema rejects out of the draft and flags the control', () => {
+    const registry = { id: 'official', repository: 'githubnext/gh-cao', ref: 'main', auth: { type: 'pat', secret: 'GH_TOKEN' } };
+    const rendered = renderConfigurationView(context({
+      document: { version: 1, 'control-plane': { marketplace: { registries: [registry] } } },
+      raw: '',
+      diagnostics: []
+    }));
+    if (!rendered) throw new Error('configuration view did not render');
+    document.body.append(rendered);
+
+    const registries = /** @type {HTMLTextAreaElement} */ (rendered.querySelector('#configuration-control-plane-marketplace-registries'));
+    const status = () => rendered.querySelector('.configuration-edit-status')?.textContent;
+    for (const rejected of [
+      '[{"id":"official"',
+      '{"id":"official"}',
+      JSON.stringify([{ id: 'Bad ID', repository: 'githubnext/gh-cao', ref: 'main' }]),
+      JSON.stringify([{ id: 'ok', repository: 'nope', ref: 'main' }]),
+      JSON.stringify([{ id: 'ok', repository: 'githubnext/gh-cao' }]),
+      JSON.stringify([{ ...registry, extra: true }]),
+      JSON.stringify([{ ...registry, 'api-url': 'http://example.com' }]),
+      JSON.stringify([{ ...registry, auth: { type: 'pat', secret: 'lower' } }]),
+      JSON.stringify([{ ...registry, auth: { type: 'oauth' } }]),
+      JSON.stringify([registry, registry])
+    ]) {
+      registries.value = rejected;
+      registries.dispatchEvent(new Event('input'));
+      expect(registries.getAttribute('aria-invalid'), rejected).toBe('true');
+      expect(status()).toBe('No changes');
+    }
+
+    registries.value = JSON.stringify([registry, { id: 'agentics', repository: 'githubnext/agentics', ref: 'main', format: 'workflows', path: 'workflows' }]);
+    registries.dispatchEvent(new Event('input'));
+    expect(registries.hasAttribute('aria-invalid')).toBe(false);
+    expect(status()).toBe('Modified locally');
+    rendered.remove();
+  });
+
+  it('keeps marketplace registry constraints aligned with the published policy schema', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { resolve } = await import('node:path');
+    const schema = JSON.parse(readFileSync(resolve(process.cwd(), '../../.github/workflows/shared/cao.schema.json'), 'utf8'));
+    const properties = schema.$defs.marketplaceRegistry.properties;
+    const source = readFileSync(resolve(process.cwd(), 'src/components/configuration-view.js'), 'utf8');
+    expect(Object.keys(properties).sort()).toEqual(['api-url', 'auth', 'format', 'id', 'name', 'path', 'ref', 'repository']);
+    expect(source).toContain(`const REGISTRY_KEYS = [${Object.keys(properties).map((key) => `'${key}'`).join(', ')}];`);
+    expect(schema.$defs.repository.pattern.replaceAll('\\/', '/')).toBe('^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+$');
+    expect(schema.$defs.marketplace.properties.registries.maxItems).toBe(32);
+  });
+
   it('keeps list setting constraints aligned with the published policy schema', async () => {
     const { readFileSync } = await import('node:fs');
     const { resolve } = await import('node:path');

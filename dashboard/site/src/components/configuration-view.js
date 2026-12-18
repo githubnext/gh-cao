@@ -258,6 +258,99 @@ function listSettingProblem(path, items) {
   return duplicate === undefined ? '' : `Each item must be unique. "${duplicate}" is listed twice.`;
 }
 
+const REGISTRY_KEYS = ['id', 'name', 'repository', 'path', 'ref', 'format', 'api-url', 'auth'];
+const REGISTRY_REPOSITORY_PATTERN = /^[A-Za-z0-9][A-Za-z0-9-]*\/[A-Za-z0-9._-]+$/;
+const REGISTRY_SECRET_PATTERN = /^[A-Z][A-Z0-9_]{0,127}$/;
+/** @type {Record<string, string[]>} */
+const REGISTRY_AUTH_KEYS = {
+  none: ['type'],
+  pat: ['type', 'secret'],
+  'github-app': ['type', 'app-id-secret', 'private-key-secret', 'installation-id-secret']
+};
+
+/**
+ * Mirrors `$defs.marketplaceRegistry` and `$defs.marketplaceAuth` in
+ * `.github/workflows/shared/cao.schema.json`, the same rules `validateMarketplace` enforces. A unit
+ * test keeps the patterns aligned with the schema.
+ * @param {unknown} registry @param {number} index @returns {string}
+ */
+function marketplaceRegistryProblem(registry, index) {
+  const where = `Registry ${index + 1}`;
+  if (!isPlainObject(registry)) return `${where} must be an object.`;
+  const unknown = Object.keys(registry).find((key) => !REGISTRY_KEYS.includes(key));
+  if (unknown !== undefined) return `${where} has unknown property "${unknown}".`;
+  if (typeof registry.id !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(registry.id)) {
+    return `${where} id must be lowercase letters and digits separated by single hyphens.`;
+  }
+  if (typeof registry.repository !== 'string' || !REGISTRY_REPOSITORY_PATTERN.test(registry.repository)) {
+    return `${where} repository must be owner/repository, such as githubnext/gh-cao.`;
+  }
+  if (typeof registry.ref !== 'string' || registry.ref.length < 1 || registry.ref.length > 255) {
+    return `${where} ref must be 1 to 255 characters.`;
+  }
+  if ('name' in registry && (typeof registry.name !== 'string' || registry.name.length < 1 || registry.name.length > 100)) {
+    return `${where} name must be 1 to 100 characters.`;
+  }
+  if ('format' in registry && registry.format !== 'packages' && registry.format !== 'workflows') {
+    return `${where} format must be packages or workflows.`;
+  }
+  if ('path' in registry && (
+    typeof registry.path !== 'string'
+    || registry.path.length > 512
+    || !/^(?!\/)(?!.*(?:^|\/)\.\.(?:\/|$))[A-Za-z0-9._/-]*$/.test(registry.path)
+  )) {
+    return `${where} path must be a relative path without "..".`;
+  }
+  if ('api-url' in registry) {
+    const url = registry['api-url'];
+    if (typeof url !== 'string' || !/^https:\/\/\S+$/.test(url)) return `${where} api-url must be an https:// URL.`;
+    try {
+      const parsed = new URL(url);
+      if (parsed.username || parsed.password) return `${where} api-url must not contain credentials.`;
+    } catch {
+      return `${where} api-url must be a valid https:// URL.`;
+    }
+  }
+  if ('auth' in registry) {
+    const auth = registry.auth;
+    const keys = isPlainObject(auth) && typeof auth.type === 'string' && Object.hasOwn(REGISTRY_AUTH_KEYS, auth.type)
+      ? REGISTRY_AUTH_KEYS[auth.type]
+      : undefined;
+    if (!isPlainObject(auth) || !keys) return `${where} auth.type must be none, pat, or github-app.`;
+    const extra = Object.keys(auth).find((key) => !keys.includes(key));
+    if (extra !== undefined) return `${where} auth has unknown property "${extra}".`;
+    const badSecret = keys.find((key) => key !== 'type' && (typeof auth[key] !== 'string' || !REGISTRY_SECRET_PATTERN.test(auth[key])));
+    if (badSecret !== undefined) return `${where} auth.${badSecret} must name an Actions secret in UPPER_SNAKE_CASE.`;
+  }
+  return '';
+}
+
+/**
+ * Validates a JSON-edited array setting; returns the parsed array or a problem description.
+ * @param {string} path @param {string} text @returns {{ value: unknown[], problem: '' } | { value?: undefined, problem: string }}
+ */
+function jsonListSettingProblem(path, text) {
+  /** @type {unknown} */
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return { problem: 'Enter valid JSON: the text is not a complete JSON array yet.' };
+  }
+  if (!Array.isArray(parsed)) return { problem: 'Enter a JSON array.' };
+  if (path === 'control-plane.marketplace.registries') {
+    if (parsed.length > 32) return { problem: 'List at most 32 registries.' };
+    for (let index = 0; index < parsed.length; index += 1) {
+      const problem = marketplaceRegistryProblem(parsed[index], index);
+      if (problem) return { problem };
+    }
+    const ids = parsed.map((registry) => registry.id);
+    const duplicate = ids.find((id, index) => ids.indexOf(id) !== index);
+    if (duplicate !== undefined) return { problem: `Each registry id must be unique. "${duplicate}" is listed twice.` };
+  }
+  return { value: parsed, problem: '' };
+}
+
 /** @param {string} path @param {string} value @returns {string} */
 function textSettingProblem(path, value) {
   const constraint = TEXT_SETTING_CONSTRAINTS[path];
@@ -293,12 +386,20 @@ function renderSettingControl(name, value, path, onChange) {
         value: JSON.stringify(value, null, 2),
         onInput: /** @param {Event} event */ (event) => {
           const input = /** @type {HTMLTextAreaElement} */ (event.currentTarget);
-          try {
-            const parsed = JSON.parse(input.value);
-            if (Array.isArray(parsed)) onChange(parsed);
-          } catch {
-            // Keep the last valid typed array while the JSON edit is incomplete.
+          // Same contract as the string lists: JSON the policy schema rejects (including a partial
+          // edit) stays out of the draft and is flagged, so "Copy updated JSON" never hands out
+          // a stale or invalid policy while the editor shows something different.
+          const result = jsonListSettingProblem(path, input.value);
+          input.setCustomValidity(result.problem);
+          if (result.problem) {
+            input.setAttribute('aria-invalid', 'true');
+            input.title = result.problem;
+            input.reportValidity();
+            return;
           }
+          input.removeAttribute('aria-invalid');
+          input.removeAttribute('title');
+          onChange(result.value);
         }
       }));
     }
