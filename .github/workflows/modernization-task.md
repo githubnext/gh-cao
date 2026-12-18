@@ -34,6 +34,7 @@ on:
 checkout:
   - repository: ${{ inputs.target_repo }}
     github-token: ${{ github.job == 'agent' && steps.cao_target_read_credential.outputs.token || github.job == 'safe_outputs' && steps.safe-outputs-app-token.outputs.token || github.job == 'safe_outputs' && vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_READ_PAT || github.job == 'safe_outputs' && vars.GH_AW_GITHUB_AUTH_MODE == '' && (secrets.GH_AW_GITHUB_TOKEN || secrets.GITHUB_TOKEN) || github.job == 'safe_outputs' && vars.GH_AW_GITHUB_AUTH_MODE == 'workflow-token' && secrets.GITHUB_TOKEN }}
+    detection-github-token: ${{ vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_READ_PAT || vars.GH_AW_GITHUB_AUTH_MODE != 'pat' && secrets.GH_AW_GITHUB_READ_PAT || vars.GH_AW_GITHUB_AUTH_MODE != 'pat' && secrets.GH_AW_GITHUB_TOKEN || vars.GH_AW_GITHUB_AUTH_MODE != 'pat' && secrets.GITHUB_TOKEN }}
     current: true
     fetch-depth: 0
 env:
