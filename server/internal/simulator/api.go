@@ -163,6 +163,11 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 					serveLatestRelease(writer, request, name, len(parts) == 4)
 					return
 				}
+				if parts[2] == "commits" && (len(parts) == 3 || (len(parts) == 4 && parts[3] == "")) {
+					setRateHeaders(writer, rate)
+					scenario.serveHistoryCommitList(writer, request, name)
+					return
+				}
 				if parts[2] == "contents" && (len(parts) == 3 || (len(parts) == 4 && parts[3] == "")) {
 					setRateHeaders(writer, rate)
 					scenario.serveHistoryRootContents(writer, request, name)
