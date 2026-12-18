@@ -1,7 +1,7 @@
 {
  "note": "Small state record for the docs-build-time investigator. Read this file first for next_category; it supersedes next_category in the history file. The history file githubnext__gh-cao__docs-build-time-suggestions.json is indent=1 JSON and is updated in place (30-entry cap). Read run_timings_window for the current window rows.",
  "source_sha": "ba2c6f48f6a9091c1056175962b112d2e2ca5de6",
- "next_category": "reusable dashboard generation",
+ "next_category": "artifact transfer and Pages packaging",
  "categories_order": [
   "dependency installation and caching",
   "Astro documentation generation",
@@ -10,10 +10,10 @@
   "scheduling, concurrency, and avoidable rebuilds"
  ],
  "latest_evaluation": {
-  "evaluated_at": "2026-12-18T17:34:48Z",
-  "worker_run_id": "50350166394",
-  "correlation_id": "50349013425-6420",
-  "category": "Astro documentation generation",
+  "evaluated_at": "2026-12-18T17:53:18Z",
+  "worker_run_id": "50353569460",
+  "correlation_id": "50352568744-6421",
+  "category": "reusable dashboard generation",
   "evidence_run_ids": [
    "50243125396",
    "50231973263",
@@ -33,10 +33,37 @@
    "50058142249",
    "50011966387"
   ],
-  "suggestion_fingerprint": null,
-  "outcome": "complete, not actionable (Astro documentation generation, unchanged verdict); window 50243125396..50011966387 = latest 20 completed docs.yml runs (17 success; failed 50136919893 and cancelled 50107459559, 50011718059 excluded and disclosed); live run list 17:33Z: no in-progress docs run, only stale queued 37642403569 outside window; HEAD ba2c6f4 = source_sha; docs.yml blob b6ae38c unchanged; Build documentation median 19 s (p90 24, min 15, max 24, n 17) = 3.0 pct of exec median 640 s; 60 s and 96 s (15 pct) gates need the whole step removed, unmet; Astro output reuse still rejected (PUBLIC_PAGES_BUILD_COMMIT); stored immutable rows reused, no Jobs or log reads; no create_issue; noop; next_category reusable dashboard generation"
+  "outcome": "complete, not actionable (reusable dashboard generation, unchanged verdict); window 50243125396..50011966387 = latest 20 completed docs.yml runs (17 success; failed 50136919893 and cancelled 50107459559, 50011718059 excluded and disclosed); live check 2026-12-18T17:53:18Z: newest docs run 50243125396 (push, ba2c6f4, success), HEAD and main ba2c6f4 = source_sha, no queued or in-progress docs run; OPEN #22341 still 0 comments, updatedAt 2026-12-09T00:56:44Z (duplicate, not re-proposed); capture median 304 s p90 384 n 17 = 47.5 pct of exec median 640 s, covered by #22341; capture-internal go build and per-load costs unmeasured (job logs 403 DIFC), no saving claimed; no create_issue; noop; next_category advanced to artifact transfer and Pages packaging",
+  "suggestion_fingerprint": null
  },
  "recent_evaluations": [
+  {
+   "evaluated_at": "2026-12-18T17:53:18Z",
+   "worker_run_id": "50353569460",
+   "correlation_id": "50352568744-6421",
+   "category": "reusable dashboard generation",
+   "evidence_run_ids": [
+    "50243125396",
+    "50231973263",
+    "50225603276",
+    "50225370334",
+    "50207458803",
+    "50207414787",
+    "50179003526",
+    "50161064926",
+    "50150503391",
+    "50123599008",
+    "50120762430",
+    "50117190388",
+    "50107815920",
+    "50107372370",
+    "50058422966",
+    "50058142249",
+    "50011966387"
+   ],
+   "outcome": "complete, not actionable (reusable dashboard generation, unchanged verdict); window 50243125396..50011966387 = latest 20 completed docs.yml runs (17 success; failed 50136919893 and cancelled 50107459559, 50011718059 excluded and disclosed); live check 2026-12-18T17:53:18Z: newest docs run 50243125396 (push, ba2c6f4, success), HEAD and main ba2c6f4 = source_sha, no queued or in-progress docs run; OPEN #22341 still 0 comments, updatedAt 2026-12-09T00:56:44Z (duplicate, not re-proposed); capture median 304 s p90 384 n 17 = 47.5 pct of exec median 640 s, covered by #22341; capture-internal go build and per-load costs unmeasured (job logs 403 DIFC), no saving claimed; no create_issue; noop; next_category advanced to artifact transfer and Pages packaging",
+   "suggestion_fingerprint": null
+  },
   {
    "evaluated_at": "2026-12-18T17:34:48Z",
    "worker_run_id": "50350166394",
@@ -279,33 +306,6 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (unchanged); queue median 7 p90 638 (latency only); exec median 640 p90 786; 15 pct gate 96 s and 60 s gate unmet; cancel-in-progress re-rejected; OPEN #22341 not re-proposed"
-  },
-  {
-   "evaluated_at": "2026-12-18T15:33:02Z",
-   "worker_run_id": "50326843078",
-   "correlation_id": "50325903985-6414",
-   "category": "dependency installation and caching",
-   "evidence_run_ids": [
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526",
-    "50161064926",
-    "50150503391",
-    "50123599008",
-    "50120762430",
-    "50117190388",
-    "50107815920",
-    "50107372370",
-    "50058422966",
-    "50058142249",
-    "50011966387"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (dependency installation and caching, unchanged verdict); window 50243125396..50011966387 = latest 20 completed docs.yml runs (17 success; failed 50136919893 and cancelled 50107459559, 50011718059 excluded and disclosed); live 15:32Z: HEAD ba2c6f4 = source_sha, docs.yml blob b6ae38c unchanged, no docs run queued or in progress; dep phase (setup-node+install+setup-go+Playwright) median 61 s, nearest-rank p90 98 s = 9.5 pct of exec median 640 s; 60 s gate unmet even with whole phase removed; 15 pct gate 96 s unmet; cache b43f8e33 exact hit (cache last accessed 15:28Z); Playwright tail 50107372370 (1321 s) unchanged, job log 403; no create_issue; noop; next_category Astro documentation generation"
   }
  ],
  "watch": [
