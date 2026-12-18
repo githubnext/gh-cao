@@ -53,6 +53,13 @@
       "evaluated_at": "2026-12-16-16-35-00",
       "outcome": "fixed",
       "note": "Replay: 0/31 failed/skipped runs with zero minutes, end<=start or events after run end; fix held; no journey error spans."
+    },
+    {
+      "run_id": "50227943068",
+      "source_sha": "c8916743c15f14174b73aba52f503bdae11d8347",
+      "evaluated_at": "2026-12-18-05-25-00",
+      "outcome": "fixed",
+      "note": "Replay: 0/31 failed/skipped runs with zero minutes, end<=start or events after run end; fix held; no journey error spans."
     }
   ]
 }

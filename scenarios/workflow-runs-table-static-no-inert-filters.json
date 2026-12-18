@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "workflow-runs-table-static-no-inert-filters",
+  "area": "workflows",
+  "task": "On a workflow Runs tab expand the Runs table and filter its rows by Conclusion = failure",
+  "persona": "Platform engineer reviewing one workflow's recent runs for failures",
+  "expected": "Filtering narrows the table to the failure runs, or no filter control is offered for a static table",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "workflow-runs-static-table",
+    "path": "workflows-to-workflow-runs-tab-disclosure",
+    "data_condition": "failures-only-filter"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "run-events-failed-run-timing-vs-events",
+  "status": "active",
+  "created_run_id": "50227943068",
+  "runs": [
+    {
+      "run_id": "50227943068",
+      "source_sha": "c8916743c15f14174b73aba52f503bdae11d8347",
+      "evaluated_at": "2026-12-18-05-25-00",
+      "outcome": "fixed",
+      "note": "Static tables rendered inert Status/Conclusion selects (28/28 rows after choosing failure); data-view no longer passes filter fields for controls=static; verified after restart; unit test added."
+    }
+  ]
+}
