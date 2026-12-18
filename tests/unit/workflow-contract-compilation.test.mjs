@@ -171,7 +171,7 @@ test("clean-room compilation emits the expected GitHub Actions settings", { time
       const precomputeUpload = parse(stepBlock(preActivation, "Upload CAO control precompute artifact"))[0];
       assert.equal(
         precomputeUpload.with["retention-days"],
-        "${{ vars.GH_AW_DEFAULT_ARTIFACT_RETENTION_DAYS || '1.0' }}",
+        "${{ vars.GH_AW_DEFAULT_ARTIFACT_RETENTION_DAYS || '1' }}",
         `${name} must retain the one-day precompute fallback under the compiler retention policy`,
       );
 
