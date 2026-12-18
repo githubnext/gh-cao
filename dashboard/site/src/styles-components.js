@@ -103,7 +103,7 @@ h3 { margin: 16px 0 8px; font-size: 1rem; font-weight: 600; }
 .workflow-health-chart .chart-widget .chart-series-5 { stroke: var(--muted); }
 .workflow-health-total { display: flex; flex-direction: column; line-height: 1.1; text-transform: uppercase; letter-spacing: .04em; }
 .workflow-health-total strong { font-size: 1.75rem; }
-.workflow-health-total small { color: var(--muted); font-size: .6875rem; letter-spacing: .04em; }
+.workflow-health-total small { color: var(--muted); font-size: .75rem; letter-spacing: .04em; }
 .workflow-run-health > .chart-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 16px; margin: 10px 0 0; }
 .workflow-run-health > .chart-legend li { display: grid; grid-template-columns: 9px minmax(0, 1fr) auto auto; }
 .workflow-run-health > .chart-legend i { width: 9px; height: 9px; border: 0; border-radius: 50%; }
@@ -120,7 +120,7 @@ h3 { margin: 16px 0 8px; font-size: 1rem; font-weight: 600; }
 .value-score { flex: none; text-align: right; }
 .value-score strong, .value-score span { display: block; }
 .value-score strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
-.value-score span { color: var(--muted); font-size: .6875rem; }
+.value-score span { color: var(--muted); font-size: .75rem; }
 .value-chart { min-height: 180px; padding: 18px 16px 24px; border-bottom: 1px solid var(--border); background: var(--canvas-subtle); }
 .value-history { display: grid; gap: 16px; margin-bottom: 16px; }
 .value-history-panel { min-width: 0; padding: 16px; border: 1px solid var(--border); border-radius: 6px; background: var(--canvas); }
@@ -175,7 +175,7 @@ h3 { margin: 16px 0 8px; font-size: 1rem; font-weight: 600; }
 .repository-health-table th:first-child { font-weight: 600; }
 .repository-health-table td { white-space: nowrap; }
 .failure-rate { display: flex; flex-direction: column; }
-.failure-rate span { color: var(--muted); font-size: .6875rem; }
+.failure-rate span { color: var(--muted); font-size: .75rem; }
 .overview-content { display: grid; gap: 24px; }
 .scope-kicker { color: var(--muted); font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
 .section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 12px; }
@@ -183,7 +183,7 @@ h3 { margin: 16px 0 8px; font-size: 1rem; font-weight: 600; }
 .section-heading p { margin: 0; color: var(--muted); }
 .overview-observability { margin-bottom: 24px; }
 .overview-observability > .section-heading { align-items: end; }
-.overview-method-note { margin: 10px 0 0; color: var(--muted); font-size: .6875rem; }
+.overview-method-note { margin: 10px 0 0; color: var(--muted); font-size: .75rem; }
 .overview-method-note strong { color: var(--fg); }
 .overview-campaign-status { margin-bottom: 24px; }
 .section-heading :is(h2, h3) { margin: 1px 0 3px; font-size: 1.25rem; }
@@ -196,7 +196,7 @@ h3 { margin: 16px 0 8px; font-size: 1rem; font-weight: 600; }
 .workflow-attention-list li:first-child { border-top: 0; }
 .workflow-attention-list a, .workflow-attention-static { min-height: 68px; display: grid; grid-template-columns: 24px 20px minmax(0, 1fr) minmax(150px, auto); align-items: center; gap: 10px; padding: 9px 14px; color: var(--fg); text-decoration: none; }
 .workflow-attention-list a:hover { background: var(--canvas-subtle); }
-.workflow-attention-note { margin: 7px 0 0; color: var(--muted); font-size: .6875rem; }
+.workflow-attention-note { margin: 7px 0 0; color: var(--muted); font-size: .75rem; }
 .control-plane-status { overflow: hidden; border-radius: 6px; }
 .control-plane-status > header { min-height: 104px; display: flex; align-items: center; padding: 18px 20px; border: 1px solid var(--border); border-left-width: 4px; border-radius: 6px 6px 0 0; background: var(--canvas-subtle); }
 .control-plane-critical > header { border-left-color: var(--danger); background: color-mix(in srgb, var(--danger) 7%, var(--canvas)); }
@@ -334,13 +334,13 @@ h3 { margin: 16px 0 8px; font-size: 1rem; font-weight: 600; }
 .configuration-setting-copy { min-width: 0; }
 .configuration-setting-copy label { display: block; font-size: .875rem; font-weight: 600; }
 .configuration-setting-label { display: block; font-size: .875rem; font-weight: 600; }
-.configuration-setting-copy code { display: block; margin-top: 2px; color: var(--muted); font-size: .6875rem; overflow-wrap: anywhere; }
+.configuration-setting-copy code { display: block; margin-top: 2px; color: var(--muted); font-size: .75rem; overflow-wrap: anywhere; }
 .configuration-setting-copy p { margin: 3px 0 0; color: var(--muted); font-size: .75rem; line-height: 1.35; }
 .configuration-setting-row :is(input:not([type="checkbox"]), select, textarea) { width: 100%; min-height: 34px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--canvas); color: var(--fg); font: inherit; font-size: .8125rem; }
 .configuration-setting-row input[aria-invalid="true"] { border-color: var(--danger); }
 .configuration-setting-row textarea { resize: vertical; line-height: 1.45; }
 .configuration-setting-toggle { width: 32px; height: 18px; justify-self: end; accent-color: var(--accent); }
-.configuration-save-note { margin: 0; padding: 8px 12px; background: var(--canvas-subtle); color: var(--muted); font-size: .6875rem; }
+.configuration-save-note { margin: 0; padding: 8px 12px; background: var(--canvas-subtle); color: var(--muted); font-size: .75rem; }
 .configuration-unavailable { padding: 16px; border: 1px dashed var(--danger); border-radius: 6px; color: var(--muted); }
 :is(.readiness-page, .runtime-page, .security-page, .firewall-page, .value-page, .cost-page, .github-api-page) .layout-section { padding: 0; border: 0; background: transparent; }
 :is(.readiness-page, .runtime-page, .security-page, .firewall-page, .value-page, .cost-page, .github-api-page) .layout-section-header { display: flex; align-items: end; justify-content: space-between; gap: 24px; }

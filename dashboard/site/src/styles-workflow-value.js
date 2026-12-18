@@ -26,7 +26,7 @@ export const workflowValueStyles = `
 .value-snapshot-guide { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; pointer-events: none; }
 .value-snapshot-direction, .value-snapshot-label { fill: var(--fg); font-size: 14px; font-weight: 600; }
 .value-snapshot-date { fill: var(--muted); font-size: 13px; }
-.value-report-plot > p { font-size: .6875rem; text-align: right; }
+.value-report-plot > p { font-size: .75rem; text-align: right; }
 .value-report-recent { border: 1px solid var(--border); border-top: 0; padding: 16px 20px; border-radius: 0 0 6px 6px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .value-report-recent h3, .value-report-recent p { margin: 0; }
 .value-report-quality { border: 0; background: none; color: var(--muted); text-decoration: underline; cursor: pointer; padding: 14px 0; font-size: .75rem; }
