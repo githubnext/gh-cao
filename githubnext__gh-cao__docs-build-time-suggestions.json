@@ -1,32 +1,6 @@
 {
  "evaluations": [
   {
-   "evaluated_at": "2026-12-18T04:19:35Z",
-   "worker_run_id": "50223336612",
-   "correlation_id": "50222668060-6380",
-   "category": "Astro documentation generation",
-   "evidence_run_ids": [
-    "50207458803",
-    "50207414787",
-    "50179003526",
-    "50161064926",
-    "50150503391",
-    "50123599008",
-    "50120762430",
-    "50117190388",
-    "50107815920",
-    "50107372370",
-    "50058422966",
-    "50058142249",
-    "50011966387",
-    "50011441510",
-    "49983551714",
-    "49864955540"
-   ],
-   "outcome": "complete, not actionable (Astro documentation generation, unchanged verdict); window 50207458803..49864955540 = latest 20 completed docs.yml runs (16 success; failed 50136919893 and cancelled 50107459559, 50011718059, 50011541257 excluded a [truncated]",
-   "suggestion_fingerprint": null
-  },
-  {
    "evaluated_at": "2026-12-18T04:33:20Z",
    "worker_run_id": "50225104833",
    "correlation_id": "50224571632-6381",
@@ -800,10 +774,37 @@
    ],
    "outcome": "complete, not actionable (dependency installation and caching, unchanged verdict); window 50243125396..50011966387 = latest 20 completed docs.yml runs (17 success; failed 50136919893 and cancelled 50107459559, 50011718059 excluded and disclosed); live gh run list at 2026-12-18T13:52:42Z: 30 runs, none queued or in-progress, newest 50243125396 success; HEAD ba2c6f4 = source_sha; docs.yml blob b6ae38c unchanged; stored immutable rows recomputed without new job reads: dependency phase (setup-node+install+post+setup-go+Playwright) median 61 s p90 98 = 9.5 pct of exec median 640 s (p90 786); install 12, setup-go 9, Playwright 38 (p90 72), setup-node 3; 60 s gate needs the whole phase removed (unmet even at 100 pct removal of 61 s); 15 pct gate 96 s unmet; cache key node-cache-Linux-x64-npm-b43f8e33 reproduced from root package-lock.json and present live (lastAccessed 13:43Z), setup-node post-step 0-1 s in all 17 rows consistent with exact hits; Playwright 1321-1467 s tails are unobservable (job logs 403 DIFC) and do not drive the median; no open issue covers dependency caching; no create_issue; noop; next_category advanced to Astro documentation generation",
    "suggestion_fingerprint": null
+  },
+  {
+   "evaluated_at": "2026-12-18T14:16:14Z",
+   "worker_run_id": "50312804110",
+   "correlation_id": "50312007433-6410",
+   "category": "Astro documentation generation",
+   "evidence_run_ids": [
+    "50243125396",
+    "50231973263",
+    "50225603276",
+    "50225370334",
+    "50207458803",
+    "50207414787",
+    "50179003526",
+    "50161064926",
+    "50150503391",
+    "50123599008",
+    "50120762430",
+    "50117190388",
+    "50107815920",
+    "50107372370",
+    "50058422966",
+    "50058142249",
+    "50011966387"
+   ],
+   "outcome": "complete, not actionable (Astro documentation generation, unchanged verdict); window 50243125396..50011966387 = latest 20 completed docs.yml runs (17 success; failed 50136919893 and cancelled 50107459559, 50011718059 excluded and disclosed); live gh run list 14:16Z: no queued or in-progress docs run; HEAD ba2c6f4 = source_sha; docs.yml blob b6ae38c unchanged; package.json astro 7.4.13 unchanged; Build documentation median 19 s (p90 24, min 15, max 24, n 17) = 3.0 pct of exec median 640 s; whole-step removal saves <= 24 s, below 60 s and 96 s (15 pct) gates; Astro output reuse still rejected (PUBLIC_PAGES_BUILD_COMMIT); no create_issue; noop; next_category reusable dashboard generation",
+   "suggestion_fingerprint": null
   }
  ],
  "source_sha": "ba2c6f48f6a9091c1056175962b112d2e2ca5de6",
- "next_category": "Astro documentation generation",
+ "next_category": "reusable dashboard generation",
  "docs_cache_model": {
   "verified_at": "2026-11-17T01:01:56Z",
   "source_pin": "actions/setup-node 820762786026740c76f36085b0efc47a31fe5020 (cache: npm)",
@@ -1653,11 +1654,11 @@
   "spot_check": "46583838322 Build documentation 05:34:20-05:34:35Z"
  },
  "astro_category_last_checked": {
-  "evaluated_at": "2026-12-18T12:37:00Z",
-  "worker_run_id": "50296055777",
-  "correlation_id": "50295273311-6405",
+  "evaluated_at": "2026-12-18T14:16:14Z",
+  "worker_run_id": "50312804110",
+  "correlation_id": "50312007433-6410",
   "source_sha": "ba2c6f4",
-  "result": "complete, not actionable (Astro documentation generation, unchanged verdict); window 50243125396..50011966387 = latest 20 completed docs.yml runs (17 success; failed 50136919893 and cancelled 50107459559, 50011718059 excluded and disclosed); live check 12:36Z: no queued or in-progress docs run; HEAD ba2c6f4 = source_sha; docs.yml blob b6ae38c unchanged; package.json astro pin 7.4.13 unchanged; newest run 50243125396 Build documentation 18 s (Jobs API 06:50:49-06:51:07Z) matches stored row; Build documentation median 19 s (p90 24 nearest-rank, n 17) = 3.0 pct of exec median 640 s; whole-step removal saves at most 19 s, below the 60 s and 96 s (15 pct) gates; no create_issue; noop; next_category reusable dashboard generation"
+  "result": "complete, not actionable (Astro documentation generation, unchanged verdict); window 50243125396..50011966387 = latest 20 completed docs.yml runs (17 success; failed 50136919893 and cancelled 50107459559, 50011718059 excluded and disclosed); live gh run list 14:16Z: no queued or in-progress docs run; HEAD ba2c6f4 = source_sha; docs.yml blob b6ae38c unchanged; package.json astro 7.4.13 unchanged; Build documentation median 19 s (p90 24, min 15, max 24, n 17) = 3.0 pct of exec median 640 s; whole-step removal saves <= 24 s, below 60 s and 96 s (15 pct) gates; Astro output reuse still rejected (PUBLIC_PAGES_BUILD_COMMIT); no create_issue; noop; next_category reusable dashboard generation"
  },
  "reliability_blocker_latest": {
   "observed_at": "2026-12-02T12:34:15Z",
