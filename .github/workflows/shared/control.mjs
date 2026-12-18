@@ -18,7 +18,7 @@ import {
 } from "./policy.mjs";
 import { AuthorityError, validateTargetScope } from "./authority.mjs";
 import { operationBinding, operationRequest, prepareOperation, resolveOperation, validateOperationHandoff } from "./operations.mjs";
-import { credentialFailure, inventoryScope, InventoryError, verifyCredentials, withInventoryCredentials } from "./inventory-credentials.mjs";
+import { credentialFailure, inventoryScope, InventoryError, validatePatBoundary, verifyCredentials, withInventoryCredentials } from "./inventory-credentials.mjs";
 
 const AGENT_DIRECTORY = "/tmp/gh-aw/agent";
 const OUTPUT_PATH = join(AGENT_DIRECTORY, "control-precompute.json");
@@ -537,6 +537,10 @@ async function admit() {
       ? resolveOperation(document, operationRequest(process.env), operationBinding(process.env))
       : effectivePolicy(document, options);
     if (effective.authorized) {
+      validatePatBoundary({
+        controlRepository: options.controlRepository,
+        repositories: [options.targetRepository, environment("CAO_REQUESTED_SAFE_OUTPUT_REPOSITORY")].filter(Boolean),
+      });
       validateSelfCampaign(effective, options);
       await validateDebugLaunch(effective, options);
     }
@@ -1285,6 +1289,10 @@ async function precompute() {
         ? resolveOperation(document, operationRequest(process.env), operationBinding(process.env)) : null;
       const current = operation ?? effectivePolicy(document, options);
       if (!current.authorized) throw new InventoryError("policy-handoff-denied", "Policy no longer admits this exact workflow request.");
+      validatePatBoundary({
+        controlRepository: options.controlRepository,
+        repositories: [options.targetRepository, environment("CAO_SAFE_OUTPUT_REPOSITORY")].filter(Boolean),
+      });
       validateSelfCampaign(current, options);
       if (operation) validateOperationHandoff(policy, operation, operationBinding(process.env));
       policy = current;
@@ -1332,6 +1340,10 @@ async function precompute() {
 }
 
 async function preparePrecompute(policy, repositories = undefined) {
+  validatePatBoundary({
+    controlRepository: environment("GITHUB_REPOSITORY"),
+    repositories: [environment("CAO_TARGET_REPOSITORY"), environment("CAO_SAFE_OUTPUT_REPOSITORY")].filter(Boolean),
+  });
   if (environment("CAO_ROLE") === "direct") {
     await writeOperationPrecompute(policy);
     markInventoryComplete();
