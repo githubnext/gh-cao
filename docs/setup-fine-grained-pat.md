@@ -7,6 +7,11 @@ Use this path when a suitable GitHub App is unavailable and you meet the
 [PAT eligibility checks](authentication.md#fine-grained-pat-fallback):
 existing repository access, organization approval, supported APIs, exact
 owner-scoped selections, and manual expiration/rotation. Never use a classic PAT.
+On GitHub.com, GHE.com, and supported GHES versions, CAO recognizes fine-grained
+PATs by the `github_pat_` prefix. This format check does not establish that the
+host permits the requested API or internal-repository access; check the
+[host-specific compatibility guidance](setup-compatibility.md#github-enterprise-server)
+and verify the exact selected repository scope.
 
 > [!IMPORTANT]
 > Existing repository access does not authorize token setup. A coding agent must show the dry-run plan and ask before opening PAT creation pages, storing tokens, committing, or pushing.

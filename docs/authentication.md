@@ -455,7 +455,7 @@ Keep this profile within these boundaries:
 - use `review` mode and keep safe outputs in the current control repository;
 - keep target owners allowlisted and all repository and dispatch caps in force;
 - treat unavailable cross-repository API data, including Actions logs or security data, as incomplete rather than weakening the requested analysis;
-- configure an App or PAT for private or internal targets, an alternate review repository, or any `live` cross-repository write.
+- configure an App or eligible fine-grained PAT for private targets, and use an App when internal-repository access or a required API is unsupported by the host's PAT implementation; also configure an App or PAT for an alternate review repository or any `live` cross-repository write.
 
 The workflow token is scoped to the repository containing the workflow. Public checkout does not grant target-repository write access, and a public repository's visibility does not expand the token's Actions, security, issue, or pull-request permissions. If a worker cannot read required target evidence with the available token, it must report incomplete and produce no speculative result.
 

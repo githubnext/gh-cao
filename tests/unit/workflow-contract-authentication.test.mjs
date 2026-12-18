@@ -362,7 +362,7 @@ test("public read-only operation uses the built-in token without widening access
   assert.match(precompute, /\{id, full_name, archived, disabled, private, pushed_at, default_branch\}/);
   assert.match(authentication, /App or PAT is not required for a bounded `review` run when every target repository is public/);
   assert.match(authentication, /use `review` mode and keep safe outputs in the current control repository/);
-  assert.match(authentication, /configure an App or PAT for private or internal targets, an alternate review repository, or any `live` cross-repository write/);
+  assert.match(authentication, /configure an App or eligible fine-grained PAT for private targets, and use an App when internal-repository access or a required API is unsupported by the host's PAT implementation/);
   assert.match(authentication, /report incomplete and produce no speculative result/);
   assert.match(authentication, /conditional requests/);
   assert.match(authentication, /`ETag`/);

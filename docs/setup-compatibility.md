@@ -21,8 +21,8 @@ must resolve to its canonical name and visibility before setup proceeds.
 | Public | All public | Interactive public-only monitoring, no automation App/PAT | Same public-only profile; exact names for every owner |
 | Public | Any private/internal, including mixed public/private scope | Rejected before policy or credential changes | Rejected; use a private control |
 | Private | All public | Interactive public-only monitoring; the control's own job token reads it | Same profile; restricted remote evidence remains partial |
-| Private | Private/internal, or a mix with public | Approved private organization Apps, or one permitted read/write PAT pair | Approved enterprise Apps within one enterprise; PATs cannot span owners |
-| Internal (where available) | Private/internal | Interactive setup with Apps or one same-owner PAT pair | Approved multi-org Apps; internal visibility is not public visibility |
+| Private | Private/internal, or a mix with public | Approved private organization Apps, or one permitted same-owner read/write PAT pair for APIs the host supports | Approved enterprise Apps within one enterprise; PATs cannot span owners |
+| Internal (where available) | Private/internal | Apps, or a same-owner PAT only when the host permits access and the exact internal repositories are explicitly selected | Approved multi-org Apps; internal visibility is not public visibility, and fine-grained PAT access is host- and policy-dependent |
 
 Setup does not configure Pages or request public-publication consent.
 Repository contents, logs, review outputs, and operational artifacts each need
@@ -105,6 +105,22 @@ targets with organization/enterprise App installations or approved PATs.
 The public-control/public-target video path therefore cannot be reproduced
 unchanged on GHE.com. Names are host-local; a `github.com` target and a GHE.com
 control are not a supported single-host setup combination.
+
+## GitHub Enterprise Server
+
+GHES is self-hosted and uses the instance hostname, unlike GHE.com's
+`api.<enterprise>.ghe.com` API host. Set `GH_HOST` to the GHES hostname before
+CLI authentication and setup. In Actions, GitHub supplies the instance-specific
+`GITHUB_SERVER_URL` and `GITHUB_API_URL`. GitHub's [GHES credential
+reference](https://docs.github.com/en/enterprise-server@3.23/organizations/managing-programmatic-access-to-your-organization/github-credential-types)
+and [GHE Cloud credential reference](https://docs.github.com/en/enterprise-cloud@latest/organizations/managing-programmatic-access-to-your-organization/github-credential-types)
+list the `github_pat_` fine-grained PAT prefix; fine-grained PATs remain limited
+to one resource owner. That format check confirms only the token type: the instance version,
+organization policies, explicit repository selection, and the GHES
+[fine-grained PAT endpoint support matrix](https://docs.github.com/en/enterprise-server@3.23/rest/authentication/endpoints-available-for-fine-grained-personal-access-tokens)
+still determine whether a PAT can perform a requested operation. In particular,
+do not assume access to internal repositories or unsupported APIs; grant exact
+repository access where the host permits it, otherwise use a GitHub App.
 
 ## What the automated tests prove
 
