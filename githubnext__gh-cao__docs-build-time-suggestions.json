@@ -1,33 +1,6 @@
 {
  "evaluations": [
   {
-   "evaluated_at": "2026-12-18T08:20:00Z",
-   "worker_run_id": "50255341519",
-   "correlation_id": "50254549087-6392",
-   "category": "artifact transfer and Pages packaging",
-   "evidence_run_ids": [
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526",
-    "50161064926",
-    "50150503391",
-    "50123599008",
-    "50120762430",
-    "50117190388",
-    "50107815920",
-    "50107372370",
-    "50058422966",
-    "50058142249",
-    "50011966387"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict); window 50243125396..50011966387 = latest 20 completed docs.yml runs (17 success; failed 50136919893 and cancelled 50107459559, 50011718059 excluded and disclosed); source ba2c6f4 = HEAD = source_sha; one new run 50243125396 (push, ba2c6f4, 621 s exec, 17 success total) read via Jobs API (only new read); removable (handoff + Configure Pages + Upload Pages + deploy Set up) median 9 s p90 13 = 1.4 pct of exec median 640 s; with evidence upload median 20 s p90 23 = 3.1 pct; deploy Pages median 7 s max 16 (GitHub-managed); 60 s and 15 pct (96 s) gates unmet; no create_issue; noop; next_category scheduling, concurrency, and avoidable rebuilds"
-  },
-  {
    "evaluated_at": "2026-12-18T08:36:48Z",
    "worker_run_id": "50257510527",
    "correlation_id": "50256727974-6393",
@@ -809,6 +782,33 @@
    ],
    "outcome": "complete, not actionable (reusable dashboard generation, unchanged verdict); window 50243125396..50011966387 = latest 20 completed docs.yml runs (17 success; failed 50136919893 and cancelled 50107459559, 50011718059 excluded and disclosed); live check 2026-12-18T17:53:18Z: newest docs run 50243125396 (push, ba2c6f4, success), HEAD and main ba2c6f4 = source_sha, no queued or in-progress docs run; OPEN #22341 still 0 comments, updatedAt 2026-12-09T00:56:44Z (duplicate, not re-proposed); capture median 304 s p90 384 n 17 = 47.5 pct of exec median 640 s, covered by #22341; capture-internal go build and per-load costs unmeasured (job logs 403 DIFC), no saving claimed; no create_issue; noop; next_category advanced to artifact transfer and Pages packaging",
    "suggestion_fingerprint": null
+  },
+  {
+   "evaluated_at": "2026-12-18T18:20:00Z",
+   "worker_run_id": "50358536132",
+   "correlation_id": "50357608935-6422",
+   "category": "artifact transfer and Pages packaging",
+   "evidence_run_ids": [
+    "50243125396",
+    "50231973263",
+    "50225603276",
+    "50225370334",
+    "50207458803",
+    "50207414787",
+    "50179003526",
+    "50161064926",
+    "50150503391",
+    "50123599008",
+    "50120762430",
+    "50117190388",
+    "50107815920",
+    "50107372370",
+    "50058422966",
+    "50058142249",
+    "50011966387"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict); window 50243125396..50011966387 = latest 20 completed docs.yml runs (17 success; failed 50136919893 and cancelled 50107459559, 50011718059 excluded and disclosed); live gh run list 18:18Z: no queued or in-progress docs run, newest 50243125396 unchanged; source ba2c6f4 = HEAD = source_sha; docs.yml blob b6ae38c unchanged; no new Jobs or log reads (stored immutable transfer_window rows recomputed): removable median 9 s p90 13 = 1.4 pct of exec median 640 s; with evidence upload combined median 20 s p90 23 = 3.1 pct; Deploy Pages (GitHub-managed) median 7 s max 16; 60 s and 15 pct (96 s) gates unmet; no create_issue; noop; next_category scheduling, concurrency, and avoidable rebuilds"
   }
  ],
  "source_sha": "ba2c6f48f6a9091c1056175962b112d2e2ca5de6",
