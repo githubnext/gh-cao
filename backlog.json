@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "50209822853",
+  "run_id": "50228647684",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "Proposed a paginated REST projection of the existing default-branch commit chain; no generator change. Next run favors realism.",
+  "last_kind": "realism",
+  "notes": "Refresh warm second-request cache writes using two disjoint windows; candidate alternatives need matched evidence. Scanned collector/API inventory incrementally.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -34,29 +34,7 @@
       "evidence": "51 matched completed attempts, 713 eligible responses; p50/p95 13/32 observed, 4/19 before, 12/30 after. Rounded log-normal KS 0.0919. See distributions/agent-request-count.json.",
       "pr": "[simulator-realism] Calibrate synthetic agent proxy request counts",
       "run_id": "47934453047",
-      "outcome": "proposed",
-      "latest_comparison": {
-        "run_id": "48131330442",
-        "sample_size": 91,
-        "source": {
-          "p5": 5,
-          "p25": 7,
-          "p50": 12,
-          "p75": 18.5,
-          "p95": 33
-        },
-        "simulator": {
-          "p5": 5,
-          "p25": 8,
-          "p50": 12,
-          "p75": 18,
-          "p95": 31
-        },
-        "deviation": {
-          "p50": 0,
-          "p95": -0.0606
-        }
-      }
+      "outcome": "proposed"
     },
     {
       "id": "uas-output-tokens",
@@ -106,29 +84,7 @@
       "priority": 90,
       "evidence": "Proposed count in session.result; no request, tool, steering or timestamp changes. Conditional KS 0.0376 across 45 Copilot attempts. Pooled target median 12, p95 28.55.",
       "pr": "[simulator-realism] Calibrate synthetic assistant turns from proxy request counts",
-      "run_id": "48187034424",
-      "latest_comparison": {
-        "run_id": "48187034424",
-        "sample_size": 110,
-        "source": {
-          "p5": 5,
-          "p25": 7,
-          "p50": 12,
-          "p75": 17,
-          "p95": 28.55
-        },
-        "simulator": {
-          "p5": 4,
-          "p25": 8,
-          "p50": 12,
-          "p75": 16,
-          "p95": 26
-        },
-        "deviation": {
-          "p50": 0,
-          "p95": -0.0893
-        }
-      }
+      "run_id": "48187034424"
     },
     {
       "id": "repo-conditional-reads",
@@ -160,28 +116,6 @@
       "evidence": "24 matched successful attempts: native elapsed p50/p95 662.50/974.95 s, simulation 0/0 before and 617.67/991.20 s after. The paired UAS clock is unchanged; run-to-session r=0.978 (observed 0.979).",
       "pr": "[simulator-realism] Calibrate successful workflow run elapsed time",
       "run_id": "48355880510",
-      "latest_comparison": {
-        "run_id": "48386331097",
-        "sample_size": 36,
-        "source": {
-          "p5": 543250,
-          "p25": 678250,
-          "p50": 790000,
-          "p75": 868500,
-          "p95": 1044250
-        },
-        "simulator": {
-          "p5": 470159,
-          "p25": 542032,
-          "p50": 617665,
-          "p75": 731743,
-          "p95": 991197
-        },
-        "deviation": {
-          "p50": -0.21815,
-          "p95": -0.0508
-        }
-      },
       "outcome": "proposed"
     },
     {
@@ -769,10 +703,11 @@
       "kind": "realism",
       "title": "Match synthetic usage ZIP sizes at archive grain",
       "priority": 74,
-      "status": "todo",
+      "status": "blocked",
       "pr": null,
-      "evidence": "Mined usage files are unpacked. The gh-aw summary transfer byte count is not a comparable usage ZIP measurement.",
-      "run_id": "48574495947"
+      "evidence": "Mined usage data is unpacked; download markers are not ZIPs. Summary transfer counts do not measure the matching ZIP.",
+      "run_id": "50228647684",
+      "outcome": "blocked"
     },
     {
       "id": "workflow-run-head-sha-filter",
@@ -955,14 +890,6 @@
       "evidence": "Calibrated conditional output throughput in successful routed Copilot sessions. The session token p50 gap narrowed from 45.0% to 37.1%; residual workload-mix gap tracked separately.",
       "pr": "[simulator-realism] Calibrate output-token throughput for successful routed sessions",
       "run_id": "48262346399",
-      "latest_comparison": {
-        "evidence_n": 27,
-        "synthetic_n": 4162,
-        "after_relative_error": {
-          "p50": -0.37087,
-          "p95": -0.02629
-        }
-      },
       "outcome": "proposed"
     },
     {
@@ -974,28 +901,6 @@
       "evidence": "At fixed workload, simulation agrees with the fitted residual quantiles. Pooled successful-session AIC median improves from 1.52 to 3.43 vs 6.05 observed; workload inputs remain unlike the observed mix. See distributions/session-proxy-aic-success.json.",
       "pr": "[simulator-realism] Calibrate synthetic proxy AI Credits by workload",
       "run_id": "48246195173",
-      "latest_comparison": {
-        "sample_size": 31,
-        "run_id": "48229759836",
-        "source": {
-          "p5": 0.8682,
-          "p25": 2.828,
-          "p50": 5.9757,
-          "p75": 7.4246,
-          "p95": 11.5254
-        },
-        "simulator": {
-          "p5": 0.6574,
-          "p25": 0.882,
-          "p50": 1.5177,
-          "p75": 5.2906,
-          "p95": 11.6002
-        },
-        "deviation": {
-          "p50": -0.74602,
-          "p95": 0.00649
-        }
-      },
       "outcome": "proposed"
     },
     {
@@ -1577,9 +1482,9 @@
       "title": "Refine warm-cache fresh input on matched workload cohorts",
       "status": "todo",
       "priority": 65,
-      "evidence": "After calibration warm later-request p95 is 201 vs 289 observed (-30%). Recheck with more representative evidence and scenario-matched cache/ordinal and request-count mixtures before refitting.",
+      "evidence": "Later warm p95 is 221 simulated vs 291 fresh (n=469) and 289 in the prior fit. Validate exposure-matched burst behavior before retuning.",
       "pr": null,
-      "run_id": "49652425623"
+      "run_id": "50228647684"
     },
     {
       "id": "repository-issue-list-general",
@@ -1596,9 +1501,9 @@
       "title": "Validate the early warm cache-write tail",
       "status": "todo",
       "priority": 65,
-      "evidence": "At ordinal 3–4, p95 was 10,378 tokens (n=40) vs 13,875 simulated after the fit. Repeat with independent cohorts before adjusting the sparse early tail.",
+      "evidence": "Matched high-read short-session positive writes at requests 3–4: fresh p50/p95 1,298/5,439 vs simulator 3,908/9,798. All 24 observations are from one workflow cohort; require cross-cohort support before changing this stratum.",
       "pr": null,
-      "run_id": "50015449325"
+      "run_id": "50228647684"
     },
     {
       "id": "repository-pull-list-general",
@@ -1614,11 +1519,33 @@
       "id": "root-local-slot-tail-cohorts",
       "kind": "realism",
       "title": "Validate the non-shell local slot tail across workflow cohorts",
-      "status": "todo",
+      "status": "blocked",
       "priority": 69,
-      "evidence": "Paired local slot p95 is 30 simulated vs 24 observed (+25%; n=37 matched successful attempts). Validate cohort mix and censoring before changing capacity.",
-      "run_id": "50126484717",
-      "pr": null
+      "evidence": "Fresh n=30 (two equal cohorts) non-shell p50/p95 10/36 vs 7/30 synthetic; previous n=37 p95 was 24. Need more workload-matched evidence before altering paired counts.",
+      "run_id": "50228647684",
+      "pr": null,
+      "outcome": "blocked"
+    },
+    {
+      "id": "uas-warm-second-cache-writes",
+      "kind": "realism",
+      "title": "Recalibrate warm second-request cache writes in historical UAS traces",
+      "status": "done",
+      "priority": 73,
+      "evidence": "Warm ordinal-two p50 was 22% low in the fresh 30-attempt cohort; both workflow cohorts had a median near 8,000. Pooled p50/p95: 7,278/9,990; simulation 6,298/9,913 before and 7,375/9,969 after.",
+      "pr": "[simulator-realism] Recalibrate warm second-request cache writes in historical UAS traces",
+      "run_id": "50228647684",
+      "outcome": "proposed"
+    },
+    {
+      "id": "repository-branch-list",
+      "kind": "api-surface",
+      "title": "Simulate GET /repos/{owner}/{repo}/branches",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "Inventory access check uses per_page=1; fixture Git refs only serve the default-branch ref detail, not branch list pagination.",
+      "pr": null,
+      "run_id": "50228647684"
     }
   ]
 }

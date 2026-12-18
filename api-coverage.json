@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "e32df90c7370c38d5e5a45e12483592f27614046",
-  "run_id": "50209822853",
+  "source_sha": "c8916743c15f14174b73aba52f503bdae11d8347",
+  "run_id": "50228647684",
   "outcome": "proposed",
-  "scan": "Used the GitHub compare API to scan changed files since the previous source SHA. Collector session routing and dashboard audit export changed projection, not GitHub calls. Reviewed native Value history and the simulator revision chain against the inventory; this proposal adds the bounded REST list only.",
+  "scan": "Incremental GitHub compare from the prior inventory source SHA. Confirmed the paginated default-branch commits projection is present on the base revision. Scope changes in the inventory preflight retain repository, installation, workflow and branch routes; recorded the overlooked branch-list gap. This change adds no routes or headers.",
   "common_http": {
     "faults": [
       "healthy",
@@ -925,6 +925,16 @@
       ],
       "coverage": "GitHub App adapter revokes scoped installation tokens and accepts already-invalid 401 as cleanup success. No simulator lifecycle or revocation response is modeled.",
       "backlog_id": "installation-token-revocation"
+    },
+    {
+      "endpoint": "GET /repos/{owner}/{repo}/branches",
+      "status": "missing",
+      "consuming_sources": [
+        ".github/workflows/shared/inventory-credentials.mjs"
+      ],
+      "coverage": "Preflight requests per_page=1. Core simulator has individual Git ref reads, not branch-list array/pagination or shape.",
+      "backlog_id": "repository-branch-list",
+      "run_id": "50228647684"
     }
   ]
 }

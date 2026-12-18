@@ -177,5 +177,30 @@
     },
     "relative_deviation_p95": 0.25,
     "notes": "Opportunity mix diagnostic, not a refit. Raw observations are not retained; different eligibility filters and overlapping windows are not pooled."
+  },
+  "latest_candidate_comparison": {
+    "run_id": "50228647684",
+    "outcome": "no-change",
+    "sample_size": 30,
+    "evidence_window": {
+      "start": "2026-12-17T23:00:00Z",
+      "end": "2026-12-18T05:00:00Z"
+    },
+    "quantiles": {
+      "p5": 1,
+      "p25": 5,
+      "p50": 10,
+      "p75": 22,
+      "p95": 36
+    },
+    "simulated_quantiles": {
+      "p5": 0,
+      "p25": 3,
+      "p50": 7,
+      "p75": 13,
+      "p95": 30
+    },
+    "simulated_sample_size": 4033,
+    "notes": "Exclude linked task launches from the non-shell local cohort. Observed p95 varied from 24 to 36 across recent windows; do not pool across different fixture mixes or alter paired workloads on this evidence."
   }
 }

@@ -423,5 +423,30 @@
       }
     }
   },
-  "limitations": "Single upstream and narrow window; high-workload sessions and cold misses are sparse (7 sessions at 24+ requests; 7 later cache misses). Simulated mix has fewer 24+ request sessions and more cache-miss requests. Later warm-only p95 remains 30% low; aggregate request-count correlation remains weaker than observed. No held-out validation and no recalibration of the cache, prices, or request counts."
+  "limitations": "Single upstream and narrow window; high-workload sessions and cold misses are sparse (7 sessions at 24+ requests; 7 later cache misses). Simulated mix has fewer 24+ request sessions and more cache-miss requests. Later warm-only p95 remains 30% low; aggregate request-count correlation remains weaker than observed. No held-out validation and no recalibration of the cache, prices, or request counts.",
+  "latest_warm_comparison": {
+    "run_id": "50228647684",
+    "outcome": "no-change",
+    "evidence_window": {
+      "start": "2026-12-17T23:00:00Z",
+      "end": "2026-12-18T05:00:00Z"
+    },
+    "sample_size": 469,
+    "quantiles": {
+      "p5": 2,
+      "p25": 2,
+      "p50": 2,
+      "p75": 2,
+      "p95": 291
+    },
+    "simulated_sample_size": 51053,
+    "simulated_quantiles": {
+      "p5": 2,
+      "p25": 2,
+      "p50": 2,
+      "p75": 2,
+      "p95": 221
+    },
+    "notes": "Later requests with positive cache-read counts. Compare these aggregate marginals separately pending workload-exposure matching; do not infer a warm-burst fit."
+  }
 }

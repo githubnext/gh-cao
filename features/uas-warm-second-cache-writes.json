@@ -1,0 +1,34 @@
+{
+  "id": "uas-warm-second-cache-writes",
+  "source_sha": "c8916743c15f14174b73aba52f503bdae11d8347",
+  "run_id": "50228647684",
+  "outcome": "proposed",
+  "pr_title": "[simulator-realism] Recalibrate warm second-request cache writes in historical UAS traces",
+  "distribution": "distributions/uas-warm-second-cache-writes.json",
+  "goodness_of_fit": {
+    "method": "In-sample nearest-rank relative error; pooled CDF approximates older evidence using its retained inverse quantile curve.",
+    "pooled_before": {
+      "p50": -0.1347,
+      "p95": -0.0077
+    },
+    "pooled_after": {
+      "p50": 0.0133,
+      "p95": -0.0021
+    },
+    "fresh_before": {
+      "p50": -0.215,
+      "p95": -0.0414
+    },
+    "fresh_after": {
+      "p50": -0.0808,
+      "p95": -0.036
+    }
+  },
+  "history": [
+    {
+      "run_id": "50228647684",
+      "outcome": "proposed",
+      "summary": "Fit warm ordinal-two writes only. Separate PCG draw and single reserved legacy draw preserve downstream request randomness."
+    }
+  ]
+}

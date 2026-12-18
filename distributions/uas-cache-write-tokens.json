@@ -1,5 +1,5 @@
 {
-  "run_id": "50015449325",
+  "run_id": "50228647684",
   "outcome": "proposed",
   "fitted_at": "2026-12-17T09:09:40Z",
   "source_repositories": [
@@ -21,6 +21,11 @@
       "start": "2026-12-17T00:00:00Z",
       "end": "2026-12-17T06:00:00Z",
       "role": "fitted cohort"
+    },
+    {
+      "start": "2026-12-17T23:00:00Z",
+      "end": "2026-12-18T05:00:00Z",
+      "role": "New identity-matched successful Copilot v1 UAS attempts; 15 per anonymous workflow cohort."
     }
   ],
   "sample_size": 449,
@@ -72,14 +77,14 @@
     ],
     "curve_bounds": "p1/p99",
     "second_request_positive": [
-      3740,
-      4230,
-      4790,
-      6070,
+      3860,
+      4600,
+      5170,
+      7280,
       9090,
-      9710,
-      9910,
-      10070
+      9500,
+      9990,
+      10370
     ],
     "later_warm": {
       "3–4": {
@@ -455,5 +460,35 @@
     "The December 15 cohort survives only as two marginal p50/p95 pairs in memory (first 19,411/30,451; later 1,288/10,378); quantiles cannot be pooled into conditional ranks. Only the new cohort was fit.",
     "Observed requests/run p50/p95 21/39 versus simulated 12/30; ordinal standardization isolates cache-write fidelity. Raw run total p95 and raw later write p50 remain mismatched. Workload exposure was not changed.",
     "One public source and 20 attempts; early warm-tail comparison and cold upper mass are particularly sample limited. No claim of out-of-sample validation."
-  ]
+  ],
+  "warm_second_request_refresh": {
+    "distribution": "distributions/uas-warm-second-cache-writes.json",
+    "run_id": "50228647684",
+    "outcome": "proposed"
+  },
+  "latest_early_warm_comparison": {
+    "run_id": "50228647684",
+    "outcome": "no-change",
+    "evidence_window": {
+      "start": "2026-12-17T23:00:00Z",
+      "end": "2026-12-18T05:00:00Z"
+    },
+    "sample_size": 24,
+    "quantiles": {
+      "p5": 336,
+      "p25": 862,
+      "p50": 1298,
+      "p75": 2115,
+      "p95": 5439
+    },
+    "simulated_sample_size": 2919,
+    "simulated_quantiles": {
+      "p5": 691,
+      "p25": 1887,
+      "p50": 3908,
+      "p75": 5438,
+      "p95": 9798
+    },
+    "notes": "Positive writes at ordinal 3–4 with at least 35,200 read tokens and a session of 16 or fewer requests. Fresh stratum comes from only one anonymous workflow cohort."
+  }
 }

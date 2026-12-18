@@ -1,0 +1,115 @@
+{
+  "run_id": "50228647684",
+  "outcome": "proposed",
+  "fitted_at": "2026-12-18T05:31:45Z",
+  "family": "Bounded empirical inverse CDF, conditional on warm cache at proxy request ordinal two.",
+  "parameters": {
+    "ranks": [
+      0,
+      0.1,
+      0.25,
+      0.5,
+      0.75,
+      0.9,
+      0.95,
+      1
+    ],
+    "rounded_tokens": [
+      3860,
+      4600,
+      5170,
+      7280,
+      9090,
+      9500,
+      9990,
+      10370
+    ],
+    "bounds": "p1 and p99",
+    "window_cdf_weights": [
+      0.4,
+      0.6
+    ]
+  },
+  "quantiles": {
+    "p5": 4243,
+    "p25": 5174,
+    "p50": 7278,
+    "p75": 9089,
+    "p95": 9990
+  },
+  "sample_size": 50,
+  "evidence_window": {
+    "start": "2026-12-17T00:00:00Z",
+    "end": "2026-12-18T05:00:00Z",
+    "basis": "Union of disjoint UTC Actions creation-hour windows. One warm second request per identity-matched completed successful Copilot attempt (Actions, gh-aw summary and UAS). Fresh view has 507 unique in-session timed 2xx agent-phase proxy requests with matching raw token records; excludes classifier traffic."
+  },
+  "retained_window_union": [
+    {
+      "start": "2026-12-17T00:00:00Z",
+      "end": "2026-12-17T06:00:00Z",
+      "sample_size": 20,
+      "role": "Retained bounded inverse CDF; no individual samples retained."
+    },
+    {
+      "start": "2026-12-17T23:00:00Z",
+      "end": "2026-12-18T05:00:00Z",
+      "sample_size": 30,
+      "role": "New identity-matched successful Copilot v1 UAS attempts; 15 per anonymous workflow cohort."
+    }
+  ],
+  "source_repositories": [
+    "One canonical public gh-aw upstream; repository coordinate omitted for privacy."
+  ],
+  "fresh_observations": {
+    "sample_size": 30,
+    "quantiles": {
+      "p5": 4651,
+      "p25": 5532,
+      "p50": 8023,
+      "p75": 9089,
+      "p95": 10341
+    },
+    "workflow_cohort_p50": [
+      8069,
+      8023
+    ]
+  },
+  "simulator": {
+    "seed": 42,
+    "sample_size": 4033,
+    "before": {
+      "p5": 3971,
+      "p25": 4850,
+      "p50": 6298,
+      "p75": 9135,
+      "p95": 9913
+    },
+    "after": {
+      "p5": 4272,
+      "p25": 5287,
+      "p50": 7375,
+      "p75": 9102,
+      "p95": 9969
+    }
+  },
+  "goodness_of_fit": {
+    "method": "In-sample nearest-rank relative error; pooled CDF approximates older evidence using its retained inverse quantile curve.",
+    "pooled_before": {
+      "p50": -0.1347,
+      "p95": -0.0077
+    },
+    "pooled_after": {
+      "p50": 0.0133,
+      "p95": -0.0021
+    },
+    "fresh_before": {
+      "p50": -0.215,
+      "p95": -0.0414
+    },
+    "fresh_after": {
+      "p50": -0.0808,
+      "p95": -0.036
+    }
+  },
+  "limitations": "One upstream, narrow windows, no holdout, and no raw historical observations for the older component. Only warm ordinal two was fitted."
+}
