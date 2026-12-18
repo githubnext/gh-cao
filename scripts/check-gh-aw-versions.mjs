@@ -3,7 +3,12 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "yaml";
-import { ALLOWLIST_PATH, readSelfCareGhAwMainAllowlist } from "./self-care-gh-aw-main-allowlist.mjs";
+import {
+  ALLOWLIST_PATH,
+  REPOSITORY_WORKFLOW_PATTERN,
+  readSelfCareGhAwMainAllowlist,
+  readSelfCareGhAwMainRepositoryRelease,
+} from "./self-care-gh-aw-main-allowlist.mjs";
 
 const VERSION_PATTERN = /^v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 const POLICY_PATH = ".github/workflows/cao.json";
@@ -229,11 +234,33 @@ function checkWorkflow(root, relativePath, expectedVersion) {
   return issues;
 }
 
+// Repository-level workflows run in this repository, which has no gh-aw ./actions
+// directory: a dev-mode build of them cannot run here.
+function checkRepositoryWorkflow(root, relativePath, expectedVersion) {
+  const issues = checkWorkflow(root, relativePath, expectedVersion);
+  const { uses, parseError } = stepUsesFromLock(read(root, relativePath), relativePath);
+  if (parseError) return [...issues, parseError];
+  if (uses.some((entry) => entry.startsWith("./actions/"))) {
+    issues.push(`${relativePath}: repository-level workflow must not use dev-mode ./actions/ steps`);
+  }
+  return issues;
+}
+
 export function checkGhAwVersionConsistency(root, files = repositoryFiles(root)) {
   const expectedVersion = readCanonicalVersion(root);
   const allowlist = readSelfCareGhAwMainAllowlist(root);
+  const repositoryRelease = readSelfCareGhAwMainRepositoryRelease(root);
   const seenAllowlistedLocks = new Set();
   const issues = [];
+
+  // With allowlisted SelfCare locks, compile:self-care:gh-aw-main owns the repository-level
+  // workflows and pins them to the recorded release.
+  if (Object.keys(allowlist).length > 0 && !repositoryRelease) {
+    issues.push(`${ALLOWLIST_PATH}: allowlisted workflows require a "repository_workflows" release`);
+  } else if (Object.keys(allowlist).length === 0 && repositoryRelease) {
+    issues.push(`${ALLOWLIST_PATH}: "repository_workflows" requires allowlisted workflows`);
+  }
+  const repositoryWorkflowVersion = repositoryRelease ?? expectedVersion;
 
   for (const relativePath of files) {
     if (relativePath === KUBERNETES_POLICY_PATH) {
@@ -261,6 +288,11 @@ export function checkGhAwVersionConsistency(root, files = repositoryFiles(root))
       } else {
         issues.push(...checkLock(root, relativePath, expectedVersion));
       }
+      continue;
+    }
+
+    if (isWorkflowYaml && REPOSITORY_WORKFLOW_PATTERN.test(path.basename(relativePath))) {
+      issues.push(...checkRepositoryWorkflow(root, relativePath, repositoryWorkflowVersion));
       continue;
     }
 

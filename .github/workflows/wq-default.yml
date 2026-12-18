@@ -30,7 +30,7 @@ name: Work Queue Dispatcher (default)
 
 on:
   schedule:
-    - cron: "18 */1 * * *"  # every 1h
+    - cron: "45 */1 * * *"  # every 1h
   workflow_dispatch:
 
 permissions: {}
@@ -65,18 +65,8 @@ jobs:
       issues: read # Read issues and comments for workflow context.
       pull-requests: read # Read pull requests and review comments for workflow context.
     steps:
-      - name: Checkout actions folder
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          sparse-checkout: |
-            actions
-            cmd
-            pkg
-          clean: false
-          persist-credentials: false
-
       - name: Setup Scripts
-        uses: ./actions/setup
+        uses: github/gh-aw-actions/setup@d07a5b1faab1b49fe2a841f847c519f03a53eb71 # v1.4.15
         with:
           destination: ${{ runner.temp }}/gh-aw/actions
           job-name: ${{ github.job }}
@@ -90,8 +80,14 @@ jobs:
       - name: Check OTLP telemetry configuration
         run: bash "${RUNNER_TEMP}/gh-aw/actions/check_otlp_default_credentials.sh"
 
-      - name: Build gh-aw CLI
-        uses: ./actions/setup-cli/dev
+      - name: Install gh-aw extension
+        uses: github/gh-aw-actions/setup-cli@d07a5b1faab1b49fe2a841f847c519f03a53eb71 # v1.4.15
+        with:
+          version: 'v1.4.15'
+          github-token: ${{ github.token }}
+      - name: Copy gh-aw binary for MCP Server
+        run: |
+          bash "${RUNNER_TEMP}/gh-aw/actions/copy_gh_aw_binary_for_mcp.sh"
 
       - name: Dispatch work queue pool default
         env:

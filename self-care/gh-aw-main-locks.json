@@ -1,4 +1,5 @@
 {
+  "repository_workflows": "v1.4.15",
   "workflows": {
     "self-care-accessibility-checker": "489a0756b81b26fc1587b31faefed68ed027fc3d",
     "self-care-agent-discoverability": "489a0756b81b26fc1587b31faefed68ed027fc3d",
