@@ -6,7 +6,7 @@
   // this script's URL, readable only while it runs: lazily loaded engine files (pdf.js) sit beside it
   const RUNTIME_SRC = /** @type {HTMLScriptElement | null} */ (document.currentScript)?.src || "";
   // Release identity: the release bundle and the scaffold (from installer metadata) stamp this line; null is unversioned.
-  const RELEASE = /** @type {CracktroDeck.Release | null} */ ({"repo":"githubnext/cracktro","tag":"v0.5.8"}); // cracktro-release
+  const RELEASE = /** @type {CracktroDeck.Release | null} */ ({"repo":"githubnext/cracktro","tag":"v0.6.0"}); // cracktro-release
   // GitHub Pages serves every project site of an owner from one origin (owner.github.io/<repo>/), so saved viewer
   // preferences are keyed with the first path segment ("aw-skin@/repo/"); a deck at the site root keeps the bare name.
   // index.html's inline loader scripts (scaffold.mjs loaderBody, loaderAuto) apply the same rule.
@@ -416,7 +416,12 @@
   /** @param {HTMLElement} el @param {number} [n] @param {CracktroDeck.RevealOptions} [options] @returns {CracktroDeck.Reveal} */
   const reveal = (el, n = 0, options = {}) => {
     if (!Number.isInteger(n) || n < 0) throw new Error("CracktroDeck.reveal: step count must be a nonnegative integer");
-    const { onStep, describe, stillClass } = options ?? {};
+    const { onStep, describe, stillClass, figure } = options ?? {};
+    if (figure != null) {
+      if (typeof figure.el?.setAttribute !== "function") throw new Error("CracktroDeck.reveal: figure.el must be an element");
+      if (!Array.isArray(figure.labels) || figure.labels.length !== n + 1 || !Array.from(figure.labels).every(label => typeof label === "string" && label.trim()))
+        throw new Error(`CracktroDeck.reveal: figure.labels must contain a nonempty string for each step 0..${n}`);
+    }
     if (onStep != null && typeof onStep !== "function") throw new Error("CracktroDeck.reveal: onStep must be a function");
     if (describe != null && typeof describe !== "function" && (!Array.isArray(describe) || !describe.every(d => typeof d === "string")))
       throw new Error("CracktroDeck.reveal: describe must be an array of strings or a function");
@@ -446,6 +451,7 @@
       }
       for (const { node, at } of lit) node.classList.toggle("cr-reveal-lit", at.includes(i));
       if (el?.dataset) el.dataset.step = String(i);
+      if (figure) figure.el.setAttribute("aria-label", figure.labels[i]);
       onStep?.(i, n, { direction: dir, instant });
     };
     const reset = (dir = 1) => { i = dir < 0 ? n : 0; paint(dir < 0 ? -1 : 1, false); };
@@ -1195,6 +1201,15 @@
   // pairing id of the audience window that opened it.
   const PRESENTER = !EMBED && loadFlag("presenter");
   const PRESENTER_SID = PRESENTER ? String(loadParam("presenter")) : "";
+  const LIVE_TOKEN = (() => {
+    const parts = location.hash.slice(1).split("&");
+    const capability = parts.find(part => part.startsWith("live="));
+    if (!capability) return null;
+    const rest = parts.filter(part => !part.startsWith("live=")).join("&");
+    history.replaceState(history.state, "", location.pathname + location.search + (rest ? `#${rest}` : ""));
+    const token = capability.slice("live=".length);
+    return /^[A-Za-z0-9_-]{43}$/.test(token) ? token : null;
+  })();
 
   // ---------- agentic workflows ----------
   // CracktroDeck.aw: the kit every cracktro deck gets for drawing GitHub Agentic Workflows. It covers agentic engines
@@ -3528,8 +3543,8 @@
   body.light .dots button { background: #1f232833; }
   body.light .dots button.hd { background: transparent; box-shadow: inset 0 0 0 2px #1f232859; }
   body.light .dots button.on { background: #1f2328; box-shadow: none; }
-  body.light .snd, body.light .fzb, body.light .smb, body.light .ntb, body.light .ksb, body.light .ccb, body.light .vcb, body.light .wzb, body.light .shb, body.light .tmb, body.light .arrows button { border-color: #9ea7b3; background: #e6eaefcc; color: #424a53; }
-  body.light .snd:hover, body.light .fzb:hover, body.light .smb:hover, body.light .ntb:hover, body.light .ksb:hover, body.light .ccb:hover, body.light .vcb:hover, body.light .wzb:hover, body.light .shb:hover, body.light .tmb:hover, body.light .arrows button:hover { color: #1f2328; border-color: #818b98; }
+  body.light .snd, body.light .fzb, body.light .smb, body.light .ntb, body.light .ksb, body.light .ccb, body.light .vcb, body.light .wzb, body.light .shb, body.light .cr-dock-action, body.light .arrows button { border-color: #9ea7b3; background: #e6eaefcc; color: #424a53; }
+  body.light .snd:hover, body.light .fzb:hover, body.light .smb:hover, body.light .ntb:hover, body.light .ksb:hover, body.light .ccb:hover, body.light .vcb:hover, body.light .wzb:hover, body.light .shb:hover, body.light .cr-dock-action:hover, body.light .arrows button:hover { color: #1f2328; border-color: #818b98; }
   /* research prototype badge on every gh cao slide (top right, clear of the chrome) */
   .proto { position: absolute; right: 110px; top: 76px; display: flex; align-items: center; gap: 14px; padding: 12px 22px; border: 2px dashed #e3b341; border-radius: 999px; background: #0d1117cc; font: 600 20px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: #e3b341; z-index: 5; }
   .proto i { width: 12px; height: 12px; border-radius: 50%; background: #e3b341; box-shadow: 0 0 12px #e3b341; animation: proto-blink 1.6s ease-in-out infinite; }
@@ -3580,7 +3595,7 @@
   .prv-top .prv-stp:empty { display: none; }
   .prv-top .prv-stp.end { opacity: .55; }
   /* --- example column button (dock): only on a column's head and its examples --- */
-  .vnb { position: fixed; right: calc(424px + var(--wz, 0px) + var(--sr)); bottom: calc(10px + var(--sb)); height: 34px; padding: 0 10px 0 6px; display: none; align-items: center; gap: 4px; border: 1px solid var(--ui-line); border-radius: 8px;
+  .vnb { position: fixed; right: calc(424px + var(--dock-extra, 0px) + var(--sr)); bottom: calc(10px + var(--sb)); height: 34px; padding: 0 10px 0 6px; display: none; align-items: center; gap: 4px; border: 1px solid var(--ui-line); border-radius: 8px;
     background: var(--ui-bg); color: var(--ui-fg); font: 600 13px/1 var(--mono); cursor: pointer; z-index: 5; transition: color .2s, border-color .2s, background .2s; touch-action: manipulation; }
   .vnb.on { display: flex; }
   .vnb:hover { color: var(--ui-hi); border-color: var(--ui-fg); }
@@ -3677,17 +3692,17 @@
   body.compact-nav .dots { display: none; }
   body:is(.compact-nav, .step-nav) .arrows { display: flex; }
   /* compact dock: translucent after a few idle seconds (body.nav-idle); any touch, key or focus restores it. */
-  body.compact-nav :is(.arrows, .stp, .vnb, .snd, .fzb, .smb, .ntb, .ksb, .wzb, .shb, .tmb, .drb, .tourp) { transition: opacity .4s, color .2s, border-color .2s, background .2s,
+  body.compact-nav :is(.arrows, .stp, .vnb, .snd, .fzb, .smb, .ntb, .ksb, .wzb, .shb, .cr-dock-action, .drb, .tourp) { transition: opacity .4s, color .2s, border-color .2s, background .2s,
     transform .45s cubic-bezier(.2,.9,.2,1), bottom .45s cubic-bezier(.2,.9,.2,1); }
-  body.compact-nav.nav-idle :is(.arrows, .vnb, .snd, .fzb, .smb, .ntb, .ksb, .wzb, .shb, .tmb, .drb, .tourp) { opacity: .4; }
+  body.compact-nav.nav-idle :is(.arrows, .vnb, .snd, .fzb, .smb, .ntb, .ksb, .wzb, .shb, .cr-dock-action, .drb, .tourp) { opacity: .4; }
   body.compact-nav.nav-idle .stp { opacity: .3; }
   body.compact-nav.nav-idle .stp.end { opacity: .15; }
-  body.compact-nav.nav-idle :is(.arrows:has(:focus-visible), .arrows:has(.wiggle), .vnb.wiggle, .vnb:focus-visible, .snd:focus-visible, .fzb:focus-visible, .smb:focus-visible, .ntb:focus-visible, .ksb:focus-visible, .wzb:focus-visible, .shb:focus-visible, .tmb:focus-visible, .drb:focus-visible, .tourp:has(:focus-visible)) { opacity: 1; }
-  @media (prefers-reduced-motion: reduce) { body.compact-nav :is(.arrows, .stp, .vnb, .snd, .fzb, .smb, .ntb, .ksb, .wzb, .shb, .tmb, .drb, .tourp) { transition: none; } }
-  .snd, .fzb, .smb, .ntb, .ksb, .ccb, .vcb, .wzb, .shb, .tmb { position: fixed; right: calc(24px + var(--sr)); bottom: calc(10px + var(--sb)); width: 34px; height: 34px; padding: 6px; border: 1px solid var(--ui-line); border-radius: 8px;
+  body.compact-nav.nav-idle :is(.arrows:has(:focus-visible), .arrows:has(.wiggle), .vnb.wiggle, .vnb:focus-visible, .snd:focus-visible, .fzb:focus-visible, .smb:focus-visible, .ntb:focus-visible, .ksb:focus-visible, .wzb:focus-visible, .shb:focus-visible, .cr-dock-action:focus-visible, .drb:focus-visible, .tourp:has(:focus-visible)) { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { body.compact-nav :is(.arrows, .stp, .vnb, .snd, .fzb, .smb, .ntb, .ksb, .wzb, .shb, .cr-dock-action, .drb, .tourp) { transition: none; } }
+  .snd, .fzb, .smb, .ntb, .ksb, .ccb, .vcb, .wzb, .shb, .cr-dock-action { position: fixed; right: calc(24px + var(--sr)); bottom: calc(10px + var(--sb)); width: 34px; height: 34px; padding: 6px; border: 1px solid var(--ui-line); border-radius: 8px;
     background: var(--ui-bg); color: var(--ui-fg); cursor: pointer; z-index: 5; transition: color .2s, border-color .2s, background .2s; }
-  .snd:hover, .fzb:hover, .smb:hover, .ntb:hover, .ksb:hover, .ccb:hover, .vcb:hover, .wzb:hover, .shb:hover, .tmb:hover { color: var(--ui-hi); border-color: var(--ui-fg); }
-  .snd svg, .fzb svg, .smb svg, .ntb svg, .ksb svg, .ccb svg, .vcb svg, .wzb svg, .shb svg, .tmb svg { width: 100%; height: 100%; display: block; }
+  .snd:hover, .fzb:hover, .smb:hover, .ntb:hover, .ksb:hover, .ccb:hover, .vcb:hover, .wzb:hover, .shb:hover, .cr-dock-action:hover { color: var(--ui-hi); border-color: var(--ui-fg); }
+  .snd svg, .fzb svg, .smb svg, .ntb svg, .ksb svg, .ccb svg, .vcb svg, .wzb svg, .shb svg, .cr-dock-action svg { width: 100%; height: 100%; display: block; }
   .fzb { right: calc(64px + var(--sr)); }
   .smb { right: calc(104px + var(--sr)); }
   .ntb { right: calc(144px + var(--sr)); }
@@ -3699,19 +3714,28 @@
   /* workflow wizard (W): only when create() receives config.wizard */
   .wzb { right: calc(304px + var(--sr)); }
   .wzb:hover { color: #e3b341; border-color: #d29922; }
+  /* Deck tools share the wizard row when there is room, and the ink row on small screens. */
+  .cr-toolbar { --offset: calc(304px + var(--wz, 0px)); position: fixed; right: calc(var(--offset) + var(--sr)); bottom: calc(10px + var(--sb));
+    z-index: 5; display: flex; gap: 6px; max-width: calc(100vw - var(--offset) - var(--sr) - var(--sl) - 12px); overflow-x: auto; scrollbar-width: none; }
+  .cr-toolbar > button { position: static; flex: none; fill: currentColor; }
+  .cr-toolbar > button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+  body:is(.lobby, .rec) .cr-toolbar, .cr-toolbar:empty,
+  body:not(.kiosk) .cr-toolbar > [data-visibility="kiosk"], body.kiosk .cr-toolbar > [data-visibility="show"] { display: none; }
+  body:not(.kiosk) .cr-toolbar.separate { --offset: 24px; bottom: calc(52px + var(--sb)); }
+  body.kiosk .cr-toolbar { --offset: 304px; }
   /* ink (ZoomIt-style annotations, see ---------- ink ----------): arrow, box and zoom tools left of the
-     wizard (--wz is its slot, 0 without one); the clear button shows only while the slide holds drawings */
+     wizard and deck tools; the clear button shows only while the slide holds drawings */
   .drb { position: fixed; bottom: calc(10px + var(--sb)); width: 34px; height: 34px; padding: 6px; border: 1px solid var(--ui-line); border-radius: 8px;
     background: var(--ui-bg); color: var(--ui-fg); cursor: pointer; z-index: 5; transition: color .2s, border-color .2s, background .2s; }
   .drb:hover { color: var(--ui-hi); border-color: var(--ui-fg); }
   .drb svg { width: 100%; height: 100%; display: block; }
-  .drb.ar { right: calc(304px + var(--wz, 0px) + var(--sr)); }
-  .drb.bx { right: calc(344px + var(--wz, 0px) + var(--sr)); }
-  .drb.zm { right: calc(384px + var(--wz, 0px) + var(--sr)); }
-  .drb.cl { right: calc(424px + var(--wz, 0px) + var(--sr)); display: none; }
+  .drb.ar { right: calc(304px + var(--dock-extra, 0px) + var(--sr)); }
+  .drb.bx { right: calc(344px + var(--dock-extra, 0px) + var(--sr)); }
+  .drb.zm { right: calc(384px + var(--dock-extra, 0px) + var(--sr)); }
+  .drb.cl { right: calc(424px + var(--dock-extra, 0px) + var(--sr)); display: none; }
   .drb.cl.on { display: block; }
   @media (width > 900px) {
-    body:has(.drb.cl.on) .vnb { right: calc(464px + var(--wz, 0px) + var(--sr)); }
+    body:has(.drb.cl.on) .vnb { right: calc(464px + var(--dock-extra, 0px) + var(--sr)); }
   }
   .drb[aria-pressed="true"] { color: var(--ink); border-color: var(--ink); box-shadow: inset 0 -3px var(--ink); }
   body.light .drb { border-color: #9ea7b3; background: #e6eaefcc; color: #424a53; }
@@ -3755,10 +3779,10 @@
   body.kiosk.nav-idle .pwb:not(:focus-visible) { opacity: 0; }
   body.light.kiosk .pwb { color: #1f2328; border-color: #1f2328; background: #e6eaefcc; }
   .pwb[aria-pressed="true"] { box-shadow: inset 0 -3px currentColor; }
-  /* break timer in kiosk mode: left of the presenter button; the rotation holds while it is open */
-  body.kiosk .tmb { opacity: 1; color: #f0f6fc; border-color: #f0f6fc; transition: opacity .4s, color .2s, border-color .2s; }
-  body.kiosk.nav-idle .tmb:not(:focus-visible) { opacity: 0; }
-  body.light.kiosk .tmb { color: #1f2328; border-color: #1f2328; }
+  /* break timer and deck tools in kiosk mode, left of the presenter button */
+  body.kiosk .cr-dock-action { opacity: 1; color: #f0f6fc; border-color: #f0f6fc; transition: opacity .4s, color .2s, border-color .2s; }
+  body.kiosk.nav-idle .cr-dock-action:not(:focus-visible) { opacity: 0; }
+  body.light.kiosk .cr-dock-action { color: #1f2328; border-color: #1f2328; }
   /* the presenter window: the live slide on the left (the deck's own stage, synced with the audience window), and a
      side panel with the clock, elapsed time, next slide, speaker notes and controls */
   body.presenter :is(.dots, .arrows, .stp, .vnb, .snd, .fzb, .smb, .ntb, .ksb, .ccb, .vcb, .pwb, .tmb, .wzb, .shb, .drb, .tourp, .notes, .progress, .cc) { display: none !important; }
@@ -3816,12 +3840,15 @@
     white-space: pre-line; overflow-wrap: anywhere; max-height: calc(100dvh - 140px); overflow-y: auto; overscroll-behavior: contain; }
   .notes.on { display: block; }
   body:not(.compact-nav) .notes { left: 330px; }
+  @media (width > 900px) { body:has(.cr-toolbar.separate) .notes { bottom: calc(94px + var(--sb)); } }
   /* Labelled cues ("What: ...") get a label column and a divider so each reads as its own block. */
   .notes .cue { display: grid; grid-template-columns: 5.5em 1fr; align-items: baseline; gap: 4px 16px; margin: 0; }
   .notes .cue + .cue { margin-top: 14px; padding-top: 14px; border-top: 1px solid #3d444d; }
   .notes .cue-k { font: 600 13px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #79c0ff; white-space: nowrap; }
   /* narrower windows give the drawing tools their own right-aligned row above the dock, clear of the compact arrows */
   @media (max-width: 900px) {
+    body:not(.kiosk) .cr-toolbar.separate { --offset: 144px; }
+    body:not(.kiosk):has(.drb.cl.on) .cr-toolbar.separate { --offset: 184px; }
     .drb { bottom: calc(52px + var(--sb)); }
     .drb.ar { right: calc(24px + var(--sr)); }
     .drb.bx { right: calc(64px + var(--sr)); }
@@ -3831,6 +3858,8 @@
     .notes { bottom: calc(94px + var(--sb)); }
   }
   @media (max-width: 640px) {
+    body:not(.kiosk) .cr-toolbar.separate { bottom: calc(94px + var(--sb)); }
+    body.kiosk .cr-toolbar { --offset: 224px; bottom: calc(52px + var(--sb)); }
     .snd, .fzb, .smb, .ntb, .ksb, .vnb { bottom: calc(52px + var(--sb)); }
     /* kiosk's stop and sound buttons move up a row: the presenter button closes up beside captions */
     .pwb { right: calc(144px + var(--sr)); }
@@ -4737,6 +4766,86 @@
     return Object.assign(call, { pending: () => pending.size });
   }
 
+  // Only these built-in scripts can be loaded. UAS reads each preceding global at registration time.
+  /** @type {Record<CracktroDeck.LazyEngineId, [string, string][]>} */
+  const engineScripts = {
+    graph: [["graph.js", "CracktroGraph"]],
+    kinetic: [["kinetic.js", "CracktroKinetic"]],
+    repotown: [["repotown.js", "CracktroRepotown"]],
+    uas: [["sim.js", "CracktroSim"], ["uas.js", "CracktroUAS"], ["uas-explorer.js", "CracktroUASExplorer"], ["uas-modules.js", "CracktroUASModules"]],
+  };
+  /** @type {Map<string, Promise<void>>} */
+  const engineLoads = new Map();
+  /** @type {CracktroDeck.API["lazyEngine"]} */
+  function lazyEngine(id, options) {
+    if (typeof id !== "string" || !Object.hasOwn(engineScripts, id)) throw new Error("CracktroDeck.lazyEngine: unknown engine");
+    const { el, wait, prewarm } = options;
+    const base = new URL(".", RUNTIME_SRC || location.href).href;
+    const load = async () => {
+      for (const [file, name] of engineScripts[id]) {
+        const ready = () => Reflect.get(window, name);
+        if (ready()) continue;
+        let pending = engineLoads.get(file);
+        if (!pending) {
+          pending = new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            script.src = new URL(file, base).href;
+            script.onload = () => ready() ? resolve(undefined) : reject(new Error(`${file} did not register ${name}`));
+            script.onerror = () => reject(new Error(`could not load ${file}`));
+            document.head.appendChild(script);
+          }).finally(() => engineLoads.delete(file));
+          engineLoads.set(file, pending);
+        }
+        await pending;
+      }
+    };
+    /** @type {ReturnType<CracktroDeck.LazyEngineOptions["mount"]> | undefined} */
+    let inner;
+    let visit = 0;
+    const mount = () => {
+      inner ??= options.mount(base);
+      if (prewarm) window.removeEventListener("cracktro:slide", approach);
+      wait.hidden = true;
+      return inner;
+    };
+    async function approach(/** @type {Event} */ event) {
+      const index = Array.from(el.parentElement?.children || []).indexOf(el);
+      if (inner || index < 0 || Math.abs(index - /** @type {CustomEvent} */ (event).detail.index) !== 1) return;
+      try {
+        await load();
+        if (prewarm === "mount" && !inner) await mount().prefetch?.();
+        else window.removeEventListener("cracktro:slide", approach);
+      } catch (error) {
+        // Speculative failures must not interrupt the current slide. Entry retries and reports failures in place.
+        debugLog("cracktro:lazy")(id, error);
+      }
+    }
+    if (prewarm) window.addEventListener("cracktro:slide", approach);
+    return {
+      async enter(direction = 1) {
+        const current = ++visit;
+        try {
+          if (!inner) await load();
+          if (current === visit) await mount().enter?.(direction);
+        } catch (error) {
+          if (current !== visit) return;
+          wait.hidden = false;
+          wait.textContent = options.error(error instanceof Error ? error.message : String(error));
+        }
+      },
+      leave(direction) {
+        ++visit;
+        inner?.leave?.(direction);
+      },
+      steps: () => inner?.steps?.() ?? [0, options.steps],
+      onNext: () => inner?.onNext?.() ?? false,
+      onPrev: () => inner?.onPrev?.() ?? false,
+      describe: (step, total, direction) => inner?.describe?.(step, total, direction),
+      remaining: () => inner?.remaining?.() ?? 0,
+      still: () => inner?.still?.(),
+    };
+  }
+
   // ---------- slide modules ----------
   // A deck may keep each slide in its own file (deck/<id>.js) that calls CracktroDeck.slide({ id, css, build });
   // index.html loads those files before deck.js, and create() without `slides` builds them in load order.
@@ -5042,6 +5151,49 @@
   /** @param {CracktroDeck.Config} config */
   /** @type {CracktroDeck.Controller | null} the deck the last create() built, for scripts and tests */
   let DECK = null;
+  const validIcon = icon => (typeof icon === "string" && Object.hasOwn(AW_ICONS, icon)) ||
+    (Array.isArray(icon) && icon.length && icon.every(d => typeof d === "string"));
+  const deckIcon = icon => typeof icon === "string" ? awIconSvg(icon) : svgElement("svg", { viewBox: "0 0 24 24" }, icon.map(d => path(d)));
+
+  // Deck scripts may register before create/load or add tools to the running deck.
+  const toolbar = chromeElement("div", { class: "cr-toolbar", role: "group", "aria-label": "Deck tools" });
+  for (const t of ["touchstart", "touchend"]) toolbar.addEventListener(t, e => e.stopPropagation(), { passive: true });
+  /** @type {Map<string, HTMLButtonElement>} */
+  const toolbarButtons = new Map();
+  /** @type {(() => void) | undefined} */
+  let layoutToolbar;
+  /** @type {CracktroDeck.API["registerToolbarButton"]} */
+  function registerToolbarButton(options) {
+    const { id, label, icon, visibility = "show", onClick } = options || {};
+    const where = "CracktroDeck.registerToolbarButton";
+    if (typeof id !== "string" || !id.trim()) throw new TypeError(`${where}: id is required`);
+    if (toolbarButtons.has(id)) throw new Error(`${where}: ${id} is registered twice`);
+    if (typeof label !== "string" || !label.trim()) throw new TypeError(`${where}: label is required`);
+    if (!validIcon(icon)) throw new TypeError(`${where}: icon must be a CracktroDeck.aw.icons name or a list of 24-grid SVG paths`);
+    if (!["show", "kiosk", "both"].includes(visibility)) throw new TypeError(`${where}: visibility must be "show", "kiosk" or "both"`);
+    if (typeof onClick !== "function") throw new TypeError(`${where}: onClick is required`);
+    const mark = deckIcon(icon);
+    mark.setAttribute("aria-hidden", "true");
+    const button = deckElement("button", {
+      class: "cr-dock-action", type: "button", title: label, "aria-label": label,
+      "data-toolbar-id": id, "data-visibility": visibility,
+      onclick: e => {
+        e.stopPropagation();
+        if (DECK && button.getClientRects().length)
+          onClick({ deck: DECK, button, mode: document.body.classList.contains("kiosk") ? "kiosk" : "show" });
+      },
+    }, mark);
+    toolbarButtons.set(id, button);
+    toolbar.append(button);
+    layoutToolbar?.();
+    return () => {
+      if (toolbarButtons.get(id) !== button) return;
+      toolbarButtons.delete(id);
+      button.remove();
+      layoutToolbar?.();
+    };
+  }
+
   // Band header templates: `bands[group]` is a [title, subtitle, id?] tuple or an object { title, subtitle?, id?, kicker?,
   // question?, icon?, chapters? } the runtime renders as the band's title slide. Both normalise to the object form; bad entries throw.
   const BAND_KEYS = ["title", "subtitle", "id", "kicker", "question", "icon", "chapters"];
@@ -5057,7 +5209,7 @@
       for (const k of ["subtitle", "id", "kicker", "question"])
         if (spec[k] !== undefined && typeof spec[k] !== "string") throw new TypeError(`${where}.${k} must be a string`);
       const icon = spec.icon;
-      if (icon !== undefined && !(typeof icon === "string" && Object.hasOwn(AW_ICONS, icon)) && !(Array.isArray(icon) && icon.length && icon.every(d => typeof d === "string")))
+      if (icon !== undefined && !validIcon(icon))
         throw new TypeError(`${where}.icon must be a CracktroDeck.aw.icons name (${Object.keys(AW_ICONS).join(", ")}) or a list of 24-grid SVG path strings`);
       const chapters = spec.chapters;
       if (chapters !== undefined && (!Array.isArray(chapters) || chapters.length < 2 ||
@@ -5067,8 +5219,57 @@
     }
     return out;
   };
+  /** @param {string | null} token */
+  function createLiveSlide(token) {
+    /** @type {{ controller: AbortController, binding: CracktroDeck.LiveSlideData } | undefined} */
+    let active;
+    function stop() {
+      if (!active) return;
+      const { controller, binding } = active;
+      active = undefined;
+      controller.abort();
+      try {
+        binding.reset();
+      } catch (error) {
+        console.warn("Cracktro: could not reset live slide data", error);
+      }
+    }
+    /** @param {CracktroDeck.LiveSlideData} binding */
+    async function start(binding) {
+      stop();
+      if (!token) return;
+      const controller = new AbortController();
+      const { signal } = controller;
+      active = { controller, binding };
+      try {
+        if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(binding.query)) throw new Error("Invalid live query ID");
+        const response = await fetch(`/.cracktro/live/${binding.query}`, {
+          headers: { Authorization: `Bearer ${token}` }, signal, redirect: "error",
+        });
+        if (response.status === 404) return;
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const { data, asOf } = await response.json();
+        if (signal.aborted) return;
+        if (!data || typeof data !== "object" || typeof asOf !== "string" || !Number.isFinite(Date.parse(asOf))) {
+          throw new Error("Invalid live data response");
+        }
+        binding.render(data, asOf);
+      } catch (error) {
+        if (!signal.aborted) {
+          console.warn("Cracktro: could not refresh live slide data", error);
+          stop();
+        }
+      }
+    }
+    return { start, stop };
+  }
   function create(config = {}) {
     const h = chromeElement;
+    const savedPlacement = document.querySelector('meta[name="cracktro-slide-placement"]')?.getAttribute("content");
+    /** @type {{ bands?: string[], slides?: [string, {group: string, parent: string | null}][], chapters?: [string, number[]][] }} */
+    const placement = savedPlacement ? JSON.parse(decodeURIComponent(savedPlacement)) : {};
+    const placements = new Map(placement.slides);
+    const chapterPositions = new Map(placement.chapters);
     const { width: W = 1920, height: H = 1080, css = "", bands: BANDS_IN = {}, solo: SOLO = {}, prototypes: PROTO = {}, tours: TOURS = {}, last = null, scheme: SCHEME = "auto" } = config;
     const BANDS = bandSpecs(BANDS_IN);
     if (SCHEME !== "auto" && !Object.hasOwn(SCHEMES, SCHEME)) throw new Error(`CracktroDeck.create: scheme must be "dark", "light" or "auto", not ${JSON.stringify(SCHEME)}`);
@@ -5180,7 +5381,9 @@
         h("p", { class: "cr-lock-status", role: "status" }),
       ];
     }
-    const slides = authored.map(slide => {
+    const slides = authored.map(original => {
+      const position = placements.get(original.id);
+      const slide = position ? Object.assign(original, { group: position.group, under: undefined }) : original;
       if (slide.lock === undefined) return slide;
       const { id, group, key, under } = slide;
       const { tour, notBefore: day, afterSlides } = slide.lock ?? {};
@@ -5420,22 +5623,27 @@
     // config.last names the group that closes the deck (e.g. a finale), wherever its slides sit.
     const lastAt = last == null ? -1 : rows.findIndex(r => r.group === last);
     if (lastAt >= 0) rows.push(...rows.splice(lastAt, 1));
+    if (placement.bands) {
+      const order = new Map(placement.bands.map((group, i) => [group, i]));
+      rows.sort((a, b) => (order.get(a.group) ?? order.size) - (order.get(b.group) ?? order.size));
+    }
     // Columns (third level): a slide with `key` heads a vertical column of example slides that set `under: key`
     // (same group). Examples are numbered right after their parent; Up/Down walk the column, Left/Right the band.
     for (const r of rows) {
-      const kids = r.items.filter(s => s.under);
+      const parentId = s => placements.get(s.id)?.parent;
+      const isKid = s => !!(parentId(s) || s.under);
+      const kids = r.items.filter(isKid);
       if (!kids.length) continue;
       r.items = r.items.flatMap(s => {
-        if (s.under) return [];
-        if (!s.key) return [s];
-        const ks = kids.filter(k => k.under === s.key);
+        if (isKid(s)) return [];
+        const ks = kids.filter(k => parentId(k) ? parentId(k) === s.id : s.key && k.under === s.key);
         if (!ks.length) return [s];
         s.kids = ks;
         ks.forEach(k => (k.parent = s));
         return [s, ...ks];
       });
       const lost = kids.find(k => !k.parent);
-      if (lost) throw new Error(`slide under "${lost.under}" has no parent with that key in group "${r.group}"`);
+      if (lost) throw new Error(`slide #${lost.id} has no parent "${parentId(lost) || lost.under}" in group "${r.group}"`);
     }
     // the column a slide belongs to (its head), or null
     const colOf = s => s.parent || (s.kids?.length ? s : null);
@@ -5464,7 +5672,7 @@
       }
       for (const r of parts) {
         resetIndex();
-        const { title, subtitle: sub, kicker, question, icon, chapters } = BANDS[r.group],
+        const { title, subtitle: sub, kicker, question, icon, chapters: authoredChapters } = BANDS[r.group],
           part = parts.indexOf(r) + 1,
           c = THEME[r.group].accent,
           tops = r.items.filter(s => !s.parent);
@@ -5491,7 +5699,18 @@
             h("span", { class: "bh-t" }, heading)
           );
         };
-        const starts = chapters?.map(([id]) => tops.findIndex(s => s.id === id)) ?? [];
+        const positions = chapterPositions.get(r.group);
+        let chapters = positions && authoredChapters
+          ? tops.length < 2 ? undefined : authoredChapters.slice(0, Math.min(tops.length, positions.length))
+          : authoredChapters;
+        let starts = chapters?.map(([id], i) => positions
+          ? Math.min(positions[i], tops.length - chapters.length + i)
+          : tops.findIndex(s => s.id === id)) ?? [];
+        if (chapters) {
+          const ordered = chapters.map((chapter, i) => ({ chapter, start: starts[i] })).sort((a, b) => a.start - b.start);
+          chapters = ordered.map(({ chapter }) => chapter);
+          starts = ordered.map(({ start }) => start);
+        }
         if (chapters && (starts[0] !== 0 || starts.some((at, i) => i > 0 && at <= starts[i - 1])))
           throw new Error(`CracktroDeck.create: bands.${r.group}.chapters must start at the first main-line slide and follow slide order`);
         const cue = chapters ? h("p", { class: "bh-step-cue" }) : null;
@@ -5514,7 +5733,7 @@
               h(
                 "div",
                 { class: "kicker" },
-                icon ? h("span", { class: "bh-ic", "aria-hidden": "true" }, typeof icon === "string" ? awIconSvg(icon) : svgElement("svg", { viewBox: "0 0 24 24" }, icon.map(d => path(d)))) : null,
+                icon ? h("span", { class: "bh-ic", "aria-hidden": "true" }, deckIcon(icon)) : null,
                 `Part ${String(part).padStart(2, "0")} / ${String(parts.length).padStart(2, "0")}`,
                 kicker ? h("span", { class: "bh-kt" }, kicker) : null
               ),
@@ -5904,7 +6123,7 @@
     for (const t of ["touchstart", "touchend"]) pwb.addEventListener(t, e => e.stopPropagation(), { passive: true });
     // break timer (Ctrl+3): a dock button beside share, kept in kiosk mode, which keeps running under the timer
     const tmb = h("button", {
-      class: "tmb",
+      class: "tmb cr-dock-action",
       type: "button",
       "aria-haspopup": "dialog",
       "aria-keyshortcuts": "Control+3",
@@ -6007,7 +6226,6 @@
     // draw mode catches the pointer over the whole window (below the dock), so slides never see the drag
     const inkPad = h("div", { class: "ink-pad", "aria-hidden": "true" });
     for (const t of ["touchstart", "touchmove", "touchend"]) inkPad.addEventListener(t, e => e.stopPropagation(), { passive: true });
-    document.documentElement.style.setProperty("--wz", config.wizard ? "40px" : "0px");
     function paintInk() {
       document.body.classList.toggle("inking", !!inkTool);
       document.documentElement.style.setProperty("--ink", inkColor);
@@ -6095,7 +6313,7 @@
     addEventListener(
       "wheel",
       e => {
-        if (!zoomOn || e.ctrlKey || inkBlocked() || /** @type {Element} */ (e.target).closest?.(".cr-notes")) return;
+        if (!zoomOn || e.ctrlKey || inkBlocked() || /** @type {Element} */ (e.target).closest?.(".cr-notes, dialog:modal")) return;
         e.preventDefault();
         zoomBy(Math.exp(-Math.max(-1, Math.min(1, e.deltaY / 100)) * 0.12), false);
       },
@@ -6325,7 +6543,7 @@
       ksb,
       ccb,
       vcb,
-      ...(EMBED || PRESENTER ? [] : [pwb, tmb]),
+      ...(EMBED || PRESENTER ? [] : [pwb, tmb, toolbar]),
       shBtn,
       ...(wzBtn ? [wzBtn] : []),
       arBtn,
@@ -6369,14 +6587,12 @@
       cancelAnimationFrame(dockFrame);
       dockFrame = requestAnimationFrame(orderDock);
     };
-    addEventListener("resize", queueOrderDock);
     // mode classes (kiosk, wizard, tools) and shown/hidden controls move the dock without a resize; reordering only
     // moves nodes, so it never triggers this attribute observer again
     const dockWatch = new MutationObserver(queueOrderDock);
     dockWatch.observe(document.body, { attributes: true, attributeFilter: ["class"] });
     for (const el of dock) dockWatch.observe(el, { attributes: true, attributeFilter: ["class", "hidden"] });
     addEventListener("keydown", e => e.key === "Tab" && !readingMode && orderDock(), true);
-    requestAnimationFrame(orderDock);
     // Band-header tiles have a fixed height: shrink a row's labels together, a pixel at a time down to 60%, until every
     // label fits its tile both ways (no overflow, no clamp, no word wider than the tile). Fonts and skins change the
     // metrics, so it reruns when fonts load and on a skin switch.
@@ -6542,6 +6758,21 @@
 
     // Dot map: the longest band of 8px dots with 5px gaps (examples are 4px with 3px gaps), plus the dock.
     const dotsWidth = 28 + Math.max(...rows.map(r => r.items.reduce((w, s) => w + (s.parent ? 7 : 13), r.header ? 13 : 0))) + 16 + 400;
+    const wizardWidth = wzBtn ? 40 : 0;
+    document.documentElement.style.setProperty("--wz", `${wizardWidth}px`);
+    layoutToolbar = () => {
+      if (PRESENTER || EMBED) return;
+      // Reserve half the window for the dots and step pips, and 550px for the built-in tools including Clear and Examples.
+      const toolsWidth = toolbar.querySelectorAll('button:not([data-visibility="kiosk"])').length * 40;
+      const separate = toolsWidth > 0 && innerWidth / 2 < 550 + wizardWidth + toolsWidth;
+      const extra = wizardWidth + (separate ? 0 : toolsWidth);
+      toolbar.classList.toggle("separate", separate);
+      document.documentElement.style.setProperty("--dock-extra", `${extra}px`);
+      document.body.classList.toggle("compact-nav", dotsWidth > innerWidth - 430 - extra);
+      queueOrderDock();
+    };
+    addEventListener("resize", layoutToolbar);
+    layoutToolbar();
     const fit = () => {
       if (PRESENTER) return fitPresenter();
       const s = Math.min(innerWidth / W, innerHeight / H);
@@ -6553,7 +6784,6 @@
       // the slide when it fits three rows (~176px) plus 16px, easing to 24px from the window bottom.
       const below = Math.max(0, (innerHeight / s - H) / 2);
       ccRows.style.bottom = `${Math.max(-192, 72 - below - Math.min(48, below))}px`;
-      document.body.classList.toggle("compact-nav", dotsWidth > innerWidth - (wzBtn ? 470 : 430));
     };
     addEventListener("resize", fit);
     fit();
@@ -6963,10 +7193,20 @@
       }
       show(n, false, restart ? 1 : undefined);
     }
+    const liveSlide = createLiveSlide(LIVE_TOKEN);
+    /** @param {number} n @param {boolean} exporting */
+    function refreshLiveSlide(n, exporting) {
+      const binding = slides[n]?.liveData;
+      if (LIVE_TOKEN && binding && !exporting && !EMBED && !PRESENTER && !readingMode && !locks.has(slides[n]) &&
+          document.querySelector('meta[name="cracktro-live-data"][content="enabled"]')) {
+        void liveSlide.start(binding);
+      }
+    }
     // siblings in a group push left (right going back); crossing into another group slides up (down going back)
     function show(n, covered, direction) {
       const dir = direction ?? (cur >= 0 && n < cur ? -1 : 1);
       const prev = cur;
+      liveSlide.stop();
       // the slide being left stops its own work (timers, simulators) before the next one enters
       if (prev >= 0) {
         try {
@@ -7029,7 +7269,9 @@
       kioskArm();
       syncShow(n);
       // exporting: a PDF, capture or video is stepping through slides, which listeners such as the live room ignore
-      window.dispatchEvent(new CustomEvent("cracktro:slide", { detail: { index: n, id: slides[n].id || "", previous: prev, previousId: prev >= 0 ? slides[prev].id || "" : "", total: slides.length, exporting: !restoring && Boolean(pdfBusy || capBusy || vidRun) } }));
+      const exporting = !restoring && Boolean(pdfBusy || capBusy || vidRun);
+      refreshLiveSlide(n, exporting);
+      window.dispatchEvent(new CustomEvent("cracktro:slide", { detail: { index: n, id: slides[n].id || "", previous: prev, previousId: prev >= 0 ? slides[prev].id || "" : "", total: slides.length, exporting } }));
       if (cur === n) trackSlideProgress(n);
     }
     function trackSlideProgress(n) {
@@ -7232,7 +7474,7 @@
         if (!tmr.contains(target)) e.key === "Escape" ? tmrClose() : tmrKey(e);
         return;
       }
-      if (fz.open || smp.open || accessibility.open || shr.open || wizOpen() || evdOpen()) return; // dialogs handle their own keys
+      if (fz.open || smp.open || accessibility.open || shr.open || wizOpen() || evdOpen() || target.closest?.("dialog:modal")) return; // dialogs handle their own keys
       if (target.closest?.(".cr-notes") && !["n", "N", "Escape"].includes(e.key)) return;
       if (inkKey(e)) {
         e.preventDefault();
@@ -9284,7 +9526,7 @@
     onRestyle = paintScheme;
     const smp = h(
       "dialog",
-      { class: "smp", "aria-labelledby": smpHead.id },
+      { class: "smp", "aria-labelledby": smpHead.id, "data-organize": "" },
       h(
         "div",
         { class: "smp-bar" },
@@ -11283,6 +11525,7 @@
       if (on === readingMode) return mode;
       readingMode = on;
       if (on) {
+        liveSlide.stop();
         if (lobby) closeLobby(false);
         if (linked) {
           post({ t: "bye" });
@@ -11320,6 +11563,7 @@
         if (cur >= 0) paintReader(cur);
         if (focus) readTitle.focus();
       } else {
+        refreshLiveSlide(cur, false);
         if (readingNeedsEnter) replayEntrance();
         else clockOff += performance.now() - readingPaused;
         readingNeedsEnter = false;
@@ -11624,5 +11868,5 @@
     }
   }
 
-  window.CracktroDeck = { h: deckElement, s: svgElement, letters, resetIndex, kbd, keys, head, card, ansi, reveal, stepper, evidence, explain, math, phone, slide, registerWorker, create, synth, uiSound, interactiveFrame, load, deck: () => DECK, font, reducedMotion, now, animationLoops, embed: EMBED, presenter: PRESENTER, aw, fuzzy: Object.freeze({ bounds: fuzzyBounds, score: fuzzyScore }), release: RELEASE && Object.freeze({ ...RELEASE }) };
+  window.CracktroDeck = { h: deckElement, s: svgElement, letters, resetIndex, kbd, keys, head, card, ansi, reveal, stepper, evidence, explain, math, phone, slide, lazyEngine, registerWorker, registerToolbarButton, create, synth, uiSound, interactiveFrame, load, deck: () => DECK, font, reducedMotion, now, animationLoops, embed: EMBED, presenter: PRESENTER, aw, fuzzy: Object.freeze({ bounds: fuzzyBounds, score: fuzzyScore }), release: RELEASE && Object.freeze({ ...RELEASE }) };
 })();

@@ -1,5 +1,5 @@
 // SelfCare orchestrator (selfcare band, Peak): Router / hub fan-out with a 31-day dispatch ledger.
-// Measured 2026-11-11..2026-12-11, snapshot 2026-12-11; refresh plan: refresh/self-care-orchestrator.md.
+// Measured 2026-11-18..2026-12-18, snapshot 2026-12-18T06:19Z; refresh plan: refresh/self-care-orchestrator.md.
 window.CracktroDeck.slide({
   id: "self-care-orchestrator",
   css: `
@@ -57,20 +57,21 @@ window.CracktroDeck.slide({
         kind: "run", title: "Fail closed: no usable read credential, no dispatch",
         href: "https://github.com/githubnext/gh-cao/actions/runs/48186322958", first: 1,
         lines: ["pre_activation: failure", "CAO precompute incomplete (credential-unavailable): The selected pat read credential is unavailable.", "agent, activation, safe_outputs, conclusion: skipped"],
-        note: "Run of 2026-12-08. Full window: 450 of 470 failed orchestrator runs stopped at pre_activation, where CAO precompute could not obtain a usable read credential; 352 of them on 2026-12-04..08 (pat-mapping-missing, then credential-unavailable), when no SelfCare worker ran.",
+        note: "Run of 2026-12-08. Full window: 393 of 410 failed orchestrator runs stopped at pre_activation before agent activation. On 2026-12-04..08, all 352 runs failed closed there after CAO precompute lacked a usable read credential (pat-mapping-missing, then credential-unavailable); no SelfCare worker ran.",
       };
 
-    // Daily orchestrator outcomes, 2026-11-11..2026-12-11 (UTC); Dec 11 is partial at the snapshot.
-    const OK = [13, 69, 69, 70, 71, 65, 70, 65, 68, 69, 69, 71, 69, 71, 69, 70, 71, 69, 69, 70, 66, 65, 38, 0, 0, 0, 0, 0, 69, 69, 54];
-    const KO = [57, 2, 2, 1, 0, 1, 1, 6, 3, 2, 2, 0, 1, 0, 2, 1, 0, 2, 2, 0, 1, 2, 28, 69, 71, 71, 70, 71, 1, 1, 1];
+    // Daily orchestrator outcomes, 2026-11-18..2026-12-18 (UTC); Dec 18 is partial at the snapshot.
+    const OK = [65, 68, 69, 69, 71, 69, 71, 69, 70, 71, 69, 69, 70, 66, 65, 38, 0, 0, 0, 0, 0, 69, 69, 69, 70, 70, 66, 70, 71, 71, 16];
+    const KO = [6, 3, 2, 2, 0, 1, 0, 2, 1, 0, 2, 2, 0, 1, 2, 28, 69, 71, 71, 70, 71, 1, 1, 1, 1, 0, 2, 0, 0, 0, 1];
     const TIERS = [
-      { k: "every run", n: 12, runs: 1704, label: "≈1,704 each", y: 40 },
-      { k: "daily gate", n: 8, runs: 31, label: "27–35 each", y: 170 },
+      { k: "every run", n: 12, runs: 1723, label: "≈1,723 each", y: 40 },
+      { k: "daily gate", n: 8, runs: 28.25, label: "26–34 each", y: 170 },
       { k: "6-hour gate", n: 1, runs: 116, label: "116", y: 280 },
-      { k: "7-day gate", n: 1, runs: 6, label: "6", y: 390 },
+      { k: "7-day gate", n: 1, runs: 5, label: "5", y: 390 },
     ];
     const HUB = { x: 600, y: 235 };
     const TX = 1010, BAR = 260, BX = 1270;
+    const tierCountScale = window.CracktroPlot.linear([0, 1723], [0, BAR]);
 
     const wires = [], tiers = [];
     const map = aw.svg({ cls: "sco-map", viewBox: "0 0 1700 470", label: "SelfCare orchestrator fan-out: clock and policy feed one read-only agent that dispatches to four worker tiers" },
@@ -78,10 +79,10 @@ window.CracktroDeck.slide({
       // clock
       s("rect", { class: "card", x: 0, y: 30, width: 330, height: 150, rx: 16 }),
       aw.box({ cls: "on", x: 62, y: 105, icon: "stopwatch", evidence: { kind: "yaml", title: "SelfCare wakes every 20 minutes", file: ".github/workflows/self-care.md", href: "https://github.com/githubnext/gh-cao/blob/e1f901e0d787aeea6f51c3172fcecb0ce17ee848/.github/workflows/self-care.md?plain=1#L15-L16", first: 15,
-        lines: ["on:", "  schedule: every 20 minutes"], note: "2,159 scheduled runs from 2026-11-11 to 2026-12-11." } }),
+        lines: ["on:", "  schedule: every 20 minutes"], note: "2,121 orchestrator runs from 2026-11-18 to 2026-12-18; Dec 18 is partial." } }),
       s("text", { class: "t-k", x: 118, y: 78 }, "trigger"),
       s("text", { class: "t-b", x: 118, y: 112 }, "every 20 min"),
-      s("text", { class: "t-m", x: 118, y: 144 }, "2,159 wake-ups"),
+      s("text", { class: "t-m", x: 118, y: 144 }, "2,121 wake-ups"),
       // policy
       s("rect", { class: "card", x: 0, y: 220, width: 390, height: 230, rx: 16 }),
       aw.box({ cls: "on", x: 62, y: 290, icon: "shieldCheck", evidence: { kind: "yaml", title: "cao.json: one live target, two review targets", file: ".github/workflows/cao.json",
@@ -128,7 +129,7 @@ window.CracktroDeck.slide({
       const w = aw.wire({ id: `scoT${i}`, d, prefix: "sco" });
       wireLayer.append(w); wires.push(w);
       const dots = Array.from({ length: t.n }, (_, j) => s("circle", { class: "wd", cx: TX + 10 + j * 19, cy: y, r: 7 }));
-      const bw = Math.max(3, (t.runs / 1704) * BAR);
+      const bw = Math.max(3, tierCountScale.position(t.runs));
       const g = s("g", { class: "tier" },
         s("text", { class: "t-k", x: TX, y: t.y }, `${t.k} · ${t.n} worker${t.n > 1 ? "s" : ""}`),
         ...dots,
@@ -140,15 +141,21 @@ window.CracktroDeck.slide({
     const pkts = Array.from({ length: 6 }, () => { const c = s("circle", { class: "pkt", r: 7 }); map.append(c); return c; });
 
     // ledger: orchestrator outcome per day
-    const cw = 1700 / 31;
-    const ledger = s("svg", { viewBox: "0 0 1700 80", role: "img", "aria-label": "Daily orchestrator runs: dispatching (up) and failed closed (down), 2026-11-11 to 2026-12-11; Dec 4 to 8 all failed closed" },
-      s("rect", { class: "out", x: 23 * cw - 3, y: 0, width: 5 * cw + 6, height: 80, rx: 6 }),
-      ...OK.map((v, i) => s("rect", { class: "ok", x: i * cw + 6, y: 38 - (v / 72) * 34, width: cw - 12, height: (v / 72) * 34 })),
-      ...KO.map((v, i) => s("rect", { class: "ko", x: i * cw + 6, y: 42, width: cw - 12, height: (v / 72) * 34 })),
+    const dayScale = window.CracktroPlot.linear([0, 31], [0, 1700]);
+    const dailyCountScale = window.CracktroPlot.linear([0, 72], [0, 34]);
+    const ledger = s("svg", { viewBox: "0 0 1700 80", role: "img", "aria-label": "Daily orchestrator runs: dispatching (up) and failed closed (down), 2026-11-18 to 2026-12-18; Dec 4 to 8 all failed closed" },
+      s("rect", { class: "out", x: dayScale.position(16) - 3, y: 0, width: dayScale.position(21) - dayScale.position(16) + 6, height: 80, rx: 6 }),
+      ...OK.map((v, i) => {
+        const height = dailyCountScale.position(v);
+        return s("rect", { class: "ok", x: dayScale.position(i) + 6, y: 38 - height,
+          width: dayScale.position(i + 1) - dayScale.position(i) - 12, height });
+      }),
+      ...KO.map((v, i) => s("rect", { class: "ko", x: dayScale.position(i) + 6, y: 42,
+        width: dayScale.position(i + 1) - dayScale.position(i) - 12, height: dailyCountScale.position(v) })),
       s("line", { x1: 0, x2: 1700, y1: 40, y2: 40, stroke: "#30363d", "stroke-width": 2 }),
-      s("text", { class: "t-k", x: 0, y: 102 }, "Nov 11"),
-      s("text", { class: "t-k", x: 1700, y: 102, "text-anchor": "end" }, "Dec 11 (partial)"),
-      s("text", { class: "t-k", x: 23 * cw, y: 102 }, "Dec 4–8"));
+      s("text", { class: "t-k", x: 0, y: 102 }, "Nov 18"),
+      s("text", { class: "t-k", x: 1700, y: 102, "text-anchor": "end" }, "Dec 18 (partial)"),
+      s("text", { class: "t-k", x: dayScale.position(16), y: 102 }, "Dec 4–8"));
     const ledgerEl = h("div", { class: "ledger" },
       h("div", { class: "sco-note" },
         h("span", { class: "sco-key" }, "orchestrator runs per UTC day", h("i", { style: "background:#a371f7" }), "succeeded", h("i", { style: "background:#8b949e" }), "failed"),
@@ -162,7 +169,7 @@ window.CracktroDeck.slide({
         h("h2", {}, "Every 20 minutes one read-only agent dispatches up to 22 workers — to one repository"),
         ),
       map, ledgerEl,
-      measured({ window: "2026-11-11..2026-12-11", snapshot: "2026-12-11", values: [["orchestrator runs", "2,159"], ["worker runs", "20,808"], ["failed closed", "450/470"]] }));
+      measured({ window: "2026-11-18..2026-12-18", snapshot: "2026-12-18", values: [["orchestrator runs", "2,121"], ["worker runs", "21,025"], ["failed closed", "393/410"]] }));
 
     const LAST = 4;
     let beat = 0, still = false, lastHit = -1;
@@ -185,7 +192,7 @@ window.CracktroDeck.slide({
         "Why: Policy in cao.json lists three targets but only gh-cao is live, so every dispatch lands on one repository. Twelve workers run on every wake-up; ten more are held back by daily, six-hour and seven-day gates.\n" +
         "When: Use this when diagnosing whether a quiet worker was held by its cadence or never dispatched.\n" +
         "Peak: From Dec 4 to Dec 8 CAO precompute in the pre-activation job had no usable read credential, so all 352 orchestrator runs stopped before the agent and no worker ran — fail closed, not fail open.\n" +
-        "Measured: 2026-11-11..2026-12-11, snapshot 2026-12-11, from the Actions runs API: 2,159 orchestrator runs (1,688 succeeded, 470 failed, 1 cancelled); 20,808 worker runs across 22 workers, about 12.3 per successful orchestrator run; 450 of 470 failures stopped at pre_activation. Runs are dispatches, not finished work.",
+        "Measured: 2026-11-18..2026-12-18 (Dec 18 partial), snapshot 2026-12-18T06:19Z, from the Actions runs API: 2,121 orchestrator runs (1,710 succeeded, 410 failed, 1 cancelled); 21,025 worker runs across 22 workers, about 12.3 worker runs per successful orchestrator run; 393 of 410 failures stopped at pre_activation. Runs are dispatches, not finished work.",
       el,
       enter: dir => { still = false; go(dir < 0 ? LAST : 0); },
       leave: () => { still = false; },
