@@ -135,6 +135,32 @@ func historyEvaluate(run HistoricalRun, seed int64) historyEvaluation {
 	return result
 }
 
+// historyDetection is the unified threat-detection result of the run. Runs
+// whose agent job succeeded carry a clear verdict. About one failed run in four
+// failed because detection found a threat: gh-aw blocks the safe outputs and
+// fails the workflow, so a threat never accompanies a successful run. The other
+// failures stop before detection starts and emit nothing. The separate PRNG
+// keeps every other draw of the session unchanged.
+func historyDetection(run HistoricalRun, seed int64) (string, bool) {
+	if run.Conclusion == nil {
+		return "", false
+	}
+	switch *run.Conclusion {
+	case "success":
+		return `{"jobResult":"success","conclusion":"success","promptInjection":false,"secretLeak":false,"maliciousPatch":false}`, true
+	case "failure":
+		rng := rand.New(rand.NewPCG(uint64(seed)^0xd37ec7, uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
+		if rng.IntN(4) != 0 {
+			return "", false
+		}
+		flags := [3]bool{}
+		flags[rng.IntN(len(flags))] = true
+		return fmt.Sprintf(`{"jobResult":"failure","conclusion":"failure","reason":"threat_detected","promptInjection":%t,"secretLeak":%t,"maliciousPatch":%t}`,
+			flags[0], flags[1], flags[2]), true
+	}
+	return "", false
+}
+
 // historyRouting reports whether the workflow runs behind gh-aw model routing
 // and the proxy's pick for the run. About seven runs in ten are routed, as a
 // fleet that has adopted routing for most but not all workflows would be; the
@@ -437,6 +463,9 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 	event("session.result", "agent", `{"status":%s,"numTurns":%d,"durationMs":%d,"totalCostUsd":%.6f}`,
 		conclusion, historyTurnCount(run, seed, requests), elapsed, float64(workload.priceWeight)/1_000_000)
 	event("execution.result", "execution", `{"outcome":%s,"exitCode":%d,"durationMs":%d}`, conclusion, exitCode, elapsed)
+	if verdict, ok := historyDetection(run, seed); ok {
+		eventIn("detection", "detection.result", "detection", "%s", verdict)
+	}
 	if kind == "create_issue" {
 		elapsed = int(timing.issue.Sub(base).Milliseconds())
 		eventIn("safe_outputs", "safe_output.result", "safe-output", "%s", historySafeOutput(repository, run, kind))
