@@ -1,7 +1,7 @@
 {
  "note": "Small state record for the docs-build-time investigator. Read this file first for next_category; it supersedes next_category in the history file. The history file githubnext__gh-cao__docs-build-time-suggestions.json is indent=1 JSON and is updated in place (30-entry cap). Read run_timings_window for the current window rows.",
  "source_sha": "ba2c6f48f6a9091c1056175962b112d2e2ca5de6",
- "next_category": "artifact transfer and Pages packaging",
+ "next_category": "scheduling, concurrency, and avoidable rebuilds",
  "categories_order": [
   "dependency installation and caching",
   "Astro documentation generation",
@@ -10,10 +10,10 @@
   "scheduling, concurrency, and avoidable rebuilds"
  ],
  "latest_evaluation": {
-  "evaluated_at": "2026-12-18T12:51:00Z",
-  "worker_run_id": "50298556424",
-  "correlation_id": "50297738427-6406",
-  "category": "reusable dashboard generation",
+  "evaluated_at": "2026-12-18T13:18:13Z",
+  "worker_run_id": "50302622561",
+  "correlation_id": "50301808275-6407",
+  "category": "artifact transfer and Pages packaging",
   "evidence_run_ids": [
    "50243125396",
    "50231973263",
@@ -34,36 +34,9 @@
    "50011966387"
   ],
   "suggestion_fingerprint": null,
-  "outcome": "complete, not actionable (reusable dashboard generation, unchanged verdict); window 50243125396..50011966387 = latest 20 completed docs.yml runs (17 success; failed 50136919893 and cancelled 50107459559, 50011718059 excluded and disclosed); live check 12:50Z: HEAD ba2c6f4 = source_sha, docs.yml blob b6ae38c unchanged, no newer completed or in-progress docs run; capture median 304 s p90 384 (n 17) = 47.5 pct of exec median 640 s, already covered by OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z, re-read 12:50Z); no non-duplicate capture sub-cost evidence (job logs 403 DIFC); no create_issue; noop; next_category artifact transfer and Pages packaging"
+  "outcome": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict); window 50243125396..50011966387 = latest 20 completed docs.yml runs (17 success; failed 50136919893 and cancelled 50107459559, 50011718059 excluded and disclosed); live checks 13:16Z: gh run list shows 0 queued or in-progress docs runs (newest 50243125396 success); HEAD ba2c6f4 = source_sha; docs.yml blob b6ae38c unchanged; newest run Jobs API re-read (only new read): handoff 4 s (stored 7 s, row left unchanged), Pages upload/configure/deploy-setup/deploy Pages as stored; stored transfer rows recomputed: removable (handoff+configure+upload+deploy setup) median 9 s (p90 13) = 1.4 pct of exec median 640 s; evidence upload median 10 s (p90 12); combined median 20 s (p90 23) = 3.1 pct; Deploy Pages median 7 s (max 16); 60 s and 15 pct (96 s) gates unmet; no create_issue; OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z) and #22524 (gh-aw memory-push incident) reviewed, not re-proposed; noop; next_category advanced to scheduling, concurrency, and avoidable rebuilds"
  },
  "recent_evaluations": [
-  {
-   "evaluated_at": "2026-12-18T09:18:43Z",
-   "worker_run_id": "50264220513",
-   "correlation_id": "50263499723-6395",
-   "category": "Astro documentation generation",
-   "evidence_run_ids": [
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526",
-    "50161064926",
-    "50150503391",
-    "50123599008",
-    "50120762430",
-    "50117190388",
-    "50107815920",
-    "50107372370",
-    "50058422966",
-    "50058142249",
-    "50011966387"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation, unchanged verdict); window 50243125396..50011966387 = latest 20 completed docs.yml runs (17 success; failed 50136919893 and cancelled 50107459559, 50011718059 excluded and disclosed); live checks: no queued or in-progress docs run; HEAD ba2c6f4 = source_sha; docs.yml blob b6ae38c unchanged; newest run 50243125396 Build documentation 18 s matches stored row; Build documentation median 19 s (p90 24, n 17) = 3.0 pct of exec median 640 s; whole-step removal saves <= 24 s, below the 60 s and 96 s (15 pct) gates; Astro output reuse remains rejected (PUBLIC_PAGES_BUILD_COMMIT); no create_issue; noop; next_category advanced to reusable dashboard generation"
-  },
   {
    "evaluated_at": "2026-12-18T09:32:04Z",
    "worker_run_id": "50266608281",
@@ -303,6 +276,33 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (reusable dashboard generation, unchanged verdict); window 50243125396..50011966387 = latest 20 completed docs.yml runs (17 success; failed 50136919893 and cancelled 50107459559, 50011718059 excluded and disclosed); live check 12:50Z: HEAD ba2c6f4 = source_sha, docs.yml blob b6ae38c unchanged, no newer completed or in-progress docs run; capture median 304 s p90 384 (n 17) = 47.5 pct of exec median 640 s, already covered by OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z, re-read 12:50Z); no non-duplicate capture sub-cost evidence (job logs 403 DIFC); no create_issue; noop; next_category artifact transfer and Pages packaging"
+  },
+  {
+   "evaluated_at": "2026-12-18T13:18:13Z",
+   "worker_run_id": "50302622561",
+   "correlation_id": "50301808275-6407",
+   "category": "artifact transfer and Pages packaging",
+   "evidence_run_ids": [
+    "50243125396",
+    "50231973263",
+    "50225603276",
+    "50225370334",
+    "50207458803",
+    "50207414787",
+    "50179003526",
+    "50161064926",
+    "50150503391",
+    "50123599008",
+    "50120762430",
+    "50117190388",
+    "50107815920",
+    "50107372370",
+    "50058422966",
+    "50058142249",
+    "50011966387"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict); window 50243125396..50011966387 = latest 20 completed docs.yml runs (17 success; failed 50136919893 and cancelled 50107459559, 50011718059 excluded and disclosed); live checks 13:16Z: gh run list shows 0 queued or in-progress docs runs (newest 50243125396 success); HEAD ba2c6f4 = source_sha; docs.yml blob b6ae38c unchanged; newest run Jobs API re-read (only new read): handoff 4 s (stored 7 s, row left unchanged), Pages upload/configure/deploy-setup/deploy Pages as stored; stored transfer rows recomputed: removable (handoff+configure+upload+deploy setup) median 9 s (p90 13) = 1.4 pct of exec median 640 s; evidence upload median 10 s (p90 12); combined median 20 s (p90 23) = 3.1 pct; Deploy Pages median 7 s (max 16); 60 s and 15 pct (96 s) gates unmet; no create_issue; OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z) and #22524 (gh-aw memory-push incident) reviewed, not re-proposed; noop; next_category advanced to scheduling, concurrency, and avoidable rebuilds"
   }
  ],
  "watch": [
@@ -314,11 +314,11 @@
   "Install locked Playwright browsers tails on successful runs: 1373 s (49352343314), 1467 s (48811585137), 1321 s (50107372370, 2026-12-17); medians (39.5 s) unaffected; cause unobservable (job log 403 DIFC); re-open only with per-project or log evidence yielding a concrete change with measured net effect"
  ],
  "artifact_transfer_last_checked": {
-  "evaluated_at": "2026-12-18T11:33:00Z",
-  "worker_run_id": "50286051600",
-  "correlation_id": "50285237239-6402",
+  "evaluated_at": "2026-12-18T13:18:13Z",
+  "worker_run_id": "50302622561",
+  "correlation_id": "50301808275-6407",
   "source_sha": "ba2c6f48f6a9091c1056175962b112d2e2ca5de6",
-  "result": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict); window 50243125396..50011966387 = latest 20 completed docs.yml runs (17 success; failed 50136919893 and cancelled 50107459559, 50011718059 excluded and disclosed); no newer completed or in-progress docs run at 11:32Z; source ba2c6f4 = HEAD = source_sha; stored transfer rows recomputed: all six transfer/packaging/evidence columns (handoff, configure, upload, deploy setup, deploy Pages, evidence upload) median-of-sums 26 s (p90 34) = 4.1 pct of exec median 640 s; evidence upload median 10 s; removable median 9 s (p90 13); combined median 20 s = 3.1 pct; 60 s and 15 pct (96 s) gates unmet; no API reads this run (completed rows immutable)"
+  "result": "complete, not actionable (unchanged verdict): window 50243125396..50011966387 (17 success); removable median 9 s p90 13 = 1.4 pct; with evidence upload median 20 s p90 23 = 3.1 pct; 60 s and 15 pct (96 s) gates unmet; Deploy Pages median 7 s"
  },
  "scheduling_last_checked": {
   "evaluated_at": "2026-12-18T11:53:58Z",
@@ -364,7 +364,7 @@
   "source_sha": "ba2c6f4",
   "result": "complete, not actionable (Astro documentation generation, unchanged verdict); window 50243125396..50011966387 = latest 20 completed docs.yml runs (17 success; failed 50136919893 and cancelled 50107459559, 50011718059 excluded and disclosed); live check 12:36Z: no queued or in-progress docs run; HEAD ba2c6f4 = source_sha; docs.yml blob b6ae38c unchanged; package.json astro pin 7.4.13 unchanged; newest run 50243125396 Build documentation 18 s (Jobs API 06:50:49-06:51:07Z) matches stored row; Build documentation median 19 s (p90 24 nearest-rank, n 17) = 3.0 pct of exec median 640 s; whole-step removal saves at most 19 s, below the 60 s and 96 s (15 pct) gates; no create_issue; noop; next_category reusable dashboard generation"
  },
- "window_current": "17 success run IDs 50243125396..50011966387 (latest 20 completed docs.yml runs; verified 2026-12-18T11:32Z by worker 50286051600: no newer completed or in-progress docs run; 50136919893 failed and 50107459559, 50011718059 cancelled excluded and disclosed)",
+ "window_current": "17 success run IDs 50243125396..50011966387 (latest 20 completed docs.yml runs; verified 2026-12-18T13:18:13Z by worker 50302622561: still no newer completed or in-progress docs run; 50136919893 failed and 50107459559, 50011718059 cancelled excluded and disclosed)",
  "transfer_window": {
   "set_at": "2026-12-18T08:20:00Z",
   "worker_run_id": "50255341519",
