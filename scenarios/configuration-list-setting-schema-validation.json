@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-16-17-08-00",
       "outcome": "fixed",
       "note": "List textareas accepted invalid owners/repos and copied them; added schema-mirrored list validation with aria-invalid; verified after restart; unit tests added."
+    },
+    {
+      "run_id": "50209359838",
+      "source_sha": "e32df90c7370c38d5e5a45e12483592f27614046",
+      "evaluated_at": "2026-12-18-02-45-00",
+      "outcome": "fixed",
+      "note": "Replay: string lists still flagged; fix held; no error spans."
     }
   ]
 }

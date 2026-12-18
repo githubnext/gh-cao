@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "configuration-marketplace-registries-json-schema-validation",
+  "area": "configuration",
+  "task": "On Settings edit the marketplace registries JSON list with an invalid id, invalid repository, truncated JSON and a non-array, then copy the updated JSON",
+  "persona": "Platform engineer adding a marketplace registry before committing the policy",
+  "expected": "Registries the policy schema rejects are flagged and kept out of the draft, like other list settings",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "marketplace-registries-json-list",
+    "path": "settings-edit-json-textarea-then-copy",
+    "data_condition": "schema-invalid-registry-objects"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "configuration-list-setting-schema-validation",
+  "status": "active",
+  "created_run_id": "50209359838",
+  "runs": [
+    {
+      "run_id": "50209359838",
+      "source_sha": "e32df90c7370c38d5e5a45e12483592f27614046",
+      "evaluated_at": "2026-12-18-02-45-00",
+      "outcome": "fixed",
+      "note": "Object-list textarea accepted invalid registries and non-arrays; added schema-mirrored validation with aria-invalid; verified after restart; unit tests added."
+    }
+  ]
+}
