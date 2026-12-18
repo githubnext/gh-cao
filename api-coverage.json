@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "source_sha": "f925381de52afc9efc1214fdfc2e1421c3f40e56",
-  "run_id": "50126484717",
+  "source_sha": "e32df90c7370c38d5e5a45e12483592f27614046",
+  "run_id": "50209822853",
   "outcome": "proposed",
-  "scan": "Compared the previous source SHA with the checked-out base via the read-only GitHub compare API. Root Contents is now present on the base. Dashboard and hosted operator changes did not add a GitHub endpoint; no route change in this proposal. Verified the UAS generator and existing usage ZIP coverage.",
+  "scan": "Used the GitHub compare API to scan changed files since the previous source SHA. Collector session routing and dashboard audit export changed projection, not GitHub calls. Reviewed native Value history and the simulator revision chain against the inventory; this proposal adds the bounded REST list only.",
   "common_http": {
     "faults": [
       "healthy",
@@ -139,9 +139,10 @@
         "server/internal/collectnative/inventory_github.go",
         "internal/cli/native_management.go",
         "internal/cli/setup_runtime.go",
-        "server/internal/marketplace/resolve.go"
+        "server/internal/marketplace/resolve.go",
+        "server/internal/collect/projector_remote_value_history.go"
       ],
-      "coverage": "History only resolves the synthetic default branch; arbitrary refs not modeled. The marketplace also requires Accept: application/vnd.github.sha (plain SHA); history only returns JSON.",
+      "coverage": "REST detail resolves the default branch to a minimal JSON SHA. Arbitrary refs, full commit-file history consumed by native Value, and the marketplace Accept: application/vnd.github.sha representation remain unsupported. Separate Git Data commit and REST list routes do not replace REST detail.",
       "backlog_id": "repository-commit-refs"
     },
     {
@@ -735,13 +736,20 @@
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/commits",
-      "status": "missing",
+      "status": "simulated",
       "consuming_sources": [
         "server/internal/collect/projector_remote_value_history.go",
         "server/internal/collect/projector_remote_value_native.go"
       ],
-      "coverage": "No commit listing with path or until, per_page, or Link pagination.",
-      "backlog_id": "repository-commit-list"
+      "coverage": "Default-branch history only: GitHub-shaped REST commit array from existing seeded revisions, newest first, with inclusive RFC3339 since/until and relative path (root commit introduces the immutable fixture tree). page/per_page defaults to 30, max 100; Enterprise next Link; ETag/304, core quota and scenario faults. Unsupported filters and methods fail explicitly. No arbitrary branches, author filtering, full REST commit details or changed files.",
+      "backlog_id": "repository-commit-list",
+      "run_id": "50209822853",
+      "simulator_sources": [
+        "server/internal/simulator/api.go",
+        "server/internal/simulator/history_commit_list.go",
+        "server/internal/simulator/history_git_commit.go",
+        "server/internal/simulator/history_revisions.go"
+      ]
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/dependabot/alerts",

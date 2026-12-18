@@ -1,0 +1,43 @@
+{
+  "id": "repository-commit-list",
+  "run_id": "50209822853",
+  "kind": "api-surface",
+  "title": "Simulate paginated repository commit history",
+  "status": "done",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Simulate paginated repository commit history",
+  "implementation": "Project the existing seeded Git commit chain; support inclusive date bounds, cursor-free page/per_page and the unchanged fixture path. Share Git metadata with existing immutable objects. No mutation or new random draws.",
+  "evidence": {
+    "metric": "distributions/workflow-runs-per-head-sha.json",
+    "fresh_groups": 10,
+    "rolling_groups": 119,
+    "synthetic_groups": 3018,
+    "CDF_error_vs_embedded_fit": 0.00312,
+    "CDF_error_vs_rolling": 0.06311,
+    "CDF_error_vs_fresh": 0.18058,
+    "before_rest_quantiles": null,
+    "after_rest_quantiles": [
+      1,
+      2,
+      2,
+      2,
+      4
+    ],
+    "quantile_order": [
+      "p5",
+      "p25",
+      "p50",
+      "p75",
+      "p95"
+    ]
+  },
+  "history": [
+    {
+      "run_id": "50209822853",
+      "outcome": "proposed",
+      "pr": "[simulator-realism] Simulate paginated repository commit history",
+      "required_go_checks": "passed",
+      "server_lint": "passed"
+    }
+  ]
+}

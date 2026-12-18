@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "50126484717",
+  "run_id": "50209822853",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "Recalibrated only the 1–10-slot file-read label fit; next run favors API surface. Follow up on the non-shell slot tail only after cohort validation.",
+  "last_kind": "api-surface",
+  "notes": "Proposed a paginated REST projection of the existing default-branch commit chain; no generator change. Next run favors realism.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -519,7 +519,7 @@
       "title": "Simulate GET /repos/{owner}/{repo}/commits/{ref}",
       "status": "todo",
       "priority": 50,
-      "evidence": "History only resolves the synthetic default branch; arbitrary refs not modeled.",
+      "evidence": "REST detail only resolves the synthetic default branch with a minimal JSON shape; full SHAs with parents/changed-files detail and alternate media types remain unsupported. Git Data commit objects and REST listing are separately covered.",
       "pr": null
     },
     {
@@ -686,10 +686,10 @@
       "id": "repository-commit-list",
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/commits",
-      "status": "todo",
+      "status": "done",
       "priority": 50,
-      "evidence": "No commit listing with path or until, per_page, or Link pagination.",
-      "pr": null
+      "evidence": "Bounded List Commits for synthetic default-branch revisions; since/until/path, pagination, ETag and fault/quota behavior. Legacy Git Data objects and the PCG revision fit are unchanged.",
+      "pr": "[simulator-realism] Simulate paginated repository commit history"
     },
     {
       "id": "dependabot-alert-list",
@@ -1138,7 +1138,7 @@
       "pr": null,
       "run_id": "50120228415",
       "outcome": "no-change",
-      "evidence": "Fresh 30 branch-local groups (56 matched runs) and rolling 109 groups have p50/p95 2/4, same as 3,018 synthetic Git history revisions. Verify cohort stability/window censoring before any refit."
+      "evidence": "Fresh summary p95=2 vs synthetic p95=4, but only 10 branch-local revisions spanning two sampled workflows; 119-group rolling p50/p95=2/4 match. Validate by workflow/intersection and censoring before retuning."
     },
     {
       "id": "session-proxy-aic-workload-mix",

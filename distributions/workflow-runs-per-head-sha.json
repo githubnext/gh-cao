@@ -1,48 +1,52 @@
 {
-  "run_id": "48691245153",
+  "run_id": "50209822853",
   "outcome": "proposed",
   "source_repositories": [
-    "github/gh-aw"
+    "One configured public gh-aw upstream; coordinate omitted for privacy"
   ],
-  "fitted_at": "2026-12-11T01:44:19Z",
+  "fitted_at": "2026-12-18T02:36:39+00:00",
   "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
-  "family": "bounded empirical categorical",
+  "family": "Sample-weighted empirical categorical histogram",
   "parameters": {
-    "probability_mass": [
+    "category_counts": [
       [
         1,
-        0.28
+        29
       ],
       [
         2,
-        0.56
+        79
       ],
       [
         3,
-        0.08
+        5
       ],
       [
         4,
-        0.08
+        5
+      ],
+      [
+        6,
+        1
       ]
     ]
   },
   "quantiles": {
     "p5": 1,
-    "p25": 1,
+    "p25": 2,
     "p50": 2,
     "p75": 2,
     "p95": 4
   },
-  "sample_size": 25,
+  "sample_size": 119,
   "goodness_of_fit": {
-    "method": "maximum in-sample category frequency error after rounding",
+    "method": "Maximum in-sample CDF error using exact pooled histogram masses",
     "value": 0
   },
   "evidence_window": {
-    "start": "2026-12-10T18:50:39Z",
-    "end": "2026-12-11T01:21:41Z",
-    "basis": "Creation times of sampled completed runs, deduplicated to latest attempt per run and grouped by branch-local head SHA"
+    "start": "2026-12-07T20:23:26+00:00",
+    "end": "2026-12-18T03:00:00+00:00",
+    "basis": "Union of sampled disjoint windows inside the most recent 30 days. Branch-local revision identities are not retained and may recur in different windows."
   },
   "retained_window_union": [
     {
@@ -60,10 +64,12 @@
     {
       "start": "2026-12-17T13:00:00+00:00",
       "end": "2026-12-17T18:00:00+00:00"
+    },
+    {
+      "start": "2026-12-17T23:00:00+00:00",
+      "end": "2026-12-18T03:00:00+00:00"
     }
   ],
-  "observed_runs": 49,
-  "observed_branches": 15,
   "rolling_fit": {
     "family": "bounded empirical categorical",
     "parameters": {
@@ -101,40 +107,104 @@
     "notes": "Pooled aggregate category counts from three disjoint observation windows; commit identities are not retained, so identities may recur in separate windows. Selection and window boundaries may censor run counts."
   },
   "simulator": {
-    "before": {
+    "seed": 42,
+    "scenario_runs": 6144,
+    "before_rest_list": {
       "sample_size": 0,
       "quantiles": null,
-      "reason": "Ingestion Git ref returned 404"
+      "reason": "Route fell through to repository metadata instead of returning a commit array."
     },
-    "after": {
-      "sample_size": 1024,
+    "before_git_data_control": {
+      "parameters": {
+        "category_counts": [
+          [
+            1,
+            545
+          ],
+          [
+            2,
+            2045
+          ],
+          [
+            3,
+            203
+          ],
+          [
+            4,
+            225
+          ]
+        ]
+      },
+      "sample_size": 3018,
       "quantiles": {
         "p5": 1,
         "p25": 2,
         "p50": 2,
         "p75": 2,
         "p95": 4
-      },
-      "category_counts": [
-        187,
-        663,
-        90,
-        84
-      ],
-      "max_absolute_frequency_delta_vs_embedded_fit": 0.03111,
-      "max_absolute_frequency_delta_vs_fresh_observations": 0.09738
+      }
     },
-    "legacy_head": {
-      "sample_size": 1024,
+    "after_rest_list": {
+      "parameters": {
+        "category_counts": [
+          [
+            1,
+            545
+          ],
+          [
+            2,
+            2045
+          ],
+          [
+            3,
+            203
+          ],
+          [
+            4,
+            225
+          ]
+        ]
+      },
+      "sample_size": 3018,
       "quantiles": {
         "p5": 1,
         "p25": 2,
         "p50": 2,
         "p75": 2,
         "p95": 4
-      },
-      "notes": "New ref and existing /commits/main point to the same SHA for every sample; the run-list grouping is unchanged."
+      }
     },
+    "after_git_data_control": {
+      "parameters": {
+        "category_counts": [
+          [
+            1,
+            545
+          ],
+          [
+            2,
+            2045
+          ],
+          [
+            3,
+            203
+          ],
+          [
+            4,
+            225
+          ]
+        ]
+      },
+      "sample_size": 3018,
+      "quantiles": {
+        "p5": 1,
+        "p25": 2,
+        "p50": 2,
+        "p75": 2,
+        "p95": 4
+      }
+    },
+    "synthetic_CDF_error_against_embedded_fit": 0.00312,
     "production_fit": {
       "sample_size": 28,
       "category_counts": [
@@ -147,99 +217,57 @@
         "start": "2026-12-07T20:23:26Z",
         "end": "2026-12-08T06:34:43Z"
       }
-    },
-    "previous_commit_objects": {
-      "sample_size": 3018,
-      "quantiles": {
-        "p5": 1,
-        "p25": 2,
-        "p50": 2,
-        "p75": 2,
-        "p95": 4
-      },
-      "category_counts": [
-        545,
-        2045,
-        203,
-        225
-      ],
-      "max_absolute_frequency_delta_vs_production_fit": 0.004165
     }
   },
-  "notes": "API coverage only; reuses the existing PCG revision groups. Neither fresh nor rolled p50/p95 differs from the simulator by more than 20%; category frequencies can still differ in these small, selected samples.",
+  "notes": "The simulator reuses its fitted PCG group weights without a code parameter change. Fresh p95 is half the synthetic p95, but a narrow sample across two workflows is not representative, and the rolling p50/p95 match. Keep the existing tail/cohort follow-up.",
   "latest_observation": {
-    "family": "bounded empirical categorical (diagnostic)",
-    "parameters": {
-      "category_counts": [
-        [
-          1,
-          10
-        ],
-        [
-          2,
-          18
-        ],
-        [
-          4,
-          1
-        ],
-        [
-          6,
-          1
-        ]
-      ]
-    },
-    "quantiles": {
-      "p5": 1,
-      "p25": 1,
-      "p50": 2,
-      "p75": 2,
-      "p95": 4
-    },
-    "sample_size": 30,
-    "goodness_of_fit": {
-      "method": "in-sample max CDF error using exact histogram masses",
-      "value": 0
-    },
-    "matched_runs": 56,
-    "evidence_window": {
-      "start": "2026-12-17T13:00:00+00:00",
-      "end": "2026-12-17T18:00:00+00:00",
-      "basis": "Outward-rounded UTC creation hours. Completed Actions runs deduplicated to newest attempt and matched against the gh-aw summary; group by branch and head revision. Counts are scoped to the observed window."
-    },
-    "run_id": "50120228415",
-    "outcome": "no-change",
+    "run_id": "50209822853",
+    "outcome": "proposed",
+    "fitted_at": "2026-12-18T02:36:39+00:00",
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
     "source_repositories": [
       "One configured public gh-aw upstream; coordinate omitted for privacy"
     ],
-    "fitted_at": "2026-12-17T18:07:31+00:00",
-    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "parameters": {
+      "category_counts": [
+        [
+          2,
+          10
+        ]
+      ]
+    },
+    "sample_size": 10,
+    "quantiles": {
+      "p5": 2,
+      "p25": 2,
+      "p50": 2,
+      "p75": 2,
+      "p95": 2
+    },
+    "family": "Empirical categorical (diagnostic; point mass only in the selected sample)",
+    "evidence_window": {
+      "start": "2026-12-17T23:00:00+00:00",
+      "end": "2026-12-18T03:00:00+00:00",
+      "basis": "Outward-rounded UTC creation hours. Completed gh-aw summary runs deduplicated to newest attempt and grouped by branch-local head SHA."
+    },
+    "observed_runs": 20,
+    "workflow_cohorts": 2,
+    "observed_branches": 10,
     "quantile_method": "nearest rank",
-    "simulator": {
-      "seed": 42,
-      "sample_size": 3018,
-      "before": {
-        "p5": 1,
-        "p25": 2,
-        "p50": 2,
-        "p75": 2,
-        "p95": 4
-      },
-      "after": {
-        "p5": 1,
-        "p25": 2,
-        "p50": 2,
-        "p75": 2,
-        "p95": 4
-      },
-      "ks_fresh_vs_simulator": 0.15275,
-      "notes": "Addressable revisions using the existing Git commit chain distribution test. The root Contents route does not change revision groups."
-    }
+    "goodness_of_fit": {
+      "method": "Maximum in-sample CDF error using exact histogram masses",
+      "value": 0
+    },
+    "synthetic_CDF_error": 0.18058
   },
   "refreshed_rolling_fit": {
-    "run_id": "50120228415",
-    "outcome": "no-change",
-    "family": "sample-weighted bounded categorical histogram",
+    "run_id": "50209822853",
+    "outcome": "proposed",
+    "fitted_at": "2026-12-18T02:36:39+00:00",
+    "schema_blob": "d68e61f74d7b0b634afb7875bd222a6896330ca7",
+    "source_repositories": [
+      "One configured public gh-aw upstream; coordinate omitted for privacy"
+    ],
     "parameters": {
       "category_counts": [
         [
@@ -248,7 +276,7 @@
         ],
         [
           2,
-          69
+          79
         ],
         [
           3,
@@ -264,22 +292,19 @@
         ]
       ]
     },
-    "sample_size": 109,
+    "sample_size": 119,
     "quantiles": {
       "p5": 1,
-      "p25": 1,
+      "p25": 2,
       "p50": 2,
       "p75": 2,
       "p95": 4
     },
-    "goodness_of_fit": {
-      "method": "max CDF error against existing synthetic Git commit-chain histogram",
-      "value": 0.08547
-    },
+    "family": "Sample-weighted empirical categorical histogram",
     "evidence_window": {
       "start": "2026-12-07T20:23:26+00:00",
-      "end": "2026-12-17T18:00:00+00:00",
-      "basis": "Union of archived aggregate windows and the new disjoint window; branch-local identities are not retained and may recur in disjoint windows."
+      "end": "2026-12-18T03:00:00+00:00",
+      "basis": "Union of sampled disjoint windows inside the most recent 30 days. Branch-local revision identities are not retained and may recur in different windows."
     },
     "retained_window_union": [
       {
@@ -297,7 +322,19 @@
       {
         "start": "2026-12-17T13:00:00+00:00",
         "end": "2026-12-17T18:00:00+00:00"
+      },
+      {
+        "start": "2026-12-17T23:00:00+00:00",
+        "end": "2026-12-18T03:00:00+00:00"
       }
-    ]
-  }
+    ],
+    "quantile_method": "nearest rank",
+    "goodness_of_fit": {
+      "method": "Maximum in-sample CDF error using exact pooled histogram masses",
+      "value": 0
+    },
+    "synthetic_CDF_error": 0.06311
+  },
+  "quantile_method": "nearest rank",
+  "synthetic_CDF_error": 0.06311
 }
