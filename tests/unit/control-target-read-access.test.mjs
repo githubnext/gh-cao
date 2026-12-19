@@ -91,10 +91,8 @@ test("read App grants every declarable target read permission without widening r
 
 test("workers resolve a scoped read credential for their dispatched target", () => {
   assert.ok(workers.length > 0);
-  for (const { name, config, controlImport, lock } of workers) {
-    // Work-queue workers belong to a self campaign: their target is the control repository.
-    const target = config.tools?.["work-queue"]?.worker === true ? "${{ github.repository }}" : "${{ inputs.target_repo }}";
-    assert.equal(controlImport.with.read_repository, target, `${name} must read its dispatched target`);
+  for (const { name, controlImport, lock } of workers) {
+    assert.equal(controlImport.with.read_repository, "${{ inputs.target_repo }}", `${name} must read its dispatched target`);
 
     const scope = agentStep(lock, "cao_target_read_scope");
     const appToken = agentStep(lock, "cao_target_read_app_token");
@@ -106,7 +104,7 @@ test("workers resolve a scoped read credential for their dispatched target", () 
     assert.ok(steps.indexOf(scope) < steps.indexOf(appToken), name);
     assert.ok(steps.indexOf(appToken) < steps.indexOf(credential), name);
 
-    assert.equal(scope.env.CAO_READ_REPOSITORY, target, `${name} read scope must be the target`);
+    assert.equal(scope.env.CAO_READ_REPOSITORY, "${{ inputs.target_repo }}", `${name} read scope must be the target`);
     for (const input of readInputs) {
       const declared = controlImport.with[input] === "read" ? "read" : "";
       assert.equal(

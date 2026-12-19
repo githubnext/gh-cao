@@ -5,6 +5,28 @@ intent: Improve one server Go subsystem at a time through a behavior-preserving 
 on:
   bots: ["github-actions[bot]", "cao-githubnext-gh-aw-cao-write[bot]"]
   workflow_dispatch:
+    inputs:
+      target_repo:
+        required: true
+        type: string
+      safe_output_repo:
+        required: true
+        type: string
+      max_repos:
+        type: number
+      rollout_percent:
+        type: number
+      safe_output_mode:
+        required: true
+        type: string
+      correlation_id:
+        type: string
+      central_repo:
+        type: string
+      control_plane_run_url:
+        type: string
+      batch_label:
+        type: string
   skip-if-match: 'is:pr is:open "gh-aw-workflow-id: self-care-server-go-logging" in:body'
   permissions:
     contents: read
@@ -16,13 +38,15 @@ checkout:
   current: true
 
 env:
-  SAFE_OUTPUT_REPO: ${{ github.repository }}
-  TARGET_REPO: ${{ github.repository }}
+  GH_AW_SAFE_OUTPUT_MODE: ${{ inputs.safe_output_mode || 'review' }}
+  REVIEW_OUTPUT_REPO: ${{ inputs.safe_output_repo || github.repository }}
+  SAFE_OUTPUT_REPO: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}
+  TARGET_REPO: ${{ inputs.target_repo || '' }}
 
 jobs:
   pre-activation:
     outputs:
-      cao_authorized: ${{ steps.cao_admission.outputs.authorized == 'true' && steps.cao_precompute.outputs.authorized == 'true' && steps.cao_precompute.outputs.safe_output_mode == 'live' }}
+      cao_authorized: ${{ steps.cao_admission.outputs.authorized == 'true' && steps.cao_precompute.outputs.authorized == 'true' }}
       cao_reason: ${{ steps.cao_precompute.outputs.reason || steps.cao_admission.outputs.reason }}
 
 if: needs.pre_activation.outputs.cao_authorized == 'true'
@@ -34,7 +58,7 @@ imports:
       role: worker
       worker: server-go-logging
       self_campaign: true
-      read_repository: ${{ github.repository }}
+      read_repository: ${{ inputs.target_repo }}
       read_actions: read
       read_contents: read
       read_pull_requests: read
@@ -46,15 +70,18 @@ permissions:
   pull-requests: read
 
 engine: copilot
+model-routing:
+  adaptive: true
 strict: true
 max-ai-credits: 400
 max-daily-ai-credits: -1
 timeout-minutes: 40
 concurrency:
-  group: "${{ github.workflow }}"
+  group: "${{ github.workflow }}-${{ inputs.target_repo }}"
   job-discriminator: ${{ github.run_id }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 tracker-id: self-care-server-go-logging
+run-name: "SelfCare server Go logging · ${{ inputs.target_repo }} · ${{ inputs.safe_output_mode || 'review' }}"
 runtimes:
   node:
     version: "24"
@@ -64,10 +91,6 @@ network:
     - github
     - go
 tools:
-  work-queue:
-    require-assignment: true
-    worker: true
-    allow-submit: false
   github:
     mode: gh-proxy
     min-integrity: approved
@@ -79,7 +102,7 @@ tools:
     - "*"
 safe-outputs:
   create-pull-request:
-    target-repo: ${{ github.repository }}
+    target-repo: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}
     title-prefix: "[self-care:server-go-logging] "
     labels: [self-care, self-care:server-go-logging]
     draft: true
@@ -92,15 +115,18 @@ safe-outputs:
       - "server/**/*.go"
 pre-agent-steps:
   - name: Set up Go
+    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
     uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
     with:
       go-version-file: server/go.mod
       cache: false
   - name: Install golangci-lint
+    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
     run: |
       go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.14.0
       echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
   - name: Lint server baseline
+    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
     working-directory: server
     run: |
       set -o pipefail
@@ -108,6 +134,7 @@ pre-agent-steps:
       test ! -s /tmp/golangci-lint-fmt.diff
       golangci-lint run ./...
   - name: Validate server baseline
+    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
     run: go -C server test ./...
 ---
 
@@ -142,7 +169,7 @@ Refactor exactly one production Go subsystem under `server/` per run. The change
 
 Run `gofmt` on changed Go files, then run `go -C server vet ./...` and `go -C server test ./...`. Review the final diff and scan every changed file for secrets.
 
-Call `create_pull_request` exactly once only when the focused refactor, safe logging, and real unit tests are complete and all validation passes. Provide only the unprefixed subject because the configured `title-prefix` is added automatically; do not repeat it or add a semantically equivalent category prefix. The pull request body must start with a concise executive summary followed immediately by one `**Action:**` sentence naming the reviewer action and acceptance check. Keep critical findings visible; put supporting evidence and any table in `<details>` sections, use only `###` headings, and use GitHub alerts without emoji when needed. Summarize the selected subsystem, refactor boundary, diagnostic value and privacy constraints, tests added, and validation.
+Call `create_pull_request` exactly once only when the focused refactor, safe logging, and real unit tests are complete and all validation passes. Provide only the unprefixed subject because the configured `title-prefix` is added automatically; do not repeat it or add a semantically equivalent category prefix. The pull request body must start with a concise executive summary followed immediately by one `**Action:**` sentence naming the reviewer action and acceptance check. Keep critical findings visible; put supporting evidence and any table in `<details>` sections, use only `###` headings, and use GitHub alerts without emoji when needed. Summarize the selected subsystem, refactor boundary, diagnostic value and privacy constraints, tests added, and validation. Include a `### Control Plane` section with correlation ID `${{ inputs.correlation_id }}`, central repository `${{ inputs.central_repo }}`, and control plane run `${{ inputs.control_plane_run_url }}`.
 
 Call `noop` exactly once when no actionable candidate exists, evidence is insufficient, the required change exceeds the allowed boundary, or validation fails. Do not create more than one pull request, merge it, or modify an existing contributor pull request.
 

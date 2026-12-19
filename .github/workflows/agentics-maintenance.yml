@@ -702,35 +702,3 @@ jobs:
             setupGlobals(core, github, context, exec, io, getOctokit);
             const { main } = require(path.join(actionsDir, 'run_validate_workflows.cjs'));
             await main();
-
-  work_queue_compaction:
-    name: Reconcile and checkpoint work queue
-    if: ${{ (!(github.event.repository.fork)) && github.event_name != 'push' && (github.event_name != 'workflow_dispatch' && github.event_name != 'workflow_call' || inputs.operation == '' || inputs.operation == 'none') }}
-    runs-on: ubuntu-slim
-    permissions:
-      actions: read # Read workflow runs and artifacts for workflow context.
-      contents: write # Create or update repository contents.
-      issues: write # Create or update issues and comments.
-    steps:
-      - name: Setup Scripts
-        uses: github/gh-aw-actions/setup@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b # v1.5.0
-        with:
-          destination: ${{ runner.temp }}/gh-aw/actions
-
-      - name: Install gh-aw extension
-        uses: github/gh-aw-actions/setup-cli@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b # v1.5.0
-        with:
-          version: 'v1.5.0'
-          github-token: ${{ github.token }}
-      - name: Copy gh-aw binary for MCP Server
-        run: |
-          bash "${RUNNER_TEMP}/gh-aw/actions/copy_gh_aw_binary_for_mcp.sh"
-
-      - name: Reconcile and checkpoint work queue
-        env:
-          GH_AW_WORK_QUEUE_TOKEN: ${{ github.token }}
-          GH_AW_JOB_CHECK_RUN_ID: ${{ job.check_run_id }}
-          GH_AW_WORKFLOW_ID: "agentics-maintenance"
-          GH_AW_WORK_QUEUE_POLICY: "{\"version\":6,\"pending_limit\":4096,\"issues\":false,\"effect_scope\":\"${{ github.repository }}\",\"workers\":[\"self-care-accessibility-checker\",\"self-care-agent-discoverability\",\"self-care-calesi-design-principles\",\"self-care-cli-consistency\",\"self-care-code-improvement\",\"self-care-dashboard-data-schema\",\"self-care-dashboard-debug-logging\",\"self-care-dashboard-language-refactor\",\"self-care-dashboard-performance\",\"self-care-dashboard-review\",\"self-care-data-acquisition-audit\",\"self-care-database-architecture\",\"self-care-docs-build-time-investigator\",\"self-care-docs-maintainer\",\"self-care-documentation-discoverability\",\"self-care-glossary\",\"self-care-pages-health\",\"self-care-primer-brand-checker\",\"self-care-reactive-ui-expert\",\"self-care-server-go-logging\",\"self-care-server-soc2\",\"self-care-specs-maintainer\"],\"pools\":{\"default\":{\"concurrency\":22,\"max_attempts\":1}}}"
-        run: |
-          "${RUNNER_TEMP}/gh-aw/gh-aw" work-queue step maintain --project-issues

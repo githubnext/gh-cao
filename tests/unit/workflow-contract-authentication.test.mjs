@@ -3,10 +3,6 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { parse } from "yaml";
-import {
-  REPOSITORY_WORKFLOW_PATTERN,
-  readSelfCareGhAwMainRepositoryRelease,
-} from "../../scripts/self-care-gh-aw-main-allowlist.mjs";
 import { interpolate } from "../helpers/actions-runtime/expressions.mjs";
 import {
   controlPrecompute,
@@ -70,13 +66,8 @@ test("generated workflows and compiler setup pin gh-aw actions to the policy ver
   const policy = JSON.parse(readFileSync(join(workflowsDirectory, "cao.json"), "utf8"));
   const cache = JSON.parse(readFileSync(join(root, ".github", "aw", "actions-lock.json"), "utf8"));
   const version = policy["gh-aw-version"];
-  // With allowlisted SelfCare locks, compile:self-care:gh-aw-main pins the repository-level
-  // workflows to the recorded gh-aw release, which the action cache does not hold.
-  const repositoryRelease = readSelfCareGhAwMainRepositoryRelease(root);
-  const repositoryPins = new Set();
   const files = readdirSync(workflowsDirectory)
-    .filter((name) => name.endsWith(".lock.yml") || REPOSITORY_WORKFLOW_PATTERN.test(name)
-      || ["agentic-auto-upgrade.yml", "agentic_commands.yml"].includes(name))
+    .filter((name) => name.endsWith(".lock.yml") || ["agentic-auto-upgrade.yml", "agentics-maintenance.yml", "agentic_commands.yml"].includes(name))
     .map((name) => [name, workflow(name)]);
   const setupAction = readFileSync(join(root, ".github", "actions", "setup-gh-aw", "action.yml"), "utf8");
   assert.match(setupAction, /^\s*uses:\s+github\/gh-aw-actions\/setup-cli@/m);
@@ -86,21 +77,14 @@ test("generated workflows and compiler setup pin gh-aw actions to the policy ver
     for (const match of source.matchAll(/^\s*uses:\s+github\/gh-aw-actions\/(setup(?:-cli)?)@([^\s#]+)\s*#\s*(\S+)/gm)) {
       count++;
       const [, action, sha, comment] = match;
-      const repositoryLevel = repositoryRelease && REPOSITORY_WORKFLOW_PATTERN.test(name);
-      assert.equal(comment, repositoryLevel ? repositoryRelease : version, `${name}: action version`);
+      assert.equal(comment, version, `${name}: action version`);
       assert.match(sha, /^[0-9a-f]{40}$/, `${name}: mutable action`);
-      if (repositoryLevel) {
-        repositoryPins.add(sha);
-      } else {
-        assert.equal(sha, cache.entries[`github/gh-aw-actions/${action}@${version}`]?.sha, `${name}: action pin`);
-      }
+      assert.equal(sha, cache.entries[`github/gh-aw-actions/${action}@${version}`]?.sha, `${name}: action pin`);
     }
     assert.doesNotMatch(source, /^\s*uses:\s+github\/gh-aw-actions\/(?:setup|setup-cli)@[^\s#]+(?![^\n]*#)/gm,
       `${name}: gh-aw action is missing a version comment`);
   }
   assert.ok(count > 0, "expected generated gh-aw action references");
-  // setup and setup-cli come from one github/gh-aw-actions commit per release.
-  assert.ok(repositoryPins.size <= 1, `repository-level workflows pin one ${repositoryRelease} commit`);
 });
 
 test("Copilot setup uses Node 24", () => {
@@ -279,14 +263,6 @@ test("compiled self-campaign jobs select the workflow token rather than configur
     for (const job of [lock.jobs.agent, lock.jobs.safe_outputs]) {
       const checkouts = job?.steps?.filter(step => step.uses?.startsWith("actions/checkout@")) ?? [];
       for (const checkout of checkouts) {
-        if (checkout.with.repository === "github/gh-aw") {
-          // Locks compiled by a gh-aw development build fetch its public actions folder without credentials.
-          assert.match(checkout.name, /^(?:Checkout|Restore) actions folder$/, name);
-          assert.match(checkout.with["sparse-checkout"], /^actions(?:\/setup)?$/m, name);
-          assert.equal(checkout.with.token, undefined, name);
-          assert.equal(checkout.with["persist-credentials"], false, name);
-          continue;
-        }
         assert.equal(checkout.with.repository, undefined, name);
         assert.equal(checkout.with.token, "${{ github.token }}", name);
       }
