@@ -351,7 +351,7 @@ export const responsiveStyles = `@media (min-width: 701px) and (max-width: 900px
   .work-board { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; overflow: visible; padding: 0; }
   .work-board-group-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; padding: 3px; border-radius: 8px; background: var(--canvas-subtle); }
   .work-board-group-tab { min-width: 0; min-height: 44px; display: grid; place-items: center; gap: 0; padding: 4px 2px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font: inherit; font-size: .6875rem; font-weight: 600; }
-  .work-board-group-tab .count-badge { padding: 0; background: transparent; font-size: .625rem; }
+  .work-board-group-tab .count-badge { padding: 0; background: transparent; font-size: .75rem; }
   .work-board-group-tab[aria-selected="true"] { background: var(--canvas); color: var(--fg); box-shadow: 0 0 0 1px var(--border); }
   .work-board-column { min-width: 0; height: auto; display: grid; grid-template-rows: auto auto; }
   .work-board-column[data-mobile-active="false"] { display: none; }

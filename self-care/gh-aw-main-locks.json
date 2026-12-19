@@ -1,6 +1,3 @@
 {
-  "workflows": {
-    "self-care-dashboard-debug-logging": "eb553b7221152c88ae4bc9bb757b37da3012c6e0",
-    "self-care-server-go-logging": "eb553b7221152c88ae4bc9bb757b37da3012c6e0"
-  }
+  "workflows": {}
 }

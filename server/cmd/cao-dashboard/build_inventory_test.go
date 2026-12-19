@@ -149,6 +149,42 @@ func TestWriteInventoryFileRejectsMissingDirectory(t *testing.T) {
 	}
 }
 
+func TestRequireBuildInventoryFlags(t *testing.T) {
+	for _, tc := range []struct {
+		name                         string
+		repository, revision, output string
+		wantMissing                  []string
+	}{
+		{name: "all set", repository: "octo/ops", revision: "abc", output: "out.json"},
+		{name: "repository blank", repository: "  ", revision: "abc", output: "out.json", wantMissing: []string{"repository"}},
+		{name: "revision blank", repository: "octo/ops", output: "out.json", wantMissing: []string{"revision"}},
+		{name: "output blank", repository: "octo/ops", revision: "abc", output: "\t", wantMissing: []string{"output"}},
+		{name: "all blank", wantMissing: []string{"repository", "revision", "output"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			missing, err := requireBuildInventoryFlags(tc.repository, tc.revision, tc.output)
+			if (err != nil) != (len(tc.wantMissing) > 0) {
+				t.Fatalf("error = %v, want failure=%t", err, len(tc.wantMissing) > 0)
+			}
+			if err != nil && !strings.Contains(err.Error(), "--repository, --revision and --output are required") {
+				t.Fatalf("error = %q", err)
+			}
+			if strings.Join(missing, ",") != strings.Join(tc.wantMissing, ",") {
+				t.Fatalf("missing = %v, want %v", missing, tc.wantMissing)
+			}
+		})
+	}
+}
+
+func TestBuildInventoryCommandRejectsBlankFlagsBeforeGit(t *testing.T) {
+	cmd := newBuildInventoryCommand()
+	cmd.SetArgs([]string{"--checkout", filepath.Join(t.TempDir(), "absent"), "--repository", "octo/ops", "--revision", " "})
+	cmd.SilenceUsage, cmd.SilenceErrors = true, true
+	if err := cmd.Execute(); err == nil || !strings.Contains(err.Error(), "are required") {
+		t.Fatalf("error = %v, want required-flags failure", err)
+	}
+}
+
 func runInventoryGitTest(t *testing.T, directory string, args ...string) []byte {
 	t.Helper()
 	command := exec.CommandContext(t.Context(), "git", append([]string{"-C", directory}, args...)...) // #nosec G204 -- Test callers use fixed Git commands and test-owned paths.

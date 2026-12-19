@@ -6,6 +6,12 @@ describe('shared stylesheets', () => {
     expect(getPrimerStyles).toBe(primerStylesheet);
   });
 
+  it('keeps the Propose fix action above the sticky full-view table filter row', () => {
+    const css = primerStylesheet();
+    expect(css).toContain('.semantic-prompt-view > .semantic-prompt-action{z-index:3}');
+    expect(css).toContain('.semantic-prompt-view:has(> .semantic-prompt-action) .table-filter{padding-inline-end:72px}');
+  });
+
   it('composes style sections in cascade order with global overrides last', () => {
     const css = primerStylesheet();
     const selectors = [

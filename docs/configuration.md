@@ -26,7 +26,7 @@ This minimal policy enables the installed Dependabot campaign and its workers in
 {
   "$schema": "https://raw.githubusercontent.com/githubnext/gh-cao/main/.github/workflows/shared/cao.schema.json",
   "version": 1,
-  "gh-aw-version": "v1.4.8",
+  "gh-aw-version": "v1.5.0",
   "control-plane": {
     "scope": {
       "allowed-owners": ["acme"]
@@ -91,7 +91,7 @@ The schema defaults are:
 
 | JSON path | Default | Range or values |
 | --- | --- | --- |
-| `control-plane.scope.allowed-owners` | Control repository owner | Owner names |
+| `control-plane.scope.allowed-owners` | Control repository owner | Owner names; PAT-authenticated runs may target/read repositories and route safe outputs only under the control repository owner. Other allowed owners remain available to App-authenticated runs. |
 | `control-plane.scope.allowed-repositories` | All repositories under an allowed owner | Exact `owner/repository` names |
 | `control-plane.activity.repositories` | Global scope | Nonempty exact collection subset admitted by owner and repository scope |
 | `control-plane.activity.public-only` | `false` | Explicit observation-only collection of verified public repositories with `GITHUB_TOKEN`; evidence stays partial |
@@ -265,7 +265,7 @@ workflow slug under `control-plane.workflows`:
 ```json
 {
   "version": 1,
-  "gh-aw-version": "v1.4.8",
+  "gh-aw-version": "v1.5.0",
   "control-plane": {
     "scope": {
       "allowed-owners": ["acme"],
@@ -413,7 +413,7 @@ collection policy described above; unavailable evidence remains partial.
 | `GH_AW_GITHUB_AUTH_MODE` | Optional for repository-local Activity; required for broader Activity scopes | Repository variable selecting `app`, `pat`, or `workflow-token`. Unset Activity mode uses `GITHUB_TOKEN` only for an exact control-repository scope. App setup writes `app` after the read App is verified, while PAT setup writes `pat` after the selected profile is complete. |
 | `GH_AW_GITHUB_READ_PAT` | With PAT authentication | Repository secret containing the read-only fine-grained token for exact repositories under the control repository's owner. Never define it as an inherited organization secret. |
 | `GH_AW_GITHUB_WRITE_PAT` | With PAT authentication | Repository secret containing the write-capable fine-grained token for approved same-owner outputs; used only by safe-output and conclusion jobs. Never define it as an inherited organization secret. |
-| `GH_AW_GITHUB_TOKEN` | Deprecated PAT fallback | Legacy combined token retained for backward compatibility. |
+| `GH_AW_GITHUB_TOKEN` | Deprecated PAT fallback | Legacy combined token retained for backward compatibility; when selected, it must be a fine-grained `github_pat_` token and reads remain restricted to repositories under the control repository's owner. Any PAT-backed write output remains same-owner-only. |
 | `GH_AW_CI_TOKEN` | Optional Dependabot path | Additional token used only when an empty CI commit is required. |
 
 The installer-managed root package remains free of interactive setup
@@ -433,7 +433,7 @@ Campaign orchestrators expose these `workflow_dispatch` inputs:
 
 Manual inputs affect only one run. They do not update `.github/workflows/cao.json`. Use `gh aw run <workflow-name>` to trigger an installed workflow so gh-aw validates and records its inputs correctly.
 
-Non-debug campaign workers require verified dispatch provenance, not just
+Non-debug dispatched campaign workers require verified dispatch provenance, not just
 well-formed correlation inputs. The control repository's job-scoped
 `GITHUB_TOKEN` (`Actions: read`) reads the orchestrator run/attempt and its
 `cao-control-precompute` artifact during admission and again during precompute.
@@ -457,7 +457,9 @@ retention bounds this verification window. Start a new orchestrator run when
 evidence has expired or an old run attempt's artifact cannot be reused.
 The separately authorized manual `debug` path remains staged and rejects
 dispatcher inputs. This verification is not a reusable credential, signed
-delegation grant, or exactly-once dispatch ledger.
+delegation grant, or exactly-once dispatch ledger. Self-campaign work-queue
+workers also have no dispatcher envelope; they resolve the control repository
+target and mode from policy at their exact workflow SHA.
 
 ## Ops Publish Add-on
 

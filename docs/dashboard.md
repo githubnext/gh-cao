@@ -40,7 +40,9 @@ macOS require Docker Desktop running its Linux engine.
 
 GitHub is still the authenticated upstream evidence source; collection needs
 network access and your repository permissions. The command collects bounded
-recent evidence automatically and refreshes every five minutes. Its evidence
+recent evidence automatically. Once watching, it spreads five minutes of idle
+time across the selected repositories (minimum two seconds per pass), plus
+collection time and quota waits. Its evidence
 window defaults to seven days, with resumable historical discovery; the server
 lifetime remains capped at 48 hours per invocation. The data-status tooltip shows ingestion
 progress and quota pauses. Acquisition preserves API headroom and does not

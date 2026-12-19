@@ -112,10 +112,10 @@ provision its exact printed namespace using the
 [PostgreSQL setup contract](https://github.com/githubnext/gh-cao/blob/main/server/POSTGRES.md).
 The query server never gains bootstrap credentials. No cloud, Azure, Redis,
 Node.js or npm setup is needed. The release embeds the server and dashboard.
-Streaming logs require gh-aw v1.4.8+ and GitHub CLI 2.68+. Dashboard collection
+Streaming logs require gh-aw v1.5.0+ and GitHub CLI 2.68+. Dashboard collection
 installs the exact `gh-aw-version` pinned in `.github/workflows/cao.json` (or
-v1.4.8 without a policy) when gh-aw is missing or does not match; an older pin
-is raised to v1.4.8. External databases must run PostgreSQL 16 or newer.
+v1.5.0 without a policy) when gh-aw is missing or does not match; an older pin
+is raised to v1.5.0. External databases must run PostgreSQL 16 or newer.
 
 Verify GitHub CLI authentication, install the extension, and select the
 GitHub.com repository you can read:
@@ -162,27 +162,27 @@ winget install --exact --id Docker.DockerDesktop
 - The bundled server is extracted to your user temporary folder and removed
   when the command stops.
 
-Repeat `--repo OWNER/REPOSITORY` to select up to **20 exact
-GitHub.com repositories**. A checkout is unnecessary when `--repo` is explicit.
+Repeat `--repo OWNER/REPOSITORY` to select up to **101 exact
+GitHub.com repositories**. The same total applies to UI monitoring, so you can
+include the control repository and 100 targets. A checkout is unnecessary when `--repo` is explicit.
 No `gh cao setup`, policy file, repository enrollment, campaign, or CAO Actions
 installation is required.
 
-**Open and stop:** Keep the command running in the terminal. After initial
-collection, open the full **Dashboard:** URL it prints in your browser; the
-command also prints the **PostgreSQL namespace**. The Go server binds to loopback
-on an available local port and evaluates the normal dashboard queries against
-canonical PostgreSQL on your machine, not a hosted service or browser IndexedDB.
-Press **Ctrl-C** in that terminal to stop the server and collection. The namespace
-remains for later sessions with the same repository scope.
+**Open and stop:** Open the printed **Dashboard:** URL and keep the terminal
+running. The Go server binds to loopback and runs normal dashboard queries against
+canonical PostgreSQL on your machine. **Ctrl-C** stops
+serving and collection but retains the printed **PostgreSQL namespace** for
+the same scope.
 
-**Online evidence, local serving:** GitHub remains the authenticated upstream
-source for repository, workflow, run, and available artifact evidence.
-Collection uses your local `gh` identity and requires network access and
-repository permissions. No cloud deployment does **not** mean offline
-acquisition or bypassing GitHub access controls.
+**Online evidence, local serving:** Collection requires network access and
+repository permissions. Your local `gh` identity reads GitHub workflows, runs
+and available artifacts.
 
 **Automatic, bounded refresh:** The server starts immediately; collection runs
-in background passes separated by **five minutes** while the command runs.
+in background passes, one repository per pass. Once watching, it divides
+**five minutes** of idle time across the rotation (minimum two seconds per pass).
+Collection time and quota waits are additional. A failed repository retains its
+checkpoint and is retried on the next rotation.
 Until history discovery reaches the requested window and completed runs in the
 artifact backlog drain, including on an empty database, passes run back to back
 (two seconds apart) to backfill continuously.
@@ -197,7 +197,7 @@ pauses and errors. A shared 500-point core API pass ceiling, counting only the p
 reserves at least 1000 points or 20% of core quota for other work.
 For example, `gh cao dashboard --repo OWNER/REPOSITORY --window 12h --duration 2h`
 narrows both. The default count is **200** per repository for each of the
-recent-run lookup and cached usage sample, not a promise of complete history.
+recent-run lookup and per-pass artifact acquisition, not a promise of complete history.
 Only agentic `.lock.yml` workflows are included, and runs that never executed
 (skipped activations, runs awaiting approval) are excluded. Acquisition budgets, API
 access, and artifact availability can leave evidence partial or unavailable;

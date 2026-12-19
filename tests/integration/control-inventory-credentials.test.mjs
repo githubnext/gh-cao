@@ -29,12 +29,17 @@ async function scenario({
   defaultTarget = "",
   eventName = "workflow_dispatch",
   env: extraEnv = {},
+  secrets: extraSecrets = {},
+  vars: extraVars = {},
   api: options = {},
   role = "orchestrator",
+  githubTools = true,
   excludeControl = false,
   selfCampaign = false,
   outputRepository = target,
   requestedMode = "live",
+  assignment = "",
+  keepEnvelope = false,
   mutateHandoff,
 } = {}) {
   const api = await inventoryApi({ policy: document, ...options });
@@ -50,17 +55,22 @@ async function scenario({
   const context = {
     status: "success",
     env: { CAO_ROLE: role, CAO_SELF_CAMPAIGN: String(selfCampaign) },
-    vars: { GH_AW_GITHUB_AUTH_MODE: mode, GH_AW_GITHUB_READ_APP_ID: "read-app" },
-    secrets: { GH_AW_GITHUB_READ_APP_PRIVATE_KEY: api.privatePem },
+    vars: { GH_AW_GITHUB_AUTH_MODE: mode, GH_AW_GITHUB_READ_APP_ID: "read-app", ...extraVars },
+    secrets: {
+      GH_AW_GITHUB_READ_APP_PRIVATE_KEY: api.privatePem,
+      GH_AW_GITHUB_READ_PAT: "github_pat_inventory", GH_AW_GITHUB_WRITE_PAT: "github_pat_output",
+      ...extraSecrets,
+    },
     inputs: {
       target_repo: target, safe_output_mode: requestedMode,
       ...(outputRepository ? { safe_output_repo: outputRepository } : {}),
       ...(role === "worker" ? {
-        ...(requestedMode === "debug" ? {} : {
+        ...(requestedMode === "debug" || (assignment && !keepEnvelope) ? {} : {
           correlation_id: "123-1", central_repo: "acme/control",
           control_plane_run_url: "https://github.com/acme/control/actions/runs/123",
         }),
       } : {}),
+      ...(assignment ? { work_queue_assignment: assignment } : {}),
     },
     github: {
       token: "workflow-token", repository: "acme/control", workflow_sha: api.sha,
@@ -68,6 +78,7 @@ async function scenario({
         campaign, workflow, role, worker: role === "worker" ? "update-planner" : "__none__",
         dispatch_max: 3, orchestrator_credits: 0, worker_credits_per_target: 0,
         inventory_exclude_control: excludeControl,
+        github_tools: githubTools,
         self_campaign: selfCampaign,
       } },
     },
@@ -100,6 +111,9 @@ async function scenario({
       CAO_CENTRAL_REPOSITORY: context.inputs.central_repo || "",
       CAO_CONTROL_PLANE_RUN_URL: context.inputs.control_plane_run_url || "",
     });
+    const admissionStep = steps.find(step => step.id === "cao_admission");
+    Object.assign(process.env, Object.fromEntries(Object.entries(admissionStep.env)
+      .map(([key, value]) => [key, String(interpolate(value, context) ?? "")])));
     process.exitCode = 0;
     await main(actions, ["admit"]);
     const admission = JSON.parse(readFileSync(join(directory, "cao/admission.json"), "utf8"));
@@ -328,10 +342,45 @@ test("self campaign scope is denied before quota checks or credential resolution
   assert.match(missingTarget.admission.reason, /target_repo must be the control repository/);
 });
 
+test("work-queue assigned self-campaign workers resolve target and mode from policy", async () => {
+  const assignment = '{"version":6,"dispatch_id":"d_test"}';
+  const queued = { assignment, role: "worker", target: "", outputRepository: "", requestedMode: "" };
+  const live = await scenario({
+    ...queued,
+    selfCampaign: true,
+    document: policy({ campaignPolicy: { mode: "review", targets: { "acme/control": { mode: "live" } } } }),
+  });
+  assert.equal(live.exitCode, 0);
+  assert.equal(live.admission.authorized, true);
+  assert.equal(live.admission.target_repository, "acme/control");
+  assert.equal(live.precompute.target_repo, "acme/control");
+  assert.equal(live.precompute.safe_output_repo, "acme/control");
+  assert.equal(live.precompute.central_repo, "acme/control");
+  assert.equal(live.precompute.safe_output_mode, "live");
+  assert.equal(live.precompute.launch_kind, "work-queue");
+  assert.equal(live.precompute.correlation_id, "");
+  assert.equal(live.precompute.control_plane_run_url, "");
+  assert.match(live.output, /^safe_output_mode=live$/m);
+  assert.ok(live.calls.every(call => call.token === "workflow-token"));
+
+  const review = await scenario({ ...queued, selfCampaign: true, document: policy({ campaignPolicy: { mode: "review" } }) });
+  assert.equal(review.admission.authorized, true);
+  assert.match(review.output, /^safe_output_mode=review$/m);
+
+  const foreign = await scenario({ ...queued, selfCampaign: false });
+  assert.equal(foreign.admission.authorized, false);
+  assert.equal(foreign.admission.reason, "work queue assignments require a self campaign worker");
+  assert.equal(foreign.precompute, null);
+
+  const enveloped = await scenario({ ...queued, selfCampaign: true, keepEnvelope: true });
+  assert.equal(enveloped.admission.authorized, false);
+  assert.equal(enveloped.admission.reason, "work queue assignments must not carry a dispatcher envelope");
+});
+
 test("shared control supports scheduled same-owner PAT fleet inventory", async () => {
   assert.equal(shared.env.CAO_DEFAULT_TARGET_REPOSITORY, undefined);
   const env = {
-    CAO_READ_PAT: "inventory-pat",
+    CAO_READ_PAT: "github_pat_inventory",
   };
   const result = await scenario({
     target: "", eventName: "schedule", mode: "pat", env,
@@ -350,7 +399,7 @@ test("Dependabot scheduled inventory stays repository-local without changing man
   assert.equal(defaultTarget("schedule"), "acme/control");
   assert.equal(defaultTarget("workflow_dispatch"), "");
   const env = {
-    CAO_READ_PAT: "control-pat",
+    CAO_READ_PAT: "github_pat_control",
   };
   const result = await scenario({
     target: "", defaultTarget: defaultTarget("schedule"), eventName: "schedule", mode: "pat", env,
@@ -371,34 +420,77 @@ test("PAT inventory rejects cross-owner read and output scope before credential 
     const result = await scenario({
       document, target: output ? "acme/private-a" : "other/target", mode: "pat",
       env: {
-        CAO_READ_PAT: "inventory-pat", CAO_LEGACY_READ_TOKEN: "never-disclose-legacy",
+        CAO_READ_PAT: "github_pat_inventory", CAO_LEGACY_READ_TOKEN: "never-disclose-legacy",
         ...(output ? { CAO_WRITE_PAT_REPOSITORY: "other/target" } : {}),
       },
     });
-    assert.equal(result.admission.authorized, true);
-    assert.equal(result.exitCode, 1);
-    assert.equal(result.precompute.activation_ready, false);
-    assert.equal(result.precompute.reason, "pat-owner-unsupported");
-    assert.deepEqual(result.precompute.candidate_repositories, []);
-    assert.match(result.summary, /GitHub App authentication for multi-org access/);
-    assert.doesNotMatch(JSON.stringify(result.precompute) + result.summary, /inventory-pat|never-disclose/);
-    assert.ok(!result.calls.some(call => call.token === "inventory-pat"));
+    if (output) {
+      // The write destination is resolved in precompute, which fails closed before inventory.
+      assert.equal(result.admission.authorized, true);
+      assert.equal(result.precompute.activation_ready, false);
+      assert.equal(result.precompute.reason, "pat-owner-unsupported");
+      assert.deepEqual(result.precompute.candidate_repositories, []);
+    } else {
+      assert.equal(result.admission.authorized, false);
+      assert.equal(result.precompute, null);
+      assert.match(result.admission.reason, /only the control repository's owner/);
+    }
+    assert.doesNotMatch(JSON.stringify(result.precompute) + result.summary, /github_pat_inventory|never-disclose/);
+    assert.ok(!result.calls.some(call => call.token === "github_pat_inventory"));
     assert.equal(result.minted.length, 0);
   }
 });
 
+test("admission enforces fine-grained read and output PATs, including legacy fallback", async () => {
+  for (const mode of ["pat", ""]) {
+    for (const secret of ["GH_AW_GITHUB_READ_PAT", "GH_AW_GITHUB_WRITE_PAT"]) {
+      const result = await scenario({
+        mode, role: "worker", vars: { GH_AW_GITHUB_READ_APP_ID: "" },
+        secrets: { GH_AW_GITHUB_READ_APP_PRIVATE_KEY: "", [secret]: "ghp_never_disclose" },
+      });
+      assert.equal(result.admission.authorized, false);
+      assert.match(result.admission.reason, /fine-grained PAT/);
+      assert.doesNotMatch(JSON.stringify(result.admission), /ghp_never_disclose/);
+      assert.ok(result.calls.every(call => call.path.includes("/contents/.github/workflows/cao.json")));
+    }
+  }
+  const legacy = await scenario({
+    mode: "", vars: { GH_AW_GITHUB_READ_APP_ID: "" },
+    secrets: { GH_AW_GITHUB_READ_APP_PRIVATE_KEY: "", GH_AW_GITHUB_READ_PAT: "", GH_AW_GITHUB_WRITE_PAT: "", GH_AW_GITHUB_TOKEN: "ghp_never_disclose" },
+  });
+  assert.equal(legacy.admission.authorized, false);
+  assert.match(legacy.admission.reason, /fine-grained PAT/);
+  const document = policy();
+  document["control-plane"].scope["allowed-owners"].push("other");
+  document["control-plane"].scope["allowed-repositories"].push("other/target");
+  const crossOrgPolicy = await scenario({ mode: "pat", document, env: { CAO_READ_PAT: "github_pat_inventory" } });
+  assert.equal(crossOrgPolicy.admission.authorized, true,
+    "a multi-owner policy admits PAT runs whose requested target stays under the control owner");
+  assert.equal(crossOrgPolicy.precompute.activation_ready, true);
+  const mixed = await scenario({
+    document, mode: "", role: "worker",
+    secrets: { GH_AW_GITHUB_WRITE_PAT: "github_pat_output" },
+  });
+  assert.equal(mixed.admission.authorized, true, "legacy App reads with a same-owner fine-grained output PAT remain admitted");
+  const crossOutput = await scenario({
+    document, mode: "", role: "worker", outputRepository: "other/target",
+    secrets: { GH_AW_GITHUB_WRITE_PAT: "github_pat_output" },
+  });
+  assert.equal(crossOutput.admission.authorized, false, "legacy App reads do not exempt cross-owner PAT outputs");
+});
+
 test("PAT inventory uses one read token for the same-owner fleet and control", async () => {
-  const env = { CAO_READ_PAT: "inventory-pat" };
+  const env = { CAO_READ_PAT: "github_pat_inventory" };
   const targeted = await scenario({ mode: "pat", env });
   assert.equal(targeted.exitCode, 0);
   assert.equal(targeted.precompute.activation_ready, true);
-  assert.equal(targeted.calls.find(call => call.path === "/repos/acme/private-a").token, "inventory-pat");
+  assert.equal(targeted.calls.find(call => call.path === "/repos/acme/private-a").token, "github_pat_inventory");
   const fleet = await scenario({ target: "", eventName: "workflow_dispatch", mode: "pat", env });
   assert.equal(fleet.exitCode, 0);
   assert.equal(fleet.precompute.activation_ready, true);
   assert.deepEqual(fleet.precompute.candidate_repositories.map(repo => repo.full_name), ["acme/control", "acme/private-a", "acme/private-b"]);
   assert.equal(fleet.minted.length, 0);
-  const missing = await scenario({ mode: "pat", env: { CAO_READ_PAT: "", CAO_LEGACY_READ_TOKEN: "inventory-pat" } });
+  const missing = await scenario({ mode: "pat", env: { CAO_READ_PAT: "", CAO_LEGACY_READ_TOKEN: "github_pat_inventory" } });
   assert.equal(missing.precompute.reason, "credential-unavailable");
   assert.equal(missing.precompute.activation_ready, false);
 });
@@ -414,7 +506,7 @@ test("explicit inventory targets take precedence over workflow defaults and rema
 
 for (const [name, options, reason] of [
   ["missing App key", { env: { CAO_READ_APP_PRIVATE_KEY: "" } }, "app-credential-unavailable"],
-  ["missing control App token", { env: { CAO_CONTROL_READ_TOKEN: "", CAO_LEGACY_READ_TOKEN: "inventory-pat" } }, "control-credential-unavailable"],
+  ["missing control App token", { env: { CAO_CONTROL_READ_TOKEN: "", CAO_LEGACY_READ_TOKEN: "github_pat_inventory" } }, "control-credential-unavailable"],
   ["insufficient App permissions", { api: { mintFailure: 403 } }, "permission-denied"],
   ["inaccessible target", { api: { failures: { "acme/private-a": { status: 404 } } } }, "repository-inaccessible"],
   ["expired credential", { api: { failures: { "acme/private-a": { status: 401 } } } }, "credential-rejected"],
@@ -491,14 +583,31 @@ for (const role of ["standalone", "direct"]) {
 }
 
 test("a genuine empty partition is complete, not a credential failure", async () => {
-  const result = await scenario({
-    target: "", document: policy({ inventory: { "cell-count": 10, "cell-index": 9 } }),
-  });
+  const options = { target: "", document: policy({ inventory: { "cell-count": 10, "cell-index": 9 } }) };
+  const result = await scenario({ ...options, mode: "", secrets: { GH_AW_GITHUB_TOKEN: "github_pat_legacy" } });
   assert.equal(result.exitCode, 0);
+  assert.equal(result.admission.authorized, true);
+  assert.equal(result.precompute.authorized, true);
   assert.equal(result.precompute.inventory_status, "complete");
-  assert.equal(result.precompute.activation_ready, true);
+  assert.equal(result.precompute.activation_ready, false);
+  assert.equal(result.precompute.reason, "no-admitted-candidates");
   assert.equal(result.precompute.effective_max_repos, 0);
   assert.deepEqual(result.precompute.candidate_repositories, []);
+  assert.match(result.summary, /CAO orchestrator no-op/);
+
+  const lock = parse(readFileSync(join(root, ".github/workflows/dependabot.lock.yml"), "utf8"));
+  const outputs = Object.fromEntries(result.output.trimEnd().split("\n").map(line => line.split("=")));
+  const authorized = interpolate(lock.jobs.pre_activation.outputs.cao_authorized, {
+    steps: { cao_admission: { outputs: { authorized: "true" } }, cao_precompute: { outputs } },
+  });
+  assert.equal(authorized, false);
+  assert.equal(condition(lock.jobs.activation.if, {
+    status: "success",
+    needs: { pre_activation: { outputs: { activated: "true", cao_authorized: String(authorized) } } },
+  }), false);
+
+  const withoutGitHubTools = await scenario({ ...options, githubTools: false });
+  assert.equal(withoutGitHubTools.precompute.activation_ready, true);
 });
 
 test("unenrolled targets and unsupported owner discovery do not mint inventory tokens", async () => {
@@ -582,7 +691,7 @@ test("App inventory scopes group owners and split tokens without an installation
 
 test("PAT resolution reuses the owner read token and rejects cross-owner access", async () => {
   const env = {
-    CAO_AUTH_MODE: "pat", CAO_READ_PAT: "inventory-pat",
+    CAO_AUTH_MODE: "pat", CAO_READ_PAT: "github_pat_inventory",
     CAO_WORKFLOW_TOKEN: "workflow-token",
   };
   const api = await inventoryApi({ policy: policy() });
@@ -597,13 +706,13 @@ test("PAT resolution reuses the owner read token and rejects cross-owner access"
       await workflow.request("GET /repos/acme/control/actions/workflows");
     });
     assert.deepEqual(api.calls.filter(call => call.path.endsWith("/actions/workflows")).map(call => call.token),
-      ["inventory-pat", "workflow-token"]);
-    assert.equal(api.calls.find(call => call.path === "/repos/acme/private-a").token, "inventory-pat");
+      ["github_pat_inventory", "workflow-token"]);
+    assert.equal(api.calls.find(call => call.path === "/repos/acme/private-a").token, "github_pat_inventory");
     await invoke(["acme/private-a", "acme/private-b"]);
     await invoke(["ACME/private-a"]);
     await assert.rejects(invoke(["other/target"]), /only the control repository's owner/);
     await assert.rejects(invoke(["other/target"], {
-      CAO_AUTH_MODE: "", CAO_LEGACY_READ_TOKEN: "inventory-pat",
+      CAO_AUTH_MODE: "", CAO_LEGACY_READ_TOKEN: "github_pat_inventory",
     }), /only the control repository's owner/);
     await assert.rejects(invoke(["acme/private-a"], { CAO_READ_PAT: "", CAO_WORKFLOW_TOKEN: "workflow-token" }), /credential is unavailable/);
     await assert.rejects(invoke(["acme/private-a"], { CAO_WRITE_PAT_REPOSITORY: "other/reviews" }), /only the control repository's owner/);
@@ -734,12 +843,12 @@ test("verification wiring selects only the single read PAT without serializing o
       vars: {
         GH_AW_GITHUB_AUTH_MODE: mode,
       },
-      secrets: { GH_AW_GITHUB_READ_PAT: "control-pat", GH_AW_GITHUB_WRITE_PAT: "never-expose-write", UNRELATED: "never-expose-unrelated" },
+      secrets: { GH_AW_GITHUB_READ_PAT: "github_pat_control", GH_AW_GITHUB_WRITE_PAT: "never-expose-write", UNRELATED: "never-expose-unrelated" },
       github: { repository: "acme/control", token: "workflow-token" },
       steps: { "control-token": { outputs: { token: "control-token" } } },
       inputs: {},
     })]));
-    assert.equal(env.CAO_READ_PAT, mode === "pat" ? "control-pat" : "");
+    assert.equal(env.CAO_READ_PAT, mode === "pat" ? "github_pat_control" : "");
     assert.doesNotMatch(JSON.stringify(env), /never-expose/);
   }
   assert.doesNotMatch(source, /toJSON\s*\(\s*secrets\s*\)/i);

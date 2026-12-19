@@ -31,7 +31,7 @@ The existing campaign and standalone adapters use the same mode/target authority
 resolver and retain their serialized handoffs. Their debug and worker checks are
 pattern-specific enforcement, not kernel workflow roles. Versioned run-bound
 envelopes are used by the new direct path; they do not retroactively turn legacy
-dispatch correlation into cryptographic provenance. Non-debug campaign workers
+dispatch correlation into cryptographic provenance. Non-debug dispatched campaign workers
 separately verify their correlation against the orchestrator's Actions run and
 precompute artifact; see
 [Worker Dispatch Trust Boundary](admission.md#worker-dispatch-trust-boundary)
@@ -57,7 +57,7 @@ Declare the exact workflow slug under `control-plane.operations`:
 ```json
 {
   "version": 1,
-  "gh-aw-version": "v1.4.8",
+  "gh-aw-version": "v1.5.0",
   "control-plane": {
     "scope": {
       "allowed-owners": ["acme"],

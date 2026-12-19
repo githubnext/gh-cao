@@ -504,13 +504,16 @@ func dashboardRefreshInterval(cache string, refresh time.Duration) time.Duration
 
 func dashboardNextRefresh(state dashboardIngestion, refresh time.Duration, now time.Time) time.Duration {
 	switch {
-	case state.Status == "watching" || state.Status == "failed":
+	case state.Status == "failed":
 		return refresh
 	case state.Remaining != nil && *state.Remaining <= state.Reserve:
 		if reset, err := time.Parse(time.RFC3339, state.ResetAt); err == nil {
 			return min(refresh, max(dashboardBackfillRefresh, reset.Sub(now)))
 		}
 		return refresh
+	case state.Status == "watching":
+		// Watching starts only once every selected repository has a history cursor.
+		return max(dashboardBackfillRefresh, refresh/time.Duration(max(1, len(state.Cursors))))
 	default:
 		return min(refresh, dashboardBackfillRefresh)
 	}

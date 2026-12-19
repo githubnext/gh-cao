@@ -13,7 +13,8 @@ func TestHistoryCacheReadDistribution(t *testing.T) {
 	repository := repositoryName(0)
 	var replayRun HistoricalRun
 	var replayBytes []byte
-	var pooled, early, later []int
+	var first, pooled, early, later []int
+	var warm, badPairs int
 	var pairs, sumX, sumY, sumXX, sumYY, sumXY float64
 	for offset := range 4000 {
 		run := scenario.HistoricalRun(0, offset)
@@ -27,14 +28,14 @@ func TestHistoryCacheReadDistribution(t *testing.T) {
 		if replayBytes == nil {
 			replayRun, replayBytes = run, content
 		}
-		var request, previous int
+		var request, previous, firstRead, firstWrite int
 		for line := range bytes.Lines(content) {
 			if !bytes.HasPrefix(line, []byte(`{"type":"firewall.token_usage"`)) {
 				continue
 			}
 			var event struct {
 				Data struct {
-					Usage struct{ CacheReadInputTokens int }
+					Usage struct{ CacheReadInputTokens, CacheCreationInputTokens int }
 				}
 			}
 			if err := json.Unmarshal(line, &event); err != nil {
@@ -43,10 +44,25 @@ func TestHistoryCacheReadDistribution(t *testing.T) {
 			request++
 			read := event.Data.Usage.CacheReadInputTokens
 			if request == 1 {
-				if read != 0 {
-					t.Fatalf("first request changed: cache read = %d", read)
+				firstRead, firstWrite = read, event.Data.Usage.CacheCreationInputTokens
+				first = append(first, read)
+				if read > 0 {
+					warm++
 				}
 				continue
+			}
+			if request == 2 {
+				// A warm first request reads the smaller prefix only when the
+				// second request does too; writes on a warm cache are smaller.
+				var paired bool
+				if read < 25_000 {
+					paired = (firstRead == 0 && firstWrite == 19_410) || (firstRead == 7_500 && firstWrite == 11_910)
+				} else {
+					paired = (firstRead == 0 && firstWrite == 30_450) || (firstRead == 12_500 && firstWrite == 17_960)
+				}
+				if !paired {
+					badPairs++
+				}
 			}
 			pooled = append(pooled, read)
 			if request <= 4 {
@@ -63,6 +79,19 @@ func TestHistoryCacheReadDistribution(t *testing.T) {
 			previous = read
 		}
 	}
+	if len(first) < 1900 {
+		t.Fatalf("only %d first requests", len(first))
+	}
+	slices.Sort(first)
+	var firstQuantiles [5]int
+	for i, p := range [...]int{5, 25, 50, 75, 95} {
+		firstQuantiles[i] = first[(len(first)*p+99)/100-1]
+	}
+	warmRate := float64(warm) / float64(len(first))
+	t.Logf("first-request cache reads: n=%d, warm share=%.3f, p5/p25/p50/p75/p95=%v", len(first), warmRate, firstQuantiles)
+	if math.Abs(warmRate-53.0/82) > .04 || badPairs != 0 {
+		t.Errorf("first-request warm share %.3f (want about %.3f), %d incompatible read/write pairs", warmRate, 53.0/82, badPairs)
+	}
 	// Rounded nearest-rank quantiles from the observed requests, not read
 	// back from the implementation. Separate windows detect lost warm-up.
 	for _, band := range []struct {
@@ -70,6 +99,7 @@ func TestHistoryCacheReadDistribution(t *testing.T) {
 		sample   []int
 		p50, p95 int
 	}{
+		{"first requests", first, 7_501, 12_496},
 		{"all later requests", pooled, 42_900, 68_900},
 		{"requests 2–4", early, 30_500, 42_900},
 		{"requests 9–16", later, 53_500, 70_800},

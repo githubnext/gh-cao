@@ -2,11 +2,11 @@
   "page": "model-routing",
   "detail": "routing-run",
   "views": [
-    "routing-health",
-    "routing-models",
+    "routing-value",
     "routing-cost-trend",
-    "routing-problems",
-    "routing-runs"
+    "routing-health",
+    "routing-paths",
+    "routing-problems"
   ],
   "detail-views": [
     "routing-run-cost",
@@ -19,10 +19,12 @@
   "queries": [
     "routing-runs",
     "routing-run-summary",
+    "routing-timeline",
     "routing-attributed-accounting",
     "routing-deviations",
     "routing-health",
-    "routing-weekly-models",
+    "routing-value",
+    "routing-paths",
     "routing-weekly-cost",
     "routing-problems",
     "routing-resolutions"

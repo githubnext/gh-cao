@@ -60,6 +60,7 @@ jobs:
 if: needs.pre_activation.outputs.cao_authorized == 'true'
 
 imports:
+  - uses: shared/control-dispatch-telemetry.md
   - uses: shared/control.md
     with:
       campaign: eslint-rules

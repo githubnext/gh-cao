@@ -155,9 +155,23 @@ func (t *queryTracer) finish(ctx context.Context, err error, countQuery bool) {
 	outcome := "success"
 	if err != nil {
 		outcome = "error"
-		state.attrs = append(state.attrs, postgresErrorAttributes(err)...)
+		// Cancelling the statement context also surfaces as follow-on connection
+		// errors ("conn closed") while pgx discards the aborted connection state.
+		abandoned := errors.Is(err, context.Canceled) || errors.Is(ctx.Err(), context.Canceled)
+		if abandoned {
+			state.attrs = append(state.attrs, semconv.ErrorTypeKey.String("canceled"))
+		} else {
+			state.attrs = append(state.attrs, postgresErrorAttributes(err)...)
+		}
 		state.span.SetAttributes(state.attrs...)
-		state.span.SetStatus(codes.Error, "postgres query failed")
+		if abandoned {
+			// The caller abandoned the statement (for example, the dashboard
+			// navigated away); keep error.type for diagnosis but do not report
+			// it as a database failure.
+			state.span.SetStatus(codes.Unset, "")
+		} else {
+			state.span.SetStatus(codes.Error, "postgres query failed")
+		}
 	} else {
 		state.span.SetStatus(codes.Ok, "")
 	}

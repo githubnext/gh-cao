@@ -64,6 +64,7 @@ const caoEvolutionExpectedFiles = [
   ".github/workflows/cao-evolution-reliability.md",
   ".github/workflows/cao-evolution.md",
   ".github/workflows/shared/control.md",
+  ".github/workflows/shared/control-dispatch-telemetry.md",
 ];
 const ukAiAdvisoryExpectedFiles = [
   "uk-ai-advisory/implementation-status.md",
@@ -71,6 +72,7 @@ const ukAiAdvisoryExpectedFiles = [
   ".github/workflows/uk-ai-advisory-operational-resilience.md",
   ".github/workflows/uk-ai-advisory.md",
   ".github/workflows/shared/control.md",
+  ".github/workflows/shared/control-dispatch-telemetry.md",
 ];
 const craExpectedFiles = [
   "eu-cra-compliance/implementation-status.md",
@@ -84,6 +86,7 @@ const craExpectedFiles = [
   ".github/workflows/eu-cra-compliance-vulnerability-handling-auditor.md",
   ".github/workflows/eu-cra-compliance.md",
   ".github/workflows/shared/control.md",
+  ".github/workflows/shared/control-dispatch-telemetry.md",
 ];
 const dashboardExpectedFiles = ["dashboard/site/dashboard.json", "dashboard/site/scripts/build.mjs"];
 const optimizationExpectedFiles = [
@@ -93,6 +96,7 @@ const optimizationExpectedFiles = [
   ".github/workflows/optimization-token-optimizer.md",
   ".github/workflows/optimization.md",
   ".github/workflows/shared/control.md",
+  ".github/workflows/shared/control-dispatch-telemetry.md",
 ];
 const selfCareExpectedFiles = [
   ".github/workflows/self-care-accessibility-checker.md",
@@ -120,6 +124,7 @@ const selfCareExpectedFiles = [
 const softwareDevelopmentPracticesExpectedFiles = [
   "software-development-practices/software-development-guidance-operational-value-runtime.bash",
   ".github/workflows/shared/control.md",
+  ".github/workflows/shared/control-dispatch-telemetry.md",
   ".github/workflows/software-development-practices-github-well-architected.md",
   ".github/workflows/software-development-practices-nist-ssdf.md",
   ".github/workflows/software-development-practices.md",

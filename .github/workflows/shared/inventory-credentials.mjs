@@ -94,6 +94,32 @@ export function requirePatScope(repositories, controlRepository) {
   }
 }
 
+function requireFineGrainedPat(token) {
+  if (!token) throw new InventoryError("credential-unavailable", "The selected PAT credential is unavailable.");
+  if (!token.startsWith("github_pat_")) {
+    throw new InventoryError("pat-format-unsupported",
+      "PAT authentication requires a fine-grained PAT (github_pat_). Classic and unrecognized tokens cannot guarantee a single resource owner.");
+  }
+}
+
+// Policy may list several owners; PAT runs stay bounded by the repositories they
+// actually request here and by requirePatScope on the inventory they read.
+export function validatePatBoundary({ controlRepository, repositories = /** @type {string[]} */ ([]), env = process.env }) {
+  const profile = readProfile(env);
+  const readPat = profile === "pat" || profile === "legacy-token";
+  const writePat = env.CAO_WRITE_AUTH_MODE === "pat";
+  if (!readPat && !writePat) return;
+  requirePatScope([
+    ...repositories,
+    ...(env.CAO_WRITE_PAT_REPOSITORY ? [env.CAO_WRITE_PAT_REPOSITORY] : []),
+  ], controlRepository);
+  if (readPat) requireFineGrainedPat(profile === "pat" ? env.CAO_READ_PAT : env.CAO_LEGACY_READ_TOKEN);
+  if (writePat && env.CAO_WRITE_PAT_VALID !== "true") {
+    throw new InventoryError("pat-format-unsupported",
+      "Safe-output PAT authentication requires a fine-grained PAT (github_pat_). The selected write token is missing, classic or unrecognized.");
+  }
+}
+
 function appJwt(id, key) {
   try {
     if (!id || !key) throw new Error();
@@ -134,6 +160,7 @@ export async function verifyCredentials({ settings, controlRepository, workflowS
     }
   };
   await record(report.read_checks, "runtime-read-profile", async () => {
+    validatePatBoundary({ controlRepository, env });
     const repositories = inventoryScope(settings, { controlRepository });
     await withInventoryCredentials({ repositories, controlRepository, getOctokit, core, env }, async ({ control, inventory, profile }) => {
       await record(report.read_checks, "control-source", () => control.request(
@@ -247,6 +274,7 @@ export async function withInventoryCredentials({
       } else {
         token = profile === "legacy-token" ? env.CAO_LEGACY_READ_TOKEN : env.CAO_WORKFLOW_TOKEN;
       }
+      if (profile === "pat" || profile === "legacy-token") requireFineGrainedPat(token);
       const client = octokit(token);
       for (const repository of repositories) clients.set(repository.toLowerCase(), client);
     }

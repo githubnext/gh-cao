@@ -244,6 +244,25 @@ func TestPostgresCopyTelemetryAndErrorCodes(t *testing.T) {
 	if copyCount != 2 {
 		t.Fatalf("COPY duration samples = %d, want 2", copyCount)
 	}
+	canceledCtx := copier.TraceCopyFromStart(t.Context(), nil, pgx.TraceCopyFromStartData{})
+	copier.TraceCopyFromEnd(canceledCtx, nil, pgx.TraceCopyFromEndData{Err: context.Canceled})
+	abandoned := exporter.GetSpans()[2]
+	if abandoned.Status.Code == codes.Error {
+		t.Fatalf("cancelled statement was reported as a database failure: %+v", abandoned.Status)
+	}
+	// pgx reports a follow-on "conn closed" error once the statement context is
+	// cancelled; it is still an abandoned statement, not a database failure.
+	cancelledContext, cancel := context.WithCancel(t.Context())
+	followOn := copier.TraceCopyFromStart(cancelledContext, nil, pgx.TraceCopyFromStartData{})
+	cancel()
+	copier.TraceCopyFromEnd(followOn, nil, pgx.TraceCopyFromEndData{Err: errors.New("conn closed")})
+	if got := exporter.GetSpans()[3]; got.Status.Code == codes.Error {
+		t.Fatalf("follow-on error after cancellation was reported as a database failure: %+v", got.Status)
+	}
+	abandonedAttrs := attribute.NewSet(abandoned.Attributes...)
+	if value, _ := abandonedAttrs.Value("error.type"); value.AsString() != "canceled" {
+		t.Fatalf("cancelled statement error.type = %q, want canceled", value.AsString())
+	}
 	for _, failure := range []error{context.Canceled, context.DeadlineExceeded, &pgconn.PgError{Code: "private error"}} {
 		for _, attr := range postgresErrorAttributes(failure) {
 			if strings.Contains(attr.Value.AsString(), "private") {

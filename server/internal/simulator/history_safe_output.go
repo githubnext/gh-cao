@@ -2,13 +2,14 @@ package simulator
 
 import (
 	"encoding/json"
+	"math/rand/v2"
 	"net/http"
 	"strconv"
 	"time"
 )
 
-// serveHistorySafeOutput exposes only the initially open object recorded in
-// the usage artifact. It does not infer later disposition or adoption.
+// serveHistorySafeOutput exposes the object recorded in the usage artifact,
+// including the deterministic human disposition some objects receive later.
 func (s Scenario) serveHistorySafeOutput(writer http.ResponseWriter, request *http.Request, requestedRepository, category string, resource []string) {
 	writer.Header().Set("Content-Type", "application/json")
 	index, exists := s.repositoryIndex(requestedRepository)
@@ -22,10 +23,7 @@ func (s Scenario) serveHistorySafeOutput(writer http.ResponseWriter, request *ht
 		return
 	}
 	run := s.HistoricalRun(index-1, offset)
-	kind := "create_issue"
-	if category == "pulls" {
-		kind = "create_pull_request"
-	}
+	kind := historySafeOutputKindForCategory(category)
 	if resource[0] != strconv.FormatInt(run.ID, 10) || historySafeOutputKind(run, s.Seed) != kind {
 		writeNotFound(writer)
 		return
@@ -37,12 +35,20 @@ func (s Scenario) serveHistorySafeOutput(writer http.ResponseWriter, request *ht
 		return
 	}
 	publishedAt := historySafeOutputTime(requestedRepository, run, s.Seed, kind)
-	body, err := json.Marshal(historySafeOutputObject(requestedRepository, category, kind, run.ID, publishedAt))
+	body, err := json.Marshal(historySafeOutputObject(requestedRepository, category, kind, run.ID, publishedAt,
+		s.historySafeOutputDisposition(run, kind, publishedAt)))
 	if err != nil {
 		writeHistoryRunsError(writer, http.StatusInternalServerError, "Invalid synthetic safe-output timestamp")
 		return
 	}
 	writeConditionalJSON(writer, request, body)
+}
+
+func historySafeOutputKindForCategory(category string) string {
+	if category == "pulls" {
+		return "create_pull_request"
+	}
+	return "create_issue"
 }
 
 func historySafeOutputTime(repository string, run HistoricalRun, seed int64, kind string) time.Time {
@@ -53,7 +59,45 @@ func historySafeOutputTime(repository string, run HistoricalRun, seed int64, kin
 	return times.end
 }
 
-func historySafeOutputObject(repository, category, kind string, number int64, publishedAt time.Time) map[string]any {
+// historyDisposition is a human decision recorded after publication: an issue
+// closed as completed or not planned, or a pull request merged.
+type historyDisposition struct {
+	at     time.Time
+	reason string
+	merged bool
+}
+
+// historySafeOutputDisposition deterministically decides whether a human has
+// resolved a published object by the scenario AsOf time. Real repositories
+// close or merge a share of agent-authored issues and pull requests within
+// hours to days; objects without a decision stay open. Only a merge is modeled
+// for pull requests, because the pulls REST object carries no closing actor,
+// so a closed-without-merge pull request would carry no human resolution.
+func (s Scenario) historySafeOutputDisposition(run HistoricalRun, kind string, publishedAt time.Time) *historyDisposition {
+	if s.History == nil {
+		return nil
+	}
+	asOf, err := time.Parse(time.RFC3339, s.History.AsOf)
+	if err != nil {
+		return nil
+	}
+	rng := rand.New(rand.NewPCG(uint64(s.Seed)^0xd15905, uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
+	if rng.IntN(10) >= 4 {
+		return nil
+	}
+	lag := time.Duration(20+rng.IntN(36*60-20)) * time.Minute
+	reason := "completed"
+	if kind == "create_issue" && rng.IntN(10) < 3 {
+		reason = "not_planned"
+	}
+	at := publishedAt.Add(lag).Truncate(time.Millisecond)
+	if at.After(asOf) {
+		return nil
+	}
+	return &historyDisposition{at: at, reason: reason, merged: kind == "create_pull_request"}
+}
+
+func historySafeOutputObject(repository, category, kind string, number int64, publishedAt time.Time, disposition *historyDisposition) map[string]any {
 	repositoryURL := "https://api.github.com/repos/" + repository
 	numberText := strconv.FormatInt(number, 10)
 	object := map[string]any{
@@ -62,14 +106,23 @@ func historySafeOutputObject(repository, category, kind string, number int64, pu
 		"url":        repositoryURL + "/" + category + "/" + numberText,
 		"created_at": publishedAt, "updated_at": publishedAt, "closed_at": nil,
 	}
+	human := map[string]any{"login": "simulator-maintainer", "type": "User"}
 	if category == "pulls" {
 		object["title"] = "Synthetic pull request"
 		object["issue_url"] = repositoryURL + "/issues/" + numberText
 		object["merged"] = false
 		object["merged_at"], object["merged_by"], object["merge_commit_sha"] = nil, nil, nil
+		if disposition != nil {
+			object["state"], object["closed_at"], object["updated_at"] = "closed", disposition.at, disposition.at
+			object["merged"], object["merged_at"], object["merged_by"] = true, disposition.at, human
+		}
 	} else {
 		object["title"] = "Synthetic issue"
 		object["repository_url"], object["state_reason"] = repositoryURL, nil
+		if disposition != nil {
+			object["state"], object["closed_at"], object["updated_at"] = "closed", disposition.at, disposition.at
+			object["state_reason"], object["closed_by"] = disposition.reason, human
+		}
 	}
 	return object
 }

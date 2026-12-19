@@ -146,16 +146,23 @@ export function renderCardFilterBar(options) {
 
 /** @param {HTMLElement} container */
 export function captureCardFilterState(container) {
-  return new Map([...container.querySelectorAll('.card-filter-bar')].flatMap((root) => {
+  const snapshots = new Map([...container.querySelectorAll('.card-filter-bar')].flatMap((root) => {
     const controls = root instanceof HTMLElement ? controlsByRoot.get(root) : undefined;
     return controls ? [[root.id, controls.read()]] : [];
   }));
+  debug({ event: 'state-captured', snapshotCount: snapshots.size });
+  return snapshots;
 }
 
 /** @param {HTMLElement} container @param {Map<string, CardFilterState>} snapshots */
 export function restoreCardFilterState(container, snapshots) {
+  let restored = 0;
   for (const root of container.querySelectorAll('.card-filter-bar')) {
     const snapshot = snapshots.get(root.id);
-    if (root instanceof HTMLElement && snapshot) controlsByRoot.get(root)?.restore(snapshot);
+    if (root instanceof HTMLElement && snapshot) {
+      controlsByRoot.get(root)?.restore(snapshot);
+      restored += 1;
+    }
   }
+  debug({ event: 'state-restored', snapshotCount: snapshots.size, restored });
 }

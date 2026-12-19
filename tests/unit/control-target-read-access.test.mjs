@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
-import { readdirSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
 import { parse } from "yaml";
 import { APP_PROFILES } from "../../.github/workflows/shared/github-apps.mjs";
+import { interpolate } from "../helpers/actions-runtime/expressions.mjs";
 import { workflow, workflowsDirectory } from "./workflow-contract.helpers.mjs";
 
 // Control-plane contract: every worker reads its dispatched target's metadata
@@ -87,18 +91,22 @@ test("read App grants every declarable target read permission without widening r
 
 test("workers resolve a scoped read credential for their dispatched target", () => {
   assert.ok(workers.length > 0);
-  for (const { name, controlImport, lock } of workers) {
-    assert.equal(controlImport.with.read_repository, "${{ inputs.target_repo }}", `${name} must read its dispatched target`);
+  for (const { name, config, controlImport, lock } of workers) {
+    // Work-queue workers belong to a self campaign: their target is the control repository.
+    const target = config.tools?.["work-queue"]?.worker === true ? "${{ github.repository }}" : "${{ inputs.target_repo }}";
+    assert.equal(controlImport.with.read_repository, target, `${name} must read its dispatched target`);
 
     const scope = agentStep(lock, "cao_target_read_scope");
     const appToken = agentStep(lock, "cao_target_read_app_token");
     const credential = agentStep(lock, "cao_target_read_credential");
-    assert.ok(scope && appToken && credential, `${name} must compile the shared target read credential steps`);
+    const download = agentStep(lock, "cao_precompute_download");
+    assert.ok(scope && appToken && credential && download, `${name} must compile the shared target read credential steps`);
     const steps = lock.jobs.agent.steps;
+    assert.ok(steps.indexOf(download) < steps.indexOf(scope), name);
     assert.ok(steps.indexOf(scope) < steps.indexOf(appToken), name);
     assert.ok(steps.indexOf(appToken) < steps.indexOf(credential), name);
 
-    assert.equal(scope.env.CAO_READ_REPOSITORY, "${{ inputs.target_repo }}", `${name} read scope must be the target`);
+    assert.equal(scope.env.CAO_READ_REPOSITORY, target, `${name} read scope must be the target`);
     for (const input of readInputs) {
       const declared = controlImport.with[input] === "read" ? "read" : "";
       assert.equal(
@@ -113,7 +121,7 @@ test("workers resolve a scoped read credential for their dispatched target", () 
     assert.match(appToken.with["private-key"], /GH_AW_GITHUB_READ_APP_PRIVATE_KEY/, `${name} must use the read App`);
     assert.doesNotMatch(JSON.stringify(appToken), /WRITE_APP/, `${name} must not read with the write App`);
     assert.equal(appToken.with.owner, "${{ steps.cao_target_read_scope.outputs.owner }}", name);
-    assert.equal(appToken.with.repositories, "${{ steps.cao_target_read_scope.outputs.repository }}", name);
+    assert.equal(appToken.with.repositories, "${{ steps.cao_target_read_scope.outputs.repositories }}", name);
 
     assert.ok(
       credential.env.CAO_TARGET_READ_TOKEN.includes("steps.cao_target_read_app_token.outputs.token || vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_READ_PAT"),
@@ -124,10 +132,190 @@ test("workers resolve a scoped read credential for their dispatched target", () 
   }
 });
 
-test("orchestrators keep their read credential on the control repository", () => {
-  for (const { name, controlImport } of controlledWorkflows) {
-    if (controlImport.with.role !== "orchestrator") continue;
-    assert.equal(controlImport.with.read_repository, "${{ github.repository }}", name);
+function runReadScope(scope, { role, appEnabled, readRepository, precompute }) {
+  const directory = mkdtempSync(join(tmpdir(), "cao-read-scope-"));
+  const precomputePath = join(directory, "control-precompute.json");
+  const outputPath = join(directory, "github-output");
+  writeFileSync(precomputePath, JSON.stringify(precompute));
+  try {
+    const result = spawnSync("bash", ["-c", scope.run], {
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        CAO_ROLE: role,
+        CAO_READ_APP_ENABLED: String(appEnabled),
+        CAO_READ_REPOSITORY: readRepository,
+        CAO_SELF_CAMPAIGN: "false",
+        CAO_PRECOMPUTE_PATH: precomputePath,
+        GITHUB_OUTPUT: outputPath,
+      },
+    });
+    return {
+      ...result,
+      outputs: readFileSync(outputPath, "utf8"),
+    };
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+}
+
+test("App-auth orchestrators scope read tokens to exactly the precompute candidate set", () => {
+  const orchestrator = controlledWorkflows.find(({ name }) => name === "dependabot.md");
+  const scope = agentStep(orchestrator.lock, "cao_target_read_scope");
+  const result = runReadScope(scope, {
+    role: "orchestrator",
+    appEnabled: true,
+    readRepository: "acme/not-admitted",
+    precompute: {
+      authorized: true,
+      control_role: "orchestrator",
+      candidate_repositories: [
+        { full_name: "acme/target-a" },
+        { full_name: "acme/target-b" },
+        { full_name: "acme/target-c" },
+      ],
+    },
+  });
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.outputs, /^owner=acme$/m);
+  assert.match(result.outputs, /^repositories=target-a,target-b,target-c$/m);
+  assert.match(result.outputs, /^full_name=acme\/target-a,acme\/target-b,acme\/target-c$/m);
+  assert.doesNotMatch(result.outputs, /not-admitted/);
+});
+
+test("worker App read tokens remain scoped to their single dispatched target", () => {
+  const worker = controlledWorkflows.find(({ name }) => name === "dependabot-update-planner.md");
+  const scope = agentStep(worker.lock, "cao_target_read_scope");
+  const result = runReadScope(scope, {
+    role: "worker",
+    appEnabled: true,
+    readRepository: "acme/dispatched-target",
+    precompute: {
+      authorized: true,
+      control_role: "worker",
+      candidate_repositories: [{ full_name: "acme/other-target" }],
+    },
+  });
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.outputs, /^owner=acme$/m);
+  assert.match(result.outputs, /^repositories=dispatched-target$/m);
+  assert.doesNotMatch(result.outputs, /other-target/);
+});
+
+test("non-App orchestrator modes retain the control-repository read scope", () => {
+  const orchestrator = controlledWorkflows.find(({ name }) => name === "dependabot.md");
+  const scope = agentStep(orchestrator.lock, "cao_target_read_scope");
+  const result = runReadScope(scope, {
+    role: "orchestrator",
+    appEnabled: false,
+    readRepository: "acme/control",
+    precompute: {
+      authorized: true,
+      control_role: "orchestrator",
+      candidate_repositories: [{ full_name: "acme/target" }],
+    },
+  });
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.outputs, /^repositories=control$/m);
+});
+
+test("empty App-auth orchestrator batches skip token minting and keep no-op credential resolution", () => {
+  const orchestrator = controlledWorkflows.find(({ name }) => name === "dependabot.md");
+  const scope = agentStep(orchestrator.lock, "cao_target_read_scope");
+  const appToken = agentStep(orchestrator.lock, "cao_target_read_app_token");
+  const credential = agentStep(orchestrator.lock, "cao_target_read_credential");
+  const result = runReadScope(scope, {
+    role: "orchestrator",
+    appEnabled: true,
+    readRepository: "acme/control",
+    precompute: {
+      authorized: true,
+      control_role: "orchestrator",
+      candidate_repositories: [],
+    },
+  });
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.outputs, /^repositories=$/m);
+  assert.match(result.outputs, /^candidate_count=0$/m);
+  assert.match(appToken.if, /steps\.cao_target_read_scope\.outputs\.repositories != ''/);
+  const directory = mkdtempSync(join(tmpdir(), "cao-empty-read-credential-"));
+  const outputPath = join(directory, "github-output");
+  try {
+    const context = {
+      env: orchestrator.lock.env,
+      vars: { GH_AW_GITHUB_AUTH_MODE: "", GH_AW_GITHUB_READ_APP_ID: "read-app" },
+      secrets: {
+        GH_AW_GITHUB_READ_APP_PRIVATE_KEY: "read-key",
+        GH_AW_GITHUB_READ_PAT: "read-pat",
+        GH_AW_GITHUB_TOKEN: "legacy-pat",
+        GITHUB_TOKEN: "workflow-token",
+      },
+      steps: {
+        cao_target_read_scope: { outputs: Object.fromEntries(
+          result.outputs.trimEnd().split("\n").map(line => line.split("=")),
+        ) },
+        cao_target_read_app_token: { outputs: { token: "" } },
+      },
+    };
+    const env = Object.fromEntries(Object.entries(credential.env).map(
+      ([key, expression]) => [key, String(interpolate(expression, context))],
+    ));
+    assert.equal(env.CAO_TARGET_READ_TOKEN, "");
+    const resolved = spawnSync("bash", ["-c", credential.run], {
+      encoding: "utf8",
+      env: { ...process.env, ...env, GITHUB_OUTPUT: outputPath },
+    });
+    assert.equal(resolved.status, 0, resolved.stderr);
+    assert.match(resolved.stdout, /"reason":"no-admitted-candidates"/);
+    assert.equal(readFileSync(outputPath, "utf8"), "token=\n");
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("orchestrator App scope fails closed for mixed-owner and over-limit candidate sets", () => {
+  const orchestrator = controlledWorkflows.find(({ name }) => name === "dependabot.md");
+  const scope = agentStep(orchestrator.lock, "cao_target_read_scope");
+  for (const { candidates, reason } of [
+    { candidates: [{ full_name: "acme/target" }, { full_name: "other/target" }], reason: /one candidate owner/ },
+    {
+      candidates: Array.from({ length: 501 }, (_, index) => ({
+        full_name: `acme/repo-${String(index).padStart(3, "0")}`,
+      })),
+      reason: /token limit of 500 repositories/,
+    },
+  ]) {
+    const directory = mkdtempSync(join(tmpdir(), "cao-read-scope-failure-"));
+    const precomputePath = join(directory, "control-precompute.json");
+    const outputPath = join(directory, "github-output");
+    writeFileSync(precomputePath, JSON.stringify({
+      authorized: true,
+      control_role: "orchestrator",
+      candidate_repositories: candidates,
+    }));
+    try {
+      const result = spawnSync("bash", ["-c", scope.run], {
+        encoding: "utf8",
+        env: {
+          ...process.env,
+          CAO_ROLE: "orchestrator",
+          CAO_READ_APP_ENABLED: "true",
+          CAO_READ_REPOSITORY: "acme/control",
+          CAO_SELF_CAMPAIGN: "false",
+          CAO_PRECOMPUTE_PATH: precomputePath,
+          GITHUB_OUTPUT: outputPath,
+        },
+      });
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, reason);
+      assert.equal(existsSync(outputPath), false);
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
   }
 });
 

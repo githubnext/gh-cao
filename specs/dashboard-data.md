@@ -68,7 +68,7 @@ accounting. Missing or mismatched request counts SHALL make the comparison
 unknown. Only routed runs with a named baseline, `complete=true`, a positive
 baseline estimate and matching known observed main-request cost SHALL contribute
 to either comparison numerator or denominator. Workflow ratios SHALL divide
-the sums over that identical eligible set, grouped separately by baseline model.
+the sums over that identical eligible set only when it has one baseline model.
 Incomplete or absent estimates, non-positive denominators and unknown observed
 cost SHALL remain unknown, never zero or inferred savings. A recorded partial
 estimate MAY appear on the run page, explicitly labelled incomplete.
@@ -89,11 +89,11 @@ Dashboard Language queries SHALL resolve proxy-first routing state, choose one
 accounting source per phase, and attribute each response to one exclusive bucket.
 Engine request correlation requires a complete model/token quartet and ordered
 one-to-one matching; exact ownership takes precedence. Unknown AIC SHALL remain
-unknown, with known/unknown coverage beside recorded lower bounds. Complete-cost
-quantiles require collection receipts, known response AIC and accounted or
+unknown, with known/unknown coverage beside recorded lower bounds. Complete
+costs require collection receipts, known response AIC and accounted or
 provably local-zero requests. Classifier cost belongs to agent-phase totals;
-detection and evals remain separate. Sparse comparisons default to a minimum of
-ten complete runs and SHALL be described as observational, not causal.
+detection and evals remain separate. Comparisons SHALL be described as
+observational, not causal.
 
 Headerless sessions SHALL be marked legacy. Unsupported format versions SHALL
 retain format coverage only, never interpret subsequent records as supported.
@@ -133,8 +133,11 @@ or `sandbox/firewall/audit/api-proxy-logs/adaptive-selection.jsonl` paths; copie
 from any other source SHALL be ignored. Each trusted receipt becomes one Audit
 record retaining only identifier-shaped `mode`, `scope`, `generation`, `role` and
 `reason` plus the `selected`, `ordinary`, `incumbent.before` and `incumbent.after`
-`model@effort` pairs without provider prefixes (`routingAdaptive*` fields). Costs,
-concurrency, workflow and run echoes and other payload fields SHALL NOT be retained.
+`model@effort` pairs without provider prefixes (`routingAdaptive*` fields).
+In addition to short identifiers, `generation` alone accepts gh-aw's full workflow
+generation: two 64-character lowercase hexadecimal digests (routing frontmatter
+and body) joined by `:`. Costs, concurrency, workflow and run echoes and other
+payload fields SHALL NOT be retained.
 
 The Run aggregate SHALL add five nullable fields with the same selected-attempt
 and proxy-first rules. When the run has a proxy decision, `routingSelectionSource`
@@ -190,32 +193,68 @@ unfiltered selected-attempt evidence of identified runs, so ingestion evaluates
 them without rewriting queries. Retained baseline fields SHALL be read only from
 the run's compact aggregate on the drill-down summary.
 
-The Model routing page currently provides five views. Routing health by
-workflow answers whether routing is on and working: per repository and workflow
-with a routed run, it shows routed runs, the share with a model selected, the
-share with an agent-phase routing failure or degraded classification (no
-separate fallback field exists), the share of runs whose agent-phase requests
-followed the pick, the success rate over known agent-job outcomes and the median
-AIC per complete run. Models picked over time answers what the router chooses,
-counting proxy-selected runs with a known pick model per UTC ISO week.
-Health also shows estimated main-request cost versus each named baseline.
-Cost per run over time retains weekly median agent-phase accounting AIC per
-routing state and adds paired observed main-request and explicitly estimated
-baseline series, grouped by baseline model. Paired series use identical eligible
-runs, UTC ISO weeks and the same minimum-sample floor. The baseline is a
-counterfactual estimate, not a claim of causal savings; routed versus unrouted
-accounting remains observational because these are different tasks.
-Problems answers what needs attention
-with one row per run and kind (routing failure, deviation, resolution failure,
-upstream error or candidates not rankable),
-its cause, a run-page link and the run's recorded observation time. Routing runs
-lists identified runs and opens the run drill-down. A share or median without
-evidence (a zero denominator or no complete cost) and a week with fewer complete
-runs than the minimum sample SHALL be unknown or a gap, never zero. It does
-not implement candidate ranking, inventory/router change context, prioritized deviation causes, failure clustering, or the full
-safe-output/grader/delayed-outcome comparison surfaces of the upstream analytics
-specification. Absent producer fields and these unimplemented analyses MUST NOT
-be represented as zero or successful outcomes.
+The run summary SHALL retain identity, goal, configured and resolved modes,
+engine, AWF version, classifier labels, pick, selection path, outcome, complete
+agent cost, matched main cost, baseline and paired savings, adaptive role,
+incumbent, cohort, steering and the Actions link for the Run lifetime (30 days
+by default). The static pick and reason come from the final live receipt in
+the selected attempt. These fields, phase details, requests, attribution,
+resolutions and the timeline (including adaptive receipts) may expire with
+Audit after seven days. Missing detail SHALL NOT remove the summary.
+
+Model routing has five views scoped by the global Horizon (up to 30 days),
+exact repository (`OWNER/NAME`) and workflow path. Blank fields match all.
+The fixed evidence floor is ten qualifying runs per metric. The overview and
+drill-down display US dollars ($0.01 per AI Credit) without repricing. Missing
+costs, undefined ratios and below-floor comparisons SHALL NOT display as zero.
+Measured zero costs, savings and success rates remain visible.
+
+1. **Value and spend by routing level** leads with all routed runs, followed
+   by represented resolved levels (Economy, Balanced, Robust or Unclassified).
+   Report complete-cost coverage, recorded spend and its share of positive
+   fleet spend. Cost per success divides spend on runs with both complete cost
+   and known outcome by successes among those runs, requiring ten runs and a
+   success. Success rate requires ten known outcomes. Show paired coverage
+   separately; estimated savings sum AWF baseline minus matched main cost
+   over at least ten pairs.
+2. **Weekly cost and cumulative estimated savings** uses observed UTC ISO
+   weeks. Bars apply the cost-per-success gate per week. Independent dots
+   require ten pairs that week and sum all timed pairs from the start of the
+   Horizon through that week, including earlier sparse weeks. Leave sparse
+   weeks blank and do not connect marks across missing weeks. When neither
+   series has a qualifying week, retain the chart's native empty state.
+3. **Workflows by impact** links each routed workflow to its latest routed
+   run. Show mean cost over ten or more complete runs, success rate, most
+   picked proxy model (alphabetical tie-break), and the paired cost ratio
+   at ten pairs or more. List mixed baselines instead of combining ratios.
+   Flag excess paired cost, a success drop of at least ten percentage points
+   between chronological halves of timed outcomes (at least ten per half),
+   or both. Rank flags by excess cost, or spend for success-only drops.
+   Rank remaining workflows by spend, with insufficient cost or outcome
+   samples last by run count. When both samples qualify but fewer than ten
+   pairs are available, show `No baseline` unless success dropped. Report
+   the actual pair count beside `Not enough data` in the comparison column.
+   Distinguish an unassessed trend from a passing comparison.
+
+   Observed adaptation is not an evaluation verdict. Use every scoped live
+   receipt for the workflow, including those on unknown or unrouted runs,
+   without including those runs in routed costs, outcomes or links. Distinguish
+   no receipts from fewer than ten active live decisions (`test`, `probe` or `serve` with
+   an incumbent). An unchanged static pick needs ten active known comparisons
+   and no steering on **any** live receipt. Otherwise settlement requires the
+   ten latest live receipts all to serve one known incumbent in one known
+   cohort. Ordinary, provisional and unknown roles occupy recent positions
+   but cannot establish settlement. Other active workflows are still testing.
+4. **How models were chosen** counts each identified run once. Successful
+   proxy selections use adaptive trial or incumbent first, then tier fallback,
+   then router (including ordinary or provisional choices). Without a proxy,
+   only successful main tier fallback establishes fallback. Failures, unknown
+   live roles without fallback and unresolved cases are failed/unknown, not
+   successful selections. Otherwise unrouted runs are pinned/unrouted.
+5. **Problems** links one row per run and kind to its run page with cause and
+   recorded session time: routing failure, deviation, resolution failure,
+   upstream error or candidates not rankable. Absence is not proof of success.
+
 Every routing view SHALL describe its actionable decision in the supported
 `subject`, `objective` and `acceptance` metadata. Page-level `intent` remains
 supported; view-level `intent` is not part of Dashboard Language.

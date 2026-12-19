@@ -38,7 +38,7 @@ func (s Scenario) serveHistoryGitTree(writer http.ResponseWriter, request *http.
 	source := historyWorkflowSource(index)
 	trees := []string{historyCommitTreeSHA(index)}
 	for i := 1; i < len(path); i++ {
-		trees = append(trees, historyGitObjectSHA("history-subtree", strings.Join(path[:i], "/"), source))
+		trees = append(trees, historyGitSubtreeSHA(strings.Join(path[:i], "/"), source))
 	}
 	sha := parts[0]
 	depth := slices.Index(trees, sha)
@@ -85,6 +85,10 @@ func (s Scenario) serveHistoryGitTree(writer http.ResponseWriter, request *http.
 // synthetic object IDs rather than Git wire-format hashes.
 func historyCommitTreeSHA(index int) string {
 	return historyGitObjectSHA("history-tree", historyWorkflowPath, historyWorkflowSource(index))
+}
+
+func historyGitSubtreeSHA(path, source string) string {
+	return historyGitObjectSHA("history-subtree", path, source)
 }
 
 func historyBlobSHA(source string) string {

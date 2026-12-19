@@ -52,7 +52,7 @@ window.CracktroDeck.slide({
     body.light .cow .loop { stroke: #0969da; }
     body.light .cow .tok { fill: #ffffff; stroke: #8250df; }
   `,
-  build: ({ h, s, kicker, measured }) => {
+  build: ({ h, s, kicker, measured, measuredReading }) => {
     const { aw } = window.CracktroDeck;
     const SHA = "e1f901e0d787aeea6f51c3172fcecb0ce17ee848";
     const hov = (cmd, ...kids) => s("g", { class: "hov" }, s("title", {}, `${cmd} · workflow sources at ${SHA.slice(0, 8)}, snapshot 2026-12-11`), ...kids);
@@ -182,6 +182,7 @@ window.CracktroDeck.slide({
     let t0 = null;
     return {
       group: "product",
+      reading: measuredReading(el),
       notes: "What: Two roles. The orchestrator discovers, ranks and caps, resolves its 22 declared workers and dispatches; the worker takes one target and does one job.\n" +
         "Why: Everything that crosses between them is one control envelope with no token, no discovery query and no dispatch permission. Each step down can only narrow: campaign, then envelope, then a worker allowed one draft PR to one file. No worker can turn review into live.\n" +
         "When: Use the ownership test when adding behavior. Choosing which repositories run is orchestrator work; deciding what to do in one repository is worker work.\n" +

@@ -133,7 +133,7 @@ See `docs/authority-envelopes.md` for the contracts and authoring example.
 3. The orchestrator discovers, filters, ranks, and selects repositories within
    that envelope.
 4. It dispatches one worker run for each selected repository.
-5. Before activation, each non-debug worker verifies its correlation run and
+5. Before activation, each non-debug dispatched worker verifies its correlation run and
    attempt through the control repository's Actions API. The run must be the
    campaign's orchestrator workflow. Its single unexpired
    `cao-control-precompute` artifact must bind that run, attempt and commit,
@@ -1067,8 +1067,9 @@ the container and cache persist across dashboard sessions.
 
 The acquisition profile runs
 for investigations lasting at most 48 hours per invocation, retaining up to seven
-days of evidence. The dashboard collects only repositories approved in the UI
-or up to 20 exact `--repo` selections. It calls the installed gh-aw log collector
+days of evidence. The dashboard collects up to 101 exact repositories approved
+in the UI or selected with `--repo`, enough for a control repository and 100
+targets. It calls the installed gh-aw log collector
 with `--artifacts usage` (without `--audit` or raw job logs) into clean per-invocation
 staging under versioned CAO-owned storage (with a versioned PostgreSQL
 namespace), promotes exact-attempt verified `usage` artifacts, merges new records into
@@ -1107,7 +1108,9 @@ core limit. Quota is required; exhausted headroom pauses acquisition.
 Until discovery reaches the requested window, including on an empty database,
 the local server runs passes back to back; every request still rechecks the
 reserve, reserve exhaustion waits for the quota reset, and failed passes keep
-the normal refresh cadence.
+the normal refresh delay. A failed repository keeps its history checkpoint
+but yields its rotation slot. Once watching, the refresh delay is divided
+across repositories, with a two-second minimum between passes.
 Discovered agentic runs without artifacts enter a persisted per-repository
 artifact backlog (newest first, at most 5000, pruned to the window). Each pass
 requests artifacts for up to `--count` backlog runs, so runs left by the

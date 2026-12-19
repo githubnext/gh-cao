@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parseUnifiedSessionDocument } from '../../src/data/adapters/unified-session.js';
 import { ingestCachedGhAwJsonl } from '../../src/data/ingest/coordinator.js';
 import { processDataRequest } from '../../src/data-worker.js';
+import { dashboardPagePaginatedSourceBindings } from '../../src/presenter.js';
 import { executeDashboardQueries, resolveDashboardQuerySources } from '../../src/data/queries/declarative.js';
 import { queryDatabaseSources } from '../../src/data/queries/database.js';
 import { compileDashboardViewPayloadQueries, dashboardFormDefaultValues, resolveDashboardQueryParameters } from '../../src/data/queries/view-payload-compiler.js';
@@ -32,6 +33,7 @@ async function ingest(indexedDB, run, events, attempt = 1) {
     schema_version: 5, kind: 'run',
     run: { run_id: run, run_attempt: attempt, organization: 'octo', repository: 'octo/api',
       workflow_name: 'Worker', workflow_path: '.github/workflows/worker.lock.yml',
+      url: `https://github.com/octo/api/actions/runs/${run}`,
       created_at: new Date(now).toISOString(), updated_at: new Date(now).toISOString(),
       status: 'completed', conclusion: 'success',
       cao_unified_session: { version: 1, path: 'usage/aw_session.jsonl', ...document } }
@@ -157,19 +159,72 @@ describe('run-scoped model routing', () => {
     expect((await viewResult(indexedDB, 'octo/api:2', 'routing-run-attribution')).rows).toHaveLength(12);
   });
 
+  it('pages through long runs to the last request, charge and adaptive decision', async () => {
+    const indexedDB = new IDBFactory();
+    vi.stubGlobal('indexedDB', indexedDB);
+    await ingest(indexedDB, 1, [
+      ...Array.from({ length: 501 }, (_, index) => [
+        event('firewall.model_routing', { stage: 'request', requestId: `r${index}`, routed: 'as_selected' }, now + index),
+        event('firewall.token_usage', { requestId: `r${index}`, aic: 1 }, now + index)
+      ]).flat(),
+      { type: 'firewall.adaptive_routing', data: { mode: 'live', role: 'probe' },
+        provenance: { component: 'firewall', phase: 'agent', timestampMs: now + 501,
+          path: 'sandbox/firewall/logs/api-proxy-logs/adaptive-selection.jsonl' } }
+    ]);
+    const bindings = dashboardPagePaginatedSourceBindings(authoritativeDashboard, page.id);
+    for (const viewId of ['routing-run-requests', 'routing-run-attribution', 'routing-run-timeline']) {
+      const payload = compileDashboardViewPayloadQueries(page, page.id, {
+        queries: definitions(), viewId, routeParameters: { 'routing-run': 'octo/api:1' }
+      });
+      const name = payload.aliases[0];
+      expect(bindings[name]?.viewId).toBe(viewId);
+      const rows = [];
+      let token;
+      do {
+        const sources = /** @type {Record<string, import('../../src/presenter.js').LogicalSourceInput>} */ (await processDataRequest({
+          operation: 'load-dashboard-query-sources', sources: {}, queries: payload.queries, sourceNames: [name],
+          pagination: { [name]: { limit: 250, continuationToken: token } }
+        }));
+        rows.push(...sources[name].rows);
+        token = sources[name].continuationToken;
+      } while (token && rows.length < 1100);
+      expect(token).toBeUndefined();
+      if (viewId === 'routing-run-timeline') {
+        expect(rows.slice(1002)).toContainEqual(expect.objectContaining({
+          'event-type': 'firewall.adaptive_routing', 'routing-adaptive-role': 'probe'
+        }));
+      } else {
+        expect(rows).toHaveLength(501);
+        expect(rows).toContainEqual(expect.objectContaining({ 'correlation-id': 'r500' }));
+      }
+    }
+  });
+
   it('keeps the Run baseline comparison visible after its Audit detail expires', async () => {
     const indexedDB = new IDBFactory();
     await ingest(indexedDB, 1, [
       event('firewall.model_routing', { stage: 'selection', selectedModel: 'gpt-5' }),
+      { type: 'firewall.adaptive_routing', data: { mode: 'live', role: 'serve', scope: 'copilot/cost/shared',
+        generation: 'v1', selected: 'p/gpt-5@high', ordinary: 'p/gpt-6@high', incumbent: { after: 'p/gpt-5@high' },
+        reason: 'incumbent' }, provenance: { component: 'firewall', phase: 'agent', timestampMs: now,
+        path: 'sandbox/firewall/logs/api-proxy-logs/adaptive-selection.jsonl' } },
+      event('workflow.job_result', { jobId: 'agent', result: 'success' }),
       event('model.baseline_estimate', { baselineModel: 'claude-sonnet-5.5', aic: 6, complete: true, mainRequests: 1 }),
       event('firewall.model_routing', { stage: 'request', requestId: 'main', routed: 'as_selected' }),
       event('firewall.token_usage', { requestId: 'main', aic: 1 })
     ]);
+    const summary = async () => (await viewResult(indexedDB, 'octo/api:1', 'routing-run-cost')).rows;
+    const retained = { 'baseline-model': 'claude-sonnet-5.5', 'baseline-aic': 6, 'baseline-complete': true,
+      'main-aic': 1, 'estimated-savings': 5, 'selection-path': 'Adaptive incumbent', 'agent-result': 'success',
+      'adaptive-role': 'serve', 'adaptive-incumbent': 'gpt-5@high', 'adaptive-cohort': 'copilot/cost/shared@v1',
+      'adaptive-steered': true, 'run-link': 'https://github.com/octo/api/actions/runs/1' };
+    expect(await summary()).toMatchObject([{ ...retained, 'routing-adaptive-ordinary': 'gpt-6@high',
+      'routing-adaptive-reason': 'incumbent' }]);
     const { maintainCanonicalDatabase } = await import('../../src/data/storage/indexeddb.js');
     await maintainCanonicalDatabase(indexedDB, { now: now + 8 * 86400000, maxDatabaseBytes: Number.MAX_SAFE_INTEGER });
-    expect((await viewResult(indexedDB, 'octo/api:1', 'routing-run-cost')).rows).toMatchObject([
-      { 'baseline-model': 'claude-sonnet-5.5', 'baseline-aic': 6, 'baseline-complete': true }
-    ]);
-    expect((await viewResult(indexedDB, 'octo/api:1', 'routing-run-attribution')).rows).toEqual([]);
+    expect(await summary()).toMatchObject([{ ...retained, 'routing-adaptive-ordinary': null, 'routing-adaptive-reason': null }]);
+    for (const view of contract['detail-views'].filter(id => id !== 'routing-run-cost')) {
+      expect((await viewResult(indexedDB, 'octo/api:1', view)).rows).toEqual([]);
+    }
   });
 });

@@ -8,6 +8,7 @@ import (
 )
 
 var routingIdentifier = regexp.MustCompile(`^[A-Za-z0-9_.:/-]{1,128}$`)
+var routingGenerationHash = regexp.MustCompile(`^[0-9a-f]{64}:[0-9a-f]{64}$`)
 var routingPair = regexp.MustCompile(`^[A-Za-z0-9_.:/@-]{1,128}$`)
 var routingVersion = regexp.MustCompile(`^model-routing/v(\d+)\.(\d+)\.(\d+)$`)
 
@@ -44,6 +45,13 @@ func identifier(value any) any {
 		return s
 	}
 	return nil
+}
+
+func adaptiveGeneration(value any) any {
+	if s, ok := value.(string); ok && routingGenerationHash.MatchString(s) {
+		return s
+	}
+	return identifier(value)
 }
 
 func modelName(value any) any {
@@ -84,7 +92,7 @@ func routingMetadata(kind string, data map[string]any) ([]map[string]any, bool) 
 		incumbent := object(data["incumbent"])
 		return []map[string]any{{"fields": clean(map[string]any{
 			"routingAdaptiveMode": identifier(data["mode"]), "routingAdaptiveScope": identifier(data["scope"]),
-			"routingAdaptiveGeneration": identifier(data["generation"]), "routingAdaptiveRole": identifier(data["role"]),
+			"routingAdaptiveGeneration": adaptiveGeneration(data["generation"]), "routingAdaptiveRole": identifier(data["role"]),
 			"routingAdaptiveSelected": pair(data["selected"]), "routingAdaptiveOrdinary": pair(data["ordinary"]),
 			"routingAdaptiveIncumbentBefore": pair(incumbent["before"]), "routingAdaptiveIncumbentAfter": pair(incumbent["after"]),
 			"routingAdaptiveReason": identifier(data["reason"]),

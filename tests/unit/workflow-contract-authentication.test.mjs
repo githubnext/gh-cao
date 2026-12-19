@@ -3,6 +3,10 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { parse } from "yaml";
+import {
+  REPOSITORY_WORKFLOW_PATTERN,
+  readSelfCareGhAwMainRepositoryRelease,
+} from "../../scripts/self-care-gh-aw-main-allowlist.mjs";
 import { interpolate } from "../helpers/actions-runtime/expressions.mjs";
 import {
   controlPrecompute,
@@ -12,6 +16,38 @@ import {
 } from "./workflow-contract.helpers.mjs";
 
 // Authentication, credential, and action pinning contracts.
+
+function withoutWritePatMetadata(job) {
+  const expected = parse(workflow("shared/control.md").split("---")[1])
+    .jobs["pre-activation"]["pre-steps"].find(step => step.id === "cao_precompute").env;
+  const copy = structuredClone(job);
+  for (const step of copy.steps ?? []) {
+    for (const key of ["CAO_WRITE_AUTH_MODE", "CAO_WRITE_PAT_VALID"]) {
+      if (!Object.hasOwn(step.env ?? {}, key)) continue;
+      assert.equal(step.env[key], expected[key], "only reviewed non-secret write PAT metadata may cross pre-activation");
+      delete step.env[key];
+    }
+  }
+  return copy;
+}
+
+test("write PAT admission metadata reveals only profile and format, never the credential", () => {
+  const expected = parse(workflow("shared/control.md").split("---")[1])
+    .jobs["pre-activation"]["pre-steps"].find(step => step.id === "cao_precompute").env;
+  for (const mode of ["pat", "", "app", "workflow-token"]) {
+    for (const token of ["github_pat_never_disclose", "ghp_never_disclose", ""]) {
+      const context = {
+        env: { CAO_ROLE: "worker", CAO_SELF_CAMPAIGN: "false" }, inputs: {},
+        vars: { GH_AW_GITHUB_AUTH_MODE: mode },
+        secrets: { GH_AW_GITHUB_WRITE_PAT: token, GH_AW_GITHUB_TOKEN: token },
+        github: { repository: "acme/control" },
+      };
+      assert.ok(["", "pat"].includes(interpolate(expected.CAO_WRITE_AUTH_MODE, context)));
+      assert.equal(interpolate(expected.CAO_WRITE_PAT_VALID, context),
+        ["pat", ""].includes(mode) && token.startsWith("github_pat_"));
+    }
+  }
+});
 
 test("deterministic workflows pin third-party actions by commit SHA", () => {
   for (const relativePath of [
@@ -34,8 +70,13 @@ test("generated workflows and compiler setup pin gh-aw actions to the policy ver
   const policy = JSON.parse(readFileSync(join(workflowsDirectory, "cao.json"), "utf8"));
   const cache = JSON.parse(readFileSync(join(root, ".github", "aw", "actions-lock.json"), "utf8"));
   const version = policy["gh-aw-version"];
+  // With allowlisted SelfCare locks, compile:self-care:gh-aw-main pins the repository-level
+  // workflows to the recorded gh-aw release, which the action cache does not hold.
+  const repositoryRelease = readSelfCareGhAwMainRepositoryRelease(root);
+  const repositoryPins = new Set();
   const files = readdirSync(workflowsDirectory)
-    .filter((name) => name.endsWith(".lock.yml") || ["agentic-auto-upgrade.yml", "agentics-maintenance.yml", "agentic_commands.yml"].includes(name))
+    .filter((name) => name.endsWith(".lock.yml") || REPOSITORY_WORKFLOW_PATTERN.test(name)
+      || ["agentic-auto-upgrade.yml", "agentic_commands.yml"].includes(name))
     .map((name) => [name, workflow(name)]);
   const setupAction = readFileSync(join(root, ".github", "actions", "setup-gh-aw", "action.yml"), "utf8");
   assert.match(setupAction, /^\s*uses:\s+github\/gh-aw-actions\/setup-cli@/m);
@@ -45,14 +86,21 @@ test("generated workflows and compiler setup pin gh-aw actions to the policy ver
     for (const match of source.matchAll(/^\s*uses:\s+github\/gh-aw-actions\/(setup(?:-cli)?)@([^\s#]+)\s*#\s*(\S+)/gm)) {
       count++;
       const [, action, sha, comment] = match;
-      assert.equal(comment, version, `${name}: action version`);
+      const repositoryLevel = repositoryRelease && REPOSITORY_WORKFLOW_PATTERN.test(name);
+      assert.equal(comment, repositoryLevel ? repositoryRelease : version, `${name}: action version`);
       assert.match(sha, /^[0-9a-f]{40}$/, `${name}: mutable action`);
-      assert.equal(sha, cache.entries[`github/gh-aw-actions/${action}@${version}`]?.sha, `${name}: action pin`);
+      if (repositoryLevel) {
+        repositoryPins.add(sha);
+      } else {
+        assert.equal(sha, cache.entries[`github/gh-aw-actions/${action}@${version}`]?.sha, `${name}: action pin`);
+      }
     }
     assert.doesNotMatch(source, /^\s*uses:\s+github\/gh-aw-actions\/(?:setup|setup-cli)@[^\s#]+(?![^\n]*#)/gm,
       `${name}: gh-aw action is missing a version comment`);
   }
   assert.ok(count > 0, "expected generated gh-aw action references");
+  // setup and setup-cli come from one github/gh-aw-actions commit per release.
+  assert.ok(repositoryPins.size <= 1, `repository-level workflows pin one ${repositoryRelease} commit`);
 });
 
 test("Copilot setup uses Node 24", () => {
@@ -231,6 +279,14 @@ test("compiled self-campaign jobs select the workflow token rather than configur
     for (const job of [lock.jobs.agent, lock.jobs.safe_outputs]) {
       const checkouts = job?.steps?.filter(step => step.uses?.startsWith("actions/checkout@")) ?? [];
       for (const checkout of checkouts) {
+        if (checkout.with.repository === "github/gh-aw") {
+          // Locks compiled by a gh-aw development build fetch its public actions folder without credentials.
+          assert.match(checkout.name, /^(?:Checkout|Restore) actions folder$/, name);
+          assert.match(checkout.with["sparse-checkout"], /^actions(?:\/setup)?$/m, name);
+          assert.equal(checkout.with.token, undefined, name);
+          assert.equal(checkout.with["persist-credentials"], false, name);
+          continue;
+        }
         assert.equal(checkout.with.repository, undefined, name);
         assert.equal(checkout.with.token, "${{ github.token }}", name);
       }
@@ -292,8 +348,9 @@ test("Repo Assist uses configured CAO GitHub authentication and organization-bil
     assert.match(precomputeStep, /CAO_READ_PAT:/);
     assert.match(precomputeStep, /GH_AW_GITHUB_AUTH_MODE == 'pat'/);
     assert.match(precomputeStep, /GH_AW_GITHUB_READ_PAT/);
-    assert.doesNotMatch(precomputeStep, /secrets\.GH_AW_GITHUB_WRITE_PAT/, "precompute must not receive write PATs");
-    assert.doesNotMatch(precomputeStep, /secrets\.GH_AW_GITHUB_WRITE_PAT/, `${workflowId}.lock.yml precompute must not receive write PATs`);
+    const precompute = parse(lock).jobs.pre_activation.steps.find(step => step.id === "cao_precompute");
+    assert.doesNotMatch(JSON.stringify(withoutWritePatMetadata({ steps: [precompute] })),
+      /secrets\.GH_AW_GITHUB_WRITE_PAT/, `${workflowId}.lock.yml precompute must not receive write PATs`);
     assert.doesNotMatch(
       precomputeStep,
       /GH_AW_GITHUB_AUTH_MODE != 'pat' && secrets\.GH_AW_GITHUB_READ_PAT/,
@@ -329,7 +386,7 @@ test("public read-only operation uses the built-in token without widening access
   assert.match(precompute, /\{id, full_name, archived, disabled, private, pushed_at, default_branch\}/);
   assert.match(authentication, /App or PAT is not required for a bounded `review` run when every target repository is public/);
   assert.match(authentication, /use `review` mode and keep safe outputs in the current control repository/);
-  assert.match(authentication, /configure an App or PAT for private or internal targets, an alternate review repository, or any `live` cross-repository write/);
+  assert.match(authentication, /configure an App or eligible fine-grained PAT for private targets, and use an App when internal-repository access or a required API is unsupported by the host's PAT implementation/);
   assert.match(authentication, /report incomplete and produce no speculative result/);
   assert.match(authentication, /conditional requests/);
   assert.match(authentication, /`ETag`/);
@@ -346,6 +403,7 @@ test("public read-only operation uses the built-in token without widening access
 
 test("authentication preserves explicit credential boundaries and informed PAT consent", () => {
   const authentication = readFileSync(join(root, "docs", "authentication.md"), "utf8");
+  const normalizedAuthentication = authentication.replace(/\s+/g, " ");
   const control = workflow("shared/control.md");
   const precompute = controlPrecompute();
 
@@ -374,14 +432,15 @@ test("authentication preserves explicit credential boundaries and informed PAT c
   assert.match(control, /name: Resolve CAO target read credential[\s\S]*?GH_AW_GITHUB_READ_PAT/);
   assert.match(control, /tools:\n\s+github:[\s\S]*?github-token: \$\{\{ steps\.cao_target_read_credential\.outputs\.token \}\}/);
   assert.match(authentication, /Select a profile explicitly rather than relying on legacy precedence/);
-  assert.match(authentication, /In `pat` mode,[\s\S]*?do not fall through to App credentials or legacy PAT\s+secrets/);
+  assert.match(authentication, /In `pat` mode,[\s\S]*?do\s+not fall through to App credentials or legacy PAT secrets/);
   assert.match(authentication, /Missing PAT secrets and cross-owner targets fail closed/);
   assert.match(authentication, /`app` mode,[\s\S]*?fail closed instead of borrowing PAT credentials/);
   assert.match(authentication, /A PAT is not a substitute for repository or organization access/);
-  assert.match(authentication, /Each token covers repositories from exactly one resource owner/);
+  assert.match(normalizedAuthentication, /PAT-authenticated runs can target and read repositories and route safe outputs only within that owner, even if `allowed-owners` includes others; cross-owner runs require GitHub App authentication/);
+  assert.match(normalizedAuthentication, /only fine-grained PATs with the `github_pat_` prefix; classic and unrecognized token formats fail closed/);
   assert.match(authentication, /Every endpoint required by the installed campaign supports the chosen token/);
   assert.match(authentication, /\[creating a check run\]\([^)]+\) requires a GitHub App, while reading checks is a different operation/);
-  assert.match(authentication, /Do not substitute a classic PAT to work around an endpoint gap/);
+  assert.match(authentication, /Do not substitute a classic PAT to work around an\s+endpoint gap/);
   assert.match(authentication, /Obtain explicit confirmation to proceed/);
   assert.match(authentication, /presence of an existing PAT secret, is not consent/);
   assert.match(authentication, /CAO installation does not require Copilot organization billing/);
@@ -473,7 +532,7 @@ test("Dependabot planner scopes its read token to the dispatched target", () => 
   assert.ok(credentialStep, "missing target-scoped credential selection step");
   assert.match(source, /read_vulnerability_alerts: read/);
   assert.match(appTokenStep, /owner: \$\{\{ steps\.cao_target_read_scope\.outputs\.owner \}\}/);
-  assert.match(appTokenStep, /repositories: \$\{\{ steps\.cao_target_read_scope\.outputs\.repository \}\}/);
+  assert.match(appTokenStep, /repositories: \$\{\{ steps\.cao_target_read_scope\.outputs\.repositories \}\}/);
   assert.match(appTokenStep, /permission-vulnerability-alerts: "?read"?/);
   assert.doesNotMatch(appTokenStep, /github\.repository_(owner|name)|github\.event\.repository\.name/);
   assert.match(
@@ -533,7 +592,8 @@ test("PAT credentials use a single read/write pair, no environments, and write P
       const body = JSON.stringify(job);
       assert.doesNotMatch(body, /PAT_SLOTS|secrets\.CAO_(READ|WRITE)_PAT_\d/, `${name} ${jobName} must not route PAT slots`);
       if (["pre_activation", "activation", "agent", "detection"].includes(jobName)) {
-        assert.doesNotMatch(body, /CAO_WRITE_PAT_\d|GH_AW_GITHUB_WRITE_PAT\b/, `${name} ${jobName} must not receive a write PAT`);
+        assert.doesNotMatch(JSON.stringify(withoutWritePatMetadata(job)),
+          /CAO_WRITE_PAT_\d|GH_AW_GITHUB_WRITE_PAT\b/, `${name} ${jobName} must not receive a write PAT`);
       }
     }
   }

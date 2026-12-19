@@ -75,6 +75,16 @@ const buildCommitShort = buildCommit.slice(0, 7);
 
   enableSkipLinkFocus();
   document.addEventListener("astro:page-load", enableSkipLinkFocus);
+
+  // The head script that makes overflowing tables and code blocks keyboard focusable
+  // measures them on DOMContentLoaded, before web fonts load and change their widths.
+  // Re-run it (it listens for `resize`) once fonts and the page have settled.
+  function remeasureScrollableRegions() {
+    window.dispatchEvent(new Event("resize"));
+  }
+
+  window.addEventListener("load", remeasureScrollableRegions, { once: true });
+  document.fonts?.ready.then(remeasureScrollableRegions);
 </script>
 
 <style>

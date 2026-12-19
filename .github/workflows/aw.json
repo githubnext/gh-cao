@@ -5,5 +5,11 @@
   },
   "maintenance": {
     "action_failure_issue_expires": 24
+  },
+  "work_queue": {
+    "concurrency": 22,
+    "retry": {
+      "max_attempts": 1
+    }
   }
 }

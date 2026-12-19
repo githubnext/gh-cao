@@ -1,5 +1,5 @@
 ---
-release: v0.5.8
+release: v0.6.0
 deck: public/cracktro
 slides: .github/cracktro/slides.md
 serve: public
@@ -20,7 +20,7 @@ contains only public Git history; it does not load the operational dashboard
 or contact GitHub at runtime.
 
 Install the pinned skill with
-`gh skill install githubnext/cracktro skills/cracktro@v0.5.8 --agent universal --force`.
+`gh skill install githubnext/cracktro skills/cracktro@v0.6.0 --agent universal --force`.
 Preview with `node .agents/skills/cracktro/serve.mjs` and open the URL it prints.
 After changing the slide list, regenerate captions with
 `node .agents/skills/cracktro/scaffold.mjs --reading`. The deck has no recorded

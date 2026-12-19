@@ -1,5 +1,5 @@
 import { readTransaction, recordTransaction } from './storage/indexeddb.js';
-import { createDebug } from '../debug.js';
+import { createDebug, diagnosticErrorName } from '../debug.js';
 import { githubResourcePath } from './github-resource.js';
 
 export { githubResourcePath };
@@ -93,7 +93,11 @@ export function createGitHubDataService(dependencies = {}) {
     if (entry.controller.signal.aborted) return;
     entry.snapshot = snapshot;
     for (const listener of entry.listeners) {
-      try { listener(snapshot); } catch { /* Consumers cannot interrupt other subscriptions. */ }
+      try {
+        listener(snapshot);
+      } catch (error) { // Consumers cannot interrupt other subscriptions.
+        debugGitHubService({ event: 'listener-failed', phase: 'emit', source: snapshot.source, errorName: diagnosticErrorName(error) });
+      }
     }
   }
 
@@ -169,7 +173,11 @@ export function createGitHubDataService(dependencies = {}) {
     signal.addEventListener('abort', stop, { once: true });
     if (signal.aborted) stop();
     if (current.snapshot && !stopped) {
-      try { listener(current.snapshot); } catch { /* Isolate consumer failures. */ }
+      try {
+        listener(current.snapshot);
+      } catch (error) { // Isolate consumer failures.
+        debugGitHubService({ event: 'listener-failed', phase: 'replay', source: current.snapshot.source, errorName: diagnosticErrorName(error) });
+      }
     }
     if (initializing && !stopped) void initialize();
     return stop;

@@ -1541,6 +1541,7 @@
           "value",
           "friction",
           "engines-models",
+          "model-routing",
           "firewall",
           "mcps",
           "skills",
@@ -1552,7 +1553,6 @@
         "experimental": true,
         "pages": [
           "wizard",
-          "model-routing",
           "steering"
         ]
       },

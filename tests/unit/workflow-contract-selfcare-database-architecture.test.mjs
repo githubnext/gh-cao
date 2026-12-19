@@ -63,7 +63,11 @@ test("database architecture publication is admission-gated and documentation-onl
   assert.equal(config.imports[0].with.campaign, "self-care");
   assert.equal(config.imports[0].with.role, "worker");
   assert.equal(config.imports[0].with.worker, "database-architecture");
-  assert.equal(config.if, "needs.pre_activation.outputs.cao_authorized == 'true' && inputs.target_repo == 'githubnext/gh-cao' && inputs.safe_output_mode == 'live'");
+  assert.equal(config.if, "needs.pre_activation.outputs.cao_authorized == 'true'");
+  assert.match(config.jobs["pre-activation"].outputs.cao_authorized, /steps\.cao_precompute\.outputs\.safe_output_mode == 'live'/);
+  assert.equal(config.on.workflow_dispatch?.inputs, undefined);
+  assert.doesNotMatch(source, /inputs\.[a-z_]/);
+  assert.equal(config.imports[0].with.read_repository, "${{ github.repository }}");
   for (const permission of ["actions", "contents", "pull-requests"]) {
     assert.equal(config.permissions[permission], "read");
   }
@@ -74,6 +78,7 @@ test("database architecture publication is admission-gated and documentation-onl
   assert.equal(output.draft, true);
   assert.equal(output["fallback-as-issue"], false);
   assert.equal(output["protected-files"], "blocked");
+  assert.equal(output["target-repo"], "${{ github.repository }}");
   assert.match(source, /npm run docs:build/);
   assert.match(source, /npm run compile/);
   assert.match(source, /--grep "data architecture"/);
@@ -81,8 +86,8 @@ test("database architecture publication is admission-gated and documentation-onl
   assert.match(source, /date\/version-only churn/);
   const jobs = generatedJobs(workflow(`${id}.lock.yml`));
   assert.ok(transitivelyNeeds(jobs, "agent", "pre_activation"));
-  assert.match(jobs.get("activation").block, /inputs\.target_repo == 'githubnext\/gh-cao'/);
-  assert.match(jobs.get("activation").block, /inputs\.safe_output_mode == 'live'/);
+  assert.match(jobs.get("activation").block, /needs\.pre_activation\.outputs\.cao_authorized == 'true'/);
+  assert.match(jobs.get("pre_activation").block, /cao_authorized: .*steps\.cao_precompute\.outputs\.safe_output_mode == 'live'/);
 });
 
 test("cloud-architect guide is discoverable, diagram-rich, and preserves evidence qualifications", () => {

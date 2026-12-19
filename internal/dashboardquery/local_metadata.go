@@ -7,6 +7,9 @@ import (
 	"time"
 )
 
+// LocalRepositoryLimit accommodates 100 monitored targets and their control repository.
+const LocalRepositoryLimit = 101
+
 // LocalDashboardMetadata reads the acquisition profile's observation contract
 // in the caller's snapshot transaction. Ordinary Activity snapshots have no
 // such marker and retain their existing unknown-quality semantics.
@@ -39,7 +42,7 @@ func LocalDashboardMetadata(ctx context.Context, db SnapshotReader) (metadata ma
 	observed, observedErr := time.Parse(time.RFC3339Nano, record.CreatedAt)
 	if record.Kind != "local-dashboard" || record.Completeness != "partial" ||
 		startErr != nil || endErr != nil || observedErr != nil || !end.After(start) ||
-		end.Sub(start) > 7*24*time.Hour || len(record.Repositories) == 0 || len(record.Repositories) > 20 {
+		end.Sub(start) > 7*24*time.Hour || len(record.Repositories) == 0 || len(record.Repositories) > LocalRepositoryLimit {
 		return nil, errors.New("local dashboard observation contract is invalid")
 	}
 	freshness := "unknown"

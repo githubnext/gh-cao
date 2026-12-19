@@ -2571,7 +2571,7 @@
     "filter": {
       "predicates": [{
         "field": "code",
-        "in": ["prompt_injection_detected", "secret_leak_detected", "malicious_patch_detected"]
+        "in": ["threat_detected", "prompt_injection_detected", "secret_leak_detected", "malicious_patch_detected"]
       }]
     },
     "compute": [

@@ -865,6 +865,8 @@
               "workflow.info",
               "workflow.job_result",
               "agent.execution",
+              "firewall.adaptive_routing",
+              "firewall.routing_learning",
               "firewall.model_routing",
               "firewall.token_usage",
               "usage.report",
@@ -2014,49 +2016,11 @@
       }
     },
     {
-      "name": "routing-filter-candidates",
+      "name": "routing-run-metrics",
       "from": "routing-aggregates",
-      "subject": "Apply one run-level scope before every routing metric and event join.",
-      "objective": "Filter complete sessions, never fragments of their evidence.",
-      "acceptance": "Unknown run time is excluded from a bounded range; blank filters retain all known values.",
-      "parameters": [
-        {
-          "name": "routing-filter-workflow",
-          "type": "string"
-        },
-        {
-          "name": "routing-filter-repository",
-          "type": "string"
-        },
-        {
-          "name": "routing-filter-engine",
-          "type": "string"
-        },
-        {
-          "name": "routing-filter-state",
-          "type": "string"
-        },
-        {
-          "name": "routing-filter-goal",
-          "type": "string"
-        },
-        {
-          "name": "routing-filter-mode",
-          "type": "string"
-        },
-        {
-          "name": "routing-filter-awf",
-          "type": "string"
-        },
-        {
-          "name": "routing-filter-start",
-          "type": "string"
-        },
-        {
-          "name": "routing-filter-end",
-          "type": "string"
-        }
-      ],
+      "subject": "Selection path and paired cost for each identified run.",
+      "objective": "Use the same evidence on the overview and the retained run summary.",
+      "acceptance": "A proxy decision takes priority. An explicit main fallback needs a successful resolution. Only paired main requests yield savings.",
       "compute": [
         {
           "as": "full-repository",
@@ -2073,6 +2037,364 @@
             }
           ]
         },
+        {
+          "as": "routed",
+          "function": "equals-any",
+          "args": [
+            {
+              "field": "routing-state"
+            },
+            {
+              "value": "selected"
+            },
+            {
+              "value": "selection_failed"
+            },
+            {
+              "value": "harness_reported"
+            },
+            {
+              "value": "configured_unrecorded"
+            }
+          ]
+        },
+        {
+          "as": "known-level",
+          "function": "equals-any",
+          "args": [
+            {
+              "field": "routing-mode"
+            },
+            {
+              "value": "economy"
+            },
+            {
+              "value": "balanced"
+            },
+            {
+              "value": "robust"
+            }
+          ]
+        },
+        {
+          "as": "mode-label",
+          "function": "title-case",
+          "args": [
+            {
+              "field": "routing-mode"
+            }
+          ]
+        },
+        {
+          "as": "level",
+          "function": "if",
+          "args": [
+            {
+              "field": "known-level"
+            },
+            {
+              "field": "mode-label"
+            },
+            {
+              "value": "Unclassified"
+            }
+          ]
+        },
+        {
+          "as": "proxy-selected",
+          "function": "equals-any",
+          "args": [
+            {
+              "field": "routing-state"
+            },
+            {
+              "value": "selected"
+            }
+          ]
+        },
+        {
+          "as": "proxy-failed",
+          "function": "equals-any",
+          "args": [
+            {
+              "field": "routing-state"
+            },
+            {
+              "value": "selection_failed"
+            }
+          ]
+        },
+        {
+          "as": "unrouted",
+          "function": "equals-any",
+          "args": [
+            {
+              "field": "routing-state"
+            },
+            {
+              "value": "unrouted"
+            },
+            {
+              "value": "unrouted_inferred"
+            }
+          ]
+        },
+        {
+          "as": "resolution-failed",
+          "function": "equals-any",
+          "args": [
+            {
+              "field": "selection-source"
+            },
+            {
+              "value": "resolution_failed"
+            }
+          ]
+        },
+        {
+          "as": "fallback",
+          "function": "equals-any",
+          "args": [
+            {
+              "field": "selection-source"
+            },
+            {
+              "value": "tier_fallback"
+            }
+          ]
+        },
+        {
+          "as": "trial",
+          "function": "equals-any",
+          "args": [
+            {
+              "field": "adaptive-role"
+            },
+            {
+              "value": "test"
+            },
+            {
+              "value": "probe"
+            }
+          ]
+        },
+        {
+          "as": "serving",
+          "function": "equals-any",
+          "args": [
+            {
+              "field": "adaptive-role"
+            },
+            {
+              "value": "serve"
+            }
+          ]
+        },
+        {
+          "as": "no-incumbent",
+          "function": "equals-any",
+          "args": [
+            {
+              "field": "adaptive-incumbent"
+            },
+            {
+              "value": null
+            }
+          ]
+        },
+        {
+          "as": "incumbent-served",
+          "function": "if",
+          "args": [
+            {
+              "field": "no-incumbent"
+            },
+            {
+              "value": false
+            },
+            {
+              "field": "serving"
+            }
+          ]
+        },
+        {
+          "as": "unknown-role",
+          "function": "equals-any",
+          "args": [
+            {
+              "value": "unknown"
+            },
+            {
+              "field": "adaptive-role"
+            }
+          ]
+        },
+        {
+          "as": "unrouted-path",
+          "function": "if",
+          "args": [
+            {
+              "field": "unrouted"
+            },
+            {
+              "value": "Pinned / unrouted"
+            },
+            {
+              "value": "Failed / unknown"
+            }
+          ]
+        },
+        {
+          "as": "ordinary-path",
+          "function": "if",
+          "args": [
+            {
+              "field": "proxy-selected"
+            },
+            {
+              "value": "Router"
+            },
+            {
+              "field": "unrouted-path"
+            }
+          ]
+        },
+        {
+          "as": "known-path",
+          "function": "if",
+          "args": [
+            {
+              "field": "unknown-role"
+            },
+            {
+              "value": "Failed / unknown"
+            },
+            {
+              "field": "ordinary-path"
+            }
+          ]
+        },
+        {
+          "as": "fallback-path",
+          "function": "if",
+          "args": [
+            {
+              "field": "fallback"
+            },
+            {
+              "value": "Tier fallback"
+            },
+            {
+              "field": "known-path"
+            }
+          ]
+        },
+        {
+          "as": "served-path",
+          "function": "if",
+          "args": [
+            {
+              "field": "incumbent-served"
+            },
+            {
+              "value": "Adaptive incumbent"
+            },
+            {
+              "field": "fallback-path"
+            }
+          ]
+        },
+        {
+          "as": "proxy-path",
+          "function": "if",
+          "args": [
+            {
+              "field": "trial"
+            },
+            {
+              "value": "Adaptive trial"
+            },
+            {
+              "field": "served-path"
+            }
+          ]
+        },
+        {
+          "as": "resolution-path",
+          "function": "if",
+          "args": [
+            {
+              "field": "resolution-failed"
+            },
+            {
+              "value": "Failed / unknown"
+            },
+            {
+              "field": "fallback-path"
+            }
+          ]
+        },
+        {
+          "as": "nonselection-path",
+          "function": "if",
+          "args": [
+            {
+              "field": "proxy-failed"
+            },
+            {
+              "value": "Failed / unknown"
+            },
+            {
+              "field": "resolution-path"
+            }
+          ]
+        },
+        {
+          "as": "selection-path",
+          "function": "if",
+          "args": [
+            {
+              "field": "proxy-selected"
+            },
+            {
+              "field": "proxy-path"
+            },
+            {
+              "field": "nonselection-path"
+            }
+          ]
+        },
+        {
+          "as": "estimated-savings",
+          "function": "difference",
+          "args": [
+            {
+              "field": "paired-baseline-aic"
+            },
+            {
+              "field": "paired-main-aic"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "routing-filter-candidates",
+      "from": "routing-run-metrics",
+      "subject": "Repository, workflow and recorded session time.",
+      "objective": "Scope whole runs before calculating any metric.",
+      "acceptance": "A bounded Horizon cannot include runs without a session clock.",
+      "parameters": [
+        {
+          "name": "routing-filter-workflow",
+          "type": "string"
+        },
+        {
+          "name": "routing-filter-repository",
+          "type": "string"
+        }
+      ],
+      "compute": [
         {
           "as": "all-workflows",
           "function": "equals-any",
@@ -2152,305 +2474,50 @@
           ]
         },
         {
-          "as": "all-engines",
-          "function": "equals-any",
-          "args": [
-            {
-              "value": ""
-            },
-            {
-              "value": ""
-            }
-          ]
-        },
-        {
-          "as": "same-engine",
-          "function": "equals-any",
-          "args": [
-            {
-              "field": "engine"
-            },
-            {
-              "value": ""
-            }
-          ]
-        },
-        {
-          "as": "include-engine",
-          "function": "if",
-          "args": [
-            {
-              "field": "all-engines"
-            },
-            {
-              "value": true
-            },
-            {
-              "field": "same-engine"
-            }
-          ]
-        },
-        {
-          "as": "all-states",
-          "function": "equals-any",
-          "args": [
-            {
-              "value": ""
-            },
-            {
-              "value": ""
-            }
-          ]
-        },
-        {
-          "as": "same-state",
-          "function": "equals-any",
-          "args": [
-            {
-              "field": "routing-state"
-            },
-            {
-              "value": ""
-            }
-          ]
-        },
-        {
-          "as": "include-state",
-          "function": "if",
-          "args": [
-            {
-              "field": "all-states"
-            },
-            {
-              "value": true
-            },
-            {
-              "field": "same-state"
-            }
-          ]
-        },
-        {
-          "as": "all-goals",
-          "function": "equals-any",
-          "args": [
-            {
-              "value": ""
-            },
-            {
-              "value": ""
-            }
-          ]
-        },
-        {
-          "as": "same-goal",
-          "function": "equals-any",
-          "args": [
-            {
-              "field": "routing-goal"
-            },
-            {
-              "value": ""
-            }
-          ]
-        },
-        {
-          "as": "include-goal",
-          "function": "if",
-          "args": [
-            {
-              "field": "all-goals"
-            },
-            {
-              "value": true
-            },
-            {
-              "field": "same-goal"
-            }
-          ]
-        },
-        {
-          "as": "all-modes",
-          "function": "equals-any",
-          "args": [
-            {
-              "value": ""
-            },
-            {
-              "value": ""
-            }
-          ]
-        },
-        {
-          "as": "same-mode",
-          "function": "equals-any",
-          "args": [
-            {
-              "field": "routing-mode"
-            },
-            {
-              "value": ""
-            }
-          ]
-        },
-        {
-          "as": "include-mode",
-          "function": "if",
-          "args": [
-            {
-              "field": "all-modes"
-            },
-            {
-              "value": true
-            },
-            {
-              "field": "same-mode"
-            }
-          ]
-        },
-        {
-          "as": "all-awf",
-          "function": "equals-any",
-          "args": [
-            {
-              "value": ""
-            },
-            {
-              "value": ""
-            }
-          ]
-        },
-        {
-          "as": "same-awf",
-          "function": "equals-any",
-          "args": [
-            {
-              "field": "routing-awf-version"
-            },
-            {
-              "value": ""
-            }
-          ]
-        },
-        {
-          "as": "include-awf",
-          "function": "if",
-          "args": [
-            {
-              "field": "all-awf"
-            },
-            {
-              "value": true
-            },
-            {
-              "field": "same-awf"
-            }
-          ]
-        },
-        {
-          "as": "all-starts",
-          "function": "equals-any",
-          "args": [
-            {
-              "value": ""
-            },
-            {
-              "value": ""
-            }
-          ]
-        },
-        {
-          "as": "start-clock",
+          "as": "horizon-start",
           "function": "timestamp",
           "args": [
             {
-              "value": ""
+              "context": "time-start"
             }
           ]
         },
         {
-          "as": "start-before",
-          "function": "difference",
+          "as": "unbounded",
+          "function": "equals-any",
           "args": [
             {
-              "field": "start-clock"
+              "field": "horizon-start"
             },
             {
-              "value": 1
+              "value": null
             }
           ]
         },
         {
-          "as": "after-start",
-          "function": "greater-than",
+          "as": "untimed",
+          "function": "equals-any",
           "args": [
             {
               "field": "run-clock"
             },
             {
-              "field": "start-before"
+              "value": null
             }
           ]
         },
         {
-          "as": "include-start",
+          "as": "include-time",
           "function": "if",
           "args": [
             {
-              "field": "all-starts"
+              "field": "untimed"
+            },
+            {
+              "field": "unbounded"
             },
             {
               "value": true
-            },
-            {
-              "field": "after-start"
-            }
-          ]
-        },
-        {
-          "as": "all-ends",
-          "function": "equals-any",
-          "args": [
-            {
-              "value": ""
-            },
-            {
-              "value": ""
-            }
-          ]
-        },
-        {
-          "as": "end-clock",
-          "function": "timestamp",
-          "args": [
-            {
-              "value": ""
-            }
-          ]
-        },
-        {
-          "as": "before-end",
-          "function": "greater-than",
-          "args": [
-            {
-              "field": "end-clock"
-            },
-            {
-              "field": "run-clock"
-            }
-          ]
-        },
-        {
-          "as": "include-end",
-          "function": "if",
-          "args": [
-            {
-              "field": "all-ends"
-            },
-            {
-              "value": true
-            },
-            {
-              "field": "before-end"
             }
           ]
         }
@@ -2459,9 +2526,9 @@
     {
       "name": "routing-runs",
       "from": "routing-filter-candidates",
-      "subject": "Retain identified runs matching every selected routing filter.",
-      "objective": "Use the same population for adoption, accounting and outcomes.",
-      "acceptance": "A time bound excludes untimed runs and does not remove individual events from retained sessions.",
+      "subject": "All identified runs in the overview scope.",
+      "objective": "Keep non-routed runs for the selection chart, problems and observed weeks.",
+      "acceptance": "Only routed runs with both complete cost and a known outcome contribute to cost per success.",
       "filter": {
         "predicates": [
           {
@@ -2473,35 +2540,108 @@
             "equals": true
           },
           {
-            "field": "include-engine",
-            "equals": true
-          },
-          {
-            "field": "include-state",
-            "equals": true
-          },
-          {
-            "field": "include-goal",
-            "equals": true
-          },
-          {
-            "field": "include-mode",
-            "equals": true
-          },
-          {
-            "field": "include-awf",
-            "equals": true
-          },
-          {
-            "field": "include-start",
-            "equals": true
-          },
-          {
-            "field": "include-end",
+            "field": "include-time",
             "equals": true
           }
         ]
-      }
+      },
+      "compute": [
+        {
+          "as": "missing-outcome",
+          "function": "equals-any",
+          "args": [
+            {
+              "field": "agent-result"
+            },
+            {
+              "value": null
+            }
+          ]
+        },
+        {
+          "as": "known-routed-outcome",
+          "function": "if",
+          "args": [
+            {
+              "field": "missing-outcome"
+            },
+            {
+              "value": false
+            },
+            {
+              "field": "routed"
+            }
+          ]
+        },
+        {
+          "as": "outcome-cost",
+          "function": "if",
+          "args": [
+            {
+              "field": "known-routed-outcome"
+            },
+            {
+              "field": "complete-aic"
+            },
+            {
+              "value": null
+            }
+          ]
+        },
+        {
+          "as": "success",
+          "function": "equals-any",
+          "args": [
+            {
+              "field": "agent-result"
+            },
+            {
+              "value": "success"
+            }
+          ]
+        },
+        {
+          "as": "success-cost",
+          "function": "if",
+          "args": [
+            {
+              "field": "success"
+            },
+            {
+              "field": "outcome-cost"
+            },
+            {
+              "value": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "routing-routed-runs",
+      "from": "routing-runs",
+      "subject": "Routed runs, including failed or unrecorded selections.",
+      "objective": "Use a consistent denominator for spend and workflow comparisons.",
+      "acceptance": "Exclude unrouted and unknown states from routed totals.",
+      "filter": {
+        "predicates": [
+          {
+            "field": "routed",
+            "equals": true
+          }
+        ]
+      },
+      "compute": [
+        {
+          "as": "fleet",
+          "function": "literal",
+          "args": [
+            {
+              "value": "All routed runs"
+            }
+          ]
+        }
+      ]
     },
     {
       "name": "routing-events",
@@ -2525,6 +2665,23 @@
               "as": "run-routing-state"
             }
           ]
+        }
+      ]
+    },
+    {
+      "name": "routing-timeline",
+      "from": "routing-events",
+      "subject": "Selected-run evidence in session order.",
+      "objective": "Trace requests and adaptive receipts across detail pages.",
+      "acceptance": "Order by recorded clock and file sequence before pagination.",
+      "order-by": [
+        {
+          "field": "event-timestamp",
+          "direction": "asc"
+        },
+        {
+          "field": "source-sequence",
+          "direction": "asc"
         }
       ]
     },
@@ -2620,7 +2777,7 @@
       "name": "routing-accounting-candidates",
       "subject": "Read nonoverlapping per-response accounting records.",
       "objective": "Expose recorded credits and token classes without repricing unknown usage.",
-      "acceptance": "Each phase uses proxy accounting when present and usage.report otherwise; absent AIC is counted.",
+      "acceptance": "Each phase uses proxy accounting when present and usage.report otherwise; missing cost is counted.",
       "from": "routing-events",
       "joins": [
         {
@@ -4270,8 +4427,65 @@
       ]
     },
     {
+      "name": "routing-ordered-adaptive-receipts",
+      "from": "routing-session-events",
+      "subject": "Adaptive receipts in the selected session attempt.",
+      "objective": "Use the same final receipt for the retained decision and its detail.",
+      "acceptance": "Use the session clock order and file sequence for both receipt names.",
+      "filter": {
+        "predicates": [
+          {
+            "field": "event-type",
+            "in": [
+              "firewall.adaptive_routing",
+              "firewall.routing_learning"
+            ]
+          }
+        ]
+      },
+      "window": [
+        {
+          "operation": "row-number",
+          "field": "source-sequence",
+          "as": "adaptive-position",
+          "groupby": [
+            "routing-run-key"
+          ],
+          "order-by": [
+            {
+              "field": "event-timestamp",
+              "direction": "desc"
+            },
+            {
+              "field": "source-sequence",
+              "direction": "desc"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "routing-live-receipts",
+      "from": "routing-ordered-adaptive-receipts",
+      "subject": "Temporary evidence for the final live decision.",
+      "objective": "Explain a recorded decision without retaining extra detail on Run.",
+      "acceptance": "Do not substitute an earlier receipt if the final one was observe-only.",
+      "filter": {
+        "predicates": [
+          {
+            "field": "adaptive-position",
+            "equals": 1
+          },
+          {
+            "field": "routing-adaptive-mode",
+            "equals": "live"
+          }
+        ]
+      }
+    },
+    {
       "name": "routing-run-summary",
-      "from": "routing-aggregates",
+      "from": "routing-run-metrics",
       "subject": "Keep the selected Run's compact routing and baseline evidence visible.",
       "objective": "Preserve the comparison when shorter-lived Audit detail expires, independent of overview filters.",
       "acceptance": "Retained aggregate costs and baseline evidence survive Audit expiry; absent phase details stay unknown.",
@@ -4307,145 +4521,26 @@
               "as": "budget-use"
             }
           ]
-        }
-      ]
-    },
-    {
-      "name": "routing-weekly-cost-totals",
-      "from": "routing-runs",
-      "subject": "Summarize complete agent-phase costs by UTC ISO week and routing state.",
-      "objective": "Expose trends without including partial costs.",
-      "acceptance": "Untimed runs cannot enter time buckets.",
-      "filter": {
-        "predicates": [
-          {
-            "field": "run-clock",
-            "gte": 0
-          }
-        ]
-      },
-      "compute": [
-        {
-          "as": "week",
-          "function": "date-bucket",
-          "args": [
-            {
-              "field": "observed-at"
-            },
-            {
-              "value": "week"
-            }
-          ]
-        }
-      ],
-      "aggregate": {
-        "by": [
-          "week",
-          "routing-state"
-        ],
-        "values": [
-          {
-            "field": "run",
-            "as": "runs",
-            "reducer": "count"
-          },
-          {
-            "field": "complete-aic",
-            "as": "complete-runs",
-            "reducer": "count"
-          },
-          {
-            "field": "complete-aic",
-            "as": "observed-median",
-            "reducer": "median"
-          }
-        ]
-      }
-    },
-    {
-      "name": "routing-weekly-accounting-cost",
-      "from": "routing-weekly-cost-totals",
-      "subject": "Gate weekly medians by complete sample size.",
-      "objective": "Keep sparse weeks from implying meaningful cost trends.",
-      "acceptance": "Weeks below the configurable minimum display insufficient data.",
-      "parameters": [
-        {
-          "name": "minimum-sample",
-          "type": "number"
-        }
-      ],
-      "compute": [
-        {
-          "as": "cost-series",
-          "function": "concat",
-          "args": [
-            {
-              "value": "Agent-phase accounting: "
-            },
-            {
-              "field": "routing-state"
-            }
-          ]
         },
         {
-          "as": "sample-floor",
-          "function": "difference",
-          "args": [
+          "source": "routing-live-receipts",
+          "type": "left",
+          "on": [
             {
-              "value": 10
+              "left": "routing-run-key",
+              "right": "routing-run-key"
+            }
+          ],
+          "fields": [
+            {
+              "field": "routing-adaptive-ordinary",
+              "as": "routing-adaptive-ordinary"
             },
             {
-              "value": 1
+              "field": "routing-adaptive-reason",
+              "as": "routing-adaptive-reason"
             }
           ]
-        },
-        {
-          "as": "enough-samples",
-          "function": "greater-than",
-          "args": [
-            {
-              "field": "complete-runs"
-            },
-            {
-              "field": "sample-floor"
-            }
-          ]
-        },
-        {
-          "as": "median-aic",
-          "function": "if",
-          "args": [
-            {
-              "field": "enough-samples"
-            },
-            {
-              "field": "observed-median"
-            },
-            {
-              "value": null
-            }
-          ]
-        },
-        {
-          "as": "sample-status",
-          "function": "if",
-          "args": [
-            {
-              "field": "enough-samples"
-            },
-            {
-              "value": "observational"
-            },
-            {
-              "value": "insufficient data"
-            }
-          ]
-        }
-      ],
-      "order-by": [
-        {
-          "field": "week",
-          "direction": "asc"
         }
       ]
     },
@@ -4485,6 +4580,12 @@
           }
         ]
       },
+      "order-by": [
+        {
+          "field": "source-sequence",
+          "direction": "asc"
+        }
+      ],
       "compute": [
         {
           "as": "full-repository",
@@ -4711,154 +4812,113 @@
       ]
     },
     {
-      "name": "routing-health-totals",
-      "from": "routing-runs",
-      "subject": "Count routed runs and their selection, failure, adherence, outcome and cost evidence per repository and workflow.",
-      "objective": "Answer whether routing is on and working from one row per routed workflow.",
-      "acceptance": "Only selected, selection_failed, harness_reported and configured_unrecorded runs contribute; runs without evidence stay out of each denominator.",
-      "filter": {
-        "predicates": [
-          {
-            "field": "routing-state",
-            "in": [
-              "selected",
-              "selection_failed",
-              "harness_reported",
-              "configured_unrecorded"
-            ]
-          }
-        ]
-      },
-      "compute": [
+      "name": "routing-level-runs",
+      "from": "routing-routed-runs",
+      "subject": "Each routed run at its resolved level.",
+      "objective": "Compare observed spend across levels.",
+      "acceptance": "Unknown and unresolved modes remain unclassified.",
+      "select": [
         {
-          "as": "has-routing-failure",
-          "function": "greater-than",
-          "args": [
-            {
-              "field": "failure-count"
-            },
-            {
-              "value": 0
-            }
-          ]
+          "field": "fleet"
         },
         {
-          "as": "failure-or-fallback",
-          "function": "if",
-          "args": [
-            {
-              "field": "has-routing-failure"
-            },
-            {
-              "value": true
-            },
-            {
-              "field": "routing-degraded"
-            }
-          ]
+          "field": "level"
         },
         {
-          "as": "adherence-known",
-          "function": "greater-than",
-          "args": [
-            {
-              "field": "flagged-requests"
-            },
-            {
-              "value": 0
-            }
-          ]
+          "field": "run"
         },
         {
-          "as": "no-deviation",
-          "function": "equals-any",
-          "args": [
-            {
-              "field": "deviated-requests"
-            },
-            {
-              "value": 0
-            }
-          ]
+          "field": "complete-aic"
+        },
+        {
+          "field": "agent-result"
+        },
+        {
+          "field": "success"
+        },
+        {
+          "field": "paired-main-aic"
+        },
+        {
+          "field": "estimated-savings"
+        },
+        {
+          "field": "outcome-cost"
+        },
+        {
+          "field": "success-cost"
         }
+      ]
+    },
+    {
+      "name": "routing-all-runs",
+      "from": "routing-routed-runs",
+      "subject": "The same runs at fleet level.",
+      "objective": "Include a headline total before the level breakdown.",
+      "acceptance": "Each run appears once in the headline.",
+      "select": [
+        {
+          "field": "fleet"
+        },
+        {
+          "field": "fleet",
+          "as": "level"
+        },
+        {
+          "field": "run"
+        },
+        {
+          "field": "complete-aic"
+        },
+        {
+          "field": "agent-result"
+        },
+        {
+          "field": "success"
+        },
+        {
+          "field": "paired-main-aic"
+        },
+        {
+          "field": "estimated-savings"
+        },
+        {
+          "field": "outcome-cost"
+        },
+        {
+          "field": "success-cost"
+        }
+      ]
+    },
+    {
+      "name": "routing-level-totals",
+      "from": "routing-level-runs",
+      "subject": "Spend, outcomes and paired evidence by level and overall.",
+      "objective": "Keep independent denominators for success, cost per success and savings.",
+      "acceptance": "Each level and the fleet use identical eligibility rules.",
+      "union": [
+        "routing-all-runs"
       ],
       "aggregate": {
         "by": [
-          "full-repository",
-          "workflow",
-          "baseline-model"
+          "fleet",
+          "level"
         ],
         "values": [
-          {
-            "field": "paired-main-aic",
-            "as": "paired-main-aic",
-            "reducer": "sum"
-          },
-          {
-            "field": "paired-baseline-aic",
-            "as": "paired-baseline-aic",
-            "reducer": "sum"
-          },
           {
             "field": "run",
             "as": "routed-runs",
             "reducer": "count"
           },
           {
-            "field": "run",
-            "as": "selected-runs",
-            "reducer": "count",
-            "filter": {
-              "predicates": [
-                {
-                  "field": "routing-state",
-                  "equals": "selected"
-                }
-              ]
-            }
+            "field": "complete-aic",
+            "as": "complete-runs",
+            "reducer": "count"
           },
           {
-            "field": "run",
-            "as": "failure-runs",
-            "reducer": "count",
-            "filter": {
-              "predicates": [
-                {
-                  "field": "failure-or-fallback",
-                  "equals": true
-                }
-              ]
-            }
-          },
-          {
-            "field": "run",
-            "as": "adherence-known-runs",
-            "reducer": "count",
-            "filter": {
-              "predicates": [
-                {
-                  "field": "adherence-known",
-                  "equals": true
-                }
-              ]
-            }
-          },
-          {
-            "field": "run",
-            "as": "followed-runs",
-            "reducer": "count",
-            "filter": {
-              "predicates": [
-                {
-                  "field": "adherence-known",
-                  "equals": true
-                },
-                {
-                  "field": "no-deviation",
-                  "equals": true
-                }
-              ]
-            }
+            "field": "complete-aic",
+            "as": "raw-spend",
+            "reducer": "sum"
           },
           {
             "field": "agent-result",
@@ -4872,91 +4932,130 @@
             "filter": {
               "predicates": [
                 {
-                  "field": "agent-result",
-                  "equals": "success"
+                  "field": "success",
+                  "equals": true
                 }
               ]
             }
           },
           {
-            "field": "complete-aic",
-            "as": "complete-runs",
+            "field": "paired-main-aic",
+            "as": "paired-runs",
             "reducer": "count"
           },
           {
-            "field": "complete-aic",
-            "as": "median-aic",
-            "reducer": "median"
+            "field": "outcome-cost",
+            "as": "qualifying-runs",
+            "reducer": "count"
+          },
+          {
+            "field": "outcome-cost",
+            "as": "qualifying-spend",
+            "reducer": "sum"
+          },
+          {
+            "field": "success-cost",
+            "as": "qualifying-successes",
+            "reducer": "count"
+          },
+          {
+            "field": "estimated-savings",
+            "as": "raw-savings",
+            "reducer": "sum"
           }
         ]
       }
     },
     {
-      "name": "routing-health",
-      "subject": "Show routing health shares per repository and workflow.",
-      "objective": "Tell whether routing is on and working from selection, failure or fallback, pick adherence, known outcomes and complete cost.",
-      "acceptance": "A zero denominator or no complete cost is unknown, never zero; unknown job outcomes are excluded from the success rate.",
-      "from": "routing-health-totals",
+      "name": "routing-fleet-spend",
+      "from": "routing-level-totals",
+      "subject": "Total observed spending across levels.",
+      "objective": "Provide the spend-share denominator.",
+      "acceptance": "Only the headline contributes.",
+      "filter": {
+        "predicates": [
+          {
+            "field": "level",
+            "equals": "All routed runs"
+          }
+        ]
+      },
+      "select": [
+        {
+          "field": "fleet"
+        },
+        {
+          "field": "raw-spend",
+          "as": "fleet-spend"
+        }
+      ]
+    },
+    {
+      "name": "routing-value",
+      "from": "routing-level-totals",
+      "subject": "Cost, success and estimated savings by routing level.",
+      "objective": "Identify where spending is concentrated before comparing paired runs.",
+      "acceptance": "No cost means no share. Zero total spend has no defined share. Savings require ten pairs.",
+      "joins": [
+        {
+          "source": "routing-fleet-spend",
+          "type": "left",
+          "on": [
+            {
+              "left": "fleet",
+              "right": "fleet"
+            }
+          ],
+          "fields": [
+            {
+              "field": "fleet-spend",
+              "as": "fleet-spend"
+            }
+          ]
+        }
+      ],
       "compute": [
         {
-          "as": "estimated-cost-vs-baseline",
-          "function": "quotient",
+          "as": "has-cost",
+          "function": "greater-than",
           "args": [
             {
-              "field": "paired-main-aic"
+              "field": "complete-runs"
             },
             {
-              "field": "paired-baseline-aic"
+              "value": 0
             }
           ]
         },
         {
-          "as": "estimated-cost-percent",
-          "function": "format-percent",
+          "as": "spend",
+          "function": "if",
           "args": [
             {
-              "field": "estimated-cost-vs-baseline"
-            }
-          ]
-        },
-        {
-          "as": "selected-share",
-          "function": "quotient",
-          "args": [
-            {
-              "field": "selected-runs"
+              "field": "has-cost"
             },
             {
-              "field": "routed-runs"
-            }
-          ]
-        },
-        {
-          "as": "failure-share",
-          "function": "quotient",
-          "args": [
-            {
-              "field": "failure-runs"
+              "field": "raw-spend"
             },
             {
-              "field": "routed-runs"
+              "value": null
             }
           ]
         },
         {
-          "as": "followed-share",
-          "function": "quotient",
+          "as": "enough-known",
+          "function": "greater-than",
           "args": [
             {
-              "field": "followed-runs"
+              "field": "known-outcomes"
             },
             {
-              "field": "adherence-known-runs"
+              "value": 9
             }
           ]
         },
         {
-          "as": "success-rate",
+          "as": "observed-success",
           "function": "quotient",
           "args": [
             {
@@ -4968,45 +5067,1969 @@
           ]
         },
         {
-          "as": "selected-percent",
+          "as": "success-label",
           "function": "format-percent",
           "args": [
             {
-              "field": "selected-share"
-            }
-          ]
-        },
-        {
-          "as": "failure-percent",
-          "function": "format-percent",
-          "args": [
-            {
-              "field": "failure-share"
-            }
-          ]
-        },
-        {
-          "as": "followed-percent",
-          "function": "format-percent",
-          "args": [
-            {
-              "field": "followed-share"
+              "field": "observed-success"
             }
           ]
         },
         {
           "as": "success-percent",
+          "function": "if",
+          "args": [
+            {
+              "field": "enough-known"
+            },
+            {
+              "field": "success-label"
+            },
+            {
+              "value": "Not enough data"
+            }
+          ]
+        },
+        {
+          "as": "enough-pairs",
+          "function": "greater-than",
+          "args": [
+            {
+              "field": "paired-runs"
+            },
+            {
+              "value": 9
+            }
+          ]
+        },
+        {
+          "as": "enough-outcomes",
+          "function": "greater-than",
+          "args": [
+            {
+              "field": "qualifying-runs"
+            },
+            {
+              "value": 9
+            }
+          ]
+        },
+        {
+          "as": "observed-cost",
+          "function": "quotient",
+          "args": [
+            {
+              "field": "qualifying-spend"
+            },
+            {
+              "field": "qualifying-successes"
+            }
+          ]
+        },
+        {
+          "as": "cost-per-success",
+          "function": "if",
+          "args": [
+            {
+              "field": "enough-outcomes"
+            },
+            {
+              "field": "observed-cost"
+            },
+            {
+              "value": null
+            }
+          ]
+        },
+        {
+          "as": "cost-coverage",
+          "function": "concat",
+          "args": [
+            {
+              "field": "complete-runs"
+            },
+            {
+              "value": " of "
+            },
+            {
+              "field": "routed-runs"
+            },
+            {
+              "value": " runs"
+            }
+          ]
+        },
+        {
+          "as": "spend-fraction",
+          "function": "quotient",
+          "args": [
+            {
+              "field": "spend"
+            },
+            {
+              "field": "fleet-spend"
+            }
+          ]
+        },
+        {
+          "as": "spend-share",
           "function": "format-percent",
           "args": [
             {
-              "field": "success-rate"
+              "field": "spend-fraction"
+            }
+          ]
+        },
+        {
+          "as": "savings",
+          "function": "if",
+          "args": [
+            {
+              "field": "enough-pairs"
+            },
+            {
+              "field": "raw-savings"
+            },
+            {
+              "value": null
+            }
+          ]
+        },
+        {
+          "as": "coverage-note",
+          "function": "if",
+          "args": [
+            {
+              "field": "enough-pairs"
+            },
+            {
+              "value": ""
+            },
+            {
+              "value": " (not enough data)"
+            }
+          ]
+        },
+        {
+          "as": "baseline-coverage",
+          "function": "concat",
+          "args": [
+            {
+              "value": "covers "
+            },
+            {
+              "field": "paired-runs"
+            },
+            {
+              "value": " of "
+            },
+            {
+              "field": "routed-runs"
+            },
+            {
+              "value": " routed runs"
+            },
+            {
+              "field": "coverage-note"
+            }
+          ]
+        },
+        {
+          "as": "headline",
+          "function": "equals-any",
+          "args": [
+            {
+              "field": "level"
+            },
+            {
+              "value": "All routed runs"
+            }
+          ]
+        },
+        {
+          "as": "economy",
+          "function": "equals-any",
+          "args": [
+            {
+              "field": "level"
+            },
+            {
+              "value": "Economy"
+            }
+          ]
+        },
+        {
+          "as": "balanced",
+          "function": "equals-any",
+          "args": [
+            {
+              "field": "level"
+            },
+            {
+              "value": "Balanced"
+            }
+          ]
+        },
+        {
+          "as": "robust",
+          "function": "equals-any",
+          "args": [
+            {
+              "field": "level"
+            },
+            {
+              "value": "Robust"
             }
           ]
         }
       ],
+      "select": [
+        {
+          "field": "level"
+        },
+        {
+          "field": "cost-coverage"
+        },
+        {
+          "field": "spend"
+        },
+        {
+          "field": "spend-share"
+        },
+        {
+          "field": "cost-per-success"
+        },
+        {
+          "field": "success-percent"
+        },
+        {
+          "field": "savings"
+        },
+        {
+          "field": "baseline-coverage"
+        },
+        {
+          "field": "routed-runs"
+        },
+        {
+          "field": "paired-runs"
+        },
+        {
+          "field": "headline"
+        },
+        {
+          "field": "economy"
+        },
+        {
+          "field": "balanced"
+        },
+        {
+          "field": "robust"
+        }
+      ],
       "order-by": [
         {
-          "field": "routed-runs",
+          "field": "headline",
+          "direction": "desc"
+        },
+        {
+          "field": "economy",
+          "direction": "desc"
+        },
+        {
+          "field": "balanced",
+          "direction": "desc"
+        },
+        {
+          "field": "robust",
+          "direction": "desc"
+        }
+      ]
+    },
+    {
+      "name": "routing-weekly-totals",
+      "from": "routing-runs",
+      "subject": "Observed UTC weeks, including sparse or unrouted weeks.",
+      "objective": "Retain temporal spacing without inventing calendar rows.",
+      "acceptance": "Qualifying outcomes and paired comparisons have independent counts.",
+      "filter": {
+        "predicates": [
+          {
+            "field": "untimed",
+            "equals": false
+          }
+        ]
+      },
+      "compute": [
+        {
+          "as": "week",
+          "function": "date-bucket",
+          "args": [
+            {
+              "field": "observed-at"
+            },
+            {
+              "value": "week"
+            }
+          ]
+        }
+      ],
+      "aggregate": {
+        "by": [
+          "week"
+        ],
+        "values": [
+          {
+            "field": "outcome-cost",
+            "as": "qualifying-runs",
+            "reducer": "count"
+          },
+          {
+            "field": "outcome-cost",
+            "as": "qualifying-spend",
+            "reducer": "sum"
+          },
+          {
+            "field": "success-cost",
+            "as": "qualifying-successes",
+            "reducer": "count"
+          },
+          {
+            "field": "paired-main-aic",
+            "as": "paired-runs",
+            "reducer": "count"
+          },
+          {
+            "field": "estimated-savings",
+            "as": "raw-savings",
+            "reducer": "sum"
+          }
+        ]
+      }
+    },
+    {
+      "name": "routing-weekly-prefix",
+      "from": "routing-weekly-totals",
+      "subject": "Cumulative paired savings since the horizon began.",
+      "objective": "Include every timed pair up to a point, even in sparse intervening weeks.",
+      "acceptance": "An empty savings population has no measured dollar value.",
+      "window": [
+        {
+          "operation": "rolling",
+          "field": "raw-savings",
+          "as": "prefix-savings",
+          "frame": 1000,
+          "reducer": "sum",
+          "order-by": [
+            {
+              "field": "week",
+              "direction": "asc"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "routing-weekly-cost",
+      "from": "routing-weekly-prefix",
+      "subject": "Weekly cost per success and cumulative estimated savings.",
+      "objective": "Spot rising unit costs without connecting sparse weeks.",
+      "acceptance": "A cost bar requires ten qualifying runs and a success; a savings dot requires ten pairs that week.",
+      "compute": [
+        {
+          "as": "enough-outcomes",
+          "function": "greater-than",
+          "args": [
+            {
+              "field": "qualifying-runs"
+            },
+            {
+              "value": 9
+            }
+          ]
+        },
+        {
+          "as": "observed-cost",
+          "function": "quotient",
+          "args": [
+            {
+              "field": "qualifying-spend"
+            },
+            {
+              "field": "qualifying-successes"
+            }
+          ]
+        },
+        {
+          "as": "cost-per-success",
+          "function": "if",
+          "args": [
+            {
+              "field": "enough-outcomes"
+            },
+            {
+              "field": "observed-cost"
+            },
+            {
+              "value": null
+            }
+          ]
+        },
+        {
+          "as": "enough-pairs",
+          "function": "greater-than",
+          "args": [
+            {
+              "field": "paired-runs"
+            },
+            {
+              "value": 9
+            }
+          ]
+        },
+        {
+          "as": "cumulative-savings",
+          "function": "if",
+          "args": [
+            {
+              "field": "enough-pairs"
+            },
+            {
+              "field": "prefix-savings"
+            },
+            {
+              "value": null
+            }
+          ]
+        }
+      ],
+      "select": [
+        {
+          "field": "week"
+        },
+        {
+          "field": "qualifying-runs"
+        },
+        {
+          "field": "paired-runs"
+        },
+        {
+          "field": "cost-per-success"
+        },
+        {
+          "field": "cumulative-savings"
+        }
+      ],
+      "order-by": [
+        {
+          "field": "week",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "name": "routing-workflow-order",
+      "from": "routing-runs",
+      "subject": "Routed runs, known outcomes and all live receipts within each workflow.",
+      "objective": "Order live receipts independently of the latest routed run and the two halves of timed routed outcomes.",
+      "acceptance": "Untimed runs cannot establish a trend. A live receipt still occupies a recent position without a recorded routing decision.",
+      "compute": [
+        {
+          "as": "timed-outcome",
+          "function": "if",
+          "args": [
+            {
+              "field": "untimed"
+            },
+            {
+              "value": false
+            },
+            {
+              "field": "known-routed-outcome"
+            }
+          ]
+        },
+        {
+          "as": "no-receipt",
+          "function": "equals-any",
+          "args": [
+            {
+              "field": "adaptive-role"
+            },
+            {
+              "value": null
+            }
+          ]
+        },
+        {
+          "as": "active",
+          "function": "if",
+          "args": [
+            {
+              "field": "trial"
+            },
+            {
+              "value": true
+            },
+            {
+              "field": "incumbent-served"
+            }
+          ]
+        },
+        {
+          "as": "no-cohort",
+          "function": "equals-any",
+          "args": [
+            {
+              "field": "adaptive-cohort"
+            },
+            {
+              "value": null
+            }
+          ]
+        },
+        {
+          "as": "stable-serve",
+          "function": "if",
+          "args": [
+            {
+              "field": "no-cohort"
+            },
+            {
+              "value": false
+            },
+            {
+              "field": "incumbent-served"
+            }
+          ]
+        }
+      ],
+      "window": [
+        {
+          "operation": "row-number",
+          "field": "untimed",
+          "as": "run-position",
+          "groupby": [
+            "full-repository",
+            "workflow",
+            "routed"
+          ],
+          "order-by": [
+            {
+              "field": "untimed",
+              "direction": "asc"
+            },
+            {
+              "field": "run-clock",
+              "direction": "desc"
+            },
+            {
+              "field": "run",
+              "direction": "desc"
+            }
+          ]
+        },
+        {
+          "operation": "row-number",
+          "field": "untimed",
+          "as": "receipt-position",
+          "groupby": [
+            "full-repository",
+            "workflow",
+            "no-receipt"
+          ],
+          "order-by": [
+            {
+              "field": "untimed",
+              "direction": "asc"
+            },
+            {
+              "field": "run-clock",
+              "direction": "desc"
+            },
+            {
+              "field": "run",
+              "direction": "desc"
+            }
+          ]
+        },
+        {
+          "operation": "row-number",
+          "field": "run-clock",
+          "as": "oldest-first",
+          "groupby": [
+            "full-repository",
+            "workflow",
+            "timed-outcome"
+          ],
+          "order-by": [
+            {
+              "field": "run-clock",
+              "direction": "asc"
+            },
+            {
+              "field": "run",
+              "direction": "asc"
+            }
+          ]
+        },
+        {
+          "operation": "row-number",
+          "field": "run-clock",
+          "as": "newest-first",
+          "groupby": [
+            "full-repository",
+            "workflow",
+            "timed-outcome"
+          ],
+          "order-by": [
+            {
+              "field": "run-clock",
+              "direction": "desc"
+            },
+            {
+              "field": "run",
+              "direction": "desc"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "routing-latest-run",
+      "from": "routing-workflow-order",
+      "subject": "Most recent routed run per workflow.",
+      "objective": "Link directly to its retained summary.",
+      "acceptance": "Run ID breaks recorded-clock ties.",
+      "filter": {
+        "predicates": [
+          {
+            "field": "routed",
+            "equals": true
+          },
+          {
+            "field": "run-position",
+            "equals": 1
+          }
+        ]
+      },
+      "select": [
+        {
+          "field": "full-repository"
+        },
+        {
+          "field": "workflow"
+        },
+        {
+          "field": "routing-dashboard-link"
+        }
+      ]
+    },
+    {
+      "name": "routing-pick-counts",
+      "from": "routing-routed-runs",
+      "subject": "Proxy selections per workflow and model.",
+      "objective": "Identify the most frequently picked model.",
+      "acceptance": "Ties are alphabetical; missing picks never compete.",
+      "filter": {
+        "predicates": [
+          {
+            "field": "proxy-selected",
+            "equals": true
+          },
+          {
+            "field": "unknown-pick-model",
+            "equals": false
+          }
+        ]
+      },
+      "aggregate": {
+        "by": [
+          "full-repository",
+          "workflow",
+          "pick-model"
+        ],
+        "values": [
+          {
+            "field": "run",
+            "as": "picks",
+            "reducer": "count"
+          }
+        ]
+      },
+      "window": [
+        {
+          "operation": "row-number",
+          "field": "picks",
+          "as": "pick-position",
+          "groupby": [
+            "full-repository",
+            "workflow"
+          ],
+          "order-by": [
+            {
+              "field": "picks",
+              "direction": "desc"
+            },
+            {
+              "field": "pick-model",
+              "direction": "asc"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "routing-top-picks",
+      "from": "routing-pick-counts",
+      "subject": "Most picked model for each workflow.",
+      "objective": "Summarize observed selections rather than inferred defaults.",
+      "acceptance": "Each workflow has at most one leading pick.",
+      "filter": {
+        "predicates": [
+          {
+            "field": "pick-position",
+            "equals": 1
+          }
+        ]
+      },
+      "select": [
+        {
+          "field": "full-repository"
+        },
+        {
+          "field": "workflow"
+        },
+        {
+          "field": "pick-model"
+        }
+      ]
+    },
+    {
+      "name": "routing-health-totals",
+      "from": "routing-workflow-order",
+      "subject": "One evidence set per repository and workflow.",
+      "objective": "Measure spend, baseline coverage, chronological success and observed adaptation.",
+      "acceptance": "The recent half takes the middle run for odd samples. Only active receipts with known comparisons establish an unchanged pick.",
+      "compute": [
+        {
+          "as": "earlier",
+          "function": "greater-than",
+          "args": [
+            {
+              "field": "newest-first"
+            },
+            {
+              "field": "oldest-first"
+            }
+          ]
+        },
+        {
+          "as": "latest-ten",
+          "function": "greater-than",
+          "args": [
+            {
+              "value": 11
+            },
+            {
+              "field": "receipt-position"
+            }
+          ]
+        }
+      ],
+      "aggregate": {
+        "by": [
+          "full-repository",
+          "workflow"
+        ],
+        "values": [
+          {
+            "field": "run",
+            "as": "routed-runs",
+            "reducer": "count",
+            "filter": {
+              "predicates": [
+                {
+                  "field": "routed",
+                  "equals": true
+                }
+              ]
+            }
+          },
+          {
+            "field": "complete-aic",
+            "as": "complete-runs",
+            "reducer": "count",
+            "filter": {
+              "predicates": [
+                {
+                  "field": "routed",
+                  "equals": true
+                }
+              ]
+            }
+          },
+          {
+            "field": "complete-aic",
+            "as": "raw-spend",
+            "reducer": "sum",
+            "filter": {
+              "predicates": [
+                {
+                  "field": "routed",
+                  "equals": true
+                }
+              ]
+            }
+          },
+          {
+            "field": "agent-result",
+            "as": "known-outcomes",
+            "reducer": "count",
+            "filter": {
+              "predicates": [
+                {
+                  "field": "routed",
+                  "equals": true
+                }
+              ]
+            }
+          },
+          {
+            "field": "run",
+            "as": "successes",
+            "reducer": "count",
+            "filter": {
+              "predicates": [
+                {
+                  "field": "routed",
+                  "equals": true
+                },
+                {
+                  "field": "success",
+                  "equals": true
+                }
+              ]
+            }
+          },
+          {
+            "field": "paired-main-aic",
+            "as": "paired-runs",
+            "reducer": "count"
+          },
+          {
+            "field": "paired-main-aic",
+            "as": "observed-total",
+            "reducer": "sum"
+          },
+          {
+            "field": "paired-baseline-aic",
+            "as": "baseline-total",
+            "reducer": "sum"
+          },
+          {
+            "field": "baseline-model",
+            "as": "baseline-names",
+            "reducer": "distinct-list",
+            "filter": {
+              "predicates": [
+                {
+                  "field": "paired",
+                  "equals": true
+                }
+              ]
+            }
+          },
+          {
+            "field": "baseline-model",
+            "as": "one-baseline",
+            "reducer": "unique",
+            "filter": {
+              "predicates": [
+                {
+                  "field": "paired",
+                  "equals": true
+                }
+              ]
+            }
+          },
+          {
+            "field": "run",
+            "as": "earlier-runs",
+            "reducer": "count",
+            "filter": {
+              "predicates": [
+                {
+                  "field": "timed-outcome",
+                  "equals": true
+                },
+                {
+                  "field": "earlier",
+                  "equals": true
+                }
+              ]
+            }
+          },
+          {
+            "field": "run",
+            "as": "recent-runs",
+            "reducer": "count",
+            "filter": {
+              "predicates": [
+                {
+                  "field": "timed-outcome",
+                  "equals": true
+                },
+                {
+                  "field": "earlier",
+                  "equals": false
+                }
+              ]
+            }
+          },
+          {
+            "field": "run",
+            "as": "earlier-success",
+            "reducer": "count",
+            "filter": {
+              "predicates": [
+                {
+                  "field": "timed-outcome",
+                  "equals": true
+                },
+                {
+                  "field": "earlier",
+                  "equals": true
+                },
+                {
+                  "field": "success",
+                  "equals": true
+                }
+              ]
+            }
+          },
+          {
+            "field": "run",
+            "as": "recent-success",
+            "reducer": "count",
+            "filter": {
+              "predicates": [
+                {
+                  "field": "timed-outcome",
+                  "equals": true
+                },
+                {
+                  "field": "earlier",
+                  "equals": false
+                },
+                {
+                  "field": "success",
+                  "equals": true
+                }
+              ]
+            }
+          },
+          {
+            "field": "adaptive-role",
+            "as": "live-receipts",
+            "reducer": "count"
+          },
+          {
+            "field": "run",
+            "as": "active-runs",
+            "reducer": "count",
+            "filter": {
+              "predicates": [
+                {
+                  "field": "active",
+                  "equals": true
+                }
+              ]
+            }
+          },
+          {
+            "field": "adaptive-steered",
+            "as": "compared-runs",
+            "reducer": "count",
+            "filter": {
+              "predicates": [
+                {
+                  "field": "active",
+                  "equals": true
+                }
+              ]
+            }
+          },
+          {
+            "field": "run",
+            "as": "steered-runs",
+            "reducer": "count",
+            "filter": {
+              "predicates": [
+                {
+                  "field": "adaptive-steered",
+                  "equals": true
+                }
+              ]
+            }
+          },
+          {
+            "field": "run",
+            "as": "recent-serves",
+            "reducer": "count",
+            "filter": {
+              "predicates": [
+                {
+                  "field": "latest-ten",
+                  "equals": true
+                },
+                {
+                  "field": "no-receipt",
+                  "equals": false
+                },
+                {
+                  "field": "stable-serve",
+                  "equals": true
+                }
+              ]
+            }
+          },
+          {
+            "field": "adaptive-incumbent",
+            "as": "one-incumbent",
+            "reducer": "unique",
+            "filter": {
+              "predicates": [
+                {
+                  "field": "latest-ten",
+                  "equals": true
+                },
+                {
+                  "field": "no-receipt",
+                  "equals": false
+                }
+              ]
+            }
+          },
+          {
+            "field": "adaptive-cohort",
+            "as": "one-cohort",
+            "reducer": "unique",
+            "filter": {
+              "predicates": [
+                {
+                  "field": "latest-ten",
+                  "equals": true
+                },
+                {
+                  "field": "no-receipt",
+                  "equals": false
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "routing-workflow-comparisons",
+      "from": "routing-health-totals",
+      "subject": "Comparable workflow costs, outcomes and live decisions.",
+      "objective": "Keep missing or small samples distinct from measured zero.",
+      "acceptance": "Do not mix ratios across baselines. Use exact cross-products for the ten percentage point boundary.",
+      "filter": {
+        "predicates": [
+          {
+            "field": "routed-runs",
+            "gte": 1
+          }
+        ]
+      },
+      "compute": [
+        {
+          "as": "has-cost",
+          "function": "greater-than",
+          "args": [
+            {
+              "field": "complete-runs"
+            },
+            {
+              "value": 0
+            }
+          ]
+        },
+        {
+          "as": "spend",
+          "function": "if",
+          "args": [
+            {
+              "field": "has-cost"
+            },
+            {
+              "field": "raw-spend"
+            },
+            {
+              "value": null
+            }
+          ]
+        },
+        {
+          "as": "enough-known",
+          "function": "greater-than",
+          "args": [
+            {
+              "field": "known-outcomes"
+            },
+            {
+              "value": 9
+            }
+          ]
+        },
+        {
+          "as": "observed-success",
+          "function": "quotient",
+          "args": [
+            {
+              "field": "successes"
+            },
+            {
+              "field": "known-outcomes"
+            }
+          ]
+        },
+        {
+          "as": "success-label",
+          "function": "format-percent",
+          "args": [
+            {
+              "field": "observed-success"
+            }
+          ]
+        },
+        {
+          "as": "success-percent",
+          "function": "if",
+          "args": [
+            {
+              "field": "enough-known"
+            },
+            {
+              "field": "success-label"
+            },
+            {
+              "value": "Not enough data"
+            }
+          ]
+        },
+        {
+          "as": "enough-pairs",
+          "function": "greater-than",
+          "args": [
+            {
+              "field": "paired-runs"
+            },
+            {
+              "value": 9
+            }
+          ]
+        },
+        {
+          "as": "enough-cost",
+          "function": "greater-than",
+          "args": [
+            {
+              "field": "complete-runs"
+            },
+            {
+              "value": 9
+            }
+          ]
+        },
+        {
+          "as": "average-cost",
+          "function": "quotient",
+          "args": [
+            {
+              "field": "spend"
+            },
+            {
+              "field": "complete-runs"
+            }
+          ]
+        },
+        {
+          "as": "cost-per-run",
+          "function": "if",
+          "args": [
+            {
+              "field": "enough-cost"
+            },
+            {
+              "field": "average-cost"
+            },
+            {
+              "value": null
+            }
+          ]
+        },
+        {
+          "as": "ready",
+          "function": "if",
+          "args": [
+            {
+              "field": "enough-known"
+            },
+            {
+              "field": "enough-cost"
+            },
+            {
+              "value": false
+            }
+          ]
+        },
+        {
+          "as": "excess",
+          "function": "difference",
+          "args": [
+            {
+              "field": "observed-total"
+            },
+            {
+              "field": "baseline-total"
+            }
+          ]
+        },
+        {
+          "as": "positive-excess",
+          "function": "greater-than",
+          "args": [
+            {
+              "field": "excess"
+            },
+            {
+              "value": 0
+            }
+          ]
+        },
+        {
+          "as": "over-budget",
+          "function": "if",
+          "args": [
+            {
+              "field": "enough-pairs"
+            },
+            {
+              "field": "positive-excess"
+            },
+            {
+              "value": false
+            }
+          ]
+        },
+        {
+          "as": "mixed",
+          "function": "equals-any",
+          "args": [
+            {
+              "field": "one-baseline"
+            },
+            {
+              "value": null
+            }
+          ]
+        },
+        {
+          "as": "ratio",
+          "function": "quotient",
+          "args": [
+            {
+              "field": "observed-total"
+            },
+            {
+              "field": "baseline-total"
+            }
+          ]
+        },
+        {
+          "as": "ratio-percent",
+          "function": "format-percent",
+          "args": [
+            {
+              "field": "ratio"
+            }
+          ]
+        },
+        {
+          "as": "versus",
+          "function": "concat",
+          "args": [
+            {
+              "field": "ratio-percent"
+            },
+            {
+              "value": " of "
+            },
+            {
+              "field": "one-baseline"
+            }
+          ]
+        },
+        {
+          "as": "mixed-label",
+          "function": "concat",
+          "args": [
+            {
+              "value": "Mixed baselines ("
+            },
+            {
+              "field": "baseline-names"
+            },
+            {
+              "value": ")"
+            }
+          ]
+        },
+        {
+          "as": "sparse-label",
+          "function": "concat",
+          "args": [
+            {
+              "value": "Not enough data ("
+            },
+            {
+              "field": "paired-runs"
+            },
+            {
+              "value": "/"
+            },
+            {
+              "field": "routed-runs"
+            },
+            {
+              "value": " baselined)"
+            }
+          ]
+        },
+        {
+          "as": "comparison",
+          "function": "if",
+          "args": [
+            {
+              "field": "mixed"
+            },
+            {
+              "field": "mixed-label"
+            },
+            {
+              "field": "versus"
+            }
+          ]
+        },
+        {
+          "as": "baseline-comparison",
+          "function": "if",
+          "args": [
+            {
+              "field": "enough-pairs"
+            },
+            {
+              "field": "comparison"
+            },
+            {
+              "field": "sparse-label"
+            }
+          ]
+        },
+        {
+          "as": "trend-assessed",
+          "function": "greater-than",
+          "args": [
+            {
+              "field": "earlier-runs"
+            },
+            {
+              "value": 9
+            }
+          ]
+        },
+        {
+          "as": "earlier-product",
+          "function": "product",
+          "args": [
+            {
+              "field": "earlier-success"
+            },
+            {
+              "field": "recent-runs"
+            }
+          ]
+        },
+        {
+          "as": "recent-product",
+          "function": "product",
+          "args": [
+            {
+              "field": "recent-success"
+            },
+            {
+              "field": "earlier-runs"
+            }
+          ]
+        },
+        {
+          "as": "success-gap",
+          "function": "difference",
+          "args": [
+            {
+              "field": "earlier-product"
+            },
+            {
+              "field": "recent-product"
+            }
+          ]
+        },
+        {
+          "as": "tenfold-gap",
+          "function": "product",
+          "args": [
+            {
+              "field": "success-gap"
+            },
+            {
+              "value": 10
+            }
+          ]
+        },
+        {
+          "as": "half-product",
+          "function": "product",
+          "args": [
+            {
+              "field": "earlier-runs"
+            },
+            {
+              "field": "recent-runs"
+            }
+          ]
+        },
+        {
+          "as": "within-threshold",
+          "function": "greater-than",
+          "args": [
+            {
+              "field": "half-product"
+            },
+            {
+              "field": "tenfold-gap"
+            }
+          ]
+        },
+        {
+          "as": "success-dropped",
+          "function": "if",
+          "args": [
+            {
+              "field": "within-threshold"
+            },
+            {
+              "value": false
+            },
+            {
+              "field": "trend-assessed"
+            }
+          ]
+        },
+        {
+          "as": "no-adaptive",
+          "function": "equals-any",
+          "args": [
+            {
+              "field": "live-receipts"
+            },
+            {
+              "value": 0
+            }
+          ]
+        },
+        {
+          "as": "enough-active",
+          "function": "greater-than",
+          "args": [
+            {
+              "field": "active-runs"
+            },
+            {
+              "value": 9
+            }
+          ]
+        },
+        {
+          "as": "enough-comparisons",
+          "function": "greater-than",
+          "args": [
+            {
+              "field": "compared-runs"
+            },
+            {
+              "value": 9
+            }
+          ]
+        },
+        {
+          "as": "steered",
+          "function": "greater-than",
+          "args": [
+            {
+              "field": "steered-runs"
+            },
+            {
+              "value": 0
+            }
+          ]
+        },
+        {
+          "as": "kept",
+          "function": "if",
+          "args": [
+            {
+              "field": "steered"
+            },
+            {
+              "value": false
+            },
+            {
+              "field": "enough-comparisons"
+            }
+          ]
+        },
+        {
+          "as": "all-serving",
+          "function": "equals-any",
+          "args": [
+            {
+              "field": "recent-serves"
+            },
+            {
+              "value": 10
+            }
+          ]
+        },
+        {
+          "as": "no-common-model",
+          "function": "equals-any",
+          "args": [
+            {
+              "field": "one-incumbent"
+            },
+            {
+              "value": null
+            }
+          ]
+        },
+        {
+          "as": "no-common-cohort",
+          "function": "equals-any",
+          "args": [
+            {
+              "field": "one-cohort"
+            },
+            {
+              "value": null
+            }
+          ]
+        },
+        {
+          "as": "same-incumbent",
+          "function": "if",
+          "args": [
+            {
+              "field": "no-common-model"
+            },
+            {
+              "value": false
+            },
+            {
+              "field": "all-serving"
+            }
+          ]
+        },
+        {
+          "as": "settled",
+          "function": "if",
+          "args": [
+            {
+              "field": "no-common-cohort"
+            },
+            {
+              "value": false
+            },
+            {
+              "field": "same-incumbent"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "routing-health",
+      "from": "routing-workflow-comparisons",
+      "subject": "Workflows ranked by adverse impact, spend, then sample size.",
+      "objective": "Prioritize cost overruns and success drops, then inspect the latest run.",
+      "acceptance": "Any steering vetoes a static pick. Settled requires ten recent incumbent decisions in the same cohort.",
+      "joins": [
+        {
+          "source": "routing-latest-run",
+          "type": "left",
+          "on": [
+            {
+              "left": "full-repository",
+              "right": "full-repository"
+            },
+            {
+              "left": "workflow",
+              "right": "workflow"
+            }
+          ],
+          "fields": [
+            {
+              "field": "routing-dashboard-link",
+              "as": "routing-dashboard-link"
+            }
+          ]
+        },
+        {
+          "source": "routing-top-picks",
+          "type": "left",
+          "on": [
+            {
+              "left": "full-repository",
+              "right": "full-repository"
+            },
+            {
+              "left": "workflow",
+              "right": "workflow"
+            }
+          ],
+          "fields": [
+            {
+              "field": "pick-model",
+              "as": "pick-model"
+            }
+          ]
+        }
+      ],
+      "compute": [
+        {
+          "as": "top-model",
+          "function": "coalesce",
+          "args": [
+            {
+              "field": "pick-model"
+            },
+            {
+              "value": "Not enough data"
+            }
+          ]
+        },
+        {
+          "as": "settled-label",
+          "function": "concat",
+          "args": [
+            {
+              "value": "Settled on "
+            },
+            {
+              "field": "one-incumbent"
+            }
+          ]
+        },
+        {
+          "as": "learning",
+          "function": "if",
+          "args": [
+            {
+              "field": "settled"
+            },
+            {
+              "field": "settled-label"
+            },
+            {
+              "value": "Still testing"
+            }
+          ]
+        },
+        {
+          "as": "active-state",
+          "function": "if",
+          "args": [
+            {
+              "field": "kept"
+            },
+            {
+              "value": "Kept the static pick"
+            },
+            {
+              "field": "learning"
+            }
+          ]
+        },
+        {
+          "as": "receipt-state",
+          "function": "if",
+          "args": [
+            {
+              "field": "enough-active"
+            },
+            {
+              "field": "active-state"
+            },
+            {
+              "value": "Not enough data"
+            }
+          ]
+        },
+        {
+          "as": "adaptive-state",
+          "function": "if",
+          "args": [
+            {
+              "field": "no-adaptive"
+            },
+            {
+              "value": "No adaptive receipts"
+            },
+            {
+              "field": "receipt-state"
+            }
+          ]
+        },
+        {
+          "as": "adaptive-link",
+          "function": "link",
+          "args": [
+            {
+              "value": "https://github.com/githubnext/gh-aw-router-training/tree/main/router-rollout"
+            },
+            {
+              "field": "adaptive-state"
+            }
+          ]
+        },
+        {
+          "as": "cost-ok",
+          "function": "if",
+          "args": [
+            {
+              "field": "trend-assessed"
+            },
+            {
+              "value": "OK"
+            },
+            {
+              "value": "Cost OK (trend unassessed)"
+            }
+          ]
+        },
+        {
+          "as": "paired-status",
+          "function": "if",
+          "args": [
+            {
+              "field": "enough-pairs"
+            },
+            {
+              "field": "cost-ok"
+            },
+            {
+              "value": "No baseline"
+            }
+          ]
+        },
+        {
+          "as": "sample-status",
+          "function": "if",
+          "args": [
+            {
+              "field": "ready"
+            },
+            {
+              "field": "paired-status"
+            },
+            {
+              "value": "Not enough data"
+            }
+          ]
+        },
+        {
+          "as": "trend-status",
+          "function": "if",
+          "args": [
+            {
+              "field": "success-dropped"
+            },
+            {
+              "value": "Success dropped"
+            },
+            {
+              "field": "sample-status"
+            }
+          ]
+        },
+        {
+          "as": "cost-warning",
+          "function": "if",
+          "args": [
+            {
+              "field": "success-dropped"
+            },
+            {
+              "value": "Cost & success"
+            },
+            {
+              "value": "Cost above baseline"
+            }
+          ]
+        },
+        {
+          "as": "flag",
+          "function": "if",
+          "args": [
+            {
+              "field": "over-budget"
+            },
+            {
+              "field": "cost-warning"
+            },
+            {
+              "field": "trend-status"
+            }
+          ]
+        },
+        {
+          "as": "flagged",
+          "function": "if",
+          "args": [
+            {
+              "field": "over-budget"
+            },
+            {
+              "value": true
+            },
+            {
+              "field": "success-dropped"
+            }
+          ]
+        },
+        {
+          "as": "ranked",
+          "function": "if",
+          "args": [
+            {
+              "field": "flagged"
+            },
+            {
+              "value": true
+            },
+            {
+              "field": "ready"
+            }
+          ]
+        },
+        {
+          "as": "impact",
+          "function": "if",
+          "args": [
+            {
+              "field": "over-budget"
+            },
+            {
+              "field": "excess"
+            },
+            {
+              "field": "spend"
+            }
+          ]
+        },
+        {
+          "as": "priority",
+          "function": "if",
+          "args": [
+            {
+              "field": "ranked"
+            },
+            {
+              "field": "impact"
+            },
+            {
+              "field": "routed-runs"
+            }
+          ]
+        }
+      ],
+      "select": [
+        {
+          "field": "full-repository"
+        },
+        {
+          "field": "workflow"
+        },
+        {
+          "field": "routed-runs"
+        },
+        {
+          "field": "cost-per-run"
+        },
+        {
+          "field": "baseline-comparison"
+        },
+        {
+          "field": "success-percent"
+        },
+        {
+          "field": "top-model"
+        },
+        {
+          "field": "adaptive-state"
+        },
+        {
+          "field": "adaptive-link"
+        },
+        {
+          "field": "flag"
+        },
+        {
+          "field": "routing-dashboard-link"
+        },
+        {
+          "field": "paired-runs"
+        },
+        {
+          "field": "successes"
+        },
+        {
+          "field": "known-outcomes"
+        },
+        {
+          "field": "flagged"
+        },
+        {
+          "field": "ranked"
+        },
+        {
+          "field": "priority"
+        }
+      ],
+      "order-by": [
+        {
+          "field": "flagged",
+          "direction": "desc"
+        },
+        {
+          "field": "ranked",
+          "direction": "desc"
+        },
+        {
+          "field": "priority",
           "direction": "desc"
         },
         {
@@ -5020,45 +7043,14 @@
       ]
     },
     {
-      "name": "routing-weekly-models",
+      "name": "routing-paths",
       "from": "routing-runs",
-      "subject": "Count proxy-selected runs by UTC ISO week and picked model.",
-      "objective": "Show what the router chooses over time.",
-      "acceptance": "Only selected runs with a known pick model and a recorded run clock contribute; an unrecorded effort does not exclude a run.",
-      "filter": {
-        "predicates": [
-          {
-            "field": "routing-state",
-            "equals": "selected"
-          },
-          {
-            "field": "unknown-pick-model",
-            "equals": false
-          },
-          {
-            "field": "run-clock",
-            "gte": 0
-          }
-        ]
-      },
-      "compute": [
-        {
-          "as": "week",
-          "function": "date-bucket",
-          "args": [
-            {
-              "field": "observed-at"
-            },
-            {
-              "value": "week"
-            }
-          ]
-        }
-      ],
+      "subject": "Selection paths across all identified runs.",
+      "objective": "Compare routed choices with fallback, pinned and unresolved selections.",
+      "acceptance": "Each identified run contributes to exactly one path, whether or not it has cost evidence.",
       "aggregate": {
         "by": [
-          "week",
-          "pick-model"
+          "selection-path"
         ],
         "values": [
           {
@@ -5070,202 +7062,11 @@
       },
       "order-by": [
         {
-          "field": "week",
-          "direction": "asc"
+          "field": "runs",
+          "direction": "desc"
         },
         {
-          "field": "pick-model",
-          "direction": "asc"
-        }
-      ]
-    },
-    {
-      "name": "routing-weekly-paired-totals",
-      "from": "routing-runs",
-      "subject": "Weekly paired complete main-request costs by baseline model.",
-      "objective": "Compare routing cost trends with each named baseline using identical main-request populations.",
-      "acceptance": "Only timed runs with complete positive baseline estimates and matching known main-request costs contribute to both medians.",
-      "filter": {
-        "predicates": [
-          {
-            "field": "paired",
-            "equals": true
-          },
-          {
-            "field": "run-clock",
-            "gte": 0
-          }
-        ]
-      },
-      "compute": [
-        {
-          "as": "week",
-          "function": "date-bucket",
-          "args": [
-            {
-              "field": "observed-at"
-            },
-            {
-              "value": "week"
-            }
-          ]
-        }
-      ],
-      "aggregate": {
-        "by": [
-          "week",
-          "baseline-model"
-        ],
-        "values": [
-          {
-            "field": "run",
-            "as": "complete-runs",
-            "reducer": "count"
-          },
-          {
-            "field": "paired-main-aic",
-            "as": "observed-main-median",
-            "reducer": "median"
-          },
-          {
-            "field": "paired-baseline-aic",
-            "as": "baseline-estimate-median",
-            "reducer": "median"
-          }
-        ]
-      }
-    },
-    {
-      "name": "routing-weekly-paired-cost",
-      "from": "routing-weekly-paired-totals",
-      "subject": "Paired main-request samples that meet the chosen evidence floor.",
-      "objective": "Avoid changing routing policy based on insufficient paired evidence.",
-      "acceptance": "Observed and estimated series share the same complete-run count and configurable minimum sample.",
-      "parameters": [
-        {
-          "name": "minimum-sample",
-          "type": "number"
-        }
-      ],
-      "compute": [
-        {
-          "as": "sample-floor",
-          "function": "difference",
-          "args": [
-            {
-              "value": 10
-            },
-            {
-              "value": 1
-            }
-          ]
-        },
-        {
-          "as": "enough-samples",
-          "function": "greater-than",
-          "args": [
-            {
-              "field": "complete-runs"
-            },
-            {
-              "field": "sample-floor"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "routing-weekly-main-observed",
-      "from": "routing-weekly-paired-cost",
-      "subject": "Observed main-request AIC for the same eligible runs as each baseline.",
-      "objective": "Identify weeks when routed main-request costs exceed the matching baseline estimate.",
-      "acceptance": "Observed medians exclude classifier and sub-agent costs and remain unknown below the paired sample floor.",
-      "compute": [
-        {
-          "as": "cost-series",
-          "function": "concat",
-          "args": [
-            {
-              "value": "Main requests observed (baseline: "
-            },
-            {
-              "field": "baseline-model"
-            },
-            {
-              "value": ")"
-            }
-          ]
-        },
-        {
-          "as": "median-aic",
-          "function": "if",
-          "args": [
-            {
-              "field": "enough-samples"
-            },
-            {
-              "field": "observed-main-median"
-            },
-            {
-              "value": null
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "routing-weekly-baseline-estimate",
-      "from": "routing-weekly-paired-cost",
-      "subject": "Explicitly estimated baseline AIC for paired main-agent requests.",
-      "objective": "Show the named counterfactual against which owners can assess routing goal or mode.",
-      "acceptance": "The series is labelled estimated, separates baseline models and uses exactly the observed series' eligible runs.",
-      "compute": [
-        {
-          "as": "cost-series",
-          "function": "concat",
-          "args": [
-            {
-              "value": "Baseline estimate (estimated, main requests): "
-            },
-            {
-              "field": "baseline-model"
-            }
-          ]
-        },
-        {
-          "as": "median-aic",
-          "function": "if",
-          "args": [
-            {
-              "field": "enough-samples"
-            },
-            {
-              "field": "baseline-estimate-median"
-            },
-            {
-              "value": null
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "routing-weekly-cost",
-      "from": "routing-weekly-accounting-cost",
-      "union": [
-        "routing-weekly-main-observed",
-        "routing-weekly-baseline-estimate"
-      ],
-      "subject": "Compare the same main-agent requests to an explicitly estimated baseline.",
-      "objective": "Change routing goal or mode when paired observed cost exceeds the named baseline.",
-      "acceptance": "Keep agent-phase accounting separate, baseline models distinct and sparse weeks as gaps.",
-      "order-by": [
-        {
-          "field": "week",
-          "direction": "asc"
-        },
-        {
-          "field": "cost-series",
+          "field": "selection-path",
           "direction": "asc"
         }
       ]
@@ -6419,108 +8220,11 @@
       }
     },
     {
-      "name": "routing-adaptive-observations",
-      "from": "audits",
-      "subject": "Read AWF adaptive routing receipts, including the legacy event name.",
-      "objective": "Keep adaptive state out of the shared routing session evidence and its views.",
-      "acceptance": "Only firewall-written receipts reach Audit; costs and free-form payloads are never retained.",
-      "filter": {
-        "predicates": [
-          {
-            "field": "event-type",
-            "in": [
-              "firewall.adaptive_routing",
-              "firewall.routing_learning"
-            ]
-          }
-        ]
-      },
-      "compute": [
-        {
-          "as": "routing-run-key",
-          "function": "concat",
-          "args": [
-            {
-              "field": "organization"
-            },
-            {
-              "value": "/"
-            },
-            {
-              "field": "repository"
-            },
-            {
-              "value": ":"
-            },
-            {
-              "field": "run"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "routing-ordered-adaptive-receipts",
-      "from": "routing-adaptive-observations",
-      "subject": "Order adaptive receipts within the latest session attempt.",
-      "objective": "Use the final receipt by recorded clock and file order.",
-      "acceptance": "Earlier attempts never contribute adaptive state.",
-      "joins": [
-        {
-          "source": "routing-latest-sessions",
-          "type": "inner",
-          "on": [
-            {
-              "left": "routing-run-key",
-              "right": "routing-run-key"
-            },
-            {
-              "left": "run-attempt",
-              "right": "run-attempt"
-            }
-          ],
-          "fields": []
-        }
-      ],
-      "window": [
-        {
-          "operation": "row-number",
-          "field": "source-sequence",
-          "as": "adaptive-position",
-          "groupby": [
-            "routing-run-key"
-          ],
-          "order-by": [
-            {
-              "field": "event-timestamp",
-              "direction": "desc"
-            },
-            {
-              "field": "source-sequence",
-              "direction": "desc"
-            }
-          ]
-        }
-      ]
-    },
-    {
       "name": "routing-adaptive-receipts",
-      "from": "routing-ordered-adaptive-receipts",
+      "from": "routing-live-receipts",
       "subject": "Summarize the final live adaptive routing receipt per run.",
       "objective": "Let overview views report adaptive roles, incumbents, steering and cohorts without per-request rows.",
       "acceptance": "Observe-mode and absent receipts stay empty; a live receipt without a known role is unknown; missing operands stay unknown.",
-      "filter": {
-        "predicates": [
-          {
-            "field": "adaptive-position",
-            "equals": 1
-          },
-          {
-            "field": "routing-adaptive-mode",
-            "equals": "live"
-          }
-        ]
-      },
       "compute": [
         {
           "as": "known-adaptive-role",

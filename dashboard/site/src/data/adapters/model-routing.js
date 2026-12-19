@@ -22,6 +22,11 @@ function identifier(value) {
 }
 
 /** @param {unknown} value */
+function adaptiveGeneration(value) {
+  return typeof value === 'string' && /^[0-9a-f]{64}:[0-9a-f]{64}$/.test(value) ? value : identifier(value);
+}
+
+/** @param {unknown} value */
 function model(value) {
   return identifier(value)?.split('/').at(-1);
 }
@@ -166,7 +171,7 @@ export function routingMetadata(type, data) {
     const incumbent = object(data.incumbent);
     return [{ fields: clean({
       routingAdaptiveMode: identifier(data.mode), routingAdaptiveScope: identifier(data.scope),
-      routingAdaptiveGeneration: identifier(data.generation), routingAdaptiveRole: identifier(data.role),
+      routingAdaptiveGeneration: adaptiveGeneration(data.generation), routingAdaptiveRole: identifier(data.role),
       routingAdaptiveSelected: pair(data.selected), routingAdaptiveOrdinary: pair(data.ordinary),
       routingAdaptiveIncumbentBefore: pair(incumbent.before), routingAdaptiveIncumbentAfter: pair(incumbent.after),
       routingAdaptiveReason: identifier(data.reason)

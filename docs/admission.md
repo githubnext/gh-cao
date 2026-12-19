@@ -207,7 +207,7 @@ for launch commands, staging behavior, and the local-origin limitation.
 
 `workflow_dispatch` authenticates the caller as the GitHub App bot that holds the write-App credential. Allowlisting that bot preserves safe-output worker dispatches, but its login alone is not cryptographic proof of a particular orchestrator run, App installation, or dispatch envelope: a holder of the same App credential can submit equivalent workflow-dispatch inputs directly.
 
-For non-debug campaign workers, admission and precompute also verify the
+For non-debug dispatched campaign workers, admission and precompute also verify the
 dispatch against the control repository's Actions run and its
 `cao-control-precompute` artifact. They require the matching campaign run and
 attempt, one unexpired artifact bound to that run and commit whose contents

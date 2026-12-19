@@ -160,7 +160,7 @@ func (d RepositoryDiscovery) Run(ctx context.Context) {
 		if _, err := d.refresh(ctx, false); err != nil && ctx.Err() == nil {
 			eventsLog.Printf("repository list refresh failed")
 			if d.Queue.Metrics != nil {
-				if metricErr := d.Queue.Metrics.RecordIngestionHealthEvent(ctx, "failure", "repository-discovery", time.Now().UTC()); metricErr != nil {
+				if metricErr := d.Queue.Metrics.RecordIngestionHealthEvent(ctx, "failure", "collection", time.Now().UTC()); metricErr != nil {
 					eventsLog.Printf("repository list refresh failure metric failed")
 				}
 			}

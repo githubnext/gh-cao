@@ -5,28 +5,6 @@ intent: Detect material documentation-routing defects by measuring whether repre
 on:
   bots: ["github-actions[bot]", "cao-githubnext-gh-aw-cao-write[bot]"]
   workflow_dispatch:
-    inputs:
-      target_repo:
-        required: true
-        type: string
-      safe_output_repo:
-        required: true
-        type: string
-      max_repos:
-        type: number
-      rollout_percent:
-        type: number
-      safe_output_mode:
-        required: true
-        type: string
-      correlation_id:
-        type: string
-      central_repo:
-        type: string
-      control_plane_run_url:
-        type: string
-      batch_label:
-        type: string
   skip-if-match: 'is:pr is:open "gh-aw-workflow-id: self-care-documentation-discoverability" in:body'
   permissions:
     contents: read
@@ -38,15 +16,13 @@ checkout:
   current: true
 
 env:
-  GH_AW_SAFE_OUTPUT_MODE: ${{ inputs.safe_output_mode || 'review' }}
-  REVIEW_OUTPUT_REPO: ${{ inputs.safe_output_repo || github.repository }}
-  SAFE_OUTPUT_REPO: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}
-  TARGET_REPO: ${{ inputs.target_repo || '' }}
+  SAFE_OUTPUT_REPO: ${{ github.repository }}
+  TARGET_REPO: ${{ github.repository }}
 
 jobs:
   pre-activation:
     outputs:
-      cao_authorized: ${{ steps.cao_admission.outputs.authorized == 'true' && steps.cao_precompute.outputs.authorized == 'true' }}
+      cao_authorized: ${{ steps.cao_admission.outputs.authorized == 'true' && steps.cao_precompute.outputs.authorized == 'true' && steps.cao_precompute.outputs.safe_output_mode == 'live' }}
       cao_reason: ${{ steps.cao_precompute.outputs.reason || steps.cao_admission.outputs.reason }}
 
 if: needs.pre_activation.outputs.cao_authorized == 'true'
@@ -58,7 +34,7 @@ imports:
       role: worker
       worker: documentation-discoverability
       self_campaign: true
-      read_repository: ${{ inputs.target_repo }}
+      read_repository: ${{ github.repository }}
       read_actions: read
       read_contents: read
       read_issues: read
@@ -76,12 +52,11 @@ max-daily-ai-credits: -1
 timeout-minutes: 30
 
 tracker-id: self-care-documentation-discoverability
-run-name: "SelfCare documentation discoverability · ${{ inputs.target_repo }} · ${{ inputs.safe_output_mode || 'review' }}"
 
 concurrency:
-  group: "${{ github.workflow }}-${{ inputs.target_repo }}"
+  group: "${{ github.workflow }}"
   job-discriminator: ${{ github.run_id }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 runtimes:
   node:
@@ -94,6 +69,10 @@ network:
     - node
 
 tools:
+  work-queue:
+    require-assignment: true
+    worker: true
+    allow-submit: false
   github:
     mode: gh-proxy
     min-integrity: approved
@@ -106,7 +85,7 @@ safe-outputs:
     - githubnext.github.io
     - github.com
   create-issue:
-    target-repo: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}
+    target-repo: ${{ github.repository }}
     title-prefix: "[self-care:documentation-discoverability] "
     labels: [self-care, self-care:documentation-discoverability]
     deduplicate-by-title: true
@@ -114,13 +93,13 @@ safe-outputs:
     expires: 14d
   update-issue:
     target: "*"
-    target-repo: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}
+    target-repo: ${{ github.repository }}
     required-title-prefix: "[self-care:documentation-discoverability] "
     body: true
     max: 1
   close-issue:
     target: "*"
-    target-repo: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}
+    target-repo: ${{ github.repository }}
     required-title-prefix: "[self-care:documentation-discoverability] "
     required-labels: [self-care:documentation-discoverability]
     state-reason: completed
@@ -128,7 +107,6 @@ safe-outputs:
 
 pre-agent-steps:
   - name: Fetch public agent documentation entry points
-    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
     env:
       AUDIT_DIR: /tmp/gh-aw/agent/documentation-discoverability
     run: |
@@ -297,12 +275,9 @@ and whose label is `self-care:documentation-discoverability`.
 Begin the issue body with a concise unheaded summary and
 `**Action:** Fix the listed authoritative routing defects and rerun this audit.`
 Then use `### Metrics`, `### Task results`, `### Required remediation`,
-`### Evidence`, and `### Control Plane`. Include one row per task, the public
+and `### Evidence`. Include one row per task, the public
 URL and all four digests, retrieval status, structured-resource validation,
-bounded fallback evidence, correlation ID
-`${{ inputs.correlation_id }}`, central repository
-`${{ inputs.central_repo }}`, and control-plane run
-`${{ inputs.control_plane_run_url }}`. Do not include secrets, raw repository
+and bounded fallback evidence. Do not include secrets, raw repository
 records, or unrelated findings.
 
 {{#runtime-import? .github/cao/self-care.md}}

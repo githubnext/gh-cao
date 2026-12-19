@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -200,10 +201,19 @@ func TestOperatorActionsUseScopedDurableQueueAndNativeAdapter(t *testing.T) {
 		_, _ = w.Write([]byte("{\"stream\":\"stdout\",\"data\":\"maintenance ready\\n\"}\n{\"complete\":true,\"exitCode\":0}\n"))
 	}))
 	defer adapter.Close()
+	repositories := make([]string, 1, 102)
+	repositories[0] = "octo/control"
+	for i := range 100 {
+		repositories = append(repositories, fmt.Sprintf("octo/target-%d", i))
+	}
 	app.config.OperatorActions = &LocalOperatorConfig{
 		AdapterURL:      adapter.URL + adapterPrefix,
-		OperatorActions: &LocalOperatorActionsConfig{Repositories: []string{"octo/control"}},
+		OperatorActions: &LocalOperatorActionsConfig{Repositories: append(repositories, "octo/extra")},
 	}
+	if err := app.enableOperatorActions(t.Context()); err == nil || !strings.Contains(err.Error(), "bounded exact repository scope") {
+		t.Fatalf("oversized operator scope: %v", err)
+	}
+	app.config.OperatorActions.OperatorActions.Repositories = repositories
 	document := `{"dashboard":{"cli-actions":[
 		{"id":"upgrade-repository","command":"gh aw upgrade --repo {{repository}}","arguments":[{"id":"create-pull-request","flag":"--create-pull-request","default":true}]},
 		{"id":"dispatch","command":"gh workflow run agent.yml --repo {{repository}}"}

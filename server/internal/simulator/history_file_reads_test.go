@@ -4,14 +4,13 @@ import (
 	"bytes"
 	"encoding/json"
 	"math"
-	"slices"
 	"strings"
 	"testing"
 )
 
 func TestHistoryFileReadLabelsInSession(t *testing.T) {
 	scenario := Scenario{Seed: 42, History: &History{Days: 10, RunsPerDay: 100, AsOf: "2026-12-10T00:00:00Z"}}
-	var counts, opportunities []int
+	var all, small []historyFileReadSample
 	replayed := false
 	for repo := range 8 {
 		for offset := range 1000 {
@@ -81,62 +80,79 @@ func TestHistoryFileReadLabelsInSession(t *testing.T) {
 				}
 				replayed = true
 			}
-			counts = append(counts, reads)
-			opportunities = append(opportunities, slots)
-		}
-	}
-	if len(counts) < 4000 {
-		t.Fatalf("insufficient successful traces: %d", len(counts))
-	}
-	quantiles := func(sample []int) (out [5]int) {
-		slices.Sort(sample)
-		for i, p := range [...]int{5, 25, 50, 75, 95} {
-			out[i] = sample[(len(sample)*p+99)/100-1]
-		}
-		return out
-	}
-	got := quantiles(counts)
-	t.Logf("n=%d; p5/p25/p50/p75/p95: file reads=%v, non-shell local slots=%v", len(counts), got, quantiles(opportunities))
-	// Use the fitted label model conditional on the actual slot counts. A
-	// capacity change can legitimately move the marginal file-read quantiles
-	// without changing the binomial/beta-binomial labeling behavior.
-	masses := make([]float64, opportunities[len(opportunities)-1]+1)
-	for i := 0; i < len(opportunities); {
-		n := opportunities[i]
-		j := i + 1
-		for j < len(opportunities) && opportunities[j] == n {
-			j++
-		}
-		for reads, mass := range historyFileReadMass(n) {
-			masses[reads] += float64(j-i) * mass
-		}
-		i = j
-	}
-	for _, q := range []struct{ p, got int }{{50, got[2]}, {95, got[4]}} {
-		var cumulative float64
-		for want, mass := range masses {
-			cumulative += mass
-			if cumulative >= float64(q.p)*float64(len(counts))/100 {
-				if math.Abs(float64(q.got-want)) > 0.15*float64(want) {
-					t.Errorf("file reads p%d=%d, want %d within 15%%", q.p, q.got, want)
-				}
-				break
+			sample := historyFileReadSample{reads: reads, slots: slots}
+			all = append(all, sample)
+			if slots > 0 && slots <= 10 {
+				small = append(small, sample)
 			}
 		}
+	}
+	if !replayed || len(all) < 4000 || len(small) < 2000 {
+		t.Fatalf("insufficient successful traces: %d overall, %d small, replayed=%t", len(all), len(small), replayed)
+	}
+	t.Run("all", func(t *testing.T) { assertHistoryFileReadFit(t, all) })
+	t.Run("one_to_ten_slots", func(t *testing.T) { assertHistoryFileReadFit(t, small) })
+}
+
+type historyFileReadSample struct{ reads, slots int }
+
+func assertHistoryFileReadFit(t *testing.T, samples []historyFileReadSample) {
+	t.Helper()
+	var maxSlots int
+	for _, sample := range samples {
+		maxSlots = max(maxSlots, sample.slots)
+	}
+	// Compare the emitted count distribution to the fitted model at the same
+	// slot exposures. A change in slot capacity can shift raw quantiles.
+	observed, expected := make([]float64, maxSlots+1), make([]float64, maxSlots+1)
+	slotCounts := make([]int, maxSlots+1)
+	for _, sample := range samples {
+		observed[sample.reads]++
+		slotCounts[sample.slots]++
+	}
+	for slots, count := range slotCounts {
+		if count == 0 {
+			continue
+		}
+		for reads, mass := range historyFileReadMass(slots) {
+			expected[reads] += float64(count) * mass
+		}
+	}
+	quantile := func(masses []float64, p int) int {
+		var cumulative float64
+		for reads, mass := range masses {
+			cumulative += mass
+			if cumulative >= float64(p*len(samples))/100 {
+				return reads
+			}
+		}
+		t.Fatalf("missing p%d in file-read distribution", p)
+		return 0
+	}
+	for _, p := range []int{50, 95} {
+		got, want := quantile(observed, p), quantile(expected, p)
+		t.Logf("n=%d; file reads p%d=%d, exposure-matched fit=%d", len(samples), p, got, want)
+		if math.Abs(float64(got-want)) > 0.15*float64(want) {
+			t.Errorf("file reads p%d=%d, want %d within 15%%", p, got, want)
+		}
+	}
+	if delta := math.Abs(observed[0]-expected[0]) / float64(len(samples)); delta > 0.025 {
+		t.Errorf("zero-read share differs from the fit by %.3f, want at most .025", delta)
 	}
 }
 
 // Enumerate the fitted count PMF instead of taking draws from the labeler
 // under test. Each step spreads probability over one more read or non-read.
 func historyFileReadMass(slots int) []float64 {
+	alpha, beta := 1.79, 1.36
+	if slots <= 10 {
+		alpha, beta = 0.77, 2.07
+	}
 	mass := make([]float64, slots+1)
 	mass[0] = 1
 	for seen := range slots {
 		for reads := seen; reads >= 0; reads-- {
-			p := 0.118
-			if slots > 6 {
-				p = (1.79 + float64(reads)) / (1.79 + 1.36 + float64(seen))
-			}
+			p := (alpha + float64(reads)) / (alpha + beta + float64(seen))
 			mass[reads+1] += mass[reads] * p
 			mass[reads] *= 1 - p
 		}

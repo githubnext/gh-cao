@@ -521,7 +521,7 @@ describe('campaign detail route', () => {
     expect(rendered.textContent).toContain('Campaign not found.');
   });
 
-  it('keeps a canonical campaign identity while workflow inventory is still loading', () => {
+  it('keeps a canonical campaign identity and an honest empty state while workflow inventory coverage is partial', () => {
     const loadingContext = context();
     const rendered = renderCampaignRouteVariant({
       ...loadingContext,
@@ -553,9 +553,10 @@ describe('campaign detail route', () => {
       description: 'Operational activity for the Dependabot campaign.',
       navigationPage: 'campaigns'
     });
-    expect(rendered.textContent).toContain('Loading campaign data...');
+    expect(rendered.textContent).toContain('No data has been collected for this campaign yet.');
+    expect(rendered.textContent).not.toContain('Loading campaign data...');
     expect(rendered.textContent).not.toContain('Campaign not found.');
-    expect(rendered.querySelector('[aria-busy="true"]')?.getAttribute('role')).toBe('status');
+    expect(rendered.querySelector('[aria-busy="true"]')).toBeNull();
   });
 
   it('distinguishes first load, database loading, and an empty ingested database', async () => {

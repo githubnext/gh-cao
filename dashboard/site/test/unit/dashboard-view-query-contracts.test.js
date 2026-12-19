@@ -308,19 +308,18 @@ describe('dashboard view query contracts', () => {
       experimental: true,
       pages: [
         'wizard',
-        'model-routing',
         'steering'
       ]
     }]);
   });
 
-  it('places the Cost page in the Data section', () => {
+  it('places Cost and Model routing in the Data section', () => {
     const page = dashboard.pages.find((/** @type {Record<string, unknown>} */ candidate) => candidate.id === 'cost');
     const dataSection = dashboard.navigation.find(
       (/** @type {Record<string, unknown>} */ section) => section.label === 'Data'
     );
 
-    expect(/** @type {Record<string, unknown> | undefined} */ (dataSection)?.pages).toContain('cost');
+    expect(dataSection.pages).toEqual(expect.arrayContaining(['cost', 'model-routing']));
     expect(page).toMatchObject({
       icon: 'credit-card'
     });

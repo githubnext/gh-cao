@@ -214,13 +214,13 @@ export const shellStyles = `.app-shell { height: 100vh; min-height: 0; display: 
 .nav-section-items { display: flex; flex-direction: column; gap: 2px; }
 .nav-section:not([open]) > .nav-section-items { display: none; }
 .primary-nav > .nav-section-bottom { min-height: max-content; flex: 0 0 auto; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border-muted); }
-.sidebar-collapsed .nav-section-bottom::before { content: attr(data-nav-section); display: block; overflow-wrap: anywhere; padding: 4px 0; color: var(--muted); font-size: .5625rem; font-weight: 700; letter-spacing: .08em; line-height: 1.1; text-align: center; text-transform: uppercase; }
+.sidebar-collapsed .nav-section-bottom::before { content: attr(data-nav-section); display: block; overflow-wrap: anywhere; padding: 4px 0; color: var(--muted); font-size: .75rem; font-weight: 700; letter-spacing: .08em; line-height: 1.1; text-align: center; text-transform: uppercase; }
 .primary-nav a, .nav-parent { min-height: 32px; display: flex; align-items: center; gap: 10px; position: relative; padding: 6px 8px; border-radius: 6px; color: var(--fg); font-weight: 500; text-decoration: none; transition: background-color 120ms ease, color 120ms ease; }
 .primary-nav :is(a, .nav-parent) > .octicon { color: var(--muted); }
 .primary-nav a:hover { background: var(--neutral-muted); }
 .primary-nav a[aria-current="page"] { background: var(--neutral-muted); font-weight: 600; }
 .primary-nav a[aria-current="page"]::before { content: ""; width: 3px; position: absolute; top: 5px; bottom: 5px; left: -16px; border-radius: 0 4px 4px 0; background: var(--accent); }
-.experimental-page-label { display: inline-flex; flex: none; align-items: center; justify-content: center; min-height: 18px; padding: 2px; border: 1px solid color-mix(in srgb, var(--attention) 45%, var(--border)); border-radius: 2em; background: var(--attention-muted); color: var(--attention); font-size: .625rem; font-weight: 600; line-height: 1; white-space: nowrap; }
+.experimental-page-label { display: inline-flex; flex: none; align-items: center; justify-content: center; min-height: 18px; padding: 2px; border: 1px solid color-mix(in srgb, var(--attention) 45%, var(--border)); border-radius: 2em; background: var(--attention-muted); color: var(--attention); font-size: .75rem; font-weight: 600; line-height: 1; white-space: nowrap; }
 .nav-item .experimental-page-label, .mobile-nav-item .experimental-page-label { margin-left: auto; }
 .org-sidebar :is([data-nav-page-id], [data-mobile-nav-page-id])[aria-disabled="true"] { color: var(--fg-muted); cursor: not-allowed; }
 .experimental-page-label .octicon { width: 12px; height: 12px; flex: 0 0 12px; color: inherit; }

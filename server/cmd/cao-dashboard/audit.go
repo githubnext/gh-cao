@@ -144,18 +144,28 @@ func exportAudit(ctx context.Context, store operational.AuditLog, filter operati
 			return err
 		}
 		pages++
-		for _, event := range events {
-			if err := encoder.Encode(event); err != nil {
-				return err
-			}
-			filter.AfterSequence = event.Sequence
-			exported++
+		written, err := writeAuditPage(encoder, events, &filter.AfterSequence)
+		exported += written
+		if err != nil {
+			auditCommandLog.Printf("audit export page write failed: events_written=%d", written)
+			return err
 		}
 		if len(events) < filter.Limit {
 			auditCommandLog.Printf("audit export complete: events=%d pages=%d", exported, pages)
 			return nil
 		}
 	}
+}
+
+// writeAuditPage advances the cursor only after each complete JSON line is written.
+func writeAuditPage(encoder *json.Encoder, events []operational.AuditEvent, afterSequence *int64) (int, error) {
+	for i, event := range events {
+		if err := encoder.Encode(event); err != nil {
+			return i, err
+		}
+		*afterSequence = event.Sequence
+	}
+	return len(events), nil
 }
 
 func parseAuditAnchors(values []string) ([]operational.AuditAnchor, error) {

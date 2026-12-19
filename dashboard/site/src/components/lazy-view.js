@@ -90,6 +90,7 @@ export function enableLazyViews(root) {
 
   const Observer = root.ownerDocument.defaultView?.IntersectionObserver;
   if (typeof Observer !== 'function') {
+    debugLazyView({ status: 'observer-unavailable', viewCount: lazyViews.length });
     for (const element of lazyViews) void hydrateLazyView(element, { immediate: true });
     return;
   }
@@ -176,6 +177,7 @@ export function hydrateLazyViewAfterPaint(element) {
 export function cancelLazyViewHydration(element) {
   const controller = deferredHydrations.get(element);
   if (!controller) return;
+  debugLazyView({ viewId: element.getAttribute('data-view-id'), status: 'cancelled' });
   controller.abort();
   deferredHydrations.delete(element);
   hydrationPromises.delete(element);
@@ -205,6 +207,7 @@ function hydrateLazyView(element, { immediate = false, afterPaint = false, signa
     if (signal?.aborted) return;
     const transition = activeTransitions.get(ownerDocument);
     if (transition) {
+      debugLazyView({ viewId: element.getAttribute('data-view-id'), status: 'waiting-for-transition' });
       await transition;
     }
     if (signal?.aborted || !element.parentNode) return;

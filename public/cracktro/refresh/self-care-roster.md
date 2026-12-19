@@ -11,24 +11,23 @@ description: Recompute the measured data on the cracktro "Twelve of 22 workers r
 |---|---|---|---|
 | `.github/workflows/cao.json` (`self-care` campaign) | `$REPO` | "22 workers in policy" count | `workers` keys, any `enabled: false` |
 | `.github/workflows/self-care.md` | `$REPO` | cadence columns | which workers are gated 6 h / 24 h / 7 d |
-| `.github/workflows/self-care-*.md` (22 workers) | `$REPO` | day strips, 30-day totals | run timestamps on one day; runs per worker in the window |
+| `.github/workflows/self-care-*.md` (22 workers) | `$REPO` | day strips, 31-day totals | run timestamps on one day; runs per worker in the window |
 
 ## 1. Slide
 
 - File `public/cracktro/deck/self-care-roster.js`, root `section.slide.sro`, CSS prefix `.sro` (`scr` belongs to self-care-results).
-- `CREWS[].workers` `[name, cad, runs]`: cadence (0 every tick, 1 six-hour, 2 daily, 3 weekly) and 30-day runs per worker.
+- `CREWS[].workers` `[name, cad, runs]`: cadence (0 every tick, 1 six-hour, 2 daily, 3 weekly) and 31-day runs per worker.
   Crew membership mirrors the deck's four cluster bands (dashboard, experience, docs, server); policy has no crew field.
-- `DAY` map: per worker, the UTC `HH:MM` dispatch times of every run created on the strip day (2026-12-10). One tick each.
+- `DAY` map: per worker, the UTC `HH:MM` dispatch times of every run created on the strip day (2026-12-17). One tick each.
 - Inline evidence literals (pinned `SHA`, `first`, `lines`): cao.json L416-485 (`POLICY`, built from `WORKER_KEYS` in file order),
   self-care.md L138 (`GATES`) and L142-148 (`DAILY`).
-- Captions `.sro-cap` spans (Twelve / 69–70 / ≈1,704 / ten / 6–116), legend day label, measured strip (22, 12, ≈1,704),
+- Captions `.sro-cap` spans (Twelve / 71 / ≈1,723 / ten / 5–116), legend day label, measured strip (22, 12, ≈1,723),
   strip `aria-label`s and speaker notes `Measured:` line.
 
 ## 2. Window & snapshot
 
-Window `2026-11-11..2026-12-11` (last day partial); snapshot 2026-12-11. Strip day 2026-12-10 UTC, the last full day
-before the snapshot (pick a full day with no orchestrator outage; Dec 4–8 had none ran). Keep the same window as
-self-care-orchestrator so the run figures agree across the band.
+Window `2026-11-18..2026-12-18` (Dec 18 partial); snapshot 2026-12-18T06:19Z. Strip day 2026-12-17 UTC, the last
+full day before the snapshot (Dec 4–8 had no worker runs). Keep the same window as self-care-orchestrator.
 
 ## 3. Sources
 
@@ -38,23 +37,24 @@ GitHub Actions REST API (`actions/workflows/<file>/runs` total counts) plus `cao
 
 ```bash
 . .agents/skills/cracktro/refresh/repo.sh
-FROM=2026-11-11; TO=2026-12-11; mkdir -p .cracktro-work/raw
+FROM=2026-11-18; TO=2026-12-18; DAY=2026-12-17
 for f in .github/workflows/self-care-*.lock.yml; do w=$(basename "$f")
   echo "$w $(gh api "repos/$REPO/actions/workflows/$w/runs?created=$FROM..$TO&per_page=1" --jq .total_count)"
-done > .cracktro-work/raw/worker-runs-30d.txt
-DAY=2026-12-10
+done > .cracktro-work/raw/worker-runs-31d-$TO.txt
 for f in .github/workflows/self-care-*.lock.yml; do w=$(basename "$f")
-  echo "$w $(gh api "repos/$REPO/actions/workflows/$w/runs?created=$DAY&per_page=100" --jq '[.workflow_runs[].created_at[11:16]] | sort | join(",")')"
+  echo "$w $(gh api "repos/$REPO/actions/workflows/$w/runs?created=$DAY&per_page=100" --jq '[.workflow_runs[].created_at[11:16]]|sort|join(" ")')"
 done > .cracktro-work/raw/worker-runs-$DAY.txt
 jq -r '."control-plane".campaigns["self-care"].workers | to_entries[] | "\(.key) \(.value.enabled // true)"' .github/workflows/cao.json
 grep -n "only when no run" .github/workflows/self-care.md
 ```
 
-Baselines (snapshot 2026-12-11): 22 workers, none disabled. Ungated (12): 1,703–1,706 runs each.
-Daily (8): agent-discoverability 27, dashboard-data-schema 27, data-acquisition-audit 28, docs-maintainer 28, glossary 28,
-specs-maintainer 30, server-soc2 31, database-architecture 35. pages-health (6 h) 116. documentation-discoverability (7 d) 6.
-Strip day 2026-12-10: ungated 69 each (dashboard-performance 70, all workflow_dispatch); orchestrator 70; pages-health 4
-(01:26, 07:35, 13:50, 20:17); each daily worker 1 (00:37); documentation-discoverability 0.
+Baselines (snapshot 2026-12-18T06:19Z): 22 workers, none disabled. Ungated (12): 1,722–1,725 runs each
+(sum 20,678; average 1,723). Daily (8): agent-discoverability 26, dashboard-data-schema 26, data-acquisition-audit 27,
+docs-maintainer 27, glossary 27, specs-maintainer 29, server-soc2 30, database-architecture 34 (sum 226).
+pages-health (6 h) 116. documentation-discoverability (7 d) 5. All 22 total 21,025.
+Strip day 2026-12-17: each ungated worker 71; pages-health 4; each daily worker 1; documentation-discoverability 1.
+The orchestrator had 69 successful runs that day. Day-strip events are workflow runs created on the UTC date, not a
+one-to-one count of successful orchestrator runs.
 
 ## 5. Update steps
 
@@ -81,7 +81,7 @@ Check the rows total 22, fast plus gated rows sum to 22, and the ungated count m
 - Runs count dispatches, including pre-activation skips and no-ops; never present them as output.
 - self-care/README.md says "twenty-three" workers; policy declares 22. Quote 22.
 - `.scr` is taken by self-care-results and hides `.scr-grid`; never reuse it here (the old roster rendered blank).
-- The weekly worker ran 6 times where 4–5 were expected; unexplained, so the slide shows the measured 6.
+- The weekly worker ran 5 times in the new window; the count is measured, not inferred from the gate.
 - Crews are the deck's grouping, not a policy field; say "grouped by what they maintain".
 
 ## Story
@@ -128,29 +128,29 @@ Check the rows total 22, fast plus gated rows sum to 22, and the ungated count m
       "claim": "Policy declares 22 self-care workers.",
       "source": ".github/workflows/cao.json:416-485 @ e1f901e0d787aeea6f51c3172fcecb0ce17ee848",
       "value": "22 workers, none enabled:false",
-      "snapshot": "2026-12-11",
-      "window": "2026-11-11..2026-12-11"
+      "snapshot": "2026-12-18",
+      "window": "2026-11-18..2026-12-18"
     },
     {
       "id": "cadence",
       "level": "activity",
-      "claim": "Ungated workers ~1,704 runs each; gated ones 6-116.",
+      "claim": "Ungated workers average 1,723 runs each; gated ones 5-116.",
       "source": "actions runs API per worker",
-      "value": "12 ungated ~1,704; gated 6-116",
-      "window": "2026-11-11..2026-12-11",
-      "snapshot": "2026-12-11T18:49Z",
-      "derived_from": "raw/worker-runs-30d.txt",
-      "uncertainty": "runs include pre-activation skips and no-ops; partial first and last days"
+      "value": "12 ungated 1,722-1,725 (average 1,723); daily 26-34; pages-health 116; weekly 5",
+      "window": "2026-11-18..2026-12-18",
+      "snapshot": "2026-12-18T06:19Z",
+      "derived_from": "raw/worker-runs-31d-2026-12-18.txt",
+      "uncertainty": "runs include pre-activation skips and no-ops; Dec 18 is partial"
     },
     {
       "id": "day",
       "level": "activity",
-      "claim": "On 2026-12-10 each ungated worker was dispatched 69-70 times; pages-health 4, each daily worker once, the weekly worker not at all.",
-      "source": "actions runs API per worker, runs?created=2026-12-10",
-      "value": "12 x 69-70; 4; 8 x 1; 0",
-      "window": "2026-12-10",
-      "snapshot": "2026-12-11T18:49Z",
-      "derived_from": "raw/worker-runs-2026-12-10.txt",
+      "claim": "On 2026-12-17 each ungated worker had 71 runs; pages-health 4, each daily worker once, and the weekly worker once.",
+      "source": "actions runs API per worker, runs?created=2026-12-17",
+      "value": "12 x 71; 4; 8 x 1; 1",
+      "window": "2026-12-17",
+      "snapshot": "2026-12-18T06:19Z",
+      "derived_from": "raw/worker-runs-2026-12-17.txt",
       "uncertainty": "one UTC day; runs include pre-activation skips and no-ops"
     },
     {
@@ -159,8 +159,8 @@ Check the rows total 22, fast plus gated rows sum to 22, and the ungated count m
       "claim": "Orchestrator gates: 8 daily, pages-health every 6 h, documentation-discoverability weekly; the other 12 dispatch on every tick.",
       "source": ".github/workflows/self-care.md:138-156 @ e1f901e0d787aeea6f51c3172fcecb0ce17ee848",
       "value": "12 / 1 / 8 / 1",
-      "window": "2026-11-11..2026-12-11",
-      "snapshot": "2026-12-11"
+      "window": "2026-11-18..2026-12-18",
+      "snapshot": "2026-12-18"
     }
   ],
   "narrative": {
@@ -168,7 +168,7 @@ Check the rows total 22, fast plus gated rows sum to 22, and the ungated count m
       "accumulation",
       "irony"
     ],
-    "thesis": "Every one of the 22 workers hangs off the same 20-minute clock, yet only twelve run on it; gates hold the other ten to one run a day or less.",
+    "thesis": "All 22 workers share the 20-minute clock; only twelve are ungated, while the other ten recorded 5–116 runs under cadence gates.",
     "structure": "parallel",
     "techniques": [
       "motif",
@@ -209,10 +209,10 @@ Check the rows total 22, fast plus gated rows sum to 22, and the ungated count m
     ],
     "limits": [
       "Run counts include no-ops.",
-      "One day stands in for the month; Dec 4-8 outage excluded."
+      "One day stands in for the month; the Dec 4-8 outage is not represented in the Dec 17 strip."
     ]
   },
-  "layout": "Stepped timeline and crew clusters: small multiples, four crew panels in a 2x2 grid; each worker row is a 24-hour dispatch strip for 2026-12-10 (one tick per run) followed by its 30-day run total",
+  "layout": "Stepped timeline and crew clusters: small multiples, four crew panels in a 2x2 grid; each worker row is a 24-hour dispatch strip for 2026-12-17 (one tick per run) followed by its 31-day run total",
   "interaction": "hover a tick for its dispatch time; evidence buttons open policy and gate source",
   "reconsider": [
     "product docs or policy change",
@@ -387,15 +387,15 @@ Check the rows total 22, fast plus gated rows sum to 22, and the ungated count m
     "tests": {
       "removal": "Without the seismograph framing the panels are still measured per-worker day strips with totals; story holds. Pass.",
       "substitution": "The 12/1/8/1 split and the crew rows come from SelfCare's cao.json and self-care.md gates; would not transfer. Pass.",
-      "causality": "'Gates hold ten back' is supported: self-care.md L138-156 names the gated workers, and those workers ran 6-116 times vs ~1,704 for the rest. Pass.",
+      "causality": "'Gates hold ten back' is supported: self-care.md L138-156 names the gated workers, and those workers ran 5-116 times vs an average 1,723 for the rest. Pass.",
       "diversity": "Band neighbours: activity (unit chart), pain points (guide board), orchestrator (flow diagram), results (run tiles); this is the band's only timeline/small-multiples slide. Pass.",
       "encoding": "Tick x = dispatch minute on a 0-24 h UTC axis; one tick per run; totals are direct numeric labels. Pass."
     }
   },
   "visualization": {
-    "takeaway": "Twelve of 22 workers run on every 20-minute tick; gates hold the other ten to one run a day or less.",
+    "takeaway": "Twelve of 22 workers run on every 20-minute tick; cadence gates leave the other ten with measured totals from 5 to 116.",
     "audience": "Engineers and platform leads who know GitHub Actions but not CAO's SelfCare campaign.",
-    "data": "22 policy workers in 4 deck crews; runs per worker 2026-11-11..2026-12-11: 12 ungated 1,703-1,706, pages-health 116, 8 daily 27-35, 1 weekly 6; dispatch times per worker on 2026-12-10",
+    "data": "22 policy workers in 4 deck crews; runs per worker 2026-11-18..2026-12-18: 12 ungated 1,722-1,725, pages-health 116, 8 daily 26-34, 1 weekly 5; dispatch times per worker on 2026-12-17",
     "intent": [
       "comparison",
       "part-to-whole",

@@ -23,8 +23,8 @@ export async function inventoryApi({
   const tokens = new Map([
     ["control-token", new Set(["acme/control"])],
     ["workflow-token", new Set(["acme/control"])],
-    ["inventory-pat", new Set(repositories)],
-    ["control-pat", new Set(["acme/control"])],
+    ["github_pat_inventory", new Set(repositories)],
+    ["github_pat_control", new Set(["acme/control"])],
   ]);
   const owners = [...new Set(repositories.map(repository => repository.split("/")[0]))];
   const minted = [];

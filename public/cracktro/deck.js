@@ -21,9 +21,10 @@
   // index.html loads those files (deferred, in slide order) before this one; create() below takes no `slides`.
   // build() receives the runtime services (h, s, head, card, reveal, keys, sound, connect, ...) plus kit():
   //   kicker(text)                     div.ck-kicker: the band-accent mono label above a heading.
-  //   measured({ window, snapshot, values: [[label, value], ...] })  p.ck-measured, one nowrap line:
+  //   measured({ window, snapshot, values: [[label, value], ...] })  CracktroMeasurements-backed label and values.
   //                                    "MEASURED · <window> · snapshot <YYYY-MM-DD> · <value> <label> · ..." (2-4 values).
   //   measured(null) / measured({ illustrative: true, note })        p.ck-measured.ck-illustrative "ILLUSTRATIVE[ · note]".
+  //   measuredReading(el)                                             shared metric table for slides without authored reading blocks.
   //   evidenceOf({ kind, title, href, lines, first, mark?, file?, note?, outcome?, source? })  a validated Evidence
   //                                    config for a flow node's `evidence` or evidenceButton(); kinds: yaml, markdown,
   //                                    issue, pull, comment, review, discussion, diff, run. yaml/markdown hrefs must be
@@ -32,6 +33,7 @@
   //   stub({ id, kicker, heading, summary, repo? })  placeholder section; producers replace it with the real slide.
   const KINDS = ["yaml", "markdown", "issue", "pull", "comment", "review", "discussion", "diff", "run"];
   const kit = ({ h }) => {
+    const measurements = new WeakMap();
     const kicker = text => h("div", { class: "ck-kicker" }, text);
     const measured = spec => {
       if (!spec || spec.illustrative) {
@@ -40,8 +42,46 @@
       const { window: span, snapshot, values } = spec;
       if (!span || !/^\d{4}-\d{2}-\d{2}$/.test(snapshot || "")) throw new Error("measured: window and snapshot YYYY-MM-DD required");
       if (!Array.isArray(values) || values.length < 2 || values.length > 4) throw new Error("measured: give 2-4 [label, value] pairs");
-      const parts = [`MEASURED · ${span} · snapshot ${snapshot}`];
-      return h("p", { class: "ck-measured" }, parts[0], ...values.flatMap(([label, value]) => [" · ", h("b", {}, String(value)), ` ${label}`]));
+      const entries = values.map(([label, raw]) => {
+        if (typeof raw === "number" && Number.isFinite(raw)) return { metric: { label, value: raw }, approximate: false };
+        const source = String(raw).trim();
+        const approximate = source.startsWith("≈");
+        const value = approximate ? source.slice(1) : source;
+        const change = /^(\+?\d[\d,]*)[ /]+([−-]\d[\d,]*)$/.exec(value);
+        const ratio = /^(-?(?:\d{1,3}(?:,\d{3})+|\d+))\/(\d[\d,]*)$/.exec(value);
+        const match = /^(-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)(?:\s*(%|[^\d].*))?$/.exec(value);
+        const number = change?.[1] ?? ratio?.[1] ?? match?.[1];
+        if (!number) throw new TypeError(`measured: unsupported metric value for "${label}": ${value}`);
+        const fraction = /\.(\d+)$/.exec(number)?.[1];
+        const unit = change ? `added; ${change[2]} deleted` : ratio ? `of ${ratio[2]}` : match?.[2]?.trim();
+        return {
+          metric: {
+            label,
+            value: Number(number.replaceAll(",", "")),
+            ...(unit ? { unit } : {}),
+            ...(fraction ? { digits: fraction.length } : {}),
+          },
+          approximate,
+        };
+      });
+      const report = window.CracktroMeasurements.create({
+        kind: "measured", snapshot, window: span, metrics: entries.map(entry => entry.metric),
+      });
+      const rows = report.rows.map(([label, value], index) =>
+        [label, `${entries[index].approximate ? "≈" : ""}${value}`]);
+      const reading = {
+        blocks: report.reading.blocks.map(block => block.type === "table" ? { ...block, rows } : block),
+      };
+      const el = h("p", { class: "ck-measured" },
+        `MEASURED · ${span} · snapshot ${snapshot}`,
+        ...rows.flatMap(([label, value]) => [" · ", h("b", {}, value), ` ${label}`]));
+      measurements.set(el, reading);
+      return el;
+    };
+    const measuredReading = el => {
+      const blocks = Array.from(el.querySelectorAll(".ck-measured"))
+        .flatMap(node => measurements.get(node)?.blocks ?? []);
+      return blocks.length ? { blocks } : undefined;
     };
     const evidenceOf = cfg => {
       if (!KINDS.includes(cfg?.kind)) throw new Error(`evidenceOf: kind must be one of ${KINDS.join(", ")}`);
@@ -66,7 +106,7 @@
       repo ? h("p", { class: "ck-repo" }, repo) : null,
       h("p", {}, summary),
       h("span", { class: "ck-placeholder" }, "Placeholder"));
-    return { kicker, measured, evidenceOf, evidenceButton, stub };
+    return { kicker, measured, measuredReading, evidenceOf, evidenceButton, stub };
   };
 
   // ---------- theme: CAO skin (moodboard in .cracktro-work/theme.md) ----------

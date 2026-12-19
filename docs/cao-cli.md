@@ -35,14 +35,14 @@ gh cao dashboard --repo octo/api --repo octo/web
 
 Release binaries embed the existing Go server and built dashboard. Collection
 uses the installed gh-aw extension with `gh aw logs --format jsonl` support.
-`gh cao` requires GitHub CLI v2.68.0 or newer and gh-aw v1.4.8 or newer;
+`gh cao` requires GitHub CLI v2.68.0 or newer and gh-aw v1.5.0 or newer;
 `install-gh-cao.sh` installs gh-aw when missing and asks before upgrading an
 older version, and an older campaign manifest or policy pin cannot lower these
 minimums. Both `gh cao dashboard` and `gh cao dashboard collect` validate the
 GitHub CLI version, then check gh-aw before workflow discovery. In a control
 repository they install the exact `gh-aw-version` pinned in
-`.github/workflows/cao.json` (raised to v1.4.8 if the pin is older); elsewhere
-they install this build's minimum, v1.4.8, when gh-aw is missing, older, or lacks
+`.github/workflows/cao.json` (raised to v1.5.0 if the pin is older); elsewhere
+they install this build's minimum, v1.5.0, when gh-aw is missing, older, or lacks
 streaming support. They never change workflows or CAO policy. If installation
 fails, check `gh auth status --hostname github.com`, run
 `gh extension install github/gh-aw --pin VERSION --force` with the reported
@@ -139,8 +139,10 @@ installed collector, HTTP assets, and PostgreSQL queries.
 Without `--repo`, the dashboard starts with no monitored repositories on first
 launch. Pick repositories in the UI; the current checkout is suggested but
 not monitored without confirmation. Later launches reuse approved selections.
-Pass `--repo` to start collecting immediately for up to 20 exact GitHub.com
-repositories.
+Pass `--repo` to start collecting immediately for up to 101 exact GitHub.com
+repositories. UI-managed monitoring has the same total limit. Include the
+control repository to see centrally executed campaigns; add the 100 targets
+only if you also need their own agentic workflow activity.
 
 The private DuckDB/Parquet [session archive](https://github.com/githubnext/gh-cao/blob/main/server/SESSION-ARCHIVE.md)
 for agentic session logs requires explicit `--repo` targets. It is enabled automatically when DuckDB v2.0.0 or newer
@@ -159,7 +161,12 @@ queried with `POST /api/v1/session-archive/query` using the dashboard bearer tok
 The evidence window defaults to **seven days** (maximum `168h`); server lifetime
 defaults to **48 hours**, which remains its maximum per invocation. The command
 stays in the foreground, selects an available loopback port, prints the access
-URL, and collects in background passes separated by five minutes.
+URL, and collects in background passes. Once history and artifact backfill
+finish, `--refresh` divides five minutes of idle time by default across the
+rotation (minimum two seconds per pass). At 101 repositories this is about
+three seconds between passes, not a five-minute freshness guarantee.
+Collection time and quota pauses are additional. A failed repository keeps
+its discovery checkpoint and yields to the next after the full refresh delay.
 The server starts without waiting for artifact downloads. Startup displays a clearly
 labelled browser URL, repository scope, canonical cache path, refresh interval, and
 session lifetime using human-readable durations. The ready message also reminds you that Ctrl-C stops the
@@ -838,7 +845,7 @@ under `campaigns`. Workflow and campaign installation use `gh cao add`.
 Repository enrollment uses `gh cao repos add OWNER/REPO`; root-level `add`
 installs standalone workflows or campaign packages, not repositories.
 Standalone workflow registration and its optional first run require
-`github/gh-aw` v1.4.8 or newer for `gh aw parse`. Install a compatible
+`github/gh-aw` v1.5.0 or newer for `gh aw parse`. Install a compatible
 extension before retrying if parsing fails; CAO does not change policy or fall
 back to a local metadata parser if parsing or import resolution fails.
 First-run metadata comes from the published commit, while imports resolve from

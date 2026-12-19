@@ -1,24 +1,28 @@
 name: SelfCare
 icon: ":check-circle:"
 description: Repository-local live checks for dashboard quality, documentation freshness and discoverability, data schemas, accessibility, experimental-view correctness, production Pages health, Lighthouse performance, build performance, CLI consistency, Calesi service boundaries, component reuse, declarative view reuse, canonical view-source queries, reactive UI patterns, Go server quality, glossary freshness, acquisition efficiency, and Primer brand alignment in Central Agentic Ops.
-min-version: v1.4.8
+min-version: v1.5.0
 private: true
 experimental: true
 includes:
+  - .github/workflows/self-care-accessibility-checker.md
   - .github/workflows/self-care-agent-discoverability.md
   - .github/workflows/self-care-calesi-design-principles.md
   - .github/workflows/self-care-cli-consistency.md
+  - .github/workflows/self-care-code-improvement.md
+  - .github/workflows/self-care-dashboard-data-schema.md
+  - .github/workflows/self-care-dashboard-debug-logging.md
+  - .github/workflows/self-care-dashboard-language-refactor.md
+  - .github/workflows/self-care-dashboard-performance.md
+  - .github/workflows/self-care-dashboard-review.md
   - .github/workflows/self-care-data-acquisition-audit.md
   - .github/workflows/self-care-database-architecture.md
-  - .github/workflows/self-care-dashboard-performance.md
-  - .github/workflows/self-care-dashboard-debug-logging.md
-  - .github/workflows/self-care-dashboard-data-schema.md
-  - .github/workflows/self-care-dashboard-language-refactor.md
   - .github/workflows/self-care-docs-build-time-investigator.md
   - .github/workflows/self-care-docs-maintainer.md
   - .github/workflows/self-care-documentation-discoverability.md
   - .github/workflows/self-care-glossary.md
   - .github/workflows/self-care-pages-health.md
+  - .github/workflows/self-care-primer-brand-checker.md
   - .github/workflows/self-care-reactive-ui-expert.md
   - .github/workflows/self-care-server-go-logging.md
   - .github/workflows/self-care-server-soc2.md

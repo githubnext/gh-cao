@@ -986,7 +986,9 @@ function renderTableView(context) {
       : [],
     filterLabel: interactive ? `Filter ${title}` : undefined,
     filterId: typeof view.id === 'string' ? view.id : `${pageId}-table`,
-    filterFields: columns.flatMap((column, columnIndex) => (
+    // A static table exposes no filter controls (DLS-VIEW-028); facet selects
+    // would render but stay unbound because only interactive tables enable filtering.
+    filterFields: view.controls === 'static' ? [] : columns.flatMap((column, columnIndex) => (
       column.filter !== false && ['nominal', 'ordinal'].includes(String(column.type))
         ? [{
             key: typeof column.as === 'string' ? column.as : column.field,
@@ -1405,7 +1407,12 @@ function renderChartView(context, facetPanel = false) {
       renderChartLegend(listChartSeries(layers.flatMap((layer) => layer.points)), 'layer'),
       metadata.availability === 'unavailable'
         ? h('div', { className: 'chart-widget layer-chart-widget', role: 'status' }, 'Data is unavailable for this view.')
-        : renderLayeredChartWidget(layers, temporal, hasIndependentLayerY(view))
+        : renderLayeredChartWidget(
+          layers,
+          temporal,
+          hasIndependentLayerY(view),
+          typeof view['empty-message'] === 'string' ? view['empty-message'] : undefined
+        )
     ];
     if (facetPanel) return h('div', { className: 'chart-facet-content chart-view-layer' }, ...chartContent);
     const section = renderPageSection(pageId, title, [

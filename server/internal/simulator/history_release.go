@@ -38,3 +38,25 @@ func serveLatestRelease(writer http.ResponseWriter, request *http.Request, repos
 	}
 	writeConditionalJSON(writer, request, body)
 }
+
+// serveReleaseByTag serves GET /repos/{owner}/{repo}/releases/tags/{tag}. Only
+// the stable compiler release exists; every other tag, repository or empty tag
+// is a JSON 404 that is never revalidated or answered with repository metadata.
+func serveReleaseByTag(writer http.ResponseWriter, request *http.Request, repository, tag string) {
+	writer.Header().Set("Content-Type", "application/json")
+	if repository != historyCompilerRepository || tag != HistoryLatestCompiler {
+		writeNotFound(writer)
+		return
+	}
+	if request.Method != http.MethodGet {
+		writer.Header().Set("Allow", http.MethodGet)
+		writeHistoryRunsError(writer, http.StatusMethodNotAllowed, "Method Not Allowed")
+		return
+	}
+	body, err := json.Marshal(historyCompilerRelease())
+	if err != nil {
+		writeHistoryRunsError(writer, http.StatusInternalServerError, "Invalid synthetic release")
+		return
+	}
+	writeConditionalJSON(writer, request, body)
+}

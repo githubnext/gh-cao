@@ -28,7 +28,7 @@ The shared `explore`, `propose`, or `operate` classification applied to every da
 
 ## Adaptive routing receipt
 
-An AWF record of one adaptive model-routing decision, read only from protected firewall agent-phase `adaptive-selection.jsonl` logs; copies from other sources are ignored. CAO keeps identifier-shaped mode, scope, generation, role and reason plus `model@effort` pairs, and no costs, prompts or payloads. The final live receipt per run supplies the Run's adaptive role, incumbent, steering and cohort; observe-mode and absent receipts leave those fields unknown. See the [dashboard data specification](https://github.com/githubnext/gh-cao/blob/main/specs/dashboard-data.md).
+An AWF record of one adaptive model-routing decision, read only from protected firewall agent-phase `adaptive-selection.jsonl` logs; copies from other sources are ignored. CAO keeps identifier-shaped mode, scope, role and reason, a generation that is either an identifier or gh-aw's full workflow generation (two 64-character lowercase hexadecimal digests joined by `:`), plus `model@effort` pairs, and no costs, prompts or payloads. The final live receipt per run supplies the Run's adaptive role, incumbent, steering and cohort; observe-mode and absent receipts leave those fields unknown. See the [dashboard data specification](https://github.com/githubnext/gh-cao/blob/main/specs/dashboard-data.md).
 
 ## Administrator step-up
 
@@ -182,6 +182,10 @@ The bounded handoff by which a coordinator starts a worker with one selected tar
 
 The runtime and provider integration used to execute an AI agent. The engine is selected in workflow frontmatter and is distinct from the agent's reasoning role, the workflow being executed, and the campaign being supervised. See the canonical gh-aw definition of [Engine](https://github.github.com/gh-aw/reference/glossary/#engine).
 
+## Estimated savings
+
+The Model routing estimate of AI Credit saved by routed Runs against their AWF baseline. It sums, over comparable paired main requests, the AWF baseline cost minus the matched main cost, and it is shown only once at least ten pairs qualify, so a below-floor comparison is never displayed as zero. Savings display as US dollars at $0.01 per AI Credit without repricing. See the [dashboard data specification](https://github.com/githubnext/gh-cao/blob/main/specs/dashboard-data.md).
+
 ## External hosting
 
 The explicit `generic` HTTP target with `listener: external` that lets a separately owned Go host embed CAO without duplicating its authentication, policy, or ingestion logic. The public `server/hosting/` facade exposes only `New`, `Start`, the complete `http.Handler`, and `Stop`; CAO keeps OAuth, session/CSRF authorization, webhook verification, proxy trust, rate limits, Redis, and background-task cancellation, while the host owns the HTTP listener and must drain it before CAO stops. External hosting introduces no runtime-loaded modules or rollout authority.
@@ -318,6 +322,10 @@ The effective mode in which a campaign runs for an admitted target: `review`, `l
 
 The compact per-Run summary of model routing, materialized on the canonical Run during ingestion by the shared Dashboard Language query engine. It holds the run's routing state, pick, health and accounting coverage, recorded job outcome, baseline evidence, identifier-only problem causes, selection provenance and the final adaptive receipt fields. Canonical Run identity owns the aggregate, so a refresh replaces rather than appends it, and the Model routing page reads only these aggregates for its overview views. See the [dashboard data specification](https://github.com/githubnext/gh-cao/blob/main/specs/dashboard-data.md).
 
+## Routing level
+
+The Model routing grouping of routed Runs by their recorded routing mode: Economy, Balanced, or Robust, reported as Unclassified when the mode is missing or unrecognized. The Value and spend view leads with all routed Runs, then the represented levels. See the [dashboard data specification](https://github.com/githubnext/gh-cao/blob/main/specs/dashboard-data.md).
+
 ## Safe output
 
 A declared, bounded way for a workflow to produce an external effect, such as creating an issue or dispatching a worker. See the canonical gh-aw definition of [Safe Outputs](https://github.github.com/gh-aw/reference/glossary/#safe-outputs).
@@ -332,7 +340,7 @@ A campaign that runs only against its own control repository. Its orchestrator a
 
 ## SelfCare gh-aw-main lock allowlist
 
-The reviewed private list in `self-care/gh-aw-main-locks.json` that maps each `self-care*` workflow ID to the `github/gh-aw` commit SHA its committed lock was compiled against. Version and compile checks accept an allowlisted lock only when its compiler version and setup reference match that SHA, and reject any such lock that references `github/gh-aw-actions/setup`. Every other workflow stays on the release pin in `.github/workflows/cao.json`. Locks are compiled against `main` with `npm run compile:self-care:gh-aw-main`, which does not edit the list. See [AGENTS.md](https://github.com/githubnext/gh-cao/blob/main/AGENTS.md).
+The reviewed private list in `self-care/gh-aw-main-locks.json` that maps each `self-care*` workflow ID to the `github/gh-aw` commit SHA its committed lock was compiled with. The locks are compiled in dev action mode, so they record no compiler version and run gh-aw's `./actions/setup` from a run-time checkout of `github/gh-aw`. Version checks accept an allowlisted lock only in that form and reject one that references `github/gh-aw/actions/setup@` or `github/gh-aw-actions/setup@`. Every other workflow stays on the release pin in `.github/workflows/cao.json`. Locks are compiled against `main` with `npm run compile:self-care:gh-aw-main`, which also regenerates `agentics-maintenance.yml` and `wq-<pool>.yml` pinned to the newest gh-aw release that commit contains, and does not edit the list. The list records that release as `repository_workflows`, and version checks hold those two workflows to it. See [AGENTS.md](https://github.com/githubnext/gh-cao/blob/main/AGENTS.md).
 
 ## Session archive
 

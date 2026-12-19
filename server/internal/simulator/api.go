@@ -163,6 +163,22 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 					serveLatestRelease(writer, request, name, len(parts) == 4)
 					return
 				}
+				if len(parts) >= 5 && parts[2] == "releases" && parts[3] == "tags" {
+					setRateHeaders(writer, rate)
+					// The tag is the whole remaining decoded path: tag names may contain slashes.
+					serveReleaseByTag(writer, request, name, strings.Join(parts[4:], "/"))
+					return
+				}
+				if parts[2] == "commits" && (len(parts) == 3 || (len(parts) == 4 && parts[3] == "")) {
+					setRateHeaders(writer, rate)
+					scenario.serveHistoryCommitList(writer, request, name)
+					return
+				}
+				if parts[2] == "contents" && (len(parts) == 3 || (len(parts) == 4 && parts[3] == "")) {
+					setRateHeaders(writer, rate)
+					scenario.serveHistoryRootContents(writer, request, name)
+					return
+				}
 				if parts[2] == "installation" {
 					setRateHeaders(writer, rate)
 					scenario.serveRepositoryInstallation(writer, request, name, parts[3:])
@@ -242,6 +258,11 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 						return
 					}
 				}
+				if parts[2] == "actions" && len(parts) >= 4 && parts[3] == "workflows" && (len(parts) == 4 || (len(parts) == 5 && parts[4] == "")) {
+					setRateHeaders(writer, rate)
+					scenario.serveHistoryWorkflowList(writer, request, name)
+					return
+				}
 				if len(parts) >= 5 && parts[2] == "actions" && parts[3] == "workflows" {
 					setRateHeaders(writer, rate)
 					switch {
@@ -267,8 +288,8 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 				}
 				if parts[2] == "issues" || parts[2] == "pulls" {
 					setRateHeaders(writer, rate)
-					if parts[2] == "issues" && len(parts) == 3 {
-						scenario.serveHistoryIssues(writer, request, name)
+					if len(parts) == 3 {
+						scenario.serveHistorySafeOutputList(writer, request, name, parts[2])
 					} else {
 						scenario.serveHistorySafeOutput(writer, request, name, parts[2], parts[3:])
 					}

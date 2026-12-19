@@ -22,6 +22,27 @@ declare namespace CracktroDeck {
     blocks?: ReadingBlock[];
     learning?: Learning;
   }
+  interface MetricValue {
+    value: number;
+    /** Display suffix only: 12.5 with unit "%" means 12.5%. */
+    unit?: string;
+    digits?: number;
+  }
+  interface Measurements {
+    format(metric: MetricValue): string;
+    create(config: {
+      kind: "measured" | "illustrative";
+      snapshot?: string;
+      window?: string;
+      metrics: (MetricValue & { label: string })[];
+      evidence?: Evidence;
+    }): {
+      label: string;
+      rows: [string, string][];
+      reading: ReadingSlide;
+      evidenceButton(): HTMLButtonElement | null;
+    };
+  }
   interface Learning {
     kind?: "information" | "demonstration" | "quiz" | "exercise" | "simulation" | "discussion" | "classroom-activity" | "reflection";
     requirement?: "optional" | "recommended" | "required";
@@ -57,6 +78,26 @@ declare namespace CracktroDeck {
   type SlideLock = { tour?: string; notBefore?: string; afterSlides?: readonly string[] } &
     ({ tour: string } | { notBefore: string } | { afterSlides: readonly string[] });
 
+  interface LiveSlideData {
+    /** Fixed ID registered on the local preview server. */
+    query: string;
+    /** Validate the query-specific data before synchronously redrawing the existing stage DOM. */
+    render(data: unknown, asOf: string): void;
+    /** Restore the bundled rendering when the stage is left or exported. */
+    reset(): void;
+  }
+
+  type LazyEngineId = "graph" | "kinetic" | "repotown" | "uas";
+  type EngineHooks = Pick<Slide, "enter" | "leave" | "steps" | "onNext" | "onPrev" | "describe" | "remaining" | "still">;
+  interface LazyEngineOptions {
+    el: HTMLElement;
+    wait: HTMLElement;
+    steps: number;
+    prewarm?: "load" | "mount";
+    /** Mount synchronously once the engine is available. The base is the runtime directory. */
+    mount(base: string): EngineHooks & { prefetch?(): void | Promise<unknown> };
+    error(message: string): string;
+  }
   interface Slide {
     group: string;
     el: HTMLElement & { _lt?: ReturnType<typeof setTimeout> };
@@ -67,6 +108,8 @@ declare namespace CracktroDeck {
     notes?: string;
     /** Public, static equivalent for the reading view. Derive tables and text from the data used on stage. */
     reading?: ReadingSlide;
+    /** Optional server snapshot. Does not delay navigation or run in reading view, presenter, embeds, or exports. */
+    liveData?: LiveSlideData;
     experimental?: string;
     /**
      * A Show evidence button the runtime pins top right (below a badge).
@@ -367,6 +410,8 @@ declare namespace CracktroDeck {
   }
 
   interface RevealOptions {
+    /** Accessible name for the figure at each step (0..n), applied before onStep. */
+    figure?: { el: Element; labels: readonly string[] };
     /** Called with the current step, total, and transition metadata after every change (construction, reset/enter, next, prev, still). */
     onStep?(step: number, total: number, meta: RevealStepMeta): void;
     /** Step announcements (`describe[step - 1]` or a callback) attached as `describe()` when provided. */
@@ -375,7 +420,7 @@ declare namespace CracktroDeck {
     stillClass?: string;
   }
 
-  interface StepperOptions extends RevealOptions {
+  interface StepperOptions extends Omit<RevealOptions, "figure"> {
     /** Optional slide or container element; mirrors `dataset.step` and toggles `cr-still` (plus `stillClass`) on `still()`. */
     el?: HTMLElement | null;
   }
@@ -500,6 +545,19 @@ declare namespace CracktroDeck {
     as?: "text" | "json" | "arrayBuffer" | "blob";
     /** Parses the content in whatever format the deck uses; may be async. Its fragment is merged over the rest of this config. */
     parse(content: any, context: LoadContext): LoadResult | Promise<LoadResult>;
+  }
+
+  interface ToolbarButton {
+    /** Unique among registered toolbar buttons. */
+    id: string;
+    /** Accessible name and tooltip. */
+    label: string;
+    /** A `CracktroDeck.aw.icons` name or filled SVG paths on a 24-unit grid. */
+    icon: string | readonly string[];
+    /** Normal stage only (default), kiosk only, or both. */
+    visibility?: "show" | "kiosk" | "both";
+    /** Runs synchronously in the activating gesture, e.g. to open a deck-owned dialog. */
+    onClick(context: { deck: Controller; button: HTMLButtonElement; mode: "show" | "kiosk" }): void;
   }
 
   interface Config {
@@ -1469,8 +1527,12 @@ declare namespace CracktroDeck {
     math(src: string, options?: { display?: boolean }): MathMLElement;
     /** Opens `cfg` in a modal phone dialog over the deck (replacing an open one) and returns its close function. While open the page is inert and deck keys, clicks and swipes are swallowed; Esc, Done or a backdrop click closes it and returns focus. */
     phone: ((cfg: Phone) => () => void) & { close(): void; isOpen(): boolean };
+    /** Share built-in script loads and forward visits to one mounted set of slide hooks. */
+    lazyEngine(id: LazyEngineId, options: LazyEngineOptions): Required<EngineHooks>;
     /** Registers a slide module (deck/<id>.js) for the next `create` without `slides`; load order is deck order. Throws on a missing id or build, or a duplicate id. */
     slide(module: SlideModule): void;
+    /** Add a top-level dock button before or after create/load. Returns a function that removes this registration. */
+    registerToolbarButton(options: ToolbarButton): () => void;
     create(config?: Config): Controller;
     /** Reads `config.content`, passes it to `config.parse` (which owns the format) and calls `create` with the result merged over the rest of `config`. Rejects, and dispatches the window event `cracktro:error` (`detail.error`), when reading, parsing or creating fails; a fetch from a `file://` page names HTTP serving as the fix. */
     load(config: LoadConfig): Promise<Controller>;
@@ -1826,7 +1888,7 @@ declare namespace CracktroDeck.Sim {
   /** proto3 field: [field number, scalar | enum | message | "google.protobuf.Any", label?]. */
   type Field = [number, string, ("repeated" | "optional")?];
   interface Position { time: number; step: number }
-  interface Capabilities { model: string; backwardSeek: boolean; checkpointing: boolean; deterministic: boolean; replay: boolean; maxSpeed: number }
+  interface Capabilities { model: string; backwardSeek: boolean; checkpointing: boolean; deterministic: boolean; replay: boolean; maxSpeed: number; dt?: number }
   interface Snapshot<S = any> {
     instanceId: string; runId: string; sequence: number; position: Position; status: Status; state: S;
     /** Snapshots merged into this one since the last delivery (COALESCE) or dropped from the queue (QUEUE). */
@@ -1906,6 +1968,248 @@ declare namespace CracktroDeck.Sim {
     dispose?(internal: I): void | Promise<void>;
     commands?: Record<string, Command<I>>;
   }
+  interface Pde1dField {
+    name: string;
+    /** Uniform initial value (default zero) or one value per cell. */
+    initial?: number; values?: number[];
+    velocity?: number; quadratic?: number; diffusion?: number;
+    /** Constant forcing and a row of the linear reaction matrix, in declaration order. */
+    source?: number; reaction?: number[];
+    /** Fixed ghost values for open boundaries; omitted ends copy their adjacent cell. */
+    left?: number; right?: number;
+  }
+  interface Pde1dTraffic {
+    /** Ramp starts are fractions of the domain; rampWidth is in cells. */
+    ramps?: number[]; rampWidth?: number; metered?: boolean;
+    soundSpeed?: number; viscosity?: number; criticalDensity?: number; transitionWidth?: number;
+    relaxation?: number; inflow?: number; rampSpeed?: number; demand?: number; cycle?: number;
+    duty?: number; target?: number; freeRate?: number; gain?: number; maxRate?: number;
+  }
+  type DurationDistribution =
+    | { kind: "constant"; value: number }
+    | { kind: "uniform"; min: number; max: number }
+    | { kind: "triangular"; min: number; mode: number; max: number }
+    | { kind: "exponential"; rate: number }
+    | { kind: "lognormal"; mean: number; sd: number };
+  type Distribution = DurationDistribution | { kind: "bernoulli"; p: number } | { kind: "normal"; mean: number; sd: number };
+  interface PipelineConfig {
+    arrivalInterval?: number;
+    stages: { name: string; serviceTime: number; workers?: number }[];
+  }
+  interface PipelineState {
+    arrived: number;
+    completed: number;
+    stages: { name: string; workers: number; queued: number; busy: number; completed: number }[];
+  }
+  interface WorkflowConfig {
+    graph: {
+      entry: string;
+      arrival?: DurationDistribution;
+      nodes: {
+        name: string; service: DurationDistribution; workers?: number; capacity?: number;
+        next?: string[]; routing?: "roundRobin" | "shortest" | "random" | "all"; join?: string;
+        retry?: { to: string; p: number; limit: number };
+      }[];
+    };
+  }
+  interface WorkflowState extends PipelineState {
+    rejected: number; failed: number; retries: number; pendingRetries: number;
+    throughput: number; meanLatency: number;
+    stages: (PipelineState["stages"][number] & { blocked: number; utilization: number; meanWait: number })[];
+  }
+  interface AgentRule {
+    from?: string; to?: string; chance?: number; neighborType?: string; neighborState?: string;
+    resource?: string; cost?: number; attribute?: string; min?: number; add?: number; move?: boolean;
+  }
+  interface AgentsConfig {
+    types: {
+      name: string; count: number; state: string; x?: number; y?: number;
+      attributes?: { name: string; value: number }[]; rules?: AgentRule[];
+    }[];
+    resources?: { name: string; capacity: number; initial?: number; refill?: number }[];
+    grid?: { width: number; height: number }; sampleSize?: number;
+  }
+  interface AgentsState {
+    count: number;
+    types: {
+      name: string; count: number; states: { name: string; count: number }[];
+      attributes: { name: string; total: number }[];
+    }[];
+    resources: { name: string; available: number; consumed: number }[];
+    sample: {
+      id: number; type: string; state: string; x?: number; y?: number;
+      attributes: { name: string; value: number }[];
+    }[];
+  }
+  type DynamicsExpression =
+    | { value: number }
+    | { ref: string; lag?: number }
+    | { op: "add" | "sub" | "mul" | "div" | "min" | "max"; args: [DynamicsExpression, DynamicsExpression] };
+  interface DynamicsConfig {
+    interval?: number; historyLimit?: number;
+    stocks: { name: string; initial: number; capacity?: number }[];
+    auxiliaries?: { name: string; equation: DynamicsExpression }[];
+    flows: { name: string; from?: string; to?: string; rate: DynamicsExpression }[];
+  }
+  interface DynamicsState {
+    time: number;
+    stocks: { name: string; value: number }[];
+    auxiliaries: { name: string; value: number }[];
+    flows: { name: string; value: number }[];
+    history: { time: number; stocks: number[]; auxiliaries: number[]; flows: number[] }[];
+  }
+  type Variable = { name: string; values: number[]; labels?: never }
+    | { name: string; labels: string[]; values?: never };
+  interface Dataset { columns: Variable[] }
+  interface Population { size: number; data?: Dataset }
+  interface Sample { data: Dataset; indices: number[] }
+  interface StatisticalResult { name: string; estimate: number; stderr?: number; low?: number; high?: number }
+  type PopulationAttribute = { name: string } & (
+    | { distribution: Distribution; expression?: never }
+    | { expression: StatisticalExpression; distribution?: never }
+  );
+  interface PopulationConfig {
+    population: Population;
+    mixture?: { data: Dataset; weights: number[] };
+    attributes?: PopulationAttribute[];
+    outcome: string;
+    cohort?: string;
+    count: number;
+    method?: "random" | "weighted" | "biased" | "cluster" | "stratified";
+    replacement?: boolean;
+    weight?: string;
+  }
+  interface PopulationState {
+    size: number;
+    draws: number;
+    sample: Sample;
+    populationMean: number;
+    populationVariance: number;
+    sampleMean?: number;
+    sampleVariance?: number;
+    error?: number;
+    bias?: StatisticalResult;
+    cohorts: { label: string; populationCount: number; sampleCount: number }[];
+    distance?: number;
+  }
+  type InferenceConfig = { batch?: number; alpha?: number; comparisons?: number } & (
+    | { method: "sampling"; data: Dataset; column: string; size: number }
+    | { method: "independent" | "paired"; data: Dataset; a: string; b: string }
+    | { method: "power"; size: number; effect: number }
+  );
+  interface InferenceState {
+    samples: number;
+    cutoff: number;
+    result?: StatisticalResult;
+    theoreticalSE?: number;
+    standardizedEffect?: number;
+    extreme?: number;
+    pValue?: number;
+    reject?: boolean;
+    falsePositive?: number;
+    familyError?: number;
+    adjustedFamilyError?: number;
+    power?: number;
+    falseNegative?: number;
+  }
+  type BayesConfig = (
+    | { family: "beta"; alpha: number; beta: number }
+    | { family: "normal"; mean: number; sd: number; noise: number }
+    | { family: "binary"; baseRate: number; sensitivity: number; falsePositive: number }
+  ) & (
+    | { data: Dataset; column: string; truth?: never; count?: never }
+    | { truth: number; count: number; data?: never; column?: never }
+  ) & { level?: number };
+  interface BayesDistribution extends StatisticalResult {
+    sd: number; alpha?: number; beta?: number;
+  }
+  interface BayesState {
+    family: BayesConfig["family"]; observations: number; last?: number; level: number;
+    prior: BayesDistribution; posterior: BayesDistribution; predictive: BayesDistribution;
+    likelihood: { successes?: number; mean?: number; sd?: number; logTrue?: number; logFalse?: number };
+  }
+  interface RegressionConfig {
+    data: Dataset;
+    predictors: string[];
+    response: string;
+    family?: "linear" | "logistic";
+    ridge?: number;
+    validation?: number;
+    test?: number;
+    predict?: number[];
+  }
+  interface RegressionScore {
+    name: string;
+    count: number;
+    rmse: number;
+    r2?: number;
+    logLoss?: number;
+  }
+  interface RegressionObservation {
+    index: number;
+    split: string;
+    fitted: number;
+    residual: number;
+    leverage?: number;
+    standardized?: number;
+    cook?: number;
+  }
+  interface RegressionState {
+    fits: number;
+    associations: { name: string; covariance: number; correlation: number }[];
+    coefficients: StatisticalResult[];
+    scores: RegressionScore[];
+    observations: RegressionObservation[];
+    prediction?: StatisticalResult;
+  }
+  type StatisticalExpression =
+    | { value: number }
+    | { ref: string; lag?: never }
+    | { op: "add" | "sub" | "mul" | "div" | "min" | "max"; args: [StatisticalExpression, StatisticalExpression] };
+  interface CausalConfig {
+    nodes: ({ name: string } & (
+      | { draw: Distribution; equation?: never; probability?: never }
+      | { equation: StatisticalExpression; draw?: never; probability?: never }
+      | { probability: StatisticalExpression; draw?: never; equation?: never }
+    ))[];
+    treatment: string; outcome: string; assumptions: string;
+    stratum?: string; selection?: string; batch?: number;
+  }
+  interface CausalState {
+    samples: number; assumptions: string; data: Dataset;
+    groups: {
+      name: string; counts: number[];
+      observed: StatisticalResult[]; interventions: StatisticalResult[];
+      association?: StatisticalResult; effect?: StatisticalResult;
+    }[];
+    standardized?: StatisticalResult;
+  }
+  interface MonteCarloConfig {
+    batch?: number; quantiles?: number[]; histogram?: { min: number; max: number; bins: number };
+    experiments: {
+      name: string; inputs: Distribution[]; operation?: "sum" | "sumSquares" | "product" | "min" | "max";
+      threshold?: number; scale?: number; offset?: number;
+    }[];
+  }
+  interface MonteCarloState {
+    samples: number;
+    results: {
+      name: string; mean: number; variance: number; stderr: number; ciLow: number; ciHigh: number;
+      deltaMean: number; deltaStderr: number; quantiles: number[]; histogram: number[];
+    }[];
+  }
+  type Pde1dConfig = { cells: number; length?: number } & (
+    | { fields: Pde1dField[]; boundary?: "periodic" | "closed" | "open"; traffic?: never }
+    | { traffic: Pde1dTraffic; boundary?: "open"; fields?: never }
+  );
+  interface Pde1dState {
+    dx: number;
+    fields: { name: string; values: number[]; integral: number; inlet: number; outlet: number }[];
+    traffic?: {
+      speed: number; throughput: number; backlog: number; metered: boolean;
+      ramps: { queue: number; merged: number; arrived: number; meter: number }[];
+    };
+  }
   interface CreateOptions {
     name?: string;
     slide?: string;
@@ -1961,12 +2265,29 @@ declare namespace CracktroDeck.Sim {
   interface AttachSpec {
     sims: Record<string, CreateOptions>;
     autostart?: boolean;
+    /** Drive fixed-step workers together instead of starting their independent clocks. */
+    sync?: boolean;
     closeTimeout?: number;
-    ready?(sims: Record<string, Handle>, slide: Slide): void;
+    ready?(sims: Record<string, Handle>, slide: Slide, clock?: GroupClock): void;
+    /** Initialization or runtime failure of a synchronized group. */
+    onError?(error: SimError): void;
+  }
+  interface GroupClock {
+    /** Common checkpoints per logical second. Position and controls count these checkpoints. */
+    readonly hz: number;
+    readonly running: boolean;
+    readonly position: Position;
+    start(): void;
+    pause(): Promise<void>;
+    step(count?: number): Promise<void>;
+    seek(step: number): Promise<void>;
+    onFrame(fn: (snapshots: Record<string, Snapshot>, position: Position) => void): () => void;
   }
   interface Group {
     /** Live handles while the slide is active, null otherwise. */
     readonly sims: Record<string, Handle> | null;
+    /** Only for sync groups; use after ready. */
+    readonly clock: GroupClock | null;
     open(): Promise<void>;
     close(): Promise<void>;
   }
@@ -1976,6 +2297,35 @@ declare namespace CracktroDeck.Sim {
     CancelToken: new (parents?: CancelToken[]) => CancelToken;
     SERVICE: string;
     simulator<I, C>(def: Definition<I, C>): any;
+    distributionType: Record<string, Field>;
+    statistics: {
+      types: Record<string, Record<string, Field>>;
+      validate(data: Dataset): number;
+      column(data: Dataset, name: string): number[];
+      update(m: { mean: number; m2: number }, x: number, n: number): void;
+      moments(values: number[], indices?: number[]): { mean: number; m2: number };
+      readonly reservoirSize: number;
+      slot(n: number, random: () => number): number;
+      quantile(sorted: ArrayLike<number>, p: number): number;
+      normalQuantile(p: number): number;
+      validateExpression(expr: StatisticalExpression, limit: number, visit: (ref: string) => void): number;
+      expression(expr: StatisticalExpression, resolve: (ref: string) => number): number;
+    };
+    operator(op: string): (x: number, y: number) => number;
+    validateDistribution(d: Distribution): void;
+    sample(d: Distribution, random: () => number): number;
+    pipeline(config: PipelineConfig): { model: string; config: PipelineConfig };
+    pipeline(config: WorkflowConfig): { model: string; config: WorkflowConfig };
+    agents(config: AgentsConfig): { model: string; config: AgentsConfig };
+    dynamics(config: DynamicsConfig): { model: string; config: DynamicsConfig };
+    population(config: PopulationConfig): { model: string; config: PopulationConfig };
+    inference(config: InferenceConfig): { model: string; config: InferenceConfig };
+    bayes(config: BayesConfig): { model: string; config: BayesConfig };
+    regression(config: RegressionConfig): { model: string; config: RegressionConfig };
+    causal(config: CausalConfig): { model: string; config: CausalConfig };
+    monteCarlo(config: MonteCarloConfig): { model: string; config: MonteCarloConfig };
+    /** Declare a worker-backed 1D finite-volume model for create() or attach(). */
+    pde1d(config: Pde1dConfig): { model: string; config: Pde1dConfig };
     create<S = any>(opts: CreateOptions): Handle<S>;
     /** Wraps slide.enter/leave so the slide's simulators start on enter and are closed (then terminated) on leave. */
     attach<T extends Slide>(slide: T, spec: AttachSpec): T & { sims: Group };
@@ -1989,6 +2339,48 @@ declare namespace CracktroDeck.Sim {
     /** Valid `inputs.x.control` hints per input kind. */
     CONTROLS: Record<"RANGE" | "TOGGLE" | "CHOICE" | "TRIGGER", string[]>;
     [key: string]: any;
+  }
+}
+
+/** Fixed-step 2D motion (engine/physics2d.js). See simulator.md, "2D physics". */
+declare namespace CracktroDeck.Physics2D {
+  interface Body {
+    x: number; y: number; vx: number; vy: number; ax: number; ay: number;
+    /** Zero for a point that ignores circle collisions but can still be linked. */
+    radius: number;
+    /** Prescribed motion, unaffected by gravity, walls or other bodies. */
+    kinematic: boolean;
+  }
+  interface Joint {
+    /** Distinct body indices. At least one endpoint must be free. */
+    a: number; b: number;
+    /** Defaults to the initial center distance or weighted rope length. */
+    length?: number;
+  }
+  interface Anchor { x: number; y: number }
+  interface Pulley extends Joint {
+    anchorA: Anchor; anchorB: Anchor;
+    /** distanceA + ratio * distanceB = length. Defaults to 1. */
+    ratio?: number;
+  }
+  interface Config {
+    bodies: Partial<Body>[];
+    joints?: Joint[]; pulleys?: Pulley[];
+    width?: number; height?: number; gravityX?: number; gravityY?: number; restitution?: number;
+  }
+  interface State { bodies: Body[] }
+  interface World extends State {
+    joints: Required<Joint>[]; pulleys: Required<Pulley>[];
+    width?: number; height?: number; gravityX: number; gravityY: number; restitution: number;
+  }
+  type Law = "dt" | "position" | "velocity" | "clearance" | "rebound" | "closing" | "impulse" | "correction" | "shift" | "rope" | "project";
+  interface API {
+    /** Lean definition name and matching formula for CracktroDeck.math or explain. */
+    laws: Record<Law, { lean: string; math: string }>;
+    clearance(height: number, y: number, radius: number): number;
+    createWorld(config: Config): World;
+    /** Advance in place by 1/60 second. */
+    step(world: World): void;
   }
 }
 
@@ -2209,7 +2601,9 @@ interface Window {
   /** Brand Grid engine (engine/brand-grid.js), when a deck loads it. */
   CracktroBrandGrid?: CracktroDeck.BrandGrid.API;
   CracktroSim?: CracktroDeck.Sim.API;
+  CracktroPhysics2D?: CracktroDeck.Physics2D.API;
   CracktroKnobs?: CracktroDeck.Knobs.API;
+  CracktroMeasurements?: CracktroDeck.Measurements;
   /** UAS parser and replay model (engine/uas.js), when a slide loads it. */
   CracktroUAS?: CracktroDeck.UAS.API;
   /** UAS explorer (engine/uas-explorer.js); engine/uas-modules.js registers the built-in views and tracks. */

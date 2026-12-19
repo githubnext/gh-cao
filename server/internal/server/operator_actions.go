@@ -11,6 +11,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/githubnext/gh-cao/internal/dashboardquery"
+
 	"github.com/githubnext/gh-cao/server/internal/dashboardassets"
 	"github.com/githubnext/gh-cao/server/internal/hostedcli"
 	"github.com/githubnext/gh-cao/server/internal/operational"
@@ -51,7 +53,7 @@ func (a *App) enableOperatorActions(ctx context.Context) error {
 		return errors.New("operator adapter requires a private numeric loopback HTTP address")
 	}
 	config := connection.OperatorActions
-	if a.oauth != nil || len(config.Repositories) == 0 || len(config.Repositories) > 20 {
+	if a.oauth != nil || len(config.Repositories) == 0 || len(config.Repositories) > dashboardquery.LocalRepositoryLimit {
 		return errors.New("operator actions require bounded exact repository scope")
 	}
 	for _, repository := range config.Repositories {

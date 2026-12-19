@@ -30,6 +30,7 @@ func requestHistoryIssues(t *testing.T, api *API, method, path, etag string, wan
 type issueListRow struct {
 	Number    int64     `json:"number"`
 	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 }
 
 func readHistoryIssueList(t *testing.T, res *httptest.ResponseRecorder) []json.RawMessage {
@@ -93,7 +94,7 @@ func TestHistoryIssueListPaginationAndOrder(t *testing.T) {
 	}
 	for _, direction := range []string{"asc", "desc"} {
 		slices.SortFunc(rows, func(a, b issueListRow) int {
-			order := a.CreatedAt.Compare(b.CreatedAt)
+			order := a.UpdatedAt.Compare(b.UpdatedAt)
 			if order == 0 {
 				return int(a.Number - b.Number)
 			}
@@ -137,11 +138,9 @@ func TestHistoryIssueListPaginationAndOrder(t *testing.T) {
 			}
 		}
 	}
-	for _, query := range []string{"state=closed", "page=999&per_page=1"} {
-		res := get(path + "?" + query)
-		if res.Body.String() != "[]" || res.Header().Get("Link") != "" {
-			t.Fatalf("expected an empty final page for %s: %s", query, res.Body)
-		}
+	res := get(path + "?page=999&per_page=1")
+	if res.Body.String() != "[]" || res.Header().Get("Link") != "" {
+		t.Fatalf("expected an empty final page: %s", res.Body)
 	}
 }
 
@@ -202,7 +201,7 @@ func TestHistoryIssueListPreservesPublicationDistribution(t *testing.T) {
 			exact = append(exact, delay.Milliseconds())
 			expected[run.ID] = run.CreatedAt
 		}
-		for next := path + "?per_page=100"; next != ""; {
+		for next := path + "?state=all&per_page=100"; next != ""; {
 			res := requestHistoryIssues(t, api, http.MethodGet, next, "", http.StatusOK)
 			for _, body := range readHistoryIssueList(t, res) {
 				row := readIssueListRow(t, body)

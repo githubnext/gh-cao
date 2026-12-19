@@ -73,33 +73,8 @@ func historySteering(run HistoricalRun, seed int64, turn, slots int) (string, st
 	return "", "", false
 }
 
-// historyBlockedEgress reports an egress request the gh-aw firewall denied, as
-// real agent sessions occasionally produce when a tool reaches for a domain
-// outside the workflow's allow list. About one tool call in six is followed by
-// one. A fleet has a small set of recurring disallowed destinations (a package
-// registry, a telemetry endpoint, a CDN) that tools keep reaching for, a few of
-// them far more often than the rest, so the same domain is denied again across
-// runs and a most-blocked ranking is informative. The set is derived from the
-// seed. The separate PRNG keeps every other draw of the session unchanged.
-func historyBlockedEgress(run HistoricalRun, seed int64, turn int) (string, bool) {
-	rng := rand.New(rand.NewPCG(uint64(seed)^0xf1e3a11, uint64(run.ID)<<8|uint64(turn))) // #nosec G115,G404 -- reproducible simulation, not security.
-	if rng.IntN(6) != 0 {
-		return "", false
-	}
-	pool := rand.New(rand.NewPCG(uint64(seed)^0xb10c4ed, 1)) // #nosec G115,G404 -- reproducible simulation, not security.
-	services := [...]string{"registry", "packages", "telemetry", "cdn", "api", "mirror"}
-	domains := [...]string{"contoso.com", "contoso.net", "contoso.org", "contoso-cdn.com"}
-	var hosts [blockedEgressDestinations]string
-	for i := range hosts {
-		hosts[i] = fmt.Sprintf("%s-%04x.%s", services[pool.IntN(len(services))], pool.IntN(0x10000), domains[pool.IntN(len(domains))])
-	}
-	// Squaring a uniform draw skews the choice toward the first destinations.
-	pick := rng.Float64()
-	return hosts[int(pick*pick*float64(len(hosts)))], true
-}
-
-// blockedEgressDestinations is the number of recurring disallowed destinations
-// a simulated fleet reaches for.
+// historyBlockedEgressDestinations is the number of recurring disallowed
+// destinations a simulated fleet reaches for.
 const blockedEgressDestinations = 8
 
 // historyEvaluate reports the experiment assignment, grader result and eval
@@ -133,6 +108,32 @@ func historyEvaluate(run HistoricalRun, seed int64) historyEvaluation {
 		result.answer = "UNKNOWN"
 	}
 	return result
+}
+
+// historyDetection is the unified threat-detection result of the run. Runs
+// whose agent job succeeded carry a clear verdict. About one failed run in four
+// failed because detection found a threat: gh-aw blocks the safe outputs and
+// fails the workflow, so a threat never accompanies a successful run. The other
+// failures stop before detection starts and emit nothing. The separate PRNG
+// keeps every other draw of the session unchanged.
+func historyDetection(run HistoricalRun, seed int64) (string, bool) {
+	if run.Conclusion == nil {
+		return "", false
+	}
+	switch *run.Conclusion {
+	case "success":
+		return `{"jobResult":"success","conclusion":"success","promptInjection":false,"secretLeak":false,"maliciousPatch":false}`, true
+	case "failure":
+		rng := rand.New(rand.NewPCG(uint64(seed)^0xd37ec7, uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
+		if rng.IntN(4) != 0 {
+			return "", false
+		}
+		flags := [3]bool{}
+		flags[rng.IntN(len(flags))] = true
+		return fmt.Sprintf(`{"jobResult":"failure","conclusion":"failure","reason":"threat_detected","promptInjection":%t,"secretLeak":%t,"maliciousPatch":%t}`,
+			flags[0], flags[1], flags[2]), true
+	}
+	return "", false
 }
 
 // historyRouting reports whether the workflow runs behind gh-aw model routing
@@ -287,12 +288,15 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 	success := *run.Conclusion == "success"
 	var cacheReads, freshInput [historyMaxRequests]int
 	var cacheWrites *rand.Rand
+	var firstCacheRead, firstCacheWrite int
 	if success {
 		cacheWrites = historySampleCacheWrites(run, seed)
+		_ = cacheWrites.Float64() // Preserve the stream position for request two onward.
 		cacheSampler := historySampleCacheReads(run, seed)
 		for i := 1; i < requests; i++ {
 			cacheReads[i] = cacheSampler.next(i + 1)
 		}
+		firstCacheRead, firstCacheWrite = historyFirstCacheUsage(run, seed, cacheReads[1])
 		freshInput = historyInputTokens(run, seed, cacheReads[:requests])
 		if route.routed {
 			workload.fitOutputTokens(run, seed, requests)
@@ -325,6 +329,7 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 	shellFailures := historySampleShellFailures(run, seed, localLabels.shell)
 	fileReadLabels := historySampleFileReadLabels(run, seed, nonShell)
 	delegation := historyPlanDelegation(run, seed, requests, workload.toolCalls, idle.between)
+	blockedEgress := historyPlanBlockedEgress(run, seed, requests, workload.toolCalls, serialize)
 	var requestNumber, cumulativeWeight, allocatedAIC, tools, usedToolSlots, emittedLocal int
 	for turn := 1; turn <= slots; turn++ {
 		plan := workload.turns[turn-1]
@@ -347,8 +352,12 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 			input := request.input
 			if success {
 				input = freshInput[requestNumber-1]
-				cacheRead = cacheReads[requestNumber-1]
-				cacheWrite = historyCacheWrite(cacheWrites, requestNumber, requests, cacheRead, input)
+				if requestNumber == 1 {
+					cacheRead, cacheWrite = firstCacheRead, firstCacheWrite
+				} else {
+					cacheRead = cacheReads[requestNumber-1]
+					cacheWrite = historyCacheWrite(run, seed, cacheWrites, requestNumber, cacheRead, input)
+				}
 			}
 			event("firewall.token_usage", "firewall",
 				`{"requestId":"%s-%d","provider":"copilot","model":"synthetic-model","status":200,"durationMs":%d,"aic":%.4f,"usage":{"inputTokens":%d,"outputTokens":%d,"cacheReadInputTokens":%d,"cacheCreationInputTokens":%d,"reasoningOutputTokens":%d}}`,
@@ -396,7 +405,7 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 		event("tool.execution_start", "agent", `{"toolCallId":"%s","toolName":"%s"}`, id, plan.tool)
 		elapsed += duration
 		event("firewall.http_access", "firewall", `{"host":"api.github.com","method":"GET","status":200,"bytes":%d,"durationMs":%d}`, size, duration)
-		if host, blocked := historyBlockedEgress(run, seed, turn); blocked {
+		for host := blockedEgress.next(tools); host != ""; host = blockedEgress.next(tools) {
 			event("firewall.http_access", "firewall", `{"host":"%s","method":"CONNECT","status":403,"decision":"TCP_DENIED:HIER_NONE","bytes":0,"durationMs":%d}`, host, plan.blockedDuration)
 		}
 		event("mcp.tool_call", "mcp", `{"serverName":"github","toolName":"%s","toolCallId":"%s","status":"success","durationMs":%d,"inputSize":%d,"outputSize":%d}`, plan.tool, id, duration, plan.inputSize, size)
@@ -430,6 +439,9 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 	event("session.result", "agent", `{"status":%s,"numTurns":%d,"durationMs":%d,"totalCostUsd":%.6f}`,
 		conclusion, historyTurnCount(run, seed, requests), elapsed, float64(workload.priceWeight)/1_000_000)
 	event("execution.result", "execution", `{"outcome":%s,"exitCode":%d,"durationMs":%d}`, conclusion, exitCode, elapsed)
+	if verdict, ok := historyDetection(run, seed); ok {
+		eventIn("detection", "detection.result", "detection", "%s", verdict)
+	}
 	if kind == "create_issue" {
 		elapsed = int(timing.issue.Sub(base).Milliseconds())
 		eventIn("safe_outputs", "safe_output.result", "safe-output", "%s", historySafeOutput(repository, run, kind))

@@ -87,7 +87,7 @@ func TestHistoryPullReadbackMatchesUsageArtifact(t *testing.T) {
 				fmt.Sprintf("/repos/other/repo-00001/pulls/%d", target.Number),
 				fmt.Sprintf("%s/pulls/0%d", root, target.Number),
 				fmt.Sprintf("%s/issues/%d", root, target.Number),
-				root + "/pulls", path + "/files", path + "/merge",
+				path + "/files", path + "/merge",
 			} {
 				if res := request(api, http.MethodGet, bad, "*"); res.Code != http.StatusNotFound || res.Header().Get("ETag") != "" {
 					t.Fatalf("unsupported read %s: %d %v", bad, res.Code, res.Header())
@@ -142,7 +142,8 @@ func TestHistoryPullReadbackDistribution(t *testing.T) {
 				published++
 				var pull mining.Object
 				if res.Code == want && json.Unmarshal(res.Body.Bytes(), &pull) == nil &&
-					pull.Number == run.ID && pull.URL == fmt.Sprintf("https://github.com/%s/pull/%d", name, run.ID) && pull.State == "open" {
+					pull.Number == run.ID && pull.URL == fmt.Sprintf("https://github.com/%s/pull/%d", name, run.ID) &&
+					(pull.State == "open" && !pull.Merged || pull.State == "closed" && pull.Merged) {
 					matched++
 				}
 			}
