@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "navigation-keyboard-only-overview-links-and-route-focus",
+  "area": "navigation",
+  "task": "Using only the keyboard, Tab through the Overview factory KPI links and open Runs from the sidebar with Enter",
+  "persona": "Keyboard and screen-reader user on a DevOps team",
+  "expected": "Every link has a descriptive accessible name; route change moves focus to the page heading and updates the title",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "overview-factory-station-links",
+    "path": "keyboard-tab-enter-sidebar",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "navigation-skip-link-keeps-routed-page",
+  "status": "active",
+  "created_run_id": "50526220088",
+  "runs": [
+    {
+      "run_id": "50526220088",
+      "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
+      "evaluated_at": "2026-12-19-19-10-00",
+      "outcome": "fixed",
+      "note": "KPI links were named only by bare numbers (0%, 14, 49); station label now in aria-label; verified after restart; route focus and title fine; no error spans."
+    }
+  ]
+}

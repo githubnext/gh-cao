@@ -32,6 +32,13 @@
       "evaluated_at": "2026-12-19-18-50-00",
       "outcome": "blocked",
       "note": "Replay: Live-only still leaves routing at 84 runs while Overview drops to 0 workflows and Runs daily chart fails closed per spec; all 84 simulator runs are rollout-mode unknown; routing fragment outside allowed-files; no error spans."
+    },
+    {
+      "run_id": "50526220088",
+      "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
+      "evaluated_at": "2026-12-19-19-10-00",
+      "outcome": "blocked",
+      "note": "Replay: Live-only still leaves routing at 84 runs; all runs rollout-mode unknown (no reviewed policy inventory in simulator); fragment outside allowed-files; no error spans."
     }
   ]
 }
