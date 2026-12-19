@@ -1,33 +1,6 @@
 {
  "evaluations": [
   {
-   "evaluated_at": "2026-12-18T18:20:00Z",
-   "worker_run_id": "50358536132",
-   "correlation_id": "50357608935-6422",
-   "category": "artifact transfer and Pages packaging",
-   "evidence_run_ids": [
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526",
-    "50161064926",
-    "50150503391",
-    "50123599008",
-    "50120762430",
-    "50117190388",
-    "50107815920",
-    "50107372370",
-    "50058422966",
-    "50058142249",
-    "50011966387"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict); window 50243125396..50011966387 = latest 20 completed docs.yml runs (17 success; failed 50136919893 and cancelled 50107459559, 50011718059 excluded and disclosed); live gh run list 18:18Z: no ..."
-  },
-  {
    "evaluated_at": "2026-12-18T18:36:12Z",
    "worker_run_id": "50361354999",
    "correlation_id": "50360389496-6423",
@@ -769,10 +742,35 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (reusable dashboard generation, unchanged verdict; duplicate of OPEN #22341, 0 comments, updatedAt 2026-12-09T00:56:44Z, not re-proposed); window 50511319587..50161064926 = latest 20 completed docs.yml runs (15 success; cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 23:14Z: no docs run newer than 50511319587 (16:30Z), none queued or in progress; HEAD b1ffdd7 = source_sha; docs.yml blob b6ae38c unchanged; capture median 291 p90 381 = 47.1 pct of exec median 618 (issue #22341 cited 324 s; timing not materially changed); demo build step median 2 s so reuse saves at most 2 s; no create_issue; noop; next_category advanced to artifact transfer and Pages packaging"
+  },
+  {
+   "evaluated_at": "2026-12-19T23:33:06Z",
+   "worker_run_id": "50553904997",
+   "correlation_id": "50553400042-6509",
+   "category": "artifact transfer and Pages packaging",
+   "evidence_run_ids": [
+    "50511319587",
+    "50509232840",
+    "50448686222",
+    "50432732645",
+    "50421928910",
+    "50421504932",
+    "50413216476",
+    "50243125396",
+    "50231973263",
+    "50225603276",
+    "50225370334",
+    "50207458803",
+    "50207414787",
+    "50179003526",
+    "50161064926"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict); window 50511319587..50161064926 = latest 20 completed docs.yml runs (15 success; cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 23:31Z: run list unchanged, newest 50511319587 at b1ffdd7 = source_sha, none queued or in progress; HEAD b1ffdd7 and docs.yml blob b6ae38c unchanged; stored immutable rows recomputed with no job or log reads: build-to-deploy handoff median 7 s (p90 9), configure Pages 0, upload Pages 2 (p90 4), deploy setup 1, deploy Pages 6 (p90 7), evidence upload 10 (p90 12); stored removable median 11 s (p90 14), removable plus evidence median 22 s (p90 23) = 3.6 pct of exec median 618 s; theoretical ceiling with handoff about 26 s (4.2 pct); 60 s and 92.7 s (15 pct) gates unmet; upload and evidence retention are required for deploy and audit so not removable; issue search: gh issue list --label errored with disabled-issues message while repo view reports hasIssuesEnabled true, REST label query returns only OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z), not re-proposed; no create_issue; noop; next_category advanced to scheduling, concurrency, and avoidable rebuilds"
   }
  ],
  "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
- "next_category": "artifact transfer and Pages packaging",
+ "next_category": "scheduling, concurrency, and avoidable rebuilds",
  "docs_cache_model": {
   "verified_at": "2026-11-17T01:01:56Z",
   "source_pin": "actions/setup-node 820762786026740c76f36085b0efc47a31fe5020 (cache: npm)",
@@ -1009,11 +1007,11 @@
   "status": "build job log for 49071808102 returned HTTP 403 DIFC (gh api actions/jobs/<id>/logs); not retried; sub-step split remains unmeasured"
  },
  "artifact_transfer_last_checked": {
-  "evaluated_at": "2026-12-19T21:52:23Z",
-  "worker_run_id": "50543948046",
-  "correlation_id": "50543454207-6504",
+  "evaluated_at": "2026-12-19T23:33:06Z",
+  "worker_run_id": "50553904997",
+  "correlation_id": "50553400042-6509",
   "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
-  "result": "not actionable (unchanged): window 50511319587..50161064926 (15 success); stored-row recompute removable median 11 s (p90 14), combined with evidence upload 22 s (p90 23) = 3.6 pct of exec median 618 s; spot check 50511319587 matches; gates 60 s / 92.7 s unmet"
+  "result": "not actionable (unchanged): window 50511319587..50161064926 (15 success); stored-row recompute removable median 11 s (p90 14), with evidence upload 22 s (p90 23) = 3.6 pct of exec median 618 s; theoretical ceiling about 26 s incl. handoff (4.2 pct); gates 60 s / 92.7 s unmet; #22341 is the only open label issue, not re-proposed"
  },
  "astro_same_commit_schedule_reuse": {
   "verified_at": "2026-11-26T02:22:57Z",
@@ -1563,9 +1561,9 @@
   "note": "gh run list worked at 12:19Z; then gh api commits/<sha> and actions endpoints failed with connection refused on the local GitHub CLI transport (retried once after 25 s); no commit file-list refresh performed; stored commit classification reused"
  },
  "compaction_note": {
-  "at": "2026-12-17T21:37:52Z",
-  "worker_run_id": "50162118528",
-  "note": "observations_pending pruned to entries observed on or after 2026-12-11 to stay under the 100 KB file limit; older watch notes (dashboard lock cache-key coverage, Deploy Pages tail, cao.json trigger gap, shared policy path) are superseded by the verdicts in their categories and remain described in evaluations. Evaluations capped at 30."
+  "at": "2026-12-19T23:33:06Z",
+  "worker_run_id": "50553904997",
+  "note": "evaluations capped (suggestions history 30, state recent 10); window unchanged 50511319587..50161064926 (no new docs run since 16:30Z); artifact transfer and Pages packaging evaluated at 2026-12-19T23:33:06Z (worker 50553904997): not actionable, unchanged; next_category advanced to scheduling, concurrency, and avoidable rebuilds"
  },
  "commit_paths_window_2026_12_19": {
   "verified_at": "2026-12-19T17:16:32Z",
