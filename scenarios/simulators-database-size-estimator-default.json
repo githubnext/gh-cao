@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "ingestion-health-fleet-coverage-default",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "47841848434",
   "runs": [
     {
@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-07-14-45-00",
       "outcome": "pass",
       "note": "Repositories 1/100/1000/5000 scale linearly; no errors."
+    },
+    {
+      "run_id": "50424971162",
+      "source_sha": "04ff4f024a6480c614176a55ccd9a8e902883bea",
+      "evaluated_at": "2026-12-19-01-45-00",
+      "outcome": "environment-failure",
+      "note": "Retired: #page-simulators route no longer exists and falls back to Overview."
     }
   ]
 }

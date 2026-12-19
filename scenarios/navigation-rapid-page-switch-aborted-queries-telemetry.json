@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "navigation-rapid-page-switch-aborted-queries-telemetry",
+  "area": "navigation",
+  "task": "As a DevOps engineer rapidly switch between Workflow runtime, Issues, Memory, Runs, Cost and Repositories pages while data is still backfilling, then check Aspire telemetry for server errors caused by the user",
+  "persona": "DevOps engineer on call who triages Aspire traces after a page-heavy session",
+  "expected": "Pages render the same data and navigation-aborted queries do not appear as server error spans or Error logs",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "aborted-query-telemetry",
+    "path": "rapid-hash-navigation-and-reload-during-backfill",
+    "data_condition": "backfill-collecting"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "navigation-deep-links-back-forward-unknown-routes",
+  "status": "active",
+  "created_run_id": "50424971162",
+  "runs": [
+    {
+      "run_id": "50424971162",
+      "source_sha": "04ff4f024a6480c614176a55ccd9a8e902883bea",
+      "evaluated_at": "2026-12-19-01-45-00",
+      "outcome": "fixed",
+      "note": "Aborted /api/v1/query calls were recorded as 503/400 Error spans and Error logs with canceled postgres spans; now 499 with outcome=canceled and no error spans. Pages rendered correctly throughout; unrelated 503s from rate limiter under hammering and one unreproduced 400 remain."
+    }
+  ]
+}
