@@ -1,7 +1,7 @@
 {
  "note": "Small state record for the docs-build-time investigator. Read this file first for next_category; it supersedes next_category in the history file. The history file githubnext__gh-cao__docs-build-time-suggestions.json is indent=1 JSON and is updated in place (30-entry cap). Read run_timings_window for the current window rows.",
  "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
- "next_category": "scheduling, concurrency, and avoidable rebuilds",
+ "next_category": "dependency installation and caching",
  "categories_order": [
   "dependency installation and caching",
   "Astro documentation generation",
@@ -10,10 +10,10 @@
   "scheduling, concurrency, and avoidable rebuilds"
  ],
  "latest_evaluation": {
-  "evaluated_at": "2026-12-19T21:52:23Z",
-  "worker_run_id": "50543948046",
-  "correlation_id": "50543454207-6504",
-  "category": "artifact transfer and Pages packaging",
+  "evaluated_at": "2026-12-19T22:17:44Z",
+  "worker_run_id": "50546312157",
+  "correlation_id": "50545797409-6505",
+  "category": "scheduling, concurrency, and avoidable rebuilds",
   "evidence_run_ids": [
    "50511319587",
    "50509232840",
@@ -32,34 +32,9 @@
    "50161064926"
   ],
   "suggestion_fingerprint": null,
-  "outcome": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict); window 50511319587..50161064926 = latest 20 completed docs.yml runs (15 success; cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live check: no in-progress docs run, only stale queued 37642403569 (2026-10-07, outside window); HEAD b1ffdd7 = source_sha; docs.yml blob b6ae38c unchanged; Jobs API spot check of 50511319587 matches stored row (Upload Pages artifact 4 s, evidence upload 9 s, Deploy Pages 7 s); stored rows recomputed: removable median 11 s (p90 14) = 1.8 pct of exec median 618 s; with evidence upload combined median 22 s (p90 23) = 3.6 pct; Pages deploy adds median 6 s, so total removable time is about 28 s (4.5 pct), below the 60 s and 92.7 s (15 pct) gates; OPEN #22341 re-read via gh issue view (OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z), not re-proposed; no create_issue; noop; next_category scheduling, concurrency, and avoidable rebuilds"
+  "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, unchanged verdict); window 50511319587..50161064926 = latest 20 completed docs.yml runs (15 success; cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 22:14Z: no in-progress or queued docs run (stale queued 37642403569 from 2026-10-07 outside window); HEAD b1ffdd7 = source_sha; docs.yml blob b6ae38c unchanged; stored run_timings_window rows recomputed: queue median 8 p90 624, exec median 618 p90 745, 15 pct gate 92.7 s; the three queue waits of 411, 624 and 630 s each end within about 8 s of the immediately preceding run updatedAt (documentation-pages serialization, latency only); gh api file lists for 59cca4a, ba2c6f4, c8916743, 2e3a921, c9826fe, 62cc0ec, ae0da96 classify build-consumed (docs/**, */aw.yml, dashboard/site/**, public/**; shared/** via dashboard/site/scripts/build.mjs policy.mjs import); 65a5d6a file list HTTP 403 DIFC (unverifiable, disclosed); avoidable rebuilds 0 verified; schedule runs are the intentional daily refresh; cancel-in-progress and build-parallel redesign rejected (deploy ordering and freshness; latency only, not execution time); OPEN #22341 re-read via gh issue view (0 comments, updatedAt 2026-12-09T00:56:44Z), not re-proposed; gh issue list returned issues-disabled, so dedupe relied on direct view; no create_issue; noop; next_category advanced to dependency installation and caching"
  },
  "recent_evaluations": [
-  {
-   "evaluated_at": "2026-12-19T18:19:30Z",
-   "worker_run_id": "50522211980",
-   "correlation_id": "50521600040-6493",
-   "category": "reusable dashboard generation",
-   "evidence_run_ids": [
-    "50511319587",
-    "50509232840",
-    "50448686222",
-    "50432732645",
-    "50421928910",
-    "50421504932",
-    "50413216476",
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526",
-    "50161064926"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation, unchanged verdict); window 50511319587..50161064926 = latest 20 completed docs.yml runs at 2026-12-19T18:19:30Z (15 success; cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); no queued or in-progress docs run; source b1ffdd7 = HEAD = source_sha; docs.yml blob b6ae38c unchanged; Jobs API spot-check of 50511319587 matched stored rows (capture 245 s, demo 2 s); stored rows recomputed: capture median 291 s (p90 381, n 15) = 47.1 pct of exec median 618 s; Build synthetic enterprise demo median 2 s (p90 2) so the duplicate prepareDashboardPages regeneration inside the capture helper is <= 2 s, below gates; the only candidate with a >=60 s saving is the capture-gate move = OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z, only open issue with the docs-build-time label, re-read 2026-12-19T18:19:30Z), not re-proposed (timing change 304 to 291 s is not material); capture sub-costs (second color-scheme load, cold go build) unmeasured: job log API 403 difc_forbidden re-observed at 18:18Z (build job 155856059412, not retried); no create_issue; noop; next_category artifact transfer and Pages packaging"
-  },
   {
    "evaluated_at": "2026-12-19T18:33:49Z",
    "worker_run_id": "50523847143",
@@ -284,6 +259,31 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict); window 50511319587..50161064926 = latest 20 completed docs.yml runs (15 success; cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live check: no in-progress docs run, only stale queued 37642403569 (2026-10-07, outside window); HEAD b1ffdd7 = source_sha; docs.yml blob b6ae38c unchanged; Jobs API spot check of 50511319587 matches stored row (Upload Pages artifact 4 s, evidence upload 9 s, Deploy Pages 7 s); stored rows recomputed: removable median 11 s (p90 14) = 1.8 pct of exec median 618 s; with evidence upload combined median 22 s (p90 23) = 3.6 pct; Pages deploy adds median 6 s, so total removable time is about 28 s (4.5 pct), below the 60 s and 92.7 s (15 pct) gates; OPEN #22341 re-read via gh issue view (OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z), not re-proposed; no create_issue; noop; next_category scheduling, concurrency, and avoidable rebuilds"
+  },
+  {
+   "evaluated_at": "2026-12-19T22:17:44Z",
+   "worker_run_id": "50546312157",
+   "correlation_id": "50545797409-6505",
+   "category": "scheduling, concurrency, and avoidable rebuilds",
+   "evidence_run_ids": [
+    "50511319587",
+    "50509232840",
+    "50448686222",
+    "50432732645",
+    "50421928910",
+    "50421504932",
+    "50413216476",
+    "50243125396",
+    "50231973263",
+    "50225603276",
+    "50225370334",
+    "50207458803",
+    "50207414787",
+    "50179003526",
+    "50161064926"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, unchanged verdict); window 50511319587..50161064926 = latest 20 completed docs.yml runs (15 success; cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 22:14Z: no in-progress or queued docs run (stale queued 37642403569 from 2026-10-07 outside window); HEAD b1ffdd7 = source_sha; docs.yml blob b6ae38c unchanged; stored run_timings_window rows recomputed: queue median 8 p90 624, exec median 618 p90 745, 15 pct gate 92.7 s; the three queue waits of 411, 624 and 630 s each end within about 8 s of the immediately preceding run updatedAt (documentation-pages serialization, latency only); gh api file lists for 59cca4a, ba2c6f4, c8916743, 2e3a921, c9826fe, 62cc0ec, ae0da96 classify build-consumed (docs/**, */aw.yml, dashboard/site/**, public/**; shared/** via dashboard/site/scripts/build.mjs policy.mjs import); 65a5d6a file list HTTP 403 DIFC (unverifiable, disclosed); avoidable rebuilds 0 verified; schedule runs are the intentional daily refresh; cancel-in-progress and build-parallel redesign rejected (deploy ordering and freshness; latency only, not execution time); OPEN #22341 re-read via gh issue view (0 comments, updatedAt 2026-12-09T00:56:44Z), not re-proposed; gh issue list returned issues-disabled, so dedupe relied on direct view; no create_issue; noop; next_category advanced to dependency installation and caching"
   }
  ],
  "watch": [
@@ -293,7 +293,8 @@
   "Same-commit schedule rebuild (ea68307, 49983551714 vs 49864955540) is the intentional daily synthetic-date refresh; skip saves 11-14 s on schedule runs only and is not proposed",
   "Run 50136919893 (64f3d3d, push, 19:20Z) failed at Check documentation media before publishing (Playwright media gate; deploy skipped); correctness failure excluded from timing windows and disclosed; re-evaluate only if it recurs",
   "Install locked Playwright browsers tails on successful runs: 1373 s (49352343314), 1467 s (48811585137), 1321 s (50107372370, 2026-12-17); medians (39.5 s) unaffected; cause unobservable (job log 403 DIFC); re-open only with per-project or log evidence yielding a concrete change with measured net effect",
-  "Capture go build cold-compile (dashboard-pages-preview.mjs:56) unmeasured; setup-go v5.0.2 restores GOCACHE on hit; re-open only with per-step evidence and a measured net saving"
+  "Capture go build cold-compile (dashboard-pages-preview.mjs:56) unmeasured; setup-go v5.0.2 restores GOCACHE on hit; re-open only with per-step evidence and a measured net saving",
+  "Queue waits over 60 s (50421928910 411 s, 50225603276 624 s, 50207458803 630 s) each end at the immediately preceding docs run (documentation-pages serialization); latency only. Build-parallel or cancel-in-progress redesigns need deploy-ordering proof and save no execution time; re-open only if median exec falls materially and queue dominates turnaround"
  ],
  "artifact_transfer_last_checked": {
   "evaluated_at": "2026-12-19T21:52:23Z",
@@ -303,11 +304,11 @@
   "result": "not actionable (unchanged): window 50511319587..50161064926 (15 success); stored-row recompute removable median 11 s (p90 14), combined with evidence upload 22 s (p90 23) = 3.6 pct of exec median 618 s; spot check 50511319587 matches; gates 60 s / 92.7 s unmet"
  },
  "scheduling_last_checked": {
-  "evaluated_at": "2026-12-19T20:35:52Z",
-  "worker_run_id": "50536227510",
-  "correlation_id": "50535661607-6500",
+  "evaluated_at": "2026-12-19T22:17:44Z",
+  "worker_run_id": "50546312157",
+  "correlation_id": "50545797409-6505",
   "source_sha": "b1ffdd7",
-  "verdict": "not actionable (unchanged): window 50511319587..50161064926 (15 success); live 20:34Z no in-progress or queued docs run, b1ffdd7 unchanged, #22341 only open duplicate; queue median 8 p90 624 (latency only); exec median 618 p90 745; 60 s and 92.7 s (15 pct) gates unmet; cancel-in-progress re-rejected; avoidable rebuilds 0"
+  "verdict": "not actionable (unchanged): window 50511319587..50161064926 (15 success); live 22:14Z no in-progress or queued docs run; queue median 8 p90 624 is serialization latency (each >60 s wait ends at its predecessor end); exec median 618 p90 745; 60 s and 92.7 s (15 pct) gates unmet; avoidable rebuilds 0 verified (one 403 file list); cancel-in-progress and build-parallel redesign rejected; #22341 not re-proposed"
  },
  "dependency_window": {
   "evaluated_at": "2026-12-18T21:55:00Z",
@@ -331,7 +332,7 @@
   "cache_key": "node-cache-Linux-x64-npm-b43f8e33 exact hit in all 17 window runs (setup-node post 0-1 s; cache list 2026-12-18T07:17Z: created 2026-12-09T11:03Z, 225919353 B); root lock package-lock.json last changed bd7ffc8 (2026-12-09T11:02:49Z)",
   "note": "stored immutable rows plus Jobs API step timestamps for 50243125396 only; no log reads (job logs 403 DIFC history); re-verified 2026-12-18T21:55Z (cache live, HEAD lock-free, #22341 open, gates unmet)"
  },
- "compaction_note": "evaluations capped (suggestions history 30, state recent 10); window unchanged 50511319587..50161064926 re-verified 2026-12-19T21:52:23Z (HEAD b1ffdd7, docs.yml blob b6ae38c, no in-progress docs run); next_category advanced to scheduling, concurrency, and avoidable rebuilds at 2026-12-19T21:52:23Z",
+ "compaction_note": "evaluations capped (suggestions history 30, state recent 10); window unchanged 50511319587..50161064926 re-verified 2026-12-19T22:17:44Z (HEAD b1ffdd7, docs.yml blob b6ae38c, no in-progress or queued docs run); next_category advanced to dependency installation and caching at 2026-12-19T22:17:44Z",
  "dependency_last_checked": {
   "evaluated_at": "2026-12-19T20:52:41Z",
   "worker_run_id": "50537968035",
