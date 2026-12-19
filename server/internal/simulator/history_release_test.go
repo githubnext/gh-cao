@@ -36,10 +36,18 @@ func TestLatestReleaseReadAndRevalidation(t *testing.T) {
 		t.Fatalf("latest release does not match the stable compiler fixture: %+v", latest)
 	}
 	list := requestRelease(t, api, http.MethodGet, testCompilerReleasesPath+"?per_page=100&page=1", "")
-	var releases []json.RawMessage
-	if err := json.Unmarshal(list.Body.Bytes(), &releases); list.Code != http.StatusOK || err != nil || len(releases) != 1 ||
-		!bytes.Equal(releases[0], first.Body.Bytes()) {
-		t.Fatalf("listed release does not match latest: %d %s", list.Code, list.Body)
+	var releases []map[string]any
+	if err := json.Unmarshal(list.Body.Bytes(), &releases); list.Code != http.StatusOK || err != nil || len(releases) != 100 {
+		t.Fatalf("release list page: %d %s", list.Code, list.Body)
+	}
+	for _, release := range releases {
+		if release["prerelease"] == false {
+			encoded, _ := json.Marshal(release)
+			if !bytes.Equal(encoded, bytes.TrimSpace(first.Body.Bytes())) {
+				t.Fatalf("first stable listed release does not match latest: %s vs %s", encoded, first.Body)
+			}
+			break
+		}
 	}
 
 	tag := first.Header().Get("ETag")
@@ -126,7 +134,7 @@ func TestReleaseByTagReadAndRevalidation(t *testing.T) {
 	}
 	// Unlike the stable tag, these must not fall through to repository metadata.
 	for _, absent := range []string{
-		testCompilerReleasesPath + "/tags/" + historyStaleCompiler,
+		testCompilerReleasesPath + "/tags/v9.9.9",
 		testCompilerReleasesPath + "/tags/latest",
 		testCompilerReleasesPath + "/tags/" + HistoryLatestCompiler + "/child",
 		"/repos/simulator/repo-00001/releases/tags/" + HistoryLatestCompiler,
