@@ -32,6 +32,13 @@
       "evaluated_at": "2026-12-17-17-55-00",
       "outcome": "fixed",
       "note": "Replay: unknown campaign stayed on Loading (partial workflows source); campaign-route-shell now renders honest empty state; verified after restart; unit tests updated."
+    },
+    {
+      "run_id": "50448670978",
+      "source_sha": "c5fc091c866fdabb14500b277372fa24a267e61e",
+      "evaluated_at": "2026-12-19-05-55-00",
+      "outcome": "pass",
+      "note": "Replay: fix held; unknown campaign shows honest partial-empty state, no aria-busy; invalid slash id shows select-a-campaign; no error spans."
     }
   ]
 }

@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "workflows-failed-run-counts-and-aic-agree-across-workflow-tabs",
+  "area": "workflows",
+  "task": "Open the first workflow from Workflows and compare failed-run counts and AI Credits across the runtime health header and pie, the Runs tab trend, the run table and the canonical runs source",
+  "persona": "SRE reconciling one workflow's failed runs and AI Credits across its tabs",
+  "expected": "Failed, success and skipped counts and recent AIC agree between the header, pie, Runs tab and canonical runs source",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "workflow-failed-run-counts-and-aic",
+    "path": "workflows-to-workflow-runtime-to-runs-tab",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "workflow-runs-tab-drilldown-lazy-table",
+  "status": "active",
+  "created_run_id": "50448670978",
+  "runs": [
+    {
+      "run_id": "50448670978",
+      "source_sha": "c5fc091c866fdabb14500b277372fa24a267e61e",
+      "evaluated_at": "2026-12-19-05-55-00",
+      "outcome": "pass",
+      "note": "28 runs/4 failed/12 success/8 skipped/4 unobserved agree across tabs and $runs; AIC 91.6 matches 91.63; scatter AICc quantised to 2 AIC per DLS-UNIT-004; no error spans."
+    }
+  ]
+}
