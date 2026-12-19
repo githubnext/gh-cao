@@ -255,6 +255,7 @@ jobs:
           CAO_READ_PAT: ${{ env.CAO_SELF_CAMPAIGN != 'true' && vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_READ_PAT || '' }}
           CAO_LEGACY_READ_TOKEN: ${{ env.CAO_SELF_CAMPAIGN != 'true' && vars.GH_AW_GITHUB_AUTH_MODE == '' && (secrets.GH_AW_GITHUB_READ_PAT || secrets.GH_AW_GITHUB_TOKEN) || '' }}
           CAO_WORKFLOW_TOKEN: ${{ github.token }}
+          CAO_GITHUB_TOOLS: "${{ github.aw.import-inputs.github_tools }}"
           CAO_INVENTORY_EXCLUDE_CONTROL: "${{ github.aw.import-inputs.inventory_exclude_control }}"
           GITHUB_WORKFLOW_SHA: ${{ github.workflow_sha }}
           CAO_CAMPAIGN: ${{ github.aw.import-inputs.campaign }}
@@ -486,21 +487,85 @@ jobs:
 
   agent:
     pre-steps:
+      - name: Download CAO control precompute artifact
+        id: cao_precompute_download
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: cao-control-precompute
+          path: /tmp/gh-aw/agent
+
       - name: Resolve CAO GitHub read scope
         id: cao_target_read_scope
         if: ${{ github.aw.import-inputs.github_tools }}
         env:
           CAO_READ_REPOSITORY: ${{ github.aw.import-inputs.read_repository }}
+          CAO_ROLE: ${{ env.CAO_ROLE }}
+          CAO_READ_APP_ENABLED: ${{ (vars.GH_AW_GITHUB_AUTH_MODE == 'app' || vars.GH_AW_GITHUB_AUTH_MODE == '') && vars.GH_AW_GITHUB_READ_APP_ID != '' && secrets.GH_AW_GITHUB_READ_APP_PRIVATE_KEY != '' }}
+          CAO_PRECOMPUTE_PATH: /tmp/gh-aw/agent/control-precompute.json
         run: |
           set -euo pipefail
-          IFS=/ read -r owner repository extra <<< "$CAO_READ_REPOSITORY"
-          if [[ -z "$owner" || -z "$repository" || -n "$extra" ]]; then
-            echo "Invalid CAO read repository: $CAO_READ_REPOSITORY" >&2
-            exit 1
-          fi
-          echo "owner=$owner" >> "$GITHUB_OUTPUT"
-          echo "repository=$repository" >> "$GITHUB_OUTPUT"
-          echo "full_name=$owner/$repository" >> "$GITHUB_OUTPUT"
+          node <<'EOF'
+          const fs = require("node:fs");
+          const repositoryPattern = /^[A-Za-z0-9][A-Za-z0-9-]*\/[A-Za-z0-9._-]+$/;
+          let owner;
+          let repositories;
+          let fullNames;
+
+          if (process.env.CAO_ROLE === "orchestrator"
+            && process.env.CAO_READ_APP_ENABLED === "true"
+            && process.env.CAO_SELF_CAMPAIGN !== "true") {
+            const precompute = JSON.parse(fs.readFileSync(process.env.CAO_PRECOMPUTE_PATH, "utf8"));
+            if (precompute.authorized !== true || precompute.control_role !== "orchestrator") {
+              throw new Error("Orchestrator read scope requires authorized orchestrator precompute.");
+            }
+            if (!Array.isArray(precompute.candidate_repositories)) {
+              throw new Error("Orchestrator read scope requires precomputed candidate repositories.");
+            }
+            fullNames = precompute.candidate_repositories.map(candidate => candidate?.full_name);
+            if (fullNames.length === 0) {
+              owner = "";
+              repositories = "";
+              console.log(`[cao] ${JSON.stringify({
+                decision: "orchestrator-read-scope",
+                outcome: "skipped",
+                reason: "no-admitted-candidates",
+                repository_count: 0,
+              })}`);
+            } else if (fullNames.length > 500) {
+              throw new Error("Orchestrator candidate scope exceeds the GitHub App token limit of 500 repositories; refusing to mint a partial token.");
+            } else if (fullNames.some(repository => typeof repository !== "string" || !repositoryPattern.test(repository))) {
+              throw new Error("Orchestrator precompute contains an invalid candidate repository; refusing to mint a read App token.");
+            } else {
+              const owners = new Set(fullNames.map(repository => repository.split("/")[0].toLowerCase()));
+              if (owners.size !== 1) {
+                throw new Error("Orchestrator App read tokens support one candidate owner per batch; refusing to mint a partial token.");
+              }
+              owner = fullNames[0].split("/")[0];
+              repositories = fullNames.map(repository => repository.split("/")[1]).join(",");
+              console.log(`[cao] ${JSON.stringify({
+                decision: "orchestrator-read-scope",
+                outcome: "resolved",
+                source: "precompute-candidates",
+                repository_count: fullNames.length,
+              })}`);
+            }
+          } else {
+            const repository = process.env.CAO_READ_REPOSITORY || "";
+            if (!repositoryPattern.test(repository)) {
+              throw new Error(`Invalid CAO read repository: ${repository}`);
+            }
+            [owner, repositories] = repository.split("/");
+            fullNames = [repository];
+          }
+
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, [
+            `owner=${owner}`,
+            `repositories=${repositories}`,
+            `full_name=${fullNames.join(",")}`,
+            `candidate_count=${fullNames.length}`,
+            "",
+          ].join("\n"));
+          EOF
 
       - name: Generate CAO target-scoped read App token
         id: cao_target_read_app_token
@@ -508,13 +573,13 @@ jobs:
           CAO_GITHUB_TOOLS: ${{ github.aw.import-inputs.github_tools }}
           CAO_GITHUB_APP_ID: ${{ (vars.GH_AW_GITHUB_AUTH_MODE == 'app' || vars.GH_AW_GITHUB_AUTH_MODE == '') && vars.GH_AW_GITHUB_READ_APP_ID || '' }}
           CAO_GITHUB_APP_PRIVATE_KEY: ${{ (vars.GH_AW_GITHUB_AUTH_MODE == 'app' || vars.GH_AW_GITHUB_AUTH_MODE == '') && secrets.GH_AW_GITHUB_READ_APP_PRIVATE_KEY || '' }}
-        if: ${{ env.CAO_SELF_CAMPAIGN != 'true' && env.CAO_GITHUB_TOOLS == 'true' && env.CAO_GITHUB_APP_ID != '' && env.CAO_GITHUB_APP_PRIVATE_KEY != '' }}
+        if: ${{ env.CAO_SELF_CAMPAIGN != 'true' && env.CAO_GITHUB_TOOLS == 'true' && env.CAO_GITHUB_APP_ID != '' && env.CAO_GITHUB_APP_PRIVATE_KEY != '' && steps.cao_target_read_scope.outputs.repositories != '' }}
         uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
         with:
           client-id: ${{ (vars.GH_AW_GITHUB_AUTH_MODE == 'app' || vars.GH_AW_GITHUB_AUTH_MODE == '') && vars.GH_AW_GITHUB_READ_APP_ID || '' }}
           private-key: ${{ (vars.GH_AW_GITHUB_AUTH_MODE == 'app' || vars.GH_AW_GITHUB_AUTH_MODE == '') && secrets.GH_AW_GITHUB_READ_APP_PRIVATE_KEY || '' }}
           owner: ${{ steps.cao_target_read_scope.outputs.owner }}
-          repositories: ${{ steps.cao_target_read_scope.outputs.repository }}
+          repositories: ${{ steps.cao_target_read_scope.outputs.repositories }}
           github-api-url: ${{ github.api_url }}
           permission-actions: "${{ github.aw.import-inputs.read_actions }}"
           permission-checks: "${{ github.aw.import-inputs.read_checks }}"
@@ -532,22 +597,24 @@ jobs:
         if: ${{ github.aw.import-inputs.github_tools }}
         env:
           CAO_AUTH_MODE: ${{ env.CAO_SELF_CAMPAIGN == 'true' && 'workflow-token' || vars.GH_AW_GITHUB_AUTH_MODE }}
-          CAO_TARGET_READ_TOKEN: ${{ env.CAO_SELF_CAMPAIGN == 'true' && github.token || env.CAO_SELF_CAMPAIGN != 'true' && (steps.cao_target_read_app_token.outputs.token || vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_READ_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_READ_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_TOKEN || (vars.GH_AW_GITHUB_AUTH_MODE == '' || vars.GH_AW_GITHUB_AUTH_MODE == 'workflow-token') && secrets.GITHUB_TOKEN) }}
+          CAO_READ_SCOPE_EMPTY: ${{ steps.cao_target_read_scope.outputs.candidate_count == '0' }}
+          CAO_READ_APP_ENABLED: ${{ (vars.GH_AW_GITHUB_AUTH_MODE == 'app' || vars.GH_AW_GITHUB_AUTH_MODE == '') && vars.GH_AW_GITHUB_READ_APP_ID != '' && secrets.GH_AW_GITHUB_READ_APP_PRIVATE_KEY != '' }}
+          CAO_ROLE: ${{ env.CAO_ROLE }}
+          CAO_SELF_CAMPAIGN: ${{ env.CAO_SELF_CAMPAIGN }}
+          CAO_TARGET_READ_TOKEN: ${{ env.CAO_SELF_CAMPAIGN == 'true' && github.token || env.CAO_SELF_CAMPAIGN != 'true' && steps.cao_target_read_scope.outputs.candidate_count != '0' && (steps.cao_target_read_app_token.outputs.token || vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_READ_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_READ_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_TOKEN || (vars.GH_AW_GITHUB_AUTH_MODE == '' || vars.GH_AW_GITHUB_AUTH_MODE == 'workflow-token') && secrets.GITHUB_TOKEN) || '' }}
         run: |
           set -euo pipefail
           if [[ -z "$CAO_TARGET_READ_TOKEN" ]]; then
+            if [[ "$CAO_ROLE" == "orchestrator" && "$CAO_READ_APP_ENABLED" == "true" && "$CAO_SELF_CAMPAIGN" != "true" && "$CAO_READ_SCOPE_EMPTY" == "true" ]]; then
+              echo "[cao] {\"decision\":\"orchestrator-read-credential\",\"outcome\":\"skipped\",\"reason\":\"no-admitted-candidates\"}"
+              echo "token=" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
             echo "No $CAO_AUTH_MODE read credential is configured for ${TARGET_REPO:-the CAO read scope}" >&2
             exit 1
           fi
           echo "::add-mask::$CAO_TARGET_READ_TOKEN"
           echo "token=$CAO_TARGET_READ_TOKEN" >> "$GITHUB_OUTPUT"
-
-      - name: Download CAO control precompute artifact
-        id: cao_precompute_download
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: cao-control-precompute
-          path: /tmp/gh-aw/agent
 
       - name: Log CAO activation handoff
         id: cao_activation_handoff_log

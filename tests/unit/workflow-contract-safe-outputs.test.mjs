@@ -272,9 +272,9 @@ test("Dependabot worker maintains a durable parent and one-PR child tasks withou
     /GITHUB_MCP_SERVER_TOKEN: \$\{\{ steps\.cao_target_read_credential\.outputs\.token \}\}/,
   );
   const credential = lock.indexOf("name: Resolve CAO target read credential");
-  const handoff = lock.indexOf("name: Download CAO control precompute artifact");
+  const download = lock.indexOf("name: Download CAO control precompute artifact");
   const alertFetch = lock.indexOf("name: Fetch target Dependabot alert evidence");
-  assert.ok(credential >= 0 && handoff > credential && alertFetch > handoff);
+  assert.ok(download >= 0 && credential > download && alertFetch > credential);
   assert.match(lock.slice(alertFetch), /github-token: \$\{\{ steps\.cao_target_read_credential\.outputs\.token \}\}/);
   assert.match(lock.slice(alertFetch), /GITHUB_ACTION_TOKEN: \$\{\{ github\.token \}\}/);
   assert.match(lock.slice(alertFetch), /getOctokit\(process\.env\.GITHUB_ACTION_TOKEN\)/);

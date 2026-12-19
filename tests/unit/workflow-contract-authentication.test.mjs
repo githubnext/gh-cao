@@ -532,7 +532,7 @@ test("Dependabot planner scopes its read token to the dispatched target", () => 
   assert.ok(credentialStep, "missing target-scoped credential selection step");
   assert.match(source, /read_vulnerability_alerts: read/);
   assert.match(appTokenStep, /owner: \$\{\{ steps\.cao_target_read_scope\.outputs\.owner \}\}/);
-  assert.match(appTokenStep, /repositories: \$\{\{ steps\.cao_target_read_scope\.outputs\.repository \}\}/);
+  assert.match(appTokenStep, /repositories: \$\{\{ steps\.cao_target_read_scope\.outputs\.repositories \}\}/);
   assert.match(appTokenStep, /permission-vulnerability-alerts: "?read"?/);
   assert.doesNotMatch(appTokenStep, /github\.repository_(owner|name)|github\.event\.repository\.name/);
   assert.match(

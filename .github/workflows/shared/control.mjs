@@ -1342,7 +1342,7 @@ async function precompute() {
         globalThis.workflowGithub = workflow;
         logDecision("inventory-credential", "resolved", { profile, repository_count: repositories.length });
         try {
-          await preparePrecompute(policy, repositories);
+          await preparePrecompute(policy, repositories, profile);
         } catch (error) {
           throw precomputeFailure(error);
         }
@@ -1365,7 +1365,7 @@ async function precompute() {
   }
 }
 
-async function preparePrecompute(policy, repositories = undefined) {
+async function preparePrecompute(policy, repositories = undefined, readProfile = "") {
   validatePatBoundary({
     controlRepository: environment("GITHUB_REPOSITORY"),
     repositories: [environment("CAO_TARGET_REPOSITORY"), environment("CAO_SAFE_OUTPUT_REPOSITORY")].filter(Boolean),
@@ -1403,9 +1403,21 @@ async function preparePrecompute(policy, repositories = undefined) {
       return;
     }
     await writeOrchestratorPrecompute(context);
+    const result = readJson(OUTPUT_PATH);
+    if (readProfile === "app" && environment("CAO_GITHUB_TOOLS") === "true"
+      && result.candidate_repositories.length === 0) {
+      const reason = "no-admitted-candidates";
+      writeJson(OUTPUT_PATH, { ...result, reason, activation_ready: false, inventory_status: "complete" });
+      writeActionsOutputs({ authorized: false, policy_authorized: true, activation_ready: false, reason });
+      logDecision("precompute", "skipped", { role: "orchestrator", reason, candidate_count: 0 });
+      const summary = environment("GITHUB_STEP_SUMMARY");
+      if (summary) writeFileSync(summary,
+        "\n### CAO orchestrator no-op\n\nNo repositories were admitted in this batch. No agent was started and no work was dispatched.\n",
+        { flag: "a" });
+      return;
+    }
     markInventoryComplete();
     writeActionsOutputs({ authorized: true, reason: "authorized" });
-    const result = readJson(OUTPUT_PATH);
     logDecision("precompute", "prepared", {
       role: "orchestrator",
       candidate_count: result.candidate_repositories.length,

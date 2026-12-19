@@ -33,6 +33,7 @@ async function scenario({
   vars: extraVars = {},
   api: options = {},
   role = "orchestrator",
+  githubTools = true,
   excludeControl = false,
   selfCampaign = false,
   outputRepository = target,
@@ -77,6 +78,7 @@ async function scenario({
         campaign, workflow, role, worker: role === "worker" ? "update-planner" : "__none__",
         dispatch_max: 3, orchestrator_credits: 0, worker_credits_per_target: 0,
         inventory_exclude_control: excludeControl,
+        github_tools: githubTools,
         self_campaign: selfCampaign,
       } },
     },
@@ -465,14 +467,31 @@ for (const role of ["standalone", "direct"]) {
 }
 
 test("a genuine empty partition is complete, not a credential failure", async () => {
-  const result = await scenario({
-    target: "", document: policy({ inventory: { "cell-count": 10, "cell-index": 9 } }),
-  });
+  const options = { target: "", document: policy({ inventory: { "cell-count": 10, "cell-index": 9 } }) };
+  const result = await scenario({ ...options, mode: "", secrets: { GH_AW_GITHUB_TOKEN: "github_pat_legacy" } });
   assert.equal(result.exitCode, 0);
+  assert.equal(result.admission.authorized, true);
+  assert.equal(result.precompute.authorized, true);
   assert.equal(result.precompute.inventory_status, "complete");
-  assert.equal(result.precompute.activation_ready, true);
+  assert.equal(result.precompute.activation_ready, false);
+  assert.equal(result.precompute.reason, "no-admitted-candidates");
   assert.equal(result.precompute.effective_max_repos, 0);
   assert.deepEqual(result.precompute.candidate_repositories, []);
+  assert.match(result.summary, /CAO orchestrator no-op/);
+
+  const lock = parse(readFileSync(join(root, ".github/workflows/dependabot.lock.yml"), "utf8"));
+  const outputs = Object.fromEntries(result.output.trimEnd().split("\n").map(line => line.split("=")));
+  const authorized = interpolate(lock.jobs.pre_activation.outputs.cao_authorized, {
+    steps: { cao_admission: { outputs: { authorized: "true" } }, cao_precompute: { outputs } },
+  });
+  assert.equal(authorized, false);
+  assert.equal(condition(lock.jobs.activation.if, {
+    status: "success",
+    needs: { pre_activation: { outputs: { activated: "true", cao_authorized: String(authorized) } } },
+  }), false);
+
+  const withoutGitHubTools = await scenario({ ...options, githubTools: false });
+  assert.equal(withoutGitHubTools.precompute.activation_ready, true);
 });
 
 test("unenrolled targets and unsupported owner discovery do not mint inventory tokens", async () => {
