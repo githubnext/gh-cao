@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "repositories-high-volume-daily-runs-vs-runs-source",
+  "area": "repositories",
+  "task": "At 8 repositories x 12 runs/day read Observed daily runs by repository, compare per-repository totals with the Runs daily chart and the retained runs source",
+  "persona": "Platform lead sizing activity across an 8-repository fleet",
+  "expected": "Per-repository daily totals sum to the Runs daily chart and the runs source once ingestion settles; partial backfill is flagged, not silently wrong",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "repository-daily-runs-totals",
+    "path": "repositories-then-runs-sidebar",
+    "data_condition": "high-volume-8x12-backfill-settling"
+  },
+  "data_profile": {
+    "repositories": 8,
+    "runs_per_day": 12
+  },
+  "parent_id": "repository-detail-drilldown-default",
+  "status": "active",
+  "created_run_id": "50478521836",
+  "runs": [
+    {
+      "run_id": "50478521836",
+      "source_sha": "3a914066b17067f9f983f0282403b01ac41cb282",
+      "evaluated_at": "2026-12-19-11-20-00",
+      "outcome": "pass",
+      "note": "Settled: 84/repo, Runs chart equals $runs per day; mid-backfill partial counts expected; no blockers."
+    }
+  ]
+}
