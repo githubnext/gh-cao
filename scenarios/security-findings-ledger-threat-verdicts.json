@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-17-22-52-00",
       "outcome": "fixed",
       "note": "Ledger empty: simulator history sessions never emitted detection.result and detection-observations ignored native threat_detected code; both fixed; 2 threat rows with run links after restart; no error spans."
+    },
+    {
+      "run_id": "50489710270",
+      "source_sha": "4b621bae2f4ac10e34a158a6b99be71de3eb6f02",
+      "evaluated_at": "2026-12-19-13-10-00",
+      "outcome": "pass",
+      "note": "Replay: 2 threat rows linked to runs 38 and 49 match direct source; fix held; no error spans."
     }
   ]
 }

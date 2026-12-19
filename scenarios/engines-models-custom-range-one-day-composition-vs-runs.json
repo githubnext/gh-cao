@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "engines-models-custom-range-one-day-composition-vs-runs",
+  "area": "engines-models",
+  "task": "On Models & Agents pin a custom one-day range and read the agent/model sample composition and average AIC per run, then compare with the direct runs source",
+  "persona": "Platform engineer reviewing the agent and model mix for one incident day",
+  "expected": "Sampled runs and average AIC follow the pinned range and match the runs source; descriptions match the applied window",
+  "dimensions": {
+    "time_window": "custom-range-one-utc-day",
+    "entity": "agent-model-sample-composition",
+    "path": "header-horizon-custom-range-apply",
+    "data_condition": "default-simulator-unobserved-conclusions"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "engines-models-sample-window-narrow",
+  "status": "active",
+  "created_run_id": "50489710270",
+  "runs": [
+    {
+      "run_id": "50489710270",
+      "source_sha": "4b621bae2f4ac10e34a158a6b99be71de3eb6f02",
+      "evaluated_at": "2026-12-19-13-10-00",
+      "outcome": "blocked",
+      "note": "Counts 11 (day) and 70 (1w) and avg AIC match $runs; chart description still says Seven-day sample under a one-day range (operations.json fragment, outside allowed-files); no error spans."
+    }
+  ]
+}
