@@ -1,0 +1,84 @@
+{
+  "run_id": "50425513248",
+  "outcome": "proposed",
+  "fitted_at": "2026-12-19T01:40:00Z",
+  "source_repositories": [
+    "one canonical public gh-aw upstream (coordinate omitted)"
+  ],
+  "evidence_window": {
+    "start": "2026-12-18T09:23:26Z",
+    "end": "2026-12-18T22:11:44Z",
+    "basis": "Creation time of runs with usage aw_session archives"
+  },
+  "sample_size": 29,
+  "denied_requests": 17,
+  "http_observations": 4513,
+  "family": "Hurdle: ridge-logistic (lambda 0.1) on proxy request count for any denial; 1+Poisson for count; empirical inverse CDF for session position; 50% same-instant burst join",
+  "parameters": {
+    "logit": "-1.3+1.8*(requests-20)",
+    "extra_mean": 1.83,
+    "join_share": 0.5,
+    "position_ranks": [
+      0,
+      0.1,
+      0.25,
+      0.5,
+      0.75,
+      0.9,
+      0.95,
+      1
+    ],
+    "position_quantiles": [
+      0.23,
+      0.28,
+      0.29,
+      0.38,
+      0.47,
+      0.64,
+      0.72,
+      0.72
+    ]
+  },
+  "observed": {
+    "sessions_with_denials": "6/29",
+    "counts_given_any": [
+      1,
+      2,
+      2,
+      3,
+      4,
+      5
+    ],
+    "all_sessions_p50_p75_p95": [
+      0,
+      0,
+      3
+    ],
+    "mean_per_session": 0.586
+  },
+  "simulator": {
+    "before": {
+      "any_short": 0.29,
+      "any_long": 0.678,
+      "count_given_any_mean": 1.52,
+      "all_p95": 2
+    },
+    "after": {
+      "any_short": 0.02,
+      "any_long": 0.989,
+      "count_given_any_mean": 2.77,
+      "all_p95": 3
+    }
+  },
+  "goodness_of_fit": {
+    "method": "in-sample comparison; tiny sample",
+    "note": "perfect separation at ~21 requests so slope is penalised"
+  },
+  "quantiles": {
+    "p5": 0,
+    "p25": 0,
+    "p50": 0,
+    "p75": 0,
+    "p95": 3
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "id": "firewall-denied-egress",
+  "run_id": "50425513248",
+  "outcome": "proposed",
+  "pr_title": "[simulator-realism] Fit firewall-denied egress per synthetic agent session",
+  "distribution": "distributions/firewall-denied-egress.json",
+  "notes": "Host concentration left unchanged (see firewall-denied-host-concentration). Single upstream, 6 affected sessions."
+}
