@@ -439,6 +439,11 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 	event("session.result", "agent", `{"status":%s,"numTurns":%d,"durationMs":%d,"totalCostUsd":%.6f}`,
 		conclusion, historyTurnCount(run, seed, requests), elapsed, float64(workload.priceWeight)/1_000_000)
 	event("execution.result", "execution", `{"outcome":%s,"exitCode":%d,"durationMs":%d}`, conclusion, exitCode, elapsed)
+	// gh-aw records each job's result in the unified session. The agent job
+	// result is the only evidence of the run's agent outcome that routing
+	// analytics treat as known, so a synthetic session must carry it as a real
+	// one does.
+	event("workflow.job_result", "workflow", `{"jobId":"agent","result":%s,"durationMs":%d}`, conclusion, elapsed)
 	if verdict, ok := historyDetection(run, seed); ok {
 		eventIn("detection", "detection.result", "detection", "%s", verdict)
 	}

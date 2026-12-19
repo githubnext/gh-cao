@@ -32,6 +32,8 @@ func TestHistoryFleetOutcomeMix(t *testing.T) {
 					}
 				} else if !bytes.Contains(session, []byte(`"outcome":"`+outcome+`"`)) || !bytes.Contains(session, []byte("firewall.token_usage")) {
 					t.Fatalf("%s run did not preserve outcome and usage", outcome)
+				} else if !bytes.Contains(session, []byte(`"type":"workflow.job_result"`)) || !bytes.Contains(session, []byte(`"jobId":"agent","result":"`+outcome+`"`)) {
+					t.Fatalf("%s run did not record its agent job result", outcome)
 				}
 			}
 			counts[outcome]++
@@ -694,6 +696,46 @@ func testHistorySessionComponentVersions(t *testing.T, scenario Scenario, reposi
 		}
 		if !found {
 			t.Fatal("session has no workflow.info event")
+		}
+	}
+}
+
+// TestHistorySessionAgentJobResult keeps the agent job result in step with the
+// run conclusion and absent for an unobserved run, as in a real gh-aw session.
+func TestHistorySessionAgentJobResult(t *testing.T) {
+	for _, conclusion := range []*string{new("success"), new("failure"), nil} {
+		run := HistoricalRun{ID: 7, Attempt: 1, CreatedAt: time.Unix(1_800_000_000, 0).UTC(), Conclusion: conclusion}
+		content, err := historySession("simulator/repo-00001", run, 3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var results []string
+		for line := range bytes.Lines(content) {
+			var event struct {
+				Type string
+				Data struct {
+					JobID  string `json:"jobId"`
+					Result string
+				}
+			}
+			if err := json.Unmarshal(line, &event); err != nil {
+				t.Fatal(err)
+			}
+			if event.Type == "workflow.job_result" {
+				if event.Data.JobID != "agent" {
+					t.Fatalf("unexpected job %q", event.Data.JobID)
+				}
+				results = append(results, event.Data.Result)
+			}
+		}
+		if conclusion == nil {
+			if len(results) != 0 {
+				t.Fatalf("unobserved run reported job results %v", results)
+			}
+			continue
+		}
+		if len(results) != 1 || results[0] != *conclusion {
+			t.Fatalf("agent job results = %v, want [%s]", results, *conclusion)
 		}
 	}
 }
