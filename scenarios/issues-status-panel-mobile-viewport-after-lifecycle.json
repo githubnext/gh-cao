@@ -32,6 +32,13 @@
       "evaluated_at": "2026-12-17-19-12-00",
       "outcome": "fixed",
       "note": "Replay: Open 13 at 390x844 after lifecycle reconcile, table populated, no overflow; cold start shows Unknown until repair (known); no journey error spans."
+    },
+    {
+      "run_id": "50510662944",
+      "source_sha": "17656290d401c8b3a1545220c1d218665bcb4fb5",
+      "evaluated_at": "2026-12-19-16-45-00",
+      "outcome": "blocked",
+      "note": "Replay: no overflow at 390px, 13 issues but status 100% Unknown after cold start; same-hour restart does not re-admit hourly repair (dedupe key); scheduling redesign outside safe fix; no error spans."
     }
   ]
 }

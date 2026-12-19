@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "steering-column-summaries-match-source-audit-events",
+  "area": "steering",
+  "task": "Open Steering, read the steering types chart and the workflows table column summaries (Out of tokens, Out of time, Runs), then compare with a direct audits query",
+  "persona": "Platform engineer checking which workflows hit token or time steering",
+  "expected": "Chart and table totals agree with the firewall.steering audit events and distinct run count",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "steering-workflows-table-column-summaries",
+    "path": "navigation-steering-table-summaries",
+    "data_condition": "default-simulator-direct-source-check"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "steering-table-text-filter-no-match",
+  "status": "active",
+  "created_run_id": "50510662944",
+  "runs": [
+    {
+      "run_id": "50510662944",
+      "source_sha": "17656290d401c8b3a1545220c1d218665bcb4fb5",
+      "evaluated_at": "2026-12-19-16-45-00",
+      "outcome": "pass",
+      "note": "Chart 5 (3 time/2 tokens), table totals 5/2/3 and 4 distinct runs match 5 audit events; no error spans."
+    }
+  ]
+}
