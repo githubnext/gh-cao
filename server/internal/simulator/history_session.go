@@ -73,33 +73,8 @@ func historySteering(run HistoricalRun, seed int64, turn, slots int) (string, st
 	return "", "", false
 }
 
-// historyBlockedEgress reports an egress request the gh-aw firewall denied, as
-// real agent sessions occasionally produce when a tool reaches for a domain
-// outside the workflow's allow list. About one tool call in six is followed by
-// one. A fleet has a small set of recurring disallowed destinations (a package
-// registry, a telemetry endpoint, a CDN) that tools keep reaching for, a few of
-// them far more often than the rest, so the same domain is denied again across
-// runs and a most-blocked ranking is informative. The set is derived from the
-// seed. The separate PRNG keeps every other draw of the session unchanged.
-func historyBlockedEgress(run HistoricalRun, seed int64, turn int) (string, bool) {
-	rng := rand.New(rand.NewPCG(uint64(seed)^0xf1e3a11, uint64(run.ID)<<8|uint64(turn))) // #nosec G115,G404 -- reproducible simulation, not security.
-	if rng.IntN(6) != 0 {
-		return "", false
-	}
-	pool := rand.New(rand.NewPCG(uint64(seed)^0xb10c4ed, 1)) // #nosec G115,G404 -- reproducible simulation, not security.
-	services := [...]string{"registry", "packages", "telemetry", "cdn", "api", "mirror"}
-	domains := [...]string{"contoso.com", "contoso.net", "contoso.org", "contoso-cdn.com"}
-	var hosts [blockedEgressDestinations]string
-	for i := range hosts {
-		hosts[i] = fmt.Sprintf("%s-%04x.%s", services[pool.IntN(len(services))], pool.IntN(0x10000), domains[pool.IntN(len(domains))])
-	}
-	// Squaring a uniform draw skews the choice toward the first destinations.
-	pick := rng.Float64()
-	return hosts[int(pick*pick*float64(len(hosts)))], true
-}
-
-// blockedEgressDestinations is the number of recurring disallowed destinations
-// a simulated fleet reaches for.
+// historyBlockedEgressDestinations is the number of recurring disallowed
+// destinations a simulated fleet reaches for.
 const blockedEgressDestinations = 8
 
 // historyEvaluate reports the experiment assignment, grader result and eval
@@ -354,6 +329,7 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 	shellFailures := historySampleShellFailures(run, seed, localLabels.shell)
 	fileReadLabels := historySampleFileReadLabels(run, seed, nonShell)
 	delegation := historyPlanDelegation(run, seed, requests, workload.toolCalls, idle.between)
+	blockedEgress := historyPlanBlockedEgress(run, seed, requests, workload.toolCalls, serialize)
 	var requestNumber, cumulativeWeight, allocatedAIC, tools, usedToolSlots, emittedLocal int
 	for turn := 1; turn <= slots; turn++ {
 		plan := workload.turns[turn-1]
@@ -429,7 +405,7 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 		event("tool.execution_start", "agent", `{"toolCallId":"%s","toolName":"%s"}`, id, plan.tool)
 		elapsed += duration
 		event("firewall.http_access", "firewall", `{"host":"api.github.com","method":"GET","status":200,"bytes":%d,"durationMs":%d}`, size, duration)
-		if host, blocked := historyBlockedEgress(run, seed, turn); blocked {
+		for host := blockedEgress.next(tools); host != ""; host = blockedEgress.next(tools) {
 			event("firewall.http_access", "firewall", `{"host":"%s","method":"CONNECT","status":403,"decision":"TCP_DENIED:HIER_NONE","bytes":0,"durationMs":%d}`, host, plan.blockedDuration)
 		}
 		event("mcp.tool_call", "mcp", `{"serverName":"github","toolName":"%s","toolCallId":"%s","status":"success","durationMs":%d,"inputSize":%d,"outputSize":%d}`, plan.tool, id, duration, plan.inputSize, size)
