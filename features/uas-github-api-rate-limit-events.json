@@ -1,0 +1,17 @@
+{
+  "id": "uas-github-api-rate-limit-events",
+  "kind": "realism",
+  "run_id": "50511162731",
+  "outcome": "proposed",
+  "title": "Simulate GitHub API rate-limit events in historical UAS traces",
+  "pr": "[simulator-realism] Simulate GitHub API rate-limit events in historical UAS traces",
+  "distribution": "distributions/github-api-calls.json",
+  "sample_size": 24,
+  "notes": "Success-only; events before session.start and at conclusion; no artifact/route change. Own PCG stream xor 0x91d5a71.",
+  "history": [
+    {
+      "run_id": "50511162731",
+      "outcome": "proposed"
+    }
+  ]
+}

@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "50487522395",
+  "run_id": "50511162731",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "Run 50487522395: api-surface repository-tags (structural fixture). Mined logs: 68 runs, 22 usage sessions, 17 SHAs, 4 TCP_DENIED rows; no realism metric supported a retune (branch-local PR groups 1x2,2x7 match simulator p50=2; denied hosts too few). Next run should be realism (needs a fresh, larger mining window) or repository-branch-list.",
+  "last_kind": "realism",
+  "notes": "Run 50511162731: realism uas-github-api-rate-limit-events (success-only UAS events, Poisson count, own PCG). Mined 24 sessions (13 with session.start; Pi-engine sessions lack it). repository-tags merged (marked done). Next run should be api-surface (github-api-usage-artifact or repository-branch-list).",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -496,7 +496,7 @@
       "id": "repository-tags",
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/tags",
-      "status": "in-progress",
+      "status": "done",
       "priority": 50,
       "evidence": "No paginated refs for release resolution.",
       "pr": "[simulator-realism] Simulate the paginated gh-aw tag list",
@@ -1582,6 +1582,33 @@
       "priority": 55,
       "evidence": "Observed 14 of 17 denials hit one host (3 distinct); simulator squared-uniform over 8 hosts gives ~35% top share. Only 17 observations from one upstream; needs more evidence before retuning. Run 50487522395: only 4 TCP_DENIED rows in 22 sessions; still insufficient.",
       "pr": null
+    },
+    {
+      "id": "uas-github-api-rate-limit-events",
+      "kind": "realism",
+      "title": "Simulate GitHub API rate-limit events in historical UAS traces",
+      "status": "done",
+      "priority": 88,
+      "evidence": "24 mined sessions, 999 github_api.rate_limit events; simulator emitted none. Response-header events/session Poisson(11.6), KS 0.26; p50/p95 12/15.9 observed, 0/0 before, 11/18 after.",
+      "pr": "[simulator-realism] Simulate GitHub API rate-limit events in historical UAS traces",
+      "run_id": "50511162731",
+      "outcome": "proposed"
+    },
+    {
+      "id": "github-api-usage-artifact",
+      "kind": "api-surface",
+      "title": "Ship github_rate_limits.jsonl in synthetic usage artifacts so githubApiCalls is populated",
+      "status": "todo",
+      "priority": 60,
+      "evidence": "collectnative/audit_reports.go reads github_rate_limits.jsonl for github_api_calls; simulator usage archive has only aw_info.json and aw_session.jsonl. Real run count = response_headers rows; UAS events from uas-github-api-rate-limit-events can be reused."
+    },
+    {
+      "id": "github-api-failed-run-events",
+      "kind": "realism",
+      "title": "Extend github_api.rate_limit events to failed runs (no pre-session window)",
+      "status": "todo",
+      "priority": 55,
+      "evidence": "6 of 24 mined sessions were failures with 10-16 response-header events; current model is success-only. Need larger failure sample."
     }
   ]
 }

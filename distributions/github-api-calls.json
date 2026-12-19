@@ -1,0 +1,81 @@
+{
+  "metric": "github-api-response-header-events-per-session",
+  "family": "poisson",
+  "parameters": {
+    "lambda": 11.6,
+    "minimum": 4
+  },
+  "quantiles": {
+    "p5": 6,
+    "p25": 10,
+    "p50": 12,
+    "p75": 13,
+    "p95": 15.9
+  },
+  "sample_size": 24,
+  "goodness_of_fit": {
+    "method": "two-sided KS vs Poisson(11.6)",
+    "value": 0.26
+  },
+  "evidence_window": {
+    "start": "2026-12-19T04:00:00Z",
+    "end": "2026-12-19T11:00:00Z"
+  },
+  "source_repositories": [
+    "One canonical public gh-aw upstream (configured mining source; coordinate omitted)"
+  ],
+  "fitted_at": "50511162731",
+  "run_id": "50511162731",
+  "other": {
+    "pre_session_first_call_share_quantiles_permille": [
+      300,
+      300,
+      310,
+      350,
+      370,
+      380,
+      470
+    ],
+    "pre_gap_mixture": {
+      "short": {
+        "p": 0.75,
+        "median_s": 0.15,
+        "sigma": 0.5
+      },
+      "long": {
+        "p": 0.25,
+        "median_s": 35,
+        "sigma": 1
+      }
+    },
+    "snapshot_before_completion_s": {
+      "family": "lognormal",
+      "median": 13.9,
+      "sigma": 0.28,
+      "n": 13
+    },
+    "core_used_first_call": {
+      "family": "lognormal",
+      "median": 1100,
+      "sigma": 1.3,
+      "n": 13
+    },
+    "job_listings_after_snapshot": {
+      "0": 0.38,
+      "1": 0.5,
+      "2": 0.12
+    },
+    "snapshot_resources": 15
+  },
+  "simulator": {
+    "before": "no events",
+    "after": {
+      "p5": 6,
+      "p25": 9,
+      "p50": 11,
+      "p75": 14,
+      "p95": 18,
+      "n": 1991
+    }
+  }
+}
