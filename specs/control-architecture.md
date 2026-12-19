@@ -196,9 +196,32 @@ Orchestrators and workers execute from the private control repository. Target re
 
 **CAO-EXE-001:** An orchestrator MUST discover, filter, rank, and select repositories only within its effective rollout envelope. It MUST dispatch only eligible workers declared by its compiled gh-aw workflow and MUST NOT perform target-repository mutation itself.
 
-**CAO-EXE-002:** A worker MUST process exactly the admitted `target_repo`, supplied by its dispatcher or manual debug request. It MUST NOT perform organization-wide discovery, select another target, dispatch downstream workers, or escalate its effective mode.
+**CAO-EXE-002:** A worker MUST process exactly the admitted `target_repo`, resolved for its dispatch, work-queue assignment, or manual debug request. It MUST NOT perform organization-wide discovery, select another target, dispatch downstream workers, or escalate its effective mode.
 
 **CAO-EXE-003:** Every orchestrator-to-worker dispatch MUST carry `target_repo`, `safe_output_mode`, `safe_output_repo`, `correlation_id`, `central_repo`, and `control_plane_run_url`; it MAY carry a campaign-specific `batch_label`. Its mode MUST be `review` or `live`, never `debug`. Credentials MUST NOT be included in this envelope.
+
+For non-debug dispatched workers, admission and precompute MUST independently verify the
+correlated run and attempt using the control repository's Actions API. The run
+MUST belong to `.github/workflows/<campaign>.lock.yml` in that repository.
+Exactly one unexpired `cao-control-precompute` artifact MUST be associated with
+that run and commit. Its contents MUST bind the same run and attempt, record an
+authorized and activation-ready orchestrator selection at the run's policy
+revision, and report nonzero dispatch capacity. It MUST list the receiving
+worker workflow exactly once as eligible and contain the requested target
+exactly once among its candidate repositories.
+
+The worker's workflow SHA MUST equal the orchestrator's run SHA or descend from
+it. When they differ, the Actions comparison MUST report the worker revision
+ahead with the orchestrator SHA as its merge base. Its changed-file list MUST
+be available and contain fewer than 300 entries; neither a file's current name
+nor its previous name on rename may identify `.github/workflows/cao.json`, the
+worker lock file, or any path under `.github/workflows/shared/`. Unavailable,
+truncated, divergent, behind, or governed-file changes MUST deny activation.
+The requested mode MUST NOT exceed the candidate's effective mode or worker
+ceiling. A candidate's explicit target-mode override MAY differ from the
+orchestrator's default mode. This run-bound verification MUST NOT be
+represented as cryptographic proof of who issued the dispatch, cryptographic
+delegation, or exactly-once dispatch.
 
 **CAO-EXE-004:** A local debugger MAY request `debug` only by directly launching
 one worker through `workflow_dispatch`. Admission MUST verify the authoritative
@@ -499,10 +522,11 @@ A worker MUST treat parent policy data as provenance, not current authority, and
 
 A newer policy MAY revoke or narrow an outstanding dispatch before worker execution. It MUST NOT widen the dispatched envelope. Continuous policy polling during model or safe-output execution is not required; immediate revocation after worker precomputation requires workflow cancellation, credential revocation, or another external execution control.
 
-A manual debug worker has no parent envelope. It MUST independently resolve
-policy at its exact workflow SHA and recheck its human launch eligibility
-during precompute; it MUST NOT infer parent authority or fabricate an
-orchestrator run to satisfy ordinary dispatch requirements.
+Manual debug and work-queue workers have no parent dispatch envelope. They MUST
+independently resolve policy at their exact workflow SHA and MUST NOT infer
+parent authority or fabricate an orchestrator run to satisfy ordinary dispatch
+requirements. A manual debug worker MUST also recheck its human launch
+eligibility during precompute.
 
 ## 7. Failure and Revocation
 

@@ -9,6 +9,8 @@ import {
   controlPolicy,
   controlProgram,
   root,
+  precomputeArchive,
+  workerDispatchEvidence,
 } from "../helpers/control-precompute.mjs";
 
 const program = controlProgram();
@@ -52,10 +54,19 @@ function runPrecompute(overrides = {}, ghScript = "printf 'true\\n'", policy = c
   const runnerTemp = join(realpathSync(directory), "runner-temp");
   const admissionDirectory = join(runnerTemp, "cao");
   const admissionEffective = join(admissionDirectory, "effective-policy.json");
+  const evidence = workerDispatchEvidence();
   mkdirSync(admissionDirectory, { recursive: true });
   writeFileSync(gh, `#!/bin/sh
+case "$*" in
+  *actions/runs/123/attempts/1*) cat "$MOCK_DISPATCH_RUN"; exit ;;
+  *actions/runs/123/artifacts*) cat "$MOCK_DISPATCH_ARTIFACTS"; exit ;;
+  *actions/artifacts/456/zip*) cat "$MOCK_DISPATCH_ARCHIVE"; exit ;;
+esac
 ${ghScript}
 `);
+  writeFileSync(join(directory, "dispatch-run.json"), JSON.stringify(evidence.run));
+  writeFileSync(join(directory, "dispatch-artifacts.json"), JSON.stringify(evidence.artifacts));
+  writeFileSync(join(directory, "dispatch.zip"), precomputeArchive(evidence.precompute));
   writeFileSync(githubEnvironment, "");
   writeFileSync(safeOutputs, "");
   chmodSync(gh, 0o755);
@@ -66,6 +77,9 @@ ${ghScript}
       GITHUB_ENV: githubEnvironment,
       GH_AW_SAFE_OUTPUTS: safeOutputs,
       RUNNER_TEMP: runnerTemp,
+      MOCK_DISPATCH_RUN: join(directory, "dispatch-run.json"),
+      MOCK_DISPATCH_ARTIFACTS: join(directory, "dispatch-artifacts.json"),
+      MOCK_DISPATCH_ARCHIVE: join(directory, "dispatch.zip"),
       ...overrides,
     });
 
@@ -146,7 +160,7 @@ for (const role of ["orchestrator", "standalone"]) {
 }
 
 test("worker target scope is case-insensitive and does not constrain central review to the target allowlist", () => {
-  const result = runPrecompute({}, "echo 'GitHub must not be called' >&2; exit 99", controlPolicy({
+  const result = runPrecompute({}, "echo 'Only dispatcher provenance APIs may be called' >&2; exit 99", controlPolicy({
     scope: { "allowed-owners": ["ACME"], "allowed-repositories": ["ACME/TARGET"] },
   }));
   assert.equal(result.status, 0, result.stderr);

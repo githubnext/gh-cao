@@ -31,7 +31,11 @@ The existing campaign and standalone adapters use the same mode/target authority
 resolver and retain their serialized handoffs. Their debug and worker checks are
 pattern-specific enforcement, not kernel workflow roles. Versioned run-bound
 envelopes are used by the new direct path; they do not retroactively turn legacy
-dispatch correlation into cryptographic provenance.
+dispatch correlation into cryptographic provenance. Non-debug dispatched campaign workers
+separately verify their correlation against the orchestrator's Actions run and
+precompute artifact; see
+[Worker Dispatch Trust Boundary](admission.md#worker-dispatch-trust-boundary)
+for the checks and their limits.
 
 An envelope is an upper bound, not a credential or independently trusted token.
 `validateEnvelope` checks its structure, binding and supported controls.

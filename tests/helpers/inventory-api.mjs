@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { generateKeyPairSync, verify } from "node:crypto";
 import { createServer } from "node:http";
 import { getOctokit } from "@actions/github";
+import { precomputeArchive, workerDispatchEvidence } from "./control-precompute.mjs";
 
 export async function inventoryApi({
   policy,
@@ -12,6 +13,9 @@ export async function inventoryApi({
   outputPermission = "write",
   metadata = {},
   readPermissions = { actions: "read", contents: "read" },
+  dispatchEvidence = workerDispatchEvidence(),
+  dispatchFailure = "",
+  dispatchRedirect = false,
 } = {}) {
   const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
   const privatePem = privateKey.export({ type: "pkcs8", format: "pem" });
@@ -26,6 +30,13 @@ export async function inventoryApi({
   const minted = [];
   const revoked = [];
   const sha = "1".repeat(40);
+  const dispatchArchive = precomputeArchive(dispatchEvidence.precompute);
+  const download = dispatchRedirect ? createServer((request, response) => {
+    calls.push({ method: request.method, path: request.url, token: request.headers.authorization || "" });
+    response.writeHead(request.headers.authorization ? 403 : 200, { "content-type": "application/zip" });
+    response.end(dispatchArchive);
+  }) : null;
+  if (download) await new Promise(resolve => download.listen(0, "127.0.0.1", resolve));
   const server = createServer(async (request, response) => {
     const url = new URL(request.url, "http://localhost");
     const token = (request.headers.authorization || "").replace(/^(token|bearer) /i, "");
@@ -78,6 +89,26 @@ export async function inventoryApi({
     const repo = /^\/repos\/([^/]+\/[^/]+)(.*)$/.exec(url.pathname);
     if (!repo || !tokens.get(token)?.has(repo[1])) return send(404, { message: "never-disclose out-of-token-scope" });
     const repository = repo[1];
+    if (repository === "acme/control" && repo[2].startsWith("/actions/")) {
+      if (repo[2] === "/actions/runs/123/attempts/1") {
+        return send(dispatchFailure === "run" ? 404 : 200, dispatchEvidence.run);
+      }
+      if (repo[2] === "/actions/runs/123/artifacts") {
+        return send(dispatchFailure === "artifacts" ? 403 : 200, dispatchEvidence.artifacts);
+      }
+      if (repo[2] === "/actions/artifacts/456/zip") {
+        if (dispatchFailure === "archive") return send(410, {});
+        if (download) return send(302, {}, {
+          location: `http://127.0.0.1:${download.address().port}/signed-precompute`,
+        });
+        response.writeHead(200, { "content-type": "application/zip" });
+        return response.end(dispatchFailure === "malformed-archive" ? "not a ZIP" : dispatchArchive);
+      }
+    }
+    if (repository === "acme/control" && repo[2].startsWith("/compare/")) {
+      return dispatchEvidence.comparison && repo[2] === `/compare/${dispatchEvidence.run.head_sha}...${sha}`
+        ? send(200, dispatchEvidence.comparison) : send(404, {});
+    }
     const failure = failures[repository];
     if (failure && !repo[2]) return send(failure.status, { message: "never-disclose response body" }, failure.headers);
     if (repo[2] === "/contents/.github/workflows/cao.json") {
@@ -109,9 +140,9 @@ export async function inventoryApi({
   return {
     sha, calls, minted, revoked, privatePem,
     getOctokit: (token, options = {}) => getOctokit(token, { ...options, baseUrl }),
-    close: () => new Promise((resolve, reject) => {
+    close: () => Promise.all([server, download].filter(Boolean).map(server => new Promise((resolve, reject) => {
       server.close(error => error ? reject(error) : resolve());
       server.closeAllConnections();
-    }),
+    }))),
   };
 }

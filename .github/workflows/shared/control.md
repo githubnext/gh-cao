@@ -312,6 +312,7 @@ jobs:
           const checks = [
            "Runtime revision", "Policy document", "Control plane", "Workflow identity",
            "Campaign", "Worker", "Target input", "Mode input", "Run limits",
+           "Dispatch provenance",
            "GitHub API capacity",
           ].map((check, index) => ({ check, status: index === 0 ? "failed" : "not-evaluated" }));
           fs.writeFileSync(process.argv[2], `${JSON.stringify({

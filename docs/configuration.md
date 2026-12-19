@@ -433,6 +433,34 @@ Campaign orchestrators expose these `workflow_dispatch` inputs:
 
 Manual inputs affect only one run. They do not update `.github/workflows/cao.json`. Use `gh aw run <workflow-name>` to trigger an installed workflow so gh-aw validates and records its inputs correctly.
 
+Non-debug dispatched campaign workers require verified dispatch provenance, not just
+well-formed correlation inputs. The control repository's job-scoped
+`GITHUB_TOKEN` (`Actions: read`) reads the orchestrator run/attempt and its
+`cao-control-precompute` artifact during admission and again during precompute.
+The orchestrator path is `.github/workflows/<campaign>.lock.yml`. Workers are
+dispatched to the default branch, so the worker's `github.workflow_sha` may be
+newer than the orchestrator's commit. It must equal or descend from that commit,
+and `.github/workflows/cao.json`, the worker's lock file and
+`.github/workflows/shared/` must be unchanged between the two. The pre-agent
+artifact must be unexpired, authorized, ready, bound to that run, attempt and
+commit, and record the same policy revision. It must list the worker as eligible
+and contain the target among its deterministic candidates. A worker may narrow,
+never widen, the selected candidate's mode or worker ceiling. Explicit
+per-target mode overrides remain effective. If the revisions differ, GitHub's
+comparison must show the worker revision ahead of the orchestrator revision
+with that revision as the merge base; unavailable comparisons or results with
+300 or more changed files are denied.
+
+Missing, expired, ambiguous or mismatched evidence denies activation; a worker
+whose policy, workflow or shared control changed after selection is not accepted. The one-day artifact
+retention bounds this verification window. Start a new orchestrator run when
+evidence has expired or an old run attempt's artifact cannot be reused.
+The separately authorized manual `debug` path remains staged and rejects
+dispatcher inputs. This verification is not a reusable credential, signed
+delegation grant, or exactly-once dispatch ledger. Self-campaign work-queue
+workers also have no dispatcher envelope; they resolve the control repository
+target and mode from policy at their exact workflow SHA.
+
 ## Ops Publish Add-on
 
 Ops Publish reads `control-plane.publishing` and `control-plane.scope` from the same JSON policy. `publishing.enabled` defaults to `false`; when enabled, `publishing.reviewers` must be non-empty. `publishing.control-repositories` defaults to the repository containing the add-on.
