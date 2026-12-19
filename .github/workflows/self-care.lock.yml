@@ -1,5 +1,5 @@
-# gh-aw-metadata: {"schema_version":"v4","frontmatter_hash":"7b469a9443abf752a82ea933deecdc46680471393e707504502407775d4eb5c2","body_hash":"3e91b00581fbcab0e6c434c0a1eae8da18f9d7f5174c207d0262fcbe642fceb9","compiler_version":"v1.5.0","strict":true,"agent_id":"copilot","engine_versions":{"copilot":"1.0.115"}}
-# gh-aw-manifest: {"version":1,"secrets":["GH_AW_DEFAULT_OTLP_ENDPOINT","GH_AW_DEFAULT_OTLP_HEADERS","GH_AW_GITHUB_MCP_SERVER_TOKEN","GH_AW_GITHUB_READ_APP_PRIVATE_KEY","GH_AW_GITHUB_READ_PAT","GH_AW_GITHUB_TOKEN","GH_AW_GITHUB_WRITE_APP_PRIVATE_KEY","GH_AW_GITHUB_WRITE_PAT","GITHUB_TOKEN"],"actions":[{"repo":"actions/checkout","sha":"3d3c42e5aac5ba805825da76410c181273ba90b1","version":"v7.0.1"},{"repo":"actions/create-github-app-token","sha":"bcd2ba49218906704ab6c1aa796996da409d3eb1","version":"v3.2.0"},{"repo":"actions/create-github-app-token","sha":"f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc","version":"v3.4.0"},{"repo":"actions/download-artifact","sha":"3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c","version":"v8.0.1"},{"repo":"actions/download-artifact","sha":"9000827ccba6bdab643e8b6fd33ac0654aef8333","version":"v8.0.2"},{"repo":"actions/github-script","sha":"3a2844b7e9c422d3c10d287c895573f7108da1b3","version":"v9.0.0"},{"repo":"actions/upload-artifact","sha":"043fb46d1a93c77aae656e7c1c64a875d1fc6a0a","version":"v7.0.1"},{"repo":"actions/upload-artifact","sha":"cf430e030ddbb5b0abf93d22962f4752f3646cd9","version":"v7.0.2"},{"repo":"github/gh-aw-actions/setup","sha":"6d77ef24e7a61c131f257a3ce1b03d7cca24e34b","version":"v1.5.0"},{"repo":"github/gh-aw-actions/setup-cli","sha":"6d77ef24e7a61c131f257a3ce1b03d7cca24e34b","version":"v1.5.0"}],"containers":[{"image":"alpine:latest","digest":"sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6","pinned_image":"alpine:latest@sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6"},{"image":"ghcr.io/github/gh-aw-firewall/agent:0.30.0@sha256:98c7209068632c0dcca36a6838f268b31ccb4af5fcbc533f3ea3338f83c9e351"},{"image":"ghcr.io/github/gh-aw-firewall/api-proxy:0.30.0@sha256:e2ecbe1343aec4c9af1d161b826ff78a739998562627a3d498581c68d30065b8"},{"image":"ghcr.io/github/gh-aw-firewall/cli-proxy:0.30.0@sha256:5e2dcab0a5c5c66713599234303e777c981e7fad859332f2d1f095d46f52797d"},{"image":"ghcr.io/github/gh-aw-firewall/router:0.30.0@sha256:156d220d2ba215fc9205f5304668de6568f71861a694c7c666bc521889afff17"},{"image":"ghcr.io/github/gh-aw-firewall/squid:0.30.0@sha256:7b6ae340e1d7f40ef954f3eba49a84ec3dec7418bc4a82729799e14c5be4fb6a"},{"image":"ghcr.io/github/gh-aw-mcpg:v0.6.0","digest":"sha256:5eee4c6cbe6185ae729019e070470a82a915297bf8c8fb26702f79636185e630","pinned_image":"ghcr.io/github/gh-aw-mcpg:v0.6.0@sha256:5eee4c6cbe6185ae729019e070470a82a915297bf8c8fb26702f79636185e630"},{"image":"ghcr.io/github/gh-aw-node","digest":"sha256:11c2c544876cdbaffefe0f7f1283b74838c209654b4934a78e23ed11f750490f","pinned_image":"ghcr.io/github/gh-aw-node@sha256:11c2c544876cdbaffefe0f7f1283b74838c209654b4934a78e23ed11f750490f"},{"image":"ghcr.io/github/github-mcp-server:v2.3.0","digest":"sha256:f8ee4dedc7d5c8cb32854ab91cc92a31c55a8a5510708cf8742e9f9427588ca6","pinned_image":"ghcr.io/github/github-mcp-server:v2.3.0@sha256:f8ee4dedc7d5c8cb32854ab91cc92a31c55a8a5510708cf8742e9f9427588ca6"}],"mcp_servers":[{"name":"safeoutputs","tools":["dispatch_workflow","noop","report_incomplete","report_missing_data","report_missing_tool","self_care_accessibility_checker","self_care_agent_discoverability","self_care_calesi_design_principles","self_care_cli_consistency","self_care_code_improvement","self_care_dashboard_data_schema","self_care_dashboard_debug_logging","self_care_dashboard_language_refactor","self_care_dashboard_performance","self_care_dashboard_review","self_care_data_acquisition_audit","self_care_database_architecture","self_care_docs_build_time_investigator","self_care_docs_maintainer","self_care_documentation_discoverability","self_care_glossary","self_care_pages_health","self_care_primer_brand_checker","self_care_reactive_ui_expert","self_care_server_go_logging","self_care_server_soc2","self_care_specs_maintainer"]},{"name":"work-queue","tools":["work_queue_claim_finish","work_queue_dispatch_next","work_queue_idle","work_queue_read","work_queue_submit"]}],"threat_detection":{"mode":"disabled"},"admission":false,"agent_metadata":{"d0b9e7072036c3cc9c38":{"name":"W3C Specification"},"fbd10cd783979952bdc7":{"name":"Agentic Workflows"}}}
+# gh-aw-metadata: {"schema_version":"v4","frontmatter_hash":"79f21bc8bb616f691dbd3db009dad4639f40d0c578c2ebc327cf31dbef4f4111","body_hash":"f0b96d10e1e5f1f702c60b0822a5338031329e178d0b1d46bd19e0f9cfb5b6c8","compiler_version":"v1.5.0","strict":true,"agent_id":"copilot","engine_versions":{"copilot":"1.0.115"}}
+# gh-aw-manifest: {"version":1,"secrets":["GH_AW_DEFAULT_OTLP_ENDPOINT","GH_AW_DEFAULT_OTLP_HEADERS","GH_AW_GITHUB_MCP_SERVER_TOKEN","GH_AW_GITHUB_READ_APP_PRIVATE_KEY","GH_AW_GITHUB_READ_PAT","GH_AW_GITHUB_TOKEN","GH_AW_GITHUB_WRITE_APP_PRIVATE_KEY","GH_AW_GITHUB_WRITE_PAT","GITHUB_TOKEN"],"actions":[{"repo":"actions/checkout","sha":"3d3c42e5aac5ba805825da76410c181273ba90b1","version":"v7.0.1"},{"repo":"actions/create-github-app-token","sha":"bcd2ba49218906704ab6c1aa796996da409d3eb1","version":"v3.2.0"},{"repo":"actions/create-github-app-token","sha":"f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc","version":"v3.4.0"},{"repo":"actions/download-artifact","sha":"3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c","version":"v8.0.1"},{"repo":"actions/download-artifact","sha":"9000827ccba6bdab643e8b6fd33ac0654aef8333","version":"v8.0.2"},{"repo":"actions/github-script","sha":"3a2844b7e9c422d3c10d287c895573f7108da1b3","version":"v9.0.0"},{"repo":"actions/upload-artifact","sha":"043fb46d1a93c77aae656e7c1c64a875d1fc6a0a","version":"v7.0.1"},{"repo":"actions/upload-artifact","sha":"cf430e030ddbb5b0abf93d22962f4752f3646cd9","version":"v7.0.2"},{"repo":"github/gh-aw-actions/setup","sha":"6d77ef24e7a61c131f257a3ce1b03d7cca24e34b","version":"v1.5.0"}],"containers":[{"image":"ghcr.io/github/gh-aw-firewall/agent:0.30.0@sha256:98c7209068632c0dcca36a6838f268b31ccb4af5fcbc533f3ea3338f83c9e351"},{"image":"ghcr.io/github/gh-aw-firewall/api-proxy:0.30.0@sha256:e2ecbe1343aec4c9af1d161b826ff78a739998562627a3d498581c68d30065b8"},{"image":"ghcr.io/github/gh-aw-firewall/cli-proxy:0.30.0@sha256:5e2dcab0a5c5c66713599234303e777c981e7fad859332f2d1f095d46f52797d"},{"image":"ghcr.io/github/gh-aw-firewall/router:0.30.0@sha256:156d220d2ba215fc9205f5304668de6568f71861a694c7c666bc521889afff17"},{"image":"ghcr.io/github/gh-aw-firewall/squid:0.30.0@sha256:7b6ae340e1d7f40ef954f3eba49a84ec3dec7418bc4a82729799e14c5be4fb6a"},{"image":"ghcr.io/github/gh-aw-mcpg:v0.6.0","digest":"sha256:5eee4c6cbe6185ae729019e070470a82a915297bf8c8fb26702f79636185e630","pinned_image":"ghcr.io/github/gh-aw-mcpg:v0.6.0@sha256:5eee4c6cbe6185ae729019e070470a82a915297bf8c8fb26702f79636185e630"},{"image":"ghcr.io/github/gh-aw-node","digest":"sha256:11c2c544876cdbaffefe0f7f1283b74838c209654b4934a78e23ed11f750490f","pinned_image":"ghcr.io/github/gh-aw-node@sha256:11c2c544876cdbaffefe0f7f1283b74838c209654b4934a78e23ed11f750490f"},{"image":"ghcr.io/github/github-mcp-server:v2.3.0","digest":"sha256:f8ee4dedc7d5c8cb32854ab91cc92a31c55a8a5510708cf8742e9f9427588ca6","pinned_image":"ghcr.io/github/github-mcp-server:v2.3.0@sha256:f8ee4dedc7d5c8cb32854ab91cc92a31c55a8a5510708cf8742e9f9427588ca6"}],"mcp_servers":[{"name":"safeoutputs","tools":["dispatch_workflow","noop","report_incomplete","report_missing_data","report_missing_tool","self_care_accessibility_checker","self_care_agent_discoverability","self_care_calesi_design_principles","self_care_cli_consistency","self_care_code_improvement","self_care_dashboard_data_schema","self_care_dashboard_debug_logging","self_care_dashboard_language_refactor","self_care_dashboard_performance","self_care_dashboard_review","self_care_data_acquisition_audit","self_care_database_architecture","self_care_docs_build_time_investigator","self_care_docs_maintainer","self_care_documentation_discoverability","self_care_glossary","self_care_pages_health","self_care_primer_brand_checker","self_care_reactive_ui_expert","self_care_server_go_logging","self_care_server_soc2","self_care_specs_maintainer"]}],"threat_detection":{"mode":"disabled"},"admission":false,"agent_metadata":{"d0b9e7072036c3cc9c38":{"name":"W3C Specification"},"fbd10cd783979952bdc7":{"name":"Agentic Workflows"}}}
 # This file was automatically generated by gh-aw (v1.5.0). DO NOT EDIT. To debug this workflow, load the skill at https://github.com/github/gh-aw/blob/main/debug.md
 #
 #    ___                   _   _
@@ -62,11 +62,9 @@
 #   - actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
 #   - actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
 #   - actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-#   - github/gh-aw-actions/setup-cli@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b # v1.5.0
 #   - github/gh-aw-actions/setup@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b # v1.5.0
 #
 # Container images used:
-#   - alpine:latest@sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6
 #   - ghcr.io/github/gh-aw-mcpg:v0.6.0@sha256:5eee4c6cbe6185ae729019e070470a82a915297bf8c8fb26702f79636185e630
 #   - ghcr.io/github/gh-aw-node@sha256:11c2c544876cdbaffefe0f7f1283b74838c209654b4934a78e23ed11f750490f
 #   - ghcr.io/github/github-mcp-server:v2.3.0@sha256:f8ee4dedc7d5c8cb32854ab91cc92a31c55a8a5510708cf8742e9f9427588ca6
@@ -189,14 +187,6 @@ jobs:
           GH_AW_INFO_BODY_MODIFIED: "false"
           GH_AW_INFO_ENGINE_ID: "copilot"
           GH_AW_SETUP_AW_CONTEXT: ${{ inputs.aw_context }}
-      - name: Install gh-aw extension
-        uses: github/gh-aw-actions/setup-cli@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b # v1.5.0
-        with:
-          version: 'v1.5.0'
-          github-token: ${{ github.token }}
-      - name: Copy gh-aw binary for MCP Server
-        run: |
-          bash "${RUNNER_TEMP}/gh-aw/actions/copy_gh_aw_binary_for_mcp.sh"
       - name: Mask OTLP telemetry headers
         run: bash "${RUNNER_TEMP}/gh-aw/actions/mask_otlp_headers.sh"
       - name: Resolve model routing
@@ -370,8 +360,6 @@ jobs:
 
             If `safe_output_mode` is `debug`, this is a manually launched single-target worker, not a dispatcher run. Follow the mission's live analysis and proposed-output path, but never perform direct writes: every declared safe output is forcibly staged by gh-aw and is only a preview. Automatic activation/failure issues are disabled. Repository-memory staging is owned by gh-aw, not CAO. Use only the admitted `target_repo` and `safe_output_repo`; do not discover targets or dispatch work. There is no originating orchestrator, so leave correlation fields empty and do not invent a Control Plane footer. Debug does not grant live authority.
 
-            If `launch_kind` is `work-queue`, the repository work queue launched this worker for one Claim; there is no dispatcher envelope. Use `target_repo`, `safe_output_mode`, and `safe_output_repo` from precompute, leave correlation fields empty, and do not add a Control Plane section or footer. Process only the Claim in your work queue assignment and never submit, dispatch, or select other Work. Safe outputs are applied only when the Claim finishes as `completed`: after your terminal safe output, `noop` and `report_incomplete` included, and even when the mission says to stop, call the `work_queue_claim_finish` tool of the `work-queue` server with `{"outcome":"completed"}` exactly once. Use the MCP tool when it is in your tool list, otherwise the CLI form `work-queue work_queue_claim_finish '{"outcome":"completed"}'`. Use `{"outcome":"failed"}` only when no terminal safe output could be emitted.
-
             Every human-facing durable worker output must be concise, easy to scan, and use progressive disclosure. Begin directly with a short, plain-language executive summary of the decision-relevant result, critical findings, key metrics, and recommended next action; do not add a heading for this opening summary. Immediately follow it with one visible `**Action:**` sentence that says who should do what next and the acceptance check. When a repository change can be delegated safely, tell the maintainer to assign the issue to Copilot and provide the exact prompt inside `<details><summary><b>Agent prompt</b></summary>...</details>`. When human judgment or authority is required, name the reviewer and decision instead; when no action is required, say `**Action:** None.` Keep only the summary, action, and critical findings visible. Put non-essential background, verbose supporting evidence, logs, secondary metrics, and per-item breakdowns inside clearly named `<details><summary>...</summary>...</details>` sections. In comments and reviews, use `###` for every heading; never use `#`, `##`, or `####` and deeper headings. Put every Markdown table inside a clearly named `<details>` element. Do not repeat the summary or add a table of contents. Metadata markers may precede the opening summary when another contract requires them.
 
             Before creating an issue, search all open issues in `SAFE_OUTPUT_REPO` owned by the same campaign and worker. Use a canonical unprefixed subject derived only from stable target work; keep dates, versions, run and correlation IDs, counts, severity, and status wording in the body. When an open issue already represents the same underlying work, reuse or update that issue when a configured safe output permits it, otherwise call `noop`. Never create an equivalent issue merely because its measurements or wording changed.
@@ -396,8 +384,6 @@ jobs:
 
             - If `enabled` is not `true`, do not select repositories or dispatch workers. Call `report_incomplete` explaining that the campaign is disabled by its campaign kill switch.
             - If `repo_error` is non-empty, select no repositories and dispatch no workers. Call `report_incomplete` with the precomputed error; do not retry discovery, fall back to inferred inventory, or wait for an API rate limit to reset.
-
-            When the importing campaign has a `Queue execution` section, it schedules workers through the repository work queue: apply steps 1–4 below, then follow that section in place of step 5 and never call a `dispatch-workflow` tool. End every such run with exactly one `work_queue_dispatch_next` or `work_queue_idle` call, including runs that call `noop` or `report_incomplete`.
 
             Continue with the repository targeting and workflow dispatch steps below.
 
@@ -510,9 +496,7 @@ jobs:
           GH_AW_GITHUB_RUN_NUMBER: ${{ github.run_number }}
           GH_AW_GITHUB_SERVER_URL: ${{ github.server_url }}
           GH_AW_GITHUB_WORKSPACE: ${{ github.workspace }}
-          GH_AW_MCP_CLI_SERVERS_LIST: |-
-            - `safeoutputs` — run `safeoutputs --help` to see available tools
-            - `work-queue` — run `work-queue --help` to see available tools
+          GH_AW_MCP_CLI_SERVERS_LIST: "- `safeoutputs` — run `safeoutputs --help` to see available tools"
           GH_AW_NEEDS_PRE_ACTIVATION_OUTPUTS_ACTIVATED: ${{ needs.pre_activation.outputs.activated }}
           GH_AW_OTEL_METRICS: ""
           GH_AW_OTLP_ENDPOINTS: ""
@@ -582,9 +566,7 @@ jobs:
           GH_AW_GITHUB_RUN_NUMBER: ${{ github.run_number }}
           GH_AW_GITHUB_SERVER_URL: ${{ github.server_url }}
           GH_AW_GITHUB_WORKSPACE: ${{ github.workspace }}
-          GH_AW_MCP_CLI_SERVERS_LIST: |-
-            - `safeoutputs` — run `safeoutputs --help` to see available tools
-            - `work-queue` — run `work-queue --help` to see available tools
+          GH_AW_MCP_CLI_SERVERS_LIST: "- `safeoutputs` — run `safeoutputs --help` to see available tools"
           GH_AW_NEEDS_PRE_ACTIVATION_OUTPUTS_ACTIVATED: ${{ needs.pre_activation.outputs.activated }}
           GH_AW_OTEL_METRICS: ""
           GH_AW_OTLP_ENDPOINTS: ""
@@ -652,16 +634,6 @@ jobs:
           REVIEW_OUTPUT_REPO: ""
           SAFE_OUTPUT_REPO: ""
           TARGET_REPO: ""
-      - name: Snapshot work queue state
-        id: work_queue_snapshot
-        env:
-          GH_AW_WORK_QUEUE_TOKEN: ${{ github.token }}
-          GH_AW_WORK_QUEUE_ENABLED: "true"
-          GH_AW_WORK_QUEUE_ROLE: "dispatcher"
-          GH_AW_WORK_QUEUE_POLICY: "{\"version\":6,\"pending_limit\":4096,\"issues\":false,\"effect_scope\":\"${{ github.repository }}\",\"workers\":[\"self-care-accessibility-checker\",\"self-care-agent-discoverability\",\"self-care-calesi-design-principles\",\"self-care-cli-consistency\",\"self-care-code-improvement\",\"self-care-dashboard-data-schema\",\"self-care-dashboard-debug-logging\",\"self-care-dashboard-language-refactor\",\"self-care-dashboard-performance\",\"self-care-dashboard-review\",\"self-care-data-acquisition-audit\",\"self-care-database-architecture\",\"self-care-docs-build-time-investigator\",\"self-care-docs-maintainer\",\"self-care-documentation-discoverability\",\"self-care-glossary\",\"self-care-pages-health\",\"self-care-primer-brand-checker\",\"self-care-reactive-ui-expert\",\"self-care-server-go-logging\",\"self-care-server-soc2\",\"self-care-specs-maintainer\"],\"pools\":{\"default\":{\"concurrency\":22,\"max_attempts\":1}}}"
-          GH_AW_WORK_QUEUE_DISPATCH_BUDGET: "22"
-        run: |
-          "${RUNNER_TEMP}/gh-aw/gh-aw" work-queue step snapshot
       - name: Inventory installed skills
         if: (success() || failure()) && steps.setup.outcome == 'success'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
@@ -695,7 +667,6 @@ jobs:
           include-hidden-files: true
           path: |
             /tmp/gh-aw/aw_info.json
-            /tmp/gh-aw/work-queue.snapshot.json
             /tmp/gh-aw/models.json
             /tmp/gh-aw/aw-prompts/prompt.txt
             /tmp/gh-aw/aw-prompts/system.txt
@@ -743,8 +714,6 @@ jobs:
       GH_AW_RUNTIME_FEATURES: ${{ vars.GH_AW_RUNTIME_FEATURES }}
       GH_AW_TARGET_REPO_SLUG: ""
       GH_AW_WORKFLOW_ID_SANITIZED: selfcare
-      GH_AW_WORK_QUEUE_ENABLED: "true"
-      GH_AW_WORK_QUEUE_ROLE: "dispatcher"
     outputs:
       agentic_engine_timeout: ${{ steps.detect-agent-errors.outputs.agentic_engine_timeout || 'false' }}
       ai_credits_rate_limit_error: ${{ steps.parse-mcp-gateway.outputs.ai_credits_rate_limit_error || 'false' }}
@@ -932,14 +901,6 @@ jobs:
                 : 0,
               effective_cap: precompute.effective_max_repos ?? 0,
             })}`);
-      - name: Install gh-aw extension
-        uses: github/gh-aw-actions/setup-cli@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b # v1.5.0
-        with:
-          version: 'v1.5.0'
-          github-token: ${{ github.token }}
-      - name: Copy gh-aw binary for MCP Server
-        run: |
-          bash "${RUNNER_TEMP}/gh-aw/actions/copy_gh_aw_binary_for_mcp.sh"
       - name: Set runtime paths
         id: set-runtime-paths
         env:
@@ -1023,7 +984,7 @@ jobs:
           GH_AW_SKILL_DIR: ".github/skills"
         run: bash "${RUNNER_TEMP}/gh-aw/actions/restore_inline_skills.sh"
       - name: Download container images
-        run: bash "${RUNNER_TEMP}/gh-aw/actions/download_docker_images.sh" alpine:latest@sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6 ghcr.io/github/gh-aw-mcpg:v0.6.0@sha256:5eee4c6cbe6185ae729019e070470a82a915297bf8c8fb26702f79636185e630 ghcr.io/github/gh-aw-node@sha256:11c2c544876cdbaffefe0f7f1283b74838c209654b4934a78e23ed11f750490f ghcr.io/github/github-mcp-server:v2.3.0@sha256:f8ee4dedc7d5c8cb32854ab91cc92a31c55a8a5510708cf8742e9f9427588ca6 ghcr.io/github/gh-aw-firewall/agent:0.30.0@sha256:98c7209068632c0dcca36a6838f268b31ccb4af5fcbc533f3ea3338f83c9e351 ghcr.io/github/gh-aw-firewall/api-proxy:0.30.0@sha256:e2ecbe1343aec4c9af1d161b826ff78a739998562627a3d498581c68d30065b8 ghcr.io/github/gh-aw-firewall/cli-proxy:0.30.0@sha256:5e2dcab0a5c5c66713599234303e777c981e7fad859332f2d1f095d46f52797d ghcr.io/github/gh-aw-firewall/router:0.30.0@sha256:156d220d2ba215fc9205f5304668de6568f71861a694c7c666bc521889afff17 ghcr.io/github/gh-aw-firewall/squid:0.30.0@sha256:7b6ae340e1d7f40ef954f3eba49a84ec3dec7418bc4a82729799e14c5be4fb6a
+        run: bash "${RUNNER_TEMP}/gh-aw/actions/download_docker_images.sh" ghcr.io/github/gh-aw-mcpg:v0.6.0@sha256:5eee4c6cbe6185ae729019e070470a82a915297bf8c8fb26702f79636185e630 ghcr.io/github/gh-aw-node@sha256:11c2c544876cdbaffefe0f7f1283b74838c209654b4934a78e23ed11f750490f ghcr.io/github/github-mcp-server:v2.3.0@sha256:f8ee4dedc7d5c8cb32854ab91cc92a31c55a8a5510708cf8742e9f9427588ca6 ghcr.io/github/gh-aw-firewall/agent:0.30.0@sha256:98c7209068632c0dcca36a6838f268b31ccb4af5fcbc533f3ea3338f83c9e351 ghcr.io/github/gh-aw-firewall/api-proxy:0.30.0@sha256:e2ecbe1343aec4c9af1d161b826ff78a739998562627a3d498581c68d30065b8 ghcr.io/github/gh-aw-firewall/cli-proxy:0.30.0@sha256:5e2dcab0a5c5c66713599234303e777c981e7fad859332f2d1f095d46f52797d ghcr.io/github/gh-aw-firewall/router:0.30.0@sha256:156d220d2ba215fc9205f5304668de6568f71861a694c7c666bc521889afff17 ghcr.io/github/gh-aw-firewall/squid:0.30.0@sha256:7b6ae340e1d7f40ef954f3eba49a84ec3dec7418bc4a82729799e14c5be4fb6a
       - name: Prepare Safe Outputs Directories
         run: |
           mkdir -p "${RUNNER_TEMP}/gh-aw/safeoutputs"
@@ -1034,7 +995,7 @@ jobs:
         env:
           GH_AW_FILE_ROOT: "${{ runner.temp }}/gh-aw"
           GH_AW_FILE_CONFIG: "{\"files\":[{\"path\":\"safeoutputs/config.json\",\"content_env\":\"GH_AW_SAFE_OUTPUTS_CONFIG\"}]}"
-          GH_AW_SAFE_OUTPUTS_CONFIG: "{\"create_report_incomplete_issue\":{},\"dispatch_workflow\":{\"allowed_refs\":[\"refs/heads/${{ github.event.repository.default_branch }}\"],\"aw_context_workflows\":[\"self-care-accessibility-checker\",\"self-care-agent-discoverability\",\"self-care-calesi-design-principles\",\"self-care-cli-consistency\",\"self-care-code-improvement\",\"self-care-dashboard-data-schema\",\"self-care-dashboard-debug-logging\",\"self-care-dashboard-performance\",\"self-care-data-acquisition-audit\",\"self-care-database-architecture\",\"self-care-dashboard-language-refactor\",\"self-care-dashboard-review\",\"self-care-docs-build-time-investigator\",\"self-care-docs-maintainer\",\"self-care-documentation-discoverability\",\"self-care-glossary\",\"self-care-pages-health\",\"self-care-primer-brand-checker\",\"self-care-reactive-ui-expert\",\"self-care-server-go-logging\",\"self-care-server-soc2\",\"self-care-specs-maintainer\"],\"max\":22,\"work_queue_enabled\":true,\"work_queue_workflows\":[\"self-care-accessibility-checker\",\"self-care-agent-discoverability\",\"self-care-calesi-design-principles\",\"self-care-cli-consistency\",\"self-care-code-improvement\",\"self-care-dashboard-data-schema\",\"self-care-dashboard-debug-logging\",\"self-care-dashboard-performance\",\"self-care-data-acquisition-audit\",\"self-care-database-architecture\",\"self-care-dashboard-language-refactor\",\"self-care-dashboard-review\",\"self-care-docs-build-time-investigator\",\"self-care-docs-maintainer\",\"self-care-documentation-discoverability\",\"self-care-glossary\",\"self-care-pages-health\",\"self-care-primer-brand-checker\",\"self-care-reactive-ui-expert\",\"self-care-server-go-logging\",\"self-care-server-soc2\",\"self-care-specs-maintainer\"],\"workflow_files\":{\"self-care-accessibility-checker\":\".lock.yml\",\"self-care-agent-discoverability\":\".lock.yml\",\"self-care-calesi-design-principles\":\".lock.yml\",\"self-care-cli-consistency\":\".lock.yml\",\"self-care-code-improvement\":\".lock.yml\",\"self-care-dashboard-data-schema\":\".lock.yml\",\"self-care-dashboard-debug-logging\":\".lock.yml\",\"self-care-dashboard-language-refactor\":\".lock.yml\",\"self-care-dashboard-performance\":\".lock.yml\",\"self-care-dashboard-review\":\".lock.yml\",\"self-care-data-acquisition-audit\":\".lock.yml\",\"self-care-database-architecture\":\".lock.yml\",\"self-care-docs-build-time-investigator\":\".lock.yml\",\"self-care-docs-maintainer\":\".lock.yml\",\"self-care-documentation-discoverability\":\".lock.yml\",\"self-care-glossary\":\".lock.yml\",\"self-care-pages-health\":\".lock.yml\",\"self-care-primer-brand-checker\":\".lock.yml\",\"self-care-reactive-ui-expert\":\".lock.yml\",\"self-care-server-go-logging\":\".lock.yml\",\"self-care-server-soc2\":\".lock.yml\",\"self-care-specs-maintainer\":\".lock.yml\"},\"workflows\":[\"self-care-accessibility-checker\",\"self-care-agent-discoverability\",\"self-care-calesi-design-principles\",\"self-care-cli-consistency\",\"self-care-code-improvement\",\"self-care-dashboard-data-schema\",\"self-care-dashboard-debug-logging\",\"self-care-dashboard-performance\",\"self-care-data-acquisition-audit\",\"self-care-database-architecture\",\"self-care-dashboard-language-refactor\",\"self-care-dashboard-review\",\"self-care-docs-build-time-investigator\",\"self-care-docs-maintainer\",\"self-care-documentation-discoverability\",\"self-care-glossary\",\"self-care-pages-health\",\"self-care-primer-brand-checker\",\"self-care-reactive-ui-expert\",\"self-care-server-go-logging\",\"self-care-server-soc2\",\"self-care-specs-maintainer\"]},\"noop\":{\"max\":2,\"report-as-issue\":\"false\"},\"report_incomplete\":{},\"report_missing_data\":{},\"report_missing_tool\":{}}"
+          GH_AW_SAFE_OUTPUTS_CONFIG: "{\"create_report_incomplete_issue\":{},\"dispatch_workflow\":{\"allowed_refs\":[\"refs/heads/${{ github.event.repository.default_branch }}\"],\"aw_context_workflows\":[\"self-care-accessibility-checker\",\"self-care-agent-discoverability\",\"self-care-calesi-design-principles\",\"self-care-cli-consistency\",\"self-care-code-improvement\",\"self-care-dashboard-data-schema\",\"self-care-dashboard-debug-logging\",\"self-care-dashboard-performance\",\"self-care-data-acquisition-audit\",\"self-care-database-architecture\",\"self-care-dashboard-language-refactor\",\"self-care-dashboard-review\",\"self-care-docs-build-time-investigator\",\"self-care-docs-maintainer\",\"self-care-documentation-discoverability\",\"self-care-glossary\",\"self-care-pages-health\",\"self-care-primer-brand-checker\",\"self-care-reactive-ui-expert\",\"self-care-server-go-logging\",\"self-care-server-soc2\",\"self-care-specs-maintainer\"],\"max\":22,\"workflow_files\":{\"self-care-accessibility-checker\":\".lock.yml\",\"self-care-agent-discoverability\":\".lock.yml\",\"self-care-calesi-design-principles\":\".lock.yml\",\"self-care-cli-consistency\":\".lock.yml\",\"self-care-code-improvement\":\".lock.yml\",\"self-care-dashboard-data-schema\":\".lock.yml\",\"self-care-dashboard-debug-logging\":\".lock.yml\",\"self-care-dashboard-language-refactor\":\".lock.yml\",\"self-care-dashboard-performance\":\".lock.yml\",\"self-care-dashboard-review\":\".lock.yml\",\"self-care-data-acquisition-audit\":\".lock.yml\",\"self-care-database-architecture\":\".lock.yml\",\"self-care-docs-build-time-investigator\":\".lock.yml\",\"self-care-docs-maintainer\":\".lock.yml\",\"self-care-documentation-discoverability\":\".lock.yml\",\"self-care-glossary\":\".lock.yml\",\"self-care-pages-health\":\".lock.yml\",\"self-care-primer-brand-checker\":\".lock.yml\",\"self-care-reactive-ui-expert\":\".lock.yml\",\"self-care-server-go-logging\":\".lock.yml\",\"self-care-server-soc2\":\".lock.yml\",\"self-care-specs-maintainer\":\".lock.yml\"},\"workflows\":[\"self-care-accessibility-checker\",\"self-care-agent-discoverability\",\"self-care-calesi-design-principles\",\"self-care-cli-consistency\",\"self-care-code-improvement\",\"self-care-dashboard-data-schema\",\"self-care-dashboard-debug-logging\",\"self-care-dashboard-performance\",\"self-care-data-acquisition-audit\",\"self-care-database-architecture\",\"self-care-dashboard-language-refactor\",\"self-care-dashboard-review\",\"self-care-docs-build-time-investigator\",\"self-care-docs-maintainer\",\"self-care-documentation-discoverability\",\"self-care-glossary\",\"self-care-pages-health\",\"self-care-primer-brand-checker\",\"self-care-reactive-ui-expert\",\"self-care-server-go-logging\",\"self-care-server-soc2\",\"self-care-specs-maintainer\"]},\"noop\":{\"max\":2,\"report-as-issue\":\"false\"},\"report_incomplete\":{},\"report_missing_data\":{},\"report_missing_tool\":{}}"
         with:
           script: |
             const path = require('path');
@@ -1049,7 +1010,1244 @@ jobs:
             {
               "description_suffixes": {},
               "repo_params": {},
-              "dynamic_tools": []
+              "dynamic_tools": [
+                {
+                  "_workflow_name": "self-care-accessibility-checker",
+                  "description": "Dispatch the 'self-care-accessibility-checker' workflow with workflow_dispatch trigger. This workflow must support workflow_dispatch and be in .github/workflows/ directory in the same repository. Use the 'ref' parameter to target a specific branch or tag (allowed patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}).",
+                  "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "batch_label": {
+                        "description": "Input parameter 'batch_label' for workflow self-care-accessibility-checker",
+                        "type": "string"
+                      },
+                      "central_repo": {
+                        "description": "Input parameter 'central_repo' for workflow self-care-accessibility-checker",
+                        "type": "string"
+                      },
+                      "control_plane_run_url": {
+                        "description": "Input parameter 'control_plane_run_url' for workflow self-care-accessibility-checker",
+                        "type": "string"
+                      },
+                      "correlation_id": {
+                        "description": "Input parameter 'correlation_id' for workflow self-care-accessibility-checker",
+                        "type": "string"
+                      },
+                      "max_repos": {
+                        "description": "Input parameter 'max_repos' for workflow self-care-accessibility-checker",
+                        "type": "number"
+                      },
+                      "pages": {
+                        "description": "Optional comma-separated site paths to audit (defaults to a representative sample discovered from the build output)",
+                        "type": "string"
+                      },
+                      "ref": {
+                        "description": "The git ref (branch, tag, or SHA) to dispatch the workflow on. Must match one of the configured allowed ref patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}. If omitted, the ref is resolved from the triggering context, including the pull request head for pull request comments.",
+                        "type": "string"
+                      },
+                      "rollout_percent": {
+                        "description": "Input parameter 'rollout_percent' for workflow self-care-accessibility-checker",
+                        "type": "number"
+                      },
+                      "safe_output_mode": {
+                        "description": "Input parameter 'safe_output_mode' for workflow self-care-accessibility-checker",
+                        "type": "string"
+                      },
+                      "safe_output_repo": {
+                        "description": "Input parameter 'safe_output_repo' for workflow self-care-accessibility-checker",
+                        "type": "string"
+                      },
+                      "target_repo": {
+                        "description": "Input parameter 'target_repo' for workflow self-care-accessibility-checker",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "safe_output_mode",
+                      "safe_output_repo",
+                      "target_repo"
+                    ],
+                    "type": "object"
+                  },
+                  "name": "self_care_accessibility_checker"
+                },
+                {
+                  "_workflow_name": "self-care-agent-discoverability",
+                  "description": "Dispatch the 'self-care-agent-discoverability' workflow with workflow_dispatch trigger. This workflow must support workflow_dispatch and be in .github/workflows/ directory in the same repository. Use the 'ref' parameter to target a specific branch or tag (allowed patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}).",
+                  "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "batch_label": {
+                        "description": "Input parameter 'batch_label' for workflow self-care-agent-discoverability",
+                        "type": "string"
+                      },
+                      "central_repo": {
+                        "description": "Input parameter 'central_repo' for workflow self-care-agent-discoverability",
+                        "type": "string"
+                      },
+                      "control_plane_run_url": {
+                        "description": "Input parameter 'control_plane_run_url' for workflow self-care-agent-discoverability",
+                        "type": "string"
+                      },
+                      "correlation_id": {
+                        "description": "Input parameter 'correlation_id' for workflow self-care-agent-discoverability",
+                        "type": "string"
+                      },
+                      "max_repos": {
+                        "description": "Input parameter 'max_repos' for workflow self-care-agent-discoverability",
+                        "type": "number"
+                      },
+                      "ref": {
+                        "description": "The git ref (branch, tag, or SHA) to dispatch the workflow on. Must match one of the configured allowed ref patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}. If omitted, the ref is resolved from the triggering context, including the pull request head for pull request comments.",
+                        "type": "string"
+                      },
+                      "rollout_percent": {
+                        "description": "Input parameter 'rollout_percent' for workflow self-care-agent-discoverability",
+                        "type": "number"
+                      },
+                      "safe_output_mode": {
+                        "description": "Input parameter 'safe_output_mode' for workflow self-care-agent-discoverability",
+                        "type": "string"
+                      },
+                      "safe_output_repo": {
+                        "description": "Input parameter 'safe_output_repo' for workflow self-care-agent-discoverability",
+                        "type": "string"
+                      },
+                      "target_repo": {
+                        "description": "Input parameter 'target_repo' for workflow self-care-agent-discoverability",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "safe_output_mode",
+                      "safe_output_repo",
+                      "target_repo"
+                    ],
+                    "type": "object"
+                  },
+                  "name": "self_care_agent_discoverability"
+                },
+                {
+                  "_workflow_name": "self-care-calesi-design-principles",
+                  "description": "Dispatch the 'self-care-calesi-design-principles' workflow with workflow_dispatch trigger. This workflow must support workflow_dispatch and be in .github/workflows/ directory in the same repository. Use the 'ref' parameter to target a specific branch or tag (allowed patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}).",
+                  "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "batch_label": {
+                        "description": "Input parameter 'batch_label' for workflow self-care-calesi-design-principles",
+                        "type": "string"
+                      },
+                      "central_repo": {
+                        "description": "Input parameter 'central_repo' for workflow self-care-calesi-design-principles",
+                        "type": "string"
+                      },
+                      "control_plane_run_url": {
+                        "description": "Input parameter 'control_plane_run_url' for workflow self-care-calesi-design-principles",
+                        "type": "string"
+                      },
+                      "correlation_id": {
+                        "description": "Input parameter 'correlation_id' for workflow self-care-calesi-design-principles",
+                        "type": "string"
+                      },
+                      "max_repos": {
+                        "description": "Input parameter 'max_repos' for workflow self-care-calesi-design-principles",
+                        "type": "number"
+                      },
+                      "ref": {
+                        "description": "The git ref (branch, tag, or SHA) to dispatch the workflow on. Must match one of the configured allowed ref patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}. If omitted, the ref is resolved from the triggering context, including the pull request head for pull request comments.",
+                        "type": "string"
+                      },
+                      "rollout_percent": {
+                        "description": "Input parameter 'rollout_percent' for workflow self-care-calesi-design-principles",
+                        "type": "number"
+                      },
+                      "safe_output_mode": {
+                        "description": "Input parameter 'safe_output_mode' for workflow self-care-calesi-design-principles",
+                        "type": "string"
+                      },
+                      "safe_output_repo": {
+                        "description": "Input parameter 'safe_output_repo' for workflow self-care-calesi-design-principles",
+                        "type": "string"
+                      },
+                      "target_repo": {
+                        "description": "Input parameter 'target_repo' for workflow self-care-calesi-design-principles",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "safe_output_mode",
+                      "safe_output_repo",
+                      "target_repo"
+                    ],
+                    "type": "object"
+                  },
+                  "name": "self_care_calesi_design_principles"
+                },
+                {
+                  "_workflow_name": "self-care-cli-consistency",
+                  "description": "Dispatch the 'self-care-cli-consistency' workflow with workflow_dispatch trigger. This workflow must support workflow_dispatch and be in .github/workflows/ directory in the same repository. Use the 'ref' parameter to target a specific branch or tag (allowed patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}).",
+                  "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "batch_label": {
+                        "description": "Input parameter 'batch_label' for workflow self-care-cli-consistency",
+                        "type": "string"
+                      },
+                      "central_repo": {
+                        "description": "Input parameter 'central_repo' for workflow self-care-cli-consistency",
+                        "type": "string"
+                      },
+                      "control_plane_run_url": {
+                        "description": "Input parameter 'control_plane_run_url' for workflow self-care-cli-consistency",
+                        "type": "string"
+                      },
+                      "correlation_id": {
+                        "description": "Input parameter 'correlation_id' for workflow self-care-cli-consistency",
+                        "type": "string"
+                      },
+                      "max_repos": {
+                        "description": "Input parameter 'max_repos' for workflow self-care-cli-consistency",
+                        "type": "number"
+                      },
+                      "ref": {
+                        "description": "The git ref (branch, tag, or SHA) to dispatch the workflow on. Must match one of the configured allowed ref patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}. If omitted, the ref is resolved from the triggering context, including the pull request head for pull request comments.",
+                        "type": "string"
+                      },
+                      "rollout_percent": {
+                        "description": "Input parameter 'rollout_percent' for workflow self-care-cli-consistency",
+                        "type": "number"
+                      },
+                      "safe_output_mode": {
+                        "description": "Input parameter 'safe_output_mode' for workflow self-care-cli-consistency",
+                        "type": "string"
+                      },
+                      "safe_output_repo": {
+                        "description": "Input parameter 'safe_output_repo' for workflow self-care-cli-consistency",
+                        "type": "string"
+                      },
+                      "target_repo": {
+                        "description": "Input parameter 'target_repo' for workflow self-care-cli-consistency",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "safe_output_mode",
+                      "safe_output_repo",
+                      "target_repo"
+                    ],
+                    "type": "object"
+                  },
+                  "name": "self_care_cli_consistency"
+                },
+                {
+                  "_workflow_name": "self-care-code-improvement",
+                  "description": "Dispatch the 'self-care-code-improvement' workflow with workflow_dispatch trigger. This workflow must support workflow_dispatch and be in .github/workflows/ directory in the same repository. Use the 'ref' parameter to target a specific branch or tag (allowed patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}).",
+                  "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "batch_label": {
+                        "description": "Input parameter 'batch_label' for workflow self-care-code-improvement",
+                        "type": "string"
+                      },
+                      "central_repo": {
+                        "description": "Input parameter 'central_repo' for workflow self-care-code-improvement",
+                        "type": "string"
+                      },
+                      "control_plane_run_url": {
+                        "description": "Input parameter 'control_plane_run_url' for workflow self-care-code-improvement",
+                        "type": "string"
+                      },
+                      "correlation_id": {
+                        "description": "Input parameter 'correlation_id' for workflow self-care-code-improvement",
+                        "type": "string"
+                      },
+                      "max_repos": {
+                        "description": "Input parameter 'max_repos' for workflow self-care-code-improvement",
+                        "type": "number"
+                      },
+                      "ref": {
+                        "description": "The git ref (branch, tag, or SHA) to dispatch the workflow on. Must match one of the configured allowed ref patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}. If omitted, the ref is resolved from the triggering context, including the pull request head for pull request comments.",
+                        "type": "string"
+                      },
+                      "rollout_percent": {
+                        "description": "Input parameter 'rollout_percent' for workflow self-care-code-improvement",
+                        "type": "number"
+                      },
+                      "safe_output_mode": {
+                        "description": "Input parameter 'safe_output_mode' for workflow self-care-code-improvement",
+                        "type": "string"
+                      },
+                      "safe_output_repo": {
+                        "description": "Input parameter 'safe_output_repo' for workflow self-care-code-improvement",
+                        "type": "string"
+                      },
+                      "target_repo": {
+                        "description": "Input parameter 'target_repo' for workflow self-care-code-improvement",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "safe_output_mode",
+                      "safe_output_repo",
+                      "target_repo"
+                    ],
+                    "type": "object"
+                  },
+                  "name": "self_care_code_improvement"
+                },
+                {
+                  "_workflow_name": "self-care-dashboard-data-schema",
+                  "description": "Dispatch the 'self-care-dashboard-data-schema' workflow with workflow_dispatch trigger. This workflow must support workflow_dispatch and be in .github/workflows/ directory in the same repository. Use the 'ref' parameter to target a specific branch or tag (allowed patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}).",
+                  "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "batch_label": {
+                        "description": "Input parameter 'batch_label' for workflow self-care-dashboard-data-schema",
+                        "type": "string"
+                      },
+                      "central_repo": {
+                        "description": "Input parameter 'central_repo' for workflow self-care-dashboard-data-schema",
+                        "type": "string"
+                      },
+                      "control_plane_run_url": {
+                        "description": "Input parameter 'control_plane_run_url' for workflow self-care-dashboard-data-schema",
+                        "type": "string"
+                      },
+                      "correlation_id": {
+                        "description": "Input parameter 'correlation_id' for workflow self-care-dashboard-data-schema",
+                        "type": "string"
+                      },
+                      "max_repos": {
+                        "description": "Input parameter 'max_repos' for workflow self-care-dashboard-data-schema",
+                        "type": "number"
+                      },
+                      "ref": {
+                        "description": "The git ref (branch, tag, or SHA) to dispatch the workflow on. Must match one of the configured allowed ref patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}. If omitted, the ref is resolved from the triggering context, including the pull request head for pull request comments.",
+                        "type": "string"
+                      },
+                      "rollout_percent": {
+                        "description": "Input parameter 'rollout_percent' for workflow self-care-dashboard-data-schema",
+                        "type": "number"
+                      },
+                      "safe_output_mode": {
+                        "description": "Input parameter 'safe_output_mode' for workflow self-care-dashboard-data-schema",
+                        "type": "string"
+                      },
+                      "safe_output_repo": {
+                        "description": "Input parameter 'safe_output_repo' for workflow self-care-dashboard-data-schema",
+                        "type": "string"
+                      },
+                      "target_repo": {
+                        "description": "Input parameter 'target_repo' for workflow self-care-dashboard-data-schema",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "safe_output_mode",
+                      "safe_output_repo",
+                      "target_repo"
+                    ],
+                    "type": "object"
+                  },
+                  "name": "self_care_dashboard_data_schema"
+                },
+                {
+                  "_workflow_name": "self-care-dashboard-debug-logging",
+                  "description": "Dispatch the 'self-care-dashboard-debug-logging' workflow with workflow_dispatch trigger. This workflow must support workflow_dispatch and be in .github/workflows/ directory in the same repository. Use the 'ref' parameter to target a specific branch or tag (allowed patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}).",
+                  "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "batch_label": {
+                        "description": "Input parameter 'batch_label' for workflow self-care-dashboard-debug-logging",
+                        "type": "string"
+                      },
+                      "central_repo": {
+                        "description": "Input parameter 'central_repo' for workflow self-care-dashboard-debug-logging",
+                        "type": "string"
+                      },
+                      "control_plane_run_url": {
+                        "description": "Input parameter 'control_plane_run_url' for workflow self-care-dashboard-debug-logging",
+                        "type": "string"
+                      },
+                      "correlation_id": {
+                        "description": "Input parameter 'correlation_id' for workflow self-care-dashboard-debug-logging",
+                        "type": "string"
+                      },
+                      "max_repos": {
+                        "description": "Input parameter 'max_repos' for workflow self-care-dashboard-debug-logging",
+                        "type": "number"
+                      },
+                      "ref": {
+                        "description": "The git ref (branch, tag, or SHA) to dispatch the workflow on. Must match one of the configured allowed ref patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}. If omitted, the ref is resolved from the triggering context, including the pull request head for pull request comments.",
+                        "type": "string"
+                      },
+                      "rollout_percent": {
+                        "description": "Input parameter 'rollout_percent' for workflow self-care-dashboard-debug-logging",
+                        "type": "number"
+                      },
+                      "safe_output_mode": {
+                        "description": "Input parameter 'safe_output_mode' for workflow self-care-dashboard-debug-logging",
+                        "type": "string"
+                      },
+                      "safe_output_repo": {
+                        "description": "Input parameter 'safe_output_repo' for workflow self-care-dashboard-debug-logging",
+                        "type": "string"
+                      },
+                      "target_repo": {
+                        "description": "Input parameter 'target_repo' for workflow self-care-dashboard-debug-logging",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "safe_output_mode",
+                      "safe_output_repo",
+                      "target_repo"
+                    ],
+                    "type": "object"
+                  },
+                  "name": "self_care_dashboard_debug_logging"
+                },
+                {
+                  "_workflow_name": "self-care-dashboard-performance",
+                  "description": "Dispatch the 'self-care-dashboard-performance' workflow with workflow_dispatch trigger. This workflow must support workflow_dispatch and be in .github/workflows/ directory in the same repository. Use the 'ref' parameter to target a specific branch or tag (allowed patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}).",
+                  "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "batch_label": {
+                        "description": "Input parameter 'batch_label' for workflow self-care-dashboard-performance",
+                        "type": "string"
+                      },
+                      "central_repo": {
+                        "description": "Input parameter 'central_repo' for workflow self-care-dashboard-performance",
+                        "type": "string"
+                      },
+                      "control_plane_run_url": {
+                        "description": "Input parameter 'control_plane_run_url' for workflow self-care-dashboard-performance",
+                        "type": "string"
+                      },
+                      "correlation_id": {
+                        "description": "Input parameter 'correlation_id' for workflow self-care-dashboard-performance",
+                        "type": "string"
+                      },
+                      "max_repos": {
+                        "description": "Input parameter 'max_repos' for workflow self-care-dashboard-performance",
+                        "type": "number"
+                      },
+                      "ref": {
+                        "description": "The git ref (branch, tag, or SHA) to dispatch the workflow on. Must match one of the configured allowed ref patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}. If omitted, the ref is resolved from the triggering context, including the pull request head for pull request comments.",
+                        "type": "string"
+                      },
+                      "rollout_percent": {
+                        "description": "Input parameter 'rollout_percent' for workflow self-care-dashboard-performance",
+                        "type": "number"
+                      },
+                      "safe_output_mode": {
+                        "description": "Input parameter 'safe_output_mode' for workflow self-care-dashboard-performance",
+                        "type": "string"
+                      },
+                      "safe_output_repo": {
+                        "description": "Input parameter 'safe_output_repo' for workflow self-care-dashboard-performance",
+                        "type": "string"
+                      },
+                      "target_repo": {
+                        "description": "Input parameter 'target_repo' for workflow self-care-dashboard-performance",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "safe_output_mode",
+                      "safe_output_repo",
+                      "target_repo"
+                    ],
+                    "type": "object"
+                  },
+                  "name": "self_care_dashboard_performance"
+                },
+                {
+                  "_workflow_name": "self-care-data-acquisition-audit",
+                  "description": "Dispatch the 'self-care-data-acquisition-audit' workflow with workflow_dispatch trigger. This workflow must support workflow_dispatch and be in .github/workflows/ directory in the same repository. Use the 'ref' parameter to target a specific branch or tag (allowed patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}).",
+                  "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "batch_label": {
+                        "description": "Input parameter 'batch_label' for workflow self-care-data-acquisition-audit",
+                        "type": "string"
+                      },
+                      "central_repo": {
+                        "description": "Input parameter 'central_repo' for workflow self-care-data-acquisition-audit",
+                        "type": "string"
+                      },
+                      "control_plane_run_url": {
+                        "description": "Input parameter 'control_plane_run_url' for workflow self-care-data-acquisition-audit",
+                        "type": "string"
+                      },
+                      "correlation_id": {
+                        "description": "Input parameter 'correlation_id' for workflow self-care-data-acquisition-audit",
+                        "type": "string"
+                      },
+                      "max_repos": {
+                        "description": "Input parameter 'max_repos' for workflow self-care-data-acquisition-audit",
+                        "type": "number"
+                      },
+                      "ref": {
+                        "description": "The git ref (branch, tag, or SHA) to dispatch the workflow on. Must match one of the configured allowed ref patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}. If omitted, the ref is resolved from the triggering context, including the pull request head for pull request comments.",
+                        "type": "string"
+                      },
+                      "rollout_percent": {
+                        "description": "Input parameter 'rollout_percent' for workflow self-care-data-acquisition-audit",
+                        "type": "number"
+                      },
+                      "safe_output_mode": {
+                        "description": "Input parameter 'safe_output_mode' for workflow self-care-data-acquisition-audit",
+                        "type": "string"
+                      },
+                      "safe_output_repo": {
+                        "description": "Input parameter 'safe_output_repo' for workflow self-care-data-acquisition-audit",
+                        "type": "string"
+                      },
+                      "target_repo": {
+                        "description": "Input parameter 'target_repo' for workflow self-care-data-acquisition-audit",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "safe_output_mode",
+                      "safe_output_repo",
+                      "target_repo"
+                    ],
+                    "type": "object"
+                  },
+                  "name": "self_care_data_acquisition_audit"
+                },
+                {
+                  "_workflow_name": "self-care-database-architecture",
+                  "description": "Dispatch the 'self-care-database-architecture' workflow with workflow_dispatch trigger. This workflow must support workflow_dispatch and be in .github/workflows/ directory in the same repository. Use the 'ref' parameter to target a specific branch or tag (allowed patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}).",
+                  "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "batch_label": {
+                        "description": "Input parameter 'batch_label' for workflow self-care-database-architecture",
+                        "type": "string"
+                      },
+                      "central_repo": {
+                        "description": "Input parameter 'central_repo' for workflow self-care-database-architecture",
+                        "type": "string"
+                      },
+                      "control_plane_run_url": {
+                        "description": "Input parameter 'control_plane_run_url' for workflow self-care-database-architecture",
+                        "type": "string"
+                      },
+                      "correlation_id": {
+                        "description": "Input parameter 'correlation_id' for workflow self-care-database-architecture",
+                        "type": "string"
+                      },
+                      "max_repos": {
+                        "description": "Input parameter 'max_repos' for workflow self-care-database-architecture",
+                        "type": "number"
+                      },
+                      "ref": {
+                        "description": "The git ref (branch, tag, or SHA) to dispatch the workflow on. Must match one of the configured allowed ref patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}. If omitted, the ref is resolved from the triggering context, including the pull request head for pull request comments.",
+                        "type": "string"
+                      },
+                      "rollout_percent": {
+                        "description": "Input parameter 'rollout_percent' for workflow self-care-database-architecture",
+                        "type": "number"
+                      },
+                      "safe_output_mode": {
+                        "description": "Input parameter 'safe_output_mode' for workflow self-care-database-architecture",
+                        "type": "string"
+                      },
+                      "safe_output_repo": {
+                        "description": "Input parameter 'safe_output_repo' for workflow self-care-database-architecture",
+                        "type": "string"
+                      },
+                      "target_repo": {
+                        "description": "Input parameter 'target_repo' for workflow self-care-database-architecture",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "safe_output_mode",
+                      "safe_output_repo",
+                      "target_repo"
+                    ],
+                    "type": "object"
+                  },
+                  "name": "self_care_database_architecture"
+                },
+                {
+                  "_workflow_name": "self-care-dashboard-language-refactor",
+                  "description": "Dispatch the 'self-care-dashboard-language-refactor' workflow with workflow_dispatch trigger. This workflow must support workflow_dispatch and be in .github/workflows/ directory in the same repository. Use the 'ref' parameter to target a specific branch or tag (allowed patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}).",
+                  "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "batch_label": {
+                        "description": "Input parameter 'batch_label' for workflow self-care-dashboard-language-refactor",
+                        "type": "string"
+                      },
+                      "central_repo": {
+                        "description": "Input parameter 'central_repo' for workflow self-care-dashboard-language-refactor",
+                        "type": "string"
+                      },
+                      "control_plane_run_url": {
+                        "description": "Input parameter 'control_plane_run_url' for workflow self-care-dashboard-language-refactor",
+                        "type": "string"
+                      },
+                      "correlation_id": {
+                        "description": "Input parameter 'correlation_id' for workflow self-care-dashboard-language-refactor",
+                        "type": "string"
+                      },
+                      "max_repos": {
+                        "description": "Input parameter 'max_repos' for workflow self-care-dashboard-language-refactor",
+                        "type": "number"
+                      },
+                      "ref": {
+                        "description": "The git ref (branch, tag, or SHA) to dispatch the workflow on. Must match one of the configured allowed ref patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}. If omitted, the ref is resolved from the triggering context, including the pull request head for pull request comments.",
+                        "type": "string"
+                      },
+                      "rollout_percent": {
+                        "description": "Input parameter 'rollout_percent' for workflow self-care-dashboard-language-refactor",
+                        "type": "number"
+                      },
+                      "safe_output_mode": {
+                        "description": "Input parameter 'safe_output_mode' for workflow self-care-dashboard-language-refactor",
+                        "type": "string"
+                      },
+                      "safe_output_repo": {
+                        "description": "Input parameter 'safe_output_repo' for workflow self-care-dashboard-language-refactor",
+                        "type": "string"
+                      },
+                      "target_repo": {
+                        "description": "Input parameter 'target_repo' for workflow self-care-dashboard-language-refactor",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "safe_output_mode",
+                      "safe_output_repo",
+                      "target_repo"
+                    ],
+                    "type": "object"
+                  },
+                  "name": "self_care_dashboard_language_refactor"
+                },
+                {
+                  "_workflow_name": "self-care-dashboard-review",
+                  "description": "Dispatch the 'self-care-dashboard-review' workflow with workflow_dispatch trigger. This workflow must support workflow_dispatch and be in .github/workflows/ directory in the same repository. Use the 'ref' parameter to target a specific branch or tag (allowed patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}).",
+                  "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "batch_label": {
+                        "description": "Input parameter 'batch_label' for workflow self-care-dashboard-review",
+                        "type": "string"
+                      },
+                      "central_repo": {
+                        "description": "Input parameter 'central_repo' for workflow self-care-dashboard-review",
+                        "type": "string"
+                      },
+                      "control_plane_run_url": {
+                        "description": "Input parameter 'control_plane_run_url' for workflow self-care-dashboard-review",
+                        "type": "string"
+                      },
+                      "correlation_id": {
+                        "description": "Input parameter 'correlation_id' for workflow self-care-dashboard-review",
+                        "type": "string"
+                      },
+                      "max_repos": {
+                        "description": "Input parameter 'max_repos' for workflow self-care-dashboard-review",
+                        "type": "number"
+                      },
+                      "ref": {
+                        "description": "The git ref (branch, tag, or SHA) to dispatch the workflow on. Must match one of the configured allowed ref patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}. If omitted, the ref is resolved from the triggering context, including the pull request head for pull request comments.",
+                        "type": "string"
+                      },
+                      "rollout_percent": {
+                        "description": "Input parameter 'rollout_percent' for workflow self-care-dashboard-review",
+                        "type": "number"
+                      },
+                      "safe_output_mode": {
+                        "description": "Input parameter 'safe_output_mode' for workflow self-care-dashboard-review",
+                        "type": "string"
+                      },
+                      "safe_output_repo": {
+                        "description": "Input parameter 'safe_output_repo' for workflow self-care-dashboard-review",
+                        "type": "string"
+                      },
+                      "target_repo": {
+                        "description": "Input parameter 'target_repo' for workflow self-care-dashboard-review",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "safe_output_mode",
+                      "safe_output_repo",
+                      "target_repo"
+                    ],
+                    "type": "object"
+                  },
+                  "name": "self_care_dashboard_review"
+                },
+                {
+                  "_workflow_name": "self-care-docs-build-time-investigator",
+                  "description": "Dispatch the 'self-care-docs-build-time-investigator' workflow with workflow_dispatch trigger. This workflow must support workflow_dispatch and be in .github/workflows/ directory in the same repository. Use the 'ref' parameter to target a specific branch or tag (allowed patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}).",
+                  "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "batch_label": {
+                        "description": "Input parameter 'batch_label' for workflow self-care-docs-build-time-investigator",
+                        "type": "string"
+                      },
+                      "central_repo": {
+                        "description": "Input parameter 'central_repo' for workflow self-care-docs-build-time-investigator",
+                        "type": "string"
+                      },
+                      "control_plane_run_url": {
+                        "description": "Input parameter 'control_plane_run_url' for workflow self-care-docs-build-time-investigator",
+                        "type": "string"
+                      },
+                      "correlation_id": {
+                        "description": "Input parameter 'correlation_id' for workflow self-care-docs-build-time-investigator",
+                        "type": "string"
+                      },
+                      "max_repos": {
+                        "description": "Input parameter 'max_repos' for workflow self-care-docs-build-time-investigator",
+                        "type": "number"
+                      },
+                      "ref": {
+                        "description": "The git ref (branch, tag, or SHA) to dispatch the workflow on. Must match one of the configured allowed ref patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}. If omitted, the ref is resolved from the triggering context, including the pull request head for pull request comments.",
+                        "type": "string"
+                      },
+                      "rollout_percent": {
+                        "description": "Input parameter 'rollout_percent' for workflow self-care-docs-build-time-investigator",
+                        "type": "number"
+                      },
+                      "safe_output_mode": {
+                        "description": "Input parameter 'safe_output_mode' for workflow self-care-docs-build-time-investigator",
+                        "type": "string"
+                      },
+                      "safe_output_repo": {
+                        "description": "Input parameter 'safe_output_repo' for workflow self-care-docs-build-time-investigator",
+                        "type": "string"
+                      },
+                      "target_repo": {
+                        "description": "Input parameter 'target_repo' for workflow self-care-docs-build-time-investigator",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "safe_output_mode",
+                      "safe_output_repo",
+                      "target_repo"
+                    ],
+                    "type": "object"
+                  },
+                  "name": "self_care_docs_build_time_investigator"
+                },
+                {
+                  "_workflow_name": "self-care-docs-maintainer",
+                  "description": "Dispatch the 'self-care-docs-maintainer' workflow with workflow_dispatch trigger. This workflow must support workflow_dispatch and be in .github/workflows/ directory in the same repository. Use the 'ref' parameter to target a specific branch or tag (allowed patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}).",
+                  "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "batch_label": {
+                        "description": "Input parameter 'batch_label' for workflow self-care-docs-maintainer",
+                        "type": "string"
+                      },
+                      "central_repo": {
+                        "description": "Input parameter 'central_repo' for workflow self-care-docs-maintainer",
+                        "type": "string"
+                      },
+                      "control_plane_run_url": {
+                        "description": "Input parameter 'control_plane_run_url' for workflow self-care-docs-maintainer",
+                        "type": "string"
+                      },
+                      "correlation_id": {
+                        "description": "Input parameter 'correlation_id' for workflow self-care-docs-maintainer",
+                        "type": "string"
+                      },
+                      "max_repos": {
+                        "description": "Input parameter 'max_repos' for workflow self-care-docs-maintainer",
+                        "type": "number"
+                      },
+                      "ref": {
+                        "description": "The git ref (branch, tag, or SHA) to dispatch the workflow on. Must match one of the configured allowed ref patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}. If omitted, the ref is resolved from the triggering context, including the pull request head for pull request comments.",
+                        "type": "string"
+                      },
+                      "rollout_percent": {
+                        "description": "Input parameter 'rollout_percent' for workflow self-care-docs-maintainer",
+                        "type": "number"
+                      },
+                      "safe_output_mode": {
+                        "description": "Input parameter 'safe_output_mode' for workflow self-care-docs-maintainer",
+                        "type": "string"
+                      },
+                      "safe_output_repo": {
+                        "description": "Input parameter 'safe_output_repo' for workflow self-care-docs-maintainer",
+                        "type": "string"
+                      },
+                      "target_repo": {
+                        "description": "Input parameter 'target_repo' for workflow self-care-docs-maintainer",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "safe_output_mode",
+                      "safe_output_repo",
+                      "target_repo"
+                    ],
+                    "type": "object"
+                  },
+                  "name": "self_care_docs_maintainer"
+                },
+                {
+                  "_workflow_name": "self-care-documentation-discoverability",
+                  "description": "Dispatch the 'self-care-documentation-discoverability' workflow with workflow_dispatch trigger. This workflow must support workflow_dispatch and be in .github/workflows/ directory in the same repository. Use the 'ref' parameter to target a specific branch or tag (allowed patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}).",
+                  "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "batch_label": {
+                        "description": "Input parameter 'batch_label' for workflow self-care-documentation-discoverability",
+                        "type": "string"
+                      },
+                      "central_repo": {
+                        "description": "Input parameter 'central_repo' for workflow self-care-documentation-discoverability",
+                        "type": "string"
+                      },
+                      "control_plane_run_url": {
+                        "description": "Input parameter 'control_plane_run_url' for workflow self-care-documentation-discoverability",
+                        "type": "string"
+                      },
+                      "correlation_id": {
+                        "description": "Input parameter 'correlation_id' for workflow self-care-documentation-discoverability",
+                        "type": "string"
+                      },
+                      "max_repos": {
+                        "description": "Input parameter 'max_repos' for workflow self-care-documentation-discoverability",
+                        "type": "number"
+                      },
+                      "ref": {
+                        "description": "The git ref (branch, tag, or SHA) to dispatch the workflow on. Must match one of the configured allowed ref patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}. If omitted, the ref is resolved from the triggering context, including the pull request head for pull request comments.",
+                        "type": "string"
+                      },
+                      "rollout_percent": {
+                        "description": "Input parameter 'rollout_percent' for workflow self-care-documentation-discoverability",
+                        "type": "number"
+                      },
+                      "safe_output_mode": {
+                        "description": "Input parameter 'safe_output_mode' for workflow self-care-documentation-discoverability",
+                        "type": "string"
+                      },
+                      "safe_output_repo": {
+                        "description": "Input parameter 'safe_output_repo' for workflow self-care-documentation-discoverability",
+                        "type": "string"
+                      },
+                      "target_repo": {
+                        "description": "Input parameter 'target_repo' for workflow self-care-documentation-discoverability",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "safe_output_mode",
+                      "safe_output_repo",
+                      "target_repo"
+                    ],
+                    "type": "object"
+                  },
+                  "name": "self_care_documentation_discoverability"
+                },
+                {
+                  "_workflow_name": "self-care-glossary",
+                  "description": "Dispatch the 'self-care-glossary' workflow with workflow_dispatch trigger. This workflow must support workflow_dispatch and be in .github/workflows/ directory in the same repository. Use the 'ref' parameter to target a specific branch or tag (allowed patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}).",
+                  "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "batch_label": {
+                        "description": "Input parameter 'batch_label' for workflow self-care-glossary",
+                        "type": "string"
+                      },
+                      "central_repo": {
+                        "description": "Input parameter 'central_repo' for workflow self-care-glossary",
+                        "type": "string"
+                      },
+                      "control_plane_run_url": {
+                        "description": "Input parameter 'control_plane_run_url' for workflow self-care-glossary",
+                        "type": "string"
+                      },
+                      "correlation_id": {
+                        "description": "Input parameter 'correlation_id' for workflow self-care-glossary",
+                        "type": "string"
+                      },
+                      "max_repos": {
+                        "description": "Input parameter 'max_repos' for workflow self-care-glossary",
+                        "type": "number"
+                      },
+                      "ref": {
+                        "description": "The git ref (branch, tag, or SHA) to dispatch the workflow on. Must match one of the configured allowed ref patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}. If omitted, the ref is resolved from the triggering context, including the pull request head for pull request comments.",
+                        "type": "string"
+                      },
+                      "rollout_percent": {
+                        "description": "Input parameter 'rollout_percent' for workflow self-care-glossary",
+                        "type": "number"
+                      },
+                      "safe_output_mode": {
+                        "description": "Input parameter 'safe_output_mode' for workflow self-care-glossary",
+                        "type": "string"
+                      },
+                      "safe_output_repo": {
+                        "description": "Input parameter 'safe_output_repo' for workflow self-care-glossary",
+                        "type": "string"
+                      },
+                      "target_repo": {
+                        "description": "Input parameter 'target_repo' for workflow self-care-glossary",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "safe_output_mode",
+                      "safe_output_repo",
+                      "target_repo"
+                    ],
+                    "type": "object"
+                  },
+                  "name": "self_care_glossary"
+                },
+                {
+                  "_workflow_name": "self-care-pages-health",
+                  "description": "Dispatch the 'self-care-pages-health' workflow with workflow_dispatch trigger. This workflow must support workflow_dispatch and be in .github/workflows/ directory in the same repository. Use the 'ref' parameter to target a specific branch or tag (allowed patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}).",
+                  "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "batch_label": {
+                        "description": "Input parameter 'batch_label' for workflow self-care-pages-health",
+                        "type": "string"
+                      },
+                      "central_repo": {
+                        "description": "Input parameter 'central_repo' for workflow self-care-pages-health",
+                        "type": "string"
+                      },
+                      "control_plane_run_url": {
+                        "description": "Input parameter 'control_plane_run_url' for workflow self-care-pages-health",
+                        "type": "string"
+                      },
+                      "correlation_id": {
+                        "description": "Input parameter 'correlation_id' for workflow self-care-pages-health",
+                        "type": "string"
+                      },
+                      "max_repos": {
+                        "description": "Input parameter 'max_repos' for workflow self-care-pages-health",
+                        "type": "number"
+                      },
+                      "ref": {
+                        "description": "The git ref (branch, tag, or SHA) to dispatch the workflow on. Must match one of the configured allowed ref patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}. If omitted, the ref is resolved from the triggering context, including the pull request head for pull request comments.",
+                        "type": "string"
+                      },
+                      "rollout_percent": {
+                        "description": "Input parameter 'rollout_percent' for workflow self-care-pages-health",
+                        "type": "number"
+                      },
+                      "safe_output_mode": {
+                        "description": "Input parameter 'safe_output_mode' for workflow self-care-pages-health",
+                        "type": "string"
+                      },
+                      "safe_output_repo": {
+                        "description": "Input parameter 'safe_output_repo' for workflow self-care-pages-health",
+                        "type": "string"
+                      },
+                      "target_repo": {
+                        "description": "Input parameter 'target_repo' for workflow self-care-pages-health",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "safe_output_mode",
+                      "safe_output_repo",
+                      "target_repo"
+                    ],
+                    "type": "object"
+                  },
+                  "name": "self_care_pages_health"
+                },
+                {
+                  "_workflow_name": "self-care-primer-brand-checker",
+                  "description": "Dispatch the 'self-care-primer-brand-checker' workflow with workflow_dispatch trigger. This workflow must support workflow_dispatch and be in .github/workflows/ directory in the same repository. Use the 'ref' parameter to target a specific branch or tag (allowed patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}).",
+                  "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "batch_label": {
+                        "description": "Input parameter 'batch_label' for workflow self-care-primer-brand-checker",
+                        "type": "string"
+                      },
+                      "central_repo": {
+                        "description": "Input parameter 'central_repo' for workflow self-care-primer-brand-checker",
+                        "type": "string"
+                      },
+                      "control_plane_run_url": {
+                        "description": "Input parameter 'control_plane_run_url' for workflow self-care-primer-brand-checker",
+                        "type": "string"
+                      },
+                      "correlation_id": {
+                        "description": "Input parameter 'correlation_id' for workflow self-care-primer-brand-checker",
+                        "type": "string"
+                      },
+                      "max_repos": {
+                        "description": "Input parameter 'max_repos' for workflow self-care-primer-brand-checker",
+                        "type": "number"
+                      },
+                      "ref": {
+                        "description": "The git ref (branch, tag, or SHA) to dispatch the workflow on. Must match one of the configured allowed ref patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}. If omitted, the ref is resolved from the triggering context, including the pull request head for pull request comments.",
+                        "type": "string"
+                      },
+                      "rollout_percent": {
+                        "description": "Input parameter 'rollout_percent' for workflow self-care-primer-brand-checker",
+                        "type": "number"
+                      },
+                      "safe_output_mode": {
+                        "description": "Input parameter 'safe_output_mode' for workflow self-care-primer-brand-checker",
+                        "type": "string"
+                      },
+                      "safe_output_repo": {
+                        "description": "Input parameter 'safe_output_repo' for workflow self-care-primer-brand-checker",
+                        "type": "string"
+                      },
+                      "target_repo": {
+                        "description": "Input parameter 'target_repo' for workflow self-care-primer-brand-checker",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "safe_output_mode",
+                      "safe_output_repo",
+                      "target_repo"
+                    ],
+                    "type": "object"
+                  },
+                  "name": "self_care_primer_brand_checker"
+                },
+                {
+                  "_workflow_name": "self-care-reactive-ui-expert",
+                  "description": "Dispatch the 'self-care-reactive-ui-expert' workflow with workflow_dispatch trigger. This workflow must support workflow_dispatch and be in .github/workflows/ directory in the same repository. Use the 'ref' parameter to target a specific branch or tag (allowed patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}).",
+                  "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "batch_label": {
+                        "description": "Input parameter 'batch_label' for workflow self-care-reactive-ui-expert",
+                        "type": "string"
+                      },
+                      "central_repo": {
+                        "description": "Input parameter 'central_repo' for workflow self-care-reactive-ui-expert",
+                        "type": "string"
+                      },
+                      "control_plane_run_url": {
+                        "description": "Input parameter 'control_plane_run_url' for workflow self-care-reactive-ui-expert",
+                        "type": "string"
+                      },
+                      "correlation_id": {
+                        "description": "Input parameter 'correlation_id' for workflow self-care-reactive-ui-expert",
+                        "type": "string"
+                      },
+                      "max_repos": {
+                        "description": "Input parameter 'max_repos' for workflow self-care-reactive-ui-expert",
+                        "type": "number"
+                      },
+                      "ref": {
+                        "description": "The git ref (branch, tag, or SHA) to dispatch the workflow on. Must match one of the configured allowed ref patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}. If omitted, the ref is resolved from the triggering context, including the pull request head for pull request comments.",
+                        "type": "string"
+                      },
+                      "rollout_percent": {
+                        "description": "Input parameter 'rollout_percent' for workflow self-care-reactive-ui-expert",
+                        "type": "number"
+                      },
+                      "safe_output_mode": {
+                        "description": "Input parameter 'safe_output_mode' for workflow self-care-reactive-ui-expert",
+                        "type": "string"
+                      },
+                      "safe_output_repo": {
+                        "description": "Input parameter 'safe_output_repo' for workflow self-care-reactive-ui-expert",
+                        "type": "string"
+                      },
+                      "target_repo": {
+                        "description": "Input parameter 'target_repo' for workflow self-care-reactive-ui-expert",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "safe_output_mode",
+                      "safe_output_repo",
+                      "target_repo"
+                    ],
+                    "type": "object"
+                  },
+                  "name": "self_care_reactive_ui_expert"
+                },
+                {
+                  "_workflow_name": "self-care-server-go-logging",
+                  "description": "Dispatch the 'self-care-server-go-logging' workflow with workflow_dispatch trigger. This workflow must support workflow_dispatch and be in .github/workflows/ directory in the same repository. Use the 'ref' parameter to target a specific branch or tag (allowed patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}).",
+                  "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "batch_label": {
+                        "description": "Input parameter 'batch_label' for workflow self-care-server-go-logging",
+                        "type": "string"
+                      },
+                      "central_repo": {
+                        "description": "Input parameter 'central_repo' for workflow self-care-server-go-logging",
+                        "type": "string"
+                      },
+                      "control_plane_run_url": {
+                        "description": "Input parameter 'control_plane_run_url' for workflow self-care-server-go-logging",
+                        "type": "string"
+                      },
+                      "correlation_id": {
+                        "description": "Input parameter 'correlation_id' for workflow self-care-server-go-logging",
+                        "type": "string"
+                      },
+                      "max_repos": {
+                        "description": "Input parameter 'max_repos' for workflow self-care-server-go-logging",
+                        "type": "number"
+                      },
+                      "ref": {
+                        "description": "The git ref (branch, tag, or SHA) to dispatch the workflow on. Must match one of the configured allowed ref patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}. If omitted, the ref is resolved from the triggering context, including the pull request head for pull request comments.",
+                        "type": "string"
+                      },
+                      "rollout_percent": {
+                        "description": "Input parameter 'rollout_percent' for workflow self-care-server-go-logging",
+                        "type": "number"
+                      },
+                      "safe_output_mode": {
+                        "description": "Input parameter 'safe_output_mode' for workflow self-care-server-go-logging",
+                        "type": "string"
+                      },
+                      "safe_output_repo": {
+                        "description": "Input parameter 'safe_output_repo' for workflow self-care-server-go-logging",
+                        "type": "string"
+                      },
+                      "target_repo": {
+                        "description": "Input parameter 'target_repo' for workflow self-care-server-go-logging",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "safe_output_mode",
+                      "safe_output_repo",
+                      "target_repo"
+                    ],
+                    "type": "object"
+                  },
+                  "name": "self_care_server_go_logging"
+                },
+                {
+                  "_workflow_name": "self-care-server-soc2",
+                  "description": "Dispatch the 'self-care-server-soc2' workflow with workflow_dispatch trigger. This workflow must support workflow_dispatch and be in .github/workflows/ directory in the same repository. Use the 'ref' parameter to target a specific branch or tag (allowed patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}).",
+                  "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "batch_label": {
+                        "description": "Input parameter 'batch_label' for workflow self-care-server-soc2",
+                        "type": "string"
+                      },
+                      "central_repo": {
+                        "description": "Input parameter 'central_repo' for workflow self-care-server-soc2",
+                        "type": "string"
+                      },
+                      "control_plane_run_url": {
+                        "description": "Input parameter 'control_plane_run_url' for workflow self-care-server-soc2",
+                        "type": "string"
+                      },
+                      "correlation_id": {
+                        "description": "Input parameter 'correlation_id' for workflow self-care-server-soc2",
+                        "type": "string"
+                      },
+                      "max_repos": {
+                        "description": "Input parameter 'max_repos' for workflow self-care-server-soc2",
+                        "type": "number"
+                      },
+                      "ref": {
+                        "description": "The git ref (branch, tag, or SHA) to dispatch the workflow on. Must match one of the configured allowed ref patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}. If omitted, the ref is resolved from the triggering context, including the pull request head for pull request comments.",
+                        "type": "string"
+                      },
+                      "rollout_percent": {
+                        "description": "Input parameter 'rollout_percent' for workflow self-care-server-soc2",
+                        "type": "number"
+                      },
+                      "safe_output_mode": {
+                        "description": "Input parameter 'safe_output_mode' for workflow self-care-server-soc2",
+                        "type": "string"
+                      },
+                      "safe_output_repo": {
+                        "description": "Input parameter 'safe_output_repo' for workflow self-care-server-soc2",
+                        "type": "string"
+                      },
+                      "target_repo": {
+                        "description": "Input parameter 'target_repo' for workflow self-care-server-soc2",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "safe_output_mode",
+                      "safe_output_repo",
+                      "target_repo"
+                    ],
+                    "type": "object"
+                  },
+                  "name": "self_care_server_soc2"
+                },
+                {
+                  "_workflow_name": "self-care-specs-maintainer",
+                  "description": "Dispatch the 'self-care-specs-maintainer' workflow with workflow_dispatch trigger. This workflow must support workflow_dispatch and be in .github/workflows/ directory in the same repository. Use the 'ref' parameter to target a specific branch or tag (allowed patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}).",
+                  "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "batch_label": {
+                        "description": "Input parameter 'batch_label' for workflow self-care-specs-maintainer",
+                        "type": "string"
+                      },
+                      "central_repo": {
+                        "description": "Input parameter 'central_repo' for workflow self-care-specs-maintainer",
+                        "type": "string"
+                      },
+                      "control_plane_run_url": {
+                        "description": "Input parameter 'control_plane_run_url' for workflow self-care-specs-maintainer",
+                        "type": "string"
+                      },
+                      "correlation_id": {
+                        "description": "Input parameter 'correlation_id' for workflow self-care-specs-maintainer",
+                        "type": "string"
+                      },
+                      "max_repos": {
+                        "description": "Input parameter 'max_repos' for workflow self-care-specs-maintainer",
+                        "type": "number"
+                      },
+                      "ref": {
+                        "description": "The git ref (branch, tag, or SHA) to dispatch the workflow on. Must match one of the configured allowed ref patterns: refs/heads/${GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH}. If omitted, the ref is resolved from the triggering context, including the pull request head for pull request comments.",
+                        "type": "string"
+                      },
+                      "rollout_percent": {
+                        "description": "Input parameter 'rollout_percent' for workflow self-care-specs-maintainer",
+                        "type": "number"
+                      },
+                      "safe_output_mode": {
+                        "description": "Input parameter 'safe_output_mode' for workflow self-care-specs-maintainer",
+                        "type": "string"
+                      },
+                      "safe_output_repo": {
+                        "description": "Input parameter 'safe_output_repo' for workflow self-care-specs-maintainer",
+                        "type": "string"
+                      },
+                      "target_repo": {
+                        "description": "Input parameter 'target_repo' for workflow self-care-specs-maintainer",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "safe_output_mode",
+                      "safe_output_repo",
+                      "target_repo"
+                    ],
+                    "type": "object"
+                  },
+                  "name": "self_care_specs_maintainer"
+                }
+              ]
             }
           GH_AW_VALIDATION_JSON: |
             {
@@ -1151,6 +2349,7 @@ jobs:
                 }
               }
             }
+          GH_AW_GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
@@ -1209,13 +2408,13 @@ jobs:
 
           mkdir -p "$HOME/.copilot"
           GH_AW_NODE=$(which node 2>/dev/null || command -v node 2>/dev/null || echo node)
-          cat << GH_AW_MCP_CONFIG_df4afca8c8eb4d8f_EOF | "$GH_AW_NODE" "${RUNNER_TEMP}/gh-aw/actions/start_mcp_gateway.cjs"
+          cat << GH_AW_MCP_CONFIG_7000abeaad396139_EOF | "$GH_AW_NODE" "${RUNNER_TEMP}/gh-aw/actions/start_mcp_gateway.cjs"
           {
             "mcpServers": {
               "safeoutputs": {
                 "type": "stdio",
                 "container": "ghcr.io/github/gh-aw-node@sha256:11c2c544876cdbaffefe0f7f1283b74838c209654b4934a78e23ed11f750490f",
-                "mounts": ["\${GITHUB_WORKSPACE}:\${GITHUB_WORKSPACE}:rw", "${RUNNER_TEMP}/gh-aw/safeoutputs:${RUNNER_TEMP}/gh-aw/safeoutputs:rw", "/tmp/gh-aw:/tmp/gh-aw:rw", "/tmp/gh-aw/work-queue.snapshot.json:/tmp/gh-aw/work-queue.snapshot.json:ro"],
+                "mounts": ["\${GITHUB_WORKSPACE}:\${GITHUB_WORKSPACE}:rw", "${RUNNER_TEMP}/gh-aw/safeoutputs:${RUNNER_TEMP}/gh-aw/safeoutputs:rw", "/tmp/gh-aw:/tmp/gh-aw:rw"],
                 "args": ["-w", "\${GITHUB_WORKSPACE}"],
                 "entrypoint": "sh",
                 "entrypointArgs": ["-c", "sh ${RUNNER_TEMP}/gh-aw/safeoutputs/start_safe_outputs_mcp.sh"],
@@ -1247,31 +2446,8 @@ jobs:
                   "GH_AW_OBJECT_PACK_MAX_BYTES": "\${GH_AW_OBJECT_PACK_MAX_BYTES}",
                   "GH_AW_OBJECT_PACK_MAX_OBJECTS": "\${GH_AW_OBJECT_PACK_MAX_OBJECTS}",
                   "GH_AW_OBJECT_PACK_TIMEOUT_MS": "\${GH_AW_OBJECT_PACK_TIMEOUT_MS}",
-                  "GH_AW_OBJECT_PACK_FETCH_DEPTHS": "\${GH_AW_OBJECT_PACK_FETCH_DEPTHS}",
-                  "GH_AW_WORK_QUEUE_ENABLED": "true",
-                  "GH_AW_WORK_QUEUE_ROLE": "dispatcher"
+                  "GH_AW_OBJECT_PACK_FETCH_DEPTHS": "\${GH_AW_OBJECT_PACK_FETCH_DEPTHS}"
                 },
-                "guard-policies": {
-                  "write-sink": {
-                    "accept": [
-                      "*"
-                    ],
-                    "sink-visibility": "${GH_AW_SINK_VISIBILITY}"
-                  }
-                }
-              },
-              "work-queue": {
-                "type": "stdio",
-                "tools": ["work_queue_read", "work_queue_submit", "work_queue_dispatch_next", "work_queue_claim_finish", "work_queue_idle"],
-                "container": "alpine:latest",
-                "mounts": ["${RUNNER_TEMP}/gh-aw:${RUNNER_TEMP}/gh-aw:ro", "/tmp/gh-aw/work-queue.snapshot.json:/tmp/gh-aw/work-queue.snapshot.json:ro", "${RUNNER_TEMP}/gh-aw/safeoutputs/work-queue:${RUNNER_TEMP}/gh-aw/safeoutputs/work-queue:rw"],
-                "env": {
-                  "RUNNER_TEMP": "\${RUNNER_TEMP}",
-                  "GITHUB_SERVER_URL": "\${GITHUB_SERVER_URL}",
-                  "GH_AW_WORK_QUEUE_ROLE": "dispatcher"
-                },
-                "entrypoint": "${RUNNER_TEMP}/gh-aw/gh-aw",
-                "entrypointArgs": ["work-queue", "mcp-server"],
                 "guard-policies": {
                   "write-sink": {
                     "accept": [
@@ -1295,12 +2471,12 @@ jobs:
               }
             }
           }
-          GH_AW_MCP_CONFIG_df4afca8c8eb4d8f_EOF
+          GH_AW_MCP_CONFIG_7000abeaad396139_EOF
       - name: Mount MCP servers as CLIs
         id: mount-mcp-clis
         continue-on-error: true
         env:
-          GH_AW_MCP_CLI_MOUNT_SERVERS: '["safeoutputs","work-queue"]'
+          GH_AW_MCP_CLI_MOUNT_SERVERS: '["safeoutputs"]'
           MCP_GATEWAY_AGENT_ID: ${{ steps.start-mcp-gateway.outputs.gateway-agent-id }}
           MCP_GATEWAY_DOMAIN: ${{ steps.start-mcp-gateway.outputs.gateway-domain }}
           MCP_GATEWAY_PORT: ${{ steps.start-mcp-gateway.outputs.gateway-port }}
@@ -1504,12 +2680,6 @@ jobs:
           GATEWAY_PID: ${{ steps.start-mcp-gateway.outputs.gateway-pid }}
         run: |
           bash "${RUNNER_TEMP}/gh-aw/actions/stop_mcp_gateway.sh" "$GATEWAY_PID"
-      - name: Collect work queue intents
-        if: always()
-        env:
-          GH_AW_WORK_QUEUE_TOKEN: ${{ github.token }}
-        run: |
-          "${RUNNER_TEMP}/gh-aw/gh-aw" work-queue step collect-intents
       - name: Redact secrets in logs
         id: redact_secrets
         if: always()
@@ -1552,17 +2722,6 @@ jobs:
           GH_AW_SAFE_OUTPUTS: ${{ steps.set-runtime-paths.outputs.GH_AW_SAFE_OUTPUTS }}
         run: |
           bash "${RUNNER_TEMP}/gh-aw/actions/safe_copy.sh" file "$GH_AW_SAFE_OUTPUTS" /tmp/gh-aw/safeoutputs.jsonl || true
-      - name: Copy work queue claim finish intent
-        if: always()
-        env:
-          GH_AW_SAFE_OUTPUTS: ${{ steps.set-runtime-paths.outputs.GH_AW_SAFE_OUTPUTS }}
-        run: |
-          finish_intent_dir="$(dirname "$GH_AW_SAFE_OUTPUTS")/work-queue"
-          if [ -f "$finish_intent_dir/work-queue.finish.jsonl" ] && bash "${RUNNER_TEMP}/gh-aw/actions/safe_copy.sh" file "$finish_intent_dir/work-queue.finish.jsonl" /tmp/gh-aw/work-queue.finish.jsonl; then
-            echo 'Work queue: copied finish intent into agent artifact'
-          else
-            echo 'Work queue: no finish intent to copy (tool not called or file unavailable)'
-          fi
       - name: Ingest agent output
         id: collect_output
         if: always()
@@ -1679,7 +2838,7 @@ jobs:
           GH_AW_OBJECT_PACK_MAX_OBJECTS: ${{ vars.GH_AW_OBJECT_PACK_MAX_OBJECTS }}
           GH_AW_OBJECT_PACK_TIMEOUT_MS: ${{ vars.GH_AW_OBJECT_PACK_TIMEOUT_MS }}
           GH_AW_OBJECT_PACK_FETCH_DEPTHS: ${{ vars.GH_AW_OBJECT_PACK_FETCH_DEPTHS }}
-          GH_AW_RECOVERY_ADDITIONAL_ROOTS: '["/tmp/gh-aw/aw-prompts/prompt.txt","/tmp/gh-aw/agent_execution.json","/tmp/gh-aw/agent_execution_exit_code.txt","/tmp/gh-aw/agent-session.jsonl","/tmp/gh-aw/agent-errors.jsonl","/tmp/gh-aw/aw-prompts/user.txt","/tmp/gh-aw/aw-prompts/system.txt","/tmp/gh-aw/skill_inventory.json","/tmp/gh-aw/sandbox/agent/logs/","/tmp/gh-aw/redacted-urls.log","/tmp/gh-aw/mcp-logs/","/tmp/gh-aw/proxy-logs/","/tmp/gh-aw/agent_usage.json","/tmp/gh-aw/agent/aw_info.json","/tmp/gh-aw/agent/awf-routing-outcome.json","/tmp/gh-aw/runtime/aw_info.json","/tmp/gh-aw/agent_usage.jsonl","/tmp/gh-aw/agent/model-endpoint-mismatch.json","/tmp/gh-aw/agent/model-resolution.json","/tmp/gh-aw/agent-stdio.log","/tmp/gh-aw/agent/harness_retry.json","/tmp/gh-aw/pre-agent-audit.txt","/tmp/gh-aw/github_rate_limits.jsonl","/tmp/gh-aw/otel.jsonl","/tmp/gh-aw/otlp-export-errors.jsonl","/tmp/gh-aw/safeoutputs.jsonl","/tmp/gh-aw/agent_output.json","/tmp/gh-aw/work-queue.finish.jsonl","/tmp/gh-aw/work-queue.intents.jsonl","/tmp/gh-aw/claims","/tmp/gh-aw/claims","/tmp/gh-aw/claims","/tmp/gh-aw/claims","/tmp/gh-aw/claims","/tmp/gh-aw/claims","/tmp/gh-aw/claims","/tmp/gh-aw/claims","/tmp/gh-aw/claims","/tmp/gh-aw/awf-config.json","/tmp/gh-aw/awf-resolved-config.json","/tmp/gh-aw/sandbox/firewall/logs/","/tmp/gh-aw/sandbox/firewall/audit/"]'
+          GH_AW_RECOVERY_ADDITIONAL_ROOTS: '["/tmp/gh-aw/aw-prompts/prompt.txt","/tmp/gh-aw/agent_execution.json","/tmp/gh-aw/agent_execution_exit_code.txt","/tmp/gh-aw/agent-session.jsonl","/tmp/gh-aw/agent-errors.jsonl","/tmp/gh-aw/aw-prompts/user.txt","/tmp/gh-aw/aw-prompts/system.txt","/tmp/gh-aw/skill_inventory.json","/tmp/gh-aw/sandbox/agent/logs/","/tmp/gh-aw/redacted-urls.log","/tmp/gh-aw/mcp-logs/","/tmp/gh-aw/proxy-logs/","/tmp/gh-aw/agent_usage.json","/tmp/gh-aw/agent/aw_info.json","/tmp/gh-aw/agent/awf-routing-outcome.json","/tmp/gh-aw/runtime/aw_info.json","/tmp/gh-aw/agent_usage.jsonl","/tmp/gh-aw/agent/model-endpoint-mismatch.json","/tmp/gh-aw/agent/model-resolution.json","/tmp/gh-aw/agent-stdio.log","/tmp/gh-aw/agent/harness_retry.json","/tmp/gh-aw/pre-agent-audit.txt","/tmp/gh-aw/github_rate_limits.jsonl","/tmp/gh-aw/otel.jsonl","/tmp/gh-aw/otlp-export-errors.jsonl","/tmp/gh-aw/safeoutputs.jsonl","/tmp/gh-aw/agent_output.json","/tmp/gh-aw/awf-config.json","/tmp/gh-aw/awf-resolved-config.json","/tmp/gh-aw/sandbox/firewall/logs/","/tmp/gh-aw/sandbox/firewall/audit/"]'
         with:
           script: |
             const path = require('path');
@@ -1756,17 +2915,6 @@ jobs:
             /tmp/gh-aw/otlp-export-errors.jsonl
             /tmp/gh-aw/safeoutputs.jsonl
             /tmp/gh-aw/agent_output.json
-            /tmp/gh-aw/work-queue.finish.jsonl
-            /tmp/gh-aw/work-queue.intents.jsonl
-            /tmp/gh-aw/claims/**/*.txt
-            /tmp/gh-aw/claims/**/*.json
-            /tmp/gh-aw/claims/**/*.log
-            /tmp/gh-aw/claims/**/*.md
-            /tmp/gh-aw/claims/**/*.mdx
-            /tmp/gh-aw/claims/**/*.yml
-            /tmp/gh-aw/claims/**/*.jsonl
-            /tmp/gh-aw/claims/**/*.patch
-            /tmp/gh-aw/claims/**/*.html
             /tmp/gh-aw/awf-config.json
             /tmp/gh-aw/awf-resolved-config.json
             /tmp/gh-aw/sandbox/firewall/logs/
@@ -1787,11 +2935,13 @@ jobs:
     runs-on: ubuntu-slim
     # Permissions for the conclusion job (workflow permissions default to none).
     permissions:
-      actions: read # Read workflow runs and artifacts for workflow context.
-      contents: read
+      actions: write # Create or update workflow runs and artifacts.
+      checks: read # Read check runs for workflow context.
       id-token: write # Request an OIDC token for authenticated services.
+      issues: write # Enabled by issue reporting, safe outputs, steering, work queues, reaction cleanup, or explicit job permissions.
+      pull-requests: read # Read pull requests and review comments for workflow context.
     concurrency:
-      group: "gh-aw-conclusion-self-care-${{ github.run_id }}"
+      group: "gh-aw-conclusion-self-care"
       cancel-in-progress: false
       queue: max
     env:
@@ -1799,6 +2949,12 @@ jobs:
       GH_AW_JOB_RESULTS: "{\"activation\":{\"result\":\"${{ needs.activation.result }}\"},\"agent\":{\"result\":\"${{ needs.agent.result }}\"},\"safe_outputs\":{\"result\":\"${{ needs.safe_outputs.result }}\"}}"
       GH_AW_JOB_TIMING_ELIGIBLE: "{\"activation\":true,\"agent\":true,\"conclusion\":true,\"pre_activation\":true,\"safe_outputs\":true}"
       GH_AW_RUNTIME_FEATURES: ${{ vars.GH_AW_RUNTIME_FEATURES }}
+    outputs:
+      incomplete_count: ${{ steps.report_incomplete.outputs.incomplete_count }}
+      noop_comment_body: ${{ steps.noop.outputs.noop_comment_body }}
+      noop_message: ${{ steps.noop.outputs.noop_message }}
+      tools_reported: ${{ steps.missing_tool.outputs.tools_reported }}
+      total_count: ${{ steps.missing_tool.outputs.total_count }}
     steps:
       - name: Setup Scripts
         id: setup
@@ -1816,14 +2972,6 @@ jobs:
           GH_AW_INFO_BODY_MODIFIED: "false"
           GH_AW_INFO_ENGINE_ID: "copilot"
           GH_AW_SETUP_AW_CONTEXT: ${{ inputs.aw_context }}
-      - name: Install gh-aw extension
-        uses: github/gh-aw-actions/setup-cli@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b # v1.5.0
-        with:
-          version: 'v1.5.0'
-          github-token: ${{ github.token }}
-      - name: Copy gh-aw binary for MCP Server
-        run: |
-          bash "${RUNNER_TEMP}/gh-aw/actions/copy_gh_aw_binary_for_mcp.sh"
       - name: Generate GitHub App token
         id: safe-outputs-app-token
         env:
@@ -1837,8 +2985,10 @@ jobs:
           owner: ${{ github.repository_owner }}
           repositories: ${{ env.CAO_ROLE == 'direct' && inputs.safe_output_mode == 'live' && inputs.target_repo || inputs.safe_output_repo || github.repository }}
           github-api-url: ${{ github.api_url }}
-          permission-actions: read
-          permission-contents: read
+          permission-actions: write
+          permission-checks: read
+          permission-issues: write
+          permission-pull-requests: read
       - name: Download agent output artifact
         id: download-agent-output
         continue-on-error: true
@@ -1884,20 +3034,148 @@ jobs:
           test ! -L /tmp/gh-aw
           rm -rf -- /tmp/gh-aw/azure-broker
           test ! -e /tmp/gh-aw/azure-broker && test ! -L /tmp/gh-aw/azure-broker
-      - name: Download activation artifact for work queue summary
-        if: always()
-        continue-on-error: true
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: activation
-          path: ${{ runner.temp }}/gh-aw-activation
-      - name: Summarize work queue activity
-        if: always()
-        continue-on-error: true
+      - name: Process no-op messages
+        id: noop
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
-          GH_AW_WORK_QUEUE_TOKEN: ${{ github.token }}
-        run: |
-          "${RUNNER_TEMP}/gh-aw/gh-aw" work-queue step summary --snapshot "${RUNNER_TEMP}/gh-aw-activation/work-queue.snapshot.json"
+          GH_AW_AGENT_OUTPUT: ${{ steps.setup-agent-output-env.outputs.GH_AW_AGENT_OUTPUT }}
+          GH_AW_NOOP_MAX: "2"
+          GH_AW_WORKFLOW_NAME: "SelfCare"
+          GH_AW_WORKFLOW_SOURCE: "githubnext/gh-cao@a4b937e2ee4e540d3ccce1377f8943315670f33d"
+          GH_AW_ENGINE_ID: "copilot"
+          GH_AW_ENGINE_MODEL: ${{ needs.agent.outputs.model }}
+          GH_AW_ENGINE_MODEL_EFFORT: ${{ needs.agent.outputs.model_effort }}
+          GH_AW_MODEL_ROUTING_STATUS: ${{ needs.agent.outputs.model_routing_status }}
+          GH_AW_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          GH_AW_AGENT_CONCLUSION: ${{ needs.agent.result }}
+          GH_AW_NOOP_REPORT_AS_ISSUE: "false"
+          GH_AW_AIC: ${{ needs.agent.outputs.aic }}
+          GH_AW_AMBIENT_CONTEXT: ${{ needs.agent.outputs.ambient_context }}
+          GH_AW_WORKFLOW_ID: "self-care"
+        with:
+          github-token: ${{ steps.safe-outputs-app-token.outputs.token || env.CAO_SELF_CAMPAIGN == 'true' && github.token || env.CAO_SELF_CAMPAIGN != 'true' && (env.CAO_ROLE == 'orchestrator' && ((inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo || github.repository) == github.repository && github.token || vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_TOKEN || (vars.GH_AW_GITHUB_AUTH_MODE == '' || vars.GH_AW_GITHUB_AUTH_MODE == 'workflow-token') && secrets.GITHUB_TOKEN) }}
+          script: |
+            const path = require('path');
+            const actionsDir = path.join(process.env.RUNNER_TEMP, 'gh-aw', 'actions');
+            const { setupGlobals } = require(path.join(actionsDir, 'setup_globals.cjs'));
+            setupGlobals(core, github, context, exec, io, getOctokit);
+            const { main } = require(path.join(actionsDir, 'handle_noop_message.cjs'));
+            await main();
+      - name: Record missing tool
+        id: missing_tool
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          GH_AW_AGENT_OUTPUT: ${{ steps.setup-agent-output-env.outputs.GH_AW_AGENT_OUTPUT }}
+          GH_AW_MISSING_TOOL_CREATE_ISSUE: "true"
+          GH_AW_WORKFLOW_NAME: "SelfCare"
+          GH_AW_WORKFLOW_SOURCE: "githubnext/gh-cao@a4b937e2ee4e540d3ccce1377f8943315670f33d"
+          GH_AW_ENGINE_ID: "copilot"
+          GH_AW_ENGINE_MODEL: ${{ needs.agent.outputs.model }}
+          GH_AW_ENGINE_MODEL_EFFORT: ${{ needs.agent.outputs.model_effort }}
+          GH_AW_MODEL_ROUTING_STATUS: ${{ needs.agent.outputs.model_routing_status }}
+        with:
+          github-token: ${{ steps.safe-outputs-app-token.outputs.token || env.CAO_SELF_CAMPAIGN == 'true' && github.token || env.CAO_SELF_CAMPAIGN != 'true' && (env.CAO_ROLE == 'orchestrator' && ((inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo || github.repository) == github.repository && github.token || vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_TOKEN || (vars.GH_AW_GITHUB_AUTH_MODE == '' || vars.GH_AW_GITHUB_AUTH_MODE == 'workflow-token') && secrets.GITHUB_TOKEN) }}
+          script: |
+            const path = require('path');
+            const actionsDir = path.join(process.env.RUNNER_TEMP, 'gh-aw', 'actions');
+            const { setupGlobals } = require(path.join(actionsDir, 'setup_globals.cjs'));
+            setupGlobals(core, github, context, exec, io, getOctokit);
+            const { main } = require(path.join(actionsDir, 'missing_tool.cjs'));
+            await main();
+      - name: Record incomplete
+        id: report_incomplete
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          GH_AW_AGENT_OUTPUT: ${{ steps.setup-agent-output-env.outputs.GH_AW_AGENT_OUTPUT }}
+          GH_AW_REPORT_INCOMPLETE_CREATE_ISSUE: "true"
+          GH_AW_WORKFLOW_NAME: "SelfCare"
+          GH_AW_WORKFLOW_SOURCE: "githubnext/gh-cao@a4b937e2ee4e540d3ccce1377f8943315670f33d"
+          GH_AW_ENGINE_ID: "copilot"
+          GH_AW_ENGINE_MODEL: ${{ needs.agent.outputs.model }}
+          GH_AW_ENGINE_MODEL_EFFORT: ${{ needs.agent.outputs.model_effort }}
+          GH_AW_MODEL_ROUTING_STATUS: ${{ needs.agent.outputs.model_routing_status }}
+        with:
+          github-token: ${{ steps.safe-outputs-app-token.outputs.token || env.CAO_SELF_CAMPAIGN == 'true' && github.token || env.CAO_SELF_CAMPAIGN != 'true' && (env.CAO_ROLE == 'orchestrator' && ((inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo || github.repository) == github.repository && github.token || vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_TOKEN || (vars.GH_AW_GITHUB_AUTH_MODE == '' || vars.GH_AW_GITHUB_AUTH_MODE == 'workflow-token') && secrets.GITHUB_TOKEN) }}
+          script: |
+            const path = require('path');
+            const actionsDir = path.join(process.env.RUNNER_TEMP, 'gh-aw', 'actions');
+            const { setupGlobals } = require(path.join(actionsDir, 'setup_globals.cjs'));
+            setupGlobals(core, github, context, exec, io, getOctokit);
+            const { main } = require(path.join(actionsDir, 'report_incomplete_handler.cjs'));
+            await main();
+      - name: Handle agent failure
+        id: handle_agent_failure
+        if: always()
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          GH_AW_AGENT_OUTPUT: ${{ steps.setup-agent-output-env.outputs.GH_AW_AGENT_OUTPUT }}
+          GH_AW_WORKFLOW_NAME: "SelfCare"
+          GH_AW_WORKFLOW_SOURCE: "githubnext/gh-cao@a4b937e2ee4e540d3ccce1377f8943315670f33d"
+          GH_AW_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          GH_AW_AGENT_CONCLUSION: ${{ needs.agent.result }}
+          GH_AW_ACTIVATION_RESULT: ${{ needs.activation.result }}
+          GH_AW_WORKFLOW_ID: "self-care"
+          GH_AW_ENGINE_MODEL: ${{ needs.agent.outputs.model }}
+          GH_AW_ENGINE_MODEL_EFFORT: ${{ needs.agent.outputs.model_effort }}
+          GH_AW_MODEL_ROUTING_STATUS: ${{ needs.agent.outputs.model_routing_status }}
+          GH_AW_ACTION_FAILURE_ISSUE_EXPIRES_HOURS: "24"
+          GH_AW_ENGINE_ID: "copilot"
+          GH_AW_AI_CREDITS_RATE_LIMIT_ERROR: ${{ needs.agent.outputs.ai_credits_rate_limit_error || 'false' }}
+          GH_AW_UNKNOWN_MODEL_AI_CREDITS: ${{ needs.agent.outputs.unknown_model_ai_credits || 'false' }}
+          GH_AW_AIC: ${{ needs.agent.outputs.aic }}
+          GH_AW_MAX_AI_CREDITS: "200"
+          GH_AW_DEFAULT_CHECKOUT_USES_TRIGGER_REF: "true"
+          GH_AW_INFERENCE_ACCESS_ERROR: ${{ needs.agent.outputs.inference_access_error }}
+          GH_AW_MCP_POLICY_ERROR: ${{ needs.agent.outputs.mcp_policy_error }}
+          GH_AW_AGENTIC_ENGINE_TIMEOUT: ${{ needs.agent.outputs.agentic_engine_timeout }}
+          GH_AW_MODEL_NOT_SUPPORTED_ERROR: ${{ needs.agent.outputs.model_not_supported_error }}
+          GH_AW_MODEL_ENDPOINT_MISMATCH_ERROR: ${{ needs.agent.outputs.model_endpoint_mismatch_error }}
+          GH_AW_HTTP_400_RESPONSE_ERROR: ${{ needs.agent.outputs.http_400_response_error }}
+          GH_AW_MAX_CACHE_MISSES_EXCEEDED: ${{ needs.agent.outputs.max_cache_misses_exceeded }}
+          GH_AW_MISSING_MODEL_PRICING_ERROR: ${{ needs.agent.outputs.missing_model_pricing_error }}
+          GH_AW_MISSING_MODEL_PRICING_MODEL_NAME: ${{ needs.agent.outputs.missing_model_pricing_model_name }}
+          GH_AW_SHELL_EXPANSION_GUARD_REJECTED: ${{ needs.agent.outputs.shell_expansion_guard_rejected }}
+          GH_AW_ENGINE_API_HOSTS: "api.enterprise.githubcopilot.com,api.githubcopilot.com,api.business.githubcopilot.com,api.individual.githubcopilot.com"
+          GH_AW_SAFE_OUTPUTS_APP_TOKEN_MINTING_FAILED: ${{ needs.safe_outputs.outputs.app_token_minting_failed }}
+          GH_AW_CONCLUSION_APP_TOKEN_MINTING_FAILED: ${{ steps.safe-outputs-app-token.outcome == 'failure' }}
+          GH_AW_ACTIVATION_APP_TOKEN_MINTING_FAILED: ${{ needs.activation.outputs.activation_app_token_minting_failed }}
+          GH_AW_LOCKDOWN_CHECK_FAILED: ${{ needs.activation.outputs.lockdown_check_failed }}
+          GH_AW_OAUTH_TOKEN_CHECK_FAILED: ${{ needs.activation.outputs.oauth_token_check_failed }}
+          GH_AW_STALE_LOCK_FILE_FAILED: ${{ needs.activation.outputs.stale_lock_file_failed }}
+          GH_AW_SAFE_OUTPUT_MESSAGES: "{\"footerInstall\":\"\\u003c!-- --\\u003e\",\"activationComments\":\"${{ inputs.safe_output_mode != 'debug' }}\"}"
+          GH_AW_GROUP_REPORTS: "false"
+          GH_AW_FAILURE_REPORT_AS_ISSUE: ${{ inputs.safe_output_mode != 'debug' }}
+          GH_AW_MISSING_TOOL_REPORT_AS_FAILURE: "true"
+          GH_AW_MISSING_DATA_REPORT_AS_FAILURE: "true"
+          GH_AW_TIMEOUT_MINUTES: "15"
+        with:
+          github-token: ${{ steps.safe-outputs-app-token.outputs.token || env.CAO_SELF_CAMPAIGN == 'true' && github.token || env.CAO_SELF_CAMPAIGN != 'true' && (env.CAO_ROLE == 'orchestrator' && ((inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo || github.repository) == github.repository && github.token || vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_TOKEN || (vars.GH_AW_GITHUB_AUTH_MODE == '' || vars.GH_AW_GITHUB_AUTH_MODE == 'workflow-token') && secrets.GITHUB_TOKEN) || github.token }}
+          script: |
+            const path = require('path');
+            const actionsDir = path.join(process.env.RUNNER_TEMP, 'gh-aw', 'actions');
+            const { setupGlobals } = require(path.join(actionsDir, 'setup_globals.cjs'));
+            setupGlobals(core, github, context, exec, io, getOctokit);
+            const { main } = require(path.join(actionsDir, 'handle_agent_failure.cjs'));
+            await main();
+      - name: Report failed jobs
+        id: report_failed_jobs
+        if: always()
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          GH_AW_AGENT_OUTPUT: ${{ steps.setup-agent-output-env.outputs.GH_AW_AGENT_OUTPUT }}
+          GH_AW_WORKFLOW_NAME: "SelfCare"
+          GH_AW_WORKFLOW_SOURCE: "githubnext/gh-cao@a4b937e2ee4e540d3ccce1377f8943315670f33d"
+          GH_AW_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          GH_AW_REPORT_FAILED_JOBS: "true"
+        with:
+          github-token: ${{ steps.safe-outputs-app-token.outputs.token || env.CAO_SELF_CAMPAIGN == 'true' && github.token || env.CAO_SELF_CAMPAIGN != 'true' && (env.CAO_ROLE == 'orchestrator' && ((inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo || github.repository) == github.repository && github.token || vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_TOKEN || (vars.GH_AW_GITHUB_AUTH_MODE == '' || vars.GH_AW_GITHUB_AUTH_MODE == 'workflow-token') && secrets.GITHUB_TOKEN) || github.token }}
+          script: |
+            const path = require('path');
+            const actionsDir = path.join(process.env.RUNNER_TEMP, 'gh-aw', 'actions');
+            const { setupGlobals } = require(path.join(actionsDir, 'setup_globals.cjs'));
+            setupGlobals(core, github, context, exec, io, getOctokit);
+            const { main } = require(path.join(actionsDir, 'report_failed_jobs.cjs'));
+            await main();
       - name: Collect usage artifact files
         if: always()
         continue-on-error: true
@@ -1914,6 +3192,7 @@ jobs:
           GH_AW_GRADER_MANIFEST_CHUNKS: '1'
           GH_AW_AWF_RUNTIME_INVOCATION_ID: ${{ needs.agent.outputs.awf_agent_runtime_invocation_id }}
           GH_AW_UAS_FILE_NAME: uas.jsonl
+          GH_AW_JOB_DURATIONS: ${{ steps.report_failed_jobs.outputs.job_durations }}
         with:
           script: |
             const path = require('path');
@@ -2093,7 +3372,6 @@ jobs:
           CAO_TARGET_REPOSITORY: ${{ inputs.target_repo || '' }}
           CAO_WORKER: __none__
           CAO_WORKFLOW: __none__
-          CAO_WORK_QUEUE_ASSIGNMENT: ${{ inputs.work_queue_assignment || '' }}
           CAO_WRITE_AUTH_MODE: ${{ env.CAO_SELF_CAMPAIGN != 'true' && !(env.CAO_ROLE == 'orchestrator' && ((inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo || github.repository) == github.repository) && (vars.GH_AW_GITHUB_AUTH_MODE == 'pat' || vars.GH_AW_GITHUB_AUTH_MODE == '' && !(vars.GH_AW_GITHUB_WRITE_APP_ID || secrets.GH_AW_GITHUB_WRITE_APP_PRIVATE_KEY) && (secrets.GH_AW_GITHUB_WRITE_PAT || secrets.GH_AW_GITHUB_TOKEN)) && 'pat' || '' }}
           CAO_WRITE_PAT_VALID: ${{ startsWith(vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && (secrets.GH_AW_GITHUB_WRITE_PAT || secrets.GH_AW_GITHUB_TOKEN) || '', 'github_pat_') }}
           GH_TOKEN: ${{ github.token }}
@@ -2202,7 +3480,6 @@ jobs:
           CAO_WORKER_CREDITS_PER_TARGET: "5400"
           CAO_WORKFLOW: __none__
           CAO_WORKFLOW_TOKEN: ${{ github.token }}
-          CAO_WORK_QUEUE_ASSIGNMENT: ${{ inputs.work_queue_assignment || '' }}
           CAO_WRITE_AUTH_MODE: ${{ env.CAO_SELF_CAMPAIGN != 'true' && !(env.CAO_ROLE == 'orchestrator' && ((inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo || github.repository) == github.repository) && (vars.GH_AW_GITHUB_AUTH_MODE == 'pat' || vars.GH_AW_GITHUB_AUTH_MODE == '' && !(vars.GH_AW_GITHUB_WRITE_APP_ID || secrets.GH_AW_GITHUB_WRITE_APP_PRIVATE_KEY) && (secrets.GH_AW_GITHUB_WRITE_PAT || secrets.GH_AW_GITHUB_TOKEN)) && 'pat' || '' }}
           CAO_WRITE_PAT_REPOSITORY: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo || github.repository }}
           CAO_WRITE_PAT_VALID: ${{ startsWith(vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && (secrets.GH_AW_GITHUB_WRITE_PAT || secrets.GH_AW_GITHUB_TOKEN) || '', 'github_pat_') }}
@@ -2430,7 +3707,6 @@ jobs:
     # Permissions for the safe_outputs job (workflow permissions default to none).
     permissions:
       actions: write # Create or update workflow runs and artifacts.
-      contents: write # Create or update repository contents.
       issues: write # Create or update issues and comments.
     timeout-minutes: 15
     env:
@@ -2452,9 +3728,6 @@ jobs:
       GH_AW_WORKFLOW_ID: "self-care"
       GH_AW_WORKFLOW_NAME: "SelfCare"
       GH_AW_WORKFLOW_SOURCE: "githubnext/gh-cao@a4b937e2ee4e540d3ccce1377f8943315670f33d"
-      GH_AW_WORK_QUEUE_ENABLED: "true"
-      GH_AW_WORK_QUEUE_ROLE: "dispatcher"
-      GH_AW_WORK_QUEUE_SNAPSHOT: "/tmp/gh-aw/work-queue.snapshot.json"
     outputs:
       app_token_minting_failed: ${{ steps.safe-outputs-app-token.outcome == 'failure' }}
       code_push_failure_count: ${{ steps.process_safe_outputs.outputs.code_push_failure_count }}
@@ -2470,7 +3743,6 @@ jobs:
       process_safe_outputs_items_warnings: ${{ steps.process_safe_outputs.outputs.items_warnings }}
       process_safe_outputs_processed_count: ${{ steps.process_safe_outputs.outputs.processed_count }}
       process_safe_outputs_status: ${{ steps.process_safe_outputs.outputs.status }}
-      work_queue_requests: ${{ steps.work_queue_controls.outputs.work_queue_requests }}
     steps:
       - name: Setup Scripts
         id: setup
@@ -2490,14 +3762,6 @@ jobs:
           GH_AW_SETUP_AW_CONTEXT: ${{ inputs.aw_context }}
       - name: Mask OTLP telemetry headers
         run: bash "${RUNNER_TEMP}/gh-aw/actions/mask_otlp_headers.sh"
-      - name: Install gh-aw extension
-        uses: github/gh-aw-actions/setup-cli@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b # v1.5.0
-        with:
-          version: 'v1.5.0'
-          github-token: ${{ github.token }}
-      - name: Copy gh-aw binary for MCP Server
-        run: |
-          bash "${RUNNER_TEMP}/gh-aw/actions/copy_gh_aw_binary_for_mcp.sh"
       - name: Download agent output artifact
         id: download-agent-output
         continue-on-error: true
@@ -2515,12 +3779,6 @@ jobs:
           if [ -f "/tmp/gh-aw/agent_output.json" ]; then
             echo "GH_AW_AGENT_OUTPUT=/tmp/gh-aw/agent_output.json" >> "$GITHUB_OUTPUT"
           fi
-      - name: Download activation artifact for work queue
-        continue-on-error: true
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: activation
-          path: /tmp/gh-aw/
       - name: Generate GitHub App token
         id: safe-outputs-app-token
         env:
@@ -2536,21 +3794,6 @@ jobs:
           github-api-url: ${{ github.api_url }}
           permission-actions: write
           permission-issues: write
-      - name: Process trusted work queue controls
-        id: work_queue_controls
-        env:
-          GH_AW_WORK_QUEUE_TOKEN: ${{ steps.safe-outputs-app-token.outputs.token || env.CAO_SELF_CAMPAIGN == 'true' && github.token || env.CAO_SELF_CAMPAIGN != 'true' && (env.CAO_ROLE == 'orchestrator' && ((inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo || github.repository) == github.repository && github.token || vars.GH_AW_GITHUB_AUTH_MODE == 'pat' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_WRITE_PAT || vars.GH_AW_GITHUB_AUTH_MODE == '' && secrets.GH_AW_GITHUB_TOKEN || (vars.GH_AW_GITHUB_AUTH_MODE == '' || vars.GH_AW_GITHUB_AUTH_MODE == 'workflow-token') && secrets.GITHUB_TOKEN) }}
-          GH_AW_WORK_QUEUE_ENABLED: "true"
-          GH_AW_WORK_QUEUE_ROLE: "dispatcher"
-          GH_AW_WORK_QUEUE_POLICY: "{\"version\":6,\"pending_limit\":4096,\"issues\":false,\"effect_scope\":\"${{ github.repository }}\",\"workers\":[\"self-care-accessibility-checker\",\"self-care-agent-discoverability\",\"self-care-calesi-design-principles\",\"self-care-cli-consistency\",\"self-care-code-improvement\",\"self-care-dashboard-data-schema\",\"self-care-dashboard-debug-logging\",\"self-care-dashboard-language-refactor\",\"self-care-dashboard-performance\",\"self-care-dashboard-review\",\"self-care-data-acquisition-audit\",\"self-care-database-architecture\",\"self-care-docs-build-time-investigator\",\"self-care-docs-maintainer\",\"self-care-documentation-discoverability\",\"self-care-glossary\",\"self-care-pages-health\",\"self-care-primer-brand-checker\",\"self-care-reactive-ui-expert\",\"self-care-server-go-logging\",\"self-care-server-soc2\",\"self-care-specs-maintainer\"],\"pools\":{\"default\":{\"concurrency\":22,\"max_attempts\":1}}}"
-          GH_AW_WORK_QUEUE_DISPATCH_BUDGET: "22"
-          GH_AW_JOB_CHECK_RUN_ID: ${{ job.check_run_id }}
-          GH_AW_SAFE_OUTPUTS_STAGED: "${{ inputs.safe_output_mode == 'debug' }}"
-          GH_AW_GITHUB_TOKEN_SOURCE: ${{ steps.safe-outputs-app-token.outputs.token != '' && 'app' || 'unknown' }}
-          GH_AW_WORK_QUEUE_INTENTS: /tmp/gh-aw/work-queue.intents.jsonl
-          GH_AW_WORK_QUEUE_CONTROL_CONFIG: "{\"allowed_refs\":[\"refs/heads/${{ github.event.repository.default_branch }}\"],\"aw_context_workflows\":[\"self-care-accessibility-checker\",\"self-care-agent-discoverability\",\"self-care-calesi-design-principles\",\"self-care-cli-consistency\",\"self-care-code-improvement\",\"self-care-dashboard-data-schema\",\"self-care-dashboard-debug-logging\",\"self-care-dashboard-performance\",\"self-care-data-acquisition-audit\",\"self-care-database-architecture\",\"self-care-dashboard-language-refactor\",\"self-care-dashboard-review\",\"self-care-docs-build-time-investigator\",\"self-care-docs-maintainer\",\"self-care-documentation-discoverability\",\"self-care-glossary\",\"self-care-pages-health\",\"self-care-primer-brand-checker\",\"self-care-reactive-ui-expert\",\"self-care-server-go-logging\",\"self-care-server-soc2\",\"self-care-specs-maintainer\"],\"max\":22,\"work_queue_enabled\":true,\"work_queue_workflows\":[\"self-care-accessibility-checker\",\"self-care-agent-discoverability\",\"self-care-calesi-design-principles\",\"self-care-cli-consistency\",\"self-care-code-improvement\",\"self-care-dashboard-data-schema\",\"self-care-dashboard-debug-logging\",\"self-care-dashboard-performance\",\"self-care-data-acquisition-audit\",\"self-care-database-architecture\",\"self-care-dashboard-language-refactor\",\"self-care-dashboard-review\",\"self-care-docs-build-time-investigator\",\"self-care-docs-maintainer\",\"self-care-documentation-discoverability\",\"self-care-glossary\",\"self-care-pages-health\",\"self-care-primer-brand-checker\",\"self-care-reactive-ui-expert\",\"self-care-server-go-logging\",\"self-care-server-soc2\",\"self-care-specs-maintainer\"],\"workflow_files\":{\"self-care-accessibility-checker\":\".lock.yml\",\"self-care-agent-discoverability\":\".lock.yml\",\"self-care-calesi-design-principles\":\".lock.yml\",\"self-care-cli-consistency\":\".lock.yml\",\"self-care-code-improvement\":\".lock.yml\",\"self-care-dashboard-data-schema\":\".lock.yml\",\"self-care-dashboard-debug-logging\":\".lock.yml\",\"self-care-dashboard-language-refactor\":\".lock.yml\",\"self-care-dashboard-performance\":\".lock.yml\",\"self-care-dashboard-review\":\".lock.yml\",\"self-care-data-acquisition-audit\":\".lock.yml\",\"self-care-database-architecture\":\".lock.yml\",\"self-care-docs-build-time-investigator\":\".lock.yml\",\"self-care-docs-maintainer\":\".lock.yml\",\"self-care-documentation-discoverability\":\".lock.yml\",\"self-care-glossary\":\".lock.yml\",\"self-care-pages-health\":\".lock.yml\",\"self-care-primer-brand-checker\":\".lock.yml\",\"self-care-reactive-ui-expert\":\".lock.yml\",\"self-care-server-go-logging\":\".lock.yml\",\"self-care-server-soc2\":\".lock.yml\",\"self-care-specs-maintainer\":\".lock.yml\"},\"workflows\":[\"self-care-accessibility-checker\",\"self-care-agent-discoverability\",\"self-care-calesi-design-principles\",\"self-care-cli-consistency\",\"self-care-code-improvement\",\"self-care-dashboard-data-schema\",\"self-care-dashboard-debug-logging\",\"self-care-dashboard-performance\",\"self-care-data-acquisition-audit\",\"self-care-database-architecture\",\"self-care-dashboard-language-refactor\",\"self-care-dashboard-review\",\"self-care-docs-build-time-investigator\",\"self-care-docs-maintainer\",\"self-care-documentation-discoverability\",\"self-care-glossary\",\"self-care-pages-health\",\"self-care-primer-brand-checker\",\"self-care-reactive-ui-expert\",\"self-care-server-go-logging\",\"self-care-server-soc2\",\"self-care-specs-maintainer\"]}"
-        run: |
-          "${RUNNER_TEMP}/gh-aw/gh-aw" work-queue step controls
       - name: Configure GH_HOST for enterprise compatibility
         id: ghes-host-config
         shell: bash
@@ -2560,6 +3803,75 @@ jobs:
           GH_HOST="${GITHUB_SERVER_URL#https://}"
           GH_HOST="${GH_HOST#http://}"
           echo "GH_HOST=${GH_HOST}" >> "$GITHUB_ENV"
+      - name: Download CAO dispatcher precompute artifact
+        id: cao_dispatcher_precompute_download
+        if: ${{ github.job == 'safe_outputs' && env.CAO_ROLE == 'orchestrator' }}
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: cao-control-precompute
+          path: ${{ runner.temp }}/cao-dispatcher
+        continue-on-error: true
+      - name: Emit control-plane dispatcher telemetry
+        if: ${{ always() && github.job == 'safe_outputs' && env.CAO_ROLE == 'orchestrator' && steps.cao_dispatcher_precompute_download.outcome == 'success' }}
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          GH_AW_AGENT_OUTPUT: ${{ steps.setup-agent-output-env.outputs.GH_AW_AGENT_OUTPUT }}
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const otlp = require(path.join(process.env.RUNNER_TEMP, 'gh-aw', 'actions', 'otlp.cjs'));
+
+            function count(value) {
+              const parsed = Number(value);
+              return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : 0;
+            }
+
+            const precompute = JSON.parse(fs.readFileSync(path.join(process.env.RUNNER_TEMP, 'cao-dispatcher', 'control-precompute.json'), 'utf8'));
+            if (precompute.control_role !== 'orchestrator') {
+              throw new Error('Dispatcher telemetry requires orchestrator precompute evidence');
+            }
+
+            const output = JSON.parse(fs.readFileSync(process.env.GH_AW_AGENT_OUTPUT, 'utf8'));
+            if (!Array.isArray(output.items)) {
+              throw new Error('Dispatcher telemetry requires normalized safe-output items');
+            }
+            const items = output.items;
+            const dispatches = items.filter(item => item?.type === 'dispatch_workflow');
+            const incompleteCount = items.filter(item => item?.type === 'report_incomplete').length;
+            const noopCount = items.filter(item => item?.type === 'noop').length;
+            const targetCount = new Set(dispatches.map(item => item?.inputs?.target_repo).filter(Boolean)).size;
+            const workflowCount = new Set(dispatches.map(item => item?.workflow_name).filter(Boolean)).size;
+            const dispatchModes = new Set(dispatches.map(item => item?.inputs?.safe_output_mode).filter(Boolean));
+            const effectiveMode = dispatchModes.size === 0
+              ? String(precompute.safe_output_mode || 'unknown')
+              : dispatchModes.size === 1
+                ? [...dispatchModes][0]
+                : 'mixed';
+            const status = incompleteCount > 0
+              ? 'incomplete'
+              : dispatches.length > 0
+                ? 'requested'
+                : noopCount > 0
+                  ? 'noop'
+                  : 'empty';
+
+            await otlp.logSpan('central-agentic-ops.dispatcher', {
+              'central_agentic_ops.dispatcher.campaign': String(precompute.campaign || precompute.bundle || 'unknown'),
+              'central_agentic_ops.dispatcher.status': status,
+              'central_agentic_ops.dispatcher.enabled': precompute.enabled === true,
+              'central_agentic_ops.dispatcher.safe_output_mode': effectiveMode,
+              'central_agentic_ops.dispatcher.candidate_count': Array.isArray(precompute.candidate_repositories) ? precompute.candidate_repositories.length : 0,
+              'central_agentic_ops.dispatcher.target_limit': count(precompute.effective_max_repos),
+              'central_agentic_ops.dispatcher.dispatch_requested_count': dispatches.length,
+              'central_agentic_ops.dispatcher.target_count': targetCount,
+              'central_agentic_ops.dispatcher.workflow_count': workflowCount,
+              'central_agentic_ops.dispatcher.incomplete_count': incompleteCount,
+            }, {
+              isError: incompleteCount > 0,
+              errorMessage: incompleteCount > 0 ? 'dispatcher reported incomplete' : undefined,
+            });
+        continue-on-error: true
       - name: Process Safe Outputs
         id: process_safe_outputs
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
@@ -2571,7 +3883,7 @@ jobs:
           GH_AW_ALLOWED_DOMAINS: "*.githubusercontent.com,archive.ubuntu.com,azure.archive.ubuntu.com,codeload.github.com,crl.geotrust.com,crl.globalsign.com,crl.identrust.com,crl.sectigo.com,crl.thawte.com,crl.usertrust.com,crl.verisign.com,crl3.digicert.com,crl4.digicert.com,crls.ssl.com,docs.github.com,github-cloud.githubusercontent.com,github-cloud.s3.amazonaws.com,github.blog,github.com,github.githubassets.com,json-schema.org,json.schemastore.org,keyserver.ubuntu.com,lfs.github.com,objects.githubusercontent.com,ocsp.digicert.com,ocsp.geotrust.com,ocsp.globalsign.com,ocsp.identrust.com,ocsp.sectigo.com,ocsp.ssl.com,ocsp.thawte.com,ocsp.usertrust.com,ocsp.verisign.com,patch-diff.githubusercontent.com,patchdiff.githubusercontent.com,raw.githubusercontent.com,s.symcb.com,s.symcd.com,security.ubuntu.com,ts-crl.ws.symantec.com,ts-ocsp.ws.symantec.com"
           GITHUB_SERVER_URL: ${{ github.server_url }}
           GITHUB_API_URL: ${{ github.api_url }}
-          GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG: "{\"create_report_incomplete_issue\":{},\"dispatch_workflow\":{\"allowed_refs\":[\"refs/heads/${{ github.event.repository.default_branch }}\"],\"aw_context_workflows\":[\"self-care-accessibility-checker\",\"self-care-agent-discoverability\",\"self-care-calesi-design-principles\",\"self-care-cli-consistency\",\"self-care-code-improvement\",\"self-care-dashboard-data-schema\",\"self-care-dashboard-debug-logging\",\"self-care-dashboard-performance\",\"self-care-data-acquisition-audit\",\"self-care-database-architecture\",\"self-care-dashboard-language-refactor\",\"self-care-dashboard-review\",\"self-care-docs-build-time-investigator\",\"self-care-docs-maintainer\",\"self-care-documentation-discoverability\",\"self-care-glossary\",\"self-care-pages-health\",\"self-care-primer-brand-checker\",\"self-care-reactive-ui-expert\",\"self-care-server-go-logging\",\"self-care-server-soc2\",\"self-care-specs-maintainer\"],\"max\":22,\"work_queue_enabled\":true,\"work_queue_workflows\":[\"self-care-accessibility-checker\",\"self-care-agent-discoverability\",\"self-care-calesi-design-principles\",\"self-care-cli-consistency\",\"self-care-code-improvement\",\"self-care-dashboard-data-schema\",\"self-care-dashboard-debug-logging\",\"self-care-dashboard-performance\",\"self-care-data-acquisition-audit\",\"self-care-database-architecture\",\"self-care-dashboard-language-refactor\",\"self-care-dashboard-review\",\"self-care-docs-build-time-investigator\",\"self-care-docs-maintainer\",\"self-care-documentation-discoverability\",\"self-care-glossary\",\"self-care-pages-health\",\"self-care-primer-brand-checker\",\"self-care-reactive-ui-expert\",\"self-care-server-go-logging\",\"self-care-server-soc2\",\"self-care-specs-maintainer\"],\"workflow_files\":{\"self-care-accessibility-checker\":\".lock.yml\",\"self-care-agent-discoverability\":\".lock.yml\",\"self-care-calesi-design-principles\":\".lock.yml\",\"self-care-cli-consistency\":\".lock.yml\",\"self-care-code-improvement\":\".lock.yml\",\"self-care-dashboard-data-schema\":\".lock.yml\",\"self-care-dashboard-debug-logging\":\".lock.yml\",\"self-care-dashboard-language-refactor\":\".lock.yml\",\"self-care-dashboard-performance\":\".lock.yml\",\"self-care-dashboard-review\":\".lock.yml\",\"self-care-data-acquisition-audit\":\".lock.yml\",\"self-care-database-architecture\":\".lock.yml\",\"self-care-docs-build-time-investigator\":\".lock.yml\",\"self-care-docs-maintainer\":\".lock.yml\",\"self-care-documentation-discoverability\":\".lock.yml\",\"self-care-glossary\":\".lock.yml\",\"self-care-pages-health\":\".lock.yml\",\"self-care-primer-brand-checker\":\".lock.yml\",\"self-care-reactive-ui-expert\":\".lock.yml\",\"self-care-server-go-logging\":\".lock.yml\",\"self-care-server-soc2\":\".lock.yml\",\"self-care-specs-maintainer\":\".lock.yml\"},\"workflows\":[\"self-care-accessibility-checker\",\"self-care-agent-discoverability\",\"self-care-calesi-design-principles\",\"self-care-cli-consistency\",\"self-care-code-improvement\",\"self-care-dashboard-data-schema\",\"self-care-dashboard-debug-logging\",\"self-care-dashboard-performance\",\"self-care-data-acquisition-audit\",\"self-care-database-architecture\",\"self-care-dashboard-language-refactor\",\"self-care-dashboard-review\",\"self-care-docs-build-time-investigator\",\"self-care-docs-maintainer\",\"self-care-documentation-discoverability\",\"self-care-glossary\",\"self-care-pages-health\",\"self-care-primer-brand-checker\",\"self-care-reactive-ui-expert\",\"self-care-server-go-logging\",\"self-care-server-soc2\",\"self-care-specs-maintainer\"]},\"noop\":{\"max\":2,\"report-as-issue\":\"false\"},\"report_incomplete\":{},\"report_missing_data\":{},\"report_missing_tool\":{}}"
+          GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG: "{\"create_report_incomplete_issue\":{},\"dispatch_workflow\":{\"allowed_refs\":[\"refs/heads/${{ github.event.repository.default_branch }}\"],\"aw_context_workflows\":[\"self-care-accessibility-checker\",\"self-care-agent-discoverability\",\"self-care-calesi-design-principles\",\"self-care-cli-consistency\",\"self-care-code-improvement\",\"self-care-dashboard-data-schema\",\"self-care-dashboard-debug-logging\",\"self-care-dashboard-performance\",\"self-care-data-acquisition-audit\",\"self-care-database-architecture\",\"self-care-dashboard-language-refactor\",\"self-care-dashboard-review\",\"self-care-docs-build-time-investigator\",\"self-care-docs-maintainer\",\"self-care-documentation-discoverability\",\"self-care-glossary\",\"self-care-pages-health\",\"self-care-primer-brand-checker\",\"self-care-reactive-ui-expert\",\"self-care-server-go-logging\",\"self-care-server-soc2\",\"self-care-specs-maintainer\"],\"max\":22,\"workflow_files\":{\"self-care-accessibility-checker\":\".lock.yml\",\"self-care-agent-discoverability\":\".lock.yml\",\"self-care-calesi-design-principles\":\".lock.yml\",\"self-care-cli-consistency\":\".lock.yml\",\"self-care-code-improvement\":\".lock.yml\",\"self-care-dashboard-data-schema\":\".lock.yml\",\"self-care-dashboard-debug-logging\":\".lock.yml\",\"self-care-dashboard-language-refactor\":\".lock.yml\",\"self-care-dashboard-performance\":\".lock.yml\",\"self-care-dashboard-review\":\".lock.yml\",\"self-care-data-acquisition-audit\":\".lock.yml\",\"self-care-database-architecture\":\".lock.yml\",\"self-care-docs-build-time-investigator\":\".lock.yml\",\"self-care-docs-maintainer\":\".lock.yml\",\"self-care-documentation-discoverability\":\".lock.yml\",\"self-care-glossary\":\".lock.yml\",\"self-care-pages-health\":\".lock.yml\",\"self-care-primer-brand-checker\":\".lock.yml\",\"self-care-reactive-ui-expert\":\".lock.yml\",\"self-care-server-go-logging\":\".lock.yml\",\"self-care-server-soc2\":\".lock.yml\",\"self-care-specs-maintainer\":\".lock.yml\"},\"workflows\":[\"self-care-accessibility-checker\",\"self-care-agent-discoverability\",\"self-care-calesi-design-principles\",\"self-care-cli-consistency\",\"self-care-code-improvement\",\"self-care-dashboard-data-schema\",\"self-care-dashboard-debug-logging\",\"self-care-dashboard-performance\",\"self-care-data-acquisition-audit\",\"self-care-database-architecture\",\"self-care-dashboard-language-refactor\",\"self-care-dashboard-review\",\"self-care-docs-build-time-investigator\",\"self-care-docs-maintainer\",\"self-care-documentation-discoverability\",\"self-care-glossary\",\"self-care-pages-health\",\"self-care-primer-brand-checker\",\"self-care-reactive-ui-expert\",\"self-care-server-go-logging\",\"self-care-server-soc2\",\"self-care-specs-maintainer\"]},\"noop\":{\"max\":2,\"report-as-issue\":\"false\"},\"report_incomplete\":{},\"report_missing_data\":{},\"report_missing_tool\":{}}"
           GH_AW_SAFE_OUTPUTS_STAGED: ${{ inputs.safe_output_mode == 'debug' }}
           GH_AW_GITHUB_TOKEN_SOURCE: ${{ steps.safe-outputs-app-token.outputs.token != '' && 'app' || 'unknown' }}
         with:

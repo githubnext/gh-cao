@@ -83,7 +83,6 @@ checkout:
   github-token: ${{ github.token }}
 
 tools:
-  work-queue: true
   github:
     mode: gh-proxy
     min-integrity: approved
@@ -156,23 +155,14 @@ this worker and recording the incomplete cadence check. The worker's
 pre-activation check skips assessment while its own PR remains open. Include its daily eligibility
 and confirmed dispatch/defer reason in `Outcome`.
 
-## Queue execution
+Submit each dispatch through its configured safe-output tool and wait for the complete result. When using the supported CLI transport, pass the standard dispatch envelope as one inline JSON argument: `safeoutputs <tool_name> '<JSON>'`. Never pipe `safeoutputs` output to `head` or another truncating consumer, run dispatch calls in the background, or treat bridge startup logs as confirmation. Count a dispatch only after the tool confirms that its safe-output request was recorded; this confirms dispatch intent, not downstream worker completion.
 
-SelfCare schedules its workers through the default pool of the repository work queue. In this workflow "dispatch a worker" means submit one Work item for it. Never call a `dispatch-workflow` safe-output tool, `gh workflow run`, or the Actions workflow-dispatch API. The queue tools are commands of the `work-queue` CLI listed in `<mcp-clis>`; pass each JSON object inline as one single-quoted argument and wait for the complete result.
-
-1. When the sole target is not selected in `live` mode, the campaign is disabled, or precompute reports `repo_error`, submit nothing and call `work-queue work_queue_idle '{}'` exactly once, in addition to the `noop` or `report_incomplete` that `shared/control.md` requires. Stop.
-2. Read pending Work newest first: `work-queue work_queue_read '{"pool":"default","limit":128,"sort":[{"key":"position","direction":"desc"}]}'`. Work in state `available` or `claimed` is pending. Follow `next_offset` while the pending rows seen are fewer than `counts.available + counts.claimed`, for at most four pages. A worker whose workflow ID is the `worker_profile` of pending Work is deferred with reason `pending work`; do not submit for it. If the read fails or pending Work cannot be fully listed, submit nothing, call the configured `report_incomplete` safe-output tool, and go to step 4.
-3. Submit every remaining eligible worker in one call, one node per worker and nothing else:
-   `work-queue work_queue_submit '{"nodes":[{"worker_profile":"<workflow ID>","graph_id":"self-care-${{ github.run_id }}","node_key":"<workflow ID>","payload":{"title":"<workflow ID>","campaign":"self-care"}}]}'`
-   Set no `pool`, `priority`, `work_id`, or `depends_on`. Skip this call when no worker remains.
-4. Request dispatch exactly once: `work-queue work_queue_dispatch_next '{"pool":"default","max_claims":22,"max_dispatches":22}'`. Make this call even when step 3 submitted nothing, so Work left pending by an earlier run is launched.
-
-Count a worker as dispatched only after `work_queue_submit` returns a staged intent for the call that carried its node; staging records intent, not admission, launch, or worker completion. If a queue call fails or its result is unconfirmed, record the affected workers as deferred, call the configured `report_incomplete` safe-output tool, and do not retry the call. A prose report alone is not a terminal output.
+If a dispatch fails or its result is unconfirmed, record that worker as deferred and call the configured `report_incomplete` safe-output tool without retrying the dispatch. If no workers are eligible, call the configured `noop` safe-output tool. A prose report alone is not a terminal safe output, and must not claim that an unconfirmed worker was dispatched.
 
 ## Completion
 
 Finish with the standard orchestrator report inherited from `shared/control.md`. Preserve `Scope`, `Repository Decisions`, `Workers`, `Dispatches`, and `Outcome`, including every standard field. Use exact precomputed totals for repositories scanned and distinguish eligible, selected, skipped, and deferred repositories. Use `0`, `none`, or `not applicable` for every empty field.
 
-In `Outcome`, additionally state whether the sole authorized target was selected and its resolved mode, whether every enabled non-cadence-limited SelfCare worker was dispatched when the mode was `live`, which registered workers were disabled or missing from precomputed policy, whether the agent discoverability, dashboard data schema, data acquisition audit, docs maintainer, glossary, and specs maintainer workers were daily-eligible and dispatched when applicable, whether the documentation discoverability worker was weekly-eligible and dispatched when applicable, and whether the Pages Health worker was six-hour-eligible and dispatched when applicable, and which workers were deferred because the queue already held pending Work for them.
+In `Outcome`, additionally state whether the sole authorized target was selected and its resolved mode, whether every enabled non-cadence-limited SelfCare worker was dispatched when the mode was `live`, which registered workers were disabled or missing from precomputed policy, whether the agent discoverability, dashboard data schema, data acquisition audit, docs maintainer, glossary, and specs maintainer workers were daily-eligible and dispatched when applicable, whether the documentation discoverability worker was weekly-eligible and dispatched when applicable, and whether the Pages Health worker was six-hour-eligible and dispatched when applicable.
 
 {{#runtime-import? .github/cao/self-care.md}}
