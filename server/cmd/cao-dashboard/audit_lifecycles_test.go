@@ -1,10 +1,13 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
+	"io"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -139,5 +142,75 @@ func TestLifecycleOutcome(t *testing.T) {
 	err := lifecycleOutcome(auditlifecycle.Result{Status: "alert", MissingTerminal: 1}, nil)
 	if err == nil || !strings.Contains(err.Error(), "operator attention") {
 		t.Fatalf("non-ok status: %v", err)
+	}
+}
+
+func TestReportLifecycleResult(t *testing.T) {
+	scanErr := errors.New("scan failed")
+	cases := []struct {
+		name    string
+		result  auditlifecycle.Result
+		scanErr error
+		wantErr string
+	}{
+		{"ok", auditlifecycle.Result{Status: "ok", Scanned: 3, Completed: 1}, nil, ""},
+		{"alert", auditlifecycle.Result{Status: "alert", MissingTerminal: 1}, nil, "operator attention"},
+		{"incomplete", auditlifecycle.Result{Status: "incomplete", Issues: []string{"event_limit"}}, nil, "operator attention"},
+		{"scan error", auditlifecycle.Result{Status: "incomplete", Scanned: 2, Issues: []string{"read_failed"}}, scanErr, "scan failed"},
+		{"scan error overrides ok", auditlifecycle.Result{Status: "ok"}, scanErr, "scan failed"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var out bytes.Buffer
+			err := reportLifecycleResult(&out, tc.result, tc.scanErr)
+			if tc.wantErr == "" {
+				if err != nil {
+					t.Fatalf("report: %v", err)
+				}
+			} else if err == nil || !strings.Contains(err.Error(), tc.wantErr) {
+				t.Fatalf("error = %v, want containing %q", err, tc.wantErr)
+			}
+			if tc.scanErr != nil && !errors.Is(err, tc.scanErr) {
+				t.Fatalf("scan error not preserved: %v", err)
+			}
+			decoder := json.NewDecoder(&out)
+			var got auditlifecycle.Result
+			if err := decoder.Decode(&got); err != nil {
+				t.Fatalf("decode report: %v", err)
+			}
+			if !reflect.DeepEqual(got, tc.result) {
+				t.Fatalf("report = %+v, want %+v", got, tc.result)
+			}
+			if err := decoder.Decode(&got); err != io.EOF {
+				t.Fatalf("trailing report content: %v", err)
+			}
+		})
+	}
+}
+
+func TestReportLifecycleResultWriteFailureTakesPrecedence(t *testing.T) {
+	out, err := os.CreateTemp(t.TempDir(), "report-*.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := out.Close(); err != nil {
+		t.Fatal(err)
+	}
+	scanErr := errors.New("scan failed")
+	for _, tc := range []struct {
+		name    string
+		status  string
+		scanErr error
+	}{
+		{"ok", "ok", nil},
+		{"alert", "alert", nil},
+		{"scan error", "incomplete", scanErr},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			err := reportLifecycleResult(out, auditlifecycle.Result{Status: tc.status}, tc.scanErr)
+			if err == nil || err.Error() != "audit lifecycle scan could not write its operational result" {
+				t.Fatalf("write error not preferred: %v", err)
+			}
+		})
 	}
 }
