@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "repository-detail-mobile-viewport-tabs-vs-runs-source",
+  "area": "repositories",
+  "task": "At a phone viewport open a repository from Repositories and step through its Overview, Insights, Workflows, Runs and Settings tabs, comparing run and workflow counts and filtering Runs by conclusion",
+  "persona": "On-call engineer checking one repository from a phone",
+  "expected": "Counts agree across tabs and the Runs source, filters and Load more work, no horizontal overflow",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "repository-detail-all-tabs",
+    "path": "repositories-table-to-repository-tabs-mobile",
+    "data_condition": "default-simulator-mobile-viewport-390"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "repository-detail-drilldown-default",
+  "status": "active",
+  "created_run_id": "50487134223",
+  "runs": [
+    {
+      "run_id": "50487134223",
+      "source_sha": "4b621bae2f4ac10e34a158a6b99be71de3eb6f02",
+      "evaluated_at": "2026-12-19-12-45-00",
+      "outcome": "expected-empty",
+      "note": "28 runs, 4 workflows agree across Overview/Insights/Workflows/Runs; failure filter 4 = Insights 4; Load more to 28; no overflow; no error spans."
+    }
+  ]
+}
