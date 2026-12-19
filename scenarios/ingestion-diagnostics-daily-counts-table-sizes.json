@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "ingestion-health-fleet-coverage-default",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "48164794463",
   "runs": [
     {
@@ -24,7 +24,7 @@
       "source_sha": "4bbd46028497e6d243f0c8fe24484291c1dd0a6d",
       "evaluated_at": "2026-12-08-21-35-00",
       "outcome": "pass",
-      "note": "Counts consistent across Ingestion, Runs, Repositories; runs-per-ingestion honest empty; no error spans."
+      "note": "Counts consistent across Ingestion, Runs, Repositories; runs-per-ingestion honest empty; no error spans. Retired: all-pass, dimensions covered by another active scenario."
     }
   ]
 }

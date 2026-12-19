@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "overview-kpi-card-drilldown-links",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "48232000245",
   "runs": [
     {
@@ -24,7 +24,7 @@
       "source_sha": "950e27b688d240fcecd09fea20e242e5b7ff4b0f",
       "evaluated_at": "2026-12-09-05-30-00",
       "outcome": "pass",
-      "note": "No overflow at 390px on Overview/Runs/Issues; KPIs identical across 1w/30d as simulator keeps 7 days; no blockers."
+      "note": "No overflow at 390px on Overview/Runs/Issues; KPIs identical across 1w/30d as simulator keeps 7 days; no blockers. Retired: all-pass; area covered by other active scenarios."
     }
   ]
 }

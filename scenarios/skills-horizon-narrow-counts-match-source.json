@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "mcps-time-window-narrow-counts-match-source",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "48449277058",
   "runs": [
     {
@@ -24,7 +24,7 @@
       "source_sha": "01a12c9a5cd5810e6f34a49d6ba4ad99f8729fc3",
       "evaluated_at": "2026-12-10-02-05-00",
       "outcome": "pass",
-      "note": "Totals 70/70/29/11/3/3 match direct $skills counts; no error spans."
+      "note": "Totals 70/70/29/11/3/3 match direct $skills counts; no error spans. Retired: all-pass; area covered by other active scenarios."
     }
   ]
 }

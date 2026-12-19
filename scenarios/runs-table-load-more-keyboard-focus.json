@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-17-10-55-00",
       "outcome": "fixed",
       "note": "Focus dropped to BODY after Load more (button disabled during load); restore focus in table-region.js; verified 50/75 rows keep focus; unit test added."
+    },
+    {
+      "run_id": "50443105557",
+      "source_sha": "c5fc091c566fdabb14500b277372fa24a267e61e",
+      "evaluated_at": "2026-12-19-04-40-00",
+      "outcome": "pass",
+      "note": "Replay: focus stays on Load more rows through 25->75->84 rows; button hides when exhausted; fix held; no error spans."
     }
   ]
 }

@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "audit-event-insights-runs-drilldown",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "50020190138",
   "runs": [
     {
@@ -24,7 +24,7 @@
       "source_sha": "6e6e6b0b2ecac9c439d23f676d3b23b6ad97bda4",
       "evaluated_at": "2026-12-17-09-52-00",
       "outcome": "pass",
-      "note": "10 high observations = 10 related runs = 10 failed runs in daily chart; no blockers."
+      "note": "10 high observations = 10 related runs = 10 failed runs in daily chart; no blockers. Retired: all-pass; area covered by other active scenarios."
     }
   ]
 }

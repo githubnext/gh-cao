@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "cost-spend-by-repository-default",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "48509272309",
   "runs": [
     {
@@ -24,7 +24,7 @@
       "source_sha": "2fd98d21fad83e8974ed74450b98517dedc7098d",
       "evaluated_at": "2026-12-10-09-30-00",
       "outcome": "pass",
-      "note": "Totals $0.92/$0.86/$0.64 and per-run values match direct runs query; no overflow or error spans."
+      "note": "Totals $0.92/$0.86/$0.64 and per-run values match direct runs query; no overflow or error spans. Retired: all-pass, dimensions covered by another active scenario."
     }
   ]
 }

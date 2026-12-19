@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "experiments-definitions-table-row-detail",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "49806938450",
   "runs": [
     {
@@ -24,7 +24,7 @@
       "source_sha": "17da7e73c612142b463e60f78024a2335a6269c6",
       "evaluated_at": "2026-12-16-13-45-00",
       "outcome": "pass",
-      "note": "25 rows; scroller 358px for 683px content; document overflow 0; no API errors."
+      "note": "25 rows; scroller 358px for 683px content; document overflow 0; no API errors. Retired: all-pass, dimensions covered by another active scenario."
     }
   ]
 }

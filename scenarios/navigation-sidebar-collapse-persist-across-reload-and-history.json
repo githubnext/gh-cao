@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "navigation-deep-links-back-forward-unknown-routes",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "48709316311",
   "runs": [
     {
@@ -24,7 +24,7 @@
       "source_sha": "75926d400811e33c3ef2abb81fd7463ccea6c98c",
       "evaluated_at": "2026-12-11-04-15-00",
       "outcome": "pass",
-      "note": "Collapsed 48px persisted via localStorage across reload and navigation; expand 167px; Back restored prior page; no error spans."
+      "note": "Collapsed 48px persisted via localStorage across reload and navigation; expand 167px; Back restored prior page; no error spans. Retired: all-pass, dimensions covered by another active scenario."
     }
   ]
 }

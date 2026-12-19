@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "evals-answer-facet-filter-counts-match-source",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "49353461535",
   "runs": [
     {
@@ -24,7 +24,7 @@
       "source_sha": "93d408613ead46d97ac8fe7d5a4614f087c49c01",
       "evaluated_at": "2026-12-14-18-10-00",
       "outcome": "pass",
-      "note": "Percentages at 1w, 3d and 1h match source counts; no error spans."
+      "note": "Percentages at 1w, 3d and 1h match source counts; no error spans. Retired: all-pass, dimensions covered by another active scenario."
     }
   ]
 }

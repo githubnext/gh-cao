@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "wizard-issue-triage-prompt-default",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "48529838839",
   "runs": [
     {
@@ -24,7 +24,7 @@
       "source_sha": "3aee57ef2d5f4e58b9a8265ff194ddf0044f7dd1",
       "evaluated_at": "2026-12-10-11-25-00",
       "outcome": "pass",
-      "note": "Required-target error shown and focused; prompt generated with selections after correction; no error spans."
+      "note": "Required-target error shown and focused; prompt generated with selections after correction; no error spans. Retired: all-pass, dimensions covered by another active scenario."
     }
   ]
 }

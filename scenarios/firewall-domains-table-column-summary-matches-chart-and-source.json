@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "firewall-blocked-domain-ranking-window",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "49006540945",
   "runs": [
     {
@@ -24,7 +24,7 @@
       "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
       "evaluated_at": "2026-12-12-18-25-00",
       "outcome": "pass",
-      "note": "Chart 8 domains/32 blocked, table totals Runs 99/Allowed 194/Blocked 32 match $domains (226 rows); no error spans."
+      "note": "Chart 8 domains/32 blocked, table totals Runs 99/Allowed 194/Blocked 32 match $domains (226 rows); no error spans. Retired: all-pass; area covered by other active scenarios."
     }
   ]
 }

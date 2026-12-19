@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "ingestion-health-fleet-coverage-default",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "47759594315",
   "runs": [
     {
@@ -24,7 +24,7 @@
       "source_sha": "4fdecd236dbb2ed77606ee491d1094ba7839f8af",
       "evaluated_at": "2026-12-07-06-20-00",
       "outcome": "pass",
-      "note": "Edit showed Modified locally; Discard restored 6 and No changes. Only console noise: 404 on extension update (no local operator adapter)."
+      "note": "Edit showed Modified locally; Discard restored 6 and No changes. Only console noise: 404 on extension update (no local operator adapter). Retired: all-pass, dimensions covered by another active scenario."
     }
   ]
 }

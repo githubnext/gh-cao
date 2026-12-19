@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "engines-models-token-classes-default",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "48954728661",
   "runs": [
     {
@@ -24,7 +24,7 @@
       "source_sha": "ad8ba7177215a156380abf28c289f06f8183c90a",
       "evaluated_at": "2026-12-12-09-10-00",
       "outcome": "pass",
-      "note": "3d: 36 observed runs, 1w: 84; match runs source; no overflow; no error spans."
+      "note": "3d: 36 observed runs, 1w: 84; match runs source; no overflow; no error spans. Retired: all-pass; area covered by other active scenarios."
     }
   ]
 }

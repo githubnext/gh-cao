@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "configuration-policy-edit-discard-default",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "48190971708",
   "runs": [
     {
@@ -24,7 +24,7 @@
       "source_sha": "7436a8c1a1efba59ba723096e96e4af799099de3",
       "evaluated_at": "2026-12-09-00-05-00",
       "outcome": "pass",
-      "note": "Diagnostics collected, passed:true, no unavailable views; only by-design 404 on extension update probe."
+      "note": "Diagnostics collected, passed:true, no unavailable views; only by-design 404 on extension update probe. Retired: all-pass; area covered by other active scenarios."
     }
   ]
 }

@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "overview-mobile-viewport-window-switch",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "48706646145",
   "runs": [
     {
@@ -24,7 +24,7 @@
       "source_sha": "75926d400811e33c3ef2abb81fd7463ccea6c98c",
       "evaluated_at": "2026-12-11-03-52-00",
       "outcome": "pass",
-      "note": "Issues 0/0/14 and graders 1/9/49 at 1h/24h/4w match  and audits; weekly rhythm matches Runs chart; no blockers or product error spans."
+      "note": "Issues 0/0/14 and graders 1/9/49 at 1h/24h/4w match  and audits; weekly rhythm matches Runs chart; no blockers or product error spans. Retired: all-pass; area covered by other active scenarios."
     }
   ]
 }

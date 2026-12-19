@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "workflows-table-keyboard-sort-open-back",
+  "area": "workflows",
+  "task": "Using only the keyboard on Workflows, switch Chart -> Cards -> Table, sort the inventory by Repository ascending then descending, open a workflow from its link and return with history back",
+  "persona": "Keyboard-only SRE reviewing the workflow inventory",
+  "expected": "Focus stays on the toggled controls, aria-sort and row order follow, the link opens the workflow runtime page and back returns to Workflows in Table view",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "workflow-inventory-table-keyboard",
+    "path": "workflows-view-toggle-sort-header-link-back",
+    "data_condition": "keyboard-only-default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "runs-table-load-more-keyboard-focus",
+  "status": "active",
+  "created_run_id": "50443105557",
+  "runs": [
+    {
+      "run_id": "50443105557",
+      "source_sha": "c5fc091c566fdabb14500b277372fa24a267e61e",
+      "evaluated_at": "2026-12-19-04-40-00",
+      "outcome": "pass",
+      "note": "Focus retained on view toggle and sort header; aria-sort matched row order; link and back worked; only noise: extension/update 404 (no CLI adapter)."
+    }
+  ]
+}

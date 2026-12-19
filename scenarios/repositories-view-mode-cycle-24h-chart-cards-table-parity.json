@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "repositories-table-text-filter-status-facet",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "49819173533",
   "runs": [
     {
@@ -24,7 +24,7 @@
       "source_sha": "1cee124b2a44a62b3f8487d7c6f7bed26a55a387",
       "evaluated_at": "2026-12-16-14-51-44",
       "outcome": "pass",
-      "note": "Cards 4/4/4 and table total 12 at 24h; 1w 28 each (84); chart whole-UTC-day buckets documented; presentation mode resets to chart on reload; no error spans."
+      "note": "Cards 4/4/4 and table total 12 at 24h; 1w 28 each (84); chart whole-UTC-day buckets documented; presentation mode resets to chart on reload; no error spans. Retired: all-pass; area covered by other active scenarios."
     }
   ]
 }

@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "experiments-evals-graders-triage-default",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "48988074495",
   "runs": [
     {
@@ -24,7 +24,7 @@
       "source_sha": "a0bc54f632ee3b4c73b88a00d8841fb2a3d155b1",
       "evaluated_at": "2026-12-12-15-15-00",
       "outcome": "pass",
-      "note": "3 definitions rows match 3 assignment groups (24/23/23); no error spans."
+      "note": "3 definitions rows match 3 assignment groups (24/23/23); no error spans. Retired: all-pass, dimensions covered by another active scenario."
     }
   ]
 }
