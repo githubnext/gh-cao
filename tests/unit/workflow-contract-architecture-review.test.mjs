@@ -39,8 +39,10 @@ test("architecture campaign installs one bounded worker and its report generator
 test("architecture worker respects the review boundary and never dispatches", () => {
   const dispatcher = frontmatter(orchestrator);
   const workerConfig = frontmatter(implementation);
-  assert.equal(dispatcher.imports[0].with.campaign, slug);
-  assert.equal(dispatcher.imports[0].with.role, "orchestrator");
+  assert.equal(dispatcher.imports[0].uses, "shared/control-dispatch-telemetry.md");
+  const dispatcherControl = dispatcher.imports.find((entry) => entry.uses === "shared/control.md");
+  assert.equal(dispatcherControl.with.campaign, slug);
+  assert.equal(dispatcherControl.with.role, "orchestrator");
   assert.deepEqual(dispatcher["safe-outputs"]["dispatch-workflow"].workflows, [worker]);
   assert.equal(dispatcher["safe-outputs"]["dispatch-workflow"].max, 1);
   assert.equal(dispatcher["safe-outputs"]["threat-detection"], false);

@@ -558,7 +558,7 @@ fix: Frame counts explicitly as prompt ownership.
 
 #### Summary
 
-From 2026-11-11 to 2026-12-11 the SelfCare orchestrator woke 2,159 times on a 20-minute clock, dispatched 20,808 worker runs to the one live repository, and failed closed: when its read credential was unavailable (Dec 4–8), 352 runs stopped with no worker dispatched.
+From 2026-11-18 to 2026-12-18 (Dec 18 partial) the SelfCare orchestrator woke 2,121 times on a 20-minute clock and dispatched 21,025 worker runs to the one live repository. During the Dec 4–8 credential outage, 352 runs failed closed and no worker was dispatched.
 
 #### Keywords
 
@@ -569,7 +569,7 @@ CAO, Self-care, SelfCare orchestrator, dispatch-workflow, cao.json, rollout poli
 - Who decides which of 22 maintenance workers runs, where, and when?
 - One read-only agent, woken every 20 minutes. Policy narrows it to a single live repository; its only write is dispatching workers.
 - How often does each worker actually run?
-- Twelve run on every wake-up, about 1,704 times each in 31 days. Gates hold the rest to daily, six-hourly or weekly runs.
+- Twelve run without a cadence gate, about 1,723 times each in 31 days. Gates hold the rest to daily, six-hourly or weekly runs.
 - What happens when policy cannot be read?
 - Nothing is dispatched. For five days in December, 352 runs failed closed and no worker ran at all.
 - Runs count dispatches, not finished work.
@@ -577,9 +577,9 @@ CAO, Self-care, SelfCare orchestrator, dispatch-workflow, cao.json, rollout poli
 #### Reading
 
 [
-  {"type":"text","text":"A fan-out diagram above a daily ledger, measured from 2026-11-11 to 2026-12-11 (31 UTC days, Dec 11 partial), snapshot 2026-12-11. On the left, a clock card reads every 20 minutes with 2,159 wake-ups, and a policy card for the self-care campaign in cao.json reads max 1 repository and lists three targets: githubnext/gh-cao in live mode, and githubnext/gh-aw-wizard and githubnext/gh-aw-workshop in review mode, which are struck through. Both cards feed one hub, the SelfCare orchestrator, with read-only access to contents and actions. Its only write is dispatch-workflow, capped at 22 workers. A gates node marks the cadence gates that thin the fan-out."},
-  {"type":"text","text":"From the hub, wires lead to four worker tiers, with bars for worker runs in the 31 days: every run, 12 workers, about 1,704 runs each; daily gate, 8 workers, 27 to 35 runs each; 6-hour gate, 1 worker, 116 runs; 7-day gate, 1 worker, 6 runs. In total the 22 workers ran 20,808 times. Runs count dispatches, not finished work."},
-  {"type":"text","text":"Below, a ledger shows orchestrator runs per UTC day, succeeded above the baseline and failed below. Most days show 65 to 71 successful runs. From Dec 4 to Dec 8 every run failed: 352 orchestrator runs failed closed because CAO precompute had no usable read credential, and 0 workers were dispatched. Across the window 2,159 orchestrator runs ended 1,688 succeeded, 470 failed and 1 cancelled; 450 of the 470 failures stopped at pre_activation, before the agent. The clock, policy, hub, dispatch and gates nodes open pinned source excerpts, and a button opens one failed-closed run of 2026-12-08."}
+  {"type":"text","text":"A fan-out diagram above a daily ledger, measured from 2026-11-18 to 2026-12-18 (31 UTC dates, Dec 18 partial), snapshot 2026-12-18. On the left, a clock card reads every 20 minutes with 2,121 wake-ups, and a policy card for the self-care campaign in cao.json reads max 1 repository and lists three targets: githubnext/gh-cao in live mode, and githubnext/gh-aw-wizard and githubnext/gh-aw-workshop in review mode, which are struck through. Both cards feed one hub, the SelfCare orchestrator, with read-only access to contents and actions. Its only write is dispatch-workflow, capped at 22 workers. A gates node marks the cadence gates that thin the fan-out."},
+  {"type":"text","text":"From the hub, wires lead to four worker tiers, with bars for worker runs in the 31 dates: every run, 12 workers, about 1,723 runs each; daily gate, 8 workers, 26 to 34 runs each; 6-hour gate, 1 worker, 116 runs; 7-day gate, 1 worker, 5 runs. In total the 22 workers ran 21,025 times. Runs count dispatches, not finished work."},
+  {"type":"text","text":"Below, a ledger shows orchestrator runs per UTC day, succeeded above the baseline and failed below. Most full days show 65 to 71 successful runs; Dec 18 is partial. From Dec 4 to Dec 8 every run failed: 352 orchestrator runs failed closed because CAO precompute had no usable read credential, and 0 workers were dispatched. Across the window 2,121 orchestrator runs ended 1,710 succeeded, 410 failed and 1 cancelled; 393 of the 410 failures stopped at pre_activation, before the agent. The clock, policy, hub, dispatch and gates nodes open pinned source excerpts, and a button opens one failed-closed run of 2026-12-08."}
 ]
 
 #### Visualization
@@ -611,7 +611,7 @@ fix: Use the visual-language travelling-packet technique to clarify the dispatch
 
 #### Summary
 
-Policy declares 22 SelfCare workers; grouped by what they maintain they form four crews, one per coming band. One real day on the clock, December 10, shows the split: twelve ungated workers were dispatched 69 to 70 times each (about 1,704 runs each from November 11 to December 11), while gates held the other ten to four runs every six hours, one run a day or none that week.
+Policy declares 22 SelfCare workers; grouped by what they maintain they form four crews, one per coming band. One real day on the clock, December 17, shows the split: twelve ungated workers each recorded 71 runs (about 1,723 runs each from November 18 to December 18), while the gated workers recorded 26–34 each for the daily workers, 116 for the six-hour gate and 5 for the weekly gate across the window.
 
 #### Keywords
 
@@ -620,15 +620,15 @@ CAO, Self-care, SelfCare workers, crews, cadence gates, 20-minute clock, cao.jso
 #### Captions
 
 - Meet the twenty-two workers behind this repository, sorted into the four crews that become our next four bands.
-- Each row is one worker's real day, December tenth, one tick for every time it was dispatched.
+- Each row is one worker's real day, December seventeenth, one tick for every time it was dispatched.
 - Twelve never wait: a solid comb of about seventy ticks, the hub calling them on every twenty-minute beat.
-- Here is the turn: the other ten get one tick a day, four for pages-health, none for the weekly docs check. Gates hold them back on purpose, because an empty run still costs.
+- Here is the turn: cadence gates keep the other ten sparse. On this day the eight daily workers each ran once, pages-health ran four times and the weekly docs check ran once. Across the window their measured totals were 26–34, 116 and 5 respectively.
 - So the fastest rhythm belongs to the code that changes fastest. Dashboard code is the one crew entirely on the clock, and it is up next.
 
 #### Steps
 
-- The twelve ungated workers' strips fill left to right with a purple tick per dispatch (69 to 70), crew dots fill, and 30-day totals of about 1,704 appear.
-- Peak: the ten gated workers' strips gain their sparse ticks (one daily, four for pages-health, none weekly) with 30-day totals of 6 to 116 and their gates, and the cadence-gate evidence opens.
+- The twelve ungated workers' strips fill left to right with a purple tick per dispatch (71), crew dots fill, and 31-day totals of about 1,723 appear.
+- Peak: the ten gated workers' strips gain their sparse ticks (one daily, four for pages-health, one weekly) with 31-day totals of 5 to 116 and their gates, and the cadence-gate evidence opens.
 - The other crews dim and the dashboard-code panel, five of five on every tick, is outlined as up next.
 
 #### Reading

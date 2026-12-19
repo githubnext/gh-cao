@@ -95,4 +95,36 @@ describe('github service debug logging', () => {
       }
     }
   });
+
+  it('logs isolated listener failures without the thrown message', async () => {
+    const { output, createGitHubDataService } = await load('?debug=github-service');
+    const service = createGitHubDataService({
+      fetch: vi.fn(async () => Response.json(repository, { headers: { ETag: '"v1"' } }))
+    });
+    const controller = new AbortController();
+    controllers.push(controller);
+    const listener = vi.fn(() => { throw new TypeError('secret listener failure'); });
+    service.subscribe(resource, configuration, listener, { signal: controller.signal });
+    await vi.waitFor(() => expect(output.debug).toHaveBeenCalledWith('[cao:github-service]', {
+      event: 'listener-failed', phase: 'emit', source: 'network', errorName: 'TypeError'
+    }));
+    service.subscribe(resource, configuration, listener, { signal: controller.signal });
+    expect(output.debug).toHaveBeenCalledWith('[cao:github-service]', {
+      event: 'listener-failed', phase: 'replay', source: 'network', errorName: 'TypeError'
+    });
+    expect(JSON.stringify(output.debug.mock.calls)).not.toContain('secret');
+  });
+
+  it('keeps listener failures silent when the category is not selected', async () => {
+    const { output, createGitHubDataService } = await load('?debug=data:query');
+    const service = createGitHubDataService({
+      fetch: vi.fn(async () => Response.json(repository, { headers: { ETag: '"v1"' } }))
+    });
+    const controller = new AbortController();
+    controllers.push(controller);
+    const listener = vi.fn(() => { throw new Error('boom'); });
+    service.subscribe(resource, configuration, listener, { signal: controller.signal });
+    await vi.waitFor(() => expect(listener).toHaveBeenCalled());
+    expect(output.debug).not.toHaveBeenCalled();
+  });
 });

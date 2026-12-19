@@ -6,6 +6,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { parse } from "yaml";
 import { APP_PROFILES } from "../../.github/workflows/shared/github-apps.mjs";
+import { interpolate } from "../helpers/actions-runtime/expressions.mjs";
 import { workflow, workflowsDirectory } from "./workflow-contract.helpers.mjs";
 
 // Control-plane contract: every worker reads its dispatched target's metadata
@@ -90,8 +91,10 @@ test("read App grants every declarable target read permission without widening r
 
 test("workers resolve a scoped read credential for their dispatched target", () => {
   assert.ok(workers.length > 0);
-  for (const { name, controlImport, lock } of workers) {
-    assert.equal(controlImport.with.read_repository, "${{ inputs.target_repo }}", `${name} must read its dispatched target`);
+  for (const { name, config, controlImport, lock } of workers) {
+    // Work-queue workers belong to a self campaign: their target is the control repository.
+    const target = config.tools?.["work-queue"]?.worker === true ? "${{ github.repository }}" : "${{ inputs.target_repo }}";
+    assert.equal(controlImport.with.read_repository, target, `${name} must read its dispatched target`);
 
     const scope = agentStep(lock, "cao_target_read_scope");
     const appToken = agentStep(lock, "cao_target_read_app_token");
@@ -103,7 +106,7 @@ test("workers resolve a scoped read credential for their dispatched target", () 
     assert.ok(steps.indexOf(scope) < steps.indexOf(appToken), name);
     assert.ok(steps.indexOf(appToken) < steps.indexOf(credential), name);
 
-    assert.equal(scope.env.CAO_READ_REPOSITORY, "${{ inputs.target_repo }}", `${name} read scope must be the target`);
+    assert.equal(scope.env.CAO_READ_REPOSITORY, target, `${name} read scope must be the target`);
     for (const input of readInputs) {
       const declared = controlImport.with[input] === "read" ? "read" : "";
       assert.equal(
@@ -239,8 +242,39 @@ test("empty App-auth orchestrator batches skip token minting and keep no-op cred
   assert.match(result.outputs, /^repositories=$/m);
   assert.match(result.outputs, /^candidate_count=0$/m);
   assert.match(appToken.if, /steps\.cao_target_read_scope\.outputs\.repositories != ''/);
-  assert.match(credential.env.CAO_READ_SCOPE_EMPTY, /steps\.cao_target_read_scope\.outputs\.candidate_count == '0'/);
-  assert.match(credential.run, /reason.*no-admitted-candidates/);
+  const directory = mkdtempSync(join(tmpdir(), "cao-empty-read-credential-"));
+  const outputPath = join(directory, "github-output");
+  try {
+    const context = {
+      env: orchestrator.lock.env,
+      vars: { GH_AW_GITHUB_AUTH_MODE: "", GH_AW_GITHUB_READ_APP_ID: "read-app" },
+      secrets: {
+        GH_AW_GITHUB_READ_APP_PRIVATE_KEY: "read-key",
+        GH_AW_GITHUB_READ_PAT: "read-pat",
+        GH_AW_GITHUB_TOKEN: "legacy-pat",
+        GITHUB_TOKEN: "workflow-token",
+      },
+      steps: {
+        cao_target_read_scope: { outputs: Object.fromEntries(
+          result.outputs.trimEnd().split("\n").map(line => line.split("=")),
+        ) },
+        cao_target_read_app_token: { outputs: { token: "" } },
+      },
+    };
+    const env = Object.fromEntries(Object.entries(credential.env).map(
+      ([key, expression]) => [key, String(interpolate(expression, context))],
+    ));
+    assert.equal(env.CAO_TARGET_READ_TOKEN, "");
+    const resolved = spawnSync("bash", ["-c", credential.run], {
+      encoding: "utf8",
+      env: { ...process.env, ...env, GITHUB_OUTPUT: outputPath },
+    });
+    assert.equal(resolved.status, 0, resolved.stderr);
+    assert.match(resolved.stdout, /"reason":"no-admitted-candidates"/);
+    assert.equal(readFileSync(outputPath, "utf8"), "token=\n");
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 });
 
 test("orchestrator App scope fails closed for mixed-owner and over-limit candidate sets", () => {

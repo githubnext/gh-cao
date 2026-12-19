@@ -169,10 +169,13 @@ jobs:
                   !parsed ||
                   typeof parsed !== "object" ||
                   Array.isArray(parsed) ||
-                  Object.keys(parsed).some((key) => key !== "workflows") ||
+                  Object.keys(parsed).some((key) => key !== "workflows" && key !== "repository_workflows") ||
                   !parsed.workflows ||
                   typeof parsed.workflows !== "object" ||
-                  Array.isArray(parsed.workflows)
+                  Array.isArray(parsed.workflows) ||
+                  (parsed.repository_workflows !== undefined &&
+                    (typeof parsed.repository_workflows !== "string" ||
+                      !/^v\d+\.\d+\.\d+$/.test(parsed.repository_workflows)))
                 ) {
                   throw new Error("Invalid self-care/gh-aw-main-locks.json");
                 }

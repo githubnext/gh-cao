@@ -380,7 +380,7 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 					cacheRead, cacheWrite = firstCacheRead, firstCacheWrite
 				} else {
 					cacheRead = cacheReads[requestNumber-1]
-					cacheWrite = historyCacheWrite(cacheWrites, requestNumber, cacheRead, input)
+					cacheWrite = historyCacheWrite(run, seed, cacheWrites, requestNumber, cacheRead, input)
 				}
 			}
 			event("firewall.token_usage", "firewall",

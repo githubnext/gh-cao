@@ -17,17 +17,18 @@ description: Recompute the measured data on the cracktro "Every 20 minutes one r
 
 - File `public/cracktro/deck/self-care-orchestrator.js`, root `section.slide.sco`, CSS prefix `.sco`.
 - Inline evidence literals (pinned `href`, `first`, `lines`): evidence permalinks (self-care.md L15-16, L96-100, L107-111, L138; cao.json L400-414).
-- Clock card `"2,159 wake-ups"`; policy rows = the three `cao.json` targets and their modes.
-- `TIERS` `{ n, runs, label }`: every run (12, 1,704, "≈1,704 each"), daily (8, 31, "27–35 each"), 6-hour (1, 116), 7-day (1, 6). Bar width = `runs / 1704 * BAR`, min 3.
-- `OK` / `KO`: 31 daily orchestrator counts (success; failure + cancelled) from the window start. The outage box index/length (23, 5) and its labels.
+- Clock card `"2,121 wake-ups"`; policy rows = the three `cao.json` targets and their modes.
+- `TIERS` `{ n, runs, label }`: every run (12, average 1,723, "≈1,723 each"), daily (8, average 28.25, "26–34 each"), 6-hour (1, 116), 7-day (1, 5). `CracktroPlot.linear` scales the tier bars.
+- `OK` / `KO`: 31 daily orchestrator counts (success; failure + cancelled) from the window start. The outage box spans columns 16–20.
 - `.sco-note`: "352 runs failed closed, 0 workers dispatched"; `ev.outage` run link.
-- Measured strip: window, snapshot, 2,159 orchestrator runs, 20,808 worker runs, 450/470 failed closed.
+- Measured strip: window, snapshot, 2,121 orchestrator runs, 21,025 worker runs, 393/410 failed at pre-activation.
 - Speaker notes `Measured:` sentence; slides.md Summary and Captions.
 
 ## 2. Window & snapshot
 
-Window `2026-11-11..2026-12-11` (31 UTC days, the last partial); snapshot 2026-12-11. Roll both ends forward
-by the same number of days so the ledger keeps 31 columns; update every date string in §1 together.
+Window `2026-11-18..2026-12-18` (31 UTC dates, the last partial); snapshot 2026-12-18T06:19Z. Roll both ends forward
+by the same number of days so the ledger keeps 31 columns; update every date string in §1 together. The outage
+remains Dec 4–8, at indices 16–20.
 
 ## 3. Sources
 
@@ -38,40 +39,50 @@ and `cao.json` at the pinned SHA. No logs or artifacts are downloaded.
 
 ```bash
 . .agents/skills/cracktro/refresh/repo.sh
-FROM=2026-11-11; TO=2026-12-11; mkdir -p .cracktro-work/raw
-next() { date -j -v+1d -f %F "$1" +%F 2>/dev/null || date -d "$1 +1 day" +%F; }
-# Daily orchestrator outcomes (one-day slices stay under the 1,000-result cap).
-d=$FROM; end=$(next "$TO"); while [[ "$d" < "$end" ]]; do
-  for c in success failure cancelled; do
-    echo "$d $c $(gh api "repos/$REPO/actions/workflows/self-care.lock.yml/runs?created=$d&status=$c&per_page=1" --jq .total_count)"
-  done; d=$(next "$d"); done > .cracktro-work/raw/orch-daily.txt
-# Worker totals over the window.
+FROM=2026-11-18; TO=2026-12-18
+RAW=.cracktro-work/raw/orch-by-day-$TO
+mkdir -p "$RAW"
+: > .cracktro-work/raw/orch-daily-$TO.txt
+: > .cracktro-work/raw/orch-failure-ids-$TO.txt
+d=$FROM
+while [[ "$d" < "$TO" || "$d" == "$TO" ]]; do
+  gh api "repos/$REPO/actions/workflows/self-care.lock.yml/runs?created=$d&per_page=100" > "$RAW/$d.json"
+  jq -e '(.total_count == (.workflow_runs|length))' "$RAW/$d.json" >/dev/null
+  jq -r --arg day "$d" '[$day,([.workflow_runs[]|select(.conclusion=="success")]|length),([.workflow_runs[]|select(.conclusion=="failure")]|length),([.workflow_runs[]|select(.conclusion=="cancelled")]|length)]|@tsv' "$RAW/$d.json" >> .cracktro-work/raw/orch-daily-$TO.txt
+  jq -r '.workflow_runs[]|select(.conclusion=="failure")|.id' "$RAW/$d.json" >> .cracktro-work/raw/orch-failure-ids-$TO.txt
+  d=$(date -d "$d +1 day" +%F)
+done
+# Group the complete, unfiltered daily result by conclusion. Do not use status=success/failure:
+# the API status filter omitted completed runs for this workflow in the refreshed window.
 for f in .github/workflows/self-care-*.lock.yml; do w=$(basename "$f")
   echo "$w $(gh api "repos/$REPO/actions/workflows/$w/runs?created=$FROM..$TO&per_page=1" --jq .total_count)"
-done > .cracktro-work/raw/worker-run-totals.txt
-# Failure classification: failed jobs of each failed orchestrator run.
-gh api --paginate "repos/$REPO/actions/workflows/self-care.lock.yml/runs?created=$FROM..$TO&status=failure&per_page=100" \
-  --jq '.workflow_runs[].id' | while read -r id; do
-  echo "$id $(gh api "repos/$REPO/actions/runs/$id/jobs" --jq '[.jobs[]|select(.conclusion=="failure").name]|join("+")')"
-done > .cracktro-work/raw/orch-fail-all.txt
-cut -d' ' -f2 .cracktro-work/raw/orch-fail-all.txt | sort | uniq -c
+done > .cracktro-work/raw/worker-runs-31d-$TO.txt
+DAY=2026-12-17
+for f in .github/workflows/self-care-*.lock.yml; do w=$(basename "$f")
+  echo "$w $(gh api "repos/$REPO/actions/workflows/$w/runs?created=$DAY&per_page=100" --jq '[.workflow_runs[].created_at[11:16]]|sort|join(" ")')"
+done > .cracktro-work/raw/worker-runs-$DAY.txt
+while read -r id; do
+  echo "$id $(gh api "repos/$REPO/actions/runs/$id/jobs?per_page=100" --jq '[.jobs[]|select(.conclusion=="failure")|.name]|join("+")')"
+done < .cracktro-work/raw/orch-failure-ids-$TO.txt > .cracktro-work/raw/orch-fail-all-31d-$TO.txt
+gh api --method GET search/issues -f q="repo:$REPO is:issue in:title \"[aw] SelfCare\" created:$FROM..$TO" --jq .total_count
 ```
 
-Baselines (snapshot 2026-12-11):
+Baselines (snapshot 2026-12-18T06:19Z):
 
-- Orchestrator: 2,159 runs = 1,688 success + 470 failure + 1 cancelled.
-- `OK` = 13,69,69,70,71,65,70,65,68,69,69,71,69,71,69,70,71,69,69,70,66,65,38,0,0,0,0,0,69,69,54 (sum 1,688).
-- `KO` = 57,2,2,1,0,1,1,6,3,2,2,0,1,0,2,1,0,2,2,0,1,2,28,69,71,71,70,71,1,1,1 (sum 471).
-- Failed jobs: `pre_activation` 450, `conclusion` 12, `safe_outputs` 6, `agent+conclusion` 2.
-- Dec 4–8: 352 failed, 0 success; every worker 0 runs on those days.
-- Workers, 20,808 total: twelve ungated 1,703–1,706 each (sum 20,452); daily-gated 27, 27, 28, 28, 28, 30, 31, 35
-  (sum 234); pages-health (6 h) 116; documentation-discoverability (7 d) 6.
+- Orchestrator: 2,121 runs = 1,710 success + 410 failure + 1 cancelled.
+- `OK` = 65,68,69,69,71,69,71,69,70,71,69,69,70,66,65,38,0,0,0,0,0,69,69,69,70,70,66,70,71,71,16 (sum 1,710).
+- `KO` = 6,3,2,2,0,1,0,2,1,0,2,2,0,1,2,28,69,71,71,70,71,1,1,1,1,0,2,0,0,0,1 (sum 411).
+- Failed jobs: `pre_activation` 393, `conclusion` 10, `safe_outputs` 5, `agent+conclusion` 2.
+- Dec 4–8: 352 failed, 0 success; every worker had 0 runs on those days.
+- Workers, 21,025 total: twelve ungated 1,722–1,725 each (sum 20,678); daily-gated 26, 26, 27, 27, 27, 29, 30, 34 (sum 226); pages-health (6 h) 116; documentation-discoverability (7 d) 5.
+- The per-day list contains all runs; filtering that endpoint by status omitted 13 successes and 15 failures in this window. The full daily `KO` total includes one cancelled run.
+- The title search returned 275 `[aw] SelfCare` issues.
 
 ## 5. Update steps
 
-1. Replace `OK`, `KO`, the outage index/length and the note counts; recompute the x/470 pre-activation figure.
-2. Replace tier `runs` and labels; take tier membership from the self-care.md gates and `cao.json`.
-3. Update "2,159 wake-ups", the measured strip, the window/snapshot strings and the speaker notes.
+1. Replace `OK`, `KO`, the outage index/length and the note counts; recompute the x/410 pre-activation figure.
+2. Replace tier `runs` and labels; keep tier membership from the self-care.md gates and `cao.json`.
+3. Update "2,121 wake-ups", the measured strip, the window/snapshot strings and the speaker notes.
 4. Update the slides.md Summary and Captions; leave Rank and generated captions to the deck owner.
 5. If self-care.md or cao.json changed, run `node .agents/skills/cracktro/refresh/evidence.mjs repin` and fix any stale excerpt by hand.
 6. Update the `## Story` evidence values and windows.
@@ -93,9 +104,9 @@ only all-failure days.
 
 - `created=A..B` listings cap at 1,000 results: slice by day (the orchestrator runs ~70 times a day).
 - Runs count dispatches, not finished work; worker success rates vary widely (see self-care-activity).
-- Nov 11 and the last day are partial; the daily-gate label is a range, not a mean.
-- The 7-day worker ran 6 times where 4–5 were expected; unexplained, so the slide shows the measured 6.
-- "≈1,704 each" and ≈12.3 dispatches per successful run are means; no Lean proof was written (unverified).
+- Dec 18 is a partial day; the daily-gate label is a range, not a mean.
+- The 7-day worker ran 5 times in the new window; the count is measured, not inferred from cadence.
+- "≈1,723 each", the 28.25 daily mean and the ≈12.3 window ratio are derived figures. Lean is unavailable here; these remain unverified.
 - `cancelled` runs count with failures in `KO`.
 
 ## Story
@@ -126,54 +137,54 @@ only all-failure days.
       "id": "orch-runs",
       "level": "activity",
       "claim": "Orchestrator runs",
-      "value": "2159 runs: 1688 success, 470 failure, 1 cancelled",
+      "value": "2121 runs: 1710 success, 410 failure, 1 cancelled",
       "source": "actions runs API (date slices)",
-      "window": "2026-11-11..2026-12-11",
-      "snapshot": "2026-12-11T19:10Z",
-      "uncertainty": "conclusions settling",
-      "derived_from": "raw/runs-self-care.jsonl"
+      "window": "2026-11-18..2026-12-18",
+      "snapshot": "2026-12-18T06:19Z",
+      "uncertainty": "Dec 18 is partial",
+      "derived_from": "raw/orch-by-day-2026-12-18/"
     },
     {
       "id": "orch-dispatch",
-      "level": "mechanism",
-      "claim": "Dispatches per successful run",
-      "value": "15-run sample: 11 dispatched 12, 3 dispatched 13, 1 (first, 2026-11-11) dispatched 22; window total 20,808 worker runs / 1,688 successful orchestrator runs ≈ 12.3 per run",
-      "source": "safe-outputs-items artifact, dispatch_workflow success",
-      "window": "2026-11-11..2026-12-11",
-      "snapshot": "2026-12-11T19:10Z",
-      "uncertainty": "15-run sample",
-      "derived_from": "raw/orch/"
+      "level": "activity",
+      "claim": "Window-level worker-run to successful-orchestrator-run ratio",
+      "value": "21,025 worker runs / 1,710 successful orchestrator runs = 12.3; a window ratio, not a per-run guarantee",
+      "source": "Actions runs API per workflow and daily outcome slices",
+      "window": "2026-11-18..2026-12-18",
+      "snapshot": "2026-12-18T06:19Z",
+      "uncertainty": "Dec 18 is partial; run totals include pre-activation skips and no-ops",
+      "derived_from": "raw/worker-runs-31d-2026-12-18.txt and raw/orch-by-day-2026-12-18/"
     },
     {
       "id": "orch-cadence",
       "level": "outcome",
       "claim": "Gates shape worker volume",
-      "value": "12 ungated workers ~1,704 runs each; 24h-gated 27-35; pages-health (6h) 116; documentation-discoverability (7d) 6; 22 workers total 20,808",
+      "value": "12 ungated workers 1,722-1,725 runs each (average 1,723); 24h-gated 26-34; pages-health (6h) 116; documentation-discoverability (7d) 5; 22 workers total 21,025",
       "source": "actions runs API per worker",
-      "window": "2026-11-11..2026-12-11",
-      "snapshot": "2026-12-11T19:10Z",
-      "uncertainty": "7d worker ran 6 times vs 4-5 expected; unexplained",
-      "derived_from": "raw/worker-run-totals.txt"
+      "window": "2026-11-18..2026-12-18",
+      "snapshot": "2026-12-18T06:19Z",
+      "uncertainty": "Dec 18 is partial; weekly count is measured",
+      "derived_from": "raw/worker-runs-31d-2026-12-18.txt"
     },
     {
       "id": "orch-failclosed",
       "level": "mechanism",
       "claim": "Failures fail closed before activation",
-      "value": "All 470 failed runs classified: 450 failed at pre_activation ('CAO precompute incomplete': credential-rejected, api-capacity, pat-mapping-missing, credential-unavailable; agent skipped, 0 dispatched); 12 conclusion-only; 6 safe_outputs; 2 agent+conclusion. 2026-12-04..08: 352 failed runs, 0 successes, 0 SelfCare worker runs repo-wide.",
+      "value": "All 410 failed runs classified: 393 pre_activation, 10 conclusion-only, 5 safe_outputs, 2 agent+conclusion. 2026-12-04..08: 352 pre_activation failures, 0 successes, 0 SelfCare worker runs repo-wide; precompute failures there reported missing or unusable read credentials.",
       "source": "actions runs API + run jobs API (every failed run)",
-      "window": "2026-11-11..2026-12-11",
-      "snapshot": "2026-12-11T19:10Z",
-      "uncertainty": "classification by first failed job; Dec 11 partial day",
-      "derived_from": "raw/orch-fail-all.txt"
+      "window": "2026-11-18..2026-12-18",
+      "snapshot": "2026-12-18T06:19Z",
+      "uncertainty": "classification by failed job; Dec 18 partial day",
+      "derived_from": "raw/orch-fail-all-31d-2026-12-18.txt"
     },
     {
       "id": "orch-failure-issues",
       "level": "context",
       "claim": "Fleet failure reports",
-      "value": "326 '[aw] SelfCare' issues in the window (all workers + orchestrator)",
-      "source": "search 'in:title \"[aw] SelfCare\" created:2026-11-11..2026-12-11'",
-      "window": "2026-11-11..2026-12-11",
-      "snapshot": "2026-12-11T19:10Z",
+      "value": "275 '[aw] SelfCare' issues in the window (all workers + orchestrator)",
+      "source": "issue search: in:title \"[aw] SelfCare\"",
+      "window": "2026-11-18..2026-12-18",
+      "snapshot": "2026-12-18T06:19Z",
       "uncertainty": "title search",
       "derived_from": "gh search"
     }
@@ -192,7 +203,7 @@ only all-failure days.
     "patterns": [
       "prevention"
     ],
-    "thesis": "In 31 days the SelfCare orchestrator woke 2,159 times and dispatched 20,808 worker runs to one live repository; when policy was unreadable (Dec 4–8) it dispatched nothing.",
+    "thesis": "Across 31 UTC dates the SelfCare orchestrator woke 2,121 times and recorded 21,025 worker runs to one live repository; when policy was unreadable (Dec 4–8) it dispatched nothing.",
     "structure": "aristotelian",
     "techniques": [
       "extended-metaphor",
@@ -200,28 +211,28 @@ only all-failure days.
     ],
     "beats": [
       {
-        "assertion": "2,159 runs in the window.",
+        "assertion": "2,121 runs in the window.",
         "evidence": [
           "orch-runs"
         ],
         "visual": "hub pulses every 20 min"
       },
       {
-        "assertion": "Sampled runs dispatch 12-13 workers.",
+        "assertion": "The window records 12.3 worker runs per successful orchestrator run, as an aggregate ratio.",
         "evidence": [
           "orch-dispatch"
         ],
         "visual": "packets fan out"
       },
       {
-        "assertion": "Cadence gates: most workers ~1,704 runs, gated ones 6-116.",
+        "assertion": "Cadence gates: most workers average 1,723 runs, gated ones 5-116.",
         "evidence": [
           "orch-cadence"
         ],
         "visual": "some spokes dim"
       },
       {
-        "assertion": "Unreadable policy stops dispatch: 450/470 failures at pre-activation; Dec 4–8 ran 0 workers.",
+        "assertion": "Unreadable policy stops dispatch: 393/410 failures stopped at pre-activation; Dec 4–8 ran 0 workers.",
         "evidence": [
           "orch-failclosed"
         ],
@@ -230,8 +241,8 @@ only all-failure days.
     ],
     "limits": [
       "Runs count dispatches, not finished work.",
-      "Per-run dispatch counts come from a 15-run sample; the window ratio (≈12.3) is an average.",
-      "Dec 11 is a partial day."
+      "The 12.3 worker-run ratio is a window-level average, not a per-run guarantee.",
+      "Dec 18 is a partial day."
     ]
   },
   "layout": "Router / hub fan-out: clock and policy cards feed a read-only hub that fans packets to four measured cadence tiers; a daily ledger below shows the Dec 4–8 fail-closed hole.",
@@ -246,7 +257,7 @@ only all-failure days.
   "visualization": {
     "takeaway": "One read-only hub, gated by policy, fans out to 22 workers on one repository and stops completely when policy cannot be read.",
     "audience": "Engineers and platform leads who know GitHub Actions but not CAO's control plane.",
-    "data": "Measured counts: 2,159 orchestrator runs (31 daily OK/KO pairs), 4 cadence tiers of worker runs (1,704 / 27–35 / 116 / 6), 470 failures by failed job; window 2026-11-11..2026-12-11",
+    "data": "Measured counts: 2,121 orchestrator runs (31 daily OK/KO pairs), 4 cadence tiers of worker runs (1,723 / 26–34 / 116 / 5), 410 failures by failed job; window 2026-11-18..2026-12-18 (Dec 18 partial)",
     "intent": [
       "flow",
       "comparison"
@@ -407,9 +418,9 @@ only all-failure days.
     "tests": {
       "removal": "Without the switchboard framing the slide is still policy → hub → tiers with measured runs and the outage ledger; story holds. Pass.",
       "substitution": "The fail-closed ledger and single live target are specific to SelfCare's cao.json policy; would not transfer unchanged. Pass.",
-      "causality": "'Policy unreadable → 0 workers dispatched' is supported: 450/470 failures at pre_activation and 0 worker runs repo-wide Dec 4–8. Pass.",
+      "causality": "'Policy unreadable → 0 workers dispatched' is supported: 352 failed pre_activation runs and 0 worker runs repo-wide Dec 4–8. Pass.",
       "diversity": "Band neighbours: activity (bar chart), pain points (guide board), roster (stepped timeline); this is the band's only flow-diagram. Pass.",
-      "encoding": "Tier bars use length from zero (runs/1,704 × 260px, min 3px); ledger bars up/down from a shared baseline. Pass."
+      "encoding": "Tier bars use length from zero via CracktroPlot.linear; ledger bars up/down from a shared baseline and use a shared daily-count scale. Pass."
     }
   }
 }

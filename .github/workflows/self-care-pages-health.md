@@ -5,28 +5,6 @@ intent: Keep one current synthetic demo UI health report for every view, with ac
 on:
   bots: ["github-actions[bot]", "cao-githubnext-gh-aw-cao-write[bot]"]
   workflow_dispatch:
-    inputs:
-      target_repo:
-        required: true
-        type: string
-      safe_output_repo:
-        required: true
-        type: string
-      max_repos:
-        type: number
-      rollout_percent:
-        type: number
-      safe_output_mode:
-        required: true
-        type: string
-      correlation_id:
-        type: string
-      central_repo:
-        type: string
-      control_plane_run_url:
-        type: string
-      batch_label:
-        type: string
   skip-if-match: 'is:pr is:open "gh-aw-workflow-id: self-care-pages-health" in:body'
   permissions:
     contents: read
@@ -38,15 +16,13 @@ checkout:
   current: true
 
 env:
-  GH_AW_SAFE_OUTPUT_MODE: ${{ inputs.safe_output_mode || 'review' }}
-  REVIEW_OUTPUT_REPO: ${{ inputs.safe_output_repo || github.repository }}
-  SAFE_OUTPUT_REPO: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}
-  TARGET_REPO: ${{ inputs.target_repo || '' }}
+  SAFE_OUTPUT_REPO: ${{ github.repository }}
+  TARGET_REPO: ${{ github.repository }}
 
 jobs:
   pre-activation:
     outputs:
-      cao_authorized: ${{ steps.cao_admission.outputs.authorized == 'true' && steps.cao_precompute.outputs.authorized == 'true' }}
+      cao_authorized: ${{ steps.cao_admission.outputs.authorized == 'true' && steps.cao_precompute.outputs.authorized == 'true' && steps.cao_precompute.outputs.safe_output_mode == 'live' }}
       cao_reason: ${{ steps.cao_precompute.outputs.reason || steps.cao_admission.outputs.reason }}
 
 if: needs.pre_activation.outputs.cao_authorized == 'true'
@@ -58,7 +34,7 @@ imports:
       role: worker
       worker: pages-health
       self_campaign: true
-      read_repository: ${{ inputs.target_repo }}
+      read_repository: ${{ github.repository }}
       read_actions: read
       read_contents: read
       read_pull_requests: read
@@ -75,12 +51,11 @@ max-ai-credits: 400
 max-daily-ai-credits: -1
 timeout-minutes: 120
 tracker-id: self-care-pages-health
-run-name: "SelfCare Pages health · ${{ inputs.target_repo }} · ${{ inputs.safe_output_mode || 'review' }}"
 
 concurrency:
-  group: "${{ github.workflow }}-${{ inputs.target_repo }}"
+  group: "${{ github.workflow }}"
   job-discriminator: ${{ github.run_id }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 runtimes:
   node:
@@ -96,6 +71,10 @@ network:
     - githubnext.github.io
 
 tools:
+  work-queue:
+    require-assignment: true
+    worker: true
+    allow-submit: false
   github:
     mode: gh-proxy
     min-integrity: approved
@@ -107,7 +86,7 @@ safe-outputs:
   allowed-domains:
     - githubnext.github.io
   create-pull-request:
-    target-repo: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}
+    target-repo: ${{ github.repository }}
     title-prefix: "[self-care:pages-health] "
     labels: [self-care, self-care:pages-health]
     draft: true
@@ -133,19 +112,15 @@ safe-outputs:
 
 pre-agent-steps:
   - name: Install dashboard dependencies
-    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
     run: timeout 10m npm ci --prefix dashboard/site --ignore-scripts
   - name: Cache Chromium
-    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
     uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
     with:
       path: ~/.cache/ms-playwright
       key: ${{ runner.os }}-${{ runner.arch }}-playwright-${{ hashFiles('dashboard/site/package-lock.json') }}-chromium
   - name: Install Chromium
-    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
     run: timeout 10m npm exec --prefix dashboard/site -- playwright install --with-deps chromium
   - name: Collect deployed Pages health evidence
-    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
     env:
       PAGES_HEALTH_URL: https://githubnext.github.io/gh-cao/cao/
       PAGES_HEALTH_OUTPUT_DIR: ${{ github.workspace }}/self-care-pages-health-evidence
@@ -188,8 +163,7 @@ Use `###` headings only and include:
 - `<details><summary><b>Performance by profile and page</b></summary>...</details>` with every Lighthouse score and metric;
 - `<details><summary><b>Browser errors and coverage</b></summary>...</details>` with every error, visited view, and incomplete check;
 - `<details><summary><b>Audit notes</b></summary>...</details>` with methodology, collector status, limitations, and artifact name;
-- when the action can be delegated safely, `<details><summary><b>Agent prompt</b></summary>...</details>` containing one imperative implementation prompt for the highest-priority quick win;
-- `### Control Plane` with correlation ID `${{ inputs.correlation_id }}`, central repository `${{ inputs.central_repo }}`, and control plane run `${{ inputs.control_plane_run_url }}`; and
+- when the action can be delegated safely, `<details><summary><b>Agent prompt</b></summary>...</details>` containing one imperative implementation prompt for the highest-priority quick win; and
 - no more than three relevant references, including the deployed site and this workflow run.
 
 Fix only the selected quick wins, keep the change set small, add or update focused behavioral coverage when relevant, and do not finish without exactly one PR or one explicit `noop`.

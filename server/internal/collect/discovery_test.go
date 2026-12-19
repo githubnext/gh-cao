@@ -141,6 +141,39 @@ func TestRepositoryListRefreshHonorsLeaseAndCancellation(t *testing.T) {
 	}
 }
 
+func TestRepositoryListRefreshFailureDegradesIngestionHealth(t *testing.T) {
+	d, _, client := repositoryDiscovery(t)
+	client.err = errors.New("GitHub unavailable")
+	ctx, cancel := context.WithCancel(t.Context())
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		d.Run(ctx)
+	}()
+	defer func() {
+		cancel()
+		<-done
+	}()
+	deadline := time.After(5 * time.Second)
+	for {
+		_, events, err := d.Queue.Metrics.IngestionHealth(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if events["lastFailureAt"] != "" {
+			if events["lastFailureCode"] != "collection" {
+				t.Fatalf("failure code = %q, want collection", events["lastFailureCode"])
+			}
+			return
+		}
+		select {
+		case <-deadline:
+			t.Fatal("failed repository discovery did not record an ingestion health failure")
+		case <-time.After(5 * time.Millisecond):
+		}
+	}
+}
+
 func TestRepositoryListRefreshPersistsAcrossRestart(t *testing.T) {
 	for _, backend := range []string{"redis", "postgres"} {
 		t.Run(backend, func(t *testing.T) {

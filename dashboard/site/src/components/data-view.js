@@ -986,7 +986,9 @@ function renderTableView(context) {
       : [],
     filterLabel: interactive ? `Filter ${title}` : undefined,
     filterId: typeof view.id === 'string' ? view.id : `${pageId}-table`,
-    filterFields: columns.flatMap((column, columnIndex) => (
+    // A static table exposes no filter controls (DLS-VIEW-028); facet selects
+    // would render but stay unbound because only interactive tables enable filtering.
+    filterFields: view.controls === 'static' ? [] : columns.flatMap((column, columnIndex) => (
       column.filter !== false && ['nominal', 'ordinal'].includes(String(column.type))
         ? [{
             key: typeof column.as === 'string' ? column.as : column.field,

@@ -1147,6 +1147,23 @@ describe('data view renderer', () => {
     expect(rendered?.textContent).toContain('queued');
   });
 
+  it('renders no inert facet selects for static tables', () => {
+    const render = (/** @type {'static' | 'interactive'} */ controls) => renderDataView('table', {
+      pageId: 'workflow-runs', title: 'Runs',
+      view: {
+        mark: 'table', controls,
+        encoding: { columns: [{ field: 'run' }, { field: 'status', type: 'nominal', display: 'status' }] }
+      },
+      sourceName: 'workflow-runs', rows: [{ run: '1', status: 'success' }, { run: '2', status: 'failure' }], metadata,
+      contextDetails: [], headingTag: 'h3',
+      prepareTableRows: (rows) => rows, buildChartPoints: () => [], prepareChartPoints: () => [], toText: String
+    });
+    const staticTable = render('static');
+    expect(staticTable?.querySelector('select')).toBeNull();
+    expect(staticTable?.querySelectorAll('tbody tr')).toHaveLength(2);
+    expect(render('interactive')?.querySelector('select[data-table-facet="status"]')).not.toBeNull();
+  });
+
   it('keeps a view description accessible without an automatic explanation button', () => {
     const rendered = renderDataView('table', {
       pageId: 'workflow-runs',

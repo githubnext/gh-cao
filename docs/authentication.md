@@ -91,9 +91,10 @@ They are revoked after precompute, including on failure. Credentials stay in
 Actions execution wiring, never in `cao.json`, dispatch inputs or artifacts.
 For App-auth orchestrators, the later agent read token is scoped to the exact
 `candidate_repositories` in precompute; workers remain scoped to their single
-dispatched target. Empty candidate sets skip App-token creation; because one
-installation token can cover only one owner, a mixed-owner candidate batch
-fails closed instead of minting a partial token.
+dispatched target. An empty App-auth batch with GitHub tools enabled records
+a no-op before starting the agent, even when fallback tokens are configured.
+Because one installation token can cover only one owner, a mixed-owner
+candidate batch fails closed instead of minting a partial token.
 
 Owner-wide discovery is not supported by this pre-activation credential path.
 Provide an explicit in-scope `target_repo` or commit exact enrollment. A
@@ -116,6 +117,16 @@ fall through to a PAT or workflow token. In `pat` mode, one read token covers
 the control repository and every selected target under the same owner.
 One independent write token covers approved same-owner safe-output destinations.
 Missing PAT secrets and cross-owner targets fail closed before activation.
+Whenever a read or safe-output PAT is selected, admission requires the
+requested target and safe-output repositories to belong to the control
+repository's owner, and inventory rejects any cross-owner repository it would
+read. A policy may still list other owners for App-authenticated runs.
+Both explicit PAT mode and the unset-mode legacy PAT fallback require the
+`github_pat_` fine-grained token prefix; classic (`ghp_`) and unrecognized
+tokens are rejected without logging their values. Fine-grained PATs have one
+GitHub resource owner; CAO's policy and destination checks retain that boundary.
+Actions evaluates the write-token format as a boolean; the write PAT itself
+remains confined to safe-output jobs.
 Multi-org access is supported only by GitHub Apps; explicit target dispatch
 does not bypass this restriction. Unset mode retains legacy precedence,
 selecting one profile before making requests; a partially configured App fails
@@ -136,8 +147,8 @@ does not alone prove absent installation membership.
 
 ### Recover from `pat-owner-unsupported`
 
-The selected PAT scope crosses the control repository's owner. This is a
-credential-configuration failure, not a policy denial. Reducing `max_repos`,
+The repositories selected for a PAT run cross the control repository's owner.
+Admission or precompute denies the run. Reducing `max_repos`,
 selecting one cross-owner target or retrying cannot repair it.
 
 Configure approved GitHub Apps with installation access to the whole enrolled
@@ -202,10 +213,11 @@ authority. GitHub App setup
 writes `app` as soon as the read App credentials and selected-repository
 installations are verified, so Activity can run while write-App setup is still
 in progress. PAT setup writes `pat` only after the complete selected profile is
-stored. In `pat` mode, read operations and
-cross-repository safe outputs use the current owner's separate read/write
-pair and do not fall through to App credentials or legacy PAT
-secrets. Orchestrator safe outputs targeting the control repository use its
+stored. In `pat` mode, read operations and cross-repository safe outputs use
+the control repository owner's separate fine-grained read/write pair and do
+not fall through to App credentials or legacy PAT secrets. The empty legacy
+mode follows the same fine-grained token and same-owner restrictions.
+Orchestrator safe outputs targeting the control repository use its
 permission-scoped `GITHUB_TOKEN` to avoid consuming a user's PAT rate limit.
 Missing PAT secrets and cross-owner targets fail closed. In
 `app` mode, missing App IDs, private keys, installations, or repository grants
@@ -420,8 +432,15 @@ Before offering a PAT fallback, verify all of these conditions:
 
 1. The user can select the target organization as the PAT resource owner and already has the required access to every enrolled repository.
 2. Organization and enterprise policy permits fine-grained PATs, and any required organization approval can be obtained before the first run.
-3. Each token covers repositories from exactly one resource owner. A multi-owner control plane requires a separate read token and, when writes are approved, a separate write token for every represented owner.
-4. Every endpoint required by the installed campaign supports the chosen token. Check endpoint-specific requirements: for example, [creating a check run](https://docs.github.com/en/rest/checks/runs#create-a-check-run) requires a GitHub App, while reading checks is a different operation. Do not substitute a classic PAT to work around an endpoint gap.
+3. Create the read/write pair for the control repository's owner. PAT-authenticated
+   runs can target and read repositories and route safe outputs only within that
+   owner, even if `allowed-owners` includes others; cross-owner runs require GitHub
+   App authentication.
+4. Every endpoint required by the installed campaign supports the chosen token.
+   Check endpoint-specific requirements: for example, [creating a check run](https://docs.github.com/en/rest/checks/runs#create-a-check-run) requires a GitHub App, while reading checks is a different operation. CAO accepts only
+   fine-grained PATs with the `github_pat_` prefix; classic and unrecognized
+   token formats fail closed. Do not substitute a classic PAT to work around an
+   endpoint gap.
 5. The PAT can be limited to the exact enrolled repositories, campaign-required permissions, and an explicit expiration and rotation owner.
 
 If any condition fails, stop and recommend obtaining a GitHub App installation, narrowing or splitting the scope, or involving an organization owner. Do not present a PAT as an access bypass.
@@ -441,7 +460,7 @@ Keep this profile within these boundaries:
 - use `review` mode and keep safe outputs in the current control repository;
 - keep target owners allowlisted and all repository and dispatch caps in force;
 - treat unavailable cross-repository API data, including Actions logs or security data, as incomplete rather than weakening the requested analysis;
-- configure an App or PAT for private or internal targets, an alternate review repository, or any `live` cross-repository write.
+- configure an App or eligible fine-grained PAT for private targets, and use an App when internal-repository access or a required API is unsupported by the host's PAT implementation; also configure an App or PAT for an alternate review repository or any `live` cross-repository write.
 
 The workflow token is scoped to the repository containing the workflow. Public checkout does not grant target-repository write access, and a public repository's visibility does not expand the token's Actions, security, issue, or pull-request permissions. If a worker cannot read required target evidence with the available token, it must report incomplete and produce no speculative result.
 
