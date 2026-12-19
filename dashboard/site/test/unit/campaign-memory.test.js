@@ -470,6 +470,50 @@ describe('campaign repository memory', () => {
     expect(memoryApi.listAll).toHaveBeenCalledTimes(1);
   });
 
+  it('says no memory is published instead of asking to select a file when no campaign has files', async () => {
+    /** @param {unknown[]} manifests */
+    const render = (manifests) => {
+      memoryApi.listAll.mockResolvedValue(manifests);
+      const rendered = renderAllCampaignMemory({
+        pageId: 'memory',
+        title: 'Campaign memory',
+        sourceNames: ['campaign-memory-campaigns'],
+        sources: {
+          'campaign-memory-campaigns': {
+            source: 'campaign-memory-campaigns',
+            rows: [
+              { campaign: 'one', 'campaign-name': 'One' },
+              { campaign: 'two', 'campaign-name': 'Two' },
+            ],
+            metadata: {
+              'source-id': 'campaign-memory-test',
+              'source-kind': 'fixture',
+              'as-of': '2026-09-26T00:00:00Z',
+              'retrieved-at': '2026-09-26T00:00:00Z',
+              completeness: 'complete',
+              freshness: 'fresh',
+              availability: 'available',
+            },
+          },
+        },
+        contextDetails: [],
+        headingTag: 'h3',
+      });
+      document.body.replaceChildren(rendered);
+      return rendered;
+    };
+
+    const none = render([null, { branch: 'memory/two', commit: 'a'.repeat(40), files: [], omitted: {} }]);
+    await vi.waitFor(() => expect(none.querySelectorAll('.cao-memory-campaign-disabled')).toHaveLength(2));
+    expect(none.querySelector('.cao-memory-file-content')?.textContent)
+      .toBe('No repository memory files have been published for any campaign.');
+
+    const failed = render([null, { error: new Error('boom') }]);
+    await vi.waitFor(() => expect(failed.querySelectorAll('.cao-memory-campaign-disabled')).toHaveLength(1));
+    expect(failed.querySelector('.cao-memory-file-content')?.textContent)
+      .toBe('Select a memory file to view it.');
+  });
+
   it('restores the campaign browser instead of an empty mobile file pane', async () => {
     window.history.replaceState({ caoMemoryViewer: 'all-campaigns', baseline: true }, '', window.location.href);
     memoryApi.listAll.mockResolvedValue([{
