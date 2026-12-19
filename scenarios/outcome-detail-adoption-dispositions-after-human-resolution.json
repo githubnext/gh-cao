@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "outcome-detail-adoption-dispositions-after-human-resolution",
+  "area": "outcome-detail",
+  "task": "From a workflow Reports tab open published issue and PR safe outputs, read Outcome detail adoption/survival, and the Issues page Open and closed panel after humans resolved some of them",
+  "persona": "Engineering manager checking whether agent-authored issues and pull requests were accepted or rejected",
+  "expected": "Some retained outputs show human resolution (accepted completed, rejected not planned, merged PRs) while the rest stay pending, as in real repositories",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "outcome-detail-route-resolved-outputs",
+    "path": "workflow-reports-tab-to-outcome-detail-and-issues-page",
+    "data_condition": "mixed-open-closed-dispositions"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "outcome-detail-reports-route-drilldown",
+  "status": "active",
+  "created_run_id": "50454520344",
+  "runs": [
+    {
+      "run_id": "50454520344",
+      "source_sha": "c5fc091c566fdabb14500b277372fa24a267e61e",
+      "evaluated_at": "2026-12-19-06-55-00",
+      "outcome": "fixed",
+      "note": "Simulator gap: all outputs were open so adoption was always pending; deterministic human dispositions added; after fix 3 accepted/3 rejected/8 pending and Issues panel shows closed reasons; lifecycle refresh needs the 2h repair interval (verified with 2m); no error spans."
+    }
+  ]
+}
