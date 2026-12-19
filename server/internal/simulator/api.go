@@ -252,6 +252,11 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 						return
 					}
 				}
+				if parts[2] == "actions" && len(parts) >= 4 && parts[3] == "workflows" && (len(parts) == 4 || (len(parts) == 5 && parts[4] == "")) {
+					setRateHeaders(writer, rate)
+					scenario.serveHistoryWorkflowList(writer, request, name)
+					return
+				}
 				if len(parts) >= 5 && parts[2] == "actions" && parts[3] == "workflows" {
 					setRateHeaders(writer, rate)
 					switch {
