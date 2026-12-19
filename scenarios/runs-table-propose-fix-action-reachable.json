@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-17-13-45-00",
       "outcome": "fixed",
       "note": "Sticky table-filter row covered the Propose fix button (click intercepted); raised action z-index and reserved filter padding; verified after restart; unit test added."
+    },
+    {
+      "run_id": "50445677657",
+      "source_sha": "c5fc091c566fdabb14500b277372fa24a267e61e",
+      "evaluated_at": "2026-12-19-05-20-00",
+      "outcome": "pass",
+      "note": "Replay: Propose fix button clickable in table view and opens preview; fix held; no error spans."
     }
   ]
 }

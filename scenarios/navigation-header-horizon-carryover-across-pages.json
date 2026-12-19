@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "navigation-header-horizon-carryover-across-pages",
+  "area": "navigation",
+  "task": "Set the header time window to 24h on Runs, then open Cost, Firewall, MCPs, Skills, Issues, Models & Agents, Model routing, Repositories and Workflows and check each page keeps the window and narrows its data",
+  "persona": "SRE narrowing the whole dashboard to the last day during an incident",
+  "expected": "Header horizon persists across pages, every page narrows to 24h evidence and page titles do not contradict the window",
+  "dimensions": {
+    "time_window": "header-24h-carryover",
+    "entity": "header-horizon-state",
+    "path": "runs-then-nine-pages-via-sidebar",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "cost-repository-window-carryover-to-repository-detail",
+  "status": "active",
+  "created_run_id": "50445677657",
+  "runs": [
+    {
+      "run_id": "50445677657",
+      "source_sha": "c5fc091c566fdabb14500b277372fa24a267e61e",
+      "evaluated_at": "2026-12-19-05-20-00",
+      "outcome": "blocked",
+      "note": "Horizon persisted; table 12 = source 12 in 24h; Runs heading stays static \"Runs in the last week\" at 24h (dashboard-fragments/inventory.json, outside allowed-files); extension/update 404 console noise by design; no error spans."
+    }
+  ]
+}
