@@ -1,0 +1,13 @@
+{
+  "id": "releases-pagination",
+  "kind": "api-surface",
+  "run_id": "50476331724",
+  "outcome": "proposed",
+  "notes": "Seeded release history (own PCG stream): clamped log-normal count (median 180), log-normal gaps (median 0.9d), rc candidates; latest stable fixture unchanged. Structural priors, not mined. releases/tags/{tag} now resolves listed tags.",
+  "history": [
+    {
+      "run_id": "50476331724",
+      "outcome": "proposed"
+    }
+  ]
+}

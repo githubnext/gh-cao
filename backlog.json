@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "50425513248",
+  "run_id": "50476331724",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "Run 50425513248: realism; fitted per-session firewall-denied egress (29 sessions, one upstream, 2026-12-18). Next run should be api-surface.",
+  "last_kind": "api-surface",
+  "notes": "Run 50476331724: api-surface releases-pagination (structural fixture, no mined data; logs had 4 runs, no new distribution). Next run should be realism (revision-group-tail-cohorts / uas-fresh-input-warm-workloads).",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -433,19 +433,22 @@
       "id": "release-by-tag",
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/releases/tags/{tag}",
-      "status": "in-progress",
+      "status": "done",
       "priority": 50,
       "evidence": "No specific release lookup by tag.",
-      "pr": "[simulator-realism] Simulate release lookup by tag"
+      "pr": "[simulator-realism] Simulate release lookup by tag",
+      "outcome": "merged"
     },
     {
       "id": "releases-pagination",
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/releases",
-      "status": "todo",
+      "status": "in-progress",
       "priority": 50,
       "evidence": "Fixed upstream stable release or empty list; no size/page/channel variation.",
-      "pr": null
+      "pr": "[simulator-realism] Paginate and revalidate the synthetic gh-aw release list",
+      "run_id": "50476331724",
+      "outcome": "proposed"
     },
     {
       "id": "repository-commit-refs",
