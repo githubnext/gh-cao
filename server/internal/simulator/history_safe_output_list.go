@@ -1,17 +1,20 @@
 package simulator
 
 import (
+	"cmp"
 	"container/heap"
 	"context"
 	"encoding/json"
 	"iter"
 	"net/http"
 	"net/url"
+	"slices"
 	"time"
 )
 
-// List only publications present in the historical UAS generator. The
-// simulator does not model ordinary issues and PRs, PRs-as-issues, or later closures.
+// List only publications present in the historical UAS generator, filtered by
+// their deterministic disposition. The simulator does not model ordinary
+// issues and PRs or PRs-as-issues.
 func (s Scenario) serveHistorySafeOutputList(writer http.ResponseWriter, request *http.Request, repository, category string) {
 	writer.Header().Set("Content-Type", "application/json")
 	index, exists := s.repositoryIndex(repository)
@@ -39,21 +42,32 @@ func (s Scenario) serveHistorySafeOutputList(writer http.ResponseWriter, request
 		return
 	}
 	objects := make([]map[string]any, 0, end-start)
-	if query.Get("state") != "closed" && start < end {
+	state := query.Get("state")
+	if start < end {
 		kind := historySafeOutputKindForCategory(category)
 		direction := query.Get("direction")
 		// For pull requests GitHub defaults to ascending when sort is not created.
 		if category == "pulls" && direction == "" && query.Get("sort") == "updated" {
 			direction = "asc"
 		}
+		publications := s.historyPublications(request.Context(), index, repository, kind, direction != "asc")
+		if query.Get("sort") == "updated" {
+			// A disposition updates the object after publication, so the
+			// creation-ordered stream cannot page by update time.
+			publications = historyPublicationsByUpdate(publications, direction != "asc")
+		}
 		position := 0
-		for publication := range s.historyPublications(request.Context(), index, repository, kind, direction != "asc") {
+		for publication := range publications {
+			if (state == "open" || state == "") && publication.disposition != nil ||
+				state == "closed" && publication.disposition == nil {
+				continue
+			}
 			if position == end {
 				historyLink(writer, request, page)
 				break
 			}
 			if position >= start {
-				objects = append(objects, historySafeOutputObject(repository, category, kind, publication.number, publication.publishedAt))
+				objects = append(objects, historySafeOutputObject(repository, category, kind, publication.number, publication.publishedAt, publication.disposition))
 			}
 			position++
 		}
@@ -99,6 +113,7 @@ func validHistorySafeOutputQuery(query url.Values) bool {
 type historyPublication struct {
 	number      int64
 	publishedAt time.Time
+	disposition *historyDisposition
 }
 
 // Visit runs in creation order (forward or backward), retaining only
@@ -135,11 +150,41 @@ func (s Scenario) historyPublications(ctx context.Context, index int, repository
 			}
 			if historySafeOutputKind(run, s.Seed) == kind {
 				publishedAt := historySafeOutputTime(repository, run, s.Seed, kind)
-				heap.Push(pending, historyPublication{run.ID, publishedAt})
+				heap.Push(pending, historyPublication{run.ID, publishedAt, s.historySafeOutputDisposition(run, kind, publishedAt)})
 			}
 		}
 		for pending.Len() > 0 && ctx.Err() == nil {
 			if !yield(heap.Pop(pending).(historyPublication)) {
+				return
+			}
+		}
+	}
+}
+
+func (p historyPublication) updatedAt() time.Time {
+	if p.disposition != nil {
+		return p.disposition.at
+	}
+	return p.publishedAt
+}
+
+func historyPublicationsByUpdate(source iter.Seq[historyPublication], newestFirst bool) iter.Seq[historyPublication] {
+	return func(yield func(historyPublication) bool) {
+		var all []historyPublication
+		for publication := range source {
+			all = append(all, publication)
+		}
+		slices.SortStableFunc(all, func(a, b historyPublication) int {
+			order := a.updatedAt().Compare(b.updatedAt())
+			if order == 0 {
+				order = cmp.Compare(a.number, b.number)
+			} else if newestFirst {
+				order = -order
+			}
+			return order
+		})
+		for _, publication := range all {
+			if !yield(publication) {
 				return
 			}
 		}

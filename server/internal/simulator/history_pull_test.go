@@ -142,7 +142,8 @@ func TestHistoryPullReadbackDistribution(t *testing.T) {
 				published++
 				var pull mining.Object
 				if res.Code == want && json.Unmarshal(res.Body.Bytes(), &pull) == nil &&
-					pull.Number == run.ID && pull.URL == fmt.Sprintf("https://github.com/%s/pull/%d", name, run.ID) && pull.State == "open" {
+					pull.Number == run.ID && pull.URL == fmt.Sprintf("https://github.com/%s/pull/%d", name, run.ID) &&
+					(pull.State == "open" && !pull.Merged || pull.State == "closed" && pull.Merged) {
 					matched++
 				}
 			}
