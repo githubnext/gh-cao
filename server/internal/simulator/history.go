@@ -212,11 +212,6 @@ func (s Scenario) historyResponse(writer http.ResponseWriter, request *http.Requ
 			return nil, true, err
 		}
 		return historyWorkflowContent(index), true, nil
-	case "actions/workflows":
-		if _, err := s.historyRepository(name); err != nil {
-			return nil, true, err
-		}
-		return map[string]any{"total_count": 1, "workflows": []any{historyWorkflowMetadata()}}, true, nil
 	}
 	return nil, false, nil
 }
@@ -387,6 +382,63 @@ func historyWorkflowMetadata() map[string]any {
 	return map[string]any{"id": historyWorkflowID, "name": historyWorkflowName, "path": historyWorkflowPath, "state": "active"}
 }
 
+// historyWorkflowRepresentation is the registry workflow with the GitHub-shaped
+// links shared by the list and detail routes.
+func historyWorkflowRepresentation(repository string) map[string]any {
+	metadata := historyWorkflowMetadata()
+	metadata["url"] = fmt.Sprintf("https://api.github.com/repos/%s/actions/workflows/%d", repository, historyWorkflowID)
+	metadata["html_url"] = "https://github.com/" + repository + "/blob/" + historyDefaultBranch + "/" + historyWorkflowPath
+	return metadata
+}
+
+// serveHistoryWorkflowList pages the repository's workflow registry the way
+// the native collector reads it (per_page=100&page=N). History models a single
+// lock workflow, so later pages are empty rather than repeating it. Responses
+// carry total_count, a strong ETag with 304 revalidation, and scenario quota
+// and fault behavior from the shared middleware; no synthetic draws are made.
+func (s Scenario) serveHistoryWorkflowList(writer http.ResponseWriter, request *http.Request, repository string) {
+	writer.Header().Set("Content-Type", "application/json")
+	if s.History == nil {
+		writeNotFound(writer)
+		return
+	}
+	if _, ok := s.repositoryIndex(repository); !ok {
+		writeNotFound(writer)
+		return
+	}
+	if request.Method != http.MethodGet {
+		writer.Header().Set("Allow", http.MethodGet)
+		writeHistoryRunsError(writer, http.StatusMethodNotAllowed, "Method Not Allowed")
+		return
+	}
+	query, err := url.ParseQuery(request.URL.RawQuery)
+	if err != nil {
+		writeHistoryRunsError(writer, http.StatusBadRequest, "Invalid workflow list query")
+		return
+	}
+	for key, values := range query {
+		if (key != "page" && key != "per_page") || len(values) != 1 || values[0] == "" {
+			writeHistoryRunsError(writer, http.StatusBadRequest, "Invalid or unsupported workflow list query")
+			return
+		}
+	}
+	registry := []any{historyWorkflowRepresentation(repository)}
+	start, end, page, valid := historyPage(request, len(registry))
+	if !valid {
+		writeHistoryRunsError(writer, http.StatusBadRequest, "Invalid workflow pagination")
+		return
+	}
+	if end < len(registry) {
+		historyLink(writer, request, page)
+	}
+	body, err := json.Marshal(map[string]any{"total_count": len(registry), "workflows": registry[start:end]})
+	if err != nil {
+		writeHistoryRunsError(writer, http.StatusInternalServerError, "Invalid synthetic workflow list")
+		return
+	}
+	writeConditionalJSON(writer, request, body)
+}
+
 func (s Scenario) historyWorkflowRepository(repository, workflow string) (int, bool) {
 	if s.History == nil || (workflow != strconv.Itoa(historyWorkflowID) && workflow != path.Base(historyWorkflowPath)) {
 		return 0, false
@@ -405,10 +457,7 @@ func (s Scenario) serveHistoryWorkflowDetail(writer http.ResponseWriter, request
 		writeHistoryRunsError(writer, http.StatusMethodNotAllowed, "Method Not Allowed")
 		return
 	}
-	metadata := historyWorkflowMetadata()
-	metadata["url"] = fmt.Sprintf("https://api.github.com/repos/%s/actions/workflows/%d", repository, historyWorkflowID)
-	metadata["html_url"] = "https://github.com/" + repository + "/blob/" + historyDefaultBranch + "/" + historyWorkflowPath
-	body, err := json.Marshal(metadata)
+	body, err := json.Marshal(historyWorkflowRepresentation(repository))
 	if err != nil {
 		writeHistoryRunsError(writer, http.StatusInternalServerError, "Invalid synthetic workflow metadata")
 		return
