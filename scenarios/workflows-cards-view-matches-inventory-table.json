@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "workflows-inventory-latest-run-default",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "49000358231",
   "runs": [
     {
@@ -24,7 +24,7 @@
       "source_sha": "cd7607382c5ca20fd566173d99d996c81257de4f",
       "evaluated_at": "2026-12-12-17-10-00",
       "outcome": "pass",
-      "note": "6 cards match 6 table rows incl. latest run status and 3 never-run orchestrators; no error spans."
+      "note": "6 cards match 6 table rows incl. latest run status and 3 never-run orchestrators; no error spans. Retired: all-pass; covered by other active workflow inventory scenarios."
     }
   ]
 }

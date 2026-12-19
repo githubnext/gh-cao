@@ -74,6 +74,13 @@
       "evaluated_at": "2026-12-17-10-35-00",
       "outcome": "blocked",
       "note": "Replay: KPI 14 vs Issues page 13 (PR excluded, no note) persists; fragment outside allowed-files; one transient 503 from rate-limiter timeout under slow PostgreSQL commits (environment noise)."
+    },
+    {
+      "run_id": "50451212915",
+      "source_sha": "c5fc091c566fdabb14500b277372fa24a267e61e",
+      "evaluated_at": "2026-12-19-06-20-00",
+      "outcome": "blocked",
+      "note": "Replay: KPI 14 vs Issues page 13 (source $issues 14 rows, 1 PR) persists; fragment in dashboard/site/dashboard-fragments outside allowed-files; no error spans."
     }
   ]
 }

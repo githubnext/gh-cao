@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "audit-event-mobile-viewport-insights-vs-runs-tab",
+  "area": "audit-events",
+  "task": "At a phone viewport open the audit event for the Copilot agent session summary, read Observations by status on Insights, switch to the Runs tab and compare its result count",
+  "persona": "On-call engineer reviewing an audit event from a phone",
+  "expected": "Insights status counts equal the Related runs count with no horizontal overflow",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "audit-event-entity-route",
+    "path": "direct-hash-route-insights-to-runs-tab-mobile",
+    "data_condition": "mobile-viewport-390"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "audit-event-insights-runs-drilldown",
+  "status": "active",
+  "created_run_id": "50451212915",
+  "runs": [
+    {
+      "run_id": "50451212915",
+      "source_sha": "c5fc091c566fdabb14500b277372fa24a267e61e",
+      "evaluated_at": "2026-12-19-06-20-00",
+      "outcome": "pass",
+      "note": "84 completed observations = 84 related runs (28 per repo); no overflow at 390px; no error spans."
+    }
+  ]
+}
