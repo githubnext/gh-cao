@@ -29,6 +29,7 @@ import (
 
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/propagation"
 	semconv "go.opentelemetry.io/otel/semconv/v1.43.0"
@@ -1618,6 +1619,11 @@ func (a *App) query(response http.ResponseWriter, request *http.Request) {
 	}
 	result, status, err := a.executeQuery(ctx, input, a.adminAuthorized(request))
 	if err != nil {
+		if queryAbandoned(ctx) {
+			markQueryAbandoned(ctx, span)
+			response.WriteHeader(statusClientClosedRequest)
+			return
+		}
 		markQueryFailed(ctx, span, status)
 		writeQueryError(ctx, response, status, err)
 		return
@@ -1631,6 +1637,24 @@ func (a *App) query(response http.ResponseWriter, request *http.Request) {
 	span.SetAttributes(queryTelemetryAttributes(input, result)...)
 	span.SetStatus(codes.Ok, "")
 	writeJSON(response, http.StatusOK, result)
+}
+
+// statusClientClosedRequest is the conventional status for a request whose
+// client disconnected before the server answered. The dashboard aborts its
+// in-flight queries on every navigation, so these are routine, not failures.
+const statusClientClosedRequest = 499
+
+// queryAbandoned reports whether the client cancelled the request. A deadline
+// expiry is a server-side timeout and stays a failure.
+func queryAbandoned(ctx context.Context) bool {
+	return errors.Is(ctx.Err(), context.Canceled)
+}
+
+// markQueryAbandoned records an abandoned query without an error status, so
+// client navigation does not appear as a server failure in traces and logs.
+func markQueryAbandoned(ctx context.Context, span trace.Span) {
+	span.SetAttributes(attribute.String("cao_dashboard.query.outcome", "canceled"))
+	serverLog.PrintfContext(ctx, "query canceled by client")
 }
 
 // markQueryFailed reports every failed query execution as an OpenTelemetry

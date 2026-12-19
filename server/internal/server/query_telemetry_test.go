@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -90,4 +91,38 @@ func TestQueryFailuresMarkTheQuerySpanAsError(t *testing.T) {
 		t.Fatalf("query span lacks error.type: %+v", span.Attributes)
 	}
 	t.Fatal("query span was not exported")
+}
+
+func TestClientCancelledQueryIsNotAServerFailure(t *testing.T) {
+	exporter := installRateLimitTestTracer(t)
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	request := httptest.NewRequestWithContext(ctx, http.MethodPost, "/api/v1/query",
+		strings.NewReader(`{"sourceNames":["runs"]}`))
+	response := httptest.NewRecorder()
+	(&App{}).query(response, request)
+	if response.Code != statusClientClosedRequest {
+		t.Fatalf("status = %d, want %d", response.Code, statusClientClosedRequest)
+	}
+	span := findSpan(t, exporter.GetSpans(), telemetry.SpanQueryExecute)
+	if span.Status.Code == codes.Error {
+		t.Fatalf("client navigation marked the query span as an error: %+v", span.Status)
+	}
+	if got := spanAttributes(span.Attributes)["cao_dashboard.query.outcome"]; got != "canceled" {
+		t.Fatalf("query outcome = %v, want canceled", got)
+	}
+}
+
+func TestServerSideQueryFailureStaysAnErrorWithoutCancellation(t *testing.T) {
+	exporter := installRateLimitTestTracer(t)
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/v1/query",
+		strings.NewReader(`{"sourceNames":["runs"]}`))
+	response := httptest.NewRecorder()
+	(&App{}).query(response, request)
+	if response.Code != http.StatusServiceUnavailable {
+		t.Fatalf("status = %d, want 503", response.Code)
+	}
+	if span := findSpan(t, exporter.GetSpans(), telemetry.SpanQueryExecute); span.Status.Code != codes.Error {
+		t.Fatalf("unavailable data did not mark the query span as an error: %+v", span.Status)
+	}
 }
