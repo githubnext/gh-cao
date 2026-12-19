@@ -39,6 +39,13 @@
       "evaluated_at": "2026-12-19-16-45-00",
       "outcome": "blocked",
       "note": "Replay: no overflow at 390px, 13 issues but status 100% Unknown after cold start; same-hour restart does not re-admit hourly repair (dedupe key); scheduling redesign outside safe fix; no error spans."
+    },
+    {
+      "run_id": "50516862246",
+      "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
+      "evaluated_at": "2026-12-19-17-55-00",
+      "outcome": "blocked",
+      "note": "Replay: 390px no overflow, 13 issues, status 100% Unknown on cold start; lifecycle repair is hourly and only for outputs observed >24h ago (no webhooks in simulator); lifecycle_output rows all pending; no journey error spans; scheduling design outside safe fix."
     }
   ]
 }

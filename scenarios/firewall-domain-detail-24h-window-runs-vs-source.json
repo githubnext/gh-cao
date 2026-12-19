@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "firewall-domain-detail-24h-window-runs-vs-source",
+  "area": "firewall",
+  "task": "On Firewall narrow the horizon to 24h, read most blocked domains and the domains table, then open a domain Insights and Runs tab and compare with the direct firewall-observations source",
+  "persona": "Security engineer checking recent egress denials against domain evidence",
+  "expected": "Blocked totals, per-domain run counts and allowed totals at 24h match the direct source; the domain pages follow the 24h window",
+  "dimensions": {
+    "time_window": "24h",
+    "entity": "firewall-domain-detail",
+    "path": "firewall-horizon-24h-to-table-to-domain-insights-runs",
+    "data_condition": "default-simulator-direct-source-check"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "firewall-domain-runs-drilldown-default",
+  "status": "active",
+  "created_run_id": "50516862246",
+  "runs": [
+    {
+      "run_id": "50516862246",
+      "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
+      "evaluated_at": "2026-12-19-17-55-00",
+      "outcome": "pass",
+      "note": "24h blocked 3, table runs/allowed/blocked match source; domain Related runs lists per-observation rows by design (domain-run-records); title link label Open #<domain> targets a run URL (fragment outside boundary); no journey error spans."
+    }
+  ]
+}
