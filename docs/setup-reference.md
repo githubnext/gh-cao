@@ -197,7 +197,7 @@ pauses and errors. A shared 500-point core API pass ceiling, counting only the p
 reserves at least 1000 points or 20% of core quota for other work.
 For example, `gh cao dashboard --repo OWNER/REPOSITORY --window 12h --duration 2h`
 narrows both. The default count is **200** per repository for each of the
-recent-run lookup and cached usage sample, not a promise of complete history.
+recent-run lookup and per-pass artifact acquisition, not a promise of complete history.
 Only agentic `.lock.yml` workflows are included, and runs that never executed
 (skipped activations, runs awaiting approval) are excluded. Acquisition budgets, API
 access, and artifact availability can leave evidence partial or unavailable;
