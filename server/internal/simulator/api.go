@@ -163,6 +163,12 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 					serveLatestRelease(writer, request, name, len(parts) == 4)
 					return
 				}
+				if len(parts) >= 5 && parts[2] == "releases" && parts[3] == "tags" {
+					setRateHeaders(writer, rate)
+					// The tag is the whole remaining decoded path: tag names may contain slashes.
+					serveReleaseByTag(writer, request, name, strings.Join(parts[4:], "/"))
+					return
+				}
 				if parts[2] == "commits" && (len(parts) == 3 || (len(parts) == 4 && parts[3] == "")) {
 					setRateHeaders(writer, rate)
 					scenario.serveHistoryCommitList(writer, request, name)
