@@ -163,6 +163,11 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 					scenario.serveReleaseList(writer, request)
 					return
 				}
+				if name == historyCompilerRepository && parts[2] == "tags" && (len(parts) == 3 || (len(parts) == 4 && parts[3] == "")) {
+					setRateHeaders(writer, rate)
+					scenario.serveTagList(writer, request)
+					return
+				}
 				if len(parts) >= 4 && parts[2] == "releases" && parts[3] == "latest" {
 					setRateHeaders(writer, rate)
 					serveLatestRelease(writer, request, name, len(parts) == 4)
@@ -548,8 +553,8 @@ func writeGitHubSuccess(writer http.ResponseWriter, request *http.Request, rate 
 	case strings.HasPrefix(request.URL.Path, "/repos/") && strings.Contains(request.URL.Path, "/git/"):
 		// Unimplemented Git data routes do not fall back to repository metadata.
 		writeNotFound(writer)
-	case strings.HasPrefix(request.URL.Path, "/repos/") && strings.HasSuffix(request.URL.Path, "/releases"):
-		// Simulated repositories publish no releases.
+	case strings.HasPrefix(request.URL.Path, "/repos/") && (strings.HasSuffix(request.URL.Path, "/releases") || strings.HasSuffix(request.URL.Path, "/tags")):
+		// Simulated repositories publish no releases or tags.
 		_ = json.NewEncoder(writer).Encode([]any{})
 	case strings.HasPrefix(request.URL.Path, "/repos/"):
 		parts := strings.Split(strings.Trim(request.URL.Path, "/"), "/")
