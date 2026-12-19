@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "model-routing-workflow-and-repository-filter-counts-match-runs",
+  "area": "model-routing",
+  "task": "On Model routing enter an exact Workflow and Repository in Routing scope and compare the How models were chosen run total with the Runs source for the same scope",
+  "persona": "FinOps engineer checking one repository's routed-model mix before changing its routing",
+  "expected": "Routing totals for the scoped repository equal the retained Runs for that repository; unscoped total equals Runs page weekly total",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "routing-workflow-repository-filter",
+    "path": "navigation-model-routing-scope-form",
+    "data_condition": "exact-path-filter-plus-single-repository"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "model-routing-repository-filter-empty-state",
+  "status": "active",
+  "created_run_id": "50523298971",
+  "runs": [
+    {
+      "run_id": "50523298971",
+      "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
+      "evaluated_at": "2026-12-19-18-50-00",
+      "outcome": "pass",
+      "note": "Repo scope 28 runs equals $runs 28; unscoped 84 equals Runs weekly total 84; Workflow field matches the workflow path only, so the repo:path id shown elsewhere gives an honest no-data state; no error spans."
+    }
+  ]
+}
