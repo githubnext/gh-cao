@@ -108,3 +108,57 @@ func requestRelease(t *testing.T, api *API, method, path, etag string) *httptest
 	api.ServeHTTP(res, req)
 	return res
 }
+
+func TestReleaseByTagReadAndRevalidation(t *testing.T) {
+	scenario := Scenario{Name: "release-by-tag", Seed: 42, Repositories: 1}
+	api := newReleaseTestAPI(t, scenario)
+	latest := requestRelease(t, api, http.MethodGet, testCompilerReleasesPath+"/latest", "")
+	path := testCompilerReleasesPath + "/tags/" + HistoryLatestCompiler
+	first := requestRelease(t, api, http.MethodGet, "/api/v3"+path, "")
+	if first.Code != http.StatusOK || first.Header().Get("Content-Type") != "application/json" ||
+		first.Header().Get("X-RateLimit-Resource") != "core" || !bytes.Equal(first.Body.Bytes(), latest.Body.Bytes()) ||
+		first.Header().Get("ETag") != latest.Header().Get("ETag") {
+		t.Fatalf("tag release must match the latest stable release: %d %v %s", first.Code, first.Header(), first.Body)
+	}
+	cached := requestRelease(t, newReleaseTestAPI(t, scenario), http.MethodGet, path, `"stale", `+first.Header().Get("ETag"))
+	if cached.Code != http.StatusNotModified || cached.Body.Len() != 0 || cached.Header().Get("ETag") != first.Header().Get("ETag") {
+		t.Fatalf("tag release revalidation: %d %v %s", cached.Code, cached.Header(), cached.Body)
+	}
+	// Unlike the stable tag, these must not fall through to repository metadata.
+	for _, absent := range []string{
+		testCompilerReleasesPath + "/tags/" + historyStaleCompiler,
+		testCompilerReleasesPath + "/tags/latest",
+		testCompilerReleasesPath + "/tags/" + HistoryLatestCompiler + "/child",
+		"/repos/simulator/repo-00001/releases/tags/" + HistoryLatestCompiler,
+		"/repos/simulator/missing/releases/tags/" + HistoryLatestCompiler,
+	} {
+		res := requestRelease(t, api, http.MethodGet, absent, "*")
+		if res.Code != http.StatusNotFound || res.Header().Get("ETag") != "" || res.Header().Get("Content-Type") != "application/json" ||
+			!bytes.Contains(res.Body.Bytes(), []byte(`"Not Found"`)) {
+			t.Errorf("%s: expected JSON 404 without ETag, got %d %v %s", absent, res.Code, res.Header(), res.Body)
+		}
+	}
+	denied := requestRelease(t, api, http.MethodDelete, path, "")
+	if denied.Code != http.StatusMethodNotAllowed || denied.Header().Get("Allow") != http.MethodGet || denied.Header().Get("ETag") != "" {
+		t.Fatalf("tag release is read-only: %d %v %s", denied.Code, denied.Header(), denied.Body)
+	}
+}
+
+func TestReleaseByTagUsesScenarioMiddleware(t *testing.T) {
+	api := newReleaseTestAPI(t, Scenario{Name: "release-tag-faults", Repositories: 1,
+		API:       []APIWindow{{From: "0s", To: "1h", Mode: "intermittent", FailEvery: 2, FailureRate: 0.00001}},
+		RateLimit: &APIRateLimit{Limit: 3, Window: "1h"}})
+	var tag string
+	for i, want := range []int{http.StatusOK, http.StatusServiceUnavailable, http.StatusNotModified, http.StatusForbidden} {
+		res := requestRelease(t, api, http.MethodGet, testCompilerReleasesPath+"/tags/"+HistoryLatestCompiler, tag)
+		if res.Code != want {
+			t.Fatalf("request %d: status %d, want %d: %s", i+1, res.Code, want, res.Body)
+		}
+		if i == 0 {
+			tag = res.Header().Get("ETag")
+		}
+	}
+	if stats := api.Stats(); stats != (APIStats{Requests: 4, Metered: 4, RateLimited: 1}) {
+		t.Fatalf("tag release did not use shared quota: %+v", stats)
+	}
+}
