@@ -53,6 +53,13 @@
       "evaluated_at": "2026-12-17-21-50-00",
       "outcome": "fixed",
       "note": "Replay: Backfill admitted 3 with 84 runs retained; fix held; no error spans."
+    },
+    {
+      "run_id": "50513661995",
+      "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
+      "evaluated_at": "2026-12-19-17-15-00",
+      "outcome": "pass",
+      "note": "Replay: Backfill admitted 3 with 84 runs retained once backfill settled; fix held; no error spans."
     }
   ]
 }

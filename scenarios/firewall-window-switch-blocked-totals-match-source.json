@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "firewall-window-switch-blocked-totals-match-source",
+  "area": "firewall",
+  "task": "On Firewall switch the time window from 1 week to 3 days, 24 hours and 1 hour and compare the Most blocked domains totals with the denied firewall events in the domains source",
+  "persona": "Security engineer checking how much egress was denied in the recent past",
+  "expected": "Blocked totals shrink with the window and equal the sum of denied request counts per domain within that window",
+  "dimensions": {
+    "time_window": "switch-1w-3d-24h-1h",
+    "entity": "firewall-blocked-domain-totals",
+    "path": "navigation-firewall-horizon-select",
+    "data_condition": "default-simulator-direct-source-check"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "firewall-blocked-egress-triage-default",
+  "status": "active",
+  "created_run_id": "50513661995",
+  "runs": [
+    {
+      "run_id": "50513661995",
+      "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
+      "evaluated_at": "2026-12-19-17-15-00",
+      "outcome": "pass",
+      "note": "Totals 27/9/3/3 for 1w/3d/24h/1h match denied request counts in $domains; no error spans."
+    }
+  ]
+}

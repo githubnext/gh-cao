@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "issues-safe-outputs-triage-default",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "48224449692",
   "runs": [
     {
