@@ -31,6 +31,7 @@ func requestHistoryPullList(t *testing.T, api *API, method, path, etag string, w
 type historyPullListRow struct {
 	Number    int64     `json:"number"`
 	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 }
 
 func decodeHistoryPullPage(t *testing.T, res *httptest.ResponseRecorder) []json.RawMessage {
@@ -90,7 +91,7 @@ func TestHistoryPullListPreservesPublicationPopulation(t *testing.T) {
 			return cmp.Compare(a.Number, b.Number)
 		})
 		position := 0
-		query := url.Values{"state": {"open"}, "sort": {"created"}, "per_page": {"17"}}
+		query := url.Values{"state": {"all"}, "sort": {"created"}, "per_page": {"17"}}
 		for page := 1; ; page++ {
 			pagePath := path + "?" + query.Encode()
 			res := get(pagePath)
@@ -139,15 +140,16 @@ func TestHistoryPullListPreservesPublicationPopulation(t *testing.T) {
 			first := decodeHistoryPullPage(t, get(path))
 			probe := decodeHistoryPullPage(t, get(path+"?per_page=1"))
 			oldest := decodeHistoryPullPage(t, get(path+"?state=all&sort=updated&per_page=1"))
+			leastRecent := slices.MinFunc(ordered, func(a, b historyPullListRow) int {
+				return cmp.Or(a.UpdatedAt.Compare(b.UpdatedAt), cmp.Compare(a.Number, b.Number))
+			})
 			if len(first) != 30 || len(probe) != 1 || !bytes.Equal(first[0], probe[0]) ||
-				len(oldest) != 1 || !bytes.Equal(oldest[0], detail[ordered[len(ordered)-1].Number]) {
+				len(oldest) != 1 || !bytes.Equal(oldest[0], detail[leastRecent.Number]) {
 				t.Fatal("wrong page size, permission probe, or updated-sort default direction")
 			}
-			for _, filter := range []string{"state=closed", "page=999&per_page=1"} {
-				res := get(path + "?" + filter)
-				if res.Body.String() != "[]" || res.Header().Get("Link") != "" {
-					t.Fatalf("expected an empty final page for %s: %s", filter, res.Body)
-				}
+			res := get(path + "?page=999&per_page=1")
+			if res.Body.String() != "[]" || res.Header().Get("Link") != "" {
+				t.Fatalf("expected an empty final page: %s", res.Body)
 			}
 		}
 	}
