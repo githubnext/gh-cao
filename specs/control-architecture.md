@@ -217,12 +217,6 @@ Precompute MUST recheck debug launch eligibility and record the debug actor,
 `launch_kind: manual-debug`, `safe_outputs_staged: true`, the actual control
 repository, and empty dispatcher correlation fields.
 
-A worker launched with a gh-aw work-queue assignment MUST belong to a self
-campaign and MUST NOT carry a dispatcher correlation ID, central repository, or
-originating-run URL. Admission and precompute MUST resolve its target to the
-control repository and its mode from the checked-in policy at the exact workflow
-SHA, and precompute MUST record `launch_kind: work-queue`.
-
 Debug applies only to the individually requested worker run. A campaign MUST
 NOT be configured, scheduled, enabled, or rolled out in debug mode. Debug MUST
 NOT be a persistent policy value, an orchestrator mode, or live mutation

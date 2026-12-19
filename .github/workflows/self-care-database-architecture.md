@@ -5,6 +5,28 @@ intent: Preserve an accurate, diagram-rich explanation of CAO data ownership, pr
 on:
   bots: ["github-actions[bot]", "cao-githubnext-gh-aw-cao-write[bot]"]
   workflow_dispatch:
+    inputs:
+      target_repo:
+        required: true
+        type: string
+      safe_output_repo:
+        required: true
+        type: string
+      max_repos:
+        type: number
+      rollout_percent:
+        type: number
+      safe_output_mode:
+        required: true
+        type: string
+      correlation_id:
+        type: string
+      central_repo:
+        type: string
+      control_plane_run_url:
+        type: string
+      batch_label:
+        type: string
   skip-if-match: 'is:pr is:open "gh-aw-workflow-id: self-care-database-architecture" in:body'
   permissions:
     contents: read
@@ -16,16 +38,18 @@ checkout:
   current: true
 
 env:
-  SAFE_OUTPUT_REPO: ${{ github.repository }}
-  TARGET_REPO: ${{ github.repository }}
+  GH_AW_SAFE_OUTPUT_MODE: ${{ inputs.safe_output_mode || 'review' }}
+  REVIEW_OUTPUT_REPO: ${{ inputs.safe_output_repo || github.repository }}
+  SAFE_OUTPUT_REPO: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}
+  TARGET_REPO: ${{ inputs.target_repo || '' }}
 
 jobs:
   pre-activation:
     outputs:
-      cao_authorized: ${{ steps.cao_admission.outputs.authorized == 'true' && steps.cao_precompute.outputs.authorized == 'true' && steps.cao_precompute.outputs.safe_output_mode == 'live' }}
+      cao_authorized: ${{ steps.cao_admission.outputs.authorized == 'true' && steps.cao_precompute.outputs.authorized == 'true' }}
       cao_reason: ${{ steps.cao_precompute.outputs.reason || steps.cao_admission.outputs.reason }}
 
-if: needs.pre_activation.outputs.cao_authorized == 'true'
+if: needs.pre_activation.outputs.cao_authorized == 'true' && inputs.target_repo == 'githubnext/gh-cao' && inputs.safe_output_mode == 'live'
 
 imports:
   - uses: shared/control.md
@@ -34,7 +58,7 @@ imports:
       role: worker
       worker: database-architecture
       self_campaign: true
-      read_repository: ${{ github.repository }}
+      read_repository: ${{ inputs.target_repo }}
       read_actions: read
       read_contents: read
       read_pull_requests: read
@@ -51,11 +75,12 @@ max-ai-credits: 400
 max-daily-ai-credits: -1
 timeout-minutes: 40
 tracker-id: self-care-database-architecture
+run-name: "SelfCare database architecture · ${{ inputs.target_repo }} · ${{ inputs.safe_output_mode || 'review' }}"
 
 concurrency:
-  group: "${{ github.workflow }}"
+  group: "${{ github.workflow }}-${{ inputs.target_repo }}"
   job-discriminator: ${{ github.run_id }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 runtimes:
   node:
@@ -63,10 +88,6 @@ runtimes:
 network:
   allowed: [defaults, github, node, playwright]
 tools:
-  work-queue:
-    require-assignment: true
-    worker: true
-    allow-submit: false
   github:
     mode: gh-proxy
     min-integrity: approved
@@ -75,7 +96,7 @@ tools:
 
 safe-outputs:
   create-pull-request:
-    target-repo: ${{ github.repository }}
+    target-repo: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}
     title-prefix: "[self-care:database-architecture] "
     labels: [self-care, self-care:database-architecture]
     draft: true
@@ -88,12 +109,14 @@ safe-outputs:
       - "docs/dashboard-data-architecture.md"
 pre-agent-steps:
   - name: Install documentation dependencies and pinned compiler
+    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
     run: |
       set -euo pipefail
       npm ci --ignore-scripts
       npm run install:gh-aw
       node_modules/.bin/playwright install --with-deps chromium
   - name: Validate documentation baseline
+    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
     run: npm run docs:build
 ---
 

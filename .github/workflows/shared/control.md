@@ -94,6 +94,76 @@ safe-outputs:
   staged: ${{ inputs.safe_output_mode == 'debug' }}
   activation-comments: ${{ inputs.safe_output_mode != 'debug' }}
   report-failure-as-issue: ${{ inputs.safe_output_mode != 'debug' }}
+  steps:
+    - name: Download CAO dispatcher precompute artifact
+      id: cao_dispatcher_precompute_download
+      if: ${{ github.job == 'safe_outputs' && env.CAO_ROLE == 'orchestrator' }}
+      continue-on-error: true
+      uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+      with:
+        name: cao-control-precompute
+        path: ${{ runner.temp }}/cao-dispatcher
+    - name: Emit control-plane dispatcher telemetry
+      if: ${{ always() && github.job == 'safe_outputs' && env.CAO_ROLE == 'orchestrator' && steps.cao_dispatcher_precompute_download.outcome == 'success' }}
+      continue-on-error: true
+      uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+      env:
+        GH_AW_AGENT_OUTPUT: ${{ steps.setup-agent-output-env.outputs.GH_AW_AGENT_OUTPUT }}
+      with:
+        script: |
+          const fs = require('fs');
+          const path = require('path');
+          const otlp = require(path.join(process.env.RUNNER_TEMP, 'gh-aw', 'actions', 'otlp.cjs'));
+
+          function count(value) {
+            const parsed = Number(value);
+            return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : 0;
+          }
+
+          const precompute = JSON.parse(fs.readFileSync(path.join(process.env.RUNNER_TEMP, 'cao-dispatcher', 'control-precompute.json'), 'utf8'));
+          if (precompute.control_role !== 'orchestrator') {
+            throw new Error('Dispatcher telemetry requires orchestrator precompute evidence');
+          }
+
+          const output = JSON.parse(fs.readFileSync(process.env.GH_AW_AGENT_OUTPUT, 'utf8'));
+          if (!Array.isArray(output.items)) {
+            throw new Error('Dispatcher telemetry requires normalized safe-output items');
+          }
+          const items = output.items;
+          const dispatches = items.filter(item => item?.type === 'dispatch_workflow');
+          const incompleteCount = items.filter(item => item?.type === 'report_incomplete').length;
+          const noopCount = items.filter(item => item?.type === 'noop').length;
+          const targetCount = new Set(dispatches.map(item => item?.inputs?.target_repo).filter(Boolean)).size;
+          const workflowCount = new Set(dispatches.map(item => item?.workflow_name).filter(Boolean)).size;
+          const dispatchModes = new Set(dispatches.map(item => item?.inputs?.safe_output_mode).filter(Boolean));
+          const effectiveMode = dispatchModes.size === 0
+            ? String(precompute.safe_output_mode || 'unknown')
+            : dispatchModes.size === 1
+              ? [...dispatchModes][0]
+              : 'mixed';
+          const status = incompleteCount > 0
+            ? 'incomplete'
+            : dispatches.length > 0
+              ? 'requested'
+              : noopCount > 0
+                ? 'noop'
+                : 'empty';
+
+          await otlp.logSpan('central-agentic-ops.dispatcher', {
+            'central_agentic_ops.dispatcher.campaign': String(precompute.campaign || precompute.bundle || 'unknown'),
+            'central_agentic_ops.dispatcher.status': status,
+            'central_agentic_ops.dispatcher.enabled': precompute.enabled === true,
+            'central_agentic_ops.dispatcher.safe_output_mode': effectiveMode,
+            'central_agentic_ops.dispatcher.candidate_count': Array.isArray(precompute.candidate_repositories) ? precompute.candidate_repositories.length : 0,
+            'central_agentic_ops.dispatcher.target_limit': count(precompute.effective_max_repos),
+            'central_agentic_ops.dispatcher.dispatch_requested_count': dispatches.length,
+            'central_agentic_ops.dispatcher.target_count': targetCount,
+            'central_agentic_ops.dispatcher.workflow_count': workflowCount,
+            'central_agentic_ops.dispatcher.incomplete_count': incompleteCount,
+          }, {
+            isError: incompleteCount > 0,
+            errorMessage: incompleteCount > 0 ? 'dispatcher reported incomplete' : undefined,
+          });
 
 env:
   CAO_CAMPAIGN: ${{ github.aw.import-inputs.campaign }}
@@ -162,7 +232,6 @@ jobs:
           CAO_CORRELATION_ID: ${{ inputs.correlation_id || '' }}
           CAO_CENTRAL_REPOSITORY: ${{ inputs.central_repo || '' }}
           CAO_CONTROL_PLANE_RUN_URL: ${{ inputs.control_plane_run_url || '' }}
-          CAO_WORK_QUEUE_ASSIGNMENT: ${{ inputs.work_queue_assignment || '' }}
           CAO_REQUESTED_MAX_REPOSITORIES: ${{ inputs.max_repos || '' }}
           CAO_REQUESTED_ROLLOUT_PERCENT: ${{ inputs.rollout_percent || '' }}
           CAO_CONTROL_RUNTIME: ${{ steps.cao_control_source.outputs.runtime }}
@@ -272,7 +341,6 @@ jobs:
           CAO_CORRELATION_ID: ${{ inputs.correlation_id || '' }}
           CAO_CENTRAL_REPOSITORY: ${{ inputs.central_repo || '' }}
           CAO_CONTROL_PLANE_RUN_URL: ${{ inputs.control_plane_run_url || '' }}
-          CAO_WORK_QUEUE_ASSIGNMENT: ${{ inputs.work_queue_assignment || '' }}
           CAO_ORCHESTRATOR_CREDITS: "${{ github.aw.import-inputs.orchestrator_credits }}"
           CAO_WORKER_CREDITS_PER_TARGET: "${{ github.aw.import-inputs.worker_credits_per_target }}"
           CAO_CONTROL_RUNTIME: ${{ steps.cao_control_source.outputs.runtime }}
@@ -583,8 +651,6 @@ If `control_role` is `worker`, this workflow is a dispatched worker. Do not sele
 
 If `safe_output_mode` is `debug`, this is a manually launched single-target worker, not a dispatcher run. Follow the mission's live analysis and proposed-output path, but never perform direct writes: every declared safe output is forcibly staged by gh-aw and is only a preview. Automatic activation/failure issues are disabled. Repository-memory staging is owned by gh-aw, not CAO. Use only the admitted `target_repo` and `safe_output_repo`; do not discover targets or dispatch work. There is no originating orchestrator, so leave correlation fields empty and do not invent a Control Plane footer. Debug does not grant live authority.
 
-If `launch_kind` is `work-queue`, the repository work queue launched this worker for one Claim; there is no dispatcher envelope. Use `target_repo`, `safe_output_mode`, and `safe_output_repo` from precompute, leave correlation fields empty, and do not add a Control Plane section or footer. Process only the Claim in your work queue assignment and never submit, dispatch, or select other Work. Safe outputs are applied only when the Claim finishes as `completed`: after your terminal safe output, `noop` and `report_incomplete` included, and even when the mission says to stop, call the `work_queue_claim_finish` tool of the `work-queue` server with `{"outcome":"completed"}` exactly once. Use the MCP tool when it is in your tool list, otherwise the CLI form `work-queue work_queue_claim_finish '{"outcome":"completed"}'`. Use `{"outcome":"failed"}` only when no terminal safe output could be emitted.
-
 Every human-facing durable worker output must be concise, easy to scan, and use progressive disclosure. Begin directly with a short, plain-language executive summary of the decision-relevant result, critical findings, key metrics, and recommended next action; do not add a heading for this opening summary. Immediately follow it with one visible `**Action:**` sentence that says who should do what next and the acceptance check. When a repository change can be delegated safely, tell the maintainer to assign the issue to Copilot and provide the exact prompt inside `<details><summary><b>Agent prompt</b></summary>...</details>`. When human judgment or authority is required, name the reviewer and decision instead; when no action is required, say `**Action:** None.` Keep only the summary, action, and critical findings visible. Put non-essential background, verbose supporting evidence, logs, secondary metrics, and per-item breakdowns inside clearly named `<details><summary>...</summary>...</details>` sections. In comments and reviews, use `###` for every heading; never use `#`, `##`, or `####` and deeper headings. Put every Markdown table inside a clearly named `<details>` element. Do not repeat the summary or add a table of contents. Metadata markers may precede the opening summary when another contract requires them.
 
 Before creating an issue, search all open issues in `SAFE_OUTPUT_REPO` owned by the same campaign and worker. Use a canonical unprefixed subject derived only from stable target work; keep dates, versions, run and correlation IDs, counts, severity, and status wording in the body. When an open issue already represents the same underlying work, reuse or update that issue when a configured safe output permits it, otherwise call `noop`. Never create an equivalent issue merely because its measurements or wording changed.
@@ -609,8 +675,6 @@ For orchestrators, use the importing campaign's `Discovery` and `Workers` sectio
 
 - If `enabled` is not `true`, do not select repositories or dispatch workers. Call `report_incomplete` explaining that the campaign is disabled by its campaign kill switch.
 - If `repo_error` is non-empty, select no repositories and dispatch no workers. Call `report_incomplete` with the precomputed error; do not retry discovery, fall back to inferred inventory, or wait for an API rate limit to reset.
-
-When the importing campaign has a `Queue execution` section, it schedules workers through the repository work queue: apply steps 1–4 below, then follow that section in place of step 5 and never call a `dispatch-workflow` tool. End every such run with exactly one `work_queue_dispatch_next` or `work_queue_idle` call, including runs that call `noop` or `report_incomplete`.
 
 Continue with the repository targeting and workflow dispatch steps below.
 
