@@ -320,6 +320,15 @@ dialog[aria-label="Search"] .pagefind-ui__search-input {
   margin-inline-start: 0.25rem;
 }
 
+/* Starlight gives social links margin: -0.5em (8px), which pulls the next item left. Below 72rem the
+   landing page's mobile Global links menu follows this link in the same flex run, so it overlapped the
+   link by about 5px at 320-1151 CSS px. Reset only the trailing margin where that menu is shown. */
+@media (max-width: 72rem) {
+  :root:not([data-has-sidebar]) .right-group .social-icons a[href="https://github.com/githubnext/gh-cao"] {
+    margin-inline-end: 0;
+  }
+}
+
 .right-group .social-icons a,
 .right-group .theme-toggle {
   color: #1f2328 !important;
