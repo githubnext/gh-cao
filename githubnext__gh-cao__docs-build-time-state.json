@@ -1,7 +1,7 @@
 {
  "note": "Small state record for the docs-build-time investigator. Read this file first for next_category; it supersedes next_category in the history file. The history file githubnext__gh-cao__docs-build-time-suggestions.json is indent=1 JSON and is updated in place (30-entry cap). Read run_timings_window for the current window rows.",
  "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
- "next_category": "Astro documentation generation",
+ "next_category": "reusable dashboard generation",
  "categories_order": [
   "dependency installation and caching",
   "Astro documentation generation",
@@ -10,10 +10,10 @@
   "scheduling, concurrency, and avoidable rebuilds"
  ],
  "latest_evaluation": {
-  "evaluated_at": "2026-12-19T17:35:18Z",
-  "worker_run_id": "50517463022",
-  "correlation_id": "50516924699-6491",
-  "category": "dependency installation and caching",
+  "evaluated_at": "2026-12-19T17:53:21Z",
+  "worker_run_id": "50519592855",
+  "correlation_id": "50518981670-6492",
+  "category": "Astro documentation generation",
   "evidence_run_ids": [
    "50511319587",
    "50509232840",
@@ -32,36 +32,9 @@
    "50161064926"
   ],
   "suggestion_fingerprint": null,
-  "outcome": "complete, not actionable (dependency installation and caching, unchanged verdict); window 50511319587..50161064926 = latest 20 completed docs.yml runs at 2026-12-19T17:35:18Z (15 success; cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live gh run list: none queued or in progress; HEAD b1ffdd7 = source_sha; docs.yml blob b6ae38c unchanged; recomputed from stored run_timings_window rows, no new job or log reads: dependency phase (setup-node 3 + install 11 + post 0-1 + setup-go 8 + Playwright 34) median 60 s p90 68 = 9.7 pct of exec median 618 s; 60 s gate needs whole phase removed, which build, capture and media gates require; 15 pct gate 92.7 s unmet; Playwright median 34 s (5.5 pct) is the only browser cost not cached by docs.yml and bounds any browser cache; docs-media config needs chromium and webkit projects; cache metadata: node-cache-Linux-x64-npm-b43f8e33 single live entry created 2026-12-09T11:03Z 225,919,353 B (accessed 17:28Z), setup-node post 0-1 s = exact-key hit inferred (no log read); setup-go v5.0.2 caches GOMODCACHE and GOCACHE (pinned source), so capture go build (tests/helpers/dashboard-pages-preview.mjs:56) runs against a restored build cache when the ubuntu26 setup-go entry (305,528,541 B, created 2026-12-16T13:28Z) hits; cold-compile cost unmeasured; no create_issue; noop; next_category advanced to Astro documentation generation"
+  "outcome": "complete, not actionable (Astro documentation generation, unchanged verdict); window 50511319587..50161064926 = latest 20 completed docs.yml runs (15 success; cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live gh run list at 2026-12-19T17:53:21Z: same 20 runs, none queued or in progress, newest 50511319587 success; HEAD b1ffdd7 = source_sha; docs.yml blob b6ae38c unchanged; package.json astro 7.4.13 and docs:build chain (architecture:validate, astro build, validate-agent-docs, agent-docs integration test) unchanged; Jobs API spot-check of 50511319587 matched stored row (Build documentation 18 s, Playwright 42 s, capture 245 s); stored build_docs_s recomputed: median 19 s, p90 24 nearest-rank, min 15, max 24, n 15 = 3.1 pct of exec median 618 s; whole-step removal saves at most 19 s, below the 60 s and 92.7 s (15 pct) gates; Astro output reuse still rejected (PUBLIC_PAGES_BUILD_COMMIT in docs/components/SiteFooter.astro:9 and docs/plugins/starlight-agent/resource.ts:233, checked by scripts/validate-agent-docs.mjs); OPEN #22341 re-read (0 comments, updatedAt 2026-12-09T00:56:44Z), not re-proposed; no create_issue; noop; next_category advanced to reusable dashboard generation"
  },
  "recent_evaluations": [
-  {
-   "evaluated_at": "2026-12-18T14:34:30Z",
-   "worker_run_id": "50315915292",
-   "correlation_id": "50314911992-6411",
-   "category": "reusable dashboard generation",
-   "evidence_run_ids": [
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526",
-    "50161064926",
-    "50150503391",
-    "50123599008",
-    "50120762430",
-    "50117190388",
-    "50107815920",
-    "50107372370",
-    "50058422966",
-    "50058142249",
-    "50011966387"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation, unchanged verdict; duplicate of OPEN #22341, 0 comments, updatedAt 2026-12-09T00:56:44Z re-read 14:33Z); window 50243125396..50011966387 = latest 20 completed docs.yml runs (17 success; failed 50136919893 and cancelled 50107459559, 50011718059 excluded and disclosed); live 14:33Z: 1 queued run 37642403569 is the known stale workflow_run (2026-10-07, 0 jobs, outside window), none in progress; HEAD ba2c6f4 = source_sha; docs.yml blob b6ae38c unchanged; recomputed capture median 304 s (p90 384) = 47.5 pct of exec median 640 s, capture gate already covered by #22341; no create_issue; noop; next_category artifact transfer and Pages packaging"
-  },
   {
    "evaluated_at": "2026-12-18T14:53:13Z",
    "worker_run_id": "50319316259",
@@ -298,6 +271,31 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (dependency installation and caching, unchanged verdict); window 50511319587..50161064926 = latest 20 completed docs.yml runs at 2026-12-19T17:35:18Z (15 success; cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live gh run list: none queued or in progress; HEAD b1ffdd7 = source_sha; docs.yml blob b6ae38c unchanged; recomputed from stored run_timings_window rows, no new job or log reads: dependency phase (setup-node 3 + install 11 + post 0-1 + setup-go 8 + Playwright 34) median 60 s p90 68 = 9.7 pct of exec median 618 s; 60 s gate needs whole phase removed, which build, capture and media gates require; 15 pct gate 92.7 s unmet; Playwright median 34 s (5.5 pct) is the only browser cost not cached by docs.yml and bounds any browser cache; docs-media config needs chromium and webkit projects; cache metadata: node-cache-Linux-x64-npm-b43f8e33 single live entry created 2026-12-09T11:03Z 225,919,353 B (accessed 17:28Z), setup-node post 0-1 s = exact-key hit inferred (no log read); setup-go v5.0.2 caches GOMODCACHE and GOCACHE (pinned source), so capture go build (tests/helpers/dashboard-pages-preview.mjs:56) runs against a restored build cache when the ubuntu26 setup-go entry (305,528,541 B, created 2026-12-16T13:28Z) hits; cold-compile cost unmeasured; no create_issue; noop; next_category advanced to Astro documentation generation"
+  },
+  {
+   "evaluated_at": "2026-12-19T17:53:21Z",
+   "worker_run_id": "50519592855",
+   "correlation_id": "50518981670-6492",
+   "category": "Astro documentation generation",
+   "evidence_run_ids": [
+    "50511319587",
+    "50509232840",
+    "50448686222",
+    "50432732645",
+    "50421928910",
+    "50421504932",
+    "50413216476",
+    "50243125396",
+    "50231973263",
+    "50225603276",
+    "50225370334",
+    "50207458803",
+    "50207414787",
+    "50179003526",
+    "50161064926"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (Astro documentation generation, unchanged verdict); window 50511319587..50161064926 = latest 20 completed docs.yml runs (15 success; cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live gh run list at 2026-12-19T17:53:21Z: same 20 runs, none queued or in progress, newest 50511319587 success; HEAD b1ffdd7 = source_sha; docs.yml blob b6ae38c unchanged; package.json astro 7.4.13 and docs:build chain (architecture:validate, astro build, validate-agent-docs, agent-docs integration test) unchanged; Jobs API spot-check of 50511319587 matched stored row (Build documentation 18 s, Playwright 42 s, capture 245 s); stored build_docs_s recomputed: median 19 s, p90 24 nearest-rank, min 15, max 24, n 15 = 3.1 pct of exec median 618 s; whole-step removal saves at most 19 s, below the 60 s and 92.7 s (15 pct) gates; Astro output reuse still rejected (PUBLIC_PAGES_BUILD_COMMIT in docs/components/SiteFooter.astro:9 and docs/plugins/starlight-agent/resource.ts:233, checked by scripts/validate-agent-docs.mjs); OPEN #22341 re-read (0 comments, updatedAt 2026-12-09T00:56:44Z), not re-proposed; no create_issue; noop; next_category advanced to reusable dashboard generation"
   }
  ],
  "watch": [
@@ -361,11 +359,11 @@
   "verdict": "not actionable (unchanged); 60 s and 92.7 s gates unmet; browser cache bounded at 34 s (5.5 pct); Go build cache restored via setup-go GOCACHE"
  },
  "astro_category_last_checked": {
-  "evaluated_at": "2026-12-18T19:31:00Z",
-  "worker_run_id": "50371644255",
-  "correlation_id": "50370938524-6426",
-  "source_sha": "ba2c6f4",
-  "result": "complete, not actionable (unchanged): Build documentation median 19 s (p90 24, n 17) = 3.0 pct of exec median 640 s; 60 s and 15 pct gates unmet; window 50243125396..50011966387"
+  "evaluated_at": "2026-12-19T17:53:21Z",
+  "worker_run_id": "50519592855",
+  "correlation_id": "50518981670-6492",
+  "source_sha": "b1ffdd7",
+  "result": "complete, not actionable (unchanged): Build documentation median 19 s (p90 24, n 15) = 3.1 pct of exec median 618 s; whole-step removal <= 19 s, below 60 s and 92.7 s (15 pct) gates; window 50511319587..50161064926"
  },
  "window_current": "15 success run IDs 50511319587..50161064926 (latest 20 completed docs.yml runs at 2026-12-19T16:55Z = 15 success + 4 cancelled 50421650795,50421620688,50421597717,50421546744 + 1 failed 50403047555; cancelled and failed rows excluded from timings and disclosed); rolled from 17-row window 50243125396..50011966387 because 7 newer successful runs completed (50511319587,50509232840,50448686222,50432732645,50421928910,50421504932,50413216476); 50231973263 (schedule) and 50225603276/50225370334/50207458803/50207414787/50179003526/50161064926 retained from prior window; 50011966387, 50058142249, 50058422966, 50107372370, 50107815920, 50117190388, 50120762430, 50123599008, 50150503391 dropped (outside 20-run window)",
  "transfer_window": {
