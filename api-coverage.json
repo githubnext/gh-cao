@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source_sha": "c8916743c15f14174b73aba52f503bdae11d8347",
-  "run_id": "50228647684",
+  "run_id": "50421999648",
   "outcome": "proposed",
   "scan": "Incremental GitHub compare from the prior inventory source SHA. Confirmed the paginated default-branch commits projection is present on the base revision. Scope changes in the inventory preflight retain repository, installation, workflow and branch routes; recorded the overlooked branch-list gap. This change adds no routes or headers.",
   "common_http": {
@@ -233,14 +233,18 @@
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/actions/workflows",
-      "status": "partial",
+      "status": "simulated",
       "consuming_sources": [
         "server/internal/collectnative/discovery.go",
         "server/internal/collectnative/github.go",
         "server/internal/collectnative/inventory_github.go"
       ],
-      "coverage": "Singleton lock workflow; page/per_page ignored.",
-      "backlog_id": "workflow-list-pagination"
+      "coverage": "Singleton lock workflow shaped like workflow detail (url, html_url). GET-only; page/per_page validated (400 invalid or unknown params); later pages empty; total_count; strong ETag/304; 404 for unknown/deleted repositories or no history; common quota/faults.",
+      "backlog_id": "workflow-list-pagination",
+      "simulator_sources": [
+        "server/internal/simulator/history.go",
+        "server/internal/simulator/api.go"
+      ]
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/actions/runs",

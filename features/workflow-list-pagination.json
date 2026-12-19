@@ -1,0 +1,7 @@
+{
+  "id": "workflow-list-pagination",
+  "kind": "api-surface",
+  "outcome": "proposed",
+  "run_id": "50421999648",
+  "notes": "Deterministic route; no draws, so no statistical fit applies. Tests: history_workflow_list_test.go. Open: non-lock workflow count distribution (workflow-list-non-lock-mix)."
+}

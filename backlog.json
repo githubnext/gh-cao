@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "50228647684",
+  "run_id": "50421999648",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "Refresh warm second-request cache writes using two disjoint windows; candidate alternatives need matched evidence. Scanned collector/API inventory incrementally.",
+  "last_kind": "api-surface",
+  "notes": "Mining this run covered github/gh-aw only; no distribution refresh (api-surface run). Workflow list now paged/ETagged; non-lock workflow mix needs evidence before drawing counts.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -558,10 +558,12 @@
       "id": "workflow-list-pagination",
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/actions/workflows",
-      "status": "todo",
+      "status": "done",
       "priority": 50,
-      "evidence": "Singleton lock workflow; page/per_page ignored.",
-      "pr": null
+      "evidence": "GET actions/workflows now GET-only, 404 for unknown repos, per_page/page validated, empty later pages, total_count, strong ETag/304, scenario faults/quota; row equals detail projection. Singleton registry unchanged (no evidence for non-lock workflow counts).",
+      "pr": "[simulator-realism] Serve a paginated, revalidating workflow list",
+      "run_id": "50421999648",
+      "outcome": "proposed"
     },
     {
       "id": "issue-publication-delay",
@@ -1546,6 +1548,15 @@
       "evidence": "Inventory access check uses per_page=1; fixture Git refs only serve the default-branch ref detail, not branch list pagination.",
       "pr": null,
       "run_id": "50228647684"
+    },
+    {
+      "id": "workflow-list-non-lock-mix",
+      "kind": "realism",
+      "title": "Add non-gh-aw workflows to the synthetic workflow list from a fitted count distribution",
+      "status": "todo",
+      "priority": 40,
+      "evidence": "Real repositories list ordinary CI workflows beside lock files; collector skips non-.lock.yml paths. Needs mined workflow-count distribution before sampling.",
+      "pr": null
     }
   ]
 }
