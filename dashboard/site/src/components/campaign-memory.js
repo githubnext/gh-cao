@@ -196,6 +196,10 @@ function renderCampaignTree(campaigns, signal) {
   /** @type {HTMLDivElement} */
   let layout;
   const selectedFile = state(/** @type {SelectedMemoryFile | null} */ (null));
+  // 'none' only when every campaign manifest resolved without a failure and
+  // without a file, so the content pane never asks the user to select a file
+  // that no campaign offers.
+  const memoryAvailability = state(/** @type {'unknown' | 'none' | 'some'} */ ('unknown'));
   const showFiles = () => {
     layout.dataset.memoryView = 'browser';
     selectedFile.get()?.button.focus();
@@ -295,7 +299,11 @@ function renderCampaignTree(campaigns, signal) {
   const fileState = state(/** @type {MemoryFileState} */ ({ status: 'idle', view: null, error: '' }));
   render(content, () => {
     const selected = selectedFile.get();
-    if (!selected) return renderEmptyMessage('Select a memory file to view it.');
+    if (!selected) {
+      return renderEmptyMessage(memoryAvailability.get() === 'none'
+        ? 'No repository memory files have been published for any campaign.'
+        : 'Select a memory file to view it.');
+    }
     const file = fileState.get();
     return [
       renderMemoryFileHeader(selected.entry.path),
@@ -353,6 +361,9 @@ function renderCampaignTree(campaigns, signal) {
       if (manifest && 'error' in manifest) showErrors[index](manifest.error);
       else showManifests[index](manifest);
     });
+    memoryAvailability.set(manifests.every((manifest) => !manifest || ('files' in manifest && manifest.files.length === 0))
+      ? 'none'
+      : 'some');
   }).catch((error) => {
     if (!signal.aborted && error?.name !== 'AbortError') {
       debugCampaignMemory({ operation: 'list-campaigns', status: 'error', campaignCount: campaigns.length, errorName: diagnosticErrorName(error) });
