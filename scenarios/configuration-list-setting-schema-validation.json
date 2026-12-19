@@ -32,6 +32,13 @@
       "evaluated_at": "2026-12-18-02-45-00",
       "outcome": "fixed",
       "note": "Replay: string lists still flagged; fix held; no error spans."
+    },
+    {
+      "run_id": "50519914659",
+      "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
+      "evaluated_at": "2026-12-19-18-10-00",
+      "outcome": "fixed",
+      "note": "Replay: invalid owners/repos flagged aria-invalid and kept out of the draft (No changes); valid edit marks Modified locally; fix held; no error spans."
     }
   ]
 }

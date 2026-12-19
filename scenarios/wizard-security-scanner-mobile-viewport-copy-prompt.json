@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "wizard-security-scanner-mobile-viewport-copy-prompt",
+  "area": "wizard",
+  "task": "At a phone viewport pick the Security Scanner pattern in the Workflow wizard, advance to the scope step, generate the prompt and copy it",
+  "persona": "Security engineer drafting a workflow prompt from a phone",
+  "expected": "Wizard steps fit a 390px viewport without horizontal overflow, the generated prompt reflects the selected pattern and copying reports success",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "wizard-security-scanner-prompt",
+    "path": "pattern-card-next-generate-copy",
+    "data_condition": "mobile-viewport-390"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "wizard-custom-automation-optional-goal-prompt",
+  "status": "active",
+  "created_run_id": "50519914659",
+  "runs": [
+    {
+      "run_id": "50519914659",
+      "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
+      "evaluated_at": "2026-12-19-18-10-00",
+      "outcome": "pass",
+      "note": "No overflow at 390px; Security Scanner prompt generated (2.5k chars) and copied; no failing API requests or error spans."
+    }
+  ]
+}
