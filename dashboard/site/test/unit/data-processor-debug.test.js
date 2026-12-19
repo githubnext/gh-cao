@@ -9,6 +9,8 @@ class DebugTestWorker {
     /** @type {Map<string, (event: { data: Record<string, unknown>, message?: string }) => void>} */
     this.listeners = new Map();
     this.terminated = false;
+    /** @type {Record<string, unknown>[]} */
+    this.messages = [];
   }
 
   /** @param {string} type @param {(event: { data: Record<string, unknown>, message?: string }) => void} listener */
@@ -16,7 +18,10 @@ class DebugTestWorker {
     this.listeners.set(type, listener);
   }
 
-  postMessage() {}
+  /** @param {Record<string, unknown>} message */
+  postMessage(message) {
+    this.messages.push(message);
+  }
 
   /** @param {string} message */
   emitError(message) {
@@ -175,5 +180,71 @@ describe('dashboard data processor debug logging', () => {
 
     DebugTestWorker.current?.emitError('Worker stopped');
     await pending;
+  });
+
+  it('logs subscription lifecycle metadata without source names, context or rows', async () => {
+    const output = { debug: vi.fn() };
+    vi.doMock('../../src/debug.js', async () => {
+      const actual = /** @type {typeof import('../../src/debug.js')} */ (
+        await vi.importActual('../../src/debug.js')
+      );
+      return {
+        ...actual,
+        createDebug: (/** @type {string} */ category) => actual.createDebug(category, { search: () => '?debug=data-processor', output })
+      };
+    });
+    vi.stubGlobal('Worker', DebugTestWorker);
+    vi.resetModules();
+    const { subscribeCanonicalDashboardView } = await import('../../src/data-processor.js');
+    const received = vi.fn();
+
+    const stop = subscribeCanonicalDashboardView(
+      'secret-view', ['secret-source'], { pages: [], queries: [] }, received
+    );
+    const worker = DebugTestWorker.current;
+    worker?.listeners.get('message')?.({
+      data: {
+        subscriptionId: 'secret-view',
+        revision: 7,
+        partial: true,
+        data: { 'secret-source': { rows: [{ secret: 'SECRET-ROW' }] } }
+      }
+    });
+    await vi.waitFor(() => expect(received).toHaveBeenCalledOnce());
+    stop();
+
+    const events = output.debug.mock.calls.map((call) => call[1]);
+    expect(events).toEqual(expect.arrayContaining([
+      { event: 'subscription-added', sourceCount: 1, listenerCount: 1, hasSnapshot: false },
+      { event: 'subscription-published', revision: 7, partial: true, listenerCount: 1 },
+      { event: 'subscription-stopped', sourceCount: 1 }
+    ]));
+    expect(output.debug.mock.calls.every((call) => call[0] === '[cao:data-processor]')).toBe(true);
+    expect(JSON.stringify(output.debug.mock.calls)).not.toMatch(/secret/i);
+    expect(worker?.messages.at(-1)).toMatchObject({ operation: 'unsubscribe-canonical-dashboard' });
+  });
+
+  it('does not emit subscription logs when the debug query is absent', async () => {
+    const output = { debug: vi.fn() };
+    vi.doMock('../../src/debug.js', async () => {
+      const actual = /** @type {typeof import('../../src/debug.js')} */ (
+        await vi.importActual('../../src/debug.js')
+      );
+      return {
+        ...actual,
+        createDebug: (/** @type {string} */ category) => actual.createDebug(category, { search: () => '', output })
+      };
+    });
+    vi.stubGlobal('Worker', DebugTestWorker);
+    vi.resetModules();
+    const { subscribeCanonicalDashboardView } = await import('../../src/data-processor.js');
+    const received = vi.fn();
+    const stop = subscribeCanonicalDashboardView('quiet-view', [], { pages: [], queries: [] }, received);
+    DebugTestWorker.current?.listeners.get('message')?.({
+      data: { subscriptionId: 'quiet-view', revision: 1, data: {} }
+    });
+    await vi.waitFor(() => expect(received).toHaveBeenCalledOnce());
+    stop();
+    expect(output.debug).not.toHaveBeenCalled();
   });
 });

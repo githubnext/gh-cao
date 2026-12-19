@@ -742,6 +742,12 @@ export function subscribeCanonicalDashboardView(viewId, sourceNames, context, li
     const processor = getWorker();
     if (processor) registerSubscription(processor, subscription);
   }
+  debugDataProcessor({
+    event: 'subscription-added',
+    sourceCount: sourceNames.length,
+    listenerCount: subscription.listeners.size,
+    hasSnapshot: subscription.snapshot !== null
+  });
 
   let active = true;
   const unsubscribe = () => {
@@ -753,6 +759,7 @@ export function subscribeCanonicalDashboardView(viewId, sourceNames, context, li
     if (!current) return;
     current.listeners.delete(listenerEntry);
     if (current.listeners.size > 0) return;
+    debugDataProcessor({ event: 'subscription-stopped', sourceCount: current.sourceNames.length });
     subscriptions.delete(viewId);
     current.latest = null;
     current.snapshot = null;
@@ -1076,6 +1083,12 @@ function enqueueSubscriptionUpdate(subscription, sources, revision, partial = fa
     subscription.snapshot = latest.sources;
     subscription.snapshotRevision = latest.revision;
     subscription.snapshotPartial = latest.partial;
+    debugDataProcessor({
+      event: 'subscription-published',
+      revision: latest.revision,
+      partial: latest.partial,
+      listenerCount: subscription.listeners.size
+    });
     batch(() => {
       for (const listener of [...subscription.listeners]) {
         if (subscription.listeners.has(listener)) invokeSubscriber(() => listener.notify(latest.sources));
