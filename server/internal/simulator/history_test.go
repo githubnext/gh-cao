@@ -44,8 +44,8 @@ func TestSyntheticHistoryUsageArchive(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if len(archive.File) != 2 || archive.File[0].Name != "aw_info.json" || archive.File[1].Name != "aw_session.jsonl" {
-			t.Fatal("usage ZIP must contain only exact-attempt identity and the UAS")
+		if len(archive.File) != 3 || archive.File[0].Name != "aw_info.json" || archive.File[1].Name != "aw_session.jsonl" || archive.File[2].Name != "github_rate_limits.jsonl" {
+			t.Fatal("usage ZIP must contain only exact-attempt identity, the UAS and GitHub API accounting")
 		}
 	}
 	response := httptest.NewRecorder()
