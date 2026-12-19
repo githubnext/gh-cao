@@ -92,21 +92,34 @@ safe-outputs:
       - "dashboard/site/src/**/*.js"
       - "dashboard/site/test/**/*.js"
 pre-agent-steps:
+  - name: Set up Go
+    uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
+    with:
+      go-version-file: server/go.mod
+      cache: false
+  - name: Build dashboard test host
+    run: go -C server build -o "$PWD/.tmp/cao-dashboard" ./cmd/cao-dashboard
   - name: Install dashboard dependencies
     run: npm ci --prefix dashboard/site --ignore-scripts
-  - name: Cache Chromium
+  - name: Cache Playwright browsers
     uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
     with:
       path: ~/.cache/ms-playwright
-      key: ${{ runner.os }}-${{ runner.arch }}-playwright-${{ hashFiles('dashboard/site/package-lock.json') }}-chromium
-  - name: Install Chromium
-    run: npm exec --prefix dashboard/site -- playwright install --with-deps chromium
+      key: ${{ runner.os }}-${{ runner.arch }}-playwright-${{ hashFiles('dashboard/site/package-lock.json') }}-chromium-webkit
+  - name: Install Chromium and WebKit
+    run: npm exec --prefix dashboard/site -- playwright install --with-deps chromium webkit
+  - name: Ensure disposable PostgreSQL tooling
+    run: |
+      if ! command -v pg_virtualenv || ! command -v psql || ! compgen -G '/usr/lib/postgresql/*/bin/initdb' > /dev/null; then
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends postgresql postgresql-client
+      fi
   - name: Validate dashboard baseline
     run: |
       npm --prefix dashboard/site run typecheck
       npm --prefix dashboard/site run lint
       npm --prefix dashboard/site test
-      npm --prefix dashboard/site run test:e2e
+      bash scripts/self-care-dashboard-e2e.sh
 ---
 
 # SelfCare Code Improvement
@@ -139,7 +152,7 @@ The baseline completed before the agent started. After editing, run all of these
 1. `npm run typecheck`
 2. `npm run lint`
 3. `npm test`
-4. `npm run test:e2e`
+4. `bash ../../scripts/self-care-dashboard-e2e.sh` (full E2E suite with disposable PostgreSQL)
 
 Review the final diff and scan changed files for secrets. If every command passes, call `create_pull_request` exactly once with a focused draft PR that explains the duplicated call sites, the extracted component boundary, the preserved behavior, and validation results.
 
