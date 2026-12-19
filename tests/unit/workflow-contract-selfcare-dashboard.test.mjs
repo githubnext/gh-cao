@@ -384,6 +384,20 @@ ${collector.run}
   }
 });
 
+function assertDashboardE2EEnvironment(source) {
+  const steps = parse(source.split("---\n")[1])["pre-agent-steps"];
+  const cache = steps.find(step => step.with?.path === "~/.cache/ms-playwright");
+  assert.match(cache.uses, /^actions\/cache@/);
+  assert.match(cache.with.key, /-chromium-webkit$/);
+  const install = steps.findIndex(step => step.run === "npm exec --prefix dashboard/site -- playwright install --with-deps chromium webkit");
+  const e2e = steps.findIndex(step => /^bash scripts\/self-care-dashboard-e2e\.sh$/m.test(step.run));
+  assert.ok(install >= 0 && install < e2e, "Install Chromium and WebKit before the full dashboard E2E suite");
+  const setup = steps.slice(0, e2e).map(step => step.run).join("\n");
+  assert.match(setup, /go -C server build -o "\$PWD\/\.tmp\/cao-dashboard" \.\/cmd\/cao-dashboard/);
+  assert.match(setup, /postgresql postgresql-client/);
+  assert.match(source.split("---\n")[2], /bash (?:\.\.\/\.\.\/)?scripts\/self-care-dashboard-e2e\.sh/);
+}
+
 test("SelfCare code improvement preserves its focused dashboard component mission", () => {
   const source = workflow("self-care-code-improvement.md");
 
@@ -392,9 +406,7 @@ test("SelfCare code improvement preserves its focused dashboard component missio
   assert.match(source, /worker: code-improvement/);
   assert.match(source, /safe_output_mode` is `live`/);
   assert.match(source, /allowed-files:\n\s+- "dashboard\/site\/src\/\*\.js"\n\s+- "dashboard\/site\/src\/\*\*\/\*\.js"\n\s+- "dashboard\/site\/test\/\*\*\/\*\.js"/);
-  assert.match(source, /uses: actions\/cache@/);
-  assert.match(source, /path: ~\/\.cache\/ms-playwright/);
-  assert.match(source, /npm exec --prefix dashboard\/site -- playwright install --with-deps chromium/);
+  assertDashboardE2EEnvironment(source);
   assertQueueWorkerLiveOnly(source);
 });
 
@@ -411,9 +423,7 @@ test("SelfCare view reuse worker generalizes one Dashboard Language view", () =>
   assert.match(source, /at least one additional existing or test-fixture composition/);
   assert.match(source, /Update the runtime manifest only when a new runtime file must be bundled/);
   assert.match(source, /npm --prefix dashboard\/site run validate:corpus/);
-  assert.match(source, /uses: actions\/cache@/);
-  assert.match(source, /path: ~\/\.cache\/ms-playwright/);
-  assert.match(source, /npm exec --prefix dashboard\/site -- playwright install --with-deps chromium webkit/);
+  assertDashboardE2EEnvironment(source);
   assert.match(source, /labels: \[self-care, self-care:dashboard-language-refactor\]/);
   assert.match(source, /title-prefix: "\[self-care:dashboard-language-refactor\] "/);
   assertQueueWorkerLiveOnly(source);

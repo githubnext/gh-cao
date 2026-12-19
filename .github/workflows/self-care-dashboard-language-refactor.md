@@ -97,6 +97,13 @@ safe-outputs:
       - "dashboard/site/test/**/*"
       - "docs/dashboard-language-specification.md"
 pre-agent-steps:
+  - name: Set up Go
+    uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
+    with:
+      go-version-file: server/go.mod
+      cache: false
+  - name: Build dashboard test host
+    run: go -C server build -o "$PWD/.tmp/cao-dashboard" ./cmd/cao-dashboard
   - name: Install dashboard dependencies
     run: npm ci --prefix dashboard/site --ignore-scripts
   - name: Cache Playwright browsers
@@ -106,13 +113,19 @@ pre-agent-steps:
       key: ${{ runner.os }}-${{ runner.arch }}-playwright-${{ hashFiles('dashboard/site/package-lock.json') }}-chromium-webkit
   - name: Install Chromium and WebKit
     run: npm exec --prefix dashboard/site -- playwright install --with-deps chromium webkit
+  - name: Ensure disposable PostgreSQL tooling
+    run: |
+      if ! command -v pg_virtualenv || ! command -v psql || ! compgen -G '/usr/lib/postgresql/*/bin/initdb' > /dev/null; then
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends postgresql postgresql-client
+      fi
   - name: Validate dashboard baseline
     run: |
       npm --prefix dashboard/site run typecheck
       npm --prefix dashboard/site run lint
       npm --prefix dashboard/site test
       npm --prefix dashboard/site run validate:corpus
-      npm --prefix dashboard/site run test:e2e
+      bash scripts/self-care-dashboard-e2e.sh
 ---
 
 # SelfCare Dashboard Language Refactor
@@ -147,7 +160,7 @@ After editing, run all of these commands:
 2. `npm --prefix dashboard/site run lint`
 3. `npm --prefix dashboard/site test`
 4. `npm --prefix dashboard/site run validate:corpus`
-5. `npm --prefix dashboard/site run test:e2e`
+5. `bash scripts/self-care-dashboard-e2e.sh` (full E2E suite with disposable PostgreSQL)
 6. `npm test`
 
 Review the final diff and scan every changed file for secrets. Call `create_pull_request` exactly once only when the candidate meets the evidence threshold, the resulting abstraction is reusable and declaratively configured, and every validation command passes. Otherwise call `noop` once with a concise reason and create no visible change.
