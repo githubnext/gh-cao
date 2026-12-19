@@ -433,10 +433,10 @@
       "id": "release-by-tag",
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/releases/tags/{tag}",
-      "status": "todo",
+      "status": "in-progress",
       "priority": 50,
       "evidence": "No specific release lookup by tag.",
-      "pr": null
+      "pr": "[simulator-realism] Simulate release lookup by tag"
     },
     {
       "id": "releases-pagination",

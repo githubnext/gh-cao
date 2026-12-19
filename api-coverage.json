@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source_sha": "c8916743c15f14174b73aba52f503bdae11d8347",
-  "run_id": "50421999648",
+  "run_id": "50443459744",
   "outcome": "proposed",
   "scan": "Incremental GitHub compare from the prior inventory source SHA. Confirmed the paginated default-branch commits projection is present on the base revision. Scope changes in the inventory preflight retain repository, installation, workflow and branch routes; recorded the overlooked branch-list gap. This change adds no routes or headers.",
   "common_http": {
@@ -656,12 +656,13 @@
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/releases/tags/{tag}",
-      "status": "missing",
+      "status": "simulated",
       "consuming_sources": [
         "internal/cli/native_management.go"
       ],
       "coverage": "No specific release lookup by tag.",
-      "backlog_id": "release-by-tag"
+      "backlog_id": "release-by-tag",
+      "note": "Stable compiler tag only; other tags 404 (run 50443459744). Tag list (/tags) still missing."
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/tags",

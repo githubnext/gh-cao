@@ -1,0 +1,13 @@
+{
+  "id": "release-by-tag",
+  "kind": "api-surface",
+  "run_id": "50443459744",
+  "outcome": "proposed",
+  "notes": "Serves releases/tags/{tag} for stable compiler fixture only; other tags JSON 404 (previously fell through to repository metadata). Same ETag as latest. Deterministic fixture, no distribution.",
+  "history": [
+    {
+      "run_id": "50443459744",
+      "outcome": "proposed"
+    }
+  ]
+}
