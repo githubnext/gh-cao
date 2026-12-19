@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source_sha": "c8916743c15f14174b73aba52f503bdae11d8347",
-  "run_id": "50476331724",
+  "run_id": "50487522395",
   "outcome": "proposed",
   "scan": "Incremental GitHub compare from the prior inventory source SHA. Confirmed the paginated default-branch commits projection is present on the base revision. Scope changes in the inventory preflight retain repository, installation, workflow and branch routes; recorded the overlooked branch-list gap. This change adds no routes or headers. Run 50476331724: github/gh-aw releases list now paginated (default 30, max 100, next Link, ETag/304, rc/stable mix); releases/tags/{tag} serves any listed tag. Still missing: /repos/{r}/tags, per-repo releases for scenario repositories, release assets for gh-aw.",
   "common_http": {
@@ -666,12 +666,15 @@
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/tags",
-      "status": "missing",
+      "status": "partial",
       "consuming_sources": [
         "internal/cli/native_management.go"
       ],
-      "coverage": "No paginated refs for release resolution.",
-      "backlog_id": "repository-tags"
+      "coverage": "github/gh-aw only: paginated (default 30, max 100, next Link), strong ETag/304, quota and faults; one tag per release plus ~6% release-less tags; 405 for non-GET, 400 for unsupported query. Scenario repositories return []. githubnext/gh-cao tags and tarball/zipball URLs are not served.",
+      "backlog_id": "repository-tags",
+      "simulator_sources": [
+        "server/internal/simulator/history_tag_list.go"
+      ]
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/tarball/{ref}",

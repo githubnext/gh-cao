@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "50476331724",
+  "run_id": "50487522395",
   "outcome": "proposed",
   "last_kind": "api-surface",
-  "notes": "Run 50476331724: api-surface releases-pagination (structural fixture, no mined data; logs had 4 runs, no new distribution). Next run should be realism (revision-group-tail-cohorts / uas-fresh-input-warm-workloads).",
+  "notes": "Run 50487522395: api-surface repository-tags (structural fixture). Mined logs: 68 runs, 22 usage sessions, 17 SHAs, 4 TCP_DENIED rows; no realism metric supported a retune (branch-local PR groups 1x2,2x7 match simulator p50=2; denied hosts too few). Next run should be realism (needs a fresh, larger mining window) or repository-branch-list.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -443,7 +443,7 @@
       "id": "releases-pagination",
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/releases",
-      "status": "in-progress",
+      "status": "done",
       "priority": 50,
       "evidence": "Fixed upstream stable release or empty list; no size/page/channel variation.",
       "pr": "[simulator-realism] Paginate and revalidate the synthetic gh-aw release list",
@@ -496,10 +496,12 @@
       "id": "repository-tags",
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/tags",
-      "status": "todo",
+      "status": "in-progress",
       "priority": 50,
       "evidence": "No paginated refs for release resolution.",
-      "pr": null
+      "pr": "[simulator-realism] Simulate the paginated gh-aw tag list",
+      "run_id": "50487522395",
+      "outcome": "proposed"
     },
     {
       "id": "repository-tarball",
@@ -1048,7 +1050,7 @@
       "pr": null,
       "run_id": "50120228415",
       "outcome": "no-change",
-      "evidence": "Fresh summary p95=2 vs synthetic p95=4, but only 10 branch-local revisions spanning two sampled workflows; 119-group rolling p50/p95=2/4 match. Validate by workflow/intersection and censoring before retuning."
+      "evidence": "Fresh summary p95=2 vs synthetic p95=4, but only 10 branch-local revisions spanning two sampled workflows; 119-group rolling p50/p95=2/4 match. Validate by workflow/intersection and censoring before retuning. Run 50487522395: 9 branch-local PR groups (1x2,2x7) still consistent; no retune."
     },
     {
       "id": "session-proxy-aic-workload-mix",
@@ -1578,7 +1580,7 @@
       "title": "Validate denied-host concentration across fleets",
       "status": "todo",
       "priority": 55,
-      "evidence": "Observed 14 of 17 denials hit one host (3 distinct); simulator squared-uniform over 8 hosts gives ~35% top share. Only 17 observations from one upstream; needs more evidence before retuning.",
+      "evidence": "Observed 14 of 17 denials hit one host (3 distinct); simulator squared-uniform over 8 hosts gives ~35% top share. Only 17 observations from one upstream; needs more evidence before retuning. Run 50487522395: only 4 TCP_DENIED rows in 22 sessions; still insufficient.",
       "pr": null
     }
   ]

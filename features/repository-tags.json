@@ -1,0 +1,14 @@
+{
+  "id": "repository-tags",
+  "kind": "api-surface",
+  "run_id": "50487522395",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Simulate the paginated gh-aw tag list",
+  "notes": "Structural fixture; no mined distribution. tagOnlyP=0.06 is a rounded prior verified only for self-consistency. Own PCG stream.",
+  "history": [
+    {
+      "run_id": "50487522395",
+      "outcome": "proposed"
+    }
+  ]
+}
