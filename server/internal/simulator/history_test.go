@@ -269,8 +269,15 @@ func TestSyntheticHistoryServesCompilerVersionEvidence(t *testing.T) {
 		Prerelease bool   `json:"prerelease"`
 	}
 	get("/repos/github/gh-aw/releases?per_page=100&page=1", &releases)
-	if len(releases) != 1 || releases[0].Tag != HistoryLatestCompiler || releases[0].Draft || releases[0].Prerelease {
-		t.Fatalf("gh-aw releases = %+v", releases)
+	stable := ""
+	for _, release := range releases {
+		if !release.Draft && !release.Prerelease {
+			stable = release.Tag
+			break
+		}
+	}
+	if len(releases) != 100 || stable != HistoryLatestCompiler {
+		t.Fatalf("gh-aw releases = %d entries, newest stable %q", len(releases), stable)
 	}
 	want := []string{HistoryLatestCompiler, historyStaleCompiler, HistoryLatestCompiler}
 	shas := map[string]bool{}
