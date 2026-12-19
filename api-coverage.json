@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source_sha": "c8916743c15f14174b73aba52f503bdae11d8347",
-  "run_id": "50487522395",
+  "run_id": "50514225694",
   "outcome": "proposed",
   "scan": "Incremental GitHub compare from the prior inventory source SHA. Confirmed the paginated default-branch commits projection is present on the base revision. Scope changes in the inventory preflight retain repository, installation, workflow and branch routes; recorded the overlooked branch-list gap. This change adds no routes or headers. Run 50476331724: github/gh-aw releases list now paginated (default 30, max 100, next Link, ETag/304, rc/stable mix); releases/tags/{tag} serves any listed tag. Still missing: /repos/{r}/tags, per-repo releases for scenario repositories, release assets for gh-aw.",
   "common_http": {
@@ -943,7 +943,16 @@
       "coverage": "Preflight requests per_page=1. Core simulator has individual Git ref reads, not branch-list array/pagination or shape.",
       "backlog_id": "repository-branch-list",
       "run_id": "50228647684"
+    },
+    {
+      "endpoint": "artifact usage:github_rate_limits.jsonl",
+      "status": "simulated",
+      "consuming_sources": [
+        "server/internal/collectnative/audit_reports.go",
+        "server/internal/collectnative/github.go"
+      ],
+      "coverage": "Usage ZIP member with response_headers and rate_limit_api rows (run 50514225694); quota rollover and UAS github_api.rate_limit link not modeled."
     }
   ],
-  "last_run_id": "50511162731"
+  "last_run_id": "50514225694"
 }

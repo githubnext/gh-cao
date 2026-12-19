@@ -1,0 +1,15 @@
+{
+  "id": "github-api-usage-artifact",
+  "kind": "api-surface",
+  "run_id": "50514225694",
+  "outcome": "proposed",
+  "title": "Ship github_rate_limits.jsonl in synthetic usage artifacts",
+  "distribution": "distributions/github-api-calls-artifact.json",
+  "notes": "Own PCG xor 0x6a91e7c; 7 failure and 5 success call scripts from n=30; second permission check lognormal(62s,0.3); core used first lognormal(7.063,1.369); snapshots 15 resources x before/after. Quota rollover not modeled (8/270 deltas). Not linked to UAS github_api.rate_limit events.",
+  "history": [
+    {
+      "run_id": "50514225694",
+      "outcome": "proposed"
+    }
+  ]
+}

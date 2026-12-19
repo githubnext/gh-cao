@@ -1,0 +1,80 @@
+{
+  "metric": "github-rate-limits-artifact-response-rows-per-attempt",
+  "family": "empirical-script-mixture",
+  "parameters": {
+    "success": {
+      "6": 7,
+      "10": 3,
+      "11": 7,
+      "12": 4,
+      "21": 1
+    },
+    "failure": {
+      "6": 1,
+      "10": 1,
+      "11": 2,
+      "15": 3,
+      "18": 1
+    },
+    "first_core_used": {
+      "family": "lognormal",
+      "mu": 7.063,
+      "sigma": 1.369
+    },
+    "within_burst_increment": {
+      "0": 28,
+      "1": 40,
+      "2": 16,
+      "3": 8,
+      "4": 5,
+      "6": 3
+    },
+    "idle_gap_used": {
+      "family": "lognormal",
+      "median": 200,
+      "sigma": 1
+    },
+    "second_permission_gap_s": {
+      "family": "lognormal",
+      "median": 62,
+      "sigma": 0.3
+    },
+    "burst_gap_s": {
+      "family": "lognormal",
+      "median": 0.25,
+      "sigma": 0.9
+    }
+  },
+  "quantiles": {
+    "p5": 6,
+    "p25": 6,
+    "p50": 11,
+    "p75": 12,
+    "p95": 18
+  },
+  "sample_size": 30,
+  "goodness_of_fit": {
+    "method": "exact pooled quantile match; per-script share within 0.015 over 20000 draws",
+    "value": 0
+  },
+  "evidence_window": {
+    "start": "2026-12-19T05:27:00Z",
+    "end": "2026-12-19T16:58:00Z"
+  },
+  "source_repositories": [
+    "One canonical public gh-aw upstream (configured mining source; coordinate omitted)"
+  ],
+  "fitted_at": "50514225694",
+  "run_id": "50514225694",
+  "simulator": {
+    "before": "no member",
+    "after": {
+      "p5": 6,
+      "p25": 6,
+      "p50": 11,
+      "p75": 12,
+      "p95": 18,
+      "n": 20000
+    }
+  }
+}

@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "50511162731",
+  "run_id": "50514225694",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "Run 50511162731: realism uas-github-api-rate-limit-events (success-only UAS events, Poisson count, own PCG). Mined 24 sessions (13 with session.start; Pi-engine sessions lack it). repository-tags merged (marked done). Next run should be api-surface (github-api-usage-artifact or repository-branch-list).",
+  "last_kind": "api-surface",
+  "notes": "Run 50514225694: api-surface github-api-usage-artifact (usage ZIP gains github_rate_limits.jsonl; scripts conditional on conclusion; PCG xor 0x6a91e7c). Run 50511162731 realism PR (uas-github-api-rate-limit-events) was not present in main or open PRs at this run; UAS events and artifact rows are NOT yet linked. Next run should be realism: re-check uas-github-api-rate-limit-events landed, else resubmit (reuse githubUsageScript timing); then github-api-failed-run-events.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -1598,9 +1598,12 @@
       "id": "github-api-usage-artifact",
       "kind": "api-surface",
       "title": "Ship github_rate_limits.jsonl in synthetic usage artifacts so githubApiCalls is populated",
-      "status": "todo",
+      "status": "done",
       "priority": 60,
-      "evidence": "collectnative/audit_reports.go reads github_rate_limits.jsonl for github_api_calls; simulator usage archive has only aw_info.json and aw_session.jsonl. Real run count = response_headers rows; UAS events from uas-github-api-rate-limit-events can be reused."
+      "evidence": "30 attempts: response_headers rows p5/p25/p50/p75/p95 6/6/11/12/18 observed; before no member (githubApiCalls null), after 6/6/11/12/18. Conclusion-conditional script mixture.",
+      "pr": "[simulator-realism] Ship GitHub API accounting in synthetic usage artifacts",
+      "run_id": "50514225694",
+      "outcome": "proposed"
     },
     {
       "id": "github-api-failed-run-events",
