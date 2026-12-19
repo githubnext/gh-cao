@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "memory-desktop-keyboard-no-files-prompt",
+  "area": "memory",
+  "task": "On desktop open Memory with the keyboard and look for campaign memory files when no campaign has published any",
+  "persona": "Platform engineer navigating by keyboard who needs to know why no memory file can be opened",
+  "expected": "A visible message explains that no memory files are published instead of prompting to select a file",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "campaign-memory-content-pane",
+    "path": "navigation-memory-keyboard-tab",
+    "data_condition": "no-memory-branches-desktop-keyboard"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "memory-mobile-viewport-no-memory-branches",
+  "status": "active",
+  "created_run_id": "50492639606",
+  "runs": [
+    {
+      "run_id": "50492639606",
+      "source_sha": "4b621bae2f4ac10e34a158a6b99be71de3eb6f02",
+      "evaluated_at": "2026-12-19-13-40-00",
+      "outcome": "fixed",
+      "note": "Content pane asked to select a file when all 3 campaigns were disabled; now says no memory files published; no error spans."
+    }
+  ]
+}

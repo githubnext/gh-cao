@@ -39,6 +39,13 @@
       "evaluated_at": "2026-12-17-18-50-00",
       "outcome": "blocked",
       "note": "Replay: $friction unavailable at 24h/3d/1w (documented legacy-friction-unavailable); no overflow at 390px, select usable in mobile menu; no error spans; outside boundary."
+    },
+    {
+      "run_id": "50492639606",
+      "source_sha": "4b621bae2f4ac10e34a158a6b99be71de3eb6f02",
+      "evaluated_at": "2026-12-19-13-40-00",
+      "outcome": "blocked",
+      "note": "Replay: $friction unavailable at 24h/3d/1w (documented legacy-friction-unavailable); no overflow at 390px; no error spans; outside boundary."
     }
   ]
 }
