@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "engines-models-observed-runs-match-runs-page-count",
+  "area": "engines-models",
+  "task": "Open Models & Agents, read the sampled-runs panel and token statistics table, and compare Observed runs and token min/avg/max with the Runs page total and retained runs source",
+  "persona": "FinOps engineer reconciling agent/model usage with the Runs page",
+  "expected": "Observed runs equals the Runs count for the window; token statistics agree with the source; sample vs observed difference is explained",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "engine-model-usage-vs-runs-total",
+    "path": "navigation-models-token-table-toggle-then-runs-page",
+    "data_condition": "default-simulator-unobserved-conclusions"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "engines-models-token-classes-default",
+  "status": "active",
+  "created_run_id": "50475855872",
+  "runs": [
+    {
+      "run_id": "50475855872",
+      "source_sha": "2cb3aab706ef9b76c23e721ca26ae7cb5655e246",
+      "evaluated_at": "2026-12-19-10-45-00",
+      "outcome": "pass",
+      "note": "Observed runs 84 = Runs 84; token stats match source over 70 runs with usage (14 no-conclusion runs carry none); no error spans."
+    }
+  ]
+}
