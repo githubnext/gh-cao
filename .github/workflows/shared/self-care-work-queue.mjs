@@ -104,8 +104,11 @@ export async function openPullRequests(repository, {
   token = env("GH_AW_WORK_QUEUE_TOKEN"),
 } = {}) {
   const api = URL.canParse(apiUrl) ? new URL(apiUrl) : null;
-  const host = URL.canParse(serverUrl) ? new URL(serverUrl).hostname.toLowerCase() : "";
-  if (api?.protocol !== "https:" || api.username || api.password || !host || ![host, `api.${host}`].includes(api.hostname.toLowerCase())) {
+  const server = URL.canParse(serverUrl) ? new URL(serverUrl) : null;
+  // As gh-aw's trustedGitHubAPIURL: HTTPS without credentials, port, query or
+  // fragment; the server URL is a bare origin; the API is its host or api.<host>.
+  const bare = (url) => url?.protocol === "https:" && !url.username && !url.password && !url.port && !url.search && !url.hash;
+  if (!bare(api) || !bare(server) || server.pathname !== "/" || ![server.hostname, `api.${server.hostname}`].includes(api.hostname)) {
     throw new WorkQueueError("api_untrusted", `GITHUB_API_URL ${apiUrl} is not the HTTPS API of ${serverUrl}`);
   }
   const pulls = [];
