@@ -1,31 +1,6 @@
 {
  "evaluations": [
   {
-   "evaluated_at": "2026-12-20T02:35:07Z",
-   "worker_run_id": "50570788623",
-   "correlation_id": "50570300968-6518",
-   "category": "Astro documentation generation",
-   "evidence_run_ids": [
-    "50511319587",
-    "50509232840",
-    "50448686222",
-    "50432732645",
-    "50421928910",
-    "50421504932",
-    "50413216476",
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526",
-    "50161064926"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation, unchanged verdict); window 50511319587..50161064926 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); Build docu"
-  },
-  {
    "evaluated_at": "2026-12-20T02:53:01Z",
    "worker_run_id": "50572328602",
    "correlation_id": "50571841961-6519",
@@ -749,10 +724,35 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (dependency installation and caching, verdict unchanged); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live Jobs API re-read of all 15 runs at 2026-12-20T12:21:14Z: dep sum median 60 s p90 68 s = 9.7 pct of exec median 618 s (p90 715 s); 60 s and 92.7 s (15 pct) gates unmet; Playwright median 35 s and WebKit project required (docs-media.config.mjs); npm cache b43f8e33 live, Post Set up Node 0-1 s on all 15 (hit inferred); HEAD b1ffdd7 = source_sha; OPEN #22341 not re-proposed; no create_issue; noop; next_category advanced to Astro documentation generation"
+  },
+  {
+   "evaluated_at": "2026-12-20T12:36:03Z",
+   "worker_run_id": "50625595429",
+   "correlation_id": "50625037797-6548",
+   "category": "Astro documentation generation",
+   "evidence_run_ids": [
+    "50585741140",
+    "50511319587",
+    "50509232840",
+    "50448686222",
+    "50432732645",
+    "50421928910",
+    "50421504932",
+    "50413216476",
+    "50243125396",
+    "50231973263",
+    "50225603276",
+    "50225370334",
+    "50207458803",
+    "50207414787",
+    "50179003526"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (Astro documentation generation, verdict unchanged); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 12:35Z: gh run list shows no docs run newer than 50585741140 and none queued or in progress; source b1ffdd7 = HEAD; Jobs API spot check 50585741140 Build documentation 05:25:39-05:25:57Z = 18 s matches stored rows; Build documentation median 19 s (p90 24, n 15) = 3.1 pct of exec median 618 s; any Astro-only change is capped at 19 s, below the 60 s and 15 pct (92.7 s) gates; docs:build composition unchanged (architecture:validate, astro build, validate-agent-docs, agent-docs-discovery test); no create_issue"
   }
  ],
  "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
- "next_category": "Astro documentation generation",
+ "next_category": "reusable dashboard generation",
  "docs_cache_model": {
   "verified_at": "2026-12-20T05:33:39Z",
   "source_pin": "actions/setup-node 820762786026740c76f36085b0efc47a31fe5020 (cache: npm)",
@@ -1251,11 +1251,11 @@
   "spot_check": "46583838322 Build documentation 05:34:20-05:34:35Z"
  },
  "astro_category_last_checked": {
-  "evaluated_at": "2026-12-20T10:51:23Z",
-  "worker_run_id": "50615349818",
-  "correlation_id": "50614883629-6543",
+  "evaluated_at": "2026-12-20T12:36:03Z",
+  "worker_run_id": "50625595429",
+  "correlation_id": "50625037797-6548",
   "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
-  "result": "complete, not actionable (unchanged): Build documentation median 19 s (p90 24, n 15) = 3.1 pct of exec median 618 s; ceiling of any Astro-only change is the whole 19 s step, below 60 s and 92.7 s gates; spot check 50585741140 = 18 s; no create_issue"
+  "result": "complete, not actionable (unchanged): Build documentation median 19 s (p90 24, n 15) = 3.1 pct of exec median 618 s; ceiling of any Astro-only change is the whole 19 s step, below 60 s and 92.7 s gates; live spot check 50585741140 = 18 s; no create_issue"
  },
  "reliability_blocker_latest": {
   "observed_at": "2026-12-02T12:34:15Z",
@@ -1560,7 +1560,7 @@
   "worker_run_id": "49794528344",
   "note": "gh run list worked at 12:19Z; then gh api commits/<sha> and actions endpoints failed with connection refused on the local GitHub CLI transport (retried once after 25 s); no commit file-list refresh performed; stored commit classification reused"
  },
- "compaction_note": "history capped at 30 evaluations (oldest dropped); recent_evaluations capped at 10; dependency installation and caching evaluated at 2026-12-20T08:53:28Z (worker 50603897696); next_category advanced to Astro documentation generation",
+ "compaction_note": "history capped at 30 evaluations (oldest dropped); recent_evaluations capped at 10; Astro documentation generation evaluated at 2026-12-20T12:36:03Z (worker 50625595429, correlation 50625037797-6548); next_category advanced to reusable dashboard generation",
  "commit_paths_window_2026_12_19": {
   "verified_at": "2026-12-19T17:16:32Z",
   "worker_run_id": "50515663520",
