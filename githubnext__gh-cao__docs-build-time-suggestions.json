@@ -1,31 +1,6 @@
 {
  "evaluations": [
   {
-   "evaluated_at": "2026-12-20T08:35:37Z",
-   "worker_run_id": "50602143721",
-   "correlation_id": "50601661019-6536",
-   "category": "scheduling, concurrency, and avoidable rebuilds",
-   "evidence_run_ids": [
-    "50585741140",
-    "50511319587",
-    "50509232840",
-    "50448686222",
-    "50432732645",
-    "50421928910",
-    "50421504932",
-    "50413216476",
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, verdict unchanged); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and discl"
-  },
-  {
    "evaluated_at": "2026-12-20T08:53:28Z",
    "worker_run_id": "50603897696",
    "correlation_id": "50603394580-6537",
@@ -523,7 +498,7 @@
     "50179003526"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, unchanged verdict); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 2026-12-20T15:18:28Z: gh run list docs.yml shows no run newer than 50585741140, none queued or in progress; HEAD b1ffdd7 = source_sha; Jobs API spot check 50585741140 (queue 7 s, build 605 s, deploy 10 s) matches run_timings_window; recomputed queue median 7 s p90 624 s (3 waits over 60 s: 411, 624, 630 s, serialization latency); build-job median 602 s; exec median 618 s p90 715 s; push-only exec median 602.5 s (n=12), schedule-only 623 s (n=3); 0 of 15 avoidable (avoidable_rebuild_window_2026_12_20); in-flight supersession (median saving 0 s) and build-only cancel (stored 54 s median, below 60 s and 92.7 s gates) stay rejected; repo issues disabled (gh issue list), no create_issue; noop; next_category advanced to dependency installation and caching"
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, unchanged verdict); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and discl"
   },
   {
    "evaluated_at": "2026-12-20T15:35:28Z",
@@ -745,10 +720,34 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (artifact transfer and Pages packaging, verdict unchanged); window 50653978924,50653880787,50585741140,50511319587,50509232840,50448686222,50432732645,50421928910,50421504932,50413216476,50243125396,50231973263,50225603276,50225370334 = 14 success of latest 20 completed docs.yml runs at 2026-12-20T18:20Z (cancelled 50653910068,50421650795,50421620688,50421597717,50421546744 and failed 50403047555 excluded and disclosed); live Jobs reads of 50653978924 and 50653880787 (exec 708 and 637 s match run_timings_window); spot check of 50225370334 transfer row matched; handoff median 8 s; removable (handoff + Configure Pages + Upload artifact + deploy setup) median 11.5 s p90 14; evidence upload median 10.5 s p90 12; combined median 22 s p90 25 = 3.5 pct of exec median 622 s; 60 s and 93.3 s gates unmet even at full elimination; no docs.yml dashboard job exists (dashboard work is in build); no issue or PR; noop"
+  },
+  {
+   "evaluated_at": "2026-12-20T18:35:51Z",
+   "worker_run_id": "50663585564",
+   "correlation_id": "50663054454-6566",
+   "category": "scheduling, concurrency, and avoidable rebuilds",
+   "evidence_run_ids": [
+    "50653978924",
+    "50653880787",
+    "50585741140",
+    "50511319587",
+    "50509232840",
+    "50448686222",
+    "50432732645",
+    "50421928910",
+    "50421504932",
+    "50413216476",
+    "50243125396",
+    "50231973263",
+    "50225603276",
+    "50225370334"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, verdict unchanged); window 50653978924,50653880787,50585741140,50511319587,50509232840,50448686222,50432732645,50421928910,50421504932,50413216476,50243125396,50231973263,50225603276,50225370334 = 14 success of latest 20 completed docs.yml runs at 2026-12-20T18:35:51Z (cancelled 50653910068,50421650795,50421620688,50421597717,50421546744 and failed 50403047555 excluded and disclosed; no run newer than 50653978924, none queued or in progress); queue median 7.5 s p90 542.6 s, 3 of 14 waits over 60 s (411, 599, 624 s) each ending about 8 s after predecessor completion; in-flight supersessions 3 (50653880787 to 50653978924 arrival 46 s, remaining about 570 s; 50421504932 to 50421928910; 50225370334 to 50225603276), median saving 0 s; avoidable 0 of 14 (2e569e3 data-processor.js and de7a553 components consumed); same-commit schedule rebuilds 50585741140 and 50231973263 are the intentional date refresh; exec median 622 s p90 712.9 s, 15 pct gate 93.3 s, no exec saving; stale queued 37642403569 (created 2026-10-07, 0 jobs) outside window, no effect; OPEN #22341 not re-proposed; issues enabled; no create_issue; noop; next_category advanced to dependency installation and caching"
   }
  ],
  "source_sha": "afd95166d36235eae79d1a6afaec05e9216d0b72",
- "next_category": "scheduling, concurrency, and avoidable rebuilds",
+ "next_category": "dependency installation and caching",
  "docs_cache_model": {
   "verified_at": "2026-12-20T05:33:39Z",
   "source_pin": "actions/setup-node 820762786026740c76f36085b0efc47a31fe5020 (cache: npm)",
@@ -977,12 +976,12 @@
   "note": "gh issue list --state open --limit 200 returned 8 open issues and omitted OPEN #22341 (gh issue view shows OPEN); gh issue list --search returned 'repository has disabled issues'. Verify same-campaign duplicates by gh issue view <number>, not by list or search."
  },
  "stale_queued_run": {
-  "observed_at": "2026-12-20T15:53:22Z",
-  "worker_run_id": "50646121786",
+  "observed_at": "2026-12-20T18:35:51Z",
+  "worker_run_id": "50663585564",
   "run_id": "37642403569",
   "event": "workflow_run",
   "created_at": "2026-10-07T15:12:12Z",
-  "status": "still queued (re-observed; outside window; no docs.yml run newer than 50585741140)",
+  "status": "still queued (re-observed; outside window; jobs 0; no effect)",
   "jobs": 0,
   "head": "6206962",
   "effect": "none observed; outside window"
@@ -1094,11 +1093,11 @@
   }
  },
  "scheduling_last_checked": {
-  "evaluated_at": "2026-12-20T08:35:37Z",
-  "worker_run_id": "50602143721",
-  "correlation_id": "50601661019-6536",
-  "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
-  "verdict": "not actionable (unchanged): window 50585741140..50179003526 unchanged; no docs run queued or in progress; #22341 OPEN and not re-proposed; all 15 window runs build-consumed (no avoidable rebuilds); exec median 618 p90 715; queue waits are latency; build-only cancel rejected on freshness and gate coverage; no create_issue"
+  "evaluated_at": "2026-12-20T18:35:51Z",
+  "worker_run_id": "50663585564",
+  "correlation_id": "50663054454-6566",
+  "source_sha": "afd95166d36235eae79d1a6afaec05e9216d0b72",
+  "verdict": "not actionable; window 14 success ending 50653978924; exec median 622 s; queue median 7.5 s p90 542.6 s; avoidable 0 of 14; in-flight supersession median saving 0 s; same-commit schedule rebuilds intentional; noop"
  },
  "checkout_issue_status": {
   "observed_at": "2026-11-30T22:20:48Z",
@@ -1300,11 +1299,11 @@
   "verified": "gh issue view at 2026-12-20T14:34:39Z"
  },
  "scheduling_cycle_latest": {
-  "evaluated_at": "2026-12-20T15:18:28Z",
-  "worker_run_id": "50642283074",
-  "correlation_id": "50641697499-6556",
-  "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
-  "verdict": "not actionable (unchanged): window 50585741140..50179003526 unchanged at 2026-12-20T15:18:28Z; no docs run newer than 50585741140, none queued or in progress; queue median 7 s p90 624 s (3 waits over 60 s are serialization latency); exec median 618 s p90 715 s; 0 of 15 avoidable; in-flight supersession and build-only cancel rejected (median saving 0 s; 54 s counterfactual below 60 s and 92.7 s gates); no create_issue (issues disabled); next_category advanced to dependency installation and caching"
+  "evaluated_at": "2026-12-20T18:35:51Z",
+  "worker_run_id": "50663585564",
+  "correlation_id": "50663054454-6566",
+  "source_sha": "afd95166d36235eae79d1a6afaec05e9216d0b72",
+  "verdict": "not actionable; window 14 success ending 50653978924; exec median 622 s; queue median 7.5 s p90 542.6 s; avoidable 0 of 14; in-flight supersession median saving 0 s; same-commit schedule rebuilds intentional; noop"
  },
  "dependency_cycle_latest": {
   "evaluated_at": "2026-12-19T22:33:38Z",
