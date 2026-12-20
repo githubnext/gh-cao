@@ -1,7 +1,7 @@
 {
  "note": "Small state record for the docs-build-time investigator. Read this file first for next_category; it supersedes next_category in the history file. The history file githubnext__gh-cao__docs-build-time-suggestions.json is indent=1 JSON and is updated in place (30-entry cap). Read run_timings_window for the current window rows.",
  "source_sha": "afd95166d36235eae79d1a6afaec05e9216d0b72",
- "next_category": "artifact transfer and Pages packaging",
+ "next_category": "scheduling, concurrency, and avoidable rebuilds",
  "categories_order": [
   "dependency installation and caching",
   "Astro documentation generation",
@@ -10,10 +10,10 @@
   "scheduling, concurrency, and avoidable rebuilds"
  ],
  "latest_evaluation": {
-  "evaluated_at": "2026-12-20T17:54:05Z",
-  "worker_run_id": "50659087568",
-  "correlation_id": "50658451562-6564",
-  "category": "reusable dashboard generation",
+  "evaluated_at": "2026-12-20T18:20:33Z",
+  "worker_run_id": "50661878305",
+  "correlation_id": "50661246531-6565",
+  "category": "artifact transfer and Pages packaging",
   "evidence_run_ids": [
    "50653978924",
    "50653880787",
@@ -31,9 +31,33 @@
    "50225370334"
   ],
   "suggestion_fingerprint": null,
-  "outcome": "complete, not actionable (reusable dashboard generation, verdict unchanged); window 50653978924,50653880787,50585741140,50511319587,50509232840,50448686222,50432732645,50421928910,50421504932,50413216476,50243125396,50231973263,50225603276,50225370334 = 14 success of latest 20 completed docs.yml runs at 2026-12-20T17:54:05Z (cancelled 50653910068,50421650795,50421620688,50421597717,50421546744 and failed 50403047555 excluded and disclosed); no docs.yml run newer than 50653978924; Jobs API spot check of 50653978924 capture step 375 s matches stored row; capture median 293.5 s p90 375 s = 47.2 pct of exec median 622 s (p90 715 s); only quantified candidate (move capture gate out of build job) duplicates OPEN #22341 (gh issue view at 2026-12-20T17:54:05Z: OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z, same campaign label), so no create_issue; light/dark second-load split unmeasured (job logs 403 DIFC) and below the 60 s and 92.7 s gates without per-load evidence; noop"
+  "outcome": "complete, not actionable (artifact transfer and Pages packaging, verdict unchanged); window 50653978924,50653880787,50585741140,50511319587,50509232840,50448686222,50432732645,50421928910,50421504932,50413216476,50243125396,50231973263,50225603276,50225370334 = 14 success of latest 20 completed docs.yml runs at 2026-12-20T18:20Z (cancelled 50653910068,50421650795,50421620688,50421597717,50421546744 and failed 50403047555 excluded and disclosed); live Jobs reads of 50653978924 and 50653880787 (exec 708 and 637 s match run_timings_window); spot check of 50225370334 transfer row matched; handoff median 8 s; removable (handoff + Configure Pages + Upload artifact + deploy setup) median 11.5 s p90 14; evidence upload median 10.5 s p90 12; combined median 22 s p90 25 = 3.5 pct of exec median 622 s; 60 s and 93.3 s gates unmet even at full elimination; no docs.yml dashboard job exists (dashboard work is in build); no issue or PR; noop"
  },
  "recent_evaluations": [
+  {
+   "evaluated_at": "2026-12-20T18:20:33Z",
+   "worker_run_id": "50661878305",
+   "correlation_id": "50661246531-6565",
+   "category": "artifact transfer and Pages packaging",
+   "evidence_run_ids": [
+    "50653978924",
+    "50653880787",
+    "50585741140",
+    "50511319587",
+    "50509232840",
+    "50448686222",
+    "50432732645",
+    "50421928910",
+    "50421504932",
+    "50413216476",
+    "50243125396",
+    "50231973263",
+    "50225603276",
+    "50225370334"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (artifact transfer and Pages packaging, verdict unchanged); window 50653978924,50653880787,50585741140,50511319587,50509232840,50448686222,50432732645,50421928910,50421504932,50413216476,50243125396,50231973263,50225603276,50225370334 = 14 success of latest 20 completed docs.yml runs at 2026-12-20T18:20Z (cancelled 50653910068,50421650795,50421620688,50421597717,50421546744 and failed 50403047555 excluded and disclosed); live Jobs reads of 50653978924 and 50653880787 (exec 708 and 637 s match run_timings_window); spot check of 50225370334 transfer row matched; handoff median 8 s; removable (handoff + Configure Pages + Upload artifact + deploy setup) median 11.5 s p90 14; evidence upload median 10.5 s p90 12; combined median 22 s p90 25 = 3.5 pct of exec median 622 s; 60 s and 93.3 s gates unmet even at full elimination; no docs.yml dashboard job exists (dashboard work is in build); no issue or PR; noop"
+  },
   {
    "evaluated_at": "2026-12-20T17:54:05Z",
    "worker_run_id": "50659087568",
@@ -220,14 +244,6 @@
    "category": "scheduling, concurrency, and avoidable rebuilds",
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable; window 50585741140..50179003526 unchanged; queue median 7 s p90 624 s; exec median 618 s; 0 of 15 avoidable; OPEN #22341 not re-proposed; noop"
-  },
-  {
-   "evaluated_at": "2026-12-20T12:21:14Z",
-   "worker_run_id": "50623923483",
-   "correlation_id": "50623345393-6547",
-   "category": "dependency installation and caching",
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (dependency installation and caching, verdict unchanged); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live Jobs API re-read of all 15 runs at 2026-12-20T12:21:14Z: dep sum median 60 s p90 68 s = 9.7 pct of exec median 618 s (p90 715 s); 60 s and 92.7 s (15 pct) gates unmet; Playwright median 35 s and WebKit project required (docs-media.config.mjs); npm cache b43f8e33 live, Post Set up Node 0-1 s on all 15 (hit inferred); HEAD b1ffdd7 = source_sha; OPEN #22341 not re-proposed; no create_issue; noop; next_category advanced to Astro documentation generation"
   }
  ],
  "watch": [
@@ -240,7 +256,7 @@
   "Queue waits over 60 s (50421928910 411 s, 50225603276 624 s, 50207458803 630 s) end at their predecessor; in-flight supersession now 3 of 15 window successes (50207414787, 50225370334, 50421504932; 1600 s remaining build compute, median saving 0 s). Build-only cancel-in-progress rejected: freshness and gate-signal trade-off; re-open only with a per-commit-gate-preserving design or owner acceptance",
   "2026-12-20 (worker 50581036456): rejected dashboard candidates. (a) capture-result skip keyed on unchanged inputs: docs.yml schedule exists to refresh synthetic dates, so a cached pass would not validate today demo data; hit rate not measured. (b) same-job concurrency of docs-media and capture gates: same critical-path work as OPEN #22341; both write under test-results/docs-media, so it needs config isolation first; re-open only if #22341 closes without merge",
   "2026-12-20 (worker 50590355597): capture second color-scheme load (tests/e2e/docs-dashboard-capture.spec.mjs) is the only unmeasured capture sub-cost; step timings cannot split the 291 s median and job logs are 403 DIFC; propose only with per-load evidence or a measured run that saves at least 60 s without dropping the dark-mode check",
-  "2026-12-20 (worker 50592041625): artifact transfer re-evaluated on window 50585741140..50179003526: removable median 11 s + evidence upload median 10 s = 22 s (3.6 pct of exec median 618 s); 60 s and 92.7 s gates unmet even at full elimination; handoff median 8 s, max 9 s (the 35 s deploy-start outlier 48710832606 is outside the window); re-open only if removable or evidence upload medians rise above about 30 s or exec median changes materially",
+  "2026-12-20 (worker 50661878305): artifact transfer re-evaluated on the 14-success window (50653978924..50225370334): removable median 11.5 s + evidence upload median 10.5 s = 22 s (3.5 pct of exec median 622 s); 60 s and 93.3 s gates unmet even at full elimination; re-open only if combined median rises above about 30 s or exec median changes materially",
   "2026-12-20 (worker 50611941666): gh issue list omitted OPEN #22341 and --search returned 'repository has disabled issues'; verify same-campaign duplicates with gh issue view <number> before any create_issue",
   "2026-12-20 (worker 50613510613): Linux-X64-playwright-*-chromium Actions caches (about 307 MB) exist but docs.yml does not restore them; docs-media uses WebKit too and install is 35 s median, so a chromium-only restore cannot remove the phase; ceiling below the 60 s and 92.7 s gates; re-open only with per-step evidence and a measured net saving",
   "2026-12-20 (worker 50642283074): scheduling, concurrency, and avoidable rebuilds re-evaluated on unchanged window; queue and build timings recomputed from stored run_timings_window and one Jobs API spot check; repo issues disabled so no duplicate search or create_issue",
@@ -249,11 +265,11 @@
   "2026-12-20 (worker 50659087568): reusable dashboard re-evaluated on 14-success window ending 50653978924; capture median 293.5 s = 47.2 pct of exec median; OPEN #22341 re-read (OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z); light/dark second-load split still unmeasured (logs 403 DIFC); not actionable; noop; next category: artifact transfer and Pages packaging"
  ],
  "artifact_transfer_last_checked": {
-  "evaluated_at": "2026-12-20T16:35:54Z",
-  "worker_run_id": "50650827070",
-  "correlation_id": "50650348449-6560",
-  "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
-  "result": "not actionable (unchanged verdict, window 50585741140..50179003526): removable median 11 s (p90 14) + evidence upload median 10 s = combined 22 s (p90 23) = 3.6 pct of exec median 618 s; 60 s and 92.7 s gates unmet even at full elimination; no Jobs or log reads this run (stored rows reused, completed rows immutable)"
+  "evaluated_at": "2026-12-20T18:20:33Z",
+  "worker_run_id": "50661878305",
+  "correlation_id": "50661246531-6565",
+  "source_sha": "afd95166d36235eae79d1a6afaec05e9216d0b72",
+  "result": "not actionable (unchanged verdict, window 50653978924..50225370334): removable median 11.5 s (p90 14) + evidence upload median 10.5 s (p90 12) = combined 22 s (p90 25) = 3.5 pct of exec median 622 s; 60 s and 93.3 s gates unmet even at full elimination; two new Jobs reads plus one spot check; completed rows reused"
  },
  "scheduling_last_checked": {
   "evaluated_at": "2026-12-20T16:53:53Z",
@@ -269,13 +285,13 @@
   "source_sha": "afd95166d36235eae79d1a6afaec05e9216d0b72",
   "window": "50653880787..50207458803 (14 success)",
   "n": 14,
-  "setup_node_median": 3.0,
-  "install_median": 11.0,
-  "install_p90": 13.0,
-  "setup_go_median": 9.0,
-  "playwright_median": 35.0,
+  "setup_node_median": 3,
+  "install_median": 11,
+  "install_p90": 13,
+  "setup_go_median": 9,
+  "playwright_median": 35,
   "playwright_p90": 41.1,
-  "dep_sum_median": 60.0,
+  "dep_sum_median": 60,
   "dep_sum_p90": 67.1,
   "exec_median": 619.5,
   "exec_p90": 709.9,
@@ -294,13 +310,13 @@
   "source_sha": "afd95166d36235eae79d1a6afaec05e9216d0b72",
   "window": "50653880787..50207458803 (14 success)",
   "n": 14,
-  "setup_node_median": 3.0,
-  "install_median": 11.0,
-  "install_p90": 13.0,
-  "setup_go_median": 9.0,
-  "playwright_median": 35.0,
+  "setup_node_median": 3,
+  "install_median": 11,
+  "install_p90": 13,
+  "setup_go_median": 9,
+  "playwright_median": 35,
   "playwright_p90": 41.1,
-  "dep_sum_median": 60.0,
+  "dep_sum_median": 60,
   "dep_sum_p90": 67.1,
   "exec_median": 619.5,
   "exec_p90": 709.9,
@@ -319,9 +335,9 @@
  },
  "window_current": "14 success runs 50653978924,50653880787,50585741140,50511319587,50509232840,50448686222,50432732645,50421928910,50421504932,50413216476,50243125396,50231973263,50225603276,50225370334 (latest 20 completed docs.yml runs at 2026-12-20T17:36:31Z)",
  "transfer_window": {
-  "set_at": "2026-12-20T08:19:20Z",
-  "worker_run_id": "50600732666",
-  "correlation_id": "50600243805-6535",
+  "set_at": "2026-12-20T18:20:33Z",
+  "worker_run_id": "50661878305",
+  "correlation_id": "50661246531-6565",
   "columns": [
    "run",
    "handoff_s",
@@ -334,6 +350,28 @@
    "exec_s"
   ],
   "rows": [
+   [
+    "50653978924",
+    8,
+    0,
+    2,
+    1,
+    7,
+    11,
+    11,
+    708
+   ],
+   [
+    "50653880787",
+    10,
+    0,
+    3,
+    1,
+    7,
+    11,
+    14,
+    637
+   ],
    [
     "50585741140",
     8,
@@ -465,61 +503,28 @@
     10,
     13,
     715
-   ],
-   [
-    "50207458803",
-    4,
-    0,
-    1,
-    1,
-    7,
-    7,
-    6,
-    425
-   ],
-   [
-    "50207414787",
-    4,
-    0,
-    4,
-    1,
-    6,
-    9,
-    9,
-    640
-   ],
-   [
-    "50179003526",
-    9,
-    0,
-    3,
-    1,
-    6,
-    10,
-    13,
-    587
    ]
   ],
   "summary": {
-   "n": 15,
-   "exec_median": 618,
+   "n": 14,
+   "exec_median": 622,
    "exec_p90": 715,
    "handoff_median": 8,
    "handoff_p90": 9,
-   "handoff_max": 9,
-   "removable_median": 11,
+   "handoff_max": 10,
+   "removable_median": 11.5,
    "removable_p90": 14,
    "removable_max": 15,
-   "evidence_median": 10,
+   "evidence_median": 10.5,
    "evidence_p90": 12,
    "combined_median": 22,
-   "combined_p90": 23,
-   "deploy_pages_median": 6,
+   "combined_p90": 25,
+   "deploy_pages_median": 6.5,
    "deploy_pages_max": 12,
    "removable_pct_of_exec_median": 1.8,
-   "combined_pct_of_exec_median": 3.6,
-   "gate_15pct_s": 92.7,
-   "window": "15 success 50585741140..50179003526 (latest 20 completed docs.yml runs at 06:40Z; cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded); removable = handoff + Configure Pages + Upload Pages artifact + deploy Set up job; handoff = deploy started minus build completed; Deploy Pages excluded (GitHub-managed); nearest-rank p90"
+   "combined_pct_of_exec_median": 3.5,
+   "gate_15pct_s": 93.3,
+   "window": "14 success 50653978924,50653880787,50585741140,50511319587,50509232840,50448686222,50432732645,50421928910,50421504932,50413216476,50243125396,50231973263,50225603276,50225370334 (latest 20 completed docs.yml runs at 2026-12-20T18:20:33Z; cancelled 50653910068,50421650795,50421620688,50421597717,50421546744 and failed 50403047555 excluded); removable = handoff + Configure Pages + Upload Pages artifact + deploy Set up job; handoff = deploy started minus build completed; Deploy Pages excluded (GitHub-managed); nearest-rank p90"
   }
  },
  "reliability_note_latest": {
@@ -577,18 +582,18 @@
   "summary": {
    "queue_median": 7.5,
    "build_job_median": 605.5,
-   "checkout_median": 26.0,
-   "install_median": 11.0,
-   "setup_node_median": 3.0,
-   "setup_go_median": 9.0,
-   "pw_median": 35.0,
+   "checkout_median": 26,
+   "install_median": 11,
+   "setup_node_median": 3,
+   "setup_go_median": 9,
+   "pw_median": 35,
    "media_median": 173.5,
    "capture_median": 293.5,
-   "demo_median": 2.0,
-   "deploy_job_median": 10.0,
-   "exec_median": 622.0,
-   "build_docs_median": 20.0,
-   "dep_median": 60.0,
+   "demo_median": 2,
+   "deploy_job_median": 10,
+   "exec_median": 622,
+   "build_docs_median": 20,
+   "dep_median": 60,
    "exec_p90": 712.9,
    "dep_p90": 67.1,
    "pw_p90": 41.1,
@@ -596,7 +601,7 @@
    "setup_go_p90": 13.1,
    "queue_p90": 542.6,
    "build_job_p90": 694.6,
-   "deploy_job_p90": 11.0,
+   "deploy_job_p90": 11,
    "post_node_max": 1,
    "dep_share_exec_median_pct": 9.6,
    "gate_15pct_s": 93.3,
