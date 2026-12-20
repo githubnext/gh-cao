@@ -391,7 +391,7 @@ test("enterprise defaults, budgets, timeouts, and concurrency are finite", () =>
     const enqueue = config["safe-outputs"]?.jobs?.["enqueue-worker"];
     const maintain = config.jobs?.work_queue_maintain;
     // Only the trusted enqueue-worker and work_queue_maintain jobs of a work-queue orchestrator write.
-    if (enqueue) assert.deepEqual(enqueue.permissions, { contents: "write", actions: "write" }, name);
+    if (enqueue) assert.deepEqual(enqueue.permissions, { contents: "write", actions: "write", "pull-requests": "read" }, name);
     if (maintain) assert.deepEqual(maintain.permissions, { actions: "write", contents: "write" }, name);
     let agentFacing = enqueue ? source.replace(/^    enqueue-worker:\n(?: {6,}.*\n|\n)*/m, "") : source;
     if (maintain) agentFacing = agentFacing.replace(/^  work_queue_maintain:\n(?: {4,}.*\n|\n)*/m, "");

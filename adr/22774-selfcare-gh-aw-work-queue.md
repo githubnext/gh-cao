@@ -50,7 +50,7 @@ Other control-plane campaigns keep direct `dispatch-workflow` dispatch and `canc
 **Positive**
 
 - The agent job stays read-only. Queue writes run only in trusted jobs with the job-scoped `GITHUB_TOKEN`.
-- A worker with `available` or `claimed` Work is deferred rather than submitted again.
+- A worker with `available` or `claimed` Work is deferred rather than submitted again. Pull request 22808 also defers a worker with an open pull request carrying its `gh-aw-workflow-id` marker, so its own `skip-if-match` gate does not skip a run that already holds a Claim.
 - Abandoned Dispatches are recovered by the orchestrator's `work_queue_maintain` job, which runs on every activated SelfCare run.
 - Every queue job uses the gh-aw release pinned in `cao.json`.
 - The normative contract is recorded in `specs/control-architecture.md`.
