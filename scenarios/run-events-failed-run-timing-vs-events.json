@@ -60,6 +60,13 @@
       "evaluated_at": "2026-12-18-05-25-00",
       "outcome": "fixed",
       "note": "Replay: 0/31 failed/skipped runs with zero minutes, end<=start or events after run end; fix held; no journey error spans."
+    },
+    {
+      "run_id": "50688275667",
+      "source_sha": "c89fdddf757bafb76afa9dc64e8edc654a895ca8",
+      "evaluated_at": "2026-12-20-22-50-00",
+      "outcome": "fixed",
+      "note": "Replay: 15/31 failed/skipped runs had a closing job-listing rate-limit event 2-3s after run end (late listing past completion for runs that end with their session); simulator now clamps it to run completion and orders it last; 31/31 runs end at last event after reset; unit test added; no error spans."
     }
   ]
 }

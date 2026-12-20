@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "repositories-table-text-search-partial-no-match-clear",
+  "area": "repositories",
+  "task": "On Repositories switch to Table view, filter by a partial repository name, then a term that matches nothing, then clear, and compare counts with the repositories and runs sources",
+  "persona": "Platform engineer locating one repository in the fleet inventory",
+  "expected": "Partial match shows exactly that repository, no match shows an explicit empty row, clearing restores all repositories; per-repository run and failure counts agree with the runs source",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "repositories-table-text-filter",
+    "path": "navigation-repositories-view-toggle-table-search",
+    "data_condition": "default-simulator-all-repositories-with-failures"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "repositories-table-failure-rate-sort",
+  "status": "active",
+  "created_run_id": "50688275667",
+  "runs": [
+    {
+      "run_id": "50688275667",
+      "source_sha": "c89fdddf757bafb76afa9dc64e8edc654a895ca8",
+      "evaluated_at": "2026-12-20-22-50-00",
+      "outcome": "expected-empty",
+      "note": "Search 00002 -> 1 row, repo-9 -> No rows match row, cleared -> 3; runs 28/28/28 and failures 4/5/1 match $runs; Needs attention is by design for repos with failures; no error spans. Not an empty-state defect."
+    }
+  ]
+}
