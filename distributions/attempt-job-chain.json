@@ -1,0 +1,266 @@
+{
+  "family": "bounded empirical quantile tables per job segment (p0/p5/p25/p50/p75/p95/p100, ms)",
+  "parameters": {
+    "topology_probabilities": {
+      "base_6_jobs": 0.366,
+      "evals_8_jobs": 0.512,
+      "prefilter_evals_9_jobs": 0.122
+    },
+    "seconds": {
+      "queue": [
+        2,
+        3,
+        3,
+        3,
+        4,
+        5,
+        16
+      ],
+      "pre_activation": [
+        13,
+        16,
+        18,
+        19,
+        21,
+        29,
+        46
+      ],
+      "needs_gap": [
+        2,
+        2,
+        2,
+        3,
+        3,
+        5,
+        7
+      ],
+      "activation": [
+        45,
+        49,
+        56,
+        62,
+        73,
+        90,
+        139
+      ],
+      "agent_gap": [
+        5,
+        6,
+        6,
+        7,
+        8,
+        18,
+        21
+      ],
+      "prefilter_gap": [
+        6,
+        6,
+        7,
+        7,
+        7,
+        8,
+        8
+      ],
+      "prefilter": [
+        25,
+        25,
+        39,
+        43,
+        46,
+        62,
+        62
+      ],
+      "prefilter_agent_gap": [
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3
+      ],
+      "detect_gap": [
+        5,
+        5,
+        6,
+        7,
+        8,
+        19,
+        21
+      ],
+      "detection": [
+        86,
+        88,
+        91,
+        98,
+        103,
+        118,
+        121
+      ],
+      "branch_gap": [
+        2,
+        3,
+        3,
+        3,
+        4,
+        5,
+        8
+      ],
+      "safe_outputs_base": [
+        21,
+        21,
+        26,
+        30,
+        34,
+        45,
+        45
+      ],
+      "safe_outputs_evals": [
+        18,
+        20,
+        25,
+        27,
+        29,
+        35,
+        40
+      ],
+      "evals_start": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        18,
+        18
+      ],
+      "evals": [
+        14,
+        16,
+        19,
+        24,
+        26,
+        28,
+        28
+      ],
+      "push_gap": [
+        2,
+        2,
+        3,
+        3,
+        3,
+        5,
+        7
+      ],
+      "push_evals_state": [
+        24,
+        25,
+        29,
+        32,
+        33,
+        41,
+        43
+      ],
+      "conclude_gap": [
+        2,
+        3,
+        3,
+        3,
+        5,
+        10,
+        22
+      ],
+      "conclusion": [
+        24,
+        26,
+        30,
+        35,
+        37,
+        50,
+        65
+      ]
+    },
+    "agent_floors_seconds": {
+      "setup": 77.8,
+      "tail": 12
+    }
+  },
+  "quantiles": {
+    "pre_activation": {
+      "p50": 19,
+      "p95": 29
+    },
+    "activation": {
+      "p50": 62,
+      "p95": 90
+    },
+    "detection": {
+      "p50": 98,
+      "p95": 118
+    },
+    "conclusion": {
+      "p50": 35,
+      "p95": 50
+    },
+    "agent_job": {
+      "p5": 144,
+      "p25": 190,
+      "p50": 310,
+      "p95": 968
+    }
+  },
+  "sample_size": 41,
+  "evidence_window": {
+    "start": "2026-12-20T05:56:00Z",
+    "end": "2026-12-20T22:54:00Z",
+    "basis": "successful completed attempts with a full Actions job inventory and usage-artifact session clocks"
+  },
+  "goodness_of_fit": {
+    "method": "simulated p50/p95 vs fitted tables, 3000 sampled attempts",
+    "value": "within 8% except evals p50 (-8%)"
+  },
+  "source_repositories": [
+    "one canonical public gh-aw upstream; coordinate omitted"
+  ],
+  "fitted_at": "2026-12-21T00:00:00Z",
+  "run_id": "50694804545",
+  "outcome": "proposed",
+  "simulator": {
+    "before": "one agent job, zero duration",
+    "after_sample_size": 3000,
+    "after_quantiles_p50_p95_seconds": {
+      "pre_activation": [
+        19,
+        29
+      ],
+      "activation": [
+        61,
+        89
+      ],
+      "detection": [
+        95,
+        115
+      ],
+      "conclusion": [
+        34,
+        49
+      ],
+      "evals": [
+        22,
+        28
+      ],
+      "push_evals_state": [
+        31,
+        40
+      ],
+      "prefilter": [
+        42,
+        58
+      ],
+      "agent_job": [
+        338,
+        778
+      ]
+    }
+  },
+  "notes": "Per-segment independent draws; agent job absorbs the session-window residual. Old fit attempt-job-count was blocked by null job_details; the mined jobs.json files now give complete inventories (total_count == jobs). Real agent-job p95 (968s, n=42) exceeds the simulated 778s because session wall time p95 is lower in the simulator; not retuned here."
+}

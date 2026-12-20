@@ -1,0 +1,14 @@
+{
+  "id": "attempt-job-chain",
+  "kind": "realism",
+  "run_id": "50694804545",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Simulate the fitted gh-aw attempt job chain",
+  "notes": "Job chain around existing session window; deterministic PCG streams 0x6a6f62746f70 (topology) and 0x6a6f627364 (durations). Non-success attempts keep agent-only. Non-agent job logs are two-line fixtures.",
+  "history": [
+    {
+      "run_id": "50694804545",
+      "outcome": "proposed"
+    }
+  ]
+}

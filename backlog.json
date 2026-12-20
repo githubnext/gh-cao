@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "50685435290",
+  "run_id": "50694804545",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "Run 50685435290: api-surface repository-branch-list proposed (structural, single default branch matching git ref head). Next run should be realism (github-api-failed-run-events, uas-fresh-input-warm-workloads, uas-cache-write-early-tail, revision-group-tail-cohorts); then api-surface (github-resource-quota, issue-search, pull-files). Mining 50685435290 collected 46 gh-aw runs; no distribution refit this run.",
+  "last_kind": "realism",
+  "notes": "Run 50694804545: realism attempt-job-chain proposed (full job inventory now available in mined jobs.json). repository-branch-list found merged in tree, marked done. Next run should be api-surface (github-resource-quota, issue-search, pull-files, attempt-job-steps); then realism (safe-output-job-anchor, github-api-failed-run-events, uas-fresh-input-warm-workloads).",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -579,30 +579,7 @@
       "pr": "[simulator-realism] Calibrate synthetic issue delivery timing",
       "run_id": "48375208610",
       "evidence": "28 nonoverlapping matched issue deliveries (18 retained sketch plus 10 current). Fitted p50/p95 457/546 s; simulator 157/527 s before and 45",
-      "outcome": "proposed",
-      "latest_comparison": {
-        "run_id": "49802138175",
-        "fresh": {
-          "p5": 427816,
-          "p25": 435310,
-          "p50": 463934,
-          "p75": 475984,
-          "p95": 521138
-        },
-        "fresh_n": 6,
-        "simulator": {
-          "p5": 358059,
-          "p25": 412736,
-          "p50": 450823,
-          "p75": 481489,
-          "p95": 555668
-        },
-        "simulator_n": 988,
-        "p50_p95_relative_error": {
-          "p50": -0.0283,
-          "p95": 0.0663
-        }
-      }
+      "outcome": "proposed"
     },
     {
       "id": "issue-publication-count",
@@ -612,7 +589,7 @@
       "priority": 83,
       "pr": null,
       "run_id": "48443735443",
-      "evidence": "Fresh 40 successes: 15/15 scheduled attempts publish an issue vs 0/25 PR attempts. The marginal is driven by workflow mix and the synthetic schedule trigger alone does not identify issue capability.",
+      "evidence": "Fresh 40 successes: 15/15 scheduled attempts publish an issue vs 0/25 PR attempts. The marginal is driven by workflow mix and the synthet...",
       "outcome": "blocked",
       "latest_observation": {
         "run_id": "49802138175",
@@ -686,7 +663,7 @@
       "priority": 90,
       "status": "blocked",
       "pr": null,
-      "evidence": "Dec 17 successful Copilot p50/p95 requests per session 21/39 (n=20) vs simulated 12/30 (n=4,033); raw later cache-write p50 and run-total p95 remain off despite matching the ordinal mix. Confirm across workflow cohorts before refitting.",
+      "evidence": "Dec 17 successful Copilot p50/p95 requests per session 21/39 (n=20) vs simulated 12/30 (n=4,033); raw later cache-write p50 and run-total...",
       "run_id": "50015449325",
       "latest_comparison": {
         "run_id": "50015449325",
@@ -733,7 +710,7 @@
       "title": "Validate PR publication probability by workflow cohort",
       "status": "blocked",
       "priority": 82,
-      "evidence": "Fresh 56 matched successes had zero PR requests and zero publications; retained 77 receipt-backed successes also had zero publications. Simulated p95 is 1 vs observed 0. Need PR-capable cohorts before retuning.",
+      "evidence": "Fresh 56 matched successes had zero PR requests and zero publications; retained 77 receipt-backed successes also had zero publications. S...",
       "pr": null,
       "run_id": "50058336671",
       "outcome": "blocked"
@@ -836,7 +813,7 @@
       "title": "Cover full attempt job and step inventory including runner timestamps",
       "status": "blocked",
       "priority": 50,
-      "evidence": "All 59 supplemental inventories were inconsistent; none of the 12 retained run summaries carried job_details. Need verified complete inventory and runner timing evidence.",
+      "evidence": "All 59 supplemental inventories were inconsistent; none of the 12 retained run summaries carried job_details. Need verified complete inve...",
       "pr": null,
       "run_id": "48112721531",
       "outcome": "blocked"
@@ -867,7 +844,7 @@
       "title": "Fit summed proxy time by synthetic session workload cohort",
       "status": "blocked",
       "priority": 91,
-      "evidence": "23 matched successful Copilot attempts, observed/synthetic p50 268991.0/131378, p95 592883.4/419171. Two successful workflow cohorts differ in the request/time relationship; no supported synthetic cohort mapping yet.",
+      "evidence": "23 matched successful Copilot attempts, observed/synthetic p50 268991.0/131378, p95 592883.4/419171. Two successful workflow cohorts diff...",
       "pr": null,
       "run_id": "48574495947",
       "latest_comparison": {
@@ -929,40 +906,6 @@
       "pr": "[simulator-realism] Calibrate assistant turns for high-volume successful sessions",
       "run_id": "48936821575",
       "evidence": "Fresh high-volume Copilot cohort (n=16), regularized with 10 retained observations. Workload-matched excess-request median improves from 4 t",
-      "latest_comparison": {
-        "run_id": "48936821575",
-        "sample_size": 41,
-        "source": {
-          "p5": 5,
-          "p25": 11,
-          "p50": 17,
-          "p75": 24,
-          "p95": 35
-        },
-        "simulator": {
-          "p5": 4,
-          "p25": 8,
-          "p50": 11,
-          "p75": 16,
-          "p95": 25
-        },
-        "relative_deviation": {
-          "p50": -0.3529,
-          "p95": -0.2857
-        }
-      },
-      "previous_comparison": {
-        "sample_size": 16,
-        "source": {
-          "p50": 15,
-          "p95": 28.25
-        },
-        "simulator": {
-          "p50": 12,
-          "p95": 26
-        },
-        "notes": "Existing conditional model was not retuned; two observed cohorts differ substantially in request workload."
-      },
       "outcome": "proposed"
     },
     {
@@ -974,50 +917,6 @@
       "pr": "[simulator-realism] Simulate delegated tool calls in historical UAS traces",
       "run_id": "48988645798",
       "evidence": "30 matched successful sessions. All-agent paired p50/p95 observed 31/61, synthetic 27/45 before and 28/54 after. Scope and proxy request ban",
-      "latest_comparison": {
-        "run_id": "48988645798",
-        "sample_size": 30,
-        "source": {
-          "p5": 11,
-          "p25": 19,
-          "p50": 31,
-          "p75": 42,
-          "p95": 61
-        },
-        "simulator": {
-          "p5": 8,
-          "p25": 15,
-          "p50": 28,
-          "p75": 40,
-          "p95": 54
-        },
-        "relative_deviation": {
-          "p50": -0.0968,
-          "p95": -0.1148
-        }
-      },
-      "root_only_comparison": {
-        "run_id": "48988645798",
-        "sample_size": 30,
-        "source": {
-          "p5": 11,
-          "p25": 19,
-          "p50": 29,
-          "p75": 39,
-          "p95": 47
-        },
-        "simulator": {
-          "p5": 8,
-          "p25": 15,
-          "p50": 27,
-          "p75": 35,
-          "p95": 46
-        },
-        "relative_deviation": {
-          "p50": -0.069,
-          "p95": -0.0213
-        }
-      },
       "outcome": "proposed"
     },
     {
@@ -1127,24 +1026,6 @@
       "evidence": "20 matched successful Copilot attempts, pooled across two anonymous workflows. Fitted pre-session share p50/p95 501/549 per mille; synthetic",
       "pr": "[simulator-realism] Place successful root sessions within the Actions run clock",
       "run_id": "48520169339",
-      "latest_comparison": {
-        "run_id": "48520169339",
-        "sample_size": 20,
-        "synthetic_sample_size": 4033,
-        "source_median_pre_post_ms": [
-          213663,
-          215772
-        ],
-        "simulated_median_before_ms": [
-          0,
-          466394
-        ],
-        "simulated_median_after_ms": [
-          229470,
-          235067
-        ],
-        "distribution": "distributions/run-session-pre-share.json"
-      },
       "outcome": "proposed"
     },
     {
@@ -1247,7 +1128,7 @@
       "title": "Extend attempt archives to full runner step inventories",
       "status": "blocked",
       "priority": 47,
-      "evidence": "The exact attempt archive proposal models a single agent step. Full job and step shapes and runner-clock coverage require aggregate evidence not present in the mined usage data.",
+      "evidence": "The exact attempt archive proposal models a single agent step. Full job and step shapes and runner-clock coverage require aggregate evide...",
       "pr": null,
       "outcome": "blocked",
       "run_id": "48473279491"
@@ -1261,7 +1142,7 @@
       "outcome": "blocked",
       "run_id": "48520169339",
       "pr": null,
-      "evidence": "Pre/post p95 266/265 s observed versus 320/380 s generated. Existing pooled remainder retains older heavy tails; the new fraction transfers poorly between the two anonymous workflows (holdout KS 0.62–0.65). Only two failed attempts had matched root clocks. Collect broader nonoverlapping paired windows and a supported cohort mapping."
+      "evidence": "Pre/post p95 266/265 s observed versus 320/380 s generated. Existing pooled remainder retains older heavy tails; the new fraction transfe..."
     },
     {
       "id": "job-log-full-runner-output",
@@ -1269,7 +1150,7 @@
       "title": "Cover additional runner jobs and steps in per-job logs",
       "status": "blocked",
       "priority": 47,
-      "evidence": "Depends on attempt-job-topology and exact-job runner log evidence. Snapshot had 0 stdout samples; standalone synthetic diagnostics remain partial.",
+      "evidence": "Depends on attempt-job-topology and exact-job runner log evidence. Snapshot had 0 stdout samples; standalone synthetic diagnostics remain...",
       "pr": null,
       "run_id": "48530686060",
       "outcome": "blocked"
@@ -1305,15 +1186,6 @@
       "evidence": "22 fitted attempts: slot-matched KS 0.1158 → 0.0623; conditional count likelihood improved in both held-out workflow cohorts. Simulated over",
       "pr": "[simulator-realism] Calibrate file-read labels for small synthetic sessions",
       "run_id": "50126484717",
-      "latest_comparison": {
-        "run_id": "50126484717",
-        "sample_size": 22,
-        "real_small_p95": 5,
-        "synthetic_small_p95_before_after": [
-          7,
-          5
-        ]
-      },
       "outcome": "proposed"
     },
     {
@@ -1361,7 +1233,7 @@
           195184
         ]
       },
-      "evidence": "Fresh paired time is shorter than the unweighted simulated mix. Need matched workload/overlap strata; fitting wall time in isolation changes canonical session and Actions completion clocks."
+      "evidence": "Fresh paired time is shorter than the unweighted simulated mix. Need matched workload/overlap strata; fitting wall time in isolation chan..."
     },
     {
       "id": "assistant-turn-marginal-request-mix",
@@ -1413,7 +1285,7 @@
       "status": "blocked",
       "title": "Validate paired root tool counts at matched proxy workloads",
       "priority": 85,
-      "evidence": "9–16 requests: fresh matched p50/p95 20/37 vs 27/45 (n=19), but older 25/41 (n=8). Pure and shrunk count refits broke the existing non-shell capacity and shell workload regressions. Need joint counts by request and tool kind across cohorts, not an isolated count refit.",
+      "evidence": "9–16 requests: fresh matched p50/p95 20/37 vs 27/45 (n=19), but older 25/41 (n=8). Pure and shrunk count refits broke the existing non-sh...",
       "run_id": "50114227868",
       "pr": null,
       "latest_comparison": {
@@ -1528,7 +1400,7 @@
       "title": "Validate the non-shell local slot tail across workflow cohorts",
       "status": "blocked",
       "priority": 69,
-      "evidence": "Fresh n=30 (two equal cohorts) non-shell p50/p95 10/36 vs 7/30 synthetic; previous n=37 p95 was 24. Need more workload-matched evidence before altering paired counts.",
+      "evidence": "Fresh n=30 (two equal cohorts) non-shell p50/p95 10/36 vs 7/30 synthetic; previous n=37 p95 was 24. Need more workload-matched evidence b...",
       "run_id": "50228647684",
       "pr": null,
       "outcome": "blocked"
@@ -1548,7 +1420,7 @@
       "id": "repository-branch-list",
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/branches",
-      "status": "in-progress",
+      "status": "done",
       "priority": 50,
       "evidence": "Inventory access check uses per_page=1; fixture Git refs only serve the default-branch ref detail, not branch list pagination.",
       "pr": "[simulator-realism] Simulate the repository branch list",
@@ -1570,7 +1442,7 @@
       "title": "Fit firewall-denied egress per synthetic agent session",
       "status": "done",
       "priority": 80,
-      "evidence": "29 sessions; 6 with denials (0/23 at <=19 requests, 6/6 at >=22). Before: 29% of short sessions and 68% of long had denials; after 2%/99%. Count|any mean 1.52 -> 2.77 (observed 2.83). See distributions/firewall-denied-egress.json.",
+      "evidence": "29 sessions; 6 with denials (0/23 at <=19 requests, 6/6 at >=22). Before: 29% of short sessions and 68% of long had denials; after 2%/99%...",
       "pr": "[simulator-realism] Fit firewall-denied egress per synthetic agent session",
       "run_id": "50425513248",
       "outcome": "proposed"
@@ -1590,7 +1462,7 @@
       "title": "Simulate GitHub API rate-limit events in historical UAS traces",
       "status": "done",
       "priority": 88,
-      "evidence": "37 mined attempts, 1,826 events; events/session p50/p95 42/43 observed, 0/0 before, 42/43 after. First call after run start p50 69.1 s (231 before, 68.9 after); last snapshot before run end p50 12.5 s (236 before, 12.4 after).",
+      "evidence": "37 mined attempts, 1,826 events; events/session p50/p95 42/43 observed, 0/0 before, 42/43 after. First call after run start p50 69.1 s (2...",
       "pr": "[simulator-realism] Mirror GitHub API accounting into UAS and anchor it to the run timeline",
       "run_id": "50656804479",
       "outcome": "proposed"
@@ -1601,7 +1473,7 @@
       "title": "Ship github_rate_limits.jsonl in synthetic usage artifacts so githubApiCalls is populated",
       "status": "done",
       "priority": 60,
-      "evidence": "30 attempts: response_headers rows p5/p25/p50/p75/p95 6/6/11/12/18 observed; before no member (githubApiCalls null), after 6/6/11/12/18. Conclusion-conditional script mixture.",
+      "evidence": "30 attempts: response_headers rows p5/p25/p50/p75/p95 6/6/11/12/18 observed; before no member (githubApiCalls null), after 6/6/11/12/18. ...",
       "pr": "[simulator-realism] Ship GitHub API accounting in synthetic usage artifacts",
       "run_id": "50514225694",
       "outcome": "proposed"
@@ -1613,6 +1485,52 @@
       "status": "todo",
       "priority": 55,
       "evidence": "6 of 24 mined sessions were failures with 10-16 response-header events; current model is success-only. Need larger failure sample. Run 50656804479: UAS events now mirror artifact rows for all conclusions; timeline anchors fitted on success only (35 success, 2 failure) so failures keep session anchoring."
+    },
+    {
+      "id": "attempt-job-chain",
+      "kind": "realism",
+      "title": "Simulate the fitted gh-aw attempt job chain",
+      "status": "done",
+      "priority": 90,
+      "evidence": "41 successful attempts of 4 gh-aw workflows, 2026-12-20: topologies 15 base / 21 evals / 5 prefilter+evals; simulator listed one zero-len...",
+      "pr": "[simulator-realism] Simulate the fitted gh-aw attempt job chain",
+      "run_id": "50694804545"
+    },
+    {
+      "id": "attempt-job-steps",
+      "kind": "api-surface",
+      "title": "Add runner step inventories to simulated attempt jobs",
+      "status": "todo",
+      "priority": 60,
+      "evidence": "Real jobs carry 7-61 steps (Set up job ... Complete job) with second-resolution clocks; chain run left steps unmodeled.",
+      "pr": null
+    },
+    {
+      "id": "safe-output-job-anchor",
+      "kind": "realism",
+      "title": "Place synthetic issue/PR publication inside the safe_outputs job window",
+      "status": "todo",
+      "priority": 58,
+      "evidence": "Independent issue delivery clock is not constrained to the safe_outputs job window added in run 50694804545",
+      "pr": null
+    },
+    {
+      "id": "job-chain-failed-runs",
+      "kind": "realism",
+      "title": "Extend the job chain to failed and cancelled attempts",
+      "status": "todo",
+      "priority": 56,
+      "evidence": "Only 1 failure in 43 mined runs; need a larger failure sample (skipped detection/safe_outputs jobs, failure conclusions).",
+      "pr": null
+    },
+    {
+      "id": "release-pipeline-job-topology",
+      "kind": "realism",
+      "title": "Model release-pipeline workflows with 14 jobs and a windows job",
+      "status": "todo",
+      "priority": 40,
+      "evidence": "1 of 43 attempts; needs more samples to fit.",
+      "pr": null
     }
   ]
 }

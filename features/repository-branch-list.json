@@ -2,13 +2,18 @@
   "id": "repository-branch-list",
   "kind": "api-surface",
   "run_id": "50685435290",
-  "outcome": "proposed",
+  "outcome": "done",
   "pr": "[simulator-realism] Simulate the repository branch list",
   "notes": "Structural fixture; no random draw, no mined distribution. One unprotected default branch whose head equals the git ref head; protection rate unevidenced so constant false. Non-GET 405, unsupported query 400, unknown/renamed/deleted repo 404.",
   "history": [
     {
       "run_id": "50685435290",
       "outcome": "proposed"
+    },
+    {
+      "run_id": "50694804545",
+      "outcome": "done",
+      "note": "merged in tree"
     }
   ]
 }
