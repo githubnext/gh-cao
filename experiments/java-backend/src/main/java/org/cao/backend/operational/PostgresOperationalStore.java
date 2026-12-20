@@ -10,6 +10,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
@@ -27,7 +28,7 @@ import java.util.concurrent.TimeUnit;
  * provisions storage through {@link OperationalBootstrap}. Appends serialize on the namespace row
  * and use database time, matching {@code server/internal/operational/postgres}.
  */
-public final class PostgresOperationalStore implements AuditLog, AutoCloseable {
+public final class PostgresOperationalStore implements AuditLog, DeliveryDeduplicator, AutoCloseable {
     /** Bounds audit persistence, mirroring operational.AuditWriteTimeout. */
     static final int WRITE_TIMEOUT_SECONDS = 5;
     private static final int MAX_CONNECTIONS = 4;
@@ -187,6 +188,77 @@ public final class PostgresOperationalStore implements AuditLog, AutoCloseable {
             c.rollback();
             return verifier.finish();
         });
+    }
+
+    /** Bounds one maintenance pass, mirroring the Go adapter's per-pass expiry limit. */
+    static final int MAINTENANCE_BATCH = 512;
+    private static final byte[] MARKER = {1};
+    private static final String DELIVERY = "delivery";
+    private static final String RESERVATION = "delivery-reservation";
+
+    @Override
+    public boolean rememberDelivery(String id, Duration ttl) {
+        ProtectedRecords.requireName(id);
+        ProtectedRecords.requireTtl(ttl);
+        return transactRecords(records -> {
+            if (records.present(DELIVERY, id, "")) {
+                return false;
+            }
+            records.put(DELIVERY, id, "", MARKER, ttl);
+            return true;
+        });
+    }
+
+    @Override
+    public void forgetDelivery(String id) {
+        ProtectedRecords.requireName(id);
+        transactRecords(records -> {
+            records.remove(DELIVERY, id, "");
+            return null;
+        });
+    }
+
+    @Override
+    public DeliveryReservation reserveDelivery(String id, Duration ttl) {
+        ProtectedRecords.requireName(id);
+        ProtectedRecords.requireTtl(ttl);
+        return transactRecords(records -> {
+            if (records.present(DELIVERY, id, "")) {
+                return DeliveryReservation.ALREADY_COMMITTED;
+            }
+            if (records.present(RESERVATION, id, "")) {
+                return DeliveryReservation.IN_PROGRESS;
+            }
+            records.put(RESERVATION, id, "", MARKER, ttl);
+            return DeliveryReservation.RESERVED;
+        });
+    }
+
+    @Override
+    public void releaseDeliveryReservation(String id) {
+        ProtectedRecords.requireName(id);
+        transactRecords(records -> {
+            records.remove(RESERVATION, id, "");
+            return null;
+        });
+    }
+
+    /**
+     * One bounded maintenance pass over expired protected records (at most 512). Expired sessions
+     * are never removed here. Caches, CLI commands and audit retention are not part of this pass.
+     */
+    public int maintainProtectedRecords() {
+        return transactRecords(records -> records.removeExpired(MAINTENANCE_BATCH));
+    }
+
+    @FunctionalInterface
+    private interface RecordWork<T> {
+        T run(ProtectedRecords records) throws SQLException;
+    }
+
+    /** Runs under the namespace lock with database time; a failure rolls everything back. */
+    private <T> T transactRecords(RecordWork<T> work) {
+        return transact(c -> work.run(new ProtectedRecords(c, namespace, databaseTime(c))));
     }
 
     @Override

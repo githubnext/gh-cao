@@ -1,11 +1,11 @@
 # Implementation status
 
-Source SHA: `7cb5134de200cd5d27125613422c3ecc7abdf846` (previous slices authored at `93614994…` / `2fbe39c5…` / `a19872d3…`)
+Source SHA: `b888a087886146d86851937d786d53178fcc9c2c` (previous slices authored at `7cb5134d…` / `93614994…` / `2fbe39c5…` / `a19872d3…`)
 Governing contracts: `specs/control-architecture.md` (working draft v1.0.0) for the policy kernel;
-`specs/server-operational-storage.md` (PostgreSQL operational adapter, `AuditLog`) for the storage slice.
+`specs/server-operational-storage.md` (PostgreSQL operational adapter: `AuditLog`, delivery deduplication/reservations, protected-record accounting) for the storage slices.
 `.github/workflows/shared/*`, `server/internal/operational/**` and `server/postgres/operational-grants.sql` are comparison evidence only.
 
-## Implemented and verified (`mvn verify`: 73 tests, 0 failures, 0 skipped; baseline was 41)
+## Implemented and verified (`mvn verify`: 83 tests, 0 failures, 0 skipped; baseline at this SHA was 73)
 
 | Spec reference | Behavior |
 | --- | --- |
@@ -26,11 +26,13 @@ Governing contracts: `specs/control-architecture.md` (working draft v1.0.0) for 
 | Same — runtime/owner separation | `open` runs no DDL and fails closed when the namespace is unprovisioned, at another schema version, or its stored capacity config differs; `OperationalBootstrap` (owner only, `BootstrapMain`) creates the audit subset of the Go schema (append-only trigger, owner-only namespace delete guard, `cao_operational_retain_audit` SECURITY DEFINER with pinned search path, PUBLIC revoked). Tests prove a SELECT/INSERT-only runtime role cannot run DDL, UPDATE/DELETE audit rows, delete namespaces or call retention; retention deletes a contiguous oldest prefix (≤ 512, ≥ 400 days kept, newest row always kept) |
 | Same — transport | `PostgresEndpoint`: `postgres://` only, one TCP host, non-loopback requires `sslmode=verify-full` (`require`/`verify-ca`/`prefer` rejected), unknown URL parameters and Unix sockets rejected, password absent from `toString()` and errors |
 | `/api/health`, `/api/readiness` with the real store | `PostgresServiceState` probes the store on each request: connected when the namespace is provisioned and reachable; stopping the database flips `operational.connected`/`recoveryReady` to false. Data stays unavailable (503) because canonical storage is not implemented. `Main` opens `CAO_POSTGRES_URL` (namespace `CAO_OPERATIONAL_NAMESPACE`, else `CAO_DATABASE_NAMESPACE`, else `hosted-dashboard`) and exits non-zero for an insecure, invalid or unprovisioned store |
+| `specs/server-operational-storage.md` — PostgreSQL adapter, delivery deduplication and reservations | `DeliveryDeduplicator` (`rememberDelivery`/`forgetDelivery`/`reserveDelivery`/`releaseDeliveryReservation`) on `PostgresOperationalStore`, mirroring Go `coordination.go`. Every call is one namespace-row-serialized transaction using database time. `reserveDelivery` reports `ALREADY_COMMITTED` when an unexpired durable marker exists, `IN_PROGRESS` when an unexpired reservation exists, else records a reservation with the TTL. Remembering/forgetting the marker never removes the reservation (Go cases `focused-delivery-reservations`, `delivery-reservation-outlives-commit` reproduced). Tests against real loopback PostgreSQL: 16-way race yields exactly one `RESERVED`; expired marker/reservation never block before maintenance; namespace isolation; unavailable database throws without leaking host |
+| Same — protected-record accounting and capacity | `ProtectedRecords` reproduces Go `charge` (128 + kind+name+field+value bytes), `protected_bytes`/`protected_entries` updates guarded by the 128 MiB / 200 000 entry caps, 1 MiB record cap. Capacity exhaustion throws `OperationalCapacityException` and rolls the transition back, so the delivery is not consumed. Name rules (non-blank, ≤ 1024 bytes, no NUL, no lone surrogates) and TTL ≥ 1 ms (≤ 100 years) validated before any SQL. `maintainProtectedRecords` removes ≤ 512 expired rows oldest-first, releases accounting, and never removes `session`/`session-reserve` rows. Schema subset now includes `cao_operational_records`; the runtime role used in tests has the grants from `server/postgres/operational-grants.sql` for that table and cannot drop/truncate it or alter namespace config |
 | Packaging (`Dockerfile`) | Non-root uid 10001, env-configured port, shutdown hook. Image NOT built (no Docker); not deployed |
 
 ## Partial
 
-- Operational adapter covers only the `AuditLog` service and its tables. Capabilities in health/readiness remain `unsupported` because no other operational service (cache, limiter, sessions, revocations, leases, queue, quota, CLI commands) exists; the Go `Audit` capability has no field in the OpenAPI `OperationalCapabilities`.
+- Operational adapter covers only `AuditLog` and delivery deduplication (`cao_operational_audit_events`, `cao_operational_records`). Deduplication is not wired to any HTTP route or ingestion path; there is no atomic delivery admission (`AdmitDelivery` with queue/coalescing), and `maintainProtectedRecords` is not scheduled by the application (Go also expires cache and CLI rows in the same pass). The record capacity config is the fixed default; per-namespace configurable limits are not read. Capabilities in health/readiness remain `unsupported` because no other operational service (cache, limiter, sessions, revocations, leases, queue, quota, CLI commands) exists; the Go `Audit` capability has no field in the OpenAPI `OperationalCapabilities`.
 - Audit: no `admin.rebuild.*` lifecycle callers, no atomic audited operations, no evidence-reader/retention role provisioning (`operational-grants.sql` is only mirrored for the audit grants in tests), no `RetainAudit` Java wrapper (retention SQL is exercised directly), no connection pool (bounded per-call connections, max 4), no cancellation propagation beyond JDBC query timeouts, and the fixed default capacity config is the only accepted one.
 - Schema owner DDL is an audit-only subset of `server/internal/operational/postgres/schema.sql`; the Go store's full contract (records, cache, queues, webhook tables) is not reproduced, so a database provisioned by Go and one by Java are not interchangeable beyond the audit tables.
 - Real TLS to a remote PostgreSQL was not exercised (only URL validation); the packaged-jar smoke (BootstrapMain → Main → Java HTTP client on 127.0.0.1) used trust auth on numeric loopback and observed 503 with `operational.connected=true`; an unprovisioned namespace exited 1. A curl smoke was denied by the sandbox, so a Java client was used.
@@ -45,7 +47,7 @@ Governing contracts: `specs/control-architecture.md` (working draft v1.0.0) for 
 Orchestrator/standalone effective records, standalone workflows and operations,
 `inventory`, `web.host`, host extensions, `target-authority`, authority envelopes,
 exact-SHA policy fetch, canonical ingestion/storage (PostgreSQL), Dashboard Language
-execution, all other HTTP routes, authentication, operational state beyond `AuditLog` (sessions, revocations, leases, queues, quota, rate limiting, CLI commands), canonical PostgreSQL adapter, container image build verification.
+execution, all other HTTP routes, authentication, operational state beyond `AuditLog` and delivery deduplication (sessions, revocations, leases, queues, quota, rate limiting, CLI commands), canonical PostgreSQL adapter, container image build verification.
 
 ## Blocked
 
@@ -55,5 +57,11 @@ None. Environment note: the sandbox JDK truststore was empty and `~/.m2` unwrita
 
 Canonical PostgreSQL storage: read `server/spec/storage.tsp` and `specs/dashboard-data.md` §§ on ingestion,
 bring up a separate canonical namespace/adapter, ingest a synthetic canonical JSONL fixture through a Java ingestion
-contract, and drive `data.available`/`evaluatedAt` from the published revision. Alternatively, orchestrator/standalone
+contract, and drive `data.available`/`evaluatedAt` from the published revision. Alternatives: atomic delivery
+admission with a bounded task queue (same namespace-lock and capacity-rollback machinery), or orchestrator/standalone
 effective records (control-architecture §6.3).
+
+## Environment note for this run
+
+`~/.m2` was root-owned and unwritable, so Maven ran with `-Dmaven.repo.local=/tmp/m2repo` (local only; the proxy-based
+download worked without a custom truststore). PostgreSQL 18 server binaries were present in `/usr/lib/postgresql/18/bin`.

@@ -21,7 +21,8 @@ The fail-closed policy/authority kernel for the control-plane subset of
   (`specs/server-operational-storage.md`): tamper-evident SHA-256 hash chain compatible with the Go
   canonical record bytes, anchors, namespace isolation, runtime-versus-owner separation
   (`OperationalBootstrap` creates tables; the runtime opens pre-provisioned state only), and
-  verified-TLS-or-loopback URL validation. Only audit is implemented; no other operational service exists.
+  verified-TLS-or-loopback URL validation. Also `DeliveryDeduplicator`: delivery identity markers plus a distinct, holder-released reservation, with
+  namespace-serialized transactions, protected-record capacity accounting and bounded expiry maintenance. No other operational service exists.
 - `ApiServer`: `GET /api/health` and `GET /api/readiness` per `server/spec/generated/openapi.json`.
   With `CAO_POSTGRES_URL` set, operational connectivity is probed live; canonical data does not
   exist yet, so both endpoints still report 503/unavailable. Without it both report everything unavailable.
