@@ -6,7 +6,7 @@ import { fetchServerLogs, usesRemoteDataBackend } from '../remote-data-backend.j
 import { errorMessage } from './count-formatters.js';
 import { createFactoryScope } from './factory-elements.js';
 import { renderFileContent } from './file-content.js';
-import { renderEmptyMessage, renderLoadingMessage } from './ui-primitives.js';
+import { renderEmptyMessage, renderLiveRegion, renderLoadingMessage } from './ui-primitives.js';
 
 const debugServerLogs = createDebug('server-logs');
 
@@ -39,7 +39,7 @@ export function renderServerLogsSetting(onOpen) {
 export function renderServerLogsView(onBack) {
   const scope = createFactoryScope();
   const content = state(/** @type {{ status: string, text: string }} */ ({ status: 'loading', text: '' }));
-  const body = h('div', { className: 'memory-file-body', 'aria-live': 'polite' });
+  const body = renderLiveRegion('div', 'memory-file-body');
   const refresh = /** @type {HTMLButtonElement} */ (h('button', {
     className: 'configuration-transactions-button', type: 'button', onClick: load
   }, 'Refresh'));

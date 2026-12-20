@@ -4,7 +4,7 @@ import { state, effect } from '../reactive.js';
 import { attachCliCommand, retryCliCommand, requestCliQueue, cliQueueAvailable } from '../data-processor.js';
 import { createFactoryScope } from './factory-elements.js';
 import { createCliTerminal } from './cli-terminal.js';
-import { copyTextToClipboard } from './ui-primitives.js';
+import { copyTextToClipboard, renderLiveRegion } from './ui-primitives.js';
 import { publishNotification } from '../notification-service.js';
 import { createDebug, diagnosticErrorName } from '../debug.js';
 import { commandOriginRoute } from '../command-origin.js';
@@ -24,7 +24,7 @@ export function renderCommandTerminal(context) {
   const hasOutput = state(false);
   let transcript = '';
   const output = h('div', { className: 'cli-action-terminal-output' });
-  const statusNode = h('output', { className: 'sr-only', role: 'status', 'aria-live': 'polite' });
+  const statusNode = renderLiveRegion('output', 'sr-only', { role: 'status' });
   /** @type {AbortController | undefined} */
   let attachment;
   /** @type {Awaited<ReturnType<typeof createCliTerminal>> | undefined} */
