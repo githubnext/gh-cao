@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "steering-high-volume-top-workflows-ranking-vs-table",
+  "area": "steering",
+  "task": "On Steering at high volume read the Workflows with the most steering ranking, then switch to Table view, sort by Steering events and compare ranking, table and a direct audits query",
+  "persona": "SRE reviewing which workflows are steered most often",
+  "expected": "The ranking lists workflows from most to fewest steering events and agrees with the table totals and direct firewall.steering audit counts",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "steering-top-workflows-ranking",
+    "path": "steering-chart-to-cards-to-table-sort-events",
+    "data_condition": "high-volume-10-repos-16-runs-per-day"
+  },
+  "data_profile": {
+    "repositories": 10,
+    "runs_per_day": 16
+  },
+  "parent_id": "steering-column-summaries-match-source-audit-events",
+  "status": "active",
+  "created_run_id": "50656574822",
+  "runs": [
+    {
+      "run_id": "50656574822",
+      "source_sha": "afd95166d36235eae79d1a6afaec05e9216d0b72",
+      "evaluated_at": "2026-12-20-17-45-00",
+      "outcome": "blocked",
+      "note": "Server query returns rows ordered events desc but chart view steering-top-workflows lacks data.order-by so JS orders by x (repo name): 5,11,6,12,10. Fix is controls.json fragment, outside allowed-files. Table sort and totals match audits; no error spans."
+    }
+  ]
+}
