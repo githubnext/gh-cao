@@ -1,7 +1,7 @@
 {
  "note": "Small state record for the docs-build-time investigator. Read this file first for next_category; it supersedes next_category in the history file. The history file githubnext__gh-cao__docs-build-time-suggestions.json is indent=1 JSON and is updated in place (30-entry cap). Read run_timings_window for the current window rows.",
  "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
- "next_category": "scheduling, concurrency, and avoidable rebuilds",
+ "next_category": "dependency installation and caching",
  "categories_order": [
   "dependency installation and caching",
   "Astro documentation generation",
@@ -10,10 +10,10 @@
   "scheduling, concurrency, and avoidable rebuilds"
  ],
  "latest_evaluation": {
-  "evaluated_at": "2026-12-19T23:33:06Z",
-  "worker_run_id": "50553904997",
-  "correlation_id": "50553400042-6509",
-  "category": "artifact transfer and Pages packaging",
+  "evaluated_at": "2026-12-20T00:33:45Z",
+  "worker_run_id": "50559399246",
+  "correlation_id": "50558828060-6511",
+  "category": "scheduling, concurrency, and avoidable rebuilds",
   "evidence_run_ids": [
    "50511319587",
    "50509232840",
@@ -32,34 +32,9 @@
    "50161064926"
   ],
   "suggestion_fingerprint": null,
-  "outcome": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict); window 50511319587..50161064926 = latest 20 completed docs.yml runs (15 success; cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 23:31Z: run list unchanged, newest 50511319587 at b1ffdd7 = source_sha, none queued or in progress; HEAD b1ffdd7 and docs.yml blob b6ae38c unchanged; stored immutable rows recomputed with no job or log reads: build-to-deploy handoff median 7 s (p90 9), configure Pages 0, upload Pages 2 (p90 4), deploy setup 1, deploy Pages 6 (p90 7), evidence upload 10 (p90 12); stored removable median 11 s (p90 14), removable plus evidence median 22 s (p90 23) = 3.6 pct of exec median 618 s; theoretical ceiling with handoff about 26 s (4.2 pct); 60 s and 92.7 s (15 pct) gates unmet; upload and evidence retention are required for deploy and audit so not removable; issue search: gh issue list --label errored with disabled-issues message while repo view reports hasIssuesEnabled true, REST label query returns only OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z), not re-proposed; no create_issue; noop; next_category advanced to scheduling, concurrency, and avoidable rebuilds"
+  "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, verdict unchanged, in-flight supersession evidence strengthened); window 50511319587..50161064926 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 2026-12-20T00:33:45Z: no in-progress or queued run, newest 50511319587 at b1ffdd7 = source_sha; median exec 618 s p90 745, median queue+exec 628 s p90 1109; build-only cancel rejected (median saving 0 s; freshness and gate-signal trade-off); #22341 OPEN 0 comments not re-proposed; no create_issue; noop"
  },
  "recent_evaluations": [
-  {
-   "evaluated_at": "2026-12-19T19:15:00Z",
-   "worker_run_id": "50528153030",
-   "correlation_id": "50527616919-6496",
-   "category": "dependency installation and caching",
-   "evidence_run_ids": [
-    "50511319587",
-    "50509232840",
-    "50448686222",
-    "50432732645",
-    "50421928910",
-    "50421504932",
-    "50413216476",
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526",
-    "50161064926"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (dependency installation and caching, unchanged verdict); window 50511319587..50161064926 = latest 20 completed docs.yml runs (15 success; cancelled 50421650795,50421620688,50421597717,50421546744 and failed 50403047555 excluded and disclosed); live gh run list 19:14Z: newest 50511319587 at b1ffdd7 = source_sha, no newer docs run; docs.yml blob b6ae38c unchanged; stored immutable rows recomputed: dependency phase (setup-node+install+post+setup-go+Playwright) median 60 s p90 68 = 9.7 pct of exec median 618 s (p90 745); install 11, setup-go 8, Playwright 34 (p90 42), setup-node 3, post 0 (exact cache-hit pattern); 60 s gate unmet (needs near-total phase removal), 15 pct gate 92.7 s unmet; docs-media config keeps the webkit project so webkit cannot be dropped without changing media coverage; browser-cache saving bounded below the 34 s Playwright step; no create_issue; noop; next_category advanced to Astro documentation generation"
-  },
   {
    "evaluated_at": "2026-12-19T19:31:00Z",
    "worker_run_id": "50529862632",
@@ -284,6 +259,31 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict); window 50511319587..50161064926 = latest 20 completed docs.yml runs (15 success; cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 23:31Z: run list unchanged, newest 50511319587 at b1ffdd7 = source_sha, none queued or in progress; HEAD b1ffdd7 and docs.yml blob b6ae38c unchanged; stored immutable rows recomputed with no job or log reads: build-to-deploy handoff median 7 s (p90 9), configure Pages 0, upload Pages 2 (p90 4), deploy setup 1, deploy Pages 6 (p90 7), evidence upload 10 (p90 12); stored removable median 11 s (p90 14), removable plus evidence median 22 s (p90 23) = 3.6 pct of exec median 618 s; theoretical ceiling with handoff about 26 s (4.2 pct); 60 s and 92.7 s (15 pct) gates unmet; upload and evidence retention are required for deploy and audit so not removable; issue search: gh issue list --label errored with disabled-issues message while repo view reports hasIssuesEnabled true, REST label query returns only OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z), not re-proposed; no create_issue; noop; next_category advanced to scheduling, concurrency, and avoidable rebuilds"
+  },
+  {
+   "evaluated_at": "2026-12-20T00:33:45Z",
+   "worker_run_id": "50559399246",
+   "correlation_id": "50558828060-6511",
+   "category": "scheduling, concurrency, and avoidable rebuilds",
+   "evidence_run_ids": [
+    "50511319587",
+    "50509232840",
+    "50448686222",
+    "50432732645",
+    "50421928910",
+    "50421504932",
+    "50413216476",
+    "50243125396",
+    "50231973263",
+    "50225603276",
+    "50225370334",
+    "50207458803",
+    "50207414787",
+    "50179003526",
+    "50161064926"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, verdict unchanged, in-flight supersession evidence strengthened); window 50511319587..50161064926 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 2026-12-20T00:33:45Z: no in-progress or queued run, newest 50511319587 at b1ffdd7 = source_sha; median exec 618 s p90 745, median queue+exec 628 s p90 1109; build-only cancel rejected (median saving 0 s; freshness and gate-signal trade-off); #22341 OPEN 0 comments not re-proposed; no create_issue; noop"
   }
  ],
  "watch": [
@@ -294,7 +294,7 @@
   "Run 50136919893 (64f3d3d, push, 19:20Z) failed at Check documentation media before publishing (Playwright media gate; deploy skipped); correctness failure excluded from timing windows and disclosed; re-evaluate only if it recurs",
   "Install locked Playwright browsers tails on successful runs: 1373 s (49352343314), 1467 s (48811585137), 1321 s (50107372370, 2026-12-17); medians (39.5 s) unaffected; cause unobservable (job log 403 DIFC); re-open only with per-project or log evidence yielding a concrete change with measured net effect",
   "Capture go build cold-compile (dashboard-pages-preview.mjs:56) unmeasured; setup-go v5.0.2 restores GOCACHE on hit; re-open only with per-step evidence and a measured net saving",
-  "Queue waits over 60 s (50421928910 411 s, 50225603276 624 s, 50207458803 630 s) each end at the immediately preceding docs run (documentation-pages serialization); latency only. Build-parallel or cancel-in-progress redesigns need deploy-ordering proof and save no execution time; re-open only if median exec falls materially and queue dominates turnaround"
+  "Queue waits over 60 s (50421928910 411 s, 50225603276 624 s, 50207458803 630 s) end at their predecessor; in-flight supersession now 3 of 15 window successes (50207414787, 50225370334, 50421504932; 1600 s remaining build compute, median saving 0 s). Build-only cancel-in-progress rejected: freshness and gate-signal trade-off; re-open only with a per-commit-gate-preserving design or owner acceptance"
  ],
  "artifact_transfer_last_checked": {
   "evaluated_at": "2026-12-19T23:33:06Z",
@@ -304,11 +304,11 @@
   "result": "not actionable (unchanged): window 50511319587..50161064926 (15 success); stored-row recompute removable median 11 s (p90 14), with evidence upload 22 s (p90 23) = 3.6 pct of exec median 618 s; theoretical ceiling about 26 s incl. handoff (4.2 pct); gates 60 s / 92.7 s unmet; #22341 is the only open label issue, not re-proposed"
  },
  "scheduling_last_checked": {
-  "evaluated_at": "2026-12-19T22:17:44Z",
-  "worker_run_id": "50546312157",
-  "correlation_id": "50545797409-6505",
-  "source_sha": "b1ffdd7",
-  "verdict": "not actionable (unchanged): window 50511319587..50161064926 (15 success); live 22:14Z no in-progress or queued docs run; queue median 8 p90 624 is serialization latency (each >60 s wait ends at its predecessor end); exec median 618 p90 745; 60 s and 92.7 s (15 pct) gates unmet; avoidable rebuilds 0 verified (one 403 file list); cancel-in-progress and build-parallel redesign rejected; #22341 not re-proposed"
+  "evaluated_at": "2026-12-20T00:33:45Z",
+  "worker_run_id": "50559399246",
+  "correlation_id": "50558828060-6511",
+  "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
+  "verdict": "not actionable (verdict unchanged; evidence strengthened): window 50511319587..50161064926 (15 success); live 2026-12-20T00:33:45Z no in-progress or queued docs run, main unchanged since 16:30Z, docs.yml blob b6ae38c; from stored immutable rows, 3 completed builds were superseded in flight (50207414787 at +12 s, 50225370334 at +100 s, 50421504932 at +215 s; each deployed then superseded by a queued successor); remaining build compute 1,600 s (106.7 s per window run mean, 0 s median); newer-run waits 630, 624, 411 s are serialization latency; build-only cancel-in-progress rejected: median saving 0 s and it weakens freshness if the newest build fails and hides superseded-commit gate results; 60 s and 92.7 s median gates unmet; #22341 OPEN unchanged, not re-proposed"
  },
  "dependency_window": {
   "evaluated_at": "2026-12-19T22:33:38Z",
@@ -331,7 +331,7 @@
   "gate_15pct_s": 92.7,
   "note": "recomputed from stored run_timings_window rows; no API or log reads; live run list unchanged at this evaluation"
  },
- "compaction_note": "evaluations capped (suggestions history 30, state recent 10); window unchanged 50511319587..50161064926 (no new docs run since 16:30Z); artifact transfer and Pages packaging evaluated at 2026-12-19T23:33:06Z (worker 50553904997): not actionable, unchanged; next_category advanced to scheduling, concurrency, and avoidable rebuilds",
+ "compaction_note": "evaluations capped (suggestions history 30, state recent 10); window unchanged 50511319587..50161064926 (no new docs run since 16:30Z on 2026-12-19); scheduling evaluated at 2026-12-20T00:33:45Z (worker 50559399246): not actionable; in-flight supersession evidence added; next_category advanced to dependency installation and caching",
  "dependency_last_checked": {
   "evaluated_at": "2026-12-19T20:52:41Z",
   "worker_run_id": "50537968035",
