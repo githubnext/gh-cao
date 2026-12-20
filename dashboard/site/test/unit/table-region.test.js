@@ -465,6 +465,36 @@ describe('renderTableRegion', () => {
     expect(rendered.querySelector('[data-table-more]')?.hasAttribute('hidden')).toBe(true);
   });
 
+  it('recomputes column summaries when a continuation appends rows', async () => {
+    const summaryValues = ['open', 'open'];
+    const load = vi.fn(async () => {
+      summaryValues.push('closed', 'closed');
+      return {
+        rows: Array.from({ length: 2 }, () => h('tr', null, h('td', null, 'closed')))
+          .filter((row) => row instanceof HTMLTableRowElement),
+        continuationToken: undefined
+      };
+    });
+    const rendered = renderTableRegion({
+      tableClassName: 'custom-table',
+      emptyMessage: 'No rows available.',
+      colSpan: 1,
+      headCells: ['Status'],
+      summaryColumns: [{ label: 'Status', type: 'nominal', values: summaryValues }],
+      bodyRows: Array.from({ length: 2 }, () => h('tr', null, h('td', null, 'open'))),
+      filterLabel: 'Filter rows',
+      lazyList: true,
+      pageSize: 2,
+      continuation: { token: 'next-page', totalRows: 4, load }
+    });
+
+    await vi.waitFor(() => expect(rendered.querySelector('.table-summary-categories')?.textContent).toContain('open100%'));
+    /** @type {HTMLButtonElement} */ (rendered.querySelector('[data-table-more]')).click();
+    await vi.waitFor(() => expect(rendered.querySelector('.table-summary-categories')?.textContent).toContain('open50%'));
+    expect(rendered.querySelector('.table-summary-categories')?.textContent).toContain('closed50%');
+    expect(rendered.querySelectorAll('thead .table-summary-row')).toHaveLength(1);
+  });
+
   it('keeps the active sort order when a continuation appends rows', async () => {
     const row = (/** @type {string} */ repo) => /** @type {HTMLTableRowElement} */ (h('tr', null, h('td', null, repo)));
     const load = vi.fn(async () => ({

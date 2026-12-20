@@ -954,6 +954,27 @@ function renderTableView(context) {
       }
     : undefined;
   const cardTemplate = isPlainObject(view.encoding) && typeof view.encoding.card === 'string' ? view.encoding.card : undefined;
+  /** @type {import('../table-summary-data.js').TableSummaryColumn[]} */
+  const summaryColumns = interactive && view['column-summaries'] !== false
+    ? [
+        ...actions.map((action) => ({
+          label: action.presentation === 'cli-action' ? '' : 'Action',
+          compact: action.presentation === 'cli-action',
+          values: []
+        })),
+        ...columns.map((column) => {
+          const outputField = typeof column.as === 'string' ? column.as : column.field;
+          return {
+            field: outputField,
+            label: fieldTitle(column),
+            type: String(column.type ?? ''),
+            display: typeof column.display === 'string' ? column.display : undefined,
+            unit: fieldUnit(column, units),
+            values: tableRows.map((row) => row[outputField])
+          };
+        })
+      ]
+    : [];
   const tableRegion = cardTemplate ? null : renderTableRegion({
     tableClassName: 'custom-table',
     tableRole: tree ? 'treegrid' : undefined,
@@ -964,26 +985,7 @@ function renderTableView(context) {
     headCells: [...actions.map((action) => action.presentation === 'cli-action' ? '' : 'Action'), ...columns.map(fieldTitle)],
     unsortableColumns: actions.map((_, index) => index),
     compactColumns: actions.flatMap((action, index) => action.presentation === 'cli-action' ? [index] : []),
-    summaryColumns: interactive && view['column-summaries'] !== false
-      ? [
-          ...actions.map((action) => ({
-            label: action.presentation === 'cli-action' ? '' : 'Action',
-            compact: action.presentation === 'cli-action',
-            values: []
-          })),
-          ...columns.map((column) => {
-            const outputField = typeof column.as === 'string' ? column.as : column.field;
-            return {
-              field: outputField,
-              label: fieldTitle(column),
-              type: String(column.type ?? ''),
-              display: typeof column.display === 'string' ? column.display : undefined,
-              unit: fieldUnit(column, units),
-              values: tableRows.map((row) => row[outputField])
-            };
-          })
-        ]
-      : [],
+    summaryColumns,
     filterLabel: interactive ? `Filter ${title}` : undefined,
     filterId: typeof view.id === 'string' ? view.id : `${pageId}-table`,
     // A static table exposes no filter controls (DLS-VIEW-028); facet selects
@@ -1013,6 +1015,13 @@ function renderTableView(context) {
             const rows = renderBodyRows(nextDisplayedRows, renderedRowCount)
               .filter((row) => row instanceof HTMLTableRowElement);
             renderedRowCount += rows.length;
+            // Column summaries describe every loaded row, so continuation rows
+            // join the summary inputs the table region recomputes from.
+            for (const summaryColumn of summaryColumns) {
+              if (typeof summaryColumn.field !== 'string') continue;
+              const field = summaryColumn.field;
+              for (const row of nextTableRows) summaryColumn.values.push(row[field]);
+            }
             return {
               rows,
               continuationToken: renderedRowCount < effectiveRowLimit
