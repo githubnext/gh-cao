@@ -1,7 +1,7 @@
 {
  "note": "Small state record for the docs-build-time investigator. Read this file first for next_category; it supersedes next_category in the history file. The history file githubnext__gh-cao__docs-build-time-suggestions.json is indent=1 JSON and is updated in place (30-entry cap). Read run_timings_window for the current window rows.",
  "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
- "next_category": "Astro documentation generation",
+ "next_category": "reusable dashboard generation",
  "categories_order": [
   "dependency installation and caching",
   "Astro documentation generation",
@@ -10,10 +10,10 @@
   "scheduling, concurrency, and avoidable rebuilds"
  ],
  "latest_evaluation": {
-  "evaluated_at": "2026-12-20T03:51:49Z",
-  "worker_run_id": "50577430348",
-  "correlation_id": "50577114582-6522",
-  "category": "dependency installation and caching",
+  "evaluated_at": "2026-12-20T04:19:11Z",
+  "worker_run_id": "50579742384",
+  "correlation_id": "50579261978-6523",
+  "category": "Astro documentation generation",
   "evidence_run_ids": [
    "50511319587",
    "50509232840",
@@ -32,34 +32,9 @@
    "50161064926"
   ],
   "suggestion_fingerprint": null,
-  "outcome": "complete, not actionable (dependency installation and caching, verdict unchanged); window 50511319587..50161064926 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 03:50Z: no docs run newer than 50511319587 (16:30Z), source b1ffdd7 = source_sha; live Jobs API spot check 50511319587 matches stored rows (setup-node 4, install 10, setup-go 7, Playwright 42 s); local root lock hashFiles b43f8e33 matches live exact key node-cache-Linux-x64-npm-b43f8e33 (created 2026-12-09T11:03:23Z); recomputed from stored rows: dependency sum median 60 s p90 68 (n 15) = 9.7 pct of exec median 618 s; 60 s gate needs the whole dependency phase (largest step Playwright median 34 s); 92.7 s gate unmet; no create_issue; noop; next_category advanced to Astro documentation generation"
+  "outcome": "complete, not actionable (Astro documentation generation, verdict unchanged); window 50511319587..50161064926 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 04:20Z: newest run still 50511319587 at b1ffdd7 = source_sha, no docs run since 2026-12-19T16:30Z; Build documentation (Jobs API steps) median 19 s p90 24 min 15 max 24 n 15 = 3.2 pct of build-job median 602 s and 3.1 pct of build+deploy median 610 s; docs:build = architecture:validate + astro build + two validators (package.json:53), correctness gates; whole-step removal saves <= 19 s, below 60 s and 91.5 s (15 pct) gates; no create_issue; noop; next_category advanced to reusable dashboard generation"
  },
  "recent_evaluations": [
-  {
-   "evaluated_at": "2026-12-19T23:14:14Z",
-   "worker_run_id": "50552223111",
-   "correlation_id": "50551708873-6508",
-   "category": "reusable dashboard generation",
-   "evidence_run_ids": [
-    "50511319587",
-    "50509232840",
-    "50448686222",
-    "50432732645",
-    "50421928910",
-    "50421504932",
-    "50413216476",
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526",
-    "50161064926"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation, unchanged verdict; duplicate of OPEN #22341, 0 comments, updatedAt 2026-12-09T00:56:44Z, not re-proposed); window 50511319587..50161064926 = latest 20 completed docs.yml runs (15 success; cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 23:14Z: no docs run newer than 50511319587 (16:30Z), none queued or in progress; HEAD b1ffdd7 = source_sha; docs.yml blob b6ae38c unchanged; capture median 291 p90 381 = 47.1 pct of exec median 618 (issue #22341 cited 324 s; timing not materially changed); demo build step median 2 s so reuse saves at most 2 s; no create_issue; noop; next_category advanced to artifact transfer and Pages packaging"
-  },
   {
    "evaluated_at": "2026-12-19T23:33:06Z",
    "worker_run_id": "50553904997",
@@ -284,6 +259,31 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (dependency installation and caching, verdict unchanged); window 50511319587..50161064926 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 03:50Z: no docs run newer than 50511319587 (16:30Z), source b1ffdd7 = source_sha; live Jobs API spot check 50511319587 matches stored rows (setup-node 4, install 10, setup-go 7, Playwright 42 s); local root lock hashFiles b43f8e33 matches live exact key node-cache-Linux-x64-npm-b43f8e33 (created 2026-12-09T11:03:23Z); recomputed from stored rows: dependency sum median 60 s p90 68 (n 15) = 9.7 pct of exec median 618 s; 60 s gate needs the whole dependency phase (largest step Playwright median 34 s); 92.7 s gate unmet; no create_issue; noop; next_category advanced to Astro documentation generation"
+  },
+  {
+   "evaluated_at": "2026-12-20T04:19:11Z",
+   "worker_run_id": "50579742384",
+   "correlation_id": "50579261978-6523",
+   "category": "Astro documentation generation",
+   "evidence_run_ids": [
+    "50511319587",
+    "50509232840",
+    "50448686222",
+    "50432732645",
+    "50421928910",
+    "50421504932",
+    "50413216476",
+    "50243125396",
+    "50231973263",
+    "50225603276",
+    "50225370334",
+    "50207458803",
+    "50207414787",
+    "50179003526",
+    "50161064926"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (Astro documentation generation, verdict unchanged); window 50511319587..50161064926 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 04:20Z: newest run still 50511319587 at b1ffdd7 = source_sha, no docs run since 2026-12-19T16:30Z; Build documentation (Jobs API steps) median 19 s p90 24 min 15 max 24 n 15 = 3.2 pct of build-job median 602 s and 3.1 pct of build+deploy median 610 s; docs:build = architecture:validate + astro build + two validators (package.json:53), correctness gates; whole-step removal saves <= 19 s, below 60 s and 91.5 s (15 pct) gates; no create_issue; noop; next_category advanced to reusable dashboard generation"
   }
  ],
  "watch": [
@@ -354,11 +354,11 @@
   "verdict": "not actionable (unchanged)"
  },
  "astro_category_last_checked": {
-  "evaluated_at": "2026-12-20T02:35:07Z",
-  "worker_run_id": "50570788623",
-  "correlation_id": "50570300968-6518",
+  "evaluated_at": "2026-12-20T04:19:11Z",
+  "worker_run_id": "50579742384",
+  "correlation_id": "50579261978-6523",
   "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
-  "result": "complete, not actionable (unchanged): Build documentation median 19 s (p90 24, n 15) = 3.1 pct of exec median 618 s; whole-step removal <= 19 s, below 60 s and 92.7 s (15 pct) gates; window 50511319587..50161064926"
+  "result": "complete, not actionable (unchanged): Build documentation median 19 s (p90 24, n 15) = 3.2 pct of build-job median 602 s; whole-step removal <= 19 s, below 60 s and 91.5 s (15 pct) gates; window 50511319587..50161064926"
  },
  "window_current": "15 success run IDs 50511319587..50161064926 (latest 20 completed docs.yml runs at 2026-12-19T16:55Z = 15 success + 4 cancelled 50421650795,50421620688,50421597717,50421546744 + 1 failed 50403047555; cancelled and failed rows excluded from timings and disclosed); rolled from 17-row window 50243125396..50011966387 because 7 newer successful runs completed (50511319587,50509232840,50448686222,50432732645,50421928910,50421504932,50413216476); 50231973263 (schedule) and 50225603276/50225370334/50207458803/50207414787/50179003526/50161064926 retained from prior window; 50011966387, 50058142249, 50058422966, 50107372370, 50107815920, 50117190388, 50120762430, 50123599008, 50150503391 dropped (outside 20-run window)",
  "transfer_window": {
