@@ -3,7 +3,8 @@
 # finishing, cancels unreachable Work, checkpoints the ledger, then dispatches
 # and launches pending Work of the default pool. The SelfCare orchestrator
 # submits Work; queue-launched workers bind and finish their own Dispatch.
-# Every write goes through gh-aw's JavaScript work-queue CLI, pinned by commit.
+# Every write goes through gh-aw's JavaScript work-queue CLI from the gh-aw
+# release that .github/workflows/cao.json pins.
 name: Work Queue
 
 on:
@@ -41,9 +42,7 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
       - name: Set up gh-aw work queue CLI
-        uses: github/gh-aw/actions/setup@ea217c98f8f36e06b3a5efd37653166feed4e3e2
-        with:
-          destination: ${{ runner.temp }}/gh-aw-work-queue/actions
+        uses: github/gh-aw-actions/setup@v1.5.1
       - name: Maintain the queue and launch pending Work
         env:
           GH_AW_WORK_QUEUE_TOKEN: ${{ github.token }}

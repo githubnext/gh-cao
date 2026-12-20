@@ -16,11 +16,6 @@ import {
   parseAssignment,
   requestedWorkers,
 } from "../../.github/workflows/shared/self-care-work-queue.mjs";
-import {
-  WORK_QUEUE_SETUP_DESTINATION,
-  WORK_QUEUE_SETUP_SHA,
-  WORK_QUEUE_SETUP_USES,
-} from "../../scripts/gh-aw-work-queue-pin.mjs";
 import { root, workflow, workflowsDirectory } from "./workflow-contract.helpers.mjs";
 
 // SelfCare runs its workers through the repository work queue, driven by gh-aw's
@@ -133,25 +128,16 @@ for (const id of workerSources) {
   });
 }
 
-test("every queue CLI use goes through the single pinned gh-aw setup", () => {
-  assert.match(WORK_QUEUE_SETUP_SHA, /^[0-9a-f]{40}$/);
-  const sources = ["self-care.md", "shared/self-care-work-queue.md", "work-queue.yml"];
-  const locks = readdirSync(workflowsDirectory).filter((name) => name.endsWith(".lock.yml"));
-  let count = 0;
-  for (const name of [...sources, ...locks]) {
-    const source = workflow(name);
-    for (const match of source.matchAll(/^\s*(?:-\s+)?uses:\s+(github\/gh-aw\/\S+)/gm)) {
-      count++;
-      assert.equal(match[1], WORK_QUEUE_SETUP_USES, name);
-    }
+test("the queue CLI comes from the gh-aw release pinned in cao.json", () => {
+  const version = JSON.parse(workflow("cao.json"))["gh-aw-version"];
+  const counts = { "self-care.md": 1, "shared/self-care-work-queue.md": 2 };
+  for (const [name, count] of Object.entries(counts)) {
+    const uses = [...workflow(name).matchAll(/^\s*(?:-\s+)?uses:\s+(github\/gh-aw\S*)/gm)].map((match) => match[1]);
+    assert.deepEqual(uses, Array(count).fill(`github/gh-aw-actions/setup@${version}`), name);
   }
-  // The orchestrator, the Work Queue workflow, and two jobs in each worker source and lock.
-  assert.equal(count, 1 + 2 + 1 + 1 + 2 * workerSources.length);
-  for (const job of Object.values(parse(workflow("self-care-glossary.lock.yml")).jobs)) {
-    for (const step of job.steps ?? []) {
-      if (step.uses === WORK_QUEUE_SETUP_USES) assert.equal(step.with.destination, WORK_QUEUE_SETUP_DESTINATION);
-    }
-  }
+  const uses = [...workflow("work-queue.yml").matchAll(/^\s*(?:-\s+)?uses:\s+(github\/gh-aw\S*.*)$/gm)].map((match) => match[1]);
+  assert.equal(uses.length, 1);
+  assert.match(uses[0], new RegExp(`^github/gh-aw-actions/setup@[0-9a-f]{40} # ${version.replaceAll(".", "\\.")}$`));
 });
 
 test("the Work Queue workflow recovers and launches the default pool one run at a time", () => {

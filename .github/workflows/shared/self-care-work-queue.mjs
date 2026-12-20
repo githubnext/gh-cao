@@ -2,8 +2,9 @@
 
 // Trusted side of the SelfCare work queue. Deterministic jobs (never the agent
 // job) run this module to drive gh-aw's JavaScript work-queue CLI,
-// work_queue_cli.cjs, which github/gh-aw/actions/setup copies from the pinned
-// gh-aw commit. The ledger is the `work-queue` branch of this repository.
+// work_queue_cli.cjs, which github/gh-aw-actions/setup copies from the gh-aw
+// release pinned in .github/workflows/cao.json. The ledger is the `work-queue`
+// branch of this repository.
 //
 //   enqueue   SelfCare safe-output job: submit one Work per requested worker,
 //             then dispatch and launch the default pool.
@@ -81,7 +82,7 @@ function env(name) {
 }
 
 /** Runs one CLI command with a JSON request and returns its result. */
-export function cliRunner(cliPath = env("GH_AW_WORK_QUEUE_CLI") || join(env("RUNNER_TEMP"), "gh-aw-work-queue", "actions", "work_queue_cli.cjs")) {
+export function cliRunner(cliPath = join(env("RUNNER_TEMP"), "gh-aw", "actions", "work_queue_cli.cjs")) {
   return (command, request) => {
     const child = spawnSync(process.execPath, [cliPath, command], {
       input: JSON.stringify(request),

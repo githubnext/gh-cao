@@ -150,8 +150,8 @@ The scheduled `.github/workflows/work-queue.yml` releases Dispatches whose runs
 ended unfinished and launches pending Work. A queue-launched worker revalidates
 its envelope as usual; trusted jobs bind its run before the agent and record
 its outcome after it. Every queue write goes through gh-aw's JavaScript
-work-queue CLI from `github/gh-aw/actions/setup` at the commit pinned in
-`scripts/gh-aw-work-queue-pin.mjs`; no agent job holds a queue credential.
+work-queue CLI from `github/gh-aw-actions/setup` at the gh-aw release pinned in
+`.github/workflows/cao.json`; no agent job holds a queue credential.
 
 A standalone agentic workflow may instead import shared control with
 `role: standalone` and its exact `workflow` slug. It declares no campaign or

@@ -313,7 +313,7 @@ The container and image checks require a running Docker daemon. If a tool, image
 
 The control plane does not implement a durable work queue. GitHub Actions accepts workflow dispatches, while each orchestrator and each target-scoped worker uses `cancel-in-progress: true`: a newer same-scope run supersedes an older running or pending run instead of building an unbounded backlog.
 
-SelfCare is the exception. It keeps its workers on the repository work queue, the `work-queue` branch of the control repository, driven by gh-aw's JavaScript work-queue CLI at the commit pinned in `scripts/gh-aw-work-queue-pin.mjs`:
+SelfCare is the exception. It keeps its workers on the repository work queue, the `work-queue` branch of the control repository, driven by gh-aw's JavaScript work-queue CLI from the gh-aw release pinned in `.github/workflows/cao.json`:
 
 - the orchestrator agent calls the `enqueue_worker` safe-output tool once per worker it selects. The trusted `enqueue_worker` job revalidates each request against the precompute artifact, defers a worker whose earlier Work is still available or claimed, submits one Work per remaining worker (graph `self-care-<run_id>`, node key and worker profile equal to the workflow ID), then runs `dispatch-next` on the `default` pool and launches each Dispatch with the stored dispatch envelope and a `work_queue_dispatch` input;
 - a queue-launched worker binds its run in the `work_queue_bind` job before activation and records `completed` or `failed` in the `work_queue_finish` job after the agent, threat detection and safe outputs. A direct run leaves `work_queue_dispatch` empty and writes nothing to the queue;

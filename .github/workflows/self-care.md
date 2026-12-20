@@ -125,9 +125,7 @@ safe-outputs:
             name: cao-control-precompute
             path: ${{ runner.temp }}/cao-work-queue-precompute
         - name: Set up gh-aw work queue CLI
-          uses: github/gh-aw/actions/setup@ea217c98f8f36e06b3a5efd37653166feed4e3e2
-          with:
-            destination: ${{ runner.temp }}/gh-aw-work-queue/actions
+          uses: github/gh-aw-actions/setup@v1.5.1
         - name: Submit and launch SelfCare workers
           env:
             GH_AW_WORK_QUEUE_TOKEN: ${{ github.token }}

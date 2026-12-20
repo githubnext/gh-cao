@@ -344,7 +344,7 @@ The reviewed private list in `self-care/gh-aw-main-locks.json` that maps each `s
 
 ## SelfCare work queue
 
-The `work-queue` branch of the control repository through which SelfCare runs its workers. The orchestrator agent requests a worker with the `enqueue_worker` safe-output tool; trusted jobs submit, dispatch, launch, bind and finish Work with gh-aw's JavaScript work-queue CLI, pinned to one `github/gh-aw` commit in `scripts/gh-aw-work-queue-pin.mjs`, and the scheduled `work-queue.yml` workflow recovers abandoned runs. See [Operations](operations.md#queuing-and-resource-exhaustion).
+The `work-queue` branch of the control repository through which SelfCare runs its workers. The orchestrator agent requests a worker with the `enqueue_worker` safe-output tool; trusted jobs submit, dispatch, launch, bind and finish Work with gh-aw's JavaScript work-queue CLI from the gh-aw release pinned in `.github/workflows/cao.json`, and the scheduled `work-queue.yml` workflow recovers abandoned runs. See [Operations](operations.md#queuing-and-resource-exhaustion).
 
 ## Session archive
 

@@ -32,9 +32,7 @@ jobs:
           token: ${{ github.token }}
       - name: Set up gh-aw work queue CLI
         if: ${{ inputs.work_queue_dispatch != '' }}
-        uses: github/gh-aw/actions/setup@ea217c98f8f36e06b3a5efd37653166feed4e3e2
-        with:
-          destination: ${{ runner.temp }}/gh-aw-work-queue/actions
+        uses: github/gh-aw-actions/setup@v1.5.1
       - name: Bind work queue Dispatch
         id: bind
         env:
@@ -73,9 +71,7 @@ jobs:
           token: ${{ github.token }}
       - name: Set up gh-aw work queue CLI
         if: ${{ env.WORK_QUEUE_DISPATCH_ID != '' }}
-        uses: github/gh-aw/actions/setup@ea217c98f8f36e06b3a5efd37653166feed4e3e2
-        with:
-          destination: ${{ runner.temp }}/gh-aw-work-queue/actions
+        uses: github/gh-aw-actions/setup@v1.5.1
       - name: Finish work queue Dispatch
         if: ${{ env.WORK_QUEUE_DISPATCH_ID != '' }}
         env:
