@@ -1,7 +1,7 @@
 {
  "note": "Small state record for the docs-build-time investigator. Read this file first for next_category; it supersedes next_category in the history file. The history file githubnext__gh-cao__docs-build-time-suggestions.json is indent=1 JSON and is updated in place (30-entry cap). Read run_timings_window for the current window rows.",
  "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
- "next_category": "scheduling, concurrency, and avoidable rebuilds",
+ "next_category": "dependency installation and caching",
  "categories_order": [
   "dependency installation and caching",
   "Astro documentation generation",
@@ -10,10 +10,10 @@
   "scheduling, concurrency, and avoidable rebuilds"
  ],
  "latest_evaluation": {
-  "evaluated_at": "2026-12-20T03:19:56Z",
-  "worker_run_id": "50574684649",
-  "correlation_id": "50574187575-6520",
-  "category": "artifact transfer and Pages packaging",
+  "evaluated_at": "2026-12-20T03:35:27Z",
+  "worker_run_id": "50576037056",
+  "correlation_id": "50575608771-6521",
+  "category": "scheduling, concurrency, and avoidable rebuilds",
   "evidence_run_ids": [
    "50511319587",
    "50509232840",
@@ -32,34 +32,9 @@
    "50161064926"
   ],
   "suggestion_fingerprint": null,
-  "outcome": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict); window 50511319587..50161064926 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 03:19Z: run list unchanged, newest 50511319587 at b1ffdd7 = source_sha, no run since 16:30Z 2026-12-19; no jobs or log re-reads (completed rows immutable; stored transfer_window reused, medians recomputed: removable 11 s p90 14, evidence upload 10 s p90 12, combined 22 s = 3.6 pct of exec median 618 s; with Deploy Pages 28 s = 4.5 pct; 60 s and 92.7 s gates unmet); no create_issue; noop; next_category advanced to scheduling, concurrency, and avoidable rebuilds"
+  "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, verdict unchanged); window 50511319587..50161064926 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live: no in_progress docs run, only queued 37642403569 (created 2026-10-07, outside window), main b1ffdd7 = source_sha, docs.yml blob b6ae38c; stored rows recomputed: exec median 618 p90 745, queue median 8 p90 624 (latency only); build-only cancel counterfactual 54 s (8.7 pct, carried from 50566912761) below 60 s and 92.7 s gates and rejected on freshness/deploy safety; #22341 not re-proposed; no create_issue; noop; next_category advanced to dependency installation and caching"
  },
  "recent_evaluations": [
-  {
-   "evaluated_at": "2026-12-20T03:19:56Z",
-   "worker_run_id": "50574684649",
-   "correlation_id": "50574187575-6520",
-   "category": "artifact transfer and Pages packaging",
-   "evidence_run_ids": [
-    "50511319587",
-    "50509232840",
-    "50448686222",
-    "50432732645",
-    "50421928910",
-    "50421504932",
-    "50413216476",
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526",
-    "50161064926"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict); window 50511319587..50161064926 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 03:19Z: run list unchanged, newest 50511319587 at b1ffdd7 = source_sha, no run since 16:30Z 2026-12-19; no jobs or log re-reads (completed rows immutable; stored transfer_window reused, medians recomputed: removable 11 s p90 14, evidence upload 10 s p90 12, combined 22 s = 3.6 pct of exec median 618 s; with Deploy Pages 28 s = 4.5 pct; 60 s and 92.7 s gates unmet); no create_issue; noop; next_category advanced to scheduling, concurrency, and avoidable rebuilds"
-  },
   {
    "evaluated_at": "2026-12-20T02:53:01Z",
    "worker_run_id": "50572328602",
@@ -284,6 +259,31 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds); window 50511319587..50161064926 = latest 20 completed docs.yml runs (15 success; cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live gh run list at 01:52Z: no docs run since 2026-12-19T16:30Z, newest 50511319587 at b1ffdd7 = source_sha; documentation-pages group is used only by docs.yml; queue median 8 s, p90 624 s (latency, not execution time); 3 of 15 builds superseded in flight (50207414787 at +12 s, 50225370334 at +100 s, 50421504932 at +215 s), each by a later push; counterfactual build-only cancel-in-progress (superseded exec = arrival offset) gives 15-run exec median 618 -> 564 s (54 s, 8.7 pct; leave-one-out 37-60.5 s), below the 60 s and 92.7 s (15 pct) gates; corrects the earlier '0 s median saving' note; rejected for deploy safety (hides superseded-commit gate results, weaker freshness if the newest build fails); 2 schedule runs are needed for synthetic-date refresh; path filter: 0 avoidable pushes; no create_issue; noop; next_category advanced to dependency installation and caching"
+  },
+  {
+   "evaluated_at": "2026-12-20T03:35:27Z",
+   "worker_run_id": "50576037056",
+   "correlation_id": "50575608771-6521",
+   "category": "scheduling, concurrency, and avoidable rebuilds",
+   "evidence_run_ids": [
+    "50511319587",
+    "50509232840",
+    "50448686222",
+    "50432732645",
+    "50421928910",
+    "50421504932",
+    "50413216476",
+    "50243125396",
+    "50231973263",
+    "50225603276",
+    "50225370334",
+    "50207458803",
+    "50207414787",
+    "50179003526",
+    "50161064926"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, verdict unchanged); window 50511319587..50161064926 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live: no in_progress docs run, only queued 37642403569 (created 2026-10-07, outside window), main b1ffdd7 = source_sha, docs.yml blob b6ae38c; stored rows recomputed: exec median 618 p90 745, queue median 8 p90 624 (latency only); build-only cancel counterfactual 54 s (8.7 pct, carried from 50566912761) below 60 s and 92.7 s gates and rejected on freshness/deploy safety; #22341 not re-proposed; no create_issue; noop; next_category advanced to dependency installation and caching"
   }
  ],
  "watch": [
@@ -304,11 +304,11 @@
   "result": "not actionable (unchanged): window 50511319587..50161064926 (15 success); removable median 11 s (p90 14), evidence upload median 10 s (p90 12), combined 22 s (3.6 pct of exec median 618 s); with Deploy Pages upper bound 28 s (4.5 pct); below 60 s and 92.7 s gates; 302 MB documentation-media evidence upload kept (if: always() failure evidence)"
  },
  "scheduling_last_checked": {
-  "evaluated_at": "2026-12-20T01:53:15Z",
-  "worker_run_id": "50566912761",
-  "correlation_id": "50566424721-6516",
+  "evaluated_at": "2026-12-20T03:35:27Z",
+  "worker_run_id": "50576037056",
+  "correlation_id": "50575608771-6521",
   "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
-  "verdict": "not actionable (unchanged verdict, corrected method): 15 success window unchanged; counterfactual build-only cancel-in-progress 15-run exec median saving 54 s (8.7 pct; leave-one-out 37-60.5 s) is below the 60 s and 92.7 s gates; earlier '0 s median saving' note superseded; deploy-safety rejection stands; queue waits 411-630 s on 3 runs are latency only; #22341 not re-proposed"
+  "verdict": "not actionable (unchanged): window 50511319587..50161064926 unchanged; no docs run in progress; main and docs.yml unchanged; exec median 618 p90 745; build-only cancel 54 s below gates and freshness-rejected; no create_issue"
  },
  "dependency_window": {
   "evaluated_at": "2026-12-19T22:33:38Z",
@@ -331,7 +331,7 @@
   "gate_15pct_s": 92.7,
   "note": "recomputed from stored run_timings_window rows; no API or log reads; live run list unchanged at this evaluation"
  },
- "compaction_note": "evaluations capped (suggestions history 30, state recent 10); window unchanged 50511319587..50161064926 (no new docs run since 16:30Z on 2026-12-19); artifact transfer evaluated at 2026-12-20T03:19:56Z (worker 50574684649): not actionable; next_category advanced to scheduling, concurrency, and avoidable rebuilds",
+ "compaction_note": "recent_evaluations capped at 10; history file capped at 30; state supersedes history for next_category; window unchanged 50511319587..50161064926 (no docs run since 2026-12-19T16:30Z)",
  "dependency_last_checked": {
   "evaluated_at": "2026-12-20T02:20:00Z",
   "worker_run_id": "50569460092",
