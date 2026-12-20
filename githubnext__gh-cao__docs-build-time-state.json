@@ -1,7 +1,7 @@
 {
  "note": "Small state record for the docs-build-time investigator. Read this file first for next_category; it supersedes next_category in the history file. The history file githubnext__gh-cao__docs-build-time-suggestions.json is indent=1 JSON and is updated in place (30-entry cap). Read run_timings_window for the current window rows.",
  "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
- "next_category": "dependency installation and caching",
+ "next_category": "Astro documentation generation",
  "categories_order": [
   "dependency installation and caching",
   "Astro documentation generation",
@@ -10,10 +10,10 @@
   "scheduling, concurrency, and avoidable rebuilds"
  ],
  "latest_evaluation": {
-  "evaluated_at": "2026-12-20T08:35:37Z",
-  "worker_run_id": "50602143721",
-  "correlation_id": "50601661019-6536",
-  "category": "scheduling, concurrency, and avoidable rebuilds",
+  "evaluated_at": "2026-12-20T08:53:28Z",
+  "worker_run_id": "50603897696",
+  "correlation_id": "50603394580-6537",
+  "category": "dependency installation and caching",
   "evidence_run_ids": [
    "50585741140",
    "50511319587",
@@ -32,9 +32,34 @@
    "50179003526"
   ],
   "suggestion_fingerprint": null,
-  "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, verdict unchanged); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 2026-12-20T08:35:37Z: newest docs run 50585741140 (schedule 05:24Z, b1ffdd7 = source_sha), none queued or in progress; docs.yml blob b6ae38c unchanged; #22341 OPEN 0 comments updatedAt 2026-12-09T00:56:44Z, not re-proposed; avoidable rebuilds: the 6 previously unclassified window push heads (ba2c6f4, c891674, 65a5d6a, 2e3a921, c9826fe, 62cc0ec) classified build-consumed, so 0 of 15 window runs avoidable; queue waits 411/624/630 s on 3 runs are latency only (median queue 7 s); exec median 618 p90 715 recomputed from stored rows; build-only cancel counterfactual 54 s median stays below 60 s and 92.7 s gates and is rejected on freshness and gate coverage; no create_issue; noop; next_category advanced to dependency installation and caching"
+  "outcome": "complete, not actionable (dependency installation and caching, verdict unchanged); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 2026-12-20T08:53:28Z: newest still 50585741140 at b1ffdd7 = source_sha, none queued or in progress, docs.yml blob b6ae38c unchanged; Jobs API spot check of 50585741140 matches stored row (checkout 41, setup-node 5, install 10, setup-go 15, Playwright 35, build docs 18 s); dependency phase (setup-node+install+post+setup-go+Playwright) median 60 s p90 68 = 9.7 pct of exec median 618 s; 60 s and 92.7 s (15 pct) gates unmet: Playwright step (median 35 s, 5.7 pct) is needed and WebKit is a docs-media project; root cache key node-cache-Linux-x64-npm-b43f8e33 reproduced locally and live (created 2026-12-09, accessed 08:43Z), post Set up Node 0 s; no create_issue; noop; next_category advanced to Astro documentation generation"
  },
  "recent_evaluations": [
+  {
+   "evaluated_at": "2026-12-20T08:53:28Z",
+   "worker_run_id": "50603897696",
+   "correlation_id": "50603394580-6537",
+   "category": "dependency installation and caching",
+   "evidence_run_ids": [
+    "50585741140",
+    "50511319587",
+    "50509232840",
+    "50448686222",
+    "50432732645",
+    "50421928910",
+    "50421504932",
+    "50413216476",
+    "50243125396",
+    "50231973263",
+    "50225603276",
+    "50225370334",
+    "50207458803",
+    "50207414787",
+    "50179003526"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (dependency installation and caching, verdict unchanged); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 2026-12-20T08:53:28Z: newest still 50585741140 at b1ffdd7 = source_sha, none queued or in progress, docs.yml blob b6ae38c unchanged; Jobs API spot check of 50585741140 matches stored row (checkout 41, setup-node 5, install 10, setup-go 15, Playwright 35, build docs 18 s); dependency phase (setup-node+install+post+setup-go+Playwright) median 60 s p90 68 = 9.7 pct of exec median 618 s; 60 s and 92.7 s (15 pct) gates unmet: Playwright step (median 35 s, 5.7 pct) is needed and WebKit is a docs-media project; root cache key node-cache-Linux-x64-npm-b43f8e33 reproduced locally and live (created 2026-12-09, accessed 08:43Z), post Set up Node 0 s; no create_issue; noop; next_category advanced to Astro documentation generation"
+  },
   {
    "evaluated_at": "2026-12-20T04:52:06Z",
    "worker_run_id": "50582605073",
@@ -58,7 +83,7 @@
     "50161064926"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict); window 50511319587..50161064926 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 04:52Z: no docs.yml run since 2026-12-19T16:30Z, HEAD b1ffdd7 = source_sha; newest run 50511319587 Jobs API matched stored row (handoff 8, configure 0, upload 4, deploy setup 2, deploy pages 7, evidence 9, removable 14, exec 564); recomputed removable median 11 s (p90 14), evidence upload median 10 s (p90 12), controllable combined 22 s = 3.6 pct of exec median 618 s, below 60 s and 92.7 s gates even at full elimination; Deploy Pages (GitHub-managed) median 6 s; 302 MB evidence upload kept (if: always() failure evidence); no create_issue; noop; next_category advanced to scheduling, concurrency, and avoidable rebuilds"
+   "outcome": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict); window 50511319587..50161064926 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); liv"
   },
   {
    "evaluated_at": "2026-12-20T05:16:03Z",
@@ -83,7 +108,7 @@
     "50161064926"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, verdict unchanged); window 50511319587..50161064926 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 05:16Z: gh run list shows newest docs run 50511319587 (2026-12-19T16:30Z) at b1ffdd7 = source_sha, none queued or in progress; stored immutable rows recomputed without job or log reads: exec median 618 s p90 745, build job median 602, deploy median 10; queue median 8 s p90 624, 3 of 15 queued over 60 s (50421928910 411 s, 50225603276 624 s, 50207458803 630 s) behind prior docs runs (queue is not execution time, so not gate-eligible); 2 schedule runs are the daily synthetic-date refresh (required, not avoidable); stored commit-path verdicts unchanged; build-only cancel median saving 0 s and freshness-rejected; OPEN #22341 (capture-gate move, 0 comments, updatedAt 2026-12-09) is the only open item for this worker, not re-proposed because capture median 291 s is unchanged; REST label query confirmed; gh issue list label query returned disabled-issues error; no create_issue; noop; next_category advanced to dependency installation and caching"
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, verdict unchanged); window 50511319587..50161064926 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and discl"
   },
   {
    "evaluated_at": "2026-12-20T05:33:39Z",
@@ -108,7 +133,7 @@
     "50161064926"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (dependency installation and caching, verdict unchanged); window 50511319587..50161064926 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 2026-12-20T05:33:39Z: schedule run 50585741140 in progress (created 05:24:18Z, b1ffdd7), not completed so outside window; no completed docs run since 2026-12-19T16:30Z; HEAD b1ffdd7 = source_sha; exact cache node-cache-Linux-x64-npm-b43f8e33 present (created 2026-12-09T11:03:23Z, lastAccessed 05:28:51Z) and matches local hashFiles of root lock; stored rows recomputed: dependency sum median 60 s p90 68 (n 15) = 9.7 pct of exec median 618 s; Playwright median 34 s, install median 11 s; 60 s gate needs the whole phase (required work, no cache removes it); 92.7 s gate unmet; no Jobs or log reads; no create_issue; noop; next_category advanced to Astro documentation generation"
+   "outcome": "complete, not actionable (dependency installation and caching, verdict unchanged); window 50511319587..50161064926 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live "
   },
   {
    "evaluated_at": "2026-12-20T05:52:57Z",
@@ -133,7 +158,7 @@
     "50179003526"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation, unchanged verdict): window 50585741140..50179003526 = latest 20 completed docs.yml runs at 2026-12-20T05:51Z (15 success; cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); schedule 50585741140 (b1ffdd7, same-commit daily refresh, completed 05:34:48Z) replaced 50161064926; Build documentation median 19 s, p90 24 s (n 15) = 3.1 pct of exec median 618 s; any Astro-only change is bounded at about 19 s, below the 60 s and 92.7 s gates; full removal blocked by dist/ consumers (deploy job and media gate); no create_issue; noop; next_category advanced to reusable dashboard generation"
+   "outcome": "complete, not actionable (Astro documentation generation, unchanged verdict): window 50585741140..50179003526 = latest 20 completed docs.yml runs at 2026-12-20T05:51Z (15 success; cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and dis"
   },
   {
    "evaluated_at": "2026-12-20T06:40:27Z",
@@ -158,7 +183,7 @@
     "50179003526"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (artifact transfer and Pages packaging, verdict unchanged); window 50585741140..50179003526 = latest 20 completed docs.yml runs at 06:40Z (15 success; cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 06:40Z: no docs run after 50585741140; Jobs API read added for 50585741140 (handoff 8, configure 1, upload 3, deploy setup 1, deploy Pages 8, evidence upload 10 s); removable median 11 s (p90 14) + evidence upload median 10 s (p90 12) = 22 s = 3.6 pct of exec median 618 s; 60 s and 92.7 s gates unmet even at full elimination; Deploy Pages (GitHub-managed) median 6 s, max 12"
+   "outcome": "complete, not actionable (artifact transfer and Pages packaging, verdict unchanged); window 50585741140..50179003526 = latest 20 completed docs.yml runs at 06:40Z (15 success; cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclos"
   },
   {
    "evaluated_at": "2026-12-20T07:18:29Z",
@@ -183,7 +208,7 @@
     "50179003526"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (dependency installation and caching, unchanged verdict); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); gh run list at 07:17Z showed no docs run after 50585741140; recomputed from stored run_timings rows (no Jobs or log reads): dependency phase per-run sum median 60 s, p90 68 s = 9.7 pct of exec median 618 s (setup-node 3, install 11, setup-go 9, Playwright 35 s medians); 60 s and 92.7 s gates unmet, and removing all Playwright time (35 s median) is below both; gh cache list at 07:16Z: exact root key node-cache-Linux-x64-npm-b43f8e33 live (created 2026-12-09, 225,919,353 B, lastAccessed 07:16Z) and local root lock hash reproduces it at HEAD b1ffdd7; setup-node post-step 0-1 s in all window rows (exact-hit inference); dashboard/site lock is not in cache-dependency-path and its install share is bounded by the 11 s install median; no create_issue; noop; next_category advanced to Astro documentation generation"
+   "outcome": "complete, not actionable (dependency installation and caching, unchanged verdict); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); gh ru"
   },
   {
    "evaluated_at": "2026-12-20T07:33:00Z",
@@ -208,7 +233,7 @@
     "50179003526"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation, unchanged verdict); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); gh run list at 07:32Z: no docs run after 50585741140; HEAD b1ffdd7 = source_sha; recomputed from stored run_timings rows: Build documentation median 19 s (p90 24, n 15; schedule median 18 n 3, push median 19 n 12) = 3.1 pct of exec median 618 s and 3.2 pct of build-job median 602 s; live Jobs API spot check 50585741140 Build documentation 18 s (05:25:39-05:25:57Z) matches stored row; ceiling of full Astro step removal 19 s, below 60 s and 92.7 s (15 pct) gates; full removal also blocked by dist/ consumers; no create_issue; noop; next_category advanced to reusable dashboard generation"
+   "outcome": "complete, not actionable (Astro documentation generation, unchanged verdict); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); gh run lis"
   },
   {
    "evaluated_at": "2026-12-20T07:53:12Z",
@@ -233,7 +258,7 @@
     "50179003526"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation, unchanged verdict); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); HEAD b1ffdd7 = source_sha; docs.yml blob b6ae38c unchanged; no docs run newer than 50585741140 and none queued or in progress (gh run list 07:52Z); workflow has no separate dashboard job (dashboard work runs inside build); capture median 291 p90 366 = 47.1 pct of exec median 618 (unchanged); the capture step re-runs prepareDashboardPages (site build, about 2 s) plus a Go build (unmeasured, job logs 403 DIFC) before a Playwright run with two eager-ingest loads; the only material non-duplicate cost is the capture gate already proposed in OPEN #22341 (re-read live 07:52Z: 0 comments, updatedAt 2026-12-09T00:56:44Z, only open self-care docs-build-time issue), so not re-proposed; demo build step median 2 s so reuse saves at most about 2 s; live Jobs API spot check 50585741140 matches stored row (build 605, capture 293, deploy 10, exec 623); no create_issue; noop; next_category advanced to artifact transfer and Pages packaging"
+   "outcome": "complete, not actionable (reusable dashboard generation, unchanged verdict); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); HEAD b1ffdd"
   },
   {
    "evaluated_at": "2026-12-20T08:19:20Z",
@@ -258,32 +283,7 @@
     "50179003526"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (artifact transfer and Pages packaging, verdict unchanged); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 2026-12-20T08:19:20Z: gh run list shows no docs run newer than 50585741140 (schedule, 05:24Z), none queued or in progress; HEAD b1ffdd7 = source_sha, docs.yml blob b6ae38c unchanged; Jobs API spot check of 50585741140 matches stored row (handoff 8, configure 1, upload 3, deploy setup 1, Deploy Pages 8, evidence upload 10, removable 13, exec 623); recomputed from stored rows: removable median 11 s (p90 14), evidence upload median 10 s (p90 12), combined median 22 s (p90 23) = 3.6 pct of exec median 618 s; upper bound with Deploy Pages (GitHub-managed) 28 s = 4.5 pct; 60 s and 92.7 s (15 pct) gates unmet even at full elimination; documentation-media artifact 302696787 B (about 289 MiB, 30-day retention) uploads in a 10 s median, so shrinking it cannot reach a gate; no create_issue; noop; next_category advanced to scheduling, concurrency, and avoidable rebuilds"
-  },
-  {
-   "evaluated_at": "2026-12-20T08:35:37Z",
-   "worker_run_id": "50602143721",
-   "correlation_id": "50601661019-6536",
-   "category": "scheduling, concurrency, and avoidable rebuilds",
-   "evidence_run_ids": [
-    "50585741140",
-    "50511319587",
-    "50509232840",
-    "50448686222",
-    "50432732645",
-    "50421928910",
-    "50421504932",
-    "50413216476",
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, verdict unchanged); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 2026-12-20T08:35:37Z: newest docs run 50585741140 (schedule 05:24Z, b1ffdd7 = source_sha), none queued or in progress; docs.yml blob b6ae38c unchanged; #22341 OPEN 0 comments updatedAt 2026-12-09T00:56:44Z, not re-proposed; avoidable rebuilds: the 6 previously unclassified window push heads (ba2c6f4, c891674, 65a5d6a, 2e3a921, c9826fe, 62cc0ec) classified build-consumed, so 0 of 15 window runs avoidable; queue waits 411/624/630 s on 3 runs are latency only (median queue 7 s); exec median 618 p90 715 recomputed from stored rows; build-only cancel counterfactual 54 s median stays below 60 s and 92.7 s gates and is rejected on freshness and gate coverage; no create_issue; noop; next_category advanced to dependency installation and caching"
+   "outcome": "complete, not actionable (artifact transfer and Pages packaging, verdict unchanged); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); liv"
   }
  ],
  "watch": [
@@ -314,9 +314,9 @@
   "verdict": "not actionable (unchanged): window 50585741140..50179003526 unchanged; no docs run queued or in progress; #22341 OPEN and not re-proposed; all 15 window runs build-consumed (no avoidable rebuilds); exec median 618 p90 715; queue waits are latency; build-only cancel rejected on freshness and gate coverage; no create_issue"
  },
  "dependency_window": {
-  "evaluated_at": "2026-12-20T07:18:29Z",
-  "worker_run_id": "50595293138",
-  "correlation_id": "50594855084-6532",
+  "evaluated_at": "2026-12-20T08:53:28Z",
+  "worker_run_id": "50603897696",
+  "correlation_id": "50603394580-6537",
   "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
   "n": 15,
   "window": "50585741140..50179003526 (15 success of latest 20 completed docs.yml runs)",
@@ -331,15 +331,17 @@
   "exec_median": 618,
   "exec_p90": 715,
   "dep_share_exec_median_pct": 9.7,
-  "gate_60s": "unmet (whole phase is 60 s and is required work)",
+  "gate_60s": "unmet (whole phase is 60 s and is required work; Playwright alone 35 s)",
   "gate_15pct_s": 92.7,
-  "verdict": "not actionable (unchanged); no create_issue; recomputed from stored run_timings_window rows"
+  "webkit_project": "tests/playwright/configs/docs-media.config.mjs uses WebKit, so the Playwright install cannot be trimmed to chromium",
+  "cache": "exact key node-cache-Linux-x64-npm-b43f8e33 live (created 2026-12-09T11:03:23Z, 225,919,353 B, lastAccessed 2026-12-20T08:43:35Z); root lock hash reproduced locally; post Set up Node 0 s",
+  "verdict": "not actionable (unchanged); no create_issue; recomputed from stored run_timings_window rows (immutable) and one live Jobs API spot check of 50585741140"
  },
- "compaction_note": "history capped at 30 evaluations (oldest dropped); recent_evaluations capped at 10; scheduling, concurrency, and avoidable rebuilds evaluated at 2026-12-20T08:35:37Z (worker 50602143721); next_category advanced to dependency installation and caching",
+ "compaction_note": "history capped at 30 evaluations (oldest dropped); recent_evaluations capped at 10; dependency installation and caching evaluated at 2026-12-20T08:53:28Z (worker 50603897696); next_category advanced to Astro documentation generation",
  "dependency_last_checked": {
-  "evaluated_at": "2026-12-20T07:18:29Z",
-  "worker_run_id": "50595293138",
-  "correlation_id": "50594855084-6532",
+  "evaluated_at": "2026-12-20T08:53:28Z",
+  "worker_run_id": "50603897696",
+  "correlation_id": "50603394580-6537",
   "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
   "n": 15,
   "window": "50585741140..50179003526 (15 success of latest 20 completed docs.yml runs)",
@@ -354,9 +356,11 @@
   "exec_median": 618,
   "exec_p90": 715,
   "dep_share_exec_median_pct": 9.7,
-  "gate_60s": "unmet (whole phase is 60 s and is required work)",
+  "gate_60s": "unmet (whole phase is 60 s and is required work; Playwright alone 35 s)",
   "gate_15pct_s": 92.7,
-  "verdict": "not actionable (unchanged); no create_issue; recomputed from stored run_timings_window rows"
+  "webkit_project": "tests/playwright/configs/docs-media.config.mjs uses WebKit, so the Playwright install cannot be trimmed to chromium",
+  "cache": "exact key node-cache-Linux-x64-npm-b43f8e33 live (created 2026-12-09T11:03:23Z, 225,919,353 B, lastAccessed 2026-12-20T08:43:35Z); root lock hash reproduced locally; post Set up Node 0 s",
+  "verdict": "not actionable (unchanged); no create_issue; recomputed from stored run_timings_window rows (immutable) and one live Jobs API spot check of 50585741140"
  },
  "astro_category_last_checked": {
   "evaluated_at": "2026-12-20T07:33:00Z",
@@ -954,13 +958,13 @@
   ]
  },
  "latest_live_run_watch": {
-  "observed_at": "2026-12-20T08:19:20Z",
-  "worker_run_id": "50600732666",
+  "observed_at": "2026-12-20T08:53:28Z",
+  "worker_run_id": "50603897696",
   "run": "50585741140",
   "event": "schedule",
   "created_at": "2026-12-20T05:24:18Z",
   "status": "completed (success, updated 2026-12-20T05:34:49Z)",
   "head": "b1ffdd7",
-  "note": "no docs run newer than 50585741140 at 2026-12-20T08:19:20Z; next cycle must re-check for newer docs.yml runs"
+  "note": "gh run list docs.yml (20): no docs run newer than 50585741140 at 2026-12-20T08:53:28Z; none queued or in progress"
  }
 }
