@@ -1,7 +1,7 @@
 {
  "note": "Small state record for the docs-build-time investigator. Read this file first for next_category; it supersedes next_category in the history file. The history file githubnext__gh-cao__docs-build-time-suggestions.json is indent=1 JSON and is updated in place (30-entry cap). Read run_timings_window for the current window rows.",
  "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
- "next_category": "Astro documentation generation",
+ "next_category": "reusable dashboard generation",
  "categories_order": [
   "dependency installation and caching",
   "Astro documentation generation",
@@ -10,11 +10,12 @@
   "scheduling, concurrency, and avoidable rebuilds"
  ],
  "latest_evaluation": {
-  "evaluated_at": "2026-12-20T05:33:39Z",
-  "worker_run_id": "50586182715",
-  "correlation_id": "50585737483-6527",
-  "category": "dependency installation and caching",
+  "evaluated_at": "2026-12-20T05:52:57Z",
+  "worker_run_id": "50587792860",
+  "correlation_id": "50587382565-6528",
+  "category": "Astro documentation generation",
   "evidence_run_ids": [
+   "50585741140",
    "50511319587",
    "50509232840",
    "50448686222",
@@ -28,38 +29,12 @@
    "50225370334",
    "50207458803",
    "50207414787",
-   "50179003526",
-   "50161064926"
+   "50179003526"
   ],
   "suggestion_fingerprint": null,
-  "outcome": "complete, not actionable (dependency installation and caching, verdict unchanged); window 50511319587..50161064926 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 2026-12-20T05:33:39Z: schedule run 50585741140 in progress (created 05:24:18Z, b1ffdd7), not completed so outside window; no completed docs run since 2026-12-19T16:30Z; HEAD b1ffdd7 = source_sha; exact cache node-cache-Linux-x64-npm-b43f8e33 present (created 2026-12-09T11:03:23Z, lastAccessed 05:28:51Z) and matches local hashFiles of root lock; stored rows recomputed: dependency sum median 60 s p90 68 (n 15) = 9.7 pct of exec median 618 s; Playwright median 34 s, install median 11 s; 60 s gate needs the whole phase (required work, no cache removes it); 92.7 s gate unmet; no Jobs or log reads; no create_issue; noop; next_category advanced to Astro documentation generation"
+  "outcome": "complete, not actionable (Astro documentation generation, unchanged verdict): window 50585741140..50179003526 = latest 20 completed docs.yml runs at 2026-12-20T05:51Z (15 success; cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); schedule 50585741140 (b1ffdd7, same-commit daily refresh, completed 05:34:48Z) replaced 50161064926; Build documentation median 19 s, p90 24 s (n 15) = 3.1 pct of exec median 618 s; any Astro-only change is bounded at about 19 s, below the 60 s and 92.7 s gates; full removal blocked by dist/ consumers (deploy job and media gate); no create_issue; noop; next_category advanced to reusable dashboard generation"
  },
  "recent_evaluations": [
-  {
-   "evaluated_at": "2026-12-20T01:18:20Z",
-   "worker_run_id": "50563734738",
-   "correlation_id": "50563228641-6514",
-   "category": "reusable dashboard generation",
-   "evidence_run_ids": [
-    "50511319587",
-    "50509232840",
-    "50448686222",
-    "50432732645",
-    "50421928910",
-    "50421504932",
-    "50413216476",
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526",
-    "50161064926"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation, unchanged verdict; duplicate of OPEN #22341, 0 comments, updatedAt 2026-12-09T00:56:44Z, not re-proposed); window 50511319587..50161064926 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 01:16Z: gh run list shows no docs run newer than 50511319587 (16:30Z 2026-12-19), none queued or in progress; HEAD and docs.yml blob b6ae38c = source_sha b1ffdd7; Jobs API spot check of 50511319587: capture 245 s, media 162 s, demo 2 s, build docs 18 s match stored rows; recomputed from stored immutable rows: capture median 291 s (p90 381, n 15) = 47.1 pct of exec median 618 s; demo generation median 2 s so reusing it in capture saves at most 2 s (0.3 pct), below the 60 s and 92.7 s (15 pct) gates; capture-gate move (about 194 s median projection) already proposed in OPEN #22341; no create_issue; noop; next_category advanced to artifact transfer and Pages packaging"
-  },
   {
    "evaluated_at": "2026-12-20T01:34:04Z",
    "worker_run_id": "50565133340",
@@ -284,6 +259,31 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (dependency installation and caching, verdict unchanged); window 50511319587..50161064926 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 2026-12-20T05:33:39Z: schedule run 50585741140 in progress (created 05:24:18Z, b1ffdd7), not completed so outside window; no completed docs run since 2026-12-19T16:30Z; HEAD b1ffdd7 = source_sha; exact cache node-cache-Linux-x64-npm-b43f8e33 present (created 2026-12-09T11:03:23Z, lastAccessed 05:28:51Z) and matches local hashFiles of root lock; stored rows recomputed: dependency sum median 60 s p90 68 (n 15) = 9.7 pct of exec median 618 s; Playwright median 34 s, install median 11 s; 60 s gate needs the whole phase (required work, no cache removes it); 92.7 s gate unmet; no Jobs or log reads; no create_issue; noop; next_category advanced to Astro documentation generation"
+  },
+  {
+   "evaluated_at": "2026-12-20T05:52:57Z",
+   "worker_run_id": "50587792860",
+   "correlation_id": "50587382565-6528",
+   "category": "Astro documentation generation",
+   "evidence_run_ids": [
+    "50585741140",
+    "50511319587",
+    "50509232840",
+    "50448686222",
+    "50432732645",
+    "50421928910",
+    "50421504932",
+    "50413216476",
+    "50243125396",
+    "50231973263",
+    "50225603276",
+    "50225370334",
+    "50207458803",
+    "50207414787",
+    "50179003526"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (Astro documentation generation, unchanged verdict): window 50585741140..50179003526 = latest 20 completed docs.yml runs at 2026-12-20T05:51Z (15 success; cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); schedule 50585741140 (b1ffdd7, same-commit daily refresh, completed 05:34:48Z) replaced 50161064926; Build documentation median 19 s, p90 24 s (n 15) = 3.1 pct of exec median 618 s; any Astro-only change is bounded at about 19 s, below the 60 s and 92.7 s gates; full removal blocked by dist/ consumers (deploy job and media gate); no create_issue; noop; next_category advanced to reusable dashboard generation"
   }
  ],
  "watch": [
@@ -332,7 +332,7 @@
   "gate_15pct_s": 92.7,
   "note": "recomputed from stored run_timings_window rows (reproduced medians); live spot check of 50511319587 Jobs API matched stored rows; root lock hashFiles b43f8e33 matches live exact cache key; no docs run newer than 50511319587"
  },
- "compaction_note": "history capped at 30 evaluations (oldest dropped); recent_evaluations capped at 10; dependency evaluated at 2026-12-20T05:33:39Z (worker 50586182715); next_category advanced to Astro documentation generation",
+ "compaction_note": "history capped at 30 evaluations (oldest dropped); recent_evaluations capped at 10; Astro documentation generation evaluated at 2026-12-20T05:52:57Z (worker 50587792860); window rolled to include 50585741140; next_category advanced to reusable dashboard generation",
  "dependency_last_checked": {
   "evaluated_at": "2026-12-20T05:33:39Z",
   "worker_run_id": "50586182715",
@@ -356,13 +356,13 @@
   "verdict": "not actionable (unchanged); no create_issue; recomputed from stored run_timings_window rows, no Jobs or log reads"
  },
  "astro_category_last_checked": {
-  "evaluated_at": "2026-12-20T04:19:11Z",
-  "worker_run_id": "50579742384",
-  "correlation_id": "50579261978-6523",
+  "evaluated_at": "2026-12-20T05:52:57Z",
+  "worker_run_id": "50587792860",
+  "correlation_id": "50587382565-6528",
   "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
-  "result": "complete, not actionable (unchanged): Build documentation median 19 s (p90 24, n 15) = 3.2 pct of build-job median 602 s; whole-step removal <= 19 s, below 60 s and 91.5 s (15 pct) gates; window 50511319587..50161064926"
+  "result": "complete, not actionable (unchanged): Build documentation median 19 s (p90 24, n 15) = 3.1 pct of exec median 618 s and 3.2 pct of build-job median 602 s; schedule-only median 18 s vs push median 19.0 s; ceiling of any Astro-only change is 19 s, below 60 s and 92.7 s gates; full removal blocked by dist/ consumers (deploy and media gate); no create_issue"
  },
- "window_current": "15 success run IDs 50511319587..50161064926 (latest 20 completed docs.yml runs at 2026-12-19T16:55Z = 15 success + 4 cancelled 50421650795,50421620688,50421597717,50421546744 + 1 failed 50403047555; cancelled and failed rows excluded from timings and disclosed); rolled from 17-row window 50243125396..50011966387 because 7 newer successful runs completed (50511319587,50509232840,50448686222,50432732645,50421928910,50421504932,50413216476); 50231973263 (schedule) and 50225603276/50225370334/50207458803/50207414787/50179003526/50161064926 retained from prior window; 50011966387, 50058142249, 50058422966, 50107372370, 50107815920, 50117190388, 50120762430, 50123599008, 50150503391 dropped (outside 20-run window)",
+ "window_current": "15 success run IDs 50585741140..50179003526 (latest 20 completed docs.yml runs at 2026-12-20T05:51Z = 15 success + 4 cancelled 50421650795,50421620688,50421597717,50421546744 + 1 failed 50403047555; cancelled and failed rows excluded from timings and disclosed); rolled from 50511319587..50161064926 because schedule run 50585741140 (b1ffdd7) completed and 50161064926 fell out of the window; dependency_window, dashboard_window, transfer_window and their last_checked summaries still describe the prior window 50511319587..50161064926 and must be recomputed from run_timings_window (transfer metrics for 50585741140 need its Jobs API read) before reuse",
  "transfer_window": {
   "set_at": "2026-12-19T16:55:06Z",
   "worker_run_id": "50513338675",
@@ -591,9 +591,9 @@
   "verdict": "not actionable (unchanged): capture is the only material cost and duplicates OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z); 2026-12-20T04:34:27Z recheck: no new docs run since 2026-12-19T16:30Z; demo build median 2 s; capture-skip and same-job concurrency considered and rejected; no create_issue"
  },
  "run_timings_window": {
-  "set_at": "2026-12-19T16:55:06Z",
-  "worker_run_id": "50513338675",
-  "correlation_id": "50512783488-6489",
+  "set_at": "2026-12-20T05:52:57Z",
+  "worker_run_id": "50587792860",
+  "correlation_id": "50587382565-6528",
   "columns": [
    "run",
    "event",
@@ -616,34 +616,54 @@
   ],
   "note": "Jobs API step timestamps for the 15-success window; queue = run created to build job start; exec = build start to deploy job end; cancelled and failed rows excluded (failed 50403047555 at Check documentation media, deploy skipped). Completed rows are immutable.",
   "summary": {
-   "queue_median": 8,
+   "queue_median": 7,
    "queue_p90": 624,
-   "exec_median": 618,
-   "exec_p90": 745,
    "build_job_median": 602,
-   "build_job_p90": 723,
-   "capture_median": 291,
-   "capture_p90": 381,
-   "pw_median": 34,
-   "pw_p90": 42,
-   "media_median": 168,
-   "media_p90": 203,
+   "build_job_p90": 697,
    "checkout_median": 26,
-   "checkout_p90": 51,
+   "checkout_p90": 49,
+   "pw_median": 35,
+   "pw_p90": 42,
+   "media_median": 165,
+   "media_p90": 194,
+   "capture_median": 291,
+   "capture_p90": 366,
    "build_docs_median": 19,
    "build_docs_p90": 24,
    "deploy_job_median": 10,
    "deploy_job_p90": 11,
+   "exec_median": 618,
+   "exec_p90": 715,
    "dep_sum_median": 60,
    "dep_sum_p90": 68,
    "capture_share_exec_median_pct": 47.1,
    "gate_15pct_s": 92.7,
-   "evaluated_at": "2026-12-19T16:55:06Z",
-   "worker_run_id": "50513338675",
-   "correlation_id": "50512783488-6489",
-   "window": "15 success run IDs 50511319587..50161064926 (latest 20 completed docs.yml runs at 2026-12-19T16:55Z = 15 success + 4 cancelled 50421650795,50421620688,50421597717,50421546744 + 1 failed 50403047555; cancelled and failed rows excluded from timings and disclosed); rolled from 17-row window 50243125396..50011966387 because 7 newer successful runs completed (50511319587,50509232840,50448686222,50432732645,50421928910,50421504932,50413216476); 50231973263 (schedule) and 50225603276/50225370334/50207458803/50207414787/50179003526/50161064926 retained from prior window; 50011966387, 50058142249, 50058422966, 50107372370, 50107815920, 50117190388, 50120762430, 50123599008, 50150503391 dropped (outside 20-run window)"
+   "evaluated_at": "2026-12-20T05:52:57Z",
+   "worker_run_id": "50587792860",
+   "correlation_id": "50587382565-6528",
+   "window": "15 success run IDs 50585741140..50179003526 (latest 20 completed docs.yml runs at 2026-12-20T05:51Z = 15 success + 4 cancelled 50421650795,50421620688,50421597717,50421546744 + 1 failed 50403047555; cancelled and failed rows excluded from timings and disclosed); rolled from 50511319587..50161064926 because schedule run 50585741140 (b1ffdd7) completed and 50161064926 fell out of the window"
   },
   "rows": [
+   [
+    "50585741140",
+    "schedule",
+    "success",
+    "b1ffdd7",
+    7,
+    605,
+    41,
+    5,
+    10,
+    0,
+    15,
+    35,
+    164,
+    293,
+    1,
+    10,
+    623,
+    18
+   ],
    [
     "50511319587",
     "push",
@@ -923,37 +943,17 @@
     10,
     587,
     19
-   ],
-   [
-    "50161064926",
-    "push",
-    "success",
-    "ae0da96",
-    8,
-    771,
-    69,
-    4,
-    14,
-    0,
-    8,
-    32,
-    211,
-    381,
-    3,
-    10,
-    786,
-    24
    ]
   ]
  },
  "latest_live_run_watch": {
-  "observed_at": "2026-12-20T05:33:39Z",
-  "worker_run_id": "50586182715",
+  "observed_at": "2026-12-20T05:52:57Z",
+  "worker_run_id": "50587792860",
   "run": "50585741140",
   "event": "schedule",
   "created_at": "2026-12-20T05:24:18Z",
-  "status": "in_progress",
+  "status": "completed (success, updated 2026-12-20T05:34:49Z)",
   "head": "b1ffdd7",
-  "note": "daily synthetic-date refresh; excluded from window until completed; next cycle must re-check whether it completed and whether the 20-run window rolled"
+  "note": "daily synthetic-date refresh; completed and rolled into run_timings_window; next cycle must re-check for newer docs.yml runs and whether the window rolls again"
  }
 }
