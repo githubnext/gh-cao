@@ -54,6 +54,39 @@ jobs:
     outputs:
       cao_authorized: ${{ steps.cao_admission.outputs.authorized == 'true' && steps.cao_precompute.outputs.authorized == 'true' }}
       cao_reason: ${{ steps.cao_precompute.outputs.reason || steps.cao_admission.outputs.reason }}
+  # Recovery and launch loop of the work queue, once per activated run after the
+  # agent, whatever its result: release Dispatches whose worker runs ended without
+  # finishing, cancel unreachable Work, checkpoint the ledger, then dispatch and
+  # launch pending Work of the default pool.
+  work_queue_maintain:
+    name: Maintain SelfCare work queue
+    needs: [activation, agent]
+    if: ${{ !cancelled() && needs.activation.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The ledger branch needs contents: write; launching workers needs actions: write,
+    # which also covers reading worker runs.
+    permissions:
+      actions: write
+      contents: write
+    steps:
+      - name: Checkout SelfCare work queue driver
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: .cao-work-queue
+          sparse-checkout: |
+            /.github/workflows/shared/self-care-work-queue.mjs
+          sparse-checkout-cone-mode: false
+          fetch-depth: 1
+          persist-credentials: false
+          token: ${{ github.token }}
+      - name: Set up gh-aw work queue CLI
+        uses: github/gh-aw-actions/setup@v1.5.1
+      - name: Maintain the queue and launch pending Work
+        env:
+          GH_AW_WORK_QUEUE_TOKEN: ${{ github.token }}
+        run: node .cao-work-queue/.github/workflows/shared/self-care-work-queue.mjs maintain
 
 if: needs.pre_activation.outputs.cao_authorized == 'true'
 

@@ -146,9 +146,10 @@ request against the orchestrator's precompute artifact, skips workers that
 still have available or claimed Work, submits one Work per remaining worker
 with the standard dispatch envelope of the orchestrator run as its payload,
 then dispatches the default pool and launches one worker run per Dispatch.
-The scheduled `.github/workflows/work-queue.yml` releases Dispatches whose runs
-ended unfinished and launches pending Work. A queue-launched worker revalidates
-its envelope as usual; trusted jobs bind its run before the agent and record
+The `work_queue_maintain` job of every activated SelfCare run releases
+Dispatches whose runs ended unfinished and launches pending Work. A
+queue-launched worker revalidates its envelope as usual; trusted jobs bind its
+run before the agent and record
 its outcome after it. Every queue write goes through gh-aw's JavaScript
 work-queue CLI from `github/gh-aw-actions/setup` at the gh-aw release pinned in
 `.github/workflows/cao.json`; no agent job holds a queue credential.

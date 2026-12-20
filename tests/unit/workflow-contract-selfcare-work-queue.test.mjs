@@ -130,23 +130,17 @@ for (const id of workerSources) {
 
 test("the queue CLI comes from the gh-aw release pinned in cao.json", () => {
   const version = JSON.parse(workflow("cao.json"))["gh-aw-version"];
-  const counts = { "self-care.md": 1, "shared/self-care-work-queue.md": 2 };
+  const counts = { "self-care.md": 2, "shared/self-care-work-queue.md": 2 };
   for (const [name, count] of Object.entries(counts)) {
     const uses = [...workflow(name).matchAll(/^\s*(?:-\s+)?uses:\s+(github\/gh-aw\S*)/gm)].map((match) => match[1]);
     assert.deepEqual(uses, Array(count).fill(`github/gh-aw-actions/setup@${version}`), name);
   }
-  const uses = [...workflow("work-queue.yml").matchAll(/^\s*(?:-\s+)?uses:\s+(github\/gh-aw\S*.*)$/gm)].map((match) => match[1]);
-  assert.equal(uses.length, 1);
-  assert.match(uses[0], new RegExp(`^github/gh-aw-actions/setup@[0-9a-f]{40} # ${version.replaceAll(".", "\\.")}$`));
 });
 
-test("the Work Queue workflow recovers and launches the default pool one run at a time", () => {
-  const config = parse(workflow("work-queue.yml"));
-  assert.deepEqual(config.on.schedule, [{ cron: "11,41 * * * *" }]);
-  assert.ok(Object.hasOwn(config.on, "workflow_dispatch"));
-  assert.deepEqual(config.permissions, {});
-  assert.deepEqual(config.concurrency, { group: "${{ github.workflow }}", "cancel-in-progress": false });
-  const job = config.jobs.maintain;
+test("each activated SelfCare run maintains the queue after the agent, whatever its result", () => {
+  const job = frontmatter("self-care.md").jobs.work_queue_maintain;
+  assert.deepEqual(job.needs, ["activation", "agent"]);
+  assert.equal(job.if, "${{ !cancelled() && needs.activation.result == 'success' }}");
   assert.deepEqual(job.permissions, { actions: "write", contents: "write" });
   const run = job.steps.at(-1);
   assert.equal(run.run, "node .cao-work-queue/.github/workflows/shared/self-care-work-queue.mjs maintain");

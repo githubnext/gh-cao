@@ -8,8 +8,8 @@
 //
 //   enqueue   SelfCare safe-output job: submit one Work per requested worker,
 //             then dispatch and launch the default pool.
-//   maintain  Recovery workflow: release abandoned Dispatches, collect garbage,
-//             checkpoint, then dispatch and launch the default pool.
+//   maintain  SelfCare work_queue_maintain job: release abandoned Dispatches,
+//             collect garbage, checkpoint, then dispatch and launch the default pool.
 //   bind      Worker job before the agent: bind this run to its Dispatch.
 //   finish    Worker job after the agent: record the run's outcome.
 

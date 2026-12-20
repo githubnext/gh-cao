@@ -31,7 +31,7 @@ The checked-in control policy admits only `githubnext/gh-cao` as a live target, 
 
 The campaign uses `shared/control.md` for policy resolution, target authority, dispatch envelopes, safe-output routing, and correlation. Its dispatch ceiling is twenty-three workflows for its single target; disabled workers remain ineligible.
 
-Workers run through the repository work queue on the `work-queue` branch. The orchestrator agent calls `enqueue_worker` once per selected worker; a trusted job submits the Work with the standard dispatch envelope, skips workers whose earlier Work is still pending, and launches the default pool. Queue-launched workers bind before their agent and finish after it in trusted jobs, and the scheduled `work-queue.yml` workflow recovers abandoned runs and launches pending Work. Direct worker runs do not touch the queue. All queue writes use gh-aw's JavaScript work-queue CLI from the gh-aw release pinned in `.github/workflows/cao.json`.
+Workers run through the repository work queue on the `work-queue` branch. The orchestrator agent calls `enqueue_worker` once per selected worker; a trusted job submits the Work with the standard dispatch envelope, skips workers whose earlier Work is still pending, and launches the default pool. Queue-launched workers bind before their agent and finish after it in trusted jobs, and the orchestrator's `work_queue_maintain` job recovers abandoned runs and launches pending Work on every activated run. Direct worker runs do not touch the queue. All queue writes use gh-aw's JavaScript work-queue CLI from the gh-aw release pinned in `.github/workflows/cao.json`.
 
 The Database Architecture worker can change only
 `docs/dashboard-data-architecture.md`. It rechecks current authoritative
