@@ -1,7 +1,7 @@
 {
  "note": "Small state record for the docs-build-time investigator. Read this file first for next_category; it supersedes next_category in the history file. The history file githubnext__gh-cao__docs-build-time-suggestions.json is indent=1 JSON and is updated in place (30-entry cap). Read run_timings_window for the current window rows.",
  "source_sha": "afd95166d36235eae79d1a6afaec05e9216d0b72",
- "next_category": "Astro documentation generation",
+ "next_category": "reusable dashboard generation",
  "categories_order": [
   "dependency installation and caching",
   "Astro documentation generation",
@@ -10,11 +10,12 @@
   "scheduling, concurrency, and avoidable rebuilds"
  ],
  "latest_evaluation": {
-  "evaluated_at": "2026-12-20T17:20:46Z",
-  "worker_run_id": "50655434729",
-  "correlation_id": "50654845032-6562",
-  "category": "dependency installation and caching",
+  "evaluated_at": "2026-12-20T17:36:31Z",
+  "worker_run_id": "50657198703",
+  "correlation_id": "50656614679-6563",
+  "category": "Astro documentation generation",
   "evidence_run_ids": [
+   "50653978924",
    "50653880787",
    "50585741140",
    "50511319587",
@@ -27,13 +28,36 @@
    "50243125396",
    "50231973263",
    "50225603276",
-   "50225370334",
-   "50207458803"
+   "50225370334"
   ],
   "suggestion_fingerprint": null,
-  "outcome": "complete, not actionable (dependency installation and caching, verdict unchanged vs prior 15-run window); window 50653880787..50207458803 = 14 success of latest 20 completed docs.yml runs at 2026-12-20T17:20:46Z (cancelled 50653910068,50421650795,50421620688,50421597717,50421546744 and failed 50403047555 excluded and disclosed; in-progress 50653978924 excluded); source HEAD afd9516, docs.yml blob b6ae38c unchanged; dependency phase (setup-node+npm ci+setup-go+Playwright) median 60 s p90 67.1 s = 9.7 pct of exec median 619.5 s (p90 709.9 s); 60 s and 92.9 s (15 pct) gates unmet; the whole phase equals only 60 s, so no realistic change clears the gate; cache-hit inference (job logs not re-read, prior 403 difc): root npm key b43f8e33 equals hashFiles of current root package-lock.json and is live (lastAccessed 17:18Z), setup-node post-step 0-1 s and setup-go post-step 1-3 s on 14 of 14 runs; Playwright browsers are not restored by docs.yml (median 35 s, largest phase; prior browser-cache ceiling about 25 s); dashboard/site lock is not in the setup-node key (install cost only 11 s median, not actionable); no create_issue; noop"
+  "outcome": "complete, not actionable (Astro documentation generation, verdict unchanged); window 50653978924,50653880787,50585741140,50511319587,50509232840,50448686222,50432732645,50421928910,50421504932,50413216476,50243125396,50231973263,50225603276,50225370334 = 14 success of latest 20 completed docs.yml runs at 2026-12-20T17:36:31Z (cancelled 50653910068,50421650795,50421620688,50421597717,50421546744 and failed 50403047555 excluded and disclosed; 50207458803 rolled out; 50653978924 newly completed, Jobs API read); source HEAD afd9516, docs.yml blob b6ae38c last touched 0af9724 (unchanged at de7a553 and afd9516); Build documentation median 20 s (p90 24, min 15, max 24, n 14) = 3.2 pct of exec median 622 s (p90 712.9 s); 15 pct gate 93.3 s and 60 s gate unmet even if the whole step were removed (max saving 20 s); no Astro output cache exists in docs.yml (only setup-node npm and setup-go caches), so cache verification is not applicable to this step; docs:build includes architecture:validate, validate-agent-docs and agent-docs-discovery test, which are correctness and deploy gates; job logs re-read once on build job 156304912558 = 403 difc (still blocked); docs.yml has build and deploy jobs only (no separate dashboard job; dashboard generation runs as build steps); no create_issue; noop; next_category advanced to reusable dashboard generation"
  },
  "recent_evaluations": [
+  {
+   "evaluated_at": "2026-12-20T17:36:31Z",
+   "worker_run_id": "50657198703",
+   "correlation_id": "50656614679-6563",
+   "category": "Astro documentation generation",
+   "evidence_run_ids": [
+    "50653978924",
+    "50653880787",
+    "50585741140",
+    "50511319587",
+    "50509232840",
+    "50448686222",
+    "50432732645",
+    "50421928910",
+    "50421504932",
+    "50413216476",
+    "50243125396",
+    "50231973263",
+    "50225603276",
+    "50225370334"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (Astro documentation generation, verdict unchanged); window 50653978924,50653880787,50585741140,50511319587,50509232840,50448686222,50432732645,50421928910,50421504932,50413216476,50243125396,50231973263,50225603276,50225370334 = 14 success of latest 20 completed docs.yml runs at 2026-12-20T17:36:31Z (cancelled 50653910068,50421650795,50421620688,50421597717,50421546744 and failed 50403047555 excluded and disclosed; 50207458803 rolled out; 50653978924 newly completed, Jobs API read); source HEAD afd9516, docs.yml blob b6ae38c last touched 0af9724 (unchanged at de7a553 and afd9516); Build documentation median 20 s (p90 24, min 15, max 24, n 14) = 3.2 pct of exec median 622 s (p90 712.9 s); 15 pct gate 93.3 s and 60 s gate unmet even if the whole step were removed (max saving 20 s); no Astro output cache exists in docs.yml (only setup-node npm and setup-go caches), so cache verification is not applicable to this step; docs:build includes architecture:validate, validate-agent-docs and agent-docs-discovery test, which are correctness and deploy gates; job logs re-read once on build job 156304912558 = 403 difc (still blocked); docs.yml has build and deploy jobs only (no separate dashboard job; dashboard generation runs as build steps); no create_issue; noop; next_category advanced to reusable dashboard generation"
+  },
   {
    "evaluated_at": "2026-12-20T17:20:46Z",
    "worker_run_id": "50655434729",
@@ -205,14 +229,6 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (Astro documentation generation, verdict unchanged); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 12:35Z: gh run list shows no docs run newer than 50585741140 and none queued or in progress; source b1ffdd7 = HEAD; Jobs API spot check 50585741140 Build documentation 05:25:39-05:25:57Z = 18 s matches stored rows; Build documentation median 19 s (p90 24, n 15) = 3.1 pct of exec median 618 s; any Astro-only change is capped at 19 s, below the 60 s and 15 pct (92.7 s) gates; docs:build composition unchanged (architecture:validate, astro build, validate-agent-docs, agent-docs-discovery test); no create_issue"
-  },
-  {
-   "evaluated_at": "2026-12-20T12:53:58Z",
-   "worker_run_id": "50627397593",
-   "correlation_id": "50626715408-6549",
-   "category": "reusable dashboard generation",
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable; window 50585741140..50179003526 unchanged; capture median 291 s = 47.1 pct of exec median 618 s; OPEN #22341 verified unchanged, not re-proposed; no create_issue; noop"
   }
  ],
  "watch": [
@@ -230,7 +246,8 @@
   "2026-12-20 (worker 50611941666): gh issue list omitted OPEN #22341 and --search returned 'repository has disabled issues'; verify same-campaign duplicates with gh issue view <number> before any create_issue",
   "2026-12-20 (worker 50613510613): Linux-X64-playwright-*-chromium Actions caches (about 307 MB) exist but docs.yml does not restore them; docs-media uses WebKit too and install is 35 s median, so a chromium-only restore cannot remove the phase; ceiling below the 60 s and 92.7 s gates; re-open only with per-step evidence and a measured net saving",
   "2026-12-20 (worker 50642283074): scheduling, concurrency, and avoidable rebuilds re-evaluated on unchanged window; queue and build timings recomputed from stored run_timings_window and one Jobs API spot check; repo issues disabled so no duplicate search or create_issue",
-  "2026-12-20 (worker 50655434729): live list showed docs.yml runs newer than 50585741140 (push 50653880787 success at 2e569e3 17:01Z; push 50653910068 cancelled, superseded pending run). Earlier 'no newer run' notes are stale; window rolled to 14 success. Verdict unchanged: dependency phase median 60 s = 9.7 pct of exec median; not actionable."
+  "2026-12-20 (worker 50655434729): live list showed docs.yml runs newer than 50585741140 (push 50653880787 success at 2e569e3 17:01Z; push 50653910068 cancelled, superseded pending run). Earlier 'no newer run' notes are stale; window rolled to 14 success. Verdict unchanged: dependency phase median 60 s = 9.7 pct of exec median; not actionable.",
+  "2026-12-20 (worker 50657198703): Astro re-evaluated on window ending 50653978924; Build documentation median 20 s = 3.2 pct of exec median; whole-step removal cannot meet gates; log access 403 difc re-confirmed; not actionable."
  ],
  "artifact_transfer_last_checked": {
   "evaluated_at": "2026-12-20T16:35:54Z",
@@ -270,7 +287,7 @@
   "verdict": "not actionable (unchanged); no create_issue",
   "live_cache_check": "gh cache list at 17:2xZ: exact root key live; root package-lock hashFiles reproduces b43f8e33; setup-node post-step 0-1 s and setup-go post-step 1-3 s on all 14 window runs (exact-hit inference, job logs not re-read)"
  },
- "compaction_note": "history capped at 30 evaluations (oldest dropped); outcomes older than the last 10 truncated to 280 chars; recent_evaluations capped at 10; dependency installation and caching evaluated at 2026-12-20T17:20:46Z (worker 50655434729, correlation 50654845032-6562); next_category advanced to Astro documentation generation",
+ "compaction_note": "history capped at 30 evaluations (oldest dropped); outcomes older than the last 10 truncated to 280 chars; recent_evaluations capped at 10; run_timings_window rows replaced on each window roll (completed rows immutable)",
  "dependency_last_checked": {
   "evaluated_at": "2026-12-20T17:20:46Z",
   "worker_run_id": "50655434729",
@@ -295,13 +312,13 @@
   "verdict": "not actionable (unchanged); no create_issue"
  },
  "astro_category_last_checked": {
-  "evaluated_at": "2026-12-20T15:53:22Z",
-  "worker_run_id": "50646121786",
-  "correlation_id": "50645660485-6558",
-  "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
-  "result": "complete, not actionable (unchanged): Build documentation median 19 s (p90 24, n 15) = 3.1 pct of exec median 618 s; ceiling of any Astro-only change is the whole 19 s step, below 60 s and 92.7 s gates; live Jobs spot check 50585741140 = 18 s; no create_issue"
+  "evaluated_at": "2026-12-20T17:36:31Z",
+  "worker_run_id": "50657198703",
+  "correlation_id": "50656614679-6563",
+  "source_sha": "afd95166d36235eae79d1a6afaec05e9216d0b72",
+  "result": "complete, not actionable (unchanged): Build documentation median 20 s (p90 24, n 14) = 3.2 pct of exec median 622 s; ceiling of any Astro-only change is the whole 20 s step, below 60 s and 93.3 s gates; no Astro output cache in docs.yml; log access 403 difc; no create_issue"
  },
- "window_current": "14 success run IDs 50653880787,50585741140..50207458803 (latest 20 completed docs.yml runs at 2026-12-20T17:20:46Z = 14 success + 5 cancelled 50653910068,50421650795,50421620688,50421597717,50421546744 + 1 failed 50403047555; in-progress 50653978924 excluded; cancelled and failed rows excluded from timings and disclosed; window rolled from 50585741140..50179003526 because push run 50653880787 (2e569e3) succeeded and 50207414787 fell out)",
+ "window_current": "14 success runs 50653978924,50653880787,50585741140,50511319587,50509232840,50448686222,50432732645,50421928910,50421504932,50413216476,50243125396,50231973263,50225603276,50225370334 (latest 20 completed docs.yml runs at 2026-12-20T17:36:31Z)",
  "transfer_window": {
   "set_at": "2026-12-20T08:19:20Z",
   "worker_run_id": "50600732666",
@@ -534,9 +551,9 @@
   "verdict": "not actionable (unchanged): duplicate of OPEN #22341; no create_issue"
  },
  "run_timings_window": {
-  "set_at": "2026-12-20T17:20:46Z",
-  "worker_run_id": "50655434729",
-  "correlation_id": "50654845032-6562",
+  "set_at": "2026-12-20T17:36:31Z",
+  "worker_run_id": "50657198703",
+  "correlation_id": "50656614679-6563",
   "columns": [
    "run",
    "event",
@@ -557,37 +574,57 @@
    "exec_s",
    "build_docs_s"
   ],
-  "note": "Jobs API step timestamps for the 14-success window; queue = run created to build job start; exec = build start to deploy job end; cancelled and failed rows excluded (in-progress 50653978924 excluded). Completed rows are immutable.",
+  "note": "Jobs API step timestamps for the 14-success window; queue = run created to build job start; exec = build start to deploy job end; cancelled and failed rows excluded; completed rows are immutable. 50207458803 rolled out; 50653978924 completed after the prior window (Jobs API read at 2026-12-20T17:36:31Z).",
   "summary": {
    "queue_median": 7.5,
-   "build_job_median": 603.5,
+   "build_job_median": 605.5,
    "checkout_median": 26.0,
    "install_median": 11.0,
    "setup_node_median": 3.0,
    "setup_go_median": 9.0,
    "pw_median": 35.0,
-   "media_median": 166.5,
-   "capture_median": 292.0,
+   "media_median": 173.5,
+   "capture_median": 293.5,
    "demo_median": 2.0,
    "deploy_job_median": 10.0,
-   "exec_median": 619.5,
-   "build_docs_median": 19.0,
+   "exec_median": 622.0,
+   "build_docs_median": 20.0,
    "dep_median": 60.0,
-   "exec_p90": 709.9,
+   "exec_p90": 712.9,
    "dep_p90": 67.1,
    "pw_p90": 41.1,
-   "install_p90": 13.0,
+   "install_p90": 13.7,
    "setup_go_p90": 13.1,
-   "queue_p90": 560.1,
-   "build_job_p90": 692.8,
+   "queue_p90": 542.6,
+   "build_job_p90": 694.6,
    "deploy_job_p90": 11.0,
    "post_node_max": 1,
-   "dep_share_exec_median_pct": 9.7,
-   "gate_15pct_s": 92.9,
+   "dep_share_exec_median_pct": 9.6,
+   "gate_15pct_s": 93.3,
    "gate_60s": "unmet"
   },
-  "window": "14 success run IDs 50653880787,50585741140..50207458803 (latest 20 completed docs.yml runs at 2026-12-20T17:20:46Z = 14 success + 5 cancelled 50653910068,50421650795,50421620688,50421597717,50421546744 + 1 failed 50403047555; in-progress 50653978924 excluded; cancelled and failed rows excluded from timings and disclosed; window rolled from 50585741140..50179003526 because push run 50653880787 (2e569e3) succeeded and 50207414787 fell out)",
+  "window": "14 success runs 50653978924,50653880787,50585741140,50511319587,50509232840,50448686222,50432732645,50421928910,50421504932,50413216476,50243125396,50231973263,50225603276,50225370334 (latest 20 completed docs.yml runs at 2026-12-20T17:36:31Z)",
   "rows": [
+   [
+    "50653978924",
+    "push",
+    "success",
+    "de7a553",
+    599,
+    689,
+    26,
+    2,
+    14,
+    0,
+    9,
+    30,
+    187,
+    375,
+    2,
+    11,
+    708,
+    24
+   ],
    [
     "50653880787",
     "push",
@@ -847,34 +884,14 @@
     9,
     715,
     24
-   ],
-   [
-    "50207458803",
-    "push",
-    "success",
-    "2e3a921",
-    630,
-    411,
-    22,
-    1,
-    8,
-    0,
-    6,
-    30,
-    121,
-    192,
-    2,
-    10,
-    425,
-    15
    ]
   ]
  },
  "latest_live_run_watch": {
-  "observed_at": "2026-12-20T14:52:47Z",
-  "worker_run_id": "50639681977",
-  "run": "50585741140",
-  "note": "gh run list docs.yml (30) at 2026-12-20T14:52:47Z: no docs run newer than 50585741140; none queued or in progress; HEAD b1ffdd7 unchanged"
+  "observed_at": "2026-12-20T17:36:31Z",
+  "worker_run_id": "50657198703",
+  "run": "50653978924",
+  "note": "completed success at de7a553 (created 17:02:04Z, build 17:12:03Z to 17:23:32Z, deploy end 17:23:51Z, queue 599 s behind push 50653880787 after pending 50653910068 was superseded and cancelled); window rolled to 14 success"
  },
  "dashboard_generation_last_checked": {
   "evaluated_at": "2026-12-20T16:20:38Z",
