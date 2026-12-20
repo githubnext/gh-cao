@@ -1,7 +1,7 @@
 {
  "note": "Small state record for the docs-build-time investigator. Read this file first for next_category; it supersedes next_category in the history file. The history file githubnext__gh-cao__docs-build-time-suggestions.json is indent=1 JSON and is updated in place (30-entry cap). Read run_timings_window for the current window rows.",
  "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
- "next_category": "dependency installation and caching",
+ "next_category": "Astro documentation generation",
  "categories_order": [
   "dependency installation and caching",
   "Astro documentation generation",
@@ -10,10 +10,10 @@
   "scheduling, concurrency, and avoidable rebuilds"
  ],
  "latest_evaluation": {
-  "evaluated_at": "2026-12-20T05:16:03Z",
-  "worker_run_id": "50584787488",
-  "correlation_id": "50584324935-6526",
-  "category": "scheduling, concurrency, and avoidable rebuilds",
+  "evaluated_at": "2026-12-20T05:33:39Z",
+  "worker_run_id": "50586182715",
+  "correlation_id": "50585737483-6527",
+  "category": "dependency installation and caching",
   "evidence_run_ids": [
    "50511319587",
    "50509232840",
@@ -32,34 +32,9 @@
    "50161064926"
   ],
   "suggestion_fingerprint": null,
-  "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, verdict unchanged); window 50511319587..50161064926 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 05:16Z: gh run list shows newest docs run 50511319587 (2026-12-19T16:30Z) at b1ffdd7 = source_sha, none queued or in progress; stored immutable rows recomputed without job or log reads: exec median 618 s p90 745, build job median 602, deploy median 10; queue median 8 s p90 624, 3 of 15 queued over 60 s (50421928910 411 s, 50225603276 624 s, 50207458803 630 s) behind prior docs runs (queue is not execution time, so not gate-eligible); 2 schedule runs are the daily synthetic-date refresh (required, not avoidable); stored commit-path verdicts unchanged; build-only cancel median saving 0 s and freshness-rejected; OPEN #22341 (capture-gate move, 0 comments, updatedAt 2026-12-09) is the only open item for this worker, not re-proposed because capture median 291 s is unchanged; REST label query confirmed; gh issue list label query returned disabled-issues error; no create_issue; noop; next_category advanced to dependency installation and caching"
+  "outcome": "complete, not actionable (dependency installation and caching, verdict unchanged); window 50511319587..50161064926 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 2026-12-20T05:33:39Z: schedule run 50585741140 in progress (created 05:24:18Z, b1ffdd7), not completed so outside window; no completed docs run since 2026-12-19T16:30Z; HEAD b1ffdd7 = source_sha; exact cache node-cache-Linux-x64-npm-b43f8e33 present (created 2026-12-09T11:03:23Z, lastAccessed 05:28:51Z) and matches local hashFiles of root lock; stored rows recomputed: dependency sum median 60 s p90 68 (n 15) = 9.7 pct of exec median 618 s; Playwright median 34 s, install median 11 s; 60 s gate needs the whole phase (required work, no cache removes it); 92.7 s gate unmet; no Jobs or log reads; no create_issue; noop; next_category advanced to Astro documentation generation"
  },
  "recent_evaluations": [
-  {
-   "evaluated_at": "2026-12-20T01:00:45Z",
-   "worker_run_id": "50562127044",
-   "correlation_id": "50561618455-6513",
-   "category": "Astro documentation generation",
-   "evidence_run_ids": [
-    "50511319587",
-    "50509232840",
-    "50448686222",
-    "50432732645",
-    "50421928910",
-    "50421504932",
-    "50413216476",
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526",
-    "50161064926"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation, unchanged verdict); window 50511319587..50161064926 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 2026-12-20T01:00:45Z: gh run list shows no docs.yml run since 16:30Z 2026-12-19, newest 50511319587 at b1ffdd7 = source_sha; recomputed from stored immutable rows: Build documentation median 19 s, p90 24, min 15, max 24 = 3.1 pct of exec median 618 s; docs:build = architecture:validate + astro build + validate-agent-docs + agent-docs-discovery test (correctness gates); whole-step removal saves at most 19 s, below the 60 s and 92.7 s (15 pct) gates; deploy needs dist/ so removal is blocked; cache or reuse cannot reach a gate (cross-commit reuse rejected by PUBLIC_PAGES_BUILD_COMMIT); no Jobs or log reads; no create_issue; noop"
-  },
   {
    "evaluated_at": "2026-12-20T01:18:20Z",
    "worker_run_id": "50563734738",
@@ -284,6 +259,31 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, verdict unchanged); window 50511319587..50161064926 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 05:16Z: gh run list shows newest docs run 50511319587 (2026-12-19T16:30Z) at b1ffdd7 = source_sha, none queued or in progress; stored immutable rows recomputed without job or log reads: exec median 618 s p90 745, build job median 602, deploy median 10; queue median 8 s p90 624, 3 of 15 queued over 60 s (50421928910 411 s, 50225603276 624 s, 50207458803 630 s) behind prior docs runs (queue is not execution time, so not gate-eligible); 2 schedule runs are the daily synthetic-date refresh (required, not avoidable); stored commit-path verdicts unchanged; build-only cancel median saving 0 s and freshness-rejected; OPEN #22341 (capture-gate move, 0 comments, updatedAt 2026-12-09) is the only open item for this worker, not re-proposed because capture median 291 s is unchanged; REST label query confirmed; gh issue list label query returned disabled-issues error; no create_issue; noop; next_category advanced to dependency installation and caching"
+  },
+  {
+   "evaluated_at": "2026-12-20T05:33:39Z",
+   "worker_run_id": "50586182715",
+   "correlation_id": "50585737483-6527",
+   "category": "dependency installation and caching",
+   "evidence_run_ids": [
+    "50511319587",
+    "50509232840",
+    "50448686222",
+    "50432732645",
+    "50421928910",
+    "50421504932",
+    "50413216476",
+    "50243125396",
+    "50231973263",
+    "50225603276",
+    "50225370334",
+    "50207458803",
+    "50207414787",
+    "50179003526",
+    "50161064926"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (dependency installation and caching, verdict unchanged); window 50511319587..50161064926 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 2026-12-20T05:33:39Z: schedule run 50585741140 in progress (created 05:24:18Z, b1ffdd7), not completed so outside window; no completed docs run since 2026-12-19T16:30Z; HEAD b1ffdd7 = source_sha; exact cache node-cache-Linux-x64-npm-b43f8e33 present (created 2026-12-09T11:03:23Z, lastAccessed 05:28:51Z) and matches local hashFiles of root lock; stored rows recomputed: dependency sum median 60 s p90 68 (n 15) = 9.7 pct of exec median 618 s; Playwright median 34 s, install median 11 s; 60 s gate needs the whole phase (required work, no cache removes it); 92.7 s gate unmet; no Jobs or log reads; no create_issue; noop; next_category advanced to Astro documentation generation"
   }
  ],
  "watch": [
@@ -312,9 +312,9 @@
   "verdict": "not actionable (unchanged): window 50511319587..50161064926 unchanged; no docs run in progress; main and docs.yml unchanged; exec median 618 p90 745; queue median 8 p90 624 is not execution time; build-only cancel 0 s median saving and freshness-rejected; #22341 not re-proposed; no create_issue"
  },
  "dependency_window": {
-  "evaluated_at": "2026-12-20T03:51:49Z",
-  "worker_run_id": "50577430348",
-  "correlation_id": "50577114582-6522",
+  "evaluated_at": "2026-12-20T05:33:39Z",
+  "worker_run_id": "50586182715",
+  "correlation_id": "50585737483-6527",
   "n": 15,
   "window": "50511319587..50161064926",
   "setup_node_median": 3,
@@ -332,11 +332,12 @@
   "gate_15pct_s": 92.7,
   "note": "recomputed from stored run_timings_window rows (reproduced medians); live spot check of 50511319587 Jobs API matched stored rows; root lock hashFiles b43f8e33 matches live exact cache key; no docs run newer than 50511319587"
  },
- "compaction_note": "history capped at 30 evaluations (oldest dropped); recent_evaluations capped at 10; scheduling evaluated at 2026-12-20T05:16:03Z (worker 50584787488); next_category advanced to dependency installation and caching",
+ "compaction_note": "history capped at 30 evaluations (oldest dropped); recent_evaluations capped at 10; dependency evaluated at 2026-12-20T05:33:39Z (worker 50586182715); next_category advanced to Astro documentation generation",
  "dependency_last_checked": {
-  "evaluated_at": "2026-12-20T02:20:00Z",
-  "worker_run_id": "50569460092",
-  "correlation_id": "50568936702-6517",
+  "evaluated_at": "2026-12-20T05:33:39Z",
+  "worker_run_id": "50586182715",
+  "correlation_id": "50585737483-6527",
+  "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
   "n": 15,
   "window": "50511319587..50161064926 (15 success of latest 20 completed docs.yml runs)",
   "setup_node_median": 3,
@@ -350,9 +351,9 @@
   "exec_median": 618,
   "exec_p90": 745,
   "dep_share_exec_median_pct": 9.7,
-  "gate_60s": "unmet as a single change (largest dependency step 34 s; whole phase 60 s is required work)",
+  "gate_60s": "unmet (whole dependency phase is 60 s and is required work; largest step Playwright 34 s)",
   "gate_15pct_s": 92.7,
-  "verdict": "not actionable (unchanged)"
+  "verdict": "not actionable (unchanged); no create_issue; recomputed from stored run_timings_window rows, no Jobs or log reads"
  },
  "astro_category_last_checked": {
   "evaluated_at": "2026-12-20T04:19:11Z",
@@ -563,9 +564,9 @@
   }
  },
  "reliability_note_latest": {
-  "observed_at": "2026-12-20T01:34:04Z",
-  "worker_run_id": "50565133340",
-  "note": "gh run list docs.yml, gh api jobs for 50511319587, gh issue view 22341 succeeded; one of three issue searches returned a disabled-issues error; no rate limit or 403; no job-log reads; stored-row recompute used"
+  "observed_at": "2026-12-20T05:33:39Z",
+  "worker_run_id": "50586182715",
+  "note": "gh run list docs.yml (30), gh cache list (node-cache-Linux-x64-npm, 10), local git rev-parse and hashFiles; no direct REST request, so no ETag; no rate limit, no 403; no Jobs or log reads"
  },
  "dashboard_window": {
   "evaluated_at": "2026-12-20T04:34:27Z",
@@ -944,5 +945,15 @@
     24
    ]
   ]
+ },
+ "latest_live_run_watch": {
+  "observed_at": "2026-12-20T05:33:39Z",
+  "worker_run_id": "50586182715",
+  "run": "50585741140",
+  "event": "schedule",
+  "created_at": "2026-12-20T05:24:18Z",
+  "status": "in_progress",
+  "head": "b1ffdd7",
+  "note": "daily synthetic-date refresh; excluded from window until completed; next cycle must re-check whether it completed and whether the 20-run window rolled"
  }
 }
