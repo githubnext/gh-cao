@@ -1,31 +1,6 @@
 {
  "evaluations": [
   {
-   "evaluated_at": "2026-12-20T09:33:29Z",
-   "worker_run_id": "50607769743",
-   "correlation_id": "50607292360-6539",
-   "category": "reusable dashboard generation",
-   "evidence_run_ids": [
-    "50585741140",
-    "50511319587",
-    "50509232840",
-    "50448686222",
-    "50432732645",
-    "50421928910",
-    "50421504932",
-    "50413216476",
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation, unchanged verdict); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs re-confirmed at 2026-12-20T09:33:29Z (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555"
-  },
-  {
    "evaluated_at": "2026-12-20T09:52:52Z",
    "worker_run_id": "50609600027",
    "correlation_id": "50609108671-6540",
@@ -742,10 +717,34 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (Astro documentation generation, verdict unchanged): window 50653978924,50653880787,50585741140,50511319587,50509232840,50448686222,50432732645,50421928910,50421504932,50413216476,50243125396,50231973263,50225603276,50225370334 = 14 success of latest 20 completed docs.yml runs (2026-12-18T04:32Z to 2026-12-20T17:23Z) at 2026-12-20T19:16:40Z (cancelled 50653910068,50421650795,50421620688,50421597717,50421546744 and failed 50403047555 excluded and disclosed); live gh run list at 2026-12-20T19:16:40Z showed no docs.yml run newer than 50653978924, none queued or in progress; stored run_timings rows reused (completed rows immutable) with one Jobs API spot check 50653978924 Build documentation 17:12:56-17:13:20Z = 24 s matching the stored row; recomputed Build documentation median 20 s p90 24 s n 14 = 3.2 pct of exec median 622 s (exec p90 712.9 s); whole-step removal saves at most 20 s, below the 60 s and 93.3 s (15 pct) gates; even full overlap with the Playwright install (median 35 s) caps saving at 20 s; docs:build (LikeC4 validate, astro build, two validators) gates deploy so no removal off the build job; Astro output reuse still rejected (PUBLIC_PAGES_BUILD_COMMIT); job logs not retried (403 DIFC) and the sub-step split is not needed for this verdict; no create_issue; noop; next_category advanced to reusable dashboard generation"
+  },
+  {
+   "evaluated_at": "2026-12-20T19:34:13Z",
+   "worker_run_id": "50669826675",
+   "correlation_id": "50669294114-6569",
+   "category": "reusable dashboard generation",
+   "evidence_run_ids": [
+    "50653978924",
+    "50653880787",
+    "50585741140",
+    "50511319587",
+    "50509232840",
+    "50448686222",
+    "50432732645",
+    "50421928910",
+    "50421504932",
+    "50413216476",
+    "50243125396",
+    "50231973263",
+    "50225603276",
+    "50225370334"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (reusable dashboard generation, verdict unchanged): window 50653978924,50653880787,50585741140,50511319587,50509232840,50448686222,50432732645,50421928910,50421504932,50413216476,50243125396,50231973263,50225603276,50225370334 = 14 success of latest 20 completed docs.yml runs at 2026-12-20T19:34:13Z (cancelled 50653910068,50421650795,50421620688,50421597717,50421546744 and failed 50403047555 excluded and disclosed); live gh run list: no docs.yml run newer than 50653978924, none queued or in progress; stored run_timings rows reused (completed rows immutable) with one Jobs API spot check 50653978924 capture 17:16:57-17:23:12Z = 375 s matching the stored row; capture gate median 293.5 s p90 375 s = 47.2 pct of exec median 622 s (gate 93.3 s); docs.yml topology unchanged since 0af9724 (#22213): capture gate still inside build; top candidate (parallel dashboard-capture job) duplicates OPEN #22341 (only same-campaign open issue, updatedAt 2026-12-09T00:56:44Z), not re-proposed; second color-scheme load split unmeasured (job logs 403 DIFC; no per-load evidence; documentation-media artifact 302729001 B not downloaded); no create_issue; noop; next_category advanced to artifact transfer and Pages packaging"
   }
  ],
  "source_sha": "afd95166d36235eae79d1a6afaec05e9216d0b72",
- "next_category": "reusable dashboard generation",
+ "next_category": "artifact transfer and Pages packaging",
  "docs_cache_model": {
   "verified_at": "2026-12-20T05:33:39Z",
   "source_pin": "actions/setup-node 820762786026740c76f36085b0efc47a31fe5020 (cache: npm)",
