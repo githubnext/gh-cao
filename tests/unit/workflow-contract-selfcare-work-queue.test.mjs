@@ -302,6 +302,27 @@ test("a Dispatch whose Work carries no SelfCare envelope for the control reposit
   assert.deepEqual(summary, { maintenance: { released: 1 }, launches: [{ dispatch_id: "d", launched: false, reason: "payload_invalid" }] });
 });
 
+test("a Dispatch missing from state, or whose Claim or Work is missing, is recorded as a failed launch with its reason", () => {
+  const glossary = { worker_profile: "self-care-glossary", workflow: ".github/workflows/self-care-glossary.lock.yml" };
+  const state = {
+    works: {},
+    claims: { c: { work_id: "gone" } },
+    dispatches: { "no-claim": { ...glossary, claims: ["absent"] }, "no-work": { ...glossary, claims: ["c"] } },
+  };
+  const { cli, calls } = fakeCli({ maintain: {}, "dispatch-next": { dispatches: ["absent", "no-claim", "no-work"] }, read: { state } });
+  const summary = maintain(cli, { repository: REPOSITORY, log: () => {} });
+  assert.deepEqual(calls.filter(({ command }) => command === "launch").map(({ request }) => request), [
+    { dispatch_id: "absent", failed: true },
+    { dispatch_id: "no-claim", failed: true },
+    { dispatch_id: "no-work", failed: true },
+  ]);
+  assert.deepEqual(summary.launches, [
+    { dispatch_id: "absent", launched: false, reason: "dispatch_missing" },
+    { dispatch_id: "no-claim", launched: false, reason: "payload_invalid" },
+    { dispatch_id: "no-work", launched: false, reason: "payload_invalid" },
+  ]);
+});
+
 test("workers accept only a version 6 assignment and bind only their own Claim", () => {
   const valid = '{"version":6,"dispatch_id":"d_1"}';
   for (const text of ["", "d_1", "null", '{"version":5,"dispatch_id":"d_1"}', '{"version":6,"dispatch_id":"d 1"}', '{"version":6,"dispatch_id":"d","x":1}']) {

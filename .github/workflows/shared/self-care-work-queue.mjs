@@ -114,10 +114,11 @@ export async function openPullRequests(repository, { apiUrl = env("GITHUB_API_UR
  */
 function launchInputs(state, dispatchId, repository) {
   const dispatch = state.dispatches[dispatchId];
+  if (!dispatch) throw new WorkQueueError("dispatch_missing", `unknown Dispatch ${dispatchId}`);
   if (!Object.hasOwn(PROFILES, dispatch.worker_profile) || dispatch.workflow !== PROFILES[dispatch.worker_profile].workflow) {
     throw new WorkQueueError("profile_invalid", `Dispatch ${dispatchId} names no SelfCare worker`);
   }
-  const { payload } = state.works[state.claims[dispatch.claims[0]].work_id];
+  const payload = state.works[state.claims[dispatch.claims[0]]?.work_id]?.payload;
   if (payload?.campaign !== CAMPAIGN || payload.worker !== dispatch.worker_profile) {
     throw new WorkQueueError("payload_invalid", `Dispatch ${dispatchId} has no SelfCare Work for ${dispatch.worker_profile}`);
   }
