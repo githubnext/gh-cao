@@ -28,7 +28,7 @@ export const PRIORITY = 3;
 /** Agent safe-output item type of the orchestrator's enqueue-worker job. */
 export const ENQUEUE_ITEM_TYPE = "enqueue_worker";
 /**
- * Worker workflow_dispatch input carrying {version, dispatch_id}. gh-aw v1.5.0
+ * Worker workflow_dispatch input carrying {version, dispatch_id}. gh-aw
  * reserves `work_queue_assignment` for its native queue, so launches use this name.
  */
 export const ASSIGNMENT_INPUT = "work_queue_dispatch";

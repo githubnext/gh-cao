@@ -117,7 +117,7 @@ esac
 	if got := run("update", "--campaign", "demo", "--force"); got["command"] != "update" {
 		t.Fatalf("unexpected update result: %#v", got)
 	}
-	if got := run("upgrade-gh-aw", "v1.5.1"); got["command"] != "upgrade-gh-aw" {
+	if got := run("upgrade-gh-aw", "v1.5.3"); got["command"] != "upgrade-gh-aw" {
 		t.Fatalf("unexpected upgrade result: %#v", got)
 	}
 	content, err := os.ReadFile(filepath.Join(working, policyPath))
@@ -130,7 +130,7 @@ esac
 	}
 	control := policy["control-plane"].(map[string]any)
 	scope := control["scope"].(map[string]any)
-	if policy["gh-aw-version"] != "v1.5.1" || len(scope["allowed-repositories"].([]any)) != 1 ||
+	if policy["gh-aw-version"] != "v1.5.3" || len(scope["allowed-repositories"].([]any)) != 1 ||
 		scope["allowed-repositories"].([]any)[0] != "acme/control" ||
 		control["campaigns"].(map[string]any)["demo"].(map[string]any)["mode"] != "review" {
 		t.Fatalf("lifecycle changed authority or failed to persist policy: %s", content)
@@ -155,7 +155,7 @@ esac
 		"<workflow><enable><demo-first.lock.yml>",
 		"<workflow><disable><demo.lock.yml>",
 		"<aw><update><https://github.com/githubnext/gh-cao/demo><--force>",
-		"<extension><install><github/gh-aw><--pin><v1.5.1><--force>",
+		"<extension><install><github/gh-aw><--pin><v1.5.3><--force>",
 		"<aw><upgrade>",
 	} {
 		if !strings.Contains(string(calls), expected+"\n") {
