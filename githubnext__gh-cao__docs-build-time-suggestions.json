@@ -1,31 +1,6 @@
 {
  "evaluations": [
   {
-   "evaluated_at": "2026-12-20T06:40:27Z",
-   "worker_run_id": "50592041625",
-   "correlation_id": "50591552579-6530",
-   "category": "artifact transfer and Pages packaging",
-   "evidence_run_ids": [
-    "50585741140",
-    "50511319587",
-    "50509232840",
-    "50448686222",
-    "50432732645",
-    "50421928910",
-    "50421504932",
-    "50413216476",
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (artifact transfer and Pages packaging, verdict unchanged); window 50585741140..50179003526 = latest 20 completed docs.yml runs at 06:40Z (15 success; cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclos"
-  },
-  {
    "evaluated_at": "2026-12-20T06:53:04Z",
    "worker_run_id": "50593087654",
    "correlation_id": "50592675634-6531",
@@ -749,10 +724,35 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (reusable dashboard generation, unchanged verdict): window 50585741140..50179003526 unchanged (15 success of latest 20 completed docs.yml runs; cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); HEAD b1ffdd7 unchanged, no docs run newer than 50585741140, none queued or in progress; capture gate median 291 s p90 366 = 47.1 pct of exec median 618 s, recomputed from stored run_timings rows (completed rows immutable, no Jobs or log reads); duplicate of OPEN #22341 (gh issue view: OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z, labels self-care and self-care:docs-build-time-investigator), not re-proposed; no create_issue; noop; next_category advanced to artifact transfer and Pages packaging"
+  },
+  {
+   "evaluated_at": "2026-12-20T16:35:54Z",
+   "worker_run_id": "50650827070",
+   "correlation_id": "50650348449-6560",
+   "category": "artifact transfer and Pages packaging",
+   "evidence_run_ids": [
+    "50585741140",
+    "50511319587",
+    "50509232840",
+    "50448686222",
+    "50432732645",
+    "50421928910",
+    "50421504932",
+    "50413216476",
+    "50243125396",
+    "50231973263",
+    "50225603276",
+    "50225370334",
+    "50207458803",
+    "50207414787",
+    "50179003526"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict): window 50585741140..50179003526 unchanged (15 success of latest 20 completed docs.yml runs; cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); HEAD b1ffdd7 and docs.yml blob b6ae38c unchanged; gh run list at 2026-12-20T16:35:54Z shows no docs run newer than 50585741140 and none in progress (stale queued 37642403569, created 2026-10-07, outside window); stored transfer_window rows recomputed locally with no Jobs or log reads: removable median 11 s (p90 14) + evidence upload median 10 s = combined median 22 s (p90 23) = 3.6 pct of exec median 618 s; 60 s and 92.7 s gates unmet even at full elimination; no create_issue; noop; next_category advanced to scheduling, concurrency, and avoidable rebuilds"
   }
  ],
  "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
- "next_category": "artifact transfer and Pages packaging",
+ "next_category": "scheduling, concurrency, and avoidable rebuilds",
  "docs_cache_model": {
   "verified_at": "2026-12-20T05:33:39Z",
   "source_pin": "actions/setup-node 820762786026740c76f36085b0efc47a31fe5020 (cache: npm)",
@@ -998,11 +998,11 @@
   "status": "build job log for 49071808102 returned HTTP 403 DIFC (gh api actions/jobs/<id>/logs); not retried; sub-step split remains unmeasured"
  },
  "artifact_transfer_last_checked": {
-  "evaluated_at": "2026-12-20T13:17:04Z",
-  "worker_run_id": "50629706236",
-  "correlation_id": "50629176980-6550",
+  "evaluated_at": "2026-12-20T16:35:54Z",
+  "worker_run_id": "50650827070",
+  "correlation_id": "50650348449-6560",
   "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
-  "result": "not actionable (unchanged verdict, window 50585741140..50179003526): removable median 11 s (p90 14) + evidence upload median 10 s = combined median 22 s (p90 23) = 3.6 pct of exec median 618 s; 60 s and 92.7 s gates unmet even at full elimination; recomputed from stored rows; no Jobs API read this run"
+  "result": "not actionable (unchanged verdict, window 50585741140..50179003526): removable median 11 s (p90 14) + evidence upload median 10 s = combined 22 s (p90 23) = 3.6 pct of exec median 618 s; 60 s and 92.7 s gates unmet even at full elimination; no Jobs or log reads this run (stored rows reused, completed rows immutable)"
  },
  "astro_same_commit_schedule_reuse": {
   "verified_at": "2026-11-26T02:22:57Z",
