@@ -81,6 +81,13 @@
       "evaluated_at": "2026-12-19-06-20-00",
       "outcome": "blocked",
       "note": "Replay: KPI 14 vs Issues page 13 (source $issues 14 rows, 1 PR) persists; fragment in dashboard/site/dashboard-fragments outside allowed-files; no error spans."
+    },
+    {
+      "run_id": "50663027034",
+      "source_sha": "afd95166d36235eae79d1a6afaec05e9216d0b72",
+      "evaluated_at": "2026-12-20-18-55-00",
+      "outcome": "blocked",
+      "note": "Replay: KPI 14 vs Issues page 13 (PR excluded, no note) persists; fragment outside allowed-files; no error spans."
     }
   ]
 }

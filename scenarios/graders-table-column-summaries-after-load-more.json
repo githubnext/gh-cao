@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "graders-table-column-summaries-after-load-more",
+  "area": "experiments-evals-graders",
+  "task": "On Graders table view read column summaries, press Load more rows until all 49 rows load, and compare the summaries with the grader-observations source",
+  "persona": "Quality engineer reading grader observation totals and pass rate",
+  "expected": "Column summaries (value total/avg, status, repository shares) describe all loaded rows and match the source",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "grader-observations-table-summaries",
+    "path": "graders-table-view-load-more",
+    "data_condition": "default-simulator-multi-page-table"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "graders-table-filter-status-repository-sort",
+  "status": "active",
+  "created_run_id": "50663027034",
+  "runs": [
+    {
+      "run_id": "50663027034",
+      "source_sha": "afd95166d36235eae79d1a6afaec05e9216d0b72",
+      "evaluated_at": "2026-12-20-18-55-00",
+      "outcome": "fixed",
+      "note": "Summary row stayed at the first 25 rows after Load more (Total 15.89 vs 33.76); now recomputed on continuation and matches source; no error spans."
+    }
+  ]
+}
