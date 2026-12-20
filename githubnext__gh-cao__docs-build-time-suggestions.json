@@ -1,31 +1,6 @@
 {
  "evaluations": [
   {
-   "evaluated_at": "2026-12-20T03:35:27Z",
-   "worker_run_id": "50576037056",
-   "correlation_id": "50575608771-6521",
-   "category": "scheduling, concurrency, and avoidable rebuilds",
-   "evidence_run_ids": [
-    "50511319587",
-    "50509232840",
-    "50448686222",
-    "50432732645",
-    "50421928910",
-    "50421504932",
-    "50413216476",
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526",
-    "50161064926"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, verdict unchanged); window 50511319587..50161064926 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and discl"
-  },
-  {
    "evaluated_at": "2026-12-20T03:51:49Z",
    "worker_run_id": "50577430348",
    "correlation_id": "50577114582-6522",
@@ -749,10 +724,35 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (artifact transfer and Pages packaging, verdict unchanged); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 13:17Z: one gh run list docs.yml (30) shows no run newer than 50585741140, none queued or in progress; HEAD b1ffdd7 = source_sha and docs.yml blob b6ae38c unchanged; no Jobs API reads (completed rows immutable; stored transfer_window rows of worker 50600732666 recomputed locally): removable median 11 s (p90 14) + evidence upload median 10 s (p90 12) = combined median 22 s (p90 23) = 3.6 pct of exec median 618 s (p90 715); handoff median 8 s (p90 9); Deploy Pages (GitHub-managed) median 6 s, max 12; 60 s and 92.7 s gates unmet even at full elimination; documentation-media artifact 302.7 MB, if-always upload median 10 s, evidence retention is not a time gate; no create_issue; noop; next_category advanced to scheduling, concurrency, and avoidable rebuilds"
+  },
+  {
+   "evaluated_at": "2026-12-20T13:36:00Z",
+   "worker_run_id": "50631650909",
+   "correlation_id": "50631114787-6551",
+   "category": "scheduling, concurrency, and avoidable rebuilds",
+   "evidence_run_ids": [
+    "50585741140",
+    "50511319587",
+    "50509232840",
+    "50448686222",
+    "50432732645",
+    "50421928910",
+    "50421504932",
+    "50413216476",
+    "50243125396",
+    "50231973263",
+    "50225603276",
+    "50225370334",
+    "50207458803",
+    "50207414787",
+    "50179003526"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, verdict unchanged); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 2026-12-20T13:36:00Z: gh run list docs.yml (30) shows no run newer than 50585741140, none queued or in progress; HEAD b1ffdd7 = source_sha, docs.yml blob b6ae38c; live Jobs spot check 50585741140 matches stored row (build 605 s, deploy 10 s, exec 623 s); recomputed from stored rows: queue median 7 s p90 624 s, exec median 618 s p90 715 s; 3 queue waits over 60 s (50421928910 411 s, 50225603276 624 s, 50207458803 630 s) end within 8 s of predecessor completion (run updatedAt), i.e. concurrency serialization latency, not execution; build-only cancel counterfactual 54 s median (8.7 pct) below 60 s and 92.7 s gates; 0 of 15 avoidable (commit classification 08:35Z reused, commits immutable); OPEN #22341 not re-proposed; no create_issue; noop; next_category advanced to dependency installation and caching"
   }
  ],
  "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
- "next_category": "scheduling, concurrency, and avoidable rebuilds",
+ "next_category": "dependency installation and caching",
  "docs_cache_model": {
   "verified_at": "2026-12-20T05:33:39Z",
   "source_pin": "actions/setup-node 820762786026740c76f36085b0efc47a31fe5020 (cache: npm)",
@@ -1304,11 +1304,11 @@
   "verified": "gh issue view at 2026-12-20T12:53:58Z"
  },
  "scheduling_cycle_latest": {
-  "evaluated_at": "2026-12-20T10:16:09Z",
-  "worker_run_id": "50611941666",
-  "correlation_id": "50611393658-6541",
+  "evaluated_at": "2026-12-20T13:36:00Z",
+  "worker_run_id": "50631650909",
+  "correlation_id": "50631114787-6551",
   "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
-  "verdict": "not actionable (unchanged): window 50585741140..50179003526 unchanged; no docs run newer than 50585741140, none queued or in progress; exec median 618 s p90 715 s; queue median 7 s p90 624 s (waits over 60 s are latency); build-only cancel counterfactual 54 s median (8.7 pct) below 60 s and 92.7 s gates; 0 of 15 window runs avoidable; OPEN #22341 not re-proposed; no create_issue"
+  "verdict": "not actionable (unchanged): window 50585741140..50179003526 unchanged at 2026-12-20T13:36:00Z; no docs run newer than 50585741140, none queued or in progress; exec median 618 s p90 715 s; queue median 7 s p90 624 s (waits over 60 s are serialization latency); build-only cancel counterfactual 54 s median below 60 s and 92.7 s gates; 0 of 15 avoidable; OPEN #22341 not re-proposed; no create_issue"
  },
  "dependency_cycle_latest": {
   "evaluated_at": "2026-12-19T22:33:38Z",
