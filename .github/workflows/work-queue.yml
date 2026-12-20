@@ -1,0 +1,50 @@
+# Recovery and launch loop of the SelfCare work queue (the work-queue branch of
+# this repository). Each run releases Dispatches whose worker runs ended without
+# finishing, cancels unreachable Work, checkpoints the ledger, then dispatches
+# and launches pending Work of the default pool. The SelfCare orchestrator
+# submits Work; queue-launched workers bind and finish their own Dispatch.
+# Every write goes through gh-aw's JavaScript work-queue CLI, pinned by commit.
+name: Work Queue
+
+on:
+  schedule:
+    - cron: "11,41 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+# One run at a time; a run never cancels another.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  maintain:
+    name: Maintain and launch the default pool
+    if: ${{ !github.event.repository.fork }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The ledger branch needs contents: write; launching workers needs actions: write,
+    # which also covers reading worker runs.
+    permissions:
+      actions: write
+      contents: write
+    steps:
+      - name: Checkout SelfCare work queue driver
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: .cao-work-queue
+          sparse-checkout: |
+            /.github/workflows/shared/self-care-work-queue.mjs
+          sparse-checkout-cone-mode: false
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Set up gh-aw work queue CLI
+        uses: github/gh-aw/actions/setup@ea217c98f8f36e06b3a5efd37653166feed4e3e2
+        with:
+          destination: ${{ runner.temp }}/gh-aw-work-queue/actions
+      - name: Maintain the queue and launch pending Work
+        env:
+          GH_AW_WORK_QUEUE_TOKEN: ${{ github.token }}
+        run: node .cao-work-queue/.github/workflows/shared/self-care-work-queue.mjs maintain

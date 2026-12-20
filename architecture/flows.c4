@@ -23,7 +23,7 @@ views {
       notes "Selection stays within the envelope. Agent GitHub tools are read-only."
     }
     control.orchestrator -> control.worker "dispatch one run per selected target" {
-      notes "Orchestrators decide rollout and selection; they never widen the requested mode."
+      notes "Orchestrators decide rollout and selection; they never widen the requested mode. SelfCare queues its workers instead: a trusted enqueue job and the scheduled Work Queue workflow launch them from the control repository's work-queue branch with the same envelope."
       navigateTo flowWorker
     }
     control.worker -> control.safeOutputs "emit declared safe output" {

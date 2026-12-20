@@ -342,6 +342,10 @@ A campaign that runs only against its own control repository. Its orchestrator a
 
 The reviewed private list in `self-care/gh-aw-main-locks.json` that maps each `self-care*` workflow ID to the `github/gh-aw` commit SHA its committed lock was compiled against. Version and compile checks accept an allowlisted lock only when its compiler version and setup reference match that SHA, and reject any such lock that references `github/gh-aw-actions/setup`. Every other workflow stays on the release pin in `.github/workflows/cao.json`. Locks are compiled against `main` with `npm run compile:self-care:gh-aw-main`, which does not edit the list. See [AGENTS.md](https://github.com/githubnext/gh-cao/blob/main/AGENTS.md).
 
+## SelfCare work queue
+
+The `work-queue` branch of the control repository through which SelfCare runs its workers. The orchestrator agent requests a worker with the `enqueue_worker` safe-output tool; trusted jobs submit, dispatch, launch, bind and finish Work with gh-aw's JavaScript work-queue CLI, pinned to one `github/gh-aw` commit in `scripts/gh-aw-work-queue-pin.mjs`, and the scheduled `work-queue.yml` workflow recovers abandoned runs. See [Operations](operations.md#queuing-and-resource-exhaustion).
+
 ## Session archive
 
 An independently default-off, private analytics store of approved complete unified-session traces, kept as immutable Parquet files (local DuckDB queries) or Blob objects (hosted ADX queries). It adds analytics without changing PostgreSQL schemas, canonical queries, ingestion, retention, or operational state, and cannot authorize collection or widen policy. See the [session archive specification](https://github.com/githubnext/gh-cao/blob/main/specs/session-archive.md).

@@ -30,8 +30,8 @@ test("CLI consistency is continuously fed within the existing SelfCare authority
   assert.equal(config.on["skip-if-match"], `is:pr is:open "gh-aw-workflow-id: ${id}" in:body`);
   const workers = Object.values(descriptor.workers);
   assert.equal(dispatch.imports[0].with.dispatch_max, workers.length);
-  assert.equal(dispatch["safe-outputs"]["dispatch-workflow"].max, workers.length);
-  assert.deepEqual([...dispatch["safe-outputs"]["dispatch-workflow"].workflows].sort(), workers.sort());
+  assert.equal(dispatch["safe-outputs"]["dispatch-workflow"], undefined);
+  assert.deepEqual([...dispatch["safe-outputs"].jobs["enqueue-worker"].inputs.worker.options].sort(), workers.sort());
   assert.match(source, /at most one unconsumed pull request/);
   assert.match(source, /Fresh source and PR history override cache state/);
   assert.match(source, /Advance after a complete evaluation, even a no-op/);

@@ -32,8 +32,8 @@ test("Calesi registration enables only the worker within the existing target sco
   const workers = Object.values(descriptor.workers);
   assert.equal(workers.length, 22);
   assert.equal(dispatch.imports[0].with.dispatch_max, workers.length);
-  assert.equal(dispatch["safe-outputs"]["dispatch-workflow"].max, workers.length);
-  assert.deepEqual([...dispatch["safe-outputs"]["dispatch-workflow"].workflows].sort(), workers.sort());
+  assert.equal(dispatch["safe-outputs"]["dispatch-workflow"], undefined);
+  assert.deepEqual([...dispatch["safe-outputs"].jobs["enqueue-worker"].inputs.worker.options].sort(), workers.sort());
   assert.equal(dispatch.imports[0].with.worker_credits_per_target, 5400);
   assert.match(orchestrator, /`worker_workflows` entry with `configured` equal to the workflow ID, `policy_enabled == true` and `eligible == true`/);
   assert.match(orchestrator, /missing or disabled entries are ineligible/);

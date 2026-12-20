@@ -313,6 +313,14 @@ The container and image checks require a running Docker daemon. If a tool, image
 
 The control plane does not implement a durable work queue. GitHub Actions accepts workflow dispatches, while each orchestrator and each target-scoped worker uses `cancel-in-progress: true`: a newer same-scope run supersedes an older running or pending run instead of building an unbounded backlog.
 
+SelfCare is the exception. It keeps its workers on the repository work queue, the `work-queue` branch of the control repository, driven by gh-aw's JavaScript work-queue CLI at the commit pinned in `scripts/gh-aw-work-queue-pin.mjs`:
+
+- the orchestrator agent calls the `enqueue_worker` safe-output tool once per worker it selects. The trusted `enqueue_worker` job revalidates each request against the precompute artifact, defers a worker whose earlier Work is still available or claimed, submits one Work per remaining worker (graph `self-care-<run_id>`, node key and worker profile equal to the workflow ID), then runs `dispatch-next` on the `default` pool and launches each Dispatch with the stored dispatch envelope and a `work_queue_dispatch` input;
+- a queue-launched worker binds its run in the `work_queue_bind` job before activation and records `completed` or `failed` in the `work_queue_finish` job after the agent, threat detection and safe outputs. A direct run leaves `work_queue_dispatch` empty and writes nothing to the queue;
+- the `Work Queue` workflow (`.github/workflows/work-queue.yml`, at minutes 11 and 41 and on manual dispatch, one run at a time) runs `maintain` to release Dispatches whose runs ended without finishing, then dispatches and launches pending Work. Each Work has one attempt, so a failed or abandoned run cancels it and a later orchestrator run may submit the worker again.
+
+Inspect the ledger with `git show origin/work-queue:work-queue.jsonl`. Queue writes run only in trusted jobs with the job-scoped `GITHUB_TOKEN`; no agent job receives `contents: write` or `actions: write`.
+
 API and budget failures are fail-closed:
 
 - a discovery API failure, including rate limiting, produces no candidates and no worker dispatches, then an incomplete orchestrator report;
@@ -325,7 +333,7 @@ This favors bounded failure over eventual delivery. Scheduled, level-triggered o
 
 Optional observability imports for Sentry, Grafana, and Datadog configure exporter destinations; they do not emit the dispatcher span or replace GitHub Actions run history and correlation metadata as the primary execution audit trail.
 
-Every orchestrator emits a `central-agentic-ops.dispatcher.run` span in the safe-output phase after normalized agent output and the trusted control-precompute artifact are restored. The hook runs only in the consolidated safe-output job, not worker or custom safe-output jobs; a skipped safe-output phase does not emit it. Its attributes contain only the campaign, policy state, limits, and aggregate candidate, requested dispatch, target, workflow, and incomplete counts; target names, workflow inputs, run URLs, and error payloads are excluded. A `requested` status records dispatch intent before safe-output handlers call the GitHub API. Missing or malformed telemetry evidence is reported as a step failure without blocking dispatch. Use gh-aw outcome spans and GitHub Actions run history to determine dispatch success or failure.
+Every orchestrator emits a `central-agentic-ops.dispatcher.run` span in the safe-output phase after normalized agent output and the trusted control-precompute artifact are restored. The hook runs only in the consolidated safe-output job, not worker or custom safe-output jobs; a skipped safe-output phase does not emit it. Its attributes contain only the campaign, policy state, limits, and aggregate candidate, requested dispatch (including `enqueue_worker` queue requests), target, workflow, and incomplete counts; target names, workflow inputs, run URLs, and error payloads are excluded. A `requested` status records dispatch intent before safe-output handlers call the GitHub API. Missing or malformed telemetry evidence is reported as a step failure without blocking dispatch. Use gh-aw outcome spans and GitHub Actions run history to determine dispatch success or failure.
 
 ## Publishing Reviewed Campaign Issues
 

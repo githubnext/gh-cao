@@ -130,7 +130,12 @@ safe-outputs:
             throw new Error('Dispatcher telemetry requires normalized safe-output items');
           }
           const items = output.items;
-          const dispatches = items.filter(item => item?.type === 'dispatch_workflow');
+          // A work-queue orchestrator requests a worker for its own live control
+          // repository through the enqueue_worker safe-output job.
+          const enqueued = items
+            .filter(item => item?.type === 'enqueue_worker')
+            .map(item => ({ workflow_name: item.worker, inputs: { target_repo: process.env.GITHUB_REPOSITORY, safe_output_mode: 'live' } }));
+          const dispatches = [...items.filter(item => item?.type === 'dispatch_workflow'), ...enqueued];
           const incompleteCount = items.filter(item => item?.type === 'report_incomplete').length;
           const noopCount = items.filter(item => item?.type === 'noop').length;
           const targetCount = new Set(dispatches.map(item => item?.inputs?.target_repo).filter(Boolean)).size;

@@ -139,6 +139,20 @@ See `docs/authority-envelopes.md` for the contracts and authoring example.
 Orchestrators decide rollout and selection; workers are independent,
 single-target enforcement points.
 
+SelfCare replaces step 4 with the repository work queue, the `work-queue`
+branch of the control repository. Its agent requests workers only through the
+`enqueue_worker` safe-output tool. The trusted `enqueue_worker` job checks each
+request against the orchestrator's precompute artifact, skips workers that
+still have available or claimed Work, submits one Work per remaining worker
+with the standard dispatch envelope of the orchestrator run as its payload,
+then dispatches the default pool and launches one worker run per Dispatch.
+The scheduled `.github/workflows/work-queue.yml` releases Dispatches whose runs
+ended unfinished and launches pending Work. A queue-launched worker revalidates
+its envelope as usual; trusted jobs bind its run before the agent and record
+its outcome after it. Every queue write goes through gh-aw's JavaScript
+work-queue CLI from `github/gh-aw/actions/setup` at the commit pinned in
+`scripts/gh-aw-work-queue-pin.mjs`; no agent job holds a queue credential.
+
 A standalone agentic workflow may instead import shared control with
 `role: standalone` and its exact `workflow` slug. It declares no campaign or
 worker and needs no campaign record. `control-plane.workflows.<workflow>` owns

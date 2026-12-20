@@ -29,8 +29,8 @@ test("database architecture worker is registered without widening SelfCare autho
     "githubnext/gh-aw-workshop": { mode: "review" },
   });
   const workers = Object.values(descriptor.workers);
-  assert.deepEqual([...dispatch["safe-outputs"]["dispatch-workflow"].workflows].sort(), workers.sort());
-  assert.equal(dispatch["safe-outputs"]["dispatch-workflow"].max, workers.length);
+  assert.deepEqual([...dispatch["safe-outputs"].jobs["enqueue-worker"].inputs.worker.options].sort(), workers.sort());
+  assert.equal(dispatch["safe-outputs"]["dispatch-workflow"], undefined);
   assert.equal(dispatch.imports[0].with.dispatch_max, workers.length);
   assert.equal(dispatch.imports[0].with.worker_credits_per_target, 5000 + config["max-ai-credits"]);
 

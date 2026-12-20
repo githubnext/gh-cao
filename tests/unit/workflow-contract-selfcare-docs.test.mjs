@@ -126,14 +126,14 @@ test("SelfCare runs every 20 minutes", () => {
   assert.doesNotMatch(compiled, /GH_AW_INFO_MODEL: "copilot\/gpt-5\.4"/);
 });
 
-test("SelfCare confirms safe-output requests before claiming dispatches", () => {
+test("SelfCare confirms queue requests before claiming dispatches", () => {
   const source = workflow("self-care.md");
 
-  assert.match(source, /safeoutputs <tool_name> '<JSON>'/);
-  assert.match(source, /wait for the complete result/);
+  assert.match(source, /safeoutputs enqueue_worker '\{"worker":"<workflow ID>"\}'/);
+  assert.match(source, /No `dispatch-workflow` tool is configured; never use `gh workflow run` or the Actions workflow-dispatch API/);
   assert.match(source, /Never pipe `safeoutputs` output to `head` or another truncating consumer/);
-  assert.match(source, /Count a dispatch only after the tool confirms that its safe-output request was recorded/);
-  assert.match(source, /this confirms dispatch intent, not downstream worker completion/);
+  assert.match(source, /Count a worker as dispatched only after `enqueue_worker` confirms that its request was recorded/);
+  assert.match(source, /this confirms the queue request, not admission, launch, or worker completion/);
   assert.match(source, /unconfirmed, record that worker as deferred and call the configured `report_incomplete` safe-output tool without retrying/);
   assert.match(source, /If no workers are eligible, call the configured `noop` safe-output tool/);
   assert.match(source, /A prose report alone is not a terminal safe output/);

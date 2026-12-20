@@ -30,7 +30,7 @@ for (const id of workers) {
     assert.equal(check.env.GH_AW_SKIP_MAX_MATCHES, "1");
     assert.match(check.with.script, /check_skip_if_match\.cjs/);
     assert.match(preActivation.outputs.activated, /steps\.check_skip_if_match\.outputs\.skip_check_ok == 'true'/);
-    assert.equal(compiled.jobs.activation.needs, "pre_activation");
+    assert.deepEqual(compiled.jobs.activation.needs, ["pre_activation", "work_queue_bind"]);
     assert.match(compiled.jobs.activation.if, /needs\.pre_activation\.outputs\.activated == 'true'/);
     assert.ok(compiled.jobs.agent.needs.includes("activation"));
   });
