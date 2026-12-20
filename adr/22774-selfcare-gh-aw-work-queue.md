@@ -24,6 +24,7 @@ Draft
   - The `enqueue-worker` job and the `work_queue_maintain` job hold `contents: write` and `actions: write`.
   - The agent job holds neither, and the agent does not use a queue credential.
 - `specs/control-architecture.md` adds normative `MUST` clauses for this queue path. `ARCHITECTURE.md`, `docs/operations.md` and `self-care/README.md` describe it.
+- Pull request 22808 extends the `enqueue-worker` job. It also defers a worker with an open pull request whose body carries the worker's `gh-aw-workflow-id` marker, the marker each worker's own `skip-if-match` gate searches for. Without it, a launched worker bound a Claim, its gate skipped the agent, and finish recorded a failed Claim (worker run 50682571257). The job lists open pull requests through the REST list endpoint, so it gains `pull-requests: read`.
 - The PR body lists what was not exercised live: `workflow_dispatch` with `return_run_details` from `github.token`, writes to the `work-queue` branch, and bind's provenance check against `GITHUB_SHA`.
 
 Not inferable from current pull request evidence: the failure or limitation of direct dispatch that motivated the queue; why the direct dispatch in #22738 was restored; why SelfCare was made an exception to the control-plane policy rather than changing that policy; and any rejected alternative beyond the commit history above.
@@ -33,7 +34,7 @@ Not inferable from current pull request evidence: the failure or limitation of d
 SelfCare requests its workers through the repository work queue on the `work-queue` branch of the control repository, not through the `dispatch-workflow` safe output.
 
 - The agent calls only `enqueue_worker`, with a worker ID and no target, mode or envelope. It holds no queue credential.
-- A trusted `enqueue-worker` job checks each request against the orchestrator's precompute evidence, submits one Work per remaining worker with the orchestrator run's standard dispatch envelope as the payload, then dispatches and launches Dispatches.
+- A trusted `enqueue-worker` job checks each request against the orchestrator's precompute evidence and defers a worker that still has `available` or `claimed` Work or an open pull request carrying its `gh-aw-workflow-id` marker. It submits one Work per remaining worker with the orchestrator run's standard dispatch envelope as the payload, then dispatches and launches Dispatches.
 - The queue is driven by gh-aw's JavaScript work-queue CLI from the `github/gh-aw-actions/setup` release pinned in `.github/workflows/cao.json`.
 - Queue-launched workers bind and finish in trusted jobs. The orchestrator's `work_queue_maintain` job releases Dispatches whose runs ended unfinished and launches pending Work on every activated run.
 
@@ -59,7 +60,7 @@ Other control-plane campaigns keep direct `dispatch-workflow` dispatch and `canc
 
 - A durable queue branch (`work-queue`) is new persistent state in the control repository. The ledger is `work-queue.jsonl` on that branch.
 - The worker set now lives in the `worker` input choices of `enqueue-worker` in `self-care.md`. Adding or removing a worker means editing that list, and the precompute reads it (per the `workflow-contract.md` change).
-- The trusted `enqueue-worker` and `work_queue_maintain` jobs hold `contents: write` and `actions: write`. The direct dispatch path needed only the safe-output dispatch, so this widens write authority in trusted jobs. The PR does not justify that widening beyond the stated queue operations.
+- The trusted `enqueue-worker` and `work_queue_maintain` jobs hold `contents: write` and `actions: write`. The direct dispatch path needed only the safe-output dispatch, so this widens write authority in trusted jobs. The PR does not justify that widening beyond the stated queue operations. Pull request 22808 adds `pull-requests: read` to `enqueue-worker` only, to list open pull requests for the deferral; the token is sent only to the API host of the run's GitHub server.
 - The queue path is not exercised live. The PR body lists `workflow_dispatch` with `return_run_details` from `github.token`, writes to the `work-queue` branch and bind's provenance check against `GITHUB_SHA` as unverified.
 - Each Work has one attempt. A failed run cancels its Work, and recovery depends on a later orchestrator run submitting the worker again.
 - SelfCare's behavior now depends on the gh-aw JavaScript work-queue CLI release pinned in `cao.json`.

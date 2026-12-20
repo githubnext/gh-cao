@@ -94,8 +94,20 @@ export function cliRunner(cliPath = join(env("RUNNER_TEMP"), "gh-aw", "actions",
   };
 }
 
-/** Every open pull request of the repository. */
-export async function openPullRequests(repository, { apiUrl = env("GITHUB_API_URL"), token = env("GH_AW_WORK_QUEUE_TOKEN") } = {}) {
+/**
+ * Every open pull request of the repository. The token goes only to the API of
+ * the run's GitHub server, the host check gh-aw's work-queue CLI applies.
+ */
+export async function openPullRequests(repository, {
+  apiUrl = env("GITHUB_API_URL"),
+  serverUrl = env("GITHUB_SERVER_URL"),
+  token = env("GH_AW_WORK_QUEUE_TOKEN"),
+} = {}) {
+  const api = URL.canParse(apiUrl) ? new URL(apiUrl) : null;
+  const host = URL.canParse(serverUrl) ? new URL(serverUrl).hostname.toLowerCase() : "";
+  if (api?.protocol !== "https:" || api.username || api.password || !host || ![host, `api.${host}`].includes(api.hostname.toLowerCase())) {
+    throw new WorkQueueError("api_untrusted", `GITHUB_API_URL ${apiUrl} is not the HTTPS API of ${serverUrl}`);
+  }
   const pulls = [];
   for (let page = 1; ; page += 1) {
     const response = await fetch(`${apiUrl}/repos/${repository}/pulls?state=open&per_page=100&page=${page}`, {
