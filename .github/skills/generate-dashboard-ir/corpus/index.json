@@ -2,6 +2,11 @@
   "schemaVersion": 1,
   "examples": [
     {
+      "id": "cli-docs-sync-graders",
+      "metadata": "examples/cli-docs-sync-graders.json",
+      "dashboard": "examples/cli-docs-sync-graders.dashboard.yml"
+    },
+    {
       "id": "failed-run-investigation",
       "metadata": "examples/failed-run-investigation.json",
       "dashboard": "examples/failed-run-investigation.dashboard.yml"

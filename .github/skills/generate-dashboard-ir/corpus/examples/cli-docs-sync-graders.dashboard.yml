@@ -1,0 +1,125 @@
+language-version: "0.1.0"
+dashboard:
+  id: cli-docs-sync-graders
+  title: CLI docs sync graders
+  defaults:
+    scope:
+      repositories:
+        - githubnext/gh-cao
+      workflows:
+        - .github/workflows/cli-docs-sync.md
+    time:
+      range: 30d
+  pages:
+    - id: cli-docs-sync-graders
+      kind: custom
+      title: CLI docs sync graders
+      description: Shows deterministic grader outcomes for each documentation run of one synthetic standalone workflow, the non-passing grader exceptions to inspect, and its native CLI documentation currency attainment over time.
+      views:
+        - id: grader-status-history
+          title: Grader status history
+          description: Each graded run appears once per grader lane at its observation time, colored by grader status.
+          subject: Grader observations of the synthetic cli-docs-sync workflow in the selected horizon.
+          objective: Show when each deterministic documentation grader passed, failed, errored, or lacked evidence across runs.
+          acceptance: Plots one categorical observation per grader and run at its exact timestamp; statuses stay distinct and no status is inferred from absence.
+          data:
+            source: grader-observations
+            filters:
+              workflow: .github/workflows/cli-docs-sync.md
+          mark: chart
+          chart: swimlane
+          layout: full
+          disclosure: essential
+          empty-message: No grader observations were recorded for this workflow in the horizon; this does not confirm that the graders passed.
+          encoding:
+            x:
+              field: observed-at
+              type: temporal
+              title: Observed
+            y:
+              field: grader
+              type: nominal
+              title: Grader
+            color:
+              field: status
+              type: nominal
+              title: Status
+        - id: grader-exceptions
+          title: Grader exceptions
+          description: Fail and error grader observations for the selected workflow, newest first, with a link to each run.
+          subject: Fail and error grader observations of the synthetic cli-docs-sync workflow.
+          objective: Give the operator each non-passing grader result with its run so the criterion or prompt can be inspected.
+          acceptance: Lists only fail and error observations, newest first, each with grader, status, native value, rollout mode, and run link; unavailable observations are excluded and never counted as pass.
+          data:
+            source: grader-observations
+            filters:
+              workflow: .github/workflows/cli-docs-sync.md
+              status:
+                - fail
+                - error
+            order-by:
+              - field: observed-at
+                direction: desc
+              - field: run
+                direction: asc
+            limit: 30
+          mark: table
+          controls: interactive
+          layout: full
+          disclosure: essential
+          empty-message: No fail or error grader observations were retained for this workflow in the horizon.
+          encoding:
+            href:
+              field: run-link
+              type: nominal
+            columns:
+              - field: grader
+                type: nominal
+                title: Grader
+              - field: status
+                type: ordinal
+                title: Status
+                display: grader-status
+              - field: value
+                type: quantitative
+                title: Native value
+              - field: rollout-mode
+                type: nominal
+                title: Mode
+                display: mode
+              - field: run
+                type: nominal
+                title: Run
+                display: run-link
+              - field: observed-at
+                type: temporal
+                title: Observed
+        - id: doc-currency-attainment
+          title: CLI documentation currency attainment
+          description: Native attainment observations over time, with interim and matured values kept distinct and unavailable observations left as gaps.
+          subject: Published cli-doc-currency-attainment observations for the cli-docs-sync workflow.
+          objective: Show whether documentation currency for public CLI changes is rising, flat, or falling without averaging across maturity states.
+          acceptance: Plots each native ratio observation without averaging; null observations stay absent rather than zero, and maturity status remains visible as color.
+          data:
+            source: operational-values
+            filters:
+              workflow: .github/workflows/cli-docs-sync.md
+              operational-value-definition: cli-doc-currency-attainment
+          mark: chart
+          chart: dot
+          layout: full
+          disclosure: essential
+          encoding:
+            x:
+              field: observed-at
+              type: temporal
+              time-unit: day
+              title: Observed
+            y:
+              field: operational-value
+              type: quantitative
+              title: Attainment
+            color:
+              field: maturity-status
+              type: nominal
+              title: Maturity

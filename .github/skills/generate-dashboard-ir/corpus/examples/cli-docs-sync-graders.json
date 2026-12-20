@@ -1,0 +1,331 @@
+{
+  "schemaVersion": 1,
+  "id": "cli-docs-sync-graders",
+  "task": {
+    "actor": "Repository operator",
+    "subject": "The synthetic cli-docs-sync standalone workflow in githubnext/gh-cao, its deterministic grader observations for each documentation run, and its native CLI documentation currency attainment",
+    "intent": "Let an operator see which deterministic documentation graders pass, fail, error, or lack evidence for each cli-docs-sync run, follow the native CLI documentation currency attainment, and decide whether a grader criterion or the workflow prompt needs correction before the next merged gh cao command or flag change.",
+    "activationConditions": [
+      "The githubnext/gh-cao repository declares a synthetic standalone workflow at .github/workflows/cli-docs-sync.md.",
+      "A public gh cao command or flag change merges to the default branch, creating one documentation opportunity keyed by its merge commit, and a cli-docs-sync run handles that opportunity within the 30-day horizon.",
+      "The deterministic graders of that workflow publish at least one grader observation for a run in the horizon.",
+      "The gh-aw operational-value protocol publishes cli-doc-currency-attainment observations for that workflow."
+    ],
+    "requiredEffects": [
+      "Each grader observation of the workflow in the horizon appears once at grader-and-run grain with its grader identity, status, native value when present, run link, and observation time.",
+      "Every fail or error grader observation appears in a bounded exception queue, newest first, with a link to its run so an operator can inspect the run without opening unrelated graders.",
+      "Grader statuses appear as categorical history per grader, with pass, fail, error, and unavailable kept distinct and never collapsed into a success count.",
+      "Each published cli-doc-currency-attainment observation appears with its native ratio value and maturity status; grader results are never presented as the attainment metric."
+    ],
+    "noopConditions": [
+      "No cli-docs-sync run in the horizon has a grader observation; an empty history is not evidence that the graders passed or that the workflow ran.",
+      "No cli-doc-currency-attainment observation is published in the horizon; the attainment trend has no points and must not be filled with zeros.",
+      "The grader or operational-values source is unavailable; the dashboard must report an unavailable state rather than an all-pass or zero result."
+    ],
+    "successConditions": [
+      "The operator can identify each failing or erroring grader for a run and open that run without inferring status from another source.",
+      "Error and unavailable observations remain distinct from fail and never count as pass.",
+      "Attainment observations remain native ratios with maturity visible; interim values are not presented as final attainment, and null observations remain gaps."
+    ],
+    "uncertainties": [
+      "A grader pass is deterministic evidence about one run's output; it does not establish that a merged documentation change exists or that the operational outcome was attained.",
+      "A grader fail may reflect a defect in the criterion rather than in the prompt; the operator must review the criterion before changing the workflow.",
+      "Attainment depends on repository evidence observed after the maturation period; an interim value is not final attainment and must not be attributed causally to the workflow."
+    ]
+  },
+  "operationalValue": {
+    "upstream": "gh-aw",
+    "statement": "For public gh cao command and flag changes merged to the default branch, attain documentation currency, demonstrated by a merged documentation change under docs/ that names the changed command or flag within seven days of the merge.",
+    "opportunity": {
+      "population": "Merged changes to the public gh cao command surface on the default branch of githubnext/gh-cao.",
+      "binding": "One stable opportunity per merge commit. A cli-docs-sync run is an attempt on that opportunity and never creates a separate opportunity."
+    },
+    "acceptedEvidence": [
+      "A merged pull request or commit under docs/ whose diff names the changed command or flag, observed within the maturation period after the opportunity's merge commit.",
+      "Run success, a produced draft, and grader pass are not accepted evidence."
+    ],
+    "repositories": [
+      "githubnext/gh-cao"
+    ],
+    "orderedMetrics": [
+      {
+        "id": "cli-doc-currency-attainment",
+        "unit": "ratio",
+        "direction": "higher_is_better",
+        "range": [0, 1]
+      }
+    ],
+    "maturation": "Seven days after the merge commit. Opportunities inside the maturation period are interim and are exposed as interim; they are not final attainment.",
+    "zeroRule": "An opportunity that has matured without accepted evidence contributes zero. A window with no eligible matured opportunity has no value, which is null rather than zero.",
+    "missingEvidenceRule": "When repository history or a run cannot be read for an opportunity, that opportunity is unavailable with a missing reason. It is never counted as zero and never as attained.",
+    "baseline": {
+      "mode": "attainment-only",
+      "value": null,
+      "cutoff": null,
+      "reason": "The synthetic task has no immutable pre-adoption evidence, so no adoption-relative comparison is claimed."
+    },
+    "graderRole": "Grader observations are diagnostic inputs consumed from gh-aw. Their statuses never replace, normalize, or combine with the primary metric.",
+    "preservation": "Preserve the upstream metric identity, ordering, native finite value or null, ratio unit, higher-is-better direction, and maturity status. Grader status and native value are separate observed measures and must never replace or be combined with cli-doc-currency-attainment."
+  },
+  "logicalSources": {
+    "grader-observations": {
+      "rows": [
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/cli-docs-sync.md",
+          "run": "9401",
+          "grader": "command-coverage",
+          "value": 1,
+          "status": "pass",
+          "rollout-mode": "review",
+          "observed-at": "2026-09-03T08:30:00Z",
+          "run-link": {
+            "relation": "run",
+            "href": "https://github.com/githubnext/gh-cao/actions/runs/9401",
+            "label": "Run 9401"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/cli-docs-sync.md",
+          "run": "9401",
+          "grader": "link-integrity",
+          "value": 0,
+          "status": "pass",
+          "rollout-mode": "review",
+          "observed-at": "2026-09-03T08:31:00Z",
+          "run-link": {
+            "relation": "run",
+            "href": "https://github.com/githubnext/gh-cao/actions/runs/9401",
+            "label": "Run 9401"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/cli-docs-sync.md",
+          "run": "9401",
+          "grader": "example-validity",
+          "value": 2,
+          "status": "fail",
+          "rollout-mode": "review",
+          "observed-at": "2026-09-03T08:32:00Z",
+          "run-link": {
+            "relation": "run",
+            "href": "https://github.com/githubnext/gh-cao/actions/runs/9401",
+            "label": "Run 9401"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/cli-docs-sync.md",
+          "run": "9402",
+          "grader": "command-coverage",
+          "value": 0.5,
+          "status": "fail",
+          "rollout-mode": "review",
+          "observed-at": "2026-09-04T08:30:00Z",
+          "run-link": {
+            "relation": "run",
+            "href": "https://github.com/githubnext/gh-cao/actions/runs/9402",
+            "label": "Run 9402"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/cli-docs-sync.md",
+          "run": "9402",
+          "grader": "link-integrity",
+          "value": 0,
+          "status": "pass",
+          "rollout-mode": "review",
+          "observed-at": "2026-09-04T08:31:00Z",
+          "run-link": {
+            "relation": "run",
+            "href": "https://github.com/githubnext/gh-cao/actions/runs/9402",
+            "label": "Run 9402"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/cli-docs-sync.md",
+          "run": "9402",
+          "grader": "example-validity",
+          "value": 0,
+          "status": "pass",
+          "rollout-mode": "review",
+          "observed-at": "2026-09-04T08:32:00Z",
+          "run-link": {
+            "relation": "run",
+            "href": "https://github.com/githubnext/gh-cao/actions/runs/9402",
+            "label": "Run 9402"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/cli-docs-sync.md",
+          "run": "9403",
+          "grader": "command-coverage",
+          "value": 1,
+          "status": "pass",
+          "rollout-mode": "review",
+          "observed-at": "2026-09-05T08:30:00Z",
+          "run-link": {
+            "relation": "run",
+            "href": "https://github.com/githubnext/gh-cao/actions/runs/9403",
+            "label": "Run 9403"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/cli-docs-sync.md",
+          "run": "9403",
+          "grader": "link-integrity",
+          "value": null,
+          "status": "error",
+          "rollout-mode": "review",
+          "observed-at": "2026-09-05T08:31:00Z",
+          "run-link": {
+            "relation": "run",
+            "href": "https://github.com/githubnext/gh-cao/actions/runs/9403",
+            "label": "Run 9403"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/cli-docs-sync.md",
+          "run": "9403",
+          "grader": "example-validity",
+          "value": 0,
+          "status": "pass",
+          "rollout-mode": "review",
+          "observed-at": "2026-09-05T08:32:00Z",
+          "run-link": {
+            "relation": "run",
+            "href": "https://github.com/githubnext/gh-cao/actions/runs/9403",
+            "label": "Run 9403"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/cli-docs-sync.md",
+          "run": "9404",
+          "grader": "command-coverage",
+          "value": null,
+          "status": "unavailable",
+          "rollout-mode": "review",
+          "observed-at": "2026-09-06T08:30:00Z",
+          "run-link": {
+            "relation": "run",
+            "href": "https://github.com/githubnext/gh-cao/actions/runs/9404",
+            "label": "Run 9404"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/cli-docs-sync.md",
+          "run": "9404",
+          "grader": "link-integrity",
+          "value": 0,
+          "status": "pass",
+          "rollout-mode": "review",
+          "observed-at": "2026-09-06T08:31:00Z",
+          "run-link": {
+            "relation": "run",
+            "href": "https://github.com/githubnext/gh-cao/actions/runs/9404",
+            "label": "Run 9404"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/cli-docs-sync.md",
+          "run": "9404",
+          "grader": "example-validity",
+          "value": null,
+          "status": "unavailable",
+          "rollout-mode": "review",
+          "observed-at": "2026-09-06T08:32:00Z",
+          "run-link": {
+            "relation": "run",
+            "href": "https://github.com/githubnext/gh-cao/actions/runs/9404",
+            "label": "Run 9404"
+          }
+        }
+      ]
+    },
+    "operational-values": {
+      "rows": [
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/cli-docs-sync.md",
+          "operational-value-definition": "cli-doc-currency-attainment",
+          "operational-value-role": "primary",
+          "operational-value-name": "CLI documentation currency attainment",
+          "operational-value-unit": "ratio",
+          "operational-value-direction": "higher_is_better",
+          "operational-value": 0.5,
+          "maturity-status": "interim",
+          "coverage-status": "partial",
+          "observed-at": "2026-09-04T00:00:00Z",
+          "repository-link": {
+            "relation": "repository",
+            "href": "https://github.com/githubnext/gh-cao",
+            "label": "githubnext/gh-cao"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/cli-docs-sync.md",
+          "operational-value-definition": "cli-doc-currency-attainment",
+          "operational-value-role": "primary",
+          "operational-value-name": "CLI documentation currency attainment",
+          "operational-value-unit": "ratio",
+          "operational-value-direction": "higher_is_better",
+          "operational-value": null,
+          "maturity-status": "unavailable",
+          "coverage-status": "unavailable",
+          "missing-reason": "repository-history-unavailable",
+          "observed-at": "2026-09-06T00:00:00Z",
+          "repository-link": {
+            "relation": "repository",
+            "href": "https://github.com/githubnext/gh-cao",
+            "label": "githubnext/gh-cao"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/cli-docs-sync.md",
+          "operational-value-definition": "cli-doc-currency-attainment",
+          "operational-value-role": "primary",
+          "operational-value-name": "CLI documentation currency attainment",
+          "operational-value-unit": "ratio",
+          "operational-value-direction": "higher_is_better",
+          "operational-value": 0.75,
+          "maturity-status": "matured",
+          "coverage-status": "complete",
+          "observed-at": "2026-09-08T00:00:00Z",
+          "repository-link": {
+            "relation": "repository",
+            "href": "https://github.com/githubnext/gh-cao",
+            "label": "githubnext/gh-cao"
+          }
+        }
+      ]
+    }
+  },
+  "dashboard": "cli-docs-sync-graders.dashboard.yml"
+}
