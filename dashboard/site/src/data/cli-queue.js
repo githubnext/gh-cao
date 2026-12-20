@@ -22,6 +22,7 @@ export function configureCliQueue(value, url, token) {
   }
   enabled = value === true;
   capability = enabled && typeof token === 'string' ? token : '';
+  debugCliQueue({ event: 'configured', enabled, hasCapability: capability !== '', customEndpoint: endpoint !== '' });
 }
 
 export function cliQueueEnabled() { return enabled; }

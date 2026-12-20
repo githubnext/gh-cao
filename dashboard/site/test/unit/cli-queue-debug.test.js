@@ -55,6 +55,26 @@ describe('cli-queue debug logging', () => {
     expect(JSON.stringify(output.debug.mock.calls)).not.toContain('private-output');
   });
 
+  it('logs configuration as booleans without the endpoint or capability token', async () => {
+    const { configureCliQueue, output } = await loadCliQueue('?debug=cli-queue');
+    output.debug.mockClear();
+    configureCliQueue(true, 'http://localhost:3000/secret-endpoint', 'secret-capability');
+    expect(output.debug).toHaveBeenCalledWith('[cao:cli-queue]', {
+      event: 'configured', enabled: true, hasCapability: true, customEndpoint: true
+    });
+    configureCliQueue(false);
+    expect(output.debug).toHaveBeenLastCalledWith('[cao:cli-queue]', {
+      event: 'configured', enabled: false, hasCapability: false, customEndpoint: true
+    });
+    expect(JSON.stringify(output.debug.mock.calls)).not.toMatch(/secret|localhost/);
+  });
+
+  it('does not log configuration without a matching debug query', async () => {
+    const { configureCliQueue, output } = await loadCliQueue('?debug=other');
+    configureCliQueue(true, undefined, 'secret-capability');
+    expect(output.debug).not.toHaveBeenCalled();
+  });
+
   it('is excluded by a negative pattern', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 500 })));
     const { cliQueueOperation, output } = await loadCliQueue('?debug=1,-cli-queue');
