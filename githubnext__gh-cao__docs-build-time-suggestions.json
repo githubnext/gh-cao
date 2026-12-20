@@ -1,31 +1,6 @@
 {
  "evaluations": [
   {
-   "evaluated_at": "2026-12-20T01:00:45Z",
-   "worker_run_id": "50562127044",
-   "correlation_id": "50561618455-6513",
-   "category": "Astro documentation generation",
-   "evidence_run_ids": [
-    "50511319587",
-    "50509232840",
-    "50448686222",
-    "50432732645",
-    "50421928910",
-    "50421504932",
-    "50413216476",
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526",
-    "50161064926"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation, unchanged verdict); window 50511319587..50161064926 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 2026-"
-  },
-  {
    "evaluated_at": "2026-12-20T01:18:20Z",
    "worker_run_id": "50563734738",
    "correlation_id": "50563228641-6514",
@@ -749,10 +724,35 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (dependency installation and caching, verdict unchanged); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 2026-12-20T10:33:14Z: gh run list docs.yml shows no run newer than 50585741140, HEAD b1ffdd7 = source_sha; live Jobs spot check 50509232840 matches stored row (setup-node 5, install 11, setup-go 8, Playwright 36 s); recomputed from immutable run_timings_window rows: dep sum median 60 s, p90 68 s = 9.7 pct of exec median 618 s (install 11, setup-go 9, Playwright 35 s medians); removing the whole phase is the only route to the 60 s floor and is infeasible (npm ci, Go setup and browsers still required); 15 pct gate 92.7 s unmet; gh cache list: exact root key node-cache-Linux-x64-npm-b43f8e33 live; no create_issue; noop; next_category advanced to Astro documentation generation"
+  },
+  {
+   "evaluated_at": "2026-12-20T10:51:23Z",
+   "worker_run_id": "50615349818",
+   "correlation_id": "50614883629-6543",
+   "category": "Astro documentation generation",
+   "evidence_run_ids": [
+    "50585741140",
+    "50511319587",
+    "50509232840",
+    "50448686222",
+    "50432732645",
+    "50421928910",
+    "50421504932",
+    "50413216476",
+    "50243125396",
+    "50231973263",
+    "50225603276",
+    "50225370334",
+    "50207458803",
+    "50207414787",
+    "50179003526"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (Astro documentation generation, unchanged verdict); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); gh run list at 10:51Z: no newer docs run, source b1ffdd7 = HEAD; Jobs API spot check 50585741140 Build documentation 05:25:39-05:25:57Z = 18 s matches stored row; Build documentation median 19 s (p90 24, n 15; schedule median 18 n 3, push median 19 n 12) = 3.1 pct of exec median 618 s; docs:build = architecture:validate + astro build + validate-agent-docs + agent-docs-discovery test; ceiling of full removal 19 s is below 60 s and 92.7 s (15 pct) gates; no Astro cache in workflow (cache verification n/a); media gate uses astro preview over dist, no duplicate build; no create_issue; noop; next_category advanced to reusable dashboard generation"
   }
  ],
  "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
- "next_category": "Astro documentation generation",
+ "next_category": "reusable dashboard generation",
  "docs_cache_model": {
   "verified_at": "2026-12-20T05:33:39Z",
   "source_pin": "actions/setup-node 820762786026740c76f36085b0efc47a31fe5020 (cache: npm)",
@@ -1242,11 +1242,11 @@
   "spot_check": "46583838322 Build documentation 05:34:20-05:34:35Z"
  },
  "astro_category_last_checked": {
-  "evaluated_at": "2026-12-20T09:17:00Z",
-  "worker_run_id": "50606209460",
-  "correlation_id": "50605707187-6538",
+  "evaluated_at": "2026-12-20T10:51:23Z",
+  "worker_run_id": "50615349818",
+  "correlation_id": "50614883629-6543",
   "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
-  "result": "complete, not actionable (unchanged): Build documentation median 19 s (p90 24, n 15) = 3.1 pct of exec median 618 s; ceiling of any Astro-only change is the whole 19 s step, below 60 s and 92.7 s gates; re-evaluated 2026-12-20T09:17:00Z (worker 50606209460) on window 50585741140..50179003526 with source b1ffdd7 unchanged; no create_issue"
+  "result": "complete, not actionable (unchanged): Build documentation median 19 s (p90 24, n 15) = 3.1 pct of exec median 618 s; ceiling of any Astro-only change is the whole 19 s step, below 60 s and 92.7 s gates; spot check 50585741140 = 18 s; no create_issue"
  },
  "reliability_blocker_latest": {
   "observed_at": "2026-12-02T12:34:15Z",
