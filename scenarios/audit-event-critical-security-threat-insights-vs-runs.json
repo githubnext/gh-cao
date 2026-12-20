@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "audit-event-critical-security-threat-insights-vs-runs",
+  "area": "audit-events",
+  "task": "Open the critical Security Threat Detected audit event, read observations-by-status on Insights, then open the Runs tab and compare the Related runs count and run links",
+  "persona": "Security responder triaging a critical audit finding back to the runs that produced it",
+  "expected": "Insights shows 2 critical observations; Related runs lists the same 2 runs with working run links",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "audit-event-critical-severity",
+    "path": "direct-hash-route-insights-to-runs-tab",
+    "data_condition": "critical-severity-two-observations"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "audit-event-insights-runs-drilldown",
+  "status": "active",
+  "created_run_id": "50659456004",
+  "runs": [
+    {
+      "run_id": "50659456004",
+      "source_sha": "afd95166d36235eae79d1a6afaec05e9216d0b72",
+      "evaluated_at": "2026-12-20-18-10-00",
+      "outcome": "pass",
+      "note": "Insights 2 critical = Related runs 2 (runs 38, 49 match direct audits source); no error spans; only extension/update 404 console noise."
+    }
+  ]
+}

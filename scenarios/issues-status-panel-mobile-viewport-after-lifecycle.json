@@ -46,6 +46,13 @@
       "evaluated_at": "2026-12-19-17-55-00",
       "outcome": "blocked",
       "note": "Replay: 390px no overflow, 13 issues, status 100% Unknown on cold start; lifecycle repair is hourly and only for outputs observed >24h ago (no webhooks in simulator); lifecycle_output rows all pending; no journey error spans; scheduling design outside safe fix."
+    },
+    {
+      "run_id": "50659456004",
+      "source_sha": "afd95166d36235eae79d1a6afaec05e9216d0b72",
+      "evaluated_at": "2026-12-20-18-10-00",
+      "outcome": "blocked",
+      "note": "Replay: 390px no overflow, 13 issues, status 100% Unknown on cold start; hourly lifecycle repair by design; no error spans."
     }
   ]
 }
