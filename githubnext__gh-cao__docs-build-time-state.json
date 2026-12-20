@@ -1,7 +1,7 @@
 {
  "note": "Small state record for the docs-build-time investigator. Read this file first for next_category; it supersedes next_category in the history file. The history file githubnext__gh-cao__docs-build-time-suggestions.json is indent=1 JSON and is updated in place (30-entry cap). Read run_timings_window for the current window rows.",
  "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
- "next_category": "scheduling, concurrency, and avoidable rebuilds",
+ "next_category": "dependency installation and caching",
  "categories_order": [
   "dependency installation and caching",
   "Astro documentation generation",
@@ -10,10 +10,10 @@
   "scheduling, concurrency, and avoidable rebuilds"
  ],
  "latest_evaluation": {
-  "evaluated_at": "2026-12-20T11:32:57Z",
-  "worker_run_id": "50619258449",
-  "correlation_id": "50618787347-6545",
-  "category": "artifact transfer and Pages packaging",
+  "evaluated_at": "2026-12-20T11:54:23Z",
+  "worker_run_id": "50621295229",
+  "correlation_id": "50620717159-6546",
+  "category": "scheduling, concurrency, and avoidable rebuilds",
   "evidence_run_ids": [
    "50585741140",
    "50511319587",
@@ -32,34 +32,9 @@
    "50179003526"
   ],
   "suggestion_fingerprint": null,
-  "outcome": "complete, not actionable (artifact transfer and Pages packaging, verdict unchanged); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); source b1ffdd7 = HEAD and no docs.yml run newer than 50585741140; stored transfer_window rows reused (completed rows immutable) and recomputed: removable (handoff + Configure Pages + Upload Pages artifact + deploy Set up job) median 11 s p90 14, evidence upload median 10 s p90 12, combined median 22 s = 3.6 pct of exec median 618 s; 60 s and 92.7 s gates unmet even at full elimination; Deploy Pages (GitHub-managed) median 6 s; Jobs API spot check of 50585741140 matched its row; issue #22341 still OPEN (duplicate, not re-proposed); no create_issue; noop; next_category advanced to scheduling, concurrency, and avoidable rebuilds"
+  "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, verdict unchanged); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 11:53Z: no docs.yml run newer than 50585741140, none queued or in progress (stale queued workflow_run 37642403569 from 2026-10-07 ignored); HEAD b1ffdd7 = source_sha, docs.yml blob b6ae38c unchanged; stored rows reused (completed rows immutable): queue median 7 s p90 624 s (3 waits over 60 s: 411, 624, 630 s, latency); exec median 618 s p90 715 s; 0 of 15 avoidable (commit classification 08:35Z); in-flight supersession and build-only cancel stay rejected (median saving 0 s; 54 s counterfactual below 60 s and 92.7 s gates); OPEN #22341 unchanged (updatedAt 2026-12-09T00:56:44Z), not re-proposed; no create_issue; noop; next_category advanced to dependency installation and caching"
  },
  "recent_evaluations": [
-  {
-   "evaluated_at": "2026-12-20T07:33:00Z",
-   "worker_run_id": "50596619752",
-   "correlation_id": "50596194964-6533",
-   "category": "Astro documentation generation",
-   "evidence_run_ids": [
-    "50585741140",
-    "50511319587",
-    "50509232840",
-    "50448686222",
-    "50432732645",
-    "50421928910",
-    "50421504932",
-    "50413216476",
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation, unchanged verdict); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); gh run lis"
-  },
   {
    "evaluated_at": "2026-12-20T07:53:12Z",
    "worker_run_id": "50598342632",
@@ -284,6 +259,14 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (artifact transfer and Pages packaging, verdict unchanged); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); source b1ffdd7 = HEAD and no docs.yml run newer than 50585741140; stored transfer_window rows reused (completed rows immutable) and recomputed: removable (handoff + Configure Pages + Upload Pages artifact + deploy Set up job) median 11 s p90 14, evidence upload median 10 s p90 12, combined median 22 s = 3.6 pct of exec median 618 s; 60 s and 92.7 s gates unmet even at full elimination; Deploy Pages (GitHub-managed) median 6 s; Jobs API spot check of 50585741140 matched its row; issue #22341 still OPEN (duplicate, not re-proposed); no create_issue; noop; next_category advanced to scheduling, concurrency, and avoidable rebuilds"
+  },
+  {
+   "evaluated_at": "2026-12-20T11:54:23Z",
+   "worker_run_id": "50621295229",
+   "correlation_id": "50620717159-6546",
+   "category": "scheduling, concurrency, and avoidable rebuilds",
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable; window 50585741140..50179003526 unchanged; queue median 7 s p90 624 s; exec median 618 s; 0 of 15 avoidable; OPEN #22341 not re-proposed; noop"
   }
  ],
  "watch": [
@@ -309,11 +292,11 @@
   "result": "not actionable (unchanged verdict, window 50585741140..50179003526): removable median 11 s (p90 14) + evidence upload median 10 s = 22 s = 3.6 pct of exec median 618 s; 60 s and 92.7 s gates unmet even at full elimination; recomputed from stored rows; Jobs API spot check of 50585741140 matched"
  },
  "scheduling_last_checked": {
-  "evaluated_at": "2026-12-20T10:16:09Z",
-  "worker_run_id": "50611941666",
-  "correlation_id": "50611393658-6541",
+  "evaluated_at": "2026-12-20T11:54:23Z",
+  "worker_run_id": "50621295229",
+  "correlation_id": "50620717159-6546",
   "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
-  "verdict": "not actionable (unchanged): window 50585741140..50179003526 unchanged at 10:16Z; no docs run newer than 50585741140; #22341 OPEN (gh issue view, 0 comments) and not re-proposed; all 15 window runs build-consumed; queue waits are latency; build-only cancel rejected (54 s median, below gates); no create_issue; noop"
+  "verdict": "not actionable (unchanged): window 50585741140..50179003526 unchanged at 2026-12-20T11:54:23Z; no docs run newer than 50585741140, none queued or in progress; docs.yml blob b6ae38c unchanged; queue median 7 s p90 624 s; exec median 618 s p90 715 s; 0 of 15 avoidable; OPEN #22341 not re-proposed; no create_issue"
  },
  "dependency_window": {
   "evaluated_at": "2026-12-20T08:53:28Z",
@@ -339,7 +322,7 @@
   "cache": "exact key node-cache-Linux-x64-npm-b43f8e33 live (created 2026-12-09T11:03:23Z, 225,919,353 B, lastAccessed 2026-12-20T08:43:35Z); root lock hash reproduced locally; post Set up Node 0 s",
   "verdict": "not actionable (unchanged); no create_issue; recomputed from stored run_timings_window rows (immutable) and one live Jobs API spot check of 50585741140"
  },
- "compaction_note": "history capped at 30 evaluations (oldest dropped); recent_evaluations capped at 10; artifact transfer and Pages packaging evaluated at 2026-12-20T11:32:57Z (worker 50619258449, correlation 50618787347-6545; window and source unchanged, stored transfer_window rows reused); next_category advanced to scheduling, concurrency, and avoidable rebuilds",
+ "compaction_note": "history capped at 30 evaluations (oldest dropped); recent_evaluations capped at 10; scheduling, concurrency, and avoidable rebuilds re-evaluated at 2026-12-20T11:54:23Z (worker 50621295229, correlation 50620717159-6546); next_category advanced to dependency installation and caching",
  "dependency_last_checked": {
   "evaluated_at": "2026-12-20T10:33:14Z",
   "worker_run_id": "50613510613",
