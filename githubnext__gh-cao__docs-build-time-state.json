@@ -1,7 +1,7 @@
 {
  "note": "Small state record for the docs-build-time investigator. Read this file first for next_category; it supersedes next_category in the history file. The history file githubnext__gh-cao__docs-build-time-suggestions.json is indent=1 JSON and is updated in place (30-entry cap). Read run_timings_window for the current window rows.",
  "source_sha": "afd95166d36235eae79d1a6afaec05e9216d0b72",
- "next_category": "scheduling, concurrency, and avoidable rebuilds",
+ "next_category": "dependency installation and caching",
  "categories_order": [
   "dependency installation and caching",
   "Astro documentation generation",
@@ -10,10 +10,10 @@
   "scheduling, concurrency, and avoidable rebuilds"
  ],
  "latest_evaluation": {
-  "evaluated_at": "2026-12-20T20:25:23Z",
-  "worker_run_id": "50671783562",
-  "correlation_id": "50671305459-6570",
-  "category": "artifact transfer and Pages packaging",
+  "evaluated_at": "2026-12-20T20:34:30Z",
+  "worker_run_id": "50676237838",
+  "correlation_id": "50675746822-6572",
+  "category": "scheduling, concurrency, and avoidable rebuilds",
   "evidence_run_ids": [
    "50653978924",
    "50653880787",
@@ -31,33 +31,9 @@
    "50225370334"
   ],
   "suggestion_fingerprint": null,
-  "outcome": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict): window 50653978924..50225370334 = 14 success of latest 20 completed docs.yml runs (cancelled 50653910068, 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live gh run list plus 20 run-view Jobs reads reconcile with stored transfer_window rows (evidence upload exact on 14/14); docs.yml unchanged since 0af9724 (2026-12-04); evidence upload median 10.5 s (p90 12; documentation-media 302.7 MB); Pages upload median 2 s (github-pages 12 MB); handoff median 8 s; deploy setup 1 s; configure 0 s; Deploy Pages median 6.5 s (p90 8); combined removable+evidence median 22 s (p90 25) = 3.5 pct of exec median 622 s (exec p90 713 s; 15 pct gate 93.3 s); 60 s and 93.3 s gates unmet even at full elimination; no create_issue; noop; next_category -> scheduling, concurrency, and avoidable rebuilds"
+  "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, unchanged verdict): window 50653978924..50225370334 = 14 success of latest 20 completed docs.yml runs (cancelled 50653910068, 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live gh run list (30) at 2026-12-20T20:34:30Z: no docs.yml run newer than 50653978924, none queued or in progress; source HEAD afd9516, docs.yml blob b6ae38c unchanged; stored rows recomputed locally with no Jobs or log reads: queue median 7.5 s, p90 nearest-rank 599 s; 3 of 14 waits over 60 s (599, 411, 624 s) each end at predecessor completion; exec median 622 s, p90 715 s, 15 pct gate 93.3 s; avoidable 0 of 14; schedule runs 50585741140, 50448686222, 50231973263 (median exec 623 s) are the intentional date refresh, and a hypothetical 290 s capture removal on them would move the all-run median only about 30 s (622 to 592.5 s) while weakening freshness validation; in-flight supersession median saving 0 s; build-only cancel-in-progress rejected (exec saving 0 s); no create_issue; noop; next_category -> dependency installation and caching"
  },
  "recent_evaluations": [
-  {
-   "evaluated_at": "2026-12-20T20:25:23Z",
-   "worker_run_id": "50671783562",
-   "correlation_id": "50671305459-6570",
-   "category": "artifact transfer and Pages packaging",
-   "evidence_run_ids": [
-    "50653978924",
-    "50653880787",
-    "50585741140",
-    "50511319587",
-    "50509232840",
-    "50448686222",
-    "50432732645",
-    "50421928910",
-    "50421504932",
-    "50413216476",
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict): window 50653978924..50225370334 = 14 success of latest 20 completed docs.yml runs (cancelled 50653910068, 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live gh run list plus 20 run-view Jobs reads reconcile with stored transfer_window rows (evidence upload exact on 14/14); docs.yml unchanged since 0af9724 (2026-12-04); evidence upload median 10.5 s (p90 12; documentation-media 302.7 MB); Pages upload median 2 s (github-pages 12 MB); handoff median 8 s; deploy setup 1 s; configure 0 s; Deploy Pages median 6.5 s (p90 8); combined removable+evidence median 22 s (p90 25) = 3.5 pct of exec median 622 s (exec p90 713 s; 15 pct gate 93.3 s); 60 s and 93.3 s gates unmet even at full elimination; no create_issue; noop; next_category -> scheduling, concurrency, and avoidable rebuilds"
-  },
   {
    "evaluated_at": "2026-12-20T16:53:53Z",
    "worker_run_id": "50652684715",
@@ -244,6 +220,30 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (Astro documentation generation, verdict unchanged): window 50653978924,50653880787,50585741140,50511319587,50509232840,50448686222,50432732645,50421928910,50421504932,50413216476,50243125396,50231973263,50225603276,50225370334 = 14 success of latest 20 c..."
+  },
+  {
+   "evaluated_at": "2026-12-20T20:34:30Z",
+   "worker_run_id": "50676237838",
+   "correlation_id": "50675746822-6572",
+   "category": "scheduling, concurrency, and avoidable rebuilds",
+   "evidence_run_ids": [
+    "50653978924",
+    "50653880787",
+    "50585741140",
+    "50511319587",
+    "50509232840",
+    "50448686222",
+    "50432732645",
+    "50421928910",
+    "50421504932",
+    "50413216476",
+    "50243125396",
+    "50231973263",
+    "50225603276",
+    "50225370334"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, unchanged verdict): window 50653978924..50225370334 = 14 success of latest 20 completed docs.yml runs (cancelled 50653910068, 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live gh run list (30) at 2026-12-20T20:34:30Z: no docs.yml run newer than 50653978924, none queued or in progress; source HEAD afd9516, docs.yml blob b6ae38c unchanged; stored rows recomputed locally with no Jobs or log reads: queue median 7.5 s, p90 nearest-rank 599 s; 3 of 14 waits over 60 s (599, 411, 624 s) each end at predecessor completion; exec median 622 s, p90 715 s, 15 pct gate 93.3 s; avoidable 0 of 14; schedule runs 50585741140, 50448686222, 50231973263 (median exec 623 s) are the intentional date refresh, and a hypothetical 290 s capture removal on them would move the all-run median only about 30 s (622 to 592.5 s) while weakening freshness validation; in-flight supersession median saving 0 s; build-only cancel-in-progress rejected (exec saving 0 s); no create_issue; noop; next_category -> dependency installation and caching"
   }
  ],
  "watch": [
@@ -274,11 +274,11 @@
   "result": "not actionable (unchanged verdict, window 50653978924..50225370334): evidence upload median 10.5 s + handoff 8 s + Pages upload 2 s + configure 0 s + deploy setup 1 s = combined 22 s median (p90 25) = 3.5 pct of exec median 622 s; 60 s and 93.3 s gates unmet even at full elimination; live reads match stored rows; completed rows reused where equal"
  },
  "scheduling_last_checked": {
-  "evaluated_at": "2026-12-20T18:35:51Z",
-  "worker_run_id": "50663585564",
-  "correlation_id": "50663054454-6566",
+  "evaluated_at": "2026-12-20T20:34:30Z",
+  "worker_run_id": "50676237838",
+  "correlation_id": "50675746822-6572",
   "source_sha": "afd95166d36235eae79d1a6afaec05e9216d0b72",
-  "verdict": "not actionable; window 14 success ending 50653978924; exec median 622 s; queue median 7.5 s p90 542.6 s; avoidable 0 of 14; in-flight supersession median saving 0 s; same-commit schedule rebuilds intentional; noop"
+  "verdict": "not actionable; window 14 success ending 50653978924 unchanged; exec median 622 s p90 715 s; queue median 7.5 s p90 599 s (nearest rank); avoidable 0 of 14; no docs.yml run newer than 50653978924 at 2026-12-20T20:34:30Z; no create_issue; noop; next -> dependency installation and caching"
  },
  "dependency_window": {
   "evaluated_at": "2026-12-20T18:54:10Z",
@@ -895,10 +895,10 @@
   ]
  },
  "latest_live_run_watch": {
-  "observed_at": "2026-12-20T19:34:13Z",
-  "worker_run_id": "50669826675",
+  "observed_at": "2026-12-20T20:34:30Z",
+  "worker_run_id": "50676237838",
   "run": "50653978924",
-  "note": "no docs.yml run newer than 50653978924 at 2026-12-20T19:34:13Z; none queued or in progress; window unchanged at 14 success; documentation-media artifact on 50653978924 is 302729001 B (expired false), noted for artifact transfer evaluation"
+  "note": "gh run list docs.yml (30) at 2026-12-20T20:34:30Z: no docs.yml run newer than 50653978924; none queued or in progress; window unchanged at 14 success"
  },
  "dashboard_generation_last_checked": {
   "evaluated_at": "2026-12-20T19:34:13Z",
