@@ -135,7 +135,7 @@ func TestHistoryGitHubUsageMatchesFittedDistribution(t *testing.T) {
 			t.Errorf("%s response-row counts %v include unobserved scripts", conclusion, counts[conclusion])
 		}
 	}
-	var keys []int
+	keys := make([]int, 0, len(pooled))
 	for k := range pooled {
 		keys = append(keys, k)
 	}

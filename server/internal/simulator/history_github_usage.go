@@ -66,15 +66,15 @@ const (
 // burst, the mid calls follow a pause, and the tail clusters at the end of the
 // session before the two rate-limit probes.
 type githubUsageScript struct {
-	weight           int
-	head, mid, tail  []string
-	secondPermission bool
+	weight          int
+	head, mid, tail []string
 }
 
-func repeatOps(op string, n int) []string {
+// contentOps is n repository content reads.
+func contentOps(n int) []string {
 	ops := make([]string, n)
 	for i := range ops {
-		ops[i] = op
+		ops[i] = opContent
 	}
 	return ops
 }
@@ -89,20 +89,20 @@ func concatOps(parts ...[]string) []string {
 
 var (
 	githubUsageSuccessScripts = []githubUsageScript{
-		{weight: 7, head: concatOps(repeatOps(opContent, 2), []string{opPermLevel}), mid: []string{opPermLevel}},
-		{weight: 3, head: concatOps(repeatOps(opContent, 6), []string{opPermLevel}), mid: []string{opPermLevel}},
-		{weight: 7, head: concatOps(repeatOps(opContent, 8), []string{opPermLevel})},
-		{weight: 4, head: concatOps(repeatOps(opContent, 6), []string{opPermLevel}), mid: []string{opPermLevel}, tail: []string{opSearch, opComment}},
-		{weight: 1, head: []string{opRun, opRuns, opRuns, opRun, opRun, opRuns, opRuns, opJobs, opJobs}, mid: repeatOps(opContent, 10)},
+		{weight: 7, head: concatOps(contentOps(2), []string{opPermLevel}), mid: []string{opPermLevel}},
+		{weight: 3, head: concatOps(contentOps(6), []string{opPermLevel}), mid: []string{opPermLevel}},
+		{weight: 7, head: concatOps(contentOps(8), []string{opPermLevel})},
+		{weight: 4, head: concatOps(contentOps(6), []string{opPermLevel}), mid: []string{opPermLevel}, tail: []string{opSearch, opComment}},
+		{weight: 1, head: []string{opRun, opRuns, opRuns, opRun, opRun, opRuns, opRuns, opJobs, opJobs}, mid: contentOps(10)},
 	}
 	githubUsageFailureScripts = []githubUsageScript{
-		{weight: 1, head: concatOps(repeatOps(opContent, 2), []string{opPermLevel}), mid: []string{opPermLevel}},
-		{weight: 1, head: concatOps(repeatOps(opContent, 6), []string{opPermLevel}), mid: []string{opPermLevel}},
-		{weight: 2, head: concatOps(repeatOps(opContent, 6), []string{opPermLevel}), tail: []string{opJobs, opSearch, opIssues, opIssues, opSearch, opSearch}},
-		{weight: 1, head: concatOps(repeatOps(opContent, 2), []string{opPermLevel}), tail: []string{opJobs, opSearch, opIssues, opIssues, opSearch, opSearch}},
-		{weight: 1, head: concatOps(repeatOps(opContent, 2), []string{opPermLevel}), mid: []string{opPermLevel}, tail: []string{opJobs, opSearch, opPull, opIssues, opIssues, opSearch, opSearch, opCreate, opSearch}},
-		{weight: 1, head: concatOps(repeatOps(opContent, 6), []string{opPermLevel}), mid: []string{opPermLevel}, tail: []string{opJobs, opSearch, opPull, opIssues, opIssues, opSearch, opCreate, opSearch}},
-		{weight: 1, head: concatOps(repeatOps(opContent, 6), []string{opPermLevel}), mid: []string{opPermLevel}, tail: []string{opSearch}},
+		{weight: 1, head: concatOps(contentOps(2), []string{opPermLevel}), mid: []string{opPermLevel}},
+		{weight: 1, head: concatOps(contentOps(6), []string{opPermLevel}), mid: []string{opPermLevel}},
+		{weight: 2, head: concatOps(contentOps(6), []string{opPermLevel}), tail: []string{opJobs, opSearch, opIssues, opIssues, opSearch, opSearch}},
+		{weight: 1, head: concatOps(contentOps(2), []string{opPermLevel}), tail: []string{opJobs, opSearch, opIssues, opIssues, opSearch, opSearch}},
+		{weight: 1, head: concatOps(contentOps(2), []string{opPermLevel}), mid: []string{opPermLevel}, tail: []string{opJobs, opSearch, opPull, opIssues, opIssues, opSearch, opSearch, opCreate, opSearch}},
+		{weight: 1, head: concatOps(contentOps(6), []string{opPermLevel}), mid: []string{opPermLevel}, tail: []string{opJobs, opSearch, opPull, opIssues, opIssues, opSearch, opCreate, opSearch}},
+		{weight: 1, head: concatOps(contentOps(6), []string{opPermLevel}), mid: []string{opPermLevel}, tail: []string{opSearch}},
 	}
 )
 
@@ -172,8 +172,8 @@ func historyGitHubUsage(run HistoricalRun, seed int64, start, end time.Time) []b
 	stamp := func(at time.Time) string { return at.UTC().Format("2006-01-02T15:04:05.000Z") }
 	response := func(op string) {
 		row := githubUsageRow{Timestamp: stamp(now), Source: "response_headers", Operation: op, CredentialSource: "unknown", Resource: "core", Limit: githubUsageCoreLimit}
-		switch {
-		case op == opSearch:
+		switch op {
+		case opSearch:
 			if searchUsed == 0 || !now.Before(searchReset) {
 				searchUsed = 0
 				searchReset = now.Add(time.Duration(1+rng.IntN(60)) * time.Second)
