@@ -1,31 +1,6 @@
 {
  "evaluations": [
   {
-   "evaluated_at": "2026-12-20T09:17:00Z",
-   "worker_run_id": "50606209460",
-   "correlation_id": "50605707187-6538",
-   "category": "Astro documentation generation",
-   "evidence_run_ids": [
-    "50585741140",
-    "50511319587",
-    "50509232840",
-    "50448686222",
-    "50432732645",
-    "50421928910",
-    "50421504932",
-    "50413216476",
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation, unchanged verdict); window 50585741140..50179003526 = latest 20 completed docs.yml runs re-confirmed at 2026-12-20T09:17:00Z (15 success; cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 "
-  },
-  {
    "evaluated_at": "2026-12-20T09:33:29Z",
    "worker_run_id": "50607769743",
    "correlation_id": "50607292360-6539",
@@ -523,7 +498,7 @@
     "50179003526"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation, verdict unchanged); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs at 2026-12-20T15:53:22Z (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live: no docs.yml run newer than 50585741140, none queued or in progress (queued 37642403569 is a 2026-10-07 run outside window); HEAD b1ffdd7 = source_sha, docs.yml blob b6ae38c unchanged; Jobs spot check 50585741140 Build documentation 18 s matches stored row; recomputed Build documentation median 19 s p90 24 s n 15 = 3.1 pct of exec median 618 s; whole-step removal saves at most 19 s, below 60 s and 92.7 s gates; Astro output reuse still rejected (PUBLIC_PAGES_BUILD_COMMIT); no create_issue; noop; next_category advanced to reusable dashboard generation"
+   "outcome": "complete, not actionable (Astro documentation generation, verdict unchanged); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs at 2026-12-20T15:53:22Z (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded..."
   },
   {
    "evaluated_at": "2026-12-20T16:20:38Z",
@@ -743,10 +718,34 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (dependency installation and caching, verdict unchanged); window 50653978924,50653880787,50585741140,50511319587,50509232840,50448686222,50432732645,50421928910,50421504932,50413216476,50243125396,50231973263,50225603276,50225370334 = 14 success of latest 20 completed docs.yml runs at 2026-12-20T18:54:10Z (cancelled 50653910068,50421650795,50421620688,50421597717,50421546744 and failed 50403047555 excluded and disclosed; live gh run list at 2026-12-20T18:54:10Z showed no run newer than 50653978924, none queued or in progress); stored rows reused (completed rows immutable; no Jobs or log reads); dependency phase (setup-node + install + post-step + setup-go + Playwright) median 60 s p90 67.1 s = 9.6 pct of exec median 622 s; setup-node 3 s, install 11 s, setup-go 9 s, Playwright 35 s (p90 41.1, max 59 in window); 60 s and 93.3 s (15 pct) gates unmet; eliminating the whole dependency phase is not a feasible change and Playwright alone (median 35 s) cannot reach either gate; checkout plus dependency upper bound 86 s still below 93.3 s and checkout is not a dependency step (blobless checkout duplicates closed #20815 per stored record); root npm cache exact key b43f8e33 live (225919353 B, lastAccessed 2026-12-20T18:43:54Z) and local lock hash reproduces it; Playwright tails on earlier successful runs sit outside this window and do not move the median (watch only); no create_issue; noop; next_category advanced to Astro documentation generation"
+  },
+  {
+   "evaluated_at": "2026-12-20T19:16:40Z",
+   "worker_run_id": "50668000160",
+   "correlation_id": "50667461239-6568",
+   "category": "Astro documentation generation",
+   "evidence_run_ids": [
+    "50653978924",
+    "50653880787",
+    "50585741140",
+    "50511319587",
+    "50509232840",
+    "50448686222",
+    "50432732645",
+    "50421928910",
+    "50421504932",
+    "50413216476",
+    "50243125396",
+    "50231973263",
+    "50225603276",
+    "50225370334"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (Astro documentation generation, verdict unchanged): window 50653978924,50653880787,50585741140,50511319587,50509232840,50448686222,50432732645,50421928910,50421504932,50413216476,50243125396,50231973263,50225603276,50225370334 = 14 success of latest 20 completed docs.yml runs (2026-12-18T04:32Z to 2026-12-20T17:23Z) at 2026-12-20T19:16:40Z (cancelled 50653910068,50421650795,50421620688,50421597717,50421546744 and failed 50403047555 excluded and disclosed); live gh run list at 2026-12-20T19:16:40Z showed no docs.yml run newer than 50653978924, none queued or in progress; stored run_timings rows reused (completed rows immutable) with one Jobs API spot check 50653978924 Build documentation 17:12:56-17:13:20Z = 24 s matching the stored row; recomputed Build documentation median 20 s p90 24 s n 14 = 3.2 pct of exec median 622 s (exec p90 712.9 s); whole-step removal saves at most 20 s, below the 60 s and 93.3 s (15 pct) gates; even full overlap with the Playwright install (median 35 s) caps saving at 20 s; docs:build (LikeC4 validate, astro build, two validators) gates deploy so no removal off the build job; Astro output reuse still rejected (PUBLIC_PAGES_BUILD_COMMIT); job logs not retried (403 DIFC) and the sub-step split is not needed for this verdict; no create_issue; noop; next_category advanced to reusable dashboard generation"
   }
  ],
  "source_sha": "afd95166d36235eae79d1a6afaec05e9216d0b72",
- "next_category": "Astro documentation generation",
+ "next_category": "reusable dashboard generation",
  "docs_cache_model": {
   "verified_at": "2026-12-20T05:33:39Z",
   "source_pin": "actions/setup-node 820762786026740c76f36085b0efc47a31fe5020 (cache: npm)",
@@ -1167,7 +1166,7 @@
   "method": "gh cache list --key node-cache-Linux-x64-npm --ref refs/heads/main (createdAt, lastAccessedAt, size); commits?path= for lock files; no job-log reads",
   "finding": "main exact key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 07:16:28Z; no save since creation, so every window run restored it; lock files last changed 7c8faf4 (2026-11-13)"
  },
- "window_current": "14 success runs 50653978924,50653880787,50585741140,50511319587,50509232840,50448686222,50432732645,50421928910,50421504932,50413216476,50243125396,50231973263,50225603276,50225370334 (latest 20 completed docs.yml runs at 2026-12-20T18:54:10Z; live list re-read, no new run since 50653978924)",
+ "window_current": "14 success runs 50653978924,50653880787,50585741140,50511319587,50509232840,50448686222,50432732645,50421928910,50421504932,50413216476,50243125396,50231973263,50225603276,50225370334 (latest 20 completed docs.yml runs at 2026-12-20T19:16:40Z; no docs.yml run newer than 50653978924)",
  "scheduling_live_check": {
   "observed_at": "2026-12-20T00:33:45Z",
   "worker_run_id": "50559399246",
@@ -1245,11 +1244,11 @@
   "spot_check": "46583838322 Build documentation 05:34:20-05:34:35Z"
  },
  "astro_category_last_checked": {
-  "evaluated_at": "2026-12-20T17:36:31Z",
-  "worker_run_id": "50657198703",
-  "correlation_id": "50656614679-6563",
+  "evaluated_at": "2026-12-20T19:16:40Z",
+  "worker_run_id": "50668000160",
+  "correlation_id": "50667461239-6568",
   "source_sha": "afd95166d36235eae79d1a6afaec05e9216d0b72",
-  "result": "complete, not actionable (unchanged): Build documentation median 20 s (p90 24, n 14) = 3.2 pct of exec median 622 s; ceiling of any Astro-only change is the whole 20 s step, below 60 s and 93.3 s gates; no Astro output cache in docs.yml; log access 403 difc; no create_issue"
+  "result": "complete, not actionable (unchanged): Build documentation median 20 s (p90 24, n 14) = 3.2 pct of exec median 622 s; ceiling of any Astro-only change is the whole 20 s step, below 60 s and 93.3 s gates; spot check 50653978924 = 24 s; no create_issue"
  },
  "reliability_blocker_latest": {
   "observed_at": "2026-12-02T12:34:15Z",
