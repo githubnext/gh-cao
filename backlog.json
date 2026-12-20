@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "50656804479",
+  "run_id": "50685435290",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "Run 50656804479: realism uas-github-api-rate-limit-events resubmitted (UAS github_api.rate_limit events mirror usage artifact rows via a time-ordered cursor; success head/tail anchored to run start/update; PCG xor 0x3b7d19f and 0x5c3e9b1). Next run should be api-surface (e.g. github-resource-quota, issue-search); then github-api-failed-run-events with a larger failure sample.",
+  "last_kind": "api-surface",
+  "notes": "Run 50685435290: api-surface repository-branch-list proposed (structural, single default branch matching git ref head). Next run should be realism (github-api-failed-run-events, uas-fresh-input-warm-workloads, uas-cache-write-early-tail, revision-group-tail-cohorts); then api-surface (github-resource-quota, issue-search, pull-files). Mining 50685435290 collected 46 gh-aw runs; no distribution refit this run.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -1548,11 +1548,12 @@
       "id": "repository-branch-list",
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/branches",
-      "status": "todo",
+      "status": "in-progress",
       "priority": 50,
       "evidence": "Inventory access check uses per_page=1; fixture Git refs only serve the default-branch ref detail, not branch list pagination.",
-      "pr": null,
-      "run_id": "50228647684"
+      "pr": "[simulator-realism] Simulate the repository branch list",
+      "run_id": "50685435290",
+      "outcome": "proposed"
     },
     {
       "id": "workflow-list-non-lock-mix",

@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "source_sha": "c8916743c15f14174b73aba52f503bdae11d8347",
-  "run_id": "50656804479",
+  "source_sha": "c89fdddf757bafb76afa9dc64e8edc654a895ca8",
+  "run_id": "50685435290",
   "outcome": "proposed",
   "scan": "Incremental GitHub compare from the prior inventory source SHA. Confirmed the paginated default-branch commits projection is present on the base revision. Scope changes in the inventory preflight retain repository, installation, workflow and branch routes; recorded the overlooked branch-list gap. This change adds no routes or headers. Run 50476331724: github/gh-aw releases list now paginated (default 30, max 100, next Link, ETag/304, rc/stable mix); releases/tags/{tag} serves any listed tag. Still missing: /repos/{r}/tags, per-repo releases for scenario repositories, release assets for gh-aw.",
   "common_http": {
@@ -936,13 +936,13 @@
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/branches",
-      "status": "missing",
+      "status": "simulated",
       "consuming_sources": [
         ".github/workflows/shared/inventory-credentials.mjs"
       ],
-      "coverage": "Preflight requests per_page=1. Core simulator has individual Git ref reads, not branch-list array/pagination or shape.",
+      "coverage": "Scenario repositories serve one unprotected default branch whose head matches git/ref/heads/main; page/per_page (default 30, max 100), protected=true|false filter, strong ETag/304, 400 unsupported queries, 405 non-GET, 404 unknown/renamed/deleted repos, core quota and scenario faults. No side branches or protection detail.",
       "backlog_id": "repository-branch-list",
-      "run_id": "50228647684"
+      "run_id": "50685435290"
     },
     {
       "endpoint": "artifact usage:github_rate_limits.jsonl",
