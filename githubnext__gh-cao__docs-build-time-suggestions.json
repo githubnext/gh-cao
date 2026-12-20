@@ -1,31 +1,6 @@
 {
  "evaluations": [
   {
-   "evaluated_at": "2026-12-20T07:53:12Z",
-   "worker_run_id": "50598342632",
-   "correlation_id": "50597922758-6534",
-   "category": "reusable dashboard generation",
-   "evidence_run_ids": [
-    "50585741140",
-    "50511319587",
-    "50509232840",
-    "50448686222",
-    "50432732645",
-    "50421928910",
-    "50421504932",
-    "50413216476",
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation, unchanged verdict); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); HEAD b1ffdd"
-  },
-  {
    "evaluated_at": "2026-12-20T08:19:20Z",
    "worker_run_id": "50600732666",
    "correlation_id": "50600243805-6535",
@@ -747,10 +722,34 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (Astro documentation generation, verdict unchanged); window 50653978924,50653880787,50585741140,50511319587,50509232840,50448686222,50432732645,50421928910,50421504932,50413216476,50243125396,50231973263,50225603276,50225370334 = 14 success of latest 20 completed docs.yml runs at 2026-12-20T17:36:31Z (cancelled 50653910068,50421650795,50421620688,50421597717,50421546744 and failed 50403047555 excluded and disclosed; 50207458803 rolled out; 50653978924 newly completed, Jobs API read); source HEAD afd9516, docs.yml blob b6ae38c last touched 0af9724 (unchanged at de7a553 and afd9516); Build documentation median 20 s (p90 24, min 15, max 24, n 14) = 3.2 pct of exec median 622 s (p90 712.9 s); 15 pct gate 93.3 s and 60 s gate unmet even if the whole step were removed (max saving 20 s); no Astro output cache exists in docs.yml (only setup-node npm and setup-go caches), so cache verification is not applicable to this step; docs:build includes architecture:validate, validate-agent-docs and agent-docs-discovery test, which are correctness and deploy gates; job logs re-read once on build job 156304912558 = 403 difc (still blocked); docs.yml has build and deploy jobs only (no separate dashboard job; dashboard generation runs as build steps); no create_issue; noop; next_category advanced to reusable dashboard generation"
+  },
+  {
+   "evaluated_at": "2026-12-20T17:54:05Z",
+   "worker_run_id": "50659087568",
+   "correlation_id": "50658451562-6564",
+   "category": "reusable dashboard generation",
+   "evidence_run_ids": [
+    "50653978924",
+    "50653880787",
+    "50585741140",
+    "50511319587",
+    "50509232840",
+    "50448686222",
+    "50432732645",
+    "50421928910",
+    "50421504932",
+    "50413216476",
+    "50243125396",
+    "50231973263",
+    "50225603276",
+    "50225370334"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (reusable dashboard generation, verdict unchanged); window 50653978924,50653880787,50585741140,50511319587,50509232840,50448686222,50432732645,50421928910,50421504932,50413216476,50243125396,50231973263,50225603276,50225370334 = 14 success of latest 20 completed docs.yml runs at 2026-12-20T17:54:05Z (cancelled 50653910068,50421650795,50421620688,50421597717,50421546744 and failed 50403047555 excluded and disclosed); no docs.yml run newer than 50653978924; Jobs API spot check of 50653978924 capture step 375 s matches stored row; capture median 293.5 s p90 375 s = 47.2 pct of exec median 622 s (p90 715 s); only quantified candidate (move capture gate out of build job) duplicates OPEN #22341 (gh issue view at 2026-12-20T17:54:05Z: OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z, same campaign label), so no create_issue; light/dark second-load split unmeasured (job logs 403 DIFC) and below the 60 s and 92.7 s gates without per-load evidence; noop"
   }
  ],
  "source_sha": "afd95166d36235eae79d1a6afaec05e9216d0b72",
- "next_category": "reusable dashboard generation",
+ "next_category": "artifact transfer and Pages packaging",
  "docs_cache_model": {
   "verified_at": "2026-12-20T05:33:39Z",
   "source_pin": "actions/setup-node 820762786026740c76f36085b0efc47a31fe5020 (cache: npm)",
@@ -1028,26 +1027,26 @@
   "verdict": "not actionable; re-open only if Pages reuse can be proven commit-correct or build_docs median exceeds about 13 s with repeated runs"
  },
  "dashboard_generation_last_checked": {
-  "evaluated_at": "2026-12-20T12:53:58Z",
-  "worker_run_id": "50627397593",
-  "correlation_id": "50626715408-6549",
-  "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
-  "window": "50585741140..50179003526",
-  "n": 15,
+  "evaluated_at": "2026-12-20T17:54:05Z",
+  "worker_run_id": "50659087568",
+  "correlation_id": "50658451562-6564",
+  "source_sha": "afd95166d36235eae79d1a6afaec05e9216d0b72",
+  "window": "50653978924..50225370334",
+  "n": 14,
   "capture_s": {
-   "median": 291,
-   "p90": 366
+   "median": 293.5,
+   "p90": 375
   },
   "exec_s": {
-   "median": 618,
+   "median": 622,
    "p90": 715
   },
   "demo_s": {
    "median": 2,
    "p90": 2
   },
-  "capture_share_exec_median_pct": 47.1,
-  "verdict": "not actionable (unchanged): capture is the only material cost and duplicates OPEN #22341 (verified OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z); demo build about 2 s; per-load and Go build sub-costs unmeasured; no create_issue"
+  "capture_share_exec_median_pct": 47.2,
+  "verdict": "not actionable (unchanged): duplicate of OPEN #22341; no create_issue"
  },
  "superseding_builds": {
   "evaluated_at": "2026-11-30T23:33:53Z",
