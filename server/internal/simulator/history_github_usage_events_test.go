@@ -89,6 +89,23 @@ func TestHistorySessionMirrorsGitHubUsageRows(t *testing.T) {
 	}
 }
 
+// A completed run never ends before its own session events, so the later job
+// listing is made no later than the run's last update for every conclusion.
+func TestHistorySessionEventsDoNotFollowRunCompletion(t *testing.T) {
+	for _, conclusion := range []string{"success", "failure", "skipped", "cancelled"} {
+		for id := int64(1); id <= 300; id++ {
+			run := githubUsageTestRun(id, conclusion)
+			_, _, files := githubUsageSession(t, run)
+			completion := historyRunUpdatedAt(run, 17)
+			for i, stamp := range sessionTimestamps(t, files["aw_session.jsonl"]) {
+				if stamp.After(completion) {
+					t.Fatalf("%s run %d: session event %d at %s follows the run completion %s", conclusion, id, i, stamp, completion)
+				}
+			}
+		}
+	}
+}
+
 func TestHistorySessionGitHubUsageDeterministic(t *testing.T) {
 	run := githubUsageTestRun(9001, "success")
 	_, _, first := githubUsageSession(t, run)

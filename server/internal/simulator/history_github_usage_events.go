@@ -84,7 +84,10 @@ func historyGitHubUsageTimeline(run HistoricalRun, seed int64, times historySess
 			pick -= option.weight
 		}
 		delay := time.Duration(githubUsageFinalMedianS * math.Exp(githubUsageFinalSigma*final.NormFloat64()) * float64(time.Second)).Round(time.Millisecond)
-		at := previous.at.Add(delay)
+		// A run that ends with its session leaves no room after the closing
+		// cluster; the listing is then made at the run's last update, never
+		// after the run completed.
+		at := minTime(previous.at.Add(delay), times.completion.UTC())
 		row := githubUsageRow{Timestamp: at.UTC().Format("2006-01-02T15:04:05.000Z"), Source: "response_headers", Operation: opJobsAttempt,
 			CredentialSource: "unknown", Resource: "core", Limit: githubUsageCoreLimit, Used: min(core.Used+units, githubUsageCoreLimit), Reset: core.Reset}
 		row.Remaining = row.Limit - row.Used
@@ -154,7 +157,9 @@ func (c *githubUsageCursor) entry(index int) (githubUsageEntry, bool) {
 func (c *githubUsageCursor) appendThrough(out []byte, until time.Time) ([]byte, error) {
 	for {
 		entry, ok := c.entry(c.next)
-		if !ok || entry.at.After(until) {
+		// The later job listing follows every session event at its instant,
+		// so it is only merged once the session has moved past it.
+		if !ok || entry.at.After(until) || (entry.late && entry.at.Equal(until)) {
 			return out, nil
 		}
 		row := entry.row
