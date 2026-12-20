@@ -1,7 +1,7 @@
 {
  "note": "Small state record for the docs-build-time investigator. Read this file first for next_category; it supersedes next_category in the history file. The history file githubnext__gh-cao__docs-build-time-suggestions.json is indent=1 JSON and is updated in place (30-entry cap). Read run_timings_window for the current window rows.",
  "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
- "next_category": "reusable dashboard generation",
+ "next_category": "artifact transfer and Pages packaging",
  "categories_order": [
   "dependency installation and caching",
   "Astro documentation generation",
@@ -10,10 +10,10 @@
   "scheduling, concurrency, and avoidable rebuilds"
  ],
  "latest_evaluation": {
-  "evaluated_at": "2026-12-20T15:53:22Z",
-  "worker_run_id": "50646121786",
-  "correlation_id": "50645660485-6558",
-  "category": "Astro documentation generation",
+  "evaluated_at": "2026-12-20T16:20:38Z",
+  "worker_run_id": "50649157699",
+  "correlation_id": "50648585743-6559",
+  "category": "reusable dashboard generation",
   "evidence_run_ids": [
    "50585741140",
    "50511319587",
@@ -32,34 +32,9 @@
    "50179003526"
   ],
   "suggestion_fingerprint": null,
-  "outcome": "complete, not actionable (Astro documentation generation, verdict unchanged); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs at 2026-12-20T15:53:22Z (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live: no docs.yml run newer than 50585741140, none queued or in progress (queued 37642403569 is a 2026-10-07 run outside window); HEAD b1ffdd7 = source_sha, docs.yml blob b6ae38c unchanged; Jobs spot check 50585741140 Build documentation 18 s matches stored row; recomputed Build documentation median 19 s p90 24 s n 15 = 3.1 pct of exec median 618 s; whole-step removal saves at most 19 s, below 60 s and 92.7 s gates; Astro output reuse still rejected (PUBLIC_PAGES_BUILD_COMMIT); no create_issue; noop; next_category advanced to reusable dashboard generation"
+  "outcome": "complete, not actionable (reusable dashboard generation, unchanged verdict): window 50585741140..50179003526 unchanged (15 success of latest 20 completed docs.yml runs; cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); HEAD b1ffdd7 unchanged, no docs run newer than 50585741140, none queued or in progress; capture gate median 291 s p90 366 = 47.1 pct of exec median 618 s, recomputed from stored run_timings rows (completed rows immutable, no Jobs or log reads); duplicate of OPEN #22341 (gh issue view: OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z, labels self-care and self-care:docs-build-time-investigator), not re-proposed; no create_issue; noop; next_category advanced to artifact transfer and Pages packaging"
  },
  "recent_evaluations": [
-  {
-   "evaluated_at": "2026-12-20T15:53:22Z",
-   "worker_run_id": "50646121786",
-   "correlation_id": "50645660485-6558",
-   "category": "Astro documentation generation",
-   "evidence_run_ids": [
-    "50585741140",
-    "50511319587",
-    "50509232840",
-    "50448686222",
-    "50432732645",
-    "50421928910",
-    "50421504932",
-    "50413216476",
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation, verdict unchanged); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs at 2026-12-20T15:53:22Z (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live: no docs.yml run newer than 50585741140, none queued or in progress (queued 37642403569 is a 2026-10-07 run outside window); HEAD b1ffdd7 = source_sha, docs.yml blob b6ae38c unchanged; Jobs spot check 50585741140 Build documentation 18 s matches stored row; recomputed Build documentation median 19 s p90 24 s n 15 = 3.1 pct of exec median 618 s; whole-step removal saves at most 19 s, below 60 s and 92.7 s gates; Astro output reuse still rejected (PUBLIC_PAGES_BUILD_COMMIT); no create_issue; noop; next_category advanced to reusable dashboard generation"
-  },
   {
    "evaluated_at": "2026-12-20T15:35:28Z",
    "worker_run_id": "50644242279",
@@ -233,6 +208,14 @@
    "category": "reusable dashboard generation",
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable; window 50585741140..50179003526 unchanged; capture median 291 s = 47.1 pct of exec median 618 s; OPEN #22341 verified unchanged, not re-proposed; no create_issue; noop"
+  },
+  {
+   "evaluated_at": "2026-12-20T16:20:38Z",
+   "worker_run_id": "50649157699",
+   "correlation_id": "50648585743-6559",
+   "category": "reusable dashboard generation",
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable; window 50585741140..50179003526 unchanged; capture median 291 s = 47.1 pct of exec median 618 s; OPEN #22341 verified (0 comments, updatedAt 2026-12-09T00:56:44Z), not re-proposed; no create_issue; noop"
   }
  ],
  "watch": [
@@ -914,9 +897,9 @@
   "note": "gh run list docs.yml (30) at 2026-12-20T14:52:47Z: no docs run newer than 50585741140; none queued or in progress; HEAD b1ffdd7 unchanged"
  },
  "dashboard_generation_last_checked": {
-  "evaluated_at": "2026-12-20T12:53:58Z",
-  "worker_run_id": "50627397593",
-  "correlation_id": "50626715408-6549",
+  "evaluated_at": "2026-12-20T16:20:38Z",
+  "worker_run_id": "50649157699",
+  "correlation_id": "50648585743-6559",
   "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
   "window": "50585741140..50179003526",
   "n": 15,
