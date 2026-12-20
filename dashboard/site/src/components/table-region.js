@@ -189,6 +189,21 @@ export function renderTableRegion(options) {
     if (scroll && more) scroll.append(more);
   }
 
+  if (interactive && summaryColumns.length > 0) {
+    // Column summaries describe every loaded row: recompute them when a
+    // continuation load appends rows, keeping the collapse choice.
+    region.addEventListener('table-rows-appended', () => {
+      const current = region.querySelector('thead .table-summary-row');
+      if (!current) return;
+      const next = renderDeferredTableSummaryRow(summaryColumns);
+      current.replaceWith(next);
+      if (current.classList.contains('table-summary-collapsed')) {
+        const toggle = next.querySelector('.table-summary-toggle');
+        if (toggle instanceof HTMLButtonElement) toggle.click();
+      }
+    });
+  }
+
   if (interactive) {
     const rows = [...region.querySelectorAll('tbody > tr')]
       .filter((row) => row instanceof HTMLTableRowElement);
