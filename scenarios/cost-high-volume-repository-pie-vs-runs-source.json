@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "cost-high-volume-repository-pie-vs-runs-source",
+  "area": "cost",
+  "task": "On Cost at high volume read Cost per repository, Cost per workflow and Cost per workflow run and compare the dollar figures with summed run AI Credits",
+  "persona": "FinOps lead responsible for a ten-repository fleet",
+  "expected": "Repositories are ranked by cost descending and each figure equals summed run aic-total converted at 100 AIC per dollar with the declared aicc rounding",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "cost-repository-pie-ranking",
+    "path": "navigation-cost",
+    "data_condition": "high-volume-10-repos-16-runs-per-day"
+  },
+  "data_profile": {
+    "repositories": 10,
+    "runs_per_day": 16
+  },
+  "parent_id": "cost-spend-window-switch-repository-ranking",
+  "status": "active",
+  "created_run_id": "50684927759",
+  "runs": [
+    {
+      "run_id": "50684927759",
+      "source_sha": "c89fdddf757bafb76afa9dc64e8edc654a895ca8",
+      "evaluated_at": "2026-12-20-22-30-00",
+      "outcome": "pass",
+      "note": "Ranking descending and legend values match sum(aic-total)/100 rounded to 2 AIC per DLS-UNIT-004 (e.g. 287.14 AIC shows $2.88); collector backfill slow at 10x16 so later repositories appear over time; no error spans."
+    }
+  ]
+}
