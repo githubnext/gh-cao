@@ -6,8 +6,9 @@
 // release pinned in .github/workflows/cao.json. The ledger is the `work-queue`
 // branch of this repository.
 //
-//   enqueue   SelfCare safe-output job: submit one Work per requested worker,
-//             then dispatch and launch the default pool.
+//   enqueue   SelfCare safe-output job: submit one Work per requested worker
+//             that has no pending Work and no open pull request, then dispatch
+//             and launch the default pool.
 //   maintain  SelfCare work_queue_maintain job: release abandoned Dispatches,
 //             collect garbage, checkpoint, then dispatch and launch the default pool.
 //   bind      Worker job before the agent: bind this run to its Dispatch.
@@ -18,32 +19,15 @@ import { appendFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-export const CAMPAIGN = "self-care";
-export const POOL = "default";
-/** Every Claim either completes its Work or cancels it: the next orchestrator run resubmits. */
-export const MAX_ATTEMPTS = 1;
-/** Open Dispatches, Claims and Dispatches per dispatch-next: one per worker. */
-export const DISPATCH_LIMIT = 22;
-export const PRIORITY = 3;
-/** Agent safe-output item type of the orchestrator's enqueue-worker job. */
-export const ENQUEUE_ITEM_TYPE = "enqueue_worker";
+const CAMPAIGN = "self-care";
+const POOL = "default";
 /**
  * Worker workflow_dispatch input carrying {version, dispatch_id}. gh-aw
  * reserves `work_queue_assignment` for its native queue, so launches use this name.
  */
 export const ASSIGNMENT_INPUT = "work_queue_dispatch";
-export const PROTOCOL_VERSION = 6;
-/** The standard CAO worker dispatch envelope carried in each Work payload. */
-export const ENVELOPE_INPUTS = Object.freeze([
-  "target_repo",
-  "safe_output_repo",
-  "safe_output_mode",
-  "correlation_id",
-  "central_repo",
-  "control_plane_run_url",
-]);
-/** SelfCare worker workflow IDs: the enqueue-worker choices of self-care.md and the queue profiles. */
-export const SELF_CARE_WORKERS = Object.freeze([
+/** Queue profile of every SelfCare worker: the enqueue-worker choices of self-care.md. */
+const PROFILES = Object.fromEntries([
   "self-care-accessibility-checker",
   "self-care-agent-discoverability",
   "self-care-calesi-design-principles",
@@ -66,9 +50,7 @@ export const SELF_CARE_WORKERS = Object.freeze([
   "self-care-server-go-logging",
   "self-care-server-soc2",
   "self-care-specs-maintainer",
-]);
-
-const DISPATCH_ID_PATTERN = /^[A-Za-z0-9_:.-]{1,256}$/;
+].map((worker) => [worker, { workflow: `.github/workflows/${worker}.lock.yml` }]));
 
 export class WorkQueueError extends Error {
   constructor(code, message) {
@@ -81,11 +63,15 @@ function env(name) {
   return process.env[name] ?? "";
 }
 
-/** Runs one CLI command with a JSON request and returns its result. */
+/**
+ * Runs one CLI command with a JSON request and returns its result. Every
+ * command allows one attempt: a Claim completes its Work or cancels it, and the
+ * next orchestrator run resubmits.
+ */
 export function cliRunner(cliPath = join(env("RUNNER_TEMP"), "gh-aw", "actions", "work_queue_cli.cjs")) {
   return (command, request) => {
     const child = spawnSync(process.execPath, [cliPath, command], {
-      input: JSON.stringify(request),
+      input: JSON.stringify({ ...request, attempts: { default: 1 } }),
       encoding: "utf8",
       env: process.env,
       maxBuffer: 64 * 1024 * 1024,
@@ -108,99 +94,80 @@ export function cliRunner(cliPath = join(env("RUNNER_TEMP"), "gh-aw", "actions",
   };
 }
 
-function common(request) {
-  return { ...request, attempts: { default: MAX_ATTEMPTS } };
-}
-
-export function workflowPath(worker) {
-  return `.github/workflows/${worker}.lock.yml`;
-}
-
-export function dispatchParameters() {
-  return {
-    pool: POOL,
-    max_claims: DISPATCH_LIMIT,
-    max_dispatches: DISPATCH_LIMIT,
-    concurrency: DISPATCH_LIMIT,
-    profiles: Object.fromEntries(SELF_CARE_WORKERS.map((worker) => [worker, { workflow: workflowPath(worker) }])),
-  };
-}
-
-/** Worker profiles with available or claimed Work in the pool. */
-export function pendingWorkers(state) {
-  const pending = new Set();
-  for (const work of Object.values(state?.works ?? {})) {
-    if (work.pool === POOL && (work.state === "available" || work.state === "claimed")) pending.add(work.worker_profile);
+/** Every open pull request of the repository. */
+export async function openPullRequests(repository, { apiUrl = env("GITHUB_API_URL"), token = env("GH_AW_WORK_QUEUE_TOKEN") } = {}) {
+  const pulls = [];
+  for (let page = 1; ; page += 1) {
+    const response = await fetch(`${apiUrl}/repos/${repository}/pulls?state=open&per_page=100&page=${page}`, {
+      headers: { accept: "application/vnd.github+json", authorization: `Bearer ${token}` },
+    });
+    if (!response.ok) throw new WorkQueueError("pulls_unavailable", `listing the open pull requests of ${repository} failed with HTTP ${response.status}`);
+    const batch = await response.json();
+    pulls.push(...batch);
+    if (batch.length < 100) return pulls;
   }
-  return pending;
-}
-
-/** The dispatch envelope this orchestrator run hands to a live worker. */
-export function liveEnvelope({ repository, serverUrl, runId, runNumber }) {
-  return {
-    target_repo: repository,
-    safe_output_repo: repository,
-    safe_output_mode: "live",
-    correlation_id: `${runId}-${runNumber}`,
-    central_repo: repository,
-    control_plane_run_url: `${serverUrl}/${repository}/actions/runs/${runId}`,
-  };
 }
 
 /**
  * The workflow_dispatch inputs of a Dispatch's worker: the envelope its Work
  * payload recorded, or an error naming why the Dispatch must not launch.
  */
-export function launchInputs(state, dispatchId, repository) {
-  const dispatch = state?.dispatches?.[dispatchId];
-  if (!dispatch) throw new WorkQueueError("dispatch_missing", `unknown Dispatch ${dispatchId}`);
-  if (!SELF_CARE_WORKERS.includes(dispatch.worker_profile) || dispatch.workflow !== workflowPath(dispatch.worker_profile)) {
+function launchInputs(state, dispatchId, repository) {
+  const dispatch = state.dispatches[dispatchId];
+  if (!Object.hasOwn(PROFILES, dispatch.worker_profile) || dispatch.workflow !== PROFILES[dispatch.worker_profile].workflow) {
     throw new WorkQueueError("profile_invalid", `Dispatch ${dispatchId} names no SelfCare worker`);
   }
-  const claim = state.claims?.[dispatch.claims?.[0]];
-  const payload = state.works?.[claim?.work_id]?.payload;
+  const { payload } = state.works[state.claims[dispatch.claims[0]].work_id];
   if (payload?.campaign !== CAMPAIGN || payload.worker !== dispatch.worker_profile) {
     throw new WorkQueueError("payload_invalid", `Dispatch ${dispatchId} has no SelfCare Work for ${dispatch.worker_profile}`);
   }
   const inputs = payload.inputs ?? {};
-  const keys = Object.keys(inputs).sort();
-  if (keys.join(",") !== [...ENVELOPE_INPUTS].sort().join(",") || !keys.every((key) => typeof inputs[key] === "string")) {
+  // Exactly the standard CAO worker dispatch envelope.
+  if (Object.keys(inputs).sort().join() !== "central_repo,control_plane_run_url,correlation_id,safe_output_mode,safe_output_repo,target_repo"
+    || !Object.values(inputs).every((value) => typeof value === "string")) {
     throw new WorkQueueError("payload_invalid", `Dispatch ${dispatchId} carries no standard dispatch envelope`);
   }
   const same = (value) => value.toLowerCase() === repository.toLowerCase();
   if (!same(inputs.target_repo) || !same(inputs.central_repo) || !["review", "live"].includes(inputs.safe_output_mode)) {
     throw new WorkQueueError("payload_invalid", `Dispatch ${dispatchId} targets another repository or mode`);
   }
-  return { ...inputs };
+  return inputs;
 }
 
-/** dispatch-next on the default pool, then one launch per minted Dispatch. */
-export function dispatchAndLaunch(cli, { repository, log = console.log } = {}) {
-  const { dispatches = [] } = cli("dispatch-next", common({ parameters: dispatchParameters() }));
-  const results = [];
-  if (dispatches.length === 0) return results;
+/** dispatch-next on the default pool (one open Dispatch per worker), then one launch per minted Dispatch. */
+function dispatchAndLaunch(cli, { repository, log }) {
+  const limit = Object.keys(PROFILES).length;
+  const { dispatches = [] } = cli("dispatch-next", {
+    parameters: { pool: POOL, max_claims: limit, max_dispatches: limit, concurrency: limit, profiles: PROFILES },
+  });
+  if (dispatches.length === 0) return [];
   const { state } = cli("read", {});
-  for (const dispatchId of dispatches) {
+  return dispatches.map((dispatchId) => {
     let inputs;
     try {
       inputs = launchInputs(state, dispatchId, repository);
     } catch (error) {
       log(`[work-queue] Not launching ${dispatchId}: ${error.message}`);
-      cli("launch", common({ dispatch_id: dispatchId, failed: true }));
-      results.push({ dispatch_id: dispatchId, launched: false, reason: error.code });
-      continue;
+      cli("launch", { dispatch_id: dispatchId, failed: true });
+      return { dispatch_id: dispatchId, launched: false, reason: error.code };
     }
-    const launch = cli("launch", common({ dispatch_id: dispatchId, assignment_input: ASSIGNMENT_INPUT, inputs }));
-    results.push({ dispatch_id: dispatchId, worker: state.dispatches[dispatchId].worker_profile, launched: launch.launched === true, reason: launch.reason ?? "", run_id: launch.run_id ?? "" });
-  }
-  return results;
+    const launch = cli("launch", { dispatch_id: dispatchId, assignment_input: ASSIGNMENT_INPUT, inputs });
+    return { dispatch_id: dispatchId, worker: state.dispatches[dispatchId].worker_profile, launched: launch.launched === true, reason: launch.reason ?? "", run_id: launch.run_id ?? "" };
+  });
 }
 
 /**
- * Validates the orchestrator precompute and the agent's enqueue requests and
- * returns the workers to submit, with the reason each other request was refused.
+ * Checks the agent's enqueue requests against the orchestrator precompute,
+ * submits one Work per accepted worker that has neither pending Work nor an
+ * open pull request (the worker's own `skip-if-match` would skip its run), then
+ * dispatches and launches the default pool.
  */
-export function requestedWorkers(precompute, items, repository) {
+export function enqueue(cli, { precompute, items, pulls, repository, serverUrl, runId, runNumber, staged = false, log = console.log }) {
+  const requested = items.filter((item) => item?.type === "enqueue_worker").map(({ worker }) => String(worker));
+  if (staged) {
+    log(`[work-queue] Staged: would enqueue ${requested.join(", ") || "none"}`);
+    return { submitted: [], deferred: [], refused: [], failed: [], launches: [], staged: requested };
+  }
   if (precompute?.control_role !== "orchestrator" || precompute.campaign !== CAMPAIGN) {
     throw new WorkQueueError("precompute_invalid", "enqueue requires SelfCare orchestrator precompute evidence");
   }
@@ -211,47 +178,46 @@ export function requestedWorkers(precompute, items, repository) {
   if (!target || target.safe_output_mode !== "live" || target.archived || target.disabled) {
     throw new WorkQueueError("target_not_live", `${repository} is not a live SelfCare candidate`);
   }
-  const requests = items.filter((item) => item?.type === ENQUEUE_ITEM_TYPE);
-  if (requests.length > DISPATCH_LIMIT) {
-    throw new WorkQueueError("too_many_requests", `at most ${DISPATCH_LIMIT} enqueue requests are allowed`);
-  }
-  const accepted = [];
-  const refused = [];
-  for (const { worker } of requests) {
-    const entry = (precompute.worker_workflows ?? []).find(({ configured }) => configured === worker);
-    if (!SELF_CARE_WORKERS.includes(worker)) refused.push({ worker: String(worker), reason: "unknown worker" });
-    else if (accepted.includes(worker)) refused.push({ worker, reason: "duplicate request" });
-    else if (!entry || entry.eligible !== true || entry.policy_enabled !== true) refused.push({ worker, reason: entry?.skip_reason ?? "worker not eligible" });
-    else if (entry.max_mode === "review") refused.push({ worker, reason: "worker max_mode is review" });
-    else accepted.push(worker);
-  }
-  return { accepted, refused };
-}
 
-export function enqueue(cli, { precompute, items, repository, serverUrl, runId, runNumber, staged = false, log = console.log }) {
-  if (staged) {
-    const requested = items.filter((item) => item?.type === ENQUEUE_ITEM_TYPE).map(({ worker }) => String(worker));
-    log(`[work-queue] Staged: would enqueue ${requested.join(", ") || "none"}`);
-    return { submitted: [], deferred: [], refused: [], failed: [], launches: [], staged: requested };
+  // Why an accepted worker waits for a later run.
+  const busy = new Map();
+  for (const { number, body } of pulls) {
+    for (const [, worker] of (body ?? "").matchAll(/gh-aw-workflow-id: ([\w.-]+)/g)) busy.set(worker, `open pull request #${number}`);
   }
-  const { accepted, refused } = requestedWorkers(precompute, items, repository);
-  const pending = pendingWorkers(cli("read", {}).state);
-  const deferred = accepted.filter((worker) => pending.has(worker));
-  const submit = accepted.filter((worker) => !pending.has(worker));
-  const summary = { submitted: [], deferred, refused, failed: [], launches: [] };
-  const inputs = liveEnvelope({ repository, serverUrl, runId, runNumber });
-  for (const worker of submit) {
+  for (const work of Object.values(cli("read", {}).state.works)) {
+    if (work.pool === POOL && (work.state === "available" || work.state === "claimed")) busy.set(work.worker_profile, "pending Work");
+  }
+
+  const summary = { submitted: [], deferred: [], refused: [], failed: [], launches: [] };
+  const accepted = new Set();
+  const inputs = {
+    target_repo: repository,
+    safe_output_repo: repository,
+    safe_output_mode: "live",
+    correlation_id: `${runId}-${runNumber}`,
+    central_repo: repository,
+    control_plane_run_url: `${serverUrl}/${repository}/actions/runs/${runId}`,
+  };
+  for (const worker of requested) {
+    const entry = (precompute.worker_workflows ?? []).find(({ configured }) => configured === worker);
+    let refusal = "";
+    if (!Object.hasOwn(PROFILES, worker)) refusal = "unknown worker";
+    else if (accepted.has(worker)) refusal = "duplicate request";
+    else if (!entry || entry.eligible !== true || entry.policy_enabled !== true) refusal = entry?.skip_reason ?? "worker not eligible";
+    else if (entry.max_mode === "review") refusal = "worker max_mode is review";
+    if (refusal) {
+      summary.refused.push({ worker, reason: refusal });
+      continue;
+    }
+    accepted.add(worker);
+    if (busy.has(worker)) {
+      summary.deferred.push({ worker, reason: busy.get(worker) });
+      continue;
+    }
     try {
-      cli("submit", common({
-        work: {
-          payload: { campaign: CAMPAIGN, worker, inputs },
-          graph_id: `${CAMPAIGN}-${runId}`,
-          node_key: worker,
-          pool: POOL,
-          worker_profile: worker,
-          priority: PRIORITY,
-        },
-      }));
+      cli("submit", {
+        work: { payload: { campaign: CAMPAIGN, worker, inputs }, graph_id: `${CAMPAIGN}-${runId}`, node_key: worker, pool: POOL, worker_profile: worker, priority: 3 },
+      });
       summary.submitted.push(worker);
     } catch (error) {
       summary.failed.push({ worker, reason: error.message });
@@ -262,106 +228,57 @@ export function enqueue(cli, { precompute, items, repository, serverUrl, runId, 
 }
 
 export function maintain(cli, { repository, log = console.log }) {
-  const maintenance = cli("maintain", common({ pools: [POOL] }));
+  const maintenance = cli("maintain", { pools: [POOL] });
   return { maintenance, launches: dispatchAndLaunch(cli, { repository, log }) };
 }
 
-/** The dispatch ID of a work_queue_dispatch input, or "" for a direct run. */
-export function parseAssignment(text) {
-  if (text === "") return "";
+/** Binds this run to the Dispatch its work_queue_dispatch input names and returns the dispatch ID. */
+export function bind(cli, { assignment, worker }) {
   let value;
   try {
-    value = JSON.parse(text);
+    value = JSON.parse(assignment);
   } catch {
-    throw new WorkQueueError("assignment_invalid", `${ASSIGNMENT_INPUT} must be JSON`);
+    // Reported below with every other malformed assignment.
   }
-  const keys = value && typeof value === "object" && !Array.isArray(value) ? Object.keys(value).sort().join(",") : "";
-  if (keys !== "dispatch_id,version" || value.version !== PROTOCOL_VERSION
-    || typeof value.dispatch_id !== "string" || !DISPATCH_ID_PATTERN.test(value.dispatch_id)) {
-    throw new WorkQueueError("assignment_invalid", `${ASSIGNMENT_INPUT} must be {"version":${PROTOCOL_VERSION},"dispatch_id":"…"}`);
+  if (Object.keys(Object(value)).sort().join() !== "dispatch_id,version" || value.version !== 6
+    || typeof value.dispatch_id !== "string" || !/^[A-Za-z0-9_:.-]{1,256}$/.test(value.dispatch_id)) {
+    throw new WorkQueueError("assignment_invalid", `${ASSIGNMENT_INPUT} must be {"version":6,"dispatch_id":"…"}`);
+  }
+  const claim = cli("bind", { dispatch_id: value.dispatch_id }).assignment?.claims?.[0];
+  if (!claim || claim.work?.campaign !== CAMPAIGN || claim.work?.worker !== worker) {
+    throw new WorkQueueError("assignment_mismatch", `Dispatch ${value.dispatch_id} assigns no open Claim to ${worker}`);
   }
   return value.dispatch_id;
 }
 
-export function bind(cli, { assignment, worker }) {
-  const dispatchId = parseAssignment(assignment);
-  if (dispatchId === "") return "";
-  const result = cli("bind", common({ dispatch_id: dispatchId }));
-  const claim = result.assignment?.claims?.[0];
-  if (!claim || claim.work?.campaign !== CAMPAIGN || claim.work?.worker !== worker) {
-    throw new WorkQueueError("assignment_mismatch", `Dispatch ${dispatchId} assigns no open Claim to ${worker}`);
-  }
-  return dispatchId;
-}
-
 /**
- * The Dispatch outcome: completed only when the agent, threat detection and
- * safe outputs all succeeded. A run skipped before its agent (pre-activation,
- * CAO admission) fails its Claim, so the Work settles now instead of waiting
- * for maintenance; the next orchestrator run may submit it again.
+ * Records the Dispatch outcome: completed only when the agent, threat detection
+ * and safe outputs all succeeded. A run skipped before its agent
+ * (pre-activation, CAO admission) fails its Claim, so the Work settles now
+ * instead of waiting for maintenance; the next orchestrator run may submit it again.
  */
-export function finishOutcome({ agentResult, detectionResult, safeOutputsResult }) {
-  return [agentResult, detectionResult, safeOutputsResult].every((result) => result === "success") ? "completed" : "failed";
-}
-
-export function finishNote(results) {
-  return Object.entries(results).map(([name, value]) => `${name} ${value || "unknown"}`).join(", ");
-}
-
 export function finish(cli, { dispatchId, activated, authorized, agentResult, detectionResult, safeOutputsResult }) {
-  if (!DISPATCH_ID_PATTERN.test(dispatchId)) throw new WorkQueueError("assignment_invalid", "finish requires the bound dispatch ID");
-  const outcome = finishOutcome({ agentResult, detectionResult, safeOutputsResult });
-  const request = { dispatch_id: dispatchId, outcome };
-  if (outcome === "failed") {
-    request.note = finishNote({
-      activated, "cao authorized": authorized, agent: agentResult, detection: detectionResult, "safe outputs": safeOutputsResult,
-    });
+  const request = { dispatch_id: dispatchId, outcome: "completed" };
+  if (![agentResult, detectionResult, safeOutputsResult].every((result) => result === "success")) {
+    request.outcome = "failed";
+    request.note = Object.entries({ activated, "cao authorized": authorized, agent: agentResult, detection: detectionResult, "safe outputs": safeOutputsResult })
+      .map(([name, value]) => `${name} ${value || "unknown"}`).join(", ");
   }
-  cli("finish", common(request));
-  return outcome;
+  cli("finish", request);
+  return request.outcome;
 }
 
-/** The workflow ID of this run, from GITHUB_WORKFLOW_REF. */
-export function currentWorkflowId() {
-  return /\/\.github\/workflows\/([^/@]+)\.lock\.yml@/.exec(env("GITHUB_WORKFLOW_REF"))?.[1] ?? "";
-}
-
-function writeOutput(name, value) {
-  if (env("GITHUB_OUTPUT")) appendFileSync(env("GITHUB_OUTPUT"), `${name}=${value}\n`);
-}
-
-function writeSummary(title, value) {
-  if (env("GITHUB_STEP_SUMMARY")) {
-    appendFileSync(env("GITHUB_STEP_SUMMARY"), `### ${title}\n\n\`\`\`json\n${JSON.stringify(value, null, 2)}\n\`\`\`\n`);
-  }
-}
-
-export async function main(argv = process.argv.slice(2)) {
+async function main(command) {
   const cli = cliRunner();
   const repository = env("GITHUB_REPOSITORY");
-  const [command] = argv;
-  if (command === "enqueue") {
-    const items = JSON.parse(readFileSync(env("GH_AW_AGENT_OUTPUT"), "utf8")).items ?? [];
-    const precompute = JSON.parse(readFileSync(env("CAO_PRECOMPUTE"), "utf8"));
-    const summary = enqueue(cli, {
-      precompute, items, repository,
-      serverUrl: env("GITHUB_SERVER_URL"), runId: env("GITHUB_RUN_ID"), runNumber: env("GITHUB_RUN_NUMBER"),
-      staged: env("GH_AW_SAFE_OUTPUTS_STAGED") === "true",
-    });
-    writeSummary("SelfCare work queue", summary);
-    for (const { worker, reason } of summary.refused) console.log(`::warning title=SelfCare work queue::refused ${worker}: ${reason}`);
-    console.log(JSON.stringify(summary));
-    if (summary.failed.length > 0 || summary.launches.some(({ launched }) => !launched)) process.exitCode = 1;
-  } else if (command === "maintain") {
-    const summary = maintain(cli, { repository });
-    writeSummary("Work queue maintenance", summary);
-    console.log(JSON.stringify(summary));
-    if (summary.launches.some(({ launched }) => !launched)) process.exitCode = 1;
-  } else if (command === "bind") {
-    const dispatchId = bind(cli, { assignment: env("WORK_QUEUE_DISPATCH"), worker: currentWorkflowId() });
-    writeOutput("dispatch_id", dispatchId);
-    console.log(dispatchId ? `[work-queue] Bound Dispatch ${dispatchId}` : "[work-queue] Direct run; no Dispatch to bind");
-  } else if (command === "finish") {
+  if (command === "bind") {
+    const worker = /\/\.github\/workflows\/([^/@]+)\.lock\.yml@/.exec(env("GITHUB_WORKFLOW_REF"))?.[1] ?? "";
+    const dispatchId = bind(cli, { assignment: env("WORK_QUEUE_DISPATCH"), worker });
+    appendFileSync(env("GITHUB_OUTPUT"), `dispatch_id=${dispatchId}\n`);
+    console.log(`[work-queue] Bound Dispatch ${dispatchId}`);
+    return;
+  }
+  if (command === "finish") {
     const outcome = finish(cli, {
       dispatchId: env("WORK_QUEUE_DISPATCH_ID"),
       activated: env("ACTIVATED"),
@@ -371,14 +288,35 @@ export async function main(argv = process.argv.slice(2)) {
       safeOutputsResult: env("SAFE_OUTPUTS_RESULT"),
     });
     console.log(`[work-queue] Finished Dispatch ${env("WORK_QUEUE_DISPATCH_ID")} as ${outcome}`);
+    return;
+  }
+  let summary;
+  if (command === "enqueue") {
+    const staged = env("GH_AW_SAFE_OUTPUTS_STAGED") === "true";
+    summary = enqueue(cli, {
+      precompute: JSON.parse(readFileSync(env("CAO_PRECOMPUTE"), "utf8")),
+      items: JSON.parse(readFileSync(env("GH_AW_AGENT_OUTPUT"), "utf8")).items ?? [],
+      pulls: staged ? [] : await openPullRequests(repository),
+      repository,
+      serverUrl: env("GITHUB_SERVER_URL"),
+      runId: env("GITHUB_RUN_ID"),
+      runNumber: env("GITHUB_RUN_NUMBER"),
+      staged,
+    });
+  } else if (command === "maintain") {
+    summary = maintain(cli, { repository });
   } else {
     throw new WorkQueueError("usage", "usage: self-care-work-queue.mjs <enqueue|maintain|bind|finish>");
   }
+  appendFileSync(env("GITHUB_STEP_SUMMARY"), `### SelfCare work queue ${command}\n\n\`\`\`json\n${JSON.stringify(summary, null, 2)}\n\`\`\`\n`);
+  for (const { worker, reason } of summary.refused ?? []) console.log(`::warning title=SelfCare work queue::refused ${worker}: ${reason}`);
+  console.log(JSON.stringify(summary));
+  if (summary.failed?.length > 0 || summary.launches.some(({ launched }) => !launched)) process.exitCode = 1;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    await main();
+    await main(process.argv[2]);
   } catch (error) {
     console.error(`::error title=SelfCare work queue::${error.message}`);
     process.exitCode = 1;
