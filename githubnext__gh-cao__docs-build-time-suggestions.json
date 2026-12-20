@@ -1,31 +1,6 @@
 {
  "evaluations": [
   {
-   "evaluated_at": "2026-12-19T22:17:44Z",
-   "worker_run_id": "50546312157",
-   "correlation_id": "50545797409-6505",
-   "category": "scheduling, concurrency, and avoidable rebuilds",
-   "evidence_run_ids": [
-    "50511319587",
-    "50509232840",
-    "50448686222",
-    "50432732645",
-    "50421928910",
-    "50421504932",
-    "50413216476",
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526",
-    "50161064926"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, unchanged verdict); window 50511319587..50161064926 = latest 20 completed docs.yml runs (15 success; cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclos"
-  },
-  {
    "evaluated_at": "2026-12-19T22:33:38Z",
    "worker_run_id": "50548065479",
    "correlation_id": "50547485946-6506",
@@ -749,10 +724,35 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (artifact transfer and Pages packaging, verdict unchanged); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 2026-12-20T08:19:20Z: gh run list shows no docs run newer than 50585741140 (schedule, 05:24Z), none queued or in progress; HEAD b1ffdd7 = source_sha, docs.yml blob b6ae38c unchanged; Jobs API spot check of 50585741140 matches stored row (handoff 8, configure 1, upload 3, deploy setup 1, Deploy Pages 8, evidence upload 10, removable 13, exec 623); recomputed from stored rows: removable median 11 s (p90 14), evidence upload median 10 s (p90 12), combined median 22 s (p90 23) = 3.6 pct of exec median 618 s; upper bound with Deploy Pages (GitHub-managed) 28 s = 4.5 pct; 60 s and 92.7 s (15 pct) gates unmet even at full elimination; documentation-media artifact 302696787 B (about 289 MiB, 30-day retention) uploads in a 10 s median, so shrinking it cannot reach a gate; no create_issue; noop; next_category advanced to scheduling, concurrency, and avoidable rebuilds"
+  },
+  {
+   "evaluated_at": "2026-12-20T08:35:37Z",
+   "worker_run_id": "50602143721",
+   "correlation_id": "50601661019-6536",
+   "category": "scheduling, concurrency, and avoidable rebuilds",
+   "evidence_run_ids": [
+    "50585741140",
+    "50511319587",
+    "50509232840",
+    "50448686222",
+    "50432732645",
+    "50421928910",
+    "50421504932",
+    "50413216476",
+    "50243125396",
+    "50231973263",
+    "50225603276",
+    "50225370334",
+    "50207458803",
+    "50207414787",
+    "50179003526"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, verdict unchanged); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live 2026-12-20T08:35:37Z: newest docs run 50585741140 (schedule 05:24Z, b1ffdd7 = source_sha), none queued or in progress; docs.yml blob b6ae38c unchanged; #22341 OPEN 0 comments updatedAt 2026-12-09T00:56:44Z, not re-proposed; avoidable rebuilds: the 6 previously unclassified window push heads (ba2c6f4, c891674, 65a5d6a, 2e3a921, c9826fe, 62cc0ec) classified build-consumed, so 0 of 15 window runs avoidable; queue waits 411/624/630 s on 3 runs are latency only (median queue 7 s); exec median 618 p90 715 recomputed from stored rows; build-only cancel counterfactual 54 s median stays below 60 s and 92.7 s gates and is rejected on freshness and gate coverage; no create_issue; noop; next_category advanced to dependency installation and caching"
   }
  ],
  "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
- "next_category": "scheduling, concurrency, and avoidable rebuilds",
+ "next_category": "dependency installation and caching",
  "docs_cache_model": {
   "verified_at": "2026-12-20T05:33:39Z",
   "source_pin": "actions/setup-node 820762786026740c76f36085b0efc47a31fe5020 (cache: npm)",
@@ -1097,11 +1097,11 @@
   }
  },
  "scheduling_last_checked": {
-  "evaluated_at": "2026-12-20T05:16:03Z",
-  "worker_run_id": "50584787488",
-  "correlation_id": "50584324935-6526",
+  "evaluated_at": "2026-12-20T08:35:37Z",
+  "worker_run_id": "50602143721",
+  "correlation_id": "50601661019-6536",
   "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
-  "verdict": "not actionable (unchanged): window 50511319587..50161064926 unchanged; no docs run in progress; main and docs.yml unchanged; exec median 618 p90 745; queue median 8 p90 624 is not execution time; build-only cancel 0 s median saving and freshness-rejected; #22341 not re-proposed; no create_issue"
+  "verdict": "not actionable (unchanged): window 50585741140..50179003526 unchanged; no docs run queued or in progress; #22341 OPEN and not re-proposed; all 15 window runs build-consumed (no avoidable rebuilds); exec median 618 p90 715; queue waits are latency; build-only cancel rejected on freshness and gate coverage; no create_issue"
  },
  "checkout_issue_status": {
   "observed_at": "2026-11-30T22:20:48Z",
@@ -1559,7 +1559,7 @@
   "worker_run_id": "49794528344",
   "note": "gh run list worked at 12:19Z; then gh api commits/<sha> and actions endpoints failed with connection refused on the local GitHub CLI transport (retried once after 25 s); no commit file-list refresh performed; stored commit classification reused"
  },
- "compaction_note": "history capped at 30 evaluations (oldest dropped); recent_evaluations capped at 10; reusable dashboard generation evaluated at 2026-12-20T07:53:12Z (worker 50598342632); next_category advanced to artifact transfer and Pages packaging",
+ "compaction_note": "history capped at 30 evaluations (oldest dropped); recent_evaluations capped at 10; scheduling, concurrency, and avoidable rebuilds evaluated at 2026-12-20T08:35:37Z (worker 50602143721); next_category advanced to dependency installation and caching",
  "commit_paths_window_2026_12_19": {
   "verified_at": "2026-12-19T17:16:32Z",
   "worker_run_id": "50515663520",
@@ -1619,5 +1619,21 @@
   "median_saving_s": 0,
   "prior_rate": "1 in 18 (2026-11-18), 2 events cited 2026-11-30",
   "verdict": "evidence strengthened; not actionable: median saving 0 s and build-only cancel weakens freshness when newest build fails and hides superseded-commit gate results; re-open only with a design that keeps per-commit gate results and failure-state freshness, or an owner decision to accept the trade-off"
+ },
+ "avoidable_rebuild_window_2026_12_20": {
+  "verified_at": "2026-12-20T08:35:37Z",
+  "worker_run_id": "50602143721",
+  "correlation_id": "50601661019-6536",
+  "window": "15 success 50585741140..50179003526",
+  "method": "gh api repos/githubnext/gh-cao/commits/<sha> file lists (commits immutable); classified against docs.yml on.push.paths and build inputs",
+  "newly_classified": {
+   "ba2c6f4 (50243125396)": "build-consumed: public/cracktro/** (public/** trigger; Astro public assets are published)",
+   "c8916743 (50225603276)": "build-consumed: docs/** (7 files) and shared/control*.md|mjs; 70 lock.yml files are not triggers",
+   "65a5d6a (50225370334)": "build-consumed: dashboard/site/src/components/configuration-view.js",
+   "2e3a921 (50207458803)": "build-consumed: dashboard/site/src/data/queries/database.json; server/** is a freshness-only gap, not avoidable",
+   "c9826fe (50207414787)": "build-consumed: dashboard/site/src/components/lazy-view.js",
+   "62cc0ec (50179003526)": "build-consumed: dashboard/site/dashboard.json (built-in dashboard configuration); same-push test files do not change the verdict"
+  },
+  "verdict": "0 of 15 window runs avoidable; no path-filter change proposed"
  }
 }
