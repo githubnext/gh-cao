@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "retired-archive",
+  "area": "archive",
+  "task": "Archive of retired scenario ids removed to stay within the 200-file repo-memory cap (never replayed): cost-spend-by-repository-default; overview-failed-runs-triage-default; mcps-skills-engines-usage-default; runs-conclusion-mix-default; steering-warnings-triage-default",
+  "persona": "archive",
+  "expected": "not applicable",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "archive",
+    "path": "archive",
+    "data_condition": "archive"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": null,
+  "status": "retired",
+  "created_run_id": "50694317869",
+  "runs": []
+}

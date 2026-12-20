@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "skills-cards-view-columns-match-table-after-view-toggle",
+  "area": "mcps-skills",
+  "task": "On Skills switch the page to Cards view and read each skill-by-workflow card, comparing skill, workflow, repository and invocation count with the table view",
+  "persona": "Platform engineer scanning skill usage per workflow on a card layout",
+  "expected": "Each card carries the same skill, workflow, repository and invocation count as its table row, so cards are distinguishable",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "skill-workflow-inventory-cards",
+    "path": "skills-header-cards-view-toggle",
+    "data_condition": "default-simulator-one-skill-three-repositories"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "skills-workflow-drilldown-runtime-counts",
+  "status": "active",
+  "created_run_id": "50694317869",
+  "runs": [
+    {
+      "run_id": "50694317869",
+      "source_sha": "5dcd80942e90a9612e606840abcebe3482a5a552",
+      "evaluated_at": "2026-12-20-23-45-00",
+      "outcome": "fixed",
+      "note": "Cards showed only three identical simulated.md titles (title-only template match dropped Skill, Repository, Invocations); fixed card template inference in data-view.js; re-verified 24/23/23 per repository."
+    }
+  ]
+}
