@@ -179,6 +179,11 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 					scenario.serveReleaseByTag(writer, request, name, strings.Join(parts[4:], "/"))
 					return
 				}
+				if parts[2] == "branches" && (len(parts) == 3 || (len(parts) == 4 && parts[3] == "")) {
+					setRateHeaders(writer, rate)
+					scenario.serveHistoryBranchList(writer, request, name)
+					return
+				}
 				if parts[2] == "commits" && (len(parts) == 3 || (len(parts) == 4 && parts[3] == "")) {
 					setRateHeaders(writer, rate)
 					scenario.serveHistoryCommitList(writer, request, name)
