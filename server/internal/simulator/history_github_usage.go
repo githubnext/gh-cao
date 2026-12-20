@@ -150,10 +150,33 @@ func chooseGitHubUsageScript(rng *rand.Rand, run HistoricalRun) githubUsageScrip
 	return scripts[len(scripts)-1]
 }
 
-// historyGitHubUsage renders github_rate_limits.jsonl for one attempt. It uses
-// its own PRNG stream so no other draw of the attempt changes. The session
-// window anchors the first burst at the start and the final probes at the end.
+// githubUsageEntry is one accounting row with its instant. late rows belong
+// to the closing cluster after the long idle gap.
+type githubUsageEntry struct {
+	at   time.Time
+	late bool
+	row  githubUsageRow
+}
+
+// historyGitHubUsage renders github_rate_limits.jsonl for one attempt from
+// the first burst at start and the closing cluster at end.
 func historyGitHubUsage(run HistoricalRun, seed int64, start, end time.Time) []byte {
+	return encodeGitHubUsage(historyGitHubUsageEntries(run, seed, start, end))
+}
+
+func encodeGitHubUsage(entries []githubUsageEntry) []byte {
+	var out bytes.Buffer
+	encoder := json.NewEncoder(&out)
+	for _, entry := range entries {
+		_ = encoder.Encode(entry.row) // Fixed row shape cannot fail to encode.
+	}
+	return out.Bytes()
+}
+
+// historyGitHubUsageEntries generates the rows for one attempt. It uses
+// its own PRNG stream so no other draw of the attempt changes. The first burst
+// is anchored at start and the final probes follow end.
+func historyGitHubUsageEntries(run HistoricalRun, seed int64, start, end time.Time) []githubUsageEntry {
 	rng := rand.New(rand.NewPCG(uint64(seed)^0x6a91e7c, uint64(run.ID)<<2|uint64(run.Attempt&3))) // #nosec G115,G404 -- reproducible simulation, not security.
 	script := chooseGitHubUsageScript(rng, run)
 	if end.Before(start) {
@@ -166,10 +189,13 @@ func historyGitHubUsage(run HistoricalRun, seed int64, start, end time.Time) []b
 	searchUsed, searchReset := 0, time.Time{}
 	now := start
 
-	var out bytes.Buffer
-	encoder := json.NewEncoder(&out)
-	emit := func(row githubUsageRow) { _ = encoder.Encode(row) } // Fixed row shape cannot fail to encode.
+	var entries []githubUsageEntry
+	late := false
 	stamp := func(at time.Time) string { return at.UTC().Format("2006-01-02T15:04:05.000Z") }
+	emit := func(row githubUsageRow) {
+		at, _ := time.Parse("2006-01-02T15:04:05.000Z", row.Timestamp)
+		entries = append(entries, githubUsageEntry{at: at, late: late, row: row})
+	}
 	response := func(op string) {
 		row := githubUsageRow{Timestamp: stamp(now), Source: "response_headers", Operation: op, CredentialSource: "unknown", Resource: "core", Limit: githubUsageCoreLimit}
 		switch op {
@@ -211,6 +237,7 @@ func historyGitHubUsage(run HistoricalRun, seed int64, start, end time.Time) []b
 		idleGap()
 		burst(script.mid)
 	}
+	late = true
 	if end.After(now) {
 		now = end
 		idleGap()
@@ -246,7 +273,7 @@ func historyGitHubUsage(run HistoricalRun, seed int64, start, end time.Time) []b
 			now = now.Add(time.Duration(1+rng.IntN(3)) * time.Millisecond)
 		}
 	}
-	return out.Bytes()
+	return entries
 }
 
 // githubUsageIncrements is the fitted number of quota units a call adds

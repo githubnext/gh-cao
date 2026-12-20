@@ -266,6 +266,9 @@ func TestHistoryRequestOutputAndLatencyDistributions(t *testing.T) {
 			if event.Type == "firewall.model_routing" && event.Data.Stage == "request" {
 				continue // routing annotation shares the request timestamp
 			}
+			if event.Type == "github_api.rate_limit" {
+				continue // workflow accounting is on the run clock, not the request clock
+			}
 			if event.Type == "firewall.token_usage" {
 				if elapsed := event.Timestamp.Sub(previous).Milliseconds(); elapsed != int64(event.Data.DurationMs) {
 					t.Fatalf("request took %d ms on event clock, reported %d ms", elapsed, event.Data.DurationMs)

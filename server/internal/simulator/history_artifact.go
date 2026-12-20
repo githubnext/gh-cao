@@ -68,7 +68,7 @@ func historyUsageFiles(repository string, run HistoricalRun, seed int64) (map[st
 	}
 	return map[string][]byte{
 		"aw_info.json": info, "aw_session.jsonl": session,
-		historyGitHubUsageMember: historyGitHubUsage(run, seed, times.start, times.end),
+		historyGitHubUsageMember: encodeGitHubUsage(historyGitHubUsageTimeline(run, seed, times).entries),
 	}, nil
 }
 

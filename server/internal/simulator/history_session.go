@@ -210,9 +210,16 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 	clock := func() time.Time { return base.Add(time.Duration(elapsed) * time.Millisecond) }
 	// Only fixed event names/components and simulator-owned JSON formats reach
 	// this hot path. Non-literal strings from outside it must be JSON encoded.
+	var usage *githubUsageCursor
 	eventIn := func(phase, kind, component, data string, args ...any) {
 		if !serialize || err != nil {
 			return
+		}
+		if usage != nil {
+			out, err = usage.appendThrough(out, clock())
+			if err != nil {
+				return
+			}
 		}
 		out = append(out, `{"type":"`...)
 		out = append(out, kind...)
@@ -263,6 +270,9 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 	if route.routed {
 		event("model.config", "workflow", `{"routing":{"enabled":true,"goal":"cost","mode":"economy"}}`)
 	}
+	// The first calls precede the session start but follow the run start; the
+	// closing cluster follows the session. Merge them in time order.
+	usage = historyGitHubUsageTimeline(run, seed, timing).cursor()
 	base = timing.start
 	sessionID := "synthetic-" + strconv.FormatInt(run.ID, 10)
 	if run.Attempt == 2 {
@@ -450,6 +460,9 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 	if kind == "create_issue" {
 		elapsed = int(timing.issue.Sub(base).Milliseconds())
 		eventIn("safe_outputs", "safe_output.result", "safe-output", "%s", historySafeOutput(repository, run, kind))
+	}
+	if usage != nil && err == nil {
+		out, err = usage.appendThrough(out, time.Date(9999, 1, 1, 0, 0, 0, 0, time.UTC))
 	}
 	if err != nil {
 		return nil, historySessionTiming{}, err
