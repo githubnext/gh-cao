@@ -1,11 +1,26 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import { coverageWindowHours, copyTextToClipboard, createCopyControl, formatMediumUtcDate, formatMediumUtcDateTime, formatShortDate, formatUtcDateTime, isPlainObject, isSafeHttpsUrl, renderActionLabel, renderCheckbox, renderCloseButton, renderDashboardViewSkeleton, renderDigest, renderDisclosureSummaryLabel, renderDlRow, renderEmptyTableRow, renderFilterSelect, renderFilterSelectControl, renderIconSpan, renderIdentityLink, renderLabeledControl, renderLabeledSpan, renderLegendList, renderLegendSwatch, renderListOrEmptyMessage, renderListWithFallback, renderLoadingMessage, renderLoadingPlaceholderBlocks, renderSearchInput, renderSectionHeading, renderSkeletonBars, renderTableHeadRow, renderTableSummaryEmpty, renderTooltip, renderVitalStat } from '../../src/components/ui-primitives.js';
+import { coverageWindowHours, copyTextToClipboard, createCopyControl, formatMediumUtcDate, formatMediumUtcDateTime, formatShortDate, formatUtcDateTime, isPlainObject, isSafeHttpsUrl, renderActionLabel, renderCheckbox, renderCloseButton, renderDashboardViewSkeleton, renderDigest, renderDisclosureSummaryLabel, renderDlRow, renderEmptyTableRow, renderFilterSelect, renderFilterSelectControl, renderIconSpan, renderIdentityLink, renderLabeledControl, renderLabeledSpan, renderLegendList, renderLegendSwatch, renderListOrEmptyMessage, renderListWithFallback, renderLiveRegion, renderLoadingMessage, renderLoadingPlaceholderBlocks, renderSearchInput, renderSectionHeading, renderSkeletonBars, renderTableHeadRow, renderTableSummaryEmpty, renderTooltip, renderVitalStat } from '../../src/components/ui-primitives.js';
 import { h } from '../../src/dom.js';
 import { effect, state } from '../../src/reactive.js';
 import { createModalDialog } from '../../src/components/ui-primitives.js';
 
 describe('ui primitives', () => {
+  it('renders an empty polite live region with extra attributes', () => {
+    const plain = renderLiveRegion('output', 'status-class');
+    expect(plain.tagName).toBe('OUTPUT');
+    expect(plain.className).toBe('status-class');
+    expect(plain.getAttribute('aria-live')).toBe('polite');
+    expect(plain.childNodes).toHaveLength(0);
+
+    const extra = renderLiveRegion('article', 'pane', { role: 'status', tabindex: '-1', hidden: true });
+    expect(extra.tagName).toBe('ARTICLE');
+    expect(extra.getAttribute('aria-live')).toBe('polite');
+    expect(extra.getAttribute('role')).toBe('status');
+    expect(extra.getAttribute('tabindex')).toBe('-1');
+    expect(extra.hidden).toBe(true);
+  });
+
   it('switches mobile tooltips to native popup buttons and restores desktop semantics', () => {
     let mobile = true;
     const media = new EventTarget();

@@ -5,7 +5,7 @@ import { octicon } from '../octicons.js';
 import { effect, onCleanup, render, state } from '../reactive.js';
 import { bindFactorySources, createFactoryScope } from './factory-elements.js';
 import { errorMessage } from './count-formatters.js';
-import { renderEmptyMessage, renderLoadingMessage } from './ui-primitives.js';
+import { renderEmptyMessage, renderLiveRegion, renderLoadingMessage } from './ui-primitives.js';
 import { renderMemoryFileContent } from './memory-file-content.js';
 
 const debugCampaignMemory = createDebug('campaign-memory');
@@ -204,10 +204,7 @@ function renderCampaignTree(campaigns, signal) {
     layout.dataset.memoryView = 'browser';
     selectedFile.get()?.button.focus();
   };
-  const content = h(
-    'article',
-    { className: 'cao-memory-file-content', 'aria-live': 'polite', tabindex: '-1' }
-  );
+  const content = renderLiveRegion('article', 'cao-memory-file-content', { tabindex: '-1' });
   /** @type {Array<(manifest: CampaignMemory | null) => void>} */
   const showManifests = [];
   /** @type {Array<(error: unknown) => void>} */

@@ -9,7 +9,7 @@
  * page rather than being wired to one built-in page.
  */
 
-import { h } from '../dom.js';
+import { renderLiveRegion } from './ui-primitives.js';
 import { effect, state } from '../reactive.js';
 import { requestDashboardRefresh } from '../dashboard-data-updates.js';
 import { createDebug } from '../debug.js';
@@ -34,12 +34,7 @@ const RESET_VIEW = { visible: false, armed: false, label: 'Pull down to refresh'
  * @returns {HTMLElement} the pull-refresh status indicator, already prepended to the scroller
  */
 export function enablePullRefresh({ scroller, view, isActive, signal }) {
-  const indicator = h('div', {
-    className: 'overview-pull-refresh',
-    role: 'status',
-    'aria-live': 'polite',
-    hidden: true
-  });
+  const indicator = renderLiveRegion('div', 'overview-pull-refresh', { role: 'status', hidden: true });
   scroller.prepend(indicator);
   const viewModel = state(RESET_VIEW);
   // Owns the indicator's visibility, armed styling, and label as one reactive

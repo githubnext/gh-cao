@@ -1,6 +1,6 @@
 import { h } from '../dom.js';
 import { octicon } from '../octicons.js';
-import { formatMediumUtcDateTime, formatUtcDateTime, renderActionLabel, renderTooltip } from './ui-primitives.js';
+import { formatMediumUtcDateTime, formatUtcDateTime, renderActionLabel, renderLiveRegion, renderTooltip } from './ui-primitives.js';
 import { publishNotification } from '../notification-service.js';
 import { createDebug } from '../debug.js';
 import { derived, effect, render, state, untracked } from '../reactive.js';
@@ -310,12 +310,7 @@ function ingestionNumber(value, compact = false) {
 
 /** @param {AbortSignal} signal */
 export function renderDashboardIngestionStatus(signal) {
-  const element = h('div', {
-    className: 'dashboard-ingestion-status',
-    role: 'status',
-    'aria-live': 'polite',
-    'aria-atomic': 'true'
-  });
+  const element = renderLiveRegion('div', 'dashboard-ingestion-status', { role: 'status', 'aria-atomic': 'true' });
   render(element, () => {
     const { phase, snapshot } = dashboardDataStatus.get();
     const status = dataStatusPresentation(phase, snapshot, isDashboardRateLimited());
