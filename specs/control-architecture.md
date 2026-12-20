@@ -561,7 +561,11 @@ Policy and workflow source MUST be protected on the control repository's default
 
 Implementations MUST use least-privilege credentials, MUST NOT expose secrets in effective records or logs, and MUST NOT execute fetched policy as code. JSON MUST be parsed with a structured parser; `eval` or equivalent interpretation is prohibited.
 
-A job-local GitHub App installation token MUST be minted with its `repositories` scope bound to the single admitted repository for its purpose: the dispatched `target_repo` for a read credential, and `safe_output_repo` (falling back to the control repository only when no admitted destination is resolved) for a write credential used by safe outputs. An implementation MUST NOT default App token scope to the control repository when a different repository is admitted, and MUST NOT request installation-wide (`repositories: ["*"]`) access as a substitute for correct scoping.
+A job-local GitHub App installation token MUST be minted with its `repositories` scope bound to the admitted repositories for its purpose: the dispatched `target_repo` for a worker read credential, the exact precomputed `candidate_repositories` for an orchestrator agent read credential, and `safe_output_repo` (falling back to the control repository only when no admitted destination is resolved) for a write credential used by safe outputs. An implementation MUST NOT default App token scope to the control repository when a different repository is admitted, and MUST NOT request installation-wide (`repositories: ["*"]`) access as a substitute for correct scoping.
+
+An installation token covers one owner, so an orchestrator read credential MUST fail closed when its candidate batch spans more than one owner, exceeds 500 repositories, or contains an invalid repository name, rather than minting a partial token. When an App-authenticated orchestrator with GitHub tools enabled has no admitted candidates, it MUST record a `no-admitted-candidates` no-op before starting the agent and MUST NOT mint or fall back to another read credential.
+
+PAT authentication MUST be bounded to a single resource owner: the control repository's owner. Before admission and precompute, a PAT-authenticated run MUST reject any target repository, safe-output repository, or write-PAT repository outside that owner, even when policy `scope.allowed-owners` lists other owners; those owners remain available only to App-authenticated runs. A PAT used for reads or safe outputs MUST be a fine-grained token (`github_pat_` prefix); missing, classic, or unrecognized tokens MUST fail closed without credential fallback.
 
 Review mode SHOULD be the default. Live execution requires the cumulative intersection of CAO live authorization, worker live capability, sufficient credentials, and declared gh-aw safe outputs.
 
@@ -669,3 +673,4 @@ Invalid JSON, schema violations, unknown static identities, widening requests, u
 - Added conformance classes, compliance levels, tests, examples, and security and privacy considerations.
 - Defined the optional root `git` commit-identity override for local dashboard maintenance as non-authoritative metadata (CAO-CFG-008).
 - Defined single-run manual worker debug admission, rejected campaign-level debug policy and dispatches, and added provenance and forced-staging compliance cases.
+- Required orchestrator App read tokens to be scoped to the exact admitted candidate batch (single owner, at most 500 repositories) with a no-candidate no-op, and bounded PAT-authenticated runs to the control repository owner with fine-grained tokens.
