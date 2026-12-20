@@ -54,6 +54,39 @@ jobs:
     outputs:
       cao_authorized: ${{ steps.cao_admission.outputs.authorized == 'true' && steps.cao_precompute.outputs.authorized == 'true' }}
       cao_reason: ${{ steps.cao_precompute.outputs.reason || steps.cao_admission.outputs.reason }}
+  # Recovery and launch loop of the work queue, once per activated run after the
+  # agent, whatever its result: release Dispatches whose worker runs ended without
+  # finishing, cancel unreachable Work, checkpoint the ledger, then dispatch and
+  # launch pending Work of the default pool.
+  work_queue_maintain:
+    name: Maintain SelfCare work queue
+    needs: [activation, agent]
+    if: ${{ !cancelled() && needs.activation.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The ledger branch needs contents: write; launching workers needs actions: write,
+    # which also covers reading worker runs.
+    permissions:
+      actions: write
+      contents: write
+    steps:
+      - name: Checkout SelfCare work queue driver
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: .cao-work-queue
+          sparse-checkout: |
+            /.github/workflows/shared/self-care-work-queue.mjs
+          sparse-checkout-cone-mode: false
+          fetch-depth: 1
+          persist-credentials: false
+          token: ${{ github.token }}
+      - name: Set up gh-aw work queue CLI
+        uses: github/gh-aw-actions/setup@v1.5.2
+      - name: Maintain the queue and launch pending Work
+        env:
+          GH_AW_WORK_QUEUE_TOKEN: ${{ github.token }}
+        run: node .cao-work-queue/.github/workflows/shared/self-care-work-queue.mjs maintain
 
 if: needs.pre_activation.outputs.cao_authorized == 'true'
 
@@ -94,9 +127,43 @@ network:
     - github
 
 safe-outputs:
-  dispatch-workflow:
-    workflows: [self-care-accessibility-checker, self-care-agent-discoverability, self-care-calesi-design-principles, self-care-cli-consistency, self-care-code-improvement, self-care-dashboard-data-schema, self-care-dashboard-debug-logging, self-care-dashboard-performance, self-care-data-acquisition-audit, self-care-database-architecture, self-care-dashboard-language-refactor, self-care-dashboard-review, self-care-docs-build-time-investigator, self-care-docs-maintainer, self-care-documentation-discoverability, self-care-glossary, self-care-pages-health, self-care-primer-brand-checker, self-care-reactive-ui-expert, self-care-server-go-logging, self-care-server-soc2, self-care-specs-maintainer]
-    max: 22
+  jobs:
+    enqueue-worker:
+      description: "Queue one SelfCare worker on the repository work queue. Call it once for each worker to run. A trusted job submits the Work, then dispatches and launches the default pool."
+      runs-on: ubuntu-latest
+      permissions:
+        contents: write
+        actions: write
+      inputs:
+        worker:
+          description: "SelfCare worker workflow ID"
+          required: true
+          type: choice
+          options: [self-care-accessibility-checker, self-care-agent-discoverability, self-care-calesi-design-principles, self-care-cli-consistency, self-care-code-improvement, self-care-dashboard-data-schema, self-care-dashboard-debug-logging, self-care-dashboard-language-refactor, self-care-dashboard-performance, self-care-dashboard-review, self-care-data-acquisition-audit, self-care-database-architecture, self-care-docs-build-time-investigator, self-care-docs-maintainer, self-care-documentation-discoverability, self-care-glossary, self-care-pages-health, self-care-primer-brand-checker, self-care-reactive-ui-expert, self-care-server-go-logging, self-care-server-soc2, self-care-specs-maintainer]
+      steps:
+        - name: Checkout SelfCare work queue driver
+          uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+          with:
+            ref: ${{ github.workflow_sha }}
+            path: .cao-work-queue
+            sparse-checkout: |
+              /.github/workflows/shared/self-care-work-queue.mjs
+            sparse-checkout-cone-mode: false
+            fetch-depth: 1
+            persist-credentials: false
+            token: ${{ github.token }}
+        - name: Download CAO control precompute
+          uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+          with:
+            name: cao-control-precompute
+            path: ${{ runner.temp }}/cao-work-queue-precompute
+        - name: Set up gh-aw work queue CLI
+          uses: github/gh-aw-actions/setup@v1.5.2
+        - name: Submit and launch SelfCare workers
+          env:
+            GH_AW_WORK_QUEUE_TOKEN: ${{ github.token }}
+            CAO_PRECOMPUTE: ${{ runner.temp }}/cao-work-queue-precompute/control-precompute.json
+          run: node .cao-work-queue/.github/workflows/shared/self-care-work-queue.mjs enqueue
   threat-detection: false
 
 source: githubnext/gh-cao@a4b937e2ee4e540d3ccce1377f8943315670f33d
@@ -155,9 +222,15 @@ this worker and recording the incomplete cadence check. The worker's
 pre-activation check skips assessment while its own PR remains open. Include its daily eligibility
 and confirmed dispatch/defer reason in `Outcome`.
 
-Submit each dispatch through its configured safe-output tool and wait for the complete result. When using the supported CLI transport, pass the standard dispatch envelope as one inline JSON argument: `safeoutputs <tool_name> '<JSON>'`. Never pipe `safeoutputs` output to `head` or another truncating consumer, run dispatch calls in the background, or treat bridge startup logs as confirmation. Count a dispatch only after the tool confirms that its safe-output request was recorded; this confirms dispatch intent, not downstream worker completion.
+## Queue execution
 
-If a dispatch fails or its result is unconfirmed, record that worker as deferred and call the configured `report_incomplete` safe-output tool without retrying the dispatch. If no workers are eligible, call the configured `noop` safe-output tool. A prose report alone is not a terminal safe output, and must not claim that an unconfirmed worker was dispatched.
+SelfCare runs its workers through the default pool of the repository work queue. In this workflow "dispatch a worker" means requesting one Work item for it with the `enqueue_worker` safe-output tool. No `dispatch-workflow` tool is configured; never use `gh workflow run` or the Actions workflow-dispatch API.
+
+1. When the sole target is not selected in `live` mode, the campaign is disabled, or precompute reports `repo_error`, call no `enqueue_worker` and finish with the `noop` or `report_incomplete` that `shared/control.md` requires.
+2. Call `enqueue_worker` once for each worker you decided to dispatch, with `worker` set to its workflow ID. When using the CLI transport, pass the arguments as one inline JSON argument: `safeoutputs enqueue_worker '{"worker":"<workflow ID>"}'`. Never pipe `safeoutputs` output to `head` or another truncating consumer, and never run the calls in the background. Do not pass a target, mode, or envelope: the trusted job builds the standard dispatch envelope for this run and the live control repository.
+3. After the agent finishes, the trusted job submits one Work per requested worker (graph `self-care-${{ github.run_id }}`, node key and worker profile equal to the workflow ID), then dispatches and launches the default pool. It defers a worker whose earlier Work is still available or claimed, and the scheduled Work Queue workflow launches pending Work and recovers abandoned runs.
+
+Count a worker as dispatched only after `enqueue_worker` confirms that its request was recorded; this confirms the queue request, not admission, launch, or worker completion. Queue deferrals happen after the agent; do not report them as agent decisions. If an `enqueue_worker` call fails or its result is unconfirmed, record that worker as deferred and call the configured `report_incomplete` safe-output tool without retrying it. If no workers are eligible, call the configured `noop` safe-output tool. A prose report alone is not a terminal safe output, and must not claim that an unconfirmed worker was dispatched.
 
 ## Completion
 

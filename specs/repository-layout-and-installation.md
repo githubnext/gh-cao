@@ -183,9 +183,9 @@ or unparseable versions before repository creation or file writes. Installation
 MUST NOT invoke npm. Existing dashboard build dependency installation is
 unchanged apart from omitting development dependencies.
 
-CAO requires gh-aw v1.5.0 or newer. When the catalog manifest declares a higher
+CAO requires gh-aw v1.5.2 or newer. When the catalog manifest declares a higher
 `min-version`, that version applies instead; a lower manifest or policy
-`gh-aw-version` MUST be raised to v1.5.0. Workflow frontmatter parsing and
+`gh-aw-version` MUST be raised to v1.5.2. Workflow frontmatter parsing and
 `gh cao setup` MUST reject an older or unparseable installed gh-aw rather than
 use it.
 

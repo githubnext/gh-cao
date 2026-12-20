@@ -387,10 +387,23 @@ test("enterprise defaults, budgets, timeouts, and concurrency are finite", () =>
     assert.match(source, new RegExp(`max-ai-credits: ${limits.credits}`), name);
     assert.match(source, new RegExp(`timeout-minutes: ${limits.timeout}`), name);
     assert.match(source, /concurrency:\n\s+group:.*\n\s+job-discriminator: \$\{\{ github\.run_id \}\}\n\s+cancel-in-progress: true/, name);
-    assert.doesNotMatch(source, /^\s+(contents|actions|issues|pull-requests): write$/m, name);
+    const config = workflowConfig(name);
+    const enqueue = config["safe-outputs"]?.jobs?.["enqueue-worker"];
+    const maintain = config.jobs?.work_queue_maintain;
+    // Only the trusted enqueue-worker and work_queue_maintain jobs of a work-queue orchestrator write.
+    if (enqueue) assert.deepEqual(enqueue.permissions, { contents: "write", actions: "write" }, name);
+    if (maintain) assert.deepEqual(maintain.permissions, { actions: "write", contents: "write" }, name);
+    let agentFacing = enqueue ? source.replace(/^    enqueue-worker:\n(?: {6,}.*\n|\n)*/m, "") : source;
+    if (maintain) agentFacing = agentFacing.replace(/^  work_queue_maintain:\n(?: {4,}.*\n|\n)*/m, "");
+    assert.doesNotMatch(agentFacing, /^\s+(contents|actions|issues|pull-requests): write$/m, name);
     if (limits.dispatchMax) {
       assert.match(source, new RegExp(`dispatch_max: ${limits.dispatchMax}`), name);
-      assert.match(source, new RegExp(`dispatch-workflow:[\\s\\S]*?max: ${limits.dispatchMax}`), name);
+      if (enqueue) {
+        assert.equal(config["safe-outputs"]["dispatch-workflow"], undefined, name);
+        assert.equal(enqueue.inputs.worker.options.length, limits.dispatchMax, name);
+      } else {
+        assert.match(source, new RegExp(`dispatch-workflow:[\\s\\S]*?max: ${limits.dispatchMax}`), name);
+      }
       assert.match(source, new RegExp(`orchestrator_credits: ${limits.credits}`), name);
     }
   }

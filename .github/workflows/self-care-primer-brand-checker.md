@@ -28,6 +28,8 @@ on:
         type: string
       batch_label:
         type: string
+      work_queue_dispatch:
+        type: string
   skip-if-match: 'is:pr is:open "gh-aw-workflow-id: self-care-primer-brand-checker" in:body'
   permissions:
     contents: read
@@ -64,6 +66,7 @@ imports:
       read_actions: read
       read_contents: read
       read_pull_requests: read
+  - shared/self-care-work-queue.md
 
 permissions:
   contents: read

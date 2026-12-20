@@ -224,6 +224,16 @@ authority. Compiled shared control MUST force global gh-aw safe-output
 staging and suppress automatic activation and failure issues for debug runs.
 Repository-memory staging remains a gh-aw capability, not a CAO job replacement.
 
+A self campaign MAY queue its workers on the control repository's work queue
+instead of dispatching them. Its agent MUST then request workers only through a
+trusted safe-output job, and every queue write MUST run outside the agent job.
+That job MUST check each request against the orchestrator's precompute
+evidence, store the standard dispatch envelope of its own run as the Work
+payload, and launch each Dispatch with exactly that envelope plus the queue
+assignment. A queue-launched worker MUST revalidate the envelope like any
+dispatched worker; trusted jobs bind its run before the agent and record its
+outcome after the agent.
+
 The orchestrator is the rollout decision point. Each worker is an independent enforcement point that revalidates the envelope before execution.
 
 ### 4.5 Standalone Workflow Execution

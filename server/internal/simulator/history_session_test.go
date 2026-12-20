@@ -26,13 +26,14 @@ func TestHistoryFleetOutcomeMix(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				if run.Conclusion == nil {
+				switch {
+				case run.Conclusion == nil:
 					if bytes.Contains(session, []byte("token_usage")) || bytes.Contains(session, []byte("execution.result")) {
 						t.Fatal("unobserved run reported usage or an outcome")
 					}
-				} else if !bytes.Contains(session, []byte(`"outcome":"`+outcome+`"`)) || !bytes.Contains(session, []byte("firewall.token_usage")) {
+				case !bytes.Contains(session, []byte(`"outcome":"`+outcome+`"`)) || !bytes.Contains(session, []byte("firewall.token_usage")):
 					t.Fatalf("%s run did not preserve outcome and usage", outcome)
-				} else if !bytes.Contains(session, []byte(`"type":"workflow.job_result"`)) || !bytes.Contains(session, []byte(`"jobId":"agent","result":"`+outcome+`"`)) {
+				case !bytes.Contains(session, []byte(`"type":"workflow.job_result"`)) || !bytes.Contains(session, []byte(`"jobId":"agent","result":"`+outcome+`"`)):
 					t.Fatalf("%s run did not record its agent job result", outcome)
 				}
 			}

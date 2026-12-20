@@ -621,12 +621,17 @@ function validateTargetRepository(repository, policy, denialReason = "target_rep
   }, denialReason);
 }
 
+// Orchestrator workers are the dispatch-workflow targets, or the worker
+// choices of a work-queue orchestrator's enqueue-worker safe-output job.
 function parseFrontmatterWorkers(source) {
   const lines = source.split("\n");
   let inFrontmatter = false;
   let inSafeOutputs = false;
   let inDispatch = false;
   let inWorkflows = false;
+  let inJobs = false;
+  let inEnqueue = false;
+  let inWorkerInput = false;
   const workers = [];
 
   for (let index = 0; index < lines.length; index += 1) {
@@ -646,9 +651,25 @@ function parseFrontmatterWorkers(source) {
       inDispatch = true;
       continue;
     }
+    if (inSafeOutputs && /^  jobs:\s*$/.test(line)) {
+      inJobs = true;
+      continue;
+    }
     if (inDispatch && /^  \S/.test(line)) {
       inDispatch = false;
       inWorkflows = false;
+    }
+    if (inJobs && (!inSafeOutputs || /^ {0,3}\S/.test(line))) inJobs = false;
+    if (inJobs && /^    \S/.test(line)) {
+      inEnqueue = /^    enqueue-worker:\s*$/.test(line);
+      inWorkerInput = false;
+      continue;
+    }
+    if (inEnqueue && /^        \S/.test(line)) inWorkerInput = /^        worker:\s*$/.test(line);
+    const option = inJobs && inEnqueue && inWorkerInput && line.match(/^          options:\s*\[(.*)]\s*$/);
+    if (option) {
+      workers.push(...option[1].split(",").map((value) => value.trim().replace(/^['"]|['"]$/g, "")).filter(Boolean));
+      continue;
     }
     const inline = inDispatch && line.match(/^    workflows:\s*\[(.*)]\s*$/);
     if (inline) {
@@ -1098,7 +1119,7 @@ async function writeOrchestratorPrecompute(context) {
   const source = await decodeRepositoryFile(context.controlRepository, sourcePath, context.workflowSha);
   const configuredWorkers = parseFrontmatterWorkers(source);
   if (configuredWorkers.length === 0) {
-    throw new ControlError("shared/control.md role orchestrator requires safe-outputs.dispatch-workflow.workflows");
+    throw new ControlError("shared/control.md role orchestrator requires safe-outputs.dispatch-workflow.workflows or safe-outputs.jobs.enqueue-worker worker options");
   }
   const workflows = await loadWorkflowInventory(context.controlRepository);
   const { maximumScanRepositories, selected, metadata, resolvedCandidates } = await resolveTargetInventory(context);

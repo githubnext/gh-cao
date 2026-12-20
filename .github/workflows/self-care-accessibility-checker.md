@@ -27,6 +27,8 @@ on:
         type: string
       batch_label:
         type: string
+      work_queue_dispatch:
+        type: string
       pages:
         description: "Optional comma-separated site paths to audit (defaults to a representative sample discovered from the build output)"
         required: false
@@ -66,6 +68,7 @@ imports:
       read_actions: read
       read_contents: read
       read_pull_requests: read
+  - shared/self-care-work-queue.md
 
 permissions:
   contents: read
