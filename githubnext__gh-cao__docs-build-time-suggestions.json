@@ -1,31 +1,6 @@
 {
  "evaluations": [
   {
-   "evaluated_at": "2026-12-19T23:33:06Z",
-   "worker_run_id": "50553904997",
-   "correlation_id": "50553400042-6509",
-   "category": "artifact transfer and Pages packaging",
-   "evidence_run_ids": [
-    "50511319587",
-    "50509232840",
-    "50448686222",
-    "50432732645",
-    "50421928910",
-    "50421504932",
-    "50413216476",
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526",
-    "50161064926"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict); window 50511319587..50161064926 = latest 20 completed docs.yml runs (15 success; cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live "
-  },
-  {
    "evaluated_at": "2026-12-20T00:33:45Z",
    "worker_run_id": "50559399246",
    "correlation_id": "50558828060-6511",
@@ -749,10 +724,35 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (reusable dashboard generation, unchanged verdict); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs re-confirmed at 2026-12-20T09:33:29Z (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); source b1ffdd7 = HEAD, no docs run newer than 50585741140 and none queued or in progress; capture median 291 s (p90 366, n 15) = 47.1 pct of exec median 618 s; demo build median 2 s; the only capture candidate duplicates OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z, re-read at 2026-12-20T09:33Z); Go build and second color-scheme load unmeasured (job logs HTTP 403 DIFC); no create_issue; next_category -> artifact transfer and Pages packaging"
+  },
+  {
+   "evaluated_at": "2026-12-20T09:52:52Z",
+   "worker_run_id": "50609600027",
+   "correlation_id": "50609108671-6540",
+   "category": "artifact transfer and Pages packaging",
+   "evidence_run_ids": [
+    "50585741140",
+    "50511319587",
+    "50509232840",
+    "50448686222",
+    "50432732645",
+    "50421928910",
+    "50421504932",
+    "50413216476",
+    "50243125396",
+    "50231973263",
+    "50225603276",
+    "50225370334",
+    "50207458803",
+    "50207414787",
+    "50179003526"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live gh run list at 09:51Z: no newer docs run; one Jobs API spot check of 50585741140 (no ETag, single read) matched stored transfer row (handoff 8, configure 1, upload 3, deploy setup 1, deploy pages 8, evidence upload 10 s); recomputed removable median 11 s (p90 14) + evidence upload median 10 s = 22 s = 3.6 pct of exec median 618 s; 60 s and 92.7 s gates unmet even at full elimination; open same-campaign issue: only OPEN #22341 (0 comments, updatedAt 2026-12-09T00:56:44Z), not re-proposed; gh issue list --label returned 'repository has disabled issues', plain open-issue list succeeded and was filtered by title"
   }
  ],
  "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
- "next_category": "artifact transfer and Pages packaging",
+ "next_category": "scheduling, concurrency, and avoidable rebuilds",
  "docs_cache_model": {
   "verified_at": "2026-12-20T05:33:39Z",
   "source_pin": "actions/setup-node 820762786026740c76f36085b0efc47a31fe5020 (cache: npm)",
@@ -997,11 +997,11 @@
   "status": "build job log for 49071808102 returned HTTP 403 DIFC (gh api actions/jobs/<id>/logs); not retried; sub-step split remains unmeasured"
  },
  "artifact_transfer_last_checked": {
-  "evaluated_at": "2026-12-20T08:19:20Z",
-  "worker_run_id": "50600732666",
-  "correlation_id": "50600243805-6535",
+  "evaluated_at": "2026-12-20T09:52:52Z",
+  "worker_run_id": "50609600027",
+  "correlation_id": "50609108671-6540",
   "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
-  "result": "not actionable (unchanged verdict, window 50585741140..50179003526): removable median 11 s (p90 14) + evidence upload median 10 s = 22 s = 3.6 pct of exec median 618 s; 60 s and 92.7 s gates unmet even at full elimination"
+  "result": "not actionable (unchanged verdict, window 50585741140..50179003526): removable median 11 s (p90 14) + evidence upload median 10 s = 22 s = 3.6 pct of exec median 618 s; 60 s and 92.7 s gates unmet even at full elimination; Jobs API spot check of 50585741140 matched transfer row"
  },
  "astro_same_commit_schedule_reuse": {
   "verified_at": "2026-11-26T02:22:57Z",
