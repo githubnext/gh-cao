@@ -1,31 +1,6 @@
 {
  "evaluations": [
   {
-   "evaluated_at": "2026-12-19T21:31:45Z",
-   "worker_run_id": "50541833949",
-   "correlation_id": "50541482944-6503",
-   "category": "reusable dashboard generation",
-   "evidence_run_ids": [
-    "50511319587",
-    "50509232840",
-    "50448686222",
-    "50432732645",
-    "50421928910",
-    "50421504932",
-    "50413216476",
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526",
-    "50161064926"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation, unchanged verdict); window 50511319587..50161064926 = latest 20 completed docs.yml runs (15 success; cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live gh ru..."
-  },
-  {
    "evaluated_at": "2026-12-19T21:52:23Z",
    "worker_run_id": "50543948046",
    "correlation_id": "50543454207-6504",
@@ -749,10 +724,35 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (Astro documentation generation, unchanged verdict); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); gh run list at 07:32Z: no docs run after 50585741140; HEAD b1ffdd7 = source_sha; recomputed from stored run_timings rows: Build documentation median 19 s (p90 24, n 15; schedule median 18 n 3, push median 19 n 12) = 3.1 pct of exec median 618 s and 3.2 pct of build-job median 602 s; live Jobs API spot check 50585741140 Build documentation 18 s (05:25:39-05:25:57Z) matches stored row; ceiling of full Astro step removal 19 s, below 60 s and 92.7 s (15 pct) gates; full removal also blocked by dist/ consumers; no create_issue; noop; next_category advanced to reusable dashboard generation"
+  },
+  {
+   "evaluated_at": "2026-12-20T07:53:12Z",
+   "worker_run_id": "50598342632",
+   "correlation_id": "50597922758-6534",
+   "category": "reusable dashboard generation",
+   "evidence_run_ids": [
+    "50585741140",
+    "50511319587",
+    "50509232840",
+    "50448686222",
+    "50432732645",
+    "50421928910",
+    "50421504932",
+    "50413216476",
+    "50243125396",
+    "50231973263",
+    "50225603276",
+    "50225370334",
+    "50207458803",
+    "50207414787",
+    "50179003526"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (reusable dashboard generation, unchanged verdict); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); HEAD b1ffdd7 = source_sha; docs.yml blob b6ae38c unchanged; no docs run newer than 50585741140 and none queued or in progress (gh run list 07:52Z); workflow has no separate dashboard job (dashboard work runs inside build); capture median 291 p90 366 = 47.1 pct of exec median 618 (unchanged); the capture step re-runs prepareDashboardPages (site build, about 2 s) plus a Go build (unmeasured, job logs 403 DIFC) before a Playwright run with two eager-ingest loads; the only material non-duplicate cost is the capture gate already proposed in OPEN #22341 (re-read live 07:52Z: 0 comments, updatedAt 2026-12-09T00:56:44Z, only open self-care docs-build-time issue), so not re-proposed; demo build step median 2 s so reuse saves at most about 2 s; live Jobs API spot check 50585741140 matches stored row (build 605, capture 293, deploy 10, exec 623); no create_issue; noop; next_category advanced to artifact transfer and Pages packaging"
   }
  ],
  "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
- "next_category": "reusable dashboard generation",
+ "next_category": "artifact transfer and Pages packaging",
  "docs_cache_model": {
   "verified_at": "2026-12-20T05:33:39Z",
   "source_pin": "actions/setup-node 820762786026740c76f36085b0efc47a31fe5020 (cache: npm)",
@@ -1029,9 +1029,9 @@
   "verdict": "not actionable; re-open only if Pages reuse can be proven commit-correct or build_docs median exceeds about 13 s with repeated runs"
  },
  "dashboard_generation_last_checked": {
-  "evaluated_at": "2026-12-20T06:23:12Z",
-  "worker_run_id": "50590355597",
-  "correlation_id": "50589867925-6529",
+  "evaluated_at": "2026-12-20T07:53:12Z",
+  "worker_run_id": "50598342632",
+  "correlation_id": "50597922758-6534",
   "source_sha": "b1ffdd7e531d29fcd4b111c837f9add0b6bb1219",
   "window": "50585741140..50179003526",
   "n": 15,
@@ -1048,7 +1048,7 @@
    "p90": 2
   },
   "capture_share_exec_median_pct": 47.1,
-  "verdict": "not actionable (unchanged): capture is the only material cost and duplicates OPEN #22341; second color-scheme load unmeasured; no create_issue"
+  "verdict": "not actionable (unchanged): capture is the only material cost and duplicates OPEN #22341; demo site build and capture re-prepare about 2 s; Go build unmeasured; no create_issue"
  },
  "superseding_builds": {
   "evaluated_at": "2026-11-30T23:33:53Z",
@@ -1559,7 +1559,7 @@
   "worker_run_id": "49794528344",
   "note": "gh run list worked at 12:19Z; then gh api commits/<sha> and actions endpoints failed with connection refused on the local GitHub CLI transport (retried once after 25 s); no commit file-list refresh performed; stored commit classification reused"
  },
- "compaction_note": "history capped at 30 evaluations (oldest dropped); dependency evaluated at 2026-12-20T07:18:29Z (worker 50595293138); next_category advanced to Astro documentation generation",
+ "compaction_note": "history capped at 30 evaluations (oldest dropped); recent_evaluations capped at 10; reusable dashboard generation evaluated at 2026-12-20T07:53:12Z (worker 50598342632); next_category advanced to artifact transfer and Pages packaging",
  "commit_paths_window_2026_12_19": {
   "verified_at": "2026-12-19T17:16:32Z",
   "worker_run_id": "50515663520",
