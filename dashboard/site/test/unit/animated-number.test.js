@@ -14,3 +14,13 @@ it('reactively replaces animated number content and stops with its owner', () =>
   counter.set({ text: '3', target: 3 });
   expect(counter.element.textContent).toBe('2');
 });
+
+it('names a linked number after the metric it describes', () => {
+  const counter = createAnimatedNumber();
+
+  counter.set({ text: '0%', href: '#page-workflows', label: 'Factory health' });
+  expect(counter.element.querySelector('a')?.getAttribute('aria-label')).toBe('Factory health: 0%');
+
+  counter.set({ text: '14', href: '#page-issues' });
+  expect(counter.element.querySelector('a')?.hasAttribute('aria-label')).toBe(false);
+});

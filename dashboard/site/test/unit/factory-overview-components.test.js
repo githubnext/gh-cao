@@ -68,6 +68,7 @@ describe('Overview component boundaries', () => {
 
     stationState.set({ pending: false, unavailable: false, label: 'Successful runs', value: 8, detail: { text: '2 failed' } });
     expect(station.element.querySelector('strong a')?.getAttribute('href')).toBe('#page-runs');
+    expect(station.element.querySelector('strong a')?.getAttribute('aria-label')).toBe('Successful runs: 8');
     expect(station.element.querySelector('strong')?.textContent).toBe('8');
     expect(station.element.querySelector('small')?.textContent).toBe('2 failed');
 
