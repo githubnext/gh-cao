@@ -143,7 +143,8 @@ SelfCare replaces step 4 with the repository work queue, the `work-queue`
 branch of the control repository. Its agent requests workers only through the
 `enqueue_worker` safe-output tool. The trusted `enqueue_worker` job checks each
 request against the orchestrator's precompute artifact, skips workers that
-still have available or claimed Work, submits one Work per remaining worker
+still have available or claimed Work or an open pull request carrying their
+`gh-aw-workflow-id` marker, submits one Work per remaining worker
 with the standard dispatch envelope of the orchestrator run as its payload,
 then dispatches the default pool and launches one worker run per Dispatch.
 The `work_queue_maintain` job of every activated SelfCare run releases
