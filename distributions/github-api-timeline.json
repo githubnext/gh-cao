@@ -1,0 +1,62 @@
+{
+  "metric": "github-api-timeline",
+  "family": "empirical-quantiles",
+  "parameters": {
+    "head_after_run_start_s": [
+      59.1,
+      60.4,
+      66.2,
+      69.1,
+      74,
+      93.8,
+      125.1
+    ],
+    "last_snapshot_before_run_update_s": [
+      8.4,
+      8.6,
+      10.4,
+      12.5,
+      15.1,
+      17.9,
+      18.7
+    ],
+    "closing_listjobs_delay_s": {
+      "family": "lognormal",
+      "median": 2.53,
+      "sigma": 0.17
+    },
+    "closing_row_present": "44/45",
+    "closing_units": {
+      "1": 5,
+      "2": 25,
+      "3": 2,
+      "4": 5,
+      "5": 5,
+      "6": 1,
+      "7": 1
+    }
+  },
+  "quantiles": {
+    "events_per_session": {
+      "p5": 37,
+      "p25": 37,
+      "p50": 42,
+      "p75": 43,
+      "p95": 43
+    }
+  },
+  "sample_size": 37,
+  "evidence_window": {
+    "start": "2026-12-19T05:27:00Z",
+    "end": "2026-12-20T07:00:00Z"
+  },
+  "source_repositories": [
+    "One canonical public gh-aw upstream (coordinate omitted)"
+  ],
+  "fitted_at": "50656804479",
+  "run_id": "50656804479",
+  "goodness_of_fit": {
+    "method": "simulated vs observed quantiles",
+    "value": "within 1% at p5-p95"
+  }
+}

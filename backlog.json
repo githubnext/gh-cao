@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "50514225694",
+  "run_id": "50656804479",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "Run 50514225694: api-surface github-api-usage-artifact (usage ZIP gains github_rate_limits.jsonl; scripts conditional on conclusion; PCG xor 0x6a91e7c). Run 50511162731 realism PR (uas-github-api-rate-limit-events) was not present in main or open PRs at this run; UAS events and artifact rows are NOT yet linked. Next run should be realism: re-check uas-github-api-rate-limit-events landed, else resubmit (reuse githubUsageScript timing); then github-api-failed-run-events.",
+  "last_kind": "realism",
+  "notes": "Run 50656804479: realism uas-github-api-rate-limit-events resubmitted (UAS github_api.rate_limit events mirror usage artifact rows via a time-ordered cursor; success head/tail anchored to run start/update; PCG xor 0x3b7d19f and 0x5c3e9b1). Next run should be api-surface (e.g. github-resource-quota, issue-search); then github-api-failed-run-events with a larger failure sample.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -1589,9 +1589,9 @@
       "title": "Simulate GitHub API rate-limit events in historical UAS traces",
       "status": "done",
       "priority": 88,
-      "evidence": "24 mined sessions, 999 github_api.rate_limit events; simulator emitted none. Response-header events/session Poisson(11.6), KS 0.26; p50/p95 12/15.9 observed, 0/0 before, 11/18 after.",
-      "pr": "[simulator-realism] Simulate GitHub API rate-limit events in historical UAS traces",
-      "run_id": "50511162731",
+      "evidence": "37 mined attempts, 1,826 events; events/session p50/p95 42/43 observed, 0/0 before, 42/43 after. First call after run start p50 69.1 s (231 before, 68.9 after); last snapshot before run end p50 12.5 s (236 before, 12.4 after).",
+      "pr": "[simulator-realism] Mirror GitHub API accounting into UAS and anchor it to the run timeline",
+      "run_id": "50656804479",
       "outcome": "proposed"
     },
     {
@@ -1611,7 +1611,7 @@
       "title": "Extend github_api.rate_limit events to failed runs (no pre-session window)",
       "status": "todo",
       "priority": 55,
-      "evidence": "6 of 24 mined sessions were failures with 10-16 response-header events; current model is success-only. Need larger failure sample."
+      "evidence": "6 of 24 mined sessions were failures with 10-16 response-header events; current model is success-only. Need larger failure sample. Run 50656804479: UAS events now mirror artifact rows for all conclusions; timeline anchors fitted on success only (35 success, 2 failure) so failures keep session anchoring."
     }
   ]
 }
