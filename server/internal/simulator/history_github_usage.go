@@ -44,8 +44,6 @@ const (
 	githubUsageSecondPermSg = 0.3
 	githubUsageIdleMedian   = 200.0
 	githubUsageIdleSigma    = 1.0
-	githubUsageGraphQLMu    = 150.0
-	githubUsageGraphQLSigma = 1.5
 )
 
 const (
@@ -184,7 +182,9 @@ func historyGitHubUsageEntries(run HistoricalRun, seed int64, start, end time.Ti
 	}
 
 	coreUsed := min(int(math.Round(math.Exp(githubUsageFirstUsedMu+githubUsageFirstUsedSig*rng.NormFloat64()))), githubUsageCoreLimit-100)
-	graphqlUsed := min(int(math.Round(githubUsageGraphQLMu*math.Exp(githubUsageGraphQLSigma*rng.NormFloat64()))), 9000)
+	// One normal draw is kept so the stream is unchanged; its CDF value indexes
+	// the same empirical table the /rate_limit graphql window uses.
+	graphqlUsed := graphqlBaselineAt(0.5 * math.Erfc(-rng.NormFloat64()/math.Sqrt2))
 	coreReset := start.Add(time.Duration(60+rng.IntN(3540)) * time.Second).UTC()
 	searchUsed, searchReset := 0, time.Time{}
 	now := start

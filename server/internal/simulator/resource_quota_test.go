@@ -80,8 +80,8 @@ func TestRateLimitListsEveryObservedResource(t *testing.T) {
 			t.Fatalf("idle resource %s reports used=%d", resource.name, entry.Used)
 		}
 	}
-	if resources["graphql"].Used < 9 || resources["graphql"].Used > 344 {
-		t.Fatalf("graphql baseline = %d, want within the observed 9-344", resources["graphql"].Used)
+	if resources["graphql"].Used < 9 || resources["graphql"].Used > 562 {
+		t.Fatalf("graphql baseline = %d, want within the observed 9-562", resources["graphql"].Used)
 	}
 }
 
@@ -140,11 +140,11 @@ func TestGraphQLExhaustionIsAnHTTP200RateLimitedError(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	api.resources.limiters["graphql"].limit = 400 // above the maximum baseline of 344
+	api.resources.limiters["graphql"].limit = 400 // above the maximum baseline of 562
 	server := httptest.NewServer(api)
 	defer server.Close()
 	var reply quotaReply
-	for range 400 {
+	for range 600 {
 		if reply = quotaGet(t, server, http.MethodPost, "/graphql"); reply.header.Get("X-RateLimit-Remaining") == "0" {
 			break
 		}
@@ -198,13 +198,13 @@ func TestGraphQLBaselineIsDeterministicAndMatchesFittedQuantiles(t *testing.T) {
 	for _, want := range []struct {
 		p    float64
 		used float64
-	}{{0.05, 36}, {0.25, 75}, {0.5, 161}, {0.75, 190}, {0.95, 257}} {
+	}{{0.05, 38}, {0.25, 86}, {0.5, 148}, {0.75, 218}, {0.95, 353}} {
 		got := float64(draws[int(want.p*samples)])
 		if got < want.used*0.85 || got > want.used*1.15 {
 			t.Errorf("p%.0f = %.0f, want %.0f within 15%%", want.p*100, got, want.used)
 		}
 	}
-	if draws[0] < 9 || draws[samples-1] > 344 {
+	if draws[0] < 9 || draws[samples-1] > 562 {
 		t.Fatalf("draws escape the observed support: %d..%d", draws[0], draws[samples-1])
 	}
 }
