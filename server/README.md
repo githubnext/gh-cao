@@ -3325,8 +3325,10 @@ allowed 7 up to the run retention). A partial cutoff day remains until the entir
 shard is past its cutoff. Maintenance detaches and drops linked shards before
 expired run shards, updating affected source counts and revisions. Repeated maintenance
 is a no-op when partitions are already present and none have expired. Run it
-at least daily and before restarting after downtime; runtime startup checks the
-full provisioned window but never repairs it. Alert on missed maintenance before
+at least daily and before restarting after downtime; runtime startup requires the
+retained days, the current day and 13 future days, one fewer than maintenance
+provisions, so a start after UTC midnight does not wait for that day's
+maintenance; it never repairs the window. Alert on missed maintenance before
 the 14-day runway expires. Choose a window
 that covers all authoritative run timestamps before ingestion; historical linked
 records outside the linked window are skipped while their retained runs are

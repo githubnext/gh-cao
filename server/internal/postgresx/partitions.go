@@ -20,6 +20,11 @@ import (
 const defaultRunRetentionDays = 30
 const defaultLinkedRetentionDays = 7
 const futureRunDays = 14
+
+// A non-provisioning open requires one future day fewer than maintenance
+// provisions, so an open after UTC midnight passes until that day's daily
+// maintenance has run.
+const requiredFutureRunDays = futureRunDays - 1
 const partitionMaintenanceInterval = 24 * time.Hour
 
 var partitionsLog = logger.New("cao:postgresx:partitions")
@@ -28,6 +33,12 @@ var partitionTables = []string{"audits", "domains", "eval_observations", "experi
 func dayStart(t time.Time) time.Time {
 	t = t.UTC()
 	return time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, time.UTC)
+}
+
+// futureWindowEnd is the exclusive end of the daily partitions covering now's
+// UTC day and the days that follow it.
+func futureWindowEnd(now time.Time, days int) time.Time {
+	return dayStart(now).AddDate(0, 0, days+1)
 }
 
 // RunPartitionMaintenance is an administrative operation, never part of
@@ -57,7 +68,7 @@ func (s *Store) RunPartitionMaintenance(ctx context.Context, now time.Time, rete
 	start := dayStart(cutoff)
 	linkedStart := dayStart(linkedCutoff)
 	current := dayStart(now)
-	end := current.AddDate(0, 0, futureRunDays+1)
+	end := futureWindowEnd(now, futureRunDays)
 	existing, expired, err := s.existingPartitions(ctx, cutoff, linkedCutoff)
 	if err != nil {
 		return err
