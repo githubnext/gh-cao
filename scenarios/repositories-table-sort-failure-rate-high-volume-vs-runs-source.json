@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "repositories-table-sort-failure-rate-high-volume-vs-runs-source",
+  "area": "repositories",
+  "task": "At high volume open the Repositories table, sort by Failure rate ascending then descending and compare the failed counts with a direct runs query",
+  "persona": "DevOps engineer ranking repositories by failure rate",
+  "expected": "Rows order by failure rate, repositories without runs group together, failed counts match direct runs source",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "repositories-table-failure-rate-sort",
+    "path": "repositories-table-header-sort-asc-desc",
+    "data_condition": "high-volume-10-repos-16-runs-per-day-backfill-in-progress"
+  },
+  "data_profile": {
+    "repositories": 10,
+    "runs_per_day": 16
+  },
+  "parent_id": "repositories-table-text-search-partial-no-match-clear",
+  "status": "active",
+  "created_run_id": "50779701441",
+  "runs": [
+    {
+      "run_id": "50779701441",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-21-10-40-33",
+      "outcome": "pass",
+      "note": "Sort asc/desc correct; failed counts match direct runs query; no error spans; backfill still collecting so repos 7-10 empty."
+    }
+  ]
+}

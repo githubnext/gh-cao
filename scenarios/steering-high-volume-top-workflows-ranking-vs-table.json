@@ -32,6 +32,13 @@
       "evaluated_at": "2026-12-20-22-30-00",
       "outcome": "blocked",
       "note": "Replay at 10x16: chart still alphabetical (5,11,6,2) vs table ranking 11,6,5,5; spec DLS-VIEW-012 makes omitted order-by x-ascending, fix is controls.json view order-by (outside allowed-files); no error spans."
+    },
+    {
+      "run_id": "50779701441",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-21-10-40-33",
+      "outcome": "blocked",
+      "note": "Replay at 10x16: chart still ordered by repo name (5,11,2) not events; fix is controls.json fragment outside allowed-files; no error spans."
     }
   ]
 }
