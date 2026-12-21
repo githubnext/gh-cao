@@ -1650,6 +1650,18 @@ func queryAbandoned(ctx context.Context) bool {
 	return errors.Is(ctx.Err(), context.Canceled)
 }
 
+// writeClientAbandoned ends a request whose client disconnected before the
+// server could answer, for example because the dashboard aborted it on
+// navigation. It answers 499 without an error body and records the outcome on
+// the active span, so routine client cancellation is neither an HTTP 5xx error
+// span nor an Error log. writeErrorPayload applies it to every 5xx answer for a
+// request whose context was canceled.
+func writeClientAbandoned(ctx context.Context, response http.ResponseWriter) {
+	trace.SpanFromContext(ctx).SetAttributes(attribute.String("cao_dashboard.request.outcome", "canceled"))
+	serverLog.PrintfContext(ctx, "request canceled by client")
+	response.WriteHeader(statusClientClosedRequest)
+}
+
 // markQueryAbandoned records an abandoned query without an error status, so
 // client navigation does not appear as a server failure in traces and logs.
 func markQueryAbandoned(ctx context.Context, span trace.Span) {
@@ -2286,6 +2298,13 @@ func writeError(ctx context.Context, response http.ResponseWriter, status int, m
 }
 
 func writeErrorPayload(ctx context.Context, response http.ResponseWriter, status int, payload map[string]string) {
+	if status >= http.StatusInternalServerError && queryAbandoned(ctx) {
+		// The client already left, typically by navigating away and aborting the
+		// request, so the failure was caused by the cancellation and nobody can
+		// read this response. Report routine abandonment, not a server error.
+		writeClientAbandoned(ctx, response)
+		return
+	}
 	traceID := response.Header().Get(telemetry.TraceIDHeader)
 	spanID := response.Header().Get(telemetry.SpanIDHeader)
 	if traceID != "" {

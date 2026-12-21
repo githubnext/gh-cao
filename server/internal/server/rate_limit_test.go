@@ -362,6 +362,44 @@ func TestHostedPublicProbeFailsClosedWhenLimiterUnavailable(t *testing.T) {
 	}
 }
 
+// A client that navigates away while the limiter is consulted makes the limiter
+// call fail with the request's own cancellation; that is not a limiter outage.
+func TestRateLimitTreatsClientCancellationAsAbandoned(t *testing.T) {
+	client := &serverRateLimitClient{err: context.Canceled}
+	app := &App{services: redisx.NewStore(client, "test").OperationalServices()}
+	handler := app.rateLimit(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
+		t.Fatal("canceled request reached handler")
+	}))
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	request := httptest.NewRequestWithContext(ctx, http.MethodGet, "https://dashboard.example/api/v1/memory/example", nil)
+	request.RemoteAddr = "192.0.2.10:4321"
+	response := httptest.NewRecorder()
+
+	handler.ServeHTTP(response, request)
+
+	if response.Code != statusClientClosedRequest || response.Body.Len() != 0 {
+		t.Fatalf("canceled request returned %d %q", response.Code, response.Body.String())
+	}
+}
+
+func TestRateLimitOutageStillFailsClosedWhenClientIsPresent(t *testing.T) {
+	client := &serverRateLimitClient{err: errors.New("redis unavailable")}
+	app := &App{services: redisx.NewStore(client, "test").OperationalServices()}
+	handler := app.rateLimit(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
+		t.Fatal("request reached handler without rate limiting")
+	}))
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "https://dashboard.example/api/v1/memory/example", nil)
+	request.RemoteAddr = "192.0.2.10:4321"
+	response := httptest.NewRecorder()
+
+	handler.ServeHTTP(response, request)
+
+	if response.Code != http.StatusServiceUnavailable {
+		t.Fatalf("limiter outage returned %d", response.Code)
+	}
+}
+
 func TestLocalPublicProbesRemainUnmetered(t *testing.T) {
 	client := &serverRateLimitClient{}
 	app := &App{services: redisx.NewStore(client, "test").OperationalServices()}
