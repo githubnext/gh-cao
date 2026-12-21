@@ -22,8 +22,8 @@ const defaultLinkedRetentionDays = 7
 const futureRunDays = 14
 
 // A non-provisioning open requires one future day fewer than maintenance
-// provisions, so an open after UTC midnight passes until that day's daily
-// maintenance has run.
+// provisions, so it passes when maintenance last ran during the current or
+// previous UTC day; an open after UTC midnight does not wait for that day's run.
 const requiredFutureRunDays = futureRunDays - 1
 const partitionMaintenanceInterval = 24 * time.Hour
 
