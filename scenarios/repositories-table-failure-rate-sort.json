@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "runs-table-sort-then-load-more",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "48005988184",
   "runs": [
     {
@@ -32,6 +32,13 @@
       "evaluated_at": "2026-12-09-19-45-00",
       "outcome": "pass",
       "note": "Replay: failure rate sorts numerically asc/desc in Table view; fix held; no error spans."
+    },
+    {
+      "run_id": "50774355106",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-21-10-35-00",
+      "outcome": "pass",
+      "note": "Retired to stay within 150 active: covered by other repositories table sort/filter scenarios."
     }
   ]
 }

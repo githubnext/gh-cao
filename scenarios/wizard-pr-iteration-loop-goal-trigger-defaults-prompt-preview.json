@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "wizard-pr-iteration-loop-goal-trigger-defaults-prompt-preview",
+  "area": "wizard",
+  "task": "In the Workflow wizard pick PR Iteration Loop, describe a goal, review step 3 trigger and safe-output defaults, press Generate and read the prompt preview; also check footer versions and account menu in a local build",
+  "persona": "Platform engineer authoring a long-running PR iteration workflow",
+  "expected": "Steps advance, validation blocks incomplete answers, preview carries pattern, goal, trigger, safe outputs and engine; footer/account chrome reflects local build",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "wizard-pr-iteration-loop-prompt-preview",
+    "path": "wizard-pattern-select-goal-scope-generate-preview",
+    "data_condition": "local-build-no-auth-no-version-meta"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "wizard-linter-miner-pattern-defaults-skip-goal-generate",
+  "status": "active",
+  "created_run_id": "50774355106",
+  "runs": [
+    {
+      "run_id": "50774355106",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-21-10-35-00",
+      "outcome": "expected-empty",
+      "note": "Flow works, preview complete; pattern recommended schedule/slash_command triggers are not preselected (only workflow dispatch) and repo-memory capability is off, set in dashboard-fragments/wizard.json outside allowed-files; footer shows only gh-aw version and no account menu in a local build; no error spans."
+    }
+  ]
+}
