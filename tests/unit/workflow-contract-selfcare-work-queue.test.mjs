@@ -108,8 +108,6 @@ for (const id of workers) {
     assert.ok(config.imports.includes("shared/self-care-work-queue.md"));
     assert.deepEqual(config.on.workflow_dispatch.inputs[ASSIGNMENT_INPUT], { type: "string" });
     assert.equal(config.on.workflow_dispatch.inputs.work_queue_assignment, undefined);
-    // Its own gate, which enqueue anticipates from the open pull requests.
-    assert.equal(config.on["skip-if-match"], `is:pr is:open "gh-aw-workflow-id: ${id}" in:body`);
 
     const compiled = parse(workflow(`${id}.lock.yml`));
     const bindJob = compiled.jobs.work_queue_bind;
@@ -185,13 +183,48 @@ test("open pull requests are read page by page and a failed read is an error", a
     assert.equal(headers.authorization, "Bearer token-1");
     return Response.json(pages[urls.length - 1]);
   });
-  const pulls = await openPullRequests(REPOSITORY, { apiUrl: "https://api.example", token: "token-1" });
+  const github = { apiUrl: "https://api.github.com", serverUrl: "https://github.com", token: "token-1" };
+  const pulls = await openPullRequests(REPOSITORY, github);
   assert.equal(pulls.length, 101);
   assert.equal(pulls.at(-1).number, 101);
-  assert.deepEqual(urls, [1, 2].map((page) => `https://api.example/repos/${REPOSITORY}/pulls?state=open&per_page=100&page=${page}`));
+  assert.deepEqual(urls, [1, 2].map((page) => `https://api.github.com/repos/${REPOSITORY}/pulls?state=open&per_page=100&page=${page}`));
 
   t.mock.method(globalThis, "fetch", async () => new Response("{}", { status: 403 }));
-  await assert.rejects(openPullRequests(REPOSITORY, { apiUrl: "https://api.example", token: "token-1" }), (error) => error instanceof WorkQueueError && error.code === "pulls_unavailable");
+  await assert.rejects(openPullRequests(REPOSITORY, github), (error) => error instanceof WorkQueueError && error.code === "pulls_unavailable");
+});
+
+test("the queue token is sent only to the HTTPS API of the run's GitHub server", async (t) => {
+  const urls = [];
+  t.mock.method(globalThis, "fetch", async (url) => {
+    urls.push(url);
+    return Response.json([]);
+  });
+  for (const [apiUrl, serverUrl] of [
+    ["https://api.github.com", "https://github.com"],
+    ["https://GHE.example.com/api/v3", "https://ghe.example.com"],
+    ["https://api.tenant.ghe.com", "https://tenant.ghe.com"],
+  ]) {
+    assert.deepEqual(await openPullRequests(REPOSITORY, { apiUrl, serverUrl, token: "token-1" }), [], apiUrl);
+  }
+  for (const [apiUrl, serverUrl] of [
+    ["https://attacker.example", "https://github.com"],
+    ["https://api.github.com.attacker.example", "https://github.com"],
+    ["http://api.github.com", "https://github.com"],
+    ["https://user:secret@api.github.com", "https://github.com"],
+    ["https://api.github.com:8443", "https://github.com"],
+    ["https://ghe.example.com:8443/api/v3", "https://ghe.example.com:8443"],
+    ["https://api.github.com?host=attacker.example", "https://github.com"],
+    ["https://api.github.com", "https://github.com/octo"],
+    ["", "https://github.com"],
+    ["https://api.github.com", ""],
+  ]) {
+    await assert.rejects(
+      openPullRequests(REPOSITORY, { apiUrl, serverUrl, token: "token-1" }),
+      (error) => error instanceof WorkQueueError && error.code === "api_untrusted",
+      `${apiUrl} for ${serverUrl}`,
+    );
+  }
+  assert.equal(urls.length, 3);
 });
 
 test("enqueue defers workers with pending Work or an open pull request, submits the rest, then launches minted Dispatches", () => {

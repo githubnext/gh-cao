@@ -228,11 +228,13 @@ A self campaign MAY queue its workers on the control repository's work queue
 instead of dispatching them. Its agent MUST then request workers only through a
 trusted safe-output job, and every queue write MUST run outside the agent job.
 That job MUST check each request against the orchestrator's precompute
-evidence, store the standard dispatch envelope of its own run as the Work
-payload, and launch each Dispatch with exactly that envelope plus the queue
-assignment. A queue-launched worker MUST revalidate the envelope like any
-dispatched worker; trusted jobs bind its run before the agent and record its
-outcome after the agent.
+evidence and MUST NOT submit Work for a worker that still has available or
+claimed Work, or an open pull request whose body carries that worker's
+`gh-aw-workflow-id` marker. It MUST store the standard dispatch envelope of its
+own run as the Work payload, and launch each Dispatch with exactly that
+envelope plus the queue assignment. A queue-launched worker MUST revalidate
+the envelope like any dispatched worker; trusted jobs bind its run before the
+agent and record its outcome after the agent.
 
 The orchestrator is the rollout decision point. Each worker is an independent enforcement point that revalidates the envelope before execution.
 
