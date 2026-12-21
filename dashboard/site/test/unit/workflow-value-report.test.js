@@ -129,14 +129,17 @@ describe('native workflow value report', () => {
     filter.value = firstSortedLabel;
     filter.dispatchEvent(new Event('input'));
     await vi.waitFor(() => expect(attachedRows()).toHaveLength(1));
-    expect(table.querySelector('.table-filter-result')?.textContent).toBe('Showing 1 of 1 loaded output, more not yet loaded');
+    expect(table.querySelector('.table-filter-result')?.textContent).toBe(
+      'Showing 1 of 1 loaded output, more not yet loaded; sorted within loaded rows, load more to order the rest'
+    );
 
     filter.value = '';
     filter.dispatchEvent(new Event('input'));
     await vi.waitFor(() => expect(attachedRows()).toHaveLength(25));
     /** @type {HTMLButtonElement} */ (table.querySelector('[data-table-more]')).click();
     await vi.waitFor(() => expect(attachedRows()).toHaveLength(50));
-    expect(table.querySelector('.table-filter-result')?.textContent).toBe('Showing 50 of 60 outputs');
+    expect(table.querySelector('.table-filter-result')?.textContent)
+      .toBe('Showing 50 of 60 outputs; sorted within loaded rows, load more to order the rest');
     /** @type {HTMLButtonElement} */ (table.querySelector('[data-table-more]')).click();
     await vi.waitFor(() => expect(table.querySelector('.table-filter-result')?.textContent).toBe('Showing 60 of 60 outputs'));
     expect(attachedRows()).toHaveLength(50);

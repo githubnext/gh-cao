@@ -523,6 +523,31 @@ describe('renderTableRegion', () => {
     expect(order()).toEqual(['repo-1', 'repo-1', 'repo-2', 'repo-3', 'repo-4', 'repo-5']);
   });
 
+  it('says a column sort covers loaded rows only while a continuation remains', async () => {
+    const row = (/** @type {string} */ repo) => /** @type {HTMLTableRowElement} */ (h('tr', null, h('td', null, repo)));
+    const load = vi.fn(async () => ({ rows: [row('repo-1')], continuationToken: undefined }));
+    const rendered = renderTableRegion({
+      tableClassName: 'custom-table',
+      emptyMessage: 'No runs available.',
+      colSpan: 1,
+      headCells: ['Repository'],
+      bodyRows: [row('repo-3'), row('repo-2')],
+      filterLabel: 'Filter runs',
+      lazyList: true,
+      pageSize: 20,
+      continuation: { token: 'next-page', totalRows: 3, load }
+    });
+    const result = () => rendered.querySelector('.table-filter-result')?.textContent;
+
+    await vi.waitFor(() => expect(result()).toBe('Showing 2 of 3 results'));
+    /** @type {HTMLButtonElement} */ (rendered.querySelector('[data-table-sort]')).click();
+    await vi.waitFor(() => expect(result())
+      .toBe('Showing 2 of 3 results; sorted within loaded rows, load more to order the rest'));
+
+    /** @type {HTMLButtonElement} */ (rendered.querySelector('[data-table-more]')).click();
+    await vi.waitFor(() => expect(result()).toBe('Showing 3 of 3 results'));
+  });
+
   it('labels a filtered count as loaded rows only while a continuation remains', async () => {
     const load = vi.fn(async () => ({
       rows: [h('tr', null, h('td', null, '6'), h('td', null, 'failure'))]
