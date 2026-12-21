@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "repository-runs-failure-text-filter-vs-source",
+  "area": "repositories",
+  "task": "Open Repositories, drill into one repository, open its Runs tab, filter by 'failure' and compare the rows with the direct runs source and the Runs page failed-run counts",
+  "persona": "On-call engineer checking one repository's failed runs",
+  "expected": "Filtered rows equal the repository's failed runs in the horizon and match the runs source; daily failed counts agree with the Runs chart",
+  "dimensions": {
+    "time_window": "header-3d",
+    "entity": "single-repository-failures-only",
+    "path": "repositories-to-repository-detail-runs-tab-text-filter",
+    "data_condition": "failed-runs-only-text-filter-blank-conclusions-present"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "repository-detail-drilldown-default",
+  "status": "active",
+  "created_run_id": "50800738842",
+  "runs": [
+    {
+      "run_id": "50800738842",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-21-12-45-00",
+      "outcome": "pass",
+      "note": "Filter failure shows 2 of 2 (runs 3,4) = direct $runs source; daily failed totals match Runs chart; no error spans."
+    }
+  ]
+}
