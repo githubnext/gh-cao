@@ -1,0 +1,28 @@
+{
+  "id": "github-resource-quota",
+  "kind": "api-surface",
+  "run_id": "50697775101",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Serve independent GitHub rate-limit resources",
+  "notes": "Adds resourceQuota in server/internal/simulator/resource_quota.go; primaryLimiter gains resource label and per-window baseline.",
+  "before": {
+    "rate_limit_resources": 1,
+    "search_graphql_charged_to": "core"
+  },
+  "after": {
+    "rate_limit_resources": 15,
+    "graphql_baseline_quantiles": {
+      "p5": 36,
+      "p25": 75,
+      "p50": 160,
+      "p75": 189,
+      "p95": 257
+    }
+  },
+  "history": [
+    {
+      "run_id": "50697775101",
+      "outcome": "proposed"
+    }
+  ]
+}

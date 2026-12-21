@@ -1,0 +1,22 @@
+{
+  "metric": "rate-limit-resource-windows",
+  "family": "categorical",
+  "parameters": {
+    "60s": [
+      "search",
+      "code_search",
+      "source_import",
+      "code_scanning_autofix",
+      "dependency_snapshots",
+      "dependency_sbom"
+    ],
+    "3600s": "all other resources"
+  },
+  "sample_size": 96,
+  "evidence_window": "2026-12-20T08:00Z/2026-12-21T00:00Z",
+  "source_repositories": [
+    "github/gh-aw"
+  ],
+  "fitted_at": "2026-12-21",
+  "run_id": "50697775101"
+}

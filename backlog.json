@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "50694804545",
+  "run_id": "50697775101",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "Run 50694804545: realism attempt-job-chain proposed (full job inventory now available in mined jobs.json). repository-branch-list found merged in tree, marked done. Next run should be api-surface (github-resource-quota, issue-search, pull-files, attempt-job-steps); then realism (safe-output-job-anchor, github-api-failed-run-events, uas-fresh-input-warm-workloads).",
+  "last_kind": "api-surface",
+  "notes": "Run 50697775101: api-surface github-resource-quota proposed (15-resource /rate_limit, independent search/code_search/graphql budgets with fitted graphql baseline). Next run should be realism (safe-output-job-anchor, github-api-failed-run-events, github-graphql-used-baseline), then api-surface (issue-search, pull-files, attempt-job-steps).",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -300,11 +300,11 @@
     {
       "id": "github-resource-quota",
       "kind": "api-surface",
-      "title": "Simulate GET /rate_limit",
-      "status": "todo",
+      "title": "Simulate GET /rate_limit resources and per-resource budgets",
+      "status": "in-progress",
       "priority": 50,
-      "evidence": "Core quota/reset/used and X-RateLimit headers, Retry-After on fault responses; no independent GraphQL/search resource budgets.",
-      "pr": null
+      "evidence": "Real /rate_limit snapshots list 15 resources; simulator served only core and charged search/graphql to core.",
+      "pr": "[simulator-realism] Serve independent GitHub rate-limit resources"
     },
     {
       "id": "graphql-discussion-labels",
@@ -1530,6 +1530,24 @@
       "status": "todo",
       "priority": 40,
       "evidence": "1 of 43 attempts; needs more samples to fit.",
+      "pr": null
+    },
+    {
+      "id": "github-graphql-used-baseline",
+      "kind": "realism",
+      "title": "Refit the usage-artifact graphql baseline to the narrow observed distribution",
+      "status": "todo",
+      "priority": 60,
+      "evidence": "history_github_usage.go draws graphql used log-normal(median 150, sigma 1.5): simulated p95 ~1760 vs observed 257 (n=47). Do not change draw count, which shifts the rng stream.",
+      "pr": null
+    },
+    {
+      "id": "github-quota-window-table",
+      "kind": "realism",
+      "title": "Use per-resource 60 s windows in usage-artifact rate-limit snapshots",
+      "status": "todo",
+      "priority": 45,
+      "evidence": "Snapshots reset after 60 s for source_import, dependency_snapshots, dependency_sbom as well as search/code_search/autofix; artifact applies it only to limit<=30.",
       "pr": null
     }
   ]

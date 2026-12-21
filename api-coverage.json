@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source_sha": "c89fdddf757bafb76afa9dc64e8edc654a895ca8",
-  "run_id": "50694804545",
+  "run_id": "50697775101",
   "outcome": "proposed",
   "scan": "Incremental GitHub compare from the prior inventory source SHA. Confirmed the paginated default-branch commits projection is present on the base revision. Scope changes in the inventory preflight retain repository, installation, workflow and branch routes; recorded the overlooked branch-list gap. This change adds no routes or headers. Run 50476331724: github/gh-aw releases list now paginated (default 30, max 100, next Link, ETag/304, rc/stable mix); releases/tags/{tag} serves any listed tag. Still missing: /repos/{r}/tags, per-repo releases for scenario repositories, release assets for gh-aw.",
   "common_http": {
@@ -89,12 +89,12 @@
     },
     {
       "endpoint": "GET /rate_limit",
-      "status": "partial",
+      "status": "simulated",
       "consuming_sources": [
         "server/internal/githubapp/client.go",
         "server/internal/collect/projector_remote_value_api.go"
       ],
-      "coverage": "Core quota/reset/used and X-RateLimit headers, Retry-After on fault responses; no independent GraphQL/search resource budgets.",
+      "coverage": "All 15 observed resources with fitted limits and 60 s/1 h windows, legacy rate object; search, code_search and graphql charged to independent budgets with X-RateLimit-Resource (403 on REST exhaustion, HTTP 200 RATE_LIMITED for GraphQL). GraphQL charged 1 unit per request, not by point cost.",
       "backlog_id": "github-resource-quota"
     },
     {
@@ -954,5 +954,5 @@
       "coverage": "Usage ZIP member with response_headers and rate_limit_api rows (run 50514225694); quota rollover and UAS github_api.rate_limit link not modeled."
     }
   ],
-  "last_run_id": "50694804545"
+  "last_run_id": "50697775101"
 }
