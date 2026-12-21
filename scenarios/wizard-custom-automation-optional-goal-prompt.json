@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "wizard-issue-triage-prompt-default",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "49673837344",
   "runs": [
     {

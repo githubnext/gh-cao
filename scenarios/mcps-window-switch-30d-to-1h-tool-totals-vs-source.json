@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "mcps-window-switch-30d-to-1h-tool-totals-vs-source",
+  "area": "mcps-skills",
+  "task": "On MCPs switch the header window across Last 30 days, 3 days, 24 hours and 1 hour and compare the Top MCP tools chart and call totals with the retained MCP call source, then read the Skills page at the narrowest window",
+  "persona": "Platform engineer checking whether MCP tool usage shrinks consistently as the incident window narrows",
+  "expected": "Chart and table totals per window equal the number of mcp-calls observations in that window (194, 69, 30, 7) and Skills narrows without errors",
+  "dimensions": {
+    "time_window": "switch-30d-3d-24h-1h",
+    "entity": "mcp-tool-totals-by-window",
+    "path": "mcps-header-popover-window-switch-then-skills",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "mcps-skills-engines-usage-default",
+  "status": "active",
+  "created_run_id": "50703182931",
+  "runs": [
+    {
+      "run_id": "50703182931",
+      "source_sha": "9d1960faf99c0d5283a43da5f6927b770a6e37f9",
+      "evaluated_at": "2026-12-21-01-20-00",
+      "outcome": "pass",
+      "note": "Totals 194/69/30/7 match direct $mcp-calls counts per window; Skills at 1h shows 3 invocations across 3 workflows; no journey error spans (3 probe-induced 400s from unregistered source names)."
+    }
+  ]
+}

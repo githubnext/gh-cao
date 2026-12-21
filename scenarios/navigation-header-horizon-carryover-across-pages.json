@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-19-05-20-00",
       "outcome": "blocked",
       "note": "Horizon persisted; table 12 = source 12 in 24h; Runs heading stays static \"Runs in the last week\" at 24h (dashboard-fragments/inventory.json, outside allowed-files); extension/update 404 console noise by design; no error spans."
+    },
+    {
+      "run_id": "50703182931",
+      "source_sha": "9d1960faf99c0d5283a43da5f6927b770a6e37f9",
+      "evaluated_at": "2026-12-21-01-20-00",
+      "outcome": "blocked",
+      "note": "Replay: 24h header persists across ten pages; Runs table 12 = $runs 12 in 24h; Runs chart heading stays static 'Runs in the last week' (dashboard-fragments/inventory.json, outside allowed-files); extension/update 404 console noise by design; only probe-induced 400 spans."
     }
   ]
 }

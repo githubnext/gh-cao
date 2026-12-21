@@ -2,7 +2,7 @@
   "version": 1,
   "id": "retired-archive",
   "area": "archive",
-  "task": "Archive of retired scenario ids removed to stay within the 200-file repo-memory cap (never replayed): cost-spend-by-repository-default; overview-failed-runs-triage-default; mcps-skills-engines-usage-default; runs-conclusion-mix-default; steering-warnings-triage-default",
+  "task": "Archive of retired scenario ids removed to stay within the 200-file repo-memory cap (never replayed): cost-spend-by-repository-default; overview-failed-runs-triage-default; mcps-skills-engines-usage-default; runs-conclusion-mix-default; steering-warnings-triage-default; configuration-policy-edit-discard-default; wizard-issue-triage-prompt-default",
   "persona": "archive",
   "expected": "not applicable",
   "dimensions": {
