@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "cost-aic-per-run-table-filter-vs-runs-source",
+  "area": "cost",
+  "task": "On Cost switch Chart to Cards to Table, filter the AIC per observed run table with a no-match and a matching term, and compare observed runs and min/avg/max AIC with a direct runs source query",
+  "persona": "FinOps engineer checking per-run AIC statistics by agent and model",
+  "expected": "Observed runs equals the runs source count, a no-match filter shows an empty message, and min/avg/max follow the AICc rounding of the spec",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "cost-aic-per-observed-run-table",
+    "path": "cost-view-toggle-chart-cards-table-text-filter",
+    "data_condition": "default-simulator-positive-aic-subset"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "cost-per-workflow-run-consistent-across-cost-workflows-models",
+  "status": "active",
+  "created_run_id": "50815589654",
+  "runs": [
+    {
+      "run_id": "50815589654",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-21-14-20-00",
+      "outcome": "expected-empty",
+      "note": "84 observed runs match $runs; no-match shows No rows match; min/avg/max rounded to 2 AIC per DLS-UNIT-004; no error spans."
+    }
+  ]
+}
