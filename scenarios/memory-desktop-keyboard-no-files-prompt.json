@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-19-13-40-00",
       "outcome": "fixed",
       "note": "Content pane asked to select a file when all 3 campaigns were disabled; now says no memory files published; no error spans."
+    },
+    {
+      "run_id": "50707611197",
+      "source_sha": "9d1960faf99c0d5283a43da5f6927b770a6e37f9",
+      "evaluated_at": "2026-12-21-01-50-00",
+      "outcome": "pass",
+      "note": "Replay: pane says no repository memory files published; fix held; no error spans."
     }
   ]
 }

@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "repository-detail-overview-kpis-window-vs-runs-source",
+  "area": "repositories",
+  "task": "Open a repository detail page and compare the Workflows, Runs and AI Credits KPIs at 1w, 24h and 1h with the runs source, Cost page and repository tabs",
+  "persona": "Platform engineer verifying one repository's headline numbers before reporting on it",
+  "expected": "KPIs follow the header time window and match the runs source, Cost page and repository tabs",
+  "dimensions": {
+    "time_window": "switch-1w-24h-1h",
+    "entity": "repository-detail-overview-kpis",
+    "path": "repositories-to-repository-detail-tabs",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "repository-detail-drilldown-default",
+  "status": "active",
+  "created_run_id": "50707611197",
+  "runs": [
+    {
+      "run_id": "50707611197",
+      "source_sha": "9d1960faf99c0d5283a43da5f6927b770a6e37f9",
+      "evaluated_at": "2026-12-21-01-50-00",
+      "outcome": "pass",
+      "note": "28/4/1 runs and $0.86/$0.18/$0.08 match $runs and Cost page; tabs consistent; no error spans."
+    }
+  ]
+}
