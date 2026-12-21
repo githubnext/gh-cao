@@ -1,0 +1,18 @@
+{
+  "id": "github-graphql-used-baseline",
+  "outcome": "proposed",
+  "run_id": "50751885220",
+  "before_p50_p95": [
+    151,
+    1685
+  ],
+  "after_p50_p95": [
+    147,
+    352
+  ],
+  "observed_p50_p95": [
+    148,
+    353
+  ],
+  "sample_size": 89
+}

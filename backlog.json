@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "50697775101",
+  "run_id": "50751885220",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "Run 50697775101: api-surface github-resource-quota proposed (15-resource /rate_limit, independent search/code_search/graphql budgets with fitted graphql baseline). Next run should be realism (safe-output-job-anchor, github-api-failed-run-events, github-graphql-used-baseline), then api-surface (issue-search, pull-files, attempt-job-steps).",
+  "last_kind": "realism",
+  "notes": "Run 50751885220: realism github-graphql-used-baseline proposed. Next run should be api-surface (issue-search, pull-files, attempt-job-steps), then realism (safe-output-job-anchor, job-chain-failed-runs).",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -1536,10 +1536,12 @@
       "id": "github-graphql-used-baseline",
       "kind": "realism",
       "title": "Refit the usage-artifact graphql baseline to the narrow observed distribution",
-      "status": "todo",
+      "status": "done",
       "priority": 60,
-      "evidence": "history_github_usage.go draws graphql used log-normal(median 150, sigma 1.5): simulated p95 ~1760 vs observed 257 (n=47). Do not change draw count, which shifts the rng stream.",
-      "pr": null
+      "evidence": "Artifact lognormal gave p50/p95 151/1685 vs observed 148/353 (n=89); now 147/352 with unchanged draw count, sharing the /rate_limit table.",
+      "pr": "[simulator-realism] Refit the GraphQL quota baseline in usage artifacts",
+      "run_id": "50751885220",
+      "outcome": "proposed"
     },
     {
       "id": "github-quota-window-table",

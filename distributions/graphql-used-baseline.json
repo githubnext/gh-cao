@@ -9,43 +9,51 @@
       ],
       [
         0.05,
-        36
+        38
+      ],
+      [
+        0.1,
+        49
       ],
       [
         0.25,
-        75
+        86
       ],
       [
         0.5,
-        161
+        148
       ],
       [
         0.75,
-        190
+        218
+      ],
+      [
+        0.9,
+        322
       ],
       [
         0.95,
-        257
+        353
       ],
       [
         1,
-        344
+        562
       ]
     ]
   },
   "quantiles": {
-    "p5": 36,
-    "p25": 75,
-    "p50": 161,
-    "p75": 190,
-    "p95": 257
+    "p5": 38,
+    "p25": 86,
+    "p50": 148,
+    "p75": 218,
+    "p95": 353
   },
-  "sample_size": 47,
-  "goodness_of_fit": "log-normal KS 0.21 (rejected); simulated quantile error <=1% at p5-p95",
-  "evidence_window": "2026-12-20T08:00Z/2026-12-21T00:00Z",
+  "sample_size": 89,
+  "goodness_of_fit": "log-normal rejected (KS 0.21); empirical table; simulated quantile error <=2% at p5-p95 over 20000 draws. Old window reconstructed from stored table (approximate); new window 42 raw: p5/p50/p95 42/121/556",
+  "evidence_window": "2026-12-20T08:00Z/2026-12-21T07:02Z",
   "source_repositories": [
     "github/gh-aw"
   ],
   "fitted_at": "2026-12-21",
-  "run_id": "50697775101"
+  "run_id": "50751885220"
 }
