@@ -122,6 +122,7 @@ safe-outputs:
       - "dashboard/site/dashboard-fragments/*.json"
       - "dashboard/site/src/*.js"
       - "dashboard/site/src/**/*.js"
+      - "dashboard/site/test/*.js"
       - "dashboard/site/test/**/*.js"
 pre-agent-steps:
   - name: Install repository dependencies

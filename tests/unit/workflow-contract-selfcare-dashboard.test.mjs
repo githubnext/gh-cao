@@ -165,7 +165,7 @@ test("SelfCare server Go logging worker adds real tests without mocks", () => {
   assert.match(source, /server-go-logging-rotation\.json/);
   assert.match(source, /github\.com\/githubnext\/gh-cao\/server\/internal\/logger/);
   assert.match(source, /Do not use mock frameworks, generated mocks, hand-written mocks, fakes, stubs/);
-  assert.match(source, /allowed-files:\n\s+- "server\/\*\*\/\*\.go"/);
+  assert.match(source, /allowed-files:\n\s+- "server\/\*\.go"\n\s+- "server\/\*\*\/\*\.go"/);
   assert.match(source, /golangci-lint\/v2\/cmd\/golangci-lint@v2\.14\.0/);
   assert.match(source, /go env GOPATH\)\/bin" >> "\$GITHUB_PATH"/);
   assert.match(source, /working-directory: server/);
@@ -403,7 +403,7 @@ test("SelfCare code improvement preserves its focused dashboard component missio
   assert.match(source, /campaign: self-care/);
   assert.match(source, /worker: code-improvement/);
   assert.match(source, /safe_output_mode` is `live`/);
-  assert.match(source, /allowed-files:\n\s+- "dashboard\/site\/src\/\*\.js"\n\s+- "dashboard\/site\/src\/\*\*\/\*\.js"\n\s+- "dashboard\/site\/test\/\*\*\/\*\.js"/);
+  assert.match(source, /allowed-files:\n\s+- "dashboard\/site\/src\/\*\.js"\n\s+- "dashboard\/site\/src\/\*\*\/\*\.js"\n\s+- "dashboard\/site\/test\/\*\.js"\n\s+- "dashboard\/site\/test\/\*\*\/\*\.js"/);
   assertDashboardE2EEnvironment(source);
   assert.equal(source.split(liveGuard).length - 1, 7);
 });

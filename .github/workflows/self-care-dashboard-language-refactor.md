@@ -117,7 +117,9 @@ safe-outputs:
       - "dashboard/site/dashboard-fragments/*.json"
       - "dashboard/site/src/*.js"
       - "dashboard/site/src/**/*.js"
+      - "dashboard/site/src/*.json"
       - "dashboard/site/src/**/*.json"
+      - "dashboard/site/test/*"
       - "dashboard/site/test/**/*"
       - "docs/dashboard-language-specification.md"
 pre-agent-steps:

@@ -32,6 +32,9 @@ network:
     - defaults
     - github
     - node
+# The validator commands need the environment CI gives them: a Postgres with
+# partition-heavy fixtures, the dashboard site dependencies, a native dashboard
+# build and the pinned gh-aw compiler.
 steps:
   - name: Checkout repository
     uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -44,8 +47,48 @@ steps:
       cache: npm
   - name: Install dependencies
     run: npm ci
+  - name: Install dashboard dependencies
+    run: npm ci --prefix dashboard/site
+  - name: Set up Go
+    uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
+    with:
+      go-version-file: go.mod
+      cache-dependency-path: |
+        go.sum
+        server/go.sum
+        internal/dashboardquery/go.sum
+  # Dashboard fixtures accept only numeric-loopback PostgreSQL. A job service
+  # with a published port would need the docker-sudo-iptables agent runtime, so
+  # the validators get a disposable container that is removed before the agent
+  # starts.
+  - name: Start disposable PostgreSQL
+    id: postgres
+    run: |
+      container="$(docker run --detach --rm --publish 127.0.0.1::5432 \
+        --env POSTGRES_DB=cao_contracts --env POSTGRES_HOST_AUTH_METHOD=trust \
+        postgres:16-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea \
+        -c max_locks_per_transaction=512)"
+      echo "container=$container" >> "$GITHUB_OUTPUT"
+      # TCP readiness: the entrypoint's initialization server listens only on its socket.
+      for ((attempt = 1; attempt <= 60; attempt++)); do
+        if docker exec "$container" pg_isready -h 127.0.0.1 -U postgres -d cao_contracts; then break; fi
+        sleep 1
+      done
+      docker exec "$container" pg_isready -h 127.0.0.1 -U postgres -d cao_contracts
+      port="$(docker port "$container" 5432/tcp | head -n 1)"
+      echo "port=${port##*:}" >> "$GITHUB_OUTPUT"
+  - name: Build native dashboard contracts
+    run: |
+      mkdir -p .tmp
+      go -C server build -o ../.tmp/cao-dashboard ./cmd/cao-dashboard
+      go test -c -o /dev/null ./internal/cli
+  - name: Install gh-aw
+    uses: ./.github/actions/setup-gh-aw
   - name: Run all validator commands
     shell: bash
+    env:
+      POSTGRES_URL: postgresql://postgres@127.0.0.1:${{ steps.postgres.outputs.port }}/cao_contracts?sslmode=disable
+      CAO_DASHBOARD_EXECUTABLE: ${{ github.workspace }}/.tmp/cao-dashboard
     run: |
       set -euo pipefail
       mkdir -p /tmp/gh-aw/agent/pr-reviewer
@@ -76,6 +119,11 @@ steps:
         .passed = ([.checks[] | select(.status == 0)] | length)
       ' "$SUMMARY" > "${SUMMARY}.tmp"
       mv "${SUMMARY}.tmp" "$SUMMARY"
+  - name: Remove disposable PostgreSQL
+    if: always() && steps.postgres.outputs.container != ''
+    env:
+      POSTGRES_CONTAINER: ${{ steps.postgres.outputs.container }}
+    run: docker rm --force "$POSTGRES_CONTAINER"
 safe-outputs:
   create-pull-request-review-comment:
     max: 20

@@ -169,6 +169,9 @@ authentication, access controls, or populated-dashboard readiness.
 `.github/workflows/installer-canary.yml`. Its daily schedule and manual trigger
 run the real public installer integration on Linux and macOS for stable and
 prerelease gh-aw, each with missing, current, outdated and newer installations.
+A channel whose newest release is older than `aw.yml` `min-version` cannot
+satisfy the installer, so the canary skips it and lists it in the job summary;
+it fails when no channel qualifies.
 Pull requests run deterministic canary contracts only. The integration uses
 isolated homes/configuration, a real local control checkout and source catalog,
 anonymous public release downloads, checksum verification, real extension
