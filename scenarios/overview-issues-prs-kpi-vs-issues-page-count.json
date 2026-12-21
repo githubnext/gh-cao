@@ -20,13 +20,6 @@
   "created_run_id": "48586301283",
   "runs": [
     {
-      "run_id": "48586301283",
-      "source_sha": "a6d4e40e207534793f7d14447462a7732829edab",
-      "evaluated_at": "2026-12-10-16-45-00",
-      "outcome": "blocked",
-      "note": "KPI shows 14 (13 issues + 1 PR in $issues) but Issues page lists 13 issues only (issue-safe-outputs filters is-pull-request=false) with no note; fix is in dashboard-fragments, outside allowed files."
-    },
-    {
       "run_id": "48693980587",
       "source_sha": "8534de14f92e441c75603d173da817a110b23ab4",
       "evaluated_at": "2026-12-11-02-30-00",
@@ -88,6 +81,13 @@
       "evaluated_at": "2026-12-20-18-55-00",
       "outcome": "blocked",
       "note": "Replay: KPI 14 vs Issues page 13 (PR excluded, no note) persists; fragment outside allowed-files; no error spans."
+    },
+    {
+      "run_id": "50760395554",
+      "source_sha": "890d6222887cccf116fb93942bab7c3a1e5b7cd8",
+      "evaluated_at": "2026-12-21-08-55-00",
+      "outcome": "blocked",
+      "note": "Replay: KPI 14 (13 issues + 1 PR) vs Issues page 13 with no PR-exclusion note persists; fragment outside allowed-files; no error spans. First read of 12 was mid-backfill."
     }
   ]
 }
