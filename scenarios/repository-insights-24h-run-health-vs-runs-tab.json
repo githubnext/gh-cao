@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "repository-insights-24h-run-health-vs-runs-tab",
+  "area": "repositories",
+  "task": "Open a repository Insights tab, read the Run health trend at 1 week then 24 hours and compare its conclusion counts with the repository Runs tab",
+  "persona": "Platform engineer checking one repository after an overnight incident",
+  "expected": "Insights daily conclusion counts sum to the Runs tab result count and conclusion mix at each window",
+  "dimensions": {
+    "time_window": "switch-1w-24h",
+    "entity": "repository-insights",
+    "path": "repositories-detail-insights-to-runs-tab",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": null,
+  "status": "active",
+  "created_run_id": "50764201881",
+  "runs": [
+    {
+      "run_id": "50764201881",
+      "source_sha": "890d6222887cccf116fb93942bab7c3a1e5b7cd8",
+      "evaluated_at": "2026-12-21-09-15-00",
+      "outcome": "pass",
+      "note": "1w 28 runs = Overview KPI; 24h Insights 4 (2 failure, 1 success, 1 unknown) = Runs tab 4 of 4; no error spans."
+    }
+  ]
+}

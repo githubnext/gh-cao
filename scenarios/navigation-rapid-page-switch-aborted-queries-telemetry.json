@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-19-01-45-00",
       "outcome": "fixed",
       "note": "Aborted /api/v1/query calls were recorded as 503/400 Error spans and Error logs with canceled postgres spans; now 499 with outcome=canceled and no error spans. Pages rendered correctly throughout; unrelated 503s from rate limiter under hammering and one unreproduced 400 remain."
+    },
+    {
+      "run_id": "50764201881",
+      "source_sha": "890d6222887cccf116fb93942bab7c3a1e5b7cd8",
+      "evaluated_at": "2026-12-21-09-15-00",
+      "outcome": "fixed",
+      "note": "Replay: 3 memory/limiter 503s and 137 /api/v1/refresh 503s on aborted requests became Error spans; writeError now maps 5xx on canceled context to 499; 0 error spans after restart; 429s under hammering by design."
     }
   ]
 }
