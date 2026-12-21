@@ -119,7 +119,9 @@ safe-outputs:
       - "dashboard/site/src/**/*.js"
       - "dashboard/site/src/*.mjs"
       - "dashboard/site/src/**/*.mjs"
+      - "dashboard/site/test/*.js"
       - "dashboard/site/test/**/*.js"
+      - "dashboard/site/test/*.mjs"
       - "dashboard/site/test/**/*.mjs"
 pre-agent-steps:
   - name: Install dashboard dependencies

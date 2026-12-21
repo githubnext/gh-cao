@@ -114,6 +114,7 @@ safe-outputs:
     allowed-files:
       - "dashboard/site/src/*.js"
       - "dashboard/site/src/**/*.js"
+      - "dashboard/site/test/*.js"
       - "dashboard/site/test/**/*.js"
 pre-agent-steps:
   - name: Set up Go
