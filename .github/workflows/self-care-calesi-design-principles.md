@@ -112,7 +112,6 @@ safe-outputs:
     max-patch-files: 10
     max-patch-size: 50
     allowed-files:
-      - "server/internal/*.go"
       - "server/internal/**/*.go"
 pre-agent-steps:
   - name: Set up Go

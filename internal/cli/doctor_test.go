@@ -134,7 +134,7 @@ func TestDoctorUnitFindings(t *testing.T) {
 		{name: "non-string pin", policy: `{"version":1,"gh-aw-version":1}`, wantName: "gh-aw-version", wantStatus: "fail"},
 		{name: "invalid pin", policy: `{"version":1,"gh-aw-version":"latest"}`, wantName: "gh-aw-version", wantStatus: "fail"},
 		{name: "pin unavailable", policy: `{"version":1,"gh-aw-version":"` + minimumGHAWVersion + `"}`, awError: true, wantName: "gh-aw-version", wantStatus: "skip"},
-		{name: "pin mismatch", policy: `{"version":1,"gh-aw-version":"v1.5.3"}`, awVersion: minimumGHAWVersion, wantName: "gh-aw-version", wantStatus: "fail"},
+		{name: "pin mismatch", policy: `{"version":1,"gh-aw-version":"v1.5.4"}`, awVersion: minimumGHAWVersion, wantName: "gh-aw-version", wantStatus: "fail"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

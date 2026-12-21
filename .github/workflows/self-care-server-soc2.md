@@ -105,9 +105,7 @@ safe-outputs:
     max-patch-files: 12
     max-patch-size: 50
     allowed-files:
-      - "server/internal/*.go"
       - "server/internal/**/*.go"
-      - "server/cmd/*.go"
       - "server/cmd/**/*.go"
       - "server/SOC2.md"
       - "server/SOC2-CHANGELOG.md"

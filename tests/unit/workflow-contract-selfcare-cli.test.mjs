@@ -57,11 +57,9 @@ test("CLI consistency inherits fail-closed admission and compiled safe-output li
   assert.equal(pr["max-patch-files"], 24);
   assert.equal(pr["protected-files"], "fallback-to-issue");
   assert.deepEqual(pr["allowed-files"], [
-    "activity/*.mjs", "activity/**/*.mjs", "cmd/*.go", "cmd/**/*.go",
-    "internal/cli/*.go", "internal/cli/**/*.go", "internal/ghcli/*.go", "internal/ghcli/**/*.go",
-    "server/cmd/*.go", "server/cmd/**/*.go", "scripts/*.mjs", "scripts/**/*.mjs",
-    "scripts/*.sh", "scripts/**/*.sh", "tests/*.mjs", "tests/**/*.mjs",
-    "docs/*.md", "docs/**/*.md", "specs/*.md", "specs/**/*.md", "README.md", "package.json", "Makefile",
+    "activity/**/*.mjs", "cmd/**/*.go", "internal/cli/**/*.go", "internal/ghcli/**/*.go",
+    "server/cmd/**/*.go", "scripts/**/*.mjs", "scripts/**/*.sh", "tests/**/*.mjs",
+    "docs/**/*.md", "specs/**/*.md", "README.md", "package.json", "Makefile",
   ]);
   for (const step of config["pre-agent-steps"]) {
     assert.equal(step.if, "${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}");
