@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-20-18-55-00",
       "outcome": "fixed",
       "note": "Summary row stayed at the first 25 rows after Load more (Total 15.89 vs 33.76); now recomputed on continuation and matches source; no error spans."
+    },
+    {
+      "run_id": "50810425296",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-21-13-40-00",
+      "outcome": "pass",
+      "note": "Replay: 49/49 rows after Load more; Total 33.76, shares and pass rate match source; fix held; no error spans."
     }
   ]
 }
