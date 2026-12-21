@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "runs-table-sort-started-at-loaded-rows-vs-source",
+  "area": "runs",
+  "task": "On Runs switch to Table, sort Started At ascending to find the oldest retained run and compare it with the direct runs source",
+  "persona": "SRE looking for the oldest retained run in the fleet",
+  "expected": "Ascending Started At begins at the oldest retained run, or the readout says ordering covers loaded rows only",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "runs-table-started-at-sort",
+    "path": "runs-chart-to-cards-to-table-sort-load-more",
+    "data_condition": "partially-loaded-84-run-continuation"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "runs-cards-view-scroll-load-more",
+  "status": "active",
+  "created_run_id": "50821698140",
+  "runs": [
+    {
+      "run_id": "50821698140",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-21-14-55-00",
+      "outcome": "fixed",
+      "note": "Sort covered only 25 loaded rows (first row Dec 19 vs oldest Dec 14) with no caveat; readout now says sorted within loaded rows; verified after restart; unit tests added."
+    }
+  ]
+}

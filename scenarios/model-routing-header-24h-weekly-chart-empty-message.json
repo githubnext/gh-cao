@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "model-routing-scope-time-bounds-vs-header-horizon",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "50137520324",
   "runs": [
     {

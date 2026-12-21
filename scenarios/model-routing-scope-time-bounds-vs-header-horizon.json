@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "model-routing-repository-filter-empty-state",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "49003642825",
   "runs": [
     {
