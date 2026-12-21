@@ -103,7 +103,7 @@ test("CLI consistency requires focused baseline, complete validation, and action
   for (const required of [
     "Before editing, run the focused existing tests", "npm run lint", "npm run typecheck:cao",
     "make check", "golangci-lint run ./...", "go vet ./...", "go test ./...",
-    "without Node.js on `PATH`", "shellcheck", "npm run docs:build", "npm run compile",
+    "without Node.js on `PATH`", "shellcheck", "npm run docs:build",
     "Missing tooling", "before/after command map", "removed-reference search results",
     "Call `create_pull_request` exactly once", "Call `noop` exactly once",
     "### Control Plane", "${{ inputs.correlation_id }}",

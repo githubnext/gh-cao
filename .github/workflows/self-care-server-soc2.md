@@ -218,7 +218,10 @@ validation to 12 commands, each with a five-minute timeout, within the job's
 45-minute ceiling. Reserve time for reporting. Run `gofmt` on changed files,
 `go -C server vet ./...`, affected-package tests including race detection,
 `golangci-lint fmt --diff` and `golangci-lint run ./...` from `server/`.
-Run `npm run compile` for maintained Markdown changes. Do not install missing
+Workflow compilation is not one of this worker's checks: it cannot edit
+workflow sources, the agent sandbox has no gh-aw compiler, and pull-request CI
+compiles workflows. Do not run `npm run compile` or `gh aw`, and do not treat
+their absence as a not-run required check. Do not install missing
 dependencies until a selected check reports them missing; if installation or
 validation cannot finish within bounds, defer the code proposal.
 
